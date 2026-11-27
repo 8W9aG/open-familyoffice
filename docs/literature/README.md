@@ -28,6 +28,7 @@ The statuses:
 | [Forking Paths in Financial Economics](forking-paths.md) | Coqueret (2023) | planned | Spanning every combination of design choices doubles the range of t-statistics that one-at-a-time robustness checks show. #11's sensitivity report should span the grid. The paper's 8.2 path threshold has no null. |
 | [The Evaluation and Optimization of Trading Strategies](pardo-evaluation-optimization.md) | Pardo (2008) | planned | The practitioner's book on walk-forward analysis and on judging the whole optimization profile. Its profile statistics give #11's sensitivity report a design. Its thresholds have no null. |
 | [Nonstandard Errors](nonstandard-errors.md) | Menkveld et al. (2024) | planned | 164 teams on the same data and hypotheses disagree by about as much as the standard error, from their analytical choices alone. #11's sensitivity report is the repo's version of the question. |
+| [Replicating Anomalies](replicating-anomalies.md) | Hou, Xue & Zhang (2020) | planned | Under NYSE breakpoints and value weights, most of 452 published anomalies fail, because microcaps drove them. #11 reports how a strategy's result moves with such choices. |
 
 ## Forecasts, calibration and scoring
 
