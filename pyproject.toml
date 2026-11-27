@@ -63,6 +63,7 @@ maintainer = "8W9aG"
 hf_dataset = ""
 paper_meta = "paper.yml"  # each paper's metadata, with no citation file (no Zenodo)
 generated = []
+roadmap_project = 3  # the maintainer's GitHub project "Open Family Office Roadmap"
 data_only = []
 automatic_issue_workflows = []
 
