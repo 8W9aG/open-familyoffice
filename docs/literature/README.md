@@ -31,6 +31,7 @@ The statuses:
 | [Nonstandard Errors](nonstandard-errors.md) | Menkveld et al. (2024) | planned | 164 teams on the same data and hypotheses disagree by about as much as the standard error, from their analytical choices alone. #11's sensitivity report is the repo's version of the question. |
 | [Replicating Anomalies](replicating-anomalies.md) | Hou, Xue & Zhang (2020) | planned | Under NYSE breakpoints and value weights, most of 452 published anomalies fail, because microcaps drove them. #11 reports how a strategy's result moves with such choices. |
 | [A Data Science Solution to the Multiple-Testing Crisis](multiple-testing-clustering.md) | López de Prado (2019) | planned | Clusters 6,385 logged trials by their correlations and deflates the chosen cluster's Sharpe ratio for the number of clusters. #89 estimates the effective number of trials this way. |
+| [Performance Hypothesis Testing with the Sharpe Ratio](sharpe-ratio-difference-test.md) | Ledoit & Wolf (2008) | planned | A studentized block bootstrap for the difference of two Sharpe ratios, which keeps its size where the usual JKM test over-rejects. #8 implements it. |
 
 ## Forecasts, calibration and scoring
 
