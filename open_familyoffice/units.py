@@ -1,0 +1,364 @@
+"""The project's research units: datasets, tickers, strategies and portfolios.
+
+Each unit is one YAML file, ``registry/<kind>/<id>.yaml``, and the file's name is the
+unit's id. :func:`load` reads every file, checks each field and each reference between
+units, and works out the links back:
+
+- a dataset lists the tickers that come from it, and the strategies that read it;
+- a ticker lists the strategies that trade it, and the portfolios that hold them;
+- a strategy lists the portfolios that hold it.
+
+``registry/README.md`` describes the fields of each kind.
+"""
+
+from __future__ import annotations
+
+import math
+import re
+from dataclasses import dataclass, field
+from pathlib import Path
+from typing import Any
+
+import yaml
+
+REGISTRY = Path(__file__).resolve().parents[1] / "registry"
+KINDS = ("datasets", "tickers", "strategies", "portfolios")
+MARKETS = (
+    "equities", "bonds", "fx", "commodities", "crypto", "sports betting", "prediction markets",
+)  # fmt: skip
+HORIZONS = ("quarterly", "monthly", "weekly", "daily", "hourly")
+ACCESS = ("free", "key", "paid")  # free, a free key, or a paid plan
+STATUSES = ("idea", "backtest", "candidate", "paper trade", "rejected")
+ID = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]*")  # also the page's file name
+
+
+class RegistryError(ValueError):
+    """A unit's file is wrong: a missing or unknown field, a bad value, or a bad reference."""
+
+
+@dataclass
+class Dataset:
+    """A source of data, such as prices, odds or economic series."""
+
+    id: str
+    name: str
+    description: str
+    provider: str
+    url: str
+    access: str  # one of ACCESS
+    frequencies: tuple[str, ...]  # each one of HORIZONS
+    tickers: list[str] = field(default_factory=list)  # the tickers that come from it
+    strategies: list[str] = field(default_factory=list)  # the strategies that read it
+
+
+@dataclass(frozen=True)
+class Source:
+    """Where a ticker's data comes from: a dataset, and the ticker's symbol in it."""
+
+    dataset: str
+    symbol: str
+
+
+@dataclass
+class Ticker:
+    """A tradeable unit, such as a stock, an ETF, a currency pair or a market's outcome."""
+
+    id: str
+    name: str
+    market: str  # one of MARKETS
+    venue: str
+    currency: str
+    sources: tuple[Source, ...]
+    strategies: list[str] = field(default_factory=list)  # the strategies that trade it
+    portfolios: list[str] = field(default_factory=list)  # the portfolios that hold them
+
+
+@dataclass
+class Strategy:
+    """A rule that turns data into actions on one or more tickers."""
+
+    id: str
+    name: str
+    description: str
+    horizon: str  # one of HORIZONS
+    status: str  # one of STATUSES
+    tickers: tuple[str, ...]
+    datasets: tuple[str, ...]  # data that it reads beyond its tickers' sources
+    portfolios: list[str] = field(default_factory=list)  # the portfolios that hold it
+
+
+@dataclass(frozen=True)
+class Holding:
+    """One strategy of a portfolio, with its weight, or None when it has none yet."""
+
+    strategy: str
+    weight: float | None
+
+
+@dataclass
+class Portfolio:
+    """A pool of strategies that work together for a better risk-return."""
+
+    id: str
+    name: str
+    description: str
+    holdings: tuple[Holding, ...]
+    tickers: list[str] = field(default_factory=list)  # every ticker of its strategies
+
+
+@dataclass
+class Registry:
+    """Every unit, by kind and then by id, in id order."""
+
+    datasets: dict[str, Dataset]
+    tickers: dict[str, Ticker]
+    strategies: dict[str, Strategy]
+    portfolios: dict[str, Portfolio]
+
+
+def _fields(path: Path, data: Any, required: set[str], optional: set[str]) -> dict[str, Any]:
+    """The unit's fields, after a check that each required one is there and none is unknown.
+
+    Args:
+        path: The unit's file, for the error.
+        data: The parsed YAML.
+        required: The fields that the kind must have.
+        optional: The fields that the kind may have.
+
+    Returns:
+        The fields.
+
+    Raises:
+        RegistryError: The file isn't a mapping, lacks a field, or has an unknown one.
+    """
+    if not isinstance(data, dict):
+        raise RegistryError(f"{path}: not a mapping of fields")
+    missing, unknown = required - set(data), set(data) - required - optional
+    if missing:
+        raise RegistryError(f"{path}: missing {', '.join(sorted(missing))}")
+    if unknown:
+        raise RegistryError(f"{path}: unknown {', '.join(sorted(unknown))}")
+    return data
+
+
+def _choice(path: Path, name: str, value: Any, allowed: tuple[str, ...]) -> str:
+    """``value``, after a check that it is one of ``allowed``.
+
+    Args:
+        path: The unit's file, for the error.
+        name: The field's name, for the error.
+        value: The field's value.
+        allowed: The values that the field may have.
+
+    Returns:
+        The value.
+
+    Raises:
+        RegistryError: The value isn't one of ``allowed``.
+    """
+    if value not in allowed:
+        raise RegistryError(f"{path}: {name} {value!r} is not one of {', '.join(allowed)}")
+    return value
+
+
+def _ids(path: Path, name: str, value: Any) -> tuple[str, ...]:
+    """``value`` as a tuple of ids, after a check that it is a list of strings.
+
+    Args:
+        path: The unit's file, for the error.
+        name: The field's name, for the error.
+        value: The field's value.
+
+    Returns:
+        The ids, in the file's order.
+
+    Raises:
+        RegistryError: The value isn't a list of strings, or names an id twice.
+    """
+    if not isinstance(value, list) or not all(isinstance(v, str) for v in value):
+        raise RegistryError(f"{path}: {name} is not a list of ids")
+    if len(set(value)) != len(value):
+        raise RegistryError(f"{path}: {name} names an id twice")
+    return tuple(value)
+
+
+def _dataset(path: Path, data: Any) -> Dataset:
+    """Read one dataset.
+
+    Args:
+        path: The dataset's file.
+        data: The parsed YAML.
+
+    Returns:
+        The dataset.
+    """
+    f = _fields(path, data, {"name", "description", "provider", "url", "access", "frequencies"},
+                set())  # fmt: skip
+    frequencies = _ids(path, "frequencies", f["frequencies"])
+    for value in frequencies:
+        _choice(path, "frequency", value, HORIZONS)
+    return Dataset(path.stem, f["name"], f["description"], f["provider"], f["url"],
+                   _choice(path, "access", f["access"], ACCESS), frequencies)  # fmt: skip
+
+
+def _ticker(path: Path, data: Any) -> Ticker:
+    """Read one ticker.
+
+    Args:
+        path: The ticker's file.
+        data: The parsed YAML.
+
+    Returns:
+        The ticker.
+
+    Raises:
+        RegistryError: A source isn't a dataset and a symbol.
+    """
+    f = _fields(path, data, {"name", "market", "venue", "currency", "sources"}, set())
+    if not isinstance(f["sources"], list) or not f["sources"]:
+        raise RegistryError(f"{path}: sources is not a list with at least one source")
+    sources = []
+    for item in f["sources"]:
+        s = _fields(path, item, {"dataset", "symbol"}, set())
+        sources.append(Source(str(s["dataset"]), str(s["symbol"])))
+    return Ticker(path.stem, f["name"], _choice(path, "market", f["market"], MARKETS),
+                  f["venue"], f["currency"], tuple(sources))  # fmt: skip
+
+
+def _strategy(path: Path, data: Any) -> Strategy:
+    """Read one strategy.
+
+    Args:
+        path: The strategy's file.
+        data: The parsed YAML.
+
+    Returns:
+        The strategy.
+
+    Raises:
+        RegistryError: The strategy names no ticker.
+    """
+    f = _fields(path, data, {"name", "description", "horizon", "status", "tickers"},
+                {"datasets"})  # fmt: skip
+    tickers = _ids(path, "tickers", f["tickers"])
+    if not tickers:
+        raise RegistryError(f"{path}: tickers names no ticker")
+    return Strategy(path.stem, f["name"], f["description"],
+                    _choice(path, "horizon", f["horizon"], HORIZONS),
+                    _choice(path, "status", f["status"], STATUSES), tickers,
+                    _ids(path, "datasets", f.get("datasets", [])))  # fmt: skip
+
+
+def _portfolio(path: Path, data: Any) -> Portfolio:
+    """Read one portfolio, and check its weights.
+
+    Either every holding has a weight or none has. Weights are positive and sum to 1.
+
+    Args:
+        path: The portfolio's file.
+        data: The parsed YAML.
+
+    Returns:
+        The portfolio.
+
+    Raises:
+        RegistryError: It holds no strategy, holds one twice, or its weights are wrong.
+    """
+    f = _fields(path, data, {"name", "description", "strategies"}, set())
+    if not isinstance(f["strategies"], list) or not f["strategies"]:
+        raise RegistryError(f"{path}: strategies is not a list with at least one strategy")
+    holdings = []
+    for item in f["strategies"]:
+        h = _fields(path, item, {"strategy"}, {"weight"})
+        weight = h.get("weight")
+        if weight is not None and (not isinstance(weight, int | float) or weight <= 0):
+            raise RegistryError(f"{path}: the weight of {h['strategy']} is not positive")
+        holdings.append(Holding(str(h["strategy"]), None if weight is None else float(weight)))
+    _ids(path, "strategies", [h.strategy for h in holdings])  # each strategy once
+    weights = [h.weight for h in holdings]
+    if None in weights and any(w is not None for w in weights):
+        raise RegistryError(f"{path}: give every strategy a weight, or none")
+    if None not in weights and not math.isclose(sum(weights), 1.0):
+        raise RegistryError(f"{path}: the weights sum to {sum(weights):g}, not 1")
+    return Portfolio(path.stem, f["name"], f["description"], tuple(holdings))
+
+
+READERS = {"datasets": _dataset, "tickers": _ticker, "strategies": _strategy,
+           "portfolios": _portfolio}  # fmt: skip
+
+
+def _read(root: Path, kind: str) -> dict[str, Any]:
+    """Every unit of one kind, by id, in id order.
+
+    Args:
+        root: The registry's folder.
+        kind: One of :data:`KINDS`.
+
+    Returns:
+        The units. A kind with no folder has none.
+
+    Raises:
+        RegistryError: A file's name isn't a valid id.
+    """
+    units = {}
+    for path in sorted((root / kind).glob("*.yaml")):
+        if not ID.fullmatch(path.stem):
+            raise RegistryError(f"{path}: {path.stem!r} is not a valid id")
+        text = path.read_text(encoding="utf-8")  # pragma: no mutate, equivalent: UTF-8
+        units[path.stem] = READERS[kind](path, yaml.safe_load(text))
+    return units
+
+
+def _check(kind: str, unit: str, field_name: str, ids, known) -> None:
+    """Check that each id a unit names is a unit of the kind it should be.
+
+    Args:
+        kind: The unit's kind, for the error.
+        unit: The unit's id, for the error.
+        field_name: The field that names the ids, for the error.
+        ids: The ids that the unit names.
+        known: The ids that exist.
+
+    Raises:
+        RegistryError: An id names no unit.
+    """
+    for name in ids:
+        if name not in known:
+            raise RegistryError(f"{kind}/{unit}: {field_name} {name!r} is not in the registry")
+
+
+def load(root: Path = REGISTRY) -> Registry:
+    """Read the registry, check every reference, and fill in the links back.
+
+    A wrong unit, or a reference to a unit that doesn't exist, stops the load. The
+    :class:`RegistryError` names the unit's file.
+
+    Args:
+        root: The registry's folder.
+
+    Returns:
+        The registry.
+    """
+    reg = Registry(*(_read(root, kind) for kind in KINDS))
+    for t in reg.tickers.values():
+        _check("tickers", t.id, "dataset", [s.dataset for s in t.sources], reg.datasets)
+        for dataset in dict.fromkeys(s.dataset for s in t.sources):
+            reg.datasets[dataset].tickers.append(t.id)
+    for s in reg.strategies.values():
+        _check("strategies", s.id, "ticker", s.tickers, reg.tickers)
+        _check("strategies", s.id, "dataset", s.datasets, reg.datasets)
+        for ticker in s.tickers:
+            reg.tickers[ticker].strategies.append(s.id)
+        for dataset in s.datasets:
+            reg.datasets[dataset].strategies.append(s.id)
+    for p in reg.portfolios.values():
+        _check("portfolios", p.id, "strategy", [h.strategy for h in p.holdings],
+               reg.strategies)  # fmt: skip
+        for h in p.holdings:
+            reg.strategies[h.strategy].portfolios.append(p.id)
+            for ticker in reg.strategies[h.strategy].tickers:
+                if ticker not in p.tickers:
+                    p.tickers.append(ticker)
+                if p.id not in reg.tickers[ticker].portfolios:
+                    reg.tickers[ticker].portfolios.append(p.id)
+    return reg

@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% from "_units.html" import trail, fact, unit_links %}
+{% block title %}{{ unit.name }} · {{ title }} · {{ site_title }}{% endblock %}
+{% block content %}
+{{ trail(root, kind, title, unit.id) }}
+<h1 class="text-2xl font-semibold">{{ unit.name }}</h1>
+<p class="mt-2 text-sm text-slate-600 dark:text-slate-400">{{ unit.description }}</p>
+<dl class="mt-6 divide-y divide-slate-200 dark:divide-slate-800">
+  {% call fact("Horizon") %}{{ unit.horizon }}{% endcall %}
+  {% call fact("Status") %}{{ unit.status }}{% endcall %}
+  {% call fact("Tickers") %}{{ unit_links(root, "tickers", unit.tickers) }}{% endcall %}
+  {% call fact("Other datasets") %}{{ unit_links(root, "datasets", unit.datasets) }}{% endcall %}
+  {% call fact("Portfolios that hold it") %}{{ unit_links(root, "portfolios", unit.portfolios) }}{% endcall %}
+</dl>
+{% endblock %}

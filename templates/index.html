@@ -1,0 +1,17 @@
+{# The home page: labinacan's, with the units first. #}
+{% extends "base.html" %}
+{% set link = "text-brand-700 underline dark:text-brand-400" %}
+{% block content %}
+<section>
+  <h1 class="text-3xl font-semibold tracking-tight">{{ site_title }}</h1>
+  <p class="mt-3 text-lg text-slate-600 dark:text-slate-400">{{ description[0] | upper }}{{ description[1:] }}</p>
+  <ul class="mt-6 space-y-2">
+    <li><a class="{{ link }}" href="{{ root }}datasets/index.html">Datasets</a>: the sources of prices, odds and economic series.</li>
+    <li><a class="{{ link }}" href="{{ root }}tickers/index.html">Tickers</a>: the tradeable units, such as SPY or AAPL.</li>
+    <li><a class="{{ link }}" href="{{ root }}strategies/index.html">Strategies</a>: the rules that turn data into actions on tickers.</li>
+    <li><a class="{{ link }}" href="{{ root }}portfolios/index.html">Portfolios</a>: pools of strategies that work together.</li>
+    <li><a class="{{ link }}" href="{{ root }}research/index.html">Research</a>: the papers, and the literature review.</li>
+    <li><a class="{{ link }}" href="{{ root }}about.html">About</a>: what the project studies, and how a strategy earns trust.</li>
+  </ul>
+</section>
+{% endblock %}

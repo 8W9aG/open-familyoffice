@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% set link = "text-brand-700 underline underline-offset-2 dark:text-brand-400" %}
+{% block title %}About · {{ site_title }}{% endblock %}
+{% block content %}
+<nav class="mb-4 text-xs text-slate-500" aria-label="Breadcrumb"><a class="underline" href="{{ root }}index.html">Home</a> / About</nav>
+<h1 class="text-2xl font-semibold">About</h1>
+<div class="mt-4 max-w-3xl space-y-4 text-sm leading-6 text-slate-700 dark:text-slate-300">
+  <p>{{ site_title }} is an agent-run research project. It looks for strategies and portfolios that hold up across many markets and horizons, from quarterly to hourly. A strategy earns trust only through rock-solid evaluation, then paper trading. The project hill-climbs a downside risk-return metric, such as the Sortino ratio, together with capital efficiency. Both are measured after costs, and after tax under a named tax regime.</p>
+
+  <h2 class="pt-4 text-lg font-semibold text-slate-900 dark:text-slate-100">The units</h2>
+  <p>The project studies four kinds of unit. Each kind has its own page, and each unit has a page that links to the units that it uses and to the units that use it.</p>
+  <dl class="space-y-4">
+    <div>
+      <dt class="font-semibold"><a class="{{ link }}" href="{{ root }}datasets/index.html">Datasets</a></dt>
+      <dd class="mt-1">The sources of data: prices, odds and economic series. A dataset's page says who publishes it, how to get it, how often its data comes, and what its limits are, such as survivorship bias. It lists the tickers that come from it and the strategies that read it.</dd>
+    </div>
+    <div>
+      <dt class="font-semibold"><a class="{{ link }}" href="{{ root }}tickers/index.html">Tickers</a></dt>
+      <dd class="mt-1">The tradeable units, such as SPY or AAPL. A ticker can also be a currency pair, a future, a coin, or the outcome of a match or an event. A ticker's page gives its market, venue and currency, and links to the datasets that it comes from. It lists the strategies that trade it and the portfolios that hold them.</dd>
+    </div>
+    <div>
+      <dt class="font-semibold"><a class="{{ link }}" href="{{ root }}strategies/index.html">Strategies</a></dt>
+      <dd class="mt-1">The rules that turn data into actions on one or more tickers. A strategy has a horizon, the time between its actions, and a status that follows its evaluation: idea, backtest, candidate, paper trade or rejected. Its page lists its tickers and the portfolios that hold it.</dd>
+    </div>
+    <div>
+      <dt class="font-semibold"><a class="{{ link }}" href="{{ root }}portfolios/index.html">Portfolios</a></dt>
+      <dd class="mt-1">Pools of strategies that work together for a better risk-return than each one alone. A portfolio's page lists its strategies with their weights, and every ticker that they trade.</dd>
+    </div>
+  </dl>
+  <p>A dataset feeds tickers. A strategy trades tickers, and may read other datasets too. A portfolio holds strategies. Each unit is one file in the repository's <a class="{{ link }}" href="{{ repo_url }}/blob/main/registry/README.md">registry</a>, which describes the fields of each kind.</p>
+
+  <h2 class="pt-4 text-lg font-semibold text-slate-900 dark:text-slate-100">How a strategy earns trust</h2>
+  <p>A backtest that looks good is easy to find by chance, and published edges shrink once they are out of sample. So the project first studies how to evaluate a strategy: the metrics and their errors, out-of-sample splits, corrections for the number of strategies tried, parameter sensitivity, costs and tax. A strategy that passes is paper traded, with no real money, before anyone trusts it. The <a class="{{ link }}" href="{{ root }}research/index.html">research</a> section holds the papers and the literature review behind each step.</p>
+</div>
+{% endblock %}

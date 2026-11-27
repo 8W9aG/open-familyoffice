@@ -1,0 +1,17 @@
+{# The frame of every page: labinacan's, with the units first in the top bar. #}
+{% extends "site_base.html" %}
+{% set nav_link = "text-sm text-slate-600 underline-offset-2 hover:underline dark:text-slate-400" %}
+{% block nav %}      <a href="{{ root }}datasets/index.html" class="{{ nav_link }}">Datasets</a>
+      <a href="{{ root }}tickers/index.html" class="{{ nav_link }}">Tickers</a>
+      <a href="{{ root }}strategies/index.html" class="{{ nav_link }}">Strategies</a>
+      <a href="{{ root }}portfolios/index.html" class="{{ nav_link }}">Portfolios</a>
+      <a href="{{ root }}research/index.html" class="{{ nav_link }}">Research</a>
+      <a href="{{ root }}posts/index.html" class="{{ nav_link }}">Posts</a>
+      <a href="{{ root }}about.html" class="{{ nav_link }}">About</a>
+      <a href="{{ root }}changelog.html" class="{{ nav_link }}">Changelog</a>
+{% endblock %}
+{% block footer %}      <span>{{ project_name }}{% if version %} {{ version }}{% endif %}</span>
+      <a class="underline" href="{{ repo_url }}">GitHub</a>
+      {% if x_url %}<a class="underline" href="{{ x_url }}">X</a>{% endif %}
+      {% if contact_email %}<a class="underline" href="mailto:{{ contact_email }}">{{ contact_email }}</a>{% endif %}
+{% endblock %}
