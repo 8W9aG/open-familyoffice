@@ -1,7 +1,7 @@
-"""Open Family Office: a financial strategy research hub.
+"""The Open Family Office package.
 
-The hub studies well tested risk return strategies over multiple horizons and markets,
-with a variety of techniques.
+A financial strategy research hub for well tested risk return strategies over multiple
+horizons and markets utilising a variety of techniques.
 
 The project's own code lives in this package, beside the ``labinacan`` package that it
 installs from PyPI. ``brand/`` holds the mark, the logo and the social image, which
