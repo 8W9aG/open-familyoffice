@@ -1,16 +1,16 @@
 """Proper scoring rules for strategies that state probabilities or ranges (#109).
 
 A strategy in sports betting or a prediction market states a probability before it bets.
-A proper scoring rule tests that probability directly: a forecaster gets the best expected
-score only by stating what they believe (Gneiting & Raftery 2007,
-``docs/literature/proper-scoring-rules.md``).
+A proper scoring rule tests that probability directly. A forecaster gets the best expected
+score only by stating what they believe (Gneiting & Raftery, 2007). The review is
+``docs/literature/proper-scoring-rules.md``.
 
 **Every score here is a loss: lower is better.** Gneiting & Raftery state scores as rewards.
 Each function's docstring gives the reward that its loss negates.
 
 Compare two forecasters only on the same events, with :func:`compare`. Don't pass or fail a
-strategy on a skill score, such as (S − S_ref)/(S_opt − S_ref): the paper shows that it is
-generally improper, so a strategy could gain by hedging what it states.
+strategy on a skill score, such as (S − S_ref)/(S_opt − S_ref). The paper shows that a skill
+score is generally improper, so a strategy could gain by hedging what it states.
 """
 
 from __future__ import annotations
