@@ -23,9 +23,14 @@ import modal
 ROOT = Path(__file__).resolve().parents[1]
 DATA = "/data"  # the Volume's mount: the store's root
 
-DEPENDENCIES = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))["project"][
-    "dependencies"
-]
+PYPROJECT = ROOT / "pyproject.toml"
+# Read where the image is built. Modal imports this file again in the container, where the
+# file isn't (ROOT is "/" there), and the image is built by then.
+DEPENDENCIES = (
+    tomllib.loads(PYPROJECT.read_text(encoding="utf-8"))["project"]["dependencies"]
+    if PYPROJECT.is_file()
+    else []
+)
 
 app = modal.App("open-familyoffice")
 volume = modal.Volume.from_name("open-familyoffice-data", create_if_missing=True)
