@@ -1,6 +1,6 @@
 # The answers to copier's questions, which `copier update` reads. Don't edit by hand:
 # run `copier update` and answer again.
-_commit: 5ea7403
+_commit: a1e30de
 _src_path: gh:8W9aG/labinacan-template
 accent: teal
 alphaxiv: false
