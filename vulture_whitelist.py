@@ -17,3 +17,9 @@ _.venue  # unused variable (open_familyoffice/units.py)
 _.currency  # unused variable (open_familyoffice/units.py)
 _.horizon  # unused variable (open_familyoffice/units.py)
 _.tick  # unused function (scripts/modal_app.py): Modal runs it on its schedule
+# The proper scoring rules (#109): the harness (#87) and the verdict (#12) will call them.
+_.brier  # unused function (open_familyoffice/scoring.py)
+_.log_score  # unused function (open_familyoffice/scoring.py)
+_.quantile_score  # unused function (open_familyoffice/scoring.py)
+_.interval_score  # unused function (open_familyoffice/scoring.py)
+_.compare  # unused function (open_familyoffice/scoring.py)

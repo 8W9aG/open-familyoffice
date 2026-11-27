@@ -50,7 +50,7 @@ The statuses:
 
 | Page | Authors | Status | Why |
 | --- | --- | --- | --- |
-| [Strictly Proper Scoring Rules, Prediction, and Estimation](proper-scoring-rules.md) | Gneiting & Raftery (2007) | planned | Which scores reward an honest probability forecast: Brier, logarithmic, CRPS, quantile and interval scores, and why skill scores and hit rates mislead. #109 scores the probabilities of betting and prediction-market strategies. |
+| [Strictly Proper Scoring Rules, Prediction, and Estimation](proper-scoring-rules.md) | Gneiting & Raftery (2007) | used | Which scores reward an honest probability forecast: Brier, logarithmic, CRPS, quantile and interval scores, and why skill scores and hit rates mislead. #109 scores the probabilities of betting and prediction-market strategies. |
 | [Beating the Bookies with Their Own Numbers](beating-the-bookies.md) | Kaunitz, Zhong & Kreiner (2017) | planned | A football betting rule against the bookmakers' consensus, through backtest, paper trading and real money until accounts were limited. Its 672 live bets give p = 0.089. #32 and #33 use it. |
 | [Machine Learning for Sports Betting: Accuracy or Calibration?](calibration-sports-betting.md) | Walsh & Joshi (2024) | planned | NBA models chosen by calibration beat those chosen by accuracy over one season. Its "Kelly" stake formula ignores the odds, and its fixed-stake yield is 3.2% ± 4.1%. Bears on #8 and RQ6 (#33). |
 | [Optimal Betting under Parameter Uncertainty](kelly-parameter-uncertainty.md) | Baker & McHale (2013) | planned | Full Kelly on an estimated probability overbets, and a shrinkage factor fixes it in theory. In its own tests half-Kelly did as well or better. Bears on #8 and #74. |
