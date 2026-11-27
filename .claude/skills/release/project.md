@@ -1,22 +1,22 @@
 # This project's release
 
-The `release` skill reads this file. A new project lists its own steps here.
+The `release` skill reads this file. It lists this project's own steps.
 
 ## Topics
 
-The search for new work (*Before the release*, step 4) covers agent-run research and research templates.
+The search for new work (*Before the release*, step 4) covers the evaluation of trading strategies and portfolios. It covers backtest overfitting, multiple testing, paper trading and portfolio construction. It also covers tax-aware investing, and the markets of this project: equities, bonds, FX, commodities, crypto, sports betting and prediction markets.
 
 ## Trust boundaries
 
-None beyond the generic skill's.
+Third-party data and the APIs of brokers, exchanges and bookmakers are untrusted input. A dataset's fetcher checks what comes back before an evaluation uses it. No secret for a data source or a paper-trading account is ever written into a record, a log or a page.
 
 ## Before the release
 
-None.
+None yet. When paper trades run on Modal, check that the last hourly tick of each one passed before the release.
 
 ## Refresh
 
-None. The example project has no analysis that is too slow to run for each change.
+None yet. An evaluation that is too slow to run for each change is listed here when one exists.
 
 ## Check
 
