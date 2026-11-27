@@ -2,8 +2,8 @@ name: Checks
 
 # The generic checks of an autoresearch project's pull requests and of main (#6630): code
 # changes, lint and tests, mutation testing and accessibility. The project's own jobs are in
-# ci.yml. These jobs keep their names, because branch protection requires "Lint and tests"
-# by name. A reusable workflow would rename each check to "caller / job".
+# ci.yml. These jobs keep their names, so that branch protection can require "Lint and
+# tests" by name. A reusable workflow would rename each check to "caller / job".
 # This file holds no value of a project (tests/test_labinacan_config.py checks that). The
 # project gives its values through make (`make packages`, `make project-lint`,
 # `make sample-run`) and scripts/ci-install.sh.
