@@ -13,3 +13,6 @@ Changes waiting for the next release are files in [changelog.d/](changelog.d/REA
 ### Added
 
 - The project, from [labinacan-template](https://github.com/8W9aG/labinacan-template).
+- The project's north star, research units, markets and edge cases, in each skill's `project.md`.
+- The research questions RQ1 to RQ7, in [docs/research-questions.md](docs/research-questions.md).
+- The `open-familyoffice` command, which the deploy workflow runs.
