@@ -13,3 +13,4 @@ The statuses:
 | Page | Authors | Status | Why |
 | --- | --- | --- | --- |
 | [The Deflated Sharpe Ratio](deflated-sharpe-ratio.md) | Bailey & López de Prado (2014) | planned | Deflates the best Sharpe ratio for the number of trials and for non-Normal returns. #8 implements it, and #7 and #89 supply its trial count. |
+| [The Probability of Backtest Overfitting](probability-of-backtest-overfitting.md) | Bailey, Borwein, López de Prado & Zhu (2017) | planned | Estimates how often the best configuration in sample falls below the median out of sample, from the trials' returns alone. #11 implements it, and #7 keeps the returns it needs. |
