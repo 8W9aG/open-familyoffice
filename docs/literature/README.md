@@ -56,3 +56,9 @@ The statuses:
 | [The Good and Bad Properties of the Kelly Criterion](kelly-criterion.md) | MacLean, Thorp & Ziemba (2010) | planned | Kelly maximises long-run growth with known odds, but its bets can be huge, and twice Kelly grows at only the risk-free rate. A strategy's staking rule and the verdict (#12) use it. |
 | [Do Prediction Markets Produce Well-Calibrated Probability Forecasts?](prediction-market-calibration.md) | Page & Clemen (2013) | planned | Intrade prices underprice favourites and overprice longshots far from resolution, because traders won't lock up capital. #109, #8 and #9 use it. |
 | [Explaining the Favorite–Long Shot Bias](favourite-longshot-bias.md) | Snowberg & Wolfers (2010) | planned | On 6.4 million U.S. horse starts, misjudged probabilities explain why odds overprice longshots better than a taste for risk does. #109 and #11 use it. |
+
+## Event-driven strategies
+
+| Page | Authors | Status | Why |
+| --- | --- | --- | --- |
+| [Event Studies in Economics and Finance](event-studies.md) | MacKinlay (1997) | planned | The standard method for abnormal returns around an event, their tests, and the number of events needed to detect an effect. #8, #11 and #87 use it for event-driven strategies. |
