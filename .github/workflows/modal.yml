@@ -6,8 +6,9 @@ name: Modal
 #
 # A push to main that changes the tick's code, the registry or the dependencies deploys at
 # once. A merge by the auto-merge bot uses the workflow token, which starts no push run. So
-# the schedule deploys too, when main moved since the last successful deploy, as deploy.yml
-# does for the site. A dispatch always deploys. With run_now, it also runs one tick, to
+# auto-merge.yml starts this workflow by dispatch after its merge (#104). The schedule is a
+# fallback: it deploys when main moved since the last successful deploy, as deploy.yml does
+# for the site. A dispatch always deploys. With run_now, it also runs one tick, to
 # check the app end to end.
 #
 # The secret open-familyoffice in Modal holds the data sources' keys. This job writes it
