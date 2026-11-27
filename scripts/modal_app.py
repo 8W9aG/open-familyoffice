@@ -4,14 +4,18 @@ Its one function runs at minute 7 of each hour, UTC. It pulls the data that stra
 need, records it, and lets the strategies and portfolios act in paper trading. What it
 records stays on the Modal Volume ``open-familyoffice-data``, mounted at ``/data``.
 
-The image installs the project from ``pyproject.toml`` and adds the package and the
-registry. The Modal secret ``open-familyoffice`` gives the data sources' keys, such as
+The image installs the dependencies of ``[project]`` in ``pyproject.toml``, read with
+``tomllib``. Modal's own reader of that file rejects the brand's arrays of mixed types,
+which TOML 1.0 allows. The image then adds the package and the registry.
+
+The Modal secret ``open-familyoffice`` gives the data sources' keys, such as
 ``FRED_API_KEY``. The ``modal`` workflow writes the secret from the repository's secrets,
 and deploys this file:
 
     uvx --from modal==1.6.4 modal deploy scripts/modal_app.py
 """
 
+import tomllib
 from pathlib import Path
 
 import modal
@@ -19,11 +23,15 @@ import modal
 ROOT = Path(__file__).resolve().parents[1]
 DATA = "/data"  # the Volume's mount: the store's root
 
+DEPENDENCIES = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))["project"][
+    "dependencies"
+]
+
 app = modal.App("open-familyoffice")
 volume = modal.Volume.from_name("open-familyoffice-data", create_if_missing=True)
 image = (
     modal.Image.debian_slim(python_version="3.12")
-    .pip_install_from_pyproject(str(ROOT / "pyproject.toml"))
+    .pip_install(*DEPENDENCIES)
     .add_local_python_source("open_familyoffice")
     .add_local_dir(str(ROOT / "registry"), remote_path="/root/registry")
 )
