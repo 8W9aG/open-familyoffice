@@ -22,6 +22,7 @@
   </table>
 </div>
 <dl class="mt-6 divide-y divide-slate-200 dark:divide-slate-800">
+  {% call fact("Status") %}{{ unit.status }}{% endcall %}
   {% call fact("Tickers") %}{{ unit_links(root, "tickers", unit.tickers) }}{% endcall %}
 </dl>
 {% endblock %}

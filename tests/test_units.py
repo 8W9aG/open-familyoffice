@@ -1,5 +1,6 @@
 """The registry of units: its checks, and the links back between units."""
 
+import re
 import textwrap
 from pathlib import Path
 
@@ -25,13 +26,14 @@ sources:
   - dataset: prices
     symbol: {symbol}
 """
-P = "name: N\ndescription: D\nstrategies:\n"  # a portfolio's fields before its strategies
+# A portfolio's fields before its strategies.
+P = "name: N\ndescription: D\nstatus: prelive\nstrategies:\n"
 RATES = "datasets:\n  - dataset: rates\n    symbol: DGS10\n"  # a series beyond its tickers
 STRATEGY = """
 name: A strategy
 description: Buys and holds.
 horizon: daily
-status: idea
+status: prelive
 tickers: [{tickers}]
 """
 
@@ -57,6 +59,7 @@ def root(tmp_path):
         """
         name: A mix
         description: Both strategies.
+        status: prelive
         strategies:
           - strategy: hold-a
             weight: 0.25
@@ -98,7 +101,7 @@ def test_the_fields_are_read_into_the_unit(root):
     assert (t.name, t.market, t.venue, t.currency) == ("A fund", "equities", "An exchange", "USD")
     assert t.sources == (units.Source("prices", "AAA"),)
     assert (s.name, s.description) == ("A strategy", "Buys and holds.")
-    assert (s.horizon, s.status, s.tickers) == ("daily", "idea", ("AAA",))
+    assert (s.horizon, s.status, s.tickers) == ("daily", "prelive", ("AAA",))
     assert s.datasets == (units.Source("rates", "DGS10"),)
 
 
@@ -113,7 +116,12 @@ def test_a_ticker_from_one_dataset_twice_is_listed_once(root):
 
 
 def test_a_portfolio_with_no_weights_is_fine(root):
-    _write(root, "portfolios", "mix", "name: M\ndescription: D\nstrategies:\n  - strategy: pair\n")
+    _write(
+        root,
+        "portfolios",
+        "mix",
+        "name: M\ndescription: D\nstatus: prelive\nstrategies:\n  - strategy: pair\n",
+    )
     assert load(root).portfolios["mix"].holdings == (units.Holding("pair", None),)
 
 
@@ -193,8 +201,8 @@ def test_the_projects_own_registry_loads():
         (
             "strategies",
             "s",
-            STRATEGY.format(tickers="AAA").replace("idea", "live"),
-            "status 'live'",
+            STRATEGY.format(tickers="AAA").replace("prelive", "paper trade"),
+            "status 'paper trade'",
         ),
         (
             "strategies",
@@ -202,7 +210,12 @@ def test_the_projects_own_registry_loads():
             STRATEGY.format(tickers="AAA") + RATES.replace("rates", "nope"),
             "strategies/s: dataset 'nope'",
         ),
-        ("portfolios", "p", "name: N\ndescription: D\nstrategies: []\n", "at least one strategy"),
+        (
+            "portfolios",
+            "p",
+            "name: N\ndescription: D\nstatus: prelive\nstrategies: []\n",
+            "at least one strategy",
+        ),
         (
             "portfolios",
             "p",
@@ -260,7 +273,7 @@ def test_the_projects_own_registry_loads():
         (
             "strategies",
             "s",
-            STRATEGY.format(tickers="AAA").replace("status: idea\n", ""),
+            STRATEGY.format(tickers="AAA").replace("status: prelive\n", ""),
             "missing status",
         ),
         ("portfolios", "p", "name: N\nstrategies:\n  - strategy: pair\n", "missing description"),
@@ -272,3 +285,40 @@ def test_a_wrong_unit_stops_the_load_with_a_message_that_names_it(root, kind, un
     with pytest.raises(RegistryError, match=message.replace("(", r"\(")) as error:
         load(root)
     assert f"{kind}/{unit}" in str(error.value)  # the message names the unit's file
+
+
+def _set(root: Path, kind: str, unit: str, status: str) -> None:
+    path = root / kind / f"{unit}.yaml"
+    path.write_text(re.sub(r"(?m)^status: .*$", f"status: {status}", path.read_text()))
+
+
+def test_a_live_portfolio_holds_live_strategies(root):
+    for strategy in ("hold-a", "pair"):
+        _set(root, "strategies", strategy, "live")
+    _set(root, "portfolios", "mix", "live")
+    assert load(root).portfolios["mix"].status == "live"
+
+
+@pytest.mark.parametrize("status", ["prelive", "retired"])
+def test_a_live_portfolio_cannot_hold_a_strategy_that_is_not_live(root, status):
+    # So a strategy that a live portfolio relies on can't be retired, or go back to prelive.
+    _set(root, "strategies", "hold-a", "live")
+    _set(root, "strategies", "pair", status)
+    _set(root, "portfolios", "mix", "live")
+    with pytest.raises(RegistryError, match=f"portfolios/mix: it is live, so its strategy "
+                       f"pair must be live, not {status}"):  # fmt: skip
+        load(root)
+
+
+def test_a_prelive_portfolio_cannot_hold_a_retired_strategy(root):
+    _set(root, "strategies", "pair", "retired")
+    with pytest.raises(RegistryError, match="portfolios/mix: its strategy pair is retired"):
+        load(root)
+    _set(root, "strategies", "pair", "live")  # prelive and live strategies are fine
+    assert load(root).portfolios["mix"].status == "prelive"
+
+
+def test_a_retired_portfolio_may_hold_any_strategy(root):
+    _set(root, "strategies", "pair", "retired")
+    _set(root, "portfolios", "mix", "retired")
+    assert load(root).portfolios["mix"].status == "retired"

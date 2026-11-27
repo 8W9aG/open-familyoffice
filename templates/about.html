@@ -20,14 +20,18 @@
     </div>
     <div>
       <dt class="font-semibold"><a class="{{ link }}" href="{{ root }}strategies/index.html">Strategies</a></dt>
-      <dd class="mt-1">The rules that turn data into actions on one or more tickers. A strategy has a horizon, the time between its actions, and a status that follows its evaluation: idea, backtest, candidate, paper trade or rejected. Its page lists its tickers and the portfolios that hold it.</dd>
+      <dd class="mt-1">The rules that turn data into actions on one or more tickers. A strategy has a horizon, the time between its actions, and a status. Its page lists its tickers and the portfolios that hold it.</dd>
     </div>
     <div>
       <dt class="font-semibold"><a class="{{ link }}" href="{{ root }}portfolios/index.html">Portfolios</a></dt>
-      <dd class="mt-1">Pools of strategies that work together for a better risk-return than each one alone. A portfolio's page lists its strategies with their weights, and every ticker that they trade.</dd>
+      <dd class="mt-1">Pools of strategies that work together for a better risk-return than each one alone. A portfolio's page lists its status, its strategies with their weights, and every ticker that they trade.</dd>
     </div>
   </dl>
   <p>A dataset feeds tickers. A strategy trades tickers, and may read other datasets too. A portfolio holds strategies. Each unit is one file in the repository's <a class="{{ link }}" href="{{ repo_url }}/blob/main/registry/README.md">registry</a>, which describes the fields of each kind.</p>
+
+  <h2 class="pt-4 text-lg font-semibold text-slate-900 dark:text-slate-100">Prelive, live and retired</h2>
+  <p>Each strategy and each portfolio is in one of three states. A <strong>prelive</strong> one is still worked on: the hourly tick pulls its data, but it doesn't act. A <strong>live</strong> one is paper traded: each hour the tick pulls its data and records what it would do, with no real money. A <strong>retired</strong> one has stopped, and the tick leaves it alone.</p>
+  <p>A live portfolio relies on its strategies, so it holds only live ones. A strategy that a live portfolio holds can't be retired until the portfolio retires or drops it. A prelive portfolio can't hold a retired strategy. The registry's checks refuse any change that breaks these rules.</p>
 
   <h2 class="pt-4 text-lg font-semibold text-slate-900 dark:text-slate-100">How a strategy earns trust</h2>
   <p>A backtest that looks good is easy to find by chance, and published edges shrink once they are out of sample. So the project first studies how to evaluate a strategy: the metrics and their errors, out-of-sample splits, corrections for the number of strategies tried, parameter sensitivity, costs and tax. A strategy that passes is paper traded, with no real money, before anyone trusts it. The <a class="{{ link }}" href="{{ root }}research/index.html">research</a> section holds the papers and the literature review behind each step.</p>

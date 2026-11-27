@@ -3,17 +3,18 @@
 The project's one Modal app (``scripts/modal_app.py``) runs :func:`main` once an hour. Each
 tick does this, in order:
 
-1. **Plan.** A strategy in backtest, candidate or paper trade needs its tickers' sources and
+1. **Plan.** A prelive or live strategy needs its tickers' sources and
    its other series, at its horizon. A series that several strategies need is pulled at the
    finest of their horizons.
 2. **Pull.** A series is due once in each period of its horizon (:mod:`schedule`). The tick
    pulls each due series, records each value that is new or revised (:class:`store.Store`),
    and logs the pull. A pull that fails is logged, and the tick goes on.
-3. **Strategies.** Each strategy in paper trade that is due, and has code, returns its
+3. **Strategies.** Each live strategy that is due, and has code, returns its
    target shares. The tick records them, with the latest prices, in its ledger.
-4. **Portfolios.** A portfolio acts when its strategies are all in paper trade, and it is
-   due at the finest of their horizons. It records its combined targets: each strategy's
-   latest targets times its weight. With no weights, each strategy gets an equal share.
+4. **Portfolios.** A live portfolio acts when it is due at the finest of its strategies'
+   horizons. Its strategies are all live (:func:`units.load` checks it). It records its
+   combined targets: each strategy's latest targets times its weight. With no weights,
+   each strategy gets an equal share.
 
 No real money moves. The ledgers are what the evaluation reads.
 """
@@ -30,10 +31,9 @@ from open_familyoffice import strategies as code
 from open_familyoffice.fetchers import FETCHERS, FetchSkipped
 from open_familyoffice.schedule import due, finest
 from open_familyoffice.store import Bar, Store
-from open_familyoffice.units import Registry, Source, Strategy, load
+from open_familyoffice.units import LIVE, PRELIVE, Registry, Source, Strategy, load
 
-ACTIVE = ("backtest", "candidate", "paper trade")  # the statuses whose data is pulled
-PAPER = "paper trade"  # the status whose strategies act
+ACTIVE = (PRELIVE, LIVE)  # the statuses whose data is pulled; only LIVE units act
 PRICE_FIELDS = ("Close", "value")  # a bar's price: Yahoo's close, or FRED's one value
 
 
@@ -138,7 +138,7 @@ def _prices(registry: Registry, store: Store, tickers) -> dict[str, float]:
 
 def act_strategy(registry: Registry, store: Store, s: Strategy, now: datetime,
                  implementation: Callable[[str], code.Targets | None]) -> str:  # fmt: skip
-    """Let one strategy act, if it is in paper trade, due, and has code.
+    """Let one live strategy act, if it is due and has code.
 
     Args:
         registry: The registry.
@@ -167,7 +167,7 @@ def act_strategy(registry: Registry, store: Store, s: Strategy, now: datetime,
 
 
 def act_portfolio(registry: Registry, store: Store, portfolio_id: str, now: datetime) -> str:
-    """Record a portfolio's combined targets, if all its strategies paper trade and it is due.
+    """Record a live portfolio's combined targets, if it is due.
 
     Args:
         registry: The registry.
@@ -180,8 +180,6 @@ def act_portfolio(registry: Registry, store: Store, portfolio_id: str, now: date
     """
     p = registry.portfolios[portfolio_id]
     held = [registry.strategies[h.strategy] for h in p.holdings]
-    if any(s.status != PAPER for s in held):
-        return "a strategy is not in paper trade"
     if not due(store.last_action("portfolios", p.id), finest([s.horizon for s in held]), now):
         return "not due"
     combined: dict[str, float] = {}
@@ -218,11 +216,12 @@ def run(
     """
     report = Report(pulls=pull(store, fetchers, needs(registry), now))
     for s in registry.strategies.values():
-        if s.status == PAPER:
+        if s.status == LIVE:
             report.actions[f"strategies/{s.id}"] = act_strategy(registry, store, s, now,
                                                                 implementation)  # fmt: skip
-    for p in registry.portfolios:
-        report.actions[f"portfolios/{p}"] = act_portfolio(registry, store, p, now)
+    for p in registry.portfolios.values():
+        if p.status == LIVE:
+            report.actions[f"portfolios/{p.id}"] = act_portfolio(registry, store, p.id, now)
     return report
 
 

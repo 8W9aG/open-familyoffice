@@ -8,6 +8,10 @@ units, and works out the links back:
 - a ticker lists the strategies that trade it, and the portfolios that hold them;
 - a strategy lists the portfolios that hold it.
 
+It also checks the lifecycle. A live portfolio holds only live strategies, so a strategy
+that a live portfolio relies on can't be retired, or go back to prelive. A prelive
+portfolio holds no retired strategy.
+
 ``registry/README.md`` describes the fields of each kind.
 """
 
@@ -28,7 +32,9 @@ MARKETS = (
 )  # fmt: skip
 HORIZONS = ("quarterly", "monthly", "weekly", "daily", "hourly")
 ACCESS = ("free", "key", "paid")  # free, a free key, or a paid plan
-STATUSES = ("idea", "backtest", "candidate", "paper trade", "rejected")
+# The lifecycle of a strategy or a portfolio: worked on, paper traded, or stopped.
+PRELIVE, LIVE, RETIRED = "prelive", "live", "retired"
+STATUSES = (PRELIVE, LIVE, RETIRED)
 ID = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]*")  # also the page's file name
 
 
@@ -102,6 +108,7 @@ class Portfolio:
     id: str
     name: str
     description: str
+    status: str  # one of STATUSES
     holdings: tuple[Holding, ...]
     tickers: list[str] = field(default_factory=list)  # every ticker of its strategies
 
@@ -285,7 +292,7 @@ def _portfolio(path: Path, data: Any) -> Portfolio:
     Raises:
         RegistryError: It holds no strategy, holds one twice, or its weights are wrong.
     """
-    f = _fields(path, data, {"name", "description", "strategies"}, set())
+    f = _fields(path, data, {"name", "description", "status", "strategies"}, set())
     if not isinstance(f["strategies"], list) or not f["strategies"]:
         raise RegistryError(f"{path}: strategies is not a list with at least one strategy")
     holdings = []
@@ -301,7 +308,8 @@ def _portfolio(path: Path, data: Any) -> Portfolio:
         raise RegistryError(f"{path}: give every strategy a weight, or none")
     if None not in weights and not math.isclose(sum(weights), 1.0):
         raise RegistryError(f"{path}: the weights sum to {sum(weights):g}, not 1")
-    return Portfolio(path.stem, f["name"], f["description"], tuple(holdings))
+    status = _choice(path, "status", f["status"], STATUSES)
+    return Portfolio(path.stem, f["name"], f["description"], status, tuple(holdings))
 
 
 READERS = {"datasets": _dataset, "tickers": _ticker, "strategies": _strategy,
@@ -348,6 +356,30 @@ def _check(kind: str, unit: str, field_name: str, ids, known) -> None:
             raise RegistryError(f"{kind}/{unit}: {field_name} {name!r} is not in the registry")
 
 
+def _lifecycle(registry: Registry, portfolio: Portfolio) -> None:
+    """Check that a portfolio's strategies suit its status.
+
+    A live portfolio is paper traded, so each of its strategies must be live too. A prelive
+    portfolio is still worked on, and may hold prelive and live strategies, but not a
+    retired one. A retired portfolio has stopped, and may hold any strategy.
+
+    Args:
+        registry: The registry.
+        portfolio: The portfolio.
+
+    Raises:
+        RegistryError: A strategy's status doesn't suit the portfolio's.
+    """
+    for h in portfolio.holdings:
+        status = registry.strategies[h.strategy].status
+        if portfolio.status == LIVE and status != LIVE:
+            raise RegistryError(f"portfolios/{portfolio.id}: it is live, so its strategy "
+                                f"{h.strategy} must be live, not {status}")  # fmt: skip
+        if portfolio.status == PRELIVE and status == RETIRED:
+            raise RegistryError(f"portfolios/{portfolio.id}: its strategy {h.strategy} is "
+                                "retired, and a prelive portfolio can't hold it")  # fmt: skip
+
+
 def load(root: Path = REGISTRY) -> Registry:
     """Read the registry, check every reference, and fill in the links back.
 
@@ -382,4 +414,5 @@ def load(root: Path = REGISTRY) -> Registry:
                     p.tickers.append(ticker)
                 if p.id not in reg.tickers[ticker].portfolios:
                     reg.tickers[ticker].portfolios.append(p.id)
+        _lifecycle(reg, p)
     return reg
