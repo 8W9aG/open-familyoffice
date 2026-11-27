@@ -25,3 +25,9 @@ The statuses:
 | [All That Glitters Is Not Gold](all-that-glitters.md) | Wiecki, Campbell, Lent & Stauth (2016) | planned | On 888 Quantopian algorithms, backtest Sharpe ratios barely predict out-of-sample ones, and more backtesting widens the gap. #7 records the search that the paper could only approximate. |
 | [What Survives Honest Evaluation? LLM-Driven Strategy Discovery](llm-strategy-honest-evaluation.md) | Gençay (2026) | planned | An LLM agent's strategies fail a leakage-safe, search-aware evaluation. One ledger entry point, a planted look-ahead oracle, and a held-out interval beside DSR. Bears on #7 and the verdict (#12). |
 | [The Evaluation and Optimization of Trading Strategies](pardo-evaluation-optimization.md) | Pardo (2008) | planned | The practitioner's book on walk-forward analysis and on judging the whole optimization profile. Its profile statistics give #11's sensitivity report a design. Its thresholds have no null. |
+
+## Forecasts, calibration and scoring
+
+| Page | Authors | Status | Why |
+| --- | --- | --- | --- |
+| [Strictly Proper Scoring Rules, Prediction, and Estimation](proper-scoring-rules.md) | Gneiting & Raftery (2007) | planned | Which scores reward an honest probability forecast: Brier, logarithmic, CRPS, quantile and interval scores, and why skill scores and hit rates mislead. #109 scores the probabilities of betting and prediction-market strategies. |
