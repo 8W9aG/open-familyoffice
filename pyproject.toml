@@ -105,7 +105,7 @@ timeout_method = "thread"
 
 [tool.mypy]
 # Type checks, ratcheted in module by module. Only the paths in `files` are checked, strictly.
-files = ["open_familyoffice/__init__.py"]
+files = ["open_familyoffice", "scripts/modal_app.py"]
 plugins = ["pydantic.mypy"]
 strict = true
 python_version = "3.12"

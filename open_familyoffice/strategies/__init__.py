@@ -18,6 +18,7 @@ import math
 from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import datetime
+from typing import cast
 
 from open_familyoffice.store import Bar
 from open_familyoffice.units import Registry, Source, Strategy
@@ -64,7 +65,7 @@ def implementation(strategy: str) -> Targets | None:
         if error.name == name:  # its own module is missing, not one that it imports
             return None
         raise
-    return module.targets
+    return cast(Targets, module.targets)  # pragma: no mutate, equivalent: cast only types
 
 
 def checked(strategy: Strategy, targets: dict[str, float]) -> dict[str, float]:

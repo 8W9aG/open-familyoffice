@@ -22,13 +22,13 @@ No real money moves. The ledgers are what the evaluation reads.
 from __future__ import annotations
 
 import json
-from collections.abc import Callable
+from collections.abc import Callable, Iterable, Mapping
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from pathlib import Path
 
 from open_familyoffice import strategies as code
-from open_familyoffice.fetchers import FETCHERS, FetchSkipped
+from open_familyoffice.fetchers import FETCHERS, Fetcher, FetchSkipped
 from open_familyoffice.schedule import due, finest
 from open_familyoffice.store import Bar, Store
 from open_familyoffice.units import LIVE, PRELIVE, Registry, Source, Strategy, load
@@ -64,7 +64,9 @@ def needs(registry: Registry) -> dict[Source, str]:
     return {source: finest(horizons) for source, horizons in wanted.items()}
 
 
-def pull(store: Store, fetchers, needed: dict[Source, str], now: datetime) -> dict[str, str]:
+def pull(
+    store: Store, fetchers: Mapping[str, Fetcher], needed: dict[Source, str], now: datetime
+) -> dict[str, str]:
     """Pull each due series, record what is new or revised, and log each pull.
 
     Args:
@@ -121,7 +123,7 @@ def price(bars: list[Bar]) -> float | None:
     return None
 
 
-def _prices(registry: Registry, store: Store, tickers) -> dict[str, float]:
+def _prices(registry: Registry, store: Store, tickers: Iterable[str]) -> dict[str, float]:
     """The latest price of each ticker that has one, from its first source.
 
     Args:
@@ -199,7 +201,7 @@ def run(
     registry: Registry,
     store: Store,
     now: datetime,
-    fetchers=FETCHERS,
+    fetchers: Mapping[str, Fetcher] = FETCHERS,
     implementation: Callable[[str], code.Targets | None] = code.implementation,
 ) -> Report:
     """Run one tick: plan, pull, then let the strategies and the portfolios act.
