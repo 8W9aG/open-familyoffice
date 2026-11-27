@@ -1,6 +1,6 @@
 ---
 name: release
-description: Cut a package release of the project. First resolve the open Dependabot and code-scanning alerts. Run the security sweep (Cloudflare's security-audit-skill) and fix each finding it proves. Propose new issues and papers for the literature review. Run the project's own steps and refreshes from the skill's project.md. Bump the package version, date the CHANGELOG's Unreleased section, open the release PR, tag the merged commit and publish the GitHub release that Zenodo archives. Use when the user asks to release, cut a version, bump the version or ship what's on main.
+description: Cut a package release of the project. First resolve the open Dependabot and code-scanning alerts. Run the security sweep (Cloudflare's security-audit-skill) and fix each finding it proves. Propose new issues and papers for the literature review. Run the project's own steps and refreshes from the skill's project.md. Bump the package version, date the CHANGELOG's Unreleased section, open the release PR, tag the merged commit and publish the GitHub release. Use when the user asks to release, cut a version, bump the version or ship what's on main.
 ---
 
 # Releasing the project
@@ -104,7 +104,7 @@ Do these steps first, in order. Each fix goes in its own PR, which merges before
    git push origin v<version>
    git merge-base --is-ancestor v<version> origin/main && echo on-main
    ```
-8. **Publish the GitHub release** from the tag. Zenodo archives each GitHub release (not each tag) and gives it its own DOI, so a citation can name this exact version (`CITATION.cff`). Use the version's CHANGELOG section as the notes:
+8. **Publish the GitHub release** from the tag. The project isn't archived on Zenodo, so the release gets no DOI. Use the version's CHANGELOG section as the notes:
    ```bash
    notes=$(mktemp)
    awk '/^## \[<version>\]/{f=1; next} /^## \[/{f=0} f' CHANGELOG.md > "$notes"
@@ -112,7 +112,6 @@ Do these steps first, in order. Each fix goes in its own PR, which merges before
    ```
    The project is local: it is never uploaded to PyPI. Its `Private :: Do Not Upload` classifier makes PyPI refuse an upload.
    Publishing the release also starts `.github/workflows/deploy.yml`, which deploys the site from the tagged commit (#5196). Check that a run started for the `release` event and passed: `gh run list --workflow deploy.yml --event release --limit 1`. If none started, run `gh workflow run deploy.yml`, and tell the user.
-   Then check that Zenodo made the DOI: the release's Zenodo record appears under the repository's concept DOI after a few minutes. If it doesn't, the Zenodo GitHub integration is off. Tell the user, since only the repository owner can turn it on at zenodo.org.
 9. **Close the milestone.** Move any open issues in `v<version>` to the next milestone, then close it:
     ```bash
     gh issue list --milestone v<version> --state open --json number --jq '.[].number' | xargs -I{} gh issue edit {} --milestone v<next>
@@ -126,4 +125,4 @@ Do these steps first, in order. Each fix goes in its own PR, which merges before
     gh release view v<version> --json tagName,publishedAt,isDraft      # published, not a draft
     gh run list --workflow deploy.yml --event release --limit 1        # the site: passed
     ```
-    Then check Zenodo's record for `v<version>`, as in step 8. Then publish the draft advisories of the security sweep's findings, whose fixed version is now released: `gh api -X PATCH "repos/$REPO/security-advisories/<id>" -f state=published`. If a step fails, fix it or report it to the maintainer, and stay on the release. A release PR left open, or a tag with no GitHub release, means there's no release.
+    Then publish the draft advisories of the security sweep's findings, whose fixed version is now released: `gh api -X PATCH "repos/$REPO/security-advisories/<id>" -f state=published`. If a step fails, fix it or report it to the maintainer, and stay on the release. A release PR left open, or a tag with no GitHub release, means there's no release.
