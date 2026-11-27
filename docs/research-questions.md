@@ -6,7 +6,7 @@ The questions that the project's papers answer. Each paper links the question it
 
 Which evaluation protocol gives a low rate of false discoveries and still finds real edges? The protocol covers the metrics with their errors, the splits, the multiple-testing corrections, parameter sensitivity, costs, tax and paper trading. It must work for each market and horizon of the project. Issue #5.
 
-*So far:* no paper yet. The literature reviews are #13 to #28.
+*So far:* no paper yet. The soundness checklist ([`soundness.md`](soundness.md)) draws the literature reviews together into the protocol's items.
 
 ## 2. Inference for the Sortino ratio
 

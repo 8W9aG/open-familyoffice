@@ -1,6 +1,6 @@
 # Literature review
 
-One page per paper or post. Each has its citation, a summary written from the source, and a separate discussion of how this project can or can't use it. The `literature-review` skill gives the procedure and the form of a page.
+One page per paper or post. Each has its citation, a summary written from the source, and a separate discussion of how this project can or can't use it. The `literature-review` skill gives the procedure and the form of a page. The soundness checklist ([`../soundness.md`](../soundness.md)) draws the pages together.
 
 The statuses:
 
