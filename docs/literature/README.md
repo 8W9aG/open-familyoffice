@@ -39,6 +39,7 @@ The statuses:
 | [A Universal Performance Measure](omega-ratio.md) | Keating & Shadwick (2002) | planned | The Omega function, the ratio of expected gains to losses around a threshold. At one threshold it is 1 + (mean − r) / E[(r − R)⁺]. #8 reports it with its threshold and an interval. |
 | [Does Academic Research Destroy Stock Return Predictability?](post-publication-decay.md) | McLean & Pontiff (2016) | planned | 97 published predictors earn 26% less out of sample and 58% less after publication, and stronger ones decay more. #12 and #32 use it to set the expected decay of a backtest. |
 | [When Do Systematic Strategies Decay?](strategy-decay.md) | Falck, Rej & Thesmar (2022) | planned | 72 rebuilt U.S. anomalies keep about half their Sharpe ratio after publication. Later, more complex and outlier-sensitive signals decay more. #12 and #32 use it to set the expected decay. |
+| [Mutual Fund Incubation](mutual-fund-incubation.md) | Evans (2010) | planned | Funds trialled privately and opened only if they did well beat other new funds by 3.5% in incubation, and not after. #32 and #7 must keep the strategies that a trial period rejects. |
 
 ## Forecasts, calibration and scoring
 
