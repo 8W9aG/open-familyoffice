@@ -13,6 +13,7 @@ Use them exactly, with the meaning that the README and the docstrings give:
   - `portfolio`: a weighted pool of strategies.
   - `evaluation`: the record of how a strategy or a portfolio performed, and how far to trust it.
   - `paper trade`: a forward run with no real money.
+  - `prelive`, `live` and `retired`: the status of a strategy or a portfolio. A prelive one is worked on, a live one is paper traded, and a retired one has stopped.
 - The terms of an evaluation:
   - `market`: such as equities or prediction markets.
   - `venue`: an exchange, a bookmaker or a market operator.

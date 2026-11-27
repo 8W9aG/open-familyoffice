@@ -19,10 +19,10 @@ The project studies four kinds of unit. Each one is a YAML file in `registry/`, 
 
 The project's one Modal app, `scripts/modal_app.py`, runs `open_familyoffice/tick.py` at minute 7 of each hour, UTC. Each tick does four things:
 
-1. **Plan.** Each strategy in `backtest`, `candidate` or `paper trade` needs its tickers' series and its other series, at its horizon. A series that several strategies need is pulled at the finest of their horizons. A strategy that is an `idea`, or `rejected`, needs nothing.
+1. **Plan.** Each `prelive` or `live` strategy needs its tickers' series and its other series, at its horizon. A series that several strategies need is pulled at the finest of their horizons. A `retired` strategy needs nothing.
 2. **Pull.** A series is due once in each period of its horizon: each hour, day, ISO week, month or quarter, in UTC (`open_familyoffice/schedule.py`). The fetchers are in `open_familyoffice/fetchers.py`. A pull that fails is logged, and the tick goes on.
-3. **Strategies.** Each strategy in `paper trade` that is due records its target shares, with the latest prices, in its paper ledger.
-4. **Portfolios.** Each portfolio whose strategies all paper trade records its combined targets in its own ledger.
+3. **Strategies.** Each `live` strategy that is due records its target shares, with the latest prices, in its paper ledger.
+4. **Portfolios.** Each `live` portfolio records its combined targets in its own ledger. A live portfolio holds only live strategies, which the registry's checks enforce.
 
 No real money moves. What the tick records stays on the Modal Volume `open-familyoffice-data` (`open_familyoffice/store.py`):
 

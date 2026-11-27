@@ -17,8 +17,8 @@ T1 = datetime(2026, 1, 5, 11, 7, tzinfo=UTC)  # the next hour
 T2 = datetime(2026, 1, 6, 10, 7, tzinfo=UTC)  # the next day
 
 
-def _status(folder, strategy, status, horizon="daily"):
-    path = folder / "strategies" / f"{strategy}.yaml"
+def _status(folder, strategy, status, horizon="daily", kind="strategies"):
+    path = folder / kind / f"{strategy}.yaml"
     text = re.sub(r"(?m)^status: .*$", f"status: {status}", path.read_text())
     path.write_text(re.sub(r"(?m)^horizon: .*$", f"horizon: {horizon}", text))
 
@@ -41,23 +41,27 @@ def code(targets):
 
 
 def test_only_active_strategies_need_data_at_their_finest_horizon(root):  # noqa: F811
-    _status(root, "hold-a", "candidate", "hourly")
-    _status(root, "pair", "paper trade", "daily")
+    _status(root, "hold-a", "prelive", "hourly")
+    _status(root, "pair", "live", "daily")
     needs = tick.needs(load(root))
     assert needs == {Source("prices", "AAA"): "hourly", Source("rates", "DGS10"): "hourly",
                      Source("prices", "BBB"): "daily"}  # fmt: skip
-    _status(root, "hold-a", "rejected", "hourly")
+    _status(root, "mix", "retired", kind="portfolios")  # so it may hold a retired strategy
+    _status(root, "hold-a", "retired", "hourly")
     assert tick.needs(load(root)) == {Source("prices", "AAA"): "daily",
                                       Source("prices", "BBB"): "daily"}  # fmt: skip
 
 
-def test_ideas_need_no_data(root):  # noqa: F811
+def test_retired_strategies_need_no_data(root):  # noqa: F811
+    _status(root, "mix", "retired", kind="portfolios")
+    _status(root, "hold-a", "retired")
+    _status(root, "pair", "retired")
     assert tick.needs(load(root)) == {}
 
 
 def test_a_tick_pulls_due_series_and_the_next_pulls_only_what_is_due(root, tmp_path):  # noqa: F811
-    _status(root, "hold-a", "backtest", "hourly")
-    _status(root, "pair", "backtest", "daily")
+    _status(root, "hold-a", "prelive", "hourly")
+    _status(root, "pair", "prelive", "daily")
     reg, store, fetchers = load(root), Store(tmp_path / "data"), Fetchers()
     report = tick.run(reg, store, T0, fetchers)
     assert report.pulls == {"prices/AAA": "ok", "rates/DGS10": "ok", "prices/BBB": "ok"}
@@ -71,8 +75,8 @@ def test_a_tick_pulls_due_series_and_the_next_pulls_only_what_is_due(root, tmp_p
 
 
 def test_a_failed_or_skipped_pull_is_logged_and_the_tick_goes_on(root, tmp_path):  # noqa: F811
-    _status(root, "hold-a", "backtest")
-    _status(root, "pair", "backtest")
+    _status(root, "hold-a", "prelive")
+    _status(root, "pair", "prelive")
 
     def broken(symbol, horizon, last):
         raise RuntimeError("the source is down")
@@ -92,8 +96,8 @@ def test_a_failed_or_skipped_pull_is_logged_and_the_tick_goes_on(root, tmp_path)
 
 
 def test_paper_trading_strategies_act_once_per_period_with_prices(root, tmp_path):  # noqa: F811
-    _status(root, "hold-a", "paper trade", "daily")
-    _status(root, "pair", "backtest", "daily")  # not in paper trade: never acts
+    _status(root, "hold-a", "live", "daily")
+    _status(root, "pair", "prelive", "daily")  # not live: never acts
     reg, store = load(root), Store(tmp_path)
     report = tick.run(reg, store, T0, Fetchers(), code({"hold-a": {"AAA": 1.0}}))
     assert report.actions["strategies/hold-a"] == "acted"
@@ -101,16 +105,16 @@ def test_paper_trading_strategies_act_once_per_period_with_prices(root, tmp_path
     assert store.ledger("strategies", "hold-a") == [
         {"at": T0.isoformat(), "targets": {"AAA": 1.0}, "prices": {"AAA": 101.0}}
     ]
+    # The prelive portfolio doesn't act, and isn't in the report.
     assert tick.run(reg, store, T1, Fetchers(), code({"hold-a": {}})).actions == {
-        "strategies/hold-a": "not due",
-        "portfolios/mix": "a strategy is not in paper trade",
+        "strategies/hold-a": "not due"
     }
     assert tick.run(reg, store, T2, Fetchers(),
                     code({"hold-a": {}})).actions["strategies/hold-a"] == "acted"  # fmt: skip
 
 
 def test_a_strategy_gets_its_tickers_and_series_and_nothing_more(root, tmp_path):  # noqa: F811
-    _status(root, "hold-a", "paper trade")
+    _status(root, "hold-a", "live")
     seen = {}
 
     def targets(data, now):
@@ -124,8 +128,9 @@ def test_a_strategy_gets_its_tickers_and_series_and_nothing_more(root, tmp_path)
 
 
 def test_a_strategy_with_no_code_or_bad_targets_does_not_act(root, tmp_path):  # noqa: F811
-    _status(root, "hold-a", "paper trade")
-    _status(root, "pair", "paper trade")
+    _status(root, "hold-a", "live")
+    _status(root, "pair", "live")
+    _status(root, "mix", "live", kind="portfolios")
     store = Store(tmp_path)
     report = tick.run(load(root), store, T0, Fetchers(), code({"pair": {"AAA": 2.0}}))
     assert report.actions["strategies/hold-a"] == "no code"
@@ -140,8 +145,9 @@ def test_a_strategy_with_no_code_or_bad_targets_does_not_act(root, tmp_path):  #
 
 
 def test_a_portfolio_combines_its_strategies_latest_targets_by_weight(root, tmp_path):  # noqa: F811
-    _status(root, "hold-a", "paper trade", "daily")
-    _status(root, "pair", "paper trade", "hourly")
+    _status(root, "hold-a", "live", "daily")
+    _status(root, "pair", "live", "hourly")
+    _status(root, "mix", "live", kind="portfolios")
     store = Store(tmp_path)
     targets = {"hold-a": {"AAA": 1.0}, "pair": {"AAA": 0.5, "BBB": -0.5}}
     report = tick.run(load(root), store, T0, Fetchers(), code(targets))
@@ -158,9 +164,9 @@ def test_a_portfolio_combines_its_strategies_latest_targets_by_weight(root, tmp_
 
 
 def test_a_portfolio_with_no_weights_gives_each_strategy_an_equal_share(root, tmp_path):  # noqa: F811
-    _status(root, "hold-a", "paper trade")
-    _status(root, "pair", "paper trade")
-    _write(root, "portfolios", "mix", "name: M\ndescription: D\nstrategies:\n"
+    _status(root, "hold-a", "live")
+    _status(root, "pair", "live")
+    _write(root, "portfolios", "mix", "name: M\ndescription: D\nstatus: live\nstrategies:\n"
            "  - strategy: hold-a\n  - strategy: pair\n")  # fmt: skip
     store = Store(tmp_path)
     tick.run(
@@ -179,7 +185,7 @@ def test_the_price_is_the_last_bar_with_a_close_or_a_value():
 
 
 def test_a_ticker_with_no_price_is_left_out_of_the_prices(root, tmp_path):  # noqa: F811
-    _status(root, "hold-a", "paper trade")
+    _status(root, "hold-a", "live")
     store = Store(tmp_path)
     tick.run(load(root), store, T0, {}, code({"hold-a": {"AAA": 1.0}}))  # nothing pulled
     assert store.ledger("strategies", "hold-a")[0]["prices"] == {}

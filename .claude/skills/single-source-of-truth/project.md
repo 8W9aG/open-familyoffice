@@ -14,7 +14,8 @@ The `single-source-of-truth` skill reads this file. It lists where each definiti
 | The units themselves | one YAML file each in `registry/`, read by `open_familyoffice/units.py` |
 | The site's top bar | `templates/base.html` |
 | When a horizon is due | `open_familyoffice/schedule.py` |
-| The statuses whose data the tick pulls, and the one that acts | `open_familyoffice/tick.py` (`ACTIVE`, `PAPER`) |
+| The lifecycle statuses, and the rule on a portfolio's strategies | `open_familyoffice/units.py` (`PRELIVE`, `LIVE`, `RETIRED`, `_lifecycle`) |
+| The statuses whose data the tick pulls | `open_familyoffice/tick.py` (`ACTIVE`) |
 | Each dataset's fetcher | `open_familyoffice/fetchers.py` (`FETCHERS`) |
 | The files on the Modal Volume | `open_familyoffice/store.py` |
 | The Modal app, its schedule and its Volume | `scripts/modal_app.py` |

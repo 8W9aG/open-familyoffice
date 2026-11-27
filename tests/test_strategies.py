@@ -10,7 +10,7 @@ from open_familyoffice.store import Bar
 from open_familyoffice.strategies import Data, StrategyError, checked, implementation
 from open_familyoffice.units import Registry, Source, Strategy, Ticker
 
-S = Strategy("pair", "P", "D", "daily", "paper trade", ("AAA", "BBB"), ())
+S = Strategy("pair", "P", "D", "daily", "live", ("AAA", "BBB"), ())
 
 
 def test_a_strategy_with_no_module_has_no_code():

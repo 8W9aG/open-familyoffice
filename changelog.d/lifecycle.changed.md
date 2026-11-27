@@ -1,0 +1,1 @@
+- Strategies and portfolios have a lifecycle: `prelive` (worked on), `live` (paper traded) or `retired` (stopped). The hourly tick pulls the data of prelive and live strategies, and lets live strategies and portfolios act. A live portfolio holds only live strategies, so a strategy that it relies on can't be retired. The registry's checks refuse a change that breaks this.

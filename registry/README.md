@@ -38,11 +38,11 @@ A dataset that needs a paid plan or a key that the project doesn't have yet is a
 | `name` | its name as people read it |
 | `description` | what it does, in one paragraph |
 | `horizon` | how often it acts: `quarterly`, `monthly`, `weekly`, `daily` or `hourly` |
-| `status` | `idea`, `backtest`, `candidate`, `paper trade` or `rejected` |
+| `status` | `prelive` (worked on), `live` (paper traded) or `retired` (stopped) |
 | `tickers` | the ids of the tickers that it trades, at least one |
 | `datasets` | optional: the series that it reads beyond its tickers' sources, each a `dataset` (an id) and its `symbol` there, such as FRED's `DGS10` |
 
-A strategy's code is `open_familyoffice/strategies/<id>.py`, with each `-` of its id as `_`. The hourly tick pulls a strategy's data from its `backtest` status on, and lets it act from `paper trade` on.
+A strategy's code is `open_familyoffice/strategies/<id>.py`, with each `-` of its id as `_`. The hourly tick pulls the data of a `prelive` or `live` strategy, and lets a `live` one act.
 
 ## Portfolios
 
@@ -52,6 +52,9 @@ A strategy's code is `open_familyoffice/strategies/<id>.py`, with each `-` of it
 | --- | --- |
 | `name` | its name as people read it |
 | `description` | what it combines, and why |
+| `status` | `prelive`, `live` or `retired`, as for a strategy |
 | `strategies` | at least one `strategy` (an id), each with an optional `weight` |
 
 Give every strategy a weight, or none. Weights are positive and sum to 1.
+
+A `live` portfolio holds only `live` strategies. So a strategy that a live portfolio holds can't be retired, or go back to prelive, until the portfolio retires or drops it. A `prelive` portfolio holds no `retired` strategy. A `retired` portfolio may hold any strategy.
