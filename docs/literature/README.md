@@ -25,6 +25,7 @@ The statuses:
 | [All That Glitters Is Not Gold](all-that-glitters.md) | Wiecki, Campbell, Lent & Stauth (2016) | planned | On 888 Quantopian algorithms, backtest Sharpe ratios barely predict out-of-sample ones, and more backtesting widens the gap. #7 records the search that the paper could only approximate. |
 | [What Survives Honest Evaluation? LLM-Driven Strategy Discovery](llm-strategy-honest-evaluation.md) | Gençay (2026) | planned | An LLM agent's strategies fail a leakage-safe, search-aware evaluation. One ledger entry point, a planted look-ahead oracle, and a held-out interval beside DSR. Bears on #7 and the verdict (#12). |
 | [The Evaluation and Optimization of Trading Strategies](pardo-evaluation-optimization.md) | Pardo (2008) | planned | The practitioner's book on walk-forward analysis and on judging the whole optimization profile. Its profile statistics give #11's sensitivity report a design. Its thresholds have no null. |
+| [Nonstandard Errors](nonstandard-errors.md) | Menkveld et al. (2024) | planned | 164 teams on the same data and hypotheses disagree by about as much as the standard error, from their analytical choices alone. #11's sensitivity report is the repo's version of the question. |
 
 ## Forecasts, calibration and scoring
 
