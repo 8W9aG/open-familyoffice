@@ -64,3 +64,4 @@ The statuses:
 | Page | Authors | Status | Why |
 | --- | --- | --- | --- |
 | [Event Studies in Economics and Finance](event-studies.md) | MacKinlay (1997) | planned | The standard method for abnormal returns around an event, their tests, and the number of events needed to detect an effect. #8, #11 and #87 use it for event-driven strategies. |
+| [Characteristics of Risk and Return in Risk Arbitrage](merger-arbitrage-risk.md) | Mitchell & Pulvino (2001) | planned | Merger arbitrage loses in market crashes, like a short index put. After costs and position limits its excess return is about 4% a year. #8 and #9 use it. |
