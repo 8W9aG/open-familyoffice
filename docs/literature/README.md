@@ -26,3 +26,9 @@ The statuses:
 | [What Survives Honest Evaluation? LLM-Driven Strategy Discovery](llm-strategy-honest-evaluation.md) | Gençay (2026) | planned | An LLM agent's strategies fail a leakage-safe, search-aware evaluation. One ledger entry point, a planted look-ahead oracle, and a held-out interval beside DSR. Bears on #7 and the verdict (#12). |
 | [Backtesting Strategies Based on Multiple Signals](novy-marx-multiple-signals.md) | Novy-Marx (2015) | planned | Signing and combining random signals gives large backtest t-statistics. The best k of n signals is as biased as the best of about n^k. #7 must count candidate signals, and #11 can use the k-of-n critical values. |
 | [The Evaluation and Optimization of Trading Strategies](pardo-evaluation-optimization.md) | Pardo (2008) | planned | The practitioner's book on walk-forward analysis and on judging the whole optimization profile. Its profile statistics give #11's sensitivity report a design. Its thresholds have no null. |
+
+## Forecasts, calibration and scoring
+
+| Page | Authors | Status | Why |
+| --- | --- | --- | --- |
+| [Strictly Proper Scoring Rules, Prediction, and Estimation](proper-scoring-rules.md) | Gneiting & Raftery (2007) | planned | Which scores reward an honest probability forecast: Brier, logarithmic, CRPS, quantile and interval scores, and why skill scores and hit rates mislead. #109 scores the probabilities of betting and prediction-market strategies. |
