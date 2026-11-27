@@ -86,7 +86,6 @@ scripts/next_issue.py::asked
 scripts/next_issue.py::comments_of
 scripts/next_issue.py::answered
 scripts/next_issue.py::unstarted
-scripts/next_issue.py::open_blockers
 scripts/next_issue.py::pick
 scripts/next_issue.py::unprioritised
 scripts/next_issue.py::set_priority
