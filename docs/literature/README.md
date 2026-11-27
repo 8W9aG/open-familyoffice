@@ -36,6 +36,7 @@ The statuses:
 | [Maximum Drawdown](maximum-drawdown.md) | Magdon-Ismail & Atiya (2004) | planned | The expected maximum drawdown of a Brownian motion with drift, and a Calmar ratio normalised for the length of the record. #8 reports drawdown with its period. |
 | [A Universal Performance Measure](omega-ratio.md) | Keating & Shadwick (2002) | planned | The Omega function, the ratio of expected gains to losses around a threshold. At one threshold it is 1 + (mean − r) / E[(r − R)⁺]. #8 reports it with its threshold and an interval. |
 | [Does Academic Research Destroy Stock Return Predictability?](post-publication-decay.md) | McLean & Pontiff (2016) | planned | 97 published predictors earn 26% less out of sample and 58% less after publication, and stronger ones decay more. #12 and #32 use it to set the expected decay of a backtest. |
+| [When Do Systematic Strategies Decay?](strategy-decay.md) | Falck, Rej & Thesmar (2022) | planned | 72 rebuilt U.S. anomalies keep about half their Sharpe ratio after publication. Later, more complex and outlier-sensitive signals decay more. #12 and #32 use it to set the expected decay. |
 
 ## Forecasts, calibration and scoring
 
