@@ -11,7 +11,10 @@ include labinacan.mk
 
 # The project's own checks, which `make lint` runs: no word of another project.
 project-lint:
+# The template's files hold no word of this project (#6631).
 	python3 scripts/check_leftovers.py
+# The real registry loads, and one tick runs on it with no network (#105).
+	uv run python scripts/check_registry.py
 
 # The site that CI's accessibility check opens: here, the example project's own site.
 sample-run: build

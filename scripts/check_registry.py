@@ -1,0 +1,111 @@
+"""Check the real registry, then run one tick on it with no network (#105).
+
+The hourly tick on Modal reads ``registry/``. A wrong unit there, or a strategy whose code
+fails on the units on ``main``, would break the next tick. This check finds both in CI:
+
+1. **Load.** :func:`units.load` reads every unit and checks each reference. A
+   :class:`units.RegistryError` fails the check, with the unit's file.
+2. **Dry run.** :func:`tick.run` runs once on the real registry, at a fixed time. Its
+   store is in a temporary folder. Each dataset gets a fake fetcher, which returns one
+   fixed bar. A pull or an action that reports an error fails the check.
+
+``make project-lint`` runs it:
+
+    uv run python scripts/check_registry.py
+"""
+
+from __future__ import annotations
+
+import sys
+import tempfile
+from datetime import UTC, datetime
+from pathlib import Path
+
+from open_familyoffice import tick
+from open_familyoffice.store import Bar, Store
+from open_familyoffice.units import REGISTRY, Registry, RegistryError, load
+
+NOW = datetime(2026, 1, 5, 10, 7, tzinfo=UTC)  # a fixed Monday, so that every unit is due
+BAR = Bar("2026-01-05T00:00:00+00:00", {"Close": 100.0, "value": 100.0})  # both price fields
+
+
+def fetch(symbol: str, horizon: str, last: str | None) -> list[Bar]:
+    """A fake fetcher: :data:`BAR` for any series, with no network.
+
+    Args:
+        symbol: The series' symbol: unused.
+        horizon: The horizon to pull at: unused.
+        last: The time of the series' last known value: unused.
+
+    Returns:
+        The one bar.
+    """
+    del symbol, horizon, last  # every series gets the same bar
+    return [BAR]
+
+
+def fake_fetchers(registry: Registry) -> dict:
+    """:func:`fetch` for each dataset in the registry.
+
+    Args:
+        registry: The registry.
+
+    Returns:
+        The fetchers, by dataset id.
+    """
+    return dict.fromkeys(registry.datasets, fetch)
+
+
+def errors(report: tick.Report) -> list[str]:
+    """The pulls and actions of a tick that report an error.
+
+    Args:
+        report: What the tick did.
+
+    Returns:
+        One line for each, as ``<key>: <status>``.
+    """
+    statuses = {**report.pulls, **report.actions}
+    return [f"{key}: {status}" for key, status in statuses.items() if status.startswith("error")]
+
+
+def check(root: Path = REGISTRY, implementation=tick.code.implementation) -> list[str]:
+    """Load the registry at ``root``, then run one tick on it with fake fetchers.
+
+    Args:
+        root: The registry's folder.
+        implementation: Finds a strategy's code (:func:`strategies.implementation`).
+
+    Returns:
+        The problems found, one line each. None means the check passed.
+    """
+    try:
+        registry = load(root)
+    except RegistryError as error:
+        return [str(error)]
+    with tempfile.TemporaryDirectory() as folder:
+        report = tick.run(registry, Store(Path(folder)), NOW, fake_fetchers(registry),
+                          implementation)  # fmt: skip
+    return errors(report)
+
+
+def main(root: Path = REGISTRY) -> int:
+    """Run the check, and print each problem.
+
+    Args:
+        root: The registry's folder.
+
+    Returns:
+        0 when the check passed, 1 otherwise.
+    """
+    problems = check(root)
+    for line in problems:
+        print(line, file=sys.stderr)
+    if problems:
+        return 1
+    print(f"registry ok: {root}, and one tick ran on it")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
