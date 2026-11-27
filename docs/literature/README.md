@@ -43,3 +43,4 @@ The statuses:
 | Page | Authors | Status | Why |
 | --- | --- | --- | --- |
 | [Strictly Proper Scoring Rules, Prediction, and Estimation](proper-scoring-rules.md) | Gneiting & Raftery (2007) | planned | Which scores reward an honest probability forecast: Brier, logarithmic, CRPS, quantile and interval scores, and why skill scores and hit rates mislead. #109 scores the probabilities of betting and prediction-market strategies. |
+| [Beating the Bookies with Their Own Numbers](beating-the-bookies.md) | Kaunitz, Zhong & Kreiner (2017) | planned | A football betting rule against the bookmakers' consensus, through backtest, paper trading and real money until accounts were limited. Its 672 live bets give p = 0.089. #32 and #33 use it. |
