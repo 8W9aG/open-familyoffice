@@ -1,6 +1,7 @@
 """The workflows install what each script that they run imports."""
 
 import re
+import tomllib
 from pathlib import Path
 
 ROOT = Path(__file__).parents[1]
@@ -53,8 +54,8 @@ def test_auto_merge_starts_mains_runs_after_its_merge():
     text = (ROOT / ".github" / "workflows" / "auto-merge.yml").read_text(encoding="utf-8")
     body = text.split("merge_after_ci() {", 1)[1].split("\n          }\n", 1)[0]
     assert body.rstrip().endswith("start_main_runs")
-    runs = re.search(r"MAIN_RUNS: (.*)", text).group(1).split()
-    assert runs == ["labinacan-ci.yml", "deploy.yml", "modal.yml"]
+    own = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))["tool"]
+    runs = own["labinacan"].get("main_runs", ["labinacan-ci.yml", "deploy.yml"])
     for name in runs:
         assert "workflow_dispatch:" in (ROOT / ".github" / "workflows" / name).read_text()
     assert "actions: write" in text and 'gh workflow run "$workflow"' in text

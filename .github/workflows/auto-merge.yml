@@ -15,8 +15,9 @@ name: Auto-merge
 # for them anyway. A private repository on GitHub's free plan can have none, and there
 # --auto merged at once, before CI (open-familyoffice#44). Any other PR is left for a
 # human, and auto-merge is turned off if an earlier push had turned it on.
-# After a merge, the job starts CI, the deploy and the Modal deploy on main by dispatch,
-# because a merge with the workflow token starts no push run (#104).
+# After a merge, the job starts main's runs by dispatch, because a merge with the workflow
+# token starts no push run (#104). `[tool.labinacan] main_runs` lists them, and with no
+# list they are labinacan-ci.yml and deploy.yml.
 # This file holds no value of a project (#6992).
 #
 # pull_request_target runs this file from main with a write token, also for fork PRs, so
@@ -57,12 +58,10 @@ jobs:
       DEPENDABOT: dependabot[bot]
       # The files API lists at most this many files of a PR.
       MAX_LISTED: 3000
-      # The workflows that a push to main starts, which a merge here must start by hand.
-      MAIN_RUNS: labinacan-ci.yml deploy.yml modal.yml
     steps:
-      # The project's rule and its file, read from the base commit through the API. This job
-      # checks out nothing and runs none of the PR's code.
-      - name: Read the project's rule from the base commit
+      # The project's rule, its file and main_runs, read from the base commit through the
+      # API. This job checks out nothing and runs none of the PR's code.
+      - name: Read the project's rule and main's runs from the base commit
         run: |
           set -euo pipefail
           mkdir -p rule
@@ -71,6 +70,12 @@ jobs:
           rule=$(python3 -c 'import sys, tomllib
           own = tomllib.load(open(sys.argv[1], "rb")).get("tool", {}).get("labinacan", {})
           print(own.get("auto_merge_rule", ""))' rule/pyproject.toml)
+          # The workflows that a push to main starts, which a merge here must start by hand.
+          runs=$(python3 -c 'import sys, tomllib
+          own = tomllib.load(open(sys.argv[1], "rb")).get("tool", {}).get("labinacan", {})
+          print(" ".join(own.get("main_runs", ["labinacan-ci.yml", "deploy.yml"])))' \
+            rule/pyproject.toml)
+          echo "MAIN_RUNS=$runs" >> "$GITHUB_ENV"
           if [ -n "$rule" ]; then
             gh api "repos/$REPO/contents/${rule%%:*}?ref=$BASE_SHA" \
               -H "Accept: application/vnd.github.raw" > rule/rule.py
