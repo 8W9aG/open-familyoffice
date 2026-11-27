@@ -29,6 +29,7 @@ The statuses:
 | [Pseudo-Mathematics and Financial Charlatanism](pseudo-mathematics-backtest-overfitting.md) | Bailey, Borwein, López de Prado & Zhu (2014) | planned | The minimum backtest length for N trials: 45 independent trials need 5 years before the best skill-less Sharpe ratio is expected below 1. A budget check before the backtest, beside DSR. Needs #7's N and #89's independent N. |
 | [The Evaluation and Optimization of Trading Strategies](pardo-evaluation-optimization.md) | Pardo (2008) | planned | The practitioner's book on walk-forward analysis and on judging the whole optimization profile. Its profile statistics give #11's sensitivity report a design. Its thresholds have no null. |
 | [Nonstandard Errors](nonstandard-errors.md) | Menkveld et al. (2024) | planned | 164 teams on the same data and hypotheses disagree by about as much as the standard error, from their analytical choices alone. #11's sensitivity report is the repo's version of the question. |
+| [Replicating Anomalies](replicating-anomalies.md) | Hou, Xue & Zhang (2020) | planned | Under NYSE breakpoints and value weights, most of 452 published anomalies fail, because microcaps drove them. #11 reports how a strategy's result moves with such choices. |
 
 ## Forecasts, calibration and scoring
 
