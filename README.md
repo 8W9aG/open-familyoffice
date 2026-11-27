@@ -15,6 +15,26 @@ The project studies four kinds of unit. Each one is a YAML file in `registry/`, 
 
 `registry/README.md` gives the fields of each kind. `open_familyoffice/units.py` reads and checks them, and works out the links back, so a file never lists the units that use it. `open_familyoffice/site.py` writes the pages, and `templates/` holds their templates and the top bar.
 
+## The hourly tick
+
+The project's one Modal app, `scripts/modal_app.py`, runs `open_familyoffice/tick.py` at minute 7 of each hour, UTC. Each tick does four things:
+
+1. **Plan.** Each strategy in `backtest`, `candidate` or `paper trade` needs its tickers' series and its other series, at its horizon. A series that several strategies need is pulled at the finest of their horizons. A strategy that is an `idea`, or `rejected`, needs nothing.
+2. **Pull.** A series is due once in each period of its horizon: each hour, day, ISO week, month or quarter, in UTC (`open_familyoffice/schedule.py`). The fetchers are in `open_familyoffice/fetchers.py`. A pull that fails is logged, and the tick goes on.
+3. **Strategies.** Each strategy in `paper trade` that is due records its target shares, with the latest prices, in its paper ledger.
+4. **Portfolios.** Each portfolio whose strategies all paper trade records its combined targets in its own ledger.
+
+No real money moves. What the tick records stays on the Modal Volume `open-familyoffice-data` (`open_familyoffice/store.py`):
+
+- `observations/<dataset>/<symbol>.jsonl`: each value of a series, when the tick first saw it, and again each time the source revised it. So the record says when a value appeared or changed, also for a source that doesn't say so.
+- `pulls.jsonl`: each pull, with its status and how many values were new or revised.
+- `ledgers/strategies/<id>.jsonl` and `ledgers/portfolios/<id>.jsonl`: each paper-trading action.
+- `state.json`: each series' last pull and each unit's last action.
+
+A strategy's code is `open_familyoffice/strategies/<id>.py`, with each `-` of its id as `_`. It has one function, `targets(data, now)`, that returns the share of the strategy's capital in each of its tickers. `open_familyoffice/strategies/__init__.py` describes the rules.
+
+The `modal` workflow deploys the app when `main` changes the package, the registry or the dependencies. It writes the data sources' keys into the Modal secret `open-familyoffice` from the repository's secrets, such as `FRED_API_KEY`. To run one tick by hand: `gh workflow run modal.yml -f run_now=true`.
+
 ## Develop
 
 ```bash

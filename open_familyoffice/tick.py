@@ -1,0 +1,241 @@
+"""The hourly tick: pull the data that strategies need, then let them act in paper trading.
+
+The project's one Modal app (``scripts/modal_app.py``) runs :func:`main` once an hour. Each
+tick does this, in order:
+
+1. **Plan.** A strategy in backtest, candidate or paper trade needs its tickers' sources and
+   its other series, at its horizon. A series that several strategies need is pulled at the
+   finest of their horizons.
+2. **Pull.** A series is due once in each period of its horizon (:mod:`schedule`). The tick
+   pulls each due series, records each value that is new or revised (:class:`store.Store`),
+   and logs the pull. A pull that fails is logged, and the tick goes on.
+3. **Strategies.** Each strategy in paper trade that is due, and has code, returns its
+   target shares. The tick records them, with the latest prices, in its ledger.
+4. **Portfolios.** A portfolio acts when its strategies are all in paper trade, and it is
+   due at the finest of their horizons. It records its combined targets: each strategy's
+   latest targets times its weight. With no weights, each strategy gets an equal share.
+
+No real money moves. The ledgers are what the evaluation reads.
+"""
+
+from __future__ import annotations
+
+import json
+from collections.abc import Callable
+from dataclasses import dataclass, field
+from datetime import UTC, datetime
+from pathlib import Path
+
+from open_familyoffice import strategies as code
+from open_familyoffice.fetchers import FETCHERS, FetchSkipped
+from open_familyoffice.schedule import due, finest
+from open_familyoffice.store import Bar, Store
+from open_familyoffice.units import Registry, Source, Strategy, load
+
+ACTIVE = ("backtest", "candidate", "paper trade")  # the statuses whose data is pulled
+PAPER = "paper trade"  # the status whose strategies act
+PRICE_FIELDS = ("Close", "value")  # a bar's price: Yahoo's close, or FRED's one value
+
+
+@dataclass
+class Report:
+    """What one tick did: each pull's status, and each action, by key."""
+
+    pulls: dict[str, str] = field(default_factory=dict)
+    actions: dict[str, str] = field(default_factory=dict)
+
+
+def needs(registry: Registry) -> dict[Source, str]:
+    """Each series that an active strategy needs, with the finest horizon that needs it.
+
+    Args:
+        registry: The registry.
+
+    Returns:
+        The horizon of each series, in the order that strategies name them.
+    """
+    wanted: dict[Source, list[str]] = {}
+    for s in registry.strategies.values():
+        if s.status not in ACTIVE:
+            continue
+        sources = [registry.tickers[t].sources for t in s.tickers]
+        for source in [*(x for group in sources for x in group), *s.datasets]:
+            wanted.setdefault(source, []).append(s.horizon)
+    return {source: finest(horizons) for source, horizons in wanted.items()}
+
+
+def pull(store: Store, fetchers, needed: dict[Source, str], now: datetime) -> dict[str, str]:
+    """Pull each due series, record what is new or revised, and log each pull.
+
+    Args:
+        store: The store.
+        fetchers: The fetcher of each dataset (:data:`fetchers.FETCHERS`).
+        needed: Each series' horizon (:func:`needs`).
+        now: The tick's time.
+
+    Returns:
+        Each series' status, by ``<dataset>/<symbol>``: "ok", "not due", or why it failed.
+    """
+    statuses = {}
+    for source, horizon in needed.items():
+        key = f"{source.dataset}/{source.symbol}"
+        if not due(store.last_pull(source), horizon, now):
+            statuses[key] = "not due"
+            continue
+        fetch = fetchers.get(source.dataset)
+        if fetch is None:
+            statuses[key] = f"no fetcher for {source.dataset}"
+            store.log_pull(source, now, statuses[key])
+            continue
+        known = store.bars(source)
+        try:
+            new, revised = store.record(source, fetch(source.symbol, horizon,
+                                        known[-1].time if known else None), now)  # fmt: skip
+        except FetchSkipped as skipped:
+            statuses[key] = str(skipped)
+            store.log_pull(source, now, statuses[key])
+            continue
+        except Exception as error:  # noqa: BLE001 (one failed pull mustn't stop the tick)
+            statuses[key] = f"error: {type(error).__name__}: {error}"[:300]
+            store.log_pull(source, now, statuses[key])
+            continue
+        statuses[key] = "ok"
+        store.log_pull(source, now, "ok", new, revised)
+        store.pulled(source, now)
+    return statuses
+
+
+def price(bars: list[Bar]) -> float | None:
+    """The latest price of a series: its last bar's Close or value, or None.
+
+    Args:
+        bars: The series' bars, in time order.
+
+    Returns:
+        The price, or None when the series has no bar with a price.
+    """
+    for bar in reversed(bars):
+        for name in PRICE_FIELDS:
+            if name in bar.values:
+                return bar.values[name]
+    return None
+
+
+def _prices(registry: Registry, store: Store, tickers) -> dict[str, float]:
+    """The latest price of each ticker that has one, from its first source.
+
+    Args:
+        registry: The registry.
+        store: The store.
+        tickers: The tickers' ids.
+
+    Returns:
+        The prices, by ticker.
+    """
+    found = {t: price(store.bars(registry.tickers[t].sources[0])) for t in tickers}
+    return {t: p for t, p in found.items() if p is not None}
+
+
+def act_strategy(registry: Registry, store: Store, s: Strategy, now: datetime,
+                 implementation: Callable[[str], code.Targets | None]) -> str:  # fmt: skip
+    """Let one strategy act, if it is in paper trade, due, and has code.
+
+    Args:
+        registry: The registry.
+        store: The store.
+        s: The strategy.
+        now: The tick's time.
+        implementation: Finds a strategy's code (:func:`strategies.implementation`).
+
+    Returns:
+        What happened: "acted", "not due", "no code", or the error.
+    """
+    if not due(store.last_action("strategies", s.id), s.horizon, now):
+        return "not due"
+    targets_of = implementation(s.id)
+    if targets_of is None:
+        return "no code"
+    sources = [*(registry.tickers[t].sources[0] for t in s.tickers), *s.datasets]
+    data = code.Data(registry, {src: store.bars(src) for src in sources})
+    try:
+        targets = code.checked(s, targets_of(data, now))
+    except Exception as error:  # noqa: BLE001 (one strategy mustn't stop the tick)
+        return f"error: {type(error).__name__}: {error}"[:300]
+    store.act("strategies", s.id, now, targets, _prices(registry, store, s.tickers))
+    store.acted("strategies", s.id, now)
+    return "acted"
+
+
+def act_portfolio(registry: Registry, store: Store, portfolio_id: str, now: datetime) -> str:
+    """Record a portfolio's combined targets, if all its strategies paper trade and it is due.
+
+    Args:
+        registry: The registry.
+        store: The store.
+        portfolio_id: The portfolio's id.
+        now: The tick's time.
+
+    Returns:
+        What happened: "acted", "not due", or why it can't act yet.
+    """
+    p = registry.portfolios[portfolio_id]
+    held = [registry.strategies[h.strategy] for h in p.holdings]
+    if any(s.status != PAPER for s in held):
+        return "a strategy is not in paper trade"
+    if not due(store.last_action("portfolios", p.id), finest([s.horizon for s in held]), now):
+        return "not due"
+    combined: dict[str, float] = {}
+    for h in p.holdings:
+        ledger = store.ledger("strategies", h.strategy)
+        if not ledger:
+            return f"{h.strategy} has not acted yet"
+        weight = h.weight if h.weight is not None else 1 / len(p.holdings)
+        for ticker, share in ledger[-1]["targets"].items():
+            combined[ticker] = combined.get(ticker, 0.0) + weight * share
+    store.act("portfolios", p.id, now, combined, _prices(registry, store, p.tickers))
+    store.acted("portfolios", p.id, now)
+    return "acted"
+
+
+def run(
+    registry: Registry,
+    store: Store,
+    now: datetime,
+    fetchers=FETCHERS,
+    implementation: Callable[[str], code.Targets | None] = code.implementation,
+) -> Report:
+    """Run one tick: plan, pull, then let the strategies and the portfolios act.
+
+    Args:
+        registry: The registry.
+        store: The store.
+        now: The tick's time.
+        fetchers: The fetcher of each dataset.
+        implementation: Finds a strategy's code.
+
+    Returns:
+        What the tick did.
+    """
+    report = Report(pulls=pull(store, fetchers, needs(registry), now))
+    for s in registry.strategies.values():
+        if s.status == PAPER:
+            report.actions[f"strategies/{s.id}"] = act_strategy(registry, store, s, now,
+                                                                implementation)  # fmt: skip
+    for p in registry.portfolios:
+        report.actions[f"portfolios/{p}"] = act_portfolio(registry, store, p, now)
+    return report
+
+
+def main(root: Path, now: datetime | None = None) -> Report:
+    """Run one tick on the store at ``root``, and print what it did as JSON.
+
+    Args:
+        root: The store's folder: the Modal Volume's mount.
+        now: The tick's time, or None for the clock's.
+
+    Returns:
+        What the tick did.
+    """
+    report = run(load(), Store(root), now or datetime.now(UTC))
+    print(json.dumps({"pulls": report.pulls, "actions": report.actions}, sort_keys=True))
+    return report

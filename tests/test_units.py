@@ -26,6 +26,7 @@ sources:
     symbol: {symbol}
 """
 P = "name: N\ndescription: D\nstrategies:\n"  # a portfolio's fields before its strategies
+RATES = "datasets:\n  - dataset: rates\n    symbol: DGS10\n"  # a series beyond its tickers
 STRATEGY = """
 name: A strategy
 description: Buys and holds.
@@ -47,7 +48,7 @@ def root(tmp_path):
     _write(tmp_path, "datasets", "rates", DATASET)
     _write(tmp_path, "tickers", "AAA", TICKER.format(symbol="AAA"))
     _write(tmp_path, "tickers", "BBB", TICKER.format(symbol="BBB"))
-    _write(tmp_path, "strategies", "hold-a", STRATEGY.format(tickers="AAA") + "datasets: [rates]\n")
+    _write(tmp_path, "strategies", "hold-a", STRATEGY.format(tickers="AAA") + RATES)
     _write(tmp_path, "strategies", "pair", STRATEGY.format(tickers="AAA, BBB"))
     _write(
         tmp_path,
@@ -97,7 +98,8 @@ def test_the_fields_are_read_into_the_unit(root):
     assert (t.name, t.market, t.venue, t.currency) == ("A fund", "equities", "An exchange", "USD")
     assert t.sources == (units.Source("prices", "AAA"),)
     assert (s.name, s.description) == ("A strategy", "Buys and holds.")
-    assert (s.horizon, s.status, s.tickers, s.datasets) == ("daily", "idea", ("AAA",), ("rates",))
+    assert (s.horizon, s.status, s.tickers) == ("daily", "idea", ("AAA",))
+    assert s.datasets == (units.Source("rates", "DGS10"),)
 
 
 def test_a_ticker_from_one_dataset_twice_is_listed_once(root):
@@ -167,7 +169,7 @@ def test_the_projects_own_registry_loads():
             "tickers",
             "CCC",
             "name: N\nmarket: fx\nvenue: V\ncurrency: USD\nsources: []\n",
-            "at least one source",
+            "sources is not a list of at least 1 source",
         ),
         (
             "tickers",
@@ -197,7 +199,7 @@ def test_the_projects_own_registry_loads():
         (
             "strategies",
             "s",
-            STRATEGY.format(tickers="AAA") + "datasets: [nope]\n",
+            STRATEGY.format(tickers="AAA") + RATES.replace("rates", "nope"),
             "strategies/s: dataset 'nope'",
         ),
         ("portfolios", "p", "name: N\ndescription: D\nstrategies: []\n", "at least one strategy"),
@@ -247,13 +249,19 @@ def test_the_projects_own_registry_loads():
             "strategies",
             "s",
             STRATEGY.format(tickers="AAA") + "datasets: rates\n",
-            "datasets is not a list of ids",
+            "datasets is not a list of at least 0 source",
         ),
         (
             "strategies",
             "s",
             STRATEGY.format(tickers="AAA").replace("[AAA]", "AAA"),
             "tickers is not a list of ids",
+        ),
+        (
+            "strategies",
+            "s",
+            STRATEGY.format(tickers="AAA").replace("status: idea\n", ""),
+            "missing status",
         ),
         ("portfolios", "p", "name: N\nstrategies:\n  - strategy: pair\n", "missing description"),
         ("portfolios", "p", P + "  - strategy: pair\n    colour: red\n", "unknown colour"),

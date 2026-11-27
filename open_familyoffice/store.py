@@ -1,0 +1,264 @@
+"""The record of what the hourly tick pulls and does, kept on the Modal Volume.
+
+Every file is append-only JSON lines, except ``state.json``. Under the store's root:
+
+- ``observations/<dataset>/<symbol>.jsonl``: each value of a series, the first time the tick
+  saw it, and again each time it changed. A line is ``{"time", "values", "seen_at"}``.
+  ``time`` is the bar's or the observation's own time. ``seen_at`` is when the tick saw it.
+  So the file says when a source published or revised a value, also for a source that
+  doesn't say so itself.
+- ``pulls.jsonl``: one line per pull: when, what, its status, and how many values were new
+  or revised.
+- ``ledgers/<kind>/<id>.jsonl``: each action of a strategy or a portfolio in paper trading.
+- ``state.json``: the time of each series' last pull, and each unit's last action.
+"""
+
+from __future__ import annotations
+
+import json
+from dataclasses import dataclass
+from datetime import datetime
+from pathlib import Path
+from typing import Any
+from urllib.parse import quote
+
+from open_familyoffice.units import Source
+
+OBSERVATIONS = "observations"  # the folder of each series' values
+PULLS = "pulls.jsonl"  # the log of each pull
+LEDGERS = "ledgers"  # the folder of each unit's paper-trading actions
+STATE = "state.json"  # each series' last pull and each unit's last action
+
+
+@dataclass(frozen=True)
+class Bar:
+    """One value of a series: its own time (ISO 8601, UTC) and its fields."""
+
+    time: str
+    values: dict[str, float]
+
+
+def _key(source: Source) -> str:
+    """The series' key in ``state.json``.
+
+    Args:
+        source: The series.
+
+    Returns:
+        ``<dataset>/<symbol>``.
+    """
+    return f"{source.dataset}/{source.symbol}"
+
+
+class Store:
+    """The files under one root: the Volume's mount in Modal, a folder in a test."""
+
+    def __init__(self, root: Path) -> None:
+        """Open the store at ``root``, which may not exist yet.
+
+        Args:
+            root: The store's folder.
+        """
+        self.root = root
+
+    def _append(self, path: Path, record: dict[str, Any]) -> None:
+        """Append one record to a JSON-lines file.
+
+        Args:
+            path: The file, relative to the root.
+            record: The record.
+        """
+        full = self.root / path
+        full.parent.mkdir(parents=True, exist_ok=True)
+        with full.open("a", encoding="utf-8") as f:
+            f.write(json.dumps(record, sort_keys=True) + "\n")
+
+    def _lines(self, path: Path) -> list[dict[str, Any]]:
+        """Every record of a JSON-lines file, in order, or none if it doesn't exist.
+
+        Args:
+            path: The file, relative to the root.
+
+        Returns:
+            The records.
+        """
+        full = self.root / path
+        if not full.is_file():
+            return []
+        return [json.loads(line) for line in full.read_text(encoding="utf-8").splitlines()]
+
+    def _series(self, source: Source) -> Path:
+        """The observations file of a series. The symbol is quoted, so ``^GSPC`` is safe.
+
+        Args:
+            source: The series.
+
+        Returns:
+            The file, relative to the root.
+        """
+        return Path(OBSERVATIONS) / source.dataset / f"{quote(source.symbol, safe='')}.jsonl"
+
+    def bars(self, source: Source) -> list[Bar]:
+        """The latest value of each time of a series, in time order.
+
+        Args:
+            source: The series.
+
+        Returns:
+            The bars. A revised value replaces the one before it.
+        """
+        latest = {r["time"]: r["values"] for r in self._lines(self._series(source))}
+        return [Bar(t, latest[t]) for t in sorted(latest)]
+
+    def record(self, source: Source, bars: list[Bar], now: datetime) -> tuple[int, int]:
+        """Add the bars of a pull that are new, or whose values changed, with ``now``.
+
+        Args:
+            source: The series.
+            bars: The bars that the pull returned.
+            now: When the tick saw them.
+
+        Returns:
+            How many bars were new, and how many were revised.
+        """
+        known = {b.time: b.values for b in self.bars(source)}
+        new = revised = 0
+        for bar in sorted(bars, key=lambda b: b.time):
+            if known.get(bar.time) == bar.values:
+                continue
+            new, revised = (new + 1, revised) if bar.time not in known else (new, revised + 1)
+            known[bar.time] = bar.values
+            self._append(
+                self._series(source),
+                {"time": bar.time, "values": bar.values, "seen_at": now.isoformat()},
+            )
+        return new, revised
+
+    def log_pull(self, source: Source, now: datetime, status: str, new: int = 0,
+                 revised: int = 0) -> None:  # fmt: skip
+        """Log one pull: what, when, its status, and how many values were new or revised.
+
+        Args:
+            source: The series.
+            now: When the tick pulled it.
+            status: "ok", or why it failed or was skipped.
+            new: How many values were new.
+            revised: How many values changed.
+        """
+        self._append(Path(PULLS), {"at": now.isoformat(), "dataset": source.dataset,
+                     "symbol": source.symbol, "status": status, "new": new,
+                     "revised": revised})  # fmt: skip
+
+    def pulls(self) -> list[dict[str, Any]]:
+        """Every logged pull, in order.
+
+        Returns:
+            The records of ``pulls.jsonl``.
+        """
+        return self._lines(Path(PULLS))
+
+    def act(self, kind: str, unit: str, now: datetime, targets: dict[str, float],
+            prices: dict[str, float]) -> None:  # fmt: skip
+        """Record one paper-trading action: the unit's target weights, and the prices.
+
+        Args:
+            kind: "strategies" or "portfolios".
+            unit: The unit's id.
+            now: When the tick acted.
+            targets: The share of the unit's capital in each ticker.
+            prices: Each ticker's latest price when the tick acted.
+        """
+        self._append(Path(LEDGERS) / kind / f"{unit}.jsonl",
+                     {"at": now.isoformat(), "targets": targets, "prices": prices})  # fmt: skip
+
+    def ledger(self, kind: str, unit: str) -> list[dict[str, Any]]:
+        """Every action of a unit, in order.
+
+        Args:
+            kind: "strategies" or "portfolios".
+            unit: The unit's id.
+
+        Returns:
+            The records of its ledger.
+        """
+        return self._lines(Path(LEDGERS) / kind / f"{unit}.jsonl")
+
+    def _state(self) -> dict[str, dict[str, str]]:
+        """The contents of ``state.json``, or an empty state.
+
+        Returns:
+            ``{"pulls": {series: time}, "actions": {kind/unit: time}}``.
+        """
+        path = self.root / STATE
+        if not path.is_file():
+            return {"pulls": {}, "actions": {}}
+        return json.loads(path.read_text(encoding="utf-8"))
+
+    def _set(self, section: str, key: str, now: datetime) -> None:
+        """Set one time in ``state.json``.
+
+        Args:
+            section: "pulls" or "actions".
+            key: The series' or the unit's key.
+            now: The time.
+        """
+        state = self._state()
+        state[section][key] = now.isoformat()
+        self.root.mkdir(parents=True, exist_ok=True)
+        (self.root / STATE).write_text(json.dumps(state, indent=1, sort_keys=True) + "\n",
+                                              encoding="utf-8")  # fmt: skip
+
+    def _get(self, section: str, key: str) -> datetime | None:
+        """One time from ``state.json``, or None.
+
+        Args:
+            section: "pulls" or "actions".
+            key: The series' or the unit's key.
+
+        Returns:
+            The time, or None if it was never set.
+        """
+        value = self._state()[section].get(key)
+        return None if value is None else datetime.fromisoformat(value)
+
+    def last_pull(self, source: Source) -> datetime | None:
+        """When the series was last pulled, or None.
+
+        Args:
+            source: The series.
+
+        Returns:
+            The time.
+        """
+        return self._get("pulls", _key(source))
+
+    def pulled(self, source: Source, now: datetime) -> None:
+        """Note that the series was pulled at ``now``.
+
+        Args:
+            source: The series.
+            now: The time.
+        """
+        self._set("pulls", _key(source), now)
+
+    def last_action(self, kind: str, unit: str) -> datetime | None:
+        """When the unit last acted, or None.
+
+        Args:
+            kind: "strategies" or "portfolios".
+            unit: The unit's id.
+
+        Returns:
+            The time.
+        """
+        return self._get("actions", f"{kind}/{unit}")
+
+    def acted(self, kind: str, unit: str, now: datetime) -> None:
+        """Note that the unit acted at ``now``.
+
+        Args:
+            kind: "strategies" or "portfolios".
+            unit: The unit's id.
+            now: The time.
+        """
+        self._set("actions", f"{kind}/{unit}", now)

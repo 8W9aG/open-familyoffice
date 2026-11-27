@@ -16,3 +16,4 @@ _.market  # unused variable (open_familyoffice/units.py)
 _.venue  # unused variable (open_familyoffice/units.py)
 _.currency  # unused variable (open_familyoffice/units.py)
 _.horizon  # unused variable (open_familyoffice/units.py)
+_.tick  # unused function (scripts/modal_app.py): Modal runs it on its schedule

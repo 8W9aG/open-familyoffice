@@ -1,0 +1,123 @@
+"""The store: observations with the time first seen, pulls, ledgers and state."""
+
+import json
+from datetime import UTC, datetime
+
+from open_familyoffice.store import Bar, Store
+from open_familyoffice.units import Source
+
+SPY = Source("yahoo-finance", "SPY")
+NOW = datetime(2026, 1, 2, 10, 7, tzinfo=UTC)
+LATER = datetime(2026, 1, 2, 11, 7, tzinfo=UTC)
+
+
+def test_a_value_is_recorded_once_with_when_it_was_first_seen(tmp_path):
+    store = Store(tmp_path / "data")
+    bars = [Bar("2026-01-02T00:00:00+00:00", {"Close": 2.0}),
+            Bar("2026-01-01T00:00:00+00:00", {"Close": 1.0})]  # fmt: skip
+    assert store.record(SPY, bars, NOW) == (2, 0)
+    assert store.record(SPY, bars, LATER) == (0, 0)  # nothing new
+    lines = (tmp_path / "data" / "observations" / "yahoo-finance" / "SPY.jsonl").read_text()
+    records = [json.loads(line) for line in lines.splitlines()]
+    assert [r["time"][:10] for r in records] == ["2026-01-01", "2026-01-02"]  # in time order
+    assert {r["seen_at"] for r in records} == {NOW.isoformat()}
+
+
+def test_a_revised_value_is_recorded_again_and_replaces_the_old_one(tmp_path):
+    store = Store(tmp_path)
+    store.record(SPY, [Bar("2026-01-01T00:00:00+00:00", {"Close": 1.0})], NOW)
+    new_bar = Bar("2026-01-02T00:00:00+00:00", {"Close": 3.0})
+    assert store.record(SPY, [Bar("2026-01-01T00:00:00+00:00", {"Close": 1.5}), new_bar],
+                        LATER) == (1, 1)  # fmt: skip
+    assert store.bars(SPY) == [Bar("2026-01-01T00:00:00+00:00", {"Close": 1.5}), new_bar]
+    lines = (tmp_path / "observations" / "yahoo-finance" / "SPY.jsonl").read_text().splitlines()
+    assert [json.loads(x)["seen_at"] for x in lines] == [NOW.isoformat(), LATER.isoformat(),
+                                                          LATER.isoformat()]  # fmt: skip
+
+
+def test_a_symbol_with_odd_characters_gets_a_safe_file_name(tmp_path):
+    index = Source("yahoo-finance", "^GSPC/X")
+    Store(tmp_path).record(index, [Bar("2026-01-01T00:00:00+00:00", {"Close": 1.0})], NOW)
+    assert (tmp_path / "observations" / "yahoo-finance" / "%5EGSPC%2FX.jsonl").is_file()
+    assert Store(tmp_path).bars(index)[0].values == {"Close": 1.0}
+
+
+def test_an_empty_store_has_nothing(tmp_path):
+    store = Store(tmp_path / "missing")
+    assert store.bars(SPY) == [] and store.pulls() == [] and store.ledger("strategies", "s") == []
+    assert store.last_pull(SPY) is None and store.last_action("strategies", "s") is None
+
+
+def test_pulls_are_logged_with_their_status_and_counts(tmp_path):
+    store = Store(tmp_path)
+    store.log_pull(SPY, NOW, "ok", 3, 1)
+    store.log_pull(SPY, LATER, "no key")
+    assert store.pulls() == [
+        {"at": NOW.isoformat(), "dataset": "yahoo-finance", "symbol": "SPY", "status": "ok",
+         "new": 3, "revised": 1},
+        {"at": LATER.isoformat(), "dataset": "yahoo-finance", "symbol": "SPY",
+         "status": "no key", "new": 0, "revised": 0},
+    ]  # fmt: skip
+
+
+def test_the_state_keeps_each_last_pull_and_action(tmp_path):
+    store = Store(tmp_path)
+    store.pulled(SPY, NOW)
+    store.acted("strategies", "hold", NOW)
+    store.acted("portfolios", "mix", LATER)
+    reopened = Store(tmp_path)
+    assert reopened.last_pull(SPY) == NOW
+    assert reopened.last_pull(Source("fred", "DGS10")) is None
+    assert reopened.last_action("strategies", "hold") == NOW
+    assert reopened.last_action("portfolios", "mix") == LATER
+    state = json.loads((tmp_path / "state.json").read_text())
+    assert state == {"pulls": {"yahoo-finance/SPY": NOW.isoformat()},
+                     "actions": {"strategies/hold": NOW.isoformat(),
+                                 "portfolios/mix": LATER.isoformat()}}  # fmt: skip
+
+
+def test_a_ledger_keeps_each_action_in_order(tmp_path):
+    store = Store(tmp_path)
+    store.act("strategies", "hold", NOW, {"SPY": 1.0}, {"SPY": 500.0})
+    store.act("strategies", "hold", LATER, {"SPY": 0.5}, {"SPY": 501.0})
+    assert store.ledger("strategies", "hold") == [
+        {"at": NOW.isoformat(), "targets": {"SPY": 1.0}, "prices": {"SPY": 500.0}},
+        {"at": LATER.isoformat(), "targets": {"SPY": 0.5}, "prices": {"SPY": 501.0}},
+    ]
+
+
+def test_the_files_have_their_exact_names_and_the_state_sorted_keys(tmp_path):
+    # The exact names, case and all: a case-insensitive disk would hide a wrong case.
+    store = Store(tmp_path)
+    store.record(SPY, [Bar("2026-01-01T00:00:00+00:00", {"Close": 1.0})], NOW)
+    store.log_pull(SPY, NOW, "ok")
+    store.act("strategies", "hold", NOW, {}, {})
+    store.acted("strategies", "hold", NOW)
+    assert sorted(p.name for p in tmp_path.iterdir()) == [
+        "ledgers",
+        "observations",
+        "pulls.jsonl",
+        "state.json",
+    ]
+    assert [p.name for p in (tmp_path / "ledgers" / "strategies").iterdir()] == ["hold.jsonl"]
+    assert (tmp_path / "state.json").read_text().startswith('{\n "actions"')
+
+
+def test_an_unchanged_value_before_a_new_one_does_not_stop_the_record(tmp_path):
+    store = Store(tmp_path)
+    old = Bar("2026-01-01T00:00:00+00:00", {"Close": 1.0})
+    store.record(SPY, [old], NOW)
+    assert store.record(SPY, [old, Bar("2026-01-02T00:00:00+00:00", {"Close": 2.0})], LATER) == (
+        1,
+        0,
+    )
+    assert len(store.bars(SPY)) == 2
+
+
+def test_a_value_twice_in_one_pull_is_recorded_once(tmp_path):
+    # Yahoo can return the same bar twice.
+    store = Store(tmp_path)
+    bar = Bar("2026-01-01T00:00:00+00:00", {"Close": 1.0})
+    assert store.record(SPY, [bar, bar], NOW) == (1, 0)
+    lines = (tmp_path / "observations" / "yahoo-finance" / "SPY.jsonl").read_text().splitlines()
+    assert len(lines) == 1

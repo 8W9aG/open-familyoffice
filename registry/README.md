@@ -40,7 +40,9 @@ A dataset that needs a paid plan or a key that the project doesn't have yet is a
 | `horizon` | how often it acts: `quarterly`, `monthly`, `weekly`, `daily` or `hourly` |
 | `status` | `idea`, `backtest`, `candidate`, `paper trade` or `rejected` |
 | `tickers` | the ids of the tickers that it trades, at least one |
-| `datasets` | optional: the ids of the datasets that it reads beyond its tickers' sources |
+| `datasets` | optional: the series that it reads beyond its tickers' sources, each a `dataset` (an id) and its `symbol` there, such as FRED's `DGS10` |
+
+A strategy's code is `open_familyoffice/strategies/<id>.py`, with each `-` of its id as `_`. The hourly tick pulls a strategy's data from its `backtest` status on, and lets it act from `paper trade` on.
 
 ## Portfolios
 
