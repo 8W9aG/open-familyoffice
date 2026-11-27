@@ -1,8 +1,9 @@
 # The answers to copier's questions, which `copier update` reads. Don't edit by hand:
 # run `copier update` and answer again.
-_commit: 2ea8b90
+_commit: 9ca89bd
 _src_path: gh:8W9aG/labinacan-template
 accent: teal
+alphaxiv: false
 author: Will Sackfield
 description: A financial strategy research hub for well tested risk return strategies
     over multiple horizons and markets utilising a variety of techniques
