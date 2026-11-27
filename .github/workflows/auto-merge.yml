@@ -15,6 +15,8 @@ name: Auto-merge
 # for them anyway. A private repository on GitHub's free plan can have none, and there
 # --auto merged at once, before CI (open-familyoffice#44). Any other PR is left for a
 # human, and auto-merge is turned off if an earlier push had turned it on.
+# After a merge, the job starts CI, the deploy and the Modal deploy on main by dispatch,
+# because a merge with the workflow token starts no push run (#104).
 # This file holds no value of a project (#6992).
 #
 # pull_request_target runs this file from main with a write token, also for fork PRs, so
@@ -23,14 +25,14 @@ name: Auto-merge
 on:
   pull_request_target:
     branches: [main]
-    types: [opened, reopened, synchronize, ready_for_review, closed]
+    types: [opened, reopened, synchronize, ready_for_review]
 
 permissions: {}
 
 jobs:
   enable:
     name: Enable auto-merge
-    if: github.event.action != 'closed' && !github.event.pull_request.draft
+    if: ${{ !github.event.pull_request.draft }}
     concurrency:
       group: auto-merge-${{ github.event.pull_request.number }}
       cancel-in-progress: true
@@ -39,7 +41,7 @@ jobs:
     permissions:
       contents: write
       pull-requests: write
-      actions: read  # the waits for CI list the PR's runs
+      actions: write  # the waits for CI list the PR's runs, and the merge starts main's runs
     env:
       GH_TOKEN: ${{ github.token }}
       REPO: ${{ github.repository }}
@@ -55,6 +57,8 @@ jobs:
       DEPENDABOT: dependabot[bot]
       # The files API lists at most this many files of a PR.
       MAX_LISTED: 3000
+      # The workflows that a push to main starts, which a merge here must start by hand.
+      MAIN_RUNS: labinacan-ci.yml deploy.yml modal.yml
     steps:
       # The project's rule and its file, read from the base commit through the API. This job
       # checks out nothing and runs none of the PR's code.
@@ -130,6 +134,29 @@ jobs:
             fi
             gh pr merge "$PR" --repo "$REPO" --auto --squash --match-head-commit "$HEAD_SHA"
             echo "Merged after CI passed: $1" >> "$GITHUB_STEP_SUMMARY"
+            start_main_runs
+          }
+          # A merge with the workflow token starts no push run, so main gets no CI run and
+          # no deploy (#104). The same token may start a dispatch, so this starts the runs
+          # that a push to main would, once the merge has landed.
+          start_main_runs() {
+            local merged=false
+            for _ in $(seq 1 30); do  # 5 minutes
+              if [ "$(gh pr view "$PR" --repo "$REPO" --json state -q .state)" = MERGED ]; then
+                merged=true
+                break
+              fi
+              sleep 10
+            done
+            if [ "$merged" != true ]; then
+              echo "Not merged after 5 minutes: no runs on main started." \
+                >> "$GITHUB_STEP_SUMMARY"
+              return 0
+            fi
+            for workflow in $MAIN_RUNS; do
+              gh workflow run "$workflow" --repo "$REPO" --ref main
+              echo "Started $workflow on main." >> "$GITHUB_STEP_SUMMARY"
+            done
           }
           # A fork's branch can be pushed by someone else, so only this repo's branches count.
           # The PR's author never changes, so the account that pushed must be the maintainer.
@@ -192,19 +219,3 @@ jobs:
               cat outside.txt changed.txt | sed 's/^/- `/; s/$/`/'
             } >> "$GITHUB_STEP_SUMMARY"
           fi
-
-  deploy:
-    name: Deploy after auto-merge
-    # Meant to deploy after a merge made with the workflow token, which starts no push
-    # workflow. But that merge starts no "closed" event either, so this job doesn't run
-    # for it (issue #3989). Deploy's 30-minute schedule catches those merges instead.
-    if: >-
-      github.event.action == 'closed' && github.event.pull_request.merged &&
-      github.event.pull_request.merged_by.login == 'github-actions[bot]'
-    runs-on: ubuntu-latest
-    permissions:
-      actions: write
-    env:
-      GH_TOKEN: ${{ github.token }}
-    steps:
-      - run: gh workflow run deploy.yml --repo "${{ github.repository }}" --ref main

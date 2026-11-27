@@ -46,3 +46,15 @@ def test_auto_merge_merges_only_after_ci_passes():
     merges = re.findall(r"gh pr merge \"\$PR\" [^\n]*--squash", text)
     assert len(merges) == 1 and merges[0] in body
     assert 'if [ "$state" != passed ]; then' in body and "return 0" in body
+
+
+def test_auto_merge_starts_mains_runs_after_its_merge():
+    # A merge with the workflow token starts no push run (#104), so the job dispatches them.
+    text = (ROOT / ".github" / "workflows" / "auto-merge.yml").read_text(encoding="utf-8")
+    body = text.split("merge_after_ci() {", 1)[1].split("\n          }\n", 1)[0]
+    assert body.rstrip().endswith("start_main_runs")
+    runs = re.search(r"MAIN_RUNS: (.*)", text).group(1).split()
+    assert runs == ["labinacan-ci.yml", "deploy.yml", "modal.yml"]
+    for name in runs:
+        assert "workflow_dispatch:" in (ROOT / ".github" / "workflows" / name).read_text()
+    assert "actions: write" in text and 'gh workflow run "$workflow"' in text
