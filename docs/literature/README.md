@@ -66,3 +66,9 @@ The statuses:
 | --- | --- | --- | --- |
 | [Event Studies in Economics and Finance](event-studies.md) | MacKinlay (1997) | planned | The standard method for abnormal returns around an event, their tests, and the number of events needed to detect an effect. #8, #11 and #87 use it for event-driven strategies. |
 | [Characteristics of Risk and Return in Risk Arbitrage](merger-arbitrage-risk.md) | Mitchell & Pulvino (2001) | planned | Merger arbitrage loses in market crashes, like a short index put. After costs and position limits its excess return is about 4% a year. #8 and #9 use it. |
+
+## Crypto market data
+
+| Page | Authors | Status | Why |
+| --- | --- | --- | --- |
+| [Crypto Wash Trading](crypto-wash-trading.md) | Cong, Li, Tang & Yang (2023) | planned | About 70% of the volume that unregulated crypto exchanges reported in 2019 was wash trading, and their prices moved with it. #6 and #9 use it for crypto data and costs. |
