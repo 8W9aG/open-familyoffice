@@ -1,0 +1,285 @@
+# What makes a backtest and a paper trade sound
+
+This is the checklist that the evaluator builds. Its parts are the metrics (#8), the overfitting and selection tests (#11), the splitters (#10), the trial ledger (#7) and the verdict (#12). It draws together the 47 reviews in [`literature/`](literature/README.md). It is part of RQ1 (#5), and it specifies the harness (#87).
+
+Every item gives what it measures, how to compute it, its error, the value that counts as a warning, and the reviews that support it. A warning value comes only from a review. Where no review gives one, the item says "none in the literature". Where the reviews disagree, the item says so, and [Where the literature disagrees](#where-the-literature-disagrees) lists them.
+
+The checklist has four parts. The items in parts 1 to 3 hold in every market. Part 4 says what each market adds or changes.
+
+## 1. Metrics to track
+
+**M1. Sharpe ratio, with its error.**
+
+- *Measures:* mean excess return per unit of volatility.
+- *Compute:* at the strategy's own frequency. Report three errors: Lo's, which assumes normal returns, SE = √((1 + SR²/2)/T). Mertens's for non-normal returns, Var = (1 − γ₃SR + (γ₄ − 1)/4·SR²)/(n − 1). And the 2026 form, which adds the lag-1 autocorrelation ρ. γ₄ is raw kurtosis, not excess kurtosis, and `scipy.stats.kurtosis` returns excess by default.
+- *Serial correlation:* report ρ̂₁ and the Ljung–Box Q with every Sharpe ratio. Use a GMM (Newey–West) error when Q shows correlation.
+- *Annualise:* with η(q) = q/√(q + 2Σ(q − k)ρₖ), not √q. With ρ = 0.2, √12 overstates the annual ratio by 20%. For some hedge fund styles it overstated it by 45% to 65%.
+- *Warning:* a Q p-value below 5% (7 of 12 hedge funds in Lo's sample). A Sharpe ratio used alone: the backtest Sharpe ratio explained 2% of the variance of the out-of-sample one in 888 strategies.
+- *Reviews:* [Lo](literature/statistics-of-sharpe-ratios.md), [Bailey & López de Prado 2012](literature/sharpe-ratio-efficient-frontier.md), [López de Prado et al. 2026](literature/how-to-use-the-sharpe-ratio.md), [All That Glitters](literature/all-that-glitters.md).
+
+**M2. Probabilistic Sharpe ratio (PSR) and minimum track record length (MinTRL).**
+
+- *Measures:* PSR is the probability that the true Sharpe ratio exceeds a threshold SR₀. MinTRL is the number of observations needed to show that at a confidence level.
+- *Compute:* PSR = Z[(SR̂ − SR₀)/σ(SR₀)]. MinTRL = V(SR₀)·(z₁₋α/(SR̂ − SR₀))². The 2026 forms take the error at SR₀, divide by T and drop the 2012 "1 +".
+- *Error:* PSR is a probability. Its inputs carry the error of M1.
+- *Warning:* PSR below 0.95, the level the papers use. Test value: 24 monthly returns with SR̂ 0.456, γ̂₃ −2.448, γ̂₄ 10.164 and ρ̂ 0.2 give PSR(0) 0.966 and MinTRL 19.5 months.
+- *Reviews:* [2012](literature/sharpe-ratio-efficient-frontier.md), [2026](literature/how-to-use-the-sharpe-ratio.md).
+
+**M3. Sortino ratio, at a stated target.**
+
+- *Measures:* excess return over the target per unit of downside deviation.
+- *Compute:* Y = X − MAR, Υ̂ = Ȳ/σ̂⁻, with σ̂⁻ = ((1/n)ΣYᵢ²·1{Yᵢ ≤ 0})^½. The divisor is n, all the returns, not the count below the target. Store the MAR in the registry, and compare strategies only at the same MAR.
+- *Error:* De Capitani's delta-method variance, which needs four finite moments. Add autocovariances by Newey–West for dependent returns.
+- *Warning:* fewer than about 400 to 800 observations, where the interval's coverage is poor at realistic ratios. With fat tails (t₃) the interval is invalid.
+- *Note:* software's usual "Sortino" divides by the count below the target, which the authors call "seriously flawed". Inference for the Sortino ratio is RQ2 (#29).
+- *Reviews:* [Sortino & Price](literature/sortino-price-downside-risk.md), [De Capitani](literature/sortino-omega-intervals.md).
+
+**M4. Omega ratio, at a stated threshold.**
+
+- *Measures:* expected gains above the threshold against expected losses below it.
+- *Compute:* Ω(r) = E[(R − r)⁺]/E[(r − R)⁺]. State r with every value, or plot the curve.
+- *Error:* De Capitani's interval for ω = Ω − 1, which needs two moments only. It is good from about 400 observations. Use a block bootstrap for autocorrelated returns.
+- *Warning:* none in the literature. Omega is unstable with few losing periods, such as Ω(0) = 43.98 from 100 months.
+- *Note:* Omega ranks strategies much as Sharpe does (Spearman 0.97). Use it for skewed payoffs or a clear break-even, such as a betting margin.
+- *Reviews:* [Keating & Shadwick](literature/omega-ratio.md), [De Capitani](literature/sortino-omega-intervals.md).
+
+**M5. Maximum drawdown, with its period and its expected value.**
+
+- *Measures:* the worst loss from a peak.
+- *Compute:* report it with the length of the record. Normalise the Calmar ratio to one year. Compare it with the expected drawdown of a Brownian motion with the same μ, σ and T: E(MDD) = 1.2533σ√T when μ = 0.
+- *Error:* none in the paper. Use a block bootstrap.
+- *Warning:* an observed drawdown far below its expected value suggests smoothed or stale returns. One fund showed 0.42% against 2.49% expected. The review gives no formal threshold.
+- *Note:* drawdown persists from backtest to forward period better than return metrics do (R² 0.34, and 0.67 for volatility, against 0.02 for Sharpe).
+- *Reviews:* [Magdon-Ismail & Atiya](literature/maximum-drawdown.md), [All That Glitters](literature/all-that-glitters.md).
+
+**M6. Down-market and up-market beta, and returns in the worst months.**
+
+- *Measures:* exposure to crashes that a Sharpe ratio hides.
+- *Compute:* regress excess returns on the benchmark's, with a kink at a stated threshold. Report returns in the months the benchmark falls most.
+- *Error:* regression errors. They don't allow for a threshold chosen in sample.
+- *Warning:* a down-market beta far above the up-market beta. Merger arbitrage had 0.49 against 0.02, with a Sharpe ratio of 0.57 above the market's 0.40.
+- *Reviews:* [Mitchell & Pulvino](literature/merger-arbitrage-risk.md).
+
+**M7. Against a benchmark.**
+
+- *Measures:* whether the strategy beats a passive alternative.
+- *Compute:* buy-and-hold of the strategy's own universe and 1/N, over the same window. Test the Sharpe difference with Ledoit & Wolf's studentized circular block bootstrap. HAC errors are a fast first check on long series.
+- *Error:* the bootstrap interval.
+- *Warning:* the JKM test, which rejects a true null up to 14.5% of the time at a nominal 5%. In one paper trade, no LLM agent beat equal weights.
+- *Reviews:* [Ledoit & Wolf](literature/sharpe-ratio-difference-test.md), [LiveTradeBench](literature/livetradebench.md), [Gençay](literature/llm-strategy-honest-evaluation.md).
+
+**M8. Path risk and sizing.**
+
+- *Measures:* whether the stake rule can ruin the strategy.
+- *Compute:* report the ruin rate, the lowest point of wealth and the chance of doubling before halving, beside the final wealth. State the staking rule. Size at a stated fraction of Kelly, never above full Kelly at the strategy's own estimated edge.
+- *Error:* the shrinkage factor k* = s*²/(s*² + ((b + 1)/b)²σ²) uses the error σ of the estimated probability.
+- *Warning:* full Kelly with estimated probabilities ruined every run in one study. At twice Kelly, growth falls to the risk-free rate. Test each stake formula on hand-worked bets: one paper's "Kelly" was not Kelly.
+- *Reviews:* [Kelly criterion](literature/kelly-criterion.md), [Baker & McHale](literature/kelly-parameter-uncertainty.md), [Uhrín et al.](literature/sports-betting-strategies.md), [Walsh & Joshi](literature/calibration-sports-betting.md).
+
+**M9. Proper scores, for betting and prediction markets.**
+
+- *Measures:* the skill of stated probabilities over every forecast, not only the bets.
+- *Compute:* the Brier and log scores. Decompose the Brier score into calibration and resolution. Report the calibration slope b of logit P(y = 1) = a + b·logit(p). Compare scores on exactly the same events as the market's probabilities, and standardise within each question or market.
+- *Error:* cluster by event. Event-clustered errors were about 50 times the naive ones on Kalshi. Compare with a Diebold–Mariano-type test.
+- *Warning:* b ≠ 1. A hit rate, a linear score or a skill score used to pass or fail, none of which is proper. Brier scores averaged across different base rates.
+- *Reviews:* [Gneiting & Raftery](literature/proper-scoring-rules.md), [Le](literature/crowd-wisdom-calibration.md), [Mellers et al.](literature/forecasting-tournament.md), [Paleka et al.](literature/llm-forecaster-pitfalls.md).
+
+**M10. Metrics that no review covers yet.** CVaR and capital efficiency (return on margin) have no review. #8 uses a bootstrap for them. #207 holds a review of CVaR, and RQ3 holds capital efficiency.
+
+## 2. Overfitting signals
+
+**O1. A complete trial ledger.**
+
+- *Measures:* the true number of trials N, which every correction needs.
+- *Compute:* one row for each run, through one evaluation entry point. Count parameter sets, design choices (dates, cleaning, frequency, weighting), candidate signals, sign and weight rules, window lengths and agents' reruns. Store each trial's return series on a common index.
+- *Warning:* a count that the author types. Gençay: a ledger that relies on authors or agents to log their runs misses trials. A backtest without N "can't be judged".
+- *Reviews:* [Gençay](literature/llm-strategy-honest-evaluation.md), [Wiecki et al.](literature/all-that-glitters.md), [Coqueret](literature/forking-paths.md), [Menkveld et al.](literature/nonstandard-errors.md), [Novy-Marx](literature/novy-marx-multiple-signals.md), [PBO](literature/probability-of-backtest-overfitting.md).
+
+**O2. Deflated Sharpe ratio (DSR).**
+
+- *Measures:* the probability that the selected Sharpe ratio beats the expected maximum of N trials with no skill.
+- *Compute:* SR₀ = √V[{SRₙ}]·((1 − γ)Z⁻¹[1 − 1/N] + γZ⁻¹[1 − 1/(Ne)]), then a PSR against SR₀. N and V come from the ledger. Use per-period values.
+- *Error:* DSR is a probability.
+- *Warning:* below 0.95. Test value: SR 2.5 a year, T = 1,250, N = 100, V = 1/2, γ̂₃ = −3, γ̂₄ = 10 gives DSR 0.9004. The 2026 version gives a different value on the same inputs.
+- *Note:* DSR misses leakage. A planted look-ahead oracle passed DSR and PBO completely.
+- *Reviews:* [DSR](literature/deflated-sharpe-ratio.md), [2026](literature/how-to-use-the-sharpe-ratio.md), [Gençay](literature/llm-strategy-honest-evaluation.md).
+
+**O3. The effective number of trials.**
+
+- *Measures:* how many independent trials a correlated family is worth.
+- *Compute:* first estimate n/(1 + (n − 1)ρ̄), so 100 trials at ρ̄ = 0.05 count as about 17. Then clustering (ONC) of the trials' correlation matrix. Count the trials inside the chosen cluster too. For a composite of the best k of n signals, simulate the k-of-n critical value.
+- *Warning:* N too small for a composite. The best 3 of 20 signals is worth about 1,250 single signals, so N = 20 understates the search by a factor of 60.
+- *Reviews:* [Kolari & Pynnönen](literature/event-study-cross-correlation.md), [López de Prado 2019](literature/multiple-testing-clustering.md), [Novy-Marx](literature/novy-marx-multiple-signals.md). #89 holds the method.
+
+**O4. Minimum backtest length (MinBTL).**
+
+- *Measures:* the years needed so that the best of N trials with no skill doesn't reach the target Sharpe ratio by luck.
+- *Compute:* MinBTL ≈ (E[maxₙ]/target)², with the bound 2 ln N/target².
+- *Warning:* a backtest shorter than MinBTL. With 45 trials and a target of 1, that is 5 years. MinBTL is necessary but not sufficient, so DSR stays the test. Finer data don't shorten it.
+- *Reviews:* [Bailey et al. 2014](literature/pseudo-mathematics-backtest-overfitting.md).
+
+**O5. Probability of backtest overfitting (PBO).**
+
+- *Measures:* the chance that the trial best in sample ranks below the median out of sample.
+- *Compute:* CSCV on the T × N matrix of trial returns, with S = 16 blocks (12,870 splits). Also report the performance degradation, the probability of loss and stochastic dominance.
+- *Error:* the paper's bound assumes independent splits, so the true error is larger. Repeated draws measure it.
+- *Warning:* the paper's PBO > 0.05 would reject its own planted edge (13%), so the level is not calibrated. PBO and DSR correlate at −0.03, so report both.
+- *Reviews:* [PBO](literature/probability-of-backtest-overfitting.md), [Arian et al.](literature/backtest-overfitting-ml-era.md).
+
+**O6. Tests across the family of trials.**
+
+- *Measures:* whether any strategy, or which strategies, beat the benchmark after the search.
+- *Compute:* Hansen's SPA_c for "any", with a stationary bootstrap. The studentized Romano–Wolf StepM for "which", with HAC errors and a block bootstrap. Bonferroni, Holm or BHY adjusted p-values, and the Harvey–Liu haircut, for a family of reported results.
+- *Warning:* White's Reality Check, whose power falls when poor models join. The basic StepM on time series, which had a family-wise error of 15% to 18% at a nominal 10%. A fixed t-statistic cutoff (see the disagreements).
+- *Reviews:* [White and Hansen](literature/reality-check-and-spa.md), [Romano & Wolf](literature/stepwise-multiple-testing.md), [Harvey & Liu 2015](literature/backtesting-haircut-sharpe.md), [Harvey & Liu 2020](literature/false-and-missed-discoveries.md).
+
+**O7. Sensitivity to parameters and to analytical choices.**
+
+- *Measures:* whether the result sits on a plateau or on a peak, and how much the design choices move it.
+- *Compute:* over the parameter grid, report the share of sets that beat the baseline. Report the mean and SD of the metric, and the best set's distance from the mean. Over the full grid of design choices, the range of the result (the hacking interval). Over analytical forks, the interquartile range of the estimates (the nonstandard error), beside 1.35 × SE.
+- *Error:* none in the literature for the grid statistics. Paths are not independent.
+- *Warning:* Pardo's guideline is that at least 20% of sets are profitable, with no null behind it. One-at-a-time checks understated the range by more than half (4.1 against 9.1). The nonstandard error was about twice the standard error in one study.
+- *Reviews:* [Pardo](literature/pardo-evaluation-optimization.md), [Coqueret](literature/forking-paths.md), [Menkveld et al.](literature/nonstandard-errors.md).
+
+**O8. The gap from in sample to out of sample.**
+
+- *Measures:* how much the result decays.
+- *Compute:* the ratio q = SR_OOS/SR_IS, the walk-forward efficiency, and each third of the sample's Sharpe ratio with its interval.
+- *Error:* none in the literature for q or the walk-forward efficiency.
+- *Warning:* expect q near 0.5. Published equity factors gave a slope of 0.57 and a median of 0.55. A filter or a revision that saw the test period makes the test in-sample again.
+- *Reviews:* [Falck et al.](literature/strategy-decay.md), [McLean & Pontiff](literature/post-publication-decay.md), [Pardo](literature/pardo-evaluation-optimization.md), [Coqueret](literature/forking-paths.md).
+
+**O9. Splitters, purges and windows.**
+
+- *Measures:* whether the test period leaks into training.
+- *Compute:* walk-forward, purged k-fold or CPCV. A CPCV with N groups and k test groups has (k/N)·C(N, k) paths. Keep each path's returns apart. Fix the window lengths before the run, or count each length as a trial.
+- *Warning:* none in the literature. CPCV's lead over the other splitters is small (η² = 0.01). The purge and embargo length for each horizon is RQ4 (#31).
+- *Reviews:* [Arian et al.](literature/backtest-overfitting-ml-era.md), [Pardo](literature/pardo-evaluation-optimization.md).
+
+**O10. Leakage.**
+
+- *Measures:* look-ahead, which no statistic catches.
+- *Compute:* signals at t use data up to t and trade from t + 1. Plant a look-ahead oracle as a test. Use only data with a first-seen date. For a strategy that calls a language model, count only evidence after the model's release date.
+- *Warning:* a result that a planted oracle also passes. Between 3.8% and 10% of questions leaked in two LLM forecasting benchmarks.
+- *Reviews:* [Gençay](literature/llm-strategy-honest-evaluation.md), [Paleka et al.](literature/llm-forecaster-pitfalls.md), [Hou et al.](literature/replicating-anomalies.md).
+
+**O11. Fragility to outliers and complexity.**
+
+- *Compute:* the Sharpe ratio without the top 0.1% of contributions, and its spread when 10% of the assets are dropped at random. The number of operations in the signal.
+- *Warning:* signals with more than two operations decayed more. Sensitivity to the top 0.1% predicted decay (t = −2.99).
+- *Reviews:* [Falck et al.](literature/strategy-decay.md).
+
+**O12. The gross edge against the costs.**
+
+- *Compute:* charge both legs of each round trip, by size and venue, before any other test.
+- *Warning:* an edge within its round-trip costs. Post-earnings drift of 3% to 5% a quarter met costs of about 3% to 6%.
+- *Reviews:* [Bernard & Thomas](literature/post-earnings-drift.md), [Mitchell & Pulvino](literature/merger-arbitrage-risk.md), [Hou et al.](literature/replicating-anomalies.md).
+
+## 3. Paper trading
+
+**P1. What forward evidence shows.**
+
+- A paper trade shows that the strategy runs, fills and earns after costs on data it never saw. A re-simulation over later dates measures overfitting only, not costs, fills or capacity.
+- Charge the backtest's cost model forward. Record buy-and-hold of the strategy's universe and 1/N from the same start date.
+- The forward record starts after the decision to promote. Promoting the best of several private trials biases the record: incubated funds earned 3.50% four-factor alpha in incubation and 0.03% after.
+- Score at each update, and keep the bets in time order. Forward tests over separate periods guard against one lucky period.
+- A live result outside 50% to 150% of the evaluation value needs an explanation (Pardo, with no null). A live PSR against the backtest Sharpe ratio flags a break with an error.
+- *Reviews:* [Wiecki et al.](literature/all-that-glitters.md), [Evans](literature/mutual-fund-incubation.md), [LiveTradeBench](literature/livetradebench.md), [Pardo](literature/pardo-evaluation-optimization.md), [2026](literature/how-to-use-the-sharpe-ratio.md), [Paleka et al.](literature/llm-forecaster-pitfalls.md).
+
+**P2. How long to run it.** No review gives a length in months for every horizon. That is RQ5 (#32). The reviews give rules:
+
+- **Returns:** MinTRL (M2), counted in observations. Telling an annual Sharpe ratio of 2 from 1 at 95% takes 2.7 years of daily data under normal returns. With hedge fund moments, it takes about 5 years of monthly data. A true Sharpe ratio of 0.6 needs about 11 years for t ≈ 2. Fifty days can't tell 2.6 from 0.6.
+- **Bets:** count settled bets, not months. The error of the return is about 1.15/√n at odds near 2.3. So a 3% edge needs over 4,000 bets to show at two standard errors. One season of about 1,000 bets can't separate a 3% edge from zero.
+- **Events:** at σ = 2%, about 60 events detect a 0.5% abnormal return half the time. Doubling σ raises the count about fourfold.
+- **Close edges:** two coin games with edges of 1.0% and 1.1% need two million trials. Don't expect a forward test to separate them.
+- **Floors:** Wiecki et al. used at least 6 months out of sample. Bailey et al. praise a six-month sequestration. Neither is a test.
+
+**P3. How much decay to expect.**
+
+- Start from about half the backtest Sharpe ratio (q ≈ 0.5). Equity predictors lost 26% after their sample and 58% after publication. Decay was larger for later and more complex signals.
+- Decay can arrive late. After publication, it was largest in years 3 and 4, and near zero in the first year after the sample.
+- A smaller forward return is not a failure by itself. The verdict compares the shrunk return with the hurdle.
+- *Reviews:* [Falck et al.](literature/strategy-decay.md), [McLean & Pontiff](literature/post-publication-decay.md).
+
+## 4. Each market
+
+### Equities
+
+- Use point-in-time fundamentals: annual data from July, quarterly items after 4 months, earnings after the announcement date. Include delisting returns. Rank on the prior period's cut-offs.
+- State the method of a sort: NYSE breakpoints, value weights and a microcap floor, with the variants as trials. Microcaps are 61% of firms and 3.28% of market value, and they carry most of the published edges.
+- Keep delisted firms. A universe of names that still trade is survivor-only.
+- Expect the decay of P3, which the equity evidence measures.
+- *Reviews:* [Hou et al.](literature/replicating-anomalies.md), [Falck et al.](literature/strategy-decay.md), [McLean & Pontiff](literature/post-publication-decay.md), [Bernard & Thomas](literature/post-earnings-drift.md).
+
+### Bonds, FX and commodities
+
+No review covers these markets. Their only evidence is incidental: the clustering example uses bonds, Pardo's examples use futures, and one LLM test uses gold. The items in parts 1 to 3 apply. #206 holds the reviews these markets need, and #133 adds futures to the project's markets.
+
+### Crypto
+
+- Keep delisted coins, or flag the dataset as survivor-only. 1,222 of 3,904 coins delisted, and 76.3% of them went to −100%. The bias was 0.93% a year with value weights and 62.19% with equal weights.
+- State the delisting return. Report the cautious case of −100%.
+- Record each dataset's venue and whether it is regulated. About 70% of the volume on unregulated exchanges was wash trading in 2019, against under 5% on regulated ones.
+- Take prices from regulated venues or a composite. Don't take depth or slippage from an unregulated exchange's volume.
+- Check stale or bad prices before trusting a reversal. Flag equal weights and small coins.
+- *Reviews:* [Ammann et al.](literature/crypto-survivorship-bias.md), [Cong et al.](literature/crypto-wash-trading.md).
+
+### Sports betting
+
+- Report the yield per unit staked with its error, not the return on the bankroll. A 2% yield over a few hundred bets is indistinguishable from zero.
+- Record the price at the time of the bet and the closing price, for closing line value (RQ6, #33). The edge in one study fell from 9.9% hours before kick-off to 3.5% at the close.
+- Bet only at a price a bettor could take. In one live test, about 30% of odds moved before the bet was placed. Model each venue's stake limits.
+- Test the market's calibration first, with the forecast-error regression clustered by match.
+- Score the strategy's probabilities against the market's on a proper score (M9). A model behind the market can't be rescued by sizing.
+- Convert odds to probabilities by stating the method: removing the margin, or a fitted weighting such as Prelec's (a ≈ 0.93).
+- Treat many bets on one match as one observation. Many leagues or markets form one family of tests.
+- Warning: value bets on almost every game (87.55% in one study) mean the model is miscalibrated against the market.
+- *Reviews:* [Kaunitz et al.](literature/beating-the-bookies.md), [Walsh & Joshi](literature/calibration-sports-betting.md), [Angelini & De Angelis](literature/football-betting-efficiency.md), [Uhrín et al.](literature/sports-betting-strategies.md), [Snowberg & Wolfers](literature/favourite-longshot-bias.md).
+
+### Prediction markets
+
+- Charge the fee. On Kalshi it is 0.07·p(1 − p) per contract, rounded up per order: 6.8% of the stake at 5c on 100 contracts.
+- State the fill: a taker at the best offer plus the fee, or a maker at the limit with a chance of no fill. Takers lost 31.46% and makers 11.99% after fees.
+- Report the return per dollar staked, with its error, not per contract.
+- Report returns and calibration by time to resolution, not pooled. The calibration slope rose from 0.99 under an hour to 1.32 over a month.
+- Charge the cost of capital on money locked until resolution. One edge vanished at a 15% discount rate.
+- Choose the markets before they resolve: every market open at a given time. Allow for errors in resolution, 1% to 5% for retrieved resolutions.
+- Check capacity against the order book. The best offer in one example held $33.60.
+- *Reviews:* [Bürgi et al.](literature/kalshi-makers-takers.md), [Page & Clemen](literature/prediction-market-calibration.md), [Le](literature/crowd-wisdom-calibration.md), [Paleka et al.](literature/llm-forecaster-pitfalls.md).
+
+### Event-driven and catalyst strategies
+
+- Measure the abnormal return against a stated normal-return model, with its CAR and θ₁. A raw return around the event mixes the market's move with the event's.
+- Allow for events on shared dates. A nominal 5% test rejected 43% of the time with 100 firms and an average correlation of 0.05. Use ADJ-BMP or an event-time portfolio. The rank test is a fair alternative for short windows.
+- Classify each event only by what was known before it. Classifying by the realised surprise is look-ahead.
+- Build the strategy's return from a calendar-time portfolio, not event-time averages.
+- Open the day after the announcement. Cap positions, charge commissions and impact, and state the interest on short proceeds, worth 2% a year in one study. State the capital the backtest assumes: a $10 million start cut the return by 3.79 points.
+- Report the down-market beta (M6). Merger arbitrage is short a crash.
+- Use daily data or finer. Power fell from 0.94 with daily data to 0.12 with monthly.
+- *Reviews:* [MacKinlay](literature/event-studies.md), [Kolari & Pynnönen](literature/event-study-cross-correlation.md), [Mitchell & Pulvino](literature/merger-arbitrage-risk.md), [Bernard & Thomas](literature/post-earnings-drift.md).
+
+## Where the literature disagrees
+
+- **Formula versions.** PSR, MinTRL and DSR each have a 2012 or 2014 version and a 2026 version. On the same inputs, DSR is 0.45 under one and 0.410 under the other. #8 must choose one and record it.
+- **A fixed t-statistic cutoff.** Harvey, Liu & Zhu give t = 3, and Menkveld et al. agree. Harvey & Liu (2020) find that neither 2.0 nor 3.0 was right for either data set. Falck et al. find that t < 3 doesn't predict decay.
+- **The PBO level.** The paper's 0.05 against its own planted edge at 13%. One strategy passed PBO at 0.01 and failed out of sample.
+- **Which splitter.** Arian et al.'s abstract favours CPCV, and their own effect size is small.
+- **Frequency.** Finer data shorten MinTRL while returns stay independent. They don't shorten MinBTL.
+- **Where decay is larger.** McLean & Pontiff find more decay in cheap, liquid stocks. Falck et al. find less in the largest stocks.
+- **The effective N.** Correlated trials make the raw count too large. Composites of the best k signals make it too small.
+- **The length of a paper trade.** Months (Wiecki et al., Bailey et al.) against counts of observations, bets or events (MinTRL, Kaunitz et al., MacKinlay).
+- **Event tests.** Kolari & Pynnönen favour ADJ-BMP, and their own results show the rank test is stronger for short windows.
+- **Odds to probabilities.** Removing the margin, or a fitted weighting.
+- **What "out of sample" means.** Wiecki et al.'s out-of-sample period is simulated, and LiveTradeBench's live test charges no costs.
+
+## Decisions for the maintainer
+
+The reviews leave these open. Each is recorded on its review page.
+
+1. Which formula versions #8 uses for PSR, MinTRL and DSR.
+2. Which error rate the verdict (#12) controls: the family-wise rate (StepM, Holm) or the false discovery rate (BHY), and at what level.
+3. The DSR level, the PBO level and the benchmark for each market: buy-and-hold, 1/N or both.
+4. The default MAR for Sortino and threshold for Omega.
+5. Whether a betting or prediction-market strategy must beat the market on a proper score, and pass a minimum count of settled bets.
+6. Whether a strategy that calls a language model counts only forward evidence after the model's release date.
+7. Whether the verdict halves a backtest's Sharpe ratio by default.
