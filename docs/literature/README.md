@@ -33,6 +33,7 @@ The statuses:
 | [Replicating Anomalies](replicating-anomalies.md) | Hou, Xue & Zhang (2020) | planned | Under NYSE breakpoints and value weights, most of 452 published anomalies fail, because microcaps drove them. #11 reports how a strategy's result moves with such choices. |
 | [A Data Science Solution to the Multiple-Testing Crisis](multiple-testing-clustering.md) | López de Prado (2019) | planned | Clusters 6,385 logged trials by their correlations and deflates the chosen cluster's Sharpe ratio for the number of clusters. #89 estimates the effective number of trials this way. |
 | [Performance Hypothesis Testing with the Sharpe Ratio](sharpe-ratio-difference-test.md) | Ledoit & Wolf (2008) | planned | A studentized block bootstrap for the difference of two Sharpe ratios, which keeps its size where the usual JKM test over-rejects. #8 implements it. |
+| [Maximum Drawdown](maximum-drawdown.md) | Magdon-Ismail & Atiya (2004) | planned | The expected maximum drawdown of a Brownian motion with drift, and a Calmar ratio normalised for the length of the record. #8 reports drawdown with its period. |
 
 ## Forecasts, calibration and scoring
 
