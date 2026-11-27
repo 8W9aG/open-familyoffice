@@ -16,8 +16,12 @@ import urllib.parse
 import urllib.request
 from collections.abc import Callable
 from datetime import UTC, datetime, timedelta
+from typing import TYPE_CHECKING
 
 from open_familyoffice.store import Bar
+
+if TYPE_CHECKING:
+    import pandas as pd
 
 OVERLAP = timedelta(days=7)  # how far back a later pull starts, to see revisions
 YAHOO_INTERVALS = {"hourly": "1h", "daily": "1d", "weekly": "1wk", "monthly": "1mo",
@@ -44,7 +48,7 @@ def _start(last: str | None) -> str | None:
     return (datetime.fromisoformat(last) - OVERLAP).date().isoformat()
 
 
-def _utc(stamp) -> str:
+def _utc(stamp: pd.Timestamp) -> str:
     """A pandas timestamp as an ISO 8601 time in UTC. A time with no zone is taken as UTC.
 
     Args:
@@ -53,7 +57,8 @@ def _utc(stamp) -> str:
     Returns:
         The time.
     """
-    return (stamp.tz_localize(UTC) if stamp.tzinfo is None else stamp.tz_convert(UTC)).isoformat()
+    utc = stamp.tz_localize(UTC) if stamp.tzinfo is None else stamp.tz_convert(UTC)
+    return str(utc.isoformat())
 
 
 def yahoo(symbol: str, horizon: str, last: str | None) -> list[Bar]:
@@ -111,7 +116,10 @@ def fred(symbol: str, horizon: str, last: str | None) -> list[Bar]:
             for o in observations if o["value"] != "."]  # fmt: skip
 
 
-FETCHERS: dict[str, Callable[[str, str, str | None], list[Bar]]] = {
+Fetcher = Callable[[str, str, str | None], list[Bar]]
+"""A fetcher: ``(symbol, horizon, last pull or None)`` to the series' bars (:data:`FETCHERS`)."""
+
+FETCHERS: dict[str, Fetcher] = {
     "yahoo-finance": yahoo,
     "fred": fred,
 }

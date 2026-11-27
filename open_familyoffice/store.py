@@ -19,7 +19,7 @@ import json
 from dataclasses import dataclass
 from datetime import datetime
 from pathlib import Path
-from typing import Any
+from typing import Any, cast
 from urllib.parse import quote
 
 from open_familyoffice.units import Source
@@ -192,7 +192,10 @@ class Store:
         path = self.root / STATE
         if not path.is_file():
             return {"pulls": {}, "actions": {}}
-        return json.loads(path.read_text(encoding="utf-8"))
+        text = path.read_text(encoding="utf-8")
+        return cast(
+            dict[str, dict[str, str]], json.loads(text)
+        )  # pragma: no mutate, equivalent: cast only types
 
     def _set(self, section: str, key: str, now: datetime) -> None:
         """Set one time in ``state.json``.

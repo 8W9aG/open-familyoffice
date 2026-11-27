@@ -219,6 +219,12 @@ def test_the_projects_own_registry_loads():
         (
             "portfolios",
             "p",
+            (P + "  - strategy: pair\n").replace("prelive", "paper trade"),
+            "p.yaml: status 'paper trade'",
+        ),
+        (
+            "portfolios",
+            "p",
             P + "  - strategy: nope\n",
             "portfolios/p: strategy 'nope'",
         ),

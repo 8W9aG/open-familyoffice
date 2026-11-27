@@ -19,9 +19,10 @@ from __future__ import annotations
 
 import math
 import re
+from collections.abc import Container, Iterable
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Any
+from typing import Any, cast
 
 import yaml
 
@@ -165,7 +166,7 @@ def _choice(path: Path, name: str, value: Any, allowed: tuple[str, ...]) -> str:
     """
     if value not in allowed:
         raise RegistryError(f"{path}: {name} {value!r} is not one of {', '.join(allowed)}")
-    return value
+    return cast(str, value)  # pragma: no mutate, equivalent: cast only types
 
 
 def _ids(path: Path, name: str, value: Any) -> tuple[str, ...]:
@@ -306,8 +307,9 @@ def _portfolio(path: Path, data: Any) -> Portfolio:
     weights = [h.weight for h in holdings]
     if None in weights and any(w is not None for w in weights):
         raise RegistryError(f"{path}: give every strategy a weight, or none")
-    if None not in weights and not math.isclose(sum(weights), 1.0):
-        raise RegistryError(f"{path}: the weights sum to {sum(weights):g}, not 1")
+    given = [w for w in weights if w is not None]
+    if None not in weights and not math.isclose(sum(given), 1.0):
+        raise RegistryError(f"{path}: the weights sum to {sum(given):g}, not 1")
     status = _choice(path, "status", f["status"], STATUSES)
     return Portfolio(path.stem, f["name"], f["description"], status, tuple(holdings))
 
@@ -338,7 +340,9 @@ def _read(root: Path, kind: str) -> dict[str, Any]:
     return units
 
 
-def _check(kind: str, unit: str, field_name: str, ids, known) -> None:
+def _check(
+    kind: str, unit: str, field_name: str, ids: Iterable[str], known: Container[str]
+) -> None:
     """Check that each id a unit names is a unit of the kind it should be.
 
     Args:

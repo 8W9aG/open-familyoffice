@@ -92,7 +92,25 @@ def test_a_failed_or_skipped_pull_is_logged_and_the_tick_goes_on(root, tmp_path)
     assert store.last_pull(Source("prices", "AAA")) is None  # so the next tick tries again
     report = tick.run(load(root), store, T1, {})
     assert report.pulls["prices/AAA"] == "no fetcher for prices"
-    assert len(store.pulls()) == 6
+    assert [p["status"] for p in store.pulls()] == [  # the log keeps each failure's status
+        "error: RuntimeError: the source is down",
+        "no key: set FRED_API_KEY",
+        "error: RuntimeError: the source is down",
+        "no fetcher for prices",
+        "no fetcher for rates",
+        "no fetcher for prices",
+    ]
+
+
+def test_a_long_error_is_cut_to_300_characters(root, tmp_path):  # noqa: F811
+    _status(root, "hold-a", "prelive")
+    _status(root, "pair", "prelive")
+
+    def verbose(symbol, horizon, last):
+        raise RuntimeError("x" * 400)
+
+    report = tick.run(load(root), Store(tmp_path), T0, {"prices": verbose, "rates": verbose})
+    assert {len(status) for status in report.pulls.values()} == {300}
 
 
 def test_paper_trading_strategies_act_once_per_period_with_prices(root, tmp_path):  # noqa: F811
