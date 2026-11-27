@@ -27,6 +27,7 @@ The statuses:
 | [Backtesting Strategies Based on Multiple Signals](novy-marx-multiple-signals.md) | Novy-Marx (2015) | planned | Signing and combining random signals gives large backtest t-statistics. The best k of n signals is as biased as the best of about n^k. #7 must count candidate signals, and #11 can use the k-of-n critical values. |
 | [The Evaluation and Optimization of Trading Strategies](pardo-evaluation-optimization.md) | Pardo (2008) | planned | The practitioner's book on walk-forward analysis and on judging the whole optimization profile. Its profile statistics give #11's sensitivity report a design. Its thresholds have no null. |
 | [Nonstandard Errors](nonstandard-errors.md) | Menkveld et al. (2024) | planned | 164 teams on the same data and hypotheses disagree by about as much as the standard error, from their analytical choices alone. #11's sensitivity report is the repo's version of the question. |
+| [Replicating Anomalies](replicating-anomalies.md) | Hou, Xue & Zhang (2020) | planned | Under NYSE breakpoints and value weights, most of 452 published anomalies fail, because microcaps drove them. #11 reports how a strategy's result moves with such choices. |
 
 ## Forecasts, calibration and scoring
 
