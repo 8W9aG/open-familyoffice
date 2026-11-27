@@ -45,6 +45,7 @@ The statuses:
 | [Survivorship and Delisting Bias in Cryptocurrency Markets](crypto-survivorship-bias.md) | Ammann, Burdorf, Liebi & Stöckl (2022) | planned | A third of coins traded from 2014 to 2021 delisted, most at a total loss. Survivor-only data overstate equal-weighted returns by 62% a year, and the size premium by half. A crypto dataset for #6 must keep the dead coins. |
 | [Advances in Financial Machine Learning](advances-in-financial-ml.md) | López de Prado (2018) | planned | The book source for purged and embargoed k-fold, CPCV, the backtest statistics and strategy risk. #10 and #31 build the splitters and the embargo, and #8 and #11 use the statistics. Its strategy-risk code mis-states the spread of p. |
 | [Evidence-Based Technical Analysis](evidence-based-technical-analysis.md) | Aronson (2006) | planned | 6,402 technical rules on the S&P 500: about 320 pass an uncorrected 5% test, and none passes the Reality Check or a permutation test. #11 tests the best strategy against the best-of-N null, and #7 keeps every rule's returns. |
+| [When Genius Failed](when-genius-failed.md) | Lowenstein (2000) | planned | The case study of LTCM, whose four-year record passed the usual metrics before it lost $4.5 billion in 1998. Its losses came from leverage, size and one shared risk that the record never sampled. #219 adds a stress report, and #8 and #32 use it. |
 
 ## Forecasts, calibration and scoring
 
