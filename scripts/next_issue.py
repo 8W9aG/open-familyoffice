@@ -14,6 +14,9 @@ A candidate that another open issue blocks is skipped until that issue closes (#
 relation is GitHub's native "blocked by" dependency, which ``scripts/linear_sync.py`` keeps
 the same as Linear's.
 
+A candidate that a merged PR closes is skipped too (#110). Its PR has landed, but the issue
+stays open until the *Close merged issues* workflow runs, and its claim is already gone.
+
 An answered issue comes before all of them. That is a started issue (In Progress or In
 Review) where an agent asked the maintainer something and stopped, and the maintainer has
 replied since. Agents and the maintainer comment from one account. So an agent's comment
@@ -275,34 +278,54 @@ def unstarted(issues: list[dict], states: dict) -> list[dict]:
     ]
 
 
-BLOCKERS = """query($n: Int!, $owner: String!, $name: String!) {
-  repository(owner: $owner, name: $name) {
-  issue(number: $n) { blockedBy(first: 50) { nodes { number state } } } } }"""
+LINKS = """query($n: Int!, $owner: String!, $name: String!) {
+  repository(owner: $owner, name: $name) { issue(number: $n) {
+  blockedBy(first: 50) { nodes { number state } }
+  closedByPullRequestsReferences(first: 20, includeClosedPrs: true) { nodes { number merged } }
+  } } }"""
 
 
-def open_blockers(number: str) -> list[int]:
-    """The open issues that block issue ``number`` (GitHub's "blocked by")."""
+def issue_links(number: str) -> tuple[list[int], list[int]]:
+    """The open issues that block issue ``number``, and the merged PRs that close it.
+
+    One GraphQL call gives both. The blockers are GitHub's "blocked by" relation (#3842). The
+    PRs are those that GitHub links as closing the issue, such as by ``Closes #N`` (#110).
+
+    Args:
+        number: The issue's number.
+
+    Returns:
+        The numbers of the open blocking issues, then those of the merged closing PRs. An
+        open PR that will close the issue is not in the second list.
+    """
     owner, name = issue_state.REPO.split("/")
-    data = gh_json("api", "graphql", "-f", f"query={BLOCKERS}", "-F", f"n={number}",
+    data = gh_json("api", "graphql", "-f", f"query={LINKS}", "-F", f"n={number}",
                    "-f", f"owner={owner}", "-f", f"name={name}")  # fmt: skip
-    nodes = data["data"]["repository"]["issue"]["blockedBy"]["nodes"]
-    return [n["number"] for n in nodes if n["state"] == "OPEN"]
+    issue = data["data"]["repository"]["issue"]
+    blockers = [n["number"] for n in issue["blockedBy"]["nodes"] if n["state"] == "OPEN"]
+    closers = issue["closedByPullRequestsReferences"]["nodes"]
+    return blockers, [n["number"] for n in closers if n["merged"]]
 
 
-def pick(ranked: list[dict], blocked: dict | None = None) -> tuple[dict | None, list[dict]]:
+def pick(
+    ranked: list[dict], blocked: dict | None = None, merged: dict | None = None
+) -> tuple[dict | None, list[dict]]:
     """The first eligible issue in ``ranked``, and up to RUNNERS_UP eligible ones after it.
 
     An issue that waits on the maintainer's answer (:func:`asked`) is skipped. So is one that
-    an open issue blocks. ``blocked`` gets its number and its open blockers.
+    an open issue blocks: ``blocked`` gets its number and its open blockers. So is one that a
+    merged PR closes (#110): ``merged`` gets its number and those PRs.
     """
     chosen: list[dict] = []
     for issue in ranked:
         number = str(issue["number"])
         if not issue_state.eligibility(number)[0] or asked(comments_of(number)):
             continue
-        if by := open_blockers(number):
-            if blocked is not None:
-                blocked[number] = by
+        by, prs = issue_links(number)
+        if by or prs:
+            for found, into in ((by, blocked), (prs, merged)):
+                if found and into is not None:
+                    into[number] = found
             continue
         chosen.append(issue)
         if len(chosen) > RUNNERS_UP:
@@ -328,21 +351,21 @@ def choose() -> dict:
         "labels",
         *(["--milestone", milestone] if milestone else []),
     )
-    served, blocked = Counter(area(i) for i in released), {}
-    replied, rest = pick(rank(answered(states), states, served), blocked)
+    served, blocked, merged = Counter(area(i) for i in released), {}, {}
+    replied, rest = pick(rank(answered(states), states, served), blocked, merged)
     if replied is not None:
-        _, normal = pick(rank(unstarted(in_release, states), states, served), blocked)
+        _, normal = pick(rank(unstarted(in_release, states), states, served), blocked, merged)
         others = (rest + normal)[:RUNNERS_UP]
         return {"milestone": milestone, "pulled": False, "resume": True, "pick": replied,
-                "runners_up": others, "blocked": blocked}  # fmt: skip
-    best, others = pick(rank(unstarted(in_release, states), states, served), blocked)
+                "runners_up": others, "blocked": blocked, "merged": merged}  # fmt: skip
+    best, others = pick(rank(unstarted(in_release, states), states, served), blocked, merged)
     pulled = False
     if best is None:
         backlog = [i for i in open_issues(None) if area(i) not in HELD_AREAS]
-        best, others = pick(rank(unstarted(backlog, states), states, served), blocked)
+        best, others = pick(rank(unstarted(backlog, states), states, served), blocked, merged)
         pulled = best is not None
     return {"milestone": milestone, "pulled": pulled, "resume": False, "pick": best,
-            "runners_up": others, "blocked": blocked}  # fmt: skip
+            "runners_up": others, "blocked": blocked, "merged": merged}  # fmt: skip
 
 
 def unprioritised(issues: list[dict], states: dict) -> list[dict]:
@@ -442,6 +465,8 @@ def main() -> None:
         print(f"    {claim_command(issue)}")
     for number, by in result.get("blocked", {}).items():
         print(f"  skipped #{number}: blocked by {', '.join(f'#{b}' for b in by)}")
+    for number, prs in result.get("merged", {}).items():
+        print(f"  skipped #{number}: merged in {', '.join(f'#{p}' for p in prs)}, not closed yet")
     if result["pulled"] and "--pull" in sys.argv and result["milestone"]:
         pull_into(result["milestone"], result["pick"])
         print(f"Added #{result['pick']['number']} to {result['milestone']}.")
