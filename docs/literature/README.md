@@ -60,6 +60,7 @@ The statuses:
 | [Do Prediction Markets Produce Well-Calibrated Probability Forecasts?](prediction-market-calibration.md) | Page & Clemen (2013) | planned | Intrade prices underprice favourites and overprice longshots far from resolution, because traders won't lock up capital. #109, #8 and #9 use it. |
 | [Decomposing Crowd Wisdom: Calibration in Prediction Markets](crowd-wisdom-calibration.md) | Le (2026) | planned | On Kalshi and Polymarket, calibration varies by domain, horizon and trade size, and political prices are compressed toward 50%. About half the slope variation is noise once errors cluster by event. Gives #8 a calibration slope to report. |
 | [Explaining the Favorite–Long Shot Bias](favourite-longshot-bias.md) | Snowberg & Wolfers (2010) | planned | On 6.4 million U.S. horse starts, misjudged probabilities explain why odds overprice longshots better than a taste for risk does. #109 and #11 use it. |
+| [Psychological Strategies for Winning a Geopolitical Forecasting Tournament](forecasting-tournament.md) | Mellers et al. (2014) | planned | Training, teams and elite teams improved Brier-scored forecasts, through both calibration and resolution. #8 and #109 use its scoring and its out-of-sample test of skill. |
 
 ## Event-driven strategies
 
