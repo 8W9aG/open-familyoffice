@@ -42,6 +42,7 @@ The statuses:
 | [Does Academic Research Destroy Stock Return Predictability?](post-publication-decay.md) | McLean & Pontiff (2016) | planned | 97 published predictors earn 26% less out of sample and 58% less after publication, and stronger ones decay more. #12 and #32 use it to set the expected decay of a backtest. |
 | [When Do Systematic Strategies Decay?](strategy-decay.md) | Falck, Rej & Thesmar (2022) | planned | 72 rebuilt U.S. anomalies keep about half their Sharpe ratio after publication. Later, more complex and outlier-sensitive signals decay more. #12 and #32 use it to set the expected decay. |
 | [Mutual Fund Incubation](mutual-fund-incubation.md) | Evans (2010) | planned | Funds trialled privately and opened only if they did well beat other new funds by 3.5% in incubation, and not after. #32 and #7 must keep the strategies that a trial period rejects. |
+| [Survivorship and Delisting Bias in Cryptocurrency Markets](crypto-survivorship-bias.md) | Ammann, Burdorf, Liebi & Stöckl (2022) | planned | A third of coins traded from 2014 to 2021 delisted, most at a total loss. Survivor-only data overstate equal-weighted returns by 62% a year, and the size premium by half. A crypto dataset for #6 must keep the dead coins. |
 
 ## Forecasts, calibration and scoring
 
