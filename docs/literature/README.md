@@ -27,6 +27,7 @@ The statuses:
 | [Backtesting Strategies Based on Multiple Signals](novy-marx-multiple-signals.md) | Novy-Marx (2015) | planned | Signing and combining random signals gives large backtest t-statistics. The best k of n signals is as biased as the best of about n^k. #7 must count candidate signals, and #11 can use the k-of-n critical values. |
 | [Forking Paths in Financial Economics](forking-paths.md) | Coqueret (2023) | planned | Spanning every combination of design choices doubles the range of t-statistics that one-at-a-time robustness checks show. #11's sensitivity report should span the grid. The paper's 8.2 path threshold has no null. |
 | [The Evaluation and Optimization of Trading Strategies](pardo-evaluation-optimization.md) | Pardo (2008) | planned | The practitioner's book on walk-forward analysis and on judging the whole optimization profile. Its profile statistics give #11's sensitivity report a design. Its thresholds have no null. |
+| [Nonstandard Errors](nonstandard-errors.md) | Menkveld et al. (2024) | planned | 164 teams on the same data and hypotheses disagree by about as much as the standard error, from their analytical choices alone. #11's sensitivity report is the repo's version of the question. |
 
 ## Forecasts, calibration and scoring
 
