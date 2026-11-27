@@ -12,3 +12,6 @@ coverage.xml
 exchange/
 .social/
 *.log
+
+# Local secrets, such as LINEAR_API_KEY. Never commit them.
+.env
