@@ -2,8 +2,44 @@
 
 The questions that the project's papers answer. Each paper links the question it bears on, and updates its *So far* line.
 
-## 0. Can a new research project start from the template in a day?
+## 1. How should we evaluate strategies and portfolios?
 
-A new project copies the template, names itself, and adds its own research code. The question is how much of the rest it can use as it is.
+Which evaluation protocol gives a low rate of false discoveries and still finds real edges? The protocol covers the metrics with their errors, the splits, the multiple-testing corrections, parameter sensitivity, costs, tax and paper trading. It must work for each market and horizon of the project. Issue #5.
+
+*So far:* no paper yet. The literature reviews are #13 to #28.
+
+## 2. Inference for the Sortino ratio
+
+Confidence intervals for the Sortino ratio, and a deflated Sortino ratio that corrects for the number of trials. Issue #29.
+
+*So far:* no paper yet.
+
+## 3. Inference for capital efficiency
+
+A definition of capital efficiency that works across the markets, and its error. Issue #30.
+
+*So far:* no paper yet.
+
+## 4. Purge and embargo length for each horizon
+
+What purge and embargo keep the test period clean, for quarterly, monthly, weekly, daily and hourly horizons. Issue #31.
+
+*So far:* no paper yet.
+
+## 5. How long to paper trade
+
+How long a paper trade must run, for each horizon, to confirm or reject a candidate. Issue #32.
+
+*So far:* no paper yet.
+
+## 6. Closing line value
+
+Does closing line value predict future betting profit, and in which markets? Issue #33.
+
+*So far:* no paper yet.
+
+## 7. Evaluation after tax
+
+How much the after-tax ranking of strategies changes between the tax regimes of the UK, the USA, Australia, New Zealand and the UAE. Issue #34.
 
 *So far:* no paper yet.
