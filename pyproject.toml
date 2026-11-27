@@ -22,6 +22,10 @@ dependencies = [
 Homepage = "https://open-familyoffice.com/"
 Repository = "https://github.com/8W9aG/open-familyoffice"
 
+[project.scripts]
+# The deploy workflow runs this command: `open-familyoffice deploy` and `open-familyoffice social`.
+open-familyoffice = "open_familyoffice.cli:main"
+
 [dependency-groups]
 dev = [
     "diff-cover>=9.2",
