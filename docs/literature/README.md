@@ -7,3 +7,9 @@ The statuses:
 - **used**: code, a skill or a rule depends on it.
 - **planned**: an open issue would use it.
 - **not applicable**: reviewed, and the project has no use for it.
+
+## Evaluation: Sharpe inference and overfitting
+
+| Page | Authors | Status | Why |
+| --- | --- | --- | --- |
+| [The Deflated Sharpe Ratio](deflated-sharpe-ratio.md) | Bailey & López de Prado (2014) | planned | Deflates the best Sharpe ratio for the number of trials and for non-Normal returns. #8 implements it, and #7 and #89 supply its trial count. |
