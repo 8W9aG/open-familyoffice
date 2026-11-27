@@ -43,6 +43,7 @@ The statuses:
 | [When Do Systematic Strategies Decay?](strategy-decay.md) | Falck, Rej & Thesmar (2022) | planned | 72 rebuilt U.S. anomalies keep about half their Sharpe ratio after publication. Later, more complex and outlier-sensitive signals decay more. #12 and #32 use it to set the expected decay. |
 | [Mutual Fund Incubation](mutual-fund-incubation.md) | Evans (2010) | planned | Funds trialled privately and opened only if they did well beat other new funds by 3.5% in incubation, and not after. #32 and #7 must keep the strategies that a trial period rejects. |
 | [Survivorship and Delisting Bias in Cryptocurrency Markets](crypto-survivorship-bias.md) | Ammann, Burdorf, Liebi & Stöckl (2022) | planned | A third of coins traded from 2014 to 2021 delisted, most at a total loss. Survivor-only data overstate equal-weighted returns by 62% a year, and the size premium by half. A crypto dataset for #6 must keep the dead coins. |
+| [Advances in Financial Machine Learning](advances-in-financial-ml.md) | López de Prado (2018) | planned | The book source for purged and embargoed k-fold, CPCV, the backtest statistics and strategy risk. #10 and #31 build the splitters and the embargo, and #8 and #11 use the statistics. Its strategy-risk code mis-states the spread of p. |
 
 ## Forecasts, calibration and scoring
 
