@@ -57,3 +57,16 @@ def test_the_about_page_describes_each_kind_and_links_to_its_index(tmp_path):
     for kind, title in site.TITLES.items():
         assert f'href="{kind}/index.html">{title}</a></dt>' in about
     assert 'href="about.html" class=' in (out / "index.html").read_text()  # in the top bar
+
+
+def test_the_module_runs_as_a_script(monkeypatch):
+    # `make build` runs `python -m open_familyoffice.site`.
+    import runpy
+    import sys
+
+    seen = {}
+    monkeypatch.setattr(site_build, "main", lambda argv, sections: seen.update(s=sections))
+    monkeypatch.setattr(sys, "argv", ["site"])
+    monkeypatch.delitem(sys.modules, "open_familyoffice.site", raising=False)
+    runpy.run_module("open_familyoffice.site", run_name="__main__")
+    assert len(seen["s"]) == 1
