@@ -1,0 +1,199 @@
+"""The hourly tick, end to end, on a small registry with fake fetchers and fake strategies."""
+
+import json
+import re
+from datetime import UTC, datetime
+
+import pytest
+
+from open_familyoffice import tick
+from open_familyoffice.fetchers import FetchSkipped
+from open_familyoffice.store import Bar, Store
+from open_familyoffice.units import Source, load
+from tests.test_units import _write, root  # noqa: F401  (a fixture)
+
+T0 = datetime(2026, 1, 5, 10, 7, tzinfo=UTC)  # a Monday
+T1 = datetime(2026, 1, 5, 11, 7, tzinfo=UTC)  # the next hour
+T2 = datetime(2026, 1, 6, 10, 7, tzinfo=UTC)  # the next day
+
+
+def _status(folder, strategy, status, horizon="daily"):
+    path = folder / "strategies" / f"{strategy}.yaml"
+    text = re.sub(r"(?m)^status: .*$", f"status: {status}", path.read_text())
+    path.write_text(re.sub(r"(?m)^horizon: .*$", f"horizon: {horizon}", text))
+
+
+class Fetchers(dict):
+    """Fake fetchers that record each call and give each symbol one bar, priced by call."""
+
+    def __init__(self):
+        super().__init__(prices=self._fetch, rates=self._fetch)
+        self.calls = []
+
+    def _fetch(self, symbol, horizon, last):
+        self.calls.append((symbol, horizon, last))
+        return [Bar("2026-01-05T00:00:00+00:00", {"Close": 100.0 + len(self.calls)})]
+
+
+def code(targets):
+    """A fake implementation lookup: each strategy id maps to fixed targets, or no code."""
+    return lambda strategy: (lambda data, now: targets[strategy]) if strategy in targets else None
+
+
+def test_only_active_strategies_need_data_at_their_finest_horizon(root):  # noqa: F811
+    _status(root, "hold-a", "candidate", "hourly")
+    _status(root, "pair", "paper trade", "daily")
+    needs = tick.needs(load(root))
+    assert needs == {Source("prices", "AAA"): "hourly", Source("rates", "DGS10"): "hourly",
+                     Source("prices", "BBB"): "daily"}  # fmt: skip
+    _status(root, "hold-a", "rejected", "hourly")
+    assert tick.needs(load(root)) == {Source("prices", "AAA"): "daily",
+                                      Source("prices", "BBB"): "daily"}  # fmt: skip
+
+
+def test_ideas_need_no_data(root):  # noqa: F811
+    assert tick.needs(load(root)) == {}
+
+
+def test_a_tick_pulls_due_series_and_the_next_pulls_only_what_is_due(root, tmp_path):  # noqa: F811
+    _status(root, "hold-a", "backtest", "hourly")
+    _status(root, "pair", "backtest", "daily")
+    reg, store, fetchers = load(root), Store(tmp_path / "data"), Fetchers()
+    report = tick.run(reg, store, T0, fetchers)
+    assert report.pulls == {"prices/AAA": "ok", "rates/DGS10": "ok", "prices/BBB": "ok"}
+    assert fetchers.calls == [("AAA", "hourly", None), ("DGS10", "hourly", None),
+                              ("BBB", "daily", None)]  # fmt: skip
+    report = tick.run(reg, store, T1, fetchers)  # an hour later: only the hourly ones
+    assert report.pulls == {"prices/AAA": "ok", "rates/DGS10": "ok", "prices/BBB": "not due"}
+    assert fetchers.calls[3] == ("AAA", "hourly", "2026-01-05T00:00:00+00:00")  # from the last
+    assert [p["status"] for p in store.pulls()] == ["ok"] * 5
+    assert store.pulls()[3]["revised"] == 1 and store.pulls()[0]["new"] == 1
+
+
+def test_a_failed_or_skipped_pull_is_logged_and_the_tick_goes_on(root, tmp_path):  # noqa: F811
+    _status(root, "hold-a", "backtest")
+    _status(root, "pair", "backtest")
+
+    def broken(symbol, horizon, last):
+        raise RuntimeError("the source is down")
+
+    def no_key(symbol, horizon, last):
+        raise FetchSkipped("no key: set FRED_API_KEY")
+
+    store = Store(tmp_path)
+    report = tick.run(load(root), store, T0, {"prices": broken, "rates": no_key})
+    assert report.pulls == {"prices/AAA": "error: RuntimeError: the source is down",
+                            "rates/DGS10": "no key: set FRED_API_KEY",
+                            "prices/BBB": "error: RuntimeError: the source is down"}  # fmt: skip
+    assert store.last_pull(Source("prices", "AAA")) is None  # so the next tick tries again
+    report = tick.run(load(root), store, T1, {})
+    assert report.pulls["prices/AAA"] == "no fetcher for prices"
+    assert len(store.pulls()) == 6
+
+
+def test_paper_trading_strategies_act_once_per_period_with_prices(root, tmp_path):  # noqa: F811
+    _status(root, "hold-a", "paper trade", "daily")
+    _status(root, "pair", "backtest", "daily")  # not in paper trade: never acts
+    reg, store = load(root), Store(tmp_path)
+    report = tick.run(reg, store, T0, Fetchers(), code({"hold-a": {"AAA": 1.0}}))
+    assert report.actions["strategies/hold-a"] == "acted"
+    assert "strategies/pair" not in report.actions
+    assert store.ledger("strategies", "hold-a") == [
+        {"at": T0.isoformat(), "targets": {"AAA": 1.0}, "prices": {"AAA": 101.0}}
+    ]
+    assert tick.run(reg, store, T1, Fetchers(), code({"hold-a": {}})).actions == {
+        "strategies/hold-a": "not due",
+        "portfolios/mix": "a strategy is not in paper trade",
+    }
+    assert tick.run(reg, store, T2, Fetchers(),
+                    code({"hold-a": {}})).actions["strategies/hold-a"] == "acted"  # fmt: skip
+
+
+def test_a_strategy_gets_its_tickers_and_series_and_nothing_more(root, tmp_path):  # noqa: F811
+    _status(root, "hold-a", "paper trade")
+    seen = {}
+
+    def targets(data, now):
+        seen.update(series=set(data.series), aaa=data.ticker("AAA"), now=now)
+        return {}
+
+    tick.run(load(root), Store(tmp_path), T0, Fetchers(), lambda s: targets)
+    assert seen["series"] == {Source("prices", "AAA"), Source("rates", "DGS10")}
+    assert seen["aaa"] == [Bar("2026-01-05T00:00:00+00:00", {"Close": 101.0})]
+    assert seen["now"] == T0
+
+
+def test_a_strategy_with_no_code_or_bad_targets_does_not_act(root, tmp_path):  # noqa: F811
+    _status(root, "hold-a", "paper trade")
+    _status(root, "pair", "paper trade")
+    store = Store(tmp_path)
+    report = tick.run(load(root), store, T0, Fetchers(), code({"pair": {"AAA": 2.0}}))
+    assert report.actions["strategies/hold-a"] == "no code"
+    assert (
+        report.actions["strategies/pair"]
+        == "error: StrategyError: pair: the shares sum to more than 1"
+    )
+    assert (
+        store.ledger("strategies", "pair") == [] and store.last_action("strategies", "pair") is None
+    )
+    assert report.actions["portfolios/mix"] == "hold-a has not acted yet"
+
+
+def test_a_portfolio_combines_its_strategies_latest_targets_by_weight(root, tmp_path):  # noqa: F811
+    _status(root, "hold-a", "paper trade", "daily")
+    _status(root, "pair", "paper trade", "hourly")
+    store = Store(tmp_path)
+    targets = {"hold-a": {"AAA": 1.0}, "pair": {"AAA": 0.5, "BBB": -0.5}}
+    report = tick.run(load(root), store, T0, Fetchers(), code(targets))
+    assert report.actions == {"strategies/hold-a": "acted", "strategies/pair": "acted",
+                              "portfolios/mix": "acted"}  # fmt: skip
+    entry = store.ledger("portfolios", "mix")[0]
+    # 0.25 × hold-a + 0.75 × pair
+    assert entry["targets"] == {"AAA": pytest.approx(0.625), "BBB": pytest.approx(-0.375)}
+    assert entry["prices"] == {"AAA": 101.0, "BBB": 103.0}
+    # An hour later pair is due (hourly) and so is the portfolio, at its finest horizon.
+    report = tick.run(load(root), store, T1, Fetchers(), code(targets))
+    assert report.actions == {"strategies/hold-a": "not due", "strategies/pair": "acted",
+                              "portfolios/mix": "acted"}  # fmt: skip
+
+
+def test_a_portfolio_with_no_weights_gives_each_strategy_an_equal_share(root, tmp_path):  # noqa: F811
+    _status(root, "hold-a", "paper trade")
+    _status(root, "pair", "paper trade")
+    _write(root, "portfolios", "mix", "name: M\ndescription: D\nstrategies:\n"
+           "  - strategy: hold-a\n  - strategy: pair\n")  # fmt: skip
+    store = Store(tmp_path)
+    tick.run(
+        load(root), store, T0, Fetchers(), code({"hold-a": {"AAA": 1.0}, "pair": {"BBB": 1.0}})
+    )
+    assert store.ledger("portfolios", "mix")[0]["targets"] == {"AAA": 0.5, "BBB": 0.5}
+    report = tick.run(load(root), store, T1, Fetchers(), code({}))
+    assert report.actions["portfolios/mix"] == "not due"
+
+
+def test_the_price_is_the_last_bar_with_a_close_or_a_value():
+    assert tick.price([]) is None
+    assert tick.price([Bar("1", {"Close": 1.0}), Bar("2", {"Volume": 5.0})]) == 1.0
+    assert tick.price([Bar("1", {"Close": 1.0}), Bar("2", {"value": 2.0})]) == 2.0
+    assert tick.price([Bar("1", {"Volume": 5.0})]) is None
+
+
+def test_a_ticker_with_no_price_is_left_out_of_the_prices(root, tmp_path):  # noqa: F811
+    _status(root, "hold-a", "paper trade")
+    store = Store(tmp_path)
+    tick.run(load(root), store, T0, {}, code({"hold-a": {"AAA": 1.0}}))  # nothing pulled
+    assert store.ledger("strategies", "hold-a")[0]["prices"] == {}
+
+
+def test_main_runs_a_tick_on_the_projects_registry_and_prints_it(tmp_path, capsys):
+    report = tick.main(tmp_path, T0)
+    out = capsys.readouterr().out
+    assert json.loads(out) == {"pulls": report.pulls, "actions": report.actions}
+    assert out.startswith('{"actions": ')  # keys in order, so logs compare line by line
+
+
+def test_main_takes_the_clocks_time_by_default(tmp_path, monkeypatch):
+    seen = {}
+    monkeypatch.setattr(tick, "run", lambda reg, store, now: seen.update(now=now) or tick.Report())
+    tick.main(tmp_path)
+    assert seen["now"].tzinfo is UTC and (datetime.now(UTC) - seen["now"]).total_seconds() < 60

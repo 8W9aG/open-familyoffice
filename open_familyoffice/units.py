@@ -83,7 +83,7 @@ class Strategy:
     horizon: str  # one of HORIZONS
     status: str  # one of STATUSES
     tickers: tuple[str, ...]
-    datasets: tuple[str, ...]  # data that it reads beyond its tickers' sources
+    datasets: tuple[Source, ...]  # the series that it reads beyond its tickers' sources
     portfolios: list[str] = field(default_factory=list)  # the portfolios that hold it
 
 
@@ -201,6 +201,30 @@ def _dataset(path: Path, data: Any) -> Dataset:
                    _choice(path, "access", f["access"], ACCESS), frequencies)  # fmt: skip
 
 
+def _sources(path: Path, name: str, value: Any, least: int) -> tuple[Source, ...]:
+    """``value`` as sources: a list of mappings, each with a dataset and a symbol.
+
+    Args:
+        path: The unit's file, for the error.
+        name: The field's name, for the error.
+        value: The field's value.
+        least: The fewest sources that the field may have.
+
+    Returns:
+        The sources, in the file's order.
+
+    Raises:
+        RegistryError: The value isn't such a list, or has fewer than ``least`` sources.
+    """
+    if not isinstance(value, list) or len(value) < least:
+        raise RegistryError(f"{path}: {name} is not a list of at least {least} source(s)")
+    sources = []
+    for item in value:
+        s = _fields(path, item, {"dataset", "symbol"}, set())
+        sources.append(Source(str(s["dataset"]), str(s["symbol"])))
+    return tuple(sources)
+
+
 def _ticker(path: Path, data: Any) -> Ticker:
     """Read one ticker.
 
@@ -210,19 +234,16 @@ def _ticker(path: Path, data: Any) -> Ticker:
 
     Returns:
         The ticker.
-
-    Raises:
-        RegistryError: A source isn't a dataset and a symbol.
     """
     f = _fields(path, data, {"name", "market", "venue", "currency", "sources"}, set())
-    if not isinstance(f["sources"], list) or not f["sources"]:
-        raise RegistryError(f"{path}: sources is not a list with at least one source")
-    sources = []
-    for item in f["sources"]:
-        s = _fields(path, item, {"dataset", "symbol"}, set())
-        sources.append(Source(str(s["dataset"]), str(s["symbol"])))
-    return Ticker(path.stem, f["name"], _choice(path, "market", f["market"], MARKETS),
-                  f["venue"], f["currency"], tuple(sources))  # fmt: skip
+    return Ticker(
+        path.stem,
+        f["name"],
+        _choice(path, "market", f["market"], MARKETS),
+        f["venue"],
+        f["currency"],
+        _sources(path, "sources", f["sources"], 1),
+    )
 
 
 def _strategy(path: Path, data: Any) -> Strategy:
@@ -246,7 +267,7 @@ def _strategy(path: Path, data: Any) -> Strategy:
     return Strategy(path.stem, f["name"], f["description"],
                     _choice(path, "horizon", f["horizon"], HORIZONS),
                     _choice(path, "status", f["status"], STATUSES), tickers,
-                    _ids(path, "datasets", f.get("datasets", [])))  # fmt: skip
+                    _sources(path, "datasets", f.get("datasets", []), 0))  # fmt: skip
 
 
 def _portfolio(path: Path, data: Any) -> Portfolio:
@@ -346,10 +367,10 @@ def load(root: Path = REGISTRY) -> Registry:
             reg.datasets[dataset].tickers.append(t.id)
     for s in reg.strategies.values():
         _check("strategies", s.id, "ticker", s.tickers, reg.tickers)
-        _check("strategies", s.id, "dataset", s.datasets, reg.datasets)
+        _check("strategies", s.id, "dataset", [d.dataset for d in s.datasets], reg.datasets)
         for ticker in s.tickers:
             reg.tickers[ticker].strategies.append(s.id)
-        for dataset in s.datasets:
+        for dataset in dict.fromkeys(d.dataset for d in s.datasets):
             reg.datasets[dataset].strategies.append(s.id)
     for p in reg.portfolios.values():
         _check("portfolios", p.id, "strategy", [h.strategy for h in p.holdings],

@@ -13,6 +13,11 @@ The `single-source-of-truth` skill reads this file. It lists where each definiti
 | The kinds of unit, the markets, the horizons, the dataset access levels and the strategy statuses | `open_familyoffice/units.py` (`KINDS`, `MARKETS`, `HORIZONS`, `ACCESS`, `STATUSES`) |
 | The units themselves | one YAML file each in `registry/`, read by `open_familyoffice/units.py` |
 | The site's top bar | `templates/base.html` |
+| When a horizon is due | `open_familyoffice/schedule.py` |
+| The statuses whose data the tick pulls, and the one that acts | `open_familyoffice/tick.py` (`ACTIVE`, `PAPER`) |
+| Each dataset's fetcher | `open_familyoffice/fetchers.py` (`FETCHERS`) |
+| The files on the Modal Volume | `open_familyoffice/store.py` |
+| The Modal app, its schedule and its Volume | `scripts/modal_app.py` |
 
 When they first get code, each of these has one home in `open_familyoffice/`, and every other file imports it:
 

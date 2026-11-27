@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% from "_units.html" import trail, fact, unit_links %}
+{% from "_units.html" import trail, fact, unit_link, unit_links %}
 {% block title %}{{ unit.name }} · {{ title }} · {{ site_title }}{% endblock %}
 {% block content %}
 {{ trail(root, kind, title, unit.id) }}
@@ -9,7 +9,7 @@
   {% call fact("Horizon") %}{{ unit.horizon }}{% endcall %}
   {% call fact("Status") %}{{ unit.status }}{% endcall %}
   {% call fact("Tickers") %}{{ unit_links(root, "tickers", unit.tickers) }}{% endcall %}
-  {% call fact("Other datasets") %}{{ unit_links(root, "datasets", unit.datasets) }}{% endcall %}
+  {% call fact("Other series") %}{% for d in unit.datasets %}{{ unit_link(root, "datasets", d.dataset) }} as <span class="font-mono">{{ d.symbol }}</span>{% if not loop.last %}, {% endif %}{% else %}<span class="text-slate-500">—</span>{% endfor %}{% endcall %}
   {% call fact("Portfolios that hold it") %}{{ unit_links(root, "portfolios", unit.portfolios) }}{% endcall %}
 </dl>
 {% endblock %}

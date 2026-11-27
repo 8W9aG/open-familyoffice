@@ -16,6 +16,7 @@ dependencies = [
     # The site, papers, posts and brand, from PyPI (8W9aG/labinacan). `copier update`
     # moves this pin when the template moves to a new release.
     "labinacan[r2,pii]==0.1.6",
+    "yfinance==1.8.0",
 ]
 
 [project.urls]
