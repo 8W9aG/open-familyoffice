@@ -1047,7 +1047,7 @@ wheels = [
 
 [[package]]
 name = "labinacan"
-version = "0.1.5"
+version = "0.1.6"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "click" },
@@ -1060,9 +1060,9 @@ dependencies = [
     { name = "pyyaml" },
     { name = "tldextract" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/13/0d/b77dba38feee9a62c82e2f9fdc9f1c7a2e8694db4649f05792ce79c8618d/labinacan-0.1.5.tar.gz", hash = "sha256:35948e7c34c4e066b553eeb61533136adcdf0ebec7040778799af2f0942dfa79", size = 1698951, upload-time = "2026-11-27T14:07:40.515Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/9d/bc/cc6119a2a4db002e3a41860666041fd08346ce239f9d0fbea850517b106f/labinacan-0.1.6.tar.gz", hash = "sha256:a77feba579ae9e51efb6015ff4a9821da3f1f0e9cffd92b084a9b3b65272ece7", size = 1699387, upload-time = "2026-11-27T17:03:34.636Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/fb/6f/2d1373453cc1180c1846028bc8280319b9af91a42523b1d407f80bf9aa49/labinacan-0.1.5-py3-none-any.whl", hash = "sha256:2e7530a8867f78c2589ae8308fa6c6767b7ac333ca6271c587cb9e687d38164b", size = 1707279, upload-time = "2026-11-27T14:07:39.138Z" },
+    { url = "https://files.pythonhosted.org/packages/0b/66/16713b9a6a75656b2b6099e4426acc46d1615b45e9583c5a863e8af68e14/labinacan-0.1.6-py3-none-any.whl", hash = "sha256:8c53a227b192afd98f19ab80a9cece4f2eb9049a10b414ae0721d1f69ce1c407", size = 1707454, upload-time = "2026-11-27T17:03:33.035Z" },
 ]
 
 [package.optional-dependencies]
@@ -1732,7 +1732,7 @@ dev = [
 ]
 
 [package.metadata]
-requires-dist = [{ name = "labinacan", extras = ["pii", "r2"], specifier = "==0.1.5" }]
+requires-dist = [{ name = "labinacan", extras = ["pii", "r2"], specifier = "==0.1.6" }]
 
 [package.metadata.requires-dev]
 dev = [

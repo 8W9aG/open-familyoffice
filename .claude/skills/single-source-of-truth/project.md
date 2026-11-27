@@ -10,13 +10,14 @@ The `single-source-of-truth` skill reads this file. It lists where each definiti
 | The brand: the mark's cells and colours, and the accent | `[tool.labinacan.brand]` in `pyproject.toml` |
 | Every page's site-wide values | `labinacan/site/build.py` (`build`) |
 | The packages, generated files and other script values | `scripts/repo_config.py` |
+| The kinds of unit, the markets, the horizons, the dataset access levels and the strategy statuses | `open_familyoffice/units.py` (`KINDS`, `MARKETS`, `HORIZONS`, `ACCESS`, `STATUSES`) |
+| The units themselves | one YAML file each in `registry/`, read by `open_familyoffice/units.py` |
+| The site's top bar | `templates/base.html` |
 
 When they first get code, each of these has one home in `open_familyoffice/`, and every other file imports it:
 
 - each metric's formula, such as Sortino, Sharpe, drawdown and CVaR.
-- the list of markets and horizons.
 - each cost model and each tax regime.
-- the registry of datasets.
 
 ## Copies that must exist
 

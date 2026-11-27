@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% from "_units.html" import trail, head, unit_link, unit_links %}
+{% block title %}{{ title }} · {{ site_title }}{% endblock %}
+{% block content %}
+{{ trail(root, kind, title) }}
+<h1 class="text-2xl font-semibold">{{ title }}</h1>
+<p class="mt-2 text-sm text-slate-600 dark:text-slate-400">Pools of strategies that work together for a better risk-return than each one alone. Each one lists its strategies, their weights, and the tickers that they trade.</p>
+<div class="mt-6 overflow-x-auto rounded-lg border border-slate-200 dark:border-slate-800">
+  <table class="w-full text-left text-sm">
+    {{ head(["Portfolio", "Name", "Strategies", "Tickers"], right=["Tickers"]) }}
+    <tbody class="divide-y divide-slate-200 dark:divide-slate-800">
+      {% for p in units %}
+      <tr>
+        <td class="whitespace-nowrap px-3 py-2">{{ unit_link(root, kind, p.id) }}</td>
+        <td class="px-3 py-2">{{ p.name }}</td>
+        <td class="px-3 py-2">{{ unit_links(root, "strategies", p.holdings | map(attribute="strategy") | list) }}</td>
+        <td class="px-3 py-2 text-right tabular-nums">{{ p.tickers | length }}</td>
+      </tr>
+      {% else %}
+      <tr><td colspan="4" class="px-3 py-4 text-center text-slate-500">No portfolios yet.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

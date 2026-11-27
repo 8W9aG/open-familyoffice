@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% from "_units.html" import trail, head, unit_link, unit_links %}
+{% block title %}{{ title }} · {{ site_title }}{% endblock %}
+{% block content %}
+{{ trail(root, kind, title) }}
+<h1 class="text-2xl font-semibold">{{ title }}</h1>
+<p class="mt-2 text-sm text-slate-600 dark:text-slate-400">The sources of data that the project uses: prices, odds and economic series. Each one lists the tickers that come from it and the strategies that read it.</p>
+<div class="mt-6 overflow-x-auto rounded-lg border border-slate-200 dark:border-slate-800">
+  <table class="w-full text-left text-sm">
+    {{ head(["Dataset", "Name", "Provider", "Access", "Frequencies", "Tickers", "Strategies"], right=["Tickers", "Strategies"]) }}
+    <tbody class="divide-y divide-slate-200 dark:divide-slate-800">
+      {% for d in units %}
+      <tr>
+        <td class="whitespace-nowrap px-3 py-2">{{ unit_link(root, kind, d.id) }}</td>
+        <td class="px-3 py-2">{{ d.name }}</td>
+        <td class="px-3 py-2">{{ d.provider }}</td>
+        <td class="px-3 py-2">{{ d.access }}</td>
+        <td class="px-3 py-2">{{ d.frequencies | join(", ") }}</td>
+        <td class="px-3 py-2 text-right tabular-nums">{{ d.tickers | length }}</td>
+        <td class="px-3 py-2 text-right tabular-nums">{{ d.strategies | length }}</td>
+      </tr>
+      {% else %}
+      <tr><td colspan="7" class="px-3 py-4 text-center text-slate-500">No datasets yet.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

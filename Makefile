@@ -2,6 +2,8 @@
 DIST_NAME := open-familyoffice
 PACKAGES := open_familyoffice
 PROJECT_LINT := project-lint
+# The site, with the units' pages (open_familyoffice/site.py).
+BUILD_COMMAND = $(BUILD_WRAPPER) uv run python -m open_familyoffice.site --output-dir $(DIST_DIR)
 
 include labinacan.mk
 

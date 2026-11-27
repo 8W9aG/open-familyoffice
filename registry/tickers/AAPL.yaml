@@ -1,0 +1,7 @@
+name: Apple Inc.
+market: equities
+venue: NASDAQ
+currency: USD
+sources:
+  - dataset: yahoo-finance
+    symbol: AAPL

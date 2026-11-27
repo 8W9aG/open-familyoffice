@@ -1,0 +1,7 @@
+name: SPDR S&P 500 ETF Trust
+market: equities
+venue: NYSE Arca
+currency: USD
+sources:
+  - dataset: yahoo-finance
+    symbol: SPY

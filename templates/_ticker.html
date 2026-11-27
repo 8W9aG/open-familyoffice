@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% from "_units.html" import trail, fact, unit_link, unit_links %}
+{% block title %}{{ unit.id }} · {{ title }} · {{ site_title }}{% endblock %}
+{% block content %}
+{{ trail(root, kind, title, unit.id) }}
+<h1 class="text-2xl font-semibold"><span class="font-mono">{{ unit.id }}</span> <span class="text-slate-500">{{ unit.name }}</span></h1>
+<dl class="mt-6 divide-y divide-slate-200 dark:divide-slate-800">
+  {% call fact("Market") %}{{ unit.market }}{% endcall %}
+  {% call fact("Venue") %}{{ unit.venue }}{% endcall %}
+  {% call fact("Currency") %}{{ unit.currency }}{% endcall %}
+  {% call fact("Data from") %}{% for s in unit.sources %}{{ unit_link(root, "datasets", s.dataset) }} as <span class="font-mono">{{ s.symbol }}</span>{% if not loop.last %}, {% endif %}{% endfor %}{% endcall %}
+  {% call fact("Strategies that trade it") %}{{ unit_links(root, "strategies", unit.strategies) }}{% endcall %}
+  {% call fact("Portfolios that hold it") %}{{ unit_links(root, "portfolios", unit.portfolios) }}{% endcall %}
+</dl>
+{% endblock %}

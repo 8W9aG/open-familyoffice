@@ -1,0 +1,29 @@
+{# The parts that the units' pages share. #}
+{% set link_class = "text-brand-700 underline underline-offset-2 dark:text-brand-400" %}
+
+{# A link to one unit's page. #}
+{% macro unit_link(root, kind, id) -%}
+<a class="{{ link_class }} font-mono" href="{{ root }}{{ kind }}/{{ id }}.html">{{ id }}</a>
+{%- endmacro %}
+
+{# The units of one kind, as links separated by commas, or a dash for none. #}
+{% macro unit_links(root, kind, ids) -%}
+{% for id in ids %}{{ unit_link(root, kind, id) }}{% if not loop.last %}, {% endif %}{% else %}<span class="text-slate-500">—</span>{% endfor %}
+{%- endmacro %}
+
+{# The trail back to the kind's index page. #}
+{% macro trail(root, kind, title, unit=none) -%}
+<nav class="mb-4 text-xs text-slate-500" aria-label="Breadcrumb"><a class="underline" href="{{ root }}index.html">Home</a> / {% if unit %}<a class="underline" href="{{ root }}{{ kind }}/index.html">{{ title }}</a> / <span class="font-mono">{{ unit }}</span>{% else %}{{ title }}{% endif %}</nav>
+{%- endmacro %}
+
+{# The header row of an index table. The columns in `right` hold counts, set to the right. #}
+{% macro head(columns, right=()) -%}
+<thead class="bg-slate-50 text-xs uppercase tracking-wide text-slate-500 dark:bg-slate-900">
+  <tr>{% for c in columns %}<th scope="col" class="px-3 py-2{% if c in right %} text-right{% endif %}">{{ c }}</th>{% endfor %}</tr>
+</thead>
+{%- endmacro %}
+
+{# One fact of a unit's page: a label and its value. #}
+{% macro fact(label) -%}
+<div class="py-2 sm:grid sm:grid-cols-4 sm:gap-4"><dt class="text-sm font-medium text-slate-500">{{ label }}</dt><dd class="mt-1 text-sm sm:col-span-3 sm:mt-0">{{ caller() }}</dd></div>
+{%- endmacro %}

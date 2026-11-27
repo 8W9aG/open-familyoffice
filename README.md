@@ -4,6 +4,17 @@ A financial strategy research hub for well tested risk return strategies over mu
 
 Open Family Office started from [labinacan-template](https://github.com/8W9aG/labinacan-template). Its site, papers, posts, literature review and brand come from the [labinacan](https://pypi.org/project/labinacan/) package, which it installs from PyPI. Its own code lives in `open_familyoffice/`.
 
+## Units
+
+The project studies four kinds of unit. Each one is a YAML file in `registry/`, and the site gives each kind an index page and each unit a page of its own:
+
+- **Datasets** (`registry/datasets/`): the sources of data, such as prices, odds or economic series. A dataset's page lists the tickers that come from it and the strategies that read it.
+- **Tickers** (`registry/tickers/`): the tradeable units, such as SPY or AAPL. A ticker's page links to its datasets, and lists the strategies and portfolios that use it.
+- **Strategies** (`registry/strategies/`): the rules that turn data into actions on one or more tickers. A strategy's page lists the portfolios that hold it.
+- **Portfolios** (`registry/portfolios/`): pools of strategies that work together for a better risk-return.
+
+`registry/README.md` gives the fields of each kind. `open_familyoffice/units.py` reads and checks them, and works out the links back, so a file never lists the units that use it. `open_familyoffice/site.py` writes the pages, and `templates/` holds their templates and the top bar.
+
 ## Develop
 
 ```bash

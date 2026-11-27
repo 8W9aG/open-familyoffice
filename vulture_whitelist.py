@@ -8,3 +8,11 @@ helpers and the CLI commands a project mounts, have no caller here. Written with
 # ruff: noqa
 _.handle_starttag  # unused method (scripts/check_site_links.py:37)
 _.MAX_WORDS  # unused attribute (scripts/ste_prose.py:62)
+# The units' fields that only the page templates read (templates/_*.html).
+_.provider  # unused variable (open_familyoffice/units.py)
+_.access  # unused variable (open_familyoffice/units.py)
+_.symbol  # unused variable (open_familyoffice/units.py)
+_.market  # unused variable (open_familyoffice/units.py)
+_.venue  # unused variable (open_familyoffice/units.py)
+_.currency  # unused variable (open_familyoffice/units.py)
+_.horizon  # unused variable (open_familyoffice/units.py)

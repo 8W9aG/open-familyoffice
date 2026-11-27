@@ -1,0 +1,59 @@
+"""The units' pages that open_familyoffice/site.py adds to the site."""
+
+from pathlib import Path
+
+from labinacan.site import build as site_build
+
+from open_familyoffice import site
+from tests.test_units import root  # noqa: F401  (a fixture)
+
+TEMPLATES = Path(__file__).parents[1] / "templates"
+
+
+def test_each_kind_has_an_index_page_and_each_unit_a_page(root, tmp_path):  # noqa: F811
+    out = tmp_path / "dist"
+    site_build.build(out, templates=TEMPLATES, sections=(site.units_section(root),))
+    pages = ("datasets/index.html", "datasets/prices.html", "tickers/AAA.html",
+             "strategies/pair.html", "portfolios/mix.html", "portfolios/index.html")  # fmt: skip
+    for page in pages:
+        assert (out / page).is_file(), page
+    ticker = (out / "tickers" / "AAA.html").read_text()
+    assert '<h1 class="text-2xl font-semibold"><span class="font-mono">AAA</span>' in ticker
+    assert 'href="../datasets/prices.html"' in ticker  # where it comes from
+    assert (
+        'href="../strategies/hold-a.html"' in ticker and 'href="../portfolios/mix.html"' in ticker
+    )
+    assert 'href="../portfolios/mix.html"' in (out / "strategies" / "pair.html").read_text()
+    assert "25.0%" in (out / "portfolios" / "mix.html").read_text()
+
+
+def test_every_page_has_the_units_in_its_top_bar(root, tmp_path):  # noqa: F811
+    out = tmp_path / "dist"
+    site_build.build(out, templates=TEMPLATES, sections=(site.units_section(root),))
+    for page in ("index.html", "tickers/AAA.html", "changelog.html"):
+        html = (out / page).read_text()
+        prefix = "../" if "/" in page else ""
+        for kind, title in site.TITLES.items():
+            assert f'href="{prefix}{kind}/index.html" class=' in html and f">{title}</a>" in html
+
+
+def test_an_empty_kind_says_it_has_none_yet(tmp_path):
+    out = tmp_path / "dist"
+    site_build.build(out, templates=TEMPLATES, sections=(site.units_section(tmp_path / "none"),))
+    assert "No strategies yet." in (out / "strategies" / "index.html").read_text()
+
+
+def test_the_command_line_builds_with_the_units_section(monkeypatch):
+    seen = {}
+    monkeypatch.setattr(site.build, "main", lambda argv, sections: seen.update(a=argv, s=sections))
+    site.main(["--output-dir", "x"])
+    assert seen["a"] == ["--output-dir", "x"] and len(seen["s"]) == 1
+
+
+def test_the_about_page_describes_each_kind_and_links_to_its_index(tmp_path):
+    out = tmp_path / "dist"
+    site_build.build(out, templates=TEMPLATES, sections=(site.units_section(tmp_path / "none"),))
+    about = (out / "about.html").read_text()
+    for kind, title in site.TITLES.items():
+        assert f'href="{kind}/index.html">{title}</a></dt>' in about
+    assert 'href="about.html" class=' in (out / "index.html").read_text()  # in the top bar
