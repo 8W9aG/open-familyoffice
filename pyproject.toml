@@ -75,6 +75,8 @@ a11y_pages = ["datasets/index.html", "datasets/*.html", "tickers/index.html", "t
               "strategies/index.html", "portfolios/index.html", "about.html"]
 data_only = []
 automatic_issue_workflows = []
+# The workflows that auto-merge starts on main after its merge (#104): a push would.
+main_runs = ["labinacan-ci.yml", "deploy.yml", "modal.yml"]
 
 [tool.labinacan.brand]
 # The brand: a can on the 3 x 3 grid of the mark. Its lid row is full, its label
