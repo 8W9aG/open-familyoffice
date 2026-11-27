@@ -1,0 +1,43 @@
+name: Linear released
+
+# When a release is published, move every closed issue in its milestone (the release's
+# tag, e.g. v0.0.20) to Linear's Released state (scripts/issue_state.py --release).
+# Linear's GitHub integration had set them to Done when they closed.
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: The release tag, which is also its milestone (e.g. v0.0.20)
+        required: true
+      dry_run:
+        description: Print the changes and make none
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+  issues: read
+
+jobs:
+  released:
+    name: Move the release's issues to Released
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+      - name: Move
+        env:
+          LINEAR_API_KEY: ${{ secrets.LINEAR_API_KEY }}
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.tag || github.event.release.tag_name }}
+          DRY_RUN: ${{ inputs.dry_run && '--dry-run' || '' }}
+        # A project with no Linear workspace has no key, and no issue to move.
+        run: |
+          if [ -z "$LINEAR_API_KEY" ]; then
+            echo "::notice::No LINEAR_API_KEY: no issue to move."
+            exit 0
+          fi
+          python3 scripts/issue_state.py --release "$TAG" $DRY_RUN

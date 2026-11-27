@@ -1,0 +1,121 @@
+[project]
+name = "open-familyoffice"
+dynamic = ["version"]
+description = "A financial strategy research hub for well tested risk return strategies over multiple horizons and markets utilising a variety of techniques"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "Will Sackfield" }]
+maintainers = [{ name = "Open Family Office", email = "will.sackfield@gmail.com" }]
+requires-python = ">=3.11"
+classifiers = [
+    "Private :: Do Not Upload",  # a local project: PyPI refuses an upload
+    "Programming Language :: Python :: 3",
+]
+dependencies = [
+    # The site, papers, posts and brand, from PyPI (8W9aG/labinacan). `copier update`
+    # moves this pin when the template moves to a new release.
+    "labinacan[r2,pii]==0.1.1",
+]
+
+[project.urls]
+Homepage = "https://open-familyoffice.com/"
+Repository = "https://github.com/8W9aG/open-familyoffice"
+
+[dependency-groups]
+dev = [
+    "diff-cover>=9.2",
+    "interrogate>=1.7.0",
+    "mcp>=2.0",
+    "mypy>=1.13",
+    "mutmut==3.8.1",  # make mutation (scripts/mutation.py); pinned, as its internals are used
+    "pagefind[bin]>=1.3.0",
+    "pymarkdownlnt>=0.9.41",
+    "pytest>=8.0.0",
+    "pytest-cov>=6.0",
+    "pytest-mock>=3.12.0",
+    "pytest-timeout>=2.3.0",
+    "pytest-xdist>=3.8.0",
+    "ruff>=0.17.4",
+    "shellcheck-py>=0.11.0.1",
+    "vulture>=2.16",
+    "yamllint>=1.38.0",
+]
+
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.version]
+path = "open_familyoffice/__init__.py"
+
+[tool.hatch.build.targets.wheel]
+packages = ["open_familyoffice"]
+
+[tool.labinacan]
+# The project's values (labinacan.config), from the answers to copier's questions.
+name = "Open Family Office"
+package = "open_familyoffice"
+env_prefix = "OPENFAMILYOFFICE"
+linear_team = "OP"
+maintainer = "8W9aG"
+hf_dataset = ""
+generated = []
+data_only = []
+automatic_issue_workflows = []
+
+[tool.labinacan.brand]
+# The brand: a can on the 3 x 3 grid of the mark. Its lid row is full, its label
+# column is full and its sides are two thirds full, so the shape reads without colour.
+folder = "brand"  # the brand's files, inside the package
+tile = "#0F172A"  # the mark's tile
+ink = { light = "#0F172A", dark = "#F8FAFC" }  # the wordmark
+colours = { lid = "#94A3B8", side = "#2DD4BF", label = "#F59E0B" }
+cells = [
+  [0, 0, 3, "lid"], [1, 0, 3, "lid"], [2, 0, 3, "lid"],
+  [0, 1, 2, "side"], [1, 1, 3, "label"], [2, 1, 2, "side"],
+  [0, 2, 2, "side"], [1, 2, 3, "label"], [2, 2, 2, "side"],
+]
+# The site's links and highlights: Tailwind's teal shades.
+accent = { 50 = "#f0fdfa", 100 = "#ccfbf1", 200 = "#99f6e4", 300 = "#5eead4", 400 = "#2dd4bf", 500 = "#14b8a6", 600 = "#0d9488", 700 = "#0f766e", 800 = "#115e59", 900 = "#134e4a", 950 = "#042f2e" }
+
+[tool.pytest.ini_options]
+# The package's docstring examples run too. tests/test_doctests.py checks that each public
+# function has one.
+testpaths = ["tests", "open_familyoffice"]
+addopts = "-ra --doctest-modules"
+doctest_optionflags = ["NORMALIZE_WHITESPACE", "ELLIPSIS"]
+# A hang fails within three minutes, dumping every thread's stack and naming the test.
+timeout = 180
+timeout_method = "thread"
+
+[tool.mypy]
+# Type checks, ratcheted in module by module. Only the paths in `files` are checked, strictly.
+files = ["open_familyoffice/__init__.py"]
+plugins = ["pydantic.mypy"]
+strict = true
+python_version = "3.12"
+follow_imports = "silent"
+ignore_missing_imports = true
+
+[tool.interrogate]
+# Docstring coverage of the package and scripts, private functions included. Raise
+# fail-under as coverage rises, to 100, never lower it.
+fail-under = 94
+ignore-magic = true
+ignore-init-method = true
+ignore-private = false
+ignore-semiprivate = false
+ignore-module = false
+
+[tool.mutmut]
+# Mutation testing (`make mutation`). source_paths copies the package into mutants/, so the
+# tests can import it. Without BASE, only_mutate is the code that a project's checks rest on.
+# A new project has none yet: list each file here as it comes, with its tests below.
+source_paths = ["open_familyoffice"]
+only_mutate = []
+also_copy = [".github/workflows", "scripts"]
+pytest_add_cli_args = ["-p", "no:cacheprovider", "-o", "addopts=-ra", "-q"]
+timeout_constant = 10
+pytest_add_cli_args_test_selection = []

@@ -1,0 +1,24 @@
+# The answers to copier's questions, which `copier update` reads. Don't edit by hand:
+# run `copier update` and answer again.
+_commit: f325e5c
+_src_path: gh:8W9aG/labinacan-template
+accent: teal
+author: Will Sackfield
+description: A financial strategy research hub for well tested risk return strategies
+    over multiple horizons and markets utilising a variety of techniques
+email: will.sackfield@gmail.com
+env_prefix: OPENFAMILYOFFICE
+examples: false
+github_setup: true
+hf_dataset: ''
+label: '#F59E0B'
+lid: '#94A3B8'
+linear_team: OP
+maintainer: 8W9aG
+name: Open Family Office
+package: open_familyoffice
+repo: 8W9aG/open-familyoffice
+side: '#2DD4BF'
+site_url: https://open-familyoffice.com/
+slug: open-familyoffice
+tile: '#0F172A'
