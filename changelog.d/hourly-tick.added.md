@@ -1,1 +1,0 @@
-- The hourly tick: one Modal app that pulls the data that strategies need. It records each value with when it was first seen, and each revision. Strategies and portfolios in paper trading record their targets. What it records stays on a Modal Volume. A strategy's extra series in the registry are now a dataset and a symbol each.
