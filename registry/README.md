@@ -79,3 +79,11 @@ An evaluation is the record of how a strategy or a portfolio performed, and how 
 | `metrics` | each metric's `value` and its standard error `se`, or `null` where no error is known (#8) |
 | `checks` | each check's `name`, whether it `passed`, and the `reason` |
 | `verdict` | `rejected`, `candidate` or `paper trade` (#12) |
+
+## The trial ledger
+
+Every run of a strategy writes one trial to the ledger (`open_familyoffice/trials.py`), rejected runs included. An evaluation's `trials` comes from the ledger's count, never from the author (#7). The harness's evaluate call (#87) is the only writer, so a run can't skip it.
+
+A trial holds the strategy, its `parameters`, its design `choices` and who ran it. The choices are the dates, the cleaning, the frequency, the weighting, the window lengths, and each candidate signal with its sign and weight rules. A strategy revised after a failed test is a new trial. A `planted` trial, such as a look-ahead oracle that tests the harness, is kept but not counted.
+
+The store keeps the ledger in `trials/<family>.jsonl`, one row per trial, and each trial's return series in `trials/<family>/<number>.json`. The family is what DSR and PBO count within, by default the strategy's id. The ledger gives the evaluation the count, each trial's Sharpe ratio for DSR, and the returns on their shared times for PBO, SPA and StepM.

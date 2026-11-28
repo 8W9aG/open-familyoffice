@@ -34,3 +34,9 @@ _.evaluations  # unused method (open_familyoffice/store.py)
 _.to_dict  # unused method (open_familyoffice/evaluation.py)
 _.from_dict  # unused method (open_familyoffice/evaluation.py)
 _.parameters  # unused variable (open_familyoffice/units.py): templates/_strategy.html
+# The trial ledger (#7): the harness (#87) and the metrics (#8, #11) will call it.
+_.Ledger  # unused class (open_familyoffice/trials.py)
+_.add  # unused method (open_familyoffice/trials.py)
+_.count  # unused method (open_familyoffice/trials.py)
+_.sharpes  # unused method (open_familyoffice/trials.py)
+_.matrix  # unused method (open_familyoffice/trials.py)
