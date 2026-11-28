@@ -137,3 +137,4 @@ The statuses:
 | Page | Status | Why |
 | --- | --- | --- |
 | [Chokepoint Capitalism](chokepoint-capitalism.md) (Giblin & Doctorow, 2022) | not applicable | Case studies of firms that sit between creators and buyers and take the value. No measure or test the repo can run. It warns that venues change terms after lock-in (#9), and that a qualitative screen needs dates (#87). |
+| [Chip War, through Its Author's Testimony](chip-war.md) (Miller, 2022, with testimony of 2025 and 2026) | not applicable | The book is unread. Miller's open testimony places today's chokepoints in chips, memory and power, with no rule to test. Export controls are dated events, so an event study must date them by announcement. |
