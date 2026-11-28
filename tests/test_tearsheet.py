@@ -223,3 +223,14 @@ def test_the_charts_match_their_reviewed_drawings(name, draw):
 def test_the_paper_part_is_titled_as_paper():
     p = paper(_ledger([100.0, 110.0, 99.0, 108.9]), FREE)
     assert "<title>The paper record, net of costs." in p.equity
+
+
+def test_a_chart_s_title_is_escaped_and_the_svg_is_markup():
+    from markupsafe import Markup
+
+    svg = equity_chart("<script>alert(1)</script>", [0.1, -0.2], [0.0, 0.01])
+    assert isinstance(svg, Markup)
+    assert "<script>" not in svg and "&lt;script&gt;" in svg
+    assert isinstance(underwater_chart([0.1, -0.2]), Markup)
+    template = Path(__file__).parents[1] / "templates" / "_tearsheet.html"
+    assert "| safe" not in template.read_text()

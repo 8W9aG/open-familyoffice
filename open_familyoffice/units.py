@@ -26,6 +26,7 @@ from typing import Any
 
 import yaml
 
+from open_familyoffice import fields
 from open_familyoffice.fields import RegistryError, choice, flag, parameters, positive, read_fields
 
 REGISTRY = Path(__file__).resolve().parents[1] / "registry"
@@ -194,7 +195,8 @@ def _dataset(path: Path, data: Any) -> Dataset:
     frequencies = _ids(path, "frequencies", f["frequencies"])
     for value in frequencies:
         choice(path, "frequency", value, HORIZONS)
-    return Dataset(path.stem, f["name"], f["description"], f["provider"], f["url"],
+    url = fields.https(path, f["url"])
+    return Dataset(path.stem, f["name"], f["description"], f["provider"], url,
                    choice(path, "access", f["access"], ACCESS), frequencies,
                    choice(path, "survivorship", f["survivorship"], SURVIVORSHIP),
                    choice(path, "publish", f["publish"], PUBLISH))  # fmt: skip

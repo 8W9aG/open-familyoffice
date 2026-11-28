@@ -30,7 +30,7 @@ from pathlib import Path
 
 from open_familyoffice import strategies as code
 from open_familyoffice.cash import RISK_FREE
-from open_familyoffice.fetchers import FETCHERS, Fetcher, FetchSkipped
+from open_familyoffice.fetchers import FETCHERS, Fetcher, FetchSkipped, redact
 from open_familyoffice.graphs import GRAPHS, HORIZON, Graph
 from open_familyoffice.portfolios import weight as holding_weight
 from open_familyoffice.schedule import due, finest
@@ -106,11 +106,11 @@ def pull(
             new, revised = store.record(source, fetch(source.symbol, horizon,
                                         known[-1].time if known else None), now)  # fmt: skip
         except FetchSkipped as skipped:
-            statuses[key] = str(skipped)
+            statuses[key] = redact(str(skipped))
             store.log_pull(source, now, statuses[key])
             continue
         except Exception as error:  # noqa: BLE001 (one failed pull mustn't stop the tick)
-            statuses[key] = f"error: {type(error).__name__}: {error}"[:300]
+            statuses[key] = redact(f"error: {type(error).__name__}: {error}")[:300]
             store.log_pull(source, now, statuses[key])
             continue
         statuses[key] = "ok"

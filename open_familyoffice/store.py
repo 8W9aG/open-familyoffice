@@ -20,6 +20,7 @@ Every file is append-only JSON lines, except ``state.json``. Under the store's r
 from __future__ import annotations
 
 import json
+import os
 from dataclasses import dataclass
 from datetime import datetime, timedelta
 from pathlib import Path
@@ -28,7 +29,7 @@ from urllib.parse import quote
 
 from open_familyoffice.evaluation import KINDS, Evaluation
 from open_familyoffice.graph import Edge
-from open_familyoffice.units import Source
+from open_familyoffice.units import ID, Source
 
 OBSERVATIONS = "observations"  # the folder of each series' values
 PULLS = "pulls.jsonl"  # the log of each pull
@@ -168,7 +169,12 @@ class Store:
 
         Returns:
             The file, relative to the root.
+
+        Raises:
+            ValueError: The dataset isn't a registry id, so its folder could leave the store.
         """
+        if not ID.fullmatch(source.dataset):
+            raise ValueError(f"dataset {source.dataset!r} is not a registry id")
         return Path(OBSERVATIONS) / source.dataset / f"{quote(source.symbol, safe='')}.jsonl"
 
     def bars(self, source: Source) -> list[Bar]:
@@ -395,8 +401,10 @@ class Store:
         state = self._state()
         state[section][key] = now.isoformat()
         self.root.mkdir(parents=True, exist_ok=True)
-        (self.root / STATE).write_text(json.dumps(state, indent=1, sort_keys=True) + "\n",
-                                              encoding="utf-8")  # fmt: skip
+        # Write a whole new file, then swap it in, so a tick cut off mid-write leaves the old one.
+        part = self.root / f"{STATE}.part"
+        part.write_text(json.dumps(state, indent=1, sort_keys=True) + "\n", encoding="utf-8")
+        os.replace(part, self.root / STATE)
 
     def _get(self, section: str, key: str) -> datetime | None:
         """One time from ``state.json``, or None.

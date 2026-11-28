@@ -13,6 +13,7 @@ import io
 import json
 import math
 import os
+import urllib.error
 import urllib.parse
 import urllib.request
 import zipfile
@@ -54,6 +55,63 @@ DIVIDEND, PAY_LAG = "Dividend", "Pay lag"  # an Alpha Vantage dividend's fields 
 BACKFILL = {"yahoo-finance": timedelta(days=1), "french-library": timedelta(days=70)}
 # Yahoo's event fields. A bar keeps one only when it is not 0, that is, on an ex-date (#272).
 YAHOO_ACTIONS = ("Dividends", "Stock Splits")
+
+
+# The environment variables whose values go in a provider's query string, never in a status.
+KEYS = ("FRED_API_KEY", "ALPHA_VANTAGE_API_KEY")
+FRENCH_MAX = 20 * 1024 * 1024  # the most bytes a French download, or the file inside it, may have
+
+
+def redact(text: str) -> str:
+    """The text with every API key in :data:`KEYS` replaced by "***".
+
+    A pull's status is logged and printed, and a provider's error or note can echo the URL,
+    with its key.
+
+    Args:
+        text: Any text, such as an error's message.
+
+    Returns:
+        The text with no key in it.
+    """
+    for name in KEYS:
+        key = os.environ.get(name)
+        if key:
+            text = text.replace(key, "***")
+    return text
+
+
+class SameHostRedirects(urllib.request.HTTPRedirectHandler):
+    """Follow a redirect only to https on the same host. Two providers take a key in the URL."""
+
+    def redirect_request(self, req: urllib.request.Request, fp: Any, code: int, msg: str,
+                         headers: Any, newurl: str) -> urllib.request.Request | None:  # fmt: skip
+        """Refuse a redirect to another host or to plain http, and follow any other.
+
+        Args:
+            req: The request that was redirected.
+            fp: The response's body.
+            code: The HTTP status.
+            msg: Its reason.
+            headers: The response's headers.
+            newurl: Where the redirect points.
+
+        Returns:
+            The new request, as urllib makes it.
+
+        Raises:
+            urllib.error.HTTPError: The redirect leaves https or the host. Its message names
+                only the scheme and the host, never the URL with its query.
+        """
+        old, new = urllib.parse.urlsplit(req.full_url), urllib.parse.urlsplit(newurl)
+        if new.scheme != "https" or new.hostname != old.hostname:
+            where = f"{new.scheme}://{new.hostname}"
+            raise urllib.error.HTTPError(where, code, f"refused a redirect to {where}", headers, fp)
+        return super().redirect_request(req, fp, code, msg, headers, newurl)
+
+
+# Every pull's urlopen, here and in open_familyoffice.fred, follows these redirect rules.
+urllib.request.install_opener(urllib.request.build_opener(SameHostRedirects))
 
 
 class FetchSkipped(Exception):
@@ -259,7 +317,8 @@ def french(symbol: str, horizon: str, last: str | None) -> list[Bar]:
         The bars, one per day, each with the field "value" (:func:`french_bars`).
 
     Raises:
-        ValueError: The symbol's file is not one of :data:`FRENCH_FILES`.
+        ValueError: The symbol's file is not one of :data:`FRENCH_FILES`, or the download or
+            the file in it is over :data:`FRENCH_MAX` bytes.
     """
     del horizon, last  # the files are daily, and every pull reads the whole history
     name, _, column = symbol.partition(".")
@@ -267,8 +326,14 @@ def french(symbol: str, horizon: str, last: str | None) -> list[Bar]:
         raise ValueError(f"{symbol}: the file must be one of {', '.join(FRENCH_FILES)}")
     url = FRENCH_URL + FRENCH_FILES[name]
     with urllib.request.urlopen(url, timeout=60) as response:  # noqa: S310 (a fixed https URL)
-        archive = zipfile.ZipFile(io.BytesIO(response.read()))
-    raw = archive.read(archive.namelist()[0])
+        data = response.read(FRENCH_MAX + 1)
+    if len(data) > FRENCH_MAX:
+        raise ValueError(f"{symbol}: the download is over {FRENCH_MAX} bytes")
+    archive = zipfile.ZipFile(io.BytesIO(data))
+    info = archive.infolist()[0]
+    if info.file_size > FRENCH_MAX:
+        raise ValueError(f"{symbol}: the file in the download is over {FRENCH_MAX} bytes")
+    raw = archive.read(info)  # zipfile reads no more than the stated size, and checks the CRC
     text = raw.decode("latin-1")  # pragma: no mutate, equivalent: a codec's name ignores case
     return french_bars(text, column)
 

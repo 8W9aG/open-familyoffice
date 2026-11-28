@@ -3,6 +3,9 @@
 import json
 from datetime import UTC, datetime
 
+import pytest
+
+from open_familyoffice import store as store_module
 from open_familyoffice.store import Bar, Store
 from open_familyoffice.units import Source
 
@@ -269,3 +272,27 @@ def test_a_ledger_of_an_unknown_kind_is_refused(tmp_path):
     with pytest.raises(ValueError, match="no ledgers of kind 'STRATEGIES'"):
         Store(tmp_path).ledger("STRATEGIES", "x")
     assert Store(tmp_path).ledger("portfolios", "x") == []
+
+
+@pytest.mark.parametrize("dataset", ["../outside", "a/b", ".hidden", ""])
+def test_a_dataset_that_isn_t_a_registry_id_is_refused(tmp_path, dataset):
+    store = Store(tmp_path)
+    with pytest.raises(ValueError, match="is not a registry id$"):
+        store.records(Source(dataset, "X"))
+
+
+def test_state_is_swapped_in_whole_so_a_cut_write_keeps_the_old_file(tmp_path, monkeypatch):
+    store, source = Store(tmp_path), Source("prices", "X")
+    first = datetime(2026, 1, 1, tzinfo=UTC)
+    store.pulled(source, first)
+    before = (tmp_path / "state.json").read_text()
+    assert not (tmp_path / "state.json.part").exists()
+
+    def cut(_src, _dst):
+        raise OSError("the tick was stopped")
+
+    monkeypatch.setattr(store_module.os, "replace", cut)
+    with pytest.raises(OSError):
+        store.pulled(source, datetime(2026, 1, 2, tzinfo=UTC))
+    assert (tmp_path / "state.json").read_text() == before
+    assert store.last_pull(source) == first
