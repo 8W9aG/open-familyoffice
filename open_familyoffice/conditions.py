@@ -1,9 +1,10 @@
 """Market conditions from public factors, fitted on the past only (#328).
 
-Botte and Bao label each day with one of four market conditions, from a Gaussian mixture
-fitted on the whole sample (``docs/literature/regime-modeling-gmm.md``). Every label is then
-in sample. Here the models are refitted on an expanding window, and each period is labelled
-with parameters fitted on the periods before the refit only (:func:`labels`).
+Botte and Bao label each day with one of four market conditions. Their Gaussian mixture is
+fitted on the whole sample, so every label is in sample (``regime-modeling-gmm.md``).
+
+Here the models are refitted on an expanding window (:func:`labels`). Each period is
+labelled with parameters fitted on earlier periods only.
 
 Two models, each with one diagonal Gaussian per condition, fitted by EM:
 

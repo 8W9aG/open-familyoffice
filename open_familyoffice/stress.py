@@ -10,8 +10,8 @@ the harness reports four things with no error and no pass level:
 - **Crisis windows:** the return, the drawdown and the positions' co-movement in the fixed
   windows of :data:`CRISES`.
 - **One factor in disguise:** the share of the variance that one stress series explains.
-- **Market conditions:** the run in each condition that a mixture and a hidden Markov model
-  find in some factor series, each fitted on the past only (:mod:`conditions`, #328).
+- **Market conditions:** the run in each condition of some factor series. A mixture and a
+  hidden Markov model find the conditions, each fitted on the past only (#328).
 """
 
 from __future__ import annotations
