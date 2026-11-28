@@ -90,6 +90,7 @@ The statuses:
 
 | Page | Status | Why |
 | --- | --- | --- |
+| [A Comprehensive Look at the Empirical Performance of Equity Premium Prediction](welch-goyal-equity-premium.md) (Welch & Goyal, 2008) | planned | Out of sample, 46 of 51 annual predictive regressions lose to the prevailing historical mean. The mean is the baseline that any market-timing forecast must beat (#551).
 | [Principles](dalio-principles.md) (Dalio, 2011) | not applicable | The free 2011 manual, not the 2017 book. Believability, "the probability that a person's view will be right", is what a proper score measures (#109). The issues log is the repo's habit of recording every failure. |
 | [Strictly Proper Scoring Rules, Prediction, and Estimation](proper-scoring-rules.md) (Gneiting & Raftery, 2007) | used | Which scores reward an honest probability forecast: Brier, logarithmic, CRPS, quantile and interval scores, and why skill scores and hit rates mislead. #109 scores the probabilities of betting and prediction-market strategies. |
 | [Beating the Bookies with Their Own Numbers](beating-the-bookies.md) (Kaunitz, Zhong & Kreiner, 2017) | planned | A football betting rule against the bookmakers' consensus, through backtest, paper trading and real money until accounts were limited. Its 672 live bets give p = 0.089. #32 and #33 use it. |
