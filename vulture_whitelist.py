@@ -74,6 +74,11 @@ _.best_z  # unused variable (open_familyoffice/overfitting.py)
 _.best_neighbours  # unused variable (open_familyoffice/overfitting.py)
 _.p_value  # unused variable (open_familyoffice/selection.py)
 _.recentred  # used by spa (open_familyoffice/selection.py)
+# The spread estimate (#255): the backtest harness (#87) will call it.
+_.monthly  # unused function (open_familyoffice/spreads.py)
+_.lagged  # unused function (open_familyoffice/spreads.py)
+_.fill  # unused function (open_familyoffice/spreads.py)
+_.two_day  # unused function (open_familyoffice/spreads.py): one pair's estimate, for checks by hand
 # The Sharpe difference test (#238): the harness (#87) and the verdict (#12) will call them.
 _.bootstrap_test  # unused function (open_familyoffice/sharpe_test.py)
 _.calibrate_block  # unused function (open_familyoffice/sharpe_test.py)
