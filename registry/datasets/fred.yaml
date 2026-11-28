@@ -4,4 +4,5 @@ provider: Federal Reserve Bank of St. Louis
 url: https://fred.stlouisfed.org/
 access: key
 survivorship: free
+publish: raw
 frequencies: [quarterly, monthly, weekly, daily]

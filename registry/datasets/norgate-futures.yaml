@@ -4,4 +4,5 @@ provider: Norgate Data
 url: https://norgatedata.com/
 access: paid
 survivorship: free
+publish: none
 frequencies: [daily]

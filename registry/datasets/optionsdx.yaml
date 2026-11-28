@@ -4,4 +4,5 @@ provider: optionsDX
 url: https://www.optionsdx.com/
 access: free
 survivorship: unknown
+publish: derived
 frequencies: [daily]

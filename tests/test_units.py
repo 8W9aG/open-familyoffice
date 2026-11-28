@@ -17,6 +17,7 @@ url: https://example.org/
 access: free
 frequencies: [daily, hourly]
 survivorship: free
+publish: raw
 """
 TICKER = """
 name: A fund
@@ -130,6 +131,7 @@ def test_the_fields_are_read_into_the_unit(root):
     )
     assert (t.name, t.market, t.venue, t.currency) == ("A fund", "equities", "An exchange", "USD")
     assert d.survivorship == "free" and t.regulated is True
+    assert (d.id, d.description, d.publish) == ("prices", "Daily prices.", "raw")
     assert t.sources == (units.Source("prices", "AAA"),)
     assert (s.name, s.description) == ("A strategy", "Buys and holds.")
     assert (s.horizon, s.status, s.tickers) == ("daily", "prelive", ("AAA",))
@@ -229,13 +231,19 @@ def test_the_projects_own_registry_loads():
             "datasets",
             "x",
             "name: N\n",
-            "missing access, description, frequencies, provider, survivorship, url",
+            "missing access, description, frequencies, provider, publish, survivorship, url",
         ),
         (
             "datasets",
             "x",
             DATASET.replace("survivorship: free", "survivorship: fine"),
             "survivorship 'fine' is not one of free, biased, unknown",
+        ),
+        (
+            "datasets",
+            "x",
+            DATASET.replace("publish: raw", "publish: all"),
+            "publish 'all' is not one of raw, derived, none",
         ),
         (
             "tickers",

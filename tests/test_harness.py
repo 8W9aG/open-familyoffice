@@ -59,7 +59,7 @@ def _walk(n, seed, vol=0.01, pattern=0.0, ranges=True):
 
 def _registry(tickers, survivorship="free", regulated=True):
     data = Dataset("prices", "P", "D", "p", "https://example.org/", "free", ("daily",),
-                   survivorship)  # fmt: skip
+                   survivorship, "derived")  # fmt: skip
     units = {t: Ticker(t, t, "equities", "X", regulated, "USD", (Source("prices", t),))
              for t in tickers}  # fmt: skip
     s = Strategy("s", "S", "D", "daily", "prelive", tuple(tickers), ())

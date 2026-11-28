@@ -16,7 +16,8 @@ from tests.test_harness import AT, FLAT, FREE, _walk
 
 
 def _world(weights=(0.6, 0.4), second=("BBB",)):
-    data = Dataset("prices", "P", "D", "p", "https://example.org/", "free", ("daily",), "free")
+    data = Dataset("prices", "P", "D", "p", "https://example.org/", "free", ("daily",), "free",
+                   "derived")  # fmt: skip
     tickers = {t: Ticker(t, t, "equities", "X", True, "USD", (Source("prices", t),))
                for t in ("AAA", "BBB")}  # fmt: skip
     a = Strategy("a", "A", "D", "daily", "prelive", ("AAA",), ())

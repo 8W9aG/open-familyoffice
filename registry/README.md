@@ -14,6 +14,7 @@ The project's research units. Each unit is one YAML file, `registry/<kind>/<id>.
 | `url` | its home page |
 | `access` | `free`, `key` (a free key) or `paid` |
 | `frequencies` | the horizons of its data: `quarterly`, `monthly`, `weekly`, `daily` or `hourly` |
+| `publish` | what the public site may show from it: `raw` (its values, because its terms allow it), `derived` (only results computed from it, such as metrics, verdicts and a strategy's returns) or `none` (nothing yet, while its terms are unread or need a contract). Yahoo's values stay private on the Modal Volume (#340). |
 | `survivorship` | `free` (it keeps delisted and expired assets), `biased` (it drops them) or `unknown` (the provider doesn't say). A backtest on a `biased` dataset overstates returns ([crypto-survivorship-bias](../docs/literature/crypto-survivorship-bias.md)). |
 
 A dataset that needs a paid plan or a key that the project doesn't have yet is asked for in an issue first.

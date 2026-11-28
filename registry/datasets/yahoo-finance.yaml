@@ -1,7 +1,8 @@
 name: Yahoo Finance
-description: Daily and intraday prices of stocks, funds, indices, currencies, futures and coins, through the yfinance library. Free, with no key. Its Close is adjusted for the splits known when it is pulled, and its Adj Close for dividends too. Each split and each dividend's ex-date and amount are stored with the bars, and `open_familyoffice/actions.py` applies them at read time from what was known then. It has no pay dates, dividend types, spin-offs, mergers, symbol changes or delisted assets, so a backtest on it has survivorship bias. It has no quotes, so a stock's spread comes from `open_familyoffice/spreads.py`, which estimates it from the daily high, low and close.
+description: Daily and intraday prices of stocks, funds, indices, currencies, futures and coins, through the yfinance library. Free, with no key. Its Close is adjusted for the splits known when it is pulled, and its Adj Close for dividends too. Each split and each dividend's ex-date and amount are stored with the bars, and `open_familyoffice/actions.py` applies them at read time from what was known then. It has no pay dates, dividend types, spin-offs, mergers, symbol changes or delisted assets, so a backtest on it has survivorship bias. It has no quotes, so a stock's spread comes from `open_familyoffice/spreads.py`, which estimates it from the daily high, low and close. Yahoo's terms, updated on 1 November 2026, forbid collecting its data by automated means without permission, and publishing its content. So its values stay private on the Modal Volume, and the site shows only results derived from them (#340).
 provider: Yahoo
 url: https://finance.yahoo.com/
 access: free
 survivorship: biased
+publish: derived
 frequencies: [monthly, weekly, daily, hourly]
