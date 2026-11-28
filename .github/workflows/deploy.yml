@@ -137,7 +137,6 @@ jobs:
         # A project that keeps its data on a Modal Volume can copy them for the build, with
         # its Modal token. Each value is empty when its secret isn't set.
         env:
-          HF_WRITE_TOKEN: ${{ secrets.HF_EVIDENCE_TOKEN }}
           MODAL_TOKEN_ID: ${{ secrets.MODAL_TOKEN_ID }}
           MODAL_TOKEN_SECRET: ${{ secrets.MODAL_TOKEN_SECRET }}
         run: make deploy-prepare
@@ -277,6 +276,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
           ref: main
+          persist-credentials: false
       - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d  # v10.4.0
         with:
           enable-cache: true
@@ -288,6 +288,7 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.LEDGER_TOKEN || github.token }}
           RUN: ${{ github.run_id }}
+          REPO: ${{ github.repository }}
         run: |
           eval "$(uv run --quiet python -m labinacan.config)"
           uv run --quiet "$COMMAND" social link x-posted.json
@@ -301,7 +302,8 @@ jobs:
           git switch -c "$branch"
           git add papers posts
           git commit -m "X links: run $RUN"
-          git push origin "$branch"
+          # The checkout keeps no token, so the push names one for this push only.
+          git push "https://x-access-token:${GH_TOKEN}@github.com/${REPO}.git" "$branch"
           names=$(git diff --name-only HEAD~1 | cut -d/ -f2 | sort -u | paste -sd, -)
           body="Each paper's or post's X post, from deploy run $RUN (issue #5840)."
           gh pr create --base main --head "$branch" --title "X links: $names" \

@@ -104,3 +104,71 @@ def test_a_case_variant_of_an_output_folder_cites_nothing(tmp_path, monkeypatch)
     assert exchange._excluded("BENCH/u.tests.json")
     assert exchange._excluded("basis/t.labels.PRIVATE.jsonl")
     assert not exchange._citable("REVIEW.prompt.md")
+
+
+def test_staging_skips_links_and_dot_files(tmp_path, monkeypatch):
+    _repo(tmp_path, monkeypatch, "Read exchange/basis.")
+    folder = tmp_path / "exchange" / "basis"
+    (folder / ".cache").mkdir(parents=True)
+    (folder / "s.json").write_text("{}")
+    (folder / ".env").write_text("KEY=x")
+    (folder / ".cache" / "c.json").write_text("{}")
+    (tmp_path / "secret.txt").write_text("not for the dataset")
+    (folder / "link.txt").symlink_to(tmp_path / "secret.txt")
+    assert set(exchange.stage("/home/me")["files"]) == {"basis/s.json"}
+
+
+class _Hub:
+    """A fake huggingface_hub: it records each upload and serves files from a folder."""
+
+    def __init__(self, served):
+        self.served, self.uploads = served, []
+        hub = self
+
+        class HfApi:
+            def create_repo(self, *args, **kwargs):
+                pass
+
+            def upload_folder(self, **kwargs):
+                hub.uploads.append(kwargs)
+                return type("Info", (), {"oid": "abc"})()
+
+        self.HfApi = HfApi
+
+    def hf_hub_download(self, repo, rel, repo_type, revision):
+        return str(self.served / rel)
+
+
+def test_upload_rehashes_the_staged_files_and_deletes_what_isn_t_staged(tmp_path, monkeypatch):
+    _repo(tmp_path, monkeypatch, "Read exchange/basis.")
+    (tmp_path / "exchange" / "basis").mkdir(parents=True)
+    (tmp_path / "exchange" / "basis" / "s.json").write_text("{}")
+    manifest = exchange.stage("/home/me")
+    hub = _Hub(tmp_path)
+    monkeypatch.setitem(sys.modules, "huggingface_hub", hub)
+    assert exchange.upload(manifest) == "abc"
+    assert hub.uploads[0]["delete_patterns"] == "*"
+    (tmp_path / exchange.STAGING / "basis" / "s.json").write_text('{"changed": 1}')
+    with pytest.raises(SystemExit, match="no longer matches"):
+        exchange.upload(manifest)
+    assert len(hub.uploads) == 1
+
+
+def test_fetch_checks_the_hash_before_writing_and_refuses_paths_out_of_exchange(
+    tmp_path, monkeypatch
+):
+    monkeypatch.chdir(tmp_path)
+    served = tmp_path / "served"
+    (served / "basis").mkdir(parents=True)
+    (served / "basis" / "good.json").write_text("{}")
+    (served / "basis" / "bad.json").write_text("tampered")
+    good = exchange._sha256(served / "basis" / "good.json")
+    files = {"basis/good.json": good, "basis/bad.json": good, "../escape.json": good}
+    (tmp_path / "data").mkdir()
+    exchange.write_manifest({"repo": "r", "revision": "v", "files": files})
+    monkeypatch.setitem(sys.modules, "huggingface_hub", _Hub(served))
+    assert exchange.fetch([]) == 1
+    assert (tmp_path / "exchange" / "basis" / "good.json").read_text() == "{}"
+    assert not (tmp_path / "exchange" / "basis" / "bad.json").exists()
+    assert not (tmp_path / "escape.json").exists()
+    assert exchange.fetch(["basis"]) == 1  # bad.json still fails

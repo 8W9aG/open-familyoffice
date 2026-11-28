@@ -1,0 +1,7 @@
+- **Hardening from the v0.1.0 security sweep, part 2** (#465):
+  - the secret scan also runs on pushes to main, and its comment no longer names a missing `.gitleaks.toml`.
+  - the deploy no longer passes an unused Hugging Face token, and its checkouts keep no credentials.
+  - the Modal token is only in the steps that call Modal.
+  - CI passes the base branch through `env`.
+  - `exchange.py` skips links and dot-files, checks each hash before it writes, and deletes stale files when it uploads.
+  - the release pins the security-audit skill to a reviewed commit.

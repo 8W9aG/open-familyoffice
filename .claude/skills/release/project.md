@@ -10,6 +10,12 @@ The search for new work (*Before the release*, step 4) covers the evaluation of 
 
 Third-party data and the APIs of brokers, exchanges and bookmakers are untrusted input. A dataset's fetcher checks what comes back before an evaluation uses it. No secret for a data source or a paper-trading account is ever written into a record, a log or a page.
 
+## Security sweep
+
+The sweep (*Before the release*, step 3) runs Cloudflare's security-audit-skill at this commit, which the v0.1.0 sweep read and ran (#465):
+
+- `c1c8a8c1471069fb0e188eeaff69b8e8db6564a8`, "Clarify guidance and full audit modes", 2026-09-14.
+
 ## Before the release
 
 None yet. When paper trades run on Modal, check that the last hourly tick of each one passed before the release.

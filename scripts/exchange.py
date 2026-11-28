@@ -146,7 +146,14 @@ def stage(home: str) -> dict:
         ):
             raise SystemExit(f"exchange/{name}: not a name inside exchange/")
         paths = [source] if source.is_file() else sorted(source.rglob("*"))
-        paths = [path for path in paths if path.is_file()]
+        # A link could point outside exchange/, and a dot-file is local state, so neither goes.
+        paths = [
+            path
+            for path in paths
+            if path.is_file()
+            and not path.is_symlink()
+            and not any(part.startswith(".") for part in path.relative_to(EXCHANGE).parts)
+        ]
         for path in paths:
             rel = path.relative_to(EXCHANGE).as_posix()
             if _excluded(rel):
@@ -169,15 +176,41 @@ def missing() -> list[str]:
     return sorted(cited() - published - kept_back)
 
 
-def upload() -> str:
-    """Publish the staging folder to the public dataset; return the new commit's id."""
+def upload(manifest: dict) -> str:
+    """Publish the staging folder to the public dataset.
+
+    Each staged file is hashed again against ``manifest`` first, so a file changed since
+    ``stage`` is never published. Files on the dataset that aren't staged are deleted.
+
+    Args:
+        manifest: The manifest that ``stage`` wrote, with each staged file's hash.
+
+    Returns:
+        The new commit's id.
+
+    Raises:
+        SystemExit: The staged files no longer match the manifest.
+    """
     from huggingface_hub import HfApi
 
+    # fetch checks each file against the manifest's hash, so publish only files that match it.
+    staged = {
+        path.relative_to(STAGING).as_posix(): _sha256(path)
+        for path in STAGING.rglob("*")
+        if path.is_file() and path != STAGING / "README.md"
+    }
+    if staged != manifest["files"]:
+        raise SystemExit(f"{STAGING} no longer matches {MANIFEST}: run `exchange.py stage` again")
     api = HfApi()
+    # delete_patterns drops dataset files that are no longer staged, so the dataset is the stage.
     api.create_repo(REPO, repo_type="dataset", private=False, exist_ok=True)
     message = "Inputs that papers and analyses read (#3255)"
     info = api.upload_folder(
-        repo_id=REPO, repo_type="dataset", folder_path=str(STAGING), commit_message=message
+        repo_id=REPO,
+        repo_type="dataset",
+        folder_path=str(STAGING),
+        commit_message=message,
+        delete_patterns="*",
     )
     return info.oid
 
@@ -191,14 +224,19 @@ def fetch(names: list[str]) -> int:
     for rel, digest in manifest["files"].items():
         if names and rel.split("/", 1)[0] not in names:
             continue
+        target = EXCHANGE / rel
+        if EXCHANGE.resolve() not in target.resolve().parents:
+            print(f"refused: {rel} leaves exchange/")
+            bad += 1
+            continue
         local = Path(hf_hub_download(manifest["repo"], rel, repo_type="dataset",
                                      revision=manifest["revision"]))  # fmt: skip
-        target = EXCHANGE / rel
-        target.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copyfile(local, target)
-        if _sha256(target) != digest:
+        if _sha256(local) != digest:  # checked before anything is written
             print(f"hash mismatch: {rel}")
             bad += 1
+            continue
+        target.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(local, target)
     return 1 if bad else 0
 
 
@@ -219,7 +257,7 @@ def main() -> int:
         return 0
     if opts.command == "upload":
         manifest = read_manifest()
-        manifest["revision"] = upload()
+        manifest["revision"] = upload(manifest)
         write_manifest(manifest)
         print(f"published {REPO} at {manifest['revision']}")
         return 0
