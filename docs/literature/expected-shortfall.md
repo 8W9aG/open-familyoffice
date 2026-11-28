@@ -2,7 +2,7 @@
 
 **Citation.** Song Xi Chen (Department of Statistics, Iowa State University). "Nonparametric Estimation of Expected Shortfall". *Journal of Financial Econometrics* 6(1), 2008, pp. 87–107. [doi.org/10.1093/jjfinec/nbm019](https://doi.org/10.1093/jjfinec/nbm019). The journal version is closed. Two open author versions exist. One is a preprint of April 2004 in [Iowa State's repository](https://dr.lib.iastate.edu/entities/publication/6f96d900-8280-4318-a941-d7a12bffc397). The other is a revision of 2007 from the author's homepage, read through the [Wayback Machine](http://web.archive.org/web/20070418163200/http://www.public.iastate.edu/~songchen/shortfall.pdf). The 2004 version thanks a National University of Singapore research grant. No code or data are shared. **A mismatch:** the 2004 version's headline is the opposite of the published one.
 
-**Status.** **Planned.** `metrics.cvar` computes the sample estimator that this paper recommends. #321 adds the paper's standard error for dependent returns, in place of the block bootstrap.
+**Status.** **Used.** `metrics.cvar` computes the sample estimator that this paper recommends. `metrics.cvar_estimate` adds the paper's standard error for dependent returns (#321).
 
 **Read.** Read on 2026-11-28 through a subagent, which read both open versions in full from their extracted text, with the appendix proofs and tables. The 2007 version's abstract matches the published abstract word for word, so it stands in for the paper. The typeset journal version was not read. The figures were read only through their titles and axis labels. PDF extraction mangles subscripts, so the formulas below are as reconstructed. I checked the quotes against the text.
 
@@ -48,7 +48,7 @@ The author writes that "the effective sample size for the ES estimation is only 
 
 **`metrics.cvar` is the estimator this paper recommends.** It takes the mean of the worst ⌈αn⌉ returns, with losses negative. That is the sample ES up to the handling of the boundary order statistic and the sign. No kernel smoothing is needed, and the paper argues against it.
 
-**The error can come from the expansion, not only the bootstrap (#321).** Today the error comes from the circular block bootstrap (`metrics.bootstrapped`). The expansion gives it directly. With the sample VaR in place of $\nu_p$, the variance is about $\mathrm{LRV}(Z)/(np^2)$, where `metrics.long_run_variance` computes the long-run variance with Newey–West weights. #321 adds that, and tests the coverage of both errors, which the paper never measured.
+**The error can come from the expansion, not only the bootstrap (#321).** Today the error comes from the circular block bootstrap (`metrics.bootstrapped`). The expansion gives it directly. With the sample VaR in place of $\nu_p$, the variance is about $\mathrm{LRV}(Z)/(np^2)$, where `metrics.long_run_variance` computes the long-run variance with Newey–West weights. `metrics.cvar_estimate` computes it (#321). Its tests check it against the block bootstrap, and check that its interval covers near 95% on heavy-tailed returns, which the paper never measured.
 
 **Report the effective sample size.** An ES at α = 5% over one year of daily returns rests on about 12 days, and at 1% on about 3. The harness should report $n\alpha$ beside CVaR. It should flag a CVaR resting on fewer than, say, 20 exceedances, rather than give it an error that looks precise. The threshold is a choice for the maintainer.
 

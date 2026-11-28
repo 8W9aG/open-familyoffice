@@ -3,6 +3,7 @@
 import math
 import random
 import re
+import statistics
 
 import pytest
 
@@ -299,3 +300,69 @@ def test_the_bootstrap_refuses_what_it_cant_draw(n, block, reps):
 def test_the_constants():
     assert pytest.approx(0.5772156649015329) == metrics.EULER
     assert metrics.Z.cdf(0) == 0.5
+
+
+# CVaR's standard error (Chen, 2008; #321)
+
+
+def _ar1(n, phi, seed, scale=0.01):
+    rng, x, out = random.Random(seed), 0.0, []
+    for _ in range(n):
+        x = phi * x + rng.gauss(0, scale)
+        out.append(x)
+    return out
+
+
+def test_cvar_estimate_keeps_cvar_and_agrees_with_the_block_bootstrap():
+    x = _ar1(1000, 0.0, seed=1)
+    e = metrics.cvar_estimate(x, 0.05, lags=0)
+    assert e.value == metrics.cvar(x, 0.05)
+    boot = metrics.bootstrapped(lambda v: metrics.cvar(v, 0.05), x, block=5, reps=400, seed=1)
+    assert e.se == pytest.approx(boot.se, rel=0.2)
+
+
+def test_cvar_estimate_follows_chens_formula_on_a_small_case():
+    x = [0.03, -0.02, 0.01, -0.05, 0.0, 0.02, -0.01, 0.04]
+    e = metrics.cvar_estimate(x, 0.25, lags=0)  # the worst 2: -0.05 and -0.02, so q = -0.02
+    z = [(-0.02 - r) if r <= -0.02 else 0.0 for r in x]
+    se = math.sqrt(metrics.long_run_variance(z, 0) / len(x)) / 0.25
+    assert e.value == pytest.approx(-0.035) and e.se == pytest.approx(se)
+
+
+def test_cvar_estimates_error_grows_with_positive_dependence():
+    x = _ar1(2000, 0.6, seed=3)
+    assert metrics.cvar_estimate(x, 0.05, lags=10).se > metrics.cvar_estimate(x, 0.05, lags=0).se
+
+
+def _t5(r):
+    """A Student's t draw with 5 degrees of freedom: heavy tails, finite variance."""
+    return r.gauss(0, 1) / math.sqrt(sum(r.gauss(0, 1) ** 2 for _ in range(5)) / 5)
+
+
+def test_cvar_estimates_interval_covers_near_95_percent_on_heavy_tails():
+    rng = random.Random(7)
+    true_cvar = statistics.fmean(sorted(_t5(rng) for _ in range(200_000))[:10_000])
+    hits, reps = 0, 200
+    for i in range(reps):
+        r = random.Random(100 + i)
+        e = metrics.cvar_estimate([_t5(r) for _ in range(1000)], 0.05, lags=0)
+        hits += abs(e.value - true_cvar) <= 1.96 * e.se
+    assert 0.85 <= hits / reps <= 0.99
+
+
+def test_exceedances_is_the_effective_sample_size():
+    assert metrics.exceedances(250, 0.05) == 13 and metrics.exceedances(250, 0.01) == 3
+    assert metrics.exceedances(100, 0.05) == 5
+
+
+@pytest.mark.parametrize(("values", "lags", "match"), [
+    ([0.01], 0, "at least 2"), ([0.01, 0.02], 2, "lags 2 is not in"),
+    ([0.01, 0.02], -1, "lags -1 is not in")])  # fmt: skip
+def test_cvar_estimate_refuses_bad_input(values, lags, match):
+    with pytest.raises(ValueError, match=match):
+        metrics.cvar_estimate(values, 0.5, lags)
+
+
+def test_cvar_estimate_defaults():
+    x = _ar1(300, 0.0, seed=4)
+    assert metrics.cvar_estimate(x) == metrics.cvar_estimate(x, 0.05, 5)

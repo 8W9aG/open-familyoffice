@@ -295,8 +295,57 @@ def cvar(values: Sequence[float], alpha: float = 0.05) -> float:
         raise ValueError(f"alpha {alpha} is not in (0, 1)")
     if not values:
         raise ValueError("CVaR needs at least 1 return")
-    worst = sorted(values)[: math.ceil(alpha * len(values))]
+    worst = sorted(values)[: exceedances(len(values), alpha)]
     return statistics.fmean(worst)
+
+
+def cvar_estimate(values: Sequence[float], alpha: float = 0.05, lags: int = 5) -> Estimate:
+    """CVaR with Chen's (2008) standard error, which allows for dependent returns.
+
+    The sample CVaR is the mean of the worst ⌈alpha·n⌉ returns (:func:`cvar`). Let $q$ be the
+    largest of them, and $Z_t = (q - r_t)\\,1(r_t \\le q)$. Chen's expansion writes the error
+    as $1/\\alpha$ times the mean of $Z_t$. So its variance is $\\mathrm{LRV}(Z)/(n\\alpha^2)$.
+    :func:`long_run_variance` gives the long-run variance. The review is
+    ``docs/literature/expected-shortfall.md``.
+
+    Args:
+        values: The returns, at least 2.
+        alpha: The share of the worst periods, in (0, 1).
+        lags: The Newey–West lags, from 0 to n − 1. Set 0 for independent returns.
+
+    Returns:
+        The CVaR and its standard error. The error rests on only ⌈alpha·n⌉ returns
+        (:func:`exceedances`), so treat it with care when that is small.
+
+    Raises:
+        ValueError: There are fewer than 2 returns, or ``lags`` is out of range.
+    """
+    n = len(values)
+    if n < 2:
+        raise ValueError(f"{n} return(s): CVaR's error needs at least 2")
+    if not 0 <= lags < n:
+        raise ValueError(f"lags {lags} is not in [0, {n})")
+    value = cvar(values, alpha)
+    q = sorted(values)[exceedances(n, alpha) - 1]
+    z = [(q - r) if r <= q else 0.0 for r in values]  # pragma: no mutate, equivalent: q - q is 0
+    return Estimate(value, math.sqrt(max(long_run_variance(z, lags), 0.0) / n) / alpha)
+
+
+def exceedances(n: int, alpha: float) -> int:
+    """How many returns CVaR averages: ⌈alpha·n⌉, its effective sample size.
+
+    Args:
+        n: The number of returns.
+        alpha: The share of the worst periods.
+
+    Returns:
+        The count.
+
+    Examples:
+        >>> exceedances(250, 0.05), exceedances(250, 0.01)
+        (13, 3)
+    """
+    return math.ceil(alpha * n)
 
 
 def capital_efficiency(pnl: Sequence[float], margin: Sequence[float]) -> float:
