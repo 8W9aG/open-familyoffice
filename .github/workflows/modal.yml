@@ -89,9 +89,10 @@ jobs:
         if: steps.check.outputs.deploy == 'true'
         env:
           FRED_API_KEY: ${{ secrets.FRED_API_KEY }}
+          SEC_USER_AGENT: ${{ secrets.SEC_USER_AGENT }}
         run: |
           uvx --from "$MODAL" modal secret create open-familyoffice \
-            "FRED_API_KEY=$FRED_API_KEY" --force > /dev/null
+            "FRED_API_KEY=$FRED_API_KEY" "SEC_USER_AGENT=$SEC_USER_AGENT" --force > /dev/null
       - name: Deploy
         if: steps.check.outputs.deploy == 'true'
         run: uvx --from "$MODAL" modal deploy scripts/modal_app.py

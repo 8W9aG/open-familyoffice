@@ -10,7 +10,14 @@ import pandas as pd
 import pytest
 
 from open_familyoffice import fetchers
-from open_familyoffice.fetchers import FETCHERS, FetchSkipped, fred, yahoo
+from open_familyoffice.fetchers import (
+    FETCHERS,
+    FetchSkipped,
+    edgar_events,
+    fred,
+    sec_edgar,
+    yahoo,
+)
 
 
 @pytest.fixture
@@ -118,4 +125,66 @@ def test_fred_is_skipped_with_no_key(monkeypatch, key):
 
 
 def test_each_dataset_of_the_registry_has_a_fetcher():
-    assert {"yahoo-finance": yahoo, "fred": fred} == FETCHERS
+    assert {"yahoo-finance": yahoo, "fred": fred, "sec-edgar": sec_edgar} == FETCHERS
+
+
+# An EDGAR submissions document, cut to the fields the fetcher reads.
+SUBMISSIONS = {
+    "formerNames": [{"name": "OLD CO", "from": "2001-01-02T00:00:00.000Z",
+                     "to": "2012-01-27T00:00:00.000Z"}],
+    "filings": {"recent": {
+        "form": ["8-K", "25-NSE", "10-Q", "8-K", "15-12B", "8-K"],
+        "items": ["2.01,3.01,9.01", "", "", "8.01", "", "5.01"],
+        "acceptanceDateTime": ["2022-10-28T16:05:12.000Z", "2022-10-28T16:05:12.000Z",
+                               "2022-08-01T20:00:00.000Z", "2022-07-01T12:00:00.000Z",
+                               "2022-11-07T09:30:00.000Z", "2024-03-01T08:00:00.000Z"],
+    }},
+}  # fmt: skip
+
+
+def test_edgar_events_keep_only_the_forms_and_items_that_mark_an_event():
+    bars = edgar_events(SUBMISSIONS, None)
+    assert [(b.time, b.values) for b in bars] == [
+        ("2012-01-27T00:00:00+00:00", {"name change": 1.0}),
+        ("2022-10-28T16:05:12+00:00", {"8-K 2.01": 1.0, "8-K 3.01": 1.0, "25-NSE": 1.0}),
+        ("2022-11-07T09:30:00+00:00", {"15-12B": 1.0}),
+        ("2024-03-01T08:00:00+00:00", {"8-K 5.01": 1.0}),
+    ]  # the 10-Q and the 8-K with only Item 8.01 mark no event
+
+
+def test_edgar_events_from_a_start_date_and_with_no_former_names():
+    bars = edgar_events({"filings": SUBMISSIONS["filings"]}, "2022-11-07")
+    assert [b.time[:10] for b in bars] == ["2022-11-07", "2024-03-01"]
+
+
+@pytest.fixture
+def edgar(monkeypatch):
+    """A fake EDGAR that records each request and returns :data:`SUBMISSIONS`."""
+    requests = []
+
+    def urlopen(request, timeout):
+        requests.append((request, timeout))
+        return io.BytesIO(json.dumps(SUBMISSIONS).encode())
+
+    monkeypatch.setattr(fetchers.urllib.request, "urlopen", urlopen)
+    monkeypatch.setenv("SEC_USER_AGENT", "A client contact@example.org")
+    return requests
+
+
+def test_sec_edgar_asks_for_the_padded_cik_with_the_contact(edgar):
+    bars = sec_edgar("320193", "daily", "2022-11-10T00:00:00+00:00")
+    request, timeout = edgar[0]
+    assert request.full_url == "https://data.sec.gov/submissions/CIK0000320193.json"
+    assert request.get_header("User-agent") == "A client contact@example.org"
+    assert timeout == 60
+    assert [b.time[:10] for b in bars] == ["2022-11-07", "2024-03-01"]  # from a week before
+
+
+@pytest.mark.parametrize("agent", [None, ""])
+def test_sec_edgar_is_skipped_with_no_contact(monkeypatch, agent):
+    if agent is None:
+        monkeypatch.delenv("SEC_USER_AGENT", raising=False)
+    else:
+        monkeypatch.setenv("SEC_USER_AGENT", agent)
+    with pytest.raises(FetchSkipped, match="^no contact: set SEC_USER_AGENT$"):
+        sec_edgar("320193", "daily", None)

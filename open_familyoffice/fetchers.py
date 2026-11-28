@@ -15,8 +15,8 @@ import os
 import urllib.parse
 import urllib.request
 from collections.abc import Callable
-from datetime import UTC, datetime, timedelta
-from typing import TYPE_CHECKING
+from datetime import UTC, date, datetime, timedelta
+from typing import TYPE_CHECKING, Any
 
 from open_familyoffice.store import Bar
 
@@ -28,6 +28,11 @@ YAHOO_INTERVALS = {"hourly": "1h", "daily": "1d", "weekly": "1wk", "monthly": "1
                    "quarterly": "3mo"}  # fmt: skip
 YAHOO_HOURLY_HISTORY = "730d"  # the most hourly history that Yahoo gives
 FRED_URL = "https://api.stlouisfed.org/fred/series/observations"
+EDGAR_URL = "https://data.sec.gov/submissions/CIK{cik:010d}.json"
+# The EDGAR forms that mark an event, and the 8-K items that do (#273).
+EDGAR_FORMS = ("25", "25-NSE", "15-12B", "15-12G", "15-15D")  # delisting, deregistration
+EDGAR_ITEMS = ("2.01", "3.01", "5.01")  # acquisition completed, delisting notice, control change
+NAME_CHANGE = "name change"  # the field of a former name's end
 # Yahoo's event fields. A bar keeps one only when it is not 0, that is, on an ex-date (#272).
 YAHOO_ACTIONS = ("Dividends", "Stock Splits")
 
@@ -134,10 +139,82 @@ def fred(symbol: str, horizon: str, last: str | None) -> list[Bar]:
             for o in observations if o["value"] != "."]  # fmt: skip
 
 
+def sec_edgar(symbol: str, horizon: str, last: str | None) -> list[Bar]:
+    """Pull a company's corporate events from its EDGAR filings.
+
+    Each filing that marks an event is a bar at its acceptance time, with a field of 1 for
+    each event: the form (:data:`EDGAR_FORMS`), or ``8-K <item>`` (:data:`EDGAR_ITEMS`).
+    The end of a former name is a bar with :data:`NAME_CHANGE`. Only the recent filings
+    count: at least a year's, or the last 1,000.
+
+    Args:
+        symbol: The company's central index key (CIK), such as "320193".
+        horizon: Unused: a filing has no horizon.
+        last: The time of the series' last known value, or None.
+
+    Returns:
+        The events from a week before ``last``, or all of them, merged by time.
+
+    Raises:
+        FetchSkipped: SEC_USER_AGENT isn't set. The SEC asks each automated client to
+            name itself and a contact.
+    """
+    del horizon  # a filing has no horizon
+    agent = os.environ.get("SEC_USER_AGENT")
+    if not agent:
+        raise FetchSkipped("no contact: set SEC_USER_AGENT")
+    headers = {"User-Agent": agent}  # pragma: no mutate, equivalent: urllib normalises case
+    request = urllib.request.Request(EDGAR_URL.format(cik=int(symbol)), headers=headers)  # noqa: S310
+    with urllib.request.urlopen(request, timeout=60) as response:  # noqa: S310 (a fixed https URL)
+        return edgar_events(json.load(response), _start(last))
+
+
+def edgar_events(submissions: dict[str, Any], start: str | None) -> list[Bar]:
+    """The events in an EDGAR submissions document, as bars merged by time.
+
+    Args:
+        submissions: The parsed JSON of ``data.sec.gov/submissions/CIK##########.json``.
+        start: The first date (YYYY-MM-DD) to keep, or None for all.
+
+    Returns:
+        The bars, in time order.
+    """
+    recent = submissions["filings"]["recent"]
+    events: dict[str, dict[str, float]] = {}
+    for n, form in enumerate(recent["form"]):
+        if form in EDGAR_FORMS:
+            found = [form]
+        elif form == "8-K":
+            items = (x.strip() for x in recent["items"][n].split(","))
+            found = [f"8-K {i}" for i in items if i in EDGAR_ITEMS]
+        else:
+            continue
+        for name in found:
+            events.setdefault(_utc_text(recent["acceptanceDateTime"][n]), {})[name] = 1.0
+    for former in submissions.get("formerNames", []):
+        events.setdefault(_utc_text(former["to"]), {})[NAME_CHANGE] = 1.0
+    first = None if start is None else date.fromisoformat(start)
+    return [Bar(time, events[time]) for time in sorted(events)
+            if first is None or datetime.fromisoformat(time).date() >= first]  # fmt: skip
+
+
+def _utc_text(stamp: str) -> str:
+    """An EDGAR time, such as "2022-11-08T16:31:03.000Z", in this store's UTC form.
+
+    Args:
+        stamp: The time as EDGAR gives it.
+
+    Returns:
+        The time, ISO 8601 with "+00:00".
+    """
+    return datetime.fromisoformat(stamp).astimezone(UTC).isoformat()
+
+
 Fetcher = Callable[[str, str, str | None], list[Bar]]
 """A fetcher: ``(symbol, horizon, last pull or None)`` to the series' bars (:data:`FETCHERS`)."""
 
 FETCHERS: dict[str, Fetcher] = {
     "yahoo-finance": yahoo,
     "fred": fred,
+    "sec-edgar": sec_edgar,
 }
