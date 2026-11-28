@@ -21,6 +21,7 @@ from open_familyoffice.fetchers import (
     alpha_vantage,
     dividend_bars,
     edgar_events,
+    fomc,
     fred,
     french,
     french_bars,
@@ -334,7 +335,8 @@ def test_fred_is_skipped_with_no_key(monkeypatch, key):
 
 def test_each_dataset_of_the_registry_has_a_fetcher():
     assert {"yahoo-finance": yahoo, "fred": fred, "sec-edgar": sec_edgar, "sec-xbrl": sec_xbrl,
-            "french-library": french, "alpha-vantage": alpha_vantage} == FETCHERS  # fmt: skip
+            "macro-calendar": fomc, "french-library": french,
+            "alpha-vantage": alpha_vantage} == FETCHERS  # fmt: skip
 
 
 # A French daily file, cut short: notes, the header, three days, then the copyright (#330).

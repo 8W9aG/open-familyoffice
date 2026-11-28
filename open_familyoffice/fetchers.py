@@ -20,6 +20,7 @@ from collections.abc import Callable
 from datetime import UTC, date, datetime, timedelta
 from typing import TYPE_CHECKING, Any
 
+from open_familyoffice import fomc as calendar
 from open_familyoffice import fred as api
 from open_familyoffice import xbrl
 from open_familyoffice.store import KNOWN, Bar
@@ -437,6 +438,37 @@ def dividend_bars(rows: list[dict[str, str]], start: str | None) -> list[Bar]:
     return sorted(bars, key=lambda b: b.time)
 
 
+def fomc(symbol: str, horizon: str, last: str | None) -> list[Bar]:
+    """Pull one FOMC series of the macro calendar from the Fed's calendar page (#570).
+
+    Every pull reads the whole page, which lists each meeting from 2021 to the year ahead.
+    The store keeps only what is new.
+
+    Args:
+        symbol: ``fomc.statement`` or ``fomc.minutes``. The prefix leaves room for the
+            calendar's release dates (#577).
+        horizon: Unused: an event has no horizon.
+        last: Unused: every pull reads the whole page.
+
+    Returns:
+        The series' events (:func:`fomc.bars`).
+
+    Raises:
+        ValueError: The symbol isn't ``fomc.`` and one of ``fomc.SERIES``.
+    """
+    del horizon, last  # an event has no horizon, and every pull reads the whole page
+    source, _, series = symbol.partition(".")
+    if source != "fomc" or series not in calendar.SERIES:
+        raise ValueError(
+            f"{symbol!r} is not one of " + ", ".join(f"fomc.{s}" for s in calendar.SERIES)
+        )
+    headers = {"User-Agent": "open-familyoffice"}  # a generic client name, with no contact
+    request = urllib.request.Request(calendar.URL, headers=headers)  # noqa: S310 (a fixed https URL)
+    with urllib.request.urlopen(request, timeout=60) as response:  # noqa: S310 (a fixed https URL)
+        page = response.read().decode("utf-8")
+    return calendar.bars(calendar.meetings(page), series)
+
+
 Fetcher = Callable[[str, str, str | None], list[Bar]]
 """A fetcher: ``(symbol, horizon, last pull or None)`` to the series' bars (:data:`FETCHERS`)."""
 
@@ -445,6 +477,7 @@ FETCHERS: dict[str, Fetcher] = {
     "fred": fred,
     "sec-edgar": sec_edgar,
     "sec-xbrl": sec_xbrl,
+    "macro-calendar": fomc,
     "french-library": french,
     "alpha-vantage": alpha_vantage,
 }
