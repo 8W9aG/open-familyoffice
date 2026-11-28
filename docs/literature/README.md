@@ -93,6 +93,12 @@ The statuses:
 | --- | --- | --- |
 | [The FRED API, and Reading FRED Point in Time](fred-api-point-in-time.md) (Federal Reserve Bank of St. Louis, read 2026) | used | The API returns today's vintage by default. Its real-time parameters give each value as known on a past date. The tick's fetcher reads the latest revision and dates it by period, which #295 fixes. |
 
+## Causality and the dependency graph
+
+| Page | Status | Why |
+| --- | --- | --- |
+| [Economic Causality](economic-causality.md) (Sackfield, 2026) | planned | The maintainer's post: a panel of gradient-boosted trees whose feature importances, drawn as a graph, are read as what drives what. Importance is predictive use, not cause, and the post has no out-of-sample test. #187's graph should label its edges, and #188, #189, #311 and #312 hold the causal methods. |
+
 ## Trading costs and tax
 
 | Page | Status | Why |
