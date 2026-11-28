@@ -476,3 +476,10 @@ def test_a_weekly_price_bar_keeps_the_store_s_back_fill_time(tmp_path):
                  datetime(2026, 3, 1, tzinfo=UTC))  # fmt: skip
     found = events(store, Member(src, "monthly"), AS_OF)
     assert found[0][0] == _ts(2025, 6, 3, 4)  # a bar of a longer period closes later
+
+
+def test_a_value_public_at_the_build_s_time_counts(tmp_path):
+    store, src = Store(tmp_path), Source("fred", "X")
+    store.record(src, [Bar("2025-12-31T00:00:00+00:00", {"value": 1.0, KNOWN: AS_OF.timestamp()})],
+                 datetime(2026, 1, 2, tzinfo=UTC))  # fmt: skip
+    assert [v for _, _, v in events(store, Member(src, "daily"), AS_OF)] == [1.0]
