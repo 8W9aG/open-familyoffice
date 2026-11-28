@@ -58,6 +58,24 @@ def choice(path: Path, name: str, value: Any, allowed: tuple[str, ...]) -> str:
     return cast(str, value)  # pragma: no mutate, equivalent: cast only types
 
 
+def https(path: Path, value: Any) -> str:
+    """A unit's ``url``, after a check that it starts with ``https://``.
+
+    Args:
+        path: The unit's file, for the error.
+        value: The field's value.
+
+    Returns:
+        The URL.
+
+    Raises:
+        RegistryError: It doesn't start with ``https://``.
+    """
+    if not str(value).startswith("https://"):
+        raise RegistryError(f"{path}: url {value!r} must start with https://")
+    return str(value)
+
+
 def flag(path: Path, name: str, value: Any) -> bool:
     """``value`` as a yes or no: YAML's true or false, and nothing else.
 

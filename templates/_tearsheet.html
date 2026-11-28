@@ -9,8 +9,8 @@
     <div class="flex justify-between gap-4 py-2 text-sm"><dt>{{ label }}</dt><dd class="font-mono">{{ value }}</dd></div>
     {% endfor %}
   </dl>
-  <figure class="mt-4 overflow-x-auto">{{ part.equity | safe }}</figure>
-  <figure class="mt-4 overflow-x-auto">{{ part.underwater | safe }}</figure>
+  <figure class="mt-4 overflow-x-auto">{{ part.equity }}</figure>
+  <figure class="mt-4 overflow-x-auto">{{ part.underwater }}</figure>
   <div class="mt-4 overflow-x-auto">
     <table class="text-xs font-mono">
       <caption class="text-left text-sm font-sans">Returns by month and year</caption>

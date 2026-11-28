@@ -36,6 +36,7 @@ from open_familyoffice.portfolios import weight as holding_weight
 from open_familyoffice.schedule import due, finest
 from open_familyoffice.store import Bar, Store
 from open_familyoffice.units import LIVE, PRELIVE, Registry, Source, Strategy, load
+from open_familyoffice.web import redact
 
 ACTIVE = (PRELIVE, LIVE)  # the statuses whose data is pulled; only LIVE units act
 PRICE_FIELDS = ("Close", "value")  # a bar's price: Yahoo's close, or FRED's one value
@@ -106,11 +107,11 @@ def pull(
             new, revised = store.record(source, fetch(source.symbol, horizon,
                                         known[-1].time if known else None), now)  # fmt: skip
         except FetchSkipped as skipped:
-            statuses[key] = str(skipped)
+            statuses[key] = redact(str(skipped))
             store.log_pull(source, now, statuses[key])
             continue
         except Exception as error:  # noqa: BLE001 (one failed pull mustn't stop the tick)
-            statuses[key] = f"error: {type(error).__name__}: {error}"[:300]
+            statuses[key] = redact(f"error: {type(error).__name__}: {error}")[:300]
             store.log_pull(source, now, statuses[key])
             continue
         statuses[key] = "ok"
