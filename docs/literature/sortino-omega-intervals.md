@@ -2,7 +2,7 @@
 
 **Citation.** Lucio De Capitani (Department of Quantitative Methods for Business and Economic Sciences, University of Milano-Bicocca). "Interval Estimation for the Sortino Ratio and the Omega Ratio." Working paper, Rapporto n. 222, December 2011, 25 pages ([BOA repository](https://boa.unimib.it/retrieve/e39773b1-82d2-35a3-e053-3a05fe0aac26/Interval_Estimation_for_the_Sortino_Ratio_and_the_Omega_Ratio.pdf)). The issue gives the journal version as *Communications in Statistics – Simulation and Computation* 43(6), 2014. I didn't read that version and don't know how it differs. No code or data. No funding statement.
 
-**Status.** **Planned.** #8 implements the Sortino ratio "with its target return and its divisor stated", citing this paper, and RQ2 (#29) asks for Sortino inference. No code in the repo uses either yet.
+**Status.** **Used.** `open_familyoffice/metrics.py` (#8) computes the Sortino ratio at a stated target, with divisor n and this paper's delta-method error, tested against its value (V = 4.680). RQ2 (#29) asks for better Sortino inference. The Omega interval isn't in the code yet.
 
 **Read.** Read on 2026-11-27 from the December 2011 working paper, extracted with `pdftotext`. I read all of it in the source's own words, with Tables 1 to 6. Some formulas came through garbled, and I read them from their structure: the variances in Corollaries 2 and 4 and Propositions 3 and 4. I derived a test value for the i.i.d. Sortino variance, and checked it by simulation.
 

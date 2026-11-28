@@ -2,7 +2,7 @@
 
 **Citation.** David H. Bailey (Lawrence Berkeley National Laboratory, recently retired, and University of California, Davis) and Marcos López de Prado (Guggenheim Partners, and Lawrence Berkeley National Laboratory). "The Deflated Sharpe Ratio: Correcting for Selection Bias, Backtest Overfitting and Non-Normality." *Journal of Portfolio Management* 40(5), 2014. [doi.org/10.3905/jpm.2014.40.5.094](https://doi.org/10.3905/jpm.2014.40.5.094). Preprint: [SSRN 2460551](https://ssrn.com/abstract=2460551), first version 15 April 2014, this version 31 July 2014, marked "Forthcoming". No code or data repository. Appendix 2 prints a Python script for its simulation. No funding statement. The authors say that the views are not those of Guggenheim Partners.
 
-**Status.** **Planned.** #8 implements the probabilistic and the deflated Sharpe ratio, and #7 records the trial count that DSR needs. No code in the repo uses DSR yet.
+**Status.** **Used.** `open_familyoffice/metrics.py` (#8) computes the deflated Sharpe ratio, tested against the paper's example (DSR 0.9004). It reads its trial count and the trials' variance from the trial ledger (#7).
 
 **Read.** Read on 2026-11-27 from the authors' PDF of the 31 July 2014 preprint ([davidhbailey.com](https://www.davidhbailey.com/dhbpapers/deflated-sharpe.pdf)), 22 pages. SSRN refused the fetch, and the journal version is behind a login. I read the whole text in the source's own words, through `pdftotext`. The equations have no text layer, so I read pages 8, 9, 10 and 14 as page images. I recomputed the numerical example from Eq. (2), and it agrees to four places. I saw Exhibits 1, 2 and 4 only as axis labels, and Exhibits 3.1 and 3.2 only as their captions. I did not see the journal's typeset version.
 
