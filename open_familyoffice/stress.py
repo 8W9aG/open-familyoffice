@@ -4,7 +4,7 @@ LTCM's four-year record would have passed the repo's metrics. Its risk lay where
 never looked (``docs/literature/when-genius-failed.md``). So beside the metrics with errors,
 the harness reports four things with no error and no pass level:
 
-- **Leverage:** gross and net exposure against capital.
+- **Exposure:** gross and net exposure against capital.
 - **Size against the market:** each position as a share of the volume known then, and the
   days needed to exit it at :data:`PARTICIPATION`.
 - **Crisis windows:** the return, the drawdown and the positions' co-movement in the fixed
@@ -207,7 +207,7 @@ def report(run: Run, m: Market, records: Records, at: datetime,
         settings: The capital and the stress series.
 
     Returns:
-        Leverage, size against volume, the crisis windows and, with a stress series, the
+        Exposure, size against volume, the crisis windows and, with a stress series, the
         share of the variance it explains.
     """
     out = {**leverage(run), **liquidity(run, m, settings.capital), **crises(run, m)}
