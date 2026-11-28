@@ -11,9 +11,9 @@ An ex-date's bar carries the event: ``Stock Splits`` or ``Dividends``
 share basis of a time t. It uses only the bars and events seen by t, so a backtest at t sees no
 later split.
 
-A series back-filled by its first pull is visible before that pull, from each bar's own time
-plus the dataset's delay (``fetchers.BACKFILL``, #302). Its values are on the share basis of
-that pull. So read before the pull, prices across a later split are on the later basis. The
+Its first pull can back-fill a series. Each back-filled bar is visible from its own time plus
+the dataset's delay, which is in fetchers.BACKFILL (#302). Its values are on the share basis
+of that pull. Before the pull, prices across a later split are on the later basis. The
 returns stay consistent, but a strategy that reads the price level sees that later basis.
 
 Yahoo gives a dividend's ex-date and amount only: no record date, pay date, type or withholding.
