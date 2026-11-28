@@ -92,6 +92,7 @@ The statuses:
 | Page | Status | Why |
 | --- | --- | --- |
 | [The FRED API, and Reading FRED Point in Time](fred-api-point-in-time.md) (Federal Reserve Bank of St. Louis, read 2026) | used | The API returns today's vintage by default. Its real-time parameters give each value as known on a past date. The tick's fetcher reads the latest revision and dates it by period, which #295 fixes. |
+| [statsmodels: Econometric and Statistical Modeling with Python](statsmodels.md) (Seabold & Perktold, 2010) | planned | The standard Python econometrics library: HAC errors, unit roots, VAR and Granger tests, regime switching and diagnostics. It has no block bootstrap, DSR, PBO or StepM, so the evaluator keeps its own. #315 proposes it as an optional extra, with guards against its full-sample fits. |
 
 ## Causality and the dependency graph
 
