@@ -20,6 +20,8 @@ from open_familyoffice.tearsheet import backtest, paper
 from open_familyoffice.units import KINDS, REGISTRY, load
 
 STORE_ENV = "OPENFAMILYOFFICE_STORE"  # the store folder whose records the tearsheets show
+# The file of a store copied from the Volume, with the time of the copy (#300).
+STORE_READ_AT = "read_at.txt"
 PAPER_VENUE = "ibkr-us-stocks"  # the cost model that the paper part charges, as the harness does
 
 # The headline of each kind's pages, and the template of its index page and its unit pages.
@@ -72,16 +74,22 @@ def _tearsheet(kind: str, unit: str, store: Path | None) -> dict[str, Any]:
         store: The store folder, or None.
 
     Returns:
-        ``record``, ``backtest`` and ``paper`` for the template: each None when missing.
+        ``record``, ``backtest``, ``paper`` and ``read_at`` for the template: each None
+        when missing. ``read_at`` is when the store was copied from the Volume, from its
+        :data:`STORE_READ_AT` file.
     """
     if kind not in ("strategies", "portfolios"):
         return {}
     if store is None:
-        return {"record": None, "backtest": None, "paper": None}
+        return {"record": None, "backtest": None, "paper": None, "read_at": None}
     s = Store(store)
     records = s.evaluations(kind, unit)
     record = records[-1] if records else None
-    return {"record": record, "backtest": backtest(record),
+    stamp = store / STORE_READ_AT
+    # The stamp is an ISO 8601 time, in ASCII, so any encoding reads it the same.
+    text = stamp.read_text(encoding="utf-8") if stamp.is_file() else None  # pragma: no mutate
+    read_at = text.strip() if text is not None else None
+    return {"record": record, "backtest": backtest(record), "read_at": read_at,
             "paper": paper(s.ledger(kind, unit), VENUES[PAPER_VENUE])}  # fmt: skip
 
 

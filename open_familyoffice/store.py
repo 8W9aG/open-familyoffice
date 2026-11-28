@@ -31,6 +31,7 @@ OBSERVATIONS = "observations"  # the folder of each series' values
 PULLS = "pulls.jsonl"  # the log of each pull
 LEDGERS = "ledgers"  # the folder of each unit's paper-trading actions
 EVALUATIONS = "evaluations"  # the folder of each unit's evaluations
+VOLUME = "open-familyoffice-data"  # the Modal Volume that holds the store (scripts/modal_app.py)
 STATE = "state.json"  # each series' last pull and each unit's last action
 KNOWN = "known"  # a value's field that says when it became public, in seconds since 1970
 

@@ -33,6 +33,7 @@ DEPENDENCIES = (
 )
 
 app = modal.App("open-familyoffice")
+# The name is store.VOLUME, written out: `modal deploy` may not find the package (a test checks).
 volume = modal.Volume.from_name("open-familyoffice-data", create_if_missing=True)
 image = (
     modal.Image.debian_slim(python_version="3.12")

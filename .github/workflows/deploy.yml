@@ -134,8 +134,12 @@ jobs:
       - name: The project's steps before the build (make deploy-prepare)
         # Merged code only: this job checks out main. A PR's CI holds no write token, so a
         # step that publishes something publishes nothing from an unmerged PR.
+        # A project that keeps its data on a Modal Volume can copy them for the build, with
+        # its Modal token. Each value is empty when its secret isn't set.
         env:
           HF_WRITE_TOKEN: ${{ secrets.HF_EVIDENCE_TOKEN }}
+          MODAL_TOKEN_ID: ${{ secrets.MODAL_TOKEN_ID }}
+          MODAL_TOKEN_SECRET: ${{ secrets.MODAL_TOKEN_SECRET }}
         run: make deploy-prepare
       - name: Build site
         env:

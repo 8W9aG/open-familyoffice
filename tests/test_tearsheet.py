@@ -150,7 +150,19 @@ def test_a_unit_with_neither_or_with_no_store(root, tmp_path):  # noqa: F811
     for store in (None, tmp_path / "empty"):
         page = _build(root, store, tmp_path)
         assert "No evaluation yet" in page and "No paper record yet" in page
-        assert "<svg" not in page
+        assert "<svg" not in page and "were read from the store" not in page
+
+
+def test_a_store_copied_from_the_volume_says_when_it_was_read(root, tmp_path):  # noqa: F811
+    store = tmp_path / "copy"
+    store.mkdir()
+    (store / site.STORE_READ_AT).write_text("2026-11-28T14:00:00+00:00\n", encoding="utf-8")
+    page = _build(root, store, tmp_path)
+    assert (
+        "Its evaluation and paper record were read from the store on "
+        "2026-11-28T14:00:00+00:00." in page
+    )
+    assert site.STORE_READ_AT == "read_at.txt"
 
 
 def test_a_malformed_record_stops_the_build(root, tmp_path):  # noqa: F811

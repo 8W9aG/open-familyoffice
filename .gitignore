@@ -4,6 +4,8 @@ __pycache__/
 dist/
 logs/
 mutants/
+# The deploy's copy of the store from the Modal Volume (#300).
+.store/
 .coverage
 coverage.xml
 .pytest_cache/
