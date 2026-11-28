@@ -6,9 +6,9 @@ member (``tick.needs``).
 
 :func:`build` tests each pair of members at the slower of their two frequencies, with
 :func:`graph.granger_edges`. Each member's changes are read point-in-time (:func:`changes`).
-Each date is read at its end, from the values public by then, by the store's one rule
-(``store.known_times``). So a monthly or quarterly value enters from its release, never
-from the start of its period. Both ends of a change are read in the vintage known then.
+Each value is read on the date it describes, as first published (:func:`events`). So no
+revision leaks in, and a publication lag, such as FRED's day for DGS10, makes no edge. The
+maintainer chose this on #427: edges say which series moves which in economic time.
 """
 
 from __future__ import annotations
@@ -153,15 +153,32 @@ def _moment(day: date) -> float:
     return datetime(day.year, day.month, day.day, tzinfo=UTC).timestamp() + 86400
 
 
-def events(store: Store, member: Member, as_of: datetime) -> list[tuple[float, str, float]]:
-    """Each value of a member, with when it became public, as known at ``as_of``.
+def _end(time: str, frequency: str) -> float:
+    """When an observation is read: the end, in UTC, of the day or period it describes.
 
-    FRED's lines are vintages, each with its own time of release (:data:`store.KNOWN`), so
-    each one is an event. A price series' lines are put on the share basis of ``as_of``
-    first (``actions.basis``), so a split doesn't show as a change. Each of its values then
-    became public when its time's first line did. A daily close was also public by the end
-    of its own day in UTC. The store's back-fill delay is a day later. With it, a close
-    would be read a day after FRED's value for the same day, such as VIXCLS's.
+    FRED dates a monthly or quarterly observation on its period's first day.
+
+    Args:
+        time: The observation's own time, ISO 8601.
+        frequency: The member's frequency, one of :data:`FREQUENCIES`.
+
+    Returns:
+        The POSIX time: 00:00 UTC after the day, the month or the quarter.
+    """
+    day = datetime.fromisoformat(time).astimezone(UTC).date()
+    if frequency == "daily":
+        return _moment(day)
+    month = day.month + 2 - (day.month - 1) % 3 if frequency == "quarterly" else day.month
+    return _moment(date(day.year, month, calendar.monthrange(day.year, month)[1]))
+
+
+def events(store: Store, member: Member, as_of: datetime) -> list[tuple[float, str, float]]:
+    """Each observation of a member, as first published, at the date it describes.
+
+    For FRED, each observation's earliest vintage is kept (:data:`store.KNOWN`), so a
+    revision never leaks in. A price series' lines are put on the share basis of ``as_of``
+    (``actions.basis``), so a split doesn't show as a change. Only observations published
+    by ``as_of``, by the store's rule (``store.known_times``), are kept.
 
     Args:
         store: The store.
@@ -169,38 +186,38 @@ def events(store: Store, member: Member, as_of: datetime) -> list[tuple[float, s
         as_of: The time of the build.
 
     Returns:
-        (public at, the value's own time, the value) for each value, in order of when it
-        became public. Lines that became public after ``as_of`` are left out.
+        (read at, the observation's own time, its value) for each observation, in time
+        order. It is read at the end of its own day or period (:func:`_end`).
     """
     records = store.records(member.source)
-    delay = BACKFILL.get(member.source.dataset)
-    known = known_times(records, delay)
-    cutoff = as_of.timestamp()
-    if any(KNOWN in line["values"] for _, line in known):
-        found = [(at, line["time"], float(line["values"]["value"])) for at, line in known
-                 if "value" in line["values"]]  # fmt: skip
+    if any(KNOWN in line["values"] for line in records):  # FRED's vintages
+        cutoff, earliest = as_of.timestamp(), dict[str, tuple[float, float]]()
+        for at, line in known_times(records):
+            time, value = line["time"], line["values"].get("value")
+            if (
+                value is not None
+                and at <= cutoff
+                and (time not in earliest or at < earliest[time][0])
+            ):
+                earliest[time] = (at, float(value))
+        values = {t: v for t, (_at, v) in earliest.items()}
     else:
-        first: dict[datetime, float] = {}
-        for at, line in known:
-            time = datetime.fromisoformat(line["time"])
-            if member.frequency == "daily":
-                at = min(at, _moment(time.astimezone(UTC).date()))
-            first.setdefault(time, at)
-        found = [(first[datetime.fromisoformat(b.time)], b.time, float(b.values["Close"]))
-                 for b in basis(records, as_of, delay) if "Close" in b.values]  # fmt: skip
-    return sorted((e for e in found if e[0] <= cutoff), key=lambda e: e[0])
+        delay = BACKFILL.get(member.source.dataset)
+        values = {b.time: float(b.values["Close"])
+                  for b in basis(records, as_of, delay) if "Close" in b.values}  # fmt: skip
+    return sorted((_end(t, member.frequency), t, v) for t, v in values.items())
 
 
 def changes(found: Sequence[tuple[float, str, float]], dates: Sequence[date],
             transform: str) -> list[float | None]:  # fmt: skip
-    """A member's change at each date, from the values public by the end of that date.
+    """A member's change at each date, from the values read by the end of that date.
 
-    At each date, the latest value public by then is read. Its change is from the latest
-    value of the date before, both read in the vintage public at this date. So a revision
-    never shows as a change.
+    At each date, the latest observation read by then is taken. Its change is from the
+    latest observation of the date before. If a time has more than one value, the last read
+    is used for both ends, so a revision never shows as a change.
 
     Args:
-        found: The member's :func:`events`, in order of when they became public.
+        found: The member's :func:`events`, in order of when they are read.
         dates: The dates, in order.
         transform: "log" for a log change, "diff" for a difference.
 
@@ -223,7 +240,8 @@ def changes(found: Sequence[tuple[float, str, float]], dates: Sequence[date],
         while ahead is not None and ahead[0] <= moment:
             _at, time, value = ahead
             values[time] = value
-            top = time if top is None or time > top else top
+            # Each time is read once, so ">" and ">=" agree.
+            top = time if top is None or time > top else top  # pragma: no mutate
             ahead = next(pending, None)
         if top is None or before is None:
             out.append(None)

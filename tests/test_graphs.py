@@ -140,34 +140,6 @@ def test_changes_refuse_an_unknown_transform_and_a_log_of_zero():
 # Events from the store
 
 
-def test_fred_vintages_are_events_at_their_release(tmp_path):
-    store, src = Store(tmp_path), Source("fred", "GDP")
-    store.record(src, [Bar("2025-01-01T00:00:00+00:00", {"value": 1.0, KNOWN: _ts(2025, 4, 30)}),
-                       Bar("2025-01-01T00:00:00+00:00", {"value": 1.1, KNOWN: _ts(2025, 5, 29)}),
-                       Bar("2025-04-01T00:00:00+00:00", {"value": 2.0, KNOWN: _ts(2026, 7, 30)})],
-                 datetime(2026, 8, 1, tzinfo=UTC))  # fmt: skip
-    found = events(store, Member(src, "quarterly"), AS_OF)
-    # The last vintage became public after the build's time, so it is left out.
-    assert found == [(_ts(2025, 4, 30), "2025-01-01T00:00:00+00:00", 1.0),
-                     (_ts(2025, 5, 29), "2025-01-01T00:00:00+00:00", 1.1)]  # fmt: skip
-
-
-def test_a_price_series_is_read_on_one_share_basis_from_its_back_filled_times(tmp_path):
-    store, src = Store(tmp_path), Source("yahoo-finance", "XYZ")
-    store.record(src, [Bar("2025-06-02T04:00:00+00:00", {"Close": 100.0})],
-                 datetime(2025, 6, 2, 22, tzinfo=UTC))  # fmt: skip
-    store.record(src, [Bar("2025-06-03T04:00:00+00:00", {"Close": 26.0, "Stock Splits": 4.0}),
-                       Bar("2025-06-04T04:00:00+00:00", {"Dividends": 0.1})],
-                 datetime(2025, 6, 3, 22, tzinfo=UTC))  # fmt: skip
-    found = events(store, Member(src, "daily"), AS_OF)
-    # The split's day is on the basis of the build's time, so day 1 reads 25, not 100. A
-    # bar with no close is left out. A back-filled value is public a day after its own time.
-    assert [(t[:10], v) for _, t, v in found] == [("2025-06-02", 25.0), ("2025-06-03", 26.0)]
-    assert found[0][0] == _ts(2025, 6, 2, 22)  # seen before its back-fill time came
-    assert changes(found, [date(2025, 6, 2), date(2025, 6, 3)], "log") == [
-        None, pytest.approx(math.log(26 / 25))]  # fmt: skip
-
-
 # Building a graph
 
 
@@ -348,17 +320,6 @@ def test_the_graph_command_builds_as_of_now_by_default(tmp_path, monkeypatch):
     assert before <= stamp <= datetime.now(UTC)
 
 
-def test_two_vintages_public_at_once_keep_the_order_they_were_written(tmp_path):
-    store, src = Store(tmp_path), Source("fred", "X")
-    at = _ts(2025, 3, 1)
-    store.record(src, [Bar("2025-01-01T00:00:00+00:00", {"value": 2.0, KNOWN: at})],
-                 datetime(2025, 3, 2, tzinfo=UTC))  # fmt: skip
-    store.record(src, [Bar("2025-01-01T00:00:00+00:00", {"value": 1.0, KNOWN: at})],
-                 datetime(2025, 3, 3, tzinfo=UTC))  # fmt: skip
-    found = events(store, Member(src, "daily"), AS_OF)
-    assert [v for _, _, v in found] == [2.0, 1.0]  # the later line is read last, so it wins
-
-
 def test_the_last_date_read_is_the_day_before_the_build(tmp_path, monkeypatch):
     store = Store(tmp_path)
     s = _walks(store)
@@ -388,39 +349,6 @@ def test_save_records_no_agent_by_default(tmp_path):
     assert {t.agent for t in Ledger(tmp_path).trials("graph-g")} == {""}
 
 
-def test_a_back_filled_history_pulled_after_the_build_is_public_from_its_own_times(tmp_path):
-    store, src = Store(tmp_path), Source("yahoo-finance", "XYZ")
-    store.record(src, [Bar("2025-06-02T04:00:00+00:00", {"Close": 10.0}),
-                       Bar("2025-06-03T04:00:00+00:00", {"Close": 11.0})],
-                 datetime(2026, 3, 1, tzinfo=UTC))  # fmt: skip
-    found = events(store, Member(src, "daily"), AS_OF)
-    assert [(at, v) for at, _, v in found] == [
-        (_ts(2025, 6, 3), 10.0),
-        (_ts(2025, 6, 4), 11.0),
-    ]
-
-
-@pytest.mark.filterwarnings("ignore")  # the two series are flat, so their fits are singular
-def test_the_first_date_is_the_utc_date_of_the_first_value(tmp_path, monkeypatch):
-    import time
-
-    monkeypatch.setenv("TZ", "Pacific/Kiritimati")  # UTC+14: 22:00 UTC is the next day there
-    time.tzset()
-    try:
-        store = Store(tmp_path)
-        for name in ("X", "Y"):
-            bar = Bar("2025-06-01T00:00:00+00:00", {"value": 1.0, KNOWN: _ts(2025, 6, 1, 22)})
-            store.record(Source("fred", name), [bar], datetime(2025, 7, 1, tzinfo=UTC))
-        seen = []
-        real = graphs.grid
-        monkeypatch.setattr(graphs, "grid", lambda f, a, b: seen.append(a) or real(f, a, b))
-        build(store, Graph("g", tuple(Member(Source("fred", n), "daily") for n in "XY")), AS_OF)
-        assert set(seen) == {date(2025, 6, 1)}
-    finally:
-        monkeypatch.undo()
-        time.tzset()
-
-
 @pytest.mark.filterwarnings("ignore")  # statsmodels warns of the rank-deficient fit
 def test_a_pair_with_a_series_that_never_changes_is_skipped(tmp_path):
     store = Store(tmp_path)
@@ -431,17 +359,6 @@ def test_a_pair_with_a_series_that_never_changes_is_skipped(tmp_path):
     built = build(store, Graph("g", (Member(s["A"], "daily"), Member(flat, "daily"))), AS_OF)
     assert built.edges == []
     assert built.skipped == ["yahoo-finance/A -> yahoo-finance/FLAT: a p-value is outside [0, 1]"]
-
-
-def test_events_come_in_order_of_release_not_of_their_own_times(tmp_path):
-    store, src = Store(tmp_path), Source("fred", "CPI")
-    jan, feb = "2025-01-01T00:00:00+00:00", "2025-02-01T00:00:00+00:00"
-    store.record(src, [Bar(jan, {"value": 1.0, KNOWN: _ts(2025, 2, 10)}),
-                       Bar(jan, {"value": 1.5, KNOWN: _ts(2025, 4, 5)}),
-                       Bar(feb, {"value": 2.0, KNOWN: _ts(2025, 3, 10)})],
-                 datetime(2025, 5, 1, tzinfo=UTC))  # fmt: skip
-    found = events(store, Member(src, "monthly"), AS_OF)
-    assert [(t, v) for _, t, v in found] == [(jan, 1.0), (feb, 2.0), (jan, 1.5)]
 
 
 def test_a_log_change_into_zero_is_refused():
@@ -470,16 +387,142 @@ def test_a_daily_close_is_read_on_the_same_date_as_fred_s_value_for_that_day(tmp
     assert close == [None, 1.0, 1.0]  # day D's close and day D's VIX on the same date
 
 
-def test_a_weekly_price_bar_keeps_the_store_s_back_fill_time(tmp_path):
-    store, src = Store(tmp_path), Source("yahoo-finance", "W")
-    store.record(src, [Bar("2025-06-02T04:00:00+00:00", {"Close": 1.0})],
-                 datetime(2026, 3, 1, tzinfo=UTC))  # fmt: skip
-    found = events(store, Member(src, "monthly"), AS_OF)
-    assert found[0][0] == _ts(2025, 6, 3, 4)  # a bar of a longer period closes later
-
-
 def test_a_value_public_at_the_build_s_time_counts(tmp_path):
     store, src = Store(tmp_path), Source("fred", "X")
     store.record(src, [Bar("2025-12-31T00:00:00+00:00", {"value": 1.0, KNOWN: AS_OF.timestamp()})],
                  datetime(2026, 1, 2, tzinfo=UTC))  # fmt: skip
     assert [v for _, _, v in events(store, Member(src, "daily"), AS_OF)] == [1.0]
+
+
+# Events: each observation as first published, read at its own date
+
+
+def test_fred_keeps_each_observation_s_first_vintage_read_at_its_own_date(tmp_path):
+    store, src = Store(tmp_path), Source("fred", "GDP")
+    q1, q2 = "2025-01-01T00:00:00+00:00", "2025-04-01T00:00:00+00:00"
+    store.record(src, [Bar(q1, {"value": 1.0, KNOWN: _ts(2025, 4, 30)}),
+                       Bar(q1, {"value": 1.1, KNOWN: _ts(2025, 5, 29)}),
+                       Bar(q2, {"value": 2.0, KNOWN: _ts(2026, 7, 30)})],
+                 datetime(2026, 8, 1, tzinfo=UTC))  # fmt: skip
+    found = events(store, Member(src, "quarterly"), AS_OF)
+    # The first quarter's revision is left out, and the second quarter was first published
+    # after the build. The first quarter is read at the end of March.
+    assert found == [(_ts(2025, 4, 1), q1, 1.0)]
+
+
+def test_two_first_vintages_public_at_once_keep_the_first_written(tmp_path):
+    store, src = Store(tmp_path), Source("fred", "X")
+    at = _ts(2025, 3, 1)
+    for value, seen in ((2.0, 2), (1.0, 3)):
+        store.record(src, [Bar("2025-01-01T00:00:00+00:00", {"value": value, KNOWN: at})],
+                     datetime(2025, 3, seen, tzinfo=UTC))  # fmt: skip
+    assert [v for _, _, v in events(store, Member(src, "daily"), AS_OF)] == [2.0]
+
+
+def test_a_value_first_published_at_the_build_s_time_counts(tmp_path):
+    store, src = Store(tmp_path), Source("fred", "X")
+    now = AS_OF.timestamp()
+    store.record(src, [Bar("2025-12-31T00:00:00+00:00", {"value": 1.0, KNOWN: now}),
+                       Bar("2025-12-30T00:00:00+00:00", {"value": 9.0, KNOWN: now + 1})],
+                 datetime(2026, 1, 2, tzinfo=UTC))  # fmt: skip
+    assert [v for _, _, v in events(store, Member(src, "daily"), AS_OF)] == [1.0]
+
+
+def test_a_line_with_no_value_is_left_out(tmp_path):
+    store, src = Store(tmp_path), Source("fred", "X")
+    store.record(src, [Bar("2025-06-01T00:00:00+00:00", {"value": 1.0, KNOWN: _ts(2025, 6, 2)}),
+                       Bar("2025-06-02T00:00:00+00:00", {KNOWN: _ts(2025, 6, 3)})],
+                 datetime(2025, 7, 1, tzinfo=UTC))  # fmt: skip
+    assert [t[:10] for _, t, _ in events(store, Member(src, "daily"), AS_OF)] == ["2025-06-01"]
+
+
+def test_events_come_in_order_of_their_own_dates(tmp_path):
+    store, src = Store(tmp_path), Source("fred", "CPI")
+    jan, feb = "2025-01-01T00:00:00+00:00", "2025-02-01T00:00:00+00:00"
+    store.record(src, [Bar(feb, {"value": 2.0, KNOWN: _ts(2025, 3, 10)}),
+                       Bar(jan, {"value": 1.0, KNOWN: _ts(2025, 4, 5)})],
+                 datetime(2025, 5, 1, tzinfo=UTC))  # fmt: skip
+    found = events(store, Member(src, "monthly"), AS_OF)
+    assert found == [(_ts(2025, 2, 1), jan, 1.0), (_ts(2025, 3, 1), feb, 2.0)]
+
+
+def test_a_price_series_is_read_on_one_share_basis_at_its_own_dates(tmp_path):
+    store, src = Store(tmp_path), Source("yahoo-finance", "XYZ")
+    store.record(src, [Bar("2025-06-02T04:00:00+00:00", {"Close": 100.0})],
+                 datetime(2025, 6, 2, 22, tzinfo=UTC))  # fmt: skip
+    store.record(src, [Bar("2025-06-03T04:00:00+00:00", {"Close": 26.0, "Stock Splits": 4.0}),
+                       Bar("2025-06-04T04:00:00+00:00", {"Dividends": 0.1})],
+                 datetime(2025, 6, 3, 22, tzinfo=UTC))  # fmt: skip
+    found = events(store, Member(src, "daily"), AS_OF)
+    # Day 1 reads 25 on the split's basis, not 100. A bar with no close is left out.
+    assert found == [(_ts(2025, 6, 3), "2025-06-02T04:00:00+00:00", 25.0),
+                     (_ts(2025, 6, 4), "2025-06-03T04:00:00+00:00", 26.0)]  # fmt: skip
+    assert changes(found, [date(2025, 6, 2), date(2025, 6, 3)], "log") == [
+        None, pytest.approx(math.log(26 / 25))]  # fmt: skip
+
+
+def test_a_back_filled_history_pulled_after_the_build_is_kept(tmp_path):
+    store, src = Store(tmp_path), Source("yahoo-finance", "XYZ")
+    store.record(src, [Bar("2025-06-02T04:00:00+00:00", {"Close": 10.0})],
+                 datetime(2026, 3, 1, tzinfo=UTC))  # fmt: skip
+    assert [v for _, _, v in events(store, Member(src, "daily"), AS_OF)] == [10.0]
+
+
+def test_a_month_and_a_quarter_are_read_at_their_ends():
+    assert graphs._end("2025-02-01T00:00:00+00:00", "monthly") == _ts(2025, 3, 1)
+    for month, end in ((1, 4), (2, 4), (3, 4), (4, 7), (8, 10), (12, 13)):
+        y, m = (2026, 1) if end == 13 else (2025, end)
+        assert graphs._end(f"2025-{month:02d}-01T00:00:00+00:00", "quarterly") == _ts(y, m, 1)
+    assert graphs._end("2025-06-02T23:30:00-05:00", "daily") == _ts(2025, 6, 4)  # 04:30 UTC
+
+
+def test_a_publication_lag_makes_no_lead(tmp_path):
+    store = Store(tmp_path)
+    tlt, dgs10 = Source("yahoo-finance", "TLT"), Source("fred", "DGS10")
+    days = ["2026-11-16", "2026-11-17", "2026-11-18"]
+    seen = datetime(2026, 11, 27, tzinfo=UTC)
+    # FRED publishes DGS10 the day after; Yahoo's close is back-filled.
+    store.record(dgs10, [Bar(f"{d}T00:00:00+00:00",
+                             {"value": 4.0 + i, KNOWN: _ts(2026, 11, 18 + i)})
+                         for i, d in enumerate(days)], seen)  # fmt: skip
+    store.record(tlt, [Bar(f"{d}T05:00:00+00:00", {"Close": 90.0 + i})
+                       for i, d in enumerate(days)], seen)  # fmt: skip
+    dates = grid("daily", date(2026, 11, 16), date(2026, 11, 18))
+    at = datetime(2026, 11, 28, tzinfo=UTC)
+    assert changes(events(store, Member(dgs10, "daily"), at), dates, "diff") == [None, 1.0, 1.0]
+    assert changes(events(store, Member(tlt, "daily"), at), dates, "diff") == [None, 1.0, 1.0]
+
+
+@pytest.mark.filterwarnings("ignore")  # the two series are flat, so their fits are singular
+def test_the_first_date_is_the_utc_date_of_the_first_value(tmp_path, monkeypatch):
+    import time
+
+    monkeypatch.setenv("TZ", "Pacific/Honolulu")  # UTC-10: 00:00 UTC is the day before there
+    time.tzset()
+    try:
+        store = Store(tmp_path)
+        for name in ("X", "Y"):
+            bar = Bar("2025-06-01T00:00:00+00:00", {"value": 1.0, KNOWN: _ts(2025, 6, 2)})
+            store.record(Source("fred", name), [bar], datetime(2025, 7, 1, tzinfo=UTC))
+        seen = []
+        real = graphs.grid
+        monkeypatch.setattr(graphs, "grid", lambda f, a, b: seen.append(a) or real(f, a, b))
+        build(store, Graph("g", tuple(Member(Source("fred", n), "daily") for n in "XY")), AS_OF)
+        assert set(seen) == {date(2025, 6, 2)}  # read at 00:00 UTC on the 2nd
+    finally:
+        monkeypatch.undo()
+        time.tzset()
+
+
+def test_the_earliest_vintage_wins_whatever_order_it_was_written_in(tmp_path):
+    store, src = Store(tmp_path), Source("fred", "X")
+    jan = "2025-01-01T00:00:00+00:00"
+    store.record(src, [Bar(jan, {"value": 2.0, KNOWN: _ts(2025, 3, 1)})],
+                 datetime(2025, 3, 2, tzinfo=UTC))  # fmt: skip
+    store.record(src, [Bar(jan, {"value": 1.0, KNOWN: _ts(2025, 2, 1)})],
+                 datetime(2025, 3, 3, tzinfo=UTC))  # fmt: skip
+    assert [v for _, _, v in events(store, Member(src, "monthly"), AS_OF)] == [1.0]
+
+
+def test_a_member_with_no_values_has_no_changes():
+    assert changes([], [date(2026, 1, 1), date(2026, 1, 2)], "diff") == [None, None]
