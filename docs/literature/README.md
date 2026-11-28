@@ -130,6 +130,7 @@ The statuses:
 | Page | Status | Why |
 | --- | --- | --- |
 | [Carry](carry.md) (Koijen, Moskowitz, Pedersen & Vrugt, 2018) | planned | Carry, the return if prices stay unchanged, predicts returns in bonds, currencies, commodities and equity futures. A global carry factor had a Sharpe ratio of 1.10 before costs. No costs are charged, and its weights use the whole sample. It sets how the harness rolls futures (#221, #133). |
+| [Liquidity in the Foreign Exchange Market](fx-liquidity.md) (Mancini, Ranaldo & Wrampelmeyer, 2013) | planned | FX costs differ fourfold across pairs and rose twentyfold in 2008, and liquidity falls together across pairs. High-rate currencies carry the risk. It gives #9 costs by pair, but its liquidity premium rests on one crisis and is never estimated. |
 
 ## Market power
 
