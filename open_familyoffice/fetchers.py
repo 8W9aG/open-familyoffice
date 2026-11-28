@@ -317,7 +317,7 @@ def french_bars(text: str, column: str) -> list[Bar]:
 
     Returns:
         The bars, one per day at 00:00 UTC, each with the field "value" as a fraction, so
-        0.09 percent is 0.0009. A value in :data:`FRENCH_MISSING` is left out.
+        0.09% is 0.0009. A value in :data:`FRENCH_MISSING` is left out.
 
     Raises:
         ValueError: The file has no header line, or the column is not in it.
