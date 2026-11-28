@@ -8,6 +8,8 @@
   {% call fact("Market") %}{{ unit.market }}{% endcall %}
   {% call fact("Venue") %}{{ unit.venue }}{% endcall %}
   {% call fact("Currency") %}{{ unit.currency }}{% endcall %}
+  {% if unit.contract %}{% call fact("Contract") %}× {{ unit.contract.multiplier|round(4) }}, expiring in {{ unit.contract.months|join(", ") }}. Roll: {{ unit.contract.roll }}{% endcall %}{% endif %}
+  {% if unit.chain %}{% call fact("Options on") %}{{ unit_link(root, "tickers", unit.chain.underlying) }}, {{ unit.chain.style }}, × {{ unit.chain.multiplier|round(4) }}{% endcall %}{% endif %}
   {% call fact("Data from") %}{% for s in unit.sources %}{{ unit_link(root, "datasets", s.dataset) }} as <span class="font-mono">{{ s.symbol }}</span>{% if not loop.last %}, {% endif %}{% endfor %}{% endcall %}
   {% call fact("Strategies that trade it") %}{{ unit_links(root, "strategies", unit.strategies) }}{% endcall %}
   {% call fact("Portfolios that hold it") %}{{ unit_links(root, "portfolios", unit.portfolios) }}{% endcall %}
