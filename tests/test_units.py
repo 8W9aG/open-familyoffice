@@ -664,3 +664,11 @@ def test_contract_and_chain_stay_importable_from_units():
 
     assert units.Contract is contracts.Contract and units.Chain is contracts.Chain
     assert units.MONTH_CODES == contracts.MONTH_CODES and units.STYLES == contracts.STYLES
+
+
+def test_tradable_must_be_true_or_false(root):
+    _write(
+        root, "tickers", "cpi", ECONOMIC_SERIES.format(market="bonds", tradable="tradable: maybe")
+    )
+    with pytest.raises(RegistryError, match="tradable 'maybe' is not true or false"):
+        load(root)
