@@ -36,6 +36,10 @@ EDGAR_URL = "https://data.sec.gov/submissions/CIK{cik:010d}.json"
 EDGAR_FORMS = ("25", "25-NSE", "15-12B", "15-12G", "15-15D")  # delisting, deregistration
 EDGAR_ITEMS = ("2.01", "3.01", "5.01")  # acquisition completed, delisting notice, control change
 NAME_CHANGE = "name change"  # the field of a former name's end
+# How long after its own time a back-filled value of each dataset was public (#302). A Yahoo
+# daily bar is stamped at midnight in New York, and its close is out by that evening. FRED has
+# each vintage's own release time, and EDGAR's events are stamped when they were accepted.
+BACKFILL = {"yahoo-finance": timedelta(days=1)}
 # Yahoo's event fields. A bar keeps one only when it is not 0, that is, on an ex-date (#272).
 YAHOO_ACTIONS = ("Dividends", "Stock Splits")
 

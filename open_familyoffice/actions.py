@@ -11,6 +11,11 @@ An ex-date's bar carries the event: ``Stock Splits`` or ``Dividends``
 share basis of a time t. It uses only the bars and events seen by t, so a backtest at t sees no
 later split.
 
+Its first pull can back-fill a series. Each back-filled bar is visible from its own time plus
+the dataset's delay, which is in fetchers.BACKFILL (#302). Its values are on the share basis
+of that pull. Before the pull, prices across a later split are on the later basis. The
+returns stay consistent, but a strategy that reads the price level sees that later basis.
+
 Yahoo gives a dividend's ex-date and amount only: no record date, pay date, type or withholding.
 So :func:`total_returns` is gross of tax. Yahoo misses spin-offs, mergers, symbol changes and
 delistings (``registry/datasets/yahoo-finance.yaml``).
@@ -21,11 +26,11 @@ from __future__ import annotations
 import math
 from collections.abc import Sequence
 from dataclasses import dataclass
-from datetime import datetime
+from datetime import datetime, timedelta
 from itertools import pairwise
 from typing import Any
 
-from open_familyoffice.store import Bar
+from open_familyoffice.store import Bar, known_lines
 
 SPLIT, DIVIDEND, CLOSE = "Stock Splits", "Dividends", "Close"  # Yahoo's field names
 PER_SHARE = ("Open", "High", "Low", "Close", "Adj Close", DIVIDEND)  # divided by a split
@@ -63,25 +68,33 @@ class Adjusted:
     dividend: float
 
 
-def known_at(records: Sequence[dict[str, Any]], t: datetime) -> list[Known]:
+def known_at(
+    records: Sequence[dict[str, Any]], t: datetime, delay: timedelta | None = None
+) -> list[Known]:
     """Each bar up to ``t`` as it was known at ``t``, in time order.
+
+    Which line was known when is :func:`store.known_lines`'s rule, which ``Store.as_of``
+    uses too.
 
     Args:
         records: A series' lines, in the order written (``Store.records``).
         t: The time of the read. It must have a time zone.
+        delay: The dataset's back-fill delay (``fetchers.BACKFILL``), or None.
 
     Returns:
-        For each bar time up to ``t``, its last line seen by ``t``.
+        For each bar time up to ``t``, the line known at ``t``, with its real ``seen_at``.
     """
-    latest: dict[datetime, Known] = {}
-    for line in records:
-        seen, time = datetime.fromisoformat(line["seen_at"]), datetime.fromisoformat(line["time"])
-        if seen <= t and time <= t:
-            latest[time] = Known(time, line["values"], seen)
-    return [latest[time] for time in sorted(latest)]
+    bars = []
+    for line in known_lines(list(records), t, delay).values():
+        time = datetime.fromisoformat(line["time"])
+        if time <= t:
+            bars.append(Known(time, line["values"], datetime.fromisoformat(line["seen_at"])))
+    return sorted(bars, key=lambda b: b.time)
 
 
-def consistent(records: Sequence[dict[str, Any]], t: datetime) -> list[Adjusted]:
+def consistent(
+    records: Sequence[dict[str, Any]], t: datetime, delay: timedelta | None = None
+) -> list[Adjusted]:
     """Every close and dividend up to ``t`` on the share basis of ``t``.
 
     A value seen at s is already adjusted for the splits that went ex by s. So it is divided
@@ -90,6 +103,7 @@ def consistent(records: Sequence[dict[str, Any]], t: datetime) -> list[Adjusted]
     Args:
         records: A series' lines, in the order written (``Store.records``).
         t: The time of the read. It must have a time zone.
+        delay: The dataset's back-fill delay (``fetchers.BACKFILL``), or None.
 
     Returns:
         Each bar's close and dividend, in time order.
@@ -108,9 +122,11 @@ def consistent(records: Sequence[dict[str, Any]], t: datetime) -> list[Adjusted]
         >>> [round(a.close, 4) for a in consistent(lines, t)]
         [124.8075, 129.04]
     """
-    bars = known_at(records, t)
+    bars = known_at(records, t, delay)
     adjusted = []
-    for bar, factor in zip(bars, _factors(bars), strict=True):
+    factors = _factors(bars)
+    for i, bar in enumerate(bars):
+        factor = factors[i]
         close = bar.values.get(CLOSE)
         adjusted.append(Adjusted(bar.time, None if close is None else close / factor,
                                  bar.values.get(DIVIDEND, 0.0) / factor))  # fmt: skip
@@ -130,7 +146,9 @@ def _factors(bars: Sequence[Known]) -> list[float]:
     return [math.prod(r for ex, r in splits if ex > max(b.time, b.seen_at)) for b in bars]
 
 
-def basis(records: Sequence[dict[str, Any]], t: datetime) -> list[Bar]:
+def basis(
+    records: Sequence[dict[str, Any]], t: datetime, delay: timedelta | None = None
+) -> list[Bar]:
     """The bars up to ``t``, as known at ``t``, with every price on the share basis of ``t``.
 
     A strategy reads these (#87). Each per-share field (:data:`PER_SHARE`) is divided by the
@@ -139,13 +157,16 @@ def basis(records: Sequence[dict[str, Any]], t: datetime) -> list[Bar]:
     Args:
         records: A series' lines, in the order written (``Store.records``).
         t: The time of the read. It must have a time zone.
+        delay: The dataset's back-fill delay (``fetchers.BACKFILL``), or None.
 
     Returns:
         The bars, in time order.
     """
-    bars = known_at(records, t)
+    bars = known_at(records, t, delay)
     out = []
-    for bar, factor in zip(bars, _factors(bars), strict=True):
+    factors = _factors(bars)
+    for i, bar in enumerate(bars):
+        factor = factors[i]
         values = {k: v / factor if k in PER_SHARE else v for k, v in bar.values.items()}
         if "Volume" in values:
             values["Volume"] = bar.values["Volume"] * factor
@@ -153,7 +174,9 @@ def basis(records: Sequence[dict[str, Any]], t: datetime) -> list[Bar]:
     return out
 
 
-def total_returns(records: Sequence[dict[str, Any]], t: datetime) -> list[tuple[datetime, float]]:
+def total_returns(
+    records: Sequence[dict[str, Any]], t: datetime, delay: timedelta | None = None
+) -> list[tuple[datetime, float]]:
     """Each bar's total return, (Pₜ + Dₜ)/Pₜ₋₁ − 1, on the share basis of ``t``.
 
     The dividend counts on its ex-date, gross of any withholding. A bar with no positive close
@@ -162,13 +185,14 @@ def total_returns(records: Sequence[dict[str, Any]], t: datetime) -> list[tuple[
     Args:
         records: A series' lines, in the order written (``Store.records``).
         t: The time of the read. It must have a time zone.
+        delay: The dataset's back-fill delay (``fetchers.BACKFILL``), or None.
 
     Returns:
         Each bar's time and return, from the second bar with a close.
     """
     returns = []
     previous = None
-    for bar in consistent(records, t):
+    for bar in consistent(records, t, delay):
         if bar.close is None or bar.close <= 0:
             continue
         if previous is not None:
@@ -177,7 +201,9 @@ def total_returns(records: Sequence[dict[str, Any]], t: datetime) -> list[tuple[
     return returns
 
 
-def suspect_splits(records: Sequence[dict[str, Any]], t: datetime) -> list[datetime]:
+def suspect_splits(
+    records: Sequence[dict[str, Any]], t: datetime, delay: timedelta | None = None
+) -> list[datetime]:
     """The bars whose move, after the known splits, looks like a split that no event records.
 
     Let k be one of :data:`SPLIT_RATIOS`. A move is suspect when its ratio Pₜ/Pₜ₋₁ is within
@@ -187,13 +213,16 @@ def suspect_splits(records: Sequence[dict[str, Any]], t: datetime) -> list[datet
     Args:
         records: A series' lines, in the order written (``Store.records``).
         t: The time of the read. It must have a time zone.
+        delay: The dataset's back-fill delay (``fetchers.BACKFILL``), or None.
 
     Returns:
         The suspect bars' times.
     """
     targets = [r for k in SPLIT_RATIOS for r in (k, 1 / k)]
     closes = [
-        (b.time, b.close) for b in consistent(records, t) if b.close is not None and b.close > 0
+        (b.time, b.close)
+        for b in consistent(records, t, delay)
+        if b.close is not None and b.close > 0
     ]
     suspects = []
     for (_, before), (time, after) in pairwise(closes):
