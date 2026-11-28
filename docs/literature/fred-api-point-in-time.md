@@ -65,6 +65,6 @@ The docs warn that "release dates are published by data sources and do not neces
 
 **Transforms belong in the project.** `units` and `frequency` change values on the server, and their treatment of an incomplete period isn't documented. The fetcher should take raw values (`units=lin`, no `frequency`) and do any transform in one place in the project.
 
-**The site's terms (#296).** Pages that show FRED data, or results derived from it, need FRED's notice and a link to its terms. A series whose notes say "Copyright" needs its owner's permission before the site shows it.
+**The site's terms (#296).** Pages that show FRED data, or results derived from it, need FRED's notice and a link to its terms. A series whose notes say "Copyright" needs its owner's permission before the site shows it. The fetcher still pulls it, because the store is private and for internal use only.
 
 **Limits.** At 120 requests a minute, an hourly tick of a few dozen series is far below the limit. A first pull with the full real-time window returns many rows per observation, but 100,000 rows per request covers most series. The 2,000-vintage limit per JSON query matters only for series revised very often.

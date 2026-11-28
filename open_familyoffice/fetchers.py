@@ -30,11 +30,6 @@ YAHOO_INTERVALS = {"hourly": "1h", "daily": "1d", "weekly": "1wk", "monthly": "1
                    "quarterly": "3mo"}  # fmt: skip
 YAHOO_HOURLY_HISTORY = "730d"  # the most hourly history that Yahoo gives
 FRED_URL = "https://api.stlouisfed.org/fred/series/observations"
-FRED_SERIES_URL = "https://api.stlouisfed.org/fred/series"  # a series' facts, with its notes
-# The copyrighted FRED series whose owners gave permission (#296). FRED's terms mark such a
-# series with "Copyright" in its notes. Add an id only with a comment that says where the
-# permission is recorded.
-FRED_PERMITTED: frozenset[str] = frozenset()
 # FRED's whole real-time window: every vintage, as ALFRED keeps them (#295).
 FRED_ALL = {"realtime_start": "1776-07-04", "realtime_end": "9999-12-31"}
 FRED_PAGE = 100_000  # the most observations FRED gives in one request
@@ -161,15 +156,12 @@ def fred(symbol: str, horizon: str, last: str | None) -> list[Bar]:
         "known". FRED marks a missing value ".", which is left out.
 
     Raises:
-        FetchSkipped: FRED_API_KEY isn't set, or the series is copyrighted and not in
-            :data:`FRED_PERMITTED`.
+        FetchSkipped: FRED_API_KEY isn't set.
     """
     del horizon, last  # FRED sets the frequency, and every pull asks for all vintages
     key = os.environ.get("FRED_API_KEY")
     if not key:
         raise FetchSkipped("no key: set FRED_API_KEY")
-    if symbol not in FRED_PERMITTED and "Copyright" in fred_notes(symbol, key):
-        raise FetchSkipped(f"{symbol} is copyrighted: it needs its owner's permission (#296)")
     rows: list[dict[str, str]] = []
     while True:
         query = {"series_id": symbol, "api_key": key, "file_type": "json", **FRED_ALL,
@@ -183,23 +175,6 @@ def fred(symbol: str, horizon: str, last: str | None) -> list[Bar]:
     return [Bar(f"{o['date']}T00:00:00+00:00",
                 {"value": float(o["value"]), KNOWN: fred_known(o["realtime_start"])})
             for o in rows if o["value"] != "."]  # fmt: skip
-
-
-def fred_notes(symbol: str, key: str) -> str:
-    """A FRED series' notes, where FRED's terms mark a copyrighted series.
-
-    Args:
-        symbol: FRED's series id.
-        key: The API key.
-
-    Returns:
-        The notes, or "" when the series has none.
-    """
-    query = {"series_id": symbol, "api_key": key, "file_type": "json"}
-    url = f"{FRED_SERIES_URL}?{urllib.parse.urlencode(query)}"
-    with urllib.request.urlopen(url, timeout=60) as response:  # noqa: S310 (a fixed https URL)
-        series = json.load(response)["seriess"]
-    return str(series[0].get("notes", ""))
 
 
 def fred_known(realtime_start: str) -> float:
