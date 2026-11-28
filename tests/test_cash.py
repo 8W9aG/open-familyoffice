@@ -166,7 +166,7 @@ def test_the_tick_pulls_the_bill_rate_daily_while_a_strategy_is_active_and_fred_
     assert needs(with_fred)[RISK_FREE] == "daily"
     assert RISK_FREE not in needs(registry)
     resting = {k: replace(s, status="retired") for k, s in registry.strategies.items()}
-    assert needs(Registry(with_fred.datasets, registry.tickers, resting, {})) == {}
+    assert needs(Registry(with_fred.datasets, registry.tickers, resting, {}), []) == {}  # no graphs
 
 
 def test_a_ticker_that_reads_the_bill_rate_still_sees_it():

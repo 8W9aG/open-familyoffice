@@ -70,3 +70,26 @@ def import_optionsdx() -> None:
     new, revised = import_folder(Store(Path(DATA)), Path(DATA) / INBOX)
     print(f"{new} new and {revised} revised values")
     volume.commit()
+
+
+@app.function(image=image, volumes={DATA: volume}, timeout=60 * 60)
+def build_graph(name: str = "macro") -> None:
+    """Build a dependency graph from the Volume's series, keep it there, then commit (#427).
+
+    Run it by hand, after the tick has pulled the graph's members:
+    ``modal run scripts/modal_app.py::build_graph --name macro``.
+
+    Args:
+        name: The graph's name, a key of ``open_familyoffice.graphs.GRAPHS``.
+    """
+    from datetime import UTC, datetime
+
+    from open_familyoffice.graphs import GRAPHS, save
+    from open_familyoffice.store import Store
+
+    built = save(Store(Path(DATA)), GRAPHS[name], datetime.now(UTC))
+    usable = sum(e.usable for e in built.edges)
+    print(f"{name}: {len(built.edges)} edges, {usable} usable, {len(built.skipped)} skipped")
+    for line in built.skipped:
+        print(f"  skipped {line}")
+    volume.commit()

@@ -168,6 +168,38 @@ class Ledger(Store):
         self._append(Path(TRIALS) / f"{family}.jsonl", trial.__dict__)
         return trial
 
+    def add_all(self, strategy: str, choices: Sequence[dict[str, Value]], now: datetime, *,
+                family: str | None = None, agent: str = "") -> list[Trial]:  # fmt: skip
+        """Write many trials with no return series, such as each test of a search, at once.
+
+        Each one is a trial as :meth:`add` writes it, with an empty return series. The family
+        is read once, so a search of thousands of tests needs no rereading.
+
+        Args:
+            strategy: The id of what ran, such as a graph's "graph-macro".
+            choices: Each trial's design choices.
+            now: When they ran.
+            family: What they count within. None means ``strategy``.
+            agent: Who ran them.
+
+        Returns:
+            The trials, numbered in order after the family's last.
+        """
+        family = _id(strategy if family is None else family, "family")
+        strategy = _id(strategy, "strategy")
+        start, at = len(self.trials(family)), now.astimezone(UTC).isoformat()
+        folder = self.root / TRIALS / family
+        folder.mkdir(parents=True, exist_ok=True)
+        out = []
+        for i, chosen in enumerate(choices, start=start + 1):
+            trial = Trial(number=i, family=family, strategy=strategy, at=at,
+                          choices=dict(chosen), agent=agent)  # fmt: skip
+            path = folder / f"{i}.json"
+            path.write_text("[]", encoding="utf-8")  # pragma: no mutate, equivalent: it is ASCII
+            self._append(Path(TRIALS) / f"{family}.jsonl", trial.__dict__)
+            out.append(trial)
+        return out
+
     def trials(self, family: str) -> list[Trial]:
         """Every trial of a family, planted ones included, oldest first.
 

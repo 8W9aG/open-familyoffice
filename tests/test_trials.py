@@ -136,3 +136,12 @@ def test_reading_a_bad_family_is_refused(tmp_path):
             read("../x")
     with pytest.raises(TrialError, match="^family '../x' is not a registry id$"):
         Ledger(tmp_path).series("../x", 1)
+
+
+def test_add_all_refuses_a_bad_family_or_strategy_id(tmp_path):
+    ledger = Ledger(tmp_path)
+    now = datetime(2026, 1, 1, tzinfo=UTC)
+    with pytest.raises(TrialError, match="^family '/x' is not a registry id$"):
+        ledger.add_all("ok", [{}], now, family="/x")
+    with pytest.raises(TrialError, match="^strategy '/y' is not a registry id$"):
+        ledger.add_all("/y", [{}], now, family="ok")

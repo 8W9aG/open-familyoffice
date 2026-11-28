@@ -17,6 +17,7 @@ def test_the_modal_app_imports_with_its_tick_and_dependencies():
     assert modal_app.app.name == "open-familyoffice"
     assert isinstance(modal_app.tick, modal.Function)
     assert isinstance(modal_app.import_optionsdx, modal.Function)  # #240, run by hand
+    assert isinstance(modal_app.build_graph, modal.Function)  # #427, run by hand
     assert modal_app.REQUIREMENTS.name == "modal-requirements.txt"
 
 

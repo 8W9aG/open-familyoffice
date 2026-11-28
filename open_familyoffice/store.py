@@ -52,16 +52,39 @@ def public(line: dict[str, Any]) -> float:
     return float(line["values"].get(KNOWN, datetime.fromisoformat(line["seen_at"]).timestamp()))
 
 
-def known_lines(records: list[dict[str, Any]], when: datetime,
-                delay: timedelta | None = None) -> dict[str, dict[str, Any]]:  # fmt: skip
-    """Each time's line as it was known at ``when``: the one rule of when a value was public.
+def known_times(records: list[dict[str, Any]],
+                delay: timedelta | None = None) -> list[tuple[float, dict[str, Any]]]:  # fmt: skip
+    """Each line with when it became public: the one rule of when a value was public.
 
     A line with :data:`KNOWN` became public then, as FRED's vintages did (#295). Any other
     line became public at its ``seen_at``. With a back-fill ``delay``, the first line of each
     time became public earlier: at its own time plus ``delay``, if that came first. So a
     series' history from its first pull is visible to a backtest before that pull (#302). A
-    later line, a revision, still counts from when it was seen. For each time, the line that
-    became public last, by ``when``, wins.
+    later line, a revision, still counts from when it was seen.
+
+    Args:
+        records: A series' lines, in the order written (``Store.records``).
+        delay: How long after its own time a back-filled value was public, or None.
+
+    Returns:
+        Each line, in the order written, with the POSIX time when it became public.
+    """
+    first, out = set(), []
+    for line in records:
+        time = line["time"]
+        at = public(line)
+        if delay is not None and time not in first and KNOWN not in line["values"]:
+            at = min(at, (datetime.fromisoformat(time) + delay).timestamp())
+        first.add(time)
+        out.append((at, line))
+    return out
+
+
+def known_lines(records: list[dict[str, Any]], when: datetime,
+                delay: timedelta | None = None) -> dict[str, dict[str, Any]]:  # fmt: skip
+    """Each time's line as it was known at ``when``, by :func:`known_times`' rule.
+
+    For each time, the line that became public last, by ``when``, wins.
 
     Args:
         records: A series' lines, in the order written (``Store.records``).
@@ -71,14 +94,10 @@ def known_lines(records: list[dict[str, Any]], when: datetime,
     Returns:
         Each time that has a line known by ``when``, and that line.
     """
-    cutoff, first = when.timestamp(), set()
+    cutoff = when.timestamp()
     latest: dict[str, tuple[float, dict[str, Any]]] = {}
-    for line in records:
+    for at, line in known_times(records, delay):
         time = line["time"]
-        at = public(line)
-        if delay is not None and time not in first and KNOWN not in line["values"]:
-            at = min(at, (datetime.fromisoformat(time) + delay).timestamp())
-        first.add(time)
         if at <= cutoff and (time not in latest or at >= latest[time][0]):
             latest[time] = (at, line)
     return {t: latest[t][1] for t in latest}

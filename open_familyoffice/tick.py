@@ -31,6 +31,7 @@ from pathlib import Path
 from open_familyoffice import strategies as code
 from open_familyoffice.cash import RISK_FREE
 from open_familyoffice.fetchers import FETCHERS, Fetcher, FetchSkipped
+from open_familyoffice.graphs import GRAPHS, HORIZON, Graph
 from open_familyoffice.portfolios import weight as holding_weight
 from open_familyoffice.schedule import due, finest
 from open_familyoffice.store import Bar, Store
@@ -48,14 +49,17 @@ class Report:
     actions: dict[str, str] = field(default_factory=dict)
 
 
-def needs(registry: Registry) -> dict[Source, str]:
-    """Each series that an active strategy needs, with the finest horizon that needs it.
+def needs(registry: Registry, graphs: Iterable[Graph] | None = None) -> dict[Source, str]:
+    """Each series that an active strategy or a graph needs, with the finest horizon.
 
     Args:
         registry: The registry.
+        graphs: The dependency graphs, each of whose members is pulled at :data:`HORIZON`.
+            None means :data:`GRAPHS`.
 
     Returns:
-        The horizon of each series, in the order that strategies name them.
+        The horizon of each series: the strategies' series in the order they name them,
+        then the graphs' members.
     """
     wanted: dict[Source, list[str]] = {}
     for s in registry.strategies.values():
@@ -66,6 +70,9 @@ def needs(registry: Registry) -> dict[Source, str]:
             wanted.setdefault(source, []).append(s.horizon)
         if RISK_FREE.dataset in registry.datasets:  # what its idle cash earns (#461)
             wanted.setdefault(RISK_FREE, []).append("daily")
+    for g in GRAPHS.values() if graphs is None else graphs:
+        for member in g.members:
+            wanted.setdefault(member.source, []).append(HORIZON)
     return {source: finest(horizons) for source, horizons in wanted.items()}
 
 
