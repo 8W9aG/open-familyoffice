@@ -26,5 +26,5 @@
   {% call fact("Status") %}{{ unit.status }}{% endcall %}
   {% call fact("Tickers") %}{{ unit_links(root, "tickers", unit.tickers) }}{% endcall %}
 </dl>
-{{ tearsheet(record, backtest, paper) }}
+{{ tearsheet(record, backtest, paper, read_at) }}
 {% endblock %}

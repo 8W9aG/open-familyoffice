@@ -1,0 +1,124 @@
+"""The copy of the store from the Modal Volume, for the site build (#300). No test uses Modal."""
+
+import importlib.util
+from dataclasses import dataclass
+from datetime import UTC, datetime
+from pathlib import Path
+
+import pytest
+from modal.volume import FileEntryType
+
+SCRIPT = Path(__file__).resolve().parents[1] / "scripts" / "store_from_volume.py"
+_SPEC = importlib.util.spec_from_file_location("store_from_volume", SCRIPT)
+sfv = importlib.util.module_from_spec(_SPEC)
+_SPEC.loader.exec_module(sfv)
+
+NOW = datetime(2026, 11, 28, 14, 0, tzinfo=UTC)
+
+
+@dataclass
+class Entry:
+    path: str
+    type: FileEntryType
+
+
+class FakeVolume:
+    """A Volume of files by path. It records each read, and never writes."""
+
+    def __init__(self, files, fail=None):
+        self.files, self.fail, self.reads = files, fail, []
+
+    def listdir(self, path, *, recursive=False):
+        if self.fail:
+            raise self.fail
+        if path == "/":
+            tops = sorted({p.lstrip("/").split("/")[0] for p in self.files})
+            return [Entry(t, FileEntryType.DIRECTORY) for t in tops]
+        assert recursive
+        inside = [p for p in self.files if p.lstrip("/").startswith(path + "/")]
+        folders = sorted({p.rsplit("/", 1)[0] for p in inside})
+        return [*(Entry(f, FileEntryType.DIRECTORY) for f in folders),
+                *(Entry(p, FileEntryType.FILE) for p in inside)]  # fmt: skip
+
+    def read_file(self, path):
+        self.reads.append(path)
+        data = self.files[path]
+        yield data[:3]
+        yield data[3:]
+
+
+def test_it_copies_both_folders_and_stamps_the_time(tmp_path):
+    volume = FakeVolume({
+        "evaluations/strategies/pair.jsonl": b'{"a": 1}\n',
+        "/ledgers/strategies/pair.jsonl": b'{"b": 2}\n',
+        "pulls.jsonl": b"not copied\n",
+    })  # fmt: skip
+    notes = sfv.copy(volume, tmp_path / "copy", NOW)
+    copy = tmp_path / "copy"
+    assert (copy / "evaluations" / "strategies" / "pair.jsonl").read_bytes() == b'{"a": 1}\n'
+    assert (copy / "ledgers" / "strategies" / "pair.jsonl").read_bytes() == b'{"b": 2}\n'
+    assert not (copy / "pulls.jsonl").exists()
+    assert (copy / "read_at.txt").read_text() == "2026-11-28T14:00:00+00:00\n"
+    assert notes == ["evaluations/: 1 file(s)", "ledgers/: 1 file(s)"]
+    assert sfv.FOLDERS == ("evaluations", "ledgers") and int(FileEntryType.FILE) == sfv.FILE
+
+
+def test_a_folder_not_on_the_volume_yet_is_copied_empty(tmp_path):
+    notes = sfv.copy(FakeVolume({"evaluations/strategies/x.jsonl": b"{}\n"}), tmp_path, NOW)
+    assert notes[1] == "ledgers/ isn't on the Volume yet, so the copy is empty"
+    assert (tmp_path / "ledgers").is_dir() and not any((tmp_path / "ledgers").iterdir())
+
+
+def test_a_second_copy_drops_what_the_volume_no_longer_has(tmp_path):
+    sfv.copy(FakeVolume({"evaluations/strategies/old.jsonl": b"{}\n"}), tmp_path, NOW)
+    sfv.copy(FakeVolume({"evaluations/strategies/new.jsonl": b"{}\n"}), tmp_path, NOW)
+    assert [p.name for p in (tmp_path / "evaluations" / "strategies").iterdir()] == ["new.jsonl"]
+
+
+@pytest.mark.parametrize("path", ["evaluations/../state.json", "ledgers/x.jsonl"])
+def test_an_entry_outside_its_folder_is_refused(tmp_path, path):
+    class Odd(FakeVolume):
+        def listdir(self, where, *, recursive=False):
+            if where == "/":
+                return [Entry("evaluations", FileEntryType.DIRECTORY)]
+            return [Entry(path, FileEntryType.FILE)]
+
+    with pytest.raises(sfv.VolumeError, match="is not inside evaluations/$"):
+        sfv.copy(Odd({}), tmp_path, NOW)
+
+
+def test_an_unreadable_volume_fails_with_its_reason(tmp_path, capsys):
+    volume = FakeVolume({}, fail=RuntimeError("no token"))
+    reason = "^can't read the Volume open-familyoffice-data: no token$"
+    with pytest.raises(sfv.VolumeError, match=reason):
+        sfv.copy(volume, tmp_path, NOW)
+    assert sfv.main([str(tmp_path)], volume) == 1
+    assert capsys.readouterr().out == (
+        "::error::can't read the Volume open-familyoffice-data: no token. "
+        "The deploy needs MODAL_TOKEN_ID and MODAL_TOKEN_SECRET.\n"
+    )
+    assert not (tmp_path / "read_at.txt").exists()
+
+
+def test_main_prints_each_note(tmp_path, capsys):
+    volume = FakeVolume({"ledgers/portfolios/mix.jsonl": b"{}\n"})
+    assert sfv.main([str(tmp_path / "out")], volume) == 0
+    assert capsys.readouterr().out == (
+        "evaluations/ isn't on the Volume yet, so the copy is empty\nledgers/: 1 file(s)\n"
+    )
+    assert volume.reads == ["ledgers/portfolios/mix.jsonl"]
+
+
+@pytest.mark.parametrize("argv", [[], ["a", "b"]])
+def test_main_needs_one_folder(argv, capsys):
+    assert sfv.main(argv, FakeVolume({})) == 2
+    assert capsys.readouterr().err == "usage: store_from_volume.py <folder>\n"
+
+
+def test_main_looks_the_volume_up_by_its_name(monkeypatch, tmp_path):
+    import modal
+
+    seen = []
+    monkeypatch.setattr(modal.Volume, "from_name", lambda name: seen.append(name) or FakeVolume({}))
+    assert sfv.main([str(tmp_path)]) == 0
+    assert seen == ["open-familyoffice-data"]

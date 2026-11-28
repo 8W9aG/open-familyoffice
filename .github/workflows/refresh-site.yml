@@ -1,0 +1,35 @@
+name: Refresh site
+
+# The deploy reads the evaluations and the ledgers from the Modal Volume before it builds
+# (make deploy-prepare, #300). The hourly tick writes them, but its writes don't move main,
+# so the deploy's own schedule skips. This job starts the deploy once a day by dispatch,
+# which always deploys. So the paper parts of the site are at most a day old.
+#
+# This file is the project's own, not the template's.
+
+on:
+  schedule:
+    - cron: "23 6 * * *"  # 06:23 UTC each day, off the hour when Actions is busiest
+  workflow_dispatch:
+
+permissions:
+  actions: write  # to start deploy.yml
+
+concurrency:
+  group: refresh-site
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    name: Start the deploy, so it reads the Volume again
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REPO: ${{ github.repository }}
+    steps:
+      - name: Dispatch deploy.yml on main
+        run: |
+          set -euo pipefail
+          gh workflow run deploy.yml --repo "$REPO" --ref main
+          echo "Started deploy.yml on main." >> "$GITHUB_STEP_SUMMARY"

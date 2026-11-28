@@ -16,3 +16,10 @@ def test_the_modal_app_imports_with_its_tick_and_dependencies():
     assert isinstance(modal_app.tick, modal.Function)
     assert isinstance(modal_app.import_optionsdx, modal.Function)  # #240, run by hand
     assert any(d.startswith("yfinance") for d in modal_app.DEPENDENCIES)
+
+
+def test_the_app_mounts_the_stores_volume():
+    """The app writes the Volume's name out, so it must be store.VOLUME (#300)."""
+    from open_familyoffice.store import VOLUME
+
+    assert f'modal.Volume.from_name("{VOLUME}", create_if_missing=True)' in SCRIPT.read_text()

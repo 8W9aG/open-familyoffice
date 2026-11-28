@@ -132,3 +132,6 @@ _.diagnostics  # unused function (open_familyoffice/econometrics.py)
 _.autocorrelation  # unused variable (open_familyoffice/econometrics.py)
 _.clustering  # unused variable (open_familyoffice/econometrics.py)
 _.normality  # unused variable (open_familyoffice/econometrics.py)
+
+# The part of modal.Volume that the deploy's copy of the store uses (#300).
+recursive  # unused variable (scripts/store_from_volume.py): Volume.listdir's keyword, in a Protocol
