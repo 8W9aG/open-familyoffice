@@ -86,6 +86,12 @@ The statuses:
 | --- | --- | --- |
 | [Crypto Wash Trading](crypto-wash-trading.md) (Cong, Li, Tang & Yang, 2023) | planned | About 70% of the volume that unregulated crypto exchanges reported in 2019 was wash trading, and their prices moved with it. #6 and #9 use it for crypto data and costs. |
 
+## Trading costs
+
+| Page | Status | Why |
+| --- | --- | --- |
+| [A Taxonomy of Anomalies and Their Trading Costs](trading-costs-anomalies.md) (Novy-Marx & Velikov, 2016) | planned | Effective spreads cut most anomalies with over 50% monthly turnover to nothing, and a buy/hold spread cuts costs by 42%. The cost model (#9) needs a spread per stock, which #255 adds. |
+
 ## Market power
 
 | Page | Status | Why |
