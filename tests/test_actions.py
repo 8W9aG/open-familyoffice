@@ -6,6 +6,7 @@ import pytest
 
 from open_familyoffice.actions import (
     Adjusted,
+    basis,
     consistent,
     known_at,
     suspect_splits,
@@ -164,3 +165,17 @@ def test_the_guard_skips_bars_with_no_close():
     lines = [_line("2024-01-02", "2024-01-02", Close=100.0), _line("2024-01-03", "2024-01-03"),
              _line("2024-01-04", "2024-01-04", Close=50.0)]  # fmt: skip
     assert suspect_splits(lines, _t("2024-01-05")) == [_t("2024-01-04", 4)]
+
+
+def test_basis_puts_every_per_share_field_and_the_volume_on_the_new_basis():
+    lines = [
+        _line("2020-08-28", "2020-08-28", Close=499.23),
+        _line("2020-08-31", "2020-08-31", Close=129.04, split=4.0),
+    ]
+    lines[0]["values"].update({"High": 500.0, "Volume": 100.0, "Dividends": 0.82})
+    first, second = basis(lines, _t("2020-09-01"))
+    assert first.values == pytest.approx(
+        {"Close": 124.8075, "High": 125.0, "Volume": 400.0, "Dividends": 0.205}
+    )
+    assert first.time == _t("2020-08-28", 4).isoformat()
+    assert second.values == {"Close": 129.04, "Stock Splits": 4.0}  # already on the new basis

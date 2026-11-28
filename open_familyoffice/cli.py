@@ -37,3 +37,61 @@ def import_optionsdx(folder: Path, root: Path) -> None:
 
     new, revised = import_folder(Store(root), folder)
     click.echo(f"{new} new and {revised} revised values")
+
+
+@main.command("evaluate")
+@click.argument("strategy")
+@click.option(
+    "--store",
+    "root",
+    required=True,
+    type=click.Path(file_okay=False, path_type=Path),
+    help="The store's root: the Volume's mount, or a local folder.",
+)
+@click.option(
+    "--venue",
+    default="ibkr-us-stocks",
+    show_default=True,
+    help="The cost model's venue, a key of costs.VENUES.",
+)
+@click.option("--regime", default="uk", show_default=True, help="The tax regime's code.")
+@click.option("--registry", "registry_root", type=click.Path(file_okay=False, path_type=Path),
+              default=None, help="The registry's folder, by default the repository's.")  # fmt: skip
+def evaluate_command(strategy: str, root: Path, venue: str, regime: str,
+                     registry_root: Path | None) -> None:  # fmt: skip
+    """Put a strategy through the harness, print its verdict and record it (#87).
+
+    Args:
+        strategy: The strategy's id.
+        root: The store's root.
+        venue: The cost model's venue.
+        regime: The tax regime.
+        registry_root: The registry's folder, or None for the repository's.
+
+    Raises:
+        click.ClickException: The strategy isn't in the registry, or has no code.
+    """
+    from datetime import UTC, datetime
+
+    from open_familyoffice import units
+    from open_familyoffice.costs import VENUES
+    from open_familyoffice.harness import Settings, evaluate
+    from open_familyoffice.store import Store
+    from open_familyoffice.strategies import implementation
+
+    registry = units.load(registry_root) if registry_root else units.load()
+    unit = registry.strategies.get(strategy)
+    if unit is None:
+        raise click.ClickException(f"no strategy {strategy!r} in the registry")
+    code = implementation(strategy)
+    if code is None:
+        raise click.ClickException(f"{strategy} has no code in open_familyoffice/strategies")
+    store = Store(root)
+    sources = [*(registry.tickers[t].sources[0] for t in unit.tickers), *unit.datasets]
+    records = {source: store.records(source) for source in sources}
+    result = evaluate(registry, records, unit, code, datetime.now(UTC),
+                      Settings(VENUES[venue], regime))  # fmt: skip
+    store.evaluate(result)
+    click.echo(f"{strategy}: {result.verdict}")
+    for check in result.checks:
+        click.echo(f"  {'pass' if check.passed else 'fail'}  {check.name}: {check.reason}")

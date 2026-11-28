@@ -27,6 +27,7 @@ first, and :attr:`Case.excess_after_tax` must beat every benchmark.
 
 from __future__ import annotations
 
+import operator
 import statistics
 from collections.abc import Sequence
 from dataclasses import dataclass
@@ -106,6 +107,25 @@ def _deflated(case: Case) -> float:
     return dsr(returns, len(case.rows), case.variance)
 
 
+def _beats(case: Case) -> bool:
+    """Whether StepM rejects the selected trial against the benchmark at :data:`FWER`.
+
+    A trial whose returns differ from the benchmark's by a constant, such as the benchmark
+    itself, can't beat it, so StepM isn't run.
+
+    Args:
+        case: The case.
+
+    Returns:
+        True when StepM rejects it.
+    """
+    gaps = set(map(operator.sub, case.rows[case.selected], case.benchmark))
+    if len(gaps) < 2:
+        return False
+    return case.selected in stepm(case.rows, case.benchmark, FWER, case.block, case.lags,
+                                  reps=case.reps, seed=case.seed)  # fmt: skip
+
+
 def judge(case: Case) -> Evaluation:
     """The verdict on one unit, with each check's result and reason.
 
@@ -131,8 +151,7 @@ def judge(case: Case) -> Evaluation:
     if case.pbo_blocks is not None and len(case.rows) >= 2:
         result = pbo(case.rows, case.pbo_blocks)
         metrics["pbo"] = Estimate(result.pbo, statistics.pstdev(result.logits))
-    chosen = case.selected in stepm(case.rows, case.benchmark, FWER, case.block, case.lags,
-                                    reps=case.reps, seed=case.seed)  # fmt: skip
+    chosen = _beats(case)
     checks = [
         Check("look-ahead oracle", case.oracle_caught,
               "the harness caught its planted look-ahead oracle" if case.oracle_caught else
