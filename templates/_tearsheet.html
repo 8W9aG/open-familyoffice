@@ -1,0 +1,45 @@
+{# The tearsheet of a strategy or a portfolio (#236): the backtest and the paper record, in one layout. #}
+{% macro tearsheet_part(name, part, missing) %}
+<section class="mt-8">
+  <h2 class="text-lg font-semibold">{{ name }}</h2>
+  {% if part %}
+  <p class="mt-1 text-sm text-slate-600 dark:text-slate-400">From {{ part.start[:10] }} to {{ part.end[:10] }}, net of costs.</p>
+  <dl class="mt-4 divide-y divide-slate-200 dark:divide-slate-800">
+    {% for label, value in part.numbers %}
+    <div class="flex justify-between gap-4 py-2 text-sm"><dt>{{ label }}</dt><dd class="font-mono">{{ value }}</dd></div>
+    {% endfor %}
+  </dl>
+  <figure class="mt-4 overflow-x-auto">{{ part.equity | safe }}</figure>
+  <figure class="mt-4 overflow-x-auto">{{ part.underwater | safe }}</figure>
+  <div class="mt-4 overflow-x-auto">
+    <table class="text-xs font-mono">
+      <caption class="text-left text-sm font-sans">Returns by month and year</caption>
+      <thead><tr><th class="px-1 text-left">Year</th>{% for m in ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"] %}<th class="px-1">{{ m }}</th>{% endfor %}<th class="px-1">Year</th></tr></thead>
+      <tbody>
+      {% for year, months, total in part.years %}
+      <tr><th class="px-1 text-left">{{ year }}</th>{% for v in months %}<td class="px-1 text-right">{% if v is none %}—{% else %}{{ "%.1f%%" | format(v * 100) }}{% endif %}</td>{% endfor %}<td class="px-1 text-right font-semibold">{{ "%.1f%%" | format(total * 100) }}</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <p class="mt-1 text-sm text-slate-500">{{ missing }}</p>
+  {% endif %}
+</section>
+{% endmacro %}
+
+{% macro tearsheet(record, backtest, paper) %}
+<section class="mt-10">
+  <h2 class="text-xl font-semibold">Tearsheet</h2>
+  {% if record %}
+  <p class="mt-2">Verdict: <span class="font-semibold">{{ record.verdict }}</span>, on {{ record.at[:10] }}, over {{ record.trials }} trial(s).</p>
+  <ul class="mt-2 text-sm">
+    {% for c in record.checks %}<li>{{ "Passed" if c.passed else "Failed" }}: {{ c.name }}. {{ c.reason }}</li>{% endfor %}
+  </ul>
+  {% else %}
+  <p class="mt-2 text-sm text-slate-500">No evaluation yet, so no verdict.</p>
+  {% endif %}
+  {{ tearsheet_part("Backtest", backtest, "No backtest with its returns yet.") }}
+  {{ tearsheet_part("Paper trading", paper, "No paper record yet: it needs at least four actions of the hourly tick.") }}
+</section>
+{% endmacro %}

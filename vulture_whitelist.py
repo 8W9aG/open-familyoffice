@@ -103,3 +103,7 @@ _.noise_edge  # used by above_noise (open_familyoffice/independence.py)
 # The harness (#87): the CLI's evaluate command calls it.
 _.evaluate_command  # unused function (open_familyoffice/cli.py)
 _.saw_future  # unused attribute (open_familyoffice/harness.py)
+# The tearsheet (#236): the templates read these.
+_.series  # unused variable (open_familyoffice/evaluation.py)
+_.underwater  # unused variable (open_familyoffice/tearsheet.py)
+_.equity  # unused variable (open_familyoffice/tearsheet.py)

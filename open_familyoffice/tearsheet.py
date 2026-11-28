@@ -1,0 +1,246 @@
+"""The tearsheet on a strategy's or a portfolio's page: its backtest and its paper record (#236).
+
+Both parts have one layout, so that they compare side by side. Each part comes from a series
+of period returns and its buy-and-hold benchmark's. The backtest's comes from the latest
+evaluation record (#87). The paper record's comes from the hourly tick's ledger, replayed
+through the harness's own :func:`harness.simulate`. Every number comes from
+:mod:`open_familyoffice.metrics`, which owns the formulas and their errors. The two charts
+are static SVG, drawn with the site's own figure helpers.
+"""
+
+from __future__ import annotations
+
+import math
+from collections.abc import Sequence
+from dataclasses import dataclass
+from datetime import datetime
+from typing import Any
+
+from labinacan.figures.svg import Figure, Panel
+
+from open_familyoffice.costs import CostModel
+from open_familyoffice.evaluation import Estimate, Evaluation
+from open_familyoffice.harness import CAPITAL, buy_and_hold, paper_market, simulate
+from open_familyoffice.metrics import (
+    cvar,
+    max_drawdown,
+    min_track_record,
+    moments,
+    psr,
+    sharpe,
+    sortino,
+)
+
+MIN_RETURNS = 3  # the fewest returns a part needs for its numbers and charts
+RECORD_METRICS = ("dsr", "pbo", "excess after tax", "turnover", "costs")  # shown from a record
+
+
+@dataclass(frozen=True)
+class Part:
+    """One part of the tearsheet: the numbers and the charts of one series.
+
+    Attributes:
+        start: The first period's end time, as an ISO 8601 time.
+        end: The last period's end time.
+        numbers: Each number's label and its text, in the order shown.
+        equity: The SVG of the growth of 1 against the benchmark, on a log scale.
+        underwater: The SVG of the fall from the last peak.
+        years: Each year's returns by month (None where it has none) and the whole year's.
+    """
+
+    start: str
+    end: str
+    numbers: tuple[tuple[str, str], ...]
+    equity: str
+    underwater: str
+    years: tuple[tuple[int, tuple[float | None, ...], float], ...]
+
+
+def _estimate(e: Estimate, places: int = 3) -> str:
+    """An estimate as text, with its standard error where it has one.
+
+    Args:
+        e: The estimate.
+        places: The decimal places.
+
+    Returns:
+        "0.123 ± 0.045", or "0.123".
+    """
+    text = f"{e.value:.{places}f}"
+    return text if e.se is None else f"{text} ± {e.se:.{places}f}"
+
+
+def numbers(returns: Sequence[float]) -> list[tuple[str, str]]:
+    """The risk and return of a series, each from ``metrics``.
+
+    Args:
+        returns: The period returns, at least :data:`MIN_RETURNS`.
+
+    Returns:
+        Each number's label and text. A series with no spread, such as one that stays in
+        cash, has no ratio, so it gets one row that says so.
+    """
+    if max(returns) == min(returns):
+        return [("Every return", f"{returns[0]:.2%}: no spread, so no ratio")]
+    sr = sharpe(returns)
+    rows = [
+        ("Sharpe ratio, per period", _estimate(sr)),
+        ("PSR, against 0", f"{psr(returns):.3f}"),
+        ("Sortino ratio, target 0", _estimate(sortino(returns))),
+        ("Maximum drawdown", f"{max_drawdown(returns):.1%}"),
+        ("CVaR, worst 5% of periods", f"{cvar(returns):.2%}"),
+    ]
+    if sr.value > 0:
+        skew, kurt = moments(returns)
+        needed = min_track_record(sr.value, skew, kurt)
+        rows.append(("Returns needed to tell it from 0 (MinTRL)", f"{math.ceil(needed)}"))
+    return rows
+
+
+def _wealth(returns: Sequence[float]) -> list[float]:
+    """The growth of 1, from 1 before the first period.
+
+    Args:
+        returns: The period returns.
+
+    Returns:
+        One more value than returns.
+    """
+    wealth = [1.0]
+    for r in returns:
+        wealth.append(wealth[-1] * (1 + r))
+    return wealth
+
+
+def equity_chart(title: str, returns: Sequence[float], benchmark: Sequence[float]) -> str:
+    """The growth of 1 against the benchmark, on a log scale, as SVG.
+
+    Args:
+        title: The chart's finding, as its title.
+        returns: The strategy's period returns.
+        benchmark: The benchmark's, on the same periods.
+
+    Returns:
+        The SVG document.
+    """
+    ours, theirs = _wealth(returns), _wealth(benchmark)
+    logs = [math.log10(w) for w in ours + theirs if w > 0]
+    low, high = min(logs), max(logs)
+    span = high - low or 0.01  # pragma: no mutate, equivalent: a flat line sits mid-panel
+    alt = f"{title}. It ends at {ours[-1]:.2f}, and buy-and-hold at {theirs[-1]:.2f}."
+    fig = Figure([title], ["Growth of 1, log scale"], alt)
+    panel = Panel(fig, (60, fig.body_top + 24, 660, 220), (0, len(ours) - 1),
+                  (low - span * 0.05, high + span * 0.05))  # fmt: skip
+    panel.grid_y([low, high], places=2)
+    xs = list(range(len(ours)))
+    panel.curve(xs, [math.log10(max(w, 1e-12)) for w in theirs], "line sneutral")
+    panel.curve(xs, [math.log10(max(w, 1e-12)) for w in ours], "line sc1")
+    fig.legend(fig.body_top + 12, [("fc1", "This unit"), ("fneutral", "Buy-and-hold")])
+    return fig.render()
+
+
+def underwater_chart(returns: Sequence[float]) -> str:
+    """The fall of wealth from its last peak, as SVG.
+
+    Args:
+        returns: The period returns.
+
+    Returns:
+        The SVG document.
+    """
+    wealth = _wealth(returns)
+    falls, peak = [], wealth[0]
+    for w in wealth:
+        peak = max(peak, w)
+        falls.append(w / peak - 1)
+    deepest = min(falls)
+    alt = f"Drawdown over time. The deepest fall from a peak is {-deepest:.1%}."
+    fig = Figure(["Drawdown"], [f"Deepest fall from a peak: {-deepest:.1%}"], alt)
+    panel = Panel(fig, (60, fig.body_top + 10, 660, 120), (0, len(falls) - 1),
+                  (min(deepest, -0.01) * 1.05, 0.0))  # fmt: skip
+    panel.grid_y([deepest, 0.0], places=2)
+    panel.curve(list(range(len(falls))), falls, "line sc2")
+    return fig.render()
+
+
+def years(
+    times: Sequence[str], returns: Sequence[float]
+) -> list[tuple[int, tuple[float | None, ...], float]]:
+    """Each calendar year's compounded returns by month, and for the whole year.
+
+    Args:
+        times: Each period's end time, as ISO 8601.
+        returns: Each period's return.
+
+    Returns:
+        For each year in order: the year, its 12 months (None where none ended), its total.
+    """
+    by_month: dict[tuple[int, int], float] = {}
+    for time, r in zip(times, returns, strict=True):
+        t = datetime.fromisoformat(time)
+        key = (t.year, t.month)
+        by_month[key] = (1 + by_month.get(key, 0.0)) * (1 + r) - 1
+    out = []
+    for year in sorted({y for y, _ in by_month}):
+        months = tuple(by_month.get((year, m)) for m in range(1, 13))
+        total = math.prod(1 + v for v in months if v is not None) - 1
+        out.append((year, months, total))
+    return out
+
+
+def part(title: str, series: Sequence[tuple[str, float, float]],
+         extra: Sequence[tuple[str, str]] = ()) -> Part | None:  # fmt: skip
+    """One part of the tearsheet, or None when it has too few returns to say anything.
+
+    Args:
+        title: The equity chart's title.
+        series: Each period's end time, return and benchmark return, in time order.
+        extra: More numbers to show first, such as the verdict's.
+
+    Returns:
+        The part, or None with fewer than :data:`MIN_RETURNS` returns.
+    """
+    if len(series) < MIN_RETURNS:
+        return None
+    times = [row[0] for row in series]
+    returns = [row[1] for row in series]
+    benchmark = [row[2] for row in series]
+    return Part(times[0], times[-1], (*extra, *numbers(returns)),
+                equity_chart(title, returns, benchmark), underwater_chart(returns),
+                tuple(years(times, returns)))  # fmt: skip
+
+
+def backtest(record: Evaluation | None) -> Part | None:
+    """The backtest part, from the unit's latest evaluation record.
+
+    Args:
+        record: The record, or None when the unit has none.
+
+    Returns:
+        The part, or None when there is no record or it has no series.
+    """
+    if record is None:
+        return None
+    extra = [(f"Record: {name}", _estimate(record.metrics[name]))
+             for name in RECORD_METRICS if name in record.metrics]  # fmt: skip
+    return part("The backtest, net of costs", record.series, extra)
+
+
+def paper(ledger: Sequence[dict[str, Any]], model: CostModel) -> Part | None:
+    """The paper part, from the unit's ledger, replayed through the harness's own loop.
+
+    Args:
+        ledger: The unit's ledger lines (``Store.ledger``).
+        model: The cost model to charge, the same as the backtest's.
+
+    Returns:
+        The part, or None with too few actions or no ticker ever held.
+    """
+    made = paper_market(ledger)
+    if made is None or not made[0].closes:
+        return None
+    m, policy = made
+    run = simulate(m, policy, model, CAPITAL)
+    held = simulate(m, buy_and_hold(sorted(m.closes)), model, CAPITAL)
+    series = [(run.times[i], run.returns[i], held.returns[i]) for i in range(len(run.times))]
+    return part("The paper record, net of costs", series)

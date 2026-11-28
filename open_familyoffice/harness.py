@@ -185,6 +185,38 @@ def benchmark_runs(m: Market, tickers: Sequence[str], model: CostModel,
     return runs
 
 
+def paper_market(ledger: Sequence[dict[str, Any]]) -> tuple[Market, Policy] | None:
+    """A paper ledger's prices as a market, and its targets as a policy to replay (#236).
+
+    The paper record then goes through the same :func:`simulate` as the backtest, so the
+    two differ only by what the strategy did.
+
+    Args:
+        ledger: The unit's ledger lines (``Store.ledger``): ``{"at", "targets", "prices"}``.
+
+    Returns:
+        The market and the policy, or None with fewer than 2 actions.
+
+    Raises:
+        ValueError: An action has a target with no price.
+    """
+    if len(ledger) < 2:
+        return None
+    times = [datetime.fromisoformat(line["at"]) for line in ledger]
+    tickers = sorted({t for line in ledger for t in line["targets"]})
+    closes: dict[str, dict[datetime, float]] = {t: {} for t in tickers}
+    targets = {}
+    for time, line in zip(times, ledger, strict=True):
+        missing = sorted(set(tickers) - set(line["prices"]))
+        if missing:
+            raise ValueError(f"the action at {line['at']} has no price for {', '.join(missing)}")
+        for ticker in tickers:
+            closes[ticker][time] = line["prices"][ticker]
+        targets[time] = line["targets"]
+    m = Market(times, closes, {t: {} for t in tickers}, {t: {} for t in tickers})
+    return m, lambda now, _drifted: dict(targets[now])
+
+
 def buy_and_hold(tickers: Sequence[str]) -> Policy:
     """Equal shares of every ticker at the start, then no trade: the weights drift.
 
@@ -359,8 +391,10 @@ def evaluate(registry: Registry, records: Records, strategy: Strategy, targets: 
     rows = [*others, list(run.returns)]
     case = Case("strategies", strategy.id, at.isoformat(), run.times[0], run.times[-1], rows,
                 len(rows) - 1, variance, held.returns, excess, not oracle.saw_future,
-                seed=settings.seed, lags=min(5, len(run.returns) - 1))  # fmt: skip
-    return _report(judge(case), run, registry, strategy, settings)
+                seed=settings.seed, lags=min(5, len(run.returns) - 1),
+                block=min(5, len(run.returns)))  # fmt: skip
+    series = tuple((run.times[i], run.returns[i], held.returns[i]) for i in range(len(run.times)))
+    return _report(replace(judge(case), series=series), run, registry, strategy, settings)
 
 
 def _excess(run: Run, benchmark: Run, settings: Settings) -> float:

@@ -8,7 +8,7 @@ from datetime import UTC, date, datetime, timedelta
 import pytest
 from click.testing import CliRunner
 
-from open_familyoffice import cli
+from open_familyoffice import cli, verdict
 from open_familyoffice.actions import known_at
 from open_familyoffice.costs import CHECKED, VENUES, CostModel
 from open_familyoffice.harness import (
@@ -359,3 +359,63 @@ def test_the_oracle_counts_a_bar_at_now_as_the_present():
     oracle = Oracle("AAA")
     data = Data(reg, {Source("prices", "AAA"): [Bar(T0.isoformat(), {"Close": 1.0})]})
     assert oracle(data, T0) == {} and not oracle.saw_future
+
+
+def test_the_strategy_sees_the_feed_of_the_settings():
+    reg, s = _registry(["AAA"])
+
+    def blind(_records, _t):  # a feed that shows nothing
+        return []
+
+    def blindfold(data, _now):  # buys only when it sees no bar
+        return {} if data.ticker("AAA") else {"AAA": 1.0}
+
+    lines = _walk(30, seed=1)
+    e = evaluate(reg, {Source("prices", "AAA"): lines}, s, blindfold, AT,
+                 Settings(FREE, feed=blind))  # fmt: skip
+    assert e.metrics["turnover"].value > 0
+
+
+def test_stepm_runs_with_five_lags_or_fewer_on_a_short_run(monkeypatch):
+    seen = []
+    real = verdict.stepm
+
+    def spy(rows, bench, alpha, block, lags, **kwargs):
+        seen.append((block, lags, kwargs["seed"]))
+        return real(rows, bench, alpha, block, lags, **kwargs)
+
+    monkeypatch.setattr(verdict, "stepm", spy)
+    reg, s = _registry(["AAA"])
+    swing = _walk(60, seed=2, vol=0.005, pattern=0.004)
+    evaluate(
+        reg,
+        {Source("prices", "AAA"): swing},
+        s,
+        lambda d, _n: {"AAA": 1.0 if len(d.ticker("AAA")) % 2 else -1.0},
+        AT,
+        Settings(FREE),
+    )
+    evaluate(
+        reg,
+        {Source("prices", "AAA"): swing[:5]},
+        s,
+        lambda d, _n: {"AAA": 1.0 if len(d.ticker("AAA")) % 2 else -1.0},
+        AT,
+        Settings(FREE, seed=7),
+    )
+    assert seen == [(5, 5, 0), (4, 3, 7)]
+
+
+def test_an_evaluation_is_repeatable_and_carries_its_series():
+    reg, s = _registry(["AAA"])
+    swing = _walk(60, seed=2, vol=0.005, pattern=0.004)
+
+    def run():
+        return evaluate(reg, {Source("prices", "AAA"): swing}, s,
+                        lambda d, _n: {"AAA": 1.0 if len(d.ticker("AAA")) % 2 else -1.0}, AT,
+                        Settings(FREE))  # fmt: skip
+
+    first = run()
+    assert first == run()  # StepM's bootstrap has a fixed seed
+    assert len(first.series) == 59 and first.series[0][0] == first.start
+    assert first.series[-1][0] == first.end
