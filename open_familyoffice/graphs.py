@@ -23,6 +23,7 @@ from itertools import combinations
 from open_familyoffice.actions import basis
 from open_familyoffice.fetchers import BACKFILL
 from open_familyoffice.graph import Edge, NoSpread, granger_edges, pcmci_edges
+from open_familyoffice.graph import compare as compare  # re-exported: it lives in graph
 from open_familyoffice.haircut import bh
 from open_familyoffice.store import KNOWN, Store, known_times
 from open_familyoffice.trials import Ledger, Value
@@ -32,6 +33,7 @@ from open_familyoffice.units import Source
 FREQUENCIES = ("quarterly", "monthly", "daily")
 TRANSFORMS = ("log", "diff")  # a log change, or a plain difference
 HORIZON = "daily"  # how often the tick pulls a member
+MIN_YEARS = 10  # the history a member needs to join a joint PCMCI run (#559)
 
 
 @dataclass(frozen=True)
@@ -355,11 +357,47 @@ def _granger(graph: Graph, dates: dict[str, list[date]],
     return edges, skipped
 
 
+Changes = dict[str, list[float | None]]  # each member's changes on one frequency's grid
+
+
+def _window(series: Changes, days: list[date]) -> tuple[Changes, list[date], dict[str, str]]:
+    """A joint run's members and dates: those with :data:`MIN_YEARS`, on the dates they share.
+
+    PCMCI tests each link given the other members' pasts, so a run needs a sample that its
+    members share (#559). A member whose changes span less than :data:`MIN_YEARS` is left out.
+    The rest are cut to the window from the latest first change to the earliest last change.
+
+    Args:
+        series: Each member's changes on the frequency's grid, None where it has none.
+        days: The grid.
+
+    Returns:
+        The members kept, cut to the window, the window's dates, and why each member left out
+        was left out.
+    """
+    spans, out = {}, {}
+    for key, values in series.items():
+        have = [i for i, v in enumerate(values) if v is not None]
+        years = (days[have[-1]] - days[have[0]]).days / 365.25 if have else 0.0
+        if years < MIN_YEARS:
+            out[key] = f"{key} has {years:.1f} years, fewer than {MIN_YEARS} for a joint run"
+        else:
+            spans[key] = (have[0], have[-1])
+    if not spans:
+        return {}, [], out
+    first = max(a for a, _ in spans.values())
+    last = min(b for _, b in spans.values())
+    kept = {k: series[k][first : last + 1] for k in spans}
+    return kept, days[first : last + 1], out
+
+
 def _pcmci(graph: Graph, dates: dict[str, list[date]],
            moved: Moved) -> tuple[list[Edge], list[str]]:  # fmt: skip
     """Each pair's PCMCI edges, from one run at the pair's frequency over every member read at it.
 
-    A member with no spread in the fit is left out of the run, and its pairs are skipped.
+    The run keeps the members with enough history, on the dates they share (:func:`_window`).
+    A member with no spread in the fit is then left out too, and the run goes again. Each
+    member left out has its pairs skipped, with the reason.
 
     Args:
         graph: The graph.
@@ -373,11 +411,15 @@ def _pcmci(graph: Graph, dates: dict[str, list[date]],
     for f in FREQUENCIES:
         pairs = [(a.key, b.key) for a, b in combinations(graph.members, 2)
                  if _slower(a.frequency, b.frequency) == f]  # fmt: skip
-        series = {m.key: moved[m.key, f] for m in graph.members if (m.key, f) in moved}
+        read = {m.key: moved[m.key, f] for m in graph.members if (m.key, f) in moved}
+        series, days, out = _window(read, dates[f])
+        skipped += [f"{a} -> {b}: {out[a] if a in out else out[b]}" for a, b in pairs
+                    if a in out or b in out]  # fmt: skip
+        pairs = [(a, b) for a, b in pairs if a not in out and b not in out]
         while pairs:
             wanted = {p for a, b in pairs for p in ((a, b), (b, a))}
             try:
-                edges += pcmci_edges(series, [d.isoformat() for d in dates[f]], f, wanted)
+                edges += pcmci_edges(series, [d.isoformat() for d in days], f, wanted)
                 break
             except NoSpread as e:  # leave the member out, and run again on the rest
                 skipped += [f"{a} -> {b}: {e}" for a, b in pairs if e.name in (a, b)]
@@ -419,58 +461,3 @@ def save(store: Store, graph: Graph, as_of: datetime, agent: str = "") -> Built:
     Ledger(store.root).add_all(f"graph-{graph.name}", choices, as_of, agent=agent)
     store.save_graph(graph.name, as_of, built.edges)
     return built
-
-
-@dataclass(frozen=True)
-class Comparison:
-    """How two methods' usable edges agree, pair by pair (#428).
-
-    Attributes:
-        both: The (source, target) pairs that both methods find.
-        only_first: The pairs only the first method finds.
-        only_second: The pairs only the second method finds.
-        same_sign: Of ``both``, the pairs whose strongest edges have the same sign.
-        same_lag: Of ``both``, the pairs whose strongest edges have the same lag.
-    """
-
-    both: list[tuple[str, str]]
-    only_first: list[tuple[str, str]]
-    only_second: list[tuple[str, str]]
-    same_sign: list[tuple[str, str]]
-    same_lag: list[tuple[str, str]]
-
-
-def _strongest(edges: Sequence[Edge]) -> dict[tuple[str, str], Edge]:
-    """Each pair's usable edge with the lowest p-value.
-
-    Args:
-        edges: One method's edges.
-
-    Returns:
-        The edge of each pair that has a usable one.
-    """
-    best: dict[tuple[str, str], Edge] = {}
-    for e in edges:
-        if e.usable and ((e.source, e.target) not in best or e.p < best[e.source, e.target].p):
-            best[e.source, e.target] = e
-    return best
-
-
-def compare(first: Sequence[Edge], second: Sequence[Edge]) -> Comparison:
-    """Which pairs two methods find, such as Granger and PCMCI, and whether they agree.
-
-    A pair is found when it has a usable edge (:attr:`graph.Edge.usable`) at any lag. Where both
-    find it, their strongest edges, by p-value, are compared for sign and lag.
-
-    Args:
-        first: One method's edges.
-        second: The other's.
-
-    Returns:
-        The comparison, each list sorted.
-    """
-    a, b = _strongest(first), _strongest(second)
-    both = sorted(set(a) & set(b))
-    return Comparison(both, sorted(set(a) - set(b)), sorted(set(b) - set(a)),
-                      [k for k in both if a[k].sign == b[k].sign],
-                      [k for k in both if a[k].lag == b[k].lag])  # fmt: skip

@@ -7,9 +7,10 @@ import pytest
 from scipy.stats import norm
 
 from open_familyoffice import graph as g
+from open_familyoffice import graphs
 from open_familyoffice.graphs import BUILDERS, Graph, Member, build, compare
 from open_familyoffice.haircut import bh
-from open_familyoffice.store import Bar, Store
+from open_familyoffice.store import KNOWN, Bar, Store
 from open_familyoffice.units import Source
 from tests.test_graph import TIMES, N, edge, led
 from tests.test_graphs import AS_OF, _monthly, _walks
@@ -27,6 +28,12 @@ def chain(seed=0):
 
 def usable(edges):
     return {(e.source, e.target, e.lag) for e in edges if e.usable}
+
+
+@pytest.fixture(autouse=True)
+def short_history(monkeypatch):
+    """These walks span a few years, so let them join a PCMCI run. The rule has its own tests."""
+    monkeypatch.setattr(graphs, "MIN_YEARS", 1)
 
 
 # The links that conditioning removes
@@ -227,3 +234,124 @@ def test_build_refuses_an_unknown_method_and_every_builder_is_a_method(tmp_path)
     with pytest.raises(ValueError, match="method 'lasso' is not one of granger, pcmci"):
         build(Store(tmp_path), Graph("g", ()), AS_OF, "lasso")
     assert set(BUILDERS) <= set(g.METHODS)
+
+
+# The joint run's sample (#559)
+
+
+def _daily(store, name, start, n, seed):
+    """A daily random-walk close from ``start``, for ``n`` weekdays."""
+    rng, days, value, bars = np.random.default_rng(seed), [], 100.0, []
+    d = start
+    while len(days) < n:
+        if d.weekday() < 5:
+            days.append(d)
+        d += timedelta(days=1)
+    for day in days:
+        value *= float(np.exp(rng.normal(0, 0.01)))
+        bars.append(Bar(f"{day.isoformat()}T04:00:00+00:00", {"Close": value}))
+    src = Source("yahoo-finance", name)
+    store.record(src, bars, datetime(2025, 12, 1, tzinfo=UTC))
+    return src
+
+
+def test_a_member_with_too_little_history_is_left_out_and_the_rest_share_one_window(monkeypatch):
+    monkeypatch.setattr(graphs, "MIN_YEARS", 10)
+    days = [date(2000, 1, 1) + timedelta(days=365 * i) for i in range(16)]
+    full = [float(i) for i in range(16)]
+    late = [None] * 2 + [float(i) for i in range(13)] + [None]  # 2002 to 2014
+    short = [None] * 12 + [1.0, 2.0, 3.0, 4.0]  # three years
+    kept, window, out = graphs._window({"a": full, "b": late, "c": short, "d": [None] * 16}, days)
+    assert out == {"c": "c has 3.0 years, fewer than 10 for a joint run",
+                   "d": "d has 0.0 years, fewer than 10 for a joint run"}  # fmt: skip
+    assert window == days[2:15] and kept == {"a": full[2:15], "b": late[2:15]}
+
+
+def test_a_long_member_no_longer_empties_the_others_early_periods(tmp_path):
+    store = Store(tmp_path)
+    s = _walks(store)  # A leads B, from 2023
+    old = _daily(store, "L", date(2013, 1, 2), 3400, seed=8)  # from 2013: the calendar grid
+    built = build(store, Graph("g", (Member(s["A"], "daily"), Member(s["B"], "daily"),
+                                     Member(old, "daily"))), AS_OF, "pcmci")  # fmt: skip
+    lead = next(e for e in built.edges if (e.source[-1], e.target[-1], e.lag) == ("A", "B", 1))
+    assert lead.usable  # each period of the fit has the members' data
+    assert lead.start >= "2023-01-02"  # the window starts where every member has values
+
+
+def test_a_member_that_stopped_before_another_started_has_no_spread_in_the_window(tmp_path):
+    store = Store(tmp_path)
+    a = _daily(store, "A", date(2010, 1, 4), 600, seed=1)
+    b = _daily(store, "B", date(2020, 1, 6), 600, seed=2)
+    built = build(store, Graph("g", (Member(a, "daily"), Member(b, "daily"))), AS_OF, "pcmci")
+    assert built.edges == [] and len(built.skipped) == 1
+    # After its last bar A's changes are 0, so the window from B's start finds it flat.
+    assert built.skipped == ["yahoo-finance/A -> yahoo-finance/B: yahoo-finance/A has no spread"]
+
+
+def test_the_build_says_which_members_have_too_little_history(tmp_path, monkeypatch):
+    monkeypatch.setattr(graphs, "MIN_YEARS", 10)
+    store = Store(tmp_path)
+    s = _walks(store)
+    built = build(store, Graph("g", tuple(Member(s[k], "daily") for k in "AB")), AS_OF, "pcmci")
+    assert built.edges == []
+    assert built.skipped == ["yahoo-finance/A -> yahoo-finance/B: yahoo-finance/A has 3.0 years,"
+                             " fewer than 10 for a joint run"]  # fmt: skip
+
+
+def test_four_years_of_history_meets_a_four_year_rule(monkeypatch):
+    monkeypatch.setattr(graphs, "MIN_YEARS", 4)
+    days = [date(2000, 1, 1) + timedelta(days=i) for i in range(1462)]  # 1,461 days: 4.0 years
+    four, short = [1.0] * 1462, [None] + [1.0] * 1461
+    kept, _, out = graphs._window({"four": four, "short": short}, days)
+    assert list(kept) == ["four"] and out == {
+        "short": "short has 4.0 years, fewer than 4 for a joint run"
+    }
+    assert graphs._window({"short": short}, days) == ({}, [], {"short": out["short"]})
+
+
+def _monthly_named(store, name, first, last):
+    """A FRED-like monthly level from the year ``first`` to ``last``, each public 45 days on."""
+    rng, level, bars = np.random.default_rng(len(name)), 100.0, []
+    for y in range(first[0], last[0] + 1):
+        for m in range(1, 13):
+            if (y, m) < first or (y, m) > last:
+                continue
+            level *= float(np.exp(rng.normal(0, 0.01)))
+            public = datetime(y, m, 1, tzinfo=UTC) + timedelta(days=45)
+            bars.append(
+                Bar(f"{y}-{m:02d}-01T00:00:00+00:00", {"value": level, KNOWN: public.timestamp()})
+            )
+    src = Source("fred", name)
+    store.record(src, bars, datetime(2025, 12, 1, tzinfo=UTC))
+    return src
+
+
+def test_a_member_left_out_keeps_its_reason_when_the_rest_cant_run(tmp_path):
+    store = Store(tmp_path)
+    m1, m2 = (_monthly_named(store, n, (2023, 1), (2025, 10)) for n in ("M1", "M2"))
+    late = _monthly_named(store, "LATE", (2025, 9), (2025, 10))
+    built = build(store, Graph("g", (Member(m1, "monthly"), Member(late, "monthly"),
+                                     Member(m2, "monthly"))), AS_OF, "pcmci")  # fmt: skip
+    assert built.edges == []
+    assert built.skipped[:2] == [
+        "fred/M1 -> fred/LATE: fred/LATE has 0.2 years, fewer than 1 for a joint run",
+        "fred/LATE -> fred/M2: fred/LATE has 0.2 years, fewer than 1 for a joint run"]  # fmt: skip
+    assert len(built.skipped) == 3 and " -> fred/M2: each period has " in built.skipped[2]
+
+
+def test_only_the_pairs_of_a_member_left_out_are_skipped(tmp_path, monkeypatch):
+    monkeypatch.setattr(graphs, "MIN_YEARS", 10)
+    store = Store(tmp_path)
+    old = _daily(store, "L", date(2013, 1, 2), 3400, seed=8)
+    flat = Source("yahoo-finance", "F")
+    days = [date(2013, 1, 2) + timedelta(days=i) for i in range(4800)]
+    bars = [Bar(f"{d.isoformat()}T04:00:00+00:00", {"Close": 5.0}) for d in days if d.weekday() < 5]
+    store.record(flat, bars, datetime(2025, 12, 1, tzinfo=UTC))
+    s = _walks(store)
+    built = build(store, Graph("g", (Member(old, "daily"), Member(s["A"], "daily"),
+                                     Member(flat, "daily"))), AS_OF, "pcmci")  # fmt: skip
+    short = "yahoo-finance/A has 3.0 years, fewer than 10 for a joint run"
+    assert built.skipped == [
+        f"yahoo-finance/L -> yahoo-finance/A: {short}",
+        f"yahoo-finance/A -> yahoo-finance/F: {short}",
+        "yahoo-finance/L -> yahoo-finance/F: yahoo-finance/F has no spread"]  # fmt: skip
