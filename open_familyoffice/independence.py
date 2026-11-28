@@ -10,6 +10,15 @@ too strict. Each estimate here reads the trials' returns on shared times (``Ledg
 - :func:`above_noise`: the eigenvalues of the correlation matrix above the Marchenko–Pastur edge.
 
 None is calibrated yet (#5, Phase 2), so report them side by side.
+
+**They count common factors, not independent bets** (#325). Trials that share a benchmark
+but take independent active bets have one common factor, the benchmark. The calibration
+(#307, ``papers/evaluator-calibration/``) tested such trials. :func:`above_noise` gave a
+median of 1 on their returns and 0 on their active returns. :func:`clustered` gave 2. Each
+count, put into the DSR in place of N, raised false candidates to as much as 78.7%, against
+38.4% with N.
+A search over N independent active bets is still N trials. So don't pass these counts as the
+DSR's N. Use :func:`dsr_trials`, which reads the active returns and gives M for pure noise.
 """
 
 from __future__ import annotations
@@ -80,7 +89,8 @@ def interpolated(rows: Sequence[Sequence[float]]) -> float:
         rows: The trials' returns on shared times, one row per trial.
 
     Returns:
-        N̂. It is M when the trials are uncorrelated, and 1 when they are identical.
+        N̂. It is M when the trials are uncorrelated, and 1 when they are identical. It counts
+        common factors, so it is not the DSR's N (:func:`dsr_trials`).
     """
     c = correlations(rows)
     m = len(c)
@@ -152,11 +162,28 @@ def above_noise(rows: Sequence[Sequence[float]]) -> int:
         rows: The trials' returns on shared times, one row per trial.
 
     Returns:
-        The count, at least 1 when the trials share any common move.
+        The count, at least 1 when the trials share any common move, and 0 when they are pure
+        noise. It counts common factors, so it is not the DSR's N (:func:`dsr_trials`).
     """
     m, t = _shape(rows)
     edge, values = noise_edge(m, t), eigenvalues(correlations(rows))
     return sum(v > edge for v in values)  # pragma: no mutate, equivalent: a tie has measure 0
+
+
+def dsr_trials(active_rows: Sequence[Sequence[float]]) -> int:
+    """The number of trials for the DSR's N, from the trials' active returns.
+
+    The count is :func:`above_noise` on the active returns. A count of 0 means that the active
+    returns are all noise, so the trials are independent bets, and N is M.
+
+    Args:
+        active_rows: Each trial's return less its benchmark's, on shared times, one row each.
+
+    Returns:
+        N, from 1 to M.
+    """
+    count = above_noise(active_rows)
+    return count if count > 0 else len(active_rows)
 
 
 def noise_edge(m: int, t: int) -> float:
@@ -252,7 +279,8 @@ def clustered(
 
     Returns:
         Each trial's cluster, numbered from 0 in the order of the trials' first appearance.
-        The number of clusters, K, is ``max(labels) + 1``.
+        The number of clusters, K, is ``max(labels) + 1``. K counts common factors, so it is
+        not the DSR's N (:func:`dsr_trials`).
 
     Raises:
         ValueError: There are fewer than 3 trials, or ``max_k`` or ``restarts`` is out of range.
@@ -266,7 +294,7 @@ def clustered(
         raise ValueError(f"restarts {restarts} is below 1")
     points = _distances(c)
     rng = random.Random(seed)
-    best, best_q = [0] * m, -math.inf
+    best, best_q = [0] * m, -math.inf  # pragma: no mutate, equivalent: relabelled from 0 below
     for k in range(2, max_k + 1):
         for _ in range(restarts):
             labels = _kmeans(points, k, rng, steps=100)
