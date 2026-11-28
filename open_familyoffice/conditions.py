@@ -115,7 +115,7 @@ def filtered(fit: Fit, rows: Sequence[Sequence[float]]) -> np.ndarray:
     Returns:
         One row per period, one column per condition, each row summing to 1.
     """
-    b, _ = _scaled(fit, np.asarray(rows, dtype=float))
+    b, _ = _scaled(fit, np.asarray(rows, dtype=float))  # pragma: no mutate, equivalent: cast
     if fit.transitions is None:
         p: np.ndarray = fit.weights * b
         posterior: np.ndarray = p / p.sum(axis=1, keepdims=True)
@@ -170,7 +170,7 @@ def _maximise(fit: Fit, x: np.ndarray, gamma: np.ndarray, moves: np.ndarray | No
     """
     mass = gamma.sum(axis=0)
     used = mass > 1e-9
-    safe = np.where(used, mass, 1.0)[:, None]
+    safe = np.where(used, mass, 1.0)[:, None]  # pragma: no mutate, equivalent: unused is kept
     means = np.where(used[:, None], gamma.T @ x / safe, fit.means)
     spread = gamma.T @ x**2 / safe - means**2
     variances = np.maximum(np.where(used[:, None], spread, fit.variances), floor)

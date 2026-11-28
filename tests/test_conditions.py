@@ -123,6 +123,12 @@ def test_the_conditions_are_sorted_by_their_relative_variance():
     assert scaled.means.tolist() == [[1.0, 2.0], [3.0, 4.0]]
 
 
+def test_turbulence_is_measured_from_each_factor_s_own_mean():
+    x = np.array([[0.0, 100.0], [10.0, 100.1], [0.1, 99.9], [-9.0, 100.0]])
+    first = conditions._start(x, 2, False, np.array([1e-6, 1e-6]))
+    assert first.means[0].tolist() == pytest.approx([-4.5, 100.0])  # periods 0 and 3
+
+
 def test_the_first_model_splits_the_periods_by_turbulence():
     x = np.array([[0.0], [10.0], [0.1], [-9.0]])
     first = conditions._start(x, 2, True, np.array([1e-6]))
@@ -152,17 +158,56 @@ def test_labels_follow_the_planted_conditions_out_of_sample():
 
 
 def test_labels_refit_on_the_periods_before_each_refit_only(monkeypatch):
-    seen = []
+    seen, models = [], []
     real = conditions.fit
 
     def spy(rows, k, memory, start=None):
-        seen.append(len(rows))
-        return real(rows, k, memory, start)
+        seen.append((len(rows), start))
+        models.append(real(rows, k, memory, start))
+        return models[-1]
 
     monkeypatch.setattr(conditions, "fit", spy)
     rows, _ = _two_regimes(130)
     labels(rows, False, k=2, first=50, step=30)
-    assert seen == [50, 80, 110]
+    assert [n for n, _ in seen] == [50, 80, 110]
+    # The first fit starts afresh, and each refit from the last fit.
+    assert [start for _, start in seen] == [None, models[0], models[1]]
+
+
+def _path_sums(model, x):
+    """The likelihood and the expected transitions, by summing over every path of states."""
+    from itertools import product
+
+    k, n = len(model.weights), len(x)
+    density = np.exp(conditions._log_densities(model, x))
+    total, moves = 0.0, np.zeros((k, k))
+    for path in product(range(k), repeat=n):
+        p = model.weights[path[0]] * density[0, path[0]]
+        for t in range(1, n):
+            p *= model.transitions[path[t - 1], path[t]] * density[t, path[t]]
+        total += p
+        for t in range(n - 1):
+            moves[path[t], path[t + 1]] += p
+    return total, moves / total
+
+
+def test_the_e_step_matches_a_sum_over_every_path():
+    model = Fit(np.array([0.6, 0.4]), np.array([[0.8, 0.2], [0.3, 0.7]]),
+                np.array([[0.0], [3.0]]), np.array([[1.0], [2.0]]))  # fmt: skip
+    x = np.array([[0.1], [2.5], [3.4], [-0.4], [0.2]])
+    likelihood, expected = _path_sums(model, x)
+    _gamma, moves, loglik = conditions._expect(model, x)
+    assert loglik == pytest.approx(np.log(likelihood))
+    assert moves == pytest.approx(expected)
+
+
+def test_the_mixture_s_log_likelihood_is_the_sum_of_each_period_s():
+    model = Fit(np.array([0.3, 0.7]), None, np.array([[0.0], [3.0]]), np.array([[1.0], [2.0]]))
+    x = np.array([[0.1], [2.5], [30.0]])
+    density = np.exp(conditions._log_densities(model, x))
+    _gamma, moves, loglik = conditions._expect(model, x)
+    assert moves is None
+    assert loglik == pytest.approx(np.log(density @ model.weights).sum())
 
 
 def test_labels_refuse_a_bad_step_or_first():

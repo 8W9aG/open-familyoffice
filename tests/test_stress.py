@@ -213,6 +213,11 @@ def test_by_condition_reports_each_condition_with_a_period():
     assert not any(key.startswith("mixture condition 3 of 3") for key in out)
 
 
+def test_by_condition_refuses_labels_that_dont_match_the_returns():
+    with pytest.raises(ValueError):
+        by_condition([0.01, 0.02], [0], "mixture", 2)
+
+
 def test_by_condition_leaves_out_a_sortino_ratio_with_no_loss():
     out = by_condition([0.01, 0.02], [0, 0], "Markov", 2)
     assert "Markov condition 1 of 2: Sortino" not in out
