@@ -9,11 +9,13 @@ that.
 
 from __future__ import annotations
 
+import io
 import json
 import math
 import os
 import urllib.parse
 import urllib.request
+import zipfile
 from collections.abc import Callable
 from datetime import UTC, date, datetime, timedelta
 from typing import TYPE_CHECKING, Any
@@ -41,10 +43,21 @@ EDGAR_URL = "https://data.sec.gov/submissions/CIK{cik:010d}.json"
 EDGAR_FORMS = ("25", "25-NSE", "15-12B", "15-12G", "15-15D")  # delisting, deregistration
 EDGAR_ITEMS = ("2.01", "3.01", "5.01")  # acquisition completed, delisting notice, control change
 NAME_CHANGE = "name change"  # the field of a former name's end
+# The Kenneth R. French Data Library's daily factor files (#330). A symbol is "<file>.<column>",
+# such as "ff5.SMB", because the three- and five-factor files each have their own SMB and HML.
+FRENCH_URL = "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/"
+FRENCH_FILES = {
+    "ff3": "F-F_Research_Data_Factors_daily_CSV.zip",  # Mkt-RF, SMB, HML, RF, from 1926
+    "ff5": "F-F_Research_Data_5_Factors_2x3_daily_CSV.zip",  # adds RMW and CMA, from 1963
+    "mom": "F-F_Momentum_Factor_daily_CSV.zip",  # Mom, from 1926
+}
+FRENCH_MISSING = (-99.99, -999.0)  # the library's marks of a missing value, in percent
 # How long after its own time a back-filled value of each dataset was public (#302). A Yahoo
 # daily bar is stamped at midnight in New York, and its close is out by that evening. FRED has
 # each vintage's own release time, and EDGAR's events are stamped when they were accepted.
-BACKFILL = {"yahoo-finance": timedelta(days=1)}
+# French's files come out monthly. The September 2026 files came out on 26 October, about 56
+# days after that month's first day, so 70 days leaves a margin.
+BACKFILL = {"yahoo-finance": timedelta(days=1), "french-library": timedelta(days=70)}
 # Yahoo's event fields. A bar keeps one only when it is not 0, that is, on an ex-date (#272).
 YAHOO_ACTIONS = ("Dividends", "Stock Splits")
 
@@ -262,6 +275,74 @@ def edgar_events(submissions: dict[str, Any], start: str | None) -> list[Bar]:
             if first is None or datetime.fromisoformat(time).date() >= first]  # fmt: skip
 
 
+def french(symbol: str, horizon: str, last: str | None) -> list[Bar]:
+    """Pull one daily factor from the Kenneth R. French Data Library (#330).
+
+    The library rebuilds the whole history each month, so each pull reads the whole file.
+    :meth:`open_familyoffice.store.Store.record` keeps only the values that changed, so a
+    revision becomes a new line.
+
+    Args:
+        symbol: The file and the column, such as "ff5.SMB" (:data:`FRENCH_FILES`).
+        horizon: Unused: the files are daily.
+        last: Unused: every pull reads the whole history.
+
+    Returns:
+        The bars, one per day, each with the field "value" (:func:`french_bars`).
+
+    Raises:
+        ValueError: The symbol's file is not one of :data:`FRENCH_FILES`.
+    """
+    del horizon, last  # the files are daily, and every pull reads the whole history
+    name, _, column = symbol.partition(".")
+    if name not in FRENCH_FILES:
+        raise ValueError(f"{symbol}: the file must be one of {', '.join(FRENCH_FILES)}")
+    url = FRENCH_URL + FRENCH_FILES[name]
+    with urllib.request.urlopen(url, timeout=60) as response:  # noqa: S310 (a fixed https URL)
+        archive = zipfile.ZipFile(io.BytesIO(response.read()))
+    raw = archive.read(archive.namelist()[0])
+    text = raw.decode("latin-1")  # pragma: no mutate, equivalent: a codec's name ignores case
+    return french_bars(text, column)
+
+
+def french_bars(text: str, column: str) -> list[Bar]:
+    """One column of a French daily file, as bars.
+
+    The file has notes, then a header line that starts with a comma, then one row per day
+    as "YYYYMMDD, value, ...", in percent. A blank line and a copyright line end it.
+
+    Args:
+        text: The file's text.
+        column: The column's name in the header line, such as "Mkt-RF".
+
+    Returns:
+        The bars, one per day at 00:00 UTC, each with the field "value" as a fraction, so
+        0.09 percent is 0.0009. A value in :data:`FRENCH_MISSING` is left out.
+
+    Raises:
+        ValueError: The file has no header line, or the column is not in it.
+    """
+    lines = text.splitlines()
+    header = next((i for i, line in enumerate(lines) if line.startswith(",")), None)
+    if header is None:
+        raise ValueError("no header line: a French file's starts with a comma")
+    names = [name.strip() for name in lines[header].split(",")[1:]]
+    if column not in names:
+        raise ValueError(f"no column {column!r}: the file has {', '.join(names)}")
+    index = names.index(column) + 1
+    bars = []
+    for line in lines[header + 1 :]:
+        cells = [cell.strip() for cell in line.split(",")]
+        day = cells[0]
+        if not day.isdigit():
+            break  # the blank line before the copyright
+        value = float(cells[index])
+        if value not in FRENCH_MISSING:
+            bars.append(Bar(f"{day[:4]}-{day[4:6]}-{day[6:]}T00:00:00+00:00",
+                            {"value": value / 100}))  # fmt: skip
+    return bars
+
+
 def _utc_text(stamp: str) -> str:
     """An EDGAR time, such as "2022-11-08T16:31:03.000Z", in this store's UTC form.
 
@@ -281,4 +362,5 @@ FETCHERS: dict[str, Fetcher] = {
     "yahoo-finance": yahoo,
     "fred": fred,
     "sec-edgar": sec_edgar,
+    "french-library": french,
 }
