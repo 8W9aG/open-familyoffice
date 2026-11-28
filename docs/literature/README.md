@@ -87,6 +87,12 @@ The statuses:
 | --- | --- | --- |
 | [Crypto Wash Trading](crypto-wash-trading.md) (Cong, Li, Tang & Yang, 2023) | planned | About 70% of the volume that unregulated crypto exchanges reported in 2019 was wash trading, and their prices moved with it. #6 and #9 use it for crypto data and costs. |
 
+## Data sources and point-in-time data
+
+| Page | Status | Why |
+| --- | --- | --- |
+| [The FRED API, and Reading FRED Point in Time](fred-api-point-in-time.md) (Federal Reserve Bank of St. Louis, read 2026) | used | The API returns today's vintage by default. Its real-time parameters give each value as known on a past date. The tick's fetcher reads the latest revision and dates it by period, which #295 fixes. |
+
 ## Trading costs and tax
 
 | Page | Status | Why |
