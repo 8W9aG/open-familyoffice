@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 464" width="760" height="464" role="img">
+<title>Horizontal bar chart. For the 12 members with the most usable pairs, the number of members each predicts and the number that predict it.</title>
+<style>:root{--surface:#fcfcfb;--ink:#0b0b0b;--ink2:#52514e;--muted:#6b6a66;--neutral:#8a8985;--wash:#d9d8d2;--grid:#e8e7e2;--axis:#bdbcb5;--c1:#2a78d6;--c2:#eb6834;--c3:#1baf7a}@media (prefers-color-scheme: dark){:root{--surface:#1a1a19;--ink:#f0efec;--ink2:#c3c2b7;--muted:#a3a299;--neutral:#8f8e86;--wash:#3f3f3b;--grid:#2c2c2a;--axis:#55554f;--c1:#3987e5;--c2:#d95926;--c3:#199e70}}
+.bg{fill:var(--surface)}
+text{font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;fill:var(--ink2);font-size:12px}
+.title{fill:var(--ink);font-size:17px;font-weight:600}
+.sub{font-size:13px}
+.head{fill:var(--ink);font-size:13px;font-weight:600}
+.ink{fill:var(--ink)}
+.small{fill:var(--muted);font-size:11px}
+.grid{stroke:var(--grid);stroke-width:1}
+.axis{stroke:var(--axis);stroke-width:1}
+.dip{stroke:var(--neutral);stroke-width:1}
+.curve{fill:none;stroke:var(--ink);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.line{fill:none;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.range{stroke-width:2;stroke-linecap:round}
+.ring{stroke:var(--surface);stroke-width:2}
+.open{fill:var(--surface);stroke-width:2}
+.soft{opacity:.25}
+.ridge path{vector-effect:non-scaling-stroke}
+@media (prefers-reduced-motion: reduce){*{animation:none!important}}
+.bg2{fill:var(--surface)}
+.mesh{fill:none;stroke:var(--surface);stroke-width:.7;stroke-opacity:.8}
+.contour{stroke:var(--ink);stroke-width:2;stroke-linecap:round}
+.dipfloor{stroke:var(--ink);stroke-width:1.4;stroke-opacity:.75}
+.fc1{fill:var(--c1)}.fc2{fill:var(--c2)}.fc3{fill:var(--c3)}
+.fneutral{fill:var(--neutral)}.fwash{fill:var(--wash)}
+.sc1{stroke:var(--c1)}.sc2{stroke:var(--c2)}.sc3{stroke:var(--c3)}
+.sneutral{stroke:var(--neutral)}.swash{stroke:var(--wash)}
+</style>
+<rect class="bg" width="760" height="464" rx="10"/>
+<text x="20.0" y="30.0" class="title">DTWEXBGS is the most predicted member, by 18 others</text>
+<text x="20.0" y="50.0" class="sub">The 12 members with the most usable pairs: how many members each one predicts</text>
+<text x="20.0" y="68.0" class="sub">(out) and how many predict it (in)</text>
+<path class="grid" d="M150.0 112.0L150.0 376.0"/>
+<text x="150.0" y="391.0" class="small" text-anchor="middle">0</text>
+<path class="grid" d="M297.4 112.0L297.4 376.0"/>
+<text x="297.4" y="391.0" class="small" text-anchor="middle">5</text>
+<path class="grid" d="M444.7 112.0L444.7 376.0"/>
+<text x="444.7" y="391.0" class="small" text-anchor="middle">10</text>
+<path class="grid" d="M592.1 112.0L592.1 376.0"/>
+<text x="592.1" y="391.0" class="small" text-anchor="middle">15</text>
+<text x="142.0" y="126.0" class="small" text-anchor="end">DTWEXBGS</text>
+<rect class="fc1" x="150.0" y="115.0" width="88.4" height="7.0" rx="1.5"/>
+<rect class="fc2" x="150.0" y="123.0" width="530.5" height="7.0" rx="1.5"/>
+<text x="142.0" y="148.0" class="small" text-anchor="end">EURUSD=X</text>
+<rect class="fc1" x="150.0" y="137.0" width="147.4" height="7.0" rx="1.5"/>
+<rect class="fc2" x="150.0" y="145.0" width="324.2" height="7.0" rx="1.5"/>
+<text x="142.0" y="170.0" class="small" text-anchor="end">SI=F</text>
+<rect class="fc1" x="150.0" y="159.0" width="117.9" height="7.0" rx="1.5"/>
+<rect class="fc2" x="150.0" y="167.0" width="324.2" height="7.0" rx="1.5"/>
+<text x="142.0" y="192.0" class="small" text-anchor="end">SMH</text>
+<rect class="fc1" x="150.0" y="181.0" width="324.2" height="7.0" rx="1.5"/>
+<rect class="fc2" x="150.0" y="189.0" width="117.9" height="7.0" rx="1.5"/>
+<text x="142.0" y="214.0" class="small" text-anchor="end">INDPRO</text>
+<rect class="fc1" x="150.0" y="203.0" width="206.3" height="7.0" rx="1.5"/>
+<rect class="fc2" x="150.0" y="211.0" width="206.3" height="7.0" rx="1.5"/>
+<text x="142.0" y="236.0" class="small" text-anchor="end">CL=F</text>
+<rect class="fc1" x="150.0" y="225.0" width="206.3" height="7.0" rx="1.5"/>
+<rect class="fc2" x="150.0" y="233.0" width="206.3" height="7.0" rx="1.5"/>
+<text x="142.0" y="258.0" class="small" text-anchor="end">GC=F</text>
+<rect class="fc1" x="150.0" y="247.0" width="147.4" height="7.0" rx="1.5"/>
+<rect class="fc2" x="150.0" y="255.0" width="265.3" height="7.0" rx="1.5"/>
+<text x="142.0" y="280.0" class="small" text-anchor="end">HG=F</text>
+<rect class="fc1" x="150.0" y="269.0" width="147.4" height="7.0" rx="1.5"/>
+<rect class="fc2" x="150.0" y="277.0" width="265.3" height="7.0" rx="1.5"/>
+<text x="142.0" y="302.0" class="small" text-anchor="end">CPIAUCSL</text>
+<rect class="fc1" x="150.0" y="291.0" width="58.9" height="7.0" rx="1.5"/>
+<rect class="fc2" x="150.0" y="299.0" width="324.2" height="7.0" rx="1.5"/>
+<text x="142.0" y="324.0" class="small" text-anchor="end">DCOILWTICO</text>
+<rect class="fc1" x="150.0" y="313.0" width="176.8" height="7.0" rx="1.5"/>
+<rect class="fc2" x="150.0" y="321.0" width="206.3" height="7.0" rx="1.5"/>
+<text x="142.0" y="346.0" class="small" text-anchor="end">T10YIE</text>
+<rect class="fc1" x="150.0" y="335.0" width="88.4" height="7.0" rx="1.5"/>
+<rect class="fc2" x="150.0" y="343.0" width="294.7" height="7.0" rx="1.5"/>
+<text x="142.0" y="368.0" class="small" text-anchor="end">EEM</text>
+<rect class="fc1" x="150.0" y="357.0" width="324.2" height="7.0" rx="1.5"/>
+<rect class="fc2" x="150.0" y="365.0" width="58.9" height="7.0" rx="1.5"/>
+<text x="430.0" y="407.0" class="small" text-anchor="middle">members</text>
+<circle class="fc1" cx="25.0" cy="428.0" r="5"/>
+<text x="35.0" y="432.0">predicts (out)</text>
+<circle class="fc2" cx="143.4" cy="428.0" r="5"/>
+<text x="153.4" y="432.0">predicted by (in)</text>
+</svg>
