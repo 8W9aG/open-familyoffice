@@ -12,6 +12,7 @@ The statuses:
 
 | Page | Status | Why |
 | --- | --- | --- |
+| [An Introduction to Mathematical Finance with Applications](mathematical-finance-petters-dong.md) (Petters & Dong, 2016) | planned | A textbook map. It defines the Sharpe ratio, beta and alpha on excess returns, and the repo has no risk-free rate, so #461 would add the T-bill rate. Its S&P daily returns have an excess kurtosis of about 28. |
 | [The Black Swan](black-swan.md) (Taleb, 2007) | planned | Market moves have a tail exponent "3 (or lower)", so the kurtosis behind PSR, DSR and the Sortino error may not exist. #455 would estimate the exponent and warn. Silent evidence is the ledger and the survivorship flag. |
 | [Skin in the Game](skin-in-the-game.md) (Taleb, 2018) | planned | One account earns the time average, not the average across accounts, so the metrics need the growth rate (#451). Ruin goes with #445. A proposer's stake shows commitment, not skill: the ledger and the paper trade are the penalty. |
 | [Antifragile](antifragile.md) (Taleb, 2012) | planned | Fragility is harm that accelerates with the shock. Taleb and Douady's test reruns a stress a step smaller and larger, which the stress report could do on scaled prices (#448). The barbell and Lindy have no evidence in markets. |
