@@ -82,6 +82,9 @@ _.two_day  # unused function (open_familyoffice/spreads.py): one pair's estimate
 # The Sharpe difference test (#238): the harness (#87) and the verdict (#12) will call them.
 _.bootstrap_test  # unused function (open_familyoffice/sharpe_test.py)
 _.calibrate_block  # unused function (open_familyoffice/sharpe_test.py)
+# The verdict (#12): the harness (#87) will call it.
+_.judge  # unused function (open_familyoffice/verdict.py)
+_.PROTOCOL_VERSION  # unused variable (open_familyoffice/verdict.py): scripts/changelog.py reads its line
 # The dataset and venue flags (#231): the templates show them, and the harness (#87) will read them.
 _.survivorship  # unused variable (open_familyoffice/units.py)
 _.regulated  # unused variable (open_familyoffice/units.py)
