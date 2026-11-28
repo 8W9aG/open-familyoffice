@@ -1,7 +1,7 @@
 """The tax regimes (#9): matching, holding periods, losses, wash sales, bets and contracts."""
 
 import math
-from datetime import date
+from datetime import UTC, date, datetime
 
 import pytest
 
@@ -20,7 +20,16 @@ from open_familyoffice.matching import (
     first_in,
     uk_matching,
 )
-from open_familyoffice.tax import REGIMES, Profile, _twelve_months, after_tax
+from open_familyoffice.tax import (
+    REGIMES,
+    WITHHELD_CURRENCY,
+    WITHHOLDING,
+    WITHHOLDING_SOURCE,
+    Profile,
+    _twelve_months,
+    after_tax,
+    net_dividends,
+)
 
 D = date
 
@@ -455,3 +464,31 @@ def test_uk_a_buy_on_the_30th_day_after_still_matches():
 def test_the_uk_error_names_the_units_sold():
     with pytest.raises(ValueError, match="a sell of 2 X exceeds"):
         uk_matching([buy(D(2026, 1, 1), 1, 1.0), sell(D(2026, 1, 2), 2, 1.0)])
+
+
+T = datetime(2026, 3, 2, tzinfo=UTC)
+
+
+RATES = [("uk", 0.85), ("us", 1.0), ("au", 0.85), ("nz", 0.85), ("ae", 0.70)]
+
+
+@pytest.mark.parametrize(("regime", "kept"), RATES)
+def test_us_dividends_are_net_of_each_regimes_withholding(regime, kept):
+    net = net_dividends({"AAA": {T: 2.0}, "EUR": {T: 3.0}}, {"AAA": "USD", "EUR": "EUR"}, regime)
+    assert net == {"AAA": {T: pytest.approx(2.0 * kept)}, "EUR": {T: 3.0}}  # EUR stays gross
+
+
+def test_the_withholding_rates_are_the_irs_treaty_tables():
+    assert WITHHOLDING == {"uk": 0.15, "us": 0.0, "au": 0.15, "nz": 0.15, "ae": 0.30}
+    assert set(WITHHOLDING) == set(REGIMES)
+    assert WITHHOLDING_SOURCE == "https://www.irs.gov/pub/irs-lbi/tax-treaty-table-1.pdf"
+    assert WITHHELD_CURRENCY == "USD"
+
+
+def test_an_unknown_regime_has_no_withholding():
+    with pytest.raises(ValueError, match=r"^no withholding for regime 'xx': one of \['ae', "):
+        net_dividends({}, {}, "xx")
+
+
+def test_each_regime_cites_the_withholding_table():
+    assert all(r.sources[-1] == WITHHOLDING_SOURCE for r in REGIMES.values())

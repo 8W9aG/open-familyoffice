@@ -8,3 +8,5 @@ sources:
     symbol: AAPL
   - dataset: sec-edgar
     symbol: "320193"
+  - dataset: alpha-vantage
+    symbol: AAPL

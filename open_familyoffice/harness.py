@@ -37,7 +37,7 @@ from open_familyoffice.spreads import lagged, monthly
 from open_familyoffice.store import Bar
 from open_familyoffice.strategies import Data, Targets, checked
 from open_familyoffice.stress import report
-from open_familyoffice.tax import after_tax
+from open_familyoffice.tax import after_tax, net_dividends
 from open_familyoffice.units import Registry, Source, Strategy
 from open_familyoffice.verdict import Case, judge
 
@@ -416,8 +416,9 @@ def evaluate(registry: Registry, records: Records, strategy: Strategy, targets: 
     firsts = {t: registry.tickers[t].sources[0] for t in tickers}
     delays = {t: BACKFILL.get(src.dataset) for t, src in firsts.items()}
     m = market({t: records[src] for t, src in firsts.items()}, at, delays)
-    model, capital = settings.venue, settings.capital
-    feed = settings.feed
+    money = {t: registry.tickers[t].currency for t in tickers}
+    m = replace(m, dividends=net_dividends(m.dividends, money, settings.regime))
+    model, capital, feed = settings.venue, settings.capital, settings.feed
     run = simulate(m, strategy_policy(registry, strategy, records, targets, feed), model, capital)
     # The benchmarks, on the same times and costs. StepM takes buy-and-hold.
     benchmarks = benchmark_runs(m, tickers, model, capital)

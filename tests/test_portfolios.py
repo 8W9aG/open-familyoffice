@@ -6,9 +6,9 @@ from datetime import datetime, timedelta
 import pytest
 from click.testing import CliRunner
 
-from open_familyoffice import cli
+from open_familyoffice import cli, verdict
 from open_familyoffice.actions import known_at
-from open_familyoffice.harness import Settings, market, simulate
+from open_familyoffice.harness import Settings, benchmark_runs, market, simulate
 from open_familyoffice.portfolios import combined, contributions, evaluate_portfolio, weight
 from open_familyoffice.store import Bar, Store
 from open_familyoffice.units import Dataset, Holding, Portfolio, Registry, Source, Strategy, Ticker
@@ -187,3 +187,46 @@ def test_a_stress_series_is_read_as_known_at_the_evaluation():
     e = evaluate_portfolio(reg, records, p, TARGETS, AT,
                            Settings(FREE, factor=Source("prices", "BBB")))  # fmt: skip
     assert "stress factor share" in e.metrics
+
+
+def test_a_portfolios_us_dividends_are_net_of_withholding():
+    reg, p, records = _world()
+    records[Source("prices", "AAA")][60]["values"]["Dividends"] = 2.0
+    net = evaluate_portfolio(reg, records, p, TARGETS, AT, Settings(FREE, regime="ae"))
+    gross = evaluate_portfolio(reg, records, p, TARGETS, AT, Settings(FREE, regime="us"))
+    assert sum(r for _t, r, _b in net.series) < sum(r for _t, r, _b in gross.series)
+
+
+def test_stepm_gets_the_settings_seed(monkeypatch):
+    seen = []
+
+    def fake(*args, seed, **kwargs):
+        seen.append(seed)
+        return []
+
+    monkeypatch.setattr(verdict, "stepm", fake)
+    reg, p, records = _world()
+    evaluate_portfolio(reg, records, p, TARGETS, AT, Settings(FREE, seed=7))
+    assert seen == [7]
+
+
+def test_the_series_benchmark_is_buy_and_hold():
+    reg, p, records = _world()
+    e = evaluate_portfolio(reg, records, p, TARGETS, AT, Settings(FREE))
+    m = market({t: records[Source("prices", t)] for t in ("AAA", "BBB")}, AT)
+    held = benchmark_runs(m, ["AAA", "BBB"], FREE, Settings(FREE).capital)[0]
+    assert [b for _t, _r, b in e.series] == pytest.approx(list(held.returns))
+
+
+def test_the_portfolios_run_reads_through_the_settings_feed():
+    reg, p, records = _world()
+
+    def leaky(lines, _t, _delay):  # every bar, the future too
+        return [Bar(b.time.isoformat(), b.values) for b in known_at(lines, AT)]
+
+    def peek(data, _now):  # long only when it sees the whole series
+        return {"AAA": 1.0 if len(data.ticker("AAA")) == 120 else 0.0}
+
+    targets = {"a": peek, "b": lambda _d, _n: {}}
+    e = evaluate_portfolio(reg, records, p, targets, AT, Settings(FREE, feed=leaky))
+    assert any(r != 0 for _t, r, _b in e.series)
