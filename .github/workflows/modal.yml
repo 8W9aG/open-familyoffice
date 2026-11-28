@@ -48,19 +48,18 @@ jobs:
     name: Deploy the hourly tick
     runs-on: ubuntu-latest
     timeout-minutes: 30
-    env:
-      GH_TOKEN: ${{ github.token }}
-      MODAL_TOKEN_ID: ${{ secrets.MODAL_TOKEN_ID }}
-      MODAL_TOKEN_SECRET: ${{ secrets.MODAL_TOKEN_SECRET }}
+    # The Modal token is in only the steps that call Modal, not in the job's env (#465).
     steps:
       - name: Decide whether to deploy
         id: check
         env:
+          GH_TOKEN: ${{ github.token }}
+          HAS_MODAL: ${{ secrets.MODAL_TOKEN_ID != '' }}
           REPO: ${{ github.repository }}
           EVENT: ${{ github.event_name }}
           HEAD: ${{ github.sha }}
         run: |
-          if [ -z "$MODAL_TOKEN_ID" ]; then
+          if [ "$HAS_MODAL" != true ]; then
             echo "deploy=false" >> "$GITHUB_OUTPUT"
             echo "::notice::No MODAL_TOKEN_ID: nothing to deploy."
             exit 0
@@ -91,6 +90,8 @@ jobs:
       - name: Write the data sources' keys into the Modal secret
         if: steps.check.outputs.deploy == 'true'
         env:
+          MODAL_TOKEN_ID: ${{ secrets.MODAL_TOKEN_ID }}
+          MODAL_TOKEN_SECRET: ${{ secrets.MODAL_TOKEN_SECRET }}
           FRED_API_KEY: ${{ secrets.FRED_API_KEY }}
           SEC_USER_AGENT: ${{ secrets.SEC_USER_AGENT }}
           ALPHA_VANTAGE_API_KEY: ${{ secrets.ALPHA_VANTAGE_API_KEY }}
@@ -100,7 +101,13 @@ jobs:
             "ALPHA_VANTAGE_API_KEY=$ALPHA_VANTAGE_API_KEY" --force > /dev/null
       - name: Deploy
         if: steps.check.outputs.deploy == 'true'
+        env:
+          MODAL_TOKEN_ID: ${{ secrets.MODAL_TOKEN_ID }}
+          MODAL_TOKEN_SECRET: ${{ secrets.MODAL_TOKEN_SECRET }}
         run: uv run --frozen --no-sync modal deploy scripts/modal_app.py
       - name: Run one tick
         if: steps.check.outputs.deploy == 'true' && inputs.run_now
+        env:
+          MODAL_TOKEN_ID: ${{ secrets.MODAL_TOKEN_ID }}
+          MODAL_TOKEN_SECRET: ${{ secrets.MODAL_TOKEN_SECRET }}
         run: uv run --frozen --no-sync modal run scripts/modal_app.py::tick

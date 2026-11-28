@@ -89,7 +89,9 @@ jobs:
           echo "$PWD/.venv/bin" >> "$GITHUB_PATH"
       - name: Copies kept in sync (IFTTT lint)
         if: github.event_name == 'pull_request'
-        run: python scripts/ifttt_lint.py --base "origin/${{ github.base_ref }}"
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        run: python scripts/ifttt_lint.py --base "origin/$BASE_REF"
       - name: Lint
         run: |
           ruff check .
