@@ -9,8 +9,8 @@ The image installs the dependencies of ``[project]`` in ``pyproject.toml``, read
 which TOML 1.0 allows. The image then adds the package and the registry.
 
 The Modal secret ``open-familyoffice`` gives the data sources' keys, such as
-``FRED_API_KEY``. The ``modal`` workflow writes the secret from the repository's secrets,
-and deploys this file:
+``FRED_API_KEY``, and EDGAR's contact, ``SEC_USER_AGENT``. The ``modal`` workflow writes
+the secret from the repository's secrets, and deploys this file:
 
     uvx --from modal==1.6.4 modal deploy scripts/modal_app.py
 """

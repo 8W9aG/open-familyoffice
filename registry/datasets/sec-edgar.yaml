@@ -1,0 +1,7 @@
+name: SEC EDGAR
+description: "The filings of companies that report to the U.S. Securities and Exchange Commission. The project reads them for corporate events, each at its acceptance time: delistings (Forms 25 and 25-NSE), the end of registration (Form 15), completed acquisitions and dispositions, delisting notices and changes in control (8-K Items 2.01, 3.01 and 5.01), and name changes. It doesn't read a merger's consideration or spin-offs, which need the filings' text. Free with no key, but each client must give a contact in its User-Agent."
+provider: U.S. Securities and Exchange Commission
+url: https://www.sec.gov/search-filings
+access: free
+survivorship: free
+frequencies: [daily]

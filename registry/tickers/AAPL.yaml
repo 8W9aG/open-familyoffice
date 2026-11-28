@@ -6,3 +6,5 @@ currency: USD
 sources:
   - dataset: yahoo-finance
     symbol: AAPL
+  - dataset: sec-edgar
+    symbol: "320193"
