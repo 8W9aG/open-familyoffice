@@ -24,6 +24,7 @@ from datetime import datetime, timedelta
 from itertools import pairwise
 from typing import Any
 
+from open_familyoffice import pointintime
 from open_familyoffice.actions import basis, consistent
 from open_familyoffice.costs import CostModel
 from open_familyoffice.evaluation import Check, Estimate, Evaluation
@@ -31,6 +32,7 @@ from open_familyoffice.fetchers import BACKFILL
 from open_familyoffice.matching import Trade
 from open_familyoffice.metrics import min_track_record, moments, sharpe_ratio
 from open_familyoffice.oracle import Oracle
+from open_familyoffice.pointintime import Feature
 from open_familyoffice.spreads import lagged, monthly
 from open_familyoffice.store import Bar
 from open_familyoffice.strategies import Data, Targets, checked
@@ -377,6 +379,7 @@ class Settings:
         factor: A stress series among the records, such as FRED's BAA10Y, whose changes
             the stress report tests the returns against (#219). None skips that part.
         vol_window: The past periods that the inverse-volatility benchmark's σ spans (#332).
+        features: The precomputed series it reads, each checked for look-ahead (#370).
     """
 
     venue: CostModel
@@ -386,6 +389,7 @@ class Settings:
     feed: Feed = basis
     factor: Source | None = None
     vol_window: int = 60
+    features: tuple[Feature, ...] = ()
 
 
 def evaluate(registry: Registry, records: Records, strategy: Strategy, targets: Targets,
@@ -429,7 +433,8 @@ def evaluate(registry: Registry, records: Records, strategy: Strategy, targets: 
                 block=min(5, len(run.returns)))  # fmt: skip
     series = tuple((run.times[i], run.returns[i], held.returns[i]) for i in range(len(run.times)))
     extra = report(run, m, records, at, settings)
-    return _report(replace(judge(case), series=series), run, registry, tickers, settings, extra)
+    e = _report(replace(judge(case), series=series), run, registry, tickers, settings, extra)
+    return replace(e, checks=e.checks + pointintime.checks(settings.features, m))
 
 
 def _excess(run: Run, benchmark: Run, settings: Settings) -> float:
