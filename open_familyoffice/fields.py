@@ -75,3 +75,31 @@ def positive(path: Path, name: str, value: Any) -> float:
     if isinstance(value, bool) or not isinstance(value, int | float) or value <= 0:
         raise RegistryError(f"{path}: {name} {value!r} is not a number above 0")
     return float(value)
+
+
+def parameters(path: Path, value: Any) -> dict[str, str | int | float | bool]:
+    """``value`` as a strategy's parameters: a mapping of names to single values.
+
+    Args:
+        path: The unit's file, for the error.
+        value: The field's value.
+
+    Returns:
+        The parameters, in the file's order.
+
+    Raises:
+        RegistryError: The value isn't a mapping, a name isn't a string, or a value is a
+            list, a mapping or empty.
+
+    Examples:
+        >>> parameters(Path("s.yaml"), {"lookback": 20, "hedge": True})
+        {'lookback': 20, 'hedge': True}
+    """
+    if not isinstance(value, dict):
+        raise RegistryError(f"{path}: parameters is not a mapping of names to values")
+    for name, v in value.items():
+        if not isinstance(name, str):
+            raise RegistryError(f"{path}: the parameter name {name!r} is not a string")
+        if not isinstance(v, str | int | float | bool):
+            raise RegistryError(f"{path}: parameter {name} is {v!r}: give one value")
+    return dict(value)

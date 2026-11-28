@@ -131,6 +131,18 @@ def test_the_fields_are_read_into_the_unit(root):
     assert s.datasets == (units.Source("rates", "DGS10"),)
 
 
+def test_a_strategy_reads_its_parameters_in_order(root):
+    text = (
+        STRATEGY.format(tickers="AAA")
+        + "parameters:\n  lookback: 20\n  hedge: true\n  band: 0.5\n  rule: momentum\n"
+    )
+    _write(root, "strategies", "p", text)
+    p = load(root).strategies["p"]
+    assert p.parameters == {"lookback": 20, "hedge": True, "band": 0.5, "rule": "momentum"}
+    assert list(p.parameters) == ["lookback", "hedge", "band", "rule"]
+    assert load(root).strategies["pair"].parameters == {}  # none given
+
+
 def test_a_future_and_option_chains_are_read_with_their_blocks(root):
     _write(root, "tickers", "ES", FUTURE)
     _write(root, "tickers", "AAA-opt", OPTION.format(market="options", underlying="AAA"))
@@ -353,6 +365,36 @@ def test_the_projects_own_registry_loads():
         ),
         ("portfolios", "p", "name: N\nstrategies:\n  - strategy: pair\n", "missing description"),
         ("portfolios", "p", P + "  - strategy: pair\n    colour: red\n", "unknown colour"),
+        (
+            "strategies",
+            "s",
+            STRATEGY.format(tickers="AAA") + "parameters: [1, 2]\n",
+            "parameters is not a mapping of names to values",
+        ),
+        (
+            "strategies",
+            "s",
+            STRATEGY.format(tickers="AAA") + "parameters:\n  1: 2\n",
+            "the parameter name 1 is not a string",
+        ),
+        (
+            "strategies",
+            "s",
+            STRATEGY.format(tickers="AAA") + "parameters:\n  windows: [5, 20]\n",
+            "parameter windows is ",
+        ),
+        (
+            "strategies",
+            "s",
+            STRATEGY.format(tickers="AAA") + "parameters:\n  lookback:\n",
+            "parameter lookback is None: give one value",
+        ),
+        (
+            "strategies",
+            "s",
+            STRATEGY.format(tickers="AAA") + "parameters:\n  bands: {low: 1}\n",
+            "parameter bands is ",
+        ),
         (
             "tickers",
             "x",

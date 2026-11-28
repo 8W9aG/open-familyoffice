@@ -26,7 +26,7 @@ from typing import Any
 
 import yaml
 
-from open_familyoffice.fields import RegistryError, choice, positive, read_fields
+from open_familyoffice.fields import RegistryError, choice, parameters, positive, read_fields
 
 REGISTRY = Path(__file__).resolve().parents[1] / "registry"
 KINDS = ("datasets", "tickers", "strategies", "portfolios")
@@ -115,6 +115,7 @@ class Strategy:
     status: str  # one of STATUSES
     tickers: tuple[str, ...]
     datasets: tuple[Source, ...]  # the series that it reads beyond its tickers' sources
+    parameters: dict[str, str | int | float | bool] = field(default_factory=dict)
     portfolios: list[str] = field(default_factory=list)  # the portfolios that hold it
 
 
@@ -303,14 +304,15 @@ def _strategy(path: Path, data: Any) -> Strategy:
         RegistryError: The strategy names no ticker.
     """
     f = read_fields(path, data, {"name", "description", "horizon", "status", "tickers"},
-                {"datasets"})  # fmt: skip
+                {"datasets", "parameters"})  # fmt: skip
     tickers = _ids(path, "tickers", f["tickers"])
     if not tickers:
         raise RegistryError(f"{path}: tickers names no ticker")
     return Strategy(path.stem, f["name"], f["description"],
                     choice(path, "horizon", f["horizon"], HORIZONS),
                     choice(path, "status", f["status"], STATUSES), tickers,
-                    _sources(path, "datasets", f.get("datasets", []), 0))  # fmt: skip
+                    _sources(path, "datasets", f.get("datasets", []), 0),
+                    parameters(path, f.get("parameters", {})))  # fmt: skip
 
 
 def _portfolio(path: Path, data: Any) -> Portfolio:

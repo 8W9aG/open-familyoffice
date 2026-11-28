@@ -10,6 +10,8 @@ Every file is append-only JSON lines, except ``state.json``. Under the store's r
 - ``pulls.jsonl``: one line per pull: when, what, its status, and how many values were new
   or revised.
 - ``ledgers/<kind>/<id>.jsonl``: each action of a strategy or a portfolio in paper trading.
+- ``evaluations/<kind>/<id>.jsonl``: each evaluation of a strategy or a portfolio
+  (:class:`open_familyoffice.evaluation.Evaluation`), oldest first.
 - ``state.json``: the time of each series' last pull, and each unit's last action.
 """
 
@@ -22,11 +24,13 @@ from pathlib import Path
 from typing import Any, cast
 from urllib.parse import quote
 
+from open_familyoffice.evaluation import Evaluation
 from open_familyoffice.units import Source
 
 OBSERVATIONS = "observations"  # the folder of each series' values
 PULLS = "pulls.jsonl"  # the log of each pull
 LEDGERS = "ledgers"  # the folder of each unit's paper-trading actions
+EVALUATIONS = "evaluations"  # the folder of each unit's evaluations
 STATE = "state.json"  # each series' last pull and each unit's last action
 
 
@@ -170,6 +174,28 @@ class Store:
         """
         self._append(Path(LEDGERS) / kind / f"{unit}.jsonl",
                      {"at": now.isoformat(), "targets": targets, "prices": prices})  # fmt: skip
+
+    def evaluate(self, evaluation: Evaluation) -> None:
+        """Keep one evaluation, after the unit's earlier ones.
+
+        Args:
+            evaluation: The evaluation. Its kind and unit say whose it is.
+        """
+        path = Path(EVALUATIONS) / evaluation.kind / f"{evaluation.unit}.jsonl"
+        self._append(path, evaluation.to_dict())
+
+    def evaluations(self, kind: str, unit: str) -> list[Evaluation]:
+        """Every evaluation of a unit, oldest first.
+
+        Args:
+            kind: "strategies" or "portfolios".
+            unit: The unit's id.
+
+        Returns:
+            The evaluations. A unit that was never evaluated has none.
+        """
+        lines = self._lines(Path(EVALUATIONS) / kind / f"{unit}.jsonl")
+        return [Evaluation.from_dict(line) for line in lines]
 
     def ledger(self, kind: str, unit: str) -> list[dict[str, Any]]:
         """Every action of a unit, in order.
