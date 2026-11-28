@@ -22,6 +22,7 @@ from datetime import UTC, date, datetime, timedelta
 from typing import TYPE_CHECKING, Any
 
 from open_familyoffice import fred as api
+from open_familyoffice import xbrl
 from open_familyoffice.store import KNOWN, Bar
 
 if TYPE_CHECKING:
@@ -32,6 +33,7 @@ YAHOO_INTERVALS = {"hourly": "1h", "daily": "1d", "weekly": "1wk", "monthly": "1
                    "quarterly": "3mo"}  # fmt: skip
 YAHOO_HOURLY_HISTORY = "730d"  # the most hourly history that Yahoo gives
 EDGAR_URL = "https://data.sec.gov/submissions/CIK{cik:010d}.json"
+XBRL_URL = "https://data.sec.gov/api/xbrl/companyfacts/CIK{cik:010d}.json"  # #473
 # The EDGAR forms that mark an event, and the 8-K items that do (#273).
 EDGAR_FORMS = ("25", "25-NSE", "15-12B", "15-12G", "15-15D")  # delisting, deregistration
 EDGAR_ITEMS = ("2.01", "3.01", "5.01")  # acquisition completed, delisting notice, control change
@@ -257,19 +259,63 @@ def sec_edgar(symbol: str, horizon: str, last: str | None) -> list[Bar]:
 
     Returns:
         The events from a week before ``last``, or all of them, merged by time.
+        :func:`_sec_json` raises FetchSkipped when SEC_USER_AGENT isn't set.
+    """
+    del horizon  # a filing has no horizon
+    return edgar_events(_sec_json(EDGAR_URL.format(cik=int(symbol))), _start(last))
+
+
+def _sec_json(url: str) -> dict[str, Any]:
+    """A JSON document from data.sec.gov, asked for with the contact the SEC requires.
+
+    Args:
+        url: The document's URL, on data.sec.gov.
+
+    Returns:
+        The parsed document.
 
     Raises:
         FetchSkipped: SEC_USER_AGENT isn't set. The SEC asks each automated client to
             name itself and a contact.
     """
-    del horizon  # a filing has no horizon
     agent = os.environ.get("SEC_USER_AGENT")
     if not agent:
         raise FetchSkipped("no contact: set SEC_USER_AGENT")
     headers = {"User-Agent": agent}  # pragma: no mutate, equivalent: urllib normalises case
-    request = urllib.request.Request(EDGAR_URL.format(cik=int(symbol)), headers=headers)  # noqa: S310
+    request = urllib.request.Request(url, headers=headers)  # noqa: S310 (a fixed https URL)
     with urllib.request.urlopen(request, timeout=60) as response:  # noqa: S310 (a fixed https URL)
-        return edgar_events(json.load(response), _start(last))
+        document: dict[str, Any] = json.load(response)
+    return document
+
+
+def sec_xbrl(symbol: str, horizon: str, last: str | None) -> list[Bar]:
+    """Pull one field of a company's XBRL fundamentals, every vintage of it (#473).
+
+    Each value is a bar at its period's end, with ``value`` and :data:`KNOWN`, the start of
+    the day after its filing. A value that a later filing restates is a second bar at the same
+    time, known later. Every pull returns every vintage, as for FRED, and the store keeps only
+    what is new.
+
+    Args:
+        symbol: ``<CIK>.<field>``, such as "320193.revenue", with a field of ``xbrl.FIELDS``.
+        horizon: Unused: a filing has no horizon.
+        last: Unused: every pull reads the whole file.
+
+    Returns:
+        The bars, by period end and then filing (:func:`xbrl.facts`).
+
+    Raises:
+        ValueError: The symbol has no field, or one that isn't in ``xbrl.FIELDS``.
+    """
+    del horizon, last  # a filing has no horizon, and each pull reads every vintage
+    cik, _, field = symbol.partition(".")
+    if field not in xbrl.FIELDS:
+        raise ValueError(
+            f"{symbol!r} is not <CIK>.<field> with a field of {', '.join(xbrl.FIELDS)}"
+        )
+    document = _sec_json(XBRL_URL.format(cik=int(cik)))
+    return [Bar(f"{end}T00:00:00+00:00", {"value": value, KNOWN: fred_known(filed)})
+            for end, filed, value in xbrl.facts(document, field)]  # fmt: skip
 
 
 def edgar_events(submissions: dict[str, Any], start: str | None) -> list[Bar]:
@@ -453,6 +499,7 @@ FETCHERS: dict[str, Fetcher] = {
     "yahoo-finance": yahoo,
     "fred": fred,
     "sec-edgar": sec_edgar,
+    "sec-xbrl": sec_xbrl,
     "french-library": french,
     "alpha-vantage": alpha_vantage,
 }

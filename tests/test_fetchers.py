@@ -25,6 +25,7 @@ from open_familyoffice.fetchers import (
     french,
     french_bars,
     sec_edgar,
+    sec_xbrl,
     yahoo,
 )
 from open_familyoffice.store import KNOWN
@@ -332,7 +333,7 @@ def test_fred_is_skipped_with_no_key(monkeypatch, key):
 
 
 def test_each_dataset_of_the_registry_has_a_fetcher():
-    assert {"yahoo-finance": yahoo, "fred": fred, "sec-edgar": sec_edgar,
+    assert {"yahoo-finance": yahoo, "fred": fred, "sec-edgar": sec_edgar, "sec-xbrl": sec_xbrl,
             "french-library": french, "alpha-vantage": alpha_vantage} == FETCHERS  # fmt: skip
 
 
@@ -444,6 +445,10 @@ def test_sec_edgar_asks_for_the_padded_cik_with_the_contact(edgar):
 
 @pytest.mark.parametrize("agent", [None, ""])
 def test_sec_edgar_is_skipped_with_no_contact(monkeypatch, agent):
+    def no_request(request, timeout):
+        raise AssertionError("a pull with no contact made a request")
+
+    monkeypatch.setattr(fetchers.urllib.request, "urlopen", no_request)
     if agent is None:
         monkeypatch.delenv("SEC_USER_AGENT", raising=False)
     else:
