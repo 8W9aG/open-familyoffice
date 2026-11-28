@@ -12,6 +12,7 @@ The statuses:
 
 | Page | Status | Why |
 | --- | --- | --- |
+| [Machine Learning in Asset Pricing](machine-learning-in-asset-pricing.md) (Nagel, 2021) | planned | Shrinkage set by an economic prior, judged by the portfolio and not by R². A penalty tuned by cross-validation inside a strategy is a search that the ledger doesn't count (#435). |
 | [Backtesting](backtesting-haircut-sharpe.md) (Harvey & Liu, 2015) | planned | Adjusts a Sharpe ratio's p-value for the number of tests, with Bonferroni, Holm or BHY. The adjusted p-value gives a haircut Sharpe ratio. #94 implements it on the trial ledger (#7). |
 | [The Deflated Sharpe Ratio](deflated-sharpe-ratio.md) (Bailey & López de Prado, 2014) | used | Deflates the best Sharpe ratio for the number of trials and for non-Normal returns. #8 implements it, and #7 and #89 supply its trial count. |
 | [The Probability of Backtest Overfitting](probability-of-backtest-overfitting.md) (Bailey, Borwein, López de Prado & Zhu, 2017) | planned | Estimates how often the best configuration in sample falls below the median out of sample, from the trials' returns alone. #11 implements it, and #7 keeps the returns it needs. |
