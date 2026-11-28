@@ -20,6 +20,7 @@ from collections.abc import Callable
 from datetime import UTC, date, datetime, timedelta
 from typing import TYPE_CHECKING, Any
 
+from open_familyoffice import fred as api
 from open_familyoffice.store import KNOWN, Bar
 
 if TYPE_CHECKING:
@@ -29,10 +30,6 @@ OVERLAP = timedelta(days=7)  # how far back a later pull starts, to see revision
 YAHOO_INTERVALS = {"hourly": "1h", "daily": "1d", "weekly": "1wk", "monthly": "1mo",
                    "quarterly": "3mo"}  # fmt: skip
 YAHOO_HOURLY_HISTORY = "730d"  # the most hourly history that Yahoo gives
-FRED_URL = "https://api.stlouisfed.org/fred/series/observations"
-# FRED's whole real-time window: every vintage, as ALFRED keeps them (#295).
-FRED_ALL = {"realtime_start": "1776-07-04", "realtime_end": "9999-12-31"}
-FRED_PAGE = 100_000  # the most observations FRED gives in one request
 EDGAR_URL = "https://data.sec.gov/submissions/CIK{cik:010d}.json"
 # The EDGAR forms that mark an event, and the 8-K items that do (#273).
 EDGAR_FORMS = ("25", "25-NSE", "15-12B", "15-12G", "15-15D")  # delisting, deregistration
@@ -136,15 +133,16 @@ def fred(symbol: str, horizon: str, last: str | None) -> list[Bar]:
     """Pull every vintage of a FRED series through ALFRED's real-time periods (#295).
 
     By default FRED gives today's vintage, where each revision has replaced the value as
-    first published. So each pull asks for the whole real-time window, :data:`FRED_ALL`.
+    first published. So each pull asks for the whole real-time window, :data:`fred.ALL`.
     Each row is then one value of one observation as known over its real-time period.
     A bar keeps the observation's own time. Its ``known`` field gives when the value
     became public, 00:00 UTC on the day after the period's start (:func:`fred_known`).
 
-    Every pull asks for the whole window and every observation. A narrower window would
-    cut each period's start to it and misdate the vintage, and old observations can be
-    revised years later. :meth:`open_familyoffice.store.Store.record` keeps only the new
-    vintages.
+    Every pull asks for the whole window and every observation, because old observations
+    can be revised years later. :meth:`open_familyoffice.store.Store.record` keeps only the
+    new vintages. FRED serves at most :data:`fred.SPAN` vintage dates in one request. So a
+    longer window is asked for in parts (:func:`fred.windows`). A part cuts the real-time
+    period of a value that crosses its start, and :func:`fred.merge` joins those again.
 
     Args:
         symbol: FRED's series id, such as "DGS10".
@@ -163,18 +161,11 @@ def fred(symbol: str, horizon: str, last: str | None) -> list[Bar]:
     if not key:
         raise FetchSkipped("no key: set FRED_API_KEY")
     rows: list[dict[str, str]] = []
-    while True:
-        query = {"series_id": symbol, "api_key": key, "file_type": "json", **FRED_ALL,
-                 "limit": str(FRED_PAGE), "offset": str(len(rows))}  # fmt: skip
-        url = f"{FRED_URL}?{urllib.parse.urlencode(query)}"
-        with urllib.request.urlopen(url, timeout=60) as response:  # noqa: S310 (a fixed https URL)
-            page = json.load(response)["observations"]
-        rows += page
-        if len(page) < FRED_PAGE:
-            break
+    for start, end in api.windows(api.vintages(symbol, key)):
+        rows += api.pages(symbol, key, start, end)
     return [Bar(f"{o['date']}T00:00:00+00:00",
                 {"value": float(o["value"]), KNOWN: fred_known(o["realtime_start"])})
-            for o in rows if o["value"] != "."]  # fmt: skip
+            for o in api.merge(rows) if o["value"] != "."]  # fmt: skip
 
 
 def fred_known(realtime_start: str) -> float:

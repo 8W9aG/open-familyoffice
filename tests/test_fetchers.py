@@ -12,6 +12,7 @@ import pandas as pd
 import pytest
 
 from open_familyoffice import fetchers
+from open_familyoffice import fred as fredapi
 from open_familyoffice.fetchers import (
     FETCHERS,
     FetchSkipped,
@@ -85,23 +86,64 @@ def test_yahoo_asks_for_all_history_first_then_from_a_week_before_the_last_value
     assert yf == [{"symbol": "SPY", "auto_adjust": False, "actions": True, **expected}]
 
 
-@pytest.fixture
-def api(monkeypatch):
-    """A fake FRED API that records each URL and returns three observations."""
+def _fake_fred(monkeypatch, vintages, observations):
+    """A fake FRED API: its vintage dates, and the observations each window gets.
+
+    ``observations`` maps a window's (start, end) to its rows. Each URL is recorded.
+    """
     urls = []
 
     def urlopen(url, timeout):
         urls.append((url, timeout))
-        body = {"observations": [
-            {"date": "2026-01-01", "value": "4.1", "realtime_start": "2026-01-01"},
-            {"date": "2026-01-01", "value": "4.2", "realtime_start": "2026-02-05"},
-            {"date": "2026-01-02", "value": ".", "realtime_start": "2026-01-02"},
-            {"date": "2026-01-05", "value": "4.25", "realtime_start": "2026-01-05"}]}  # fmt: skip
+        query = {
+            k: v[0] for k, v in urllib.parse.parse_qs(urllib.parse.urlsplit(url).query).items()
+        }
+        if url.startswith(fredapi.VINTAGES_URL + "?"):
+            body = {"vintage_dates": vintages}
+        else:
+            body = {"observations": observations[query["realtime_start"], query["realtime_end"]]}
         return io.BytesIO(json.dumps(body).encode())
 
     monkeypatch.setattr(fetchers.urllib.request, "urlopen", urlopen)
     monkeypatch.setenv("FRED_API_KEY", "k")
     return urls
+
+
+ALL = ("1776-07-04", "9999-12-31")
+
+
+@pytest.fixture
+def api(monkeypatch):
+    """A fake FRED API with four vintages, and three observations with a value."""
+    rows = [
+        {
+            "date": "2026-01-01",
+            "value": "4.1",
+            "realtime_start": "2026-01-01",
+            "realtime_end": "2026-02-04",
+        },
+        {
+            "date": "2026-01-01",
+            "value": "4.2",
+            "realtime_start": "2026-02-05",
+            "realtime_end": "9999-12-31",
+        },
+        {
+            "date": "2026-01-02",
+            "value": ".",
+            "realtime_start": "2026-01-02",
+            "realtime_end": "9999-12-31",
+        },
+        {
+            "date": "2026-01-05",
+            "value": "4.25",
+            "realtime_start": "2026-01-05",
+            "realtime_end": "9999-12-31",
+        },
+    ]
+    return _fake_fred(
+        monkeypatch, ["2026-01-01", "2026-01-02", "2026-01-05", "2026-02-05"], {ALL: rows}
+    )
 
 
 def test_fred_asks_for_every_vintage_and_says_when_each_became_known(api):
@@ -118,28 +160,52 @@ def test_fred_asks_for_every_vintage_and_says_when_each_became_known(api):
             {"value": 4.25, "known": datetime(2026, 1, 6, tzinfo=UTC).timestamp()},
         ),
     ]
-    url, timeout = api[0]
+    (dates_url, t1), (url, t2) = api
+    assert dates_url.startswith("https://api.stlouisfed.org/fred/series/vintagedates?")
+    assert urllib.parse.parse_qs(urllib.parse.urlsplit(dates_url).query) == {
+        "series_id": ["DGS10"],
+        "api_key": ["k"],
+        "file_type": ["json"],
+        "limit": ["10000"],
+        "offset": ["0"],
+    }
     query = urllib.parse.parse_qs(urllib.parse.urlsplit(url).query)
     assert url.startswith("https://api.stlouisfed.org/fred/series/observations?")
-    assert query == {"series_id": ["DGS10"], "api_key": ["k"], "file_type": ["json"],
-                     "realtime_start": ["1776-07-04"], "realtime_end": ["9999-12-31"],
-                     "limit": ["100000"], "offset": ["0"]}  # fmt: skip
-    assert timeout == 60 and len(api) == 1
+    assert query == {
+        "series_id": ["DGS10"],
+        "api_key": ["k"],
+        "file_type": ["json"],
+        "realtime_start": ["1776-07-04"],
+        "realtime_end": ["9999-12-31"],
+        "limit": ["100000"],
+        "offset": ["0"],
+    }
+    assert t1 == t2 == 60 and len(api) == 2
 
 
 def test_fred_pages_past_its_limit(monkeypatch):
     calls = []
 
     def urlopen(url, timeout):
-        offset = int(urllib.parse.parse_qs(urllib.parse.urlsplit(url).query)["offset"][0])
+        query = urllib.parse.parse_qs(urllib.parse.urlsplit(url).query)
+        offset = int(query["offset"][0])
+        if url.startswith(fredapi.VINTAGES_URL + "?"):
+            return io.BytesIO(json.dumps({"vintage_dates": []}).encode())
         calls.append(offset)
         size = 2 if offset == 0 else 1
-        rows = [{"date": f"2026-01-0{offset + i + 1}", "value": "1", "realtime_start": "2026-02-01"}
-                for i in range(size)]  # fmt: skip
+        rows = [
+            {
+                "date": f"2026-01-0{offset + i + 1}",
+                "value": "1",
+                "realtime_start": "2026-02-01",
+                "realtime_end": "9999-12-31",
+            }
+            for i in range(size)
+        ]
         return io.BytesIO(json.dumps({"observations": rows}).encode())
 
     monkeypatch.setattr(fetchers.urllib.request, "urlopen", urlopen)
-    monkeypatch.setattr(fetchers, "FRED_PAGE", 2)
+    monkeypatch.setattr(fredapi, "PAGE", 2)
     monkeypatch.setenv("FRED_API_KEY", "k")
     assert [b.time[:10] for b in fred("X", "daily", None)] == [
         "2026-01-01",
@@ -149,9 +215,107 @@ def test_fred_pages_past_its_limit(monkeypatch):
     assert calls == [0, 2]
 
 
+def test_fred_lists_its_vintage_dates_page_by_page(monkeypatch):
+    offsets = []
+
+    def urlopen(url, timeout):
+        offset = int(urllib.parse.parse_qs(urllib.parse.urlsplit(url).query)["offset"][0])
+        offsets.append(offset)
+        page = ["2020-01-01", "2020-01-02"] if offset == 0 else ["2020-01-03"]
+        return io.BytesIO(json.dumps({"vintage_dates": page}).encode())
+
+    monkeypatch.setattr(fetchers.urllib.request, "urlopen", urlopen)
+    monkeypatch.setattr(fredapi, "VINTAGE_PAGE", 2)
+    assert fredapi.vintages("X", "k") == ["2020-01-01", "2020-01-02", "2020-01-03"]
+    assert offsets == [0, 2]
+
+
+def test_a_long_real_time_window_is_asked_for_in_parts():
+    assert fredapi.windows(["2020-01-01"] * fredapi.SPAN) == [ALL]
+    dates = [f"2020-01-{d:02d}" for d in range(1, fredapi.SPAN // 400 + 1)]
+    assert fredapi.windows(dates) == [ALL]
+
+
+def test_each_part_spans_at_most_the_limit_of_vintage_dates(monkeypatch):
+    monkeypatch.setattr(fredapi, "SPAN", 2)
+    dates = ["2020-01-01", "2020-01-05", "2020-02-01", "2020-03-01", "2020-03-02"]
+    assert fredapi.windows(dates) == [
+        ("1776-07-04", "2020-01-31"),
+        ("2020-02-01", "2020-03-01"),
+        ("2020-03-02", "9999-12-31"),
+    ]
+    assert fredapi.windows(dates[:4]) == [
+        ("1776-07-04", "2020-01-31"),
+        ("2020-02-01", "9999-12-31"),
+    ]
+
+
+def _row(day, value, start, end):
+    return {"date": day, "value": value, "realtime_start": start, "realtime_end": end}
+
+
+def test_a_period_cut_by_a_window_is_joined_again():
+    rows = [
+        _row("2020-01-01", "5", "2020-02-01", "9999-12-31"),  # the second window's part
+        _row("2020-01-01", "5", "2020-01-02", "2020-01-31"),  # the first window's part
+        _row("2019-12-31", "4", "2020-01-01", "9999-12-31"),
+    ]
+    assert fredapi.merge(rows) == [
+        _row("2019-12-31", "4", "2020-01-01", "9999-12-31"),
+        _row("2020-01-01", "5", "2020-01-02", "9999-12-31"),
+    ]
+
+
+def test_real_vintages_are_never_joined():
+    revised = [
+        _row("2020-01-01", "5", "2020-01-02", "2020-01-31"),
+        _row("2020-01-01", "6", "2020-02-01", "9999-12-31"),
+    ]
+    assert fredapi.merge(revised) == revised  # a new value is a new vintage
+    gap = [
+        _row("2020-01-01", "5", "2020-01-02", "2020-01-30"),
+        _row("2020-01-01", "5", "2020-02-01", "9999-12-31"),
+    ]
+    assert fredapi.merge(gap) == gap  # not the day after: not one period
+    other = [
+        _row("2020-01-01", "5", "2020-01-02", "2020-01-31"),
+        _row("2020-01-02", "5", "2020-02-01", "9999-12-31"),
+    ]
+    assert fredapi.merge(other) == other  # another observation
+    still = [
+        _row("2020-01-01", "5", "2020-01-02", "9999-12-31"),
+        _row("2020-01-01", "5", "2020-02-01", "9999-12-31"),
+    ]
+    assert fredapi.merge(still) == still  # an open period has no day after
+
+
+def test_a_daily_series_with_more_vintages_than_a_request_allows_is_pulled_in_parts(monkeypatch):
+    monkeypatch.setattr(fredapi, "SPAN", 2)
+    first = [
+        _row("2020-01-01", "1.5", "2020-01-02", "2020-01-02"),
+        _row("2020-01-01", "1.6", "2020-01-03", "2020-01-04"),
+    ]
+    second = [
+        _row("2020-01-01", "1.6", "2020-01-05", "9999-12-31"),
+        _row("2020-01-04", "1.7", "2020-01-05", "9999-12-31"),
+    ]
+    urls = _fake_fred(
+        monkeypatch,
+        ["2020-01-02", "2020-01-03", "2020-01-05"],
+        {("1776-07-04", "2020-01-04"): first, ("2020-01-05", "9999-12-31"): second},
+    )
+    bars = fred("DGS10", "daily", None)
+    assert [(b.time[:10], b.values["value"]) for b in bars] == [
+        ("2020-01-01", 1.5),
+        ("2020-01-01", 1.6),
+        ("2020-01-04", 1.7),
+    ]
+    assert len(urls) == 3  # the dates, then two windows
+
+
 def test_fred_known_is_the_start_of_the_next_day_in_utc():
     assert fetchers.fred_known("2026-02-05") == datetime(2026, 2, 6, tzinfo=UTC).timestamp()
-    assert (fetchers.FRED_PAGE, fetchers.FRED_ALL) == (
+    assert (fredapi.PAGE, fredapi.ALL) == (
         100_000, {"realtime_start": "1776-07-04", "realtime_end": "9999-12-31"})  # fmt: skip
 
 
@@ -287,16 +451,9 @@ def test_sec_edgar_is_skipped_with_no_contact(monkeypatch, agent):
 
 
 def test_fred_pulls_every_series_without_reading_its_notes(monkeypatch):
-    urls = []
-
-    def urlopen(url, timeout):
-        urls.append(url)
-        return io.BytesIO(json.dumps({"observations": []}).encode())
-
-    monkeypatch.setattr(fetchers.urllib.request, "urlopen", urlopen)
-    monkeypatch.setenv("FRED_API_KEY", "k")
+    urls = _fake_fred(monkeypatch, [], {ALL: []})
     assert fred("VIXCLS", "daily", None) == []
-    assert len(urls) == 1 and urls[0].startswith(fetchers.FRED_URL + "?")
+    assert not any(u.startswith("https://api.stlouisfed.org/fred/series?") for u, _ in urls)
 
 
 # Alpha Vantage's documented IBM reply, cut short: one row with every date, one with none (#274).
