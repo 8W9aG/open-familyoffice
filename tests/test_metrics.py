@@ -274,6 +274,16 @@ def test_a_constant_series_has_no_bootstrap_error():
     assert e == Estimate(pytest.approx(0.01), 0.0)
 
 
+def test_the_bootstrap_seed_is_zero_by_default():
+    values = _normal(30, 0.0, 1.0)
+
+    def stat(idx):
+        return sum(values[i] for i in idx)
+
+    assert bootstrap_se(stat, 30, 3, reps=50) == bootstrap_se(stat, 30, 3, reps=50, seed=0)
+    assert bootstrap_se(stat, 30, 3, reps=50) != bootstrap_se(stat, 30, 3, reps=50, seed=1)
+
+
 def test_the_bootstrap_uses_its_default_draws():
     calls = []
     bootstrap_se(lambda idx: calls.append(1) or float(len(calls)), n=3, block=1)
