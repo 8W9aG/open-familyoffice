@@ -70,6 +70,23 @@ def test_a_fit_can_start_from_another_model():
     assert np.allclose(again.means, first.means, rtol=1e-3, atol=1e-4)
 
 
+def test_em_stops_once_the_gain_is_below_its_share_of_the_log_likelihood(monkeypatch):
+    rows, _ = _two_regimes(100)
+    scripted = iter([-1000.0, -999.0, -998.9995, -998.0, -997.0])
+    calls = []
+    real = conditions._expect
+
+    def scripted_expect(model, x):
+        gamma, moves, _ = real(model, x)
+        calls.append(1)
+        return gamma, moves, next(scripted)
+
+    monkeypatch.setattr(conditions, "_expect", scripted_expect)
+    fit(rows, 2, False)
+    # Gains of 1, then 0.0005: below 1e-6 × 999, so EM stops at the third step.
+    assert len(calls) == 3
+
+
 def test_em_stops_early_when_it_has_converged(monkeypatch):
     rows, _ = _two_regimes(400)
     calls = []
@@ -89,13 +106,13 @@ def test_a_condition_with_no_weight_keeps_its_parameters():
     before = Fit(np.array([0.5, 0.5]), np.array([[0.9, 0.1], [0.2, 0.8]]),
                  np.array([[1.0], [9.0]]), np.array([[1.0], [4.0]]))  # fmt: skip
     gamma = np.array([[1.0, 0.0], [1.0, 0.0], [1.0, 0.0]])
-    moves = np.array([[2.0, 0.0], [0.0, 0.0]])
+    moves = np.array([[0.3, 0.2], [0.0, 0.0]])
     after = conditions._maximise(before, x, gamma, moves, np.array([1e-6]))
     assert after.means[1][0] == 9.0
     assert after.variances[1][0] == 4.0
     assert after.means[0][0] == pytest.approx(1.0)
     assert after.variances[0][0] == pytest.approx(2 / 3)
-    assert after.transitions.tolist() == [[1.0, 0.0], [0.2, 0.8]]  # an unvisited row stays
+    assert np.allclose(after.transitions, [[0.6, 0.4], [0.2, 0.8]])  # an unvisited row stays
     assert after.weights.tolist() == [1.0, 0.0]
 
 

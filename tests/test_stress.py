@@ -213,6 +213,12 @@ def test_by_condition_reports_each_condition_with_a_period():
     assert not any(key.startswith("mixture condition 3 of 3") for key in out)
 
 
+def test_by_condition_skips_an_empty_condition_and_goes_on_to_the_next():
+    out = by_condition([0.01, -0.02, 0.03], [0, 2, 2], "Markov", 3)
+    assert not any(key.startswith("Markov condition 2 of 3") for key in out)
+    assert out["Markov condition 3 of 3: share"].value == pytest.approx(2 / 3)
+
+
 def test_by_condition_refuses_labels_that_dont_match_the_returns():
     with pytest.raises(ValueError):
         by_condition([0.01, 0.02], [0], "mixture", 2)

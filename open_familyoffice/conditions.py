@@ -199,7 +199,8 @@ def _start(x: np.ndarray, k: int, memory: bool, floor: np.ndarray) -> Fit:
         The model.
     """
     z = (x - x.mean(axis=0)) / np.sqrt(np.maximum(x.var(axis=0), floor))
-    groups = np.array_split(np.argsort((z**2).sum(axis=1), kind="stable"), k)
+    order = np.argsort((z**2).sum(axis=1), kind="stable")  # pragma: no mutate, equivalent: ties
+    groups = np.array_split(order, k)
     means = np.array([x[g].mean(axis=0) for g in groups])
     variances = np.maximum(np.array([x[g].var(axis=0) for g in groups]), floor)
     weights = np.full(k, 1 / k)
