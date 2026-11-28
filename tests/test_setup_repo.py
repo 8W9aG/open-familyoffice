@@ -56,15 +56,15 @@ def test_a_full_setup_makes_every_label_and_sets_the_repo(brand, with_gh, capsys
     assert run.gh("repo", "edit") == [["gh", "repo", "edit", repo, "--description",
                                         setup_repo.config().description,
                                         "--homepage", setup_repo.config().site_url]]  # fmt: skip
-    assert todo == setup_repo.secrets_todo()
+    assert todo == setup_repo.keys_todo()
     out = capsys.readouterr().out
     assert f"Set up {repo}: {len(setup_repo.LABELS)} labels" in out
-    assert out.count("\n- ") == len(setup_repo.SECRETS)
+    assert out.count("\n- ") == len(setup_repo.REPOSITORY_KEYS)
 
 
 def test_brand_only_never_calls_gh(brand, with_gh):
     run = Fake()
-    assert setup_repo.main(["--brand-only"], run) == setup_repo.secrets_todo()
+    assert setup_repo.main(["--brand-only"], run) == setup_repo.keys_todo()
     assert run.gh() == []
 
 
@@ -111,7 +111,7 @@ def test_each_refused_change_is_left_to_do(with_gh):
 
 
 def test_nothing_left_is_said(brand, monkeypatch, capsys):
-    monkeypatch.setattr(setup_repo, "secrets_todo", list)
+    monkeypatch.setattr(setup_repo, "keys_todo", list)
     assert setup_repo.main(["--brand-only"], Fake()) == []
     assert capsys.readouterr().out == "Nothing left to do.\n"
 
