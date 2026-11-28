@@ -48,3 +48,18 @@ _.sourcing  # unused variable (open_familyoffice/costs.py, open_familyoffice/tax
 _.round_trip  # unused method (open_familyoffice/costs.py)
 _.settle  # unused method (open_familyoffice/costs.py)
 _.carry  # unused method (open_familyoffice/costs.py)
+# The metrics (#8): the harness (#87) and the verdict (#12) will call them.
+_.sharpe  # unused function (open_familyoffice/metrics.py)
+_.psr  # unused function (open_familyoffice/metrics.py)
+_.dsr  # unused function (open_familyoffice/metrics.py)
+_.sortino  # unused function (open_familyoffice/metrics.py)
+_.max_drawdown  # unused function (open_familyoffice/metrics.py)
+_.cvar  # unused function (open_familyoffice/metrics.py)
+_.capital_efficiency  # unused function (open_familyoffice/metrics.py)
+_.bootstrapped  # unused function (open_familyoffice/metrics.py)
+_.min_track_record  # unused function (open_familyoffice/metrics.py)
+# The splitters (#10): the harness (#87) will call them.
+_.purged_kfold  # unused function (open_familyoffice/splits.py)
+_.walk_forward  # unused function (open_familyoffice/splits.py)
+_.cpcv  # unused function (open_familyoffice/splits.py)
+_.cpcv_paths  # unused function (open_familyoffice/splits.py)

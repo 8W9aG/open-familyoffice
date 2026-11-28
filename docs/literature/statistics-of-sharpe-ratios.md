@@ -2,7 +2,7 @@
 
 **Citation.** Andrew W. Lo (Sloan School of Management, MIT, and AlphaSimplex Group). "The Statistics of Sharpe Ratios." *Financial Analysts Journal* 58(4), July/August 2002, pp. 36–52. [doi.org/10.2469/faj.v58.n4.2453](https://doi.org/10.2469/faj.v58.n4.2453). No code. The mutual fund returns come from CRSP and the hedge fund returns from the Altvest database. Neither is free, and the paper omits the hedge funds' names. AlphaSimplex Group, the author's firm, supported the research.
 
-**Status.** **Planned.** #8 implements the Sharpe ratio with Lo's standard error. No code in the repo uses it yet.
+**Status.** **Used.** `open_familyoffice/metrics.py` (#8) computes the Sharpe ratio with Lo's IID standard error, tested against the paper's values (0.188 at SR 1.5 with T = 60).
 
 **Read.** Read on 2026-11-27. The journal is behind CFA Institute membership, and I found no copy on the author's site. I read a copy that a Berkeley student group hosts ([traders.studentorg.berkeley.edu](https://traders.studentorg.berkeley.edu/papers/The-Statistics-of-Sharpe-Ratios.pdf)), 17 pages. It carries the journal's layout, page numbers 36 to 52 and "©2002, AIMR", so I take it as the published text. I extracted it with `pdftotext` and read the body, Tables 1 to 4 and the first two sections of Appendix A in its own words. I skimmed the rest of Appendix A, and saw Figure 1 only as axis labels. I recomputed Tables 1, 2 and 3 in full, and the claims that the text makes about Table 4.
 

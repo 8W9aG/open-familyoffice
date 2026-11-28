@@ -7,7 +7,7 @@ from datetime import UTC, datetime, timedelta, timezone
 
 import pytest
 
-from open_familyoffice.trials import Ledger, Trial, TrialError, sharpe
+from open_familyoffice.trials import Ledger, Trial, TrialError
 
 T0 = datetime(2026, 1, 5, 12, tzinfo=UTC)
 
@@ -136,9 +136,3 @@ def test_reading_a_bad_family_is_refused(tmp_path):
             read("../x")
     with pytest.raises(TrialError, match="^family '../x' is not a registry id$"):
         Ledger(tmp_path).series("../x", 1)
-
-
-def test_sharpe_is_the_mean_over_the_sample_standard_deviation():
-    assert sharpe([1.0, 2.0, 3.0]) == pytest.approx(2.0)  # mean 2, sd 1
-    assert sharpe([0.0, 2.0]) == pytest.approx(1 / math.sqrt(2))
-    assert sharpe([]) is None and sharpe([0.5]) is None and sharpe([0.1, 0.1, 0.1]) is None
