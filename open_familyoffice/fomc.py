@@ -71,10 +71,8 @@ def meetings(page: str) -> list[Meeting]:
         page: The page's HTML.
 
     Returns:
-        Each meeting under a year's heading.
-
-    Raises:
-        ValueError: A meeting's month or days can't be read.
+        Each meeting under a year's heading. :func:`_meeting` raises ValueError when a
+        meeting's month or days can't be read.
     """
     found = []
     starts = [(m.start(), int(m.group(1))) for m in _YEAR.finditer(page)]
