@@ -90,9 +90,11 @@ jobs:
         env:
           FRED_API_KEY: ${{ secrets.FRED_API_KEY }}
           SEC_USER_AGENT: ${{ secrets.SEC_USER_AGENT }}
+          ALPHA_VANTAGE_API_KEY: ${{ secrets.ALPHA_VANTAGE_API_KEY }}
         run: |
           uvx --from "$MODAL" modal secret create open-familyoffice \
-            "FRED_API_KEY=$FRED_API_KEY" "SEC_USER_AGENT=$SEC_USER_AGENT" --force > /dev/null
+            "FRED_API_KEY=$FRED_API_KEY" "SEC_USER_AGENT=$SEC_USER_AGENT" \
+            "ALPHA_VANTAGE_API_KEY=$ALPHA_VANTAGE_API_KEY" --force > /dev/null
       - name: Deploy
         if: steps.check.outputs.deploy == 'true'
         run: uvx --from "$MODAL" modal deploy scripts/modal_app.py
