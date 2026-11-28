@@ -129,6 +129,7 @@ The statuses:
 
 | Page | Status | Why |
 | --- | --- | --- |
+| [Read Write Own](read-write-own.md) (Dixon, 2024) | not applicable | An investor's case for token networks, with a stake disclosed only at the back. It gives no unlock data, venue fees or volume checks. The repo's crypto checks come from the wash-trading and survivorship reviews. |
 | [Crypto Wash Trading](crypto-wash-trading.md) (Cong, Li, Tang & Yang, 2023) | planned | About 70% of the volume that unregulated crypto exchanges reported in 2019 was wash trading, and their prices moved with it. #6 and #9 use it for crypto data and costs. |
 | [Mastering Bitcoin](mastering-bitcoin.md) (Antonopoulos & Harding, 2023) | planned | How Bitcoin's blocks, fees, halvings and finality work. On-chain data are point-in-time once six blocks deep, but block timestamps are set by miners. Moving coins costs an auctioned fee and about an hour. |
 
