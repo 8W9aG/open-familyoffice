@@ -79,3 +79,6 @@ _.monthly  # unused function (open_familyoffice/spreads.py)
 _.lagged  # unused function (open_familyoffice/spreads.py)
 _.fill  # unused function (open_familyoffice/spreads.py)
 _.two_day  # unused function (open_familyoffice/spreads.py): one pair's estimate, for checks by hand
+# The Sharpe difference test (#238): the harness (#87) and the verdict (#12) will call them.
+_.bootstrap_test  # unused function (open_familyoffice/sharpe_test.py)
+_.calibrate_block  # unused function (open_familyoffice/sharpe_test.py)

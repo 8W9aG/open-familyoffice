@@ -63,7 +63,7 @@ The checklist has four parts. The items in parts 1 to 3 hold in every market. Pa
 **M7. Against a benchmark.**
 
 - *Measures:* whether the strategy beats a passive alternative.
-- *Compute:* buy-and-hold of the strategy's own universe and 1/N, over the same window. Test the Sharpe difference with Ledoit & Wolf's studentized circular block bootstrap. HAC errors are a fast first check on long series.
+- *Compute:* buy-and-hold of the strategy's own universe and 1/N, over the same window. Test the Sharpe difference with Ledoit & Wolf's studentized circular block bootstrap (`open_familyoffice/sharpe_test.py`), with its block size from their Algorithm 3.1. HAC errors are a fast first check on long series.
 - *Error:* the bootstrap interval.
 - *Warning:* the JKM test, which rejects a true null up to 14.5% of the time at a nominal 5%. In one paper trade, no LLM agent beat equal weights.
 - *Reviews:* [Ledoit & Wolf](literature/sharpe-ratio-difference-test.md), [LiveTradeBench](literature/livetradebench.md), [Gençay](literature/llm-strategy-honest-evaluation.md).
