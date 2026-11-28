@@ -85,3 +85,9 @@ The statuses:
 | Page | Status | Why |
 | --- | --- | --- |
 | [Crypto Wash Trading](crypto-wash-trading.md) (Cong, Li, Tang & Yang, 2023) | planned | About 70% of the volume that unregulated crypto exchanges reported in 2019 was wash trading, and their prices moved with it. #6 and #9 use it for crypto data and costs. |
+
+## Market power
+
+| Page | Status | Why |
+| --- | --- | --- |
+| [Chokepoint Capitalism](chokepoint-capitalism.md) (Giblin & Doctorow, 2022) | not applicable | Case studies of firms that sit between creators and buyers and take the value. No measure or test the repo can run. It warns that venues change terms after lock-in (#9), and that a qualitative screen needs dates (#87). |
