@@ -260,6 +260,19 @@ Futures, options and futures options became markets of their own in #133. A stra
 - Use daily data or finer. Power fell from 0.94 with daily data to 0.12 with monthly.
 - *Reviews:* [MacKinlay](literature/event-studies.md), [Kolari & Pynnönen](literature/event-study-cross-correlation.md), [Mitchell & Pulvino](literature/merger-arbitrage-risk.md), [Bernard & Thomas](literature/post-earnings-drift.md).
 
+## 5. Costs and tax
+
+The cost models and the tax regimes are code, so that every evaluation charges and taxes the same way (#9).
+
+- **Costs.** `open_familyoffice/costs.py` has one model per venue: IBKR US stocks, Kalshi, Polymarket, Polymarket US, Betfair Exchange, Coinbase Advanced and a bookmaker. Each names its source and the date read.
+  - The spread comes from the data's bid and ask, never from the model. A maker fill pays the fee only.
+  - `round_trip` charges both legs (O12), and `carry` charges margin, a borrow or cash locked until a market resolves.
+- **Tax.** `open_familyoffice/tax.py` has a regime for each of the UK, the US, Australia, New Zealand and the UAE, for an individual resident. `open_familyoffice/matching.py` matches sells with buys under each regime's rules.
+  - It applies the US wash-sale rule, the UK's same-day and 30-day matching, the US long-term rate and Australia's 50% discount.
+  - It applies each regime's loss offsets and carry-forward, and its treatment of bets.
+  - No government has guidance on prediction-market contracts. Each regime takes the reading that charges tax, and the result says so.
+- **Checked or extract.** Some official pages refuse automated reading. A model or a regime marked `extract` rests on search extracts of them. Check it in a browser before a verdict rests on it.
+
 ## Where the literature disagrees
 
 - **Formula versions.** PSR, MinTRL and DSR each have a 2012 or 2014 version and a 2026 version. On the same inputs, DSR is 0.45 under one and 0.410 under the other. #8 must choose one and record it.

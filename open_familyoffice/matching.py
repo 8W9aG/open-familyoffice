@@ -1,0 +1,292 @@
+"""Matching sells with the buys they dispose of, under each regime's rules (#9).
+
+:func:`first_in` matches first in, first out, as the US, Australia and New Zealand do, with
+the US wash-sale rule when asked. :func:`uk_matching` follows the UK's order: same-day buys,
+then buys in the next 30 days, then the Section 104 pool (HS284). Both give a :class:`Gain`
+per sell, which :mod:`open_familyoffice.tax` taxes.
+"""
+
+from __future__ import annotations
+
+import math
+from collections.abc import Sequence
+from dataclasses import dataclass
+from datetime import date, timedelta
+
+SECURITY = "security"  # a share, a fund, a coin or an option on one: the capital gains rules
+FUTURE = "future"  # a regulated future, or an option on a future or a broad index (US §1256)
+BET = "bet"  # a bet with a bookmaker or a bet exchange
+PREDICTION = "prediction"  # a prediction-market contract
+SPREAD_BET = "spread bet"  # a UK spread bet
+KINDS = (SECURITY, FUTURE, BET, PREDICTION, SPREAD_BET)
+
+WASH_DAYS = 30  # the US wash-sale window, and the UK's bed-and-breakfast window, in days
+
+
+@dataclass(frozen=True)
+class Trade:
+    """One buy or sell of an asset.
+
+    Attributes:
+        asset: The asset's id, such as a ticker. Buys and sells of one asset are matched.
+        day: The trade date.
+        quantity: The units, positive for a buy and negative for a sell. A sell may not
+            exceed the units held: short sales are out of scope.
+        price: The price of one unit.
+        costs: The fees of the trade, which add to a buy's cost and reduce a sell's proceeds.
+        kind: One of :data:`KINDS` other than :data:`BET` and :data:`PREDICTION`.
+    """
+
+    asset: str
+    day: date
+    quantity: float
+    price: float
+    costs: float = 0.0
+    kind: str = SECURITY
+
+
+@dataclass(frozen=True)
+class Payoff:
+    """The net result of one settled bet or contract: the return less the stake.
+
+    Attributes:
+        day: The day it settled.
+        amount: The net result, after the venue's commission, negative for a loss.
+        kind: :data:`BET` or :data:`PREDICTION`.
+    """
+
+    day: date
+    amount: float
+    kind: str = BET
+
+
+@dataclass(frozen=True)
+class Gain:
+    """A gain or loss realised by matching a sell with the units it disposed of.
+
+    Attributes:
+        asset: The asset's id.
+        day: The day of the sell.
+        amount: The proceeds less the cost, negative for a loss.
+        held: The days held, from the earliest matched buy, or None when the UK's pool
+            matched it, where holding periods don't matter.
+        acquired: The day of the earliest matched buy, or None for the UK's pool.
+        kind: The trade's kind.
+        deferred: The part of this loss that a wash sale deferred into other units' cost,
+            which ``amount`` leaves out. Never negative.
+        inherited: The losses that earlier wash sales deferred into the units sold, which
+            ``amount`` includes. Never negative.
+    """
+
+    asset: str
+    day: date
+    amount: float
+    held: int | None
+    acquired: date | None
+    kind: str = SECURITY
+    deferred: float = 0.0
+    inherited: float = 0.0
+
+    @property
+    def result(self) -> float:
+        """The money made or lost on the units sold, whatever the tax rules defer."""
+        return self.amount - self.deferred + self.inherited
+
+
+@dataclass
+class _Lot:
+    """Units bought together, as first-in-first-out matching holds them."""
+
+    day: date
+    quantity: float
+    cost: float  # the cost of the units left, fees and any deferred loss included
+    since: date  # the holding period's start: earlier when a wash sale adds to it
+    inherited: float = 0.0  # the deferred loss in ``cost`` of the units left
+    replaced: float = 0.0  # the units that have replaced a wash-sale loss already
+
+
+def _check(trades: Sequence[Trade]) -> list[Trade]:
+    """The trades in date order, buys before sells on the same day, after checking them.
+
+    Args:
+        trades: The trades, in any order.
+    """
+    for t in trades:
+        if t.kind not in (SECURITY, FUTURE, SPREAD_BET):
+            raise ValueError(f"a trade's kind must be a security, a future or a spread bet: "
+                             f"{t.kind!r}")  # fmt: skip
+        for name, value in (("quantity", t.quantity), ("price", t.price), ("costs", t.costs)):
+            if not math.isfinite(value):
+                raise ValueError(f"a trade's {name} is not a finite number: {value}")
+        if t.price < 0 or t.costs < 0 or t.quantity == 0:
+            raise ValueError(f"a trade needs a price and costs not below 0, and units: {t}")
+    return sorted(trades, key=_order)
+
+
+def _order(t: Trade) -> tuple[date, bool]:
+    """A trade's place: by day, and on one day the buys before the sells.
+
+    Args:
+        t: The trade.
+    """
+    return t.day, t.quantity < 0  # pragma: no mutate, equivalent: no trade has 0 units
+
+
+def first_in(trades: Sequence[Trade], wash: bool = False) -> list[Gain]:
+    """Match each sell with the oldest units held, first in, first out.
+
+    Args:
+        trades: The trades of every asset, in any order.
+        wash: Whether to apply the US wash-sale rule (Pub 550). A loss is deferred when the
+            same asset is bought within :data:`WASH_DAYS` days before or after the sell, by
+            units that the sell didn't dispose of and that haven't replaced a loss already.
+            The deferred loss adds to those units' cost, and the sold units' holding period
+            adds to theirs.
+
+    Returns:
+        The realised gains, one per sell, in date order. A malformed trade, or a sell
+        beyond the units held, raises ValueError from the helpers.
+    """
+    ordered = _check(trades)
+    lot_of = {id(t): _Lot(t.day, t.quantity, t.quantity * t.price + t.costs, t.day)
+              for t in ordered if t.quantity > 0}  # fmt: skip
+    held: dict[str, list[_Lot]] = {}
+    gains: list[Gain] = []
+    for t in ordered:
+        lots = held.setdefault(t.asset, [])
+        if t.quantity > 0:
+            lots.append(lot_of[id(t)])
+            continue
+        sold = -t.quantity
+        cost, inherited, since, used = _take(lots, t)
+        amount = sold * t.price - t.costs - cost
+        deferred = 0.0
+        if wash and amount < 0:
+            others = [lot_of[id(b)] for b in ordered if b.quantity > 0 and b.asset == t.asset
+                      and abs(b.day - t.day) <= timedelta(days=WASH_DAYS)
+                      and lot_of[id(b)] not in used]  # fmt: skip
+            deferred = _defer(others, sold, -amount, t.day - since)
+        gains.append(Gain(t.asset, t.day, amount + deferred, (t.day - since).days, since,
+                          t.kind, deferred, inherited))  # fmt: skip
+    return gains
+
+
+def _take(lots: list[_Lot], sell: Trade) -> tuple[float, float, date, list[_Lot]]:
+    """Take a sell's units from the oldest lots, and remove the lots it empties.
+
+    Returns:
+        The cost of the units taken, the deferred losses in that cost, the earliest start of
+        their holding periods, and the lots they came from.
+
+    Raises:
+        ValueError: The sell exceeds the units held.
+
+    Args:
+        lots: The asset's lots held, oldest first. Emptied lots are removed.
+        sell: The sell.
+    """
+    left = -sell.quantity
+    if left > sum(lot.quantity for lot in lots) + 1e-9:
+        raise ValueError(f"a sell of {left} {sell.asset} exceeds the units held on {sell.day}")
+    cost = inherited = 0.0
+    since = sell.day
+    used: list[_Lot] = []
+    # Take whole lots oldest first, and part of the last one. A part takes its share of the
+    # lot's cost and of any loss deferred into it, and leaves the rest in the lot.
+    while left > 1e-12:
+        lot = lots[0]
+        take = min(lot.quantity, left)
+        left -= take
+        part = take / lot.quantity
+        cost += lot.cost * part
+        inherited += lot.inherited * part
+        lot.cost -= lot.cost * part
+        lot.inherited -= lot.inherited * part
+        lot.quantity -= take
+        since = min(since, lot.since)
+        used.append(lot)
+        if lot.quantity <= 1e-12:
+            lots.pop(0)
+    return cost, inherited, since, used
+
+
+def _defer(lots: list[_Lot], sold: float, loss: float, period: timedelta) -> float:
+    """The part of a wash-sale ``loss`` deferred into replacement ``lots``, earliest first.
+
+    Each replacement unit takes its share of the loss into its cost, and its holding period
+    starts ``period`` earlier, the sold units' holding period.
+
+    Args:
+        lots: The replacement lots, in date order.
+        sold: The units sold.
+        loss: The loss, as a positive number.
+        period: The sold units' holding period.
+    """
+    deferred, need = 0.0, sold
+    for lot in lots:
+        take = min(lot.quantity - lot.replaced, need)
+        if take <= 1e-12:
+            continue
+        share = loss * take / sold
+        lot.cost += share
+        lot.inherited += share
+        lot.replaced += take
+        lot.since = min(lot.since, lot.day - period)
+        deferred += share
+        need -= take
+    return deferred
+
+
+def uk_matching(trades: Sequence[Trade]) -> list[Gain]:
+    """Match each sell under the UK's rules: same day, then the next 30 days, then the pool.
+
+    HS284: shares bought on the day of the sell match first, then shares bought in the
+    :data:`WASH_DAYS` days after it, earliest first. The rest match the Section 104 pool at
+    its average cost. Holding periods don't matter in the UK, so a gain's ``held`` is None.
+
+    Args:
+        trades: The trades of every asset, in any order.
+
+    Returns:
+        The realised gains, one per sell, in date order.
+
+    Raises:
+        ValueError: A trade is malformed, or a sell exceeds the units held.
+    """
+    ordered = _check(trades)
+    # Units of each buy that a later rule has not matched yet: the 30-day rule takes them
+    # before they reach the pool.
+    free = {id(t): t.quantity for t in ordered if t.quantity > 0}
+    for t in ordered:
+        if t.quantity < 0:
+            free[id(t)] = -t.quantity  # the units of the sell left for the pool
+    matched: dict[int, float] = {}  # each sell's cost from the same-day and 30-day rules
+    for t in ordered:
+        if t.quantity > 0:
+            continue
+        cost = 0.0
+        window = [b for b in ordered if b.quantity > 0 and b.asset == t.asset
+                  and timedelta(0) <= b.day - t.day <= timedelta(days=WASH_DAYS)]  # fmt: skip
+        for b in window:  # the same day first, then the next 30 days, earliest first
+            take = min(free[id(b)], free[id(t)])
+            cost += (b.price + b.costs / b.quantity) * take
+            free[id(b)] -= take
+            free[id(t)] -= take
+        matched[id(t)] = cost
+    pool: dict[str, list[float]] = {}  # each asset's units and cost in the Section 104 pool
+    gains: list[Gain] = []
+    for t in ordered:
+        units, cost = pool.setdefault(t.asset, [0.0, 0.0])
+        if t.quantity > 0:
+            pool[t.asset] = [units + free[id(t)],
+                             cost + free[id(t)] * (t.price + t.costs / t.quantity)]  # fmt: skip
+            continue
+        rest = free[id(t)]
+        if rest > units + 1e-9:
+            raise ValueError(f"a sell of {-t.quantity} {t.asset} exceeds the units held on "
+                             f"{t.day}")  # fmt: skip
+        share = cost * rest / units if rest > 1e-12 else 0.0
+        pool[t.asset] = [units - rest, cost - share]
+        amount = -t.quantity * t.price - t.costs - matched[id(t)] - share
+        gains.append(Gain(t.asset, t.day, amount, None, None, t.kind))
+    return gains
