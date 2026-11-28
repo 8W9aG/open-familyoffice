@@ -142,8 +142,8 @@ def fred(symbol: str, horizon: str, last: str | None) -> list[Bar]:
 def sec_edgar(symbol: str, horizon: str, last: str | None) -> list[Bar]:
     """Pull a company's corporate events from its EDGAR filings.
 
-    Each filing that marks an event is a bar at its acceptance time, with a field of 1 for
-    each event: the form (:data:`EDGAR_FORMS`), or ``8-K <item>`` (:data:`EDGAR_ITEMS`).
+    Each filing that marks an event is a bar at its acceptance time. The bar has a field of 1
+    for each event: the form (:data:`EDGAR_FORMS`), or ``8-K <item>`` (:data:`EDGAR_ITEMS`).
     The end of a former name is a bar with :data:`NAME_CHANGE`. Only the recent filings
     count: at least a year's, or the last 1,000.
 
