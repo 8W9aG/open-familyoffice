@@ -179,3 +179,13 @@ def test_basis_puts_every_per_share_field_and_the_volume_on_the_new_basis():
     )
     assert first.time == _t("2020-08-28", 4).isoformat()
     assert second.values == {"Close": 129.04, "Stock Splits": 4.0}  # already on the new basis
+
+
+def test_the_guard_reads_a_back_filled_series_through_its_delay():
+    from datetime import timedelta
+
+    lines = [_line("2024-01-02", "2024-03-01", Close=100.0),
+             _line("2024-01-03", "2024-03-01", Close=50.0)]  # fmt: skip
+    t = _t("2024-01-10")
+    assert suspect_splits(lines, t) == []  # unseen until March, with no delay
+    assert suspect_splits(lines, t, timedelta(days=1)) == [_t("2024-01-03", 4)]

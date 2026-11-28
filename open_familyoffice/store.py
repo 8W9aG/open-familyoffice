@@ -19,7 +19,7 @@ from __future__ import annotations
 
 import json
 from dataclasses import dataclass
-from datetime import datetime
+from datetime import datetime, timedelta
 from pathlib import Path
 from typing import Any, cast
 from urllib.parse import quote
@@ -33,6 +33,38 @@ LEDGERS = "ledgers"  # the folder of each unit's paper-trading actions
 EVALUATIONS = "evaluations"  # the folder of each unit's evaluations
 STATE = "state.json"  # each series' last pull and each unit's last action
 KNOWN = "known"  # a value's field that says when it became public, in seconds since 1970
+
+
+def known_lines(records: list[dict[str, Any]], when: datetime,
+                delay: timedelta | None = None) -> dict[str, dict[str, Any]]:  # fmt: skip
+    """Each time's line as it was known at ``when``: the one rule of when a value was public.
+
+    A line with :data:`KNOWN` became public then, as FRED's vintages did (#295). Any other
+    line became public at its ``seen_at``. With a back-fill ``delay``, the first line of each
+    time became public at the earlier of its ``seen_at`` and its own time plus ``delay``. So a
+    series' history from its first pull is visible to a backtest before that pull (#302). A
+    later line, a revision, still counts from when it was seen. For each time, the line that
+    became public last, by ``when``, wins.
+
+    Args:
+        records: A series' lines, in the order written (``Store.records``).
+        when: The moment of the reading, with a time zone.
+        delay: How long after its own time a back-filled value was public, or None.
+
+    Returns:
+        Each time that has a line known by ``when``, and that line.
+    """
+    cutoff, first = when.timestamp(), set()
+    latest: dict[str, tuple[float, dict[str, Any]]] = {}
+    for line in records:
+        time = line["time"]
+        at = line["values"].get(KNOWN, datetime.fromisoformat(line["seen_at"]).timestamp())
+        if delay is not None and time not in first and KNOWN not in line["values"]:
+            at = min(at, (datetime.fromisoformat(time) + delay).timestamp())
+        first.add(time)
+        if at <= cutoff and (time not in latest or at >= latest[time][0]):
+            latest[time] = (at, line)
+    return {t: latest[t][1] for t in latest}
 
 
 @dataclass(frozen=True)
@@ -130,14 +162,8 @@ class Store:
         Returns:
             The bars, in time order, each with the values known at ``when``.
         """
-        cutoff = when.timestamp()
-        latest: dict[str, tuple[float, dict[str, float]]] = {}
-        for line in self.records(source):
-            values = line["values"]
-            at = values.get(KNOWN, datetime.fromisoformat(line["seen_at"]).timestamp())
-            if at <= cutoff and (line["time"] not in latest or at >= latest[line["time"]][0]):
-                latest[line["time"]] = (at, values)
-        return [Bar(t, latest[t][1]) for t in sorted(latest)]
+        latest = known_lines(self.records(source), when)
+        return [Bar(t, latest[t]["values"]) for t in sorted(latest)]
 
     def records(self, source: Source) -> list[dict[str, Any]]:
         """Every line of a series, in the order the tick wrote them, with its ``seen_at``.

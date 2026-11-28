@@ -3,6 +3,7 @@
 import math
 import random
 import re
+from dataclasses import replace
 from datetime import UTC, date, datetime, timedelta
 
 import pytest
@@ -159,7 +160,7 @@ def test_a_leaky_feed_is_caught_and_rejected():
     reg, s = _registry(["AAA"])
     lines = _walk(60, seed=1)
 
-    def leaky(records, _t):  # a bug that hands over every bar, the future too
+    def leaky(records, _t, _delay):  # a bug that hands over every bar, the future too
         return [Bar(b.time.isoformat(), b.values) for b in known_at(records, AT)]
 
     e = evaluate(reg, {Source("prices", "AAA"): lines}, s, _hold, AT, Settings(FREE, feed=leaky))
@@ -364,7 +365,7 @@ def test_the_oracle_counts_a_bar_at_now_as_the_present():
 def test_the_strategy_sees_the_feed_of_the_settings():
     reg, s = _registry(["AAA"])
 
-    def blind(_records, _t):  # a feed that shows nothing
+    def blind(_records, _t, _delay):  # a feed that shows nothing
         return []
 
     def blindfold(data, _now):  # buys only when it sees no bar
@@ -373,7 +374,7 @@ def test_the_strategy_sees_the_feed_of_the_settings():
     lines = _walk(30, seed=1)
     e = evaluate(reg, {Source("prices", "AAA"): lines}, s, blindfold, AT,
                  Settings(FREE, feed=blind))  # fmt: skip
-    assert e.metrics["turnover"].value > 0
+    assert e.metrics["turnover"].value == pytest.approx(1 / 29)  # one buy, then it holds
 
 
 def test_stepm_runs_with_five_lags_or_fewer_on_a_short_run(monkeypatch):
@@ -419,3 +420,77 @@ def test_an_evaluation_is_repeatable_and_carries_its_series():
     assert first == run()  # StepM's bootstrap has a fixed seed
     assert len(first.series) == 59 and first.series[0][0] == first.start
     assert first.series[-1][0] == first.end
+
+
+# What a strategy may see: FRED's vintages and back-filled history (#302)
+
+PULL = datetime(2026, 1, 5, tzinfo=UTC)  # one late pull that back-fills everything
+
+
+def _backfilled(n, seed):
+    """A Yahoo series whose whole history was written by one pull, long after it happened."""
+    lines = _walk(n, seed=seed)
+    for line in lines:
+        line["seen_at"] = PULL.isoformat()
+    return lines
+
+
+def test_a_back_filled_series_can_be_evaluated_before_its_pull():
+    reg, s = _registry(["AAA"])
+    reg.datasets["yahoo-finance"] = reg.datasets.pop("prices")
+    src = Source("yahoo-finance", "AAA")
+    reg.tickers["AAA"] = replace(reg.tickers["AAA"], sources=(src,))
+    lines = _backfilled(60, seed=1)
+    latest = []
+
+    def watch(data, now):
+        bars = data.ticker("AAA")
+        latest.append((now, datetime.fromisoformat(bars[-1].time) if bars else None))
+        return {"AAA": 1.0}
+
+    e = evaluate(reg, {src: lines}, s, watch, AT, Settings(FREE))
+    assert len(e.series) == 59  # every period of the 60 closes, all public by AT
+    assert latest[0][1] is None  # on the first day, its own close isn't out yet
+    latest = latest[1:]
+    # At each time, the newest bar it saw closed at least a day before.
+    assert all(now - timedelta(days=1) >= seen for now, seen in latest)
+    assert all(now - seen < timedelta(days=2) for now, seen in latest)
+
+
+def test_without_a_back_fill_delay_the_same_history_is_invisible_before_its_pull():
+    reg, s = _registry(["AAA"])  # dataset "prices": no back-fill delay
+    with pytest.raises(ValueError, match="0 shared time"):
+        evaluate(reg, {Source("prices", "AAA"): _backfilled(60, seed=1)}, s, _hold, AT,
+                 Settings(FREE))  # fmt: skip
+
+
+def test_the_strategy_sees_each_fred_vintage_from_its_release():
+    reg, s = _registry(["AAA"])
+    rates = Source("fred", "DGS10")
+    s = replace(s, datasets=(rates,))
+    day = T0 + timedelta(days=10)
+    first, second = day + timedelta(days=3), day + timedelta(days=20)
+    lines = [{"time": day.isoformat(), "seen_at": PULL.isoformat(),
+              "values": {"value": v, "known": k.timestamp()}}
+             for v, k in ((4.0, first), (4.25, second))]  # fmt: skip
+    seen = {}
+
+    def read(data, now):
+        bars = data.series[rates]
+        seen[now] = bars[-1].values["value"] if bars else None
+        return {"AAA": 1.0}
+
+    evaluate(reg, {Source("prices", "AAA"): _walk(40, seed=2), rates: lines}, s, read, AT,
+             Settings(FREE))  # fmt: skip
+    times = sorted(seen)
+    before = [seen[t] for t in times if t < first]
+    between = [seen[t] for t in times if first <= t < second]
+    after = [seen[t] for t in times if t >= second]
+    assert set(before) == {None} and set(between) == {4.0} and set(after) == {4.25}
+
+
+def test_the_market_reads_back_filled_highs_and_lows_for_its_spreads():
+    lines = _backfilled(60, seed=1)
+    assert market({"AAA": lines}, AT, {"AAA": timedelta(days=1)}).spreads["AAA"]
+    with pytest.raises(ValueError, match="0 shared time"):
+        market({"AAA": lines}, AT)  # no delay: unseen until the pull

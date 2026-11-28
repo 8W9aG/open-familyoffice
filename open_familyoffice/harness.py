@@ -20,12 +20,13 @@ import operator
 import statistics
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, replace
-from datetime import datetime
+from datetime import datetime, timedelta
 from typing import Any
 
 from open_familyoffice.actions import basis, consistent
 from open_familyoffice.costs import CostModel
 from open_familyoffice.evaluation import Check, Estimate, Evaluation
+from open_familyoffice.fetchers import BACKFILL
 from open_familyoffice.matching import Trade
 from open_familyoffice.metrics import min_track_record, moments, sharpe_ratio
 from open_familyoffice.spreads import lagged, monthly
@@ -36,7 +37,8 @@ from open_familyoffice.units import Registry, Source, Strategy
 from open_familyoffice.verdict import Case, judge
 
 Records = Mapping[Source, Sequence[dict[str, Any]]]  # each series' stored lines
-Feed = Callable[[Sequence[dict[str, Any]], datetime], list[Bar]]  # what a strategy may see
+# What a strategy may see of a series at a time, given the dataset's back-fill delay.
+Feed = Callable[[Sequence[dict[str, Any]], datetime, timedelta | None], list[Bar]]
 Policy = Callable[[datetime, dict[str, float]], dict[str, float]]  # (now, drifted) to targets
 CAPITAL = 100_000.0  # the starting capital, in the venue's currency, for costs and tax
 
@@ -79,12 +81,14 @@ class Market:
     spreads: dict[str, dict[str, float]]
 
 
-def market(tickers: Mapping[str, Sequence[dict[str, Any]]], end: datetime) -> Market:
+def market(tickers: Mapping[str, Sequence[dict[str, Any]]], end: datetime,
+           delays: Mapping[str, timedelta | None] | None = None) -> Market:  # fmt: skip
     """The tickers' shared closes, dividends and lagged spreads, as known at ``end``.
 
     Args:
         tickers: Each ticker's stored lines, from its first source.
         end: The time of the run's end.
+        delays: Each ticker's back-fill delay (``fetchers.BACKFILL``), where it has one.
 
     Returns:
         The market.
@@ -96,10 +100,11 @@ def market(tickers: Mapping[str, Sequence[dict[str, Any]]], end: datetime) -> Ma
         raise ValueError("a run needs at least one ticker")
     closes, dividends, spreads = {}, {}, {}
     for ticker, records in tickers.items():
-        bars = consistent(records, end)
+        delay = (delays or {}).get(ticker)
+        bars = consistent(records, end, delay)
         closes[ticker] = {b.time: b.close for b in bars if b.close is not None and b.close > 0}
         dividends[ticker] = {b.time: b.dividend for b in bars if b.dividend}
-        spreads[ticker] = lagged(monthly(basis(records, end)))
+        spreads[ticker] = lagged(monthly(basis(records, end, delay)))
     times = sorted(set.intersection(*(set(c) for c in closes.values())))
     if len(times) < 2:
         raise ValueError(f"{len(times)} shared time(s): a run needs at least 2")
@@ -279,7 +284,8 @@ def strategy_policy(registry: Registry, strategy: Strategy, records: Records,
         Returns:
             The targets.
         """
-        data = Data(registry, {src: feed(lines, now) for src, lines in records.items()})
+        data = Data(registry, {src: feed(lines, now, BACKFILL.get(src.dataset))
+                               for src, lines in records.items()})  # fmt: skip
         return checked(strategy, targets(data, now))
 
     return policy
@@ -377,7 +383,9 @@ def evaluate(registry: Registry, records: Records, strategy: Strategy, targets: 
         The evaluation record, with the verdict and the harness's own checks.
     """
     tickers = list(strategy.tickers)
-    m = market({t: records[registry.tickers[t].sources[0]] for t in tickers}, at)
+    firsts = {t: registry.tickers[t].sources[0] for t in tickers}
+    delays = {t: BACKFILL.get(src.dataset) for t, src in firsts.items()}
+    m = market({t: records[src] for t, src in firsts.items()}, at, delays)
     model, capital = settings.venue, settings.capital
     feed = settings.feed
     run = simulate(m, strategy_policy(registry, strategy, records, targets, feed), model, capital)

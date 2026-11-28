@@ -240,3 +240,24 @@ def test_a_known_vintage_doesnt_stop_the_new_ones_after_it(tmp_path):
     store.record(FRED, _vintages(), datetime(2026, 4, 1, tzinfo=UTC))
     feb = Bar("2026-02-01T00:00:00+00:00", {"value": 302.0, "known": _ts(2026, 3, 13)})
     assert store.record(FRED, [*_vintages(), feb], datetime(2026, 4, 2, tzinfo=UTC)) == (1, 0)
+
+
+def test_a_back_fill_delay_dates_only_the_first_line_of_each_time():
+    from datetime import timedelta
+
+    from open_familyoffice.store import known_lines
+
+    t = "2026-01-02T05:00:00+00:00"
+    lines = [
+        {"time": t, "values": {"Close": 1.0}, "seen_at": "2026-03-01T00:00:00+00:00"},
+        {"time": t, "values": {"Close": 1.5}, "seen_at": "2026-03-10T00:00:00+00:00"},
+    ]
+    day = timedelta(days=1)
+    when = datetime(2026, 1, 3, 4, 59, tzinfo=UTC)
+    assert known_lines(lines, when, day) == {}  # a day after its own time: not yet
+    assert known_lines(lines, when.replace(hour=5), day)[t]["values"] == {"Close": 1.0}
+    later = datetime(2026, 3, 9, tzinfo=UTC)
+    assert known_lines(lines, later, day)[t]["values"] == {"Close": 1.0}  # the revision is hidden
+    assert known_lines(lines, datetime(2026, 3, 10, tzinfo=UTC), day)[t]["values"] == {"Close": 1.5}
+    assert known_lines(lines, datetime(2026, 2, 1, tzinfo=UTC)) == {}  # with no delay: unseen
+    assert known_lines(lines, datetime(2026, 3, 1, tzinfo=UTC))[t]["values"] == {"Close": 1.0}
