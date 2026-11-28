@@ -146,7 +146,8 @@ def suspect_splits(records: Sequence[dict[str, Any]], t: datetime) -> list[datet
     """The bars whose move, after the known splits, looks like a split that no event records.
 
     Let k be one of :data:`SPLIT_RATIOS`. A move is suspect when its ratio Pₜ/Pₜ₋₁ is within
-    a share :data:`TOLERANCE` of k or 1/k. It flags missed events and bad ticks for a person to check.
+    a share :data:`TOLERANCE` of k or 1/k. It flags missed events and bad ticks for a person
+    to check.
 
     Args:
         records: A series' lines, in the order written (``Store.records``).
