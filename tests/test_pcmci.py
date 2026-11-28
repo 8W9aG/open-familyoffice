@@ -1,0 +1,229 @@
+"""PCMCI, the dependency graph's second method, and its comparison with Granger (#428)."""
+
+from datetime import UTC, date, datetime, timedelta
+
+import numpy as np
+import pytest
+from scipy.stats import norm
+
+from open_familyoffice import graph as g
+from open_familyoffice.graphs import BUILDERS, Graph, Member, build, compare
+from open_familyoffice.haircut import bh
+from open_familyoffice.store import Bar, Store
+from open_familyoffice.units import Source
+from tests.test_graph import TIMES, N, edge, led
+from tests.test_graphs import AS_OF, _monthly, _walks
+
+
+def chain(seed=0):
+    """X moves y at lag 1, and y moves z at lag 1, so x reaches z only through y."""
+    rng = np.random.default_rng(seed)
+    x, y, z = rng.standard_normal(N), np.zeros(N), np.zeros(N)
+    for t in range(1, N):
+        y[t] = 0.7 * x[t - 1] + rng.standard_normal()
+        z[t] = 0.7 * y[t - 1] + rng.standard_normal()
+    return {"x": list(x), "y": list(y), "z": list(z)}
+
+
+def usable(edges):
+    return {(e.source, e.target, e.lag) for e in edges if e.usable}
+
+
+# The links that conditioning removes
+
+
+def test_a_link_through_another_series_is_not_found_but_granger_finds_it():
+    data = chain()
+    assert usable(g.pcmci_edges(data, TIMES, "daily", lags=3)) == {("x", "y", 1), ("y", "z", 1)}
+    assert ("x", "z", 2) in usable(g.granger_edges(data, TIMES, "daily", lags=3))
+
+
+def test_a_common_driver_explains_the_lead_of_one_follower_over_the_other():
+    rng = np.random.default_rng(1)
+    d, a, b = np.zeros(N), np.zeros(N), np.zeros(N)
+    for t in range(2, N):
+        d[t] = 0.8 * d[t - 1] + rng.standard_normal()
+        a[t] = d[t - 1] + rng.standard_normal()
+        b[t] = d[t - 2] + rng.standard_normal()
+    data = {"d": list(d), "a": list(a), "b": list(b)}
+    found = usable(g.pcmci_edges(data, TIMES, "daily", lags=2))
+    assert ("d", "a", 1) in found and ("d", "b", 2) in found
+    assert not any(s == "a" and t == "b" for s, t, _ in found)
+    pair = {"a": data["a"], "b": data["b"]}  # Granger sees only the pair
+    assert any(
+        s == "a" and t == "b" for s, t, _ in usable(g.granger_edges(pair, TIMES, "daily", 2))
+    )
+
+
+def test_independent_series_give_few_discoveries():
+    found = 0
+    for seed in range(5):
+        data = {k: list(np.random.default_rng([seed, i]).standard_normal(N))
+                for i, k in enumerate("abc")}  # fmt: skip
+        found += len(usable(g.pcmci_edges(data, TIMES, "daily", lags=2)))
+    assert found <= 2  # 60 tests at a 10% FDR, each also needing a stable, held sign
+
+
+# Each edge's fields
+
+
+def test_an_edge_records_the_partial_correlation_its_interval_and_the_fit_s_dates():
+    edges = g.pcmci_edges(led(), TIMES, "daily", lags=3)
+    assert len(edges) == 3 * 2 * 3  # every ordered pair at every lag: the whole search
+    assert [(e.source, e.target, e.lag) for e in edges][:4] == [
+        ("x", "y", 1), ("x", "y", 2), ("x", "y", 3), ("x", "z", 1)]  # fmt: skip
+    best = next(e for e in edges if (e.source, e.target, e.lag) == ("x", "y", 2))
+    assert best.usable and best.sign == 1 and 0.3 < best.size < 0.6
+    assert (best.kind, best.method, best.frequency) == ("predictive", "pcmci", "daily")
+    assert (best.start, best.end) == (TIMES[0], TIMES[479])  # the held-out fifth is not in it
+    fit, _ = g._mci(np.array([led()[k] for k in "xyz"]).T[:480], list("xyz"), 3)
+    low, high = fit["conf_matrix"][0, 1, 2]
+    assert best.error == pytest.approx((high - low) / (2 * norm.ppf(0.95)))
+    assert best.p == pytest.approx(fit["p_matrix"][0, 1, 2]) and best.p < 1e-10
+    assert [e.q for e in edges] == pytest.approx(bh([e.p for e in edges]))
+
+
+def test_pairs_limit_the_edges_and_q_is_over_them_alone():
+    edges = g.pcmci_edges(chain(), TIMES, "daily", {("x", "y"), ("z", "x")}, lags=2)
+    assert [(e.source, e.target, e.lag) for e in edges] == [
+        ("x", "y", 1), ("x", "y", 2), ("z", "x", 1), ("z", "x", 2)]  # fmt: skip
+    assert [e.q for e in edges] == pytest.approx(bh([e.p for e in edges]))
+    assert g.pcmci_edges(chain(), TIMES, "daily", set(), lags=2) == []
+
+
+def test_a_sign_that_flips_in_one_period_is_not_stable():
+    edges = g.pcmci_edges(led(flip=True, beta=0.8), TIMES, "daily", lags=2)
+    lead = next(e for e in edges if (e.source, e.target, e.lag) == ("x", "y", 2))
+    assert lead.sign == 1 and not lead.stable and not lead.usable
+    assert isinstance(lead.error, float) and isinstance(lead.size, float)
+
+
+# Missing values and series with no spread
+
+
+def test_a_missing_stretch_drops_only_the_tests_that_use_it():
+    data = chain()
+    data["w"] = [None] * 200 + list(np.random.default_rng(5).standard_normal(N - 200))
+    edges = g.pcmci_edges(data, TIMES, "daily", lags=2)
+    assert {("x", "y", 1), ("y", "z", 1)} <= usable(edges)
+    w = [e for e in edges if "w" in (e.source, e.target)]
+    assert w and not any(e.stable for e in w)  # w has no values in the first period
+
+
+def test_a_series_missing_from_a_period_or_the_holdout_has_no_stable_or_held_link():
+    data = chain()
+    data["v"] = list(np.random.default_rng(6).standard_normal(400)) + [None] * (N - 400)
+    v = [e for e in g.pcmci_edges(data, TIMES, "daily", lags=2) if "v" in (e.source, e.target)]
+    assert v and not any(e.held for e in v)  # v has no values after the fit
+
+
+def test_a_stretch_with_one_series_or_with_series_that_share_no_dates_tests_nothing():
+    names, parents = ["a", "b"], {0: [], 1: []}
+    one = np.column_stack([np.arange(20.0), np.full(20, g.MISSING)])
+    assert np.isnan(g._stretch(one, names, 2, parents)).all()
+    apart = np.full((40, 2), g.MISSING)
+    apart[:20, 0], apart[20:, 1] = np.arange(20.0), np.arange(20.0)
+    assert np.isnan(g._stretch(apart, names, 2, parents)).all()
+    assert not g._agrees(float("nan"), -1) and g._agrees(-0.2, -1) and not g._agrees(0.2, -1)
+
+
+def test_a_stretch_conditions_on_the_parents_it_is_given_and_alpha_reaches_pc1():
+    data = np.array([chain()[k] for k in "xyz"]).T
+    given = g._stretch(data, list("xyz"), 2, {0: [], 1: [], 2: []})
+    assert abs(given[0, 2, 2]) > 0.2  # x -> z at lag 2, with y not conditioned on
+    fit, _ = g._mci(data, list("xyz"), 2)
+    assert abs(fit["val_matrix"][0, 2, 2]) < 0.1  # PC1 finds y, which explains it
+    loose = g.pcmci_edges(chain(), TIMES, "daily", lags=2, alpha=0.9)
+    strict = g.pcmci_edges(chain(), TIMES, "daily", lags=2)
+    assert [e.p for e in loose] != pytest.approx([e.p for e in strict])
+
+
+def test_a_series_with_no_spread_in_the_fit_is_refused_by_name():
+    data = chain()
+    data["flat"] = [1.0] * 480 + list(range(120))  # it varies only in the holdout
+    with pytest.raises(g.NoSpread, match="flat has no spread") as caught:
+        g.pcmci_edges(data, TIMES, "daily", lags=2)
+    assert caught.value.name == "flat" and isinstance(caught.value, ValueError)
+    with pytest.raises(ValueError, match="too few for 5 lags"):
+        g.pcmci_edges({k: v[:60] for k, v in chain().items()}, TIMES[:60], "daily")  # _split
+    with pytest.raises(ValueError, match="no spread"):
+        g.pcmci_edges({"a": [None] * N, "b": chain()["x"]}, TIMES, "daily")
+
+
+# The comparison of two methods
+
+
+def test_the_comparison_reports_both_each_alone_and_the_agreement():
+    granger = [edge(source="a", target="b", lag=1, p=1e-6), edge(source="a", target="b", lag=3,
+               p=1e-3), edge(source="c", target="d", sign=-1), edge(source="e", target="f"),
+               edge(source="x", target="y", q=0.5)]  # fmt: skip
+    pcmci = [edge(source="a", target="b", lag=1, method="pcmci"),
+             edge(source="c", target="d", lag=2, method="pcmci"),
+             edge(source="g", target="h", method="pcmci"),
+             edge(source="x", target="y", method="pcmci", stable=False)]  # fmt: skip
+    c = compare(granger, pcmci)
+    tie = [edge(source="a", target="b", lag=1, p=1e-3), edge(source="a", target="b", lag=2, p=1e-3)]
+    assert compare(tie, [edge(source="a", target="b", lag=1)]).same_lag == [("a", "b")]
+    assert c.both == [("a", "b"), ("c", "d")]
+    assert c.only_first == [("e", "f")] and c.only_second == [("g", "h")]
+    assert c.same_sign == [("a", "b")]  # c -> d has opposite signs
+    assert c.same_lag == [("a", "b")]  # the strongest a -> b edge is at lag 1 in both
+
+
+# Building the graph
+
+
+def test_build_with_pcmci_finds_the_planted_lead_and_q_spans_the_whole_graph(tmp_path):
+    store = Store(tmp_path)
+    s = _walks(store)
+    built = build(store, Graph("g", tuple(Member(s[k], "daily") for k in "ABC")), AS_OF, "pcmci")
+    assert built.skipped == [] and len(built.edges) == 3 * 2 * 5
+    assert {e.method for e in built.edges} == {"pcmci"}
+    by = {(e.source[-1], e.target[-1], e.lag): e for e in built.edges}
+    assert by["A", "B", 1].sign == 1 and by["A", "B", 1].q < 0.01
+    assert by["B", "A", 1].q > 0.1
+    assert [e.q for e in built.edges] == pytest.approx(bh([e.p for e in built.edges]))
+
+
+def test_build_with_pcmci_tests_each_pair_at_its_slower_frequency(tmp_path):
+    store = Store(tmp_path)
+    s = _walks(store, n=5900, start=date(2003, 6, 2))
+    monthly = _monthly(store, 2003)
+    members = (Member(s["A"], "daily"), Member(s["B"], "daily"), Member(monthly, "monthly"))
+    built = build(store, Graph("g", members), AS_OF, "pcmci")
+    assert built.skipped == []
+    pairs = {(e.source[-1], e.target[-1], e.frequency) for e in built.edges}
+    daily = {("A", "B", "daily"), ("B", "A", "daily")}
+    monthly = {(a, b, "monthly") for a, b in ("AM", "MA", "BM", "MB")}
+    assert pairs == daily | monthly
+
+
+def test_build_with_pcmci_leaves_out_a_member_with_no_spread_and_tests_the_rest(tmp_path):
+    store = Store(tmp_path)
+    s = _walks(store)
+    flat = Source("yahoo-finance", "F")
+    days = [date(2020, 1, 6) + timedelta(days=i) for i in range(3000)]
+    bars = [Bar(f"{d.isoformat()}T04:00:00+00:00", {"Close": 5.0}) for d in days if d.weekday() < 5]
+    store.record(flat, bars, datetime(2025, 12, 1, tzinfo=UTC))
+    built = build(store, Graph("g", (Member(s["A"], "daily"), Member(flat, "daily"),
+                                     Member(s["B"], "daily"))), AS_OF, "pcmci")  # fmt: skip
+    assert built.skipped == [
+        "yahoo-finance/A -> yahoo-finance/F: yahoo-finance/F has no spread",
+        "yahoo-finance/F -> yahoo-finance/B: yahoo-finance/F has no spread"]  # fmt: skip
+    assert {(e.source[-1], e.target[-1]) for e in built.edges} == {("A", "B"), ("B", "A")}
+
+
+def test_build_with_pcmci_skips_every_pair_of_a_run_with_too_few_dates(tmp_path):
+    store = Store(tmp_path)
+    s = _walks(store, n=1300)
+    monthly = _monthly(store, 2023)
+    built = build(store, Graph("g", (Member(s["A"], "daily"), Member(monthly, "monthly"))),
+                  AS_OF, "pcmci")  # fmt: skip
+    assert built.edges == [] and len(built.skipped) == 1
+    assert built.skipped[0].startswith("yahoo-finance/A -> fred/M: each period has ")
+
+
+def test_build_refuses_an_unknown_method_and_every_builder_is_a_method(tmp_path):
+    with pytest.raises(ValueError, match="method 'lasso' is not one of granger, pcmci"):
+        build(Store(tmp_path), Graph("g", ()), AS_OF, "lasso")
+    assert set(BUILDERS) <= set(g.METHODS)

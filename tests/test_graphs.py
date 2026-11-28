@@ -258,7 +258,9 @@ def test_save_counts_each_test_in_the_ledger_and_keeps_the_graph(tmp_path):
     g = Graph("g", (Member(s["A"], "daily"), Member(s["B"], "daily")))
     built = save(store, g, AS_OF, agent="agent-x")
     trials = Ledger(tmp_path).trials("graph-g")
-    assert len(trials) == len(built.edges) == 10
+    assert len(trials) == len(built.edges) == 20  # 2 directions x 5 lags, for each method
+    assert [e.method for e in built.edges] == ["granger"] * 10 + ["pcmci"] * 10
+    assert trials[10].choices["method"] == "pcmci"
     first = trials[0]
     assert (first.strategy, first.agent, first.at) == ("graph-g", "agent-x", AS_OF.isoformat())
     assert first.choices == {
@@ -304,14 +306,18 @@ def test_the_graph_command_builds_saves_and_reports(tmp_path, monkeypatch):
     args = ["graph", "g", "--store", str(tmp_path), "--as-of", AS_OF.isoformat()]
     result = CliRunner().invoke(main, args)
     assert result.exit_code == 0, result.output
-    assert result.output.startswith(f"g as of {AS_OF.isoformat()}: 10 edges tested, ")
+    assert result.output.startswith(f"g as of {AS_OF.isoformat()}: 20 edges tested, ")
     assert ", 0 pairs skipped\n" in result.output
+    assert "granger and pcmci: 1 pairs found by both (1 with the same sign, " in result.output
     assert store.graph("g", AS_OF)[0] == AS_OF
     later = datetime(2026, 2, 1, tzinfo=UTC)
     monkeypatch.setattr(graphs, "build", lambda *_a: graphs.Built([], ["x -> y: no values"]))
     out = CliRunner().invoke(main, ["graph", "g", "--store", str(tmp_path), "--as-of",
                                     later.isoformat()]).output  # fmt: skip
-    assert "0 edges tested, 0 usable, 1 pairs skipped\n  skipped x -> y: no values\n" in out
+    assert (
+        "0 edges tested, 0 usable, 2 pairs skipped\n  skipped granger: x -> y: no values\n"
+        "  skipped pcmci: x -> y: no values\n"
+    ) in out
 
 
 def test_the_graph_command_refuses_an_unknown_graph_or_a_naive_time(tmp_path):

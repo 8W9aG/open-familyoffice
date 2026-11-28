@@ -20,6 +20,7 @@ dependencies = [
     # Fitted time-series models and their diagnostics (#315), behind the guards of
     # open_familyoffice/econometrics.py.
     "statsmodels==0.15.0",
+    "tigramite>=5.2.10",
 ]
 
 [project.urls]
