@@ -60,6 +60,8 @@ class Evaluation:
         metrics: Each metric's estimate, by name.
         checks: Each check, in the order that the harness ran them.
         verdict: One of :data:`VERDICTS`.
+        series: Each period's end time, its return net of costs, and the benchmark's return,
+            in time order. The tearsheet draws them (#236). Records before #236 have none.
     """
 
     kind: str
@@ -71,6 +73,7 @@ class Evaluation:
     metrics: dict[str, Estimate]
     checks: tuple[Check, ...]
     verdict: str
+    series: tuple[tuple[str, float, float], ...] = ()
 
     def to_dict(self) -> dict[str, Any]:
         """The record as a mapping that ``json.dumps`` can write.
@@ -85,7 +88,7 @@ class Evaluation:
             >>> Evaluation.from_dict(e.to_dict()) == e
             True
         """
-        return {
+        record = {
             "kind": self.kind,
             "unit": self.unit,
             "at": self.at,
@@ -98,6 +101,9 @@ class Evaluation:
             ],  # fmt: skip
             "verdict": self.verdict,
         }
+        if self.series:  # a record with no series keeps the format it had before #236
+            record["series"] = [list(row) for row in self.series]
+        return record
 
     @classmethod
     def from_dict(cls, data: Any) -> Evaluation:
@@ -115,7 +121,8 @@ class Evaluation:
                 an error is negative, or the trial count is below 1.
         """
         # The record's own fields first: whose it is and what it decided.
-        f = _mapping(data, "the record", FIELDS)
+        optional = frozenset({"series"}) & frozenset(data) if isinstance(data, dict) else set()
+        f = _mapping(data, "the record", FIELDS | optional)
         if f["kind"] not in KINDS:
             raise EvaluationError(f"kind {f['kind']!r} is not one of {', '.join(KINDS)}")
         if f["verdict"] not in VERDICTS:
@@ -138,7 +145,39 @@ class Evaluation:
         # Then each metric and each check, which say why.
         metrics = {str(k): _estimate(v, str(k)) for k, v in f["metrics"].items()}
         checks = tuple(_check(c) for c in f["checks"])
-        return cls(f["kind"], f["unit"], at, start, end, trials, metrics, checks, f["verdict"])
+        series = _series(f.get("series", []), start, end)
+        return cls(f["kind"], f["unit"], at, start, end, trials, metrics, checks, f["verdict"],
+                   series)  # fmt: skip
+
+
+def _series(value: Any, start: str, end: str) -> tuple[tuple[str, float, float], ...]:
+    """``value`` as a record's series, after a check of each row.
+
+    Args:
+        value: The field's value: a list of [time, return, benchmark return].
+        start: The record's first time, in UTC.
+        end: The record's last time, in UTC.
+
+    Returns:
+        The series.
+
+    Raises:
+        EvaluationError: It isn't a list of such rows, a number isn't finite, or the times
+            aren't increasing inside the record's period.
+    """
+    if not isinstance(value, list):
+        raise EvaluationError("series is not a list")
+    rows = []
+    for row in value:
+        if not isinstance(row, list) or len(row) != 3:
+            raise EvaluationError(f"series row {row!r} is not [time, return, benchmark]")
+        time = _time(row[0], "a series time")
+        numbers = [_number(x, "a series return") for x in row[1:]]
+        rows.append((time, numbers[0], numbers[1]))
+    times = [r[0] for r in rows]
+    if times != sorted(set(times)) or (times and (times[0] < start or times[-1] > end)):
+        raise EvaluationError("the series' times aren't increasing inside the period")
+    return tuple(rows)
 
 
 FIELDS = frozenset(("kind", "unit", "at", "start", "end", "trials", "metrics", "checks",

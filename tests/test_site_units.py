@@ -121,3 +121,15 @@ def test_the_module_runs_as_a_script(monkeypatch):
     monkeypatch.delitem(sys.modules, "open_familyoffice.site", raising=False)
     runpy.run_module("open_familyoffice.site", run_name="__main__")
     assert len(seen["s"]) == 1
+
+
+def test_every_page_carries_fred_s_notice_and_terms(root, tmp_path):  # noqa: F811
+    out = tmp_path / "dist"
+    site_build.build(out, templates=TEMPLATES, sections=(site.units_section(root),))
+    for page in ("datasets/index.html", "strategies/pair.html", "about.html"):
+        text = (out / page).read_text()
+        assert (
+            "This product uses the FRED® API but is not endorsed or certified by the "
+            "Federal Reserve Bank of St. Louis." in text
+        ), page
+        assert 'href="https://fred.stlouisfed.org/docs/api/terms_of_use.html"' in text

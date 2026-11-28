@@ -85,6 +85,8 @@ def api(monkeypatch):
     urls = []
 
     def urlopen(url, timeout):
+        if url.startswith(fetchers.FRED_SERIES_URL + "?"):  # the series' notes
+            return io.BytesIO(json.dumps({"seriess": [{"notes": "Free to use."}]}).encode())
         urls.append((url, timeout))
         body = {"observations": [
             {"date": "2026-01-01", "value": "4.1", "realtime_start": "2026-01-01"},
@@ -125,6 +127,8 @@ def test_fred_pages_past_its_limit(monkeypatch):
     calls = []
 
     def urlopen(url, timeout):
+        if url.startswith(fetchers.FRED_SERIES_URL + "?"):
+            return io.BytesIO(json.dumps({"seriess": [{"notes": ""}]}).encode())
         offset = int(urllib.parse.parse_qs(urllib.parse.urlsplit(url).query)["offset"][0])
         calls.append(offset)
         size = 2 if offset == 0 else 1
@@ -223,3 +227,42 @@ def test_sec_edgar_is_skipped_with_no_contact(monkeypatch, agent):
         monkeypatch.setenv("SEC_USER_AGENT", agent)
     with pytest.raises(FetchSkipped, match="^no contact: set SEC_USER_AGENT$"):
         sec_edgar("320193", "daily", None)
+
+
+@pytest.fixture
+def notes(monkeypatch):
+    """A fake FRED API whose series' notes the test sets, and which records each URL."""
+    state = {"notes": None, "urls": [], "timeouts": []}
+
+    def urlopen(url, timeout):
+        state["urls"].append(url)
+        state["timeouts"].append(timeout)
+        if url.startswith(fetchers.FRED_SERIES_URL + "?"):
+            series = {} if state["notes"] is None else {"notes": state["notes"]}
+            return io.BytesIO(json.dumps({"seriess": [series]}).encode())
+        return io.BytesIO(json.dumps({"observations": []}).encode())
+
+    monkeypatch.setattr(fetchers.urllib.request, "urlopen", urlopen)
+    monkeypatch.setenv("FRED_API_KEY", "k")
+    return state
+
+
+def test_a_copyrighted_fred_series_is_skipped_before_its_values_are_pulled(notes):
+    notes["notes"] = "Copyright, 2026, Some Owner. Reprinted with permission."
+    with pytest.raises(
+        FetchSkipped, match=r"^OWNED is copyrighted: it needs its owner's permission \(#296\)$"
+    ):
+        fred("OWNED", "daily", None)
+    assert len(notes["urls"]) == 1 and notes["timeouts"] == [60]  # only the notes were read
+    query = urllib.parse.parse_qs(urllib.parse.urlsplit(notes["urls"][0]).query)
+    assert query == {"series_id": ["OWNED"], "api_key": ["k"], "file_type": ["json"]}
+
+
+def test_a_permitted_or_free_fred_series_is_pulled(notes, monkeypatch):
+    notes["notes"] = "Copyright, 2026, Some Owner."
+    monkeypatch.setattr(fetchers, "FRED_PERMITTED", frozenset({"OWNED"}))
+    assert fred("OWNED", "daily", None) == []
+    assert len(notes["urls"]) == 1  # a permitted series' notes aren't read
+    notes["notes"] = None  # a series with no notes
+    assert fred("FREE", "daily", None) == []
+    assert fetchers.fred_notes("FREE", "k") == ""

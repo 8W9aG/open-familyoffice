@@ -1,0 +1,208 @@
+"""The tearsheet on the strategy and portfolio pages (#236)."""
+
+import json
+import math
+import re
+from datetime import UTC, datetime, timedelta
+from pathlib import Path
+
+import pytest
+from labinacan.site import build as site_build
+
+from open_familyoffice import site
+from open_familyoffice.costs import CHECKED, VENUES, CostModel
+from open_familyoffice.evaluation import Check, Estimate, Evaluation
+from open_familyoffice.harness import Settings, evaluate, paper_market
+from open_familyoffice.metrics import cvar, max_drawdown, psr, sharpe, sortino
+from open_familyoffice.store import Store
+from open_familyoffice.tearsheet import (
+    backtest,
+    equity_chart,
+    numbers,
+    paper,
+    part,
+    underwater_chart,
+    years,
+)
+from tests.test_harness import _hold, _registry, _walk
+from tests.test_units import STRATEGY, _write, root  # noqa: F401  (root is a fixture)
+
+TEMPLATES = Path(__file__).parents[1] / "templates"
+FREE = CostModel("free", lambda _p, _q, _m: 0.0, "https://example.org/", "2026-01-01", CHECKED)
+T0 = datetime(2026, 1, 30, tzinfo=UTC)
+
+
+def _series(returns, bench=None):
+    bench = bench or [0.0] * len(returns)
+    return [((T0 + timedelta(days=i)).isoformat(), r, b)
+            for i, (r, b) in enumerate(zip(returns, bench, strict=True))]  # fmt: skip
+
+
+def _record(series, unit="pair"):
+    return Evaluation("strategies", unit, "2026-03-01T00:00:00+00:00", series[0][0],
+                      series[-1][0], 2, {"dsr": Estimate(0.97), "costs": Estimate(0.01, 0.002)},
+                      (Check("deflated Sharpe ratio", True, "DSR 0.970"),), "candidate",
+                      tuple(series))  # fmt: skip
+
+
+def _ledger(prices):
+    return [{"at": (T0 + timedelta(days=i)).isoformat(), "targets": {"AAA": 1.0},
+             "prices": {"AAA": p}} for i, p in enumerate(prices)]  # fmt: skip
+
+
+def test_the_numbers_come_from_the_metrics():
+    returns = [0.01, -0.02, 0.03, 0.01, 0.0, 0.02]
+    rows = dict(numbers(returns))
+    sr = sharpe(returns)
+    assert rows["Sharpe ratio, per period"] == f"{sr.value:.3f} ± {sr.se:.3f}"
+    assert rows["PSR, against 0"] == f"{psr(returns):.3f}"
+    assert rows["Maximum drawdown"] == f"{max_drawdown(returns):.1%}"
+    assert rows["CVaR, worst 5% of periods"] == f"{cvar(returns):.2%}"
+    so = sortino(returns)
+    assert rows["Sortino ratio, target 0"] == f"{so.value:.3f} ± {so.se:.3f}"
+    assert int(rows["Returns needed to tell it from 0 (MinTRL)"]) > 0
+    assert "Returns needed to tell it from 0 (MinTRL)" not in dict(numbers([-0.01, 0.0, -0.02]))
+
+
+def test_years_compound_each_month_and_the_year():
+    times = ["2025-12-31T00:00:00+00:00", "2026-01-02T00:00:00+00:00",
+             "2026-01-05T00:00:00+00:00", "2026-03-01T00:00:00+00:00"]  # fmt: skip
+    rows = years(times, [0.1, 0.1, -0.5, 0.2])
+    assert rows[0] == (2025, (None,) * 11 + (pytest.approx(0.1),), pytest.approx(0.1))
+    year, months, total = rows[1]
+    assert year == 2026 and months[0] == pytest.approx(1.1 * 0.5 - 1) and months[1] is None
+    assert months[2] == pytest.approx(0.2) and total == pytest.approx(1.1 * 0.5 * 1.2 - 1)
+
+
+def test_a_part_needs_three_returns_and_draws_two_charts():
+    assert part("T", _series([0.01, 0.02])) is None
+    p = part("The backtest", _series([0.01, -0.02, 0.03], [0.0, 0.01, 0.0]))
+    assert p.start == T0.isoformat() and p.end == (T0 + timedelta(days=2)).isoformat()
+    assert p.equity.startswith("<svg") and "<title>The backtest. It ends at 1.02" in p.equity
+    assert "Deepest fall from a peak: 2.0%" in p.underwater
+    flat = part("Flat", _series([0.0, 0.0, 0.0]))
+    assert "ends at 1.00" in flat.equity
+    assert flat.numbers == (("Every return", "0.00%: no spread, so no ratio"),)
+
+
+def test_the_backtest_part_shows_the_record_s_own_metrics_first():
+    assert backtest(None) is None
+    no_series = Evaluation("strategies", "s", "2026-03-01T00:00:00+00:00",
+                           "2026-01-01T00:00:00+00:00", "2026-02-01T00:00:00+00:00", 1, {}, (),
+                           "rejected")  # fmt: skip
+    assert backtest(no_series) is None
+    p = backtest(_record(_series([0.01, -0.02, 0.03, 0.01])))
+    assert p.numbers[:2] == (("Record: dsr", "0.970"), ("Record: costs", "0.010 ± 0.002"))
+    assert "<title>The backtest, net of costs." in p.equity
+
+
+def test_the_paper_part_replays_the_ledger_through_the_harness():
+    assert paper(_ledger([100.0]), FREE) is None
+    p = paper(_ledger([100.0, 110.0, 99.0, 108.9]), FREE)
+    assert p is not None and p.numbers[0][0] == "Sharpe ratio, per period"
+    m, policy = paper_market(_ledger([100.0, 110.0]))
+    assert m.closes["AAA"][T0] == 100.0 and policy(T0, {}) == {"AAA": 1.0}
+    empty = [{"at": (T0 + timedelta(days=i)).isoformat(), "targets": {}, "prices": {}}
+             for i in range(4)]  # fmt: skip
+    assert paper(empty, FREE) is None
+
+
+def test_a_ledger_action_without_a_price_is_refused():
+    ledger = _ledger([100.0, 110.0])
+    ledger[1]["prices"] = {}
+    with pytest.raises(ValueError, match=re.escape("has no price for AAA")):
+        paper_market(ledger)
+
+
+def _build(root, store, tmp_path):  # noqa: F811
+    out = tmp_path / "dist"
+    site_build.build(out, templates=TEMPLATES, sections=(site.units_section(root, store),))
+    return (out / "strategies" / "pair.html").read_text()
+
+
+def test_a_unit_with_both_parts(root, tmp_path):  # noqa: F811
+    store = Store(tmp_path / "store")
+    store.evaluate(_record(_series([0.01, -0.02, 0.03, 0.01])))
+    for line in _ledger([100.0, 110.0, 99.0, 108.9]):
+        store.act("strategies", "pair", datetime.fromisoformat(line["at"]), line["targets"],
+                  line["prices"])  # fmt: skip
+    page = _build(root, tmp_path / "store", tmp_path)
+    assert 'Verdict: <span class="font-semibold">candidate</span>' in page
+    assert page.count("<svg") == 4 and "Passed: deflated Sharpe ratio" in page
+    assert "No paper record yet" not in page and "No backtest" not in page
+
+
+def test_a_unit_with_only_a_backtest_or_only_paper(root, tmp_path):  # noqa: F811
+    store = Store(tmp_path / "store")
+    store.evaluate(_record(_series([0.01, -0.02, 0.03, 0.01])))
+    page = _build(root, tmp_path / "store", tmp_path)
+    assert page.count("<svg") == 2 and "No paper record yet" in page
+    other = Store(tmp_path / "other")
+    for line in _ledger([100.0, 110.0, 99.0, 108.9]):
+        other.act("strategies", "pair", datetime.fromisoformat(line["at"]), line["targets"],
+                  line["prices"])  # fmt: skip
+    page = _build(root, tmp_path / "other", tmp_path)
+    assert page.count("<svg") == 2 and "No evaluation yet, so no verdict." in page
+    assert "No backtest with its returns yet." in page
+
+
+def test_a_unit_with_neither_or_with_no_store(root, tmp_path):  # noqa: F811
+    for store in (None, tmp_path / "empty"):
+        page = _build(root, store, tmp_path)
+        assert "No evaluation yet" in page and "No paper record yet" in page
+        assert "<svg" not in page
+
+
+def test_a_malformed_record_stops_the_build(root, tmp_path):  # noqa: F811
+    path = tmp_path / "store" / "evaluations" / "strategies" / "pair.jsonl"
+    path.parent.mkdir(parents=True)
+    path.write_text(json.dumps({"kind": "strategies"}) + "\n")
+    with pytest.raises(ValueError, match="missing"):
+        _build(root, tmp_path / "store", tmp_path)
+
+
+def test_no_edge_looks_like_no_edge_on_the_page(root, tmp_path):  # noqa: F811
+    """A random walk held through the harness: its page shows no paper-trade verdict."""
+    reg, s = _registry(["AAA"])
+    from open_familyoffice.units import Source
+
+    e = evaluate(reg, {Source("prices", "AAA"): _walk(300, seed=4)}, s, _hold,
+                 datetime(2022, 6, 1, tzinfo=UTC), Settings(VENUES["ibkr-us-stocks"]))  # fmt: skip
+    store = Store(tmp_path / "store")
+    from dataclasses import replace
+
+    store.evaluate(replace(e, unit="pair"))
+    page = _build(root, tmp_path / "store", tmp_path)
+    assert "paper trade</span>" not in page and "Failed: StepM" in page
+    assert math.isfinite(e.metrics["sharpe"].value)
+
+
+def test_the_build_reads_the_store_from_the_environment(monkeypatch, tmp_path):
+    seen = {}
+    monkeypatch.setattr(site.build, "main", lambda argv, sections: seen.update(argv=argv))
+    monkeypatch.setattr(site, "units_section", lambda store=None: seen.update(store=store))
+    monkeypatch.setenv(site.STORE_ENV, str(tmp_path))
+    site.main([])
+    assert seen["store"] == tmp_path
+    monkeypatch.delenv(site.STORE_ENV)
+    site.main([])
+    assert seen["store"] is None
+
+
+FIXTURES = Path(__file__).parent / "fixtures" / "tearsheet"
+
+
+@pytest.mark.parametrize(("name", "draw"), [
+    ("equity.svg", lambda: equity_chart("A test", [0.1, -0.2, 0.05, 0.3], [0, 0.01, 0.02, -0.01])),
+    ("equity-flat.svg", lambda: equity_chart("Flat", [0.0, 0.0, 0.0], [0.0, 0.0, 0.0])),
+    ("underwater.svg", lambda: underwater_chart([0.1, -0.2, 0.05, 0.3])),
+    ("underwater-flat.svg", lambda: underwater_chart([0.0, 0.0, 0.0])),
+])  # fmt: skip
+def test_the_charts_match_their_reviewed_drawings(name, draw):
+    """The SVGs are stable text. Regenerate a fixture only after looking at the new drawing."""
+    assert draw() == (FIXTURES / name).read_text()
+
+
+def test_the_paper_part_is_titled_as_paper():
+    p = paper(_ledger([100.0, 110.0, 99.0, 108.9]), FREE)
+    assert "<title>The paper record, net of costs." in p.equity
