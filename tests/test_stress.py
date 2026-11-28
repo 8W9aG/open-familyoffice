@@ -1,22 +1,28 @@
 """The stress and liquidity report on a backtest (#219)."""
 
 import math
+import random
 import re
 import statistics
 from datetime import UTC, datetime, timedelta
 
 import pytest
 
+from open_familyoffice import conditions
 from open_familyoffice.evaluation import Estimate
 from open_familyoffice.harness import Market, Settings, evaluate, simulate
 from open_familyoffice.stress import (
     CRISES,
+    MODELS,
     PARTICIPATION,
+    by_condition,
     crises,
     factor_changes,
+    factor_rows,
     factor_share,
     leverage,
     liquidity,
+    market_conditions,
 )
 from open_familyoffice.units import Source
 from tests.test_harness import FREE, _registry, _walk
@@ -178,3 +184,95 @@ def test_a_period_ending_on_a_window_s_last_day_counts():
 
 def test_three_periods_are_enough_for_a_factor_share():
     assert factor_share([0.01, -0.02, 0.03], [0.1, -0.2, 0.3]) == pytest.approx(1.0)
+
+
+# Market conditions (#328)
+
+
+def test_factor_rows_read_each_series_last_level_and_skip_periods_before_one():
+    times = [T0 + timedelta(days=i) for i in range(4)]
+    a = {times[0]: 1.0, times[2]: 3.0}
+    b = {times[2] - timedelta(hours=1): 10.0}
+    assert factor_rows([a, b], times) == [None, [3.0, 10.0], [3.0, 10.0]]
+
+
+def test_by_condition_reports_each_condition_with_a_period():
+    returns = [0.01, -0.02, 0.03, -0.01, 0.02]
+    labels = [None, 0, 0, 1, 0]
+    out = by_condition(returns, labels, "mixture", 3)
+    assert out["mixture condition 1 of 3: share"] == Estimate(0.75)
+    mean = out["mixture condition 1 of 3: mean return"]
+    assert mean.value == pytest.approx(statistics.fmean([-0.02, 0.03, 0.02]))
+    assert mean.se == pytest.approx(statistics.stdev([-0.02, 0.03, 0.02]) / math.sqrt(3))
+    assert out["mixture condition 1 of 3: drawdown"].value == pytest.approx(0.02)
+    assert "mixture condition 1 of 3: Sortino" in out
+    # One period: a mean with no error, and no Sortino ratio.
+    assert out["mixture condition 2 of 3: mean return"] == Estimate(-0.01)
+    assert out["mixture condition 2 of 3: share"] == Estimate(0.25)
+    assert "mixture condition 2 of 3: Sortino" not in out
+    assert not any(key.startswith("mixture condition 3 of 3") for key in out)
+
+
+def test_by_condition_leaves_out_a_sortino_ratio_with_no_loss():
+    out = by_condition([0.01, 0.02], [0, 0], "Markov", 2)
+    assert "Markov condition 1 of 2: Sortino" not in out
+    assert out["Markov condition 1 of 2: drawdown"] == Estimate(0.0)
+
+
+def _factor_lines(lines, seed):
+    r = random.Random(seed)
+    out = []
+    for i, line in enumerate(lines):
+        calm = (i // 60) % 2 == 0
+        out.append({"time": line["time"], "seen_at": line["seen_at"],
+                    "values": {"value": r.gauss(0.0, 0.01 if calm else 0.04)}})  # fmt: skip
+    return out
+
+
+def test_the_evaluation_carries_the_run_in_each_market_condition():
+    reg, s = _registry(["AAA"])
+    lines = _walk(conditions.FIRST + 80, seed=3)
+    market, credit = Source("french-library", "ff3.Mkt-RF"), Source("fred", "BAA10Y")
+    records = {Source("prices", "AAA"): lines, market: _factor_lines(lines, 1),
+               credit: _factor_lines(lines, 2)}  # fmt: skip
+    e = evaluate(reg, records, s, lambda _d, _n: {"AAA": 1.0}, datetime(2030, 1, 1, tzinfo=UTC),
+                 Settings(FREE, conditions=(market, credit)))  # fmt: skip
+    for name, _memory in MODELS:
+        shares = [v.value for k, v in e.metrics.items()
+                  if k.startswith(f"{name} condition") and k.endswith(": share")]  # fmt: skip
+        assert shares
+        assert sum(shares) == pytest.approx(1.0)
+    plain = evaluate(reg, records, s, lambda _d, _n: {"AAA": 1.0},
+                     datetime(2030, 1, 1, tzinfo=UTC), Settings(FREE))  # fmt: skip
+    assert not any(" condition " in key for key in plain.metrics)
+
+
+def test_market_conditions_need_more_periods_than_a_first_fit():
+    reg, s = _registry(["AAA"])
+    lines = _walk(conditions.FIRST + 1, seed=3)
+    factor = Source("fred", "BAA10Y")
+    records = {Source("prices", "AAA"): lines, factor: _factor_lines(lines, 1)}
+    e = evaluate(reg, records, s, lambda _d, _n: {"AAA": 1.0}, datetime(2030, 1, 1, tzinfo=UTC),
+                 Settings(FREE, conditions=(factor,)))  # fmt: skip
+    assert not any(" condition " in key for key in e.metrics)
+
+
+def test_market_conditions_skip_the_periods_before_a_factor_starts():
+    r = random.Random(5)
+    closes = [100.0]
+    for _ in range(conditions.FIRST + 40):
+        closes.append(closes[-1] * (1 + r.gauss(0, 0.01)))
+    m = _market({"A": closes})
+    run = simulate(m, lambda _n, _w: {"A": 1.0}, FREE, 1000.0)
+    late = m.times[50:]  # the periods ending before it have no factor, too few remain
+    factor = Source("fred", "BAA10Y")
+    lines = [{"time": t.isoformat(), "seen_at": t.isoformat(),
+              "values": {"value": 2.0 + (i % 7) * 0.1}} for i, t in enumerate(late)]  # fmt: skip
+    at = datetime(2030, 1, 1, tzinfo=UTC)
+    assert market_conditions(run, m, {factor: lines}, at, [factor]) == {}
+    earlier = [{"time": t.isoformat(), "seen_at": t.isoformat(),
+                "values": {"value": 2.0 + (i % 7) * 0.1}}
+               for i, t in enumerate(m.times)]  # fmt: skip
+    out = market_conditions(run, m, {factor: earlier}, at, [factor])
+    shares = [v.value for k, v in out.items() if k.startswith("mixture") and k.endswith("share")]
+    assert sum(shares) == pytest.approx(1.0)

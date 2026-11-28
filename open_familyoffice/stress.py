@@ -10,10 +10,13 @@ the harness reports four things with no error and no pass level:
 - **Crisis windows:** the return, the drawdown and the positions' co-movement in the fixed
   windows of :data:`CRISES`.
 - **One factor in disguise:** the share of the variance that one stress series explains.
+- **Market conditions:** the run in each condition that a mixture and a hidden Markov model
+  find in some factor series, each fitted on the past only (:mod:`conditions`, #328).
 """
 
 from __future__ import annotations
 
+import contextlib
 import math
 import statistics
 from collections.abc import Sequence
@@ -21,13 +24,15 @@ from datetime import datetime
 from itertools import combinations, pairwise
 from typing import TYPE_CHECKING
 
+from open_familyoffice import conditions
 from open_familyoffice.actions import basis
 from open_familyoffice.evaluation import Estimate
 from open_familyoffice.fetchers import BACKFILL
-from open_familyoffice.metrics import max_drawdown
+from open_familyoffice.metrics import max_drawdown, sortino
 
 if TYPE_CHECKING:  # the harness imports this module, so its types come in only for checks
     from open_familyoffice.harness import Market, Records, Run, Settings
+    from open_familyoffice.units import Source
 
 # The stress windows, fixed before any run: a name, and the first and last days.
 CRISES = (
@@ -35,6 +40,8 @@ CRISES = (
     ("the financial crisis", "2008-09-01", "2009-03-31"),
     ("the Covid crash", "2020-02-01", "2020-04-30"),
 )
+# The market-condition models: a name, and whether it has memory (a Markov chain).
+MODELS = (("mixture", False), ("Markov", True))
 PARTICIPATION = 0.10  # the share of a day's volume an exit may take
 VOLUME_DAYS = 20  # the bars that the average daily volume spans
 
@@ -195,6 +202,109 @@ def factor_changes(levels: dict[datetime, float], times: Sequence[datetime]) -> 
     return [_level_at(levels, end) - _level_at(levels, start) for start, end in pairwise(times)]
 
 
+def _levels(records: Records, source: Source, at: datetime) -> dict[datetime, float]:
+    """A series' levels as known at ``at``, read through its dataset's back-fill delay.
+
+    Args:
+        records: Each series' stored lines.
+        source: The series.
+        at: When the evaluation is made.
+
+    Returns:
+        Each time's level: the line's "value", or else its "Close". Times with neither are
+        left out.
+    """
+    bars = basis(records[source], at, BACKFILL.get(source.dataset))
+    levels = {datetime.fromisoformat(b.time): b.values.get("value", b.values.get("Close"))
+              for b in bars}  # fmt: skip
+    return {t: v for t, v in levels.items() if v is not None}
+
+
+def factor_rows(series: Sequence[dict[datetime, float]],
+                times: Sequence[datetime]) -> list[list[float] | None]:  # fmt: skip
+    """Each period's factors: every series' last level known at the period's end.
+
+    Args:
+        series: The factor series, each a level at each of its own times.
+        times: The run's times, from the first start to the last end.
+
+    Returns:
+        One row per period, or None for a period that ends before a series' first level.
+    """
+    rows: list[list[float] | None] = []
+    for end in times[1:]:
+        try:
+            rows.append([_level_at(levels, end) for levels in series])
+        except ValueError:
+            rows.append(None)
+    return rows
+
+
+def by_condition(returns: Sequence[float], labels: Sequence[int | None], name: str,
+                 k: int) -> dict[str, Estimate]:  # fmt: skip
+    """The returns in each market condition: share, mean, Sortino ratio and drawdown.
+
+    The drawdown is of the condition's returns joined in time order, as if the strategy
+    were held only in that condition.
+
+    Args:
+        returns: The run's period returns.
+        labels: Each period's condition, or None where it has none.
+        name: The model's name, for the keys.
+        k: The number of conditions, numbered from 1 (the calmest) in the keys.
+
+    Returns:
+        Up to four metrics for each condition with a period. The mean has its standard
+        error with 2 or more periods. The Sortino ratio is left out where it has no value.
+    """
+    out = {}
+    labelled = sum(label is not None for label in labels)
+    for j in range(k):
+        rs = [r for r, label in zip(returns, labels, strict=True) if label == j]
+        if not rs:
+            continue
+        key = f"{name} condition {j + 1} of {k}"
+        out[f"{key}: share"] = Estimate(len(rs) / labelled)
+        se = statistics.stdev(rs) / math.sqrt(len(rs)) if len(rs) > 1 else None
+        out[f"{key}: mean return"] = Estimate(statistics.fmean(rs), se)
+        out[f"{key}: drawdown"] = Estimate(max_drawdown(rs))
+        with contextlib.suppress(ValueError):  # fewer than 2 returns, or none below 0
+            out[f"{key}: Sortino"] = sortino(rs)
+    return out
+
+
+def market_conditions(run: Run, m: Market, records: Records, at: datetime,
+                      sources: Sequence[Source]) -> dict[str, Estimate]:  # fmt: skip
+    """The run in each market condition of each model in :data:`MODELS` (#328).
+
+    The periods before every factor series has a level are skipped. The models are fitted on
+    the rest, on an expanding window (:func:`conditions.labels`).
+
+    Args:
+        run: The run.
+        m: Its market.
+        records: Each series' stored lines, the factors' among them.
+        at: When the evaluation is made.
+        sources: The factor series.
+
+    Returns:
+        :func:`by_condition`'s metrics for each model. Empty with too few periods for a fit.
+    """
+    series = [_levels(records, source, at) for source in sources]
+    rows = factor_rows(series, m.times)
+    known = [i for i, row in enumerate(rows) if row is not None]
+    if len(known) <= conditions.FIRST:
+        return {}
+    xs = [row for row in rows if row is not None]
+    out: dict[str, Estimate] = {}
+    for name, memory in MODELS:
+        labels: list[int | None] = [None] * len(rows)
+        for i, label in zip(known, conditions.labels(xs, memory), strict=True):
+            labels[i] = label
+        out |= by_condition(run.returns, labels, name, conditions.STATES)
+    return out
+
+
 def report(run: Run, m: Market, records: Records, at: datetime,
            settings: Settings) -> dict[str, Estimate]:  # fmt: skip
     """The stress and liquidity report on the run (#219), as metrics with no error.
@@ -204,22 +314,22 @@ def report(run: Run, m: Market, records: Records, at: datetime,
         m: Its market.
         records: Each series' stored lines, the stress series' among them.
         at: When the evaluation is made.
-        settings: The capital and the stress series.
+        settings: The capital, the stress series and the factor series.
 
     Returns:
         Exposure, size against volume, the crisis windows and, with a stress series, the
-        share of the variance it explains. With 2 or more tickers, the excess over the
-        inverse-volatility benchmark too.
+        share of the variance it explains. With factor series, the run in each market
+        condition. With 2 or more tickers, the excess over the inverse-volatility benchmark
+        too.
     """
     out = {**leverage(run), **liquidity(run, m, settings.capital), **crises(run, m)}
     if settings.factor is not None:
-        bars = basis(records[settings.factor], at, BACKFILL.get(settings.factor.dataset))
-        levels = {datetime.fromisoformat(b.time): b.values.get("value", b.values.get("Close"))
-                  for b in bars}  # fmt: skip
-        known = {t: v for t, v in levels.items() if v is not None}
+        known = _levels(records, settings.factor, at)
         out["stress factor share"] = Estimate(
             factor_share(run.returns, factor_changes(known, m.times))
         )
+    if settings.conditions:
+        out |= market_conditions(run, m, records, at, settings.conditions)
     return out | _inverse_volatility(run, m, settings)
 
 

@@ -303,11 +303,9 @@ def inverse_volatility(tickers: Sequence[str], m: Market, window: int) -> Policy
             return dict.fromkeys(tickers, 1 / len(tickers))
         sigma = {k: statistics.stdev(_period(m, k, a, b) for a, b in pairwise(past))
                  for k in tickers}  # fmt: skip
-        flat = [k for k in tickers if sigma[k] == 0]
-        if flat:
+        if flat := [k for k in tickers if sigma[k] == 0]:
             return dict.fromkeys(flat, 1 / len(flat))
-        total = sum(1 / v for v in sigma.values())
-        return {k: 1 / sigma[k] / total for k in tickers}
+        return {k: 1 / sigma[k] / sum(1 / v for v in sigma.values()) for k in tickers}
 
     return policy
 
@@ -380,6 +378,7 @@ class Settings:
             the stress report tests the returns against (#219). None skips that part.
         vol_window: The past periods that the inverse-volatility benchmark's σ spans (#332).
         features: The precomputed series it reads, each checked for look-ahead (#370).
+        conditions: The factor series that the stress report finds market conditions in (#328).
     """
 
     venue: CostModel
@@ -390,6 +389,7 @@ class Settings:
     factor: Source | None = None
     vol_window: int = 60
     features: tuple[Feature, ...] = ()
+    conditions: tuple[Source, ...] = ()
 
 
 def evaluate(registry: Registry, records: Records, strategy: Strategy, targets: Targets,
