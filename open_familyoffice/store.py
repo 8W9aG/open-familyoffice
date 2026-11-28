@@ -114,6 +114,17 @@ class Store:
         latest = {r["time"]: r["values"] for r in self._lines(self._series(source))}
         return [Bar(t, latest[t]) for t in sorted(latest)]
 
+    def records(self, source: Source) -> list[dict[str, Any]]:
+        """Every line of a series, in the order the tick wrote them, with its ``seen_at``.
+
+        Args:
+            source: The series.
+
+        Returns:
+            The lines: ``{"time", "values", "seen_at"}``. A revision is a later line.
+        """
+        return self._lines(self._series(source))
+
     def record(self, source: Source, bars: list[Bar], now: datetime) -> tuple[int, int]:
         """Add the bars of a pull that are new, or whose values changed, with ``now``.
 

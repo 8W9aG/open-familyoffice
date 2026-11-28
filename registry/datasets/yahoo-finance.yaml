@@ -1,6 +1,7 @@
 name: Yahoo Finance
-description: Daily and intraday prices of stocks, funds, indices, currencies, futures and coins, through the yfinance library. Free, with no key. Its prices are adjusted for splits and dividends, and it has no delisted assets, so a backtest on it has survivorship bias.
+description: Daily and intraday prices of stocks, funds, indices, currencies, futures and coins, through the yfinance library. Free, with no key. Its Close is adjusted for the splits known when it is pulled, and its Adj Close for dividends too. Each split and each dividend's ex-date and amount are stored with the bars, and `open_familyoffice/actions.py` applies them at read time from what was known then. It has no pay dates, dividend types, spin-offs, mergers, symbol changes or delisted assets, so a backtest on it has survivorship bias. It has no quotes, so a stock's spread comes from `open_familyoffice/spreads.py`, which estimates it from the daily high, low and close.
 provider: Yahoo
 url: https://finance.yahoo.com/
 access: free
+survivorship: biased
 frequencies: [monthly, weekly, daily, hourly]

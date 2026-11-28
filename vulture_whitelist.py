@@ -74,9 +74,21 @@ _.best_z  # unused variable (open_familyoffice/overfitting.py)
 _.best_neighbours  # unused variable (open_familyoffice/overfitting.py)
 _.p_value  # unused variable (open_familyoffice/selection.py)
 _.recentred  # used by spa (open_familyoffice/selection.py)
+# The spread estimate (#255): the backtest harness (#87) will call it.
+_.monthly  # unused function (open_familyoffice/spreads.py)
+_.lagged  # unused function (open_familyoffice/spreads.py)
+_.fill  # unused function (open_familyoffice/spreads.py)
+_.two_day  # unused function (open_familyoffice/spreads.py): one pair's estimate, for checks by hand
 # The Sharpe difference test (#238): the harness (#87) and the verdict (#12) will call them.
 _.bootstrap_test  # unused function (open_familyoffice/sharpe_test.py)
 _.calibrate_block  # unused function (open_familyoffice/sharpe_test.py)
 # The verdict (#12): the harness (#87) will call it.
 _.judge  # unused function (open_familyoffice/verdict.py)
 _.PROTOCOL_VERSION  # unused variable (open_familyoffice/verdict.py): scripts/changelog.py reads its line
+# The dataset and venue flags (#231): the templates show them, and the harness (#87) will read them.
+_.survivorship  # unused variable (open_familyoffice/units.py)
+_.regulated  # unused variable (open_familyoffice/units.py)
+# Corporate actions (#272): the harness (#87) and the data checks (#181) will call them.
+_.total_returns  # unused function (open_familyoffice/actions.py)
+_.suspect_splits  # unused function (open_familyoffice/actions.py)
+_.records  # unused method (open_familyoffice/store.py)

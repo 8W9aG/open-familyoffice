@@ -16,11 +16,13 @@ provider: A provider
 url: https://example.org/
 access: free
 frequencies: [daily, hourly]
+survivorship: free
 """
 TICKER = """
 name: A fund
 market: equities
 venue: An exchange
+regulated: true
 currency: USD
 sources:
   - dataset: prices
@@ -30,6 +32,7 @@ FUTURE = """
 name: E-mini S&P 500
 market: futures
 venue: CME
+regulated: true
 currency: USD
 sources:
   - dataset: prices
@@ -43,6 +46,7 @@ OPTION = """
 name: Options on AAA
 market: {market}
 venue: Cboe
+regulated: true
 currency: USD
 sources:
   - dataset: prices
@@ -125,6 +129,7 @@ def test_the_fields_are_read_into_the_unit(root):
         ("daily", "hourly"),
     )
     assert (t.name, t.market, t.venue, t.currency) == ("A fund", "equities", "An exchange", "USD")
+    assert d.survivorship == "free" and t.regulated is True
     assert t.sources == (units.Source("prices", "AAA"),)
     assert (s.name, s.description) == ("A strategy", "Buys and holds.")
     assert (s.horizon, s.status, s.tickers) == ("daily", "prelive", ("AAA",))
@@ -220,7 +225,36 @@ def test_the_projects_own_registry_loads():
     ("kind", "unit", "text", "message"),
     [
         ("datasets", "x", "[1, 2]", "not a mapping"),
-        ("datasets", "x", "name: N\n", "missing access, description, frequencies, provider, url"),
+        (
+            "datasets",
+            "x",
+            "name: N\n",
+            "missing access, description, frequencies, provider, survivorship, url",
+        ),
+        (
+            "datasets",
+            "x",
+            DATASET.replace("survivorship: free", "survivorship: fine"),
+            "survivorship 'fine' is not one of free, biased, unknown",
+        ),
+        (
+            "tickers",
+            "CCC",
+            TICKER.format(symbol="C").replace("regulated: true\n", ""),
+            "missing regulated",
+        ),
+        (
+            "tickers",
+            "CCC",
+            TICKER.format(symbol="C").replace("regulated: true", "regulated: yes please"),
+            "regulated 'yes please' is not true or false",
+        ),
+        (
+            "tickers",
+            "CCC",
+            TICKER.format(symbol="C").replace("regulated: true", "regulated: 1"),
+            "regulated 1 is not true or false",
+        ),
         ("datasets", "x", DATASET + "colour: red\n", "unknown colour"),
         (
             "datasets",
@@ -257,13 +291,14 @@ def test_the_projects_own_registry_loads():
         (
             "tickers",
             "CCC",
-            "name: N\nmarket: fx\nvenue: V\ncurrency: USD\nsources: []\n",
+            "name: N\nmarket: fx\nvenue: V\nregulated: true\ncurrency: USD\nsources: []\n",
             "sources is not a list of at least 1 source",
         ),
         (
             "tickers",
             "CCC",
-            "name: N\nmarket: fx\nvenue: V\ncurrency: USD\nsources:\n  - dataset: prices\n",
+            "name: N\nmarket: fx\nvenue: V\nregulated: true\ncurrency: USD\n"
+            "sources:\n  - dataset: prices\n",
             "missing symbol",
         ),
         (

@@ -28,6 +28,8 @@ YAHOO_INTERVALS = {"hourly": "1h", "daily": "1d", "weekly": "1wk", "monthly": "1
                    "quarterly": "3mo"}  # fmt: skip
 YAHOO_HOURLY_HISTORY = "730d"  # the most hourly history that Yahoo gives
 FRED_URL = "https://api.stlouisfed.org/fred/series/observations"
+# Yahoo's event fields. A bar keeps one only when it is not 0, that is, on an ex-date (#272).
+YAHOO_ACTIONS = ("Dividends", "Stock Splits")
 
 
 class FetchSkipped(Exception):
@@ -62,10 +64,13 @@ def _utc(stamp: pd.Timestamp) -> str:
 
 
 def yahoo(symbol: str, horizon: str, last: str | None) -> list[Bar]:
-    """Pull a Yahoo Finance series through yfinance, with prices not adjusted.
+    """Pull a Yahoo Finance series through yfinance, with its splits and dividends.
 
-    The fields are Yahoo's own: Open, High, Low, Close, Adj Close and Volume. A field with
-    no value is left out of its bar.
+    The fields are Yahoo's own: Open, High, Low, Close, Adj Close and Volume. Yahoo adjusts
+    Close for the splits it knows when it is pulled, and Adj Close for dividends too. An
+    ex-date's bar also has ``Dividends`` or ``Stock Splits`` (:data:`YAHOO_ACTIONS`), which
+    :mod:`open_familyoffice.actions` reads. A field with no value, or an event field of 0, is
+    left out of its bar.
 
     Args:
         symbol: Yahoo's symbol, such as "SPY".
@@ -81,10 +86,23 @@ def yahoo(symbol: str, horizon: str, last: str | None) -> list[Bar]:
     history = {"start": start} if start else {
         "period": YAHOO_HOURLY_HISTORY if horizon == "hourly" else "max"}  # fmt: skip
     frame = yfinance.Ticker(symbol).history(
-        interval=YAHOO_INTERVALS[horizon], auto_adjust=False, actions=False, **history
+        interval=YAHOO_INTERVALS[horizon], auto_adjust=False, actions=True, **history
     )
-    return [Bar(_utc(stamp), {str(k): float(v) for k, v in row.items() if not math.isnan(v)})
+    return [Bar(_utc(stamp), {str(k): float(v) for k, v in row.items() if _kept(str(k), v)})
             for stamp, row in frame.iterrows()]  # fmt: skip
+
+
+def _kept(name: str, value: float) -> bool:
+    """Whether a Yahoo field goes into its bar: not NaN, and not an event field of 0.
+
+    Args:
+        name: The field's name.
+        value: Its value.
+
+    Returns:
+        True to keep it.
+    """
+    return not math.isnan(value) and not (name in YAHOO_ACTIONS and value == 0)
 
 
 def fred(symbol: str, horizon: str, last: str | None) -> list[Bar]:

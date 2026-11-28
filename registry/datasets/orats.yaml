@@ -3,4 +3,5 @@ description: End-of-day option chains of about 6,000 US stocks and funds, from 2
 provider: Option Research & Technology Services
 url: https://orats.com/
 access: paid
+survivorship: unknown
 frequencies: [daily]

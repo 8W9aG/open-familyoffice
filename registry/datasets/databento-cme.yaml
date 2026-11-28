@@ -3,4 +3,5 @@ description: CME Globex market data (dataset GLBX.MDP3) for futures and futures 
 provider: Databento
 url: https://databento.com/
 access: paid
+survivorship: free
 frequencies: [daily, hourly]
