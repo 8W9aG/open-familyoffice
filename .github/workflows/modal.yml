@@ -22,6 +22,7 @@ on:
       - open_familyoffice/**
       - registry/**
       - scripts/modal_app.py
+      - scripts/modal-requirements.txt
       - pyproject.toml
       - uv.lock
       - .github/workflows/modal.yml
