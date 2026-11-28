@@ -12,6 +12,7 @@ The statuses:
 
 | Page | Status | Why |
 | --- | --- | --- |
+| [Antifragile](antifragile.md) (Taleb, 2012) | planned | Fragility is harm that accelerates with the shock. Taleb and Douady's test reruns a stress a step smaller and larger, which the stress report could do on scaled prices (#448). The barbell and Lindy have no evidence in markets. |
 | [Fooled by Randomness](fooled-by-randomness.md) (Taleb, 2001) | planned | Luck taken for skill: the monkeys are the trial count that DSR deflates for, and the backtester is the ledger's reason to exist. Judging a record by its alternative paths gives #445. |
 | [Simplicity versus Complexity: HMM and HSMM](hmm-vs-hsmm-regimes.md) (Baitinger & Hoch, 2024) | planned | The richer regime model wins in sample and gives no gain out of sample. Its expanding refit with filtered probabilities matches `econometrics.regimes`. Its Sharpe gaps are untested, over 36 variants. |
 | [Confidence, Likelihood, Probability](confidence-likelihood-probability.md) (Schweder & Hjort, 2016) | planned | A confidence distribution gives every interval and p-value at once. PSR is one, read at a threshold. A ratio with an imprecise denominator may have no interval, which bears on the Sortino's delta-method error (#29). |
