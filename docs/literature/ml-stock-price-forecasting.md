@@ -15,7 +15,7 @@
 - **Data.** Tesla's price in 15-minute bars, June 2020 to May 2022. Other inputs: the prices of the 5-year and 10-year Treasury bonds, and the Dow Jones, Nasdaq and S&P 500 indices. Also the prices of Facebook, Alphabet and Disney stock. All are taken at the previous bar, "except the price of the Tesla stock".
 - **Calendar features.** One-hot variables for the year, month, day of the month, weekday, hour and quarter-hour, and for Monday mornings, Friday afternoons and the sessions around holidays. That gives 73 inputs in all.
 - **Scaling.** Min-max normalisation "to all numerical variables". The paper doesn't say whether the minimum and maximum come from the training window only.
-- **Models.** Support vector regression with an RBF kernel, a multilayer perceptron with 100 neurons, a random forest (100 trees of depth up to 100) and XGBoost, all at fixed settings.
+- **Models.** Support vector regression with an RBF kernel, and a multilayer perceptron with 100 neurons. Also a random forest (100 trees of depth up to 100) and XGBoost. All four run at fixed settings.
 - **Validation.** A rolling 60-day training window, refitted every 15 minutes. Each model predicts the price 15 minutes, 1 day and 5 days ahead.
 - **Metrics.** RMSE and MAE in dollars, MAPE in percent, and the mean time to train and test. The target is the price level, not the return.
 
