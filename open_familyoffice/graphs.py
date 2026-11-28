@@ -211,14 +211,15 @@ def changes(found: Sequence[tuple[float, str, float]], dates: Sequence[date],
     values: dict[str, float] = {}
     top: str | None = None
     before: str | None = None
-    i, out = 0, list[float | None]()
+    pending = iter(found)
+    ahead, out = next(pending, None), list[float | None]()
     for day in dates:
         moment = _moment(day)
-        while i < len(found) and found[i][0] <= moment:
-            _at, time, value = found[i]
+        while ahead is not None and ahead[0] <= moment:
+            _at, time, value = ahead
             values[time] = value
             top = time if top is None or time > top else top
-            i += 1
+            ahead = next(pending, None)
         if top is None or before is None:
             out.append(None)
         elif transform == "diff":
