@@ -12,6 +12,8 @@ Every file is append-only JSON lines, except ``state.json``. Under the store's r
 - ``ledgers/<kind>/<id>.jsonl``: each action of a strategy or a portfolio in paper trading.
 - ``evaluations/<kind>/<id>.jsonl``: each evaluation of a strategy or a portfolio
   (:class:`open_familyoffice.evaluation.Evaluation`), oldest first.
+- ``graphs/<name>.jsonl``: each version of a dependency graph, one line per edge with its
+  ``as_of`` (:class:`open_familyoffice.graph.Edge`, #187).
 - ``state.json``: the time of each series' last pull, and each unit's last action.
 """
 
@@ -25,12 +27,14 @@ from typing import Any, cast
 from urllib.parse import quote
 
 from open_familyoffice.evaluation import KINDS, Evaluation
+from open_familyoffice.graph import Edge
 from open_familyoffice.units import Source
 
 OBSERVATIONS = "observations"  # the folder of each series' values
 PULLS = "pulls.jsonl"  # the log of each pull
 LEDGERS = "ledgers"  # the folder of each unit's paper-trading actions
 EVALUATIONS = "evaluations"  # the folder of each unit's evaluations
+GRAPHS = "graphs"  # the folder of each dependency graph's versions (#187)
 VOLUME = "open-familyoffice-data"  # the Modal Volume that holds the store (scripts/modal_app.py)
 STATE = "state.json"  # each series' last pull and each unit's last action
 KNOWN = "known"  # a value's field that says when it became public, in seconds since 1970
@@ -265,6 +269,57 @@ class Store:
         """
         lines = self._lines(Path(EVALUATIONS) / kind / f"{unit}.jsonl")
         return [Evaluation.from_dict(line) for line in lines]
+
+    def save_graph(self, name: str, as_of: datetime, edges: list[Edge]) -> None:
+        """Keep one version of a dependency graph, after its earlier ones.
+
+        Args:
+            name: The graph's name, such as "macro".
+            as_of: The time whose data the graph was estimated on, with a time zone.
+            edges: Every edge of the search, the unusable ones too.
+
+        Raises:
+            ValueError: ``as_of`` has no time zone, or a version as of that time or later
+                is kept already.
+        """
+        if as_of.tzinfo is None:
+            raise ValueError("as_of needs a time zone")
+        kept = [datetime.fromisoformat(line["as_of"]) for line in self._lines(self._graph(name))]
+        if kept and max(kept) >= as_of:
+            raise ValueError(f"{name} has a version as of {max(kept).isoformat()} already")
+        for edge in edges:
+            self._append(self._graph(name), {"as_of": as_of.isoformat(), **edge.to_dict()})
+
+    def graph(self, name: str, when: datetime) -> tuple[datetime | None, list[Edge]]:
+        """The latest version of a dependency graph as of ``when``.
+
+        Args:
+            name: The graph's name.
+            when: The moment of the reading, with a time zone.
+
+        Returns:
+            The version's "as of" time and its edges, or None and no edges when no version
+            is as of ``when`` or earlier.
+        """
+        lines = [line for line in self._lines(self._graph(name))
+                 if datetime.fromisoformat(line["as_of"]) <= when]  # fmt: skip
+        if not lines:
+            return None, []
+        latest = max(datetime.fromisoformat(line["as_of"]) for line in lines)
+        return latest, [Edge.from_dict(line) for line in lines
+                        if datetime.fromisoformat(line["as_of"]) == latest]  # fmt: skip
+
+    def _graph(self, name: str) -> Path:
+        """The file of a graph's versions.
+
+        Args:
+            name: The graph's name.
+
+        Returns:
+            The path, relative to the root.
+        """
+        # Every reserved character is escaped, "/" too, so a name is one file.
+        return Path(GRAPHS) / f"{quote(name, safe='')}.jsonl"  # pragma: no mutate
 
     def ledger(self, kind: str, unit: str) -> list[dict[str, Any]]:
         """Every action of a unit, in order.
