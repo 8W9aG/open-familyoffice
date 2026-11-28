@@ -213,7 +213,12 @@ The checklist has four parts. The items in parts 1 to 3 hold in every market. Pa
 
 ### Bonds, FX, commodities, futures and options
 
-No review covers these markets. Their only evidence is incidental: the clustering example uses bonds, Pardo's examples use futures, and one LLM test uses gold. The items in parts 1 to 3 apply. #206 holds the reviews these markets need.
+- Compute a future's return from the contracts held, rolled on a stated date. Interpolate prices only for a signal, never for a return.
+- Split a future's return into carry and the change in spot. A buy-and-hold benchmark of a future must roll the same way as the strategy.
+- Scale by trailing volatility only. Full-sample weights are look-ahead that the oracle can't see.
+- Carry strategies across bonds, FX and commodities lose together in global recessions, and currency carry has negative skew. Report the down-market beta (M6) and the crisis windows (#219).
+- Charge each market's costs and each roll. #317 (bonds), #318 (FX) and #319 (commodity rolls) hold those reviews.
+- *Reviews:* [Koijen et al.](literature/carry.md).
 
 Futures, options and futures options became markets of their own in #133. A strategy that sells options is short volatility, as merger arbitrage is. It needs the down-market beta (M6), the PSR with its skew and kurtosis (M2), and CVaR (#207). A future's backtest states its roll, and an option's states how it picks contracts from the chain (`registry/README.md`).
 
