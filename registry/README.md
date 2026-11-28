@@ -47,6 +47,7 @@ A dataset that needs a paid plan or a key that the project doesn't have yet is a
 | `status` | `prelive` (worked on), `live` (paper traded) or `retired` (stopped) |
 | `tickers` | the ids of the tickers that it trades, at least one |
 | `datasets` | optional: the series that it reads beyond its tickers' sources, each a `dataset` (an id) and its `symbol` there, such as FRED's `DGS10` |
+| `parameters` | optional: each parameter's name and its one value, a string, a number or `true`/`false`, such as `lookback: 20`. The trial ledger (#7) and the sensitivity tests (#11) name them |
 
 A strategy's code is `open_familyoffice/strategies/<id>.py`, with each `-` of its id as `_`. The hourly tick pulls the data of a `prelive` or `live` strategy, and lets a `live` one act.
 
@@ -64,3 +65,17 @@ A strategy's code is `open_familyoffice/strategies/<id>.py`, with each `-` of it
 Give every strategy a weight, or none. Weights are positive and sum to 1.
 
 A `live` portfolio holds only `live` strategies. So a strategy that a live portfolio holds can't be retired, or go back to prelive, until the portfolio retires or drops it. A `prelive` portfolio holds no `retired` strategy. A `retired` portfolio may hold any strategy.
+
+## Evaluations
+
+An evaluation is the record of how a strategy or a portfolio performed, and how far to trust it (`open_familyoffice/evaluation.py`). The harness (#87) writes it, not a person, so it lives in the store, not in this folder: `evaluations/<kind>/<id>.jsonl`, one record per line, oldest first.
+
+| Field | What it is |
+| --- | --- |
+| `kind`, `unit` | `strategies` or `portfolios`, and the unit's id |
+| `at` | when the evaluation was made, an ISO 8601 time with its zone |
+| `start`, `end` | the period of returns that it covers |
+| `trials` | the number of trials behind the unit, from the trial ledger (#7), at least 1 |
+| `metrics` | each metric's `value` and its standard error `se`, or `null` where no error is known (#8) |
+| `checks` | each check's `name`, whether it `passed`, and the `reason` |
+| `verdict` | `rejected`, `candidate` or `paper trade` (#12) |

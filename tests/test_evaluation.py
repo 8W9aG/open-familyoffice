@@ -1,0 +1,134 @@
+"""The evaluation unit (open_familyoffice/evaluation.py) and where the store keeps it."""
+
+import copy
+import re
+
+import pytest
+
+from open_familyoffice.evaluation import Check, Estimate, Evaluation, EvaluationError
+from open_familyoffice.store import Store
+
+GOOD = {
+    "kind": "strategies",
+    "unit": "hold-a",
+    "at": "2026-01-02T00:00:00+00:00",
+    "start": "2025-01-01T00:00:00+00:00",
+    "end": "2025-12-31T00:00:00+00:00",
+    "trials": 12,
+    "metrics": {"sharpe": {"value": 0.8, "se": 0.3}, "pbo": {"value": 0.2, "se": None}},
+    "checks": [
+        {"name": "dsr", "passed": True, "reason": "0.97 against 0.95"},
+        {"name": "costs", "passed": False, "reason": "the edge is within the round trip"},
+    ],
+    "verdict": "rejected",
+}
+
+
+def _with(**changes):
+    data = copy.deepcopy(GOOD)
+    data.update(changes)
+    return data
+
+
+def test_a_record_is_read_into_its_parts():
+    e = Evaluation.from_dict(GOOD)
+    assert (e.kind, e.unit, e.trials, e.verdict) == ("strategies", "hold-a", 12, "rejected")
+    assert (e.start, e.end) == ("2025-01-01T00:00:00+00:00", "2025-12-31T00:00:00+00:00")
+    assert e.metrics == {"sharpe": Estimate(0.8, 0.3), "pbo": Estimate(0.2, None)}
+    assert e.checks == (
+        Check("dsr", True, "0.97 against 0.95"),
+        Check("costs", False, "the edge is within the round trip"),
+    )
+
+
+def test_a_record_reads_back_what_it_wrote():
+    e = Evaluation.from_dict(GOOD)
+    assert e.to_dict() == GOOD
+    assert Evaluation.from_dict(e.to_dict()) == e
+
+
+def test_times_are_kept_in_utc():
+    e = Evaluation.from_dict(_with(start="2025-01-01T09:00:00+09:00"))
+    assert e.start == "2025-01-01T00:00:00+00:00"
+    # In UTC, a period that looks reversed in local times is the right way round.
+    e = Evaluation.from_dict(
+        _with(start="2025-06-01T08:00:00+09:00", end="2025-05-31T23:30:00+00:00")
+    )
+    assert e.start < e.end
+
+
+def test_an_integer_metric_and_a_zero_error_are_fine():
+    e = Evaluation.from_dict(_with(metrics={"trades": {"value": 3, "se": 0}}, checks=[]))
+    assert e.metrics == {"trades": Estimate(3.0, 0.0)} and e.checks == ()
+    assert isinstance(e.metrics["trades"].value, float)
+
+
+def test_a_period_of_one_instant_is_fine():
+    e = Evaluation.from_dict(_with(end=GOOD["start"]))
+    assert e.start == e.end
+
+
+@pytest.mark.parametrize(
+    ("data", "message"),
+    [
+        ([], "the record is not a mapping"),
+        ({k: v for k, v in GOOD.items() if k != "trials"}, "the record is missing trials"),
+        (_with(colour="red"), "the record has unknown colour"),
+        (_with(kind="tickers"), "kind 'tickers' is not one of strategies, portfolios"),
+        (_with(verdict="maybe"), "verdict 'maybe' is not one of rejected, candidate, paper trade"),
+        (_with(unit="../x"), "unit '../x' is not a registry id"),
+        (_with(unit=7), "unit 7 is not a registry id"),
+        (_with(at="yesterday"), "at 'yesterday' is not an ISO 8601 time"),
+        (_with(at=None), "at None is not an ISO 8601 time"),
+        (_with(start="2025-01-01T00:00:00"), "start '2025-01-01T00:00:00' has no time zone"),
+        (
+            _with(end="2024-12-31T00:00:00+00:00"),
+            "the period ends (2024-12-31T00:00:00+00:00) before",
+        ),
+        (_with(trials=0), "trials 0 is not a whole number of at least 1"),
+        (_with(trials=2.0), "trials 2.0 is not a whole number of at least 1"),
+        (_with(trials=True), "trials True is not a whole number of at least 1"),
+        (_with(metrics=[]), "metrics is not a mapping of names to estimates"),
+        (_with(checks={}), "checks is not a list"),
+        (_with(metrics={"m": 1.0}), "metric m is not a mapping"),
+        (_with(metrics={"m": {"value": 1.0}}), "metric m is missing se"),
+        (
+            _with(metrics={"m": {"value": "1", "se": None}}),
+            "the value of m '1' is not a finite number",
+        ),
+        (_with(metrics={"m": {"value": float("nan"), "se": None}}), "the value of m nan is not"),
+        (_with(metrics={"m": {"value": float("inf"), "se": None}}), "the value of m inf is not"),
+        (_with(metrics={"m": {"value": True, "se": None}}), "the value of m True is not"),
+        (_with(metrics={"m": {"value": 1.0, "se": -0.1}}), "the error of m is negative: -0.1"),
+        (_with(metrics={"m": {"value": 1.0, "se": "x"}}), "the error of m 'x' is not a finite"),
+        (_with(checks=["x"]), "a check is not a mapping"),
+        (_with(checks=[{"name": "c", "passed": True}]), "a check is missing reason"),
+        (
+            _with(checks=[{"name": 1, "passed": True, "reason": "r"}]),
+            "the check 1 needs a name and",
+        ),
+        (
+            _with(checks=[{"name": "c", "passed": True, "reason": 2}]),
+            "the check 'c' needs a name and",
+        ),
+        (
+            _with(checks=[{"name": "c", "passed": "yes", "reason": "r"}]),
+            "the check 'c' has passed 'yes',",
+        ),
+    ],
+)
+def test_a_malformed_record_is_refused(data, message):
+    with pytest.raises(EvaluationError, match="^" + re.escape(message)):
+        Evaluation.from_dict(data)
+
+
+def test_the_store_keeps_each_evaluation_beside_the_ledger(tmp_path):
+    store = Store(tmp_path)
+    assert store.evaluations("strategies", "hold-a") == []
+    first = Evaluation.from_dict(GOOD)
+    second = Evaluation.from_dict(_with(at="2026-02-02T00:00:00+00:00", verdict="candidate"))
+    store.evaluate(first)
+    store.evaluate(second)
+    assert store.evaluations("strategies", "hold-a") == [first, second]  # oldest first
+    assert (tmp_path / "evaluations" / "strategies" / "hold-a.jsonl").is_file()
+    assert store.evaluations("portfolios", "hold-a") == []

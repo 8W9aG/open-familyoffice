@@ -28,3 +28,9 @@ _.log_score  # unused function (open_familyoffice/scoring.py)
 _.quantile_score  # unused function (open_familyoffice/scoring.py)
 _.interval_score  # unused function (open_familyoffice/scoring.py)
 _.compare  # unused function (open_familyoffice/scoring.py)
+# The evaluation unit (#6): the harness (#87) and the verdict (#12) will write and read it.
+_.evaluate  # unused method (open_familyoffice/store.py)
+_.evaluations  # unused method (open_familyoffice/store.py)
+_.to_dict  # unused method (open_familyoffice/evaluation.py)
+_.from_dict  # unused method (open_familyoffice/evaluation.py)
+_.parameters  # unused variable (open_familyoffice/units.py): templates/_strategy.html

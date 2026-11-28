@@ -5,7 +5,7 @@ from pathlib import Path
 from labinacan.site import build as site_build
 
 from open_familyoffice import site
-from tests.test_units import FUTURE, OPTION, _write, root  # noqa: F401  (root is a fixture)
+from tests.test_units import FUTURE, OPTION, STRATEGY, _write, root  # noqa: F401  (root is a fixture)
 
 TEMPLATES = Path(__file__).parents[1] / "templates"
 
@@ -25,6 +25,24 @@ def test_each_kind_has_an_index_page_and_each_unit_a_page(root, tmp_path):  # no
     )
     assert 'href="../portfolios/mix.html"' in (out / "strategies" / "pair.html").read_text()
     assert "25.0%" in (out / "portfolios" / "mix.html").read_text()
+
+
+def test_a_strategy_page_shows_its_parameters_only_when_it_has_some(root, tmp_path):  # noqa: F811
+    _write(
+        root,
+        "strategies",
+        "pp",
+        STRATEGY.format(tickers="AAA") + "parameters:\n  lookback: 20\n  hedge: true\n",
+    )
+    out = tmp_path / "dist"
+    site_build.build(out, templates=TEMPLATES, sections=(site.units_section(root),))
+    page = (out / "strategies" / "pp.html").read_text()
+    assert "Parameters" in page
+    assert (
+        '<span class="font-mono">lookback = 20</span>, <span class="font-mono">hedge = True</span>'
+        in page
+    )
+    assert "Parameters" not in (out / "strategies" / "pair.html").read_text()
 
 
 def test_a_future_shows_its_contract_and_an_option_its_chain(root, tmp_path):  # noqa: F811
