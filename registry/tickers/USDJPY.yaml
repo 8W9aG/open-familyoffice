@@ -1,0 +1,8 @@
+name: The US dollar in yen
+market: fx
+venue: The interbank market, as Yahoo Finance quotes it
+regulated: false
+currency: JPY
+sources:
+  - dataset: yahoo-finance
+    symbol: "USDJPY=X"

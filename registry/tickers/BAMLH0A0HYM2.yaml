@@ -1,0 +1,9 @@
+name: ICE BofA US High Yield Index option-adjusted spread
+market: bonds
+venue: FRED, Federal Reserve Bank of St. Louis
+regulated: false
+currency: USD
+tradable: false
+sources:
+  - dataset: fred
+    symbol: BAMLH0A0HYM2

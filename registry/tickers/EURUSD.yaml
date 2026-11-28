@@ -1,0 +1,8 @@
+name: The euro in US dollars
+market: fx
+venue: The interbank market, as Yahoo Finance quotes it
+regulated: false
+currency: USD
+sources:
+  - dataset: yahoo-finance
+    symbol: "EURUSD=X"

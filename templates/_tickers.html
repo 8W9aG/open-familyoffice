@@ -4,7 +4,7 @@
 {% block content %}
 {{ trail(root, kind, title) }}
 <h1 class="text-2xl font-semibold">{{ title }}</h1>
-<p class="mt-2 text-sm text-slate-600 dark:text-slate-400">The tradeable units: stocks, funds, currency pairs, futures, coins, and the outcomes of matches and events. Each one links to the datasets that it comes from, and lists the strategies and portfolios that use it.</p>
+<p class="mt-2 text-sm text-slate-600 dark:text-slate-400">The units with a price or a value: stocks, funds, currency pairs, futures, coins, the outcomes of matches and events, and economic series that no one can trade. Each one links to the datasets that it comes from, and lists the strategies and portfolios that use it.</p>
 <div class="mt-6 overflow-x-auto rounded-lg border border-slate-200 dark:border-slate-800">
   <table class="w-full text-left text-sm">
     {{ head(["Ticker", "Name", "Market", "Venue", "Currency", "Datasets", "Strategies", "Portfolios"], right=["Strategies", "Portfolios"]) }}
@@ -14,7 +14,7 @@
         <td class="whitespace-nowrap px-3 py-2">{{ unit_link(root, kind, t.id) }}</td>
         <td class="px-3 py-2">{{ t.name }}</td>
         <td class="px-3 py-2">{{ t.market }}</td>
-        <td class="px-3 py-2">{{ t.venue }}</td>
+        <td class="px-3 py-2">{{ t.venue }}{% if not t.tradable %} <span class="text-slate-500">(not tradable)</span>{% endif %}</td>
         <td class="px-3 py-2">{{ t.currency }}</td>
         <td class="px-3 py-2">{{ unit_links(root, "datasets", t.sources | map(attribute="dataset") | unique | list) }}</td>
         <td class="px-3 py-2 text-right tabular-nums">{{ t.strategies | length }}</td>

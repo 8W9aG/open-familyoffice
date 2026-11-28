@@ -1,0 +1,12 @@
+name: Light sweet crude oil (WTI) futures
+market: futures
+venue: NYMEX (CME Group)
+regulated: true
+currency: USD
+sources:
+  - dataset: yahoo-finance
+    symbol: "CL=F"
+contract:
+  multiplier: 1000
+  months: [F, G, H, J, K, M, N, Q, U, V, X, Z]
+  roll: "Yahoo's continuous front-month series. Yahoo moves it to the next contract near expiry and doesn't state the day (#464)"

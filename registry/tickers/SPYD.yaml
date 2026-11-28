@@ -1,0 +1,8 @@
+name: SPDR Portfolio S&P 500 High Dividend ETF
+market: equities
+venue: NYSE Arca
+regulated: true
+currency: USD
+sources:
+  - dataset: yahoo-finance
+    symbol: SPYD

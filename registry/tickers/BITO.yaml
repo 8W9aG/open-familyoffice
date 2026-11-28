@@ -1,0 +1,8 @@
+name: ProShares Bitcoin Strategy ETF, which holds Bitcoin futures
+market: crypto
+venue: NYSE Arca
+regulated: true
+currency: USD
+sources:
+  - dataset: yahoo-finance
+    symbol: BITO
