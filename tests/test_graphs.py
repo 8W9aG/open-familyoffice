@@ -425,3 +425,20 @@ def test_a_pair_with_a_series_that_never_changes_is_skipped(tmp_path):
     built = build(store, Graph("g", (Member(s["A"], "daily"), Member(flat, "daily"))), AS_OF)
     assert built.edges == []
     assert built.skipped == ["yahoo-finance/A -> yahoo-finance/FLAT: a p-value is outside [0, 1]"]
+
+
+def test_events_come_in_order_of_release_not_of_their_own_times(tmp_path):
+    store, src = Store(tmp_path), Source("fred", "CPI")
+    jan, feb = "2025-01-01T00:00:00+00:00", "2025-02-01T00:00:00+00:00"
+    store.record(src, [Bar(jan, {"value": 1.0, KNOWN: _ts(2025, 2, 10)}),
+                       Bar(jan, {"value": 1.5, KNOWN: _ts(2025, 4, 5)}),
+                       Bar(feb, {"value": 2.0, KNOWN: _ts(2025, 3, 10)})],
+                 datetime(2025, 5, 1, tzinfo=UTC))  # fmt: skip
+    found = events(store, Member(src, "monthly"), AS_OF)
+    assert [(t, v) for _, t, v in found] == [(jan, 1.0), (feb, 2.0), (jan, 1.5)]
+
+
+def test_a_log_change_into_zero_is_refused():
+    found = [(_ts(2026, 1, 1), "2025-12-31", 5.0), (_ts(2026, 1, 2), "2026-01-01", 0.0)]
+    with pytest.raises(ValueError, match="^a log change needs values above 0, not 5.0 and 0.0$"):
+        changes(found, [date(2025, 12, 31), date(2026, 1, 1)], "log")
