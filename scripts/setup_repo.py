@@ -43,8 +43,9 @@ LABELS = {
     "area: pipeline": ("FBCA04", "The deploy and other workflows"),
 }
 
-# The secrets that the workflows read (.github/workflows), and what each one is for.
-SECRETS = {
+# The keys that the workflows read from the repository's settings (.github/workflows), and
+# what each one is for. This holds their names only, never a value.
+REPOSITORY_KEYS = {
     "LINEAR_API_KEY": "the two-way sync of issues with Linear",
     "ROADMAP_TOKEN": "the Roadmap's Priority field (a classic token: project, and repo if private)",
     "HF_TOKEN": "the link check, which reads from Hugging Face (a read-only token)",
@@ -112,18 +113,18 @@ def setup_github(todo: list[str], run: Runner = _run) -> None:
     print(f"Set up {repo}: {len(LABELS)} labels, the description and the homepage.")
 
 
-def secrets_todo() -> list[str]:
+def keys_todo() -> list[str]:
     """What the maintainer must set by hand: each secret that the workflows read.
 
     Returns:
         One line for each secret.
 
     Examples:
-        >>> secrets_todo()[0].startswith("Set the secret LINEAR_API_KEY (gh secret set")
+        >>> keys_todo()[0].startswith("Set the secret LINEAR_API_KEY (gh secret set")
         True
     """
     return [f"Set the secret {name} (gh secret set {name}), for {why}"
-            for name, why in SECRETS.items()]  # fmt: skip
+            for name, why in REPOSITORY_KEYS.items()]  # fmt: skip
 
 
 def main(argv: Sequence[str] | None = None, run: Runner = _run) -> list[str]:
@@ -144,7 +145,7 @@ def main(argv: Sequence[str] | None = None, run: Runner = _run) -> list[str]:
     draw_brand(todo, run)
     if not args.brand_only:
         setup_github(todo, run)
-    todo += secrets_todo()
+    todo += keys_todo()
     print("Left to do:" if todo else "Nothing left to do.")
     for line in todo:
         print(f"- {line}")
