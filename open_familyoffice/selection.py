@@ -112,7 +112,7 @@ def spa(
 def recentred(means: list[float], t: list[float], n: int) -> list[float]:
     """SPA_c's recentring: keep a clearly losing trial's mean, and set the rest to 0.
 
-    A trial is clearly losing when √n·d̄ₖ/ω̂ₖ is at or below −√(2 log log n) (Hansen 2005).
+    A trial is clearly losing when √n·d̄ₖ/ω̂ₖ is at or below −√(2 log log n) (Hansen, 2005).
 
     Args:
         means: Each trial's mean difference, d̄ₖ.
