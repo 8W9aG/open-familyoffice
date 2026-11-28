@@ -7,7 +7,7 @@ from pathlib import Path
 import pytest
 
 from open_familyoffice import fetchers, fomc
-from open_familyoffice.fetchers import fomc as pull
+from open_familyoffice.fetchers import macro_calendar as pull
 from open_familyoffice.store import KNOWN, Store
 from open_familyoffice.units import Source
 
@@ -140,7 +140,7 @@ def test_the_fetcher_reads_each_year_s_page_then_the_calendar_with_a_generic_cli
     assert bars[0].time.startswith("2007-02-21") and bars[-1].time.startswith("2025")
 
 
-@pytest.mark.parametrize("symbol", ["statement", "fomc.speeches", "release.10", "fomc"])
+@pytest.mark.parametrize("symbol", ["statement", "fomc.speeches", "fomc"])
 def test_a_symbol_outside_the_fomc_series_is_refused_before_any_request(fed, symbol):
     with pytest.raises(ValueError, match="is not one of fomc.statement, fomc.minutes"):
         pull(symbol, "daily", None)
