@@ -3044,6 +3044,9 @@ dev = [
     { name = "vulture" },
     { name = "yamllint" },
 ]
+modal = [
+    { name = "modal" },
+]
 
 [package.metadata]
 requires-dist = [
@@ -3074,6 +3077,7 @@ dev = [
     { name = "vulture", specifier = ">=2.16" },
     { name = "yamllint", specifier = ">=1.38.0" },
 ]
+modal = [{ name = "modal", specifier = "==1.6.4" }]
 
 [[package]]
 name = "opentelemetry-api"

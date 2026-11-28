@@ -44,6 +44,7 @@ EXEMPT = (
     ".claude/skills/asd-ste100/*",  # vendored as is from danyuchn/asd-ste100-skill
     "CHANGELOG.md",  # one file that grows with each release, not code
     "uv.lock",
+    "scripts/modal-requirements.txt",  # uv.lock's runtime set, exported for the Modal image
     "*.toml",
     "*.yml",
     "*.yaml",

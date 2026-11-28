@@ -42,9 +42,6 @@ concurrency:
   group: modal-deploy
   cancel-in-progress: false
 
-env:
-  MODAL: modal==1.6.4
-
 jobs:
   deploy:
     name: Deploy the hourly tick
@@ -85,6 +82,11 @@ jobs:
           persist-credentials: false
       - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d  # v10.4.0
         if: steps.check.outputs.deploy == 'true'
+      - name: Install modal from the lockfile
+        if: steps.check.outputs.deploy == 'true'
+        # Only the modal group, locked and hash-checked, so no package resolves afresh in a
+        # job that holds the Modal token and the data sources' keys.
+        run: uv sync --frozen --only-group modal --no-install-project
       - name: Write the data sources' keys into the Modal secret
         if: steps.check.outputs.deploy == 'true'
         env:
@@ -92,12 +94,12 @@ jobs:
           SEC_USER_AGENT: ${{ secrets.SEC_USER_AGENT }}
           ALPHA_VANTAGE_API_KEY: ${{ secrets.ALPHA_VANTAGE_API_KEY }}
         run: |
-          uvx --from "$MODAL" modal secret create open-familyoffice \
+          uv run --frozen --no-sync modal secret create open-familyoffice \
             "FRED_API_KEY=$FRED_API_KEY" "SEC_USER_AGENT=$SEC_USER_AGENT" \
             "ALPHA_VANTAGE_API_KEY=$ALPHA_VANTAGE_API_KEY" --force > /dev/null
       - name: Deploy
         if: steps.check.outputs.deploy == 'true'
-        run: uvx --from "$MODAL" modal deploy scripts/modal_app.py
+        run: uv run --frozen --no-sync modal deploy scripts/modal_app.py
       - name: Run one tick
         if: steps.check.outputs.deploy == 'true' && inputs.run_now
-        run: uvx --from "$MODAL" modal run scripts/modal_app.py::tick
+        run: uv run --frozen --no-sync modal run scripts/modal_app.py::tick

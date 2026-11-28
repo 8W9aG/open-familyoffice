@@ -1,6 +1,8 @@
 """The Modal app imports, so that an error in its image shows in the PR, not at deploy (#105)."""
 
 import importlib.util
+import re
+import tomllib
 from pathlib import Path
 
 import modal
@@ -15,7 +17,7 @@ def test_the_modal_app_imports_with_its_tick_and_dependencies():
     assert modal_app.app.name == "open-familyoffice"
     assert isinstance(modal_app.tick, modal.Function)
     assert isinstance(modal_app.import_optionsdx, modal.Function)  # #240, run by hand
-    assert any(d.startswith("yfinance") for d in modal_app.DEPENDENCIES)
+    assert modal_app.REQUIREMENTS.name == "modal-requirements.txt"
 
 
 def test_the_app_mounts_the_stores_volume():
@@ -23,3 +25,27 @@ def test_the_app_mounts_the_stores_volume():
     from open_familyoffice.store import VOLUME
 
     assert f'modal.Volume.from_name("{VOLUME}", create_if_missing=True)' in SCRIPT.read_text()
+
+
+ROOT = SCRIPT.parents[1]
+PIN = re.compile(r"^([A-Za-z0-9_.-]+)==([^\s;\\]+)")
+
+
+def test_the_image_installs_the_locked_versions_with_their_hashes():
+    """The image's requirements are uv.lock's versions, each with a hash (pip checks them).
+
+    So no package resolves afresh in the image that holds the secret and the Volume.
+    """
+    text = (ROOT / "scripts" / "modal-requirements.txt").read_text(encoding="utf-8")
+    lock = tomllib.loads((ROOT / "uv.lock").read_text(encoding="utf-8"))
+    locked = {p["name"]: p.get("version") for p in lock["package"]}
+    blocks = [b for b in re.split(r"\n(?=[A-Za-z0-9])", text) if PIN.match(b)]
+    pins = {PIN.match(b)[1].lower(): (PIN.match(b)[2], "--hash=sha256:" in b) for b in blocks}
+    assert {"labinacan", "yfinance", "statsmodels"} <= set(pins)
+    for name, (version, hashed) in pins.items():
+        assert hashed, f"{name} has no hash"
+        assert locked[name] == version, f"{name}: {version} against {locked[name]} in uv.lock"
+    assert (
+        'pip_install_from_requirements(str(REQUIREMENTS), extra_options="--require-hashes")'
+        in SCRIPT.read_text()
+    )
