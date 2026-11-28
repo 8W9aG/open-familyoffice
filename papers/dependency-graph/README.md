@@ -2,7 +2,7 @@
 
 Practitioners often draw maps of which economic and market series drive which, but such maps rarely state how many links were searched, when each input became known, or whether a link holds out of sample. We build such a map for 33 public series: 14 macroeconomic series from FRED and 19 market prices. We test every pair with a Granger regression at the slower of the pair's two frequencies, with errors that allow for autocorrelation. We adjust all 6,800 tests jointly to a 10% false discovery rate, and keep an edge only if its sign holds in three separate periods and in a held-out final fifth of the data. Of 1,056 ordered pairs, 162 keep a usable edge. The largest group, 61 pairs, is market prices that predict macroeconomic series, and the broad dollar index is predicted by 18 other members. Two of our own earlier builds show how easily timing creates edges. Dating each value by its release made a series that FRED publishes a day late look as though the day's market predicted it, at adjusted p-values as small as $10^{-99}$. Dating each value by the day it describes removed those edges. A second method, PCMCI, found no usable edge, because its sample spanned the calendar from 1919 rather than the dates its members share. That comparison is the work left.
 
-**Status:** Preprint. Work left: #559 (PCMCI's sample, so the two methods can be compared).
+**Status:** Preprint. Work left: #574 (rebuild the graph with PCMCI's shared window from #559, and compare the two methods).
 
 ## Introduction
 
