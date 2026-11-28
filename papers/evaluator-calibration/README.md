@@ -1,8 +1,8 @@
 # How Often Does the Evaluator Promote a Strategy With No Edge?
 
-A rule that decides which trading strategies deserve real money must reject strategies with no edge and promote strategies with one. We calibrate the decision rule of this project's evaluator on synthetic strategies whose edge is known. A strategy becomes a candidate when its deflated Sharpe ratio is at least 0.95. A candidate is paper traded when a studentized stepwise test rejects it against its benchmark at a 10% family-wise error rate, and its excess return is positive. Over 200 replicates per setting, the rule paper-traded between 1% and 7.5% of the best of 1 to 50 trials that had no edge. With heavy-tailed, autocorrelated active returns, it paper-traded 3% to 9%. The first stage is much weaker: up to 39% of edgeless trials became candidates after ten years, because the deflated Sharpe ratio tests a strategy against cash, and the benchmark's own return carries it. The rule is also slow to find a real edge. An annual information ratio of 1 was found in 52% of replicates after 10 years of daily data, and an information ratio of 0.5 in 12%. A trial that held the benchmark at 1.5 times, plus active noise with no edge, was paper-traded in 13.5% of replicates after 3 years and 29.5% after 10. A Ledoit–Wolf test of the Sharpe ratio difference rejected that trial in only 10.5% to 11% of replicates. In this synthetic world, the rule held false promotion near its level, but it rewarded holding more of the benchmark, and its first stage did not separate skill from market exposure.
+A rule that decides which trading strategies deserve real money must reject strategies with no edge and promote strategies with one. We calibrate the decision rule of this project's evaluator on synthetic strategies whose edge is known. A strategy becomes a candidate when its deflated Sharpe ratio is at least 0.95. A candidate is paper traded when a studentized stepwise test rejects it against its benchmark at a 10% family-wise error rate, and its excess return is positive. Over 200 replicates per setting, the rule paper-traded between 1% and 7.5% of the best of 1 to 50 trials that had no edge. With heavy-tailed, autocorrelated active returns, it paper-traded 3% to 9%. The first stage is much weaker: up to 39% of edgeless trials became candidates after ten years, because the deflated Sharpe ratio tests a strategy against cash, and the benchmark's own return carries it. The rule is also slow to find a real edge. An annual information ratio of 1 was found in 52% of replicates after 10 years of daily data, and an information ratio of 0.5 in 12%. A trial that held the benchmark at 1.5 times, plus active noise with no edge, was paper-traded in 13.5% of replicates after 3 years and 29.5% after 10. A Ledoit–Wolf test of the Sharpe ratio difference rejected that trial in only 10.5% to 11% of replicates. In this synthetic world, the rule held false promotion near its level, but it rewarded holding more of the benchmark, and its first stage did not separate skill from market exposure. Extensions with 1,000 replicates per setting changed little of this. Costs lowered false promotion to 1% to 3.3%, and the power for an information ratio of 1 to 31.5%. The same StepM on each trial's alpha cut the levered trial's rate from 35.3% to 6.3% at equal power. Counting correlated trials as fewer effective trials raised false candidates to as much as 79%.
 
-**Status:** Preprint. Work left: #307 (costs, PBO, correlated trials and a risk-adjusted benchmark test).
+**Status:** Preprint. Work left: #324 (the maintainer's decision on StepM on alpha) and #325 (effective-trial counts).
 
 ## Introduction
 
@@ -132,6 +132,58 @@ The figures are drawn from the recorded results. Figure 2 moves: it adds the yea
 
 **Reading.** The rates are a little higher than under normal shocks, but the intervals overlap, so 200 replicates cannot separate the two. This is consistent with Romano and Wolf's own simulations, in which the studentized StepM held or undershot its level under AR(1) returns (Romano & Wolf, 2005). They did not test heavy tails, and this paper does not test which part of the method holds the level.
 
+## Extensions: costs, PBO, correlated trials, an alpha test and a harder market
+
+The first run left out five things that could change its rates (#307). This section adds each one. Every new cell runs 1,000 replicates instead of 200, so a 95% interval is about 1.5 to 3 points wide on each side. The first 27 cells keep their seeds, and their results are unchanged.
+
+**Costs.** Each trial now pays the project's IBKR cost model (`open_familyoffice/costs.py`) every day. It trades 10% of its capital at a quoted spread of 10 basis points. The trial that holds 1.5 times the benchmark also borrows the extra 0.5 at 5% a year. The benchmark pays nothing, as buy-and-hold would. Table 5 gives the rates.
+
+**Table 5.** The rates with costs, over 1,000 replicates, with 95% intervals, beside the first run's rates without costs.
+
+| Setting | Candidate | Paper trade | Without costs (200 replicates) |
+| --- | --- | --- | --- |
+| No edge, 1 trial, 3 years | 15.8% [13.7, 18.2] | 3.3% [2.4, 4.6] | 17%, 3% |
+| No edge, 10 trials, 3 years | 13.9% [11.9, 16.2] | 1.1% [0.6, 2.0] | 21.5%, 3% |
+| No edge, 1 trial, 10 years | 28.9% [26.2, 31.8] | 2.3% [1.5, 3.4] | 37.5%, 7.5% |
+| No edge, 10 trials, 10 years | 29.5% [26.8, 32.4] | 1.0% [0.5, 1.8] | 39%, 4.5% |
+| Edge IR 1, 10 trials, 10 years | 46.2% [43.1, 49.3] | 31.8% (found 31.5% [28.7, 34.5]) | 59%, 52.5% (found 52%) |
+| $1.5\times$ benchmark, 10 years | 25.9% [23.3, 28.7] | 12.5% [10.6, 14.7] | 35.5%, 29.5% |
+
+Costs lowered every rate. False promotion fell to between 1% and 3.3%. The levered trial still passed the rule in 12.5% of replicates after ten years, even after it paid for its borrowing. Costs also cut the power: an information ratio of 1 was found in 31.5% of replicates over ten years, down from 52%.
+
+**PBO.** We computed the probability of backtest overfitting (Bailey et al., 2017) with 8 blocks, so 70 splits, on each family. With no edge, PBO's median was 0.49 to 0.5. A level of 0.5 would flag 46.6% to 49.6% of these families, and a tenth of them had PBO below 0.19 to 0.26. With an information ratio of 1 over ten years, PBO's median was 0.10, nine in ten families were below 0.39, and 5.5% were above 0.5. With an information ratio of 2, PBO was 0 in at least nine families out of ten. So a level near 0.2 would keep 90% of edgeless families out and let at least half of the IR 1 families through. PBO on its own is a weak filter for an edge of IR 1 or less, but it separates edgeless families from strong edges well.
+
+**Correlated trials.** The trials share the benchmark, so the DSR's trial count could be too high (López de Prado, 2019). We counted the effective trials of each edgeless family in three ways. The Marchenko–Pastur count of eigenvalues above noise gave a median of 1 trial. The clustering of the project's `independence` module gave 2. The Marchenko–Pastur count on the active returns, which are what the selection chooses between, gave 0. Each count, put into the DSR in place of N, raised false candidates sharply (Table 6).
+
+**Table 6.** The candidate rate of edgeless families when the DSR counts the trials in three ways, with 95% intervals.
+
+| Edgeless family | DSR with N | With the eigenvalue count | With the clusters |
+| --- | --- | --- | --- |
+| 10 trials, 3 years | 17.4% [15.2, 19.9] | 41.4% [38.4, 44.5] | 30.3% [27.5, 33.2] |
+| 50 trials, 3 years | 15.9% [13.8, 18.3] | 53.8% [50.7, 56.9] | 43.1% [40.1, 46.2] |
+| 10 trials, 10 years | 40.5% [37.5, 43.6] | 66.1% [63.1, 69.0] | 55.0% [51.9, 58.1] |
+| 50 trials, 10 years | 38.4% [35.4, 41.5] | 78.7% [76.1, 81.1] | 70.4% [67.5, 73.2] |
+
+The correlation here comes from a shared market exposure, not from shared selection. The active returns are independent, so the search really did try N independent bets. The estimators count common factors, not independent bets, and with one common factor they count one. In this world, the DSR's raw count of trials is the right one, and the effective-count estimators would weaken the first stage further.
+
+**An alpha test inside StepM.** We ran StepM on each trial's alpha, $r_{k,t} - \hat\beta_k b_t$, tested against zero, beside the rule and without changing it. A trial passed this variant when it was a candidate, StepM rejected its alpha, and its mean alpha was positive. Table 7 compares the two.
+
+**Table 7.** The paper-trade rate of the rule and of the alpha variant, over 1,000 replicates, with 95% intervals.
+
+| Setting | The rule's paper trade | With the alpha test |
+| --- | --- | --- |
+| No edge, 1 trial, 3 years | 4.2% [3.1, 5.6] | 4.6% [3.5, 6.1] |
+| No edge, 10 trials, 3 years | 2.3% [1.5, 3.4] | 2.7% [1.9, 3.9] |
+| No edge, 1 trial, 10 years | 5.9% [4.6, 7.5] | 6.0% [4.7, 7.7] |
+| No edge, 10 trials, 10 years | 4.4% [3.3, 5.9] | 4.6% [3.5, 6.1] |
+| $1.5\times$ benchmark, 3 years | 14.7% [12.6, 17.0] | 3.5% [2.5, 4.8] |
+| $1.5\times$ benchmark, 10 years | 35.3% [32.4, 38.3] | 6.3% [5.0, 8.0] |
+| Edge IR 1, 10 trials, 10 years | 51.2% [48.1, 54.3] | 51.2% [48.1, 54.3] |
+
+The alpha test kept false promotion of edgeless trials at the rule's own rate. It cut the levered trial's rate from 35.3% to 6.3% over ten years, and it found a real edge just as often. Adopting it would change the decision rule, so it needs the maintainer's decision and a new `PROTOCOL_VERSION`.
+
+**Changing volatility and a crash.** The market followed GARCH(1,1), with $\alpha = 0.08$, $\beta = 0.90$ and the same unconditional variance, and fell 20% on one random day. With no edge, the rule made 0.5% to 1.3% of trials candidates over three years, and 18.7% to 21.8% over ten. It paper-traded 0.1% to 0.3% over three years and 2.9% to 4.9% over ten. The crash lowered the candidate rate most over three years, probably because one 20% fall cuts a short record's Sharpe ratio the most. The paper-trade rate stayed below its level.
+
 ## Discussion
 
 The rule's two stages do different work, and in this synthetic world only the second held the false promotion of edgeless trials near its level. The DSR guards against selection among trials, yet it compares a trial with cash, so in a rising market it promotes any trial that holds the market long enough. Between 35.5% and 39% of the edgeless trials became candidates after ten years. A verdict of "candidate" therefore says that a trial's return is unlikely to be luck. It does not say that the trial has skill. The deflation by the number of trials did little, which is consistent with trials that share a benchmark and so count as fewer independent ones (López de Prado, 2019).
@@ -142,17 +194,17 @@ The power results fit the warnings of the literature. Wiecki et al. (2016) found
 
 ## Limitations
 
-- **One synthetic world.** The market is normal with a constant premium, and only the active returns get heavy tails and autocorrelation. Real markets have changing volatility, crashes and regimes, which may change every rate.
-- **Correlated trials.** The trials share the benchmark and correlate at about 0.8, so the DSR's count of trials is higher than the count of independent ones. In the power experiment, the edge trial also raises the variance of the trials' Sharpe ratios, and with it the DSR's threshold. Both bear on the candidate rates and the power.
-- **No costs, tax or risk-free rate.** The rule's excess return is after costs and tax. Charging them would lower the paper-trade rates, most for the trial that holds 1.5 times the benchmark, which would also pay for its borrowing.
-- **Two parts are left out.** The oracle check is assumed passed. The probability of backtest overfitting is not computed, because the rule does not act on it and its 12,870 splits are too slow to repeat 200 times.
+- **One synthetic world.** The market is normal with a constant premium in the first experiments. The extensions add GARCH volatility and one crash, but no regimes, no dependence between trials' active returns and no real data.
+- **Correlated trials.** The trials' active returns are independent here, so the raw count of trials was the right one for the DSR. A real search reuses ideas, and its active returns correlate. This calibration doesn't measure that case. In the power experiment, the edge trial also raises the variance of the trials' Sharpe ratios, and with it the DSR's threshold.
+- **Costs, but no tax or risk-free rate.** The extensions charge one cost model at one turnover. Tax needs trade-level lots, which the synthetic trials don't have.
+- **Two parts are simplified.** The oracle check is assumed passed. PBO uses 8 blocks (70 splits), not the paper's 16 (12,870), to repeat it 1,000 times.
 - **A small bootstrap.** StepM draws 199 samples, which makes its threshold noisier than with the 1,000 that the project's default uses.
 - **Selection by Sharpe ratio only.** A researcher may select by other criteria, which this calibration does not cover.
-- **Two hundred replicates.** Each interval has a half-width of 2 to 7 points, which cannot tell a rate of 6% from one of 10%. A second run with other seeds moved some rates by several points.
+- **Two hundred replicates in the first experiments.** Their intervals have a half-width of 2 to 7 points. The extensions' 1,000 replicates narrow that to about 1.5 to 3 points, enough to tell 6% from 10%.
 
 ## Conclusion
 
-In this synthetic world, the project's decision rule held the false promotion of strategies with no skill near its level. It paper-traded at most 7.5% of the best of up to 50 edgeless trials, and at most 9% when their returns had heavy tails and autocorrelation. Its first stage, the deflated Sharpe ratio, did not separate skill from market exposure, and its second stage rewarded a trial that held more of the benchmark, which a test of Sharpe ratios did not. It found a strong edge within a few years, but a modest edge rarely within ten. The rule is sound against luck in this world, and a benchmark test on risk-adjusted returns would make it sound against holding more of the market too.
+In this synthetic world, the project's decision rule held the false promotion of strategies with no skill near its level. It paper-traded at most 7.5% of the best of up to 50 edgeless trials, and at most 9% when their returns had heavy tails and autocorrelation. Its first stage, the deflated Sharpe ratio, did not separate skill from market exposure, and its second stage rewarded a trial that held more of the benchmark, which a test of Sharpe ratios did not. It found a strong edge within a few years, but a modest edge rarely within ten. The rule is sound against luck in this world, and a benchmark test on risk-adjusted returns would make it sound against holding more of the market too. With costs, with a harder market and with 1,000 replicates, it still held false promotion below its level. StepM on alpha removed most of the levered trial's advantage at no cost in power.
 
 ## References
 
@@ -181,8 +233,8 @@ uv run python scripts/calibrate_evaluator.py   # papers/evaluator-calibration/re
 uv run python scripts/paper_figures.py         # papers/evaluator-calibration/media/*.svg
 ```
 
-Each replicate's seed is the text of its setting and its number, so every run gives the same results. StepM's and the Ledoit–Wolf test's own seed is the replicate's number. The rule is `open_familyoffice/verdict.py` at `PROTOCOL_VERSION` 1. The run took about 20 minutes on 10 cores.
+Each replicate's seed is the text of its setting and its number, so every run gives the same results. StepM's and the Ledoit–Wolf test's own seed is the replicate's number. The rule is `open_familyoffice/verdict.py` at `PROTOCOL_VERSION` 1. The first experiments took about 20 minutes on 10 cores. With the extensions, the whole run took about 100 minutes on 16 workers.
 
 ### Appendix B: Who did the work
 
-An agent of the project (Claude Opus 5.5) designed the experiments, wrote the simulation and the figures, and wrote this paper. A second agent, which did not write it, reviewed its claims and citations against the review pages, and its findings are addressed in this version.
+An agent of the project (Claude Opus 5.5) designed the experiments, wrote the simulation and the figures, and wrote this paper. A second agent, which did not write it, reviewed its claims and citations against the review pages, and its findings are addressed in this version. Another agent wrote the extensions (#307) and their section. A second agent hasn't reviewed them yet.
