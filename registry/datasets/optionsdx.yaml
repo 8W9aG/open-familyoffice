@@ -1,0 +1,6 @@
+name: optionsDX
+description: End-of-day option chains of SPX, SPY, QQQ and a few other US underlyings, about 2010 to 2023, as downloadable files. Each row has the bid and ask, implied volatility and Greeks, as they were on the day. Free, but the site states no licence, and it has no futures options.
+provider: optionsDX
+url: https://www.optionsdx.com/
+access: free
+frequencies: [daily]

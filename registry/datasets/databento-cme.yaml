@@ -1,0 +1,6 @@
+name: Databento CME Globex
+description: CME Globex market data (dataset GLBX.MDP3) for futures and futures options, from June 2010. It keeps every contract, expired ones too, from trades and quotes up to daily bars. It has no back-adjusted continuous series and no implied volatility, so the project computes both. A paid plan, about USD 199 a month for CME Standard.
+provider: Databento
+url: https://databento.com/
+access: paid
+frequencies: [daily, hourly]
