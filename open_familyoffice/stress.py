@@ -1,0 +1,222 @@
+"""The stress and liquidity report on a backtest (#219).
+
+LTCM's four-year record would have passed the repo's metrics. Its risk lay where the record
+never looked (``docs/literature/when-genius-failed.md``). So beside the metrics with errors,
+the harness reports four things with no error and no pass level:
+
+- **Leverage:** gross and net exposure against capital.
+- **Size against the market:** each position as a share of the volume known then, and the
+  days needed to exit it at :data:`PARTICIPATION`.
+- **Crisis windows:** the return, the drawdown and the positions' co-movement in the fixed
+  windows of :data:`CRISES`.
+- **One factor in disguise:** the share of the variance that one stress series explains.
+"""
+
+from __future__ import annotations
+
+import math
+import statistics
+from collections.abc import Sequence
+from datetime import datetime
+from itertools import combinations, pairwise
+from typing import TYPE_CHECKING
+
+from open_familyoffice.actions import basis
+from open_familyoffice.evaluation import Estimate
+from open_familyoffice.fetchers import BACKFILL
+from open_familyoffice.metrics import max_drawdown
+
+if TYPE_CHECKING:  # the harness imports this module, so its types come in only for checks
+    from open_familyoffice.harness import Market, Records, Run, Settings
+
+# The stress windows, fixed before any run: a name, and the first and last days.
+CRISES = (
+    ("LTCM and Russia", "1998-08-01", "1998-10-31"),
+    ("the financial crisis", "2008-09-01", "2009-03-31"),
+    ("the Covid crash", "2020-02-01", "2020-04-30"),
+)
+PARTICIPATION = 0.10  # the share of a day's volume an exit may take
+VOLUME_DAYS = 20  # the bars that the average daily volume spans
+
+
+def leverage(run: Run) -> dict[str, Estimate]:
+    """The run's gross and net exposure against capital.
+
+    Args:
+        run: The run, with its held weights.
+
+    Returns:
+        The largest and the mean gross exposure, Σ|w|, and the largest |net|, |Σw|.
+    """
+    gross = [sum(abs(w) for w in held.values()) for held in run.held]
+    net = [abs(sum(held.values())) for held in run.held]
+    return {"max gross exposure": Estimate(max(gross)),
+            "mean gross exposure": Estimate(statistics.fmean(gross)),
+            "max net exposure": Estimate(max(net))}  # fmt: skip
+
+
+def liquidity(run: Run, m: Market, capital: float) -> dict[str, Estimate]:
+    """Each position against the volume known when it was held, at its largest.
+
+    A position's size is its weight times the run's wealth, over the price. The average
+    daily volume is the mean over the last :data:`VOLUME_DAYS` bars up to that time.
+
+    Args:
+        run: The run, with its held weights.
+        m: The market it ran on, with its volumes.
+        capital: The run's starting capital.
+
+    Returns:
+        The largest share of the average volume, and the most days to exit at
+        :data:`PARTICIPATION`. Empty when no held ticker has volumes.
+    """
+    wealth, shares = capital, []
+    for i, held in enumerate(run.held):
+        start = m.times[i]
+        for ticker, w in held.items():
+            past = [v for t, v in m.volumes.get(ticker, {}).items() if t <= start]
+            if not past or not w:
+                continue
+            average = statistics.fmean(past[-VOLUME_DAYS:])
+            size = abs(w) * wealth / m.closes[ticker][start]
+            shares.append(size / average if average > 0 else math.inf)
+        wealth *= 1 + run.returns[i]
+    if not shares:
+        return {}
+    worst = max(shares)
+    return {"max share of daily volume": Estimate(worst),
+            "days to exit": Estimate(worst / PARTICIPATION)}  # fmt: skip
+
+
+def _co_movement(run: Run, m: Market, periods: list[int]) -> float | None:
+    """The mean pairwise correlation of the positions' contributions over some periods.
+
+    Args:
+        run: The run.
+        m: Its market.
+        periods: The periods' indices.
+
+    Returns:
+        The mean correlation, or None with fewer than 2 tickers held or 3 periods.
+    """
+    tickers = sorted({t for i in periods for t in run.held[i]})
+    if len(tickers) < 2 or len(periods) < 3:
+        return None
+    flows: dict[str, list[float]] = {t: [] for t in tickers}
+    for i in periods:
+        start, end = m.times[i], m.times[i + 1]
+        for t in tickers:
+            move = m.closes[t][end] / m.closes[t][start] - 1
+            flows[t].append(run.held[i].get(t, 0.0) * move)
+    pairs = [statistics.correlation(flows[a], flows[b]) for a, b in combinations(tickers, 2)
+             if len(set(flows[a])) > 1 and len(set(flows[b])) > 1]  # fmt: skip
+    return statistics.fmean(pairs) if pairs else None
+
+
+def crises(run: Run, m: Market) -> dict[str, Estimate]:
+    """The run in each crisis window it reaches.
+
+    Args:
+        run: The run, with its held weights.
+        m: Its market.
+
+    Returns:
+        Three numbers for each window that has a period ending in it. They are the
+        compounded return, the maximum drawdown and, where it can, the positions' mean
+        correlation.
+    """
+    out = {}
+    for name, first, last in CRISES:
+        periods = [i for i, end in enumerate(run.times) if first <= end[:10] <= last]
+        if not periods:
+            continue
+        returns = [run.returns[i] for i in periods]
+        out[f"{name}: return"] = Estimate(math.prod(1 + r for r in returns) - 1)
+        out[f"{name}: drawdown"] = Estimate(max_drawdown(returns))
+        together = _co_movement(run, m, periods)
+        if together is not None:
+            out[f"{name}: co-movement"] = Estimate(together)
+    return out
+
+
+def factor_share(returns: Sequence[float], changes: Sequence[float]) -> float:
+    """The share of the returns' variance that a stress series' changes explain: R².
+
+    Args:
+        returns: The strategy's period returns.
+        changes: The stress series' changes over the same periods.
+
+    Returns:
+        The squared correlation, from 0 to 1, or 0 when either has no spread.
+
+    Raises:
+        ValueError: The two differ in length, or there are fewer than 3 periods.
+    """
+    if len(returns) != len(changes):
+        raise ValueError("the stress series' periods differ from the strategy's")
+    if len(returns) < 3:
+        raise ValueError(f"{len(returns)} period(s): a factor share needs at least 3")
+    if len(set(returns)) < 2 or len(set(changes)) < 2:
+        return 0.0
+    return statistics.correlation(returns, changes) ** 2
+
+
+def _level_at(levels: dict[datetime, float], t: datetime) -> float:
+    """A stress series' last level known by ``t``.
+
+    Args:
+        levels: The series' level at each of its own times.
+        t: The time.
+
+    Returns:
+        The level.
+
+    Raises:
+        ValueError: The series has no level by then.
+    """
+    before = [k for k in sorted(levels) if k <= t]
+    if not before:
+        raise ValueError(f"the stress series has no level by {t.isoformat()}")
+    return levels[before[-1]]
+
+
+def factor_changes(levels: dict[datetime, float], times: Sequence[datetime]) -> list[float]:
+    """A stress series' change over each period, from its last level known at each end.
+
+    A series with no level by the run's first time stops it with a ValueError.
+
+    Args:
+        levels: The series' level at each of its own times.
+        times: The run's times, from the first start to the last end.
+
+    Returns:
+        One change per period: the level known at its end less the level known at its start.
+    """
+    return [_level_at(levels, end) - _level_at(levels, start) for start, end in pairwise(times)]
+
+
+def report(run: Run, m: Market, records: Records, at: datetime,
+           settings: Settings) -> dict[str, Estimate]:  # fmt: skip
+    """The stress and liquidity report on the run (#219), as metrics with no error.
+
+    Args:
+        run: The strategy's run.
+        m: Its market.
+        records: Each series' stored lines, the stress series' among them.
+        at: When the evaluation is made.
+        settings: The capital and the stress series.
+
+    Returns:
+        Leverage, size against volume, the crisis windows and, with a stress series, the
+        share of the variance it explains.
+    """
+    out = {**leverage(run), **liquidity(run, m, settings.capital), **crises(run, m)}
+    if settings.factor is not None:
+        bars = basis(records[settings.factor], at, BACKFILL.get(settings.factor.dataset))
+        levels = {datetime.fromisoformat(b.time): b.values.get("value", b.values.get("Close"))
+                  for b in bars}  # fmt: skip
+        known = {t: v for t, v in levels.items() if v is not None}
+        out["stress factor share"] = Estimate(
+            factor_share(run.returns, factor_changes(known, m.times))
+        )
+    return out

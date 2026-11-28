@@ -494,3 +494,13 @@ def test_the_market_reads_back_filled_highs_and_lows_for_its_spreads():
     assert market({"AAA": lines}, AT, {"AAA": timedelta(days=1)}).spreads["AAA"]
     with pytest.raises(ValueError, match="0 shared time"):
         market({"AAA": lines}, AT)  # no delay: unseen until the pull
+
+
+def test_two_biased_datasets_are_both_named():
+    reg, s = _registry(["AAA", "BBB"], survivorship="biased")
+    other = replace(reg.datasets["prices"], id="more")
+    reg.datasets["more"] = other
+    reg.tickers["BBB"] = replace(reg.tickers["BBB"], sources=(Source("more", "BBB"),))
+    records = {Source("prices", "AAA"): _walk(30, seed=1), Source("more", "BBB"): _walk(30, seed=2)}
+    e = evaluate(reg, records, s, lambda _d, _n: {"AAA": 0.5, "BBB": 0.5}, AT, Settings(FREE))
+    assert "it reads more, prices, which drop delisted assets" in e.checks[-2].reason

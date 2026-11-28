@@ -111,3 +111,5 @@ _.equity  # unused variable (open_familyoffice/tearsheet.py)
 # The haircut (#94): the harness (#87) and the verdict (#12) will call them.
 _.haircut  # unused function (open_familyoffice/haircut.py)
 _.hurdle  # unused function (open_familyoffice/haircut.py)
+# The stress report (#219).
+_.factor  # unused variable (open_familyoffice/harness.py)

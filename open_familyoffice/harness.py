@@ -19,8 +19,9 @@ import math
 import operator
 import statistics
 from collections.abc import Callable, Mapping, Sequence
-from dataclasses import dataclass, replace
+from dataclasses import dataclass, field, replace
 from datetime import datetime, timedelta
+from itertools import pairwise
 from typing import Any
 
 from open_familyoffice.actions import basis, consistent
@@ -32,6 +33,7 @@ from open_familyoffice.metrics import min_track_record, moments, sharpe_ratio
 from open_familyoffice.spreads import lagged, monthly
 from open_familyoffice.store import Bar
 from open_familyoffice.strategies import Data, Targets, checked
+from open_familyoffice.stress import report
 from open_familyoffice.tax import after_tax
 from open_familyoffice.units import Registry, Source, Strategy
 from open_familyoffice.verdict import Case, judge
@@ -54,6 +56,7 @@ class Run:
         costs: The total cost, in currency.
         trades: Every fill, in currency, for the tax.
         short: Whether it ever held a short position, which puts the tax out of scope.
+        held: The weights held over each period (#219).
     """
 
     times: tuple[str, ...]
@@ -62,6 +65,7 @@ class Run:
     costs: float
     trades: tuple[Trade, ...]
     short: bool
+    held: tuple[dict[str, float], ...] = ()
 
 
 @dataclass(frozen=True)
@@ -73,12 +77,14 @@ class Market:
         closes: Each ticker's close at each of those times.
         dividends: Each ticker's dividends that went ex in each period, by its end time.
         spreads: Each ticker's estimated proportional spread, by month ("YYYY-MM").
+        volumes: Each ticker's traded volume at each time it has one (#219).
     """
 
     times: list[datetime]
     closes: dict[str, dict[datetime, float]]
     dividends: dict[str, dict[datetime, float]]
     spreads: dict[str, dict[str, float]]
+    volumes: dict[str, dict[datetime, float]] = field(default_factory=dict)
 
 
 def market(tickers: Mapping[str, Sequence[dict[str, Any]]], end: datetime,
@@ -98,17 +104,20 @@ def market(tickers: Mapping[str, Sequence[dict[str, Any]]], end: datetime,
     """
     if not tickers:
         raise ValueError("a run needs at least one ticker")
-    closes, dividends, spreads = {}, {}, {}
+    closes, dividends, spreads, volumes = {}, {}, {}, {}
     for ticker, records in tickers.items():
         delay = (delays or {}).get(ticker)
         bars = consistent(records, end, delay)
         closes[ticker] = {b.time: b.close for b in bars if b.close is not None and b.close > 0}
         dividends[ticker] = {b.time: b.dividend for b in bars if b.dividend}
-        spreads[ticker] = lagged(monthly(basis(records, end, delay)))
+        shown = basis(records, end, delay)
+        spreads[ticker] = lagged(monthly(shown))
+        volumes[ticker] = {datetime.fromisoformat(b.time): b.values["Volume"]
+                           for b in shown if "Volume" in b.values}  # fmt: skip
     times = sorted(set.intersection(*(set(c) for c in closes.values())))
     if len(times) < 2:
         raise ValueError(f"{len(times)} shared time(s): a run needs at least 2")
-    return Market(times, closes, dividends, spreads)
+    return Market(times, closes, dividends, spreads, volumes)
 
 
 def _period(m: Market, ticker: str, start: datetime, end: datetime) -> float:
@@ -140,9 +149,9 @@ def simulate(m: Market, policy: Policy, model: CostModel, capital: float) -> Run
         The run.
     """
     weights: dict[str, float] = {}
-    returns, trades, turnovers = [], [], []
+    returns, trades, turnovers, held = [], [], [], []
     costs, short = 0.0, False
-    for start, end in zip(m.times, m.times[1:], strict=False):
+    for start, end in pairwise(m.times):
         target = policy(start, dict(weights))
         short = short or any(w < 0 for w in target.values())
         # Trade from the drifted weights to the targets, and charge each fill.
@@ -165,10 +174,11 @@ def simulate(m: Market, policy: Policy, model: CostModel, capital: float) -> Run
         gross = sum(w * moves[t] for t, w in target.items())
         after = (capital - cost) * (1 + gross)
         returns.append(after / capital - 1)
+        held.append(dict(target))
         weights = {t: w * (1 + moves[t]) / (1 + gross) for t, w in target.items()}
         costs, capital = costs + cost, after
     return Run(tuple(t.isoformat() for t in m.times[1:]), tuple(returns),
-               statistics.fmean(turnovers), costs, tuple(trades), short)  # fmt: skip
+               statistics.fmean(turnovers), costs, tuple(trades), short, tuple(held))  # fmt: skip
 
 
 def benchmark_runs(m: Market, tickers: Sequence[str], model: CostModel,
@@ -353,6 +363,8 @@ class Settings:
         capital: The starting capital, in the venue's currency.
         seed: StepM's random seed.
         feed: What the strategy may see at a time. Only a test of the oracle changes it.
+        factor: A stress series among the records, such as FRED's BAA10Y, whose changes
+            the stress report tests the returns against (#219). None skips that part.
     """
 
     venue: CostModel
@@ -360,6 +372,7 @@ class Settings:
     capital: float = CAPITAL
     seed: int = 0
     feed: Feed = basis
+    factor: Source | None = None
 
 
 def evaluate(registry: Registry, records: Records, strategy: Strategy, targets: Targets,
@@ -402,7 +415,8 @@ def evaluate(registry: Registry, records: Records, strategy: Strategy, targets: 
                 seed=settings.seed, lags=min(5, len(run.returns) - 1),
                 block=min(5, len(run.returns)))  # fmt: skip
     series = tuple((run.times[i], run.returns[i], held.returns[i]) for i in range(len(run.times)))
-    return _report(replace(judge(case), series=series), run, registry, strategy, settings)
+    extra = report(run, m, records, at, settings)
+    return _report(replace(judge(case), series=series), run, registry, strategy, settings, extra)
 
 
 def _excess(run: Run, benchmark: Run, settings: Settings) -> float:
@@ -429,7 +443,7 @@ def _excess(run: Run, benchmark: Run, settings: Settings) -> float:
 
 
 def _report(e: Evaluation, run: Run, registry: Registry, strategy: Strategy,
-            settings: Settings) -> Evaluation:  # fmt: skip
+            settings: Settings, extra: dict[str, Estimate]) -> Evaluation:  # fmt: skip
     """The verdict's record, with the harness's own metrics and checks added.
 
     Args:
@@ -438,12 +452,13 @@ def _report(e: Evaluation, run: Run, registry: Registry, strategy: Strategy,
         registry: The registry.
         strategy: The strategy.
         settings: The settings.
+        extra: More metrics to add, such as the stress report's.
 
     Returns:
         The record. The added checks don't change the verdict.
     """
     metrics = {**e.metrics, "turnover": Estimate(run.turnover),
-               "costs": Estimate(run.costs / settings.capital)}  # fmt: skip
+               "costs": Estimate(run.costs / settings.capital), **extra}  # fmt: skip
     sr = sharpe_ratio(run.returns)
     if sr is not None and sr > 0:
         skew, kurt = moments(run.returns)
