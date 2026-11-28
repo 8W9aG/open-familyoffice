@@ -80,7 +80,8 @@ def _fred(symbol: str, frequency: str, transform: str = "log") -> Member:
     Returns:
         The member.
     """
-    return Member(Source("fred", symbol), frequency, transform)
+    # GRAPHS calls this at import, before mutmut switches a mutant on. A test checks GRAPHS.
+    return Member(Source("fred", symbol), frequency, transform)  # pragma: no mutate
 
 
 def _yahoo(symbol: str, transform: str = "log") -> Member:
@@ -93,7 +94,8 @@ def _yahoo(symbol: str, transform: str = "log") -> Member:
     Returns:
         The member.
     """
-    return Member(Source("yahoo-finance", symbol), "daily", transform)
+    # GRAPHS calls this at import, before mutmut switches a mutant on. A test checks GRAPHS.
+    return Member(Source("yahoo-finance", symbol), "daily", transform)  # pragma: no mutate
 
 
 # The 33 members of the panel in the maintainer's post (docs/literature/economic-causality.md).
@@ -296,7 +298,8 @@ def build(store: Store, graph: Graph, as_of: datetime) -> Built:
         except ValueError as e:
             skipped.append(f"{a.key} -> {b.key}: {e}")
     qs = bh([e.p for e in edges]) if edges else []
-    return Built([replace(e, q=q) for e, q in zip(edges, qs, strict=True)], skipped)
+    pairs = zip(edges, qs, strict=True)  # pragma: no mutate, equivalent: bh keeps the length
+    return Built([replace(e, q=q) for e, q in pairs], skipped)
 
 
 def save(store: Store, graph: Graph, as_of: datetime, agent: str = "") -> Built:

@@ -339,3 +339,30 @@ def test_the_graph_command_builds_as_of_now_by_default(tmp_path, monkeypatch):
     assert as_of is None  # an empty graph keeps no line, but the build ran as of now
     stamp = datetime.fromisoformat(result.output.split(" as of ")[1].split(": ")[0])
     assert before <= stamp <= datetime.now(UTC)
+
+
+def test_two_vintages_public_at_once_keep_the_order_they_were_written(tmp_path):
+    store, src = Store(tmp_path), Source("fred", "X")
+    at = _ts(2025, 3, 1)
+    store.record(src, [Bar("2025-01-01T00:00:00+00:00", {"value": 2.0, KNOWN: at})],
+                 datetime(2025, 3, 2, tzinfo=UTC))  # fmt: skip
+    store.record(src, [Bar("2025-01-01T00:00:00+00:00", {"value": 1.0, KNOWN: at})],
+                 datetime(2025, 3, 3, tzinfo=UTC))  # fmt: skip
+    found = events(store, Member(src, "daily"), AS_OF)
+    assert [v for _, _, v in found] == [2.0, 1.0]  # the later line is read last, so it wins
+
+
+def test_the_last_date_read_is_the_day_before_the_build(tmp_path, monkeypatch):
+    store = Store(tmp_path)
+    s = _walks(store)
+    seen = []
+    real = graphs.grid
+
+    def spy(frequency, first, last):
+        seen.append(last)
+        return real(frequency, first, last)
+
+    monkeypatch.setattr(graphs, "grid", spy)
+    build(store, Graph("g", (Member(s["A"], "daily"), Member(s["B"], "daily"))),
+          datetime(2026, 1, 1, 15, tzinfo=UTC))  # fmt: skip
+    assert set(seen) == {date(2025, 12, 31)}

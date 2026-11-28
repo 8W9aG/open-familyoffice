@@ -194,7 +194,8 @@ class Ledger(Store):
         for i, chosen in enumerate(choices, start=start + 1):
             trial = Trial(number=i, family=family, strategy=strategy, at=at,
                           choices=dict(chosen), agent=agent)  # fmt: skip
-            (folder / f"{i}.json").write_text("[]", encoding="utf-8")
+            path = folder / f"{i}.json"
+            path.write_text("[]", encoding="utf-8")  # pragma: no mutate, equivalent: it is ASCII
             self._append(Path(TRIALS) / f"{family}.jsonl", trial.__dict__)
             out.append(trial)
         return out
