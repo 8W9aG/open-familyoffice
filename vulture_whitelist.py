@@ -104,3 +104,6 @@ _.as_of  # unused method (open_familyoffice/store.py): the harness (#87) reads a
 # The harness (#87): the CLI's evaluate command calls it.
 _.evaluate_command  # unused function (open_familyoffice/cli.py)
 _.saw_future  # unused attribute (open_familyoffice/harness.py)
+# The calibration paper (#5): fields that asdict() writes and the SVG renderer reads.
+_.experiment  # unused variable (scripts/calibrate_evaluator.py): written to results.jsonl
+_.motion  # unused attribute (scripts/paper_figures.py): Figure.render reads it
