@@ -24,7 +24,7 @@ from pathlib import Path
 from typing import Any, cast
 from urllib.parse import quote
 
-from open_familyoffice.evaluation import Evaluation
+from open_familyoffice.evaluation import KINDS, Evaluation
 from open_familyoffice.units import Source
 
 OBSERVATIONS = "observations"  # the folder of each series' values
@@ -274,7 +274,13 @@ class Store:
 
         Returns:
             The records of its ledger.
+
+        Raises:
+            ValueError: ``kind`` is not one of :data:`evaluation.KINDS`. A wrong name would
+                read nothing, or, on a file system that ignores case, the right file.
         """
+        if kind not in KINDS:
+            raise ValueError(f"no ledgers of kind {kind!r}: one of {', '.join(KINDS)}")
         return self._lines(Path(LEDGERS) / kind / f"{unit}.jsonl")
 
     def _state(self) -> dict[str, dict[str, str]]:
