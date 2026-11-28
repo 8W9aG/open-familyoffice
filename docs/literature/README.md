@@ -108,6 +108,12 @@ The statuses:
 | [A Taxonomy of Anomalies and Their Trading Costs](trading-costs-anomalies.md) (Novy-Marx & Velikov, 2016) | planned | Effective spreads cut most anomalies with over 50% monthly turnover to nothing, and a buy/hold spread cuts costs by 42%. The cost model (#9) needs a spread per stock, which #255 adds. |
 | [An Empirical Evaluation of Tax-Loss-Harvesting Alpha](tax-loss-harvesting.md) (Chaudhuri, Burnham & Lo, 2020) | planned | Harvesting losses added about 1.10% a year after tax on the 500 largest US stocks. It was 0.85% with the wash-sale rule, and 0.57% to 2.29% by period. An after-tax result (#87) must use a benchmark taxed the same way. |
 
+## Bonds, FX and commodities
+
+| Page | Status | Why |
+| --- | --- | --- |
+| [Carry](carry.md) (Koijen, Moskowitz, Pedersen & Vrugt, 2018) | planned | Carry, the return if prices stay unchanged, predicts returns in bonds, currencies, commodities and equity futures. A global carry factor had a Sharpe ratio of 1.10 before costs. No costs are charged, and its weights use the whole sample. It sets how the harness rolls futures (#221, #133). |
+
 ## Market power
 
 | Page | Status | Why |
