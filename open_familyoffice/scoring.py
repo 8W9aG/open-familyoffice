@@ -19,6 +19,8 @@ import math
 from collections.abc import Sequence
 from dataclasses import dataclass
 
+from open_familyoffice.metrics import long_run_variance
+
 # How far the probabilities of a forecast may sum from 1: about 1e-9. It is a power of 2,
 # so that a sum at exactly the tolerance is exact in floating point, and can be tested.
 TOLERANCE = 2.0**-30
@@ -228,13 +230,7 @@ def compare(
     pairs = zip(scores, reference, strict=True)  # pragma: no mutate, equivalent: same lengths
     d = [s - r for s, r in pairs]
     mean = sum(d) / n
-    dev = [v - mean for v in d]
-    # The long-run variance: the variance of d, plus each autocovariance up to ``lags``.
-    # Bartlett weights fall to 0 at lags + 1, which keeps the sum from going negative.
-    variance = sum(v * v for v in dev) / n
-    for k in range(1, lags + 1):  # pragma: no mutate, equivalent: lag lags + 1 has weight 0
-        weight = 1 - k / (lags + 1)
-        variance += 2 * weight * sum(dev[t] * dev[t - k] for t in range(k, n)) / n
+    variance = long_run_variance(d, lags)
     if variance <= 0:
         raise ValueError("the differences are constant: no error to test against")
     # The mean of n differences has 1/n of their long-run variance.

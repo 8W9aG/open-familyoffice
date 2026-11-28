@@ -23,6 +23,7 @@ import statistics
 from collections.abc import Callable, Sequence
 from statistics import NormalDist
 
+from open_familyoffice.bootstrap import circular
 from open_familyoffice.evaluation import Estimate
 
 EULER = 0.5772156649015329  # the Euler–Mascheroni constant, in DSR's expected maximum
@@ -323,6 +324,34 @@ def capital_efficiency(pnl: Sequence[float], margin: Sequence[float]) -> float:
     return statistics.fmean(pnl) / mean_margin
 
 
+def long_run_variance(values: Sequence[float], lags: int) -> float:
+    """The Newey–West (Bartlett) long-run variance of ``values``.
+
+    It is the variance plus 2·Σₖ (1 − k/(lags + 1))·γₖ over the autocovariances γₖ up to
+    ``lags``. The mean of n values has 1/n of it as its variance. The weights fall to 0 at
+    lags + 1, which keeps the sum from going negative.
+
+    Args:
+        values: The series, in time order.
+        lags: The autocovariance lags, from 0 to len(values) − 1.
+
+    Returns:
+        The long-run variance, with divisor n.
+
+    Examples:
+        >>> round(long_run_variance([1.0, 2.0, 2.0, 1.0, 3.0], 1), 4)
+        0.312
+    """
+    n = len(values)
+    mean = statistics.fmean(values)
+    dev = [v - mean for v in values]
+    variance = sum(v * v for v in dev) / n
+    for k in range(1, lags + 1):  # pragma: no mutate, equivalent: lag lags + 1 has weight 0
+        weight = 1 - k / (lags + 1)
+        variance += 2 * weight * sum(dev[t] * dev[t - k] for t in range(k, n)) / n
+    return variance
+
+
 def bootstrap_se(
     statistic: Callable[[list[int]], float], n: int, block: int, reps: int = 1000, seed: int = 0
 ) -> float:
@@ -350,14 +379,7 @@ def bootstrap_se(
             f"n {n}, block {block} and reps {reps}: need n ≥ 2, 1 ≤ block ≤ n, reps ≥ 2"
         )
     rng = random.Random(seed)
-    draws = []
-    for _ in range(reps):
-        idx: list[int] = []
-        while len(idx) < n:
-            start = rng.randrange(n)
-            idx.extend((start + k) % n for k in range(block))
-        draws.append(statistic(idx[:n]))
-    return statistics.stdev(draws)
+    return statistics.stdev(statistic(circular(n, block, rng)) for _ in range(reps))
 
 
 def bootstrapped(
