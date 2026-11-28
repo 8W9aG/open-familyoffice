@@ -22,12 +22,12 @@ from __future__ import annotations
 
 import json
 import math
-import statistics
 from collections.abc import Sequence
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from pathlib import Path
 
+from open_familyoffice.metrics import sharpe_ratio
 from open_familyoffice.store import Store
 from open_familyoffice.units import ID
 
@@ -118,25 +118,6 @@ def _series(returns: Sequence[tuple[str, float]]) -> list[tuple[str, float]]:
     return out
 
 
-def sharpe(values: Sequence[float]) -> float | None:
-    """The per-period Sharpe ratio of ``values``: their mean over their standard deviation.
-
-    Args:
-        values: The returns.
-
-    Returns:
-        The ratio, or None with fewer than 2 returns or none that differ.
-
-    Examples:
-        >>> sharpe([0.01, 0.03]), sharpe([0.01]), sharpe([0.02, 0.02])
-        (1.4142135623730951, None, None)
-    """
-    if len(values) < 2:
-        return None
-    sd = statistics.stdev(values)
-    return None if sd == 0 else statistics.fmean(values) / sd
-
-
 class Ledger(Store):
     """The trial ledger, kept in the store's root beside the paper-trading ledgers."""
 
@@ -178,7 +159,7 @@ class Ledger(Store):
             choices=dict(choices or {}),
             agent=agent,
             planted=planted,
-            sharpe=sharpe([r for _, r in series]),
+            sharpe=sharpe_ratio([r for _, r in series]),
             returns=len(series),
         )
         path = self.root / TRIALS / family / f"{trial.number}.json"
