@@ -1,21 +1,25 @@
 """A stock's effective spread, estimated from its daily high, low and close (#255).
 
 The cost model (#9) takes a fill's spread from the data's quotes, and daily stock data has
-none. So this module estimates the spread with Abdi & Ranaldo's (2017) "CHL" estimator. The
+none. So this module estimates the spread with Abdi and Ranaldo's (2017) "CHL" estimator. The
 source is their working paper (Swiss Institute of Banking and Finance, WP 2016/04, April 2017).
 
 Let c be the close log-price and η the mid-range, the mean of the high and low log-prices.
 Then each pair of days gives ŝₜ = √max{4(cₜ − ηₜ)(cₜ − ηₜ₊₁), 0} (their Eq. 11). The estimate
 is proportional to the price. So the quoted spread that :meth:`CostModel.charge` takes is the
-mid times the estimate:
+mid times the estimate.
 
->>> from open_familyoffice.costs import VENUES
->>> round(VENUES["ibkr-us-stocks"].charge(100.0, 10, spread=100.0 * 0.004), 2)
-3.0
+Each month's estimate is lagged by a month before a strategy can use it (:func:`lagged`). A
+stock with no estimate takes its nearest neighbour's (:func:`fill`), as Novy-Marx and Velikov
+(2016) do.
 
-The fee is USD 1 and half the spread is USD 2 on 10 shares. Each month's estimate is lagged by
-a month before a strategy can use it (:func:`lagged`). A stock with no estimate takes its
-nearest neighbour's (:func:`fill`), as Novy-Marx & Velikov (2016) do.
+Examples:
+    A fill of 10 shares at a mid of USD 100, with an estimate of 0.4%. The fee is USD 1, and
+    half the spread is USD 2.
+
+    >>> from open_familyoffice.costs import VENUES
+    >>> round(VENUES["ibkr-us-stocks"].charge(100.0, 10, spread=100.0 * 0.004), 2)
+    3.0
 """
 
 from __future__ import annotations
