@@ -439,16 +439,17 @@ def dividend_bars(rows: list[dict[str, str]], start: str | None) -> list[Bar]:
 
 
 def fomc(symbol: str, horizon: str, last: str | None) -> list[Bar]:
-    """Pull one FOMC series of the macro calendar from the Fed's calendar page (#570).
+    """Pull one FOMC series of the macro calendar from the Fed's pages (#570, #576).
 
-    Every pull reads the whole page, which lists each meeting from 2021 to the year ahead.
+    Every pull reads each year's historical page from 1936 to 2020, then the calendar page
+    (:func:`fomc.fetch`). The calendar page lists each meeting from 2021 to the year ahead.
     The store keeps only what is new.
 
     Args:
         symbol: ``fomc.statement`` or ``fomc.minutes``. The prefix leaves room for the
             calendar's release dates (#577).
         horizon: Unused: an event has no horizon.
-        last: Unused: every pull reads the whole page.
+        last: Unused: every pull reads every page.
 
     Returns:
         The series' events (:func:`fomc.bars`).
@@ -456,17 +457,13 @@ def fomc(symbol: str, horizon: str, last: str | None) -> list[Bar]:
     Raises:
         ValueError: The symbol isn't ``fomc.`` and one of ``fomc.SERIES``.
     """
-    del horizon, last  # an event has no horizon, and every pull reads the whole page
+    del horizon, last  # an event has no horizon, and every pull reads every page
     source, _, series = symbol.partition(".")
     if source != "fomc" or series not in calendar.SERIES:
         raise ValueError(
             f"{symbol!r} is not one of " + ", ".join(f"fomc.{s}" for s in calendar.SERIES)
         )
-    headers = {"User-Agent": "open-familyoffice"}  # a generic client name, with no contact
-    request = urllib.request.Request(calendar.URL, headers=headers)  # noqa: S310 (a fixed https URL)
-    with urllib.request.urlopen(request, timeout=60) as response:  # noqa: S310 (a fixed https URL)
-        page = response.read().decode("utf-8")
-    return calendar.bars(calendar.meetings(page), series)
+    return calendar.bars(calendar.fetch(), series)
 
 
 Fetcher = Callable[[str, str, str | None], list[Bar]]

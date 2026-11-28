@@ -1,8 +1,14 @@
-"""The FOMC's meetings, from the Federal Reserve's calendar page, as point-in-time events (#570).
+"""The FOMC's meetings, from the Federal Reserve's pages, as point-in-time events (#570, #576).
 
-The calendar page (:data:`URL`) lists each meeting from 2021 to the year ahead. A meeting has
-its days, a mark for a Summary of Economic Projections, and the release of its minutes.
-:func:`meetings` parses the page, and :func:`bars` gives the events of one series.
+The calendar page (:data:`URL`) lists each meeting from 2021 to the year ahead. A page for
+each year from 1936 to 2020 (:data:`HISTORY`) lists that year's meetings and calls. A
+meeting has its days, a mark for a Summary of Economic Projections, and the release of its
+minutes. :func:`meetings` and :func:`history` parse the pages. :func:`fetch` reads them
+all, and :func:`bars` gives the events of one series.
+
+The FOMC has announced its decision on the day only since 4 February 1994
+(:data:`FIRST_ANNOUNCED`). Its statement came at about 14:15 ET to 2012, and at 14:00 since
+2013 (:func:`statement_time`). An earlier meeting's statement bar has ``statement`` 0.
 
 A scheduled meeting is known from the start of its year. The Fed publishes a year's
 schedule months before, usually the summer before, but the page doesn't record the day. So
@@ -14,6 +20,7 @@ from __future__ import annotations
 
 import html
 import re
+import urllib.request
 from dataclasses import dataclass
 from datetime import UTC, date, datetime, time, timedelta
 from zoneinfo import ZoneInfo
@@ -21,8 +28,12 @@ from zoneinfo import ZoneInfo
 from open_familyoffice.store import KNOWN, Bar
 
 URL = "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm"
+HISTORY = "https://www.federalreserve.gov/monetarypolicy/fomchistorical{year}.htm"
+YEARS = range(1936, 2021)  # the years of the historical pages, before the calendar page's
 ET = ZoneInfo("America/New_York")
 STATEMENT = time(14, 0)  # the statement's time, in ET, since 2013
+EARLY = time(14, 15)  # the statement's time, in ET, from 1994 to 2012
+FIRST_ANNOUNCED = date(1994, 2, 4)  # the first decision that the FOMC announced on the day
 SERIES = ("statement", "minutes")  # the symbols of the dataset's FOMC series
 MONTHS = {m: n for n, m in enumerate(("January", "February", "March", "April", "May", "June",
           "July", "August", "September", "October", "November", "December"), 1)}  # fmt: skip
@@ -31,6 +42,14 @@ _MEETING = re.compile(r'fomc-meeting__month[^>]*>(.*?)</div>\s*'
                       r'<div class="fomc-meeting__date[^>]*>(.*?)</div>(.*?)'
                       r'(?=fomc-meeting__month|\d{4} FOMC Meetings|\Z)', re.S)  # fmt: skip
 _RELEASED = re.compile(r"\(Released ([A-Z][a-z]+) (\d{1,2}), (\d{4})\)")
+# A historical panel's minutes. Its statement can have a "(Released <date>)" of its own.
+_MINUTES = re.compile(r"Minutes \(Released ([A-Z][a-z]+) (\d{1,2}), (\d{4})\)")
+_HEADING = re.compile(r"<h5[^>]*>(.*?)</h5>", re.S)  # a historical page's event headings
+# A historical heading. It has a month, maybe a second month, and a first day. Then it can
+# have a last day with its month, and more days. Then it has its kind and its year.
+_TITLE = re.compile(r"^([A-Z][a-z]+)(?:/([A-Z][a-z]+))? (\d{1,2})"
+                    r"(?:\s*-\s*(?:([A-Z][a-z]+) )?(\d{1,2}))?((?:,(?: and)? \d{1,2})*)"
+                    r"(.*?) - (\d{4})$")  # fmt: skip
 
 
 @dataclass(frozen=True)
@@ -43,6 +62,8 @@ class Meeting:
         scheduled: False for a notation vote or a meeting the page marks unscheduled.
         projections: Whether it has a Summary of Economic Projections.
         minutes: The day its minutes came out, or None before then.
+        announced: The time of its statement in ET, or None: an unscheduled event, whose
+            time the pages don't give, or a meeting before :data:`FIRST_ANNOUNCED`.
     """
 
     first: date
@@ -50,6 +71,7 @@ class Meeting:
     scheduled: bool
     projections: bool
     minutes: date | None
+    announced: time | None = None
 
 
 def _text(fragment: str) -> str:
@@ -111,7 +133,126 @@ def _meeting(year: int, month: str, days: str, rest: str) -> Meeting:
     if released:
         minutes = date(int(released.group(3)), MONTHS[released.group(1)], int(released.group(2)))
     unscheduled = "notation vote" in days or "unscheduled" in days.lower()
-    return Meeting(first, last, not unscheduled, "*" in days, minutes)
+    announced = None if unscheduled else statement_time(last)
+    return Meeting(first, last, not unscheduled, "*" in days, minutes, announced)
+
+
+def _month(name: str) -> int:
+    """A month's number from its name, or from its first three letters, such as "Feb".
+
+    Args:
+        name: The name.
+
+    Returns:
+        The month, from 1 to 12.
+
+    Raises:
+        ValueError: The name is no month's.
+    """
+    for full, number in MONTHS.items():
+        if len(name) >= 3 and full.startswith(name):
+            return number
+    raise ValueError(f"no month is called {name!r}")
+
+
+def statement_time(last: date) -> time | None:
+    """When a scheduled meeting's statement came out, in ET, by the era of its last day.
+
+    Args:
+        last: The meeting's last day.
+
+    Returns:
+        None before :data:`FIRST_ANNOUNCED`, :data:`EARLY` to 2012, else :data:`STATEMENT`.
+    """
+    if last < FIRST_ANNOUNCED:
+        return None
+    return EARLY if last.year <= 2012 else STATEMENT
+
+
+def history(page: str) -> list[Meeting]:
+    """The meetings, calls and notation votes on one year's historical page, in its order.
+
+    Only a plain "Meeting" is scheduled. A cancelled meeting is left out. A panel gives the
+    minutes' release as "Minutes (Released <date>)", and projections as "SEP". A call's
+    minutes that came out with a meeting's ("See end of minutes of ...") have no date here,
+    and that meeting's release holds them.
+
+    Args:
+        page: The page's HTML (:data:`HISTORY`).
+
+    Returns:
+        The meetings. :func:`_events` raises ValueError when a heading can't be read.
+    """
+    found = []
+    parts = _HEADING.split(page)  # the text before the first heading, then heading and panel
+    pairs = zip(parts[1::2], parts[2::2], strict=True)  # pragma: no mutate, equivalent: one group
+    for heading, panel in pairs:
+        found += _events(_text(heading), _text(panel))
+    return found
+
+
+def _events(title: str, text: str) -> list[Meeting]:
+    """The events of one heading on a historical page, with its panel.
+
+    Args:
+        title: The heading, such as "April/May 30-1 Meeting - 2013". It can name several
+            days, such as "October 21, 22, and 23 Conference Calls - 1987".
+        text: Its panel, as text.
+
+    Returns:
+        One event, or one for each day of a heading that lists several calls. None for a
+        cancelled meeting.
+
+    Raises:
+        ValueError: The heading can't be read.
+    """
+    match = _TITLE.match(title)
+    if match is None:
+        raise ValueError(f"can't read the heading {title!r}")
+    month, across, day, other, end, more, kind, year = match.groups()
+    if "(cancelled)" in kind:
+        return []
+    released = _MINUTES.search(text)
+    minutes = None
+    if released:
+        when = released.groups()
+        minutes = date(int(when[2]), _month(when[0]), int(when[1]))
+    scheduled = kind.strip() == "Meeting"
+    projections = re.search(r"\bSEP\b", text) is not None
+    first = date(int(year), _month(month), int(day))
+    last = date(int(year), _month(other or across or month), int(end or day))
+    days = [(first, last)] + [(d, d) for d in
+            (first.replace(day=int(n)) for n in re.findall(r"\d+", more))]  # fmt: skip
+    return [Meeting(a, b, scheduled, projections, minutes,
+                    statement_time(b) if scheduled else None) for a, b in days]  # fmt: skip
+
+
+def _read(url: str) -> str:
+    """One of the Fed's pages, as text.
+
+    Args:
+        url: The page.
+
+    Returns:
+        Its HTML.
+    """
+    # A generic client name, with no contact.
+    headers = {
+        "User-Agent": "open-familyoffice"
+    }  # pragma: no mutate, equivalent: urllib normalises case
+    request = urllib.request.Request(url, headers=headers)  # noqa: S310 (a fixed https URL)
+    with urllib.request.urlopen(request, timeout=60) as response:  # noqa: S310 (a fixed https URL)
+        return str(response.read().decode("utf-8"))
+
+
+def fetch() -> list[Meeting]:
+    """Every meeting, from each year's historical page and then the calendar page.
+
+    Returns:
+        The meetings from 1936 to the year ahead.
+    """
+    found = [m for year in YEARS for m in history(_read(HISTORY.format(year=year)))]
+    return found + meetings(_read(URL))
 
 
 def _et(day: date, at: time) -> datetime:
@@ -139,6 +280,18 @@ def _utc(moment: datetime) -> str:
     return moment.astimezone(UTC).isoformat()
 
 
+def _after(day: date) -> float:
+    """The start of the day after a day, in New York, as a POSIX time.
+
+    Args:
+        day: The day.
+
+    Returns:
+        The time.
+    """
+    return _et(day + timedelta(days=1), time(0)).timestamp()
+
+
 def bars(found: list[Meeting], series: str) -> list[Bar]:
     """One series' events as bars, each with its fields and when it was known.
 
@@ -148,22 +301,30 @@ def bars(found: list[Meeting], series: str) -> list[Bar]:
 
     Returns:
         The bars, in time order. A statement has ``scheduled`` and ``projections``, 1 or 0,
-        and a release of minutes has ``released``, 1.
+        and a release of minutes has ``released``, 1. A statement also has ``statement``: 0
+        before :data:`FIRST_ANNOUNCED`, when no decision was announced on the day. Each day
+        of release is one bar, however many meetings' minutes it holds.
 
     Raises:
         ValueError: The series isn't one of :data:`SERIES`.
     """
     if series not in SERIES:
         raise ValueError(f"unknown series {series!r}: one of {', '.join(SERIES)}")
+    if series == "minutes":
+        # One release can hold several meetings' minutes, as on 9 October 2007. It is known
+        # from the day after the last of them.
+        last: dict[date, date] = {}
+        for m in found:
+            if m.minutes is not None:
+                last[m.minutes] = max(last.get(m.minutes, m.last), m.last)
+        return [Bar(_utc(_et(day, STATEMENT)), {"released": 1.0, KNOWN: _after(end)})
+                for day, end in sorted(last.items())]  # fmt: skip
     out = []
     for m in found:
-        after = _et(m.last + timedelta(days=1), time(0)).timestamp()
-        if series == "minutes":
-            if m.minutes is not None:
-                out.append(Bar(_utc(_et(m.minutes, STATEMENT)), {"released": 1.0, KNOWN: after}))
-            continue
-        at = _et(m.last, STATEMENT if m.scheduled else time(0))
+        after = _after(m.last)
+        at = _et(m.last, m.announced or time(0))
         known = _et(date(m.last.year, 1, 1), time(0)).timestamp() if m.scheduled else after
-        fields = {"scheduled": float(m.scheduled), "projections": float(m.projections)}
+        fields = {"scheduled": float(m.scheduled), "projections": float(m.projections),
+                  "statement": float(m.last >= FIRST_ANNOUNCED)}  # fmt: skip
         out.append(Bar(_utc(at), fields | {KNOWN: known}))
     return sorted(out, key=lambda b: b.time)
