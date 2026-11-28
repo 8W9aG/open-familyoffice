@@ -46,8 +46,8 @@ def case(rows, bench, selected, **kw):
     return v.Case(**(base | kw))
 
 
-def test_the_rule_is_version_1_with_the_maintainers_levels():
-    assert v.PROTOCOL_VERSION == 1
+def test_the_rule_is_version_2_with_the_maintainers_levels():
+    assert v.PROTOCOL_VERSION == 2  # StepM on alpha (#324)
     assert (v.DSR_LEVEL, v.FWER) == (0.95, 0.10)
     default = v.Case("strategies", "x", "a", "b", "c", [[0.0]], 0, 0.0, [0.0], 0.0, True)
     assert (default.uses_model, default.block, default.lags, default.seed) == (False, 5, 5, 0)
@@ -88,7 +88,7 @@ def test_a_candidate_needs_stepm_and_a_positive_excess_to_paper_trade():
     paper = v.judge(case(rows, bench, best))
     assert (
         paper.checks[2].reason
-        == "StepM at a family-wise error of 10% rejects it against the benchmark"
+        == "StepM on alpha at a family-wise error of 10% rejects it against zero"
     )
 
 
@@ -98,7 +98,7 @@ def test_stepm_must_reject_the_selected_trial(monkeypatch):
     seen = {}
 
     def fake(r, b, alpha, block, lags, *, reps, seed):
-        seen.update(alpha=alpha, block=block, lags=lags, reps=reps, seed=seed)
+        seen.update(rows=r, b=b, alpha=alpha, block=block, lags=lags, reps=reps, seed=seed)
         return [0]  # another trial
 
     monkeypatch.setattr(v, "stepm", fake)
@@ -106,9 +106,33 @@ def test_stepm_must_reject_the_selected_trial(monkeypatch):
     assert result.verdict == "candidate"
     assert (
         result.checks[2].reason
-        == "StepM at a family-wise error of 10% does not reject it against the benchmark"
+        == "StepM on alpha at a family-wise error of 10% does not reject it against zero"
     )
+    assert seen.pop("rows") == v.alphas(rows, bench) and seen.pop("b") == [0.0] * T
     assert seen == {"alpha": 0.10, "block": 3, "lags": 2, "reps": 200, "seed": 7}
+
+
+def test_alphas_take_out_each_trials_share_of_the_benchmark():
+    """A trial that holds 1.5 times the benchmark plus a constant has that constant as alpha."""
+    bench = [0.01, -0.02, 0.03, 0.0]
+    rows = [[1.5 * b + 0.001 for b in bench], list(bench)]
+    levered, same = v.alphas(rows, bench)
+    assert levered == pytest.approx([0.001] * 4) and same == pytest.approx([0.0] * 4)
+    assert v.alphas([[0.01, 0.03, -0.02]], [0.01, 0.01, 0.01]) == [[0.01, 0.03, -0.02]]
+    with pytest.raises(ValueError, match="trial 1 has 2 times and the benchmark 4"):
+        v.alphas([bench, [0.01, 0.02]], bench)
+
+
+def test_holding_more_of_the_benchmark_is_not_an_edge():
+    """Version 1 picked a trial for holding more of a rising benchmark. Version 2 doesn't."""
+    rng = random.Random(3)
+    bench = [rng.gauss(0.002, 0.01) for _ in range(T)]
+    levered = [1.5 * b + rng.gauss(0, 0.001) for b in bench]
+    edge = [b + 0.003 + rng.gauss(0, 0.001) for b in bench]
+    rows = [levered, edge]
+    assert not v._beats(case(rows, bench, 0))
+    assert v._beats(case(rows, bench, 1))
+    assert not v._beats(case([list(bench), edge], bench, 0))  # the benchmark itself
 
 
 def test_the_metrics_are_reported_with_pbo_and_its_spread(pbo_calls):

@@ -1,9 +1,11 @@
 """Calibrate the verdict on synthetic strategies with a known edge or none (#5, RQ1).
 
 Each replicate builds a synthetic market and a family of trials. It selects the trial with
-the best Sharpe ratio, and judges it with the verdict (``open_familyoffice.verdict``,
-``PROTOCOL_VERSION`` 1). Where no trial has an edge, the rates of "candidate" and "paper
-trade" are the evaluator's false-positive rates. Where one has, they measure its power.
+the best Sharpe ratio, and judges it with the verdict (``open_familyoffice.verdict``). Each
+row records the rule's ``PROTOCOL_VERSION``. The paper's results are for version 1, and
+version 2 runs StepM on each trial's alpha (#324). Where no trial has an edge, the rates of
+"candidate" and "paper trade" are the evaluator's false-positive rates. Where one has, they
+measure its power.
 
 The world:
 
@@ -34,7 +36,7 @@ from open_familyoffice.metrics import dsr, psr, sharpe_ratio
 from open_familyoffice.overfitting import pbo
 from open_familyoffice.selection import stepm
 from open_familyoffice.sharpe_test import bootstrap_test
-from open_familyoffice.verdict import DSR_LEVEL, FWER, PROTOCOL_VERSION, Case, judge
+from open_familyoffice.verdict import DSR_LEVEL, FWER, PROTOCOL_VERSION, Case, alphas, judge
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "papers" / "evaluator-calibration" / "results.jsonl"
@@ -191,14 +193,11 @@ def _extras(cell: Cell, rows: list[list[float]], bench: list[float], best: int,
         return found
     if cell.experiment == "alpha":
         # Each trial's alpha series against the benchmark, r − β̂·b, tested against zero.
-        var_b = statistics.pvariance(bench)
-        alphas = []
-        for row in rows:
-            beta = statistics.covariance(row, bench) * (len(row) - 1) / len(row) / var_b
-            alphas.append([r - beta * b for r, b in zip(row, bench, strict=True)])
-        chosen = best in stepm(alphas, [0.0] * len(bench), FWER, BLOCK, LAGS, reps=REPS,
+        # The rule uses the same alphas since version 2 (#324).
+        series = alphas(rows, bench)
+        chosen = best in stepm(series, [0.0] * len(bench), FWER, BLOCK, LAGS, reps=REPS,
                                seed=number)  # fmt: skip
-        return {"alpha_paper": candidate and chosen and statistics.fmean(alphas[best]) > 0}
+        return {"alpha_paper": candidate and chosen and statistics.fmean(series[best]) > 0}
     return {}
 
 
