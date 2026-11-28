@@ -50,3 +50,8 @@ _.cvar  # unused function (open_familyoffice/metrics.py)
 _.capital_efficiency  # unused function (open_familyoffice/metrics.py)
 _.bootstrapped  # unused function (open_familyoffice/metrics.py)
 _.min_track_record  # unused function (open_familyoffice/metrics.py)
+# The splitters (#10): the harness (#87) will call them.
+_.purged_kfold  # unused function (open_familyoffice/splits.py)
+_.walk_forward  # unused function (open_familyoffice/splits.py)
+_.cpcv  # unused function (open_familyoffice/splits.py)
+_.cpcv_paths  # unused function (open_familyoffice/splits.py)
