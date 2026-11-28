@@ -512,3 +512,17 @@ def test_the_first_date_is_the_utc_date_of_the_first_value(tmp_path, monkeypatch
     finally:
         monkeypatch.undo()
         time.tzset()
+
+
+def test_the_earliest_vintage_wins_whatever_order_it_was_written_in(tmp_path):
+    store, src = Store(tmp_path), Source("fred", "X")
+    jan = "2025-01-01T00:00:00+00:00"
+    store.record(src, [Bar(jan, {"value": 2.0, KNOWN: _ts(2025, 3, 1)})],
+                 datetime(2025, 3, 2, tzinfo=UTC))  # fmt: skip
+    store.record(src, [Bar(jan, {"value": 1.0, KNOWN: _ts(2025, 2, 1)})],
+                 datetime(2025, 3, 3, tzinfo=UTC))  # fmt: skip
+    assert [v for _, _, v in events(store, Member(src, "monthly"), AS_OF)] == [1.0]
+
+
+def test_a_member_with_no_values_has_no_changes():
+    assert changes([], [date(2026, 1, 1), date(2026, 1, 2)], "diff") == [None, None]

@@ -190,19 +190,22 @@ def events(store: Store, member: Member, as_of: datetime) -> list[tuple[float, s
         order. It is read at the end of its own day or period (:func:`_end`).
     """
     records = store.records(member.source)
-    delay = BACKFILL.get(member.source.dataset)
-    known = known_times(records, delay)
-    cutoff = as_of.timestamp()
-    first: dict[str, tuple[float, float]] = {}
-    if any(KNOWN in line["values"] for _, line in known):
-        for at, line in known:
+    if any(KNOWN in line["values"] for line in records):  # FRED's vintages
+        cutoff, earliest = as_of.timestamp(), dict[str, tuple[float, float]]()
+        for at, line in known_times(records):
             time, value = line["time"], line["values"].get("value")
-            if value is not None and at <= cutoff and (time not in first or at < first[time][0]):
-                first[time] = (at, float(value))
+            if (
+                value is not None
+                and at <= cutoff
+                and (time not in earliest or at < earliest[time][0])
+            ):
+                earliest[time] = (at, float(value))
+        values = {t: v for t, (_at, v) in earliest.items()}
     else:
-        first = {b.time: (0.0, float(b.values["Close"]))
-                 for b in basis(records, as_of, delay) if "Close" in b.values}  # fmt: skip
-    return sorted((_end(t, member.frequency), t, v) for t, (_at, v) in first.items())
+        delay = BACKFILL.get(member.source.dataset)
+        values = {b.time: float(b.values["Close"])
+                  for b in basis(records, as_of, delay) if "Close" in b.values}  # fmt: skip
+    return sorted((_end(t, member.frequency), t, v) for t, v in values.items())
 
 
 def changes(found: Sequence[tuple[float, str, float]], dates: Sequence[date],
@@ -237,7 +240,8 @@ def changes(found: Sequence[tuple[float, str, float]], dates: Sequence[date],
         while ahead is not None and ahead[0] <= moment:
             _at, time, value = ahead
             values[time] = value
-            top = time if top is None or time > top else top
+            # Each time is read once, so ">" and ">=" agree.
+            top = time if top is None or time > top else top  # pragma: no mutate
             ahead = next(pending, None)
         if top is None or before is None:
             out.append(None)
