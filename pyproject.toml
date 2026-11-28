@@ -17,6 +17,9 @@ dependencies = [
     # moves this pin when the template moves to a new release.
     "labinacan[r2,pii]==0.1.8",
     "yfinance==1.8.0",
+    # Fitted time-series models and their diagnostics (#315), behind the guards of
+    # open_familyoffice/econometrics.py.
+    "statsmodels==0.15.0",
 ]
 
 [project.urls]
