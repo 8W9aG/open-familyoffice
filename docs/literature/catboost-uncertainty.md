@@ -46,7 +46,7 @@ For classification, the virtual ensembles' AUC was 67 to 93, against 74 to 99 fo
 
 **Use true ensembles, not virtual ones.** A forecast that sizes down when its inputs are unfamiliar needs knowledge uncertainty that works. For regression, which is what a return forecast is, the paper's evidence favours ten independent models over `virtual_ensembles_predict`. Ten models cost ten times as much to train, and the evidence says that is the price.
 
-**Test it on the project's own shift first.** Before a strategy trusts the signal, it should be tested on a planted shift in the synthetic markets of RQ1 (#5) and on a held-out crisis, such as the windows in `stress.py` (#219). The test asks whether the AUC is clearly above 50 there. The paper's test, rows from another dataset, is too easy to stand in for that.
+**Test it on the project's own shift first.** Before a strategy trusts the signal, test it on a planted shift in the synthetic markets of RQ1 (#5). Test it on a held-out crisis too, such as the windows in `stress.py` (#219). The test asks whether the AUC is clearly above 50 there. The paper's test, rows from another dataset, is too easy to stand in for that.
 
 **Conformal intervals don't need the assumption.** Conformal prediction gives coverage without a model of the uncertainty (#130, `docs/literature/conformal-prediction.md`). It doesn't separate the two kinds of uncertainty, but it doesn't need correlated members to be independent either.
 
