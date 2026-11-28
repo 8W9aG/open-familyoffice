@@ -120,3 +120,5 @@ _.evaluate_portfolio_command  # unused function (open_familyoffice/cli.py): clic
 # CVaR with its error, for the verdict to report (#321).
 _.cvar_estimate  # unused function (open_familyoffice/metrics.py)
 _.dsr_trials  # unused function (open_familyoffice/independence.py): for the DSR (#325)
+# The inverse-volatility benchmark (#332).
+_.vol_window  # unused variable (open_familyoffice/harness.py)

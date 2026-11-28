@@ -208,7 +208,8 @@ def report(run: Run, m: Market, records: Records, at: datetime,
 
     Returns:
         Exposure, size against volume, the crisis windows and, with a stress series, the
-        share of the variance it explains.
+        share of the variance it explains. With 2 or more tickers, the excess over the
+        inverse-volatility benchmark too.
     """
     out = {**leverage(run), **liquidity(run, m, settings.capital), **crises(run, m)}
     if settings.factor is not None:
@@ -219,4 +220,25 @@ def report(run: Run, m: Market, records: Records, at: datetime,
         out["stress factor share"] = Estimate(
             factor_share(run.returns, factor_changes(known, m.times))
         )
-    return out
+    return out | _inverse_volatility(run, m, settings)
+
+
+def _inverse_volatility(run: Run, m: Market, settings: Settings) -> dict[str, Estimate]:
+    """The run's excess over the inverse-volatility benchmark, reported but not judged (#332).
+
+    Args:
+        run: The strategy's or the portfolio's run.
+        m: Its market.
+        settings: The cost model, the capital, the tax regime and σ's window.
+
+    Returns:
+        The mean excess after costs and tax, for 2 or more tickers. Empty for one.
+    """
+    from open_familyoffice.harness import _excess, inverse_volatility, simulate  # a cycle
+
+    tickers = sorted(m.closes)
+    if len(tickers) < 2:
+        return {}
+    policy = inverse_volatility(tickers, m, settings.vol_window)
+    held = simulate(m, policy, settings.venue, settings.capital)
+    return {"excess over inverse volatility": Estimate(_excess(run, held, settings))}

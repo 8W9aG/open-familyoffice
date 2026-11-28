@@ -3,8 +3,10 @@
 import math
 import random
 import re
+import statistics
 from dataclasses import replace
 from datetime import UTC, date, datetime, timedelta
+from itertools import pairwise
 
 import pytest
 from click.testing import CliRunner
@@ -13,7 +15,6 @@ from open_familyoffice import cli, verdict
 from open_familyoffice.actions import known_at
 from open_familyoffice.costs import CHECKED, VENUES, CostModel
 from open_familyoffice.harness import (
-    Oracle,
     Run,
     Settings,
     _excess,
@@ -22,13 +23,16 @@ from open_familyoffice.harness import (
     benchmark_runs,
     buy_and_hold,
     evaluate,
+    inverse_volatility,
     market,
     one_over_n,
     simulate,
 )
 from open_familyoffice.matching import Trade
+from open_familyoffice.oracle import Oracle
 from open_familyoffice.store import Bar, Store
 from open_familyoffice.strategies import StrategyError
+from open_familyoffice.tax import after_tax
 from open_familyoffice.units import Dataset, Registry, Source, Strategy, Ticker
 
 T0 = datetime(2020, 1, 1, 21, tzinfo=UTC)
@@ -174,6 +178,7 @@ def test_the_oracle_goes_long_when_it_sees_the_future():
 
     later = Bar((T0 + timedelta(days=5)).isoformat(), {"Close": 1.0})
     data = Data(reg, {Source("prices", "AAA"): [later]})
+    assert Oracle("AAA").saw_future is False  # nothing seen before it runs
     assert oracle(data, T0) == {"AAA": 1.0} and oracle.saw_future
     assert Oracle("AAA")(Data(reg, {Source("prices", "AAA"): []}), T0) == {}
 
@@ -507,3 +512,70 @@ def test_two_biased_datasets_are_both_named():
     records = {Source("prices", "AAA"): _walk(30, seed=1), Source("more", "BBB"): _walk(30, seed=2)}
     e = evaluate(reg, records, s, lambda _d, _n: {"AAA": 0.5, "BBB": 0.5}, AT, Settings(FREE))
     assert "it reads more, prices, which drop delisted assets" in e.checks[-2].reason
+
+
+# The inverse-volatility benchmark (#332)
+
+
+def _vol_market():
+    a = [100.0, 101.0, 99.0, 102.0, 100.0, 150.0]  # calm, then a shock in the last period
+    b = [50.0, 55.0, 49.0, 56.0, 50.0, 50.0]  # far more volatile before the shock
+    return market({"A": [_line(d, {"Close": c}) for d, c in enumerate(a)],
+                   "B": [_line(d, {"Close": c}) for d, c in enumerate(b)]}, AT)  # fmt: skip
+
+
+def _sd(m, ticker, times):
+    moves = [m.closes[ticker][y] / m.closes[ticker][x] - 1 for x, y in pairwise(times)]
+    return statistics.stdev(moves)
+
+
+def test_inverse_volatility_weighs_by_past_volatility_only():
+    m = _vol_market()
+    policy = inverse_volatility(["A", "B"], m, window=60)
+    start = m.times[4]  # before the shock in A's last period
+    past = m.times[:5]
+    sd = {k: _sd(m, k, past) for k in "AB"}
+    total = 1 / sd["A"] + 1 / sd["B"]
+    assert policy(start, {}) == pytest.approx({"A": 1 / sd["A"] / total, "B": 1 / sd["B"] / total})
+    assert policy(start, {})["A"] > 0.8  # the calm ticker gets most of the weight
+
+
+def test_inverse_volatility_starts_equal_and_shares_among_flat_tickers():
+    m = _vol_market()
+    policy = inverse_volatility(["A", "B"], m, window=60)
+    assert policy(m.times[0], {}) == {"A": 0.5, "B": 0.5}  # no past return yet
+    assert policy(m.times[1], {}) == {"A": 0.5, "B": 0.5}  # one past return
+    flat = market({"A": [_line(d, {"Close": 100.0}) for d in range(4)],
+                   "B": [_line(d, {"Close": c}) for d, c in enumerate([10.0, 11.0, 10.0, 12.0])]},
+                  AT)  # fmt: skip
+    assert inverse_volatility(["A", "B"], flat, 60)(flat.times[3], {}) == {"A": 1.0}
+
+
+def test_inverse_volatility_reads_only_its_window():
+    m = _vol_market()
+    short = inverse_volatility(["A", "B"], m, window=2)(m.times[4], {})
+    last = m.times[2:5]  # two periods
+    sd = {k: _sd(m, k, last) for k in "AB"}
+    total = 1 / sd["A"] + 1 / sd["B"]
+    assert short == pytest.approx({"A": 1 / sd["A"] / total, "B": 1 / sd["B"] / total})
+
+
+def test_the_evaluation_reports_the_inverse_volatility_excess_without_judging_it():
+    reg, s = _registry(["AAA", "BBB"])
+    records = {Source("prices", t): _walk(60, seed=i) for i, t in enumerate(["AAA", "BBB"])}
+    e = evaluate(reg, records, s, lambda _d, _n: {"AAA": 0.5, "BBB": 0.5}, AT, Settings(FREE))
+    assert "excess over inverse volatility" in e.metrics
+    # The verdict's excess is still the smaller of buy-and-hold's and 1/N's.
+    one = evaluate(reg, {Source("prices", "AAA"): _walk(60, seed=0)},
+                   replace(s, tickers=("AAA",)), _hold, AT, Settings(FREE))  # fmt: skip
+    assert "excess over inverse volatility" not in one.metrics
+
+
+def test_tax_adds_each_tax_year_once_in_order():
+    trades = (Trade("A", date(2021, 5, 1), 100, 100.0), Trade("A", date(2021, 5, 3), -50, 300.0),
+              Trade("A", date(2022, 6, 1), -50, 400.0))  # fmt: skip
+    run = Run(("a",), (0.0,), 0.0, 0.0, trades, False)
+    first = after_tax("uk", trades, [], date(2021, 5, 1))
+    second = after_tax("uk", trades, [], date(2022, 6, 1), carried=first.carried)
+    assert _tax(run, "uk") == pytest.approx(first.tax + second.tax)
+    assert first.tax > 0 and second.tax > 0
