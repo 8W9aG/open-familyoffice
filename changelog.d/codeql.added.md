@@ -1,0 +1,1 @@
+- **A CodeQL workflow** (`.github/workflows/codeql.yml`). It analyses the Python code and the workflows on each push to `main`, each week, and by hand before each release.
