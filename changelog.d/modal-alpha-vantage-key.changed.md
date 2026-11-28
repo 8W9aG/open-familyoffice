@@ -1,0 +1,1 @@
+- **The Modal deploy passes on `ALPHA_VANTAGE_API_KEY`** (#274). The `modal` workflow now writes it into the Modal secret beside `FRED_API_KEY`, from the repository secret of the same name. So the hourly tick can pull Alpha Vantage's dividends.
