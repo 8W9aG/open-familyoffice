@@ -1,86 +1,97 @@
 {
  "model": "sentence-transformers/all-MiniLM-L6-v2",
- "layout": "umap seed 4577",
- "compactness": 0.9162,
+ "layout": "umap seed 2",
+ "compactness": 0.9167,
  "regions": [
   {
    "number": 1,
-   "name": "Evaluation: Sharpe inference and overfitting",
-   "x": 0.3387,
-   "y": 0.7996,
-   "size": 53,
+   "name": "Market power",
+   "x": 0.1884,
+   "y": 0.7395,
+   "size": 57,
    "touches": {
-    "2": 30,
-    "3": 41,
-    "5": 21
+    "2": 14,
+    "3": 17
    }
   },
   {
    "number": 2,
-   "name": "Market power",
-   "x": 0.1628,
-   "y": 0.2204,
-   "size": 53,
+   "name": "Evaluation: Sharpe inference and overfitting",
+   "x": 0.5492,
+   "y": 0.2125,
+   "size": 31,
    "touches": {
-    "1": 30,
-    "3": 6
+    "1": 14,
+    "3": 35,
+    "4": 59,
+    "5": 2,
+    "6": 3
    }
   },
   {
    "number": 3,
    "name": "Bonds, FX and commodities",
-   "x": 0.5473,
-   "y": 0.5558,
-   "size": 29,
+   "x": 0.5854,
+   "y": 0.418,
+   "size": 26,
    "touches": {
-    "1": 41,
-    "2": 6,
-    "4": 10,
-    "5": 3
+    "1": 17,
+    "2": 35,
+    "5": 15
    }
   },
   {
    "number": 4,
    "name": "Forecasts, calibration and scoring",
-   "x": 0.885,
-   "y": 0.5971,
-   "size": 18,
+   "x": 0.5377,
+   "y": 0.042,
+   "size": 22,
    "touches": {
-    "3": 10,
-    "5": 10,
-    "6": 13
+    "2": 59
    }
   },
   {
    "number": 5,
-   "name": "Data sources and point-in-time data",
-   "x": 0.7555,
-   "y": 0.8612,
-   "size": 18,
+   "name": "Causality and the dependency graph",
+   "x": 0.7897,
+   "y": 0.5148,
+   "size": 21,
    "touches": {
-    "1": 21,
-    "3": 3,
-    "4": 10
+    "2": 2,
+    "3": 15,
+    "6": 6,
+    "7": 9
    }
   },
   {
    "number": 6,
+   "name": "Data sources and point-in-time data",
+   "x": 0.918,
+   "y": 0.216,
+   "size": 15,
+   "touches": {
+    "2": 3,
+    "5": 6
+   }
+  },
+  {
+   "number": 7,
    "name": "Event-driven strategies",
-   "x": 0.8498,
-   "y": 0.4117,
+   "x": 0.9781,
+   "y": 0.5726,
    "size": 8,
    "touches": {
-    "4": 13
+    "5": 9
    }
   }
  ],
  "reviews": [
   {
    "name": "a-mind-at-play",
-   "x": 0.082,
-   "y": 0.8457,
+   "x": 0.3702,
+   "y": 0.0325,
    "sha256": "86dd69d108aa0282a24e59486b53f4512079125c4a8bd72b399c686880948d7a",
-   "region": 1,
+   "region": 4,
    "neighbours": [
     "kelly-criterion",
     "kelly-parameter-uncertainty",
@@ -89,8 +100,8 @@
   },
   {
    "name": "advanced-futures-trading-strategies",
-   "x": 0.3838,
-   "y": 0.6288,
+   "x": 0.4858,
+   "y": 0.3648,
    "sha256": "dd23f3cf94c71014c013f0d66b8a990c7254b352db2a0ae00543451286c4b162",
    "region": 3,
    "neighbours": [
@@ -101,10 +112,10 @@
   },
   {
    "name": "advances-in-financial-ml",
-   "x": 0.5618,
-   "y": 0.7653,
+   "x": 0.6716,
+   "y": 0.2229,
    "sha256": "732ee2437eff7f9a9e3dc9cc92a511a619e2640f5cbab330b34a462aad3a5a0a",
-   "region": 1,
+   "region": 2,
    "neighbours": [
     "probability-of-backtest-overfitting",
     "backtest-overfitting-ml-era",
@@ -113,10 +124,10 @@
   },
   {
    "name": "all-that-glitters",
-   "x": 0.5049,
-   "y": 0.759,
+   "x": 0.6346,
+   "y": 0.2542,
    "sha256": "90eb8923823a4fcf4e025a58f32925fcdd964b6851366ce143be3794194a1b3f",
-   "region": 1,
+   "region": 2,
    "neighbours": [
     "backtest-overfitting-ml-era",
     "advances-in-financial-ml",
@@ -125,10 +136,10 @@
   },
   {
    "name": "alpha-vantage",
-   "x": 0.8686,
-   "y": 0.4201,
+   "x": 0.9674,
+   "y": 0.572,
    "sha256": "d4dfa628069481cd53ae2554e9a7d3e178273a58a4c8e65f2fcd0a5741d0ff85",
-   "region": 6,
+   "region": 7,
    "neighbours": [
     "finnhub",
     "unusual-whales",
@@ -136,23 +147,11 @@
    ]
   },
   {
-   "name": "antifragile",
-   "x": 0.0193,
-   "y": 0.4681,
-   "sha256": "1f64fd06c994bcaf39f30506216801b5ce06df0245293757a05a4463ffb8ddff",
-   "region": 2,
-   "neighbours": [
-    "thinking-fast-and-slow",
-    "event-studies",
-    "omega-ratio"
-   ]
-  },
-  {
    "name": "backtest-overfitting-ml-era",
-   "x": 0.5548,
-   "y": 0.7163,
+   "x": 0.6764,
+   "y": 0.2953,
    "sha256": "7b794b477bc7d8c5cd5bb91224059254f0b72c865a46a161c666f8d6e399e9c3",
-   "region": 1,
+   "region": 2,
    "neighbours": [
     "advances-in-financial-ml",
     "all-that-glitters",
@@ -161,10 +160,10 @@
   },
   {
    "name": "backtesting-haircut-sharpe",
-   "x": 0.4749,
-   "y": 0.9458,
+   "x": 0.7049,
+   "y": 0.0668,
    "sha256": "a3b38be5254677c9e7b88e2a79e94d01f623d3d50ca33081a59d8ee2db3cebc1",
-   "region": 1,
+   "region": 4,
    "neighbours": [
     "how-to-use-the-sharpe-ratio",
     "deflated-sharpe-ratio",
@@ -173,10 +172,10 @@
   },
   {
    "name": "beating-the-bookies",
-   "x": 0.084,
-   "y": 0.7677,
+   "x": 0.3062,
+   "y": 0.0941,
    "sha256": "f787d1f23391f988824c5fdabe76c7937baa763b2eb6d7a4bd611e09a2d5fab9",
-   "region": 1,
+   "region": 4,
    "neighbours": [
     "football-betting-efficiency",
     "sports-betting-strategies",
@@ -185,10 +184,10 @@
   },
   {
    "name": "best-practices-in-data-cleaning",
-   "x": 0.4527,
-   "y": 0.7732,
+   "x": 0.6168,
+   "y": 0.2306,
    "sha256": "58b6c4f57a769990112201ed72a389a015277fedc2200be062a7b9bef4addab2",
-   "region": 1,
+   "region": 2,
    "neighbours": [
     "nonstandard-errors",
     "all-that-glitters",
@@ -197,10 +196,10 @@
   },
   {
    "name": "biopharmcatalyst",
-   "x": 0.8298,
-   "y": 0.4467,
+   "x": 0.9764,
+   "y": 0.5335,
    "sha256": "c9af44478fcdd4f57673cfa0dfc14a14bdc4c8d2f0a8fa35c77fb9141eaac733",
-   "region": 6,
+   "region": 7,
    "neighbours": [
     "forking-paths",
     "scikit-survival",
@@ -209,10 +208,10 @@
   },
   {
    "name": "calibration-sports-betting",
-   "x": 0.0988,
-   "y": 0.7722,
+   "x": 0.3383,
+   "y": 0.1249,
    "sha256": "45e6daf098cee2ad9991a3341f8bd7134b53d54df6758d9c2e17b2938a72a742",
-   "region": 1,
+   "region": 2,
    "neighbours": [
     "sports-betting-strategies",
     "football-betting-efficiency",
@@ -221,8 +220,8 @@
   },
   {
    "name": "carry",
-   "x": 0.4054,
-   "y": 0.5772,
+   "x": 0.4864,
+   "y": 0.3836,
    "sha256": "01ca4f7321f1f3864ed2a83a001bf2f52698da028b43dac8627bcf46055aecc9",
    "region": 3,
    "neighbours": [
@@ -233,8 +232,8 @@
   },
   {
    "name": "catboost-uncertainty",
-   "x": 0.6622,
-   "y": 0.7362,
+   "x": 0.7352,
+   "y": 0.3048,
    "sha256": "6a9fa5e4a1983ef2b131b10e2b0ace4868df26e0633e7f6562328f8593c9a58d",
    "region": 3,
    "neighbours": [
@@ -245,10 +244,10 @@
   },
   {
    "name": "chip-war",
-   "x": 0.3324,
-   "y": 0.46,
+   "x": 0.3604,
+   "y": 0.5451,
    "sha256": "dd62ed1de6ef3ef0db5840999d6ef53e69a58d0ba4f686447a9ca13754312167",
-   "region": 3,
+   "region": 1,
    "neighbours": [
     "chokepoint-capitalism",
     "laws-of-trading",
@@ -257,10 +256,10 @@
   },
   {
    "name": "chokepoint-capitalism",
-   "x": 0.3278,
-   "y": 0.4116,
+   "x": 0.3572,
+   "y": 0.5732,
    "sha256": "befb43f94df3ad274e29fd9fe499e459a09c9bf24c622d2ebfcbe3dbb91d885f",
-   "region": 2,
+   "region": 1,
    "neighbours": [
     "chip-war",
     "kalshi-makers-takers",
@@ -269,10 +268,10 @@
   },
   {
    "name": "confidence-likelihood-probability",
-   "x": 0.4077,
-   "y": 0.964,
+   "x": 0.6411,
+   "y": 0.0378,
    "sha256": "5dacf3436c50fd88db1bb72db77ed51b4e83e3fcb907ff11d054d9c28ac1d10f",
-   "region": 1,
+   "region": 4,
    "neighbours": [
     "deflated-sharpe-ratio",
     "omega-ratio",
@@ -281,10 +280,10 @@
   },
   {
    "name": "conformal-prediction",
-   "x": 0.2557,
-   "y": 0.8404,
+   "x": 0.4047,
+   "y": 0.0974,
    "sha256": "197f4a030d1d7cbb9f18632c01b4ea49bdb2de42b666fe2f29b4711707c4a8f0",
-   "region": 1,
+   "region": 4,
    "neighbours": [
     "proper-scoring-rules",
     "statsmodels",
@@ -293,8 +292,8 @@
   },
   {
    "name": "corporate-bond-transaction-costs",
-   "x": 0.5003,
-   "y": 0.5744,
+   "x": 0.5499,
+   "y": 0.4007,
    "sha256": "cff88db7032cc55768f4305b73ca1b7fb03ff93bfcd4345a28474ef53e55b171",
    "region": 3,
    "neighbours": [
@@ -305,10 +304,10 @@
   },
   {
    "name": "crowd-wisdom-calibration",
-   "x": 0.2373,
-   "y": 0.6837,
+   "x": 0.3982,
+   "y": 0.2555,
    "sha256": "f235bc7dd6ba6729fcaa764c4cd68ebe39085322dd62efe982ae8f8166b21f2d",
-   "region": 1,
+   "region": 2,
    "neighbours": [
     "prediction-market-calibration",
     "kalshi-makers-takers",
@@ -317,8 +316,8 @@
   },
   {
    "name": "crypto-survivorship-bias",
-   "x": 0.541,
-   "y": 0.511,
+   "x": 0.5425,
+   "y": 0.5006,
    "sha256": "5dd7df26f2614d285f675a4b066a62c701d8183b5d17266d198dc540047bbf9d",
    "region": 3,
    "neighbours": [
@@ -329,8 +328,8 @@
   },
   {
    "name": "crypto-wash-trading",
-   "x": 0.5406,
-   "y": 0.4707,
+   "x": 0.5362,
+   "y": 0.4963,
    "sha256": "0d89bc5058d5876528339b0c78fb4527c71cef3307d8765892263aa625d0b369",
    "region": 3,
    "neighbours": [
@@ -341,10 +340,10 @@
   },
   {
    "name": "cscv-accuracy",
-   "x": 0.4777,
-   "y": 0.8602,
+   "x": 0.6822,
+   "y": 0.1206,
    "sha256": "bde8bc42fd74e260b2c187f1b2c75070e830d1eb2f78932bcb93d17b3bcf1af4",
-   "region": 1,
+   "region": 2,
    "neighbours": [
     "probability-of-backtest-overfitting",
     "deflated-sharpe-ratio",
@@ -353,10 +352,10 @@
   },
   {
    "name": "darts",
-   "x": 0.7937,
-   "y": 0.7174,
+   "x": 0.8112,
+   "y": 0.3521,
    "sha256": "16dada91a5c527be9902c57e92b1d63b3ea14fa4a778b5b59a6cee7414d45316",
-   "region": 4,
+   "region": 5,
    "neighbours": [
     "quantitative-portfolio-management",
     "backtest-overfitting-ml-era",
@@ -365,10 +364,10 @@
   },
   {
    "name": "data-driven-science-engineering",
-   "x": 0.6716,
-   "y": 0.7647,
+   "x": 0.7342,
+   "y": 0.2588,
    "sha256": "3f018c5319f1c10e2b123b52361f1f6db554b99c9ca1ce15462571c501da6a17",
-   "region": 1,
+   "region": 2,
    "neighbours": [
     "machine-learning-in-asset-pricing",
     "catboost-uncertainty",
@@ -377,10 +376,10 @@
   },
   {
    "name": "deflated-sharpe-ratio",
-   "x": 0.4576,
-   "y": 0.9574,
+   "x": 0.6755,
+   "y": 0.0261,
    "sha256": "d5cf1048f39b2f45b7499af0687d791918049f95c0f2480e23dc4a9ea54b0835",
-   "region": 1,
+   "region": 4,
    "neighbours": [
     "pseudo-mathematics-backtest-overfitting",
     "sharpe-ratio-efficient-frontier",
@@ -389,10 +388,10 @@
   },
   {
    "name": "economic-causality",
-   "x": 0.829,
-   "y": 0.632,
+   "x": 0.8501,
+   "y": 0.4345,
    "sha256": "36826e5e08b852526501c340f32ced56abb8c9cf2b6971092ce1d21bcdbb3073",
-   "region": 4,
+   "region": 5,
    "neighbours": [
     "pcmci",
     "lunarcrush",
@@ -401,10 +400,10 @@
   },
   {
    "name": "emd",
-   "x": 0.8582,
-   "y": 0.805,
+   "x": 0.9418,
+   "y": 0.2986,
    "sha256": "efa25ee5f8e03ace0ebe44cf99ea8b5852b714693be419a65b724d4be0cb0f1c",
-   "region": 5,
+   "region": 6,
    "neighbours": [
     "librosa",
     "data-driven-science-engineering",
@@ -413,8 +412,8 @@
   },
   {
    "name": "event-studies",
-   "x": 0.6545,
-   "y": 0.6276,
+   "x": 0.7077,
+   "y": 0.3902,
    "sha256": "84ba68d11c756ad3b2390f4d8d28a2d9574f78d4dff69bcdad4558448c53d6d4",
    "region": 3,
    "neighbours": [
@@ -425,10 +424,10 @@
   },
   {
    "name": "event-study-cross-correlation",
-   "x": 0.5713,
-   "y": 0.9241,
+   "x": 0.7229,
+   "y": 0.1197,
    "sha256": "5e7fd1ab766e551128222aaf0b3a7e640a44d3bbafc8a972229082b2ff3a2a18",
-   "region": 5,
+   "region": 2,
    "neighbours": [
     "event-studies",
     "how-to-use-the-sharpe-ratio",
@@ -437,10 +436,10 @@
   },
   {
    "name": "evidence-based-technical-analysis",
-   "x": 0.4242,
-   "y": 0.7365,
+   "x": 0.5665,
+   "y": 0.2609,
    "sha256": "087f8cd7d927c2f02b13aed1256efc13b473903a9b9b2069fea6efbef84f54f5",
-   "region": 1,
+   "region": 2,
    "neighbours": [
     "novy-marx-multiple-signals",
     "all-that-glitters",
@@ -449,10 +448,10 @@
   },
   {
    "name": "expected-shortfall",
-   "x": 0.2545,
-   "y": 0.9295,
+   "x": 0.5423,
+   "y": 0.0312,
    "sha256": "bb81e2cd1aa4b74c833ff9d882450d81c233b9754a7ce7d77c959a72e575ba1f",
-   "region": 1,
+   "region": 4,
    "neighbours": [
     "sortino-omega-intervals",
     "sortino-price-downside-risk",
@@ -461,10 +460,10 @@
   },
   {
    "name": "false-and-missed-discoveries",
-   "x": 0.5732,
-   "y": 0.8131,
+   "x": 0.7426,
+   "y": 0.1973,
    "sha256": "572d93e403844a679cf80c402fec17d6dd555f430efcf2275e6226ae76a24012",
-   "region": 1,
+   "region": 2,
    "neighbours": [
     "stepwise-multiple-testing",
     "reality-check-and-spa",
@@ -473,10 +472,10 @@
   },
   {
    "name": "favourite-longshot-bias",
-   "x": 0.048,
-   "y": 0.8069,
+   "x": 0.3293,
+   "y": 0.081,
    "sha256": "189d7d610e1bbf3705c9973353c3aba0d9a4c7e22ead077efa583892684e62d2",
-   "region": 1,
+   "region": 4,
    "neighbours": [
     "sports-betting-strategies",
     "prediction-market-calibration",
@@ -485,10 +484,10 @@
   },
   {
    "name": "fft-price-prediction",
-   "x": 0.9697,
-   "y": 0.538,
+   "x": 0.7598,
+   "y": 0.6213,
    "sha256": "19284ed272570603f16da016ddfebc364da589ecd98398feabc220b63aab039b",
-   "region": 4,
+   "region": 5,
    "neighbours": [
     "tesla-stock-notebooks",
     "fourier-stock-volatility",
@@ -497,10 +496,10 @@
   },
   {
    "name": "finnhub",
-   "x": 0.8437,
-   "y": 0.4079,
+   "x": 0.9729,
+   "y": 0.5655,
    "sha256": "ebab0857438aadb289b207954d46c471f516606e981fa8a59e4cf1c11d232d62",
-   "region": 6,
+   "region": 7,
    "neighbours": [
     "alpha-vantage",
     "unusual-whales",
@@ -509,8 +508,8 @@
   },
   {
    "name": "fooled-by-randomness",
-   "x": 0.1641,
-   "y": 0.6692,
+   "x": 0.3291,
+   "y": 0.239,
    "sha256": "5fb2fd5dbdd0ccaa082774b909441adff298d05b63c713b43b1da7315bf0d421",
    "region": 2,
    "neighbours": [
@@ -521,10 +520,10 @@
   },
   {
    "name": "football-betting-efficiency",
-   "x": 0.1075,
-   "y": 0.7769,
+   "x": 0.3371,
+   "y": 0.1129,
    "sha256": "1d2f8d987928189382feca63331f86874f01732910f8e68f0b061a70a8371ec8",
-   "region": 1,
+   "region": 2,
    "neighbours": [
     "beating-the-bookies",
     "sports-betting-strategies",
@@ -533,10 +532,10 @@
   },
   {
    "name": "forecasting-tournament",
-   "x": 0.1679,
-   "y": 0.7695,
+   "x": 0.3571,
+   "y": 0.1589,
    "sha256": "4bdfd779f22d0e69ffecbdbdb78bcc68297f9cb7a5414e8fda03851cefa2e484",
-   "region": 1,
+   "region": 2,
    "neighbours": [
     "llm-forecaster-pitfalls",
     "prediction-market-calibration",
@@ -545,10 +544,10 @@
   },
   {
    "name": "forking-paths",
-   "x": 0.7059,
-   "y": 0.5884,
+   "x": 0.7777,
+   "y": 0.4061,
    "sha256": "e05fc071d60265b7409227a89336d31d2a45a077ade5e1c5af7e1f68a7dd8080",
-   "region": 3,
+   "region": 5,
    "neighbours": [
     "replicating-anomalies",
     "false-and-missed-discoveries",
@@ -557,10 +556,10 @@
   },
   {
    "name": "fourier-stock-volatility",
-   "x": 0.9903,
-   "y": 0.5302,
+   "x": 0.7401,
+   "y": 0.6337,
    "sha256": "3229ecf613335c347190449162b6947a806414046ef11d855e4056a83ae11ebd",
-   "region": 4,
+   "region": 5,
    "neighbours": [
     "fft-price-prediction",
     "replicating-anomalies",
@@ -569,10 +568,10 @@
   },
   {
    "name": "fred-api-point-in-time",
-   "x": 0.8269,
-   "y": 0.405,
+   "x": 0.9787,
+   "y": 0.5815,
    "sha256": "abd28a6eee41b01c8c7f9cf890bf91aa0a76d65c102f96bb4a097a6c8f068581",
-   "region": 6,
+   "region": 7,
    "neighbours": [
     "alpha-vantage",
     "unusual-whales",
@@ -581,8 +580,8 @@
   },
   {
    "name": "fx-liquidity",
-   "x": 0.4235,
-   "y": 0.4946,
+   "x": 0.4973,
+   "y": 0.4467,
    "sha256": "5bf17fc92066b8e201f8f7a29506516982c22b9bd5bb00c03a696e09103c2f55",
    "region": 3,
    "neighbours": [
@@ -593,8 +592,8 @@
   },
   {
    "name": "goldman-roll",
-   "x": 0.4398,
-   "y": 0.5659,
+   "x": 0.5103,
+   "y": 0.4107,
    "sha256": "885b139c28f3a839a1fe69875f3eff1c579833b56a359102d6ea20bf3ee404be",
    "region": 3,
    "neighbours": [
@@ -605,10 +604,10 @@
   },
   {
    "name": "good-economics-hard-times",
-   "x": 0.084,
-   "y": 0.53,
+   "x": 0.2335,
+   "y": 0.4399,
    "sha256": "39a22b1300fc5f28cbc085932f764f5a3e552293b6a07ac0b501fd9678d133de",
-   "region": 2,
+   "region": 1,
    "neighbours": [
     "nonstandard-errors",
     "thinking-fast-and-slow",
@@ -617,8 +616,8 @@
   },
   {
    "name": "hmm-vs-hsmm-regimes",
-   "x": 0.6732,
-   "y": 0.6729,
+   "x": 0.7105,
+   "y": 0.3748,
    "sha256": "8fb1de4495da811c7cb7a4e1fdb8986912142b9cc9d06fd1f5c94fa93921d72f",
    "region": 3,
    "neighbours": [
@@ -629,10 +628,10 @@
   },
   {
    "name": "hmmlearn",
-   "x": 0.8214,
-   "y": 0.8181,
+   "x": 0.9266,
+   "y": 0.2753,
    "sha256": "025e13fa74778d197809de2800e787882fd5d060274f509685586a41687c7f71",
-   "region": 5,
+   "region": 6,
    "neighbours": [
     "pymc",
     "skfolio",
@@ -641,10 +640,10 @@
   },
   {
    "name": "how-to-use-the-sharpe-ratio",
-   "x": 0.5018,
-   "y": 0.9878,
+   "x": 0.7176,
+   "y": 0.0186,
    "sha256": "08de1b0c03e844499d754dfaa42673432f03ca01ffb5313d2bd69d957841eeee",
-   "region": 1,
+   "region": 4,
    "neighbours": [
     "statistics-of-sharpe-ratios",
     "sharpe-ratio-efficient-frontier",
@@ -653,10 +652,10 @@
   },
   {
    "name": "kalshi-makers-takers",
-   "x": 0.1895,
-   "y": 0.6534,
+   "x": 0.3797,
+   "y": 0.2667,
    "sha256": "e2b9e028e46b7bbb4bd6e46d31e3e152a2772e30ffc1570de2c64fa7d5ff34be",
-   "region": 1,
+   "region": 2,
    "neighbours": [
     "crowd-wisdom-calibration",
     "prediction-market-calibration",
@@ -665,10 +664,10 @@
   },
   {
    "name": "kelly-criterion",
-   "x": 0.066,
-   "y": 0.8497,
+   "x": 0.3482,
+   "y": 0.0344,
    "sha256": "003a75bfc52a20fc22212a7903653c7d48c835687ab39d1906c4518382ed4d61",
-   "region": 1,
+   "region": 4,
    "neighbours": [
     "kelly-parameter-uncertainty",
     "sports-betting-strategies",
@@ -677,10 +676,10 @@
   },
   {
    "name": "kelly-parameter-uncertainty",
-   "x": 0.0498,
-   "y": 0.8437,
+   "x": 0.3474,
+   "y": 0.0289,
    "sha256": "7d7f5cf1bd9183a030c196e4c90e971a91b0b66378db7922600b81b641f06fb0",
-   "region": 1,
+   "region": 4,
    "neighbours": [
     "kelly-criterion",
     "sports-betting-strategies",
@@ -689,8 +688,8 @@
   },
   {
    "name": "laws-of-trading",
-   "x": 0.2748,
-   "y": 0.5625,
+   "x": 0.379,
+   "y": 0.3744,
    "sha256": "8d6560415565e9bc3238988c34ed5eb2a0f011fb043c4ddce79100346d04d9b0",
    "region": 1,
    "neighbours": [
@@ -701,10 +700,10 @@
   },
   {
    "name": "librosa",
-   "x": 0.8656,
-   "y": 0.8224,
+   "x": 0.9658,
+   "y": 0.2933,
    "sha256": "0ae9720280102124db4eb97e9a29e4c56b8f052df04544b5e48177fbdd618882",
-   "region": 5,
+   "region": 6,
    "neighbours": [
     "ta-lib",
     "emd",
@@ -713,10 +712,10 @@
   },
   {
    "name": "livetradebench",
-   "x": 0.3763,
-   "y": 0.6335,
+   "x": 0.4782,
+   "y": 0.3141,
    "sha256": "fb4ebed60977e6d374d740a6f49f2f88652fc88f27b9c6516ab6debe68fc002a",
-   "region": 3,
+   "region": 2,
    "neighbours": [
     "llm-strategy-honest-evaluation",
     "crowd-wisdom-calibration",
@@ -725,10 +724,10 @@
   },
   {
    "name": "llm-forecaster-pitfalls",
-   "x": 0.2441,
-   "y": 0.72,
+   "x": 0.4077,
+   "y": 0.2053,
    "sha256": "54e5597cd029a8b8026e7f5040e925efff3cd3e499b2a6dc59bb55968805f457",
-   "region": 1,
+   "region": 2,
    "neighbours": [
     "forecasting-tournament",
     "llm-strategy-honest-evaluation",
@@ -737,10 +736,10 @@
   },
   {
    "name": "llm-strategy-honest-evaluation",
-   "x": 0.3061,
-   "y": 0.6343,
+   "x": 0.4213,
+   "y": 0.3201,
    "sha256": "f4606426a8541788373b4122e83d63be2409bbc28b0a960202f0f3a2f778ad1c",
-   "region": 1,
+   "region": 2,
    "neighbours": [
     "pardo-evaluation-optimization",
     "quantitative-trading",
@@ -749,10 +748,10 @@
   },
   {
    "name": "lunarcrush",
-   "x": 0.7828,
-   "y": 0.5531,
+   "x": 0.8588,
+   "y": 0.5244,
    "sha256": "396aa840dab99fdbeb83774e04847970b7e71d2481b3073c7d83eee0caf65298",
-   "region": 4,
+   "region": 5,
    "neighbours": [
     "economic-causality",
     "livetradebench",
@@ -761,8 +760,8 @@
   },
   {
    "name": "machine-learning-in-asset-pricing",
-   "x": 0.6065,
-   "y": 0.6646,
+   "x": 0.6587,
+   "y": 0.3404,
    "sha256": "9e20493eef42460fa248acff1e30f4d5cca2b8671b6b754e19809875c3594faa",
    "region": 3,
    "neighbours": [
@@ -773,8 +772,8 @@
   },
   {
    "name": "man-who-solved-the-market",
-   "x": 0.2597,
-   "y": 0.6289,
+   "x": 0.3927,
+   "y": 0.3584,
    "sha256": "731f4127a9a99661a92883b1560bbd75ea24b0fb5e0eb5932658c20ee254a8e7",
    "region": 1,
    "neighbours": [
@@ -785,8 +784,8 @@
   },
   {
    "name": "mastering-bitcoin",
-   "x": 0.6762,
-   "y": 0.4607,
+   "x": 0.6628,
+   "y": 0.5164,
    "sha256": "9a7597c1553569e25743af0de6795eee0757cd89b878e6970d6731f61812ab3f",
    "region": 3,
    "neighbours": [
@@ -797,10 +796,10 @@
   },
   {
    "name": "maximum-drawdown",
-   "x": 0.1416,
-   "y": 0.8829,
+   "x": 0.4447,
+   "y": 0.0374,
    "sha256": "fa67f47fa714bf1c4e59801a9434e599b555c127ca8936819ffcc16a46824474",
-   "region": 1,
+   "region": 4,
    "neighbours": [
     "a-mind-at-play",
     "tax-loss-harvesting",
@@ -809,8 +808,8 @@
   },
   {
    "name": "merger-arbitrage-risk",
-   "x": 0.4442,
-   "y": 0.5449,
+   "x": 0.4561,
+   "y": 0.4844,
    "sha256": "87867d6a889cffedff97f95781965a9a867640eddf3a56fcf9a72c92aff2a724",
    "region": 3,
    "neighbours": [
@@ -821,10 +820,10 @@
   },
   {
    "name": "ml-for-algorithmic-trading",
-   "x": 0.749,
-   "y": 0.7712,
+   "x": 0.8115,
+   "y": 0.268,
    "sha256": "5b37ebf03e15bdeccc0e6ef0da168d6a63d03d07ccb9e988ec9041d5b4c4c738",
-   "region": 5,
+   "region": 2,
    "neighbours": [
     "skfolio",
     "advances-in-financial-ml",
@@ -833,10 +832,10 @@
   },
   {
    "name": "ml-stock-price-forecasting",
-   "x": 0.8774,
-   "y": 0.5352,
+   "x": 0.798,
+   "y": 0.5648,
    "sha256": "564d7dfef9b521ef2c23a1e2162e84457177dce4780b154f2dc7b9e73080568d",
-   "region": 4,
+   "region": 5,
    "neighbours": [
     "tesla-stock-notebooks",
     "backtest-overfitting-ml-era",
@@ -845,10 +844,10 @@
   },
   {
    "name": "multiple-testing-clustering",
-   "x": 0.469,
-   "y": 0.871,
+   "x": 0.6619,
+   "y": 0.1702,
    "sha256": "568d771ba1bb8191c56918a7bdfd37cde38db2ec0239ba59698e97fd9ad14d26",
-   "region": 1,
+   "region": 2,
    "neighbours": [
     "all-that-glitters",
     "advances-in-financial-ml",
@@ -857,8 +856,8 @@
   },
   {
    "name": "mutual-fund-incubation",
-   "x": 0.5527,
-   "y": 0.5881,
+   "x": 0.6165,
+   "y": 0.4083,
    "sha256": "7c04d57774720271a4b3839d264ae209d68c68dd99906ed6445dbf413b700b90",
    "region": 3,
    "neighbours": [
@@ -869,10 +868,10 @@
   },
   {
    "name": "noaa",
-   "x": 0.8817,
-   "y": 0.4253,
+   "x": 0.993,
+   "y": 0.5881,
    "sha256": "855906cf923ea10c3ff21c85e1400eaac2f9de97035724a3c272b981a39507b1",
-   "region": 6,
+   "region": 7,
    "neighbours": [
     "alpha-vantage",
     "opensky",
@@ -881,10 +880,10 @@
   },
   {
    "name": "nonstandard-errors",
-   "x": 0.3764,
-   "y": 0.7441,
+   "x": 0.5462,
+   "y": 0.252,
    "sha256": "c775c8ebbab4202c21d3bb7a97cb15ff348dfa4a9542c037142adc48f4eac376",
-   "region": 1,
+   "region": 2,
    "neighbours": [
     "evidence-based-technical-analysis",
     "false-and-missed-discoveries",
@@ -893,10 +892,10 @@
   },
   {
    "name": "novy-marx-multiple-signals",
-   "x": 0.4984,
-   "y": 0.7551,
+   "x": 0.5925,
+   "y": 0.2094,
    "sha256": "233309df7f70edfbb636d51d73a6fd4ac92900b50b705a1a1f4c4f7ae9895253",
-   "region": 1,
+   "region": 2,
    "neighbours": [
     "advances-in-financial-ml",
     "quantitative-trading",
@@ -905,10 +904,10 @@
   },
   {
    "name": "omega-ratio",
-   "x": 0.3326,
-   "y": 0.9582,
+   "x": 0.5759,
+   "y": 0.0266,
    "sha256": "fca9a0e7ff672836ba2c02ccb2de99bddbbe6be2e6a248aa371b6f0b12b3bebb",
-   "region": 1,
+   "region": 4,
    "neighbours": [
     "sortino-price-downside-risk",
     "sharpe-ratio-efficient-frontier",
@@ -917,10 +916,10 @@
   },
   {
    "name": "opensky",
-   "x": 0.8581,
-   "y": 0.4037,
+   "x": 0.9884,
+   "y": 0.5878,
    "sha256": "8a492650e23ba9b30356d6993499179c055e7bc29d76459769da0c47c3f2bc7a",
-   "region": 6,
+   "region": 7,
    "neighbours": [
     "alpha-vantage",
     "finnhub",
@@ -929,10 +928,10 @@
   },
   {
    "name": "optimal-versus-naive-diversification",
-   "x": 0.4919,
-   "y": 0.6625,
+   "x": 0.5851,
+   "y": 0.3273,
    "sha256": "708b54401fac1368b3749ee43032e5d2c06855f4333c63503ca78858d71f538f",
-   "region": 1,
+   "region": 3,
    "neighbours": [
     "advanced-futures-trading-strategies",
     "carry",
@@ -941,10 +940,10 @@
   },
   {
    "name": "pardo-evaluation-optimization",
-   "x": 0.39,
-   "y": 0.6711,
+   "x": 0.4729,
+   "y": 0.2993,
    "sha256": "165ab7b0e0737899f8e943b559f0d39e0c98ffc527c0f0ebd82f9f5f365cda67",
-   "region": 1,
+   "region": 2,
    "neighbours": [
     "advanced-futures-trading-strategies",
     "quantitative-portfolio-management",
@@ -953,10 +952,10 @@
   },
   {
    "name": "pcmci",
-   "x": 0.8304,
-   "y": 0.6656,
+   "x": 0.8491,
+   "y": 0.4201,
    "sha256": "977752b734299b92a1421cc5213c35a2ec86b6907527d00f61920077f9b8ecfc",
-   "region": 4,
+   "region": 5,
    "neighbours": [
     "economic-causality",
     "false-and-missed-discoveries",
@@ -965,10 +964,10 @@
   },
   {
    "name": "pearl-causality",
-   "x": 0.8101,
-   "y": 0.6471,
+   "x": 0.8203,
+   "y": 0.3953,
    "sha256": "9dd4ba5f952f25bc923015a3b8e010249705c4ce65467c2f36c2aaab8798d7e9",
-   "region": 4,
+   "region": 5,
    "neighbours": [
     "pcmci",
     "economic-causality",
@@ -977,8 +976,8 @@
   },
   {
    "name": "post-earnings-drift",
-   "x": 0.6553,
-   "y": 0.5335,
+   "x": 0.6773,
+   "y": 0.4579,
    "sha256": "c48d0bd15530c1be0170f658b52db04765c26c9d80f8496ec03f1a8f98322e82",
    "region": 3,
    "neighbours": [
@@ -989,8 +988,8 @@
   },
   {
    "name": "post-publication-decay",
-   "x": 0.5979,
-   "y": 0.5819,
+   "x": 0.6346,
+   "y": 0.3962,
    "sha256": "cecf085d561c0e00637e6561cf157c3b29a6b347b8ff909ae5de3829110bdafd",
    "region": 3,
    "neighbours": [
@@ -1001,10 +1000,10 @@
   },
   {
    "name": "prediction-market-calibration",
-   "x": 0.1521,
-   "y": 0.7299,
+   "x": 0.3577,
+   "y": 0.1777,
    "sha256": "8494e3e65ba009b0adf75e81231da869396014a0db5af560c5b8adfed707a0a7",
-   "region": 1,
+   "region": 2,
    "neighbours": [
     "crowd-wisdom-calibration",
     "favourite-longshot-bias",
@@ -1012,11 +1011,23 @@
    ]
   },
   {
+   "name": "princeton-companion",
+   "x": 0.4893,
+   "y": 0.0214,
+   "sha256": "6997ee7c6043e69c6a1c11fa2a9c914c1cb5f2400035b0b67172619053f29780",
+   "region": 4,
+   "neighbours": [
+    "maximum-drawdown",
+    "sharpe-ratio-efficient-frontier",
+    "omega-ratio"
+   ]
+  },
+  {
    "name": "probability-of-backtest-overfitting",
-   "x": 0.4928,
-   "y": 0.8166,
+   "x": 0.6697,
+   "y": 0.1456,
    "sha256": "bbb09559550ca919d31dc353caf8ad43f7d5dca70828b8b5f82c169263c76c0a",
-   "region": 1,
+   "region": 2,
    "neighbours": [
     "cscv-accuracy",
     "advances-in-financial-ml",
@@ -1025,10 +1036,10 @@
   },
   {
    "name": "proper-scoring-rules",
-   "x": 0.1648,
-   "y": 0.8067,
+   "x": 0.3596,
+   "y": 0.108,
    "sha256": "cf86f67b6600b8f7f88ca9045c32cb0b2c473addb064b386c1effe8ea4f4a168",
-   "region": 1,
+   "region": 2,
    "neighbours": [
     "forecasting-tournament",
     "football-betting-efficiency",
@@ -1037,10 +1048,10 @@
   },
   {
    "name": "pseudo-mathematics-backtest-overfitting",
-   "x": 0.4246,
-   "y": 0.9082,
+   "x": 0.6362,
+   "y": 0.0759,
    "sha256": "37c3fa3995793cb0c96fc7b74157e6442c7af9a04c6a612d84a78f233f6285ae",
-   "region": 1,
+   "region": 4,
    "neighbours": [
     "deflated-sharpe-ratio",
     "sharpe-ratio-efficient-frontier",
@@ -1049,10 +1060,10 @@
   },
   {
    "name": "pymc",
-   "x": 0.7612,
-   "y": 0.8769,
+   "x": 0.9392,
+   "y": 0.2179,
    "sha256": "564b51f9c1b5f641061b0ae86934e7a2a439d46b953eff968a60cff399a97e93",
-   "region": 5,
+   "region": 6,
    "neighbours": [
     "hmmlearn",
     "robo-advisor-python",
@@ -1061,10 +1072,10 @@
   },
   {
    "name": "pyportfolioopt",
-   "x": 0.714,
-   "y": 0.8796,
+   "x": 0.8738,
+   "y": 0.1657,
    "sha256": "152e712c77d30c790bb556a6ec180aebf8d4dc85d76dec1021c24d9eaf814789",
-   "region": 5,
+   "region": 6,
    "neighbours": [
     "skfolio",
     "robo-advisor-python",
@@ -1073,10 +1084,10 @@
   },
   {
    "name": "python-for-finance",
-   "x": 0.7123,
-   "y": 0.9027,
+   "x": 0.9049,
+   "y": 0.1318,
    "sha256": "f315bd5f4f5c658f2d2a404aeac33d45880943950a922b416f37ac7e2004713e",
-   "region": 5,
+   "region": 6,
    "neighbours": [
     "robo-advisor-python",
     "statsmodels",
@@ -1085,8 +1096,8 @@
   },
   {
    "name": "quantitative-momentum",
-   "x": 0.5658,
-   "y": 0.5195,
+   "x": 0.6079,
+   "y": 0.4679,
    "sha256": "c55704cd26737d0f5a9de1607164046fabb2c0a0b9cf5cadaf3f45108b934cb0",
    "region": 3,
    "neighbours": [
@@ -1097,10 +1108,10 @@
   },
   {
    "name": "quantitative-portfolio-management",
-   "x": 0.4496,
-   "y": 0.6866,
+   "x": 0.5265,
+   "y": 0.3335,
    "sha256": "32d84f0303f10633da85b059e25ed6167fefff41c2a18f2b345da6dda4ab443c",
-   "region": 1,
+   "region": 3,
    "neighbours": [
     "quantitative-trading",
     "backtest-overfitting-ml-era",
@@ -1109,10 +1120,10 @@
   },
   {
    "name": "quantitative-trading",
-   "x": 0.3405,
-   "y": 0.6966,
+   "x": 0.4947,
+   "y": 0.2799,
    "sha256": "f4ec42d97f80bcc4d70fe50115669fa262344ba1ecb4715d8a199b04dbd3fde2",
-   "region": 1,
+   "region": 2,
    "neighbours": [
     "quantitative-portfolio-management",
     "novy-marx-multiple-signals",
@@ -1121,10 +1132,10 @@
   },
   {
    "name": "quaternion-algebras",
-   "x": 0.2952,
-   "y": 0.2995,
+   "x": 0.3866,
+   "y": 0.7033,
    "sha256": "6bda9654a8f107a4f2a348245b9621886b8c97bd0506d98c0e3d4292b742b7d1",
-   "region": 2,
+   "region": 1,
    "neighbours": [
     "darts",
     "thinking-in-systems",
@@ -1133,10 +1144,10 @@
   },
   {
    "name": "reality-check-and-spa",
-   "x": 0.5529,
-   "y": 0.82,
+   "x": 0.7334,
+   "y": 0.2004,
    "sha256": "a1fb845dc95779c6d442f75c62357ae45d35809bdf8f4ec833e7ff3bb2e70c5d",
-   "region": 1,
+   "region": 2,
    "neighbours": [
     "stepwise-multiple-testing",
     "false-and-missed-discoveries",
@@ -1145,8 +1156,8 @@
   },
   {
    "name": "regime-modeling-gmm",
-   "x": 0.7057,
-   "y": 0.6614,
+   "x": 0.7221,
+   "y": 0.3869,
    "sha256": "ebca17a314703822fdcffab3bc32813f0180c79418de5e16f519567b1f3b62f9",
    "region": 3,
    "neighbours": [
@@ -1157,8 +1168,8 @@
   },
   {
    "name": "replicating-anomalies",
-   "x": 0.6547,
-   "y": 0.5189,
+   "x": 0.63,
+   "y": 0.4915,
    "sha256": "f816d369521e01891440d58964835c258f1cb08e4d81bd7c11abee52972d325c",
    "region": 3,
    "neighbours": [
@@ -1169,10 +1180,10 @@
   },
   {
    "name": "robo-advisor-python",
-   "x": 0.7173,
-   "y": 0.8989,
+   "x": 0.8652,
+   "y": 0.1483,
    "sha256": "a45454059993616728c1a9bdae2dea513080752574d94f1fecf03391530fc554",
-   "region": 5,
+   "region": 6,
    "neighbours": [
     "python-for-finance",
     "quantitative-portfolio-management",
@@ -1181,10 +1192,10 @@
   },
   {
    "name": "scikit-rmt",
-   "x": 0.5706,
-   "y": 0.9397,
+   "x": 0.7512,
+   "y": 0.0428,
    "sha256": "d058ae658375478e6090218328e37a06de23f8ec20aedb3ebd4c468d619ef58b",
-   "region": 5,
+   "region": 4,
    "neighbours": [
     "sharpe-ratio-efficient-frontier",
     "sharpe-ratio-difference-test",
@@ -1193,10 +1204,10 @@
   },
   {
    "name": "scikit-survival",
-   "x": 0.6608,
-   "y": 0.9023,
+   "x": 0.9153,
+   "y": 0.1221,
    "sha256": "6ba2b1c977a4385e057c57f14a6c081e9f2b2f4f3ca41fa8b9401ad52964a8c4",
-   "region": 5,
+   "region": 6,
    "neighbours": [
     "statsmodels",
     "event-studies",
@@ -1205,10 +1216,10 @@
   },
   {
    "name": "sharpe-ratio-difference-test",
-   "x": 0.4899,
-   "y": 0.9727,
+   "x": 0.731,
+   "y": 0.0642,
    "sha256": "43b8bffb1ebc4cefea5f9344e0ed75de93eae8bad6002a59685dff5d3eddb429",
-   "region": 1,
+   "region": 4,
    "neighbours": [
     "how-to-use-the-sharpe-ratio",
     "sharpe-ratio-efficient-frontier",
@@ -1217,10 +1228,10 @@
   },
   {
    "name": "sharpe-ratio-efficient-frontier",
-   "x": 0.4466,
-   "y": 1.0,
+   "x": 0.6829,
+   "y": 0.0061,
    "sha256": "ba6447bb4b71a484a1a2b053b6042ce60fa91014a07049fa97b98ca8e017a0ff",
-   "region": 1,
+   "region": 4,
    "neighbours": [
     "deflated-sharpe-ratio",
     "statistics-of-sharpe-ratios",
@@ -1229,10 +1240,10 @@
   },
   {
    "name": "skfolio",
-   "x": 0.7173,
-   "y": 0.8255,
+   "x": 0.8488,
+   "y": 0.2349,
    "sha256": "254cecda3e8528af30f8d6aacde8000a258f946e0d2fe7b0fe9d4a564caa8ff3",
-   "region": 5,
+   "region": 6,
    "neighbours": [
     "advances-in-financial-ml",
     "ml-for-algorithmic-trading",
@@ -1241,10 +1252,10 @@
   },
   {
    "name": "sortino-omega-intervals",
-   "x": 0.2814,
-   "y": 0.9502,
+   "x": 0.5422,
+   "y": 0.0,
    "sha256": "4316d65f5fa362db5080634474059a9ae671588814e4491637830363e7b9ec4b",
-   "region": 1,
+   "region": 4,
    "neighbours": [
     "omega-ratio",
     "sortino-price-downside-risk",
@@ -1253,10 +1264,10 @@
   },
   {
    "name": "sortino-price-downside-risk",
-   "x": 0.3258,
-   "y": 0.9613,
+   "x": 0.6036,
+   "y": 0.0287,
    "sha256": "4f9e574eeb70e1706639bd7a947df49b2c414b3a04c992599ce632c8ea9169b2",
-   "region": 1,
+   "region": 4,
    "neighbours": [
     "sharpe-ratio-efficient-frontier",
     "omega-ratio",
@@ -1265,10 +1276,10 @@
   },
   {
    "name": "sports-betting-strategies",
-   "x": 0.0462,
-   "y": 0.8157,
+   "x": 0.3031,
+   "y": 0.056,
    "sha256": "bb4622fe35be68ea9ecee4858e126cc4e80a7ca0438a912da9f8f0ed7ae7d043",
-   "region": 1,
+   "region": 4,
    "neighbours": [
     "kelly-criterion",
     "kelly-parameter-uncertainty",
@@ -1277,10 +1288,10 @@
   },
   {
    "name": "statistics-of-sharpe-ratios",
-   "x": 0.5038,
-   "y": 0.9925,
+   "x": 0.6829,
+   "y": 0.0152,
    "sha256": "185445b0aefa22daa36945398564beb6caaeed63ff24359909dde1480e2ac739",
-   "region": 1,
+   "region": 4,
    "neighbours": [
     "sharpe-ratio-efficient-frontier",
     "how-to-use-the-sharpe-ratio",
@@ -1289,10 +1300,10 @@
   },
   {
    "name": "statsmodels",
-   "x": 0.6504,
-   "y": 0.8923,
+   "x": 0.9142,
+   "y": 0.115,
    "sha256": "4e9c95d588139aec42341a087fe5b6efe2448e53f2831dacdba46e46df37cb13",
-   "region": 5,
+   "region": 6,
    "neighbours": [
     "python-for-finance",
     "reality-check-and-spa",
@@ -1301,10 +1312,10 @@
   },
   {
    "name": "stepwise-multiple-testing",
-   "x": 0.5784,
-   "y": 0.8282,
+   "x": 0.7532,
+   "y": 0.1793,
    "sha256": "6bb77ccc5c1ec44abeb0625325ae11470ea83a9bfc8d9965e428a99d2c405f63",
-   "region": 1,
+   "region": 2,
    "neighbours": [
     "false-and-missed-discoveries",
     "reality-check-and-spa",
@@ -1313,10 +1324,10 @@
   },
   {
    "name": "stochastic-processes-calculus",
-   "x": 0.9189,
-   "y": 0.5748,
+   "x": 0.7793,
+   "y": 0.5404,
    "sha256": "bb7c937beade3635c93ae61908c334bece85b8bab31df534bfc037f6081bab71",
-   "region": 4,
+   "region": 5,
    "neighbours": [
     "wavelet-arima-garch-volatility",
     "time-series-analysis",
@@ -1325,8 +1336,8 @@
   },
   {
    "name": "strategy-decay",
-   "x": 0.6459,
-   "y": 0.5646,
+   "x": 0.6375,
+   "y": 0.4069,
    "sha256": "b742773fa41ccf04dc724ce95d2c6dd10245cceb1e02a1c3f9ed6e25fe2e7cf0",
    "region": 3,
    "neighbours": [
@@ -1337,10 +1348,10 @@
   },
   {
    "name": "stumpy",
-   "x": 0.8928,
-   "y": 0.8454,
+   "x": 0.9228,
+   "y": 0.3029,
    "sha256": "b51424e50a4e056a86efbc2078f0ae179dc4034b70df30ff7130231021572fa1",
-   "region": 5,
+   "region": 6,
    "neighbours": [
     "tsmoothie",
     "forking-paths",
@@ -1349,10 +1360,10 @@
   },
   {
    "name": "ta-lib",
-   "x": 0.9201,
-   "y": 0.7913,
+   "x": 0.9751,
+   "y": 0.3225,
    "sha256": "e2d749555eeef15101155fc4112994a3ad96fee11251a5590021d19dd6631f74",
-   "region": 5,
+   "region": 6,
    "neighbours": [
     "unusual-whales",
     "librosa",
@@ -1361,8 +1372,8 @@
   },
   {
    "name": "tax-loss-harvesting",
-   "x": 0.5474,
-   "y": 0.5597,
+   "x": 0.6004,
+   "y": 0.4007,
    "sha256": "f8bf1e48ef074868456dba73536ca6afb44b462f4c6cd69cfc96552e273d9781",
    "region": 3,
    "neighbours": [
@@ -1373,10 +1384,10 @@
   },
   {
    "name": "tesla-stock-notebooks",
-   "x": 0.9199,
-   "y": 0.5629,
+   "x": 0.8019,
+   "y": 0.5873,
    "sha256": "4c9f54facd0b92da6d47300d3206267d08a8ae3efad5691c73eae41c4a3d7d9f",
-   "region": 4,
+   "region": 5,
    "neighbours": [
     "ml-stock-price-forecasting",
     "fft-price-prediction",
@@ -1385,10 +1396,10 @@
   },
   {
    "name": "tharp-position-sizing",
-   "x": 0.2865,
-   "y": 0.7329,
+   "x": 0.4657,
+   "y": 0.2197,
    "sha256": "b057cf83610311876ab9d65f1f63ab42855496a97101b221eac459111d591407",
-   "region": 1,
+   "region": 2,
    "neighbours": [
     "quantitative-trading",
     "fooled-by-randomness",
@@ -1397,10 +1408,10 @@
   },
   {
    "name": "thinking-fast-and-slow",
-   "x": 0.035,
-   "y": 0.504,
+   "x": 0.2153,
+   "y": 0.4436,
    "sha256": "93ea829d1a8fdcd407fc8109fa8cdec8845a7dd31afa5c63e5ff030f2630bf87",
-   "region": 2,
+   "region": 1,
    "neighbours": [
     "good-economics-hard-times",
     "thinking-in-systems",
@@ -1409,10 +1420,10 @@
   },
   {
    "name": "thinking-in-systems",
-   "x": 0.033,
-   "y": 0.504,
+   "x": 0.2314,
+   "y": 0.4412,
    "sha256": "99e415f5847a49f2388591d671275146ff0255a21b3f86d2f5e77f92b91ca1e2",
-   "region": 2,
+   "region": 1,
    "neighbours": [
     "thinking-fast-and-slow",
     "man-who-solved-the-market",
@@ -1421,10 +1432,10 @@
   },
   {
    "name": "thorp-man-for-all-markets",
-   "x": 0.1843,
-   "y": 0.5758,
+   "x": 0.3185,
+   "y": 0.362,
    "sha256": "2b3866c62bc735ddbcdd6216e88f968057e067b15d091382ee0fb4fdd5d1b5e7",
-   "region": 2,
+   "region": 1,
    "neighbours": [
     "man-who-solved-the-market",
     "fooled-by-randomness",
@@ -1433,10 +1444,10 @@
   },
   {
    "name": "time-series-analysis",
-   "x": 0.9274,
-   "y": 0.6162,
+   "x": 0.7922,
+   "y": 0.4809,
    "sha256": "2cb74323c647b063a394a52c99540803a45adf728a058150f596d0ceec2ad150",
-   "region": 4,
+   "region": 5,
    "neighbours": [
     "wavelet-arima-garch-volatility",
     "omega-ratio",
@@ -1445,8 +1456,8 @@
   },
   {
    "name": "trading-and-exchanges",
-   "x": 0.337,
-   "y": 0.5396,
+   "x": 0.4454,
+   "y": 0.4065,
    "sha256": "135f8e6e6a92f692b85ee150bb103b489484391992530a317437a1ac07d06efc",
    "region": 3,
    "neighbours": [
@@ -1457,8 +1468,8 @@
   },
   {
    "name": "trading-costs-anomalies",
-   "x": 0.5129,
-   "y": 0.5125,
+   "x": 0.5605,
+   "y": 0.4575,
    "sha256": "332e00379b228e443346574f85ef1a149470053d575de116e38545178933cf83",
    "region": 3,
    "neighbours": [
@@ -1469,10 +1480,10 @@
   },
   {
    "name": "truflation",
-   "x": 0.859,
-   "y": 0.5209,
+   "x": 0.7553,
+   "y": 0.5534,
    "sha256": "0b41197466cbc07e33f18343bb8f1a3cd78b4f2e1904e44154bf414e805b0992",
-   "region": 4,
+   "region": 5,
    "neighbours": [
     "stochastic-processes-calculus",
     "fft-price-prediction",
@@ -1481,10 +1492,10 @@
   },
   {
    "name": "tsmoothie",
-   "x": 0.8985,
-   "y": 0.8358,
+   "x": 0.9661,
+   "y": 0.264,
    "sha256": "412e5ee619c00fc365c152982e91417e33c6640d632d51453ba01940238d678f",
-   "region": 5,
+   "region": 6,
    "neighbours": [
     "ta-lib",
     "statsmodels",
@@ -1493,10 +1504,10 @@
   },
   {
    "name": "unusual-whales",
-   "x": 0.8107,
-   "y": 0.3994,
+   "x": 0.9481,
+   "y": 0.5528,
    "sha256": "d414c6e5ba26c637ce7c04bca1c351ca33cb8b8f5a1b4e308a54c0d8f5c1619c",
-   "region": 6,
+   "region": 7,
    "neighbours": [
     "alpha-vantage",
     "finnhub",
@@ -1505,10 +1516,10 @@
   },
   {
    "name": "var-lingam",
-   "x": 0.88,
-   "y": 0.6811,
+   "x": 0.8685,
+   "y": 0.4163,
    "sha256": "9fd9f44bf7793dd182d680b413270a46541731965b7b6893e861ad152b6221f5",
-   "region": 4,
+   "region": 5,
    "neighbours": [
     "economic-causality",
     "pcmci",
@@ -1517,10 +1528,10 @@
   },
   {
    "name": "var-modeling-handbook",
-   "x": 0.4095,
-   "y": 0.8862,
+   "x": 0.6118,
+   "y": 0.119,
    "sha256": "36d801aef566383db9b940d46aef2499f7815875f3667e30a3b9a91f6c984cfc",
-   "region": 1,
+   "region": 2,
    "neighbours": [
     "pseudo-mathematics-backtest-overfitting",
     "strategy-decay",
@@ -1529,10 +1540,10 @@
   },
   {
    "name": "wavelet-arima-garch-volatility",
-   "x": 0.9447,
-   "y": 0.5869,
+   "x": 0.8054,
+   "y": 0.5396,
    "sha256": "c1fbfc39ab103a2971fce2df6769a1d6c1a5759cd034e118f5ddc41468315368",
-   "region": 4,
+   "region": 5,
    "neighbours": [
     "time-series-analysis",
     "tesla-stock-notebooks",
@@ -1541,8 +1552,8 @@
   },
   {
    "name": "wealth-of-nations",
-   "x": 0.292,
-   "y": 0.5144,
+   "x": 0.3831,
+   "y": 0.4024,
    "sha256": "27b9a2165fc19239f1cea819bc2644071beb7d968eaaeed6a338e49f17461f00",
    "region": 1,
    "neighbours": [
@@ -1553,8 +1564,8 @@
   },
   {
    "name": "when-genius-failed",
-   "x": 0.4562,
-   "y": 0.5222,
+   "x": 0.4378,
+   "y": 0.5131,
    "sha256": "16839932ec27050b878204d8703f3715fd52d54d45c3ed335058d112ca99e53d",
    "region": 3,
    "neighbours": [
@@ -1568,387 +1579,394 @@
   {
    "number": 132,
    "title": "Literature: Capi\u0144ski & Kopp (2012): The Black\u2013Scholes Model",
-   "x": 0.1606,
-   "y": 0.2586,
-   "region": 2
+   "x": 0.2773,
+   "y": 0.741,
+   "region": 1
+  },
+  {
+   "number": 135,
+   "title": "Literature: Gowers (ed.) (2008): The Princeton Companion to Mathematics",
+   "x": 0.357,
+   "y": 0.7,
+   "region": 1
   },
   {
    "number": 149,
    "title": "Literature: Taleb (2012): Antifragile",
-   "x": 0.0584,
-   "y": 0.4103,
-   "region": 2
+   "x": 0.176,
+   "y": 0.6618,
+   "region": 1
   },
   {
    "number": 150,
    "title": "Literature: Taleb (2018): Skin in the Game",
-   "x": 0.1106,
-   "y": 0.3791,
-   "region": 2
+   "x": 0.2087,
+   "y": 0.7111,
+   "region": 1
   },
   {
    "number": 151,
    "title": "Literature: Taleb (2007): The Black Swan",
-   "x": 0.1128,
-   "y": 0.502,
-   "region": 2
+   "x": 0.2187,
+   "y": 0.5236,
+   "region": 1
   },
   {
    "number": 158,
    "title": "Literature: Petters & Dong (2016): An Introduction to Mathematical Finance with Applications",
-   "x": 0.2087,
-   "y": 0.2757,
-   "region": 2
+   "x": 0.3185,
+   "y": 0.7169,
+   "region": 1
   },
   {
    "number": 159,
    "title": "Literature: Clenow (2019): Trading Evolved",
-   "x": 0.2191,
-   "y": 0.4495,
-   "region": 2
+   "x": 0.3322,
+   "y": 0.4855,
+   "region": 1
   },
   {
    "number": 160,
    "title": "Literature: Graham (1949): The Intelligent Investor",
-   "x": 0.1364,
-   "y": 0.5054,
-   "region": 2
+   "x": 0.2619,
+   "y": 0.5019,
+   "region": 1
   },
   {
    "number": 163,
    "title": "Literature: Arkowitz (2011): Introduction to Homotopy Theory",
-   "x": 0.1768,
-   "y": 0.2432,
-   "region": 2
+   "x": 0.2655,
+   "y": 0.7692,
+   "region": 1
   },
   {
    "number": 164,
    "title": "Literature: Dalio (2017): Principles",
-   "x": 0.1512,
-   "y": 0.4581,
-   "region": 2
+   "x": 0.2568,
+   "y": 0.5081,
+   "region": 1
   },
   {
    "number": 166,
    "title": "Literature: Kaufman (ed.) (2005): Poor Charlie's Almanack",
-   "x": 0.1259,
-   "y": 0.4709,
-   "region": 2
+   "x": 0.2203,
+   "y": 0.5095,
+   "region": 1
   },
   {
    "number": 167,
    "title": "Literature: Brooks & Chance (2024): Foundations of the Pricing of Financial Derivatives",
-   "x": 0.1874,
-   "y": 0.3044,
-   "region": 2
+   "x": 0.2943,
+   "y": 0.714,
+   "region": 1
   },
   {
    "number": 168,
    "title": "Literature: Niederhoffer & Kenner (2003): Practical Speculation",
-   "x": 0.1897,
-   "y": 0.5018,
-   "region": 2
+   "x": 0.2578,
+   "y": 0.5434,
+   "region": 1
   },
   {
    "number": 173,
    "title": "Literature: Dixon (2024): Read Write Own",
-   "x": 0.1973,
-   "y": 0.3486,
-   "region": 2
+   "x": 0.2787,
+   "y": 0.6498,
+   "region": 1
   },
   {
    "number": 175,
    "title": "Literature: Derman & Miller (2016): The Volatility Smile",
-   "x": 0.2269,
-   "y": 0.5872,
+   "x": 0.3333,
+   "y": 0.3619,
    "region": 1
   },
   {
    "number": 180,
    "title": "Literature: Chan (2013): Algorithmic Trading",
-   "x": 0.2898,
-   "y": 0.3223,
-   "region": 2
+   "x": 0.3994,
+   "y": 0.6747,
+   "region": 1
   },
   {
    "number": 183,
    "title": "Literature: Schwager (2012): Hedge Fund Market Wizards",
-   "x": 0.1809,
-   "y": 0.3896,
-   "region": 2
+   "x": 0.2546,
+   "y": 0.6021,
+   "region": 1
   },
   {
    "number": 233,
    "title": "Literature: datadave1 (Medium): Detecting market regimes with a hidden Markov model",
-   "x": 0.7737,
-   "y": 0.6799,
-   "region": 4
+   "x": 0.8835,
+   "y": 0.386,
+   "region": 5
   },
   {
    "number": 249,
    "title": "Literature: Radoji\u010di\u0107 & Kredatus (2020): Fourier features for a GRU stock classifier",
-   "x": 0.9881,
-   "y": 0.5282,
-   "region": 4
+   "x": 0.75,
+   "y": 0.65,
+   "region": 5
   },
   {
    "number": 276,
    "title": "Literature: saihanumanv (Medium): Hedging a portfolio against market crashes with Python",
-   "x": 0.739,
-   "y": 0.905,
-   "region": 5
+   "x": 0.884,
+   "y": 0.1353,
+   "region": 6
   },
   {
    "number": 288,
    "title": "Literature: esig and path signatures (rough paths): features, market generators, and a GPL licence",
-   "x": 0.7796,
-   "y": 0.8658,
-   "region": 5
+   "x": 0.9267,
+   "y": 0.2118,
+   "region": 6
   },
   {
    "number": 294,
    "title": "Literature: MarineTraffic and AIS ship tracking as alternative data (coverage, dark ships, free alternatives)",
-   "x": 0.8791,
-   "y": 0.3854,
-   "region": 6
+   "x": 1.0,
+   "y": 0.5998,
+   "region": 7
   },
   {
    "number": 312,
    "title": "Literature: Schreiber (2000): Measuring information transfer (transfer entropy)",
-   "x": 0.8346,
-   "y": 0.661,
-   "region": 4
+   "x": 0.8412,
+   "y": 0.4496,
+   "region": 5
   },
   {
    "number": 366,
    "title": "Literature: Carr & Madan (1999): Option valuation using the fast Fourier transform",
-   "x": 1.0,
-   "y": 0.5177,
-   "region": 4
+   "x": 0.7163,
+   "y": 0.6708,
+   "region": 5
   },
   {
    "number": 393,
    "title": "Literature: Jensen, Kelly & Pedersen (2023): Is There a Replication Crisis in Finance? (153 factors, 93 countries, public data)",
-   "x": 0.2671,
-   "y": 0.1064,
-   "region": 2
+   "x": 0.136,
+   "y": 0.8269,
+   "region": 1
   },
   {
    "number": 394,
    "title": "Literature: Pedersen (2015): Efficiently Inefficient (discretionary and quant strategies across markets)",
-   "x": 0.2442,
-   "y": 0.0353,
-   "region": 2
+   "x": 0.0742,
+   "y": 0.8648,
+   "region": 1
   },
   {
    "number": 395,
    "title": "Literature: Ilmanen (2011): Expected Returns (premia by asset class, style and horizon)",
-   "x": 0.2045,
-   "y": 0.0388,
-   "region": 2
+   "x": 0.0352,
+   "y": 0.9285,
+   "region": 1
   },
   {
    "number": 396,
    "title": "Literature: Welch & Goyal (2008): A Comprehensive Look at Equity Premium Prediction (the timing baseline)",
-   "x": 0.1494,
-   "y": 0.1125,
-   "region": 2
+   "x": 0.1317,
+   "y": 0.9474,
+   "region": 1
   },
   {
    "number": 397,
    "title": "Literature: Asness, Moskowitz & Pedersen (2013): Value and Momentum Everywhere",
-   "x": 0.1452,
-   "y": 0.0265,
-   "region": 2
+   "x": 0.0719,
+   "y": 0.9273,
+   "region": 1
   },
   {
    "number": 398,
    "title": "Literature: Frazzini & Pedersen (2014): Betting Against Beta",
-   "x": 0.2943,
-   "y": 0.036,
-   "region": 2
+   "x": 0.0184,
+   "y": 0.8813,
+   "region": 1
   },
   {
    "number": 399,
    "title": "Literature: Asness, Frazzini & Pedersen (2019): Quality Minus Junk",
-   "x": 0.2547,
-   "y": 0.0128,
-   "region": 2
+   "x": 0.0152,
+   "y": 0.9117,
+   "region": 1
   },
   {
    "number": 400,
    "title": "Literature: Moreira & Muir (2017): Volatility-Managed Portfolios",
-   "x": 0.1408,
-   "y": 0.0941,
-   "region": 2
+   "x": 0.039,
+   "y": 1.0,
+   "region": 1
   },
   {
    "number": 401,
    "title": "Literature: Lehmann (1990): Fads, Martingales, and Market Efficiency (weekly reversal)",
-   "x": 0.2242,
-   "y": 0.1311,
-   "region": 2
+   "x": 0.1292,
+   "y": 0.8315,
+   "region": 1
   },
   {
    "number": 402,
    "title": "Literature: Lo & MacKinlay (1990): When Are Contrarian Profits Due to Stock Market Overreaction?",
-   "x": 0.1035,
-   "y": 0.1049,
-   "region": 2
+   "x": 0.1772,
+   "y": 0.8978,
+   "region": 1
   },
   {
    "number": 403,
    "title": "Literature: Gatev, Goetzmann & Rouwenhorst (2006): Pairs Trading",
-   "x": 0.182,
-   "y": 0.015,
-   "region": 2
+   "x": 0.0532,
+   "y": 0.8787,
+   "region": 1
   },
   {
    "number": 404,
    "title": "Literature: Gao, Han, Li & Zhou (2018): Market Intraday Momentum (hourly)",
-   "x": 0.0958,
-   "y": 0.0,
-   "region": 2
+   "x": 0.1574,
+   "y": 0.9621,
+   "region": 1
   },
   {
    "number": 405,
    "title": "Literature: Heston, Korajczyk & Sadka (2010): Intraday Patterns in the Cross-Section of Stock Returns",
-   "x": 0.0878,
-   "y": 0.042,
-   "region": 2
+   "x": 0.1388,
+   "y": 0.9593,
+   "region": 1
   },
   {
    "number": 406,
    "title": "Literature: Lou, Polk & Skouras (2019): A Tug of War: Overnight versus Intraday Expected Returns",
-   "x": 0.128,
-   "y": 0.002,
-   "region": 2
+   "x": 0.0915,
+   "y": 0.9127,
+   "region": 1
   },
   {
    "number": 407,
    "title": "Literature: Lucca & Moench (2015): The Pre-FOMC Announcement Drift",
-   "x": 0.2299,
-   "y": 0.0008,
-   "region": 2
+   "x": 0.0359,
+   "y": 0.9236,
+   "region": 1
   },
   {
    "number": 408,
    "title": "Literature: Moskowitz, Ooi & Pedersen (2012): Time Series Momentum",
-   "x": 0.0461,
-   "y": 0.0322,
-   "region": 2
+   "x": 0.137,
+   "y": 0.9571,
+   "region": 1
   },
   {
    "number": 409,
    "title": "Literature: Hurst, Ooi & Pedersen (2017): A Century of Evidence on Trend-Following Investing",
-   "x": 0.1015,
-   "y": 0.0389,
-   "region": 2
+   "x": 0.1402,
+   "y": 0.8919,
+   "region": 1
   },
   {
    "number": 410,
    "title": "Literature: Menkhoff, Sarno, Schmeling & Schrimpf (2012): Carry Trades and Global FX Volatility",
-   "x": 0.0,
-   "y": 0.0634,
-   "region": 2
+   "x": 0.1334,
+   "y": 0.9888,
+   "region": 1
   },
   {
    "number": 411,
    "title": "Literature: Menkhoff, Sarno, Schmeling & Schrimpf (2012): Currency Momentum Strategies",
-   "x": 0.0144,
-   "y": 0.0511,
-   "region": 2
+   "x": 0.1682,
+   "y": 0.9373,
+   "region": 1
   },
   {
    "number": 412,
    "title": "Literature: Cochrane & Piazzesi (2005): Bond Risk Premia",
-   "x": 0.1643,
-   "y": 0.0863,
-   "region": 2
+   "x": 0.0336,
+   "y": 0.9718,
+   "region": 1
   },
   {
    "number": 413,
    "title": "Literature: Gorton & Rouwenhorst (2006): Facts and Fantasies about Commodity Futures",
-   "x": 0.0658,
-   "y": 0.0354,
-   "region": 2
+   "x": 0.1144,
+   "y": 0.8385,
+   "region": 1
   },
   {
    "number": 414,
    "title": "Literature: Carr & Wu (2009): Variance Risk Premiums",
-   "x": 0.1226,
-   "y": 0.0994,
-   "region": 2
+   "x": 0.0288,
+   "y": 0.9825,
+   "region": 1
   },
   {
    "number": 415,
    "title": "Literature: Israelov & Nielsen (2015): Covered Calls Uncovered",
-   "x": 0.2352,
-   "y": 0.0184,
-   "region": 2
+   "x": 0.0,
+   "y": 0.9059,
+   "region": 1
   },
   {
    "number": 416,
    "title": "Literature: Liu, Tsyvinski & Wu (2022): Common Risk Factors in Cryptocurrency",
-   "x": 0.0353,
-   "y": 0.104,
-   "region": 2
+   "x": 0.0663,
+   "y": 0.9867,
+   "region": 1
   },
   {
    "number": 417,
    "title": "Literature: Loughran & McDonald (2011): Textual Analysis, Dictionaries, and 10-Ks",
-   "x": 0.2773,
-   "y": 0.0529,
-   "region": 2
+   "x": 0.0271,
+   "y": 0.8574,
+   "region": 1
   },
   {
    "number": 418,
    "title": "Literature: Cohen, Malloy & Nguyen (2020): Lazy Prices",
-   "x": 0.2679,
-   "y": 0.0154,
-   "region": 2
+   "x": 0.0585,
+   "y": 0.8859,
+   "region": 1
   },
   {
    "number": 419,
    "title": "Literature: Glasserman & Lin (2023): Look-Ahead Bias in GPT Sentiment Stock Predictions",
-   "x": 0.6276,
-   "y": 0.4025,
-   "region": 3
+   "x": 0.6495,
+   "y": 0.5939,
+   "region": 5
   },
   {
    "number": 420,
    "title": "Literature: Gao, Jiang & Yan (2025): A Test of Lookahead Bias in LLM Forecasts",
-   "x": 0.647,
-   "y": 0.4016,
-   "region": 3
+   "x": 0.6747,
+   "y": 0.591,
+   "region": 5
   },
   {
    "number": 421,
    "title": "Literature: Dawes (1979): The Robust Beauty of Improper Linear Models (judgement as a rule)",
-   "x": 0.2751,
-   "y": 0.0579,
-   "region": 2
+   "x": 0.0094,
+   "y": 0.8592,
+   "region": 1
   },
   {
    "number": 422,
    "title": "Literature: Shiller (2017): Narrative Economics",
-   "x": 0.2362,
-   "y": 0.0946,
-   "region": 2
+   "x": 0.1195,
+   "y": 0.8389,
+   "region": 1
   },
   {
    "number": 423,
    "title": "Literature: Gu, Kelly & Xiu (2020): Empirical Asset Pricing via Machine Learning",
-   "x": 0.2164,
-   "y": 0.0679,
-   "region": 2
+   "x": 0.1573,
+   "y": 0.8968,
+   "region": 1
   },
   {
    "number": 424,
    "title": "Literature: Mean reversion in Polymarket binary contracts (find the underlying paper)",
-   "x": 0.1726,
-   "y": 0.3219,
-   "region": 2
+   "x": 0.2708,
+   "y": 0.682,
+   "region": 1
   }
  ]
 }
