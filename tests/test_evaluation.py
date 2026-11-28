@@ -1,6 +1,7 @@
 """The evaluation unit (open_familyoffice/evaluation.py) and where the store keeps it."""
 
 import copy
+import math
 import re
 
 import pytest
@@ -132,3 +133,34 @@ def test_the_store_keeps_each_evaluation_beside_the_ledger(tmp_path):
     assert store.evaluations("strategies", "hold-a") == [first, second]  # oldest first
     assert (tmp_path / "evaluations" / "strategies" / "hold-a.jsonl").is_file()
     assert store.evaluations("portfolios", "hold-a") == []
+
+
+SERIES = [["2025-06-01T00:00:00+00:00", 0.01, 0.005], ["2025-06-02T09:00:00+09:00", -0.02, 0.0]]
+
+
+def test_a_record_carries_its_series_and_reads_it_back():
+    e = Evaluation.from_dict(_with(series=SERIES))
+    assert e.series == (("2025-06-01T00:00:00+00:00", 0.01, 0.005),
+                        ("2025-06-02T00:00:00+00:00", -0.02, 0.0))  # fmt: skip
+    assert Evaluation.from_dict(e.to_dict()) == e
+    assert e.to_dict()["series"][1] == ["2025-06-02T00:00:00+00:00", -0.02, 0.0]
+    assert "series" not in Evaluation.from_dict(GOOD).to_dict()
+
+
+@pytest.mark.parametrize(("series", "message"), [
+    ("x", "series is not a list"),
+    ([[1, 2]], "series row [1, 2] is not [time, return, benchmark]"),
+    (["abc"], "series row 'abc' is not [time, return, benchmark]"),
+    ([["nope", 0.0, 0.0]], "a series time 'nope' is not an ISO 8601 time"),
+    ([["2025-06-01T00:00:00+00:00", "x", 0.0]], "a series return 'x' is not a finite number"),
+    ([["2025-06-01T00:00:00+00:00", 0.0, math.inf]], "a series return inf is not a finite number"),
+    (SERIES[::-1], "the series' times aren't increasing inside the period"),
+    ([SERIES[0], SERIES[0]], "the series' times aren't increasing inside the period"),
+    ([["2024-01-01T00:00:00+00:00", 0.0, 0.0]],
+     "the series' times aren't increasing inside the period"),
+    ([["2026-12-01T00:00:00+00:00", 0.0, 0.0]],
+     "the series' times aren't increasing inside the period"),
+])  # fmt: skip
+def test_a_bad_series_is_refused(series, message):
+    with pytest.raises(EvaluationError, match="^" + re.escape(message) + "$"):
+        Evaluation.from_dict(_with(series=series))

@@ -7,13 +7,20 @@ It passes :func:`units_section` to labinacan's build, which writes the rest of t
 
 from __future__ import annotations
 
+import os
 from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
 from labinacan.site import build
 
+from open_familyoffice.costs import VENUES
+from open_familyoffice.store import Store
+from open_familyoffice.tearsheet import backtest, paper
 from open_familyoffice.units import KINDS, REGISTRY, load
+
+STORE_ENV = "OPENFAMILYOFFICE_STORE"  # the store folder whose records the tearsheets show
+PAPER_VENUE = "ibkr-us-stocks"  # the cost model that the paper part charges, as the harness does
 
 # The headline of each kind's pages, and the template of its index page and its unit pages.
 TITLES = {"datasets": "Datasets", "tickers": "Tickers", "strategies": "Strategies",
@@ -22,13 +29,16 @@ UNIT_TEMPLATE = {"datasets": "_dataset.html", "tickers": "_ticker.html",
                  "strategies": "_strategy.html", "portfolios": "_portfolio.html"}  # fmt: skip
 
 
-def units_section(root: Path = REGISTRY) -> Callable[[Any], None]:
+def units_section(root: Path = REGISTRY, store: Path | None = None) -> Callable[[Any], None]:
     """The section that writes every kind's index page and each unit's page.
 
-    The registry is read when the section runs, so a bad unit stops the build.
+    The registry is read when the section runs, so a bad unit stops the build. So does a
+    malformed evaluation record or ledger in the store.
 
     Args:
         root: The registry's folder.
+        store: The store folder with the evaluations and ledgers, or None when the build has
+            none. Each tearsheet then says that it has no data yet.
 
     Returns:
         The section, which takes labinacan's renderer.
@@ -46,9 +56,33 @@ def units_section(root: Path = REGISTRY) -> Callable[[Any], None]:
             context = {"registry": registry, "kind": kind, "title": TITLES[kind]}
             render(f"{kind}/index.html", f"_{kind}.html", units=list(units.values()), **context)
             for unit in units.values():
-                render(f"{kind}/{unit.id}.html", UNIT_TEMPLATE[kind], unit=unit, **context)
+                parts = _tearsheet(kind, unit.id, store)
+                render(f"{kind}/{unit.id}.html", UNIT_TEMPLATE[kind], unit=unit, **parts,
+                       **context)  # fmt: skip
 
     return section
+
+
+def _tearsheet(kind: str, unit: str, store: Path | None) -> dict[str, Any]:
+    """A strategy's or a portfolio's tearsheet parts, or nothing for the other kinds.
+
+    Args:
+        kind: The unit's kind.
+        unit: Its id.
+        store: The store folder, or None.
+
+    Returns:
+        ``record``, ``backtest`` and ``paper`` for the template: each None when missing.
+    """
+    if kind not in ("strategies", "portfolios"):
+        return {}
+    if store is None:
+        return {"record": None, "backtest": None, "paper": None}
+    s = Store(store)
+    records = s.evaluations(kind, unit)
+    record = records[-1] if records else None
+    return {"record": record, "backtest": backtest(record),
+            "paper": paper(s.ledger(kind, unit), VENUES[PAPER_VENUE])}  # fmt: skip
 
 
 def main(argv: list[str] | None = None) -> None:
@@ -57,7 +91,8 @@ def main(argv: list[str] | None = None) -> None:
     Args:
         argv: The arguments of labinacan's build, or None for the command line's.
     """
-    build.main(argv, sections=(units_section(),))
+    store = os.environ.get(STORE_ENV)
+    build.main(argv, sections=(units_section(store=Path(store) if store else None),))
 
 
 if __name__ == "__main__":
