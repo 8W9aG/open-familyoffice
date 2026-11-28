@@ -102,6 +102,7 @@ The statuses:
 | [statsmodels: Econometric and Statistical Modeling with Python](statsmodels.md) (Seabold & Perktold, 2010) | planned | The standard Python econometrics library: HAC errors, unit roots, VAR and Granger tests, regime switching and diagnostics. It has no block bootstrap, DSR, PBO or StepM, so the evaluator keeps its own. #315 proposes it as an optional extra, with guards against its full-sample fits. |
 | [Alpha Vantage: a Market-Data API](alpha-vantage.md) (Alpha Vantage, read 2026) | not applicable | Raw prices, splits, dividends, listings and options history. Its terms grant personal use only, which a public site likely exceeds. The free key gives 100 days of bars. Its delisted list misses Lehman and Bear Stearns. Don't subscribe now. |
 | [Finnhub: a Market, Fundamental and Alternative-Data API](finnhub.md) (Finnhub, read 2026) | not applicable | Its terms forbid sharing "derived results" without written approval, and require deleting data when a subscription ends. Most useful endpoints are premium. Its supply-chain links have no dates, and historical constituents are undocumented. |
+| [Truflation: a Daily US Inflation Index](truflation.md) (Truflation, 2026) | not applicable | Its licence is for internal use, with no free tier. Its history before it went live is back-cast. Its "lead" over CPI comes from correlations of levels, with CPI dated by its release, so the lead may be publication delay. |
 
 ## Causality and the dependency graph
 
