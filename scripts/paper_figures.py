@@ -10,6 +10,7 @@ differs. Run this after each change to a paper's results:
 from __future__ import annotations
 
 import json
+import math
 import sys
 from collections.abc import Callable
 from pathlib import Path
@@ -21,6 +22,13 @@ from figure_svg import Figure, Panel  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 CALIBRATION = ROOT / "papers" / "evaluator-calibration"
+GRAPH = ROOT / "papers" / "dependency-graph"
+SPAN = 0.8  # the share of a half circle that each side's members spread over
+# The kinds of pair, by the datasets at each end, and each one's colour class.
+KINDS = (("fred -> yahoo-finance", "c1", "FRED to market"),
+         ("yahoo-finance -> fred", "c2", "market to FRED"),
+         ("yahoo-finance -> yahoo-finance", "c3", "market to market"),
+         ("fred -> fred", "neutral", "FRED to FRED"))  # fmt: skip
 CYCLE = "8s"  # the animated figure's loop
 POWER_YEARS = (1, 2, 3, 5, 10)  # the years of data in the power experiment, in order
 
@@ -139,9 +147,148 @@ def power(lines: list[dict]) -> str:
     return fig.render()
 
 
+def _short(node: str) -> str:
+    """A node's label: its symbol without the dataset.
+
+    Args:
+        node: The node, such as "fred/DGS10".
+
+    Returns:
+        The symbol.
+    """
+    return node.split("/", 1)[1]
+
+
+def network(lines: list[dict]) -> str:
+    """Figure 1: the usable graph, with the members on a circle, FRED's on the left.
+
+    Args:
+        lines: The dependency graph paper's results.
+
+    Returns:
+        The SVG.
+    """
+    nodes = [c for c in lines if c["experiment"] == "node"]
+    pairs = [c for c in lines if c["experiment"] == "pair"]
+    members = next(c for c in lines if c["experiment"] == "members")
+    fred = [n["node"] for n in nodes if n["node"].startswith("fred/")]
+    market = [n["node"] for n in nodes if not n["node"].startswith("fred/")]
+    fig = Figure(
+        [f"{len(pairs)} of {2 * members['pairs']:,} ordered pairs keep an edge that survives "
+         "the search"],
+        ["Each line is a usable pair: a discovery at a 10% false discovery rate whose sign held",
+         "in three periods and out of sample. A dot marks the predicted end"],
+        f"Network diagram. The {members['members']} members sit on a circle, the 14 FRED series "
+        f"on the left and the 19 market series on the right. {len(pairs)} lines join the pairs "
+        "with a usable edge, coloured by the datasets at their two ends.",
+    )  # fmt: skip
+    cx, cy, radius = 380.0, fig.body_top + 250, 205.0
+    where = {}
+    for side, group in ((-1, fred), (1, market)):
+        for i, node in enumerate(group):
+            angle = SPAN * math.pi * ((i + 0.5) / len(group) - 0.5)  # a gap at top and bottom
+            x, y = cx + side * radius * math.cos(angle), cy + radius * math.sin(angle)
+            where[node] = (x, y)
+            fig.text(x + side * 9, y + 4, _short(node), "small", "start" if side > 0 else "end")
+    colour = {k: c for k, c, _ in KINDS}
+    for pair in pairs:
+        (x1, y1), (x2, y2) = where[pair["source"]], where[pair["target"]]
+        cls = colour[f"{pair['source'].split('/')[0]} -> {pair['target'].split('/')[0]}"]
+        fig.marks.append(f'<path class="line s{cls}" stroke-opacity="0.45" stroke-width="1.2" '
+                         f'd="M{x1:.1f} {y1:.1f}L{x2:.1f} {y2:.1f}"/>')  # fmt: skip
+        fig.dot(x2, y2, 2.2, f"f{cls}")
+    for x, y in where.values():
+        fig.dot(x, y, 4, "fneutral")
+    fig.bottom = cy + radius + 20
+    fig.legend(fig.bottom + 18, [(f"f{c}", label) for _, c, label in KINDS])
+    fig.bottom += 30
+    return fig.render()
+
+
+def versions(lines: list[dict]) -> str:
+    """Figure 2, animated: the usable pairs of each kind, as the timing rule changes.
+
+    The three versions of the graph appear in turn, and the last one rests.
+
+    Args:
+        lines: The dependency graph paper's results.
+
+    Returns:
+        The SVG.
+    """
+    rows = [c for c in lines if c["experiment"] == "version"]
+    first, last = rows[0], rows[-1]
+    fig = Figure(
+        [f"Reading by observation date cuts the usable pairs from {first['usable_pairs']} to "
+         f"{last['usable_pairs']}"],
+        ["Usable pairs of each kind in the three versions of the graph, by the rule that dates",
+         "each value: its release, its release with closes on their own day, or its observation"],
+        "Bar chart, animated through three versions. For each kind of pair, the number of usable "
+        "pairs when values are dated by release, by release with closes on their own day, and by "
+        "observation.",
+    )  # fmt: skip
+    top = max(max(r["usable_kinds"].values()) for r in rows)
+    panel = Panel(fig, (70, fig.body_top + 30, 640, 230), (-0.5, len(KINDS) - 0.5), (0, top * 1.15))
+    panel.grid_y([0, 20, 40, 60, 80], 0)
+    for i, (_kind, _cls, label) in enumerate(KINDS):
+        fig.text(panel.x(i), panel.y(0) + 16, label, "small", "middle")
+    starts = [100 * 0.8 * i / len(rows) for i in range(len(rows))]
+    styles = []
+    for (cls, css), row in zip(counter("v", starts, CYCLE), rows, strict=True):
+        styles.append(css)
+        fig.marks.append(f'<g class="{cls}">')
+        for i, (kind, colour, _label) in enumerate(KINDS):
+            value = row["usable_kinds"].get(kind, 0)
+            fig.bar(panel.x(i) - 32, panel.y(0), 64, panel.y(value) - panel.y(0), f"f{colour}")
+            fig.text(panel.x(i), panel.y(value) - 6, str(value), "head", "middle")
+        fig.text(panel.left + 8, panel.top - 10, f"dated by {row['rule']}: "
+                 f"{row['usable_pairs']} usable pairs", "head")  # fmt: skip
+        fig.marks.append("</g>")
+    fig.motion = "".join(styles)
+    fig.bottom += 20
+    return fig.render()
+
+
+def hubs(lines: list[dict]) -> str:
+    """Figure 3: the members with the most usable pairs, as predictor and as predicted.
+
+    Args:
+        lines: The dependency graph paper's results.
+
+    Returns:
+        The SVG.
+    """
+    nodes = sorted((c for c in lines if c["experiment"] == "node"),
+                   key=lambda c: (-(c["in"] + c["out"]), c["node"]))[:12]  # fmt: skip
+    head = max(nodes, key=lambda c: c["in"])
+    fig = Figure(
+        [f"{_short(head['node'])} is the most predicted member, by {head['in']} others"],
+        ["The 12 members with the most usable pairs: how many members each one predicts",
+         "(out) and how many predict it (in)"],
+        "Horizontal bar chart. For the 12 members with the most usable pairs, the number of "
+        "members each predicts and the number that predict it.",
+    )  # fmt: skip
+    most = max(max(c["in"], c["out"]) for c in nodes)
+    panel = Panel(fig, (150, fig.body_top + 20, 560, 22 * len(nodes)), (0, most + 1), (0, 1))
+    panel.grid_x(list(range(0, most + 2, 5)), 0)
+    for i, c in enumerate(nodes):
+        y = panel.top + 22 * i
+        fig.text(panel.left - 8, y + 14, _short(c["node"]), "small", "end")
+        fig.bar(panel.left, y + 3, panel.x(c["out"]) - panel.left, 7, "fc1")
+        fig.bar(panel.left, y + 11, panel.x(c["in"]) - panel.left, 7, "fc2")
+    panel.x_title("members")
+    keys = [("fc1", "predicts (out)"), ("fc2", "predicted by (in)")]
+    fig.legend(panel.top + panel.height + 56, keys)
+    fig.bottom += 40
+    return fig.render()
+
+
 FIGURES: dict[Path, Callable[[list[dict]], str]] = {
     CALIBRATION / "media" / "null-rates.svg": null_rates,
     CALIBRATION / "media" / "power.svg": power,
+    GRAPH / "media" / "network.svg": network,
+    GRAPH / "media" / "versions.svg": versions,
+    GRAPH / "media" / "hubs.svg": hubs,
 }
 
 

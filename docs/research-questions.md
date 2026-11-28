@@ -43,3 +43,9 @@ Does closing line value predict future betting profit, and in which markets? Iss
 How much the after-tax ranking of strategies changes between the tax regimes of the UK, the USA, Australia, New Zealand and the UAE. Issue #34.
 
 *So far:* no paper yet.
+
+## 8. Which series help to predict which?
+
+Which public macro and market series help to predict which others, out of sample and after a correction for the search, when every input is read as it was first published? The answer is a dependency graph whose edges a strategy can cite. Issue #187.
+
+*So far* (2026-11-28): [Which macro and market series predict which?](../papers/dependency-graph/README.md) tests 33 series pairwise. Of 1,056 ordered pairs, 162 keep an edge after a 10% false discovery rate and checks of stability and a held-out period. Most run from market prices to macroeconomic series, with the dollar index as a hub. Dating values by release instead of by the period described created edges at q-values near $10^{-99}$. PCMCI found no usable edge because of its sample (#559).
