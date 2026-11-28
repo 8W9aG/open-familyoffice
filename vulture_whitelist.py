@@ -119,3 +119,4 @@ _.factor  # unused variable (open_familyoffice/harness.py)
 _.evaluate_portfolio_command  # unused function (open_familyoffice/cli.py): click runs it (#299)
 # CVaR with its error, for the verdict to report (#321).
 _.cvar_estimate  # unused function (open_familyoffice/metrics.py)
+_.dsr_trials  # unused function (open_familyoffice/independence.py): for the DSR (#325)
