@@ -124,3 +124,11 @@ _.dsr_trials  # unused function (open_familyoffice/independence.py): for the DSR
 _.vol_window  # unused variable (open_familyoffice/harness.py)
 # New Zealand FIF tax, for an evaluation under the nz regime (#253).
 _.after_fif  # unused function (open_familyoffice/nz_fif.py)
+# statsmodels' models behind guards against look-ahead, for the dependency graph and regimes (#315).
+_.TWO_SIDED  # unused variable (open_familyoffice/econometrics.py): the test of imports reads it
+_.granger  # unused function (open_familyoffice/econometrics.py)
+_.regimes  # unused function (open_familyoffice/econometrics.py)
+_.diagnostics  # unused function (open_familyoffice/econometrics.py)
+_.autocorrelation  # unused variable (open_familyoffice/econometrics.py)
+_.clustering  # unused variable (open_familyoffice/econometrics.py)
+_.normality  # unused variable (open_familyoffice/econometrics.py)
