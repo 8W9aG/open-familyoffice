@@ -24,7 +24,6 @@ from open_familyoffice.evaluation import Estimate, Evaluation
 from open_familyoffice.fetchers import BACKFILL
 from open_familyoffice.harness import (
     Feed,
-    Oracle,
     Policy,
     Records,
     Run,
@@ -36,6 +35,7 @@ from open_familyoffice.harness import (
     simulate,
     strategy_policy,
 )
+from open_familyoffice.oracle import Oracle
 from open_familyoffice.strategies import Targets
 from open_familyoffice.stress import report
 from open_familyoffice.units import Holding, Portfolio, Registry

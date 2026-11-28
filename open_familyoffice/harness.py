@@ -30,6 +30,7 @@ from open_familyoffice.evaluation import Check, Estimate, Evaluation
 from open_familyoffice.fetchers import BACKFILL
 from open_familyoffice.matching import Trade
 from open_familyoffice.metrics import min_track_record, moments, sharpe_ratio
+from open_familyoffice.oracle import Oracle
 from open_familyoffice.spreads import lagged, monthly
 from open_familyoffice.store import Bar
 from open_familyoffice.strategies import Data, Targets, checked
@@ -269,6 +270,46 @@ def one_over_n(tickers: Sequence[str]) -> Policy:
     return lambda _now, _drifted: dict.fromkeys(tickers, 1 / len(tickers))
 
 
+def inverse_volatility(tickers: Sequence[str], m: Market, window: int) -> Policy:
+    """Weights in proportion to 1/σ, rebalanced at each time (#332).
+
+    σ is the standard deviation of a ticker's last ``window`` period returns before ``now``,
+    so the weights never read the period they hold. With fewer than 2 past returns, or with
+    tickers whose σ is 0, the weights are equal among those tickers.
+
+    Args:
+        tickers: The universe.
+        m: The market, whose closes give the past returns.
+        window: The past periods that σ spans, at least 2.
+
+    Returns:
+        The policy.
+    """
+
+    def policy(now: datetime, _drifted: dict[str, float]) -> dict[str, float]:
+        """The inverse-volatility weights at ``now``.
+
+        Args:
+            now: The time.
+            _drifted: Unused: the weights are set afresh.
+
+        Returns:
+            The targets.
+        """
+        past = [t for t in m.times if t <= now][-window - 1 :]
+        if len(past) < 3:  # fewer than 2 past returns: no volatility to weigh by yet
+            return dict.fromkeys(tickers, 1 / len(tickers))
+        sigma = {k: statistics.stdev(_period(m, k, a, b) for a, b in pairwise(past))
+                 for k in tickers}  # fmt: skip
+        flat = [k for k in tickers if sigma[k] == 0]
+        if flat:
+            return dict.fromkeys(flat, 1 / len(flat))
+        total = sum(1 / v for v in sigma.values())
+        return {k: 1 / sigma[k] / total for k in tickers}
+
+    return policy
+
+
 def strategy_policy(registry: Registry, strategy: Strategy, records: Records,
                     targets: Targets, feed: Feed = basis) -> Policy:  # fmt: skip
     """A strategy's code as a policy: at each time, it sees only the bars the feed gives.
@@ -299,36 +340,6 @@ def strategy_policy(registry: Registry, strategy: Strategy, records: Records,
         return checked(strategy, targets(data, now))
 
     return policy
-
-
-class Oracle:
-    """A planted strategy that looks for a bar after ``now``. A sound feed never shows one."""
-
-    def __init__(self, ticker: str) -> None:
-        """Start with nothing seen.
-
-        Args:
-            ticker: The ticker it trades.
-        """
-        self.ticker = ticker
-        self.saw_future = False
-
-    def __call__(self, data: Data, now: datetime) -> dict[str, float]:
-        """Go long only if the next bar, which it shouldn't see, rises.
-
-        Args:
-            data: What the harness gives it.
-            now: The time.
-
-        Returns:
-            All in the ticker before a rise it saw, else nothing.
-        """
-        bars = data.ticker(self.ticker)
-        later = [b for b in bars if datetime.fromisoformat(b.time) > now]
-        if later:
-            self.saw_future = True
-            return {self.ticker: 1.0}
-        return {}
 
 
 def _tax(run: Run, regime: str) -> float:
@@ -365,6 +376,7 @@ class Settings:
         feed: What the strategy may see at a time. Only a test of the oracle changes it.
         factor: A stress series among the records, such as FRED's BAA10Y, whose changes
             the stress report tests the returns against (#219). None skips that part.
+        vol_window: The past periods that the inverse-volatility benchmark's σ spans (#332).
     """
 
     venue: CostModel
@@ -373,6 +385,7 @@ class Settings:
     seed: int = 0
     feed: Feed = basis
     factor: Source | None = None
+    vol_window: int = 60
 
 
 def evaluate(registry: Registry, records: Records, strategy: Strategy, targets: Targets,

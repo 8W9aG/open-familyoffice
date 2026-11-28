@@ -57,6 +57,7 @@ The statuses:
 | [Optimal Versus Naive Diversification](optimal-versus-naive-diversification.md) (DeMiguel, Garlappi & Uppal, 2009) | planned | Optimised portfolios rarely beat 1/N out of sample on ten years of data, and turn over far more. The reason 1/N is a benchmark in `docs/soundness.md` M7. #261 builds it on the strategy's own times. |
 | [skfolio: Portfolio Optimization in Python](skfolio.md) (Delatte, Nicolini & Manzi, 2026) | planned | A scikit-learn library for portfolio optimisation, with purged splitters, a deflated Sharpe ratio and naive baselines. Its splitters default to no purge, its Sortino's target is the mean, and no measure has an error, so the project keeps its own. #332 takes its inverse-volatility baseline. |
 | [A Machine Learning Approach to Regime Modeling](regime-modeling-gmm.md) (Botte & Bao, 2021) | planned | A Gaussian mixture finds four market conditions in 17 factors since 1971, but labels history in sample. Spells last about nine days, persistence the model never fitted. #328 fits one on past public data for stress tests by condition. |
+| [scikit-rmt](scikit-rmt.md) (Santorum Varela, 2021) | not applicable | Random matrix ensembles, spectral laws and an MRI denoiser. Its pins (NumPy ≤ 1.26.4, SciPy ≤ 1.12) don't fit the project. The Marchenko–Pastur edge already lives in `independence.noise_edge`, and the calibration (#307) showed the edge counts factors, not trials. |
 
 ## Forecasts, calibration and scoring
 
@@ -76,6 +77,7 @@ The statuses:
 | [Explaining the Favorite–Long Shot Bias](favourite-longshot-bias.md) (Snowberg & Wolfers, 2010) | planned | On 6.4 million U.S. horse starts, misjudged probabilities explain why odds overprice longshots better than a taste for risk does. #109 and #11 use it. |
 | [Psychological Strategies for Winning a Geopolitical Forecasting Tournament](forecasting-tournament.md) (Mellers et al., 2014) | planned | Training, teams and elite teams improved Brier-scored forecasts, through both calibration and resolution. #8 and #109 use its scoring and its out-of-sample test of skill. |
 | [Practical Guide to Applied Conformal Prediction in Python](conformal-prediction.md) (Manokhin, 2023) | planned | Prediction intervals and calibrated probabilities with a coverage guarantee, which needs exchangeable data. Returns aren't, so coverage must be tested by period. #10, #87 and #109 use it. |
+| [Forecasting of Stock Prices Using Machine Learning Models](ml-stock-price-forecasting.md) (Wong et al., 2023) | not applicable | Four ML models forecast Tesla's price level every 15 minutes, with no random-walk baseline. The last close does as well or better (2.79% MAPE at one day, against 3.7%). A worked example of why forecasts must beat a random walk on `scoring.compare`. |
 
 ## Event-driven strategies
 
