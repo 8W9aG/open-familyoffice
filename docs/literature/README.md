@@ -129,6 +129,7 @@ The statuses:
 | Page | Status | Why |
 | --- | --- | --- |
 | [Carry](carry.md) (Koijen, Moskowitz, Pedersen & Vrugt, 2018) | planned | Carry, the return if prices stay unchanged, predicts returns in bonds, currencies, commodities and equity futures. A global carry factor had a Sharpe ratio of 1.10 before costs. No costs are charged, and its weights use the whole sample. It sets how the harness rolls futures (#221, #133). |
+| [Front-Running the Goldman Roll](goldman-roll.md) (Mou, 2011) | planned | Index rolls on business days 5 to 9 moved calendar spreads in 2000–2010. The paper's best Sharpe ratio is annualised over trading days only, with no costs. A continuous futures series must state its roll and charge the spread at each one (#221). |
 
 ## Market power
 
