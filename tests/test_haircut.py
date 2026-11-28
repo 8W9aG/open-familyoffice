@@ -4,7 +4,6 @@ import math
 import re
 
 import pytest
-from scipy import stats
 
 from open_familyoffice.haircut import (
     Haircut,
@@ -46,23 +45,40 @@ def test_bad_p_values_are_refused(p, message):
             adjust(p)
 
 
-@pytest.mark.parametrize(("t", "df"), [(2.0, 5), (0.5, 119), (3.3, 30), (10.0, 4), (0.0, 7)])
-def test_the_t_tail_matches_scipy(t, df):
-    assert t_tail(t, df) == pytest.approx(2 * stats.t.sf(t, df), rel=1e-10)
+# Reference values from SciPy 1.18.1 (stats.t, stats.norm, stats.beta), recorded here so that
+# the tests don't need SciPy, which CI doesn't install.
+TAILS = [  # t, df, the two-sided t tail, the two-sided Normal tail
+    (2.0, 5, 0.10193947882985835, 0.04550026389635839),
+    (0.5, 119, 0.6179984086983166, 0.6170750774519738),
+    (3.3, 30, 0.002499307439798054, 0.0009668482847675549),
+    (10.0, 4, 0.000562003622715991, 1.523970604832094e-23),
+    (0.0, 7, 1.0, 1.0),
+]
+QUANTILES = [  # two-sided p, df, the t quantile, the Normal quantile
+    (0.05, 10, 2.2281388519862753, 1.9599639845400545),
+    (0.001, 3, 12.923978636687481, 3.2905267314918945),
+    (0.5, 119, 0.6765569983143938, 0.6744897501960817),
+    (0.9, 2, 0.14213381090374025, 0.12566134685507402),
+]
+
+
+@pytest.mark.parametrize(("t", "df", "tail", "normal"), TAILS)
+def test_the_t_tail_matches_scipy(t, df, tail, normal):
+    assert t_tail(t, df) == pytest.approx(tail, rel=1e-10)
     assert t_tail(-t, df) == pytest.approx(t_tail(t, df))
-    assert t_tail(t, None) == pytest.approx(2 * stats.norm.sf(t), rel=1e-10)
+    assert t_tail(t, None) == pytest.approx(normal, rel=1e-10)
 
 
-@pytest.mark.parametrize(("p", "df"), [(0.05, 10), (0.001, 3), (0.5, 119), (0.9, 2)])
-def test_the_t_quantile_inverts_the_tail(p, df):
-    assert t_quantile(p, df) == pytest.approx(stats.t.isf(p / 2, df), rel=1e-9)
-    assert t_quantile(p, None) == pytest.approx(stats.norm.isf(p / 2), rel=1e-9)
+@pytest.mark.parametrize(("p", "df", "quantile", "normal"), QUANTILES)
+def test_the_t_quantile_inverts_the_tail(p, df, quantile, normal):
+    assert t_quantile(p, df) == pytest.approx(quantile, rel=1e-9)
+    assert t_quantile(p, None) == pytest.approx(normal, rel=1e-9)
 
 
 def test_the_beta_function_at_its_ends():
     assert _beta(2, 3, 0.0) == 0.0 and _beta(2, 3, 1.0) == 1.0
-    assert _beta(2, 3, 0.4) == pytest.approx(stats.beta.cdf(0.4, 2, 3), rel=1e-12)
-    assert _beta(2, 3, 0.9) == pytest.approx(stats.beta.cdf(0.9, 2, 3), rel=1e-12)
+    assert _beta(2, 3, 0.4) == pytest.approx(0.5248, rel=1e-12)  # SciPy's stats.beta.cdf
+    assert _beta(2, 3, 0.9) == pytest.approx(0.9963, rel=1e-12)
 
 
 def test_exhibit_5_bonferroni():
@@ -73,7 +89,7 @@ def test_exhibit_5_bonferroni():
     assert h.sharpe * math.sqrt(12) == pytest.approx(0.232, abs=0.002)
     assert h.haircut == pytest.approx(1 - h.sharpe / sr)
     assert h.sharpe == t_quantile(h.adjusted, 119) / math.sqrt(120)  # through the t, not Normal
-    assert h.p_value == pytest.approx(2 * stats.t.sf(sr * math.sqrt(120), 119))
+    assert h.p_value == pytest.approx(0.004661947553839986, rel=1e-10)  # SciPy's stats.t.sf
 
 
 def test_a_haircut_with_no_other_test_is_none():
