@@ -12,7 +12,7 @@ from labinacan.site import build as site_build
 from open_familyoffice import site
 from open_familyoffice.costs import CHECKED, VENUES, CostModel
 from open_familyoffice.evaluation import Check, Estimate, Evaluation
-from open_familyoffice.harness import Settings, evaluate, paper_market
+from open_familyoffice.harness import Settings, evaluate
 from open_familyoffice.metrics import cvar, max_drawdown, psr, sharpe, sortino
 from open_familyoffice.store import Store
 from open_familyoffice.tearsheet import (
@@ -20,6 +20,7 @@ from open_familyoffice.tearsheet import (
     equity_chart,
     numbers,
     paper,
+    paper_market,
     part,
     underwater_chart,
     years,
@@ -112,6 +113,10 @@ def test_a_ledger_action_without_a_price_is_refused():
     ledger[1]["prices"] = {}
     with pytest.raises(ValueError, match=re.escape("has no price for AAA")):
         paper_market(ledger)
+    two = [{**line, "targets": {"AAA": 0.5, "BBB": 0.5}} for line in ledger]
+    two[0]["prices"] = {"AAA": 100.0, "BBB": 10.0}
+    with pytest.raises(ValueError, match=re.escape("has no price for AAA, BBB")):
+        paper_market(two)
 
 
 def _build(root, store, tmp_path):  # noqa: F811

@@ -40,6 +40,18 @@ STATE = "state.json"  # each series' last pull and each unit's last action
 KNOWN = "known"  # a value's field that says when it became public, in seconds since 1970
 
 
+def public(line: dict[str, Any]) -> float:
+    """When a line became public, with no back-fill delay: its :data:`KNOWN`, or its ``seen_at``.
+
+    Args:
+        line: A series' line (``Store.records``).
+
+    Returns:
+        The time, in seconds since 1970.
+    """
+    return float(line["values"].get(KNOWN, datetime.fromisoformat(line["seen_at"]).timestamp()))
+
+
 def known_lines(records: list[dict[str, Any]], when: datetime,
                 delay: timedelta | None = None) -> dict[str, dict[str, Any]]:  # fmt: skip
     """Each time's line as it was known at ``when``: the one rule of when a value was public.
@@ -63,7 +75,7 @@ def known_lines(records: list[dict[str, Any]], when: datetime,
     latest: dict[str, tuple[float, dict[str, Any]]] = {}
     for line in records:
         time = line["time"]
-        at = line["values"].get(KNOWN, datetime.fromisoformat(line["seen_at"]).timestamp())
+        at = public(line)
         if delay is not None and time not in first and KNOWN not in line["values"]:
             at = min(at, (datetime.fromisoformat(time) + delay).timestamp())
         first.add(time)
