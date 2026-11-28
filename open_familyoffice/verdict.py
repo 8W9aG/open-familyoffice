@@ -108,10 +108,10 @@ def _deflated(case: Case) -> float:
 
 
 def _beats(case: Case) -> bool:
-    """Whether StepM rejects the selected trial against the benchmark at :data:`FWER`.
+    """Whether StepM picks the selected trial over the benchmark, at the error rate FWER.
 
-    A trial whose returns differ from the benchmark's by a constant, such as the benchmark
-    itself, can't beat it, so StepM isn't run.
+    Some trials differ from the benchmark by a constant, such as the benchmark itself. Such a
+    trial can't beat it, so StepM isn't run.
 
     Args:
         case: The case.
