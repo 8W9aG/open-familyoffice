@@ -30,8 +30,8 @@ VERSIONS = {
     "2026-11-28T21:17:36.402485+00:00": ("observation date", 376),
     "2026-11-28T22:32:41.639535+00:00": ("observation date, PCMCI on shared dates", 141),
 }
-# The members that the last version's joint PCMCI runs left out, for less than
-# graphs.MIN_YEARS of history, from the build's own output (#574).
+# The members that the last version's joint PCMCI runs left out (#574). Each one has less
+# history than graphs.MIN_YEARS. The build's own output names them.
 LEFT_OUT = ("fred/BAMLH0A0HYM2", "yahoo-finance/BITO", "yahoo-finance/ETH-USD")
 # The pairs whose lag-1 Granger edge showed a timing artefact in one version.
 ARTEFACTS = (
