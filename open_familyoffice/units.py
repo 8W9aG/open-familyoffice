@@ -43,8 +43,8 @@ HORIZONS = ("quarterly", "monthly", "weekly", "daily", "hourly")
 ACCESS = ("free", "key", "paid")  # free, a free key, or a paid plan
 # Whether a dataset keeps delisted or expired assets (free), drops them (biased), or doesn't say.
 SURVIVORSHIP = ("free", "biased", "unknown")
-# What the public site may show from a dataset: its values, only results derived from it, or
-# nothing yet, while its terms are unread or need a contract (#340).
+# What the public site may show from a dataset: its values, or only results derived from it.
+# Or nothing yet, while its terms are unread or need a contract (#340).
 PUBLISH = ("raw", "derived", "none")
 # The lifecycle of a strategy or a portfolio: worked on, paper traded, or stopped.
 PRELIVE, LIVE, RETIRED = "prelive", "live", "retired"
