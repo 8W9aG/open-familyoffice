@@ -7,9 +7,9 @@ which is the only writer, so a run can't skip the ledger.
 
 A trial counts more than a parameter set. Its ``choices`` hold the design choices too. They
 are the dates, the cleaning, the frequency, the weighting, the window lengths, and each
-candidate signal with its sign and weight rules. A strategy revised after a failed test is a new trial.
-A ``planted`` trial, such as a look-ahead oracle that tests the harness, is kept but not
-counted.
+candidate signal with its sign and weight rules. A strategy revised after a failed test is
+a new trial. A ``planted`` trial, such as a look-ahead oracle that tests the harness, is
+kept but not counted.
 
 Under the store's root:
 
