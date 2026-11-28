@@ -562,8 +562,10 @@ def test_the_cap_is_twenty_megabytes():
 def test_a_redirect_off_https_or_the_host_is_refused_without_the_key(newurl):
     request = urllib.request.Request("https://api.example.org/a?api_key=SECRET")
     handler = fetchers.SameHostRedirects()
+    body, headers = io.BytesIO(b"moved"), {"Location": newurl}
     with pytest.raises(urllib.error.HTTPError) as error:
-        handler.redirect_request(request, io.BytesIO(), 302, "Found", {}, newurl)
+        handler.redirect_request(request, body, 302, "Found", headers, newurl)
+    assert error.value.hdrs is headers and error.value.fp is body
     where = "://".join(urllib.parse.urlsplit(newurl)[:2]).split("/b")[0]
     assert str(error.value) == f"HTTP Error 302: refused a redirect to {where}"
     assert "SECRET" not in str(error.value) and error.value.url == where
@@ -591,3 +593,13 @@ def test_redact_hides_each_set_key(monkeypatch):
     monkeypatch.setenv("ALPHA_VANTAGE_API_KEY", "zz9")
     assert fetchers.redact("apikey=zz9") == "apikey=***"
     assert fetchers.KEYS == ("FRED_API_KEY", "ALPHA_VANTAGE_API_KEY")
+
+
+def test_a_code_that_isn_t_a_redirect_keeps_its_response_in_the_error():
+    request = urllib.request.Request("https://api.example.org/a")
+    body = io.BytesIO(b"choices")
+    with pytest.raises(urllib.error.HTTPError) as error:
+        fetchers.SameHostRedirects().redirect_request(
+            request, body, 300, "Multiple Choices", {}, "https://api.example.org/b"
+        )
+    assert error.value.fp is body

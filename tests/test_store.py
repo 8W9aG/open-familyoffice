@@ -296,3 +296,9 @@ def test_state_is_swapped_in_whole_so_a_cut_write_keeps_the_old_file(tmp_path, m
         store.pulled(source, datetime(2026, 1, 2, tzinfo=UTC))
     assert (tmp_path / "state.json").read_text() == before
     assert store.last_pull(source) == first
+
+
+def test_state_is_written_into_a_store_whose_folders_don_t_exist_yet(tmp_path):
+    store = Store(tmp_path / "a" / "b")
+    store.pulled(Source("prices", "X"), datetime(2026, 1, 1, tzinfo=UTC))
+    assert (tmp_path / "a" / "b" / "state.json").exists()
