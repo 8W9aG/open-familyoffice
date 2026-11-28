@@ -58,7 +58,8 @@ The vendor also forecasts the monthly CPI print, "since the launch of Truflation
 | Alpha Vantage (`alpha-vantage.md`, #279) | personal, "private and individual in nature" | likely outside the licence | 25 requests a day |
 | Finnhub (`finnhub.md`, #281) | personal use only | forbidden without written approval | some endpoints |
 | Truflation (this page) | "internal use" during the subscription | not granted | none |
-| LunarCrush (#278), Unusual Whales (#282) | not reviewed yet | not reviewed yet | not reviewed yet |
+| LunarCrush (`lunarcrush.md`, #278) | the pricing FAQ allows commercial use "within the limits of your selected plan" | the terms returned only a title, so unread | the pricing page lists none, the developer hub lists one |
+| Unusual Whales (#282) | not reviewed yet | not reviewed yet | not reviewed yet |
 
 **Only frozen values recorded live are point-in-time.** A backtest needs the value that was known on each day. Before launch, no value was known. After launch, the frozen values are the candidates, if they really were published on their dates. The tick could record them with `seen_at` from now on (`open_familyoffice/store.py`), as it does for FRED (#295). But that needs a subscription, and the licence still bars the site from showing them.
 

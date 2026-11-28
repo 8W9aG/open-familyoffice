@@ -59,6 +59,8 @@ The statuses:
 | [A Machine Learning Approach to Regime Modeling](regime-modeling-gmm.md) (Botte & Bao, 2021) | planned | A Gaussian mixture finds four market conditions in 17 factors since 1971, but labels history in sample. Spells last about nine days, persistence the model never fitted. #328 fits one on past public data for stress tests by condition. |
 | [scikit-rmt](scikit-rmt.md) (Santorum Varela, 2021) | not applicable | Random matrix ensembles, spectral laws and an MRI denoiser. Its pins (NumPy ≤ 1.26.4, SciPy ≤ 1.12) don't fit the project. The Marchenko–Pastur edge already lives in `independence.noise_edge`, and the calibration (#307) showed the edge counts factors, not trials. |
 | [PyMC](pymc.md) (Abril-Pla et al., 2023) | not applicable | Bayesian models compiled through PyTensor and sampled by NUTS. The project's metrics already carry errors from closed forms and a bootstrap. PyMC would earn an optional extra only for shrinkage across trials or a posterior check of paper against backtest. |
+| [scikit-survival](scikit-survival.md) (Pölsterl, 2020) | not applicable | Survival models and censored scores on scikit-learn, under GPL-3.0. The project needs only Kaplan–Meier and competing-risk incidence, which statsmodels has under BSD. With 10 strategies and 3 events, a Kaplan–Meier interval spans 0.42 to 0.98. |
+| [hmmlearn](hmmlearn.md) (hmmlearn developers, 0.3.3) | not applicable | Its state probabilities and paths all use the whole sequence, so they look ahead. The filtered forward pass is private, and the package is in limited maintenance. Regime signals should use a forward filter, refitted on an expanding window. |
 
 ## Forecasts, calibration and scoring
 
@@ -80,6 +82,7 @@ The statuses:
 | [Practical Guide to Applied Conformal Prediction in Python](conformal-prediction.md) (Manokhin, 2023) | planned | Prediction intervals and calibrated probabilities with a coverage guarantee, which needs exchangeable data. Returns aren't, so coverage must be tested by period. #10, #87 and #109 use it. |
 | [Forecasting of Stock Prices Using Machine Learning Models](ml-stock-price-forecasting.md) (Wong et al., 2023) | not applicable | Four ML models forecast Tesla's price level every 15 minutes, with no random-walk baseline. The last close does as well or better (2.79% MAPE at one day, against 3.7%). A worked example of why forecasts must beat a random walk on `scoring.compare`. |
 | [Uncertainty in Gradient Boosting via Ensembles](catboost-uncertainty.md) (Malinin, Prokhorenkova & Ustimenko, 2021) | not applicable | CatBoost's knowledge uncertainty. True ensembles flag out-of-domain inputs well, but the cheap virtual ensemble is at or below chance on four of eight regression datasets. A return forecast would need true ensembles, tested on the project's own shifts. |
+| [Darts](darts.md) (Herzen et al., 2022) | not applicable | One interface over classical, tree and deep forecasting models, with a walk-forward that retrains by default. It trusts the user on which covariates were known when, and on what a pre-trained model saw. The page gives a leakage checklist. |
 
 ## Event-driven strategies
 
@@ -87,6 +90,7 @@ The statuses:
 | --- | --- | --- |
 | [Event Studies in Economics and Finance](event-studies.md) (MacKinlay, 1997) | planned | The standard method for abnormal returns around an event, their tests, and the number of events needed to detect an effect. #8, #11 and #87 use it for event-driven strategies. |
 | [Characteristics of Risk and Return in Risk Arbitrage](merger-arbitrage-risk.md) (Mitchell & Pulvino, 2001) | planned | Merger arbitrage loses in market crashes, like a short index put. After costs and position limits its excess return is about 4% a year. #8 and #9 use it. |
+| [BioPharmCatalyst, and Returns around Biotech Catalysts](biopharmcatalyst.md) (BioPharmCatalyst, read 2026) | not applicable | The site renders only in a browser, so it stays unread. openFDA records approvals almost alone, and ClinicalTrials.gov keeps no past versions in its API. Three studies find large moves on the day, but no strategy tested after costs. |
 
 ## Crypto market data
 
