@@ -103,6 +103,7 @@ The statuses:
 | [Alpha Vantage: a Market-Data API](alpha-vantage.md) (Alpha Vantage, read 2026) | not applicable | Raw prices, splits, dividends, listings and options history. Its terms grant personal use only, which a public site likely exceeds. The free key gives 100 days of bars. Its delisted list misses Lehman and Bear Stearns. Don't subscribe now. |
 | [Finnhub: a Market, Fundamental and Alternative-Data API](finnhub.md) (Finnhub, read 2026) | not applicable | Its terms forbid sharing "derived results" without written approval, and require deleting data when a subscription ends. Most useful endpoints are premium. Its supply-chain links have no dates, and historical constituents are undocumented. |
 | [Truflation: a Daily US Inflation Index](truflation.md) (Truflation, 2026) | not applicable | Its licence is for internal use, with no free tier. Its history before it went live is back-cast. Its "lead" over CPI comes from correlations of levels, with CPI dated by its release, so the lead may be publication delay. |
+| [LunarCrush: social data for crypto and stocks](lunarcrush.md) (LunarCrush, read 2026) | planned | A paid source of social attention and sentiment, hourly since 2020. Its history isn't shown to be point-in-time, engagements grow after their hour, and its Galaxy Score and AltRank contain the price. Only data the tick collects can be trusted, from raw counts. |
 
 ## Causality and the dependency graph
 
