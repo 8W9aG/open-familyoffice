@@ -159,7 +159,9 @@ def events(store: Store, member: Member, as_of: datetime) -> list[tuple[float, s
     FRED's lines are vintages, each with its own time of release (:data:`store.KNOWN`), so
     each one is an event. A price series' lines are put on the share basis of ``as_of``
     first (``actions.basis``), so a split doesn't show as a change. Each of its values then
-    became public when its time's first line did.
+    became public when its time's first line did. A daily close was also public by the end
+    of its own day in UTC. The store's back-fill delay is a day later. With it, a close
+    would be read a day after FRED's value for the same day, such as VIXCLS's.
 
     Args:
         store: The store.
@@ -180,7 +182,10 @@ def events(store: Store, member: Member, as_of: datetime) -> list[tuple[float, s
     else:
         first: dict[datetime, float] = {}
         for at, line in known:
-            first.setdefault(datetime.fromisoformat(line["time"]), at)
+            time = datetime.fromisoformat(line["time"])
+            if member.frequency == "daily":
+                at = min(at, _moment(time.astimezone(UTC).date()))
+            first.setdefault(time, at)
         found = [(first[datetime.fromisoformat(b.time)], b.time, float(b.values["Close"]))
                  for b in basis(records, as_of, delay) if "Close" in b.values]  # fmt: skip
     return sorted((e for e in found if e[0] <= cutoff), key=lambda e: e[0])

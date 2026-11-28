@@ -395,8 +395,8 @@ def test_a_back_filled_history_pulled_after_the_build_is_public_from_its_own_tim
                  datetime(2026, 3, 1, tzinfo=UTC))  # fmt: skip
     found = events(store, Member(src, "daily"), AS_OF)
     assert [(at, v) for at, _, v in found] == [
-        (_ts(2025, 6, 3, 4), 10.0),
-        (_ts(2025, 6, 4, 4), 11.0),
+        (_ts(2025, 6, 3), 10.0),
+        (_ts(2025, 6, 4), 11.0),
     ]
 
 
@@ -448,3 +448,38 @@ def test_a_log_change_into_zero_is_refused():
     found = [(_ts(2026, 1, 1), "2025-12-31", 5.0), (_ts(2026, 1, 2), "2026-01-01", 0.0)]
     with pytest.raises(ValueError, match="^a log change needs values above 0, not 5.0 and 0.0$"):
         changes(found, [date(2025, 12, 31), date(2026, 1, 1)], "log")
+
+
+def test_a_daily_close_is_read_on_the_same_date_as_fred_s_value_for_that_day(tmp_path):
+    store = Store(tmp_path)
+    vix, qqq = Source("fred", "VIXCLS"), Source("yahoo-finance", "QQQ")
+    days = ["2026-11-16", "2026-11-17", "2026-11-18"]
+    # FRED dates VIXCLS's vintage the day of the value, so it is public at 00:00 the next day.
+    seen = datetime(2026, 11, 27, tzinfo=UTC)
+    store.record(vix, [Bar(f"{d}T00:00:00+00:00",
+                           {"value": 20.0 + i, KNOWN: _ts(2026, 11, 17 + i)})
+                       for i, d in enumerate(days)], seen)  # fmt: skip
+    # Yahoo's bars carry 05:00 UTC, and these were back-filled after the fact.
+    store.record(qqq, [Bar(f"{d}T05:00:00+00:00", {"Close": 100.0 + i})
+                       for i, d in enumerate(days)], seen)  # fmt: skip
+    dates = grid("daily", date(2026, 11, 16), date(2026, 11, 18))
+    at = datetime(2026, 11, 28, tzinfo=UTC)
+    fred = changes(events(store, Member(vix, "daily"), at), dates, "diff")
+    close = changes(events(store, Member(qqq, "daily"), at), dates, "diff")
+    assert fred == [None, 1.0, 1.0]
+    assert close == [None, 1.0, 1.0]  # day D's close and day D's VIX on the same date
+
+
+def test_a_weekly_price_bar_keeps_the_store_s_back_fill_time(tmp_path):
+    store, src = Store(tmp_path), Source("yahoo-finance", "W")
+    store.record(src, [Bar("2025-06-02T04:00:00+00:00", {"Close": 1.0})],
+                 datetime(2026, 3, 1, tzinfo=UTC))  # fmt: skip
+    found = events(store, Member(src, "monthly"), AS_OF)
+    assert found[0][0] == _ts(2025, 6, 3, 4)  # a bar of a longer period closes later
+
+
+def test_a_value_public_at_the_build_s_time_counts(tmp_path):
+    store, src = Store(tmp_path), Source("fred", "X")
+    store.record(src, [Bar("2025-12-31T00:00:00+00:00", {"value": 1.0, KNOWN: AS_OF.timestamp()})],
+                 datetime(2026, 1, 2, tzinfo=UTC))  # fmt: skip
+    assert [v for _, _, v in events(store, Member(src, "daily"), AS_OF)] == [1.0]
