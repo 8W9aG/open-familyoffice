@@ -145,3 +145,9 @@ The statuses:
 | [Chip War, through Its Author's Testimony](chip-war.md) (Miller, 2022, with testimony of 2025 and 2026) | not applicable | The book is unread. Miller's open testimony places today's chokepoints in chips, memory and power, with no rule to test. Export controls are dated events, so an event study must date them by announcement. |
 | [Good Economics for Hard Times, through Its Authors' Nobel Lectures](good-economics-hard-times.md) (Banerjee & Duflo, 2019) | not applicable | The book is unread. The lectures' standard of evidence carries over. Test a concept in many places and pool the results. Count the shelved failures, and expect effects to differ at scale. |
 | [The Wealth of Nations](wealth-of-nations.md) (Smith, 1776) | not applicable | A founding text, not evidence. Its natural price, its new trades whose profits competition erodes, and its overvalued long shots frame three topics. They are decay, mean reversion and the longshot bias. Its maxims of taxation frame #34. |
+
+## Off-topic mathematics
+
+| Page | Status | Why |
+| --- | --- | --- |
+| [Quaternion Algebras](quaternion-algebras.md) (Voight, 2021) | not applicable | A graduate text on quaternion algebras in number theory and geometry. Its uses outside mathematics are rotations, physics and wireless codes, and none bears on the project's markets or metrics. |
