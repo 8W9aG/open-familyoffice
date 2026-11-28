@@ -124,6 +124,7 @@ The statuses:
 | [Detecting and Quantifying Causal Associations in Large Nonlinear Time Series Datasets](pcmci.md) (Runge, Nowack, Kretschmer, Flaxman & Sejdinovic, 2019) | planned | PCMCI tests each lagged link given the other series' pasts. It kept false positives near 5% where Granger tests lost power, in simulations that meet its assumptions. Markets break them: hidden drivers, trends, same-day effects. #187 should prefer LPCMCI and count the search. |
 | [Estimation of a Structural Vector Autoregression Model Using Non-Gaussianity](var-lingam.md) (Hyvärinen et al., 2010) | planned | VAR-LiNGAM orders effects within a period from non-Gaussian, independent shocks. Volatility clustering breaks independence over time, and its finance example's instantaneous effects are time-zone gaps. #187 can use it on series that close together, with a block bootstrap. |
 | [Thinking in Systems, through Meadows's Leverage Points](thinking-in-systems.md) (Meadows, 2008, with her 1999 essay) | not applicable | The book is unread. The essay has no data, but four of its ideas become checks. Delays cause cycles, and positive loops run until something stops them. Goals and rules matter most, and rarely used safeguards get cut first. |
+| [Causality, through Pearl's Overview](pearl-causality.md) (Pearl, 2009) | planned | Seeing is not doing, and every causal conclusion rests on an untested assumption. The back-door criterion says which drivers to adjust for, and adjusting for a collider or a mediator adds bias. The book is unread. |
 
 ## Trading costs and tax
 
