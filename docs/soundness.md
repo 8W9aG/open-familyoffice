@@ -289,12 +289,18 @@ The cost models and the tax regimes are code, so that every evaluation charges a
 
 ## Decisions for the maintainer
 
-The reviews leave these open. Each is recorded on its review page.
+The maintainer set the verdict's rule on 2026-11-28 (#12). It is `PROTOCOL_VERSION` 1 in `open_familyoffice/verdict.py`.
+
+- **The error rate:** family-wise, with the studentized StepM at 10%.
+- **Candidate:** DSR ≥ 0.95, and the harness caught its planted look-ahead oracle.
+- **PBO:** reported with its spread, not gated on, until #5 calibrates a level.
+- **The benchmark:** buy-and-hold of the universe, plus 1/N with two or more assets, both charged costs on the same times (#261).
+- **A backtest's Sharpe ratio:** not halved. DSR and a paper trade stand in for it.
+- **Betting and prediction markets:** judged on returns, like the others.
+- **Strategies that call a language model:** they may be backtested. The verdict says that the backtest has a large amount of leakage, and that the paper test should run longer.
+- **Paper trade:** a candidate that StepM rejects against the benchmark, with a positive mean excess return after costs and tax.
+
+Still open:
 
 1. Which formula versions #8 uses for PSR, MinTRL and DSR.
-2. Which error rate the verdict (#12) controls: the family-wise rate (StepM, Holm) or the false discovery rate (BHY), and at what level.
-3. The DSR level, the PBO level and the benchmark for each market: buy-and-hold, 1/N or both.
-4. The default MAR for Sortino and threshold for Omega.
-5. Whether a betting or prediction-market strategy must beat the market on a proper score, and pass a minimum count of settled bets.
-6. Whether a strategy that calls a language model counts only forward evidence after the model's release date.
-7. Whether the verdict halves a backtest's Sharpe ratio by default.
+2. The default MAR for Sortino and threshold for Omega.

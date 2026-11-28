@@ -83,6 +83,11 @@ automatic_issue_workflows = []
 # The workflows that auto-merge starts on main after its merge (#104): a push would.
 main_runs = ["labinacan-ci.yml", "deploy.yml", "modal.yml"]
 
+[tool.labinacan.breaking]
+# A change to the decision rule's version is breaking (scripts/changelog.py next, #12).
+file = "open_familyoffice/verdict.py"
+marker = "PROTOCOL_VERSION ="
+
 [tool.labinacan.brand]
 # The brand: a can on the 3 x 3 grid of the mark. Its lid row is full, its label
 # column is full and its sides are two thirds full, so the shape reads without colour.
