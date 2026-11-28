@@ -122,6 +122,7 @@ The statuses:
 
 | Page | Status | Why |
 | --- | --- | --- |
+| [Best Practices in Data Cleaning](best-practices-in-data-cleaning.md) (Osborne, 2013) | planned | Missing data and outliers for surveys. Its imputations fit on the whole sample, which is look-ahead in a backtest, and it removes true extremes, which in returns are the risk. Its rule to report all cleaning gives #441. |
 | [The FRED API, and Reading FRED Point in Time](fred-api-point-in-time.md) (Federal Reserve Bank of St. Louis, read 2026) | used | The API returns today's vintage by default. Its real-time parameters give each value as known on a past date. The tick's fetcher reads the latest revision and dates it by period, which #295 fixes. |
 | [statsmodels: Econometric and Statistical Modeling with Python](statsmodels.md) (Seabold & Perktold, 2010) | used | The standard Python econometrics library: HAC errors, unit roots, VAR and Granger tests, regime switching and diagnostics. It has no block bootstrap, DSR, PBO or StepM, so the evaluator keeps its own. It is a core dependency, behind the guards of `econometrics.py` against its full-sample fits (#315). |
 | [Alpha Vantage: a Market-Data API](alpha-vantage.md) (Alpha Vantage, read 2026) | not applicable | Raw prices, splits, dividends, listings and options history. Its terms grant personal use only, which a public site likely exceeds. The free key gives 100 days of bars. Its delisted list misses Lehman and Bear Stearns. Don't subscribe now. |
