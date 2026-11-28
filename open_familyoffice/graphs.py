@@ -160,8 +160,8 @@ def events(store: Store, member: Member, as_of: datetime) -> list[tuple[float, s
     each one is an event. A price series' lines are put on the share basis of ``as_of``
     first (``actions.basis``), so a split doesn't show as a change. Each of its values then
     became public when its time's first line did. A daily close was also public by the end
-    of its own day in UTC. The store's back-fill delay is a day later, which would read a
-    close a day after FRED's value for the same day, such as VIXCLS's.
+    of its own day in UTC. The store's back-fill delay is a day later. With it, a close
+    would be read a day after FRED's value for the same day, such as VIXCLS's.
 
     Args:
         store: The store.
