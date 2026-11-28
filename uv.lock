@@ -3014,6 +3014,7 @@ wheels = [
 name = "open-familyoffice"
 source = { editable = "." }
 dependencies = [
+    { name = "joblib" },
     { name = "labinacan", extra = ["pii", "r2"] },
     { name = "statsmodels" },
     { name = "tigramite" },
@@ -3051,6 +3052,7 @@ modal = [
 
 [package.metadata]
 requires-dist = [
+    { name = "joblib", specifier = ">=1.2" },
     { name = "labinacan", extras = ["map"], marker = "extra == 'map'" },
     { name = "labinacan", extras = ["pii", "r2"], specifier = "==0.1.8" },
     { name = "statsmodels", specifier = "==0.15.0" },
