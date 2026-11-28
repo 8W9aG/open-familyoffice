@@ -1,8 +1,8 @@
 """The haircut Sharpe ratio and adjusted p-values for a family of trials (#94).
 
 Harvey and Liu (2015) treat a backtest's Sharpe ratio as a test: t = SR·√T. They turn it into
-a two-sided p-value, adjust that p-value for the number of tests, and turn the adjusted
-p-value back into a Sharpe ratio, the haircut Sharpe ratio. The review is
+a two-sided p-value, and adjust that p-value for the number of tests. Then they turn the
+adjusted p-value back into a Sharpe ratio, the haircut Sharpe ratio. The review is
 ``docs/literature/backtesting-haircut-sharpe.md``.
 
 Here the adjustment uses the family's own p-values from the trial ledger (#7), not the paper's
@@ -68,18 +68,18 @@ def holm(p: Sequence[float]) -> list[float]:
     values = _check(p)
     m = len(values)
     order = sorted(range(m), key=values.__getitem__)
-    adjusted, running = [0.0] * m, 0.0
+    adjusted, running = {}, 0.0
     for rank, k in enumerate(order):
         running = max(running, min(1.0, (m - rank) * values[k]))
         adjusted[k] = running
-    return adjusted
+    return [adjusted[k] for k in range(m)]
 
 
 def bhy(p: Sequence[float]) -> list[float]:
     """Benjamini–Hochberg–Yekutieli adjusted p-values, as Harvey and Liu (2015) write them.
 
-    The largest p-value stays as it is. Each smaller one, at rank i, is the smaller of the
-    next one's adjusted value and M·c(M)·p₍ᵢ₎/i, with c(M) = Σ 1/j. The textbook form would
+    The largest p-value stays as it is. Let c(M) = Σ 1/j. Each smaller one, at rank i, is
+    the smaller of the next one's adjusted value and M·c(M)·p₍ᵢ₎/i. The textbook form would
     also multiply the largest by c(M). The paper's example needs this form.
 
     Args:
@@ -194,11 +194,11 @@ def t_quantile(p: float, df: float | None) -> float:
     if df is None:
         return NORMAL.inv_cdf(1 - p / 2)
     low, high = 0.0, 1.0
-    while t_tail(high, df) > p:
+    while t_tail(high, df) > p:  # pragma: no mutate, equivalent: a tie has measure 0
         high *= 2  # pragma: no mutate, equivalent: any growth brackets the same root
     for _ in range(200):  # pragma: no mutate, equivalent: the bisection has long converged
         mid = (low + high) / 2
-        if t_tail(mid, df) > p:
+        if t_tail(mid, df) > p:  # pragma: no mutate, equivalent: a tie has measure 0
             low = mid
         else:
             high = mid
@@ -266,8 +266,8 @@ def hurdle(sd: float, periods: float, others: Sequence[float], method: str,
         The mean return per period, found by bisection.
 
     Raises:
-        ValueError: The volatility isn't above 0, alpha is out of range, or the method is
-            unknown.
+        ValueError: The volatility isn't above 0, alpha is out of range, the method is
+            unknown, or no mean return passes.
     """
     if sd <= 0:
         raise ValueError(f"volatility {sd} is not above 0")
@@ -294,7 +294,9 @@ def hurdle(sd: float, periods: float, others: Sequence[float], method: str,
         if passes(high):
             break
         high *= 2
-    for _ in range(200):
+    else:
+        raise ValueError("no mean return passes: the adjustment never reaches alpha")
+    for _ in range(200):  # pragma: no mutate, equivalent: the bisection has long converged
         mid = (low + high) / 2
         low, high = (low, mid) if passes(mid) else (mid, high)
     return high

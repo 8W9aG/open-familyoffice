@@ -131,3 +131,11 @@ def test_the_continued_fraction_stops_at_its_step_limit():
 def test_the_hurdle_uses_the_t_distribution_when_asked():
     h = hurdle(MONTHLY, 12, [], "bonferroni", df=11)
     assert h / MONTHLY * math.sqrt(12) == pytest.approx(t_quantile(0.05, 11), rel=1e-9)
+
+
+def test_a_hurdle_that_nothing_passes_is_refused(monkeypatch):
+    from open_familyoffice import haircut as module
+
+    monkeypatch.setitem(module.ADJUST, "holm", lambda p: [1.0] * len(p))
+    with pytest.raises(ValueError, match="^no mean return passes"):
+        hurdle(0.01, 120, [], "holm")
