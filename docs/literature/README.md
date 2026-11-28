@@ -63,6 +63,7 @@ The statuses:
 | [hmmlearn](hmmlearn.md) (hmmlearn developers, 0.3.3) | not applicable | Its state probabilities and paths all use the whole sequence, so they look ahead. The filtered forward pass is private, and the package is in limited maintenance. Regime signals should use a forward filter, refitted on an expanding window. |
 | [A Mind at Play, through Kelly (1956) and Shannon's Demon](a-mind-at-play.md) (Soni & Goodman, 2017, with Kelly, 1956) | not applicable | The book is unread. Kelly shows that the best growth rate equals the information rate, with known probabilities and reinvestment. Shannon's demon gains σ²/8 a year from rebalancing, which `one_over_n` against `buy_and_hold` can measure after costs. |
 | [Stochastic Processes and Calculus, through Hassler's Open Work](stochastic-processes-calculus.md) (Hassler, 2016, with Hassler & Pohle, 2019) | not applicable | The book is unread. Long-memory forecasts beat short-memory ones by small, untested margins. Simulations show that independent random walks regressed in levels look related 87–97% of the time, and that a one-year half-life estimate is biased short. |
+| [The VaR Modeling Handbook, through Lopez (1998) on VaR Backtests](var-modeling-handbook.md) (Gregoriou, ed., 2009, with Lopez, 1998) | planned | The handbook is unread. VaR backtests have low power. At 99% and 250 days, a model that breaches twice as often as stated is caught about a quarter of the time. A paper trade's risk check should use 95%, or many more days (#32). |
 
 ## Forecasts, calibration and scoring
 
