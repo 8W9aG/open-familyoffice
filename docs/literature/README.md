@@ -75,6 +75,7 @@ The statuses:
 | [Explaining the Favorite–Long Shot Bias](favourite-longshot-bias.md) (Snowberg & Wolfers, 2010) | planned | On 6.4 million U.S. horse starts, misjudged probabilities explain why odds overprice longshots better than a taste for risk does. #109 and #11 use it. |
 | [Psychological Strategies for Winning a Geopolitical Forecasting Tournament](forecasting-tournament.md) (Mellers et al., 2014) | planned | Training, teams and elite teams improved Brier-scored forecasts, through both calibration and resolution. #8 and #109 use its scoring and its out-of-sample test of skill. |
 | [Practical Guide to Applied Conformal Prediction in Python](conformal-prediction.md) (Manokhin, 2023) | planned | Prediction intervals and calibrated probabilities with a coverage guarantee, which needs exchangeable data. Returns aren't, so coverage must be tested by period. #10, #87 and #109 use it. |
+| [Forecasting of Stock Prices Using Machine Learning Models](ml-stock-price-forecasting.md) (Wong et al., 2023) | not applicable | Four ML models forecast Tesla's price level every 15 minutes, with no random-walk baseline. The last close does as well or better (2.79% MAPE at one day, against 3.7%). A worked example of why forecasts must beat a random walk on `scoring.compare`. |
 
 ## Event-driven strategies
 
