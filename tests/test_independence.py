@@ -7,6 +7,7 @@ import statistics
 
 import pytest
 
+import open_familyoffice.independence as independence
 from open_familyoffice.independence import (
     _distances,
     _kmeans,
@@ -16,6 +17,7 @@ from open_familyoffice.independence import (
     cluster_returns,
     clustered,
     correlations,
+    dsr_trials,
     eigenvalues,
     interpolated,
     noise_edge,
@@ -262,3 +264,45 @@ def test_distances_by_hand():
 def test_solve_refuses_a_zero_matrix():
     with pytest.raises(ValueError, match="^the covariance is singular"):
         _solve([[0.0, 0.0], [0.0, 0.0]], [1.0, 1.0])
+
+
+def _active_bets(m=20, t=500, seed=3):
+    """M trials on one benchmark, each with its own active bet: returns and active returns."""
+    r = random.Random(seed)
+    bench = [r.gauss(0, 1) for _ in range(t)]
+    active = [[r.gauss(0, 0.3) for _ in range(t)] for _ in range(m)]
+    return [[b + a for b, a in zip(bench, row, strict=True)] for row in active], active
+
+
+def test_independent_active_bets_count_as_every_trial():
+    rows, active = _active_bets()
+    assert above_noise(rows) == 1  # the benchmark: one common factor
+    assert above_noise(active) == 0  # pure noise
+    assert dsr_trials(active) == 20  # so N is M, not 0 or 1
+    assert dsr_trials(rows) == 1  # a count of 1 stands: here the active bets weren't removed
+
+
+def test_dsr_trials_keeps_a_nonzero_count():
+    rows = _family()  # five sources, eight near-copies each
+    assert dsr_trials(rows) == above_noise(rows) == 5
+
+
+def test_dsr_trials_refuses_bad_input():
+    with pytest.raises(ValueError, match="at least 2"):
+        dsr_trials([[0.1, 0.2, 0.3]])
+
+
+def test_clustered_tries_each_k_with_its_restarts_and_keeps_the_first_best(monkeypatch):
+    calls = []
+
+    def kmeans(points, k, rng, steps):
+        calls.append((k, steps))
+        return [0, 0, 1, 1, 1] if len(calls) == 1 else [0, 1, 1, 1, 1]
+
+    monkeypatch.setattr(independence, "_kmeans", kmeans)
+    monkeypatch.setattr(independence, "_quality", lambda points, labels: 1.0)
+    r = random.Random(0)
+    rows = [[r.gauss(0, 1) for _ in range(30)] for _ in range(5)]
+    labels = clustered(rows, max_k=3, seed=0)
+    assert calls == [(2, 100)] * 10 + [(3, 100)] * 10  # k from 2 to max_k, 10 restarts each
+    assert labels == [0, 0, 1, 1, 1]  # a tie keeps the first clustering
