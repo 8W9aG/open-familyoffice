@@ -27,19 +27,22 @@ from typing import Any
 import yaml
 
 from open_familyoffice import fields
-from open_familyoffice.fields import RegistryError, choice, flag, parameters, positive, read_fields
+from open_familyoffice.contracts import MONTH_CODES, STYLES, Chain, Contract, chain, contract
+from open_familyoffice.fields import RegistryError, choice, flag, parameters, read_fields
+
+__all__ = ["MONTH_CODES", "STYLES", "Chain", "Contract"]  # kept importable from units
 
 REGISTRY = Path(__file__).resolve().parents[1] / "registry"
 KINDS = ("datasets", "tickers", "strategies", "portfolios")
 # A listed future is in FUTURES, whatever its underlying. An option on a future is in
 # FUTURES_OPTIONS, and an option on any other ticker is in OPTIONS. So a ticker is in one market.
 FUTURES, OPTIONS, FUTURES_OPTIONS = "futures", "options", "futures options"
+# A series that describes the economy, such as CPI or GDP. It doesn't trade (#560).
+ECONOMIC = "economic"
 MARKETS = (
     "equities", "bonds", "fx", "commodities", "crypto", "sports betting", "prediction markets",
-    FUTURES, OPTIONS, FUTURES_OPTIONS,
+    FUTURES, OPTIONS, FUTURES_OPTIONS, ECONOMIC,
 )  # fmt: skip
-MONTH_CODES = "FGHJKMNQUVXZ"  # a future's expiry months, January to December
-STYLES = ("american", "european")  # when an option may be exercised
 HORIZONS = ("quarterly", "monthly", "weekly", "daily", "hourly")
 ACCESS = ("free", "key", "paid")  # free, a free key, or a paid plan
 # Whether a dataset keeps delisted or expired assets (free), drops them (biased), or doesn't say.
@@ -78,27 +81,9 @@ class Source:
     symbol: str
 
 
-@dataclass(frozen=True)
-class Contract:
-    """How a future is specified and rolled. Its ticker is the continuous series of the roll."""
-
-    multiplier: float  # the currency that one point of the price is worth
-    months: tuple[str, ...]  # the expiry months, as MONTH_CODES, in calendar order
-    roll: str  # the rule that moves the series to the next contract, in words
-
-
-@dataclass(frozen=True)
-class Chain:
-    """The options on an underlying ticker. A strategy picks its contracts by a rule."""
-
-    underlying: str  # the ticker that the options are on
-    style: str  # one of STYLES
-    multiplier: float  # how many units of the underlying one contract is for
-
-
 @dataclass
 class Ticker:
-    """A tradeable unit, such as a stock, an ETF, a currency pair or a market's outcome."""
+    """A unit with a price or a value, such as a stock, an ETF, a coin or an economic series."""
 
     id: str
     name: str
@@ -109,6 +94,9 @@ class Ticker:
     sources: tuple[Source, ...]
     contract: Contract | None = None  # a future's, and only a future's
     chain: Chain | None = None  # an option's or a futures option's, and only theirs
+    # False for a series that no one can buy, such as an index or FRED's CPI. Its venue is
+    # then its publisher, and no strategy may hold it (#560).
+    tradable: bool = True
     strategies: list[str] = field(default_factory=list)  # the strategies that trade it
     portfolios: list[str] = field(default_factory=list)  # the portfolios that hold them
 
@@ -226,48 +214,6 @@ def _sources(path: Path, name: str, value: Any, least: int) -> tuple[Source, ...
     return tuple(sources)
 
 
-def _contract(path: Path, data: Any) -> Contract:
-    """Read a future's ``contract`` block.
-
-    Args:
-        path: The ticker's file, for the error.
-        data: The block.
-
-    Returns:
-        The contract, with its months in calendar order.
-
-    Raises:
-        RegistryError: A month isn't a month code or comes twice, or the roll is empty.
-    """
-    c = read_fields(path, data, {"multiplier", "months", "roll"}, set())
-    months = c["months"]
-    if not isinstance(months, list) or not months:
-        raise RegistryError(f"{path}: months is not a list of month codes")
-    if any(m not in MONTH_CODES for m in months):
-        raise RegistryError(f"{path}: months {months} are not all of {MONTH_CODES}")
-    if len(set(months)) != len(months):
-        raise RegistryError(f"{path}: months {months} name a month twice")
-    if not isinstance(c["roll"], str) or not c["roll"].strip():
-        raise RegistryError(f"{path}: the roll is empty: say how the series rolls")
-    ordered = tuple(sorted(months, key=MONTH_CODES.index))
-    return Contract(positive(path, "multiplier", c["multiplier"]), ordered, c["roll"])
-
-
-def _chain(path: Path, data: Any) -> Chain:
-    """Read an option's ``chain`` block.
-
-    Args:
-        path: The ticker's file, for the error.
-        data: The block.
-
-    Returns:
-        The chain.
-    """
-    c = read_fields(path, data, {"underlying", "style", "multiplier"}, set())
-    style = choice(path, "style", c["style"], STYLES)
-    return Chain(str(c["underlying"]), style, positive(path, "multiplier", c["multiplier"]))
-
-
 def _ticker(path: Path, data: Any) -> Ticker:
     """Read one ticker. A future has a ``contract`` block, and an option a ``chain`` block.
 
@@ -280,11 +226,14 @@ def _ticker(path: Path, data: Any) -> Ticker:
 
     Raises:
         RegistryError: A future has no contract, an option no chain, or a ticker has the
-            block of another market.
+            block of another market. Or a ticker in the economic market is tradable.
     """
     required = {"name", "market", "venue", "regulated", "currency", "sources"}
-    f = read_fields(path, data, required, {"contract", "chain"})
+    f = read_fields(path, data, required, {"contract", "chain", "tradable"})
     market = choice(path, "market", f["market"], MARKETS)
+    tradable = flag(path, "tradable", f["tradable"]) if "tradable" in f else True
+    if market == ECONOMIC and tradable:
+        raise RegistryError(f"{path}: a ticker in {ECONOMIC} doesn't trade: set tradable: false")
     # Only a future has a contract block, and only an option or a futures option a chain.
     wants = {FUTURES: "contract", OPTIONS: "chain", FUTURES_OPTIONS: "chain"}.get(market)
     for block in ("contract", "chain"):
@@ -300,8 +249,9 @@ def _ticker(path: Path, data: Any) -> Ticker:
         flag(path, "regulated", f["regulated"]),
         f["currency"],
         _sources(path, "sources", f["sources"], 1),
-        _contract(path, f["contract"]) if "contract" in f else None,
-        _chain(path, f["chain"]) if "chain" in f else None,
+        contract(path, f["contract"]) if "contract" in f else None,
+        chain(path, f["chain"]) if "chain" in f else None,
+        tradable,
     )
 
 
@@ -469,6 +419,9 @@ def load(root: Path = REGISTRY) -> Registry:
 
     Returns:
         The registry.
+
+    Raises:
+        RegistryError: A strategy names a ticker that can't be traded.
     """
     reg = Registry(*(_read(root, kind) for kind in KINDS))
     for t in reg.tickers.values():
@@ -480,6 +433,8 @@ def load(root: Path = REGISTRY) -> Registry:
     for s in reg.strategies.values():
         _check("strategies", s.id, "ticker", s.tickers, reg.tickers)
         _check("strategies", s.id, "dataset", [d.dataset for d in s.datasets], reg.datasets)
+        if stuck := [t for t in s.tickers if not reg.tickers[t].tradable]:
+            raise RegistryError(f"strategies/{s.id}: {', '.join(stuck)} can't be traded")
         for ticker in s.tickers:
             reg.tickers[ticker].strategies.append(s.id)
         for dataset in dict.fromkeys(d.dataset for d in s.datasets):

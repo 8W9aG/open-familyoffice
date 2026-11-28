@@ -1,0 +1,12 @@
+name: Copper futures
+market: futures
+venue: COMEX (CME Group)
+regulated: true
+currency: USD
+sources:
+  - dataset: yahoo-finance
+    symbol: "HG=F"
+contract:
+  multiplier: 25000
+  months: [H, K, N, U, Z]
+  roll: "Yahoo's continuous front-month series. Yahoo moves it to the next contract near expiry and doesn't state the day (#464)"

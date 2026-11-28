@@ -166,8 +166,9 @@ def test_a_future_and_option_chains_are_read_with_their_blocks(root):
 
 
 def test_the_new_markets_are_in_markets():
-    assert units.MARKETS[-3:] == ("futures", "options", "futures options")
-    assert units.MARKETS[-3:] == (units.FUTURES, units.OPTIONS, units.FUTURES_OPTIONS)
+    assert units.MARKETS[-4:] == ("futures", "options", "futures options", "economic")
+    assert units.MARKETS[-4:] == (units.FUTURES, units.OPTIONS, units.FUTURES_OPTIONS,
+                                  units.ECONOMIC)  # fmt: skip
 
 
 @pytest.mark.parametrize(
@@ -605,4 +606,69 @@ def test_a_dataset_url_must_be_https(root, url):
         RegistryError,
         match=f"datasets/plain.yaml: url '{re.escape(url)}' must start with https://$",
     ):
+        load(root)
+
+
+ECONOMIC_SERIES = """
+name: Consumer prices
+market: {market}
+venue: FRED, Federal Reserve Bank of St. Louis
+regulated: false
+currency: USD
+{tradable}
+sources:
+  - dataset: prices
+    symbol: CPIAUCSL
+"""
+
+
+def test_a_ticker_is_tradable_unless_it_says_otherwise(root):
+    _write(
+        root,
+        "tickers",
+        "cpi",
+        ECONOMIC_SERIES.format(market="economic", tradable="tradable: false"),
+    )
+    reg = load(root)
+    assert reg.tickers["cpi"].tradable is False
+    assert reg.tickers["cpi"].market == "economic"
+    assert all(t.tradable for k, t in reg.tickers.items() if k != "cpi")
+
+
+@pytest.mark.parametrize("tradable", ["", "tradable: true"])
+def test_an_economic_series_must_be_untradable(root, tradable):
+    _write(root, "tickers", "cpi", ECONOMIC_SERIES.format(market="economic", tradable=tradable))
+    with pytest.raises(
+        RegistryError, match="a ticker in economic doesn't trade: set tradable: false$"
+    ):
+        load(root)
+
+
+def test_an_untradable_ticker_may_be_in_another_market(root):
+    _write(
+        root, "tickers", "irx", ECONOMIC_SERIES.format(market="bonds", tradable="tradable: false")
+    )
+    assert load(root).tickers["irx"].tradable is False
+
+
+def test_no_strategy_may_hold_an_untradable_ticker(root):
+    _write(
+        root, "tickers", "AAA", ECONOMIC_SERIES.format(market="bonds", tradable="tradable: false")
+    )
+    with pytest.raises(RegistryError, match=r"^strategies/[\w-]+: AAA can't be traded$"):
+        load(root)
+
+
+def test_contract_and_chain_stay_importable_from_units():
+    from open_familyoffice import contracts
+
+    assert units.Contract is contracts.Contract and units.Chain is contracts.Chain
+    assert units.MONTH_CODES == contracts.MONTH_CODES and units.STYLES == contracts.STYLES
+
+
+def test_tradable_must_be_true_or_false(root):
+    _write(
+        root, "tickers", "cpi", ECONOMIC_SERIES.format(market="bonds", tradable="tradable: maybe")
+    )
+    with pytest.raises(RegistryError, match="tradable 'maybe' is not true or false"):
         load(root)

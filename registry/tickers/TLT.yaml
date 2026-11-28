@@ -1,0 +1,8 @@
+name: iShares 20+ Year Treasury Bond ETF
+market: bonds
+venue: Nasdaq
+regulated: true
+currency: USD
+sources:
+  - dataset: yahoo-finance
+    symbol: TLT

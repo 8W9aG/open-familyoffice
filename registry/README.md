@@ -23,15 +23,16 @@ Futures and futures options have no adequate free source (#221). Yahoo Finance's
 
 ## Tickers
 
-`registry/tickers/<id>.yaml` is a tradeable unit, such as a stock, a fund, a currency pair, a coin or the outcome of an event.
+`registry/tickers/<id>.yaml` is a unit with a price or a value, such as a stock, a fund, a currency pair, a coin, the outcome of an event, or an economic series that no one can trade.
 
 | Field | What it is |
 | --- | --- |
 | `name` | its name as people read it |
-| `market` | `equities`, `bonds`, `fx`, `commodities`, `crypto`, `sports betting`, `prediction markets`, `futures`, `options` or `futures options` |
-| `venue` | the exchange, the bookmaker or the market where it trades |
-| `regulated` | `true` if a market regulator or a licence oversees the venue, else `false`. About 70% of unregulated crypto exchanges' 2019 volume was wash trading ([crypto-wash-trading](../docs/literature/crypto-wash-trading.md)). |
-| `currency` | the currency of its prices |
+| `market` | `equities`, `bonds`, `fx`, `commodities`, `crypto`, `sports betting`, `prediction markets`, `futures`, `options`, `futures options` or `economic`. `economic` is a series that describes the economy, such as CPI or GDP, and it needs `tradable: false` |
+| `tradable` | optional, `true` by default. `false` for a series that no one can buy, such as an index or a FRED series. No strategy may hold an untradable ticker, and the graphs read them (#560) |
+| `venue` | the exchange, the bookmaker or the market where it trades. For an untradable ticker, its publisher |
+| `regulated` | `true` if a market regulator or a licence oversees the venue, else `false`. An untradable ticker has `false`. About 70% of unregulated crypto exchanges' 2019 volume was wash trading ([crypto-wash-trading](../docs/literature/crypto-wash-trading.md)). |
+| `currency` | the currency of its prices. For an untradable ticker, the currency area that it describes |
 | `sources` | at least one `dataset` (an id) and the ticker's `symbol` in that dataset |
 | `contract` | a future's, and only a future's: its `multiplier` (the currency one point of the price is worth), its expiry `months` as month codes (`F` for January to `Z` for December, such as `[H, M, U, Z]`), and its `roll`, the rule that moves the series to the next contract, in words |
 | `chain` | an option's or a futures option's, and only theirs: the `underlying` ticker, the `style` (`american` or `european`) and the `multiplier` (the units of the underlying in one contract) |

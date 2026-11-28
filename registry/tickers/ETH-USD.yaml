@@ -1,0 +1,8 @@
+name: Ether in US dollars
+market: crypto
+venue: Yahoo Finance's composite of crypto exchanges
+regulated: false
+currency: USD
+sources:
+  - dataset: yahoo-finance
+    symbol: ETH-USD

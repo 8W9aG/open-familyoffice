@@ -532,3 +532,13 @@ def test_the_earliest_vintage_wins_whatever_order_it_was_written_in(tmp_path):
 
 def test_a_member_with_no_values_has_no_changes():
     assert changes([], [date(2026, 1, 1), date(2026, 1, 2)], "diff") == [None, None]
+
+
+def test_every_graph_member_is_a_registered_ticker_with_that_source():
+    registry = load()
+    sources = {s: t for t in registry.tickers.values() for s in t.sources}
+    for graph in GRAPHS.values():
+        for member in graph.members:
+            assert member.source in sources, f"{member.key} is not a registered ticker (#560)"
+    fred = [sources[m.source] for m in GRAPHS["macro"].members if m.source.dataset == "fred"]
+    assert len(fred) == 14 and not any(t.tradable for t in fred)
