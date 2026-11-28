@@ -8,7 +8,7 @@
 
 ## Summary
 
-**Claim.** PyMC is a framework for Bayesian models in Python. It builds a model as a symbolic graph in PyTensor, compiles the graph to C, JAX or Numba, and samples the posterior with NUTS or other methods. It also fits variational approximations.
+**Claim.** PyMC is a framework for Bayesian models in Python. It builds a model as a symbolic graph in PyTensor, and compiles the graph to C, JAX or Numba. Then it samples the posterior with NUTS or other methods. It also fits variational approximations.
 
 **Method.**
 
