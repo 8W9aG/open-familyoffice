@@ -50,6 +50,7 @@ The statuses:
 | [Data-Driven Science and Engineering](data-driven-science-engineering.md) | Brunton & Kutz (2019) | planned | A textbook of SVD, sparse regression, model selection, clustering and DMD. Its cross-validation assumes independent samples, which #10 must not. #7, #25 and #89 use it. |
 | [The Accuracy of CSCV's Probability of Backtest Overfitting](cscv-accuracy.md) | Bailey, Borwein, López de Prado & Zhu (appendices) | planned | How close CSCV's PBO is to the truth on simulated trials: near in absolute terms, but up to 82% high where a real edge sits. #11 and #12 use it for PBO's error and level. |
 | [Time Series Analysis, from Its Open Sources](time-series-analysis.md) | Hamilton, Newey & West, and Engle | planned | In place of Hamilton's book: HAC standard errors, GARCH and Markov regime switching. Every metric's error needs a HAC estimator, and a regime signal must be filtered, never smoothed. #8, #10, #29 and #31 use it. |
+| [The Laws of Trading](laws-of-trading.md) | Lebron (2019) | planned | A practitioner's rules: state the edge and the risk it is paid for, expect adverse selection in fills, and count costs a backtest can't see. #7, #9 and #12 use it. |
 
 ## Forecasts, calibration and scoring
 
