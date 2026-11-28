@@ -32,6 +32,12 @@ def _ts(*args):
     return datetime(*args, tzinfo=UTC).timestamp()
 
 
+@pytest.fixture(autouse=True)
+def short_history(monkeypatch):
+    """These walks span a few years, so let them join a PCMCI run. The rule has its own tests."""
+    monkeypatch.setattr(graphs, "MIN_YEARS", 1)
+
+
 # The graphs
 
 
