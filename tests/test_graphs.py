@@ -366,3 +366,16 @@ def test_the_last_date_read_is_the_day_before_the_build(tmp_path, monkeypatch):
     build(store, Graph("g", (Member(s["A"], "daily"), Member(s["B"], "daily"))),
           datetime(2026, 1, 1, 15, tzinfo=UTC))  # fmt: skip
     assert set(seen) == {date(2025, 12, 31)}
+
+
+def test_a_log_change_works_below_one():
+    found = [(_ts(2026, 1, 1), "2025-12-31", 0.5), (_ts(2026, 1, 2), "2026-01-01", 0.6)]
+    out = changes(found, [date(2025, 12, 31), date(2026, 1, 1)], "log")
+    assert out == [None, pytest.approx(math.log(0.6 / 0.5))]
+
+
+def test_save_records_no_agent_by_default(tmp_path):
+    store = Store(tmp_path)
+    s = _walks(store)
+    save(store, Graph("g", (Member(s["A"], "daily"), Member(s["B"], "daily"))), AS_OF)
+    assert {t.agent for t in Ledger(tmp_path).trials("graph-g")} == {""}

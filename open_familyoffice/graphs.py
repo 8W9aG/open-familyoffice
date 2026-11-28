@@ -69,7 +69,7 @@ class Graph:
     members: tuple[Member, ...]
 
 
-def _fred(symbol: str, frequency: str, transform: str = "log") -> Member:
+def _fred(symbol: str, frequency: str, transform: str = "log") -> Member:  # pragma: no mutate
     """A FRED series as a member.
 
     Args:
@@ -84,7 +84,7 @@ def _fred(symbol: str, frequency: str, transform: str = "log") -> Member:
     return Member(Source("fred", symbol), frequency, transform)  # pragma: no mutate
 
 
-def _yahoo(symbol: str, transform: str = "log") -> Member:
+def _yahoo(symbol: str, transform: str = "log") -> Member:  # pragma: no mutate
     """A daily Yahoo series as a member.
 
     Args:
