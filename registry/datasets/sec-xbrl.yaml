@@ -1,0 +1,8 @@
+name: SEC EDGAR XBRL company facts
+description: "Point-in-time fundamentals from the financial statements that US companies file with the SEC in XBRL (#473). A symbol is the company's central index key and a field, such as 320193.revenue. The fields are annual revenue, current assets, current liabilities, long-term debt, stockholders' equity, diluted earnings per share and dividends declared per share. Each value is public from the day after its filing, and a later filing that restates it is a new vintage, so a backtest reads only what was filed by then (Store.as_of). XBRL filing began in about 2009, so a series has at most that much history: a ten-year history can't be built before about 2019, or a twenty-year one before about 2029. Earlier history needs a paid source such as Compustat. Only US-dollar values are read. Free with no key, but each client must give a contact in its User-Agent."
+provider: U.S. Securities and Exchange Commission
+url: https://www.sec.gov/search-filings/edgar-application-programming-interfaces
+access: free
+survivorship: free
+publish: raw
+frequencies: [quarterly]
