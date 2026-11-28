@@ -38,7 +38,7 @@ from open_familyoffice.spreads import lagged, monthly
 from open_familyoffice.store import Bar
 from open_familyoffice.strategies import Data, Targets, checked
 from open_familyoffice.stress import report
-from open_familyoffice.tax import after_tax, net_dividends
+from open_familyoffice.tax import net_dividends, total_tax
 from open_familyoffice.units import Registry, Source, Strategy
 from open_familyoffice.verdict import Case, judge
 
@@ -63,6 +63,7 @@ class Run:
         held: The weights held over each period (#219).
         bills: The bill return of each period, which idle cash earned, or none when no
             rate was known (#461).
+        financing: The total margin spread and borrow fees, in currency (#554).
     """
 
     times: tuple[str, ...]
@@ -73,6 +74,7 @@ class Run:
     short: bool
     held: tuple[dict[str, float], ...] = ()
     bills: tuple[float, ...] = ()
+    financing: float = 0.0
 
 
 @dataclass(frozen=True)
@@ -162,7 +164,7 @@ def simulate(m: Market, policy: Policy, model: CostModel, capital: float) -> Run
     """
     weights: dict[str, float] = {}
     returns, trades, turnovers, held, bills = [], [], [], [], []
-    costs, short = 0.0, False
+    costs, short, financed = 0.0, False, 0.0
     for start, end in pairwise(m.times):
         target = policy(start, dict(weights))
         short = short or any(w < 0 for w in target.values())
@@ -187,14 +189,15 @@ def simulate(m: Market, policy: Policy, model: CostModel, capital: float) -> Run
         gross = (
             sum(w * moves[t] for t, w in target.items()) + (1 - sum(target.values())) * bills[-1]
         )
-        after = (capital - cost) * (1 + gross)
+        fee = cash.financing(target, (end - start).total_seconds() / 86_400, model) * capital
+        after = (capital - cost) * (1 + gross) - fee
         returns.append(after / capital - 1)
         held.append(dict(target))
         weights = {t: w * (1 + moves[t]) / (1 + gross) for t, w in target.items()}
-        costs, capital = costs + cost, after
+        costs, capital, financed = costs + cost, after, financed + fee
     return Run(tuple(t.isoformat() for t in m.times[1:]), tuple(returns),
                statistics.fmean(turnovers), costs, tuple(trades), short, tuple(held),
-               tuple(bills) if m.cash else ())  # fmt: skip
+               tuple(bills) if m.cash else (), financed)  # fmt: skip
 
 
 def benchmark_runs(m: Market, tickers: Sequence[str], model: CostModel,
@@ -332,23 +335,14 @@ def strategy_policy(registry: Registry, strategy: Strategy, records: Records,
 def _tax(run: Run, regime: str) -> float:
     """The run's total tax over its tax years, with each year's losses carried to the next.
 
-    Positions still open at the end aren't sold, so their gains aren't taxed.
-
     Args:
         run: The run, with no short position.
         regime: The regime's code (``tax.REGIMES``).
 
     Returns:
-        The tax, in currency.
+        The tax, in currency (:func:`tax.total_tax`).
     """
-    total, carried, done = 0.0, 0.0, set()
-    for day in sorted({t.day for t in run.trades}):
-        result = after_tax(regime, run.trades, [], day, carried=carried)
-        if result.year in done:
-            continue
-        done.add(result.year)
-        total, carried = total + result.tax, result.carried
-    return total
+    return total_tax(regime, run.trades)
 
 
 @dataclass(frozen=True)
@@ -468,7 +462,8 @@ def _report(e: Evaluation, run: Run, registry: Registry, tickers: Sequence[str],
         The record. The added checks don't change the verdict.
     """
     metrics = {**e.metrics, "turnover": Estimate(run.turnover),
-               "costs": Estimate(run.costs / settings.capital), **extra}  # fmt: skip
+               "costs": Estimate(run.costs / settings.capital),
+               "financing": Estimate(run.financing / settings.capital), **extra}  # fmt: skip
     sr = sharpe_ratio(run.returns)
     if sr is not None and sr > 0:
         skew, kurt = moments(run.returns)
@@ -478,7 +473,7 @@ def _report(e: Evaluation, run: Run, registry: Registry, tickers: Sequence[str],
     biased = sorted({s.dataset for s in sources
                      if registry.datasets[s.dataset].survivorship == "biased"})  # fmt: skip
     loose = sorted(t for t in tickers if not registry.tickers[t].regulated)
-    checks = (
+    checks: tuple[Check, ...] = (
         cash.check(run.bills),
         Check("tax", not run.short, f"after tax under {settings.regime}, with open positions "
               "not sold at the end" if not run.short else
@@ -490,4 +485,8 @@ def _report(e: Evaluation, run: Run, registry: Registry, tickers: Sequence[str],
               "(#231): " + (f"{', '.join(loose)} trade on unregulated venues" if loose
                             else "every ticker trades on a regulated venue")),
     )  # fmt: skip
+    if run.short:  # a default fee, not each stock's: a warning that doesn't change the verdict
+        checks += (Check("borrow fee", False, "a warning that doesn't change the verdict (#554): "
+                         f"shorts pay a default fee of {settings.venue.borrow_fee:.2%} a year, "
+                         "not each stock's own rate"),)  # fmt: skip
     return replace(e, metrics=metrics, checks=e.checks + checks)

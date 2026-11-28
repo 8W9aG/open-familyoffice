@@ -42,6 +42,10 @@ class CostModel:
         commission: The share of a market's net winnings that the venue takes when the
             market settles, such as an exchange's commission on bets. Zero for most venues.
         days_in_year: The days in a year of :meth:`carry`, such as 360 for USD margin.
+        margin_spread: The yearly rate over the bill rate on borrowed cash, such as a
+            broker's margin rate less its benchmark (#554).
+        borrow_fee: The yearly fee on the value held short, a default for every stock where
+            the repo has no borrow rate for each one (#554).
         notes: What the model leaves out, such as a fee that applies to few accounts.
     """
 
@@ -52,6 +56,8 @@ class CostModel:
     sourcing: str
     commission: float = 0.0
     days_in_year: int = 365
+    margin_spread: float = 0.0
+    borrow_fee: float = 0.0
     notes: str = ""
 
     def charge(self, price: float, quantity: float, *, maker: bool = False,
@@ -261,10 +267,15 @@ VENUES: dict[str, CostModel] = {
             READ,
             EXTRACT,
             days_in_year=360,
+            margin_spread=0.015,
+            borrow_fee=0.002,
             notes="IBKR Pro Fixed only. Margin is the benchmark + 1.5% to USD 100,000 "
             "(margin-rates.php, extract). A stock borrow costs value × rate / 360 a day "
-            "(ibkrguides.com, checked). The Tiered plan's pass-through fees disagree "
-            "between IBKR's pages, so it is left out.",
+            "(ibkrguides.com, checked). The borrow fee here is a default of 0.20% a year, "
+            "the top of the range for the 90% of US stocks that are easy to borrow "
+            "(efficiently-inefficient.md), since the repo has no rate for each stock. "
+            "The Tiered plan's pass-through fees disagree between IBKR's pages, so it is "
+            "left out.",
         ),
         CostModel(
             "kalshi",
