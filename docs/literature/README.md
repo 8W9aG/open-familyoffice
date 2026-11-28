@@ -56,6 +56,7 @@ The statuses:
 | [Thinking, Fast and Slow](thinking-fast-and-slow.md) (Kahneman, 2011) | planned | The biases of whoever judges a backtest, and the remedies: base rates, regression toward them, fixed rubrics and the premortem. Marks which of its studies later failed. #11, #12 and #32 use it. |
 | [Optimal Versus Naive Diversification](optimal-versus-naive-diversification.md) (DeMiguel, Garlappi & Uppal, 2009) | planned | Optimised portfolios rarely beat 1/N out of sample on ten years of data, and turn over far more. The reason 1/N is a benchmark in `docs/soundness.md` M7. #261 builds it on the strategy's own times. |
 | [A Machine Learning Approach to Regime Modeling](regime-modeling-gmm.md) (Botte & Bao, 2021) | planned | A Gaussian mixture finds four market conditions in 17 factors since 1971, but labels history in sample. Spells last about nine days, persistence the model never fitted. #328 fits one on past public data for stress tests by condition. |
+| [scikit-rmt](scikit-rmt.md) (Santorum Varela, 2021) | not applicable | Random matrix ensembles, spectral laws and an MRI denoiser. Its pins (NumPy ≤ 1.26.4, SciPy ≤ 1.12) don't fit the project. The Marchenko–Pastur edge already lives in `independence.noise_edge`, and the calibration (#307) showed the edge counts factors, not trials. |
 
 ## Forecasts, calibration and scoring
 
