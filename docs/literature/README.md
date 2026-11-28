@@ -12,6 +12,7 @@ The statuses:
 
 | Page | Status | Why |
 | --- | --- | --- |
+| [Skin in the Game](skin-in-the-game.md) (Taleb, 2018) | planned | One account earns the time average, not the average across accounts, so the metrics need the growth rate (#451). Ruin goes with #445. A proposer's stake shows commitment, not skill: the ledger and the paper trade are the penalty. |
 | [Antifragile](antifragile.md) (Taleb, 2012) | planned | Fragility is harm that accelerates with the shock. Taleb and Douady's test reruns a stress a step smaller and larger, which the stress report could do on scaled prices (#448). The barbell and Lindy have no evidence in markets. |
 | [Fooled by Randomness](fooled-by-randomness.md) (Taleb, 2001) | planned | Luck taken for skill: the monkeys are the trial count that DSR deflates for, and the backtester is the ledger's reason to exist. Judging a record by its alternative paths gives #445. |
 | [Simplicity versus Complexity: HMM and HSMM](hmm-vs-hsmm-regimes.md) (Baitinger & Hoch, 2024) | planned | The richer regime model wins in sample and gives no gain out of sample. Its expanding refit with filtered probabilities matches `econometrics.regimes`. Its Sharpe gaps are untested, over 36 variants. |
