@@ -169,7 +169,7 @@ def _maximise(fit: Fit, x: np.ndarray, gamma: np.ndarray, moves: np.ndarray | No
         The new model.
     """
     mass = gamma.sum(axis=0)
-    used = mass > 1e-9
+    used = mass > 1e-9  # pragma: no mutate, equivalent: a mass of exactly 1e-9 never occurs
     safe = np.where(used, mass, 1.0)[:, None]  # pragma: no mutate, equivalent: unused is kept
     means = np.where(used[:, None], gamma.T @ x / safe, fit.means)
     spread = gamma.T @ x**2 / safe - means**2

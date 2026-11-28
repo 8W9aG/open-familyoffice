@@ -297,7 +297,8 @@ def market_conditions(run: Run, m: Market, records: Records, at: datetime,
     out: dict[str, Estimate] = {}
     for name, memory in MODELS:
         labels: list[int | None] = [None] * len(rows)
-        for i, label in zip(known, conditions.labels(xs, memory), strict=True):
+        found = conditions.labels(xs, memory)  # one label per known period
+        for i, label in zip(known, found, strict=True):  # pragma: no mutate, equivalent: equal sizes
             labels[i] = label
         out |= by_condition(run.returns, labels, name, conditions.STATES)
     return out

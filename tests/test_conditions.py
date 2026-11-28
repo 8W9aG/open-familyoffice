@@ -162,16 +162,16 @@ def test_labels_refit_on_the_periods_before_each_refit_only(monkeypatch):
     real = conditions.fit
 
     def spy(rows, k, memory, start=None):
-        seen.append((len(rows), start))
+        seen.append((len(rows), memory, start))
         models.append(real(rows, k, memory, start))
         return models[-1]
 
     monkeypatch.setattr(conditions, "fit", spy)
     rows, _ = _two_regimes(130)
-    labels(rows, False, k=2, first=50, step=30)
-    assert [n for n, _ in seen] == [50, 80, 110]
+    labels(rows, True, k=2, first=50, step=30)
+    assert [(n, memory) for n, memory, _ in seen] == [(50, True), (80, True), (110, True)]
     # The first fit starts afresh, and each refit from the last fit.
-    assert [start for _, start in seen] == [None, models[0], models[1]]
+    assert [start for _, _, start in seen] == [None, models[0], models[1]]
 
 
 def _path_sums(model, x):
