@@ -1,0 +1,1 @@
+- **FRED's daily series pull again** (#427). FRED serves at most 2,000 vintage dates in one request. It refused DGS10, T10Y2Y, T10YIE and VIXCLS with HTTP 400. The fetcher now lists a series' vintage dates and asks for the real-time window in parts. It joins each period that a part's start cut in two, so the vintages are the same as one request would give.
