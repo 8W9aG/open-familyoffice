@@ -122,9 +122,9 @@ The checklist has four parts. The items in parts 1 to 3 hold in every market. Pa
 
 - *Measures:* the chance that the trial best in sample ranks below the median out of sample.
 - *Compute:* CSCV on the T × N matrix of trial returns, with S = 16 blocks (12,870 splits). Also report the performance degradation, the probability of loss and stochastic dominance.
-- *Error:* the paper's bound assumes independent splits, so the true error is larger. Repeated draws measure it.
+- *Error:* the paper's bound assumes independent splits, so the true error is larger. On simulated trials, one estimate had an SD of up to 0.054. Where a real edge sits, CSCV ran 13% to 82% above the true PBO.
 - *Warning:* the paper's PBO > 0.05 would reject its own planted edge (13%), so the level is not calibrated. PBO and DSR correlate at −0.03, so report both.
-- *Reviews:* [PBO](literature/probability-of-backtest-overfitting.md), [Arian et al.](literature/backtest-overfitting-ml-era.md).
+- *Reviews:* [PBO](literature/probability-of-backtest-overfitting.md), [its appendices](literature/cscv-accuracy.md), [Arian et al.](literature/backtest-overfitting-ml-era.md).
 
 **O6. Tests across the family of trials.**
 

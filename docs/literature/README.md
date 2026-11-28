@@ -47,6 +47,7 @@ The statuses:
 | [Evidence-Based Technical Analysis](evidence-based-technical-analysis.md) | Aronson (2006) | planned | 6,402 technical rules on the S&P 500: about 320 pass an uncorrected 5% test, and none passes the Reality Check or a permutation test. #11 tests the best strategy against the best-of-N null, and #7 keeps every rule's returns. |
 | [When Genius Failed](when-genius-failed.md) | Lowenstein (2000) | planned | The case study of LTCM, whose four-year record passed the usual metrics before it lost $4.5 billion in 1998. Its losses came from leverage, size and one shared risk that the record never sampled. #219 adds a stress report, and #8 and #32 use it. |
 | [Data-Driven Science and Engineering](data-driven-science-engineering.md) | Brunton & Kutz (2019) | planned | A textbook of SVD, sparse regression, model selection, clustering and DMD. Its cross-validation assumes independent samples, which #10 must not. #7, #25 and #89 use it. |
+| [The Accuracy of CSCV's Probability of Backtest Overfitting](cscv-accuracy.md) | Bailey, Borwein, López de Prado & Zhu (appendices) | planned | How close CSCV's PBO is to the truth on simulated trials: near in absolute terms, but up to 82% high where a real edge sits. #11 and #12 use it for PBO's error and level. |
 
 ## Forecasts, calibration and scoring
 
