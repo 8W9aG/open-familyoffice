@@ -1,5 +1,5 @@
 name: FRED
-description: Economic series of the Federal Reserve Bank of St. Louis, such as interest rates, inflation and employment. A free key gives access to the API. ALFRED, its archive, keeps each series as it was first published, so a backtest can read it point in time.
+description: Economic series of the Federal Reserve Bank of St. Louis, such as interest rates, inflation and employment. A free key gives access to the API. The fetcher asks ALFRED, its archive, for every vintage of a series. Each value says when it became known, from the day after its release, so a backtest can read the series as it was known then (Store.as_of). A series has vintages only from when ALFRED began to keep it, such as 1991 for GDP.
 provider: Federal Reserve Bank of St. Louis
 url: https://fred.stlouisfed.org/
 access: key

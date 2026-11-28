@@ -140,3 +140,103 @@ def test_records_keeps_every_line_with_when_it_was_seen(tmp_path):
             "seen_at": LATER.isoformat(),
         },
     ]
+
+
+FRED = Source("fred", "CPIAUCSL")
+
+
+def _ts(*day):
+    return datetime(*day, tzinfo=UTC).timestamp()
+
+
+def _vintages():
+    """January's value: 300 as released on 12 Feb, 301 as revised on 12 Mar."""
+    jan = "2026-01-01T00:00:00+00:00"
+    return [Bar(jan, {"value": 300.0, "known": _ts(2026, 2, 13)}),
+            Bar(jan, {"value": 301.0, "known": _ts(2026, 3, 13)})]  # fmt: skip
+
+
+def test_every_vintage_is_kept_once_however_often_it_is_pulled(tmp_path):
+    store = Store(tmp_path)
+    assert store.record(FRED, _vintages(), datetime(2026, 4, 1, tzinfo=UTC)) == (1, 1)
+    assert store.record(FRED, _vintages(), datetime(2026, 4, 2, tzinfo=UTC)) == (0, 0)
+    assert [r["values"]["value"] for r in store.records(FRED)] == [300.0, 301.0]
+    assert store.bars(FRED)[0].values["value"] == 301.0  # the latest vintage
+
+
+def test_a_value_without_known_reverts_as_a_revision(tmp_path):
+    store = Store(tmp_path)
+    src = Source("yahoo-finance", "SPY")
+    for i, v in enumerate((1.0, 2.0, 1.0)):
+        store.record(
+            src,
+            [Bar("2026-01-01T00:00:00+00:00", {"Close": v})],
+            datetime(2026, 1, 2 + i, tzinfo=UTC),
+        )
+    assert [r["values"]["Close"] for r in store.records(src)] == [1.0, 2.0, 1.0]
+
+
+def test_as_of_reads_each_value_as_it_was_known_then(tmp_path):
+    store = Store(tmp_path)
+    store.record(FRED, _vintages(), datetime(2026, 4, 1, tzinfo=UTC))
+    assert store.as_of(FRED, datetime(2026, 2, 12, tzinfo=UTC)) == []  # not released yet
+    first = store.as_of(FRED, datetime(2026, 2, 13, tzinfo=UTC))
+    assert [b.values["value"] for b in first] == [300.0]  # known from 00:00 the day after
+    assert [b.values["value"] for b in store.as_of(FRED, datetime(2026, 3, 20, tzinfo=UTC))] == [
+        301.0
+    ]
+
+
+def test_as_of_uses_seen_at_for_values_without_known(tmp_path):
+    store = Store(tmp_path)
+    src = Source("yahoo-finance", "SPY")
+    store.record(
+        src, [Bar("2026-01-01T00:00:00+00:00", {"Close": 1.0})], datetime(2026, 1, 2, tzinfo=UTC)
+    )
+    store.record(
+        src, [Bar("2026-01-01T00:00:00+00:00", {"Close": 2.0})], datetime(2026, 1, 5, tzinfo=UTC)
+    )
+    assert store.as_of(src, datetime(2026, 1, 1, tzinfo=UTC)) == []
+    assert store.as_of(src, datetime(2026, 1, 2, tzinfo=UTC))[0].values == {"Close": 1.0}
+    assert store.as_of(src, datetime(2026, 1, 4, tzinfo=UTC))[0].values == {"Close": 1.0}
+    assert store.as_of(src, datetime(2026, 1, 5, tzinfo=UTC))[0].values == {"Close": 2.0}
+
+
+def test_as_of_keeps_the_later_vintage_when_lines_come_out_of_order(tmp_path):
+    store = Store(tmp_path)
+    late, early = _vintages()[1], _vintages()[0]
+    store.record(FRED, [late], datetime(2026, 4, 1, tzinfo=UTC))
+    store.record(FRED, [early], datetime(2026, 4, 2, tzinfo=UTC))
+    assert store.as_of(FRED, datetime(2026, 5, 1, tzinfo=UTC))[0].values["value"] == 301.0
+    tie = Bar("2026-01-01T00:00:00+00:00", {"value": 302.0, "known": _ts(2026, 3, 13)})
+    store.record(FRED, [tie], datetime(2026, 4, 3, tzinfo=UTC))
+    assert (
+        store.as_of(FRED, datetime(2026, 5, 1, tzinfo=UTC))[0].values["value"] == 302.0
+    )  # a tie: the later line
+
+
+def test_as_of_keeps_each_time_of_the_series(tmp_path):
+    store = Store(tmp_path)
+    bars = [
+        *_vintages(),
+        Bar("2026-02-01T00:00:00+00:00", {"value": 302.0, "known": _ts(2026, 3, 13)}),
+    ]
+    store.record(FRED, bars, datetime(2026, 4, 1, tzinfo=UTC))
+    assert [b.time[:10] for b in store.as_of(FRED, datetime(2026, 4, 1, tzinfo=UTC))] == [
+        "2026-01-01",
+        "2026-02-01",
+    ]
+
+
+def test_a_vintage_repeated_in_one_pull_is_kept_once(tmp_path):
+    store = Store(tmp_path)
+    first, second = _vintages()
+    assert store.record(FRED, [first, second, first], datetime(2026, 4, 1, tzinfo=UTC)) == (1, 1)
+    assert len(store.records(FRED)) == 2
+
+
+def test_a_known_vintage_doesnt_stop_the_new_ones_after_it(tmp_path):
+    store = Store(tmp_path)
+    store.record(FRED, _vintages(), datetime(2026, 4, 1, tzinfo=UTC))
+    feb = Bar("2026-02-01T00:00:00+00:00", {"value": 302.0, "known": _ts(2026, 3, 13)})
+    assert store.record(FRED, [*_vintages(), feb], datetime(2026, 4, 2, tzinfo=UTC)) == (1, 0)
