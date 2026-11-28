@@ -251,7 +251,8 @@ class Built:
 
     Attributes:
         edges: Every edge tested, with q across all of them.
-        skipped: Each pair that had too few dates to test, as "source -> target: why".
+        skipped: Each pair with too few dates, or with a series with no spread, as
+            "source -> target: why".
     """
 
     edges: list[Edge]
@@ -295,7 +296,7 @@ def build(store: Store, graph: Graph, as_of: datetime) -> Built:
             edges += granger_edges({a.key: [x for _, x, _ in both],
                                     b.key: [y for _, _, y in both]},
                                    [d.isoformat() for d, _, _ in both], f)  # fmt: skip
-        except ValueError as e:
+        except ValueError as e:  # too few dates, or a series with no spread gives no p-value
             skipped.append(f"{a.key} -> {b.key}: {e}")
     qs = bh([e.p for e in edges]) if edges else []
     pairs = zip(edges, qs, strict=True)  # pragma: no mutate, equivalent: bh keeps the length

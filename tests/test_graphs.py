@@ -285,7 +285,8 @@ def test_add_all_numbers_after_the_family_s_last_trial_with_no_returns(tmp_path)
     assert out[0].strategy == "graph-x" and out[0].returns == 0 and out[0].sharpe is None
     assert json.loads((tmp_path / "trials" / "s" / "3.json").read_text()) == []
     assert ledger.series("s", 3) == []
-    assert [t.family for t in ledger.add_all("graph-y", [{}], AS_OF)] == ["graph-y"]
+    alone = ledger.add_all("graph-y", [{}], AS_OF)
+    assert [(t.family, t.agent) for t in alone] == [("graph-y", "")]
 
 
 # The command line
@@ -379,3 +380,48 @@ def test_save_records_no_agent_by_default(tmp_path):
     s = _walks(store)
     save(store, Graph("g", (Member(s["A"], "daily"), Member(s["B"], "daily"))), AS_OF)
     assert {t.agent for t in Ledger(tmp_path).trials("graph-g")} == {""}
+
+
+def test_a_back_filled_history_pulled_after_the_build_is_public_from_its_own_times(tmp_path):
+    store, src = Store(tmp_path), Source("yahoo-finance", "XYZ")
+    store.record(src, [Bar("2025-06-02T04:00:00+00:00", {"Close": 10.0}),
+                       Bar("2025-06-03T04:00:00+00:00", {"Close": 11.0})],
+                 datetime(2026, 3, 1, tzinfo=UTC))  # fmt: skip
+    found = events(store, Member(src, "daily"), AS_OF)
+    assert [(at, v) for at, _, v in found] == [
+        (_ts(2025, 6, 3, 4), 10.0),
+        (_ts(2025, 6, 4, 4), 11.0),
+    ]
+
+
+@pytest.mark.filterwarnings("ignore")  # the two series are flat, so their fits are singular
+def test_the_first_date_is_the_utc_date_of_the_first_value(tmp_path, monkeypatch):
+    import time
+
+    monkeypatch.setenv("TZ", "Pacific/Kiritimati")  # UTC+14: 22:00 UTC is the next day there
+    time.tzset()
+    try:
+        store = Store(tmp_path)
+        for name in ("X", "Y"):
+            bar = Bar("2025-06-01T00:00:00+00:00", {"value": 1.0, KNOWN: _ts(2025, 6, 1, 22)})
+            store.record(Source("fred", name), [bar], datetime(2025, 7, 1, tzinfo=UTC))
+        seen = []
+        real = graphs.grid
+        monkeypatch.setattr(graphs, "grid", lambda f, a, b: seen.append(a) or real(f, a, b))
+        build(store, Graph("g", tuple(Member(Source("fred", n), "daily") for n in "XY")), AS_OF)
+        assert set(seen) == {date(2025, 6, 1)}
+    finally:
+        monkeypatch.undo()
+        time.tzset()
+
+
+@pytest.mark.filterwarnings("ignore")  # statsmodels warns of the rank-deficient fit
+def test_a_pair_with_a_series_that_never_changes_is_skipped(tmp_path):
+    store = Store(tmp_path)
+    s = _walks(store)
+    flat = Source("yahoo-finance", "FLAT")
+    days = [line["time"] for line in store.records(s["A"])]
+    store.record(flat, [Bar(t, {"Close": 5.0}) for t in days], datetime(2025, 12, 1, tzinfo=UTC))
+    built = build(store, Graph("g", (Member(s["A"], "daily"), Member(flat, "daily"))), AS_OF)
+    assert built.edges == []
+    assert built.skipped == ["yahoo-finance/A -> yahoo-finance/FLAT: a p-value is outside [0, 1]"]
