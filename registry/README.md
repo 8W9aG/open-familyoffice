@@ -24,10 +24,16 @@ A dataset that needs a paid plan or a key that the project doesn't have yet is a
 | Field | What it is |
 | --- | --- |
 | `name` | its name as people read it |
-| `market` | `equities`, `bonds`, `fx`, `commodities`, `crypto`, `sports betting` or `prediction markets` |
+| `market` | `equities`, `bonds`, `fx`, `commodities`, `crypto`, `sports betting`, `prediction markets`, `futures`, `options` or `futures options` |
 | `venue` | the exchange, the bookmaker or the market where it trades |
 | `currency` | the currency of its prices |
 | `sources` | at least one `dataset` (an id) and the ticker's `symbol` in that dataset |
+| `contract` | a future's, and only a future's: its `multiplier` (the currency one point of the price is worth), its expiry `months` as month codes (`F` for January to `Z` for December, such as `[H, M, U, Z]`), and its `roll`, the rule that moves the series to the next contract, in words |
+| `chain` | an option's or a futures option's, and only theirs: the `underlying` ticker, the `style` (`american` or `european`) and the `multiplier` (the units of the underlying in one contract) |
+
+**Which market a ticker is in.** A listed future is in `futures`, whatever its underlying: an index, a rate, a currency or a commodity. An option on a future is in `futures options`. An option on any other ticker is in `options`. So a ticker is in one market.
+
+**Futures and options are series, not contracts.** A future's ticker is its continuous series, made by the stated roll. An option's ticker is the chain on its underlying. A strategy picks contracts from it by a rule, such as the 30-delta put nearest to 30 days to expiry. `units.load` checks that the chain's underlying exists, and that a futures option's underlying is a future.
 
 ## Strategies
 

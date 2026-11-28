@@ -211,9 +211,11 @@ The checklist has four parts. The items in parts 1 to 3 hold in every market. Pa
 - Expect the decay of P3, which the equity evidence measures.
 - *Reviews:* [Hou et al.](literature/replicating-anomalies.md), [Falck et al.](literature/strategy-decay.md), [McLean & Pontiff](literature/post-publication-decay.md), [Bernard & Thomas](literature/post-earnings-drift.md).
 
-### Bonds, FX and commodities
+### Bonds, FX, commodities, futures and options
 
-No review covers these markets. Their only evidence is incidental: the clustering example uses bonds, Pardo's examples use futures, and one LLM test uses gold. The items in parts 1 to 3 apply. #206 holds the reviews these markets need, and #133 adds futures to the project's markets.
+No review covers these markets. Their only evidence is incidental: the clustering example uses bonds, Pardo's examples use futures, and one LLM test uses gold. The items in parts 1 to 3 apply. #206 holds the reviews these markets need.
+
+Futures, options and futures options became markets of their own in #133. A strategy that sells options is short volatility, as merger arbitrage is. It needs the down-market beta (M6), the PSR with its skew and kurtosis (M2), and CVaR (#207). A future's backtest states its roll, and an option's states how it picks contracts from the chain (`registry/README.md`).
 
 ### Crypto
 

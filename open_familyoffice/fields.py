@@ -1,0 +1,77 @@
+"""The checks of a registry unit's fields, shared by each kind of unit (:mod:`units`).
+
+Each check takes the unit's file, so that its :class:`RegistryError` names the file.
+"""
+
+from __future__ import annotations
+
+from pathlib import Path
+from typing import Any, cast
+
+
+class RegistryError(ValueError):
+    """A unit's file is wrong: a missing or unknown field, a bad value, or a bad reference."""
+
+
+def read_fields(path: Path, data: Any, required: set[str], optional: set[str]) -> dict[str, Any]:
+    """The unit's fields, after a check that each required one is there and none is unknown.
+
+    Args:
+        path: The unit's file, for the error.
+        data: The parsed YAML.
+        required: The fields that the kind must have.
+        optional: The fields that the kind may have.
+
+    Returns:
+        The fields.
+
+    Raises:
+        RegistryError: The file isn't a mapping, lacks a field, or has an unknown one.
+    """
+    if not isinstance(data, dict):
+        raise RegistryError(f"{path}: not a mapping of fields")
+    missing, unknown = required - set(data), set(data) - required - optional
+    if missing:
+        raise RegistryError(f"{path}: missing {', '.join(sorted(missing))}")
+    if unknown:
+        raise RegistryError(f"{path}: unknown {', '.join(sorted(unknown))}")
+    return data
+
+
+def choice(path: Path, name: str, value: Any, allowed: tuple[str, ...]) -> str:
+    """``value``, after a check that it is one of ``allowed``.
+
+    Args:
+        path: The unit's file, for the error.
+        name: The field's name, for the error.
+        value: The field's value.
+        allowed: The values that the field may have.
+
+    Returns:
+        The value.
+
+    Raises:
+        RegistryError: The value isn't one of ``allowed``.
+    """
+    if value not in allowed:
+        raise RegistryError(f"{path}: {name} {value!r} is not one of {', '.join(allowed)}")
+    return cast(str, value)  # pragma: no mutate, equivalent: cast only types
+
+
+def positive(path: Path, name: str, value: Any) -> float:
+    """``value`` as a number above 0.
+
+    Args:
+        path: The unit's file, for the error.
+        name: The field's name, for the error.
+        value: The field's value.
+
+    Returns:
+        The number.
+
+    Raises:
+        RegistryError: The value isn't a number above 0.
+    """
+    if isinstance(value, bool) or not isinstance(value, int | float) or value <= 0:
+        raise RegistryError(f"{path}: {name} {value!r} is not a number above 0")
+    return float(value)
