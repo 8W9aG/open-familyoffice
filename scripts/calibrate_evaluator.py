@@ -174,7 +174,14 @@ def summarise(cell: Cell, outcomes: list[dict[str, object]]) -> dict[str, object
 
 
 def _run(job: tuple[Cell, int]) -> dict[str, object]:
-    """Run one replicate, for the process pool."""
+    """Run one replicate, for the process pool.
+
+    Args:
+        job: The cell and the replicate's number.
+
+    Returns:
+        The replicate's outcome.
+    """
     return replicate(*job)
 
 
