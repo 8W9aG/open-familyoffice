@@ -17,6 +17,8 @@ The project's research units. Each unit is one YAML file, `registry/<kind>/<id>.
 
 A dataset that needs a paid plan or a key that the project doesn't have yet is asked for in an issue first.
 
+Futures and futures options have no adequate free source (#221). Yahoo Finance's `=F` series are front months with an unstated roll and no expired contracts, so they are a fallback only. Databento's free credit is a trial, not a source. Norgate Futures and Databento CME Globex are the paid choices. Options have a free source, optionsDX, for a few underlyings.
+
 ## Tickers
 
 `registry/tickers/<id>.yaml` is a tradeable unit, such as a stock, a fund, a currency pair, a coin or the outcome of an event.

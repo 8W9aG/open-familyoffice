@@ -1,0 +1,6 @@
+name: Norgate Futures
+description: Daily prices of about 100 futures markets, from about 1980 for the oldest. It keeps every individual contract, expired ones too, and also gives back-adjusted continuous series, so a backtest has no survivorship and can state its roll. A paid plan, about USD 270 a year, and its Python access runs on Windows only.
+provider: Norgate Data
+url: https://norgatedata.com/
+access: paid
+frequencies: [daily]

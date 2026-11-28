@@ -1,0 +1,6 @@
+name: ORATS
+description: End-of-day option chains of about 6,000 US stocks and funds, from 2007, with the bid and ask, implied volatility and Greeks, point in time. A paid plan, about USD 199 a month for its delayed data. It has no futures options.
+provider: Option Research & Technology Services
+url: https://orats.com/
+access: paid
+frequencies: [daily]
