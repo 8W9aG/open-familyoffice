@@ -76,7 +76,8 @@ def windows(dates: list[str]) -> list[tuple[str, str]]:
     """
     starts = [ALL["realtime_start"], *dates[SPAN::SPAN]]
     ends = [(date.fromisoformat(d) - timedelta(days=1)).isoformat() for d in starts[1:]]
-    return list(zip(starts, [*ends, ALL["realtime_end"]], strict=True))
+    pairs = zip(starts, [*ends, ALL["realtime_end"]], strict=True)  # pragma: no mutate, equivalent
+    return list(pairs)
 
 
 def pages(symbol: str, key: str, start: str, end: str) -> list[dict[str, str]]:
@@ -120,7 +121,7 @@ def merge(rows: list[dict[str, str]]) -> list[dict[str, str]]:
         last = out[-1] if out else None
         after = (
             (date.fromisoformat(last["realtime_end"]) + timedelta(days=1)).isoformat()
-            if last and last["realtime_end"] < "9999"
+            if last and last["realtime_end"] != ALL["realtime_end"]
             else None
         )
         if (
