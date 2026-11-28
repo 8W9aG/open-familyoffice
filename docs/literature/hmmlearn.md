@@ -40,7 +40,7 @@
 
 **Parameters must be causal too.** Filtered probabilities from parameters fitted on the whole sample still look ahead. Refit on an expanding window, at most once a month for daily data (`splits.py`, #10), and filter each day with the latest parameters. That is the same rule as for the regime labels of #328.
 
-**Keep labels stable across refits.** EM numbers its states arbitrarily, and the numbers can swap at a refit. Sort the states after each fit by a key chosen in advance, such as the emission variance, so that "state 1" always means the calm one.
+**Keep labels stable across refits.** EM numbers its states arbitrarily, and the numbers can swap at a refit. Sort the states after each fit by a key chosen in advance, such as the emission variance. Then "state 1" always means the calm one.
 
 **Test it with the oracle's idea.** The probabilities at t must not change when data after t is added. The test computes the signal on the first t days, and on the whole series. It then checks that the first t values are equal, at several t. The look-ahead oracle in `open_familyoffice/oracle.py` applies the same idea to whole strategies (#87). Smoothed probabilities fail this test, and filtered ones pass.
 
