@@ -124,6 +124,7 @@ The statuses:
 | [LunarCrush: social data for crypto and stocks](lunarcrush.md) (LunarCrush, read 2026) | planned | A paid source of social attention and sentiment, hourly since 2020. Its history isn't shown to be point-in-time, engagements grow after their hour, and its Galaxy Score and AltRank contain the price. Only data the tick collects can be trusted, from raw counts. |
 | [NOAA: weather and climate data](noaa.md) (NOAA, read 2026) | planned | Free station data, forecasts, ENSO indexes and degree days. Observations change for 60 days, and old forecasts are hard to find as issued. So a weather strategy must trade forecasts recorded when they were issued. |
 | [tsmoothie](tsmoothie.md) (Cerliani, 1.0.5) | not applicable | Its bootstraps resample a smoother's residuals, and its "stationary bootstrap" isn't Politis and Romano's. They have no seed. Most of its smoothers are two-sided and look ahead. The project's own `bootstrap.py` already does it right. |
+| [The OpenSky Network](opensky.md) (OpenSky, read 2026) | planned | Crowd-sourced flight tracking. Its REST API keeps an hour, and its full history is free only for universities and governments. Its coverage grows with its volunteers, so counts must be divided by a measure of coverage. Aggregates only, never one aircraft. |
 
 ## Causality and the dependency graph
 
