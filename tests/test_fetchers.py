@@ -5,7 +5,8 @@ import json
 import sys
 import types
 import urllib.parse
-from datetime import UTC, datetime
+import zipfile
+from datetime import UTC, datetime, timedelta
 
 import pandas as pd
 import pytest
@@ -16,6 +17,8 @@ from open_familyoffice.fetchers import (
     FetchSkipped,
     edgar_events,
     fred,
+    french,
+    french_bars,
     sec_edgar,
     yahoo,
 )
@@ -164,7 +167,62 @@ def test_fred_is_skipped_with_no_key(monkeypatch, key):
 
 
 def test_each_dataset_of_the_registry_has_a_fetcher():
-    assert {"yahoo-finance": yahoo, "fred": fred, "sec-edgar": sec_edgar} == FETCHERS
+    assert {"yahoo-finance": yahoo, "fred": fred, "sec-edgar": sec_edgar,
+            "french-library": french} == FETCHERS  # fmt: skip
+
+
+# A French daily file, cut short: notes, the header, three days, then the copyright (#330).
+FRENCH_FILE = (
+    "This file was created by using the 202609 CRSP database.\r\n"
+    "Missing data are indicated by -99.99 or -999.\r\n\r\n"
+    ",Mkt-RF,SMB,HML,RF\r\n"
+    "19260701,    0.09,   -0.23,   -0.28,    0.01\r\n"
+    "19260702,  -99.99,   -0.34,   -0.03,    0.01\r\n"
+    "19260706,    0.17, -999,      0.21,    0.01\r\n"
+    "\r\nCopyright 2026 Eugene F. Fama and Kenneth R. French\r\n"
+)
+
+
+def test_a_french_column_is_read_as_fractions_without_its_missing_values():
+    mkt = french_bars(FRENCH_FILE, "Mkt-RF")
+    assert [b.time for b in mkt] == ["1926-07-01T00:00:00+00:00", "1926-07-06T00:00:00+00:00"]
+    assert [b.values["value"] for b in mkt] == pytest.approx([0.0009, 0.0017])
+    smb = french_bars(FRENCH_FILE, "SMB")
+    assert [b.values for b in smb] == [{"value": pytest.approx(-0.0023)},
+                                       {"value": pytest.approx(-0.0034)}]  # fmt: skip
+    assert len(french_bars(FRENCH_FILE, "RF")) == 3
+    cut = french_bars(",Mom\r\n19261103, 0.55", "Mom")  # a file that ends on a row
+    assert [(b.time, b.values) for b in cut] == [("1926-11-03T00:00:00+00:00",
+                                                 {"value": pytest.approx(0.0055)})]  # fmt: skip
+
+
+def test_a_french_file_needs_its_header_and_the_column():
+    with pytest.raises(ValueError, match="^no column 'Mom': the file has Mkt-RF, SMB, HML, RF$"):
+        french_bars(FRENCH_FILE, "Mom")
+    with pytest.raises(ValueError, match="^no header line: a French file's starts with a comma$"):
+        french_bars("Notes only.\r\n19260701, 0.09\r\n", "Mkt-RF")
+
+
+def test_french_pulls_the_symbols_file_and_reads_its_column(monkeypatch):
+    urls = []
+    archive = io.BytesIO()
+    with zipfile.ZipFile(archive, "w") as z:
+        z.writestr("F-F_Research_Data_5_Factors_2x3_daily.csv", FRENCH_FILE.encode("latin-1"))
+
+    def urlopen(url, timeout):
+        urls.append((url, timeout))
+        return io.BytesIO(archive.getvalue())
+
+    monkeypatch.setattr(fetchers.urllib.request, "urlopen", urlopen)
+    bars = french("ff5.HML", "daily", "2026-01-01T00:00:00+00:00")
+    assert [b.values["value"] for b in bars] == pytest.approx([-0.0028, -0.0003, 0.0021])
+    assert urls == [(fetchers.FRENCH_URL + "F-F_Research_Data_5_Factors_2x3_daily_CSV.zip", 60)]
+    assert fetchers.FRENCH_URL.startswith("https://mba.tuck.dartmouth.edu/")
+    with pytest.raises(ValueError, match="^ff4.SMB: the file must be one of ff3, ff5, mom$"):
+        french("ff4.SMB", "daily", None)
+    with pytest.raises(ValueError, match="^no column 'Mkt.RF'"):  # the first dot ends the file
+        french("ff5.Mkt.RF", "daily", None)
+    assert fetchers.BACKFILL["french-library"] == timedelta(days=70)
 
 
 # An EDGAR submissions document, cut to the fields the fetcher reads.

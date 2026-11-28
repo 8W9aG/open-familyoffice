@@ -1,0 +1,8 @@
+name: Kenneth R. French Data Library
+description: Daily returns of the Fama–French factors and momentum, in US stocks. The fetcher reads three files, and a symbol names the file and the column, such as ff5.SMB. ff3 has Mkt-RF, SMB, HML and RF from 1926, ff5 adds RMW and CMA from 1963, and mom has Mom from 1926. The values are fractions, converted from the files' percent. The library rebuilds the whole history each month, for example when CRSP revises its database, and keeps no old versions. So the store's lines are the only record of a revision, and a first pull holds only today's version. The files come out monthly, about two months after the day. Each file ends with a copyright line of Eugene F. Fama and Kenneth R. French. The factors stay private on the Modal Volume for internal use, and the site shows only results derived from them (#330).
+provider: Kenneth R. French, Tuck School of Business at Dartmouth
+url: https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/data_library.html
+access: free
+survivorship: free
+publish: derived
+frequencies: [daily]
