@@ -145,6 +145,7 @@ The statuses:
 
 | Page | Status | Why |
 | --- | --- | --- |
+| [Trading and Exchanges](trading-and-exchanges.md) (Harris, 2003) | planned | A trading cost has explicit, implicit and missed-trade parts. The cost model (#9) charges the first two, and nothing measures the third. Read from a 2002 draft that holds each chapter's first three pages only. |
 | [A Taxonomy of Anomalies and Their Trading Costs](trading-costs-anomalies.md) (Novy-Marx & Velikov, 2016) | planned | Effective spreads cut most anomalies with over 50% monthly turnover to nothing, and a buy/hold spread cuts costs by 42%. The cost model (#9) needs a spread per stock, which #255 adds. |
 | [An Empirical Evaluation of Tax-Loss-Harvesting Alpha](tax-loss-harvesting.md) (Chaudhuri, Burnham & Lo, 2020) | planned | Harvesting losses added about 1.10% a year after tax on the 500 largest US stocks. It was 0.85% with the wash-sale rule, and 0.57% to 2.29% by period. An after-tax result (#87) must use a benchmark taxed the same way. |
 
