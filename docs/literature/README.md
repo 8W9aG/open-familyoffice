@@ -12,6 +12,8 @@ The statuses:
 
 | Page | Status | Why |
 | --- | --- | --- |
+| [Simplicity versus Complexity: HMM and HSMM](hmm-vs-hsmm-regimes.md) (Baitinger & Hoch, 2024) | planned | The richer regime model wins in sample and gives no gain out of sample. Its expanding refit with filtered probabilities matches `econometrics.regimes`. Its Sharpe gaps are untested, over 36 variants. |
+| [Confidence, Likelihood, Probability](confidence-likelihood-probability.md) (Schweder & Hjort, 2016) | planned | A confidence distribution gives every interval and p-value at once. PSR is one, read at a threshold. A ratio with an imprecise denominator may have no interval, which bears on the Sortino's delta-method error (#29). |
 | [Machine Learning in Asset Pricing](machine-learning-in-asset-pricing.md) (Nagel, 2021) | planned | Shrinkage set by an economic prior, judged by the portfolio and not by R². A penalty tuned by cross-validation inside a strategy is a search that the ledger doesn't count (#435). |
 | [Backtesting](backtesting-haircut-sharpe.md) (Harvey & Liu, 2015) | planned | Adjusts a Sharpe ratio's p-value for the number of tests, with Bonferroni, Holm or BHY. The adjusted p-value gives a haircut Sharpe ratio. #94 implements it on the trial ledger (#7). |
 | [The Deflated Sharpe Ratio](deflated-sharpe-ratio.md) (Bailey & López de Prado, 2014) | used | Deflates the best Sharpe ratio for the number of trials and for non-Normal returns. #8 implements it, and #7 and #89 supply its trial count. |
@@ -122,6 +124,7 @@ The statuses:
 
 | Page | Status | Why |
 | --- | --- | --- |
+| [Best Practices in Data Cleaning](best-practices-in-data-cleaning.md) (Osborne, 2013) | planned | Missing data and outliers for surveys. Its imputations fit on the whole sample, which is look-ahead in a backtest, and it removes true extremes, which in returns are the risk. Its rule to report all cleaning gives #441. |
 | [The FRED API, and Reading FRED Point in Time](fred-api-point-in-time.md) (Federal Reserve Bank of St. Louis, read 2026) | used | The API returns today's vintage by default. Its real-time parameters give each value as known on a past date. The tick's fetcher reads the latest revision and dates it by period, which #295 fixes. |
 | [statsmodels: Econometric and Statistical Modeling with Python](statsmodels.md) (Seabold & Perktold, 2010) | used | The standard Python econometrics library: HAC errors, unit roots, VAR and Granger tests, regime switching and diagnostics. It has no block bootstrap, DSR, PBO or StepM, so the evaluator keeps its own. It is a core dependency, behind the guards of `econometrics.py` against its full-sample fits (#315). |
 | [Alpha Vantage: a Market-Data API](alpha-vantage.md) (Alpha Vantage, read 2026) | not applicable | Raw prices, splits, dividends, listings and options history. Its terms grant personal use only, which a public site likely exceeds. The free key gives 100 days of bars. Its delisted list misses Lehman and Bear Stearns. Don't subscribe now. |
