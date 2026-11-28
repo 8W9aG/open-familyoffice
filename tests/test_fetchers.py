@@ -5,6 +5,7 @@ import json
 import sys
 import types
 import urllib.parse
+from datetime import UTC, datetime
 
 import pandas as pd
 import pytest
@@ -85,9 +86,11 @@ def api(monkeypatch):
 
     def urlopen(url, timeout):
         urls.append((url, timeout))
-        body = {"observations": [{"date": "2026-01-01", "value": "4.1"},
-                                 {"date": "2026-01-02", "value": "."},
-                                 {"date": "2026-01-05", "value": "4.25"}]}  # fmt: skip
+        body = {"observations": [
+            {"date": "2026-01-01", "value": "4.1", "realtime_start": "2026-01-01"},
+            {"date": "2026-01-01", "value": "4.2", "realtime_start": "2026-02-05"},
+            {"date": "2026-01-02", "value": ".", "realtime_start": "2026-01-02"},
+            {"date": "2026-01-05", "value": "4.25", "realtime_start": "2026-01-05"}]}  # fmt: skip
         return io.BytesIO(json.dumps(body).encode())
 
     monkeypatch.setattr(fetchers.urllib.request, "urlopen", urlopen)
@@ -95,23 +98,55 @@ def api(monkeypatch):
     return urls
 
 
-def test_fred_gives_each_observation_and_leaves_out_missing_ones(api):
-    bars = fred("DGS10", "daily", None)
+def test_fred_asks_for_every_vintage_and_says_when_each_became_known(api):
+    bars = fred("DGS10", "daily", "2026-01-10T00:00:00+00:00")
+    jan2 = datetime(2026, 1, 2, tzinfo=UTC).timestamp()
     assert [(b.time, b.values) for b in bars] == [
-        ("2026-01-01T00:00:00+00:00", {"value": 4.1}),
-        ("2026-01-05T00:00:00+00:00", {"value": 4.25}),
+        ("2026-01-01T00:00:00+00:00", {"value": 4.1, "known": jan2}),
+        (
+            "2026-01-01T00:00:00+00:00",
+            {"value": 4.2, "known": datetime(2026, 2, 6, tzinfo=UTC).timestamp()},
+        ),
+        (
+            "2026-01-05T00:00:00+00:00",
+            {"value": 4.25, "known": datetime(2026, 1, 6, tzinfo=UTC).timestamp()},
+        ),
     ]
     url, timeout = api[0]
     query = urllib.parse.parse_qs(urllib.parse.urlsplit(url).query)
     assert url.startswith("https://api.stlouisfed.org/fred/series/observations?")
-    assert query == {"series_id": ["DGS10"], "api_key": ["k"], "file_type": ["json"]}
-    assert timeout == 60
+    assert query == {"series_id": ["DGS10"], "api_key": ["k"], "file_type": ["json"],
+                     "realtime_start": ["1776-07-04"], "realtime_end": ["9999-12-31"],
+                     "limit": ["100000"], "offset": ["0"]}  # fmt: skip
+    assert timeout == 60 and len(api) == 1
 
 
-def test_fred_starts_a_week_before_the_last_value(api):
-    fred("DGS10", "monthly", "2026-01-10T00:00:00+00:00")
-    query = urllib.parse.parse_qs(urllib.parse.urlsplit(api[0][0]).query)
-    assert query["observation_start"] == ["2026-01-03"]
+def test_fred_pages_past_its_limit(monkeypatch):
+    calls = []
+
+    def urlopen(url, timeout):
+        offset = int(urllib.parse.parse_qs(urllib.parse.urlsplit(url).query)["offset"][0])
+        calls.append(offset)
+        size = 2 if offset == 0 else 1
+        rows = [{"date": f"2026-01-0{offset + i + 1}", "value": "1", "realtime_start": "2026-02-01"}
+                for i in range(size)]  # fmt: skip
+        return io.BytesIO(json.dumps({"observations": rows}).encode())
+
+    monkeypatch.setattr(fetchers.urllib.request, "urlopen", urlopen)
+    monkeypatch.setattr(fetchers, "FRED_PAGE", 2)
+    monkeypatch.setenv("FRED_API_KEY", "k")
+    assert [b.time[:10] for b in fred("X", "daily", None)] == [
+        "2026-01-01",
+        "2026-01-02",
+        "2026-01-03",
+    ]
+    assert calls == [0, 2]
+
+
+def test_fred_known_is_the_start_of_the_next_day_in_utc():
+    assert fetchers.fred_known("2026-02-05") == datetime(2026, 2, 6, tzinfo=UTC).timestamp()
+    assert (fetchers.FRED_PAGE, fetchers.FRED_ALL) == (
+        100_000, {"realtime_start": "1776-07-04", "realtime_end": "9999-12-31"})  # fmt: skip
 
 
 @pytest.mark.parametrize("key", [None, ""])
@@ -120,7 +155,7 @@ def test_fred_is_skipped_with_no_key(monkeypatch, key):
         monkeypatch.delenv("FRED_API_KEY", raising=False)
     else:
         monkeypatch.setenv("FRED_API_KEY", key)
-    with pytest.raises(FetchSkipped, match="no key: set FRED_API_KEY"):
+    with pytest.raises(FetchSkipped, match="^no key: set FRED_API_KEY$"):
         fred("DGS10", "daily", None)
 
 

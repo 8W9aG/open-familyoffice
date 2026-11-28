@@ -100,6 +100,7 @@ _.clustered  # unused function (open_familyoffice/independence.py)
 _.cluster_returns  # unused function (open_familyoffice/independence.py)
 _.sharpe_variance  # unused function (open_familyoffice/independence.py)
 _.noise_edge  # used by above_noise (open_familyoffice/independence.py)
+_.as_of  # unused method (open_familyoffice/store.py): the harness (#87) reads a series as it was known (#295)
 # The harness (#87): the CLI's evaluate command calls it.
 _.evaluate_command  # unused function (open_familyoffice/cli.py)
 _.saw_future  # unused attribute (open_familyoffice/harness.py)

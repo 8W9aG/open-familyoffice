@@ -18,7 +18,7 @@ from collections.abc import Callable
 from datetime import UTC, date, datetime, timedelta
 from typing import TYPE_CHECKING, Any
 
-from open_familyoffice.store import Bar
+from open_familyoffice.store import KNOWN, Bar
 
 if TYPE_CHECKING:
     import pandas as pd
@@ -28,6 +28,9 @@ YAHOO_INTERVALS = {"hourly": "1h", "daily": "1d", "weekly": "1wk", "monthly": "1
                    "quarterly": "3mo"}  # fmt: skip
 YAHOO_HOURLY_HISTORY = "730d"  # the most hourly history that Yahoo gives
 FRED_URL = "https://api.stlouisfed.org/fred/series/observations"
+# FRED's whole real-time window: every vintage, as ALFRED keeps them (#295).
+FRED_ALL = {"realtime_start": "1776-07-04", "realtime_end": "9999-12-31"}
+FRED_PAGE = 100_000  # the most observations FRED gives in one request
 EDGAR_URL = "https://data.sec.gov/submissions/CIK{cik:010d}.json"
 # The EDGAR forms that mark an event, and the 8-K items that do (#273).
 EDGAR_FORMS = ("25", "25-NSE", "15-12B", "15-12G", "15-15D")  # delisting, deregistration
@@ -111,32 +114,64 @@ def _kept(name: str, value: float) -> bool:
 
 
 def fred(symbol: str, horizon: str, last: str | None) -> list[Bar]:
-    """Pull a FRED series through its API. FRED gives each series at its own frequency.
+    """Pull every vintage of a FRED series through ALFRED's real-time periods (#295).
+
+    By default FRED gives today's vintage, where each revision has replaced the value as
+    first published. So each pull asks for the whole real-time window, :data:`FRED_ALL`.
+    Each row is then one value of one observation as known over its real-time period.
+    A bar keeps the observation's own time. Its ``known`` field gives when the value
+    became public, 00:00 UTC on the day after the period's start (:func:`fred_known`).
+
+    Every pull asks for the whole window and every observation. A narrower window would
+    cut each period's start to it and misdate the vintage, and old observations can be
+    revised years later. :meth:`open_familyoffice.store.Store.record` keeps only the new
+    vintages.
 
     Args:
         symbol: FRED's series id, such as "DGS10".
         horizon: Unused: FRED sets the frequency.
-        last: The time of the series' last known value, or None.
+        last: Unused: every pull asks for all of the series.
 
     Returns:
-        The bars, each with one field, "value". FRED marks a missing value ".", which is
-        left out.
+        The bars, one per observation and vintage, each with the fields "value" and
+        "known". FRED marks a missing value ".", which is left out.
 
     Raises:
         FetchSkipped: FRED_API_KEY isn't set.
     """
-    del horizon  # FRED gives each series at its own frequency
+    del horizon, last  # FRED sets the frequency, and every pull asks for all vintages
     key = os.environ.get("FRED_API_KEY")
     if not key:
         raise FetchSkipped("no key: set FRED_API_KEY")
-    query = {"series_id": symbol, "api_key": key, "file_type": "json"}
-    if start := _start(last):
-        query["observation_start"] = start
-    url = f"{FRED_URL}?{urllib.parse.urlencode(query)}"
-    with urllib.request.urlopen(url, timeout=60) as response:  # noqa: S310 (a fixed https URL)
-        observations = json.load(response)["observations"]
-    return [Bar(f"{o['date']}T00:00:00+00:00", {"value": float(o["value"])})
-            for o in observations if o["value"] != "."]  # fmt: skip
+    rows: list[dict[str, str]] = []
+    while True:
+        query = {"series_id": symbol, "api_key": key, "file_type": "json", **FRED_ALL,
+                 "limit": str(FRED_PAGE), "offset": str(len(rows))}  # fmt: skip
+        url = f"{FRED_URL}?{urllib.parse.urlencode(query)}"
+        with urllib.request.urlopen(url, timeout=60) as response:  # noqa: S310 (a fixed https URL)
+            page = json.load(response)["observations"]
+        rows += page
+        if len(page) < FRED_PAGE:
+            break
+    return [Bar(f"{o['date']}T00:00:00+00:00",
+                {"value": float(o["value"]), KNOWN: fred_known(o["realtime_start"])})
+            for o in rows if o["value"] != "."]  # fmt: skip
+
+
+def fred_known(realtime_start: str) -> float:
+    """When a FRED vintage became public: 00:00 UTC on the day after its period starts.
+
+    FRED dates its periods but gives no time of day. A value released on a day is safe to
+    use from the start of the next one.
+
+    Args:
+        realtime_start: The vintage's real-time start, as YYYY-MM-DD.
+
+    Returns:
+        The time, in seconds since 1970 (UTC).
+    """
+    day = datetime.fromisoformat(realtime_start).replace(tzinfo=UTC) + timedelta(days=1)
+    return day.timestamp()
 
 
 def sec_edgar(symbol: str, horizon: str, last: str | None) -> list[Bar]:
