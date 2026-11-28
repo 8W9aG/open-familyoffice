@@ -93,6 +93,7 @@ The statuses:
 | [STUMPY](stumpy.md) (Law, 2019, with Yeh et al., 2016) | not applicable | Matrix profiles find repeated shapes, odd shapes and regime changes. Neither paper shows that motifs in prices predict. A causal use needs the left profile read at each window's end, and FLOSS waits about five window-lengths to see a change. |
 | [Fourier Analysis and Stock Volatility](fourier-stock-volatility.md) (m-earl, n.d.) | not applicable | A student-style site that ranks five securities by "Fourier magnitude". By Parseval's theorem that is the standard deviation again: a simulation gives a correlation of 0.9999. Calendar effects are the periodicities worth testing. |
 | [Tesla Stock Price Prediction notebooks](tesla-stock-notebooks.md) (Infi-09, 2021) | not applicable | A worked example of the usual faults. Its ARIMA loses to yesterday's close (MSE 28.940 against 28.760). Its XGBoost has the target among its features, and its "Fourier" column is a frequency array laid against dates. |
+| [librosa](librosa.md) (McFee et al., 2015) | not applicable | An audio library. Its STFT centres frames by default, so it looks ahead. Its onset windows are set in seconds of audio and collapse to a single frame on daily prices. A trailing window or SciPy does what the project could need. |
 
 ## Event-driven strategies
 
