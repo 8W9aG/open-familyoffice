@@ -1,0 +1,8 @@
+name: Macro calendar
+description: "The dates of scheduled macro events, known in advance (#570). Two series come from the Federal Reserve's FOMC calendar page, which lists 2021 to the year ahead. fomc.statement is each meeting's statement, at 14:00 ET on its last day, with scheduled and projections (a Summary of Economic Projections), each 0 or 1. fomc.minutes is each release of the minutes, at 14:00 ET. A scheduled meeting is known from 1 January of its own year. The Fed publishes a year's schedule earlier, but the page doesn't record when, so the rule is never early. An unscheduled meeting or a notation vote is known from the day after it, and minutes from the day after their meeting. Limits: the page has no meetings before 2021 (#576 adds them), and FRED's economic release dates aren't here yet (#577). The FOMC has announced its decision at a set time only since February 1994, so a study of the hours before an announcement starts then."
+provider: Board of Governors of the Federal Reserve System
+url: https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm
+access: free
+survivorship: free
+publish: raw
+frequencies: [daily]
