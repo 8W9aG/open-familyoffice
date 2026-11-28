@@ -154,6 +154,8 @@ def test_the_first_model_splits_the_periods_by_turbulence():
     assert np.allclose(first.transitions, [[0.9, 0.1], [0.1, 0.9]])
     assert first.weights.tolist() == [0.5, 0.5]
     assert conditions._start(x, 2, False, np.array([1e-6])).transitions is None
+    three = conditions._start(x, 3, True, np.array([1e-6])).transitions
+    assert np.allclose(three, [[0.9, 0.05, 0.05], [0.05, 0.9, 0.05], [0.05, 0.05, 0.9]])
 
 
 @pytest.mark.parametrize("memory", [False, True])

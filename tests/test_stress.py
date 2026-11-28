@@ -227,6 +227,7 @@ def test_by_condition_refuses_labels_that_dont_match_the_returns():
 def test_by_condition_leaves_out_a_sortino_ratio_with_no_loss():
     out = by_condition([0.01, 0.02], [0, 0], "Markov", 2)
     assert "Markov condition 1 of 2: Sortino" not in out
+    assert out["Markov condition 1 of 2: mean return"].se == pytest.approx(0.005)  # two periods
     assert out["Markov condition 1 of 2: drawdown"] == Estimate(0.0)
 
 
