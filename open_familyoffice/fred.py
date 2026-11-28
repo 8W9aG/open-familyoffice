@@ -14,6 +14,8 @@ import urllib.request
 from datetime import date, timedelta
 from typing import Any
 
+from open_familyoffice import web  # noqa: F401 (installs the redirect rules for every request)
+
 URL = "https://api.stlouisfed.org/fred/series/observations"
 # FRED's whole real-time window: every vintage, as ALFRED keeps them (#295).
 ALL = {"realtime_start": "1776-07-04", "realtime_end": "9999-12-31"}

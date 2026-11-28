@@ -13,7 +13,7 @@ from datetime import UTC, datetime, timedelta
 import pandas as pd
 import pytest
 
-from open_familyoffice import fetchers
+from open_familyoffice import fetchers, web
 from open_familyoffice import fred as fredapi
 from open_familyoffice.fetchers import (
     FETCHERS,
@@ -566,7 +566,7 @@ def test_the_cap_is_twenty_megabytes():
 @pytest.mark.parametrize("newurl", ["http://api.example.org/b", "https://evil.example.com/b?x=1"])
 def test_a_redirect_off_https_or_the_host_is_refused_without_the_key(newurl):
     request = urllib.request.Request("https://api.example.org/a?api_key=SECRET")
-    handler = fetchers.SameHostRedirects()
+    handler = web.SameHostRedirects()
     body, headers = io.BytesIO(b"moved"), {"Location": newurl}
     with pytest.raises(urllib.error.HTTPError) as error:
         handler.redirect_request(request, body, 302, "Found", headers, newurl)
@@ -578,7 +578,7 @@ def test_a_redirect_off_https_or_the_host_is_refused_without_the_key(newurl):
 
 def test_a_redirect_on_the_same_https_host_is_followed():
     request = urllib.request.Request("https://api.example.org/a?api_key=SECRET")
-    follow = fetchers.SameHostRedirects().redirect_request(
+    follow = web.SameHostRedirects().redirect_request(
         request, io.BytesIO(), 302, "Found", {}, "https://api.example.org/b"
     )
     assert follow.full_url == "https://api.example.org/b"
@@ -586,25 +586,25 @@ def test_a_redirect_on_the_same_https_host_is_followed():
 
 def test_every_pull_s_urlopen_uses_the_redirect_rules():
     handlers = urllib.request._opener.handlers  # noqa: SLF001 (the opener that urlopen uses)
-    assert any(isinstance(h, fetchers.SameHostRedirects) for h in handlers)
+    assert any(isinstance(h, web.SameHostRedirects) for h in handlers)
 
 
 def test_redact_hides_each_set_key(monkeypatch):
     monkeypatch.setenv("FRED_API_KEY", "abc123")
     monkeypatch.setenv("ALPHA_VANTAGE_API_KEY", "")
     text = "GET https://x/?api_key=abc123 and abc123 again"
-    assert fetchers.redact(text) == "GET https://x/?api_key=*** and *** again"
+    assert web.redact(text) == "GET https://x/?api_key=*** and *** again"
     monkeypatch.delenv("FRED_API_KEY")
     monkeypatch.setenv("ALPHA_VANTAGE_API_KEY", "zz9")
-    assert fetchers.redact("apikey=zz9") == "apikey=***"
-    assert fetchers.KEYS == ("FRED_API_KEY", "ALPHA_VANTAGE_API_KEY")
+    assert web.redact("apikey=zz9") == "apikey=***"
+    assert web.KEYS == ("FRED_API_KEY", "ALPHA_VANTAGE_API_KEY")
 
 
 def test_a_code_that_isn_t_a_redirect_keeps_its_response_in_the_error():
     request = urllib.request.Request("https://api.example.org/a")
     body = io.BytesIO(b"choices")
     with pytest.raises(urllib.error.HTTPError) as error:
-        fetchers.SameHostRedirects().redirect_request(
+        web.SameHostRedirects().redirect_request(
             request, body, 300, "Multiple Choices", {}, "https://api.example.org/b"
         )
     assert error.value.fp is body

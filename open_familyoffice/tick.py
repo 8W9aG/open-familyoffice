@@ -30,12 +30,13 @@ from pathlib import Path
 
 from open_familyoffice import strategies as code
 from open_familyoffice.cash import RISK_FREE
-from open_familyoffice.fetchers import FETCHERS, Fetcher, FetchSkipped, redact
+from open_familyoffice.fetchers import FETCHERS, Fetcher, FetchSkipped
 from open_familyoffice.graphs import GRAPHS, HORIZON, Graph
 from open_familyoffice.portfolios import weight as holding_weight
 from open_familyoffice.schedule import due, finest
 from open_familyoffice.store import Bar, Store
 from open_familyoffice.units import LIVE, PRELIVE, Registry, Source, Strategy, load
+from open_familyoffice.web import redact
 
 ACTIVE = (PRELIVE, LIVE)  # the statuses whose data is pulled; only LIVE units act
 PRICE_FIELDS = ("Close", "value")  # a bar's price: Yahoo's close, or FRED's one value
