@@ -10,6 +10,8 @@ coverage.xml
 .ruff_cache/
 .mypy_cache/
 exchange/
+# Data downloaded by hand that may not be published, such as optionsDX's (#240).
+data/
 .social/
 *.log
 

@@ -14,4 +14,5 @@ def test_the_modal_app_imports_with_its_tick_and_dependencies():
     spec.loader.exec_module(modal_app)  # no token: Modal looks nothing up until a deploy
     assert modal_app.app.name == "open-familyoffice"
     assert isinstance(modal_app.tick, modal.Function)
+    assert isinstance(modal_app.import_optionsdx, modal.Function)  # #240, run by hand
     assert any(d.startswith("yfinance") for d in modal_app.DEPENDENCIES)

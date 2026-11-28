@@ -92,6 +92,7 @@ _.regulated  # unused variable (open_familyoffice/units.py)
 _.total_returns  # unused function (open_familyoffice/actions.py)
 _.suspect_splits  # unused function (open_familyoffice/actions.py)
 _.records  # unused method (open_familyoffice/store.py)
+_.import_optionsdx  # unused function (open_familyoffice/cli.py, scripts/modal_app.py): click and Modal run it (#240)
 # The independent-trial estimates (#89): the harness (#87) and the verdict (#12) will call them.
 _.interpolated  # unused function (open_familyoffice/independence.py)
 _.above_noise  # unused function (open_familyoffice/independence.py)

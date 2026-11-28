@@ -55,3 +55,17 @@ def tick() -> None:
 
     main(Path(DATA))
     volume.commit()
+
+
+@app.function(image=image, volumes={DATA: volume}, timeout=30 * 60)
+def import_optionsdx() -> None:
+    """Record the optionsDX files waiting in the Volume's inbox, then commit (#240).
+
+    Run it after ``modal volume put``, as ``open_familyoffice.optionsdx`` says.
+    """
+    from open_familyoffice.optionsdx import INBOX, import_folder
+    from open_familyoffice.store import Store
+
+    new, revised = import_folder(Store(Path(DATA)), Path(DATA) / INBOX)
+    print(f"{new} new and {revised} revised values")
+    volume.commit()
