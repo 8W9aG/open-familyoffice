@@ -1,0 +1,182 @@
+"""The verdict (#12): the decision rule that the maintainer set on 2026-11-28."""
+
+import random
+import statistics
+
+import pytest
+
+from open_familyoffice import verdict as v
+from open_familyoffice.evaluation import Estimate, Evaluation
+from open_familyoffice.metrics import dsr, psr, sharpe_ratio
+from open_familyoffice.overfitting import Pbo
+
+T = 240
+
+
+@pytest.fixture(autouse=True)
+def pbo_calls(monkeypatch):
+    """A stand-in for PBO, whose C(s, s/2) splits are slow: it records each call."""
+    calls = []
+
+    def fake(rows, s):
+        calls.append((len(rows), s))
+        return Pbo(0.25, (-1.0, 1.0), s)
+
+    monkeypatch.setattr(v, "pbo", fake)
+    return calls
+
+
+def world(seed=1, trials=9):
+    """A benchmark, noisy copies of it as trials, and a look-ahead oracle as the last row."""
+    rng = random.Random(seed)
+    bench = [rng.gauss(0.0005, 0.01) for _ in range(T)]
+    rows = [[b + rng.gauss(0, 0.005) for b in bench] for _ in range(trials)]
+    rows.append([abs(b) + 0.001 for b in bench])  # it knows each period's return in advance
+    return bench, rows
+
+
+def case(rows, bench, selected, **kw):
+    variance = statistics.pvariance([sharpe_ratio(r) for r in rows]) if len(rows) > 1 else 0.0
+    base = {
+        "kind": "strategies", "unit": "x", "at": "2026-11-28T00:00:00+00:00",
+        "start": "2020-01-01T00:00:00+00:00", "end": "2020-12-31T00:00:00+00:00", "rows": rows,
+        "selected": selected, "variance": variance, "benchmark": bench,
+        "excess_after_tax": 0.001, "oracle_caught": True, "reps": 200, "pbo_blocks": 8,
+    }  # fmt: skip
+    return v.Case(**(base | kw))
+
+
+def test_the_rule_is_version_1_with_the_maintainers_levels():
+    assert v.PROTOCOL_VERSION == 1
+    assert (v.DSR_LEVEL, v.FWER) == (0.95, 0.10)
+    default = v.Case("strategies", "x", "a", "b", "c", [[0.0]], 0, 0.0, [0.0], 0.0, True)
+    assert (default.uses_model, default.block, default.lags, default.seed) == (False, 5, 5, 0)
+    assert (default.reps, default.pbo_blocks) == (1000, 16)
+
+
+def test_a_look_ahead_oracle_passes_every_statistic_so_only_the_oracle_check_stops_it():
+    bench, rows = world()
+    caught = v.judge(case(rows, bench, len(rows) - 1))
+    assert caught.verdict == "paper trade"  # the statistics alone can't see the leak
+    missed = v.judge(case(rows, bench, len(rows) - 1, oracle_caught=False))
+    assert missed.verdict == "rejected"
+    oracle = missed.checks[0]
+    assert (oracle.name, oracle.passed) == ("look-ahead oracle", False)
+    assert oracle.reason == "the planted look-ahead oracle was not caught, so the harness may leak"
+    assert caught.checks[0].reason == "the harness caught its planted look-ahead oracle"
+
+
+def test_a_trial_with_no_edge_is_rejected_on_its_dsr():
+    bench, rows = world()
+    result = v.judge(case(rows, bench, 0))
+    assert result.verdict == "rejected"
+    check = result.checks[1]
+    assert check.name == "deflated Sharpe ratio" and not check.passed
+    assert (
+        check.reason.startswith("DSR ")
+        and "against the level 0.95, over 10 trial(s)" in check.reason
+    )
+
+
+def test_a_candidate_needs_stepm_and_a_positive_excess_to_paper_trade():
+    bench, rows = world()
+    best = len(rows) - 1
+    no_excess = v.judge(case(rows, bench, best, excess_after_tax=0.0))
+    assert no_excess.verdict == "candidate"
+    assert no_excess.checks[3].reason == "its mean excess over the benchmark is 0.000000 a period"
+    assert not no_excess.checks[3].passed
+    paper = v.judge(case(rows, bench, best))
+    assert (
+        paper.checks[2].reason
+        == "StepM at a family-wise error of 10% rejects it against the benchmark"
+    )
+
+
+def test_stepm_must_reject_the_selected_trial(monkeypatch):
+    bench, rows = world()
+    best = len(rows) - 1
+    seen = {}
+
+    def fake(r, b, alpha, block, lags, *, reps, seed):
+        seen.update(alpha=alpha, block=block, lags=lags, reps=reps, seed=seed)
+        return [0]  # another trial
+
+    monkeypatch.setattr(v, "stepm", fake)
+    result = v.judge(case(rows, bench, best, block=3, lags=2, seed=7))
+    assert result.verdict == "candidate"
+    assert (
+        result.checks[2].reason
+        == "StepM at a family-wise error of 10% does not reject it against the benchmark"
+    )
+    assert seen == {"alpha": 0.10, "block": 3, "lags": 2, "reps": 200, "seed": 7}
+
+
+def test_the_metrics_are_reported_with_pbo_and_its_spread(pbo_calls):
+    bench, rows = world()
+    best = len(rows) - 1
+    result = v.judge(case(rows, bench, best))
+    returns = rows[best]
+    variance = statistics.pvariance([sharpe_ratio(r) for r in rows])
+    assert result.metrics["dsr"].value == pytest.approx(dsr(returns, len(rows), variance))
+    assert result.metrics["psr"].value == pytest.approx(psr(returns))
+    assert result.metrics["sharpe"].value == pytest.approx(sharpe_ratio(returns))
+    assert result.metrics["excess after tax"].value == 0.001
+    assert result.metrics["pbo"] == Estimate(0.25, 1.0)  # the logits' spread
+    assert pbo_calls == [(len(rows), 8)]
+    assert result.trials == len(rows)
+    assert isinstance(result, Evaluation)
+    assert Evaluation.from_dict(result.to_dict()) == result
+
+
+def test_pbo_is_left_out_when_asked_or_with_one_trial():
+    bench, rows = world()
+    assert "pbo" not in v.judge(case(rows, bench, 0, pbo_blocks=None)).metrics
+    one = [rows[-1]]
+    result = v.judge(case(one, bench, 0))
+    assert "pbo" not in result.metrics
+    assert result.metrics["dsr"].value == pytest.approx(psr(one[0]))  # SR₀ is 0 with one trial
+    assert "over 1 trial(s)" in result.checks[1].reason
+
+
+def test_a_strategy_that_calls_a_language_model_is_flagged_for_leakage():
+    bench, rows = world()
+    result = v.judge(case(rows, bench, len(rows) - 1, uses_model=True))
+    flag = result.checks[-1]
+    assert (flag.name, flag.passed, flag.reason) == ("language model", True, v.LEAKAGE)
+    assert "large amount of leakage" in v.LEAKAGE and "run longer" in v.LEAKAGE
+    assert result.verdict == "paper trade"
+    assert len(v.judge(case(rows, bench, 0)).checks) == 4
+
+
+@pytest.mark.parametrize("selected", [-1, 10])
+def test_a_selected_row_outside_the_trials_is_refused(selected):
+    bench, rows = world()
+    with pytest.raises(ValueError, match=f"row {selected} is not one of the 10 trials"):
+        v.judge(case(rows, bench, selected))
+
+
+def test_the_dsr_level_is_inclusive(monkeypatch):
+    bench, rows = world()
+    monkeypatch.setattr(v, "dsr", lambda *a: 0.95)
+    assert v.judge(case(rows, bench, len(rows) - 1)).checks[1].passed
+
+
+def test_the_checks_are_named_in_order():
+    bench, rows = world()
+    names = [c.name for c in v.judge(case(rows, bench, 0)).checks]
+    assert names == [
+        "look-ahead oracle",
+        "deflated Sharpe ratio",
+        "StepM",
+        "excess after costs and tax",
+    ]
+
+
+def test_two_trials_are_deflated_and_get_a_pbo():
+    bench, rows = world(trials=1)  # one noisy trial and the oracle
+    assert len(rows) == 2
+    result = v.judge(case(rows, bench, 0))  # the noisy trial, whose DSR and PSR differ
+    variance = statistics.pvariance([sharpe_ratio(r) for r in rows])
+    assert result.metrics["dsr"].value == pytest.approx(dsr(rows[0], 2, variance))
+    assert result.metrics["dsr"].value != pytest.approx(psr(rows[0]))
+    assert "pbo" in result.metrics
