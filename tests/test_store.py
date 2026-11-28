@@ -261,3 +261,11 @@ def test_a_back_fill_delay_dates_only_the_first_line_of_each_time():
     assert known_lines(lines, datetime(2026, 3, 10, tzinfo=UTC), day)[t]["values"] == {"Close": 1.5}
     assert known_lines(lines, datetime(2026, 2, 1, tzinfo=UTC)) == {}  # with no delay: unseen
     assert known_lines(lines, datetime(2026, 3, 1, tzinfo=UTC))[t]["values"] == {"Close": 1.0}
+
+
+def test_a_ledger_of_an_unknown_kind_is_refused(tmp_path):
+    import pytest
+
+    with pytest.raises(ValueError, match="no ledgers of kind 'STRATEGIES'"):
+        Store(tmp_path).ledger("STRATEGIES", "x")
+    assert Store(tmp_path).ledger("portfolios", "x") == []

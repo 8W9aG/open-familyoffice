@@ -1,0 +1,188 @@
+"""Portfolios of strategies through the harness (#299)."""
+
+import statistics
+from datetime import datetime, timedelta
+
+import pytest
+from click.testing import CliRunner
+
+from open_familyoffice import cli
+from open_familyoffice.actions import known_at
+from open_familyoffice.harness import Settings, market, simulate
+from open_familyoffice.portfolios import combined, contributions, evaluate_portfolio, weight
+from open_familyoffice.store import Bar, Store
+from open_familyoffice.units import Dataset, Holding, Portfolio, Registry, Source, Strategy, Ticker
+from tests.test_harness import AT, FLAT, FREE, _walk
+
+
+def _world(weights=(0.6, 0.4), second=("BBB",)):
+    data = Dataset("prices", "P", "D", "p", "https://example.org/", "free", ("daily",), "free")
+    tickers = {t: Ticker(t, t, "equities", "X", True, "USD", (Source("prices", t),))
+               for t in ("AAA", "BBB")}  # fmt: skip
+    a = Strategy("a", "A", "D", "daily", "prelive", ("AAA",), ())
+    b = Strategy("b", "B", "D", "daily", "prelive", tuple(second), ())
+    holdings = (Holding("a", weights[0]), Holding("b", weights[1]))
+    p = Portfolio("p", "P", "D", "prelive", holdings, ["AAA", *second])
+    reg = Registry({"prices": data}, tickers, {"a": a, "b": b}, {"p": p})
+    records = {Source("prices", t): _walk(120, seed=i) for i, t in enumerate(("AAA", "BBB"))}
+    return reg, p, records
+
+
+TARGETS = {"a": lambda _d, _n: {"AAA": 1.0}, "b": lambda _d, _n: {"BBB": 1.0}}
+
+
+def test_the_combined_policy_sums_each_strategys_targets_times_its_weight():
+    reg, p, records = _world()
+    policy = combined(reg, p, records, TARGETS)
+    assert policy(AT, {}) == {"AAA": pytest.approx(0.6), "BBB": pytest.approx(0.4)}
+
+
+def test_a_holding_without_a_weight_gets_an_equal_share():
+    reg, p, records = _world(weights=(None, None))
+    assert weight(p, p.holdings[0]) == 0.5
+    assert combined(reg, p, records, TARGETS)(AT, {}) == {"AAA": 0.5, "BBB": 0.5}
+    mixed = Portfolio("m", "M", "D", "prelive", (Holding("a", 0.9), Holding("b", None)))
+    assert [weight(mixed, h) for h in mixed.holdings] == [0.9, 0.5]
+
+
+def test_opposite_strategies_net_out_and_pay_no_costs():
+    reg, p, records = _world(weights=(0.5, 0.5), second=("AAA",))
+    targets = {"a": lambda _d, _n: {"AAA": 1.0}, "b": lambda _d, _n: {"AAA": -1.0}}
+    policy = combined(reg, p, records, targets)
+    assert policy(AT, {}) == {"AAA": 0.0}
+    m = market({"AAA": records[Source("prices", "AAA")]}, AT, {"AAA": None})
+    run = simulate(m, policy, FLAT, 100_000.0)
+    assert run.costs == 0.0 and not run.trades
+
+
+def test_a_portfolio_is_judged_with_each_holdings_contribution():
+    reg, p, records = _world()
+    e = evaluate_portfolio(reg, records, p, TARGETS, AT, Settings(FREE))
+    assert (e.kind, e.unit, e.trials) == ("portfolios", "p", 1)
+    assert e.checks[0].passed  # the oracle saw no future through a sound feed
+    names = [c.name for c in e.checks]
+    assert names[-3:] == ["tax", "survivorship", "regulated venues"]
+    portfolio_mean = statistics.fmean(r for _t, r, _b in e.series)
+    returns = e.metrics["contribution a return"].value + e.metrics["contribution b return"].value
+    assert returns == pytest.approx(portfolio_mean, rel=0.05)
+    risks = e.metrics["contribution a risk"].value + e.metrics["contribution b risk"].value
+    assert risks == pytest.approx(1.0, rel=0.05)
+    assert e.metrics["max gross exposure"].value == pytest.approx(1.0)  # the stress report
+    assert e.metrics["turnover"].value > 0 and e.metrics["costs"].value > 0  # the spread
+
+
+def test_a_leaky_feed_rejects_the_portfolio():
+    reg, p, records = _world()
+
+    def leaky(lines, _t, _delay):  # a bug that hands over every bar, the future too
+        return [Bar(b.time.isoformat(), b.values) for b in known_at(lines, AT)]
+
+    e = evaluate_portfolio(reg, records, p, TARGETS, AT, Settings(FREE, feed=leaky))
+    assert not e.checks[0].passed and e.verdict == "rejected"
+
+
+def test_a_flat_portfolio_gives_each_holding_no_risk_share():
+    class Flat:
+        def __init__(self, returns):
+            self.returns = returns
+
+    out = contributions({"a": Flat((0.01, 0.03))}, {"a": 0.5}, Flat((0.02, 0.02)))
+    assert out["contribution a risk"].value == 0.0
+    assert out["contribution a return"].value == pytest.approx(0.01)
+
+
+def _portfolio_files(tmp_path):
+    from tests.test_units import DATASET, STRATEGY, TICKER, _write
+
+    reg = tmp_path / "registry"
+    _write(reg, "datasets", "prices", DATASET)
+    for t in ("AAA", "BBB"):
+        _write(reg, "tickers", t, TICKER.format(symbol=t))
+    _write(reg, "strategies", "hold-a", STRATEGY.format(tickers="AAA"))
+    _write(reg, "strategies", "hold-b", STRATEGY.format(tickers="BBB"))
+    held = "".join(f"  - strategy: {s}\n    weight: 0.5\n" for s in ("hold-a", "hold-b"))
+    _write(
+        reg, "portfolios", "mix", f"name: M\ndescription: D\nstatus: prelive\nstrategies:\n{held}"
+    )
+    store = Store(tmp_path / "store")
+    for i, t in enumerate(("AAA", "BBB")):
+        for line in _walk(40, seed=i):
+            seen = datetime.fromisoformat(line["seen_at"])
+            store.record(Source("prices", t), [Bar(line["time"], line["values"])], seen)
+    return reg, store
+
+
+def test_the_command_evaluates_a_portfolio_and_records_it(tmp_path, monkeypatch):
+    reg, store = _portfolio_files(tmp_path)
+    codes = {"hold-a": lambda _d, _n: {"AAA": 1.0}, "hold-b": lambda _d, _n: {"BBB": 1.0}}
+    monkeypatch.setattr("open_familyoffice.strategies.implementation", codes.get)
+    args = ["evaluate-portfolio", "mix", "--store", str(tmp_path / "store"), "--registry", str(reg)]
+    out = CliRunner().invoke(cli.main, args)
+    assert out.exit_code == 0, out.output
+    assert out.output.startswith("mix: ") and "look-ahead oracle" in out.output
+    assert len(store.evaluations("portfolios", "mix")) == 1
+
+
+def test_the_command_refuses_an_unknown_portfolio_or_a_strategy_with_no_code(tmp_path, monkeypatch):
+    reg, _ = _portfolio_files(tmp_path)
+    args = ["--store", str(tmp_path / "store"), "--registry", str(reg)]
+    out = CliRunner().invoke(cli.main, ["evaluate-portfolio", "nope", *args])
+    assert out.exit_code != 0 and "no portfolio 'nope' in the registry" in out.output
+
+    def code(sid):
+        return None if sid == "hold-b" else (lambda _d, _n: {"AAA": 1.0})
+
+    monkeypatch.setattr("open_familyoffice.strategies.implementation", code)
+    out = CliRunner().invoke(cli.main, ["evaluate-portfolio", "mix", *args])
+    assert out.exit_code != 0 and "no code in open_familyoffice/strategies for hold-b" in out.output
+
+
+def test_the_weights_multiply_each_strategys_shares():
+    reg, p, records = _world()
+    halves = {"a": lambda _d, _n: {"AAA": 0.5}, "b": lambda _d, _n: {"BBB": 0.25}}
+    assert combined(reg, p, records, halves)(AT, {}) == {
+        "AAA": pytest.approx(0.3), "BBB": pytest.approx(0.1)}  # fmt: skip
+
+
+def test_the_market_takes_the_backfill_delays_and_stepm_fits_a_short_run(monkeypatch):
+    from open_familyoffice import portfolios
+
+    reg, p, records = _world()
+    seen = {}
+    real_market, real_judge = portfolios.market, portfolios.judge
+
+    def spy_market(lines, at, delays):
+        seen["delays"] = delays
+        return real_market(lines, at, delays)
+
+    def spy_judge(case):
+        seen["case"] = case
+        return real_judge(case)
+
+    monkeypatch.setattr(portfolios, "market", spy_market)
+    monkeypatch.setattr(portfolios, "judge", spy_judge)
+    monkeypatch.setitem(portfolios.BACKFILL, "prices", timedelta(hours=2))
+    short = {src: lines[:4] for src, lines in records.items()}
+    evaluate_portfolio(reg, short, p, TARGETS, AT, Settings(FREE))
+    assert seen["delays"] == {"AAA": timedelta(hours=2), "BBB": timedelta(hours=2)}
+    assert (seen["case"].lags, seen["case"].block) == (2, 3)  # three periods from four closes
+    longer = {src: lines[:8] for src, lines in records.items()}
+    evaluate_portfolio(reg, longer, p, TARGETS, AT, Settings(FREE))
+    assert (seen["case"].lags, seen["case"].block) == (5, 5)  # seven periods: both capped at 5
+
+
+def test_each_strategy_reads_its_own_data_through_the_registry():
+    reg, p, records = _world()
+    reading = {"a": lambda d, _n: {"AAA": 1.0 if d.ticker("AAA") else 0.0},
+               "b": lambda d, _n: {"BBB": 1.0 if d.ticker("BBB") else 0.0}}  # fmt: skip
+    e = evaluate_portfolio(reg, records, p, reading, AT, Settings(FREE))
+    assert e.metrics["contribution a return"].value != 0.0
+    assert combined(reg, p, records, reading)(AT, {}) == {
+        "AAA": pytest.approx(0.6), "BBB": pytest.approx(0.4)}  # fmt: skip
+
+
+def test_a_stress_series_is_read_as_known_at_the_evaluation():
+    reg, p, records = _world()
+    e = evaluate_portfolio(reg, records, p, TARGETS, AT,
+                           Settings(FREE, factor=Source("prices", "BBB")))  # fmt: skip
+    assert "stress factor share" in e.metrics
