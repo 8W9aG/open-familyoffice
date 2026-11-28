@@ -441,3 +441,25 @@ def net_dividends(dividends: dict[str, dict[datetime, float]], currencies: dict[
     kept = {t: 1 - WITHHOLDING[regime] if currencies[t] == WITHHELD_CURRENCY else 1.0
             for t in dividends}  # fmt: skip
     return {t: {k: v * kept[t] for k, v in d.items()} for t, d in dividends.items()}
+
+
+def total_tax(regime: str, trades: Sequence[Trade]) -> float:
+    """The total tax over the trades' tax years, with each year's losses carried to the next.
+
+    Positions still open at the end aren't sold, so their gains aren't taxed.
+
+    Args:
+        regime: The regime's code (:data:`REGIMES`).
+        trades: Every fill, with no short position.
+
+    Returns:
+        The tax, in currency.
+    """
+    total, carried, done = 0.0, 0.0, set()
+    for day in sorted({t.day for t in trades}):
+        result = after_tax(regime, trades, [], day, carried=carried)
+        if result.year in done:
+            continue
+        done.add(result.year)
+        total, carried = total + result.tax, result.carried
+    return total

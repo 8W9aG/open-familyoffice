@@ -10,11 +10,12 @@ change there is the maintainer's decision, with a ``PROTOCOL_VERSION`` bump.
 
 from __future__ import annotations
 
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from datetime import datetime
 from itertools import pairwise
 from typing import Any
 
+from open_familyoffice.costs import CostModel
 from open_familyoffice.evaluation import Check, Estimate
 from open_familyoffice.metrics import sharpe
 from open_familyoffice.store import public
@@ -90,3 +91,25 @@ def check(bills: Sequence[float]) -> Check:
     return Check("risk-free rate", bool(bills), "a warning that doesn't change the verdict (#461): "
                  + ("idle cash earns FRED's three-month bill rate (DTB3)" if bills
                     else "idle cash earns nothing, because DTB3 isn't in the store"))  # fmt: skip
+
+
+def financing(target: Mapping[str, float], days: float, model: CostModel) -> float:
+    """One period's cost of financing the weights, as a share of capital (#554).
+
+    Borrowed cash is the share by which the weights sum above 1. It pays the bill rate in
+    :func:`harness.simulate`, and here the venue's margin spread on top. Each short position
+    pays the venue's borrow fee on its value. Both go through ``CostModel.carry``.
+
+    Args:
+        target: The weights held over the period, short ones below 0.
+        days: The period's length, in days.
+        model: The venue's cost model.
+
+    Returns:
+        The cost, as a share of capital at the period's start.
+    """
+    borrowed = max(sum(target.values()) - 1.0, 0.0)
+    shorts = sum(-w for w in target.values() if w < 0)
+    return model.carry(borrowed, days, model.margin_spread) + model.carry(
+        shorts, days, model.borrow_fee
+    )
