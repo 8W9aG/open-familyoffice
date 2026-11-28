@@ -21,10 +21,7 @@ from datetime import UTC, date, datetime, timedelta
 from typing import TYPE_CHECKING, Any
 
 from open_familyoffice import fred as api
-from open_familyoffice import (
-    web,  # noqa: F401 (installs the redirect rules for every pull)
-    xbrl,
-)
+from open_familyoffice import xbrl
 from open_familyoffice.store import KNOWN, Bar
 
 if TYPE_CHECKING:

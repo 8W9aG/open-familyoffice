@@ -403,7 +403,8 @@ class Store:
         self.root.mkdir(parents=True, exist_ok=True)
         # Write a whole new file, then swap it in, so a tick cut off mid-write leaves the old one.
         part = self.root / f"{STATE}.part"
-        part.write_text(json.dumps(state, indent=1, sort_keys=True) + "\n", encoding="utf-8")
+        text = json.dumps(state, indent=1, sort_keys=True) + "\n"  # ASCII: json escapes the rest
+        part.write_text(text, encoding="utf-8")  # pragma: no mutate, equivalent: the text is ASCII
         os.replace(part, self.root / STATE)
 
     def _get(self, section: str, key: str) -> datetime | None:

@@ -602,9 +602,9 @@ def test_redact_hides_each_set_key(monkeypatch):
 
 def test_a_code_that_isn_t_a_redirect_keeps_its_response_in_the_error():
     request = urllib.request.Request("https://api.example.org/a")
-    body = io.BytesIO(b"choices")
+    body, headers = io.BytesIO(b"choices"), {"Link": "b"}
     with pytest.raises(urllib.error.HTTPError) as error:
         web.SameHostRedirects().redirect_request(
-            request, body, 300, "Multiple Choices", {}, "https://api.example.org/b"
+            request, body, 300, "Multiple Choices", headers, "https://api.example.org/b"
         )
-    assert error.value.fp is body
+    assert error.value.fp is body and error.value.hdrs is headers

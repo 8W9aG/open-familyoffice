@@ -253,10 +253,11 @@ def test_a_pull_s_status_never_shows_an_api_key(root, tmp_path, monkeypatch):  #
     def skipper(symbol, horizon, last):
         raise FetchSkipped("no data: key abc123 used up")
 
-    report = tick.run(load(root), Store(tmp_path), T0, {"prices": leaky, "rates": skipper})
+    # The skip comes first, so the tick must go on to the next series after it.
+    report = tick.run(load(root), Store(tmp_path), T0, {"prices": skipper, "rates": leaky})
     assert "abc123" not in json.dumps(report.pulls)
+    assert report.pulls["prices/AAA"] == "no data: key *** used up"
     assert (
-        report.pulls["prices/AAA"]
+        report.pulls["rates/DGS10"]
         == "error: RuntimeError: GET https://api.example.org/?api_key=*** failed"
     )
-    assert report.pulls["rates/DGS10"] == "no data: key *** used up"
