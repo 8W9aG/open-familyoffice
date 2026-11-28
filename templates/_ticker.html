@@ -6,7 +6,7 @@
 <h1 class="text-2xl font-semibold"><span class="font-mono">{{ unit.id }}</span> <span class="text-slate-500">{{ unit.name }}</span></h1>
 <dl class="mt-6 divide-y divide-slate-200 dark:divide-slate-800">
   {% call fact("Market") %}{{ unit.market }}{% endcall %}
-  {% call fact("Venue") %}{{ unit.venue }}{% endcall %}
+  {% call fact("Venue") %}{{ unit.venue }}, {{ "regulated" if unit.regulated else "not regulated" }}{% endcall %}
   {% call fact("Currency") %}{{ unit.currency }}{% endcall %}
   {% if unit.contract %}{% call fact("Contract") %}× {{ unit.contract.multiplier|round(4) }}, expiring in {{ unit.contract.months|join(", ") }}. Roll: {{ unit.contract.roll }}{% endcall %}{% endif %}
   {% if unit.chain %}{% call fact("Options on") %}{{ unit_link(root, "tickers", unit.chain.underlying) }}, {{ unit.chain.style }}, × {{ unit.chain.multiplier|round(4) }}{% endcall %}{% endif %}

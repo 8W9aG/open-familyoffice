@@ -3,4 +3,5 @@ description: Economic series of the Federal Reserve Bank of St. Louis, such as i
 provider: Federal Reserve Bank of St. Louis
 url: https://fred.stlouisfed.org/
 access: key
+survivorship: free
 frequencies: [quarterly, monthly, weekly, daily]

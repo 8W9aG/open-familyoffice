@@ -26,7 +26,7 @@ from typing import Any
 
 import yaml
 
-from open_familyoffice.fields import RegistryError, choice, parameters, positive, read_fields
+from open_familyoffice.fields import RegistryError, choice, flag, parameters, positive, read_fields
 
 REGISTRY = Path(__file__).resolve().parents[1] / "registry"
 KINDS = ("datasets", "tickers", "strategies", "portfolios")
@@ -41,6 +41,8 @@ MONTH_CODES = "FGHJKMNQUVXZ"  # a future's expiry months, January to December
 STYLES = ("american", "european")  # when an option may be exercised
 HORIZONS = ("quarterly", "monthly", "weekly", "daily", "hourly")
 ACCESS = ("free", "key", "paid")  # free, a free key, or a paid plan
+# Whether a dataset keeps delisted or expired assets (free), drops them (biased), or doesn't say.
+SURVIVORSHIP = ("free", "biased", "unknown")
 # The lifecycle of a strategy or a portfolio: worked on, paper traded, or stopped.
 PRELIVE, LIVE, RETIRED = "prelive", "live", "retired"
 STATUSES = (PRELIVE, LIVE, RETIRED)
@@ -58,6 +60,7 @@ class Dataset:
     url: str
     access: str  # one of ACCESS
     frequencies: tuple[str, ...]  # each one of HORIZONS
+    survivorship: str  # one of SURVIVORSHIP
     tickers: list[str] = field(default_factory=list)  # the tickers that come from it
     strategies: list[str] = field(default_factory=list)  # the strategies that read it
 
@@ -96,6 +99,7 @@ class Ticker:
     name: str
     market: str  # one of MARKETS
     venue: str
+    regulated: bool  # whether a market regulator or a licence oversees the venue
     currency: str
     sources: tuple[Source, ...]
     contract: Contract | None = None  # a future's, and only a future's
@@ -180,13 +184,14 @@ def _dataset(path: Path, data: Any) -> Dataset:
     Returns:
         The dataset.
     """
-    f = read_fields(path, data, {"name", "description", "provider", "url", "access", "frequencies"},
-                set())  # fmt: skip
+    required = {"name", "description", "provider", "url", "access", "frequencies", "survivorship"}
+    f = read_fields(path, data, required, set())
     frequencies = _ids(path, "frequencies", f["frequencies"])
     for value in frequencies:
         choice(path, "frequency", value, HORIZONS)
     return Dataset(path.stem, f["name"], f["description"], f["provider"], f["url"],
-                   choice(path, "access", f["access"], ACCESS), frequencies)  # fmt: skip
+                   choice(path, "access", f["access"], ACCESS), frequencies,
+                   choice(path, "survivorship", f["survivorship"], SURVIVORSHIP))  # fmt: skip
 
 
 def _sources(path: Path, name: str, value: Any, least: int) -> tuple[Source, ...]:
@@ -269,9 +274,10 @@ def _ticker(path: Path, data: Any) -> Ticker:
         RegistryError: A future has no contract, an option no chain, or a ticker has the
             block of another market.
     """
-    required = {"name", "market", "venue", "currency", "sources"}
+    required = {"name", "market", "venue", "regulated", "currency", "sources"}
     f = read_fields(path, data, required, {"contract", "chain"})
     market = choice(path, "market", f["market"], MARKETS)
+    # Only a future has a contract block, and only an option or a futures option a chain.
     wants = {FUTURES: "contract", OPTIONS: "chain", FUTURES_OPTIONS: "chain"}.get(market)
     for block in ("contract", "chain"):
         if block == wants and block not in f:
@@ -283,6 +289,7 @@ def _ticker(path: Path, data: Any) -> Ticker:
         f["name"],
         market,
         f["venue"],
+        flag(path, "regulated", f["regulated"]),
         f["currency"],
         _sources(path, "sources", f["sources"], 1),
         _contract(path, f["contract"]) if "contract" in f else None,

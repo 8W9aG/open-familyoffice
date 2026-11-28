@@ -3,4 +3,5 @@ description: Daily prices of about 100 futures markets, from about 1980 for the 
 provider: Norgate Data
 url: https://norgatedata.com/
 access: paid
+survivorship: free
 frequencies: [daily]

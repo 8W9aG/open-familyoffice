@@ -3,4 +3,5 @@ description: End-of-day option chains of SPX, SPY, QQQ and a few other US underl
 provider: optionsDX
 url: https://www.optionsdx.com/
 access: free
+survivorship: unknown
 frequencies: [daily]

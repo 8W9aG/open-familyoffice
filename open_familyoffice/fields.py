@@ -58,6 +58,25 @@ def choice(path: Path, name: str, value: Any, allowed: tuple[str, ...]) -> str:
     return cast(str, value)  # pragma: no mutate, equivalent: cast only types
 
 
+def flag(path: Path, name: str, value: Any) -> bool:
+    """``value`` as a yes or no: YAML's true or false, and nothing else.
+
+    Args:
+        path: The unit's file, for the error.
+        name: The field's name, for the error.
+        value: The field's value.
+
+    Returns:
+        The value.
+
+    Raises:
+        RegistryError: The value isn't true or false.
+    """
+    if not isinstance(value, bool):
+        raise RegistryError(f"{path}: {name} {value!r} is not true or false")
+    return value
+
+
 def positive(path: Path, name: str, value: Any) -> float:
     """``value`` as a number above 0.
 
