@@ -85,6 +85,7 @@ The statuses:
 | [Forecasting of Stock Prices Using Machine Learning Models](ml-stock-price-forecasting.md) (Wong et al., 2023) | not applicable | Four ML models forecast Tesla's price level every 15 minutes, with no random-walk baseline. The last close does as well or better (2.79% MAPE at one day, against 3.7%). A worked example of why forecasts must beat a random walk on `scoring.compare`. |
 | [Uncertainty in Gradient Boosting via Ensembles](catboost-uncertainty.md) (Malinin, Prokhorenkova & Ustimenko, 2021) | not applicable | CatBoost's knowledge uncertainty. True ensembles flag out-of-domain inputs well, but the cheap virtual ensemble is at or below chance on four of eight regression datasets. A return forecast would need true ensembles, tested on the project's own shifts. |
 | [Darts](darts.md) (Herzen et al., 2022) | not applicable | One interface over classical, tree and deep forecasting models, with a walk-forward that retrains by default. It trusts the user on which covariates were known when, and on what a pre-trained model saw. The page gives a leakage checklist. |
+| [Machine Learning for Algorithmic Trading, through Its Code](ml-for-algorithmic-trading.md) (Jansen, 2020) | not applicable | The second edition's code. Its splitter is a sound walk-forward with a purge. Its boosting tuning scores about 4,200 combinations before one held-out year, and it clips returns at whole-sample quantiles. |
 
 ## Event-driven strategies
 
