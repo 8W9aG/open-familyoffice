@@ -57,6 +57,8 @@ FRENCH_MISSING = (-99.99, -999.0)  # the library's marks of a missing value, in 
 # each vintage's own release time, and EDGAR's events are stamped when they were accepted.
 # French's files come out monthly. The September 2026 files came out on 26 October, about 56
 # days after that month's first day, so 70 days leaves a margin.
+ALPHA_VANTAGE_URL = "https://www.alphavantage.co/query"
+DIVIDEND, PAY_LAG = "Dividend", "Pay lag"  # an Alpha Vantage dividend's fields (#274)
 BACKFILL = {"yahoo-finance": timedelta(days=1), "french-library": timedelta(days=70)}
 # Yahoo's event fields. A bar keeps one only when it is not 0, that is, on an ex-date (#272).
 YAHOO_ACTIONS = ("Dividends", "Stock Splits")
@@ -355,6 +357,64 @@ def _utc_text(stamp: str) -> str:
     return datetime.fromisoformat(stamp).astimezone(UTC).isoformat()
 
 
+def alpha_vantage(symbol: str, horizon: str, last: str | None) -> list[Bar]:
+    """Pull a stock's or a fund's dividends from Alpha Vantage's ``DIVIDENDS`` (#274).
+
+    Args:
+        symbol: The ticker, such as "AAPL".
+        horizon: Unused: a dividend has no horizon.
+        last: The time of the series' last known value, or None.
+
+    Returns:
+        The dividends from a week before ``last``, or all of them (:func:`dividend_bars`).
+
+    Raises:
+        FetchSkipped: ALPHA_VANTAGE_API_KEY isn't set, or the reply has no data, such as
+            when the day's limit of requests is used up. The message gives the reply's note.
+    """
+    del horizon  # a dividend has no horizon
+    key = os.environ.get("ALPHA_VANTAGE_API_KEY")
+    if not key:
+        raise FetchSkipped("no key: set ALPHA_VANTAGE_API_KEY")
+    query = {"function": "DIVIDENDS", "symbol": symbol, "apikey": key}
+    url = f"{ALPHA_VANTAGE_URL}?{urllib.parse.urlencode(query)}"
+    with urllib.request.urlopen(url, timeout=60) as response:  # noqa: S310 (a fixed https URL)
+        reply = json.load(response)
+    if "data" not in reply:
+        raise FetchSkipped(f"no data: {' '.join(str(v) for v in reply.values())[:200]}")
+    return dividend_bars(reply["data"], _start(last))
+
+
+def dividend_bars(rows: list[dict[str, str]], start: str | None) -> list[Bar]:
+    """Alpha Vantage's dividends as bars, each at its ex-date.
+
+    Each bar has :data:`DIVIDEND`, the amount per share. When the reply gives the pay date,
+    the bar has :data:`PAY_LAG`, the days from the ex-date to the pay date. When it gives the
+    declaration date, the bar has :data:`KNOWN`, the start of the next day. Before about 2020
+    the reply gives these dates as "None".
+
+    Args:
+        rows: The reply's ``data``.
+        start: The first ex-date (YYYY-MM-DD) to keep, or None for all.
+
+    Returns:
+        The bars, in time order.
+    """
+    bars = []
+    for row in rows:
+        ex = row["ex_dividend_date"]
+        if start is not None and ex < start:
+            continue
+        values = {DIVIDEND: float(row["amount"])}
+        if row.get("payment_date", "None") != "None":
+            lag = date.fromisoformat(row["payment_date"]) - date.fromisoformat(ex)
+            values[PAY_LAG] = float(lag.days)
+        if row.get("declaration_date", "None") != "None":
+            values[KNOWN] = fred_known(row["declaration_date"])
+        bars.append(Bar(f"{ex}T00:00:00+00:00", values))
+    return sorted(bars, key=lambda b: b.time)
+
+
 Fetcher = Callable[[str, str, str | None], list[Bar]]
 """A fetcher: ``(symbol, horizon, last pull or None)`` to the series' bars (:data:`FETCHERS`)."""
 
@@ -363,4 +423,5 @@ FETCHERS: dict[str, Fetcher] = {
     "fred": fred,
     "sec-edgar": sec_edgar,
     "french-library": french,
+    "alpha-vantage": alpha_vantage,
 }

@@ -34,8 +34,8 @@ from __future__ import annotations
 
 import math
 from collections.abc import Callable, Sequence
-from dataclasses import dataclass
-from datetime import date
+from dataclasses import dataclass, replace
+from datetime import date, datetime
 
 from open_familyoffice.costs import CHECKED, EXTRACT
 from open_familyoffice.matching import (
@@ -296,8 +296,16 @@ def _ae(_gains: list[Gain], _payoffs: list[Payoff], _p: Profile,
                       "may fall under Corporate Tax.",)  # fmt: skip
 
 
+# The US tax withheld on a dividend from a US company or fund, by the holder's regime (#274).
+# IRS Tax Treaty Table 1 (Rev. May 2023), "Paid by U.S. Corporations—General": the UK,
+# Australia and New Zealand 15%. The UAE has no row, so "Other Countries", 30%. A US resident
+# has none withheld. Footnote mm applies the rate to RICs, such as an ETF.
+WITHHOLDING = {"uk": 0.15, "us": 0.0, "au": 0.15, "nz": 0.15, "ae": 0.30}
+WITHHOLDING_SOURCE = "https://www.irs.gov/pub/irs-lbi/tax-treaty-table-1.pdf"
+WITHHELD_CURRENCY = "USD"  # the tickers whose dividends are taken to be US-source
+
 REGIMES: dict[str, Regime] = {
-    r.code: r
+    r.code: replace(r, sources=(*r.sources, WITHHOLDING_SOURCE))
     for r in (
         Regime(
             "uk",
@@ -408,3 +416,28 @@ def after_tax(regime: str | Regime, trades: Sequence[Trade], payoffs: Sequence[P
     tax, out, notes = rules.tax(within, settled, profile or rules.profile, carried)
     pretax = sum(g.result for g in within) + sum(x.amount for x in settled)
     return Result(rules.code, start, pretax, tax, out, notes)
+
+
+def net_dividends(dividends: dict[str, dict[datetime, float]], currencies: dict[str, str],
+                  regime: str) -> dict[str, dict[datetime, float]]:  # fmt: skip
+    """Each ticker's dividends net of the US tax withheld under ``regime``.
+
+    A ticker counts as US-source when its currency is :data:`WITHHELD_CURRENCY`. The rest are
+    left gross: their countries' withholding isn't modelled yet.
+
+    Args:
+        dividends: Each ticker's dividends, by time.
+        currencies: Each ticker's currency.
+        regime: The holder's regime, a key of :data:`WITHHOLDING`.
+
+    Returns:
+        The dividends, net.
+
+    Raises:
+        ValueError: An unknown regime.
+    """
+    if regime not in WITHHOLDING:
+        raise ValueError(f"no withholding for regime {regime!r}: one of {sorted(WITHHOLDING)}")
+    kept = {t: 1 - WITHHOLDING[regime] if currencies[t] == WITHHELD_CURRENCY else 1.0
+            for t in dividends}  # fmt: skip
+    return {t: {k: v * kept[t] for k, v in d.items()} for t, d in dividends.items()}

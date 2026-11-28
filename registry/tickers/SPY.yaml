@@ -6,3 +6,5 @@ currency: USD
 sources:
   - dataset: yahoo-finance
     symbol: SPY
+  - dataset: alpha-vantage
+    symbol: SPY
