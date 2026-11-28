@@ -328,7 +328,7 @@ def test_nz_taxes_every_gain_as_income_and_a_loss_offsets_income():
     assert tax == pytest.approx(-1000 * 0.33)
     assert notes == (
         "A buy-and-hold portfolio of foreign shares over NZD 50,000 is under the FIF "
-        "rules instead, which this does not compute.",
+        "rules instead: open_familyoffice.nz_fif computes them.",
         "Prediction-market results are taken as income: Inland Revenue has no guidance.",
         "A net loss is taken to offset other income, which Inland Revenue's pages don't state.",
     )
