@@ -100,6 +100,7 @@ The statuses:
 | Page | Status | Why |
 | --- | --- | --- |
 | [Crypto Wash Trading](crypto-wash-trading.md) (Cong, Li, Tang & Yang, 2023) | planned | About 70% of the volume that unregulated crypto exchanges reported in 2019 was wash trading, and their prices moved with it. #6 and #9 use it for crypto data and costs. |
+| [Mastering Bitcoin](mastering-bitcoin.md) (Antonopoulos & Harding, 2023) | planned | How Bitcoin's blocks, fees, halvings and finality work. On-chain data are point-in-time once six blocks deep, but block timestamps are set by miners. Moving coins costs an auctioned fee and about an hour. |
 
 ## Data sources and point-in-time data
 
