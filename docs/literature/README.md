@@ -98,6 +98,7 @@ The statuses:
 | Page | Status | Why |
 | --- | --- | --- |
 | [Economic Causality](economic-causality.md) (Sackfield, 2026) | planned | The maintainer's post: a panel of gradient-boosted trees whose feature importances, drawn as a graph, are read as what drives what. Importance is predictive use, not cause, and the post has no out-of-sample test. #187's graph should label its edges, and #188, #189, #311 and #312 hold the causal methods. |
+| [Detecting and Quantifying Causal Associations in Large Nonlinear Time Series Datasets](pcmci.md) (Runge, Nowack, Kretschmer, Flaxman & Sejdinovic, 2019) | planned | PCMCI tests each lagged link given the other series' pasts. It kept false positives near 5% where Granger tests lost power, in simulations that meet its assumptions. Markets break them: hidden drivers, trends, same-day effects. #187 should prefer LPCMCI and count the search. |
 
 ## Trading costs and tax
 
