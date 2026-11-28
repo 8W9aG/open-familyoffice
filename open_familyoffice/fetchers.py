@@ -22,7 +22,7 @@ from typing import TYPE_CHECKING, Any
 
 from open_familyoffice import fomc as calendar
 from open_familyoffice import fred as api
-from open_familyoffice import xbrl
+from open_familyoffice import releases, xbrl
 from open_familyoffice.store import KNOWN, Bar
 
 if TYPE_CHECKING:
@@ -438,31 +438,37 @@ def dividend_bars(rows: list[dict[str, str]], start: str | None) -> list[Bar]:
     return sorted(bars, key=lambda b: b.time)
 
 
-def fomc(symbol: str, horizon: str, last: str | None) -> list[Bar]:
-    """Pull one FOMC series of the macro calendar from the Fed's pages (#570, #576).
+def macro_calendar(symbol: str, horizon: str, last: str | None) -> list[Bar]:
+    """Pull one series of the macro calendar: an FOMC series, or a release's days (#570, #577).
 
-    Every pull reads each year's historical page from 1936 to 2020, then the calendar page
-    (:func:`fomc.fetch`). The calendar page lists each meeting from 2021 to the year ahead.
-    The store keeps only what is new.
+    An FOMC series reads each year's historical page from 1936 to 2020, then the calendar
+    page (:func:`fomc.fetch`). A release reads its days from FRED (:func:`releases.dates`),
+    with the key that :func:`fred` uses. The store keeps only what is new.
 
     Args:
-        symbol: ``fomc.statement`` or ``fomc.minutes``. The prefix leaves room for the
-            calendar's release dates (#577).
+        symbol: ``fomc.statement``, ``fomc.minutes``, or ``release.<id>`` with an id of
+            :data:`releases.RELEASES`, such as ``release.50``.
         horizon: Unused: an event has no horizon.
         last: Unused: every pull reads every page.
 
     Returns:
-        The series' events (:func:`fomc.bars`).
+        The series' events (:func:`fomc.bars` or :func:`releases.bars`).
 
     Raises:
-        ValueError: The symbol isn't ``fomc.`` and one of ``fomc.SERIES``.
+        ValueError: The symbol is none of these.
+        FetchSkipped: The symbol is a release, and FRED_API_KEY isn't set.
     """
     del horizon, last  # an event has no horizon, and every pull reads every page
-    source, _, series = symbol.partition(".")
+    # A symbol with a second dot is refused whichever dot splits it.
+    source, _, series = symbol.partition(".")  # pragma: no mutate, equivalent
+    if source == "release" and series.isdigit() and int(series) in releases.RELEASES:
+        key = os.environ.get("FRED_API_KEY")
+        if not key:
+            raise FetchSkipped("no key: set FRED_API_KEY")
+        return releases.bars(releases.dates(int(series), key), int(series))
     if source != "fomc" or series not in calendar.SERIES:
-        raise ValueError(
-            f"{symbol!r} is not one of " + ", ".join(f"fomc.{s}" for s in calendar.SERIES)
-        )
+        names = ", ".join(f"fomc.{s}" for s in calendar.SERIES)
+        raise ValueError(f"{symbol!r} is not one of {names}, or release.<id> of releases.RELEASES")
     return calendar.bars(calendar.fetch(), series)
 
 
@@ -474,7 +480,7 @@ FETCHERS: dict[str, Fetcher] = {
     "fred": fred,
     "sec-edgar": sec_edgar,
     "sec-xbrl": sec_xbrl,
-    "macro-calendar": fomc,
+    "macro-calendar": macro_calendar,
     "french-library": french,
     "alpha-vantage": alpha_vantage,
 }

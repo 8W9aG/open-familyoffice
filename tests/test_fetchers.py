@@ -21,10 +21,10 @@ from open_familyoffice.fetchers import (
     alpha_vantage,
     dividend_bars,
     edgar_events,
-    fomc,
     fred,
     french,
     french_bars,
+    macro_calendar,
     sec_edgar,
     sec_xbrl,
     yahoo,
@@ -335,7 +335,7 @@ def test_fred_is_skipped_with_no_key(monkeypatch, key):
 
 def test_each_dataset_of_the_registry_has_a_fetcher():
     assert {"yahoo-finance": yahoo, "fred": fred, "sec-edgar": sec_edgar, "sec-xbrl": sec_xbrl,
-            "macro-calendar": fomc, "french-library": french,
+            "macro-calendar": macro_calendar, "french-library": french,
             "alpha-vantage": alpha_vantage} == FETCHERS  # fmt: skip
 
 
