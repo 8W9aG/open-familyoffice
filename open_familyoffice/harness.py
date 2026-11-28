@@ -8,7 +8,8 @@ prices (:mod:`open_familyoffice.spreads`).
 
 The same loop runs the benchmarks (#261) on exactly the strategy's times. They are
 buy-and-hold of its universe in equal shares, and 1/N rebalanced each period when it holds
-two or more tickers. A planted look-ahead oracle runs through the loop too. The verdict
+two or more tickers. Capital not held in any ticker earns the bill rate (:mod:`cash`,
+#461). A planted look-ahead oracle runs through the loop too. The verdict
 (:mod:`verdict`, #12) then judges the run, with the tax of each year under a named regime
 (:mod:`tax`).
 """
@@ -24,7 +25,7 @@ from datetime import datetime, timedelta
 from itertools import pairwise
 from typing import Any
 
-from open_familyoffice import pointintime
+from open_familyoffice import cash, pointintime
 from open_familyoffice.actions import basis, consistent
 from open_familyoffice.costs import CostModel
 from open_familyoffice.evaluation import Check, Estimate, Evaluation
@@ -60,6 +61,8 @@ class Run:
         trades: Every fill, in currency, for the tax.
         short: Whether it ever held a short position, which puts the tax out of scope.
         held: The weights held over each period (#219).
+        bills: The bill return of each period, which idle cash earned, or none when no
+            rate was known (#461).
     """
 
     times: tuple[str, ...]
@@ -69,6 +72,7 @@ class Run:
     trades: tuple[Trade, ...]
     short: bool
     held: tuple[dict[str, float], ...] = ()
+    bills: tuple[float, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -81,6 +85,7 @@ class Market:
         dividends: Each ticker's dividends that went ex in each period, by its end time.
         spreads: Each ticker's estimated proportional spread, by month ("YYYY-MM").
         volumes: Each ticker's traded volume at each time it has one (#219).
+        cash: The bill return of each period with a known rate, by its end (#461).
     """
 
     times: list[datetime]
@@ -88,6 +93,7 @@ class Market:
     dividends: dict[str, dict[datetime, float]]
     spreads: dict[str, dict[str, float]]
     volumes: dict[str, dict[datetime, float]] = field(default_factory=dict)
+    cash: dict[datetime, float] = field(default_factory=dict)
 
 
 def market(tickers: Mapping[str, Sequence[dict[str, Any]]], end: datetime,
@@ -142,6 +148,9 @@ def _period(m: Market, ticker: str, start: datetime, end: datetime) -> float:
 def simulate(m: Market, policy: Policy, model: CostModel, capital: float) -> Run:
     """Hold the policy's weights from each shared time to the next, net of costs.
 
+    The share 1 − Σw earns the period's bill rate (``m.cash``). Over 100% invested, the
+    share is negative, and the borrowing pays it.
+
     Args:
         m: The market.
         policy: The target weights at a time, given the weights drifted to it.
@@ -152,7 +161,7 @@ def simulate(m: Market, policy: Policy, model: CostModel, capital: float) -> Run
         The run.
     """
     weights: dict[str, float] = {}
-    returns, trades, turnovers, held = [], [], [], []
+    returns, trades, turnovers, held, bills = [], [], [], [], []
     costs, short = 0.0, False
     for start, end in pairwise(m.times):
         target = policy(start, dict(weights))
@@ -174,14 +183,18 @@ def simulate(m: Market, policy: Policy, model: CostModel, capital: float) -> Run
                              for t in set(weights) | set(target)))  # fmt: skip
         # Hold the targets over the period, and let the weights drift with the prices.
         moves = {t: _period(m, t, start, end) for t in target}
-        gross = sum(w * moves[t] for t, w in target.items())
+        bills.append(m.cash.get(end, 0.0))
+        gross = (
+            sum(w * moves[t] for t, w in target.items()) + (1 - sum(target.values())) * bills[-1]
+        )
         after = (capital - cost) * (1 + gross)
         returns.append(after / capital - 1)
         held.append(dict(target))
         weights = {t: w * (1 + moves[t]) / (1 + gross) for t, w in target.items()}
         costs, capital = costs + cost, after
     return Run(tuple(t.isoformat() for t in m.times[1:]), tuple(returns),
-               statistics.fmean(turnovers), costs, tuple(trades), short, tuple(held))  # fmt: skip
+               statistics.fmean(turnovers), costs, tuple(trades), short, tuple(held),
+               tuple(bills) if m.cash else ())  # fmt: skip
 
 
 def benchmark_runs(m: Market, tickers: Sequence[str], model: CostModel,
@@ -201,38 +214,6 @@ def benchmark_runs(m: Market, tickers: Sequence[str], model: CostModel,
     if len(tickers) > 1:
         runs.append(simulate(m, one_over_n(tickers), model, capital))
     return runs
-
-
-def paper_market(ledger: Sequence[dict[str, Any]]) -> tuple[Market, Policy] | None:
-    """A paper ledger's prices as a market, and its targets as a policy to replay (#236).
-
-    The paper record then goes through the same :func:`simulate` as the backtest, so the
-    two differ only by what the strategy did.
-
-    Args:
-        ledger: The unit's ledger lines (``Store.ledger``): ``{"at", "targets", "prices"}``.
-
-    Returns:
-        The market and the policy, or None with fewer than 2 actions.
-
-    Raises:
-        ValueError: An action has a target with no price.
-    """
-    if len(ledger) < 2:
-        return None
-    times = [datetime.fromisoformat(line["at"]) for line in ledger]
-    tickers = sorted({t for line in ledger for t in line["targets"]})
-    closes: dict[str, dict[datetime, float]] = {t: {} for t in tickers}
-    targets = {}
-    for time, line in zip(times, ledger, strict=True):
-        missing = sorted(set(tickers) - set(line["prices"]))
-        if missing:
-            raise ValueError(f"the action at {line['at']} has no price for {', '.join(missing)}")
-        for ticker in tickers:
-            closes[ticker][time] = line["prices"][ticker]
-        targets[time] = line["targets"]
-    m = Market(times, closes, {t: {} for t in tickers}, {t: {} for t in tickers})
-    return m, lambda now, _drifted: dict(targets[now])
 
 
 def buy_and_hold(tickers: Sequence[str]) -> Policy:
@@ -326,6 +307,12 @@ def strategy_policy(registry: Registry, strategy: Strategy, records: Records,
     Returns:
         The policy, which checks each set of targets (``strategies.checked``).
     """
+    # The bill rate is in the records for the cash, not for the strategy, unless it names it.
+    named = {
+        *strategy.datasets,
+        *(s for t in strategy.tickers for s in registry.tickers[t].sources),
+    }
+    wanted = set(records) - ({cash.RISK_FREE} - named)
 
     def policy(now: datetime, _drifted: dict[str, float]) -> dict[str, float]:
         """The strategy's checked targets at ``now``.
@@ -338,7 +325,7 @@ def strategy_policy(registry: Registry, strategy: Strategy, records: Records,
             The targets.
         """
         data = Data(registry, {src: feed(lines, now, BACKFILL.get(src.dataset))
-                               for src, lines in records.items()})  # fmt: skip
+                               for src, lines in records.items() if src in wanted})  # fmt: skip
         return checked(strategy, targets(data, now))
 
     return policy
@@ -417,7 +404,11 @@ def evaluate(registry: Registry, records: Records, strategy: Strategy, targets: 
     delays = {t: BACKFILL.get(src.dataset) for t, src in firsts.items()}
     m = market({t: records[src] for t, src in firsts.items()}, at, delays)
     money = {t: registry.tickers[t].currency for t in tickers}
-    m = replace(m, dividends=net_dividends(m.dividends, money, settings.regime))
+    m = replace(
+        m,
+        dividends=net_dividends(m.dividends, money, settings.regime),
+        cash=cash.bill_returns(records.get(cash.RISK_FREE, ()), m.times),
+    )
     model, capital, feed = settings.venue, settings.capital, settings.feed
     run = simulate(m, strategy_policy(registry, strategy, records, targets, feed), model, capital)
     # The benchmarks, on the same times and costs. StepM takes buy-and-hold.
@@ -482,11 +473,13 @@ def _report(e: Evaluation, run: Run, registry: Registry, tickers: Sequence[str],
     if sr is not None and sr > 0:
         skew, kurt = moments(run.returns)
         metrics["min track record"] = Estimate(min_track_record(sr, skew, kurt))
+    metrics["sharpe, excess"] = cash.excess_sharpe(run.returns, run.bills)
     sources = {s for t in tickers for s in registry.tickers[t].sources}
     biased = sorted({s.dataset for s in sources
                      if registry.datasets[s.dataset].survivorship == "biased"})  # fmt: skip
     loose = sorted(t for t in tickers if not registry.tickers[t].regulated)
     checks = (
+        cash.check(run.bills),
         Check("tax", not run.short, f"after tax under {settings.regime}, with open positions "
               "not sold at the end" if not run.short else
               "it holds short positions, which the tax rules here don't cover: before tax"),
