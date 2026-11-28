@@ -60,7 +60,7 @@
 | --- | --- | --- | --- |
 | Finnhub (this page) | personal use only | forbidden without written approval | must be deleted |
 | Alpha Vantage (`alpha-vantage.md`, #279) | personal use, "private and individual in nature" | likely outside the licence | not stated |
-| LunarCrush (#278) | not reviewed yet | not reviewed yet | not reviewed yet |
+| LunarCrush (`lunarcrush.md`, #278) | the pricing FAQ allows commercial use "within the limits of your selected plan" | the terms returned only a title, so unread | unread |
 | Yahoo, through yfinance | yfinance says the API "is intended for personal use only" | not checked: #340 | not checked: #340 |
 | FRED (`fred-api-point-in-time.md`, #296) | allowed, with FRED's notice and a link | allowed, except series marked "Copyright" | no limit stated in what I read |
 
