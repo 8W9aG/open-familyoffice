@@ -85,3 +85,7 @@ _.calibrate_block  # unused function (open_familyoffice/sharpe_test.py)
 # The dataset and venue flags (#231): the templates show them, and the harness (#87) will read them.
 _.survivorship  # unused variable (open_familyoffice/units.py)
 _.regulated  # unused variable (open_familyoffice/units.py)
+# Corporate actions (#272): the harness (#87) and the data checks (#181) will call them.
+_.total_returns  # unused function (open_familyoffice/actions.py)
+_.suspect_splits  # unused function (open_familyoffice/actions.py)
+_.records  # unused method (open_familyoffice/store.py)

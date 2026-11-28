@@ -121,3 +121,22 @@ def test_a_value_twice_in_one_pull_is_recorded_once(tmp_path):
     assert store.record(SPY, [bar, bar], NOW) == (1, 0)
     lines = (tmp_path / "observations" / "yahoo-finance" / "SPY.jsonl").read_text().splitlines()
     assert len(lines) == 1
+
+
+def test_records_keeps_every_line_with_when_it_was_seen(tmp_path):
+    store = Store(tmp_path)
+    assert store.records(SPY) == []
+    store.record(SPY, [Bar("2026-01-02T00:00:00+00:00", {"Close": 100.0})], NOW)
+    store.record(SPY, [Bar("2026-01-02T00:00:00+00:00", {"Close": 25.0})], LATER)
+    assert store.records(SPY) == [
+        {
+            "time": "2026-01-02T00:00:00+00:00",
+            "values": {"Close": 100.0},
+            "seen_at": NOW.isoformat(),
+        },
+        {
+            "time": "2026-01-02T00:00:00+00:00",
+            "values": {"Close": 25.0},
+            "seen_at": LATER.isoformat(),
+        },
+    ]
