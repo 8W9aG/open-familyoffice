@@ -15,7 +15,7 @@ classifiers = [
 dependencies = [
     # The site, papers, posts and brand, from PyPI (8W9aG/labinacan). `copier update`
     # moves this pin when the template moves to a new release.
-    "labinacan[r2,pii]==0.1.6",
+    "labinacan[r2,pii]==0.1.8",
     "yfinance==1.8.0",
 ]
 
@@ -58,6 +58,11 @@ path = "open_familyoffice/__init__.py"
 
 [tool.hatch.build.targets.wheel]
 packages = ["open_familyoffice"]
+
+[project.optional-dependencies]
+# The literature map's generator (`uv run --extra map python -m labinacan.literature_map`).
+# Its libraries are heavy, so only a map run installs them. The version is the pin above.
+map = ["labinacan[map]"]
 
 [tool.labinacan]
 # The project's values (labinacan.config), from the answers to copier's questions.
