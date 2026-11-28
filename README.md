@@ -105,4 +105,8 @@ The deploy (`.github/workflows/deploy.yml`) builds the site on each push to `mai
 
 ## Licence
 
-MIT. See `LICENSE`.
+Copyright (C) 2026 Will Sackfield.
+
+This program is free software. You can share it and change it under the GNU General Public License, which the Free Software Foundation publishes. Version 3 of the License applies, or, at your choice, any later version. See `LICENSE`.
+
+The vendored skill in `.claude/skills/asd-ste100/` keeps its own MIT licence.

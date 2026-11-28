@@ -3,7 +3,7 @@ name = "open-familyoffice"
 dynamic = ["version"]
 description = "A financial strategy research hub for well tested risk return strategies over multiple horizons and markets utilising a variety of techniques"
 readme = "README.md"
-license = "MIT"
+license = "GPL-3.0-or-later"
 license-files = ["LICENSE"]
 authors = [{ name = "Will Sackfield" }]
 maintainers = [{ name = "Open Family Office", email = "will.sackfield@gmail.com" }]
