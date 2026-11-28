@@ -54,6 +54,8 @@ def test_targets_that_break_the_rules_are_an_error(targets, message):
 
 def test_the_data_gives_a_tickers_first_source():
     first, second = Source("prices", "A"), Source("other", "A2")
-    reg = Registry({}, {"AAA": Ticker("AAA", "A", "equities", "V", "USD", (first, second))}, {}, {})
+    reg = Registry(
+        {}, {"AAA": Ticker("AAA", "A", "equities", "V", True, "USD", (first, second))}, {}, {}
+    )
     bars = [Bar("2026-01-01T00:00:00+00:00", {"Close": 1.0})]
     assert Data(reg, {first: bars, second: []}).ticker("AAA") == bars

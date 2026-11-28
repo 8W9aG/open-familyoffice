@@ -5,7 +5,7 @@ from pathlib import Path
 from labinacan.site import build as site_build
 
 from open_familyoffice import site
-from tests.test_units import FUTURE, OPTION, STRATEGY, _write, root  # noqa: F401  (root is a fixture)
+from tests.test_units import DATASET, FUTURE, OPTION, STRATEGY, TICKER, _write, root  # noqa: F401  (root is a fixture)
 
 TEMPLATES = Path(__file__).parents[1] / "templates"
 
@@ -25,6 +25,25 @@ def test_each_kind_has_an_index_page_and_each_unit_a_page(root, tmp_path):  # no
     )
     assert 'href="../portfolios/mix.html"' in (out / "strategies" / "pair.html").read_text()
     assert "25.0%" in (out / "portfolios" / "mix.html").read_text()
+
+
+def test_a_dataset_shows_its_survivorship_and_a_ticker_its_venue_regulation(root, tmp_path):  # noqa: F811
+    _write(root, "datasets", "dead", DATASET.replace("survivorship: free", "survivorship: biased"))
+    _write(root, "datasets", "odd", DATASET.replace("survivorship: free", "survivorship: unknown"))
+    _write(
+        root,
+        "tickers",
+        "OFF",
+        TICKER.format(symbol="O").replace("regulated: true", "regulated: false"),
+    )
+    out = tmp_path / "dist"
+    site_build.build(out, templates=TEMPLATES, sections=(site.units_section(root),))
+    datasets = out / "datasets"
+    assert "Free: it keeps delisted" in (datasets / "prices.html").read_text()
+    assert "Biased: it drops delisted assets" in (datasets / "dead.html").read_text()
+    assert "Unknown: the provider" in (datasets / "odd.html").read_text()
+    assert "An exchange, regulated" in (out / "tickers" / "AAA.html").read_text()
+    assert "An exchange, not regulated" in (out / "tickers" / "OFF.html").read_text()
 
 
 def test_a_strategy_page_shows_its_parameters_only_when_it_has_some(root, tmp_path):  # noqa: F811

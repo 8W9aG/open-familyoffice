@@ -3,4 +3,5 @@ description: Daily and intraday prices of stocks, funds, indices, currencies, fu
 provider: Yahoo
 url: https://finance.yahoo.com/
 access: free
+survivorship: biased
 frequencies: [monthly, weekly, daily, hourly]

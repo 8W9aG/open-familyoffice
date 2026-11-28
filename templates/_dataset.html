@@ -9,6 +9,12 @@
   {% call fact("Provider") %}<a class="underline" href="{{ unit.url }}" rel="noopener">{{ unit.provider }}</a>{% endcall %}
   {% call fact("Access") %}{{ unit.access }}{% endcall %}
   {% call fact("Frequencies") %}{{ unit.frequencies | join(", ") }}{% endcall %}
+  {% set survivorship = {
+    "free": "Free: it keeps delisted and expired assets.",
+    "biased": "Biased: it drops delisted assets, so a backtest on it overstates returns.",
+    "unknown": "Unknown: the provider doesn't say whether it keeps delisted assets.",
+  } %}
+  {% call fact("Survivorship") %}{{ survivorship[unit.survivorship] }}{% endcall %}
   {% call fact("Tickers from it") %}{{ unit_links(root, "tickers", unit.tickers) }}{% endcall %}
   {% call fact("Strategies that read it") %}{{ unit_links(root, "strategies", unit.strategies) }}{% endcall %}
 </dl>

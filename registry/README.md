@@ -14,6 +14,7 @@ The project's research units. Each unit is one YAML file, `registry/<kind>/<id>.
 | `url` | its home page |
 | `access` | `free`, `key` (a free key) or `paid` |
 | `frequencies` | the horizons of its data: `quarterly`, `monthly`, `weekly`, `daily` or `hourly` |
+| `survivorship` | `free` (it keeps delisted and expired assets), `biased` (it drops them) or `unknown` (the provider doesn't say). A backtest on a `biased` dataset overstates returns ([crypto-survivorship-bias](../docs/literature/crypto-survivorship-bias.md)). |
 
 A dataset that needs a paid plan or a key that the project doesn't have yet is asked for in an issue first.
 
@@ -28,6 +29,7 @@ Futures and futures options have no adequate free source (#221). Yahoo Finance's
 | `name` | its name as people read it |
 | `market` | `equities`, `bonds`, `fx`, `commodities`, `crypto`, `sports betting`, `prediction markets`, `futures`, `options` or `futures options` |
 | `venue` | the exchange, the bookmaker or the market where it trades |
+| `regulated` | `true` if a market regulator or a licence oversees the venue, else `false`. About 70% of unregulated crypto exchanges' 2019 volume was wash trading ([crypto-wash-trading](../docs/literature/crypto-wash-trading.md)). |
 | `currency` | the currency of its prices |
 | `sources` | at least one `dataset` (an id) and the ticker's `symbol` in that dataset |
 | `contract` | a future's, and only a future's: its `multiplier` (the currency one point of the price is worth), its expiry `months` as month codes (`F` for January to `Z` for December, such as `[H, M, U, Z]`), and its `roll`, the rule that moves the series to the next contract, in words |
