@@ -32,6 +32,7 @@ PULLS = "pulls.jsonl"  # the log of each pull
 LEDGERS = "ledgers"  # the folder of each unit's paper-trading actions
 EVALUATIONS = "evaluations"  # the folder of each unit's evaluations
 STATE = "state.json"  # each series' last pull and each unit's last action
+KNOWN = "known"  # a value's field that says when it became public, in seconds since 1970
 
 
 @dataclass(frozen=True)
@@ -114,6 +115,30 @@ class Store:
         latest = {r["time"]: r["values"] for r in self._lines(self._series(source))}
         return [Bar(t, latest[t]) for t in sorted(latest)]
 
+    def as_of(self, source: Source, when: datetime) -> list[Bar]:
+        """A series as it was known at ``when``: no revision or release after it (#295).
+
+        For each time, it takes the last line known by ``when``. A line's :data:`KNOWN`
+        field says when its value became public, as for FRED's vintages. A line without one
+        was known when the tick saw it, its ``seen_at``. A time with no line known by then
+        is left out.
+
+        Args:
+            source: The series.
+            when: The moment of the reading, with a time zone.
+
+        Returns:
+            The bars, in time order, each with the values known at ``when``.
+        """
+        cutoff = when.timestamp()
+        latest: dict[str, tuple[float, dict[str, float]]] = {}
+        for line in self.records(source):
+            values = line["values"]
+            at = values.get(KNOWN, datetime.fromisoformat(line["seen_at"]).timestamp())
+            if at <= cutoff and (line["time"] not in latest or at >= latest[line["time"]][0]):
+                latest[line["time"]] = (at, values)
+        return [Bar(t, latest[t][1]) for t in sorted(latest)]
+
     def records(self, source: Source) -> list[dict[str, Any]]:
         """Every line of a series, in the order the tick wrote them, with its ``seen_at``.
 
@@ -137,10 +162,16 @@ class Store:
             How many bars were new, and how many were revised.
         """
         known = {b.time: b.values for b in self.bars(source)}
+        vintages: dict[str, list[dict[str, float]]] = {}
+        for line in self.records(source):
+            vintages.setdefault(line["time"], []).append(line["values"])
         new = revised = 0
         for bar in sorted(bars, key=lambda b: b.time):
             if known.get(bar.time) == bar.values:
                 continue
+            if KNOWN in bar.values and bar.values in vintages.get(bar.time, []):
+                continue  # a vintage kept already, which an older one follows in the pull
+            vintages.setdefault(bar.time, []).append(bar.values)
             new, revised = (new + 1, revised) if bar.time not in known else (new, revised + 1)
             known[bar.time] = bar.values
             self._append(
