@@ -84,7 +84,12 @@ The checklist has four parts. The items in parts 1 to 3 hold in every market. Pa
 - *Warning:* b ≠ 1. A hit rate, a linear score or a skill score used to pass or fail, none of which is proper. Brier scores averaged across different base rates.
 - *Reviews:* [Gneiting & Raftery](literature/proper-scoring-rules.md), [Le](literature/crowd-wisdom-calibration.md), [Mellers et al.](literature/forecasting-tournament.md), [Paleka et al.](literature/llm-forecaster-pitfalls.md).
 
-**M10. Metrics that no review covers yet.** CVaR and capital efficiency (return on margin) have no review. #8 uses a bootstrap for them. #207 holds a review of CVaR, and RQ3 holds capital efficiency.
+**M10. CVaR, and capital efficiency.**
+
+- *Compute:* CVaR as the mean of the worst ⌈αn⌉ returns, with no kernel smoothing. Its error comes from the long-run variance of the exceedances over the sample VaR, about $\mathrm{LRV}(Z)/(n\alpha^2)$ (#321), or from a block bootstrap.
+- *Warning:* a CVaR resting on few exceedances. Its effective sample size is $n\alpha$: about 12 days for one year at 5%, and 3 at 1%. Report $n\alpha$ beside it.
+- Capital efficiency (return on margin) has no review yet. RQ3 holds it, and #8 uses a bootstrap for its error.
+- *Reviews:* [Chen](literature/expected-shortfall.md).
 
 ## 2. Overfitting signals
 
