@@ -122,3 +122,5 @@ _.cvar_estimate  # unused function (open_familyoffice/metrics.py)
 _.dsr_trials  # unused function (open_familyoffice/independence.py): for the DSR (#325)
 # The inverse-volatility benchmark (#332).
 _.vol_window  # unused variable (open_familyoffice/harness.py)
+# New Zealand FIF tax, for an evaluation under the nz regime (#253).
+_.after_fif  # unused function (open_familyoffice/nz_fif.py)

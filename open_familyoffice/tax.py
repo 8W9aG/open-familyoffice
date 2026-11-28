@@ -275,7 +275,7 @@ def _nz(gains: list[Gain], payoffs: list[Payoff], p: Profile,
     net += sum(x.amount for x in payoffs if x.kind == PREDICTION)
     notes = (
         "A buy-and-hold portfolio of foreign shares over NZD 50,000 is under the FIF "
-        "rules instead, which this does not compute.",
+        "rules instead: open_familyoffice.nz_fif computes them.",
         "Prediction-market results are taken as income: Inland Revenue has no guidance.",
         "A net loss is taken to offset other income, which Inland Revenue's pages don't state.",
     )
