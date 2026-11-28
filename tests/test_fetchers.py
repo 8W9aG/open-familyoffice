@@ -191,6 +191,9 @@ def test_a_french_column_is_read_as_fractions_without_its_missing_values():
     assert [b.values for b in smb] == [{"value": pytest.approx(-0.0023)},
                                        {"value": pytest.approx(-0.0034)}]  # fmt: skip
     assert len(french_bars(FRENCH_FILE, "RF")) == 3
+    cut = french_bars(",Mom\r\n19261103, 0.55", "Mom")  # a file that ends on a row
+    assert [(b.time, b.values) for b in cut] == [("1926-11-03T00:00:00+00:00",
+                                                 {"value": pytest.approx(0.0055)})]  # fmt: skip
 
 
 def test_a_french_file_needs_its_header_and_the_column():
