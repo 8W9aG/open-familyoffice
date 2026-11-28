@@ -57,6 +57,7 @@ The statuses:
 | [Optimal Versus Naive Diversification](optimal-versus-naive-diversification.md) (DeMiguel, Garlappi & Uppal, 2009) | planned | Optimised portfolios rarely beat 1/N out of sample on ten years of data, and turn over far more. The reason 1/N is a benchmark in `docs/soundness.md` M7. #261 builds it on the strategy's own times. |
 | [A Machine Learning Approach to Regime Modeling](regime-modeling-gmm.md) (Botte & Bao, 2021) | planned | A Gaussian mixture finds four market conditions in 17 factors since 1971, but labels history in sample. Spells last about nine days, persistence the model never fitted. #328 fits one on past public data for stress tests by condition. |
 | [scikit-rmt](scikit-rmt.md) (Santorum Varela, 2021) | not applicable | Random matrix ensembles, spectral laws and an MRI denoiser. Its pins (NumPy ≤ 1.26.4, SciPy ≤ 1.12) don't fit the project. The Marchenko–Pastur edge already lives in `independence.noise_edge`, and the calibration (#307) showed the edge counts factors, not trials. |
+| [PyMC](pymc.md) (Abril-Pla et al., 2023) | not applicable | Bayesian models compiled through PyTensor and sampled by NUTS. The project's metrics already carry errors from closed forms and a bootstrap. PyMC would earn an optional extra only for shrinkage across trials or a posterior check of paper against backtest. |
 
 ## Forecasts, calibration and scoring
 
