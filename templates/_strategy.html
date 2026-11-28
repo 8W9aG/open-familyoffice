@@ -10,6 +10,7 @@
   {% call fact("Status") %}{{ unit.status }}{% endcall %}
   {% call fact("Tickers") %}{{ unit_links(root, "tickers", unit.tickers) }}{% endcall %}
   {% call fact("Other series") %}{% for d in unit.datasets %}{{ unit_link(root, "datasets", d.dataset) }} as <span class="font-mono">{{ d.symbol }}</span>{% if not loop.last %}, {% endif %}{% else %}<span class="text-slate-500">—</span>{% endfor %}{% endcall %}
+  {% if unit.parameters %}{% call fact("Parameters") %}{% for name, value in unit.parameters.items() %}<span class="font-mono">{{ name }} = {{ value }}</span>{% if not loop.last %}, {% endif %}{% endfor %}{% endcall %}{% endif %}
   {% call fact("Portfolios that hold it") %}{{ unit_links(root, "portfolios", unit.portfolios) }}{% endcall %}
 </dl>
 {% endblock %}
