@@ -2,7 +2,7 @@
 
 A rule that decides which trading strategies deserve real money must reject strategies with no edge and promote strategies with one. We calibrate the decision rule of this project's evaluator on synthetic strategies whose edge is known. A strategy becomes a candidate when its deflated Sharpe ratio is at least 0.95. A candidate is paper traded when a studentized stepwise test rejects it against its benchmark at a 10% family-wise error rate, and its excess return is positive. Over 200 replicates per setting, the rule paper-traded between 1% and 7.5% of the best of 1 to 50 trials that had no edge. With heavy-tailed, autocorrelated active returns, it paper-traded 3% to 9%. The first stage is much weaker: up to 39% of edgeless trials became candidates after ten years, because the deflated Sharpe ratio tests a strategy against cash, and the benchmark's own return carries it. The rule is also slow to find a real edge. An annual information ratio of 1 was found in 52% of replicates after 10 years of daily data, and an information ratio of 0.5 in 12%. A trial that held the benchmark at 1.5 times, plus active noise with no edge, was paper-traded in 13.5% of replicates after 3 years and 29.5% after 10. A Ledoit–Wolf test of the Sharpe ratio difference rejected that trial in only 10.5% to 11% of replicates. In this synthetic world, the rule held false promotion near its level, but it rewarded holding more of the benchmark, and its first stage did not separate skill from market exposure. Extensions with 1,000 replicates per setting changed little of this. Costs lowered false promotion to 1% to 3.3%, and the power for an information ratio of 1 to 31.5%. The same StepM on each trial's alpha cut the levered trial's rate from 35.3% to 6.3% at equal power. Counting correlated trials as fewer effective trials raised false candidates to as much as 79%.
 
-**Status:** Preprint. Work left: #324 (the maintainer's decision on StepM on alpha).
+**Status:** Published 2026-11-28. Changes since are in the addenda at the end.
 
 ## Introduction
 
@@ -180,7 +180,7 @@ The correlation here comes from a shared market exposure, not from shared select
 | $1.5\times$ benchmark, 10 years | 35.3% [32.4, 38.3] | 6.3% [5.0, 8.0] |
 | Edge IR 1, 10 trials, 10 years | 51.2% [48.1, 54.3] | 51.2% [48.1, 54.3] |
 
-The alpha test kept false promotion of edgeless trials at the rule's own rate. It cut the levered trial's rate from 35.3% to 6.3% over ten years, and it found a real edge just as often. Adopting it would change the decision rule, so it needs the maintainer's decision and a new `PROTOCOL_VERSION`.
+The alpha test kept false promotion of edgeless trials at the rule's own rate. It cut the levered trial's rate from 35.3% to 6.3% over ten years, and it found a real edge just as often. The maintainer adopted it on 2026-11-28 as version 2 of the rule (#324). The results in this paper are for version 1.
 
 **Changing volatility and a crash.** The market followed GARCH(1,1), with $\alpha = 0.08$, $\beta = 0.90$ and the same unconditional variance, and fell 20% on one random day. With no edge, the rule made 0.5% to 1.3% of trials candidates over three years, and 18.7% to 21.8% over ten. It paper-traded 0.1% to 0.3% over three years and 2.9% to 4.9% over ten. The crash lowered the candidate rate most over three years, probably because one 20% fall cuts a short record's Sharpe ratio the most. The paper-trade rate stayed below its level.
 
@@ -233,7 +233,7 @@ uv run python scripts/calibrate_evaluator.py   # papers/evaluator-calibration/re
 uv run python scripts/paper_figures.py         # papers/evaluator-calibration/media/*.svg
 ```
 
-Each replicate's seed is the text of its setting and its number, so every run gives the same results. StepM's and the Ledoit–Wolf test's own seed is the replicate's number. The rule is `open_familyoffice/verdict.py` at `PROTOCOL_VERSION` 1. The first experiments took about 20 minutes on 10 cores. With the extensions, the whole run took about 100 minutes on 16 workers.
+Each replicate's seed is the text of its setting and its number, so every run gives the same results. StepM's and the Ledoit–Wolf test's own seed is the replicate's number. The rule is `open_familyoffice/verdict.py` at `PROTOCOL_VERSION` 1, which each row of `results.jsonl` records. Version 2 runs StepM on the alpha test, so the results reproduce at a commit before #324. The first experiments took about 20 minutes on 10 cores. With the extensions, the whole run took about 100 minutes on 16 workers.
 
 ### Appendix B: Who did the work
 

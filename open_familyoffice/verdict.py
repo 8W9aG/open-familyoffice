@@ -1,15 +1,17 @@
 """The verdict on a strategy or a portfolio: rejected, candidate or paper trade (#12).
 
-The maintainer set the rule on 2026-11-28 (#12). It is :data:`PROTOCOL_VERSION`, and any
-change to it bumps that number, which ``scripts/changelog.py`` counts as breaking.
+The maintainer set the rule on 2026-11-28 (#12), and its version 2 the same day (#324). It
+is :data:`PROTOCOL_VERSION`, and any change to it bumps that number, which
+``scripts/changelog.py`` counts as breaking.
 
 - **Rejected** when the deflated Sharpe ratio is under :data:`DSR_LEVEL`, or when the
   harness's planted look-ahead oracle was not caught. Statistics can't see leakage, so
   only the oracle can.
 - **Candidate** otherwise.
-- **Paper trade** when the studentized StepM also rejects it at :data:`FWER` against the
-  benchmark. Its mean excess return over the benchmark after costs and tax must be
-  positive too.
+- **Paper trade** when the studentized StepM also rejects it at :data:`FWER`, on each
+  trial's alpha against zero (:func:`alphas`). Its mean excess return over the benchmark
+  after costs and tax must be positive too. Version 1 tested the returns against the
+  benchmark's, which passed a trial for holding more of the benchmark (#324).
 
 Other parts of the rule:
 
@@ -22,12 +24,11 @@ Other parts of the rule:
 
 The benchmark is buy-and-hold of the strategy's universe, and 1/N when it holds two or
 more assets. Both are charged costs, on the strategy's own times (#261). StepM takes the
-first, and :attr:`Case.excess_after_tax` must beat every benchmark.
+first, as the b of the alphas, and :attr:`Case.excess_after_tax` must beat every benchmark.
 """
 
 from __future__ import annotations
 
-import operator
 import statistics
 from collections.abc import Sequence
 from dataclasses import dataclass
@@ -37,7 +38,7 @@ from open_familyoffice.metrics import dsr, psr, sharpe
 from open_familyoffice.overfitting import pbo
 from open_familyoffice.selection import stepm
 
-PROTOCOL_VERSION = 1  # the decision rule's version: a change to the rule bumps it
+PROTOCOL_VERSION = 2  # the decision rule's version: a change to the rule bumps it
 DSR_LEVEL = 0.95  # the least deflated Sharpe ratio for "candidate"
 FWER = 0.10  # StepM's family-wise error rate across the ledger's trials
 LEAKAGE = (
@@ -107,11 +108,44 @@ def _deflated(case: Case) -> float:
     return dsr(returns, len(case.rows), case.variance)
 
 
-def _beats(case: Case) -> bool:
-    """Whether StepM picks the selected trial over the benchmark, at the error rate FWER.
+def alphas(rows: Sequence[Sequence[float]], benchmark: Sequence[float]) -> list[list[float]]:
+    """Each trial's alpha series, r − β̂·b, with β̂ its regression slope on the benchmark.
 
-    Some trials differ from the benchmark by a constant, such as the benchmark itself. Such a
-    trial can't beat it, so StepM isn't run.
+    β̂ is the trial's covariance with the benchmark over the benchmark's variance, both over
+    all n times. A trial that holds 1.5 times the benchmark has β̂ = 1.5 and no alpha. When
+    the benchmark doesn't vary, β̂ is 0 and the alpha is the return.
+
+    Args:
+        rows: The trials' returns, on the benchmark's times.
+        benchmark: The benchmark's returns.
+
+    Returns:
+        One alpha series per trial, in the rows' order.
+
+    Raises:
+        ValueError: A trial has a different number of times from the benchmark.
+    """
+    for k, row in enumerate(rows):
+        if len(row) != len(benchmark):
+            raise ValueError(f"trial {k} has {len(row)} times and the benchmark {len(benchmark)}")
+    mean_b = statistics.fmean(benchmark)
+    var_b = statistics.pvariance(benchmark)
+    out = []
+    for row in rows:
+        # The covariance. The trial's own mean drops out, because the deviations sum to 0.
+        # The lengths are checked above, so a mutant of strict in either zip is equivalent.
+        pairs = list(zip(row, benchmark, strict=True))  # pragma: no mutate
+        cov = statistics.fmean(r * (b - mean_b) for r, b in pairs)
+        beta = cov / var_b if var_b else 0.0
+        out.append([r - beta * b for r, b in pairs])
+    return out
+
+
+def _beats(case: Case) -> bool:
+    """Whether StepM picks the selected trial's alpha over zero, at the error rate FWER.
+
+    A trial whose alpha doesn't vary, such as the benchmark itself, can't beat zero, so StepM
+    isn't run.
 
     Args:
         case: The case.
@@ -119,11 +153,11 @@ def _beats(case: Case) -> bool:
     Returns:
         True when StepM rejects it.
     """
-    gaps = set(map(operator.sub, case.rows[case.selected], case.benchmark))
-    if len(gaps) < 2:
+    rows = alphas(case.rows, case.benchmark)
+    if len(set(rows[case.selected])) < 2:
         return False
-    return case.selected in stepm(case.rows, case.benchmark, FWER, case.block, case.lags,
-                                  reps=case.reps, seed=case.seed)  # fmt: skip
+    return case.selected in stepm(rows, [0.0] * len(case.benchmark), FWER, case.block,
+                                  case.lags, reps=case.reps, seed=case.seed)  # fmt: skip
 
 
 def judge(case: Case) -> Evaluation:
@@ -160,8 +194,8 @@ def judge(case: Case) -> Evaluation:
               f"DSR {deflated:.3f} against the level {DSR_LEVEL}, over {len(case.rows)} "
               f"trial(s)"),
         Check("StepM", chosen,
-              f"StepM at a family-wise error of {FWER:.0%} "
-              + ("rejects" if chosen else "does not reject") + " it against the benchmark"),
+              f"StepM on alpha at a family-wise error of {FWER:.0%} "
+              + ("rejects" if chosen else "does not reject") + " it against zero"),
         Check("excess after costs and tax", case.excess_after_tax > 0,
               f"its mean excess over the benchmark is {case.excess_after_tax:.6f} a period"),
     ]  # fmt: skip

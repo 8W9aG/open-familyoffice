@@ -299,7 +299,7 @@ The cost models and the tax regimes are code, so that every evaluation charges a
 
 ## Decisions for the maintainer
 
-The maintainer set the verdict's rule on 2026-11-28 (#12). It is `PROTOCOL_VERSION` 1 in `open_familyoffice/verdict.py`.
+The maintainer set the verdict's rule on 2026-11-28 (#12), and moved it to version 2 the same day (#324). It is `PROTOCOL_VERSION` 2 in `open_familyoffice/verdict.py`.
 
 - **The error rate:** family-wise, with the studentized StepM at 10%.
 - **Candidate:** DSR ≥ 0.95, and the harness caught its planted look-ahead oracle.
@@ -308,7 +308,7 @@ The maintainer set the verdict's rule on 2026-11-28 (#12). It is `PROTOCOL_VERSI
 - **A backtest's Sharpe ratio:** not halved. DSR and a paper trade stand in for it.
 - **Betting and prediction markets:** judged on returns, like the others.
 - **Strategies that call a language model:** they may be backtested. The verdict says that the backtest has a large amount of leakage, and that the paper test should run longer.
-- **Paper trade:** a candidate that StepM rejects against the benchmark, with a positive mean excess return after costs and tax.
+- **Paper trade:** a candidate whose alpha StepM rejects against zero, with a positive mean excess return after costs and tax. The alpha is the trial's return less β̂ times the benchmark's, so holding more of the benchmark isn't an edge (#324).
 
 Still open:
 
