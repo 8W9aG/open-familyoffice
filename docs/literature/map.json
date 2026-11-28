@@ -487,7 +487,7 @@
    "name": "ml-stock-price-forecasting",
    "x": 0.6711,
    "y": 0.8921,
-   "sha256": "05316fc9520b4876f66b5907e524bcb58c947565ab356c27d784935816fa8e4b",
+   "sha256": "564d7dfef9b521ef2c23a1e2162e84457177dce4780b154f2dc7b9e73080568d",
    "region": 3,
    "neighbours": [
     "backtest-overfitting-ml-era",
