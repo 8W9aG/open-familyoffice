@@ -1,0 +1,341 @@
+"""The dependency graphs to build, and how a graph is built from the store (#427)."""
+
+import json
+import math
+import random
+from datetime import UTC, date, datetime, timedelta
+
+import pytest
+
+from open_familyoffice import graphs
+from open_familyoffice.graphs import (
+    FREQUENCIES,
+    GRAPHS,
+    TRANSFORMS,
+    Graph,
+    Member,
+    build,
+    changes,
+    events,
+    grid,
+    save,
+)
+from open_familyoffice.haircut import bh
+from open_familyoffice.store import KNOWN, Bar, Store
+from open_familyoffice.trials import Ledger
+from open_familyoffice.units import Source, load
+
+AS_OF = datetime(2026, 1, 1, tzinfo=UTC)
+
+
+def _ts(*args):
+    return datetime(*args, tzinfo=UTC).timestamp()
+
+
+# The graphs
+
+
+def test_the_macro_graph_has_the_post_s_33_members_in_registered_datasets():
+    macro = GRAPHS["macro"]
+    assert macro.name == "macro"
+    assert len(macro.members) == 33
+    assert len({m.source for m in macro.members}) == 33
+    datasets = load().datasets
+    for m in macro.members:
+        assert m.source.dataset in datasets
+        assert m.frequency in FREQUENCIES
+        assert m.transform in TRANSFORMS
+    keys = {m.key for m in macro.members}
+    assert {"fred/DGS10", "fred/GDP", "yahoo-finance/^IRX", "yahoo-finance/SPY"} <= keys
+    by = {m.key: m for m in macro.members}
+    assert by["fred/GDP"].frequency == "quarterly"
+    assert by["fred/CPIAUCSL"].frequency == "monthly"
+    assert by["yahoo-finance/CL=F"].transform == "diff"  # it went below 0 in 2020
+    assert by["fred/DGS10"].transform == "diff"
+
+
+# The grid
+
+
+def test_the_daily_grid_is_every_weekday():
+    days = grid("daily", date(2026, 1, 2), date(2026, 1, 6))  # a Friday to a Tuesday
+    assert days == [date(2026, 1, 2), date(2026, 1, 5), date(2026, 1, 6)]
+
+
+def test_the_monthly_and_quarterly_grids_are_the_period_ends():
+    assert grid("monthly", date(2024, 1, 15), date(2024, 3, 31)) == [
+        date(2024, 1, 31), date(2024, 2, 29), date(2024, 3, 31)]  # fmt: skip
+    assert grid("quarterly", date(2023, 3, 31), date(2024, 6, 29)) == [
+        date(2023, 3, 31), date(2023, 6, 30), date(2023, 9, 30), date(2023, 12, 31),
+        date(2024, 3, 31)]  # fmt: skip
+
+
+def test_the_grid_refuses_an_unknown_frequency():
+    with pytest.raises(ValueError, match="^frequency 'weekly' is not one of quarterly, monthly"):
+        grid("weekly", date(2026, 1, 1), date(2026, 2, 1))
+
+
+# Changes, point-in-time
+
+
+def test_a_date_is_read_at_its_end_from_the_values_public_by_then():
+    found = [
+        (_ts(2026, 1, 5, 15), "2026-01-05", 100.0),
+        (_ts(2026, 1, 6, 0, 0, 1), "2026-01-06", 110.0),
+        (_ts(2026, 1, 7, 0, 0, 1), "2026-01-07", 121.0),
+    ]
+    days = [date(2026, 1, 5), date(2026, 1, 6), date(2026, 1, 7), date(2026, 1, 8)]
+    # A value public a second after a date's end waits for the next date.
+    assert changes(found, days, "diff") == [None, 10.0, 11.0, 0.0]
+
+
+def test_daily_bars_public_a_day_late_give_one_new_value_each_weekday():
+    days = grid("daily", date(2026, 1, 5), date(2026, 1, 16))
+    found = [(_ts(d.year, d.month, d.day, 4) + 86400, f"{d.isoformat()}T04:00:00+00:00",
+              float(i + 1)) for i, d in enumerate(days)]  # fmt: skip
+    out = changes(found, days, "diff")
+    assert out[0] is None and out[1] is None  # the first bar is public on the 6th
+    assert out[2:] == [1.0] * (len(days) - 2)  # Monday reads Friday's bar, Tuesday Monday's
+
+
+def test_a_revision_is_read_in_the_vintage_known_then_not_as_a_change():
+    found = [
+        (_ts(2026, 2, 10), "2026-01-01", 100.0),
+        (_ts(2026, 3, 10), "2026-02-01", 101.0),
+        (_ts(2026, 3, 12), "2026-01-01", 99.0),
+        (_ts(2026, 4, 10), "2026-03-01", 102.0),
+    ]
+    days = [date(2026, 2, 28), date(2026, 3, 31), date(2026, 4, 30)]
+    out = changes(found, days, "log")
+    # March reads February's 101 against January's revised 99, not the 100 known before.
+    assert out[0] is None
+    assert out[1] == pytest.approx(math.log(101 / 99))
+    assert out[2] == pytest.approx(math.log(102 / 101))
+
+
+def test_a_date_with_no_new_value_has_no_change():
+    found = [(_ts(2026, 1, 1), "2025-12-31", 5.0), (_ts(2026, 1, 2), "2026-01-01", 6.0)]
+    assert changes(found, [date(2026, 1, 2), date(2026, 1, 3), date(2026, 1, 4)], "diff") == [
+        None, 0.0, 0.0]  # fmt: skip
+
+
+def test_an_older_value_public_late_doesnt_move_the_latest():
+    found = [(_ts(2026, 1, 2), "2026-01-01", 5.0), (_ts(2026, 1, 3), "2026-01-02", 7.0),
+             (_ts(2026, 1, 4), "2025-12-01", 1.0)]  # fmt: skip
+    assert changes(found, [date(2026, 1, 1), date(2026, 1, 2), date(2026, 1, 3)], "diff") == [
+        None, 2.0, 0.0]  # fmt: skip
+
+
+def test_changes_refuse_an_unknown_transform_and_a_log_of_zero():
+    with pytest.raises(ValueError, match="^transform 'pct' is not one of log, diff$"):
+        changes([], [], "pct")
+    found = [(_ts(2026, 1, 1), "2025-12-31", 5.0), (_ts(2026, 1, 2), "2026-01-01", -1.0)]
+    with pytest.raises(ValueError, match="^a log change needs values above 0, not 5.0 and -1.0$"):
+        changes(found, [date(2025, 12, 31), date(2026, 1, 1)], "log")
+    zero = [(_ts(2026, 1, 1), "2025-12-31", 0.0), (_ts(2026, 1, 2), "2026-01-01", 1.0)]
+    with pytest.raises(ValueError, match="needs values above 0, not 0.0 and 1.0$"):
+        changes(zero, [date(2025, 12, 31), date(2026, 1, 1)], "log")
+
+
+# Events from the store
+
+
+def test_fred_vintages_are_events_at_their_release(tmp_path):
+    store, src = Store(tmp_path), Source("fred", "GDP")
+    store.record(src, [Bar("2025-01-01T00:00:00+00:00", {"value": 1.0, KNOWN: _ts(2025, 4, 30)}),
+                       Bar("2025-01-01T00:00:00+00:00", {"value": 1.1, KNOWN: _ts(2025, 5, 29)}),
+                       Bar("2025-04-01T00:00:00+00:00", {"value": 2.0, KNOWN: _ts(2026, 7, 30)})],
+                 datetime(2026, 8, 1, tzinfo=UTC))  # fmt: skip
+    found = events(store, Member(src, "quarterly"), AS_OF)
+    # The last vintage became public after the build's time, so it is left out.
+    assert found == [(_ts(2025, 4, 30), "2025-01-01T00:00:00+00:00", 1.0),
+                     (_ts(2025, 5, 29), "2025-01-01T00:00:00+00:00", 1.1)]  # fmt: skip
+
+
+def test_a_price_series_is_read_on_one_share_basis_from_its_back_filled_times(tmp_path):
+    store, src = Store(tmp_path), Source("yahoo-finance", "XYZ")
+    store.record(src, [Bar("2025-06-02T04:00:00+00:00", {"Close": 100.0})],
+                 datetime(2025, 6, 2, 22, tzinfo=UTC))  # fmt: skip
+    store.record(src, [Bar("2025-06-03T04:00:00+00:00", {"Close": 26.0, "Stock Splits": 4.0}),
+                       Bar("2025-06-04T04:00:00+00:00", {"Dividends": 0.1})],
+                 datetime(2025, 6, 3, 22, tzinfo=UTC))  # fmt: skip
+    found = events(store, Member(src, "daily"), AS_OF)
+    # The split's day is on the basis of the build's time, so day 1 reads 25, not 100. A
+    # bar with no close is left out. A back-filled value is public a day after its own time.
+    assert [(t[:10], v) for _, t, v in found] == [("2025-06-02", 25.0), ("2025-06-03", 26.0)]
+    assert found[0][0] == _ts(2025, 6, 2, 22)  # seen before its back-fill time came
+    assert changes(found, [date(2025, 6, 2), date(2025, 6, 3)], "log") == [
+        None, pytest.approx(math.log(26 / 25))]  # fmt: skip
+
+
+# Building a graph
+
+
+def _walks(store, n=700, seed=3, lead=0.6, start=date(2023, 1, 2)):
+    """Two daily price series: B's return follows A's by a day. And an unrelated C."""
+    r = random.Random(seed)
+    a, b, c, ra = [100.0], [50.0], [10.0], 0.0
+    for _ in range(n - 1):
+        step = r.gauss(0, 0.01)
+        b.append(b[-1] * math.exp(lead * ra + r.gauss(0, 0.005)))
+        a.append(a[-1] * math.exp(step))
+        c.append(c[-1] * math.exp(r.gauss(0, 0.01)))
+        ra = step
+    days = [d for d in (start + timedelta(days=i) for i in range(2 * n)) if d.weekday() < 5][:n]
+    sources = {}
+    for name, values in (("A", a), ("B", b), ("C", c)):
+        src = Source("yahoo-finance", name)
+        bars = [Bar(f"{d.isoformat()}T04:00:00+00:00", {"Close": v})
+                for d, v in zip(days, values, strict=True)]  # fmt: skip
+        store.record(src, bars, datetime(2025, 12, 1, tzinfo=UTC))
+        sources[name] = src
+    return sources
+
+
+def test_a_planted_lead_is_found_point_in_time_and_q_spans_the_whole_graph(tmp_path):
+    store = Store(tmp_path)
+    s = _walks(store)
+    g = Graph("g", tuple(Member(s[k], "daily") for k in "ABC"))
+    built = build(store, g, AS_OF)
+    assert built.skipped == []
+    assert len(built.edges) == 3 * 2 * 5  # three pairs, both ways, five lags
+    by = {(e.source[-1], e.target[-1], e.lag): e for e in built.edges}
+    lead = by["A", "B", 1]
+    assert lead.sign == 1 and lead.q < 0.01 and lead.frequency == "daily"
+    assert lead.size == pytest.approx(0.6, abs=0.1)
+    assert by["B", "A", 1].q > 0.1  # the lead runs one way only
+    assert [e.q for e in built.edges] == pytest.approx(bh([e.p for e in built.edges]))
+
+
+def _monthly(store, first_year):
+    src = Source("fred", "M")
+    r = random.Random(9)
+    level, bars = 100.0, []
+    for y in range(first_year, 2026):
+        for m in range(1, 13):
+            level *= math.exp(r.gauss(0, 0.01))
+            public = datetime(y, m, 1, tzinfo=UTC) + timedelta(days=45)
+            bars.append(Bar(f"{y}-{m:02d}-01T00:00:00+00:00",
+                            {"value": level, KNOWN: public.timestamp()}))  # fmt: skip
+    store.record(src, bars, datetime(2025, 12, 1, tzinfo=UTC))
+    return src
+
+
+def test_a_pair_is_tested_at_its_slower_frequency_on_the_dates_both_have(tmp_path):
+    store = Store(tmp_path)
+    s = _walks(store, n=5900, start=date(2003, 6, 2))
+    monthly = _monthly(store, 2003)
+    built = build(store, Graph("g", (Member(s["A"], "daily"), Member(monthly, "monthly"))), AS_OF)
+    assert built.skipped == []
+    assert len(built.edges) == 10
+    assert {e.frequency for e in built.edges} == {"monthly"}
+    # Month ends from when both have a change, with the last fifth held out.
+    first = built.edges[0]
+    assert first.start.endswith(("-30", "-31"))
+    assert "2003-06-30" <= first.start <= "2003-08-31"
+    assert first.end < "2023-12-31"
+
+
+def test_a_pair_with_too_few_dates_is_skipped_and_said_why(tmp_path):
+    store = Store(tmp_path)
+    s = _walks(store, n=1300)
+    monthly = _monthly(store, 2023)
+    built = build(store, Graph("g", (Member(s["A"], "daily"), Member(monthly, "monthly"))), AS_OF)
+    assert built.edges == []
+    assert len(built.skipped) == 1
+    assert built.skipped[0].startswith("yahoo-finance/A -> fred/M: each period has ")
+    assert built.skipped[0].endswith(", too few for 5 lags")
+
+
+def test_a_graph_with_no_values_skips_every_pair(tmp_path):
+    g = Graph("g", (Member(Source("fred", "X"), "daily"), Member(Source("fred", "Y"), "daily")))
+    assert build(Store(tmp_path), g, AS_OF) == graphs.Built([], ["fred/X -> fred/Y: no values"])
+
+
+def test_save_counts_each_test_in_the_ledger_and_keeps_the_graph(tmp_path):
+    store = Store(tmp_path)
+    s = _walks(store)
+    g = Graph("g", (Member(s["A"], "daily"), Member(s["B"], "daily")))
+    built = save(store, g, AS_OF, agent="agent-x")
+    trials = Ledger(tmp_path).trials("graph-g")
+    assert len(trials) == len(built.edges) == 10
+    first = trials[0]
+    assert (first.strategy, first.agent, first.at) == ("graph-g", "agent-x", AS_OF.isoformat())
+    assert first.choices == {
+        "method": "granger",
+        "source": "yahoo-finance/A",
+        "target": "yahoo-finance/B",
+        "lag": 1,
+        "frequency": "daily",
+    }
+    as_of, edges = store.graph("g", AS_OF)
+    assert as_of == AS_OF and edges == built.edges
+
+
+# The ledger, in bulk
+
+
+def test_add_all_numbers_after_the_family_s_last_trial_with_no_returns(tmp_path):
+    ledger = Ledger(tmp_path)
+    ledger.add("s", [("2026-01-01T00:00:00+00:00", 0.01)], AS_OF)
+    out = ledger.add_all("graph-x", [{"lag": 1}, {"lag": 2}], AS_OF, family="s", agent="a")
+    assert [t.number for t in out] == [2, 3]
+    assert [t.choices for t in ledger.trials("s")] == [{}, {"lag": 1}, {"lag": 2}]
+    assert ledger.trials("s")[2] == out[1]
+    assert out[0].strategy == "graph-x" and out[0].returns == 0 and out[0].sharpe is None
+    assert json.loads((tmp_path / "trials" / "s" / "3.json").read_text()) == []
+    assert ledger.series("s", 3) == []
+    assert [t.family for t in ledger.add_all("graph-y", [{}], AS_OF)] == ["graph-y"]
+
+
+# The command line
+
+
+def test_the_graph_command_builds_saves_and_reports(tmp_path, monkeypatch):
+    from click.testing import CliRunner
+
+    from open_familyoffice.cli import main
+
+    store = Store(tmp_path)
+    s = _walks(store)
+    g = Graph("g", (Member(s["A"], "daily"), Member(s["B"], "daily")))
+    monkeypatch.setitem(GRAPHS, "g", g)
+    args = ["graph", "g", "--store", str(tmp_path), "--as-of", AS_OF.isoformat()]
+    result = CliRunner().invoke(main, args)
+    assert result.exit_code == 0, result.output
+    assert result.output.startswith(f"g as of {AS_OF.isoformat()}: 10 edges tested, ")
+    assert ", 0 pairs skipped\n" in result.output
+    assert store.graph("g", AS_OF)[0] == AS_OF
+    later = datetime(2026, 2, 1, tzinfo=UTC)
+    monkeypatch.setattr(graphs, "build", lambda *_a: graphs.Built([], ["x -> y: no values"]))
+    out = CliRunner().invoke(main, ["graph", "g", "--store", str(tmp_path), "--as-of",
+                                    later.isoformat()]).output  # fmt: skip
+    assert "0 edges tested, 0 usable, 1 pairs skipped\n  skipped x -> y: no values\n" in out
+
+
+def test_the_graph_command_refuses_an_unknown_graph_or_a_naive_time(tmp_path):
+    from click.testing import CliRunner
+
+    from open_familyoffice.cli import main
+
+    result = CliRunner().invoke(main, ["graph", "nope", "--store", str(tmp_path)])
+    assert result.exit_code != 0 and "no graph 'nope': one of macro" in result.output
+    naive = CliRunner().invoke(main, ["graph", "macro", "--store", str(tmp_path),
+                                      "--as-of", "2026-01-01T00:00:00"])  # fmt: skip
+    assert naive.exit_code != 0 and "--as-of 2026-01-01T00:00:00 needs a time zone" in naive.output
+
+
+def test_the_graph_command_builds_as_of_now_by_default(tmp_path, monkeypatch):
+    from click.testing import CliRunner
+
+    from open_familyoffice.cli import main
+
+    g = Graph("g", (Member(Source("fred", "X"), "daily"), Member(Source("fred", "Y"), "daily")))
+    monkeypatch.setitem(GRAPHS, "g", g)
+    before = datetime.now(UTC)
+    result = CliRunner().invoke(main, ["graph", "g", "--store", str(tmp_path)])
+    assert result.exit_code == 0, result.output
+    as_of, _ = Store(tmp_path).graph("g", datetime.now(UTC))
+    assert as_of is None  # an empty graph keeps no line, but the build ran as of now
+    stamp = datetime.fromisoformat(result.output.split(" as of ")[1].split(": ")[0])
+    assert before <= stamp <= datetime.now(UTC)

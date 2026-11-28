@@ -8,6 +8,7 @@ import pytest
 
 from open_familyoffice import tick
 from open_familyoffice.fetchers import FetchSkipped
+from open_familyoffice.graphs import Graph, Member
 from open_familyoffice.store import Bar, Store
 from open_familyoffice.units import Source, load
 from tests.test_units import _write, root  # noqa: F401  (a fixture)
@@ -15,6 +16,25 @@ from tests.test_units import _write, root  # noqa: F401  (a fixture)
 T0 = datetime(2026, 1, 5, 10, 7, tzinfo=UTC)  # a Monday
 T1 = datetime(2026, 1, 5, 11, 7, tzinfo=UTC)  # the next hour
 T2 = datetime(2026, 1, 6, 10, 7, tzinfo=UTC)  # the next day
+
+
+@pytest.fixture(autouse=True)
+def no_graphs(monkeypatch):
+    """These tests are of the strategies' series, so no dependency graph adds its members."""
+    monkeypatch.setattr(tick, "GRAPHS", {})
+
+
+def test_a_graph_s_members_are_pulled_daily_beside_the_strategies_series(root, monkeypatch):  # noqa: F811
+    _status(root, "hold-a", "prelive", "hourly")
+    shared, own = Source("prices", "AAA"), Source("fred", "GDP")
+    g = Graph("g", (Member(shared, "daily"), Member(own, "quarterly")))
+    wanted = tick.needs(load(root), [g])
+    assert wanted[own] == "daily"
+    assert list(wanted)[-1] == own  # after the strategies' series
+    assert wanted[shared] == "hourly"  # the finer of the strategy's and the graph's
+    assert own not in tick.needs(load(root), [])
+    monkeypatch.setattr(tick, "GRAPHS", {"g": g})  # None reads the module's graphs
+    assert tick.needs(load(root))[own] == "daily"
 
 
 def _status(folder, strategy, status, horizon="daily", kind="strategies"):
