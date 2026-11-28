@@ -596,3 +596,13 @@ def test_a_retired_portfolio_may_hold_any_strategy(root):
     _set(root, "strategies", "pair", "retired")
     _set(root, "portfolios", "mix", "retired")
     assert load(root).portfolios["mix"].status == "retired"
+
+
+@pytest.mark.parametrize("url", ["http://example.org/", "ftp://example.org/", "example.org"])
+def test_a_dataset_url_must_be_https(root, url):
+    _write(root, "datasets", "plain", DATASET.replace("https://example.org/", url))
+    with pytest.raises(
+        RegistryError,
+        match=f"datasets/plain.yaml: url '{re.escape(url)}' must start with https://$",
+    ):
+        load(root)

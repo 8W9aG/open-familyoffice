@@ -58,6 +58,9 @@ BACKFILL = {"yahoo-finance": timedelta(days=1), "french-library": timedelta(days
 YAHOO_ACTIONS = ("Dividends", "Stock Splits")
 
 
+FRENCH_MAX = 20 * 1024 * 1024  # the most bytes a French download, or the file inside it, may have
+
+
 class FetchSkipped(Exception):
     """A pull that can't run yet, such as one whose key isn't set. Its message says why."""
 
@@ -305,7 +308,8 @@ def french(symbol: str, horizon: str, last: str | None) -> list[Bar]:
         The bars, one per day, each with the field "value" (:func:`french_bars`).
 
     Raises:
-        ValueError: The symbol's file is not one of :data:`FRENCH_FILES`.
+        ValueError: The symbol's file is not one of :data:`FRENCH_FILES`, or the download or
+            the file in it is over :data:`FRENCH_MAX` bytes.
     """
     del horizon, last  # the files are daily, and every pull reads the whole history
     name, _, column = symbol.partition(".")
@@ -313,8 +317,14 @@ def french(symbol: str, horizon: str, last: str | None) -> list[Bar]:
         raise ValueError(f"{symbol}: the file must be one of {', '.join(FRENCH_FILES)}")
     url = FRENCH_URL + FRENCH_FILES[name]
     with urllib.request.urlopen(url, timeout=60) as response:  # noqa: S310 (a fixed https URL)
-        archive = zipfile.ZipFile(io.BytesIO(response.read()))
-    raw = archive.read(archive.namelist()[0])
+        data = response.read(FRENCH_MAX + 1)
+    if len(data) > FRENCH_MAX:
+        raise ValueError(f"{symbol}: the download is over {FRENCH_MAX} bytes")
+    archive = zipfile.ZipFile(io.BytesIO(data))
+    info = archive.infolist()[0]
+    if info.file_size > FRENCH_MAX:
+        raise ValueError(f"{symbol}: the file in the download is over {FRENCH_MAX} bytes")
+    raw = archive.read(info)  # zipfile reads no more than the stated size, and checks the CRC
     text = raw.decode("latin-1")  # pragma: no mutate, equivalent: a codec's name ignores case
     return french_bars(text, column)
 

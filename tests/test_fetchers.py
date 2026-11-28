@@ -4,14 +4,16 @@ import io
 import json
 import sys
 import types
+import urllib.error
 import urllib.parse
+import urllib.request
 import zipfile
 from datetime import UTC, datetime, timedelta
 
 import pandas as pd
 import pytest
 
-from open_familyoffice import fetchers
+from open_familyoffice import fetchers, web
 from open_familyoffice import fred as fredapi
 from open_familyoffice.fetchers import (
     FETCHERS,
@@ -528,3 +530,81 @@ def test_alpha_vantage_is_skipped_with_no_key(monkeypatch, key):
 def test_dividend_bars_take_a_missing_date_as_unknown():
     bars = dividend_bars([{"ex_dividend_date": "2026-01-05", "amount": "1.0"}], None)
     assert [b.values for b in bars] == [{"Dividend": 1.0}]
+
+
+def _zipped(name, text):
+    archive = io.BytesIO()
+    with zipfile.ZipFile(archive, "w", zipfile.ZIP_DEFLATED) as z:
+        z.writestr(name, text)
+    return archive.getvalue()
+
+
+def test_french_refuses_a_download_or_a_file_over_its_cap(monkeypatch):
+    data = _zipped("f.csv", "x" * 5000)
+    monkeypatch.setattr(fetchers.urllib.request, "urlopen", lambda url, timeout: io.BytesIO(data))
+    monkeypatch.setattr(fetchers, "FRENCH_MAX", len(data) - 1)
+    with pytest.raises(ValueError, match=r"^ff3.SMB: the download is over \d+ bytes$"):
+        french("ff3.SMB", "daily", None)
+    monkeypatch.setattr(fetchers, "FRENCH_MAX", len(data))  # the download fits, its file doesn't
+    with pytest.raises(ValueError, match=r"^ff3.SMB: the file in the download is over \d+ bytes$"):
+        french("ff3.SMB", "daily", None)
+    assert fetchers.FRENCH_MAX < 5000 < 20 * 1024 * 1024
+
+
+def test_french_reads_a_file_exactly_at_its_cap(monkeypatch):
+    text = FRENCH_FILE
+    data = _zipped("f.csv", text)
+    monkeypatch.setattr(fetchers.urllib.request, "urlopen", lambda url, timeout: io.BytesIO(data))
+    monkeypatch.setattr(fetchers, "FRENCH_MAX", max(len(data), len(text.encode("latin-1"))))
+    assert len(french("ff5.HML", "daily", None)) == 3
+
+
+def test_the_cap_is_twenty_megabytes():
+    assert fetchers.FRENCH_MAX == 20 * 1024 * 1024
+
+
+@pytest.mark.parametrize("newurl", ["http://api.example.org/b", "https://evil.example.com/b?x=1"])
+def test_a_redirect_off_https_or_the_host_is_refused_without_the_key(newurl):
+    request = urllib.request.Request("https://api.example.org/a?api_key=SECRET")
+    handler = web.SameHostRedirects()
+    body, headers = io.BytesIO(b"moved"), {"Location": newurl}
+    with pytest.raises(urllib.error.HTTPError) as error:
+        handler.redirect_request(request, body, 302, "Found", headers, newurl)
+    assert error.value.hdrs is headers and error.value.fp is body
+    where = "://".join(urllib.parse.urlsplit(newurl)[:2]).split("/b")[0]
+    assert str(error.value) == f"HTTP Error 302: refused a redirect to {where}"
+    assert "SECRET" not in str(error.value) and error.value.url == where
+
+
+def test_a_redirect_on_the_same_https_host_is_followed():
+    request = urllib.request.Request("https://api.example.org/a?api_key=SECRET")
+    follow = web.SameHostRedirects().redirect_request(
+        request, io.BytesIO(), 302, "Found", {}, "https://api.example.org/b"
+    )
+    assert follow.full_url == "https://api.example.org/b"
+
+
+def test_every_pull_s_urlopen_uses_the_redirect_rules():
+    handlers = urllib.request._opener.handlers  # noqa: SLF001 (the opener that urlopen uses)
+    assert any(isinstance(h, web.SameHostRedirects) for h in handlers)
+
+
+def test_redact_hides_each_set_key(monkeypatch):
+    monkeypatch.setenv("FRED_API_KEY", "abc123")
+    monkeypatch.setenv("ALPHA_VANTAGE_API_KEY", "")
+    text = "GET https://x/?api_key=abc123 and abc123 again"
+    assert web.redact(text) == "GET https://x/?api_key=*** and *** again"
+    monkeypatch.delenv("FRED_API_KEY")
+    monkeypatch.setenv("ALPHA_VANTAGE_API_KEY", "zz9")
+    assert web.redact("apikey=zz9") == "apikey=***"
+    assert web.KEYS == ("FRED_API_KEY", "ALPHA_VANTAGE_API_KEY")
+
+
+def test_a_code_that_isn_t_a_redirect_keeps_its_response_in_the_error():
+    request = urllib.request.Request("https://api.example.org/a")
+    body, headers = io.BytesIO(b"choices"), {"Link": "b"}
+    with pytest.raises(urllib.error.HTTPError) as error:
+        web.SameHostRedirects().redirect_request(
+            request, body, 300, "Multiple Choices", headers, "https://api.example.org/b"
+        )
+    assert error.value.fp is body and error.value.hdrs is headers

@@ -17,6 +17,7 @@ from datetime import datetime
 from typing import Any
 
 from labinacan.figures.svg import Figure, Panel
+from markupsafe import Markup
 
 from open_familyoffice.costs import CostModel
 from open_familyoffice.evaluation import Estimate, Evaluation
@@ -43,16 +44,17 @@ class Part:
         start: The first period's end time, as an ISO 8601 time.
         end: The last period's end time.
         numbers: Each number's label and its text, in the order shown.
-        equity: The SVG of the growth of 1 against the benchmark, on a log scale.
-        underwater: The SVG of the fall from the last peak.
+        equity: The SVG of the growth of 1 against the benchmark, on a log scale. It is
+            ``Markup``, because the figure escapes its own text, so the page shows it as is.
+        underwater: The SVG of the fall from the last peak, also ``Markup``.
         years: Each year's returns by month (None where it has none) and the whole year's.
     """
 
     start: str
     end: str
     numbers: tuple[tuple[str, str], ...]
-    equity: str
-    underwater: str
+    equity: Markup
+    underwater: Markup
     years: tuple[tuple[int, tuple[float | None, ...], float], ...]
 
 
@@ -112,7 +114,7 @@ def _wealth(returns: Sequence[float]) -> list[float]:
     return wealth
 
 
-def equity_chart(title: str, returns: Sequence[float], benchmark: Sequence[float]) -> str:
+def equity_chart(title: str, returns: Sequence[float], benchmark: Sequence[float]) -> Markup:
     """The growth of 1 against the benchmark, on a log scale, as SVG.
 
     Args:
@@ -136,10 +138,10 @@ def equity_chart(title: str, returns: Sequence[float], benchmark: Sequence[float
     panel.curve(xs, [math.log10(max(w, 1e-12)) for w in theirs], "line sneutral")
     panel.curve(xs, [math.log10(max(w, 1e-12)) for w in ours], "line sc1")
     fig.legend(fig.body_top + 12, [("fc1", "This unit"), ("fneutral", "Buy-and-hold")])
-    return fig.render()
+    return Markup(fig.render())  # noqa: S704 (Figure escapes every text it draws)
 
 
-def underwater_chart(returns: Sequence[float]) -> str:
+def underwater_chart(returns: Sequence[float]) -> Markup:
     """The fall of wealth from its last peak, as SVG.
 
     Args:
@@ -160,7 +162,7 @@ def underwater_chart(returns: Sequence[float]) -> str:
                   (min(deepest, -0.01) * 1.05, 0.0))  # fmt: skip
     panel.grid_y([deepest, 0.0], places=2)
     panel.curve(list(range(len(falls))), falls, "line sc2")
-    return fig.render()
+    return Markup(fig.render())  # noqa: S704 (Figure escapes every text it draws)
 
 
 def years(

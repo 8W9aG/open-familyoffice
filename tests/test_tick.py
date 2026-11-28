@@ -241,3 +241,23 @@ def test_main_takes_the_clocks_time_by_default(tmp_path, monkeypatch):
     monkeypatch.setattr(tick, "run", lambda reg, store, now: seen.update(now=now) or tick.Report())
     tick.main(tmp_path)
     assert seen["now"].tzinfo is UTC and (datetime.now(UTC) - seen["now"]).total_seconds() < 60
+
+
+def test_a_pull_s_status_never_shows_an_api_key(root, tmp_path, monkeypatch):  # noqa: F811
+    monkeypatch.setenv("FRED_API_KEY", "abc123")
+    _status(root, "hold-a", "prelive", "daily")
+
+    def leaky(symbol, horizon, last):
+        raise RuntimeError("GET https://api.example.org/?api_key=abc123 failed")
+
+    def skipper(symbol, horizon, last):
+        raise FetchSkipped("no data: key abc123 used up")
+
+    # The skip comes first, so the tick must go on to the next series after it.
+    report = tick.run(load(root), Store(tmp_path), T0, {"prices": skipper, "rates": leaky})
+    assert "abc123" not in json.dumps(report.pulls)
+    assert report.pulls["prices/AAA"] == "no data: key *** used up"
+    assert (
+        report.pulls["rates/DGS10"]
+        == "error: RuntimeError: GET https://api.example.org/?api_key=*** failed"
+    )
