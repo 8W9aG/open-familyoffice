@@ -4,7 +4,7 @@ The `release` skill reads this file. It lists this project's own steps.
 
 ## Topics
 
-The search for new work (*Before the release*, step 4) covers the evaluation of trading strategies and portfolios. It covers backtest overfitting, multiple testing, paper trading and portfolio construction. It also covers tax-aware investing, and the markets of this project: equities, bonds, FX, commodities, crypto, sports betting and prediction markets.
+The search for new work (*Before the release*, step 4) covers the evaluation of trading strategies and portfolios. It covers backtest overfitting, multiple testing, paper trading and portfolio construction. It also covers tax-aware investing, and the markets of this project: equities, bonds, FX, commodities, crypto, sports betting, prediction markets, futures, options and futures options.
 
 ## Trust boundaries
 

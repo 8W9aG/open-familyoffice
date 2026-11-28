@@ -5,7 +5,7 @@ from pathlib import Path
 from labinacan.site import build as site_build
 
 from open_familyoffice import site
-from tests.test_units import root  # noqa: F401  (a fixture)
+from tests.test_units import FUTURE, OPTION, _write, root  # noqa: F401  (root is a fixture)
 
 TEMPLATES = Path(__file__).parents[1] / "templates"
 
@@ -25,6 +25,20 @@ def test_each_kind_has_an_index_page_and_each_unit_a_page(root, tmp_path):  # no
     )
     assert 'href="../portfolios/mix.html"' in (out / "strategies" / "pair.html").read_text()
     assert "25.0%" in (out / "portfolios" / "mix.html").read_text()
+
+
+def test_a_future_shows_its_contract_and_an_option_its_chain(root, tmp_path):  # noqa: F811
+    _write(root, "tickers", "ES", FUTURE)
+    _write(root, "tickers", "ES-opt", OPTION.format(market="futures options", underlying="ES"))
+    out = tmp_path / "dist"
+    site_build.build(out, templates=TEMPLATES, sections=(site.units_section(root),))
+    future = (out / "tickers" / "ES.html").read_text()
+    assert "× 50.0, expiring in H, M, U, Z." in future
+    assert "Roll: 5 days before expiry, to the next quarterly contract" in future
+    assert "Options on" not in future
+    option = (out / "tickers" / "ES-opt.html").read_text()
+    assert 'href="../tickers/ES.html"' in option and ", american, × 100.0" in option
+    assert "Contract" not in option and "Contract" not in (out / "tickers" / "AAA.html").read_text()
 
 
 def test_every_page_has_the_units_in_its_top_bar(root, tmp_path):  # noqa: F811

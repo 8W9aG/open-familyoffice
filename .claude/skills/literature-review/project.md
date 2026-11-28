@@ -9,7 +9,7 @@ Ask the reading subagent what the work says about each of these, where it bears 
 - **Costs, capacity and tax:** transaction costs, slippage, fees, capacity, and returns after tax under named tax regimes.
 - **Strategy construction:** quantitative methods, and qualitative ones, such as forecasts, judgement and narratives.
 - **Portfolio construction:** how to combine a pool of strategies, and how to judge the combination.
-- **The markets:** equities, bonds, FX, commodities, crypto, sports betting and prediction markets, and event-driven and catalyst strategies, such as earnings, mergers and scheduled news. Note what is particular to each market's data, costs, efficiency and evaluation.
+- **The markets:** equities, bonds, FX, commodities, crypto, sports betting, prediction markets, futures, options and futures options. They also include event-driven and catalyst strategies, such as earnings, mergers and scheduled news. Note what is particular to each market's data, costs, efficiency and evaluation.
 - **Soundness:** how a backtest and a paper trade show that a strategy is sound in each market, which feeds the evaluation harness (#87).
 - **Data:** free and paid datasets, point-in-time data, survivorship, and data quality.
 

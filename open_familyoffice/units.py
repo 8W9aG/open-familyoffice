@@ -22,25 +22,29 @@ import re
 from collections.abc import Container, Iterable
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Any, cast
+from typing import Any
 
 import yaml
 
+from open_familyoffice.fields import RegistryError, choice, positive, read_fields
+
 REGISTRY = Path(__file__).resolve().parents[1] / "registry"
 KINDS = ("datasets", "tickers", "strategies", "portfolios")
+# A listed future is in FUTURES, whatever its underlying. An option on a future is in
+# FUTURES_OPTIONS, and an option on any other ticker is in OPTIONS. So a ticker is in one market.
+FUTURES, OPTIONS, FUTURES_OPTIONS = "futures", "options", "futures options"
 MARKETS = (
     "equities", "bonds", "fx", "commodities", "crypto", "sports betting", "prediction markets",
+    FUTURES, OPTIONS, FUTURES_OPTIONS,
 )  # fmt: skip
+MONTH_CODES = "FGHJKMNQUVXZ"  # a future's expiry months, January to December
+STYLES = ("american", "european")  # when an option may be exercised
 HORIZONS = ("quarterly", "monthly", "weekly", "daily", "hourly")
 ACCESS = ("free", "key", "paid")  # free, a free key, or a paid plan
 # The lifecycle of a strategy or a portfolio: worked on, paper traded, or stopped.
 PRELIVE, LIVE, RETIRED = "prelive", "live", "retired"
 STATUSES = (PRELIVE, LIVE, RETIRED)
 ID = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]*")  # also the page's file name
-
-
-class RegistryError(ValueError):
-    """A unit's file is wrong: a missing or unknown field, a bad value, or a bad reference."""
 
 
 @dataclass
@@ -66,6 +70,24 @@ class Source:
     symbol: str
 
 
+@dataclass(frozen=True)
+class Contract:
+    """How a future is specified and rolled. Its ticker is the continuous series of the roll."""
+
+    multiplier: float  # the currency that one point of the price is worth
+    months: tuple[str, ...]  # the expiry months, as MONTH_CODES, in calendar order
+    roll: str  # the rule that moves the series to the next contract, in words
+
+
+@dataclass(frozen=True)
+class Chain:
+    """The options on an underlying ticker. A strategy picks its contracts by a rule."""
+
+    underlying: str  # the ticker that the options are on
+    style: str  # one of STYLES
+    multiplier: float  # how many units of the underlying one contract is for
+
+
 @dataclass
 class Ticker:
     """A tradeable unit, such as a stock, an ETF, a currency pair or a market's outcome."""
@@ -76,6 +98,8 @@ class Ticker:
     venue: str
     currency: str
     sources: tuple[Source, ...]
+    contract: Contract | None = None  # a future's, and only a future's
+    chain: Chain | None = None  # an option's or a futures option's, and only theirs
     strategies: list[str] = field(default_factory=list)  # the strategies that trade it
     portfolios: list[str] = field(default_factory=list)  # the portfolios that hold them
 
@@ -124,51 +148,6 @@ class Registry:
     portfolios: dict[str, Portfolio]
 
 
-def _fields(path: Path, data: Any, required: set[str], optional: set[str]) -> dict[str, Any]:
-    """The unit's fields, after a check that each required one is there and none is unknown.
-
-    Args:
-        path: The unit's file, for the error.
-        data: The parsed YAML.
-        required: The fields that the kind must have.
-        optional: The fields that the kind may have.
-
-    Returns:
-        The fields.
-
-    Raises:
-        RegistryError: The file isn't a mapping, lacks a field, or has an unknown one.
-    """
-    if not isinstance(data, dict):
-        raise RegistryError(f"{path}: not a mapping of fields")
-    missing, unknown = required - set(data), set(data) - required - optional
-    if missing:
-        raise RegistryError(f"{path}: missing {', '.join(sorted(missing))}")
-    if unknown:
-        raise RegistryError(f"{path}: unknown {', '.join(sorted(unknown))}")
-    return data
-
-
-def _choice(path: Path, name: str, value: Any, allowed: tuple[str, ...]) -> str:
-    """``value``, after a check that it is one of ``allowed``.
-
-    Args:
-        path: The unit's file, for the error.
-        name: The field's name, for the error.
-        value: The field's value.
-        allowed: The values that the field may have.
-
-    Returns:
-        The value.
-
-    Raises:
-        RegistryError: The value isn't one of ``allowed``.
-    """
-    if value not in allowed:
-        raise RegistryError(f"{path}: {name} {value!r} is not one of {', '.join(allowed)}")
-    return cast(str, value)  # pragma: no mutate, equivalent: cast only types
-
-
 def _ids(path: Path, name: str, value: Any) -> tuple[str, ...]:
     """``value`` as a tuple of ids, after a check that it is a list of strings.
 
@@ -200,13 +179,13 @@ def _dataset(path: Path, data: Any) -> Dataset:
     Returns:
         The dataset.
     """
-    f = _fields(path, data, {"name", "description", "provider", "url", "access", "frequencies"},
+    f = read_fields(path, data, {"name", "description", "provider", "url", "access", "frequencies"},
                 set())  # fmt: skip
     frequencies = _ids(path, "frequencies", f["frequencies"])
     for value in frequencies:
-        _choice(path, "frequency", value, HORIZONS)
+        choice(path, "frequency", value, HORIZONS)
     return Dataset(path.stem, f["name"], f["description"], f["provider"], f["url"],
-                   _choice(path, "access", f["access"], ACCESS), frequencies)  # fmt: skip
+                   choice(path, "access", f["access"], ACCESS), frequencies)  # fmt: skip
 
 
 def _sources(path: Path, name: str, value: Any, least: int) -> tuple[Source, ...]:
@@ -228,13 +207,55 @@ def _sources(path: Path, name: str, value: Any, least: int) -> tuple[Source, ...
         raise RegistryError(f"{path}: {name} is not a list of at least {least} source(s)")
     sources = []
     for item in value:
-        s = _fields(path, item, {"dataset", "symbol"}, set())
+        s = read_fields(path, item, {"dataset", "symbol"}, set())
         sources.append(Source(str(s["dataset"]), str(s["symbol"])))
     return tuple(sources)
 
 
+def _contract(path: Path, data: Any) -> Contract:
+    """Read a future's ``contract`` block.
+
+    Args:
+        path: The ticker's file, for the error.
+        data: The block.
+
+    Returns:
+        The contract, with its months in calendar order.
+
+    Raises:
+        RegistryError: A month isn't a month code or comes twice, or the roll is empty.
+    """
+    c = read_fields(path, data, {"multiplier", "months", "roll"}, set())
+    months = c["months"]
+    if not isinstance(months, list) or not months:
+        raise RegistryError(f"{path}: months is not a list of month codes")
+    if any(m not in MONTH_CODES for m in months):
+        raise RegistryError(f"{path}: months {months} are not all of {MONTH_CODES}")
+    if len(set(months)) != len(months):
+        raise RegistryError(f"{path}: months {months} name a month twice")
+    if not isinstance(c["roll"], str) or not c["roll"].strip():
+        raise RegistryError(f"{path}: the roll is empty: say how the series rolls")
+    ordered = tuple(sorted(months, key=MONTH_CODES.index))
+    return Contract(positive(path, "multiplier", c["multiplier"]), ordered, c["roll"])
+
+
+def _chain(path: Path, data: Any) -> Chain:
+    """Read an option's ``chain`` block.
+
+    Args:
+        path: The ticker's file, for the error.
+        data: The block.
+
+    Returns:
+        The chain.
+    """
+    c = read_fields(path, data, {"underlying", "style", "multiplier"}, set())
+    style = choice(path, "style", c["style"], STYLES)
+    return Chain(str(c["underlying"]), style, positive(path, "multiplier", c["multiplier"]))
+
+
 def _ticker(path: Path, data: Any) -> Ticker:
-    """Read one ticker.
+    """Read one ticker. A future has a ``contract`` block, and an option a ``chain`` block.
 
     Args:
         path: The ticker's file.
@@ -242,15 +263,29 @@ def _ticker(path: Path, data: Any) -> Ticker:
 
     Returns:
         The ticker.
+
+    Raises:
+        RegistryError: A future has no contract, an option no chain, or a ticker has the
+            block of another market.
     """
-    f = _fields(path, data, {"name", "market", "venue", "currency", "sources"}, set())
+    required = {"name", "market", "venue", "currency", "sources"}
+    f = read_fields(path, data, required, {"contract", "chain"})
+    market = choice(path, "market", f["market"], MARKETS)
+    wants = {FUTURES: "contract", OPTIONS: "chain", FUTURES_OPTIONS: "chain"}.get(market)
+    for block in ("contract", "chain"):
+        if block == wants and block not in f:
+            raise RegistryError(f"{path}: a ticker in {market} needs a {block} block")
+        if block != wants and block in f:
+            raise RegistryError(f"{path}: a ticker in {market} has no {block} block")
     return Ticker(
         path.stem,
         f["name"],
-        _choice(path, "market", f["market"], MARKETS),
+        market,
         f["venue"],
         f["currency"],
         _sources(path, "sources", f["sources"], 1),
+        _contract(path, f["contract"]) if "contract" in f else None,
+        _chain(path, f["chain"]) if "chain" in f else None,
     )
 
 
@@ -267,14 +302,14 @@ def _strategy(path: Path, data: Any) -> Strategy:
     Raises:
         RegistryError: The strategy names no ticker.
     """
-    f = _fields(path, data, {"name", "description", "horizon", "status", "tickers"},
+    f = read_fields(path, data, {"name", "description", "horizon", "status", "tickers"},
                 {"datasets"})  # fmt: skip
     tickers = _ids(path, "tickers", f["tickers"])
     if not tickers:
         raise RegistryError(f"{path}: tickers names no ticker")
     return Strategy(path.stem, f["name"], f["description"],
-                    _choice(path, "horizon", f["horizon"], HORIZONS),
-                    _choice(path, "status", f["status"], STATUSES), tickers,
+                    choice(path, "horizon", f["horizon"], HORIZONS),
+                    choice(path, "status", f["status"], STATUSES), tickers,
                     _sources(path, "datasets", f.get("datasets", []), 0))  # fmt: skip
 
 
@@ -293,12 +328,12 @@ def _portfolio(path: Path, data: Any) -> Portfolio:
     Raises:
         RegistryError: It holds no strategy, holds one twice, or its weights are wrong.
     """
-    f = _fields(path, data, {"name", "description", "status", "strategies"}, set())
+    f = read_fields(path, data, {"name", "description", "status", "strategies"}, set())
     if not isinstance(f["strategies"], list) or not f["strategies"]:
         raise RegistryError(f"{path}: strategies is not a list with at least one strategy")
     holdings = []
     for item in f["strategies"]:
-        h = _fields(path, item, {"strategy"}, {"weight"})
+        h = read_fields(path, item, {"strategy"}, {"weight"})
         weight = h.get("weight")
         if weight is not None and (not isinstance(weight, int | float) or weight <= 0):
             raise RegistryError(f"{path}: the weight of {h['strategy']} is not positive")
@@ -310,7 +345,7 @@ def _portfolio(path: Path, data: Any) -> Portfolio:
     given = [w for w in weights if w is not None]
     if None not in weights and not math.isclose(sum(given), 1.0):
         raise RegistryError(f"{path}: the weights sum to {sum(given):g}, not 1")
-    status = _choice(path, "status", f["status"], STATUSES)
+    status = choice(path, "status", f["status"], STATUSES)
     return Portfolio(path.stem, f["name"], f["description"], status, tuple(holdings))
 
 
@@ -360,6 +395,28 @@ def _check(
             raise RegistryError(f"{kind}/{unit}: {field_name} {name!r} is not in the registry")
 
 
+def _underlying(registry: Registry, ticker: Ticker, chain: Chain) -> None:
+    """Check that an option's chain is on a ticker of the right market.
+
+    Args:
+        registry: The registry.
+        ticker: An option or a futures option.
+        chain: Its chain.
+
+    Raises:
+        RegistryError: The underlying isn't a ticker, or is in the wrong market.
+    """
+    _check("tickers", ticker.id, "underlying", [chain.underlying], registry.tickers)
+    under = registry.tickers[chain.underlying].market
+    where = f"tickers/{ticker.id}: underlying {chain.underlying!r}"
+    if ticker.market == FUTURES_OPTIONS and under != FUTURES:
+        raise RegistryError(f"{where} is in {under}: a futures option is on a future")
+    if ticker.market == OPTIONS and under == FUTURES:
+        raise RegistryError(f"{where} is a future: an option on it is in futures options")
+    if under in (OPTIONS, FUTURES_OPTIONS):
+        raise RegistryError(f"{where} is an option: a chain is on a ticker that isn't one")
+
+
 def _lifecycle(registry: Registry, portfolio: Portfolio) -> None:
     """Check that a portfolio's strategies suit its status.
 
@@ -399,6 +456,8 @@ def load(root: Path = REGISTRY) -> Registry:
     reg = Registry(*(_read(root, kind) for kind in KINDS))
     for t in reg.tickers.values():
         _check("tickers", t.id, "dataset", [s.dataset for s in t.sources], reg.datasets)
+        if t.chain is not None:
+            _underlying(reg, t, t.chain)
         for dataset in dict.fromkeys(s.dataset for s in t.sources):
             reg.datasets[dataset].tickers.append(t.id)
     for s in reg.strategies.values():

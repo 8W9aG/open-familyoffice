@@ -26,6 +26,32 @@ sources:
   - dataset: prices
     symbol: {symbol}
 """
+FUTURE = """
+name: E-mini S&P 500
+market: futures
+venue: CME
+currency: USD
+sources:
+  - dataset: prices
+    symbol: ES=F
+contract:
+  multiplier: 50
+  months: [Z, H, U, M]
+  roll: 5 days before expiry, to the next quarterly contract
+"""
+OPTION = """
+name: Options on AAA
+market: {market}
+venue: Cboe
+currency: USD
+sources:
+  - dataset: prices
+    symbol: AAA-options
+chain:
+  underlying: {underlying}
+  style: american
+  multiplier: 100
+"""
 # A portfolio's fields before its strategies.
 P = "name: N\ndescription: D\nstatus: prelive\nstrategies:\n"
 RATES = "datasets:\n  - dataset: rates\n    symbol: DGS10\n"  # a series beyond its tickers
@@ -103,6 +129,49 @@ def test_the_fields_are_read_into_the_unit(root):
     assert (s.name, s.description) == ("A strategy", "Buys and holds.")
     assert (s.horizon, s.status, s.tickers) == ("daily", "prelive", ("AAA",))
     assert s.datasets == (units.Source("rates", "DGS10"),)
+
+
+def test_a_future_and_option_chains_are_read_with_their_blocks(root):
+    _write(root, "tickers", "ES", FUTURE)
+    _write(root, "tickers", "AAA-opt", OPTION.format(market="options", underlying="AAA"))
+    _write(root, "tickers", "ES-opt", OPTION.format(market="futures options", underlying="ES"))
+    reg = load(root)
+    es, opt, fop = reg.tickers["ES"], reg.tickers["AAA-opt"], reg.tickers["ES-opt"]
+    assert es.contract == units.Contract(
+        50.0, ("H", "M", "U", "Z"), "5 days before expiry, to the next quarterly contract"
+    )  # the months in calendar order
+    assert es.chain is None and opt.contract is None and fop.contract is None
+    assert opt.chain == units.Chain("AAA", "american", 100.0)
+    assert fop.chain == units.Chain("ES", "american", 100.0)
+    assert reg.tickers["AAA"].contract is None and reg.tickers["AAA"].chain is None
+
+
+def test_the_new_markets_are_in_markets():
+    assert units.MARKETS[-3:] == ("futures", "options", "futures options")
+    assert units.MARKETS[-3:] == (units.FUTURES, units.OPTIONS, units.FUTURES_OPTIONS)
+
+
+@pytest.mark.parametrize(
+    ("market", "underlying", "message"),
+    [
+        ("options", "ES", "underlying 'ES' is a future: an option on it is in futures options"),
+        (
+            "futures options",
+            "AAA",
+            "underlying 'AAA' is in equities: a futures option is on a future",
+        ),
+        ("options", "AAA-opt", "underlying 'AAA-opt' is an option: a chain is on a ticker that"),
+        ("options", "ES-opt", "underlying 'ES-opt' is an option: a chain is on a ticker that"),
+        ("options", "nope", "underlying 'nope' is not in the registry"),
+    ],
+)
+def test_a_chain_must_be_on_a_ticker_of_the_right_market(root, market, underlying, message):
+    _write(root, "tickers", "ES", FUTURE)
+    _write(root, "tickers", "AAA-opt", OPTION.format(market="options", underlying="AAA"))
+    _write(root, "tickers", "ES-opt", OPTION.format(market="futures options", underlying="ES"))
+    _write(root, "tickers", "x", OPTION.format(market=market, underlying=underlying))
+    with pytest.raises(RegistryError, match=f"^tickers/x: {re.escape(message)}"):
+        load(root)
 
 
 def test_a_ticker_from_one_dataset_twice_is_listed_once(root):
@@ -284,6 +353,120 @@ def test_the_projects_own_registry_loads():
         ),
         ("portfolios", "p", "name: N\nstrategies:\n  - strategy: pair\n", "missing description"),
         ("portfolios", "p", P + "  - strategy: pair\n    colour: red\n", "unknown colour"),
+        (
+            "tickers",
+            "x",
+            FUTURE.split("contract:")[0],
+            "a ticker in futures needs a contract block",
+        ),
+        (
+            "tickers",
+            "x",
+            OPTION.format(market="options", underlying="AAA").split("chain:")[0],
+            "a ticker in options needs a chain block",
+        ),
+        (
+            "tickers",
+            "x",
+            OPTION.format(market="futures options", underlying="ES").split("chain:")[0],
+            "a ticker in futures options needs a chain block",
+        ),
+        (
+            "tickers",
+            "x",
+            TICKER.format(symbol="X") + "contract:\n  multiplier: 1\n  months: [H]\n  roll: r\n",
+            "a ticker in equities has no contract block",
+        ),
+        (
+            "tickers",
+            "x",
+            FUTURE + "chain:\n  underlying: AAA\n  style: american\n  multiplier: 1\n",
+            "a ticker in futures has no chain block",
+        ),
+        (
+            "tickers",
+            "x",
+            TICKER.format(symbol="X")
+            + "chain:\n  underlying: AAA\n  style: american\n  multiplier: 1\n",
+            "a ticker in equities has no chain block",
+        ),
+        (
+            "tickers",
+            "x",
+            FUTURE.replace("[Z, H, U, M]", "[H, A]"),
+            "are not all of FGHJKMNQUVXZ",
+        ),
+        (
+            "tickers",
+            "x",
+            FUTURE.replace("[Z, H, U, M]", "[H, H]"),
+            "name a month twice",
+        ),
+        (
+            "tickers",
+            "x",
+            FUTURE.replace("[Z, H, U, M]", "[]"),
+            "months is not a list of month codes",
+        ),
+        (
+            "tickers",
+            "x",
+            FUTURE.replace("[Z, H, U, M]", "H"),
+            "months is not a list of month codes",
+        ),
+        ("tickers", "x", FUTURE.replace("roll: 5 days", "roll: ' '\n  x: 5 days"), "unknown x"),
+        (
+            "tickers",
+            "x",
+            FUTURE.replace(
+                "roll: 5 days before expiry, to the next quarterly contract", "roll: ' '"
+            ),
+            "the roll is empty",
+        ),
+        (
+            "tickers",
+            "x",
+            FUTURE.replace("roll: 5 days before expiry, to the next quarterly contract", "roll: 3"),
+            "the roll is empty",
+        ),
+        (
+            "tickers",
+            "x",
+            FUTURE.replace("multiplier: 50", "multiplier: 0"),
+            "multiplier 0 is not a number above 0",
+        ),
+        (
+            "tickers",
+            "x",
+            FUTURE.replace("multiplier: 50", "multiplier: -2.5"),
+            "multiplier -2.5 is not a number above 0",
+        ),
+        (
+            "tickers",
+            "x",
+            FUTURE.replace("multiplier: 50", "multiplier: true"),
+            "multiplier True is not a number above 0",
+        ),
+        (
+            "tickers",
+            "x",
+            FUTURE.replace("multiplier: 50", "multiplier: fifty"),
+            "multiplier 'fifty' is not a number above 0",
+        ),
+        (
+            "tickers",
+            "x",
+            OPTION.format(market="options", underlying="AAA").replace("american", "bermudan"),
+            "style 'bermudan' is not one of american, european",
+        ),
+        (
+            "tickers",
+            "x",
+            OPTION.format(market="options", underlying="AAA").replace(
+                "multiplier: 100", "multiplier: 0"
+            ),
+            "multiplier 0 is not a number above 0",
+        ),
     ],
 )
 def test_a_wrong_unit_stops_the_load_with_a_message_that_names_it(root, kind, unit, text, message):
