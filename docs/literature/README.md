@@ -53,6 +53,7 @@ The statuses:
 | [The Laws of Trading](laws-of-trading.md) (Lebron, 2019) | planned | A practitioner's rules: state the edge and the risk it is paid for, expect adverse selection in fills, and count costs a backtest can't see. #7, #9 and #12 use it. |
 | [Quantitative Portfolio Management](quantitative-portfolio-management.md) (Isichenko, 2021) | planned | A stat-arb practitioner's process: point-in-time data, impact fitted from one's own orders, capacity, and forecasts judged without simulating pnl. #7, #9, #25 and #87 use it. |
 | [Thinking, Fast and Slow](thinking-fast-and-slow.md) (Kahneman, 2011) | planned | The biases of whoever judges a backtest, and the remedies: base rates, regression toward them, fixed rubrics and the premortem. Marks which of its studies later failed. #11, #12 and #32 use it. |
+| [Optimal Versus Naive Diversification](optimal-versus-naive-diversification.md) (DeMiguel, Garlappi & Uppal, 2009) | planned | Optimised portfolios rarely beat 1/N out of sample on ten years of data, and turn over far more. The reason 1/N is a benchmark in `docs/soundness.md` M7. #261 builds it on the strategy's own times. |
 
 ## Forecasts, calibration and scoring
 
