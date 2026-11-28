@@ -25,7 +25,10 @@ from datetime import datetime
 from itertools import pairwise
 from typing import Any
 
+from open_familyoffice.store import Bar
+
 SPLIT, DIVIDEND, CLOSE = "Stock Splits", "Dividends", "Close"  # Yahoo's field names
+PER_SHARE = ("Open", "High", "Low", "Close", "Adj Close", DIVIDEND)  # divided by a split
 SPLIT_RATIOS = (2, 3, 4, 5, 10)  # common split ratios, which the guard checks both ways
 TOLERANCE = 2.0**-6  # about 1.6%: how near a split ratio a one-bar move is suspect, exact in binary
 
@@ -106,16 +109,48 @@ def consistent(records: Sequence[dict[str, Any]], t: datetime) -> list[Adjusted]
         [124.8075, 129.04]
     """
     bars = known_at(records, t)
-    splits = [(b.time, b.values[SPLIT]) for b in bars if b.values.get(SPLIT)]
     adjusted = []
-    for bar in bars:
-        # The splits that Yahoo hadn't applied to this value when the tick saw it.
-        later = [r for ex, r in splits if ex > max(bar.time, bar.seen_at)]
-        factor = math.prod(later)
+    for bar, factor in zip(bars, _factors(bars), strict=True):
         close = bar.values.get(CLOSE)
         adjusted.append(Adjusted(bar.time, None if close is None else close / factor,
                                  bar.values.get(DIVIDEND, 0.0) / factor))  # fmt: skip
     return adjusted
+
+
+def _factors(bars: Sequence[Known]) -> list[float]:
+    """Each bar's split factor: the splits Yahoo hadn't applied to it when the tick saw it.
+
+    Args:
+        bars: The bars known at a time (:func:`known_at`).
+
+    Returns:
+        The product of the splits seen that went ex after both the bar and its ``seen_at``.
+    """
+    splits = [(b.time, b.values[SPLIT]) for b in bars if b.values.get(SPLIT)]
+    return [math.prod(r for ex, r in splits if ex > max(b.time, b.seen_at)) for b in bars]
+
+
+def basis(records: Sequence[dict[str, Any]], t: datetime) -> list[Bar]:
+    """The bars up to ``t``, as known at ``t``, with every price on the share basis of ``t``.
+
+    A strategy reads these (#87). Each per-share field (:data:`PER_SHARE`) is divided by the
+    bar's split factor, and ``Volume`` is multiplied by it.
+
+    Args:
+        records: A series' lines, in the order written (``Store.records``).
+        t: The time of the read. It must have a time zone.
+
+    Returns:
+        The bars, in time order.
+    """
+    bars = known_at(records, t)
+    out = []
+    for bar, factor in zip(bars, _factors(bars), strict=True):
+        values = {k: v / factor if k in PER_SHARE else v for k, v in bar.values.items()}
+        if "Volume" in values:
+            values["Volume"] = bar.values["Volume"] * factor
+        out.append(Bar(bar.time.isoformat(), values))
+    return out
 
 
 def total_returns(records: Sequence[dict[str, Any]], t: datetime) -> list[tuple[datetime, float]]:

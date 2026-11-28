@@ -1,0 +1,361 @@
+"""The evaluation harness (#87) and its benchmarks (#261)."""
+
+import math
+import random
+import re
+from datetime import UTC, date, datetime, timedelta
+
+import pytest
+from click.testing import CliRunner
+
+from open_familyoffice import cli
+from open_familyoffice.actions import known_at
+from open_familyoffice.costs import CHECKED, VENUES, CostModel
+from open_familyoffice.harness import (
+    Oracle,
+    Run,
+    Settings,
+    _excess,
+    _period,
+    _tax,
+    benchmark_runs,
+    buy_and_hold,
+    evaluate,
+    market,
+    one_over_n,
+    simulate,
+)
+from open_familyoffice.matching import Trade
+from open_familyoffice.store import Bar, Store
+from open_familyoffice.strategies import StrategyError
+from open_familyoffice.units import Dataset, Registry, Source, Strategy, Ticker
+
+T0 = datetime(2020, 1, 1, 21, tzinfo=UTC)
+AT = datetime(2022, 6, 1, tzinfo=UTC)
+FREE = CostModel("free", lambda _p, _q, _m: 0.0, "https://example.org/", "2026-01-01", CHECKED)
+FLAT = CostModel("flat", lambda _p, _q, _m: 10.0, "https://example.org/", "2026-01-01", CHECKED)
+
+
+def _line(day, values, seen=None):
+    t = T0 + timedelta(days=day)
+    return {"time": t.isoformat(), "seen_at": (seen or t + timedelta(hours=1)).isoformat(),
+            "values": values}  # fmt: skip
+
+
+def _walk(n, seed, vol=0.01, pattern=0.0, ranges=True):
+    """A random-walk close, with an optional planted swing: up on even days, down on odd."""
+    r, p, lines = random.Random(seed), 100.0, []
+    for d in range(n):
+        p *= math.exp(r.gauss(0, vol) + (pattern if d % 2 == 0 else -pattern))
+        values = {"Close": p, "High": p * 1.005, "Low": p * 0.995} if ranges else {"Close": p}
+        lines.append(_line(d, values))
+    return lines
+
+
+def _registry(tickers, survivorship="free", regulated=True):
+    data = Dataset("prices", "P", "D", "p", "https://example.org/", "free", ("daily",),
+                   survivorship)  # fmt: skip
+    units = {t: Ticker(t, t, "equities", "X", regulated, "USD", (Source("prices", t),))
+             for t in tickers}  # fmt: skip
+    s = Strategy("s", "S", "D", "daily", "prelive", tuple(tickers), ())
+    return Registry({"prices": data}, units, {"s": s}, {}), s
+
+
+def _hold(data, now):
+    return {"AAA": 1.0}
+
+
+# The market and one period
+
+
+def test_market_keeps_the_shared_closes_on_the_end_basis():
+    a = [_line(0, {"Close": 100.0}), _line(1, {"Close": 102.0}), _line(2, {"Close": 51.0,
+         "Stock Splits": 2.0, "Dividends": 0.5})]  # fmt: skip
+    b = [_line(1, {"Close": 10.0}), _line(2, {"Close": 11.0})]
+    m = market({"A": a, "B": b}, AT)
+    assert m.times == [T0 + timedelta(days=1), T0 + timedelta(days=2)]
+    assert m.closes["A"][m.times[0]] == 51.0  # 102 before the 2-for-1 split
+    assert _period(m, "A", *m.times) == pytest.approx((51.0 + 0.5) / 51.0 - 1)
+    assert _period(m, "B", *m.times) == pytest.approx(0.1)
+    assert m.spreads["A"] == {}  # no high or low, so no estimate
+
+
+@pytest.mark.parametrize(("tickers", "message"), [
+    ({}, "a run needs at least one ticker"),
+    ({"A": [_line(0, {"Close": 1.0})]}, "1 shared time(s): a run needs at least 2"),
+    ({"A": [_line(0, {"Close": 1.0}), _line(1, {"Close": 0.0})]},
+     "1 shared time(s): a run needs at least 2"),
+])  # fmt: skip
+def test_market_refuses_what_it_cant_run(tickers, message):
+    with pytest.raises(ValueError, match="^" + re.escape(message) + "$"):
+        market(tickers, AT)
+
+
+def test_a_period_counts_only_the_dividends_inside_it():
+    lines = [_line(0, {"Close": 10.0, "Dividends": 9.0}), _line(1, {"Close": 10.0}),
+             _line(2, {"Close": 10.0, "Dividends": 1.0})]  # fmt: skip
+    m = market({"A": lines}, AT)
+    assert _period(m, "A", m.times[0], m.times[1]) == 0.0
+    assert _period(m, "A", m.times[1], m.times[2]) == pytest.approx(0.1)
+
+
+# The loop, the drift and the costs
+
+
+def _two():
+    a = [_line(d, {"Close": c}) for d, c in enumerate([100.0, 110.0, 99.0])]
+    b = [_line(d, {"Close": c}) for d, c in enumerate([50.0, 50.0, 60.0])]
+    return market({"A": a, "B": b}, AT)
+
+
+def test_buy_and_hold_buys_once_and_lets_the_weights_drift():
+    run = simulate(_two(), buy_and_hold(["A", "B"]), FREE, 1000.0)
+    # Period 1: A +10%, B 0%: (0.5·0.1) = 5%. Weights drift to 0.55/1.05 and 0.5/1.05.
+    w_a = 0.55 / 1.05
+    assert run.returns == pytest.approx((0.05, w_a * -0.1 + (1 - w_a) * 0.2))
+    assert [t.asset for t in run.trades] == ["A", "B"]  # only the first buys
+    assert run.trades[0] == Trade("A", (T0).date(), 5.0, 100.0, 0.0)
+    assert run.turnover == pytest.approx(0.5) and run.costs == 0.0 and not run.short
+    assert run.times == tuple(t.isoformat() for t in _two().times[1:])
+
+
+def test_one_over_n_rebalances_each_period_and_pays_for_it():
+    run = simulate(_two(), one_over_n(["A", "B"]), FLAT, 1000.0)
+    assert len(run.trades) == 4  # two buys, then a sell and a buy back to 1/2 each
+    first = (1000.0 - 20.0) * 1.05 / 1000.0 - 1
+    assert run.returns[0] == pytest.approx(first)
+    assert run.costs == 40.0
+    assert run.turnover == pytest.approx((1.0 + 2 * abs(0.5 - 0.55 / 1.05)) / 2)
+
+
+def test_a_short_target_marks_the_run_and_its_trade_is_a_sell():
+    run = simulate(_two(), lambda _n, _w: {"A": -0.5}, FREE, 1000.0)
+    assert run.short and run.trades[0].quantity == -5.0
+    assert run.returns[0] == pytest.approx(-0.05)
+
+
+def test_the_spread_estimate_is_charged_from_its_month():
+    lines = _walk(70, seed=3)
+    m = market({"AAA": lines}, AT)
+    month = m.times[40].strftime("%Y-%m")
+    estimate = m.spreads["AAA"][month]  # January's estimate, used in February
+    run = simulate(m, lambda now, _w: {"AAA": 1.0} if now == m.times[40] else {}, FREE, 1e5)
+    buy = run.trades[0]
+    assert buy.costs == pytest.approx(buy.quantity * buy.price * estimate / 2)
+    assert estimate > 0
+
+
+# The oracle and the evaluation
+
+
+def test_the_oracle_sees_nothing_after_now_from_a_sound_feed():
+    reg, s = _registry(["AAA"])
+    records = {Source("prices", "AAA"): _walk(60, seed=1)}
+    e = evaluate(reg, records, s, _hold, AT, Settings(FREE))
+    assert e.checks[0].passed and e.checks[0].name == "look-ahead oracle"
+
+
+def test_a_leaky_feed_is_caught_and_rejected():
+    reg, s = _registry(["AAA"])
+    lines = _walk(60, seed=1)
+
+    def leaky(records, _t):  # a bug that hands over every bar, the future too
+        return [Bar(b.time.isoformat(), b.values) for b in known_at(records, AT)]
+
+    e = evaluate(reg, {Source("prices", "AAA"): lines}, s, _hold, AT, Settings(FREE, feed=leaky))
+    assert not e.checks[0].passed and e.verdict == "rejected"
+
+
+def test_the_oracle_goes_long_when_it_sees_the_future():
+    oracle = Oracle("AAA")
+    reg, _ = _registry(["AAA"])
+    from open_familyoffice.strategies import Data
+
+    later = Bar((T0 + timedelta(days=5)).isoformat(), {"Close": 1.0})
+    data = Data(reg, {Source("prices", "AAA"): [later]})
+    assert oracle(data, T0) == {"AAA": 1.0} and oracle.saw_future
+    assert Oracle("AAA")(Data(reg, {Source("prices", "AAA"): []}), T0) == {}
+
+
+def test_holding_a_random_walk_is_no_better_than_buying_and_holding_it():
+    reg, s = _registry(["AAA"])
+    e = evaluate(reg, {Source("prices", "AAA"): _walk(400, seed=4)}, s, _hold, AT,
+                 Settings(VENUES["ibkr-us-stocks"]))  # fmt: skip
+    assert e.verdict != "paper trade"
+    assert e.metrics["excess after tax"].value == pytest.approx(0.0, abs=1e-12)
+    assert not e.checks[2].passed  # it is the benchmark, so StepM can't pick it
+    assert e.checks[-3].reason == "after tax under uk, with open positions not sold at the end"
+    assert e.checks[-1].reason == (
+        "a warning that doesn't change the verdict (#231): every ticker trades on a regulated venue"
+    )
+    names = [c.name for c in e.checks]
+    assert names[-3:] == ["tax", "survivorship", "regulated venues"]
+    assert e.trials == 1 and e.kind == "strategies" and e.unit == "s"
+
+
+def test_a_planted_pattern_is_found():
+    reg, s = _registry(["AAA"])
+    lines = _walk(400, seed=2, vol=0.005, pattern=0.004)
+
+    def swing(data, _now):  # long before an up day, short before a down day
+        return {"AAA": 1.0 if len(data.ticker("AAA")) % 2 == 1 else -1.0}
+
+    e = evaluate(reg, {Source("prices", "AAA"): lines}, s, swing, AT, Settings(FREE))
+    assert e.verdict in ("candidate", "paper trade")
+    assert e.metrics["dsr"].value > 0.95
+    assert not e.checks[4].passed and "short" in e.checks[4].reason  # the tax is out of scope
+
+
+def test_two_tickers_are_judged_against_both_benchmarks():
+    reg, s = _registry(["AAA", "BBB"], survivorship="biased", regulated=False)
+    records = {Source("prices", t): _walk(120, seed=i) for i, t in enumerate(["AAA", "BBB"])}
+    e = evaluate(reg, records, s, lambda _d, _n: {"AAA": 0.5, "BBB": 0.5}, AT, Settings(FREE))
+    survivorship, venues = e.checks[-2], e.checks[-1]
+    assert not survivorship.passed and "prices" in survivorship.reason
+    assert not venues.passed and venues.reason == (
+        "a warning that doesn't change the verdict (#231): AAA, BBB trade on unregulated venues"
+    )
+
+
+def test_a_family_of_trials_is_judged_together():
+    reg, s = _registry(["AAA"])
+    r = random.Random(9)
+    others = [[r.gauss(0, 0.01) for _ in range(119)] for _ in range(3)]
+    e = evaluate(reg, {Source("prices", "AAA"): _walk(120, seed=5)}, s, _hold, AT,
+                 Settings(FREE), family=(others, 0.0001))  # fmt: skip
+    assert e.trials == 4 and "pbo" in e.metrics
+
+
+def test_a_falling_strategy_has_no_min_track_record():
+    reg, s = _registry(["AAA"])
+    lines = [_line(d, {"Close": 100.0 - d}) for d in range(30)]
+    e = evaluate(reg, {Source("prices", "AAA"): lines}, s, _hold, AT, Settings(FREE))
+    assert "min track record" not in e.metrics
+
+
+def test_a_strategy_that_breaks_the_rules_stops_the_run():
+    reg, s = _registry(["AAA"])
+    with pytest.raises(StrategyError):
+        evaluate(reg, {Source("prices", "AAA"): _walk(10, seed=1)}, s,
+                 lambda _d, _n: {"AAA": 2.0}, AT, Settings(FREE))  # fmt: skip
+
+
+# Tax and the excess
+
+
+def test_the_excess_after_tax_charges_the_extra_tax():
+    day = date(2021, 5, 1)
+    run = Run(
+        ("a", "b"),
+        (0.02, 0.0),
+        0.0,
+        0.0,
+        (Trade("A", day, 100, 100.0), Trade("A", date(2021, 6, 1), -100, 300.0)),
+        False,
+    )
+    bench = Run(("a", "b"), (0.0, 0.0), 0.0, 0.0, (), False)
+    tax = _tax(run, "uk")
+    taxed = Run(("a", "b"), (0.0, 0.0), 0.0, 0.0, run.trades[:1] + (
+        Trade("A", date(2021, 6, 1), -100, 200.0),), False)  # fmt: skip
+    both = _excess(run, taxed, Settings(FREE, capital=10_000.0))
+    assert both == pytest.approx(0.01 - (tax - _tax(taxed, "uk")) / 10_000.0 / 2)
+    assert tax > 0  # a gain of 20,000, above the UK's annual exempt amount
+    excess = _excess(run, bench, Settings(FREE, capital=10_000.0))
+    assert excess == pytest.approx(0.01 - tax / 10_000.0 / 2)
+    short = Run(("a", "b"), (0.02, 0.0), 0.0, 0.0, (), True)
+    assert _excess(short, bench, Settings(FREE)) == pytest.approx(0.01)
+    with pytest.raises(ValueError, match="^the benchmark's times differ from the strategy's$"):
+        _excess(run, Run(("a",), (0.0,), 0.0, 0.0, (), False), Settings(FREE))
+
+
+def test_tax_carries_a_year_s_loss_to_the_next():
+    trades = (
+        Trade("A", date(2021, 1, 10), 10, 100.0),
+        Trade("A", date(2021, 2, 10), -10, 50.0),
+        Trade("B", date(2022, 7, 10), 10, 100.0),
+        Trade("B", date(2022, 8, 10), -10, 160.0),
+    )
+    run = Run(("a",), (0.0,), 0.0, 0.0, trades, False)
+    # A loss of 500 in 2020/21 offsets 500 of the 600 gain in 2022/23.
+    assert _tax(run, "us") < _tax(Run(("a",), (0.0,), 0.0, 0.0, trades[2:], False), "us")
+
+
+# The command
+
+
+def test_the_evaluate_command_records_and_prints_the_verdict(tmp_path, monkeypatch):
+    from tests.test_units import DATASET, STRATEGY, TICKER, _write
+
+    reg = tmp_path / "registry"
+    _write(reg, "datasets", "prices", DATASET)
+    _write(reg, "tickers", "AAA", TICKER.format(symbol="AAA"))
+    _write(reg, "strategies", "hold-a", STRATEGY.format(tickers="AAA"))
+    store = Store(tmp_path / "store")
+    for line in _walk(40, seed=1):
+        seen = datetime.fromisoformat(line["seen_at"])
+        store.record(Source("prices", "AAA"), [Bar(line["time"], line["values"])], seen)
+    monkeypatch.setattr("open_familyoffice.strategies.implementation", lambda _s: _hold)
+    args = ["evaluate", "hold-a", "--store", str(tmp_path / "store"), "--registry", str(reg)]
+    out = CliRunner().invoke(cli.main, [*args, "--venue", "ibkr-us-stocks"])
+    assert out.exit_code == 0, out.output
+    assert out.output.startswith("hold-a: ") and "look-ahead oracle" in out.output
+    assert len(store.evaluations("strategies", "hold-a")) == 1
+
+
+def test_the_evaluate_command_refuses_an_unknown_strategy_or_one_with_no_code(tmp_path):
+    from tests.test_units import DATASET, STRATEGY, TICKER, _write
+
+    reg = tmp_path / "registry"
+    _write(reg, "datasets", "prices", DATASET)
+    _write(reg, "tickers", "AAA", TICKER.format(symbol="AAA"))
+    _write(reg, "strategies", "hold-a", STRATEGY.format(tickers="AAA"))
+    args = ["--store", str(tmp_path / "s"), "--registry", str(reg)]
+    out = CliRunner().invoke(cli.main, ["evaluate", "nope", *args])
+    assert out.exit_code != 0 and "no strategy 'nope' in the registry" in out.output
+    out = CliRunner().invoke(cli.main, ["evaluate", "hold-a", *args])
+    assert out.exit_code != 0 and "hold-a has no code in open_familyoffice/strategies" in out.output
+
+
+def test_selling_out_of_a_ticker_trades_its_whole_holding():
+    m = _two()
+    run = simulate(m, lambda now, _w: {"A": 1.0} if now == m.times[0] else {}, FREE, 1000.0)
+    assert [t.quantity for t in run.trades] == [10.0, -10.0]  # 1,000 at 100, then all of it
+    assert run.turnover == pytest.approx(1.0)
+
+
+def test_the_benchmarks_are_buy_and_hold_then_one_over_n_for_two_or_more():
+    m = _two()
+    one, two = benchmark_runs(m, ["A", "B"], FLAT, 1000.0)
+    assert one == simulate(m, buy_and_hold(["A", "B"]), FLAT, 1000.0)
+    assert two == simulate(m, one_over_n(["A", "B"]), FLAT, 1000.0)
+    single = market({"A": [_line(d, {"Close": 100.0 + d}) for d in range(3)]}, AT)
+    assert len(benchmark_runs(single, ["A"], FLAT, 1000.0)) == 1
+
+
+def test_the_evaluation_charges_costs_on_its_own_capital():
+    reg, s = _registry(["AAA"])
+    share = CostModel("bps", lambda p, q, _m: 0.001 * p * q, "https://example.org/", "2026-01-01",
+                      CHECKED)  # fmt: skip
+    lines = _walk(30, seed=1, ranges=False)
+    e = evaluate(reg, {Source("prices", "AAA"): lines}, s, _hold, AT,
+                 Settings(share, capital=1000.0))  # fmt: skip
+    assert e.metrics["costs"].value == pytest.approx(0.001)  # one buy of 1,000 at 10 bps
+
+
+def test_a_ticker_left_unchanged_doesnt_stop_the_others_trading():
+    m = _two()
+
+    def policy(_now, drifted):
+        return {"A": drifted["A"], "B": 0.5} if drifted else {"A": 0.5}
+
+    run = simulate(m, policy, FREE, 1000.0)
+    assert [t.asset for t in run.trades] == ["A", "B"]
+
+
+def test_the_oracle_counts_a_bar_at_now_as_the_present():
+    reg, _ = _registry(["AAA"])
+    from open_familyoffice.strategies import Data
+
+    oracle = Oracle("AAA")
+    data = Data(reg, {Source("prices", "AAA"): [Bar(T0.isoformat(), {"Close": 1.0})]})
+    assert oracle(data, T0) == {} and not oracle.saw_future
