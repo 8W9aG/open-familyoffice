@@ -41,7 +41,7 @@ def known_lines(records: list[dict[str, Any]], when: datetime,
 
     A line with :data:`KNOWN` became public then, as FRED's vintages did (#295). Any other
     line became public at its ``seen_at``. With a back-fill ``delay``, the first line of each
-    time became public at the earlier of its ``seen_at`` and its own time plus ``delay``. So a
+    time became public earlier: at its own time plus ``delay``, if that came first. So a
     series' history from its first pull is visible to a backtest before that pull (#302). A
     later line, a revision, still counts from when it was seen. For each time, the line that
     became public last, by ``when``, wins.
