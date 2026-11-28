@@ -26,7 +26,8 @@ def yf(monkeypatch):
             calls.append({"symbol": self.symbol, **kwargs})
             index = pd.DatetimeIndex(["2026-01-02 09:30", "2026-01-02 10:30"],
                                      tz="America/New_York")  # fmt: skip
-            return pd.DataFrame({"Close": [1.5, float("nan")], "Volume": [10.0, 20.0]},
+            return pd.DataFrame({"Close": [1.5, float("nan")], "Volume": [10.0, 20.0],
+                                 "Dividends": [0.0, 0.2], "Stock Splits": [4.0, 0.0]},
                                 index=index)  # fmt: skip
 
     monkeypatch.setitem(sys.modules, "yfinance", types.SimpleNamespace(Ticker=Ticker))
@@ -36,8 +37,9 @@ def yf(monkeypatch):
 def test_yahoo_gives_bars_in_utc_and_leaves_out_missing_fields(yf):
     bars = yahoo("SPY", "hourly", None)
     assert [b.time for b in bars] == ["2026-01-02T14:30:00+00:00", "2026-01-02T15:30:00+00:00"]
-    assert bars[0].values == {"Close": 1.5, "Volume": 10.0}
-    assert bars[1].values == {"Volume": 20.0}  # the NaN close is left out
+    # An event field of 0 is left out, and so is the NaN close.
+    assert bars[0].values == {"Close": 1.5, "Volume": 10.0, "Stock Splits": 4.0}
+    assert bars[1].values == {"Volume": 20.0, "Dividends": 0.2}
 
 
 def test_yahoo_takes_a_time_with_no_zone_as_utc(monkeypatch):
@@ -66,7 +68,7 @@ def test_yahoo_asks_for_all_history_first_then_from_a_week_before_the_last_value
     yf, horizon, last, expected
 ):
     yahoo("SPY", horizon, last)
-    assert yf == [{"symbol": "SPY", "auto_adjust": False, "actions": False, **expected}]
+    assert yf == [{"symbol": "SPY", "auto_adjust": False, "actions": True, **expected}]
 
 
 @pytest.fixture
