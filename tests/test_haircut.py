@@ -45,8 +45,8 @@ def test_bad_p_values_are_refused(p, message):
             adjust(p)
 
 
-# Reference values from SciPy 1.18.1 (stats.t, stats.norm, stats.beta), recorded here so that
-# the tests don't need SciPy, which CI doesn't install.
+# Reference values from SciPy 1.18.1: stats.t, stats.norm and stats.beta. CI doesn't install
+# SciPy, so the tests keep its values here.
 TAILS = [  # t, df, the two-sided t tail, the two-sided Normal tail
     (2.0, 5, 0.10193947882985835, 0.04550026389635839),
     (0.5, 119, 0.6179984086983166, 0.6170750774519738),
