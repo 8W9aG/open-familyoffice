@@ -15,6 +15,12 @@
     "unknown": "Unknown: the provider doesn't say whether it keeps delisted assets.",
   } %}
   {% call fact("Survivorship") %}{{ survivorship[unit.survivorship] }}{% endcall %}
+  {% set publish = {
+    "raw": "Its values: its terms let this site show them.",
+    "derived": "Only results derived from it: its values stay private.",
+    "none": "Nothing yet: its terms are unread, or need a contract.",
+  } %}
+  {% call fact("This site shows") %}{{ publish[unit.publish] }}{% endcall %}
   {% call fact("Tickers from it") %}{{ unit_links(root, "tickers", unit.tickers) }}{% endcall %}
   {% call fact("Strategies that read it") %}{{ unit_links(root, "strategies", unit.strategies) }}{% endcall %}
 </dl>

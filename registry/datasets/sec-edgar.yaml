@@ -4,4 +4,5 @@ provider: U.S. Securities and Exchange Commission
 url: https://www.sec.gov/search-filings
 access: free
 survivorship: free
+publish: raw
 frequencies: [daily]

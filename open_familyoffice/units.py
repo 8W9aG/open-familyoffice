@@ -43,6 +43,9 @@ HORIZONS = ("quarterly", "monthly", "weekly", "daily", "hourly")
 ACCESS = ("free", "key", "paid")  # free, a free key, or a paid plan
 # Whether a dataset keeps delisted or expired assets (free), drops them (biased), or doesn't say.
 SURVIVORSHIP = ("free", "biased", "unknown")
+# What the public site may show from a dataset: its values, only results derived from it, or
+# nothing yet, while its terms are unread or need a contract (#340).
+PUBLISH = ("raw", "derived", "none")
 # The lifecycle of a strategy or a portfolio: worked on, paper traded, or stopped.
 PRELIVE, LIVE, RETIRED = "prelive", "live", "retired"
 STATUSES = (PRELIVE, LIVE, RETIRED)
@@ -61,6 +64,7 @@ class Dataset:
     access: str  # one of ACCESS
     frequencies: tuple[str, ...]  # each one of HORIZONS
     survivorship: str  # one of SURVIVORSHIP
+    publish: str  # one of PUBLISH
     tickers: list[str] = field(default_factory=list)  # the tickers that come from it
     strategies: list[str] = field(default_factory=list)  # the strategies that read it
 
@@ -184,14 +188,16 @@ def _dataset(path: Path, data: Any) -> Dataset:
     Returns:
         The dataset.
     """
-    required = {"name", "description", "provider", "url", "access", "frequencies", "survivorship"}
+    required = {"name", "description", "provider", "url", "access", "frequencies", "survivorship",
+                "publish"}  # fmt: skip
     f = read_fields(path, data, required, set())
     frequencies = _ids(path, "frequencies", f["frequencies"])
     for value in frequencies:
         choice(path, "frequency", value, HORIZONS)
     return Dataset(path.stem, f["name"], f["description"], f["provider"], f["url"],
                    choice(path, "access", f["access"], ACCESS), frequencies,
-                   choice(path, "survivorship", f["survivorship"], SURVIVORSHIP))  # fmt: skip
+                   choice(path, "survivorship", f["survivorship"], SURVIVORSHIP),
+                   choice(path, "publish", f["publish"], PUBLISH))  # fmt: skip
 
 
 def _sources(path: Path, name: str, value: Any, least: int) -> tuple[Source, ...]:

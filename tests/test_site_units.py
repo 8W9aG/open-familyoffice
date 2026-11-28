@@ -29,7 +29,9 @@ def test_each_kind_has_an_index_page_and_each_unit_a_page(root, tmp_path):  # no
 
 def test_a_dataset_shows_its_survivorship_and_a_ticker_its_venue_regulation(root, tmp_path):  # noqa: F811
     _write(root, "datasets", "dead", DATASET.replace("survivorship: free", "survivorship: biased"))
-    _write(root, "datasets", "odd", DATASET.replace("survivorship: free", "survivorship: unknown"))
+    _write(root, "datasets", "odd", DATASET.replace("survivorship: free", "survivorship: unknown")
+           .replace("publish: raw", "publish: derived"))  # fmt: skip
+    _write(root, "datasets", "shut", DATASET.replace("publish: raw", "publish: none"))
     _write(
         root,
         "tickers",
@@ -42,6 +44,9 @@ def test_a_dataset_shows_its_survivorship_and_a_ticker_its_venue_regulation(root
     assert "Free: it keeps delisted" in (datasets / "prices.html").read_text()
     assert "Biased: it drops delisted assets" in (datasets / "dead.html").read_text()
     assert "Unknown: the provider" in (datasets / "odd.html").read_text()
+    assert "Its values: its terms let this site show" in (datasets / "prices.html").read_text()
+    assert "Only results derived from it" in (datasets / "odd.html").read_text()
+    assert "Nothing yet: its terms are unread" in (datasets / "shut.html").read_text()
     assert "An exchange, regulated" in (out / "tickers" / "AAA.html").read_text()
     assert "An exchange, not regulated" in (out / "tickers" / "OFF.html").read_text()
 
