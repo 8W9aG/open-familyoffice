@@ -17,6 +17,7 @@ from __future__ import annotations
 import math
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
+from itertools import accumulate
 from statistics import NormalDist
 
 METHODS = ("bonferroni", "holm", "bhy")
@@ -102,6 +103,34 @@ def bhy(p: Sequence[float]) -> list[float]:
         k = order[rank]
         running = min(running, m * c * values[k] / (rank + 1))
         adjusted[k] = running
+    return [adjusted[k] for k in range(m)]
+
+
+def bh(p: Sequence[float]) -> list[float]:
+    """Benjamini–Hochberg adjusted p-values: the q-values that control the false discovery rate.
+
+    At rank i of M, from the smallest, q₍ᵢ₎ is the smallest of M·p₍ⱼ₎/j over j ≥ i. That
+    includes the largest p, so q is at most 1. A test is a discovery at a false discovery
+    rate α when its q is at most α. It assumes the tests are independent or positively
+    dependent. :func:`bhy` doesn't.
+
+    Args:
+        p: The family's p-values, M of them.
+
+    Returns:
+        The adjusted p-values, in the order given.
+
+    Examples:
+        >>> [round(x, 4) for x in bh([0.01, 0.04, 0.03, 0.2])]
+        [0.04, 0.0533, 0.0533, 0.2]
+    """
+    values = _check(p)
+    m = len(values)
+    order = sorted(range(m), key=values.__getitem__)
+    scaled = [m * values[k] / (rank + 1) for rank, k in enumerate(order)]
+    # The smallest from each rank on.
+    lowest = list(accumulate(reversed(scaled), min))[::-1]
+    adjusted = {k: lowest[rank] for rank, k in enumerate(order)}
     return [adjusted[k] for k in range(m)]
 
 

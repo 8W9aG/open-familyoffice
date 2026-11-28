@@ -135,3 +135,9 @@ _.normality  # unused variable (open_familyoffice/econometrics.py)
 
 # The part of modal.Volume that the deploy's copy of the store uses (#300).
 recursive  # unused variable (scripts/store_from_volume.py): Volume.listdir's keyword, in a Protocol
+
+# The dependency graph (#187): the first graph's build and the strategies' edges will call them.
+_.usable  # unused property (open_familyoffice/graph.py)
+_.granger_edges  # unused function (open_familyoffice/graph.py)
+_.save_graph  # unused method (open_familyoffice/store.py)
+_.graph  # unused method (open_familyoffice/store.py)
