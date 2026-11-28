@@ -51,6 +51,7 @@ The statuses:
 | [The Accuracy of CSCV's Probability of Backtest Overfitting](cscv-accuracy.md) | Bailey, Borwein, López de Prado & Zhu (appendices) | planned | How close CSCV's PBO is to the truth on simulated trials: near in absolute terms, but up to 82% high where a real edge sits. #11 and #12 use it for PBO's error and level. |
 | [Time Series Analysis, from Its Open Sources](time-series-analysis.md) | Hamilton, Newey & West, and Engle | planned | In place of Hamilton's book: HAC standard errors, GARCH and Markov regime switching. Every metric's error needs a HAC estimator, and a regime signal must be filtered, never smoothed. #8, #10, #29 and #31 use it. |
 | [The Laws of Trading](laws-of-trading.md) | Lebron (2019) | planned | A practitioner's rules: state the edge and the risk it is paid for, expect adverse selection in fills, and count costs a backtest can't see. #7, #9 and #12 use it. |
+| [Quantitative Portfolio Management](quantitative-portfolio-management.md) | Isichenko (2021) | planned | A stat-arb practitioner's process: point-in-time data, impact fitted from one's own orders, capacity, and forecasts judged without simulating pnl. #7, #9, #25 and #87 use it. |
 
 ## Forecasts, calibration and scoring
 
