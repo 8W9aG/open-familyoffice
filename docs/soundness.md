@@ -84,7 +84,12 @@ The checklist has four parts. The items in parts 1 to 3 hold in every market. Pa
 - *Warning:* b ≠ 1. A hit rate, a linear score or a skill score used to pass or fail, none of which is proper. Brier scores averaged across different base rates.
 - *Reviews:* [Gneiting & Raftery](literature/proper-scoring-rules.md), [Le](literature/crowd-wisdom-calibration.md), [Mellers et al.](literature/forecasting-tournament.md), [Paleka et al.](literature/llm-forecaster-pitfalls.md).
 
-**M10. Metrics that no review covers yet.** CVaR and capital efficiency (return on margin) have no review. #8 uses a bootstrap for them. #207 holds a review of CVaR, and RQ3 holds capital efficiency.
+**M10. CVaR, and capital efficiency.**
+
+- *Compute:* CVaR as the mean of the worst ⌈αn⌉ returns, with no kernel smoothing. Its error comes from the long-run variance of the exceedances over the sample VaR, about $\mathrm{LRV}(Z)/(n\alpha^2)$. `metrics.cvar_estimate` computes it, and `metrics.exceedances` gives the effective sample size.
+- *Warning:* a CVaR resting on few exceedances. Its effective sample size is $n\alpha$: about 12 days for one year at 5%, and 3 at 1%. Report $n\alpha$ beside it.
+- Capital efficiency (return on margin) has no review yet. RQ3 holds it, and #8 uses a bootstrap for its error.
+- *Reviews:* [Chen](literature/expected-shortfall.md).
 
 ## 2. Overfitting signals
 
@@ -213,7 +218,12 @@ The checklist has four parts. The items in parts 1 to 3 hold in every market. Pa
 
 ### Bonds, FX, commodities, futures and options
 
-No review covers these markets. Their only evidence is incidental: the clustering example uses bonds, Pardo's examples use futures, and one LLM test uses gold. The items in parts 1 to 3 apply. #206 holds the reviews these markets need.
+- Compute a future's return from the contracts held, rolled on a stated date. Interpolate prices only for a signal, never for a return.
+- Split a future's return into carry and the change in spot. A buy-and-hold benchmark of a future must roll the same way as the strategy.
+- Scale by trailing volatility only. Full-sample weights are look-ahead that the oracle can't see.
+- Carry strategies across bonds, FX and commodities lose together in global recessions, and currency carry has negative skew. Report the down-market beta (M6) and the crisis windows (#219).
+- Charge each market's costs and each roll. #317 (bonds), #318 (FX) and #319 (commodity rolls) hold those reviews.
+- *Reviews:* [Koijen et al.](literature/carry.md).
 
 Futures, options and futures options became markets of their own in #133. A strategy that sells options is short volatility, as merger arbitrage is. It needs the down-market beta (M6), the PSR with its skew and kurtosis (M2), and CVaR (#207). A future's backtest states its roll, and an option's states how it picks contracts from the chain (`registry/README.md`).
 

@@ -16,6 +16,7 @@ The statuses:
 | [The Deflated Sharpe Ratio](deflated-sharpe-ratio.md) (Bailey & López de Prado, 2014) | used | Deflates the best Sharpe ratio for the number of trials and for non-Normal returns. #8 implements it, and #7 and #89 supply its trial count. |
 | [The Probability of Backtest Overfitting](probability-of-backtest-overfitting.md) (Bailey, Borwein, López de Prado & Zhu, 2017) | planned | Estimates how often the best configuration in sample falls below the median out of sample, from the trials' returns alone. #11 implements it, and #7 keeps the returns it needs. |
 | [The Sharpe Ratio Efficient Frontier](sharpe-ratio-efficient-frontier.md) (Bailey & López de Prado, 2012) | used | The probabilistic Sharpe ratio and the minimum track record length under non-Normal returns. #8 implements them, and DSR builds on PSR. |
+| [Nonparametric Estimation of Expected Shortfall](expected-shortfall.md) (Chen, 2008) | used | The plain average of losses beyond the sample VaR beats a kernel-smoothed one, and its error under dependence comes from a long-run variance. `metrics.cvar` is that estimator, and `metrics.cvar_estimate` adds the error. Its effective sample size is only nα. |
 | [Stepwise Multiple Testing as Formalized Data Snooping](stepwise-multiple-testing.md) (Romano & Wolf, 2005) | planned | A stepwise bootstrap that names the strategies that beat a benchmark, with the familywise error controlled. #11 implements its studentized form. |
 | [Event Study Testing with Cross-sectional Correlation of Abnormal Returns](event-study-cross-correlation.md) (Kolari & Pynnönen, 2010) | planned | Small correlation between returns on a common date makes pooled tests reject far too often. For 100 firms with ρ̄ = 0.05, a nominal 5% test rejects 42% of the time. Its correction gives #89 a first estimate of independent trials, n/(1 + (n − 1)ρ̄). |
 | [Post-Earnings-Announcement Drift: Delayed Price Response or Risk Premium?](post-earnings-drift.md) (Bernard & Thomas, 1989) | planned | Prices drift after earnings surprises for about 60 days, about 4% top less bottom decile. Risk tests explain none of it, and a quarter to two-fifths comes at the next announcement. The drift sits within round-trip costs, which bears on #11 and #9. |
@@ -92,6 +93,14 @@ The statuses:
 | Page | Status | Why |
 | --- | --- | --- |
 | [The FRED API, and Reading FRED Point in Time](fred-api-point-in-time.md) (Federal Reserve Bank of St. Louis, read 2026) | used | The API returns today's vintage by default. Its real-time parameters give each value as known on a past date. The tick's fetcher reads the latest revision and dates it by period, which #295 fixes. |
+| [statsmodels: Econometric and Statistical Modeling with Python](statsmodels.md) (Seabold & Perktold, 2010) | planned | The standard Python econometrics library: HAC errors, unit roots, VAR and Granger tests, regime switching and diagnostics. It has no block bootstrap, DSR, PBO or StepM, so the evaluator keeps its own. #315 proposes it as an optional extra, with guards against its full-sample fits. |
+
+## Causality and the dependency graph
+
+| Page | Status | Why |
+| --- | --- | --- |
+| [Economic Causality](economic-causality.md) (Sackfield, 2026) | planned | The maintainer's post: a panel of gradient-boosted trees whose feature importances, drawn as a graph, are read as what drives what. Importance is predictive use, not cause, and the post has no out-of-sample test. #187's graph should label its edges, and #188, #189, #311 and #312 hold the causal methods. |
+| [Detecting and Quantifying Causal Associations in Large Nonlinear Time Series Datasets](pcmci.md) (Runge, Nowack, Kretschmer, Flaxman & Sejdinovic, 2019) | planned | PCMCI tests each lagged link given the other series' pasts. It kept false positives near 5% where Granger tests lost power, in simulations that meet its assumptions. Markets break them: hidden drivers, trends, same-day effects. #187 should prefer LPCMCI and count the search. |
 
 ## Trading costs and tax
 
@@ -99,6 +108,12 @@ The statuses:
 | --- | --- | --- |
 | [A Taxonomy of Anomalies and Their Trading Costs](trading-costs-anomalies.md) (Novy-Marx & Velikov, 2016) | planned | Effective spreads cut most anomalies with over 50% monthly turnover to nothing, and a buy/hold spread cuts costs by 42%. The cost model (#9) needs a spread per stock, which #255 adds. |
 | [An Empirical Evaluation of Tax-Loss-Harvesting Alpha](tax-loss-harvesting.md) (Chaudhuri, Burnham & Lo, 2020) | planned | Harvesting losses added about 1.10% a year after tax on the 500 largest US stocks. It was 0.85% with the wash-sale rule, and 0.57% to 2.29% by period. An after-tax result (#87) must use a benchmark taxed the same way. |
+
+## Bonds, FX and commodities
+
+| Page | Status | Why |
+| --- | --- | --- |
+| [Carry](carry.md) (Koijen, Moskowitz, Pedersen & Vrugt, 2018) | planned | Carry, the return if prices stay unchanged, predicts returns in bonds, currencies, commodities and equity futures. A global carry factor had a Sharpe ratio of 1.10 before costs. No costs are charged, and its weights use the whole sample. It sets how the harness rolls futures (#221, #133). |
 
 ## Market power
 

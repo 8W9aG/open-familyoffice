@@ -29,6 +29,7 @@ from pathlib import Path
 
 from open_familyoffice import strategies as code
 from open_familyoffice.fetchers import FETCHERS, Fetcher, FetchSkipped
+from open_familyoffice.portfolios import weight as holding_weight
 from open_familyoffice.schedule import due, finest
 from open_familyoffice.store import Bar, Store
 from open_familyoffice.units import LIVE, PRELIVE, Registry, Source, Strategy, load
@@ -189,7 +190,7 @@ def act_portfolio(registry: Registry, store: Store, portfolio_id: str, now: date
         ledger = store.ledger("strategies", h.strategy)
         if not ledger:
             return f"{h.strategy} has not acted yet"
-        weight = h.weight if h.weight is not None else 1 / len(p.holdings)
+        weight = holding_weight(p, h)
         for ticker, share in ledger[-1]["targets"].items():
             combined[ticker] = combined.get(ticker, 0.0) + weight * share
     store.act("portfolios", p.id, now, combined, _prices(registry, store, p.tickers))

@@ -204,7 +204,10 @@ def test_a_planted_pattern_is_found():
     e = evaluate(reg, {Source("prices", "AAA"): lines}, s, swing, AT, Settings(FREE))
     assert e.verdict in ("candidate", "paper trade")
     assert e.metrics["dsr"].value > 0.95
-    assert not e.checks[4].passed and "short" in e.checks[4].reason  # the tax is out of scope
+    assert not e.checks[4].passed  # the tax is out of scope
+    assert e.checks[4].reason == (
+        "it holds short positions, which the tax rules here don't cover: before tax"
+    )
 
 
 def test_two_tickers_are_judged_against_both_benchmarks():

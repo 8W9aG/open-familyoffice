@@ -416,7 +416,7 @@ def evaluate(registry: Registry, records: Records, strategy: Strategy, targets: 
                 block=min(5, len(run.returns)))  # fmt: skip
     series = tuple((run.times[i], run.returns[i], held.returns[i]) for i in range(len(run.times)))
     extra = report(run, m, records, at, settings)
-    return _report(replace(judge(case), series=series), run, registry, strategy, settings, extra)
+    return _report(replace(judge(case), series=series), run, registry, tickers, settings, extra)
 
 
 def _excess(run: Run, benchmark: Run, settings: Settings) -> float:
@@ -442,7 +442,7 @@ def _excess(run: Run, benchmark: Run, settings: Settings) -> float:
     return gap - extra / settings.capital / len(run.returns)
 
 
-def _report(e: Evaluation, run: Run, registry: Registry, strategy: Strategy,
+def _report(e: Evaluation, run: Run, registry: Registry, tickers: Sequence[str],
             settings: Settings, extra: dict[str, Estimate]) -> Evaluation:  # fmt: skip
     """The verdict's record, with the harness's own metrics and checks added.
 
@@ -450,7 +450,7 @@ def _report(e: Evaluation, run: Run, registry: Registry, strategy: Strategy,
         e: The verdict's record.
         run: The strategy's run.
         registry: The registry.
-        strategy: The strategy.
+        tickers: The tickers it trades: a strategy's, or the union of a portfolio's.
         settings: The settings.
         extra: More metrics to add, such as the stress report's.
 
@@ -463,10 +463,10 @@ def _report(e: Evaluation, run: Run, registry: Registry, strategy: Strategy,
     if sr is not None and sr > 0:
         skew, kurt = moments(run.returns)
         metrics["min track record"] = Estimate(min_track_record(sr, skew, kurt))
-    sources = {s for t in strategy.tickers for s in registry.tickers[t].sources}
+    sources = {s for t in tickers for s in registry.tickers[t].sources}
     biased = sorted({s.dataset for s in sources
                      if registry.datasets[s.dataset].survivorship == "biased"})  # fmt: skip
-    loose = sorted(t for t in strategy.tickers if not registry.tickers[t].regulated)
+    loose = sorted(t for t in tickers if not registry.tickers[t].regulated)
     checks = (
         Check("tax", not run.short, f"after tax under {settings.regime}, with open positions "
               "not sold at the end" if not run.short else

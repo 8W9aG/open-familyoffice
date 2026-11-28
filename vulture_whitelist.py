@@ -116,3 +116,6 @@ _.haircut  # unused function (open_familyoffice/haircut.py)
 _.hurdle  # unused function (open_familyoffice/haircut.py)
 # The stress report (#219).
 _.factor  # unused variable (open_familyoffice/harness.py)
+_.evaluate_portfolio_command  # unused function (open_familyoffice/cli.py): click runs it (#299)
+# CVaR with its error, for the verdict to report (#321).
+_.cvar_estimate  # unused function (open_familyoffice/metrics.py)
