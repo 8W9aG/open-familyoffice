@@ -70,7 +70,8 @@ def test_an_unscheduled_meeting_is_marked_so():
 def test_a_scheduled_statement_is_at_two_pm_and_known_from_the_start_of_its_year():
     bars = {b.time: b.values for b in fomc.bars(fomc.meetings(PAGE), "statement")}
     march = bars[at(2025, 3, 19, 14).astimezone(UTC).isoformat()]
-    assert march == {"scheduled": 1.0, "projections": 1.0, KNOWN: at(2025, 1, 1).timestamp()}
+    assert march == {"scheduled": 1.0, "projections": 1.0, "statement": 1.0,
+                     KNOWN: at(2025, 1, 1).timestamp()}  # fmt: skip
     assert at(2025, 3, 19, 14).astimezone(UTC).isoformat() == "2025-03-19T18:00:00+00:00"  # EDT
     assert "2025-01-29T19:00:00+00:00" in bars  # EST in January
 
@@ -109,24 +110,34 @@ def test_a_meeting_is_read_point_in_time(tmp_path):
 # The fetcher
 
 
+HISTORY = Path(__file__).parent / "fixtures" / "fomchistorical"
+
+
 @pytest.fixture
 def fed(monkeypatch):
     requests = []
 
     def urlopen(request, timeout):
         requests.append((request, timeout))
-        return io.BytesIO(PAGE.encode("utf-8"))
+        if request.full_url == fomc.URL:
+            return io.BytesIO(PAGE.encode("utf-8"))
+        saved = HISTORY / request.full_url.rsplit("fomchistorical", 1)[1]
+        return io.BytesIO(saved.read_bytes() if saved.exists() else b"<html></html>")
 
-    monkeypatch.setattr(fetchers.urllib.request, "urlopen", urlopen)
+    monkeypatch.setattr(fomc.urllib.request, "urlopen", urlopen)
     return requests
 
 
-def test_the_fetcher_reads_the_fed_s_page_with_a_generic_client_name(fed):
+def test_the_fetcher_reads_each_year_s_page_then_the_calendar_with_a_generic_client_name(fed):
     bars = pull("fomc.minutes", "daily", None)
-    request, timeout = fed[0]
-    assert request.full_url == fomc.URL and timeout == 60
-    assert request.get_header("User-agent") == "open-familyoffice"
-    assert len(bars) == 16 and fetchers.FETCHERS["macro-calendar"] is pull
+    urls = [request.full_url for request, _ in fed]
+    assert urls == [fomc.HISTORY.format(year=y) for y in range(1936, 2021)] + [fomc.URL]
+    assert all(timeout == 60 for _, timeout in fed)
+    assert {request.get_header("User-agent") for request, _ in fed} == {"open-familyoffice"}
+    assert fetchers.FETCHERS["macro-calendar"] is pull
+    # Eight release days in each saved year from 2007 to 2020, then 2023's and 2025's.
+    assert len(bars) == 6 * 8 + 16
+    assert bars[0].time.startswith("2007-02-21") and bars[-1].time.startswith("2025")
 
 
 @pytest.mark.parametrize("symbol", ["statement", "fomc.speeches", "release.10", "fomc"])
