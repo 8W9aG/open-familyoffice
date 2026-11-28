@@ -12,6 +12,7 @@ The statuses:
 
 | Page | Status | Why |
 | --- | --- | --- |
+| [Simplicity versus Complexity: HMM and HSMM](hmm-vs-hsmm-regimes.md) (Baitinger & Hoch, 2024) | planned | The richer regime model wins in sample and gives no gain out of sample. Its expanding refit with filtered probabilities matches `econometrics.regimes`. Its Sharpe gaps are untested, over 36 variants. |
 | [Confidence, Likelihood, Probability](confidence-likelihood-probability.md) (Schweder & Hjort, 2016) | planned | A confidence distribution gives every interval and p-value at once. PSR is one, read at a threshold. A ratio with an imprecise denominator may have no interval, which bears on the Sortino's delta-method error (#29). |
 | [Machine Learning in Asset Pricing](machine-learning-in-asset-pricing.md) (Nagel, 2021) | planned | Shrinkage set by an economic prior, judged by the portfolio and not by R². A penalty tuned by cross-validation inside a strategy is a search that the ledger doesn't count (#435). |
 | [Backtesting](backtesting-haircut-sharpe.md) (Harvey & Liu, 2015) | planned | Adjusts a Sharpe ratio's p-value for the number of tests, with Bonferroni, Holm or BHY. The adjusted p-value gives a haircut Sharpe ratio. #94 implements it on the trial ledger (#7). |
