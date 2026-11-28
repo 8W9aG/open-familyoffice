@@ -86,7 +86,7 @@ The checklist has four parts. The items in parts 1 to 3 hold in every market. Pa
 
 **M10. CVaR, and capital efficiency.**
 
-- *Compute:* CVaR as the mean of the worst ⌈αn⌉ returns, with no kernel smoothing. Its error comes from the long-run variance of the exceedances over the sample VaR, about $\mathrm{LRV}(Z)/(n\alpha^2)$ (#321), or from a block bootstrap.
+- *Compute:* CVaR as the mean of the worst ⌈αn⌉ returns, with no kernel smoothing. Its error comes from the long-run variance of the exceedances over the sample VaR, about $\mathrm{LRV}(Z)/(n\alpha^2)$. `metrics.cvar_estimate` computes it, and `metrics.exceedances` gives the effective sample size.
 - *Warning:* a CVaR resting on few exceedances. Its effective sample size is $n\alpha$: about 12 days for one year at 5%, and 3 at 1%. Report $n\alpha$ beside it.
 - Capital efficiency (return on margin) has no review yet. RQ3 holds it, and #8 uses a bootstrap for its error.
 - *Reviews:* [Chen](literature/expected-shortfall.md).
