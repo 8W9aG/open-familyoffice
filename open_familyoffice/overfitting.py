@@ -70,7 +70,7 @@ def pbo(
     s: int = 16,
     metric: Callable[[Sequence[Sequence[float]], list[int], int], float] = _score,
 ) -> Pbo:
-    """PBO by combinatorially symmetric cross-validation (Bailey et al. 2017).
+    """PBO by combinatorially symmetric cross-validation (Bailey et al., 2017).
 
     The times are cut into ``s`` contiguous blocks. Each of the C(s, s/2) splits takes half
     the blocks as in-sample and the rest as out-of-sample. In each, the trial best in sample
@@ -111,7 +111,7 @@ def pbo(
 
 @dataclass(frozen=True)
 class Profile:
-    """A parameter grid's sensitivity profile (Pardo 2008), with no null behind it.
+    """A parameter grid's sensitivity profile (Pardo, 2008), with no null behind it.
 
     Attributes:
         beats: The share of parameter sets whose metric beats the baseline.
