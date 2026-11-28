@@ -173,7 +173,7 @@ def graph_command(name: str, root: Path, as_of: str | None) -> None:
     """
     from datetime import UTC, datetime
 
-    from open_familyoffice.graphs import GRAPHS, save
+    from open_familyoffice.graphs import GRAPHS, compare, save
     from open_familyoffice.store import Store
 
     graph = GRAPHS.get(name)
@@ -188,3 +188,7 @@ def graph_command(name: str, root: Path, as_of: str | None) -> None:
                f"{usable} usable, {len(built.skipped)} pairs skipped")  # fmt: skip
     for line in built.skipped:
         click.echo(f"  skipped {line}")
+    c = compare(*([e for e in built.edges if e.method == m] for m in ("granger", "pcmci")))
+    click.echo(f"granger and pcmci: {len(c.both)} pairs found by both ({len(c.same_sign)} with "
+               f"the same sign, {len(c.same_lag)} the same lag), {len(c.only_first)} by granger "
+               f"alone, {len(c.only_second)} by pcmci alone")  # fmt: skip

@@ -22,7 +22,7 @@ from itertools import combinations
 
 from open_familyoffice.actions import basis
 from open_familyoffice.fetchers import BACKFILL
-from open_familyoffice.graph import Edge, granger_edges
+from open_familyoffice.graph import Edge, NoSpread, granger_edges, pcmci_edges
 from open_familyoffice.haircut import bh
 from open_familyoffice.store import KNOWN, Store, known_times
 from open_familyoffice.trials import Ledger, Value
@@ -260,22 +260,30 @@ class Built:
     skipped: list[str]
 
 
-def build(store: Store, graph: Graph, as_of: datetime) -> Built:
-    """Test every pair of a graph's members, as known at ``as_of``.
+def build(store: Store, graph: Graph, as_of: datetime, method: str = "granger") -> Built:
+    """Test every pair of a graph's members, as known at ``as_of``, with one method.
 
-    Each pair is read at the slower of its frequencies, on the dates where both members
-    have a change. Its edges in both directions come from :func:`graph.granger_edges`.
-    Then q is Benjamini–Hochberg across every edge of the graph, so the search is the
-    whole graph.
+    Each pair is read at the slower of its frequencies. For "granger", its edges in both
+    directions come from :func:`graph.granger_edges`, on the dates where both members have
+    a change. For "pcmci", one :func:`graph.pcmci_edges` run per frequency tests every
+    member that can be read at it. So each link is conditioned on the others (#428). A
+    pair's edges come from the run at its frequency. Then q is Benjamini–Hochberg across
+    every edge of the graph, so the search is the whole graph, for that method.
 
     Args:
         store: The store.
         graph: The graph.
         as_of: The time of the build, with a time zone.
+        method: "granger" or "pcmci".
 
     Returns:
         The edges, and the pairs skipped.
+
+    Raises:
+        ValueError: The method is neither.
     """
+    if method not in BUILDERS:
+        raise ValueError(f"method {method!r} is not one of {', '.join(BUILDERS)}")
     found = {m.key: events(store, m, as_of) for m in graph.members}
     starts = [found[m.key][0][0] for m in graph.members if found[m.key]]
     if not starts:
@@ -287,11 +295,33 @@ def build(store: Store, graph: Graph, as_of: datetime) -> Built:
     moved = {(m.key, f): changes(found[m.key], dates[f], m.transform)
              for m in graph.members for f in FREQUENCIES
              if FREQUENCIES.index(f) <= FREQUENCIES.index(m.frequency)}  # fmt: skip
+    edges, skipped = BUILDERS[method](graph, dates, moved)
+    qs = bh([e.p for e in edges]) if edges else []
+    pairs = zip(edges, qs, strict=True)  # pragma: no mutate, equivalent: bh keeps the length
+    return Built([replace(e, q=q) for e, q in pairs], skipped)
+
+
+Moved = dict[tuple[str, str], list[float | None]]  # each member's changes, by (key, frequency)
+
+
+def _granger(graph: Graph, dates: dict[str, list[date]],
+             moved: Moved) -> tuple[list[Edge], list[str]]:  # fmt: skip
+    """Each pair's Granger edges, on the dates where both members have a change.
+
+    Args:
+        graph: The graph.
+        dates: Each frequency's grid.
+        moved: Each member's changes at each frequency it can be read at.
+
+    Returns:
+        The edges, and the pairs skipped.
+    """
     edges, skipped = [], []
     for a, b in combinations(graph.members, 2):
         f = _slower(a.frequency, b.frequency)
+        # changes() gives one value for each date of the grid, so the zip's lengths agree.
         both = [(d, x, y) for d, x, y in zip(dates[f], moved[a.key, f], moved[b.key, f],
-                                             strict=True)
+                                             strict=True)  # pragma: no mutate, equivalent
                 if x is not None and y is not None]  # fmt: skip
         try:
             edges += granger_edges({a.key: [x for _, x, _ in both],
@@ -299,15 +329,52 @@ def build(store: Store, graph: Graph, as_of: datetime) -> Built:
                                    [d.isoformat() for d, _, _ in both], f)  # fmt: skip
         except ValueError as e:  # too few dates, or a series with no spread gives no p-value
             skipped.append(f"{a.key} -> {b.key}: {e}")
-    qs = bh([e.p for e in edges]) if edges else []
-    pairs = zip(edges, qs, strict=True)  # pragma: no mutate, equivalent: bh keeps the length
-    return Built([replace(e, q=q) for e, q in pairs], skipped)
+    return edges, skipped
+
+
+def _pcmci(graph: Graph, dates: dict[str, list[date]],
+           moved: Moved) -> tuple[list[Edge], list[str]]:  # fmt: skip
+    """Each pair's PCMCI edges, from one run at the pair's frequency over every member read at it.
+
+    A member with no spread in the fit is left out of the run, and its pairs are skipped.
+
+    Args:
+        graph: The graph.
+        dates: Each frequency's grid.
+        moved: Each member's changes at each frequency it can be read at.
+
+    Returns:
+        The edges, and the pairs skipped.
+    """
+    edges, skipped = [], []
+    for f in FREQUENCIES:
+        pairs = [(a.key, b.key) for a, b in combinations(graph.members, 2)
+                 if _slower(a.frequency, b.frequency) == f]  # fmt: skip
+        series = {m.key: moved[m.key, f] for m in graph.members if (m.key, f) in moved}
+        while pairs:
+            wanted = {p for a, b in pairs for p in ((a, b), (b, a))}
+            try:
+                edges += pcmci_edges(series, [d.isoformat() for d in dates[f]], f, wanted)
+                break
+            except NoSpread as e:  # leave the member out, and run again on the rest
+                skipped += [f"{a} -> {b}: {e}" for a, b in pairs if e.name in (a, b)]
+                pairs = [(a, b) for a, b in pairs if e.name not in (a, b)]
+                del series[e.name]
+            except ValueError as e:  # too few dates, or fewer than two members left
+                skipped += [f"{a} -> {b}: {e}" for a, b in pairs]
+                break
+    return edges, skipped
+
+
+BUILDERS = {"granger": _granger, "pcmci": _pcmci}  # how build tests a graph, by method
 
 
 def save(store: Store, graph: Graph, as_of: datetime, agent: str = "") -> Built:
-    """Build a graph, count its search in the trial ledger, and keep it in the store.
+    """Build a graph with each method, count its search in the trial ledger, and keep it.
 
-    Each edge is one trial (#7): one ordered pair at one lag, in the family "graph-<name>".
+    The version kept has every method's edges, each method's q over its own search (#428).
+    Each edge is one trial (#7): one method, ordered pair and lag, in the family
+    "graph-<name>".
 
     Args:
         store: The store.
@@ -316,12 +383,71 @@ def save(store: Store, graph: Graph, as_of: datetime, agent: str = "") -> Built:
         agent: Who built it.
 
     Returns:
-        The built graph.
+        The built graph: each method's edges, in the order of :data:`BUILDERS`, and each
+        skipped pair after its method's name, such as "pcmci: a -> b: why".
     """
-    built = build(store, graph, as_of)
+    runs = [build(store, graph, as_of, method) for method in BUILDERS]
+    named = zip(BUILDERS, runs, strict=True)  # pragma: no mutate, equivalent: one run a method
+    built = Built([e for r in runs for e in r.edges],
+                  [f"{m}: {s}" for m, r in named for s in r.skipped])  # fmt: skip
     choices: list[dict[str, Value]] = [
         {"method": e.method, "source": e.source, "target": e.target, "lag": e.lag,
          "frequency": e.frequency} for e in built.edges]  # fmt: skip
     Ledger(store.root).add_all(f"graph-{graph.name}", choices, as_of, agent=agent)
     store.save_graph(graph.name, as_of, built.edges)
     return built
+
+
+@dataclass(frozen=True)
+class Comparison:
+    """How two methods' usable edges agree, pair by pair (#428).
+
+    Attributes:
+        both: The (source, target) pairs that both methods find.
+        only_first: The pairs only the first method finds.
+        only_second: The pairs only the second method finds.
+        same_sign: Of ``both``, the pairs whose strongest edges have the same sign.
+        same_lag: Of ``both``, the pairs whose strongest edges have the same lag.
+    """
+
+    both: list[tuple[str, str]]
+    only_first: list[tuple[str, str]]
+    only_second: list[tuple[str, str]]
+    same_sign: list[tuple[str, str]]
+    same_lag: list[tuple[str, str]]
+
+
+def _strongest(edges: Sequence[Edge]) -> dict[tuple[str, str], Edge]:
+    """Each pair's usable edge with the lowest p-value.
+
+    Args:
+        edges: One method's edges.
+
+    Returns:
+        The edge of each pair that has a usable one.
+    """
+    best: dict[tuple[str, str], Edge] = {}
+    for e in edges:
+        if e.usable and ((e.source, e.target) not in best or e.p < best[e.source, e.target].p):
+            best[e.source, e.target] = e
+    return best
+
+
+def compare(first: Sequence[Edge], second: Sequence[Edge]) -> Comparison:
+    """Which pairs two methods find, such as Granger and PCMCI, and whether they agree.
+
+    A pair is found when it has a usable edge (:attr:`graph.Edge.usable`) at any lag. Where both
+    find it, their strongest edges, by p-value, are compared for sign and lag.
+
+    Args:
+        first: One method's edges.
+        second: The other's.
+
+    Returns:
+        The comparison, each list sorted.
+    """
+    a, b = _strongest(first), _strongest(second)
+    both = sorted(set(a) & set(b))
+    return Comparison(both, sorted(set(a) - set(b)), sorted(set(b) - set(a)),
+                      [k for k in both if a[k].sign == b[k].sign],
+                      [k for k in both if a[k].lag == b[k].lag])  # fmt: skip

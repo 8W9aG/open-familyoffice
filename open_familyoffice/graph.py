@@ -20,12 +20,16 @@ value only from the day after its release.
 
 from __future__ import annotations
 
-from collections.abc import Mapping, Sequence
+from collections.abc import Collection, Mapping, Sequence
 from dataclasses import asdict, dataclass
 from typing import Any
 
 import numpy as np
+from scipy.stats import norm
 from statsmodels.regression.linear_model import OLS
+from tigramite.data_processing import DataFrame
+from tigramite.independence_tests.parcorr import ParCorr
+from tigramite.pcmci import PCMCI
 
 from open_familyoffice.haircut import bh
 
@@ -41,6 +45,9 @@ FDR = 0.10  # the false discovery rate at which an edge's q-value makes it a dis
 LAGS = 5  # the most lags that a search tests
 HOLDOUT = 0.2  # the share of the times, at the end, that the out-of-sample check keeps back
 PERIODS = 3  # the separate periods of the rest, in each of which the sign must hold
+PC_ALPHA = 0.05  # PCMCI's level for keeping a parent in its first step, Tigramite's default
+LEVEL = 0.9  # the confidence level of the interval that a PCMCI edge's error is read from
+MISSING = 1e30  # Tigramite's mark for a missing value: no change in the data comes near it
 # statsmodels' name for HAC errors. It reads the name without regard to case.
 HAC = "HAC"  # pragma: no mutate
 
@@ -176,6 +183,38 @@ def _sign(cause: np.ndarray, effect: np.ndarray, lag: int) -> int:
     return _sign_of(_fit(cause, effect, lag)[0])
 
 
+def _split(series: Mapping[str, Sequence[Any]], times: Sequence[str], lags: int,
+           holdout: float, periods: int) -> tuple[int, int]:  # fmt: skip
+    """Check the series, and split their times into the fit, its periods and the holdout.
+
+    Args:
+        series: Each series' values, on the same times.
+        times: The times.
+        lags: The most lags to test.
+        holdout: The share of the times, at the end, kept back.
+        periods: The separate periods of the rest.
+
+    Returns:
+        The first held-out index, and the length of each period.
+
+    Raises:
+        ValueError: There are fewer than two series, or a series and the times differ in
+            length. Or a period is too short for the lags.
+    """
+    if len(series) < 2:
+        raise ValueError("a graph needs at least two series")
+    for name, values in series.items():
+        if len(values) != len(times):
+            raise ValueError(f"{name} has {len(values)} values and there are {len(times)} times")
+    cut = len(times) - round(len(times) * holdout)
+    step = cut // periods
+    # A fit on a period needs more rows, its times less the lag, than its 1 + 2·lag coefficients.
+    if min(step, len(times) - cut) <= 3 * lags + 1:
+        raise ValueError(f"each period has {min(step, len(times) - cut)} times, too few for "
+                         f"{lags} lags")  # fmt: skip
+    return cut, step
+
+
 def granger_edges(series: Mapping[str, Sequence[float]], times: Sequence[str],
                   frequency: str, lags: int = LAGS, holdout: float = HOLDOUT,
                   periods: int = PERIODS) -> list[Edge]:  # fmt: skip
@@ -196,22 +235,9 @@ def granger_edges(series: Mapping[str, Sequence[float]], times: Sequence[str],
 
     Returns:
         One edge per ordered pair and lag, in the order of the series and then the lags.
-
-    Raises:
-        ValueError: There are fewer than two series, or a series and the times differ in
-            length. Or a period is too short for the lags.
+        :func:`_split` raises ValueError for too few series, uneven lengths or short periods.
     """
-    if len(series) < 2:
-        raise ValueError("a graph needs at least two series")
-    for name, values in series.items():
-        if len(values) != len(times):
-            raise ValueError(f"{name} has {len(values)} values and there are {len(times)} times")
-    cut = len(times) - round(len(times) * holdout)
-    step = cut // periods
-    # A fit on a period needs more rows, its times less the lag, than its 1 + 2·lag coefficients.
-    if min(step, len(times) - cut) <= 3 * lags + 1:
-        raise ValueError(f"each period has {min(step, len(times) - cut)} times, too few for "
-                         f"{lags} lags")  # fmt: skip
+    cut, step = _split(series, times, lags, holdout, periods)
     data = {name: np.asarray(values) for name, values in series.items()}
     found = []
     for source, cause in data.items():
@@ -231,3 +257,165 @@ def granger_edges(series: Mapping[str, Sequence[float]], times: Sequence[str],
     return [Edge(s, t, "granger", lag, sign, size, error, p, q, frequency, times[0],
                  times[cut - 1], stable, held)
             for (s, t, lag, sign, size, error, p, stable, held), q in pairs]  # fmt: skip
+
+
+def _mci(data: np.ndarray, names: Sequence[str], lags: int,
+         parents: dict[int, list[tuple[int, int]]] | None = None,
+         alpha: float = PC_ALPHA) -> tuple[dict[str, np.ndarray], dict[int, Any]]:  # fmt: skip
+    """PCMCI with ParCorr on one stretch of the data, from lag 1 to ``lags``.
+
+    Args:
+        data: The values, one column per series, with :data:`MISSING` for a missing value.
+        names: The series' names, in the columns' order.
+        lags: The most lags to test.
+        parents: Each series' parents to condition on. None finds them first (PC1).
+        alpha: PC1's level for keeping a parent.
+
+    Returns:
+        Tigramite's results (``val_matrix``, ``p_matrix`` and ``conf_matrix``, each indexed
+        [source, target, lag]), and the parents used.
+    """
+    frame = DataFrame(data, var_names=list(names), missing_flag=MISSING)
+    test = ParCorr(significance="analytic", confidence="analytic", conf_lev=LEVEL)
+    run = PCMCI(dataframe=frame, cond_ind_test=test, verbosity=0)
+    if parents is None:
+        parents = run.run_pc_stable(tau_min=1, tau_max=lags, pc_alpha=alpha)
+    return run.run_mci(tau_min=1, tau_max=lags, parents=parents), parents
+
+
+class NoSpread(ValueError):
+    """A series with fewer than two distinct values in the fit, which PCMCI can't test."""
+
+    def __init__(self, name: str) -> None:
+        """Name the series.
+
+        Args:
+            name: The series.
+        """
+        super().__init__(f"{name} has no spread")
+        self.name = name
+
+
+def _spread(column: np.ndarray) -> bool:
+    """Whether a column has two or more distinct values that aren't missing.
+
+    Args:
+        column: The values, with :data:`MISSING` for a missing one.
+
+    Returns:
+        True when it has.
+    """
+    return len(set(column[column != MISSING].tolist())) >= 2
+
+
+def _stretch(data: np.ndarray, names: Sequence[str], lags: int,
+             parents: dict[int, list[tuple[int, int]]]) -> np.ndarray:  # fmt: skip
+    """The MCI partial correlations on one stretch, given the parents found on the fit.
+
+    A series with no spread in the stretch is left out, with its parents, so its links are
+    NaN. So is every link when fewer than two series remain, or when Tigramite finds no
+    sample that all the series of a test share.
+
+    Args:
+        data: The stretch's values, one column per series.
+        names: The series' names.
+        lags: The most lags.
+        parents: Each series' parents on the fit, by column.
+
+    Returns:
+        The partial correlations, indexed [source, target, lag], NaN where untested.
+    """
+    out = np.full((len(names), len(names), lags + 1), np.nan)
+    keep = [i for i in range(len(names)) if _spread(data[:, i])]
+    if len(keep) < 2:
+        return out
+    at = {old: new for new, old in enumerate(keep)}
+    kept = {at[i]: [(at[j], lag) for j, lag in parents[i] if j in at] for i in keep}
+    try:
+        val = _mci(data[:, keep], [names[i] for i in keep], lags, kept)[0]["val_matrix"]
+    except ValueError:  # Tigramite: no valid samples, when the series share no dates here
+        return out
+    for a, i in enumerate(keep):
+        for b, j in enumerate(keep):
+            out[i, j] = val[a, b]
+    return out
+
+
+def _agrees(value: float, sign: int) -> bool:
+    """Whether a stretch's partial correlation has the fit's sign. NaN never agrees.
+
+    Args:
+        value: The stretch's value, or NaN when the link wasn't tested there.
+        sign: The fit's sign.
+
+    Returns:
+        True when it was tested and has the same sign.
+    """
+    return not np.isnan(value) and _sign_of(value) == sign
+
+
+def pcmci_edges(series: Mapping[str, Sequence[float | None]], times: Sequence[str],
+                frequency: str, pairs: Collection[tuple[str, str]] | None = None,
+                lags: int = LAGS, holdout: float = HOLDOUT, periods: int = PERIODS,
+                alpha: float = PC_ALPHA) -> list[Edge]:  # fmt: skip
+    """Test every link with PCMCI and ParCorr, on all the series at once (#428).
+
+    Each link from a source to a target at a lag is tested given both ends' parents. PC1
+    finds the parents among every series' lags (Runge et al., 2019, ``docs/literature/pcmci.md``).
+    So a link that another series explains, such as X → Z through Y, isn't found. The fit
+    uses all but the last ``holdout`` of the times. A value of None is missing, and only the
+    tests that use that series drop its date. Given the same parents, the edge is ``stable``
+    when the partial correlation has the same sign in each of ``periods`` equal parts. It is
+    ``held`` when it has that sign on the held-out end. q is Benjamini–Hochberg across every
+    edge returned.
+
+    Args:
+        series: Each series' values, stationary and point-in-time, on the same times, with
+            None where a series has no value.
+        times: The times, ISO 8601, in order.
+        frequency: Their frequency, such as "monthly".
+        pairs: The (source, target) pairs to return. None returns every ordered pair.
+        lags: The most lags to test.
+        holdout: The share of the times, at the end, kept back.
+        periods: The separate periods of the rest.
+        alpha: PC1's level for keeping a parent.
+
+    Returns:
+        One edge per pair and lag, in the order of the series and then the lags. Its size is
+        the partial correlation, and its error is read from the interval at :data:`LEVEL`.
+
+        :func:`_split` raises ValueError for too few series, uneven lengths or short periods.
+
+    Raises:
+        NoSpread: A series has fewer than two distinct values in the fit.
+    """
+    cut, step = _split(series, times, lags, holdout, periods)
+    names = list(series)
+    data = np.array([[MISSING if v is None else v for v in series[n]] for n in names]).T
+    for i, name in enumerate(names):
+        if not _spread(data[:cut, i]):
+            raise NoSpread(name)
+    fit, parents = _mci(data[:cut], names, lags, alpha=alpha)
+    parts = [_stretch(data[i * step : (i + 1) * step], names, lags, parents)
+             for i in range(periods)]  # fmt: skip
+    after = _stretch(data[cut:], names, lags, parents)
+    z = float(norm.ppf(0.5 + LEVEL / 2))
+    found = []
+    for i, source in enumerate(names):
+        for j, target in enumerate(names):
+            if i == j or (pairs is not None and (source, target) not in pairs):
+                continue
+            for lag in range(1, lags + 1):
+                size = float(fit["val_matrix"][i, j, lag])
+                low, high = fit["conf_matrix"][i, j, lag]
+                sign = _sign_of(size)
+                stable = all(_agrees(float(v[i, j, lag]), sign) for v in parts)
+                held = _agrees(float(after[i, j, lag]), sign)
+                found.append((source, target, lag, sign, size, float(high - low) / (2 * z),
+                              float(fit["p_matrix"][i, j, lag]), stable, held))  # fmt: skip
+    qs = bh([f[6] for f in found]) if found else []
+    # bh gives one q per p, so a mutant of strict is equivalent.
+    pairs_q = zip(found, qs, strict=True)  # pragma: no mutate
+    return [Edge(s, t, "pcmci", lag, sign, size, error, p, q, frequency, times[0],
+                 times[cut - 1], stable, held)
+            for (s, t, lag, sign, size, error, p, stable, held), q in pairs_q]  # fmt: skip
