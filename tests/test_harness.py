@@ -549,6 +549,11 @@ def test_inverse_volatility_starts_equal_and_shares_among_flat_tickers():
                    "B": [_line(d, {"Close": c}) for d, c in enumerate([10.0, 11.0, 10.0, 12.0])]},
                   AT)  # fmt: skip
     assert inverse_volatility(["A", "B"], flat, 60)(flat.times[3], {}) == {"A": 1.0}
+    two = market({"A": [_line(d, {"Close": 100.0}) for d in range(4)],
+                  "B": [_line(d, {"Close": 50.0}) for d in range(4)],
+                  "C": [_line(d, {"Close": c}) for d, c in enumerate([10.0, 11.0, 10.0, 12.0])]},
+                 AT)  # fmt: skip
+    assert inverse_volatility(["A", "B", "C"], two, 60)(two.times[3], {}) == {"A": 0.5, "B": 0.5}
 
 
 def test_inverse_volatility_reads_only_its_window():
