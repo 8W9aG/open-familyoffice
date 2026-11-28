@@ -19,6 +19,7 @@ from collections.abc import Mapping
 from dataclasses import replace
 from datetime import datetime
 
+from open_familyoffice import cash
 from open_familyoffice.actions import basis
 from open_familyoffice.evaluation import Estimate, Evaluation
 from open_familyoffice.fetchers import BACKFILL
@@ -147,7 +148,11 @@ def evaluate_portfolio(registry: Registry, records: Records, portfolio: Portfoli
     delays = {t: BACKFILL.get(src.dataset) for t, src in firsts.items()}
     m = market({t: records[src] for t, src in firsts.items()}, at, delays)
     money = {t: registry.tickers[t].currency for t in tickers}
-    m = replace(m, dividends=net_dividends(m.dividends, money, settings.regime))
+    m = replace(
+        m,
+        dividends=net_dividends(m.dividends, money, settings.regime),
+        cash=cash.bill_returns(records.get(cash.RISK_FREE, ()), m.times),
+    )
     model, capital, feed = settings.venue, settings.capital, settings.feed
     run = simulate(m, combined(registry, portfolio, records, targets_of, feed), model, capital)
     benchmarks = benchmark_runs(m, tickers, model, capital)

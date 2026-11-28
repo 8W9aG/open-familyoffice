@@ -209,8 +209,9 @@ def test_a_planted_pattern_is_found():
     e = evaluate(reg, {Source("prices", "AAA"): lines}, s, swing, AT, Settings(FREE))
     assert e.verdict in ("candidate", "paper trade")
     assert e.metrics["dsr"].value > 0.95
-    assert not e.checks[4].passed  # the tax is out of scope
-    assert e.checks[4].reason == (
+    assert e.metrics["min track record"].value > 0  # its Sharpe ratio is positive
+    assert not e.checks[5].passed  # the tax is out of scope
+    assert e.checks[5].reason == (
         "it holds short positions, which the tax rules here don't cover: before tax"
     )
 

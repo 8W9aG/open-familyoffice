@@ -1,0 +1,92 @@
+"""The risk-free rate: what idle cash earns in a backtest, and the Sharpe ratio over it (#461).
+
+The rate is FRED's three-month Treasury bill rate (:data:`RISK_FREE`, DTB3). Each period
+reads the rate known at its start, by the store's rule (:func:`store.public`). In
+:func:`harness.simulate`, a share of capital not in any ticker earns it. So a strategy that
+is often out of the market is not understated. The record reports the Sharpe ratio on
+returns less the bill return, beside the raw one. The verdict still judges raw returns. A
+change there is the maintainer's decision, with a ``PROTOCOL_VERSION`` bump.
+"""
+
+from __future__ import annotations
+
+from collections.abc import Sequence
+from datetime import datetime
+from itertools import pairwise
+from typing import Any
+
+from open_familyoffice.evaluation import Check, Estimate
+from open_familyoffice.metrics import sharpe
+from open_familyoffice.store import public
+from open_familyoffice.units import Source
+
+RISK_FREE = Source("fred", "DTB3")  # the three-month bill rate, in percent a year
+BASIS = 360  # DTB3 is on a discount basis: a year of 360 days
+TOLERANCE = 1e-12  # excess returns closer than this a period are equal: float error only
+
+
+def bill_returns(
+    records: Sequence[dict[str, Any]], times: Sequence[datetime]
+) -> dict[datetime, float]:
+    """Each period's bill return, at the rate known at its start, keyed by its end.
+
+    A period of d days earns rate / 100 × d / 360. Before the first rate is known, a period
+    earns nothing. The series is swept once, in order of when each line became public, so a
+    revision counts only from then.
+
+    Args:
+        records: DTB3's stored lines (``Store.records``), or none.
+        times: The run's times, in order.
+
+    Returns:
+        The return of each period that has a known rate, by the period's end.
+    """
+    lines = sorted(((public(r), r) for r in records if "value" in r["values"]), key=lambda p: p[0])
+    latest: dict[datetime, float] = {}
+    top: datetime | None = None  # the latest date of any public line
+    returns, i = {}, 0
+    for start, end in pairwise(times):
+        while i < len(lines) and lines[i][0] <= start.timestamp():
+            time = datetime.fromisoformat(lines[i][1]["time"])
+            latest[time] = lines[i][1]["values"]["value"]
+            top = time if top is None or time > top else top
+            i += 1
+        newest = top
+        if top is not None and top > start:  # a value public before its own date
+            newest = max((t for t in latest if t <= start), default=None)
+        if newest is not None:
+            days = (end - start).total_seconds() / 86_400
+            returns[end] = latest[newest] / 100 * days / BASIS
+    return returns
+
+
+def excess_sharpe(returns: Sequence[float], bills: Sequence[float]) -> Estimate:
+    """The Sharpe ratio of the returns less each period's bill return.
+
+    Args:
+        returns: The run's returns.
+        bills: The bill return of each period, on the same times, or none for a run that
+            earned nothing on cash.
+
+    Returns:
+        The estimate, 0 when the excess returns are all equal within :data:`TOLERANCE`.
+        With fewer than 2 returns, ``metrics.sharpe`` raises ValueError.
+    """
+    excess = [r - b for r, b in zip(returns, bills or [0.0] * len(returns), strict=True)]
+    if len(excess) >= 2 and max(excess) - min(excess) < TOLERANCE:
+        return Estimate(0.0)
+    return sharpe(excess)
+
+
+def check(bills: Sequence[float]) -> Check:
+    """Whether idle cash earned the bill rate. It doesn't change the verdict.
+
+    Args:
+        bills: The run's bill returns (``Run.bills``), none when no rate was known.
+
+    Returns:
+        The check: passed when some period had a known rate, even a rate of 0.
+    """
+    return Check("risk-free rate", bool(bills), "a warning that doesn't change the verdict (#461): "
+                 + ("idle cash earns FRED's three-month bill rate (DTB3)" if bills
+                    else "idle cash earns nothing, because DTB3 isn't in the store"))  # fmt: skip

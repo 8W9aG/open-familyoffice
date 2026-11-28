@@ -20,7 +20,7 @@ from labinacan.figures.svg import Figure, Panel
 
 from open_familyoffice.costs import CostModel
 from open_familyoffice.evaluation import Estimate, Evaluation
-from open_familyoffice.harness import CAPITAL, buy_and_hold, paper_market, simulate
+from open_familyoffice.harness import CAPITAL, Market, Policy, buy_and_hold, simulate
 from open_familyoffice.metrics import (
     cvar,
     max_drawdown,
@@ -224,6 +224,38 @@ def backtest(record: Evaluation | None) -> Part | None:
     extra = [(f"Record: {name}", _estimate(record.metrics[name]))
              for name in RECORD_METRICS if name in record.metrics]  # fmt: skip
     return part("The backtest, net of costs", record.series, extra)
+
+
+def paper_market(ledger: Sequence[dict[str, Any]]) -> tuple[Market, Policy] | None:
+    """A paper ledger's prices as a market, and its targets as a policy to replay (#236).
+
+    The paper record then goes through the same :func:`simulate` as the backtest, so the
+    two differ only by what the strategy did.
+
+    Args:
+        ledger: The unit's ledger lines (``Store.ledger``): ``{"at", "targets", "prices"}``.
+
+    Returns:
+        The market and the policy, or None with fewer than 2 actions.
+
+    Raises:
+        ValueError: An action has a target with no price.
+    """
+    if len(ledger) < 2:
+        return None
+    times = [datetime.fromisoformat(line["at"]) for line in ledger]
+    tickers = sorted({t for line in ledger for t in line["targets"]})
+    closes: dict[str, dict[datetime, float]] = {t: {} for t in tickers}
+    targets = {}
+    for time, line in zip(times, ledger, strict=True):
+        missing = sorted(set(tickers) - set(line["prices"]))
+        if missing:
+            raise ValueError(f"the action at {line['at']} has no price for {', '.join(missing)}")
+        for ticker in tickers:
+            closes[ticker][time] = line["prices"][ticker]
+        targets[time] = line["targets"]
+    m = Market(times, closes, {t: {} for t in tickers}, {t: {} for t in tickers})
+    return m, lambda now, _drifted: dict(targets[now])
 
 
 def paper(ledger: Sequence[dict[str, Any]], model: CostModel) -> Part | None:

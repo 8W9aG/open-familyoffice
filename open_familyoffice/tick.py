@@ -5,7 +5,8 @@ tick does this, in order:
 
 1. **Plan.** A prelive or live strategy needs its tickers' sources and
    its other series, at its horizon. A series that several strategies need is pulled at the
-   finest of their horizons.
+   finest of their horizons. While any strategy is active, and the registry has FRED, the
+   bill rate that idle cash earns (:data:`cash.RISK_FREE`) is pulled daily (#461).
 2. **Pull.** A series is due once in each period of its horizon (:mod:`schedule`). The tick
    pulls each due series, records each value that is new or revised (:class:`store.Store`),
    and logs the pull. A pull that fails is logged, and the tick goes on.
@@ -28,6 +29,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 
 from open_familyoffice import strategies as code
+from open_familyoffice.cash import RISK_FREE
 from open_familyoffice.fetchers import FETCHERS, Fetcher, FetchSkipped
 from open_familyoffice.graphs import GRAPHS, HORIZON, Graph
 from open_familyoffice.portfolios import weight as holding_weight
@@ -66,6 +68,8 @@ def needs(registry: Registry, graphs: Iterable[Graph] | None = None) -> dict[Sou
         sources = [registry.tickers[t].sources for t in s.tickers]
         for source in [*(x for group in sources for x in group), *s.datasets]:
             wanted.setdefault(source, []).append(s.horizon)
+        if RISK_FREE.dataset in registry.datasets:  # what its idle cash earns (#461)
+            wanted.setdefault(RISK_FREE, []).append("daily")
     for g in GRAPHS.values() if graphs is None else graphs:
         for member in g.members:
             wanted.setdefault(member.source, []).append(HORIZON)
