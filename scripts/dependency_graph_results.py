@@ -28,7 +28,11 @@ VERSIONS = {
     "2026-11-28T20:42:17.450740+00:00": ("release date", 447),
     "2026-11-28T20:55:10.923656+00:00": ("release date, close on its own day", 447),
     "2026-11-28T21:17:36.402485+00:00": ("observation date", 376),
+    "2026-11-28T22:32:41.639535+00:00": ("observation date, PCMCI on shared dates", 141),
 }
+# The members that the last version's joint PCMCI runs left out, for less than
+# graphs.MIN_YEARS of history, from the build's own output (#574).
+LEFT_OUT = ("fred/BAMLH0A0HYM2", "yahoo-finance/BITO", "yahoo-finance/ETH-USD")
 # The pairs whose lag-1 Granger edge showed a timing artefact in one version.
 ARTEFACTS = (
     ("fred/VIXCLS", "yahoo-finance/QQQ"),
@@ -62,8 +66,22 @@ def pairs(edges: list[Edge]) -> set[tuple[str, str]]:
     return {(e.source, e.target) for e in edges if e.usable}
 
 
+def kinds(usable: set[tuple[str, str]]) -> dict[str, int]:
+    """How many usable pairs run between each two datasets.
+
+    Args:
+        usable: The usable (source, target) pairs.
+
+    Returns:
+        The count for each kind, such as "fred -> yahoo-finance".
+    """
+    return dict(Counter(f"{s.split('/')[0]} -> {t.split('/')[0]}" for s, t in sorted(usable)))
+
+
 def version(as_of: str, edges: list[Edge]) -> dict:
     """One version's counts: tests, discoveries, the checks they pass, and usable pairs.
+
+    The counts span both methods. The usable pairs are also given for Granger alone.
 
     Args:
         as_of: The version's time.
@@ -74,6 +92,7 @@ def version(as_of: str, edges: list[Edge]) -> dict:
     """
     found = [e for e in edges if e.q <= FDR]
     usable = pairs(edges)
+    granger = pairs([e for e in edges if e.method == "granger"])
     rule, skipped = VERSIONS[as_of]
     return {
         "experiment": "version", "as_of": as_of, "rule": rule, "skipped": skipped,
@@ -82,9 +101,14 @@ def version(as_of: str, edges: list[Edge]) -> dict:
                          for m in sorted({e.method for e in edges})},
         "discoveries": len(found), "stable": sum(e.stable for e in found),
         "held": sum(e.held for e in found), "usable_edges": sum(e.usable for e in edges),
-        "usable_pairs": len(usable),
-        "usable_kinds": dict(Counter(f"{s.split('/')[0]} -> {t.split('/')[0]}"
-                                     for s, t in sorted(usable))),
+        "usable_pairs": len(usable), "usable_kinds": kinds(usable),
+        "granger_usable_pairs": len(granger), "granger_usable_kinds": kinds(granger),
+        "by_method": {m: {"edges": sum(e.method == m for e in edges),
+                          "discoveries": sum(e.method == m for e in found),
+                          "stable": sum(e.method == m and e.stable for e in found),
+                          "held": sum(e.method == m and e.held for e in found),
+                          "usable_edges": sum(e.method == m and e.usable for e in edges)}
+                      for m in sorted({e.method for e in edges})},
     }  # fmt: skip
 
 
@@ -111,7 +135,8 @@ def artefacts(by_version: dict[str, list[Edge]]) -> list[dict]:
 def latest(edges: list[Edge]) -> list[dict]:
     """The last version's detail: frequencies, nodes, usable pairs and both methods.
 
-    Each usable pair is listed with its strongest edge, by p-value, strongest first.
+    The frequencies, nodes and pairs are Granger's. Each usable pair is listed with its
+    strongest edge, by p-value, strongest first. Then :func:`both_methods`.
 
     Args:
         edges: The last version's edges.
@@ -125,7 +150,8 @@ def latest(edges: list[Edge]) -> list[dict]:
         out.append({"experiment": "frequency", "frequency": f, "edges": len(at),
                     "usable_edges": sum(e.usable for e in at),
                     "usable_pairs": len(pairs(at))})  # fmt: skip
-    usable = pairs(edges)
+    granger = [e for e in edges if e.method == "granger"]
+    usable = pairs(granger)
     degree: dict[str, list[int]] = defaultdict(lambda: [0, 0])
     for s, t in usable:
         degree[s][0] += 1
@@ -135,7 +161,7 @@ def latest(edges: list[Edge]) -> list[dict]:
         out.append({"experiment": "node", "node": m.key, "frequency": m.frequency,
                     "out": out_degree, "in": in_degree})  # fmt: skip
     best: dict[tuple[str, str], Edge] = {}
-    for e in edges:
+    for e in granger:
         if e.usable and ((e.source, e.target) not in best or e.p < best[e.source, e.target].p):
             best[e.source, e.target] = e
     for e in sorted(best.values(), key=lambda e: (e.p, e.source, e.target)):
@@ -143,17 +169,33 @@ def latest(edges: list[Edge]) -> list[dict]:
                     "lag": e.lag, "sign": e.sign, "size": e.size, "error": e.error,
                     "p": e.p, "q": e.q, "frequency": e.frequency, "start": e.start,
                     "end": e.end})  # fmt: skip
-    granger = [e for e in edges if e.method == "granger"]
-    pcmci = [e for e in edges if e.method == "pcmci"]
+    return out + both_methods(granger, [e for e in edges if e.method == "pcmci"])
+
+
+def both_methods(granger: list[Edge], pcmci: list[Edge]) -> list[dict]:
+    """PCMCI's counts, and how its usable pairs compare with Granger's (#574).
+
+    Args:
+        granger: The last version's Granger edges.
+        pcmci: Its PCMCI edges.
+
+    Returns:
+        The PCMCI line and the comparison line.
+    """
+    out = []
     found = [e for e in pcmci if e.q <= FDR]
     out.append({"experiment": "pcmci", "edges": len(pcmci), "discoveries": len(found),
                 "stable": sum(e.stable for e in pcmci), "held": sum(e.held for e in pcmci),
                 "usable_edges": sum(e.usable for e in pcmci),
                 "start": min(e.start for e in pcmci),
-                "end": max(e.end for e in pcmci)})  # fmt: skip
+                "end": max(e.end for e in pcmci), "left_out": list(LEFT_OUT),
+                "usable_pairs": len(pairs(pcmci)),
+                "usable_kinds": kinds(pairs(pcmci))})  # fmt: skip
     c = compare(granger, pcmci)
     out.append({"experiment": "compare", "both": len(c.both), "only_granger": len(c.only_first),
-                "only_pcmci": len(c.only_second)})  # fmt: skip
+                "only_pcmci": len(c.only_second), "same_sign": len(c.same_sign),
+                "same_lag": len(c.same_lag),
+                "both_pairs": [f"{s} -> {t}" for s, t in c.both]})  # fmt: skip
     return out
 
 

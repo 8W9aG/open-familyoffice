@@ -216,18 +216,19 @@ def versions(lines: list[dict]) -> str:
     Returns:
         The SVG.
     """
-    rows = [c for c in lines if c["experiment"] == "version"]
+    # The builds that change the dating rule. The last one changes only PCMCI's sample.
+    rows = [c for c in lines if c["experiment"] == "version" and "PCMCI" not in c["rule"]]
     first, last = rows[0], rows[-1]
     fig = Figure(
-        [f"Reading by observation date cuts the usable pairs from {first['usable_pairs']} to "
-         f"{last['usable_pairs']}"],
+        [f"Reading by observation date cuts the usable pairs from "
+         f"{first['granger_usable_pairs']} to {last['granger_usable_pairs']}"],
         ["Usable pairs of each kind in the three versions of the graph, by the rule that dates",
          "each value: its release, its release with closes on their own day, or its observation"],
         "Bar chart, animated through three versions. For each kind of pair, the number of usable "
         "pairs when values are dated by release, by release with closes on their own day, and by "
         "observation.",
     )  # fmt: skip
-    top = max(max(r["usable_kinds"].values()) for r in rows)
+    top = max(max(r["granger_usable_kinds"].values()) for r in rows)
     panel = Panel(fig, (70, fig.body_top + 30, 640, 230), (-0.5, len(KINDS) - 0.5), (0, top * 1.15))
     panel.grid_y([0, 20, 40, 60, 80], 0)
     for i, (_kind, _cls, label) in enumerate(KINDS):
@@ -238,11 +239,11 @@ def versions(lines: list[dict]) -> str:
         styles.append(css)
         fig.marks.append(f'<g class="{cls}">')
         for i, (kind, colour, _label) in enumerate(KINDS):
-            value = row["usable_kinds"].get(kind, 0)
+            value = row["granger_usable_kinds"].get(kind, 0)
             fig.bar(panel.x(i) - 32, panel.y(0), 64, panel.y(value) - panel.y(0), f"f{colour}")
             fig.text(panel.x(i), panel.y(value) - 6, str(value), "head", "middle")
         fig.text(panel.left + 8, panel.top - 10, f"dated by {row['rule']}: "
-                 f"{row['usable_pairs']} usable pairs", "head")  # fmt: skip
+                 f"{row['granger_usable_pairs']} usable pairs", "head")  # fmt: skip
         fig.marks.append("</g>")
     fig.motion = "".join(styles)
     fig.bottom += 20
@@ -283,12 +284,46 @@ def hubs(lines: list[dict]) -> str:
     return fig.render()
 
 
+def methods(lines: list[dict]) -> str:
+    """Figure 4: the usable pairs that Granger and PCMCI find, alone and together.
+
+    Args:
+        lines: The dependency graph paper's results.
+
+    Returns:
+        The SVG.
+    """
+    c = next(x for x in lines if x["experiment"] == "compare")
+    bars = [("Granger only", c["only_granger"], "fc1"), ("both", c["both"], "fc3"),
+            ("PCMCI only", c["only_pcmci"], "fc2")]  # fmt: skip
+    fig = Figure(
+        [f"The two methods share {c['both']} usable pairs, and agree on the sign of all "
+         f"{c['same_sign']}"],
+        ["Usable ordered pairs that each method finds, on PCMCI's shared dates for its runs,",
+         f"and Granger's per-pair dates. Of the shared pairs, {c['same_lag']} also agree on lag"],
+        "Horizontal bar chart. The number of usable ordered pairs found by Granger only, by "
+        "both methods, and by PCMCI only.",
+    )  # fmt: skip
+    most = max(n for _, n, _ in bars)
+    panel = Panel(fig, (150, fig.body_top + 20, 540, 34 * len(bars)), (0, most * 1.1), (0, 1))
+    panel.grid_x([0, 50, 100, 150], 0)
+    for i, (label, n, cls) in enumerate(bars):
+        y = panel.top + 34 * i
+        fig.text(panel.left - 8, y + 18, label, "small", "end")
+        fig.bar(panel.left, y + 6, panel.x(n) - panel.left, 18, cls)
+        fig.text(panel.x(n) + 6, y + 19, str(n), "head")
+    panel.x_title("usable ordered pairs")
+    fig.bottom += 20
+    return fig.render()
+
+
 FIGURES: dict[Path, Callable[[list[dict]], str]] = {
     CALIBRATION / "media" / "null-rates.svg": null_rates,
     CALIBRATION / "media" / "power.svg": power,
     GRAPH / "media" / "network.svg": network,
     GRAPH / "media" / "versions.svg": versions,
     GRAPH / "media" / "hubs.svg": hubs,
+    GRAPH / "media" / "methods.svg": methods,
 }
 
 
