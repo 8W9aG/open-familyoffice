@@ -293,8 +293,6 @@ def market_conditions(run: Run, m: Market, records: Records, at: datetime,
     series = [_levels(records, source, at) for source in sources]
     rows = factor_rows(series, m.times)
     known = [i for i, row in enumerate(rows) if row is not None]
-    if len(known) <= conditions.FIRST:
-        return {}
     xs = [row for row in rows if row is not None]
     out: dict[str, Estimate] = {}
     for name, memory in MODELS:

@@ -177,7 +177,8 @@ def _maximise(fit: Fit, x: np.ndarray, gamma: np.ndarray, moves: np.ndarray | No
     if moves is None:
         return Fit(mass / mass.sum(), None, means, variances)
     rows = moves.sum(axis=1, keepdims=True)
-    before = cast("np.ndarray", fit.transitions)  # moves come only from the Markov model
+    # Moves come only from the Markov model, so it has transitions.
+    before = cast("np.ndarray", fit.transitions)  # pragma: no mutate, equivalent: a type hint
     transitions = np.where(rows > 0, moves / np.where(rows > 0, rows, 1.0), before)
     return Fit(gamma[0], transitions, means, variances)
 
@@ -219,7 +220,8 @@ def _sort(fit: Fit, scale: np.ndarray) -> Fit:
     Returns:
         The same model, with condition 0 the calmest.
     """
-    order = np.argsort((fit.variances / scale).sum(axis=1), kind="stable")
+    relative = (fit.variances / scale).sum(axis=1)
+    order = np.argsort(relative, kind="stable")  # pragma: no mutate, equivalent: only ties
     moves = None if fit.transitions is None else fit.transitions[np.ix_(order, order)]
     return Fit(fit.weights[order], moves, fit.means[order], fit.variances[order])
 
@@ -242,7 +244,7 @@ def fit(rows: Sequence[Sequence[float]], k: int, memory: bool, start: Fit | None
     """
     if k < 2:
         raise ValueError(f"k {k}: need at least 2 conditions")
-    x = np.asarray(rows, dtype=float)
+    x = np.asarray(rows, dtype=float)  # pragma: no mutate, equivalent: the arithmetic casts
     if len(x) < k:
         raise ValueError(f"{len(x)} period(s): {k} conditions need at least {k}")
     scale = np.maximum(x.var(axis=0), 1e-12)
