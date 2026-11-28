@@ -100,7 +100,7 @@ The statuses:
 | --- | --- | --- |
 | [The FRED API, and Reading FRED Point in Time](fred-api-point-in-time.md) (Federal Reserve Bank of St. Louis, read 2026) | used | The API returns today's vintage by default. Its real-time parameters give each value as known on a past date. The tick's fetcher reads the latest revision and dates it by period, which #295 fixes. |
 | [statsmodels: Econometric and Statistical Modeling with Python](statsmodels.md) (Seabold & Perktold, 2010) | planned | The standard Python econometrics library: HAC errors, unit roots, VAR and Granger tests, regime switching and diagnostics. It has no block bootstrap, DSR, PBO or StepM, so the evaluator keeps its own. #315 proposes it as an optional extra, with guards against its full-sample fits. |
-| [Alpha Vantage: a Market-Data API](alpha-vantage.md) (Alpha Vantage, read 2026) | not applicable | Raw prices, splits, dividends, listings and options history. Its terms count a public site as commercial use, the free key gives 100 days of bars, and its delisted list misses Lehman and Bear Stearns. Don't subscribe now. |
+| [Alpha Vantage: a Market-Data API](alpha-vantage.md) (Alpha Vantage, read 2026) | not applicable | Raw prices, splits, dividends, listings and options history. Its terms grant personal use only, which a public site likely exceeds, the free key gives 100 days of bars, and its delisted list misses Lehman and Bear Stearns. Don't subscribe now. |
 
 ## Causality and the dependency graph
 

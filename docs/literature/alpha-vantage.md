@@ -2,7 +2,7 @@
 
 **Citation.** Alpha Vantage Inc. *Alpha Vantage API* [documentation](https://www.alphavantage.co/documentation/), [premium plans](https://www.alphavantage.co/premium/) and [terms of service](https://www.alphavantage.co/terms_of_service/), read 2026. It is a commercial data vendor, with no paper. The terms are governed by Massachusetts law.
 
-**Status.** **Not applicable** for now. Don't subscribe. The terms count a public site that shows results from the data as commercial use, which needs a contract with sales. The free key gives only the last 100 days of daily bars. The list of delisted stocks misses large delistings, so it doesn't fix the survivorship bias that Yahoo leaves (#231).
+**Status.** **Not applicable** for now. Don't subscribe. The terms grant personal use only, for activities "private and individual in nature". A public site that shows results from the data likely goes beyond that, so it would need a written agreement. The free key gives only the last 100 days of daily bars. The list of delisted stocks misses large delistings, so it doesn't fix the survivorship bias that Yahoo leaves (#231).
 
 **Read.** Read on 2026-11-28 with `curl`, from the documentation page, the premium page and the terms PDF, as plain text. I read the sections on daily, adjusted and intraday prices, splits, dividends, earnings, listing status, historical options and economic indicators. I read one live reply: the documented example of `LISTING_STATUS`, the stocks delisted as of 2014-07-10, with the public `demo` key. The `demo` key refuses the other endpoints, and I didn't sign up for a free key. So I didn't see the fields that `SPLITS`, `DIVIDENDS`, `EARNINGS` or `HISTORICAL_OPTIONS` return.
 
@@ -31,7 +31,7 @@
 
 The premium page labels the annual prices "/month". Ten times the monthly price, with "2 months off", fits a price for the year.
 
-**The terms.** Section 2(a) grants use "for personal, non-commercial use". Use is "commercial" if any of four criteria apply. Criterion iii covers information from the platform used in "any type of commercial activity". It is one "that allows individuals or entities other than User to access information directly or indirectly". Criterion ii applies to use "on behalf of a corporation, firm, partnership, trust or any other association". The terms say nothing about storing data. Section 10 disclaims any warranty that the data are "free of defects, inaccuracies or errors".
+**The terms.** Section 2(a) grants use "for personal, non-commercial use". Use is "commercial" if any of four criteria apply. Criterion i applies to any purpose beyond "investment analysis, research, testing, monitoring, and any other activities that are private and individual in nature". Criterion iii covers information from the platform used in "any type of commercial activity". It is one "that allows individuals or entities other than User to access information directly or indirectly". Criterion ii applies to use "on behalf of a corporation, firm, partnership, trust or any other association". The terms say nothing about storing data. Section 10 disclaims any warranty that the data are "free of defects, inaccuracies or errors".
 
 ## Where the claims go beyond the evidence
 
@@ -47,7 +47,7 @@ The premium page labels the annual prices "/month". Ten times the monthly price,
 
 ## Use in this repo
 
-**The public site is commercial use.** The project shows its results to anyone on its site. Criterion iii covers information that others can reach "directly or indirectly", so a tearsheet built from these prices (#236) counts. A personal key is therefore not enough, whatever the plan. Any use needs a written agreement with `premium@alphavantage.co`, and the terms of that agreement would decide what the site may show.
+**The public site is likely commercial use.** The project shows its results to anyone on its site, which is not "private and individual" (criterion i). Criterion iii may apply too, since others reach the information "indirectly" through a tearsheet (#236). It is less clear, because it needs a "commercial activity", and the project charges nothing. So a personal key is not enough to publish, whatever the plan. The safe course is a written agreement with Alpha Vantage's sales team, which would decide what the site may show.
 
 **Free use is too small.** Twenty-five requests a day, with 100 days of history for each, can't backfill a universe or feed the hourly tick. A first universe of 500 stocks, with bars, splits and dividends, needs about 1,500 requests a day. The USD 49.99 plan covers that in about 20 minutes. Cost is not the obstacle, the terms are.
 

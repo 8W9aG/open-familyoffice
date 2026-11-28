@@ -79,7 +79,7 @@
    "name": "alpha-vantage",
    "x": 0.6176,
    "y": 0.0218,
-   "sha256": "2d0c7a39183f96fbdb31526f599b773a8f0fa8a4147f8025c71d94a8b1762bca",
+   "sha256": "d4dfa628069481cd53ae2554e9a7d3e178273a58a4c8e65f2fcd0a5741d0ff85",
    "region": 4,
    "neighbours": [
     "fred-api-point-in-time",
