@@ -579,3 +579,21 @@ def test_tax_adds_each_tax_year_once_in_order():
     second = after_tax("uk", trades, [], date(2022, 6, 1), carried=first.carried)
     assert _tax(run, "uk") == pytest.approx(first.tax + second.tax)
     assert first.tax > 0 and second.tax > 0
+
+
+@pytest.mark.parametrize(("regime", "kept"), [("us", 1.0), ("uk", 0.85), ("ae", 0.70)])
+def test_a_us_dividend_is_paid_net_of_the_regimes_withholding(regime, kept):
+    reg, s = _registry(["AAA"])
+    lines = _walk(120, seed=5)
+    lines[60]["values"]["Dividends"] = 2.0
+    e = evaluate(reg, {Source("prices", "AAA"): lines}, s, _hold, AT,
+                 Settings(FREE, regime=regime))  # fmt: skip
+    gross = evaluate(reg, {Source("prices", "AAA"): lines}, s, _hold, AT,
+                     Settings(FREE, regime="us"))  # fmt: skip
+    at = {t: r for t, r, _ in e.series}
+    paid = {t: r for t, r, _ in gross.series}
+    day = (T0 + timedelta(days=60)).isoformat()
+    previous = lines[59]["values"]["Close"]
+    assert at[day] == pytest.approx(paid[day] - (1 - kept) * 2.0 / previous)
+    assert {t: r for t, r in at.items() if t != day} == pytest.approx(
+        {t: r for t, r in paid.items() if t != day})  # fmt: skip

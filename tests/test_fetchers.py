@@ -15,6 +15,8 @@ from open_familyoffice import fetchers
 from open_familyoffice.fetchers import (
     FETCHERS,
     FetchSkipped,
+    alpha_vantage,
+    dividend_bars,
     edgar_events,
     fred,
     french,
@@ -22,6 +24,7 @@ from open_familyoffice.fetchers import (
     sec_edgar,
     yahoo,
 )
+from open_familyoffice.store import KNOWN
 
 
 @pytest.fixture
@@ -168,7 +171,7 @@ def test_fred_is_skipped_with_no_key(monkeypatch, key):
 
 def test_each_dataset_of_the_registry_has_a_fetcher():
     assert {"yahoo-finance": yahoo, "fred": fred, "sec-edgar": sec_edgar,
-            "french-library": french} == FETCHERS  # fmt: skip
+            "french-library": french, "alpha-vantage": alpha_vantage} == FETCHERS  # fmt: skip
 
 
 # A French daily file, cut short: notes, the header, three days, then the copyright (#330).
@@ -324,3 +327,72 @@ def test_a_permitted_or_free_fred_series_is_pulled(notes, monkeypatch):
     notes["notes"] = None  # a series with no notes
     assert fred("FREE", "daily", None) == []
     assert fetchers.fred_notes("FREE", "k") == ""
+
+
+# Alpha Vantage's documented IBM reply, cut short: one row with every date, one with none (#274).
+DIVIDENDS = {"symbol": "IBM", "data": [
+    {"ex_dividend_date": "2026-11-10", "declaration_date": "2026-10-21",
+     "record_date": "2026-11-10", "payment_date": "2026-12-10", "amount": "1.69"},
+    {"ex_dividend_date": "1999-02-08", "declaration_date": "None", "record_date": "None",
+     "payment_date": "None", "amount": "0.22"},
+]}  # fmt: skip
+
+
+def test_dividend_bars_put_each_dividend_on_its_ex_date_with_its_pay_lag():
+    bars = dividend_bars(DIVIDENDS["data"], None)
+    assert [(b.time, b.values) for b in bars] == [
+        ("1999-02-08T00:00:00+00:00", {"Dividend": 0.22}),
+        ("2026-11-10T00:00:00+00:00",
+         {"Dividend": 1.69, "Pay lag": 30.0, KNOWN: fetchers.fred_known("2026-10-21")}),
+    ]  # fmt: skip
+
+
+def test_dividend_bars_from_a_start_date():
+    assert [b.time[:10] for b in dividend_bars(DIVIDENDS["data"], "2026-11-10")] == ["2026-11-10"]
+
+
+@pytest.fixture
+def av(monkeypatch):
+    """A fake Alpha Vantage that records each URL and returns the reply the test sets."""
+    state = {"reply": DIVIDENDS, "urls": [], "timeouts": []}
+
+    def urlopen(url, timeout):
+        state["urls"].append(url)
+        state["timeouts"].append(timeout)
+        return io.BytesIO(json.dumps(state["reply"]).encode())
+
+    monkeypatch.setattr(fetchers.urllib.request, "urlopen", urlopen)
+    monkeypatch.setenv("ALPHA_VANTAGE_API_KEY", "k")
+    return state
+
+
+def test_alpha_vantage_asks_for_the_symbols_dividends_with_the_key(av):
+    bars = alpha_vantage("IBM", "daily", "2026-11-12T00:00:00+00:00")
+    url = urllib.parse.urlparse(av["urls"][0])
+    assert f"{url.scheme}://{url.netloc}{url.path}" == "https://www.alphavantage.co/query"
+    assert urllib.parse.parse_qs(url.query) == {
+        "function": ["DIVIDENDS"], "symbol": ["IBM"], "apikey": ["k"]}  # fmt: skip
+    assert av["timeouts"] == [60]
+    assert [b.time[:10] for b in bars] == ["2026-11-10"]  # from a week before the last
+
+
+def test_alpha_vantage_is_skipped_when_the_reply_has_no_data(av):
+    av["reply"] = {"Information": "We have detected your API key as " + "x" * 300}
+    with pytest.raises(FetchSkipped, match="^no data: We have detected") as caught:
+        alpha_vantage("IBM", "daily", None)
+    assert len(str(caught.value)) == len("no data: ") + 200
+
+
+@pytest.mark.parametrize("key", [None, ""])
+def test_alpha_vantage_is_skipped_with_no_key(monkeypatch, key):
+    if key is None:
+        monkeypatch.delenv("ALPHA_VANTAGE_API_KEY", raising=False)
+    else:
+        monkeypatch.setenv("ALPHA_VANTAGE_API_KEY", key)
+    with pytest.raises(FetchSkipped, match="^no key: set ALPHA_VANTAGE_API_KEY$"):
+        alpha_vantage("IBM", "daily", None)
+
+
+def test_dividend_bars_take_a_missing_date_as_unknown():
+    bars = dividend_bars([{"ex_dividend_date": "2026-01-05", "amount": "1.0"}], None)
+    assert [b.values for b in bars] == [{"Dividend": 1.0}]

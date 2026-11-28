@@ -38,6 +38,7 @@ from open_familyoffice.harness import (
 from open_familyoffice.oracle import Oracle
 from open_familyoffice.strategies import Targets
 from open_familyoffice.stress import report
+from open_familyoffice.tax import net_dividends
 from open_familyoffice.units import Holding, Portfolio, Registry
 from open_familyoffice.verdict import Case, judge
 
@@ -145,6 +146,8 @@ def evaluate_portfolio(registry: Registry, records: Records, portfolio: Portfoli
     firsts = {t: registry.tickers[t].sources[0] for t in tickers}
     delays = {t: BACKFILL.get(src.dataset) for t, src in firsts.items()}
     m = market({t: records[src] for t, src in firsts.items()}, at, delays)
+    money = {t: registry.tickers[t].currency for t in tickers}
+    m = replace(m, dividends=net_dividends(m.dividends, money, settings.regime))
     model, capital, feed = settings.venue, settings.capital, settings.feed
     run = simulate(m, combined(registry, portfolio, records, targets_of, feed), model, capital)
     benchmarks = benchmark_runs(m, tickers, model, capital)

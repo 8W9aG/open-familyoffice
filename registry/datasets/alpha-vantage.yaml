@@ -1,0 +1,8 @@
+name: Alpha Vantage dividends
+description: "Each dividend of a US stock or fund, from Alpha Vantage's DIVIDENDS endpoint: the ex-date, the amount and, from about 2020, the declaration and pay dates (#274). It has no dividend type. The terms grant personal, non-commercial use only (docs/literature/alpha-vantage.md), so nothing from it reaches the public site. A free key, set as ALPHA_VANTAGE_API_KEY, allows 25 requests a day."
+provider: Alpha Vantage Inc.
+url: https://www.alphavantage.co/documentation/#dividends
+access: key
+survivorship: unknown
+publish: none
+frequencies: [daily]
