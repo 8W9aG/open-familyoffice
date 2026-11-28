@@ -31,9 +31,22 @@ FILE = 1  # modal.volume.FileEntryType.FILE
 class Volume(Protocol):
     """The part of ``modal.Volume`` that the copy uses."""
 
-    def listdir(self, path: str, *, recursive: bool = False) -> list[Any]: ...  # noqa: D102
+    def listdir(self, path: str, *, recursive: bool = False) -> list[Any]:
+        """The entries under a path, each with its ``path`` and its ``type``.
 
-    def read_file(self, path: str) -> Iterable[bytes]: ...  # noqa: D102
+        Args:
+            path: The folder.
+            recursive: True to list the folders inside it too.
+        """
+        ...
+
+    def read_file(self, path: str) -> Iterable[bytes]:
+        """A file's contents, in chunks.
+
+        Args:
+            path: The file.
+        """
+        ...
 
 
 class VolumeError(Exception):
