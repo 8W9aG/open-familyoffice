@@ -2,8 +2,8 @@
 
 The oracle (``oracle.py``, #87) checks that the feed never shows a bar after the current
 time. But a strategy can also read a feature computed once on the whole history. That
-feature is outside the feed, so the oracle can't see it look ahead. A full-sample EMD sift, a Fourier fit or a
-centred moving average does that (``docs/literature/emd.md``).
+feature is outside the feed, so the oracle can't see it look ahead. A full-sample EMD sift,
+a Fourier fit or a centred moving average does that (``docs/literature/emd.md``).
 
 This check computes a feature on the data up to a cut, and again on all the data. A
 feature that doesn't look ahead gives the same values before the cut both times. The check
