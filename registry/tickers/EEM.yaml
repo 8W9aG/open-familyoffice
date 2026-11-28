@@ -1,0 +1,8 @@
+name: iShares MSCI Emerging Markets ETF
+market: equities
+venue: NYSE Arca
+regulated: true
+currency: USD
+sources:
+  - dataset: yahoo-finance
+    symbol: EEM

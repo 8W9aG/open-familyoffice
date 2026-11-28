@@ -1,0 +1,9 @@
+name: The 13-week Treasury bill yield, an index
+market: bonds
+venue: Cboe Global Markets
+regulated: false
+currency: USD
+tradable: false
+sources:
+  - dataset: yahoo-finance
+    symbol: "^IRX"

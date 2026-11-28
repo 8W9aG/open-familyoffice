@@ -1,0 +1,8 @@
+name: VanEck Semiconductor ETF
+market: equities
+venue: Nasdaq
+regulated: true
+currency: USD
+sources:
+  - dataset: yahoo-finance
+    symbol: SMH

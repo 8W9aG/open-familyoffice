@@ -1,0 +1,8 @@
+name: iShares iBoxx $ High Yield Corporate Bond ETF
+market: bonds
+venue: NYSE Arca
+regulated: true
+currency: USD
+sources:
+  - dataset: yahoo-finance
+    symbol: HYG
