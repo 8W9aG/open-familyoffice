@@ -1,3 +1,2 @@
 # Works cited by a paper that have no review page yet: an identifier and its literature issue.
-10.1080/01621459.1994.10476870 #704
 10.1214/aoms/1177731118 #715
