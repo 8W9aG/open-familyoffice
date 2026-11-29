@@ -287,10 +287,11 @@ The cost models and the tax regimes are code, so that every evaluation charges a
 
 The verdict is a gate: rejected, candidate or paper trade. It doesn't rank the strategies that pass. This part ranks them, so that the best can join the pool (#591). The pool is the portfolio of strategies that trade together (`portfolios.py`, #299). The score depends on the pool, so each score names its pool and its date.
 
-**S1. Rank, don't gate.**
+**S1. Score every strategy, and keep the verdict's label (#598).**
 
-- The score ranks only strategies that the verdict passed. It changes no part of the verdict, so `PROTOCOL_VERSION` stays at 2.
-- Any part that should become a gate, such as a cap on beta, is a decision for the maintainer (below).
+- The maintainer decided on 2026-11-28 that the score covers every strategy, whatever its verdict label. A rejected strategy is scored, can join the pool, and is published with its label.
+- The verdict stays as it is. It labels each evaluation rejected, candidate or paper trade, and `PROTOCOL_VERSION` stays at 2.
+- Any part that should also become a gate in the verdict, such as a cap on beta, is a decision for the maintainer (below).
 
 **S2. The score: the pool's achievable return (#596).**
 
@@ -354,6 +355,18 @@ The verdict is a gate: rejected, candidate or paper trade. It doesn't rank the s
 - *The ledger:* each strategy scored at each step is a trial of the pool, in its own family. The pool's own verdict counts them.
 - *Point-in-time:* each part uses only the out-of-sample returns that the verdict used, from the periods before the scoring date (`splits.py`).
 - *Code:* `pool_score.select` and `pool_score.record`. A draw in which a member has no spread is left out of that candidate's draws.
+
+**S7. The climb, and how it is kept off the backtest (#598).**
+
+- *What is climbed:* the pool score (S2), by the greedy selection of S6, over every registered strategy with code (`open_familyoffice/climb.py`, the `climb` command).
+- *When a step counts:* only when the step's score has its 5% bootstrap quantile above 0, as S6 says. Any rise at all would accept noise.
+- *What is recorded:* every candidate at every step, with its label, its score, the score's error and its quantile. That includes the candidates that would lower the score. Each one is a trial of the pool in the ledger (`pool-<name>`), and the site shows each one.
+- *The search is the risk.* Climbing on a backtest is the overfitting that parts 1 to 3 guard against. Two things keep the climb honest:
+  - The climbed pool's own evaluation counts every trial of its climb. So its DSR is deflated by the whole search, as a strategy's is by its own trials.
+  - The climbed pool is then paper traded. That forward record is on periods that the climb never saw, and it is the held-out test (P1).
+- *A rejected strategy may join:* its label is shown, and it takes no penalty in the score. A penalty, such as one for a DSR under 0.95, would be a weight that someone chooses, and so one more trial. The pool's deflation and its paper trade carry that check instead.
+- *What goes live:* the climbed pool's members, as a live portfolio that is paper traded, each with its label shown. A person still sets `status: live` in the registry (`registry/README.md`), so the lifecycle rules don't change.
+- *Not yet:* the climb's ties take no crash correlation or down beta, because each depends on the pool at the step. Ties fall to the id until #609 passes them.
 
 ## Where the literature disagrees
 

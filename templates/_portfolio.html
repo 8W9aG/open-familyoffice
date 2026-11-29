@@ -27,4 +27,29 @@
   {% call fact("Tickers") %}{{ unit_links(root, "tickers", unit.tickers) }}{% endcall %}
 </dl>
 {{ tearsheet(record, backtest, paper, read_at) }}
+<h2 class="mt-8 text-lg font-semibold">The climb</h2>
+{% if climb %}
+<p class="mt-2 text-sm text-slate-600 dark:text-slate-400">The pool score over every strategy, whatever its verdict, on {{ climb.at[:10] }}, at a risk target of {{ climb.risk }} and a cap on capital use of {{ climb.cap }} (<code>docs/soundness.md</code> §6). A strategy joins only when the 5% quantile of its score is above 0. Each row is a trial of the pool, the strategies passed over included.</p>
+<div class="mt-4 overflow-x-auto rounded-lg border border-slate-200 dark:border-slate-800">
+  <table class="w-full text-left text-sm">
+    {{ head(["Step", "Strategy", "Verdict", "Score", "Error", "5% quantile", "Joined"], right=["Step", "Score", "Error", "5% quantile"]) }}
+    <tbody class="divide-y divide-slate-200 dark:divide-slate-800">
+      {% for e in climb.entries %}
+      <tr>
+        <td class="px-3 py-2 text-right tabular-nums">{{ e.step }}</td>
+        <td class="whitespace-nowrap px-3 py-2">{{ unit_link(root, "strategies", e.strategy) }}</td>
+        <td class="px-3 py-2">{{ e.label }}</td>
+        <td class="px-3 py-2 text-right tabular-nums">{{ "{:.2e}".format(e.score) }}</td>
+        <td class="px-3 py-2 text-right tabular-nums">{{ "{:.2e}".format(e.se) if e.se is not none else "—" }}</td>
+        <td class="px-3 py-2 text-right tabular-nums">{{ "{:.2e}".format(e.low) if e.low is not none else "—" }}</td>
+        <td class="px-3 py-2">{{ "yes" if e.chosen else "no" }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+<p class="mt-2 text-sm">The pool after the climb: {{ unit_links(root, "strategies", climb.members) if climb.members else "no member" }}.</p>
+{% else %}
+<p class="mt-2 text-sm text-slate-500">No climb yet.</p>
+{% endif %}
 {% endblock %}

@@ -1,0 +1,222 @@
+"""The climb: the pool score over every strategy, whatever its verdict label (#598)."""
+
+import random
+import statistics
+from dataclasses import replace
+from datetime import UTC, datetime, timedelta
+
+import pytest
+from click.testing import CliRunner
+from labinacan.site import build as site_build
+
+from open_familyoffice import cli, climb, site, strategies, units
+from open_familyoffice.climb import Climb, Climbs, Entry
+from open_familyoffice.evaluation import Check, Estimate, Evaluation
+from open_familyoffice.harness import Run, Settings
+from open_familyoffice.trials import Ledger
+from tests.test_harness import AT, FREE
+from tests.test_portfolios import TARGETS, _world
+from tests.test_units import root  # noqa: F401  (root is a fixture)
+
+NOW = datetime(2026, 11, 29, tzinfo=UTC)
+LOOSE = 1e9  # a cap so loose that it never binds
+TEMPLATES = climb.Path(__file__).parents[1] / "templates"
+
+
+def run_of(mean, seed, n=300):
+    r = random.Random(seed)
+    xs = [r.gauss(0, 0.01) for _ in range(n)]
+    shift = mean - statistics.fmean(xs)
+    returns = tuple(x + shift for x in xs)
+    return Run(tuple(f"t{i}" for i in range(n)), returns, 0.0, 0.0, (), False,
+               ({"A": 1.0},) * n)  # fmt: skip
+
+
+def evaluation(unit, verdict):
+    return Evaluation("strategies", unit, "2026-11-28T00:00:00+00:00", "2026-01-01T00:00:00+00:00",
+                      "2026-06-01T00:00:00+00:00", 3,
+                      {"dsr": Estimate(0.5)}, (Check("x", False, "y"),), verdict, ())  # fmt: skip
+
+
+# The climb
+
+
+def test_a_rejected_strategy_is_scored_can_join_and_keeps_its_label():
+    runs = {"good": run_of(0.003, 1, 1000), "rejected": run_of(0.003, 2, 1000),
+            "poor": run_of(-0.002, 3, 1000)}  # fmt: skip
+    label = {"good": "candidate", "rejected": "rejected"}
+    result, steps = climb.run(runs, "main", NOW, 0.01, LOOSE, label, reps=100)
+    assert set(result.members) == {"good", "rejected"}  # the label doesn't keep it out
+    by = {(e.step, e.strategy): e for e in result.entries}
+    assert by[(0, "rejected")].label == "rejected" and by[(0, "poor")].label == "unevaluated"
+    assert len(result.entries) == 3 + 2 + 1 == sum(len(s.scores) for s in steps)
+
+
+def test_a_candidate_that_lowers_the_score_is_still_recorded():
+    runs = {"good": run_of(0.002, 1), "poor": run_of(-0.002, 3)}
+    result, _ = climb.run(runs, "main", NOW, 0.01, LOOSE, {}, reps=100)
+    last = [e for e in result.entries if e.strategy == "poor"][-1]
+    assert last.score < 0 and not last.chosen and last.low is not None and last.low <= 0
+    assert result.members == ["good"]
+
+
+def test_a_climb_starts_from_a_given_pool_and_names_it():
+    runs = {"good": run_of(0.002, 1), "other": run_of(0.002, 2)}
+    result, _ = climb.run(runs, "main", NOW, 0.01, LOOSE, {}, ["good"], reps=50, seed=2)
+    assert result.start == ("good",) and result.members[0] == "good"
+    assert {e.strategy for e in result.entries} == {"other"}
+    assert (result.at, result.risk, result.cap) == (NOW.isoformat(), 0.01, LOOSE)
+
+
+def test_the_climb_passes_its_seed_and_draws_to_the_selection(monkeypatch):
+    seen = []
+
+    def spy(members, start, risk, cap, *, reps, seed):
+        seen.append((reps, seed))
+        return []
+
+    monkeypatch.setattr(climb.pool_score, "select", spy)
+    climb.run({"a": run_of(0.001, 1)}, "p", NOW, 0.01, 1.0, {}, reps=7, seed=3)
+    climb.run({"a": run_of(0.001, 1)}, "p", NOW, 0.01, 1.0, {})
+    assert seen == [(7, 3), (1000, 0)]
+
+
+def test_each_strategy_runs_alone_on_one_market_of_all_their_tickers():
+    reg, _p, records = _world()
+    runs = climb.alone_runs(reg, records, ["a", "b"], TARGETS, AT, Settings(FREE))
+    assert set(runs) == {"a", "b"} and runs["a"].times == runs["b"].times
+    assert all(h == {"AAA": 1.0} for h in runs["a"].held)
+    assert all(h == {"BBB": 1.0} for h in runs["b"].held)
+
+
+def test_the_market_takes_each_ticker_s_back_fill_delay(monkeypatch):
+    reg, _p, records = _world()
+    seen = []
+    real = climb.market
+
+    def spy(lines, at, delays):
+        seen.append(delays)
+        return real(lines, at, delays)
+
+    monkeypatch.setattr(climb, "market", spy)
+    monkeypatch.setattr(climb, "BACKFILL", {"prices": timedelta(days=3)})
+    climb.alone_runs(reg, records, ["a", "b"], TARGETS, AT, Settings(FREE))
+    assert seen == [{"AAA": timedelta(days=3), "BBB": timedelta(days=3)}]
+
+
+def test_the_labels_are_each_strategy_s_latest_verdict(tmp_path):
+    store = Climbs(tmp_path)
+    store.evaluate(evaluation("a", "candidate"))
+    store.evaluate(evaluation("a", "rejected"))
+    assert climb.labels(store, ["a", "b"]) == {"a": "rejected", "b": "unevaluated"}
+
+
+# The store
+
+
+def sample(at="2026-11-29T00:00:00+00:00", pool="main", score=0.5):
+    return Climb(pool, at, 0.01, 2.0, ("x",), (
+        Entry(0, "a", "rejected", score, 0.1, 0.2, True),
+        Entry(0, "b", "candidate", -0.1, None, None, False),
+        Entry(1, "b", "candidate", -0.2, 0.05, -0.3, False),
+    ))  # fmt: skip
+
+
+def test_a_climb_round_trips_through_the_store(tmp_path):
+    store = Climbs(tmp_path)
+    assert store.climbs("main") == []
+    store.save(sample())
+    store.save(sample(at="2026-11-30T00:00:00+00:00"))
+    found = store.climbs("main")
+    assert found[0] == sample() and len(found) == 2
+    assert found[0].members == ["x", "a"]
+    assert Climb.from_dict(sample().to_dict()) == sample()
+
+
+def test_each_strategy_s_score_is_its_last_step_in_its_latest_climb(tmp_path):
+    store = Climbs(tmp_path)
+    store.save(sample(score=0.5))
+    store.save(sample(at="2026-11-30T00:00:00+00:00", score=0.7))
+    store.save(sample(at="2026-11-29T12:00:00+00:00", pool="other", score=0.9))
+    assert store.scores() == {"a": 0.7, "b": -0.2}  # the later climb wins across pools
+    (tmp_path / climb.CLIMBS / "empty.jsonl").write_text("")
+    assert store.scores() == {"a": 0.7, "b": -0.2}
+    assert Climbs(tmp_path / "none").scores() == {}
+
+
+# The command
+
+
+@pytest.fixture
+def world(monkeypatch):
+    reg, _p, records = _world()
+    monkeypatch.setattr(units, "load", lambda *a: reg)
+    monkeypatch.setattr(strategies, "implementation", lambda s: TARGETS.get(s))
+    runs = {"a": run_of(0.002, 1), "b": run_of(-0.002, 3)}
+    monkeypatch.setattr(climb, "alone_runs", lambda *a: runs)
+    return reg
+
+
+def test_the_command_climbs_records_every_trial_and_saves_the_climb(world, tmp_path):
+    out = CliRunner().invoke(cli.main, ["climb", "main", "--store", str(tmp_path),
+                                        "--risk", "0.01", "--cap", "1e9"])  # fmt: skip
+    assert out.exit_code == 0, out.output
+    assert "joins  a (unevaluated)" in out.output and "main: a" in out.output
+    saved = Climbs(tmp_path).climbs("main")
+    assert len(saved) == 1 and saved[0].members == ["a"]
+    assert Ledger(tmp_path).count("pool-main") == len(saved[0].entries) == 3
+
+
+def test_the_command_skips_a_strategy_with_no_code(world, tmp_path, monkeypatch):
+    monkeypatch.setattr(strategies, "implementation", lambda s: TARGETS["a"] if s == "a" else None)
+    out = CliRunner().invoke(cli.main, ["climb", "main", "--store", str(tmp_path),
+                                        "--risk", "0.01", "--cap", "1e9"])  # fmt: skip
+    assert out.exit_code == 0, out.output
+    assert "skipped b: no code" in out.output
+
+
+def test_the_command_refuses_no_code_an_unknown_start_or_a_missing_target(world, tmp_path,
+                                                                          monkeypatch):  # fmt: skip
+    base = ["climb", "main", "--store", str(tmp_path)]
+    missing = CliRunner().invoke(cli.main, [*base, "--cap", "1"])
+    assert missing.exit_code != 0 and "--risk" in missing.output
+    unknown = CliRunner().invoke(cli.main, [*base, "--risk", "0.01", "--cap", "1",
+                                            "--start", "zz"])  # fmt: skip
+    assert unknown.exit_code != 0 and "the start pool isn't among them: zz" in unknown.output
+    monkeypatch.setattr(strategies, "implementation", lambda s: None)
+    none = CliRunner().invoke(cli.main, [*base, "--risk", "0.01", "--cap", "1"])
+    assert none.exit_code != 0 and "no strategy has code" in none.output
+
+
+# The site
+
+
+def test_the_site_lists_every_strategy_with_its_label_and_score_and_shows_the_climb(
+        root, tmp_path):  # noqa: F811  # fmt: skip
+    store = tmp_path / "store"
+    s = Climbs(store)
+    s.evaluate(replace(evaluation("pair", "rejected"), trials=4))
+    s.save(Climb("mix", "2026-11-29T00:00:00+00:00", 0.01, 2.0, (), (
+        Entry(0, "pair", "rejected", 1.5e-4, 2e-5, 1e-4, True),
+        Entry(0, "hold-a", "unevaluated", -3e-5, None, None, False),
+    )))  # fmt: skip
+    out = tmp_path / "dist"
+    site_build.build(out, templates=TEMPLATES, sections=(site.units_section(root, store),))
+    index = (out / "strategies" / "index.html").read_text()
+    assert ">rejected<" in index and ">4<" in index and "1.50e-04" in index
+    assert "not evaluated" in index and "-3.00e-05" in index  # hold-a, never evaluated
+    mix = (out / "portfolios" / "mix.html").read_text()
+    assert "The climb" in mix and ">yes<" in mix and ">no<" in mix and "-3.00e-05" in mix
+    assert 'href="../strategies/pair.html"' in mix and "The pool after the climb" in mix
+
+
+def test_without_a_store_or_a_climb_the_pages_say_so(root, tmp_path):  # noqa: F811
+    out = tmp_path / "dist"
+    site_build.build(out, templates=TEMPLATES, sections=(site.units_section(root),))
+    assert "No climb yet." in (out / "portfolios" / "mix.html").read_text()
+    index = (out / "strategies" / "index.html").read_text()
+    assert "not evaluated" in index
+    empty = tmp_path / "empty"
+    out2 = tmp_path / "dist2"
+    site_build.build(out2, templates=TEMPLATES, sections=(site.units_section(root, empty),))
+    assert "No climb yet." in (out2 / "portfolios" / "mix.html").read_text()
