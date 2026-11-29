@@ -2,7 +2,7 @@
 
 **Citation.** Joel Greenblatt (Gotham Capital). *You Can Be a Stock Market Genius (Even If You're Not Too Smart): Uncover the Secret Hiding Places of Stock Market Profits*. Simon & Schuster, 1997, ISBN 0-684-83213-5. Read in the First Fireside Edition, 1999, ISBN 0-684-84007-3. The worked examples are the author's own trades at Gotham Capital. An appendix gives Gotham's returns.
 
-**Status.** **Planned.** #425 lists "Spin-offs after their Form 10 filing" among its candidate strategies, and #803 builds the dated spin-off events it needs. #760 reviews the study of spin-off returns that the book rests on. No code in the repo uses the book yet.
+**Status.** **Planned.** #425 lists "Spin-offs after their Form 10 filing" among its candidate strategies, and #803 builds the dated spin-off events it needs. `spinoff-returns.md` reviews the study of spin-off returns that the book rests on. No code in the repo uses the book yet.
 
 **Read.** Read on 2026-11-29 from the 1999 paperback, 172 pages, which the maintainer supplied on the issue. Two subagents read all 8 chapters, the appendix and the glossary with `pdftotext`. I checked the key numbers and quotes against the text myself. The copy is not in the repo.
 
@@ -58,6 +58,6 @@ The parts that need reading can go to a language model given only the filing as 
 
 **What the repo has, and what it lacks.** `sec-edgar` reads completed acquisitions, changes in control and delistings, but "doesn't read … spin-offs, which need the filings' text". #803 adds spin-offs as dated events. Merger securities and warrants mostly lack price data.
 
-**The test the book makes possible.** The spin-off rule is fixed in the book, so a test from 1997 on has little look-ahead in the choice of rule. It should keep delisted spincos, and compare with the study's own design (#760): from the distribution date, for three years, against peers.
+**The test the book makes possible.** The spin-off rule is fixed in the book, so a test from 1997 on has little look-ahead in the choice of rule. It should keep delisted spincos, and compare with the study's own design (`spinoff-returns.md`): from the distribution date, for three years, against peers.
 
 **Every choice is a trial.** The entry date (announcement, Form 10, distribution) and the holding period (months to three years) are trials in the ledger (#7). So are spinco or parent or both, the size and incentive thresholds, the benchmark and the number of names.
