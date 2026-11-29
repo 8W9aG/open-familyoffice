@@ -1,0 +1,10 @@
+name: "Berkshire Hathaway (Class B)"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: yahoo-finance
+    symbol: BRK-B
+  - dataset: sec-edgar
+    symbol: "1067983"

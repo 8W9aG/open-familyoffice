@@ -1,0 +1,10 @@
+name: "Bristol Myers Squibb"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: yahoo-finance
+    symbol: BMY
+  - dataset: sec-edgar
+    symbol: "14272"

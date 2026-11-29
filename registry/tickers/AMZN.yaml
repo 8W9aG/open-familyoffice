@@ -1,0 +1,10 @@
+name: "Amazon"
+market: equities
+venue: NASDAQ
+regulated: true
+currency: USD
+sources:
+  - dataset: yahoo-finance
+    symbol: AMZN
+  - dataset: sec-edgar
+    symbol: "1018724"

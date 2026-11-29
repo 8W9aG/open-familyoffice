@@ -1,0 +1,10 @@
+name: "Intuitive Surgical"
+market: equities
+venue: NASDAQ
+regulated: true
+currency: USD
+sources:
+  - dataset: yahoo-finance
+    symbol: ISRG
+  - dataset: sec-edgar
+    symbol: "1035267"

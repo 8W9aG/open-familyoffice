@@ -1,0 +1,10 @@
+name: "Tesla, Inc."
+market: equities
+venue: NASDAQ
+regulated: true
+currency: USD
+sources:
+  - dataset: yahoo-finance
+    symbol: TSLA
+  - dataset: sec-edgar
+    symbol: "1318605"

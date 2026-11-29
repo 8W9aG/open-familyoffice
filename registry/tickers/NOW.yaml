@@ -1,0 +1,10 @@
+name: "ServiceNow"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: yahoo-finance
+    symbol: NOW
+  - dataset: sec-edgar
+    symbol: "1373715"

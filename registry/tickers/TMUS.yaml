@@ -1,0 +1,10 @@
+name: "T-Mobile US"
+market: equities
+venue: NASDAQ
+regulated: true
+currency: USD
+sources:
+  - dataset: yahoo-finance
+    symbol: TMUS
+  - dataset: sec-edgar
+    symbol: "1283699"

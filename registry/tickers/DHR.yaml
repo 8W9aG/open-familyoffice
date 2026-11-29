@@ -1,0 +1,10 @@
+name: "Danaher Corporation"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: yahoo-finance
+    symbol: DHR
+  - dataset: sec-edgar
+    symbol: "313616"

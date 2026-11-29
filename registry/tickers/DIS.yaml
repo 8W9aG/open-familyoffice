@@ -1,0 +1,10 @@
+name: "The Walt Disney Company"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: yahoo-finance
+    symbol: DIS
+  - dataset: sec-edgar
+    symbol: "1744489"

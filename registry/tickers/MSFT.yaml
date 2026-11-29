@@ -1,0 +1,10 @@
+name: "Microsoft"
+market: equities
+venue: NASDAQ
+regulated: true
+currency: USD
+sources:
+  - dataset: yahoo-finance
+    symbol: MSFT
+  - dataset: sec-edgar
+    symbol: "789019"

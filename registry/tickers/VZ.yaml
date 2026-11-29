@@ -1,0 +1,10 @@
+name: "Verizon"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: yahoo-finance
+    symbol: VZ
+  - dataset: sec-edgar
+    symbol: "732712"

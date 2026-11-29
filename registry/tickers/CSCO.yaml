@@ -1,0 +1,10 @@
+name: "Cisco"
+market: equities
+venue: NASDAQ
+regulated: true
+currency: USD
+sources:
+  - dataset: yahoo-finance
+    symbol: CSCO
+  - dataset: sec-edgar
+    symbol: "858877"

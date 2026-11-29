@@ -7,7 +7,7 @@ from pathlib import Path
 import pytest
 
 from open_familyoffice import units
-from open_familyoffice.units import RegistryError, load
+from open_familyoffice.units import REGISTRY, RegistryError, load
 
 DATASET = """
 name: Prices
@@ -713,3 +713,16 @@ def test_two_series_that_are_no_ticker_are_both_named(root):
     _write(root, "strategies", "hold-a", STRATEGY.format(tickers="AAA") + extra)
     with pytest.raises(RegistryError, match=r"^strategies/hold-a: rates DGS10, rates DGS2 is no"):
         load(root)
+
+
+def test_the_s_and_p_100_universe_is_registered_with_prices_and_filings():
+    readme = (REGISTRY / "README.md").read_text(encoding="utf-8")
+    section = readme.split("## Universes", 1)[1].split("\n## ", 1)[0]
+    members = section.split("```text", 1)[1].split("```", 1)[0].split()
+    assert len(members) == len(set(members)) == 101  # Alphabet has two share classes
+    reg = load()
+    for ticker in members:
+        datasets = {s.dataset: s.symbol for s in reg.tickers[ticker].sources}
+        assert {"yahoo-finance", "sec-edgar"} <= set(datasets), ticker
+        assert datasets["sec-edgar"].isdigit(), ticker
+        assert reg.tickers[ticker].market == "equities" and reg.tickers[ticker].tradable

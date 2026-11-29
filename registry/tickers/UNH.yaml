@@ -1,0 +1,10 @@
+name: "UnitedHealth Group"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: yahoo-finance
+    symbol: UNH
+  - dataset: sec-edgar
+    symbol: "731766"

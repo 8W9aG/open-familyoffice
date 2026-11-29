@@ -1,0 +1,10 @@
+name: "JPMorgan Chase"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: yahoo-finance
+    symbol: JPM
+  - dataset: sec-edgar
+    symbol: "19617"

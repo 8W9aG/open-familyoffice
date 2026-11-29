@@ -1,0 +1,10 @@
+name: "American Express"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: yahoo-finance
+    symbol: AXP
+  - dataset: sec-edgar
+    symbol: "4962"

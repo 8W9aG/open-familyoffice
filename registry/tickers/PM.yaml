@@ -1,0 +1,10 @@
+name: "Philip Morris International"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: yahoo-finance
+    symbol: PM
+  - dataset: sec-edgar
+    symbol: "1413329"

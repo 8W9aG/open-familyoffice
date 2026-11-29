@@ -1,0 +1,10 @@
+name: "Visa Inc."
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: yahoo-finance
+    symbol: V
+  - dataset: sec-edgar
+    symbol: "1403161"

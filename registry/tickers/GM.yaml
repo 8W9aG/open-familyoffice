@@ -1,0 +1,10 @@
+name: "General Motors"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: yahoo-finance
+    symbol: GM
+  - dataset: sec-edgar
+    symbol: "1467858"

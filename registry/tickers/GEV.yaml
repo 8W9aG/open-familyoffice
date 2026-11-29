@@ -1,0 +1,10 @@
+name: "GE Vernova"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: yahoo-finance
+    symbol: GEV
+  - dataset: sec-edgar
+    symbol: "1996810"

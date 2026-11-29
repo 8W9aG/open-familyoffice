@@ -1,0 +1,10 @@
+name: "BlackRock"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: yahoo-finance
+    symbol: BLK
+  - dataset: sec-edgar
+    symbol: "2012383"

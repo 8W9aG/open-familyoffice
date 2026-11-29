@@ -1,0 +1,10 @@
+name: "ExxonMobil"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: yahoo-finance
+    symbol: XOM
+  - dataset: sec-edgar
+    symbol: "2115436"
