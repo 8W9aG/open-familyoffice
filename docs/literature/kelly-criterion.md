@@ -15,7 +15,7 @@
 - **Good.** Kelly asymptotically maximises the growth rate and the median of log wealth. It minimises the expected time to a large goal. It never risks ruin. It needs only the current bet, not the future ones (a "myopic" policy). Its wealth beats any other strategy's by a factor t with probability at most 1/t.
 - **Bad.** Bets can be a large share of wealth when the edge is large, such as 64% on one horse race. With a fixed fraction, equal wins and losses leave the bettor behind: W₂ₙ = W₀(1 − f²)ⁿ. The average rate of return converges to half the arithmetic rate.
 - **Fractional Kelly.** Betting a fraction α of Kelly matches a negative power utility −w^δ, with α = 1/(1 − δ), for lognormal assets. Half Kelly is δ = −1 and quarter Kelly δ = −3. Betting twice Kelly gives a growth rate equal to the risk-free rate.
-- **Errors in inputs.** Errors in means cost about 20 times as much as errors in variances, from Chopra & Ziemba (1993).
+- **Errors in inputs.** Errors in means cost about 20 times as much as errors in variances, citing Chopra & Ziemba (1993). That paper gives about 11 at its base risk tolerance and 21 at its highest (`errors-in-means-variances.md`).
 
 **Findings, as the source reports them.**
 
@@ -51,7 +51,7 @@ My recomputation agrees with the blackjack table under the continuous approximat
 
 **Never bet more than Kelly.** Beyond Kelly, risk rises and growth falls, to the risk-free rate at twice Kelly. The verdict (#12) can reject a strategy whose sizing exceeds full Kelly at its own estimated edge.
 
-**Errors in the edge matter most.** Errors in means cost about 20 times more than errors in variances. A betting or trading strategy's estimate of its edge needs its error, as the proper-scoring and Sharpe reviews argue (`docs/literature/proper-scoring-rules.md`).
+**Errors in the edge matter most.** Errors in means cost about 3 to 21 times more than errors in variances, by the risk tolerance (`errors-in-means-variances.md`). A betting or trading strategy's estimate of its edge needs its error, as the proper-scoring and Sharpe reviews argue (`docs/literature/proper-scoring-rules.md`).
 
 **Telling two strategies apart takes long.** Two coin games with edges of 1.0% and 1.1% need two million trials. RQ5 (#32) shouldn't expect a forward test to separate strategies with close edges. The bookmaker review (`docs/literature/beating-the-bookies.md`) reaches the same conclusion with real bets.
 
