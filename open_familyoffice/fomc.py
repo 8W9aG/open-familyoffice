@@ -14,6 +14,10 @@ A scheduled meeting is known from the start of its year. The Fed publishes a yea
 schedule months before, usually the summer before, but the page doesn't record the day. So
 this rule is never early. An unscheduled meeting or a notation vote is known from the day
 after it, and a meeting's minutes from the day after the meeting.
+
+A rule sees only bars whose time has passed, so on the eve of a meeting it can't see the
+statement bar. :func:`ahead` gives a series that it can see (#820). For each weekday, it gives
+the number of weekdays to the next scheduled statement known on that day.
 """
 
 from __future__ import annotations
@@ -35,7 +39,8 @@ ET = ZoneInfo("America/New_York")
 STATEMENT = time(14, 0)  # the statement's time, in ET, since 2013
 EARLY = time(14, 15)  # the statement's time, in ET, from 1994 to 2012
 FIRST_ANNOUNCED = date(1994, 2, 4)  # the first decision that the FOMC announced on the day
-SERIES = ("statement", "minutes")  # the symbols of the dataset's FOMC series
+SERIES = ("statement", "minutes", "ahead")  # the symbols of the dataset's FOMC series
+NONE_KNOWN = 999  # fomc.ahead's days when no scheduled statement is known yet
 PAGE_MAX = 16 * 1024 * 1024  # the most bytes a calendar page may have: each is under 1 MB
 MONTHS = {m: n for n, m in enumerate(("January", "February", "March", "April", "May", "June",
           "July", "August", "September", "October", "November", "December"), 1)}  # fmt: skip
@@ -298,12 +303,14 @@ def _after(day: date) -> float:
     return _et(day + timedelta(days=1), time(0)).timestamp()
 
 
-def bars(found: list[Meeting], series: str) -> list[Bar]:
+def bars(found: list[Meeting], series: str, until: date | None = None) -> list[Bar]:
     """One series' events as bars, each with its fields and when it was known.
 
     Args:
         found: The meetings (:func:`meetings`).
-        series: ``statement`` for each meeting's statement, or ``minutes`` for each release.
+        series: ``statement`` for each meeting's statement, ``minutes`` for each release, or
+            ``ahead`` for the countdown to the next statement (:func:`ahead`).
+        until: The last day of ``ahead``. The default is today in New York.
 
     Returns:
         The bars, in time order. A statement has ``scheduled`` and ``projections``, 1 or 0,
@@ -316,6 +323,8 @@ def bars(found: list[Meeting], series: str) -> list[Bar]:
     """
     if series not in SERIES:
         raise ValueError(f"unknown series {series!r}: one of {', '.join(SERIES)}")
+    if series == "ahead":
+        return ahead(found, until or datetime.now(ET).date())
     if series == "minutes":
         # One release can hold several meetings' minutes, as on 9 October 2007. It is known
         # from the day after the last of them.
@@ -334,3 +343,47 @@ def bars(found: list[Meeting], series: str) -> list[Bar]:
                   "statement": float(m.last >= FIRST_ANNOUNCED)}  # fmt: skip
         out.append(Bar(_utc(at), fields | {KNOWN: known}))
     return sorted(out, key=lambda b: b.time)
+
+
+def weekdays(start: date, end: date) -> int:
+    """The weekdays after ``start``, up to and including ``end``.
+
+    Args:
+        start: The first day, not counted.
+        end: The last day, counted if it is a weekday.
+
+    Returns:
+        The count, 0 when ``end`` isn't after ``start``.
+    """
+    return sum(1 for k in range(1, (end - start).days + 1)
+               if (start + timedelta(days=k)).weekday() < 5)  # fmt: skip
+
+
+def ahead(found: list[Meeting], until: date) -> list[Bar]:
+    """For each weekday, the weekdays to the next scheduled statement known on that day.
+
+    A bar is stamped 00:00 ET, as a Yahoo daily bar is, from :data:`FIRST_ANNOUNCED` to
+    ``until``. Its ``days`` is 1 on the eve of a statement and 0 on its day. A scheduled
+    meeting is known from 1 January of its year, so the next year's first meeting isn't
+    known in late December. Then ``days`` is :data:`NONE_KNOWN`. An unscheduled meeting is
+    never known ahead, so it is left out. The bars have no ``KNOWN`` field: each is known at
+    its own time (``fetchers.BACKFILL``), and a revision when the tick sees it.
+
+    Args:
+        found: The meetings (:func:`meetings`).
+        until: The last day.
+
+    Returns:
+        The bars, in time order, each with ``days``.
+    """
+    statements = sorted({m.last for m in found if m.scheduled})
+    out, i, day = [], 0, FIRST_ANNOUNCED
+    while day <= until:
+        while i < len(statements) and statements[i] < day:
+            i += 1
+        if day.weekday() < 5:
+            known = i < len(statements) and statements[i].year == day.year
+            days = weekdays(day, statements[i]) if known else NONE_KNOWN
+            out.append(Bar(_utc(_et(day, time(0))), {"days": float(days)}))
+        day += timedelta(days=1)
+    return out
