@@ -58,7 +58,8 @@ GRAMMAR: dict[str, dict[str, str]] = {
 }
 RULE = {"score": "node", "when?": "node", "sizing": "sizing"}
 SIZING = {"weights": "text", "side": "text", "window?": "param", "top?": "param",
-          "cap?": "param", "gross?": "param", "target_volatility?": "param"}  # fmt: skip
+          "cap?": "param", "gross?": "param", "target_volatility?": "param",
+          "target_variance?": "param"}  # fmt: skip
 WEIGHTS = ("equal", "score", "inverse_volatility")
 SIDES = ("long", "long_short", "sign")
 
@@ -159,9 +160,11 @@ def check(rule: Any, parameters: Parameters) -> dict[str, Any]:
     top = float(parameters[sizing["top"]]) if "top" in sizing else 1.0
     if not (top.is_integer() and top >= 1):
         raise SpecError(f"rule.sizing.top: {sizing['top']} must be a whole number, at least 1")
-    vol = sizing["weights"] == "inverse_volatility" or "target_volatility" in sizing
-    if vol and "window" not in sizing:
-        raise SpecError("rule.sizing: inverse_volatility and target_volatility need a window")
+    targets = [name for name in ("target_volatility", "target_variance") if name in sizing]
+    if len(targets) > 1:
+        raise SpecError("rule.sizing: target_volatility and target_variance can't both be set")
+    if (sizing["weights"] == "inverse_volatility" or targets) and "window" not in sizing:
+        raise SpecError("rule.sizing: inverse_volatility and a target need a window")
     return dict(rule)
 
 
