@@ -326,6 +326,8 @@ def size(scores: Mapping[str, float], ctx: Context, sizing: Mapping[str, Any]) -
       ``window``.
     - ``cap`` caps each share, and the rest stays in cash. ``target_volatility`` scales the
       book down to that annual volatility on its last ``window`` bars, never up.
+      ``target_variance`` scales it by c/σ² instead, with σ² the annual variance on the same
+      bars, as Moreira and Muir do (#822), never up.
 
     Args:
         scores: Each held ticker's score.
@@ -355,13 +357,15 @@ def size(scores: Mapping[str, float], ctx: Context, sizing: Mapping[str, Any]) -
     if "cap" in sizing:
         cap = ctx.number(sizing["cap"])
         out = {t: math.copysign(min(abs(w), cap), w) for t, w in out.items()}
-    if "target_volatility" in sizing and out:
+    for name, power in (("target_volatility", 1), ("target_variance", 2)):
+        if name not in sizing or not out:
+            continue
         try:
             vol = _volatility(ctx, out, int(ctx.number(sizing["window"])))
         except Short:
             return {}
         if vol > 0:
-            scale = min(1.0, ctx.number(sizing["target_volatility"]) / vol)
+            scale = min(1.0, ctx.number(sizing[name]) / vol**power)
             out = {t: w * scale for t, w in out.items()}
     return out
 
