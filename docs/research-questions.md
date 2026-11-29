@@ -18,7 +18,7 @@ Confidence intervals for the Sortino ratio, and a deflated Sortino ratio that co
 
 A definition of capital efficiency that works across the markets, and its error. Issue #30.
 
-*So far:* no paper yet.
+*So far* (2026-11-29): [How precisely can a backtest measure its return on capital?](../papers/capital-efficiency/README.md) defines the return on capital as mean profit over mean capital locked. The capital is what the venue locks, for stocks, futures, options, prediction markets and bets. On synthetic markets, the delta method with a Newey–West variance and a circular block bootstrap cover 93.8% to 95.1% with 250 periods or more. That holds without crash risk. With rare crashes, they cover 73% at 60 periods and 93% at 1,000, because records with too few crashes overstate the return. The mean of per-period ratios overstated a prediction-market strategy's return on capital by 37%. Unadjusted, the best of 100 trials with no edge looked positive 99.6% of the time. A Šidák bound lowered that to 7.9%, and a deflation by the expected maximum to 0.2%. No real strategy's margin is recorded yet.
 
 ## 4. Purge and embargo length for each horizon
 

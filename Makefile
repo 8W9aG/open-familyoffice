@@ -2,7 +2,7 @@
 DIST_NAME := open-familyoffice
 PACKAGES := open_familyoffice
 PROJECT_LINT := project-lint
-# The deploy copies the store's evaluations and ledgers from the Modal Volume into
+# The deploy copies the store's evaluations, ledgers and graphs from the Modal Volume into
 # STORE_COPY before it builds (scripts/store_from_volume.py, #300). The build reads that copy
 # when it has its read_at.txt (site.STORE_READ_AT). A local build without it shows no
 # paper data.
