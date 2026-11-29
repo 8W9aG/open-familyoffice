@@ -1,0 +1,12 @@
+name: "Starbucks"
+market: equities
+venue: NASDAQ
+regulated: true
+currency: USD
+sources:
+  - dataset: yahoo-finance
+    symbol: SBUX
+  - dataset: sec-edgar
+    symbol: "829224"
+  - dataset: sec-xbrl
+    symbol: "829224"

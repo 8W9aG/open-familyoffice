@@ -1,0 +1,12 @@
+name: "General Dynamics"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: yahoo-finance
+    symbol: GD
+  - dataset: sec-edgar
+    symbol: "40533"
+  - dataset: sec-xbrl
+    symbol: "40533"

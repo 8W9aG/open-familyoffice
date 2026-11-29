@@ -1,0 +1,12 @@
+name: "FedEx"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: yahoo-finance
+    symbol: FDX
+  - dataset: sec-edgar
+    symbol: "1048911"
+  - dataset: sec-xbrl
+    symbol: "1048911"

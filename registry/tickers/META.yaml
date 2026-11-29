@@ -1,0 +1,12 @@
+name: "Meta Platforms"
+market: equities
+venue: NASDAQ
+regulated: true
+currency: USD
+sources:
+  - dataset: yahoo-finance
+    symbol: META
+  - dataset: sec-edgar
+    symbol: "1326801"
+  - dataset: sec-xbrl
+    symbol: "1326801"

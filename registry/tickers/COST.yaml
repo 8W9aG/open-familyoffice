@@ -1,0 +1,12 @@
+name: "Costco"
+market: equities
+venue: NASDAQ
+regulated: true
+currency: USD
+sources:
+  - dataset: yahoo-finance
+    symbol: COST
+  - dataset: sec-edgar
+    symbol: "909832"
+  - dataset: sec-xbrl
+    symbol: "909832"

@@ -1,0 +1,12 @@
+name: "RTX Corporation"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: yahoo-finance
+    symbol: RTX
+  - dataset: sec-edgar
+    symbol: "101829"
+  - dataset: sec-xbrl
+    symbol: "101829"

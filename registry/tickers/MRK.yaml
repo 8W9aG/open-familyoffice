@@ -1,0 +1,12 @@
+name: "Merck & Co."
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: yahoo-finance
+    symbol: MRK
+  - dataset: sec-edgar
+    symbol: "310158"
+  - dataset: sec-xbrl
+    symbol: "310158"

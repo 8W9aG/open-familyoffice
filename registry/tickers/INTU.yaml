@@ -1,0 +1,12 @@
+name: "Intuit"
+market: equities
+venue: NASDAQ
+regulated: true
+currency: USD
+sources:
+  - dataset: yahoo-finance
+    symbol: INTU
+  - dataset: sec-edgar
+    symbol: "896878"
+  - dataset: sec-xbrl
+    symbol: "896878"

@@ -1,0 +1,12 @@
+name: "Applied Materials"
+market: equities
+venue: NASDAQ
+regulated: true
+currency: USD
+sources:
+  - dataset: yahoo-finance
+    symbol: AMAT
+  - dataset: sec-edgar
+    symbol: "6951"
+  - dataset: sec-xbrl
+    symbol: "6951"

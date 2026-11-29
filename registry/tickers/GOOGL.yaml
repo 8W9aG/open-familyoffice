@@ -1,0 +1,12 @@
+name: "Alphabet Inc. (Class A)"
+market: equities
+venue: NASDAQ
+regulated: true
+currency: USD
+sources:
+  - dataset: yahoo-finance
+    symbol: GOOGL
+  - dataset: sec-edgar
+    symbol: "1652044"
+  - dataset: sec-xbrl
+    symbol: "1652044"

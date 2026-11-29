@@ -68,7 +68,9 @@ def needs(registry: Registry, graphs: Iterable[Graph] | None = None) -> dict[Sou
         if s.status not in ACTIVE:
             continue
         sources = [registry.tickers[t].sources for t in s.tickers]
-        for source in [*(x for group in sources for x in group), *s.datasets]:
+        # A ticker's sec-xbrl source is its CIK. Its fields are pulled, not the CIK (#828).
+        tickers = [x for group in sources for x in group if x.dataset != code.XBRL]
+        for source in [*tickers, *s.datasets, *code.filed(registry, s)]:
             wanted.setdefault(source, []).append(s.horizon)
         if RISK_FREE.dataset in registry.datasets:  # what its idle cash earns (#461)
             wanted.setdefault(RISK_FREE, []).append("daily")
@@ -171,7 +173,7 @@ def act_strategy(registry: Registry, store: Store, s: Strategy, now: datetime,
     targets_of = code.targets_for(s, implementation)
     if targets_of is None:
         return "no code"
-    sources = [*(registry.tickers[t].sources[0] for t in s.tickers), *s.datasets]
+    sources = code.reads(registry, s)
     data = code.Data(registry, {src: store.bars(src) for src in sources})
     try:
         targets = code.checked(s, targets_of(data, now))

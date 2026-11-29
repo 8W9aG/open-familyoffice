@@ -1,0 +1,12 @@
+name: "NextEra Energy"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: yahoo-finance
+    symbol: NEE
+  - dataset: sec-edgar
+    symbol: "753308"
+  - dataset: sec-xbrl
+    symbol: "753308"

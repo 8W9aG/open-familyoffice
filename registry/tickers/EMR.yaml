@@ -1,0 +1,12 @@
+name: "Emerson Electric"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: yahoo-finance
+    symbol: EMR
+  - dataset: sec-edgar
+    symbol: "32604"
+  - dataset: sec-xbrl
+    symbol: "32604"

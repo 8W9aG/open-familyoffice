@@ -1,0 +1,12 @@
+name: "Goldman Sachs"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: yahoo-finance
+    symbol: GS
+  - dataset: sec-edgar
+    symbol: "886982"
+  - dataset: sec-xbrl
+    symbol: "886982"

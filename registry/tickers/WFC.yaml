@@ -1,0 +1,12 @@
+name: "Wells Fargo"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: yahoo-finance
+    symbol: WFC
+  - dataset: sec-edgar
+    symbol: "72971"
+  - dataset: sec-xbrl
+    symbol: "72971"

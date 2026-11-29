@@ -1,0 +1,12 @@
+name: "AbbVie"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: yahoo-finance
+    symbol: ABBV
+  - dataset: sec-edgar
+    symbol: "1551152"
+  - dataset: sec-xbrl
+    symbol: "1551152"

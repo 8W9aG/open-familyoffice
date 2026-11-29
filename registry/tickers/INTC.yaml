@@ -1,0 +1,12 @@
+name: "Intel"
+market: equities
+venue: NASDAQ
+regulated: true
+currency: USD
+sources:
+  - dataset: yahoo-finance
+    symbol: INTC
+  - dataset: sec-edgar
+    symbol: "50863"
+  - dataset: sec-xbrl
+    symbol: "50863"

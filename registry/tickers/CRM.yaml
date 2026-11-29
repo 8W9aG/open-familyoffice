@@ -1,0 +1,12 @@
+name: "Salesforce"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: yahoo-finance
+    symbol: CRM
+  - dataset: sec-edgar
+    symbol: "1108524"
+  - dataset: sec-xbrl
+    symbol: "1108524"

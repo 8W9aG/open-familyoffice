@@ -1,0 +1,12 @@
+name: "AT&T"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: yahoo-finance
+    symbol: T
+  - dataset: sec-edgar
+    symbol: "732717"
+  - dataset: sec-xbrl
+    symbol: "732717"

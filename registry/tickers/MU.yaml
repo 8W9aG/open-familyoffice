@@ -1,0 +1,12 @@
+name: "Micron Technology"
+market: equities
+venue: NASDAQ
+regulated: true
+currency: USD
+sources:
+  - dataset: yahoo-finance
+    symbol: MU
+  - dataset: sec-edgar
+    symbol: "723125"
+  - dataset: sec-xbrl
+    symbol: "723125"

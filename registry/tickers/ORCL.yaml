@@ -1,0 +1,12 @@
+name: "Oracle Corporation"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: yahoo-finance
+    symbol: ORCL
+  - dataset: sec-edgar
+    symbol: "1341439"
+  - dataset: sec-xbrl
+    symbol: "1341439"

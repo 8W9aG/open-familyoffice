@@ -1,0 +1,12 @@
+name: "Uber"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: yahoo-finance
+    symbol: UBER
+  - dataset: sec-edgar
+    symbol: "1543151"
+  - dataset: sec-xbrl
+    symbol: "1543151"

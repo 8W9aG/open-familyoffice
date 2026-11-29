@@ -1,0 +1,12 @@
+name: "Advanced Micro Devices"
+market: equities
+venue: NASDAQ
+regulated: true
+currency: USD
+sources:
+  - dataset: yahoo-finance
+    symbol: AMD
+  - dataset: sec-edgar
+    symbol: "2488"
+  - dataset: sec-xbrl
+    symbol: "2488"

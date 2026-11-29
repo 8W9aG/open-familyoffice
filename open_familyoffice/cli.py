@@ -78,7 +78,7 @@ def evaluate_command(strategy: str, root: Path, venue: str, regime: str,
     from open_familyoffice.costs import VENUES
     from open_familyoffice.harness import Settings, evaluate
     from open_familyoffice.store import Store
-    from open_familyoffice.strategies import targets_for
+    from open_familyoffice.strategies import reads, targets_for
 
     registry = units.load(registry_root) if registry_root else units.load()
     unit = registry.strategies.get(strategy)
@@ -88,7 +88,7 @@ def evaluate_command(strategy: str, root: Path, venue: str, regime: str,
     if code is None:
         raise click.ClickException(f"{strategy} has no rule, and no code in strategies/")
     store = Store(root)
-    sources = [*(registry.tickers[t].sources[0] for t in unit.tickers), *unit.datasets, RISK_FREE]
+    sources = [*reads(registry, unit), RISK_FREE]
     records = {source: store.records(source) for source in sources}
     result = evaluate(registry, records, unit, code, datetime.now(UTC),
                       Settings(VENUES[venue], regime))  # fmt: skip
@@ -129,7 +129,7 @@ def evaluate_portfolio_command(portfolio: str, root: Path, venue: str, regime: s
     from open_familyoffice.harness import Settings
     from open_familyoffice.portfolios import evaluate_portfolio
     from open_familyoffice.store import Store
-    from open_familyoffice.strategies import targets_for
+    from open_familyoffice.strategies import reads, targets_for
 
     registry = units.load(registry_root) if registry_root else units.load()
     unit = registry.portfolios.get(portfolio)
@@ -141,8 +141,7 @@ def evaluate_portfolio_command(portfolio: str, root: Path, venue: str, regime: s
     if missing:
         raise click.ClickException(f"no rule, and no code in strategies/, for {', '.join(missing)}")
     store = Store(root)
-    sources = {src for s in held for src in (*(registry.tickers[t].sources[0] for t in s.tickers),
-                                             *s.datasets)} | {RISK_FREE}  # fmt: skip
+    sources = {src for s in held for src in reads(registry, s)} | {RISK_FREE}
     records = {source: store.records(source) for source in sources}
     result = evaluate_portfolio(registry, records, unit, codes, datetime.now(UTC),  # type: ignore[arg-type]
                                 Settings(VENUES[venue], regime))  # fmt: skip
@@ -192,7 +191,7 @@ def climb_command(pool: str, root: Path, risk: float, cap: float, start: tuple[s
     from open_familyoffice.cash import RISK_FREE
     from open_familyoffice.costs import VENUES
     from open_familyoffice.harness import Settings
-    from open_familyoffice.strategies import implementation
+    from open_familyoffice.strategies import implementation, reads
     from open_familyoffice.trials import Ledger
 
     registry = units.load(registry_root) if registry_root else units.load()
@@ -205,8 +204,7 @@ def climb_command(pool: str, root: Path, risk: float, cap: float, start: tuple[s
         raise click.ClickException(f"the start pool isn't among them: {', '.join(unknown)}")
     store = climb.Climbs(root)
     held = [registry.strategies[s] for s in ready]
-    sources = {src for s in held for src in (*(registry.tickers[t].sources[0] for t in s.tickers),
-                                             *s.datasets)} | {RISK_FREE}  # fmt: skip
+    sources = {src for s in held for src in reads(registry, s)} | {RISK_FREE}
     records = {source: store.records(source) for source in sources}
     now = datetime.now(UTC)
     runs = climb.alone_runs(registry, records, list(ready), ready, now,

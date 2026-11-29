@@ -1,0 +1,12 @@
+name: "Gilead Sciences"
+market: equities
+venue: NASDAQ
+regulated: true
+currency: USD
+sources:
+  - dataset: yahoo-finance
+    symbol: GILD
+  - dataset: sec-edgar
+    symbol: "882095"
+  - dataset: sec-xbrl
+    symbol: "882095"

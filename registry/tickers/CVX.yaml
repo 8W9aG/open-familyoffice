@@ -1,0 +1,12 @@
+name: "Chevron Corporation"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: yahoo-finance
+    symbol: CVX
+  - dataset: sec-edgar
+    symbol: "93410"
+  - dataset: sec-xbrl
+    symbol: "93410"

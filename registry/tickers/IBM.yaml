@@ -1,0 +1,12 @@
+name: "IBM"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: yahoo-finance
+    symbol: IBM
+  - dataset: sec-edgar
+    symbol: "51143"
+  - dataset: sec-xbrl
+    symbol: "51143"

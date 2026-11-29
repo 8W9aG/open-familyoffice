@@ -1,0 +1,12 @@
+name: "Comcast"
+market: equities
+venue: NASDAQ
+regulated: true
+currency: USD
+sources:
+  - dataset: yahoo-finance
+    symbol: CMCSA
+  - dataset: sec-edgar
+    symbol: "1166691"
+  - dataset: sec-xbrl
+    symbol: "1166691"

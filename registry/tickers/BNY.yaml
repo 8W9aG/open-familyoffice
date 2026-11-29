@@ -1,0 +1,12 @@
+name: "BNY Mellon"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: yahoo-finance
+    symbol: BNY
+  - dataset: sec-edgar
+    symbol: "1390777"
+  - dataset: sec-xbrl
+    symbol: "1390777"

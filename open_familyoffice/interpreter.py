@@ -26,7 +26,7 @@ from open_familyoffice.spec import PAIRS, WINDOWED, Parameters
 
 Node = Mapping[str, Any]
 CLOSE, VALUE = "Close", "value"  # the fields that price and series read by default
-INPUTS = ("price", "series", "clock")
+INPUTS = ("price", "series", "clock", "filed")
 
 
 class Short(Exception):  # noqa: N818 (not an error: a value can't be read yet)
@@ -46,6 +46,17 @@ class Feed(Protocol):
 
         Returns:
             The bars, in time order.
+        """
+
+    def filed(self, ticker: str, field: str) -> list[Any]:
+        """The bars of one field of a ticker's filings in ``sec-xbrl`` (#828).
+
+        Args:
+            ticker: The ticker's id.
+            field: The field, one of ``xbrl.FIELDS``.
+
+        Returns:
+            The bars, in time order, or none.
         """
 
 
@@ -74,7 +85,7 @@ class Context:
         """An input's values, oldest first.
 
         Args:
-            op: "price", "series" or "clock".
+            op: "price", "series", "clock" or "filed".
             args: The input's fields.
 
         Returns:
@@ -82,8 +93,14 @@ class Context:
             have a close, as ``price`` does with every day, so the two line up bar for bar.
             ``price`` with ``days: weekdays`` leaves out the weekend's bars.
         """
+        if op == "filed":
+            key: tuple[str, ...] = (self.ticker, "filed", args["field"])
+            if key not in self.cache:
+                bars = self.data.filed(self.ticker, args["field"])
+                self.cache[key] = [float(b.values[VALUE]) for b in bars if VALUE in b.values]
+            return self.cache[key]
         if op == "clock":
-            key: tuple[str, ...] = (self.ticker, CLOSE, args["zone"])
+            key = (self.ticker, CLOSE, args["zone"])
         elif op == "price":
             key = (self.ticker, CLOSE, str((args or {}).get("days") == "weekdays"))
         else:
@@ -195,6 +212,7 @@ def _windowed(op: str, child: Node, window: int, ctx: Context, back: int) -> flo
         if start == 0:
             raise Short
         return value(child, ctx, back) / start - 1
+    # A volatility reads one bar more than the window, for the first one-bar change.
     if op == "volatility":
         xs = [value(child, ctx, back + k) for k in range(window + 1)]
         if 0 in xs[1:] or window < 2:
@@ -203,6 +221,8 @@ def _windowed(op: str, child: Node, window: int, ctx: Context, back: int) -> flo
     xs = [value(child, ctx, back + k) for k in range(window)]
     if op == "mean":
         return statistics.fmean(xs)
+    if op == "min":
+        return min(xs)
     if op == "median":
         return statistics.median(xs)
     spread = statistics.stdev(xs) if window > 1 else 0.0

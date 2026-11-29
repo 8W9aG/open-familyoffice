@@ -1,0 +1,12 @@
+name: "CVS Health"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: yahoo-finance
+    symbol: CVS
+  - dataset: sec-edgar
+    symbol: "64803"
+  - dataset: sec-xbrl
+    symbol: "64803"

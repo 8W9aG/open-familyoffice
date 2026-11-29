@@ -1,0 +1,12 @@
+name: "ConocoPhillips"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: yahoo-finance
+    symbol: COP
+  - dataset: sec-edgar
+    symbol: "1163165"
+  - dataset: sec-xbrl
+    symbol: "1163165"

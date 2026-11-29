@@ -1,0 +1,12 @@
+name: "PepsiCo"
+market: equities
+venue: NASDAQ
+regulated: true
+currency: USD
+sources:
+  - dataset: yahoo-finance
+    symbol: PEP
+  - dataset: sec-edgar
+    symbol: "77476"
+  - dataset: sec-xbrl
+    symbol: "77476"

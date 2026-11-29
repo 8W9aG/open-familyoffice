@@ -1,0 +1,12 @@
+name: "Nvidia"
+market: equities
+venue: NASDAQ
+regulated: true
+currency: USD
+sources:
+  - dataset: yahoo-finance
+    symbol: NVDA
+  - dataset: sec-edgar
+    symbol: "1045810"
+  - dataset: sec-xbrl
+    symbol: "1045810"

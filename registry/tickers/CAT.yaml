@@ -1,0 +1,12 @@
+name: "Caterpillar Inc."
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: yahoo-finance
+    symbol: CAT
+  - dataset: sec-edgar
+    symbol: "18230"
+  - dataset: sec-xbrl
+    symbol: "18230"

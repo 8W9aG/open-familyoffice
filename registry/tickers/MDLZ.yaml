@@ -1,0 +1,12 @@
+name: "Mondel\u0113z International"
+market: equities
+venue: NASDAQ
+regulated: true
+currency: USD
+sources:
+  - dataset: yahoo-finance
+    symbol: MDLZ
+  - dataset: sec-edgar
+    symbol: "1103982"
+  - dataset: sec-xbrl
+    symbol: "1103982"

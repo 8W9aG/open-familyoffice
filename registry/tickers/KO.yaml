@@ -1,0 +1,12 @@
+name: "The Coca-Cola Company"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: yahoo-finance
+    symbol: KO
+  - dataset: sec-edgar
+    symbol: "21344"
+  - dataset: sec-xbrl
+    symbol: "21344"

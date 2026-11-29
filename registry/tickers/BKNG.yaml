@@ -1,0 +1,12 @@
+name: "Booking Holdings"
+market: equities
+venue: NASDAQ
+regulated: true
+currency: USD
+sources:
+  - dataset: yahoo-finance
+    symbol: BKNG
+  - dataset: sec-edgar
+    symbol: "1075531"
+  - dataset: sec-xbrl
+    symbol: "1075531"

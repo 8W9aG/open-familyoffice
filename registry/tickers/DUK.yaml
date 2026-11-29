@@ -1,0 +1,12 @@
+name: "Duke Energy"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: yahoo-finance
+    symbol: DUK
+  - dataset: sec-edgar
+    symbol: "1326160"
+  - dataset: sec-xbrl
+    symbol: "1326160"

@@ -1,0 +1,12 @@
+name: "Charles Schwab Corporation"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: yahoo-finance
+    symbol: SCHW
+  - dataset: sec-edgar
+    symbol: "316709"
+  - dataset: sec-xbrl
+    symbol: "316709"

@@ -1,0 +1,12 @@
+name: "Dell Technologies"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: yahoo-finance
+    symbol: DELL
+  - dataset: sec-edgar
+    symbol: "1571996"
+  - dataset: sec-xbrl
+    symbol: "1571996"

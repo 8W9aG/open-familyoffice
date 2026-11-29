@@ -1,0 +1,12 @@
+name: "Lowe's"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: yahoo-finance
+    symbol: LOW
+  - dataset: sec-edgar
+    symbol: "60667"
+  - dataset: sec-xbrl
+    symbol: "60667"

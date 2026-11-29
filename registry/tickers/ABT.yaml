@@ -1,0 +1,12 @@
+name: "Abbott Laboratories"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: yahoo-finance
+    symbol: ABT
+  - dataset: sec-edgar
+    symbol: "1800"
+  - dataset: sec-xbrl
+    symbol: "1800"

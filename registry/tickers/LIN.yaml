@@ -1,0 +1,12 @@
+name: "Linde plc"
+market: equities
+venue: NASDAQ
+regulated: true
+currency: USD
+sources:
+  - dataset: yahoo-finance
+    symbol: LIN
+  - dataset: sec-edgar
+    symbol: "1707925"
+  - dataset: sec-xbrl
+    symbol: "1707925"

@@ -1,0 +1,12 @@
+name: "U.S. Bancorp"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: yahoo-finance
+    symbol: USB
+  - dataset: sec-edgar
+    symbol: "36104"
+  - dataset: sec-xbrl
+    symbol: "36104"

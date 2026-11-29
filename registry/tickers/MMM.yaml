@@ -1,0 +1,12 @@
+name: "3M"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: yahoo-finance
+    symbol: MMM
+  - dataset: sec-edgar
+    symbol: "66740"
+  - dataset: sec-xbrl
+    symbol: "66740"

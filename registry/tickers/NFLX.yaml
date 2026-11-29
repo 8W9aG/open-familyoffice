@@ -1,0 +1,12 @@
+name: "Netflix, Inc."
+market: equities
+venue: NASDAQ
+regulated: true
+currency: USD
+sources:
+  - dataset: yahoo-finance
+    symbol: NFLX
+  - dataset: sec-edgar
+    symbol: "1065280"
+  - dataset: sec-xbrl
+    symbol: "1065280"
