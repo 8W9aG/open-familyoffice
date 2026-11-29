@@ -8,3 +8,5 @@ sources:
     symbol: CRM
   - dataset: sec-edgar
     symbol: "1108524"
+  - dataset: sec-xbrl
+    symbol: "1108524"

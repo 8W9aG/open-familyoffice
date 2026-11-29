@@ -8,3 +8,5 @@ sources:
     symbol: MCD
   - dataset: sec-edgar
     symbol: "63908"
+  - dataset: sec-xbrl
+    symbol: "63908"

@@ -8,3 +8,5 @@ sources:
     symbol: CSCO
   - dataset: sec-edgar
     symbol: "858877"
+  - dataset: sec-xbrl
+    symbol: "858877"

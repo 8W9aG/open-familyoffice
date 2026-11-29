@@ -8,3 +8,5 @@ sources:
     symbol: DELL
   - dataset: sec-edgar
     symbol: "1571996"
+  - dataset: sec-xbrl
+    symbol: "1571996"

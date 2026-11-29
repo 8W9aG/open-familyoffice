@@ -8,3 +8,5 @@ sources:
     symbol: COP
   - dataset: sec-edgar
     symbol: "1163165"
+  - dataset: sec-xbrl
+    symbol: "1163165"

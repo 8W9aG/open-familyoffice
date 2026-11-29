@@ -8,3 +8,5 @@ sources:
     symbol: HD
   - dataset: sec-edgar
     symbol: "354950"
+  - dataset: sec-xbrl
+    symbol: "354950"

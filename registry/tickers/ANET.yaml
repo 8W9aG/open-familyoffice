@@ -8,3 +8,5 @@ sources:
     symbol: ANET
   - dataset: sec-edgar
     symbol: "1596532"
+  - dataset: sec-xbrl
+    symbol: "1596532"

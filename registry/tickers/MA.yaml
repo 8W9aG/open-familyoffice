@@ -8,3 +8,5 @@ sources:
     symbol: MA
   - dataset: sec-edgar
     symbol: "1141391"
+  - dataset: sec-xbrl
+    symbol: "1141391"

@@ -8,3 +8,5 @@ sources:
     symbol: TXN
   - dataset: sec-edgar
     symbol: "97476"
+  - dataset: sec-xbrl
+    symbol: "97476"

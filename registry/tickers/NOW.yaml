@@ -8,3 +8,5 @@ sources:
     symbol: NOW
   - dataset: sec-edgar
     symbol: "1373715"
+  - dataset: sec-xbrl
+    symbol: "1373715"

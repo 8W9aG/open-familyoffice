@@ -8,3 +8,5 @@ sources:
     symbol: SBUX
   - dataset: sec-edgar
     symbol: "829224"
+  - dataset: sec-xbrl
+    symbol: "829224"

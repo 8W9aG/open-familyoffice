@@ -8,3 +8,5 @@ sources:
     symbol: XOM
   - dataset: sec-edgar
     symbol: "2115436"
+  - dataset: sec-xbrl
+    symbol: "2115436"

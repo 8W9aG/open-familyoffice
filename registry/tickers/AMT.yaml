@@ -8,3 +8,5 @@ sources:
     symbol: AMT
   - dataset: sec-edgar
     symbol: "1053507"
+  - dataset: sec-xbrl
+    symbol: "1053507"

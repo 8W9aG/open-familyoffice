@@ -8,3 +8,5 @@ sources:
     symbol: MMM
   - dataset: sec-edgar
     symbol: "66740"
+  - dataset: sec-xbrl
+    symbol: "66740"

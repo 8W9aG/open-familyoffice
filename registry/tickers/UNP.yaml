@@ -8,3 +8,5 @@ sources:
     symbol: UNP
   - dataset: sec-edgar
     symbol: "100885"
+  - dataset: sec-xbrl
+    symbol: "100885"

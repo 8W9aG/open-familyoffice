@@ -8,3 +8,5 @@ sources:
     symbol: AVGO
   - dataset: sec-edgar
     symbol: "1730168"
+  - dataset: sec-xbrl
+    symbol: "1730168"

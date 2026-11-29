@@ -8,3 +8,5 @@ sources:
     symbol: DIS
   - dataset: sec-edgar
     symbol: "1744489"
+  - dataset: sec-xbrl
+    symbol: "1744489"

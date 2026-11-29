@@ -8,3 +8,5 @@ sources:
     symbol: AMAT
   - dataset: sec-edgar
     symbol: "6951"
+  - dataset: sec-xbrl
+    symbol: "6951"

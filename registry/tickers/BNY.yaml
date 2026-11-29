@@ -8,3 +8,5 @@ sources:
     symbol: BNY
   - dataset: sec-edgar
     symbol: "1390777"
+  - dataset: sec-xbrl
+    symbol: "1390777"

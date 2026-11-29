@@ -8,3 +8,5 @@ sources:
     symbol: ABBV
   - dataset: sec-edgar
     symbol: "1551152"
+  - dataset: sec-xbrl
+    symbol: "1551152"

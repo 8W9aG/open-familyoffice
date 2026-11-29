@@ -8,3 +8,5 @@ sources:
     symbol: PG
   - dataset: sec-edgar
     symbol: "80424"
+  - dataset: sec-xbrl
+    symbol: "80424"

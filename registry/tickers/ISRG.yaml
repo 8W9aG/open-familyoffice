@@ -8,3 +8,5 @@ sources:
     symbol: ISRG
   - dataset: sec-edgar
     symbol: "1035267"
+  - dataset: sec-xbrl
+    symbol: "1035267"

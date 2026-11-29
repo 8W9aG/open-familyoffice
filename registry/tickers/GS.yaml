@@ -8,3 +8,5 @@ sources:
     symbol: GS
   - dataset: sec-edgar
     symbol: "886982"
+  - dataset: sec-xbrl
+    symbol: "886982"

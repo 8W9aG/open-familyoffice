@@ -8,3 +8,5 @@ sources:
     symbol: MDT
   - dataset: sec-edgar
     symbol: "1613103"
+  - dataset: sec-xbrl
+    symbol: "1613103"

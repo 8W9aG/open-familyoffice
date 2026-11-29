@@ -8,3 +8,5 @@ sources:
     symbol: T
   - dataset: sec-edgar
     symbol: "732717"
+  - dataset: sec-xbrl
+    symbol: "732717"

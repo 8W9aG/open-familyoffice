@@ -8,3 +8,5 @@ sources:
     symbol: BMY
   - dataset: sec-edgar
     symbol: "14272"
+  - dataset: sec-xbrl
+    symbol: "14272"

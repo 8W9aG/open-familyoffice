@@ -8,3 +8,5 @@ sources:
     symbol: BAC
   - dataset: sec-edgar
     symbol: "70858"
+  - dataset: sec-xbrl
+    symbol: "70858"

@@ -8,3 +8,5 @@ sources:
     symbol: LIN
   - dataset: sec-edgar
     symbol: "1707925"
+  - dataset: sec-xbrl
+    symbol: "1707925"

@@ -8,3 +8,5 @@ sources:
     symbol: EMR
   - dataset: sec-edgar
     symbol: "32604"
+  - dataset: sec-xbrl
+    symbol: "32604"

@@ -33,6 +33,9 @@ class Fake:
     def ticker(self, ticker):
         return self._bars(self.prices[ticker], "Close")
 
+    def filed(self, ticker, field):
+        return self.series.get(Source("sec-xbrl", f"{ticker}.{field}"), [])
+
 
 PRICE = {"price": {}}
 P = {"w": 2, "n": 1, "k": 3, "one": 1, "half": 0.5, "two": 2, "flag": True, "word": "x"}
@@ -539,3 +542,40 @@ def test_a_forecast_reads_no_bar_after_now_and_needs_every_sample():
 def test_a_bad_forecast_is_refused(params, match):
     with pytest.raises(spec.SpecError, match=match):
         spec.node(_forecast(), {**FIT, **params}, "rule.score")
+
+
+# A ticker's own filings, and the lowest of a window (#828)
+
+
+def test_filed_reads_the_ticker_s_own_field_and_min_the_lowest_of_a_window():
+    eps = {Source("sec-xbrl", "A.eps_diluted"): [1.0, -0.5, 2.0, 3.0]}
+    assert read({"filed": {"field": "eps_diluted"}}, {"A": [1.0]}, series=eps) == 3.0
+    lowest = {"min": {"of": {"filed": {"field": "eps_diluted"}}, "window": "k"}}
+    assert read(lowest, {"A": [1.0]}, series=eps) == -0.5  # the last 3: -0.5, 2, 3
+    assert read(lowest, {"A": [1.0]}, series=eps, parameters={**P, "k": 2}) == 2.0
+    with pytest.raises(Short):  # B files nothing
+        read({"filed": {"field": "eps_diluted"}}, {"A": [1.0], "B": [1.0]}, ticker="B", series=eps)
+
+
+def test_filed_must_name_an_xbrl_field():
+    with pytest.raises(spec.SpecError, match=r"^rule.score.filed.field: one of revenue, "):
+        spec.node({"filed": {"field": "ebitda"}}, P, "rule.score")
+
+
+def test_the_filed_fields_of_a_rule_are_found_wherever_they_are():
+    rule = {"score": {"filed": {"field": "revenue"}},
+            "when": {"and": {"of": [{"gt": {"a": {"filed": {"field": "equity"}}, "b": PRICE}}]}},
+            "sizing": {"weights": "equal", "side": "long"}}  # fmt: skip
+    assert spec.filed_fields(rule) == {"revenue", "equity"}
+    assert spec.filed_fields({"score": PRICE}) == set()
+
+
+def test_a_forecast_window_of_two_more_than_its_inputs_is_enough():
+    spec.node(_forecast(), {**FIT, "win": 3}, "rule.score")  # one x: 3 samples are enough
+
+
+def test_volatility_reads_prices_of_one_but_not_of_zero():
+    vol = {"volatility": {"of": PRICE, "window": "two"}}
+    assert read(vol, {"A": [1.0, 2.0, 1.0]}) == pytest.approx(statistics.stdev([1.0, -0.5]))
+    with pytest.raises(Short):
+        read(vol, {"A": [1.0, 0.0, 1.0]})

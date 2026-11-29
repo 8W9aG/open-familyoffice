@@ -8,3 +8,5 @@ sources:
     symbol: PANW
   - dataset: sec-edgar
     symbol: "1327567"
+  - dataset: sec-xbrl
+    symbol: "1327567"

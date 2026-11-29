@@ -8,3 +8,5 @@ sources:
     symbol: VZ
   - dataset: sec-edgar
     symbol: "732712"
+  - dataset: sec-xbrl
+    symbol: "732712"

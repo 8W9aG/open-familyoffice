@@ -8,3 +8,5 @@ sources:
     symbol: GD
   - dataset: sec-edgar
     symbol: "40533"
+  - dataset: sec-xbrl
+    symbol: "40533"

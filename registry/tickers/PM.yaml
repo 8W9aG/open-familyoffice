@@ -8,3 +8,5 @@ sources:
     symbol: PM
   - dataset: sec-edgar
     symbol: "1413329"
+  - dataset: sec-xbrl
+    symbol: "1413329"

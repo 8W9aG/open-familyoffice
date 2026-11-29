@@ -8,3 +8,5 @@ sources:
     symbol: TMO
   - dataset: sec-edgar
     symbol: "97745"
+  - dataset: sec-xbrl
+    symbol: "97745"
