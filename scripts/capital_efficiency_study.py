@@ -29,6 +29,7 @@ from pathlib import Path
 import numpy as np
 
 from open_familyoffice.metrics import capital_efficiency, expected_max, long_run_variance
+from open_familyoffice.scoring import default_lags as lags  # ⌊4(n/100)^(2/9)⌋
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "papers" / "capital-efficiency" / "results.jsonl"
@@ -159,15 +160,6 @@ DESIGNS: dict[str, tuple[Callable[[np.random.Generator, int], tuple], float]] = 
     "short volatility": (short_vol, (CARRY - CRASH * CRASH_SIZE) / MARGIN_PER_VOL),
     "prediction market": (prediction, EDGE / ((PRICE_LOW + PRICE_HIGH) / 2)),
 }
-
-
-def lags(n: int) -> int:
-    """The Newey–West lags: ⌊4(n/100)^(2/9)⌋, which grows slowly with the record's length.
-
-    Args:
-        n: The record's length.
-    """
-    return math.floor(4 * (n / 100) ** (2 / 9))
 
 
 def block(n: int) -> int:
