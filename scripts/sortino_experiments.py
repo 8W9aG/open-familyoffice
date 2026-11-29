@@ -263,6 +263,7 @@ def difference(cell: Cell) -> dict:
     d = ra - rb
     f = influence(a) - influence(b)
     iid = np.sqrt(np.mean(f**2, axis=1) / cell.n)
+    # The bootstrap's critical value is per replicate, so it adapts to each pair's data.
     crit = np.array([_boot_difference(a[i], b[i], rng) for i in range(REPLICATES)])
     rejects = {
         "delta": np.abs(d / iid) > Z95,
@@ -363,6 +364,7 @@ def choices(cell: Cell) -> dict:
     y = mu + sd * rng.standard_normal((2 * REPLICATES, cell.n))
     below = (y <= 0).sum(axis=1)
     p = N01.cdf(-mu / sd)
+    # Each estimator's true value, from the closed form, and its estimates on the samples.
     estimators = {
         "sharpe": (mu / sd, y.mean(axis=1) / y.std(axis=1, ddof=1)),
         "sortino_n": (normal_ratio(mu, sd), ratios(y)[0]),
