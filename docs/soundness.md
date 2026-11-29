@@ -339,9 +339,10 @@ The verdict is a gate: rejected, candidate or paper trade. It doesn't rank the s
 - *Compute:*
   - Capital use: each period's gross exposure $g_t = \sum_i |w_{i,t}|$, from the weights that the run held (`Run.held`). The harness records no margin, so gross exposure stands in for it.
   - The pool's capital use is its strategies' weighted sum, and $\hat c_P$ is its peak.
-  - The overlap: $O_s = (\hat c_{P \cup \{s\}} - \hat c_P) / (w_s\,\hat g_s)$, with $\hat g_s$ the strategy's own peak. $O_s = 0$ means that its capital is used only when the pool's isn't. $O_s = 1$ means that the two peak together.
+  - The overlap: $O_s = (\hat c_{P \cup \{s\}} - \hat c_P) / (w_s\,\hat g_s)$, with $\hat g_s$ the strategy's own peak. $O_s = 0$ means that its capital is used only when the pool's isn't. $O_s = 1$ means that the two peak together. Both peaks take the other strategies at the same weights, those of the pool with $s$ in it, so $O_s$ is between 0 and 1.
   - The return on capital, `metrics.capital_efficiency`, with gross exposure as the margin.
 - *Error:* the block bootstrap (S6). #30 asks for a better inference on capital efficiency.
+- *Code:* `open_familyoffice/capital.py`. A portfolio's evaluation reports its peak, and each holding's overlap and return on capital.
 - *Warning:* none in the literature.
 
 **S6. Errors, ties and the order of selection (#596).**

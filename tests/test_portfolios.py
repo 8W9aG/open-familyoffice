@@ -6,7 +6,7 @@ from datetime import UTC, datetime, timedelta
 import pytest
 from click.testing import CliRunner
 
-from open_familyoffice import cli, verdict
+from open_familyoffice import betas, cli, verdict
 from open_familyoffice.actions import known_at
 from open_familyoffice.cash import RISK_FREE
 from open_familyoffice.harness import Settings, benchmark_runs, market, simulate
@@ -243,3 +243,12 @@ def test_the_portfolios_run_reads_through_the_settings_feed():
     targets = {"a": peek, "b": lambda _d, _n: {}}
     e = evaluate_portfolio(reg, records, p, targets, AT, Settings(FREE, feed=leaky))
     assert any(r != 0 for _t, r, _b in e.series)
+    # Each holding's run alone reads through it too, so "a" holds AAA there (#595).
+    assert "capital overlap a" in e.metrics
+
+
+def test_a_portfolio_s_beta_is_against_buy_and_hold():
+    reg, p, records = _world()
+    e = evaluate_portfolio(reg, records, p, TARGETS, AT, Settings(FREE))
+    returns, base = [r for _t, r, _b in e.series], [b for _t, _r, b in e.series]
+    assert e.metrics["beta, benchmark"] == betas.beta(returns, base, 5)  # no bills here
