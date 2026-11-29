@@ -1,0 +1,10 @@
+name: "Mastercard"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: yahoo-finance
+    symbol: MA
+  - dataset: sec-edgar
+    symbol: "1141391"

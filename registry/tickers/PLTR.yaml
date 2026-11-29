@@ -1,0 +1,10 @@
+name: "Palantir Technologies"
+market: equities
+venue: NASDAQ
+regulated: true
+currency: USD
+sources:
+  - dataset: yahoo-finance
+    symbol: PLTR
+  - dataset: sec-edgar
+    symbol: "1321655"

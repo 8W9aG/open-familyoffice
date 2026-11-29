@@ -1,0 +1,10 @@
+name: "Bank of America"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: yahoo-finance
+    symbol: BAC
+  - dataset: sec-edgar
+    symbol: "70858"

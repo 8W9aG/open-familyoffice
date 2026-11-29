@@ -1,0 +1,10 @@
+name: "Altria"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: yahoo-finance
+    symbol: MO
+  - dataset: sec-edgar
+    symbol: "764180"

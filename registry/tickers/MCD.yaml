@@ -1,0 +1,10 @@
+name: "McDonald's"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: yahoo-finance
+    symbol: MCD
+  - dataset: sec-edgar
+    symbol: "63908"

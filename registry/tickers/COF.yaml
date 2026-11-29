@@ -1,0 +1,10 @@
+name: "Capital One"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: yahoo-finance
+    symbol: COF
+  - dataset: sec-edgar
+    symbol: "927628"

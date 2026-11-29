@@ -1,0 +1,10 @@
+name: "Morgan Stanley"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: yahoo-finance
+    symbol: MS
+  - dataset: sec-edgar
+    symbol: "895421"

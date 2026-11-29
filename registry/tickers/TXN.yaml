@@ -1,0 +1,10 @@
+name: "Texas Instruments"
+market: equities
+venue: NASDAQ
+regulated: true
+currency: USD
+sources:
+  - dataset: yahoo-finance
+    symbol: TXN
+  - dataset: sec-edgar
+    symbol: "97476"

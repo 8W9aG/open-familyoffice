@@ -1,0 +1,10 @@
+name: "Walmart"
+market: equities
+venue: NASDAQ
+regulated: true
+currency: USD
+sources:
+  - dataset: yahoo-finance
+    symbol: WMT
+  - dataset: sec-edgar
+    symbol: "104169"

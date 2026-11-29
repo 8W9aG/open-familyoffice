@@ -1,0 +1,10 @@
+name: "Procter & Gamble"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: yahoo-finance
+    symbol: PG
+  - dataset: sec-edgar
+    symbol: "80424"

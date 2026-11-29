@@ -1,0 +1,10 @@
+name: "Boeing"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: yahoo-finance
+    symbol: BA
+  - dataset: sec-edgar
+    symbol: "12927"

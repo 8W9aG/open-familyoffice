@@ -41,6 +41,20 @@ Futures and futures options have no adequate free source (#221). Yahoo Finance's
 
 **Futures and options are series, not contracts.** A future's ticker is its continuous series, made by the stated roll. An option's ticker is the chain on its underlying. A strategy picks contracts from it by a rule, such as the 30-delta put nearest to 30 days to expiry. `units.load` checks that the chain's underlying exists, and that a futures option's underlying is a future.
 
+## Universes
+
+**The S&P 100, as of 2026-11-29 (#830).** The maintainer chose the S&P 100 as the universe of US stocks for #425's stock strategies (#828, #829). Its 101 members (Alphabet has two share classes) come from the index's list on Wikipedia, dated 21 September 2026, read on 2026-11-29. Each one's CIK and exchange come from Wikipedia's list of S&P 500 companies, because SEC EDGAR refuses a client with no contact. Each is a ticker with a `yahoo-finance` and a `sec-edgar` source. `BRK.B` is `BRK-B`, as Yahoo writes it.
+
+**It is survivor-biased.** Every member is alive, large and in the index today. A backtest on it sees no stock that failed, shrank or left the index before 2026, so its returns are too high. The harness adds the survivorship warning for Yahoo's data (#231). A universe with no look-ahead needs past index members or delisted stocks, which #663 looks for.
+
+```text
+AAPL ABBV ABT ACN ADBE AMAT AMD AMGN AMT AMZN ANET AVGO AXP BA BAC BKNG BLK BMY BNY BRK-B C CAT
+CMCSA COF COP COST CRM CSCO CVS CVX DE DELL DHR DIS DUK EMR FDX GD GE GEV GILD GM GOOG GOOGL GS
+HD IBM INTC INTU ISRG JNJ JPM KO LIN LLY LMT LOW LRCX MA MCD MDLZ MDT META MMM MO MRK MS MSFT MU
+NEE NFLX NOW NVDA ORCL PANW PEP PFE PG PLTR PM QCOM RTX SBUX SCHW SNDK SO T TMO TMUS TSLA TXN
+UBER UNH UNP UPS USB V VZ WFC WMT XOM
+```
+
 ## Strategies
 
 `registry/strategies/<id>.yaml` is a rule that turns data into actions on one or more tickers.

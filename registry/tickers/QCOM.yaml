@@ -1,0 +1,10 @@
+name: "Qualcomm"
+market: equities
+venue: NASDAQ
+regulated: true
+currency: USD
+sources:
+  - dataset: yahoo-finance
+    symbol: QCOM
+  - dataset: sec-edgar
+    symbol: "804328"

@@ -1,0 +1,10 @@
+name: "Eli Lilly and Company"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: yahoo-finance
+    symbol: LLY
+  - dataset: sec-edgar
+    symbol: "59478"

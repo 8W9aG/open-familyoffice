@@ -1,0 +1,10 @@
+name: "Deere & Company"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: yahoo-finance
+    symbol: DE
+  - dataset: sec-edgar
+    symbol: "315189"

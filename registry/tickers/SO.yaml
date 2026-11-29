@@ -1,0 +1,10 @@
+name: "Southern Company"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: yahoo-finance
+    symbol: SO
+  - dataset: sec-edgar
+    symbol: "92122"

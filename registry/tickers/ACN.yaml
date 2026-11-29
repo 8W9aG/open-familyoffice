@@ -1,0 +1,10 @@
+name: "Accenture"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: yahoo-finance
+    symbol: ACN
+  - dataset: sec-edgar
+    symbol: "1467373"

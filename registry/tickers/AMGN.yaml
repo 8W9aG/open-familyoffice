@@ -1,0 +1,10 @@
+name: "Amgen"
+market: equities
+venue: NASDAQ
+regulated: true
+currency: USD
+sources:
+  - dataset: yahoo-finance
+    symbol: AMGN
+  - dataset: sec-edgar
+    symbol: "318154"

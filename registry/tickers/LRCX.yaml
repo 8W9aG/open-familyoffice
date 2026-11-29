@@ -1,0 +1,10 @@
+name: "Lam Research"
+market: equities
+venue: NASDAQ
+regulated: true
+currency: USD
+sources:
+  - dataset: yahoo-finance
+    symbol: LRCX
+  - dataset: sec-edgar
+    symbol: "707549"

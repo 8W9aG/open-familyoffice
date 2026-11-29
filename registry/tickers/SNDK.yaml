@@ -1,0 +1,10 @@
+name: "Sandisk"
+market: equities
+venue: NASDAQ
+regulated: true
+currency: USD
+sources:
+  - dataset: yahoo-finance
+    symbol: SNDK
+  - dataset: sec-edgar
+    symbol: "2023554"

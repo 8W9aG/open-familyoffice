@@ -1,0 +1,10 @@
+name: "Lockheed Martin"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: yahoo-finance
+    symbol: LMT
+  - dataset: sec-edgar
+    symbol: "936468"

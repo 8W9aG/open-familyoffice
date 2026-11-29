@@ -1,0 +1,10 @@
+name: "Johnson & Johnson"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: yahoo-finance
+    symbol: JNJ
+  - dataset: sec-edgar
+    symbol: "200406"

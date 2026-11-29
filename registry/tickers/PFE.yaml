@@ -1,0 +1,10 @@
+name: "Pfizer"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: yahoo-finance
+    symbol: PFE
+  - dataset: sec-edgar
+    symbol: "78003"

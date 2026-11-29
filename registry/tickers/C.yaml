@@ -1,0 +1,10 @@
+name: "Citigroup"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: yahoo-finance
+    symbol: C
+  - dataset: sec-edgar
+    symbol: "831001"
