@@ -9,10 +9,12 @@ strategy has changed since its run.
 The script pulls the strategy's series into a local folder, as the hourly tick does
 (:func:`tick.pull`). Then it runs the harness (:func:`harness.evaluate`) and prints the
 verdict, each check, and a table of the strategy against its benchmark. Each strategy gets
-its own store in the folder, and its series are pulled at its own horizon. The tick pulls a
-series at the finest horizon that any strategy needs. A shared store can then mix hourly bars
-of one ticker with daily bars of another, and they share no times. The folder is a scratch
-store, not the Modal Volume: its data stays on this machine and is never committed.
+its own store in the folder. Its series are pulled as daily bars, or hourly for an hourly
+strategy, and the harness trades once each period of its horizon (#836). On the Volume, the
+graphs pull these series daily, and a rule's windows count those bars. One shared store would
+mix one ticker's hourly bars with another's daily bars, with no times in common (#840). The
+folder is a scratch store, not the Modal Volume: its data stays on this machine and is never
+committed.
 The recorded file holds only derived results: the verdict, the checks and the metrics.
 
 Usage::
@@ -188,8 +190,9 @@ def run(
         raise SystemExit(f"{strategy} has no rule, and no code in strategies/")
     sources = [*(registry.tickers[t].sources[0] for t in unit.tickers), *unit.datasets, RISK_FREE]
     store = Store(root / strategy)
-    # The strategy's own horizon for its series, and daily for the bill rate (cash.RISK_FREE).
-    horizons = {s: unit.horizon for s in sources} | {RISK_FREE: "daily"}
+    # Daily bars, as on the Volume, or hourly for an hourly strategy. The bill rate is daily.
+    bars = "hourly" if unit.horizon == "hourly" else "daily"
+    horizons = {s: bars for s in sources} | {RISK_FREE: "daily"}
     print(pull(store, FETCHERS, horizons, datetime.now(UTC)))
     records = {s: store.records(s) for s in sources}
     result = evaluate(registry, records, unit, code, datetime.now(UTC),
