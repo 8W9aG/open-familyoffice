@@ -383,6 +383,20 @@ def test_a_rule_can_trade_only_the_bar_its_clock_names():
     assert targets(Hourly(times[:2], [100.0, 101.0]), T0) == {}  # 09:30 isn't the bar
 
 
+def test_spy_intraday_momentum_trades_only_the_last_bar_by_the_morning_s_sign():
+    unit = units.load().strategies["spy-intraday-momentum"]
+    targets = targets_for(unit)
+    # Two winter days of hourly bars, 09:30 to 15:30 New York time, which is 14:30 to 20:30 UTC.
+    day = [f"T{h}:30:00+00:00" for h in range(14, 21)]
+    times = [f"2024-01-0{d}{t}" for d in (2, 3) for t in day]
+    up = [100.0] * 7 + [101.0, 101.0, 101.0, 101.0, 101.0, 101.0, 101.0]  # 10:30 close above
+    down = [100.0] * 7 + [99.0] * 7
+    at = {i: Hourly(times[: i + 1], up[: i + 1]) for i in range(len(times))}
+    assert targets(at[12], T0) == {"SPY": 1.0}  # the 14:30 bar of day 2: long the last bar
+    assert targets(Hourly(times[:13], down[:13]), T0) == {"SPY": -1.0}
+    assert all(targets(at[i], T0) == {} for i in range(len(times)) if i != 12)
+
+
 MOMENTUM = {"score": {"return": {"of": PRICE, "window": "one"}},
             "when": {"gt": {"a": PRICE, "b": {"value": {"name": "floor"}}}},
             "sizing": {"weights": "equal", "side": "long", "top": "one"}}  # fmt: skip
