@@ -1,0 +1,169 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 410" width="760" height="410" role="img">
+<title>Line charts for the quarterly, monthly and weekly horizons. For three learners, the leak of purged cross-validation as the embargo grows from 0 to 252 days.</title>
+<style>:root{--surface:#fcfcfb;--ink:#0b0b0b;--ink2:#52514e;--muted:#6b6a66;--neutral:#8a8985;--wash:#d9d8d2;--grid:#e8e7e2;--axis:#bdbcb5;--c1:#2a78d6;--c2:#eb6834;--c3:#1baf7a}@media (prefers-color-scheme: dark){:root{--surface:#1a1a19;--ink:#f0efec;--ink2:#c3c2b7;--muted:#a3a299;--neutral:#8f8e86;--wash:#3f3f3b;--grid:#2c2c2a;--axis:#55554f;--c1:#3987e5;--c2:#d95926;--c3:#199e70}}
+.bg{fill:var(--surface)}
+text{font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;fill:var(--ink2);font-size:12px}
+.title{fill:var(--ink);font-size:17px;font-weight:600}
+.sub{font-size:13px}
+.head{fill:var(--ink);font-size:13px;font-weight:600}
+.ink{fill:var(--ink)}
+.small{fill:var(--muted);font-size:11px}
+.grid{stroke:var(--grid);stroke-width:1}
+.axis{stroke:var(--axis);stroke-width:1}
+.dip{stroke:var(--neutral);stroke-width:1}
+.curve{fill:none;stroke:var(--ink);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.line{fill:none;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.range{stroke-width:2;stroke-linecap:round}
+.ring{stroke:var(--surface);stroke-width:2}
+.open{fill:var(--surface);stroke-width:2}
+.soft{opacity:.25}
+.ridge path{vector-effect:non-scaling-stroke}
+@media (prefers-reduced-motion: reduce){*{animation:none!important}}
+.bg2{fill:var(--surface)}
+.mesh{fill:none;stroke:var(--surface);stroke-width:.7;stroke-opacity:.8}
+.contour{stroke:var(--ink);stroke-width:2;stroke-linecap:round}
+.dipfloor{stroke:var(--ink);stroke-width:1.4;stroke-opacity:.75}
+.fc1{fill:var(--c1)}.fc2{fill:var(--c2)}.fc3{fill:var(--c3)}
+.fneutral{fill:var(--neutral)}.fwash{fill:var(--wash)}
+.sc1{stroke:var(--c1)}.sc2{stroke:var(--c2)}.sc3{stroke:var(--c3)}
+.sneutral{stroke:var(--neutral)}.swash{stroke:var(--wash)}
+</style>
+<rect class="bg" width="760" height="410" rx="10"/>
+<text x="20.0" y="30.0" class="title">Past one horizon, a longer embargo moves the leak by at most 0.004 IC</text>
+<text x="20.0" y="50.0" class="sub">Leak of purged five-fold cross-validation, purge of one horizon, against the</text>
+<text x="20.0" y="68.0" class="sub">embargo in days (log scale, 0 at the left), 200 replicates</text>
+<path class="grid" d="M60.0 299.8L273.3 299.8"/>
+<text x="53.0" y="303.8" class="small" text-anchor="end">−0.02</text>
+<path class="grid" d="M60.0 255.3L273.3 255.3"/>
+<text x="53.0" y="259.3" class="small" text-anchor="end">0.00</text>
+<path class="grid" d="M60.0 210.9L273.3 210.9"/>
+<text x="53.0" y="214.9" class="small" text-anchor="end">0.02</text>
+<path class="grid" d="M60.0 166.4L273.3 166.4"/>
+<text x="53.0" y="170.4" class="small" text-anchor="end">0.04</text>
+<path class="grid" d="M60.0 122.0L273.3 122.0"/>
+<text x="53.0" y="126.0" class="small" text-anchor="end">0.06</text>
+<path class="grid" d="M60.0 122.0L60.0 322.0"/>
+<text x="60.0" y="337.0" class="small" text-anchor="middle">0</text>
+<path class="grid" d="M179.2 122.0L179.2 322.0"/>
+<text x="179.2" y="337.0" class="small" text-anchor="middle">21</text>
+<path class="grid" d="M220.3 122.0L220.3 322.0"/>
+<text x="220.3" y="337.0" class="small" text-anchor="middle">63</text>
+<path class="grid" d="M273.3 122.0L273.3 322.0"/>
+<text x="273.3" y="337.0" class="small" text-anchor="middle">252</text>
+<path class="dip" d="M220.3 122.0L220.3 322.0"/>
+<path class="dip" d="M60.0 255.3L273.3 255.3"/>
+<text x="60.0" y="114.0" class="head">quarterly, h = 63</text>
+<text x="166.7" y="353.0" class="small" text-anchor="middle">embargo, days</text>
+<path class="line sc1" d="M60.0 175.3L179.2 179.3L185.6 179.6L220.3 178.4L246.8 177.6L273.3 168.7"/>
+<circle class="fc1" cx="60.0" cy="175.3" r="3"/>
+<circle class="fc1" cx="179.2" cy="179.3" r="3"/>
+<circle class="fc1" cx="185.6" cy="179.6" r="3"/>
+<circle class="fc1" cx="220.3" cy="178.4" r="3"/>
+<circle class="fc1" cx="246.8" cy="177.6" r="3"/>
+<circle class="fc1" cx="273.3" cy="168.7" r="3"/>
+<path class="line sc2" d="M60.0 165.3L179.2 184.9L185.6 185.1L220.3 186.0L246.8 193.6L273.3 184.2"/>
+<circle class="fc2" cx="60.0" cy="165.3" r="3"/>
+<circle class="fc2" cx="179.2" cy="184.9" r="3"/>
+<circle class="fc2" cx="185.6" cy="185.1" r="3"/>
+<circle class="fc2" cx="220.3" cy="186.0" r="3"/>
+<circle class="fc2" cx="246.8" cy="193.6" r="3"/>
+<circle class="fc2" cx="273.3" cy="184.2" r="3"/>
+<path class="line sc3" d="M60.0 250.0L179.2 271.3L185.6 272.7L220.3 274.4L246.8 282.4L273.3 280.4"/>
+<circle class="fc3" cx="60.0" cy="250.0" r="3"/>
+<circle class="fc3" cx="179.2" cy="271.3" r="3"/>
+<circle class="fc3" cx="185.6" cy="272.7" r="3"/>
+<circle class="fc3" cx="220.3" cy="274.4" r="3"/>
+<circle class="fc3" cx="246.8" cy="282.4" r="3"/>
+<circle class="fc3" cx="273.3" cy="280.4" r="3"/>
+<path class="grid" d="M291.3 299.8L504.7 299.8"/>
+<path class="grid" d="M291.3 255.3L504.7 255.3"/>
+<path class="grid" d="M291.3 210.9L504.7 210.9"/>
+<path class="grid" d="M291.3 166.4L504.7 166.4"/>
+<path class="grid" d="M291.3 122.0L504.7 122.0"/>
+<path class="grid" d="M291.3 122.0L291.3 322.0"/>
+<text x="291.3" y="337.0" class="small" text-anchor="middle">0</text>
+<path class="grid" d="M410.5 122.0L410.5 322.0"/>
+<text x="410.5" y="337.0" class="small" text-anchor="middle">21</text>
+<path class="grid" d="M451.7 122.0L451.7 322.0"/>
+<text x="451.7" y="337.0" class="small" text-anchor="middle">63</text>
+<path class="grid" d="M504.7 122.0L504.7 322.0"/>
+<text x="504.7" y="337.0" class="small" text-anchor="middle">252</text>
+<path class="dip" d="M410.5 122.0L410.5 322.0"/>
+<path class="dip" d="M291.3 255.3L504.7 255.3"/>
+<text x="291.3" y="114.0" class="head">monthly, h = 21</text>
+<text x="398.0" y="353.0" class="small" text-anchor="middle">embargo, days</text>
+<path class="line sc1" d="M291.3 186.9L410.5 188.7L416.9 188.7L436.3 189.1L451.7 190.2L478.1 185.3L504.7 182.4"/>
+<circle class="fc1" cx="291.3" cy="186.9" r="3"/>
+<circle class="fc1" cx="410.5" cy="188.7" r="3"/>
+<circle class="fc1" cx="416.9" cy="188.7" r="3"/>
+<circle class="fc1" cx="436.3" cy="189.1" r="3"/>
+<circle class="fc1" cx="451.7" cy="190.2" r="3"/>
+<circle class="fc1" cx="478.1" cy="185.3" r="3"/>
+<circle class="fc1" cx="504.7" cy="182.4" r="3"/>
+<path class="line sc2" d="M291.3 185.3L410.5 192.4L416.9 192.0L436.3 192.7L451.7 196.7L478.1 200.2L504.7 198.0"/>
+<circle class="fc2" cx="291.3" cy="185.3" r="3"/>
+<circle class="fc2" cx="410.5" cy="192.4" r="3"/>
+<circle class="fc2" cx="416.9" cy="192.0" r="3"/>
+<circle class="fc2" cx="436.3" cy="192.7" r="3"/>
+<circle class="fc2" cx="451.7" cy="196.7" r="3"/>
+<circle class="fc2" cx="478.1" cy="200.2" r="3"/>
+<circle class="fc2" cx="504.7" cy="198.0" r="3"/>
+<path class="line sc3" d="M291.3 251.6L410.5 258.4L416.9 258.2L436.3 262.2L451.7 262.2L478.1 260.7L504.7 258.7"/>
+<circle class="fc3" cx="291.3" cy="251.6" r="3"/>
+<circle class="fc3" cx="410.5" cy="258.4" r="3"/>
+<circle class="fc3" cx="416.9" cy="258.2" r="3"/>
+<circle class="fc3" cx="436.3" cy="262.2" r="3"/>
+<circle class="fc3" cx="451.7" cy="262.2" r="3"/>
+<circle class="fc3" cx="478.1" cy="260.7" r="3"/>
+<circle class="fc3" cx="504.7" cy="258.7" r="3"/>
+<path class="grid" d="M522.7 299.8L736.0 299.8"/>
+<path class="grid" d="M522.7 255.3L736.0 255.3"/>
+<path class="grid" d="M522.7 210.9L736.0 210.9"/>
+<path class="grid" d="M522.7 166.4L736.0 166.4"/>
+<path class="grid" d="M522.7 122.0L736.0 122.0"/>
+<path class="grid" d="M522.7 122.0L522.7 322.0"/>
+<text x="522.7" y="337.0" class="small" text-anchor="middle">0</text>
+<path class="grid" d="M641.8 122.0L641.8 322.0"/>
+<text x="641.8" y="337.0" class="small" text-anchor="middle">21</text>
+<path class="grid" d="M683.0 122.0L683.0 322.0"/>
+<text x="683.0" y="337.0" class="small" text-anchor="middle">63</text>
+<path class="grid" d="M736.0 122.0L736.0 322.0"/>
+<text x="736.0" y="337.0" class="small" text-anchor="middle">252</text>
+<path class="dip" d="M591.7 122.0L591.7 322.0"/>
+<path class="dip" d="M522.7 255.3L736.0 255.3"/>
+<text x="522.7" y="114.0" class="head">weekly, h = 5</text>
+<text x="629.3" y="353.0" class="small" text-anchor="middle">embargo, days</text>
+<path class="line sc1" d="M522.7 232.9L591.7 232.7L615.1 232.4L641.8 232.0L648.3 232.2L683.0 232.0L709.4 231.8L736.0 231.6"/>
+<circle class="fc1" cx="522.7" cy="232.9" r="3"/>
+<circle class="fc1" cx="591.7" cy="232.7" r="3"/>
+<circle class="fc1" cx="615.1" cy="232.4" r="3"/>
+<circle class="fc1" cx="641.8" cy="232.0" r="3"/>
+<circle class="fc1" cx="648.3" cy="232.2" r="3"/>
+<circle class="fc1" cx="683.0" cy="232.0" r="3"/>
+<circle class="fc1" cx="709.4" cy="231.8" r="3"/>
+<circle class="fc1" cx="736.0" cy="231.6" r="3"/>
+<path class="line sc2" d="M522.7 238.9L591.7 239.6L615.1 239.3L641.8 238.4L648.3 238.0L683.0 240.4L709.4 240.9L736.0 239.6"/>
+<circle class="fc2" cx="522.7" cy="238.9" r="3"/>
+<circle class="fc2" cx="591.7" cy="239.6" r="3"/>
+<circle class="fc2" cx="615.1" cy="239.3" r="3"/>
+<circle class="fc2" cx="641.8" cy="238.4" r="3"/>
+<circle class="fc2" cx="648.3" cy="238.0" r="3"/>
+<circle class="fc2" cx="683.0" cy="240.4" r="3"/>
+<circle class="fc2" cx="709.4" cy="240.9" r="3"/>
+<circle class="fc2" cx="736.0" cy="239.6" r="3"/>
+<path class="line sc3" d="M522.7 259.1L591.7 259.1L615.1 260.0L641.8 260.4L648.3 259.3L683.0 258.4L709.4 260.7L736.0 259.8"/>
+<circle class="fc3" cx="522.7" cy="259.1" r="3"/>
+<circle class="fc3" cx="591.7" cy="259.1" r="3"/>
+<circle class="fc3" cx="615.1" cy="260.0" r="3"/>
+<circle class="fc3" cx="641.8" cy="260.4" r="3"/>
+<circle class="fc3" cx="648.3" cy="259.3" r="3"/>
+<circle class="fc3" cx="683.0" cy="258.4" r="3"/>
+<circle class="fc3" cx="709.4" cy="260.7" r="3"/>
+<circle class="fc3" cx="736.0" cy="259.8" r="3"/>
+<circle class="fc1" cx="25.0" cy="376.0" r="5"/>
+<text x="35.0" y="380.0">ridge</text>
+<circle class="fc2" cx="84.0" cy="376.0" r="5"/>
+<text x="94.0" y="380.0">nearest neighbours</text>
+<circle class="fc3" cx="228.8" cy="376.0" r="5"/>
+<text x="238.8" y="380.0">time only</text>
+</svg>
