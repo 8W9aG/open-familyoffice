@@ -53,4 +53,4 @@
 
 **Later work and decay (point 4, #65).** The paper's sample ends in 2014, and I didn't read later tests of it. The repo's decay reviews give a prior. `post-publication-decay.md` finds that US stock predictors earn 58% less after publication. `strategy-decay.md` finds a loss of about half the Sharpe ratio. Applying them here is my step, not the papers'. A strategy here should expect about half the paper's alpha after 2014, before it is the expected return in a verdict.
 
-**Tone, from #417.** The paper uses Loughran and McDonald's word lists to classify the sentiment of a change. #417 reviews those lists, and waits on a copy of the paper from the maintainer.
+**Tone, from #417.** The paper uses Loughran and McDonald's word lists to classify the sentiment of a change. `loughran-mcdonald-dictionaries.md` reviews those lists. Tone alone has a weak effect, so it is most useful here as a way to classify a change.
