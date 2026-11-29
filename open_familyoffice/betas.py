@@ -40,14 +40,14 @@ def regression(y: Sequence[float], columns: Sequence[Sequence[float]],
                lags: int) -> list[Estimate]:  # fmt: skip
     """OLS of ``y`` on an intercept and some columns, with Newey–West (Bartlett) errors.
 
-    The error is the sandwich $(X'X)^{-1} S (X'X)^{-1}$, where $S$ sums each lag's
-    cross-products of $x_t e_t$ with the weight $1 - l/(L + 1)$. It has divisor n and no
-    small-sample correction.
+    The error is a sandwich. Its middle sums the cross-products of each period's
+    regressors times its residual, at each lag. Lag l has the Bartlett weight
+    1 − l/(lags + 1). The sums have divisor n, with no small-sample correction.
 
     Args:
         y: The returns.
         columns: The regressors, each as long as ``y``.
-        lags: The lags $L$, from 0 to n − 1.
+        lags: The lags, from 0 to n − 1.
 
     Returns:
         The intercept's estimate, then each column's.
