@@ -27,6 +27,7 @@ from typing import Any
 
 from open_familyoffice import betas, cash, pointintime, quality
 from open_familyoffice.actions import basis, consistent
+from open_familyoffice.align import by_day
 from open_familyoffice.costs import CostModel
 from open_familyoffice.evaluation import Check, Estimate, Evaluation
 from open_familyoffice.fetchers import BACKFILL
@@ -126,6 +127,7 @@ def market(tickers: Mapping[str, Sequence[dict[str, Any]]], end: datetime,
         spreads[ticker] = lagged(monthly(shown))
         volumes[ticker] = {datetime.fromisoformat(b.time): b.values["Volume"]
                            for b in shown if "Volume" in b.values}  # fmt: skip
+    closes = by_day(closes)  # daily bars from different markets, by trading date (#846)
     times = sorted(set.intersection(*(set(c) for c in closes.values())))
     if len(times) < 2:
         raise ValueError(f"{len(times)} shared time(s): a run needs at least 2")

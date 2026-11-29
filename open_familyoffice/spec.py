@@ -17,7 +17,8 @@ ticker's close, and ``series`` is one of the strategy's datasets. ``clock`` is t
 the ticker's bars starts, in hours of a named zone (14:30 is 14.5). With ``clock``, a rule can
 act on one bar of the day (#821). ``price`` with ``days: weekdays`` reads only the bars of
 Monday to Friday, in UTC. Then a window of bars spans the same time for a coin that trades
-every day as for a stock (#823). Each other node reads its
+every day as for a stock (#823). ``forecast`` fits a regression on past samples only, and
+forecasts with today's inputs (#824). Each other node reads its
 children at an offset of ``back`` bars, so ``lag`` and the crossings need no state.
 :func:`interpreter.interpret` gives the ``targets(data, now)`` function that the harness and
 the tick call. It reads only ``data``, which holds the bars up to ``now``, so no rule can look
@@ -57,6 +58,7 @@ GRAMMAR: dict[str, dict[str, str]] = {
     "percentile": {"of": "node"},
     **{op: {"of": "node", "window": "param"} for op in WINDOWED},
     **{op: {"a": "node", "b": "node"} for op in PAIRS},
+    "forecast": {"y": "node", "x": "nodes", "window": "param", "ahead": "param", "step": "param"},
 }
 RULE = {"score": "node", "when?": "node", "sizing": "sizing"}
 SIZING = {"weights": "text", "side": "text", "window?": "param", "top?": "param",
@@ -133,6 +135,12 @@ def node(value: Any, parameters: Parameters, where: str) -> None:
     _fields({} if args is None else args, GRAMMAR[op], parameters, f"{where}.{op}")
     if op == "price" and (args or {}).get("days", "all") not in DAYS:
         raise SpecError(f"{where}.price.days: one of {', '.join(DAYS)}")
+    if op == "forecast":
+        window, ahead, step = (float(parameters[args[k]]) for k in ("window", "ahead", "step"))
+        if not all(n.is_integer() and n >= 1 for n in (ahead, step)):
+            raise SpecError(f"{where}.forecast: ahead and step must be whole numbers, at least 1")
+        if not (window.is_integer() and window >= len(args["x"]) + 2):
+            raise SpecError(f"{where}.forecast.window: at least 2 more samples than x has nodes")
     if op == "clock":
         try:
             ZoneInfo(args["zone"])
