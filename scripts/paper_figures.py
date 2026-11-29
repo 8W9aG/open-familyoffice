@@ -17,6 +17,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
+import sortino_figures  # noqa: E402
 from figure_motion import counter, reveal  # noqa: E402
 from figure_svg import Figure, Panel  # noqa: E402
 
@@ -443,6 +444,9 @@ FIGURES: dict[Path, Callable[[list[dict]], str]] = {
     GRAPH / "media" / "versions.svg": versions,
     GRAPH / "media" / "hubs.svg": hubs,
     GRAPH / "media" / "methods.svg": methods,
+    sortino_figures.SORTINO / "media" / "coverage.svg": sortino_figures.coverage,
+    sortino_figures.SORTINO / "media" / "downside.svg": sortino_figures.downside,
+    sortino_figures.SORTINO / "media" / "deflated.svg": sortino_figures.deflated,
     CAPITAL / "media" / "coverage.svg": coverage,
     CAPITAL / "media" / "deflation.svg": deflation,
 }

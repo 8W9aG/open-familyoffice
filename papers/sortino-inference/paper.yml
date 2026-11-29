@@ -1,0 +1,9 @@
+type: article
+title: 'Inference for the Sortino Ratio: Intervals, Downside Counts, Differences and Deflation'
+authors:
+- name: Will Sackfield
+- name: Open Family Office
+date-released: '2026-11-29'
+version: preprint
+url: https://open-familyoffice.com/research/sortino-inference/index.html
+repository-code: https://github.com/8W9aG/open-familyoffice

@@ -1,6 +1,6 @@
 # Confidence, Likelihood, Probability
 
-**Citation.** Tore Schweder (University of Oslo) and Nils Lid Hjort (University of Oslo). *Confidence, Likelihood, Probability: Statistical Inference with Confidence Distributions*. Cambridge Series in Statistical and Probabilistic Mathematics 41, Cambridge University Press, New York, 2016. ISBN 978-0-521-86160-1 (hardback). A monograph of 15 chapters and an appendix on large-sample theory, about 500 pages.
+**Citation.** Tore Schweder (University of Oslo) and Nils Lid Hjort (University of Oslo). *Confidence, Likelihood, Probability: Statistical Inference with Confidence Distributions*. Cambridge Series in Statistical and Probabilistic Mathematics 41, Cambridge University Press, New York, 2016. ISBN 978-0-521-86160-1 (hardback). [doi.org/10.1017/CBO9781139046671](https://doi.org/10.1017/CBO9781139046671). A monograph of 15 chapters and an appendix on large-sample theory, about 500 pages.
 
 **Status.** **Planned.** The repo's probabilistic Sharpe ratio is already a confidence statement in the book's sense: the confidence that the true Sharpe ratio beats a threshold (`metrics.psr`). The book's warnings on ratios, and its bootstrap confidence distributions, bear on the Sortino question of #29. I've noted them there.
 
