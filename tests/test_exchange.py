@@ -76,6 +76,13 @@ def test_prose_like_exchange_dot_cites_nothing(tmp_path, monkeypatch):
     assert exchange.cited() == set()
 
 
+def test_a_url_that_ends_in_exchange_cites_nothing(tmp_path, monkeypatch):
+    url = "http://www.mathworks.com/matlabcentral/fileexchange/23271"
+    text = f"Code at {url}, data at exchange/basis."
+    _repo(tmp_path, monkeypatch, text)
+    assert exchange.cited() == {"basis"}
+
+
 def test_staging_never_takes_private_or_output_files(tmp_path, monkeypatch):
     _repo(tmp_path, monkeypatch, "Read exchange/basis.")
     (tmp_path / "exchange" / "basis").mkdir(parents=True)
