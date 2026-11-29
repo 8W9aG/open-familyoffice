@@ -1,1 +1,0 @@
-- **The FRED fetcher pulls every series, copyrighted ones too.** It no longer reads a series' notes and skips those marked "Copyright" (#296). The store is private, for internal use only, so the maintainer asked that licence terms not block a pull.

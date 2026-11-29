@@ -2,7 +2,7 @@
 
 Cross-validation of a trading signal leaks when a label spans several periods, because neighbouring observations then share returns. The usual remedies are a purge and an embargo around each test fold, yet their lengths are set by habit. We measure the leak, defined as the cross-validated rank correlation minus the score of the same model on returns a year later, on simulated paths with labels from one hour to one quarter. Shuffled five-fold cross-validation overstated the score by up to 0.80 when labels overlapped, and by at most 0.02 when they did not. Contiguous folds removed nearly all of it. A purge and an embargo of one label horizon brought a learner that memorises time to a leak whose interval held zero in all 15 settings, and longer embargoes, up to 252 days, moved the leak by at most 0.008. Ridge regression and nearest neighbours kept a leak of up to 0.09 with five folds, which no embargo removed. In the one setting with fewer folds, two folds cut it to 0.007.
 
-**Status:** Preprint. Work left: #737 (default purge and embargo in the splitters), #738 (the leak that no embargo removes, walk-forward and real returns).
+**Status:** Preprint. Work left: #738 (the leak that no embargo removes, walk-forward and real returns).
 
 ## Introduction
 

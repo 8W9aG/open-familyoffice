@@ -20,7 +20,7 @@ from collections.abc import Callable
 from datetime import UTC, date, datetime, timedelta
 from typing import TYPE_CHECKING, Any
 
-from open_familyoffice import aqr, releases, xbrl
+from open_familyoffice import aqr, releases, web, xbrl
 from open_familyoffice import fomc as calendar
 from open_familyoffice import fred as api
 from open_familyoffice.store import KNOWN, Bar
@@ -224,6 +224,7 @@ def _sec_json(url: str) -> dict[str, Any]:
     Raises:
         FetchSkipped: SEC_USER_AGENT isn't set. The SEC asks each automated client to
             name itself and a contact.
+        ValueError: The document is larger than ``web.MAX_BYTES``.
     """
     agent = os.environ.get("SEC_USER_AGENT")
     if not agent:
@@ -231,7 +232,7 @@ def _sec_json(url: str) -> dict[str, Any]:
     headers = {"User-Agent": agent}  # pragma: no mutate, equivalent: urllib normalises case
     request = urllib.request.Request(url, headers=headers)  # noqa: S310 (a fixed https URL)
     with urllib.request.urlopen(request, timeout=60) as response:  # noqa: S310 (a fixed https URL)
-        document: dict[str, Any] = json.load(response)
+        document: dict[str, Any] = json.loads(web.read(response, url))
     return document
 
 
