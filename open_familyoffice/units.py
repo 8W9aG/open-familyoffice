@@ -461,7 +461,8 @@ def load(root: Path = REGISTRY) -> Registry:
         The registry.
 
     Raises:
-        RegistryError: A strategy names a ticker that can't be traded.
+        RegistryError: A strategy names a ticker that can't be traded, or reads a series that
+            is no ticker's source.
     """
     reg = Registry(*(_read(root, kind) for kind in KINDS))
     for t in reg.tickers.values():
@@ -470,9 +471,14 @@ def load(root: Path = REGISTRY) -> Registry:
             _underlying(reg, t, t.chain)
         for dataset in dict.fromkeys(s.dataset for s in t.sources):
             reg.datasets[dataset].tickers.append(t.id)
+    registered = {src for t in reg.tickers.values() for src in t.sources}
     for s in reg.strategies.values():
         _check("strategies", s.id, "ticker", s.tickers, reg.tickers)
         _check("strategies", s.id, "dataset", [d.dataset for d in s.datasets], reg.datasets)
+        # Each series it reads is a ticker too, so the registry describes it (#851).
+        if loose := [f"{d.dataset} {d.symbol}" for d in s.datasets if d not in registered]:
+            raise RegistryError(f"strategies/{s.id}: {', '.join(loose)} is no ticker's source: "
+                                "register it in registry/tickers")  # fmt: skip
         if stuck := [t for t in s.tickers if not reg.tickers[t].tradable]:
             raise RegistryError(f"strategies/{s.id}: {', '.join(stuck)} can't be traded")
         for ticker in s.tickers:

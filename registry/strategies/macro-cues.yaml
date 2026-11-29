@@ -1,0 +1,33 @@
+name: Unit-weighted macro cues for SPY
+description: "Dawes's improper linear model (#421, #827), a qualitative judgement made testable. Four macro cues from FRED are signed in advance from the literature: the yield-curve slope (+), Moody's Baa credit spread (−), the VIX (−) and unemployment against its trend (−). Each is a z-score on its own trailing 5 years, and the signed z-scores are added with equal weights, with nothing fitted. At the start of each month it holds SPY when the sum is above zero, and bills otherwise. The benchmark is SPY bought and held. It is prelive: it has no verdict yet, and it trades nothing."
+horizon: monthly
+status: prelive
+tickers: [SPY]
+datasets:
+  - {dataset: fred, symbol: T10Y2Y}
+  - {dataset: fred, symbol: BAA10Y}
+  - {dataset: fred, symbol: VIXCLS}
+  - {dataset: fred, symbol: UNRATE}
+parameters:
+  daily_window: 1260
+  monthly_window: 60
+  zero: 0
+rule:
+  score:
+    price: {}
+  when:
+    gt:
+      a:
+        difference:
+          a:
+            difference:
+              a:
+                difference:
+                  a: {zscore: {of: {series: {dataset: fred, symbol: T10Y2Y}}, window: daily_window}}
+                  b: {zscore: {of: {series: {dataset: fred, symbol: BAA10Y}}, window: daily_window}}
+              b: {zscore: {of: {series: {dataset: fred, symbol: VIXCLS}}, window: daily_window}}
+          b: {zscore: {of: {series: {dataset: fred, symbol: UNRATE}}, window: monthly_window}}
+      b: {value: {name: zero}}
+  sizing:
+    weights: equal
+    side: long

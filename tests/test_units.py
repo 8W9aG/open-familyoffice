@@ -60,6 +60,18 @@ chain:
 # A portfolio's fields before its strategies.
 P = "name: N\ndescription: D\nstatus: prelive\nstrategies:\n"
 RATES = "datasets:\n  - dataset: rates\n    symbol: DGS10\n"  # a series beyond its tickers
+# The series' own ticker: every series a strategy reads is registered (#851).
+RATE = """
+name: A yield
+market: economic
+venue: A publisher
+regulated: false
+currency: USD
+tradable: false
+sources:
+  - dataset: rates
+    symbol: DGS10
+"""
 STRATEGY = """
 name: A strategy
 description: Buys and holds.
@@ -81,6 +93,7 @@ def root(tmp_path):
     _write(tmp_path, "datasets", "rates", DATASET)
     _write(tmp_path, "tickers", "AAA", TICKER.format(symbol="AAA"))
     _write(tmp_path, "tickers", "BBB", TICKER.format(symbol="BBB"))
+    _write(tmp_path, "tickers", "DGS10", RATE)
     _write(tmp_path, "strategies", "hold-a", STRATEGY.format(tickers="AAA") + RATES)
     _write(tmp_path, "strategies", "pair", STRATEGY.format(tickers="AAA, BBB"))
     _write(
@@ -632,7 +645,7 @@ def test_a_ticker_is_tradable_unless_it_says_otherwise(root):
     reg = load(root)
     assert reg.tickers["cpi"].tradable is False
     assert reg.tickers["cpi"].market == "economic"
-    assert all(t.tradable for k, t in reg.tickers.items() if k != "cpi")
+    assert all(t.tradable for k, t in reg.tickers.items() if k not in ("cpi", "DGS10"))
 
 
 @pytest.mark.parametrize("tradable", ["", "tradable: true"])
@@ -671,4 +684,32 @@ def test_tradable_must_be_true_or_false(root):
         root, "tickers", "cpi", ECONOMIC_SERIES.format(market="bonds", tradable="tradable: maybe")
     )
     with pytest.raises(RegistryError, match="tradable 'maybe' is not true or false"):
+        load(root)
+
+
+def test_a_strategy_may_not_read_a_series_that_is_no_ticker(root):
+    (root / "tickers" / "DGS10.yaml").unlink()
+    with pytest.raises(
+        RegistryError,
+        match=r"^strategies/hold-a: rates DGS10 is no ticker's "
+        r"source: register it in registry/tickers$",
+    ):
+        load(root)
+
+
+def test_two_untradable_tickers_are_both_named(root):
+    for unit in ("strategies/hold-a", "portfolios/mix"):  # leave pair, which holds both
+        (root / f"{unit}.yaml").unlink()
+    for ticker in ("AAA", "BBB"):
+        series = ECONOMIC_SERIES.format(market="bonds", tradable="tradable: false")
+        _write(root, "tickers", ticker, series.replace("CPIAUCSL", ticker))
+    with pytest.raises(RegistryError, match=r"^strategies/pair: AAA, BBB can't be traded$"):
+        load(root)
+
+
+def test_two_series_that_are_no_ticker_are_both_named(root):
+    (root / "tickers" / "DGS10.yaml").unlink()
+    extra = RATES + "  - dataset: rates\n    symbol: DGS2\n"
+    _write(root, "strategies", "hold-a", STRATEGY.format(tickers="AAA") + extra)
+    with pytest.raises(RegistryError, match=r"^strategies/hold-a: rates DGS10, rates DGS2 is no"):
         load(root)

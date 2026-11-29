@@ -1,0 +1,35 @@
+name: Equity premium timing on the term spread
+description: "Welch and Goyal's equity premium prediction (#396, #826), as the timing baseline. At the start of each quarter it holds SPY when a regression forecasts the next quarter's return above the bill return, and bills otherwise. The one predictor, fixed before any test, is the term spread: FRED's 10-year Treasury yield less the 3-month bill, as known at each date. The regression is fitted only on the last 10 years of quarterly samples. The paper finds most such forecasts fail out of sample against the mean premium to date, which #551 adds as a baseline. The benchmark is SPY bought and held. It is prelive: it has no verdict yet, and it trades nothing."
+horizon: quarterly
+status: prelive
+tickers: [SPY]
+datasets:
+  - {dataset: fred, symbol: DGS10}
+  - {dataset: fred, symbol: DTB3}
+parameters:
+  window: 40
+  ahead: 63
+  step: 63
+  quarter_percent: 400
+rule:
+  score:
+    price: {}
+  when:
+    gt:
+      a:
+        forecast:
+          y: {return: {of: {price: {}}, window: ahead}}
+          x:
+            - difference:
+                a: {series: {dataset: fred, symbol: DGS10}}
+                b: {series: {dataset: fred, symbol: DTB3}}
+          window: window
+          ahead: ahead
+          step: step
+      b:
+        ratio:
+          a: {series: {dataset: fred, symbol: DTB3}}
+          b: {value: {name: quarter_percent}}
+  sizing:
+    weights: equal
+    side: long
