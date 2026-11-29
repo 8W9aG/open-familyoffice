@@ -10,9 +10,11 @@ from labinacan.config import config
 
 PAPERS = Path(__file__).parents[1] / "papers"
 WRITTEN = sorted(path.parent.name for path in PAPERS.glob("*/results.jsonl"))
+# A capital letter of the Latin scripts, so that a name such as "Šidák" is cited too.
+UPPER = "[" + re.escape("".join(c for c in map(chr, range(0x41, 0x250)) if c.isupper())) + "]"
 CITATION = re.compile(
-    r"((?:[A-Z][\w-]+ )*[A-Z][\w-]+)"
-    r"(?: et al\.| (?:&|and) [A-Z][\w ]*?[a-z])?(?:, | \()((?:19|20)\d{2})\b"
+    rf"((?:{UPPER}[\w-]+ )*{UPPER}[\w-]+)"
+    rf"(?: et al\.| (?:&|and) {UPPER}[\w ]*?[a-z])?(?:, | \()((?:19|20)\d{{2}})\b"
 )
 REFERENCE = re.compile(r"^- ([^,]+), .*?\(((?:19|20)\d{2})\)\.(.*)$", re.M)
 

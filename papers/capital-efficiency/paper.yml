@@ -1,0 +1,13 @@
+type: article
+title: How Precisely Can a Backtest Measure Its Return on Capital?
+authors:
+- name: Will Sackfield
+- name: Open Family Office
+date-released: '2026-11-29'
+version: '1.0'
+url: https://open-familyoffice.com/research/capital-efficiency/index.html
+repository-code: https://github.com/8W9aG/open-familyoffice
+identifiers:
+- type: other
+  value: sha256:ff87688b13aa3b291f7200a034cbd8f4902bc10ac7fd655dae516c553c44e451
+  description: SHA-256 of the published text above its addenda, and of its results files
