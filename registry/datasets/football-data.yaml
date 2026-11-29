@@ -1,0 +1,8 @@
+name: football-data.co.uk
+description: "Football results and bookmakers' odds for 22 European divisions from 1993/94, one CSV per division and season (#726). They are kept as a match table, not as bar series: football.save keeps one row per match per pull in the store's matches folder, with its season, date, kickoff in UTC, teams, goals and odds, and football.read reads the rows pulled by a time. The odds are each bookmaker's decimal prices on the home team, the draw and the away team, at two stages. The pre-closing odds are taken after market opening, on Friday afternoon for a weekend match and on Tuesday afternoon for a midweek one, without the minute. The closing odds exist for every bookmaker from 2019/20, and for Pinnacle's home, draw and away odds from 2012/13. Earlier seasons have only the pre-closing odds. Kickoff times exist from 2019/20. The files are pulled by hand (open-familyoffice football-data, or the Modal function pull_matches), not by the tick. The rows stay private on the Modal Volume, and the site shows only results derived from them (#330). The review is docs/literature/football-data.md."
+provider: football-data.co.uk
+url: https://www.football-data.co.uk/data.php
+access: free
+survivorship: free
+publish: derived
+frequencies: [daily]
