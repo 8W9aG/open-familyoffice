@@ -20,6 +20,7 @@ from dataclasses import replace
 from datetime import datetime
 
 from open_familyoffice import betas, cash
+from open_familyoffice import capital as use
 from open_familyoffice.actions import basis
 from open_familyoffice.evaluation import Estimate, Evaluation
 from open_familyoffice.fetchers import BACKFILL
@@ -161,14 +162,16 @@ def evaluate_portfolio(registry: Registry, records: Records, portfolio: Portfoli
     simulate(m, strategy_policy(registry, held[0], records, oracle, feed), model, capital)
     excess = min(_excess(run, b, settings) for b in benchmarks)
     case = Case("portfolios", portfolio.id, at.isoformat(), run.times[0], run.times[-1],
-                [list(run.returns)], 0, 0.0, benchmarks[0].returns, excess,
+                # One trial, whose DSR is its PSR, so the trials' variance isn't used.
+                [list(run.returns)], 0, 0.0, benchmarks[0].returns, excess,  # pragma: no mutate
                 not oracle.saw_future, seed=settings.seed, lags=min(5, len(run.returns) - 1),
                 block=min(5, len(run.returns)))  # fmt: skip
     alone = {s.id: simulate(m, strategy_policy(registry, s, records, targets_of[s.id], feed),
                             model, capital) for s in held}  # fmt: skip
     weights = {h.strategy: weight(portfolio, h) for h in portfolio.holdings}
     extra = {**report(run, m, records, at, settings), **contributions(alone, weights, run),
-             **betas.report(run, benchmarks[0], m.times, records, at)}  # fmt: skip
+             **betas.report(run, benchmarks[0], m.times, records, at),
+             **use.report(alone, weights, seed=settings.seed)}  # fmt: skip
     base = benchmarks[0].returns
     series = tuple((run.times[i], run.returns[i], base[i]) for i in range(len(run.times)))
     return _report(replace(judge(case), series=series), run, registry, tickers, settings, extra)
