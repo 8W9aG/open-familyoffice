@@ -42,7 +42,7 @@ Does closing line value predict future betting profit, and in which markets? Iss
 
 How much the after-tax ranking of strategies changes between the tax regimes of the UK, the USA, Australia, New Zealand and the UAE. Issue #34.
 
-*So far:* no paper yet.
+*So far* (2026-11-29): [Does tax change which strategy is best?](../papers/after-tax-ranking/README.md) runs eight strategies, planned for the same pretax result, through five regimes' rules. They keep 9% to 100% of it after tax. The UK and the USA order them in opposed ways, with a Kendall's τ of −0.33 to −0.48. The USA and Australia show no agreement either way. A US betting strategy keeps 9%. Its winnings are taxed, and only 90% of its losses deduct. Each regime's extremes, its exempt instruments and its long holds, hold across the taxpayers tried.
 
 ## 8. Which series help to predict which?
 

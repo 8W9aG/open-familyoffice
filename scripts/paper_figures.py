@@ -19,6 +19,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import inference_figures as inference  # noqa: E402
 import sortino_figures  # noqa: E402
+import tax_figures  # noqa: E402
 from figure_motion import counter, reveal  # noqa: E402
 from figure_svg import Figure, Panel  # noqa: E402
 from inference_figures import whisker as _whisker  # noqa: E402
@@ -322,6 +323,8 @@ FIGURES: dict[Path, Callable[[list[dict]], str]] = {
     inference.CAPITAL / "media" / "deflation.svg": inference.deflation,
     inference.TRADING / "media" / "lengths.svg": inference.lengths,
     inference.TRADING / "media" / "false-confirmations.svg": inference.false_confirmations,
+    tax_figures.TAX / "media" / "keep-rates.svg": tax_figures.keep_rates,
+    tax_figures.TAX / "media" / "rank-agreement.svg": tax_figures.rank_agreement,
 }
 
 
