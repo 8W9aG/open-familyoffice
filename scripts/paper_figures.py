@@ -19,6 +19,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from figure_motion import counter, reveal  # noqa: E402
 from figure_svg import Figure, Panel  # noqa: E402
+from sortino_figures import SORTINO, coverage, deflated, downside  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 CALIBRATION = ROOT / "papers" / "evaluator-calibration"
@@ -324,6 +325,9 @@ FIGURES: dict[Path, Callable[[list[dict]], str]] = {
     GRAPH / "media" / "versions.svg": versions,
     GRAPH / "media" / "hubs.svg": hubs,
     GRAPH / "media" / "methods.svg": methods,
+    SORTINO / "media" / "coverage.svg": coverage,
+    SORTINO / "media" / "downside.svg": downside,
+    SORTINO / "media" / "deflated.svg": deflated,
 }
 
 

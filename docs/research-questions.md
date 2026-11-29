@@ -12,7 +12,7 @@ Which evaluation protocol gives a low rate of false discoveries and still finds 
 
 Confidence intervals for the Sortino ratio, and a deflated Sortino ratio that corrects for the number of trials. Issue #29.
 
-*So far:* no paper yet.
+*So far* (2026-11-29): [Inference for the Sortino ratio](../papers/sortino-inference/README.md) measures four 95% intervals by simulation. With independent daily returns, the independent delta interval covered 92.8% to 96.5% of the time. With an autocorrelation of 0.2 it covered 86.6% to 90.2%, and a Newey–West version covered 91.7% to 95.2%. With fewer than 10 returns below the target, coverage fell as low as 79.4%, so an estimate needs about 20. A paired test of two Sortino ratios held its 5% level. A deflated Sortino ratio, built as the DSR is, held false promotion at or below 3.8%, with power as low as the DSR's. #709 puts the HAC error into the metrics, and #710 seeks a deflation with more power.
 
 ## 3. Inference for capital efficiency
 
