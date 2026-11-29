@@ -75,16 +75,16 @@ def _range(values: list[float]) -> float:
     return max(values) - min(values)
 
 
-def _whisker(panel: Panel, x: float, ci: list[float], cls: str) -> None:
+def _interval(panel: Panel, x: float, ci: list[float], style: str) -> None:
     """A vertical line over a 95% interval.
 
     Args:
         panel: The panel.
         x: The data x.
         ci: The interval's low and high ends.
-        cls: The line's class.
+        style: The line's class.
     """
-    panel.figure.line(panel.x(x), panel.y(ci[0]), panel.x(x), panel.y(ci[1]), cls)
+    panel.figure.line(panel.x(x), panel.y(ci[0]), panel.x(x), panel.y(ci[1]), style)
 
 
 def splits(lines: list[dict]) -> str:
@@ -114,11 +114,11 @@ def splits(lines: list[dict]) -> str:
         panel.head(f"{cell['horizon']}, h = {cell['h']}")
         for x, (key, cls, _) in enumerate(LEARNERS):
             shuffled = leak(cell, key, "shuffled")
-            _whisker(panel, x - 0.2, shuffled["ci"], f"line s{cls}")
+            _interval(panel, x - 0.2, shuffled["ci"], f"line s{cls}")
             fig.dot(panel.x(x - 0.2), panel.y(shuffled["leak"]), 3.5, f"open s{cls}")
             fig.marks.append('<g class="after">')
             purged = leak(cell, key, "purged", cell["h"], cell["h"])
-            _whisker(panel, x + 0.2, purged["ci"], f"line s{cls}")
+            _interval(panel, x + 0.2, purged["ci"], f"line s{cls}")
             fig.dot(panel.x(x + 0.2), panel.y(purged["leak"]), 4, f"f{cls}")
             fig.marks.append("</g>")
     below = panels[0].top + panels[0].height
@@ -215,7 +215,7 @@ def folds(lines: list[dict]) -> str:
         xs = [log(c["folds"]) for c in cells]
         panel.curve(xs, [r["leak"] for r in rows], f"line s{cls}")
         for x, r in zip(xs, rows, strict=True):
-            _whisker(panel, x, r["ci"], f"line s{cls}")
+            _interval(panel, x, r["ci"], f"line s{cls}")
             fig.dot(panel.x(x), panel.y(r["leak"]), 3.5, f"f{cls}")
     fig.legend(panel.top + panel.height + 58, [(f"f{c}", n) for _, c, n in LEARNERS])
     fig.bottom += 40

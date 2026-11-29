@@ -10,15 +10,15 @@ The world:
 - Returns rₜ = mₜ + eₜ, with Normal noise eₜ. The drift mₜ is an AR(1) process with a stated
   half-life, or zero. A drift gives neighbouring labels a common part.
 - Features at t, from returns up to t: trailing means over :data:`WINDOWS` bars, and a
-  trailing deviation. Two slow state series, AR(1) with a half-life of :data:`STATE_LIFE`
-  days and independent of the returns, stand for features such as a rate level. They
+  trailing deviation. Two slow state series stand for features such as a rate level. They
+  are AR(1) with a half-life of :data:`STATE_LIFE` days, and independent of the returns. They
   carry no signal, but they tell a flexible learner when an observation was made. The
   label of t is the sum of the next h returns.
-- Three learners: ridge regression, k-nearest neighbours on every feature, and a
-  "time-keyed" k-nearest neighbours on the slow states only, which finds the observations
-  made near the same time. The last is an upper bound for a learner that memorises.
+- Three learners: ridge regression, and k-nearest neighbours on every feature. The third
+  is a "time-keyed" k-nearest neighbours on the slow states only. It finds the observations
+  made near the same time, so it is an upper bound for a learner that memorises.
 - Beside purged k-fold, a shuffled k-fold assigns observations to folds at random, with
-  no purge: the common mistake that the purge and the embargo exist to prevent.
+  no purge. That is the common mistake that the purge and the embargo prevent.
 - The score is the rank correlation of the predictions with the labels, in each test
   fold and then averaged. The pooled score over all folds is kept too.
 
