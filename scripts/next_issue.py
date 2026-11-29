@@ -381,21 +381,18 @@ def unprioritised(issues: list[dict], states: dict) -> list[dict]:
 
 
 def set_priority(number: str, level: str) -> str:
-    """Give issue ``number`` the `priority: <level>` label and the same priority in Linear."""
+    """Give issue ``number`` the `priority: <level>` label and the same priority in Linear.
+
+    The same edit removes the issue's other `priority:` labels, so that it keeps one (#544).
+    """
+    others = [arg for other in PRIORITIES if other != level
+              for arg in ("--remove-label", f"priority: {other}")]  # fmt: skip
     subprocess.run(
-        [
-            "gh",
-            "issue",
-            "edit",
-            number,
-            "--repo",
-            issue_state.REPO,
-            "--add-label",
-            f"priority: {level}",
-        ],
+        ["gh", "issue", "edit", number, "--repo", issue_state.REPO,
+         "--add-label", f"priority: {level}", *others],
         check=True,
         capture_output=True,
-    )
+    )  # fmt: skip
     url = f"https://github.com/{issue_state.REPO}/issues/{number}"
     query = "query($u: String!) { attachmentsForURL(url: $u) { nodes { issue { id } } } }"
     nodes = issue_state.linear(query, {"u": url})["attachmentsForURL"]["nodes"]

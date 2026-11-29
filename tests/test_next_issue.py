@@ -90,7 +90,12 @@ def test_set_priority_sets_the_label_and_linear(monkeypatch):
 
     monkeypatch.setattr(next_issue.issue_state, "linear", linear)
     assert next_issue.set_priority("7", "high") == "#7: priority: high"
-    assert calls[0][-1] == "priority: high" and queries[-1] == {"id": "L1", "p": 2}
+    assert queries[-1] == {"id": "L1", "p": 2}
+    args = calls[0]
+    assert args[args.index("--add-label") + 1] == "priority: high"
+    removed = [args[i + 1] for i, a in enumerate(args) if a == "--remove-label"]
+    # One edit replaces a low (or any other) priority label with the new one (#544).
+    assert removed == ["priority: urgent", "priority: medium", "priority: low"]
 
 
 def _comments(*bodies):

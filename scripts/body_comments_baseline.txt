@@ -6,7 +6,6 @@ scripts/check_site_links.py::broken_links
 scripts/exchange.py::main
 scripts/issue_state.py::milestone_issues
 scripts/linear_sync.py::main
-scripts/next_issue.py::set_priority
 scripts/next_issue.py::main
 scripts/ste_prose.py::lint_papers
 scripts/ste_prose.py::main
