@@ -20,9 +20,9 @@ from collections.abc import Callable
 from datetime import UTC, date, datetime, timedelta
 from typing import TYPE_CHECKING, Any
 
+from open_familyoffice import aqr, releases, xbrl
 from open_familyoffice import fomc as calendar
 from open_familyoffice import fred as api
-from open_familyoffice import releases, xbrl
 from open_familyoffice.store import KNOWN, Bar
 
 if TYPE_CHECKING:
@@ -54,7 +54,8 @@ FRENCH_MISSING = (-99.99, -999.0)  # the library's marks of a missing value, in 
 # days after that month's first day, so 70 days leaves a margin.
 ALPHA_VANTAGE_URL = "https://www.alphavantage.co/query"
 DIVIDEND, PAY_LAG = "Dividend", "Pay lag"  # an Alpha Vantage dividend's fields (#274)
-BACKFILL = {"yahoo-finance": timedelta(days=1), "french-library": timedelta(days=70)}
+BACKFILL = {"yahoo-finance": timedelta(days=1), "french-library": timedelta(days=70),
+            "aqr-data-library": timedelta(days=70)}  # fmt: skip
 # Yahoo's event fields. A bar keeps one only when it is not 0, that is, on an ex-date (#272).
 YAHOO_ACTIONS = ("Dividends", "Stock Splits")
 
@@ -482,5 +483,6 @@ FETCHERS: dict[str, Fetcher] = {
     "sec-xbrl": sec_xbrl,
     "macro-calendar": macro_calendar,
     "french-library": french,
+    "aqr-data-library": aqr.fetch,
     "alpha-vantage": alpha_vantage,
 }
