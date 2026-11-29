@@ -21,7 +21,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from datetime import UTC, date, datetime, time, timedelta
 
-from open_familyoffice import fred
+from open_familyoffice import fred, web
 from open_familyoffice.fomc import ET
 from open_familyoffice.store import KNOWN, Bar
 
@@ -75,15 +75,19 @@ def dates(release: int, key: str) -> list[str]:
 
     Returns:
         The days, as "YYYY-MM-DD". FRED leaves out the days still to come.
+
+    Raises:
+        ValueError: FRED sends no short page in ``web.MAX_PAGES`` pages.
     """
     found: list[str] = []
-    while True:
+    for _ in range(web.MAX_PAGES):
         query = {"release_id": str(release), "api_key": key, "file_type": "json",
                  "sort_order": "asc", "limit": str(PAGE), "offset": str(len(found))}  # fmt: skip
         page = [d["date"] for d in fred._get(URL, query)["release_dates"]]
         found += page
         if len(page) < PAGE:
             return found
+    raise ValueError(web.too_many_pages(f"release {release} dates"))
 
 
 def known(day: date) -> float:

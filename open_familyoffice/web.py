@@ -14,6 +14,48 @@ from typing import Any
 
 # The environment variables whose values go in a provider's query string, never in a status.
 KEYS = ("FRED_API_KEY", "ALPHA_VANTAGE_API_KEY")
+# The most bytes that one reply may have. SEC's company facts for the largest filers are the
+# biggest replies the fetchers get, at tens of megabytes.
+MAX_BYTES = 128 * 1024 * 1024
+MAX_PAGES = 1_000  # the most pages that one paged pull may request
+
+
+def read(response: Any, what: str, cap: int | None = None) -> bytes:
+    """A reply's body, refused if it is larger than ``cap``.
+
+    A provider's reply is untrusted input, so a pull reads at most ``cap`` + 1 bytes.
+
+    Args:
+        response: The open reply, from ``urllib.request.urlopen``.
+        what: What the reply is, for the error.
+        cap: The most bytes it may have. None means :data:`MAX_BYTES`.
+
+    Returns:
+        The body.
+
+    Raises:
+        ValueError: The body is larger than ``cap``.
+    """
+    cap = MAX_BYTES if cap is None else cap
+    data: bytes = response.read(cap + 1)
+    if len(data) > cap:
+        raise ValueError(f"{what}: the reply is over {cap} bytes")
+    return data
+
+
+def too_many_pages(what: str) -> str:
+    """The message for a paged pull that has asked for :data:`MAX_PAGES` pages.
+
+    A paged pull stops on a short page. A provider that never sends one would keep it going,
+    so each pull asks for at most :data:`MAX_PAGES` pages.
+
+    Args:
+        what: What the pull is.
+
+    Returns:
+        The message, for a ``ValueError``.
+    """
+    return f"{what}: no short page in {MAX_PAGES} pages"
 
 
 def redact(text: str) -> str:

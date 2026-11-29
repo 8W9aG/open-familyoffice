@@ -25,6 +25,7 @@ from dataclasses import dataclass
 from datetime import UTC, date, datetime, time, timedelta
 from zoneinfo import ZoneInfo
 
+from open_familyoffice import web
 from open_familyoffice.store import KNOWN, Bar
 
 URL = "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm"
@@ -35,6 +36,7 @@ STATEMENT = time(14, 0)  # the statement's time, in ET, since 2013
 EARLY = time(14, 15)  # the statement's time, in ET, from 1994 to 2012
 FIRST_ANNOUNCED = date(1994, 2, 4)  # the first decision that the FOMC announced on the day
 SERIES = ("statement", "minutes")  # the symbols of the dataset's FOMC series
+PAGE_MAX = 16 * 1024 * 1024  # the most bytes a calendar page may have: each is under 1 MB
 MONTHS = {m: n for n, m in enumerate(("January", "February", "March", "April", "May", "June",
           "July", "August", "September", "October", "November", "December"), 1)}  # fmt: skip
 _YEAR = re.compile(r"(\d{4}) FOMC Meetings")
@@ -235,14 +237,18 @@ def _read(url: str) -> str:
 
     Returns:
         Its HTML.
+
+    Raises:
+        ValueError: The page is larger than :data:`PAGE_MAX`.
     """
     # A generic client name, with no contact.
     headers = {
-        "User-Agent": "open-familyoffice"
+        "User-Agent": "open-familyoffice"  # pragma: no mutate, equivalent: urllib normalises case
     }  # pragma: no mutate, equivalent: urllib normalises case
     request = urllib.request.Request(url, headers=headers)  # noqa: S310 (a fixed https URL)
     with urllib.request.urlopen(request, timeout=60) as response:  # noqa: S310 (a fixed https URL)
-        return str(response.read().decode("utf-8"))
+        page = web.read(response, url, PAGE_MAX)
+    return page.decode("utf-8")  # pragma: no mutate (a codec's case)
 
 
 def fetch() -> list[Meeting]:
