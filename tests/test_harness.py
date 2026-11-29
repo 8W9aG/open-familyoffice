@@ -190,12 +190,13 @@ def test_holding_a_random_walk_is_no_better_than_buying_and_holding_it():
     assert e.verdict != "paper trade"
     assert e.metrics["excess after tax"].value == pytest.approx(0.0, abs=1e-12)
     assert not e.checks[2].passed  # it is the benchmark, so StepM can't pick it
-    assert e.checks[-3].reason == "after tax under uk, with open positions not sold at the end"
-    assert e.checks[-1].reason == (
+    checks = {c.name: c for c in e.checks}
+    assert checks["tax"].reason == "after tax under uk, with open positions not sold at the end"
+    assert checks["regulated venues"].reason == (
         "a warning that doesn't change the verdict (#231): every ticker trades on a regulated venue"
     )
     names = [c.name for c in e.checks]
-    assert names[-3:] == ["tax", "survivorship", "regulated venues"]
+    assert names[-4:] == ["tax", "survivorship", "regulated venues", "data quality"]
     assert e.trials == 1 and e.kind == "strategies" and e.unit == "s"
 
 
@@ -220,7 +221,8 @@ def test_two_tickers_are_judged_against_both_benchmarks():
     reg, s = _registry(["AAA", "BBB"], survivorship="biased", regulated=False)
     records = {Source("prices", t): _walk(120, seed=i) for i, t in enumerate(["AAA", "BBB"])}
     e = evaluate(reg, records, s, lambda _d, _n: {"AAA": 0.5, "BBB": 0.5}, AT, Settings(FREE))
-    survivorship, venues = e.checks[-2], e.checks[-1]
+    checks = {c.name: c for c in e.checks}
+    survivorship, venues = checks["survivorship"], checks["regulated venues"]
     assert not survivorship.passed and "prices" in survivorship.reason
     assert not venues.passed and venues.reason == (
         "a warning that doesn't change the verdict (#231): AAA, BBB trade on unregulated venues"
@@ -512,7 +514,8 @@ def test_two_biased_datasets_are_both_named():
     reg.tickers["BBB"] = replace(reg.tickers["BBB"], sources=(Source("more", "BBB"),))
     records = {Source("prices", "AAA"): _walk(30, seed=1), Source("more", "BBB"): _walk(30, seed=2)}
     e = evaluate(reg, records, s, lambda _d, _n: {"AAA": 0.5, "BBB": 0.5}, AT, Settings(FREE))
-    assert "it reads more, prices, which drop delisted assets" in e.checks[-2].reason
+    survivorship = next(c for c in e.checks if c.name == "survivorship")
+    assert "it reads more, prices, which drop delisted assets" in survivorship.reason
 
 
 # The inverse-volatility benchmark (#332)

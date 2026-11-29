@@ -25,7 +25,7 @@ from datetime import datetime, timedelta
 from itertools import pairwise
 from typing import Any
 
-from open_familyoffice import betas, cash, pointintime
+from open_familyoffice import betas, cash, pointintime, quality
 from open_familyoffice.actions import basis, consistent
 from open_familyoffice.costs import CostModel
 from open_familyoffice.evaluation import Check, Estimate, Evaluation
@@ -421,7 +421,8 @@ def evaluate(registry: Registry, records: Records, strategy: Strategy, targets: 
     series = tuple((run.times[i], run.returns[i], held.returns[i]) for i in range(len(run.times)))
     extra = report(run, m, records, at, settings) | betas.report(run, held, m.times, records, at)
     e = _report(replace(judge(case), series=series), run, registry, tickers, settings, extra)
-    return replace(e, checks=e.checks + pointintime.checks(settings.features, m))
+    faults = quality.checks(registry, records, firsts, at, strategy.horizon)
+    return replace(e, checks=e.checks + faults + pointintime.checks(settings.features, m))
 
 
 def _excess(run: Run, benchmark: Run, settings: Settings) -> float:
