@@ -218,3 +218,9 @@ The maintainer chose the research question. Claude Opus 5.5, as an agent of the 
 | normal | monthly | 1 | half | 34.0% | 94.7% | 39.1% | 60.8% | 0.2% | 3.5 | 10.4 |
 | normal | monthly | 1.5 | half | 36.9% | 99.9% | 40.7% | 59.3% | 0.0% | 2.2 | 5.4 |
 | bets | seasons | 3% edge | half | 35.3% | 91.3% | 35.8% | 63.2% | 1.0% | 5.0 | 14.6 |
+
+## Addenda
+
+### 2026-11-29
+
+The project now has a review of Wald (1945), [`docs/literature/wald-sequential-tests.md`](../../docs/literature/wald-sequential-tests.md) (#715). Two of its points bear on the sequential rule. First, Wald's bound on the true error rates, $\alpha' + \beta' \le \alpha + \beta$, holds for a true likelihood ratio, not for the plug-in variance used here. The confirmation rates above are measured by simulation, so they stand. Wald's own test for an unknown variance integrates over $\sigma$ and states the alternative in units of $\sigma$ (his §6.2). Second, his error bounds hold for dependent observations when the ratio uses their true joint density, but his expected sample sizes assume independence.
