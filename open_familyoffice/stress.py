@@ -273,12 +273,41 @@ def by_condition(returns: Sequence[float], labels: Sequence[int | None], name: s
     return out
 
 
+def condition_labels(times: Sequence[datetime], records: Records, at: datetime,
+                     sources: Sequence[Source]) -> dict[str, list[int | None]]:  # fmt: skip
+    """Each period's market condition, under each model in :data:`MODELS` (#328).
+
+    The periods before every factor series has a level have no condition. The models are
+    fitted on the rest, on an expanding window (:func:`conditions.labels`).
+
+    Args:
+        times: The periods' times.
+        records: Each series' stored lines, the factors' among them.
+        at: When the evaluation is made.
+        sources: The factor series.
+
+    Returns:
+        Each model's labels by its name, one for each period between ``times``. A label
+        is a condition from 0 (the calmest) to ``conditions.STATES`` − 1, or None where the
+        period has none.
+    """
+    series = [_levels(records, source, at) for source in sources]
+    rows = factor_rows(series, times)
+    known = [i for i, row in enumerate(rows) if row is not None]
+    xs = [row for row in rows if row is not None]
+    out: dict[str, list[int | None]] = {}
+    for name, memory in MODELS:
+        labels: list[int | None] = [None] * len(rows)
+        found = conditions.labels(xs, memory)  # one label per known period
+        for i, j in zip(known, found, strict=True):  # pragma: no mutate, equivalent: equal sizes
+            labels[i] = j
+        out[name] = labels
+    return out
+
+
 def market_conditions(run: Run, m: Market, records: Records, at: datetime,
                       sources: Sequence[Source]) -> dict[str, Estimate]:  # fmt: skip
     """The run in each market condition of each model in :data:`MODELS` (#328).
-
-    The periods before every factor series has a level are skipped. The models are fitted on
-    the rest, on an expanding window (:func:`conditions.labels`).
 
     Args:
         run: The run.
@@ -288,18 +317,11 @@ def market_conditions(run: Run, m: Market, records: Records, at: datetime,
         sources: The factor series.
 
     Returns:
-        :func:`by_condition`'s metrics for each model. Empty with too few periods for a fit.
+        :func:`by_condition`'s metrics for each model, on :func:`condition_labels`. Empty
+        with too few periods for a fit.
     """
-    series = [_levels(records, source, at) for source in sources]
-    rows = factor_rows(series, m.times)
-    known = [i for i, row in enumerate(rows) if row is not None]
-    xs = [row for row in rows if row is not None]
     out: dict[str, Estimate] = {}
-    for name, memory in MODELS:
-        labels: list[int | None] = [None] * len(rows)
-        found = conditions.labels(xs, memory)  # one label per known period
-        for i, j in zip(known, found, strict=True):  # pragma: no mutate, equivalent: equal sizes
-            labels[i] = j
+    for name, labels in condition_labels(m.times, records, at, sources).items():
         out |= by_condition(run.returns, labels, name, conditions.STATES)
     return out
 

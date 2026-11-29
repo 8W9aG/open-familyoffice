@@ -329,6 +329,7 @@ The verdict is a gate: rejected, candidate or paper trade. It doesn't rank the s
   - The change in the pool's CVaR at 5% (M10) when the strategy joins.
 - *Error:* the block bootstrap (S6).
 - *In the selection:* reported beside the score. It breaks ties (S6).
+- *Code:* `crash.report` gives the three, and the correlation over all periods. It takes the labels from `stress.condition_labels`. Each error comes from a paired stationary bootstrap.
 - *Warning:* none in the literature.
 
 **S5. Capital use, and its overlap with the pool's (#595).**
