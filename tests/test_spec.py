@@ -102,6 +102,10 @@ def rule(**sizing):
         (rule(target_volatility="half"), "need a window$"),
         (rule(target_variance="half"), "need a window$"),
         (
+            {**rule(), "score": {"price": {"days": "weekends"}}},
+            "^rule.score.price.days: one of all, weekdays$",
+        ),
+        (
             rule(target_variance="half", target_volatility="half", window="w"),
             "^rule.sizing: target_volatility and target_variance can't both be set$",
         ),
@@ -476,3 +480,12 @@ def test_a_variance_target_scales_by_c_over_the_variance_never_up():
     assert short == {}
     flat = sized({"A": 1.0}, {"A": [1.0] * 30}, params, target_variance="low", window="days")
     assert flat == {"A": 1.0}
+
+
+def test_price_on_weekdays_leaves_out_the_weekend_s_bars():
+    days = {"A": [float(i) for i in range(14)]}  # 1 to 14 January 2024: a Monday to a Sunday
+    assert read({"price": {"days": "weekdays"}}, days) == 11.0  # Friday 12 January
+    assert read({"price": {"days": "weekdays"}}, days, back=5) == 4.0  # the Friday before
+    assert read({"price": {"days": "all"}}, days) == read(PRICE, days) == 13.0
+    week = {"return": {"of": {"price": {"days": "weekdays"}}, "window": "five"}}
+    assert read(week, days, parameters={**P, "five": 5}) == pytest.approx(11.0 / 4.0 - 1)

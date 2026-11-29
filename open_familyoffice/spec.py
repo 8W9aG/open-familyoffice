@@ -15,7 +15,9 @@ A rule has three parts:
 A node is a mapping with one key, its operator. An input reads a series. ``price`` is the
 ticker's close, and ``series`` is one of the strategy's datasets. ``clock`` is the time each of
 the ticker's bars starts, in hours of a named zone (14:30 is 14.5). With ``clock``, a rule can
-act on one bar of the day (#821). Each other node reads its
+act on one bar of the day (#821). ``price`` with ``days: weekdays`` reads only the bars of
+Monday to Friday, in UTC. Then a window of bars spans the same time for a coin that trades
+every day as for a stock (#823). Each other node reads its
 children at an offset of ``back`` bars, so ``lag`` and the crossings need no state.
 :func:`interpreter.interpret` gives the ``targets(data, now)`` function that the harness and
 the tick call. It reads only ``data``, which holds the bars up to ``now``, so no rule can look
@@ -43,7 +45,7 @@ Parameters = Mapping[str, str | int | float | bool]
 WINDOWED = ("return", "mean", "median", "zscore", "volatility")
 PAIRS = ("ratio", "difference", "gt", "lt", "ge", "le", "crosses_above", "crosses_below")
 GRAMMAR: dict[str, dict[str, str]] = {
-    "price": {},
+    "price": {"days?": "text"},
     "series": {"dataset": "text", "symbol": "text", "field?": "text"},
     "clock": {"zone": "text"},
     "value": {"name": "param"},
@@ -60,6 +62,7 @@ RULE = {"score": "node", "when?": "node", "sizing": "sizing"}
 SIZING = {"weights": "text", "side": "text", "window?": "param", "top?": "param",
           "cap?": "param", "gross?": "param", "target_volatility?": "param",
           "target_variance?": "param"}  # fmt: skip
+DAYS = ("all", "weekdays")  # the bars that price reads: every bar, or Monday to Friday
 WEIGHTS = ("equal", "score", "inverse_volatility")
 SIDES = ("long", "long_short", "sign")
 
@@ -128,6 +131,8 @@ def node(value: Any, parameters: Parameters, where: str) -> None:
     if op not in GRAMMAR:
         raise SpecError(f"{where}: unknown operator {op!r}")
     _fields({} if args is None else args, GRAMMAR[op], parameters, f"{where}.{op}")
+    if op == "price" and (args or {}).get("days", "all") not in DAYS:
+        raise SpecError(f"{where}.price.days: one of {', '.join(DAYS)}")
     if op == "clock":
         try:
             ZoneInfo(args["zone"])
