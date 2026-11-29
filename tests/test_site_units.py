@@ -103,7 +103,7 @@ def test_the_command_line_builds_with_the_units_section(monkeypatch):
     seen = {}
     monkeypatch.setattr(site.build, "main", lambda argv, sections: seen.update(a=argv, s=sections))
     site.main(["--output-dir", "x"])
-    assert seen["a"] == ["--output-dir", "x"] and len(seen["s"]) == 1
+    assert seen["a"] == ["--output-dir", "x"] and len(seen["s"]) == 2
 
 
 def test_the_about_page_describes_each_kind_and_links_to_its_index(tmp_path):
@@ -125,7 +125,7 @@ def test_the_module_runs_as_a_script(monkeypatch):
     monkeypatch.setattr(sys, "argv", ["site"])
     monkeypatch.delitem(sys.modules, "open_familyoffice.site", raising=False)
     runpy.run_module("open_familyoffice.site", run_name="__main__")
-    assert len(seen["s"]) == 1
+    assert len(seen["s"]) == 2
 
 
 def test_every_page_carries_fred_s_notice_and_terms(root, tmp_path):  # noqa: F811

@@ -47,20 +47,23 @@ class FakeVolume:
         yield data[3:]
 
 
-def test_it_copies_both_folders_and_stamps_the_time(tmp_path):
+def test_it_copies_each_folder_and_stamps_the_time(tmp_path):
     volume = FakeVolume({
         "evaluations/strategies/pair.jsonl": b'{"a": 1}\n',
         "/ledgers/strategies/pair.jsonl": b'{"b": 2}\n',
+        "graphs/macro.jsonl": b'{"c": 3}\n',
         "pulls.jsonl": b"not copied\n",
     })  # fmt: skip
     notes = sfv.copy(volume, tmp_path / "copy", NOW)
     copy = tmp_path / "copy"
     assert (copy / "evaluations" / "strategies" / "pair.jsonl").read_bytes() == b'{"a": 1}\n'
     assert (copy / "ledgers" / "strategies" / "pair.jsonl").read_bytes() == b'{"b": 2}\n'
+    assert (copy / "graphs" / "macro.jsonl").read_bytes() == b'{"c": 3}\n'
     assert not (copy / "pulls.jsonl").exists()
     assert (copy / "read_at.txt").read_text() == "2026-11-28T14:00:00+00:00\n"
-    assert notes == ["evaluations/: 1 file(s)", "ledgers/: 1 file(s)"]
-    assert sfv.FOLDERS == ("evaluations", "ledgers") and int(FileEntryType.FILE) == sfv.FILE
+    assert notes == ["evaluations/: 1 file(s)", "ledgers/: 1 file(s)", "graphs/: 1 file(s)"]
+    assert sfv.FOLDERS == ("evaluations", "ledgers", "graphs")
+    assert int(FileEntryType.FILE) == sfv.FILE
 
 
 def test_a_folder_not_on_the_volume_yet_is_copied_empty(tmp_path):
@@ -105,6 +108,7 @@ def test_main_prints_each_note(tmp_path, capsys):
     assert sfv.main([str(tmp_path / "out")], volume) == 0
     assert capsys.readouterr().out == (
         "evaluations/ isn't on the Volume yet, so the copy is empty\nledgers/: 1 file(s)\n"
+        "graphs/ isn't on the Volume yet, so the copy is empty\n"
     )
     assert volume.reads == ["ledgers/portfolios/mix.jsonl"]
 

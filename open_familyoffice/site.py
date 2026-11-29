@@ -7,8 +7,11 @@ It passes :func:`units_section` to labinacan's build, which writes the rest of t
 
 from __future__ import annotations
 
+import math
 import os
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
+from dataclasses import dataclass
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
@@ -16,6 +19,8 @@ from labinacan.site import build
 
 from open_familyoffice.climb import Climb, Climbs
 from open_familyoffice.costs import VENUES
+from open_familyoffice.graph import FDR, Edge
+from open_familyoffice.graphs import GRAPHS, Graph
 from open_familyoffice.store import Store
 from open_familyoffice.tearsheet import backtest, paper
 from open_familyoffice.units import KINDS, REGISTRY, load
@@ -30,6 +35,13 @@ TITLES = {"datasets": "Datasets", "tickers": "Tickers", "strategies": "Strategie
           "portfolios": "Portfolios"}  # fmt: skip
 UNIT_TEMPLATE = {"datasets": "_dataset.html", "tickers": "_ticker.html",
                  "strategies": "_strategy.html", "portfolios": "_portfolio.html"}  # fmt: skip
+
+GRAPHS_TITLE = "Graphs"  # the headline of the dependency graphs' pages (#429)
+SIZE = 720  # the width and height of a graph's drawing, in SVG units
+RADIUS = 250  # the radius of the circle that the members sit on
+NODE = 5  # the radius of a member's dot, where an arrow stops
+LABEL = 12  # the gap from a member's dot to its label
+HEAD = 9  # the length of an arrow's head
 
 
 def units_section(root: Path = REGISTRY, store: Path | None = None) -> Callable[[Any], None]:
@@ -132,12 +144,198 @@ def _tearsheet(kind: str, unit: str, store: Path | None) -> dict[str, Any]:
     s = Store(store)
     records = s.evaluations(kind, unit)
     record = records[-1] if records else None
+    return {"record": record, "backtest": backtest(record), "read_at": _read_at(store),
+            "paper": paper(s.ledger(kind, unit), VENUES[PAPER_VENUE])}  # fmt: skip
+
+
+@dataclass(frozen=True)
+class Node:
+    """One member of a graph, where the drawing puts it.
+
+    Attributes:
+        key: The member's name, such as "fred/DGS10".
+        label: What the drawing shows: the name without its dataset, such as "DGS10".
+        x: The dot's centre.
+        y: The dot's centre, down from the top.
+        lx: The label's anchor point.
+        ly: The label's anchor point, down from the top.
+        anchor: The label's SVG ``text-anchor``: "start" on the right of the circle, "end"
+            on its left, and "middle" at its top and bottom.
+    """
+
+    key: str
+    label: str
+    x: float
+    y: float
+    lx: float
+    ly: float
+    anchor: str
+
+
+@dataclass(frozen=True)
+class Arrow:
+    """One usable edge, drawn from its source's dot to its target's dot.
+
+    Attributes:
+        edge: The edge.
+        x1: Where the line starts, at the edge of the source's dot.
+        y1: Where the line starts.
+        x2: Where the line ends, at the base of the head.
+        y2: Where the line ends.
+        head: The head's three corners, as SVG ``points``.
+    """
+
+    edge: Edge
+    x1: float
+    y1: float
+    x2: float
+    y2: float
+    head: str
+
+
+@dataclass(frozen=True)
+class GraphView:
+    """What a graph's page shows (#429).
+
+    Attributes:
+        name: The graph's name.
+        as_of: The time of the version shown, or None when no version is as of the reading.
+        nodes: Each member, in the graph's order.
+        arrows: Each usable edge between two members, the one with the lowest q for a pair.
+        edges: Every edge of the version: the usable ones first, then by q.
+    """
+
+    name: str
+    as_of: datetime | None
+    nodes: tuple[Node, ...]
+    arrows: tuple[Arrow, ...]
+    edges: tuple[Edge, ...]
+
+    @property
+    def usable(self) -> int:
+        """How many of the edges are usable."""
+        return sum(e.usable for e in self.edges)
+
+
+def _place(keys: Sequence[str]) -> dict[str, Node]:
+    """Put the members on a circle, the first at the top, then clockwise.
+
+    Args:
+        keys: The members' names, in order.
+
+    Returns:
+        Each member's node, by its name.
+    """
+    nodes = {}
+    for i, key in enumerate(keys):
+        angle = 2 * math.pi * i / len(keys) - math.pi / 2
+        cos, sin = math.cos(angle), math.sin(angle)
+        x, y = SIZE / 2 + RADIUS * cos, SIZE / 2 + RADIUS * sin
+        # A label sits outside its dot, set away from the circle.
+        anchor = "start" if cos > 1e-9 else "end" if cos < -1e-9 else "middle"
+        nodes[key] = Node(key, key.split("/", 1)[-1], round(x, 1), round(y, 1),
+                          round(x + LABEL * cos, 1), round(y + LABEL * sin, 1), anchor)  # fmt: skip
+    return nodes
+
+
+def _arrow(edge: Edge, start: Node, end: Node) -> Arrow:
+    """The arrow of an edge: from the edge of one dot to the edge of the other.
+
+    Args:
+        edge: The edge.
+        start: Its source's node.
+        end: Its target's node.
+
+    Returns:
+        The arrow, with its head at the target.
+    """
+    dx, dy = end.x - start.x, end.y - start.y
+    length = math.hypot(dx, dy)
+    ux, uy = dx / length, dy / length
+    tip = (end.x - NODE * ux, end.y - NODE * uy)
+    base = (tip[0] - HEAD * ux, tip[1] - HEAD * uy)
+    half = HEAD / 2
+    left = (base[0] - half * uy, base[1] + half * ux)
+    right = (base[0] + half * uy, base[1] - half * ux)
+    corners = (tip, left, right)
+    head = " ".join(f"{x:.1f},{y:.1f}" for x, y in corners)
+    return Arrow(edge, round(start.x + NODE * ux, 1), round(start.y + NODE * uy, 1),
+                 round(base[0], 1), round(base[1], 1), head)  # fmt: skip
+
+
+def graph_view(graph: Graph, as_of: datetime | None, edges: Sequence[Edge]) -> GraphView:
+    """What a graph's page draws and lists, from one saved version of it.
+
+    Only usable edges (:attr:`Edge.usable`) are drawn, one arrow for each ordered pair of
+    members. The arrow is the edge with the lowest q, so its sign is the best supported.
+    Every edge is listed, so the unusable ones show too.
+
+    Args:
+        graph: The graph, whose members are the nodes.
+        as_of: The version's time, or None for no version.
+        edges: The version's edges.
+
+    Returns:
+        The view.
+    """
+    nodes = _place([m.key for m in graph.members])
+    ordered = sorted(edges, key=lambda e: (not e.usable, e.q, e.source, e.target, e.lag, e.method))
+    best: dict[tuple[str, str], Edge] = {}
+    for e in ordered:
+        if e.usable and e.source in nodes and e.target in nodes and e.source != e.target:
+            best.setdefault((e.source, e.target), e)
+    arrows = tuple(_arrow(e, nodes[e.source], nodes[e.target]) for e in best.values())
+    return GraphView(graph.name, as_of, tuple(nodes.values()), arrows, tuple(ordered))
+
+
+def _read_at(store: Path) -> str | None:
+    """When the store was copied from the Volume, from its :data:`STORE_READ_AT` file.
+
+    Args:
+        store: The store folder.
+
+    Returns:
+        The time, ISO 8601, or None when the folder has no such file.
+    """
     stamp = store / STORE_READ_AT
     # The stamp is an ISO 8601 time, in ASCII, so any encoding reads it the same.
     text = stamp.read_text(encoding="utf-8") if stamp.is_file() else None  # pragma: no mutate
-    read_at = text.strip() if text is not None else None
-    return {"record": record, "backtest": backtest(record), "read_at": read_at,
-            "paper": paper(s.ledger(kind, unit), VENUES[PAPER_VENUE])}  # fmt: skip
+    return text.strip() if text is not None else None
+
+
+def graphs_section(store: Path | None = None, now: datetime | None = None) -> Callable[[Any], None]:
+    """The section that writes the graphs' index page and each graph's page (#429).
+
+    Each page shows the latest version of its graph as of the store's copy
+    (:data:`STORE_READ_AT`). When the copy has no time, it shows the version as of ``now``.
+
+    Args:
+        store: The store folder, or None when the build has none. Each page then says that
+            its graph has no data yet.
+        now: The time to read as of when the store has no copy time, or None for the clock.
+
+    Returns:
+        The section, which takes labinacan's renderer.
+    """
+
+    def section(render: Any) -> None:
+        """Write the graphs' pages.
+
+        Args:
+            render: labinacan's renderer.
+        """
+        stamp = _read_at(store) if store is not None else None
+        when = datetime.fromisoformat(stamp) if stamp else (now or datetime.now(UTC))
+        views = []
+        for graph in GRAPHS.values():
+            as_of, edges = Store(store).graph(graph.name, when) if store is not None else (None, [])
+            views.append(graph_view(graph, as_of, edges))
+        context = {"title": GRAPHS_TITLE, "size": SIZE, "node": NODE, "fdr": FDR, "read_at": stamp}
+        render("graphs/index.html", "_graphs.html", views=views, **context)
+        for view in views:
+            render(f"graphs/{view.name}.html", "_graph.html", view=view, **context)
+
+    return section
 
 
 def main(argv: list[str] | None = None) -> None:
@@ -147,7 +345,8 @@ def main(argv: list[str] | None = None) -> None:
         argv: The arguments of labinacan's build, or None for the command line's.
     """
     store = os.environ.get(STORE_ENV)
-    build.main(argv, sections=(units_section(store=Path(store) if store else None),))
+    folder = Path(store) if store else None
+    build.main(argv, sections=(units_section(store=folder), graphs_section(store=folder)))
 
 
 if __name__ == "__main__":

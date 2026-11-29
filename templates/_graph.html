@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% from "_units.html" import trail, head %}
+{% block title %}{{ view.name }} · {{ title }} · {{ site_title }}{% endblock %}
+{% block content %}
+{{ trail(root, "graphs", title, view.name) }}
+<h1 class="text-2xl font-semibold"><span class="font-mono">{{ view.name }}</span></h1>
+{% if view.as_of %}
+<p class="mt-2 text-sm text-slate-600 dark:text-slate-400">The version as of {{ view.as_of.date().isoformat() }}{% if read_at %}, the latest when the store was read on {{ read_at[:10] }}{% endif %}. {{ view.edges | length }} edges were tested, and {{ view.usable }} are usable: each is a discovery at a false discovery rate of {{ "%g" | format(fdr * 100) }}%, and its sign held in separate periods and out of sample.</p>
+<figure class="mt-6">
+  <svg viewBox="0 0 {{ size }} {{ size }}" class="mx-auto w-full max-w-2xl" role="img" aria-labelledby="graph-title">
+    <title id="graph-title">The {{ view.name }} graph as of {{ view.as_of.date().isoformat() }}: {{ view.nodes | length }} members on a circle and {{ view.arrows | length }} usable edges as arrows.</title>
+    {% for a in view.arrows %}
+    <g class="{% if a.edge.sign > 0 %}text-brand-600 dark:text-brand-400{% else %}text-amber-600 dark:text-amber-400{% endif %}">
+      <title>{{ a.edge.source }} to {{ a.edge.target }}, {{ a.edge.method }}, lag {{ a.edge.lag }}, sign {{ "+" if a.edge.sign > 0 else "−" }}, q {{ "%.2g" | format(a.edge.q) }}</title>
+      <line x1="{{ a.x1 }}" y1="{{ a.y1 }}" x2="{{ a.x2 }}" y2="{{ a.y2 }}" stroke="currentColor" stroke-width="1.5"{% if a.edge.sign < 0 %} stroke-dasharray="5 3"{% endif %}/>
+      <polygon points="{{ a.head }}" fill="currentColor"/>
+    </g>
+    {% endfor %}
+    {% for n in view.nodes %}
+    <g class="text-slate-600 dark:text-slate-300">
+      <title>{{ n.key }}</title>
+      <circle cx="{{ n.x }}" cy="{{ n.y }}" r="{{ node }}" fill="currentColor"/>
+      <text x="{{ n.lx }}" y="{{ n.ly }}" text-anchor="{{ n.anchor }}" dominant-baseline="middle" font-size="12" fill="currentColor" class="font-mono">{{ n.label }}</text>
+    </g>
+    {% endfor %}
+  </svg>
+  <figcaption class="mt-2 text-sm text-slate-600 dark:text-slate-400">Each arrow is a usable edge, from the series that moves to the series it moves. A solid arrow has a positive sign, and a dashed one in a second colour a negative sign. Each series is named by its symbol: hover over it for its dataset. When more than one usable edge joins two series in the same direction, the arrow is the one with the lowest q. Unusable edges are not drawn: the table lists them.</figcaption>
+</figure>
+<h2 class="mt-8 text-lg font-semibold">Every edge tested</h2>
+<div class="mt-3 overflow-x-auto rounded-lg border border-slate-200 dark:border-slate-800">
+  <table class="w-full text-left text-sm">
+    {{ head(["Source", "Target", "Method", "Kind", "Sign", "Lag", "Size ± error", "p", "q", "Frequency", "Usable"], right=["Lag", "Size ± error", "p", "q"]) }}
+    <tbody class="divide-y divide-slate-200 dark:divide-slate-800">
+      {% for e in view.edges %}
+      <tr class="{% if not e.usable %}text-slate-500{% endif %}">
+        <td class="whitespace-nowrap px-3 py-2 font-mono">{{ e.source }}</td>
+        <td class="whitespace-nowrap px-3 py-2 font-mono">{{ e.target }}</td>
+        <td class="px-3 py-2">{{ e.method }}</td>
+        <td class="px-3 py-2">{{ e.kind }}</td>
+        <td class="px-3 py-2">{{ "+" if e.sign > 0 else "−" }}</td>
+        <td class="px-3 py-2 text-right tabular-nums">{{ e.lag }}</td>
+        <td class="whitespace-nowrap px-3 py-2 text-right tabular-nums">{{ "%.3g" | format(e.size) }} ± {{ "%.2g" | format(e.error) }}</td>
+        <td class="px-3 py-2 text-right tabular-nums">{{ "%.2g" | format(e.p) }}</td>
+        <td class="px-3 py-2 text-right tabular-nums">{{ "%.2g" | format(e.q) }}</td>
+        <td class="px-3 py-2">{{ e.frequency }}</td>
+        <td class="px-3 py-2">{% if e.usable %}Yes{% else %}No: {% if e.q > fdr %}q above {{ "%g" | format(fdr * 100) }}%{% elif not e.stable %}sign not stable{% else %}sign not held out of sample{% endif %}{% endif %}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+<p class="mt-2 text-sm text-slate-600 dark:text-slate-400">No data yet: no version of this graph was saved as of {% if read_at %}{{ read_at[:10] }}, when the store was read{% else %}this build, which has no copy of the store{% endif %}.</p>
+{% endif %}
+{% endblock %}
