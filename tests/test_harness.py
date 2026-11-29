@@ -15,6 +15,8 @@ from open_familyoffice import cli, verdict
 from open_familyoffice.actions import known_at
 from open_familyoffice.costs import CHECKED, VENUES, CostModel
 from open_familyoffice.harness import (
+    CAPITAL,
+    Market,
     Run,
     Settings,
     _excess,
@@ -606,3 +608,49 @@ def test_a_us_dividend_is_paid_net_of_the_regimes_withholding(regime, kept):
     assert at[day] == pytest.approx(paid[day] - (1 - kept) * 2.0 / previous)
     assert {t: r for t, r in at.items() if t != day} == pytest.approx(
         {t: r for t, r in paid.items() if t != day})  # fmt: skip
+
+
+# Acting once per period of the horizon, as the tick does (#835)
+
+
+def _daily_market(days):
+    times = [datetime(2024, 1, 1, tzinfo=UTC) + timedelta(days=d) for d in range(days)]
+    closes = {"AAA": {t: 100.0 * 1.01**i for i, t in enumerate(times)}}
+    return Market(times, closes, {"AAA": {}}, {"AAA": {}})
+
+
+def test_a_monthly_horizon_acts_only_at_the_first_time_of_each_month():
+    asked = []
+
+    def policy(now, drifted):
+        asked.append(now)
+        return {"AAA": 0.5}
+
+    m = _daily_market(70)  # 1 January to 10 March
+    run = simulate(m, policy, FREE, CAPITAL, "monthly")
+    assert [t.date() for t in asked] == [date(2024, 1, 1), date(2024, 2, 1), date(2024, 3, 1)]
+    assert [t.day for t in run.trades] == [date(2024, 1, 1), date(2024, 2, 1), date(2024, 3, 1)]
+    assert run.held[1]["AAA"] > 0.5  # it rose, and the weight drifted with it
+    assert run.held[31]["AAA"] == 0.5  # 1 February: back to the target
+
+
+def test_with_no_horizon_or_a_daily_one_the_policy_acts_at_every_time():
+    m = _daily_market(10)
+    for horizon in (None, "daily"):
+        asked = []
+
+        def policy(now, _drifted, asked=asked):
+            asked.append(now)
+            return {"AAA": 0.5}
+
+        simulate(m, policy, FREE, CAPITAL, horizon)
+        assert asked == m.times[:-1]
+
+
+def test_an_evaluation_acts_at_the_strategy_s_horizon():
+    reg, s = _registry(["AAA"])
+    records = {Source("prices", "AAA"): _walk(120, seed=5)}
+    swing = lambda data, _now: {"AAA": 1.0 if len(data.ticker("AAA")) % 2 else 0.5}  # noqa: E731
+    daily = evaluate(reg, records, replace(s, horizon="daily"), swing, AT, Settings(FREE))
+    monthly = evaluate(reg, records, replace(s, horizon="monthly"), swing, AT, Settings(FREE))
+    assert monthly.metrics["turnover"].value < daily.metrics["turnover"].value / 5
