@@ -1,0 +1,91 @@
+{"experiment": "data", "matches": 100234, "with_closing": 98493, "bets": 883577}
+{"experiment": "calibration", "source": "PS", "bin": [null, -0.2], "bets": 10972, "expected": -0.2352, "realised": -0.2711, "ci": [-0.3022, -0.2379]}
+{"experiment": "calibration", "source": "PS", "bin": [-0.2, -0.1], "bets": 39970, "expected": -0.1282, "realised": -0.1604, "ci": [-0.176, -0.1465]}
+{"experiment": "calibration", "source": "PS", "bin": [-0.1, -0.05], "bets": 60128, "expected": -0.0693, "realised": -0.0777, "ci": [-0.0887, -0.0669]}
+{"experiment": "calibration", "source": "PS", "bin": [-0.05, -0.02], "bets": 58309, "expected": -0.0339, "realised": -0.0204, "ci": [-0.0307, -0.0104]}
+{"experiment": "calibration", "source": "PS", "bin": [-0.02, 0.0], "bets": 36546, "expected": -0.0103, "realised": -0.017, "ci": [-0.0303, -0.0025]}
+{"experiment": "calibration", "source": "PS", "bin": [0.0, 0.02], "bets": 27200, "expected": 0.0095, "realised": 0.0017, "ci": [-0.0163, 0.0198]}
+{"experiment": "calibration", "source": "PS", "bin": [0.02, 0.05], "bets": 26043, "expected": 0.0342, "realised": 0.0159, "ci": [-0.0034, 0.0337]}
+{"experiment": "calibration", "source": "PS", "bin": [0.05, 0.1], "bets": 20430, "expected": 0.0737, "realised": 0.0628, "ci": [0.0409, 0.0858]}
+{"experiment": "calibration", "source": "PS", "bin": [0.1, 0.2], "bets": 10875, "expected": 0.1452, "realised": 0.1194, "ci": [0.0808, 0.1546]}
+{"experiment": "calibration", "source": "PS", "bin": [0.2, null], "bets": 2498, "expected": 0.3155, "realised": 0.2794, "ci": [0.1757, 0.3899]}
+{"experiment": "calibration", "source": "B365", "bin": [null, -0.2], "bets": 22055, "expected": -0.2422, "realised": -0.2903, "ci": [-0.3115, -0.2685]}
+{"experiment": "calibration", "source": "B365", "bin": [-0.2, -0.1], "bets": 62578, "expected": -0.1296, "realised": -0.1504, "ci": [-0.1618, -0.1398]}
+{"experiment": "calibration", "source": "B365", "bin": [-0.1, -0.05], "bets": 71241, "expected": -0.0706, "realised": -0.0728, "ci": [-0.0814, -0.0641]}
+{"experiment": "calibration", "source": "B365", "bin": [-0.05, -0.02], "bets": 49097, "expected": -0.0345, "realised": -0.0302, "ci": [-0.041, -0.0188]}
+{"experiment": "calibration", "source": "B365", "bin": [-0.02, 0.0], "bets": 27251, "expected": -0.0104, "realised": -0.0044, "ci": [-0.0194, 0.012]}
+{"experiment": "calibration", "source": "B365", "bin": [0.0, 0.02], "bets": 20608, "expected": 0.0095, "realised": 0.0136, "ci": [-0.0047, 0.0324]}
+{"experiment": "calibration", "source": "B365", "bin": [0.02, 0.05], "bets": 19088, "expected": 0.0341, "realised": 0.034, "ci": [0.013, 0.0554]}
+{"experiment": "calibration", "source": "B365", "bin": [0.05, 0.1], "bets": 14258, "expected": 0.0734, "realised": 0.0316, "ci": [0.0033, 0.0566]}
+{"experiment": "calibration", "source": "B365", "bin": [0.1, 0.2], "bets": 7277, "expected": 0.1453, "realised": 0.1547, "ci": [0.1121, 0.1996]}
+{"experiment": "calibration", "source": "B365", "bin": [0.2, null], "bets": 1674, "expected": 0.3186, "realised": 0.2893, "ci": [0.1629, 0.4323]}
+{"experiment": "calibration", "source": "best", "bin": [null, -0.2], "bets": 8894, "expected": -0.2338, "realised": -0.2689, "ci": [-0.3015, -0.2324]}
+{"experiment": "calibration", "source": "best", "bin": [-0.2, -0.1], "bets": 33974, "expected": -0.128, "realised": -0.1596, "ci": [-0.1756, -0.1438]}
+{"experiment": "calibration", "source": "best", "bin": [-0.1, -0.05], "bets": 51208, "expected": -0.0692, "realised": -0.0857, "ci": [-0.0988, -0.0731]}
+{"experiment": "calibration", "source": "best", "bin": [-0.05, -0.02], "bets": 53514, "expected": -0.0336, "realised": -0.0273, "ci": [-0.0397, -0.0161]}
+{"experiment": "calibration", "source": "best", "bin": [-0.02, 0.0], "bets": 37895, "expected": -0.0101, "realised": -0.0129, "ci": [-0.0264, 0.0003]}
+{"experiment": "calibration", "source": "best", "bin": [0.0, 0.02], "bets": 32116, "expected": 0.0097, "realised": 0.0088, "ci": [-0.0063, 0.0244]}
+{"experiment": "calibration", "source": "best", "bin": [0.02, 0.05], "bets": 32800, "expected": 0.0343, "realised": 0.0421, "ci": [0.0257, 0.0585]}
+{"experiment": "calibration", "source": "best", "bin": [0.05, 0.1], "bets": 26460, "expected": 0.0737, "realised": 0.043, "ci": [0.0236, 0.0628]}
+{"experiment": "calibration", "source": "best", "bin": [0.1, 0.2], "bets": 14805, "expected": 0.1457, "realised": 0.1322, "ci": [0.1014, 0.1644]}
+{"experiment": "calibration", "source": "best", "bin": [0.2, null], "bets": 3813, "expected": 0.3258, "realised": 0.2556, "ci": [0.1662, 0.3516]}
+{"experiment": "slope", "source": "PS", "subset": "all", "bets": 292971, "intercept": -0.0093, "intercept_ci": [-0.0132, -0.0051], "slope": 1.022, "slope_ci": [0.933, 1.117]}
+{"experiment": "slope", "source": "PS", "subset": "1213", "bets": 21774, "intercept": -0.0017, "intercept_ci": [-0.0157, 0.0126], "slope": 0.8477, "slope_ci": [0.475, 1.2235]}
+{"experiment": "slope", "source": "PS", "subset": "1314", "bets": 21906, "intercept": -0.0044, "intercept_ci": [-0.0193, 0.0105], "slope": 1.1988, "slope_ci": [0.8743, 1.5084]}
+{"experiment": "slope", "source": "PS", "subset": "1415", "bets": 22158, "intercept": -0.0059, "intercept_ci": [-0.0218, 0.0086], "slope": 1.061, "slope_ci": [0.637, 1.458]}
+{"experiment": "slope", "source": "PS", "subset": "1516", "bets": 22122, "intercept": -0.0036, "intercept_ci": [-0.0165, 0.0094], "slope": 1.1109, "slope_ci": [0.7389, 1.5028]}
+{"experiment": "slope", "source": "PS", "subset": "1617", "bets": 23034, "intercept": -0.0203, "intercept_ci": [-0.0339, -0.008], "slope": 0.9038, "slope_ci": [0.5508, 1.221]}
+{"experiment": "slope", "source": "PS", "subset": "1718", "bets": 22941, "intercept": -0.0117, "intercept_ci": [-0.0261, 0.0023], "slope": 1.1202, "slope_ci": [0.7827, 1.4256]}
+{"experiment": "slope", "source": "PS", "subset": "1819", "bets": 22635, "intercept": -0.0123, "intercept_ci": [-0.0282, 0.0042], "slope": 0.922, "slope_ci": [0.5695, 1.2661]}
+{"experiment": "slope", "source": "PS", "subset": "1920", "bets": 20505, "intercept": 0.0044, "intercept_ci": [-0.0152, 0.023], "slope": 1.0842, "slope_ci": [0.7675, 1.4265]}
+{"experiment": "slope", "source": "PS", "subset": "2021", "bets": 22749, "intercept": -0.0093, "intercept_ci": [-0.0251, 0.0068], "slope": 0.958, "slope_ci": [0.6253, 1.2916]}
+{"experiment": "slope", "source": "PS", "subset": "2122", "bets": 23436, "intercept": -0.0141, "intercept_ci": [-0.0275, -0.001], "slope": 0.9799, "slope_ci": [0.7452, 1.1954]}
+{"experiment": "slope", "source": "PS", "subset": "2223", "bets": 23367, "intercept": -0.0154, "intercept_ci": [-0.0297, -0.0002], "slope": 1.1187, "slope_ci": [0.8055, 1.4332]}
+{"experiment": "slope", "source": "PS", "subset": "2324", "bets": 23334, "intercept": -0.0114, "intercept_ci": [-0.0275, 0.0048], "slope": 1.0887, "slope_ci": [0.771, 1.3821]}
+{"experiment": "slope", "source": "PS", "subset": "2425", "bets": 23010, "intercept": -0.0148, "intercept_ci": [-0.0301, 0.0016], "slope": 0.9059, "slope_ci": [0.6207, 1.1786]}
+{"experiment": "slope", "source": "B365", "subset": "all", "bets": 295127, "intercept": -0.0025, "intercept_ci": [-0.0081, 0.0026], "slope": 1.1115, "slope_ci": [1.0228, 1.1885]}
+{"experiment": "slope", "source": "B365", "subset": "1213", "bets": 22012, "intercept": 0.0076, "intercept_ci": [-0.0126, 0.0283], "slope": 1.0645, "slope_ci": [0.7454, 1.3803]}
+{"experiment": "slope", "source": "B365", "subset": "1314", "bets": 22248, "intercept": -0.0007, "intercept_ci": [-0.0165, 0.0174], "slope": 1.1499, "slope_ci": [0.8717, 1.4357]}
+{"experiment": "slope", "source": "B365", "subset": "1415", "bets": 22340, "intercept": 0.0025, "intercept_ci": [-0.0174, 0.0216], "slope": 1.187, "slope_ci": [0.8565, 1.5091]}
+{"experiment": "slope", "source": "B365", "subset": "1516", "bets": 22293, "intercept": -0.0027, "intercept_ci": [-0.0197, 0.0161], "slope": 1.0553, "slope_ci": [0.7138, 1.4078]}
+{"experiment": "slope", "source": "B365", "subset": "1617", "bets": 23349, "intercept": -0.0147, "intercept_ci": [-0.0313, 0.0025], "slope": 1.0484, "slope_ci": [0.7876, 1.329]}
+{"experiment": "slope", "source": "B365", "subset": "1718", "bets": 23286, "intercept": -0.004, "intercept_ci": [-0.0238, 0.0143], "slope": 1.192, "slope_ci": [0.8673, 1.4813]}
+{"experiment": "slope", "source": "B365", "subset": "1819", "bets": 22967, "intercept": -0.0011, "intercept_ci": [-0.0199, 0.019], "slope": 1.1487, "slope_ci": [0.8778, 1.4335]}
+{"experiment": "slope", "source": "B365", "subset": "1920", "bets": 20651, "intercept": 0.0147, "intercept_ci": [-0.0066, 0.0369], "slope": 1.2111, "slope_ci": [0.9287, 1.506]}
+{"experiment": "slope", "source": "B365", "subset": "2021", "bets": 22789, "intercept": -0.0073, "intercept_ci": [-0.0267, 0.0153], "slope": 0.9992, "slope_ci": [0.728, 1.297]}
+{"experiment": "slope", "source": "B365", "subset": "2122", "bets": 23415, "intercept": -0.0057, "intercept_ci": [-0.0213, 0.0089], "slope": 1.0915, "slope_ci": [0.8837, 1.294]}
+{"experiment": "slope", "source": "B365", "subset": "2223", "bets": 23370, "intercept": -0.0106, "intercept_ci": [-0.031, 0.0087], "slope": 1.1242, "slope_ci": [0.8426, 1.3838]}
+{"experiment": "slope", "source": "B365", "subset": "2324", "bets": 23373, "intercept": -0.0075, "intercept_ci": [-0.0259, 0.0107], "slope": 1.0931, "slope_ci": [0.8298, 1.359]}
+{"experiment": "slope", "source": "B365", "subset": "2425", "bets": 23034, "intercept": -0.0014, "intercept_ci": [-0.0236, 0.0225], "slope": 1.1026, "slope_ci": [0.825, 1.4081]}
+{"experiment": "slope", "source": "best", "subset": "all", "bets": 295479, "intercept": -0.0103, "intercept_ci": [-0.0139, -0.007], "slope": 1.0004, "slope_ci": [0.9148, 1.0853]}
+{"experiment": "slope", "source": "best", "subset": "1213", "bets": 22023, "intercept": 0.0038, "intercept_ci": [-0.0077, 0.0172], "slope": 1.0212, "slope_ci": [0.6405, 1.3829]}
+{"experiment": "slope", "source": "best", "subset": "1314", "bets": 22269, "intercept": -0.0077, "intercept_ci": [-0.0195, 0.0054], "slope": 1.1712, "slope_ci": [0.8674, 1.4791]}
+{"experiment": "slope", "source": "best", "subset": "1415", "bets": 22356, "intercept": -0.008, "intercept_ci": [-0.0203, 0.0042], "slope": 1.0673, "slope_ci": [0.6917, 1.4201]}
+{"experiment": "slope", "source": "best", "subset": "1516", "bets": 22302, "intercept": -0.0067, "intercept_ci": [-0.0173, 0.0048], "slope": 0.9601, "slope_ci": [0.583, 1.338]}
+{"experiment": "slope", "source": "best", "subset": "1617", "bets": 23355, "intercept": -0.0202, "intercept_ci": [-0.0315, -0.0104], "slope": 0.8937, "slope_ci": [0.5835, 1.1762]}
+{"experiment": "slope", "source": "best", "subset": "1718", "bets": 23325, "intercept": -0.015, "intercept_ci": [-0.027, -0.0015], "slope": 1.0357, "slope_ci": [0.7057, 1.3863]}
+{"experiment": "slope", "source": "best", "subset": "1819", "bets": 22995, "intercept": -0.0099, "intercept_ci": [-0.0229, 0.0046], "slope": 1.0082, "slope_ci": [0.654, 1.3747]}
+{"experiment": "slope", "source": "best", "subset": "1920", "bets": 20667, "intercept": 0.0043, "intercept_ci": [-0.0116, 0.0213], "slope": 1.0977, "slope_ci": [0.7664, 1.4576]}
+{"experiment": "slope", "source": "best", "subset": "2021", "bets": 22893, "intercept": -0.0107, "intercept_ci": [-0.0231, 0.0019], "slope": 0.8913, "slope_ci": [0.5995, 1.1956]}
+{"experiment": "slope", "source": "best", "subset": "2122", "bets": 23460, "intercept": -0.0143, "intercept_ci": [-0.0259, -0.0017], "slope": 0.9751, "slope_ci": [0.7444, 1.2126]}
+{"experiment": "slope", "source": "best", "subset": "2223", "bets": 23400, "intercept": -0.0194, "intercept_ci": [-0.0325, -0.0059], "slope": 1.0342, "slope_ci": [0.7142, 1.3538]}
+{"experiment": "slope", "source": "best", "subset": "2324", "bets": 23391, "intercept": -0.0159, "intercept_ci": [-0.0296, -0.0016], "slope": 0.9635, "slope_ci": [0.6511, 1.2686]}
+{"experiment": "slope", "source": "best", "subset": "2425", "bets": 23043, "intercept": -0.0123, "intercept_ci": [-0.0273, 0.0022], "slope": 0.9313, "slope_ci": [0.6489, 1.224]}
+{"experiment": "slope", "source": "PS", "subset": "shin", "bets": 292971, "intercept": -0.0037, "intercept_ci": [-0.0076, 0.0003], "slope": 1.0344, "slope_ci": [0.9421, 1.1208]}
+{"experiment": "noise", "source": "PS", "bets": 292971, "sd_clv": 0.0873, "sd_profit": 1.5588, "ratio_squared": 318.9}
+{"experiment": "noise", "source": "B365", "bets": 295127, "sd_clv": 0.0975, "sd_profit": 1.5086, "ratio_squared": 239.2}
+{"experiment": "noise", "source": "best", "bets": 295479, "sd_clv": 0.0892, "sd_profit": 1.5903, "ratio_squared": 318.1}
+{"experiment": "bettors", "least_bets": 50, "within_family": false, "pairs": 1498, "leagues": 22, "rho_clv": 0.306, "rho_clv_ci": [0.246, 0.36], "rho_return": 0.126, "rho_return_ci": [0.062, 0.189], "sign_clv": 0.683, "sign_return": 0.607}
+{"experiment": "bettors", "least_bets": 200, "within_family": false, "pairs": 741, "leagues": 19, "rho_clv": 0.29, "rho_clv_ci": [0.224, 0.343], "rho_return": 0.115, "rho_return_ci": [0.043, 0.187], "sign_clv": 0.75, "sign_return": 0.644}
+{"experiment": "bettors", "least_bets": 50, "within_family": true, "pairs": 1498, "leagues": 22, "rho_clv": 0.017, "rho_clv_ci": [-0.034, 0.07], "rho_return": -0.076, "rho_return_ci": [-0.126, -0.023], "sign_clv": 0.512, "sign_return": 0.481}
+{"experiment": "bettors", "least_bets": 200, "within_family": true, "pairs": 741, "leagues": 19, "rho_clv": 0.043, "rho_clv_ci": [-0.01, 0.096], "rho_return": -0.084, "rho_return_ci": [-0.138, -0.028], "sign_clv": 0.52, "sign_return": 0.48}
+{"experiment": "rules", "rule": "away_b365", "bets": 97587, "clv": -0.0716, "return": -0.0821, "return_ci": [-0.0936, -0.0702]}
+{"experiment": "rules", "rule": "draw_b365", "bets": 97587, "clv": -0.0574, "return": -0.0585, "return_ci": [-0.0694, -0.048]}
+{"experiment": "rules", "rule": "favourite_b365", "bets": 16094, "clv": -0.0466, "return": -0.0177, "return_ci": [-0.0276, -0.0081]}
+{"experiment": "rules", "rule": "home_b365", "bets": 97577, "clv": -0.0617, "return": -0.0579, "return_ci": [-0.0666, -0.0506]}
+{"experiment": "rules", "rule": "longshot_b365", "bets": 33501, "clv": -0.0987, "return": -0.1486, "return_ci": [-0.1742, -0.1227]}
+{"experiment": "rules", "rule": "random", "bets": 590163, "clv": -0.0641, "return": -0.0604, "return_ci": [-0.0642, -0.0568]}
+{"experiment": "rules", "rule": "value_0.00", "bets": 43695, "clv": 0.012, "return": 0.009, "return_ci": [-0.0075, 0.0265]}
+{"experiment": "rules", "rule": "value_0.02", "bets": 19240, "clv": 0.0287, "return": 0.0122, "return_ci": [-0.0152, 0.0392]}
+{"experiment": "rules", "rule": "value_0.05", "bets": 6846, "clv": 0.0539, "return": 0.038, "return_ci": [-0.0224, 0.0938]}
+{"experiment": "rules", "rule": "value_0.10", "bets": 1980, "clv": 0.092, "return": -0.0352, "return_ci": [-0.1701, 0.0959]}
