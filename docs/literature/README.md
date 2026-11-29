@@ -200,6 +200,7 @@ The statuses:
 | [Front-Running the Goldman Roll](goldman-roll.md) (Mou, 2011) | planned | Index rolls on business days 5 to 9 moved calendar spreads in 2000–2010. The paper's best Sharpe ratio is annualised over trading days only, with no costs. A continuous futures series must state its roll and charge the spread at each one (#221). |
 | [Liquidity in the Foreign Exchange Market](fx-liquidity.md) (Mancini, Ranaldo & Wrampelmeyer, 2013) | planned | FX costs differ fourfold across pairs and rose twentyfold in 2008, and liquidity falls together across pairs. High-rate currencies carry the risk. It gives #9 costs by pair, but its liquidity premium rests on one crisis and is never estimated. |
 | [Carry Trades and Global Foreign Exchange Volatility](carry-fx-volatility.md) (Menkhoff, Sarno, Schmeling & Schrimpf, 2012) | planned | Currency carry earned 7.2% a year after spreads, with a skewness of −1.03, and pays for losses when global FX volatility jumps. #656 would register the spot and short rates a carry strategy needs. |
+| [Currency Momentum Strategies](currency-momentum.md) (Menkhoff, Sarno, Schmeling & Schrimpf, 2012) | planned | Past currency winners beat losers by 9.46% a year before costs, nearly uncorrelated with carry. On 15 developed currencies, the return after quoted spreads is 0.79% and not significant. |
 
 ## Market power
 
