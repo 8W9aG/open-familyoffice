@@ -185,9 +185,8 @@ def simulate(m: Market, policy: Policy, model: CostModel, capital: float,  # lon
             price = m.closes[ticker][start]
             spread = m.spreads[ticker].get(start.strftime("%Y-%m"), 0.0) * price
             quantity, owned = abs(change) * capital / price, units.get(ticker, 0.0)
-            # The weights drift with dividends but the units don't, so a sale never exceeds them.
-            if change < 0 <= target.get(ticker, 0.0) and owned > 0:  # pragma: no mutate
-                quantity = min(quantity, owned) if target.get(ticker) else owned
+            if not target.get(ticker) and owned > 0:  # pragma: no mutate, sell out every unit
+                quantity = owned
             units[ticker] = owned + math.copysign(quantity, change)
             fill = model.charge(price, quantity, spread=spread)
             cost += fill
@@ -206,6 +205,11 @@ def simulate(m: Market, policy: Policy, model: CostModel, capital: float,  # lon
         returns.append(after / capital - 1)
         held.append(dict(target))
         weights = {t: w * (1 + moves[t]) / (1 + gross) for t, w in target.items()}
+        for t in [t for t, w in target.items() if w > 0]:  # each long position, bought by now
+            if paid := sum(d for x, d in m.dividends[t].items() if start < x <= end):
+                # The weights reinvest a dividend, so the units buy it too, at the period's close.
+                units[t] += (extra := units[t] * paid / m.closes[t][end])
+                trades.append(Trade(t, end.date(), extra, m.closes[t][end]))  # with no fee
         costs, capital, financed = costs + cost, after, financed + fee
     return Run(tuple(t.isoformat() for t in m.times[1:]), tuple(returns),
                statistics.fmean(turnovers), costs, tuple(trades), short, tuple(held),

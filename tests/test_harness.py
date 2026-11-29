@@ -337,33 +337,55 @@ def test_selling_out_of_a_ticker_trades_its_whole_holding():
     assert run.turnover == pytest.approx(1.0)
 
 
-def test_a_sale_after_a_dividend_never_exceeds_the_units_bought():
-    # A pays 10 at day 1, so its weight drifts by 20% but its units by none.
+def test_a_dividend_buys_units_so_the_sales_match_the_weights():
+    # A pays 10 at day 1. The weights reinvest it, so the units buy 10 × 10 / 110 more.
     lines = [_line(0, {"Close": 100.0}), _line(1, {"Close": 110.0, "Dividends": 10.0}),
              _line(2, {"Close": 110.0}), _line(3, {"Close": 110.0})]  # fmt: skip
     m = market({"A": lines}, AT)
     targets = {m.times[0]: {"A": 1.0}, m.times[1]: {"A": 0.5}, m.times[2]: {}}
     run = simulate(m, lambda now, _w: targets.get(now, {}), FREE, 1000.0)
-    bought, part, rest = (t.quantity for t in run.trades)
-    assert bought == pytest.approx(10.0)
-    assert part == pytest.approx(-1200 * 0.5 / 110)  # half the drifted weight: under 10
-    assert rest == pytest.approx(-(10.0 + part))  # the whole rest, not the drifted weight
-    assert after_tax("uk", run.trades, [], date(2024, 1, 4))  # the matching accepts it
+    bought, reinvested, part, rest = run.trades
+    assert (bought.quantity, bought.day) == (pytest.approx(10.0), m.times[0].date())
+    assert reinvested.quantity == pytest.approx(10 * 10 / 110)
+    assert (reinvested.day, reinvested.price, reinvested.costs) == (m.times[1].date(), 110.0, 0.0)
+    assert part.quantity == pytest.approx(-1200 * 0.5 / 110)  # half of what the weights hold
+    assert rest.quantity == pytest.approx(-1200 * 0.5 / 110)  # the rest, and no more
+    assert sum(t.quantity for t in run.trades) == pytest.approx(0.0)
+    assert after_tax("uk", list(run.trades), [], date(2024, 1, 4))  # the matching accepts it
 
 
-def test_a_sale_that_would_exceed_the_units_is_cut_to_them():
-    lines = [_line(0, {"Close": 100.0}), _line(1, {"Close": 50.0, "Dividends": 50.0}),
-             _line(2, {"Close": 50.0})]  # fmt: skip
+def test_trimming_after_years_of_dividends_never_sells_more_than_is_held():
+    # Each period pays 2%, and the weight steps down from 1 to 0 by 0.1: nine trims, then out.
+    lines = [_line(d, {"Close": 100.0, "Dividends": 2.0} if d else {"Close": 100.0})
+             for d in range(12)]  # fmt: skip
     m = market({"A": lines}, AT)
-    targets = {m.times[0]: {"A": 1.0}, m.times[1]: {"A": 0.1}}
-    run = simulate(m, lambda now, _w: targets.get(now, {}), FREE, 1000.0)
-    assert [t.quantity for t in run.trades] == pytest.approx([10.0, -10.0])  # 18 by weight
+    steps = {t: {"A": round(1 - i / 10, 1)} for i, t in enumerate(m.times[:10])}
+    run = simulate(m, lambda now, _w: {k: v for k, v in steps.get(now, {}).items() if v}, FREE,
+                   1000.0)  # fmt: skip
+    held = 0.0
+    for t in run.trades:
+        held += t.quantity
+        assert held > -1e-9
+    assert held == pytest.approx(0.0)
+    assert after_tax("uk", list(run.trades), [], date(2024, 2, 1))
+
+
+def test_a_dividend_on_a_short_or_an_empty_position_buys_nothing():
+    lines = [_line(0, {"Close": 100.0}), _line(1, {"Close": 100.0, "Dividends": 5.0}),
+             _line(2, {"Close": 100.0})]  # fmt: skip
+    m = market({"A": lines}, AT)
+    short = simulate(m, lambda now, _w: {"A": -1.0} if now == m.times[0] else {}, FREE, 1000.0)
+    assert [t.quantity for t in short.trades] == pytest.approx([-10.0, 10.5])  # no reinvesting
+    none = simulate(m, lambda _now, _w: {"A": 0.0}, FREE, 1000.0)
+    assert none.trades == ()
 
 
 def test_selling_out_after_costs_sells_every_unit_not_the_drifted_weight():
     m = _two()  # a fee of 10 a fill leaves the drifted weight worth 9.9 units of A, not 10
     run = simulate(m, lambda now, _w: {"A": 1.0} if now == m.times[0] else {}, FLAT, 1000.0)
     assert [t.quantity for t in run.trades] == pytest.approx([10.0, -10.0])
+    small = simulate(m, lambda now, _w: {"A": 1.0} if now == m.times[0] else {}, FLAT, 50.0)
+    assert [t.quantity for t in small.trades] == pytest.approx([0.5, -0.5])  # under one unit
 
 
 def test_a_weight_of_zero_is_not_a_short_position():
