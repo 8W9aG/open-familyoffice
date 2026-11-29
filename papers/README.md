@@ -4,6 +4,8 @@ Each folder holds one paper. `README.md` is the paper and `results.jsonl` is its
 
 - 2026-11-29: [How Long Should a Purge and an Embargo Be? Cross-Validation Leakage From Quarterly to Hourly Labels](purge-embargo/README.md)
 - 2026-11-29: [Inference for the Sortino Ratio: Intervals, Downside Counts, Differences and Deflation](sortino-inference/README.md)
+- 2026-11-29: [Does Tax Change Which Strategy Is Best?](after-tax-ranking/README.md)
+- 2026-11-29: [How Long Must a Paper Trade Run?](paper-trading-length/README.md)
 - 2026-11-29: [How Precisely Can a Backtest Measure Its Return on Capital?](capital-efficiency/README.md)
 - 2026-11-28: [Which Macro and Market Series Predict Which? A Point-in-Time Dependency Graph](dependency-graph/README.md)
 - 2026-11-28: [How Often Does the Evaluator Promote a Strategy With No Edge?](evaluator-calibration/README.md)

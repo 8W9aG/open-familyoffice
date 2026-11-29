@@ -30,7 +30,7 @@ What purge and embargo keep the test period clean, for quarterly, monthly, weekl
 
 How long a paper trade must run, for each horizon, to confirm or reject a candidate. Issue #32.
 
-*So far:* no paper yet.
+*So far* (2026-11-29): [How long must a paper trade run?](../papers/paper-trading-length/README.md) shows that for returns, the length is to first order a calendar time. It does not depend on the sampling frequency. It is about 6.2/S² years at 5% with 80% power, for a live annual Sharpe ratio S. That is 6.2 years at S = 1, and four times as long if the backtest's Sharpe ratio is expected to halve. Bets are counted in bets: a 3% edge at odds of 2.3 needs about 9 seasons of 988 bets. Testing at every look confirmed up to 40% of paper trades of returns with no edge. A sequential probability ratio test kept false confirmations near 5%. It decided in about half the time when the edge was as planned or absent.
 
 ## 6. Closing line value
 
@@ -42,7 +42,7 @@ Does closing line value predict future betting profit, and in which markets? Iss
 
 How much the after-tax ranking of strategies changes between the tax regimes of the UK, the USA, Australia, New Zealand and the UAE. Issue #34.
 
-*So far:* no paper yet.
+*So far* (2026-11-29): [Does tax change which strategy is best?](../papers/after-tax-ranking/README.md) runs eight strategies, planned for the same pretax result, through five regimes' rules. They keep 9% to 100% of it after tax. The UK and the USA order them in opposed ways, with a Kendall's τ of −0.33 to −0.48. The USA and Australia show no agreement either way. A US betting strategy keeps 9%. Its winnings are taxed, and only 90% of its losses deduct. Each regime's extremes, its exempt instruments and its long holds, hold across the taxpayers tried.
 
 ## 8. Which series help to predict which?
 

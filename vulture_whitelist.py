@@ -149,3 +149,5 @@ _.climb_command  # unused function (open_familyoffice/cli.py): click runs it (#5
 # Where a graph's label sits, which templates/_graph.html reads (#429).
 _.lx  # unused variable (open_familyoffice/site.py)
 _.ly  # unused variable (open_familyoffice/site.py)
+_.football_data  # unused function (open_familyoffice/cli.py): click runs it (#726)
+_.pull_matches  # unused function (scripts/modal_app.py): Modal runs it (#726)

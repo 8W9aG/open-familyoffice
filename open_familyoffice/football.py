@@ -1,0 +1,248 @@
+"""Football results and odds from football-data.co.uk, as rows of a match table (#726).
+
+RQ6 (#33) asks whether closing line value predicts betting profit. So it needs each match's
+earlier odds and its closing odds. football-data.co.uk publishes one CSV for each division
+and season. :func:`rows` turns one into match rows. :func:`save` keeps them in the store's
+folder, and :func:`read` reads the rows pulled by a time. The maintainer chose this shape
+on #726. A match has team names, and several matches share a kickoff, so bars don't fit.
+
+**The odds.** A column such as ``B365H`` is one bookmaker's decimal odds on one outcome.
+B365 is Bet365, and the outcome is the home team (H), the draw (D) or the away team (A). A
+``C`` before the outcome, as in ``PSCH``, marks the closing odds. A row keeps each price as
+``<bookmaker>.<stage>.<outcome>``, with the stage :data:`PRE` or :data:`CLOSING`. The site's
+notes say the earlier odds are taken "after market opening". That is Friday afternoon for a
+weekend match and Tuesday afternoon for a midweek one, without the minute. Closing odds
+exist for every bookmaker from 2019/20. Pinnacle's home, draw and away closing odds go back
+to 2012/13 (``docs/literature/football-data.md``).
+
+**The time.** Each file gives the date as dd/mm/yy or dd/mm/yyyy. From 2019/20 it also gives
+the kickoff as HH:MM in UK time, which :func:`rows` turns into UTC. Before 2019/20 a row has
+the date and no kickoff.
+"""
+
+from __future__ import annotations
+
+import csv
+import io
+import json
+import re
+import urllib.request
+from datetime import UTC, date, datetime
+from pathlib import Path
+from typing import Any
+from urllib.parse import quote
+from zoneinfo import ZoneInfo
+
+URL = "https://www.football-data.co.uk/mmz4281/{season}/{division}.csv"
+MAX_BYTES = 5 * 1024 * 1024  # the most a season's file may hold: the largest are about 400 KB
+UK = ZoneInfo("Europe/London")  # the zone of the files' kickoff times
+PRE, CLOSING = "pre", "closing"  # an odds column's stage
+# A bookmaker's odds column: its code, an optional C for the closing odds, and the outcome.
+# The codes are those of the site's notes, longest first, so that BFE is not read as BF.
+ODDS = re.compile(r"^(BFE|B365|1XB|Avg|Max|BF|BS|BW|GB|IW|LB|PS|SB|SJ|SO|SY|VC|WH)(C?)([HDA])$")
+SEASON = re.compile(r"^\d{4}$")  # such as 2324 for 2023/24, the site's form
+NEEDED = ("Date", "HomeTeam", "AwayTeam")  # the columns a match row can't do without
+MATCHES = "matches"  # the store's folder of each division's match rows
+
+
+def fetch(division: str, season: str) -> str:
+    """Download one division's season file.
+
+    Args:
+        division: The site's division code, such as "E0" for the English Premier League.
+        season: The season as four digits, such as "2324".
+
+    Returns:
+        The file's text.
+
+    Raises:
+        ValueError: The division or the season is malformed, or the file is over
+            :data:`MAX_BYTES`.
+    """
+    if not SEASON.match(season):
+        raise ValueError(f"season {season!r}: four digits, such as 2324 for 2023/24")
+    if not re.fullmatch(r"[A-Z]{1,3}\d?", division):
+        raise ValueError(f"division {division!r}: a code such as E0, SP1 or B1")
+    url = URL.format(season=season, division=division)
+    with urllib.request.urlopen(url, timeout=60) as response:  # noqa: S310 (a fixed https host)
+        data: bytes = response.read(MAX_BYTES + 1)
+    if len(data) > MAX_BYTES:
+        raise ValueError(f"{division} {season}: the file is over {MAX_BYTES} bytes")
+    return data.decode("utf-8-sig", errors="replace")  # pragma: no mutate (a codec's case)
+
+
+def _day(text: str) -> date:
+    """A file's date, dd/mm/yy or dd/mm/yyyy.
+
+    Args:
+        text: The date as the file gives it.
+
+    Returns:
+        The date.
+
+    Raises:
+        ValueError: The date has neither form.
+    """
+    for form in ("%d/%m/%Y", "%d/%m/%y"):
+        try:
+            return datetime.strptime(text.strip(), form).date()
+        except ValueError:
+            continue
+    raise ValueError(f"date {text!r}: dd/mm/yy or dd/mm/yyyy")
+
+
+def _number(text: str | None) -> float | None:
+    """A number from a cell, or None for an empty or malformed one.
+
+    Args:
+        text: The cell.
+
+    Returns:
+        The number, or None.
+    """
+    try:
+        return float(text) if text and text.strip() else None
+    except ValueError:
+        return None
+
+
+def rows(text: str, division: str, season: str) -> list[dict[str, Any]]:
+    """One season file's matches, as match rows.
+
+    Args:
+        text: The file's text.
+        division: Its division code.
+        season: Its season, such as "2324".
+
+    Returns:
+        One row per match with a date and both teams, in the file's order. A row has the
+        division, the season, the date (ISO), the kickoff in UTC (ISO, or None before
+        2019/20), the home and away teams, their goals (None before the result), and the odds
+        by ``<bookmaker>.<stage>.<outcome>``.
+
+    Raises:
+        ValueError: The file lacks one of :data:`NEEDED`, or a date is malformed.
+    """
+    reader = csv.DictReader(io.StringIO(text))
+    columns = reader.fieldnames or []
+    missing = [c for c in NEEDED if c not in columns]
+    if missing:
+        raise ValueError(f"{division} {season}: no column {', '.join(missing)}")
+    odds = {c: m.groups() for c in columns if (m := ODDS.match(c))}
+    out = []
+    for line in reader:
+        home, away = (line.get("HomeTeam") or "").strip(), (line.get("AwayTeam") or "").strip()
+        if not (line.get("Date") or "").strip() or not home or not away:
+            continue  # the files end with blank lines
+        day = _day(line["Date"])
+        kickoff = None
+        clock = (line.get("Time") or "").strip()
+        if clock:
+            local = datetime.strptime(f"{day.isoformat()} {clock}", "%Y-%m-%d %H:%M")
+            kickoff = local.replace(tzinfo=UK).astimezone(UTC).isoformat()
+        prices = {}
+        for column, (book, closing, outcome) in odds.items():
+            price = _number(line.get(column))
+            if price is not None and price > 1:  # a decimal price is above 1, else a gap
+                prices[f"{book}.{CLOSING if closing else PRE}.{outcome}"] = price
+        goals = [_number(line.get(c)) for c in ("FTHG", "FTAG")]
+        out.append({
+            "division": division, "season": season, "date": day.isoformat(),
+            "kickoff": kickoff, "home": home, "away": away,
+            "home_goals": None if goals[0] is None else int(goals[0]),
+            "away_goals": None if goals[1] is None else int(goals[1]),
+            "odds": prices,
+        })  # fmt: skip
+    return out
+
+
+def _file(root: Path, division: str) -> Path:
+    """The file of a division's match rows, under a store's root.
+
+    Args:
+        root: The store's root.
+        division: The division's code.
+
+    Returns:
+        The path. Every reserved character is escaped, so a code is one file.
+    """
+    return root / MATCHES / f"{quote(division, safe='')}.jsonl"  # pragma: no mutate
+
+
+def _lines(path: Path) -> list[dict[str, Any]]:
+    """Every row of a division's file, in order, or none if it doesn't exist.
+
+    Args:
+        path: The file.
+
+    Returns:
+        The rows.
+    """
+    if not path.is_file():
+        return []
+    text = path.read_text(encoding="utf-8")  # pragma: no mutate (a codec's case)
+    return [json.loads(line) for line in text.splitlines()]
+
+
+def _match(row: dict[str, Any]) -> tuple[str, str, str]:
+    """A match row's key: its date and its two teams.
+
+    Args:
+        row: The row.
+
+    Returns:
+        The key.
+    """
+    return row["date"], row["home"], row["away"]
+
+
+def save(root: Path, division: str, found: list[dict[str, Any]], pulled: datetime) -> int:
+    """Keep one pull of a division's match rows in the store, after the earlier pulls.
+
+    A row that is the same as the match's last kept row is not kept again. So a pull adds
+    only new matches and changed ones, such as a result or a closing price.
+
+    Args:
+        root: The store's root: the Volume's mount, or a local folder.
+        division: The division's code, such as "E0".
+        found: The rows, as :func:`rows` gives them.
+        pulled: When they were pulled, with a time zone.
+
+    Returns:
+        How many rows were kept.
+
+    Raises:
+        ValueError: ``pulled`` has no time zone.
+    """
+    if pulled.tzinfo is None:
+        raise ValueError("pulled needs a time zone")
+    path = _file(root, division)
+    latest = {_match(r): r for r in _lines(path)}
+    new = []
+    for row in found:
+        before = latest.get(_match(row))
+        if before is None or {k: v for k, v in before.items() if k != "pulled"} != row:
+            new.append({**row, "pulled": pulled.isoformat()})
+    if new:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        with path.open("a", encoding="utf-8") as f:  # pragma: no mutate (ASCII JSON, any codec)
+            f.writelines(json.dumps(r, sort_keys=True) + "\n" for r in new)
+    return len(new)
+
+
+def read(root: Path, division: str, when: datetime) -> list[dict[str, Any]]:
+    """Each match's latest row pulled by ``when``.
+
+    Args:
+        root: The store's root.
+        division: The division's code.
+        when: The moment of the reading, with a time zone.
+
+    Returns:
+        One row per match, in the order the matches were first kept.
+    """
+    latest: dict[tuple[str, str, str], dict[str, Any]] = {}
+    for line in _lines(_file(root, division)):
+        if datetime.fromisoformat(line["pulled"]) <= when:
+            latest[_match(line)] = line
+    return list(latest.values())

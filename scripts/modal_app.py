@@ -73,6 +73,28 @@ def import_optionsdx() -> None:
 
 
 @app.function(image=image, volumes={DATA: volume}, timeout=60 * 60)
+def pull_matches(division: str = "E0", seasons: str = "2425") -> None:
+    """Pull football-data.co.uk's match rows into the Volume's store, then commit (#726).
+
+    Run it by hand: ``modal run scripts/modal_app.py::pull_matches --division E0
+    --seasons 1213,1314``.
+
+    Args:
+        division: The site's division code.
+        seasons: The seasons, each four digits, separated by commas.
+    """
+    from datetime import UTC, datetime
+
+    from open_familyoffice.football import fetch, rows, save
+
+    for season in seasons.split(","):
+        found = rows(fetch(division, season), division, season)
+        kept = save(Path(DATA), division, found, datetime.now(UTC))
+        print(f"{division} {season}: {len(found)} matches, {kept} new or changed")
+    volume.commit()
+
+
+@app.function(image=image, volumes={DATA: volume}, timeout=60 * 60)
 def build_graph(name: str = "macro") -> None:
     """Build a dependency graph from the Volume's series, keep it there, then commit (#427).
 

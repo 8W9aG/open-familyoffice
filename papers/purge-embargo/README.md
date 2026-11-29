@@ -29,7 +29,7 @@ Arian et al. (2024) compared k-fold, walk-forward, purged k-fold and combinatori
 
 Paleologo (2025, §8.2) lists the objections to cross-validation on returns: serial dependence, leakage when the test fold precedes training, and a holdout that becomes "just another variable to be optimized" ([review](../../docs/literature/elements-of-quantitative-investing.md)). His remedy within cross-validation is a buffer of one or two days. Our results support a buffer of one label horizon. That is one or two days only for daily labels.
 
-Lusompa (2025) argues that time-series cross-validation is biased in finite samples even when the errors are a martingale difference sequence, because a left-out prediction correlates with the held-out error. The note treats leave-one-out cross-validation, gives no simulation, and says the bias vanishes as the sample grows. We see a related bias in the score pooled across folds, and report the mean of the fold scores instead (see *Method*).
+Lusompa (2025) argues that time-series cross-validation is biased in finite samples even when the errors are a martingale difference sequence, because a left-out prediction correlates with the held-out error. The note treats leave-one-out cross-validation, gives no simulation, and says the bias vanishes as the sample grows ([review](../../docs/literature/time-series-cv-bias.md)). We see a related bias in the score pooled across folds, and report the mean of the fold scores instead (see *Method*).
 
 ## Method
 
