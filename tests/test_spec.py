@@ -489,3 +489,53 @@ def test_price_on_weekdays_leaves_out_the_weekend_s_bars():
     assert read({"price": {"days": "all"}}, days) == read(PRICE, days) == 13.0
     week = {"return": {"of": {"price": {"days": "weekdays"}}, "window": "five"}}
     assert read(week, days, parameters={**P, "five": 5}) == pytest.approx(11.0 / 4.0 - 1)
+
+
+# A forecast fitted on past samples only (#824)
+
+FIT = {**P, "win": 6, "ahead": 2, "step": 1}
+
+
+def _forecast(x="X"):
+    y = {"return": {"of": PRICE, "window": "ahead"}}
+    return {"forecast": {"y": y, "x": [{"series": {"dataset": "fred", "symbol": x}}],
+                         "window": "win", "ahead": "ahead", "step": "step"}}  # fmt: skip
+
+
+def test_a_forecast_learns_a_past_relation_and_applies_it_to_today():
+    # Each return over 2 bars is 0.1 times the signal 2 bars before it began, plus 0.01.
+    signal = [0.5, 1.0, 0.2, 0.8, 0.4, 0.6, 0.3, 0.9, 0.1, 0.7, 0.5, 0.25]
+    prices = [100.0, 100.0]
+    for i in range(2, len(signal)):
+        prices.append(prices[i - 2] * (1 + 0.01 + 0.1 * signal[i - 2]))
+    fred = {Source("fred", "X"): signal}
+    got = read(_forecast(), {"A": prices}, series=fred, parameters=FIT)
+    assert got == pytest.approx(0.01 + 0.1 * signal[-1])
+    past = read(_forecast(), {"A": prices}, series=fred, parameters=FIT, back=1)
+    assert past == pytest.approx(0.01 + 0.1 * signal[-2])
+
+
+def test_a_forecast_reads_no_bar_after_now_and_needs_every_sample():
+    signal = [float(i % 3) for i in range(12)]
+    prices = [100.0 + i for i in range(12)]
+    fred = {Source("fred", "X"): signal}
+    base = read(_forecast(), {"A": prices}, series=fred, parameters=FIT, back=2)
+    cut = read(_forecast(), {"A": prices[:-2]}, series={Source("fred", "X"): signal[:-2]},
+               parameters=FIT)  # fmt: skip
+    assert base == pytest.approx(cut)  # the same reading, with the later bars gone
+    with pytest.raises(Short):
+        read(_forecast(), {"A": prices[:7]}, series=fred, parameters=FIT)  # 8 bars needed
+
+
+@pytest.mark.parametrize(
+    ("params", "match"),
+    [
+        ({"win": 2}, "at least 2 more samples than x has nodes"),
+        ({"win": 3.5}, "at least 2 more samples than x has nodes"),
+        ({"ahead": 0}, "ahead and step must be whole numbers, at least 1"),
+        ({"step": 1.5}, "ahead and step must be whole numbers, at least 1"),
+    ],
+)
+def test_a_bad_forecast_is_refused(params, match):
+    with pytest.raises(spec.SpecError, match=match):
+        spec.node(_forecast(), {**FIT, **params}, "rule.score")
