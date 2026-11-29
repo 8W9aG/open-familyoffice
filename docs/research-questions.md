@@ -30,7 +30,7 @@ What purge and embargo keep the test period clean, for quarterly, monthly, weekl
 
 How long a paper trade must run, for each horizon, to confirm or reject a candidate. Issue #32.
 
-*So far:* no paper yet.
+*So far* (2026-11-29): [How long must a paper trade run?](../papers/paper-trading-length/README.md) shows that for returns, the length is to first order a calendar time. It does not depend on the sampling frequency. It is about 6.2/S² years at 5% with 80% power, for a live annual Sharpe ratio S. That is 6.2 years at S = 1, and four times as long if the backtest's Sharpe ratio is expected to halve. Bets are counted in bets: a 3% edge at odds of 2.3 needs about 9 seasons of 988 bets. Testing at every look confirmed up to 40% of paper trades of returns with no edge. A sequential probability ratio test kept false confirmations near 5%. It decided in about half the time when the edge was as planned or absent.
 
 ## 6. Closing line value
 

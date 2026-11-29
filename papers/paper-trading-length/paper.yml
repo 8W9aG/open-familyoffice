@@ -1,0 +1,13 @@
+type: article
+title: How Long Must a Paper Trade Run?
+authors:
+- name: Will Sackfield
+- name: Open Family Office
+date-released: '2026-11-29'
+version: '1.0'
+url: https://open-familyoffice.com/research/paper-trading-length/index.html
+repository-code: https://github.com/8W9aG/open-familyoffice
+identifiers:
+- type: other
+  value: sha256:aa8de67bf325bf5cff872f5c74281bea59617b7a0ea4e35b5b7ba74594c900a0
+  description: SHA-256 of the published text above its addenda, and of its results files
