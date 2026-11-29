@@ -94,7 +94,7 @@ So `sec-xbrl` has only five of the items, and #589 adds the rest. Two inputs com
 **Overlap with other factors (point 3).**
 
 - **Profitability (Novy-Marx, 2013).** Gross profits over assets is one of QMJ's six profitability inputs. QMJ loads 0.55 on RMW, and adding QMJ removes RMW's alpha (Table 21).
-- **BAB's safety leg (#398).** Beta is one of QMJ's five safety inputs. Adding QMJ cuts BAB's US alpha from 0.42% to 0.17%, no longer significant (Table 20).
+- **BAB's safety leg (`betting-against-beta.md`).** Beta is one of QMJ's five safety inputs. Adding QMJ cuts BAB's US alpha from 0.42% to 0.17%, no longer significant (Table 20).
 - **JKP's quality theme (`jkp-replication-crisis.md`).** QMJ is close to JKP's quality theme, and the overlap means one bet, not three. Under #325, strategies on profitability, quality and low beta share a factor. The ledger still counts each one tried as a trial.
 
 **Turnover and costs (point 4).** The paper gives no turnover. `trading-costs-anomalies.md` gives gross profitability a turnover of 1.96% a month and a cost of 0.03% a month. UMD's turnover is 24.64%. QMJ's inputs are annual, except the beta and the price, so its turnover should be closer to profitability's than to momentum's. Table 1 supports this: the quality spread between the top and bottom deciles keeps about a third of its size after ten years. The cost model (#9) can test this, because the paper can't.
