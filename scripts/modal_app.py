@@ -115,3 +115,27 @@ def build_graph(name: str = "macro") -> None:
     for line in built.skipped:
         print(f"  skipped {line}")
     volume.commit()
+
+
+@app.function(image=image, volumes={DATA: volume}, timeout=60 * 60)
+def evaluate_strategy(strategy: str, venue: str = "ibkr-us-stocks", regime: str = "uk") -> None:
+    """Put a strategy through the harness on the Volume, record it, then commit (#425).
+
+    Run it by hand once the strategy has merged as prelive and the tick has pulled its data:
+    ``modal run scripts/modal_app.py::evaluate_strategy --strategy pre-fomc-drift``. It does
+    what ``open-familyoffice evaluate`` does: it prints the verdict and each check, and it
+    records the evaluation in the ledger. Each run is a trial (#7), so run it on purpose.
+
+    Args:
+        strategy: The strategy's id.
+        venue: The cost model's venue, a key of ``costs.VENUES``.
+        regime: The tax regime's code.
+    """
+    from collections.abc import Callable
+    from typing import cast
+
+    from open_familyoffice.cli import evaluate_command
+
+    run = cast("Callable[..., None]", evaluate_command.callback)  # click keeps the function here
+    run(strategy, Path(DATA), venue, regime, None)
+    volume.commit()

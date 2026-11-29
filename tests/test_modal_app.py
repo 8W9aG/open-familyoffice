@@ -18,7 +18,27 @@ def test_the_modal_app_imports_with_its_tick_and_dependencies():
     assert isinstance(modal_app.tick, modal.Function)
     assert isinstance(modal_app.import_optionsdx, modal.Function)  # #240, run by hand
     assert isinstance(modal_app.build_graph, modal.Function)  # #427, run by hand
+    assert isinstance(modal_app.evaluate_strategy, modal.Function)  # #820, run by hand
     assert modal_app.REQUIREMENTS.name == "modal-requirements.txt"
+
+
+def _app():
+    spec = importlib.util.spec_from_file_location("modal_app", SCRIPT)
+    modal_app = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(modal_app)
+    return modal_app
+
+
+def test_evaluate_strategy_runs_the_evaluate_command_on_the_volume_then_commits(monkeypatch):
+    from open_familyoffice import cli
+
+    modal_app, calls = _app(), []
+    monkeypatch.setattr(cli.evaluate_command, "callback", lambda *a: calls.append(("run", a)))
+    monkeypatch.setattr(modal_app.volume, "commit", lambda: calls.append(("commit",)))
+    modal_app.evaluate_strategy.local("pre-fomc-drift", "free", "nz")
+    assert calls == [("run", ("pre-fomc-drift", Path("/data"), "free", "nz", None)), ("commit",)]
+    modal_app.evaluate_strategy.local("pre-fomc-drift")
+    assert calls[-2] == ("run", ("pre-fomc-drift", Path("/data"), "ibkr-us-stocks", "uk", None))
 
 
 def test_the_app_mounts_the_stores_volume():

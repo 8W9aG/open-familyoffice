@@ -145,3 +145,94 @@ def test_a_symbol_outside_the_fomc_series_is_refused_before_any_request(fed, sym
     with pytest.raises(ValueError, match="is not one of fomc.statement, fomc.minutes"):
         pull(symbol, "daily", None)
     assert fed == []
+
+
+# The countdown to the next statement (#820)
+
+
+def _meeting(last, scheduled=True):
+    return fomc.Meeting(last, last, scheduled, False, None)
+
+
+def _days(bars):
+    return {b.time[:10]: b.values["days"] for b in bars}
+
+
+def test_weekdays_count_the_days_after_the_start_up_to_the_end():
+    assert fomc.weekdays(date(2024, 1, 29), date(2024, 1, 31)) == 2
+    assert fomc.weekdays(date(2024, 1, 26), date(2024, 1, 29)) == 1  # Friday to Monday
+    assert fomc.weekdays(date(2024, 1, 31), date(2024, 1, 31)) == 0
+    assert fomc.weekdays(date(2024, 1, 31), date(2024, 1, 30)) == 0
+
+
+def test_ahead_is_one_on_the_eve_and_zero_on_the_day():
+    found = [_meeting(date(2024, 1, 31)), _meeting(date(2024, 3, 20))]
+    days = _days(fomc.ahead(found, date(2024, 2, 2)))
+    assert (days["2024-01-29"], days["2024-01-30"], days["2024-01-31"]) == (2, 1, 0)
+    assert days["2024-02-01"] == fomc.weekdays(date(2024, 2, 1), date(2024, 3, 20))
+    assert "2024-02-03" not in days and "2024-02-04" not in days  # a weekend has no bar
+    assert max(days) == "2024-02-02"  # nothing after the last day
+
+
+def test_ahead_starts_with_the_first_announced_decision_at_midnight_in_new_york():
+    bars = fomc.ahead([_meeting(date(1994, 2, 4))], date(1994, 2, 8))
+    assert bars[0].time == "1994-02-04T05:00:00+00:00"  # 00:00 EST
+    assert [b.values["days"] for b in bars] == [0, fomc.NONE_KNOWN, fomc.NONE_KNOWN]
+    assert list(bars[0].values) == ["days"]  # no KNOWN: it is known at its own time
+
+
+def test_ahead_skips_an_unscheduled_meeting():
+    found = [_meeting(date(2024, 1, 31)), _meeting(date(2024, 1, 24), scheduled=False)]
+    days = _days(fomc.ahead(found, date(2024, 1, 31)))
+    assert (days["2024-01-23"], days["2024-01-24"]) == (6, 5)
+
+
+def test_next_year_s_meeting_is_not_known_in_december():
+    found = [_meeting(date(2024, 12, 18)), _meeting(date(2025, 1, 29))]
+    days = _days(fomc.ahead(found, date(2025, 1, 2)))
+    assert days["2024-12-18"] == 0
+    assert days["2024-12-31"] == fomc.NONE_KNOWN
+    assert days["2025-01-01"] == fomc.weekdays(date(2025, 1, 1), date(2025, 1, 29))
+
+
+def test_ahead_runs_to_today_by_default_and_is_known_at_its_own_time(tmp_path):
+    bars = fomc.bars([_meeting(date(2024, 1, 31))], "ahead")
+    assert bars[-1].time[:10] <= datetime.now(fomc.ET).date().isoformat()
+    assert fetchers.BACKFILL["macro-calendar"] == fetchers.timedelta(0)
+    store, source = Store(tmp_path), Source("macro-calendar", "fomc.ahead")
+    store.record(source, fomc.bars([_meeting(date(2024, 1, 31))], "ahead", date(2024, 2, 1)),
+                 datetime(2026, 11, 28, tzinfo=UTC))  # fmt: skip
+    from open_familyoffice.actions import known_at
+
+    eve = datetime(2024, 1, 30, 5, tzinfo=UTC)  # 00:00 EST on the eve
+    seen = known_at(store.records(source), eve, fetchers.BACKFILL["macro-calendar"])
+    assert seen[-1].values["days"] == 1 and seen[-1].time == eve
+
+
+def test_the_fetcher_gives_the_countdown(fed):
+    bars = pull("fomc.ahead", "daily", None)
+    assert bars[0].time.startswith("1994-02-04") and set(bars[0].values) == {"days"}
+
+
+def test_the_first_announced_decision_has_a_statement():
+    (bar,) = fomc.bars([_meeting(fomc.FIRST_ANNOUNCED)], "statement")
+    assert bar.values["statement"] == 1.0
+
+
+def test_a_release_of_two_meetings_minutes_is_known_after_the_later_meeting():
+    later = fomc.Meeting(date(2007, 10, 5), date(2007, 10, 5), False, False, date(2007, 10, 9))
+    earlier = fomc.Meeting(date(2007, 9, 18), date(2007, 9, 18), True, False, date(2007, 10, 9))
+    (bar,) = fomc.bars([later, earlier], "minutes")
+    assert bar.values[KNOWN] == fomc._after(date(2007, 10, 5))
+
+
+def test_ahead_runs_to_today_in_new_york(monkeypatch):
+    class Clock(datetime):
+        @classmethod
+        def now(cls, tz=None):
+            day = 1 if tz is fomc.ET else 5  # another zone gives another day
+            return datetime(2024, 2, day, 12, tzinfo=tz)
+
+    monkeypatch.setattr(fomc, "datetime", Clock)
+    bars = fomc.bars([_meeting(date(2024, 1, 31))], "ahead")
+    assert bars[-1].time.startswith("2024-02-01")

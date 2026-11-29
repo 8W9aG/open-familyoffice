@@ -1,0 +1,24 @@
+name: Pre-FOMC drift on SPY
+description: "Lucca and Moench's pre-FOMC announcement drift (#407, #820): since 1994 the S&P 500 has risen in the day before a scheduled FOMC statement. It holds SPY from the close on the eve of a scheduled statement to the close on its day, and cash otherwise. The eve comes from the macro calendar's fomc.ahead, the weekdays to the next scheduled statement known on each day, so the dates have no look-ahead. The paper's window is 14:00 to 14:00. A daily close-to-close hold also takes the reaction after the statement. The benchmark is SPY bought and held. It is prelive: it has no verdict yet, and it trades nothing."
+horizon: daily
+status: prelive
+tickers: [SPY]
+datasets:
+  - {dataset: macro-calendar, symbol: fomc.ahead}
+parameters:
+  lead: 1
+rule:
+  score:
+    price: {}
+  when:
+    and:
+      of:
+        - ge:
+            a: {series: {dataset: macro-calendar, symbol: fomc.ahead, field: days}}
+            b: {value: {name: lead}}
+        - le:
+            a: {series: {dataset: macro-calendar, symbol: fomc.ahead, field: days}}
+            b: {value: {name: lead}}
+  sizing:
+    weights: equal
+    side: long
