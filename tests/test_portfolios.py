@@ -1,17 +1,19 @@
 """Portfolios of strategies through the harness (#299)."""
 
 import statistics
-from datetime import datetime, timedelta
+from datetime import UTC, datetime, timedelta
 
 import pytest
 from click.testing import CliRunner
 
 from open_familyoffice import cli, verdict
 from open_familyoffice.actions import known_at
+from open_familyoffice.cash import RISK_FREE
 from open_familyoffice.harness import Settings, benchmark_runs, market, simulate
 from open_familyoffice.portfolios import combined, contributions, evaluate_portfolio, weight
 from open_familyoffice.store import Bar, Store
 from open_familyoffice.units import Dataset, Holding, Portfolio, Registry, Source, Strategy, Ticker
+from tests.test_cash import _rate
 from tests.test_harness import AT, FLAT, FREE, _walk
 
 
@@ -70,6 +72,17 @@ def test_a_portfolio_is_judged_with_each_holdings_contribution():
     assert risks == pytest.approx(1.0, rel=0.05)
     assert e.metrics["max gross exposure"].value == pytest.approx(1.0)  # the stress report
     assert e.metrics["turnover"].value > 0 and e.metrics["costs"].value > 0  # the spread
+
+
+def test_a_portfolio_earns_the_bill_rate_and_reports_its_betas():
+    reg, p, records = _world()
+    start = datetime(2020, 1, 1, tzinfo=UTC)
+    rates = [_rate(d - 1, 5.0, start + timedelta(days=d)) for d in range(150)]
+    e = evaluate_portfolio(reg, {**records, RISK_FREE: rates}, p, TARGETS, AT, Settings(FREE))
+    without = evaluate_portfolio(reg, records, p, TARGETS, AT, Settings(FREE))
+    assert next(c for c in e.checks if c.name == "risk-free rate").passed
+    assert not next(c for c in without.checks if c.name == "risk-free rate").passed
+    assert "beta, benchmark" in e.metrics  # #593, on the portfolio's own benchmark
 
 
 def test_a_leaky_feed_rejects_the_portfolio():

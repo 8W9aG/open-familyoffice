@@ -25,7 +25,7 @@ from datetime import datetime, timedelta
 from itertools import pairwise
 from typing import Any
 
-from open_familyoffice import cash, pointintime
+from open_familyoffice import betas, cash, pointintime
 from open_familyoffice.actions import basis, consistent
 from open_familyoffice.costs import CostModel
 from open_familyoffice.evaluation import Check, Estimate, Evaluation
@@ -411,14 +411,15 @@ def evaluate(registry: Registry, records: Records, strategy: Strategy, targets: 
     oracle = Oracle(tickers[0])
     simulate(m, strategy_policy(registry, strategy, records, oracle, feed), model, capital)
     excess = min(_excess(run, b, settings) for b in benchmarks)
-    others, variance = family if family else ([], 0.0)
+    # With no family there is one trial, whose DSR is its PSR, which takes no variance.
+    others, variance = family if family else ([], 0.0)  # pragma: no mutate, equivalent
     rows = [*others, list(run.returns)]
     case = Case("strategies", strategy.id, at.isoformat(), run.times[0], run.times[-1], rows,
                 len(rows) - 1, variance, held.returns, excess, not oracle.saw_future,
                 seed=settings.seed, lags=min(5, len(run.returns) - 1),
                 block=min(5, len(run.returns)))  # fmt: skip
     series = tuple((run.times[i], run.returns[i], held.returns[i]) for i in range(len(run.times)))
-    extra = report(run, m, records, at, settings)
+    extra = report(run, m, records, at, settings) | betas.report(run, held, m.times, records, at)
     e = _report(replace(judge(case), series=series), run, registry, tickers, settings, extra)
     return replace(e, checks=e.checks + pointintime.checks(settings.features, m))
 
