@@ -3,6 +3,7 @@
 Each folder holds one paper. `README.md` is the paper and `results.jsonl` is its recorded output. The site's Research section publishes the papers listed here, newest first, by the date before each one: the day it was first published. The `write-paper` skill describes how to write one.
 
 - 2026-11-29: [Inference for the Sortino Ratio: Intervals, Downside Counts, Differences and Deflation](sortino-inference/README.md)
+- 2026-11-29: [How Long Must a Paper Trade Run?](paper-trading-length/README.md)
 - 2026-11-29: [How Precisely Can a Backtest Measure Its Return on Capital?](capital-efficiency/README.md)
 - 2026-11-28: [Which Macro and Market Series Predict Which? A Point-in-Time Dependency Graph](dependency-graph/README.md)
 - 2026-11-28: [How Often Does the Evaluator Promote a Strategy With No Edge?](evaluator-calibration/README.md)

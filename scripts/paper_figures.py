@@ -17,14 +17,15 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
+import inference_figures as inference  # noqa: E402
 import sortino_figures  # noqa: E402
 from figure_motion import counter, reveal  # noqa: E402
 from figure_svg import Figure, Panel  # noqa: E402
+from inference_figures import whisker as _whisker  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 CALIBRATION = ROOT / "papers" / "evaluator-calibration"
 GRAPH = ROOT / "papers" / "dependency-graph"
-CAPITAL = ROOT / "papers" / "capital-efficiency"
 SPAN = 0.8  # the share of a half circle that each side's members spread over
 # The kinds of pair, by the datasets at each end, and each one's colour class.
 KINDS = (("fred -> yahoo-finance", "c1", "FRED to market"),
@@ -33,10 +34,6 @@ KINDS = (("fred -> yahoo-finance", "c1", "FRED to market"),
          ("fred -> fred", "neutral", "FRED to FRED"))  # fmt: skip
 CYCLE = "8s"  # the animated figure's loop
 POWER_YEARS = (1, 2, 3, 5, 10)  # the years of data in the power experiment, in order
-# The capital-efficiency paper's three standard errors, each with its colour and label.
-ERRORS = (("iid", "c1", "delta, i.i.d."), ("hac", "c2", "delta, Newey-West"),
-          ("bootstrap", "c3", "block bootstrap"))  # fmt: skip
-TESTS = (("raw", "c1", "raw"), ("sidak", "c2", "Šidák"), ("deflated", "c3", "deflated"))
 
 
 def results(paper: Path) -> list[dict]:
@@ -49,18 +46,6 @@ def results(paper: Path) -> list[dict]:
         The lines.
     """
     return [json.loads(line) for line in (paper / "results.jsonl").read_text().splitlines()]
-
-
-def _whisker(panel: Panel, x: float, low: float, high: float) -> None:
-    """A vertical line from ``low`` to ``high`` at ``x``: a 95% interval.
-
-    Args:
-        panel: The panel.
-        x: The pixel position.
-        low: The interval's low end.
-        high: Its high end.
-    """
-    panel.figure.line(x, panel.y(low), x, panel.y(high), "dip")
 
 
 def null_rates(lines: list[dict]) -> str:
@@ -150,120 +135,6 @@ def power(lines: list[dict]) -> str:
         fig.text(panel.left + 8, panel.top + 16, f"{years} year{'s' if years > 1 else ''}", "head")
         fig.marks.append("</g>")
     fig.motion = "".join(styles)
-    return fig.render()
-
-
-def coverage(lines: list[dict]) -> str:
-    """Capital efficiency, Figure 1, animated: each error's coverage, as the record grows.
-
-    The record lengths appear one at a time, so the dots build up from 60 periods to 1,000.
-
-    Args:
-        lines: The capital-efficiency study's results.
-
-    Returns:
-        The SVG.
-    """
-    cells = [c for c in lines if c["experiment"] == "coverage"]
-    designs = list(dict.fromkeys(c["design"] for c in cells))
-    lengths = sorted({c["n"] for c in cells})
-    worst = min(cells, key=lambda c: c["coverage"]["hac"])
-    fig = Figure(
-        [
-            f"With crash risk and {worst['n']} periods, a 95% interval covers the truth "
-            f"{worst['coverage']['hac']:.0%} of the time"
-        ],  # fmt: skip
-        [
-            f"Share of {worst['replicates']:,} replicates whose 95% interval covers the true "
-            "return on capital, with 95% intervals,",
-            "by design and record length (periods). The grey line is the nominal 95%",
-        ],  # fmt: skip
-        "Dot chart. For four designs (futures, stocks, short volatility and prediction markets) "
-        "and records of 60, 250 and 1,000 periods, the coverage of 95% intervals from three "
-        "standard errors: the delta method with an i.i.d. variance, the delta method with a "
-        "Newey-West variance, and a circular block bootstrap.",
-    )
-    slots = len(designs) * len(lengths)
-    panel = Panel(fig, (70, fig.body_top + 20, 660, 240), (0, slots), (0.7, 1.0))
-    panel.grid_y([0.7, 0.75, 0.8, 0.85, 0.9, 0.95, 1.0], 2)
-    panel.horizontal(0.95, "dip")
-    starts = [100 * 0.75 * k / len(lengths) for k in range(len(lengths))]
-    for k, n in enumerate(lengths):
-        fig.marks.append(f'<g class="n{k}">')
-        for d, design in enumerate(designs):
-            cell = next(c for c in cells if c["design"] == design and c["n"] == n)
-            _coverage_cell(panel, cell, panel.x(d * len(lengths) + k + 0.5))
-        fig.marks.append("</g>")
-    for d, design in enumerate(designs):
-        fig.text(panel.x((d + 0.5) * len(lengths)), panel.y(0.7) + 32, design, "head", "middle")
-    fig.motion = "".join(reveal(f"n{k}", at, CYCLE) for k, at in enumerate(starts))
-    fig.legend(panel.top + panel.height + 62, [(f"f{c}", label) for _, c, label in ERRORS])
-    fig.bottom = panel.top + panel.height + 40
-    return fig.render()
-
-
-def _coverage_cell(panel: Panel, cell: dict, centre: float) -> None:
-    """One cell of the coverage figure: each error's dot and interval, and the length.
-
-    Args:
-        panel: The panel.
-        cell: The cell's results.
-        centre: The cell's pixel position.
-    """
-    for m, (key, cls, _) in enumerate(ERRORS):
-        x = centre + (m - 1) * 9
-        _whisker(panel, x, *cell["coverage_ci"][key])
-        panel.figure.dot(x, panel.y(cell["coverage"][key]), 3.5, f"f{cls}")
-    panel.figure.text(centre, panel.y(0.7) + 15, f"{cell['n']:,}", "small", "middle")
-
-
-def deflation(lines: list[dict]) -> str:
-    """Capital efficiency, Figure 2: how often each test calls the best of N null trials positive.
-
-    Args:
-        lines: The capital-efficiency study's results.
-
-    Returns:
-        The SVG.
-    """
-    cells = sorted((c for c in lines if c["experiment"] == "deflation"),
-                   key=lambda c: (c["n"], c["rho"], c["trials"]))  # fmt: skip
-    top = 0.12
-    hundred = next(c for c in cells if c["trials"] == 100 and c["rho"] == 0 and c["n"] == 250)
-    fig = Figure(
-        [
-            f"Unadjusted, the best of 100 trials with no edge looks positive "
-            f"{hundred['rate']['raw']:.1%} of the time"
-        ],  # fmt: skip
-        [
-            f"Share of {hundred['replicates']:,} replicates in which a one-sided 5% test calls "
-            "the best trial positive, with 95% intervals,",
-            "by trials N, their correlation ρ and the record's length. The grey line is 5%. "
-            "Rates above 12% are printed",
-        ],  # fmt: skip
-        "Dot chart. For families of 1, 10 and 100 trials with no edge, correlated at 0 or 0.5, "
-        "over 250 or 1,000 periods, the false-positive rate of the raw test, the Šidák test "
-        "and the deflated test on the best trial's t-statistic.",
-    )
-    panel = Panel(fig, (70, fig.body_top + 20, 660, 220), (0, len(cells)), (0, top))
-    panel.grid_y([0, 0.02, 0.04, 0.06, 0.08, 0.10, 0.12], 2)
-    panel.horizontal(0.05, "dip")
-    for i, cell in enumerate(cells):
-        centre = panel.x(i + 0.5)
-        for m, (key, cls, _) in enumerate(TESTS):
-            x = centre + (m - 1) * 14
-            rate = cell["rate"][key]
-            if rate > top:  # off the scale: printed at the top instead
-                fig.text(x, panel.y(top) - 4, f"{rate:.1%}", "small", "middle")
-                continue
-            low, high = cell["rate_ci"][key]
-            _whisker(panel, x, low, min(high, top))
-            fig.dot(x, panel.y(rate), 3.5, f"f{cls}")
-        fig.text(centre, panel.y(0) + 15, f"N = {cell['trials']}", "small", "middle")
-        fig.text(centre, panel.y(0) + 29, f"ρ = {cell['rho']:g}", "small", "middle")
-        fig.text(centre, panel.y(0) + 43, f"n = {cell['n']:,}", "small", "middle")
-    fig.legend(panel.top + panel.height + 70, [(f"f{c}", label) for _, c, label in TESTS])
-    fig.bottom = panel.top + panel.height + 48
     return fig.render()
 
 
@@ -447,8 +318,10 @@ FIGURES: dict[Path, Callable[[list[dict]], str]] = {
     sortino_figures.SORTINO / "media" / "coverage.svg": sortino_figures.coverage,
     sortino_figures.SORTINO / "media" / "downside.svg": sortino_figures.downside,
     sortino_figures.SORTINO / "media" / "deflated.svg": sortino_figures.deflated,
-    CAPITAL / "media" / "coverage.svg": coverage,
-    CAPITAL / "media" / "deflation.svg": deflation,
+    inference.CAPITAL / "media" / "coverage.svg": inference.coverage,
+    inference.CAPITAL / "media" / "deflation.svg": inference.deflation,
+    inference.TRADING / "media" / "lengths.svg": inference.lengths,
+    inference.TRADING / "media" / "false-confirmations.svg": inference.false_confirmations,
 }
 
 
