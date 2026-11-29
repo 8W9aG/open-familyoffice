@@ -1,6 +1,7 @@
 """Portfolios of strategies through the harness (#299)."""
 
 import statistics
+from dataclasses import replace
 from datetime import UTC, datetime, timedelta
 
 import pytest
@@ -252,3 +253,17 @@ def test_a_portfolio_s_beta_is_against_buy_and_hold():
     e = evaluate_portfolio(reg, records, p, TARGETS, AT, Settings(FREE))
     returns, base = [r for _t, r, _b in e.series], [b for _t, _r, b in e.series]
     assert e.metrics["beta, benchmark"] == betas.beta(returns, base, 5)  # no bills here
+
+
+def test_a_portfolio_acts_when_its_most_frequent_strategy_is_due():
+    swing = {s: (lambda d, _n, t=t: {t: 1.0 if len(d.ticker(t)) % 2 else 0.5})
+             for s, t in (("a", "AAA"), ("b", "BBB"))}  # fmt: skip
+    reg, p, records = _world()
+    daily = evaluate_portfolio(reg, records, p, swing, AT, Settings(FREE))
+    for s in ("a", "b"):
+        reg.strategies[s] = replace(reg.strategies[s], horizon="monthly")
+    monthly = evaluate_portfolio(reg, records, p, swing, AT, Settings(FREE))
+    assert monthly.metrics["turnover"].value < daily.metrics["turnover"].value / 5
+    reg.strategies["b"] = replace(reg.strategies["b"], horizon="daily")
+    mixed = evaluate_portfolio(reg, records, p, swing, AT, Settings(FREE))
+    assert mixed.metrics["turnover"].value == pytest.approx(daily.metrics["turnover"].value)

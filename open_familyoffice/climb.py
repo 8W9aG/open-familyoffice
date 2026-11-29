@@ -170,7 +170,8 @@ def alone_runs(registry: Registry, records: Records, strategies: Sequence[str],
     m = replace(m, dividends=net_dividends(m.dividends, money, settings.regime),
                 cash=cash.bill_returns(records.get(cash.RISK_FREE, ()), m.times))  # fmt: skip
     return {u.id: simulate(m, strategy_policy(registry, u, records, targets_of[u.id],
-                                              settings.feed), settings.venue, settings.capital)
+                                              settings.feed), settings.venue, settings.capital,
+                           u.horizon)
             for u in units}  # fmt: skip
 
 

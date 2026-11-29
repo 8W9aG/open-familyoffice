@@ -38,6 +38,7 @@ from open_familyoffice.harness import (
     strategy_policy,
 )
 from open_familyoffice.oracle import Oracle
+from open_familyoffice.schedule import finest
 from open_familyoffice.store import Bar
 from open_familyoffice.strategies import Targets
 from open_familyoffice.stress import report
@@ -211,7 +212,9 @@ def evaluate_portfolio(registry: Registry, records: Records, portfolio: Portfoli
         cash=cash.bill_returns(records.get(cash.RISK_FREE, ()), m.times),
     )
     model, capital, feed = settings.venue, settings.capital, settings.feed
-    run = simulate(m, combined(registry, portfolio, records, targets_of, feed), model, capital)
+    # The portfolio acts when its most frequent strategy is due, as the tick lets it.
+    run = simulate(m, combined(registry, portfolio, records, targets_of, feed), model, capital,
+                   finest([s.horizon for s in held]))  # fmt: skip
     benchmarks = benchmark_runs(m, tickers, model, capital)
     # The oracle runs through the first strategy's feed, which every holding shares.
     oracle = Oracle(held[0].tickers[0])
@@ -223,7 +226,7 @@ def evaluate_portfolio(registry: Registry, records: Records, portfolio: Portfoli
                 not oracle.saw_future, seed=settings.seed, lags=min(5, len(run.returns) - 1),
                 block=min(5, len(run.returns)))  # fmt: skip
     alone = {s.id: simulate(m, strategy_policy(registry, s, records, targets_of[s.id], feed),
-                            model, capital) for s in held}  # fmt: skip
+                            model, capital, s.horizon) for s in held}  # fmt: skip
     weights = {h.strategy: weight(portfolio, h) for h in portfolio.holdings}
     extra = {**report(run, m, records, at, settings), **contributions(alone, weights, run),
              **betas.report(run, benchmarks[0], m.times, records, at),

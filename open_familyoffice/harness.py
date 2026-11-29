@@ -34,6 +34,7 @@ from open_familyoffice.matching import Trade
 from open_familyoffice.metrics import min_track_record, moments, sharpe_ratio
 from open_familyoffice.oracle import Oracle
 from open_familyoffice.pointintime import Feature
+from open_familyoffice.schedule import due
 from open_familyoffice.spreads import lagged, monthly
 from open_familyoffice.store import Bar
 from open_familyoffice.strategies import Data, Targets, checked
@@ -147,26 +148,30 @@ def _period(m: Market, ticker: str, start: datetime, end: datetime) -> float:
     return (m.closes[ticker][end] + paid) / m.closes[ticker][start] - 1
 
 
-def simulate(m: Market, policy: Policy, model: CostModel, capital: float) -> Run:
+def simulate(m: Market, policy: Policy, model: CostModel, capital: float,
+             horizon: str | None = None) -> Run:  # fmt: skip
     """Hold the policy's weights from each shared time to the next, net of costs.
 
     The share 1 − Σw earns the period's bill rate (``m.cash``). Over 100% invested, the
-    share is negative, and the borrowing pays it.
+    share is negative, and the borrowing pays it. With a ``horizon``, the policy acts at the
+    first time of each of its periods only, as the tick does (``schedule.due``, #835).
 
     Args:
         m: The market.
         policy: The target weights at a time, given the weights drifted to it.
         model: The venue's cost model.
         capital: The starting capital, in currency.
+        horizon: The strategy's or portfolio's horizon, or None to act at every time.
 
     Returns:
         The run.
     """
     weights: dict[str, float] = {}
     returns, trades, turnovers, held, bills = [], [], [], [], []
-    costs, short, financed = 0.0, False, 0.0
+    costs, short, financed, last = 0.0, False, 0.0, None
     for start, end in pairwise(m.times):
-        target = policy(start, dict(weights))
+        acts = horizon is None or due(last, horizon, start)  # else the weights drift
+        target, last = (policy(start, dict(weights)), start) if acts else (dict(weights), last)
         short = short or any(w < 0 for w in target.values())
         # Trade from the drifted weights to the targets, and charge each fill.
         cost = 0.0
@@ -404,7 +409,8 @@ def evaluate(registry: Registry, records: Records, strategy: Strategy, targets: 
         cash=cash.bill_returns(records.get(cash.RISK_FREE, ()), m.times),
     )
     model, capital, feed = settings.venue, settings.capital, settings.feed
-    run = simulate(m, strategy_policy(registry, strategy, records, targets, feed), model, capital)
+    run = simulate(m, strategy_policy(registry, strategy, records, targets, feed), model, capital,
+                   strategy.horizon)  # fmt: skip
     # The benchmarks, on the same times and costs. StepM takes buy-and-hold.
     benchmarks = benchmark_runs(m, tickers, model, capital)
     held = benchmarks[0]

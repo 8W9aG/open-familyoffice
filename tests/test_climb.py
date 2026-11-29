@@ -220,3 +220,26 @@ def test_without_a_store_or_a_climb_the_pages_say_so(root, tmp_path):  # noqa: F
     out2 = tmp_path / "dist2"
     site_build.build(out2, templates=TEMPLATES, sections=(site.units_section(root, empty),))
     assert "No climb yet." in (out2 / "portfolios" / "mix.html").read_text()
+
+
+def test_each_strategy_runs_alone_at_its_own_horizon():
+    reg, _p, records = _world()
+    reg.strategies["a"] = replace(reg.strategies["a"], horizon="monthly")
+    swing = {"a": lambda d, _n: {"AAA": 1.0 if len(d.ticker("AAA")) % 2 else 0.5},
+             "b": lambda d, _n: {"BBB": 1.0 if len(d.ticker("BBB")) % 2 else 0.5}}  # fmt: skip
+    runs = climb.alone_runs(reg, records, ["a", "b"], swing, AT, Settings(FREE))
+    months = {t.day.month for t in runs["a"].trades}
+    assert len(runs["a"].trades) == len(months)  # one trade at the start of each month
+    assert len(runs["b"].trades) > 3 * len(months)  # daily: it trades on most days
+
+
+def test_a_strategy_alone_earns_the_bill_rate_on_its_idle_cash():
+    from open_familyoffice.cash import RISK_FREE
+    from tests.test_cash import _rate
+
+    reg, _p, records = _world()
+    start = datetime(2020, 1, 1, tzinfo=UTC)
+    rates = [_rate(d - 1, 5.0, start + timedelta(days=d)) for d in range(150)]
+    idle = {"a": lambda _d, _n: {}, "b": lambda _d, _n: {}}
+    runs = climb.alone_runs(reg, {**records, RISK_FREE: rates}, ["a"], idle, AT, Settings(FREE))
+    assert runs["a"].bills and all(r > 0 for r in runs["a"].returns)
