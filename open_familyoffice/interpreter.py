@@ -16,7 +16,7 @@ import math
 import statistics
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, field, replace
-from datetime import datetime
+from datetime import UTC, datetime
 from typing import Any, Protocol
 from zoneinfo import ZoneInfo
 
@@ -81,12 +81,13 @@ class Context:
 
         Returns:
             The values of the bars that have the field. A clock reads the ticker's bars that
-            have a close, as ``price`` does, so the two line up bar for bar.
+            have a close, as ``price`` does with every day, so the two line up bar for bar.
+            ``price`` with ``days: weekdays`` leaves out the weekend's bars.
         """
         if op == "clock":
             key: tuple[str, ...] = (self.ticker, CLOSE, args["zone"])
         elif op == "price":
-            key = (self.ticker, CLOSE)
+            key = (self.ticker, CLOSE, str((args or {}).get("days") == "weekdays"))
         else:
             key = (args["dataset"], args["symbol"], args.get("field", VALUE))
         if key not in self.cache:
@@ -95,9 +96,25 @@ class Context:
                  if (s.dataset, s.symbol) == key[:2]), [])  # fmt: skip
             if op == "clock":
                 self.cache[key] = [_hours(b.time, args["zone"]) for b in bars if CLOSE in b.values]
+            elif op == "price":
+                weekdays = key[-1] == "True"
+                self.cache[key] = [float(b.values[CLOSE]) for b in bars if CLOSE in b.values
+                                   and not (weekdays and _weekend(b.time))]  # fmt: skip
             else:
                 self.cache[key] = [float(b.values[key[-1]]) for b in bars if key[-1] in b.values]
         return self.cache[key]
+
+
+def _weekend(time: str) -> bool:
+    """Whether a bar's time falls on a Saturday or a Sunday, in UTC.
+
+    Args:
+        time: The bar's time, ISO 8601.
+
+    Returns:
+        True on a weekend.
+    """
+    return datetime.fromisoformat(time).astimezone(UTC).weekday() >= 5
 
 
 def _hours(time: str, zone: str) -> float:
