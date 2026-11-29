@@ -145,3 +145,4 @@ _.graph_command  # unused function (open_familyoffice/cli.py): click runs it (#4
 _.build_graph  # unused function (scripts/modal_app.py): Modal runs it (#427)
 # A release's agency, which its assumed time of day rests on (#577).
 _.publisher  # unused variable (open_familyoffice/releases.py)
+_.select  # unused function (open_familyoffice/pool_score.py): #598's hill-climb calls it (#596)

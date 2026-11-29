@@ -302,10 +302,11 @@ The verdict is a gate: rejected, candidate or paper trade. It doesn't rank the s
   - The achievable return is $A(P) = k\,\mu_P$, with $\mu_P$ the pool's mean return over the bill rate. The strategy's score is $\Delta_s = A(P \cup \{s\}) - A(P)$.
 - *Why one number:* a weighted sum of four parts needs weights, and each set of weights is a trial (#7). This score has no weights, only $\sigma^*$ and $L$, which are set in advance.
 - *How to read it:*
-  - When risk binds, $A = \sigma^* \cdot SR_P$. A small weight of $s$ then raises the pool's Sharpe ratio only if $SR_s > \rho_{s,P}\,SR_P$, where $\rho_{s,P}$ is the correlation with the pool. That condition is our own derivation, from the derivative of $SR_P$ in the weight. So a strategy with a modest Sharpe ratio and a low correlation can rank above a better one that the pool already resembles.
+  - When risk binds, $A = \sigma^* \cdot SR_P$. A small weight of $s$ then raises the pool's Sharpe ratio only if $SR_s > \rho_{s,P}\,SR_P$, where $\rho_{s,P}$ is the correlation with the pool. That condition is our own derivation, from the derivative of $SR_P$ in the weight. So a strategy with a modest Sharpe ratio and a low correlation can rank above a better one that the pool already resembles. At inverse-volatility weights the weight isn't small, so the bar is higher. Two uncorrelated strategies with the same volatility take equal weights, and the pool's Sharpe ratio becomes $(SR_P + SR_s)/\sqrt{2}$. The newcomer then raises it only if $SR_s > (\sqrt{2} - 1)\,SR_P$, about $0.41\,SR_P$.
   - When capital binds, $A = L\,\mu_P/\hat c_P$. A strategy whose capital use peaks with the pool's then scores less.
 - *Why inverse volatility:* it uses no estimate of mean returns. Out of sample, the error in estimated inputs costs more than optimised weights gain.
 - *Warning:* $\Delta_s \le 0$, or a 5% bootstrap quantile at or below 0 (S6).
+- *Code:* `open_familyoffice/pool_score.py`, with $\sigma^*$ and $L$ as required arguments until the maintainer sets them.
 - *Reviews:* [DeMiguel et al.](literature/optimal-versus-naive-diversification.md). No review gives the achievable return as a score. It is this checklist's own.
 
 **S3. Beta, and beta in falling markets (#593).**
@@ -352,6 +353,7 @@ The verdict is a gate: rejected, candidate or paper trade. It doesn't rank the s
 - *Greedy selection:* add the best strategy, recompute the weights and the scores, and repeat. Stop when no score's 5% quantile is above 0. A choice of the whole pool at once tries every subset, which is a much larger search. A greedy pool depends on the pool it starts from, so the record names that pool.
 - *The ledger:* each strategy scored at each step is a trial of the pool, in its own family. The pool's own verdict counts them.
 - *Point-in-time:* each part uses only the out-of-sample returns that the verdict used, from the periods before the scoring date (`splits.py`).
+- *Code:* `pool_score.select` and `pool_score.record`. A draw in which a member has no spread is left out of that candidate's draws.
 
 ## Where the literature disagrees
 
