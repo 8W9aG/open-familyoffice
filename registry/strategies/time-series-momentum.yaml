@@ -1,0 +1,17 @@
+name: Time-series momentum across six assets
+description: "Moskowitz, Ooi and Pedersen's time-series momentum (#408, #409, #823). At the start of each month, each of SPY, TLT, gold, crude oil, EURUSD and BTC-USD is long if its return over the last 252 weekday bars (about 12 months) is above zero, and short if below. Weights are inverse to each asset's volatility over the last 63 bars, so each carries about the same risk, scaled to a gross of 1. The paper levers each asset to 40% a year, which a book here can't. Gold and crude oil are Yahoo's continuous front-month series, which jump at each roll (#464). The benchmark is 1/N of the same assets. It is prelive: it has no verdict yet, and it trades nothing."
+horizon: monthly
+status: prelive
+tickers: [SPY, TLT, GC, CL, EURUSD, BTC-USD]
+parameters:
+  lookback: 252
+  vol_window: 63
+rule:
+  score:
+    return:
+      of: {price: {days: weekdays}}
+      window: lookback
+  sizing:
+    weights: inverse_volatility
+    side: sign
+    window: vol_window
