@@ -87,7 +87,7 @@ Quality stocks did well in down markets: "We find no evidence of compensation fo
 
 So `sec-xbrl` has only five of the items, and #589 adds the rest. Two inputs come from elsewhere: beta from Yahoo's daily prices, and market value from the price times the shares.
 
-**History.** XBRL starts in about 2009. The growth inputs need values from t−6, so a full score starts in about 2015. The ROE volatility needs 12 quarters at least. A backtest of QMJ here has about ten years, too short for the 26-year global sample's precision. The French library has RMW (`ff5.RMW`) but no QMJ factor. AQR's data library appears to publish one.
+**History.** XBRL starts in about 2009. The growth inputs need values from t−6, so a full score starts in about 2015. The ROE volatility needs 12 quarters at least. A backtest of QMJ here has about ten years, too short for the 26-year global sample's precision. The French library has RMW (`ff5.RMW`) but no QMJ factor. AQR's data library has one (#602).
 
 **Restatements (point 2).** `sec-xbrl` already does what the paper's data can't. Each value is public from the day after its filing, and a later filing that restates it is a new vintage. `Store.as_of` reads only the vintages filed by then. A 10-K restates the prior year as a comparative, and that restatement becomes visible only from its own filing date. The value as first filed is what the backtest sees until then. The filing date is also faster than the paper's June rule, so the repo's version would react to a 10-K sooner.
 
@@ -113,4 +113,4 @@ A repo run that tries the score with and without payout has two trials.
 
 **Decay (#65).** The paper's own recent decade is the weakest in the US. `post-publication-decay.md` predicts a fall of about 58% after publication. A repo run from about 2015 would start after the first draft, so it is nearly all out of sample.
 
-**A question for the maintainer.** AQR's data library appears to publish QMJ's returns. I didn't check its terms. Should the repo register them as a benchmark, if their terms allow it? The same question is open on `value-momentum-everywhere.md`.
+**AQR's factors as a benchmark (#602).** AQR's data library publishes QMJ's returns for 24 countries and the aggregates, monthly from 1957. Its terms forbid publishing them without AQR's written consent. The maintainer decided on 2026-11-29 to register them with `publish: derived`: the values stay private, and the site shows only results computed from them. The `aqr-data-library` dataset reads them as `qmj.USA`, `qmj.Global` and so on. They give the history that `sec-xbrl` can't, from before 2009.

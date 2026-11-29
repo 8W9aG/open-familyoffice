@@ -13,7 +13,7 @@ from datetime import UTC, datetime, timedelta
 import pandas as pd
 import pytest
 
-from open_familyoffice import fetchers, web
+from open_familyoffice import aqr, fetchers, web
 from open_familyoffice import fred as fredapi
 from open_familyoffice.fetchers import (
     FETCHERS,
@@ -336,7 +336,7 @@ def test_fred_is_skipped_with_no_key(monkeypatch, key):
 def test_each_dataset_of_the_registry_has_a_fetcher():
     assert {"yahoo-finance": yahoo, "fred": fred, "sec-edgar": sec_edgar, "sec-xbrl": sec_xbrl,
             "macro-calendar": macro_calendar, "french-library": french,
-            "alpha-vantage": alpha_vantage} == FETCHERS  # fmt: skip
+            "alpha-vantage": alpha_vantage, "aqr-data-library": aqr.fetch} == FETCHERS  # fmt: skip
 
 
 # A French daily file, cut short: notes, the header, three days, then the copyright (#330).
