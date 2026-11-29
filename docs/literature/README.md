@@ -201,6 +201,7 @@ The statuses:
 | [Liquidity in the Foreign Exchange Market](fx-liquidity.md) (Mancini, Ranaldo & Wrampelmeyer, 2013) | planned | FX costs differ fourfold across pairs and rose twentyfold in 2008, and liquidity falls together across pairs. High-rate currencies carry the risk. It gives #9 costs by pair, but its liquidity premium rests on one crisis and is never estimated. |
 | [Carry Trades and Global Foreign Exchange Volatility](carry-fx-volatility.md) (Menkhoff, Sarno, Schmeling & Schrimpf, 2012) | planned | Currency carry earned 7.2% a year after spreads, with a skewness of −1.03, and pays for losses when global FX volatility jumps. #656 would register the spot and short rates a carry strategy needs. |
 | [Currency Momentum Strategies](currency-momentum.md) (Menkhoff, Sarno, Schmeling & Schrimpf, 2012) | planned | Past currency winners beat losers by 9.46% a year before costs, nearly uncorrelated with carry. On 15 developed currencies, the return after quoted spreads is 0.79% and not significant. |
+| [Bond Risk Premia](bond-risk-premia.md) (Cochrane & Piazzesi, 2005) | planned | One tent-shaped mix of forward rates forecasts a year's Treasury excess return with an R² of 0.35, in sample on overlapping returns. #659 tests it out of sample from 2004 on FRED's yields. |
 
 ## Market power
 
