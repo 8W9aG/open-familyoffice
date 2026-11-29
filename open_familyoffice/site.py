@@ -14,6 +14,7 @@ from typing import Any
 
 from labinacan.site import build
 
+from open_familyoffice.climb import Climb, Climbs
 from open_familyoffice.costs import VENUES
 from open_familyoffice.store import Store
 from open_familyoffice.tearsheet import backtest, paper
@@ -56,13 +57,59 @@ def units_section(root: Path = REGISTRY, store: Path | None = None) -> Callable[
         for kind in KINDS:
             units = getattr(registry, kind)
             context = {"registry": registry, "kind": kind, "title": TITLES[kind]}
-            render(f"{kind}/index.html", f"_{kind}.html", units=list(units.values()), **context)
+            render(f"{kind}/index.html", f"_{kind}.html", units=list(units.values()),
+                   facts=_facts(kind, list(units), store), **context)  # fmt: skip
             for unit in units.values():
                 parts = _tearsheet(kind, unit.id, store)
                 render(f"{kind}/{unit.id}.html", UNIT_TEMPLATE[kind], unit=unit, **parts,
-                       **context)  # fmt: skip
+                       climb=_climb(kind, unit.id, store), **context)  # fmt: skip
 
     return section
+
+
+def _facts(kind: str, units: list[str], store: Path | None) -> dict[str, dict[str, Any]]:
+    """Each strategy's verdict label, trial count and last pool score, for its index (#598).
+
+    Every strategy is listed, whatever its label, so the failures show too.
+
+    Args:
+        kind: The units' kind.
+        units: Their ids.
+        store: The store folder, or None.
+
+    Returns:
+        For a strategy: ``label``, ``trials`` and ``score``, each None when missing. Empty
+        for the other kinds, or with no store.
+    """
+    if kind != "strategies" or store is None:
+        return {}
+    s = Climbs(store)
+    scores = s.scores()
+    out = {}
+    for unit in units:
+        found = s.evaluations(kind, unit)
+        record = found[-1] if found else None
+        out[unit] = {"label": record.verdict if record else None,
+                     "trials": record.trials if record else None,
+                     "score": scores.get(unit)}  # fmt: skip
+    return out
+
+
+def _climb(kind: str, unit: str, store: Path | None) -> Climb | None:
+    """A portfolio's latest climb, which its page shows in full (#598).
+
+    Args:
+        kind: The unit's kind.
+        unit: Its id, which is the pool's name.
+        store: The store folder, or None.
+
+    Returns:
+        The climb, or None for another kind, with no store, or before any climb.
+    """
+    if kind != "portfolios" or store is None:
+        return None
+    found = Climbs(store).climbs(unit)
+    return found[-1] if found else None
 
 
 def _tearsheet(kind: str, unit: str, store: Path | None) -> dict[str, Any]:

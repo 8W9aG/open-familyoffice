@@ -55,7 +55,7 @@ Futures and futures options have no adequate free source (#221). Yahoo Finance's
 | `datasets` | optional: the series that it reads beyond its tickers' sources, each a `dataset` (an id) and its `symbol` there, such as FRED's `DGS10` |
 | `parameters` | optional: each parameter's name and its one value, a string, a number or `true`/`false`, such as `lookback: 20`. The trial ledger (#7) and the sensitivity tests (#11) name them |
 
-A strategy's code is `open_familyoffice/strategies/<id>.py`, with each `-` of its id as `_`. The hourly tick pulls the data of a `prelive` or `live` strategy, and lets a `live` one act.
+A strategy's code is `open_familyoffice/strategies/<id>.py`, with each `-` of its id as `_`. The hourly tick pulls the data of a `prelive` or `live` strategy, and lets a `live` one act. A strategy goes `live` as a member of the pool that the climb finds (`docs/soundness.md` §6, S7), whatever its verdict label. The label alone isn't the ground, and a person still sets the status here.
 
 ## Portfolios
 

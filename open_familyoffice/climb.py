@@ -1,0 +1,240 @@
+"""The climb: the pool score over every strategy, whatever its verdict label (#598).
+
+The maintainer decided on 2026-11-28 that the project climbs a score, and publishes every
+strategy, the failures included. The verdict's labels stay, and are shown, but no strategy
+is left out of the climb for its label (``docs/soundness.md`` §6, S7).
+
+- :func:`alone_runs` runs each strategy alone on one market of all their tickers, as
+  ``portfolios.evaluate_portfolio`` does.
+- :func:`run` climbs: the greedy selection of the pool score (``pool_score.select``) over
+  every strategy. It returns a :class:`Climb`, with each candidate scored at each step.
+- :class:`Climbs` keeps each climb in the store, ``climbs/<pool>.jsonl``, for the site.
+
+Every candidate at every step is also a trial of the pool (``pool_score.record``). So the
+whole climb deflates the pool's own evaluation.
+"""
+
+from __future__ import annotations
+
+from collections.abc import Mapping, Sequence
+from dataclasses import asdict, dataclass, replace
+from datetime import datetime
+from pathlib import Path
+from typing import Any
+
+from open_familyoffice import cash, pool_score
+from open_familyoffice.fetchers import BACKFILL
+from open_familyoffice.harness import Records, Run, Settings, market, simulate, strategy_policy
+from open_familyoffice.store import Store
+from open_familyoffice.strategies import Targets
+from open_familyoffice.tax import net_dividends
+from open_familyoffice.units import Registry
+
+CLIMBS = "climbs"  # the store's folder of each pool's climbs
+UNEVALUATED = "unevaluated"  # the label of a strategy with no evaluation yet
+
+
+@dataclass(frozen=True)
+class Entry:
+    """One candidate, scored at one step of a climb.
+
+    Attributes:
+        step: The step, from 0.
+        strategy: The candidate's id.
+        label: Its latest verdict label, or :data:`UNEVALUATED`.
+        score: Its pool score at the step.
+        se: The score's bootstrap error, or None.
+        low: The score's 5% bootstrap quantile, or None.
+        chosen: Whether it joined the pool at the step.
+    """
+
+    step: int
+    strategy: str
+    label: str
+    score: float
+    se: float | None
+    low: float | None
+    chosen: bool
+
+
+@dataclass(frozen=True)
+class Climb:
+    """One climb of a pool.
+
+    Attributes:
+        pool: The pool's name.
+        at: When it ran, as an ISO 8601 time.
+        risk: The risk target, per period.
+        cap: The cap on capital use.
+        start: The pool's members at the start.
+        entries: Every candidate at every step, in order.
+    """
+
+    pool: str
+    at: str
+    risk: float
+    cap: float
+    start: tuple[str, ...]
+    entries: tuple[Entry, ...]
+
+    @property
+    def members(self) -> list[str]:
+        """The pool at the end: its start, then each strategy chosen, in order.
+
+        Returns:
+            The members' ids.
+        """
+        return [*self.start, *(e.strategy for e in self.entries if e.chosen)]
+
+    def to_dict(self) -> dict[str, Any]:
+        """The climb as a JSON object.
+
+        Returns:
+            The object.
+        """
+        return asdict(self)  # JSON writes its tuples as lists
+
+    @classmethod
+    def from_dict(cls, data: dict[str, Any]) -> Climb:
+        """A climb from its JSON object (:meth:`to_dict`).
+
+        Args:
+            data: The object.
+
+        Returns:
+            The climb.
+        """
+        entries = tuple(Entry(**e) for e in data["entries"])
+        return cls(data["pool"], data["at"], data["risk"], data["cap"], tuple(data["start"]),
+                   entries)  # fmt: skip
+
+
+def labels(store: Store, strategies: Sequence[str]) -> dict[str, str]:
+    """Each strategy's latest verdict label, or :data:`UNEVALUATED`.
+
+    Args:
+        store: The store with the evaluations.
+        strategies: The strategies' ids.
+
+    Returns:
+        Each label, by the strategy's id.
+    """
+    out = {}
+    for s in strategies:
+        found = store.evaluations("strategies", s)
+        out[s] = found[-1].verdict if found else UNEVALUATED
+    return out
+
+
+def entries(steps: Sequence[pool_score.Step], label: Mapping[str, str]) -> tuple[Entry, ...]:
+    """Every candidate at every step of a selection, with its label.
+
+    Args:
+        steps: The selection's steps.
+        label: Each strategy's label. One with none is :data:`UNEVALUATED`.
+
+    Returns:
+        The entries, step by step, each step's candidates by id.
+    """
+    return tuple(
+        Entry(k, s, label.get(s, UNEVALUATED), e.value, e.se, step.low[s], s == step.chosen)
+        for k, step in enumerate(steps)
+        for s, e in sorted(step.scores.items())
+    )
+
+
+def alone_runs(registry: Registry, records: Records, strategies: Sequence[str],
+               targets_of: Mapping[str, Targets], at: datetime,
+               settings: Settings) -> dict[str, Run]:  # fmt: skip
+    """Each strategy's run alone, on one market of all their tickers and the same times.
+
+    Args:
+        registry: The registry.
+        records: Each series' stored lines.
+        strategies: The strategies' ids.
+        targets_of: Each strategy's ``targets`` function, by its id.
+        at: When the climb is made. Only what was known by then is used.
+        settings: The venue, the tax regime, the capital and the feed.
+
+    Returns:
+        Each run, by the strategy's id.
+    """
+    units = [registry.strategies[s] for s in strategies]
+    tickers = sorted({t for u in units for t in u.tickers})
+    firsts = {t: registry.tickers[t].sources[0] for t in tickers}
+    delays = {t: BACKFILL.get(src.dataset) for t, src in firsts.items()}
+    m = market({t: records[src] for t, src in firsts.items()}, at, delays)
+    money = {t: registry.tickers[t].currency for t in tickers}
+    # Dividends net of the regime's withholding, and idle cash at the bill rate, as the
+    # harness charges a strategy alone.
+    m = replace(m, dividends=net_dividends(m.dividends, money, settings.regime),
+                cash=cash.bill_returns(records.get(cash.RISK_FREE, ()), m.times))  # fmt: skip
+    return {u.id: simulate(m, strategy_policy(registry, u, records, targets_of[u.id],
+                                              settings.feed), settings.venue, settings.capital)
+            for u in units}  # fmt: skip
+
+
+def run(runs: Mapping[str, Run], pool: str, at: datetime, risk: float, cap: float,
+        label: Mapping[str, str], start: Sequence[str] = (), *, reps: int = 1000,
+        seed: int = 0) -> tuple[Climb, list[pool_score.Step]]:  # fmt: skip
+    """Climb the pool score over every strategy's run, whatever its label.
+
+    Args:
+        runs: Each strategy's run alone, on the same times (:func:`alone_runs`).
+        pool: The pool's name.
+        at: When the climb is made.
+        risk: The risk target, per period.
+        cap: The cap on capital use.
+        label: Each strategy's verdict label (:func:`labels`).
+        start: The pool's members at the start.
+        reps: The bootstrap's draws.
+        seed: The random seed.
+
+    Returns:
+        The climb, and the selection's steps for the ledger (``pool_score.record``).
+    """
+    members = {s: pool_score.member(r) for s, r in runs.items()}
+    steps = pool_score.select(members, start, risk, cap, reps=reps, seed=seed)
+    climb = Climb(pool, at.isoformat(), risk, cap, tuple(start), entries(steps, label))
+    return climb, steps
+
+
+class Climbs(Store):
+    """Each pool's climbs, kept in the store's root beside the evaluations."""
+
+    def save(self, climb: Climb) -> None:
+        """Keep one climb, after the pool's earlier ones.
+
+        Args:
+            climb: The climb.
+        """
+        self._append(Path(CLIMBS) / f"{climb.pool}.jsonl", climb.to_dict())
+
+    def climbs(self, pool: str) -> list[Climb]:
+        """Every climb of a pool, oldest first.
+
+        Args:
+            pool: The pool's name.
+
+        Returns:
+            The climbs. A pool that was never climbed has none.
+        """
+        return [Climb.from_dict(line) for line in self._lines(Path(CLIMBS) / f"{pool}.jsonl")]
+
+    def scores(self) -> dict[str, float]:
+        """Each strategy's score in the latest climb of each pool, at its last step.
+
+        A strategy in more than one pool takes the latest climb's score.
+
+        Returns:
+            Each score, by the strategy's id.
+        """
+        folder = self.root / CLIMBS
+        found = [self.climbs(p.stem) for p in sorted(folder.glob("*.jsonl"))]
+        latest = [climbs[-1] for climbs in found if climbs]
+        out: dict[str, tuple[str, float]] = {}
+        for climb in latest:
+            for e in climb.entries:
+                if e.strategy not in out or climb.at >= out[e.strategy][0]:
+                    out[e.strategy] = (climb.at, e.score)
+        return {s: score for s, (_, score) in out.items()}
