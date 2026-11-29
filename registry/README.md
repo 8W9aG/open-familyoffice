@@ -56,6 +56,8 @@ Futures and futures options have no adequate free source (#221). Yahoo Finance's
 | `parameters` | optional: each parameter's name and its one value, a string, a number or `true`/`false`, such as `lookback: 20`. The trial ledger (#7) and the sensitivity tests (#11) name them |
 | `rule` | what it does, in the grammar below (#612). A strategy with no rule needs code of its own, which is the exception below |
 
+**Every strategy has a backtest.** `backtests/<id>.json` holds its verdict, its checks and its metrics, from `scripts/backtest.py`. A test fails while a strategy has none, or when the strategy changed since its run (the `work-an-issue` skill). The maintainer decided this on 2026-11-29.
+
 The hourly tick pulls the data of a `prelive` or `live` strategy, and lets a `live` one act. A strategy goes `live` as a member of the pool that the climb finds (`docs/soundness.md` §6, S7), whatever its verdict label. The label alone isn't the ground, and a person still sets the status here.
 
 ### The rule

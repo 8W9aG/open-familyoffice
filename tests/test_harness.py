@@ -21,7 +21,6 @@ from open_familyoffice.harness import (
     Settings,
     _excess,
     _period,
-    _tax,
     benchmark_runs,
     buy_and_hold,
     evaluate,
@@ -34,7 +33,7 @@ from open_familyoffice.matching import Trade
 from open_familyoffice.oracle import Oracle
 from open_familyoffice.store import Bar, Store
 from open_familyoffice.strategies import StrategyError
-from open_familyoffice.tax import after_tax
+from open_familyoffice.tax import after_tax, total_tax
 from open_familyoffice.units import Dataset, Registry, Source, Strategy, Ticker
 
 T0 = datetime(2020, 1, 1, 21, tzinfo=UTC)
@@ -268,11 +267,11 @@ def test_the_excess_after_tax_charges_the_extra_tax():
         False,
     )
     bench = Run(("a", "b"), (0.0, 0.0), 0.0, 0.0, (), False)
-    tax = _tax(run, "uk")
+    tax = total_tax("uk", run.trades)
     taxed = Run(("a", "b"), (0.0, 0.0), 0.0, 0.0, run.trades[:1] + (
         Trade("A", date(2021, 6, 1), -100, 200.0),), False)  # fmt: skip
     both = _excess(run, taxed, Settings(FREE, capital=10_000.0))
-    assert both == pytest.approx(0.01 - (tax - _tax(taxed, "uk")) / 10_000.0 / 2)
+    assert both == pytest.approx(0.01 - (tax - total_tax("uk", taxed.trades)) / 10_000.0 / 2)
     assert tax > 0  # a gain of 20,000, above the UK's annual exempt amount
     excess = _excess(run, bench, Settings(FREE, capital=10_000.0))
     assert excess == pytest.approx(0.01 - tax / 10_000.0 / 2)
@@ -291,7 +290,8 @@ def test_tax_carries_a_year_s_loss_to_the_next():
     )
     run = Run(("a",), (0.0,), 0.0, 0.0, trades, False)
     # A loss of 500 in 2020/21 offsets 500 of the 600 gain in 2022/23.
-    assert _tax(run, "us") < _tax(Run(("a",), (0.0,), 0.0, 0.0, trades[2:], False), "us")
+    later = Run(("a",), (0.0,), 0.0, 0.0, trades[2:], False)
+    assert total_tax("us", run.trades) < total_tax("us", later.trades)
 
 
 # The command
@@ -335,6 +335,48 @@ def test_selling_out_of_a_ticker_trades_its_whole_holding():
     run = simulate(m, lambda now, _w: {"A": 1.0} if now == m.times[0] else {}, FREE, 1000.0)
     assert [t.quantity for t in run.trades] == [10.0, -10.0]  # 1,000 at 100, then all of it
     assert run.turnover == pytest.approx(1.0)
+
+
+def test_a_sale_after_a_dividend_never_exceeds_the_units_bought():
+    # A pays 10 at day 1, so its weight drifts by 20% but its units by none.
+    lines = [_line(0, {"Close": 100.0}), _line(1, {"Close": 110.0, "Dividends": 10.0}),
+             _line(2, {"Close": 110.0}), _line(3, {"Close": 110.0})]  # fmt: skip
+    m = market({"A": lines}, AT)
+    targets = {m.times[0]: {"A": 1.0}, m.times[1]: {"A": 0.5}, m.times[2]: {}}
+    run = simulate(m, lambda now, _w: targets.get(now, {}), FREE, 1000.0)
+    bought, part, rest = (t.quantity for t in run.trades)
+    assert bought == pytest.approx(10.0)
+    assert part == pytest.approx(-1200 * 0.5 / 110)  # half the drifted weight: under 10
+    assert rest == pytest.approx(-(10.0 + part))  # the whole rest, not the drifted weight
+    assert after_tax("uk", run.trades, [], date(2024, 1, 4))  # the matching accepts it
+
+
+def test_a_sale_that_would_exceed_the_units_is_cut_to_them():
+    lines = [_line(0, {"Close": 100.0}), _line(1, {"Close": 50.0, "Dividends": 50.0}),
+             _line(2, {"Close": 50.0})]  # fmt: skip
+    m = market({"A": lines}, AT)
+    targets = {m.times[0]: {"A": 1.0}, m.times[1]: {"A": 0.1}}
+    run = simulate(m, lambda now, _w: targets.get(now, {}), FREE, 1000.0)
+    assert [t.quantity for t in run.trades] == pytest.approx([10.0, -10.0])  # 18 by weight
+
+
+def test_selling_out_after_costs_sells_every_unit_not_the_drifted_weight():
+    m = _two()  # a fee of 10 a fill leaves the drifted weight worth 9.9 units of A, not 10
+    run = simulate(m, lambda now, _w: {"A": 1.0} if now == m.times[0] else {}, FLAT, 1000.0)
+    assert [t.quantity for t in run.trades] == pytest.approx([10.0, -10.0])
+
+
+def test_a_weight_of_zero_is_not_a_short_position():
+    m = _two()
+    run = simulate(m, lambda _now, _w: {"A": 1.0, "B": 0.0}, FREE, 1000.0)
+    assert not run.short
+
+
+def test_a_flip_from_long_to_short_trades_both_legs_in_one_sale():
+    m = _two()
+    targets = {m.times[0]: {"A": 1.0}, m.times[1]: {"A": -1.0}}
+    run = simulate(m, lambda now, _w: targets.get(now, {}), FREE, 1000.0)
+    assert [t.quantity for t in run.trades][:2] == pytest.approx([10.0, -20.0])  # 10 out, 10 short
 
 
 def test_the_benchmarks_are_buy_and_hold_then_one_over_n_for_two_or_more():
@@ -588,7 +630,7 @@ def test_tax_adds_each_tax_year_once_in_order():
     run = Run(("a",), (0.0,), 0.0, 0.0, trades, False)
     first = after_tax("uk", trades, [], date(2021, 5, 1))
     second = after_tax("uk", trades, [], date(2022, 6, 1), carried=first.carried)
-    assert _tax(run, "uk") == pytest.approx(first.tax + second.tax)
+    assert total_tax("uk", run.trades) == pytest.approx(first.tax + second.tax)
     assert first.tax > 0 and second.tax > 0
 
 

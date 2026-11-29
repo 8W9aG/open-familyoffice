@@ -148,7 +148,7 @@ def _period(m: Market, ticker: str, start: datetime, end: datetime) -> float:
     return (m.closes[ticker][end] + paid) / m.closes[ticker][start] - 1
 
 
-def simulate(m: Market, policy: Policy, model: CostModel, capital: float,
+def simulate(m: Market, policy: Policy, model: CostModel, capital: float,  # long-function: one loop
              horizon: str | None = None) -> Run:  # fmt: skip
     """Hold the policy's weights from each shared time to the next, net of costs.
 
@@ -167,6 +167,7 @@ def simulate(m: Market, policy: Policy, model: CostModel, capital: float,
         The run.
     """
     weights: dict[str, float] = {}
+    units: dict[str, float] = {}  # each ticker's units held, which the tax's matching reads
     returns, trades, turnovers, held, bills = [], [], [], [], []
     costs, short, financed, last = 0.0, False, 0.0, None
     for start, end in pairwise(m.times):
@@ -181,7 +182,11 @@ def simulate(m: Market, policy: Policy, model: CostModel, capital: float,
                 continue
             price = m.closes[ticker][start]
             spread = m.spreads[ticker].get(start.strftime("%Y-%m"), 0.0) * price
-            quantity = abs(change) * capital / price
+            quantity, owned = abs(change) * capital / price, units.get(ticker, 0.0)
+            # The weights drift with dividends but the units don't, so a sale never exceeds them.
+            if change < 0 <= target.get(ticker, 0.0) and owned > 0:  # pragma: no mutate
+                quantity = min(quantity, owned) if target.get(ticker) else owned
+            units[ticker] = owned + math.copysign(quantity, change)
             fill = model.charge(price, quantity, spread=spread)
             cost += fill
             trades.append(Trade(ticker, start.date(), math.copysign(quantity, change),
@@ -337,19 +342,6 @@ def strategy_policy(registry: Registry, strategy: Strategy, records: Records,
     return policy
 
 
-def _tax(run: Run, regime: str) -> float:
-    """The run's total tax over its tax years, with each year's losses carried to the next.
-
-    Args:
-        run: The run, with no short position.
-        regime: The regime's code (``tax.REGIMES``).
-
-    Returns:
-        The tax, in currency (:func:`tax.total_tax`).
-    """
-    return total_tax(regime, run.trades)
-
-
 @dataclass(frozen=True)
 class Settings:
     """How a strategy is evaluated.
@@ -450,7 +442,8 @@ def _excess(run: Run, benchmark: Run, settings: Settings) -> float:
     gap = statistics.fmean(map(operator.sub, run.returns, benchmark.returns))
     if run.short:
         return gap
-    extra = _tax(run, settings.regime) - _tax(benchmark, settings.regime)
+    # Each run's tax over its years, with each year's losses carried to the next.
+    extra = total_tax(settings.regime, run.trades) - total_tax(settings.regime, benchmark.trades)
     return gap - extra / settings.capital / len(run.returns)
 
 
