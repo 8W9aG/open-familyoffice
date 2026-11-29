@@ -3,13 +3,25 @@
 Each splitter works on the indices 0..n−1 of a strategy's observations, in time order. It
 gives :class:`Split` pairs of training and test indices (López de Prado 2018, ch. 7, 12).
 
-Two settings keep the test period out of training, and each splitter requires both, since
-their length for each horizon is still open (RQ4, #31):
+Two settings keep the test period out of training:
 
-- ``purge`` is each observation's label horizon h. Observation i's label spans [i, i + h],
-  so a training observation is dropped when its label reaches into a test block.
+- ``purge`` is each observation's label horizon h, in bars. Observation i's label spans
+  [i, i + h], so a training observation is dropped when its label reaches into a test
+  block. Each splitter requires it, because only the caller knows how many bars a label
+  spans. A monthly label is 21 bars on daily data but 1 bar on monthly data.
 - ``embargo`` drops the observations just after each test block, whose features may still
-  carry the test period's information.
+  carry the test period's information. It defaults to the purge.
+
+**The rule** comes from RQ4 (#31, ``papers/purge-embargo/``). Folds are contiguous blocks,
+with a purge of h before each test block and an embargo of h after it. On simulated paths,
+shuffled k-fold overstated the forward rank IC by up to 0.80 when labels overlapped. With the
+rule, the leak's 95% interval held zero in all 15 settings. A longer embargo moved it by at
+most 0.004. So the embargo defaults to h. For a label of one bar, the purge and the embargo
+may be 0, since shuffled and contiguous folds then leaked little.
+
+Every splitter here makes contiguous blocks (:func:`blocks`), so no caller can ask for
+shuffled folds. A shuffled splitter, if one is ever added, must refuse labels longer than
+one bar.
 
 Every window length and setting is a choice, so the harness records it in the trial
 ledger (#7).
@@ -92,14 +104,15 @@ def _train(n: int, test: list[range], purge: int, embargo: int) -> tuple[int, ..
     return tuple(i for i in range(n) if i not in banned)
 
 
-def purged_kfold(n: int, k: int, purge: int, embargo: int) -> list[Split]:
+def purged_kfold(n: int, k: int, purge: int, embargo: int | None = None) -> list[Split]:
     """K-fold splits in time order, each fold's training set purged and embargoed.
 
     Args:
         n: The number of observations.
         k: The number of folds, at least 2.
-        purge: The label horizon h, at least 0.
-        embargo: The observations to drop after each test fold, at least 0.
+        purge: The label horizon h in bars, at least 0.
+        embargo: The observations to drop after each test fold, at least 0. None means
+            ``purge``, the RQ4 rule.
 
     Returns:
         One split for each fold, in order. The test folds cover every index once.
@@ -110,6 +123,7 @@ def purged_kfold(n: int, k: int, purge: int, embargo: int) -> list[Split]:
     """
     _check("k", k, 2)
     _check("purge", purge, 0)
+    embargo = purge if embargo is None else embargo
     _check("embargo", embargo, 0)
     return [Split(_train(n, [b], purge, embargo), tuple(b)) for b in blocks(n, k)]
 
@@ -126,7 +140,7 @@ def walk_forward(
         n: The number of observations.
         train: The length of the first training window, at least 1.
         test: The length of each test window, at least 1.
-        purge: The label horizon h, at least 0, less than ``train``.
+        purge: The label horizon h in bars, at least 0, less than ``train``.
         step: How far each window moves, at least 1. None moves it by ``test``.
         expanding: Whether each training window starts at 0, rather than rolling.
 
@@ -155,7 +169,9 @@ def walk_forward(
     return splits
 
 
-def cpcv(n: int, groups: int, test_groups: int, purge: int, embargo: int) -> list[Split]:
+def cpcv(
+    n: int, groups: int, test_groups: int, purge: int, embargo: int | None = None
+) -> list[Split]:
     """Combinatorial purged cross-validation: every choice of ``test_groups`` of the groups.
 
     The observations are cut into ``groups`` contiguous groups. Each split tests one
@@ -166,8 +182,9 @@ def cpcv(n: int, groups: int, test_groups: int, purge: int, embargo: int) -> lis
         n: The number of observations.
         groups: The number of groups, N, at least 2.
         test_groups: The groups in each test set, k, from 1 to N − 1.
-        purge: The label horizon h, at least 0.
-        embargo: The observations to drop after each test group, at least 0.
+        purge: The label horizon h in bars, at least 0.
+        embargo: The observations to drop after each test group, at least 0. None means
+            ``purge``, the RQ4 rule.
 
     Returns:
         C(N, k) splits, in the order of ``itertools.combinations``.
@@ -177,6 +194,7 @@ def cpcv(n: int, groups: int, test_groups: int, purge: int, embargo: int) -> lis
     """
     _check("groups", groups, 2)
     _check("purge", purge, 0)
+    embargo = purge if embargo is None else embargo
     _check("embargo", embargo, 0)
     if not 1 <= test_groups < groups:
         raise ValueError(f"test_groups {test_groups} is not between 1 and {groups - 1}")

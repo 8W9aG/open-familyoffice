@@ -173,3 +173,27 @@ def test_cpcv_paths_number_k_over_n_times_n_choose_k(groups, k):
 def test_cpcv_paths_by_hand():
     assert cpcv_paths(4, 2) == [[0, 0, 1, 2], [1, 3, 3, 4], [2, 4, 5, 5]]
     assert cpcv_paths(3, 1) == [[0, 1, 2]]  # one test group: one path, like k-fold
+
+
+@pytest.mark.parametrize("purge", [0, 1, 3])
+def test_the_embargo_defaults_to_the_purge_the_rq4_rule(purge):
+    assert purged_kfold(30, 5, purge) == purged_kfold(30, 5, purge, embargo=purge)
+    assert cpcv(30, 6, 2, purge) == cpcv(30, 6, 2, purge, embargo=purge)
+
+
+def test_an_explicit_embargo_still_overrides_the_default():
+    assert purged_kfold(30, 5, 2, embargo=0) != purged_kfold(30, 5, 2)
+    assert purged_kfold(30, 5, 2, embargo=0) == purged_kfold(30, 5, 2, 0)
+    assert cpcv(30, 6, 2, 2, embargo=0) != cpcv(30, 6, 2, 2)
+
+
+def test_a_default_embargo_drops_h_observations_after_each_test_fold():
+    first = purged_kfold(20, 4, 2)[0]  # test 0..4, purge has nothing before it
+    assert first.test == (0, 1, 2, 3, 4)
+    assert first.train[:3] == (7, 8, 9)  # 5 and 6 are the embargo of h = 2
+
+
+@pytest.mark.parametrize(("n", "k"), [(20, 4), (23, 5), (7, 7)])
+def test_every_fold_is_one_contiguous_block(n, k):
+    for split in purged_kfold(n, k, 1):
+        assert split.test == tuple(range(split.test[0], split.test[-1] + 1))
