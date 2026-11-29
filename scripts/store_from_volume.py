@@ -1,4 +1,4 @@
-"""Copy the store's evaluations and ledgers from the Modal Volume, for the site build (#300).
+"""Copy the store's evaluations, ledgers and graphs from the Modal Volume, for the site (#300).
 
 The deploy runs this before the build (``make deploy-prepare``). The build then reads the
 copy (``OPENFAMILYOFFICE_STORE``), and each tearsheet shows when it was read. The script
@@ -22,9 +22,9 @@ from pathlib import Path, PurePosixPath
 from typing import Any, Protocol
 
 from open_familyoffice.site import STORE_READ_AT
-from open_familyoffice.store import EVALUATIONS, LEDGERS, VOLUME
+from open_familyoffice.store import EVALUATIONS, GRAPHS, LEDGERS, VOLUME
 
-FOLDERS = (EVALUATIONS, LEDGERS)  # what the site build reads from the store
+FOLDERS = (EVALUATIONS, LEDGERS, GRAPHS)  # what the site build reads from the store
 FILE = 1  # modal.volume.FileEntryType.FILE
 
 
