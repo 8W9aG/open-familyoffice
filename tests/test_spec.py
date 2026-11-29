@@ -1,0 +1,369 @@
+"""Declarative strategies: the grammar, the interpreter and the sizing (#612)."""
+
+import math
+import statistics
+from dataclasses import replace
+from datetime import UTC, datetime, timedelta
+
+import pytest
+
+from open_familyoffice import interpreter, spec, units
+from open_familyoffice.fields import RegistryError
+from open_familyoffice.harness import Settings, evaluate, strategy_policy
+from open_familyoffice.interpreter import Context, Short, interpret, per_year, size, value
+from open_familyoffice.store import Bar
+from open_familyoffice.strategies import targets_for
+from open_familyoffice.units import Source
+from tests.test_harness import AT, FREE, _registry, _walk
+
+T0 = datetime(2024, 1, 1, tzinfo=UTC)
+VIX = Source("fred", "VIXCLS")
+
+
+class Fake:
+    """Each ticker's closes and each series' values, one bar a day from T0."""
+
+    def __init__(self, prices, series=None, step=timedelta(days=1)):
+        self.prices, self.step = prices, step
+        self.series = {s: self._bars(xs, "value") for s, xs in (series or {}).items()}
+
+    def _bars(self, xs, name):
+        return [Bar((T0 + i * self.step).isoformat(), {name: x}) for i, x in enumerate(xs)]
+
+    def ticker(self, ticker):
+        return self._bars(self.prices[ticker], "Close")
+
+
+PRICE = {"price": {}}
+P = {"w": 2, "n": 1, "k": 3, "one": 1, "half": 0.5, "two": 2, "flag": True, "word": "x"}
+
+
+def read(node, prices, ticker="A", back=0, series=None, parameters=P):
+    spec.node(node, parameters, "test")
+    ctx = Context(Fake(prices, series), tuple(prices), parameters, ticker)
+    return value(node, ctx, back)
+
+
+# The grammar
+
+
+@pytest.mark.parametrize(
+    ("node", "match"),
+    [
+        ([], "a node is a mapping with one operator"),
+        ({"price": {}, "value": {"name": "w"}}, "a node is a mapping with one operator"),
+        ({"eval": {}}, "unknown operator 'eval'"),
+        ({"return": {"of": PRICE, "window": "w", "x": 1}}, "unknown field x"),
+        ({"return": {"of": PRICE}}, "missing field window"),
+        ({"return": {"of": PRICE, "window": 20}}, "20 is not the name of a numeric parameter"),
+        ({"return": {"of": PRICE, "window": "nope"}}, "'nope' is not the name of a numeric"),
+        ({"return": {"of": PRICE, "window": "flag"}}, "'flag' is not the name of a numeric"),
+        ({"return": {"of": PRICE, "window": "word"}}, "'word' is not the name of a numeric"),
+        ({"and": {"of": []}}, "test.and.of: give a list of nodes"),
+        ({"and": {"of": PRICE}}, "test.and.of: give a list of nodes"),
+        ({"and": {"of": [PRICE, {"eval": {}}]}}, r"test.and.of\[1\]: unknown operator"),
+        ({"series": {"dataset": "fred", "symbol": 3}}, "test.series.symbol: give a text"),
+        (
+            {
+                "lag": {"of": PRICE, "bars": "n"},
+            },
+            None,
+        ),
+        ({"rank": "x"}, "test.rank: give its fields as a mapping"),
+    ],
+)
+def test_the_grammar_refuses_what_it_can_t_say(node, match):
+    if match is None:
+        spec.node(node, P, "test")
+        return
+    with pytest.raises(spec.SpecError, match=match):
+        spec.node(node, P, "test")
+
+
+def rule(**sizing):
+    return {"score": {"return": {"of": PRICE, "window": "one"}},
+            "sizing": {"weights": "equal", "side": "long", **sizing}}  # fmt: skip
+
+
+@pytest.mark.parametrize(
+    ("bad", "match"),
+    [
+        ("text", "^rule: give its fields as a mapping$"),
+        ({"sizing": rule()["sizing"]}, "^rule: missing field score$"),
+        ({**rule(), "entry": PRICE}, "^rule: unknown field entry$"),
+        (rule(weights="hrp"), "^rule.sizing.weights: one of equal, score, inverse_volatility$"),
+        (rule(side="short"), "^rule.sizing.side: one of long, long_short$"),
+        (rule(gross="two"), r"^rule.sizing.gross: two must be in \(0, 1\]$"),
+        (rule(cap="two"), r"^rule.sizing.cap: two must be in \(0, 1\]$"),
+        (rule(gross="zero"), r"^rule.sizing.gross: zero must be in \(0, 1\]$"),
+        (rule(top="half"), "^rule.sizing.top: half must be a whole number, at least 1$"),
+        (rule(top="zero"), "^rule.sizing.top: zero must be a whole number, at least 1$"),
+        (rule(weights="inverse_volatility"), "need a window$"),
+        (rule(target_volatility="half"), "need a window$"),
+        (rule(window="w", spread="w"), "^rule.sizing: unknown field spread$"),
+    ],
+)
+def test_a_bad_rule_is_refused(bad, match):
+    with pytest.raises(spec.SpecError, match=match):
+        spec.check(bad, {**P, "zero": 0})
+
+
+def test_a_good_rule_passes_with_each_bound():
+    assert spec.check(rule(gross="one", cap="half", top="one"), P) == rule(
+        gross="one", cap="half", top="one"
+    )
+    assert spec.check(rule(weights="inverse_volatility", window="w"), P)
+
+
+def test_a_rule_s_family_ignores_its_parameters_values_and_its_trial_doesn_t():
+    r = rule(top="n")
+    assert spec.family(r) == spec.family(dict(reversed(list(r.items()))))  # its normal form
+    assert spec.family(r) != spec.family(rule(top="k"))  # another name is another rule
+    assert spec.trial(r, {"one": 1, "n": 2}) == spec.trial(r, {"n": 2, "one": 1})
+    assert spec.trial(r, {"one": 1, "n": 2}) != spec.trial(r, {"one": 1, "n": 3})
+    assert len(spec.family(r)) == 64 and spec.family(r) != spec.trial(r, {"one": 1, "n": 2})
+
+
+# The nodes, each against a value worked by hand
+
+
+def test_the_inputs_read_the_close_and_a_series_field():
+    prices = {"A": [10.0, 11.0, 12.0], "B": [5.0]}
+    assert read(PRICE, prices) == 12.0
+    assert read(PRICE, prices, back=2) == 10.0
+    with pytest.raises(Short):
+        read(PRICE, prices, back=3)
+    vix = {"series": {"dataset": "fred", "symbol": "VIXCLS"}}
+    assert read(vix, prices, series={VIX: [20.0, 30.0]}) == 30.0
+    with pytest.raises(Short):  # a series that the data doesn't have
+        read(vix, prices)
+    other = {"series": {"dataset": "fred", "symbol": "VIXCLS", "field": "high"}}
+    with pytest.raises(Short):  # no bar has the field
+        read(other, prices, series={VIX: [20.0]})
+    assert read({"value": {"name": "half"}}, prices) == 0.5
+
+
+def test_the_windowed_operators():
+    prices = {"A": [10.0, 12.0, 9.0, 15.0]}
+    assert read({"return": {"of": PRICE, "window": "w"}}, prices) == pytest.approx(15 / 12 - 1)
+    assert read({"mean": {"of": PRICE, "window": "w"}}, prices) == 12.0
+    assert read({"median": {"of": PRICE, "window": "k"}}, prices) == 12.0
+    z = (15 - statistics.fmean([15, 9, 12])) / statistics.stdev([15, 9, 12])
+    assert read({"zscore": {"of": PRICE, "window": "k"}}, prices) == pytest.approx(z)
+    changes = [15 / 9 - 1, 9 / 12 - 1, 12 / 10 - 1]
+    vol = read({"volatility": {"of": PRICE, "window": "k"}}, prices)
+    assert vol == pytest.approx(statistics.stdev(changes))
+    assert read({"lag": {"of": PRICE, "bars": "n"}}, prices) == 9.0
+
+
+@pytest.mark.parametrize(
+    ("node", "prices"),
+    [
+        ({"return": {"of": PRICE, "window": "one"}}, [0.0, 1.0]),  # a start of 0
+        ({"zscore": {"of": PRICE, "window": "w"}}, [3.0, 3.0]),  # no spread
+        ({"zscore": {"of": PRICE, "window": "one"}}, [3.0]),  # one bar has no spread
+        ({"volatility": {"of": PRICE, "window": "one"}}, [1.0, 2.0]),  # a window under 2
+        ({"volatility": {"of": PRICE, "window": "w"}}, [1.0, 0.0, 2.0]),  # a level of 0
+        ({"ratio": {"a": PRICE, "b": {"value": {"name": "zero"}}}}, [1.0]),
+        ({"return": {"of": PRICE, "window": "k"}}, [1.0, 2.0]),  # too few bars
+    ],
+)
+def test_a_node_with_no_value_yet_says_so(node, prices):
+    with pytest.raises(Short):
+        read(node, {"A": prices}, parameters={**P, "zero": 0})
+
+
+def test_the_pairs_and_the_conditions():
+    prices = {"A": [10.0, 8.0]}
+    two = {"value": {"name": "two"}}
+    assert read({"ratio": {"a": PRICE, "b": two}}, prices) == 4.0
+    assert read({"difference": {"a": PRICE, "b": two}}, prices) == 6.0
+    assert [read({op: {"a": PRICE, "b": {"value": {"name": "w"}}}}, {"A": [2.0]})
+            for op in ("gt", "lt", "ge", "le")] == [0.0, 0.0, 1.0, 1.0]  # fmt: skip
+    assert read({"gt": {"a": PRICE, "b": two}}, prices) == 1.0
+    yes, no = {"gt": {"a": PRICE, "b": two}}, {"lt": {"a": PRICE, "b": two}}
+    assert read({"and": {"of": [yes, no]}}, prices) == 0.0
+    assert read({"and": {"of": [yes, yes]}}, prices) == 1.0
+    assert read({"or": {"of": [no, yes]}}, prices) == 1.0
+    assert read({"or": {"of": [no, no]}}, prices) == 0.0
+    assert read({"not": {"of": no}}, prices) == 1.0 and read({"not": {"of": yes}}, prices) == 0.0
+
+
+def test_a_crossing_compares_now_with_the_bar_before():
+    nine = {"value": {"name": "nine"}}
+    params = {**P, "nine": 9}
+    up = {"crosses_above": {"a": PRICE, "b": nine}}
+    down = {"crosses_below": {"a": PRICE, "b": nine}}
+    assert read(up, {"A": [8.0, 10.0]}, parameters=params) == 1.0
+    assert read(up, {"A": [9.0, 10.0]}, parameters=params) == 1.0  # from equal, as above
+    assert read(up, {"A": [10.0, 11.0]}, parameters=params) == 0.0  # it was above already
+    assert read(down, {"A": [10.0, 8.0]}, parameters=params) == 1.0
+    assert read(down, {"A": [8.0, 7.0]}, parameters=params) == 0.0
+    assert read(up, {"A": [10.0, 8.0]}, parameters=params) == 0.0
+
+
+def test_a_pair_and_a_crossing_read_their_children_at_the_offset():
+    prices = {"A": [10.0, 8.0]}
+    two = {"value": {"name": "two"}}
+    lagged = {"lag": {"of": {"difference": {"a": PRICE, "b": two}}, "bars": "n"}}
+    assert read(lagged, prices) == 8.0  # 10 − 2, a bar back
+    previous = {"lag": {"of": PRICE, "bars": "n"}}
+    up = {"crosses_above": {"a": PRICE, "b": previous}}
+    assert read(up, {"A": [5.0, 8.0, 10.0]}) == 0.0  # it rose on the bar before too
+    assert read(up, {"A": [9.0, 8.0, 10.0]}) == 1.0  # it fell, then rose
+
+
+def test_rank_and_percentile_across_the_tickers():
+    prices = {"A": [1.0, 3.0], "B": [1.0, 2.0], "C": [1.0, 3.0], "D": [5.0]}  # D: no return
+    change = {"return": {"of": PRICE, "window": "one"}}
+    assert read({"rank": {"of": change}}, prices, "B") == 1.0
+    assert read({"rank": {"of": change}}, prices, "A") == 2.5  # A and C tie: ranks 2 and 3
+    assert read({"percentile": {"of": change}}, prices, "A") == pytest.approx(2.5 / 3)
+    with pytest.raises(Short):
+        read({"rank": {"of": change}}, prices, "D")
+
+
+# Sizing
+
+
+def sized(scores, prices=None, parameters=P, **sizing):
+    prices = prices or {t: [1.0, 1.0] for t in scores}
+    ctx = Context(Fake(prices), tuple(prices), parameters)
+    return size(scores, ctx, {"weights": "equal", "side": "long", **sizing})
+
+
+def test_long_holds_the_top_scores_in_equal_shares():
+    scores = {"A": 3.0, "B": 1.0, "C": 2.0}
+    assert sized(scores, top="w") == {"A": 0.5, "C": 0.5}
+    assert sized(scores) == pytest.approx({"A": 1 / 3, "B": 1 / 3, "C": 1 / 3})
+    assert sized({"B": 1.0, "A": 1.0}, top="one") == {"A": 1.0}  # a tie goes by name
+    assert sized({}) == {}
+
+
+def test_score_weights_are_the_distance_from_zero_or_from_the_mean():
+    assert sized({"A": 3.0, "B": 1.0, "C": -1.0}, weights="score") == {"A": 0.75, "B": 0.25}
+    shares = sized({"A": 3.0, "B": 2.0, "C": 1.0, "D": 2.0}, weights="score", side="long_short")
+    assert shares == pytest.approx({"A": 0.5, "C": -0.5})  # B and D sit on the mean of 2
+
+
+def test_long_short_holds_the_top_long_and_the_bottom_short():
+    scores = {"A": 4.0, "B": 3.0, "C": 2.0, "D": 1.0, "E": 0.0}
+    assert sized(scores, side="long_short", top="w") == {"A": 0.25, "B": 0.25, "D": -0.25,
+                                                          "E": -0.25}  # fmt: skip
+    assert sized(scores, side="long_short", top="k") == sized(scores, side="long_short", top="w")
+    assert sized({"A": 1.0}, side="long_short", top="one") == {}  # one ticker can't be both
+    assert sized({}, side="long_short") == {}
+    assert sized(scores, side="long_short") == {"A": 0.25, "B": 0.25, "D": -0.25, "E": -0.25}
+
+
+def test_inverse_volatility_weighs_each_ticker_by_one_over_its_volatility():
+    calm, wild = [100.0, 101.0, 100.0, 101.0], [100.0, 102.0, 100.0, 102.0]
+    shares = sized({"A": 1.0, "B": 1.0}, {"A": calm, "B": wild}, weights="inverse_volatility",
+                   window="w")  # fmt: skip
+    va = statistics.stdev([101 / 100 - 1, 100 / 101 - 1])
+    vb = statistics.stdev([102 / 100 - 1, 100 / 102 - 1])
+    assert shares["A"] / shares["B"] == pytest.approx(vb / va)
+    assert sum(shares.values()) == pytest.approx(1.0)
+    flat = sized({"A": 1.0, "B": 1.0}, {"A": calm, "B": [5.0] * 4}, weights="inverse_volatility",
+                 window="w")  # fmt: skip
+    assert flat == {"A": 1.0}  # no spread: no weight
+    short = sized({"A": 1.0, "B": 1.0}, {"A": calm, "B": [5.0]}, weights="inverse_volatility",
+                  window="w")  # fmt: skip
+    assert short == {"A": 1.0}  # too few bars: not held
+
+
+def test_the_cap_and_the_gross_leave_the_rest_in_cash():
+    scores = {"A": 3.0, "B": 1.0}
+    assert sized(scores, weights="score", cap="half") == {"A": 0.5, "B": 0.25}
+    assert sized(scores, gross="half") == {"A": 0.25, "B": 0.25}
+    assert sized(scores, side="long_short", cap="half", gross="one") == {"A": 0.5, "B": -0.5}
+
+
+def test_a_volatility_target_scales_the_book_down_never_up():
+    swing = [100.0 * (1.02 if i % 2 else 1.0) for i in range(30)]
+    params = {**P, "low": 0.01, "high": 100.0, "days": 20}
+    high = sized({"A": 1.0}, {"A": swing}, params, target_volatility="high", window="days")
+    assert high == {"A": 1.0}
+    low = sized({"A": 1.0}, {"A": swing}, params, target_volatility="low", window="days")
+    changes = [swing[-1 - k] / swing[-2 - k] - 1 for k in range(20)]
+    want = 0.01 / (statistics.stdev(changes) * math.sqrt(252))
+    assert low == pytest.approx({"A": want})
+    assert (
+        sized({"A": 1.0}, {"A": swing[:5]}, params, target_volatility="low", window="days") == {}
+    )  # too few bars to measure: hold nothing
+    flat = sized({"A": 1.0}, {"A": [1.0] * 30}, params, target_volatility="low", window="days")
+    assert flat == {"A": 1.0}  # no volatility: nothing to scale
+
+
+@pytest.mark.parametrize(
+    ("step", "want"),
+    [(timedelta(hours=1), 1764), (timedelta(hours=3), 1764), (timedelta(days=1), 252),
+     (timedelta(days=5), 252), (timedelta(days=7), 52), (timedelta(days=10), 52),
+     (timedelta(days=30), 12), (timedelta(days=45), 12), (timedelta(days=91), 4)],
+)  # fmt: skip
+def test_the_bars_a_year_follow_the_median_gap(step, want):
+    times = [(T0 + i * step).isoformat() for i in range(5)]
+    assert per_year(times) == want
+
+
+# The rule end to end
+
+
+MOMENTUM = {"score": {"return": {"of": PRICE, "window": "one"}},
+            "when": {"gt": {"a": PRICE, "b": {"value": {"name": "floor"}}}},
+            "sizing": {"weights": "equal", "side": "long", "top": "one"}}  # fmt: skip
+
+
+def test_the_rule_holds_the_best_ticker_that_meets_its_condition():
+    targets = interpret(MOMENTUM, ("A", "B", "C"), {"one": 1, "floor": 5})
+    data = Fake({"A": [10.0, 12.0], "B": [1.0, 4.0], "C": [10.0, 11.0]})
+    assert targets(data, T0) == {"A": 1.0}  # B rose most, but its price is under the floor
+    assert interpret(MOMENTUM, ("A", "B"), {"one": 1, "floor": 5})(Fake({"A": [1.0], "B": [9.0]}),
+                                                                   T0) == {}  # fmt: skip
+
+
+def test_a_score_that_isn_t_finite_isn_t_held():
+    huge = {"score": {"ratio": {"a": PRICE, "b": {"value": {"name": "tiny"}}}},
+            "sizing": {"weights": "equal", "side": "long"}}  # fmt: skip
+    targets = interpret(huge, ("A", "B"), {"tiny": 1e-320})
+    assert targets(Fake({"A": [1e300], "B": [1e-300]}), T0) == {"B": 1.0}
+
+
+def test_a_strategy_with_a_rule_runs_with_no_code_of_its_own():
+    registry, s = _registry(["AAA", "BBB"])
+    s = replace(s, rule=spec.check(MOMENTUM, {"one": 20, "floor": 1}),
+                parameters={"one": 20, "floor": 1})  # fmt: skip
+    registry.strategies["s"] = s
+    records = {Source("prices", "AAA"): _walk(120, 1), Source("prices", "BBB"): _walk(120, 2)}
+    result = evaluate(registry, records, s, targets_for(s), AT, Settings(FREE))
+    assert result.metrics["max gross exposure"].value == pytest.approx(1.0)
+    assert targets_for(replace(s, rule=None), lambda sid: None) is None
+
+
+def test_a_rule_can_t_see_a_bar_after_now():
+    registry, s = _registry(["AAA", "BBB"])
+    s = replace(s, rule=MOMENTUM, parameters={"one": 1, "floor": 1})
+    early = {Source("prices", t): _walk(60, i) for i, t in enumerate(("AAA", "BBB"))}
+    late = {src: [*lines, *_walk(80, 9)[60:]] for src, lines in early.items()}
+    now = datetime.fromisoformat(early[Source("prices", "AAA")][-1]["seen_at"])
+    before = strategy_policy(registry, s, early, targets_for(s))(now, {})
+    after = strategy_policy(registry, s, late, targets_for(s))(now, {})
+    assert before == after and before
+
+
+# The registry
+
+
+def test_the_registry_loads_a_rule_and_refuses_a_bad_one(tmp_path):
+    loaded = units.load()
+    momentum = loaded.strategies["etf-momentum"]
+    assert momentum.rule is not None and targets_for(momentum) is not None
+    bad = tmp_path / "s.yaml"
+    with pytest.raises(RegistryError, match=r"s.yaml: rule.score: unknown operator 'eval'"):
+        units._strategy(bad, {"name": "S", "description": "D", "horizon": "daily",
+                              "status": "prelive", "tickers": ["SPY"],
+                              "rule": {"score": {"eval": {}}, "sizing": {}}})  # fmt: skip
+    plain = units._strategy(bad, {"name": "S", "description": "D", "horizon": "daily",
+                                  "status": "prelive", "tickers": ["SPY"]})  # fmt: skip
+    assert plain.rule is None
+    assert interpreter.CLOSE == "Close"

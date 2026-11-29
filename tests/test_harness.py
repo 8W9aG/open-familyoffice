@@ -323,7 +323,7 @@ def test_the_evaluate_command_refuses_an_unknown_strategy_or_one_with_no_code(tm
     out = CliRunner().invoke(cli.main, ["evaluate", "nope", *args])
     assert out.exit_code != 0 and "no strategy 'nope' in the registry" in out.output
     out = CliRunner().invoke(cli.main, ["evaluate", "hold-a", *args])
-    assert out.exit_code != 0 and "hold-a has no code in open_familyoffice/strategies" in out.output
+    assert out.exit_code != 0 and "hold-a has no rule, and no code in strategies/" in out.output
 
 
 def test_selling_out_of_a_ticker_trades_its_whole_holding():

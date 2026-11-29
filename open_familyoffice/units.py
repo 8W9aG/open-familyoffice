@@ -26,7 +26,7 @@ from typing import Any
 
 import yaml
 
-from open_familyoffice import fields
+from open_familyoffice import fields, spec
 from open_familyoffice.contracts import MONTH_CODES, STYLES, Chain, Contract, chain, contract
 from open_familyoffice.fields import RegistryError, choice, flag, parameters, read_fields
 
@@ -114,6 +114,7 @@ class Strategy:
     datasets: tuple[Source, ...]  # the series that it reads beyond its tickers' sources
     parameters: dict[str, str | int | float | bool] = field(default_factory=dict)
     portfolios: list[str] = field(default_factory=list)  # the portfolios that hold it
+    rule: dict[str, Any] | None = None  # what it does, in the grammar of spec.py (#612)
 
 
 @dataclass(frozen=True)
@@ -266,18 +267,23 @@ def _strategy(path: Path, data: Any) -> Strategy:
         The strategy.
 
     Raises:
-        RegistryError: The strategy names no ticker.
+        RegistryError: The strategy names no ticker, or its rule breaks the grammar.
     """
     f = read_fields(path, data, {"name", "description", "horizon", "status", "tickers"},
-                {"datasets", "parameters"})  # fmt: skip
+                {"datasets", "parameters", "rule"})  # fmt: skip
     tickers = _ids(path, "tickers", f["tickers"])
     if not tickers:
         raise RegistryError(f"{path}: tickers names no ticker")
+    named = parameters(path, f.get("parameters", {}))
+    try:
+        rule = spec.check(f["rule"], named) if "rule" in f else None
+    except spec.SpecError as error:
+        raise RegistryError(f"{path}: {error}") from error
     return Strategy(path.stem, f["name"], f["description"],
                     choice(path, "horizon", f["horizon"], HORIZONS),
                     choice(path, "status", f["status"], STATUSES), tickers,
-                    _sources(path, "datasets", f.get("datasets", []), 0),
-                    parameters(path, f.get("parameters", {})))  # fmt: skip
+                    _sources(path, "datasets", f.get("datasets", []), 0), named,
+                    rule=rule)  # fmt: skip
 
 
 def _portfolio(path: Path, data: Any) -> Portfolio:

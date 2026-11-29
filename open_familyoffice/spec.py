@@ -1,0 +1,183 @@
+"""Declarative strategies: a rule in the registry's YAML, run by one interpreter (#612).
+
+A strategy's ``rule`` says everything it does, so no strategy needs code of its own. The rule
+is data in a closed grammar (:data:`GRAMMAR`): there is no ``eval``, no expression in a
+string, and no import. An unknown operator or field is a :class:`SpecError`. Every number in
+a rule is the name of one of the strategy's parameters. So the ledger (#7) and the
+sensitivity tests (#11) see each number.
+
+A rule has three parts:
+
+- ``score``: a node, read for each of the strategy's tickers.
+- ``when``: a condition, optional. A ticker is held only where it is true.
+- ``sizing``: how the scores become shares (:func:`interpreter.size`).
+
+A node is a mapping with one key, its operator. An input reads a series: ``price`` is the
+ticker's close, and ``series`` is one of the strategy's datasets. Each other node reads its
+children at an offset of ``back`` bars, so ``lag`` and the crossings need no state.
+:func:`interpreter.interpret` gives the ``targets(data, now)`` function that the harness and
+the tick call. It reads only ``data``, which holds the bars up to ``now``, so no rule can look
+ahead.
+
+:func:`family` and :func:`trial` name a rule for the ledger. Two rules that differ only in a
+parameter's value are two trials of one family.
+
+To say something new, add an operator here, with tests, in its own PR. Don't write a module
+for one strategy (``strategies/__init__.py`` gives the one exception).
+"""
+
+from __future__ import annotations
+
+import hashlib
+import json
+from collections.abc import Mapping
+from typing import Any
+
+Parameters = Mapping[str, str | int | float | bool]
+
+# Each operator's fields, by kind: a child node, a list of nodes, a parameter's name or a
+# text. A field whose name ends in "?" is optional.
+WINDOWED = ("return", "mean", "median", "zscore", "volatility")
+PAIRS = ("ratio", "difference", "gt", "lt", "ge", "le", "crosses_above", "crosses_below")
+GRAMMAR: dict[str, dict[str, str]] = {
+    "price": {},
+    "series": {"dataset": "text", "symbol": "text", "field?": "text"},
+    "value": {"name": "param"},
+    "lag": {"of": "node", "bars": "param"},
+    "not": {"of": "node"},
+    "and": {"of": "nodes"},
+    "or": {"of": "nodes"},
+    "rank": {"of": "node"},
+    "percentile": {"of": "node"},
+    **{op: {"of": "node", "window": "param"} for op in WINDOWED},
+    **{op: {"a": "node", "b": "node"} for op in PAIRS},
+}
+RULE = {"score": "node", "when?": "node", "sizing": "sizing"}
+SIZING = {"weights": "text", "side": "text", "window?": "param", "top?": "param",
+          "cap?": "param", "gross?": "param", "target_volatility?": "param"}  # fmt: skip
+WEIGHTS = ("equal", "score", "inverse_volatility")
+SIDES = ("long", "long_short")
+
+
+class SpecError(ValueError):
+    """A rule breaks the grammar: an unknown operator or field, or a number with no name."""
+
+
+# The grammar
+
+
+def _fields(args: Any, fields: Mapping[str, str], parameters: Parameters, where: str) -> None:
+    """Check the fields of a node, the rule or its sizing, each by its kind.
+
+    Args:
+        args: The mapping of fields.
+        fields: The allowed fields and their kinds.
+        parameters: The strategy's parameters.
+        where: The place in the rule, for the error.
+
+    Raises:
+        SpecError: A field is unknown, missing or of the wrong kind.
+    """
+    if not isinstance(args, dict):
+        raise SpecError(f"{where}: give its fields as a mapping")
+    # A name that ends in "?" is optional, so strip the mark before comparing names.
+    kinds = {name.rstrip("?"): kind for name, kind in fields.items()}
+    if unknown := sorted(map(str, set(args) - set(kinds))):
+        raise SpecError(f"{where}: unknown field {', '.join(unknown)}")
+    if missing := [n for n in fields if not n.endswith("?") and n not in args]:
+        raise SpecError(f"{where}: missing field {', '.join(missing)}")
+    # Check each field by its kind. A parameter must name a number, so no literal reaches a rule.
+    for name, value in args.items():
+        kind, at = kinds[name], f"{where}.{name}"
+        if kind == "node":
+            node(value, parameters, at)
+        elif kind == "sizing":
+            _fields(value, SIZING, parameters, at)
+        elif kind == "nodes":
+            if not isinstance(value, list) or not value:
+                raise SpecError(f"{at}: give a list of nodes")
+            for i, child in enumerate(value):
+                node(child, parameters, f"{at}[{i}]")
+        elif kind == "param":
+            number = parameters.get(value) if isinstance(value, str) else None
+            if isinstance(number, bool) or not isinstance(number, int | float):
+                raise SpecError(f"{at}: {value!r} is not the name of a numeric parameter")
+        elif not isinstance(value, str):
+            raise SpecError(f"{at}: give a text")
+
+
+def node(value: Any, parameters: Parameters, where: str) -> None:
+    """Check one node, and its children, against :data:`GRAMMAR`.
+
+    Args:
+        value: The node.
+        parameters: The strategy's parameters.
+        where: The node's place in the rule, for the error.
+
+    Raises:
+        SpecError: The node breaks the grammar.
+    """
+    if not isinstance(value, dict) or len(value) != 1:
+        raise SpecError(f"{where}: a node is a mapping with one operator")
+    [(op, args)] = value.items()
+    if op not in GRAMMAR:
+        raise SpecError(f"{where}: unknown operator {op!r}")
+    _fields({} if args is None else args, GRAMMAR[op], parameters, f"{where}.{op}")
+
+
+def check(rule: Any, parameters: Parameters) -> dict[str, Any]:
+    """Check a rule against the grammar.
+
+    Args:
+        rule: The parsed YAML of the rule.
+        parameters: The strategy's parameters.
+
+    Returns:
+        The rule.
+
+    Raises:
+        SpecError: The rule breaks the grammar, or its sizing names an unknown choice.
+    """
+    _fields(rule, RULE, parameters, "rule")
+    sizing = rule["sizing"]
+    if sizing["weights"] not in WEIGHTS:
+        raise SpecError(f"rule.sizing.weights: one of {', '.join(WEIGHTS)}")
+    if sizing["side"] not in SIDES:
+        raise SpecError(f"rule.sizing.side: one of {', '.join(SIDES)}")
+    for name in ("gross", "cap"):
+        if name in sizing and not 0 < float(parameters[sizing[name]]) <= 1:
+            raise SpecError(f"rule.sizing.{name}: {sizing[name]} must be in (0, 1]")
+    top = float(parameters[sizing["top"]]) if "top" in sizing else 1.0
+    if not (top.is_integer() and top >= 1):
+        raise SpecError(f"rule.sizing.top: {sizing['top']} must be a whole number, at least 1")
+    vol = sizing["weights"] == "inverse_volatility" or "target_volatility" in sizing
+    if vol and "window" not in sizing:
+        raise SpecError("rule.sizing: inverse_volatility and target_volatility need a window")
+    return dict(rule)
+
+
+def family(rule: Mapping[str, Any]) -> str:
+    """The rule's family: the SHA-256 of its normal form, with its parameters' names only.
+
+    Args:
+        rule: A checked rule.
+
+    Returns:
+        The hash, as hex.
+    """
+    text = json.dumps(rule, sort_keys=True, separators=(",", ":"))
+    return hashlib.sha256(text.encode()).hexdigest()
+
+
+def trial(rule: Mapping[str, Any], parameters: Parameters) -> str:
+    """The rule's trial: its family's hash, with each parameter's value.
+
+    Args:
+        rule: A checked rule.
+        parameters: The strategy's parameters.
+
+    Returns:
+        The hash, as hex.
+    """
+    text = json.dumps([family(rule), dict(parameters)], sort_keys=True, separators=(",", ":"))
+    return hashlib.sha256(text.encode()).hexdigest()

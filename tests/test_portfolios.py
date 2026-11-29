@@ -148,7 +148,7 @@ def test_the_command_refuses_an_unknown_portfolio_or_a_strategy_with_no_code(tmp
 
     monkeypatch.setattr("open_familyoffice.strategies.implementation", code)
     out = CliRunner().invoke(cli.main, ["evaluate-portfolio", "mix", *args])
-    assert out.exit_code != 0 and "no code in open_familyoffice/strategies for hold-b" in out.output
+    assert out.exit_code != 0 and "no rule, and no code in strategies/, for hold-b" in out.output
 
 
 def test_the_weights_multiply_each_strategys_shares():

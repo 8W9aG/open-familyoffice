@@ -54,8 +54,67 @@ Futures and futures options have no adequate free source (#221). Yahoo Finance's
 | `tickers` | the ids of the tickers that it trades, at least one |
 | `datasets` | optional: the series that it reads beyond its tickers' sources, each a `dataset` (an id) and its `symbol` there, such as FRED's `DGS10` |
 | `parameters` | optional: each parameter's name and its one value, a string, a number or `true`/`false`, such as `lookback: 20`. The trial ledger (#7) and the sensitivity tests (#11) name them |
+| `rule` | what it does, in the grammar below (#612). A strategy with no rule needs code of its own, which is the exception below |
 
-A strategy's code is `open_familyoffice/strategies/<id>.py`, with each `-` of its id as `_`. The hourly tick pulls the data of a `prelive` or `live` strategy, and lets a `live` one act.
+The hourly tick pulls the data of a `prelive` or `live` strategy, and lets a `live` one act.
+
+### The rule
+
+A rule is data. `open_familyoffice/spec.py` checks it when the registry loads, and `open_familyoffice/interpreter.py` runs it. There is no `eval`, no expression in a string and no import. An unknown operator or field stops the load. **Every number in a rule is the name of a parameter**, such as `window: lookback` with `lookback: 252` under `parameters`.
+
+```yaml
+parameters:
+  lookback: 252
+  holdings: 2
+rule:
+  score:                       # read for each ticker
+    return: {of: {price: {}}, window: lookback}
+  when:                        # optional: hold a ticker only where this is true
+    lt: {a: {series: {dataset: fred, symbol: VIXCLS}}, b: {value: {name: calm}}}
+  sizing: {weights: equal, side: long, top: holdings}
+```
+
+The rule has three parts:
+
+- `score`: a node, read for each ticker.
+- `when`: an optional condition.
+- `sizing`: how the scores become shares.
+
+A node is a mapping with one operator:
+
+| Operator | Its fields | Its value |
+| --- | --- | --- |
+| `price` | none | the ticker's close |
+| `series` | `dataset`, `symbol`, `field` (by default `value`) | a series that the strategy's `datasets` name |
+| `value` | `name` | a parameter's value |
+| `return`, `mean`, `median`, `zscore`, `volatility` | `of`, `window` | over the child's last `window` bars. `return` is the change over the window, and `volatility` is the standard deviation of one-bar changes |
+| `lag` | `of`, `bars` | the child, `bars` bars back |
+| `ratio`, `difference` | `a`, `b` | a / b, or a − b |
+| `gt`, `lt`, `ge`, `le` | `a`, `b` | 1 when the comparison is true, else 0 |
+| `crosses_above`, `crosses_below` | `a`, `b` | 1 when a crosses b on the last bar |
+| `and`, `or` | `of`, a list | 1 or 0 |
+| `not` | `of` | 1 or 0 |
+| `rank`, `percentile` | `of` | the ticker's rank of the child across the strategy's tickers, from 1 for the lowest. The percentile is the rank over the count |
+
+`sizing` has these fields:
+
+| Field | What it is |
+| --- | --- |
+| `weights` | `equal`; `score`, the distance of the score from 0 (long) or from the mean (long-short); or `inverse_volatility`, 1/σ of one-bar changes over `window` |
+| `side` | `long`; or `long_short`, half the gross long and half short |
+| `top` | optional: hold the best `top` scores long, and with `long_short` the worst `top` short. Without it, `long_short` holds every ticker above the mean long and every one below it short |
+| `window` | the bars that `inverse_volatility` and `target_volatility` read |
+| `cap` | optional: a cap on each share, from 0 to 1. The rest stays in cash |
+| `gross` | optional: the gross exposure, from 0 to 1, by default 1 |
+| `target_volatility` | optional: an annual volatility. The interpreter scales the book down to it on its last `window` bars, and never up |
+
+The interpreter reads only the bars up to now. A ticker whose score or condition has no value yet, from too few bars or a division by 0, is not held. The shares' absolute values never sum to more than 1. The strategy rebalances once each `horizon`.
+
+**The trial's identity:** `spec.family(rule)` hashes the rule's normal form, with its parameters' names. `spec.trial(rule, parameters)` adds their values. So two specs that differ only in a value are two trials of one family (#7).
+
+**A new operator:** when the grammar can't say a rule, add the operator to the interpreter in its own PR, with tests of each new path. The loop may merge such a PR when every check passes. Don't write code for one strategy.
+
+**The exception:** a rule that no operator can say, such as a call to a language model, needs the maintainer's agreement. Such a strategy has no `rule`, and its code is `open_familyoffice/strategies/<id>.py`, with each `-` of its id as `_`.
 
 ## Portfolios
 
