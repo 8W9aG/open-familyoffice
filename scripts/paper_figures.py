@@ -18,6 +18,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import inference_figures as inference  # noqa: E402
+import purge_figures  # noqa: E402
 import sortino_figures  # noqa: E402
 import tax_figures  # noqa: E402
 from figure_motion import counter, reveal  # noqa: E402
@@ -325,6 +326,9 @@ FIGURES: dict[Path, Callable[[list[dict]], str]] = {
     inference.TRADING / "media" / "false-confirmations.svg": inference.false_confirmations,
     tax_figures.TAX / "media" / "keep-rates.svg": tax_figures.keep_rates,
     tax_figures.TAX / "media" / "rank-agreement.svg": tax_figures.rank_agreement,
+    purge_figures.PURGE / "media" / "splits.svg": purge_figures.splits,
+    purge_figures.PURGE / "media" / "embargo.svg": purge_figures.embargo,
+    purge_figures.PURGE / "media" / "folds.svg": purge_figures.folds,
 }
 
 
