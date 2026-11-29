@@ -27,6 +27,7 @@ from typing import Any
 
 from open_familyoffice import betas, cash, pointintime, quality
 from open_familyoffice.actions import basis, consistent
+from open_familyoffice.align import by_day
 from open_familyoffice.costs import CostModel
 from open_familyoffice.evaluation import Check, Estimate, Evaluation
 from open_familyoffice.fetchers import BACKFILL
@@ -126,6 +127,7 @@ def market(tickers: Mapping[str, Sequence[dict[str, Any]]], end: datetime,
         spreads[ticker] = lagged(monthly(shown))
         volumes[ticker] = {datetime.fromisoformat(b.time): b.values["Volume"]
                            for b in shown if "Volume" in b.values}  # fmt: skip
+    closes = by_day(closes)  # daily bars from different markets, by trading date (#846)
     times = sorted(set.intersection(*(set(c) for c in closes.values())))
     if len(times) < 2:
         raise ValueError(f"{len(times)} shared time(s): a run needs at least 2")
@@ -337,19 +339,6 @@ def strategy_policy(registry: Registry, strategy: Strategy, records: Records,
     return policy
 
 
-def _tax(run: Run, regime: str) -> float:
-    """The run's total tax over its tax years, with each year's losses carried to the next.
-
-    Args:
-        run: The run, with no short position.
-        regime: The regime's code (``tax.REGIMES``).
-
-    Returns:
-        The tax, in currency (:func:`tax.total_tax`).
-    """
-    return total_tax(regime, run.trades)
-
-
 @dataclass(frozen=True)
 class Settings:
     """How a strategy is evaluated.
@@ -450,7 +439,8 @@ def _excess(run: Run, benchmark: Run, settings: Settings) -> float:
     gap = statistics.fmean(map(operator.sub, run.returns, benchmark.returns))
     if run.short:
         return gap
-    extra = _tax(run, settings.regime) - _tax(benchmark, settings.regime)
+    # Each run's tax over its years, with each year's losses carried to the next.
+    extra = total_tax(settings.regime, run.trades) - total_tax(settings.regime, benchmark.trades)
     return gap - extra / settings.capital / len(run.returns)
 
 
