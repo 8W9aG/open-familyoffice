@@ -19,7 +19,7 @@ from collections.abc import Mapping
 from dataclasses import replace
 from datetime import datetime
 
-from open_familyoffice import cash
+from open_familyoffice import betas, cash
 from open_familyoffice.actions import basis
 from open_familyoffice.evaluation import Estimate, Evaluation
 from open_familyoffice.fetchers import BACKFILL
@@ -167,7 +167,8 @@ def evaluate_portfolio(registry: Registry, records: Records, portfolio: Portfoli
     alone = {s.id: simulate(m, strategy_policy(registry, s, records, targets_of[s.id], feed),
                             model, capital) for s in held}  # fmt: skip
     weights = {h.strategy: weight(portfolio, h) for h in portfolio.holdings}
-    extra = {**report(run, m, records, at, settings), **contributions(alone, weights, run)}
+    extra = {**report(run, m, records, at, settings), **contributions(alone, weights, run),
+             **betas.report(run, benchmarks[0], m.times, records, at)}  # fmt: skip
     base = benchmarks[0].returns
     series = tuple((run.times[i], run.returns[i], base[i]) for i in range(len(run.times)))
     return _report(replace(judge(case), series=series), run, registry, tickers, settings, extra)

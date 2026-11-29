@@ -316,6 +316,7 @@ The verdict is a gate: rejected, candidate or paper trade. It doesn't rank the s
   - The beta against one market for every strategy: the French market factor, `ff3.Mkt-RF` (#330). It makes the strategies' betas comparable.
   - The down-market and up-market betas of M6, against the market factor, with the kink at an excess return of 0. A strategy can have a beta near 0 overall and still fall with the market in a crash.
 - *Error:* a HAC error with the checklist's lags (M1).
+- *Code:* `open_familyoffice/betas.py` reports each beta with every evaluation and in the tearsheet. The down and up betas need 2 periods or more on each side of 0.
 - *In the selection:* a band on the pool's beta and downside beta, not a term in the score. A strategy may join only if the pool stays inside the band. The band's width is a decision for the maintainer. Until then, the betas are reported, not used.
 - *Warning:* a down-market beta far above the up-market beta, as M6 gives. The band itself has no value in the literature.
 - *Reviews:* [Mitchell & Pulvino](literature/merger-arbitrage-risk.md).

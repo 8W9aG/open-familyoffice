@@ -33,7 +33,9 @@ from open_familyoffice.metrics import (
 )
 
 MIN_RETURNS = 3  # the fewest returns a part needs for its numbers and charts
-RECORD_METRICS = ("dsr", "pbo", "excess after tax", "turnover", "costs")  # shown from a record
+# Shown from a record. The betas are #593's, part S3 of the pool score.
+RECORD_METRICS = ("dsr", "pbo", "excess after tax", "turnover", "costs", "beta, benchmark",
+                  "beta, market", "beta, market down", "beta, market up")  # fmt: skip
 
 
 @dataclass(frozen=True)
