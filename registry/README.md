@@ -86,6 +86,7 @@ A node is a mapping with one operator:
 | --- | --- | --- |
 | `price` | none | the ticker's close |
 | `series` | `dataset`, `symbol`, `field` (by default `value`) | a series that the strategy's `datasets` name |
+| `clock` | `zone`, an IANA time zone such as `America/New_York` | the time each of the ticker's bars starts, in hours of that zone: 14:30 is 14.5. With it, a rule acts on one bar of the day |
 | `value` | `name` | a parameter's value |
 | `return`, `mean`, `median`, `zscore`, `volatility` | `of`, `window` | over the child's last `window` bars. `return` is the change over the window, and `volatility` is the standard deviation of one-bar changes |
 | `lag` | `of`, `bars` | the child, `bars` bars back |
@@ -100,9 +101,9 @@ A node is a mapping with one operator:
 
 | Field | What it is |
 | --- | --- |
-| `weights` | `equal`; `score`, the distance of the score from 0 (long) or from the mean (long-short); or `inverse_volatility`, 1/σ of one-bar changes over `window` |
-| `side` | `long`; or `long_short`, half the gross long and half short |
-| `top` | optional: hold the best `top` scores long, and with `long_short` the worst `top` short. Without it, `long_short` holds every ticker above the mean long and every one below it short |
+| `weights` | `equal`; `score`, the distance of the score from 0 (long and sign) or from the mean (long-short); or `inverse_volatility`, 1/σ of one-bar changes over `window` |
+| `side` | One of three. `long` holds long only. `long_short` holds half the gross long and half short. `sign` holds each ticker long if its score is above 0 and short if below, so one ticker can be held either way. With `sign`, each side's share of the gross is its share of the tickers held |
+| `top` | optional: hold the best `top` scores long, and with `long_short` or `sign` the worst `top` short. Without it, `long_short` holds every ticker above the mean long and every one below it short |
 | `window` | the bars that `inverse_volatility` and `target_volatility` read |
 | `cap` | optional: a cap on each share, from 0 to 1. The rest stays in cash |
 | `gross` | optional: the gross exposure, from 0 to 1, by default 1 |

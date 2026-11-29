@@ -18,11 +18,13 @@ from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, field, replace
 from datetime import datetime
 from typing import Any, Protocol
+from zoneinfo import ZoneInfo
 
 from open_familyoffice.spec import PAIRS, WINDOWED, Parameters
 
 Node = Mapping[str, Any]
 CLOSE, VALUE = "Close", "value"  # the fields that price and series read by default
+INPUTS = ("price", "series", "clock")
 # Bars a year, by the longest gap between bars that each frequency has: hourly, daily, weekly
 # and monthly. A longer gap is quarterly.
 PER_YEAR = ((3 * 3600, 252 * 7), (5 * 86400, 252), (10 * 86400, 52), (45 * 86400, 12))
@@ -74,22 +76,42 @@ class Context:
         """An input's values, oldest first.
 
         Args:
-            op: "price" or "series".
+            op: "price", "series" or "clock".
             args: The input's fields.
 
         Returns:
-            The values of the bars that have the field.
+            The values of the bars that have the field. A clock reads the ticker's bars that
+            have a close, as ``price`` does, so the two line up bar for bar.
         """
-        if op == "price":
-            key: tuple[str, ...] = (self.ticker, CLOSE)
+        if op == "clock":
+            key: tuple[str, ...] = (self.ticker, CLOSE, args["zone"])
+        elif op == "price":
+            key = (self.ticker, CLOSE)
         else:
             key = (args["dataset"], args["symbol"], args.get("field", VALUE))
         if key not in self.cache:
-            bars = self.data.ticker(self.ticker) if op == "price" else next(
+            bars = self.data.ticker(self.ticker) if op != "series" else next(
                 (v for s, v in self.data.series.items()
                  if (s.dataset, s.symbol) == key[:2]), [])  # fmt: skip
-            self.cache[key] = [float(b.values[key[-1]]) for b in bars if key[-1] in b.values]
+            if op == "clock":
+                self.cache[key] = [_hours(b.time, args["zone"]) for b in bars if CLOSE in b.values]
+            else:
+                self.cache[key] = [float(b.values[key[-1]]) for b in bars if key[-1] in b.values]
         return self.cache[key]
+
+
+def _hours(time: str, zone: str) -> float:
+    """The time a bar starts, in hours of a zone.
+
+    Args:
+        time: The bar's time, ISO 8601 in UTC.
+        zone: The IANA zone, such as "America/New_York".
+
+    Returns:
+        The local time as hours after midnight: 14:30 is 14.5.
+    """
+    local = datetime.fromisoformat(time).astimezone(ZoneInfo(zone))
+    return local.hour + local.minute / 60
 
 
 def value(n: Node, ctx: Context, back: int = 0) -> float:
@@ -109,7 +131,7 @@ def value(n: Node, ctx: Context, back: int = 0) -> float:
     [(op, args)] = n.items()
     args = args or {}  # "price:" with no fields parses as None
     # An input reads its own bars. Every other node reads its children at an offset.
-    if op in ("price", "series"):
+    if op in INPUTS:
         xs = ctx.values(op, args)
         if back >= len(xs):
             raise Short
@@ -294,8 +316,12 @@ def size(scores: Mapping[str, float], ctx: Context, sizing: Mapping[str, Any]) -
     - ``long_short``: the top ``top`` long and the bottom ``top`` short, or every ticker
       above the scores' mean long and every one below it short. Each side gets half the
       gross.
+    - ``sign``: every ticker with a score above 0 long and every one below 0 short, or the
+      ``top`` highest and the ``top`` lowest of them. Each side's share of the gross is its
+      share of the tickers held, so equal weights give each ticker the same share. Unlike
+      ``long_short``, it can hold one ticker, whose score is its own mean (#821).
     - ``weights``: ``equal``, ``score`` or ``inverse_volatility``. ``score`` is the distance
-      of the score from 0 (long) or from the mean (long-short). A long ticker's score must
+      of the score from 0 (long and sign) or from the mean (long-short). A long ticker's score must
       be above 0. ``inverse_volatility`` is 1/σ of the ticker's one-bar changes over
       ``window``.
     - ``cap`` caps each share, and the rest stays in cash. ``target_volatility`` scales the
@@ -346,17 +372,24 @@ def _sides(scores: Mapping[str, float], side: str, top: int | None,
 
     Args:
         scores: Each held ticker's score.
-        side: "long" or "long_short".
+        side: "long", "long_short" or "sign".
         top: How many to hold on each side, or None for all.
         gross: The gross exposure.
 
     Returns:
-        Each side as its tickers and its budget, and the score that weighs 0: 0 for long, the
-        scores' mean for long-short.
+        Each side as its tickers and its budget, and the score that weighs 0: 0 for long and
+        sign, the scores' mean for long-short.
     """
     order = sorted(scores, key=lambda t: (-scores[t], t))
     if side == "long":
         return [(order[:top], gross)], 0.0
+    if side == "sign":
+        longs = [t for t in order if scores[t] > 0][:top]
+        shorts = [t for t in order if scores[t] < 0][::-1][:top]
+        held = len(longs) + len(shorts)
+        if not held:
+            return [], 0.0
+        return [(longs, gross * len(longs) / held), (shorts, -gross * len(shorts) / held)], 0.0
     centre = statistics.fmean(scores.values()) if scores else 0.0
     if top is None:
         longs = [t for t in order if scores[t] > centre]
@@ -374,7 +407,7 @@ def _basis(ticker: str, score: float, centre: float, ctx: Context,
     Args:
         ticker: The ticker.
         score: Its score.
-        centre: The score that weighs 0: 0 for long, the mean for long-short.
+        centre: The score that weighs 0: 0 for long and sign, the mean for long-short.
         ctx: The reading.
         sizing: The rule's sizing.
 

@@ -92,7 +92,7 @@ def rule(**sizing):
         ({"sizing": rule()["sizing"]}, "^rule: missing field score$"),
         ({**rule(), "entry": PRICE}, "^rule: unknown field entry$"),
         (rule(weights="hrp"), "^rule.sizing.weights: one of equal, score, inverse_volatility$"),
-        (rule(side="short"), "^rule.sizing.side: one of long, long_short$"),
+        (rule(side="short"), "^rule.sizing.side: one of long, long_short, sign$"),
         (rule(gross="two"), r"^rule.sizing.gross: two must be in \(0, 1\]$"),
         (rule(cap="two"), r"^rule.sizing.cap: two must be in \(0, 1\]$"),
         (rule(gross="zero"), r"^rule.sizing.gross: zero must be in \(0, 1\]$"),
@@ -113,6 +113,19 @@ def test_a_good_rule_passes_with_each_bound():
         gross="one", cap="half", top="one"
     )
     assert spec.check(rule(weights="inverse_volatility", window="w"), P)
+
+
+@pytest.mark.parametrize(
+    ("zone", "match"),
+    [("Mars/Olympus", "no time zone 'Mars/Olympus'"), ("", "no time zone ''"),
+     ("../etc", "no time zone '../etc'")],
+)  # fmt: skip
+def test_a_clock_needs_a_real_time_zone(zone, match):
+    with pytest.raises(spec.SpecError, match=f"^test.clock.zone: {match}$"):
+        spec.node({"clock": {"zone": zone}}, P, "test")
+    with pytest.raises(spec.SpecError, match="^test.clock: missing field zone$"):
+        spec.node({"clock": None}, P, "test")
+    spec.node({"clock": {"zone": "America/New_York"}}, P, "test")
 
 
 def test_a_rule_s_family_ignores_its_parameters_values_and_its_trial_doesn_t():
@@ -256,6 +269,25 @@ def test_long_short_holds_the_top_long_and_the_bottom_short():
     assert sized(scores, side="long_short") == {"A": 0.25, "B": 0.25, "D": -0.25, "E": -0.25}
 
 
+def test_sign_holds_each_ticker_by_the_sign_of_its_score():
+    assert sized({"A": 0.2}, side="sign") == {"A": 1.0}  # one ticker, which long_short can't
+    assert sized({"A": -0.2}, side="sign") == {"A": -1.0}
+    assert sized({"A": 0.0}, side="sign") == {}
+    assert sized({}, side="sign") == {}
+    scores = {"A": 3.0, "B": 1.0, "C": -2.0, "D": -1.0, "E": 0.0}
+    third, quarter = 1 / 3, 0.25
+    assert sized(scores, side="sign", gross="half") == pytest.approx(
+        {"A": quarter / 2, "B": quarter / 2, "C": -quarter / 2, "D": -quarter / 2}
+    )
+    assert sized({"A": 3.0, "B": 1.0, "C": -2.0}, side="sign") == pytest.approx(
+        {"A": third, "B": third, "C": -third}
+    )  # each ticker's share is the same
+    assert sized(scores, side="sign", top="one") == {"A": 0.5, "C": -0.5}  # the extremes
+    assert sized(scores, side="sign", weights="score") == pytest.approx(
+        {"A": 3 / 8 * 0.5 * 2, "B": 1 / 8 * 0.5 * 2, "C": -2 / 3 * 0.5, "D": -1 / 3 * 0.5}
+    )
+
+
 def test_inverse_volatility_weighs_each_ticker_by_one_over_its_volatility():
     calm, wild = [100.0, 101.0, 100.0, 101.0], [100.0, 102.0, 100.0, 102.0]
     shares = sized({"A": 1.0, "B": 1.0}, {"A": calm, "B": wild}, weights="inverse_volatility",
@@ -270,6 +302,12 @@ def test_inverse_volatility_weighs_each_ticker_by_one_over_its_volatility():
     short = sized({"A": 1.0, "B": 1.0}, {"A": calm, "B": [5.0]}, weights="inverse_volatility",
                   window="w")  # fmt: skip
     assert short == {"A": 1.0}  # too few bars: not held
+
+
+def test_a_ticker_with_too_few_bars_for_its_volatility_leaves_the_others_held():
+    prices = {"A": [100.0], "B": [100.0, 101.0, 100.0, 101.0]}  # A has no volatility yet
+    shares = sized({"A": 2.0, "B": 1.0}, prices, weights="inverse_volatility", window="w")
+    assert shares == {"B": 1.0}
 
 
 def test_the_cap_and_the_gross_leave_the_rest_in_cash():
@@ -307,6 +345,42 @@ def test_the_bars_a_year_follow_the_median_gap(step, want):
 
 
 # The rule end to end
+
+
+class Hourly:
+    """SPY's hourly bars at given UTC times, and one bar with no close."""
+
+    series: dict = {}  # noqa: RUF012 (a fake's empty feed)
+
+    def __init__(self, times, closes):
+        self.bars = [Bar(t, {"Close": c}) for t, c in zip(times, closes, strict=True)]
+
+    def ticker(self, ticker):
+        return [Bar("2024-01-02T15:00:00+00:00", {"Volume": 1.0}), *self.bars]
+
+
+def test_a_clock_reads_each_bar_s_start_in_its_zone_through_daylight_saving():
+    times = ["2024-01-02T14:30:00+00:00", "2024-01-02T19:30:00+00:00", "2024-07-01T13:30:00+00:00"]
+    ctx = Context(Hourly(times, [1.0, 2.0, 3.0]), ("SPY",), P, "SPY")
+    clock = {"clock": {"zone": "America/New_York"}}
+    assert [value(clock, ctx, back) for back in (2, 1, 0)] == [9.5, 14.5, 9.5]
+    assert value({"clock": {"zone": "UTC"}}, ctx) == 13.5
+    with pytest.raises(Short):
+        value(clock, ctx, 3)  # the bar with no close isn't read, as price skips it
+
+
+def test_a_rule_can_trade_only_the_bar_its_clock_names():
+    times = ["2024-01-02T20:30:00+00:00", "2024-01-03T14:30:00+00:00", "2024-01-03T19:30:00+00:00"]
+    parameters = {"one": 1, "start": 14.5, "end": 15}
+    clock = {"clock": {"zone": "America/New_York"}}
+    rule = {"score": {"return": {"of": {"lag": {"of": PRICE, "bars": "one"}}, "window": "one"}},
+            "when": {"and": {"of": [{"ge": {"a": clock, "b": {"value": {"name": "start"}}}},
+                                    {"lt": {"a": clock, "b": {"value": {"name": "end"}}}}]}},
+            "sizing": {"weights": "equal", "side": "sign"}}  # fmt: skip
+    spec.check(rule, parameters)
+    targets = interpret(rule, ("SPY",), parameters)
+    assert targets(Hourly(times, [100.0, 99.0, 105.0]), T0) == {"SPY": -1.0}  # 99 < 100: short
+    assert targets(Hourly(times[:2], [100.0, 101.0]), T0) == {}  # 09:30 isn't the bar
 
 
 MOMENTUM = {"score": {"return": {"of": PRICE, "window": "one"}},
