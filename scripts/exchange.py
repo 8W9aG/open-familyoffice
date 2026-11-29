@@ -39,7 +39,11 @@ STAGING = Path("exchange/.published")
 REPO = config().hf_dataset
 # The files that cite inputs: papers, analyses, scripts and the package.
 CITING = ("papers", "docs", "scripts", config().package, ".claude")
-NAME = re.compile(r"exchange/([A-Za-z0-9._-]+)")
+# A path that starts at exchange/. A word before it cites nothing, as in a URL's
+# "fileexchange/23271".
+NAME = re.compile(r"(?<![A-Za-z0-9_-])exchange/([A-Za-z0-9._-]+)")
+# The same for `git grep -E`, which has no lookbehind: the character before is matched too.
+GREP = r"(^|[^A-Za-z0-9_-])exchange/[A-Za-z0-9._-]+"
 # The project's part (scripts/repo_config.py, [tool.labinacan.exchange], #6631).
 PROJECT = exchange_config(Path(__file__).resolve().parents[1])
 # Names under exchange/ that are only outputs or working folders, never cited inputs. A
@@ -71,7 +75,7 @@ repository pins this dataset's revision and each file's SHA-256, and
 
 def cited() -> set[str]:
     """The names under ``exchange/`` that tracked papers, analyses and scripts read."""
-    out = subprocess.run(["git", "grep", "-ohE", NAME.pattern, "--", *CITING],
+    out = subprocess.run(["git", "grep", "-ohE", GREP, "--", *CITING],
                          capture_output=True, text=True, check=False).stdout  # fmt: skip
     names = {m.group(1).rstrip(".") for m in NAME.finditer(out)}
     return {n for n in names if _citable(n)}
