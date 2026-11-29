@@ -2,7 +2,7 @@
 
 **Citation.** Joseph Buchdahl. *Football-Data*, [football-data.co.uk](https://www.football-data.co.uk/), historical results and betting odds for football leagues, as CSV files. A data source, not a paper. Read on 2026-11-29, when the site said it was "Updated: 27/11/26". The site also links commercial betting services and bookmakers. It credits its sources. Results come from XScores, and match statistics from the BBC, Flashscore, ESPN and league sites. Odds come from Betbrain, Oddsportal and the bookmakers themselves.
 
-**Status.** **Planned.** No sports-betting dataset is registered yet. This is the usual free source, and it holds the closing odds that RQ6 (#33) needs. A dataset entry for it would follow the registry's form (#6).
+**Status.** **Used.** `registry/datasets/football-data.yaml` registers it (#726). `open_familyoffice/football.py` parses its season files into match rows, which `football.save` keeps in the store. It holds the closing odds that RQ6 (#33) needs.
 
 **Read.** Read on 2026-11-29 from the site's own pages, which I fetched myself:
 
