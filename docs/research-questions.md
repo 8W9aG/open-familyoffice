@@ -36,7 +36,7 @@ How long a paper trade must run, for each horizon, to confirm or reject a candid
 
 Does closing line value predict future betting profit, and in which markets? Issue #33.
 
-*So far:* no paper yet.
+*So far* (2026-11-29): [Does closing line value predict betting profit?](../papers/closing-line-value/README.md) tests it on 98,493 European football matches from 2012 to 2025. Bet by bet, realised return followed the return that Pinnacle's closing odds imply, with a slope of 1.02 (0.93 to 1.12). Profit needed about 300 times as many bets as closing line value for the same precision. Across kinds of betting rule, closing line value in one season ranked the next season's return with a correlation of 0.31. Past return gave 0.13. Within one kind of rule in one league, neither measure predicted the next season. #793 tests other markets and an exchange's close.
 
 ## 7. Evaluation after tax
 

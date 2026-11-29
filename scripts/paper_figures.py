@@ -17,6 +17,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
+import clv_figures  # noqa: E402
 import inference_figures as inference  # noqa: E402
 import purge_figures  # noqa: E402
 import sortino_figures  # noqa: E402
@@ -329,6 +330,8 @@ FIGURES: dict[Path, Callable[[list[dict]], str]] = {
     purge_figures.PURGE / "media" / "splits.svg": purge_figures.splits,
     purge_figures.PURGE / "media" / "embargo.svg": purge_figures.embargo,
     purge_figures.PURGE / "media" / "folds.svg": purge_figures.folds,
+    clv_figures.CLV / "media" / "calibration.svg": clv_figures.calibration,
+    clv_figures.CLV / "media" / "bettors.svg": clv_figures.bettors,
 }
 
 
