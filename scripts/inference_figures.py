@@ -203,19 +203,19 @@ def lengths(lines: list[dict]) -> str:
     return fig.render()
 
 
-def _length_marks(panel: Panel, cell: dict, x: float, cls: str) -> None:
+def _length_marks(panel: Panel, cell: dict, x: float, colour: str) -> None:
     """One cell of Figure 1: the fixed length's dash, and Wald's median and 90th percentile.
 
     Args:
         panel: The panel.
         cell: The cell's results.
         x: The cell's pixel position.
-        cls: The colour class of its Sharpe ratio.
+        colour: The colour class of its Sharpe ratio, such as "c1".
     """
     fixed = panel.y(cell["fixed_years"])
-    panel.figure.line(x - 8, fixed, x + 8, fixed, f"line s{cls}")
+    panel.figure.line(x - 8, fixed, x + 8, fixed, f"line s{colour}")
     whisker(panel, x, cell["wald_median_years"], cell["wald_p90_years"])
-    panel.figure.dot(x, panel.y(cell["wald_median_years"]), 4, f"f{cls}")
+    panel.figure.dot(x, panel.y(cell["wald_median_years"]), 4, f"f{colour}")
 
 
 def false_confirmations(lines: list[dict]) -> str:
