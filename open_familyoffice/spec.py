@@ -12,8 +12,10 @@ A rule has three parts:
 - ``when``: a condition, optional. A ticker is held only where it is true.
 - ``sizing``: how the scores become shares (:func:`interpreter.size`).
 
-A node is a mapping with one key, its operator. An input reads a series: ``price`` is the
-ticker's close, and ``series`` is one of the strategy's datasets. Each other node reads its
+A node is a mapping with one key, its operator. An input reads a series. ``price`` is the
+ticker's close, and ``series`` is one of the strategy's datasets. ``clock`` is the time each of
+the ticker's bars starts, in hours of a named zone (14:30 is 14.5). With ``clock``, a rule can
+act on one bar of the day (#821). Each other node reads its
 children at an offset of ``back`` bars, so ``lag`` and the crossings need no state.
 :func:`interpreter.interpret` gives the ``targets(data, now)`` function that the harness and
 the tick call. It reads only ``data``, which holds the bars up to ``now``, so no rule can look
@@ -32,6 +34,7 @@ import hashlib
 import json
 from collections.abc import Mapping
 from typing import Any
+from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 Parameters = Mapping[str, str | int | float | bool]
 
@@ -42,6 +45,7 @@ PAIRS = ("ratio", "difference", "gt", "lt", "ge", "le", "crosses_above", "crosse
 GRAMMAR: dict[str, dict[str, str]] = {
     "price": {},
     "series": {"dataset": "text", "symbol": "text", "field?": "text"},
+    "clock": {"zone": "text"},
     "value": {"name": "param"},
     "lag": {"of": "node", "bars": "param"},
     "not": {"of": "node"},
@@ -56,7 +60,7 @@ RULE = {"score": "node", "when?": "node", "sizing": "sizing"}
 SIZING = {"weights": "text", "side": "text", "window?": "param", "top?": "param",
           "cap?": "param", "gross?": "param", "target_volatility?": "param"}  # fmt: skip
 WEIGHTS = ("equal", "score", "inverse_volatility")
-SIDES = ("long", "long_short")
+SIDES = ("long", "long_short", "sign")
 
 
 class SpecError(ValueError):
@@ -123,6 +127,11 @@ def node(value: Any, parameters: Parameters, where: str) -> None:
     if op not in GRAMMAR:
         raise SpecError(f"{where}: unknown operator {op!r}")
     _fields({} if args is None else args, GRAMMAR[op], parameters, f"{where}.{op}")
+    if op == "clock":
+        try:
+            ZoneInfo(args["zone"])
+        except (ZoneInfoNotFoundError, ValueError):
+            raise SpecError(f"{where}.clock.zone: no time zone {args['zone']!r}") from None
 
 
 def check(rule: Any, parameters: Parameters) -> dict[str, Any]:
