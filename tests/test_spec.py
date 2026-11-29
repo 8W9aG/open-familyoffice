@@ -100,6 +100,11 @@ def rule(**sizing):
         (rule(top="zero"), "^rule.sizing.top: zero must be a whole number, at least 1$"),
         (rule(weights="inverse_volatility"), "need a window$"),
         (rule(target_volatility="half"), "need a window$"),
+        (rule(target_variance="half"), "need a window$"),
+        (
+            rule(target_variance="half", target_volatility="half", window="w"),
+            "^rule.sizing: target_volatility and target_variance can't both be set$",
+        ),
         (rule(window="w", spread="w"), "^rule.sizing: unknown field spread$"),
     ],
 )
@@ -455,3 +460,19 @@ def test_the_registry_loads_a_rule_and_refuses_a_bad_one(tmp_path):
                                   "status": "prelive", "tickers": ["SPY"]})  # fmt: skip
     assert plain.rule is None
     assert interpreter.CLOSE == "Close"
+
+
+def test_a_variance_target_scales_by_c_over_the_variance_never_up():
+    swing = [100.0 * (1.02 if i % 2 else 1.0) for i in range(30)]
+    params = {**P, "low": 0.0001, "high": 100.0, "days": 20}
+    assert sized({"A": 1.0}, {"A": swing}, params, target_variance="high", window="days") == {
+        "A": 1.0
+    }
+    low = sized({"A": 1.0}, {"A": swing}, params, target_variance="low", window="days")
+    changes = [swing[-1 - k] / swing[-2 - k] - 1 for k in range(20)]
+    want = 0.0001 / (statistics.stdev(changes) * math.sqrt(252)) ** 2
+    assert low == pytest.approx({"A": want})
+    short = sized({"A": 1.0}, {"A": swing[:5]}, params, target_variance="low", window="days")
+    assert short == {}
+    flat = sized({"A": 1.0}, {"A": [1.0] * 30}, params, target_variance="low", window="days")
+    assert flat == {"A": 1.0}
