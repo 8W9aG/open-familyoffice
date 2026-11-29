@@ -8,3 +8,5 @@ sources:
     symbol: AXP
   - dataset: sec-edgar
     symbol: "4962"
+  - dataset: sec-xbrl
+    symbol: "4962"

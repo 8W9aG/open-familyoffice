@@ -8,3 +8,5 @@ sources:
     symbol: GOOG
   - dataset: sec-edgar
     symbol: "1652044"
+  - dataset: sec-xbrl
+    symbol: "1652044"

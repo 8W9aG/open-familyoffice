@@ -8,3 +8,5 @@ sources:
     symbol: CMCSA
   - dataset: sec-edgar
     symbol: "1166691"
+  - dataset: sec-xbrl
+    symbol: "1166691"

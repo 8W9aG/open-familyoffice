@@ -8,3 +8,5 @@ sources:
     symbol: NEE
   - dataset: sec-edgar
     symbol: "753308"
+  - dataset: sec-xbrl
+    symbol: "753308"

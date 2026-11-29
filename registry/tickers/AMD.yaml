@@ -8,3 +8,5 @@ sources:
     symbol: AMD
   - dataset: sec-edgar
     symbol: "2488"
+  - dataset: sec-xbrl
+    symbol: "2488"

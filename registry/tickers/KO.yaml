@@ -8,3 +8,5 @@ sources:
     symbol: KO
   - dataset: sec-edgar
     symbol: "21344"
+  - dataset: sec-xbrl
+    symbol: "21344"

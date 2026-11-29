@@ -8,3 +8,5 @@ sources:
     symbol: USB
   - dataset: sec-edgar
     symbol: "36104"
+  - dataset: sec-xbrl
+    symbol: "36104"

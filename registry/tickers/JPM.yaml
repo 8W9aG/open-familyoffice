@@ -8,3 +8,5 @@ sources:
     symbol: JPM
   - dataset: sec-edgar
     symbol: "19617"
+  - dataset: sec-xbrl
+    symbol: "19617"

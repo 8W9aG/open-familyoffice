@@ -8,3 +8,5 @@ sources:
     symbol: GE
   - dataset: sec-edgar
     symbol: "40545"
+  - dataset: sec-xbrl
+    symbol: "40545"

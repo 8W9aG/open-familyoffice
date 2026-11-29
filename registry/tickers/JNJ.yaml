@@ -8,3 +8,5 @@ sources:
     symbol: JNJ
   - dataset: sec-edgar
     symbol: "200406"
+  - dataset: sec-xbrl
+    symbol: "200406"

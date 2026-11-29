@@ -8,3 +8,5 @@ sources:
     symbol: UPS
   - dataset: sec-edgar
     symbol: "1090727"
+  - dataset: sec-xbrl
+    symbol: "1090727"

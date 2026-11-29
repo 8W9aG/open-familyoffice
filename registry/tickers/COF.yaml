@@ -8,3 +8,5 @@ sources:
     symbol: COF
   - dataset: sec-edgar
     symbol: "927628"
+  - dataset: sec-xbrl
+    symbol: "927628"

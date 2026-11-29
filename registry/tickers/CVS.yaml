@@ -8,3 +8,5 @@ sources:
     symbol: CVS
   - dataset: sec-edgar
     symbol: "64803"
+  - dataset: sec-xbrl
+    symbol: "64803"

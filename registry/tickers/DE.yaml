@@ -8,3 +8,5 @@ sources:
     symbol: DE
   - dataset: sec-edgar
     symbol: "315189"
+  - dataset: sec-xbrl
+    symbol: "315189"

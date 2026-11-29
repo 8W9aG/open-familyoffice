@@ -8,3 +8,5 @@ sources:
     symbol: GEV
   - dataset: sec-edgar
     symbol: "1996810"
+  - dataset: sec-xbrl
+    symbol: "1996810"

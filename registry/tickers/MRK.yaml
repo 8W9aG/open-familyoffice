@@ -8,3 +8,5 @@ sources:
     symbol: MRK
   - dataset: sec-edgar
     symbol: "310158"
+  - dataset: sec-xbrl
+    symbol: "310158"

@@ -8,3 +8,5 @@ sources:
     symbol: DUK
   - dataset: sec-edgar
     symbol: "1326160"
+  - dataset: sec-xbrl
+    symbol: "1326160"

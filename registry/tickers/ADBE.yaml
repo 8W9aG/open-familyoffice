@@ -8,3 +8,5 @@ sources:
     symbol: ADBE
   - dataset: sec-edgar
     symbol: "796343"
+  - dataset: sec-xbrl
+    symbol: "796343"

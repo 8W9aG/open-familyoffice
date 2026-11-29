@@ -8,3 +8,5 @@ sources:
     symbol: WMT
   - dataset: sec-edgar
     symbol: "104169"
+  - dataset: sec-xbrl
+    symbol: "104169"

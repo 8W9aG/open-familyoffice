@@ -8,3 +8,5 @@ sources:
     symbol: TSLA
   - dataset: sec-edgar
     symbol: "1318605"
+  - dataset: sec-xbrl
+    symbol: "1318605"

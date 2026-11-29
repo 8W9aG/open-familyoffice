@@ -8,3 +8,5 @@ sources:
     symbol: LMT
   - dataset: sec-edgar
     symbol: "936468"
+  - dataset: sec-xbrl
+    symbol: "936468"

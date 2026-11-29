@@ -8,3 +8,5 @@ sources:
     symbol: COST
   - dataset: sec-edgar
     symbol: "909832"
+  - dataset: sec-xbrl
+    symbol: "909832"

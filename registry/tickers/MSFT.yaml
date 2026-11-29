@@ -8,3 +8,5 @@ sources:
     symbol: MSFT
   - dataset: sec-edgar
     symbol: "789019"
+  - dataset: sec-xbrl
+    symbol: "789019"

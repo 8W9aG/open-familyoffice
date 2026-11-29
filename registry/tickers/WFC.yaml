@@ -8,3 +8,5 @@ sources:
     symbol: WFC
   - dataset: sec-edgar
     symbol: "72971"
+  - dataset: sec-xbrl
+    symbol: "72971"

@@ -8,3 +8,5 @@ sources:
     symbol: DHR
   - dataset: sec-edgar
     symbol: "313616"
+  - dataset: sec-xbrl
+    symbol: "313616"

@@ -8,3 +8,5 @@ sources:
     symbol: SCHW
   - dataset: sec-edgar
     symbol: "316709"
+  - dataset: sec-xbrl
+    symbol: "316709"

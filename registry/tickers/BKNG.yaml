@@ -8,3 +8,5 @@ sources:
     symbol: BKNG
   - dataset: sec-edgar
     symbol: "1075531"
+  - dataset: sec-xbrl
+    symbol: "1075531"

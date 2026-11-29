@@ -8,3 +8,5 @@ sources:
     symbol: MO
   - dataset: sec-edgar
     symbol: "764180"
+  - dataset: sec-xbrl
+    symbol: "764180"

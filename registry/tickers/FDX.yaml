@@ -8,3 +8,5 @@ sources:
     symbol: FDX
   - dataset: sec-edgar
     symbol: "1048911"
+  - dataset: sec-xbrl
+    symbol: "1048911"

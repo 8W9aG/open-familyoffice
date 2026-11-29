@@ -8,3 +8,5 @@ sources:
     symbol: MDLZ
   - dataset: sec-edgar
     symbol: "1103982"
+  - dataset: sec-xbrl
+    symbol: "1103982"

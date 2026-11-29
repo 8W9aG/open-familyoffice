@@ -8,3 +8,5 @@ sources:
     symbol: CAT
   - dataset: sec-edgar
     symbol: "18230"
+  - dataset: sec-xbrl
+    symbol: "18230"

@@ -8,3 +8,5 @@ sources:
     symbol: SNDK
   - dataset: sec-edgar
     symbol: "2023554"
+  - dataset: sec-xbrl
+    symbol: "2023554"

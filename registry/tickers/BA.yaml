@@ -8,3 +8,5 @@ sources:
     symbol: BA
   - dataset: sec-edgar
     symbol: "12927"
+  - dataset: sec-xbrl
+    symbol: "12927"

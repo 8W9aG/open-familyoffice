@@ -8,3 +8,5 @@ sources:
     symbol: AMGN
   - dataset: sec-edgar
     symbol: "318154"
+  - dataset: sec-xbrl
+    symbol: "318154"

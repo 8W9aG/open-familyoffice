@@ -8,3 +8,5 @@ sources:
     symbol: ORCL
   - dataset: sec-edgar
     symbol: "1341439"
+  - dataset: sec-xbrl
+    symbol: "1341439"

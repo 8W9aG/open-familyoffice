@@ -8,3 +8,5 @@ sources:
     symbol: BLK
   - dataset: sec-edgar
     symbol: "2012383"
+  - dataset: sec-xbrl
+    symbol: "2012383"

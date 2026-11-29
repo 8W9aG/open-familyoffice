@@ -8,3 +8,5 @@ sources:
     symbol: QCOM
   - dataset: sec-edgar
     symbol: "804328"
+  - dataset: sec-xbrl
+    symbol: "804328"

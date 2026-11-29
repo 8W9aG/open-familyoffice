@@ -8,3 +8,5 @@ sources:
     symbol: PFE
   - dataset: sec-edgar
     symbol: "78003"
+  - dataset: sec-xbrl
+    symbol: "78003"
