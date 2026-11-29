@@ -1,0 +1,9 @@
+name: Weekdays to the next scheduled FOMC statement
+market: economic
+venue: Federal Reserve Board, FOMC calendars
+regulated: false
+currency: USD
+tradable: false
+sources:
+  - dataset: macro-calendar
+    symbol: fomc.ahead
