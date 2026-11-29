@@ -4,7 +4,7 @@ This is the checklist that the evaluator builds. Its parts are the metrics (#8),
 
 Every item gives what it measures, how to compute it, its error, the value that counts as a warning, and the reviews that support it. A warning value comes only from a review. Where no review gives one, the item says "none in the literature". Where the reviews disagree, the item says so, and [Where the literature disagrees](#where-the-literature-disagrees) lists them.
 
-The checklist has four parts. The items in parts 1 to 3 hold in every market. Part 4 says what each market adds or changes.
+The checklist has six parts. The items in parts 1 to 3 hold in every market. Part 4 says what each market adds or changes, and part 5 covers costs and tax. Part 6 ranks the strategies that pass, for the pool.
 
 ## 1. Metrics to track
 
@@ -283,6 +283,73 @@ The cost models and the tax regimes are code, so that every evaluation charges a
   - No government has guidance on prediction-market contracts. Each regime takes the reading that charges tax, and the result says so.
 - **Checked or extract.** Some official pages refuse automated reading. A model or a regime marked `extract` rests on search extracts of them. Check it in a browser before a verdict rests on it.
 
+## 6. Scoring strategies for the pool
+
+The verdict is a gate: rejected, candidate or paper trade. It doesn't rank the strategies that pass. This part ranks them, so that the best can join the pool (#591). The pool is the portfolio of strategies that trade together (`portfolios.py`, #299). The score depends on the pool, so each score names its pool and its date.
+
+**S1. Rank, don't gate.**
+
+- The score ranks only strategies that the verdict passed. It changes no part of the verdict, so `PROTOCOL_VERSION` stays at 2.
+- Any part that should become a gate, such as a cap on beta, is a decision for the maintainer (below).
+
+**S2. The score: the pool's achievable return (#596).**
+
+- *Measures:* how much a strategy raises the return that the pool can earn at a set risk and a set leverage. It covers the risk-return metric, the correlation with the pool and the use of capital in one number.
+- *Compute:*
+  - Fix two numbers before any run: the pool's risk target $\sigma^*$ and its cap on leverage $L$.
+  - Weight the pool's strategies by inverse volatility, on a trailing window, as `harness.inverse_volatility` does.
+  - Scale the pool by $k = \min(\sigma^*/\sigma_P,\ L/\hat c_P)$. Here $\sigma_P$ is the pool's volatility and $\hat c_P$ is its peak capital use (S5).
+  - The achievable return is $A(P) = k\,\mu_P$, with $\mu_P$ the pool's mean return over the bill rate. The strategy's score is $\Delta_s = A(P \cup \{s\}) - A(P)$.
+- *Why one number:* a weighted sum of four parts needs weights, and each set of weights is a trial (#7). This score has no weights, only $\sigma^*$ and $L$, which are set in advance.
+- *How to read it:*
+  - When risk binds, $A = \sigma^* \cdot SR_P$. A small weight of $s$ then raises the pool's Sharpe ratio only if $SR_s > \rho_{s,P}\,SR_P$, where $\rho_{s,P}$ is the correlation with the pool. That condition is our own derivation, from the derivative of $SR_P$ in the weight. So a strategy with a modest Sharpe ratio and a low correlation can rank above a better one that the pool already resembles.
+  - When capital binds, $A = L\,\mu_P/\hat c_P$. A strategy whose capital use peaks with the pool's then scores less.
+- *Why inverse volatility:* it uses no estimate of mean returns. Out of sample, the error in estimated inputs costs more than optimised weights gain.
+- *Warning:* $\Delta_s \le 0$, or a 5% bootstrap quantile at or below 0 (S6).
+- *Reviews:* [DeMiguel et al.](literature/optimal-versus-naive-diversification.md). No review gives the achievable return as a score. It is this checklist's own.
+
+**S3. Beta, and beta in falling markets (#593).**
+
+- *Measures:* how much of the strategy's return is the market's.
+- *Compute:*
+  - The beta against the strategy's own benchmark: the $\hat\beta$ that the verdict's alphas already estimate (`verdict.alphas`).
+  - The beta against one market for every strategy: the French market factor, `ff3.Mkt-RF` (#330). It makes the strategies' betas comparable.
+  - The down-market and up-market betas of M6, against the market factor, with the kink at an excess return of 0. A strategy can have a beta near 0 overall and still fall with the market in a crash.
+- *Error:* a HAC error with the checklist's lags (M1).
+- *In the selection:* a band on the pool's beta and downside beta, not a term in the score. A strategy may join only if the pool stays inside the band. The band's width is a decision for the maintainer. Until then, the betas are reported, not used.
+- *Warning:* a down-market beta far above the up-market beta, as M6 gives. The band itself has no value in the literature.
+- *Reviews:* [Mitchell & Pulvino](literature/merger-arbitrage-risk.md).
+
+**S4. Correlation with the pool in a crash (#594).**
+
+- *Measures:* whether the strategy falls when the pool falls. The score uses the covariance over all periods. So a strategy that is uncorrelated on average can score well, and still fall with the pool in crashes.
+- *Compute:*
+  - The correlation with the pool on the pool's worst 5% of periods.
+  - The correlation in each market condition (`stress.by_condition`).
+  - The change in the pool's CVaR at 5% (M10) when the strategy joins.
+- *Error:* the block bootstrap (S6).
+- *In the selection:* reported beside the score. It breaks ties (S6).
+- *Warning:* none in the literature.
+
+**S5. Capital use, and its overlap with the pool's (#595).**
+
+- *Measures:* how much capital the strategy needs, and whether it needs it when the pool does.
+- *Compute:*
+  - Capital use: each period's gross exposure $g_t = \sum_i |w_{i,t}|$, from the weights that the run held (`Run.held`). The harness records no margin, so gross exposure stands in for it.
+  - The pool's capital use is its strategies' weighted sum, and $\hat c_P$ is its peak.
+  - The overlap: $O_s = (\hat c_{P \cup \{s\}} - \hat c_P) / (w_s\,\hat g_s)$, with $\hat g_s$ the strategy's own peak. $O_s = 0$ means that its capital is used only when the pool's isn't. $O_s = 1$ means that the two peak together.
+  - The return on capital, `metrics.capital_efficiency`, with gross exposure as the margin.
+- *Error:* the block bootstrap (S6). #30 asks for a better inference on capital efficiency.
+- *Warning:* none in the literature.
+
+**S6. Errors, ties and the order of selection (#596).**
+
+- *The bootstrap:* draw the periods with the stationary block bootstrap (`bootstrap.stationary`), with the same periods for every strategy and the pool. That keeps their correlations. Recompute every part on each draw.
+- *Ties:* rank $s$ above $s'$ only if $\Delta_s > \Delta_{s'}$ in at least 95% of draws. Otherwise they tie. Between tied strategies, take the lower crash correlation (S4), then the lower downside beta (S3).
+- *Greedy selection:* add the best strategy, recompute the weights and the scores, and repeat. Stop when no score's 5% quantile is above 0. A choice of the whole pool at once tries every subset, which is a much larger search. A greedy pool depends on the pool it starts from, so the record names that pool.
+- *The ledger:* each strategy scored at each step is a trial of the pool, in its own family. The pool's own verdict counts them.
+- *Point-in-time:* each part uses only the out-of-sample returns that the verdict used, from the periods before the scoring date (`splits.py`).
+
 ## Where the literature disagrees
 
 - **Formula versions.** PSR, MinTRL and DSR each have a 2012 or 2014 version and a 2026 version. On the same inputs, DSR is 0.45 under one and 0.410 under the other. #8 must choose one and record it.
@@ -314,3 +381,7 @@ Still open:
 
 1. Which formula versions #8 uses for PSR, MinTRL and DSR.
 2. The default MAR for Sortino and threshold for Omega.
+3. **The pool's risk target and leverage cap**, $\sigma^*$ and $L$, which the pool score needs (S2).
+4. **The beta band:** how far the pool's beta and downside beta may move from 0 (S3). Until it is set, the betas are reported only.
+5. **Any part as a gate:** whether a cap on beta, or on crash correlation, should join the verdict, with a `PROTOCOL_VERSION` bump (S1).
+6. **The benchmark of a market-neutral strategy:** buy-and-hold, cash, or a benchmark scaled to its own beta (`literature/betting-against-beta.md`). The verdict now compares its return with buy-and-hold.
