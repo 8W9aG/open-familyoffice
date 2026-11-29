@@ -1,3 +1,2 @@
 # Works cited by a paper that have no review page yet: an identifier and its literature issue.
-10.1093/rfs/hhr027 #706
 10.2307/2283989 #707
