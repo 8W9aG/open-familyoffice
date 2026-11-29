@@ -1,0 +1,177 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 430" width="760" height="430" role="img">
+<title>Dot charts for five label horizons. For three learners, the leak of shuffled five-fold cross-validation, then of purged five-fold cross-validation with a purge and an embargo of one horizon.</title>
+<style>:root{--surface:#fcfcfb;--ink:#0b0b0b;--ink2:#52514e;--muted:#6b6a66;--neutral:#8a8985;--wash:#d9d8d2;--grid:#e8e7e2;--axis:#bdbcb5;--c1:#2a78d6;--c2:#eb6834;--c3:#1baf7a}@media (prefers-color-scheme: dark){:root{--surface:#1a1a19;--ink:#f0efec;--ink2:#c3c2b7;--muted:#a3a299;--neutral:#8f8e86;--wash:#3f3f3b;--grid:#2c2c2a;--axis:#55554f;--c1:#3987e5;--c2:#d95926;--c3:#199e70}}
+.bg{fill:var(--surface)}
+text{font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;fill:var(--ink2);font-size:12px}
+.title{fill:var(--ink);font-size:17px;font-weight:600}
+.sub{font-size:13px}
+.head{fill:var(--ink);font-size:13px;font-weight:600}
+.ink{fill:var(--ink)}
+.small{fill:var(--muted);font-size:11px}
+.grid{stroke:var(--grid);stroke-width:1}
+.axis{stroke:var(--axis);stroke-width:1}
+.dip{stroke:var(--neutral);stroke-width:1}
+.curve{fill:none;stroke:var(--ink);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.line{fill:none;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.range{stroke-width:2;stroke-linecap:round}
+.ring{stroke:var(--surface);stroke-width:2}
+.open{fill:var(--surface);stroke-width:2}
+.soft{opacity:.25}
+.ridge path{vector-effect:non-scaling-stroke}
+@media (prefers-reduced-motion: reduce){*{animation:none!important}}
+.bg2{fill:var(--surface)}
+.mesh{fill:none;stroke:var(--surface);stroke-width:.7;stroke-opacity:.8}
+.contour{stroke:var(--ink);stroke-width:2;stroke-linecap:round}
+.dipfloor{stroke:var(--ink);stroke-width:1.4;stroke-opacity:.75}
+.fc1{fill:var(--c1)}.fc2{fill:var(--c2)}.fc3{fill:var(--c3)}
+.fneutral{fill:var(--neutral)}.fwash{fill:var(--wash)}
+.sc1{stroke:var(--c1)}.sc2{stroke:var(--c2)}.sc3{stroke:var(--c3)}
+.sneutral{stroke:var(--neutral)}.swash{stroke:var(--wash)}
+@keyframes after{0%{opacity:0}45.0%{opacity:1}100%{opacity:1}}.after{animation:after 8s step-end infinite;opacity:1}@keyframes n0{0%{opacity:0}0.0%{opacity:1}45.0%{opacity:0}100%{opacity:0}}.n0{animation:n0 8s step-end infinite;opacity:0}@keyframes n1{0%{opacity:0}45.0%{opacity:1}100%{opacity:1}}.n1{animation:n1 8s step-end infinite;opacity:1}</style>
+<rect class="bg" width="760" height="430" rx="10"/>
+<text x="20.0" y="30.0" class="title">Shuffled folds overstate the score by up to 0.80 IC; purged folds do not</text>
+<text x="20.0" y="50.0" class="sub">Cross-validated rank IC minus the forward test&#x27;s, 200 replicates, 95% intervals.</text>
+<text x="20.0" y="68.0" class="sub">Hollow: shuffled k-fold. Filled: purged k-fold, purge and embargo of one horizon</text>
+<path class="grid" d="M60.0 318.8L180.8 318.8"/>
+<text x="53.0" y="322.8" class="small" text-anchor="end">0.0</text>
+<path class="grid" d="M60.0 272.5L180.8 272.5"/>
+<text x="53.0" y="276.5" class="small" text-anchor="end">0.2</text>
+<path class="grid" d="M60.0 226.2L180.8 226.2"/>
+<text x="53.0" y="230.2" class="small" text-anchor="end">0.4</text>
+<path class="grid" d="M60.0 179.9L180.8 179.9"/>
+<text x="53.0" y="183.9" class="small" text-anchor="end">0.6</text>
+<path class="grid" d="M60.0 133.6L180.8 133.6"/>
+<text x="53.0" y="137.6" class="small" text-anchor="end">0.8</text>
+<path class="dip" d="M60.0 318.8L180.8 318.8"/>
+<text x="60.0" y="114.0" class="head">quarterly, h = 63</text>
+<path class="line sc1" d="M75.1 259.9L75.1 247.2"/>
+<circle class="open sc1" cx="75.1" cy="253.6" r="3.5"/>
+<g class="after">
+<path class="line sc1" d="M90.2 318.8L90.2 302.8"/>
+<circle class="fc1" cx="90.2" cy="310.8" r="4"/>
+</g>
+<path class="line sc2" d="M112.8 138.3L112.8 130.7"/>
+<circle class="open sc2" cx="112.8" cy="134.5" r="3.5"/>
+<g class="after">
+<path class="line sc2" d="M127.9 317.4L127.9 305.9"/>
+<circle class="fc2" cx="127.9" cy="311.6" r="4"/>
+</g>
+<path class="line sc3" d="M150.6 186.9L150.6 177.7"/>
+<circle class="open sc3" cx="150.6" cy="182.3" r="3.5"/>
+<g class="after">
+<path class="line sc3" d="M165.7 326.5L165.7 315.2"/>
+<circle class="fc3" cx="165.7" cy="320.8" r="4"/>
+</g>
+<path class="grid" d="M198.8 318.8L319.6 318.8"/>
+<path class="grid" d="M198.8 272.5L319.6 272.5"/>
+<path class="grid" d="M198.8 226.2L319.6 226.2"/>
+<path class="grid" d="M198.8 179.9L319.6 179.9"/>
+<path class="grid" d="M198.8 133.6L319.6 133.6"/>
+<path class="dip" d="M198.8 318.8L319.6 318.8"/>
+<text x="198.8" y="114.0" class="head">monthly, h = 21</text>
+<path class="line sc1" d="M213.9 275.4L213.9 268.0"/>
+<circle class="open sc1" cx="213.9" cy="271.7" r="3.5"/>
+<g class="after">
+<path class="line sc1" d="M229.0 317.0L229.0 306.8"/>
+<circle class="fc1" cx="229.0" cy="311.9" r="4"/>
+</g>
+<path class="line sc2" d="M251.7 163.3L251.7 157.9"/>
+<circle class="open sc2" cx="251.7" cy="160.6" r="3.5"/>
+<g class="after">
+<path class="line sc2" d="M266.8 316.4L266.8 308.1"/>
+<circle class="fc2" cx="266.8" cy="312.3" r="4"/>
+</g>
+<path class="line sc3" d="M289.4 208.7L289.4 202.4"/>
+<circle class="open sc3" cx="289.4" cy="205.5" r="3.5"/>
+<g class="after">
+<path class="line sc3" d="M304.5 322.8L304.5 315.5"/>
+<circle class="fc3" cx="304.5" cy="319.2" r="4"/>
+</g>
+<path class="grid" d="M337.6 318.8L458.4 318.8"/>
+<path class="grid" d="M337.6 272.5L458.4 272.5"/>
+<path class="grid" d="M337.6 226.2L458.4 226.2"/>
+<path class="grid" d="M337.6 179.9L458.4 179.9"/>
+<path class="grid" d="M337.6 133.6L458.4 133.6"/>
+<path class="dip" d="M337.6 318.8L458.4 318.8"/>
+<text x="337.6" y="114.0" class="head">weekly, h = 5</text>
+<path class="line sc1" d="M352.7 300.6L352.7 296.8"/>
+<circle class="open sc1" cx="352.7" cy="298.7" r="3.5"/>
+<g class="after">
+<path class="line sc1" d="M367.8 319.1L367.8 313.9"/>
+<circle class="fc1" cx="367.8" cy="316.5" r="4"/>
+</g>
+<path class="line sc2" d="M390.5 235.1L390.5 231.7"/>
+<circle class="open sc2" cx="390.5" cy="233.4" r="3.5"/>
+<g class="after">
+<path class="line sc2" d="M405.6 319.1L405.6 315.3"/>
+<circle class="fc2" cx="405.6" cy="317.2" r="4"/>
+</g>
+<path class="line sc3" d="M428.2 257.5L428.2 253.5"/>
+<circle class="open sc3" cx="428.2" cy="255.5" r="3.5"/>
+<g class="after">
+<path class="line sc3" d="M443.3 321.2L443.3 317.3"/>
+<circle class="fc3" cx="443.3" cy="319.2" r="4"/>
+</g>
+<path class="grid" d="M476.4 318.8L597.2 318.8"/>
+<path class="grid" d="M476.4 272.5L597.2 272.5"/>
+<path class="grid" d="M476.4 226.2L597.2 226.2"/>
+<path class="grid" d="M476.4 179.9L597.2 179.9"/>
+<path class="grid" d="M476.4 133.6L597.2 133.6"/>
+<path class="dip" d="M476.4 318.8L597.2 318.8"/>
+<text x="476.4" y="114.0" class="head">daily, h = 1</text>
+<path class="line sc1" d="M491.5 317.4L491.5 315.0"/>
+<circle class="open sc1" cx="491.5" cy="316.2" r="3.5"/>
+<g class="after">
+<path class="line sc1" d="M506.6 317.7L506.6 315.5"/>
+<circle class="fc1" cx="506.6" cy="316.6" r="4"/>
+</g>
+<path class="line sc2" d="M529.2 318.4L529.2 316.3"/>
+<circle class="open sc2" cx="529.2" cy="317.4" r="3.5"/>
+<g class="after">
+<path class="line sc2" d="M544.4 319.3L544.4 317.3"/>
+<circle class="fc2" cx="544.4" cy="318.3" r="4"/>
+</g>
+<path class="line sc3" d="M567.0 319.0L567.0 316.7"/>
+<circle class="open sc3" cx="567.0" cy="317.8" r="3.5"/>
+<g class="after">
+<path class="line sc3" d="M582.1 320.0L582.1 318.1"/>
+<circle class="fc3" cx="582.1" cy="319.1" r="4"/>
+</g>
+<path class="grid" d="M615.2 318.8L736.0 318.8"/>
+<path class="grid" d="M615.2 272.5L736.0 272.5"/>
+<path class="grid" d="M615.2 226.2L736.0 226.2"/>
+<path class="grid" d="M615.2 179.9L736.0 179.9"/>
+<path class="grid" d="M615.2 133.6L736.0 133.6"/>
+<path class="dip" d="M615.2 318.8L736.0 318.8"/>
+<text x="615.2" y="114.0" class="head">hourly, h = 1</text>
+<path class="line sc1" d="M630.3 316.8L630.3 315.0"/>
+<circle class="open sc1" cx="630.3" cy="315.9" r="3.5"/>
+<g class="after">
+<path class="line sc1" d="M645.4 319.1L645.4 317.1"/>
+<circle class="fc1" cx="645.4" cy="318.1" r="4"/>
+</g>
+<path class="line sc2" d="M668.1 315.4L668.1 313.9"/>
+<circle class="open sc2" cx="668.1" cy="314.7" r="3.5"/>
+<g class="after">
+<path class="line sc2" d="M683.2 318.5L683.2 317.1"/>
+<circle class="fc2" cx="683.2" cy="317.8" r="4"/>
+</g>
+<path class="line sc3" d="M705.8 318.8L705.8 317.3"/>
+<circle class="open sc3" cx="705.8" cy="318.0" r="3.5"/>
+<g class="after">
+<path class="line sc3" d="M720.9 319.6L720.9 318.3"/>
+<circle class="fc3" cx="720.9" cy="319.0" r="4"/>
+</g>
+<g class="n0">
+<text x="60.0" y="364.0" class="head">shuffled k-fold</text>
+</g>
+<g class="n1">
+<text x="60.0" y="364.0" class="head">purged k-fold</text>
+</g>
+<circle class="fc1" cx="25.0" cy="388.0" r="5"/>
+<text x="35.0" y="392.0">ridge</text>
+<circle class="fc2" cx="84.0" cy="388.0" r="5"/>
+<text x="94.0" y="392.0">nearest neighbours</text>
+<circle class="fc3" cx="228.8" cy="388.0" r="5"/>
+<text x="238.8" y="392.0">time only</text>
+</svg>

@@ -2,6 +2,7 @@
 
 Each folder holds one paper. `README.md` is the paper and `results.jsonl` is its recorded output. The site's Research section publishes the papers listed here, newest first, by the date before each one: the day it was first published. The `write-paper` skill describes how to write one.
 
+- 2026-11-29: [How Long Should a Purge and an Embargo Be? Cross-Validation Leakage From Quarterly to Hourly Labels](purge-embargo/README.md)
 - 2026-11-29: [Inference for the Sortino Ratio: Intervals, Downside Counts, Differences and Deflation](sortino-inference/README.md)
 - 2026-11-29: [Does Tax Change Which Strategy Is Best?](after-tax-ranking/README.md)
 - 2026-11-29: [How Long Must a Paper Trade Run?](paper-trading-length/README.md)
