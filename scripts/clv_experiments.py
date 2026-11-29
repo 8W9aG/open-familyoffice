@@ -72,6 +72,14 @@ def shin(odds: list[float]) -> list[float]:
     total = sum(pi)
 
     def probs(z: float) -> list[float]:
+        """The probabilities for one insider share.
+
+        Args:
+            z: The insider share.
+
+        Returns:
+            The probabilities, which sum to 1 only at the right z.
+        """
         return [(math.sqrt(z**2 + 4 * (1 - z) * q**2 / total) - z) / (2 * (1 - z)) for q in pi]
 
     low, high = 0.0, 0.99
@@ -213,6 +221,31 @@ def slope(table: dict[str, np.ndarray], mask: np.ndarray, rng: np.random.Generat
                          for v in np.quantile(fits_a[:, 1], [0.025, 0.975])]}  # fmt: skip
 
 
+def _value_rule(m: float) -> callable:
+    """The value rule with margin ``m``.
+
+    Args:
+        m: The margin by which the best price must beat Pinnacle's fair price.
+
+    Returns:
+        The rule.
+    """
+    return lambda bs: [b for b in bs if b["source"] == "best" and b["q_pre"]
+                       and b["odds"] * b["q_pre"] > 1 + m]  # fmt: skip
+
+
+def _b365_rule(test: callable) -> callable:
+    """A rule that takes Bet365's price on the outcomes that pass ``test``.
+
+    Args:
+        test: Whether a bet is one the rule backs.
+
+    Returns:
+        The rule.
+    """
+    return lambda bs: [b for b in bs if b["source"] == "B365" and b["ps_pre"] and test(b)]
+
+
 def rules(rng: np.random.Generator) -> dict[str, callable]:
     """The betting rules: each takes a match's bets and returns the ones it places.
 
@@ -226,22 +259,22 @@ def rules(rng: np.random.Generator) -> dict[str, callable]:
     Returns:
         Each rule by its name.
     """
-
-    def value(m: float) -> callable:
-        return lambda bs: [b for b in bs if b["source"] == "best" and b["q_pre"]
-                           and b["odds"] * b["q_pre"] > 1 + m]  # fmt: skip
-
-    def b365(test: callable) -> callable:
-        return lambda bs: [b for b in bs if b["source"] == "B365" and b["ps_pre"] and test(b)]
-
-    out = {f"value_{m:.2f}": value(m) for m in (0.0, 0.02, 0.05, 0.10)}
-    out |= {"favourite_b365": b365(lambda b: b["ps_pre"] < 1.6),
-            "longshot_b365": b365(lambda b: b["ps_pre"] > 5),
-            "home_b365": b365(lambda b: b["outcome"] == "H"),
-            "draw_b365": b365(lambda b: b["outcome"] == "D"),
-            "away_b365": b365(lambda b: b["outcome"] == "A")}  # fmt: skip
+    out = {f"value_{m:.2f}": _value_rule(m) for m in (0.0, 0.02, 0.05, 0.10)}
+    out |= {"favourite_b365": _b365_rule(lambda b: b["ps_pre"] < 1.6),
+            "longshot_b365": _b365_rule(lambda b: b["ps_pre"] > 5),
+            "home_b365": _b365_rule(lambda b: b["outcome"] == "H"),
+            "draw_b365": _b365_rule(lambda b: b["outcome"] == "D"),
+            "away_b365": _b365_rule(lambda b: b["outcome"] == "A")}  # fmt: skip
 
     def random_bettor(bs: list[dict]) -> list[dict]:
+        """A tenth of Bet365's prices, at random.
+
+        Args:
+            bs: A match's bets.
+
+        Returns:
+            The bets placed.
+        """
         return [b for b in bs if b["source"] == "B365" and rng.random() < 0.1]
 
     out |= {f"random_{k:02d}": random_bettor for k in range(RANDOM_BETTORS)}
@@ -327,6 +360,14 @@ def persistence(
              len(leagues))]) for _ in range(BOOTSTRAP)]  # fmt: skip
 
     def ci(a: np.ndarray) -> list[float]:
+        """A 95% interval for the rank correlation of ``a`` with next season's return.
+
+        Args:
+            a: This season's measure, one value per pair.
+
+        Returns:
+            The low and high ends.
+        """
         return [round(float(np.quantile([_spearman(a[i], ahead[i]) for i in boots], q)), 3)
                 for q in (0.025, 0.975)]  # fmt: skip
 
