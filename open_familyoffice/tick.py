@@ -167,7 +167,7 @@ def act_strategy(registry: Registry, store: Store, s: Strategy, now: datetime,
     """
     if not due(store.last_action("strategies", s.id), s.horizon, now):
         return "not due"
-    targets_of = implementation(s.id)
+    targets_of = code.targets_for(s, implementation)
     if targets_of is None:
         return "no code"
     sources = [*(registry.tickers[t].sources[0] for t in s.tickers), *s.datasets]

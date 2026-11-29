@@ -1,0 +1,17 @@
+name: ETF momentum
+description: "The example of a strategy written as a rule alone (#612). Each month it holds the two of five ETFs with the highest return over the last 252 trading days, in equal shares. It is twelve-month momentum, as in Gray & Vogel (#122) and Asness, Moskowitz & Pedersen (#397), without the skipped month. It is prelive: it has no verdict, and it trades nothing."
+horizon: monthly
+status: prelive
+tickers: [SPY, QQQ, IWM, EEM, TLT]
+parameters:
+  lookback: 252
+  holdings: 2
+rule:
+  score:
+    return:
+      of: {price: {}}
+      window: lookback
+  sizing:
+    weights: equal
+    side: long
+    top: holdings

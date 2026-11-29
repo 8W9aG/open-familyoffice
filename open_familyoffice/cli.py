@@ -78,15 +78,15 @@ def evaluate_command(strategy: str, root: Path, venue: str, regime: str,
     from open_familyoffice.costs import VENUES
     from open_familyoffice.harness import Settings, evaluate
     from open_familyoffice.store import Store
-    from open_familyoffice.strategies import implementation
+    from open_familyoffice.strategies import targets_for
 
     registry = units.load(registry_root) if registry_root else units.load()
     unit = registry.strategies.get(strategy)
     if unit is None:
         raise click.ClickException(f"no strategy {strategy!r} in the registry")
-    code = implementation(strategy)
+    code = targets_for(unit)
     if code is None:
-        raise click.ClickException(f"{strategy} has no code in open_familyoffice/strategies")
+        raise click.ClickException(f"{strategy} has no rule, and no code in strategies/")
     store = Store(root)
     sources = [*(registry.tickers[t].sources[0] for t in unit.tickers), *unit.datasets, RISK_FREE]
     records = {source: store.records(source) for source in sources}
@@ -129,19 +129,17 @@ def evaluate_portfolio_command(portfolio: str, root: Path, venue: str, regime: s
     from open_familyoffice.harness import Settings
     from open_familyoffice.portfolios import evaluate_portfolio
     from open_familyoffice.store import Store
-    from open_familyoffice.strategies import implementation
+    from open_familyoffice.strategies import targets_for
 
     registry = units.load(registry_root) if registry_root else units.load()
     unit = registry.portfolios.get(portfolio)
     if unit is None:
         raise click.ClickException(f"no portfolio {portfolio!r} in the registry")
     held = [registry.strategies[h.strategy] for h in unit.holdings]
-    codes = {s.id: implementation(s.id) for s in held}
+    codes = {s.id: targets_for(s) for s in held}
     missing = sorted(sid for sid, code in codes.items() if code is None)
     if missing:
-        raise click.ClickException(
-            f"no code in open_familyoffice/strategies for {', '.join(missing)}"
-        )
+        raise click.ClickException(f"no rule, and no code in strategies/, for {', '.join(missing)}")
     store = Store(root)
     sources = {src for s in held for src in (*(registry.tickers[t].sources[0] for t in s.tickers),
                                              *s.datasets)} | {RISK_FREE}  # fmt: skip

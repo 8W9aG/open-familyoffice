@@ -1,7 +1,14 @@
-"""The code of each strategy, and the check of what it returns.
+"""What each strategy does, and the check of what it returns.
 
-A strategy ``<id>`` in the registry has its code in ``open_familyoffice/strategies/<id>.py``,
-with each ``-`` of the id as ``_``. The module has one function:
+A strategy says what it does in its YAML's ``rule``, which :mod:`open_familyoffice.spec`
+checks and :mod:`open_familyoffice.interpreter` runs (#612). :func:`targets_for` gives the
+function. No strategy needs code of its own: when the grammar can't say a rule, add an
+operator to the interpreter, with tests.
+
+**The one exception** is a rule that no operator can say, such as a call to a language
+model. It needs the maintainer's agreement. Such a strategy ``<id>`` has no ``rule``, and its
+code is in ``open_familyoffice/strategies/<id>.py``, with each ``-`` of the id as ``_``.
+The module has one function:
 
     def targets(data: Data, now: datetime) -> dict[str, float]
 
@@ -20,6 +27,7 @@ from dataclasses import dataclass
 from datetime import datetime
 from typing import cast
 
+from open_familyoffice.interpreter import interpret
 from open_familyoffice.store import Bar
 from open_familyoffice.units import Registry, Source, Strategy
 
@@ -66,6 +74,23 @@ def implementation(strategy: str) -> Targets | None:
             return None
         raise
     return cast(Targets, module.targets)  # pragma: no mutate, equivalent: cast only types
+
+
+def targets_for(
+    strategy: Strategy, find: Callable[[str], Targets | None] | None = None
+) -> Targets | None:
+    """A strategy's ``targets`` function: its rule's, or else its module's.
+
+    Args:
+        strategy: The strategy.
+        find: Finds a strategy's module by its id. The default is :func:`implementation`.
+
+    Returns:
+        The function, or None when the strategy has neither a rule nor code.
+    """
+    if strategy.rule is not None:
+        return cast(Targets, interpret(strategy.rule, strategy.tickers, strategy.parameters))
+    return (find or implementation)(strategy.id)
 
 
 def checked(strategy: Strategy, targets: dict[str, float]) -> dict[str, float]:
