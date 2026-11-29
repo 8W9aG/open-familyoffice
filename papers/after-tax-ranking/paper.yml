@@ -1,0 +1,13 @@
+type: article
+title: Does Tax Change Which Strategy Is Best?
+authors:
+- name: Will Sackfield
+- name: Open Family Office
+date-released: '2026-11-29'
+version: '1.0'
+url: https://open-familyoffice.com/research/after-tax-ranking/index.html
+repository-code: https://github.com/8W9aG/open-familyoffice
+identifiers:
+- type: other
+  value: sha256:69fb19f032fb52a7726e659d7a36592c2c81047357389aad1076a6dd4ef49738
+  description: SHA-256 of the published text above its addenda, and of its results files
