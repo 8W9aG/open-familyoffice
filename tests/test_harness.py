@@ -21,7 +21,6 @@ from open_familyoffice.harness import (
     Settings,
     _excess,
     _period,
-    _tax,
     benchmark_runs,
     buy_and_hold,
     evaluate,
@@ -34,7 +33,7 @@ from open_familyoffice.matching import Trade
 from open_familyoffice.oracle import Oracle
 from open_familyoffice.store import Bar, Store
 from open_familyoffice.strategies import StrategyError
-from open_familyoffice.tax import after_tax
+from open_familyoffice.tax import after_tax, total_tax
 from open_familyoffice.units import Dataset, Registry, Source, Strategy, Ticker
 
 T0 = datetime(2020, 1, 1, 21, tzinfo=UTC)
@@ -268,11 +267,11 @@ def test_the_excess_after_tax_charges_the_extra_tax():
         False,
     )
     bench = Run(("a", "b"), (0.0, 0.0), 0.0, 0.0, (), False)
-    tax = _tax(run, "uk")
+    tax = total_tax("uk", run.trades)
     taxed = Run(("a", "b"), (0.0, 0.0), 0.0, 0.0, run.trades[:1] + (
         Trade("A", date(2021, 6, 1), -100, 200.0),), False)  # fmt: skip
     both = _excess(run, taxed, Settings(FREE, capital=10_000.0))
-    assert both == pytest.approx(0.01 - (tax - _tax(taxed, "uk")) / 10_000.0 / 2)
+    assert both == pytest.approx(0.01 - (tax - total_tax("uk", taxed.trades)) / 10_000.0 / 2)
     assert tax > 0  # a gain of 20,000, above the UK's annual exempt amount
     excess = _excess(run, bench, Settings(FREE, capital=10_000.0))
     assert excess == pytest.approx(0.01 - tax / 10_000.0 / 2)
@@ -291,7 +290,8 @@ def test_tax_carries_a_year_s_loss_to_the_next():
     )
     run = Run(("a",), (0.0,), 0.0, 0.0, trades, False)
     # A loss of 500 in 2020/21 offsets 500 of the 600 gain in 2022/23.
-    assert _tax(run, "us") < _tax(Run(("a",), (0.0,), 0.0, 0.0, trades[2:], False), "us")
+    later = Run(("a",), (0.0,), 0.0, 0.0, trades[2:], False)
+    assert total_tax("us", run.trades) < total_tax("us", later.trades)
 
 
 # The command
@@ -588,7 +588,7 @@ def test_tax_adds_each_tax_year_once_in_order():
     run = Run(("a",), (0.0,), 0.0, 0.0, trades, False)
     first = after_tax("uk", trades, [], date(2021, 5, 1))
     second = after_tax("uk", trades, [], date(2022, 6, 1), carried=first.carried)
-    assert _tax(run, "uk") == pytest.approx(first.tax + second.tax)
+    assert total_tax("uk", run.trades) == pytest.approx(first.tax + second.tax)
     assert first.tax > 0 and second.tax > 0
 
 
