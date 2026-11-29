@@ -148,6 +148,7 @@ The statuses:
 | [Event Studies in Economics and Finance](event-studies.md) (MacKinlay, 1997) | planned | The standard method for abnormal returns around an event, their tests, and the number of events needed to detect an effect. #8, #11 and #87 use it for event-driven strategies. |
 | [Characteristics of Risk and Return in Risk Arbitrage](merger-arbitrage-risk.md) (Mitchell & Pulvino, 2001) | planned | Merger arbitrage loses in market crashes, like a short index put. After costs and position limits its excess return is about 4% a year. #8 and #9 use it. |
 | [BioPharmCatalyst, and Returns around Biotech Catalysts](biopharmcatalyst.md) (BioPharmCatalyst, read 2026) | not applicable | The site renders only in a browser, so it stays unread. openFDA records approvals almost alone, and ClinicalTrials.gov keeps no past versions in its API. Three studies find large moves on the day, but no strategy tested after costs. |
+| [Lazy Prices](lazy-prices.md) (Cohen, Malloy & Nguyen, 2020) | planned | Firms whose 10-K or 10-Q text changes from last year underperform, by 0.34% to 0.51% a month value-weighted. The return comes over the next months, not at the filing. #568 would store the filings' text. |
 
 ## Crypto market data
 
