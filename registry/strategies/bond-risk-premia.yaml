@@ -1,0 +1,38 @@
+name: Bond risk premia through TLT
+description: "Cochrane and Piazzesi's bond risk premia (#412, #824). At the start of each month it holds TLT when a regression forecasts its return over the next year above the 1-year Treasury yield, and bills otherwise. The predictors are FRED's 1-, 2-, 3- and 5-year yields as known at each date. With the 4-year yield interpolated, the paper's five forward rates are linear in those four yields, so the forecasts are the same. The regression is fitted only on the last 5 years of monthly samples. FRED's yields are par yields, not the paper's zero-coupon prices, and TLT holds 20-year-plus bonds, not the paper's 2 to 5. The benchmark is TLT bought and held. It is prelive: it has no verdict yet, and it trades nothing."
+horizon: monthly
+status: prelive
+tickers: [TLT]
+datasets:
+  - {dataset: fred, symbol: DGS1}
+  - {dataset: fred, symbol: DGS2}
+  - {dataset: fred, symbol: DGS3}
+  - {dataset: fred, symbol: DGS5}
+parameters:
+  window: 60
+  ahead: 252
+  step: 21
+  percent: 100
+rule:
+  score:
+    price: {}
+  when:
+    gt:
+      a:
+        forecast:
+          y: {return: {of: {price: {}}, window: ahead}}
+          x:
+            - {series: {dataset: fred, symbol: DGS1}}
+            - {series: {dataset: fred, symbol: DGS2}}
+            - {series: {dataset: fred, symbol: DGS3}}
+            - {series: {dataset: fred, symbol: DGS5}}
+          window: window
+          ahead: ahead
+          step: step
+      b:
+        ratio:
+          a: {series: {dataset: fred, symbol: DGS1}}
+          b: {value: {name: percent}}
+  sizing:
+    weights: equal
+    side: long

@@ -16,19 +16,17 @@ import math
 import statistics
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, field, replace
-from datetime import UTC, datetime
+from datetime import datetime
 from typing import Any, Protocol
-from zoneinfo import ZoneInfo
 
+import numpy as np
+
+from open_familyoffice.bartime import hours, per_year, weekend
 from open_familyoffice.spec import PAIRS, WINDOWED, Parameters
 
 Node = Mapping[str, Any]
 CLOSE, VALUE = "Close", "value"  # the fields that price and series read by default
 INPUTS = ("price", "series", "clock")
-# Bars a year, by the longest gap between bars that each frequency has: hourly, daily, weekly
-# and monthly. A longer gap is quarterly.
-PER_YEAR = ((3 * 3600, 252 * 7), (5 * 86400, 252), (10 * 86400, 52), (45 * 86400, 12))
-QUARTERS = 4
 
 
 class Short(Exception):  # noqa: N818 (not an error: a value can't be read yet)
@@ -95,40 +93,14 @@ class Context:
                 (v for s, v in self.data.series.items()
                  if (s.dataset, s.symbol) == key[:2]), [])  # fmt: skip
             if op == "clock":
-                self.cache[key] = [_hours(b.time, args["zone"]) for b in bars if CLOSE in b.values]
+                self.cache[key] = [hours(b.time, args["zone"]) for b in bars if CLOSE in b.values]
             elif op == "price":
                 weekdays = key[-1] == "True"
                 self.cache[key] = [float(b.values[CLOSE]) for b in bars if CLOSE in b.values
-                                   and not (weekdays and _weekend(b.time))]  # fmt: skip
+                                   and not (weekdays and weekend(b.time))]  # fmt: skip
             else:
                 self.cache[key] = [float(b.values[key[-1]]) for b in bars if key[-1] in b.values]
         return self.cache[key]
-
-
-def _weekend(time: str) -> bool:
-    """Whether a bar's time falls on a Saturday or a Sunday, in UTC.
-
-    Args:
-        time: The bar's time, ISO 8601.
-
-    Returns:
-        True on a weekend.
-    """
-    return datetime.fromisoformat(time).astimezone(UTC).weekday() >= 5
-
-
-def _hours(time: str, zone: str) -> float:
-    """The time a bar starts, in hours of a zone.
-
-    Args:
-        time: The bar's time, ISO 8601 in UTC.
-        zone: The IANA zone, such as "America/New_York".
-
-    Returns:
-        The local time as hours after midnight: 14:30 is 14.5.
-    """
-    local = datetime.fromisoformat(time).astimezone(ZoneInfo(zone))
-    return local.hour + local.minute / 60
 
 
 def value(n: Node, ctx: Context, back: int = 0) -> float:
@@ -161,6 +133,8 @@ def value(n: Node, ctx: Context, back: int = 0) -> float:
         return _windowed(op, args["of"], int(ctx.number(args["window"])), ctx, back)
     if op in PAIRS:
         return _pair(op, args["a"], args["b"], ctx, back)
+    if op == "forecast":
+        return _forecast(args, ctx, back)
     # A condition is 1.0 or 0.0, so and, or and not read any nonzero value as true.
     if op in ("and", "or"):
         found = [value(child, ctx, back) != 0 for child in args["of"]]
@@ -168,6 +142,33 @@ def value(n: Node, ctx: Context, back: int = 0) -> float:
     if op == "not":
         return float(value(args["of"], ctx, back) == 0)
     return _cross_section(op, args["of"], ctx, back)
+
+
+def _forecast(args: Mapping[str, Any], ctx: Context, back: int) -> float:
+    """The forecast of ``y`` from ``x``, by OLS on ``window`` past samples only (#824).
+
+    Sample k reads ``y`` at ``k·step`` bars back, and each ``x`` at ``ahead`` bars before
+    that. So when ``y`` is a return over ``ahead`` bars, each pair is a past forecast and its
+    outcome. The fit has an intercept. The forecast reads each ``x`` ``back`` bars back.
+
+    Args:
+        args: The forecast's fields.
+        ctx: The reading.
+        back: The offset.
+
+    Returns:
+        The forecast.
+
+    Raises:
+        Short: A sample or an input has no value yet.
+    """
+    window, ahead, step = (int(ctx.number(args[k])) for k in ("window", "ahead", "step"))
+    rows, ys = [], []
+    for k in range(window):
+        ys.append(value(args["y"], ctx, back + k * step))
+        rows.append([1.0, *(value(x, ctx, back + k * step + ahead) for x in args["x"])])
+    beta = np.linalg.lstsq(np.array(rows), np.array(ys), rcond=None)[0]
+    return float(beta @ np.array([1.0, *(value(x, ctx, back) for x in args["x"])]))
 
 
 def _windowed(op: str, child: Node, window: int, ctx: Context, back: int) -> float:
@@ -273,20 +274,6 @@ def _cross_section(op: str, child: Node, ctx: Context, back: int) -> float:
 
 
 # Sizing
-
-
-def per_year(times: Sequence[str]) -> int:
-    """The bars a year of a series, from the median gap between its bars (:data:`PER_YEAR`).
-
-    Args:
-        times: The bars' times, ISO 8601, at least 2.
-
-    Returns:
-        The count.
-    """
-    stamps = [datetime.fromisoformat(t).timestamp() for t in times]
-    gap = statistics.median(b - a for a, b in zip(stamps, stamps[1:], strict=False))
-    return next((count for most, count in PER_YEAR if gap <= most), QUARTERS)
 
 
 def _change(ctx: Context, ticker: str, back: int) -> float:
