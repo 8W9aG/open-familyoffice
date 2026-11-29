@@ -1,0 +1,23 @@
+name: SPY intraday momentum
+description: "Market intraday momentum (Gao, Han, Li & Zhou 2018, #404, docs/literature/market-intraday-momentum.md), strategy 2 of #425. At 15:30 New York time it buys SPY if SPY's return from the previous day's last close to the first hourly bar's close (10:30) is above zero, and sells it short if below. It holds that position for the last bar of the day, 15:30 to 16:00, and holds cash otherwise. The paper's signal ends at 10:00, but Yahoo's hourly bars start at 9:30, so the first bar ends at 10:30. The paper finds that most of the signal comes from the overnight return, which this keeps. The lag of 5 counts bars, so a day with a missing hourly bar gives a wrong signal. Yahoo keeps about 730 days of hourly bars, so the test has little power. The review estimates a t of about 1.2 at the paper's Sharpe ratio of 1.08. The benchmark is SPY bought and held. It is prelive: it has no verdict, and it trades nothing."
+horizon: hourly
+status: prelive
+tickers: [SPY]
+parameters:
+  first_bar: 5
+  one: 1
+  entry_start: 14.5
+  entry_end: 15
+rule:
+  score:
+    return:
+      of: {lag: {of: {price: {}}, bars: first_bar}}
+      window: one
+  when:
+    and:
+      of:
+        - ge: {a: {clock: {zone: America/New_York}}, b: {value: {name: entry_start}}}
+        - lt: {a: {clock: {zone: America/New_York}}, b: {value: {name: entry_end}}}
+  sizing:
+    weights: equal
+    side: sign
