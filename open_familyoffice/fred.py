@@ -14,7 +14,7 @@ import urllib.request
 from datetime import date, timedelta
 from typing import Any
 
-from open_familyoffice import web  # noqa: F401 (installs the redirect rules for every request)
+from open_familyoffice import web  # also installs the redirect rules for every request
 
 URL = "https://api.stlouisfed.org/fred/series/observations"
 # FRED's whole real-time window: every vintage, as ALFRED keeps them (#295).
@@ -37,10 +37,13 @@ def _get(path_url: str, query: dict[str, str]) -> dict[str, Any]:
 
     Returns:
         The reply's JSON.
+
+    Raises:
+        ValueError: The reply is larger than ``web.MAX_BYTES``.
     """
     url = f"{path_url}?{urllib.parse.urlencode(query)}"
     with urllib.request.urlopen(url, timeout=60) as response:  # noqa: S310 (a fixed https URL)
-        reply: dict[str, Any] = json.load(response)
+        reply: dict[str, Any] = json.loads(web.read(response, path_url))
     return reply
 
 
@@ -53,15 +56,19 @@ def vintages(symbol: str, key: str) -> list[str]:
 
     Returns:
         The dates, as YYYY-MM-DD.
+
+    Raises:
+        ValueError: FRED sends no short page in ``web.MAX_PAGES`` pages.
     """
     found: list[str] = []
-    while True:
+    for _ in range(web.MAX_PAGES):
         query = {"series_id": symbol, "api_key": key, "file_type": "json",
                  "limit": str(VINTAGE_PAGE), "offset": str(len(found))}  # fmt: skip
         page = _get(VINTAGES_URL, query)["vintage_dates"]
         found += page
         if len(page) < VINTAGE_PAGE:
             return found
+    raise ValueError(web.too_many_pages(f"{symbol} vintages"))
 
 
 def windows(dates: list[str]) -> list[tuple[str, str]]:
@@ -93,9 +100,12 @@ def pages(symbol: str, key: str, start: str, end: str) -> list[dict[str, str]]:
 
     Returns:
         FRED's rows: "date", "value", "realtime_start" and "realtime_end".
+
+    Raises:
+        ValueError: FRED sends no short page in ``web.MAX_PAGES`` pages.
     """
     rows: list[dict[str, str]] = []
-    while True:
+    for _ in range(web.MAX_PAGES):
         query = {"series_id": symbol, "api_key": key, "file_type": "json",
                  "realtime_start": start, "realtime_end": end,
                  "limit": str(PAGE), "offset": str(len(rows))}  # fmt: skip
@@ -103,6 +113,7 @@ def pages(symbol: str, key: str, start: str, end: str) -> list[dict[str, str]]:
         rows += page
         if len(page) < PAGE:
             return rows
+    raise ValueError(web.too_many_pages(f"{symbol} observations"))
 
 
 def merge(rows: list[dict[str, str]]) -> list[dict[str, str]]:

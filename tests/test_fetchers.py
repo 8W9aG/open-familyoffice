@@ -610,3 +610,76 @@ def test_a_code_that_isn_t_a_redirect_keeps_its_response_in_the_error():
             request, body, 300, "Multiple Choices", headers, "https://api.example.org/b"
         )
     assert error.value.fp is body and error.value.hdrs is headers
+
+
+class _Reply(io.BytesIO):
+    """A reply that ``urlopen`` returns, as a context manager."""
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *exc):
+        return False
+
+
+def test_read_keeps_a_reply_at_the_cap_and_refuses_one_over_it():
+    asked = []
+
+    class Counted(_Reply):
+        def read(self, size=-1):
+            asked.append(size)
+            return super().read(size)
+
+    assert web.read(Counted(b"abcd"), "x", cap=4) == b"abcd"
+    assert asked == [5]  # it never reads more than the cap and one byte
+    with pytest.raises(ValueError, match="^page: the reply is over 4 bytes$"):
+        web.read(_Reply(b"abcde"), "page", cap=4)
+    assert web.MAX_BYTES == 128 * 1024 * 1024
+    assert web.MAX_PAGES == 1_000
+
+
+def test_each_fetcher_refuses_a_reply_over_its_cap(monkeypatch):
+    monkeypatch.setattr(web, "MAX_BYTES", 4)
+    monkeypatch.setenv("SEC_USER_AGENT", "test contact")
+
+    def big(request, timeout):
+        return _Reply(b'{"a": 12345}')
+
+    monkeypatch.setattr(urllib.request, "urlopen", big)
+    with pytest.raises(ValueError, match="^https://api.stlouisfed.org/x: the reply is over 4"):
+        fredapi._get("https://api.stlouisfed.org/x", {"k": "v"})
+    with pytest.raises(ValueError, match="^https://data.sec.gov/x.json: the reply is over 4"):
+        fetchers._sec_json("https://data.sec.gov/x.json")
+
+
+def test_the_fomc_pages_have_their_own_smaller_cap(monkeypatch):
+    monkeypatch.setattr(fetchers.calendar, "PAGE_MAX", 4)
+    monkeypatch.setattr(urllib.request, "urlopen", lambda request, timeout: _Reply(b"<html>"))
+    url = "https://www.federalreserve.gov/x.htm"
+    with pytest.raises(ValueError, match=f"^{url}: the reply is over 4 bytes$"):
+        fetchers.calendar._read(url)
+    monkeypatch.setattr(urllib.request, "urlopen", lambda request, timeout: _Reply(b"<ok>"))
+    assert fetchers.calendar._read(url) == "<ok>"
+
+
+def test_a_paged_pull_with_no_short_page_stops_at_the_limit(monkeypatch):
+    monkeypatch.setattr(web, "MAX_PAGES", 3)
+    calls = []
+
+    def full(url, query):
+        calls.append(query["offset"])
+        size = int(query["limit"])
+        return {"vintage_dates": ["2020-01-01"] * size, "observations": [{}] * size,
+                "release_dates": [{"date": "2020-01-01"}] * size}  # fmt: skip
+
+    monkeypatch.setattr(fredapi, "_get", full)
+    monkeypatch.setattr(fredapi, "VINTAGE_PAGE", 2)
+    monkeypatch.setattr(fredapi, "PAGE", 2)
+    monkeypatch.setattr(fetchers.releases, "PAGE", 2)
+    with pytest.raises(ValueError, match="^S vintages: no short page in 3 pages$"):
+        fredapi.vintages("S", "k")
+    assert calls == ["0", "2", "4"]
+    with pytest.raises(ValueError, match="^S observations: no short page in 3 pages$"):
+        fredapi.pages("S", "k", "a", "b")
+    with pytest.raises(ValueError, match="^release 7 dates: no short page in 3 pages$"):
+        fetchers.releases.dates(7, "k")
