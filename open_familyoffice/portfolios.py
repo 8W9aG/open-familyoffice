@@ -15,13 +15,13 @@ for the tearsheet (#236). Each strategy runs alone on the same market for that.
 from __future__ import annotations
 
 import statistics
-from collections.abc import Mapping
+from collections.abc import Mapping, Sequence
 from dataclasses import replace
 from datetime import datetime
 
 from open_familyoffice import betas, cash
 from open_familyoffice import capital as use
-from open_familyoffice.actions import basis
+from open_familyoffice.actions import CLOSE, basis
 from open_familyoffice.evaluation import Estimate, Evaluation
 from open_familyoffice.fetchers import BACKFILL
 from open_familyoffice.harness import (
@@ -38,6 +38,7 @@ from open_familyoffice.harness import (
     strategy_policy,
 )
 from open_familyoffice.oracle import Oracle
+from open_familyoffice.store import Bar
 from open_familyoffice.strategies import Targets
 from open_familyoffice.stress import report
 from open_familyoffice.tax import net_dividends
@@ -60,6 +61,54 @@ def weight(portfolio: Portfolio, holding: Holding) -> float:
     return 1 / len(portfolio.holdings) if holding.weight is None else holding.weight
 
 
+def close_values(bars: Sequence[Bar]) -> list[float]:
+    """The closes of a ticker's bars, oldest first.
+
+    Args:
+        bars: The bars.
+
+    Returns:
+        Each close, from the bars that have one.
+    """
+    return [float(b.values[CLOSE]) for b in bars if CLOSE in b.values]
+
+
+def weights(portfolio: Portfolio, shares: Mapping[str, Mapping[str, float]],
+            closes: Mapping[str, Sequence[float]]) -> dict[str, float]:  # fmt: skip
+    """Each holding's weight now: fixed, equal, or by inverse volatility (#612).
+
+    With ``inverse_volatility``, a strategy's weight is 1/σ of its book's one-bar returns over
+    the portfolio's ``window``. The book's return is its current shares times each ticker's
+    past changes in close.
+    So the weight is ex ante, from past bars only. A strategy whose σ can't be read, or is 0,
+    such as one in cash, has no weight. If no strategy has one, the weights are equal.
+
+    Args:
+        portfolio: The portfolio.
+        shares: Each strategy's shares now, by its id.
+        closes: Each ticker's closes up to now. Only ``inverse_volatility`` reads them.
+
+    Returns:
+        Each holding's weight, by its strategy's id. They sum to 1.
+    """
+    fixed = {h.strategy: weight(portfolio, h) for h in portfolio.holdings}
+    if portfolio.weighting != "inverse_volatility" or portfolio.window is None:
+        return fixed
+    inverse = {}
+    for sid, book in shares.items():
+        try:
+            # Each ratio is 1 plus a return, so its standard deviation is the returns'.
+            returns = [sum(w * closes[t][-1 - k] / closes[t][-2 - k] for t, w in book.items())
+                       for k in range(portfolio.window)]  # fmt: skip
+        except (IndexError, KeyError, ZeroDivisionError):
+            continue  # too few bars, a ticker with no closes, or a close of 0
+        spread = statistics.stdev(returns)
+        if spread > 0:
+            inverse[sid] = spread**-1  # a weight before scaling: only its ratio counts
+    total = sum(inverse.values())
+    return {sid: inverse.get(sid, 0.0) / total for sid in fixed} if total else fixed
+
+
 def combined(registry: Registry, portfolio: Portfolio, records: Records,
              targets_of: Mapping[str, Targets], feed: Feed = basis) -> Policy:  # fmt: skip
     """The portfolio as one policy: each strategy's checked targets times its weight, summed.
@@ -74,9 +123,11 @@ def combined(registry: Registry, portfolio: Portfolio, records: Records,
     Returns:
         The policy.
     """
-    parts = [(weight(portfolio, h), strategy_policy(registry, registry.strategies[h.strategy],
-                                                   records, targets_of[h.strategy], feed))
-             for h in portfolio.holdings]  # fmt: skip
+    parts = {h.strategy: strategy_policy(registry, registry.strategies[h.strategy], records,
+                                         targets_of[h.strategy], feed)
+             for h in portfolio.holdings}  # fmt: skip
+    held = {t for h in portfolio.holdings for t in registry.strategies[h.strategy].tickers}
+    sources = {t: registry.tickers[t].sources[0] for t in sorted(held)}
 
     def policy(now: datetime, drifted: dict[str, float]) -> dict[str, float]:
         """The portfolio's net targets at ``now``.
@@ -88,11 +139,16 @@ def combined(registry: Registry, portfolio: Portfolio, records: Records,
         Returns:
             Each ticker's summed weight.
         """
+        # pragma: no mutate, equivalent: each strategy's policy ignores the drifted weights
+        shares = {sid: part(now, drifted) for sid, part in parts.items()}  # pragma: no mutate
+        closes = {}
+        if portfolio.weighting == "inverse_volatility":
+            closes = {t: close_values(feed(records.get(src, ()), now, BACKFILL.get(src.dataset)))
+                      for t, src in sources.items()}  # fmt: skip
         out: dict[str, float] = {}
-        for weight, part in parts:
-            # pragma: no mutate, equivalent: each strategy's policy ignores the drifted weights
-            for ticker, share in part(now, drifted).items():  # pragma: no mutate
-                out[ticker] = out.get(ticker, 0.0) + weight * share
+        for sid, w in weights(portfolio, shares, closes).items():
+            for ticker, share in shares[sid].items():
+                out[ticker] = out.get(ticker, 0.0) + w * share
         return out
 
     return policy

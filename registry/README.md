@@ -126,8 +126,12 @@ The interpreter reads only the bars up to now. A ticker whose score or condition
 | `description` | what it combines, and why |
 | `status` | `prelive`, `live` or `retired`, as for a strategy |
 | `strategies` | at least one `strategy` (an id), each with an optional `weight` |
+| `weighting` | optional: `equal`, or `inverse_volatility`, when no strategy has a fixed weight (#612) |
+| `window` | the bars that `inverse_volatility` reads, at least 2, and only with it |
 
-Give every strategy a weight, or none. Weights are positive and sum to 1.
+Give every strategy a weight, or none. Weights are positive and sum to 1. With no weights and no `weighting`, each strategy has an equal share.
+
+With `inverse_volatility`, each strategy's weight is 1/σ of its book's one-bar returns over the last `window` bars: its current shares times each ticker's past changes in close. So the weights come from past bars only, and change at each rebalance. A strategy whose σ can't be read yet, or is 0, as in cash, has no weight. If no strategy has one, the weights are equal. The harness (`portfolios.combined`) and the hourly tick use the same rule (`portfolios.weights`). Later rules, such as HRP (#600) and the pool score's weights (#596), will join `weighting`.
 
 A `live` portfolio holds only `live` strategies. So a strategy that a live portfolio holds can't be retired, or go back to prelive, until the portfolio retires or drops it. A `prelive` portfolio holds no `retired` strategy. A `retired` portfolio may hold any strategy.
 

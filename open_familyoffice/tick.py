@@ -32,7 +32,8 @@ from open_familyoffice import strategies as code
 from open_familyoffice.cash import RISK_FREE
 from open_familyoffice.fetchers import FETCHERS, Fetcher, FetchSkipped
 from open_familyoffice.graphs import GRAPHS, HORIZON, Graph
-from open_familyoffice.portfolios import weight as holding_weight
+from open_familyoffice.portfolios import close_values
+from open_familyoffice.portfolios import weights as holding_weights
 from open_familyoffice.schedule import due, finest
 from open_familyoffice.store import Bar, Store
 from open_familyoffice.units import LIVE, PRELIVE, Registry, Source, Strategy, load
@@ -197,13 +198,20 @@ def act_portfolio(registry: Registry, store: Store, portfolio_id: str, now: date
     held = [registry.strategies[h.strategy] for h in p.holdings]
     if not due(store.last_action("portfolios", p.id), finest([s.horizon for s in held]), now):
         return "not due"
-    combined: dict[str, float] = {}
+    # Each strategy's latest targets. The portfolio can't act until every one has acted.
+    shares = {}
     for h in p.holdings:
         ledger = store.ledger("strategies", h.strategy)
         if not ledger:
             return f"{h.strategy} has not acted yet"
-        weight = holding_weight(p, h)
-        for ticker, share in ledger[-1]["targets"].items():
+        shares[h.strategy] = ledger[-1]["targets"]
+    # Only inverse volatility reads prices, so the other rules skip reading the store.
+    closes = {}
+    if p.weighting == "inverse_volatility":
+        closes = {t: close_values(store.bars(registry.tickers[t].sources[0])) for t in p.tickers}
+    combined: dict[str, float] = {}
+    for sid, weight in holding_weights(p, shares, closes).items():
+        for ticker, share in shares[sid].items():
             combined[ticker] = combined.get(ticker, 0.0) + weight * share
     store.act("portfolios", p.id, now, combined, _prices(registry, store, p.tickers))
     store.acted("portfolios", p.id, now)
