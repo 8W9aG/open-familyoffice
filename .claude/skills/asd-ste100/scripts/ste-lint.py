@@ -563,15 +563,26 @@ _BLOCK_TAGS = (
     "optgroup|option|p|param|search|section|summary|table|tbody|td|tfoot|th|thead|title|"
     "tr|track|ul"
 )
+
+
+def _ends_comment(line):
+    """True when LINE ends a type 2 HTML block (a comment).
+
+    CommonMark ends it at "-->" only. "--!>" ends a comment in an HTML parser, but not in
+    Markdown, so this test must not match it. It is plain text, not a pattern, because
+    it describes Markdown, and is no filter of HTML.
+    """
+    return "-->" in line
+
+
+# Each kind's start pattern, and the test of a line that ends it (None: a blank line).
 HTML_BLOCK_KINDS = [
     (re.compile(r"^ {0,3}<(?:script|pre|style|textarea)(?:\s|>|$)", re.I),
-     re.compile(r"</(?:script|pre|style|textarea)>", re.I)),
-    # CommonMark ends a type 2 block at "-->" only. "--!>" ends a comment in an HTML
-    # parser, but not in Markdown, so this pattern must not match it.
-    (re.compile(r"^ {0,3}<!--"), re.compile(r"-->")),
-    (re.compile(r"^ {0,3}<\?"), re.compile(r"\?>")),
-    (re.compile(r"^ {0,3}<!\[CDATA\["), re.compile(r"\]\]>")),
-    (re.compile(r"^ {0,3}<![A-Za-z]"), re.compile(r">")),
+     re.compile(r"</(?:script|pre|style|textarea)>", re.I).search),
+    (re.compile(r"^ {0,3}<!--"), _ends_comment),
+    (re.compile(r"^ {0,3}<\?"), re.compile(r"\?>").search),
+    (re.compile(r"^ {0,3}<!\[CDATA\["), re.compile(r"\]\]>").search),
+    (re.compile(r"^ {0,3}<![A-Za-z]"), re.compile(r">").search),
     (re.compile(rf"^ {{0,3}}</?(?:{_BLOCK_TAGS})(?:\s|/?>|$)", re.I), None),
 ]
 # Type 7: one complete open or closing tag alone on its line (CommonMark 6.6 grammar).
@@ -597,8 +608,8 @@ SETEXT_UNDERLINE = re.compile(r"^ {0,3}(?:=+|-+)[ \t]*$")
 def _html_block_step(block, line, in_paragraph):
     """Return (in_html_block, open_block) for LINE.
 
-    BLOCK is None, False (an HTML block that ends at a blank line), or the pattern
-    that ends the open block. IN_PARAGRAPH: a paragraph is open before LINE. A ">"
+    BLOCK is None, False (an HTML block that ends at a blank line), or the test of a
+    line that ends the open block. IN_PARAGRAPH: a paragraph is open before LINE. A ">"
     in an HTML block is text, so it opens no fence.
     """
     if block is None:
@@ -612,7 +623,7 @@ def _html_block_step(block, line, in_paragraph):
             block = False
     if block is False:
         return bool(line.strip()), (block if line.strip() else None)
-    return True, (None if block.search(line) else block)
+    return True, (None if block(line) else block)
 
 
 def _is_list_continuation(line, content_indent):
@@ -1222,6 +1233,8 @@ def selftest():
     for text, lines in (("<div>\n> ```\n> Prose; here.\n> ```\n</div>", [3]),
                         ("<custom>\n> ```\n> Prose; here.\n> ```\n</custom>", [3]),
                         ("<!--\n> ```\n> Prose; here.\n> ```\n-->", [3]),
+                        # "--!>" doesn't end a Markdown comment, so the quoted fence is text.
+                        ("<!--\n--!>\n> ```\n> Prose; here.\n> ```\n-->", [4]),
                         ("<div>\n\n> ```\n> x; y\n> ```\n\nProse; here.", [7]),
                         ("<details>\n\n> ```\n> a; b\n> ```\n\n</details>\n\nProse; here.", [9]),
                         ("<pre>\n> ```\n> Prose; here.\n> ```\n</pre>", [3]),
