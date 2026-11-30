@@ -1,0 +1,179 @@
+"""The text of 10-K, 10-Q and S-1 filings by section, and its year-on-year measures (#568)."""
+
+import json
+from datetime import UTC, datetime
+
+import pytest
+from click.testing import CliRunner
+
+from open_familyoffice import cli, fetchers, filings, spinoffs
+from open_familyoffice.store import Store
+from open_familyoffice.units import Source
+
+
+def _words(word: str, n: int = 250) -> str:
+    return " ".join([word] * n)
+
+
+def _ten_k(risk: str, mdna: str) -> bytes:
+    """A 10-K with a table of contents, a heading set in a table, and a table of numbers."""
+    return (
+        "<html><p>Table of Contents Item 1A. Risk Factors 12 Item 1B. Unresolved 20 "
+        "Item 7. Management's Discussion 30 Item 7A. Quantitative 40</p>"
+        f"<table><tr><td>Item 1A. Risk Factors</td></tr></table><p>{risk}</p>"
+        "<p>Item 1B. Unresolved Staff Comments None.</p>"
+        f"<p>Item 7. Management&#8217;s Discussion and Analysis</p><p>{mdna}</p>"
+        "<table><tr><td>2025</td><td>1,234</td><td>5,678</td></tr></table>"
+        "<p>Item 7A. Quantitative and Qualitative Disclosures</p></html>"
+    ).encode()
+
+
+def test_clean_drops_markup_and_tables_of_numbers_but_keeps_tables_of_words():
+    words = filings.clean(_ten_k("risky", "sales grew"))
+    assert "<" not in words and "1,234" not in words and "Management’s" in words
+    assert "Table of Contents" in words and words.count("Item 1A. Risk Factors") == 2
+
+
+def test_split_takes_the_longest_span_so_the_contents_entry_is_skipped():
+    parts = filings.split(filings.clean(_ten_k(_words("risk"), _words("sales"))), "10-K/A")
+    assert set(parts) == {"full", "risk", "mdna"}
+    assert parts["risk"].startswith("Item 1A. Risk Factors risk risk")
+    assert "Unresolved" not in parts["risk"] and "Quantitative" not in parts["mdna"]
+    assert parts["mdna"].count("sales") == 250
+
+
+def test_a_short_section_or_one_with_no_end_counts_as_found_only_when_long():
+    short = filings.split(filings.clean(_ten_k("No change.", _words("sales"))), "10-K")
+    assert "risk" not in short and "mdna" in short
+    four = "Item 1A. Risk Factors "  # four words of the 200
+    assert filings.section(four + _words("x", 195), "item 1a", "item 2") is None
+    assert filings.section(four + _words("x", 196), "item 1a", "item 2")
+    s1 = filings.split(f"Risk Factors {_words('risk')} Use of Proceeds we will", "S-1")
+    assert s1["risk"].endswith("risk") and "Proceeds" not in s1["risk"]
+
+
+def test_similarity_by_counts_and_by_sets():
+    assert filings.similarity("a b b", "a b b") == pytest.approx((1.0, 1.0))
+    cosine, jaccard = filings.similarity("apple pear", "apple plum")
+    assert cosine == pytest.approx(0.5) and jaccard == pytest.approx(1 / 3)
+    assert filings.similarity("", "") == (0.0, 0.0)
+    assert filings.similarity("Don’t", "don't") == pytest.approx((1.0, 1.0))
+
+
+def test_measures_cover_the_parts_that_both_filings_have():
+    now = {"full": "a b", "risk": "a"}
+    before = {"full": "a b", "mdna": "c"}
+    assert filings.measures(now, before) == {
+        "risk_found": 1.0, "mdna_found": 0.0, "cosine_full": pytest.approx(1.0),
+        "jaccard_full": 1.0}  # fmt: skip
+
+
+PAGE = {  # a submissions page: newest first, as EDGAR gives it
+    "form": ["10-Q", "10-K/A", "10-K", "8-K", "10-K"],
+    "acceptanceDateTime": ["2026-05-01T20:00:00.000Z", "2026-03-01T20:00:00.000Z",
+                           "2026-02-01T20:00:00.000Z", "2026-01-15T20:00:00.000Z",
+                           "2025-02-03T20:00:00.000Z"],
+    "accessionNumber": ["0000000001-26-000003", "0000000001-26-000002", "0000000001-26-000001",
+                        "0000000001-26-000000", "0000000001-25-000001"],
+    "primaryDocument": ["q.htm", "ka.htm", "k26.htm", "8k.htm", "k25.htm"],
+}  # fmt: skip
+OLDER = {"form": ["S-1"], "acceptanceDateTime": ["2019-06-01T12:00:00.000Z"],
+         "accessionNumber": ["0000000001-19-000001"], "primaryDocument": ["s1.htm"]}  # fmt: skip
+
+
+def test_listed_keeps_the_forms_in_time_order():
+    got = filings.listed([PAGE, OLDER])
+    assert [f.form for f in got] == ["S-1", "10-K", "10-K", "10-K/A", "10-Q"]
+    assert got[0] == filings.Filing("2019-06-01T12:00:00+00:00", "S-1", "0000000001-19-000001",
+                                    "s1.htm")  # fmt: skip
+
+
+def test_the_year_before_is_the_same_form_300_to_430_days_earlier():
+    got = filings.listed([PAGE, OLDER])
+    k25, k26, amended, q = got[1], got[2], got[3], got[4]
+    assert filings.year_before(got, k26) == k25
+    assert filings.year_before(got, amended) is None  # no 10-K/A a year before
+    assert filings.year_before(got, q) is None and filings.year_before(got, k25) is None
+    late = k26._replace(accepted="2026-04-10T00:00:00+00:00")  # 431 days after
+    assert filings.year_before(got, late) is None
+    early = k26._replace(accepted="2025-11-30T20:00:00+00:00")  # exactly 300 days after
+    assert filings.year_before(got, early) == k25
+    last = k26._replace(accepted="2026-04-09T20:00:00+00:00")  # exactly 430 days after
+    assert filings.year_before(got, last) == k25
+
+
+def _edgar():
+    docs = {"k25.htm": _ten_k(_words("risk"), _words("sales")),
+            "k26.htm": _ten_k(_words("risk"), _words("costs")),
+            "ka.htm": b"<p>Amendment</p>", "q.htm": b"<p>A quarter</p>",
+            "s1.htm": f"Risk Factors {_words('new')} Use of Proceeds".encode()}  # fmt: skip
+    asked = []
+
+    def get(url):
+        asked.append(url)
+        if url.endswith("CIK0000000001.json"):
+            main = {"filings": {"recent": PAGE, "files": [{"name": "older.json"}]}}
+            return json.dumps(main).encode()
+        if url.endswith("older.json"):
+            return json.dumps(OLDER).encode()
+        return docs[url.rsplit("/", 1)[1]]
+
+    return get, asked
+
+
+def test_a_pull_keeps_each_filing_s_text_and_records_the_measures(tmp_path):
+    get, asked = _edgar()
+    store = Store(tmp_path)
+    assert filings.pull(store, 1, get, datetime(2026, 6, 1, tzinfo=UTC)) == (1, 0)
+    (bar,) = store.bars(Source("sec-text", "1"))
+    assert bar.time == "2026-02-01T20:00:00+00:00"
+    assert bar.values["cosine_risk"] == pytest.approx(1.0) and bar.values["risk_found"] == 1.0
+    assert bar.values["jaccard_mdna"] == pytest.approx(5 / 7)  # the heading's 5 words shared
+    kept = json.loads(filings.path(tmp_path, 1, "0000000001-26-000002").read_text())
+    assert kept == {"accepted": "2026-03-01T20:00:00+00:00", "form": "10-K/A",
+                    "parts": {"full": "Amendment"}}  # fmt: skip
+    assert "risk" in json.loads(filings.path(tmp_path, 1, "0000000001-19-000001").read_text())[
+        "parts"]  # fmt: skip
+    assert asked[2] == spinoffs.FILING_URL.format(cik=1, folder="000000000119000001", name="s1.htm")
+    asked.clear()
+    assert filings.pull(store, 1, get, datetime(2026, 6, 2, tzinfo=UTC)) == (0, 0)
+    assert len(asked) == 2  # the submissions pages only: the text is read from the Volume
+
+
+def test_the_command_line_pulls_each_company(monkeypatch, tmp_path):
+    get, _ = _edgar()
+    monkeypatch.setattr(fetchers, "_sec", get)
+    monkeypatch.setattr(spinoffs.time, "sleep", lambda s: None)
+    result = CliRunner().invoke(cli.main, ["sec-text", "1", "--store", str(tmp_path)])
+    assert result.exit_code == 0, result.output
+    assert result.output == "1: 1 new and 0 revised measures\n"
+
+
+def test_a_table_at_the_numeric_share_is_kept_and_a_bad_byte_is_replaced():
+    at = b"<table><tr><td>abcdefghijklmnopq 123</td></tr></table>"  # 3 digits of 20: 15%
+    assert filings.clean(at) == "abcdefghijklmnopq 123"
+    above = b"<table><tr><td>abcdefghijklmnop 123</td></tr></table>"  # 3 of 19
+    assert filings.clean(above) == ""
+    assert filings.clean(b"caf\xff") == "caf\ufffd"
+
+
+def test_the_longest_span_wins_even_when_a_shorter_one_sorts_later():
+    words = f"Item 1A zz Item 2 then Item 1A {_words('aa')} Item 2"
+    assert filings.section(words, "item 1a", "item 2").endswith("aa")
+
+
+def test_a_filing_s_text_is_kept_by_company_and_accession(tmp_path):
+    assert filings.path(tmp_path, 320193, "0000320193-25-000079") == (
+        tmp_path / "filings" / "320193" / "0000320193-25-000079.json")  # fmt: skip
+
+
+def test_a_company_with_one_page_of_submissions(tmp_path):
+    get, _ = _edgar()
+
+    def one_page(url):
+        if url.endswith("CIK0000000001.json"):
+            return json.dumps({"filings": {"recent": PAGE}}).encode()
+        return get(url)
+
+    assert filings.pull(Store(tmp_path), 1, one_page, datetime(2026, 6, 1, tzinfo=UTC)) == (1, 0)
+    assert not filings.path(tmp_path, 1, "0000000001-19-000001").exists()  # no older page

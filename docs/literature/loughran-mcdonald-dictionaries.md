@@ -2,7 +2,7 @@
 
 **Citation.** Tim Loughran and Bill McDonald (University of Notre Dame). "When is a liability not a liability? Textual analysis, dictionaries, and 10-Ks". *Journal of Finance* 66(1), 2011, pp. 35–65. [doi.org/10.1111/j.1540-6261.2010.01625.x](https://doi.org/10.1111/j.1540-6261.2010.01625.x). The journal details come from Crossref. The word lists are free on the authors' site, the [Notre Dame Software Repository for Accounting and Finance](https://sraf.nd.edu/). It also holds their method for parsing 10-Ks. Filings come from SEC EDGAR, returns from CRSP, and the fraud sample from a litigation dataset given to the authors. No code is shared, and no funding is disclosed.
 
-**Status.** **Planned.** #568 would store the text of 10-K and 10-Q filings by section, and names this paper as one of its uses. `lazy-prices.md` uses these word lists to classify the tone of a change. No code in the repo uses the paper yet.
+**Status.** **Planned.** #568 stores the text of 10-K and 10-Q filings by section (`sec-text`), and #927 would add tone by these word lists to it. `lazy-prices.md` uses these word lists to classify the tone of a change. No code in the repo uses the paper yet.
 
 **Read.** Read on 2026-11-29 from the published PDF, 31 pages, which the maintainer gave for this review (#417). I extracted the text and read Sections II to IV.D and V, and Tables II and IV in the source's own figures. I read Sections IV.E to IV.G only in part. I didn't read the Internet Appendix, which holds the parsing method and the word lists.
 
