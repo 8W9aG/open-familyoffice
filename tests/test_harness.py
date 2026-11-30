@@ -763,3 +763,21 @@ def test_a_ticker_with_only_two_closes_is_held_between_them():
 def test_a_zero_weight_is_not_a_short():
     m = _span_market()
     assert not simulate(m, lambda _n, _d: {"EARLY": 0.0}, FREE, CAPITAL).short
+
+
+def test_the_benchmarks_share_among_the_tickers_listed_then():
+    from open_familyoffice.benchmarks import buy_and_hold as hold
+    from open_familyoffice.benchmarks import listed
+    from open_familyoffice.benchmarks import one_over_n as even
+
+    m = _span_market()  # EARLY trades days 0 to 3, LATE days 2 to 5
+    assert even(["EARLY", "LATE"], m)(m.times[0], {}) == {"EARLY": 1.0}
+    assert even(["EARLY", "LATE"], m)(m.times[2], {}) == {"EARLY": 0.5, "LATE": 0.5}
+    assert even(["EARLY", "LATE"], m)(m.times[4], {}) == {"LATE": 1.0}
+    assert hold(["EARLY", "LATE"], m)(m.times[0], {}) == {"EARLY": 1.0}
+    assert hold(["EARLY", "LATE"], m)(m.times[3], {"EARLY": 0.7}) == {"EARLY": 0.7}
+    assert even(["EARLY", "LATE"])(m.times[0], {}) == {"EARLY": 0.5, "LATE": 0.5}  # no market
+    late = m.times[0] - timedelta(days=1)  # before any ticker lists: every ticker
+    assert listed(["EARLY", "LATE"], m, late) == ["EARLY", "LATE"]
+    runs = benchmark_runs(m, ["EARLY", "LATE"], FREE, CAPITAL)
+    assert runs[1].held[0] == {"EARLY": 1.0} and runs[1].held[2] == {"EARLY": 0.5, "LATE": 0.5}
