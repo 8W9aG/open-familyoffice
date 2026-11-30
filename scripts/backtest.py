@@ -180,7 +180,7 @@ def run(
     from open_familyoffice.fetchers import FETCHERS
     from open_familyoffice.harness import Settings, evaluate
     from open_familyoffice.store import Store
-    from open_familyoffice.strategies import targets_for
+    from open_familyoffice.strategies import reads, targets_for
     from open_familyoffice.tick import pull
 
     registry = units.load()
@@ -188,7 +188,8 @@ def run(
     code = targets_for(unit)
     if code is None:
         raise SystemExit(f"{strategy} has no rule, and no code in strategies/")
-    sources = [*(registry.tickers[t].sources[0] for t in unit.tickers), *unit.datasets, RISK_FREE]
+    # Every series it reads, such as a ticker's filings beside its prices, as the CLI does.
+    sources = [*reads(registry, unit), RISK_FREE]
     store = Store(root / strategy)
     # Daily bars, as on the Volume, or hourly for an hourly strategy. The bill rate is daily.
     bars = "hourly" if unit.horizon == "hourly" else "daily"
