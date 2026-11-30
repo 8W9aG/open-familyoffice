@@ -15,6 +15,7 @@ A record converts to and from a JSON-ready mapping with :meth:`Evaluation.to_dic
 from __future__ import annotations
 
 import math
+import re
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from typing import Any
@@ -62,6 +63,9 @@ class Evaluation:
         verdict: One of :data:`VERDICTS`.
         series: Each period's end time, its return net of costs, and the benchmark's return,
             in time order. The tearsheet draws them (#236). Records before #236 have none.
+        fingerprint: The SHA-256 of the strategy as it ran (``backtests.fingerprint``), so a
+            change to it is evaluated again (#876). None for a portfolio and for records
+            before #876.
     """
 
     kind: str
@@ -74,6 +78,7 @@ class Evaluation:
     checks: tuple[Check, ...]
     verdict: str
     series: tuple[tuple[str, float, float], ...] = ()
+    fingerprint: str | None = None
 
     def to_dict(self) -> dict[str, Any]:
         """The record as a mapping that ``json.dumps`` can write.
@@ -103,6 +108,8 @@ class Evaluation:
         }
         if self.series:  # a record with no series keeps the format it had before #236
             record["series"] = [list(row) for row in self.series]
+        if self.fingerprint is not None:  # and one with no fingerprint, before #876
+            record["fingerprint"] = self.fingerprint
         return record
 
     @classmethod
@@ -121,7 +128,7 @@ class Evaluation:
                 an error is negative, or the trial count is below 1.
         """
         # The record's own fields first: whose it is and what it decided.
-        optional = frozenset({"series"}) & frozenset(data) if isinstance(data, dict) else set()
+        optional = OPTIONAL & frozenset(data) if isinstance(data, dict) else set()
         f = _mapping(data, "the record", FIELDS | optional)
         if f["kind"] not in KINDS:
             raise EvaluationError(f"kind {f['kind']!r} is not one of {', '.join(KINDS)}")
@@ -146,8 +153,11 @@ class Evaluation:
         metrics = {str(k): _estimate(v, str(k)) for k, v in f["metrics"].items()}
         checks = tuple(_check(c) for c in f["checks"])
         series = _series(f.get("series", []), start, end)
+        fingerprint = f.get("fingerprint")
+        if fingerprint is not None and not re.fullmatch(r"[0-9a-f]{64}", str(fingerprint)):
+            raise EvaluationError(f"fingerprint {fingerprint!r} is not a SHA-256 in hex")
         return cls(f["kind"], f["unit"], at, start, end, trials, metrics, checks, f["verdict"],
-                   series)  # fmt: skip
+                   series, fingerprint)  # fmt: skip
 
 
 def _series(value: Any, start: str, end: str) -> tuple[tuple[str, float, float], ...]:
@@ -182,6 +192,7 @@ def _series(value: Any, start: str, end: str) -> tuple[tuple[str, float, float],
 
 FIELDS = frozenset(("kind", "unit", "at", "start", "end", "trials", "metrics", "checks",
                     "verdict"))  # fmt: skip
+OPTIONAL = frozenset(("series", "fingerprint"))  # fields that older records lack
 
 
 def _mapping(data: Any, what: str, fields: frozenset[str]) -> dict[str, Any]:

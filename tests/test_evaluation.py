@@ -3,6 +3,7 @@
 import copy
 import math
 import re
+from dataclasses import replace
 
 import pytest
 
@@ -164,3 +165,20 @@ def test_a_record_carries_its_series_and_reads_it_back():
 def test_a_bad_series_is_refused(series, message):
     with pytest.raises(EvaluationError, match="^" + re.escape(message) + "$"):
         Evaluation.from_dict(_with(series=series))
+
+
+def test_a_record_keeps_its_fingerprint_and_refuses_one_that_isnt_a_sha256():
+    e = Evaluation("strategies", "s", "2026-01-02T00:00:00+00:00", "2025-01-01T00:00:00+00:00",
+                   "2025-12-31T00:00:00+00:00", 3, {}, (), "candidate",
+                   fingerprint="a" * 64)  # fmt: skip
+    assert e.to_dict()["fingerprint"] == "a" * 64
+    assert Evaluation.from_dict(e.to_dict()) == e
+    assert "fingerprint" not in replace(e, fingerprint=None).to_dict()  # as before #876
+    with pytest.raises(EvaluationError, match="^fingerprint 'xyz' is not a SHA-256 in hex$"):
+        Evaluation.from_dict({**e.to_dict(), "fingerprint": "xyz"})
+
+
+@pytest.mark.parametrize("data", [None, 5, "a record"])
+def test_a_record_that_isnt_a_mapping_is_refused(data):
+    with pytest.raises(EvaluationError):
+        Evaluation.from_dict(data)
