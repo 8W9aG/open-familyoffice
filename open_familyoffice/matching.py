@@ -10,9 +10,9 @@ from __future__ import annotations
 
 import math
 from bisect import bisect_left, bisect_right
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta
 
 SECURITY = "security"  # a share, a fund, a coin or an option on one: the capital gains rules
 FUTURE = "future"  # a regulated future, or an option on a future or a broad index (US §1256)
@@ -104,6 +104,35 @@ class _Lot:
     since: date  # the holding period's start: earlier when a wash sale adds to it
     inherited: float = 0.0  # the deferred loss in ``cost`` of the units left
     replaced: float = 0.0  # the units that have replaced a wash-sale loss already
+
+
+def reinvested(target: Mapping[str, float], units: dict[str, float],
+               dividends: Mapping[str, Mapping[datetime, float]],
+               closes: Mapping[str, Mapping[datetime, float]], start: datetime,
+               end: datetime) -> list[Trade]:  # fmt: skip
+    """The buys that reinvest a period's dividends in each long position.
+
+    A backtest's weights reinvest each dividend, so its units must buy it too. Otherwise a
+    later sale would sell units the trades never bought (#821).
+
+    Args:
+        target: Each ticker's weight over the period. Only a positive weight is long.
+        units: Each ticker's units held. This adds the units each buy takes.
+        dividends: Each ticker's dividends a unit, by the time they went ex.
+        closes: Each ticker's closes, by time.
+        start: The period's start.
+        end: The period's end, whose close each buy takes, with no fee.
+
+    Returns:
+        One buy for each long ticker with a dividend that went ex after ``start`` and by
+        ``end``.
+    """
+    buys = []
+    for t in [t for t, w in target.items() if w > 0]:  # each long position, bought by now
+        if paid := sum(d for x, d in dividends[t].items() if start < x <= end):
+            units[t] += (extra := units[t] * paid / closes[t][end])
+            buys.append(Trade(t, end.date(), extra, closes[t][end]))
+    return buys
 
 
 def _check(trades: Sequence[Trade]) -> list[Trade]:

@@ -32,7 +32,7 @@ from open_familyoffice.costs import CostModel
 from open_familyoffice.evaluation import Check, Estimate, Evaluation
 from open_familyoffice.feed import Feed, incremental
 from open_familyoffice.fetchers import BACKFILL
-from open_familyoffice.matching import Trade
+from open_familyoffice.matching import Trade, reinvested
 from open_familyoffice.metrics import min_track_record, moments, sharpe_ratio
 from open_familyoffice.oracle import Oracle
 from open_familyoffice.pointintime import Feature
@@ -152,7 +152,7 @@ def _period(m: Market, ticker: str, start: datetime, end: datetime) -> float:
     return (m.closes[ticker][end] + paid) / m.closes[ticker][start] - 1
 
 
-def simulate(m: Market, policy: Policy, model: CostModel, capital: float,
+def simulate(m: Market, policy: Policy, model: CostModel, capital: float,  # long-function: one loop
              horizon: str | None = None) -> Run:  # fmt: skip
     """Hold the policy's weights from each shared time to the next, net of costs.
 
@@ -170,7 +170,7 @@ def simulate(m: Market, policy: Policy, model: CostModel, capital: float,
     Returns:
         The run.
     """
-    weights: dict[str, float] = {}
+    weights, units = dict[str, float](), dict[str, float]()  # units: what the tax matching reads
     returns, trades, turnovers, held, bills = [], [], [], [], []
     costs, short, financed, last = 0.0, False, 0.0, None
     for start, end in pairwise(m.times):
@@ -179,32 +179,33 @@ def simulate(m: Market, policy: Policy, model: CostModel, capital: float,
         # A ticker with no close at either end isn't listed yet or has stopped: it goes to cash.
         target = {k: w for k, w in target.items() if {start, end} <= m.closes[k].keys()}
         short = short or any(w < 0 for w in target.values())
-        # Trade from the drifted weights to the targets, and charge each fill.
-        cost = 0.0
+        cost = 0.0  # trade from the drifted weights to the targets, and charge each fill
         for ticker in sorted(set(weights) | set(target)):
             change = target.get(ticker, 0.0) - weights.get(ticker, 0.0)
             if change == 0:
                 continue
             price = m.closes[ticker][start]
             spread = m.spreads[ticker].get(start.strftime("%Y-%m"), 0.0) * price
-            quantity = abs(change) * capital / price
+            quantity, owned = abs(change) * capital / price, units.get(ticker, 0.0)
+            if not target.get(ticker) and owned > 0:  # pragma: no mutate, sell out every unit
+                quantity = owned
+            units[ticker] = owned + math.copysign(quantity, change)
             fill = model.charge(price, quantity, spread=spread)
             cost += fill
             trades.append(Trade(ticker, start.date(), math.copysign(quantity, change),
                                 price, fill))  # fmt: skip
         turnovers.append(sum(abs(target.get(t, 0.0) - weights.get(t, 0.0))
                              for t in set(weights) | set(target)))  # fmt: skip
-        # Hold the targets over the period, and let the weights drift with the prices.
-        moves = {t: _period(m, t, start, end) for t in target}
+        moves = {t: _period(m, t, start, end) for t in target}  # hold; the weights drift
         bills.append(m.cash.get(end, 0.0))
-        gross = (
-            sum(w * moves[t] for t, w in target.items()) + (1 - sum(target.values())) * bills[-1]
-        )
+        invested = sum(w * moves[t] for t, w in target.items())
+        gross = invested + (1 - sum(target.values())) * bills[-1]
         fee = cash.financing(target, (end - start).total_seconds() / 86_400, model) * capital
         after = (capital - cost) * (1 + gross) - fee
         returns.append(after / capital - 1)
         held.append(dict(target))
         weights = {t: w * (1 + moves[t]) / (1 + gross) for t, w in target.items()}
+        trades += reinvested(target, units, m.dividends, m.closes, start, end)
         costs, capital, financed = costs + cost, after, financed + fee
     return Run(tuple(t.isoformat() for t in m.times[1:]), tuple(returns),
                statistics.fmean(turnovers), costs, tuple(trades), short, tuple(held),

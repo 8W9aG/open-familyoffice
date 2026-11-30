@@ -1,0 +1,45 @@
+"""The backtest script's metrics (scripts/backtest.py)."""
+
+import importlib
+import math
+import sys
+from pathlib import Path
+
+import pytest
+
+ROOT = Path(__file__).parents[1]
+sys.path.insert(0, str(ROOT / "scripts"))
+backtest = importlib.import_module("backtest")
+
+
+def test_the_summary_compounds_annualises_and_finds_the_worst_fall():
+    returns = [0.1, -0.5, 0.2, 0.1]  # 1.1, 0.55, 0.66, 0.726
+    got = backtest.summary(returns, years=2.0)
+    assert got["total"] == pytest.approx(0.726 - 1)
+    assert got["a year"] == pytest.approx(0.726**0.5 - 1)
+    assert got["max drawdown"] == pytest.approx(0.55 / 1.1 - 1)
+    sd = math.sqrt(sum((r + 0.025) ** 2 for r in returns) / 4)  # the mean is -0.025
+    assert got["volatility"] == pytest.approx(sd * math.sqrt(2))  # 4 periods over 2 years
+    assert got["sharpe"] == pytest.approx(-0.025 / sd * math.sqrt(2))
+
+
+def test_a_flat_series_has_no_sharpe_ratio_and_no_drawdown():
+    got = backtest.summary([0.0, 0.0], years=1.0)
+    assert math.isnan(got["sharpe"])
+    assert got["max drawdown"] == 0.0
+    assert got["total"] == 0.0
+
+
+@pytest.mark.parametrize(("returns", "years"), [([], 1.0), ([0.1], 0.0), ([0.1], -1.0)])
+def test_an_empty_series_or_span_is_refused(returns, years):
+    with pytest.raises(ValueError, match="at least one return over a positive span"):
+        backtest.summary(returns, years)
+
+
+def test_the_table_sets_the_strategy_beside_its_benchmark():
+    rows = [["2024-01-01T00:00:00+00:00", 0.1, 0.0], ["2025-01-01T00:00:00+00:00", -0.1, 0.2]]
+    text = backtest.table(rows)
+    assert text.splitlines()[0] == "2024-01-01 to 2025-01-01, 2 periods"
+    assert "| Total | -1.0% | +20.0% |" in text  # 1.1 × 0.9 and 1.0 × 1.2
+    assert "| Max drawdown | -10.0% | +0.0% |" in text
+    assert "| Sharpe ratio | +0.00 | +1.41 |" in text  # 2 periods a year
