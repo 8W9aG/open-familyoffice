@@ -21,7 +21,7 @@ from collections.abc import Callable
 from datetime import UTC, date, datetime, timedelta
 from typing import TYPE_CHECKING, Any
 
-from open_familyoffice import aqr, insiders, membership, releases, spinoffs, web, xbrl
+from open_familyoffice import aqr, earnings, insiders, membership, releases, spinoffs, web, xbrl
 from open_familyoffice import fomc as calendar
 from open_familyoffice import fred as api
 from open_familyoffice.store import KNOWN, Bar
@@ -37,8 +37,9 @@ EDGAR_URL = "https://data.sec.gov/submissions/CIK{cik:010d}.json"
 XBRL_URL = "https://data.sec.gov/api/xbrl/companyfacts/CIK{cik:010d}.json"  # #473
 # The EDGAR forms that mark an event, and the 8-K items that do (#273).
 EDGAR_FORMS = ("25", "25-NSE", "15-12B", "15-12G", "15-15D")  # delisting, deregistration
-EDGAR_ITEMS = ("2.01", "3.01", "5.01")  # acquisition completed, delisting notice, control change
+EDGAR_ITEMS = ("2.01", "2.02", "3.01", "5.01")  # acquisition, earnings, delisting notice, control
 NAME_CHANGE = "name change"  # the field of a former name's end
+EARNINGS_CLOSE = "8-K 2.02 close"  # the first close after an earnings release (#567)
 # The Kenneth R. French Data Library's daily factor files (#330). A symbol is "<file>.<column>",
 # such as "ff5.SMB", because the three- and five-factor files each have their own SMB and HML.
 FRENCH_URL = "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/"
@@ -290,8 +291,11 @@ def edgar_events(submissions: dict[str, Any], start: str | None) -> list[Bar]:
             found = [f"8-K {i}" for i in items if i in EDGAR_ITEMS]
         else:
             continue
+        when = _utc_text(recent["acceptanceDateTime"][n])
         for name in found:
-            events.setdefault(_utc_text(recent["acceptanceDateTime"][n]), {})[name] = 1.0
+            events.setdefault(when, {})[name] = 1.0
+        if "8-K 2.02" in found:  # an earnings release: the close that can first react (#567)
+            events[when][EARNINGS_CLOSE] = earnings.first_close(datetime.fromisoformat(when))
     for former in submissions.get("formerNames", []):
         events.setdefault(_utc_text(former["to"]), {})[NAME_CHANGE] = 1.0
     first = None if start is None else date.fromisoformat(start)
