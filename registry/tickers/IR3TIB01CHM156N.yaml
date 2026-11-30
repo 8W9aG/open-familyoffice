@@ -1,0 +1,9 @@
+name: "The three-month interbank rate of Switzerland, monthly (OECD)"
+market: bonds
+venue: FRED, Federal Reserve Bank of St. Louis
+regulated: false
+currency: CHF
+tradable: false
+sources:
+  - dataset: fred
+    symbol: IR3TIB01CHM156N

@@ -1,0 +1,9 @@
+name: "Danish kroner to one US dollar, the noon buying rate in New York (H.10)"
+market: fx
+venue: FRED, Federal Reserve Bank of St. Louis
+regulated: false
+currency: DKK
+tradable: false
+sources:
+  - dataset: fred
+    symbol: DEXDNUS
