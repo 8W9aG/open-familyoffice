@@ -24,6 +24,8 @@ from typing import TYPE_CHECKING, Any
 from open_familyoffice import aqr, earnings, insiders, membership, releases, spinoffs, web, xbrl
 from open_familyoffice import fomc as calendar
 from open_familyoffice import fred as api
+from open_familyoffice import kalshi as kalshi
+from open_familyoffice import polymarket as polymarket
 from open_familyoffice.store import KNOWN, Bar
 
 if TYPE_CHECKING:
@@ -486,14 +488,9 @@ Fetcher = Callable[[str, str, str | None], list[Bar]]
 """A fetcher: ``(symbol, horizon, last pull or None)`` to the series' bars (:data:`FETCHERS`)."""
 
 FETCHERS: dict[str, Fetcher] = {
-    "yahoo-finance": yahoo,
-    "fred": fred,
-    "sec-edgar": sec_edgar,
-    "sec-xbrl": sec_xbrl,
+    "yahoo-finance": yahoo, "fred": fred, "sec-edgar": sec_edgar, "sec-xbrl": sec_xbrl,
     "sec-insiders": functools.partial(insiders.fetch, get=spinoffs.paced(_sec)),  # #566
-    "macro-calendar": macro_calendar,
-    "index-history": membership.fetch,
-    "french-library": french,
-    "aqr-data-library": aqr.fetch,
-    "alpha-vantage": alpha_vantage,
-}
+    "kalshi": kalshi.fetch, "polymarket": polymarket.fetch,  # prediction markets (#686)
+    "macro-calendar": macro_calendar, "index-history": membership.fetch, "french-library": french,
+    "aqr-data-library": aqr.fetch, "alpha-vantage": alpha_vantage,
+}  # fmt: skip
