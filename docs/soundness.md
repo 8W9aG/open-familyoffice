@@ -290,7 +290,7 @@ The verdict is a gate: rejected, candidate or paper trade. It doesn't rank the s
 **S1. Score every strategy, and keep the verdict's label (#598).**
 
 - The maintainer decided on 2026-11-28 that the score covers every strategy, whatever its verdict label. A rejected strategy is scored, can join the pool, and is published with its label.
-- The verdict stays as it is. It labels each evaluation rejected, candidate or paper trade. `PROTOCOL_VERSION` stayed at 2 for this, and later went to 3 for runs with no variation (#882).
+- The verdict stays as it is. It labels each evaluation rejected, candidate or paper trade. `PROTOCOL_VERSION` stayed at 2 for this. It later went to 3 for runs with no variation (#882), and to 4 for runs with no position (#861).
 - Any part that should also become a gate in the verdict, such as a cap on beta, is a decision for the maintainer (below).
 
 **S2. The score: the pool's achievable return (#596).**
@@ -384,10 +384,11 @@ The verdict is a gate: rejected, candidate or paper trade. It doesn't rank the s
 
 ## Decisions for the maintainer
 
-The maintainer set the verdict's rule on 2026-11-28 (#12), and moved it to version 2 the same day (#324). Version 3, on 2026-11-30, rejects a run whose returns never vary, which version 2 couldn't judge (#882). It is `PROTOCOL_VERSION` 3 in `open_familyoffice/verdict.py`.
+The maintainer set the verdict's rule on 2026-11-28 (#12), and moved it to version 2 the same day (#324). Version 3, on 2026-11-30, rejects a run whose returns never vary, which version 2 couldn't judge (#882). Version 4, the same day, rejects a run whose mean gross exposure is under 1% (#861). It is `PROTOCOL_VERSION` 4 in `open_familyoffice/verdict.py`.
 
 - **The error rate:** family-wise, with the studentized StepM at 10%.
 - **Candidate:** DSR ≥ 0.95, and the harness caught its planted look-ahead oracle.
+- **A position:** the run's mean gross exposure, Σ|w|, is at least 1% (#861). Idle cash earns the bill rate. So a run that held nothing has a steady return, and the DSR passed it as skill. A strategy that is rarely in the market, such as `pre-fomc-drift`, still has some of that lift, because the DSR and StepM read total returns.
 - **PBO:** reported with its spread, not gated on, until #5 calibrates a level.
 - **The benchmark:** buy-and-hold of the universe, plus 1/N with two or more assets, both charged costs on the same times (#261).
 - **A backtest's Sharpe ratio:** not halved. DSR and a paper trade stand in for it.

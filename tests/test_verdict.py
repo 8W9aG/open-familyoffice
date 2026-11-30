@@ -2,6 +2,7 @@
 
 import random
 import statistics
+from dataclasses import replace
 
 import pytest
 
@@ -46,12 +47,13 @@ def case(rows, bench, selected, **kw):
     return v.Case(**(base | kw))
 
 
-def test_the_rule_is_version_2_with_the_maintainers_levels():
-    assert v.PROTOCOL_VERSION == 3  # StepM on alpha (#324), and flat runs rejected (#882)
-    assert (v.DSR_LEVEL, v.FWER) == (0.95, 0.10)
+def test_the_rule_is_version_4_with_the_maintainers_levels():
+    # StepM on alpha (#324), flat runs rejected (#882), and runs that held nothing (#861)
+    assert v.PROTOCOL_VERSION == 4
+    assert (v.DSR_LEVEL, v.FWER, v.MIN_EXPOSURE) == (0.95, 0.10, 0.01)
     default = v.Case("strategies", "x", "a", "b", "c", [[0.0]], 0, 0.0, [0.0], 0.0, True)
     assert (default.uses_model, default.block, default.lags, default.seed) == (False, 5, 5, 0)
-    assert (default.reps, default.pbo_blocks) == (1000, 16)
+    assert (default.reps, default.pbo_blocks, default.exposure) == (1000, 16, None)
 
 
 def test_a_look_ahead_oracle_passes_every_statistic_so_only_the_oracle_check_stops_it():
@@ -240,5 +242,35 @@ def test_a_strategy_that_never_holds_anything_gets_a_verdict_through_the_harness
     assert any(c.name == "returns vary" and not c.passed for c in nothing.checks)
     bills = records | {RISK_FREE: [_line(d, {"value": 4.0}) for d in range(60)]}
     earning = evaluate(reg, bills, s, lambda data, now: {}, AT, Settings(FREE))
-    # With a bill rate the returns vary, so this is #861's cash-only case: still a candidate.
-    assert earning.verdict == "candidate"
+    # With a bill rate the returns vary. This is #861's cash-only case, which version 3 called
+    # a candidate. Version 4 rejects it, since it held nothing.
+    assert earning.verdict == "rejected"
+    assert earning.metrics["dsr"].value > 0.95  # the bill rate alone passes the DSR
+    position = next(c for c in earning.checks if c.name == "position")
+    assert not position.passed and position.reason == (
+        "its mean gross exposure is 0.00%, under the least of 1%: it held almost nothing, so "
+        "its returns are mostly the bill rate (#861)"
+    )
+
+
+def test_mean_gross_is_the_mean_of_the_absolute_weights_held():
+    assert v.mean_gross([{"A": 0.5, "B": -0.25}, {}, {"A": 1.5}]) == pytest.approx(0.75)
+    assert v.mean_gross([]) == 0.0
+
+
+def test_the_position_check_passes_at_the_least_exposure_and_fails_under_it():
+    edge = v._position(0.01)
+    assert (
+        edge.passed and edge.reason == "its mean gross exposure is 1.00%, at least the least of 1%"
+    )
+    assert not v._position(0.0099).passed
+
+
+def test_a_case_under_the_least_exposure_is_rejected_whatever_its_statistics():
+    rng = random.Random(3)
+    rows = [[0.01 + rng.gauss(0, 0.001) for _ in range(250)]]
+    case = v.Case("strategies", "x", "a", "b", "c", rows, 0, 0.0, [0.0] * 250, 0.01, True,
+                  pbo_blocks=None)  # fmt: skip
+    assert v.judge(case).verdict == "paper trade"
+    assert v.judge(replace(case, exposure=0.5)).verdict == "paper trade"
+    assert v.judge(replace(case, exposure=0.005)).verdict == "rejected"
