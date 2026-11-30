@@ -18,7 +18,8 @@ def test_the_modal_app_imports_with_its_tick_and_dependencies():
     assert isinstance(modal_app.tick, modal.Function)
     assert isinstance(modal_app.import_optionsdx, modal.Function)  # #240, run by hand
     assert isinstance(modal_app.build_graph, modal.Function)  # #427, and monthly (#572)
-    assert 'schedule=modal.Cron("0 3 1 * *")' in SCRIPT.read_text()
+    graph = 'timeout=24 * 60 * 60,\n              schedule=modal.Cron("0 3 1 * *")'
+    assert graph in SCRIPT.read_text()
     assert isinstance(modal_app.evaluate_strategy, modal.Function)  # #820, run by hand
     assert modal_app.REQUIREMENTS.name == "modal-requirements.txt"
 

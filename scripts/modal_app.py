@@ -159,7 +159,8 @@ def pull_filings(ciks: str) -> None:
     volume.commit()
 
 
-@app.function(image=image, volumes={DATA: volume}, timeout=60 * 60,
+# Modal's longest timeout, 24 hours: PCMCI's daily run over every ticker takes hours (#572, #971).
+@app.function(image=image, volumes={DATA: volume}, timeout=24 * 60 * 60,
               schedule=modal.Cron("0 3 1 * *"))  # fmt: skip
 def build_graph() -> None:
     """Build the dependency graph over every ticker, keep it, then commit (#427, #572).
