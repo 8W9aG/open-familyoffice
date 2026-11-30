@@ -13,7 +13,7 @@ def test_every_venue_names_its_source_and_how_it_was_read():
         assert model.venue == venue
         assert model.sourcing in SOURCINGS
         assert model.source.startswith(("https://", "docs/"))
-        assert model.read == "2026-11-27"
+        assert model.read == ("2026-11-30" if venue == "ibkr-us-futures" else "2026-11-27")
 
 
 def test_ibkr_fixed_charges_a_share_rate_with_a_floor_and_a_cap():

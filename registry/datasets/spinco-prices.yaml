@@ -1,0 +1,8 @@
+name: Spun-off companies' prices
+description: "Yahoo's daily bars for each spun-off company in `sec-edgar/spin-offs`, one series for each spinco, keyed by its central index key (#889). The ticker is the one its first 10-K or 10-Q with XBRL tags as `dei:TradingSymbol`, from about 2009. A spinco is dropped when it states no distribution date, tags no ticker, or has no Yahoo prices. It is also dropped when its first Yahoo bar is more than 45 days from its distribution date, since the symbol may then be a later company's. Yahoo drops delisted symbols, so the series keep only the survivors (#231). #970 holds a source for the delisted ones. Run it by hand: `open-familyoffice spinco-prices --store <root>`."
+provider: Yahoo, with tickers from SEC EDGAR
+url: https://finance.yahoo.com/
+access: free
+survivorship: biased
+publish: derived
+frequencies: [daily]

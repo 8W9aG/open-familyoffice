@@ -1,12 +1,17 @@
 """The verdict on a strategy or a portfolio: rejected, candidate or paper trade (#12).
 
-The maintainer set the rule on 2026-11-28 (#12), and its version 2 the same day (#324). It
-is :data:`PROTOCOL_VERSION`, and any change to it bumps that number, which
+The maintainer set the rule on 2026-11-28 (#12), and its version 2 the same day (#324).
+Version 3 came on 2026-11-30 (#882), and version 4 the same day (#861). It is
+:data:`PROTOCOL_VERSION`, and any change to it bumps that number, which
 ``scripts/changelog.py`` counts as breaking.
 
 - **Rejected** when the deflated Sharpe ratio is under :data:`DSR_LEVEL`, or when the
   harness's planted look-ahead oracle was not caught. Statistics can't see leakage, so
-  only the oracle can.
+  only the oracle can. Version 3 also rejects a run whose returns never vary, such as one
+  that held nothing with no bill rate known. It has no Sharpe ratio to test, and version 2
+  stopped with an error. Version 4 also rejects a run whose mean gross exposure is under
+  :data:`MIN_EXPOSURE`. Idle cash earns the bill rate, so a run that held almost nothing
+  has a steady return that the DSR takes for skill.
 - **Candidate** otherwise.
 - **Paper trade** when the studentized StepM also rejects it at :data:`FWER`, on each
   trial's alpha against zero (:func:`alphas`). Its mean excess return over the benchmark
@@ -30,7 +35,7 @@ first, as the b of the alphas, and :attr:`Case.excess_after_tax` must beat every
 from __future__ import annotations
 
 import statistics
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 
 from open_familyoffice.evaluation import Check, Estimate, Evaluation
@@ -38,9 +43,10 @@ from open_familyoffice.metrics import dsr, psr, sharpe
 from open_familyoffice.overfitting import pbo
 from open_familyoffice.selection import stepm
 
-PROTOCOL_VERSION = 2  # the decision rule's version: a change to the rule bumps it
+PROTOCOL_VERSION = 4  # the decision rule's version: a change to the rule bumps it
 DSR_LEVEL = 0.95  # the least deflated Sharpe ratio for "candidate"
 FWER = 0.10  # StepM's family-wise error rate across the ledger's trials
+MIN_EXPOSURE = 0.01  # the least mean gross exposure, Σ|w|, of a run that is judged (#861)
 LEAKAGE = (
     "it calls a language model, so its backtest has a large amount of leakage: the model may "
     "have seen the outcomes. Its paper test should run longer than other strategies'."
@@ -72,6 +78,8 @@ class Case:
         reps: StepM's bootstrap samples.
         pbo_blocks: The blocks of PBO's cross-validation, even. None skips PBO, which needs
             at least 2 trials and as many times as blocks.
+        exposure: The run's mean gross exposure, Σ|w| (:func:`mean_gross`). None, when it
+            wasn't measured, skips the position check.
     """
 
     kind: str
@@ -91,6 +99,39 @@ class Case:
     seed: int = 0
     reps: int = 1000
     pbo_blocks: int | None = 16
+    exposure: float | None = None
+
+
+def mean_gross(held: Sequence[Mapping[str, float]]) -> float:
+    """A run's mean gross exposure: the mean over its periods of Σ|w|.
+
+    Args:
+        held: The weights held over each period.
+
+    Returns:
+        The mean, or 0 for a run with no periods.
+    """
+    return statistics.fmean(sum(abs(w) for w in h.values()) for h in held) if held else 0.0
+
+
+def _position(exposure: float) -> Check:
+    """The check that a run held something: a mean gross exposure of at least the least.
+
+    Args:
+        exposure: The run's mean gross exposure.
+
+    Returns:
+        The check. It fails under :data:`MIN_EXPOSURE`.
+    """
+    held = exposure >= MIN_EXPOSURE
+    reason = (
+        f"its mean gross exposure is {exposure:.2%}, "
+        + ("at least" if held else "under")
+        + f" the least of {MIN_EXPOSURE:.0%}"
+    )
+    if not held:
+        reason += ": it held almost nothing, so its returns are mostly the bill rate (#861)"
+    return Check("position", held, reason)
 
 
 def _deflated(case: Case) -> float:
@@ -163,6 +204,42 @@ def _beats(case: Case) -> bool:
     return varied.index(case.selected) in picked
 
 
+def _oracle(case: Case) -> Check:
+    """Whether the harness caught its planted look-ahead oracle.
+
+    Args:
+        case: What the harness knows about the unit.
+
+    Returns:
+        The check.
+    """
+    caught = "the harness caught its planted look-ahead oracle"
+    missed = "the planted look-ahead oracle was not caught, so the harness may leak"
+    return Check("look-ahead oracle", case.oracle_caught, caught if case.oracle_caught else missed)
+
+
+def _flat(case: Case, returns: Sequence[float]) -> Evaluation:
+    """The verdict on a run whose returns never vary: rejected, since it has no Sharpe ratio.
+
+    Args:
+        case: What the harness knows about the unit.
+        returns: The selected run's returns, all equal.
+
+    Returns:
+        The evaluation record, rejected, with the oracle's check and the reason.
+    """
+    same = returns[0]  # pragma: no mutate, equivalent: every return is the same
+    checks = (
+        _oracle(case),
+        Check("returns vary", False,
+              f"every period returned {same:.6g}, so it has no Sharpe ratio to test: "
+              "for example, it held nothing and no bill rate was known (#882)"),
+    )  # fmt: skip
+    metrics = {"excess after tax": Estimate(case.excess_after_tax)}
+    return Evaluation(case.kind, case.unit, case.at, case.start, case.end, len(case.rows),
+                      metrics, checks, "rejected")  # fmt: skip
+
+
 def judge(case: Case) -> Evaluation:
     """The verdict on one unit, with each check's result and reason.
 
@@ -178,6 +255,8 @@ def judge(case: Case) -> Evaluation:
     if not 0 <= case.selected < len(case.rows):
         raise ValueError(f"row {case.selected} is not one of the {len(case.rows)} trials")
     returns = case.rows[case.selected]
+    if len(set(returns)) < 2:  # no Sharpe ratio to test: rejected, not an error (#882)
+        return _flat(case, returns)
     deflated = _deflated(case)
     metrics = {
         "sharpe": sharpe(returns),
@@ -190,9 +269,7 @@ def judge(case: Case) -> Evaluation:
         metrics["pbo"] = Estimate(result.pbo, statistics.pstdev(result.logits))
     chosen = _beats(case)
     checks = [
-        Check("look-ahead oracle", case.oracle_caught,
-              "the harness caught its planted look-ahead oracle" if case.oracle_caught else
-              "the planted look-ahead oracle was not caught, so the harness may leak"),
+        _oracle(case),
         Check("deflated Sharpe ratio", deflated >= DSR_LEVEL,
               f"DSR {deflated:.3f} against the level {DSR_LEVEL}, over {len(case.rows)} "
               f"trial(s)"),
@@ -204,12 +281,11 @@ def judge(case: Case) -> Evaluation:
     ]  # fmt: skip
     if case.uses_model:
         checks.append(Check("language model", True, LEAKAGE))
-    candidate = checks[0].passed and checks[1].passed
-    if not candidate:
-        verdict = "rejected"
-    elif checks[2].passed and checks[3].passed:
-        verdict = "paper trade"
-    else:
-        verdict = "candidate"
+    if case.exposure is not None:  # a case with no exposure measured isn't checked
+        checks.append(_position(case.exposure))
+    held = all(c.passed for c in checks if c.name == "position")
+    candidate = checks[0].passed and checks[1].passed and held
+    paper = checks[2].passed and checks[3].passed
+    verdict = "paper trade" if candidate and paper else "candidate" if candidate else "rejected"
     return Evaluation(case.kind, case.unit, case.at, case.start, case.end, len(case.rows),
                       metrics, tuple(checks), verdict)  # fmt: skip
