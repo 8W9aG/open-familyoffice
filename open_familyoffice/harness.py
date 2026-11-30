@@ -25,7 +25,7 @@ from datetime import datetime, timedelta
 from itertools import pairwise
 from typing import Any
 
-from open_familyoffice import betas, cash, pointintime, quality
+from open_familyoffice import betas, cash, edges, pointintime, quality
 from open_familyoffice.actions import basis, consistent
 from open_familyoffice.align import by_day, carry
 from open_familyoffice.benchmarks import Policy, _period, buy_and_hold, one_over_n
@@ -305,6 +305,8 @@ class Settings:
         vol_window: The past periods that the inverse-volatility benchmark's σ spans (#332).
         features: The precomputed series it reads, each checked for look-ahead (#370).
         conditions: The factor series that the stress report finds market conditions in (#328).
+        graphs: Reads a dependency graph's version as of a time, such as ``Store.graph``, for
+            the edges a strategy rests on (#430). None reports no edges.
     """
 
     venue: CostModel
@@ -316,6 +318,7 @@ class Settings:
     vol_window: int = 60
     features: tuple[Feature, ...] = ()
     conditions: tuple[Source, ...] = ()
+    graphs: edges.Reader | None = None
 
 
 def evaluate(registry: Registry, records: Records, strategy: Strategy, targets: Targets,
@@ -369,7 +372,8 @@ def evaluate(registry: Registry, records: Records, strategy: Strategy, targets: 
     extra = report(run, m, records, at, settings) | betas.report(run, held, m.times, records, at)
     e = _report(replace(judge(case), series=series), run, registry, tickers, settings, extra)
     faults = quality.checks(registry, records, firsts, at, strategy.horizon)
-    return replace(e, checks=e.checks + faults + pointintime.checks(settings.features, m))
+    relied = edges.check(strategy.edges, settings.graphs, at)  # reported only (#430)
+    return replace(e, checks=e.checks + faults + pointintime.checks(settings.features, m) + relied)
 
 
 def _excess(run: Run, benchmark: Run, settings: Settings) -> float:

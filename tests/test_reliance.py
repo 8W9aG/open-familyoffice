@@ -1,0 +1,123 @@
+"""The graph edges a strategy rests on, and how its verdict shows them (#430)."""
+
+from dataclasses import replace
+from datetime import UTC, datetime
+from pathlib import Path
+
+import pytest
+
+from open_familyoffice import edges, graphs, units
+from open_familyoffice.fields import RegistryError
+from open_familyoffice.graph import Edge
+from open_familyoffice.harness import Settings, evaluate
+from open_familyoffice.reliance import Reliance, parse
+from open_familyoffice.store import Store
+from tests.test_harness import AT, FREE, _hold, _registry, _walk
+
+HERE = Path("registry/strategies/s.yaml")
+V1 = datetime(2022, 1, 1, tzinfo=UTC)
+
+
+def _edge(**kw):
+    base = {"source": "fred/DGS10", "target": "yahoo/SPY", "method": "granger", "lag": 1,
+            "sign": -1, "size": -0.2, "error": 0.05, "p": 0.001, "q": 0.01,
+            "frequency": "monthly", "start": "2000-01-01", "end": "2021-12-01", "stable": True,
+            "held": True}  # fmt: skip
+    return Edge(**(base | kw))
+
+
+# Reading the registry's edges
+
+
+def test_edges_are_read_in_order_with_an_optional_method():
+    first = {"graph": "macro", "source": "a", "target": "b"}
+    second = {"graph": "macro", "source": "c", "target": "d", "method": "pcmci"}
+    got = parse(HERE, [first, second])
+    assert got == (Reliance("macro", "a", "b"), Reliance("macro", "c", "d", "pcmci"))
+    assert parse(HERE, []) == ()
+
+
+@pytest.mark.parametrize("items", [
+    "macro",  # not a list
+    ["macro"],  # an entry that isn't a mapping
+    [{"graph": "macro", "source": "a"}],  # no target
+    [{"graph": "macro", "source": "a", "target": "b", "lag": "1"}],  # an unknown key
+    [{"graph": "macro", "source": "a", "target": 3}],  # not text
+])  # fmt: skip
+def test_a_malformed_edges_list_is_refused(items):
+    with pytest.raises(RegistryError, match=r"^registry/strategies/s.yaml: "):
+        parse(HERE, items)
+
+
+def test_an_unknown_method_is_refused():
+    with pytest.raises(RegistryError, match="method 'guess' is not one of granger, pcmci"):
+        parse(HERE, [{"graph": "macro", "source": "a", "target": "b", "method": "guess"}])
+
+
+def test_each_registered_strategy_names_only_known_graphs():
+    for strategy in units.load().strategies.values():
+        assert all(r.graph in graphs.GRAPHS for r in strategy.edges), strategy.id
+
+
+# The verdict's report
+
+
+def _reader(versions):
+    return lambda name, when: versions.get(name, (None, []))
+
+
+def test_a_usable_edge_passes_with_its_kind():
+    read = _reader({"macro": (V1, [_edge()])})
+    (got,) = edges.check((Reliance("macro", "fred/DGS10", "yahoo/SPY"),), read, AT)
+    assert got.name == "edges" and got.passed
+    assert got.reason == ("a warning that doesn't change the verdict (#430): fred/DGS10 -> "
+                          "yahoo/SPY in macro: predictive (granger), usable")  # fmt: skip
+
+
+def test_an_unusable_missing_or_unbuilt_edge_fails_and_says_why():
+    read = _reader({"macro": (V1, [_edge(held=False), _edge(method="pcmci", q=0.5)])})
+    relied = (Reliance("macro", "fred/DGS10", "yahoo/SPY", "granger"),
+              Reliance("macro", "fred/DGS10", "yahoo/QQQ"),
+              Reliance("rates", "fred/DGS10", "yahoo/SPY"))  # fmt: skip
+    (got,) = edges.check(relied, read, AT)
+    assert not got.passed
+    assert "yahoo/SPY in macro: predictive (granger), no longer usable" in got.reason
+    assert "yahoo/QQQ in macro: not an edge of the version of 2022-01-01" in got.reason
+    assert "in rates: no version of the graph as of then" in got.reason
+
+
+def test_with_no_method_the_usable_edge_then_the_strongest_is_shown():
+    weak, strong = _edge(q=0.04, method="pcmci"), _edge(q=0.001)
+    read = _reader({"macro": (V1, [weak, strong, _edge(q=0.0001, stable=False)])})
+    (got,) = edges.check((Reliance("macro", "fred/DGS10", "yahoo/SPY"),), read, AT)
+    assert got.passed and "(granger), usable" in got.reason  # q 0.001 beats 0.04
+    both = _reader({"macro": (V1, [_edge(q=0.2, held=False), _edge(q=0.3, held=False,
+                                                                   method="pcmci")])})  # fmt: skip
+    (got,) = edges.check((Reliance("macro", "fred/DGS10", "yahoo/SPY"),), both, AT)
+    assert "(granger), no longer usable" in got.reason  # neither usable: the lower q
+
+
+def test_no_edges_or_no_reader_gives_no_check():
+    assert edges.check((), _reader({}), AT) == ()
+    assert edges.check((Reliance("macro", "a", "b"),), None, AT) == ()
+
+
+def test_the_evaluation_reads_the_graph_as_of_its_time_from_the_store(tmp_path):
+    store = Store(tmp_path)
+    store.save_graph("macro", V1, [_edge(target="prices/AAA")])
+    store.save_graph("macro", datetime(2023, 1, 1, tzinfo=UTC), [])  # after AT: not seen
+    reg, s = _registry(["AAA"])
+    s = replace(s, edges=(Reliance("macro", "fred/DGS10", "prices/AAA"),))
+    records = {units.Source("prices", "AAA"): _walk(60, seed=1)}
+    e = evaluate(reg, records, s, _hold, AT, Settings(FREE, graphs=store.graph))
+    (got,) = [c for c in e.checks if c.name == "edges"]
+    assert got.passed and "predictive (granger), usable" in got.reason
+    plain = evaluate(reg, records, s, _hold, AT, Settings(FREE))
+    assert not [c for c in plain.checks if c.name == "edges"]
+
+
+def test_a_strategy_file_with_edges_loads_them():
+    edge = {"graph": "macro", "source": "a", "target": "b"}
+    data = {"name": "S", "description": "D", "horizon": "daily", "status": "prelive",
+            "tickers": ["AAA"], "edges": [edge]}  # fmt: skip
+    assert units._strategy(HERE, data).edges == (Reliance("macro", "a", "b"),)

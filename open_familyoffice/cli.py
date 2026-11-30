@@ -138,7 +138,7 @@ def evaluate_portfolio_command(portfolio: str, root: Path, venue: str, regime: s
     except ValueError as error:
         raise click.ClickException(str(error)) from error
     result = evaluate_portfolio(registry, records, unit, codes, datetime.now(UTC),  # type: ignore[arg-type]
-                                Settings(VENUES[venue], regime))  # fmt: skip
+                                Settings(VENUES[venue], regime, graphs=store.graph))  # fmt: skip
     store.evaluate(result)
     click.echo(f"{portfolio}: {result.verdict}")
     for check in result.checks:

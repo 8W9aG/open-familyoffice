@@ -806,3 +806,15 @@ def test_a_strategy_holding_an_unadjusted_future_is_warned_of_its_rolls():
         "a warning that doesn't change the verdict (#464): AAA put one contract after another, "
         "unadjusted, so each roll is a price jump in the returns that no one could trade"
     )
+
+
+def test_a_ticker_s_quoted_spread_reaches_the_evaluation_s_costs():
+    from open_familyoffice.quotes import Spread
+
+    reg, s = _registry(["AAA"])
+    records = {Source("prices", "AAA"): _walk(60, seed=1)}
+    plain = evaluate(reg, records, s, _hold, AT, Settings(FREE))
+    quoted = replace(reg.tickers["AAA"], spread=Spread(50.0, date(2000, 1, 1), "x", "2026-01-01"))
+    reg = replace(reg, tickers={"AAA": quoted})
+    wide = evaluate(reg, records, s, _hold, AT, Settings(FREE))
+    assert wide.metrics["costs"].value > plain.metrics["costs"].value
