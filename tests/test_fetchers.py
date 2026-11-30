@@ -335,9 +335,10 @@ def test_fred_is_skipped_with_no_key(monkeypatch, key):
 
 def test_each_dataset_of_the_registry_has_a_fetcher():
     assert {"yahoo-finance": yahoo, "fred": fred, "sec-edgar": sec_edgar, "sec-xbrl": sec_xbrl,
-            "macro-calendar": macro_calendar, "french-library": french,
+            "sec-insiders": None, "macro-calendar": macro_calendar, "french-library": french,
             "alpha-vantage": alpha_vantage, "aqr-data-library": aqr.fetch,
-            "index-history": membership.fetch} == FETCHERS  # fmt: skip
+            "index-history": membership.fetch} == FETCHERS | {"sec-insiders": None}  # fmt: skip
+    assert "sec-insiders" in FETCHERS  # a partial of insiders.fetch (tests/test_insiders.py)
 
 
 # A French daily file, cut short: notes, the header, three days, then the copyright (#330).
