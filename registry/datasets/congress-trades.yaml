@@ -1,0 +1,8 @@
+name: Congress members' disclosed trades
+description: "The trades that US senators and representatives disclose in Periodic Transaction Reports under the STOCK Act, from each chamber's own site (#814). The House's yearly index and its e-filed PDFs, and the Senate's eFD search, whose notice the maintainer accepted. A symbol is a ticker as filed. A bar is one filing day's trades in that ticker: purchases and sales, the sums of their amount ranges, and the counts by chamber, known from 00:00 UTC on the day after the filing, never at the trade date. An amendment's trades are counted in `amendments` only. Scanned and paper reports, and rows with no ticker (bonds, notes, options named in words), are not read. Each report's trades are kept on the Volume under `congress/`. Run it by hand: `open-familyoffice congress-trades --store <root> --since <year>`."
+provider: U.S. House Clerk and U.S. Senate, from their disclosure sites
+url: https://disclosures-clerk.house.gov/FinancialDisclosure
+access: free
+survivorship: free
+publish: derived
+frequencies: [daily]
