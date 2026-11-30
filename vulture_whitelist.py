@@ -19,6 +19,7 @@ _.horizon  # unused variable (open_familyoffice/units.py)
 _.multiplier  # unused variable (open_familyoffice/units.py): templates/_ticker.html
 _.months  # unused variable (open_familyoffice/units.py): templates/_ticker.html
 _.roll  # unused variable (open_familyoffice/units.py): templates/_ticker.html
+_.trigger  # unused variable (open_familyoffice/contracts.py): templates/_ticker.html (#464)
 _.style  # unused variable (open_familyoffice/units.py): templates/_ticker.html
 _.contract  # unused variable (open_familyoffice/units.py): templates/_ticker.html
 _.tick  # unused function (scripts/modal_app.py): Modal runs it on its schedule

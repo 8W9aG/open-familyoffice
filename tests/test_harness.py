@@ -217,6 +217,7 @@ def test_a_planted_pattern_is_found():
     assert e.checks[5].reason == (
         "it holds short positions, which the tax rules here don't cover: before tax"
     )
+    assert next(c for c in e.checks if c.name == "borrow fee").passed is False
 
 
 def test_two_tickers_are_judged_against_both_benchmarks():
@@ -781,3 +782,27 @@ def test_the_benchmarks_share_among_the_tickers_listed_then():
     assert listed(["EARLY", "LATE"], m, late) == ["EARLY", "LATE"]
     runs = benchmark_runs(m, ["EARLY", "LATE"], FREE, CAPITAL)
     assert runs[1].held[0] == {"EARLY": 1.0} and runs[1].held[2] == {"EARLY": 0.5, "LATE": 0.5}
+
+
+def test_a_strategy_holding_an_unadjusted_future_is_warned_of_its_rolls():
+    from open_familyoffice.contracts import Contract
+
+    reg, s = _registry(["AAA", "BBB"])
+    future = replace(reg.tickers["AAA"], market="futures",
+                     contract=Contract(1.0, ("H",), "front month", "provider", "none"))  # fmt: skip
+    adjusted = replace(future, contract=replace(future.contract, adjustment="ratio"))
+    records = {Source("prices", t): _walk(120, seed=i) for i, t in enumerate(["AAA", "BBB"])}
+    for tickers, warned in (({"AAA": future}, True), ({"AAA": adjusted}, False), ({}, False)):
+        r = Registry(reg.datasets, {**reg.tickers, **tickers}, reg.strategies, {})
+        e = evaluate(r, records, s, lambda _d, _n: {"AAA": 0.5, "BBB": 0.5}, AT, Settings(FREE))
+        checks = {c.name: c for c in e.checks}
+        assert ("futures roll" in checks) == warned
+    r = Registry(reg.datasets, {**reg.tickers, "AAA": future}, reg.strategies, {})
+    e = evaluate(r, records, s, lambda _d, _n: {"AAA": 0.5, "BBB": 0.5}, AT, Settings(FREE))
+    roll = next(c for c in e.checks if c.name == "futures roll")
+    names = [c.name for c in e.checks]  # added after the others, which stay
+    assert names.index("futures roll") > names.index("regulated venues") > names.index("tax")
+    assert roll.passed is False and roll.reason == (
+        "a warning that doesn't change the verdict (#464): AAA put one contract after another, "
+        "unadjusted, so each roll is a price jump in the returns that no one could trade"
+    )

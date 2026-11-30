@@ -381,7 +381,7 @@ def _report(e: Evaluation, run: Run, registry: Registry, tickers: Sequence[str],
                "costs": Estimate(run.costs / settings.capital),
                "financing": Estimate(run.financing / settings.capital), **extra}  # fmt: skip
     sr = sharpe_ratio(run.returns)
-    if sr is not None and sr > 0:
+    if sr is not None and sr > 0:  # pragma: no mutate, equivalent: no float run's ratio is 0
         skew, kurt = moments(run.returns)
         metrics["min track record"] = Estimate(min_track_record(sr, skew, kurt))
     metrics["sharpe, excess"] = cash.excess_sharpe(run.returns, run.bills)
@@ -401,6 +401,13 @@ def _report(e: Evaluation, run: Run, registry: Registry, tickers: Sequence[str],
               "(#231): " + (f"{', '.join(loose)} trade on unregulated venues" if loose
                             else "every ticker trades on a regulated venue")),
     )  # fmt: skip
+    unadjusted = sorted(t for t in tickers if (c := registry.tickers[t].contract) is not None
+                        and c.adjustment == "none")  # fmt: skip
+    if unadjusted:  # each roll is a jump in the returns: a warning that doesn't change the verdict
+        checks += (Check("futures roll", False, "a warning that doesn't change the verdict "
+                         f"(#464): {', '.join(unadjusted)} put one contract after another, "
+                         "unadjusted, so each roll is a price jump in the returns that no one "
+                         "could trade"),)  # fmt: skip
     if run.short:  # a default fee, not each stock's: a warning that doesn't change the verdict
         checks += (Check("borrow fee", False, "a warning that doesn't change the verdict (#554): "
                          f"shorts pay a default fee of {settings.venue.borrow_fee:.2%} a year, "

@@ -9,7 +9,7 @@
   {% if unit.tradable %}{% call fact("Venue") %}{{ unit.venue }}, {{ "regulated" if unit.regulated else "not regulated" }}{% endcall %}
   {% else %}{% call fact("Publisher") %}{{ unit.venue }}. Not tradable: no strategy may hold it.{% endcall %}{% endif %}
   {% call fact("Currency") %}{{ unit.currency }}{% endcall %}
-  {% if unit.contract %}{% call fact("Contract") %}× {{ unit.contract.multiplier|round(4) }}, expiring in {{ unit.contract.months|join(", ") }}. Roll: {{ unit.contract.roll }}{% endcall %}{% endif %}
+  {% if unit.contract %}{% call fact("Contract") %}× {{ unit.contract.multiplier|round(4) }}, expiring in {{ unit.contract.months|join(", ") }}. Roll: {{ unit.contract.roll }} The roll's day: {{ unit.contract.trigger }}. Past prices at a roll: {{ "not adjusted, so each roll is a jump" if unit.contract.adjustment == "none" else unit.contract.adjustment ~ "-adjusted" }}.{% endcall %}{% endif %}
   {% if unit.chain %}{% call fact("Options on") %}{{ unit_link(root, "tickers", unit.chain.underlying) }}, {{ unit.chain.style }}, × {{ unit.chain.multiplier|round(4) }}{% endcall %}{% endif %}
   {% call fact("Data from") %}{% for s in unit.sources %}{{ unit_link(root, "datasets", s.dataset) }} as <span class="font-mono">{{ s.symbol }}</span>{% if not loop.last %}, {% endif %}{% endfor %}{% endcall %}
   {% call fact("Strategies that trade it") %}{{ unit_links(root, "strategies", unit.strategies) }}{% endcall %}
