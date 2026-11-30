@@ -19,9 +19,10 @@ from typing import Any
 from labinacan.figures.svg import Figure, Panel
 from markupsafe import Markup
 
+from open_familyoffice.benchmarks import Policy, buy_and_hold
 from open_familyoffice.costs import CostModel
 from open_familyoffice.evaluation import Estimate, Evaluation
-from open_familyoffice.harness import CAPITAL, Market, Policy, buy_and_hold, simulate
+from open_familyoffice.harness import CAPITAL, Market, simulate
 from open_familyoffice.metrics import (
     cvar,
     max_drawdown,

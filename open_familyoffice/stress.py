@@ -365,7 +365,8 @@ def _inverse_volatility(run: Run, m: Market, settings: Settings) -> dict[str, Es
     Returns:
         The mean excess after costs and tax, for 2 or more tickers. Empty for one.
     """
-    from open_familyoffice.harness import _excess, inverse_volatility, simulate  # a cycle
+    from open_familyoffice.benchmarks import inverse_volatility
+    from open_familyoffice.harness import _excess, simulate  # a cycle
 
     tickers = sorted(m.closes)
     if len(tickers) < 2:
