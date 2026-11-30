@@ -1,0 +1,8 @@
+name: Coinbase Exchange
+description: "Daily and hourly candles of each product on Coinbase Exchange, a US-regulated crypto exchange, from its public API with no key (#663). It keeps its dead coins. A product that Coinbase has stopped has the status delisted, and it still serves its candles up to its last day of trading, so its last candle is its last price. On 2026-11-30 it listed 847 products, 348 of them delisted. Of 502 coins, 98 (19.5%) had no live product left. They died from 2022 to 2026: 6, 24, 14, 26 and 28 a year. The prices are Coinbase's own trades, not an average over unregulated exchanges, whose volume is mostly fake (crypto-wash-trading.md). Its universe is the coins that Coinbase chose to list, which is far smaller than the whole market. Coinbase listed few coins in 2018, so it can't show that year's attrition, which crypto-survivorship-bias.md puts at 32% of CoinMarketCap's coins. The free sources that cover the whole market can't do that either: CoinGecko lists inactive coins only on a paid plan, and CoinMarketCap gives a dead coin's dates only with a key. The repo has no fetcher for it yet (#935)."
+provider: Coinbase
+url: https://docs.cdp.coinbase.com/exchange/introduction/welcome
+access: free
+survivorship: free
+publish: derived
+frequencies: [daily, hourly]
