@@ -20,7 +20,7 @@ from collections.abc import Callable
 from datetime import UTC, date, datetime, timedelta
 from typing import TYPE_CHECKING, Any
 
-from open_familyoffice import aqr, releases, web, xbrl
+from open_familyoffice import aqr, releases, spinoffs, web, xbrl
 from open_familyoffice import fomc as calendar
 from open_familyoffice import fred as api
 from open_familyoffice.store import KNOWN, Bar
@@ -193,34 +193,39 @@ def fred_known(realtime_start: str) -> float:
 
 
 def sec_edgar(symbol: str, horizon: str, last: str | None) -> list[Bar]:
-    """Pull a company's corporate events from its EDGAR filings.
+    """Pull a company's corporate events from its EDGAR filings, or the spin-offs (#803).
 
     Each filing that marks an event is a bar at its acceptance time. The bar has a field of 1
     for each event: the form (:data:`EDGAR_FORMS`), or ``8-K <item>`` (:data:`EDGAR_ITEMS`).
     The end of a former name is a bar with :data:`NAME_CHANGE`. Only the recent filings
-    count: at least a year's, or the last 1,000.
+    count: at least a year's, or the last 1,000. The symbol ``spin-offs`` reads every
+    spinco's Form 10 filings instead (:func:`spinoffs.bars`), from the quarter of ``last``.
 
     Args:
-        symbol: The company's central index key (CIK), such as "320193".
+        symbol: The company's central index key (CIK), such as "320193", or ``spin-offs``.
         horizon: Unused: a filing has no horizon.
         last: The time of the series' last known value, or None.
 
     Returns:
         The events from a week before ``last``, or all of them, merged by time.
-        :func:`_sec_json` raises FetchSkipped when SEC_USER_AGENT isn't set.
+        :func:`_sec` raises FetchSkipped when SEC_USER_AGENT isn't set.
     """
     del horizon  # a filing has no horizon
-    return edgar_events(_sec_json(EDGAR_URL.format(cik=int(symbol))), _start(last))
+    start = _start(last)
+    if symbol == spinoffs.SYMBOL:
+        first = date.fromisoformat(start) if start else spinoffs.FIRST
+        return spinoffs.bars(spinoffs.paced(_sec), first, datetime.now(UTC).date())
+    return edgar_events(json.loads(_sec(EDGAR_URL.format(cik=int(symbol)))), start)
 
 
-def _sec_json(url: str) -> dict[str, Any]:
-    """A JSON document from data.sec.gov, asked for with the contact the SEC requires.
+def _sec(url: str) -> bytes:
+    """A document from the SEC, asked for with the contact the SEC requires.
 
     Args:
-        url: The document's URL, on data.sec.gov.
+        url: The document's URL, on data.sec.gov or www.sec.gov.
 
     Returns:
-        The parsed document.
+        Its bytes.
 
     Raises:
         FetchSkipped: SEC_USER_AGENT isn't set. The SEC asks each automated client to
@@ -233,8 +238,7 @@ def _sec_json(url: str) -> dict[str, Any]:
     headers = {"User-Agent": agent}  # pragma: no mutate, equivalent: urllib normalises case
     request = urllib.request.Request(url, headers=headers)  # noqa: S310 (a fixed https URL)
     with urllib.request.urlopen(request, timeout=60) as response:  # noqa: S310 (a fixed https URL)
-        document: dict[str, Any] = json.loads(web.read(response, url))
-    return document
+        return web.read(response, url)
 
 
 def sec_xbrl(symbol: str, horizon: str, last: str | None) -> list[Bar]:
@@ -262,7 +266,7 @@ def sec_xbrl(symbol: str, horizon: str, last: str | None) -> list[Bar]:
         raise ValueError(
             f"{symbol!r} is not <CIK>.<field> with a field of {', '.join(xbrl.FIELDS)}"
         )
-    document = _sec_json(XBRL_URL.format(cik=int(cik)))
+    document = json.loads(_sec(XBRL_URL.format(cik=int(cik))))
     return [Bar(f"{end}T00:00:00+00:00", {"value": value, KNOWN: fred_known(filed)})
             for end, filed, value in xbrl.facts(document, field)]  # fmt: skip
 

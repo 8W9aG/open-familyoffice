@@ -649,7 +649,7 @@ def test_each_fetcher_refuses_a_reply_over_its_cap(monkeypatch):
     with pytest.raises(ValueError, match="^https://api.stlouisfed.org/x: the reply is over 4"):
         fredapi._get("https://api.stlouisfed.org/x", {"k": "v"})
     with pytest.raises(ValueError, match="^https://data.sec.gov/x.json: the reply is over 4"):
-        fetchers._sec_json("https://data.sec.gov/x.json")
+        fetchers._sec("https://data.sec.gov/x.json")
 
 
 def test_the_fomc_pages_have_their_own_smaller_cap(monkeypatch):
