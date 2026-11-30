@@ -52,6 +52,7 @@ def test_it_copies_each_folder_and_stamps_the_time(tmp_path):
         "evaluations/strategies/pair.jsonl": b'{"a": 1}\n',
         "/ledgers/strategies/pair.jsonl": b'{"b": 2}\n',
         "graphs/macro.jsonl": b'{"c": 3}\n',
+        "failures/strategies/pair.jsonl": b'{"d": 4}\n',
         "pulls.jsonl": b"not copied\n",
     })  # fmt: skip
     notes = sfv.copy(volume, tmp_path / "copy", NOW)
@@ -61,8 +62,10 @@ def test_it_copies_each_folder_and_stamps_the_time(tmp_path):
     assert (copy / "graphs" / "macro.jsonl").read_bytes() == b'{"c": 3}\n'
     assert not (copy / "pulls.jsonl").exists()
     assert (copy / "read_at.txt").read_text() == "2026-11-28T14:00:00+00:00\n"
-    assert notes == ["evaluations/: 1 file(s)", "ledgers/: 1 file(s)", "graphs/: 1 file(s)"]
-    assert sfv.FOLDERS == ("evaluations", "ledgers", "graphs")
+    assert (copy / "failures" / "strategies" / "pair.jsonl").read_bytes() == b'{"d": 4}\n'
+    assert notes == ["evaluations/: 1 file(s)", "ledgers/: 1 file(s)", "graphs/: 1 file(s)",
+                     "failures/: 1 file(s)"]  # fmt: skip
+    assert sfv.FOLDERS == ("evaluations", "ledgers", "graphs", "failures")
     assert int(FileEntryType.FILE) == sfv.FILE
 
 
@@ -109,6 +112,7 @@ def test_main_prints_each_note(tmp_path, capsys):
     assert capsys.readouterr().out == (
         "evaluations/ isn't on the Volume yet, so the copy is empty\nledgers/: 1 file(s)\n"
         "graphs/ isn't on the Volume yet, so the copy is empty\n"
+        "failures/ isn't on the Volume yet, so the copy is empty\n"
     )
     assert volume.reads == ["ledgers/portfolios/mix.jsonl"]
 
