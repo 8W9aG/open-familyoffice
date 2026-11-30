@@ -299,3 +299,24 @@ def sec_text(ciks: tuple[int, ...], root: Path) -> None:
     for cik in ciks:
         new, revised = filings.pull(Store(root), cik, get, datetime.now(UTC))
         click.echo(f"{cik}: {new} new and {revised} revised measures")
+
+
+@main.command("spinco-prices")
+@click.option("--store", "root", required=True, type=click.Path(file_okay=False, path_type=Path),
+              help="The store's root: the Volume's mount, or a local folder.")  # fmt: skip
+def spinco_prices(root: Path) -> None:
+    """Keep Yahoo's daily bars for each spun-off company, keyed by its CIK (#889).
+
+    Args:
+        root: The store's root, which holds ``sec-edgar/spin-offs``.
+    """
+    from datetime import UTC, datetime
+
+    from open_familyoffice import fetchers, spincos, spinoffs
+    from open_familyoffice.store import Store
+
+    get = spinoffs.paced(fetchers._sec)
+    outcomes = spincos.pull(Store(root), get, lambda t: fetchers.yahoo(t, "daily", None),
+                            datetime.now(UTC))  # fmt: skip
+    for outcome, count in sorted(outcomes.items()):
+        click.echo(f"{outcome}: {count}")

@@ -1,0 +1,187 @@
+"""Daily prices of spun-off companies, keyed by CIK, for the survivors only (#889).
+
+Each spinco in ``sec-edgar/spin-offs`` (#803) is named by its CIK. Its ticker as filed comes
+from ``dei:TradingSymbol`` on the cover page of its first 10-K or 10-Q with XBRL. That tag is
+in filings from about 2009, and required from 2019. EDGAR's submissions list only today's
+tickers, so they aren't read.
+
+Yahoo gives the daily bars for that ticker. Yahoo drops delisted symbols, so a spinco that was
+later acquired or delisted has no prices, and the series keep only the survivors (#231). The
+maintainer chose this as a start on 2026-11-30. #970 holds a source for the delisted ones.
+
+A delisted symbol can pass to a new company. So the first Yahoo bar must fall within
+:data:`WINDOW` of the spin-off's distribution date, or the spinco is dropped as a mismatch.
+"""
+
+from __future__ import annotations
+
+import json
+import re
+from collections import Counter
+from collections.abc import Callable, Iterable
+from datetime import UTC, datetime, timedelta
+from typing import Any
+
+from open_familyoffice import spinoffs
+from open_familyoffice.spinoffs import FILING_URL, SUBMISSIONS_URL, Get
+from open_familyoffice.store import Bar, Store
+from open_familyoffice.units import Source
+
+DATASET = "spinco-prices"  # the dataset of the spincos' Yahoo bars, one series for each CIK
+PERIODIC = ("10-K", "10-Q")  # the filings whose cover page names the ticker
+TRIES = 3  # the first periodic filings to read for a ticker
+WINDOW = timedelta(days=45)  # how far the first bar may be from the distribution date
+TAG = r"dei:TradingSymbol"
+INLINE = re.compile(r"name=\"" + TAG + r"\"[^>]*>(?:\s*<[^>]+>)*\s*([A-Za-z][A-Za-z.-]{0,9})")
+INSTANCE = re.compile(r"<" + TAG + r"[^>]*>\s*([A-Za-z][A-Za-z.-]{0,9})\s*</" + TAG + ">")
+LINKBASES = ("_cal.xml", "_def.xml", "_lab.xml", "_pre.xml")  # XBRL files with no facts
+History = Callable[[str], list[Bar]]  # reads a Yahoo symbol's daily bars
+
+# The reasons a spinco has no series, and the count of those kept
+NO_DATE = "no distribution date"
+NO_TICKER = "no ticker"
+NO_PRICES = "no prices"
+MISMATCH = "mismatch"
+KEPT = "kept"
+
+
+def periodic(pages: Iterable[dict[str, Any]]) -> list[tuple[str, str, str]]:
+    """A filer's 10-K and 10-Q filings with XBRL, from the columns of its submissions' pages.
+
+    Args:
+        pages: Each page's columns, as ``data.sec.gov`` gives them.
+
+    Returns:
+        Each filing's acceptance time, accession number and primary document, in time order.
+    """
+    found = []
+    for page in pages:
+        for n, form in enumerate(page["form"]):
+            if form in PERIODIC and page["isXBRL"][n]:
+                when = datetime.fromisoformat(page["acceptanceDateTime"][n]).astimezone(UTC)
+                found.append((when.isoformat(), page["accessionNumber"][n],
+                              page["primaryDocument"][n]))  # fmt: skip
+    return sorted(found)
+
+
+def ticker_in(raw: bytes) -> str | None:
+    """The ticker that a filing's XBRL tags as ``dei:TradingSymbol``, in Yahoo's form.
+
+    Args:
+        raw: An inline XBRL page, or an XBRL instance.
+
+    Returns:
+        The ticker, in capitals and with a dash for a class's dot ("BRK.B" is "BRK-B"), or
+        None when the document doesn't tag one.
+    """
+    words = raw.decode(errors="replace")  # a stray byte mustn't stop the read
+    found = INLINE.search(words) or INSTANCE.search(words)
+    return found.group(1).upper().replace(".", "-") if found else None
+
+
+def instances(names: Iterable[str]) -> list[str]:
+    """The files of a filing's folder that may be its XBRL instance.
+
+    Args:
+        names: The folder's file names.
+
+    Returns:
+        The ``.xml`` files that are neither a linkbase nor the filing summary.
+    """
+    return [n for n in names if n.endswith(".xml") and not n.endswith(LINKBASES)
+            and n != "FilingSummary.xml"]  # fmt: skip
+
+
+def symbol(cik: int, get: Get) -> str | None:
+    """A spinco's ticker as filed: the first that its 10-K or 10-Q filings tag.
+
+    Args:
+        cik: The spinco's CIK.
+        get: Reads one URL of the SEC's.
+
+    Returns:
+        The ticker in Yahoo's form, or None when none of its first :data:`TRIES` periodic
+        filings with XBRL tags one.
+    """
+    main = json.loads(get(SUBMISSIONS_URL.format(name=f"CIK{cik:010d}.json")))
+    pages = [main["filings"]["recent"]]
+    pages += [json.loads(get(SUBMISSIONS_URL.format(name=f["name"])))
+              for f in main["filings"].get("files", [])]  # fmt: skip
+    for _, accession, primary in periodic(pages)[:TRIES]:
+        folder = accession.replace("-", "")
+        found = ticker_in(get(FILING_URL.format(cik=cik, folder=folder, name=primary)))
+        if found:
+            return found
+        listing = json.loads(get(FILING_URL.format(cik=cik, folder=folder, name="index.json")))
+        for name in instances(item["name"] for item in listing["directory"]["item"]):
+            found = ticker_in(get(FILING_URL.format(cik=cik, folder=folder, name=name)))
+            if found:
+                return found
+    return None
+
+
+def distributions(events: Iterable[Bar]) -> dict[int, float | None]:
+    """Each spinco's distribution date, as its latest Form 10 filing states it.
+
+    Args:
+        events: The bars of ``sec-edgar/spin-offs``, in time order.
+
+    Returns:
+        The date in seconds since 1970 (UTC) by the spinco's CIK, or None when no filing
+        states one.
+    """
+    found: dict[int, float | None] = {}
+    for bar in events:
+        cik = int(bar.values[spinoffs.SPINCO])
+        found[cik] = bar.values.get(spinoffs.DISTRIBUTION, found.get(cik))
+    return found
+
+
+def prices(ticker: str, distribution: float, history: History) -> tuple[list[Bar], str]:
+    """A spinco's Yahoo bars, if they start near its distribution date.
+
+    Args:
+        ticker: Its ticker as filed, in Yahoo's form.
+        distribution: Its distribution date, in seconds since 1970 (UTC).
+        history: Reads a Yahoo symbol's daily bars.
+
+    Returns:
+        The bars and :data:`KEPT`, or no bars and the reason: :data:`NO_PRICES` or
+        :data:`MISMATCH`.
+    """
+    bars = history(ticker)
+    if not bars:
+        return [], NO_PRICES
+    first = datetime.fromisoformat(bars[0].time)
+    if abs(first - datetime.fromtimestamp(distribution, UTC)) > WINDOW:
+        return [], MISMATCH  # a later company's symbol, or a series that starts late
+    return bars, KEPT
+
+
+def pull(store: Store, get: Get, history: History, now: datetime) -> Counter[str]:
+    """Record each spinco's Yahoo bars, keyed by its CIK, and count each outcome.
+
+    Args:
+        store: The store, which holds ``sec-edgar/spin-offs``.
+        get: Reads one URL of the SEC's.
+        history: Reads a Yahoo symbol's daily bars.
+        now: The time of the pull.
+
+    Returns:
+        How many spincos each outcome has: :data:`KEPT`, or a reason to drop the spinco.
+    """
+    events = store.bars(Source("sec-edgar", spinoffs.SYMBOL))
+    outcomes: Counter[str] = Counter()
+    for cik, distribution in sorted(distributions(events).items()):
+        if distribution is None:
+            outcomes[NO_DATE] += 1
+            continue
+        ticker = symbol(cik, get)
+        if ticker is None:
+            outcomes[NO_TICKER] += 1
+            continue
+        bars, outcome = prices(ticker, distribution, history)
+        outcomes[outcome] += 1
+        if bars:
+            store.record(Source(DATASET, str(cik)), bars, now)
+    return outcomes
