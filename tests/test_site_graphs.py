@@ -90,14 +90,15 @@ def test_ties_in_q_are_ordered_by_source_target_lag_and_method():
 def test_a_build_with_no_store_says_each_graph_has_no_data_yet(tmp_path):
     out = tmp_path / "dist"
     site_build.build(out, templates=TEMPLATES, sections=(site.graphs_section(),))
-    index = (out / "graphs" / "index.html").read_text()
     for name in GRAPHS:
-        assert f'href="../graphs/{name}.html"' in index
         page = (out / "graphs" / f"{name}.html").read_text()
         assert "No data yet: no version of this graph was saved as of this build" in page
         assert "<svg" not in page.split("</header>")[-1]
-    assert "No data yet" in index
-    assert 'href="graphs/index.html" class=' in (out / "index.html").read_text()
+        # The graph sits under Tickers (#770), and has no index of its own.
+        assert f'href="../tickers/index.html">Tickers</a> / <span class="font-mono">{name}' in page
+    assert not (out / "graphs" / "index.html").exists()
+    home = (out / "index.html").read_text()
+    assert "graphs/index.html" not in home and ">Graphs</a>" not in home
 
 
 def test_a_page_draws_the_version_as_of_the_store_copy(tmp_path):
@@ -124,8 +125,6 @@ def test_a_page_draws_the_version_as_of_the_store_copy(tmp_path):
     assert "sign not stable" in page and "sign not held out of sample" in page
     assert "−" in page and "0.25 ± 0.05" in page
     assert "fred/M2SL</td>" in page  # the unusable edges are listed
-    index = (out / "graphs" / "index.html").read_text()
-    assert "2026-06-30" in index and "2026-09-30" not in index
 
 
 def test_a_store_with_no_copy_time_is_read_as_of_now(tmp_path):

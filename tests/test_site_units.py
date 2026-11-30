@@ -5,6 +5,7 @@ from pathlib import Path
 from labinacan.site import build as site_build
 
 from open_familyoffice import site
+from open_familyoffice.graphs import GRAPHS
 from tests.test_units import DATASET, FUTURE, OPTION, STRATEGY, TICKER, _write, root  # noqa: F401  (root is a fixture)
 
 TEMPLATES = Path(__file__).parents[1] / "templates"
@@ -90,6 +91,18 @@ def test_an_unadjusted_future_says_each_roll_is_a_jump(root, tmp_path):  # noqa:
     site_build.build(out, templates=TEMPLATES, sections=(site.units_section(root),))
     page = (out / "tickers" / "ES.html").read_text()
     assert "Past prices at a roll: not adjusted, so each roll is a jump." in page
+
+
+def test_the_top_bar_has_no_graphs_or_changelog_and_the_footer_links_the_changelog(root, tmp_path):  # noqa: F811
+    out = tmp_path / "dist"
+    site_build.build(out, templates=TEMPLATES, sections=(site.units_section(root),))
+    page = (out / "tickers" / "index.html").read_text()
+    top, foot = page.split("</header>")[0], page.split("<footer")[-1]
+    assert ">Graphs</a>" not in top and ">Changelog</a>" not in top
+    assert 'href="../changelog.html">Changelog</a>' in foot
+    for name in GRAPHS:  # the tickers page links each graph (#770)
+        assert f'href="../graphs/{name}.html">{name}</a>' in page
+    assert "graphs/" not in (out / "datasets" / "index.html").read_text().split("</header>")[-1]
 
 
 def test_every_page_has_the_units_in_its_top_bar(root, tmp_path):  # noqa: F811

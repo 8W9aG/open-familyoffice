@@ -2,7 +2,7 @@
 {% from "_units.html" import trail, head %}
 {% block title %}{{ view.name }} · {{ title }} · {{ site_title }}{% endblock %}
 {% block content %}
-{{ trail(root, "graphs", title, view.name) }}
+{{ trail(root, "tickers", "Tickers", view.name) }}
 <h1 class="text-2xl font-semibold"><span class="font-mono">{{ view.name }}</span></h1>
 {% if view.as_of %}
 <p class="mt-2 text-sm text-slate-600 dark:text-slate-400">The version as of {{ view.as_of.date().isoformat() }}{% if read_at %}, the latest when the store was read on {{ read_at[:10] }}{% endif %}. {{ view.edges | length }} edges were tested, and {{ view.usable }} are usable: each is a discovery at a false discovery rate of {{ "%g" | format(fdr * 100) }}%, and its sign held in separate periods and out of sample.</p>
