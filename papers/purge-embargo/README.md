@@ -1,8 +1,8 @@
 # How Long Should a Purge and an Embargo Be? Cross-Validation Leakage From Quarterly to Hourly Labels
 
-Cross-validation of a trading signal leaks when a label spans several periods, because neighbouring observations then share returns. The usual remedies are a purge and an embargo around each test fold, yet their lengths are set by habit. We measure the leak, defined as the cross-validated rank correlation minus the score of the same model on returns a year later, on simulated paths with labels from one hour to one quarter. Shuffled five-fold cross-validation overstated the score by up to 0.80 when labels overlapped, and by at most 0.02 when they did not. Contiguous folds removed nearly all of it. A purge and an embargo of one label horizon brought a learner that memorises time to a leak whose interval held zero in all 15 settings, and longer embargoes, up to 252 days, moved the leak by at most 0.008. Ridge regression and nearest neighbours kept a leak of up to 0.09 with five folds, which no embargo removed. In the one setting with fewer folds, two folds cut it to 0.007.
+Cross-validation of a trading signal leaks when a label spans several periods, because neighbouring observations then share returns. The usual remedies are a purge and an embargo around each test fold, yet their lengths are set by habit. We measure the leak, defined as the cross-validated rank correlation minus the score of the same model on returns a year later, on simulated paths with labels from one hour to one quarter. Shuffled five-fold cross-validation overstated the score by up to 0.80 when labels overlapped, and by at most 0.02 when they did not. Contiguous folds removed nearly all of it. A purge and an embargo of one label horizon brought a learner that memorises time to a leak whose interval held zero in all 15 settings, and longer embargoes, up to 252 days, moved the leak by at most 0.008. Ridge regression and nearest neighbours kept a leak of up to 0.09 with five folds, which no embargo removed. For ridge regression, a follow-up found that walk-forward kept the largest such leak, so training on both sides does not explain it. Scoring the forward returns in blocks as long as the test folds removed most of the gap, which is consistent with a bias of scores averaged over short folds. Walk-forward kept up to 0.05 after matching.
 
-**Status:** Preprint. Work left: #738 (the leak that no embargo removes, walk-forward and real returns).
+**Status:** Published 2026-11-30. Changes since are in the addenda at the end.
 
 ## Introduction
 
@@ -18,6 +18,7 @@ The paper makes these contributions:
 - It measures how the leak changes with the purge, from zero to one horizon, and with the embargo, from zero to 252 days.
 - It measures how the leak changes with the number of folds.
 - It gives a rule for the purge and the embargo at each horizon, with the conditions under which the rule holds.
+- It tests walk-forward and CPCV beside k-fold for ridge regression, on simulated paths and on the S&P 500. Most of the leak that no embargo removes closes when the forward score is computed over blocks of the folds' length.
 
 The question is the fourth of the project's research questions, [*Purge and embargo length for each horizon*](../../docs/research-questions.md).
 
@@ -135,11 +136,38 @@ The fourth question is whether $k$ changes the leak that purging leaves. Figure 
 
 The time-only learner's leak stayed within 0.008 of zero at every $k$, so the guards worked whatever the number of folds. Ridge regression and nearest neighbours behaved differently. With two folds their leak was 0.007 and 0.006. With five to 20 folds it was 0.028 to 0.043, with intervals that excluded zero. Two folds put each test block at one end of the sample, with training data on one side only. Five or more folds put most test blocks between two training blocks.
 
+## Does training on both sides explain the leak that no embargo removes?
+
+**Setup.** The main grid left ridge regression with a leak of up to 0.094 that no embargo moved. The Discussion's first hypothesis was two-sided training: a test block between two training blocks interpolates slow structure. That hypothesis predicts that walk-forward, which trains on the past only, would not leak. We test it on paths with no signal in the returns, which isolates the leak. The features are trailing means over 5, 21 and the longest window's days, and the 21-day deviation, with the two state series. So the 252-day setting lacks the main grid's 63-day mean. The state series' half-life is 21, 252 or 1,008 days, and the longest feature window 63 or 252 days, so the leak can be seen to follow them. The labels are monthly or quarterly, and each setting has 200 paths. Ridge regression is scored by four splits on the same paths:
+
+- purged five-fold and two-fold, each with a purge of $h$ and an embargo of 252 days.
+- an expanding walk-forward, which trains on the first two years, then tests each next year on all the years before it, with a purge of $h$.
+- CPCV with six groups and two in each test set, with the same purge and embargo.
+
+Each split gives three leaks. The *raw* leak is the mean of the test folds' scores less one forward score, as in the main grid. The *matched* leak scores the forward part in consecutive blocks as long as the split's test folds, so both sides average correlations over equally short samples. The *pooled* leak compares one score over all out-of-fold predictions with the one forward score. Last, we run the four splits on the S&P 500's daily price returns from Yahoo Finance, which run from 1928 to 2025. There are 16 windows of 10 years scored, a year's gap and 10 years forward, which start every 5 years and so overlap. The real cells have the return features only, with no state series.
+
+**Result.** Walk-forward leaked the most, not the least (Figure 4). Its raw leak was 0.025 to 0.168 over the 12 settings, against 0.004 to 0.117 for five-fold, 0.001 to 0.065 for CPCV and −0.007 to 0.062 for two-fold. In 11 of the 12 settings the order is that of the test folds' length: about 252, 491 to 500, 819 to 833 and 1,228 to 1,250 days. The raw leak grew with the longest feature window in 23 of 24 pairs, and was larger at a half-life of 1,008 days than at 21 in every setting. For five-fold with quarterly labels and states of 1,008 days, it rose from 0.053 to 0.117 as the window grew from 63 to 252 days. Matching the forward blocks to the folds removed most of it (Table 3). The matched leak was −0.006 to 0.028 for five-fold, −0.006 to 0.018 for CPCV and −0.009 to 0.027 for two-fold, with an interval above zero in 3, 2 and 2 of the 12 settings. Walk-forward kept a matched leak of 0.007 to 0.050, above zero in 10 of the 12. The pooled leak was negative for every split and setting, from −0.093 to −0.005. On the S&P 500 the raw leaks of five-fold and walk-forward were 0.020 and 0.064 for monthly labels, and 0.094 and 0.099 for quarterly labels. Every matched leak there was between −0.040 and 0.007, with an interval that held zero. Those intervals are wide, about 0.05 to 0.10 either side, and only walk-forward's raw intervals excluded zero, so the real data barely separate the raw and the matched leaks.
+
+![Most of the leak, up to 0.17, is the short test folds' own bias](media/matched.svg)
+
+**Figure 4.** The mean leak over 200 paths with no signal, quarterly labels and a 252-day feature window, by the state series' half-life. The test folds are about 252 days long for walk-forward, 491 for five-fold, 819 for CPCV and 1,228 for two-fold. The raw leak compares the mean of the folds' scores with one forward score, and the matched leak with the forward part scored in blocks of the folds' length. The bars are 95% intervals.
+
+**Table 3.** The leak of ridge regression on paths with no signal, by split: the range over the 12 settings, and the settings whose interval lay above zero.
+
+| Split | Test fold, days | Raw leak | Matched leak | Matched, above zero | Pooled leak |
+| --- | --- | --- | --- | --- | --- |
+| Walk-forward | 252 | 0.025 to 0.168 | 0.007 to 0.050 | 10 of 12 | −0.046 to −0.010 |
+| Five-fold | 491 to 500 | 0.004 to 0.117 | −0.006 to 0.028 | 3 of 12 | −0.093 to −0.021 |
+| CPCV | 819 to 833 | 0.001 to 0.065 | −0.006 to 0.018 | 2 of 12 | −0.079 to −0.015 |
+| Two-fold | 1,228 to 1,250 | −0.007 to 0.062 | −0.009 to 0.027 | 2 of 12 | −0.069 to −0.005 |
+
+**Reading.** Two-sided training does not explain the residual, because the split with no training after its test leaked the most. For five-fold and CPCV, most of the residual is not leakage across folds but a gap between two ways of scoring. The main grid compared a mean over short folds with one score over a long sample. Scoring the forward part in blocks of the folds' length removed most of that gap, which is consistent with a bias of per-fold scores for a model fitted on the same path. We did not isolate its mechanism. The pooled score, over one long sample, fell below the forward score instead. So the rule is to compare like with like: a cross-validated score with a forward or live score computed over samples of the same length. Fewer, longer folds probably shrank the gap for the same reason in the main grid, where two folds left 0.007. Matching removed less for two-fold in some settings, and walk-forward kept up to 0.050, about half the main residual, above zero in 10 of 12 settings. A cause we did not test is that walk-forward's first folds train on two years only, and each test year follows its training directly with no embargo.
+
 ## Discussion
 
-The results give a simple rule for overlapping labels: assign folds as contiguous blocks, purge one horizon before each test block, and embargo one horizon after it. A longer embargo did not help. For one-period labels the shuffled and the contiguous splits leaked little, at most 0.022, and the guards changed nothing. The rule's lengths therefore follow the label, not the sample, as Table 3 summarises.
+The results give a simple rule for overlapping labels: assign folds as contiguous blocks, purge one horizon before each test block, and embargo one horizon after it. A longer embargo did not help. For one-period labels the shuffled and the contiguous splits leaked little, at most 0.022, and the guards changed nothing. The rule's lengths therefore follow the label, not the sample, as Table 4 summarises.
 
-**Table 3.** The rule, by horizon, for daily data. An hourly label of one bar follows the daily row.
+**Table 4.** The rule, by horizon, for daily data. An hourly label of one bar follows the daily row.
 
 | Horizon | Label $h$ | Folds | Purge | Embargo |
 | --- | --- | --- | --- | --- |
@@ -149,11 +177,11 @@ The results give a simple rule for overlapping labels: assign folds as contiguou
 | daily | 1 day | contiguous or shuffled | 1 day (optional) | 1 day (optional) |
 | hourly | 1 bar | contiguous or shuffled | 1 bar (optional) | 1 bar (optional) |
 
-The rule removes leakage across the boundary of a fold, but it does not remove all optimism. With five folds, ridge regression kept a leak of 0.028 to 0.094 at the quarterly and monthly horizons, even with no signal in the returns (Table 4 in Appendix B). Nearest neighbours kept up to 0.031, and their intervals excluded zero in five of those six settings. Ridge kept a smaller leak, up to 0.011, even for one-period labels. No embargo up to 252 days moved these leaks, so they are not information that crosses a boundary within a year. In the one setting with a fold grid, monthly labels with a drift half-life of 126 days, the leak was 0.028 to 0.043 with 5 to 20 folds and 0.007 with two.
+The rule removes leakage across the boundary of a fold, but it does not remove all optimism. With five folds, ridge regression kept a leak of 0.028 to 0.094 at the quarterly and monthly horizons, even with no signal in the returns (Table 5 in Appendix B). Nearest neighbours kept up to 0.031, and their intervals excluded zero in five of those six settings. Ridge kept a smaller leak, up to 0.011, even for one-period labels. No embargo up to 252 days moved these leaks, so they are not information that crosses a boundary within a year. In the one setting with a fold grid, monthly labels with a drift half-life of 126 days, the leak was 0.028 to 0.043 with 5 to 20 folds and 0.007 with two.
 
-Two explanations fit these facts, and the paper tests neither. First, the state series have a half-life of 252 days, and the longest feature window is 252 days. A test block between two training blocks can then interpolate slow structure from both sides, which a model used after the sample can never do. Second, Lusompa (2025) shows that a model fitted on later observations that depend on a held-out error is biased in finite samples, and purging does not remove those later blocks. Both explanations predict that a walk-forward split, which trains on the past only, would not leak. Issue #738 tests them.
+Two explanations fit these facts. The main grid tests neither, and the follow-up below tests both. First, the state series have a half-life of 252 days, and the longest feature window is 252 days. A test block between two training blocks can then interpolate slow structure from both sides, which a model used after the sample can never do. Second, Lusompa (2025) shows that a model fitted on later observations that depend on a held-out error is biased in finite samples, and purging does not remove those later blocks. Both explanations predict that a walk-forward split, which trains on the past only, would not leak. The follow-up finds the opposite for ridge regression: walk-forward leaked the most, and most of the residual closed when the forward score was computed like the folds' scores.
 
-The forward score is a fair truth only if the world does not change between the scored part and the forward block. Here the process is stationary, so the forward score differs from the cross-validated one only through leakage and sampling. In real markets, a forward score also falls when the signal decays. A real-data version of this study would measure decay and leakage together, and could not tell them apart without a simulation like this one.
+The forward score is a fair truth only if the world does not change between the scored part and the forward block. Here the process is stationary, so the forward score differs from the cross-validated one only through leakage and sampling. In real markets, a forward score also falls when the signal decays. The S&P 500 test in the follow-up measures decay and leakage together, and cannot tell them apart. That is why the simulation carries the argument.
 
 The pooled score's negative bias matters for practice too. A score computed over all out-of-fold predictions at once fell below the forward score by up to 0.10. That error goes the other way from leakage, so it can hide leakage of the same size. It comes from mixing folds whose predictions differ in level, which is a different mechanism from Lusompa's.
 
@@ -164,11 +192,12 @@ The pooled score's negative bias matters for practice too. A score computed over
 - **Three learners.** A deep network or a gradient-boosted model could memorise time more efficiently than five nearest neighbours on two state series.
 - **One sample length per frequency.** Ten years of daily bars and three of hourly bars. The edge share $2hk/T$ grows as $T$ shrinks, so shorter samples need the guards more.
 - **Five folds in the main grid.** The fold grid covers only monthly labels with one drift half-life.
-- **No walk-forward or CPCV.** The paper compares shuffled and purged k-fold only.
+- **Walk-forward and CPCV for ridge only.** The follow-up tests them with ridge regression, on paths with no signal, and on one real index.
+- **Overlapping real windows.** The S&P 500's 16 windows overlap, so their intervals are too narrow, and price returns leave out dividends.
 
 ## Conclusion
 
-For labels that span several periods, the purge and the embargo should each be one label horizon, after the folds are made contiguous. Contiguous folds removed nearly all of the leak, the two guards removed the rest for a learner that memorises time, and longer embargoes changed nothing. Shuffled folds overstated the score by up to 0.80 for such labels. For one-period labels every split leaked little, at most 0.022. A leak of up to 0.09 remained for ridge regression and nearest neighbours with five folds, which no embargo removed, so the rule is necessary for a clean score but not sufficient.
+For labels that span several periods, the purge and the embargo should each be one label horizon, after the folds are made contiguous. Contiguous folds removed nearly all of the leak, the two guards removed the rest for a learner that memorises time, and longer embargoes changed nothing. Shuffled folds overstated the score by up to 0.80 for such labels. For one-period labels every split leaked little, at most 0.022. A leak of up to 0.09 remained for ridge regression and nearest neighbours with five folds, which no embargo removed. For ridge regression it was not two-sided training, since walk-forward showed it most. Most of it closed when the forward score was computed over blocks of the folds' length. So a cross-validated score should be compared with a forward score computed over samples of the same length.
 
 ## References
 
@@ -188,13 +217,19 @@ uv run python scripts/purge_experiments.py   # papers/purge-embargo/results.json
 uv run python scripts/paper_figures.py       # papers/purge-embargo/media/*.svg
 ```
 
-The run took 1 hour and 44 minutes on 8 processes, with `OMP_NUM_THREADS=1`. Each setting's seed is the CRC-32 of its settings as JSON, so every run gives the same results. `tests/test_purge_experiments.py` tests the features, the labels, the learners and the splits.
+The run took 1 hour and 44 minutes on 8 processes, with `OMP_NUM_THREADS=1`. The follow-up on splits (#738) runs on its own, in under a minute, and keeps the main study's lines:
+
+```bash
+OMP_NUM_THREADS=1 uv run python scripts/purge_followup.py
+```
+
+Its real-data test reads the S&P 500's daily closes (`^GSPC`) from Yahoo Finance through the `yfinance` package, caches them outside the repository and never commits them. `tests/test_purge_followup.py` tests its splits, scores and summary. Each setting's seed is the CRC-32 of its settings as JSON, so every run gives the same results. `tests/test_purge_experiments.py` tests the features, the labels, the learners and the splits.
 
 ### Appendix B: The results file and the other learners
 
-Each line of `results.jsonl` is one setting: the experiment, the horizon, $h$, the bars a day, the drift half-life and $k$. It holds each learner's mean forward score, and for each split, purge and embargo the mean cross-validated score, the leak with its 95% interval, and the same three for the pooled score.
+Each line of `results.jsonl` is one setting: the experiment, the horizon, $h$, the bars a day, the drift half-life and $k$. It holds each learner's mean forward score, and for each split, purge and embargo the mean cross-validated score, the leak with its 95% interval, and the same three for the pooled score. The follow-up's lines come last, with the experiment `split` or `real`, the state series' half-life and the longest feature window. Each holds the mean forward score and, for each of the four splits, its test folds' mean length and its raw, matched and pooled leaks with their 95% intervals.
 
-**Table 4.** The leak of purged five-fold cross-validation with a purge and an embargo of one horizon, for ridge regression and nearest neighbours, in rank IC.
+**Table 5.** The leak of purged five-fold cross-validation with a purge and an embargo of one horizon, for ridge regression and nearest neighbours, in rank IC.
 
 | Horizon | Half-life | Ridge | Nearest neighbours |
 | --- | --- | --- | --- |
