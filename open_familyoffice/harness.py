@@ -42,7 +42,7 @@ from open_familyoffice.quotes import Spread, quoted
 from open_familyoffice.schedule import due
 from open_familyoffice.spreads import lagged, monthly
 from open_familyoffice.strategies import Data, Targets, checked
-from open_familyoffice.stress import report
+from open_familyoffice.stress import PARTICIPATION, report
 from open_familyoffice.tax import net_dividends, total_tax
 from open_familyoffice.units import Registry, Source, Strategy
 from open_familyoffice.verdict import Case, judge
@@ -66,6 +66,9 @@ class Run:
         bills: The bill return of each period, which idle cash earned, or none when no
             rate was known (#461).
         financing: The total margin spread and borrow fees, in currency (#554).
+        max_fill_share: The largest fill's share of its bar's volume (#383).
+        capped: The fills cut to :data:`stress.PARTICIPATION` of their bar's volume.
+        unvolumed: The fills at a bar with no volume, which no cap could limit.
     """
 
     times: tuple[str, ...]
@@ -77,6 +80,9 @@ class Run:
     held: tuple[dict[str, float], ...] = ()
     bills: tuple[float, ...] = ()
     financing: float = 0.0
+    max_fill_share: float = 0.0
+    capped: int = 0
+    unvolumed: int = 0
 
 
 @dataclass(frozen=True)
@@ -137,6 +143,25 @@ def market(tickers: Mapping[str, Sequence[dict[str, Any]]], end: datetime,
     return Market(times, closes, dividends, spreads, volumes)
 
 
+def _capped(m: Market, ticker: str, at: datetime, quantity: float) -> tuple[float, float | None]:
+    """A fill's quantity, at most :data:`stress.PARTICIPATION` of its bar's volume (#383).
+
+    Args:
+        m: The market.
+        ticker: The ticker.
+        at: The bar's time, when the fill trades.
+        quantity: The quantity the policy wants.
+
+    Returns:
+        The quantity to fill, and the wanted quantity's share of the bar's volume. The share
+        is None when the bar has no volume, or a volume of 0, and then nothing is capped.
+    """
+    volume = m.volumes.get(ticker, {}).get(at)
+    if not volume or volume < 0:
+        return quantity, None
+    return min(quantity, PARTICIPATION * volume), quantity / volume
+
+
 def simulate(m: Market, policy: Policy, model: CostModel, capital: float,  # long-function: one loop
              horizon: str | None = None) -> Run:  # fmt: skip
     """Hold the policy's weights from each shared time to the next, net of costs.
@@ -158,6 +183,7 @@ def simulate(m: Market, policy: Policy, model: CostModel, capital: float,  # lon
     weights, units = dict[str, float](), dict[str, float]()  # units: what the tax matching reads
     returns, trades, turnovers, held, bills = [], [], [], [], []
     costs, short, financed, last = 0.0, False, 0.0, None
+    worst, capped, unvolumed = 0.0, 0, 0  # the fills against their bars' volume (#383)
     for start, end in pairwise(m.times):
         acts = horizon is None or due(last, horizon, start)  # else the weights drift
         target, last = (policy(start, dict(weights)), start) if acts else (dict(weights), last)
@@ -174,6 +200,14 @@ def simulate(m: Market, policy: Policy, model: CostModel, capital: float,  # lon
             quantity, owned = abs(change) * capital / price, units.get(ticker, 0.0)
             if not target.get(ticker) and owned > 0:  # pragma: no mutate, sell out every unit
                 quantity = owned
+            if end in m.closes[ticker]:  # a ticker that stops trading leaves in full
+                wanted, (quantity, share) = quantity, _capped(m, ticker, start, quantity)
+                unvolumed += share is None
+                worst = max(worst, share or 0.0)
+                if quantity < wanted:  # the rest waits for the policy's next action
+                    capped += 1
+                    moved = math.copysign(quantity * price / capital, change)
+                    target[ticker] = weights.get(ticker, 0.0) + moved
             units[ticker] = owned + math.copysign(quantity, change)
             fill = model.charge(price, quantity, spread=spread)
             cost += fill
@@ -194,7 +228,7 @@ def simulate(m: Market, policy: Policy, model: CostModel, capital: float,  # lon
         costs, capital, financed = costs + cost, after, financed + fee
     return Run(tuple(t.isoformat() for t in m.times[1:]), tuple(returns),
                statistics.fmean(turnovers), costs, tuple(trades), short, tuple(held),
-               tuple(bills) if m.cash else (), financed)  # fmt: skip
+               tuple(bills) if m.cash else (), financed, worst, capped, unvolumed)  # fmt: skip
 
 
 def benchmark_runs(m: Market, tickers: Sequence[str], model: CostModel,
