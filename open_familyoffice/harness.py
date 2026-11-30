@@ -170,16 +170,14 @@ def simulate(m: Market, policy: Policy, model: CostModel, capital: float,  # lon
     Returns:
         The run.
     """
-    weights: dict[str, float] = {}
-    units: dict[str, float] = {}  # each ticker's units held, which the tax's matching reads
+    weights, units = dict[str, float](), dict[str, float]()  # units: what the tax matching reads
     returns, trades, turnovers, held, bills = [], [], [], [], []
     costs, short, financed, last = 0.0, False, 0.0, None
     for start, end in pairwise(m.times):
         acts = horizon is None or due(last, horizon, start)  # else the weights drift
         target, last = (policy(start, dict(weights)), start) if acts else (dict(weights), last)
         short = short or any(w < 0 for w in target.values())
-        # Trade from the drifted weights to the targets, and charge each fill.
-        cost = 0.0
+        cost = 0.0  # trade from the drifted weights to the targets, and charge each fill
         for ticker in sorted(set(weights) | set(target)):
             change = target.get(ticker, 0.0) - weights.get(ticker, 0.0)
             if change == 0:
@@ -199,17 +197,15 @@ def simulate(m: Market, policy: Policy, model: CostModel, capital: float,  # lon
         # Hold the targets over the period, and let the weights drift with the prices.
         moves = {t: _period(m, t, start, end) for t in target}
         bills.append(m.cash.get(end, 0.0))
-        gross = (
-            sum(w * moves[t] for t, w in target.items()) + (1 - sum(target.values())) * bills[-1]
-        )
+        invested = sum(w * moves[t] for t, w in target.items())
+        gross = invested + (1 - sum(target.values())) * bills[-1]
         fee = cash.financing(target, (end - start).total_seconds() / 86_400, model) * capital
         after = (capital - cost) * (1 + gross) - fee
         returns.append(after / capital - 1)
         held.append(dict(target))
         weights = {t: w * (1 + moves[t]) / (1 + gross) for t, w in target.items()}
         for t in [t for t, w in target.items() if w > 0]:  # each long position, bought by now
-            if paid := sum(d for x, d in m.dividends[t].items() if start < x <= end):
-                # The weights reinvest a dividend, so the units buy it too, at the period's close.
+            if paid := sum(d for x, d in m.dividends[t].items() if start < x <= end):  # reinvest
                 units[t] += (extra := units[t] * paid / m.closes[t][end])
                 trades.append(Trade(t, end.date(), extra, m.closes[t][end]))  # with no fee
         costs, capital, financed = costs + cost, after, financed + fee
