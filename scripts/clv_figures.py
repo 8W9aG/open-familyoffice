@@ -110,3 +110,88 @@ def bettors(lines: list[dict]) -> str:
                [("fc1", "this season's CLV"), ("fc2", "this season's return")])  # fmt: skip
     fig.bottom += 40
     return fig.render()
+
+
+def slopes(lines: list[dict]) -> str:
+    """Figure 3: the slope of profit on e^CLV − 1 in each market and against each close (#793).
+
+    Args:
+        lines: The paper's results.
+
+    Returns:
+        The SVG.
+    """
+    main = {c["source"]: c for c in lines if c["experiment"] == "slope" and c["subset"] == "all"}
+    markets = {(c["market"], c["source"]): c for c in lines if c["experiment"] == "market"
+               and c["part"] == "slope"}  # fmt: skip
+    closes = {(c["close"], c["source"]): c for c in lines if c["experiment"] == "reference"
+              and c["part"] == "slope"}  # fmt: skip
+    groups = [("home/draw/away", lambda s: main[s]), ("over/under 2.5", lambda s: markets["ou", s]),
+              ("Asian handicap", lambda s: markets["ah", s]),
+              ("2024/25, Pinnacle", lambda s: closes["PS", s]),
+              ("2024/25, Betfair", lambda s: closes["BFE", s])]  # fmt: skip
+    ou = markets["ou", "PS"]
+    fig = Figure(
+        [f"CLV predicts over/under profit too, with a slope of {ou['slope']:.2f}, above 1.",
+         "The Asian handicap and 2024/25 slopes are less precise, and each interval holds 1"],
+        ["The slope of a bet's profit on its e^CLV − 1, at three prices, with 95% intervals over",
+         "match dates. A slope of 1 is an unbiased close. 2024/25 compares two closes"],
+        "Dots with interval lines. For each market and closing price, the slope of profit on "
+        "the return the close expects, at Pinnacle's, Bet365's and the best listed price.",
+    )  # fmt: skip
+    (panel,) = columns(fig, 1, 70, fig.body_top + 20, 260, (-0.5, len(groups) - 0.5), (0, 1.6))
+    panel.grid_y([0, 0.4, 0.8, 1.2, 1.6], 1)
+    panel.horizontal(1, "dip")  # an unbiased close
+    for x, (name, cell) in enumerate(groups):
+        fig.text(panel.x(x), panel.top + panel.height + 15, name, "small", "middle")
+        for k, (source, cls, _) in enumerate(SOURCES):
+            c = cell(source)
+            at = panel.x(x + (k - 1) * 0.2)
+            fig.line(at, panel.y(c["slope_ci"][0]), at, panel.y(min(c["slope_ci"][1], 1.6)),
+                     f"line s{cls}")  # fmt: skip
+            fig.dot(at, panel.y(c["slope"]), 3.5, f"f{cls}")
+    fig.legend(panel.top + panel.height + 45, [(f"f{c}", n) for _, c, n in SOURCES])
+    fig.bottom += 30
+    return fig.render()
+
+
+def stale(lines: list[dict]) -> str:
+    """Figure 4: the shortfall at large CLV, by the gap to the second-best price (#793).
+
+    Args:
+        lines: The paper's results.
+
+    Returns:
+        The SVG.
+    """
+    cells = [c for c in lines if c["experiment"] == "stale"]
+    by_gap = [c for c in cells if c["gap"] is not None]
+    second = next(c for c in cells if c["gap"] is None)
+    alone = by_gap[-1]
+    fig = Figure(
+        [f"Where the best price stands alone, it returns {alone['shortfall'] * 100:.1f} points "
+         "less than its CLV implies,", "against about 2 points elsewhere"],
+        ["Bets with a CLV above 0.05, by the gap ln(best / second best), and at the second-best",
+         "price. Expected e^CLV − 1 (grey) and realised return (blue), 95% intervals"],
+        "Bars by bin of the gap between the best and the second-best price. In each bin, the "
+        "expected and the realised return of best-price bets with a CLV above 0.05, and the "
+        "same for the second-best price.",
+    )  # fmt: skip
+    groups = [*by_gap, second]
+    (panel,) = columns(fig, 1, 70, fig.body_top + 20, 240, (-0.5, len(groups) - 0.5), (0, 0.2))
+    panel.grid_y([0, 0.05, 0.1, 0.15, 0.2], 2)
+    for x, c in enumerate(groups):
+        low, high = c["gap"] or (None, None)
+        name = ("second best" if c["gap"] is None else f"gap ≥ {low:.2f}" if high is None
+                else f"{low:.2f} to {high:.2f}")  # fmt: skip
+        fig.text(panel.x(x), panel.top + panel.height + 15, name, "small", "middle")
+        fig.text(panel.x(x), panel.top + panel.height + 29, f"{c['bets']:,} bets", "small",
+                 "middle")  # fmt: skip
+        for dx, value, cls in ((-0.17, c["expected"], "fneutral"), (0.17, c["realised"], "fc1")):
+            fig.bar(panel.x(x + dx) - 14, panel.y(value), 28, panel.y(0) - panel.y(value), cls)
+        fig.line(panel.x(x + 0.17), panel.y(c["ci"][0]), panel.x(x + 0.17), panel.y(c["ci"][1]),
+                 "line sneutral")  # fmt: skip
+    fig.legend(panel.top + panel.height + 55, [("fneutral", "expected, e^CLV − 1"),
+                                                ("fc1", "realised return")])  # fmt: skip
+    fig.bottom += 40
+    return fig.render()
