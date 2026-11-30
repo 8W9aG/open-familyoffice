@@ -335,6 +335,8 @@ FIGURES: dict[Path, Callable[[list[dict]], str]] = {
     purge_figures.PURGE / "media" / "matched.svg": purge_figures.matched,
     clv_figures.CLV / "media" / "calibration.svg": clv_figures.calibration,
     clv_figures.CLV / "media" / "bettors.svg": clv_figures.bettors,
+    clv_figures.CLV / "media" / "slopes.svg": clv_figures.slopes,
+    clv_figures.CLV / "media" / "stale.svg": clv_figures.stale,
 }
 
 
