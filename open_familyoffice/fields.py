@@ -140,3 +140,24 @@ def parameters(path: Path, value: Any) -> dict[str, str | int | float | bool]:
         if not isinstance(v, str | int | float | bool):
             raise RegistryError(f"{path}: parameter {name} is {v!r}: give one value")
     return dict(value)
+
+
+def ids(path: Path, name: str, value: Any) -> tuple[str, ...]:
+    """``value`` as a tuple of ids, after a check that it is a list of strings.
+
+    Args:
+        path: The unit's file, for the error.
+        name: The field's name, for the error.
+        value: The field's value.
+
+    Returns:
+        The ids, in the file's order.
+
+    Raises:
+        RegistryError: The value isn't a list of strings, or names an id twice.
+    """
+    if not isinstance(value, list) or not all(isinstance(v, str) for v in value):
+        raise RegistryError(f"{path}: {name} is not a list of ids")
+    if len(set(value)) != len(value):
+        raise RegistryError(f"{path}: {name} names an id twice")
+    return tuple(value)

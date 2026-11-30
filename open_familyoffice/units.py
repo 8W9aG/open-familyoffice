@@ -24,9 +24,9 @@ from typing import Any
 
 import yaml
 
-from open_familyoffice import fields, reliance, spec
+from open_familyoffice import fields, reliance, search, spec
 from open_familyoffice.contracts import MONTH_CODES, STYLES, Chain, Contract, chain, contract
-from open_familyoffice.fields import RegistryError, choice, flag, parameters, read_fields
+from open_familyoffice.fields import RegistryError, choice, flag, ids, parameters, read_fields
 from open_familyoffice.quotes import Spread, spread
 
 __all__ = ["MONTH_CODES", "STYLES", "Chain", "Contract"]  # kept importable from units
@@ -117,6 +117,7 @@ class Strategy:
     portfolios: list[str] = field(default_factory=list)  # the portfolios that hold it
     rule: dict[str, Any] | None = None  # what it does, in the grammar of spec.py (#612)
     edges: tuple[reliance.Reliance, ...] = ()  # the graph edges it rests on (#430)
+    search: dict[str, tuple[Any, ...]] = field(default_factory=dict)  # its own search (#435)
 
 
 @dataclass(frozen=True)
@@ -151,27 +152,6 @@ class Registry:
     portfolios: dict[str, Portfolio]
 
 
-def _ids(path: Path, name: str, value: Any) -> tuple[str, ...]:
-    """``value`` as a tuple of ids, after a check that it is a list of strings.
-
-    Args:
-        path: The unit's file, for the error.
-        name: The field's name, for the error.
-        value: The field's value.
-
-    Returns:
-        The ids, in the file's order.
-
-    Raises:
-        RegistryError: The value isn't a list of strings, or names an id twice.
-    """
-    if not isinstance(value, list) or not all(isinstance(v, str) for v in value):
-        raise RegistryError(f"{path}: {name} is not a list of ids")
-    if len(set(value)) != len(value):
-        raise RegistryError(f"{path}: {name} names an id twice")
-    return tuple(value)
-
-
 def _dataset(path: Path, data: Any) -> Dataset:
     """Read one dataset.
 
@@ -185,7 +165,7 @@ def _dataset(path: Path, data: Any) -> Dataset:
     required = {"name", "description", "provider", "url", "access", "frequencies", "survivorship",
                 "publish"}  # fmt: skip
     f = read_fields(path, data, required, set())
-    frequencies = _ids(path, "frequencies", f["frequencies"])
+    frequencies = ids(path, "frequencies", f["frequencies"])
     for value in frequencies:
         choice(path, "frequency", value, HORIZONS)
     url = fields.https(path, f["url"])
@@ -275,8 +255,8 @@ def _strategy(path: Path, data: Any) -> Strategy:
         RegistryError: The strategy names no ticker, or its rule breaks the grammar.
     """
     f = read_fields(path, data, {"name", "description", "horizon", "status", "tickers"},
-                {"datasets", "parameters", "rule", "edges"})  # fmt: skip
-    tickers = _ids(path, "tickers", f["tickers"])
+                {"datasets", "parameters", "rule", "edges", "search"})  # fmt: skip
+    tickers = ids(path, "tickers", f["tickers"])
     if not tickers:
         raise RegistryError(f"{path}: tickers names no ticker")
     named = parameters(path, f.get("parameters", {}))
@@ -288,7 +268,8 @@ def _strategy(path: Path, data: Any) -> Strategy:
                     choice(path, "horizon", f["horizon"], HORIZONS),
                     choice(path, "status", f["status"], STATUSES), tickers,
                     _sources(path, "datasets", f.get("datasets", []), 0), named, rule=rule,
-                    edges=reliance.parse(path, f.get("edges", [])))  # fmt: skip
+                    edges=reliance.parse(path, f.get("edges", [])),
+                    search=search.parse(path, f.get("search", {}), named))  # fmt: skip
 
 
 def _portfolio(path: Path, data: Any) -> Portfolio:
@@ -317,7 +298,7 @@ def _portfolio(path: Path, data: Any) -> Portfolio:
         if weight is not None and (not isinstance(weight, int | float) or weight <= 0):
             raise RegistryError(f"{path}: the weight of {h['strategy']} is not positive")
         holdings.append(Holding(str(h["strategy"]), None if weight is None else float(weight)))
-    _ids(path, "strategies", [h.strategy for h in holdings])  # each strategy once
+    ids(path, "strategies", [h.strategy for h in holdings])  # each strategy once
     weights = [h.weight for h in holdings]
     if None in weights and any(w is not None for w in weights):
         raise RegistryError(f"{path}: give every strategy a weight, or none")

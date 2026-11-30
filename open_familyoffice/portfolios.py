@@ -31,12 +31,12 @@ from open_familyoffice.harness import (
     Run,
     Settings,
     _excess,
-    _report,
     benchmark_runs,
     market,
     simulate,
     strategy_policy,
 )
+from open_familyoffice.harness_checks import with_checks as _report
 from open_familyoffice.oracle import Oracle
 from open_familyoffice.schedule import finest
 from open_familyoffice.store import Bar
