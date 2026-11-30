@@ -90,13 +90,18 @@ def test_ties_in_q_are_ordered_by_source_target_lag_and_method():
 def test_a_build_with_no_store_says_each_graph_has_no_data_yet(tmp_path):
     out = tmp_path / "dist"
     site_build.build(out, templates=TEMPLATES, sections=(site.graphs_section(),))
-    for name in (NAME, MACRO.name):
-        page = (out / "graphs" / f"{name}.html").read_text()
-        assert "No data yet: no version of this graph was saved as of this build" in page
-        assert "<svg" not in page.split("</header>")[-1]
-        # The graph sits under Tickers (#770), and has no index of its own.
-        assert f'href="../tickers/index.html">Tickers</a> / <span class="font-mono">{name}' in page
+    page = (out / "graphs" / f"{MACRO.name}.html").read_text()
+    assert "No data yet: no version of this graph was saved as of this build" in page
+    assert "<svg" not in page.split("</header>")[-1]
+    # The graph sits under Tickers (#770), and has no index of its own.
+    assert 'href="../tickers/index.html">Tickers</a> / <span class="font-mono">macro' in page
     assert not (out / "graphs" / "index.html").exists()
+    # The graph over every ticker has its own page, with no data and no script yet (#572).
+    assert not (out / "graphs" / f"{NAME}.html").exists()
+    every = (out / "graph" / "index.html").read_text()
+    assert "No data yet: no build of the graph was saved as of this build" in every
+    assert "cytoscape.min.js" not in every.split("</main>")[-1]
+    assert not (out / "graph" / "edges.json").exists()
     home = (out / "index.html").read_text()
     assert "graphs/index.html" not in home and ">Graphs</a>" not in home
 
@@ -161,5 +166,13 @@ def test_the_command_line_gives_the_store_to_the_graphs_section(monkeypatch, tmp
     seen, pages = {}, {}
     monkeypatch.setattr(site.build, "main", lambda argv, sections: seen.update(s=sections))
     site.main([])
-    seen["s"][1](lambda path, template, **context: pages.update({path: context}))
+
+    class Render:
+        output_dir = tmp_path / "dist"
+
+        def __call__(self, path, template, **context):
+            pages[path] = context
+
+    seen["s"][1](Render())
     assert pages["graphs/macro.html"]["view"].as_of == JUNE
+    assert pages["graph/index.html"]["as_of"] is None  # the store has no build of NAME

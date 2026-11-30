@@ -17,12 +17,12 @@ from typing import Any
 
 from labinacan.site import build
 
-from open_familyoffice import autoeval
+from open_familyoffice import autoeval, site_graph
 from open_familyoffice import backtests as recorded
 from open_familyoffice.climb import Climb, Climbs
 from open_familyoffice.costs import VENUES
 from open_familyoffice.graph import FDR, Edge
-from open_familyoffice.graphs import MACRO, Graph, graph
+from open_familyoffice.graphs import MACRO, NAME, Graph, graph
 from open_familyoffice.store import Store
 from open_familyoffice.tearsheet import backtest, paper
 from open_familyoffice.units import KINDS, REGISTRY, load
@@ -72,17 +72,20 @@ def units_section(
             render: labinacan's renderer.
         """
         registry = load(root)
+        found = site_graph.nodes(registry, graph(registry))
+        links = site_graph.by_ticker(found, site_graph.usable(_version(store, NAME)[1], found))
         folder = backtests if backtests is not None else recorded.BACKTESTS
         for kind in KINDS:
             units = getattr(registry, kind)
             context = {"registry": registry, "kind": kind, "title": TITLES[kind]}
             render(f"{kind}/index.html", f"_{kind}.html", units=list(units.values()),
-                   graphs=[g.name for g in _graphs(registry)],
                    facts=_facts(kind, list(units.values()), store, folder), **context)  # fmt: skip
             for unit in units.values():
                 parts = _tearsheet(kind, unit, store, folder)
                 render(f"{kind}/{unit.id}.html", UNIT_TEMPLATE[kind], unit=unit, **parts,
-                       climb=_climb(kind, unit.id, store), **context)  # fmt: skip
+                       climb=_climb(kind, unit.id, store),
+                       links=links.get(unit.id) if kind == "tickers" else None,
+                       **context)  # fmt: skip
 
     return section
 
@@ -349,22 +352,31 @@ def _read_at(store: Path) -> str | None:
     return text.strip() if text is not None else None
 
 
-def _graphs(registry: Any) -> list[Graph]:
-    """The graphs the site shows: the one over every ticker, and the first, kept (#572).
+def _version(store: Path | None, name: str,
+             now: datetime | None = None) -> tuple[datetime | None, list[Edge]]:  # fmt: skip
+    """A graph's latest version as of the store's copy (:data:`STORE_READ_AT`), or as of now.
 
     Args:
-        registry: The registry.
+        store: The store folder, or None when the build has none.
+        name: The graph's name.
+        now: The time to read as of when the store has no copy time, or None for the clock.
 
     Returns:
-        The graphs, the current one first.
+        The version's time and its edges, or (None, []) when there is no version.
     """
-    return [graph(registry), MACRO]
+    if store is None:
+        return None, []
+    stamp = _read_at(store)
+    return Store(store).graph(name, datetime.fromisoformat(stamp) if stamp else
+                              (now or datetime.now(UTC)))  # fmt: skip
 
 
 def graphs_section(store: Path | None = None, now: datetime | None = None) -> Callable[[Any], None]:
-    """The section that writes each graph's page (#429), which the tickers page links (#770).
+    """The section that writes the graphs' pages, which the tickers page links (#429, #770).
 
-    Each page shows the latest version of its graph as of the store's copy
+    It writes the page of the graph over every ticker, ``graph/index.html`` (#572,
+    :mod:`site_graph`). It also writes ``graphs/macro.html``, the page of the first graph,
+    which the paper reports. Each page shows the latest version of its graph as of the store's copy
     (:data:`STORE_READ_AT`). When the copy has no time, it shows the version as of ``now``.
 
     Args:
@@ -383,14 +395,12 @@ def graphs_section(store: Path | None = None, now: datetime | None = None) -> Ca
             render: labinacan's renderer.
         """
         stamp = _read_at(store) if store is not None else None
-        when = datetime.fromisoformat(stamp) if stamp else (now or datetime.now(UTC))
-        views = []
-        for each in _graphs(load()):
-            as_of, edges = Store(store).graph(each.name, when) if store is not None else (None, [])
-            views.append(graph_view(each, as_of, edges))
-        context = {"title": GRAPHS_TITLE, "size": SIZE, "node": NODE, "fdr": FDR, "read_at": stamp}
-        for view in views:
-            render(f"graphs/{view.name}.html", "_graph.html", view=view, **context)
+        view = graph_view(MACRO, *_version(store, MACRO.name, now))
+        render(f"graphs/{view.name}.html", "_graph.html", view=view, title=GRAPHS_TITLE,
+               size=SIZE, node=NODE, fdr=FDR, read_at=stamp)  # fmt: skip
+        registry = load()
+        site_graph.write(render, site_graph.nodes(registry, graph(registry)),
+                         _version(store, NAME, now), stamp)  # fmt: skip
 
     return section
 

@@ -5,7 +5,7 @@
 {{ trail(root, kind, title) }}
 <h1 class="text-2xl font-semibold">{{ title }}</h1>
 <p class="mt-2 text-sm text-slate-600 dark:text-slate-400">The units with a price or a value: stocks, funds, currency pairs, futures, coins, the outcomes of matches and events, and economic series that no one can trade. Each one links to the datasets that it comes from, and lists the strategies and portfolios that use it.</p>
-{% if graphs %}<p class="mt-2 text-sm text-slate-600 dark:text-slate-400">Which series help to predict which others, at a lag: the dependency graph{% if graphs | length > 1 %}s{% endif %} {% for g in graphs %}<a class="underline" href="{{ root }}graphs/{{ g }}.html">{{ g }}</a>{% if not loop.last %}, {% endif %}{% endfor %}.</p>{% endif %}
+<p class="mt-2 text-sm text-slate-600 dark:text-slate-400">Which tickers help to predict which others, at a lag: <a class="underline" href="{{ root }}graph/index.html">the dependency graph over every ticker</a>, which you can filter and explore. The paper on the graph reports its first, smaller build, <a class="underline" href="{{ root }}graphs/macro.html">macro</a>.</p>
 <div class="mt-6 overflow-x-auto rounded-lg border border-slate-200 dark:border-slate-800">
   <table class="w-full text-left text-sm">
     {{ head(["Ticker", "Name", "Market", "Venue", "Currency", "Datasets", "Strategies", "Portfolios"], right=["Strategies", "Portfolios"]) }}
