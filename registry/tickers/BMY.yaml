@@ -10,3 +10,5 @@ sources:
     symbol: "14272"
   - dataset: sec-xbrl
     symbol: "14272"
+  - dataset: index-history
+    symbol: "BMY"

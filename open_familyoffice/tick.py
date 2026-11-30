@@ -68,8 +68,11 @@ def needs(registry: Registry, graphs: Iterable[Graph] | None = None) -> dict[Sou
         if s.status not in ACTIVE:
             continue
         sources = [registry.tickers[t].sources for t in s.tickers]
-        # A ticker's sec-xbrl source is its CIK. Its fields are pulled, not the CIK (#828).
-        tickers = [x for group in sources for x in group if x.dataset != code.XBRL]
+        # A ticker's sec-xbrl source is its CIK, and its index-history source its index
+        # symbol. Their series are pulled, not the bare symbols (#828, #865).
+        tickers = [
+            x for group in sources for x in group if x.dataset not in (code.XBRL, code.INDEX)
+        ]
         for source in [*tickers, *s.datasets, *code.filed(registry, s)]:
             wanted.setdefault(source, []).append(s.horizon)
         if RISK_FREE.dataset in registry.datasets:  # what its idle cash earns (#461)

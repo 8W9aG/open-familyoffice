@@ -10,3 +10,5 @@ sources:
     symbol: "40545"
   - dataset: sec-xbrl
     symbol: "40545"
+  - dataset: index-history
+    symbol: "GE"

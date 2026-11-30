@@ -10,3 +10,5 @@ sources:
     symbol: "796343"
   - dataset: sec-xbrl
     symbol: "796343"
+  - dataset: index-history
+    symbol: "ADBE"

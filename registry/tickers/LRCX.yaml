@@ -10,3 +10,5 @@ sources:
     symbol: "707549"
   - dataset: sec-xbrl
     symbol: "707549"
+  - dataset: index-history
+    symbol: "LRCX"

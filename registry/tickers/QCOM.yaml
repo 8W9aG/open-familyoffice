@@ -10,3 +10,5 @@ sources:
     symbol: "804328"
   - dataset: sec-xbrl
     symbol: "804328"
+  - dataset: index-history
+    symbol: "QCOM"

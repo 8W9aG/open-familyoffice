@@ -10,3 +10,5 @@ sources:
     symbol: "92122"
   - dataset: sec-xbrl
     symbol: "92122"
+  - dataset: index-history
+    symbol: "SO"

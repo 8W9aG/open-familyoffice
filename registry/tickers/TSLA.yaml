@@ -10,3 +10,5 @@ sources:
     symbol: "1318605"
   - dataset: sec-xbrl
     symbol: "1318605"
+  - dataset: index-history
+    symbol: "TSLA"

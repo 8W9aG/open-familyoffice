@@ -17,47 +17,21 @@ import statistics
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, field, replace
 from datetime import datetime
-from typing import Any, Protocol
+from typing import Any
 
 import numpy as np
 
 from open_familyoffice.bartime import hours, per_year, weekend
+from open_familyoffice.feed import Readings as Feed
 from open_familyoffice.spec import PAIRS, WINDOWED, Parameters
 
 Node = Mapping[str, Any]
 CLOSE, VALUE = "Close", "value"  # the fields that price and series read by default
-INPUTS = ("price", "series", "clock", "filed")
+INPUTS = ("price", "series", "clock", "filed", "member")
 
 
 class Short(Exception):  # noqa: N818 (not an error: a value can't be read yet)
     """A node has no value at this time: too few bars, or a division by zero."""
-
-
-class Feed(Protocol):
-    """What a strategy may read: ``strategies.Data``."""
-
-    series: Mapping[Any, list[Any]]
-
-    def ticker(self, ticker: str) -> list[Any]:
-        """The bars of a ticker's first source.
-
-        Args:
-            ticker: The ticker's id.
-
-        Returns:
-            The bars, in time order.
-        """
-
-    def filed(self, ticker: str, field: str) -> list[Any]:
-        """The bars of one field of a ticker's filings in ``sec-xbrl`` (#828).
-
-        Args:
-            ticker: The ticker's id.
-            field: The field, one of ``xbrl.FIELDS``.
-
-        Returns:
-            The bars, in time order, or none.
-        """
 
 
 @dataclass
@@ -85,7 +59,7 @@ class Context:
         """An input's values, oldest first.
 
         Args:
-            op: "price", "series", "clock" or "filed".
+            op: "price", "series", "clock", "filed" or "member".
             args: The input's fields.
 
         Returns:
@@ -93,11 +67,13 @@ class Context:
             have a close, as ``price`` does with every day, so the two line up bar for bar.
             ``price`` with ``days: weekdays`` leaves out the weekend's bars.
         """
-        if op == "filed":
-            key: tuple[str, ...] = (self.ticker, "filed", args["field"])
+        if op in ("filed", "member"):  # the ticker's own series in another dataset
+            name, field = ("field", VALUE) if op == "filed" else ("index", "member")
+            key: tuple[str, ...] = (self.ticker, op, args[name])
             if key not in self.cache:
-                bars = self.data.filed(self.ticker, args["field"])
-                self.cache[key] = [float(b.values[VALUE]) for b in bars if VALUE in b.values]
+                read = self.data.filed if op == "filed" else self.data.member
+                bars = read(self.ticker, args[name])
+                self.cache[key] = [float(b.values[field]) for b in bars if field in b.values]
             return self.cache[key]
         if op == "clock":
             key = (self.ticker, CLOSE, args["zone"])

@@ -10,3 +10,5 @@ sources:
     symbol: "1551152"
   - dataset: sec-xbrl
     symbol: "1551152"
+  - dataset: index-history
+    symbol: "ABBV"

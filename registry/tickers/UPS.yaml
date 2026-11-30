@@ -10,3 +10,5 @@ sources:
     symbol: "1090727"
   - dataset: sec-xbrl
     symbol: "1090727"
+  - dataset: index-history
+    symbol: "UPS"

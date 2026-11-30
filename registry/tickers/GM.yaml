@@ -10,3 +10,5 @@ sources:
     symbol: "1467858"
   - dataset: sec-xbrl
     symbol: "1467858"
+  - dataset: index-history
+    symbol: "GM"
