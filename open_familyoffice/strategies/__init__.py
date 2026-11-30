@@ -29,6 +29,7 @@ from typing import Any, cast
 
 from open_familyoffice.cash import RISK_FREE
 from open_familyoffice.interpreter import interpret
+from open_familyoffice.paydates import DATASET as PAY_DATASET
 from open_familyoffice.schedule import DAILY, bar_horizon
 from open_familyoffice.spec import filed_fields, indexes
 from open_familyoffice.store import Bar, Store
@@ -186,15 +187,20 @@ def checked(strategy: Strategy, targets: dict[str, float]) -> dict[str, float]:
 def reads(registry: Registry, strategy: Strategy) -> list[Source]:
     """Every series a strategy reads: its tickers' first sources, its datasets and its filings.
 
+    A ticker's Alpha Vantage dividends come too, where it has them: their pay dates credit
+    each dividend on the day its cash comes (#432).
+
     Args:
         registry: The registry.
         strategy: The strategy.
 
     Returns:
-        The series, in that order.
+        The series, in that order, then the dividends.
     """
     firsts = [registry.tickers[t].sources[0] for t in strategy.tickers]
-    return [*firsts, *strategy.datasets, *filed(registry, strategy)]
+    pays = [s for t in strategy.tickers for s in registry.tickers[t].sources[1:]
+            if s.dataset == PAY_DATASET]  # fmt: skip
+    return [*firsts, *strategy.datasets, *filed(registry, strategy), *pays]
 
 
 def records(registry: Registry, store: Store,
