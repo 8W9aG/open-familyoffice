@@ -158,8 +158,8 @@ def test_the_fetcher_reads_the_file_with_a_generic_client_name(aqr_site):
 
 
 def test_a_symbol_outside_the_files_is_refused_before_any_request(aqr_site):
-    with pytest.raises(ValueError, match="^bab.USA: the file must be one of qmj, vme$"):
-        aqr.fetch("bab.USA", "monthly", None)
+    with pytest.raises(ValueError, match="^tsm.USA: the file must be one of qmj, vme, bab$"):
+        aqr.fetch("tsm.USA", "monthly", None)
     assert aqr_site == []
     with pytest.raises(ValueError, match="^no column 'Global.x'"):  # the file is before the dot
         aqr.fetch("vme.Global.x", "monthly", None)
@@ -173,3 +173,16 @@ def test_a_download_over_the_cap_is_refused(aqr_site, monkeypatch):
         aqr.fetch("vme.Global", "monthly", None)
     monkeypatch.setattr(aqr, "MAX", len(data))
     assert aqr.fetch("vme.Global", "monthly", None)
+
+
+def test_bab_reads_betting_against_beta_s_own_sheet(monkeypatch):
+    asked = []
+
+    def urlopen(request, timeout):
+        asked.append(request.full_url)
+        return io.BytesIO(workbook(SHEET, sheet="BAB Factors"))
+
+    monkeypatch.setattr(aqr.urllib.request, "urlopen", urlopen)
+    assert aqr.fetch("bab.USA", "monthly", None) == [
+        Bar("1957-08-31T00:00:00+00:00", {"value": 0.0125})]  # fmt: skip
+    assert asked == [aqr.URL + "Betting-Against-Beta-Equity-Factors-Monthly.xlsx"]
