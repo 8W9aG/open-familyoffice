@@ -25,7 +25,6 @@ Usage::
 from __future__ import annotations
 
 import argparse
-import hashlib
 import json
 import math
 import statistics
@@ -34,38 +33,12 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
+from open_familyoffice.backtests import BACKTESTS, BENCHMARK, KEPT, NET, fingerprint, rows
+
 ROOT = Path(__file__).parents[1]
-BACKTESTS = ROOT / "backtests"  # each strategy's recorded backtest, <id>.json
-STRATEGIES = ROOT / "open_familyoffice" / "strategies"  # code of a strategy with no rule
 # A year, in days, for the span of a backtest.
 YEAR = 365.25
-# The metrics of the harness that a record keeps, beside the table's.
-KEPT = ("costs", "turnover", "mean gross exposure", "dsr", "sharpe", "sharpe, excess")
-
-
-def fingerprint(unit: Any, code: Path = STRATEGIES) -> str:
-    """The SHA-256 of what decides a strategy's result, so a change needs a new backtest.
-
-    Args:
-        unit: The strategy (``units.Strategy``).
-        code: The folder of the strategies' modules, for a strategy with no rule.
-
-    Returns:
-        The hash of its tickers, datasets, horizon, parameters and rule. A strategy with no
-        rule hashes its module's source instead of a rule.
-    """
-    what: dict[str, Any] = {
-        "tickers": list(unit.tickers),
-        "datasets": [f"{s.dataset}/{s.symbol}" for s in unit.datasets],
-        "horizon": unit.horizon,
-        "parameters": dict(unit.parameters),
-        "rule": unit.rule,
-    }
-    if unit.rule is None:
-        module = code / f"{unit.id.replace('-', '_')}.py"
-        what["code"] = module.read_text() if module.exists() else None
-    text = json.dumps(what, sort_keys=True, separators=(",", ":"))
-    return hashlib.sha256(text.encode()).hexdigest()
+__all__ = ["BACKTESTS", "KEPT", "fingerprint", "record", "summary", "table"]
 
 
 def summary(returns: Sequence[float], years: float) -> dict[str, float]:
@@ -103,28 +76,25 @@ def summary(returns: Sequence[float], years: float) -> dict[str, float]:
     }
 
 
-def table(rows: Sequence[Sequence[str | float]]) -> str:
+def table(series: Sequence[Sequence[str | float]]) -> str:
     """The strategy against its benchmark, as a Markdown table.
 
     Args:
-        rows: The evaluation's series: each period's time, the strategy's return and the
+        series: The evaluation's series: each period's time, the strategy's return and the
             benchmark's return. The harness's benchmark there is buy and hold of the
             strategy's tickers, in equal shares.
 
     Returns:
-        The table, with one row for each metric of :func:`summary`.
+        The table, with one row for each summary metric (``backtests.SUMMARY``).
     """
-    start, end = datetime.fromisoformat(str(rows[0][0])), datetime.fromisoformat(str(rows[-1][0]))
+    start = datetime.fromisoformat(str(series[0][0]))
+    end = datetime.fromisoformat(str(series[-1][0]))
     years = (end - start).days / YEAR
-    mine = summary([float(r[1]) for r in rows], years)
-    theirs = summary([float(r[2]) for r in rows], years)
-    lines = [f"{start.date()} to {end.date()}, {len(rows)} periods", "",
+    mine = summary([float(r[1]) for r in series], years)
+    theirs = summary([float(r[2]) for r in series], years)
+    lines = [f"{start.date()} to {end.date()}, {len(series)} periods", "",
              "| Metric | Strategy, net | Buy and hold |", "| --- | --- | --- |"]  # fmt: skip
-    for name in mine:
-        if name == "sharpe":
-            lines.append(f"| Sharpe ratio | {mine[name]:+.2f} | {theirs[name]:+.2f} |")
-        else:
-            lines.append(f"| {name.capitalize()} | {mine[name]:+.1%} | {theirs[name]:+.1%} |")
+    lines += [f"| {label} | {a} | {b} |" for label, a, b in rows(mine, theirs)]
     return "\n".join(lines)
 
 
@@ -139,20 +109,20 @@ def record(unit: Any, result: Mapping[str, Any], when: datetime) -> dict[str, An
     Returns:
         The record, for ``backtests/<strategy>.json``. It holds no price or other raw data.
     """
-    rows = result["series"]
-    start, end = datetime.fromisoformat(rows[0][0]), datetime.fromisoformat(rows[-1][0])
+    series = result["series"]
+    start, end = datetime.fromisoformat(series[0][0]), datetime.fromisoformat(series[-1][0])
     years = (end - start).days / YEAR
     return {
         "strategy": unit.id,
         "fingerprint": fingerprint(unit),
         "run": when.isoformat(),
-        "start": rows[0][0],
-        "end": rows[-1][0],
-        "periods": len(rows),
+        "start": series[0][0],
+        "end": series[-1][0],
+        "periods": len(series),
         "verdict": result["verdict"],
         "checks": result["checks"],
-        "strategy, net": summary([float(r[1]) for r in rows], years),
-        "buy and hold": summary([float(r[2]) for r in rows], years),
+        NET: summary([float(r[1]) for r in series], years),
+        BENCHMARK: summary([float(r[2]) for r in series], years),
         "metrics": {k: result["metrics"][k]["value"] for k in KEPT if k in result["metrics"]},
     }
 
