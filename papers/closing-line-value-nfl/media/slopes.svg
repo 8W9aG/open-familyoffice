@@ -1,0 +1,108 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 473" width="760" height="473" role="img">
+<title>Dots with interval lines. The money line&#x27;s slope of profit on the return the close expects: overall, with Shin&#x27;s method, for each bookmaker and for each season.</title>
+<style>:root{--surface:#fcfcfb;--ink:#0b0b0b;--ink2:#52514e;--muted:#6b6a66;--neutral:#8a8985;--wash:#d9d8d2;--grid:#e8e7e2;--axis:#bdbcb5;--c1:#2a78d6;--c2:#eb6834;--c3:#1baf7a}@media (prefers-color-scheme: dark){:root{--surface:#1a1a19;--ink:#f0efec;--ink2:#c3c2b7;--muted:#a3a299;--neutral:#8f8e86;--wash:#3f3f3b;--grid:#2c2c2a;--axis:#55554f;--c1:#3987e5;--c2:#d95926;--c3:#199e70}}
+.bg{fill:var(--surface)}
+text{font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;fill:var(--ink2);font-size:12px}
+.title{fill:var(--ink);font-size:17px;font-weight:600}
+.sub{font-size:13px}
+.head{fill:var(--ink);font-size:13px;font-weight:600}
+.ink{fill:var(--ink)}
+.small{fill:var(--muted);font-size:11px}
+.grid{stroke:var(--grid);stroke-width:1}
+.axis{stroke:var(--axis);stroke-width:1}
+.dip{stroke:var(--neutral);stroke-width:1}
+.curve{fill:none;stroke:var(--ink);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.line{fill:none;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.range{stroke-width:2;stroke-linecap:round}
+.ring{stroke:var(--surface);stroke-width:2}
+.open{fill:var(--surface);stroke-width:2}
+.soft{opacity:.25}
+.ridge path{vector-effect:non-scaling-stroke}
+@media (prefers-reduced-motion: reduce){*{animation:none!important}}
+.bg2{fill:var(--surface)}
+.mesh{fill:none;stroke:var(--surface);stroke-width:.7;stroke-opacity:.8}
+.contour{stroke:var(--ink);stroke-width:2;stroke-linecap:round}
+.dipfloor{stroke:var(--ink);stroke-width:1.4;stroke-opacity:.75}
+.fc1{fill:var(--c1)}.fc2{fill:var(--c2)}.fc3{fill:var(--c3)}
+.fneutral{fill:var(--neutral)}.fwash{fill:var(--wash)}
+.sc1{stroke:var(--c1)}.sc2{stroke:var(--c2)}.sc3{stroke:var(--c3)}
+.sneutral{stroke:var(--neutral)}.swash{stroke:var(--wash)}
+</style>
+<rect class="bg" width="760" height="473" rx="10"/>
+<text x="20.0" y="30.0" class="title">Over all seasons the money line&#x27;s slope is near 1. One season is too few games:</text>
+<text x="20.0" y="53.0" class="title">5 of 13 seasons&#x27; intervals hold both 0 and 1</text>
+<text x="20.0" y="73.0" class="sub">The slope of a bet&#x27;s profit on its e^CLV − 1, with 95% intervals over game dates.</text>
+<text x="20.0" y="91.0" class="sub">A slope of 1 is an unbiased close. Seasons by their first year; 26 is partial</text>
+<path class="grid" d="M70.0 395.0L736.0 395.0"/>
+<text x="63.0" y="399.0" class="small" text-anchor="end">−2.0</text>
+<path class="grid" d="M70.0 347.7L736.0 347.7"/>
+<text x="63.0" y="351.7" class="small" text-anchor="end">−1.0</text>
+<path class="grid" d="M70.0 300.5L736.0 300.5"/>
+<text x="63.0" y="304.5" class="small" text-anchor="end">0.0</text>
+<path class="grid" d="M70.0 253.2L736.0 253.2"/>
+<text x="63.0" y="257.2" class="small" text-anchor="end">1.0</text>
+<path class="grid" d="M70.0 205.9L736.0 205.9"/>
+<text x="63.0" y="209.9" class="small" text-anchor="end">2.0</text>
+<path class="grid" d="M70.0 158.6L736.0 158.6"/>
+<text x="63.0" y="162.6" class="small" text-anchor="end">3.0</text>
+<path class="dip" d="M70.0 253.2L736.0 253.2"/>
+<path class="dip" d="M70.0 300.5L736.0 300.5"/>
+<text x="88.5" y="410.0" class="small" text-anchor="middle">all</text>
+<path class="line sc2" d="M88.5 266.1L88.5 242.4"/>
+<circle class="fc2" cx="88.5" cy="254.3" r="3.5"/>
+<text x="125.5" y="410.0" class="small" text-anchor="middle">Shin</text>
+<path class="line sc2" d="M125.5 267.8L125.5 244.4"/>
+<circle class="fc2" cx="125.5" cy="255.9" r="3.5"/>
+<text x="162.5" y="410.0" class="small" text-anchor="middle">Pinn.</text>
+<path class="line sc2" d="M162.5 298.9L162.5 234.5"/>
+<circle class="fc2" cx="162.5" cy="270.7" r="3.5"/>
+<text x="199.5" y="410.0" class="small" text-anchor="middle">b365</text>
+<path class="line sc2" d="M199.5 264.7L199.5 231.0"/>
+<circle class="fc2" cx="199.5" cy="248.3" r="3.5"/>
+<text x="236.5" y="410.0" class="small" text-anchor="middle">betr</text>
+<path class="line sc2" d="M236.5 273.9L236.5 236.0"/>
+<circle class="fc2" cx="236.5" cy="254.5" r="3.5"/>
+<text x="273.5" y="410.0" class="small" text-anchor="middle">14</text>
+<path class="line sc1" d="M273.5 339.9L273.5 226.7"/>
+<circle class="fc1" cx="273.5" cy="288.0" r="3.5"/>
+<text x="310.5" y="410.0" class="small" text-anchor="middle">15</text>
+<path class="line sc1" d="M310.5 320.4L310.5 180.7"/>
+<circle class="fc1" cx="310.5" cy="254.6" r="3.5"/>
+<text x="347.5" y="410.0" class="small" text-anchor="middle">16</text>
+<path class="line sc1" d="M347.5 387.2L347.5 265.3"/>
+<circle class="fc1" cx="347.5" cy="323.3" r="3.5"/>
+<text x="384.5" y="410.0" class="small" text-anchor="middle">17</text>
+<path class="line sc1" d="M384.5 295.5L384.5 144.5"/>
+<circle class="fc1" cx="384.5" cy="239.1" r="3.5"/>
+<text x="421.5" y="410.0" class="small" text-anchor="middle">18</text>
+<path class="line sc1" d="M421.5 344.9L421.5 210.6"/>
+<circle class="fc1" cx="421.5" cy="274.1" r="3.5"/>
+<text x="458.5" y="410.0" class="small" text-anchor="middle">19</text>
+<path class="line sc1" d="M458.5 311.0L458.5 203.6"/>
+<circle class="fc1" cx="458.5" cy="256.9" r="3.5"/>
+<text x="495.5" y="410.0" class="small" text-anchor="middle">20</text>
+<path class="line sc1" d="M495.5 282.8L495.5 172.5"/>
+<circle class="fc1" cx="495.5" cy="231.6" r="3.5"/>
+<text x="532.5" y="410.0" class="small" text-anchor="middle">21</text>
+<path class="line sc1" d="M532.5 305.1L532.5 188.5"/>
+<circle class="fc1" cx="532.5" cy="249.9" r="3.5"/>
+<text x="569.5" y="410.0" class="small" text-anchor="middle">22</text>
+<path class="line sc1" d="M569.5 259.6L569.5 190.9"/>
+<circle class="fc1" cx="569.5" cy="230.2" r="3.5"/>
+<text x="606.5" y="410.0" class="small" text-anchor="middle">23</text>
+<path class="line sc1" d="M606.5 299.6L606.5 211.2"/>
+<circle class="fc1" cx="606.5" cy="254.4" r="3.5"/>
+<text x="643.5" y="410.0" class="small" text-anchor="middle">24</text>
+<path class="line sc1" d="M643.5 288.7L643.5 224.9"/>
+<circle class="fc1" cx="643.5" cy="257.6" r="3.5"/>
+<text x="680.5" y="410.0" class="small" text-anchor="middle">25</text>
+<path class="line sc1" d="M680.5 287.5L680.5 229.5"/>
+<circle class="fc1" cx="680.5" cy="257.6" r="3.5"/>
+<text x="717.5" y="410.0" class="small" text-anchor="middle">26</text>
+<path class="line sc1" d="M717.5 282.1L717.5 224.8"/>
+<circle class="fc1" cx="717.5" cy="251.9" r="3.5"/>
+<circle class="fc2" cx="25.0" cy="436.0" r="5"/>
+<text x="35.0" y="440.0">pooled: all, Shin&#x27;s method, each bookmaker</text>
+<circle class="fc1" cx="328.2" cy="436.0" r="5"/>
+<text x="338.2" y="440.0">one season</text>
+</svg>
