@@ -22,6 +22,8 @@ dependencies = [
     "statsmodels==0.15.0",
     "tigramite>=5.2.10",
     "joblib>=1.2",  # tigramite imports it, but lists it only in its extras
+    # The House's transaction reports are PDFs (open_familyoffice/congress.py, #814).
+    "pypdf==7.1.0",
 ]
 
 [project.urls]

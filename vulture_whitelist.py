@@ -157,4 +157,5 @@ _.evaluate_new  # unused function (scripts/modal_app.py): Modal runs it on its s
 _.split_hourly_bars  # unused function (scripts/modal_app.py): the maintainer runs it (#891)
 _.pull_filings  # unused function (scripts/modal_app.py): Modal runs it (#568)
 _.pull_spinco_prices  # unused function (scripts/modal_app.py): Modal runs it (#889)
+_.pull_congress_trades  # unused function (scripts/modal_app.py): Modal runs it (#814)
 _.sec_text  # unused function (open_familyoffice/cli.py): click runs it (#568)

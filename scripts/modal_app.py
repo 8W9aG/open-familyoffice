@@ -160,6 +160,22 @@ def pull_filings(ciks: str) -> None:
 
 
 @app.function(image=image, volumes={DATA: volume}, timeout=6 * 60 * 60)
+def pull_congress_trades(since: int) -> None:
+    """Keep the trades that members of Congress disclose on the Volume, then commit it (#814).
+
+    Run it by hand: ``modal run scripts/modal_app.py::pull_congress_trades --since 2025``.
+    A later run reads only the reports it hasn't kept.
+
+    Args:
+        since: The first year of filings.
+    """
+    from open_familyoffice.cli import congress_trades
+
+    congress_trades.callback(Path(DATA), since)  # type: ignore[misc]
+    volume.commit()
+
+
+@app.function(image=image, volumes={DATA: volume}, timeout=6 * 60 * 60)
 def pull_spinco_prices() -> None:
     """Keep each spun-off company's Yahoo bars on the Volume, then commit it (#889).
 
