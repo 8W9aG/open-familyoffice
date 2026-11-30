@@ -32,6 +32,7 @@ URL = "https://www.aqr.com/-/media/AQR/Documents/Insights/Data-Sets/"
 FILES = {
     "qmj": ("Quality-Minus-Junk-Factors-Monthly.xlsx", "QMJ Factors"),
     "vme": ("Value-and-Momentum-Everywhere-Factors-Monthly.xlsx", "VME Factors"),
+    "bab": ("Betting-Against-Beta-Equity-Factors-Monthly.xlsx", "BAB Factors"),  # #587
 }
 MAX = 20 * 1024 * 1024  # the most bytes that a download, or a part inside it, may have
 AGENT = "open-familyoffice"  # a generic client name, with no personal details
