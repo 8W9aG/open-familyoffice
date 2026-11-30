@@ -250,25 +250,23 @@ def sec_xbrl(symbol: str, horizon: str, last: str | None) -> list[Bar]:
     what is new.
 
     Args:
-        symbol: ``<CIK>.<field>``, such as "320193.revenue", with a field of ``xbrl.FIELDS``.
+        symbol: ``<CIK>.<field>``, such as "320193.revenue", with a field of ``xbrl.NAMES``.
         horizon: Unused: a filing has no horizon.
         last: Unused: every pull reads the whole file.
 
     Returns:
-        The bars, by period end and then filing (:func:`xbrl.facts`).
+        The bars, by period end and then filing (:func:`xbrl.series`).
 
     Raises:
-        ValueError: The symbol has no field, or one that isn't in ``xbrl.FIELDS``.
+        ValueError: The symbol has no field, or one that isn't in ``xbrl.NAMES``.
     """
     del horizon, last  # a filing has no horizon, and each pull reads every vintage
     cik, _, field = symbol.partition(".")
-    if field not in xbrl.FIELDS:
-        raise ValueError(
-            f"{symbol!r} is not <CIK>.<field> with a field of {', '.join(xbrl.FIELDS)}"
-        )
+    if field not in xbrl.NAMES:
+        raise ValueError(f"{symbol!r} is not <CIK>.<field> with a field of {', '.join(xbrl.NAMES)}")
     document = json.loads(_sec(XBRL_URL.format(cik=int(cik))))
     return [Bar(f"{end}T00:00:00+00:00", {"value": value, KNOWN: fred_known(filed)})
-            for end, filed, value in xbrl.facts(document, field)]  # fmt: skip
+            for end, filed, value in xbrl.series(document, field)]  # fmt: skip
 
 
 def edgar_events(submissions: dict[str, Any], start: str | None) -> list[Bar]:

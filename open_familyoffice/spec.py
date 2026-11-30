@@ -41,7 +41,7 @@ from collections.abc import Mapping
 from typing import Any
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
-from open_familyoffice.xbrl import FIELDS
+from open_familyoffice.xbrl import NAMES
 
 Parameters = Mapping[str, str | int | float | bool]
 
@@ -142,13 +142,15 @@ def node(value: Any, parameters: Parameters, where: str) -> None:
     # Then the checks that a field's kind can't express: its allowed texts and ranges.
     if op == "price" and (args or {}).get("days", "all") not in DAYS:
         raise SpecError(f"{where}.price.days: one of {', '.join(DAYS)}")
-    if op == "filed" and args["field"] not in FIELDS:
-        raise SpecError(f"{where}.filed.field: one of {', '.join(FIELDS)}")
+    if op == "filed" and args["field"] not in NAMES:
+        raise SpecError(f"{where}.filed.field: one of {', '.join(NAMES)}")
     if op == "member":
         from open_familyoffice.membership import ARTICLES  # a cycle: store reads units and spec
 
         if args["index"] not in ARTICLES:
-            raise SpecError(f"{where}.member.index: one of {', '.join(ARTICLES)}")
+            # One index so far, so the join's separator never shows.
+            names = ", ".join(ARTICLES)  # pragma: no mutate
+            raise SpecError(f"{where}.member.index: one of {names}")
     if op == "forecast":
         window, ahead, step = (float(parameters[args[k]]) for k in ("window", "ahead", "step"))
         if not all(n.is_integer() and n >= 1 for n in (ahead, step)):

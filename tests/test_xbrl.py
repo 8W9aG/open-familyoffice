@@ -174,3 +174,113 @@ def test_the_fetcher_is_skipped_with_no_contact(monkeypatch):
     monkeypatch.setattr(fetchers.urllib.request, "urlopen", _no_request)
     with pytest.raises(FetchSkipped, match="^no contact: set SEC_USER_AGENT$"):
         sec_xbrl("320193.revenue", "quarterly", None)
+
+
+# Quarterly fields (#565)
+
+
+def _flow(start, end, filed, val):
+    return {"start": start, "end": end, "filed": filed, "val": val, "accn": "x", "form": "10-Q"}
+
+
+# One fiscal year, 2023: a direct Q1, Q2 only as six months, a direct Q3 beside nine months,
+# and the 10-K's year. Q1 is restated a year on. 2022 has a year but no nine months.
+YEAR_2023 = [
+    _flow("2023-01-01", "2023-03-31", "2023-05-01", 10.0),
+    _flow("2023-01-01", "2023-06-30", "2023-08-01", 25.0),  # six months: Q2 is 15.
+    _flow("2023-07-01", "2023-09-30", "2023-11-01", 12.0),
+    _flow("2023-01-01", "2023-09-30", "2023-11-01", 37.0),  # nine months, beside a direct Q3.
+    _flow("2023-01-01", "2023-12-31", "2024-02-15", 50.0),  # the year: Q4 is 13.
+    _flow("2023-01-01", "2023-03-31", "2024-05-01", 11.0),  # Q1 restated, after Q2's filing.
+    _flow("2023-07-01", "2023-09-30", "2024-11-01", 12.0),  # Q3 repeated, unchanged.
+    _flow("2022-01-01", "2022-12-31", "2023-02-15", 40.0),  # a year with no nine months.
+]
+QUARTERS = {"facts": {"us-gaap": {
+    "Revenues": {"units": {"USD": YEAR_2023}},
+    "CommonStockDividendsPerShareDeclared": {"units": {"USD/shares": YEAR_2023}},
+    "EarningsPerShareDiluted": {"units": {"USD/shares": YEAR_2023}},
+}}}  # fmt: skip
+EXPECTED = [
+    ("2023-03-31", "2023-05-01", 10.0),
+    ("2023-03-31", "2024-05-01", 11.0),  # the restatement is a new vintage.
+    ("2023-06-30", "2023-08-01", 15.0),  # six months less Q1 as filed by then, not 11.
+    ("2023-09-30", "2023-11-01", 12.0),  # the direct Q3, not nine months less six.
+    ("2023-12-31", "2024-02-15", 13.0),  # the year less nine months.
+]  # 2022 has no Q4: its nine months are missing, so it isn't guessed
+
+
+@pytest.mark.parametrize("field", ["revenue_q", "dividends_per_share_q"])
+def test_quarters_come_direct_from_year_to_date_and_q4_from_the_10k(field):
+    assert xbrl.quarters(QUARTERS, field) == EXPECTED
+    assert xbrl.series(QUARTERS, field) == EXPECTED
+
+
+def test_diluted_eps_has_direct_quarters_only():
+    assert xbrl.quarters(QUARTERS, "eps_diluted_q") == [
+        ("2023-03-31", "2023-05-01", 10.0), ("2023-03-31", "2024-05-01", 11.0),
+        ("2023-09-30", "2023-11-01", 12.0)]  # fmt: skip
+
+
+def test_a_shorter_period_filed_after_the_longer_is_not_used():
+    late = [
+        _flow("2023-01-01", "2023-06-30", "2023-08-01", 25.0),
+        _flow("2023-01-01", "2023-03-31", "2023-09-01", 10.0),  # Q1 filed after six months
+        {"end": "2023-06-30", "filed": "2023-08-01", "val": 9.0},  # no period: not a flow
+    ]
+    doc = {"facts": {"us-gaap": {"Revenues": {"units": {"USD": late}}}}}
+    assert xbrl.quarters(doc, "revenue_q") == [("2023-03-31", "2023-09-01", 10.0)]
+
+
+def test_the_annual_series_ignores_quarters_and_the_names_list_every_field():
+    assert xbrl.series(QUARTERS, "revenue") == [("2022-12-31", "2023-02-15", 40.0),
+                                                ("2023-12-31", "2024-02-15", 50.0)]  # fmt: skip
+    quarterly = ("revenue_q", "eps_diluted_q", "dividends_per_share_q")
+    assert xbrl.NAMES[-3:] == quarterly and xbrl.NAMES[:-3] == tuple(xbrl.FIELDS)
+    assert xbrl.ADDITIVE == ("revenue_q", "dividends_per_share_q")
+
+
+def test_the_fetcher_reads_a_quarterly_field(monkeypatch):
+    def urlopen(request, timeout):
+        return io.BytesIO(json.dumps(QUARTERS).encode())
+
+    monkeypatch.setattr(fetchers.urllib.request, "urlopen", urlopen)
+    monkeypatch.setenv("SEC_USER_AGENT", "A client contact@example.org")
+    bars = sec_xbrl("320193.revenue_q", "quarterly", None)
+    assert [b.values["value"] for b in bars] == [10.0, 11.0, 15.0, 12.0, 13.0]
+    assert bars[-1].values[KNOWN] == fred_known("2024-02-15")
+
+
+def test_a_quarter_is_80_to_100_days_and_a_file_with_no_us_gaap_has_none():
+    edges = [
+        _flow("2023-01-01", "2023-04-11", "2023-05-01", 1.0),  # 100 days: a quarter
+        _flow("2023-01-01", "2023-04-12", "2023-05-02", 2.0),  # 101 days: not
+        _flow("2023-01-01", "2023-03-22", "2023-05-03", 3.0),  # 80 days: a quarter
+        _flow("2023-01-01", "2023-03-21", "2023-05-04", 4.0),
+    ]  # 79 days: not
+    doc = {"facts": {"us-gaap": {"Revenues": {"units": {"USD": edges}}}}}
+    assert [v for _, _, v in xbrl.quarters(doc, "revenue_q")] == [3.0, 1.0]
+    assert xbrl.quarters({"facts": {}}, "revenue_q") == []
+    assert xbrl.quarters({}, "eps_diluted_q") == []
+
+
+def test_a_shorter_period_filed_the_same_day_is_used():
+    same = [
+        _flow("2023-01-01", "2023-06-30", "2023-08-01", 25.0),
+        _flow("2023-01-01", "2023-03-31", "2023-08-01", 10.0),
+    ]  # Q1 in the same 10-Q
+    doc = {"facts": {"us-gaap": {"Revenues": {"units": {"USD": same}}}}}
+    assert xbrl.quarters(doc, "revenue_q") == [("2023-03-31", "2023-08-01", 10.0),
+                                               ("2023-06-30", "2023-08-01", 15.0)]  # fmt: skip
+
+
+def test_a_fractional_quarter_keeps_its_cents():
+    cents = [
+        _flow("2023-01-01", "2023-03-31", "2023-05-01", 0.24),
+        _flow("2023-01-01", "2023-06-30", "2023-08-01", 0.49),
+    ]  # dividends: Q2 is 0.25.
+    doc = {
+        "facts": {
+            "us-gaap": {"CommonStockDividendsPerShareDeclared": {"units": {"USD/shares": cents}}}
+        }
+    }
+    assert xbrl.quarters(doc, "dividends_per_share_q")[-1] == ("2023-06-30", "2023-08-01", 0.25)
