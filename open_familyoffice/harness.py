@@ -30,6 +30,7 @@ from open_familyoffice import (
     cash,
     dividend_tax,
     edges,
+    futures,
     paydates,
     pointintime,
     quality,
@@ -55,7 +56,7 @@ from open_familyoffice.strategies import Data, Targets, checked, point_targets
 from open_familyoffice.stress import PARTICIPATION, report
 from open_familyoffice.tax import net_dividends
 from open_familyoffice.units import Registry, Source, Strategy
-from open_familyoffice.verdict import Case, judge
+from open_familyoffice.verdict import Case, judge, mean_gross
 
 Records = Mapping[Source, Sequence[dict[str, Any]]]  # each series' stored lines
 CAPITAL = 100_000.0  # the starting capital, in the venue's currency, for costs and tax
@@ -110,6 +111,8 @@ class Market:
         cash: The bill return of each period with a known rate, by its end (#461).
         pay_lags: Each ticker's days from ex-date to pay date, by ex-date, where known (#432).
         currencies: Each ticker's currency, for the US tax withheld on its dividends.
+        multipliers: Each futures ticker's multiplier, so a fill is charged in contracts (#391).
+        rolls: Each futures ticker's estimated roll days, each charged as two fills.
     """
 
     times: list[datetime]
@@ -120,6 +123,8 @@ class Market:
     cash: dict[datetime, float] = field(default_factory=dict)
     pay_lags: dict[str, dict[date, float]] = field(default_factory=dict)
     currencies: dict[str, str] = field(default_factory=dict)
+    multipliers: dict[str, float] = field(default_factory=dict)
+    rolls: dict[str, set[date]] = field(default_factory=dict)
 
 
 def market(tickers: Mapping[str, Sequence[dict[str, Any]]], end: datetime,
@@ -227,10 +232,11 @@ def simulate(m: Market, policy: Policy, model: CostModel, capital: float,  # lon
                     moved = math.copysign(quantity * price / capital, change)
                     target[ticker] = weights.get(ticker, 0.0) + moved
             units[ticker] = owned + math.copysign(quantity, change)
-            fill = model.charge(price, quantity, spread=spread)
+            fill = futures.fill(model, price, quantity, spread, m.multipliers.get(ticker, 1.0))
             cost += fill
             trades.append(Trade(ticker, start.date(), math.copysign(quantity, change),
                                 price, fill))  # fmt: skip
+        cost += futures.roll_cost(model, units, m, start, end)  # each roll is two fills (#391)
         turnovers.append(sum(abs(target.get(t, 0.0) - weights.get(t, 0.0))
                              for t in set(weights) | set(target)))  # fmt: skip
         moves = {t: _period(m, t, start, end) for t in target}  # hold; the weights drift
@@ -386,6 +392,7 @@ def evaluate(registry: Registry, records: Records, strategy: Strategy, targets: 
         pay_lags={t: paydates.lags(records.get(s, ()), at) for t, s in pays.items()},
         currencies=money,
     )
+    m = futures.priced(m, {t: registry.tickers[t].contract for t in tickers})
     model, capital, feed = settings.venue, settings.capital, settings.feed
     run = simulate(m, strategy_policy(registry, strategy, records, targets, feed), model, capital,
                    strategy.horizon)  # fmt: skip
@@ -402,7 +409,7 @@ def evaluate(registry: Registry, records: Records, strategy: Strategy, targets: 
     case = Case("strategies", strategy.id, at.isoformat(), run.times[0], run.times[-1], rows,
                 len(rows) - 1, variance, held.returns, excess, not oracle.saw_future,
                 seed=settings.seed, lags=min(5, len(run.returns) - 1),
-                block=min(5, len(run.returns)))  # fmt: skip
+                block=min(5, len(run.returns)), exposure=mean_gross(run.held))  # fmt: skip
     series = tuple((run.times[i], run.returns[i], held.returns[i]) for i in range(len(run.times)))
     extra = report(run, m, records, at, settings) | betas.report(run, held, m.times, records, at)
     e = _report(replace(judge(case), series=series), run, registry, tickers, settings, extra)

@@ -18,6 +18,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import clv_figures  # noqa: E402
+import clv_nfl_figures  # noqa: E402
 import inference_figures as inference  # noqa: E402
 import purge_figures  # noqa: E402
 import sortino_figures  # noqa: E402
@@ -337,6 +338,9 @@ FIGURES: dict[Path, Callable[[list[dict]], str]] = {
     clv_figures.CLV / "media" / "bettors.svg": clv_figures.bettors,
     clv_figures.CLV / "media" / "slopes.svg": clv_figures.slopes,
     clv_figures.CLV / "media" / "stale.svg": clv_figures.stale,
+    clv_nfl_figures.NFL / "media" / "calibration.svg": clv_nfl_figures.calibration,
+    clv_nfl_figures.NFL / "media" / "slopes.svg": clv_nfl_figures.slopes,
+    clv_nfl_figures.NFL / "media" / "bettors.svg": clv_nfl_figures.bettors,
 }
 
 

@@ -2,6 +2,7 @@
 
 import random
 import statistics
+from dataclasses import replace
 
 import pytest
 
@@ -46,12 +47,13 @@ def case(rows, bench, selected, **kw):
     return v.Case(**(base | kw))
 
 
-def test_the_rule_is_version_2_with_the_maintainers_levels():
-    assert v.PROTOCOL_VERSION == 2  # StepM on alpha (#324)
-    assert (v.DSR_LEVEL, v.FWER) == (0.95, 0.10)
+def test_the_rule_is_version_4_with_the_maintainers_levels():
+    # StepM on alpha (#324), flat runs rejected (#882), and runs that held nothing (#861)
+    assert v.PROTOCOL_VERSION == 4
+    assert (v.DSR_LEVEL, v.FWER, v.MIN_EXPOSURE) == (0.95, 0.10, 0.01)
     default = v.Case("strategies", "x", "a", "b", "c", [[0.0]], 0, 0.0, [0.0], 0.0, True)
     assert (default.uses_model, default.block, default.lags, default.seed) == (False, 5, 5, 0)
-    assert (default.reps, default.pbo_blocks) == (1000, 16)
+    assert (default.reps, default.pbo_blocks, default.exposure) == (1000, 16, None)
 
 
 def test_a_look_ahead_oracle_passes_every_statistic_so_only_the_oracle_check_stops_it():
@@ -204,3 +206,71 @@ def test_two_trials_are_deflated_and_get_a_pbo():
     assert result.metrics["dsr"].value == pytest.approx(dsr(rows[0], 2, variance))
     assert result.metrics["dsr"].value != pytest.approx(psr(rows[0]))
     assert "pbo" in result.metrics
+
+
+def test_a_run_whose_returns_never_vary_is_rejected_not_an_error():
+    bench = [0.001 * (i % 3) for i in range(T)]
+    for flat in ([0.0] * T, [0.0001] * T):  # nothing held, with no bill rate and with one
+        result = v.judge(case([flat], bench, 0))
+        assert result.verdict == "rejected"
+        assert [c.name for c in result.checks] == ["look-ahead oracle", "returns vary"]
+        assert not result.checks[1].passed and f"{flat[0]:.6g}" in result.checks[1].reason
+        assert result.metrics == {"excess after tax": Estimate(0.001)}
+        when = (result.at, result.start, result.end)
+        assert when == ("2026-11-28T00:00:00+00:00", "2020-01-01T00:00:00+00:00",
+                        "2020-12-31T00:00:00+00:00")  # fmt: skip
+        assert (result.kind, result.unit, result.trials) == ("strategies", "x", 1)
+        assert result.checks[0].reason == "the harness caught its planted look-ahead oracle"
+        assert result.checks[1].passed is False
+        assert result.checks[1].reason.endswith(
+            "so it has no Sharpe ratio to test: for example, it held nothing and no bill rate "
+            "was known (#882)")  # fmt: skip
+    leaky = v.judge(case([[0.0] * T], bench, 0, oracle_caught=False))
+    assert not leaky.checks[0].passed and leaky.verdict == "rejected"
+
+
+def test_a_strategy_that_never_holds_anything_gets_a_verdict_through_the_harness():
+    from open_familyoffice.cash import RISK_FREE
+    from open_familyoffice.harness import Settings, evaluate
+    from open_familyoffice.units import Source
+    from tests.test_harness import AT, FREE, _line, _registry, _walk
+
+    reg, s = _registry(["AAA"])
+    records = {Source("prices", "AAA"): _walk(60, seed=1)}
+    nothing = evaluate(reg, records, s, lambda data, now: {}, AT, Settings(FREE))
+    assert nothing.verdict == "rejected"  # every return is 0: version 2 stopped here
+    assert any(c.name == "returns vary" and not c.passed for c in nothing.checks)
+    bills = records | {RISK_FREE: [_line(d, {"value": 4.0}) for d in range(60)]}
+    earning = evaluate(reg, bills, s, lambda data, now: {}, AT, Settings(FREE))
+    # With a bill rate the returns vary. This is #861's cash-only case, which version 3 called
+    # a candidate. Version 4 rejects it, since it held nothing.
+    assert earning.verdict == "rejected"
+    assert earning.metrics["dsr"].value > 0.95  # the bill rate alone passes the DSR
+    position = next(c for c in earning.checks if c.name == "position")
+    assert not position.passed and position.reason == (
+        "its mean gross exposure is 0.00%, under the least of 1%: it held almost nothing, so "
+        "its returns are mostly the bill rate (#861)"
+    )
+
+
+def test_mean_gross_is_the_mean_of_the_absolute_weights_held():
+    assert v.mean_gross([{"A": 0.5, "B": -0.25}, {}, {"A": 1.5}]) == pytest.approx(0.75)
+    assert v.mean_gross([]) == 0.0
+
+
+def test_the_position_check_passes_at_the_least_exposure_and_fails_under_it():
+    edge = v._position(0.01)
+    assert (
+        edge.passed and edge.reason == "its mean gross exposure is 1.00%, at least the least of 1%"
+    )
+    assert not v._position(0.0099).passed
+
+
+def test_a_case_under_the_least_exposure_is_rejected_whatever_its_statistics():
+    rng = random.Random(3)
+    rows = [[0.01 + rng.gauss(0, 0.001) for _ in range(250)]]
+    case = v.Case("strategies", "x", "a", "b", "c", rows, 0, 0.0, [0.0] * 250, 0.01, True,
+                  pbo_blocks=None)  # fmt: skip
+    assert v.judge(case).verdict == "paper trade"
+    assert v.judge(replace(case, exposure=0.5)).verdict == "paper trade"
+    assert v.judge(replace(case, exposure=0.005)).verdict == "rejected"

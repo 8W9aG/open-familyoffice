@@ -159,8 +159,21 @@ def pull_filings(ciks: str) -> None:
     volume.commit()
 
 
-# Modal's longest timeout, 24 hours: PCMCI's daily run over every ticker takes hours (#572, #971).
-@app.function(image=image, volumes={DATA: volume}, timeout=24 * 60 * 60,
+@app.function(image=image, volumes={DATA: volume}, timeout=6 * 60 * 60)
+def pull_spinco_prices() -> None:
+    """Keep each spun-off company's Yahoo bars on the Volume, then commit it (#889).
+
+    Run it by hand, after ``sec-edgar/spin-offs`` is on the Volume:
+    ``modal run scripts/modal_app.py::pull_spinco_prices``.
+    """
+    from open_familyoffice.cli import spinco_prices
+
+    spinco_prices.callback(Path(DATA))  # type: ignore[misc]
+    volume.commit()
+
+
+# A build over 200 tickers took 1 hour 41 minutes on one core (#572), so 6 hours leaves room.
+@app.function(image=image, volumes={DATA: volume}, timeout=6 * 60 * 60,
               schedule=modal.Cron("0 3 1 * *"))  # fmt: skip
 def build_graph() -> None:
     """Build the dependency graph over every ticker, keep it, then commit (#427, #572).
