@@ -192,3 +192,97 @@ def deflated(lines: list[dict]) -> str:
     fig.legend(panels[0].top + panels[0].height + 58, [(f"f{c}", n) for _, c, n in rules])
     fig.bottom += 40
     return fig.render()
+
+
+def maxnull(lines: list[dict]) -> str:  # long-function: four panels of settings
+    """Figure 4: the four rules' size with edgeless trials, and power with one edge, 10 years.
+
+    Args:
+        lines: The paper's results.
+
+    Returns:
+        The SVG.
+    """
+    rules = (("deflated", "c1", "deflated Sortino"), ("dsr", "c2", "deflated Sharpe (DSR)"),
+             ("max_sortino", "c3", "null maximum, Sortino"),
+             ("max_sharpe", "neutral", "null maximum, Sharpe"))  # fmt: skip
+    old = {(c["process"], c["corr"], c["trials"], c["ratio"]): c
+           for c in _cells(lines, "deflated", n=2520)}  # fmt: skip
+    # Each cell beside the same trials' deflated rules. Only a cell with an edge has finds.
+    rows = [c | {k: v for k, v in old[c["process"], c["corr"], c["trials"], c["ratio"]].items()
+                 if k in ("deflated", "dsr", "deflated_found", "dsr_found")}
+            for c in _cells(lines, "maxnull", n=2520)]  # fmt: skip
+    top = max(c["max_sortino"] for c in rows if not c["ratio"])
+    fig = Figure(
+        [f"A null-maximum threshold stays near its level, at most {top:.1%}, and finds more edges"],
+        ["Share of 1,000 replicates in which each rule promotes the best of N trials, over",
+         "10 years of daily returns: with no edge (size), and with one edge (power)"],
+        "Line charts, one for each of four settings. For 10 and 50 trials, the share promoted "
+        "by the deflated Sortino ratio, the DSR, and a threshold from the null distribution of "
+        "the maximum, for the Sortino and the Sharpe ratio.",
+    )  # fmt: skip
+    settings = (("normal", 0.0, 0.0, "Normal, no edge"), ("normal", 0.5, 0.0,
+                "correlation 0.5, no edge"), ("garch", 0.0, 0.0, "GARCH(1,1), no edge"),
+                ("normal", 0.0, 2.0, "one edge, Sortino 2"))  # fmt: skip
+    log = math.log10
+    panels = columns(fig, 4, 60, fig.body_top + 30, 200, (log(7), log(70)), (0, 1.0))
+    for i, (panel, (process, corr, ratio, name)) in enumerate(zip(panels, settings, strict=True)):
+        panel.grid_y([0, 0.25, 0.5, 0.75, 1.0], 2, labels=i == 0)
+        for trials in (10, 50):
+            panel.vertical(log(trials), "grid")
+            fig.text(panel.x(log(trials)), panel.top + panel.height + 15, str(trials), "small",
+                     "middle")  # fmt: skip
+        panel.horizontal(0.05, "dip")
+        panel.head(name)
+        panel.x_title("trials N")
+        cells = sorted(_cells(rows, "maxnull", process=process, corr=corr, ratio=ratio),
+                       key=lambda c: c["trials"])  # fmt: skip
+        for rule, cls, _ in rules:
+            key = f"{rule}_found" if ratio else rule  # power counts only the edge's promotion
+            panel.curve([log(c["trials"]) for c in cells], [c[key] for c in cells],
+                        f"line s{cls}")  # fmt: skip
+            for c in cells:
+                fig.dot(panel.x(log(c["trials"])), panel.y(c[key]), 3, f"f{cls}")
+    fig.legend(panels[0].top + panels[0].height + 58, [(f"f{c}", n) for _, c, n in rules])
+    fig.bottom += 40
+    return fig.render()
+
+
+def real(lines: list[dict]) -> str:
+    """Figure 5: each interval's coverage on bootstrap samples of six real return series.
+
+    Args:
+        lines: The paper's results.
+
+    Returns:
+        The SVG.
+    """
+    rows = _cells(lines, "real")
+    names = list(dict.fromkeys(c["process"] for c in rows))
+    worst = min(rows, key=lambda c: c["delta"])
+    fig = Figure(
+        [f"On real returns the i.i.d. interval covers as little as {worst['delta']:.1%}, "
+         f"on {worst['process']}"],
+        ["Share of 1,000 bootstrap samples of each series whose 95% interval covers the",
+         "series' own Sortino ratio, by sample: 3 and 10 years, daily and monthly"],
+        "Dot charts, one for each of four sample kinds. For six series, the coverage of four 95% "
+        "intervals: the i.i.d. delta method, the HAC delta method, the bootstrap percentile "
+        "and the bootstrap-t.",
+    )  # fmt: skip
+    kinds = ((252, 3, "daily, 3 years"), (252, 10, "daily, 10 years"),
+             (12, 3, "monthly, 3 years"), (12, 10, "monthly, 10 years"))  # fmt: skip
+    low = min(0.80, min(c[m] for c in rows for m, _, _ in METHODS) - 0.01)
+    panels = columns(fig, 4, 60, fig.body_top + 30, 200, (-0.6, len(names) - 0.4), (low, 1.0))
+    for i, (panel, (freq, years, name)) in enumerate(zip(panels, kinds, strict=True)):
+        panel.grid_y([round(low, 2), 0.90, 0.95, 1.0], 2, labels=i == 0)
+        panel.horizontal(0.95, "dip")
+        panel.head(name)
+        for k, symbol in enumerate(names):
+            fig.text(panel.x(k), panel.top + panel.height + 15, symbol.split("-")[0], "small",
+                     "middle")  # fmt: skip
+            (cell,) = _cells(rows, "real", process=symbol, freq=freq, n=years * freq)
+            for j, (method, cls, _) in enumerate(METHODS):
+                fig.dot(panel.x(k + (j - 1.5) * 0.15), panel.y(cell[method]), 3, f"f{cls}")
+    fig.legend(panels[0].top + panels[0].height + 50, [(f"f{c}", n) for _, c, n in METHODS])
+    fig.bottom += 40
+    return fig.render()

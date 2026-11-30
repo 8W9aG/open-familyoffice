@@ -1,8 +1,8 @@
 # Inference for the Sortino Ratio: Intervals, Downside Counts, Differences and Deflation
 
-The Sortino ratio divides a strategy's excess return by its downside deviation, and investors rank strategies by it, yet its sampling error is rarely reported. We measure four 95% confidence intervals for the ratio by Monte Carlo, on daily and monthly returns from Normal, Student t, GARCH and autoregressive processes, at annual ratios from 0 to 3. The delta-method interval that assumes independent returns covered the true ratio 92.8% to 96.5% of the time with independent daily returns, but only 86.6% to 90.2% with an autocorrelation of 0.2. A Newey–West version of the same interval restored 91.7% to 95.2%. With fewer than 10 returns below the target, coverage fell as low as 79.4%, and the misses were one-sided. A paired test of two Sortino ratios held its 5% level, and a deflated Sortino ratio, built as the deflated Sharpe ratio is, promoted the best of 10 or more independent edgeless trials in at most 0.3% of replicates. The results suggest a Newey–West error by default, at least 20 returns below the target, and a deflated ratio that is safe but has little power.
+The Sortino ratio divides a strategy's excess return by its downside deviation, and investors rank strategies by it, yet its sampling error is rarely reported. We measure four 95% confidence intervals for the ratio by Monte Carlo, on daily and monthly returns from Normal, Student t, GARCH and autoregressive processes, at annual ratios from 0 to 3. The delta-method interval that assumes independent returns covered the true ratio 92.8% to 96.5% of the time with independent daily returns, but only 86.6% to 90.2% with an autocorrelation of 0.2. A Newey–West version of the same interval restored 91.7% to 95.2%. With fewer than 10 returns below the target, coverage fell as low as 79.4%, and the misses were one-sided. A paired test of two Sortino ratios held its 5% level, and a deflated Sortino ratio, built as the deflated Sharpe ratio is, promoted the best of 10 or more independent edgeless trials in at most 0.3% of replicates. A threshold from the bootstrapped null distribution of the maximum promoted 4.3% to 6.8% of edgeless searches, 5.6% on average. It found an edge with an annual Sortino ratio of 2 among 10 trials over 10 years in 94.5% of replicates, against 43.6% for the deflated Sortino ratio. On bootstrap samples of six real return series, the Newey–West interval covered 92.5% to 95.5% with daily data, and 86.9% to 92.5% with three years of monthly data. The results suggest a Newey–West error by default, at least 20 returns below the target, and a null-maximum threshold for a search.
 
-**Status:** Preprint. Work left: #710 (a deflated ratio that holds its level, and real strategy returns).
+**Status:** Published 2026-11-30. Changes since are in the addenda at the end.
 
 ## Introduction
 
@@ -17,6 +17,8 @@ This paper answers these questions by simulation, for the project's second resea
 - A minimum count of returns below the target, from the coverage of short monthly samples.
 - The size and power of three paired tests for a difference of two Sortino ratios.
 - A deflated Sortino ratio, and its rates of false promotion and of detection beside the deflated Sharpe ratio.
+- A threshold from the null distribution of the maximum, by a joint bootstrap of the trials, which rejects slightly too often, 5.6% on average, for two to sixteen times the power.
+- The four intervals' coverage on bootstrap samples of six real return series, daily and monthly.
 
 ## Related work
 
@@ -24,7 +26,9 @@ Sortino and Price (1994) defined the ratio as the return less a minimal acceptab
 
 De Capitani (2011) is the work closest to ours. It gives the estimator's asymptotic Normal distribution with a closed-form variance for independent returns, and for stationary mixing returns with Newey–West estimates of the autocovariances. Its simulations found that independent returns needed about 800 observations, and that under GARCH returns with daily Sharpe ratios of 0.25 and 0.5, about 4 and 8 a year, no tested length sufficed. Under GARCH returns at a small daily ratio of 0.05, about 0.8 a year, 400 to 800 observations were enough. Our study takes the variance as given, and asks the questions that its simulations leave open: realistic ratios, autocorrelated returns, the bootstrap, two-sample tests and many trials. We find, consistent with it, that the independent variance is adequate for independent returns at realistic ratios. We extend the study to returns with autocorrelation, where the independent variance fails.
 
-Lo (2002) showed that serial correlation changes how a Sharpe ratio annualises: multiplying a monthly ratio by $\sqrt{12}$ overstated some hedge funds' annual ratios by up to 65%. López de Prado et al. (2026) gave the Sharpe ratio's variance under AR(1) returns. Our AR(1) results for the Sortino ratio point in the same direction. Ledoit and Wolf (2008) tested a difference of two Sharpe ratios with a HAC error and with a studentized block bootstrap. We follow that design for two Sortino ratios, with a stationary bootstrap in place of their circular block bootstrap with a calibrated block length. Bailey and López de Prado (2014) deflated the best Sharpe ratio of many trials against the expected maximum of trials with no skill. We carry that construction over to the Sortino ratio. The calibration of the project's evaluator ([evaluator calibration](../evaluator-calibration/README.md)) found much higher rates for the deflated Sharpe ratio, up to 39%, because its trials held a benchmark with a positive drift. The trials here have a mean of zero. López de Prado et al. (2026) revise the deflated Sharpe ratio to use the spread of the maximum, which we leave to #710. Schweder and Hjort (2016) warn that a ratio whose denominator is imprecise can have strongly asymmetric confidence sets, and describe the bootstrap-t among their corrections for bias and asymmetry. The Sortino ratio's denominator cannot reach zero, so the nearer case in their book is a ratio of standard deviations. Our results on short samples confirm the asymmetry. The bootstrap-t balanced its misses better, but covered less often.
+Lo (2002) showed that serial correlation changes how a Sharpe ratio annualises: multiplying a monthly ratio by $\sqrt{12}$ overstated some hedge funds' annual ratios by up to 65%. López de Prado et al. (2026) gave the Sharpe ratio's variance under AR(1) returns. Our AR(1) results for the Sortino ratio point in the same direction. Ledoit and Wolf (2008) tested a difference of two Sharpe ratios with a HAC error and with a studentized block bootstrap. We follow that design for two Sortino ratios, with a stationary bootstrap in place of their circular block bootstrap with a calibrated block length. Bailey and López de Prado (2014) deflated the best Sharpe ratio of many trials against the expected maximum of trials with no skill. We carry that construction over to the Sortino ratio. The calibration of the project's evaluator ([evaluator calibration](../evaluator-calibration/README.md)) found much higher rates for the deflated Sharpe ratio, up to 39%, because its trials held a benchmark with a positive drift. The trials here have a mean of zero. López de Prado et al. (2026) revise the deflated Sharpe ratio to use the spread of the maximum, which we did not test. Schweder and Hjort (2016) warn that a ratio whose denominator is imprecise can have strongly asymmetric confidence sets, and describe the bootstrap-t among their corrections for bias and asymmetry. The Sortino ratio's denominator cannot reach zero, so the nearer case in their book is a ratio of standard deviations. Our results on short samples confirm the asymmetry. The bootstrap-t balanced its misses better, but covered less often.
+
+White (2000) bootstrapped every model's performance jointly, to give the null distribution of the best model's statistic after a search, including functions of means such as the Sharpe ratio. Our null-maximum threshold applies that idea to the best trial's Sortino ratio against zero, with the stationary bootstrap of Politis and Romano (1994). It imposes the null by demeaning each trial, not by recentring the statistic as White does.
 
 ## Method
 
@@ -273,13 +277,96 @@ where $\Phi$ is the standard Normal distribution function, $V$ the variance of t
 | 2 | 50 | 3 | 2.7% | 3.2% | 2.8% |
 | 2 | 50 | 10 | 49.1% | 49.4% | 48.4% |
 
-**Reading.** The construction carries over to the Sortino ratio without change, and behaves as the DSR does: it is safe, and it is strict. It is strict because the expected maximum sets the threshold, while the test's error is the selected trial's own error, not the spread of the maximum. The maximum of many trials varies less than one trial does, so a best trial must beat the expected maximum by more than chance would let it. López de Prado et al. (2026) revise the DSR to use the deviation of the maximum. Whether that raises the power is the open question that #710 tests. With correlated trials the cross-sectional variance $V$ shrinks, and so does the threshold, which is why the rate rose to 3.8%. The edge itself inflates $V$ when it is one of only 10 trials, which may explain why power was a little lower with 10 trials than with 50.
+**Reading.** The construction carries over to the Sortino ratio without change, and behaves as the DSR does: it is safe, and it is strict. It is strict because the expected maximum sets the threshold, while the test's error is the selected trial's own error, not the spread of the maximum. The maximum of many trials varies less than one trial does, so a best trial must beat the expected maximum by more than chance would let it. López de Prado et al. (2026) revise the DSR to use the deviation of the maximum, which we did not test. The next section tests a different answer: a threshold from the maximum's own null distribution. With correlated trials the cross-sectional variance $V$ shrinks, and so does the threshold, which is why the rate rose to 3.8%. The edge itself inflates $V$ when it is one of only 10 trials, which may explain why power was a little lower with 10 trials than with 50.
+
+## Does a threshold from the maximum's null distribution hold its level?
+
+**Setup.** The deflated ratios of the last section compare the best trial with the expected maximum, then demand 1.645 standard errors of that one trial on top. A direct alternative tests the best trial against the distribution of the maximum itself, under a null of no edge. We build that distribution by a joint bootstrap, as White (2000) does for a search's best model. Each trial is demeaned, so that none has an edge. Then 199 draws of the stationary bootstrap each pick the same days from every trial, so the trials keep their correlation and each its own dependence. Each draw gives the largest Sortino ratio among the $N$ trials, and the largest Sharpe ratio. The rule promotes the best trial when its ratio exceeds the 95th percentile of the draws' maxima. We run it on the trials of the deflation experiment: Normal shocks, independent or correlated at 0.5, and independent GARCH(1,1) shocks, with 10 or 50 trials over 3 or 10 years, and the same power settings with one edge.
+
+**Result.** With no edge, the null-maximum rule promoted the best trial in 4.3% to 6.8% of replicates for the Sortino ratio, and 4.2% to 6.9% for the Sharpe ratio (Table 8). The deflated Sortino ratio promoted 0.0% to 1.5% of the time on the same settings. The rates averaged 5.6% over the twelve settings, 671 of 12,000, and two had Wilson intervals wholly above 5%: 6.4% for 10 independent Normal trials over 10 years, and 6.8% for 50 over 3 years. Its power was higher by about two to sixteen times, though at a size near 5.6% rather than near 0, so the comparison is not adjusted for size (Table 9, Figure 4). Among 10 trials over 10 years it found an edge with an annual Sortino ratio of 2 in 94.5% of replicates, against 43.6% for the deflated Sortino ratio and 47.3% for the DSR. An edge with a ratio of 1 went from 2.3% to 36.5%. The Sharpe and Sortino versions of the rule were within 0.6 points of each other in every setting.
+
+![A null-maximum threshold stays near its level, at most 6.4%, and finds more edges](media/maxnull.svg)
+
+**Figure 4.** The share of 1,000 replicates in which each rule promoted the best of $N$ trials, over 10 years of daily returns: three settings with no edge, and one with an edge of an annual Sortino ratio of 2. The rules are the deflated Sortino ratio, the DSR, and the null-maximum threshold for the Sortino and the Sharpe ratio. The grey line is 5%.
+
+**Table 8.** The share of replicates in which each rule promoted the best of $N$ trials with no edge. The deflated columns repeat Table 6.
+
+| Process | Trial correlation | N | Years | Null maximum, Sortino | Null maximum, Sharpe | Deflated Sortino | DSR |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Normal | 0 | 10 | 3 | 5.7% | 5.9% | 0.0% | 0.0% |
+| Normal | 0 | 10 | 10 | 6.4% | 6.2% | 0.0% | 0.1% |
+| Normal | 0 | 50 | 3 | 6.8% | 6.9% | 0.0% | 0.0% |
+| Normal | 0 | 50 | 10 | 5.1% | 5.0% | 0.1% | 0.1% |
+| Normal | 0.5 | 10 | 3 | 5.5% | 5.5% | 0.6% | 1.2% |
+| Normal | 0.5 | 10 | 10 | 4.8% | 4.9% | 1.0% | 1.4% |
+| Normal | 0.5 | 50 | 3 | 6.2% | 6.1% | 0.9% | 1.1% |
+| Normal | 0.5 | 50 | 10 | 6.0% | 6.0% | 1.5% | 2.3% |
+| GARCH(1,1) | 0 | 10 | 3 | 5.9% | 5.8% | 0.0% | 0.0% |
+| GARCH(1,1) | 0 | 10 | 10 | 5.6% | 5.7% | 0.1% | 0.1% |
+| GARCH(1,1) | 0 | 50 | 3 | 4.8% | 4.2% | 0.0% | 0.0% |
+| GARCH(1,1) | 0 | 50 | 10 | 4.3% | 4.4% | 0.2% | 0.2% |
+
+**Table 9.** The share of replicates in which each rule selected and promoted the one trial with an edge, with Normal shocks. The deflated columns repeat Table 7.
+
+| Annual Sortino ratio of the edge | N | Years | Null maximum, Sortino | Null maximum, Sharpe | Deflated Sortino | DSR |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1 | 10 | 3 | 8.1% | 7.9% | 0.2% | 0.4% |
+| 1 | 10 | 10 | 36.5% | 36.7% | 2.3% | 3.1% |
+| 1 | 50 | 3 | 2.7% | 2.3% | 0.1% | 0.1% |
+| 1 | 50 | 10 | 16.8% | 17.0% | 1.8% | 1.8% |
+| 2 | 10 | 3 | 40.3% | 40.6% | 1.8% | 3.2% |
+| 2 | 10 | 10 | 94.5% | 94.5% | 43.6% | 47.3% |
+| 2 | 50 | 3 | 20.3% | 20.2% | 2.7% | 2.8% |
+| 2 | 50 | 10 | 87.0% | 87.0% | 49.1% | 48.4% |
+
+**Reading.** The null-maximum rule asks the question that a search raises: is the best result better than the best of $N$ results with no edge would be? So its rate stays near 5%, though slightly above it on average, including with correlated trials, and with no effective count of trials to estimate. The joint draws carry the correlation for it. The deflated ratios are strict because they count the search twice, once in the threshold and again in a single trial's error. The cost of the rule is computational, 199 evaluations of all $N$ trials for each test. The small excess over 5% is more likely the bootstrap's own error for a maximum than the number of draws, which costs power rather than size. The rule needs every trial's returns on common days, which a ledger of trials (#7) would have to keep.
+
+## Do the intervals cover on real returns?
+
+**Setup.** The coverage results above come from four synthetic processes. To test them on real tails and short-range dependence, we take the daily total returns of six series from Yahoo Finance's adjusted closes. The series are SPY (US large stocks), TLT (long Treasuries), GLD (gold), EEM (emerging-market stocks), HYG (high-yield bonds) and BTC-USD (bitcoin). The window runs to the end of 2025, from 2006, 2008 for HYG, and 2015 for bitcoin. We also compound each series into blocks of 21 days, about a month. Each replicate draws a sample of 3 or 10 years from the series with the stationary bootstrap. Each day is drawn with equal chance, so the true ratio of the population is the full series' own ratio at a target of 0. The mean block is the cube root of the series' length, about 17 days or 6 months, so dependence longer than that is broken, and regimes are not tested. We then score the four intervals of the Method on 1,000 such samples. Bitcoin trades every day, but we treat it as the others, at 252 days a year, so its daily samples span about 2.1 and 6.9 calendar years, and its 21-day blocks are three weeks. This changes its labels and its annual ratio, not its coverage. The registry's strategies have no stored return series yet (#878), so these instruments stand in for strategies' returns.
+
+**Result.** On daily samples, the HAC interval covered 92.5% to 95.5% of the time, and the bootstraps 91.4% to 94.4% (Table 10, Figure 5). The i.i.d. interval covered between 92.8% and 97.6%: it was wide on three of the six series, SPY, TLT and EEM, and significantly narrow only on bitcoin's 3-year samples. On monthly samples coverage fell. With 3 years of months, the i.i.d. interval covered 88.3% to 93.7%, the HAC interval 86.9% to 92.5% and the percentile bootstrap 84.6% to 92.4%. Bitcoin was the worst series for the delta intervals, and SPY for the bootstraps. With 10 years of months, every interval covered at least 87.2%, and the delta intervals at least 91.0%.
+
+![On real returns the i.i.d. interval covers as little as 88.3%, on BTC-USD](media/real.svg)
+
+**Figure 5.** The share of 1,000 bootstrap samples of each series whose 95% interval covered the series' own Sortino ratio, for samples of 3 and 10 years of daily and of 21-day returns. The grey line is 95%.
+
+**Table 10.** The coverage of each interval on bootstrap samples of six real series, with each series' annual Sortino ratio over its whole window. Bitcoin's ratios are annualised at 252 days a year, as the others' are.
+
+| Series | Returns | Years | Annual ratio | Delta, i.i.d. | Delta, HAC | Percentile | Bootstrap-t |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| SPY | daily | 3 | 0.89 | 96.7% | 94.2% | 92.8% | 93.1% |
+| SPY | daily | 10 | 0.89 | 97.1% | 94.5% | 93.7% | 93.8% |
+| SPY | monthly | 3 | 1.08 | 92.9% | 87.8% | 84.6% | 87.7% |
+| SPY | monthly | 10 | 1.08 | 93.2% | 92.5% | 89.4% | 92.3% |
+| TLT | daily | 3 | 0.39 | 96.3% | 95.0% | 94.4% | 94.1% |
+| TLT | daily | 10 | 0.39 | 96.3% | 94.3% | 93.3% | 93.9% |
+| TLT | monthly | 3 | 0.45 | 93.7% | 92.5% | 90.5% | 93.3% |
+| TLT | monthly | 10 | 0.45 | 93.8% | 93.4% | 92.7% | 93.5% |
+| GLD | daily | 3 | 0.93 | 95.0% | 94.6% | 93.6% | 92.9% |
+| GLD | daily | 10 | 0.93 | 95.2% | 95.0% | 94.0% | 94.3% |
+| GLD | monthly | 3 | 1.15 | 93.6% | 92.2% | 89.0% | 92.5% |
+| GLD | monthly | 10 | 1.15 | 94.4% | 92.0% | 90.9% | 91.4% |
+| EEM | daily | 3 | 0.46 | 97.6% | 95.5% | 94.3% | 94.4% |
+| EEM | daily | 10 | 0.46 | 97.5% | 94.9% | 94.1% | 94.2% |
+| EEM | monthly | 3 | 0.50 | 92.8% | 91.9% | 92.4% | 94.1% |
+| EEM | monthly | 10 | 0.50 | 95.7% | 94.1% | 92.3% | 92.6% |
+| HYG | daily | 3 | 0.74 | 94.9% | 93.7% | 93.0% | 91.9% |
+| HYG | daily | 10 | 0.74 | 93.9% | 92.5% | 92.3% | 91.4% |
+| HYG | monthly | 3 | 0.83 | 93.7% | 89.8% | 85.0% | 90.6% |
+| HYG | monthly | 10 | 0.83 | 94.6% | 91.0% | 87.2% | 90.9% |
+| BTC-USD | daily | 3 | 1.35 | 92.8% | 92.6% | 92.5% | 92.4% |
+| BTC-USD | daily | 10 | 1.35 | 93.9% | 94.4% | 94.1% | 94.1% |
+| BTC-USD | monthly | 3 | 1.85 | 88.3% | 86.9% | 87.9% | 90.0% |
+| BTC-USD | monthly | 10 | 1.85 | 91.2% | 92.0% | 90.4% | 91.0% |
+
+**Reading.** The synthetic results mostly carry over. On daily data the HAC interval is within 2.5 points of its level on every series, as it was for every process. The i.i.d. interval is too wide on three series. One possible cause is a slight negative autocorrelation in their daily returns, the mirror of the AR(1) case, which we did not measure. Short monthly samples are where real returns hurt, probably because 36 months hold few returns below 0, and the downside experiment found coverage falling below about 20 of them. Bitcoin, with the highest ratio, the heaviest tails and the shortest record, was the worst series for the delta intervals. The monthly samples of 10 years draw 120 of only 191 to 239 months, so they overlap heavily and say less than their count suggests.
 
 ## Discussion
 
 The results give one answer to each of the research question's parts. For the interval, the delta method is adequate, but only with a variance that allows for autocorrelation. The independent variance is the one that the project and most software report, and it is accurate for independent returns even with heavy tails, but an autocorrelation of 0.2 cut its coverage to about 87% to 90%. The HAC variance costs nothing and lost little where the returns were independent. The two bootstraps were never better than the HAC interval in our settings, and were worse on short monthly samples.
 
-For the sample, the count of returns below the target matters more than the count of returns. Below about 20, coverage falls, the estimate's bias is upward, and the errors are one-sided. A short record of a good strategy, with few losing months, is the case where the Sortino ratio is most attractive to report and least reliable. For comparisons, the paired test holds its level, but needs highly correlated strategies or long records for any power. For many trials, the deflated Sortino ratio guards against selection as well as the DSR does, and is equally strict.
+For the sample, the count of returns below the target matters more than the count of returns. Below about 20, coverage falls, the estimate's bias is upward, and the errors are one-sided. A short record of a good strategy, with few losing months, is the case where the Sortino ratio is most attractive to report and least reliable. For comparisons, the paired test holds its level, but needs highly correlated strategies or long records for any power. For many trials, the deflated Sortino ratio guards against selection as well as the DSR does, and is equally strict. A threshold from the null distribution of the maximum gives up a little of that safety, with rates up to 6.8% and 5.6% on average, for two to sixteen times the power. On real returns, the daily results hold, and short monthly records are the weak case, as the downside experiment predicts.
 
 Other explanations deserve a word. The bootstraps may have under-covered because 399 draws are few for tail quantiles, or because the block length of $n^{1/3}$ suits some processes better than others. A data-driven block length could help them. The monthly GARCH process is extreme, with a persistence of 0.98 a month, and real monthly returns are rarely so persistent. The AR(1) coefficient of 0.2 is larger than the autocorrelation of most liquid daily returns, but it is within the range of hedge funds' first-order autocorrelations, which reached 49% (Lo, 2002).
 
@@ -287,17 +374,17 @@ These results agree with the literature where they overlap. De Capitani (2011) f
 
 ## Limitations
 
-- **Synthetic returns.** Every result comes from four simulated processes with fixed parameters. Real strategy returns can have regimes, jumps and dependence of other forms. #710 repeats the coverage study on the registry's strategies.
+- **Synthetic returns, and instruments for strategies.** The main results come from four simulated processes with fixed parameters. The real-returns test uses six instruments, not the registry's strategies, whose return series aren't stored yet (#878). Its truth is each series' own ratio, under the stationary bootstrap's model of its dependence.
 - **One autocorrelation.** The AR(1) coefficient is 0.2. A smaller one would hurt the independent interval less, and a larger one more.
 - **Few bootstrap draws.** Each bootstrap interval uses 399 draws and a fixed rule for the block length.
-- **One deflation.** The deflated Sortino ratio uses the expected maximum of the 2014 DSR, not the revised DSR or a simulated distribution of the maximum. With correlated trials it uses the raw count of trials, not an effective count.
+- **One deflation, and one null maximum.** The deflated Sortino ratio uses the expected maximum of the 2014 DSR, not the revised DSR. The null-maximum rule uses 199 draws, and its rates averaged 5.6%, with two of its twelve significantly above 5%. Hansen (2005) found that White's approach loses power when a search holds many poor trials, which a ledger of variants will. We did not test his correction.
 - **No Omega ratio.** De Capitani's (2011) Omega interval needs only two moments, and could be steadier than the Sortino interval when few returns fall below the target. We did not test it.
 - **A thousand replicates.** A coverage of 95% has a Monte Carlo interval of about $\pm 1.4$ points, so differences of one point between intervals are not resolved.
 - **The independent delta error inside the bootstrap-t.** A HAC error inside each draw could improve the bootstrap-t under autocorrelation.
 
 ## Conclusion
 
-The Sortino ratio can be given a reliable interval, if the error allows for autocorrelation and the record holds at least about 20 returns below the target. Under those conditions, a delta-method interval with a Newey–West variance covered close to its level for every process we tested on daily data. Two Sortino ratios can be compared with a paired test that holds its level, and the best of many trials can be deflated as the Sharpe ratio is, safely but with little power. The project should report the HAC error beside the independent one, flag short downside records, and state the target and divisor with each ratio (#709).
+The Sortino ratio can be given a reliable interval, if the error allows for autocorrelation and the record holds at least about 20 returns below the target. Under those conditions, a delta-method interval with a Newey–West variance covered close to its level for every process we tested on daily data. Two Sortino ratios can be compared with a paired test that holds its level. The best of many trials can be deflated as the Sharpe ratio is, safely but with little power, or tested against a bootstrapped null of the maximum, which rejected slightly too often but had two to sixteen times the power. On real return series, the Newey–West interval kept close to its level with daily data, and all four intervals under-covered with three years of monthly data. The project should report the HAC error beside the independent one, flag short downside records, and state the target and divisor with each ratio (#709). It should also consider the null-maximum threshold for its searches, which needs each trial's returns on common days (#7).
 
 ## References
 
@@ -305,6 +392,7 @@ The Sortino ratio can be given a reliable interval, if the error allows for auto
 - Bailey, D. H., & López de Prado, M. (2014). *The deflated Sharpe ratio: Correcting for selection bias, backtest overfitting and non-normality*. Journal of Portfolio Management, 40(5). [doi.org/10.3905/jpm.2014.40.5.094](https://doi.org/10.3905/jpm.2014.40.5.094).
 - De Capitani, L. (2011). *Interval estimation for the Sortino ratio and the Omega ratio*. Working paper, Rapporto n. 222, University of Milano-Bicocca. A journal version appeared in Communications in Statistics – Simulation and Computation, 43(6), 2014, which we did not read. [BOA repository](https://boa.unimib.it/retrieve/e39773b1-82d2-35a3-e053-3a05fe0aac26/Interval_Estimation_for_the_Sortino_Ratio_and_the_Omega_Ratio.pdf).
 - Engle, R. F. (2003). *Risk and volatility: Econometric models and financial practice*. Nobel lecture. [nobelprize.org](https://www.nobelprize.org/uploads/2018/06/engle-lecture.pdf).
+- Hansen, P. R. (2005). *A test for superior predictive ability*. Journal of Business & Economic Statistics, 23(4). [doi.org/10.1198/073500105000000063](https://doi.org/10.1198/073500105000000063).
 - Ledoit, O., & Wolf, M. (2008). *Robust performance hypothesis testing with the Sharpe ratio*. Journal of Empirical Finance, 15(5), 850–859. [doi.org/10.1016/j.jempfin.2008.03.002](https://doi.org/10.1016/j.jempfin.2008.03.002).
 - Lo, A. W. (2002). *The statistics of Sharpe ratios*. Financial Analysts Journal, 58(4), 36–52. [doi.org/10.2469/faj.v58.n4.2453](https://doi.org/10.2469/faj.v58.n4.2453).
 - López de Prado, M., Lipton, A., & Zoonekynd, V. (2026). *How to use the Sharpe ratio*. ADIA Lab Research Paper Series, No. 19, version of 7 March 2026. [SSRN 5520741](https://ssrn.com/abstract=5520741).
@@ -312,6 +400,7 @@ The Sortino ratio can be given a reliable interval, if the error allows for auto
 - Politis, D. N., & Romano, J. P. (1994). *The stationary bootstrap*. Journal of the American Statistical Association, 89(428), 1303–1313. [doi.org/10.1080/01621459.1994.10476870](https://doi.org/10.1080/01621459.1994.10476870).
 - Schweder, T., & Hjort, N. L. (2016). *Confidence, likelihood, probability: Statistical inference with confidence distributions*. Cambridge University Press. [doi.org/10.1017/CBO9781139046671](https://doi.org/10.1017/CBO9781139046671).
 - Sortino, F. A., & Price, L. N. (1994). *Performance measurement in a downside risk framework*. The Journal of Investing, 3(3), 59–64. [doi.org/10.3905/joi.3.3.59](https://doi.org/10.3905/joi.3.3.59).
+- White, H. (2000). *A reality check for data snooping*. Econometrica, 68(5), 1097–1126. [doi.org/10.1111/1468-0262.00152](https://doi.org/10.1111/1468-0262.00152).
 
 ## Appendices
 
@@ -324,11 +413,17 @@ uv run python scripts/sortino_experiments.py   # papers/sortino-inference/result
 uv run python scripts/paper_figures.py         # papers/sortino-inference/media/*.svg
 ```
 
-The run took about 18 minutes on 8 processes. Each setting's seed is the CRC-32 of its settings as JSON, so every run gives the same results. The estimators are in `scripts/sortino_inference.py`, and `tests/test_sortino_inference.py` tests them against `open_familyoffice.metrics.sortino`. The DSR comes from `open_familyoffice.metrics.dsr`.
+The run took about 18 minutes on 8 processes, and the follow-up's two experiments 23 minutes more. To run only those, and keep the file's other lines:
+
+```bash
+uv run python scripts/sortino_experiments.py maxnull real
+```
+
+The follow-up's code is in `scripts/sortino_followup.py`, tested by `tests/test_sortino_followup.py`. The real-returns experiment reads Yahoo Finance's daily adjusted closes through the `yfinance` package, over the fixed window in `SERIES` and `END`, and caches them outside the repository. Yahoo may revise past adjusted closes, so a later run can differ slightly. The prices are never committed, and only the derived ratios and coverages are in the results file. Each setting's seed is the CRC-32 of its settings as JSON, so every run gives the same results. The estimators are in `scripts/sortino_inference.py`, and `tests/test_sortino_inference.py` tests them against `open_familyoffice.metrics.sortino`. The DSR comes from `open_familyoffice.metrics.dsr`.
 
 ### Appendix B: The results file
 
-Each line of `results.jsonl` is one setting. For the coverage and downside experiments it holds, for each interval, the coverage with its Wilson 95% interval, the shares of misses above and below, and the median width. It also holds the mean count of returns at or below the target, the mean and median bias, and the share of samples with no finite ratio. The settings at annual ratios of 0, 0.5 and 2 that the tables leave out are there.
+Each line of `results.jsonl` is one setting. For the coverage and downside experiments it holds, for each interval, the coverage with its Wilson 95% interval, the shares of misses above and below, and the median width. It also holds the mean count of returns at or below the target, the mean and median bias, and the share of samples with no finite ratio. The settings at annual ratios of 0, 0.5 and 2 that the tables leave out are there. A `maxnull` line holds each rule's share of promotions with its Wilson interval, and its share of finds when the setting has an edge. A `real` line holds the series' length, its annual ratio over the window, and each interval's coverage with its Wilson interval.
 
 ### Appendix C: Who did the work
 

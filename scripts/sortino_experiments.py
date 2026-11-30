@@ -7,9 +7,11 @@ The experiments:
 - ``downside``: the same intervals on short monthly samples, by the count below the target.
 - ``difference``: the size and power of three tests of a difference of two ratios.
 - ``deflated``: how often a deflated Sortino ratio promotes the best of N trials.
+- ``maxnull`` and ``real``: the follow-up of #710 (:mod:`sortino_followup`).
 
 Run it with ``uv run python scripts/sortino_experiments.py``. It writes
-``papers/sortino-inference/results.jsonl``, one line per cell. Each cell's seed comes from
+``papers/sortino-inference/results.jsonl``, one line per cell. Name experiments after it to
+run only those, and keep the file's other lines. Each cell's seed comes from
 its settings, so a cell gives the same line on every run.
 """
 
@@ -27,6 +29,7 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
+import sortino_followup as followup  # noqa: E402
 from sortino_inference import (  # noqa: E402
     BURN,
     DAILY,
@@ -389,8 +392,44 @@ def choices(cell: Cell) -> dict:
     return out
 
 
-RUN = {"choices": choices, "coverage": coverage, "downside": coverage,
-       "difference": difference, "deflated": deflated}  # fmt: skip
+def maxnull(cell: Cell) -> dict:
+    """How often a threshold from the maximum's null distribution promotes the best trial.
+
+    Args:
+        cell: A ``maxnull`` cell, with the trials of a ``deflated`` one.
+
+    Returns:
+        The cell's line.
+    """
+    rng = np.random.default_rng(seed(cell))
+    v = np.array([followup.judge_max(_trials(cell, rng), rng) for _ in range(REPLICATES)])
+    return followup.summarise_max(asdict(cell), v, REPLICATES)
+
+
+def real(cell: Cell) -> dict:
+    """How often each interval covers a real series' ratio, on bootstrap samples of it.
+
+    Args:
+        cell: A ``real`` cell, whose process is the series' symbol.
+
+    Returns:
+        The cell's line.
+    """
+    rng = np.random.default_rng(seed(cell))
+    daily = followup.load(cell.process)
+    series = daily if cell.freq == DAILY else followup.monthly(daily)
+    theta, y = followup.real_samples(series, cell.n, rng, REPLICATES)
+    out = asdict(cell) | {"replicates": REPLICATES, "length": int(series.size),
+                          "true": followup.annual(theta, cell.freq)}  # fmt: skip
+    for method, (low, high) in _coverage_rows(y, rng).items():
+        hit = (low <= theta) & (theta <= high)
+        out[method] = round(float(hit.mean()), 4)
+        out[f"{method}_ci"] = wilson(int(hit.sum()), REPLICATES)
+    return out
+
+
+RUN = {"choices": choices, "coverage": coverage, "downside": coverage, "real": real,
+       "difference": difference, "deflated": deflated, "maxnull": maxnull}  # fmt: skip
 
 
 def cells() -> list[Cell]:
@@ -412,6 +451,13 @@ def cells() -> list[Cell]:
             for t in (2, 10, 50, 200) for y in (3, 10)]  # fmt: skip
     out += [Cell("deflated", "normal", DAILY, y * DAILY, s, trials=t)
             for s in (1.0, 2.0) for t in (10, 50) for y in (3, 10)]  # fmt: skip
+    out += [Cell("maxnull", p, DAILY, y * DAILY, 0.0, trials=t, corr=c)
+            for p, c in (("normal", 0.0), ("normal", 0.5), ("garch", 0.0))
+            for t in (10, 50) for y in (3, 10)]  # fmt: skip
+    out += [Cell("maxnull", "normal", DAILY, y * DAILY, s, trials=t)
+            for s in (1.0, 2.0) for t in (10, 50) for y in (3, 10)]  # fmt: skip
+    out += [Cell("real", k, f, y * f, 0.0) for k in followup.SERIES
+            for f, y in ((DAILY, 3), (DAILY, 10), (MONTHLY, 3), (MONTHLY, 10))]  # fmt: skip
     return out
 
 
@@ -429,12 +475,17 @@ def run(cell: Cell) -> dict:
 
 def main() -> None:
     """Run every cell, in parallel, and write the results in the cells' order."""
-    todo = cells()
-    if len(sys.argv) > 1:  # a smoke run of the named experiments only
-        todo = [c for c in todo if c.experiment in sys.argv[1:]]
+    every, named = cells(), set(sys.argv[1:])
+    todo = [c for c in every if not named or c.experiment in named]
     OUT.parent.mkdir(parents=True, exist_ok=True)
     with ProcessPoolExecutor(max_workers=8) as pool:
-        lines = list(pool.map(run, todo))
+        found = zip(todo, pool.map(run, todo), strict=True)
+        done = {json.dumps(asdict(c), sort_keys=True): line for c, line in found}
+    # The other experiments keep their lines, so a named run doesn't redo them.
+    kept = {} if not named or not OUT.is_file() else {
+        json.dumps({k: line[k] for k in asdict(every[0])}, sort_keys=True): line
+        for line in map(json.loads, OUT.read_text().splitlines())}  # fmt: skip
+    lines = [(kept | done)[json.dumps(asdict(c), sort_keys=True)] for c in every]
     OUT.write_text("".join(json.dumps(line) + "\n" for line in lines))
 
 

@@ -1,0 +1,144 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 410" width="760" height="410" role="img">
+<title>Line charts, one for each of four settings. For 10 and 50 trials, the share promoted by the deflated Sortino ratio, the DSR, and a threshold from the null distribution of the maximum, for the Sortino and the Sharpe ratio.</title>
+<style>:root{--surface:#fcfcfb;--ink:#0b0b0b;--ink2:#52514e;--muted:#6b6a66;--neutral:#8a8985;--wash:#d9d8d2;--grid:#e8e7e2;--axis:#bdbcb5;--c1:#2a78d6;--c2:#eb6834;--c3:#1baf7a}@media (prefers-color-scheme: dark){:root{--surface:#1a1a19;--ink:#f0efec;--ink2:#c3c2b7;--muted:#a3a299;--neutral:#8f8e86;--wash:#3f3f3b;--grid:#2c2c2a;--axis:#55554f;--c1:#3987e5;--c2:#d95926;--c3:#199e70}}
+.bg{fill:var(--surface)}
+text{font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;fill:var(--ink2);font-size:12px}
+.title{fill:var(--ink);font-size:17px;font-weight:600}
+.sub{font-size:13px}
+.head{fill:var(--ink);font-size:13px;font-weight:600}
+.ink{fill:var(--ink)}
+.small{fill:var(--muted);font-size:11px}
+.grid{stroke:var(--grid);stroke-width:1}
+.axis{stroke:var(--axis);stroke-width:1}
+.dip{stroke:var(--neutral);stroke-width:1}
+.curve{fill:none;stroke:var(--ink);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.line{fill:none;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.range{stroke-width:2;stroke-linecap:round}
+.ring{stroke:var(--surface);stroke-width:2}
+.open{fill:var(--surface);stroke-width:2}
+.soft{opacity:.25}
+.ridge path{vector-effect:non-scaling-stroke}
+@media (prefers-reduced-motion: reduce){*{animation:none!important}}
+.bg2{fill:var(--surface)}
+.mesh{fill:none;stroke:var(--surface);stroke-width:.7;stroke-opacity:.8}
+.contour{stroke:var(--ink);stroke-width:2;stroke-linecap:round}
+.dipfloor{stroke:var(--ink);stroke-width:1.4;stroke-opacity:.75}
+.fc1{fill:var(--c1)}.fc2{fill:var(--c2)}.fc3{fill:var(--c3)}
+.fneutral{fill:var(--neutral)}.fwash{fill:var(--wash)}
+.sc1{stroke:var(--c1)}.sc2{stroke:var(--c2)}.sc3{stroke:var(--c3)}
+.sneutral{stroke:var(--neutral)}.swash{stroke:var(--wash)}
+</style>
+<rect class="bg" width="760" height="410" rx="10"/>
+<text x="20.0" y="30.0" class="title">A null-maximum threshold stays near its level, at most 6.4%, and finds more edges</text>
+<text x="20.0" y="50.0" class="sub">Share of 1,000 replicates in which each rule promotes the best of N trials, over</text>
+<text x="20.0" y="68.0" class="sub">10 years of daily returns: with no edge (size), and with one edge (power)</text>
+<path class="grid" d="M60.0 322.0L215.5 322.0"/>
+<text x="53.0" y="326.0" class="small" text-anchor="end">0.00</text>
+<path class="grid" d="M60.0 272.0L215.5 272.0"/>
+<text x="53.0" y="276.0" class="small" text-anchor="end">0.25</text>
+<path class="grid" d="M60.0 222.0L215.5 222.0"/>
+<text x="53.0" y="226.0" class="small" text-anchor="end">0.50</text>
+<path class="grid" d="M60.0 172.0L215.5 172.0"/>
+<text x="53.0" y="176.0" class="small" text-anchor="end">0.75</text>
+<path class="grid" d="M60.0 122.0L215.5 122.0"/>
+<text x="53.0" y="126.0" class="small" text-anchor="end">1.00</text>
+<path class="grid" d="M84.1 122.0L84.1 322.0"/>
+<text x="84.1" y="337.0" class="small" text-anchor="middle">10</text>
+<path class="grid" d="M192.8 122.0L192.8 322.0"/>
+<text x="192.8" y="337.0" class="small" text-anchor="middle">50</text>
+<path class="dip" d="M60.0 312.0L215.5 312.0"/>
+<text x="60.0" y="114.0" class="head">Normal, no edge</text>
+<text x="137.8" y="353.0" class="small" text-anchor="middle">trials N</text>
+<path class="line sc1" d="M84.1 322.0L192.8 321.8"/>
+<circle class="fc1" cx="84.1" cy="322.0" r="3"/>
+<circle class="fc1" cx="192.8" cy="321.8" r="3"/>
+<path class="line sc2" d="M84.1 321.8L192.8 321.8"/>
+<circle class="fc2" cx="84.1" cy="321.8" r="3"/>
+<circle class="fc2" cx="192.8" cy="321.8" r="3"/>
+<path class="line sc3" d="M84.1 309.2L192.8 311.8"/>
+<circle class="fc3" cx="84.1" cy="309.2" r="3"/>
+<circle class="fc3" cx="192.8" cy="311.8" r="3"/>
+<path class="line sneutral" d="M84.1 309.6L192.8 312.0"/>
+<circle class="fneutral" cx="84.1" cy="309.6" r="3"/>
+<circle class="fneutral" cx="192.8" cy="312.0" r="3"/>
+<path class="grid" d="M233.5 322.0L389.0 322.0"/>
+<path class="grid" d="M233.5 272.0L389.0 272.0"/>
+<path class="grid" d="M233.5 222.0L389.0 222.0"/>
+<path class="grid" d="M233.5 172.0L389.0 172.0"/>
+<path class="grid" d="M233.5 122.0L389.0 122.0"/>
+<path class="grid" d="M257.6 122.0L257.6 322.0"/>
+<text x="257.6" y="337.0" class="small" text-anchor="middle">10</text>
+<path class="grid" d="M366.3 122.0L366.3 322.0"/>
+<text x="366.3" y="337.0" class="small" text-anchor="middle">50</text>
+<path class="dip" d="M233.5 312.0L389.0 312.0"/>
+<text x="233.5" y="114.0" class="head">correlation 0.5, no edge</text>
+<text x="311.2" y="353.0" class="small" text-anchor="middle">trials N</text>
+<path class="line sc1" d="M257.6 320.0L366.3 319.0"/>
+<circle class="fc1" cx="257.6" cy="320.0" r="3"/>
+<circle class="fc1" cx="366.3" cy="319.0" r="3"/>
+<path class="line sc2" d="M257.6 319.2L366.3 317.4"/>
+<circle class="fc2" cx="257.6" cy="319.2" r="3"/>
+<circle class="fc2" cx="366.3" cy="317.4" r="3"/>
+<path class="line sc3" d="M257.6 312.4L366.3 310.0"/>
+<circle class="fc3" cx="257.6" cy="312.4" r="3"/>
+<circle class="fc3" cx="366.3" cy="310.0" r="3"/>
+<path class="line sneutral" d="M257.6 312.2L366.3 310.0"/>
+<circle class="fneutral" cx="257.6" cy="312.2" r="3"/>
+<circle class="fneutral" cx="366.3" cy="310.0" r="3"/>
+<path class="grid" d="M407.0 322.0L562.5 322.0"/>
+<path class="grid" d="M407.0 272.0L562.5 272.0"/>
+<path class="grid" d="M407.0 222.0L562.5 222.0"/>
+<path class="grid" d="M407.0 172.0L562.5 172.0"/>
+<path class="grid" d="M407.0 122.0L562.5 122.0"/>
+<path class="grid" d="M431.1 122.0L431.1 322.0"/>
+<text x="431.1" y="337.0" class="small" text-anchor="middle">10</text>
+<path class="grid" d="M539.8 122.0L539.8 322.0"/>
+<text x="539.8" y="337.0" class="small" text-anchor="middle">50</text>
+<path class="dip" d="M407.0 312.0L562.5 312.0"/>
+<text x="407.0" y="114.0" class="head">GARCH(1,1), no edge</text>
+<text x="484.8" y="353.0" class="small" text-anchor="middle">trials N</text>
+<path class="line sc1" d="M431.1 321.8L539.8 321.6"/>
+<circle class="fc1" cx="431.1" cy="321.8" r="3"/>
+<circle class="fc1" cx="539.8" cy="321.6" r="3"/>
+<path class="line sc2" d="M431.1 321.8L539.8 321.6"/>
+<circle class="fc2" cx="431.1" cy="321.8" r="3"/>
+<circle class="fc2" cx="539.8" cy="321.6" r="3"/>
+<path class="line sc3" d="M431.1 310.8L539.8 313.4"/>
+<circle class="fc3" cx="431.1" cy="310.8" r="3"/>
+<circle class="fc3" cx="539.8" cy="313.4" r="3"/>
+<path class="line sneutral" d="M431.1 310.6L539.8 313.2"/>
+<circle class="fneutral" cx="431.1" cy="310.6" r="3"/>
+<circle class="fneutral" cx="539.8" cy="313.2" r="3"/>
+<path class="grid" d="M580.5 322.0L736.0 322.0"/>
+<path class="grid" d="M580.5 272.0L736.0 272.0"/>
+<path class="grid" d="M580.5 222.0L736.0 222.0"/>
+<path class="grid" d="M580.5 172.0L736.0 172.0"/>
+<path class="grid" d="M580.5 122.0L736.0 122.0"/>
+<path class="grid" d="M604.6 122.0L604.6 322.0"/>
+<text x="604.6" y="337.0" class="small" text-anchor="middle">10</text>
+<path class="grid" d="M713.3 122.0L713.3 322.0"/>
+<text x="713.3" y="337.0" class="small" text-anchor="middle">50</text>
+<path class="dip" d="M580.5 312.0L736.0 312.0"/>
+<text x="580.5" y="114.0" class="head">one edge, Sortino 2</text>
+<text x="658.2" y="353.0" class="small" text-anchor="middle">trials N</text>
+<path class="line sc1" d="M604.6 234.8L713.3 223.8"/>
+<circle class="fc1" cx="604.6" cy="234.8" r="3"/>
+<circle class="fc1" cx="713.3" cy="223.8" r="3"/>
+<path class="line sc2" d="M604.6 227.4L713.3 225.2"/>
+<circle class="fc2" cx="604.6" cy="227.4" r="3"/>
+<circle class="fc2" cx="713.3" cy="225.2" r="3"/>
+<path class="line sc3" d="M604.6 133.0L713.3 148.0"/>
+<circle class="fc3" cx="604.6" cy="133.0" r="3"/>
+<circle class="fc3" cx="713.3" cy="148.0" r="3"/>
+<path class="line sneutral" d="M604.6 133.0L713.3 148.0"/>
+<circle class="fneutral" cx="604.6" cy="133.0" r="3"/>
+<circle class="fneutral" cx="713.3" cy="148.0" r="3"/>
+<circle class="fc1" cx="25.0" cy="376.0" r="5"/>
+<text x="35.0" y="380.0">deflated Sortino</text>
+<circle class="fc2" cx="156.6" cy="376.0" r="5"/>
+<text x="166.6" y="380.0">deflated Sharpe (DSR)</text>
+<circle class="fc3" cx="321.2" cy="376.0" r="5"/>
+<text x="331.2" y="380.0">null maximum, Sortino</text>
+<circle class="fneutral" cx="485.8" cy="376.0" r="5"/>
+<text x="495.8" y="380.0">null maximum, Sharpe</text>
+</svg>

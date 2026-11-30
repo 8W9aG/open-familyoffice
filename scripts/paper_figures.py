@@ -321,6 +321,8 @@ FIGURES: dict[Path, Callable[[list[dict]], str]] = {
     sortino_figures.SORTINO / "media" / "coverage.svg": sortino_figures.coverage,
     sortino_figures.SORTINO / "media" / "downside.svg": sortino_figures.downside,
     sortino_figures.SORTINO / "media" / "deflated.svg": sortino_figures.deflated,
+    sortino_figures.SORTINO / "media" / "maxnull.svg": sortino_figures.maxnull,
+    sortino_figures.SORTINO / "media" / "real.svg": sortino_figures.real,
     inference.CAPITAL / "media" / "coverage.svg": inference.coverage,
     inference.CAPITAL / "media" / "deflation.svg": inference.deflation,
     inference.TRADING / "media" / "lengths.svg": inference.lengths,
