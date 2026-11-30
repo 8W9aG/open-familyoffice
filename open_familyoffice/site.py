@@ -76,6 +76,7 @@ def units_section(
             units = getattr(registry, kind)
             context = {"registry": registry, "kind": kind, "title": TITLES[kind]}
             render(f"{kind}/index.html", f"_{kind}.html", units=list(units.values()),
+                   graphs=list(GRAPHS),
                    facts=_facts(kind, list(units.values()), store, folder), **context)  # fmt: skip
             for unit in units.values():
                 parts = _tearsheet(kind, unit, store, folder)
@@ -324,7 +325,7 @@ def _read_at(store: Path) -> str | None:
 
 
 def graphs_section(store: Path | None = None, now: datetime | None = None) -> Callable[[Any], None]:
-    """The section that writes the graphs' index page and each graph's page (#429).
+    """The section that writes each graph's page (#429), which the tickers page links (#770).
 
     Each page shows the latest version of its graph as of the store's copy
     (:data:`STORE_READ_AT`). When the copy has no time, it shows the version as of ``now``.
@@ -351,7 +352,6 @@ def graphs_section(store: Path | None = None, now: datetime | None = None) -> Ca
             as_of, edges = Store(store).graph(graph.name, when) if store is not None else (None, [])
             views.append(graph_view(graph, as_of, edges))
         context = {"title": GRAPHS_TITLE, "size": SIZE, "node": NODE, "fdr": FDR, "read_at": stamp}
-        render("graphs/index.html", "_graphs.html", views=views, **context)
         for view in views:
             render(f"graphs/{view.name}.html", "_graph.html", view=view, **context)
 
