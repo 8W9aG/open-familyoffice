@@ -151,6 +151,9 @@ def house_reports(raw: bytes) -> list[Report]:
 
     Returns:
         Each report of filing type P, in the index's order.
+
+    Raises:
+        ValueError: The index's XML is over :data:`MAX_INDEX` bytes.
     """
     with zipfile.ZipFile(io.BytesIO(raw)) as archive:
         name = next(n for n in archive.namelist() if n.endswith(".xml"))
