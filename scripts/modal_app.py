@@ -159,24 +159,25 @@ def pull_filings(ciks: str) -> None:
     volume.commit()
 
 
-@app.function(image=image, volumes={DATA: volume}, timeout=60 * 60)
-def build_graph(name: str = "macro") -> None:
-    """Build a dependency graph from the Volume's series, keep it there, then commit (#427).
+@app.function(image=image, volumes={DATA: volume}, timeout=60 * 60,
+              schedule=modal.Cron("0 3 1 * *"))  # fmt: skip
+def build_graph() -> None:
+    """Build the dependency graph over every ticker, keep it, then commit (#427, #572).
 
-    Run it by hand, after the tick has pulled the graph's members:
-    ``modal run scripts/modal_app.py::build_graph --name macro``.
-
-    Args:
-        name: The graph's name, a key of ``open_familyoffice.graphs.GRAPHS``.
+    It runs at 03:00 UTC on the 1st of each month, after the tick has pulled the members.
+    Run it by hand with ``modal run scripts/modal_app.py::build_graph``.
     """
+    import logging
     from datetime import UTC, datetime
 
-    from open_familyoffice.graphs import GRAPHS, save
+    from open_familyoffice import units
+    from open_familyoffice.graphs import LOG_FORMAT, NAME, graph, save
     from open_familyoffice.store import Store
 
-    built = save(Store(Path(DATA)), GRAPHS[name], datetime.now(UTC))
+    logging.basicConfig(level=logging.INFO, format=LOG_FORMAT)  # the build's progress
+    built = save(Store(Path(DATA)), graph(units.load()), datetime.now(UTC))
     usable = sum(e.usable for e in built.edges)
-    print(f"{name}: {len(built.edges)} edges, {usable} usable, {len(built.skipped)} skipped")
+    print(f"{NAME}: {len(built.edges)} edges, {usable} usable, {len(built.skipped)} skipped")
     for line in built.skipped:
         print(f"  skipped {line}")
     volume.commit()

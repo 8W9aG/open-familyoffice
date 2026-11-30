@@ -7,7 +7,7 @@ from labinacan.site import build as site_build
 
 from open_familyoffice import site
 from open_familyoffice.graph import FDR, Edge
-from open_familyoffice.graphs import GRAPHS, Graph, Member
+from open_familyoffice.graphs import MACRO, NAME, Graph, Member
 from open_familyoffice.store import Store
 from open_familyoffice.units import Source
 from tests.test_site_units import TEMPLATES
@@ -90,7 +90,7 @@ def test_ties_in_q_are_ordered_by_source_target_lag_and_method():
 def test_a_build_with_no_store_says_each_graph_has_no_data_yet(tmp_path):
     out = tmp_path / "dist"
     site_build.build(out, templates=TEMPLATES, sections=(site.graphs_section(),))
-    for name in GRAPHS:
+    for name in (NAME, MACRO.name):
         page = (out / "graphs" / f"{name}.html").read_text()
         assert "No data yet: no version of this graph was saved as of this build" in page
         assert "<svg" not in page.split("</header>")[-1]
@@ -120,7 +120,7 @@ def test_a_page_draws_the_version_as_of_the_store_copy(tmp_path):
     assert "5 edges were tested, and 2 are usable" in page
     assert f"false discovery rate of {FDR * 100:g}%" in page
     assert page.count("<polygon") == 2 and page.count('stroke-dasharray="5 3"') == 1
-    assert page.count(f'r="{site.NODE}"') == len(GRAPHS["macro"].members)
+    assert page.count(f'r="{site.NODE}"') == len(MACRO.members)
     assert f"q above {FDR * 100:g}%" in page
     assert "sign not stable" in page and "sign not held out of sample" in page
     assert "−" in page and "0.25 ± 0.05" in page

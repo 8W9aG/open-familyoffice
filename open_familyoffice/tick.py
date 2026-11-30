@@ -33,7 +33,7 @@ from pathlib import Path
 from open_familyoffice import strategies as code
 from open_familyoffice.cash import RISK_FREE
 from open_familyoffice.fetchers import FETCHERS, Fetcher, FetchSkipped
-from open_familyoffice.graphs import GRAPHS, HORIZON, Graph
+from open_familyoffice.graphs import HORIZON, Graph, graph
 from open_familyoffice.portfolios import close_values
 from open_familyoffice.portfolios import weights as holding_weights
 from open_familyoffice.schedule import BAR_HORIZONS, DAILY, bar_horizon, due, finest
@@ -60,7 +60,7 @@ def needs(registry: Registry, graphs: Iterable[Graph] | None = None) -> dict[Ser
     Args:
         registry: The registry.
         graphs: The dependency graphs, each of whose members is pulled at :data:`HORIZON`.
-            None means :data:`GRAPHS`.
+            None means the one graph over every ticker (:func:`graphs.graph`, #572).
 
     Returns:
         The horizon to pull each series and bars at: the strategies' series in the order
@@ -81,7 +81,7 @@ def needs(registry: Registry, graphs: Iterable[Graph] | None = None) -> dict[Ser
             wanted.setdefault((source, bar_horizon(s.horizon)), []).append(s.horizon)
         if RISK_FREE.dataset in registry.datasets:  # what its idle cash earns (#461)
             wanted.setdefault((RISK_FREE, DAILY), []).append(DAILY)
-    for g in GRAPHS.values() if graphs is None else graphs:
+    for g in [graph(registry)] if graphs is None else graphs:
         for member in g.members:
             wanted.setdefault((member.source, DAILY), []).append(HORIZON)
     return {series: finest(horizons) for series, horizons in wanted.items()}

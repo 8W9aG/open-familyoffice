@@ -217,34 +217,33 @@ def climb_command(pool: str, root: Path, risk: float, cap: float, start: tuple[s
 
 
 @main.command("graph")
-@click.argument("name")
 @click.option("--store", "root", required=True, type=click.Path(file_okay=False, path_type=Path),
               help="The store's root: the Volume's mount, or a local folder.")  # fmt: skip
 @click.option("--as-of", "as_of", default=None,
               help="The build's time, ISO 8601 with a time zone. By default now.")  # fmt: skip
-def graph_command(name: str, root: Path, as_of: str | None) -> None:
-    """Build a dependency graph from the store, count its search and keep it (#427).
+def graph_command(root: Path, as_of: str | None) -> None:
+    """Build the dependency graph over every ticker, count its search and keep it (#427, #572).
 
     Args:
-        name: The graph's name, a key of ``graphs.GRAPHS``.
         root: The store's root.
         as_of: The build's time, or None for now.
 
     Raises:
-        click.ClickException: There is no such graph, or the time has no time zone.
+        click.ClickException: The time has no time zone.
     """
+    import logging
     from datetime import UTC, datetime
 
-    from open_familyoffice.graphs import GRAPHS, compare, save
+    from open_familyoffice import units
+    from open_familyoffice.graphs import LOG_FORMAT, NAME, compare, graph, save
     from open_familyoffice.store import Store
 
-    graph = GRAPHS.get(name)
-    if graph is None:
-        raise click.ClickException(f"no graph {name!r}: one of {', '.join(GRAPHS)}")
+    logging.basicConfig(level=logging.INFO, format=LOG_FORMAT)  # the build's progress
+    name = NAME
     when = datetime.fromisoformat(as_of) if as_of else datetime.now(UTC)
     if when.tzinfo is None:
         raise click.ClickException(f"--as-of {as_of} needs a time zone")
-    built = save(Store(root), graph, when)
+    built = save(Store(root), graph(units.load()), when)
     usable = sum(e.usable for e in built.edges)
     click.echo(f"{name} as of {when.isoformat()}: {len(built.edges)} edges tested, "
                f"{usable} usable, {len(built.skipped)} pairs skipped")  # fmt: skip

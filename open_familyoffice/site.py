@@ -22,7 +22,7 @@ from open_familyoffice import backtests as recorded
 from open_familyoffice.climb import Climb, Climbs
 from open_familyoffice.costs import VENUES
 from open_familyoffice.graph import FDR, Edge
-from open_familyoffice.graphs import GRAPHS, Graph
+from open_familyoffice.graphs import MACRO, Graph, graph
 from open_familyoffice.store import Store
 from open_familyoffice.tearsheet import backtest, paper
 from open_familyoffice.units import KINDS, REGISTRY, load
@@ -77,7 +77,7 @@ def units_section(
             units = getattr(registry, kind)
             context = {"registry": registry, "kind": kind, "title": TITLES[kind]}
             render(f"{kind}/index.html", f"_{kind}.html", units=list(units.values()),
-                   graphs=list(GRAPHS),
+                   graphs=[g.name for g in _graphs(registry)],
                    facts=_facts(kind, list(units.values()), store, folder), **context)  # fmt: skip
             for unit in units.values():
                 parts = _tearsheet(kind, unit, store, folder)
@@ -349,6 +349,18 @@ def _read_at(store: Path) -> str | None:
     return text.strip() if text is not None else None
 
 
+def _graphs(registry: Any) -> list[Graph]:
+    """The graphs the site shows: the one over every ticker, and the first, kept (#572).
+
+    Args:
+        registry: The registry.
+
+    Returns:
+        The graphs, the current one first.
+    """
+    return [graph(registry), MACRO]
+
+
 def graphs_section(store: Path | None = None, now: datetime | None = None) -> Callable[[Any], None]:
     """The section that writes each graph's page (#429), which the tickers page links (#770).
 
@@ -373,9 +385,9 @@ def graphs_section(store: Path | None = None, now: datetime | None = None) -> Ca
         stamp = _read_at(store) if store is not None else None
         when = datetime.fromisoformat(stamp) if stamp else (now or datetime.now(UTC))
         views = []
-        for graph in GRAPHS.values():
-            as_of, edges = Store(store).graph(graph.name, when) if store is not None else (None, [])
-            views.append(graph_view(graph, as_of, edges))
+        for each in _graphs(load()):
+            as_of, edges = Store(store).graph(each.name, when) if store is not None else (None, [])
+            views.append(graph_view(each, as_of, edges))
         context = {"title": GRAPHS_TITLE, "size": SIZE, "node": NODE, "fdr": FDR, "read_at": stamp}
         for view in views:
             render(f"graphs/{view.name}.html", "_graph.html", view=view, **context)

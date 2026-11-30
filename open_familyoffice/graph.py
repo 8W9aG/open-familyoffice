@@ -124,6 +124,23 @@ class Edge:
         return cls(**{name: data[name] for name in cls.__dataclass_fields__})
 
 
+def _design(cause: np.ndarray, effect: np.ndarray, lag: int) -> np.ndarray:
+    """The regressors of a test: a constant, then the effect's lags 1 to ``lag``, then the cause's.
+
+    Args:
+        cause: The source series.
+        effect: The target series, on the same times.
+        lag: How many lags of each to use.
+
+    Returns:
+        One row per time from ``lag`` on, with ``1 + 2 * lag`` columns.
+    """
+    n = len(effect)
+    own = [effect[lag - k : n - k] for k in range(1, lag + 1)]
+    other = [cause[lag - k : n - k] for k in range(1, lag + 1)]
+    return np.column_stack([np.ones(n - lag), *own, *other])
+
+
 def _fit(cause: np.ndarray, effect: np.ndarray, lag: int) -> tuple[float, float, float]:
     """Regress the effect on its own lags and the cause's, with HAC errors.
 
@@ -136,12 +153,9 @@ def _fit(cause: np.ndarray, effect: np.ndarray, lag: int) -> tuple[float, float,
         The sum of the cause's coefficients, and its HAC standard error. Then the p-value
         of the Wald test that each of the cause's coefficients is 0.
     """
-    n = len(effect)
-    rows = range(lag, n)
-    own = [[effect[t - k] for k in range(1, lag + 1)] for t in rows]
-    other = [[cause[t - k] for k in range(1, lag + 1)] for t in rows]
-    x = np.column_stack([np.ones(n - lag), np.asarray(own), np.asarray(other)])
-    fitted = OLS(effect[lag:], x).fit(cov_type=HAC, cov_kwds={"maxlags": lag})
+    fitted = OLS(effect[lag:], _design(cause, effect, lag)).fit(
+        cov_type=HAC, cov_kwds={"maxlags": lag}
+    )
     pick = np.zeros((lag, 1 + 2 * lag))
     for k in range(lag):
         # A Wald test doesn't change when a constraint's row is scaled, so 1 is a choice.
@@ -180,7 +194,9 @@ def _sign(cause: np.ndarray, effect: np.ndarray, lag: int) -> int:
     Returns:
         1 or -1. A sum of exactly 0 counts as -1.
     """
-    return _sign_of(_fit(cause, effect, lag)[0])
+    # The sign needs only the coefficients, so a plain least-squares fit stands in for _fit.
+    params = np.linalg.lstsq(_design(cause, effect, lag), effect[lag:], rcond=None)[0]
+    return _sign_of(float(params[1 + lag :].sum()))
 
 
 def _split(series: Mapping[str, Sequence[Any]], times: Sequence[str], lags: int,

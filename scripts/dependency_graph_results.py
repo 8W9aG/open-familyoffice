@@ -19,7 +19,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from open_familyoffice.graph import FDR, Edge  # noqa: E402
-from open_familyoffice.graphs import GRAPHS, compare  # noqa: E402
+from open_familyoffice.graphs import MACRO, compare  # noqa: E402
 
 OUT = Path(__file__).resolve().parents[1] / "papers" / "dependency-graph" / "results.jsonl"
 # Each version's timing rule, and the pairs its build skipped, from the build's own output.
@@ -156,7 +156,7 @@ def latest(edges: list[Edge]) -> list[dict]:
     for s, t in usable:
         degree[s][0] += 1
         degree[t][1] += 1
-    for m in GRAPHS["macro"].members:
+    for m in MACRO.members:
         out_degree, in_degree = degree.get(m.key, [0, 0])
         out.append({"experiment": "node", "node": m.key, "frequency": m.frequency,
                     "out": out_degree, "in": in_degree})  # fmt: skip
@@ -211,7 +211,7 @@ def summarise(lines: list[dict]) -> list[dict]:
     by_version: dict[str, list[Edge]] = defaultdict(list)
     for line in lines:
         by_version[line["as_of"]].append(Edge.from_dict(line))
-    members = GRAPHS["macro"].members
+    members = MACRO.members
     out = [{"experiment": "members", "members": len(members),
             "datasets": dict(Counter(m.source.dataset for m in members)),
             "frequencies": dict(Counter(m.frequency for m in members)),

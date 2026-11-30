@@ -21,7 +21,7 @@ T2 = datetime(2026, 1, 6, 10, 7, tzinfo=UTC)  # the next day
 @pytest.fixture(autouse=True)
 def no_graphs(monkeypatch):
     """These tests are of the strategies' series, so no dependency graph adds its members."""
-    monkeypatch.setattr(tick, "GRAPHS", {})
+    monkeypatch.setattr(tick, "graph", lambda _registry: Graph("none", ()))
 
 
 def test_a_graph_s_members_are_pulled_daily_beside_the_strategies_series(root, monkeypatch):  # noqa: F811
@@ -34,7 +34,7 @@ def test_a_graph_s_members_are_pulled_daily_beside_the_strategies_series(root, m
     # The strategy reads hourly bars, the graph daily ones: two series, each at its own.
     assert wanted[shared, "hourly"] == "hourly" and wanted[shared, "daily"] == "daily"
     assert (own, "daily") not in tick.needs(load(root), [])
-    monkeypatch.setattr(tick, "GRAPHS", {"g": g})  # None reads the module's graphs
+    monkeypatch.setattr(tick, "graph", lambda _registry: g)  # None reads the one graph
     assert tick.needs(load(root))[own, "daily"] == "daily"
 
 
