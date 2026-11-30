@@ -47,7 +47,7 @@ def case(rows, bench, selected, **kw):
 
 
 def test_the_rule_is_version_2_with_the_maintainers_levels():
-    assert v.PROTOCOL_VERSION == 2  # StepM on alpha (#324)
+    assert v.PROTOCOL_VERSION == 3  # StepM on alpha (#324), and flat runs rejected (#882)
     assert (v.DSR_LEVEL, v.FWER) == (0.95, 0.10)
     default = v.Case("strategies", "x", "a", "b", "c", [[0.0]], 0, 0.0, [0.0], 0.0, True)
     assert (default.uses_model, default.block, default.lags, default.seed) == (False, 5, 5, 0)
@@ -204,3 +204,41 @@ def test_two_trials_are_deflated_and_get_a_pbo():
     assert result.metrics["dsr"].value == pytest.approx(dsr(rows[0], 2, variance))
     assert result.metrics["dsr"].value != pytest.approx(psr(rows[0]))
     assert "pbo" in result.metrics
+
+
+def test_a_run_whose_returns_never_vary_is_rejected_not_an_error():
+    bench = [0.001 * (i % 3) for i in range(T)]
+    for flat in ([0.0] * T, [0.0001] * T):  # nothing held, with no bill rate and with one
+        result = v.judge(case([flat], bench, 0))
+        assert result.verdict == "rejected"
+        assert [c.name for c in result.checks] == ["look-ahead oracle", "returns vary"]
+        assert not result.checks[1].passed and f"{flat[0]:.6g}" in result.checks[1].reason
+        assert result.metrics == {"excess after tax": Estimate(0.001)}
+        when = (result.at, result.start, result.end)
+        assert when == ("2026-11-28T00:00:00+00:00", "2020-01-01T00:00:00+00:00",
+                        "2020-12-31T00:00:00+00:00")  # fmt: skip
+        assert (result.kind, result.unit, result.trials) == ("strategies", "x", 1)
+        assert result.checks[0].reason == "the harness caught its planted look-ahead oracle"
+        assert result.checks[1].passed is False
+        assert result.checks[1].reason.endswith(
+            "so it has no Sharpe ratio to test: for example, it held nothing and no bill rate "
+            "was known (#882)")  # fmt: skip
+    leaky = v.judge(case([[0.0] * T], bench, 0, oracle_caught=False))
+    assert not leaky.checks[0].passed and leaky.verdict == "rejected"
+
+
+def test_a_strategy_that_never_holds_anything_gets_a_verdict_through_the_harness():
+    from open_familyoffice.cash import RISK_FREE
+    from open_familyoffice.harness import Settings, evaluate
+    from open_familyoffice.units import Source
+    from tests.test_harness import AT, FREE, _line, _registry, _walk
+
+    reg, s = _registry(["AAA"])
+    records = {Source("prices", "AAA"): _walk(60, seed=1)}
+    nothing = evaluate(reg, records, s, lambda data, now: {}, AT, Settings(FREE))
+    assert nothing.verdict == "rejected"  # every return is 0: version 2 stopped here
+    assert any(c.name == "returns vary" and not c.passed for c in nothing.checks)
+    bills = records | {RISK_FREE: [_line(d, {"value": 4.0}) for d in range(60)]}
+    earning = evaluate(reg, bills, s, lambda data, now: {}, AT, Settings(FREE))
+    # With a bill rate the returns vary, so this is #861's cash-only case: still a candidate.
+    assert earning.verdict == "candidate"

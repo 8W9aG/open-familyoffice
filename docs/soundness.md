@@ -290,7 +290,7 @@ The verdict is a gate: rejected, candidate or paper trade. It doesn't rank the s
 **S1. Score every strategy, and keep the verdict's label (#598).**
 
 - The maintainer decided on 2026-11-28 that the score covers every strategy, whatever its verdict label. A rejected strategy is scored, can join the pool, and is published with its label.
-- The verdict stays as it is. It labels each evaluation rejected, candidate or paper trade, and `PROTOCOL_VERSION` stays at 2.
+- The verdict stays as it is. It labels each evaluation rejected, candidate or paper trade. `PROTOCOL_VERSION` stayed at 2 for this, and later went to 3 for runs with no variation (#882).
 - Any part that should also become a gate in the verdict, such as a cap on beta, is a decision for the maintainer (below).
 
 **S2. The score: the pool's achievable return (#596).**
@@ -384,7 +384,7 @@ The verdict is a gate: rejected, candidate or paper trade. It doesn't rank the s
 
 ## Decisions for the maintainer
 
-The maintainer set the verdict's rule on 2026-11-28 (#12), and moved it to version 2 the same day (#324). It is `PROTOCOL_VERSION` 2 in `open_familyoffice/verdict.py`.
+The maintainer set the verdict's rule on 2026-11-28 (#12), and moved it to version 2 the same day (#324). Version 3, on 2026-11-30, rejects a run whose returns never vary, which version 2 couldn't judge (#882). It is `PROTOCOL_VERSION` 3 in `open_familyoffice/verdict.py`.
 
 - **The error rate:** family-wise, with the studentized StepM at 10%.
 - **Candidate:** DSR ≥ 0.95, and the harness caught its planted look-ahead oracle.
