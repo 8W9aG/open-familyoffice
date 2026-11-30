@@ -1,8 +1,10 @@
-"""The dependency graphs to build, and how a graph is built from the store (#427).
+"""The dependency graph to build, and how a graph is built from the store (#427).
 
 A :class:`Graph` names its members: each a series in a dataset, with its own frequency and
-the transform that makes it stationary. :data:`GRAPHS` holds them, and the tick pulls every
-member (``tick.needs``).
+the transform that makes it stationary. There is one graph, over every registered ticker
+(:func:`graph`, #572). Its members come from the registry, so a new ticker joins the next
+build, and the tick pulls every member (``tick.needs``). :data:`MACRO` keeps the first graph's
+33 members, so its stored builds stay readable.
 
 :func:`build` tests each pair of members at the slower of their two frequencies, with
 :func:`graph.granger_edges`. Each member's changes are read point-in-time (:func:`changes`).
@@ -14,7 +16,9 @@ maintainer chose this on #427: edges say which series moves which in economic ti
 from __future__ import annotations
 
 import calendar
+import logging
 import math
+import time
 from collections.abc import Sequence
 from dataclasses import dataclass, replace
 from datetime import UTC, date, datetime, timedelta
@@ -25,97 +29,25 @@ from open_familyoffice.fetchers import BACKFILL
 from open_familyoffice.graph import Edge, NoSpread, granger_edges, pcmci_edges
 from open_familyoffice.graph import compare as compare  # re-exported: it lives in graph
 from open_familyoffice.haircut import bh
+from open_familyoffice.panel import FRED as FRED
+from open_familyoffice.panel import FREQUENCIES, Member
+from open_familyoffice.panel import MACRO as MACRO
+from open_familyoffice.panel import NAME as NAME
+from open_familyoffice.panel import READ as READ
+from open_familyoffice.panel import TRANSFORMS as TRANSFORMS
+from open_familyoffice.panel import Graph as Graph
+from open_familyoffice.panel import graph as graph
+from open_familyoffice.panel import members as members
 from open_familyoffice.store import KNOWN, Store, known_times
 from open_familyoffice.trials import Ledger, Value
-from open_familyoffice.units import Source
 
-# The frequencies a member can have, slowest first. A pair is tested at the slower one.
-FREQUENCIES = ("quarterly", "monthly", "daily")
-TRANSFORMS = ("log", "diff")  # a log change, or a plain difference
 HORIZON = "daily"  # how often the tick pulls a member
 MIN_YEARS = 10  # the history a member needs to join a joint PCMCI run (#559)
+EVERY = 1000  # the Granger pairs between two progress lines in the log
 
-
-@dataclass(frozen=True)
-class Member:
-    """One series of a graph.
-
-    Attributes:
-        source: The series: a dataset and its symbol.
-        frequency: How often it has a new value, one of :data:`FREQUENCIES`.
-        transform: How a change is taken, one of :data:`TRANSFORMS`. "log" for prices and
-            levels that stay above 0, "diff" for rates, spreads and prices that can fall
-            below 0.
-    """
-
-    source: Source
-    frequency: str
-    transform: str = "log"
-
-    @property
-    def key(self) -> str:
-        """The member's name in an edge, such as "fred/DGS10"."""
-        return f"{self.source.dataset}/{self.source.symbol}"
-
-
-@dataclass(frozen=True)
-class Graph:
-    """A dependency graph's members.
-
-    Attributes:
-        name: Its name in the store, such as "macro".
-        members: Its series.
-    """
-
-    name: str
-    members: tuple[Member, ...]
-
-
-def _fred(symbol: str, frequency: str, transform: str = "log") -> Member:  # pragma: no mutate
-    """A FRED series as a member.
-
-    Args:
-        symbol: FRED's id.
-        frequency: Its frequency.
-        transform: Its transform.
-
-    Returns:
-        The member.
-    """
-    # GRAPHS calls this at import, before mutmut switches a mutant on. A test checks GRAPHS.
-    return Member(Source("fred", symbol), frequency, transform)  # pragma: no mutate
-
-
-def _yahoo(symbol: str, transform: str = "log") -> Member:  # pragma: no mutate
-    """A daily Yahoo series as a member.
-
-    Args:
-        symbol: Yahoo's symbol.
-        transform: Its transform.
-
-    Returns:
-        The member.
-    """
-    # GRAPHS calls this at import, before mutmut switches a mutant on. A test checks GRAPHS.
-    return Member(Source("yahoo-finance", symbol), "daily", transform)  # pragma: no mutate
-
-
-# The 33 members of the panel in the maintainer's post (docs/literature/economic-causality.md).
-# The post groups ^IRX with the macro series, but it is Yahoo's 13-week bill yield.
-GRAPHS = {
-    "macro": Graph("macro", (
-        _fred("BAMLH0A0HYM2", "daily", "diff"), _fred("CPIAUCSL", "monthly"),
-        _fred("DCOILWTICO", "daily", "diff"), _fred("DGS10", "daily", "diff"),
-        _fred("DTWEXBGS", "daily"), _fred("FEDFUNDS", "monthly", "diff"),
-        _fred("GDP", "quarterly"), _fred("INDPRO", "monthly"), _fred("M2SL", "monthly"),
-        _fred("T10Y2Y", "daily", "diff"), _fred("T10YIE", "daily", "diff"),
-        _fred("TRFVOLUSM227NFWA", "monthly"), _fred("UNRATE", "monthly", "diff"),
-        _fred("VIXCLS", "daily"), _yahoo("^IRX", "diff"),
-        *(_yahoo(s) for s in ("BITO", "BTC-USD")), _yahoo("CL=F", "diff"),
-        *(_yahoo(s) for s in ("EEM", "ETH-USD", "EURUSD=X", "GC=F", "HG=F", "HYG", "IWM",
-                              "QQQ", "SI=F", "SMH", "SPY", "SPYD", "TLT", "USDJPY=X", "VNQ")),
-    )),
-}  # fmt: skip
+log = logging.getLogger(__name__)
+LOG_FORMAT = "%(asctime)s %(message)s"  # the progress lines, as the CLI and Modal print them
+_clock = time.monotonic  # the seconds the log reports; a test replaces it
 
 
 def grid(frequency: str, first: date, last: date) -> list[date]:
@@ -309,6 +241,8 @@ def build(store: Store, graph: Graph, as_of: datetime, method: str = "granger") 
     """
     if method not in BUILDERS:
         raise ValueError(f"method {method!r} is not one of {', '.join(BUILDERS)}")
+    start = _clock()
+    log.info("%s: reading %d members as of %s", method, len(graph.members), as_of.isoformat())
     found = {m.key: events(store, m, as_of) for m in graph.members}
     starts = [found[m.key][0][0] for m in graph.members if found[m.key]]
     if not starts:
@@ -320,7 +254,10 @@ def build(store: Store, graph: Graph, as_of: datetime, method: str = "granger") 
     moved = {(m.key, f): changes(found[m.key], dates[f], m.transform)
              for m in graph.members for f in FREQUENCIES
              if FREQUENCIES.index(f) <= FREQUENCIES.index(m.frequency)}  # fmt: skip
+    log.info("%s: read the members in %.0fs", method, _clock() - start)
     edges, skipped = BUILDERS[method](graph, dates, moved)
+    log.info("%s: %d edges and %d skipped pairs in %.0fs", method, len(edges), len(skipped),
+             _clock() - start)  # fmt: skip
     qs = bh([e.p for e in edges]) if edges else []
     pairs = zip(edges, qs, strict=True)  # pragma: no mutate, equivalent: bh keeps the length
     return Built([replace(e, q=q) for e, q in pairs], skipped)
@@ -342,7 +279,10 @@ def _granger(graph: Graph, dates: dict[str, list[date]],
         The edges, and the pairs skipped.
     """
     edges, skipped = [], []
-    for a, b in combinations(graph.members, 2):
+    pairs = list(combinations(graph.members, 2))
+    start = _clock()
+    for done, (a, b) in enumerate(pairs):
+        _progress(done, len(pairs), _clock() - start)
         f = _slower(a.frequency, b.frequency)
         # changes() gives one value for each date of the grid, so the zip's lengths agree.
         both = [(d, x, y) for d, x, y in zip(dates[f], moved[a.key, f], moved[b.key, f],
@@ -355,6 +295,19 @@ def _granger(graph: Graph, dates: dict[str, list[date]],
         except ValueError as e:  # too few dates, or a series with no spread gives no p-value
             skipped.append(f"{a.key} -> {b.key}: {e}")
     return edges, skipped
+
+
+def _progress(done: int, total: int, spent: float) -> None:
+    """Log the Granger pairs done, once every :data:`EVERY` pairs, with the time left at this rate.
+
+    Args:
+        done: The pairs done.
+        total: The pairs in the build.
+        spent: The seconds since the first pair.
+    """
+    if done and not done % EVERY:
+        log.info("granger: %d of %d pairs in %.0fs, about %.0fs left", done, total, spent,
+                 spent / done * (total - done))  # fmt: skip
 
 
 Changes = dict[str, list[float | None]]  # each member's changes on one frequency's grid
@@ -413,19 +366,26 @@ def _pcmci(graph: Graph, dates: dict[str, list[date]],
                  if _slower(a.frequency, b.frequency) == f]  # fmt: skip
         read = {m.key: moved[m.key, f] for m in graph.members if (m.key, f) in moved}
         series, days, out = _window(read, dates[f])
+        if out:
+            log.info("pcmci %s: %d members with under %d years left out", f, len(out), MIN_YEARS)
         skipped += [f"{a} -> {b}: {out[a] if a in out else out[b]}" for a, b in pairs
                     if a in out or b in out]  # fmt: skip
         pairs = [(a, b) for a, b in pairs if a not in out and b not in out]
         while pairs:
             wanted = {p for a, b in pairs for p in ((a, b), (b, a))}
+            start = _clock()
+            log.info("pcmci %s: %d members on %d dates", f, len(series), len(days))
             try:
                 edges += pcmci_edges(series, [d.isoformat() for d in days], f, wanted)
+                log.info("pcmci %s: done in %.0fs", f, _clock() - start)
                 break
             except NoSpread as e:  # leave the member out, and run again on the rest
+                log.info("pcmci %s: %s has no spread; running again without it", f, e.name)
                 skipped += [f"{a} -> {b}: {e}" for a, b in pairs if e.name in (a, b)]
                 pairs = [(a, b) for a, b in pairs if e.name not in (a, b)]
                 del series[e.name]
             except ValueError as e:  # too few dates, or fewer than two members left
+                log.info("pcmci %s: no run: %s", f, e)
                 skipped += [f"{a} -> {b}: {e}" for a, b in pairs]
                 break
     return edges, skipped

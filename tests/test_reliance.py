@@ -56,7 +56,7 @@ def test_an_unknown_method_is_refused():
 
 def test_each_registered_strategy_names_only_known_graphs():
     for strategy in units.load().strategies.values():
-        assert all(r.graph in graphs.GRAPHS for r in strategy.edges), strategy.id
+        assert all(r.graph in (graphs.NAME, graphs.MACRO.name) for r in strategy.edges), strategy.id
 
 
 # The verdict's report

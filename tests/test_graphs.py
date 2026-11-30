@@ -10,7 +10,7 @@ import pytest
 from open_familyoffice import graphs
 from open_familyoffice.graphs import (
     FREQUENCIES,
-    GRAPHS,
+    MACRO,
     TRANSFORMS,
     Graph,
     Member,
@@ -24,6 +24,7 @@ from open_familyoffice.haircut import bh
 from open_familyoffice.store import KNOWN, Bar, Store
 from open_familyoffice.trials import Ledger
 from open_familyoffice.units import Source, load
+from tests.test_units import root  # noqa: F401  (a fixture)
 
 AS_OF = datetime(2026, 1, 1, tzinfo=UTC)
 
@@ -42,7 +43,7 @@ def short_history(monkeypatch):
 
 
 def test_the_macro_graph_has_the_post_s_33_members_in_registered_datasets():
-    macro = GRAPHS["macro"]
+    macro = MACRO
     assert macro.name == "macro"
     assert len(macro.members) == 33
     assert len({m.source for m in macro.members}) == 33
@@ -280,8 +281,9 @@ def test_the_graph_command_builds_saves_and_reports(tmp_path, monkeypatch):
     store = Store(tmp_path)
     s = _walks(store)
     g = Graph("g", (Member(s["A"], "daily"), Member(s["B"], "daily")))
-    monkeypatch.setitem(GRAPHS, "g", g)
-    args = ["graph", "g", "--store", str(tmp_path), "--as-of", AS_OF.isoformat()]
+    monkeypatch.setattr(graphs, "graph", lambda _registry: g)
+    monkeypatch.setattr(graphs, "NAME", "g")
+    args = ["graph", "--store", str(tmp_path), "--as-of", AS_OF.isoformat()]
     result = CliRunner().invoke(main, args)
     assert result.exit_code == 0, result.output
     assert result.output.startswith(f"g as of {AS_OF.isoformat()}: 20 edges tested, ")
@@ -290,7 +292,7 @@ def test_the_graph_command_builds_saves_and_reports(tmp_path, monkeypatch):
     assert store.graph("g", AS_OF)[0] == AS_OF
     later = datetime(2026, 2, 1, tzinfo=UTC)
     monkeypatch.setattr(graphs, "build", lambda *_a: graphs.Built([], ["x -> y: no values"]))
-    out = CliRunner().invoke(main, ["graph", "g", "--store", str(tmp_path), "--as-of",
+    out = CliRunner().invoke(main, ["graph", "--store", str(tmp_path), "--as-of",
                                     later.isoformat()]).output  # fmt: skip
     assert (
         "0 edges tested, 0 usable, 2 pairs skipped\n  skipped granger: x -> y: no values\n"
@@ -298,14 +300,12 @@ def test_the_graph_command_builds_saves_and_reports(tmp_path, monkeypatch):
     ) in out
 
 
-def test_the_graph_command_refuses_an_unknown_graph_or_a_naive_time(tmp_path):
+def test_the_graph_command_refuses_a_naive_time(tmp_path):
     from click.testing import CliRunner
 
     from open_familyoffice.cli import main
 
-    result = CliRunner().invoke(main, ["graph", "nope", "--store", str(tmp_path)])
-    assert result.exit_code != 0 and "no graph 'nope': one of macro" in result.output
-    naive = CliRunner().invoke(main, ["graph", "macro", "--store", str(tmp_path),
+    naive = CliRunner().invoke(main, ["graph", "--store", str(tmp_path),
                                       "--as-of", "2026-01-01T00:00:00"])  # fmt: skip
     assert naive.exit_code != 0 and "--as-of 2026-01-01T00:00:00 needs a time zone" in naive.output
 
@@ -316,9 +316,10 @@ def test_the_graph_command_builds_as_of_now_by_default(tmp_path, monkeypatch):
     from open_familyoffice.cli import main
 
     g = Graph("g", (Member(Source("fred", "X"), "daily"), Member(Source("fred", "Y"), "daily")))
-    monkeypatch.setitem(GRAPHS, "g", g)
+    monkeypatch.setattr(graphs, "graph", lambda _registry: g)
+    monkeypatch.setattr(graphs, "NAME", "g")
     before = datetime.now(UTC)
-    result = CliRunner().invoke(main, ["graph", "g", "--store", str(tmp_path)])
+    result = CliRunner().invoke(main, ["graph", "--store", str(tmp_path)])
     assert result.exit_code == 0, result.output
     as_of, _ = Store(tmp_path).graph("g", datetime.now(UTC))
     assert as_of is None  # an empty graph keeps no line, but the build ran as of now
@@ -537,8 +538,52 @@ def test_a_member_with_no_values_has_no_changes():
 def test_every_graph_member_is_a_registered_ticker_with_that_source():
     registry = load()
     sources = {s: t for t in registry.tickers.values() for s in t.sources}
-    for graph in GRAPHS.values():
-        for member in graph.members:
-            assert member.source in sources, f"{member.key} is not a registered ticker (#560)"
-    fred = [sources[m.source] for m in GRAPHS["macro"].members if m.source.dataset == "fred"]
+    for member in MACRO.members:
+        assert member.source in sources, f"{member.key} is not a registered ticker (#560)"
+    fred = [sources[m.source] for m in MACRO.members if m.source.dataset == "fred"]
     assert len(fred) == 14 and not any(t.tradable for t in fred)
+
+
+# One graph over every ticker (#572)
+
+
+def test_the_members_come_from_the_registry_by_a_rule(root):  # noqa: F811
+    registry = load(root)
+    found, skipped = graphs.members(registry)
+    assert {m.source.dataset for m in found} <= set(graphs.READ)
+    assert all(m.frequency in graphs.FREQUENCIES and m.transform in graphs.TRANSFORMS
+               for m in found)  # fmt: skip
+    assert graphs.graph(registry) == Graph(graphs.NAME, found)
+
+
+def test_a_yahoo_ticker_is_daily_and_a_fred_one_takes_its_table_entry(tmp_path):
+    from types import SimpleNamespace
+
+    def ticker(tid, dataset, symbol):
+        return SimpleNamespace(id=tid, sources=(Source(dataset, symbol),))
+
+    registry = SimpleNamespace(tickers={
+        "SPY": ticker("SPY", "yahoo-finance", "SPY"), "CL": ticker("CL", "yahoo-finance", "CL=F"),
+        "UNRATE": ticker("UNRATE", "fred", "UNRATE"), "NEW": ticker("NEW", "fred", "NEWSERIES"),
+        "FOMC": ticker("FOMC", "macro-calendar", "fomc.ahead")})  # fmt: skip
+    found, skipped = graphs.members(registry)
+    assert [(m.source.symbol, m.frequency, m.transform) for m in found] == [
+        ("SPY", "daily", "log"),
+        ("CL=F", "daily", "diff"),
+        ("UNRATE", "monthly", "diff"),
+    ]
+    assert skipped == ["NEW: no frequency for NEWSERIES in graphs.FRED",
+                       "FOMC: macro-calendar isn't a series the graph reads"]  # fmt: skip
+
+
+def test_every_registered_fred_ticker_has_a_frequency_and_every_ticker_joins():
+    registry = load()
+    fred = {t.sources[0].symbol for t in registry.tickers.values()
+            if t.sources[0].dataset == "fred"}  # fmt: skip
+    assert fred <= set(graphs.FRED), (
+        f"no entry in graphs.FRED for {sorted(fred - set(graphs.FRED))}"
+    )
+    found, skipped = graphs.members(registry)
+    assert all("graphs.FRED" not in s for s in skipped)
+    assert len(found) + len(skipped) == len(registry.tickers)
+    assert {m.source for m in MACRO.members} <= {m.source for m in found}  # the first graph's too

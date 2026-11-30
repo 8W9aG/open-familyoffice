@@ -219,3 +219,22 @@ The build has no random seed. The graph's code is `open_familyoffice/graphs.py` 
 ### Appendix C: Who did the work
 
 The maintainer chose the members, asked for the graph and chose to date values by observation. Claude Opus 5.5, as an agent of the project, wrote the graph's code, ran the three builds, found the timing artefacts and the flaw in PCMCI's sample, and wrote this paper and its figures.
+
+## Addenda
+
+### 2026-11-30
+
+**One graph over every ticker, built each month.** From #572, the project builds one graph, named `all`, in place of the 33-member graph above. Its members are every ticker in the project's registry that the graph can read, so a new ticker joins the next build. A rule by dataset gives each member its frequency and change. A FRED series takes the frequency and change listed for it, and a Yahoo Finance price is daily with a log change, except the bill yield and crude oil, which keep a plain difference. The build lists a ticker in another dataset as skipped, with the reason. On 2026-11-30 the graph had 200 members: 182 daily, 17 monthly and 1 quarterly. A function rebuilds the graph at 03:00 UTC on the first day of each month. The builds of the graph above stay in the store under the name `macro`, and this paper's results come from them.
+
+**How repeated builds are counted.** A monthly build tests the same ordered pairs at the same lags as the build before it, on the same data and one more month. We therefore treat each build as the same hypotheses on more data, not as a new family of tests. Every build's tests enter the trial ledger in one family, `graph-all`, so the ledger shows how often the search ran. The Benjamini–Hochberg adjustment still runs within one build. Builds share most of their data, so their tests are far from independent, and an adjustment across builds would treat them as if they were not. Instead, an edge must persist. A strategy may rest on an edge only when the edge was usable in each of the last three builds. This extends the stability check of the Method from three periods within one build to three builds in time. The evaluation's check of a strategy's edges reads one build so far, and #967 makes it read three.
+
+**The size of the search, and its time.** With $n$ members, a build has $n(n-1)$ ordered pairs, each tested at 5 lags. At 200 members that gives at most 199,000 Granger tests. The build of 2026-11-30 ran 197,870 of them and skipped 113 pairs with too few common dates, and 8,951 edges were usable. The Granger build took 476 seconds on one core, after a change in #572 that gives identical edges, p-values and sizes. PCMCI is slower, because each joint run conditions every link on the other members. Its window is also short at this size: a joint run uses only the dates that all its members share, from the latest first change among members with at least ten years of history. The quarterly run therefore had only 43 quarter ends, too few to run. The monthly run covered 192 members on 122 month ends and took 1,078 seconds. The daily run covered 175 members on 2,682 dates and took 4,449 seconds. In all, PCMCI ran 183,360 tests in 5,550 seconds, skipped 1,564 pairs, and found 805 usable edges. The whole build took about 1 hour 41 minutes on one core, so its time limit is now 6 hours. #971 splits PCMCI across processes, one for each target.
+
+**Reproduce.** The build no longer takes a name:
+
+```bash
+modal run scripts/modal_app.py::build_graph
+modal volume get open-familyoffice-data graphs/all.jsonl <folder>/
+```
+
+The commands in Appendix A still read the `macro` builds that this paper reports.

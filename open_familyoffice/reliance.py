@@ -21,7 +21,7 @@ KEYS = {"graph", "source", "target", "method"}  # an entry's keys; "method" may 
 class Reliance:
     """One edge that a strategy rests on: its graph, its two series, and maybe its method."""
 
-    graph: str  # a key of graphs.GRAPHS
+    graph: str  # a graph's name: graphs.NAME, or "macro" for the first graph's builds
     source: str  # such as "fred/DGS10"
     target: str
     method: str | None = None  # one of graph.METHODS, or None for any method's edge
