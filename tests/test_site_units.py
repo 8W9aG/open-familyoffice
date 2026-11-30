@@ -77,10 +77,19 @@ def test_a_future_shows_its_contract_and_an_option_its_chain(root, tmp_path):  #
     future = (out / "tickers" / "ES.html").read_text()
     assert "× 50.0, expiring in H, M, U, Z." in future
     assert "Roll: 5 days before expiry, to the next quarterly contract" in future
+    assert "The roll's day: days before expiry. Past prices at a roll: ratio-adjusted." in future
     assert "Options on" not in future
     option = (out / "tickers" / "ES-opt.html").read_text()
     assert 'href="../tickers/ES.html"' in option and ", american, × 100.0" in option
     assert "Contract" not in option and "Contract" not in (out / "tickers" / "AAA.html").read_text()
+
+
+def test_an_unadjusted_future_says_each_roll_is_a_jump(root, tmp_path):  # noqa: F811
+    _write(root, "tickers", "ES", FUTURE.replace("adjustment: ratio", "adjustment: none"))
+    out = tmp_path / "dist"
+    site_build.build(out, templates=TEMPLATES, sections=(site.units_section(root),))
+    page = (out / "tickers" / "ES.html").read_text()
+    assert "Past prices at a roll: not adjusted, so each roll is a jump." in page
 
 
 def test_every_page_has_the_units_in_its_top_bar(root, tmp_path):  # noqa: F811

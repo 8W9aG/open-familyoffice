@@ -42,6 +42,8 @@ contract:
   multiplier: 50
   months: [Z, H, U, M]
   roll: 5 days before expiry, to the next quarterly contract
+  trigger: days before expiry
+  adjustment: ratio
 """
 OPTION = """
 name: Options on AAA
@@ -170,7 +172,11 @@ def test_a_future_and_option_chains_are_read_with_their_blocks(root):
     reg = load(root)
     es, opt, fop = reg.tickers["ES"], reg.tickers["AAA-opt"], reg.tickers["ES-opt"]
     assert es.contract == units.Contract(
-        50.0, ("H", "M", "U", "Z"), "5 days before expiry, to the next quarterly contract"
+        50.0,
+        ("H", "M", "U", "Z"),
+        "5 days before expiry, to the next quarterly contract",
+        "days before expiry",
+        "ratio",
     )  # the months in calendar order
     assert es.chain is None and opt.contract is None and fop.contract is None
     assert opt.chain == units.Chain("AAA", "american", 100.0)
@@ -527,6 +533,24 @@ def test_the_projects_own_registry_loads():
             "x",
             FUTURE.replace("roll: 5 days before expiry, to the next quarterly contract", "roll: 3"),
             "the roll is empty",
+        ),
+        (
+            "tickers",
+            "x",
+            FUTURE.replace("trigger: days before expiry", "trigger: luck"),
+            "trigger 'luck' is not one of volume, open interest, days before expiry, provider",
+        ),
+        (
+            "tickers",
+            "x",
+            FUTURE.replace("adjustment: ratio", "adjustment: smooth"),
+            "adjustment 'smooth' is not one of ratio, difference, none",
+        ),
+        (
+            "tickers",
+            "x",
+            FUTURE.replace("  adjustment: ratio\n", ""),
+            "adjustment",
         ),
         (
             "tickers",
