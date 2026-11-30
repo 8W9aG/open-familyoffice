@@ -94,9 +94,9 @@ def test_the_market_takes_each_ticker_s_back_fill_delay(monkeypatch):
     seen = []
     real = climb.market
 
-    def spy(lines, at, delays):
+    def spy(lines, at, delays, quotes):
         seen.append(delays)
-        return real(lines, at, delays)
+        return real(lines, at, delays, quotes)
 
     monkeypatch.setattr(climb, "market", spy)
     monkeypatch.setattr(climb, "BACKFILL", {"prices": timedelta(days=3)})
