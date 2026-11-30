@@ -12,6 +12,10 @@ from datetime import UTC, datetime
 
 from open_familyoffice.units import HORIZONS
 
+DAILY = "daily"  # the bars of every series, except an hourly unit's
+HOURLY = "hourly"  # the bars of an hourly unit's series, which the store keeps apart (#840)
+BAR_HORIZONS = (DAILY, HOURLY)  # the horizons that a series' bars can have
+
 
 def period(when: datetime, horizon: str) -> tuple[int, ...]:
     """The calendar period of ``horizon`` that ``when`` falls in, in UTC.
@@ -64,3 +68,18 @@ def finest(horizons: list[str]) -> str:
         The horizon that comes last in HORIZONS, which runs from quarterly to hourly.
     """
     return max(horizons, key=HORIZONS.index)
+
+
+def bar_horizon(horizon: str) -> str:
+    """The bars that a unit of this horizon reads: hourly for an hourly one, else daily.
+
+    A daily, weekly, monthly or quarterly unit reads daily bars and acts once in each period
+    of its horizon (#836). Only an hourly unit needs hourly bars (#840).
+
+    Args:
+        horizon: The unit's horizon (``units.HORIZONS``).
+
+    Returns:
+        :data:`HOURLY` or :data:`DAILY`.
+    """
+    return HOURLY if horizon == HOURLY else DAILY

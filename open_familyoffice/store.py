@@ -4,6 +4,8 @@ Every file is append-only JSON lines, except ``state.json``. Under the store's r
 
 - ``observations/<dataset>/<symbol>.jsonl``: each value of a series, the first time the tick
   saw it, and again each time it changed. A line is ``{"time", "values", "seen_at"}``.
+  A series of hourly bars has a file of its own, ``<symbol>@hourly.jsonl``. So an hourly
+  strategy's bars never mix with a daily one's (#840).
   ``time`` is the bar's or the observation's own time. ``seen_at`` is when the tick saw it.
   So the file says when a source published or revised a value, also for a source that
   doesn't say so itself.
@@ -29,6 +31,7 @@ from urllib.parse import quote
 
 from open_familyoffice.evaluation import KINDS, Evaluation
 from open_familyoffice.graph import Edge
+from open_familyoffice.schedule import BAR_HORIZONS, DAILY
 from open_familyoffice.units import ID, Source
 
 OBSERVATIONS = "observations"  # the folder of each series' values
@@ -112,16 +115,34 @@ class Bar:
     values: dict[str, float]
 
 
-def _key(source: Source) -> str:
+def _suffix(horizon: str) -> str:
+    """The mark of a series' bar horizon in its file and key: none for daily bars.
+
+    Args:
+        horizon: The bars' horizon, one of :data:`BAR_HORIZONS`.
+
+    Returns:
+        "" for daily bars, or ``@hourly``.
+
+    Raises:
+        ValueError: The horizon isn't one of :data:`BAR_HORIZONS`.
+    """
+    if horizon not in BAR_HORIZONS:
+        raise ValueError(f"bars are {' or '.join(BAR_HORIZONS)}, not {horizon!r}")
+    return "" if horizon == DAILY else f"@{horizon}"
+
+
+def series_key(source: Source, horizon: str = DAILY) -> str:
     """The series' key in ``state.json``.
 
     Args:
         source: The series.
+        horizon: Its bars' horizon.
 
     Returns:
-        ``<dataset>/<symbol>``.
+        ``<dataset>/<symbol>``, with ``@hourly`` for hourly bars.
     """
-    return f"{source.dataset}/{source.symbol}"
+    return f"{source.dataset}/{source.symbol}{_suffix(horizon)}"
 
 
 class Store:
@@ -161,11 +182,12 @@ class Store:
             return []
         return [json.loads(line) for line in full.read_text(encoding="utf-8").splitlines()]
 
-    def _series(self, source: Source) -> Path:
+    def _series(self, source: Source, horizon: str = DAILY) -> Path:
         """The observations file of a series. The symbol is quoted, so ``^GSPC`` is safe.
 
         Args:
             source: The series.
+            horizon: Its bars' horizon (:func:`_suffix`).
 
         Returns:
             The file, relative to the root.
@@ -175,18 +197,20 @@ class Store:
         """
         if not ID.fullmatch(source.dataset):
             raise ValueError(f"dataset {source.dataset!r} is not a registry id")
-        return Path(OBSERVATIONS) / source.dataset / f"{quote(source.symbol, safe='')}.jsonl"
+        name = f"{quote(source.symbol, safe='')}{_suffix(horizon)}.jsonl"
+        return Path(OBSERVATIONS) / source.dataset / name
 
-    def bars(self, source: Source) -> list[Bar]:
+    def bars(self, source: Source, horizon: str = DAILY) -> list[Bar]:
         """The latest value of each time of a series, in time order.
 
         Args:
             source: The series.
+            horizon: Its bars' horizon.
 
         Returns:
             The bars. A revised value replaces the one before it.
         """
-        latest = {r["time"]: r["values"] for r in self._lines(self._series(source))}
+        latest = {r["time"]: r["values"] for r in self._lines(self._series(source, horizon))}
         return [Bar(t, latest[t]) for t in sorted(latest)]
 
     def as_of(self, source: Source, when: datetime) -> list[Bar]:
@@ -207,31 +231,34 @@ class Store:
         latest = known_lines(self.records(source), when)
         return [Bar(t, latest[t]["values"]) for t in sorted(latest)]
 
-    def records(self, source: Source) -> list[dict[str, Any]]:
+    def records(self, source: Source, horizon: str = DAILY) -> list[dict[str, Any]]:
         """Every line of a series, in the order the tick wrote them, with its ``seen_at``.
 
         Args:
             source: The series.
+            horizon: Its bars' horizon.
 
         Returns:
             The lines: ``{"time", "values", "seen_at"}``. A revision is a later line.
         """
-        return self._lines(self._series(source))
+        return self._lines(self._series(source, horizon))
 
-    def record(self, source: Source, bars: list[Bar], now: datetime) -> tuple[int, int]:
+    def record(self, source: Source, bars: list[Bar], now: datetime,
+               horizon: str = DAILY) -> tuple[int, int]:  # fmt: skip
         """Add the bars of a pull that are new, or whose values changed, with ``now``.
 
         Args:
             source: The series.
             bars: The bars that the pull returned.
             now: When the tick saw them.
+            horizon: Their horizon, which picks the series' file.
 
         Returns:
             How many bars were new, and how many were revised.
         """
-        known = {b.time: b.values for b in self.bars(source)}
+        known = {b.time: b.values for b in self.bars(source, horizon)}
         vintages: dict[str, list[dict[str, float]]] = {}
-        for line in self.records(source):
+        for line in self.records(source, horizon):
             vintages.setdefault(line["time"], []).append(line["values"])
         new = revised = 0
         for bar in sorted(bars, key=lambda b: b.time):
@@ -243,13 +270,13 @@ class Store:
             new, revised = (new + 1, revised) if bar.time not in known else (new, revised + 1)
             known[bar.time] = bar.values
             self._append(
-                self._series(source),
+                self._series(source, horizon),
                 {"time": bar.time, "values": bar.values, "seen_at": now.isoformat()},
             )
         return new, revised
 
     def log_pull(self, source: Source, now: datetime, status: str, new: int = 0,
-                 revised: int = 0) -> None:  # fmt: skip
+                 revised: int = 0, horizon: str = DAILY) -> None:  # fmt: skip
         """Log one pull: what, when, its status, and how many values were new or revised.
 
         Args:
@@ -258,10 +285,11 @@ class Store:
             status: "ok", or why it failed or was skipped.
             new: How many values were new.
             revised: How many values changed.
+            horizon: The bars' horizon.
         """
         self._append(Path(PULLS), {"at": now.isoformat(), "dataset": source.dataset,
-                     "symbol": source.symbol, "status": status, "new": new,
-                     "revised": revised})  # fmt: skip
+                     "symbol": source.symbol, "horizon": horizon, "status": status,
+                     "new": new, "revised": revised})  # fmt: skip
 
     def pulls(self) -> list[dict[str, Any]]:
         """Every logged pull, in order.
@@ -420,25 +448,27 @@ class Store:
         value = self._state()[section].get(key)
         return None if value is None else datetime.fromisoformat(value)
 
-    def last_pull(self, source: Source) -> datetime | None:
+    def last_pull(self, source: Source, horizon: str = DAILY) -> datetime | None:
         """When the series was last pulled, or None.
 
         Args:
             source: The series.
+            horizon: Its bars' horizon.
 
         Returns:
             The time.
         """
-        return self._get("pulls", _key(source))
+        return self._get("pulls", series_key(source, horizon))
 
-    def pulled(self, source: Source, now: datetime) -> None:
+    def pulled(self, source: Source, now: datetime, horizon: str = DAILY) -> None:
         """Note that the series was pulled at ``now``.
 
         Args:
             source: The series.
             now: The time.
+            horizon: Its bars' horizon.
         """
-        self._set("pulls", _key(source), now)
+        self._set("pulls", series_key(source, horizon), now)
 
     def last_action(self, kind: str, unit: str) -> datetime | None:
         """When the unit last acted, or None.

@@ -2,6 +2,7 @@
 
 import sys
 import types
+from datetime import UTC, datetime
 
 import pytest
 
@@ -59,3 +60,30 @@ def test_the_data_gives_a_tickers_first_source():
     )
     bars = [Bar("2026-01-01T00:00:00+00:00", {"Close": 1.0})]
     assert Data(reg, {first: bars, second: []}).ticker("AAA") == bars
+
+
+def test_each_strategy_reads_its_series_at_its_own_bars_and_one_run_cant_mix_them(tmp_path):
+    from dataclasses import replace
+
+    from open_familyoffice.cash import RISK_FREE
+    from open_familyoffice.schedule import bar_horizon
+    from open_familyoffice.store import Bar, Store
+    from tests.test_harness import _registry
+
+    registry, daily = _registry(["AAA"])
+    hourly = replace(daily, id="h", horizon="hourly")
+    aaa = Source("prices", "AAA")
+    store = Store(tmp_path)
+    store.record(aaa, [Bar("2026-01-02T05:00:00+00:00", {"Close": 1.0})], datetime.now(UTC))
+    store.record(aaa, [Bar("2026-01-02T15:30:00+00:00", {"Close": 2.0})], datetime.now(UTC),
+                 "hourly")  # fmt: skip
+    assert [r["values"] for r in strategies.records(registry, store, [daily])[aaa]] == [
+        {"Close": 1.0}
+    ]
+    found = strategies.records(registry, store, [hourly])
+    assert [r["values"] for r in found[aaa]] == [{"Close": 2.0}]
+    assert found[RISK_FREE] == []  # the bill rate is daily, and none is stored here
+    with pytest.raises(ValueError, match=r"^prices/AAA is read as hourly and as daily bars"):
+        strategies.records(registry, store, [daily, hourly])
+    assert [bar_horizon(h) for h in ("hourly", "daily", "weekly", "monthly", "quarterly")] == [
+        "hourly", "daily", "daily", "daily", "daily"]  # fmt: skip
