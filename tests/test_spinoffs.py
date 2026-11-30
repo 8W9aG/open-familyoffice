@@ -1,0 +1,260 @@
+"""Spin-offs from SEC EDGAR as dated events (#803), offline, on excerpts of real filings."""
+
+import io
+import json
+from datetime import UTC, date, datetime
+
+import pytest
+
+from open_familyoffice import fetchers, spinoffs
+from open_familyoffice.spinoffs import (
+    AMENDMENT,
+    DISTRIBUTED,
+    DISTRIBUTION,
+    RATIO,
+    RECORD,
+    REGISTRATION,
+    SPINCO,
+)
+
+# Sandisk's information statement, EX-99.1 of its last Form 10-12B/A (2025-01-27).
+SANDISK = (
+    "The spin-off will be effected through a pro rata distribution of 80.1% of the outstanding"
+    " shares of Spinco common stock to holders of WDC common stock. Each WDC stockholder will"
+    " receive one-third (1/3) of one share of Spinco common stock for each share of WDC common"
+    " stock held by such WDC stockholder as of 1:00 pm Pacific time on February 12, 2025, the"
+    " record date for the distribution. We expect our common stock will be distributed by WDC"
+    " to you on or about February 21, 2025, the distribution date."
+)
+# Hewlett Packard Enterprise's, EX-99.1 of its last Form 10-12B/A (2015-10-07).
+HPE = (
+    "HP Co. will distribute all of the shares of Hewlett Packard Enterprise common stock on a"
+    " pro rata basis to HP Co. stockholders in a distribution that is intended to be tax-free."
+    " Each HP Co. stockholder will receive one share of Hewlett Packard Enterprise common stock"
+    " for every one share of HP Co. common stock held on October 21, 2015, the record date for"
+    " the distribution. The distribution is expected to occur on November 1, 2015."
+    " You do not need to surrender your shares to participate in the spin-off."
+)
+# Promus Hotel's Form 10-12B/A (1995-05-03), whose distribution date was still to be set.
+PROMUS = (
+    "Each stockholder will receive one share of PHC Common Stock for every two shares of Promus"
+    " Common Stock held by such stockholder. It is currently anticipated that the Promus Board"
+    " will set a distribution record date of approximately June 12, 1995. Distribution Date."
+    " The Distribution Date will be established by the Promus Board following the Annual"
+    " Meeting. Spin-off transaction expenses, net of tax benefit."
+)
+
+
+def _day(text):
+    return datetime.strptime(text, "%Y-%m-%d").replace(tzinfo=UTC).timestamp()
+
+
+@pytest.mark.parametrize(
+    ("words", "expected"),
+    [
+        (SANDISK, {RATIO: 1 / 3, RECORD: _day("2025-02-12"), DISTRIBUTION: _day("2025-02-21"),
+                   DISTRIBUTED: 0.801}),
+        (HPE, {RATIO: 1.0, RECORD: _day("2015-10-21"), DISTRIBUTION: _day("2015-11-01"),
+               DISTRIBUTED: 1.0}),
+        (PROMUS, {RATIO: 0.5, RECORD: _day("1995-06-12")}),
+    ],
+)  # fmt: skip
+def test_the_terms_of_three_known_spin_offs(words, expected):
+    assert spinoffs.terms(words) == pytest.approx(expected)
+    assert spinoffs.is_spin_off(words)
+
+
+def test_a_form_10_that_isnt_a_spin_off_has_no_terms():
+    shell = "We are registering our common stock under Section 12(g). We have no operations."
+    assert not spinoffs.is_spin_off(shell) and spinoffs.terms(shell) == {}
+    assert not spinoffs.is_spin_off("The spin-off of our hopes.")  # no distribution
+    assert not spinoffs.is_spin_off("The distribution of our products.")  # no spin-off
+
+
+@pytest.mark.parametrize(
+    ("words", "number"),
+    [("", 1.0), ("one", 1.0), ("two", 2.0), ("0.25", 0.25), ("3", 3.0), ("one-third (1/3) of one",
+     1 / 3), ("one-half of one", 0.5), ("two-thirds of one", 2 / 3), ("a", 1.0), ("many", None),
+     ("one-dozen", None)],
+)  # fmt: skip
+def test_a_count_of_shares_as_a_filing_writes_it(words, number):
+    assert spinoffs._number(words) == (pytest.approx(number) if number else None)
+
+
+@pytest.mark.parametrize(
+    ("words", "field", "day"),
+    [
+        ("set February 3, 2020 (the “record date”) for it", RECORD, "2020-02-03"),
+        ("The record date for the distribution is March 9, 2021.", RECORD, "2021-03-09"),
+        ("The record date will be on April 1, 2019.", RECORD, "2019-04-01"),
+        ("The distribution date is on or about May 2, 2018.", DISTRIBUTION, "2018-05-02"),
+        ("The distribution will be made on June 30, 2017.", DISTRIBUTION, "2017-06-30"),
+        ("The distribution of our common stock is expected to take place on or about July 1,"
+         " 2016.", DISTRIBUTION, "2016-07-01"),
+    ],
+)  # fmt: skip
+def test_each_way_a_filing_states_a_date(words, field, day):
+    assert spinoffs.terms(words)[field] == _day(day)
+
+
+def test_the_first_date_stated_wins_whichever_pattern_finds_it():
+    words = ("The distribution date will be March 2, 2020. Later on or about April 9, 2020,"
+             " the distribution date, as amended.")  # fmt: skip
+    assert spinoffs.terms(words)[DISTRIBUTION] == _day("2020-03-02")
+
+
+def test_a_ratio_with_a_count_that_isnt_one_is_left_out():
+    assert RATIO not in spinoffs.terms("You will receive many shares of X common stock for each"
+                                       " share of Y common stock.")  # fmt: skip
+    assert spinoffs.terms("You will receive 3 shares of X common stock for every 2 shares of Y"
+                          " common stock.")[RATIO] == 1.5  # fmt: skip
+
+
+def test_the_quarters_of_the_index():
+    assert spinoffs.quarters(date(2024, 11, 20), date(2025, 4, 1)) == [(2024, 4), (2025, 1),
+                                                                     (2025, 2)]  # fmt: skip
+    assert spinoffs.quarters(date(2025, 3, 31), date(2025, 3, 31)) == [(2025, 1)]
+
+
+INDEX = """Form Type   Company Name      CIK         Date Filed  File Name
+---------------------------------------------------------------------------------
+10-12B           Sandisk Corp                                                  2023554     2024-11-25  edgar/data/2023554/0001193125-24-264578.txt
+10-12G/A         A SHELL INC                                                   77          2024-12-02  edgar/data/77/0000000077-24-000001.txt
+10-K             Sandisk Corp                                                  2023554     2024-12-30  edgar/data/2023554/0000000000-24-000009.txt
+10-12B/A         BAD LINE
+"""  # noqa: E501
+
+
+def test_the_filers_of_a_form_10_in_a_quarter():
+    assert spinoffs.filers(INDEX) == {2023554, 77}
+
+
+def _page(*rows):
+    return {"form": [r[0] for r in rows], "acceptanceDateTime": [r[1] for r in rows],
+            "accessionNumber": [r[2] for r in rows],
+            "primaryDocument": ["d.htm"] * len(rows)}  # fmt: skip
+
+
+SANDISK_PAGE = _page(("8-K", "2025-02-03T21:26:53.000Z", "0001193125-25-019298"),
+                     ("10-12B/A", "2025-01-27T21:02:52.000Z", "0001193125-25-013282"),
+                     ("10-12B", "2024-11-23T02:25:04.000Z", "0001193125-24-264578"))  # fmt: skip
+OLD_PAGE = _page(("10-12G", "2024-11-23T02:25:04.000Z", "0000000077-24-000001"))
+
+
+class FakeSec:
+    """The SEC's files for two filers: Sandisk, and a shell whose older page holds its Form 10."""
+
+    def __init__(self):
+        self.asked = []
+        early = SANDISK.replace("February 12, 2025", "[•]")  # a blank date
+        exhibits = {"0001193125-24-264578": early, "0001193125-25-013282": SANDISK}
+        self.files = {"/full-index/2024/QTR4/form.idx": INDEX.encode(),
+                      "/full-index/2025/QTR1/form.idx": INDEX.splitlines()[2].replace(
+                          "10-12B  ", "10-12B/A").encode(),
+                      "/CIK0002023554.json": json.dumps({"filings": {"recent": SANDISK_PAGE}}),
+                      "/CIK0000000077.json": json.dumps({"filings": {"recent": _page(), "files":
+                                                         [{"name": "CIK0000000077-1.json"}]}}),
+                      "/CIK0000000077-1.json": json.dumps(OLD_PAGE)}  # fmt: skip
+        for accession, words in exhibits.items():
+            folder = f"/2023554/{accession.replace('-', '')}"
+            listing = {"directory": {"item": [{"name": "d.htm"}, {"name": "dex991.htm"}]}}
+            self.files[f"{folder}/index.json"] = json.dumps(listing)
+            self.files[f"{folder}/dex991.htm"] = f"<p>{words}</p>"
+        self.files["/77/000000007724000001/index.json"] = json.dumps({"directory": {"item": []}})
+        self.files["/77/000000007724000001/0000000077-24-000001.txt"] = "<p>A shell.</p>"
+
+    def __call__(self, url):
+        self.asked.append(url)
+        found = [v for k, v in self.files.items() if url.endswith(k)]
+        assert len(found) == 1, url
+        return found[0] if isinstance(found[0], bytes) else found[0].encode()
+
+
+def test_the_bars_are_each_spin_off_filing_with_what_it_stated_then():
+    sec = FakeSec()
+    bars = spinoffs.bars(sec, date(2024, 11, 1), date(2025, 1, 31))
+    assert [b.time for b in bars] == ["2024-11-23T02:25:04+00:00", "2025-01-27T21:02:52+00:00"]
+    first, last = (b.values for b in bars)
+    assert first[SPINCO] == 2023554 and first[REGISTRATION] == 1 and AMENDMENT not in first
+    assert RECORD not in first and first[RATIO] == pytest.approx(1 / 3)  # a blank date
+    assert last[AMENDMENT] == 1 and REGISTRATION not in last
+    assert last[RECORD] == _day("2025-02-12") and last[DISTRIBUTION] == _day("2025-02-21")
+    assert any(u.endswith("CIK0000000077-1.json") for u in sec.asked)  # its older page
+    assert any(u.endswith("0000000077-24-000001.txt") for u in sec.asked)  # no EX-99.1
+    assert sec.asked[0] == "https://www.sec.gov/Archives/edgar/full-index/2024/QTR4/form.idx"
+
+
+def test_a_later_pull_keeps_only_its_filings_but_still_counts_the_first():
+    bars = spinoffs.bars(FakeSec(), date(2025, 1, 1), date(2025, 1, 31))
+    assert [b.time for b in bars] == ["2025-01-27T21:02:52+00:00"]
+    assert bars[0].values[AMENDMENT] == 1
+
+
+def test_two_filings_at_the_same_time_are_both_kept():
+    sec = FakeSec()
+    same = _page(("10-12G", "2024-11-23T02:25:04.000Z", "0000000077-24-000001"))
+    sec.files["/CIK0000000077.json"] = json.dumps({"filings": {"recent": same}})
+    sec.files["/77/000000007724000001/0000000077-24-000001.txt"] = f"<p>{HPE}</p>"
+    bars = spinoffs.bars(sec, date(2024, 11, 1), date(2024, 12, 31))
+    assert [b.time for b in bars][:2] == ["2024-11-23T02:25:04+00:00",
+                                          "2024-11-23T02:25:04.000001+00:00"]  # fmt: skip
+    assert [b.values[SPINCO] for b in bars][:2] == [77, 2023554]
+
+
+def test_the_text_drops_markup_and_entities():
+    # A non-breaking space is a space.
+    assert spinoffs.text(b"<p>A&nbsp;&amp;\n <b>B</b></p>") == " A & B "
+
+
+def test_the_paced_reader_waits_before_each_request(monkeypatch):
+    waits = []
+    monkeypatch.setattr(spinoffs.time, "sleep", waits.append)
+    read = spinoffs.paced(lambda url: url.encode(), 0.5)
+    assert read("u") == b"u" and waits == [0.5]
+    assert spinoffs.GAP >= 0.1  # under the SEC's 10 requests a second
+
+
+def test_sec_edgar_reads_the_spin_offs_from_the_quarter_of_the_last_bar(monkeypatch):
+    seen = {}
+
+    def bars(get, start, end):
+        seen.update(get=get, start=start, end=end)
+        return []
+
+    monkeypatch.setattr(spinoffs, "bars", bars)
+    assert fetchers.sec_edgar("spin-offs", "daily", "2025-01-08T00:00:00+00:00") == []
+    assert seen["start"] == date(2025, 1, 1) and seen["end"] == datetime.now(UTC).date()
+    fetchers.sec_edgar("spin-offs", "daily", None)
+    assert seen["start"] == spinoffs.FIRST == date(1993, 1, 1)
+
+
+def test_the_paced_reader_asks_the_sec_with_the_contact(monkeypatch):
+    asked = []
+
+    def urlopen(request, timeout):
+        asked.append(request)
+        return io.BytesIO(b"x")
+
+    monkeypatch.setattr(fetchers.urllib.request, "urlopen", urlopen)
+    monkeypatch.setattr(spinoffs.time, "sleep", lambda s: None)
+    monkeypatch.setenv("SEC_USER_AGENT", "A client contact@example.org")
+    seen = {}
+
+    def bars(get, start, end):
+        seen.update(b=get("https://www.sec.gov/u"))
+        return []
+
+    monkeypatch.setattr(spinoffs, "bars", bars)
+    fetchers.sec_edgar("spin-offs", "daily", None)
+    assert seen["b"] == b"x"
+    assert asked[0].get_header("User-agent") == "A client contact@example.org"
+
+
+def test_a_filer_whose_first_filing_in_edgar_is_an_amendment_has_no_registration():
+    sec = FakeSec()
+    only = _page(("10-12G/A", "2024-12-02T15:00:00.000Z", "0000000077-24-000001"))
+    sec.files["/CIK0000000077.json"] = json.dumps({"filings": {"recent": only}})
+    sec.files["/77/000000007724000001/0000000077-24-000001.txt"] = f"<p>{HPE}</p>"
+    bars = spinoffs.bars(sec, date(2024, 11, 1), date(2024, 12, 31))
+    shell = next(b.values for b in bars if b.values[SPINCO] == 77)
+    assert shell[AMENDMENT] == 1 and REGISTRATION not in shell
