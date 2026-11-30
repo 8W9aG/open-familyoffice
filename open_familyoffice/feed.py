@@ -1,0 +1,139 @@
+"""The point-in-time feed of a backtest, kept up to date as time moves on (#839).
+
+A strategy reads each series as it was known at each bar (:func:`actions.basis`). Built from
+scratch at each bar, that costs the length of the series each time. So a backtest costs its
+length squared: about 30 minutes for 8,500 daily bars. :class:`Basis` indexes a series once.
+As the reads move forward, it takes in only the lines that became public since the last read.
+It adds only the bars that came into view. A line that changes a bar in view rebuilds it, and
+so does a line before its end, or a new split. Each read gives the same bars as
+:func:`actions.basis` (``tests/test_feed.py``).
+"""
+
+from __future__ import annotations
+
+import bisect
+import math
+from collections.abc import Callable, Sequence
+from datetime import datetime, timedelta
+from typing import Any
+
+from open_familyoffice.actions import SPLIT, Known, basis, scaled
+from open_familyoffice.store import Bar, known_times
+
+# What a strategy may see of a series at a time, given the dataset's back-fill delay.
+Feed = Callable[[Sequence[dict[str, Any]], datetime, timedelta | None], list[Bar]]
+
+
+class Basis:
+    """One series' bars as known at a time, for reads whose times only move forward."""
+
+    def __init__(self, records: Sequence[dict[str, Any]], delay: timedelta | None) -> None:
+        """Index the series once: each line with when it became public, in that order.
+
+        Args:
+            records: A series' lines, in the order written (``Store.records``).
+            delay: The dataset's back-fill delay (``fetchers.BACKFILL``), or None.
+        """
+        lines = known_times(list(records), delay)
+        public = [(at, order, line) for order, (at, line) in enumerate(lines)]
+        # By when public, then order. No two share an order, so no two lines are compared.
+        self.queue = sorted(public)
+        self.taken = 0  # how many lines of the queue are public by the last read
+        self.latest: dict[datetime, Known] = {}  # each time's line, as known by the last read
+        self.times: list[datetime] = []  # the times in self.latest, in order
+        self.view: list[Bar] = []  # the bars of the first len(self.view) times, scaled
+        self.last: datetime | None = None
+
+    def at(self, t: datetime) -> list[Bar]:
+        """The bars up to ``t``, as known at ``t``, on the share basis of ``t``.
+
+        Args:
+            t: The time of the read, with a time zone, no earlier than the last read.
+
+        Returns:
+            The bars, as :func:`actions.basis` gives them.
+
+        Raises:
+            ValueError: ``t`` is earlier than the last read.
+        """
+        if self.last is not None and t < self.last:
+            raise ValueError("a Basis only moves forward: make a new one to read an earlier time")
+        self.last = t
+        self._take(t.timestamp())
+        shown = bisect.bisect_right(self.times, t)
+        new = [self.latest[time] for time in self.times[len(self.view) : shown]]
+        found = [(b.time, b.values[SPLIT]) for b in new if b.values.get(SPLIT)]
+        # A new split changes the basis of the bars before it, so the view is built again.
+        # A split never changes a bar after it, so only the splits of this batch matter.
+        if found:
+            self.view = []
+            new = [self.latest[time] for time in self.times[:shown]]
+            found = [(b.time, b.values[SPLIT]) for b in new if b.values.get(SPLIT)]
+        self.view += [scaled(b, _factor(b, found)) for b in new]
+        return list(self.view)
+
+    def _take(self, cutoff: float) -> None:
+        """Take in each line that became public by ``cutoff``.
+
+        A line that changes a bar already in view, or comes before its end, empties the view,
+        so the next read builds it again.
+
+        Args:
+            cutoff: The time of the read, in seconds since 1970.
+        """
+        while self.taken < len(self.queue) and self.queue[self.taken][0] <= cutoff:
+            _, _, line = self.queue[self.taken]
+            self.taken += 1
+            time = datetime.fromisoformat(line["time"])
+            # A later line wins, as in store.known_lines: the queue is in that order.
+            if time not in self.latest:
+                bisect.insort(self.times, time)
+            self.latest[time] = Known(time, line["values"], datetime.fromisoformat(line["seen_at"]))
+            if self.view and time <= datetime.fromisoformat(self.view[-1].time):
+                self.view = []
+
+
+def _factor(bar: Known, splits: list[tuple[datetime, float]]) -> float:
+    """A bar's split factor: the product of the splits that went ex after it and its seen_at.
+
+    Args:
+        bar: The bar as it was known.
+        splits: The splits in view, each with its ex-date.
+
+    Returns:
+        The factor, as :func:`actions._factors` gives it.
+    """
+    return math.prod(r for ex, r in splits if ex > max(bar.time, bar.seen_at))
+
+
+def incremental() -> Feed:
+    """A feed with the arguments of :func:`actions.basis`, that keeps a :class:`Basis` per series.
+
+    It falls back to :func:`actions.basis` for a read earlier than the series' last.
+
+    Returns:
+        The feed.
+    """
+    kept: dict[int, tuple[Sequence[dict[str, Any]], Basis]] = {}
+
+    def feed(records: Sequence[dict[str, Any]], t: datetime,
+             delay: timedelta | None) -> list[Bar]:  # fmt: skip
+        """The bars up to ``t``, as known at ``t``.
+
+        Args:
+            records: A series' lines.
+            t: The time of the read.
+            delay: The dataset's back-fill delay, or None.
+
+        Returns:
+            The bars.
+        """
+        held = kept.get(id(records))
+        if held is None or held[0] is not records:
+            held = kept[id(records)] = (records, Basis(records, delay))
+        index = held[1]
+        if index.last is not None and t < index.last:
+            return basis(records, t, delay)
+        return index.at(t)
+
+    return feed
