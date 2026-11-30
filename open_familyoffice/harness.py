@@ -19,7 +19,7 @@ from __future__ import annotations
 import math
 import operator
 import statistics
-from collections.abc import Callable, Mapping, Sequence
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field, replace
 from datetime import datetime, timedelta
 from itertools import pairwise
@@ -28,6 +28,8 @@ from typing import Any
 from open_familyoffice import betas, cash, pointintime, quality
 from open_familyoffice.actions import basis, consistent
 from open_familyoffice.align import by_day, carry
+from open_familyoffice.benchmarks import Policy, _period, buy_and_hold, one_over_n
+from open_familyoffice.benchmarks import inverse_volatility as inverse_volatility
 from open_familyoffice.costs import CostModel
 from open_familyoffice.evaluation import Check, Estimate, Evaluation
 from open_familyoffice.feed import Feed, incremental
@@ -46,7 +48,6 @@ from open_familyoffice.units import Registry, Source, Strategy
 from open_familyoffice.verdict import Case, judge
 
 Records = Mapping[Source, Sequence[dict[str, Any]]]  # each series' stored lines
-Policy = Callable[[datetime, dict[str, float]], dict[str, float]]  # (now, drifted) to targets
 CAPITAL = 100_000.0  # the starting capital, in the venue's currency, for costs and tax
 
 
@@ -136,22 +137,6 @@ def market(tickers: Mapping[str, Sequence[dict[str, Any]]], end: datetime,
     return Market(times, closes, dividends, spreads, volumes)
 
 
-def _period(m: Market, ticker: str, start: datetime, end: datetime) -> float:
-    """A ticker's total return from one shared time to the next.
-
-    Args:
-        m: The market.
-        ticker: The ticker.
-        start: The period's start.
-        end: The period's end.
-
-    Returns:
-        (P_end + the dividends that went ex after start and by end) / P_start − 1.
-    """
-    paid = sum(d for t, d in m.dividends[ticker].items() if start < t <= end)
-    return (m.closes[ticker][end] + paid) / m.closes[ticker][start] - 1
-
-
 def simulate(m: Market, policy: Policy, model: CostModel, capital: float,
              horizon: str | None = None) -> Run:  # fmt: skip
     """Hold the policy's weights from each shared time to the next, net of costs.
@@ -224,87 +209,10 @@ def benchmark_runs(m: Market, tickers: Sequence[str], model: CostModel,
     Returns:
         The runs.
     """
-    runs = [simulate(m, buy_and_hold(tickers), model, capital)]
+    runs = [simulate(m, buy_and_hold(tickers, m), model, capital)]
     if len(tickers) > 1:
-        runs.append(simulate(m, one_over_n(tickers), model, capital))
+        runs.append(simulate(m, one_over_n(tickers, m), model, capital))
     return runs
-
-
-def buy_and_hold(tickers: Sequence[str]) -> Policy:
-    """Equal shares of every ticker at the start, then no trade: the weights drift.
-
-    Args:
-        tickers: The universe.
-
-    Returns:
-        The policy.
-    """
-
-    def policy(_now: datetime, drifted: dict[str, float]) -> dict[str, float]:
-        """The equal shares at the start, then the drifted weights.
-
-        Args:
-            _now: Unused.
-            drifted: The weights drifted to now.
-
-        Returns:
-            The targets.
-        """
-        return drifted or dict.fromkeys(tickers, 1 / len(tickers))
-
-    return policy
-
-
-def one_over_n(tickers: Sequence[str]) -> Policy:
-    """Equal shares of every ticker, rebalanced at each time.
-
-    Args:
-        tickers: The universe.
-
-    Returns:
-        The policy.
-    """
-    return lambda _now, _drifted: dict.fromkeys(tickers, 1 / len(tickers))
-
-
-def inverse_volatility(tickers: Sequence[str], m: Market, window: int) -> Policy:
-    """Weights in proportion to 1/σ, rebalanced at each time (#332).
-
-    σ is the standard deviation of a ticker's last ``window`` period returns before ``now``,
-    so the weights never read the period they hold. With fewer than 2 past returns, or with
-    tickers whose σ is 0, the weights are equal among those tickers.
-
-    Args:
-        tickers: The universe.
-        m: The market, whose closes give the past returns.
-        window: The past periods that σ spans, at least 2.
-
-    Returns:
-        The policy.
-    """
-
-    def policy(now: datetime, _drifted: dict[str, float]) -> dict[str, float]:
-        """The inverse-volatility weights at ``now``.
-
-        Args:
-            now: The time.
-            _drifted: Unused: the weights are set afresh.
-
-        Returns:
-            The targets.
-        """
-        past = [t for t in m.times if t <= now][-window - 1 :]
-        # Only a ticker with a close at each time of the window has a volatility (#854).
-        ready = [k for k in tickers if all(t in m.closes[k] for t in past)]
-        if len(past) < 3 or not ready:  # fewer than 2 past returns: no volatility yet
-            return dict.fromkeys(tickers, 1 / len(tickers))
-        sigma = {k: statistics.stdev(_period(m, k, a, b) for a, b in pairwise(past))
-                 for k in ready}  # fmt: skip
-        if flat := [k for k in ready if sigma[k] == 0]:
-            return dict.fromkeys(flat, 1 / len(flat))
-        return {k: 1 / sigma[k] / sum(1 / v for v in sigma.values()) for k in ready}
-
-    return policy
 
 
 def strategy_policy(registry: Registry, strategy: Strategy, records: Records,
