@@ -53,7 +53,7 @@ The issue cites Gray as reporting 13.8% a year against the book's 30.8%. Search 
 
 - **Working capital:** current assets and current liabilities are already fields.
 - **EBIT, cash, debt and shares:** #589 adds operating income, cash, short-term debt and shares outstanding. Long-term debt is already a field.
-- **Net fixed assets:** not in #589. I've asked there for `PropertyPlantAndEquipmentNet`.
+- **Net fixed assets:** #589 adds `PropertyPlantAndEquipmentNet` as `net_fixed_assets`.
 
 Enterprise value also needs the price, from Yahoo. Each XBRL value is known from the day after its filing, so the ranks are point in time. But XBRL starts around 2009, and Yahoo has no delisted stocks. So a test here would cover about 15 years of listed survivors, much less than the independent tests.
 

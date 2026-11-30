@@ -97,7 +97,7 @@ def test_a_balance_is_a_value_at_one_date_and_a_repeat_is_left_out():
     assert xbrl.facts(FACTS, "current_assets") == [("2018-09-29", "2018-11-05", 131.3)]
 
 
-def test_only_dollar_units_are_read_and_a_missing_field_is_empty():
+def test_only_dollar_and_share_units_are_read_and_a_missing_field_is_empty():
     assert xbrl.facts(FACTS, "eps_diluted") == [("2018-09-29", "2018-11-05", 11.91)]
     assert xbrl.facts(FACTS, "equity") == []
     assert xbrl.facts({}, "revenue") == []
@@ -284,3 +284,51 @@ def test_a_fractional_quarter_keeps_its_cents():
         }
     }
     assert xbrl.quarters(doc, "dividends_per_share_q")[-1] == ("2023-06-30", "2023-08-01", 0.25)
+
+
+# The quality score's fields (#589)
+
+QUALITY = {
+    "facts": {
+        "dei": {"EntityCommonStockSharesOutstanding": {"units": {"shares": [
+            _fact("2024-10-18", "2024-11-01", 15_115_823_000)]}}},
+        "us-gaap": {
+            "EntityCommonStockSharesOutstanding": {"units": {"shares": [
+                _fact("2024-10-18", "2024-11-01", 1.0)]}},  # not dei's: not read
+            "WeightedAverageNumberOfDilutedSharesOutstanding": {"units": {
+                "shares": [_fact("2024-09-28", "2024-11-01", 15_408_095_000, "2023-10-01")],
+                "pure": [_fact("2024-09-28", "2024-11-01", 2.0, "2023-10-01")]}},
+            "PaymentsToAcquireProductiveAssets": {"units": {"USD": [
+                _fact("2024-09-28", "2024-11-01", 9.4, "2023-10-01")]}},
+            "Depreciation": {"units": {"USD": [
+                _fact("2024-09-28", "2024-11-01", 8.0, "2023-10-01")]}},
+            "DepreciationAndAmortization": {"units": {"USD": [
+                _fact("2024-09-28", "2024-11-01", 11.4, "2023-10-01")]}},
+            "Assets": {"units": {"USD": [_fact("2024-09-28", "2024-11-01", 365.0)]}},
+        },
+    }
+}  # fmt: skip
+
+
+def test_a_concept_may_name_its_taxonomy_and_shares_are_read():
+    assert xbrl.facts(QUALITY, "shares_outstanding") == [
+        ("2024-10-18", "2024-11-01", 15_115_823_000.0)]  # fmt: skip
+    assert xbrl.facts(QUALITY, "shares_diluted") == [
+        ("2024-09-28", "2024-11-01", 15_408_095_000.0)]  # fmt: skip
+    assert xbrl.facts({"facts": {"us-gaap": {}}}, "shares_outstanding") == []
+
+
+def test_a_new_field_falls_back_in_order_of_preference():
+    assert xbrl.facts(QUALITY, "capex") == [("2024-09-28", "2024-11-01", 9.4)]
+    assert xbrl.facts(QUALITY, "depreciation") == [("2024-09-28", "2024-11-01", 11.4)]
+    assert xbrl.facts(QUALITY, "assets") == [("2024-09-28", "2024-11-01", 365.0)]
+    assert xbrl.facts(QUALITY, "net_income") == []
+
+
+def test_the_quality_score_s_fields_are_named_and_the_fetcher_reads_them():
+    assert {"assets", "cogs", "net_income", "depreciation", "capex", "short_term_investments",
+            "cash", "short_term_debt", "taxes_payable", "liabilities", "retained_earnings",
+            "operating_income", "pretax_income", "preferred_stock", "minority_interest",
+            "shares_outstanding", "shares_diluted", "net_fixed_assets",
+            "operating_cash_flow"} <= set(xbrl.NAMES)  # fmt: skip
+    assert all(concepts for concepts, _ in xbrl.FIELDS.values())
