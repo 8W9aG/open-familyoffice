@@ -108,7 +108,7 @@ def evaluate_one(registry: Registry, store: Store, unit: Strategy, now: datetime
     if code is None:
         raise ValueError(f"{unit.id} has no rule, and no code in strategies/")
     result = evaluate(registry, records(registry, store, [unit]), unit, code, now,
-                      Settings(VENUES[venue], regime))  # fmt: skip
+                      Settings(VENUES[venue], regime, graphs=store.graph))  # fmt: skip
     result = dataclasses.replace(result, fingerprint=fingerprint(unit))
     store.evaluate(result)
     return result

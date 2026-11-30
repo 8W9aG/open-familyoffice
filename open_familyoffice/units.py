@@ -24,7 +24,7 @@ from typing import Any
 
 import yaml
 
-from open_familyoffice import fields, spec
+from open_familyoffice import fields, reliance, spec
 from open_familyoffice.contracts import MONTH_CODES, STYLES, Chain, Contract, chain, contract
 from open_familyoffice.fields import RegistryError, choice, flag, parameters, read_fields
 from open_familyoffice.quotes import Spread, spread
@@ -40,8 +40,7 @@ FUTURES, OPTIONS, FUTURES_OPTIONS = "futures", "options", "futures options"
 ECONOMIC = "economic"
 MARKETS = (
     "equities", "bonds", "fx", "commodities", "crypto", "sports betting", "prediction markets",
-    FUTURES, OPTIONS, FUTURES_OPTIONS, ECONOMIC,
-)  # fmt: skip
+    FUTURES, OPTIONS, FUTURES_OPTIONS, ECONOMIC)  # fmt: skip
 HORIZONS = ("quarterly", "monthly", "weekly", "daily", "hourly")
 ACCESS = ("free", "key", "paid")  # free, a free key, or a paid plan
 # Whether a dataset keeps delisted or expired assets (free), drops them (biased), or doesn't say.
@@ -117,6 +116,7 @@ class Strategy:
     parameters: dict[str, str | int | float | bool] = field(default_factory=dict)
     portfolios: list[str] = field(default_factory=list)  # the portfolios that hold it
     rule: dict[str, Any] | None = None  # what it does, in the grammar of spec.py (#612)
+    edges: tuple[reliance.Reliance, ...] = ()  # the graph edges it rests on (#430)
 
 
 @dataclass(frozen=True)
@@ -275,7 +275,7 @@ def _strategy(path: Path, data: Any) -> Strategy:
         RegistryError: The strategy names no ticker, or its rule breaks the grammar.
     """
     f = read_fields(path, data, {"name", "description", "horizon", "status", "tickers"},
-                {"datasets", "parameters", "rule"})  # fmt: skip
+                {"datasets", "parameters", "rule", "edges"})  # fmt: skip
     tickers = _ids(path, "tickers", f["tickers"])
     if not tickers:
         raise RegistryError(f"{path}: tickers names no ticker")
@@ -287,8 +287,8 @@ def _strategy(path: Path, data: Any) -> Strategy:
     return Strategy(path.stem, f["name"], f["description"],
                     choice(path, "horizon", f["horizon"], HORIZONS),
                     choice(path, "status", f["status"], STATUSES), tickers,
-                    _sources(path, "datasets", f.get("datasets", []), 0), named,
-                    rule=rule)  # fmt: skip
+                    _sources(path, "datasets", f.get("datasets", []), 0), named, rule=rule,
+                    edges=reliance.parse(path, f.get("edges", [])))  # fmt: skip
 
 
 def _portfolio(path: Path, data: Any) -> Portfolio:
