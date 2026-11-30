@@ -56,7 +56,7 @@ from open_familyoffice.strategies import Data, Targets, checked, point_targets
 from open_familyoffice.stress import PARTICIPATION, report
 from open_familyoffice.tax import net_dividends
 from open_familyoffice.units import Registry, Source, Strategy
-from open_familyoffice.verdict import Case, judge
+from open_familyoffice.verdict import Case, judge, mean_gross
 
 Records = Mapping[Source, Sequence[dict[str, Any]]]  # each series' stored lines
 CAPITAL = 100_000.0  # the starting capital, in the venue's currency, for costs and tax
@@ -409,7 +409,7 @@ def evaluate(registry: Registry, records: Records, strategy: Strategy, targets: 
     case = Case("strategies", strategy.id, at.isoformat(), run.times[0], run.times[-1], rows,
                 len(rows) - 1, variance, held.returns, excess, not oracle.saw_future,
                 seed=settings.seed, lags=min(5, len(run.returns) - 1),
-                block=min(5, len(run.returns)))  # fmt: skip
+                block=min(5, len(run.returns)), exposure=mean_gross(run.held))  # fmt: skip
     series = tuple((run.times[i], run.returns[i], held.returns[i]) for i in range(len(run.times)))
     extra = report(run, m, records, at, settings) | betas.report(run, held, m.times, records, at)
     e = _report(replace(judge(case), series=series), run, registry, tickers, settings, extra)

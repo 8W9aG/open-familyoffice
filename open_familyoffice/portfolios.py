@@ -44,7 +44,7 @@ from open_familyoffice.strategies import Targets
 from open_familyoffice.stress import report
 from open_familyoffice.tax import net_dividends
 from open_familyoffice.units import Holding, Portfolio, Registry
-from open_familyoffice.verdict import Case, judge
+from open_familyoffice.verdict import Case, judge, mean_gross
 
 
 def weight(portfolio: Portfolio, holding: Holding) -> float:
@@ -225,7 +225,7 @@ def evaluate_portfolio(registry: Registry, records: Records, portfolio: Portfoli
                 # One trial, whose DSR is its PSR, so the trials' variance isn't used.
                 [list(run.returns)], 0, 0.0, benchmarks[0].returns, excess,  # pragma: no mutate
                 not oracle.saw_future, seed=settings.seed, lags=min(5, len(run.returns) - 1),
-                block=min(5, len(run.returns)))  # fmt: skip
+                block=min(5, len(run.returns)), exposure=mean_gross(run.held))  # fmt: skip
     alone = {s.id: simulate(m, strategy_policy(registry, s, records, targets_of[s.id], feed),
                             model, capital, s.horizon) for s in held}  # fmt: skip
     weights = {h.strategy: weight(portfolio, h) for h in portfolio.holdings}

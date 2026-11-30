@@ -214,11 +214,13 @@ def test_a_planted_pattern_is_found():
     assert e.verdict in ("candidate", "paper trade")
     assert e.metrics["dsr"].value > 0.95
     assert e.metrics["min track record"].value > 0  # its Sharpe ratio is positive
-    assert not e.checks[5].passed  # the tax is out of scope
-    assert e.checks[5].reason == (
+    tax = next(c for c in e.checks if c.name == "tax")
+    assert not tax.passed  # the tax is out of scope
+    assert tax.reason == (
         "it holds short positions, which the tax rules here don't cover: before tax"
     )
     assert next(c for c in e.checks if c.name == "borrow fee").passed is False
+    assert next(c for c in e.checks if c.name == "position").passed  # it is always invested
 
 
 def test_two_tickers_are_judged_against_both_benchmarks():
