@@ -1,0 +1,14 @@
+name: "American International Group"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: yahoo-finance
+    symbol: AIG
+  - dataset: sec-edgar
+    symbol: "5272"
+  - dataset: sec-xbrl
+    symbol: "5272"
+  - dataset: index-history
+    symbol: "AIG"

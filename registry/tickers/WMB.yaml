@@ -1,0 +1,14 @@
+name: "Williams Companies"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: yahoo-finance
+    symbol: WMB
+  - dataset: sec-edgar
+    symbol: "107263"
+  - dataset: sec-xbrl
+    symbol: "107263"
+  - dataset: index-history
+    symbol: "WMB"

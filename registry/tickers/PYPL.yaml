@@ -1,0 +1,14 @@
+name: "PayPal"
+market: equities
+venue: NASDAQ
+regulated: true
+currency: USD
+sources:
+  - dataset: yahoo-finance
+    symbol: PYPL
+  - dataset: sec-edgar
+    symbol: "1633917"
+  - dataset: sec-xbrl
+    symbol: "1633917"
+  - dataset: index-history
+    symbol: "PYPL"

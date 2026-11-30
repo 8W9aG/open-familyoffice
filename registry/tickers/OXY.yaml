@@ -1,0 +1,14 @@
+name: "Occidental Petroleum"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: yahoo-finance
+    symbol: OXY
+  - dataset: sec-edgar
+    symbol: "797468"
+  - dataset: sec-xbrl
+    symbol: "797468"
+  - dataset: index-history
+    symbol: "OXY"

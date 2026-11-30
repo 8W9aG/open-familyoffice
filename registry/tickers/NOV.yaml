@@ -1,0 +1,14 @@
+name: "NOV Inc."
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: yahoo-finance
+    symbol: NOV
+  - dataset: sec-edgar
+    symbol: "1021860"
+  - dataset: sec-xbrl
+    symbol: "1021860"
+  - dataset: index-history
+    symbol: "NOV"

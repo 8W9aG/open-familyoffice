@@ -1,0 +1,14 @@
+name: "HP Inc."
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: yahoo-finance
+    symbol: HPQ
+  - dataset: sec-edgar
+    symbol: "47217"
+  - dataset: sec-xbrl
+    symbol: "47217"
+  - dataset: index-history
+    symbol: "HPQ"

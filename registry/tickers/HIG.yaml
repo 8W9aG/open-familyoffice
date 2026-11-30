@@ -1,0 +1,14 @@
+name: "The Hartford"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: yahoo-finance
+    symbol: HIG
+  - dataset: sec-edgar
+    symbol: "874766"
+  - dataset: sec-xbrl
+    symbol: "874766"
+  - dataset: index-history
+    symbol: "HIG"

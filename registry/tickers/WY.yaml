@@ -1,0 +1,14 @@
+name: "Weyerhaeuser"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: yahoo-finance
+    symbol: WY
+  - dataset: sec-edgar
+    symbol: "106535"
+  - dataset: sec-xbrl
+    symbol: "106535"
+  - dataset: index-history
+    symbol: "WY"

@@ -1,0 +1,14 @@
+name: "The Campbell's Company"
+market: equities
+venue: NASDAQ
+regulated: true
+currency: USD
+sources:
+  - dataset: yahoo-finance
+    symbol: CPB
+  - dataset: sec-edgar
+    symbol: "16732"
+  - dataset: sec-xbrl
+    symbol: "16732"
+  - dataset: index-history
+    symbol: "CPB"

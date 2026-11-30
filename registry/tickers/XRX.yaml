@@ -1,0 +1,14 @@
+name: "Xerox Holdings"
+market: equities
+venue: NASDAQ
+regulated: true
+currency: USD
+sources:
+  - dataset: yahoo-finance
+    symbol: XRX
+  - dataset: sec-edgar
+    symbol: "1770450"
+  - dataset: sec-xbrl
+    symbol: "1770450"
+  - dataset: index-history
+    symbol: "XRX"

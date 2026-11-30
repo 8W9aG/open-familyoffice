@@ -1,0 +1,14 @@
+name: "Ford Motor Company"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: yahoo-finance
+    symbol: F
+  - dataset: sec-edgar
+    symbol: "37996"
+  - dataset: sec-xbrl
+    symbol: "37996"
+  - dataset: index-history
+    symbol: "F"

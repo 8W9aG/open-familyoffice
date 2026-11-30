@@ -1,0 +1,14 @@
+name: "Target Corporation"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: yahoo-finance
+    symbol: TGT
+  - dataset: sec-edgar
+    symbol: "27419"
+  - dataset: sec-xbrl
+    symbol: "27419"
+  - dataset: index-history
+    symbol: "TGT"

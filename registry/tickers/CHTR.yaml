@@ -1,0 +1,14 @@
+name: "Charter Communications"
+market: equities
+venue: NASDAQ
+regulated: true
+currency: USD
+sources:
+  - dataset: yahoo-finance
+    symbol: CHTR
+  - dataset: sec-edgar
+    symbol: "1091667"
+  - dataset: sec-xbrl
+    symbol: "1091667"
+  - dataset: index-history
+    symbol: "CHTR"

@@ -1,0 +1,14 @@
+name: "Cognizant"
+market: equities
+venue: NASDAQ
+regulated: true
+currency: USD
+sources:
+  - dataset: yahoo-finance
+    symbol: CTSH
+  - dataset: sec-edgar
+    symbol: "1058290"
+  - dataset: sec-xbrl
+    symbol: "1058290"
+  - dataset: index-history
+    symbol: "CTSH"

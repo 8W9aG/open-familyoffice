@@ -1,0 +1,14 @@
+name: "Baxter International"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: yahoo-finance
+    symbol: BAX
+  - dataset: sec-edgar
+    symbol: "10456"
+  - dataset: sec-xbrl
+    symbol: "10456"
+  - dataset: index-history
+    symbol: "BAX"

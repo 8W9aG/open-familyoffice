@@ -1,0 +1,14 @@
+name: "TJX Companies"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: yahoo-finance
+    symbol: TJX
+  - dataset: sec-edgar
+    symbol: "109198"
+  - dataset: sec-xbrl
+    symbol: "109198"
+  - dataset: index-history
+    symbol: "TJX"

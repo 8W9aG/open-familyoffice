@@ -186,3 +186,8 @@ def test_the_api_is_asked_with_a_generic_client_name(monkeypatch):
 def test_an_empty_row_in_the_table_is_skipped():
     page = _table(NAMES).replace("! Name\n", "! Name\n|-\n", 1)  # a row with no cells
     assert membership.members(page) == frozenset(NAMES)
+
+
+def test_renames_that_keep_their_cik_map_to_the_symbol_used_now():
+    found = membership.members(_table([*NAMES, "KFT", "UTX", "SLE", "CTS"]))
+    assert {"MDLZ", "RTX", "HSH", "CTSH"} <= found and not {"KFT", "UTX", "SLE", "CTS"} & found

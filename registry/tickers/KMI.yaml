@@ -1,0 +1,14 @@
+name: "Kinder Morgan"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: yahoo-finance
+    symbol: KMI
+  - dataset: sec-edgar
+    symbol: "1506307"
+  - dataset: sec-xbrl
+    symbol: "1506307"
+  - dataset: index-history
+    symbol: "KMI"
