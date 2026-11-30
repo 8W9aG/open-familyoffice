@@ -32,7 +32,7 @@ from open_familyoffice.costs import CostModel
 from open_familyoffice.evaluation import Check, Estimate, Evaluation
 from open_familyoffice.feed import Feed, incremental
 from open_familyoffice.fetchers import BACKFILL
-from open_familyoffice.matching import Trade
+from open_familyoffice.matching import Trade, reinvested
 from open_familyoffice.metrics import min_track_record, moments, sharpe_ratio
 from open_familyoffice.oracle import Oracle
 from open_familyoffice.pointintime import Feature
@@ -196,8 +196,7 @@ def simulate(m: Market, policy: Policy, model: CostModel, capital: float,  # lon
                                 price, fill))  # fmt: skip
         turnovers.append(sum(abs(target.get(t, 0.0) - weights.get(t, 0.0))
                              for t in set(weights) | set(target)))  # fmt: skip
-        # Hold the targets over the period, and let the weights drift with the prices.
-        moves = {t: _period(m, t, start, end) for t in target}
+        moves = {t: _period(m, t, start, end) for t in target}  # hold; the weights drift
         bills.append(m.cash.get(end, 0.0))
         invested = sum(w * moves[t] for t, w in target.items())
         gross = invested + (1 - sum(target.values())) * bills[-1]
@@ -206,10 +205,7 @@ def simulate(m: Market, policy: Policy, model: CostModel, capital: float,  # lon
         returns.append(after / capital - 1)
         held.append(dict(target))
         weights = {t: w * (1 + moves[t]) / (1 + gross) for t, w in target.items()}
-        for t in [t for t, w in target.items() if w > 0]:  # each long position, bought by now
-            if paid := sum(d for x, d in m.dividends[t].items() if start < x <= end):  # reinvest
-                units[t] += (extra := units[t] * paid / m.closes[t][end])
-                trades.append(Trade(t, end.date(), extra, m.closes[t][end]))  # with no fee
+        trades += reinvested(target, units, m.dividends, m.closes, start, end)
         costs, capital, financed = costs + cost, after, financed + fee
     return Run(tuple(t.isoformat() for t in m.times[1:]), tuple(returns),
                statistics.fmean(turnovers), costs, tuple(trades), short, tuple(held),
