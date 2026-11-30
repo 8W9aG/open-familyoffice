@@ -400,18 +400,52 @@ def after_tax(regime: str | Regime, trades: Sequence[Trade], payoffs: Sequence[P
     Raises:
         ValueError: An unknown regime, a malformed trade or payoff, or a negative ``carried``.
     """
-    rules = REGIMES[regime] if isinstance(regime, str) and regime in REGIMES else regime
-    if not isinstance(rules, Regime):
-        raise ValueError(f"no tax regime {regime!r}: one of {sorted(REGIMES)}")
+    rules = _rules(regime)
     if not math.isfinite(carried) or carried < 0:
         raise ValueError(f"carried losses must be a finite number not below 0: {carried}")
     for x in payoffs:
         if x.kind not in (BET, PREDICTION) or not math.isfinite(x.amount):
             raise ValueError(f"a payoff needs a finite amount, and the kind bet or "
                              f"prediction: {x}")  # fmt: skip
+    return _year(rules, rules.matching(trades), payoffs, year, profile, carried)
+
+
+def _rules(regime: str | Regime) -> Regime:
+    """A regime, from itself or its code.
+
+    Args:
+        regime: The regime, or its code in :data:`REGIMES`.
+
+    Returns:
+        The regime.
+
+    Raises:
+        ValueError: It is neither a regime nor a code in :data:`REGIMES`.
+    """
+    rules = REGIMES[regime] if isinstance(regime, str) and regime in REGIMES else regime
+    if not isinstance(rules, Regime):
+        raise ValueError(f"no tax regime {regime!r}: one of {sorted(REGIMES)}")
+    return rules
+
+
+def _year(rules: Regime, gains: Sequence[Gain], payoffs: Sequence[Payoff], year: date,
+          profile: Profile | None, carried: float) -> Result:  # fmt: skip
+    """One tax year's result, from gains already matched.
+
+    Args:
+        rules: The regime.
+        gains: The realised gains of every year (``rules.matching``).
+        payoffs: The settled bets and contracts.
+        year: Any day in the tax year.
+        profile: The taxpayer, or None for the regime's.
+        carried: The capital losses carried in.
+
+    Returns:
+        The year's result.
+    """
     start = rules.year_of(year)
     end = date(start.year + 1, *rules.start)
-    within = [g for g in rules.matching(trades) if start <= g.day < end]
+    within = [g for g in gains if start <= g.day < end]
     settled = [x for x in payoffs if start <= x.day < end]
     tax, out, notes = rules.tax(within, settled, profile or rules.profile, carried)
     pretax = sum(g.result for g in within) + sum(x.amount for x in settled)
@@ -455,11 +489,12 @@ def total_tax(regime: str, trades: Sequence[Trade]) -> float:
     Returns:
         The tax, in currency.
     """
-    total, carried, done = 0.0, 0.0, set()
-    for day in sorted({t.day for t in trades}):
-        result = after_tax(regime, trades, [], day, carried=carried)
-        if result.year in done:
-            continue
-        done.add(result.year)
+    if not trades:
+        return 0.0
+    rules = _rules(regime)
+    gains = rules.matching(trades)  # once: each year takes its own from all of them (#859)
+    total, carried = 0.0, 0.0
+    for start in sorted({rules.year_of(t.day) for t in trades}):
+        result = _year(rules, gains, [], start, None, carried)
         total, carried = total + result.tax, result.carried
     return total
