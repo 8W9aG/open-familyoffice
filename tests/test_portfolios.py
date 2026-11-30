@@ -267,3 +267,17 @@ def test_a_portfolio_acts_when_its_most_frequent_strategy_is_due():
     reg.strategies["b"] = replace(reg.strategies["b"], horizon="daily")
     mixed = evaluate_portfolio(reg, records, p, swing, AT, Settings(FREE))
     assert mixed.metrics["turnover"].value == pytest.approx(daily.metrics["turnover"].value)
+
+
+def test_the_command_refuses_a_portfolio_that_reads_one_series_at_two_bars(tmp_path, monkeypatch):
+    reg, _ = _portfolio_files(tmp_path)
+    codes = {"hold-a": lambda _d, _n: {"AAA": 1.0}, "hold-b": lambda _d, _n: {"BBB": 1.0}}
+    monkeypatch.setattr("open_familyoffice.strategies.implementation", codes.get)
+
+    def mixed(registry, store, held):
+        raise ValueError("prices/AAA is read as hourly and as daily bars")
+
+    monkeypatch.setattr("open_familyoffice.strategies.records", mixed)
+    args = ["evaluate-portfolio", "mix", "--store", str(tmp_path / "store"), "--registry", str(reg)]
+    out = CliRunner().invoke(cli.main, args)
+    assert out.exit_code != 0 and "prices/AAA is read as hourly and as daily bars" in out.output

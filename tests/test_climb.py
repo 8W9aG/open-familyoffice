@@ -243,3 +243,14 @@ def test_a_strategy_alone_earns_the_bill_rate_on_its_idle_cash():
     idle = {"a": lambda _d, _n: {}, "b": lambda _d, _n: {}}
     runs = climb.alone_runs(reg, {**records, RISK_FREE: rates}, ["a"], idle, AT, Settings(FREE))
     assert runs["a"].bills and all(r > 0 for r in runs["a"].returns)
+
+
+def test_the_command_refuses_a_pool_that_reads_one_series_at_two_bars(world, tmp_path,
+                                                                     monkeypatch):  # fmt: skip
+    def mixed(registry, store, held):
+        raise ValueError("prices/AAA is read as hourly and as daily bars")
+
+    monkeypatch.setattr(strategies, "records", mixed)
+    out = CliRunner().invoke(cli.main, ["climb", "main", "--store", str(tmp_path),
+                                        "--risk", "0.01", "--cap", "1e9"])  # fmt: skip
+    assert out.exit_code != 0 and "prices/AAA is read as hourly and as daily bars" in out.output
