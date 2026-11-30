@@ -159,6 +159,19 @@ def pull_filings(ciks: str) -> None:
     volume.commit()
 
 
+@app.function(image=image, volumes={DATA: volume}, timeout=6 * 60 * 60)
+def pull_spinco_prices() -> None:
+    """Keep each spun-off company's Yahoo bars on the Volume, then commit it (#889).
+
+    Run it by hand, after ``sec-edgar/spin-offs`` is on the Volume:
+    ``modal run scripts/modal_app.py::pull_spinco_prices``.
+    """
+    from open_familyoffice.cli import spinco_prices
+
+    spinco_prices.callback(Path(DATA))  # type: ignore[misc]
+    volume.commit()
+
+
 @app.function(image=image, volumes={DATA: volume}, timeout=60 * 60)
 def build_graph(name: str = "macro") -> None:
     """Build a dependency graph from the Volume's series, keep it there, then commit (#427).
