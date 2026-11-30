@@ -27,7 +27,7 @@ from typing import Any
 
 from open_familyoffice import betas, cash, pointintime, quality
 from open_familyoffice.actions import basis, consistent
-from open_familyoffice.align import by_day
+from open_familyoffice.align import by_day, carry
 from open_familyoffice.costs import CostModel
 from open_familyoffice.evaluation import Check, Estimate, Evaluation
 from open_familyoffice.feed import Feed, incremental
@@ -102,7 +102,7 @@ class Market:
 def market(tickers: Mapping[str, Sequence[dict[str, Any]]], end: datetime,
            delays: Mapping[str, timedelta | None] | None = None,
            quotes: Mapping[str, Spread | None] | None = None) -> Market:  # fmt: skip
-    """The tickers' shared closes, dividends and lagged spreads, as known at ``end``.
+    """The tickers' closes, dividends and lagged spreads, as known at ``end``.
 
     Args:
         tickers: Each ticker's stored lines, from its first source.
@@ -114,7 +114,7 @@ def market(tickers: Mapping[str, Sequence[dict[str, Any]]], end: datetime,
         The market.
 
     Raises:
-        ValueError: There is no ticker, or fewer than 2 times when every ticker has a close.
+        ValueError: There is no ticker, or fewer than 2 times when any ticker has a close.
     """
     if not tickers:
         raise ValueError("a run needs at least one ticker")
@@ -129,10 +129,10 @@ def market(tickers: Mapping[str, Sequence[dict[str, Any]]], end: datetime,
         spreads[ticker] = quoted(lagged(monthly(shown)), (quotes or {}).get(ticker), months)
         volumes[ticker] = {datetime.fromisoformat(b.time): b.values["Volume"]
                            for b in shown if "Volume" in b.values}  # fmt: skip
-    closes = by_day(closes)  # daily bars from different markets, by trading date (#846)
-    times = sorted(set.intersection(*(set(c) for c in closes.values())))
+    # Daily bars from different markets, by trading date (#846), on every ticker's times (#854).
+    times, closes = carry(by_day(closes))
     if len(times) < 2:
-        raise ValueError(f"{len(times)} shared time(s): a run needs at least 2")
+        raise ValueError(f"{len(times)} time(s): a run needs at least 2")
     return Market(times, closes, dividends, spreads, volumes)
 
 
@@ -176,6 +176,8 @@ def simulate(m: Market, policy: Policy, model: CostModel, capital: float,
     for start, end in pairwise(m.times):
         acts = horizon is None or due(last, horizon, start)  # else the weights drift
         target, last = (policy(start, dict(weights)), start) if acts else (dict(weights), last)
+        # A ticker with no close at either end isn't listed yet or has stopped: it goes to cash.
+        target = {k: w for k, w in target.items() if {start, end} <= m.closes[k].keys()}
         short = short or any(w < 0 for w in target.values())
         # Trade from the drifted weights to the targets, and charge each fill.
         cost = 0.0
@@ -292,13 +294,15 @@ def inverse_volatility(tickers: Sequence[str], m: Market, window: int) -> Policy
             The targets.
         """
         past = [t for t in m.times if t <= now][-window - 1 :]
-        if len(past) < 3:  # fewer than 2 past returns: no volatility to weigh by yet
+        # Only a ticker with a close at each time of the window has a volatility (#854).
+        ready = [k for k in tickers if all(t in m.closes[k] for t in past)]
+        if len(past) < 3 or not ready:  # fewer than 2 past returns: no volatility yet
             return dict.fromkeys(tickers, 1 / len(tickers))
         sigma = {k: statistics.stdev(_period(m, k, a, b) for a, b in pairwise(past))
-                 for k in tickers}  # fmt: skip
-        if flat := [k for k in tickers if sigma[k] == 0]:
+                 for k in ready}  # fmt: skip
+        if flat := [k for k in ready if sigma[k] == 0]:
             return dict.fromkeys(flat, 1 / len(flat))
-        return {k: 1 / sigma[k] / sum(1 / v for v in sigma.values()) for k in tickers}
+        return {k: 1 / sigma[k] / sum(1 / v for v in sigma.values()) for k in ready}
 
     return policy
 

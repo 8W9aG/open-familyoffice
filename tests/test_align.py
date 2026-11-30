@@ -2,7 +2,7 @@
 
 from datetime import UTC, date, datetime, timedelta
 
-from open_familyoffice.align import DAILY, by_day, daily, trading_date
+from open_familyoffice.align import DAILY, by_day, carry, daily, trading_date
 from open_familyoffice.harness import market
 
 
@@ -32,10 +32,22 @@ def test_three_markets_share_each_date_at_the_latest_stamp():
     coin = {at("2024-01-02T00:00"): 100.0, at("2024-01-03T00:00"): 200.0,
             at("2024-01-04T00:00"): 300.0}  # fmt: skip
     got = by_day({"SPY": spy, "EURUSD": fx, "BTC": coin})
-    both = [at("2024-01-02T05:00"), at("2024-01-03T05:00")]  # SPY's stamps are the latest
-    assert got == {"SPY": dict(zip(both, [1.0, 2.0], strict=True)),
-                   "EURUSD": dict(zip(both, [10.0, 20.0], strict=True)),
-                   "BTC": dict(zip(both, [100.0, 200.0], strict=True))}  # fmt: skip
+    days = [at("2024-01-02T05:00"), at("2024-01-03T05:00"), at("2024-01-04T05:00")]
+    assert got == {"SPY": dict(zip(days, [1.0, 2.0, 3.0], strict=True)),
+                   "EURUSD": dict(zip(days[:2], [10.0, 20.0], strict=True)),
+                   "BTC": dict(zip(days, [100.0, 200.0, 300.0], strict=True))}  # fmt: skip
+    # Each ticker keeps its own dates (#854): EURUSD has no bar for the 4th, and the others do.
+
+
+def test_carry_fills_the_gaps_in_a_span_and_nothing_outside_it():
+    t = [at("2024-01-01T00:00") + i * timedelta(days=1) for i in range(6)]
+    coin = {s: float(i) for i, s in enumerate(t)}  # every day
+    stock = {t[1]: 10.0, t[2]: 11.0, t[4]: 12.0}  # a gap on day 3, listed on day 1, gone day 5
+    times, closes = carry({"COIN": coin, "STOCK": stock})
+    assert times == t
+    assert closes["COIN"] == coin
+    assert closes["STOCK"] == {t[1]: 10.0, t[2]: 11.0, t[3]: 11.0, t[4]: 12.0}
+    assert carry({"A": {}, "B": {t[0]: 1.0}}) == ([t[0]], {"A": {}, "B": {t[0]: 1.0}})
 
 
 def test_two_stamps_on_one_date_keep_the_later():

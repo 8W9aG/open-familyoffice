@@ -79,18 +79,19 @@ def test_market_keeps_the_shared_closes_on_the_end_basis():
          "Stock Splits": 2.0, "Dividends": 0.5})]  # fmt: skip
     b = [_line(1, {"Close": 10.0}), _line(2, {"Close": 11.0})]
     m = market({"A": a, "B": b}, AT)
-    assert m.times == [T0 + timedelta(days=1), T0 + timedelta(days=2)]
-    assert m.closes["A"][m.times[0]] == 51.0  # 102 before the 2-for-1 split
-    assert _period(m, "A", *m.times) == pytest.approx((51.0 + 0.5) / 51.0 - 1)
-    assert _period(m, "B", *m.times) == pytest.approx(0.1)
+    assert m.times == [T0, T0 + timedelta(days=1), T0 + timedelta(days=2)]  # every ticker's
+    assert T0 not in m.closes["B"]  # B isn't listed yet on day 0 (#854)
+    assert m.closes["A"][m.times[1]] == 51.0  # 102 before the 2-for-1 split
+    assert _period(m, "A", *m.times[1:]) == pytest.approx((51.0 + 0.5) / 51.0 - 1)
+    assert _period(m, "B", *m.times[1:]) == pytest.approx(0.1)
     assert m.spreads["A"] == {}  # no high or low, so no estimate
 
 
 @pytest.mark.parametrize(("tickers", "message"), [
     ({}, "a run needs at least one ticker"),
-    ({"A": [_line(0, {"Close": 1.0})]}, "1 shared time(s): a run needs at least 2"),
+    ({"A": [_line(0, {"Close": 1.0})]}, "1 time(s): a run needs at least 2"),
     ({"A": [_line(0, {"Close": 1.0}), _line(1, {"Close": 0.0})]},
-     "1 shared time(s): a run needs at least 2"),
+     "1 time(s): a run needs at least 2"),
 ])  # fmt: skip
 def test_market_refuses_what_it_cant_run(tickers, message):
     with pytest.raises(ValueError, match="^" + re.escape(message) + "$"):
@@ -472,7 +473,7 @@ def test_a_back_filled_series_can_be_evaluated_before_its_pull():
 
 def test_without_a_back_fill_delay_the_same_history_is_invisible_before_its_pull():
     reg, s = _registry(["AAA"])  # dataset "prices": no back-fill delay
-    with pytest.raises(ValueError, match="0 shared time"):
+    with pytest.raises(ValueError, match="0 time"):
         evaluate(reg, {Source("prices", "AAA"): _backfilled(60, seed=1)}, s, _hold, AT,
                  Settings(FREE))  # fmt: skip
 
@@ -505,7 +506,7 @@ def test_the_strategy_sees_each_fred_vintage_from_its_release():
 def test_the_market_reads_back_filled_highs_and_lows_for_its_spreads():
     lines = _backfilled(60, seed=1)
     assert market({"AAA": lines}, AT, {"AAA": timedelta(days=1)}).spreads["AAA"]
-    with pytest.raises(ValueError, match="0 shared time"):
+    with pytest.raises(ValueError, match="0 time"):
         market({"AAA": lines}, AT)  # no delay: unseen until the pull
 
 
@@ -654,3 +655,47 @@ def test_an_evaluation_acts_at_the_strategy_s_horizon():
     daily = evaluate(reg, records, replace(s, horizon="daily"), swing, AT, Settings(FREE))
     monthly = evaluate(reg, records, replace(s, horizon="monthly"), swing, AT, Settings(FREE))
     assert monthly.metrics["turnover"].value < daily.metrics["turnover"].value / 5
+
+
+# Tickers that list late or stop (#854)
+
+
+def _span_market():
+    times = [datetime(2024, 1, 1, tzinfo=UTC) + timedelta(days=d) for d in range(6)]
+    early = {t: 100.0 + i for i, t in enumerate(times[:4])}  # stops after day 3
+    late = {t: 50.0 + i for i, t in enumerate(times) if i >= 2}  # lists on day 2
+    return Market(times, {"EARLY": early, "LATE": late}, {"EARLY": {}, "LATE": {}},
+                  {"EARLY": {}, "LATE": {}})  # fmt: skip
+
+
+def test_a_ticker_is_held_only_while_it_has_closes():
+    m = _span_market()
+    run = simulate(m, lambda _n, _d: {"EARLY": 0.5, "LATE": 0.5}, FREE, CAPITAL)
+    held = [set(h) for h in run.held]
+    assert held[0] == held[1] == {"EARLY"}  # LATE isn't listed before day 2
+    assert held[2] == {"EARLY", "LATE"}
+    assert held[3] == held[4] == {"LATE"}  # EARLY stopped after day 3: sold at its last close
+    sold = [t for t in run.trades if t.asset == "EARLY" and t.quantity < 0]
+    assert sold and sold[-1].day == m.times[3].date() and sold[-1].price == 103.0
+
+
+def test_inverse_volatility_weighs_only_the_tickers_with_a_full_window():
+    m = _span_market()
+    weights = inverse_volatility(["EARLY", "LATE"], m, 2)(m.times[3], {})
+    assert set(weights) == {"EARLY"} and weights["EARLY"] == pytest.approx(1.0)
+    both = inverse_volatility(["EARLY", "LATE"], m, 1)(m.times[3], {})
+    assert set(both) == {"EARLY", "LATE"}
+    gone = inverse_volatility(["EARLY", "LATE"], m, 5)(m.times[5], {})
+    assert gone == {"EARLY": 0.5, "LATE": 0.5}  # no ticker has the whole window: equal
+
+
+def test_a_ticker_with_only_two_closes_is_held_between_them():
+    times = [datetime(2024, 1, 1, tzinfo=UTC) + timedelta(days=d) for d in range(2)]
+    m = Market(times, {"A": {times[0]: 10.0, times[1]: 11.0}}, {"A": {}}, {"A": {}})
+    run = simulate(m, lambda _n, _d: {"A": 1.0}, FREE, CAPITAL)
+    assert run.held == ({"A": 1.0},) and run.returns[0] == pytest.approx(0.1)
+
+
+def test_a_zero_weight_is_not_a_short():
+    m = _span_market()
+    assert not simulate(m, lambda _n, _d: {"EARLY": 0.0}, FREE, CAPITAL).short
