@@ -4,6 +4,7 @@ import math
 import random
 import re
 import statistics
+from dataclasses import replace
 from datetime import UTC, datetime, timedelta
 
 import pytest
@@ -47,9 +48,17 @@ def test_leverage_reads_the_held_weights():
     assert out["max net exposure"] == Estimate(1.0)
 
 
+def _uncapped(m):
+    """The market with no volumes, so the harness caps no fill (#383).
+
+    A test can then build a position larger than the market could take, to measure it.
+    """
+    return replace(m, volumes={})
+
+
 def test_liquidity_compares_each_position_with_the_volume_known_then():
     m = _market({"A": [100.0, 200.0, 200.0]}, {"A": [40.0, 10.0, 10.0]})
-    run = simulate(m, lambda _n, _w: {"A": 1.0}, FREE, 1000.0)
+    run = simulate(_uncapped(m), lambda _n, _w: {"A": 1.0}, FREE, 1000.0)
     # Day 1: 10 shares against 40. Day 2: wealth 2,000 buys 10 shares, against (40 + 10)/2.
     out = liquidity(run, m, 1000.0)
     assert out["max share of daily volume"] == Estimate(pytest.approx(0.4))
@@ -58,12 +67,15 @@ def test_liquidity_compares_each_position_with_the_volume_known_then():
 
 def test_liquidity_skips_tickers_with_no_volume_and_counts_zero_volume_as_infinite():
     m = _market({"A": [100.0, 100.0, 100.0]})
-    assert liquidity(simulate(m, lambda _n, _w: {"A": 1.0}, FREE, 1000.0), m, 1000.0) == {}
+    out = liquidity(simulate(m, lambda _n, _w: {"A": 1.0}, FREE, 1000.0), m, 1000.0)
+    assert out == {"max fill share of bar volume": Estimate(0.0),
+                   "fills capped by volume": Estimate(0.0),
+                   "fills with no volume": Estimate(1.0)}  # fmt: skip
     dry = _market({"A": [100.0, 100.0, 100.0]}, {"A": [0.0, 0.0, 0.0]})
     out = liquidity(simulate(dry, lambda _n, _w: {"A": 1.0}, FREE, 1000.0), dry, 1000.0)
     assert math.isinf(out["days to exit"].value)
     cash = liquidity(simulate(dry, lambda _n, _w: {"A": 0.0}, FREE, 1000.0), dry, 1000.0)
-    assert cash == {}
+    assert "days to exit" not in cash and cash["fills with no volume"] == Estimate(0.0)
 
 
 def test_liquidity_averages_only_the_last_twenty_days():
@@ -165,7 +177,7 @@ def test_a_back_filled_stress_series_is_read_through_its_delay():
 
 def test_a_ticker_with_no_volume_doesnt_hide_the_next_one():
     m = _market({"A": [100.0, 100.0, 100.0], "B": [10.0, 10.0, 10.0]}, {"B": [50.0, 50.0, 50.0]})
-    run = simulate(m, lambda _n, _w: {"A": 0.5, "B": 0.5}, FREE, 1000.0)
+    run = simulate(_uncapped(m), lambda _n, _w: {"A": 0.5, "B": 0.5}, FREE, 1000.0)
     assert liquidity(run, m, 1000.0)["max share of daily volume"].value == pytest.approx(1.0)
 
 
@@ -288,3 +300,43 @@ def test_market_conditions_skip_the_periods_before_a_factor_starts():
     out = market_conditions(run, m, {factor: earlier}, at, [factor])
     shares = [v.value for k, v in out.items() if k.startswith("mixture") and k.endswith("share")]
     assert sum(shares) == pytest.approx(1.0)
+
+
+# The harness's cap on each fill (#383)
+
+
+def test_a_fill_under_the_cap_is_whole_and_its_share_is_recorded():
+    m = _market({"A": [100.0, 100.0, 100.0]}, {"A": [1000.0, 1000.0, 1000.0]})
+    run = simulate(m, lambda _n, _w: {"A": 1.0}, FREE, 1000.0)  # 10 shares of 1,000
+    assert run.held[0] == {"A": 1.0} and run.capped == 0 and run.unvolumed == 0
+    assert run.max_fill_share == pytest.approx(0.01)
+
+
+def test_a_fill_over_the_cap_is_cut_and_the_rest_waits_for_the_next_rebalance():
+    m = _market({"A": [100.0] * 4}, {"A": [50.0, 50.0, 50.0, 50.0]})
+    run = simulate(m, lambda _n, _w: {"A": 1.0}, FREE, 1000.0)
+    # 10 shares wanted, 5 allowed (10% of 50): half the weight, then the other half next day.
+    assert [h["A"] for h in run.held] == [pytest.approx(0.5), pytest.approx(1.0),
+                                          pytest.approx(1.0)]  # fmt: skip
+    assert run.capped == 1 and run.max_fill_share == pytest.approx(0.2)
+    assert [t.quantity for t in run.trades] == [pytest.approx(5.0), pytest.approx(5.0)]
+    thin = _market({"A": [100.0] * 4}, {"A": [20.0] * 4})  # 2 shares a day: every fill capped
+    slow = simulate(thin, lambda _n, _w: {"A": 1.0}, FREE, 1000.0)
+    assert slow.capped == 3 and slow.held[-1]["A"] == pytest.approx(0.6)
+
+
+def test_a_sell_out_is_capped_too_and_a_delisting_exit_is_not():
+    m = _market({"A": [100.0] * 4}, {"A": [1000.0, 50.0, 50.0, 50.0]})
+    run = simulate(m, lambda n, _w: {"A": 1.0} if n == m.times[0] else {}, FREE, 1000.0)
+    assert [h.get("A", 0.0) for h in run.held] == [pytest.approx(1.0), pytest.approx(0.5),
+                                                   pytest.approx(0.0)]  # fmt: skip
+    gone = _market({"A": [100.0] * 3, "B": [10.0] * 3}, {"A": [1000.0, 1.0, 1.0]})
+    del gone.closes["A"][gone.times[2]]  # A stops trading after its second day
+    out = simulate(gone, lambda n, _w: {"A": 1.0} if n == gone.times[0] else {}, FREE, 1000.0)
+    assert out.held[-1] == {} and out.capped == 0  # A has no close at the end: it leaves in full
+
+
+def test_a_bar_with_no_volume_is_not_capped_and_is_counted():
+    m = _market({"A": [100.0] * 3}, {"A": [0.0, 0.0, 0.0]})
+    run = simulate(m, lambda _n, _w: {"A": 1.0}, FREE, 1000.0)
+    assert run.held[0] == {"A": 1.0} and run.unvolumed == 1 and run.max_fill_share == 0.0

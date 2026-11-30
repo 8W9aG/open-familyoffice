@@ -75,8 +75,13 @@ def liquidity(run: Run, m: Market, capital: float) -> dict[str, Estimate]:
 
     Returns:
         The largest share of the average volume, and the most days to exit at
-        :data:`PARTICIPATION`. Empty when no held ticker has volumes.
+        :data:`PARTICIPATION`, when a held ticker has volumes. Then the harness's fills
+        against their bars' volume (#383): the largest share, the fills it capped at
+        :data:`PARTICIPATION`, and the fills at a bar with no volume, which it couldn't cap.
     """
+    fills = {"max fill share of bar volume": Estimate(run.max_fill_share),
+             "fills capped by volume": Estimate(float(run.capped)),
+             "fills with no volume": Estimate(float(run.unvolumed))}  # fmt: skip
     wealth, shares = capital, []
     for i, held in enumerate(run.held):
         start = m.times[i]
@@ -89,10 +94,10 @@ def liquidity(run: Run, m: Market, capital: float) -> dict[str, Estimate]:
             shares.append(size / average if average > 0 else math.inf)
         wealth *= 1 + run.returns[i]
     if not shares:
-        return {}
+        return fills
     worst = max(shares)
     return {"max share of daily volume": Estimate(worst),
-            "days to exit": Estimate(worst / PARTICIPATION)}  # fmt: skip
+            "days to exit": Estimate(worst / PARTICIPATION)} | fills  # fmt: skip
 
 
 def _co_movement(run: Run, m: Market, periods: list[int]) -> float | None:
