@@ -4,6 +4,10 @@ authors:
 - name: Will Sackfield
 - name: Open Family Office
 date-released: '2026-11-29'
-version: preprint
+version: '1.0'
 url: https://open-familyoffice.com/research/sortino-inference/index.html
 repository-code: https://github.com/8W9aG/open-familyoffice
+identifiers:
+- type: other
+  value: sha256:74a50119ffc06f07e36916150cd666e164a89386442641db28b113ab5a03b583
+  description: SHA-256 of the published text above its addenda, and of its results files
