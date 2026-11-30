@@ -17,6 +17,7 @@ from typing import Any
 
 from labinacan.site import build
 
+from open_familyoffice import autoeval
 from open_familyoffice import backtests as recorded
 from open_familyoffice.climb import Climb, Climbs
 from open_familyoffice.costs import VENUES
@@ -150,7 +151,8 @@ def _tearsheet(kind: str, unit: Any, store: Path | None, folder: Path) -> dict[s
         folder: The folder of the strategies' recorded backtests.
 
     Returns:
-        ``record``, ``backtest``, ``paper``, ``read_at`` and ``recorded`` for the template:
+        ``record``, ``backtest``, ``paper``, ``read_at``, ``recorded`` and ``failure`` for the
+        template:
         each None when missing. ``read_at`` is when the store was copied from the Volume,
         from its :data:`STORE_READ_AT` file. ``recorded`` is a strategy's backtest in the
         repo (#874), which shows with no store too.
@@ -160,13 +162,36 @@ def _tearsheet(kind: str, unit: Any, store: Path | None, folder: Path) -> dict[s
     kept = recorded.load(unit, folder) if kind == "strategies" else None
     if store is None:
         return {"record": None, "backtest": None, "paper": None, "read_at": None,
-                "recorded": kept}  # fmt: skip
+                "recorded": kept, "failure": None}  # fmt: skip
     s = Store(store)
     records = s.evaluations(kind, unit.id)
     record = records[-1] if records else None
     return {"record": record, "backtest": backtest(record), "read_at": _read_at(store),
             "paper": paper(s.ledger(kind, unit.id), VENUES[PAPER_VENUE]),
-            "recorded": kept}  # fmt: skip
+            "recorded": kept, "failure": _failure(kind, unit, store, record)}  # fmt: skip
+
+
+def _failure(kind: str, unit: Any, store: Path, record: Any) -> dict[str, Any] | None:
+    """A strategy's latest failed automatic evaluation, if it is newer than its evaluation (#894).
+
+    Args:
+        kind: The unit's kind.
+        unit: The unit.
+        store: The store folder.
+        record: The unit's latest evaluation, or None.
+
+    Returns:
+        The failure's ``at`` and ``reason``, and ``changed``: True when the strategy has
+        changed since, so it will be tried again. None when there is no newer failure.
+    """
+    if kind != "strategies":
+        return None
+    found = autoeval.Evaluations(store).failures(unit.id)
+    if not found or (record is not None and record.at >= found[-1]["at"]):
+        return None
+    last = found[-1]
+    return {"at": last["at"], "reason": last["reason"],
+            "changed": last["fingerprint"] != recorded.fingerprint(unit)}  # fmt: skip
 
 
 @dataclass(frozen=True)

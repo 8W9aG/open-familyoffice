@@ -21,10 +21,11 @@ from datetime import UTC, datetime
 from pathlib import Path, PurePosixPath
 from typing import Any, Protocol
 
+from open_familyoffice.autoeval import FAILURES
 from open_familyoffice.site import STORE_READ_AT
 from open_familyoffice.store import EVALUATIONS, GRAPHS, LEDGERS, VOLUME
 
-FOLDERS = (EVALUATIONS, LEDGERS, GRAPHS)  # what the site build reads from the store
+FOLDERS = (EVALUATIONS, LEDGERS, GRAPHS, FAILURES)  # what the site build reads from the store
 FILE = 1  # modal.volume.FileEntryType.FILE
 
 
