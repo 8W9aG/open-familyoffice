@@ -75,10 +75,7 @@ def market(ticker: str, read: Get) -> dict[str, Any] | None:
         read: Reads a URL as JSON.
 
     Returns:
-        The record, or None when neither tier has it.
-
-    Raises:
-        HTTPError: Kalshi answered with an error other than 404.
+        The record, or None when neither tier has it. Any error but a 404 is raised again.
     """
     for prefix in reversed(TIERS):
         try:
