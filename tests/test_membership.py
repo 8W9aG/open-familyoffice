@@ -181,3 +181,8 @@ def test_the_api_is_asked_with_a_generic_client_name(monkeypatch):
     monkeypatch.setattr(membership.urllib.request, "urlopen", urlopen)
     monkeypatch.setattr(membership.time, "sleep", lambda _s: None)
     assert membership.revisions("S&P 100") == [] and seen == ["open-familyoffice"]
+
+
+def test_an_empty_row_in_the_table_is_skipped():
+    page = _table(NAMES).replace("! Name\n", "! Name\n|-\n", 1)  # a row with no cells
+    assert membership.members(page) == frozenset(NAMES)
