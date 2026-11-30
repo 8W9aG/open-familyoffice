@@ -153,3 +153,4 @@ _.football_data  # unused function (open_familyoffice/cli.py): click runs it (#7
 _.pull_matches  # unused function (scripts/modal_app.py): Modal runs it (#726)
 _.evaluate_strategy  # unused function (scripts/modal_app.py): Modal runs it (#820)
 _.evaluate_new  # unused function (scripts/modal_app.py): Modal runs it on its schedule (#876)
+_.split_hourly_bars  # unused function (scripts/modal_app.py): the maintainer runs it (#891)

@@ -85,6 +85,29 @@ def evaluate_new() -> None:
 
 
 @app.function(image=image, volumes={DATA: volume}, timeout=30 * 60)
+def split_hourly_bars(apply: bool = False) -> None:
+    """Move the hourly bars that the tick wrote into daily series before #840 (#891).
+
+    Run it by hand, first as a dry run, then with ``--apply``:
+    ``modal run scripts/modal_app.py::split_hourly_bars`` prints what each series holds, and
+    ``modal run scripts/modal_app.py::split_hourly_bars --apply`` moves the lines.
+    It commits the Volume only when it applies.
+
+    Args:
+        apply: Whether to move the lines, or only count them.
+    """
+    import json
+
+    from open_familyoffice import units
+    from open_familyoffice.migrations import split_hourly
+    from open_familyoffice.store import Store
+
+    print(json.dumps(split_hourly(Store(Path(DATA)), units.load(), apply), sort_keys=True))
+    if apply:
+        volume.commit()
+
+
+@app.function(image=image, volumes={DATA: volume}, timeout=30 * 60)
 def import_optionsdx() -> None:
     """Record the optionsDX files waiting in the Volume's inbox, then commit (#240).
 
