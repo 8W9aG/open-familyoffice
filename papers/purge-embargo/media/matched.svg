@@ -1,0 +1,141 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 410" width="760" height="410" role="img">
+<title>Dot charts, one for each of four splits. For state half-lives of 21, 252 and 1008 days, the leak of the mean fold score over one forward score, and over the forward part scored in blocks as long as the split&#x27;s test folds, with 95% intervals.</title>
+<style>:root{--surface:#fcfcfb;--ink:#0b0b0b;--ink2:#52514e;--muted:#6b6a66;--neutral:#8a8985;--wash:#d9d8d2;--grid:#e8e7e2;--axis:#bdbcb5;--c1:#2a78d6;--c2:#eb6834;--c3:#1baf7a}@media (prefers-color-scheme: dark){:root{--surface:#1a1a19;--ink:#f0efec;--ink2:#c3c2b7;--muted:#a3a299;--neutral:#8f8e86;--wash:#3f3f3b;--grid:#2c2c2a;--axis:#55554f;--c1:#3987e5;--c2:#d95926;--c3:#199e70}}
+.bg{fill:var(--surface)}
+text{font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;fill:var(--ink2);font-size:12px}
+.title{fill:var(--ink);font-size:17px;font-weight:600}
+.sub{font-size:13px}
+.head{fill:var(--ink);font-size:13px;font-weight:600}
+.ink{fill:var(--ink)}
+.small{fill:var(--muted);font-size:11px}
+.grid{stroke:var(--grid);stroke-width:1}
+.axis{stroke:var(--axis);stroke-width:1}
+.dip{stroke:var(--neutral);stroke-width:1}
+.curve{fill:none;stroke:var(--ink);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.line{fill:none;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.range{stroke-width:2;stroke-linecap:round}
+.ring{stroke:var(--surface);stroke-width:2}
+.open{fill:var(--surface);stroke-width:2}
+.soft{opacity:.25}
+.ridge path{vector-effect:non-scaling-stroke}
+@media (prefers-reduced-motion: reduce){*{animation:none!important}}
+.bg2{fill:var(--surface)}
+.mesh{fill:none;stroke:var(--surface);stroke-width:.7;stroke-opacity:.8}
+.contour{stroke:var(--ink);stroke-width:2;stroke-linecap:round}
+.dipfloor{stroke:var(--ink);stroke-width:1.4;stroke-opacity:.75}
+.fc1{fill:var(--c1)}.fc2{fill:var(--c2)}.fc3{fill:var(--c3)}
+.fneutral{fill:var(--neutral)}.fwash{fill:var(--wash)}
+.sc1{stroke:var(--c1)}.sc2{stroke:var(--c2)}.sc3{stroke:var(--c3)}
+.sneutral{stroke:var(--neutral)}.swash{stroke:var(--wash)}
+</style>
+<rect class="bg" width="760" height="410" rx="10"/>
+<text x="20.0" y="30.0" class="title">Most of the leak, up to 0.17, is the short test folds&#x27; own bias</text>
+<text x="20.0" y="50.0" class="sub">Mean leak over 200 paths with no signal, quarterly labels and a 252-day feature</text>
+<text x="20.0" y="68.0" class="sub">window, by the state series&#x27; half-life: raw, and against matched forward blocks</text>
+<path class="grid" d="M60.0 322.0L215.5 322.0"/>
+<text x="53.0" y="326.0" class="small" text-anchor="end">−0.05</text>
+<path class="grid" d="M60.0 282.0L215.5 282.0"/>
+<text x="53.0" y="286.0" class="small" text-anchor="end">0.00</text>
+<path class="grid" d="M60.0 242.0L215.5 242.0"/>
+<text x="53.0" y="246.0" class="small" text-anchor="end">0.05</text>
+<path class="grid" d="M60.0 202.0L215.5 202.0"/>
+<text x="53.0" y="206.0" class="small" text-anchor="end">0.10</text>
+<path class="grid" d="M60.0 162.0L215.5 162.0"/>
+<text x="53.0" y="166.0" class="small" text-anchor="end">0.15</text>
+<path class="grid" d="M60.0 122.0L215.5 122.0"/>
+<text x="53.0" y="126.0" class="small" text-anchor="end">0.20</text>
+<path class="dip" d="M60.0 282.0L215.5 282.0"/>
+<text x="60.0" y="114.0" class="head">walk-forward</text>
+<text x="137.8" y="353.0" class="small" text-anchor="middle">state half-life, days</text>
+<text x="85.9" y="337.0" class="small" text-anchor="middle">21</text>
+<path class="line sc2" d="M79.7 201.3L79.7 159.8"/>
+<circle class="fc2" cx="79.7" cy="180.6" r="3.5"/>
+<path class="line sc1" d="M92.1 266.1L92.1 224.3"/>
+<circle class="fc1" cx="92.1" cy="245.2" r="3.5"/>
+<text x="137.8" y="337.0" class="small" text-anchor="middle">252</text>
+<path class="line sc2" d="M131.5 183.9L131.5 134.5"/>
+<circle class="fc2" cx="131.5" cy="159.2" r="3.5"/>
+<path class="line sc1" d="M144.0 263.5L144.0 220.5"/>
+<circle class="fc1" cx="144.0" cy="242.0" r="3.5"/>
+<text x="189.6" y="337.0" class="small" text-anchor="middle">1008</text>
+<path class="line sc2" d="M183.4 171.5L183.4 123.0"/>
+<circle class="fc2" cx="183.4" cy="147.3" r="3.5"/>
+<path class="line sc1" d="M195.8 268.6L195.8 226.2"/>
+<circle class="fc1" cx="195.8" cy="247.4" r="3.5"/>
+<path class="grid" d="M233.5 322.0L389.0 322.0"/>
+<path class="grid" d="M233.5 282.0L389.0 282.0"/>
+<path class="grid" d="M233.5 242.0L389.0 242.0"/>
+<path class="grid" d="M233.5 202.0L389.0 202.0"/>
+<path class="grid" d="M233.5 162.0L389.0 162.0"/>
+<path class="grid" d="M233.5 122.0L389.0 122.0"/>
+<path class="dip" d="M233.5 282.0L389.0 282.0"/>
+<text x="233.5" y="114.0" class="head">five-fold</text>
+<text x="311.2" y="353.0" class="small" text-anchor="middle">state half-life, days</text>
+<text x="259.4" y="337.0" class="small" text-anchor="middle">21</text>
+<path class="line sc2" d="M253.2 237.2L253.2 198.1"/>
+<circle class="fc2" cx="253.2" cy="217.6" r="3.5"/>
+<path class="line sc1" d="M265.6 283.9L265.6 246.9"/>
+<circle class="fc1" cx="265.6" cy="265.4" r="3.5"/>
+<text x="311.2" y="337.0" class="small" text-anchor="middle">252</text>
+<path class="line sc2" d="M305.0 247.7L305.0 199.2"/>
+<circle class="fc2" cx="305.0" cy="223.4" r="3.5"/>
+<path class="line sc1" d="M317.5 307.8L317.5 266.4"/>
+<circle class="fc1" cx="317.5" cy="287.1" r="3.5"/>
+<text x="363.1" y="337.0" class="small" text-anchor="middle">1008</text>
+<path class="line sc2" d="M356.9 211.1L356.9 165.5"/>
+<circle class="fc2" cx="356.9" cy="188.3" r="3.5"/>
+<path class="line sc1" d="M369.3 280.2L369.3 239.8"/>
+<circle class="fc1" cx="369.3" cy="260.0" r="3.5"/>
+<path class="grid" d="M407.0 322.0L562.5 322.0"/>
+<path class="grid" d="M407.0 282.0L562.5 282.0"/>
+<path class="grid" d="M407.0 242.0L562.5 242.0"/>
+<path class="grid" d="M407.0 202.0L562.5 202.0"/>
+<path class="grid" d="M407.0 162.0L562.5 162.0"/>
+<path class="grid" d="M407.0 122.0L562.5 122.0"/>
+<path class="dip" d="M407.0 282.0L562.5 282.0"/>
+<text x="407.0" y="114.0" class="head">CPCV</text>
+<text x="484.8" y="353.0" class="small" text-anchor="middle">state half-life, days</text>
+<text x="432.9" y="337.0" class="small" text-anchor="middle">21</text>
+<path class="line sc2" d="M426.7 261.7L426.7 226.4"/>
+<circle class="fc2" cx="426.7" cy="244.0" r="3.5"/>
+<path class="line sc1" d="M439.1 287.8L439.1 254.2"/>
+<circle class="fc1" cx="439.1" cy="271.0" r="3.5"/>
+<text x="484.8" y="337.0" class="small" text-anchor="middle">252</text>
+<path class="line sc2" d="M478.5 272.4L478.5 229.8"/>
+<circle class="fc2" cx="478.5" cy="251.1" r="3.5"/>
+<path class="line sc1" d="M491.0 303.6L491.0 264.8"/>
+<circle class="fc1" cx="491.0" cy="284.2" r="3.5"/>
+<text x="536.6" y="337.0" class="small" text-anchor="middle">1008</text>
+<path class="line sc2" d="M530.4 250.4L530.4 209.4"/>
+<circle class="fc2" cx="530.4" cy="229.9" r="3.5"/>
+<path class="line sc1" d="M542.8 289.4L542.8 251.8"/>
+<circle class="fc1" cx="542.8" cy="270.6" r="3.5"/>
+<path class="grid" d="M580.5 322.0L736.0 322.0"/>
+<path class="grid" d="M580.5 282.0L736.0 282.0"/>
+<path class="grid" d="M580.5 242.0L736.0 242.0"/>
+<path class="grid" d="M580.5 202.0L736.0 202.0"/>
+<path class="grid" d="M580.5 162.0L736.0 162.0"/>
+<path class="grid" d="M580.5 122.0L736.0 122.0"/>
+<path class="dip" d="M580.5 282.0L736.0 282.0"/>
+<text x="580.5" y="114.0" class="head">two-fold</text>
+<text x="658.2" y="353.0" class="small" text-anchor="middle">state half-life, days</text>
+<text x="606.4" y="337.0" class="small" text-anchor="middle">21</text>
+<path class="line sc2" d="M600.2 274.2L600.2 235.7"/>
+<circle class="fc2" cx="600.2" cy="255.0" r="3.5"/>
+<path class="line sc1" d="M612.6 286.8L612.6 248.2"/>
+<circle class="fc1" cx="612.6" cy="267.5" r="3.5"/>
+<text x="658.2" y="337.0" class="small" text-anchor="middle">252</text>
+<path class="line sc2" d="M652.0 287.4L652.0 239.0"/>
+<circle class="fc2" cx="652.0" cy="263.2" r="3.5"/>
+<path class="line sc1" d="M664.5 302.5L664.5 255.3"/>
+<circle class="fc1" cx="664.5" cy="278.9" r="3.5"/>
+<text x="710.1" y="337.0" class="small" text-anchor="middle">1008</text>
+<path class="line sc2" d="M703.9 255.3L703.9 210.2"/>
+<circle class="fc2" cx="703.9" cy="232.8" r="3.5"/>
+<path class="line sc1" d="M716.3 283.4L716.3 238.1"/>
+<circle class="fc1" cx="716.3" cy="260.7" r="3.5"/>
+<circle class="fc2" cx="25.0" cy="376.0" r="5"/>
+<text x="35.0" y="380.0">raw: fold mean less one forward score</text>
+<circle class="fc1" cx="295.2" cy="376.0" r="5"/>
+<text x="305.2" y="380.0">matched: forward scored in blocks of the folds&#x27; length</text>
+</svg>

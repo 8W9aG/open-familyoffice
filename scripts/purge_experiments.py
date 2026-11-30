@@ -389,7 +389,11 @@ def main() -> None:
     OUT.parent.mkdir(parents=True, exist_ok=True)
     with ProcessPoolExecutor(max_workers=8) as pool:
         lines = list(pool.map(run, todo))
-    OUT.write_text("".join(json.dumps(line) + "\n" for line in lines))
+    # The follow-up's lines (scripts/purge_followup.py, #738) stay at the end.
+    kept = [] if not OUT.is_file() else [
+        line for line in map(json.loads, OUT.read_text().splitlines())
+        if line["experiment"] not in ("leak", "folds")]  # fmt: skip
+    OUT.write_text("".join(json.dumps(line) + "\n" for line in lines + kept))
 
 
 if __name__ == "__main__":

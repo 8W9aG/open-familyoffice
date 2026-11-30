@@ -220,3 +220,47 @@ def folds(lines: list[dict]) -> str:
     fig.legend(panel.top + panel.height + 58, [(f"f{c}", n) for _, c, n in LEARNERS])
     fig.bottom += 40
     return fig.render()
+
+
+def matched(lines: list[dict]) -> str:
+    """Figure 4: each split's leak, raw and with the forward part scored in matched blocks.
+
+    Args:
+        lines: The paper's results.
+
+    Returns:
+        The SVG.
+    """
+    rows = [c for c in lines if c["experiment"] == "split" and c["horizon"] == "quarterly"
+            and c["longest"] == 252]  # fmt: skip
+    rows.sort(key=lambda c: c["state_life"])
+    names = (("walk", "walk-forward"), ("kfold5", "five-fold"), ("cpcv", "CPCV"),
+             ("kfold2", "two-fold"))  # fmt: skip
+    top = max(c[k]["leak"] for c in rows for k, _ in names)
+    fig = Figure(
+        [f"Most of the leak, up to {top:.2f}, is the short test folds' own bias"],
+        ["Mean leak over 200 paths with no signal, quarterly labels and a 252-day feature",
+         "window, by the state series' half-life: raw, and against matched forward blocks"],
+        "Dot charts, one for each of four splits. For state half-lives of 21, 252 and 1008 "
+        "days, the leak of the mean fold score over one forward score, and over the forward "
+        "part scored in blocks as long as the split's test folds, with 95% intervals.",
+    )  # fmt: skip
+    lives = [c["state_life"] for c in rows]
+    panels = columns(fig, 4, 60, fig.body_top + 30, 200, (-0.5, len(lives) - 0.5), (-0.05, 0.2))
+    for i, (panel, (key, name)) in enumerate(zip(panels, names, strict=True)):
+        panel.grid_y([-0.05, 0, 0.05, 0.1, 0.15, 0.2], 2, labels=i == 0)
+        panel.horizontal(0.0, "dip")
+        panel.head(name)
+        panel.x_title("state half-life, days")
+        for x, cell in enumerate(rows):
+            fig.text(panel.x(x), panel.top + panel.height + 15, str(cell["state_life"]), "small",
+                     "middle")  # fmt: skip
+            _interval(panel, x - 0.12, cell[key]["leak_ci"], "line sc2")
+            fig.dot(panel.x(x - 0.12), panel.y(cell[key]["leak"]), 3.5, "fc2")
+            _interval(panel, x + 0.12, cell[key]["matched_ci"], "line sc1")
+            fig.dot(panel.x(x + 0.12), panel.y(cell[key]["matched"]), 3.5, "fc1")
+    fig.legend(panels[0].top + panels[0].height + 58,
+               [("fc2", "raw: fold mean less one forward score"),
+                ("fc1", "matched: forward scored in blocks of the folds' length")])  # fmt: skip
+    fig.bottom += 40
+    return fig.render()
