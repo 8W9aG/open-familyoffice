@@ -818,3 +818,13 @@ def test_a_ticker_s_quoted_spread_reaches_the_evaluation_s_costs():
     reg = replace(reg, tickers={"AAA": quoted})
     wide = evaluate(reg, records, s, _hold, AT, Settings(FREE))
     assert wide.metrics["costs"].value > plain.metrics["costs"].value
+
+
+def test_gaps_in_the_data_are_counted_for_a_daily_strategy_only():
+    reg, s = _registry(["AAA"])
+    holed = [line for i, line in enumerate(_walk(60, seed=2)) if not 20 <= i < 35]
+    records = {Source("prices", "AAA"): holed}
+    daily = evaluate(reg, records, s, _hold, AT, Settings(FREE))
+    weekly = evaluate(reg, records, replace(s, horizon="weekly"), _hold, AT, Settings(FREE))
+    reason = {e.checks[-1].reason for e in (daily, weekly) if e.checks[-1].name == "data quality"}
+    assert len(reason) == 2  # the daily one names the gap, the weekly one doesn't count it

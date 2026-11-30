@@ -340,3 +340,9 @@ def test_a_bar_with_no_volume_is_not_capped_and_is_counted():
     m = _market({"A": [100.0] * 3}, {"A": [0.0, 0.0, 0.0]})
     run = simulate(m, lambda _n, _w: {"A": 1.0}, FREE, 1000.0)
     assert run.held[0] == {"A": 1.0} and run.unvolumed == 1 and run.max_fill_share == 0.0
+
+
+def test_each_fill_at_a_bar_with_no_volume_is_counted():
+    m = _market({"A": [100.0] * 4}, {"A": [0.0] * 4})
+    flip = simulate(m, lambda n, _w: {"A": 1.0 if n.day % 2 else 0.5}, FREE, 1000.0)
+    assert flip.unvolumed == 3  # one fill on each of the three days, none capped

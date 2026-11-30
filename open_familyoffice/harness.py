@@ -21,16 +21,17 @@ import operator
 import statistics
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field, replace
-from datetime import datetime, timedelta
+from datetime import date, datetime, timedelta
 from itertools import pairwise
 from typing import Any
 
-from open_familyoffice import betas, cash, edges, pointintime, quality
+from open_familyoffice import betas, cash, dividend_tax, edges, paydates, pointintime, quality
 from open_familyoffice.actions import basis, consistent
 from open_familyoffice.align import by_day, carry
 from open_familyoffice.benchmarks import Policy, _period, buy_and_hold, one_over_n
 from open_familyoffice.benchmarks import inverse_volatility as inverse_volatility
 from open_familyoffice.costs import CostModel
+from open_familyoffice.dividend_tax import Dividend
 from open_familyoffice.evaluation import Check, Estimate, Evaluation
 from open_familyoffice.feed import Feed, incremental
 from open_familyoffice.fetchers import BACKFILL
@@ -43,7 +44,7 @@ from open_familyoffice.schedule import due
 from open_familyoffice.spreads import lagged, monthly
 from open_familyoffice.strategies import Data, Targets, checked
 from open_familyoffice.stress import PARTICIPATION, report
-from open_familyoffice.tax import net_dividends, total_tax
+from open_familyoffice.tax import net_dividends
 from open_familyoffice.units import Registry, Source, Strategy
 from open_familyoffice.verdict import Case, judge
 
@@ -69,6 +70,7 @@ class Run:
         max_fill_share: The largest fill's share of its bar's volume (#383).
         capped: The fills cut to :data:`stress.PARTICIPATION` of their bar's volume.
         unvolumed: The fills at a bar with no volume, which no cap could limit.
+        dividends: The dividends received on long positions, each at its pay day (#432).
     """
 
     times: tuple[str, ...]
@@ -83,6 +85,7 @@ class Run:
     max_fill_share: float = 0.0
     capped: int = 0
     unvolumed: int = 0
+    dividends: tuple[Dividend, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -96,6 +99,8 @@ class Market:
         spreads: Each ticker's estimated proportional spread, by month ("YYYY-MM").
         volumes: Each ticker's traded volume at each time it has one (#219).
         cash: The bill return of each period with a known rate, by its end (#461).
+        pay_lags: Each ticker's days from ex-date to pay date, by ex-date, where known (#432).
+        currencies: Each ticker's currency, for the US tax withheld on its dividends.
     """
 
     times: list[datetime]
@@ -104,6 +109,8 @@ class Market:
     spreads: dict[str, dict[str, float]]
     volumes: dict[str, dict[datetime, float]] = field(default_factory=dict)
     cash: dict[datetime, float] = field(default_factory=dict)
+    pay_lags: dict[str, dict[date, float]] = field(default_factory=dict)
+    currencies: dict[str, str] = field(default_factory=dict)
 
 
 def market(tickers: Mapping[str, Sequence[dict[str, Any]]], end: datetime,
@@ -184,6 +191,8 @@ def simulate(m: Market, policy: Policy, model: CostModel, capital: float,  # lon
     returns, trades, turnovers, held, bills = [], [], [], [], []
     costs, short, financed, last = 0.0, False, 0.0, None
     worst, capped, unvolumed = 0.0, 0, 0  # the fills against their bars' volume (#383)
+    owed: list[paydates.Receivable] = []  # dividends gone ex and not yet paid (#432)
+    received: list[Dividend] = []
     for start, end in pairwise(m.times):
         acts = horizon is None or due(last, horizon, start)  # else the weights drift
         target, last = (policy(start, dict(weights)), start) if acts else (dict(weights), last)
@@ -216,19 +225,31 @@ def simulate(m: Market, policy: Policy, model: CostModel, capital: float,  # lon
         turnovers.append(sum(abs(target.get(t, 0.0) - weights.get(t, 0.0))
                              for t in set(weights) | set(target)))  # fmt: skip
         moves = {t: _period(m, t, start, end) for t in target}  # hold; the weights drift
+        later = {t: paydates.deferred(m.dividends[t], m.pay_lags.get(t, {}), start, end)
+                 for t in target}  # dividends whose cash comes on their pay date  # fmt: skip
+        idle = 1 - sum(target.values()) - sum(share for _, share in owed)  # a receivable earns 0
+        owed += [
+            (pay, w * d / m.closes[t][start]) for t, w in target.items() for pay, d in later[t]
+        ]
+        received += paydates.received(m.dividends, m.closes, m.pay_lags, m.currencies, target,
+                                      capital - cost, start, end)  # fmt: skip
         bills.append(m.cash.get(end, 0.0))
         invested = sum(w * moves[t] for t, w in target.items())
-        gross = invested + (1 - sum(target.values())) * bills[-1]
+        gross = invested + idle * bills[-1]
         fee = cash.financing(target, (end - start).total_seconds() / 86_400, model) * capital
         after = (capital - cost) * (1 + gross) - fee
         returns.append(after / capital - 1)
         held.append(dict(target))
-        weights = {t: w * (1 + moves[t]) / (1 + gross) for t, w in target.items()}
-        trades += reinvested(target, units, m.dividends, m.closes, start, end)
+        weights = {t: w * (1 + moves[t] - sum(d for _, d in later[t]) / m.closes[t][start])
+                   / (1 + gross) for t, w in target.items()}  # fmt: skip
+        owed = paydates.settle(owed, 1 + gross, end)
+        now = paydates.on_ex_date(m.dividends, m.pay_lags)  # reinvested on the ex-date
+        trades += reinvested(target, units, now, m.closes, start, end)
         costs, capital, financed = costs + cost, after, financed + fee
     return Run(tuple(t.isoformat() for t in m.times[1:]), tuple(returns),
                statistics.fmean(turnovers), costs, tuple(trades), short, tuple(held),
-               tuple(bills) if m.cash else (), financed, worst, capped, unvolumed)  # fmt: skip
+               tuple(bills) if m.cash else (), financed, worst, capped, unvolumed,
+               tuple(received))  # fmt: skip
 
 
 def benchmark_runs(m: Market, tickers: Sequence[str], model: CostModel,
@@ -347,10 +368,14 @@ def evaluate(registry: Registry, records: Records, strategy: Strategy, targets: 
     m = market({t: records[src] for t, src in firsts.items()}, at, delays,
                {t: registry.tickers[t].spread for t in tickers})  # fmt: skip
     money = {t: registry.tickers[t].currency for t in tickers}
+    pays = {t: s for t in tickers for s in registry.tickers[t].sources
+            if s.dataset == paydates.DATASET}  # fmt: skip
     m = replace(
         m,
         dividends=net_dividends(m.dividends, money, settings.regime),
         cash=cash.bill_returns(records.get(cash.RISK_FREE, ()), m.times),
+        pay_lags={t: paydates.lags(records.get(s, ()), at) for t, s in pays.items()},
+        currencies=money,
     )
     model, capital, feed = settings.venue, settings.capital, settings.feed
     run = simulate(m, strategy_policy(registry, strategy, records, targets, feed), model, capital,
@@ -396,7 +421,9 @@ def _excess(run: Run, benchmark: Run, settings: Settings) -> float:
     if run.short:
         return gap
     # Each run's tax over its years, with each year's losses carried to the next.
-    extra = total_tax(settings.regime, run.trades) - total_tax(settings.regime, benchmark.trades)
+    extra = dividend_tax.total(settings.regime, run.trades, run.dividends) - dividend_tax.total(
+        settings.regime, benchmark.trades, benchmark.dividends
+    )
     return gap - extra / settings.capital / len(run.returns)
 
 
