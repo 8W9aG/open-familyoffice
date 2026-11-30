@@ -36,6 +36,10 @@ class Fake:
     def filed(self, ticker, field):
         return self.series.get(Source("sec-xbrl", f"{ticker}.{field}"), [])
 
+    def member(self, ticker, index):
+        bars = self.series.get(Source("index-history", f"{index}.{ticker}"), [])
+        return [Bar(b.time, {"member": b.values["value"]}) for b in bars]
+
 
 PRICE = {"price": {}}
 P = {"w": 2, "n": 1, "k": 3, "one": 1, "half": 0.5, "two": 2, "flag": True, "word": "x"}
@@ -579,3 +583,14 @@ def test_volatility_reads_prices_of_one_but_not_of_zero():
     assert read(vol, {"A": [1.0, 2.0, 1.0]}) == pytest.approx(statistics.stdev([1.0, -0.5]))
     with pytest.raises(Short):
         read(vol, {"A": [1.0, 0.0, 1.0]})
+
+
+def test_member_reads_the_ticker_s_own_membership():
+    joined = {Source("index-history", "sp100.A"): [0.0, 1.0]}
+    assert read({"member": {"index": "sp100"}}, {"A": [1.0]}, series=joined) == 1.0
+    assert read({"member": {"index": "sp100"}}, {"A": [1.0]}, series=joined, back=1) == 0.0
+    with pytest.raises(spec.SpecError, match=r"^rule.score.member.index: one of sp100$"):
+        spec.node({"member": {"index": "dow"}}, P, "rule.score")
+    rule = {"score": PRICE, "when": {"member": {"index": "sp100"}},
+            "sizing": {"weights": "equal", "side": "long"}}  # fmt: skip
+    assert spec.indexes(rule) == {"sp100"} and spec.indexes({"score": PRICE}) == set()

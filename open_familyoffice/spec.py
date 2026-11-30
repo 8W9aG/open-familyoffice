@@ -19,7 +19,8 @@ act on one bar of the day (#821). ``price`` with ``days: weekdays`` reads only t
 Monday to Friday, in UTC. Then a window of bars spans the same time for a coin that trades
 every day as for a stock (#823). ``forecast`` fits a regression on past samples only, and
 forecasts with today's inputs (#824). ``filed`` is a field of the ticker's own filings in
-``sec-xbrl``, such as its annual revenue, as filed by then (#828). Each other node reads its
+``sec-xbrl``, such as its annual revenue, as filed by then (#828). ``member`` is 1 while the
+ticker is a member of an index, as known then, else 0 (#865). Each other node reads its
 children at an offset of ``back`` bars, so ``lag`` and the crossings need no state.
 :func:`interpreter.interpret` gives the ``targets(data, now)`` function that the harness and
 the tick call. It reads only ``data``, which holds the bars up to ``now``, so no rule can look
@@ -53,6 +54,7 @@ GRAMMAR: dict[str, dict[str, str]] = {
     "series": {"dataset": "text", "symbol": "text", "field?": "text"},
     "clock": {"zone": "text"},
     "filed": {"field": "text"},
+    "member": {"index": "text"},
     "value": {"name": "param"},
     "lag": {"of": "node", "bars": "param"},
     "not": {"of": "node"},
@@ -142,6 +144,11 @@ def node(value: Any, parameters: Parameters, where: str) -> None:
         raise SpecError(f"{where}.price.days: one of {', '.join(DAYS)}")
     if op == "filed" and args["field"] not in FIELDS:
         raise SpecError(f"{where}.filed.field: one of {', '.join(FIELDS)}")
+    if op == "member":
+        from open_familyoffice.membership import ARTICLES  # a cycle: store reads units and spec
+
+        if args["index"] not in ARTICLES:
+            raise SpecError(f"{where}.member.index: one of {', '.join(ARTICLES)}")
     if op == "forecast":
         window, ahead, step = (float(parameters[args[k]]) for k in ("window", "ahead", "step"))
         if not all(n.is_integer() and n >= 1 for n in (ahead, step)):
@@ -188,6 +195,25 @@ def check(rule: Any, parameters: Parameters) -> dict[str, Any]:
     return dict(rule)
 
 
+def _found(rule: Any, op: str, key: str) -> set[str]:
+    """The values of one field of every node of one operator in a rule.
+
+    Args:
+        rule: A checked rule, or any part of one.
+        op: The operator, such as ``filed``.
+        key: Its field, such as ``field``.
+
+    Returns:
+        The values.
+    """
+    if isinstance(rule, list):
+        return set().union(*(_found(x, op, key) for x in rule))
+    if not isinstance(rule, Mapping):
+        return set()
+    found = {rule[op][key]} if isinstance(rule.get(op), Mapping) else set()
+    return found.union(*(_found(v, op, key) for v in rule.values()))
+
+
 def filed_fields(rule: Any) -> set[str]:
     """The ``sec-xbrl`` fields that a rule's ``filed`` inputs read (#828).
 
@@ -197,12 +223,19 @@ def filed_fields(rule: Any) -> set[str]:
     Returns:
         The fields.
     """
-    if isinstance(rule, list):
-        return set().union(*(filed_fields(x) for x in rule))
-    if not isinstance(rule, Mapping):
-        return set()
-    found = {rule["filed"]["field"]} if isinstance(rule.get("filed"), Mapping) else set()
-    return found.union(*(filed_fields(v) for v in rule.values()))
+    return _found(rule, "filed", "field")
+
+
+def indexes(rule: Any) -> set[str]:
+    """The indexes that a rule's ``member`` inputs read (#865).
+
+    Args:
+        rule: A checked rule, or any part of one.
+
+    Returns:
+        The indexes.
+    """
+    return _found(rule, "member", "index")
 
 
 def family(rule: Mapping[str, Any]) -> str:

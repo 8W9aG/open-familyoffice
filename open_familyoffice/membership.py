@@ -1,0 +1,220 @@
+"""An index's members over time, from the revisions of its Wikipedia article (#865).
+
+A universe chosen from today's index members looks ahead: a stock is in it because it grew
+and survived. This module gives each symbol's membership as it was known at each time. The
+source is the revision history of Wikipedia's article on the index. Each revision's members
+table is the membership as the page showed it then, so it is point in time by construction.
+
+The page lags the index's own changes, often by days or weeks. So a change is known later
+than it was announced, never earlier. The S&P 100 page has a members table from December
+2008, so membership before then is unknown. Wikipedia's text is under CC BY-SA 4.0.
+
+A revision counts only when its table holds 95 to 110 well-formed symbols. A symbol's change
+that is undone within :data:`REVERT` is vandalism, and is skipped. :data:`ALIASES` maps typos
+and pure renames of one company to its current symbol, such as FB to META.
+"""
+
+from __future__ import annotations
+
+import json
+import re
+import time
+import urllib.error
+import urllib.parse
+import urllib.request
+from collections.abc import Sequence
+from dataclasses import dataclass
+from datetime import UTC, datetime, timedelta
+from typing import Any
+
+from open_familyoffice import web
+from open_familyoffice.store import KNOWN, Bar
+
+API = "https://en.wikipedia.org/w/api.php"
+ARTICLES = {"sp100": "S&P 100"}  # each index's Wikipedia article
+SIZE = (95, 110)  # the fewest and most symbols a members table may have
+REVERT = timedelta(days=2)  # a change undone within this is vandalism, not the index
+WAITS = (0, 30, 60, 120, 240)  # seconds to wait before each try, when Wikipedia says 429
+PAUSE = 3  # seconds between pages of revisions, as Wikipedia asks of clients
+SYMBOL = re.compile(r"[A-Z]{1,5}(?:[.-][A-Z])?")
+# A typo, or a company that only changed its symbol, to the symbol it has now.
+ALIASES = {"APPL": "AAPL", "HONA": "HON", "BRK-B": "BRK.B", "FB": "META", "PCLN": "BKNG",
+           "BK": "BNY"}  # fmt: skip
+FIELD = "member"  # a bar's field: 1 while the symbol is a member, else 0
+KEEP = timedelta(hours=1)  # how long one pull's history serves the next symbols' pulls
+_kept: dict[str, tuple[datetime, list[Revision]]] = {}  # each index's history, with when read
+
+
+@dataclass(frozen=True)
+class Revision:
+    """One revision of an article: when it was saved, and the members its table lists."""
+
+    time: datetime
+    members: frozenset[str]
+
+
+def members(text: str) -> frozenset[str] | None:
+    """The symbols in a revision's members table, or None when it has no sound table.
+
+    Args:
+        text: The revision's wikitext.
+
+    Returns:
+        The symbols, each through :data:`ALIASES`, or None.
+    """
+    start = text.find("! Symbol")
+    if start < 0:
+        return None
+    found = []
+    for row in text[start : text.find("|}", start)].split("|-")[1:]:
+        cells = [line for line in row.strip().split("\n") if line.startswith("|")]
+        if cells:
+            found.append(_cell(cells[0][1:].split("||")[0]))
+    found = [s for s in found if s]
+    if not SIZE[0] <= len(found) <= SIZE[1] or not all(SYMBOL.fullmatch(s) for s in found):
+        return None
+    return frozenset(ALIASES.get(s, s) for s in found)
+
+
+def _cell(text: str) -> str:
+    """A table cell's plain text: templates, links and tags taken out.
+
+    Args:
+        text: The cell's wikitext.
+
+    Returns:
+        The text, stripped.
+    """
+    text = re.sub(r"\{\{[^|}]*\|([^}|]*)[^}]*\}\}", r"\1", text)  # {{NyseSymbol|XOM}} to XOM
+    text = re.sub(r"\[\[(?:[^|\]]*\|)?([^\]]*)\]\]", r"\1", text)  # [[a|b]] to b
+    return re.sub(r"<[^>]*>", "", text).strip()
+
+
+def history(revisions: Sequence[tuple[datetime, str]]) -> list[Revision]:
+    """The sound revisions: those with a sound members table, in time order.
+
+    Args:
+        revisions: Each revision's time and wikitext.
+
+    Returns:
+        The revisions whose tables count.
+    """
+    return sorted((Revision(t, m) for t, text in revisions if (m := members(text)) is not None),
+                  key=lambda r: r.time)  # fmt: skip
+
+
+def bars(kept: Sequence[Revision], symbol: str) -> list[Bar]:
+    """One symbol's membership: a bar at the first revision and at each one that changes it.
+
+    A change that the next change undoes within :data:`REVERT` is vandalism, and is left out.
+
+    Args:
+        kept: The sound revisions (:func:`history`).
+        symbol: The symbol, as the index lists it now.
+
+    Returns:
+        The bars, each with :data:`FIELD` 1 or 0, known at its revision's time.
+    """
+    changes: list[tuple[datetime, float]] = []
+    for r in kept:
+        member = float(symbol in r.members)
+        if changes and member == changes[-1][1]:
+            continue
+        # This change undoes the one before it, soon after: drop both.
+        if len(changes) > 1 and r.time - changes[-1][0] < REVERT:
+            changes.pop()
+            continue
+        changes.append((r.time, member))
+    return [Bar(t.isoformat(), {FIELD: v, KNOWN: t.timestamp()}) for t, v in changes]
+
+
+def _page(query: dict[str, str]) -> dict[str, Any]:
+    """One page of the API's answer, waiting and trying again when Wikipedia says 429.
+
+    Args:
+        query: The query's parameters.
+
+    Returns:
+        The parsed answer.
+
+    Raises:
+        urllib.error.HTTPError: Another error, or a 429 after every wait.
+    """
+    url = f"{API}?{urllib.parse.urlencode(query)}"
+    request = urllib.request.Request(url, headers={"User-Agent": "open-familyoffice"})  # noqa: S310 (a fixed https URL)
+    for k, wait in enumerate(WAITS):
+        time.sleep(wait)
+        try:
+            with urllib.request.urlopen(request, timeout=60) as response:  # noqa: S310 (a fixed https URL)
+                answer: dict[str, Any] = json.loads(web.read(response, url))
+                return answer
+        except urllib.error.HTTPError as error:
+            if error.code != 429 or k == len(WAITS) - 1:
+                raise
+    raise AssertionError("unreachable")  # pragma: no cover
+
+
+def revisions(article: str) -> list[tuple[datetime, str]]:
+    """Every revision of an article: its time and its wikitext.
+
+    Args:
+        article: The article's title.
+
+    Returns:
+        The revisions, oldest first.
+    """
+    out: list[tuple[datetime, str]] = []
+    more: dict[str, str] = {}
+    while True:
+        query = {"action": "query", "prop": "revisions", "titles": article, "rvlimit": "20",
+                 "rvprop": "timestamp|content", "rvslots": "main", "rvdir": "newer",
+                 "format": "json", **more}  # fmt: skip
+        answer = _page(query)
+        for r in next(iter(answer["query"]["pages"].values())).get("revisions", []):
+            text = r.get("slots", {}).get("main", {}).get("*", "")
+            out.append((datetime.fromisoformat(r["timestamp"].replace("Z", "+00:00")), text))
+        if "continue" not in answer:
+            return out
+        more = answer["continue"]
+        time.sleep(PAUSE)
+
+
+def fetch(symbol: str, horizon: str, last: str | None) -> list[Bar]:
+    """Pull one symbol's membership of an index: the ``index-history`` fetcher.
+
+    Args:
+        symbol: ``<index>.<symbol>``, such as ``sp100.AAPL``, with an index of :data:`ARTICLES`.
+        horizon: Unused: membership has no horizon.
+        last: Unused: every pull reads every revision.
+
+    Returns:
+        The symbol's bars (:func:`bars`).
+
+    Raises:
+        ValueError: The index isn't one of :data:`ARTICLES`.
+    """
+    del horizon, last  # every pull reads the whole history
+    index, _, member = symbol.partition(".")
+    if index not in ARTICLES or not member:
+        names = ", ".join(ARTICLES)
+        raise ValueError(f"{symbol!r} is not <index>.<symbol> with an index of {names}")
+    return bars(_history(index, datetime.now(UTC)), member)
+
+
+def _history(index: str, now: datetime) -> list[Revision]:
+    """An index's history, read once and kept for :data:`KEEP`.
+
+    The tick pulls each member as its own series. So the first pull reads the article's
+    revisions, and the others within the hour reuse them.
+
+    Args:
+        index: The index, one of :data:`ARTICLES`.
+        now: The time of the pull.
+
+    Returns:
+        The sound revisions (:func:`history`).
+    """
+    read = _kept.get(index)
+    if read is None or now - read[0] >= KEEP:
+        read = _kept[index] = (now, history(revisions(ARTICLES[index])))
+    return read[1]

@@ -10,3 +10,5 @@ sources:
     symbol: "1571996"
   - dataset: sec-xbrl
     symbol: "1571996"
+  - dataset: index-history
+    symbol: "DELL"

@@ -10,3 +10,5 @@ sources:
     symbol: "40533"
   - dataset: sec-xbrl
     symbol: "40533"
+  - dataset: index-history
+    symbol: "GD"

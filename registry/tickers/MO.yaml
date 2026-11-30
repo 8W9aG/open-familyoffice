@@ -10,3 +10,5 @@ sources:
     symbol: "764180"
   - dataset: sec-xbrl
     symbol: "764180"
+  - dataset: index-history
+    symbol: "MO"

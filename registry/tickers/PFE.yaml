@@ -10,3 +10,5 @@ sources:
     symbol: "78003"
   - dataset: sec-xbrl
     symbol: "78003"
+  - dataset: index-history
+    symbol: "PFE"

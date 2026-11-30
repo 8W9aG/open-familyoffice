@@ -1,0 +1,8 @@
+name: Index membership history
+description: "Each symbol's membership of an index over time, from the revision history of the index's Wikipedia article (#865). Each revision's members table is the membership as the page showed it at that revision's time, so the series is point in time by construction. A series is <index>.<symbol>, such as sp100.AAPL, with member 1 or 0 at each revision that changes it. The S&P 100 page has a members table from December 2008, so membership before then is unknown. The page lags the index's own changes, often by days or weeks, so a change is known later than it was announced, never earlier. A table with fewer than 95 or more than 110 well-formed symbols is skipped, and so is a symbol's change that is undone within two days, as vandalism. Typos and pure renames of one company (FB to META, PCLN to BKNG, BK to BNY) map to the current symbol. Wikipedia's text is under CC BY-SA 4.0."
+provider: Wikipedia
+url: https://en.wikipedia.org/wiki/S%26P_100
+access: free
+survivorship: free
+publish: derived
+frequencies: [daily]

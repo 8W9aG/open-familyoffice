@@ -10,3 +10,5 @@ sources:
     symbol: "1067983"
   - dataset: sec-xbrl
     symbol: "1067983"
+  - dataset: index-history
+    symbol: "BRK.B"

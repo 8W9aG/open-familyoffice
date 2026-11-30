@@ -1,11 +1,11 @@
 {
   "strategy": "graham-defensive",
-  "fingerprint": "011d365a76200e494ee00bf2548c2716511942414a5c1b602d95117ec0b54563",
-  "run": "2026-11-30T01:03:31.498071+00:00",
-  "start": "2025-02-14T05:00:00+00:00",
+  "fingerprint": "245960e288d6f282973adf1ee4537d7f686513dde9e43d113871c151384a1855",
+  "run": "2026-11-30T03:05:49.851595+00:00",
+  "start": "1962-01-03T05:00:00+00:00",
   "end": "2026-11-27T05:00:00+00:00",
-  "periods": 445,
-  "verdict": "paper trade",
+  "periods": 16335,
+  "verdict": "candidate",
   "checks": [
     {
       "name": "look-ahead oracle",
@@ -15,7 +15,7 @@
     {
       "name": "deflated Sharpe ratio",
       "passed": true,
-      "reason": "DSR 0.956 against the level 0.95, over 1 trial(s)"
+      "reason": "DSR 1.000 against the level 0.95, over 1 trial(s)"
     },
     {
       "name": "StepM",
@@ -24,8 +24,8 @@
     },
     {
       "name": "excess after costs and tax",
-      "passed": true,
-      "reason": "its mean excess over the benchmark is 0.000040 a period"
+      "passed": false,
+      "reason": "its mean excess over the benchmark is -0.000508 a period"
     },
     {
       "name": "risk-free rate",
@@ -469,8 +469,8 @@
     },
     {
       "name": "data quality",
-      "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): SNDK, 446 bars: gaps not counted, 0 runs of 5 or more equal closes, 0 suspect moves, 1 times revised"
+      "passed": true,
+      "reason": "a warning that doesn't change the verdict (#441): SNDK, 445 bars: gaps not counted, 0 runs of 5 or more equal closes, 0 suspect moves, 0 times revised"
     },
     {
       "name": "data quality",
@@ -554,25 +554,25 @@
     }
   ],
   "strategy, net": {
-    "total": 0.7880159100116084,
-    "a year": 0.38546469243756376,
-    "volatility": 0.29867090464754237,
-    "sharpe": 1.239635201815797,
-    "max drawdown": -0.3345749388873155
+    "total": 0.470622343138406,
+    "a year": 0.005960644599181775,
+    "volatility": 0.0010611634953113735,
+    "sharpe": 5.601006195476834,
+    "max drawdown": -4.722217592734168e-06
   },
   "buy and hold": {
-    "total": 0.5136787394906157,
-    "a year": 0.2618557101542478,
-    "volatility": 0.26941376600595096,
-    "sharpe": 0.9983951518909503,
-    "max drawdown": -0.273346047635481
+    "total": 2324.870398143399,
+    "a year": 0.12687310854407086,
+    "volatility": 0.1693989212690017,
+    "sharpe": 0.7902392293533245,
+    "max drawdown": -0.5785879638903972
   },
   "metrics": {
-    "costs": 0.00921593423478057,
-    "turnover": 0.0044943820224719105,
-    "mean gross exposure": 0.3550561797752809,
-    "dsr": 0.9559644950610696,
-    "sharpe": 0.07836475071857213,
-    "sharpe, excess": 0.07001469415292519
+    "costs": 0.0,
+    "turnover": 0.0,
+    "mean gross exposure": 0.0,
+    "dsr": 1.0,
+    "sharpe": 0.3530277923070318,
+    "sharpe, excess": 0.0
   }
 }

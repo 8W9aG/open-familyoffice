@@ -10,3 +10,5 @@ sources:
     symbol: "886982"
   - dataset: sec-xbrl
     symbol: "886982"
+  - dataset: index-history
+    symbol: "GS"

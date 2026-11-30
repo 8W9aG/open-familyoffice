@@ -10,3 +10,5 @@ sources:
     symbol: "1048911"
   - dataset: sec-xbrl
     symbol: "1048911"
+  - dataset: index-history
+    symbol: "FDX"

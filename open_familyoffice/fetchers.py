@@ -20,7 +20,7 @@ from collections.abc import Callable
 from datetime import UTC, date, datetime, timedelta
 from typing import TYPE_CHECKING, Any
 
-from open_familyoffice import aqr, releases, spinoffs, web, xbrl
+from open_familyoffice import aqr, membership, releases, spinoffs, web, xbrl
 from open_familyoffice import fomc as calendar
 from open_familyoffice import fred as api
 from open_familyoffice.store import KNOWN, Bar
@@ -488,6 +488,7 @@ FETCHERS: dict[str, Fetcher] = {
     "sec-edgar": sec_edgar,
     "sec-xbrl": sec_xbrl,
     "macro-calendar": macro_calendar,
+    "index-history": membership.fetch,
     "french-library": french,
     "aqr-data-library": aqr.fetch,
     "alpha-vantage": alpha_vantage,

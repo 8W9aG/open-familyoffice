@@ -10,3 +10,5 @@ sources:
     symbol: "909832"
   - dataset: sec-xbrl
     symbol: "909832"
+  - dataset: index-history
+    symbol: "COST"

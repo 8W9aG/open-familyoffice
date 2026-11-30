@@ -10,3 +10,5 @@ sources:
     symbol: "1141391"
   - dataset: sec-xbrl
     symbol: "1141391"
+  - dataset: index-history
+    symbol: "MA"

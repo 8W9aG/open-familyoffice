@@ -10,3 +10,5 @@ sources:
     symbol: "936468"
   - dataset: sec-xbrl
     symbol: "936468"
+  - dataset: index-history
+    symbol: "LMT"

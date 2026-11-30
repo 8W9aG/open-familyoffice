@@ -10,3 +10,5 @@ sources:
     symbol: "66740"
   - dataset: sec-xbrl
     symbol: "66740"
+  - dataset: index-history
+    symbol: "MMM"

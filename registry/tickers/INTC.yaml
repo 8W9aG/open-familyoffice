@@ -10,3 +10,5 @@ sources:
     symbol: "50863"
   - dataset: sec-xbrl
     symbol: "50863"
+  - dataset: index-history
+    symbol: "INTC"

@@ -10,3 +10,5 @@ sources:
     symbol: "829224"
   - dataset: sec-xbrl
     symbol: "829224"
+  - dataset: index-history
+    symbol: "SBUX"

@@ -10,3 +10,5 @@ sources:
     symbol: "2488"
   - dataset: sec-xbrl
     symbol: "2488"
+  - dataset: index-history
+    symbol: "AMD"

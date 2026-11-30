@@ -6,7 +6,7 @@ import pytest
 
 from open_familyoffice import strategies, tick, units
 from open_familyoffice.harness import strategy_policy
-from open_familyoffice.strategies import XBRL, filed, reads, targets_for
+from open_familyoffice.strategies import INDEX, XBRL, filed, reads, targets_for
 from open_familyoffice.units import Source
 
 NOW = datetime(2026, 6, 1, tzinfo=UTC)
@@ -34,10 +34,13 @@ def _records(registry, company, price):
     return out
 
 
-def _held(changes, price=20.0):
+def _held(changes, price=20.0, member=1.0):
     registry = units.load()
     strategy = registry.strategies["graham-defensive"]
     records = _records(registry, "MSFT", price)
+    # MSFT's S&P 100 membership, as the index's history gives it (#865).
+    joined = datetime(2010, 1, 1, tzinfo=UTC)
+    records[Source(INDEX, "sp100.MSFT")] = [_line(joined, {"member": member})]
     cik = next(s.symbol for s in registry.tickers["MSFT"].sources if s.dataset == XBRL)
     for field, values in changes.items():
         lines = records[Source(XBRL, f"{cik}.{field}")]
@@ -48,6 +51,10 @@ def _held(changes, price=20.0):
 
 def test_a_stock_that_passes_every_test_is_held():
     assert _held({}) == {"MSFT": 1.0}  # P/E 20 / 2.0 = 10, under 15
+
+
+def test_a_stock_that_is_not_a_member_then_is_not_held():
+    assert _held({}, member=0.0) == {}
 
 
 @pytest.mark.parametrize(
@@ -71,11 +78,14 @@ def test_the_strategy_reads_each_field_of_each_ticker_and_the_tick_pulls_no_bare
     strategy = registry.strategies["graham-defensive"]
     assert len(strategy.tickers) == 101 and strategy.horizon == "quarterly"
     series = filed(registry, strategy)
-    assert Source(XBRL, "320193.eps_diluted") in series and len(series) == 101 * 6
+    assert Source(XBRL, "320193.eps_diluted") in series and len(series) == 101 * 7
+    assert Source(INDEX, "sp100.AAPL") in series and Source(INDEX, "sp100.BRK.B") in series
     assert reads(registry, strategy)[0] == registry.tickers[strategy.tickers[0]].sources[0]
     needed = tick.needs(registry, graphs=[])
     assert (Source(XBRL, "320193.revenue"), "daily") in needed  # a quarterly strategy: daily
     assert not any(src == Source(XBRL, "320193") for src, _ in needed)  # a CIK is no series
+    assert (Source(INDEX, "sp100.AAPL"), "daily") in needed
+    assert not any(src == Source(INDEX, "AAPL") for src, _ in needed)
 
 
 def test_a_ticker_with_no_filings_source_reads_none():

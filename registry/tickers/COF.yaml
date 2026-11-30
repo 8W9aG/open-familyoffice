@@ -10,3 +10,5 @@ sources:
     symbol: "927628"
   - dataset: sec-xbrl
     symbol: "927628"
+  - dataset: index-history
+    symbol: "COF"
