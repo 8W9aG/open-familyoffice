@@ -1,7 +1,8 @@
 """The project's one Modal app: the hourly tick (``open_familyoffice.tick``).
 
-Its one function runs at minute 7 of each hour, UTC. It pulls the data that strategies
-need, records it, and lets the strategies and portfolios act in paper trading. What it
+The tick runs at minute 7 of each hour, UTC. It pulls the data that strategies need,
+records it, and lets the strategies and portfolios act in paper trading. At minute 37,
+``evaluate_new`` evaluates each strategy whose current version has no evaluation (#876). What it
 records stays on the Modal Volume ``open-familyoffice-data``, mounted at ``/data``.
 
 The image installs ``scripts/modal-requirements.txt``: the runtime dependencies exported
@@ -55,6 +56,31 @@ def tick() -> None:
     from open_familyoffice.tick import main
 
     main(Path(DATA))
+    volume.commit()
+
+
+@app.function(
+    image=image,
+    volumes={DATA: volume},
+    secrets=[modal.Secret.from_name("open-familyoffice")],
+    schedule=modal.Cron("37 * * * *"),
+    timeout=60 * 60,
+)
+def evaluate_new() -> None:
+    """Evaluate each strategy whose current version has no evaluation yet, then commit (#876).
+
+    It runs 30 minutes after the tick, so a slow evaluation never delays the tick's paper
+    trades. :func:`open_familyoffice.autoeval.run` says which strategies are due, and it
+    prints what happened to each one.
+    """
+    import json
+    from datetime import UTC, datetime
+
+    from open_familyoffice import autoeval, units
+
+    volume.reload()  # the tick's pulls, committed since this container started
+    report = autoeval.run(units.load(), autoeval.Evaluations(Path(DATA)), datetime.now(UTC))
+    print(json.dumps(report, sort_keys=True))
     volume.commit()
 
 
@@ -121,7 +147,8 @@ def build_graph(name: str = "macro") -> None:
 def evaluate_strategy(strategy: str, venue: str = "ibkr-us-stocks", regime: str = "uk") -> None:
     """Put a strategy through the harness on the Volume, record it, then commit (#425).
 
-    Run it by hand once the strategy has merged as prelive and the tick has pulled its data:
+    ``evaluate_new`` evaluates each new or changed strategy with no one running it (#876).
+    This function is for a deliberate rerun:
     ``modal run scripts/modal_app.py::evaluate_strategy --strategy pre-fomc-drift``. It does
     what ``open-familyoffice evaluate`` does: it prints the verdict and each check, and it
     records the evaluation in the ledger. Each run is a trial (#7), so run it on purpose.

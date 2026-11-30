@@ -74,24 +74,17 @@ def evaluate_command(strategy: str, root: Path, venue: str, regime: str,
     from datetime import UTC, datetime
 
     from open_familyoffice import units
-    from open_familyoffice.costs import VENUES
-    from open_familyoffice.harness import Settings, evaluate
+    from open_familyoffice.autoeval import evaluate_one
     from open_familyoffice.store import Store
-    from open_familyoffice.strategies import records as stored
-    from open_familyoffice.strategies import targets_for
 
     registry = units.load(registry_root) if registry_root else units.load()
     unit = registry.strategies.get(strategy)
     if unit is None:
         raise click.ClickException(f"no strategy {strategy!r} in the registry")
-    code = targets_for(unit)
-    if code is None:
-        raise click.ClickException(f"{strategy} has no rule, and no code in strategies/")
-    store = Store(root)
-    records = stored(registry, store, [unit])
-    result = evaluate(registry, records, unit, code, datetime.now(UTC),
-                      Settings(VENUES[venue], regime))  # fmt: skip
-    store.evaluate(result)
+    try:
+        result = evaluate_one(registry, Store(root), unit, datetime.now(UTC), venue, regime)
+    except ValueError as error:
+        raise click.ClickException(str(error)) from error
     click.echo(f"{strategy}: {result.verdict}")
     for check in result.checks:
         click.echo(f"  {'pass' if check.passed else 'fail'}  {check.name}: {check.reason}")

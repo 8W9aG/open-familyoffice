@@ -1,0 +1,197 @@
+"""Evaluate each strategy on the Volume once for each version of it, with no one running it (#876).
+
+The maintainer decided on 2026-11-29 that a strategy is run automatically when no evaluation
+exists for it. A version is the strategy's fingerprint (:func:`backtests.fingerprint`): its
+tickers, datasets, horizon, parameters and rule, or its code. A prelive or live strategy is
+evaluated when the store has neither an evaluation nor a recorded failure for its fingerprint.
+So each version is one trial in the ledger (#7), and a run with no change adds none.
+
+``scripts/modal_app.py``'s ``evaluate_new`` calls :func:`run` each hour, after the tick:
+
+- A strategy with a series that the tick hasn't pulled yet is skipped, and isn't a trial.
+  It runs on a later tick, when its data is there.
+- An evaluation that raises is recorded as a failure, with its fingerprint and reason
+  (:class:`Evaluations`). It isn't retried until the strategy changes, and the others go on.
+- At most ``cap`` strategies run each time, and none starts after the time budget. The rest
+  wait for the next run.
+"""
+
+from __future__ import annotations
+
+import dataclasses
+import time
+from collections.abc import Callable, Iterable
+from datetime import datetime
+from pathlib import Path
+from typing import Any
+
+from open_familyoffice.backtests import fingerprint
+from open_familyoffice.cash import RISK_FREE
+from open_familyoffice.costs import VENUES
+from open_familyoffice.evaluation import Evaluation
+from open_familyoffice.harness import Settings, evaluate
+from open_familyoffice.store import Store
+from open_familyoffice.strategies import records, targets_for
+from open_familyoffice.units import LIVE, PRELIVE, Registry, Strategy
+
+FAILURES = "failures"  # the folder of each unit's failed evaluations, beside evaluations/
+CAP = 3  # the most strategies evaluated in one run
+BUDGET = 40 * 60  # seconds after which a run starts no other strategy, under Modal's hour
+VENUE = "ibkr-us-stocks"  # the cost model, as evaluate_strategy charges by default
+REGIME = "uk"  # the tax regime, as evaluate_strategy applies by default
+
+
+class Evaluations(Store):
+    """The store, with each strategy's failed evaluations beside its evaluations."""
+
+    def fail(self, unit: str, at: datetime, version: str, reason: str) -> None:
+        """Keep one failed evaluation of a strategy.
+
+        Args:
+            unit: The strategy's id.
+            at: When it failed.
+            version: The strategy's fingerprint when it failed.
+            reason: The error, cut to 300 characters.
+        """
+        self._append(Path(FAILURES) / "strategies" / f"{unit}.jsonl",
+                     {"at": at.isoformat(), "fingerprint": version,
+                      "reason": reason[:300]})  # fmt: skip
+
+    def failures(self, unit: str) -> list[dict[str, Any]]:
+        """Every failed evaluation of a strategy, oldest first.
+
+        Args:
+            unit: The strategy's id.
+
+        Returns:
+            Each failure's ``at``, ``fingerprint`` and ``reason``.
+        """
+        return self._lines(Path(FAILURES) / "strategies" / f"{unit}.jsonl")
+
+    def done(self, unit: str, version: str) -> bool:
+        """Whether a version of a strategy was evaluated, or failed, already.
+
+        Args:
+            unit: The strategy's id.
+            version: Its fingerprint.
+
+        Returns:
+            True when an evaluation or a failure has that fingerprint.
+        """
+        tried = [e.fingerprint for e in self.evaluations("strategies", unit)]
+        tried += [f["fingerprint"] for f in self.failures(unit)]
+        return version in tried
+
+
+def evaluate_one(registry: Registry, store: Store, unit: Strategy, now: datetime,
+                 venue: str = VENUE, regime: str = REGIME) -> Evaluation:  # fmt: skip
+    """Put a strategy through the harness, stamp its fingerprint, and record it.
+
+    The ``evaluate`` command and :func:`run` both call it, so a deliberate rerun and an
+    automatic one record the same thing.
+
+    Args:
+        registry: The registry.
+        store: The store.
+        unit: The strategy.
+        now: The evaluation's time.
+        venue: The cost model's venue, a key of ``costs.VENUES``.
+        regime: The tax regime's code.
+
+    Returns:
+        The evaluation.
+
+    Raises:
+        ValueError: The strategy has neither a rule nor code.
+    """
+    code = targets_for(unit)
+    if code is None:
+        raise ValueError(f"{unit.id} has no rule, and no code in strategies/")
+    result = evaluate(registry, records(registry, store, [unit]), unit, code, now,
+                      Settings(VENUES[venue], regime))  # fmt: skip
+    result = dataclasses.replace(result, fingerprint=fingerprint(unit))
+    store.evaluate(result)
+    return result
+
+
+def missing(registry: Registry, store: Store, unit: Strategy) -> list[str]:
+    """The series of a strategy that the store has no line of yet, other than the bill rate.
+
+    Args:
+        registry: The registry.
+        store: The store.
+        unit: The strategy.
+
+    Returns:
+        Each such series as ``<dataset>/<symbol>``. The bill rate is optional (#461).
+    """
+    found = records(registry, store, [unit])
+    return [f"{s.dataset}/{s.symbol}" for s, lines in found.items() if s != RISK_FREE and not lines]
+
+
+def run(registry: Registry, store: Evaluations, now: datetime, cap: int = CAP,
+        budget: float = BUDGET, clock: Callable[[], float] = time.monotonic,
+        evaluate_unit: Callable[..., Evaluation] = evaluate_one) -> dict[str, str]:  # fmt: skip
+    """Evaluate each prelive or live strategy whose current version has no evaluation yet.
+
+    Args:
+        registry: The registry.
+        store: The store.
+        now: The run's time.
+        cap: The most strategies to evaluate.
+        budget: Seconds after which no other strategy starts.
+        clock: The clock the budget is measured on.
+        evaluate_unit: Evaluates one strategy (:func:`evaluate_one`).
+
+    Returns:
+        What happened to each strategy it looked at, by id: "evaluated: <verdict>",
+        "skipped: ...", "failed: ...", or "waits: ..." past the cap or the budget.
+    """
+    report: dict[str, str] = {}
+    started, ran = clock(), 0
+    for unit in _due(registry, store):
+        absent = missing(registry, store, unit)
+        if absent:  # not pulled yet: no trial, and a later run tries again
+            report[unit.id] = f"skipped: no data yet for {', '.join(absent)}"
+        elif ran >= cap or clock() - started >= budget:
+            report[unit.id] = "waits: for the next run"
+        else:
+            ran += 1
+            report[unit.id] = _attempt(registry, store, unit, now, evaluate_unit)
+    return report
+
+
+def _due(registry: Registry, store: Evaluations) -> Iterable[Strategy]:
+    """The prelive and live strategies whose current version is neither evaluated nor failed.
+
+    Args:
+        registry: The registry.
+        store: The store.
+
+    Returns:
+        The strategies, in the registry's order.
+    """
+    active = (s for s in registry.strategies.values() if s.status in (PRELIVE, LIVE))
+    return [s for s in active if not store.done(s.id, fingerprint(s))]
+
+
+def _attempt(registry: Registry, store: Evaluations, unit: Strategy, now: datetime,
+             evaluate_unit: Callable[..., Evaluation]) -> str:  # fmt: skip
+    """Evaluate one strategy, or record why it failed, without stopping the run.
+
+    Args:
+        registry: The registry.
+        store: The store.
+        unit: The strategy.
+        now: The run's time.
+        evaluate_unit: Evaluates one strategy.
+
+    Returns:
+        "evaluated: <verdict>", or "failed: <the error>".
+    """
+    try:
+        return f"evaluated: {evaluate_unit(registry, store, unit, now).verdict}"
+    except Exception as error:  # noqa: BLE001 (one strategy mustn't stop the others)
+        reason = f"{type(error).__name__}: {error}"
+        store.fail(unit.id, now, fingerprint(unit), reason)
+        return f"failed: {reason}"[:300]
