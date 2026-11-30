@@ -30,8 +30,52 @@ FIELDS: dict[str, tuple[tuple[str, ...], bool]] = {
     "equity": (("StockholdersEquity",), False),
     "eps_diluted": (("EarningsPerShareDiluted",), True),
     "dividends_per_share": (("CommonStockDividendsPerShareDeclared",), True),
+    # The quality score's inputs (#589), and the magic formula's net fixed assets (#518).
+    "assets": (("Assets",), False),
+    "cogs": (("CostOfGoodsAndServicesSold", "CostOfRevenue", "CostOfGoodsSold"), True),
+    "net_income": (("NetIncomeLoss", "ProfitLoss"), True),
+    "depreciation": (
+        (
+            "DepreciationDepletionAndAmortization",
+            "DepreciationAndAmortization",
+            "DepreciationAmortizationAndAccretionNet",
+            "Depreciation",
+        ),
+        True,
+    ),  # fmt: skip
+    "operating_cash_flow": (
+        (
+            "NetCashProvidedByUsedInOperatingActivities",
+            "NetCashProvidedByUsedInOperatingActivitiesContinuingOperations",
+        ),
+        True,
+    ),  # fmt: skip
+    "capex": (
+        ("PaymentsToAcquirePropertyPlantAndEquipment", "PaymentsToAcquireProductiveAssets"),
+        True,
+    ),  # fmt: skip
+    # Cash and short-term investments is their sum: few filers tag the total (#589).
+    "short_term_investments": (("ShortTermInvestments", "MarketableSecuritiesCurrent"), False),
+    "cash": (("CashAndCashEquivalentsAtCarryingValue",), False),
+    "short_term_debt": (("DebtCurrent", "ShortTermBorrowings"), False),
+    "taxes_payable": (("TaxesPayableCurrent", "AccruedIncomeTaxesCurrent"), False),
+    "liabilities": (("Liabilities",), False),
+    "retained_earnings": (("RetainedEarningsAccumulatedDeficit",), False),
+    "operating_income": (("OperatingIncomeLoss",), True),
+    "pretax_income": (
+        (
+            "IncomeLossFromContinuingOperationsBeforeIncomeTaxesExtraordinaryItemsNoncontrollingInterest",
+            "IncomeLossFromContinuingOperationsBeforeIncomeTaxesMinorityInterestAndIncomeLossFromEquityMethodInvestments",
+        ),
+        True,
+    ),  # fmt: skip
+    "preferred_stock": (("PreferredStockValue",), False),
+    "minority_interest": (("MinorityInterest",), False),
+    "shares_outstanding": (("dei:EntityCommonStockSharesOutstanding",), False),
+    "shares_diluted": (("WeightedAverageNumberOfDilutedSharesOutstanding",), True),
+    "net_fixed_assets": (("PropertyPlantAndEquipmentNet",), False),
 }
-UNITS = ("USD", "USD/shares")  # the units read: dollars, and dollars per share
+UNITS = ("USD", "USD/shares", "shares")  # the units read: dollars, per share, and shares
 YEAR = (350, 380)  # the days of a period that counts as a fiscal year, for a flow
 QUARTER = (80, 100)  # the days of a period that counts as a quarter (#565)
 HALF = (170, 190)  # the days of a six-month year-to-date period
@@ -48,6 +92,23 @@ STEPS = ((HALF, QUARTER), (NINE, HALF), (YEAR, NINE))
 Flow = tuple[str, str, str, float]  # a fact's start, end, filing date and value
 
 
+def _units(document: Mapping[str, Any], concept: str) -> Mapping[str, Any]:
+    """A concept's facts by unit. A concept such as "dei:X" names its taxonomy; else us-gaap.
+
+    Args:
+        document: The company-facts file.
+        concept: The concept's name.
+
+    Returns:
+        Its facts, keyed by unit, or none.
+    """
+    taxonomy, _, name = concept.rpartition(":")
+    units: Mapping[str, Any] = (
+        document.get("facts", {}).get(taxonomy or "us-gaap", {}).get(name, {}).get("units", {})
+    )
+    return units
+
+
 def _flows(document: Mapping[str, Any], field: str) -> list[Flow]:
     """Every flow of a field, whatever its period. The first concept wins a tie.
 
@@ -58,10 +119,9 @@ def _flows(document: Mapping[str, Any], field: str) -> list[Flow]:
     Returns:
         ``(start, end, filed, value)`` for each period and filing.
     """
-    gaap = document.get("facts", {}).get("us-gaap", {})
     found: dict[tuple[str, str, str], float] = {}
     for concept in FIELDS[field][0]:
-        units = gaap.get(concept, {}).get("units", {})
+        units = _units(document, concept)
         for unit in UNITS:
             for fact in units.get(unit, []):
                 if "start" in fact:
@@ -125,10 +185,9 @@ def facts(document: Mapping[str, Any], field: str) -> list[tuple[str, str, float
     if field not in FIELDS:
         raise ValueError(f"unknown field {field!r}: one of {', '.join(FIELDS)}")
     concepts, flow = FIELDS[field]
-    gaap = document.get("facts", {}).get("us-gaap", {})
     found: dict[tuple[str, str], float] = {}
     for concept in concepts:
-        units = gaap.get(concept, {}).get("units", {})
+        units = _units(document, concept)
         for unit in UNITS:
             for fact in units.get(unit, []):
                 if flow != ("start" in fact):
