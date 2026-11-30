@@ -184,7 +184,14 @@ def rules(rng: np.random.Generator) -> dict[str, Callable]:
     """
 
     def money(test: Callable[[dict], bool]) -> Callable:
-        """A rule that backs each money-line side that passes ``test``."""
+        """A rule that backs each money-line side that passes ``test``.
+
+        Args:
+            test: Whether a money-line bet is one the rule backs.
+
+        Returns:
+            The rule.
+        """
         return lambda bs: [b for b in bs if b["market"] == "moneyline" and test(b)]
 
     out = {"favourite": money(lambda b: b["odds"] < b["other"]),
@@ -197,7 +204,14 @@ def rules(rng: np.random.Generator) -> dict[str, Callable]:
            "over": _side("total", "over"), "under": _side("total", "under")}  # fmt: skip
 
     def random_bettor(bs: list[dict]) -> list[dict]:
-        """A tenth of the money-line bets, at random."""
+        """A tenth of the money-line bets, at random.
+
+        Args:
+            bs: A game's bets.
+
+        Returns:
+            The bets placed.
+        """
         return [b for b in bs if b["market"] == "moneyline" and rng.random() < 0.1]
 
     return out | {f"random_{k:02d}": random_bettor for k in range(RANDOM_BETTORS)}
@@ -263,7 +277,14 @@ def persistence(table: dict[tuple, dict], least: int, rng: np.random.Generator,
              len(seasons))]) for _ in range(BOOTSTRAP)]  # fmt: skip
 
     def ci(a: np.ndarray) -> list[float]:
-        """A 95% interval for the rank correlation of ``a`` with next season's return."""
+        """A 95% interval for the rank correlation of ``a`` with next season's return.
+
+        Args:
+            a: This season's measure, one value per pair.
+
+        Returns:
+            The low and high ends.
+        """
         return [round(float(np.quantile([_spearman(a[i], ahead[i]) for i in boots], q)), 3)
                 for q in (0.025, 0.975)]  # fmt: skip
 
