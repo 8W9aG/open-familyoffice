@@ -10,3 +10,5 @@ sources:
     symbol: "789019"
   - dataset: sec-xbrl
     symbol: "789019"
+  - dataset: index-history
+    symbol: "MSFT"

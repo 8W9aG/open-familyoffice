@@ -13,9 +13,9 @@ from __future__ import annotations
 
 import bisect
 import math
-from collections.abc import Callable, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from datetime import datetime, timedelta
-from typing import Any
+from typing import Any, Protocol
 
 from open_familyoffice.actions import SPLIT, Known, basis, scaled
 from open_familyoffice.store import Bar, known_times
@@ -137,3 +137,41 @@ def incremental() -> Feed:
         return index.at(t)
 
     return feed
+
+
+class Readings(Protocol):
+    """What a strategy may read: ``strategies.Data``."""
+
+    series: Mapping[Any, list[Any]]
+
+    def ticker(self, ticker: str) -> list[Any]:
+        """The bars of a ticker's first source.
+
+        Args:
+            ticker: The ticker's id.
+
+        Returns:
+            The bars, in time order.
+        """
+
+    def filed(self, ticker: str, field: str) -> list[Any]:
+        """The bars of one field of a ticker's filings in ``sec-xbrl`` (#828).
+
+        Args:
+            ticker: The ticker's id.
+            field: The field, one of ``xbrl.FIELDS``.
+
+        Returns:
+            The bars, in time order, or none.
+        """
+
+    def member(self, ticker: str, index: str) -> list[Any]:
+        """The bars of a ticker's membership of an index (#865).
+
+        Args:
+            ticker: The ticker's id.
+            index: The index, such as ``sp100``.
+
+        Returns:
+            The bars, in time order, or none.
+        """

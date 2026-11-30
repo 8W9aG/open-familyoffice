@@ -10,3 +10,5 @@ sources:
     symbol: "1652044"
   - dataset: sec-xbrl
     symbol: "1652044"
+  - dataset: index-history
+    symbol: "GOOG"

@@ -10,3 +10,5 @@ sources:
     symbol: "310158"
   - dataset: sec-xbrl
     symbol: "310158"
+  - dataset: index-history
+    symbol: "MRK"

@@ -12,3 +12,5 @@ sources:
     symbol: AAPL
   - dataset: sec-xbrl
     symbol: "320193"
+  - dataset: index-history
+    symbol: "AAPL"

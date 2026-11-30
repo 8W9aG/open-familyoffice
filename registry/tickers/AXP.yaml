@@ -10,3 +10,5 @@ sources:
     symbol: "4962"
   - dataset: sec-xbrl
     symbol: "4962"
+  - dataset: index-history
+    symbol: "AXP"

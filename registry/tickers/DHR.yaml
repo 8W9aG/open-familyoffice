@@ -10,3 +10,5 @@ sources:
     symbol: "313616"
   - dataset: sec-xbrl
     symbol: "313616"
+  - dataset: index-history
+    symbol: "DHR"

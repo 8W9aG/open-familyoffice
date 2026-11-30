@@ -28,12 +28,13 @@ from datetime import datetime
 from typing import cast
 
 from open_familyoffice.interpreter import interpret
-from open_familyoffice.spec import filed_fields
+from open_familyoffice.spec import filed_fields, indexes
 from open_familyoffice.store import Bar
 from open_familyoffice.units import Registry, Source, Strategy
 
 Targets = Callable[["Data", datetime], dict[str, float]]
 XBRL = "sec-xbrl"  # a ticker's source here has its CIK, and a rule reads it by field (#828)
+INDEX = "index-history"  # a ticker's source here is its index symbol, read by index (#865)
 
 
 class StrategyError(ValueError):
@@ -68,25 +69,42 @@ class Data:
         Returns:
             The bars, in time order, or none when the ticker has no such source.
         """
-        cik = _cik(self.registry, ticker)
-        return self.series.get(Source(XBRL, f"{cik}.{field}"), []) if cik else []
+        cik = _own(self.registry, ticker, XBRL)  # None reads no series
+        return self.series.get(Source(XBRL, f"{cik}.{field}"), [])
+
+    def member(self, ticker: str, index: str) -> list[Bar]:
+        """The bars of a ticker's membership of an index (#865).
+
+        Args:
+            ticker: The ticker's id.
+            index: The index, such as ``sp100``.
+
+        Returns:
+            The bars, in time order, or none when the ticker has no ``index-history`` source.
+        """
+        symbol = _own(self.registry, ticker, INDEX)  # None reads no series
+        return self.series.get(Source(INDEX, f"{index}.{symbol}"), [])
 
 
-def _cik(registry: Registry, ticker: str) -> str | None:
-    """A ticker's CIK in ``sec-xbrl``, or None when it has no such source.
+def _own(registry: Registry, ticker: str, dataset: str) -> str | None:
+    """A ticker's symbol in a dataset, or None when it has no source there.
 
     Args:
         registry: The registry.
         ticker: The ticker's id.
+        dataset: The dataset, such as ``sec-xbrl``, where the symbol is its CIK.
 
     Returns:
-        The CIK.
+        The symbol.
     """
-    return next((s.symbol for s in registry.tickers[ticker].sources if s.dataset == XBRL), None)
+    return next((s.symbol for s in registry.tickers[ticker].sources if s.dataset == dataset),
+                None)  # fmt: skip
 
 
 def filed(registry: Registry, strategy: Strategy) -> list[Source]:
-    """The ``sec-xbrl`` series that a strategy's rule reads: each field of each ticker (#828).
+    """The series that a rule reads from its tickers' own sources: filings and memberships.
+
+    These are each ``sec-xbrl`` field of each ticker (#828), and each index membership (#865).
 
     Args:
         registry: The registry.
@@ -95,9 +113,12 @@ def filed(registry: Registry, strategy: Strategy) -> list[Source]:
     Returns:
         The series, by ticker and then field.
     """
-    fields = sorted(filed_fields(strategy.rule)) if strategy.rule else []
-    ciks = [c for t in strategy.tickers if (c := _cik(registry, t))]
-    return [Source(XBRL, f"{cik}.{field}") for cik in ciks for field in fields]
+    fields = sorted(filed_fields(strategy.rule))  # a strategy with no rule has none
+    ciks = [c for t in strategy.tickers if (c := _own(registry, t, XBRL))]
+    found = [Source(XBRL, f"{cik}.{field}") for cik in ciks for field in fields]
+    named = sorted(indexes(strategy.rule))
+    symbols = [s for t in strategy.tickers if (s := _own(registry, t, INDEX))]
+    return found + [Source(INDEX, f"{index}.{s}") for s in symbols for index in named]
 
 
 def implementation(strategy: str) -> Targets | None:

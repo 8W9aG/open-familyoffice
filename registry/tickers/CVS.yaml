@@ -10,3 +10,5 @@ sources:
     symbol: "64803"
   - dataset: sec-xbrl
     symbol: "64803"
+  - dataset: index-history
+    symbol: "CVS"

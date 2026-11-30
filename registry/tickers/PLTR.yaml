@@ -10,3 +10,5 @@ sources:
     symbol: "1321655"
   - dataset: sec-xbrl
     symbol: "1321655"
+  - dataset: index-history
+    symbol: "PLTR"

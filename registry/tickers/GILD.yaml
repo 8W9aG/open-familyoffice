@@ -10,3 +10,5 @@ sources:
     symbol: "882095"
   - dataset: sec-xbrl
     symbol: "882095"
+  - dataset: index-history
+    symbol: "GILD"

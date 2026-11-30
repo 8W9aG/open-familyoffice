@@ -10,3 +10,5 @@ sources:
     symbol: "896878"
   - dataset: sec-xbrl
     symbol: "896878"
+  - dataset: index-history
+    symbol: "INTU"

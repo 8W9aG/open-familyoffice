@@ -10,3 +10,5 @@ sources:
     symbol: "51143"
   - dataset: sec-xbrl
     symbol: "51143"
+  - dataset: index-history
+    symbol: "IBM"

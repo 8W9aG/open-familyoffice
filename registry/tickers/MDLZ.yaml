@@ -10,3 +10,5 @@ sources:
     symbol: "1103982"
   - dataset: sec-xbrl
     symbol: "1103982"
+  - dataset: index-history
+    symbol: "MDLZ"

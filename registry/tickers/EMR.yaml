@@ -10,3 +10,5 @@ sources:
     symbol: "32604"
   - dataset: sec-xbrl
     symbol: "32604"
+  - dataset: index-history
+    symbol: "EMR"

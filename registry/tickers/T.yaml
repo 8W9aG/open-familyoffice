@@ -10,3 +10,5 @@ sources:
     symbol: "732717"
   - dataset: sec-xbrl
     symbol: "732717"
+  - dataset: index-history
+    symbol: "T"
