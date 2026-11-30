@@ -38,8 +38,10 @@ WAITS = (0, 30, 60, 120, 240)  # seconds to wait before each try, when Wikipedia
 PAUSE = 3  # seconds between pages of revisions, as Wikipedia asks of clients
 SYMBOL = re.compile(r"[A-Z]{1,5}(?:[.-][A-Z])?")
 # A typo, or a company that only changed its symbol, to the symbol it has now.
+# Each rename keeps its SEC CIK (#890): Kraft Foods became Mondelez, United Technologies RTX,
+# and Sara Lee Hillshire. The page's "CTS" row names Cognizant, whose symbol is CTSH.
 ALIASES = {"APPL": "AAPL", "HONA": "HON", "BRK-B": "BRK.B", "FB": "META", "PCLN": "BKNG",
-           "BK": "BNY"}  # fmt: skip
+           "BK": "BNY", "KFT": "MDLZ", "UTX": "RTX", "SLE": "HSH", "CTS": "CTSH"}  # fmt: skip
 FIELD = "member"  # a bar's field: 1 while the symbol is a member, else 0
 KEEP = timedelta(hours=1)  # how long one pull's history serves the next symbols' pulls
 _kept: dict[str, tuple[datetime, list[Revision]]] = {}  # each index's history, with when read

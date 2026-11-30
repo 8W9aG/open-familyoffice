@@ -1,0 +1,14 @@
+name: "Simon Property Group"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: yahoo-finance
+    symbol: SPG
+  - dataset: sec-edgar
+    symbol: "1063761"
+  - dataset: sec-xbrl
+    symbol: "1063761"
+  - dataset: index-history
+    symbol: "SPG"

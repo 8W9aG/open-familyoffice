@@ -1,0 +1,14 @@
+name: "Freeport-McMoRan"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: yahoo-finance
+    symbol: FCX
+  - dataset: sec-edgar
+    symbol: "831259"
+  - dataset: sec-xbrl
+    symbol: "831259"
+  - dataset: index-history
+    symbol: "FCX"

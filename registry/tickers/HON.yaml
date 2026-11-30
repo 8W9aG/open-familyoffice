@@ -1,0 +1,14 @@
+name: "Honeywell"
+market: equities
+venue: NASDAQ
+regulated: true
+currency: USD
+sources:
+  - dataset: yahoo-finance
+    symbol: HON
+  - dataset: sec-edgar
+    symbol: "773840"
+  - dataset: sec-xbrl
+    symbol: "773840"
+  - dataset: index-history
+    symbol: "HON"

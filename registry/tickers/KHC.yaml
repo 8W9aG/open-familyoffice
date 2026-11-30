@@ -1,0 +1,14 @@
+name: "Kraft Heinz"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: yahoo-finance
+    symbol: KHC
+  - dataset: sec-edgar
+    symbol: "1637459"
+  - dataset: sec-xbrl
+    symbol: "1637459"
+  - dataset: index-history
+    symbol: "KHC"

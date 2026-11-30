@@ -1,0 +1,14 @@
+name: "Devon Energy"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: yahoo-finance
+    symbol: DVN
+  - dataset: sec-edgar
+    symbol: "1090012"
+  - dataset: sec-xbrl
+    symbol: "1090012"
+  - dataset: index-history
+    symbol: "DVN"

@@ -1,0 +1,14 @@
+name: "International Paper"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: yahoo-finance
+    symbol: IP
+  - dataset: sec-edgar
+    symbol: "51434"
+  - dataset: sec-xbrl
+    symbol: "51434"
+  - dataset: index-history
+    symbol: "IP"

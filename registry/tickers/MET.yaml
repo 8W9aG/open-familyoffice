@@ -1,0 +1,14 @@
+name: "MetLife"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: yahoo-finance
+    symbol: MET
+  - dataset: sec-edgar
+    symbol: "1099219"
+  - dataset: sec-xbrl
+    symbol: "1099219"
+  - dataset: index-history
+    symbol: "MET"

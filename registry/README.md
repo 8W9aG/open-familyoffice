@@ -56,6 +56,20 @@ NEE NFLX NOW NVDA ORCL PANW PEP PFE PG PLTR PM QCOM RTX SBUX SCHW SNDK SO T TMO 
 UBER UNH UNP UPS USB V VZ WFC WMT XOM
 ```
 
+**The members that left (#890).** The index's history (`index-history`, #865) names 74 symbols that were members from December 2008 and aren't now. Each was matched to a CIK in SEC EDGAR, and the company name its row gave was checked against EDGAR's. The 39 below still trade, as the same company, and are registered with Yahoo prices, their CIK and their index symbol. Colgate-Palmolive is `CL.N`, because `CL` is crude oil. Apache, Cigna and Xerox now file under a new holding company's CIK, so their XBRL history starts then.
+
+```text
+AEP AES AIG ALL APA BAX BIIB CHTR CI CL.N CPB CTSH DVN EBAY ETR EXC F FCX HAL HIG HON HPQ IP KHC
+KMI MET NKE NOV NSC OXY PYPL RF SLB SPG TGT TJX WMB WY XRX
+```
+
+Four were renames that keep their CIK, so `membership.ALIASES` maps them: Kraft Foods to Mondelez, United Technologies to RTX and Sara Lee to Hillshire. The page's "CTS" row names Cognizant, whose symbol is CTSH. Not registered yet:
+
+- **Symbols that now name another company:** AA (Alcoa Inc, now Howmet), DD (E.I. du Pont until 2017), DOW (Dow Chemical until 2017), FOX, FOXA and NWSA (the old News Corp and 21st Century Fox), S (Sprint, now SentinelOne), WB (Wachovia, now Weibo), EP (El Paso), SGP (Schering-Plough), APC (Anadarko) and TYC (Tyco, now Johnson Controls). Their membership series mixes companies, so they need a date-aware mapping.
+- **Delisted, with no free prices:** Altaba, Allergan, Avon, Baker Hughes Inc, Burlington Northern, CBS, Celgene, Covidien, EMC, Heinz, Hillshire, Merrill Lynch, Monsanto, NYSE Euronext, Raytheon Co, Time Warner, Walgreens (WAG and WBA), Wyeth and DowDuPont. They can't be held, so they wait for a source with delisted prices (#663).
+
+The universe stays survivor-biased until those are in: the stocks that failed or were taken over are the ones missing.
+
 ## Strategies
 
 `registry/strategies/<id>.yaml` is a rule that turns data into actions on one or more tickers.

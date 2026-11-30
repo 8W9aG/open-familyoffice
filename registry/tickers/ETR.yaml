@@ -1,0 +1,14 @@
+name: "Entergy"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: yahoo-finance
+    symbol: ETR
+  - dataset: sec-edgar
+    symbol: "65984"
+  - dataset: sec-xbrl
+    symbol: "65984"
+  - dataset: index-history
+    symbol: "ETR"

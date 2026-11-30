@@ -1,0 +1,14 @@
+name: "Colgate-Palmolive"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: yahoo-finance
+    symbol: CL
+  - dataset: sec-edgar
+    symbol: "21665"
+  - dataset: sec-xbrl
+    symbol: "21665"
+  - dataset: index-history
+    symbol: "CL"

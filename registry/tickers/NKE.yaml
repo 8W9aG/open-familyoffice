@@ -1,0 +1,14 @@
+name: "Nike, Inc."
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: yahoo-finance
+    symbol: NKE
+  - dataset: sec-edgar
+    symbol: "320187"
+  - dataset: sec-xbrl
+    symbol: "320187"
+  - dataset: index-history
+    symbol: "NKE"

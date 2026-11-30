@@ -1,0 +1,14 @@
+name: "Biogen"
+market: equities
+venue: NASDAQ
+regulated: true
+currency: USD
+sources:
+  - dataset: yahoo-finance
+    symbol: BIIB
+  - dataset: sec-edgar
+    symbol: "875045"
+  - dataset: sec-xbrl
+    symbol: "875045"
+  - dataset: index-history
+    symbol: "BIIB"
