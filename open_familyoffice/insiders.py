@@ -148,9 +148,7 @@ def quarter(get: Get, which: Quarter) -> Days:
 
     Returns:
         Its filings (:func:`days`). A quarter that the SEC has not published has none.
-
-    Raises:
-        HTTPError: The SEC answered with an error other than 404.
+        Any other error from the SEC is raised again, and the quarter isn't kept.
     """
     if which not in _read:
         try:
