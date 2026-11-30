@@ -277,3 +277,25 @@ def football_data(division: str, seasons: tuple[str, ...], root: Path) -> None:
         found = rows(fetch(division, season), division, season)
         kept = save(root, division, found, datetime.now(UTC))
         click.echo(f"{division} {season}: {len(found)} matches, {kept} new or changed")
+
+
+@main.command("sec-text")
+@click.argument("ciks", nargs=-1, required=True, type=int)
+@click.option("--store", "root", required=True, type=click.Path(file_okay=False, path_type=Path),
+              help="The store's root: the Volume's mount, or a local folder.")  # fmt: skip
+def sec_text(ciks: tuple[int, ...], root: Path) -> None:
+    """Keep the text of companies' 10-K, 10-Q and S-1 filings, and record its measures (#568).
+
+    Args:
+        ciks: The companies' central index keys, such as 320193.
+        root: The store's root.
+    """
+    from datetime import UTC, datetime
+
+    from open_familyoffice import fetchers, filings, spinoffs
+    from open_familyoffice.store import Store
+
+    get = spinoffs.paced(fetchers._sec)
+    for cik in ciks:
+        new, revised = filings.pull(Store(root), cik, get, datetime.now(UTC))
+        click.echo(f"{cik}: {new} new and {revised} revised measures")

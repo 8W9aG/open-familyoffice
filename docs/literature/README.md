@@ -226,7 +226,7 @@ The statuses:
 | [Characteristics of Risk and Return in Risk Arbitrage](merger-arbitrage-risk.md) (Mitchell & Pulvino, 2001) | planned | Merger arbitrage loses in market crashes, like a short index put. After costs and position limits its excess return is about 4% a year. #8 and #9 use it. |
 | [BioPharmCatalyst, and Returns around Biotech Catalysts](biopharmcatalyst.md) (BioPharmCatalyst, read 2026) | not applicable | The site renders only in a browser, so it stays unread. openFDA records approvals almost alone, and ClinicalTrials.gov keeps no past versions in its API. Three studies find large moves on the day, but no strategy tested after costs. |
 | [When Is a Liability Not a Liability?](loughran-mcdonald-dictionaries.md) (Loughran & McDonald, 2011) | planned | Finance word lists for tone, since 73.8% of Harvard negative words in 10-Ks aren't negative in finance. Tone relates weakly to the 4-day return from the filing, and a 12-month long-short has no significant alpha. |
-| [Lazy Prices](lazy-prices.md) (Cohen, Malloy & Nguyen, 2020) | planned | Firms whose 10-K or 10-Q text changes from last year underperform, by 0.34% to 0.51% a month value-weighted. The return comes over the next months, not at the filing. #568 would store the filings' text. |
+| [Lazy Prices](lazy-prices.md) (Cohen, Malloy & Nguyen, 2020) | planned | Firms whose 10-K or 10-Q text changes from last year underperform, by 0.34% to 0.51% a month value-weighted. The return comes over the next months, not at the filing. #568 stores the filings' text, and #928 would test the strategy. |
 
 ## Crypto market data
 

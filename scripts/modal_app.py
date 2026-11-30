@@ -143,6 +143,22 @@ def pull_matches(division: str = "E0", seasons: str = "2425") -> None:
     volume.commit()
 
 
+@app.function(image=image, volumes={DATA: volume}, timeout=6 * 60 * 60)
+def pull_filings(ciks: str) -> None:
+    """Keep companies' 10-K, 10-Q and S-1 text on the Volume, record its measures, commit (#568).
+
+    Run it by hand: ``modal run scripts/modal_app.py::pull_filings --ciks 320193,789019``.
+    A first pull reads every filing of each company, a few hundred megabytes for a large one.
+
+    Args:
+        ciks: The companies' central index keys, separated by commas.
+    """
+    from open_familyoffice.cli import sec_text
+
+    sec_text.callback(tuple(int(c) for c in ciks.split(",")), Path(DATA))  # type: ignore[misc]
+    volume.commit()
+
+
 @app.function(image=image, volumes={DATA: volume}, timeout=60 * 60)
 def build_graph(name: str = "macro") -> None:
     """Build a dependency graph from the Volume's series, keep it there, then commit (#427).

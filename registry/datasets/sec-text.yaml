@@ -1,0 +1,8 @@
+name: SEC EDGAR filing text
+description: "The text of companies' 10-K, 10-Q and S-1 filings, by section, and measures of how a filing changed from the year before (#568). A symbol is the company's central index key. Each filing's primary document is read once, with its markup and its tables of numbers dropped, and kept on the Volume under filings/<CIK>/. The main sections are split out: a 10-K's Item 1A (risk factors) and Item 7 (MD&A), a 10-Q's MD&A and risk factors, and an S-1's risk factors. The store holds only the measures, one bar at each 10-K's and 10-Q's acceptance time. They are the cosine similarity of word counts and the Jaccard similarity of word sets, against the same form filed 300 to 430 days before, for the whole text and for each section that both filings have, as in Cohen, Malloy and Nguyen (2020). Flags say which sections were found. An amendment is kept as its own vintage, but has no measures. An S-1 has text only. Full text on EDGAR begins in about 1993 to 1996. In a sample of 20 tickers' 10-Ks and 10-Qs from 2021, the splitter found every 10-K's risk factors and every 10-Q's MD&A. It found 104 of 115 10-K MD&As: 6 were incorporated by reference from an exhibit, and 5 were one company's combined MD&A that it couldn't split. It found 170 of 350 10-Q risk-factor items. The rest only said that nothing had changed, or had no such item. Free with no key, but each client must give a contact in its User-Agent. Pull it by hand with the CLI command sec-text, or the Modal function pull_filings."
+provider: U.S. Securities and Exchange Commission
+url: https://www.sec.gov/search-filings
+access: free
+survivorship: free
+publish: raw
+frequencies: [quarterly]
