@@ -1,0 +1,64 @@
+{"experiment": "data", "games": 5522, "bets": 8144, "games_with_bets": 3433, "seasons": [2014, 2015, 2016, 2017, 2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025, 2026], "markets": {"moneyline": 6864, "line": 666, "total": 614}, "books": {"betr": 1310, "bet365": 4386, "pinnacle": 2448}}
+{"experiment": "calibration", "market": "moneyline", "bin": [null, -0.2], "bets": 664, "expected": -0.2802, "realised": -0.2933, "ci": [-0.3792, -0.1982]}
+{"experiment": "calibration", "market": "moneyline", "bin": [-0.2, -0.1], "bets": 1113, "expected": -0.1307, "realised": -0.1589, "ci": [-0.2255, -0.0878]}
+{"experiment": "calibration", "market": "moneyline", "bin": [-0.1, -0.05], "bets": 1181, "expected": -0.0693, "realised": -0.0575, "ci": [-0.1177, 0.003]}
+{"experiment": "calibration", "market": "moneyline", "bin": [-0.05, -0.02], "bets": 1036, "expected": -0.0345, "realised": -0.0442, "ci": [-0.0861, -0.0048]}
+{"experiment": "calibration", "market": "moneyline", "bin": [-0.02, 0.0], "bets": 557, "expected": -0.01, "realised": 0.012, "ci": [-0.0667, 0.0916]}
+{"experiment": "calibration", "market": "moneyline", "bin": [0.0, 0.02], "bets": 499, "expected": 0.0092, "realised": -0.0499, "ci": [-0.1362, 0.0451]}
+{"experiment": "calibration", "market": "moneyline", "bin": [0.02, 0.05], "bets": 588, "expected": 0.0353, "realised": -0.0066, "ci": [-0.0943, 0.0807]}
+{"experiment": "calibration", "market": "moneyline", "bin": [0.05, 0.1], "bets": 547, "expected": 0.0752, "realised": 0.1751, "ci": [0.0759, 0.2818]}
+{"experiment": "calibration", "market": "moneyline", "bin": [0.1, 0.2], "bets": 469, "expected": 0.1477, "realised": 0.1501, "ci": [0.0236, 0.2742]}
+{"experiment": "calibration", "market": "moneyline", "bin": [0.2, null], "bets": 210, "expected": 0.387, "realised": 0.2575, "ci": [0.0727, 0.4579]}
+{"experiment": "calibration", "market": "line", "bin": [-0.1, -0.05], "bets": 279, "expected": -0.0627, "realised": -0.1357, "ci": [-0.2322, -0.0515]}
+{"experiment": "calibration", "market": "line", "bin": [-0.05, -0.02], "bets": 218, "expected": -0.036, "realised": 0.0328, "ci": [-0.0677, 0.1337]}
+{"experiment": "calibration", "market": "total", "bin": [-0.1, -0.05], "bets": 226, "expected": -0.0547, "realised": -0.0609, "ci": [-0.1448, 0.0155]}
+{"experiment": "calibration", "market": "total", "bin": [-0.05, -0.02], "bets": 190, "expected": -0.037, "realised": -0.0737, "ci": [-0.1743, 0.0297]}
+{"experiment": "slope", "market": "moneyline", "subset": "all", "bets": 6864, "intercept": -0.0081, "intercept_ci": [-0.0244, 0.0083], "slope": 0.9755, "slope_ci": [0.7257, 1.2275]}
+{"experiment": "slope", "market": "moneyline", "subset": "pinnacle", "bets": 2130, "intercept": -0.021, "intercept_ci": [-0.0497, 0.0124], "slope": 0.6292, "slope_ci": [0.0323, 1.3947]}
+{"experiment": "slope", "market": "moneyline", "subset": "bet365", "bets": 3870, "intercept": 0.0032, "intercept_ci": [-0.0203, 0.0255], "slope": 1.1043, "slope_ci": [0.7571, 1.4702]}
+{"experiment": "slope", "market": "moneyline", "subset": "betr", "bets": 864, "intercept": -0.0178, "intercept_ci": [-0.0522, 0.0222], "slope": 0.9721, "slope_ci": [0.5616, 1.3642]}
+{"experiment": "slope", "market": "moneyline", "subset": "2014", "bets": 532, "intercept": -0.0435, "intercept_ci": [-0.0907, 0.0152], "slope": 0.2636, "slope_ci": [-0.8351, 1.56]}
+{"experiment": "slope", "market": "moneyline", "subset": "2015", "bets": 534, "intercept": 0.0259, "intercept_ci": [-0.0431, 0.106], "slope": 0.9708, "slope_ci": [-0.4224, 2.5343]}
+{"experiment": "slope", "market": "moneyline", "subset": "2016", "bets": 530, "intercept": -0.0596, "intercept_ci": [-0.1078, -0.013], "slope": -0.4828, "slope_ci": [-1.8343, 0.7439]}
+{"experiment": "slope", "market": "moneyline", "subset": "2017", "bets": 534, "intercept": -0.0159, "intercept_ci": [-0.0767, 0.0574], "slope": 1.2973, "slope_ci": [0.1057, 3.2999]}
+{"experiment": "slope", "market": "moneyline", "subset": "2018", "bets": 530, "intercept": -0.0163, "intercept_ci": [-0.0958, 0.0554], "slope": 0.5585, "slope_ci": [-0.9402, 1.9007]}
+{"experiment": "slope", "market": "moneyline", "subset": "2019", "bets": 532, "intercept": 0.007, "intercept_ci": [-0.0609, 0.0732], "slope": 0.9206, "slope_ci": [-0.224, 2.0491]}
+{"experiment": "slope", "market": "moneyline", "subset": "2020", "bets": 536, "intercept": 0.0091, "intercept_ci": [-0.0528, 0.0864], "slope": 1.456, "slope_ci": [0.3726, 2.7062]}
+{"experiment": "slope", "market": "moneyline", "subset": "2021", "bets": 568, "intercept": 0.0282, "intercept_ci": [-0.0334, 0.0994], "slope": 1.0689, "slope_ci": [-0.0989, 2.3685]}
+{"experiment": "slope", "market": "moneyline", "subset": "2022", "bets": 564, "intercept": 0.0099, "intercept_ci": [-0.0382, 0.0701], "slope": 1.486, "slope_ci": [0.8645, 2.3181]}
+{"experiment": "slope", "market": "moneyline", "subset": "2023", "bets": 570, "intercept": 0.0056, "intercept_ci": [-0.0563, 0.0684], "slope": 0.9747, "slope_ci": [0.0181, 1.889]}
+{"experiment": "slope", "market": "moneyline", "subset": "2024", "bets": 570, "intercept": -0.0395, "intercept_ci": [-0.0908, 0.0103], "slope": 0.9068, "slope_ci": [0.2482, 1.598]}
+{"experiment": "slope", "market": "moneyline", "subset": "2025", "bets": 540, "intercept": -0.027, "intercept_ci": [-0.0772, 0.0263], "slope": 0.9069, "slope_ci": [0.2749, 1.5]}
+{"experiment": "slope", "market": "moneyline", "subset": "2026", "bets": 324, "intercept": -0.0062, "intercept_ci": [-0.061, 0.0678], "slope": 1.0269, "slope_ci": [0.3875, 1.5999]}
+{"experiment": "slope", "market": "moneyline", "subset": "shin", "bets": 6864, "intercept": -0.0026, "intercept_ci": [-0.0184, 0.0138], "slope": 0.9415, "slope_ci": [0.6907, 1.1862]}
+{"experiment": "slope", "market": "line", "subset": "all", "bets": 666, "intercept": 0.0262, "intercept_ci": [-0.091, 0.1541], "slope": 1.5726, "slope_ci": [-1.1858, 4.5333]}
+{"experiment": "slope", "market": "line", "subset": "pinnacle", "bets": 172, "intercept": -0.051, "intercept_ci": [-0.1717, 0.0842], "slope": -1.1014, "slope_ci": [-6.1047, 4.3308]}
+{"experiment": "slope", "market": "line", "subset": "bet365", "bets": 302, "intercept": 0.0457, "intercept_ci": [-0.2269, 0.3637], "slope": 1.9439, "slope_ci": [-3.766, 8.6329]}
+{"experiment": "slope", "market": "line", "subset": "betr", "bets": 192, "intercept": 0.1494, "intercept_ci": [-0.0829, 0.4315], "slope": 3.9072, "slope_ci": [-0.7029, 9.655]}
+{"experiment": "slope", "market": "line", "subset": "shin", "bets": 666, "intercept": 0.0217, "intercept_ci": [-0.0979, 0.1415], "slope": 1.4625, "slope_ci": [-1.3808, 4.2823]}
+{"experiment": "slope", "market": "total", "subset": "all", "bets": 614, "intercept": -0.0293, "intercept_ci": [-0.135, 0.0792], "slope": -0.0512, "slope_ci": [-2.861, 3.3447]}
+{"experiment": "slope", "market": "total", "subset": "pinnacle", "bets": 146, "intercept": -0.0192, "intercept_ci": [-0.3315, 0.2533], "slope": 0.1713, "slope_ci": [-12.8372, 11.5954]}
+{"experiment": "slope", "market": "total", "subset": "bet365", "bets": 214, "intercept": 0.7498, "intercept_ci": [-0.6055, 1.5345], "slope": 16.438, "slope_ci": [-11.4386, 32.5911]}
+{"experiment": "slope", "market": "total", "subset": "betr", "bets": 254, "intercept": -0.0212, "intercept_ci": [-0.1314, 0.0676], "slope": -0.2743, "slope_ci": [-3.1864, 3.2682]}
+{"experiment": "slope", "market": "total", "subset": "shin", "bets": 614, "intercept": -0.0369, "intercept_ci": [-0.1347, 0.0741], "slope": -0.2662, "slope_ci": [-2.7867, 3.2663]}
+{"experiment": "noise", "market": "moneyline", "bets": 6864, "sd_clv": 0.1488, "sd_profit": 1.1238, "ratio_squared": 57.1}
+{"experiment": "noise", "market": "line", "bets": 666, "sd_clv": 0.0352, "sd_profit": 0.9623, "ratio_squared": 745.5}
+{"experiment": "noise", "market": "total", "bets": 614, "sd_clv": 0.0529, "sd_profit": 0.9839, "ratio_squared": 345.7}
+{"experiment": "bettors", "least_bets": 30, "within_rule": false, "pairs": 88, "seasons": 12, "rho_clv": 0.163, "rho_clv_ci": [-0.184, 0.459], "rho_return": -0.214, "rho_return_ci": [-0.532, 0.081]}
+{"experiment": "bettors", "least_bets": 100, "within_rule": false, "pairs": 61, "seasons": 12, "rho_clv": 0.056, "rho_clv_ci": [-0.289, 0.354], "rho_return": -0.27, "rho_return_ci": [-0.56, 0.047]}
+{"experiment": "bettors", "least_bets": 30, "within_rule": true, "pairs": 88, "seasons": 12, "rho_clv": 0.099, "rho_clv_ci": [-0.165, 0.38], "rho_return": -0.284, "rho_return_ci": [-0.53, -0.012]}
+{"experiment": "bettors", "least_bets": 100, "within_rule": true, "pairs": 61, "seasons": 12, "rho_clv": 0.026, "rho_clv_ci": [-0.221, 0.318], "rho_return": -0.348, "rho_return_ci": [-0.589, -0.074]}
+{"experiment": "within-null", "least_bets": 30, "repeats": 100, "rho_return": -0.078, "rho_return_range": [-0.3, 0.124]}
+{"experiment": "within-null", "least_bets": 100, "repeats": 100, "rho_return": -0.089, "rho_return_range": [-0.338, 0.146]}
+{"experiment": "rules", "rule": "away", "bets": 3432, "clv": -0.0424, "return": -0.0257, "return_ci": [-0.0571, 0.0122]}
+{"experiment": "rules", "rule": "away-favourite", "bets": 1201, "clv": -0.0386, "return": -0.0107, "return_ci": [-0.0449, 0.0265]}
+{"experiment": "rules", "rule": "favourite", "bets": 3394, "clv": -0.0437, "return": -0.0368, "return_ci": [-0.0626, -0.0091]}
+{"experiment": "rules", "rule": "home", "bets": 3432, "clv": -0.0492, "return": -0.058, "return_ci": [-0.0858, -0.0315]}
+{"experiment": "rules", "rule": "home-underdog", "bets": 1201, "clv": -0.0534, "return": -0.0771, "return_ci": [-0.1549, -0.0088]}
+{"experiment": "rules", "rule": "line-away", "bets": 333, "clv": -0.0456, "return": -0.1277, "return_ci": [-0.2188, -0.027]}
+{"experiment": "rules", "rule": "line-home", "bets": 333, "clv": -0.0406, "return": 0.0493, "return_ci": [-0.0489, 0.151]}
+{"experiment": "rules", "rule": "longshot", "bets": 1318, "clv": -0.045, "return": -0.1035, "return_ci": [-0.1813, -0.0207]}
+{"experiment": "rules", "rule": "over", "bets": 307, "clv": -0.0409, "return": -0.0366, "return_ci": [-0.1217, 0.0618]}
+{"experiment": "rules", "rule": "random", "bets": 13713, "clv": -0.0469, "return": -0.0351, "return_ci": [-0.053, -0.0167]}
+{"experiment": "rules", "rule": "under", "bets": 307, "clv": -0.0326, "return": -0.0184, "return_ci": [-0.1223, 0.0577]}
+{"experiment": "rules", "rule": "underdog", "bets": 3394, "clv": -0.0475, "return": -0.0467, "return_ci": [-0.096, -0.0009]}

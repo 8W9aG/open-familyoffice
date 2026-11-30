@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 453" width="760" height="453" role="img">
+<title>Two bar groups. For rules with at least 30 and at least 100 bets a season, the rank correlation of next season&#x27;s return with this season&#x27;s CLV and with this season&#x27;s return, across rules and within each rule.</title>
+<style>:root{--surface:#fcfcfb;--ink:#0b0b0b;--ink2:#52514e;--muted:#6b6a66;--neutral:#8a8985;--wash:#d9d8d2;--grid:#e8e7e2;--axis:#bdbcb5;--c1:#2a78d6;--c2:#eb6834;--c3:#1baf7a}@media (prefers-color-scheme: dark){:root{--surface:#1a1a19;--ink:#f0efec;--ink2:#c3c2b7;--muted:#a3a299;--neutral:#8f8e86;--wash:#3f3f3b;--grid:#2c2c2a;--axis:#55554f;--c1:#3987e5;--c2:#d95926;--c3:#199e70}}
+.bg{fill:var(--surface)}
+text{font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;fill:var(--ink2);font-size:12px}
+.title{fill:var(--ink);font-size:17px;font-weight:600}
+.sub{font-size:13px}
+.head{fill:var(--ink);font-size:13px;font-weight:600}
+.ink{fill:var(--ink)}
+.small{fill:var(--muted);font-size:11px}
+.grid{stroke:var(--grid);stroke-width:1}
+.axis{stroke:var(--axis);stroke-width:1}
+.dip{stroke:var(--neutral);stroke-width:1}
+.curve{fill:none;stroke:var(--ink);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.line{fill:none;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.range{stroke-width:2;stroke-linecap:round}
+.ring{stroke:var(--surface);stroke-width:2}
+.open{fill:var(--surface);stroke-width:2}
+.soft{opacity:.25}
+.ridge path{vector-effect:non-scaling-stroke}
+@media (prefers-reduced-motion: reduce){*{animation:none!important}}
+.bg2{fill:var(--surface)}
+.mesh{fill:none;stroke:var(--surface);stroke-width:.7;stroke-opacity:.8}
+.contour{stroke:var(--ink);stroke-width:2;stroke-linecap:round}
+.dipfloor{stroke:var(--ink);stroke-width:1.4;stroke-opacity:.75}
+.fc1{fill:var(--c1)}.fc2{fill:var(--c2)}.fc3{fill:var(--c3)}
+.fneutral{fill:var(--neutral)}.fwash{fill:var(--wash)}
+.sc1{stroke:var(--c1)}.sc2{stroke:var(--c2)}.sc3{stroke:var(--c3)}
+.sneutral{stroke:var(--neutral)}.swash{stroke:var(--wash)}
+</style>
+<rect class="bg" width="760" height="453" rx="10"/>
+<text x="20.0" y="30.0" class="title">Neither a rule&#x27;s CLV nor its return ranks next season&#x27;s return with any precision.</text>
+<text x="20.0" y="53.0" class="title">Within a rule, past return is below 0, at the edge of the null&#x27;s -0.34 to 0.15</text>
+<text x="20.0" y="73.0" class="sub">Rank correlation with next season&#x27;s return, per rule and season, 95% intervals over</text>
+<text x="20.0" y="91.0" class="sub">seasons. Left: all rules. Right: each rule&#x27;s own mean taken out</text>
+<path class="grid" d="M70.0 355.4L394.0 355.4"/>
+<text x="63.0" y="359.4" class="small" text-anchor="end">−0.6</text>
+<path class="grid" d="M70.0 317.2L394.0 317.2"/>
+<text x="63.0" y="321.2" class="small" text-anchor="end">−0.4</text>
+<path class="grid" d="M70.0 278.9L394.0 278.9"/>
+<text x="63.0" y="282.9" class="small" text-anchor="end">−0.2</text>
+<path class="grid" d="M70.0 240.7L394.0 240.7"/>
+<text x="63.0" y="244.7" class="small" text-anchor="end">0.0</text>
+<path class="grid" d="M70.0 202.4L394.0 202.4"/>
+<text x="63.0" y="206.4" class="small" text-anchor="end">0.2</text>
+<path class="grid" d="M70.0 164.1L394.0 164.1"/>
+<text x="63.0" y="168.1" class="small" text-anchor="end">0.4</text>
+<path class="dip" d="M70.0 240.7L394.0 240.7"/>
+<text x="70.0" y="137.0" class="head">all rules</text>
+<text x="151.0" y="380.0" class="small" text-anchor="middle">≥ 30 bets</text>
+<rect class="fc1" x="107.8" y="209.5" width="28.0" height="31.2" rx="1.5"/>
+<path class="line sneutral" d="M121.8 275.9L121.8 152.8"/>
+<rect class="fc2" x="166.2" y="240.7" width="28.0" height="40.9" rx="1.5"/>
+<path class="line sneutral" d="M180.2 342.4L180.2 225.2"/>
+<text x="313.0" y="380.0" class="small" text-anchor="middle">≥ 100 bets</text>
+<rect class="fc1" x="269.8" y="229.9" width="28.0" height="10.7" rx="1.5"/>
+<path class="line sneutral" d="M283.8 295.9L283.8 172.9"/>
+<rect class="fc2" x="328.2" y="240.7" width="28.0" height="51.7" rx="1.5"/>
+<path class="line sneutral" d="M342.2 347.8L342.2 231.7"/>
+<path class="grid" d="M412.0 355.4L736.0 355.4"/>
+<path class="grid" d="M412.0 317.2L736.0 317.2"/>
+<path class="grid" d="M412.0 278.9L736.0 278.9"/>
+<path class="grid" d="M412.0 240.7L736.0 240.7"/>
+<path class="grid" d="M412.0 202.4L736.0 202.4"/>
+<path class="grid" d="M412.0 164.1L736.0 164.1"/>
+<path class="dip" d="M412.0 240.7L736.0 240.7"/>
+<text x="412.0" y="137.0" class="head">within each rule</text>
+<text x="493.0" y="380.0" class="small" text-anchor="middle">≥ 30 bets</text>
+<rect class="fc1" x="449.8" y="221.7" width="28.0" height="18.9" rx="1.5"/>
+<path class="line sneutral" d="M463.8 272.2L463.8 168.0"/>
+<rect class="fc2" x="508.2" y="240.7" width="28.0" height="54.3" rx="1.5"/>
+<path class="line sneutral" d="M522.2 342.0L522.2 242.9"/>
+<text x="655.0" y="380.0" class="small" text-anchor="middle">≥ 100 bets</text>
+<rect class="fc1" x="611.8" y="235.7" width="28.0" height="5.0" rx="1.5"/>
+<path class="line sneutral" d="M625.8 282.9L625.8 179.8"/>
+<rect class="fc2" x="670.2" y="240.7" width="28.0" height="66.6" rx="1.5"/>
+<path class="line sneutral" d="M684.2 353.3L684.2 254.8"/>
+<circle class="fc1" cx="25.0" cy="411.0" r="5"/>
+<text x="35.0" y="415.0">this season&#x27;s CLV</text>
+<circle class="fc2" cx="163.2" cy="411.0" r="5"/>
+<text x="173.2" y="415.0">this season&#x27;s return</text>
+</svg>
