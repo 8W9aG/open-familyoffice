@@ -229,7 +229,12 @@ def test_a_ticker_with_no_price_is_left_out_of_the_prices(root, tmp_path):  # no
     assert store.ledger("strategies", "hold-a")[0]["prices"] == {}
 
 
-def test_main_runs_a_tick_on_the_projects_registry_and_prints_it(tmp_path, capsys):
+def test_main_runs_a_tick_on_the_projects_registry_and_prints_it(tmp_path, capsys, monkeypatch):
+    def offline(symbol, horizon, last):
+        raise FetchSkipped("offline in this test")
+
+    for dataset in list(tick.FETCHERS):  # no network, whatever keys the environment holds
+        monkeypatch.setitem(tick.FETCHERS, dataset, offline)
     report = tick.main(tmp_path, T0)
     out = capsys.readouterr().out
     assert json.loads(out) == {"pulls": report.pulls, "actions": report.actions}
