@@ -159,7 +159,7 @@ class Readings(Protocol):
 
         Args:
             ticker: The ticker's id.
-            field: The field, one of ``xbrl.FIELDS``.
+            field: The field, one of ``xbrl.NAMES``.
 
         Returns:
             The bars, in time order, or none.

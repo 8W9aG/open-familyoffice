@@ -564,6 +564,7 @@ def test_filed_reads_the_ticker_s_own_field_and_min_the_lowest_of_a_window():
 def test_filed_must_name_an_xbrl_field():
     with pytest.raises(spec.SpecError, match=r"^rule.score.filed.field: one of revenue, "):
         spec.node({"filed": {"field": "ebitda"}}, P, "rule.score")
+    spec.node({"filed": {"field": "revenue_q"}}, P, "rule.score")  # a quarterly field (#565)
 
 
 def test_the_filed_fields_of_a_rule_are_found_wherever_they_are():

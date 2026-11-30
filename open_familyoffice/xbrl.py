@@ -33,6 +33,72 @@ FIELDS: dict[str, tuple[tuple[str, ...], bool]] = {
 }
 UNITS = ("USD", "USD/shares")  # the units read: dollars, and dollars per share
 YEAR = (350, 380)  # the days of a period that counts as a fiscal year, for a flow
+QUARTER = (80, 100)  # the days of a period that counts as a quarter (#565)
+HALF = (170, 190)  # the days of a six-month year-to-date period
+NINE = (260, 290)  # the days of a nine-month year-to-date period
+# Each quarterly field, and the annual field whose concepts carry it (#565).
+QUARTERLY = {"revenue_q": "revenue", "eps_diluted_q": "eps_diluted",
+             "dividends_per_share_q": "dividends_per_share"}  # fmt: skip
+# The quarterly fields that add across quarters, so a quarter may be a difference of two
+# periods. Diluted EPS doesn't: its share count changes, so it has direct quarters only.
+ADDITIVE = ("revenue_q", "dividends_per_share_q")
+NAMES = (*FIELDS, *QUARTERLY)  # every field that a symbol may name
+# Each longer period with the shorter one, of the same start, that a quarter is the rest of.
+STEPS = ((HALF, QUARTER), (NINE, HALF), (YEAR, NINE))
+Flow = tuple[str, str, str, float]  # a fact's start, end, filing date and value
+
+
+def _flows(document: Mapping[str, Any], field: str) -> list[Flow]:
+    """Every flow of a field, whatever its period. The first concept wins a tie.
+
+    Args:
+        document: The company-facts file.
+        field: A key of :data:`FIELDS` whose flag says it is a flow.
+
+    Returns:
+        ``(start, end, filed, value)`` for each period and filing.
+    """
+    gaap = document.get("facts", {}).get("us-gaap", {})
+    found: dict[tuple[str, str, str], float] = {}
+    for concept in FIELDS[field][0]:
+        units = gaap.get(concept, {}).get("units", {})
+        for unit in UNITS:
+            for fact in units.get(unit, []):
+                if "start" in fact:
+                    key = (fact["start"], fact["end"], fact["filed"])
+                    found.setdefault(key, float(fact["val"]))
+    return [(start, end, filed, v) for (start, end, filed), v in found.items()]
+
+
+def _days(start: str, end: str, bounds: tuple[int, int]) -> bool:
+    """Whether a period's length in days is within ``bounds``.
+
+    Args:
+        start: The first day, YYYY-MM-DD.
+        end: The last day.
+        bounds: The least and the most days.
+
+    Returns:
+        True when it is.
+    """
+    days = (date.fromisoformat(end) - date.fromisoformat(start)).days
+    return bounds[0] <= days <= bounds[1]
+
+
+def _first_and_restated(rows: list[tuple[str, str, float]]) -> list[tuple[str, str, float]]:
+    """Each period's first value and each value that changes it, by period end, then filing.
+
+    Args:
+        rows: ``(period end, filing date, value)``.
+
+    Returns:
+        The rows, sorted, without a later filing that repeats a value unchanged.
+    """
+    kept: list[tuple[str, str, float]] = []
+    for end, filed, value in sorted(rows):
+        if not kept or kept[-1][0] != end or kept[-1][2] != value:
+            kept.append((end, filed, value))
+    return kept
 
 
 def facts(document: Mapping[str, Any], field: str) -> list[tuple[str, str, float]]:
@@ -74,8 +140,52 @@ def facts(document: Mapping[str, Any], field: str) -> list[tuple[str, str, float
                     if not YEAR[0] <= days <= YEAR[1]:
                         continue
                 found.setdefault((fact["end"], fact["filed"]), float(fact["val"]))
-    kept: list[tuple[str, str, float]] = []
-    for end, filed, value in sorted((end, filed, value) for (end, filed), value in found.items()):
-        if not kept or kept[-1][0] != end or kept[-1][2] != value:
-            kept.append((end, filed, value))
-    return kept
+    return _first_and_restated([(end, filed, value) for (end, filed), value in found.items()])
+
+
+def series(document: Mapping[str, Any], field: str) -> list[tuple[str, str, float]]:
+    """A field's values: :func:`facts` for an annual field or a balance, else :func:`quarters`.
+
+    Args:
+        document: The company-facts file.
+        field: One of :data:`NAMES`.
+
+    Returns:
+        ``(period end, filing date, value)``, sorted.
+    """
+    return quarters(document, field) if field in QUARTERLY else facts(document, field)
+
+
+def quarters(document: Mapping[str, Any], field: str) -> list[tuple[str, str, float]]:
+    """A quarterly field's values, each known at the filing that gives it (#565).
+
+    A quarter is a flow of 80 to 100 days. Where a 10-Q has none, an additive field's
+    quarter is its year-to-date value less the one before it. Both have the same start.
+    So the second quarter is six months less the first, and the third nine months less
+    six. The fourth quarter is the 10-K's year less the nine months. Each difference is
+    known at its longer period's filing, and uses the shorter period's value as filed by
+    then. With no such value, the quarter is left out, not guessed. Diluted EPS doesn't
+    add, so it has direct quarters only.
+
+    Args:
+        document: The company-facts file.
+        field: A key of :data:`QUARTERLY`.
+
+    Returns:
+        ``(quarter end, filing date, value)`` for each first value and each restatement.
+    """
+    flows = _flows(document, QUARTERLY[field])
+    rows = [(e, f, v) for s, e, f, v in flows if _days(s, e, QUARTER)]
+    direct = {e for e, _, _ in rows}
+    if field in ADDITIVE:
+        for longer, shorter in STEPS:
+            for start, end, filed, value in flows:
+                if end in direct or not _days(start, end, longer):
+                    continue
+                # The shorter period of the same start, as filed by then: the latest such.
+                # A shorter period can't end on the same day, so "e < end" is "e <= end" here.
+                known = sorted((e, f, v) for s, e, f, v in flows if s == start  # pragma: no mutate
+                               and e < end and f <= filed and _days(s, e, shorter))  # fmt: skip
+                if known:
+                    rows.append((end, filed, round(value - known[-1][2], 6)))
+    return _first_and_restated(rows)
