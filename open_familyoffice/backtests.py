@@ -1,0 +1,114 @@
+"""The backtest that each strategy records in the repo, and how a reader gets it back (#874).
+
+``scripts/backtest.py`` writes ``backtests/<strategy>.json`` with the names of this module.
+The site reads each record with :func:`load` and shows it on the strategy's page. So a page
+has a verdict when the store has no evaluation for it. A record holds only derived results:
+the verdict, the checks and the metrics.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import json
+from collections.abc import Mapping
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Any
+
+from open_familyoffice.units import REGISTRY
+
+BACKTESTS = REGISTRY.parent / "backtests"  # each strategy's recorded backtest, <id>.json
+STRATEGIES = Path(__file__).parent / "strategies"  # code of a strategy with no rule
+NET = "strategy, net"  # the record's key for the strategy's own results, after costs
+BENCHMARK = "buy and hold"  # the record's key for the harness's benchmark
+# Each summary metric of a side, with the label of its row and its format.
+SUMMARY = {"total": ("Total", "{:+.1%}"), "a year": ("A year", "{:+.1%}"),
+           "volatility": ("Volatility", "{:+.1%}"), "sharpe": ("Sharpe ratio", "{:+.2f}"),
+           "max drawdown": ("Max drawdown", "{:+.1%}")}  # fmt: skip
+# The metrics of the harness that a record keeps, beside the table's.
+KEPT = ("costs", "turnover", "mean gross exposure", "dsr", "sharpe", "sharpe, excess")
+
+
+def fingerprint(unit: Any, code: Path = STRATEGIES) -> str:
+    """The SHA-256 of what decides a strategy's result, so a change needs a new backtest.
+
+    Args:
+        unit: The strategy (``units.Strategy``).
+        code: The folder of the strategies' modules, for a strategy with no rule.
+
+    Returns:
+        The hash of its tickers, datasets, horizon, parameters and rule. A strategy with no
+        rule hashes its module's source instead of a rule.
+    """
+    what: dict[str, Any] = {
+        "tickers": list(unit.tickers),
+        "datasets": [f"{s.dataset}/{s.symbol}" for s in unit.datasets],
+        "horizon": unit.horizon,
+        "parameters": dict(unit.parameters),
+        "rule": unit.rule,
+    }
+    if unit.rule is None:
+        module = code / f"{unit.id.replace('-', '_')}.py"
+        what["code"] = module.read_text() if module.exists() else None
+    text = json.dumps(what, sort_keys=True, separators=(",", ":"))
+    return hashlib.sha256(text.encode()).hexdigest()
+
+
+def rows(net: Mapping[str, float], benchmark: Mapping[str, float]) -> list[tuple[str, str, str]]:
+    """The table of the strategy against its benchmark, one row for each summary metric.
+
+    Args:
+        net: The strategy's summary, by the names of :data:`SUMMARY`.
+        benchmark: The benchmark's summary, by the same names.
+
+    Returns:
+        Each row's label, then the strategy's value and the benchmark's, formatted.
+    """
+    return [(label, form.format(net[name]), form.format(benchmark[name]))
+            for name, (label, form) in SUMMARY.items()]  # fmt: skip
+
+
+@dataclass(frozen=True)
+class Recorded:
+    """A strategy's recorded backtest, as its page shows it.
+
+    Attributes:
+        record: The record, as ``backtests/<strategy>.json`` holds it.
+        current: True when its fingerprint is the strategy's as it is now.
+    """
+
+    record: Mapping[str, Any]
+    current: bool
+
+    @property
+    def run(self) -> str:
+        """When the backtest ran, ISO 8601."""
+        return str(self.record["run"])
+
+    @property
+    def table(self) -> list[tuple[str, str, str]]:
+        """The rows of the strategy, net, against buy and hold (:func:`rows`)."""
+        return rows(self.record[NET], self.record[BENCHMARK])
+
+    @property
+    def metrics(self) -> list[tuple[str, str]]:
+        """Each kept metric with its value, to four significant figures, in :data:`KEPT` order."""
+        kept = self.record["metrics"]
+        return [(name, f"{kept[name]:.4g}") for name in KEPT if name in kept]
+
+
+def load(unit: Any, folder: Path = BACKTESTS) -> Recorded | None:
+    """A strategy's recorded backtest, or None when it has none.
+
+    Args:
+        unit: The strategy (``units.Strategy``).
+        folder: The folder of the records.
+
+    Returns:
+        The record, with whether it is current, or None when the folder has no file for it.
+    """
+    path = folder / f"{unit.id}.json"
+    if not path.is_file():
+        return None
+    record = json.loads(path.read_text(encoding="utf-8"))
+    return Recorded(record, record.get("fingerprint") == fingerprint(unit))

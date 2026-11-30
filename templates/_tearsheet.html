@@ -28,16 +28,46 @@
 </section>
 {% endmacro %}
 
-{% macro tearsheet(record, backtest, paper, read_at=none) %}
+{# A strategy's backtest in the repo, backtests/<id>.json (#874): numbers only, since the record keeps no series (#878). #}
+{% macro recorded_part(kept, record) %}
+<section class="mt-8">
+  <h3 class="text-lg font-semibold">Backtest in the repo (run on {{ kept.run[:10] }})</h3>
+  {% if not kept.current %}<p class="mt-1 text-sm font-semibold text-amber-700 dark:text-amber-400">Out of date: the strategy changed since this run, so its result may differ now.</p>{% endif %}
+  {% if record %}<p class="mt-1 text-sm text-slate-600 dark:text-slate-400">{% if record.at > kept.run %}The evaluation on the Volume is newer.{% else %}This backtest is newer than the evaluation on the Volume.{% endif %}</p>{% endif %}
+  <p class="mt-2">Verdict: <span class="font-semibold">{{ kept.record.verdict }}</span>, from {{ kept.record.start[:10] }} to {{ kept.record.end[:10] }}, {{ kept.record.periods }} periods.</p>
+  <ul class="mt-2 text-sm">
+    {% for c in kept.record.checks %}<li>{{ "Passed" if c.passed else "Failed" }}: {{ c.name }}. {{ c.reason }}</li>{% endfor %}
+  </ul>
+  <p class="mt-2 text-sm text-slate-600 dark:text-slate-400">Its trial count comes from the backtest's own scratch store, not the project's record of trials (#7, #877).</p>
+  <div class="mt-4 overflow-x-auto">
+    <table class="text-sm">
+      <caption class="text-left text-sm">The strategy, net of costs, against buy and hold of its tickers</caption>
+      <thead><tr><th class="px-2 text-left">Metric</th><th class="px-2 text-right">Strategy, net</th><th class="px-2 text-right">Buy and hold</th></tr></thead>
+      <tbody>
+      {% for label, mine, theirs in kept.table %}<tr><th class="px-2 text-left font-normal">{{ label }}</th><td class="px-2 text-right font-mono">{{ mine }}</td><td class="px-2 text-right font-mono">{{ theirs }}</td></tr>{% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <dl class="mt-4 divide-y divide-slate-200 dark:divide-slate-800">
+    {% for name, value in kept.metrics %}
+    <div class="flex justify-between gap-4 py-2 text-sm"><dt>{{ name }}</dt><dd class="font-mono">{{ value }}</dd></div>
+    {% endfor %}
+  </dl>
+</section>
+{% endmacro %}
+
+{% macro tearsheet(record, backtest, paper, read_at=none, recorded=none) %}
 <section class="mt-10">
   <h2 class="text-xl font-semibold">Tearsheet</h2>
+  {% if recorded %}{{ recorded_part(recorded, record) }}{% endif %}
   {% if read_at %}<p class="mt-1 text-sm text-slate-600 dark:text-slate-400">Its evaluation and paper record were read from the store on {{ read_at }}.</p>{% endif %}
   {% if record %}
+  {% if recorded %}<h3 class="mt-8 text-lg font-semibold">Evaluation on the Volume (run on {{ record.at[:10] }})</h3>{% endif %}
   <p class="mt-2">Verdict: <span class="font-semibold">{{ record.verdict }}</span>, on {{ record.at[:10] }}, over {{ record.trials }} trial(s).</p>
   <ul class="mt-2 text-sm">
     {% for c in record.checks %}<li>{{ "Passed" if c.passed else "Failed" }}: {{ c.name }}. {{ c.reason }}</li>{% endfor %}
   </ul>
-  {% else %}
+  {% elif not recorded %}
   <p class="mt-2 text-sm text-slate-500">No evaluation yet, so no verdict.</p>
   {% endif %}
   {{ tearsheet_part("Backtest", backtest, "No backtest with its returns yet.") }}

@@ -17,6 +17,7 @@ from typing import Any
 
 from labinacan.site import build
 
+from open_familyoffice import backtests as recorded
 from open_familyoffice.climb import Climb, Climbs
 from open_familyoffice.costs import VENUES
 from open_familyoffice.graph import FDR, Edge
@@ -44,7 +45,9 @@ LABEL = 12  # the gap from a member's dot to its label
 HEAD = 9  # the length of an arrow's head
 
 
-def units_section(root: Path = REGISTRY, store: Path | None = None) -> Callable[[Any], None]:
+def units_section(
+    root: Path = REGISTRY, store: Path | None = None, backtests: Path | None = None
+) -> Callable[[Any], None]:
     """The section that writes every kind's index page and each unit's page.
 
     The registry is read when the section runs, so a bad unit stops the build. So does a
@@ -54,6 +57,8 @@ def units_section(root: Path = REGISTRY, store: Path | None = None) -> Callable[
         root: The registry's folder.
         store: The store folder with the evaluations and ledgers, or None when the build has
             none. Each tearsheet then says that it has no data yet.
+        backtests: The folder of the strategies' recorded backtests (#874), or None for
+            the repo's (:data:`backtests.BACKTESTS`).
 
     Returns:
         The section, which takes labinacan's renderer.
@@ -66,44 +71,54 @@ def units_section(root: Path = REGISTRY, store: Path | None = None) -> Callable[
             render: labinacan's renderer.
         """
         registry = load(root)
+        folder = backtests if backtests is not None else recorded.BACKTESTS
         for kind in KINDS:
             units = getattr(registry, kind)
             context = {"registry": registry, "kind": kind, "title": TITLES[kind]}
             render(f"{kind}/index.html", f"_{kind}.html", units=list(units.values()),
-                   facts=_facts(kind, list(units), store), **context)  # fmt: skip
+                   facts=_facts(kind, list(units.values()), store, folder), **context)  # fmt: skip
             for unit in units.values():
-                parts = _tearsheet(kind, unit.id, store)
+                parts = _tearsheet(kind, unit, store, folder)
                 render(f"{kind}/{unit.id}.html", UNIT_TEMPLATE[kind], unit=unit, **parts,
                        climb=_climb(kind, unit.id, store), **context)  # fmt: skip
 
     return section
 
 
-def _facts(kind: str, units: list[str], store: Path | None) -> dict[str, dict[str, Any]]:
+def _facts(
+    kind: str, units: list[Any], store: Path | None, folder: Path
+) -> dict[str, dict[str, Any]]:
     """Each strategy's verdict label, trial count and last pool score, for its index (#598).
 
-    Every strategy is listed, whatever its label, so the failures show too.
+    Every strategy is listed, whatever its label, so the failures show too. The label comes
+    from the store's latest evaluation, or from the strategy's recorded backtest when the
+    store has none (#874).
 
     Args:
         kind: The units' kind.
-        units: Their ids.
+        units: The units.
         store: The store folder, or None.
+        folder: The folder of the recorded backtests.
 
     Returns:
-        For a strategy: ``label``, ``trials`` and ``score``, each None when missing. Empty
-        for the other kinds, or with no store.
+        For a strategy: ``label``, ``trials`` and ``score``, each None when missing, and
+        ``source`` = "backtest" when the label comes from the recorded backtest. Empty for
+        the other kinds.
     """
-    if kind != "strategies" or store is None:
+    if kind != "strategies":
         return {}
-    s = Climbs(store)
-    scores = s.scores()
+    s = Climbs(store) if store is not None else None
+    scores = s.scores() if s is not None else {}
     out = {}
     for unit in units:
-        found = s.evaluations(kind, unit)
+        found = s.evaluations(kind, unit.id) if s is not None else []
         record = found[-1] if found else None
-        out[unit] = {"label": record.verdict if record else None,
-                     "trials": record.trials if record else None,
-                     "score": scores.get(unit)}  # fmt: skip
+        kept = recorded.load(unit, folder) if record is None else None
+        out[unit.id] = {"label": record.verdict if record else None,
+                        "trials": record.trials if record else None,
+                        "score": scores.get(unit.id)}  # fmt: skip
+        if kept is not None:
+            out[unit.id] |= {"label": kept.record["verdict"], "source": "backtest"}
     return out
 
 
@@ -124,28 +139,33 @@ def _climb(kind: str, unit: str, store: Path | None) -> Climb | None:
     return found[-1] if found else None
 
 
-def _tearsheet(kind: str, unit: str, store: Path | None) -> dict[str, Any]:
+def _tearsheet(kind: str, unit: Any, store: Path | None, folder: Path) -> dict[str, Any]:
     """A strategy's or a portfolio's tearsheet parts, or nothing for the other kinds.
 
     Args:
         kind: The unit's kind.
-        unit: Its id.
+        unit: The unit.
         store: The store folder, or None.
+        folder: The folder of the strategies' recorded backtests.
 
     Returns:
-        ``record``, ``backtest``, ``paper`` and ``read_at`` for the template: each None
-        when missing. ``read_at`` is when the store was copied from the Volume, from its
-        :data:`STORE_READ_AT` file.
+        ``record``, ``backtest``, ``paper``, ``read_at`` and ``recorded`` for the template:
+        each None when missing. ``read_at`` is when the store was copied from the Volume,
+        from its :data:`STORE_READ_AT` file. ``recorded`` is a strategy's backtest in the
+        repo (#874), which shows with no store too.
     """
     if kind not in ("strategies", "portfolios"):
         return {}
+    kept = recorded.load(unit, folder) if kind == "strategies" else None
     if store is None:
-        return {"record": None, "backtest": None, "paper": None, "read_at": None}
+        return {"record": None, "backtest": None, "paper": None, "read_at": None,
+                "recorded": kept}  # fmt: skip
     s = Store(store)
-    records = s.evaluations(kind, unit)
+    records = s.evaluations(kind, unit.id)
     record = records[-1] if records else None
     return {"record": record, "backtest": backtest(record), "read_at": _read_at(store),
-            "paper": paper(s.ledger(kind, unit), VENUES[PAPER_VENUE])}  # fmt: skip
+            "paper": paper(s.ledger(kind, unit.id), VENUES[PAPER_VENUE]),
+            "recorded": kept}  # fmt: skip
 
 
 @dataclass(frozen=True)
