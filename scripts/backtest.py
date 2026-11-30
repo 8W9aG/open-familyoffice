@@ -149,8 +149,9 @@ def run(
     from open_familyoffice.costs import VENUES
     from open_familyoffice.fetchers import FETCHERS
     from open_familyoffice.harness import Settings, evaluate
+    from open_familyoffice.schedule import DAILY, bar_horizon
     from open_familyoffice.store import Store
-    from open_familyoffice.strategies import reads, targets_for
+    from open_familyoffice.strategies import reads, records, targets_for
     from open_familyoffice.tick import pull
 
     registry = units.load()
@@ -159,14 +160,13 @@ def run(
     if code is None:
         raise SystemExit(f"{strategy} has no rule, and no code in strategies/")
     # Every series it reads, such as a ticker's filings beside its prices, as the CLI does.
-    sources = [*reads(registry, unit), RISK_FREE]
+    sources = reads(registry, unit)
     store = Store(root / strategy)
     # Daily bars, as on the Volume, or hourly for an hourly strategy. The bill rate is daily.
-    bars = "hourly" if unit.horizon == "hourly" else "daily"
-    horizons = {s: bars for s in sources} | {RISK_FREE: "daily"}
-    print(pull(store, FETCHERS, horizons, datetime.now(UTC)))
-    records = {s: store.records(s) for s in sources}
-    result = evaluate(registry, records, unit, code, datetime.now(UTC),
+    bars = bar_horizon(unit.horizon)
+    plan = {(s, bars): bars for s in sources} | {(RISK_FREE, DAILY): DAILY}
+    print(pull(store, FETCHERS, plan, datetime.now(UTC)))
+    result = evaluate(registry, records(registry, store, [unit]), unit, code, datetime.now(UTC),
                       Settings(VENUES[venue], regime))  # fmt: skip
     store.evaluate(result)
     return unit, result

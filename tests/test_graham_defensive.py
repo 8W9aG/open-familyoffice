@@ -82,9 +82,10 @@ def test_the_strategy_reads_each_field_of_each_ticker_and_the_tick_pulls_no_bare
     assert Source(INDEX, "sp100.AAPL") in series and Source(INDEX, "sp100.BRK.B") in series
     assert reads(registry, strategy)[0] == registry.tickers[strategy.tickers[0]].sources[0]
     needed = tick.needs(registry, graphs=[])
-    assert Source(XBRL, "320193.revenue") in needed
-    assert Source(XBRL, "320193") not in needed  # a CIK alone is no series
-    assert Source(INDEX, "sp100.AAPL") in needed and Source(INDEX, "AAPL") not in needed
+    assert (Source(XBRL, "320193.revenue"), "daily") in needed  # a quarterly strategy: daily
+    assert not any(src == Source(XBRL, "320193") for src, _ in needed)  # a CIK is no series
+    assert (Source(INDEX, "sp100.AAPL"), "daily") in needed
+    assert not any(src == Source(INDEX, "AAPL") for src, _ in needed)
 
 
 def test_a_ticker_with_no_filings_source_reads_none():

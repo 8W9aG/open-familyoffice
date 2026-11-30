@@ -25,11 +25,13 @@ import math
 from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import datetime
-from typing import cast
+from typing import Any, cast
 
+from open_familyoffice.cash import RISK_FREE
 from open_familyoffice.interpreter import interpret
+from open_familyoffice.schedule import DAILY, bar_horizon
 from open_familyoffice.spec import filed_fields, indexes
-from open_familyoffice.store import Bar
+from open_familyoffice.store import Bar, Store
 from open_familyoffice.units import Registry, Source, Strategy
 
 Targets = Callable[["Data", datetime], dict[str, float]]
@@ -193,3 +195,31 @@ def reads(registry: Registry, strategy: Strategy) -> list[Source]:
     """
     firsts = [registry.tickers[t].sources[0] for t in strategy.tickers]
     return [*firsts, *strategy.datasets, *filed(registry, strategy)]
+
+
+def records(registry: Registry, store: Store,
+            held: list[Strategy]) -> dict[Source, list[dict[str, Any]]]:  # fmt: skip
+    """The stored lines of every series that the strategies read, each at their bars (#840).
+
+    An hourly strategy reads hourly bars, and any other daily bars
+    (:func:`schedule.bar_horizon`). The bill rate is daily for every strategy.
+
+    Args:
+        registry: The registry.
+        store: The store.
+        held: The strategies, such as a portfolio's holdings.
+
+    Returns:
+        Each series' lines, the bill rate's included.
+
+    Raises:
+        ValueError: Two of the strategies read one series at different bars. The harness
+            keeps one series of lines for each source, so it can't run them together yet.
+    """
+    bars: dict[Source, str] = {RISK_FREE: DAILY}
+    for s in held:
+        for source in reads(registry, s):
+            if bars.setdefault(source, bar_horizon(s.horizon)) != bar_horizon(s.horizon):
+                raise ValueError(f"{source.dataset}/{source.symbol} is read as hourly and as"
+                                 " daily bars, which one run can't mix yet (#840)")  # fmt: skip
+    return {source: store.records(source, b) for source, b in bars.items()}

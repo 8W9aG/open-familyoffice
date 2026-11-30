@@ -29,12 +29,13 @@ def test_a_graph_s_members_are_pulled_daily_beside_the_strategies_series(root, m
     shared, own = Source("prices", "AAA"), Source("fred", "GDP")
     g = Graph("g", (Member(shared, "daily"), Member(own, "quarterly")))
     wanted = tick.needs(load(root), [g])
-    assert wanted[own] == "daily"
-    assert list(wanted)[-1] == own  # after the strategies' series
-    assert wanted[shared] == "hourly"  # the finer of the strategy's and the graph's
-    assert own not in tick.needs(load(root), [])
+    assert wanted[own, "daily"] == "daily"
+    assert list(wanted)[-1] == (own, "daily")  # after the strategies' series
+    # The strategy reads hourly bars, the graph daily ones: two series, each at its own.
+    assert wanted[shared, "hourly"] == "hourly" and wanted[shared, "daily"] == "daily"
+    assert (own, "daily") not in tick.needs(load(root), [])
     monkeypatch.setattr(tick, "GRAPHS", {"g": g})  # None reads the module's graphs
-    assert tick.needs(load(root))[own] == "daily"
+    assert tick.needs(load(root))[own, "daily"] == "daily"
 
 
 def _status(folder, strategy, status, horizon="daily", kind="strategies"):
@@ -64,12 +65,18 @@ def test_only_active_strategies_need_data_at_their_finest_horizon(root):  # noqa
     _status(root, "hold-a", "prelive", "hourly")
     _status(root, "pair", "live", "daily")
     needs = tick.needs(load(root))
-    assert needs == {Source("prices", "AAA"): "hourly", Source("rates", "DGS10"): "hourly",
-                     Source("prices", "BBB"): "daily"}  # fmt: skip
+    # The hourly strategy reads AAA as hourly bars, the daily one as daily bars (#840).
+    assert needs == {(Source("prices", "AAA"), "hourly"): "hourly",
+                     (Source("rates", "DGS10"), "hourly"): "hourly",
+                     (Source("prices", "AAA"), "daily"): "daily",
+                     (Source("prices", "BBB"), "daily"): "daily"}  # fmt: skip
     _status(root, "mix", "retired", kind="portfolios")  # so it may hold a retired strategy
     _status(root, "hold-a", "retired", "hourly")
-    assert tick.needs(load(root)) == {Source("prices", "AAA"): "daily",
-                                      Source("prices", "BBB"): "daily"}  # fmt: skip
+    assert tick.needs(load(root)) == {(Source("prices", "AAA"), "daily"): "daily",
+                                      (Source("prices", "BBB"), "daily"): "daily"}  # fmt: skip
+    _status(root, "pair", "live", "monthly")  # a monthly strategy still reads daily bars
+    assert tick.needs(load(root)) == {(Source("prices", "AAA"), "daily"): "monthly",
+                                      (Source("prices", "BBB"), "daily"): "monthly"}  # fmt: skip
 
 
 def test_retired_strategies_need_no_data(root):  # noqa: F811
@@ -84,14 +91,21 @@ def test_a_tick_pulls_due_series_and_the_next_pulls_only_what_is_due(root, tmp_p
     _status(root, "pair", "prelive", "daily")
     reg, store, fetchers = load(root), Store(tmp_path / "data"), Fetchers()
     report = tick.run(reg, store, T0, fetchers)
-    assert report.pulls == {"prices/AAA": "ok", "rates/DGS10": "ok", "prices/BBB": "ok"}
+    assert report.pulls == {"prices/AAA@hourly": "ok", "rates/DGS10@hourly": "ok",
+                            "prices/AAA": "ok", "prices/BBB": "ok"}  # fmt: skip
     assert fetchers.calls == [("AAA", "hourly", None), ("DGS10", "hourly", None),
-                              ("BBB", "daily", None)]  # fmt: skip
+                              ("AAA", "daily", None), ("BBB", "daily", None)]  # fmt: skip
     report = tick.run(reg, store, T1, fetchers)  # an hour later: only the hourly ones
-    assert report.pulls == {"prices/AAA": "ok", "rates/DGS10": "ok", "prices/BBB": "not due"}
-    assert fetchers.calls[3] == ("AAA", "hourly", "2026-01-05T00:00:00+00:00")  # from the last
-    assert [p["status"] for p in store.pulls()] == ["ok"] * 5
-    assert store.pulls()[3]["revised"] == 1 and store.pulls()[0]["new"] == 1
+    assert report.pulls == {"prices/AAA@hourly": "ok", "rates/DGS10@hourly": "ok",
+                            "prices/AAA": "not due", "prices/BBB": "not due"}  # fmt: skip
+    assert fetchers.calls[4] == ("AAA", "hourly", "2026-01-05T00:00:00+00:00")  # from the last
+    assert [p["status"] for p in store.pulls()] == ["ok"] * 6
+    assert store.pulls()[4]["revised"] == 1 and store.pulls()[0]["new"] == 1
+    assert [p["horizon"] for p in store.pulls()[:4]] == ["hourly", "hourly", "daily", "daily"]
+    # Each bars' series has its own file: the daily one never holds an hourly bar.
+    aaa = Source("prices", "AAA")
+    assert [b.values["Close"] for b in store.bars(aaa)] == [103.0]
+    assert [b.values["Close"] for b in store.bars(aaa, "hourly")] == [105.0]
 
 
 def test_a_failed_or_skipped_pull_is_logged_and_the_tick_goes_on(root, tmp_path):  # noqa: F811
@@ -194,7 +208,8 @@ def test_a_portfolio_combines_its_strategies_latest_targets_by_weight(root, tmp_
     entry = store.ledger("portfolios", "mix")[0]
     # 0.25 × hold-a + 0.75 × pair
     assert entry["targets"] == {"AAA": pytest.approx(0.625), "BBB": pytest.approx(-0.375)}
-    assert entry["prices"] == {"AAA": 101.0, "BBB": 103.0}
+    # AAA's daily bar, and BBB's hourly one: only the hourly strategy reads BBB (#840).
+    assert entry["prices"] == {"AAA": 101.0, "BBB": 104.0}
     # An hour later pair is due (hourly) and so is the portfolio, at its finest horizon.
     report = tick.run(load(root), store, T1, Fetchers(), code(targets))
     assert report.actions == {"strategies/hold-a": "not due", "strategies/pair": "acted",
@@ -266,3 +281,36 @@ def test_a_pull_s_status_never_shows_an_api_key(root, tmp_path, monkeypatch):  #
         report.pulls["rates/DGS10"]
         == "error: RuntimeError: GET https://api.example.org/?api_key=*** failed"
     )
+
+
+def test_a_live_hourly_strategy_reads_its_hourly_bars(root, tmp_path):  # noqa: F811
+    _status(root, "hold-a", "live", "hourly")
+    _status(root, "mix", "retired", kind="portfolios")
+    store = Store(tmp_path)
+    aaa = Source("prices", "AAA")
+    store.record(aaa, [Bar("2026-01-05T00:00:00+00:00", {"Close": 7.0})], T0)  # daily only
+    seen = []
+
+    def read(strategy):
+        def targets(data, now):
+            seen.append([b.values["Close"] for b in data.ticker("AAA")])
+            return {"AAA": 1.0}
+
+        return targets
+
+    tick.run(load(root), store, T0, Fetchers(), read)
+    assert seen == [[101.0]]  # its hourly bar, not the daily 7.0
+
+
+def test_a_strategy_s_long_error_is_cut_to_300_characters(root, tmp_path):  # noqa: F811
+    _status(root, "hold-a", "live")
+    _status(root, "mix", "retired", kind="portfolios")
+
+    def failing(strategy):
+        def targets(data, now):
+            raise RuntimeError("x" * 400)
+
+        return targets
+
+    report = tick.run(load(root), Store(tmp_path), T0, Fetchers(), failing)
+    assert len(report.actions["strategies/hold-a"]) == 300

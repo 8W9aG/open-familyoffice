@@ -56,10 +56,10 @@ def test_pulls_are_logged_with_their_status_and_counts(tmp_path):
     store.log_pull(SPY, NOW, "ok", 3, 1)
     store.log_pull(SPY, LATER, "no key")
     assert store.pulls() == [
-        {"at": NOW.isoformat(), "dataset": "yahoo-finance", "symbol": "SPY", "status": "ok",
-         "new": 3, "revised": 1},
+        {"at": NOW.isoformat(), "dataset": "yahoo-finance", "symbol": "SPY", "horizon": "daily",
+         "status": "ok", "new": 3, "revised": 1},
         {"at": LATER.isoformat(), "dataset": "yahoo-finance", "symbol": "SPY",
-         "status": "no key", "new": 0, "revised": 0},
+         "horizon": "daily", "status": "no key", "new": 0, "revised": 0},
     ]  # fmt: skip
 
 
@@ -302,3 +302,25 @@ def test_state_is_written_into_a_store_whose_folders_don_t_exist_yet(tmp_path):
     store = Store(tmp_path / "a" / "b")
     store.pulled(Source("prices", "X"), datetime(2026, 1, 1, tzinfo=UTC))
     assert (tmp_path / "a" / "b" / "state.json").exists()
+
+
+def test_hourly_bars_are_a_series_of_their_own(tmp_path):
+    store = Store(tmp_path)
+    store.record(SPY, [Bar("2026-01-02T05:00:00+00:00", {"Close": 1.0})], NOW)
+    store.record(SPY, [Bar("2026-01-02T15:30:00+00:00", {"Close": 2.0})], NOW, "hourly")
+    assert (tmp_path / "observations" / "yahoo-finance" / "SPY.jsonl").is_file()
+    assert (tmp_path / "observations" / "yahoo-finance" / "SPY@hourly.jsonl").is_file()
+    assert [b.values for b in store.bars(SPY)] == [{"Close": 1.0}]
+    assert [r["values"] for r in store.records(SPY, "hourly")] == [{"Close": 2.0}]
+    store.pulled(SPY, NOW, "hourly")
+    assert store.last_pull(SPY) is None and store.last_pull(SPY, "hourly") == NOW
+    with pytest.raises(ValueError, match="^bars are daily or hourly, not 'weekly'$"):
+        store.bars(SPY, "weekly")
+
+
+def test_a_daily_bar_doesnt_hide_an_hourly_bar_at_the_same_time(tmp_path):
+    store = Store(tmp_path)
+    bar = Bar("2026-01-02T05:00:00+00:00", {"Close": 1.0})
+    store.record(SPY, [bar], NOW)
+    assert store.record(SPY, [bar], NOW, "hourly") == (1, 0)  # new to the hourly series
+    assert store.bars(SPY, "hourly") == [bar]

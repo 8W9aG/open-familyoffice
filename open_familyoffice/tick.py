@@ -3,10 +3,12 @@
 The project's one Modal app (``scripts/modal_app.py``) runs :func:`main` once an hour. Each
 tick does this, in order:
 
-1. **Plan.** A prelive or live strategy needs its tickers' sources and
-   its other series, at its horizon. A series that several strategies need is pulled at the
-   finest of their horizons. While any strategy is active, and the registry has FRED, the
-   bill rate that idle cash earns (:data:`cash.RISK_FREE`) is pulled daily (#461).
+1. **Plan.** A prelive or live strategy needs its tickers' sources and its other series.
+   An hourly strategy reads them as hourly bars, and any other as daily bars
+   (:func:`schedule.bar_horizon`). The store keeps the two apart, so a daily strategy never
+   reads hourly bars (#840). A series that several strategies need at the same bars is
+   pulled at the finest of their horizons. While any strategy is active, and the registry has
+   FRED, the bill rate that idle cash earns (:data:`cash.RISK_FREE`) is pulled daily (#461).
 2. **Pull.** A series is due once in each period of its horizon (:mod:`schedule`). The tick
    pulls each due series, records each value that is new or revised (:class:`store.Store`),
    and logs the pull. A pull that fails is logged, and the tick goes on.
@@ -34,13 +36,14 @@ from open_familyoffice.fetchers import FETCHERS, Fetcher, FetchSkipped
 from open_familyoffice.graphs import GRAPHS, HORIZON, Graph
 from open_familyoffice.portfolios import close_values
 from open_familyoffice.portfolios import weights as holding_weights
-from open_familyoffice.schedule import due, finest
-from open_familyoffice.store import Bar, Store
+from open_familyoffice.schedule import BAR_HORIZONS, DAILY, bar_horizon, due, finest
+from open_familyoffice.store import Bar, Store, series_key
 from open_familyoffice.units import LIVE, PRELIVE, Registry, Source, Strategy, load
 from open_familyoffice.web import redact
 
 ACTIVE = (PRELIVE, LIVE)  # the statuses whose data is pulled; only LIVE units act
 PRICE_FIELDS = ("Close", "value")  # a bar's price: Yahoo's close, or FRED's one value
+Series = tuple[Source, str]  # a series and its bars' horizon, which the store keeps apart
 
 
 @dataclass
@@ -51,8 +54,8 @@ class Report:
     actions: dict[str, str] = field(default_factory=dict)
 
 
-def needs(registry: Registry, graphs: Iterable[Graph] | None = None) -> dict[Source, str]:
-    """Each series that an active strategy or a graph needs, with the finest horizon.
+def needs(registry: Registry, graphs: Iterable[Graph] | None = None) -> dict[Series, str]:
+    """Each series that an active strategy or a graph needs, at its bars, with the finest horizon.
 
     Args:
         registry: The registry.
@@ -60,10 +63,11 @@ def needs(registry: Registry, graphs: Iterable[Graph] | None = None) -> dict[Sou
             None means :data:`GRAPHS`.
 
     Returns:
-        The horizon of each series: the strategies' series in the order they name them,
-        then the graphs' members.
+        The horizon to pull each series and bars at: the strategies' series in the order
+        they name them, then the graphs' members. A series that hourly and daily strategies
+        both read is two entries, one for each bars' horizon (#840).
     """
-    wanted: dict[Source, list[str]] = {}
+    wanted: dict[Series, list[str]] = {}
     for s in registry.strategies.values():
         if s.status not in ACTIVE:
             continue
@@ -74,55 +78,56 @@ def needs(registry: Registry, graphs: Iterable[Graph] | None = None) -> dict[Sou
             x for group in sources for x in group if x.dataset not in (code.XBRL, code.INDEX)
         ]
         for source in [*tickers, *s.datasets, *code.filed(registry, s)]:
-            wanted.setdefault(source, []).append(s.horizon)
+            wanted.setdefault((source, bar_horizon(s.horizon)), []).append(s.horizon)
         if RISK_FREE.dataset in registry.datasets:  # what its idle cash earns (#461)
-            wanted.setdefault(RISK_FREE, []).append("daily")
+            wanted.setdefault((RISK_FREE, DAILY), []).append(DAILY)
     for g in GRAPHS.values() if graphs is None else graphs:
         for member in g.members:
-            wanted.setdefault(member.source, []).append(HORIZON)
-    return {source: finest(horizons) for source, horizons in wanted.items()}
+            wanted.setdefault((member.source, DAILY), []).append(HORIZON)
+    return {series: finest(horizons) for series, horizons in wanted.items()}
 
 
 def pull(
-    store: Store, fetchers: Mapping[str, Fetcher], needed: dict[Source, str], now: datetime
+    store: Store, fetchers: Mapping[str, Fetcher], needed: dict[Series, str], now: datetime
 ) -> dict[str, str]:
     """Pull each due series, record what is new or revised, and log each pull.
 
     Args:
         store: The store.
         fetchers: The fetcher of each dataset (:data:`fetchers.FETCHERS`).
-        needed: Each series' horizon (:func:`needs`).
+        needed: Each series' horizon, with its bars' (:func:`needs`).
         now: The tick's time.
 
     Returns:
-        Each series' status, by ``<dataset>/<symbol>``: "ok", "not due", or why it failed.
+        Each series' status, by ``<dataset>/<symbol>``, with ``@hourly`` for hourly bars:
+        "ok", "not due", or why it failed.
     """
     statuses = {}
-    for source, horizon in needed.items():
-        key = f"{source.dataset}/{source.symbol}"
-        if not due(store.last_pull(source), horizon, now):
+    for (source, bars), horizon in needed.items():
+        key = series_key(source, bars)
+        if not due(store.last_pull(source, bars), horizon, now):
             statuses[key] = "not due"
             continue
         fetch = fetchers.get(source.dataset)
         if fetch is None:
             statuses[key] = f"no fetcher for {source.dataset}"
-            store.log_pull(source, now, statuses[key])
+            store.log_pull(source, now, statuses[key], horizon=bars)
             continue
-        known = store.bars(source)
+        known = store.bars(source, bars)
         try:
-            new, revised = store.record(source, fetch(source.symbol, horizon,
-                                        known[-1].time if known else None), now)  # fmt: skip
+            new, revised = store.record(source, fetch(source.symbol, bars,
+                                        known[-1].time if known else None), now, bars)  # fmt: skip
         except FetchSkipped as skipped:
             statuses[key] = redact(str(skipped))
-            store.log_pull(source, now, statuses[key])
+            store.log_pull(source, now, statuses[key], horizon=bars)
             continue
         except Exception as error:  # noqa: BLE001 (one failed pull mustn't stop the tick)
             statuses[key] = redact(f"error: {type(error).__name__}: {error}")[:300]
-            store.log_pull(source, now, statuses[key])
+            store.log_pull(source, now, statuses[key], horizon=bars)
             continue
         statuses[key] = "ok"
-        store.log_pull(source, now, "ok", new, revised)
-        store.pulled(source, now)
+        store.log_pull(source, now, "ok", new, revised, bars)
+        store.pulled(source, now, bars)
     return statuses
 
 
@@ -142,18 +147,27 @@ def price(bars: list[Bar]) -> float | None:
     return None
 
 
-def _prices(registry: Registry, store: Store, tickers: Iterable[str]) -> dict[str, float]:
+def _prices(registry: Registry, store: Store, tickers: Iterable[str],
+            bars: str = DAILY) -> dict[str, float]:  # fmt: skip
     """The latest price of each ticker that has one, from its first source.
 
     Args:
         registry: The registry.
         store: The store.
         tickers: The tickers' ids.
+        bars: The bars' horizon to read the prices from first, then the other.
 
     Returns:
         The prices, by ticker.
     """
-    found = {t: price(store.bars(registry.tickers[t].sources[0])) for t in tickers}
+    found = {}
+    for t in tickers:
+        source = registry.tickers[t].sources[0]
+        # A ticker that only an hourly strategy reads has no daily bars, and the other way.
+        for horizon in (bars, *(h for h in BAR_HORIZONS if h != bars)):
+            found[t] = price(store.bars(source, horizon))
+            if found[t] is not None:
+                break
     return {t: p for t, p in found.items() if p is not None}
 
 
@@ -176,13 +190,13 @@ def act_strategy(registry: Registry, store: Store, s: Strategy, now: datetime,
     targets_of = code.targets_for(s, implementation)
     if targets_of is None:
         return "no code"
-    sources = code.reads(registry, s)
-    data = code.Data(registry, {src: store.bars(src) for src in sources})
+    sources, bars = code.reads(registry, s), bar_horizon(s.horizon)
+    data = code.Data(registry, {src: store.bars(src, bars) for src in sources})
     try:
         targets = code.checked(s, targets_of(data, now))
     except Exception as error:  # noqa: BLE001 (one strategy mustn't stop the tick)
         return f"error: {type(error).__name__}: {error}"[:300]
-    store.act("strategies", s.id, now, targets, _prices(registry, store, s.tickers))
+    store.act("strategies", s.id, now, targets, _prices(registry, store, s.tickers, bars))
     store.acted("strategies", s.id, now)
     return "acted"
 
