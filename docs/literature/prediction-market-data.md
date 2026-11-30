@@ -2,7 +2,7 @@
 
 **Citation.** Kalshi, [historical data](https://docs.kalshi.com/getting_started/historical_data) and API reference, docs.kalshi.com. Polymarket, [developer documentation](https://docs.polymarket.com/), docs.polymarket.com: the CLOB, Data and Gamma APIs, and the pages on resolution and blockchain data. Data sources, not papers. Read on 2026-11-29. Both are the venues' own documentation of their own data.
 
-**Status.** **Planned.** #686 builds a fetcher for each venue, and the cost model already prices both (`costs.py`). No prediction-market data is registered yet.
+**Status.** **Used.** `open_familyoffice/kalshi.py` and `open_familyoffice/polymarket.py` read each venue's trades, rules and results (#686), and the cost model prices both (`costs.py`). Polymarket's Data API v1 has since been retired, and its resolutions give `resolved_at` or `last_update_timestamp`, not always `resolved_at`.
 
 **Read.** Read on 2026-11-29 through a `web-fetch` subagent, which read these pages verbatim:
 

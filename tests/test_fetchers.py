@@ -13,7 +13,7 @@ from datetime import UTC, datetime, timedelta
 import pandas as pd
 import pytest
 
-from open_familyoffice import aqr, fetchers, membership, web
+from open_familyoffice import aqr, fetchers, kalshi, membership, polymarket, web
 from open_familyoffice import fred as fredapi
 from open_familyoffice.fetchers import (
     FETCHERS,
@@ -337,7 +337,8 @@ def test_each_dataset_of_the_registry_has_a_fetcher():
     assert {"yahoo-finance": yahoo, "fred": fred, "sec-edgar": sec_edgar, "sec-xbrl": sec_xbrl,
             "sec-insiders": None, "macro-calendar": macro_calendar, "french-library": french,
             "alpha-vantage": alpha_vantage, "aqr-data-library": aqr.fetch,
-            "index-history": membership.fetch} == FETCHERS | {"sec-insiders": None}  # fmt: skip
+            "index-history": membership.fetch, "kalshi": kalshi.fetch,
+            "polymarket": polymarket.fetch} == FETCHERS | {"sec-insiders": None}  # fmt: skip
     assert "sec-insiders" in FETCHERS  # a partial of insiders.fetch (tests/test_insiders.py)
 
 
