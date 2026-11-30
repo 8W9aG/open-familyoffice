@@ -19,6 +19,7 @@ So each version is one trial in the ledger (#7), and a run with no change adds n
 from __future__ import annotations
 
 import dataclasses
+import statistics
 import time
 from collections.abc import Callable, Iterable
 from datetime import datetime
@@ -29,9 +30,11 @@ from open_familyoffice.backtests import fingerprint
 from open_familyoffice.cash import RISK_FREE
 from open_familyoffice.costs import VENUES
 from open_familyoffice.evaluation import Evaluation
-from open_familyoffice.harness import Settings, evaluate
+from open_familyoffice.harness import Family, FamilyOf, Settings, evaluate
+from open_familyoffice.metrics import sharpe_ratio
 from open_familyoffice.store import Store
 from open_familyoffice.strategies import records, targets_for
+from open_familyoffice.trials import Ledger
 from open_familyoffice.units import LIVE, PRELIVE, Registry, Strategy
 
 FAILURES = "failures"  # the folder of each unit's failed evaluations, beside evaluations/
@@ -107,11 +110,53 @@ def evaluate_one(registry: Registry, store: Store, unit: Strategy, now: datetime
     code = targets_for(unit)
     if code is None:
         raise ValueError(f"{unit.id} has no rule, and no code in strategies/")
+    ledger = Ledger(store.root)
     result = evaluate(registry, records(registry, store, [unit]), unit, code, now,
-                      Settings(VENUES[venue], regime, graphs=store.graph))  # fmt: skip
+                      Settings(VENUES[venue], regime, graphs=store.graph),
+                      family=trials_before(ledger, unit.id))  # fmt: skip
     result = dataclasses.replace(result, fingerprint=fingerprint(unit))
     store.evaluate(result)
+    ledger.add(
+        unit.id,
+        [(t, r) for t, r, _ in result.series],
+        now,
+        parameters=dict(unit.parameters),
+        choices={"fingerprint": result.fingerprint or ""},
+    )
     return result
+
+
+def trials_before(ledger: Ledger, family: str) -> FamilyOf:
+    """The ledger's earlier trials of a family, as ``evaluate`` deflates for them (#956).
+
+    Args:
+        ledger: The trial ledger.
+        family: The family: the strategy's id.
+
+    Returns:
+        A function of a run's times and returns. It gives the earlier trials' returns on
+        those times and the variance of every trial's Sharpe ratio, the run's own included.
+        It gives None when the family has no earlier trial.
+    """
+
+    def family_on(times: tuple[str, ...], returns: tuple[float, ...]) -> Family | None:
+        """The earlier trials on a run's times, and the variance of the trials' ratios.
+
+        Args:
+            times: The run's times.
+            returns: The run's returns.
+
+        Returns:
+            The family, or None with no earlier trial.
+        """
+        rows, ratios = ledger.on_times(family, times)
+        if not rows:
+            return None
+        own = sharpe_ratio(returns)
+        ratios = [*ratios, *([own] if own is not None else [])]
+        return rows, statistics.variance(ratios) if len(ratios) > 1 else 0.0
+
+    return family_on
 
 
 def missing(registry: Registry, store: Store, unit: Strategy) -> list[str]:

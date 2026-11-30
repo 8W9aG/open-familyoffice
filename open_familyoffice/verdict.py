@@ -186,7 +186,8 @@ def _beats(case: Case) -> bool:
     """Whether StepM picks the selected trial's alpha over zero, at the error rate FWER.
 
     A trial whose alpha doesn't vary, such as the benchmark itself, can't beat zero, so StepM
-    isn't run.
+    isn't run. Another such trial in the family is left out of StepM: its studentized alpha
+    has no spread to divide by (#956).
 
     Args:
         case: The case.
@@ -197,8 +198,10 @@ def _beats(case: Case) -> bool:
     rows = alphas(case.rows, case.benchmark)
     if len(set(rows[case.selected])) < 2:
         return False
-    return case.selected in stepm(rows, [0.0] * len(case.benchmark), FWER, case.block,
-                                  case.lags, reps=case.reps, seed=case.seed)  # fmt: skip
+    varied = [k for k, row in enumerate(rows) if len(set(row)) > 1]
+    picked = stepm([rows[k] for k in varied], [0.0] * len(case.benchmark), FWER, case.block,
+                   case.lags, reps=case.reps, seed=case.seed)  # fmt: skip
+    return varied.index(case.selected) in picked
 
 
 def _oracle(case: Case) -> Check:
