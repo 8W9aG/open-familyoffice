@@ -1,0 +1,78 @@
+{
+  "strategy": "bond-risk-premia",
+  "fingerprint": "903d7d4242eca532bc47f154989dd8a35341b5823cce4d8e26c392f1a68700a2",
+  "run": "2026-11-30T00:18:21.566994+00:00",
+  "start": "2002-07-31T04:00:00+00:00",
+  "end": "2026-11-27T05:00:00+00:00",
+  "periods": 6122,
+  "verdict": "rejected",
+  "checks": [
+    {
+      "name": "look-ahead oracle",
+      "passed": true,
+      "reason": "the harness caught its planted look-ahead oracle"
+    },
+    {
+      "name": "deflated Sharpe ratio",
+      "passed": false,
+      "reason": "DSR 0.889 against the level 0.95, over 1 trial(s)"
+    },
+    {
+      "name": "StepM",
+      "passed": false,
+      "reason": "StepM on alpha at a family-wise error of 10% does not reject it against zero"
+    },
+    {
+      "name": "excess after costs and tax",
+      "passed": false,
+      "reason": "its mean excess over the benchmark is -0.000086 a period"
+    },
+    {
+      "name": "risk-free rate",
+      "passed": true,
+      "reason": "a warning that doesn't change the verdict (#461): idle cash earns FRED's three-month bill rate (DTB3)"
+    },
+    {
+      "name": "tax",
+      "passed": true,
+      "reason": "after tax under uk, with open positions not sold at the end"
+    },
+    {
+      "name": "survivorship",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#231): it reads yahoo-finance, which drop delisted assets"
+    },
+    {
+      "name": "regulated venues",
+      "passed": true,
+      "reason": "a warning that doesn't change the verdict (#231): every ticker trades on a regulated venue"
+    },
+    {
+      "name": "data quality",
+      "passed": true,
+      "reason": "a warning that doesn't change the verdict (#441): TLT, 6123 bars: gaps not counted, 0 runs of 5 or more equal closes, 0 suspect moves, 0 times revised"
+    }
+  ],
+  "strategy, net": {
+    "total": 0.5053286265843586,
+    "a year": 0.016956032091578033,
+    "volatility": 0.08122004615544733,
+    "sharpe": 0.24765426448107836,
+    "max drawdown": -0.30855213897569667
+  },
+  "buy and hold": {
+    "total": 1.0328345517389397,
+    "a year": 0.029593154396902355,
+    "volatility": 0.1423115996910333,
+    "sharpe": 0.2760793051748453,
+    "max drawdown": -0.48875432276935404
+  },
+  "metrics": {
+    "costs": 0.06383356989990178,
+    "turnover": 0.0035935968637700096,
+    "mean gross exposure": 0.2873244037896112,
+    "dsr": 0.8886946703956374,
+    "sharpe": 0.015609797852560342,
+    "sharpe, excess": 0.0033020117751796823
+  }
+}
