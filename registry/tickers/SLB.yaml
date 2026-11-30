@@ -1,0 +1,14 @@
+name: "SLB"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: yahoo-finance
+    symbol: SLB
+  - dataset: sec-edgar
+    symbol: "87347"
+  - dataset: sec-xbrl
+    symbol: "87347"
+  - dataset: index-history
+    symbol: "SLB"

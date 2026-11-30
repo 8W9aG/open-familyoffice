@@ -1,0 +1,14 @@
+name: "eBay"
+market: equities
+venue: NASDAQ
+regulated: true
+currency: USD
+sources:
+  - dataset: yahoo-finance
+    symbol: EBAY
+  - dataset: sec-edgar
+    symbol: "1065088"
+  - dataset: sec-xbrl
+    symbol: "1065088"
+  - dataset: index-history
+    symbol: "EBAY"

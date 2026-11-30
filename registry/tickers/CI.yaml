@@ -1,0 +1,14 @@
+name: "Cigna Group"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: yahoo-finance
+    symbol: CI
+  - dataset: sec-edgar
+    symbol: "1739940"
+  - dataset: sec-xbrl
+    symbol: "1739940"
+  - dataset: index-history
+    symbol: "CI"

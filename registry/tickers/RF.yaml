@@ -1,0 +1,14 @@
+name: "Regions Financial"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: yahoo-finance
+    symbol: RF
+  - dataset: sec-edgar
+    symbol: "1281761"
+  - dataset: sec-xbrl
+    symbol: "1281761"
+  - dataset: index-history
+    symbol: "RF"

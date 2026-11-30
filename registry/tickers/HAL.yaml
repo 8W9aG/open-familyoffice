@@ -1,0 +1,14 @@
+name: "Halliburton"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: yahoo-finance
+    symbol: HAL
+  - dataset: sec-edgar
+    symbol: "45012"
+  - dataset: sec-xbrl
+    symbol: "45012"
+  - dataset: index-history
+    symbol: "HAL"

@@ -1,0 +1,14 @@
+name: "AES Corporation"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: yahoo-finance
+    symbol: AES
+  - dataset: sec-edgar
+    symbol: "874761"
+  - dataset: sec-xbrl
+    symbol: "874761"
+  - dataset: index-history
+    symbol: "AES"

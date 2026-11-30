@@ -1,0 +1,14 @@
+name: "Norfolk Southern"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: yahoo-finance
+    symbol: NSC
+  - dataset: sec-edgar
+    symbol: "702165"
+  - dataset: sec-xbrl
+    symbol: "702165"
+  - dataset: index-history
+    symbol: "NSC"

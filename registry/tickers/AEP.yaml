@@ -1,0 +1,14 @@
+name: "American Electric Power"
+market: equities
+venue: NASDAQ
+regulated: true
+currency: USD
+sources:
+  - dataset: yahoo-finance
+    symbol: AEP
+  - dataset: sec-edgar
+    symbol: "4904"
+  - dataset: sec-xbrl
+    symbol: "4904"
+  - dataset: index-history
+    symbol: "AEP"

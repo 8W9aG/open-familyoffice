@@ -750,3 +750,17 @@ def test_the_s_and_p_100_universe_is_registered_with_prices_and_filings():
         assert {"yahoo-finance", "sec-edgar"} <= set(datasets), ticker
         assert datasets["sec-edgar"].isdigit(), ticker
         assert reg.tickers[ticker].market == "equities" and reg.tickers[ticker].tradable
+
+
+def test_the_departed_s_and_p_100_members_are_registered_with_their_index_symbol():
+    readme = (REGISTRY / "README.md").read_text(encoding="utf-8")
+    section = readme.split("## Universes", 1)[1].split("\n## ", 1)[0]
+    departed = section.split("```text")[2].split("```", 1)[0].split()  # the second list
+    assert len(departed) == len(set(departed)) == 39
+    reg = load()
+    for ticker in departed:
+        sources = {s.dataset: s.symbol for s in reg.tickers[ticker].sources}
+        assert {"yahoo-finance", "sec-edgar", "sec-xbrl", "index-history"} <= set(sources), ticker
+        assert sources["sec-edgar"] == sources["sec-xbrl"] and sources["sec-xbrl"].isdigit()
+    assert {s.symbol for s in reg.tickers["CL.N"].sources} >= {"CL"}  # CL itself is crude oil
+    assert set(departed) <= set(reg.strategies["graham-defensive"].tickers)

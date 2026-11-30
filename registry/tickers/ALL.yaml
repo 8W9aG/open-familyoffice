@@ -1,0 +1,14 @@
+name: "Allstate"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: yahoo-finance
+    symbol: ALL
+  - dataset: sec-edgar
+    symbol: "899051"
+  - dataset: sec-xbrl
+    symbol: "899051"
+  - dataset: index-history
+    symbol: "ALL"
