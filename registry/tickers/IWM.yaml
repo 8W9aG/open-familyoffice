@@ -6,3 +6,8 @@ currency: USD
 sources:
   - dataset: yahoo-finance
     symbol: IWM
+spread:
+  bps: 1
+  since: 2001-04-09
+  source: https://www.ishares.com/us/products/239710/ishares-russell-2000-etf
+  checked: 2026-11-29

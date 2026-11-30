@@ -204,7 +204,8 @@ def evaluate_portfolio(registry: Registry, records: Records, portfolio: Portfoli
     tickers = sorted({t for s in held for t in s.tickers})
     firsts = {t: registry.tickers[t].sources[0] for t in tickers}
     delays = {t: BACKFILL.get(src.dataset) for t, src in firsts.items()}
-    m = market({t: records[src] for t, src in firsts.items()}, at, delays)
+    m = market({t: records[src] for t, src in firsts.items()}, at, delays,
+               {t: registry.tickers[t].spread for t in tickers})  # fmt: skip
     money = {t: registry.tickers[t].currency for t in tickers}
     m = replace(
         m,

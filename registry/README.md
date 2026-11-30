@@ -36,6 +36,7 @@ Futures and futures options have no adequate free source (#221). Yahoo Finance's
 | `sources` | at least one `dataset` (an id) and the ticker's `symbol` in that dataset |
 | `contract` | a future's, and only a future's: its `multiplier` (the currency one point of the price is worth), its expiry `months` as month codes (`F` for January to `Z` for December, such as `[H, M, U, Z]`), and its `roll`, the rule that moves the series to the next contract, in words |
 | `chain` | an option's or a futures option's, and only theirs: the `underlying` ticker, the `style` (`american` or `european`) and the `multiplier` (the units of the underlying in one contract) |
+| `spread` | optional, for a liquid fund: its quoted bid/ask spread, which the harness uses in place of its estimate from daily ranges (#841). `bps` is the spread in basis points, `since` the first day it holds, `source` the `https://` page that states it, and `checked` the day the page was read. Before `since`, such as before decimalisation in 2001, the estimate stays. SPY, IWM and TLT have 1 bp and EEM 2 bp, from each issuer's 30-day median bid/ask spread on 2026-11-29. SPY's page shows 0.00%, and 1 bp is one cent at 100 dollars, so 1 bp covers its prices since 2001. |
 
 **Which market a ticker is in.** A listed future is in `futures`, whatever its underlying: an index, a rate, a currency or a commodity. An option on a future is in `futures options`. An option on any other ticker is in `options`. So a ticker is in one market.
 

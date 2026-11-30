@@ -8,3 +8,8 @@ sources:
     symbol: SPY
   - dataset: alpha-vantage
     symbol: SPY
+spread:
+  bps: 1
+  since: 2001-04-09
+  source: https://www.ssga.com/us/en/intermediary/etfs/spdr-sp-500-etf-trust-spy
+  checked: 2026-11-29
