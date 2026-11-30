@@ -14,5 +14,7 @@
   {% call fact("Data from") %}{% for s in unit.sources %}{{ unit_link(root, "datasets", s.dataset) }} as <span class="font-mono">{{ s.symbol }}</span>{% if not loop.last %}, {% endif %}{% endfor %}{% endcall %}
   {% call fact("Strategies that trade it") %}{{ unit_links(root, "strategies", unit.strategies) }}{% endcall %}
   {% call fact("Portfolios that hold it") %}{{ unit_links(root, "portfolios", unit.portfolios) }}{% endcall %}
+  {% call fact("Dependency graph") %}{% if links %}{% for way, words in (("out", "It helps to predict"), ("in", "Helped to predict by")) %}{% if links[way] %}<p{% if not loop.first %} class="mt-2"{% endif %}>{{ words }}:</p>
+    <ul class="mt-1 space-y-0.5">{% for other, e in links[way] %}<li>{% if other.ticker %}{{ unit_link(root, "tickers", other.ticker) }}{% else %}<span class="font-mono">{{ other.label }}</span>{% endif %}: {{ e.method }}, lag {{ e.lag }}, sign {{ "+" if e.sign > 0 else "−" }}, q {{ "%.2g" | format(e.q) }}, {{ e.frequency }}</li>{% endfor %}</ul>{% endif %}{% endfor %}{% else %}No usable edge in the latest build.{% endif %} <a class="underline" href="{{ root }}graph/index.html">The graph over every ticker.</a>{% endcall %}
 </dl>
 {% endblock %}

@@ -1,0 +1,158 @@
+{% extends "base.html" %}
+{% from "_units.html" import head %}
+{% block title %}{{ title }} · {{ site_title }}{% endblock %}
+{% macro member(root, n) -%}
+{% if n.ticker %}<a class="underline font-mono" href="{{ root }}tickers/{{ n.ticker }}.html">{{ n.ticker }}</a>{% else %}<span class="font-mono">{{ n.label }}</span>{% endif %}{% if not n.tradable %} <span class="text-slate-500">(not tradable)</span>{% endif %}
+{%- endmacro %}
+{% block content %}
+<nav class="mb-4 text-xs text-slate-500" aria-label="Breadcrumb"><a class="underline" href="{{ root }}index.html">Home</a> / <a class="underline" href="{{ root }}tickers/index.html">Tickers</a> / {{ title }}</nav>
+<h1 class="text-2xl font-semibold">{{ title }}</h1>
+<p class="mt-2 text-sm text-slate-600 dark:text-slate-400">Which tickers' changes help to predict which others' at a lag, over every ticker in the registry. An edge from one ticker to another says that the first ticker's past changes help to predict the second's, given the second's own past. The <a class="underline" href="{{ root }}research/dependency-graph/index.html">paper on the dependency graph</a> gives the method, and its limits.</p>
+<p class="mt-2 text-sm text-slate-600 dark:text-slate-400">An edge holds in economic time: each value is dated by the period it describes, not by when it was published. So an edge doesn't say that a trade could have used it before the data came out. The paper's section on dating rules shows how the dating can make an edge.</p>
+{% if as_of %}
+<p class="mt-2 text-sm text-slate-600 dark:text-slate-400">The build of {{ as_of.date().isoformat() }}{% if read_at %}, the latest when the store was read on {{ read_at[:10] }}{% endif %}, over {{ nodes | length }} members. It tested {{ "{:,}".format(tested) }} edges, and {{ "{:,}".format(edges | length) }} are usable: each is a discovery at a false discovery rate of {{ "%g" | format(fdr * 100) }}%, and its sign held in separate periods and out of sample. The graph is built again on the 1st of each month.</p>
+<div id="graph-draw" class="mt-6" hidden>
+  <form id="graph-filters" class="flex flex-wrap items-end gap-4 text-sm">
+    <label class="flex flex-col gap-1">Frequency<select id="graph-frequency" class="rounded border border-slate-300 bg-white px-2 py-1 dark:border-slate-700 dark:bg-slate-900"><option value="">Any</option><option>daily</option><option>monthly</option><option>quarterly</option></select></label>
+    <label class="flex flex-col gap-1">Method<select id="graph-method" class="rounded border border-slate-300 bg-white px-2 py-1 dark:border-slate-700 dark:bg-slate-900"><option value="">Both</option><option value="granger">Granger</option><option value="pcmci">PCMCI</option></select></label>
+    <label class="flex flex-col gap-1">Sign<select id="graph-sign" class="rounded border border-slate-300 bg-white px-2 py-1 dark:border-slate-700 dark:bg-slate-900"><option value="">Either</option><option value="1">Positive</option><option value="-1">Negative</option></select></label>
+    <label class="flex flex-col gap-1">Highest q<input id="graph-q" type="number" min="0.0001" max="{{ fdr }}" step="0.0001" value="{{ shown }}" class="w-28 rounded border border-slate-300 bg-white px-2 py-1 dark:border-slate-700 dark:bg-slate-900"></label>
+  </form>
+  <p id="graph-status" class="mt-3 text-sm text-slate-600 dark:text-slate-400" aria-live="polite"></p>
+  <div class="relative mt-3">
+    <div id="graph-canvas" class="h-[42rem] w-full rounded-lg border border-slate-200 dark:border-slate-800" role="img" aria-label="The dependency graph: each ticker is a dot on a circle, and each usable edge an arrow. The table below lists the same edges."></div>
+    <div id="graph-tip" class="pointer-events-none absolute left-2 top-2 hidden max-w-xs rounded border border-slate-200 bg-white px-2 py-1 text-xs shadow dark:border-slate-700 dark:bg-slate-900"></div>
+  </div>
+  <p class="mt-2 text-sm text-slate-600 dark:text-slate-400">Each dot is a ticker, and each arrow runs from the ticker that moves to the ticker it moves. A <span id="graph-pos" class="text-brand-600 dark:text-brand-400">solid arrow</span> has a positive sign, and a <span id="graph-neg" class="text-amber-700 dark:text-amber-400">dashed arrow</span> a negative sign. A <span id="graph-ink" class="text-slate-600 dark:text-slate-300">filled dot</span> is a ticker a strategy may trade, and a hollow diamond an economic series that no one can trade. Hover over a dot or an arrow for its details. Click a dot to show only its edges, and click the background to show them all again. Double-click a dot to open its ticker's page.</p>
+</div>
+<h2 class="mt-8 text-lg font-semibold">The usable edges</h2>
+<p class="mt-2 text-sm text-slate-600 dark:text-slate-400">With the lowest q first. The filters above also apply to this table.</p>
+<div class="mt-3 overflow-x-auto rounded-lg border border-slate-200 dark:border-slate-800">
+  <table class="w-full text-left text-sm">
+    {{ head(["Source", "Target", "Method", "Sign", "Lag", "q", "Frequency"], right=["Lag", "q"]) }}
+    <tbody id="graph-rows" class="divide-y divide-slate-200 dark:divide-slate-800">
+      {% for e in edges %}
+      <tr data-s="{{ e.source }}" data-t="{{ e.target }}" data-m="{{ e.method }}" data-g="{{ e.sign }}" data-q="{{ '%.3g' | format(e.q) }}" data-f="{{ e.frequency }}"><td class="px-3 py-1">{{ member(root, nodes[e.source]) }}</td><td class="px-3 py-1">{{ member(root, nodes[e.target]) }}</td><td class="px-3 py-1">{{ e.method }}</td><td class="px-3 py-1">{{ "+" if e.sign > 0 else "−" }}</td><td class="px-3 py-1 text-right tabular-nums">{{ e.lag }}</td><td class="px-3 py-1 text-right tabular-nums">{{ "%.2g" | format(e.q) }}</td><td class="px-3 py-1">{{ e.frequency }}</td></tr>
+      {% else %}
+      <tr><td colspan="7" class="px-3 py-4 text-center text-slate-500">No usable edges in this build.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+<p class="mt-2 text-sm text-slate-600 dark:text-slate-400">No data yet: no build of the graph was saved as of {% if read_at %}{{ read_at[:10] }}, when the store was read{% else %}this build, which has no copy of the store{% endif %}.</p>
+{% endif %}
+<p class="mt-6 text-xs text-slate-500">The drawing uses <a class="underline" href="https://js.cytoscape.org/">Cytoscape.js</a> 3.35.0, which this site serves itself, under the <a class="underline" href="LICENSE">MIT licence</a>.</p>
+{% endblock %}
+{% block scripts %}
+{% if as_of %}
+<script src="cytoscape.min.js"></script>
+<script>
+(function () {
+  "use strict";
+  var box = document.getElementById("graph-draw");
+  if (!box || typeof cytoscape === "undefined" || !window.fetch) { return; }
+  box.hidden = false;
+  var root = {{ root | tojson }};
+  var status = document.getElementById("graph-status");
+  var tip = document.getElementById("graph-tip");
+  var rows = Array.prototype.slice.call(document.querySelectorAll("#graph-rows tr[data-s]"));
+  var field = function (id) { return document.getElementById(id); };
+  var ink = function (id) { return getComputedStyle(field(id)).color; };
+  var focus = null;
+  var cy = null;
+
+  function wanted(f, m, g, q, s, t) {
+    var want = {f: field("graph-frequency").value, m: field("graph-method").value,
+                g: field("graph-sign").value, q: parseFloat(field("graph-q").value)};
+    if (want.f && f !== want.f) { return false; }
+    if (want.m && m !== want.m) { return false; }
+    if (want.g && String(g) !== want.g) { return false; }
+    if (!isNaN(want.q) && q > want.q) { return false; }
+    return !focus || s === focus || t === focus;
+  }
+
+  function apply() {
+    var shown = 0;
+    cy.batch(function () {
+      cy.edges().forEach(function (e) {
+        var d = e.data();
+        var on = wanted(d.frequency, d.method, d.sign, d.q, e.source().data("key"), e.target().data("key"));
+        e.toggleClass("off", !on);
+        e.toggleClass("near", on && focus !== null);
+        if (on) { shown += 1; }
+      });
+    });
+    rows.forEach(function (r) {
+      var d = r.dataset;
+      r.hidden = !wanted(d.f, d.m, d.g, parseFloat(d.q), d.s, d.t);
+    });
+    var name = focus ? cy.nodes().filter(function (n) { return n.data("key") === focus; }).data("label") : null;
+    status.textContent = shown + " edges shown" + (name ? ", into and out of " + name + "." : ".");
+  }
+
+  function show(event, text) {
+    tip.textContent = text;
+    tip.style.left = (event.renderedPosition.x + 12) + "px";
+    tip.style.top = (event.renderedPosition.y + 12) + "px";
+    tip.classList.remove("hidden");
+  }
+
+  function draw(d) {
+    var pos = ink("graph-pos"), neg = ink("graph-neg"), dot = ink("graph-ink");
+    var elements = d.nodes.map(function (n, i) {
+      return {group: "nodes", data: {id: "n" + i, key: n.key, label: n.label, ticker: n.ticker,
+                                     tradable: n.tradable, frequency: n.frequency}};
+    });
+    d.edges.forEach(function (e, i) {
+      elements.push({group: "edges", data: {id: "e" + i, source: "n" + e[0], target: "n" + e[1],
+        method: e[2], lag: e[3], sign: e[4], q: e[5], frequency: e[6]}});
+    });
+    cy = cytoscape({
+      container: field("graph-canvas"),
+      elements: elements,
+      layout: {name: "circle", sort: function (a, b) { return a.data("label").localeCompare(b.data("label")); }},
+      style: [
+        {selector: "node", style: {"background-color": dot, "label": "data(label)", "color": dot,
+                                   "font-size": 7, "width": 7, "height": 7}},
+        {selector: "node[!tradable]", style: {"background-opacity": 0, "border-width": 1.5,
+                                              "border-color": dot, "shape": "diamond"}},
+        {selector: "edge", style: {"width": 1, "curve-style": "straight", "opacity": 0.45,
+                                   "line-color": pos, "target-arrow-color": pos,
+                                   "target-arrow-shape": "triangle", "arrow-scale": 0.6}},
+        {selector: "edge[sign < 0]", style: {"line-color": neg, "target-arrow-color": neg,
+                                             "line-style": "dashed"}},
+        {selector: ".near", style: {"opacity": 0.9, "width": 1.5}},
+        {selector: ".off", style: {"display": "none"}}
+      ]
+    });
+    cy.on("mouseover", "edge", function (ev) {
+      var e = ev.target.data();
+      show(ev, ev.target.source().data("label") + " → " + ev.target.target().data("label") + ": " +
+           e.method + ", lag " + e.lag + ", sign " + (e.sign > 0 ? "+" : "−") + ", q " + e.q +
+           ", " + e.frequency);
+    });
+    cy.on("mouseover", "node", function (ev) {
+      var n = ev.target.data();
+      var out = ev.target.outgoers("edge:visible").length, inn = ev.target.incomers("edge:visible").length;
+      show(ev, n.label + " (" + n.key + "), " + n.frequency + (n.tradable ? "" : ", not tradable") +
+           ": " + out + " edges out and " + inn + " in, as shown");
+    });
+    cy.on("mouseout", function () { tip.classList.add("hidden"); });
+    cy.on("tap", "node", function (ev) { focus = ev.target.data("key"); apply(); });
+    cy.on("tap", function (ev) { if (ev.target === cy) { focus = null; apply(); } });
+    cy.on("dbltap", "node", function (ev) {
+      var t = ev.target.data("ticker");
+      if (t) { window.location.href = root + "tickers/" + t + ".html"; }
+    });
+    field("graph-filters").addEventListener("input", apply);
+    field("graph-filters").addEventListener("submit", function (ev) { ev.preventDefault(); });
+    apply();
+  }
+
+  fetch({{ data_file | tojson }}).then(function (r) { return r.json(); }).then(draw)
+    .catch(function () { status.textContent = "The drawing could not load its data. The table lists every usable edge."; });
+}());
+</script>
+{% endif %}
+{% endblock %}

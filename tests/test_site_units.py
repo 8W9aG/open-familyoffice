@@ -5,7 +5,7 @@ from pathlib import Path
 from labinacan.site import build as site_build
 
 from open_familyoffice import site
-from open_familyoffice.graphs import MACRO, NAME
+from open_familyoffice.graphs import MACRO
 from tests.test_units import DATASET, FUTURE, OPTION, STRATEGY, TICKER, _write, root  # noqa: F401  (root is a fixture)
 
 TEMPLATES = Path(__file__).parents[1] / "templates"
@@ -100,8 +100,9 @@ def test_the_top_bar_has_no_graphs_or_changelog_and_the_footer_links_the_changel
     top, foot = page.split("</header>")[0], page.split("<footer")[-1]
     assert ">Graphs</a>" not in top and ">Changelog</a>" not in top
     assert 'href="../changelog.html">Changelog</a>' in foot
-    for name in (NAME, MACRO.name):  # the tickers page links each graph (#770)
-        assert f'href="../graphs/{name}.html">{name}</a>' in page
+    # The tickers page links the graph over every ticker (#572), and the paper's first build.
+    assert 'href="../graph/index.html">the dependency graph over every ticker</a>' in page
+    assert f'href="../graphs/{MACRO.name}.html">{MACRO.name}</a>' in page
     assert "graphs/" not in (out / "datasets" / "index.html").read_text().split("</header>")[-1]
 
 
