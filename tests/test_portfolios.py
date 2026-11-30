@@ -166,9 +166,9 @@ def test_the_market_takes_the_backfill_delays_and_stepm_fits_a_short_run(monkeyp
     seen = {}
     real_market, real_judge = portfolios.market, portfolios.judge
 
-    def spy_market(lines, at, delays):
+    def spy_market(lines, at, delays, quotes):
         seen["delays"] = delays
-        return real_market(lines, at, delays)
+        return real_market(lines, at, delays, quotes)
 
     def spy_judge(case):
         seen["case"] = case

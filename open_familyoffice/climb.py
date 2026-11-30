@@ -163,7 +163,8 @@ def alone_runs(registry: Registry, records: Records, strategies: Sequence[str],
     tickers = sorted({t for u in units for t in u.tickers})
     firsts = {t: registry.tickers[t].sources[0] for t in tickers}
     delays = {t: BACKFILL.get(src.dataset) for t, src in firsts.items()}
-    m = market({t: records[src] for t, src in firsts.items()}, at, delays)
+    m = market({t: records[src] for t, src in firsts.items()}, at, delays,
+               {t: registry.tickers[t].spread for t in tickers})  # fmt: skip
     money = {t: registry.tickers[t].currency for t in tickers}
     # Dividends net of the regime's withholding, and idle cash at the bill rate, as the
     # harness charges a strategy alone.

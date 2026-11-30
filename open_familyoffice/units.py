@@ -8,11 +8,9 @@ units, and works out the links back:
 - a ticker lists the strategies that trade it, and the portfolios that hold them;
 - a strategy lists the portfolios that hold it.
 
-It also checks the lifecycle. A live portfolio holds only live strategies, so a strategy
-that a live portfolio relies on can't be retired, or go back to prelive. A prelive
-portfolio holds no retired strategy.
-
-``registry/README.md`` describes the fields of each kind.
+It also checks the lifecycle. A live portfolio holds only live strategies, so a strategy that a
+live portfolio relies on can't be retired, or go back to prelive. A prelive portfolio holds no
+retired strategy. ``registry/README.md`` describes the fields of each kind.
 """
 
 from __future__ import annotations
@@ -29,6 +27,7 @@ import yaml
 from open_familyoffice import fields, spec
 from open_familyoffice.contracts import MONTH_CODES, STYLES, Chain, Contract, chain, contract
 from open_familyoffice.fields import RegistryError, choice, flag, parameters, read_fields
+from open_familyoffice.quotes import Spread, spread
 
 __all__ = ["MONTH_CODES", "STYLES", "Chain", "Contract"]  # kept importable from units
 
@@ -99,6 +98,7 @@ class Ticker:
     # False for a series that no one can buy, such as an index or FRED's CPI. Its venue is
     # then its publisher, and no strategy may hold it (#560).
     tradable: bool = True
+    spread: Spread | None = None  # its quoted spread, for a liquid fund (#841)
     strategies: list[str] = field(default_factory=list)  # the strategies that trade it
     portfolios: list[str] = field(default_factory=list)  # the portfolios that hold them
 
@@ -234,7 +234,7 @@ def _ticker(path: Path, data: Any) -> Ticker:
             block of another market. Or a ticker in the economic market is tradable.
     """
     required = {"name", "market", "venue", "regulated", "currency", "sources"}
-    f = read_fields(path, data, required, {"contract", "chain", "tradable"})
+    f = read_fields(path, data, required, {"contract", "chain", "tradable", "spread"})
     market = choice(path, "market", f["market"], MARKETS)
     tradable = flag(path, "tradable", f["tradable"]) if "tradable" in f else True
     if market == ECONOMIC and tradable:
@@ -257,6 +257,7 @@ def _ticker(path: Path, data: Any) -> Ticker:
         contract(path, f["contract"]) if "contract" in f else None,
         chain(path, f["chain"]) if "chain" in f else None,
         tradable,
+        spread(path, f["spread"]) if "spread" in f else None,
     )
 
 

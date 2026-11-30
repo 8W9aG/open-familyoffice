@@ -36,6 +36,7 @@ from open_familyoffice.matching import Trade
 from open_familyoffice.metrics import min_track_record, moments, sharpe_ratio
 from open_familyoffice.oracle import Oracle
 from open_familyoffice.pointintime import Feature
+from open_familyoffice.quotes import Spread, quoted
 from open_familyoffice.schedule import due
 from open_familyoffice.spreads import lagged, monthly
 from open_familyoffice.strategies import Data, Targets, checked
@@ -99,13 +100,15 @@ class Market:
 
 
 def market(tickers: Mapping[str, Sequence[dict[str, Any]]], end: datetime,
-           delays: Mapping[str, timedelta | None] | None = None) -> Market:  # fmt: skip
+           delays: Mapping[str, timedelta | None] | None = None,
+           quotes: Mapping[str, Spread | None] | None = None) -> Market:  # fmt: skip
     """The tickers' shared closes, dividends and lagged spreads, as known at ``end``.
 
     Args:
         tickers: Each ticker's stored lines, from its first source.
         end: The time of the run's end.
         delays: Each ticker's back-fill delay (``fetchers.BACKFILL``), where it has one.
+        quotes: Each ticker's quoted spread from the registry, where it has one (#841).
 
     Returns:
         The market.
@@ -122,7 +125,8 @@ def market(tickers: Mapping[str, Sequence[dict[str, Any]]], end: datetime,
         closes[ticker] = {b.time: b.close for b in bars if b.close is not None and b.close > 0}
         dividends[ticker] = {b.time: b.dividend for b in bars if b.dividend}
         shown = basis(records, end, delay)
-        spreads[ticker] = lagged(monthly(shown))
+        months = {b.time[:7] for b in shown}  # "YYYY-MM", as simulate looks a spread up
+        spreads[ticker] = quoted(lagged(monthly(shown)), (quotes or {}).get(ticker), months)
         volumes[ticker] = {datetime.fromisoformat(b.time): b.values["Volume"]
                            for b in shown if "Volume" in b.values}  # fmt: skip
     closes = by_day(closes)  # daily bars from different markets, by trading date (#846)
@@ -399,7 +403,8 @@ def evaluate(registry: Registry, records: Records, strategy: Strategy, targets: 
     tickers = list(strategy.tickers)
     firsts = {t: registry.tickers[t].sources[0] for t in tickers}
     delays = {t: BACKFILL.get(src.dataset) for t, src in firsts.items()}
-    m = market({t: records[src] for t, src in firsts.items()}, at, delays)
+    m = market({t: records[src] for t, src in firsts.items()}, at, delays,
+               {t: registry.tickers[t].spread for t in tickers})  # fmt: skip
     money = {t: registry.tickers[t].currency for t in tickers}
     m = replace(
         m,

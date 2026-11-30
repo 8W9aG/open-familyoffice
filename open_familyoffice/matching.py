@@ -9,6 +9,7 @@ per sell, which :mod:`open_familyoffice.tax` taxes.
 from __future__ import annotations
 
 import math
+from bisect import bisect_left, bisect_right
 from collections.abc import Sequence
 from dataclasses import dataclass
 from datetime import date, timedelta
@@ -237,6 +238,39 @@ def _defer(lots: list[_Lot], sold: float, loss: float, period: timedelta) -> flo
     return deferred
 
 
+def _wash(ordered: list[Trade], free: dict[int, float]) -> dict[int, float]:
+    """Match each sell with the buys of its day, then of the next :data:`WASH_DAYS` days.
+
+    Each asset's buys are in date order, so a sell finds its window by bisection (#859).
+
+    Args:
+        ordered: The trades, in date order (:func:`_check`).
+        free: Each trade's units not matched yet. This takes the units it matches.
+
+    Returns:
+        Each sell's cost from the same-day and 30-day rules, by ``id``.
+    """
+    buys: dict[str, list[Trade]] = {}
+    for t in ordered:
+        if t.quantity > 0:  # pragma: no mutate, equivalent: no trade has 0 units
+            buys.setdefault(t.asset, []).append(t)
+    days = {asset: [b.day for b in bs] for asset, bs in buys.items()}
+    matched = {}
+    for t in ordered:
+        if t.quantity > 0:  # pragma: no mutate, equivalent: no trade has 0 units
+            continue
+        cost, mine = 0.0, buys.get(t.asset, [])
+        lo = bisect_left(days.get(t.asset, []), t.day)
+        hi = bisect_right(days.get(t.asset, []), t.day + timedelta(days=WASH_DAYS))
+        for b in mine[lo:hi]:  # the same day first, then the next 30 days, earliest first
+            take = min(free[id(b)], free[id(t)])
+            cost += (b.price + b.costs / b.quantity) * take
+            free[id(b)] -= take
+            free[id(t)] -= take
+        matched[id(t)] = cost
+    return matched
+
+
 def uk_matching(trades: Sequence[Trade]) -> list[Gain]:
     """Match each sell under the UK's rules: same day, then the next 30 days, then the pool.
 
@@ -258,34 +292,22 @@ def uk_matching(trades: Sequence[Trade]) -> list[Gain]:
     # before they reach the pool.
     free = {id(t): t.quantity for t in ordered if t.quantity > 0}
     for t in ordered:
-        if t.quantity < 0:
+        if t.quantity < 0:  # pragma: no mutate, equivalent: no trade has 0 units
             free[id(t)] = -t.quantity  # the units of the sell left for the pool
-    matched: dict[int, float] = {}  # each sell's cost from the same-day and 30-day rules
-    for t in ordered:
-        if t.quantity > 0:
-            continue
-        cost = 0.0
-        window = [b for b in ordered if b.quantity > 0 and b.asset == t.asset
-                  and timedelta(0) <= b.day - t.day <= timedelta(days=WASH_DAYS)]  # fmt: skip
-        for b in window:  # the same day first, then the next 30 days, earliest first
-            take = min(free[id(b)], free[id(t)])
-            cost += (b.price + b.costs / b.quantity) * take
-            free[id(b)] -= take
-            free[id(t)] -= take
-        matched[id(t)] = cost
+    matched = _wash(ordered, free)
     pool: dict[str, list[float]] = {}  # each asset's units and cost in the Section 104 pool
     gains: list[Gain] = []
     for t in ordered:
         units, cost = pool.setdefault(t.asset, [0.0, 0.0])
-        if t.quantity > 0:
+        if t.quantity > 0:  # pragma: no mutate, equivalent: no trade has 0 units
             pool[t.asset] = [units + free[id(t)],
                              cost + free[id(t)] * (t.price + t.costs / t.quantity)]  # fmt: skip
             continue
         rest = free[id(t)]
-        if rest > units + 1e-9:
+        if rest > units + 1e-9:  # pragma: no mutate, a tolerance
             raise ValueError(f"a sell of {-t.quantity} {t.asset} exceeds the units held on "
                              f"{t.day}")  # fmt: skip
-        share = cost * rest / units if rest > 1e-12 else 0.0
+        share = cost * rest / units if rest > 1e-12 else 0.0  # pragma: no mutate, a tolerance
         pool[t.asset] = [units - rest, cost - share]
         amount = -t.quantity * t.price - t.costs - matched[id(t)] - share
         gains.append(Gain(t.asset, t.day, amount, None, None, t.kind))

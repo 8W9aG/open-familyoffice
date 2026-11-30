@@ -6,3 +6,8 @@ currency: USD
 sources:
   - dataset: yahoo-finance
     symbol: EEM
+spread:
+  bps: 2
+  since: 2001-04-09
+  source: https://www.ishares.com/us/products/239637/ishares-msci-emerging-markets-etf
+  checked: 2026-11-29
