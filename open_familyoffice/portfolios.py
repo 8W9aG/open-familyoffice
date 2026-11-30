@@ -23,9 +23,9 @@ from open_familyoffice import betas, cash
 from open_familyoffice import capital as use
 from open_familyoffice.actions import CLOSE, basis
 from open_familyoffice.evaluation import Estimate, Evaluation
+from open_familyoffice.feed import Feed
 from open_familyoffice.fetchers import BACKFILL
 from open_familyoffice.harness import (
-    Feed,
     Policy,
     Records,
     Run,

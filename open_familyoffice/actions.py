@@ -163,15 +163,24 @@ def basis(
         The bars, in time order.
     """
     bars = known_at(records, t, delay)
-    out = []
     factors = _factors(bars)
-    for i, bar in enumerate(bars):
-        factor = factors[i]
-        values = {k: v / factor if k in PER_SHARE else v for k, v in bar.values.items()}
-        if "Volume" in values:
-            values["Volume"] = bar.values["Volume"] * factor
-        out.append(Bar(bar.time.isoformat(), values))
-    return out
+    return [scaled(bar, factors[i]) for i, bar in enumerate(bars)]
+
+
+def scaled(bar: Known, factor: float) -> Bar:
+    """A bar on the share basis of a later time: per-share fields over ``factor``.
+
+    Args:
+        bar: The bar as it was known.
+        factor: Its split factor (:func:`_factors`).
+
+    Returns:
+        The bar, with ``Volume`` times the factor.
+    """
+    values = {k: v / factor if k in PER_SHARE else v for k, v in bar.values.items()}
+    if "Volume" in values:
+        values["Volume"] = bar.values["Volume"] * factor
+    return Bar(bar.time.isoformat(), values)
 
 
 def total_returns(
