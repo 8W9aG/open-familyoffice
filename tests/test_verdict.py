@@ -133,6 +133,9 @@ def test_holding_more_of_the_benchmark_is_not_an_edge():
     assert not v._beats(case(rows, bench, 0))
     assert v._beats(case(rows, bench, 1))
     assert not v._beats(case([list(bench), edge], bench, 0))  # the benchmark itself
+    # A benchmark clone among the other trials is left out of StepM, not a crash (#956).
+    assert v._beats(case([list(bench), edge], bench, 1))
+    assert v._beats(case([list(bench), edge], bench, 1)) == v._beats(case([edge], bench, 0))
 
 
 def test_the_metrics_are_reported_with_pbo_and_its_spread(pbo_calls):

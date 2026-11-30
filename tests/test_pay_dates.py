@@ -155,4 +155,7 @@ def test_a_strategy_reads_its_tickers_alpha_vantage_dividends(monkeypatch):
 
     monkeypatch.setattr(harness, "simulate", watch)
     e = evaluate(reg, records, s, _hold, AT, Settings(FREE))
+    plain = evaluate(reg, {units.Source("prices", "AAA"): _walk(60, seed=1)}, s, _hold, AT,
+                     Settings(FREE))  # fmt: skip
+    assert plain.verdict and seen[-1] == {"AAA": {}}  # no dividends stored yet: no lags
     assert e.verdict and seen[0] == {"AAA": {(T0_HARNESS + timedelta(days=10)).date(): 20.0}}

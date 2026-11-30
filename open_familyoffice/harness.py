@@ -19,7 +19,7 @@ from __future__ import annotations
 import math
 import operator
 import statistics
-from collections.abc import Mapping, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, field, replace
 from datetime import date, datetime, timedelta
 from itertools import pairwise
@@ -44,6 +44,7 @@ from open_familyoffice.dividend_tax import Dividend
 from open_familyoffice.evaluation import Evaluation
 from open_familyoffice.feed import Feed, incremental
 from open_familyoffice.fetchers import BACKFILL
+from open_familyoffice.fills import capped as cap_fill
 from open_familyoffice.harness_checks import with_checks as _report
 from open_familyoffice.matching import Trade, reinvested
 from open_familyoffice.oracle import Oracle
@@ -52,7 +53,7 @@ from open_familyoffice.quotes import Spread, quoted
 from open_familyoffice.schedule import due
 from open_familyoffice.spreads import lagged, monthly
 from open_familyoffice.strategies import Data, Targets, checked, point_targets
-from open_familyoffice.stress import PARTICIPATION, report
+from open_familyoffice.stress import report
 from open_familyoffice.tax import net_dividends
 from open_familyoffice.units import Registry, Source, Strategy
 from open_familyoffice.verdict import Case, judge
@@ -159,25 +160,6 @@ def market(tickers: Mapping[str, Sequence[dict[str, Any]]], end: datetime,
     return Market(times, closes, dividends, spreads, volumes)
 
 
-def _capped(m: Market, ticker: str, at: datetime, quantity: float) -> tuple[float, float | None]:
-    """A fill's quantity, at most :data:`stress.PARTICIPATION` of its bar's volume (#383).
-
-    Args:
-        m: The market.
-        ticker: The ticker.
-        at: The bar's time, when the fill trades.
-        quantity: The quantity the policy wants.
-
-    Returns:
-        The quantity to fill, and the wanted quantity's share of the bar's volume. The share
-        is None when the bar has no volume, or a volume of 0, and then nothing is capped.
-    """
-    volume = m.volumes.get(ticker, {}).get(at)
-    if not volume or volume < 0:
-        return quantity, None
-    return min(quantity, PARTICIPATION * volume), quantity / volume
-
-
 def simulate(m: Market, policy: Policy, model: CostModel, capital: float,  # long-function: one loop
              horizon: str | None = None) -> Run:  # fmt: skip
     """Hold the policy's weights from each shared time to the next, net of costs.
@@ -219,7 +201,7 @@ def simulate(m: Market, policy: Policy, model: CostModel, capital: float,  # lon
             if not target.get(ticker) and owned > 0:  # pragma: no mutate, sell out every unit
                 quantity = owned
             if end in m.closes[ticker]:  # a ticker that stops trading leaves in full
-                wanted, (quantity, share) = quantity, _capped(m, ticker, start, quantity)
+                wanted, (quantity, share) = quantity, cap_fill(m, ticker, start, quantity)
                 unvolumed += share is None
                 worst = max(worst, share or 0.0)
                 if quantity < wanted:  # the rest waits for the policy's next action
@@ -320,6 +302,10 @@ def strategy_policy(registry: Registry, strategy: Strategy, records: Records,
     return policy
 
 
+Family = tuple[list[list[float]], float]  # the other trials' returns, and the ratios' variance
+FamilyOf = Callable[[tuple[str, ...], tuple[float, ...]], Family | None]  # from a run's own
+
+
 @dataclass(frozen=True)
 class Settings:
     """How a strategy is evaluated.
@@ -353,7 +339,7 @@ class Settings:
 
 def evaluate(registry: Registry, records: Records, strategy: Strategy, targets: Targets,
              at: datetime, settings: Settings,
-             family: tuple[list[list[float]], float] | None = None) -> Evaluation:  # fmt: skip
+             family: Family | FamilyOf | None = None) -> Evaluation:  # fmt: skip
     """Backtest a strategy, run its benchmarks and the oracle, and give the verdict.
 
     Args:
@@ -366,7 +352,8 @@ def evaluate(registry: Registry, records: Records, strategy: Strategy, targets: 
         settings: The venue, the tax regime, the capital and StepM's seed.
         family: The other trials of its ledger family, as returns on this run's times, and
             the variance of the family's Sharpe ratios. The run's own returns join them as
-            the last row. None for a single trial.
+            the last row. Or a function of the run's times and returns that gives them, such
+            as one that reads the trial ledger (#956). None for a single trial.
 
     Returns:
         The evaluation record, with the verdict and the harness's own checks.
@@ -389,7 +376,8 @@ def evaluate(registry: Registry, records: Records, strategy: Strategy, targets: 
     model, capital, feed = settings.venue, settings.capital, settings.feed
     run = simulate(m, strategy_policy(registry, strategy, records, targets, feed), model, capital,
                    strategy.horizon)  # fmt: skip
-    family = family or _searched(registry, records, strategy, m, settings)  # its own search
+    family = _family(family, run, registry, records, strategy, m, settings)  # #956, #435
+
     # The benchmarks, on the same times and costs. StepM takes buy-and-hold.
     benchmarks = benchmark_runs(m, tickers, model, capital)
     held = benchmarks[0]
@@ -409,6 +397,26 @@ def evaluate(registry: Registry, records: Records, strategy: Strategy, targets: 
     faults = quality.checks(registry, records, firsts, at, strategy.horizon)
     relied = edges.check(strategy.edges, settings.graphs, at)  # reported only (#430)
     return replace(e, checks=e.checks + faults + pointintime.checks(settings.features, m) + relied)
+
+
+def _family(family: Family | FamilyOf | None, run: Run, registry: Registry, records: Records,
+            strategy: Strategy, m: Market, settings: Settings) -> Family | None:  # fmt: skip
+    """The trials a run is judged against: those given, the ledger's, or its own search's.
+
+    Args:
+        family: The family as given, or a function of the run that reads it (#956).
+        run: The strategy's run.
+        registry: The registry.
+        records: The series' stored lines.
+        strategy: The strategy.
+        m: Its market.
+        settings: The settings.
+
+    Returns:
+        The family, or None for a single trial.
+    """
+    given = family(run.times, run.returns) if callable(family) else family
+    return given or _searched(registry, records, strategy, m, settings)
 
 
 def _searched(registry: Registry, records: Records, strategy: Strategy, m: Market,

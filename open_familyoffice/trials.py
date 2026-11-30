@@ -235,6 +235,24 @@ class Ledger(Store):
         """
         return [t.sharpe for t in self.trials(family) if not t.planted and t.sharpe is not None]
 
+    def on_times(self, family: str, times: Sequence[str]) -> tuple[list[list[float]], list[float]]:
+        """The counted trials' returns on a new run's times, and their Sharpe ratios (#956).
+
+        Args:
+            family: The family.
+            times: The new run's times, oldest first.
+
+        Returns:
+            One row for each counted trial, in trial order, with 0 at a time it has no return.
+            Then each such trial's Sharpe ratio, leaving out trials that have none.
+        """
+        counted = [t for t in self.trials(family) if not t.planted]
+        rows = []
+        for t in counted:
+            known = dict(self.series(family, t.number))
+            rows.append([known.get(time, 0.0) for time in times])
+        return rows, [t.sharpe for t in counted if t.sharpe is not None]
+
     def series(self, family: str, number: int) -> list[tuple[str, float]]:
         """One trial's return series.
 
