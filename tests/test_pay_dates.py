@@ -11,6 +11,7 @@ from open_familyoffice.harness import Market, Settings, evaluate, simulate
 from open_familyoffice.strategies import reads
 from open_familyoffice.tax import Profile
 from tests.test_harness import AT, FREE, _hold, _line, _registry, _walk
+from tests.test_harness import T0 as T0_HARNESS
 
 T0 = datetime(2024, 2, 1, 21, tzinfo=UTC)
 DAYS = [T0 + timedelta(days=i) for i in range(5)]
@@ -131,7 +132,7 @@ def test_dividends_are_taxed_in_the_tax_year_of_their_pay_day():
 # The evaluation
 
 
-def test_a_strategy_reads_its_tickers_alpha_vantage_dividends():
+def test_a_strategy_reads_its_tickers_alpha_vantage_dividends(monkeypatch):
     reg, s = _registry(["AAA"])
     alpha = units.Source(paydates.DATASET, "AAA")
     ticker = replace(reg.tickers["AAA"], sources=(*reg.tickers["AAA"].sources, alpha))
@@ -143,5 +144,15 @@ def test_a_strategy_reads_its_tickers_alpha_vantage_dividends():
         units.Source("prices", "AAA"): _walk(60, seed=1),
         alpha: [_line(10, {"Dividend": 0.5, "Pay lag": 20.0})],
     }
+    import open_familyoffice.harness as harness
+
+    seen = []
+    real = harness.simulate
+
+    def watch(m, *args, **kwargs):
+        seen.append(m.pay_lags)
+        return real(m, *args, **kwargs)
+
+    monkeypatch.setattr(harness, "simulate", watch)
     e = evaluate(reg, records, s, _hold, AT, Settings(FREE))
-    assert e.verdict
+    assert e.verdict and seen[0] == {"AAA": {(T0_HARNESS + timedelta(days=10)).date(): 20.0}}

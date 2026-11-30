@@ -160,6 +160,25 @@ def targets_for(
     return (find or implementation)(strategy.id)
 
 
+def point_targets(strategy: Strategy) -> Targets | None:
+    """The ``targets`` of one point of a strategy's search, with its parameters set (#435).
+
+    A rule binds its parameters itself. A strategy's code binds them only through a
+    ``with_parameters(parameters)`` function in its module.
+
+    Args:
+        strategy: The strategy at one point of its grid.
+
+    Returns:
+        The function, or None when the strategy's code has no ``with_parameters``.
+    """
+    if strategy.rule is not None:
+        return targets_for(strategy)
+    name = f"{__name__}.{strategy.id.replace('-', '_')}"
+    bind = getattr(importlib.import_module(name), "with_parameters", None)
+    return cast(Targets, bind(strategy.parameters)) if bind else None
+
+
 def checked(strategy: Strategy, targets: dict[str, float]) -> dict[str, float]:
     """``targets``, after a check that they keep the rules.
 

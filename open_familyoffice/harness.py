@@ -25,24 +25,33 @@ from datetime import date, datetime, timedelta
 from itertools import pairwise
 from typing import Any
 
-from open_familyoffice import betas, cash, dividend_tax, edges, paydates, pointintime, quality
+from open_familyoffice import (
+    betas,
+    cash,
+    dividend_tax,
+    edges,
+    paydates,
+    pointintime,
+    quality,
+    search,
+)
 from open_familyoffice.actions import basis, consistent
 from open_familyoffice.align import by_day, carry
 from open_familyoffice.benchmarks import Policy, _period, buy_and_hold, one_over_n
 from open_familyoffice.benchmarks import inverse_volatility as inverse_volatility
 from open_familyoffice.costs import CostModel
 from open_familyoffice.dividend_tax import Dividend
-from open_familyoffice.evaluation import Check, Estimate, Evaluation
+from open_familyoffice.evaluation import Evaluation
 from open_familyoffice.feed import Feed, incremental
 from open_familyoffice.fetchers import BACKFILL
+from open_familyoffice.harness_checks import with_checks as _report
 from open_familyoffice.matching import Trade, reinvested
-from open_familyoffice.metrics import min_track_record, moments, sharpe_ratio
 from open_familyoffice.oracle import Oracle
 from open_familyoffice.pointintime import Feature
 from open_familyoffice.quotes import Spread, quoted
 from open_familyoffice.schedule import due
 from open_familyoffice.spreads import lagged, monthly
-from open_familyoffice.strategies import Data, Targets, checked
+from open_familyoffice.strategies import Data, Targets, checked, point_targets
 from open_familyoffice.stress import PARTICIPATION, report
 from open_familyoffice.tax import net_dividends
 from open_familyoffice.units import Registry, Source, Strategy
@@ -380,6 +389,7 @@ def evaluate(registry: Registry, records: Records, strategy: Strategy, targets: 
     model, capital, feed = settings.venue, settings.capital, settings.feed
     run = simulate(m, strategy_policy(registry, strategy, records, targets, feed), model, capital,
                    strategy.horizon)  # fmt: skip
+    family = family or _searched(registry, records, strategy, m, settings)  # its own search
     # The benchmarks, on the same times and costs. StepM takes buy-and-hold.
     benchmarks = benchmark_runs(m, tickers, model, capital)
     held = benchmarks[0]
@@ -399,6 +409,50 @@ def evaluate(registry: Registry, records: Records, strategy: Strategy, targets: 
     faults = quality.checks(registry, records, firsts, at, strategy.horizon)
     relied = edges.check(strategy.edges, settings.graphs, at)  # reported only (#430)
     return replace(e, checks=e.checks + faults + pointintime.checks(settings.features, m) + relied)
+
+
+def _searched(registry: Registry, records: Records, strategy: Strategy, m: Market,
+              settings: Settings) -> tuple[list[list[float]], float] | None:  # fmt: skip
+    """The trials of a strategy's own search, or None when it declares none (#435).
+
+    Args:
+        registry: The registry.
+        records: The series' stored lines.
+        strategy: The strategy.
+        m: Its market.
+        settings: The settings.
+
+    Returns:
+        The family that ``evaluate`` deflates for (``search.family``), or None.
+    """
+    if not strategy.search:
+        return None
+    return search.family([_point(registry, records, p, m, settings).returns
+                          for p in search.points(strategy)])  # fmt: skip
+
+
+def _point(registry: Registry, records: Records, point: Strategy, m: Market,
+           settings: Settings) -> Run:  # fmt: skip
+    """The run of one point of a strategy's search, on the strategy's own market (#435).
+
+    Args:
+        registry: The registry.
+        records: The series' stored lines.
+        point: The strategy at one point of its grid (``search.points``).
+        m: The strategy's market.
+        settings: The venue, the capital and the feed.
+
+    Returns:
+        The point's run.
+
+    Raises:
+        ValueError: The strategy's code can't set the parameters of a point.
+    """
+    code = point_targets(point)
+    if code is None:
+        raise ValueError(f"{point.id} declares a search, but its code has no with_parameters")
+    policy = strategy_policy(registry, point, records, code, settings.feed)
+    return simulate(m, policy, settings.venue, settings.capital, point.horizon)
 
 
 def _excess(run: Run, benchmark: Run, settings: Settings) -> float:
@@ -425,56 +479,3 @@ def _excess(run: Run, benchmark: Run, settings: Settings) -> float:
         settings.regime, benchmark.trades, benchmark.dividends
     )
     return gap - extra / settings.capital / len(run.returns)
-
-
-def _report(e: Evaluation, run: Run, registry: Registry, tickers: Sequence[str],
-            settings: Settings, extra: dict[str, Estimate]) -> Evaluation:  # fmt: skip
-    """The verdict's record, with the harness's own metrics and checks added.
-
-    Args:
-        e: The verdict's record.
-        run: The strategy's run.
-        registry: The registry.
-        tickers: The tickers it trades: a strategy's, or the union of a portfolio's.
-        settings: The settings.
-        extra: More metrics to add, such as the stress report's.
-
-    Returns:
-        The record. The added checks don't change the verdict.
-    """
-    metrics = {**e.metrics, "turnover": Estimate(run.turnover),
-               "costs": Estimate(run.costs / settings.capital),
-               "financing": Estimate(run.financing / settings.capital), **extra}  # fmt: skip
-    sr = sharpe_ratio(run.returns)
-    if sr is not None and sr > 0:  # pragma: no mutate, equivalent: no float run's ratio is 0
-        skew, kurt = moments(run.returns)
-        metrics["min track record"] = Estimate(min_track_record(sr, skew, kurt))
-    metrics["sharpe, excess"] = cash.excess_sharpe(run.returns, run.bills)
-    sources = {s for t in tickers for s in registry.tickers[t].sources}
-    biased = sorted({s.dataset for s in sources
-                     if registry.datasets[s.dataset].survivorship == "biased"})  # fmt: skip
-    loose = sorted(t for t in tickers if not registry.tickers[t].regulated)
-    checks: tuple[Check, ...] = (
-        cash.check(run.bills),
-        Check("tax", not run.short, f"after tax under {settings.regime}, with open positions "
-              "not sold at the end" if not run.short else
-              "it holds short positions, which the tax rules here don't cover: before tax"),
-        Check("survivorship", not biased, "a warning that doesn't change the verdict (#231): "
-              + (f"it reads {', '.join(biased)}, which drop delisted assets" if biased
-                 else "its data keep delisted assets")),
-        Check("regulated venues", not loose, "a warning that doesn't change the verdict "
-              "(#231): " + (f"{', '.join(loose)} trade on unregulated venues" if loose
-                            else "every ticker trades on a regulated venue")),
-    )  # fmt: skip
-    unadjusted = sorted(t for t in tickers if (c := registry.tickers[t].contract) is not None
-                        and c.adjustment == "none")  # fmt: skip
-    if unadjusted:  # each roll is a jump in the returns: a warning that doesn't change the verdict
-        checks += (Check("futures roll", False, "a warning that doesn't change the verdict "
-                         f"(#464): {', '.join(unadjusted)} put one contract after another, "
-                         "unadjusted, so each roll is a price jump in the returns that no one "
-                         "could trade"),)  # fmt: skip
-    if run.short:  # a default fee, not each stock's: a warning that doesn't change the verdict
-        checks += (Check("borrow fee", False, "a warning that doesn't change the verdict (#554): "
-                         f"shorts pay a default fee of {settings.venue.borrow_fee:.2%} a year, "
-                         "not each stock's own rate"),)  # fmt: skip
-    return replace(e, metrics=metrics, checks=e.checks + checks)
