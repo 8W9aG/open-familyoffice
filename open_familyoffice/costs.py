@@ -241,6 +241,20 @@ def percent(maker: float, taker: float) -> Fee:
     return fee
 
 
+def _ibkr_futures(_price: float, quantity: float, _maker: bool) -> float:
+    """IBKR Pro Fixed for US futures: USD 0.85 a contract (#391).
+
+    Args:
+        _price: The price of one contract.
+        quantity: The contracts filled.
+        _maker: Whether the fill rested on the book.
+
+    Returns:
+        The fee.
+    """
+    return 0.85 * quantity
+
+
 def _no_fee(_price: float, _quantity: float, _maker: bool) -> float:
     """No fee for the fill.
 
@@ -276,6 +290,19 @@ VENUES: dict[str, CostModel] = {
             "(efficiently-inefficient.md), since the repo has no rate for each stock. "
             "The Tiered plan's pass-through fees disagree between IBKR's pages, so it is "
             "left out.",
+        ),
+        CostModel(
+            "ibkr-us-futures",
+            _ibkr_futures,
+            "https://www.interactivebrokers.com/en/pricing/commissions-futures.php",
+            "2026-11-30",
+            EXTRACT,
+            notes="IBKR Pro Fixed, USD 0.85 a contract, from a screenshot of the page that the "
+            "maintainer attached to #391, since the page refuses automated requests. Tiered is "
+            "0.85 up to 1,000 contracts a month, then 0.65, 0.45 and 0.25. The screenshot "
+            "doesn't say whether exchange, clearing and NFA fees are extra: if they are, this "
+            "understates the cost. A futures position isn't financed with borrowed cash, so "
+            "there is no margin spread.",
         ),
         CostModel(
             "kalshi",

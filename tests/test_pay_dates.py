@@ -82,6 +82,7 @@ def test_a_dividend_with_a_pay_date_is_a_receivable_that_earns_nothing_until_pai
     waiting = simulate(_market({EX.date(): 2.0}), once, FREE, 1000.0)
     assert [t.day for t in reinvesting.trades] == [DAYS[0].date(), EX.date()]  # reinvested
     assert [t.day for t in waiting.trades] == [DAYS[0].date()]  # its cash waits for the pay day
+    assert waiting.returns[1] == pytest.approx(0.0, abs=1e-9)  # held: 0.99 stock, 0.01 owed
     assert paid_later.dividends == (Dividend("A", (EX + timedelta(days=2)).date(),
                                              pytest.approx(10.0), "USD"),)  # fmt: skip
     assert at_once.dividends[0].day == EX.date()
@@ -156,3 +157,13 @@ def test_a_strategy_reads_its_tickers_alpha_vantage_dividends(monkeypatch):
     monkeypatch.setattr(harness, "simulate", watch)
     e = evaluate(reg, records, s, _hold, AT, Settings(FREE))
     assert e.verdict and seen[0] == {"AAA": {(T0_HARNESS + timedelta(days=10)).date(): 20.0}}
+
+
+def test_a_receivable_shrinks_as_wealth_grows_while_it_waits():
+    closes = {"A": dict(zip(DAYS, [100.0, 99.0, 108.9, 108.9, 108.9], strict=True))}
+    m = replace(_market({EX.date(): 2.0}), closes=closes)
+    run = simulate(m, lambda _n, _w: {"A": 1.0}, FREE, 1000.0)
+    # Owed 1% of wealth at the ex-date, then a share of wealth grown 10% in the next period.
+    owed = 0.01 / (1 + run.returns[0]) / (1 + run.returns[1])
+    assert run.returns[1] > 0.09
+    assert run.returns[2] == pytest.approx(-owed * 0.01, rel=1e-6)

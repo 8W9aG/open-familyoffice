@@ -9,6 +9,7 @@ under its line limit (#435).
 
 from __future__ import annotations
 
+import math
 from collections.abc import Sequence
 from dataclasses import replace
 from typing import TYPE_CHECKING
@@ -72,4 +73,42 @@ def with_checks(e: Evaluation, run: Run, registry: Registry, tickers: Sequence[s
         checks += (Check("borrow fee", False, "a warning that doesn't change the verdict (#554): "
                          f"shorts pay a default fee of {settings.venue.borrow_fee:.2%} a year, "
                          "not each stock's own rate"),)  # fmt: skip
-    return replace(e, metrics=metrics, checks=e.checks + checks)
+    pace, warning = speed(run, settings.capital)
+    return replace(e, metrics=metrics | pace, checks=e.checks + checks + warning)
+
+
+SPEED_LIMIT = 1 / 3  # Carver's "trading speed limit": the costs' share of the Sharpe ratio
+
+
+def speed(run: Run, capital: float) -> tuple[dict[str, Estimate], tuple[Check, ...]]:
+    """The run's yearly costs as a share of its Sharpe ratio before costs (#391).
+
+    Carver counts costs in Sharpe-ratio units: the yearly cost over the yearly volatility.
+    The volatility and the years divide both terms. So the share is the run's total cost over
+    its total return before costs. A strategy whose costs take more than :data:`SPEED_LIMIT`
+    of its Sharpe ratio before costs trades too fast
+    (``docs/literature/advanced-futures-trading-strategies.md``).
+
+    Args:
+        run: The run.
+        capital: Its starting capital.
+
+    Returns:
+        The share as a metric, and a warning that doesn't change the verdict. Neither when
+        the run has under 2 returns, or its returns don't vary.
+    """
+    if len(set(run.returns)) < 2:
+        return {}, ()
+    cost = run.costs / capital
+    before = math.fsum(run.returns) + cost  # the total return before costs, as a sum
+    if before <= 0:  # nothing before costs for the costs to take a share of
+        return {}, (Check("trading speed", False, "a warning that doesn't change the verdict "
+                          "(#391): its return before costs isn't positive, so its costs take "
+                          "all of its Sharpe ratio"),)  # fmt: skip
+    share = cost / before
+    within = share <= SPEED_LIMIT
+    limit = "within" if within else "over"
+    reason = (f"a warning that doesn't change the verdict (#391): its costs take {share:.0%} of "
+              f"its Sharpe ratio before costs, {limit} Carver's limit of a third")  # fmt: skip
+    return ({"costs' share of the sharpe ratio": Estimate(share)},
+            (Check("trading speed", within, reason),))  # fmt: skip
