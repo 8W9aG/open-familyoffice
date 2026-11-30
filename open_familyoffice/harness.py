@@ -384,7 +384,6 @@ def evaluate(registry: Registry, records: Records, strategy: Strategy, targets: 
     run = simulate(m, strategy_policy(registry, strategy, records, targets, feed), model, capital,
                    strategy.horizon)  # fmt: skip
     family = _family(family, run, registry, records, strategy, m, settings)  # #956, #435
-
     # The benchmarks, on the same times and costs. StepM takes buy-and-hold.
     benchmarks = benchmark_runs(m, tickers, model, capital)
     held = benchmarks[0]
