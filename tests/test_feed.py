@@ -1,0 +1,154 @@
+"""The incremental feed shows the same bars as actions.basis at every read (#839)."""
+
+import random
+from datetime import UTC, datetime, timedelta
+
+import pytest
+
+from open_familyoffice.actions import SPLIT, basis
+from open_familyoffice.feed import Basis, incremental
+from open_familyoffice.store import KNOWN
+
+T0 = datetime(2024, 1, 1, 21, tzinfo=UTC)
+
+
+def _series(seed, days=120, delay_pull=True):
+    """A daily series with revisions, splits, values known ahead and lines out of order."""
+    r, lines = random.Random(seed), []
+    pull = T0 + timedelta(days=days + 30)  # a back-fill: every first line seen at the end
+    for d in range(days):
+        t = T0 + timedelta(days=d)
+        values = {"Close": 100.0 + d, "Volume": 1000.0 + d}
+        if r.random() < 0.04:
+            values[SPLIT] = r.choice([2.0, 3.0, 0.5])
+        seen = pull if delay_pull and r.random() < 0.5 else t + timedelta(hours=2)
+        lines.append({"time": t.isoformat(), "values": values, "seen_at": seen.isoformat()})
+    for _ in range(25):  # revisions of earlier bars, seen later
+        d = r.randrange(days)
+        t = T0 + timedelta(days=d)
+        seen = t + timedelta(days=r.randrange(1, 40))
+        lines.append({"time": t.isoformat(), "values": {"Close": 50.0 + r.random()},
+                      "seen_at": seen.isoformat()})  # fmt: skip
+    for _ in range(5):  # values public before their own time, as FRED's vintages are
+        d = r.randrange(10, days)
+        t = T0 + timedelta(days=d)
+        known = (t - timedelta(days=r.randrange(1, 9))).timestamp()
+        lines.append({"time": t.isoformat(), "values": {"Close": 7.0, KNOWN: known},
+                      "seen_at": (t + timedelta(days=1)).isoformat()})  # fmt: skip
+    return lines
+
+
+@pytest.mark.parametrize("seed", range(12))
+@pytest.mark.parametrize("delay", [None, timedelta(days=1)])
+def test_every_read_matches_basis(seed, delay):
+    lines = _series(seed)
+    index = Basis(lines, delay)
+    for d in range(-2, 160, 1):
+        t = T0 + timedelta(days=d, hours=d % 5)
+        assert index.at(t) == basis(lines, t, delay), (seed, d)
+
+
+def test_reads_that_skip_ahead_still_match():
+    lines = _series(3)
+    index = Basis(lines, timedelta(days=1))
+    for d in (5, 6, 40, 41, 41, 90, 200):
+        t = T0 + timedelta(days=d)
+        assert index.at(t) == basis(lines, t, timedelta(days=1))
+
+
+def test_a_basis_never_goes_back_but_the_feed_falls_back():
+    lines = _series(4)
+    index = Basis(lines, None)
+    index.at(T0 + timedelta(days=50))
+    with pytest.raises(ValueError, match="^a Basis only moves forward"):
+        index.at(T0 + timedelta(days=10))
+    feed = incremental()
+    later, earlier = T0 + timedelta(days=50), T0 + timedelta(days=10)
+    assert feed(lines, later, None) == basis(lines, later, None)
+    assert feed(lines, earlier, None) == basis(lines, earlier, None)  # rebuilt from scratch
+
+
+def test_the_feed_keeps_one_index_per_series():
+    a, b = _series(5), _series(6)
+    feed = incremental()
+    for d in range(0, 130, 7):
+        t = T0 + timedelta(days=d)
+        assert feed(a, t, None) == basis(a, t, None)
+        assert feed(b, t, None) == basis(b, t, None)
+
+
+def test_a_read_shows_no_bar_after_its_time():
+    lines = _series(7)
+    index = Basis(lines, None)
+    for d in range(0, 130, 3):
+        t = T0 + timedelta(days=d)
+        assert all(datetime.fromisoformat(b.time) <= t for b in index.at(t))
+
+
+def test_a_run_is_the_same_on_the_incremental_feed():
+    from open_familyoffice.harness import Settings, evaluate
+    from open_familyoffice.units import Source
+    from tests.test_harness import AT, FREE, _registry, _walk
+
+    reg, s = _registry(["AAA"])
+    records = {Source("prices", "AAA"): _walk(300, seed=8)}
+
+    def swing(data, _now):
+        bars = data.ticker("AAA")
+        return {"AAA": 1.0 if len(bars) > 1 and bars[-1].values["Close"] > bars[-2].values["Close"]
+                else 0.0}  # fmt: skip
+
+    new = evaluate(reg, records, s, swing, AT, Settings(FREE))
+    old = evaluate(reg, records, s, swing, AT, Settings(FREE, feed=lambda r, t, d: basis(r, t, d)))
+    assert new.series == old.series and new.verdict == old.verdict
+
+
+def test_the_feed_builds_one_index_per_series_and_reuses_it(monkeypatch):
+    from open_familyoffice import feed as module
+
+    built, fallbacks = [], []
+    real_basis = module.basis
+    monkeypatch.setattr(module, "Basis", lambda r, d: built.append(1) or Basis(r, d))
+    monkeypatch.setattr(module, "basis", lambda *a: fallbacks.append(1) or real_basis(*a))
+    a, b = _series(9), _series(10)
+    read = incremental()
+    t = T0 + timedelta(days=30)
+    for lines in (a, b, a, b):
+        read(lines, t, None)
+        read(lines, t, None)  # the same time again: no fallback
+    assert len(built) == 2 and not fallbacks
+    read(a, t - timedelta(days=1), None)
+    assert len(fallbacks) == 1
+
+
+def test_a_read_back_in_time_keeps_the_back_fill_delay():
+    lines = _series(11)
+    read, delay = incremental(), timedelta(days=1)
+    read(lines, T0 + timedelta(days=80), delay)
+    earlier = T0 + timedelta(days=20)
+    assert read(lines, earlier, delay) == basis(lines, earlier, delay)
+    assert basis(lines, earlier, delay) != basis(lines, earlier, None)
+
+
+def test_a_split_scales_prices_and_volume_and_nothing_else():
+    from open_familyoffice.actions import Known, scaled
+
+    t = T0
+    bar = scaled(Known(t, {"Close": 10.0, "Volume": 100.0, SPLIT: 2.0, "Other": 5.0}, t), 2.0)
+    assert bar.values == {"Close": 5.0, "Volume": 200.0, SPLIT: 2.0, "Other": 5.0}
+
+
+def test_the_harness_uses_the_incremental_feed_by_default(monkeypatch):
+    from open_familyoffice import harness
+    from open_familyoffice.units import Source
+    from tests.test_harness import AT, _registry, _walk
+
+    made = []
+    monkeypatch.setattr(harness, "incremental", lambda: made.append(1) or incremental())
+    reg, s = _registry(["AAA"])
+    records = {Source("prices", "AAA"): _walk(30, seed=1)}
+    harness.strategy_policy(reg, s, records, lambda _d, _n: {})(AT, {})
+    assert made == [1]
+    harness.strategy_policy(reg, s, records, lambda _d, _n: {}, feed=basis)(AT, {})
+    harness.strategy_policy(reg, s, records, lambda _d, _n: {}, feed=lambda *a: basis(*a))(AT, {})
+    assert made == [1, 1]  # basis is the default: only another feed is used as given

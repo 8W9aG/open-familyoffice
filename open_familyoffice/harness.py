@@ -30,6 +30,7 @@ from open_familyoffice.actions import basis, consistent
 from open_familyoffice.align import by_day
 from open_familyoffice.costs import CostModel
 from open_familyoffice.evaluation import Check, Estimate, Evaluation
+from open_familyoffice.feed import Feed, incremental
 from open_familyoffice.fetchers import BACKFILL
 from open_familyoffice.matching import Trade
 from open_familyoffice.metrics import min_track_record, moments, sharpe_ratio
@@ -37,7 +38,6 @@ from open_familyoffice.oracle import Oracle
 from open_familyoffice.pointintime import Feature
 from open_familyoffice.schedule import due
 from open_familyoffice.spreads import lagged, monthly
-from open_familyoffice.store import Bar
 from open_familyoffice.strategies import Data, Targets, checked
 from open_familyoffice.stress import report
 from open_familyoffice.tax import net_dividends, total_tax
@@ -45,8 +45,6 @@ from open_familyoffice.units import Registry, Source, Strategy
 from open_familyoffice.verdict import Case, judge
 
 Records = Mapping[Source, Sequence[dict[str, Any]]]  # each series' stored lines
-# What a strategy may see of a series at a time, given the dataset's back-fill delay.
-Feed = Callable[[Sequence[dict[str, Any]], datetime, timedelta | None], list[Bar]]
 Policy = Callable[[datetime, dict[str, float]], dict[str, float]]  # (now, drifted) to targets
 CAPITAL = 100_000.0  # the starting capital, in the venue's currency, for costs and tax
 
@@ -330,6 +328,8 @@ def strategy_policy(registry: Registry, strategy: Strategy, records: Records,
         *(s for t in strategy.tickers for s in registry.tickers[t].sources),
     }
     wanted = set(records) - ({cash.RISK_FREE} - named)
+    # The same bars as basis, kept up to date as the run moves on, not rebuilt (#839).
+    read = incremental() if feed is basis else feed
 
     def policy(now: datetime, _drifted: dict[str, float]) -> dict[str, float]:
         """The strategy's checked targets at ``now``.
@@ -341,7 +341,7 @@ def strategy_policy(registry: Registry, strategy: Strategy, records: Records,
         Returns:
             The targets.
         """
-        data = Data(registry, {src: feed(lines, now, BACKFILL.get(src.dataset))
+        data = Data(registry, {src: read(lines, now, BACKFILL.get(src.dataset))
                                for src, lines in records.items() if src in wanted})  # fmt: skip
         return checked(strategy, targets(data, now))
 
