@@ -84,7 +84,7 @@ def units_section(
                 parts = _tearsheet(kind, unit, store, folder)
                 render(f"{kind}/{unit.id}.html", UNIT_TEMPLATE[kind], unit=unit, **parts,
                        climb=_climb(kind, unit.id, store),
-                       links=links.get(unit.id) if kind == "tickers" else None,
+                       links=links.get(unit.id),  # only a ticker's page reads it
                        **context)  # fmt: skip
 
     return section

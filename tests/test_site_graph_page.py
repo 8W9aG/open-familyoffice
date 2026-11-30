@@ -115,7 +115,11 @@ def test_the_page_lists_the_usable_edges_and_draws_them_from_its_data(tmp_path, 
     assert 'href="../research/dependency-graph/index.html"' in page
     assert '<script src="cytoscape.min.js"></script>' in page and 'fetch("edges.json")' in page
     assert 'id="graph-q" type="number" min="0.0001" max="0.1" step="0.0001" value="0.01"' in page
-    stored = json.loads((out / "graph" / "edges.json").read_text())
+    assert "<title>Dependency graph · " in page
+    assert "<title>macro · Graphs · " in (out / "graphs" / "macro.html").read_text()
+    text = (out / "graph" / "edges.json").read_text()
+    assert ", " not in text and '": ' not in text  # compact
+    stored = json.loads(text)
     assert stored["edges"] == [[0, 1, "granger", 1, 1, 0.004, "daily"],
                                [2, 0, "granger", 1, -1, 0.02, "daily"]]  # fmt: skip
     for name in site_graph.LIBRARY:
@@ -142,3 +146,21 @@ def test_the_served_library_is_the_recorded_release():
         "Permission is hereby granted, free of charge"
         in (site_graph.VENDOR / "LICENSE").read_text()
     )
+
+
+def test_with_no_copy_time_the_page_shows_the_build_as_of_the_time_given(tmp_path, monkeypatch):
+    store = tmp_path / "store"
+    Store(store).save_graph(NAME, datetime(2026, 8, 1, tzinfo=UTC), [edge(A, B)])
+    monkeypatch.setattr(site, "graph", lambda _registry: EVERY)
+    pages = {}
+
+    class Render:
+        output_dir = tmp_path / "dist"
+
+        def __call__(self, path, template, **context):
+            pages[path] = context
+
+    site.graphs_section(store=store, now=JUNE)(Render())  # before the build
+    assert pages["graph/index.html"]["as_of"] is None
+    site.graphs_section(store=store, now=datetime(2026, 9, 1, tzinfo=UTC))(Render())
+    assert pages["graph/index.html"]["as_of"] == datetime(2026, 8, 1, tzinfo=UTC)

@@ -158,7 +158,8 @@ def write(render: Any, found: dict[str, Node], version: tuple[datetime | None, l
     kept = usable(edges, found)
     if as_of is not None:
         text = json.dumps(data(as_of, found, kept), separators=(",", ":"))
-        (folder / DATA).write_text(text, encoding="utf-8")
+        # json.dumps writes ASCII, so every encoding writes the same bytes.
+        (folder / DATA).write_text(text, encoding="utf-8")  # pragma: no mutate, equivalent
     render(f"{FOLDER}/index.html", "_graph_all.html", title=TITLE, as_of=as_of, nodes=found,
            edges=kept, tested=len(edges), fdr=FDR, shown=SHOWN, read_at=read_at,
            data_file=DATA)  # fmt: skip
