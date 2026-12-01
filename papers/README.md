@@ -2,6 +2,7 @@
 
 Each folder holds one paper. `README.md` is the paper and `results.jsonl` is its recorded output. The site's Research section publishes the papers listed here, newest first, by the date before each one: the day it was first published. The `write-paper` skill describes how to write one.
 
+- 2026-12-01: [Does Betting Against Beta Survive Financing, Borrow Fees and a Large-Cap Universe?](betting-against-beta/README.md)
 - 2026-11-30: [Does Closing Line Value Predict Profit in the NFL? A Second Sport for the Football Result](closing-line-value-nfl/README.md)
 - 2026-11-29: [Does Closing Line Value Predict Betting Profit? Evidence From 98,000 Football Matches](closing-line-value/README.md)
 - 2026-11-29: [How Long Should a Purge and an Embargo Be? Cross-Validation Leakage From Quarterly to Hourly Labels](purge-embargo/README.md)

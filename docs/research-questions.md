@@ -49,3 +49,9 @@ How much the after-tax ranking of strategies changes between the tax regimes of 
 Which public macro and market series help to predict which others? A link must hold out of sample and after a correction for the search, with every input read as first published. The answer is a dependency graph whose edges a strategy can cite. Issue #187.
 
 *So far* (2026-11-28): [Which macro and market series predict which?](../papers/dependency-graph/README.md) tests 33 series pairwise. Of 1,056 ordered pairs, 162 keep an edge after a 10% false discovery rate, a stable sign in three periods and a held-out period. The largest group runs from market prices to macroeconomic series, with the dollar index as a hub. Dating values by release instead of by the period described created edges with adjusted p-values near $10^{-99}$. PCMCI, which conditions on the other series, keeps 22 of the 162 pairs, all with the same sign.
+
+## 9. Does betting against beta survive financing, borrow fees and a large-cap universe?
+
+Does Betting Against Beta pass the harness after spreads, margin interest, borrow fees and deflation? Issue #588.
+
+*So far* (2026-12-01): [Does Betting Against Beta Survive Financing, Borrow Fees and a Large-Cap Universe?](../papers/betting-against-beta/README.md) tests BAB across five universes under `PROTOCOL_VERSION = 5` with `benchmark: cash`. The universes span 16 country ETFs, nine sector ETFs, five Treasury ETFs, seven bond ETFs and 101 S&P 100 stocks. Every pre-registered baseline fails net of IBKR costs, with excess Sharpe ratios from −0.28 to 0.00. Segregated short collateral cuts another 0.8% to 2.1% a year. Unshrunk 4.2× Treasury leverage collapses to −0.80 Sharpe under IBKR financing. Zero of 50 construction trials survive multiple-testing deflation. Over 354 months (1997–2026), Yahoo S&P 100 BAB correlates at 0.58 with AQR's all-CRSP factor but trails it by 0.91% a month gross.
