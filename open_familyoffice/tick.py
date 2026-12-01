@@ -116,7 +116,7 @@ def pull(
 
     Returns:
         Each series' status, by ``<dataset>/<symbol>``, with ``@hourly`` for hourly bars:
-        "ok", "not due", or why it failed.
+        "ok", "not due", "no bars" (first pull returned nothing), or why it failed.
     """
     clear_xbrl()
     insiders.clear()
@@ -134,8 +134,13 @@ def pull(
             continue
         known = store.bars(source, bars)
         try:
-            new, revised = store.record(source, fetch(source.symbol, bars,
-                                        known[-1].time if known else None), now, bars)  # fmt: skip
+            fetched = fetch(source.symbol, bars, known[-1].time if known else None)
+            if not fetched and not known:
+                # Leave last_pull unset so the next tick or cached rerun retries (#1096).
+                statuses[key] = "no bars"
+                store.log_pull(source, now, "no bars", horizon=bars)
+                continue
+            new, revised = store.record(source, fetched, now, bars)
         except FetchSkipped as skipped:
             statuses[key] = redact(str(skipped))
             store.log_pull(source, now, statuses[key], horizon=bars)

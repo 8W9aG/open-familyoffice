@@ -78,3 +78,19 @@ def test_the_market_of_three_classes_has_shared_times():
     m = market({"SPY": spy, "EURUSD": fx, "BTC": coin}, at("2024-02-01T00:00"))
     assert m.times == [at(f"{d}T05:00") for d in days]
     assert m.closes["EURUSD"][m.times[0]] == 1.0
+
+
+def test_an_empty_ticker_does_not_turn_off_alignment_by_day():
+    # #1096: one failed pull (empty bars) must not disable trading-date alignment for the rest.
+    spy = {at("2024-01-02T05:00"): 1.0, at("2024-01-03T05:00"): 2.0}
+    fx = {at("2024-01-02T00:00"): 10.0, at("2024-01-03T00:00"): 20.0}
+    got = by_day({"SPY": spy, "EURUSD": fx, "TLT": {}})
+    days = [at("2024-01-02T05:00"), at("2024-01-03T05:00")]
+    assert got == {
+        "SPY": {days[0]: 1.0, days[1]: 2.0},
+        "EURUSD": {days[0]: 10.0, days[1]: 20.0},
+        "TLT": {},
+    }
+    assert by_day({"A": {}, "B": {}}) == {"A": {}, "B": {}}
+    hourly = {at("2024-01-02T14:30") + i * timedelta(hours=1): float(i) for i in range(3)}
+    assert by_day({"H": hourly, "EMPTY": {}}) == {"H": hourly, "EMPTY": {}}
