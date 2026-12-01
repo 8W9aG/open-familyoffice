@@ -174,6 +174,10 @@ def test_the_pull_records_each_batch_and_catches_up_on_missed_ones(tmp_path):
     assert [b.time for b in every] == [AT.isoformat(), (AT + 2 * g.STEP).isoformat(),
                                        later.isoformat()]  # fmt: skip
     assert g.pull(store, REGISTRY, FakeGdelt(later), later)["batches"] == 0
+    two = [(later + g.STEP * k).strftime("%Y%m%d%H%M%S") for k in (1, 2)]
+    assert (
+        g.pull(store, REGISTRY, FakeGdelt(later + 3 * g.STEP, missing=two), later)["missing"] == 2
+    )  # each missing batch counts
 
 
 def test_an_error_other_than_404_stops_the_pull(tmp_path):
