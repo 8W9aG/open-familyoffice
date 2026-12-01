@@ -314,3 +314,30 @@ def test_a_strategy_s_long_error_is_cut_to_300_characters(root, tmp_path):  # no
 
     report = tick.run(load(root), Store(tmp_path), T0, Fetchers(), failing)
     assert len(report.actions["strategies/hold-a"]) == 300
+
+
+def test_hourly_pulls_read_hourly_last_time_and_log_their_horizon_on_failure(tmp_path):
+    store = Store(tmp_path)
+    aaa, bbb, rate = Source("prices", "AAA"), Source("prices", "BBB"), Source("rates", "DGS10")
+    store.record(aaa, [Bar("2025-12-31T00:00:00+00:00", {"Close": 1.0})], T0)  # daily only
+    seen: list[str | None] = []
+
+    def hourly_ok(symbol, horizon, last):
+        seen.append(last)
+        return [Bar("2026-01-05T10:00:00+00:00", {"Close": 2.0})]
+
+    needed = {(aaa, "hourly"): "hourly"}
+    tick.pull(store, {"prices": hourly_ok}, needed, T0)
+    tick.pull(store, {"prices": hourly_ok}, needed, T1)
+    assert seen == [None, "2026-01-05T10:00:00+00:00"]  # hourly last bar, not the daily one
+
+    def broken(symbol, horizon, last):
+        raise RuntimeError("down")
+
+    def skipped(symbol, horizon, last):
+        raise FetchSkipped("no key")
+
+    other = Source("other", "X")
+    failed = {(bbb, "hourly"): "hourly", (rate, "hourly"): "hourly", (other, "hourly"): "hourly"}
+    tick.pull(store, {"prices": broken, "rates": skipped}, failed, T0)
+    assert [p["horizon"] for p in store.pulls()[-3:]] == ["hourly", "hourly", "hourly"]
