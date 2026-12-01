@@ -1,0 +1,2 @@
+# The draw ledger is append-only: a merge keeps every line from both sides.
+registry/draws.jsonl merge=union
