@@ -51,16 +51,15 @@ def fair(odds: list[float]) -> list[float]:
     Returns:
         The probabilities, which sum to 1.
     """
-    implied = [1 / o for o in odds]
-    total = sum(implied)
-    return [p / total for p in implied]
+    from open_familyoffice.odds import probabilities
+
+    return list(probabilities(odds, method="basic")[0])
 
 
 def shin(odds: list[float]) -> list[float]:
     """Probabilities from one market's odds by Shin's (1993) method, as Štrumbelj (2014) gives it.
 
-    Each pᵢ = (√(z² + 4(1 − z)πᵢ²/Σπ) − z) / (2(1 − z)), with πᵢ = 1/oddsᵢ. The insider share
-    z is the value in [0, 1) that makes the pᵢ sum to 1. Bisection finds it.
+    Delegates to :func:`open_familyoffice.odds.probabilities` (#746).
 
     Args:
         odds: The decimal odds of every outcome.
@@ -68,26 +67,9 @@ def shin(odds: list[float]) -> list[float]:
     Returns:
         The probabilities, which sum to 1.
     """
-    pi = [1 / o for o in odds]
-    total = sum(pi)
+    from open_familyoffice.odds import probabilities
 
-    def probs(z: float) -> list[float]:
-        """The probabilities for one insider share.
-
-        Args:
-            z: The insider share.
-
-        Returns:
-            The probabilities, which sum to 1 only at the right z.
-        """
-        return [(math.sqrt(z**2 + 4 * (1 - z) * q**2 / total) - z) / (2 * (1 - z)) for q in pi]
-
-    low, high = 0.0, 0.99
-    for _ in range(60):  # the sum falls as z rises, so bisect on it
-        mid = (low + high) / 2
-        low, high = (mid, high) if sum(probs(mid)) > 1 else (low, mid)
-    p = probs((low + high) / 2)
-    return [x / sum(p) for x in p]
+    return list(probabilities(odds, method="shin")[0])
 
 
 def bets(match: dict, method: str = "fair") -> list[dict]:
