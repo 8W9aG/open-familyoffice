@@ -25,7 +25,7 @@ from datetime import datetime
 from itertools import combinations, pairwise
 from typing import TYPE_CHECKING
 
-from open_familyoffice import conditions
+from open_familyoffice import bootstrap, conditions
 from open_familyoffice.actions import basis
 from open_familyoffice.evaluation import Estimate
 from open_familyoffice.fetchers import BACKFILL
@@ -366,7 +366,29 @@ def report(run: Run, m: Market, records: Records, at: datetime,
         )
     if settings.conditions:
         out |= market_conditions(run, m, records, at, settings.conditions)
-    return out | _inverse_volatility(run, m, settings)
+    return out | _inverse_volatility(run, m, settings) | _alternative_paths(run, settings.seed)
+
+
+def _alternative_paths(run: Run, seed: int) -> dict[str, Estimate]:
+    """Alternative-path drawdown and ruin metrics, reported without changing the verdict (#445).
+
+    Args:
+        run: The strategy's or the portfolio's run.
+        seed: The evaluation's random seed.
+
+    Returns:
+        Median drawdown, 5% worst drawdown, below-start share, and ruin share, or empty
+        when the run has fewer than 2 returns.
+    """
+    if len(run.returns) < 2:
+        return {}
+    alt = bootstrap.alternative_paths(run.returns, seed=seed)
+    return {
+        "paths: median drawdown": Estimate(alt.median_drawdown),
+        "paths: 5% worst drawdown": Estimate(alt.worst_drawdown),
+        "paths: below start": Estimate(alt.below_start),
+        f"paths: ruin ({alt.ruin_level:.0%})": Estimate(alt.ruin),
+    }
 
 
 def _inverse_volatility(run: Run, m: Market, settings: Settings) -> dict[str, Estimate]:

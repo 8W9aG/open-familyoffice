@@ -58,6 +58,14 @@ def test_the_numbers_come_from_the_metrics():
     assert rows["Sharpe ratio, per period"] == f"{sr.value:.3f} ± {sr.se:.3f}"
     assert rows["PSR, against 0"] == f"{psr(returns):.3f}"
     assert rows["Maximum drawdown"] == f"{max_drawdown(returns):.1%}"
+    labels = [label for label, _ in numbers(returns)]
+    dd_at = labels.index("Maximum drawdown")
+    assert labels[dd_at + 1 : dd_at + 5] == [
+        "Alternative paths: median drawdown",
+        "Alternative paths: 5% worst drawdown",
+        "Alternative paths: end below start",
+        "Alternative paths: ruin (>50% drawdown)",
+    ]
     assert rows["CVaR, worst 5% of periods"] == f"{cvar(returns):.2%}"
     so = sortino(returns)
     assert rows["Sortino ratio, target 0"] == f"{so.value:.3f} ± {so.se:.3f}"
