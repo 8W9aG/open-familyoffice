@@ -36,7 +36,9 @@ def capped(m: Market, ticker: str, at: datetime, quantity: float) -> tuple[float
     volume = m.volumes.get(ticker, {}).get(at)
     if not volume or volume < 0:
         return quantity, None
-    return min(quantity, PARTICIPATION * volume), quantity / volume
+    # Futures bar volume is in contracts while quantity is in underlying units (#652).
+    capacity = volume * m.multipliers.get(ticker, 1.0)
+    return min(quantity, PARTICIPATION * capacity), quantity / capacity
 
 
 def trades_through(side: float, limit: float, high: float, low: float) -> bool:
