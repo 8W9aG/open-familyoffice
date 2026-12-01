@@ -14,4 +14,5 @@ sources:
     symbol: "JPM"
   - dataset: sec-insiders
     symbol: "19617"
+wikipedia: "JPMorgan_Chase"
 aliases: ["jpmorgan", "jp morgan"]  # news names it so (#963)

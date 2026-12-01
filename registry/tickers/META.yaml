@@ -14,4 +14,5 @@ sources:
     symbol: "META"
   - dataset: sec-insiders
     symbol: "1326801"
+wikipedia: "Meta_Platforms"
 aliases: ["facebook", "meta"]  # news names it so (#963)

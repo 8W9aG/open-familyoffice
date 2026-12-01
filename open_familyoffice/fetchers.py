@@ -8,23 +8,32 @@ again. :data:`FETCHERS` maps each dataset id to its fetcher; a dataset with none
 from __future__ import annotations
 
 import functools
-import io
 import json
 import math
 import os
 import urllib.parse
 import urllib.request
-import zipfile
 from collections.abc import Callable
 from datetime import UTC, date, datetime, timedelta
 from typing import TYPE_CHECKING, Any
 
-from open_familyoffice import aqr, earnings, insiders, membership, releases, spinoffs, web, xbrl
+from open_familyoffice import (
+    aqr,
+    earnings,
+    insiders,
+    membership,
+    releases,
+    spinoffs,
+    web,
+    wikipedia,
+    xbrl,
+)
 from open_familyoffice import fomc as calendar
 from open_familyoffice import fred as api
 from open_familyoffice import holdings as sec13f
 from open_familyoffice import kalshi as kalshi
 from open_familyoffice import polymarket as polymarket
+from open_familyoffice.french_library import french
 from open_familyoffice.store import KNOWN, Bar
 
 if TYPE_CHECKING:
@@ -41,25 +50,17 @@ EDGAR_FORMS = ("25", "25-NSE", "15-12B", "15-12G", "15-15D")  # delisting, dereg
 EDGAR_ITEMS = ("2.01", "2.02", "3.01", "5.01")  # acquisition, earnings, delisting notice, control
 NAME_CHANGE = "name change"  # the field of a former name's end
 EARNINGS_CLOSE = "8-K 2.02 close"  # the first close after an earnings release (#567)
-# The Kenneth R. French Data Library's daily factor files (#330). A symbol is "<file>.<column>",
-# such as "ff5.SMB", because the three- and five-factor files each have their own SMB and HML.
-FRENCH_URL = "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/"
-FRENCH_FILES = {
-    "ff3": "F-F_Research_Data_Factors_daily_CSV.zip",  # Mkt-RF, SMB, HML, RF, from 1926
-    "ff5": "F-F_Research_Data_5_Factors_2x3_daily_CSV.zip",  # adds RMW and CMA, from 1963
-    "mom": "F-F_Momentum_Factor_daily_CSV.zip",  # Mom, from 1926
-}
-FRENCH_MISSING = (-99.99, -999.0)  # the library's marks of a missing value, in percent
 # Back-fill publication delays (#302): Yahoo daily close is out that evening.
 # FRED and EDGAR carry release times; French comes monthly (~56d, so 70d margin).
 ALPHA_VANTAGE_URL = "https://www.alphavantage.co/query"
 DIVIDEND, PAY_LAG = "Dividend", "Pay lag"  # an Alpha Vantage dividend's fields (#274)
 BACKFILL = {"yahoo-finance": timedelta(days=1), "spinco-prices": timedelta(days=1),
             "french-library": timedelta(days=70), "aqr-data-library": timedelta(days=70),
-            "sec-edgar": timedelta(0), "macro-calendar": timedelta(0)}  # fmt: skip
+            "sec-edgar": timedelta(0), "macro-calendar": timedelta(0),
+            # A day's page views come out some hours after the day ends (#964).
+            wikipedia.DATASET: timedelta(days=1)}  # fmt: skip
 # Yahoo's event fields. A bar keeps one only when it is not 0, that is, on an ex-date (#272).
 YAHOO_ACTIONS = ("Dividends", "Stock Splits")
-FRENCH_MAX = 20 * 1024 * 1024  # the most bytes a French download, or the file inside it, may have
 _xbrl_cache: dict[int, dict[str, Any]] = {}  # the last company-facts file, keyed by CIK (#855)
 
 
@@ -308,81 +309,6 @@ def edgar_events(submissions: dict[str, Any], start: str | None) -> list[Bar]:
             if first is None or datetime.fromisoformat(time).date() >= first]  # fmt: skip
 
 
-def french(symbol: str, horizon: str, last: str | None) -> list[Bar]:
-    """Pull one daily factor from the Kenneth R. French Data Library (#330).
-
-    The library rebuilds the whole history each month, so each pull reads the whole file.
-    :meth:`open_familyoffice.store.Store.record` keeps only the values that changed, so a
-    revision becomes a new line.
-
-    Args:
-        symbol: The file and the column, such as "ff5.SMB" (:data:`FRENCH_FILES`).
-        horizon: Unused: the files are daily.
-        last: Unused: every pull reads the whole history.
-
-    Returns:
-        The bars, one per day, each with the field "value" (:func:`french_bars`).
-
-    Raises:
-        ValueError: The symbol's file is not one of :data:`FRENCH_FILES`, or the download or
-            the file in it is over :data:`FRENCH_MAX` bytes.
-    """
-    del horizon, last  # the files are daily, and every pull reads the whole history
-    name, _, column = symbol.partition(".")
-    if name not in FRENCH_FILES:
-        raise ValueError(f"{symbol}: the file must be one of {', '.join(FRENCH_FILES)}")
-    url = FRENCH_URL + FRENCH_FILES[name]
-    with urllib.request.urlopen(url, timeout=60) as response:  # noqa: S310 (a fixed https URL)
-        data = response.read(FRENCH_MAX + 1)
-    if len(data) > FRENCH_MAX:
-        raise ValueError(f"{symbol}: the download is over {FRENCH_MAX} bytes")
-    archive = zipfile.ZipFile(io.BytesIO(data))
-    info = archive.infolist()[0]
-    if info.file_size > FRENCH_MAX:
-        raise ValueError(f"{symbol}: the file in the download is over {FRENCH_MAX} bytes")
-    raw = archive.read(info)  # zipfile reads no more than the stated size, and checks the CRC
-    text = raw.decode("latin-1")  # pragma: no mutate, equivalent: a codec's name ignores case
-    return french_bars(text, column)
-
-
-def french_bars(text: str, column: str) -> list[Bar]:
-    """One column of a French daily file, as bars.
-
-    The file has notes, then a header line that starts with a comma, then one row per day
-    as "YYYYMMDD, value, ...", in percent. A blank line and a copyright line end it.
-
-    Args:
-        text: The file's text.
-        column: The column's name in the header line, such as "Mkt-RF".
-
-    Returns:
-        The bars, one per day at 00:00 UTC, each with the field "value" as a fraction, so
-        0.09% is 0.0009. A value in :data:`FRENCH_MISSING` is left out.
-
-    Raises:
-        ValueError: The file has no header line, or the column is not in it.
-    """
-    lines = text.splitlines()
-    header = next((i for i, line in enumerate(lines) if line.startswith(",")), None)
-    if header is None:
-        raise ValueError("no header line: a French file's starts with a comma")
-    names = [name.strip() for name in lines[header].split(",")[1:]]
-    if column not in names:
-        raise ValueError(f"no column {column!r}: the file has {', '.join(names)}")
-    index = names.index(column) + 1
-    bars = []
-    for line in lines[header + 1 :]:
-        cells = [cell.strip() for cell in line.split(",")]
-        day = cells[0]
-        if not day.isdigit():
-            break  # the blank line before the copyright
-        value = float(cells[index])
-        if value not in FRENCH_MISSING:
-            bars.append(Bar(f"{day[:4]}-{day[4:6]}-{day[6:]}T00:00:00+00:00",
-                            {"value": value / 100}))  # fmt: skip
-    return bars
-
-
 def _utc_text(stamp: str) -> str:
     """An EDGAR time, such as "2022-11-08T16:31:03.000Z", in this store's UTC form.
 
@@ -495,5 +421,5 @@ FETCHERS: dict[str, Fetcher] = {
     "sec-13f": functools.partial(sec13f.fetch, get=_sec_paced), "kalshi": kalshi.fetch,
     "polymarket": polymarket.fetch, "macro-calendar": macro_calendar,
     "index-history": membership.fetch, "french-library": french, "aqr-data-library": aqr.fetch,
-    "alpha-vantage": alpha_vantage,
+    "alpha-vantage": alpha_vantage, wikipedia.DATASET: wikipedia.fetch,
 }  # fmt: skip

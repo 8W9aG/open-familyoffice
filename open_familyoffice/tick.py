@@ -30,7 +30,7 @@ from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from pathlib import Path
 
-from open_familyoffice import feed, fetchers, holdings, insiders
+from open_familyoffice import feed, fetchers, holdings, insiders, wikipedia
 from open_familyoffice import strategies as code
 from open_familyoffice.cash import RISK_FREE
 from open_familyoffice.fetchers import FETCHERS, Fetcher, FetchSkipped, clear_xbrl
@@ -73,8 +73,9 @@ def needs(registry: Registry, graphs: Iterable[Graph] | None = None) -> dict[Ser
 
     Returns:
         The horizon to pull each series and bars at: the strategies' series in the order
-        they name them, then the graphs' members. A series that hourly and daily strategies
-        both read is two entries, one for each bars' horizon (#840).
+        they name them, then the graphs' members, then each ticker's Wikipedia article. A
+        series that hourly and daily strategies both read is two entries, one for each bars'
+        horizon (#840).
     """
     wanted: dict[Series, list[str]] = {}
     for s in registry.strategies.values():
@@ -96,6 +97,9 @@ def needs(registry: Registry, graphs: Iterable[Graph] | None = None) -> dict[Ser
     for g in [graph(registry)] if graphs is None else graphs:
         for member in g.members:
             wanted.setdefault((member.source, DAILY), []).append(HORIZON)
+    for t in registry.tickers.values():  # each named article's page views, once a day (#964)
+        if t.wikipedia is not None:
+            wanted.setdefault((Source(wikipedia.DATASET, t.wikipedia), DAILY), []).append(DAILY)
     return {series: finest(horizons) for series, horizons in wanted.items()}
 
 
