@@ -1,0 +1,13 @@
+type: article
+title: Does Betting Against Beta Survive Financing, Borrow Fees and a Large-Cap Universe?
+authors:
+- name: Will Sackfield
+- name: Open Family Office
+date-released: '2026-12-01'
+version: '1.0'
+url: https://open-familyoffice.com/research/betting-against-beta/index.html
+repository-code: https://github.com/8W9aG/open-familyoffice
+identifiers:
+- type: other
+  value: sha256:793f2acd5b68e2d9109afc38093172e75a96e288604c264fc4245d082a8d7470
+  description: SHA-256 of the published text above its addenda, and of its results files
