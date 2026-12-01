@@ -165,5 +165,5 @@ def test_the_modal_function_runs_after_the_tick_and_commits(monkeypatch):
     monkeypatch.setattr(autoeval, "run", lambda reg, store, now: calls.append(store.root) or {})
     monkeypatch.setattr(modal_app.volume, "reload", lambda: calls.append("reload"))
     monkeypatch.setattr(modal_app.volume, "commit", lambda: calls.append("commit"))
-    modal_app.evaluate_new.local()
+    modal_app.tick.local("evaluate-new")
     assert calls == ["reload", Path("/data"), "commit"]

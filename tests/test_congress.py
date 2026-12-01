@@ -337,7 +337,7 @@ def test_the_command_and_the_modal_function(tmp_path, monkeypatch):
     modal_app, calls = _app(), []
     monkeypatch.setattr(cli.congress_trades, "callback", lambda *a: calls.append(("run", a)))
     monkeypatch.setattr(modal_app.volume, "commit", lambda: calls.append(("commit",)))
-    modal_app.pull_congress_trades.local(2025)
+    modal_app.tick.local("pull-congress", "2025")
     assert calls == [("run", (Path("/data"), 2025)), ("commit",)]
 
 
