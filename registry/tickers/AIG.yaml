@@ -14,3 +14,4 @@ sources:
     symbol: "AIG"
   - dataset: sec-insiders
     symbol: "5272"
+wikipedia: "American_International_Group"

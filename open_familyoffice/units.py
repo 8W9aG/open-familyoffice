@@ -100,6 +100,7 @@ class Ticker:
     # then its publisher, and no strategy may hold it (#560).
     tradable: bool = True
     spread: Spread | None = None  # its quoted spread, for a liquid fund (#841)
+    wikipedia: str | None = None  # its article on English Wikipedia, for page views (#964)
     strategies: list[str] = field(default_factory=list)  # the strategies that trade it
     portfolios: list[str] = field(default_factory=list)  # the portfolios that hold them
 
@@ -218,7 +219,7 @@ def _ticker(path: Path, data: Any) -> Ticker:
             block of another market. Or a ticker in the economic market is tradable.
     """
     required = {"name", "market", "venue", "regulated", "currency", "sources"}
-    f = read_fields(path, data, required, {"contract", "chain", "tradable", "spread"})
+    f = read_fields(path, data, required, {"contract", "chain", "tradable", "spread", "wikipedia"})
     market = choice(path, "market", f["market"], MARKETS)
     tradable = flag(path, "tradable", f["tradable"]) if "tradable" in f else True
     if market == ECONOMIC and tradable:
@@ -242,6 +243,7 @@ def _ticker(path: Path, data: Any) -> Ticker:
         chain(path, f["chain"]) if "chain" in f else None,
         tradable,
         spread(path, f["spread"]) if "spread" in f else None,
+        fields.title(path, f["wikipedia"]) if "wikipedia" in f else None,
     )
 
 

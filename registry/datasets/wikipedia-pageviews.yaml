@@ -1,0 +1,8 @@
+name: Wikipedia page views
+description: "Daily views of each ticker's article on English Wikipedia, by people on every platform, from Wikimedia's pageviews API with no key (#964). A measure of attention, for #812. A symbol is an article's title, which a ticker names in its `wikipedia` field. A day's bar holds `views` and sits at the end of its UTC day. Back-filled days count as known a day later, because Wikimedia publishes a day some hours after it ends. The data start on 2015-07-01. A view counts against the title that the reader asked for. So views through a redirect count under the redirect's title, not the article's. A renamed article's views before the rename stay with its old title, so the series under the new title starts at the rename. The ticker file names the title as of today, so a ticker whose article moved has a short or broken history. Bots and spiders are left out, as Wikimedia classes them. The API throttles a client with no contact in its User-Agent. It answered 429 after about 40 requests, so a tick pulls some articles and leaves the rest for the next ticks. The 140 company tickers name articles that Wikidata gives for their symbol on NYSE or Nasdaq, with 12 chosen by hand. Funds, futures, FX and FRED series name none."
+provider: Wikimedia Foundation
+url: https://wikimedia.org/api/rest_v1/
+access: free
+survivorship: free
+publish: derived
+frequencies: [daily]

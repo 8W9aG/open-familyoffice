@@ -16,3 +16,4 @@ sources:
     symbol: "AAPL"
   - dataset: sec-insiders
     symbol: "320193"
+wikipedia: "Apple_Inc."

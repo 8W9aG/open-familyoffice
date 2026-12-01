@@ -76,6 +76,24 @@ def https(path: Path, value: Any) -> str:
     return str(value)
 
 
+def title(path: Path, value: Any) -> str:
+    """A ticker's ``wikipedia``: the title of its article, with underscores for spaces (#964).
+
+    Args:
+        path: The ticker's file, for the error.
+        value: The field's value.
+
+    Returns:
+        The title, such as "Apple_Inc.".
+
+    Raises:
+        RegistryError: It isn't a string with a character other than a space.
+    """
+    if not isinstance(value, str) or not value.strip():
+        raise RegistryError(f"{path}: wikipedia {value!r} must be an article's title")
+    return value.strip().replace(" ", "_")
+
+
 def flag(path: Path, name: str, value: Any) -> bool:
     """``value`` as a yes or no: YAML's true or false, and nothing else.
 
