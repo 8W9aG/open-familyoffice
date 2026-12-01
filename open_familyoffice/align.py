@@ -63,7 +63,9 @@ def by_day(
         for that date (#854). A ticker with two stamps on one date keeps the later.
     """
     stamps = {t: sorted(c) for t, c in closes.items()}
-    if not stamps or not all(daily(s) for s in stamps.values()):
+    # Ignore tickers with no bars so one missing pull can't turn off alignment (#1096).
+    non_empty = [s for s in stamps.values() if s]
+    if not non_empty or not all(daily(s) for s in non_empty):
         return {t: dict(c) for t, c in closes.items()}
     on = {t: {trading_date(s): s for s in times} for t, times in stamps.items()}
     at: dict[date, datetime] = {}

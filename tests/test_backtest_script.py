@@ -43,3 +43,33 @@ def test_the_table_sets_the_strategy_beside_its_benchmark():
     assert "| Total | -1.0% | +20.0% |" in text  # 1.1 × 0.9 and 1.0 × 1.2
     assert "| Volatility | 14.1% | 14.1% |" in text and "| Max drawdown | -10.0% | 0.0% |" in text
     assert "| Sharpe ratio | +0.00 | +1.41 |" in text  # 2 periods a year
+
+
+def test_missing_tickers_lists_strategy_and_benchmark_tickers_with_no_bars():
+    import tempfile
+
+    from open_familyoffice.units import Source, load
+    from tests.test_units import _write
+
+    with tempfile.TemporaryDirectory() as tmp:
+        root = Path(tmp)
+        from tests.test_units import DATASET, STRATEGY, TICKER
+
+        _write(root, "datasets", "prices", DATASET)
+        _write(root, "tickers", "AAA", TICKER.format(symbol="AAA"))
+        _write(root, "tickers", "BBB", TICKER.format(symbol="BBB"))
+        _write(
+            root,
+            "strategies",
+            "pair",
+            STRATEGY.format(tickers="AAA, BBB") + "benchmark: BBB\n",
+        )
+        reg = load(root)
+        unit = reg.strategies["pair"]
+        a_src, b_src = Source("prices", "AAA"), Source("prices", "BBB")
+        assert backtest.missing_tickers(reg, unit, {a_src: [{"time": "t"}], b_src: []}) == ["BBB"]
+        assert backtest.missing_tickers(reg, unit, {a_src: [], b_src: []}) == ["AAA", "BBB"]
+        assert (
+            backtest.missing_tickers(reg, unit, {a_src: [{"time": "t"}], b_src: [{"time": "t"}]})
+            == []
+        )
