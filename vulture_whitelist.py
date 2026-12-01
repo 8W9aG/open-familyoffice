@@ -143,6 +143,8 @@ _.granger_edges  # unused function (open_familyoffice/graph.py)
 _.save_graph  # unused method (open_familyoffice/store.py)
 _.graph  # unused method (open_familyoffice/store.py)
 _.graph_command  # unused function (open_familyoffice/cli.py): click runs it (#427)
+_.draw_command  # unused function (open_familyoffice/cli.py): click runs it (#610)
+_.drawn_at  # unused variable (open_familyoffice/draw.py): the ledger records it (#610)
 _.build_graph  # unused function (scripts/modal_app.py): Modal runs it (#427)
 # A release's agency, which its assumed time of day rests on (#577).
 _.publisher  # unused variable (open_familyoffice/releases.py)

@@ -9,6 +9,9 @@
 {{ verdict_badge() }}
 {{ stat_tiles() }}
 <p class="mt-6 max-w-prose text-sm text-slate-600 dark:text-slate-400">{{ unit.description }}</p>
+{% if writeup %}
+<section class="mt-8 prose prose-slate dark:prose-invert max-w-none">{{ writeup | safe }}</section>
+{% endif %}
 {{ evidence() }}
 <section class="mt-10">
   <h2 class="text-lg font-semibold">About it</h2>
