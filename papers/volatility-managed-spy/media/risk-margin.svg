@@ -1,0 +1,145 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 468" width="760" height="468" role="img">
+<title>Two-panel chart. Left shows maximum drawdown with 95% confidence intervals for six SPY variants. Right plots excess Sharpe ratio against annual margin spread from 0 to 500 bps.</title>
+<style>:root{--surface:#fcfcfb;--ink:#0b0b0b;--ink2:#52514e;--muted:#6b6a66;--neutral:#8a8985;--wash:#d9d8d2;--grid:#e8e7e2;--axis:#bdbcb5;--c1:#2a78d6;--c2:#eb6834;--c3:#1baf7a}@media (prefers-color-scheme: dark){:root{--surface:#1a1a19;--ink:#f0efec;--ink2:#c3c2b7;--muted:#a3a299;--neutral:#8f8e86;--wash:#3f3f3b;--grid:#2c2c2a;--axis:#55554f;--c1:#3987e5;--c2:#d95926;--c3:#199e70}}
+.bg{fill:var(--surface)}
+text{font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;fill:var(--ink2);font-size:12px}
+.title{fill:var(--ink);font-size:17px;font-weight:600}
+.sub{font-size:13px}
+.head{fill:var(--ink);font-size:13px;font-weight:600}
+.ink{fill:var(--ink)}
+.small{fill:var(--muted);font-size:11px}
+.grid{stroke:var(--grid);stroke-width:1}
+.axis{stroke:var(--axis);stroke-width:1}
+.dip{stroke:var(--neutral);stroke-width:1}
+.curve{fill:none;stroke:var(--ink);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.line{fill:none;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.range{stroke-width:2;stroke-linecap:round}
+.ring{stroke:var(--surface);stroke-width:2}
+.open{fill:var(--surface);stroke-width:2}
+.soft{opacity:.25}
+.ridge path{vector-effect:non-scaling-stroke}
+@media (prefers-reduced-motion: reduce){*{animation:none!important}}
+.bg2{fill:var(--surface)}
+.mesh{fill:none;stroke:var(--surface);stroke-width:.7;stroke-opacity:.8}
+.contour{stroke:var(--ink);stroke-width:2;stroke-linecap:round}
+.dipfloor{stroke:var(--ink);stroke-width:1.4;stroke-opacity:.75}
+.fc1{fill:var(--c1)}.fc2{fill:var(--c2)}.fc3{fill:var(--c3)}
+.fneutral{fill:var(--neutral)}.fwash{fill:var(--wash)}
+.sc1{stroke:var(--c1)}.sc2{stroke:var(--c2)}.sc3{stroke:var(--c3)}
+.sneutral{stroke:var(--neutral)}.swash{stroke:var(--wash)}
+</style>
+<rect class="bg" width="760" height="468" rx="10"/>
+<text x="20.0" y="30.0" class="title">1x–1.5x scaling cuts SPY drawdowns by 14–29 points, while uncapped scaling</text>
+<text x="20.0" y="53.0" class="title">hits an 80% drawdown and breaks even at 50 bps margin spread</text>
+<text x="20.0" y="73.0" class="sub">Left: max drawdown (%) with bootstrap 95% intervals across six SPY variants.</text>
+<text x="20.0" y="91.0" class="sub">Right: annualised excess Sharpe ratio as margin spread rises from 0 to 500 bps</text>
+<path class="grid" d="M68.0 378.0L393.0 378.0"/>
+<text x="61.0" y="382.0" class="small" text-anchor="end">0</text>
+<path class="grid" d="M68.0 319.2L393.0 319.2"/>
+<text x="61.0" y="323.2" class="small" text-anchor="end">25</text>
+<path class="grid" d="M68.0 260.5L393.0 260.5"/>
+<text x="61.0" y="264.5" class="small" text-anchor="end">50</text>
+<path class="grid" d="M68.0 201.8L393.0 201.8"/>
+<text x="61.0" y="205.8" class="small" text-anchor="end">75</text>
+<path class="grid" d="M68.0 143.0L393.0 143.0"/>
+<text x="61.0" y="147.0" class="small" text-anchor="end">100</text>
+<path class="dip" d="M68.0 247.8L393.0 247.8"/>
+<text x="68.0" y="135.0" class="head">Maximum drawdown (%, 95% CI)</text>
+<rect class="fneutral" x="83.1" y="247.8" width="24.0" height="130.2" rx="1.5"/>
+<path class="dip" d="M95.1 288.6L95.1 207.1"/>
+<text x="95.1" y="392.0" class="small" text-anchor="middle">SPY B&amp;H</text>
+<rect class="fc1" x="137.2" y="286.6" width="24.0" height="91.4" rx="1.5"/>
+<path class="dip" d="M149.2 315.5L149.2 257.7"/>
+<text x="149.2" y="404.0" class="small" text-anchor="middle">Var 1x</text>
+<rect class="fc1" x="191.4" y="279.8" width="24.0" height="98.2" rx="1.5"/>
+<path class="dip" d="M203.4 313.5L203.4 246.2"/>
+<text x="203.4" y="392.0" class="small" text-anchor="middle">Var 1.5x</text>
+<rect class="fc2" x="245.6" y="190.3" width="24.0" height="187.7" rx="1.5"/>
+<path class="dip" d="M257.6 249.9L257.6 143.0"/>
+<text x="257.6" y="404.0" class="small" text-anchor="middle">Var 10x</text>
+<rect class="fc1" x="299.8" y="317.0" width="24.0" height="61.0" rx="1.5"/>
+<path class="dip" d="M311.8 343.0L311.8 290.9"/>
+<text x="311.8" y="392.0" class="small" text-anchor="middle">Exp 1.5x</text>
+<rect class="fc1" x="353.9" y="262.0" width="24.0" height="116.0" rx="1.5"/>
+<path class="dip" d="M365.9 309.2L365.9 214.9"/>
+<text x="365.9" y="404.0" class="small" text-anchor="middle">COWY</text>
+<path class="grid" d="M411.0 346.2L736.0 346.2"/>
+<text x="404.0" y="350.2" class="small" text-anchor="end">0.4</text>
+<path class="grid" d="M411.0 282.7L736.0 282.7"/>
+<text x="404.0" y="286.7" class="small" text-anchor="end">0.5</text>
+<path class="grid" d="M411.0 219.2L736.0 219.2"/>
+<text x="404.0" y="223.2" class="small" text-anchor="end">0.6</text>
+<path class="grid" d="M411.0 155.7L736.0 155.7"/>
+<text x="404.0" y="159.7" class="small" text-anchor="end">0.7</text>
+<path class="grid" d="M423.0 143.0L423.0 378.0"/>
+<text x="423.0" y="393.0" class="small" text-anchor="middle">0</text>
+<path class="grid" d="M513.3 143.0L513.3 378.0"/>
+<text x="513.3" y="393.0" class="small" text-anchor="middle">150</text>
+<path class="grid" d="M603.6 143.0L603.6 378.0"/>
+<text x="603.6" y="393.0" class="small" text-anchor="middle">300</text>
+<path class="grid" d="M724.0 143.0L724.0 378.0"/>
+<text x="724.0" y="393.0" class="small" text-anchor="middle">500</text>
+<path class="dip" d="M411.0 242.9L736.0 242.9"/>
+<text x="411.0" y="135.0" class="head">Excess Sharpe vs margin spread (bps)</text>
+<path class="line sc1" d="M423.0 182.8L453.1 188.1"/>
+<path class="line sc1" d="M453.1 188.1L483.2 193.4"/>
+<path class="line sc1" d="M483.2 193.4L513.3 198.7"/>
+<path class="line sc1" d="M513.3 198.7L543.4 204.0"/>
+<path class="line sc1" d="M543.4 204.0L603.6 214.6"/>
+<path class="line sc1" d="M603.6 214.6L724.0 235.8"/>
+<circle class="fc1" cx="423.0" cy="182.8" r="3.0"/>
+<circle class="fc1" cx="453.1" cy="188.1" r="3.0"/>
+<circle class="fc1" cx="483.2" cy="193.4" r="3.0"/>
+<circle class="fc1" cx="513.3" cy="198.7" r="3.0"/>
+<circle class="fc1" cx="543.4" cy="204.0" r="3.0"/>
+<circle class="fc1" cx="603.6" cy="214.6" r="3.0"/>
+<circle class="fc1" cx="724.0" cy="235.8" r="3.0"/>
+<path class="line sc3" d="M423.0 188.1L453.1 192.4"/>
+<path class="line sc3" d="M453.1 192.4L483.2 196.7"/>
+<path class="line sc3" d="M483.2 196.7L513.3 201.0"/>
+<path class="line sc3" d="M513.3 201.0L543.4 205.3"/>
+<path class="line sc3" d="M543.4 205.3L603.6 214.0"/>
+<path class="line sc3" d="M603.6 214.0L724.0 231.2"/>
+<circle class="fc3" cx="423.0" cy="188.1" r="3.0"/>
+<circle class="fc3" cx="453.1" cy="192.4" r="3.0"/>
+<circle class="fc3" cx="483.2" cy="196.7" r="3.0"/>
+<circle class="fc3" cx="513.3" cy="201.0" r="3.0"/>
+<circle class="fc3" cx="543.4" cy="205.3" r="3.0"/>
+<circle class="fc3" cx="603.6" cy="214.0" r="3.0"/>
+<circle class="fc3" cx="724.0" cy="231.2" r="3.0"/>
+<path class="line sneutral" d="M423.0 186.9L453.1 194.7"/>
+<path class="line sneutral" d="M453.1 194.7L483.2 202.6"/>
+<path class="line sneutral" d="M483.2 202.6L513.3 210.4"/>
+<path class="line sneutral" d="M513.3 210.4L543.4 218.3"/>
+<path class="line sneutral" d="M543.4 218.3L603.6 233.9"/>
+<path class="line sneutral" d="M603.6 233.9L724.0 265.3"/>
+<circle class="fneutral" cx="423.0" cy="186.9" r="3.0"/>
+<circle class="fneutral" cx="453.1" cy="194.7" r="3.0"/>
+<circle class="fneutral" cx="483.2" cy="202.6" r="3.0"/>
+<circle class="fneutral" cx="513.3" cy="210.4" r="3.0"/>
+<circle class="fneutral" cx="543.4" cy="218.3" r="3.0"/>
+<circle class="fneutral" cx="603.6" cy="233.9" r="3.0"/>
+<circle class="fneutral" cx="724.0" cy="265.3" r="3.0"/>
+<path class="line sc2" d="M423.0 233.2L453.1 243.0"/>
+<path class="line sc2" d="M453.1 243.0L483.2 252.7"/>
+<path class="line sc2" d="M483.2 252.7L513.3 262.5"/>
+<path class="line sc2" d="M513.3 262.5L543.4 272.2"/>
+<path class="line sc2" d="M543.4 272.2L603.6 291.7"/>
+<path class="line sc2" d="M603.6 291.7L724.0 330.8"/>
+<circle class="fc2" cx="423.0" cy="233.2" r="3.0"/>
+<circle class="fc2" cx="453.1" cy="243.0" r="3.0"/>
+<circle class="fc2" cx="483.2" cy="252.7" r="3.0"/>
+<circle class="fc2" cx="513.3" cy="262.5" r="3.0"/>
+<circle class="fc2" cx="543.4" cy="272.2" r="3.0"/>
+<circle class="fc2" cx="603.6" cy="291.7" r="3.0"/>
+<circle class="fc2" cx="724.0" cy="330.8" r="3.0"/>
+<text x="573.5" y="409.0" class="small" text-anchor="middle">annual margin spread (bps)</text>
+<circle class="fc1" cx="25.0" cy="424.0" r="5"/>
+<text x="35.0" y="428.0">Var 1.5x</text>
+<circle class="fc3" cx="103.8" cy="424.0" r="5"/>
+<text x="113.8" y="428.0">Vol 1.5x</text>
+<circle class="fneutral" cx="182.6" cy="424.0" r="5"/>
+<text x="192.6" y="428.0">Var 2x</text>
+<circle class="fc2" cx="248.2" cy="424.0" r="5"/>
+<text x="258.2" y="428.0">Var 10x</text>
+</svg>
