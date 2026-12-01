@@ -1,0 +1,13 @@
+type: article
+title: Does Volatility Scaling of SPY Beat Buy-and-Hold After Costs, Financing and a Real-Time Scale?
+authors:
+- name: Will Sackfield
+- name: Open Family Office
+date-released: '2026-12-01'
+version: '1.0'
+url: https://open-familyoffice.com/research/volatility-managed-spy/index.html
+repository-code: https://github.com/8W9aG/open-familyoffice
+identifiers:
+- type: other
+  value: sha256:0ac4365c7a14945202185b68faadce8e7af3080615cd7e61390be95242a7229e
+  description: SHA-256 of the published text above its addenda, and of its results files
