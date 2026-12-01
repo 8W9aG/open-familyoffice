@@ -40,6 +40,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import math
 from collections.abc import Mapping
 from typing import Any
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
@@ -52,6 +53,7 @@ Parameters = Mapping[str, str | int | float | bool]
 # text. A field whose name ends in "?" is optional.
 WINDOWED = ("return", "mean", "median", "min", "sum", "zscore", "volatility")
 PAIRS = ("ratio", "difference", "gt", "lt", "ge", "le", "crosses_above", "crosses_below")
+EVENT_WINDOWS = ("before", "after")
 GRAMMAR: dict[str, dict[str, str]] = {
     "price": {"days?": "text"},
     "series": {"dataset": "text", "symbol": "text", "field?": "text"},
@@ -60,6 +62,10 @@ GRAMMAR: dict[str, dict[str, str]] = {
     "insider": {"field": "text"},
     "member": {"index": "text"},
     "since": {"event": "text"},
+    **{
+        op: {"dataset": "text", "symbol": "text", "hours": "param", "field?": "text"}
+        for op in EVENT_WINDOWS
+    },
     "value": {"name": "param"},
     "lag": {"of": "node", "bars": "param"},
     "not": {"of": "node"},
@@ -128,25 +134,19 @@ def _fields(args: Any, fields: Mapping[str, str], parameters: Parameters, where:
             raise SpecError(f"{at}: give a text")
 
 
-def node(value: Any, parameters: Parameters, where: str) -> None:
-    """Check one node, and its children, against :data:`GRAMMAR`.
+def _check_op(op: str, args: Mapping[str, Any], parameters: Parameters, where: str) -> None:
+    """Check one operator's allowed texts and parameter bounds beyond field kinds.
 
     Args:
-        value: The node.
+        op: The operator name.
+        args: Its fields.
         parameters: The strategy's parameters.
         where: The node's place in the rule, for the error.
 
     Raises:
-        SpecError: The node breaks the grammar.
+        SpecError: A field's text or parameter value breaks the operator's constraint.
     """
-    if not isinstance(value, dict) or len(value) != 1:
-        raise SpecError(f"{where}: a node is a mapping with one operator")
-    [(op, args)] = value.items()
-    if op not in GRAMMAR:
-        raise SpecError(f"{where}: unknown operator {op!r}")
-    _fields({} if args is None else args, GRAMMAR[op], parameters, f"{where}.{op}")
-    # Then the checks that a field's kind can't express: its allowed texts and ranges.
-    if op == "price" and (args or {}).get("days", "all") not in DAYS:
+    if op == "price" and args.get("days", "all") not in DAYS:
         raise SpecError(f"{where}.price.days: one of {', '.join(DAYS)}")
     if op == "filed" and args["field"] not in NAMES:
         raise SpecError(f"{where}.filed.field: one of {', '.join(NAMES)}")
@@ -177,6 +177,31 @@ def node(value: Any, parameters: Parameters, where: str) -> None:
             ZoneInfo(args["zone"])
         except (ZoneInfoNotFoundError, ValueError):
             raise SpecError(f"{where}.clock.zone: no time zone {args['zone']!r}") from None
+    if op in EVENT_WINDOWS:
+        span = float(parameters[args["hours"]])
+        if not math.isfinite(span) or span <= 0:
+            raise SpecError(f"{where}.{op}.hours: {args['hours']} must be positive")
+
+
+def node(value: Any, parameters: Parameters, where: str) -> None:
+    """Check one node, and its children, against :data:`GRAMMAR`.
+
+    Args:
+        value: The node.
+        parameters: The strategy's parameters.
+        where: The node's place in the rule, for the error.
+
+    Raises:
+        SpecError: The node breaks the grammar.
+    """
+    if not isinstance(value, dict) or len(value) != 1:
+        raise SpecError(f"{where}: a node is a mapping with one operator")
+    [(op, args)] = value.items()
+    if op not in GRAMMAR:
+        raise SpecError(f"{where}: unknown operator {op!r}")
+    mapping = {} if args is None else args
+    _fields(mapping, GRAMMAR[op], parameters, f"{where}.{op}")
+    _check_op(op, mapping, parameters, where)
 
 
 def check(rule: Any, parameters: Parameters) -> dict[str, Any]:

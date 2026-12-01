@@ -18,10 +18,12 @@ from datetime import datetime, timedelta
 from typing import Any, Protocol
 
 from open_familyoffice.actions import SPLIT, Known, basis, scaled
-from open_familyoffice.store import Bar, known_times
+from open_familyoffice.store import KNOWN, Bar, known_lines, known_times
 
 # What a strategy may see of a series at a time, given the dataset's back-fill delay.
 Feed = Callable[[Sequence[dict[str, Any]], datetime, timedelta | None], list[Bar]]
+# Datasets whose bars may carry KNOWN before their own time, such as scheduled FOMC dates (#644).
+SCHEDULED = frozenset({"macro-calendar"})
 
 
 class Basis:
@@ -143,6 +145,134 @@ def incremental() -> Feed:
     return feed
 
 
+def _ahead(values: Mapping[str, float], time: datetime) -> bool:
+    """Whether a bar carries :data:`KNOWN` strictly before its own time (#644).
+
+    Args:
+        values: The bar's fields.
+        time: The bar's own time.
+
+    Returns:
+        True only when the bar is scheduled and known ahead of its event time.
+    """
+    return KNOWN in values and values[KNOWN] < time.timestamp()
+
+
+def scheduled(
+    records: Sequence[dict[str, Any]], t: datetime, delay: timedelta | None = None
+) -> list[Bar]:
+    """Bars known at ``t``, letting events with :data:`KNOWN` before their time run ahead (#644).
+
+    A bar dated after ``t`` appears only when it carries :data:`KNOWN` strictly before its own
+    time (and at or before ``t``). A bar with no :data:`KNOWN`, or known at or after its own
+    time, never appears before its own time.
+
+    Args:
+        records: A series' lines, in the order written (``Store.records``).
+        t: The time of the read, with a time zone.
+        delay: The dataset's back-fill delay (``fetchers.BACKFILL``), or None.
+
+    Returns:
+        The bars, in time order.
+    """
+    out = []
+    for time_iso, line in sorted(known_lines(list(records), t, delay).items()):
+        time = datetime.fromisoformat(time_iso)
+        values = line["values"]
+        if time <= t or _ahead(values, time):
+            out.append(Bar(time_iso, values))
+    return out
+
+
+class Scheduled:
+    """One scheduled-event series as known at a time, moving forward in O(1) amortized (#644)."""
+
+    def __init__(self, records: Sequence[dict[str, Any]], delay: timedelta | None) -> None:
+        """Index the series once by each line's visibility time.
+
+        Args:
+            records: A series' lines, in the order written (``Store.records``).
+            delay: The dataset's back-fill delay (``fetchers.BACKFILL``), or None.
+        """
+        queue = []
+        for order, (at, line) in enumerate(known_times(list(records), delay)):
+            time = datetime.fromisoformat(line["time"])
+            values = line["values"]
+            visible = at if _ahead(values, time) else max(at, time.timestamp())
+            queue.append((visible, at, order, time, line["time"], values))
+        self.queue = sorted(queue)
+        self.taken = 0
+        self.latest: dict[datetime, tuple[float, Bar]] = {}
+        self.times: list[datetime] = []
+        self.view: list[Bar] = []
+        self.last: datetime | None = None
+
+    def at(self, t: datetime) -> list[Bar]:
+        """The bars visible at ``t``, matching :func:`scheduled`.
+
+        Args:
+            t: The time of the read, with a time zone, no earlier than the last read.
+
+        Returns:
+            The bars, in time order. Callers must treat the list as read-only.
+
+        Raises:
+            ValueError: ``t`` is earlier than the last read.
+        """
+        if self.last is not None and t < self.last:
+            raise ValueError("a Scheduled feed only moves forward: make a new one to go back")
+        self.last = t
+        cutoff = t.timestamp()
+        dirty = False
+        while self.taken < len(self.queue) and self.queue[self.taken][0] <= cutoff:
+            _, at, _, time, time_iso, values = self.queue[self.taken]
+            self.taken += 1
+            prev = self.latest.get(time)
+            if prev is None:
+                bisect.insort(self.times, time)
+                self.latest[time] = (at, Bar(time_iso, values))
+                dirty = True
+            elif at >= prev[0]:
+                self.latest[time] = (at, Bar(time_iso, values))
+                dirty = True
+        if dirty:
+            self.view = [self.latest[k][1] for k in self.times]
+        return self.view
+
+
+def incremental_scheduled() -> Feed:
+    """An incremental feed matching :func:`scheduled`, keeping one :class:`Scheduled` per series.
+
+    It falls back to :func:`scheduled` for a read earlier than the series' last.
+
+    Returns:
+        The feed.
+    """
+    kept: dict[int, tuple[Sequence[dict[str, Any]], Scheduled]] = {}
+
+    def feed(records: Sequence[dict[str, Any]], t: datetime,
+             delay: timedelta | None) -> list[Bar]:  # fmt: skip
+        """The scheduled bars known at ``t``.
+
+        Args:
+            records: A series' lines.
+            t: The time of the read.
+            delay: The dataset's back-fill delay, or None.
+
+        Returns:
+            The bars.
+        """
+        held = kept.get(id(records))
+        if held is None or held[0] is not records:
+            held = kept[id(records)] = (records, Scheduled(records, delay))
+        index = held[1]
+        if index.last is not None and t < index.last:
+            return scheduled(records, t, delay)
+        return index.at(t)
+
+    return feed
+
+
 class Lazy(Mapping[Any, list[Bar]]):
     """A per-bar map of series that reads each source only on first access (#998)."""
 
@@ -152,19 +282,23 @@ class Lazy(Mapping[Any, list[Bar]]):
         now: datetime,
         read: Feed,
         delays: Mapping[str, timedelta],
+        *,
+        events: Feed | None = None,
     ) -> None:
         """Store the sources and feed for a single bar time ``now``.
 
         Args:
             records: Each source's stored lines.
             now: The time of the bar.
-            read: The feed function.
+            read: The feed function for ordinary datasets.
             delays: Each dataset's back-fill delay.
+            events: Optional feed for :data:`SCHEDULED` datasets (#644).
         """
         self._records = records
         self._now = now
         self._read = read
         self._delays = delays
+        self._events = events
         self._cache: dict[Any, list[Bar]] = {}
 
     def __getitem__(self, src: Any) -> list[Bar]:
@@ -174,12 +308,15 @@ class Lazy(Mapping[Any, list[Bar]]):
             src: The source key.
 
         Returns:
-            The bars of ``src`` up to ``now``.
+            The bars of ``src`` visible at ``now``.
         """
         if src not in self._cache:
-            self._cache[src] = self._read(
-                self._records[src], self._now, self._delays.get(src.dataset)
+            reader = (
+                self._events
+                if self._events is not None and src.dataset in SCHEDULED
+                else self._read
             )
+            self._cache[src] = reader(self._records[src], self._now, self._delays.get(src.dataset))
         return self._cache[src]
 
     def __iter__(self) -> Iterator[Any]:
