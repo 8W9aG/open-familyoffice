@@ -30,3 +30,34 @@ The harness pays no interest on a currency position, so neither the rule nor the
 Expected: a Sharpe ratio above USDJPY bought and held, a smaller drawdown, and a mean gross exposure near 50%.
 
 Refuted if the Sharpe ratio is at or below the benchmark's, or the mean excess over USDJPY after costs and tax is at or below zero, or the deflated Sharpe ratio is below the harness's level. The paper's relation is in the same period, so a filter that acts on yesterday's VIX may well show nothing.
+
+## The result
+
+The test: `scripts/backtest.py yen-calm-filter`, on Yahoo's `USDJPY=X` from 1996-11-01 to 2026-12-01 (7,801 periods), with the VIX from FRED's vintages, idle cash at the three-month bill rate, and UK tax.
+
+**Verdict label: rejected.** The deflated Sharpe ratio is 0.387 against the level 0.95, over 1 trial. StepM doesn't reject a zero alpha, and the mean excess over USDJPY after costs and tax is −0.000080 a period.
+
+| Metric | Strategy, net | USDJPY bought and held |
+| --- | --- | --- |
+| Total | −11.0% | +40.8% |
+| A year | −0.4% | +1.1% |
+| Volatility | 5.0% | 11.6% |
+| Sharpe ratio | −0.05 | +0.16 |
+| Max drawdown | −35.1% | −48.6% |
+
+Mean gross exposure was 29.6%, and turnover 4.4% a day. Costs over the run came to 77.4% of capital, and took more than all of the Sharpe ratio before costs (111%).
+
+**The thesis did not hold.** Its Sharpe ratio is below the benchmark's, and its excess is negative, both stated refutations. Only the drawdown was smaller, as a book that is in bills two-thirds of the time would be. The VIX crosses its median often, so the rule trades often, and the yen's rallies in high-VIX spells weren't large enough to pay for it. The relation the paper finds is in the same period, and a filter on the last close didn't turn it into a forecast.
+
+The exposure came out at 30%, not the 50% the thesis expected. The VIX was below its 252-day median on fewer of USDJPY's bars than a median implies. The cause wasn't checked. It may be the long spells of rising volatility, or the days where Yahoo's FX bars and FRED's VIX days don't match (957 expected FX days are missing).
+
+## What it did without
+
+- **The carry.** The harness pays no interest on a currency position. A long USDJPY earned the dollar's rate over the yen's in most of the sample, which neither the rule nor the benchmark got. #1081 asks for it.
+- **The paper.** Only the abstract and summaries of Ranaldo and Söderlind (2010) were read.
+- **Regulated venues.** Yahoo's FX quotes are an interbank composite, not a regulated venue's prices.
+
+## Literature issues opened
+
+- Issue #1082: Ranaldo & Söderlind (2010), *Review of Finance*.
+- Issue #1081, not literature: the harness pays no carry on a currency position.
