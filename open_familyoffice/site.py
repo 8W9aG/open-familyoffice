@@ -81,7 +81,7 @@ def units_section(
             render(f"{kind}/index.html", f"_{kind}.html", units=list(units.values()),
                    facts=_facts(kind, list(units.values()), store, folder), **context)  # fmt: skip
             for unit in units.values():
-                parts = _tearsheet(kind, unit, store, folder)
+                parts = _tearsheet(kind, unit, store, folder, registry)
                 render(f"{kind}/{unit.id}.html", UNIT_TEMPLATE[kind], unit=unit, **parts,
                        climb=_climb(kind, unit.id, store),
                        links=links.get(unit.id),  # only a ticker's page reads it
@@ -144,7 +144,9 @@ def _climb(kind: str, unit: str, store: Path | None) -> Climb | None:
     return found[-1] if found else None
 
 
-def _tearsheet(kind: str, unit: Any, store: Path | None, folder: Path) -> dict[str, Any]:
+def _tearsheet(
+    kind: str, unit: Any, store: Path | None, folder: Path, registry: Any
+) -> dict[str, Any]:
     """A strategy's or a portfolio's tearsheet parts, or nothing for the other kinds.
 
     Args:
@@ -152,6 +154,7 @@ def _tearsheet(kind: str, unit: Any, store: Path | None, folder: Path) -> dict[s
         unit: The unit.
         store: The store folder, or None.
         folder: The folder of the strategies' recorded backtests.
+        registry: The registry, used to check a recorded backtest's context (#988).
 
     Returns:
         ``record``, ``backtest``, ``paper``, ``read_at``, ``recorded`` and ``failure`` for the
@@ -162,7 +165,7 @@ def _tearsheet(kind: str, unit: Any, store: Path | None, folder: Path) -> dict[s
     """
     if kind not in ("strategies", "portfolios"):
         return {}
-    kept = recorded.load(unit, folder) if kind == "strategies" else None
+    kept = recorded.load(unit, folder, registry) if kind == "strategies" else None
     if store is None:
         return {"record": None, "backtest": None, "paper": None, "read_at": None,
                 "recorded": kept, "failure": None}  # fmt: skip

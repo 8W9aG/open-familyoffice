@@ -1,10 +1,11 @@
 {
   "strategy": "macro-cues",
   "fingerprint": "f89008b877cf47ade5a0f2ae315df12039a301320dae189c6ee40a32f6485cff",
-  "run": "2026-11-30T00:18:18.601826+00:00",
+  "context": "ddbbd7761d40247ede46b6b6ef0b7693a32008d7181837832d2c14385ef8e1c4",
+  "run": "2026-12-01T03:32:52.947480+00:00",
   "start": "1993-02-01T05:00:00+00:00",
-  "end": "2026-11-27T05:00:00+00:00",
-  "periods": 8515,
+  "end": "2026-11-30T05:00:00+00:00",
+  "periods": 8516,
   "verdict": "candidate",
   "checks": [
     {
@@ -25,7 +26,12 @@
     {
       "name": "excess after costs and tax",
       "passed": false,
-      "reason": "its mean excess over the benchmark is -0.000337 a period"
+      "reason": "its mean excess over the benchmark is -0.000231 a period"
+    },
+    {
+      "name": "position",
+      "passed": true,
+      "reason": "its mean gross exposure is 25.89%, at least the least of 1%"
     },
     {
       "name": "risk-free rate",
@@ -48,31 +54,36 @@
       "reason": "a warning that doesn't change the verdict (#231): every ticker trades on a regulated venue"
     },
     {
+      "name": "trading speed",
+      "passed": true,
+      "reason": "a warning that doesn't change the verdict (#391): its costs take 0% of its Sharpe ratio before costs, within Carver's limit of a third"
+    },
+    {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): SPY, 8516 bars: gaps not counted, 0 runs of 5 or more equal closes, 1 suspect moves, first 2007-02-27T05:00:00+00:00, 0 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): SPY, 8517 bars: gaps not counted, 0 runs of 5 or more equal closes, 1 suspect moves, first 2007-02-27T05:00:00+00:00, 0 times revised"
     }
   ],
   "strategy, net": {
-    "total": 1.8869153070386369,
-    "a year": 0.03184647615388325,
-    "volatility": 0.06968738907644703,
-    "sharpe": 0.4847100149891781,
-    "max drawdown": -0.18791855681242953
+    "total": 2.005164550279939,
+    "a year": 0.03306390062840592,
+    "volatility": 0.06962654002382088,
+    "sharpe": 0.502010013135926,
+    "max drawdown": -0.1879127394638469
   },
   "buy and hold": {
-    "total": 26.68170362926125,
-    "a year": 0.10317852818162798,
-    "volatility": 0.18548434840145833,
-    "sharpe": 0.6223007470866156,
-    "max drawdown": -0.5539411713691822
+    "total": 20.316119721977493,
+    "a year": 0.09466316890788762,
+    "volatility": 0.1658117530405706,
+    "sharpe": 0.6285367921164449,
+    "max drawdown": -0.4959908855712637
   },
   "metrics": {
-    "costs": 0.058932050229563646,
-    "turnover": 0.002231356429829712,
-    "mean gross exposure": 0.2589547856723429,
-    "dsr": 0.9975654071920657,
-    "sharpe": 0.030544828633661494,
-    "sharpe, excess": 0.02024155675684255
+    "costs": 0.0024636615562396175,
+    "turnover": 0.0022421527596983037,
+    "mean gross exposure": 0.2589226060161185,
+    "dsr": 0.9982247841304518,
+    "sharpe": 0.03163700154051168,
+    "sharpe, excess": 0.021318120851701258
   }
 }

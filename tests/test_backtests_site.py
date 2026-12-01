@@ -17,12 +17,14 @@ NET = {"total": 0.25, "a year": 0.1, "volatility": 0.2, "sharpe": 0.5, "max draw
 HOLD = {"total": 0.5, "a year": 0.2, "volatility": 0.25, "sharpe": 0.8, "max drawdown": -0.4}
 
 
-def _kept(root, folder, fingerprint=None, run="2026-11-29T12:00:00+00:00"):  # noqa: F811
-    """Write the strategy "pair"'s record into the folder, current unless a fingerprint is given."""
-    unit = units.load(root).strategies["pair"]
+def _kept(root, folder, fingerprint=None, run="2026-11-29T12:00:00+00:00", context=None):  # noqa: F811
+    """Write the strategy "pair"'s record into the folder, current unless hashes are given."""
+    registry = units.load(root)
+    unit = registry.strategies["pair"]
     checks = [{"name": "StepM", "passed": False, "reason": "does not reject it"},
               {"name": "look-ahead oracle", "passed": True, "reason": "caught"}]  # fmt: skip
     record = {"strategy": "pair", "fingerprint": fingerprint or backtests.fingerprint(unit),
+              "context": context or backtests.context_fingerprint(registry, unit),
               "run": run, "start": "2020-01-02T05:00:00+00:00",
               "end": "2026-11-27T05:00:00+00:00", "periods": 1740, "verdict": "rejected",
               "checks": checks, backtests.NET: NET, backtests.BENCHMARK: HOLD,
@@ -59,6 +61,9 @@ def test_a_stale_backtest_says_so(root, tmp_path):  # noqa: F811
     _kept(root, tmp_path / "backtests", fingerprint="0" * 64)
     page, _ = _build(root, tmp_path)
     assert "Out of date: the strategy changed since this run" in page
+    _kept(root, tmp_path / "backtests", context="0" * 64)
+    page, _ = _build(root, tmp_path)
+    assert "Out of date: the strategy changed since this run" in page
 
 
 def test_a_backtest_and_an_evaluation_both_show_and_the_newer_is_named(root, tmp_path):  # noqa: F811
@@ -85,7 +90,7 @@ def test_a_strategy_with_no_backtest_shows_none(root, tmp_path):  # noqa: F811
 def test_every_recorded_backtest_loads_as_current():
     registry = units.load()
     for unit in registry.strategies.values():
-        kept = backtests.load(unit)
+        kept = backtests.load(unit, registry=registry)
         assert kept is not None and kept.current, unit.id
         assert [row[0] for row in kept.table] == [label for label, _ in backtests.SUMMARY.values()]
         assert [name for name, _ in kept.metrics] == [
