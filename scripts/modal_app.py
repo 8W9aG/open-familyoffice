@@ -201,7 +201,8 @@ def _scheduled(now: datetime | None = None) -> None:
     volumes={DATA: volume},
     secrets=[modal.Secret.from_name("open-familyoffice")],
     schedule=modal.Cron("7 * * * *"),
-    timeout=6 * 60 * 60,
+    cpu=8.0,
+    timeout=2 * 60 * 60,
 )
 def tick(
     task: str = "scheduled",

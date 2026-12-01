@@ -20,6 +20,7 @@ value only from the day after its release.
 
 from __future__ import annotations
 
+import contextlib
 from collections.abc import Collection, Mapping, Sequence
 from dataclasses import asdict, dataclass
 from typing import Any
@@ -27,11 +28,10 @@ from typing import Any
 import numpy as np
 from scipy.stats import norm
 from statsmodels.regression.linear_model import OLS
-from tigramite.data_processing import DataFrame
-from tigramite.independence_tests.parcorr import ParCorr
-from tigramite.pcmci import PCMCI
 
+from open_familyoffice import pcmci_parallel
 from open_familyoffice.haircut import bh
+from open_familyoffice.pcmci_parallel import Parents
 
 # The kind of edge that each method gives. Only an identified effect is causal (#187).
 METHODS = {
@@ -275,9 +275,9 @@ def granger_edges(series: Mapping[str, Sequence[float]], times: Sequence[str],
             for (s, t, lag, sign, size, error, p, stable, held), q in pairs]  # fmt: skip
 
 
-def _mci(data: np.ndarray, names: Sequence[str], lags: int,
-         parents: dict[int, list[tuple[int, int]]] | None = None,
-         alpha: float = PC_ALPHA) -> tuple[dict[str, np.ndarray], dict[int, Any]]:  # fmt: skip
+def _mci(data: np.ndarray, names: Sequence[str], lags: int, parents: Parents | None = None,
+         alpha: float = PC_ALPHA, *, val_only: bool = False,
+         pool: Any = None) -> tuple[dict[str, np.ndarray], dict[int, Any]]:  # fmt: skip
     """PCMCI with ParCorr on one stretch of the data, from lag 1 to ``lags``.
 
     Args:
@@ -286,17 +286,16 @@ def _mci(data: np.ndarray, names: Sequence[str], lags: int,
         lags: The most lags to test.
         parents: Each series' parents to condition on. None finds them first (PC1).
         alpha: PC1's level for keeping a parent.
+        val_only: Skip p-values and intervals when only ``val_matrix`` is needed.
+        pool: Optional process pool for target-parallel execution (#971).
 
     Returns:
-        Tigramite's results (``val_matrix``, ``p_matrix`` and ``conf_matrix``, each indexed
-        [source, target, lag]), and the parents used.
+        Tigramite's results (``val_matrix``, ``p_matrix`` and ``conf_matrix``) and parents.
     """
-    frame = DataFrame(data, var_names=list(names), missing_flag=MISSING)
-    test = ParCorr(significance="analytic", confidence="analytic", conf_lev=LEVEL)
-    run = PCMCI(dataframe=frame, cond_ind_test=test, verbosity=0)
-    if parents is None:
-        parents = run.run_pc_stable(tau_min=1, tau_max=lags, pc_alpha=alpha)
-    return run.run_mci(tau_min=1, tau_max=lags, parents=parents), parents
+    n_jobs = 1 if pool is None else pool._max_workers
+    return pcmci_parallel.run_mci(data, names, lags, parents=parents, alpha=alpha,
+                                  missing=MISSING, level=LEVEL, jobs=n_jobs,
+                                  val_only=val_only, pool=pool)  # fmt: skip
 
 
 class NoSpread(ValueError):
@@ -324,8 +323,8 @@ def _spread(column: np.ndarray) -> bool:
     return len(set(column[column != MISSING].tolist())) >= 2
 
 
-def _stretch(data: np.ndarray, names: Sequence[str], lags: int,
-             parents: dict[int, list[tuple[int, int]]]) -> np.ndarray:  # fmt: skip
+def _stretch(data: np.ndarray, names: Sequence[str], lags: int, parents: Parents, *,
+             pool: Any = None) -> np.ndarray:  # fmt: skip
     """The MCI partial correlations on one stretch, given the parents found on the fit.
 
     A series with no spread in the stretch is left out, with its parents, so its links are
@@ -337,6 +336,7 @@ def _stretch(data: np.ndarray, names: Sequence[str], lags: int,
         names: The series' names.
         lags: The most lags.
         parents: Each series' parents on the fit, by column.
+        pool: Optional process pool for target-parallel execution (#971).
 
     Returns:
         The partial correlations, indexed [source, target, lag], NaN where untested.
@@ -348,7 +348,8 @@ def _stretch(data: np.ndarray, names: Sequence[str], lags: int,
     at = {old: new for new, old in enumerate(keep)}
     kept = {at[i]: [(at[j], lag) for j, lag in parents[i] if j in at] for i in keep}
     try:
-        val = _mci(data[:, keep], [names[i] for i in keep], lags, kept)[0]["val_matrix"]
+        res, _ = _mci(data[:, keep], [names[i] for i in keep], lags, kept, val_only=True, pool=pool)
+        val = res["val_matrix"]
     except ValueError:  # Tigramite: no valid samples, when the series share no dates here
         return out
     for a, i in enumerate(keep):
@@ -373,7 +374,7 @@ def _agrees(value: float, sign: int) -> bool:
 def pcmci_edges(series: Mapping[str, Sequence[float | None]], times: Sequence[str],
                 frequency: str, pairs: Collection[tuple[str, str]] | None = None,
                 lags: int = LAGS, holdout: float = HOLDOUT, periods: int = PERIODS,
-                alpha: float = PC_ALPHA) -> list[Edge]:  # fmt: skip
+                alpha: float = PC_ALPHA, *, jobs: int | None = None) -> list[Edge]:  # fmt: skip
     """Test every link with PCMCI and ParCorr, on all the series at once (#428).
 
     Each link from a source to a target at a lag is tested given both ends' parents. PC1
@@ -395,6 +396,7 @@ def pcmci_edges(series: Mapping[str, Sequence[float | None]], times: Sequence[st
         holdout: The share of the times, at the end, kept back.
         periods: The separate periods of the rest.
         alpha: PC1's level for keeping a parent.
+        jobs: Worker processes for target-parallel PCMCI, or None for automatic (#971).
 
     Returns:
         One edge per pair and lag, in the order of the series and then the lags. Its size is
@@ -411,10 +413,13 @@ def pcmci_edges(series: Mapping[str, Sequence[float | None]], times: Sequence[st
     for i, name in enumerate(names):
         if not _spread(data[:cut, i]):
             raise NoSpread(name)
-    fit, parents = _mci(data[:cut], names, lags, alpha=alpha)
-    parts = [_stretch(data[i * step : (i + 1) * step], names, lags, parents)
-             for i in range(periods)]  # fmt: skip
-    after = _stretch(data[cut:], names, lags, parents)
+    count = pcmci_parallel.workers(len(names), jobs)
+    cm = pcmci_parallel.make_pool(count) if count > 1 else contextlib.nullcontext()
+    with cm as active:
+        fit, parents = _mci(data[:cut], names, lags, alpha=alpha, pool=active)
+        parts = [_stretch(data[i * step : (i + 1) * step], names, lags, parents, pool=active)
+                 for i in range(periods)]  # fmt: skip
+        after = _stretch(data[cut:], names, lags, parents, pool=active)
     z = float(norm.ppf(0.5 + LEVEL / 2))
     found = []
     for i, source in enumerate(names):
