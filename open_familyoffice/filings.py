@@ -22,6 +22,7 @@ from datetime import datetime, timedelta
 from pathlib import Path
 from typing import NamedTuple, cast
 
+from open_familyoffice import tone
 from open_familyoffice.spinoffs import FILING_URL, SUBMISSIONS_URL, Get, text
 from open_familyoffice.store import Bar, Store
 from open_familyoffice.units import Source
@@ -253,14 +254,24 @@ def read(root: Path, cik: int, filing: Filing, get: Get) -> dict[str, str]:
     return parts
 
 
-def pull(store: Store, cik: int, get: Get, now: datetime) -> tuple[int, int]:
+def pull(
+    store: Store,
+    cik: int,
+    get: Get,
+    now: datetime,
+    dictionary: tone.Dictionary | None = None,
+) -> tuple[int, int]:
     """Keep each filing's text on the Volume, and record each 10-K's and 10-Q's measures.
+
+    When ``dictionary`` is given or cached (:func:`tone.cached_dictionary`), each 10-K and 10-Q
+    bar also carries point-in-time tone (#927).
 
     Args:
         store: The store, whose root holds the filings' folder.
         cik: The company's CIK.
         get: Reads one URL of the SEC's, with its contact.
         now: The time of the pull.
+        dictionary: Optional Loughran–McDonald word lists. Defaults to the Volume cache if any.
 
     Returns:
         The new and the revised values that the store recorded.
@@ -277,10 +288,21 @@ def pull(store: Store, cik: int, get: Get, now: datetime) -> tuple[int, int]:
         pages.append(json.loads(get(SUBMISSIONS_URL.format(name=name))))
     filings = listed(pages)
     parts = {f.accession: read(store.root, cik, f, get) for f in filings}
+    # Score point-in-time tone across all cached 10-Ks and 10-Qs when a dictionary is available.
+    words = dictionary or tone.cached_dictionary(store.root)
+    tones = (
+        tone.score_filings(tone.corpus_documents(store.root), words) if words is not None else {}
+    )
     bars = []
     for filing in filings:
-        before = year_before(filings, filing) if filing.form in MEASURED else None
+        if filing.form not in MEASURED:
+            continue
+        found: dict[str, float] = {}
+        before = year_before(filings, filing)
         if before:
-            found = measures(parts[filing.accession], parts[before.accession])
+            found.update(measures(parts[filing.accession], parts[before.accession]))
+        if words is not None:
+            found.update(tones[f"{cik}/{filing.accession}"])
+        if found:
             bars.append(Bar(filing.accepted, found))
     return store.record(Source(DATASET, str(cik)), bars, now)
