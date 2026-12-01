@@ -34,3 +34,41 @@ This strategy differs from `spy-intraday-momentum`, which follows Gao, Han, Li a
 Expected: a positive net excess return over `cash`, a positive gross signal per trade (hit rate above 50%), and a net Sharpe ratio above 0.5 over Yahoo Finance's roughly two-year hourly sample. Because two years contain about 500 trading days, statistical power is low.
 
 Refuted if the mean excess return over `cash` after costs is at or below zero, if the deflated Sharpe ratio is below the harness's 0.95 level, or if daily round-trip costs across three ETFs take more than Carver's one-third limit of the gross Sharpe ratio and erase the signal.
+
+## The result
+
+The test: `scripts/backtest.py etf-rod-intraday-momentum`, on Yahoo Finance hourly bars from 2024-01-04 to 2026-12-01 (5,072 periods, 721 traded days). Idle cash earns FRED's three-month bill rate (`DTB3`), and fills pay IBKR US stock costs. The tax check runs before tax because the UK tax model here does not cover short positions.
+
+**Verdict label: rejected.** The deflated Sharpe ratio is 0.000 against the level 0.95, over 1 trial. StepM does not reject zero alpha at a 10% family-wise error rate. The mean excess return over `cash` after costs is −0.000161 a period (and −0.000237 against competitor `SPY`).
+
+| Metric | Strategy, net | Cash (3-month bills) |
+| --- | --- | --- |
+| Total | −50.0% | +13.4% |
+| A year | −21.2% | +4.4% |
+| Volatility | 3.4% | 0.3% |
+| Sharpe ratio | −6.92 | +16.41 |
+| Max drawdown | −50.1% | 0.0% |
+
+Mean gross exposure was 11.0%, and turnover was 22.1% a rebalance (one full round trip each trading day). Costs, summed over the run as a share of capital, were 66.7%. Because the return before costs is already negative, costs take all of the Sharpe ratio.
+
+**The signal before costs.** Across the 721 traded closing bars, the equal-weight basket averaged −0.53 bps a trade (t = −0.68, standard deviation 21.22 bps). Its hit rate was 50.62% (t = +0.34), for a cumulative gross sum of −3.86%. Breaking the signal down by ticker shows why:
+
+| Ticker | Trades | Mean gross (bps) | t-stat | Hit rate | Hit t-stat |
+| --- | --- | --- | --- | --- | --- |
+| Basket | 721 | −0.53 | −0.68 | 50.62% | +0.34 |
+| VNQ | 720 | +0.73 | +0.79 | 50.83% | +0.45 |
+| SMH | 720 | −3.07 | −1.73 | 47.08% | −1.57 |
+| SPYD | 719 | +0.77 | +1.06 | 51.04% | +0.56 |
+
+**The thesis did not hold.** Both the gross signal and the net result refute it. `VNQ` and `SPYD` showed tiny, insignificant continuation (+0.73 and +0.77 bps a trade), far too small to pay daily spreads. `SMH` — the ETF with the largest leveraged-fund and options market of the three — reversed into the close (−3.07 bps a trade, hit rate 47.08%). Even at zero cost, the rule lost money over 2024–2026. Daily round-trip trading compounded that loss to −50.0% net.
+
+## What it did without
+
+- **The full paper.** We read only the citation, RePEc record and summary findings of Baltussen et al. (2021) before testing. #1070 asks for a full review, including whether positive dealer gamma regimes invert the signal into reversal.
+- **Quoted spreads.** None of `VNQ`, `SMH` or `SPYD` has a quoted bid/ask spread in `registry/tickers/`. The harness estimated spreads from hourly high-low ranges (`spreads.py`, #255), which likely overstates live ETF spreads. Because the gross signal is negative, lower spreads would not save the rule.
+- **A long intraday record.** Yahoo Finance keeps about 730 calendar days of hourly bars (721 trading days here), giving low statistical power on one recent regime.
+- **Dealer gamma sign and closing auctions.** The rule trades every day without conditioning on dealer gamma exposure or volatility. It also pays continuous-market spread estimates at both entry and exit rather than a zero-spread market-on-close auction.
+
+## Literature issues opened
+
+- #1070: Baltussen, Da, Lammers & Martens (2021), *Journal of Financial Economics*.
