@@ -27,7 +27,7 @@ from open_familyoffice.spec import EVENT_WINDOWS, PAIRS, WINDOWED, Parameters
 
 Node = Mapping[str, Any]
 CLOSE, VALUE = "Close", "value"  # the fields that price and series read by default
-INPUTS = ("price", "series", "clock", "filed", "insider", "member", "since")
+INPUTS = ("price", "series", "clock", "filed", "insider", "earnings", "member", "since")
 
 
 class Short(Exception):  # noqa: N818 (not an error: a value can't be read yet)
@@ -69,9 +69,10 @@ class Context:
             have a close, as ``price`` does with every day, so the two line up bar for bar.
             ``price`` with ``days: weekdays`` leaves out the weekend's bars.
         """
-        if op in ("filed", "insider", "member", "since"):  # ticker's own series in another dataset
+        if op in ("filed", "insider", "earnings", "member", "since"):  # ticker's own extra series
             fields = {"filed": ("field", VALUE), "insider": ("field", VALUE),
-                      "member": ("index", "member"), "since": ("event", "days")}  # fmt: skip
+                      "earnings": ("field", VALUE), "member": ("index", "member"),
+                      "since": ("event", "days")}  # fmt: skip
             name, field = fields[op]
             key: tuple[str, ...] = (self.ticker, op, args[name])
             if key not in self.cache:

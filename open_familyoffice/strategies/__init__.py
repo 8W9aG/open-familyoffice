@@ -28,18 +28,20 @@ from dataclasses import dataclass, field
 from datetime import datetime
 from typing import Any, cast
 
+from open_familyoffice import earnings as pead
 from open_familyoffice import spinoffs
 from open_familyoffice.cash import RISK_FREE
 from open_familyoffice.interpreter import interpret
 from open_familyoffice.paydates import DATASET as PAY_DATASET
 from open_familyoffice.schedule import DAILY, bar_horizon
-from open_familyoffice.spec import filed_fields, indexes, insider_fields
+from open_familyoffice.spec import earnings_fields, filed_fields, indexes, insider_fields
 from open_familyoffice.spincos import DATASET as SPINCOS
 from open_familyoffice.store import Bar, Store
 from open_familyoffice.units import Registry, Source, Strategy
 
 Targets = Callable[["Data", datetime], dict[str, float]]
 XBRL = "sec-xbrl"  # a ticker's source here has its CIK, and a rule reads it by field (#828)
+EDGAR = "sec-edgar"  # a ticker's source here has its CIK, for 8-K Item 2.02 releases (#915)
 INDEX = "index-history"  # a ticker's source here is its index symbol, read by index (#865)
 INSIDERS = "sec-insiders"  # a ticker's source here has its CIK, daily Form 4 sums (#908)
 
@@ -121,6 +123,25 @@ class Data:
                 pos += 1
             bars.append(Bar(bar.time, {"value": total}))
         return bars
+
+    def earnings(self, ticker: str, field: str) -> list[Bar]:
+        """Seasonal EPS change or SUE at each Item 2.02 earnings release (#915).
+
+        Args:
+            ticker: The ticker's id.
+            field: One of ``earnings.FIELDS`` (``change`` or ``sue``).
+
+        Returns:
+            The release bars, each with ``value``, in time order, or none.
+        """
+        edgar_cik = _own(self.registry, ticker, EDGAR)
+        xbrl_cik = _own(self.registry, ticker, XBRL)
+        if edgar_cik is None or xbrl_cik is None:
+            return []
+        releases = self.series.get(Source(EDGAR, edgar_cik), [])
+        eps = self.series.get(Source(XBRL, f"{xbrl_cik}.{pead.EPS_FIELD}"), [])
+        bars = pead.release_bars(releases, eps)
+        return [Bar(b.time, {"value": b.values[field]}) for b in bars if field in b.values]
 
     def member(self, ticker: str, index: str) -> list[Bar]:
         """The bars of a ticker's membership of an index (#865).
@@ -212,6 +233,15 @@ def filed(registry: Registry, strategy: Strategy) -> list[Source]:
     if insider_fields(strategy.rule):
         iciks = [c for t in strategy.tickers if (c := _own(registry, t, INSIDERS))]
         found += [Source(INSIDERS, cik) for cik in iciks]
+    if earnings_fields(strategy.rule):
+        eciks = [c for t in strategy.tickers if (c := _own(registry, t, EDGAR))]
+        found += [Source(EDGAR, cik) for cik in eciks]
+        seen = set(found)
+        for cik in ciks:
+            src = Source(XBRL, f"{cik}.{pead.EPS_FIELD}")
+            if src not in seen:
+                found.append(src)
+                seen.add(src)
     return found
 
 

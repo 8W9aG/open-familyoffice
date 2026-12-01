@@ -60,6 +60,7 @@ GRAMMAR: dict[str, dict[str, str]] = {
     "clock": {"zone": "text"},
     "filed": {"field": "text"},
     "insider": {"field": "text"},
+    "earnings": {"field": "text"},
     "member": {"index": "text"},
     "since": {"event": "text"},
     **{
@@ -134,6 +135,44 @@ def _fields(args: Any, fields: Mapping[str, str], parameters: Parameters, where:
             raise SpecError(f"{at}: give a text")
 
 
+def _check_choice(op: str, args: Mapping[str, Any], where: str) -> None:
+    """Check one operator's fixed text choices (days, field, index, event).
+
+    Args:
+        op: The operator name.
+        args: Its fields.
+        where: The node's place in the rule, for the error.
+
+    Raises:
+        SpecError: A text field is not one of the allowed choices.
+    """
+    if op == "price" and args.get("days", "all") not in DAYS:
+        raise SpecError(f"{where}.price.days: one of {', '.join(DAYS)}")
+    if op == "filed" and args["field"] not in NAMES:
+        raise SpecError(f"{where}.filed.field: one of {', '.join(NAMES)}")
+    if op == "insider":
+        from open_familyoffice.insiders import FIELDS as INSIDER_FIELDS  # store reads units/spec
+
+        if args["field"] not in INSIDER_FIELDS:
+            raise SpecError(f"{where}.insider.field: one of {', '.join(INSIDER_FIELDS)}")
+    if op == "earnings":
+        from open_familyoffice.earnings import FIELDS as EARNINGS_FIELDS  # store reads units/spec
+
+        if args["field"] not in EARNINGS_FIELDS:
+            raise SpecError(f"{where}.earnings.field: one of {', '.join(EARNINGS_FIELDS)}")
+    if op == "member":
+        from open_familyoffice.membership import ARTICLES  # a cycle: store reads units and spec
+
+        if args["index"] not in ARTICLES:
+            # One index so far, so the join's separator never shows.
+            names = ", ".join(ARTICLES)  # pragma: no mutate
+            raise SpecError(f"{where}.member.index: one of {names}")
+    if op == "since" and args["event"] not in EVENTS:
+        # One event so far, so the join's separator never shows.
+        names = ", ".join(EVENTS)  # pragma: no mutate
+        raise SpecError(f"{where}.since.event: one of {names}")
+
+
 def _check_op(op: str, args: Mapping[str, Any], parameters: Parameters, where: str) -> None:
     """Check one operator's allowed texts and parameter bounds beyond field kinds.
 
@@ -146,26 +185,7 @@ def _check_op(op: str, args: Mapping[str, Any], parameters: Parameters, where: s
     Raises:
         SpecError: A field's text or parameter value breaks the operator's constraint.
     """
-    if op == "price" and args.get("days", "all") not in DAYS:
-        raise SpecError(f"{where}.price.days: one of {', '.join(DAYS)}")
-    if op == "filed" and args["field"] not in NAMES:
-        raise SpecError(f"{where}.filed.field: one of {', '.join(NAMES)}")
-    if op == "insider":
-        from open_familyoffice.insiders import FIELDS as INSIDER_FIELDS  # store reads units/spec
-
-        if args["field"] not in INSIDER_FIELDS:
-            raise SpecError(f"{where}.insider.field: one of {', '.join(INSIDER_FIELDS)}")
-    if op == "member":
-        from open_familyoffice.membership import ARTICLES  # a cycle: store reads units and spec
-
-        if args["index"] not in ARTICLES:
-            # One index so far, so the join's separator never shows.
-            names = ", ".join(ARTICLES)  # pragma: no mutate
-            raise SpecError(f"{where}.member.index: one of {names}")
-    if op == "since" and args["event"] not in EVENTS:
-        # One event so far, so the join's separator never shows.
-        names = ", ".join(EVENTS)  # pragma: no mutate
-        raise SpecError(f"{where}.since.event: one of {names}")
+    _check_choice(op, args, where)
     if op == "forecast":
         window, ahead, step = (float(parameters[args[k]]) for k in ("window", "ahead", "step"))
         if not all(n.is_integer() and n >= 1 for n in (ahead, step)):
@@ -278,6 +298,18 @@ def insider_fields(rule: Any) -> set[str]:
         The fields.
     """
     return _found(rule, "insider", "field")
+
+
+def earnings_fields(rule: Any) -> set[str]:
+    """The ``earnings`` fields that a rule's ``earnings`` inputs read (#915).
+
+    Args:
+        rule: A checked rule, or any part of one.
+
+    Returns:
+        The fields.
+    """
+    return _found(rule, "earnings", "field")
 
 
 def indexes(rule: Any) -> set[str]:

@@ -355,6 +355,31 @@
         {
           "type": "object",
           "properties": {
+            "earnings": {
+              "type": "object",
+              "properties": {
+                "field": {
+                  "type": "string",
+                  "enum": [
+                    "change",
+                    "sue"
+                  ]
+                }
+              },
+              "additionalProperties": false,
+              "required": [
+                "field"
+              ]
+            }
+          },
+          "required": [
+            "earnings"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
             "member": {
               "type": "object",
               "properties": {

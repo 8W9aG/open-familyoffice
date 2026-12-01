@@ -160,4 +160,6 @@ _.pull_spinco_prices  # unused function (scripts/modal_app.py): Modal runs it (#
 _.pull_congress_trades  # unused function (scripts/modal_app.py): Modal runs it (#814)
 _.sec_text  # unused function (open_familyoffice/cli.py): click runs it (#568)
 _.insider  # unused method (open_familyoffice/feed.py, open_familyoffice/strategies/__init__.py): interpreter getattr (#908)
+_.earnings  # unused method (open_familyoffice/feed.py, open_familyoffice/strategies/__init__.py): interpreter getattr (#915)
+_.at_release  # unused function (open_familyoffice/earnings.py): point-in-time release surprise (#915)
 _.schema  # unused function (open_familyoffice/expr.py): builds registry/strategy.schema.json (#643)

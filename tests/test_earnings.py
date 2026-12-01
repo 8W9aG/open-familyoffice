@@ -1,7 +1,7 @@
 """Earnings announcement dates from 8-K Item 2.02, and the close that can first react (#567)."""
 
 import time
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 
 from open_familyoffice import earnings
 from open_familyoffice.fetchers import EARNINGS_CLOSE, edgar_events
@@ -60,3 +60,269 @@ def test_the_close_is_new_york_s_whatever_the_machine_s_zone(monkeypatch):
     finally:
         monkeypatch.undo()
         time.tzset()
+
+
+def _quarter_series(values: list[float], start_year: int = 2021) -> list:
+    """Build quarterly diluted EPS bars (end dates 03-31, 06-30, 09-30, 12-31)."""
+    from open_familyoffice.store import KNOWN, Bar
+
+    ends = ((3, 31), (6, 30), (9, 30), (12, 31))
+    bars = []
+    for idx, val in enumerate(values):
+        year = start_year + idx // 4
+        month, day = ends[idx % 4]
+        q_end = datetime(year, month, day, tzinfo=UTC)
+        # Filed 30 days after quarter end, known at 00:00 UTC next day.
+        known = (q_end + timedelta(days=31)).timestamp()
+        bars.append(Bar(q_end.isoformat(), {"value": val, KNOWN: known}))
+    return bars
+
+
+def test_seasonal_changes_and_bernard_thomas_sue_and_edge_cases():
+    import statistics
+
+    import pytest
+
+    from open_familyoffice.store import Bar
+
+    # 13 quarters give 9 seasonal changes. The prior 8 give sd; the 9th gives exact SUE.
+    # Base year: [1.0, 1.0, 1.0, 1.0].
+    # Year 2: [1.1, 1.3, 1.2, 1.5] gives +0.1, +0.3, +0.2, +0.5.
+    # Year 3: [1.3, 1.7, 1.5, 2.1] gives +0.2, +0.4, +0.3, +0.6.
+    # Q1 Year 4: [2.3] gives 2.3 - 1.3 = +1.0.
+    eps = [1.0, 1.0, 1.0, 1.0, 1.1, 1.3, 1.2, 1.5, 1.3, 1.7, 1.5, 2.1, 2.3]
+    bars = _quarter_series(eps)
+    # Include a bar without "value" to confirm it is skipped cleanly.
+    bars_with_blank = [Bar("2020-12-31T00:00:00+00:00", {}), *bars]
+    changes = earnings.seasonal_changes(bars_with_blank)
+    assert len(changes) == 9
+    expected_prior = [0.1, 0.3, 0.2, 0.5, 0.2, 0.4, 0.3, 0.6]
+    assert [round(c, 6) for _, c in changes[:-1]] == expected_prior
+    assert changes[-1][1] == pytest.approx(1.0)
+
+    got = earnings.surprise(bars)
+    assert got is not None
+    assert got["change"] == pytest.approx(1.0)
+    assert got["sue"] == pytest.approx(1.0 / statistics.stdev(expected_prior))
+
+    # Fewer than window+1 seasonal changes -> change only, no sue.
+    short = earnings.surprise(bars[:-1])
+    assert short is not None and "change" in short and "sue" not in short
+
+    # Fewer than 5 quarters (no year-ago match) -> None.
+    assert earnings.surprise(bars[:4]) is None
+
+    # Zero variance across prior 8 seasonal changes -> change only, no sue.
+    flat = _quarter_series([1.0] * 4 + [1.5] * 4 + [2.0] * 4 + [3.0])
+    flat_s = earnings.surprise(flat)
+    assert flat_s is not None and flat_s["change"] == pytest.approx(1.0) and "sue" not in flat_s
+
+    # 52/53-week fiscal calendars (364 days and 371 days apart) still match year-ago quarter.
+    fiscal = [
+        Bar("2023-04-01T00:00:00+00:00", {"value": 1.50}),
+        Bar("2024-03-30T00:00:00+00:00", {"value": 1.80}),  # 364 days later
+        Bar("2025-04-05T00:00:00+00:00", {"value": 2.20}),  # 371 days later
+    ]
+    f_changes = earnings.seasonal_changes(fiscal)
+    assert [round(c, 4) for _, c in f_changes] == [0.3, 0.4]
+
+    # When multiple prior quarters sit in [350, 380], pick the one closest to 365 days.
+    # Gaps to 2024-03-31: 355d (2023-04-11), 364d (2023-04-02), 367d (2023-03-30).
+    multi = [
+        Bar("2023-03-30T00:00:00+00:00", {"value": 10.0}),
+        Bar("2023-04-02T00:00:00+00:00", {"value": 2.0}),
+        Bar("2023-04-11T00:00:00+00:00", {"value": 20.0}),
+        Bar("2024-03-31T00:00:00+00:00", {"value": 5.0}),
+    ]
+    assert earnings.seasonal_changes(multi) == [(datetime(2024, 3, 31, tzinfo=UTC).date(), 3.0)]
+
+    with pytest.raises(ValueError, match="at least 2"):
+        earnings.surprise(bars, window=1)
+
+
+def test_at_release_and_release_bars_use_only_filings_known_at_the_event():
+    import pytest
+
+    from open_familyoffice.store import KNOWN, Bar
+
+    eps_vals = [1.0, 1.0, 1.0, 1.0, 1.1, 1.3, 1.2, 1.5, 1.3, 1.7, 1.5, 2.1, 2.3]
+    bars = _quarter_series(eps_vals)
+    # Q1 2024 ends 2024-03-31; original filing KNOWN is 2024-05-01T00:00:00+00:00.
+    # 8-K Item 2.02 accepted 2024-05-01 after close -> reacting close 2024-05-02 16:00 EDT.
+    rel_time = datetime(2024, 5, 1, 20, 30, tzinfo=UTC)
+    react_ts = earnings.first_close(rel_time)
+    release = Bar(rel_time.isoformat(), {"8-K 2.02": 1.0, EARNINGS_CLOSE: react_ts})
+
+    # Convert bars to raw records and add:
+    # - a restatement of Q1 2023 filed in 2025 (MUST NOT leak into the May 2024 release!),
+    # - a future Q2 2024 filing filed in Aug 2024 (MUST NOT leak into the May 2024 release!).
+    records = [
+        {"time": b.time, "values": b.values, "seen_at": "2026-01-01T00:00:00+00:00"} for b in bars
+    ]
+    records.append(
+        {
+            "time": "2023-03-31T00:00:00+00:00",
+            "values": {"value": 99.0, KNOWN: datetime(2025, 5, 1, tzinfo=UTC).timestamp()},
+            "seen_at": "2026-01-01T00:00:00+00:00",
+        }
+    )
+    records.append(
+        {
+            "time": "2024-06-30T00:00:00+00:00",
+            "values": {"value": 50.0, KNOWN: datetime(2024, 8, 1, tzinfo=UTC).timestamp()},
+            "seen_at": "2026-01-01T00:00:00+00:00",
+        }
+    )
+
+    pit = earnings.at_release(release, records)
+    assert pit is not None and pit["change"] == pytest.approx(1.0)
+    # Non-2.02 bar, missing close, empty records, or stale release (>120d) -> None.
+    assert earnings.at_release(Bar(rel_time.isoformat(), {"8-K 2.01": 1.0}), records) is None
+    assert earnings.at_release(Bar(rel_time.isoformat(), {"8-K 2.02": 1.0}), records) is None
+    assert earnings.at_release(release, []) is None
+    stale_rel = Bar(
+        "2024-12-15T20:30:00+00:00",
+        {"8-K 2.02": 1.0, EARNINGS_CLOSE: _close("2024-12-16")},
+    )
+    assert earnings.at_release(stale_rel, records[:-1]) is None
+
+    # release_bars:
+    # - release with 10-Q already known -> stamped at reacting close.
+    # - duplicate 8-K for same quarter -> ignored.
+    # - release whose 10-Q is filed 2 days AFTER reacting close -> stamped at KNOWN (no backdate).
+    q2_known = datetime(2024, 8, 5, tzinfo=UTC).timestamp()
+    bars_plus = [*bars, Bar("2024-06-30T00:00:00+00:00", {"value": 2.7, KNOWN: q2_known})]
+    rel_dup = Bar(
+        "2024-05-03T12:00:00+00:00",
+        {"8-K 2.02": 1.0, EARNINGS_CLOSE: _close("2024-05-03")},
+    )
+    rel_q2 = Bar(
+        "2024-08-01T20:30:00+00:00",
+        {"8-K 2.02": 1.0, EARNINGS_CLOSE: _close("2024-08-02")},
+    )
+    rel_old = Bar(
+        "2021-05-01T20:30:00+00:00",
+        {"8-K 2.02": 1.0, EARNINGS_CLOSE: _close("2021-05-03")},
+    )
+    rel_no_close = Bar("2024-05-01T20:30:00+00:00", {"8-K 2.02": 1.0})
+    rel_same_day = Bar(
+        "2024-06-30T20:30:00+00:00",
+        {"8-K 2.02": 1.0, EARNINGS_CLOSE: _close("2024-07-01")},
+    )
+    # Same-day release on 2024-06-30 must not match Q2 2024 (0 days after quarter end).
+    bars_no_q1 = [b for b in bars_plus if b.time[:10] != "2024-03-31"]
+    assert earnings.release_bars([rel_same_day], bars_no_q1) == []
+    got = earnings.release_bars([rel_no_close, rel_old, release, rel_dup, rel_q2], bars_plus)
+    assert len(got) == 2
+    assert got[0].time == datetime.fromtimestamp(react_ts, tz=UTC).isoformat()
+    assert got[0].values["change"] == pytest.approx(1.0)
+    assert got[1].time == datetime.fromtimestamp(q2_known, tz=UTC).isoformat()
+    assert got[1].values["change"] == pytest.approx(1.0)  # 2.7 - 1.7
+
+
+def test_declarative_pead_rule_holds_extreme_sue_from_reacting_close(tmp_path):
+    import pytest
+
+    from open_familyoffice import expr, harness, spec, strategies
+    from open_familyoffice.actions import basis
+    from open_familyoffice.store import Bar, Store
+    from open_familyoffice.units import Dataset, Registry, Source, Strategy, Ticker
+
+    rule = {
+        "score": expr.parse("earnings(sue)"),
+        "sizing": {"weights": "equal", "side": "long_short", "top": "top"},
+    }
+    params = {"top": 1}
+    checked_rule = spec.check(rule, params)
+    assert spec.earnings_fields(checked_rule) == {"sue"}
+    with pytest.raises(spec.SpecError, match=r"earnings\.field: one of change, sue"):
+        spec.node({"earnings": {"field": "bogus"}}, params, "score")
+
+    ds = {
+        k: Dataset(k, k, "D", "p", "https://example.org/", "free", ("daily",), "free", "raw")
+        for k in ("prices", "sec-edgar", "sec-xbrl")
+    }
+    tickers = {
+        "HI": Ticker(
+            "HI",
+            "HI",
+            "equities",
+            "X",
+            True,
+            "USD",
+            (Source("prices", "HI"), Source("sec-edgar", "1"), Source("sec-xbrl", "1")),
+        ),
+        "LO": Ticker(
+            "LO",
+            "LO",
+            "equities",
+            "X",
+            True,
+            "USD",
+            (Source("prices", "LO"), Source("sec-edgar", "2"), Source("sec-xbrl", "2")),
+        ),
+        "NO_SEC": Ticker("NO_SEC", "N", "equities", "X", True, "USD", (Source("prices", "N"),)),
+    }
+    s = Strategy("pead", "PEAD", "D", "daily", "live", ("HI", "LO", "NO_SEC"), (), params,
+                 rule=checked_rule)  # fmt: skip
+    reg = Registry(ds, tickers, {"pead": s}, {})
+
+    # Verify strategies.filed pulls both sec-edgar/<cik> and sec-xbrl/<cik>.eps_diluted_q
+    # without duplicating eps_diluted_q if the rule also references filed(eps_diluted_q).
+    needed = strategies.filed(reg, s)
+    assert Source("sec-edgar", "1") in needed and Source("sec-xbrl", "1.eps_diluted_q") in needed
+    s_both = Strategy(
+        "pead2",
+        "P2",
+        "D",
+        "daily",
+        "live",
+        ("HI",),
+        (),
+        params,
+        rule=spec.check(
+            {
+                "score": {
+                    "difference": {
+                        "a": {"earnings": {"field": "sue"}},
+                        "b": {"filed": {"field": "eps_diluted_q"}},
+                    }
+                },
+                "sizing": {"weights": "equal", "side": "long"},
+            },
+            params,
+        ),
+    )
+    needed_both = strategies.filed(reg, s_both)
+    assert needed_both.count(Source("sec-xbrl", "1.eps_diluted_q")) == 1
+
+    store = Store(tmp_path)
+    base_eps = [1.0, 1.0, 1.0, 1.0, 1.1, 1.3, 1.2, 1.5, 1.3, 1.7, 1.5, 2.1]
+    hi_eps = _quarter_series([*base_eps, 3.0])  # big positive surprise (+1.7)
+    lo_eps = _quarter_series([*base_eps, 0.3])  # big negative surprise (-1.0)
+    # 8-K accepted 2024-05-01 20:30 UTC -> reacting close is 2024-05-02 16:00 EDT (20:00 UTC).
+    rel_bar = Bar(
+        "2024-05-01T20:30:00+00:00",
+        {"8-K 2.02": 1.0, EARNINGS_CLOSE: _close("2024-05-02")},
+    )
+    seen = datetime(2026, 1, 1, tzinfo=UTC)
+    store.record(Source("sec-edgar", "1"), [rel_bar], datetime(2024, 5, 1, 20, 30, tzinfo=UTC))
+    store.record(Source("sec-edgar", "2"), [rel_bar], datetime(2024, 5, 1, 20, 30, tzinfo=UTC))
+    store.record(Source("sec-xbrl", "1.eps_diluted_q"), hi_eps, seen)
+    store.record(Source("sec-xbrl", "2.eps_diluted_q"), lo_eps, seen)
+    for sym in ("HI", "LO", "N"):
+        px = [
+            Bar("2024-05-01T04:00:00+00:00", {"Close": 100.0}),
+            Bar("2024-05-02T04:00:00+00:00", {"Close": 102.0}),
+        ]
+        store.record(Source("prices", sym), px, datetime(2024, 5, 1, 0, tzinfo=UTC))
+
+    records = strategies.records(reg, store, [s])
+    targets = strategies.targets_for(s)
+    assert targets is not None
+    policy = harness.strategy_policy(reg, s, records, targets, feed=basis)
+
+    # Before the 8-K acceptance (May 1 04:00 UTC): no release yet -> flat.
+    assert policy(datetime(2024, 5, 1, 4, tzinfo=UTC), {}) == {}
+    # At the reacting close day (May 2 04:00 UTC): 8-K and XBRL both known -> long HI, short LO!
+    assert policy(datetime(2024, 5, 2, 4, tzinfo=UTC), {}) == {"HI": 0.5, "LO": -0.5}
