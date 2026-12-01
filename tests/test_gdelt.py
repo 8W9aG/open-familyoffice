@@ -1,0 +1,217 @@
+"""News emotion counts per ticker, from GDELT's GKG batches, fetched forward (#963)."""
+
+import io
+import urllib.error
+import zipfile
+from datetime import UTC, datetime, timedelta
+from pathlib import Path
+
+import pytest
+from click.testing import CliRunner
+
+from open_familyoffice import gdelt as g
+from open_familyoffice.fields import RegistryError, aliases
+from open_familyoffice.schedule import HOURLY
+from open_familyoffice.store import KNOWN, Store
+from open_familyoffice.units import Registry, Source, Ticker
+
+AT = datetime(2026, 12, 1, 22, 0, tzinfo=UTC)
+
+
+def _ticker(i, name, market="equities", tradable=True, names=()):
+    return Ticker(i, name, market, "X", True, "USD", (Source("p", i),), tradable=tradable,
+                  aliases=tuple(names))  # fmt: skip
+
+
+REGISTRY = Registry({}, {
+    "NVDA": _ticker("NVDA", "NVIDIA Corporation"),
+    "GOOG": _ticker("GOOG", "Alphabet Inc. (Class C)"),
+    "GOOGL": _ticker("GOOGL", "Alphabet Inc. (Class A)", names=("alphabet", "google")),
+    "KO": _ticker("KO", "The Coca-Cola Company"),
+    "SPY": _ticker("SPY", "Nvidia", market="funds"),  # not an equity: never matched
+    "OLD": _ticker("OLD", "Old Co", tradable=False),
+}, {}, {})  # fmt: skip
+
+
+def _row(orgs, scores):
+    row = [""] * 27
+    row[g.ORGANISATIONS], row[g.GCAM] = orgs, scores
+    return row
+
+
+def _zip(rows):
+    text = "\n".join("\t".join(r) for r in rows)
+    buffer = io.BytesIO()
+    with zipfile.ZipFile(buffer, "w") as archive:
+        archive.writestr("batch.gkg.csv", text)
+    return buffer.getvalue()
+
+
+# Names
+
+
+def test_a_name_is_cleaned_as_news_gives_it():
+    assert g.clean("NVIDIA Corporation") == "nvidia"
+    assert g.clean("Alphabet Inc. (Class A)") == "alphabet"
+    assert g.clean("Eli Lilly and Company") == "eli lilly"
+    assert g.clean("Mondelēz International") == "mondelez international"
+    assert g.clean("The Coca-Cola Company") == g.clean("coca-cola") == "coca cola"
+    assert g.clean("Johnson & Johnson") == "johnson & johnson"
+
+
+def test_names_cover_tradable_equities_and_an_alias_wins():
+    named = g.names(REGISTRY)
+    assert named == {"alphabet": "GOOGL", "google": "GOOGL", "nvidia": "NVDA",
+                     "coca cola": "KO"}  # fmt: skip
+    assert "old co" not in named  # untradable
+
+
+def test_aliases_are_a_list_of_names_in_lower_case():
+    path = Path("registry/tickers/X.yaml")
+    assert aliases(path, ["google", "alphabet"]) == ("google", "alphabet")
+    assert aliases(path, []) == ()
+    for bad in ("google", ["Google"], [""], [3]):
+        with pytest.raises(RegistryError, match="^registry/tickers/X.yaml: aliases is not"):
+            aliases(path, bad)
+
+
+# A batch
+
+
+def test_gcam_scores_are_read_and_bad_ones_skipped():
+    assert g.gcam("wc:30,c5.32:2,v10.1:0.5,c15.15:1") == {"wc": 30.0, "c5.32": 2.0,
+                                                         "v10.1": 0.5, "c15.15": 1.0}  # fmt: skip
+    assert g.gcam("") == {} and g.gcam("wc:x,c6.4:3") == {"c6.4": 3.0}
+
+
+def test_a_batch_s_rows_come_from_its_zip():
+    assert g.rows(_zip([_row("nvidia", "wc:3"), _row("", "")])) == [
+        _row("nvidia", "wc:3"), _row("", "")]  # fmt: skip
+    buffer = io.BytesIO()
+    with zipfile.ZipFile(buffer, "w") as archive:
+        archive.writestr("b.csv", b"caf\xe9\tx")
+    assert g.rows(buffer.getvalue()) == [["caf\ufffd", "x"]]  # a byte that isn't UTF-8
+
+
+def test_each_mentioned_ticker_gets_a_bar_and_every_article_counts_in_all():
+    found = [_row("nvidia;google", "wc:100,c15.15:2,c5.33:1,c6.6:4"),
+             _row("NVIDIA Corp.;the coca-cola company", "wc:50,c15.15:1"),
+             _row("white house", "wc:20"), ["too", "short"]]  # fmt: skip
+    tickers, total = g.bars(found, g.names(REGISTRY), AT)
+    assert set(tickers) == {"NVDA", "GOOGL", "KO"}
+    nvda = tickers["NVDA"].values
+    assert (nvda["mentions"], nvda["words"], nvda["wna anger"]) == (2, 150, 3)
+    assert (nvda["liwc anxiety"], nvda["lm uncertainty"], nvda["wna joy"]) == (1, 4, 0)
+    assert set(nvda) == {"mentions", "words", KNOWN, *g.DIMENSIONS}
+    assert tickers["KO"].values["mentions"] == 1
+    assert total.values == {"articles": 3, "words": 170, KNOWN: AT.timestamp()}
+    assert tickers["NVDA"].time == total.time == AT.isoformat()
+
+
+# The batches due
+
+
+def test_the_batches_due_since_the_last_one_with_a_cap():
+    assert g.due(None, AT) == [AT]
+    assert g.due(AT - 3 * g.STEP, AT) == [AT - 2 * g.STEP, AT - g.STEP, AT]
+    assert g.due(AT, AT) == []
+    far = g.due(AT - timedelta(days=1), AT)
+    assert len(far) == g.MOST and far[-1] == AT and far[0] == AT - (g.MOST - 1) * g.STEP
+
+
+def test_the_latest_batch_s_time_comes_from_gdelt_s_list():
+    text = (b"1 a http://data.gdeltproject.org/gdeltv2/20261201220000.export.CSV.zip\n"
+            b"2 b http://data.gdeltproject.org/gdeltv2/20261201220000.gkg.csv.zip\n")  # fmt: skip
+    assert g.latest(lambda url: text) == AT
+    assert g.latest(lambda url: b"\xff " + text) == AT  # a byte that isn't ASCII is skipped
+    with pytest.raises(ValueError, match="names no GKG batch"):
+        g.latest(lambda url: b"nothing here")
+
+
+def test_fetch_reads_a_url_with_the_project_s_agent(monkeypatch):
+    asked = []
+
+    def urlopen(request, timeout):
+        asked.append((request.full_url, request.get_header("User-agent"), timeout))
+        return io.BytesIO(b"body")
+
+    monkeypatch.setattr(g.urllib.request, "urlopen", urlopen)
+    assert g.fetch("http://example.test/x", gap=0) == b"body"
+    assert asked == [("http://example.test/x", g.AGENT, 120)]
+
+
+# The pull
+
+
+class FakeGdelt:
+    """GDELT's latest list and its batches, with some batches missing or broken."""
+
+    def __init__(self, newest, missing=(), broken=()):
+        self.newest, self.missing, self.broken, self.asked = newest, missing, broken, []
+
+    def __call__(self, url):
+        self.asked.append(url)
+        if url == g.LATEST:
+            return f"1 a http://x/{self.newest:%Y%m%d%H%M%S}.gkg.csv.zip\n".encode()
+        stamp = url.rsplit("/", 1)[1][:14]
+        if stamp in self.missing or stamp in self.broken:
+            code = 404 if stamp in self.missing else 500
+            raise urllib.error.HTTPError(url, code, "x", {}, None)
+        return _zip([_row("nvidia", "wc:10,c15.15:1"), _row("white house", "wc:5")])
+
+
+def test_the_pull_records_each_batch_and_catches_up_on_missed_ones(tmp_path):
+    store = Store(tmp_path)
+    first = g.pull(store, REGISTRY, FakeGdelt(AT), AT)
+    assert first == {"batches": 1, "missing": 0, "bars": 1}
+    nvda = store.bars(Source(g.DATASET, "NVDA"), HOURLY)
+    assert [b.values["mentions"] for b in nvda] == [1]
+    later = AT + 3 * g.STEP
+    gap = (AT + g.STEP).strftime("%Y%m%d%H%M%S")
+    again = g.pull(store, REGISTRY, FakeGdelt(later, missing=(gap,)), later)
+    assert again == {"batches": 2, "missing": 1, "bars": 2}
+    every = store.bars(Source(g.DATASET, g.ALL), HOURLY)
+    assert [b.time for b in every] == [AT.isoformat(), (AT + 2 * g.STEP).isoformat(),
+                                       later.isoformat()]  # fmt: skip
+    assert g.pull(store, REGISTRY, FakeGdelt(later), later)["batches"] == 0
+    two = [(later + g.STEP * k).strftime("%Y%m%d%H%M%S") for k in (1, 2)]
+    assert (
+        g.pull(store, REGISTRY, FakeGdelt(later + 3 * g.STEP, missing=two), later)["missing"] == 2
+    )  # each missing batch counts
+
+
+def test_an_error_other_than_404_stops_the_pull(tmp_path):
+    broken = FakeGdelt(AT, broken=(AT.strftime("%Y%m%d%H%M%S"),))
+    with pytest.raises(urllib.error.HTTPError):
+        g.pull(Store(tmp_path), REGISTRY, broken, AT)
+
+
+def test_the_command_and_the_modal_task(tmp_path, monkeypatch):
+    from open_familyoffice import cli, units
+    from tests.test_modal_app import _app
+
+    monkeypatch.setattr(g, "fetch", FakeGdelt(AT))
+    monkeypatch.setattr(units, "load", lambda: REGISTRY)
+    result = CliRunner().invoke(cli.main, ["gdelt", "--store", str(tmp_path)])
+    assert result.exit_code == 0, result.output
+    assert result.output.splitlines() == ["bars: 1", "batches: 1", "missing: 0"]
+    modal_app, calls = _app(), []
+    monkeypatch.setattr(cli.gdelt_command, "callback", lambda *a: calls.append(("run", a)))
+    monkeypatch.setattr(modal_app.volume, "commit", lambda: calls.append(("commit",)))
+    modal_app.tick.local("pull-gdelt")
+    assert calls == [("run", (Path("/data"),)), ("commit",)]
+
+
+def test_a_ticker_file_s_aliases_load():
+    from open_familyoffice import units
+
+    data = {"name": "Alphabet Inc. (Class A)", "market": "equities", "venue": "NASDAQ",
+            "regulated": True, "currency": "USD",
+            "sources": [{"dataset": "yahoo-finance", "symbol": "GOOGL"}]}  # fmt: skip
+    path = Path("registry/tickers/GOOGL.yaml")
+    assert units._ticker(path, data).aliases == ()
+    assert units._ticker(path, data | {"aliases": ["google"]}).aliases == ("google",)
+    assert units.load().tickers["GOOGL"].aliases == ("alphabet", "google")
+    for bad in ({"aliases": ["Google"]}, {"tradable": "yes"}, {"spread": "wide"}):
+        with pytest.raises(RegistryError, match="^registry/tickers/GOOGL.yaml: "):  # the file
+            units._ticker(path, data | bad)
