@@ -1,0 +1,8 @@
+name: SEC EDGAR Form 13F institutional holdings
+description: "Long US-equity holdings that institutional managers with more than 100 million USD report quarterly on Form 13F-HR and 13F-HR/A (#909). A symbol is the security's 9-character CUSIP, such as 037833100. Data come from the SEC's quarterly Form 13F bulk zip files, whose XML information tables begin in 2013 Q2. Each bar sits at 00:00 UTC on the report quarter end and becomes known at 00:00 UTC the day after each filing date. Amendments (13F-HR/A) emit a new vintage, either replacing a manager's holdings (RESTATEMENT) or adding newly disclosed positions (NEW HOLDINGS). Fields are `managers` (distinct long equity holders, for breadth change as in Chen, Hong & Stein, 2002, #1008), `shares` and `value` in USD (Gompers & Metrick, 2001, #1009; pre-2023-01-03 values in thousands are multiplied by 1,000), `puts`, `calls` and `amendments`. Limits: Form 13F covers long positions in Section 13(f) securities only, with no shorts, no cash and few non-US stocks. Filings are due up to 45 days after quarter end, so holdings are stale when public. Managers may request confidential treatment that delays disclosure of a position until a later amendment. Free with no key, but each client must give a contact in its User-Agent."
+provider: U.S. Securities and Exchange Commission
+url: https://www.sec.gov/data-research/sec-markets-data/form-13f-data-sets
+access: free
+survivorship: free
+publish: raw
+frequencies: [quarterly]
