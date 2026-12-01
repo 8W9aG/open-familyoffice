@@ -64,4 +64,4 @@
 - **Copy:** the calendar-time portfolio, and the four-factor alpha beside the market-adjusted return. Also copy a portfolio that weights each member equally, so a few heavy traders can't carry the result.
 - **Don't copy:** the trade-date event, the midpoint weights as the main result, and the uncorrected grid of sub-samples. The project's harness charges costs and deflates the Sharpe ratio for every trial (#7). It would count each weighting and sub-sample as a trial.
 
-**The later papers in the queue test this one.** Eggers and Hainmueller (2013, #954) and Belmont et al. (2022, #955) study later data. This page doesn't report their results, which their own reviews will read. Ziobrowski et al. (2004, #952) is the Senate study that this paper copies.
+**The later papers in the queue test this one.** Eggers and Hainmueller (2013, #954) and Belmont et al. (2022, #955) study later data. This page doesn't report their results, which their own reviews will read. [Ziobrowski et al. (2004)](senate-stock-investments.md) is the Senate study that this paper copies.
