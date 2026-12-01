@@ -1,29 +1,15 @@
-"""The Modal app imports, so that an error in its image shows in the PR, not at deploy (#105)."""
+"""The Modal app imports, defines exactly one function, and dispatches every task (#105, #994)."""
 
 import importlib.util
 import re
 import tomllib
+from datetime import UTC, datetime
 from pathlib import Path
 
 import modal
+import pytest
 
 SCRIPT = Path(__file__).resolve().parents[1] / "scripts" / "modal_app.py"
-
-
-def test_the_modal_app_imports_with_its_tick_and_dependencies():
-    spec = importlib.util.spec_from_file_location("modal_app", SCRIPT)
-    modal_app = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(modal_app)  # no token: Modal looks nothing up until a deploy
-    assert modal_app.app.name == "open-familyoffice"
-    assert isinstance(modal_app.tick, modal.Function)
-    assert isinstance(modal_app.import_optionsdx, modal.Function)  # #240, run by hand
-    assert isinstance(modal_app.build_graph, modal.Function)  # #427, and monthly (#572)
-    graph = 'timeout=6 * 60 * 60,\n              schedule=modal.Cron("0 3 1 * *")'
-    assert graph in SCRIPT.read_text()
-    assert isinstance(modal_app.evaluate_strategy, modal.Function)  # #820, run by hand
-    assert modal_app.REQUIREMENTS.name == "modal-requirements.txt"
-    toml = '.add_local_file(str(ROOT / "pyproject.toml"), remote_path="/root/pyproject.toml")'
-    assert toml in SCRIPT.read_text()
 
 
 def _app():
@@ -33,16 +19,40 @@ def _app():
     return modal_app
 
 
-def test_evaluate_strategy_runs_the_evaluate_command_on_the_volume_then_commits(monkeypatch):
+def test_the_modal_app_imports_with_one_function_and_dependencies():
+    modal_app = _app()  # no token: Modal looks nothing up until a deploy
+    assert modal_app.app.name == "open-familyoffice"
+    functions = [v for v in vars(modal_app).values() if isinstance(v, modal.Function)]
+    assert functions == [modal_app.tick]
+    assert modal_app.REQUIREMENTS.name == "modal-requirements.txt"
+    toml = '.add_local_file(str(ROOT / "pyproject.toml"), remote_path="/root/pyproject.toml")'
+    assert toml in SCRIPT.read_text()
+
+
+def test_scheduled_runs_tick_autoeval_and_monthly_graph(monkeypatch):
+    modal_app, calls = _app(), []
+    monkeypatch.setattr(modal_app, "_run_tick", lambda: calls.append("tick"))
+    monkeypatch.setattr(modal_app, "_evaluate_new", lambda: calls.append("evaluate-new"))
+    monkeypatch.setattr(modal_app, "_build_graph", lambda: calls.append("build-graph"))
+    modal_app._scheduled(datetime(2026, 2, 15, 10, 7, tzinfo=UTC))
+    assert calls == ["tick", "evaluate-new"]
+    calls.clear()
+    modal_app._scheduled(datetime(2026, 3, 1, 3, 7, tzinfo=UTC))
+    assert calls == ["tick", "evaluate-new", "build-graph"]
+
+
+def test_evaluate_task_runs_the_evaluate_command_on_the_volume_then_commits(monkeypatch):
     from open_familyoffice import cli
 
     modal_app, calls = _app(), []
     monkeypatch.setattr(cli.evaluate_command, "callback", lambda *a: calls.append(("run", a)))
     monkeypatch.setattr(modal_app.volume, "commit", lambda: calls.append(("commit",)))
-    modal_app.evaluate_strategy.local("pre-fomc-drift", "free", "nz")
+    modal_app.tick.local("evaluate", "pre-fomc-drift", "free", "nz")
     assert calls == [("run", ("pre-fomc-drift", Path("/data"), "free", "nz", None)), ("commit",)]
-    modal_app.evaluate_strategy.local("pre-fomc-drift")
+    modal_app.tick.local("evaluate", "pre-fomc-drift")
     assert calls[-2] == ("run", ("pre-fomc-drift", Path("/data"), "ibkr-us-stocks", "uk", None))
+    with pytest.raises(ValueError, match="unknown task"):
+        modal_app.tick.local("bogus")
 
 
 def test_the_app_mounts_the_stores_volume():

@@ -199,7 +199,7 @@ def test_the_modal_function_runs_the_command_on_the_volume_then_commits(monkeypa
     modal_app, calls = _app(), []
     monkeypatch.setattr(cli.spinco_prices, "callback", lambda *a: calls.append(("run", a)))
     monkeypatch.setattr(modal_app.volume, "commit", lambda: calls.append(("commit",)))
-    modal_app.pull_spinco_prices.local()
+    modal_app.tick.local("pull-spinco-prices")
     assert calls == [("run", (Path("/data"),)), ("commit",)]
 
 

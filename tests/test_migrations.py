@@ -88,7 +88,7 @@ def test_the_modal_function_commits_only_when_it_applies(monkeypatch):
 
     monkeypatch.setattr(migrations, "split_hourly", split)
     monkeypatch.setattr(modal_app.volume, "commit", lambda: calls.append("commit"))
-    modal_app.split_hourly_bars.local()
+    modal_app.tick.local("split-hourly")
     assert calls == [(Path("/data"), False)]
-    modal_app.split_hourly_bars.local(True)
+    modal_app.tick.local("split-hourly", apply=True)
     assert calls[1:] == [(Path("/data"), True), "commit"]
