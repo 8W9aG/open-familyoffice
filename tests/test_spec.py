@@ -648,6 +648,7 @@ def test_since_reads_days_from_a_spinco_event_causally():
     assert data.since("OTHER", "distribution") == []
     assert Data(reg, {sp: price_bars}).since("SPINCO-42", "distribution") == []
     got = data.since("SPINCO-42", "distribution")
+    assert data.since("SPINCO-42", "distribution") == got  # second read hits the CIK index
     assert [(b.time, b.values["days"]) for b in got] == [
         ("2025-01-10T00:00:00+00:00", pytest.approx(0.0)),
         ("2025-01-15T00:00:00+00:00", pytest.approx(5.0)),
