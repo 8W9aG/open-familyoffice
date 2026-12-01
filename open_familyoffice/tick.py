@@ -30,7 +30,7 @@ from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from pathlib import Path
 
-from open_familyoffice import insiders
+from open_familyoffice import holdings, insiders
 from open_familyoffice import strategies as code
 from open_familyoffice.cash import RISK_FREE
 from open_familyoffice.fetchers import FETCHERS, Fetcher, FetchSkipped, clear_xbrl
@@ -108,6 +108,7 @@ def pull(
     """
     clear_xbrl()
     insiders.clear()
+    holdings.clear()
     statuses = {}
     for (source, bars), horizon in needed.items():
         key = series_key(source, bars)

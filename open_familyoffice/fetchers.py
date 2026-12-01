@@ -22,6 +22,7 @@ from typing import TYPE_CHECKING, Any
 from open_familyoffice import aqr, earnings, insiders, membership, releases, spinoffs, web, xbrl
 from open_familyoffice import fomc as calendar
 from open_familyoffice import fred as api
+from open_familyoffice import holdings as sec13f
 from open_familyoffice import kalshi as kalshi
 from open_familyoffice import polymarket as polymarket
 from open_familyoffice.store import KNOWN, Bar
@@ -49,11 +50,8 @@ FRENCH_FILES = {
     "mom": "F-F_Momentum_Factor_daily_CSV.zip",  # Mom, from 1926
 }
 FRENCH_MISSING = (-99.99, -999.0)  # the library's marks of a missing value, in percent
-# How long after its own time a back-filled value of each dataset was public (#302). A Yahoo daily
-# bar is stamped at midnight in New York, and its close is out by that evening. FRED has each
-# vintage's release time, and EDGAR events are stamped when accepted. French's files come out
-# monthly (~56 days after the month's first day in Sep 2026, so 70 days leaves a margin).
-# The macro calendar's fomc.ahead is known at its own time; its other series carry KNOWN.
+# Back-fill publication delays (#302): Yahoo daily close is out that evening.
+# FRED and EDGAR carry release times; French comes monthly (~56d, so 70d margin).
 ALPHA_VANTAGE_URL = "https://www.alphavantage.co/query"
 DIVIDEND, PAY_LAG = "Dividend", "Pay lag"  # an Alpha Vantage dividend's fields (#274)
 BACKFILL = {"yahoo-finance": timedelta(days=1), "spinco-prices": timedelta(days=1),
@@ -489,12 +487,13 @@ def macro_calendar(symbol: str, horizon: str, last: str | None) -> list[Bar]:
     return calendar.bars(calendar.fetch(), series)
 
 
-# A fetcher: ``(symbol, horizon, last pull or None)`` to the series' bars (:data:`FETCHERS`).
+_sec_paced = spinoffs.paced(_sec)  # shared SEC rate limiter for Form 4 and Form 13F (#566, #909)
 Fetcher = Callable[[str, str, str | None], list[Bar]]
 FETCHERS: dict[str, Fetcher] = {
     "yahoo-finance": yahoo, "fred": fred, "sec-edgar": sec_edgar, "sec-xbrl": sec_xbrl,
-    "sec-insiders": functools.partial(insiders.fetch, get=spinoffs.paced(_sec)),  # #566
-    "kalshi": kalshi.fetch, "polymarket": polymarket.fetch,  # prediction markets (#686)
-    "macro-calendar": macro_calendar, "index-history": membership.fetch, "french-library": french,
-    "aqr-data-library": aqr.fetch, "alpha-vantage": alpha_vantage,
+    "sec-insiders": functools.partial(insiders.fetch, get=_sec_paced),
+    "sec-13f": functools.partial(sec13f.fetch, get=_sec_paced), "kalshi": kalshi.fetch,
+    "polymarket": polymarket.fetch, "macro-calendar": macro_calendar,
+    "index-history": membership.fetch, "french-library": french, "aqr-data-library": aqr.fetch,
+    "alpha-vantage": alpha_vantage,
 }  # fmt: skip
