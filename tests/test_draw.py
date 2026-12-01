@@ -241,6 +241,10 @@ def test_the_shared_ledger_file_never_comes_back():
 
     root = Path(__file__).parents[1]
     assert not (root / "registry" / "draws.jsonl").exists()
+    assert (
+        not (root / ".gitattributes").exists()
+        or "draws" not in (root / ".gitattributes").read_text()
+    )
     assert Path("registry/draws") == d.LEDGER
     for path in (root / d.LEDGER).glob("*.json"):  # each draw's file is named by its id
         assert json.loads(path.read_text())["id"] == path.stem
