@@ -93,11 +93,11 @@ def fetch(symbol: str, horizon: str, last: str | None, read: Get = get,
 
     Returns:
         The bars (:func:`bars`). No bars when the API has no views in the range, which it
-        says with a 404, as for an unknown title.
+        says with a 404, as for an unknown title. Any other failed status passes on as the
+        reader's ``urllib.error.HTTPError``.
 
     Raises:
         Throttled: The API answered 429 to this pull, or to one in the last :data:`REST`.
-        urllib.error.HTTPError: The API failed with any other status.
     """
     del horizon  # the bars are daily
     now = datetime.now(UTC)

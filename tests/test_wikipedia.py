@@ -137,3 +137,26 @@ def test_a_429_stops_every_pull_for_a_while_then_they_ask_again():
         wikipedia.fetch("BBB", "daily", None, fail, TODAY)
     wikipedia._resting["until"] = datetime.now(UTC) - timedelta(seconds=1)
     assert wikipedia.fetch("BBB", "daily", None, lambda url: {}, TODAY) == []
+
+
+def test_a_bad_title_or_tradable_flag_names_its_ticker_file(root):  # noqa: F811
+    path = root / "tickers" / "AAA.yaml"
+    text = path.read_text()
+    path.write_text(text + "wikipedia: 3\n")
+    with pytest.raises(RegistryError, match=r"AAA\.yaml: wikipedia 3 must be an article's title$"):
+        units.load(root)
+    path.write_text(text + "tradable: maybe\n")
+    with pytest.raises(RegistryError, match=r"AAA\.yaml: tradable"):
+        units.load(root)
+
+
+def test_a_slash_in_a_title_is_quoted_and_a_read_names_its_url(monkeypatch):
+    seen = []
+    wikipedia.fetch("AC/DC", "daily", None, lambda url: seen.append(url) or {}, TODAY)
+    assert seen == [f"{wikipedia.URL}/AC%2FDC/daily/2015070100/2026113000"]
+    named = []
+    monkeypatch.setattr(wikipedia.time, "sleep", lambda gap: None)
+    monkeypatch.setattr(wikipedia.urllib.request, "urlopen", lambda r, timeout: io.BytesIO(b"{}"))
+    monkeypatch.setattr(wikipedia.web, "read", lambda response, what: named.append(what) or b"{}")
+    wikipedia.get("https://wikimedia.org/y")
+    assert named == ["https://wikimedia.org/y"]

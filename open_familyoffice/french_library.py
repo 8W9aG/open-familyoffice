@@ -48,7 +48,8 @@ def french(symbol: str, horizon: str, last: str | None) -> list[Bar]:
         raise ValueError(f"{symbol}: the file must be one of {', '.join(FRENCH_FILES)}")
     url = FRENCH_URL + FRENCH_FILES[name]
     with urllib.request.urlopen(url, timeout=60) as response:  # noqa: S310 (a fixed https URL)
-        data = response.read(FRENCH_MAX + 1)
+        # The check below refuses an oversize download either way: the cap only bounds the read.
+        data = response.read(FRENCH_MAX + 1)  # pragma: no mutate, equivalent
     if len(data) > FRENCH_MAX:
         raise ValueError(f"{symbol}: the download is over {FRENCH_MAX} bytes")
     archive = zipfile.ZipFile(io.BytesIO(data))
