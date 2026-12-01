@@ -47,13 +47,14 @@ def case(rows, bench, selected, **kw):
     return v.Case(**(base | kw))
 
 
-def test_the_rule_is_version_4_with_the_maintainers_levels():
-    # StepM on alpha (#324), flat runs rejected (#882), and runs that held nothing (#861)
-    assert v.PROTOCOL_VERSION == 4
+def test_the_rule_is_version_5_with_the_maintainers_levels():
+    # StepM on alpha (#324), flat runs (#882), no-position runs (#861), named benchmarks (#961)
+    assert v.PROTOCOL_VERSION == 5
     assert (v.DSR_LEVEL, v.FWER, v.MIN_EXPOSURE) == (0.95, 0.10, 0.01)
     default = v.Case("strategies", "x", "a", "b", "c", [[0.0]], 0, 0.0, [0.0], 0.0, True)
     assert (default.uses_model, default.block, default.lags, default.seed) == (False, 5, 5, 0)
     assert (default.reps, default.pbo_blocks, default.exposure) == (1000, 16, None)
+    assert default.cash_benchmark is False
 
 
 def test_a_look_ahead_oracle_passes_every_statistic_so_only_the_oracle_check_stops_it():
@@ -121,8 +122,34 @@ def test_alphas_take_out_each_trials_share_of_the_benchmark():
     levered, same = v.alphas(rows, bench)
     assert levered == pytest.approx([0.001] * 4) and same == pytest.approx([0.0] * 4)
     assert v.alphas([[0.01, 0.03, -0.02]], [0.01, 0.01, 0.01]) == [[0.01, 0.03, -0.02]]
+    # With cash=True, beta is fixed at 1 so each period's excess is r - b (#961).
+    bills = [0.0001, 0.0002, 0.0003, 0.0004]
+    cash_rows = [[b + 0.005 for b in bills], [0.001, 0.002, 0.003, 0.004]]
+    assert v.alphas(cash_rows, bills, cash=True) == [
+        pytest.approx([0.005] * 4),
+        pytest.approx([0.0009, 0.0018, 0.0027, 0.0036]),
+    ]
     with pytest.raises(ValueError, match="trial 1 has 2 times and the benchmark 4"):
         v.alphas([bench, [0.01, 0.02]], bench)
+
+
+def test_cash_benchmark_tests_excess_over_bills_directly_in_stepm(monkeypatch):
+    """With cash_benchmark=True, StepM receives r - r_f rather than OLS-regressed alphas."""
+    bills = [0.0001 + 0.000001 * i for i in range(T)]
+    rng = random.Random(11)
+    # A strategy with positive excess over bills that also correlates positively with bills.
+    strat = [b + 0.004 + rng.gauss(0, 0.002) for b in bills]
+    seen = {}
+
+    def fake(r, b, alpha, block, lags, *, reps, seed):
+        seen["rows"] = r
+        return [0]
+
+    monkeypatch.setattr(v, "stepm", fake)
+    res = v.judge(case([strat], bills, 0, cash_benchmark=True))
+    assert res.verdict == "paper trade"
+    assert seen["rows"] == [pytest.approx([s - b for s, b in zip(strat, bills, strict=True)])]
+    assert seen["rows"] != v.alphas([strat], bills, cash=False)
 
 
 def test_holding_more_of_the_benchmark_is_not_an_edge():

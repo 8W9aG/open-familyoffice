@@ -60,6 +60,8 @@ def test_the_fingerprint_changes_with_what_decides_the_result(tmp_path):
         replace(unit, horizon="daily"),
         replace(unit, datasets=(Source("fred", "VIXCLS"),)),
         replace(unit, rule={**unit.rule, "sizing": {"weights": "equal", "side": "long"}}),
+        replace(unit, benchmark="cash"),
+        replace(unit, benchmark="SPY"),
     ]
     assert len({base, *(backtest.fingerprint(u) for u in changed)}) == len(changed) + 1
     assert backtest.fingerprint(replace(unit, description="new words")) == base

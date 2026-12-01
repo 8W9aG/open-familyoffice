@@ -1,8 +1,8 @@
 {
   "strategy": "etf-momentum",
   "fingerprint": "572664586c52937a69f0fe96fd3a1762d01a9010b2575ee912ec88e32b437fd1",
-  "context": "abe64876b60b92de8d5e41231ce78896a724000dc5c49bce500da5ab7204dbc1",
-  "run": "2026-12-01T03:33:13.819843+00:00",
+  "context": "f45b1291f7258d29189b2512a0d8c9eeecb2130cf1b175055b3003cafa1661fb",
+  "run": "2026-12-01T11:55:58.821145+00:00",
   "start": "1993-02-01T05:00:00+00:00",
   "end": "2026-11-30T05:00:00+00:00",
   "periods": 8516,
@@ -26,12 +26,12 @@
     {
       "name": "excess after costs and tax",
       "passed": false,
-      "reason": "its mean excess over the benchmark is -0.000316 a period"
+      "reason": "its mean excess over the benchmark is -0.000341 a period"
     },
     {
       "name": "position",
       "passed": true,
-      "reason": "its mean gross exposure is 97.00%, at least the least of 1%"
+      "reason": "its mean gross exposure is 97.01%, at least the least of 1%"
     },
     {
       "name": "risk-free rate",
@@ -82,28 +82,618 @@
       "name": "data quality",
       "passed": true,
       "reason": "a warning that doesn't change the verdict (#441): TLT, 6124 bars: gaps not counted, 0 runs of 5 or more equal closes, 0 suspect moves, 0 times revised"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): SPY bar 1994-02-04T05:00:00+00:00 moved -2.28% (5.4\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): SPY bar 1996-07-15T04:00:00+00:00 moved -2.95% (4.1\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): SPY bar 1997-10-27T05:00:00+00:00 moved -7.25% (6.1\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): SPY bar 1998-08-31T04:00:00+00:00 moved -7.13% (5.3\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): SPY bar 2000-01-07T05:00:00+00:00 moved +5.81% (5.0\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): SPY bar 2001-09-17T04:00:00+00:00 moved -5.22% (4.8\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): SPY bar 2007-02-27T05:00:00+00:00 moved -3.91% (8.6\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): SPY bar 2008-09-29T04:00:00+00:00 moved -7.84% (4.6\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): SPY bar 2008-10-13T04:00:00+00:00 moved +14.52% (6.1\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): SPY bar 2010-05-06T04:00:00+00:00 moved -3.32% (4.1\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): SPY bar 2010-05-10T04:00:00+00:00 moved +4.40% (4.7\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): SPY bar 2011-08-04T04:00:00+00:00 moved -4.68% (4.8\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): SPY bar 2011-08-08T04:00:00+00:00 moved -6.51% (5.8\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): SPY bar 2014-07-31T04:00:00+00:00 moved -1.97% (4.2\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): SPY bar 2015-08-21T04:00:00+00:00 moved -3.01% (4.1\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): SPY bar 2015-08-24T04:00:00+00:00 moved -4.21% (5.1\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): SPY bar 2016-06-24T04:00:00+00:00 moved -3.59% (5.7\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): SPY bar 2018-02-02T05:00:00+00:00 moved -2.18% (4.9\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): SPY bar 2018-02-05T05:00:00+00:00 moved -4.18% (7.8\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): SPY bar 2018-02-08T05:00:00+00:00 moved -3.75% (4.6\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): SPY bar 2018-10-10T04:00:00+00:00 moved -3.17% (7.5\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): SPY bar 2018-10-24T04:00:00+00:00 moved -3.03% (4.1\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): SPY bar 2019-05-13T04:00:00+00:00 moved -2.51% (4.2\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): SPY bar 2020-02-24T05:00:00+00:00 moved -3.32% (5.2\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): SPY bar 2020-02-27T05:00:00+00:00 moved -4.49% (5.2\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): SPY bar 2020-03-02T05:00:00+00:00 moved +4.33% (4.2\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): SPY bar 2020-03-09T04:00:00+00:00 moved -7.81% (5.5\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): SPY bar 2020-03-12T04:00:00+00:00 moved -9.57% (4.9\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): SPY bar 2020-03-16T04:00:00+00:00 moved -10.94% (4.2\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): SPY bar 2024-12-18T05:00:00+00:00 moved -2.98% (4.6\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): SPY bar 2025-04-03T04:00:00+00:00 moved -4.93% (4.8\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): SPY bar 2025-04-04T04:00:00+00:00 moved -5.85% (4.9\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): SPY bar 2025-04-09T04:00:00+00:00 moved +10.50% (7.5\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): SPY bar 2025-10-10T04:00:00+00:00 moved -2.70% (5.0\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): SPY bar 2026-11-05T05:00:00+00:00 moved -4.41% (6.6\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): SPY bar 2026-11-23T05:00:00+00:00 moved +4.71% (4.3\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): QQQ bar 2000-01-07T05:00:00+00:00 moved +12.37% (5.4\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): QQQ bar 2002-05-08T04:00:00+00:00 moved +10.70% (4.8\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): QQQ bar 2007-02-27T05:00:00+00:00 moved -4.11% (5.3\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): QQQ bar 2008-09-29T04:00:00+00:00 moved -7.94% (4.4\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): QQQ bar 2008-10-13T04:00:00+00:00 moved +12.16% (5.4\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): QQQ bar 2010-05-10T04:00:00+00:00 moved +5.20% (5.1\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): QQQ bar 2011-08-04T04:00:00+00:00 moved -4.65% (4.0\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): QQQ bar 2011-08-08T04:00:00+00:00 moved -6.02% (4.7\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): QQQ bar 2015-08-21T04:00:00+00:00 moved -4.37% (4.8\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): QQQ bar 2015-08-26T04:00:00+00:00 moved +5.04% (4.3\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): QQQ bar 2016-06-24T04:00:00+00:00 moved -4.12% (5.2\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): QQQ bar 2017-05-17T04:00:00+00:00 moved -2.54% (5.7\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): QQQ bar 2017-06-09T04:00:00+00:00 moved -2.50% (4.3\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): QQQ bar 2017-10-27T04:00:00+00:00 moved +2.91% (4.4\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): QQQ bar 2018-02-05T05:00:00+00:00 moved -3.94% (5.5\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): QQQ bar 2018-02-08T05:00:00+00:00 moved -4.22% (4.4\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): QQQ bar 2018-10-10T04:00:00+00:00 moved -4.40% (5.8\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): QQQ bar 2018-10-24T04:00:00+00:00 moved -4.58% (4.2\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): QQQ bar 2019-05-13T04:00:00+00:00 moved -3.47% (4.8\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): QQQ bar 2020-02-24T05:00:00+00:00 moved -3.86% (4.6\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): QQQ bar 2020-02-27T05:00:00+00:00 moved -5.01% (4.8\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): QQQ bar 2020-03-02T05:00:00+00:00 moved +5.16% (4.2\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): QQQ bar 2020-03-09T04:00:00+00:00 moved -6.95% (4.3\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): QQQ bar 2020-03-12T04:00:00+00:00 moved -9.17% (4.5\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): QQQ bar 2020-03-16T04:00:00+00:00 moved -11.98% (4.6\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): QQQ bar 2021-09-28T04:00:00+00:00 moved -2.83% (4.0\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): QQQ bar 2025-04-04T04:00:00+00:00 moved -6.21% (4.0\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): QQQ bar 2025-04-09T04:00:00+00:00 moved +12.00% (7.0\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): QQQ bar 2025-10-10T04:00:00+00:00 moved -3.47% (5.0\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): QQQ bar 2026-06-05T04:00:00+00:00 moved -4.80% (4.1\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): QQQ bar 2026-11-05T05:00:00+00:00 moved -6.49% (5.7\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): QQQ bar 2026-11-23T05:00:00+00:00 moved +7.00% (4.1\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): IWM bar 2007-02-27T05:00:00+00:00 moved -4.69% (6.3\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): IWM bar 2010-05-10T04:00:00+00:00 moved +5.62% (4.2\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): IWM bar 2011-08-04T04:00:00+00:00 moved -6.03% (4.6\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): IWM bar 2011-08-08T04:00:00+00:00 moved -8.71% (5.8\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): IWM bar 2013-04-15T04:00:00+00:00 moved -3.77% (4.8\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): IWM bar 2015-08-24T04:00:00+00:00 moved -3.90% (4.5\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): IWM bar 2016-06-24T04:00:00+00:00 moved -3.80% (4.1\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): IWM bar 2018-02-05T05:00:00+00:00 moved -3.84% (5.2\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): IWM bar 2018-10-10T04:00:00+00:00 moved -2.87% (4.3\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): IWM bar 2018-10-24T04:00:00+00:00 moved -3.77% (4.3\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): IWM bar 2020-02-24T05:00:00+00:00 moved -3.01% (4.1\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): IWM bar 2020-02-25T05:00:00+00:00 moved -3.55% (4.5\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): IWM bar 2020-03-09T04:00:00+00:00 moved -9.72% (7.6\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): IWM bar 2020-03-12T04:00:00+00:00 moved -11.05% (5.6\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): IWM bar 2020-03-16T04:00:00+00:00 moved -13.27% (5.1\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): IWM bar 2023-11-14T05:00:00+00:00 moved +5.49% (4.8\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): IWM bar 2024-11-06T05:00:00+00:00 moved +5.79% (4.9\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): IWM bar 2025-04-03T04:00:00+00:00 moved -6.42% (5.3\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): IWM bar 2025-04-09T04:00:00+00:00 moved +8.50% (5.4\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): IWM bar 2026-11-05T05:00:00+00:00 moved -4.59% (5.4\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): EEM bar 2007-02-27T05:00:00+00:00 moved -8.13% (7.0\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): EEM bar 2008-09-19T04:00:00+00:00 moved +12.45% (4.7\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): EEM bar 2008-10-13T04:00:00+00:00 moved +22.77% (5.4\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): EEM bar 2010-05-10T04:00:00+00:00 moved +7.20% (4.8\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): EEM bar 2011-08-04T04:00:00+00:00 moved -5.72% (4.5\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): EEM bar 2011-08-08T04:00:00+00:00 moved -8.34% (5.8\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): EEM bar 2013-06-20T04:00:00+00:00 moved -4.48% (4.0\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): EEM bar 2016-06-24T04:00:00+00:00 moved -6.07% (5.1\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): EEM bar 2020-03-09T04:00:00+00:00 moved -6.83% (5.1\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): EEM bar 2020-03-12T04:00:00+00:00 moved -10.01% (5.5\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): EEM bar 2020-03-16T04:00:00+00:00 moved -12.48% (5.2\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): EEM bar 2022-03-16T04:00:00+00:00 moved +8.05% (5.8\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): EEM bar 2025-04-04T04:00:00+00:00 moved -5.56% (5.1\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): EEM bar 2025-04-09T04:00:00+00:00 moved +6.93% (5.0\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): EEM bar 2025-10-10T04:00:00+00:00 moved -3.69% (5.4\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): EEM bar 2026-03-03T05:00:00+00:00 moved -5.01% (4.8\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): EEM bar 2026-11-05T05:00:00+00:00 moved -5.79% (4.4\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): EEM bar 2026-11-23T05:00:00+00:00 moved +7.41% (4.4\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): TLT bar 2007-06-07T04:00:00+00:00 moved -1.79% (4.8\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): TLT bar 2008-09-15T04:00:00+00:00 moved +3.24% (4.7\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): TLT bar 2008-11-20T05:00:00+00:00 moved +5.17% (4.2\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): TLT bar 2010-05-06T04:00:00+00:00 moved +3.09% (4.2\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): TLT bar 2011-08-11T04:00:00+00:00 moved -5.04% (4.1\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): TLT bar 2016-06-24T04:00:00+00:00 moved +2.68% (4.0\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): TLT bar 2016-11-09T05:00:00+00:00 moved -4.24% (6.6\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): TLT bar 2020-03-06T05:00:00+00:00 moved +5.20% (5.9\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): TLT bar 2020-03-10T04:00:00+00:00 moved -5.13% (4.5\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): TLT bar 2020-03-16T04:00:00+00:00 moved +6.48% (4.5\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): TLT bar 2020-03-17T04:00:00+00:00 moved -6.67% (4.1\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): TLT bar 2021-02-26T05:00:00+00:00 moved +3.31% (4.6\u03c3, over 4\u03c3)"
     }
   ],
   "strategy, net": {
-    "total": 12.648041751748151,
-    "a year": 0.08032892725607432,
-    "volatility": 0.19153982354248322,
-    "sharpe": 0.49928889872124776,
-    "max drawdown": -0.603972669439413
+    "total": 12.655006031281303,
+    "a year": 0.08034522028487956,
+    "volatility": 0.19155560415441789,
+    "sharpe": 0.49934226392449377,
+    "max drawdown": -0.6039480568756845
   },
   "buy and hold": {
-    "total": 20.316119721977493,
-    "a year": 0.09466316890788762,
-    "volatility": 0.1658117530405706,
-    "sharpe": 0.6285367921164449,
-    "max drawdown": -0.4959908855712637
+    "total": 26.856537712619165,
+    "a year": 0.10335757201156626,
+    "volatility": 0.1854645618556865,
+    "sharpe": 0.6232227627853044,
+    "max drawdown": -0.5539411713691822
   },
   "metrics": {
-    "costs": 0.5171332106311486,
-    "turnover": 0.013007962018554857,
-    "mean gross exposure": 0.9699725462952432,
-    "dsr": 0.9981225281436572,
-    "sharpe": 0.03146551511857497,
-    "sharpe, excess": 0.02771113115503292
+    "costs": 0.5172526828444233,
+    "turnover": 0.0130075604936349,
+    "mean gross exposure": 0.970056364490371,
+    "dsr": 0.9981243956367049,
+    "sharpe": 0.03146887822881805,
+    "sharpe, excess": 0.027714804736369683
   }
 }
