@@ -13,22 +13,31 @@ them blank, and a later one fills them, so a strategy sees only what was filed b
 
 from __future__ import annotations
 
+import gzip
 import html
 import json
 import re
 import time
 import urllib.error
+import urllib.parse
 from collections.abc import Callable
-from datetime import UTC, date, datetime
+from datetime import UTC, date, datetime, timedelta
 from typing import Any
 
 from open_familyoffice.store import Bar
 
 SYMBOL = "spin-offs"  # the series of ``sec-edgar`` that this module reads
 GAP = 0.12  # seconds between requests, under the SEC's limit of 10 a second
-INDEX_URL = "https://www.sec.gov/Archives/edgar/full-index/{year}/QTR{quarter}/form.idx"
+EFTS_URL = "https://efts.sec.gov/LATEST/search-index"  # full-text Form 10 discovery (#996)
+EFTS_QUERIES = ('"spin-off" "distribution"', '"spinoff" "distribution"')
+EFTS_CAP = 10_000  # EFTS pagination cap; wider windows split recursively
+INDEX_URL = "https://www.sec.gov/Archives/edgar/full-index/{year}/QTR{quarter}/form.gz"
 SUBMISSIONS_URL = "https://data.sec.gov/submissions/{name}"  # a filer's filings, in pages
 FILING_URL = "https://www.sec.gov/Archives/edgar/data/{cik}/{folder}/{name}"
+MAX_DOC_BYTES = 3 * 1024 * 1024  # cap Form 10 reads to summary prefix (#996)
+UUENCODE = b"\nbegin 644 "  # start of uuencoded binary attachments in SGML .txt submissions
+TAG = re.compile(r"<[^<>]{1,500}>")  # bounded tag regex: linear time on unclosed '<'
+SPACE = re.compile(r"\s+")
 FORMS = ("10-12B", "10-12G")  # a Form 10's types; an amendment adds "/A"
 FIRST = date(1993, 1, 1)  # the first quarter of EDGAR's index
 SPINCO = "spinco"  # the field of the spinco's CIK
@@ -150,17 +159,107 @@ def filings(pages: list[dict[str, Any]]) -> list[tuple[str, str, str, str]]:
     return sorted(found)
 
 
-def text(raw: bytes) -> str:
+def _efts_window(get: Get, query: str, start: date, end: date) -> set[int]:
+    """Query one EFTS search string across ``[start, end]``, splitting if capped (#996).
+
+    Args:
+        get: Reads one URL.
+        query: EFTS search query string.
+        start: Inclusive start date.
+        end: Inclusive end date.
+
+    Returns:
+        Candidate CIK integers from matching Form 10 filings.
+    """
+    ciks: set[int] = set()
+    offset = 0
+    while True:
+        params = urllib.parse.urlencode(
+            {
+                "q": query,
+                "forms": ",".join(FORMS),
+                "dateRange": "custom",
+                "startdt": start.isoformat(),
+                "enddt": end.isoformat(),
+                "from": offset,
+            }
+        )
+        payload = json.loads(get(f"{EFTS_URL}?{params}"))
+        hits_block = payload["hits"]
+        total = int(hits_block["total"]["value"])
+        if total > EFTS_CAP and start < end:
+            # Split capped ranges in half so pagination stays under EFTS's 10,000-hit limit.
+            mid = date.fromordinal((start.toordinal() + end.toordinal()) // 2)
+            return _efts_window(get, query, start, mid) | _efts_window(
+                get, query, mid + timedelta(days=1), end
+            )
+        hits = hits_block["hits"]
+        for hit in hits:
+            for cik in hit["_source"]["ciks"]:
+                ciks.add(int(cik))
+        offset += len(hits)
+        if not hits or offset >= total:
+            return ciks
+
+
+def efts_filers(get: Get, start: date, end: date) -> set[int]:
+    """Discover candidate spin-off CIKs in ``[start, end]`` using SEC EFTS (#996).
+
+    Args:
+        get: Reads one URL of the SEC's.
+        start: Inclusive start date.
+        end: Inclusive end date.
+
+    Returns:
+        Candidate CIK integers from EFTS matches across :data:`EFTS_QUERIES`.
+    """
+    ciks: set[int] = set()
+    for query in EFTS_QUERIES:
+        ciks |= _efts_window(get, query, start, end)
+    return ciks
+
+
+def index_filers(get: Get, start: date, end: date) -> set[int]:
+    """Read Form 10 CIKs from EDGAR's gzipped quarterly ``form.gz`` index (#996).
+
+    Args:
+        get: Reads one URL of the SEC's.
+        start: First day to cover.
+        end: Last day to cover.
+
+    Returns:
+        Candidate CIK integers across every quarter from ``start`` to ``end``.
+    """
+    ciks: set[int] = set()
+    for year, quarter in quarters(start, end):
+        raw = get(INDEX_URL.format(year=year, quarter=quarter))
+        body = gzip.decompress(raw) if raw[:2] == b"\x1f\x8b" else raw
+        # A codec's name ignores case.
+        ciks |= filers(body.decode("latin-1"))  # pragma: no mutate, equivalent
+    return ciks
+
+
+def text(raw: bytes, max_bytes: int | None = None) -> str:
     """A filing's words, with no markup and with each run of spaces made one.
+
+    Truncates before embedded uuencoded binary blocks and uses a bounded tag regex so
+    parsing stays linear-time even on full SGML submissions (#996).
 
     Args:
         raw: An HTML or a plain-text document.
+        max_bytes: Optional byte cap applied before decoding.
 
     Returns:
         The text.
     """
-    words = html.unescape(re.sub(r"<[^>]+>", " ", raw.decode("utf-8", "replace")))
-    return re.sub(r"\s+", " ", words)
+    if max_bytes is not None:
+        raw = raw[:max_bytes]
+    cut = raw.find(UUENCODE)
+    if cut != -1:
+        raw = raw[:cut]
+    decoded = raw.decode("utf-8", "replace")  # pragma: no mutate, equivalent: a codec's case
+    words = html.unescape(TAG.sub(" ", decoded))
+    return SPACE.sub(" ", words)
 
 
 def _number(words: str) -> float | None:
@@ -255,7 +354,7 @@ def document(cik: int, accession: str, get: Get) -> str:
     listing = json.loads(get(FILING_URL.format(cik=cik, folder=folder, name="index.json")))
     names = [item["name"] for item in listing["directory"]["item"]]
     exhibit = next((n for n in names if EXHIBIT.search(n)), f"{accession}.txt")
-    return text(get(FILING_URL.format(cik=cik, folder=folder, name=exhibit)))
+    return text(get(FILING_URL.format(cik=cik, folder=folder, name=exhibit)), MAX_DOC_BYTES)
 
 
 def spinco(cik: int, get: Get) -> list[tuple[str, str, dict[str, float]]]:
@@ -292,11 +391,10 @@ def bars(get: Get, start: date, end: date) -> list[Bar]:
         One bar for each filing, in time order. Two filings with the same acceptance time are
         a microsecond apart, so neither overwrites the other.
     """
-    ciks: set[int] = set()
-    for year, quarter in quarters(start, end):
-        raw = get(INDEX_URL.format(year=year, quarter=quarter))
-        # A codec's name ignores case.
-        ciks |= filers(raw.decode("latin-1"))  # pragma: no mutate, equivalent
+    try:
+        ciks = efts_filers(get, start, end)
+    except (urllib.error.HTTPError, urllib.error.URLError, ValueError, KeyError):
+        ciks = index_filers(get, start, end)
     events: dict[datetime, dict[str, float]] = {}
     for cik in sorted(ciks):
         try:
