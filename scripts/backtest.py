@@ -25,7 +25,6 @@ Usage::
 from __future__ import annotations
 
 import argparse
-import json
 import math
 import statistics
 from collections.abc import Mapping, Sequence
@@ -38,7 +37,10 @@ from open_familyoffice.backtests import (
     BENCHMARK,
     KEPT,
     NET,
+    SERIES,
+    compact,
     context_fingerprint,
+    dumps,
     fingerprint,
     rows,
 )
@@ -118,7 +120,8 @@ def record(
         registry: Optional registry; when given, also stamps :func:`context_fingerprint` (#988).
 
     Returns:
-        The record, for ``backtests/<strategy>.json``. It holds no price or other raw data.
+        The record, for ``backtests/<strategy>.json``. It holds no price or other raw data,
+        only results derived from them.
     """
     series = result["series"]
     start, end = datetime.fromisoformat(series[0][0]), datetime.fromisoformat(series[-1][0])
@@ -136,6 +139,7 @@ def record(
         NET: summary([float(r[1]) for r in series], years),
         BENCHMARK: summary([float(r[2]) for r in series], years),
         "metrics": {k: result["metrics"][k]["value"] for k in KEPT if k in result["metrics"]},
+        SERIES: compact(series),  # the page's charts are drawn from it (#878)
     }
     return kept
 
@@ -209,7 +213,7 @@ def main() -> None:  # pragma: no cover (it pulls from the network and runs the 
         print(f"{name}: {value:.4g}")
     BACKTESTS.mkdir(exist_ok=True)
     path = BACKTESTS / f"{args.strategy}.json"
-    path.write_text(json.dumps(kept, indent=2) + "\n")
+    path.write_text(dumps(kept))
     print(f"recorded in {path.relative_to(ROOT)}: commit it with the strategy")
 
 

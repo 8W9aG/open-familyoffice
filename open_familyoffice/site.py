@@ -27,6 +27,7 @@ from open_familyoffice.graph import FDR, Edge
 from open_familyoffice.graphs import MACRO, NAME, Graph, graph
 from open_familyoffice.store import Store
 from open_familyoffice.tearsheet import backtest, paper
+from open_familyoffice.tearsheet import recorded as from_repo
 from open_familyoffice.units import KINDS, REGISTRY, load
 
 STORE_ENV = "OPENFAMILYOFFICE_STORE"  # the store folder whose records the tearsheets show
@@ -210,12 +211,13 @@ def _tearsheet(
         else recorded.load_portfolio(unit, registry, folder / recorded.PORTFOLIO_BACKTESTS.name)
     )
     if store is None:
-        return {"record": None, "backtest": None, "paper": None, "read_at": None,
+        return {"record": None, "backtest": from_repo(kept), "paper": None, "read_at": None,
                 "recorded": kept, "failure": None}  # fmt: skip
     s = Store(store)
     records = s.evaluations(kind, unit.id)
     record = records[-1] if records else None
-    return {"record": record, "backtest": backtest(record), "read_at": _read_at(store),
+    return {"record": record, "backtest": backtest(record) or from_repo(kept),
+            "read_at": _read_at(store),
             "paper": paper(s.ledger(kind, unit.id), VENUES[PAPER_VENUE]),
             "recorded": kept, "failure": _failure(kind, unit, store, record)}  # fmt: skip
 

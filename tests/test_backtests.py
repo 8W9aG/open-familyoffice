@@ -86,7 +86,7 @@ def test_the_fingerprint_changes_with_what_decides_the_result(tmp_path):
     assert len({no_module, with_module, backtest.fingerprint(coded, tmp_path)}) == 3
 
 
-def test_a_record_keeps_the_verdict_the_metrics_and_no_series():
+def test_a_record_keeps_the_verdict_the_metrics_and_its_return_series():
     unit = REGISTRY.strategies["spy-intraday-momentum"]
     rows = [["2024-01-01T00:00:00+00:00", 0.1, 0.0], ["2025-01-01T00:00:00+00:00", -0.1, 0.2]]
     checks = [{"name": "look-ahead oracle", "passed": True, "reason": "caught"}]
@@ -101,7 +101,8 @@ def test_a_record_keeps_the_verdict_the_metrics_and_no_series():
     assert kept["strategy, net"]["total"] == pytest.approx(-0.01)
     assert kept["buy and hold"]["total"] == pytest.approx(0.2)
     assert kept["metrics"] == {"costs": 0.01}  # only the kept metrics
-    assert "series" not in kept
+    # The returns, rounded, for the page's charts: derived results, never a price (#878).
+    assert kept["series"] == [[t, round(r, 7), round(b, 7)] for t, r, b in rows]
     with_ctx = backtest.record(unit, result, when, REGISTRY)
     assert with_ctx["context"] == backtest.context_fingerprint(REGISTRY, unit)
 
