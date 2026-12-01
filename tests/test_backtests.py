@@ -34,6 +34,10 @@ def test_every_strategy_has_a_backtest_of_its_current_rule(strategy):
     assert kept["fingerprint"] == backtest.fingerprint(unit), (
         f"{strategy} changed since its backtest: run `{run}` again and commit {path.name}"
     )
+    assert kept.get("context") == backtest.context_fingerprint(REGISTRY, unit), (
+        f"{strategy}'s protocol or ticker spreads/contracts changed since its backtest: "
+        f"run `{run}` again and commit {path.name}"
+    )
     assert kept["strategy"] == strategy
     assert kept["verdict"] in VERDICTS
     assert kept["periods"] > 0 and kept["checks"]
@@ -83,3 +87,65 @@ def test_a_record_keeps_the_verdict_the_metrics_and_no_series():
     assert kept["buy and hold"]["total"] == pytest.approx(0.2)
     assert kept["metrics"] == {"costs": 0.01}  # only the kept metrics
     assert "series" not in kept
+    with_ctx = backtest.record(unit, result, when, REGISTRY)
+    assert with_ctx["context"] == backtest.context_fingerprint(REGISTRY, unit)
+
+
+def test_context_fingerprint_tracks_protocol_spreads_and_contracts(monkeypatch, tmp_path):
+    from datetime import date
+
+    from open_familyoffice import backtests
+
+    spy_unit = REGISTRY.strategies["spy-intraday-momentum"]
+    tsm_unit = REGISTRY.strategies["time-series-momentum"]
+    base = backtests.context_fingerprint(REGISTRY, spy_unit)
+    assert base == backtests.context_fingerprint(REGISTRY, spy_unit)
+
+    # Protocol version bump changes the context hash.
+    monkeypatch.setattr(backtests, "PROTOCOL_VERSION", 999)
+    assert backtests.context_fingerprint(REGISTRY, spy_unit) != base
+    monkeypatch.undo()
+
+    # Spread bps or since change flips the hash; ticker name / checked date does not.
+    spy = REGISTRY.tickers["SPY"]
+    assert spy.spread is not None
+    same_name = replace(REGISTRY, tickers={**REGISTRY.tickers, "SPY": replace(spy, name="Other")})
+    assert backtests.context_fingerprint(same_name, spy_unit) == base
+    for bad in (
+        None,
+        replace(spy.spread, bps=spy.spread.bps + 1),
+        replace(spy.spread, since=date(2005, 1, 1)),
+    ):
+        reg = replace(REGISTRY, tickers={**REGISTRY.tickers, "SPY": replace(spy, spread=bad)})
+        assert backtests.context_fingerprint(reg, spy_unit) != base
+
+    # Futures contract multiplier, months, trigger, and adjustment each flip the hash.
+    base_tsm = backtests.context_fingerprint(REGISTRY, tsm_unit)
+    fut_id = next(t for t in tsm_unit.tickers if REGISTRY.tickers[t].contract is not None)
+    fut = REGISTRY.tickers[fut_id]
+    assert fut.contract is not None
+    for bad_contract in (
+        None,
+        replace(fut.contract, multiplier=fut.contract.multiplier * 2),
+        replace(fut.contract, months=("H",)),
+        replace(fut.contract, trigger="volume"),
+        replace(fut.contract, adjustment="ratio"),
+    ):
+        reg = replace(
+            REGISTRY, tickers={**REGISTRY.tickers, fut_id: replace(fut, contract=bad_contract)}
+        )
+        assert backtests.context_fingerprint(reg, tsm_unit) != base_tsm
+
+    # backtests.load checks context only when registry is supplied.
+    rec = {
+        "strategy": spy_unit.id,
+        "fingerprint": backtests.fingerprint(spy_unit),
+        "context": "stale",
+        "run": "2026-11-30T00:00:00+00:00",
+    }
+    (tmp_path / f"{spy_unit.id}.json").write_text(json.dumps(rec))
+    assert backtests.load(spy_unit, tmp_path).current is True
+    assert backtests.load(spy_unit, tmp_path, REGISTRY).current is False
+    rec["context"] = base
+    (tmp_path / f"{spy_unit.id}.json").write_text(json.dumps(rec))
+    assert backtests.load(spy_unit, tmp_path, REGISTRY).current is True

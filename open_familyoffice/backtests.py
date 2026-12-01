@@ -16,6 +16,7 @@ from pathlib import Path
 from typing import Any
 
 from open_familyoffice.units import REGISTRY
+from open_familyoffice.verdict import PROTOCOL_VERSION
 
 BACKTESTS = REGISTRY.parent / "backtests"  # each strategy's recorded backtest, <id>.json
 STRATEGIES = Path(__file__).parent / "strategies"  # code of a strategy with no rule
@@ -50,6 +51,43 @@ def fingerprint(unit: Any, code: Path = STRATEGIES) -> str:
     if unit.rule is None:
         module = code / f"{unit.id.replace('-', '_')}.py"
         what["code"] = module.read_text() if module.exists() else None
+    text = json.dumps(what, sort_keys=True, separators=(",", ":"))
+    return hashlib.sha256(text.encode()).hexdigest()
+
+
+def context_fingerprint(registry: Any, unit: Any) -> str:
+    """The SHA-256 of the evaluation context: protocol and tickers' cost metadata (#988).
+
+    Kept apart from :func:`fingerprint`. Changing a spread, contract or
+    :data:`verdict.PROTOCOL_VERSION` flags stale ``backtests/*.json`` files without making
+    ``autoeval.py`` log duplicate trials.
+
+    Args:
+        registry: The registry (``units.Registry``).
+        unit: The strategy (``units.Strategy``).
+
+    Returns:
+        The hash of :data:`verdict.PROTOCOL_VERSION` and each ticker's spread and contract.
+    """
+    tickers: dict[str, dict[str, Any]] = {}
+    # Only cost and roll metadata affect a backtest; display fields like name do not.
+    for name in unit.tickers:
+        ticker = registry.tickers[name]
+        spread, contract = ticker.spread, ticker.contract
+        tickers[name] = {
+            "spread": None
+            if spread is None
+            else {"bps": spread.bps, "since": spread.since.isoformat()},
+            "contract": None
+            if contract is None
+            else {
+                "multiplier": contract.multiplier,
+                "months": list(contract.months),
+                "trigger": contract.trigger,
+                "adjustment": contract.adjustment,
+            },
+        }
+    what = {"protocol": PROTOCOL_VERSION, "tickers": tickers}
     text = json.dumps(what, sort_keys=True, separators=(",", ":"))
     return hashlib.sha256(text.encode()).hexdigest()
 
@@ -97,12 +135,13 @@ class Recorded:
         return [(name, f"{kept[name]:.4g}") for name in KEPT if name in kept]
 
 
-def load(unit: Any, folder: Path = BACKTESTS) -> Recorded | None:
+def load(unit: Any, folder: Path = BACKTESTS, registry: Any = None) -> Recorded | None:
     """A strategy's recorded backtest, or None when it has none.
 
     Args:
         unit: The strategy (``units.Strategy``).
         folder: The folder of the records.
+        registry: Optional registry to also check :func:`context_fingerprint` (#988).
 
     Returns:
         The record, with whether it is current, or None when the folder has no file for it.
@@ -111,4 +150,7 @@ def load(unit: Any, folder: Path = BACKTESTS) -> Recorded | None:
     if not path.is_file():
         return None
     record = json.loads(path.read_text(encoding="utf-8"))
-    return Recorded(record, record.get("fingerprint") == fingerprint(unit))
+    same = record.get("fingerprint") == fingerprint(unit)
+    if registry is not None:
+        same = same and record.get("context") == context_fingerprint(registry, unit)
+    return Recorded(record, same)
