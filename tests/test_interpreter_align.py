@@ -273,26 +273,29 @@ def test_releases_works_out_each_series_once():
     assert of(list(lines), "macro-calendar") == {DAY0.timestamp(): DAY0.timestamp() + 9 * 86400}
 
 
-def _setup(tmp_path, horizon="daily"):
+def _setup(tmp_path, horizon="daily", dataset="fred"):
     prices = Dataset("prices", "P", "D", "p", "https://example.org/", "free", ("daily",),
                      "free", "derived")  # fmt: skip
-    fred = Dataset("fred", "F", "D", "p", "https://example.org/", "free", ("daily",), "free",
+    fred = Dataset(dataset, "F", "D", "p", "https://example.org/", "free", ("daily",), "free",
                    "raw")  # fmt: skip
     tickers = {"A": Ticker("A", "A", "equities", "X", True, "USD", (Source("prices", "A"),))}
+    src = Source(dataset, "CPI")
+    series = {"series": {"dataset": dataset, "symbol": "CPI"}}
     rule = {"score": PRICE, "when": {"gt": {
-        "a": {"mean": {"of": {"ratio": {"a": PRICE, "b": SERIES}}, "window": "three"}},
+        "a": {"mean": {"of": {"ratio": {"a": PRICE, "b": series}}, "window": "three"}},
         "b": {"value": {"name": "zero"}}}},
         "sizing": {"weights": "equal", "side": "long"}}  # fmt: skip
     params = {"three": 3, "zero": 0}
-    s = Strategy("aligned", "A", "D", horizon, "live", ("A",), (CPI,), parameters=params,
+    s = Strategy("aligned", "A", "D", horizon, "live", ("A",), (src,), parameters=params,
                  rule=spec.check(rule, params))  # fmt: skip
-    reg = Registry({"prices": prices, "fred": fred}, tickers, {"aligned": s}, {})
+    reg = Registry({"prices": prices, dataset: fred}, tickers, {"aligned": s}, {})
     store = Store(tmp_path)
     px = [Bar(stamp(i).isoformat(), {"Close": 100.0 + i}) for i in range(60)]
     store.record(Source("prices", "A"), px, DAY0 - timedelta(days=1), bar_horizon(horizon))
     jan, first = datetime(2024, 1, 1, tzinfo=UTC), datetime(2024, 2, 15, tzinfo=UTC)
     cpi = [Bar(jan.isoformat(), {"value": 2.0, KNOWN: first.timestamp()})]
-    store.record(CPI, cpi, first, bar_horizon(horizon))
+    if dataset == "fred":
+        store.record(src, cpi, first, bar_horizon(horizon))
     return reg, s, store
 
 
@@ -378,3 +381,22 @@ def test_a_newest_bar_stamped_after_now_reads_at_its_own_time():
     late = {**MONTHS, march: (80.0, stamp(DAYS - 1) - timedelta(minutes=30))}
     c = ctx(Reader(late), now=stamp(DAYS - 1) - timedelta(hours=1))
     assert c.aligned(SERIES["series"])[-1] == 80.0
+
+
+@pytest.mark.parametrize("dataset", ["yahoo-finance", "macro-calendar"])
+def test_the_tick_counts_a_dataset_s_back_fill_delay(tmp_path, dataset):
+    # With its back-fill delay (a day, or 0), January's value was public in January, though
+    # the tick saw it only after now. Without the delay, no bar would have a value.
+    reg, s, store = _setup(tmp_path, dataset=dataset)
+    seen = stamp(59) + timedelta(hours=1)
+    jan = datetime(2024, 1, 1, tzinfo=UTC).isoformat()
+    store.record(Source(dataset, "CPI"), [Bar(jan, {"value": 2.0})], seen)
+    assert tick.act_strategy(reg, store, s, stamp(59), lambda _: None) == "acted"
+    assert store.ledger("strategies", s.id)[-1]["targets"] == {"A": 1.0}
+
+
+def test_the_newest_bar_reads_at_now_not_after_it():
+    march = datetime(2024, 3, 1, tzinfo=UTC)
+    late = {**MONTHS, march: (80.0, stamp(DAYS - 1) + timedelta(hours=6))}
+    c = ctx(Reader(late), now=stamp(DAYS - 1) + timedelta(hours=1))
+    assert c.aligned(SERIES["series"])[-1] == 40.0  # March is public only after now

@@ -128,7 +128,7 @@ def _sample_series(node: Node, ctx: Context, offsets: Sequence[int]) -> np.ndarr
         return np.array([xs[n - 1 - o] for o in offsets], dtype=float)
     # A series-only node on the ticker's bars changes clock, which value() does (#1074).
     if ctx.on_bars and clock_of(node, ctx.clocks) == OWN:
-        return np.array([value(node, ctx, o) for o in offsets], dtype=float)
+        return np.array([value(node, ctx, o) for o in offsets])
     if op == "return":
         w = int(ctx.number(args["window"]))
         den = _sample_series(args["of"], ctx, [o + w for o in offsets])
@@ -141,7 +141,7 @@ def _sample_series(node: Node, ctx: Context, offsets: Sequence[int]) -> np.ndarr
             args["b"], ctx, offsets
         )
         return diff
-    return np.array([value(node, ctx, o) for o in offsets], dtype=float)
+    return np.array([value(node, ctx, o) for o in offsets])
 
 
 def _forecast(args: Mapping[str, Any], ctx: Context, back: int) -> float:

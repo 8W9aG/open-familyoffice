@@ -281,7 +281,7 @@ class Context:
             return out
 
         raw = _extend_track(self.history, key, self._series_bars(dataset, symbol), extract)
-        got = np.maximum.accumulate(np.asarray(raw, dtype=float))
+        got = np.maximum.accumulate(np.asarray(raw))
         self.arrays[key] = got
         return got
 
