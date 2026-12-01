@@ -12,3 +12,5 @@ sources:
     symbol: "875045"
   - dataset: index-history
     symbol: "BIIB"
+  - dataset: sec-insiders
+    symbol: "875045"

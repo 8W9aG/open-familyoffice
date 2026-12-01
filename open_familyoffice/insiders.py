@@ -19,6 +19,11 @@ Its fields are sums over the day's filings:
   that role.
 - :data:`PLANNED`: the filings that say the trades were under a Rule 10b5-1 plan. Filings
   give this from 2023 only.
+
+A strategy rule reads these fields with ``insider`` (#908) to measure net open-market
+purchases over a window, following Lakonishok and Lee (2001, #910). Cohen, Malloy and
+Pomorski (2012, #911) separate routine from opportunistic trades using each insider's
+history, which these daily company sums do not keep.
 """
 
 from __future__ import annotations
@@ -59,6 +64,11 @@ Days = dict[int, dict[str, dict[str, float]]]  # issuer CIK -> filing date -> fi
 
 # Each quarter read in this process: None marks a 404 (not published yet, #907).
 _read: dict[Quarter, Days | None] = {}
+
+
+def clear() -> None:
+    """Drop cached quarterly zips and 404 markers so the next tick fetches afresh (#908)."""
+    _read.clear()
 
 
 def _rows(archive: zipfile.ZipFile, name: str) -> Iterator[dict[str, str]]:

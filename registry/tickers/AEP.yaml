@@ -12,3 +12,5 @@ sources:
     symbol: "4904"
   - dataset: index-history
     symbol: "AEP"
+  - dataset: sec-insiders
+    symbol: "4904"

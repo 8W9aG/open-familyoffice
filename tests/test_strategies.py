@@ -87,3 +87,48 @@ def test_each_strategy_reads_its_series_at_its_own_bars_and_one_run_cant_mix_the
         strategies.records(registry, store, [daily, hourly])
     assert [bar_horizon(h) for h in ("hourly", "daily", "weekly", "monthly", "quarterly")] == [
         "hourly", "daily", "daily", "daily", "daily"]  # fmt: skip
+
+
+def test_strategies_filed_and_records_read_sec_insiders_as_daily(tmp_path):
+    from dataclasses import replace
+
+    from open_familyoffice.store import Bar, Store
+    from open_familyoffice.units import Dataset, Registry, Strategy, Ticker
+
+    px_a, px_b = Source("prices", "AAA"), Source("prices", "BBB")
+    ins = Source("sec-insiders", "320193")
+    reg = Registry(
+        datasets={
+            "prices": Dataset(
+                "prices", "P", "d", "p", "u", "free", ("daily", "hourly"), "biased", "raw"
+            ),
+            "sec-insiders": Dataset(
+                "sec-insiders", "I", "d", "p", "u", "free", ("daily",), "free", "raw"
+            ),
+        },
+        tickers={
+            "AAA": Ticker("AAA", "A", "equities", "NYSE", True, "USD", (px_a, ins)),
+            "BBB": Ticker("BBB", "B", "equities", "NYSE", True, "USD", (px_b,)),
+        },
+        strategies={},
+        portfolios={},
+    )
+    rule = {
+        "score": {"sum": {"of": {"insider": {"field": "buys"}}, "window": "w"}},
+        "sizing": {"weights": "equal", "side": "long"},
+    }
+    daily = Strategy("d", "D", "d", "prelive", "daily", ("AAA", "BBB"), (), {"w": 1}, rule=rule)
+    hourly = replace(daily, id="h", horizon="hourly", tickers=("BBB",))
+    hourly_a = replace(daily, id="ha", horizon="hourly", tickers=("AAA",))
+    assert strategies.filed(reg, daily) == [ins]
+    assert strategies.filed(reg, replace(daily, rule=None)) == []
+
+    store = Store(tmp_path)
+    store.record(ins, [Bar("2026-01-02T00:00:00+00:00", {"buys": 10.0})], datetime.now(UTC))
+    # Hourly and daily strategies can share sec-insiders because it is always daily (#908).
+    found = strategies.records(reg, store, [hourly_a])
+    assert [r["values"] for r in found[ins]] == [{"buys": 10.0}]
+    assert (
+        strategies.records(reg, store, [replace(daily, tickers=("AAA",)), hourly])[ins]
+        == (found[ins])
+    )

@@ -12,3 +12,5 @@ sources:
     symbol: "1141391"
   - dataset: index-history
     symbol: "MA"
+  - dataset: sec-insiders
+    symbol: "1141391"

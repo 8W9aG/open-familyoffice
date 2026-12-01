@@ -12,3 +12,5 @@ sources:
     symbol: "1283699"
   - dataset: index-history
     symbol: "TMUS"
+  - dataset: sec-insiders
+    symbol: "1283699"

@@ -12,3 +12,5 @@ sources:
     symbol: "702165"
   - dataset: index-history
     symbol: "NSC"
+  - dataset: sec-insiders
+    symbol: "702165"

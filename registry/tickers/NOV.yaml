@@ -12,3 +12,5 @@ sources:
     symbol: "1021860"
   - dataset: index-history
     symbol: "NOV"
+  - dataset: sec-insiders
+    symbol: "1021860"

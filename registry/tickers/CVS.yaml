@@ -12,3 +12,5 @@ sources:
     symbol: "64803"
   - dataset: index-history
     symbol: "CVS"
+  - dataset: sec-insiders
+    symbol: "64803"

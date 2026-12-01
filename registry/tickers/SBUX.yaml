@@ -12,3 +12,5 @@ sources:
     symbol: "829224"
   - dataset: index-history
     symbol: "SBUX"
+  - dataset: sec-insiders
+    symbol: "829224"

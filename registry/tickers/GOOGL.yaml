@@ -12,3 +12,5 @@ sources:
     symbol: "1652044"
   - dataset: index-history
     symbol: "GOOGL"
+  - dataset: sec-insiders
+    symbol: "1652044"

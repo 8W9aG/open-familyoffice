@@ -12,3 +12,5 @@ sources:
     symbol: "909832"
   - dataset: index-history
     symbol: "COST"
+  - dataset: sec-insiders
+    symbol: "909832"

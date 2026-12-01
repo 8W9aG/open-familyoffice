@@ -12,3 +12,5 @@ sources:
     symbol: "882095"
   - dataset: index-history
     symbol: "GILD"
+  - dataset: sec-insiders
+    symbol: "882095"

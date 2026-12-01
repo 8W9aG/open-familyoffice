@@ -12,3 +12,5 @@ sources:
     symbol: "936468"
   - dataset: index-history
     symbol: "LMT"
+  - dataset: sec-insiders
+    symbol: "936468"

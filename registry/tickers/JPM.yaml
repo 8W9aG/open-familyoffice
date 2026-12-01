@@ -12,3 +12,5 @@ sources:
     symbol: "19617"
   - dataset: index-history
     symbol: "JPM"
+  - dataset: sec-insiders
+    symbol: "19617"

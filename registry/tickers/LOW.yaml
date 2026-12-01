@@ -12,3 +12,5 @@ sources:
     symbol: "60667"
   - dataset: index-history
     symbol: "LOW"
+  - dataset: sec-insiders
+    symbol: "60667"

@@ -12,3 +12,5 @@ sources:
     symbol: "66740"
   - dataset: index-history
     symbol: "MMM"
+  - dataset: sec-insiders
+    symbol: "66740"

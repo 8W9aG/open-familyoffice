@@ -30,6 +30,7 @@ from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from pathlib import Path
 
+from open_familyoffice import insiders
 from open_familyoffice import strategies as code
 from open_familyoffice.cash import RISK_FREE
 from open_familyoffice.fetchers import FETCHERS, Fetcher, FetchSkipped, clear_xbrl
@@ -78,7 +79,10 @@ def needs(registry: Registry, graphs: Iterable[Graph] | None = None) -> dict[Ser
             x for group in sources for x in group if x.dataset not in (code.XBRL, code.INDEX)
         ]
         for source in [*tickers, *s.datasets, *code.filed(registry, s)]:
-            wanted.setdefault((source, bar_horizon(s.horizon)), []).append(s.horizon)
+            if source.dataset == code.INSIDERS:  # daily Form 4 sums, pulled once a day (#908)
+                wanted.setdefault((source, DAILY), []).append(DAILY)
+            else:
+                wanted.setdefault((source, bar_horizon(s.horizon)), []).append(s.horizon)
         if RISK_FREE.dataset in registry.datasets:  # what its idle cash earns (#461)
             wanted.setdefault((RISK_FREE, DAILY), []).append(DAILY)
     for g in [graph(registry)] if graphs is None else graphs:
@@ -103,6 +107,7 @@ def pull(
         "ok", "not due", or why it failed.
     """
     clear_xbrl()
+    insiders.clear()
     statuses = {}
     for (source, bars), horizon in needed.items():
         key = series_key(source, bars)
@@ -192,7 +197,10 @@ def act_strategy(registry: Registry, store: Store, s: Strategy, now: datetime,
     if targets_of is None:
         return "no code"
     sources, bars = code.reads(registry, s), bar_horizon(s.horizon)
-    data = code.Data(registry, {src: store.bars(src, bars) for src in sources})
+    data = code.Data(
+        registry,
+        {src: store.bars(src, DAILY if src.dataset == code.INSIDERS else bars) for src in sources},
+    )
     try:
         targets = code.checked(s, targets_of(data, now))
     except Exception as error:  # noqa: BLE001 (one strategy mustn't stop the tick)

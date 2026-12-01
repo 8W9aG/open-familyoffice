@@ -20,6 +20,7 @@ cash. ``data`` holds the recorded bars of the strategy's tickers and its other s
 
 from __future__ import annotations
 
+import bisect
 import importlib
 import math
 from collections.abc import Callable, Mapping
@@ -32,7 +33,7 @@ from open_familyoffice.cash import RISK_FREE
 from open_familyoffice.interpreter import interpret
 from open_familyoffice.paydates import DATASET as PAY_DATASET
 from open_familyoffice.schedule import DAILY, bar_horizon
-from open_familyoffice.spec import filed_fields, indexes
+from open_familyoffice.spec import filed_fields, indexes, insider_fields
 from open_familyoffice.spincos import DATASET as SPINCOS
 from open_familyoffice.store import Bar, Store
 from open_familyoffice.units import Registry, Source, Strategy
@@ -40,6 +41,7 @@ from open_familyoffice.units import Registry, Source, Strategy
 Targets = Callable[["Data", datetime], dict[str, float]]
 XBRL = "sec-xbrl"  # a ticker's source here has its CIK, and a rule reads it by field (#828)
 INDEX = "index-history"  # a ticker's source here is its index symbol, read by index (#865)
+INSIDERS = "sec-insiders"  # a ticker's source here has its CIK, daily Form 4 sums (#908)
 
 
 class StrategyError(ValueError):
@@ -79,6 +81,46 @@ class Data:
         """
         cik = _own(self.registry, ticker, XBRL)  # None reads no series
         return self.series.get(Source(XBRL, f"{cik}.{field}"), [])
+
+    def insider(self, ticker: str, field: str) -> list[Bar]:
+        """One ``sec-insiders`` field of a ticker, summed onto each trading day (#908).
+
+        Bars start at the first known Form 4 filing and line up with closes. A windowed
+        ``sum`` over ``buys`` minus ``sells`` then spans trading days, not filings.
+
+        Args:
+            ticker: The ticker's id.
+            field: The field, one of ``insiders.FIELDS``.
+
+        Returns:
+            The bars, each with ``value``, in time order, or none when the ticker has no
+            ``sec-insiders`` source or no filings yet.
+        """
+        cik = _own(self.registry, ticker, INSIDERS)
+        if cik is None:
+            return []
+        filings = self.series.get(Source(INSIDERS, cik))
+        if not filings:
+            return []
+        closes = [b for b in self.ticker(ticker) if "Close" in b.values]
+        if not closes:
+            return []
+        # Skip filings older than the ticker's first close so pre-history trades never pile up.
+        day0, n = closes[0].time[:10], len(filings)
+        pos = bisect.bisect_left(filings, day0, key=lambda b: b.time[:10])
+        if pos == n:
+            return []
+        first, bars = filings[pos].time[:10], []
+        for bar in closes:
+            day = bar.time[:10]
+            if day < first:
+                continue
+            total = 0.0
+            while pos < n and filings[pos].time[:10] <= day:
+                total += filings[pos].values.get(field, 0.0)
+                pos += 1
+            bars.append(Bar(bar.time, {"value": total}))
+        return bars
 
     def member(self, ticker: str, index: str) -> list[Bar]:
         """The bars of a ticker's membership of an index (#865).
@@ -151,7 +193,8 @@ def _own(registry: Registry, ticker: str, dataset: str) -> str | None:
 def filed(registry: Registry, strategy: Strategy) -> list[Source]:
     """The series that a rule reads from its tickers' own sources: filings and memberships.
 
-    These are each ``sec-xbrl`` field of each ticker (#828), and each index membership (#865).
+    These are each ``sec-xbrl`` field of each ticker (#828), each index membership (#865),
+    and each ticker's ``sec-insiders`` series (#908).
 
     Args:
         registry: The registry.
@@ -165,7 +208,11 @@ def filed(registry: Registry, strategy: Strategy) -> list[Source]:
     found = [Source(XBRL, f"{cik}.{field}") for cik in ciks for field in fields]
     named = sorted(indexes(strategy.rule))
     symbols = [s for t in strategy.tickers if (s := _own(registry, t, INDEX))]
-    return found + [Source(INDEX, f"{index}.{s}") for s in symbols for index in named]
+    found += [Source(INDEX, f"{index}.{s}") for s in symbols for index in named]
+    if insider_fields(strategy.rule):
+        iciks = [c for t in strategy.tickers if (c := _own(registry, t, INSIDERS))]
+        found += [Source(INSIDERS, cik) for cik in iciks]
+    return found
 
 
 def implementation(strategy: str) -> Targets | None:
@@ -288,7 +335,8 @@ def records(registry: Registry, store: Store,
     bars: dict[Source, str] = {RISK_FREE: DAILY}
     for s in held:
         for source in reads(registry, s):
-            if bars.setdefault(source, bar_horizon(s.horizon)) != bar_horizon(s.horizon):
+            horizon = DAILY if source.dataset == INSIDERS else bar_horizon(s.horizon)
+            if bars.setdefault(source, horizon) != horizon:
                 raise ValueError(f"{source.dataset}/{source.symbol} is read as hourly and as"
                                  " daily bars, which one run can't mix yet (#840)")  # fmt: skip
     return {source: store.records(source, b) for source, b in bars.items()}

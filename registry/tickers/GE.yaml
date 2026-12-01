@@ -12,3 +12,5 @@ sources:
     symbol: "40545"
   - dataset: index-history
     symbol: "GE"
+  - dataset: sec-insiders
+    symbol: "40545"

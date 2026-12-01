@@ -12,3 +12,5 @@ sources:
     symbol: "87347"
   - dataset: index-history
     symbol: "SLB"
+  - dataset: sec-insiders
+    symbol: "87347"

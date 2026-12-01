@@ -12,3 +12,5 @@ sources:
     symbol: "78003"
   - dataset: index-history
     symbol: "PFE"
+  - dataset: sec-insiders
+    symbol: "78003"

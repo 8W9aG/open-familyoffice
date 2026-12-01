@@ -12,3 +12,5 @@ sources:
     symbol: "2488"
   - dataset: index-history
     symbol: "AMD"
+  - dataset: sec-insiders
+    symbol: "2488"

@@ -12,3 +12,5 @@ sources:
     symbol: "10456"
   - dataset: index-history
     symbol: "BAX"
+  - dataset: sec-insiders
+    symbol: "10456"
