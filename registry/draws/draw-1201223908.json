@@ -1,0 +1,36 @@
+{
+  "id": "draw-1201223908",
+  "drawn_at": "2026-12-01T22:39:08.846895+00:00",
+  "seed": 846895,
+  "kind": "strategies",
+  "mode": "explore",
+  "market": "fx",
+  "horizon": "daily",
+  "unit": null,
+  "notes": [
+    "mode: no strategies in fx at daily to revise, so explore"
+  ],
+  "redraws": [
+    "market prediction markets: no registered dataset prices it",
+    "market futures options: no registered dataset prices it",
+    "market options: no registered dataset prices it",
+    "market sports betting: no registered dataset prices it"
+  ],
+  "suggestions": {
+    "tickers": [
+      "USDJPY",
+      "EURUSD"
+    ],
+    "datasets": [
+      "yahoo-finance"
+    ],
+    "signals": [
+      "sec-text",
+      "sec-xbrl",
+      "wikipedia-pageviews",
+      "spinco-prices",
+      "congress-trades"
+    ]
+  },
+  "branch": "experiment/draw-1201223908"
+}

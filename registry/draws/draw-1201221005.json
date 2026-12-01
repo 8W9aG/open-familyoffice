@@ -1,0 +1,33 @@
+{
+  "id": "draw-1201221005",
+  "drawn_at": "2026-12-01T22:10:05.779233+00:00",
+  "seed": 779233,
+  "kind": "strategies",
+  "mode": "explore",
+  "market": "futures",
+  "horizon": "quarterly",
+  "unit": null,
+  "notes": [
+    "mode: no strategies in futures at quarterly to revise, so explore"
+  ],
+  "redraws": [],
+  "suggestions": {
+    "tickers": [
+      "SI",
+      "HG",
+      "CL",
+      "GC"
+    ],
+    "datasets": [
+      "yahoo-finance"
+    ],
+    "signals": [
+      "coinbase-exchange",
+      "index-history",
+      "optionsdx",
+      "spinco-prices",
+      "aqr-data-library"
+    ]
+  },
+  "branch": "experiment/draw-1201221005"
+}
