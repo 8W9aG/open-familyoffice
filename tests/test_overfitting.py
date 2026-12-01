@@ -4,11 +4,12 @@ import math
 import random
 import re
 import statistics
+import warnings
 
 import pytest
 
 from open_familyoffice.bootstrap import circular, stationary
-from open_familyoffice.overfitting import Pbo, Profile, _relative_rank, pbo, sensitivity
+from open_familyoffice.overfitting import Pbo, Profile, _relative_rank, _score, pbo, sensitivity
 from open_familyoffice.selection import Spa, recentred, spa, stepm
 
 
@@ -111,6 +112,55 @@ def test_pbo_takes_a_metric():
 def test_pbo_uses_sixteen_blocks_by_default():
     assert pbo(_noise(2, 32, seed=1)).blocks == 16
     assert len(pbo(_noise(2, 32, seed=1)).logits) == 12_870
+
+
+def test_fast_pbo_matches_scalar_sharpe_across_edge_cases():
+    """Vectorized PBO matches scalar Sharpe on uneven blocks, ties, constants and mixed scales."""
+    rng = random.Random(17)
+    base = _noise(5, 53, seed=7)
+    cases = [
+        (base, 8),  # uneven block lengths
+        ([base[0], list(base[0]), base[1]], 6),  # tied trials
+        ([[0.1] * 8, [0.1, 0.2, 0.1, 0.3, 0.2, 0.4, 0.1, 0.5]], 4),  # non-dyadic constant row
+        (
+            [
+                [0.0, 0.0, 1e6, 1e6 + 1.0, 1e6, 1e6 + 2.0, 0.0, 0.0],
+                [0.0, 0.0, 1e6, 1e6 + 1.5, 1e6, 1e6 + 1.0, 0.0, 0.0],
+                [0.1] * 8,
+            ],
+            4,
+        ),  # extreme mixed scale between blocks
+        (
+            [
+                [1e8 + x for x in (0.0, 1.0, 0.5, 2.0, 0.2, 1.5, 0.3, 1.1)],
+                [1e8 + x for x in (0.0, 1.5, 0.4, 1.2, 0.1, 2.0, 0.2, 1.8)],
+            ],
+            4,
+        ),  # large constant offset where naive E[X^2] - E[X]^2 loses precision
+        ([[1.0, 2.0], [3.0, 4.0]], 2),  # 1 observation per block -> every Sharpe is -inf
+        ([[rng.gauss(0.2, 1.0) for _ in range(11)] for _ in range(4)], 4),  # small uneven blocks
+    ]
+    with warnings.catch_warnings():
+        warnings.simplefilter("error", RuntimeWarning)
+        for rows, s in cases:
+            fast = pbo(rows, s=s)
+            ref = pbo(rows, s=s, metric=lambda r, times, n: _score(r, times, n))
+            assert fast.pbo == pytest.approx(ref.pbo)
+            assert fast.logits == pytest.approx(ref.logits)
+            assert fast.blocks == ref.blocks
+
+
+def test_fast_pbo_uses_exact_between_and_within_block_variance():
+    """Sharpe ranking distinguishes within-block and between-block spread on uneven blocks."""
+    # Trial 0 has low within-block spread and high between-block jump; trial 1 reverses that.
+    rows = [
+        [1.0, 1.01, 1.0, 1.01, 2.0, 2.01, 2.0, 2.01, 3.0],
+        [0.5, 2.5, 0.5, 2.5, 1.5, 1.5, 1.5, 1.5, 1.5],
+        [1.0, 1.2, 1.1, 1.3, 1.2, 1.4, 1.3, 1.5, 1.4],
+    ]
+    fast = pbo(rows, s=4)
+    ref = pbo(rows, s=4, metric=lambda r, times, n: _score(r, times, n))
+    assert fast == ref
 
 
 @pytest.mark.parametrize(("rows", "s", "message"), [
