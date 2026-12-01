@@ -355,3 +355,118 @@ def test_only_the_pairs_of_a_member_left_out_are_skipped(tmp_path, monkeypatch):
         f"yahoo-finance/L -> yahoo-finance/A: {short}",
         f"yahoo-finance/A -> yahoo-finance/F: {short}",
         "yahoo-finance/L -> yahoo-finance/F: yahoo-finance/F has no spread"]  # fmt: skip
+
+
+def test_parallel_pcmci_matches_single_process_bit_for_bit(monkeypatch):
+    from open_familyoffice import pcmci_parallel
+
+    # Worker resolution bounds: below PARALLEL_MIN stays 1; at/above or negative uses cpu_count.
+    monkeypatch.setattr(pcmci_parallel.os, "cpu_count", lambda: 4)
+    assert pcmci_parallel.workers(3, None) == 1
+    assert pcmci_parallel.workers(pcmci_parallel.PARALLEL_MIN, None) == 4
+    assert pcmci_parallel.workers(2, -1) == 2
+    assert pcmci_parallel.workers(10, -1) == 4
+    assert pcmci_parallel.workers(5, 2) == 2
+    assert pcmci_parallel.workers(3, 10) == 3
+    monkeypatch.setattr(pcmci_parallel.os, "cpu_count", lambda: None)
+    assert pcmci_parallel.workers(10, -1) == 1
+    assert pcmci_parallel.workers(10, None) == 1
+    with pytest.raises(ValueError, match="^jobs must not be 0$"):
+        pcmci_parallel.workers(3, 0)
+
+    # Multi-series fixture with a missing prefix: jobs=2 must match jobs=1 identically.
+    data = chain(seed=2)
+    data["w"] = [None] * 100 + list(np.random.default_rng(9).standard_normal(N - 100))
+    seq = g.pcmci_edges(data, TIMES, "daily", lags=2, jobs=1)
+    par = g.pcmci_edges(data, TIMES, "daily", lags=2, jobs=2)
+    assert par == seq
+
+    # Direct in-process calls to chunk helpers verify val_only=False and val_only=True too.
+    names = list(data)
+    arr = np.array([[g.MISSING if v is None else v for v in data[n]] for n in names]).T[:480]
+    ref_res, ref_parents = pcmci_parallel.run_mci(
+        arr, names, 2, alpha=g.PC_ALPHA, missing=g.MISSING, level=g.LEVEL, jobs=1
+    )
+    chunks = [[0, 2], [1, 3]]
+    joined = {}
+    for c in chunks:
+        joined.update(pcmci_parallel._pc1_chunk(arr, names, 2, g.PC_ALPHA, g.MISSING, g.LEVEL, c))
+    assert joined == ref_parents
+
+    full_parts = [
+        pcmci_parallel._mci_chunk(arr, names, 2, joined, g.MISSING, g.LEVEL, c, False)
+        for c in chunks
+    ]
+    full = pcmci_parallel._assemble(len(names), 2, full_parts, False)
+    np.testing.assert_allclose(full["val_matrix"][:, :, 1:], ref_res["val_matrix"][:, :, 1:])
+    np.testing.assert_allclose(full["p_matrix"][:, :, 1:], ref_res["p_matrix"][:, :, 1:])
+    np.testing.assert_allclose(
+        full["conf_matrix"][:, :, 1:, :], ref_res["conf_matrix"][:, :, 1:, :]
+    )
+
+    val_parts = [
+        pcmci_parallel._mci_chunk(arr, names, 2, joined, g.MISSING, g.LEVEL, c, True)
+        for c in chunks
+    ]
+    val_only = pcmci_parallel._assemble(len(names), 2, val_parts, True)
+    assert set(val_only) == {"val_matrix"}
+    np.testing.assert_allclose(val_only["val_matrix"][:, :, 1:], ref_res["val_matrix"][:, :, 1:])
+
+    # Standalone run_mci with jobs=2 and pool=None opens its own pool cleanly.
+    solo, solo_parents = pcmci_parallel.run_mci(
+        arr, names, 2, alpha=g.PC_ALPHA, missing=g.MISSING, level=g.LEVEL, jobs=2
+    )
+    assert solo_parents == ref_parents
+    np.testing.assert_allclose(solo["p_matrix"][:, :, 1:], ref_res["p_matrix"][:, :, 1:])
+
+    # Verify tau_min=1 (lag 0 untested), var_names, verbosity=0, and spawn pool config.
+    assert ref_res["val_matrix"][0, 1, 0] == 0.0
+    runner = pcmci_parallel._pcmci(arr, names, g.MISSING, g.LEVEL)
+    assert runner.dataframe.var_names == names and runner.verbosity == 0
+    with pcmci_parallel.make_pool(2) as pool:
+        assert pool._max_workers == 2
+        assert pool._mp_context.get_start_method() == "spawn"
+
+    # Verify _mci_chunk forwards val_only to Tigramite.
+    seen_val_only: list[bool] = []
+    orig_tigramite_mci = pcmci_parallel.PCMCI.run_mci
+
+    def spy_tigramite_mci(self, *args, **kwargs):
+        seen_val_only.append(kwargs.get("val_only"))
+        return orig_tigramite_mci(self, *args, **kwargs)
+
+    monkeypatch.setattr(pcmci_parallel.PCMCI, "run_mci", spy_tigramite_mci)
+    pcmci_parallel._mci_chunk(arr, names, 2, ref_parents, g.MISSING, g.LEVEL, [0], True)
+    assert seen_val_only == [True]
+    monkeypatch.setattr(pcmci_parallel.PCMCI, "run_mci", orig_tigramite_mci)
+
+    # Verify pcmci_edges reuses one pool for jobs=2, none for jobs=1, and val_only on stretches.
+    created: list[int] = []
+    calls: list[tuple[int | None, bool, object]] = []
+    orig_make_pool = pcmci_parallel.make_pool
+    orig_run_mci = pcmci_parallel.run_mci
+
+    def spy_make_pool(count):
+        created.append(count)
+        return orig_make_pool(count)
+
+    def spy_run_mci(*args, **kwargs):
+        calls.append((kwargs.get("jobs"), kwargs.get("val_only"), kwargs.get("pool")))
+        return orig_run_mci(*args, **kwargs)
+
+    monkeypatch.setattr(pcmci_parallel, "make_pool", spy_make_pool)
+    monkeypatch.setattr(pcmci_parallel, "run_mci", spy_run_mci)
+    g.pcmci_edges(chain(seed=3), TIMES, "daily", lags=2, jobs=2)
+    assert created == [2]
+    assert len(calls) == 5
+    shared_pool = calls[0][2]
+    assert shared_pool is not None
+    assert [c[0] for c in calls] == [2, 2, 2, 2, 2]
+    assert [c[1] for c in calls] == [False, True, True, True, True]
+    assert all(c[2] is shared_pool for c in calls)
+
+    created.clear()
+    calls.clear()
+    g.pcmci_edges(chain(seed=3), TIMES, "daily", lags=2, jobs=1)
+    assert created == []
+    assert all(c[2] is None for c in calls)

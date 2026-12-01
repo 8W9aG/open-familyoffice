@@ -1,0 +1,281 @@
+"""Target-parallel PCMCI execution across processes (#971).
+
+Tigramite runs PC1 (``run_pc_stable``) and MCI (``run_mci``) on one process. Both steps are
+independent per target variable once PC1's parent sets are joined. Splitting targets across
+worker processes with ``link_assumptions`` produces bit-for-bit identical results faster.
+"""
+
+from __future__ import annotations
+
+import multiprocessing
+import os
+from collections.abc import Sequence
+from concurrent.futures import ProcessPoolExecutor
+
+import numpy as np
+from tigramite.data_processing import DataFrame
+from tigramite.independence_tests.parcorr import ParCorr
+from tigramite.pcmci import PCMCI
+
+PARALLEL_MIN = 8  # minimum series count before auto-spawning worker processes
+Parents = dict[int, list[tuple[int, int]]]
+
+
+def make_pool(count: int) -> ProcessPoolExecutor:
+    """Create a spawn-based process pool that cleans up all workers on exit (#971).
+
+    Args:
+        count: Number of worker processes.
+
+    Returns:
+        Configured ``ProcessPoolExecutor`` using the ``spawn`` start method.
+    """
+    return ProcessPoolExecutor(max_workers=count, mp_context=multiprocessing.get_context("spawn"))
+
+
+def workers(n: int, jobs: int | None) -> int:
+    """Resolve the number of worker processes for ``n`` target series.
+
+    Args:
+        n: Number of series (targets), at least 1.
+        jobs: Requested workers. None runs in-process below :data:`PARALLEL_MIN` and uses all
+            available cores at or above it. Negative values use all available cores.
+
+    Returns:
+        Worker count in ``[1, n]``.
+
+    Raises:
+        ValueError: ``jobs`` is 0.
+    """
+    if jobs == 0:
+        raise ValueError("jobs must not be 0")
+    if jobs is None:
+        if n < PARALLEL_MIN:
+            return 1
+        return min(os.cpu_count() or 1, n)
+    if jobs < 0:
+        return min(os.cpu_count() or 1, n)
+    return min(jobs, n)
+
+
+def _assumptions(
+    n: int, targets: Sequence[int], lags: int
+) -> dict[int, dict[tuple[int, int], str]]:
+    """Build Tigramite ``link_assumptions`` testing only incoming lagged links to ``targets``.
+
+    Args:
+        n: Total number of variables.
+        targets: Target column indices owned by this worker.
+        lags: Maximum lag to test.
+
+    Returns:
+        Mapping from each variable index to its candidate incoming lagged links.
+    """
+    links: dict[int, dict[tuple[int, int], str]] = {j: {} for j in range(n)}
+    incoming = {(i, -tau): "-?>" for i in range(n) for tau in range(1, lags + 1)}
+    for target in targets:
+        links[target] = incoming
+    return links
+
+
+def _pcmci(data: np.ndarray, names: Sequence[str], missing: float, level: float) -> PCMCI:
+    """Construct a silent Tigramite ``PCMCI`` runner with analytic ``ParCorr``.
+
+    Args:
+        data: Observations array shaped ``(T, N)``.
+        names: Variable names in column order.
+        missing: Sentinel value marking missing entries.
+        level: Confidence interval level for ``ParCorr``.
+
+    Returns:
+        Configured ``PCMCI`` instance.
+    """
+    frame = DataFrame(data, var_names=list(names), missing_flag=missing)
+    test = ParCorr(significance="analytic", confidence="analytic", conf_lev=level)
+    return PCMCI(dataframe=frame, cond_ind_test=test, verbosity=0)
+
+
+def _pc1_chunk(
+    data: np.ndarray,
+    names: Sequence[str],
+    lags: int,
+    alpha: float,
+    missing: float,
+    level: float,
+    targets: list[int],
+) -> Parents:
+    """Run Tigramite PC1 for one chunk of target columns.
+
+    Args:
+        data: Observations array shaped ``(T, N)``.
+        names: Variable names in column order.
+        lags: Maximum lag to test.
+        alpha: PC1 significance threshold.
+        missing: Missing value sentinel.
+        level: Confidence interval level.
+        targets: Target indices to evaluate.
+
+    Returns:
+        Parent lists keyed by each target in ``targets``.
+    """
+    run = _pcmci(data, names, missing, level)
+    found = run.run_pc_stable(
+        tau_min=1,
+        tau_max=lags,
+        pc_alpha=alpha,
+        link_assumptions=_assumptions(len(names), targets, lags),
+    )
+    return {t: found[t] for t in targets}
+
+
+def _mci_chunk(
+    data: np.ndarray,
+    names: Sequence[str],
+    lags: int,
+    parents: Parents,
+    missing: float,
+    level: float,
+    targets: list[int],
+    val_only: bool,
+) -> tuple[list[int], dict[str, np.ndarray]]:
+    """Run Tigramite MCI for one chunk of target columns given joined ``parents``.
+
+    Args:
+        data: Observations array shaped ``(T, N)``.
+        names: Variable names in column order.
+        lags: Maximum lag to test.
+        parents: Joined PC1 parents for every variable.
+        missing: Missing value sentinel.
+        level: Confidence interval level.
+        targets: Target indices to evaluate.
+        val_only: When True, compute only ``val_matrix`` and skip p-values and intervals.
+
+    Returns:
+        Target list paired with the sliced result matrices for those targets.
+    """
+    run = _pcmci(data, names, missing, level)
+    res = run.run_mci(
+        tau_min=1,
+        tau_max=lags,
+        parents=parents,
+        link_assumptions=_assumptions(len(names), targets, lags),
+        val_only=val_only,
+    )
+    out = {"val_matrix": res["val_matrix"][:, targets, :]}
+    if not val_only:
+        out["p_matrix"] = res["p_matrix"][:, targets, :]
+        out["conf_matrix"] = res["conf_matrix"][:, targets, :, :]
+    return targets, out
+
+
+def _assemble(
+    n: int, lags: int, parts: Sequence[tuple[list[int], dict[str, np.ndarray]]], val_only: bool
+) -> dict[str, np.ndarray]:
+    """Combine per-target MCI slices into full ``(n, n, lags + 1)`` Tigramite matrices.
+
+    Args:
+        n: Number of variables.
+        lags: Maximum lag.
+        parts: ``(targets, slices)`` outputs from :func:`_mci_chunk`.
+        val_only: Whether only ``val_matrix`` was computed.
+
+    Returns:
+        Result dictionary matching ``PCMCI.run_mci``.
+    """
+    val = np.zeros((n, n, lags + 1))
+    out: dict[str, np.ndarray] = {"val_matrix": val}
+    if not val_only:
+        out["p_matrix"] = np.ones((n, n, lags + 1))
+        out["conf_matrix"] = np.zeros((n, n, lags + 1, 2))
+    for targets, sliced in parts:
+        val[:, targets, :] = sliced["val_matrix"]
+        if not val_only:
+            out["p_matrix"][:, targets, :] = sliced["p_matrix"]
+            out["conf_matrix"][:, targets, :, :] = sliced["conf_matrix"]
+    return out
+
+
+def _run_pool(
+    pool: ProcessPoolExecutor,
+    data: np.ndarray,
+    names: Sequence[str],
+    lags: int,
+    parents: Parents | None,
+    alpha: float,
+    missing: float,
+    level: float,
+    chunks: Sequence[list[int]],
+    val_only: bool,
+) -> tuple[dict[str, np.ndarray], Parents]:
+    """Execute PC1 (if needed) and MCI target chunks on an active process pool.
+
+    Args:
+        pool: Active worker pool.
+        data: Observations array shaped ``(T, N)``.
+        names: Variable names in column order.
+        lags: Maximum lag to test.
+        parents: Optional precomputed parents; None runs PC1 first.
+        alpha: PC1 significance threshold.
+        missing: Missing value sentinel.
+        level: Confidence interval level.
+        chunks: Disjoint target-index slices, one per worker.
+        val_only: Skip p-values and confidence intervals when True.
+
+    Returns:
+        ``(mci_results, parents)`` matching single-process Tigramite.
+    """
+    if parents is None:
+        pc_futures = [
+            pool.submit(_pc1_chunk, data, names, lags, alpha, missing, level, c) for c in chunks
+        ]
+        parents = {k: v for fut in pc_futures for k, v in fut.result().items()}
+    mci_futures = [
+        pool.submit(_mci_chunk, data, names, lags, parents, missing, level, c, val_only)
+        for c in chunks
+    ]
+    return _assemble(len(names), lags, [fut.result() for fut in mci_futures], val_only), parents
+
+
+def run_mci(
+    data: np.ndarray,
+    names: Sequence[str],
+    lags: int,
+    *,
+    parents: Parents | None = None,
+    alpha: float,
+    missing: float,
+    level: float,
+    jobs: int | None = None,
+    val_only: bool = False,
+    pool: ProcessPoolExecutor | None = None,
+) -> tuple[dict[str, np.ndarray], Parents]:
+    """Run PCMCI (PC1 if needed, then MCI), split across targets when ``workers > 1`` (#971).
+
+    Args:
+        data: Observations array shaped ``(T, N)``.
+        names: Variable names in column order.
+        lags: Maximum lag to test.
+        parents: Optional precomputed parents; None runs PC1 first.
+        alpha: PC1 significance threshold.
+        missing: Missing value sentinel.
+        level: Confidence interval level.
+        jobs: Worker count, or None for automatic selection (:func:`workers`).
+        val_only: Skip p-values and confidence intervals (for sign-agreement stretches).
+        pool: Optional reusable ``ProcessPoolExecutor``.
+
+    Returns:
+        ``(mci_results, parents)`` identical to single-process Tigramite.
+    """
+    n = len(names)
+    count = workers(n, jobs)
+    if count == 1:
+        runner = _pcmci(data, names, missing, level)
+        if parents is None:
+            parents = runner.run_pc_stable(tau_min=1, tau_max=lags, pc_alpha=alpha)
+        return runner.run_mci(tau_min=1, tau_max=lags, parents=parents, val_only=val_only), parents
+    chunks = [list(range(i, n, count)) for i in range(count)]
+    # Reuse a caller-supplied pool across fit and stretches to avoid repeated process spawns.
+    if pool is not None:
+        return _run_pool(pool, data, names, lags, parents, alpha, missing, level, chunks, val_only)
+    with make_pool(count) as owned:
+        return _run_pool(owned, data, names, lags, parents, alpha, missing, level, chunks, val_only)
