@@ -1,0 +1,280 @@
+"""Evaluate registered portfolios (#614), compare with 1/N, and save recorded backtests.
+
+Runs ``portfolios.evaluate_portfolio`` on each registered portfolio and the 1/N baseline.
+Logs every run to ``trials.Ledger``, computes #591 metrics, runs the #596 climb, and saves JSON.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import math
+import statistics
+import sys
+import tempfile
+import time
+from datetime import UTC, datetime
+from pathlib import Path
+from typing import Any
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import backtest as bt  # noqa: E402
+
+from open_familyoffice import backtests, cash, climb, crash, metrics, pool_score, units  # noqa: E402
+from open_familyoffice.costs import VENUES  # noqa: E402
+from open_familyoffice.harness import Settings  # noqa: E402
+from open_familyoffice.portfolios import evaluate_portfolio  # noqa: E402
+from open_familyoffice.store import Store  # noqa: E402
+from open_familyoffice.strategies import records as strategy_records  # noqa: E402
+from open_familyoffice.strategies import targets_for  # noqa: E402
+from open_familyoffice.trials import Ledger  # noqa: E402
+from open_familyoffice.units import Holding, Portfolio  # noqa: E402
+
+ANN_DAYS = 252.0
+CLIMB_RISK_ANN = 0.10  # 10%/yr risk target for the #596 pool-score greedy climb
+CLIMB_CAP = 1.0  # unlevered capital cap L = 1.0
+
+
+def _portfolio_record(
+    registry: units.Registry,
+    unit: Portfolio,
+    result: Any,
+    when: datetime,
+) -> dict[str, Any]:
+    """Build a serializable ``backtests/portfolios/<id>.json`` record (no raw series).
+
+    Args:
+        registry: Loaded registry.
+        unit: The portfolio unit.
+        result: Evaluation from ``portfolios.evaluate_portfolio``.
+        when: Evaluation timestamp.
+
+    Returns:
+        Derived summary dictionary for ``backtests/portfolios/<id>.json``.
+    """
+    done = result.to_dict()
+    series = done["series"]
+    start, end = datetime.fromisoformat(series[0][0]), datetime.fromisoformat(series[-1][0])
+    years = (end - start).days / bt.YEAR
+    return {
+        "portfolio": unit.id,
+        "fingerprint": backtests.portfolio_fingerprint(registry, unit),
+        "run": when.isoformat(),
+        "start": series[0][0],
+        "end": series[-1][0],
+        "periods": len(series),
+        "verdict": done["verdict"],
+        "checks": done["checks"],
+        backtests.NET: bt.summary([float(r[1]) for r in series], years),
+        backtests.BENCHMARK: bt.summary([float(r[2]) for r in series], years),
+        "metrics": {k: done["metrics"][k]["value"] for k in backtests.KEPT if k in done["metrics"]},
+    }
+
+
+def _extra_stats(result: Any, bills: list[float]) -> dict[str, float]:
+    """Compute #591 summary statistics from an Evaluation's return series and metrics.
+
+    Args:
+        result: Evaluation returned by ``evaluate_portfolio``.
+        bills: Aligned daily bill returns.
+
+    Returns:
+        Dictionary of annualised return, vol, excess Sharpe, Sortino, drawdown, beta and overlap.
+    """
+    rets = [r for _t, r, _b in result.series]
+    start, end = (
+        datetime.fromisoformat(result.series[0][0]),
+        datetime.fromisoformat(result.series[-1][0]),
+    )
+    years = (end - start).days / bt.YEAR
+    summ = bt.summary(rets, years)
+    scale = math.sqrt(len(rets) / years)
+    sr_ex = cash.excess_sharpe(rets, bills)
+    sort_est = metrics.sortino(rets)
+    m = result.metrics
+    # Pull beta, down-beta, capital efficiency and overlap directly from harness metrics.
+    return {
+        "ann_ret": summ["a year"],
+        "ann_vol": summ["volatility"],
+        "sharpe_raw": summ["sharpe"],
+        "excess_sharpe": sr_ex.value * scale,
+        "excess_sharpe_se": (sr_ex.se or 0.0) * scale,
+        "sortino": sort_est.value * scale,
+        "sortino_se": (sort_est.se or 0.0) * scale,
+        "max_dd": summ["max drawdown"],
+        "beta_bench": m["beta, benchmark"].value if "beta, benchmark" in m else math.nan,
+        "down_beta": m["down beta, benchmark"].value if "down beta, benchmark" in m else math.nan,
+        "beta_spy": m["beta, SPY"].value if "beta, SPY" in m else math.nan,
+        "down_beta_spy": m["down beta, SPY"].value if "down beta, SPY" in m else math.nan,
+        "turnover": m["turnover"].value if "turnover" in m else math.nan,
+        "costs": m["costs"].value if "costs" in m else math.nan,
+        "mean_gross": m["mean gross exposure"].value if "mean gross exposure" in m else math.nan,
+        "cap_eff": m["capital efficiency"].value if "capital efficiency" in m else math.nan,
+        "cap_overlap": m["capital overlap"].value if "capital overlap" in m else math.nan,
+    }
+
+
+def _compare_and_climb(
+    reg: units.Registry,
+    recs: dict[Any, Any],
+    evals: dict[str, Any],
+    all_ids: list[str],
+    strat_ids: list[str],
+    targets: dict[str, Any],
+    settings: Settings,
+    ledger: Ledger,
+    at: datetime,
+) -> dict[str, Any]:
+    """Compute #591 statistics, pairwise crash correlations and the #596 pool-score climb.
+
+    Args:
+        reg: Loaded registry.
+        recs: Stored series records.
+        evals: Map of portfolio id to Evaluation.
+        all_ids: Ordered portfolio ids including the 1/N baseline.
+        strat_ids: Strategy ids held in the pool.
+        targets: Strategy targets callables.
+        settings: Harness settings.
+        ledger: Trial ledger for logging climb steps.
+        at: Evaluation timestamp.
+
+    Returns:
+        Dictionary of summary stats, correlations and climb entries.
+    """
+    times = [datetime.fromisoformat(t) for t, _r, _b in evals[all_ids[0]].series]
+    bill_map = cash.bill_returns(recs.get(cash.RISK_FREE, ()), times)
+    bills = [bill_map.get(t, 0.0) for t in times]
+    stats = {pid: _extra_stats(ev, bills) for pid, ev in evals.items()}
+    # Pairwise all-period and worst-5% crash correlations across portfolios and 1/N.
+    rets_map = {pid: [r for _t, r, _b in evals[pid].series] for pid in all_ids}
+    pair_corr, pair_crash = {}, {}
+    for a in all_ids:
+        for b in all_ids:
+            if a < b:
+                pair_corr[f"{a}__vs__{b}"] = statistics.correlation(rets_map[a], rets_map[b])
+                pair_crash[f"{a}__vs__{b}"] = crash.crash_correlation(rets_map[a], rets_map[b])
+    alone = climb.alone_runs(reg, recs, strat_ids, targets, at, settings)
+    lbls = {
+        s: json.loads((backtests.BACKTESTS / f"{s}.json").read_text())["verdict"] for s in strat_ids
+    }
+    cl, steps = climb.run(
+        alone,
+        "pool-score-climb",
+        at,
+        CLIMB_RISK_ANN / math.sqrt(ANN_DAYS),
+        CLIMB_CAP,
+        lbls,
+        reps=500,
+        seed=0,
+    )
+    pool_score.record(ledger, "pool-score-climb", steps, at, agent="backtest_portfolios")
+    return {"stats": stats, "pair_corr": pair_corr, "pair_crash": pair_crash, "climb": cl.to_dict()}
+
+
+def _evaluate_all(
+    reg: units.Registry,
+    recs: dict[str, Any],
+    items: list[Portfolio],
+    targets: dict[str, Any],
+    settings: Settings,
+    ledger: Ledger,
+    at: datetime,
+) -> tuple[dict[str, Any], dict[str, float]]:
+    """Evaluate every portfolio in ``items`` and record each trial in the ledger.
+
+    Args:
+        reg: Loaded registry.
+        recs: Per-strategy market-data record maps.
+        items: Portfolio units to evaluate.
+        targets: Per-strategy target weights map.
+        settings: Cost, tax and seed settings.
+        ledger: Experiment ledger to record portfolio trials.
+        at: Evaluation timestamp.
+
+    Returns:
+        Tuple of ``(evals, timings)`` dictionaries keyed by portfolio id.
+    """
+    evals: dict[str, Any] = {}
+    timings: dict[str, float] = {}
+    for p in items:
+        t0 = time.perf_counter()
+        ev = evaluate_portfolio(reg, recs, p, targets, at, settings)
+        timings[p.id] = time.perf_counter() - t0
+        evals[p.id] = ev
+        ledger.add(
+            p.id,
+            [(t, r) for t, r, _b in ev.series],
+            at,
+            family=f"portfolio-{p.id}",
+            parameters={"weighting": p.weighting or "equal", "window": p.window or 0},
+            agent="backtest_portfolios",
+        )
+    return evals, timings
+
+
+def run_all(store_root: Path, venue: str = "ibkr-us-stocks", regime: str = "uk") -> dict[str, Any]:
+    """Evaluate all registered portfolios, the 1/N baseline, and the #596 pool-score climb.
+
+    Args:
+        store_root: Local scratch store populated with the strategies' daily series.
+        venue: Cost model venue key.
+        regime: Tax regime code.
+
+    Returns:
+        Summary dictionary of all portfolio evaluations, pairwise correlations and climb results.
+    """
+    reg = units.load()
+    store, ledger = Store(store_root), Ledger(store_root)
+    settings, at = Settings(VENUES[venue], regime, seed=0), datetime.now(UTC)
+    pids = sorted(reg.portfolios)
+    strat_ids = [h.strategy for h in reg.portfolios[pids[0]].holdings]
+    strat_units = [reg.strategies[s] for s in strat_ids]
+    recs = strategy_records(reg, store, strat_units)
+    targets = {s.id: targets_for(s) for s in strat_units}
+    # Build the 1/N reference portfolio over the exact same strategy set for comparison.
+    equal_p = Portfolio(
+        "equal-1-over-n",
+        "Equal weight (1/N) baseline",
+        "1/N benchmark over the held #425 strategies.",
+        "prelive",
+        tuple(Holding(s, None) for s in strat_ids),
+        weighting="equal",
+    )
+    evals, timings = _evaluate_all(
+        reg, recs, [*reg.portfolios.values(), equal_p], targets, settings, ledger, at
+    )
+    backtests.PORTFOLIO_BACKTESTS.mkdir(parents=True, exist_ok=True)
+    for pid in pids:
+        rec = _portfolio_record(reg, reg.portfolios[pid], evals[pid], at)
+        (backtests.PORTFOLIO_BACKTESTS / f"{pid}.json").write_text(json.dumps(rec, indent=2) + "\n")
+    all_ids = [*pids, equal_p.id]
+    extra = _compare_and_climb(reg, recs, evals, all_ids, strat_ids, targets, settings, ledger, at)
+    verdicts = {pid: evals[pid].verdict for pid in all_ids}
+    checks = {pid: [(c.name, c.passed, c.reason) for c in evals[pid].checks] for pid in all_ids}
+    metrics = {
+        pid: {k: {"value": v.value, "se": v.se} for k, v in evals[pid].metrics.items()}
+        for pid in all_ids
+    }
+    return {
+        **extra,
+        "timings": timings,
+        "verdicts": verdicts,
+        "checks": checks,
+        "all_metrics": metrics,
+    }
+
+
+def main() -> None:  # pragma: no cover
+    """CLI entry point to evaluate portfolios and print a full #591 summary."""
+    tmp = Path(tempfile.gettempdir())
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("--store", type=Path, default=tmp / "ofo-portfolios")
+    parser.add_argument("--out", type=Path, default=tmp / "ofo-portfolios-summary.json")
+    args = parser.parse_args()
+    summary = run_all(args.store)
+    args.out.write_text(json.dumps(summary, indent=2) + "\n", encoding="utf-8")
+    print(f"Wrote full summary to {args.out}")
+
+
+if __name__ == "__main__":
+    main()

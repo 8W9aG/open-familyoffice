@@ -4,11 +4,13 @@ import statistics
 from dataclasses import replace
 from pathlib import Path
 
+import numpy as np
 import pytest
+from scipy.optimize import minimize
 
-from open_familyoffice import tick
+from open_familyoffice import portfolio_weights, tick
 from open_familyoffice.fields import RegistryError
-from open_familyoffice.portfolios import close_values, combined, weights
+from open_familyoffice.portfolios import _tail_closes, close_values, combined, weights
 from open_familyoffice.store import Bar, Store
 from open_familyoffice.units import Holding, Portfolio, _portfolio, load
 from tests.test_harness import AT
@@ -31,21 +33,24 @@ def _read(**fields):
 
 def test_a_portfolio_reads_its_weighting_and_window():
     assert _read(weighting="equal").weighting == "equal"
-    p = _read(weighting="inverse_volatility", window=60)
-    assert (p.weighting, p.window) == ("inverse_volatility", 60)
+    for rule in ("inverse_volatility", "hrp", "shrunk_min_variance"):
+        p = _read(weighting=rule, window=60)
+        assert (p.weighting, p.window) == (rule, 60)
     assert (_read().weighting, _read().window) == (None, None)
 
 
 @pytest.mark.parametrize(
     ("fields", "match"),
     [
-        ({"weighting": "hrp"}, "weighting"),
+        ({"weighting": "unknown"}, r"^p\.yaml:.*weighting"),
         ({"weighting": "equal", "strategies": [{"strategy": "a", "weight": 0.5},
                                                {"strategy": "b", "weight": 0.5}]},
          "^p.yaml: give fixed weights or a weighting, not both$"),
-        ({"weighting": "inverse_volatility"}, "a window goes with inverse_volatility"),
-        ({"weighting": "equal", "window": 5}, "a window goes with inverse_volatility"),
-        ({"window": 5}, "a window goes with inverse_volatility, and only with it$"),
+        ({"weighting": "inverse_volatility"}, "a window goes with a windowed weighting"),
+        ({"weighting": "hrp"}, "a window goes with a windowed weighting"),
+        ({"weighting": "shrunk_min_variance"}, "a window goes with a windowed weighting"),
+        ({"weighting": "equal", "window": 5}, "a window goes with a windowed weighting"),
+        ({"window": 5}, "a window goes with a windowed weighting"),
         ({"weighting": "inverse_volatility", "window": 1}, "the window is 1: give 2 bars or more"),
         ({"weighting": "inverse_volatility", "window": True}, "the window is True"),
         ({"weighting": "inverse_volatility", "window": 2.5}, "the window is 2.5"),
@@ -156,3 +161,167 @@ def test_the_tick_reads_the_stored_closes_for_inverse_volatility(root, tmp_path)
     targets = store.ledger("portfolios", "mix")[0]["targets"]
     assert targets["AAA"] > targets["BBB"] > 0  # AAA swings less, so hold-a weighs more
     assert sorted(p.name for p in (tmp_path / LEDGERS).iterdir()) == ["portfolios", "strategies"]
+
+
+def test_hrp_downweights_correlated_cluster_relative_to_inverse_volatility():
+    rng = np.random.default_rng(7)
+    t = 120
+    f1 = rng.normal(0.0, 0.01, t)
+    f2 = rng.normal(0.0, 0.01, t)
+    # Strategies a and b share factor f1; strategy c is independent with matching volatility.
+    mat = np.column_stack([f1, f1 + rng.normal(0.0, 0.001, t), f2])
+    w_iv = portfolio_weights.inverse_volatility_weights(mat)
+    w_hrp = portfolio_weights.hrp_weights(mat)
+    assert w_iv.sum() == pytest.approx(1.0) and w_hrp.sum() == pytest.approx(1.0)
+    assert np.all(w_hrp > 0.0)
+    # HRP splits risk between the {a, b} cluster and {c}, so c gets far more weight than under IV.
+    assert w_hrp[2] > w_iv[2] + 0.1
+    assert w_hrp[2] > w_hrp[0] + 0.15
+    # Single-column matrix returns [1.0].
+    assert portfolio_weights.hrp_weights(mat[:, :1]).tolist() == [1.0]
+    # Four-asset tree recurses on both left and right halves.
+    mat4 = np.column_stack([f1, f1 + rng.normal(0.0, 0.001, t), f2, f2 + rng.normal(0.0, 0.001, t)])
+    w4 = portfolio_weights.hrp_weights(mat4)
+    assert w4.sum() == pytest.approx(1.0) and np.all(w4 > 0.0)
+    # Zero-variance cluster falls back cleanly to equal 0.5 bisection.
+    zero_mat = np.column_stack([f1, -f1])
+    w_zero = portfolio_weights.hrp_weights(zero_mat)
+    assert w_zero.tolist() == pytest.approx([0.5, 0.5])
+    # Exact 5-asset clustering order distinguishes sqrt(0.5*(1 - corr)) from shifted distances.
+    mat5 = np.random.default_rng(1).normal(size=(8, 5))
+    w5 = portfolio_weights.hrp_weights(mat5)
+    assert w5 == pytest.approx(
+        [0.06805202, 0.46254931, 0.22277283, 0.18111219, 0.06551365], abs=1e-6
+    )
+
+
+def test_ledoit_wolf_and_long_only_min_variance_match_scipy():
+    rng = np.random.default_rng(11)
+    # Three strategies with unequal variances and a boundary (zero-weight) solution.
+    z = rng.normal(0.0, 1.0, (80, 3))
+    mat = np.column_stack([0.005 * z[:, 0], 0.02 * (0.8 * z[:, 0] + 0.6 * z[:, 1]), 0.01 * z[:, 2]])
+    shrunk = portfolio_weights.ledoit_wolf_cc(mat)
+    sample = np.cov(mat, rowvar=False, ddof=0)
+    assert shrunk.shape == (3, 3)
+    assert np.allclose(shrunk, shrunk.T)
+    assert np.allclose(np.diag(shrunk), np.diag(sample))
+    # Single-asset covariance returns the 1x1 sample variance.
+    assert portfolio_weights.ledoit_wolf_cc(mat[:, :1]).shape == (1, 1)
+    # Exact constant-correlation sample (2 assets -> target == sample -> gamma == 0 -> delta = 1).
+    s2 = portfolio_weights.ledoit_wolf_cc(mat[:, :2])
+    assert np.allclose(s2, np.cov(mat[:, :2], rowvar=False, ddof=0))
+    # Exact Ledoit-Wolf Appendix B shrinkage check (different variances + off-diagonal terms).
+    t, k = mat.shape
+    xc = mat - mat.mean(axis=0)
+    sd = np.sqrt(np.diag(sample))
+    r_bar = float((np.sum(sample / np.outer(sd, sd)) - k) / (k * (k - 1)))
+    target = r_bar * np.outer(sd, sd)
+    np.fill_diagonal(target, np.diag(sample))
+    pi_ref = sum(
+        float(np.mean((xc[:, i] * xc[:, j] - sample[i, j]) ** 2))
+        for i in range(k)
+        for j in range(k)
+    )
+    rho_ref = sum(float(np.mean((xc[:, i] ** 2 - sample[i, i]) ** 2)) for i in range(k)) + sum(
+        0.5
+        * r_bar
+        * (
+            (sd[j] / sd[i])
+            * float(np.mean((xc[:, i] ** 2 - sample[i, i]) * (xc[:, i] * xc[:, j] - sample[i, j])))
+            + (sd[i] / sd[j])
+            * float(np.mean((xc[:, j] ** 2 - sample[j, j]) * (xc[:, i] * xc[:, j] - sample[i, j])))
+        )
+        for i in range(k)
+        for j in range(k)
+        if i != j
+    )
+    gamma_ref = float(np.sum((target - sample) ** 2))
+    delta_ref = float(np.clip((pi_ref - rho_ref) / (gamma_ref * t), 0.0, 1.0))
+    assert 0.0 < delta_ref < 1.0
+    assert np.allclose(shrunk, delta_ref * target + (1.0 - delta_ref) * sample, atol=1e-12)
+    # Negative raw shrinkage clips to 0.0 (returns unshrunk sample covariance).
+    neg_delta_mat = np.array(
+        [
+            [0.62, 0.62, 0.34, 2.66],
+            [2.60, 2.63, 2.59, 7.22],
+            [-0.38, -0.29, -0.34, -1.39],
+            [0.28, 0.42, 0.37, 0.78],
+            [1.48, 1.44, 1.57, 9.23],
+            [-0.08, -0.09, -0.17, 1.04],
+        ]
+    )
+    assert np.allclose(
+        portfolio_weights.ledoit_wolf_cc(neg_delta_mat),
+        np.cov(neg_delta_mat, rowvar=False, ddof=0),
+        atol=1e-12,
+    )
+    # Simplex projection handles both multi-active (4 of 5) and single-active (1 of 3) vectors.
+    p5 = portfolio_weights._project_simplex(np.array([0.5, 0.4, 0.3, 0.2, -5.0]))
+    assert p5 == pytest.approx([0.4, 0.3, 0.2, 0.1, 0.0])
+    assert portfolio_weights._project_simplex(np.array([5.0, 0.0, 0.0])) == pytest.approx(
+        [1.0, 0.0, 0.0]
+    )
+
+    # Compare FISTA long-only min-var against SciPy SLSQP on interior and boundary solutions.
+    w_fista = portfolio_weights.long_only_min_variance(shrunk)
+    res = minimize(
+        lambda w: 0.5 * float(w @ shrunk @ w),
+        np.full(3, 1 / 3),
+        jac=lambda w: shrunk @ w,
+        bounds=[(0.0, 1.0)] * 3,
+        constraints={"type": "eq", "fun": lambda w: np.sum(w) - 1.0},
+        tol=1e-13,
+    )
+    assert res.success
+    assert w_fista == pytest.approx(res.x, abs=1e-7)
+    assert portfolio_weights.long_only_min_variance(np.array([[0.01]])).tolist() == [1.0]
+    assert portfolio_weights.long_only_min_variance(np.zeros((3, 3))).tolist() == pytest.approx(
+        [1 / 3, 1 / 3, 1 / 3]
+    )
+
+
+def test_hrp_and_shrunk_min_variance_work_in_weights_and_combined():
+    reg, p, records = _world()
+    targets = {"a": lambda _d, _n: {"AAA": 1.0}, "b": lambda _d, _n: {"BBB": 0.25}}
+    for rule in ("hrp", "shrunk_min_variance"):
+        pw = replace(
+            p, holdings=(Holding("a", None), Holding("b", None)), weighting=rule, window=20
+        )
+        out = combined(reg, pw, records, targets)(AT, {})
+        assert out["BBB"] / 0.25 > out["AAA"]
+        assert out["AAA"] + out["BBB"] / 0.25 == pytest.approx(1.0)
+    # _tail_closes stops at the requested count, skips bars lacking Close, and handles short inputs.
+    bars = [Bar(str(i), {"Close": float(i)} if i != 3 else {"value": 9.0}) for i in range(6)]
+    assert _tail_closes(bars, 3) == [2.0, 4.0, 5.0]
+    assert _tail_closes(bars[:2], 5) == [0.0, 1.0]
+    # Zero-spread books are excluded by book_returns, exact returns match, and FISTA stops cleanly.
+    active, mat = portfolio_weights.book_returns(
+        {"flat": {"AAA": 1.0}, "live": {"BBB": 1.0}},
+        {"AAA": [10.0] * 6, "BBB": [10.0, 10.5, 10.1, 10.8, 10.2, 11.0]},
+        window=5,
+    )
+    assert active == ["live"] and mat.shape == (5, 1)
+    assert mat[:, 0] == pytest.approx(
+        [
+            10.5 / 10.0 - 1.0,
+            10.1 / 10.5 - 1.0,
+            10.8 / 10.1 - 1.0,
+            10.2 / 10.8 - 1.0,
+            11.0 / 10.2 - 1.0,
+        ]
+    )
+    near_collinear = np.array([[1.0, 1.0 - 1e-4], [1.0 - 1e-4, 1.0 + 1e-4]])
+    w_nc = portfolio_weights.long_only_min_variance(near_collinear)
+    assert w_nc.sum() == pytest.approx(1.0) and w_nc[0] == pytest.approx(0.65317989, abs=1e-6)
+    # Passing an explicit custom feed to combined() uses that feed rather than incremental().
+    seen_feeds: list[object] = []
+
+    def custom_feed(bars, now, backfill=None):
+        seen_feeds.append(now)
+        return []
+
+    pw_custom = replace(
+        p, holdings=(Holding("a", None), Holding("b", None)), weighting="hrp", window=20
+    )
+    combined(reg, pw_custom, records, targets, feed=custom_feed)(AT, {})
+    assert seen_feeds and all(t == AT for t in seen_feeds)

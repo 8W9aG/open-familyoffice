@@ -7,18 +7,21 @@
 <p class="mt-2 text-sm text-slate-600 dark:text-slate-400">Pools of strategies that work together for a better risk-return than each one alone. Each one lists its strategies, their weights, and the tickers that they trade. A live portfolio is paper traded, and holds only live strategies.</p>
 <div class="mt-6 overflow-x-auto rounded-lg border border-slate-200 dark:border-slate-800">
   <table class="w-full text-left text-sm">
-    {{ head(["Portfolio", "Name", "Status", "Strategies", "Tickers"], right=["Tickers"]) }}
+    {{ head(["Portfolio", "Name", "Weighting", "Status", "Verdict", "Strategies", "Tickers"], right=["Tickers"]) }}
     <tbody class="divide-y divide-slate-200 dark:divide-slate-800">
       {% for p in units %}
+      {% set f = facts.get(p.id, {}) %}
       <tr>
         <td class="whitespace-nowrap px-3 py-2">{{ unit_link(root, kind, p.id) }}</td>
         <td class="px-3 py-2">{{ p.name }}</td>
+        <td class="px-3 py-2">{{ p.weighting or ("fixed" if p.holdings[0].weight is not none else "equal") }}{% if p.window %} ({{ p.window }}){% endif %}</td>
         <td class="px-3 py-2">{{ p.status }}</td>
+        <td class="px-3 py-2">{{ f.get("label") or "not evaluated" }}{% if f.get("source") == "backtest" %} <span class="text-slate-500">(backtest)</span>{% endif %}</td>
         <td class="px-3 py-2">{{ unit_links(root, "strategies", p.holdings | map(attribute="strategy") | list) }}</td>
         <td class="px-3 py-2 text-right tabular-nums">{{ p.tickers | length }}</td>
       </tr>
       {% else %}
-      <tr><td colspan="5" class="px-3 py-4 text-center text-slate-500">No portfolios yet.</td></tr>
+      <tr><td colspan="7" class="px-3 py-4 text-center text-slate-500">No portfolios yet.</td></tr>
       {% endfor %}
     </tbody>
   </table>

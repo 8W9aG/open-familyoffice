@@ -100,9 +100,48 @@ def test_every_recorded_backtest_loads_as_current():
 
 def test_a_portfolio_page_shows_no_strategy_backtest(root, tmp_path):  # noqa: F811
     (tmp_path / "backtests").mkdir()
-    (tmp_path / "backtests" / "mix.json").write_text("{}")  # a portfolio has no record
+    (tmp_path / "backtests" / "mix.json").write_text("{}")  # a portfolio has no strategy record
     _build(root, tmp_path)
     assert "Backtest in the repo" not in (tmp_path / "dist" / "portfolios" / "mix.html").read_text()
+
+
+def test_a_portfolio_page_shows_recorded_backtest_and_writeup(root, tmp_path):  # noqa: F811
+    registry = units.load(root)
+    unit = registry.portfolios["mix"]
+    fp = backtests.portfolio_fingerprint(registry, unit)
+    assert fp != backtests.portfolio_fingerprint(registry, replace(unit, weighting="equal"))
+    (root / "portfolios" / "mix.md").write_text("## Thesis\n\nOutperforms $1/N$.\n")
+    pdir = tmp_path / "backtests" / "portfolios"
+    pdir.mkdir(parents=True)
+    rec = {
+        "portfolio": "mix",
+        "fingerprint": fp,
+        "run": "2026-12-01T12:00:00+00:00",
+        "start": "2020-01-02T05:00:00+00:00",
+        "end": "2026-11-27T05:00:00+00:00",
+        "periods": 1000,
+        "verdict": "candidate",
+        "checks": [{"name": "look-ahead oracle", "passed": True, "reason": "caught"}],
+        backtests.NET: NET,
+        backtests.BENCHMARK: HOLD,
+        "metrics": {"turnover": 0.15, "costs": 0.002},
+    }
+    (pdir / "mix.json").write_text(json.dumps(rec))
+    assert backtests.load_portfolio(unit, registry, pdir).current is True
+    assert (
+        backtests.load_portfolio(replace(unit, weighting="equal"), registry, pdir).current is False
+    )
+    _build(root, tmp_path)
+    page = (tmp_path / "dist" / "portfolios" / "mix.html").read_text()
+    index = (tmp_path / "dist" / "portfolios" / "index.html").read_text()
+    assert "Backtest in the repo (run on 2026-12-01)" in page
+    assert "Thesis</h2>" in page and "<math" in page
+    assert "candidate" in index and "(backtest)" in index
+    # A stale portfolio fingerprint flags the recorded backtest on the rendered page.
+    (pdir / "mix.json").write_text(json.dumps({**rec, "fingerprint": "stale"}))
+    _build(root, tmp_path)
+    stale_page = (tmp_path / "dist" / "portfolios" / "mix.html").read_text()
+    assert "before a change" in stale_page or "stale" in stale_page or "changed" in stale_page
 
 
 def test_a_coded_strategy_hashes_its_module(tmp_path):

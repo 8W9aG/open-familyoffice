@@ -1,0 +1,12 @@
+name: Inverse-volatility multi-asset pool
+description: Diagonal risk-based weighting (1/sigma over a trailing 60-bar window) across six multi-asset #425 strategies with zero mean-return estimation, netting trades across strategies before IBKR costs (#614).
+status: prelive
+weighting: inverse_volatility
+window: 60
+strategies:
+  - strategy: bond-risk-premia
+  - strategy: crypto-momentum
+  - strategy: equity-premium-timing
+  - strategy: macro-cues
+  - strategy: time-series-momentum
+  - strategy: volatility-managed-spy

@@ -14,7 +14,7 @@
       {% set s = registry.strategies[h.strategy] %}
       <tr>
         <td class="whitespace-nowrap px-3 py-2">{{ unit_link(root, "strategies", h.strategy) }}</td>
-        <td class="px-3 py-2 tabular-nums">{{ "{:.1%}".format(h.weight) if h.weight is not none else "not set" }}</td>
+        <td class="px-3 py-2 tabular-nums">{{ "{:.1%}".format(h.weight) if h.weight is not none else (unit.weighting or "equal") }}</td>
         <td class="px-3 py-2">{{ s.horizon }}</td>
         <td class="px-3 py-2">{{ s.status }}</td>
       </tr>
@@ -24,9 +24,13 @@
 </div>
 <dl class="mt-6 divide-y divide-slate-200 dark:divide-slate-800">
   {% call fact("Status") %}{{ unit.status }}{% endcall %}
+  {% call fact("Weighting") %}{{ unit.weighting or ("fixed" if unit.holdings[0].weight is not none else "equal") }}{% if unit.window %} ({{ unit.window }}-bar trailing window){% endif %}{% endcall %}
   {% call fact("Tickers") %}{{ unit_links(root, "tickers", unit.tickers) }}{% endcall %}
 </dl>
-{{ tearsheet(record, backtest, paper, read_at) }}
+{% if writeup %}
+<section class="mt-8 prose prose-slate dark:prose-invert max-w-none">{{ writeup | safe }}</section>
+{% endif %}
+{{ tearsheet(record, backtest, paper, read_at, recorded) }}
 <h2 class="mt-8 text-lg font-semibold">The climb</h2>
 {% if climb %}
 <p class="mt-2 text-sm text-slate-600 dark:text-slate-400">The pool score over every strategy, whatever its verdict, on {{ climb.at[:10] }}, at a risk target of {{ climb.risk }} and a cap on capital use of {{ climb.cap }} (<code>docs/soundness.md</code> §6). A strategy joins only when the 5% quantile of its score is above 0. Each row is a trial of the pool, the strategies passed over included.</p>

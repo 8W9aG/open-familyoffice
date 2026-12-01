@@ -1,0 +1,12 @@
+name: Hierarchical risk parity multi-asset pool
+description: Correlation-aware Hierarchical Risk Parity (López de Prado, 2016) over a trailing 120-bar window across six multi-asset #425 strategies, clustering correlated SPY sleeves without covariance inversion (#600, #614).
+status: prelive
+weighting: hrp
+window: 120
+strategies:
+  - strategy: bond-risk-premia
+  - strategy: crypto-momentum
+  - strategy: equity-premium-timing
+  - strategy: macro-cues
+  - strategy: time-series-momentum
+  - strategy: volatility-managed-spy

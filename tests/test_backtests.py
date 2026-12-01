@@ -50,6 +50,19 @@ def test_every_backtest_belongs_to_a_registered_strategy():
     assert not orphans, f"remove the backtests of strategies that are gone: {sorted(orphans)}"
 
 
+@pytest.mark.parametrize("portfolio", sorted(REGISTRY.portfolios))
+def test_every_portfolio_has_a_current_recorded_backtest_and_writeup(portfolio):
+    from open_familyoffice import backtests
+
+    unit = REGISTRY.portfolios[portfolio]
+    kept = backtests.load_portfolio(unit, registry=REGISTRY)
+    assert kept is not None and kept.current, f"{portfolio} needs a current portfolio backtest"
+    assert kept.record["portfolio"] == portfolio
+    assert kept.record["verdict"] in VERDICTS
+    assert kept.record["periods"] > 0 and kept.record["checks"]
+    assert (units.REGISTRY / "portfolios" / f"{portfolio}.md").is_file()
+
+
 def test_the_fingerprint_changes_with_what_decides_the_result(tmp_path):
     unit = REGISTRY.strategies["spy-intraday-momentum"]
     base = backtest.fingerprint(unit)
