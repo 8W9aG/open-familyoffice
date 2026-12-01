@@ -312,9 +312,6 @@ def parse(text: str) -> dict[str, Any]:
 
     Returns:
         The canonical node tree.
-
-    Raises:
-        spec.SpecError: The expression breaks the closed syntax.
     """
     return _Parser(_tokenize(text)).parse()
 
