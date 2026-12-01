@@ -86,6 +86,7 @@ DAYS = ("all", "weekdays")  # the bars that price reads: every bar, or Monday to
 EVENTS = ("distribution",)  # the spin-off events that ``since`` measures days from (#829)
 WEIGHTS = ("equal", "score", "inverse_volatility")
 SIDES = ("long", "long_short", "sign")
+MAX_LEVERAGE = 10.0  # upper bound on a strategy's declared gross exposure cap (#962)
 
 
 class SpecError(ValueError):
@@ -243,9 +244,10 @@ def check(rule: Any, parameters: Parameters) -> dict[str, Any]:
         raise SpecError(f"rule.sizing.weights: one of {', '.join(WEIGHTS)}")
     if sizing["side"] not in SIDES:
         raise SpecError(f"rule.sizing.side: one of {', '.join(SIDES)}")
-    for name in ("gross", "cap"):
-        if name in sizing and not 0 < float(parameters[sizing[name]]) <= 1:
-            raise SpecError(f"rule.sizing.{name}: {sizing[name]} must be in (0, 1]")
+    if "gross" in sizing and not 0 < float(parameters[sizing["gross"]]) <= MAX_LEVERAGE:
+        raise SpecError(f"rule.sizing.gross: {sizing['gross']} must be in (0, {MAX_LEVERAGE:g}]")
+    if "cap" in sizing and not 0 < float(parameters[sizing["cap"]]) <= 1:
+        raise SpecError(f"rule.sizing.cap: {sizing['cap']} must be in (0, 1]")
     top = float(parameters[sizing["top"]]) if "top" in sizing else 1.0
     if not (top.is_integer() and top >= 1):
         raise SpecError(f"rule.sizing.top: {sizing['top']} must be a whole number, at least 1")
@@ -255,6 +257,37 @@ def check(rule: Any, parameters: Parameters) -> dict[str, Any]:
     if (sizing["weights"] == "inverse_volatility" or targets) and "window" not in sizing:
         raise SpecError("rule.sizing: inverse_volatility and a target need a window")
     return dict(rule)
+
+
+def leverage(raw: Any, rule: Mapping[str, Any] | None, parameters: Parameters) -> float:
+    """Validate a strategy's declared gross cap and check its rule's ``gross`` against it (#962).
+
+    Args:
+        raw: The strategy YAML's gross cap value (default 1.0).
+        rule: The checked rule, or None for a code strategy.
+        parameters: The strategy's parameters.
+
+    Returns:
+        The validated gross cap as a float.
+
+    Raises:
+        SpecError: ``raw`` is not a number in ``[1, MAX_LEVERAGE]``, or ``rule.sizing.gross``
+            exceeds it.
+    """
+    if (
+        isinstance(raw, bool)
+        or not isinstance(raw, int | float)
+        or not (1 <= float(raw) <= MAX_LEVERAGE)
+    ):
+        raise SpecError(f"leverage must be a number in [1, {MAX_LEVERAGE:g}]")
+    cap = float(raw)
+    if (
+        rule is not None
+        and "gross" in rule["sizing"]
+        and float(parameters[rule["sizing"]["gross"]]) > cap
+    ):
+        raise SpecError(f"rule.sizing.gross exceeds leverage {cap:g}")
+    return cap
 
 
 def _found(rule: Any, op: str, key: str) -> set[str]:

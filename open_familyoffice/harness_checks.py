@@ -25,8 +25,63 @@ if TYPE_CHECKING:  # the harness imports this module, so its types come in only 
     from open_familyoffice.harness import Run, Settings
 
 
+def _leverage_check(gross_cap: float, run: Run, settings: Settings) -> Check:
+    """Warning check reporting a levered strategy's gross cap and financing (#962).
+
+    Args:
+        gross_cap: The strategy's declared gross exposure cap (above 1).
+        run: The strategy's run.
+        settings: The evaluation settings.
+
+    Returns:
+        A non-gating check naming the gross cap and margin financing paid.
+    """
+    return Check(
+        "leverage",
+        True,
+        f"a warning that doesn't change the verdict (#962): gross cap {gross_cap:g}x, "
+        f"financing paid {run.financing / settings.capital:.2%} of starting capital "
+        f"(bill rate plus {settings.venue.margin_spread:.2%} margin spread)",
+    )
+
+
+def _warnings(
+    run: Run, registry: Registry, tickers: Sequence[str], settings: Settings, gross_cap: float
+) -> tuple[Check, ...]:
+    """Conditional warning checks that don't change the verdict.
+
+    Args:
+        run: The strategy's run.
+        registry: The registry.
+        tickers: The tickers traded.
+        settings: The evaluation settings.
+        gross_cap: The strategy's declared gross exposure cap (#962).
+
+    Returns:
+        Warning checks for unadjusted futures rolls, borrow fees, maker fills and gross cap.
+    """
+    checks: list[Check] = []
+    unadjusted = sorted(t for t in tickers if (c := registry.tickers[t].contract) is not None
+                        and c.adjustment == "none")  # fmt: skip
+    if unadjusted:  # each roll is a jump in the returns: a warning that doesn't change the verdict
+        checks.append(Check("futures roll", False, "a warning that doesn't change the verdict "
+                            f"(#464): {', '.join(unadjusted)} put one contract after another, "
+                            "unadjusted, so each roll is a price jump in the returns that no one "
+                            "could trade"))  # fmt: skip
+    if run.short:  # a default fee, not each stock's: a warning that doesn't change the verdict
+        checks.append(Check("borrow fee", False, "a warning that doesn't change the verdict (#554):"
+                            f" shorts pay a default fee of {settings.venue.borrow_fee:.2%} a year,"
+                            " not each stock's own rate"))  # fmt: skip
+    if settings.maker:  # trade-through maker fill report, warning only (#439)
+        checks.append(fills.limit_check(run.unfilled, run.touched))
+    if gross_cap > 1:  # levered cap report, warning only (#962)
+        checks.append(_leverage_check(gross_cap, run, settings))
+    return tuple(checks)
+
+
 def with_checks(e: Evaluation, run: Run, registry: Registry, tickers: Sequence[str],
-            settings: Settings, extra: dict[str, Estimate]) -> Evaluation:  # fmt: skip
+            settings: Settings, extra: dict[str, Estimate],
+            gross_cap: float = 1.0) -> Evaluation:  # fmt: skip
     """The verdict's record, with the harness's own metrics and checks added.
 
     Args:
@@ -36,6 +91,7 @@ def with_checks(e: Evaluation, run: Run, registry: Registry, tickers: Sequence[s
         tickers: The tickers it trades: a strategy's, or the union of a portfolio's.
         settings: The settings.
         extra: More metrics to add, such as the stress report's.
+        gross_cap: The strategy's declared gross exposure cap (#962).
 
     Returns:
         The record. The added checks don't change the verdict.
@@ -64,19 +120,7 @@ def with_checks(e: Evaluation, run: Run, registry: Registry, tickers: Sequence[s
               "(#231): " + (f"{', '.join(loose)} trade on unregulated venues" if loose
                             else "every ticker trades on a regulated venue")),
     )  # fmt: skip
-    unadjusted = sorted(t for t in tickers if (c := registry.tickers[t].contract) is not None
-                        and c.adjustment == "none")  # fmt: skip
-    if unadjusted:  # each roll is a jump in the returns: a warning that doesn't change the verdict
-        checks += (Check("futures roll", False, "a warning that doesn't change the verdict "
-                         f"(#464): {', '.join(unadjusted)} put one contract after another, "
-                         "unadjusted, so each roll is a price jump in the returns that no one "
-                         "could trade"),)  # fmt: skip
-    if run.short:  # a default fee, not each stock's: a warning that doesn't change the verdict
-        checks += (Check("borrow fee", False, "a warning that doesn't change the verdict (#554): "
-                         f"shorts pay a default fee of {settings.venue.borrow_fee:.2%} a year, "
-                         "not each stock's own rate"),)  # fmt: skip
-    if settings.maker:  # trade-through maker fill report, warning only (#439)
-        checks += (fills.limit_check(run.unfilled, run.touched),)
+    checks += _warnings(run, registry, tickers, settings, gross_cap)
     pace, warning = speed(run, settings.capital)
     return replace(e, metrics=metrics | pace, checks=e.checks + checks + warning)
 

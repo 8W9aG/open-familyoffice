@@ -107,9 +107,10 @@ def rule(**sizing):
         ({**rule(), "entry": PRICE}, "^rule: unknown field entry$"),
         (rule(weights="hrp"), "^rule.sizing.weights: one of equal, score, inverse_volatility$"),
         (rule(side="short"), "^rule.sizing.side: one of long, long_short, sign$"),
-        (rule(gross="two"), r"^rule.sizing.gross: two must be in \(0, 1\]$"),
+        (rule(gross="eleven"), r"^rule.sizing.gross: eleven must be in \(0, 10\]$"),
         (rule(cap="two"), r"^rule.sizing.cap: two must be in \(0, 1\]$"),
-        (rule(gross="zero"), r"^rule.sizing.gross: zero must be in \(0, 1\]$"),
+        (rule(gross="zero"), r"^rule.sizing.gross: zero must be in \(0, 10\]$"),
+        (rule(cap="zero"), r"^rule.sizing.cap: zero must be in \(0, 1\]$"),
         (rule(top="half"), "^rule.sizing.top: half must be a whole number, at least 1$"),
         (rule(top="zero"), "^rule.sizing.top: zero must be a whole number, at least 1$"),
         (rule(weights="inverse_volatility"), "need a window$"),
@@ -128,12 +129,15 @@ def rule(**sizing):
 )
 def test_a_bad_rule_is_refused(bad, match):
     with pytest.raises(spec.SpecError, match=match):
-        spec.check(bad, {**P, "zero": 0})
+        spec.check(bad, {**P, "zero": 0, "eleven": 11})
 
 
 def test_a_good_rule_passes_with_each_bound():
     assert spec.check(rule(gross="one", cap="half", top="one"), P) == rule(
         gross="one", cap="half", top="one"
+    )
+    assert spec.check(rule(gross="ten", cap="one"), {**P, "ten": 10}) == rule(
+        gross="ten", cap="one"
     )
     assert spec.check(rule(weights="inverse_volatility", window="w"), P)
 

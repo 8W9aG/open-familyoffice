@@ -28,8 +28,9 @@ from open_familyoffice import expr, fields, reliance, search, spec
 from open_familyoffice.contracts import MONTH_CODES, STYLES, Chain, Contract, chain, contract
 from open_familyoffice.fields import RegistryError, choice, flag, ids, parameters, read_fields
 from open_familyoffice.quotes import Spread, spread
+from open_familyoffice.spec import MAX_LEVERAGE
 
-__all__ = ["MONTH_CODES", "STYLES", "Chain", "Contract"]  # kept importable from units
+__all__ = ["MAX_LEVERAGE", "MONTH_CODES", "STYLES", "Chain", "Contract"]  # kept importable
 
 REGISTRY = Path(__file__).resolve().parents[1] / "registry"
 KINDS = ("datasets", "tickers", "strategies", "portfolios")
@@ -119,6 +120,7 @@ class Strategy:
     edges: tuple[reliance.Reliance, ...] = ()  # the graph edges it rests on (#430)
     search: dict[str, tuple[Any, ...]] = field(default_factory=dict)  # its own search (#435)
     benchmark: str | None = None  # "cash", a ticker id, or None for buy-and-hold (#961)
+    leverage: float = 1.0  # gross exposure cap Σ|w|, from 1 to MAX_LEVERAGE (#962)
 
 
 @dataclass(frozen=True)
@@ -256,7 +258,8 @@ def _strategy(path: Path, data: Any) -> Strategy:
         RegistryError: The strategy names no ticker, or its rule breaks the grammar.
     """
     f = read_fields(path, data, {"name", "description", "horizon", "status", "tickers"},
-                {"datasets", "parameters", "rule", "edges", "search", "benchmark"})  # fmt: skip
+                {"datasets", "parameters", "rule", "edges", "search", "benchmark",
+                 "leverage"})  # fmt: skip
     tickers = ids(path, "tickers", f["tickers"])
     if not tickers:
         raise RegistryError(f"{path}: tickers names no ticker")
@@ -266,6 +269,7 @@ def _strategy(path: Path, data: Any) -> Strategy:
     named = parameters(path, f.get("parameters", {}))
     try:
         rule = spec.check(expr.compile_rule(f["rule"]), named) if "rule" in f else None
+        leverage = spec.leverage(f.get("leverage", 1.0), rule, named)
     except spec.SpecError as error:
         raise RegistryError(f"{path}: {error}") from error
     return Strategy(path.stem, f["name"], f["description"],
@@ -274,7 +278,7 @@ def _strategy(path: Path, data: Any) -> Strategy:
                     _sources(path, "datasets", f.get("datasets", []), 0), named, rule=rule,
                     edges=reliance.parse(path, f.get("edges", [])),
                     search=search.parse(path, f.get("search", {}), named),
-                    benchmark=benchmark)  # fmt: skip
+                    benchmark=benchmark, leverage=leverage)  # fmt: skip
 
 
 def _portfolio(path: Path, data: Any) -> Portfolio:
