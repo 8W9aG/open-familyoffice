@@ -197,11 +197,11 @@ def _tearsheet(
         registry: The registry, used to check a recorded backtest's context (#988).
 
     Returns:
-        ``record``, ``backtest``, ``paper``, ``read_at``, ``recorded`` and ``failure`` for the
-        template:
-        each None when missing. ``read_at`` is when the store was copied from the Volume,
-        from its :data:`STORE_READ_AT` file. ``recorded`` is a strategy's backtest in the
-        repo (#874), which shows with no store too.
+        ``backtest``, ``paper``, ``read_at``, ``recorded`` and ``failure`` for the template,
+        each None when missing, and :func:`tearsheet_view.view`'s parts. ``read_at`` is
+        when the store was copied from the Volume, from its :data:`STORE_READ_AT` file.
+        ``recorded`` is the unit's backtest in the repo (#874), which shows with no store
+        too.
     """
     if kind not in ("strategies", "portfolios"):
         return {}
@@ -220,8 +220,8 @@ def _tearsheet(
         ran = backtest(record)
         traded = paper(s.ledger(kind, unit.id), VENUES[PAPER_VENUE])
         failure = _failure(kind, unit, store, record)
-    parts = {"record": record, "backtest": ran, "paper": traded, "read_at": read_at,
-             "recorded": kept, "failure": failure}  # fmt: skip
+    parts = {"backtest": ran, "paper": traded, "read_at": read_at, "recorded": kept,
+             "failure": failure}  # fmt: skip
     return parts | tearsheet_view.view(record, kept, ran, traded)
 
 

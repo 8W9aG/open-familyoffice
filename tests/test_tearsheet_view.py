@@ -74,6 +74,7 @@ def test_two_records_are_set_side_by_side_and_each_difference_is_marked():
                           "Mean excess over buy and hold after tax, a period"]  # fmt: skip
     assert rows["Verdict"] == v.Row("Verdict", "rejected", "candidate") and rows["Verdict"].differs
     assert rows["Span"].repo == "2 Jan 2020 to 27 Nov 2026"
+    assert rows["Span"].volume == f"{v.day(RECORD.start)} to {v.day(RECORD.end)}"
     assert rows["Periods"] == v.Row("Periods", "1,740", "4")
     assert rows["Trials"] == v.Row("Trials", "Its own run's", "2")
     assert rows["Costs, as a share of capital"] == v.Row(
@@ -143,6 +144,8 @@ def test_the_view_gathers_every_part():
     assert page["backtest_heat"] == [] and page["paper_heat"] == []
     assert v.view(None, _kept(), None, None)["verdict_checks"][0].name == "StepM"
     assert v.view(None, None, None, None)["verdict_checks"] == []
+    p = part("t", RECORD.series)
+    assert [name for name, _ in v.view(RECORD, None, p, None)["metrics"]][-2:] == [SORTINO, CVAR]
 
 
 def test_a_metric_has_one_label_and_one_format():
@@ -159,5 +162,8 @@ def test_a_metric_has_one_label_and_one_format():
     assert labels.text("x: return", 0.1) == "10.0%" and labels.text("days to exit", 0.17) == "0.17"
     assert labels.text("days to exit", math.inf) == "∞" and labels.text("odd", -math.inf) == "−∞"
     assert labels.text("odd", math.nan) == "—"
+    rising = labels.summary([0.1, 0.1], 2.0)
+    assert rising["max drawdown"] == 0.0 and rising["a year"] == pytest.approx(0.1)
+    assert rising["total"] == pytest.approx(0.21)
     with pytest.raises(ValueError, match="at least one return over a positive span"):
         labels.summary([0.01], 0.0)
