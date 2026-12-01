@@ -35,3 +35,41 @@ Crude oil (`CL`) is excluded because Yahoo's `CL=F` series includes the real neg
 Expected: a positive gross reversal spread (last week's losing metal outperforming last week's winning metal over the next week before costs). Because Yahoo's continuous metal futures lack quoted spreads and carry 33 to 53 bps estimated close-high-low spreads plus contract roll costs (`papers/time-series-momentum`), weekly rebalancing is expected to suffer heavy cost drag that may turn net excess return negative.
 
 Refuted as a tradable strategy if mean excess return over 1/N buy-and-hold after costs and tax is at or below zero, if DSR fails 0.95, or if costs consume more than Carver's one-third limit of gross Sharpe. Refuted as an empirical signal if last week's losing metal underperforms last week's winning metal even before costs.
+
+## The result
+
+The test: `scripts/backtest.py metals-weekly-reversal`, on Yahoo Finance continuous front-month bars for `GC`, `SI` and `HG` from 2000-08-31 to 2026-12-01 (6,594 periods, 26.2 years), rebalancing weekly. Idle cash earns FRED's three-month bill rate (`DTB3`), and UK tax applies.
+
+**Verdict label: rejected.** The deflated Sharpe ratio is 0.042 against the level 0.95, over 1 trial. StepM does not reject zero alpha at a 10% family-wise error rate. Mean excess return over 1/N buy-and-hold after costs and tax is −0.000651 a period.
+
+| Metric | Strategy, net | 1/N buy and hold |
+| --- | --- | --- |
+| Total | −93.7% | +342.2% |
+| A year | −10.0% | +5.8% |
+| Volatility | 23.2% | 21.8% |
+| Sharpe ratio | −0.34 | +0.37 |
+| Max drawdown | −96.6% | −61.6% |
+
+Mean gross exposure was 68.4%, and turnover was 20.1% a rebalance (nearly full weekly rotation). Costs summed to 180.4% of capital, and the `trading speed` check reported that return before costs was not positive (so costs took all of the Sharpe ratio).
+
+**The signal before costs.** Computing weekly close-to-close gross returns across the 1,368 shared weeks separates the weak underlying reversal signal from the massive futures cost drag:
+
+| Portfolio (weekly gross, close-to-close) | Weeks | Mean (bps/wk) | SD (bps/wk) | t-stat | Hit rate |
+| --- | --- | --- | --- | --- | --- |
+| Steepest decliner (when negative) | 967 | +30.82 | 375.33 | +2.55 | 54.08% (t = +2.54) |
+| Steepest decliner (all weeks) | 1,368 | +27.34 | 352.61 | +2.87 | 54.61% (t = +3.41) |
+| Top gainer (all weeks) | 1,368 | +19.24 | 373.66 | +1.90 | 52.12% (t = +1.57) |
+| 1/N metals | 1,368 | +22.53 | 286.05 | +2.91 | 54.09% (t = +3.03) |
+| Decliner minus gainer spread | 1,368 | +8.10 | 400.16 | +0.75 | 49.20% (t = −0.59) |
+
+**The thesis did not hold as a tradable strategy, and the gross reversal spread was weak.** Last week's losing metal did outperform last week's winning metal before costs (+27.34 vs +19.24 bps/wk), and buying negative decliners averaged +30.82 bps/wk (t = +2.55) versus +22.53 bps/wk for 1/N metals. However, the loser-minus-winner spread of +8.10 bps/wk is statistically insignificant (t = +0.75) across three correlated metals. Inside the harness, rotating weekly across Yahoo continuous futures — where close-high-low spread estimates run 33 to 53 bps plus contract roll charges (`papers/time-series-momentum`) — turned a small gross edge into a −93.7% net wipeout (−10.0%/yr).
+
+## What it did without
+
+- **CFTC Commitment of Traders (COT) data.** Kang, Rouwenhorst and Tang (2020) measure short-term speculator liquidity demand directly from weekly CFTC trader-position changes rather than price returns alone. #1107 asks for a full review and whether to add free CFTC COT data.
+- **Broad commodity cross-section and back-adjusted futures.** Three correlated metals give low cross-sectional power, and Yahoo's unadjusted front-month series add roll jumps and wide range-estimated spreads.
+- **Quoted futures spreads and futures venue.** Real COMEX front-month bid-ask spreads are a few basis points, far tighter than Yahoo's range-based estimates, though an +8.10 bps/wk spread (t = +0.75) would still struggle to clear even live costs reliably.
+
+## Literature issues opened
+
+- #1107: Kang, Rouwenhorst & Tang (2020), *The Journal of Finance*.
