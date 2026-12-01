@@ -14,6 +14,33 @@ from scipy.cluster.hierarchy import leaves_list, linkage
 from scipy.spatial.distance import pdist
 
 
+def _book_series(
+    book: Mapping[str, float],
+    closes: Mapping[str, Sequence[float]],
+    window: int,
+) -> np.ndarray | None:
+    """Trailing ``window`` ex-ante book returns for one strategy, or None if unavailable.
+
+    Args:
+        book: Strategy's target weights by ticker.
+        closes: Past closes by ticker, oldest first.
+        window: Number of trailing one-bar returns.
+
+    Returns:
+        1-D array of ``window`` returns (oldest first), or None when any price is missing or zero.
+    """
+    acc = np.zeros(window)
+    for t, w in book.items():
+        cs = closes.get(t)
+        if cs is None or len(cs) <= window:
+            return None
+        arr = np.asarray(cs[-window - 1 :], dtype=float)
+        if bool(np.any(arr[:-1] == 0.0)):
+            return None
+        acc += w * (arr[1:] / arr[:-1] - 1.0)
+    return acc
+
+
 def book_returns(
     shares: Mapping[str, Mapping[str, float]],
     closes: Mapping[str, Sequence[float]],
@@ -31,19 +58,13 @@ def book_returns(
         ordered oldest to newest. Returns an empty array when no strategy has positive spread.
     """
     active: list[str] = []
-    cols: list[list[float]] = []
+    cols: list[np.ndarray] = []
     # Compute each strategy's ex-ante book return from past closes only; skip cash or flat books.
     for sid, book in shares.items():
         if not book:
             continue
-        try:
-            series = [
-                sum(w * (closes[t][-1 - k] / closes[t][-2 - k] - 1.0) for t, w in book.items())
-                for k in range(window - 1, -1, -1)
-            ]
-        except (IndexError, KeyError, ZeroDivisionError):
-            continue
-        if float(np.std(series, ddof=1)) > 0.0:
+        series = _book_series(book, closes, window)
+        if series is not None and float(np.std(series)) > 0.0:
             active.append(sid)
             cols.append(series)
     if not active:
