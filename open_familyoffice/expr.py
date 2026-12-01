@@ -183,6 +183,7 @@ class _Parser:
             raise spec.SpecError(f"bare number {text!r} is not allowed: use a $parameter")
         if kind != "WORD":
             raise spec.SpecError(f"unexpected {text!r} in expression")
+        # Bare `price` is shorthand for `price()`; every other grammar operator needs `(...)`.
         self.pos += 1
         if text == "price" and self._peek() != ("(", "("):
             return {"price": {}}
@@ -223,6 +224,7 @@ class _Parser:
             self.pos += 1
             args.append(self._word("series", "text"))
         self._take(")", "series: expected ')'")
+        # Accept dotted `dataset.symbol[, field]` as well as positional `dataset, symbol[, field]`.
         if len(args) == 1:
             if "." not in args[0]:
                 raise spec.SpecError("series: give dataset.symbol or dataset, symbol")
