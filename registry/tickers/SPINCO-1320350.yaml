@@ -1,0 +1,8 @@
+name: "LENSAR, Inc. (LNSR, spin-off 2020-10-01)"
+market: equities
+venue: "Nasdaq"
+regulated: true
+currency: USD
+sources:
+  - dataset: spinco-prices
+    symbol: "1320350"

@@ -1,0 +1,8 @@
+name: "GE HealthCare Technologies Inc. (GEHC, spin-off 2023-01-03)"
+market: equities
+venue: "Nasdaq"
+regulated: true
+currency: USD
+sources:
+  - dataset: spinco-prices
+    symbol: "1932393"

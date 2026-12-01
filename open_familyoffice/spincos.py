@@ -17,6 +17,7 @@ from __future__ import annotations
 
 import json
 import re
+import urllib.error
 from collections import Counter
 from collections.abc import Callable, Iterable
 from datetime import UTC, datetime, timedelta
@@ -57,7 +58,7 @@ def periodic(pages: Iterable[dict[str, Any]]) -> list[tuple[str, str, str]]:
     found = []
     for page in pages:
         for n, form in enumerate(page["form"]):
-            if form in PERIODIC and page["isXBRL"][n]:
+            if form in PERIODIC and page["isXBRL"][n] and page["acceptanceDateTime"][n]:
                 when = datetime.fromisoformat(page["acceptanceDateTime"][n]).astimezone(UTC)
                 found.append((when.isoformat(), page["accessionNumber"][n],
                               page["primaryDocument"][n]))  # fmt: skip
@@ -176,7 +177,10 @@ def pull(store: Store, get: Get, history: History, now: datetime) -> Counter[str
         if distribution is None:
             outcomes[NO_DATE] += 1
             continue
-        ticker = symbol(cik, get)
+        try:
+            ticker = symbol(cik, get)
+        except (urllib.error.HTTPError, ValueError):
+            ticker = None
         if ticker is None:
             outcomes[NO_TICKER] += 1
             continue

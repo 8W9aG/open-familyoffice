@@ -1,0 +1,8 @@
+name: "MasterBrand, Inc. (MBC, spin-off 2022-12-14)"
+market: equities
+venue: "NYSE"
+regulated: true
+currency: USD
+sources:
+  - dataset: spinco-prices
+    symbol: "1941365"

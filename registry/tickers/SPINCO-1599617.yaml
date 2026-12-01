@@ -1,0 +1,8 @@
+name: "DNOW Inc. (DNOW, spin-off 2014-05-30)"
+market: equities
+venue: "NYSE"
+regulated: true
+currency: USD
+sources:
+  - dataset: spinco-prices
+    symbol: "1599617"

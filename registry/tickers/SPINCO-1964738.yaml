@@ -1,0 +1,8 @@
+name: "Solventum Corp (SOLV, spin-off 2024-04-01)"
+market: equities
+venue: "NYSE"
+regulated: true
+currency: USD
+sources:
+  - dataset: spinco-prices
+    symbol: "1964738"

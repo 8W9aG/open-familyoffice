@@ -27,7 +27,7 @@ from open_familyoffice.spec import PAIRS, WINDOWED, Parameters
 
 Node = Mapping[str, Any]
 CLOSE, VALUE = "Close", "value"  # the fields that price and series read by default
-INPUTS = ("price", "series", "clock", "filed", "member")
+INPUTS = ("price", "series", "clock", "filed", "member", "since")
 
 
 class Short(Exception):  # noqa: N818 (not an error: a value can't be read yet)
@@ -59,7 +59,7 @@ class Context:
         """An input's values, oldest first.
 
         Args:
-            op: "price", "series", "clock", "filed" or "member".
+            op: "price", "series", "clock", "filed", "member" or "since".
             args: The input's fields.
 
         Returns:
@@ -67,11 +67,12 @@ class Context:
             have a close, as ``price`` does with every day, so the two line up bar for bar.
             ``price`` with ``days: weekdays`` leaves out the weekend's bars.
         """
-        if op in ("filed", "member"):  # the ticker's own series in another dataset
-            name, field = ("field", VALUE) if op == "filed" else ("index", "member")
+        if op in ("filed", "member", "since"):  # the ticker's own series in another dataset
+            name, field = {"filed": ("field", VALUE), "member": ("index", "member"),
+                           "since": ("event", "days")}[op]  # fmt: skip
             key: tuple[str, ...] = (self.ticker, op, args[name])
             if key not in self.cache:
-                read = self.data.filed if op == "filed" else self.data.member
+                read = getattr(self.data, op)
                 bars = read(self.ticker, args[name])
                 self.cache[key] = [float(b.values[field]) for b in bars if field in b.values]
             return self.cache[key]

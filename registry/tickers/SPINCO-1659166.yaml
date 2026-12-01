@@ -1,0 +1,8 @@
+name: "Fortive Corp (FTV, spin-off 2016-07-02)"
+market: equities
+venue: "NYSE"
+regulated: true
+currency: USD
+sources:
+  - dataset: spinco-prices
+    symbol: "1659166"

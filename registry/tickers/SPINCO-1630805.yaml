@@ -1,0 +1,8 @@
+name: "Babcock & Wilcox Enterprises, Inc. (BW, spin-off 2015-06-30)"
+market: equities
+venue: "NYSE"
+regulated: true
+currency: USD
+sources:
+  - dataset: spinco-prices
+    symbol: "1630805"

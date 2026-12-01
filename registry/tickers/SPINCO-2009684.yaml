@@ -1,0 +1,8 @@
+name: "Seaport Entertainment Group Inc. (SEG, spin-off 2024-07-31)"
+market: equities
+venue: "NYSE"
+regulated: true
+currency: USD
+sources:
+  - dataset: spinco-prices
+    symbol: "2009684"

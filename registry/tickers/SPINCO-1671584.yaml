@@ -1,0 +1,8 @@
+name: "Aptevo Therapeutics Inc. (APVO, spin-off 2016-08-01)"
+market: equities
+venue: "Nasdaq"
+regulated: true
+currency: USD
+sources:
+  - dataset: spinco-prices
+    symbol: "1671584"

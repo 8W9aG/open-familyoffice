@@ -1,0 +1,8 @@
+name: "Crane Co (CR, spin-off 2023-04-03)"
+market: equities
+venue: "NYSE"
+regulated: true
+currency: USD
+sources:
+  - dataset: spinco-prices
+    symbol: "1944013"

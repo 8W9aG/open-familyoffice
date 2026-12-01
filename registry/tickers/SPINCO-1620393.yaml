@@ -1,0 +1,8 @@
+name: "NexPoint Residential Trust, Inc. (NXRT, spin-off 2015-03-31)"
+market: equities
+venue: "NYSE"
+regulated: true
+currency: USD
+sources:
+  - dataset: spinco-prices
+    symbol: "1620393"

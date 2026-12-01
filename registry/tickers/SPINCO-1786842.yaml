@@ -1,0 +1,8 @@
+name: "Vontier Corp (VNT, spin-off 2020-10-09)"
+market: equities
+venue: "NYSE"
+regulated: true
+currency: USD
+sources:
+  - dataset: spinco-prices
+    symbol: "1786842"

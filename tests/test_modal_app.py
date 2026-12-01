@@ -22,6 +22,8 @@ def test_the_modal_app_imports_with_its_tick_and_dependencies():
     assert graph in SCRIPT.read_text()
     assert isinstance(modal_app.evaluate_strategy, modal.Function)  # #820, run by hand
     assert modal_app.REQUIREMENTS.name == "modal-requirements.txt"
+    toml = '.add_local_file(str(ROOT / "pyproject.toml"), remote_path="/root/pyproject.toml")'
+    assert toml in SCRIPT.read_text()
 
 
 def _app():

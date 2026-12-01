@@ -40,6 +40,10 @@ class Fake:
         bars = self.series.get(Source("index-history", f"{index}.{ticker}"), [])
         return [Bar(b.time, {"member": b.values["value"]}) for b in bars]
 
+    def since(self, ticker, event):
+        bars = self.series.get(Source("since", f"{event}.{ticker}"), [])
+        return [Bar(b.time, {"days": b.values["value"]}) for b in bars]
+
 
 PRICE = {"price": {}}
 P = {"w": 2, "n": 1, "k": 3, "one": 1, "half": 0.5, "two": 2, "flag": True, "word": "x"}
@@ -595,3 +599,57 @@ def test_member_reads_the_ticker_s_own_membership():
     rule = {"score": PRICE, "when": {"member": {"index": "sp100"}},
             "sizing": {"weights": "equal", "side": "long"}}  # fmt: skip
     assert spec.indexes(rule) == {"sp100"} and spec.indexes({"score": PRICE}) == set()
+
+
+def test_since_reads_days_from_a_spinco_event_causally():
+    from open_familyoffice.spinoffs import DISTRIBUTION, SPINCO
+    from open_familyoffice.strategies import Data
+    from open_familyoffice.units import Dataset, Registry, Ticker
+
+    ages = {Source("since", "distribution.A"): [10.0, 45.0]}
+    assert read({"since": {"event": "distribution"}}, {"A": [1.0]}, series=ages) == 45.0
+    assert read({"since": {"event": "distribution"}}, {"A": [1.0]}, series=ages, back=1) == 10.0
+    with pytest.raises(spec.SpecError, match=r"^rule.score.since.event: one of distribution$"):
+        spec.node({"since": {"event": "merger"}}, P, "rule.score")
+
+    d0 = datetime(2025, 1, 10, tzinfo=UTC).timestamp()
+    d1 = datetime(2025, 1, 20, tzinfo=UTC).timestamp()
+    sp = Source("spinco-prices", "42")
+    ev = Source("sec-edgar", "spin-offs")
+    reg = Registry(
+        datasets={
+            "spinco-prices": Dataset(
+                "spinco-prices", "S", "d", "p", "u", "free", ("daily",), "biased", "derived"
+            )
+        },
+        tickers={
+            "SPINCO-42": Ticker("SPINCO-42", "S", "equities", "NYSE", True, "USD", (sp,)),
+            "OTHER": Ticker(
+                "OTHER", "O", "equities", "NYSE", True, "USD", (Source("yahoo-finance", "O"),)
+            ),
+        },
+        strategies={},
+        portfolios={},
+    )
+    price_bars = [
+        Bar("2025-01-05T00:00:00+00:00", {"Close": 10.0}),  # before any filing
+        Bar("2025-01-10T00:00:00+00:00", {"Close": 10.5}),  # exact filing time (d0: 0d)
+        Bar("2025-01-12T00:00:00+00:00", {"Volume": 5.0}),  # no Close: skipped
+        Bar("2025-01-15T00:00:00+00:00", {"Close": 11.0}),  # after first filing (d0: +5d)
+        Bar("2025-01-25T00:00:00+00:00", {"Close": 12.0}),  # after amendment (d1: +5d)
+    ]
+    event_bars = [
+        Bar("2025-01-08T00:00:00+00:00", {SPINCO: 99.0, DISTRIBUTION: d0}),  # another spinco
+        Bar("2025-01-09T00:00:00+00:00", {SPINCO: 42.0}),  # no distribution date yet
+        Bar("2025-01-10T00:00:00+00:00", {SPINCO: 42.0, DISTRIBUTION: d0}),
+        Bar("2025-01-20T00:00:00+00:00", {SPINCO: 42.0, DISTRIBUTION: d1}),
+    ]
+    data = Data(reg, {sp: price_bars, ev: event_bars})
+    assert data.since("OTHER", "distribution") == []
+    assert Data(reg, {sp: price_bars}).since("SPINCO-42", "distribution") == []
+    got = data.since("SPINCO-42", "distribution")
+    assert [(b.time, b.values["days"]) for b in got] == [
+        ("2025-01-10T00:00:00+00:00", pytest.approx(0.0)),
+        ("2025-01-15T00:00:00+00:00", pytest.approx(5.0)),
+        ("2025-01-25T00:00:00+00:00", pytest.approx(5.0)),
+    ]

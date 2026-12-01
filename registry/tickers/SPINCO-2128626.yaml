@@ -1,0 +1,8 @@
+name: "Vylor Inc. (VYLR, spin-off 2026-10-01)"
+market: equities
+venue: "NYSE"
+regulated: true
+currency: USD
+sources:
+  - dataset: spinco-prices
+    symbol: "2128626"

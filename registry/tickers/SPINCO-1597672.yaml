@@ -1,0 +1,8 @@
+name: "RAYONIER ADVANCED MATERIALS INC. (RYAM, spin-off 2014-06-27)"
+market: equities
+venue: "NYSE"
+regulated: true
+currency: USD
+sources:
+  - dataset: spinco-prices
+    symbol: "1597672"
