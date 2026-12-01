@@ -1,0 +1,5 @@
+credit: Ledoit & Wolf, 2004
+section: 'Evaluation: Sharpe inference and overfitting'
+status: planned
+why: Shrinking the sample covariance toward constant correlation raises an active manager's information
+  ratio at every size tested. The test has no 1/N benchmark or costs, and the target suits one asset class.

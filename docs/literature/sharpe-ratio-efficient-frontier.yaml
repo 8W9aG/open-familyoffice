@@ -1,0 +1,5 @@
+credit: Bailey & López de Prado, 2012
+section: 'Evaluation: Sharpe inference and overfitting'
+status: used
+why: 'The probabilistic Sharpe ratio and the minimum track record length under non-Normal returns. #8
+  implements them, and DSR builds on PSR.'

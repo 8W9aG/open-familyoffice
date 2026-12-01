@@ -1,0 +1,7 @@
+title: librosa
+credit: McFee et al., 2015
+section: Forecasts, calibration and scoring
+status: not applicable
+why: An audio library. Its STFT centres frames by default, so it looks ahead. Its onset windows are set
+  in seconds of audio and collapse to a single frame on daily prices. A trailing window or SciPy does
+  what the project could need.

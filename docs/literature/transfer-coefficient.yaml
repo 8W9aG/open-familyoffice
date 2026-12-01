@@ -1,0 +1,5 @@
+credit: Clarke, de Silva & Thorley, 2002
+section: 'Evaluation: Sharpe inference and overfitting'
+status: planned
+why: 'The transfer coefficient: how much of a signal''s skill constraints let through. Long only kept
+  0.58 on the S&P 500, and several constraints 0.31. #773 reports it for each strategy.'

@@ -1,0 +1,6 @@
+credit: Markowitz, 1952
+section: 'Evaluation: Sharpe inference and overfitting'
+status: used
+why: The mean-variance rule that the repo's portfolio rules depart from. Its inputs are beliefs the paper
+  doesn't estimate. The pool can estimate the covariances but not the means, so it weights by inverse
+  volatility.

@@ -1,0 +1,5 @@
+credit: Arian, Norouzi Mobarekeh & Seco, 2024
+section: 'Evaluation: Sharpe inference and overfitting'
+status: planned
+why: 'Compares k-fold, walk-forward, purged k-fold and CPCV by PBO and DSR on synthetic regime-switching
+  markets. #10 builds the splitters, and #31 studies the purge and embargo.'

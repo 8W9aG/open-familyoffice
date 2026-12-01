@@ -1,0 +1,6 @@
+credit: Soni & Goodman, 2017, with Kelly, 1956
+section: 'Evaluation: Sharpe inference and overfitting'
+status: not applicable
+why: The book is unread. Kelly shows that the best growth rate equals the information rate, with known
+  probabilities and reinvestment. Shannon's demon gains σ²/8 a year from rebalancing, which `one_over_n`
+  against `buy_and_hold` can measure after costs.

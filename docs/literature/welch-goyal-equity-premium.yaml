@@ -1,0 +1,5 @@
+credit: Welch & Goyal, 2008
+section: Forecasts, calibration and scoring
+status: planned
+why: Out of sample, 46 of 51 annual predictive regressions lose to the prevailing historical mean. The
+  mean is the baseline that any market-timing forecast must beat (#551).

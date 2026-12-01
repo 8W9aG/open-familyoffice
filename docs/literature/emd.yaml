@@ -1,0 +1,6 @@
+credit: Quinn et al., 2021
+section: Forecasts, calibration and scoring
+status: not applicable
+why: 'A full-sample sift fakes an edge: 60% hits on random walks, against 50.5% sifted on the past only.
+  Its newest values change as data arrive, and it finds cycles in white noise. A rule for the harness:
+  a feature''s past must not change.'

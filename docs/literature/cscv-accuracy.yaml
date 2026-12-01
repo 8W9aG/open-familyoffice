@@ -1,0 +1,5 @@
+credit: Bailey, Borwein, López de Prado & Zhu, appendices
+section: 'Evaluation: Sharpe inference and overfitting'
+status: planned
+why: 'How close CSCV''s PBO is to the truth on simulated trials: near in absolute terms, but up to 82%
+  high where a real edge sits. #11 and #12 use it for PBO''s error and level.'

@@ -1,0 +1,6 @@
+credit: Frazzini & Pedersen, 2014
+section: 'Evaluation: Sharpe inference and overfitting'
+status: planned
+why: 'Low-beta assets, levered to beta 1, beat high-beta ones in every asset class, before any cost: a
+  US Sharpe ratio of 0.75 for 1926–2009. The effect is weak in the largest stocks, and the leverage needs
+  financing. #588 would test it after costs.'

@@ -1,0 +1,6 @@
+credit: Gray & Vogel, 2016
+section: 'Evaluation: Sharpe inference and overfitting'
+status: planned
+why: 'A fully specified 12-1 momentum system with a smoothness filter and quarter-end rebalancing, 15.80%
+  a year net over 1927–2014. The enhancements were chosen on the same sample and add an insignificant
+  alpha. A candidate first strategy for #87, and a test case for #7 and #11.'

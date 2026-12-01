@@ -1,0 +1,7 @@
+title: Parametric Portfolio Policies
+credit: Brandt, Santa-Clara & Valkanov, 2009
+section: 'Evaluation: Sharpe inference and overfitting'
+status: planned
+why: Weights as a benchmark plus a tilt on a few standardised characteristics, fitted on the investor's
+  utility. Three coefficients for thousands of stocks. For a pool of about 10 strategies, two or three
+  traits at most.

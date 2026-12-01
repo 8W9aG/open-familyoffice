@@ -1,0 +1,6 @@
+credit: Paleologo, 2021
+section: 'Evaluation: Sharpe inference and overfitting'
+status: planned
+why: 'A fundamental PM''s process on a factor model: idiosyncratic forecasts, proportional sizing, factor-neutral
+  positions, risk limits, and PnL split into selection, sizing and timing. Its sizing tests are simulated.
+  #731 and #614 use it.'

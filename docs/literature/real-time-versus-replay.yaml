@@ -1,0 +1,6 @@
+credit: Chen & Pu, 2026
+section: Forecasts, calibration and scoring
+status: used
+why: Replaying past stock picks with a model whose training covers those dates gave 75.1% alpha, against
+  18.9% for the forecasts actually made then. 47% to 83% of the gap is hindsight. It supports O10's rule
+  to count only evidence after a model's release.

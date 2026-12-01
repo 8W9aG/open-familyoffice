@@ -1,0 +1,6 @@
+credit: Yin, Miki, Lesnichenko & Gural, 2026
+section: Forecasts, calibration and scoring
+status: planned
+why: 'Five engines given the same strategy, data and costs agree exactly at zero cost. With costs they
+  diverge, by up to 3.7% of total return for high-turnover rotations. Cost a trade × turnover predicts
+  it. #869 checks the harness against a reference engine.'

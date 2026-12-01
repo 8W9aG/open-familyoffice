@@ -1,0 +1,6 @@
+credit: Derman & Miller, 2016
+section: Forecasts, calibration and scoring
+status: planned
+why: 'The hedged option''s P&L, its discrete-hedging error (about 0.89/√n of its value), costs, and the
+  models of the smile. A simulation of the P&L and error formulas agrees with them. #482 marks option
+  positions with the quoted smile.'

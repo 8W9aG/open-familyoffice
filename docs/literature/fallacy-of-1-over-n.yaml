@@ -1,0 +1,5 @@
+credit: Kritzman, Page & Turkington, 2010
+section: 'Evaluation: Sharpe inference and overfitting'
+status: planned
+why: 'The reply to DeMiguel et al.: with long-run means or none, long-only optimised portfolios beat 1/N.
+  Mostly a minimum-variance result, with no significance test. #614 should avoid short-sample means.'
