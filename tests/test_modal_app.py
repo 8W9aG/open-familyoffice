@@ -34,11 +34,12 @@ def test_scheduled_runs_tick_autoeval_and_monthly_graph(monkeypatch):
     monkeypatch.setattr(modal_app, "_run_tick", lambda: calls.append("tick"))
     monkeypatch.setattr(modal_app, "_evaluate_new", lambda: calls.append("evaluate-new"))
     monkeypatch.setattr(modal_app, "_build_graph", lambda: calls.append("build-graph"))
+    monkeypatch.setattr(modal_app, "_pull_gdelt", lambda: calls.append("gdelt"))
     modal_app._scheduled(datetime(2026, 2, 15, 10, 7, tzinfo=UTC))
-    assert calls == ["tick", "evaluate-new"]
+    assert calls == ["tick", "evaluate-new", "gdelt"]
     calls.clear()
     modal_app._scheduled(datetime(2026, 3, 1, 3, 7, tzinfo=UTC))
-    assert calls == ["tick", "evaluate-new", "build-graph"]
+    assert calls == ["tick", "evaluate-new", "build-graph", "gdelt"]
 
 
 def test_evaluate_task_runs_the_evaluate_command_on_the_volume_then_commits(monkeypatch):

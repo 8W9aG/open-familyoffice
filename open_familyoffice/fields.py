@@ -161,3 +161,22 @@ def ids(path: Path, name: str, value: Any) -> tuple[str, ...]:
     if len(set(value)) != len(value):
         raise RegistryError(f"{path}: {name} names an id twice")
     return tuple(value)
+
+
+def aliases(path: Path, value: Any) -> tuple[str, ...]:
+    """A ticker's aliases: the other names that news gives it, each in lower case (#963).
+
+    Args:
+        path: The ticker's file.
+        value: The parsed ``aliases`` field.
+
+    Returns:
+        The aliases.
+
+    Raises:
+        RegistryError: The value isn't a list of non-empty strings in lower case.
+    """
+    if not isinstance(value, list) or not all(isinstance(a, str) and a and a == a.lower()
+                                              for a in value):  # fmt: skip
+        raise RegistryError(f"{path}: aliases is not a list of names in lower case")
+    return tuple(value)

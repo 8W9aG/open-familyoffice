@@ -100,6 +100,7 @@ class Ticker:
     # then its publisher, and no strategy may hold it (#560).
     tradable: bool = True
     spread: Spread | None = None  # its quoted spread, for a liquid fund (#841)
+    aliases: tuple[str, ...] = ()  # other names that news gives it, in lower case (#963)
     strategies: list[str] = field(default_factory=list)  # the strategies that trade it
     portfolios: list[str] = field(default_factory=list)  # the portfolios that hold them
 
@@ -218,7 +219,7 @@ def _ticker(path: Path, data: Any) -> Ticker:
             block of another market. Or a ticker in the economic market is tradable.
     """
     required = {"name", "market", "venue", "regulated", "currency", "sources"}
-    f = read_fields(path, data, required, {"contract", "chain", "tradable", "spread"})
+    f = read_fields(path, data, required, {"contract", "chain", "tradable", "spread", "aliases"})
     market = choice(path, "market", f["market"], MARKETS)
     tradable = flag(path, "tradable", f["tradable"]) if "tradable" in f else True
     if market == ECONOMIC and tradable:
@@ -242,6 +243,7 @@ def _ticker(path: Path, data: Any) -> Ticker:
         chain(path, f["chain"]) if "chain" in f else None,
         tradable,
         spread(path, f["spread"]) if "spread" in f else None,
+        aliases=fields.aliases(path, f.get("aliases", [])),
     )
 
 

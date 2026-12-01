@@ -14,3 +14,4 @@ sources:
     symbol: "XOM"
   - dataset: sec-insiders
     symbol: "2115436"
+aliases: ["exxon mobil", "exxon"]  # news names it so (#963)

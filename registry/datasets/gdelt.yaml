@@ -1,0 +1,8 @@
+name: GDELT news emotions
+description: "The news emotion counts of each equity ticker, from GDELT's Global Knowledge Graph (GKG) batches of 15 minutes (#963). An article counts for a ticker when one of its organisations, cleaned of punctuation and legal suffixes, equals the ticker's cleaned name or one of its `aliases`. A bar holds the ticker's mentions and words in one batch, and the word counts of 16 GCAM dimensions, named by their dictionary: WordNet Affect 1.1, LIWC and Loughran–McDonald. The series `all` holds each batch's articles and words. A bar is known at its batch's time. The history starts at the first run on 2026-12-01: the maintainer chose to fetch forward only (#812). The hourly tick reads each batch since the last one, up to eight. Run it by hand: `open-familyoffice gdelt --store <root>`."
+provider: The GDELT Project
+url: https://www.gdeltproject.org/
+access: free
+survivorship: free
+publish: derived
+frequencies: [hourly]
