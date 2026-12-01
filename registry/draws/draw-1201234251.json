@@ -1,0 +1,33 @@
+{
+  "id": "draw-1201234251",
+  "drawn_at": "2026-12-01T23:42:51.779369+00:00",
+  "seed": 779369,
+  "kind": "strategies",
+  "mode": "explore",
+  "market": "futures",
+  "horizon": "weekly",
+  "unit": null,
+  "notes": [
+    "mode: no strategies in futures at weekly to revise, so explore"
+  ],
+  "redraws": [],
+  "suggestions": {
+    "tickers": [
+      "HG",
+      "SI",
+      "CL",
+      "GC"
+    ],
+    "datasets": [
+      "yahoo-finance"
+    ],
+    "signals": [
+      "aqr-data-library",
+      "sec-xbrl",
+      "kalshi",
+      "spinco-prices",
+      "football-data"
+    ]
+  },
+  "branch": "experiment/draw-1201234251"
+}
