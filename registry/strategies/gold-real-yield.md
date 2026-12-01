@@ -34,3 +34,33 @@ The traders who lose to the rule are the holders of gold who stay in it through 
 Expected: GLD is held about half of the weeks. The Sharpe ratio after costs is above GLD's, and the max drawdown is smaller than GLD's.
 
 Refuted if its mean excess return over GLD after costs and tax is at or below zero, or if its deflated Sharpe ratio is below the harness's level. The relation in the letter is about the same period. So a refutation would mean that the past four weeks' change in the real yield doesn't forecast the next week. That would not mean that the relation in the letter is false.
+
+## The result
+
+The test: `scripts/backtest.py gold-real-yield`, on Yahoo Finance's daily bars of GLD from 2004-11-19 to 2026-12-01 (5,542 periods), trading once each week. FRED's `DFII10` was read as known at each time. Idle cash earned FRED's three-month bill rate, and UK tax applied.
+
+**Verdict label: candidate.** The deflated Sharpe ratio is 0.997 against the level 0.95, over 1 trial. StepM doesn't reject a zero alpha at a family-wise error of 10%. The mean excess over GLD after costs and tax is −0.000268 a period.
+
+| Metric | Strategy, net | GLD bought and held |
+| --- | --- | --- |
+| Total | +322.1% | +644.9% |
+| A year | +6.8% | +9.5% |
+| Volatility | 12.7% | 18.3% |
+| Sharpe ratio | +0.58 | +0.59 |
+| Max drawdown | −39.2% | −45.6% |
+
+Mean gross exposure was 48.2%, near the half that the thesis expected. Turnover was 4.5% a rebalance. Costs, summed over the run as a share of capital, were 102.6%, and they take 39% of the Sharpe ratio before costs, over Carver's limit of a third.
+
+**The thesis did not hold.** The rule's drawdown was smaller than GLD's, as expected. But its Sharpe ratio was not above GLD's (+0.58 against +0.59), and its mean excess over GLD after costs and tax was below zero, which is the refutation that the thesis stated. Out of gold for about half the weeks, it earned about half of gold's risk premium with about two thirds of its volatility. So the past four weeks' change in the real yield didn't pick the better weeks for gold. The same-period relation in Barsky et al. (2021) isn't tested here, and this result doesn't refute it.
+
+## What it did without
+
+- **Gold itself.** GLD is a fund that holds bullion, with a fee of 0.40% a year, not spot gold. Its prices start in November 2004, so the test misses 2003–2004, when `DFII10` already exists.
+- **The letter's measure.** The letter's main real rate is the nominal yield minus a survey forecast of inflation. This rule uses the TIPS yield, which the letter uses only in its daily regression.
+- **A survivor sample.** Yahoo Finance drops delisted funds. GLD is alive, so the warning applies in form more than in fact.
+- **A search.** The 20-bar window was not tuned. A shorter or longer window, or a level of the real yield in place of its change, would each be a new trial in this family.
+
+## Literature issues opened
+
+- #1066: Barsky, Epstein, Lafont-Mueller & Yoo (2021), *Chicago Fed Letter* No. 464.
+- Erb & Harvey (2013) has no issue: its abstract is about inflation hedging, and this thesis doesn't rest on it.
