@@ -33,7 +33,7 @@ description: Draw the next strategy or portfolio to build with `open-familyoffic
    - The exact rule and its parameters.
    - The result expected, and the result that would refute it.
 4. **Claim it.** Commit `registry/draws.jsonl` and the thesis, push the branch, and open a draft PR, with the commands that `--steps` prints.
-5. **Test it.** Write the unit as a spec (`registry/strategies/<id>.yaml` or `registry/portfolios/<id>.yaml`, #612), with no code of its own. Where the grammar can't say what the thesis needs, add the operator to the interpreter in its own PR, with tests of each new path. Then run the harness: `scripts/backtest.py` for a strategy, or `evaluate-portfolio` for a portfolio. Every run is a trial in the ledger (#7).
+5. **Test it.** Write the unit as a spec (`registry/strategies/<id>.yaml` or `registry/portfolios/<id>.yaml`, #612), with no code of its own. The grammar may not say what the thesis needs, or the harness may not run it. Then add the operator or fix the harness in its own PR, with tests of each new path (`test-new-paths`). Land that PR first. Don't bend the thesis to fit the grammar. The maintainer encouraged this on 2026-12-01. Then run the harness: `scripts/backtest.py` for a strategy, or `evaluate-portfolio` for a portfolio. Every run is a trial in the ledger (#7).
 6. **Write it up** in the same `.md`, below the thesis:
    - The test, the result with its verdict label and score, and whether the thesis held.
    - What the unit had to do without, such as a proxy or a short sample.
