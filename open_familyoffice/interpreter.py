@@ -84,7 +84,7 @@ class Context:
             key = (args["dataset"], args["symbol"], args.get("field", VALUE))
         if key not in self.cache:
             bars = self.data.ticker(self.ticker) if op != "series" else next(
-                (v for s, v in self.data.series.items()
+                (self.data.series[s] for s in self.data.series
                  if (s.dataset, s.symbol) == key[:2]), [])  # fmt: skip
             if op == "clock":
                 self.cache[key] = [hours(b.time, args["zone"]) for b in bars if CLOSE in b.values]

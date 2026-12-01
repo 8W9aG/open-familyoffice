@@ -23,6 +23,8 @@ import statistics
 from collections.abc import Callable, Sequence
 from statistics import NormalDist
 
+import numpy as np
+
 from open_familyoffice.bootstrap import circular
 from open_familyoffice.evaluation import Estimate
 
@@ -391,13 +393,13 @@ def long_run_variance(values: Sequence[float], lags: int) -> float:
         >>> round(long_run_variance([1.0, 2.0, 2.0, 1.0, 3.0], 1), 4)
         0.312
     """
-    n = len(values)
-    mean = statistics.fmean(values)
-    dev = [v - mean for v in values]
-    variance = sum(v * v for v in dev) / n
+    arr = np.asarray(values, dtype=float)
+    n = len(arr)
+    dev = arr - float(arr.mean())
+    variance = float(np.dot(dev, dev)) / n
     for k in range(1, lags + 1):  # pragma: no mutate, equivalent: lag lags + 1 has weight 0
         weight = 1 - k / (lags + 1)
-        variance += 2 * weight * sum(dev[t] * dev[t - k] for t in range(k, n)) / n
+        variance += 2 * weight * float(np.dot(dev[k:], dev[:-k])) / n
     return variance
 
 

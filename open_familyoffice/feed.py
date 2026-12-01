@@ -13,7 +13,7 @@ from __future__ import annotations
 
 import bisect
 import math
-from collections.abc import Callable, Mapping, Sequence
+from collections.abc import Callable, Iterator, Mapping, Sequence
 from datetime import datetime, timedelta
 from typing import Any, Protocol
 
@@ -47,6 +47,9 @@ class Basis:
     def at(self, t: datetime) -> list[Bar]:
         """The bars up to ``t``, as known at ``t``, on the share basis of ``t``.
 
+        Returns the running view directly without copying it (#998). Callers must treat
+        the list as read-only and must not keep it across later reads.
+
         Args:
             t: The time of the read, with a time zone, no earlier than the last read.
 
@@ -70,7 +73,7 @@ class Basis:
             new = [self.latest[time] for time in self.times[:shown]]
             found = [(b.time, b.values[SPLIT]) for b in new if b.values.get(SPLIT)]
         self.view += [scaled(b, _factor(b, found)) for b in new]
-        return list(self.view)
+        return self.view
 
     def _take(self, cutoff: float) -> None:
         """Take in each line that became public by ``cutoff``.
@@ -85,12 +88,13 @@ class Basis:
             _, _, line = self.queue[self.taken]
             self.taken += 1
             time = datetime.fromisoformat(line["time"])
+            # Check before insort: self.times[len(self.view) - 1] is the last bar in view.
+            if self.view and time <= self.times[len(self.view) - 1]:
+                self.view = []
             # A later line wins, as in store.known_lines: the queue is in that order.
             if time not in self.latest:
                 bisect.insort(self.times, time)
             self.latest[time] = Known(time, line["values"], datetime.fromisoformat(line["seen_at"]))
-            if self.view and time <= datetime.fromisoformat(self.view[-1].time):
-                self.view = []
 
 
 def _factor(bar: Known, splits: list[tuple[datetime, float]]) -> float:
@@ -137,6 +141,62 @@ def incremental() -> Feed:
         return index.at(t)
 
     return feed
+
+
+class Lazy(Mapping[Any, list[Bar]]):
+    """A per-bar map of series that reads each source only on first access (#998)."""
+
+    def __init__(
+        self,
+        records: Mapping[Any, Sequence[dict[str, Any]]],
+        now: datetime,
+        read: Feed,
+        delays: Mapping[str, timedelta],
+    ) -> None:
+        """Store the sources and feed for a single bar time ``now``.
+
+        Args:
+            records: Each source's stored lines.
+            now: The time of the bar.
+            read: The feed function.
+            delays: Each dataset's back-fill delay.
+        """
+        self._records = records
+        self._now = now
+        self._read = read
+        self._delays = delays
+        self._cache: dict[Any, list[Bar]] = {}
+
+    def __getitem__(self, src: Any) -> list[Bar]:
+        """Read and cache ``src`` at ``now`` on first access.
+
+        Args:
+            src: The source key.
+
+        Returns:
+            The bars of ``src`` up to ``now``.
+        """
+        if src not in self._cache:
+            self._cache[src] = self._read(
+                self._records[src], self._now, self._delays.get(src.dataset)
+            )
+        return self._cache[src]
+
+    def __iter__(self) -> Iterator[Any]:
+        """Yield each available source without reading its lines.
+
+        Returns:
+            An iterator of source keys.
+        """
+        return iter(self._records)
+
+    def __len__(self) -> int:
+        """Count the available sources without reading them.
+
+        Returns:
+            The number of sources.
+        """
+        return len(self._records)
 
 
 class Readings(Protocol):

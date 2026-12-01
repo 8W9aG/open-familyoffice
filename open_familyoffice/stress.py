@@ -16,6 +16,7 @@ the harness reports four things with no error and no pass level:
 
 from __future__ import annotations
 
+import bisect
 import contextlib
 import math
 import statistics
@@ -82,14 +83,19 @@ def liquidity(run: Run, m: Market, capital: float) -> dict[str, Estimate]:
     fills = {"max fill share of bar volume": Estimate(run.max_fill_share),
              "fills capped by volume": Estimate(float(run.capped)),
              "fills with no volume": Estimate(float(run.unvolumed))}  # fmt: skip
+    # Sort each ticker's volumes once so each bar uses O(log T) bisect (#998).
+    vol_idx = {t: (ts, [vs[x] for x in ts]) for t, vs in m.volumes.items() if (ts := sorted(vs))}
     wealth, shares = capital, []
     for i, held in enumerate(run.held):
         start = m.times[i]
         for ticker, w in held.items():
-            past = [v for t, v in m.volumes.get(ticker, {}).items() if t <= start]
-            if not past or not w:
+            if not w or ticker not in vol_idx:
                 continue
-            average = statistics.fmean(past[-VOLUME_DAYS:])
+            ts, vs = vol_idx[ticker]
+            pos = bisect.bisect_right(ts, start)
+            if not pos:
+                continue
+            average = statistics.fmean(vs[max(0, pos - VOLUME_DAYS) : pos])
             size = abs(w) * wealth / m.closes[ticker][start]
             shares.append(size / average if average > 0 else math.inf)
         wealth *= 1 + run.returns[i]
@@ -173,10 +179,11 @@ def factor_share(returns: Sequence[float], changes: Sequence[float]) -> float:
     return statistics.correlation(returns, changes) ** 2
 
 
-def _level_at(levels: dict[datetime, float], t: datetime) -> float:
+def _level_at(times: Sequence[datetime], levels: dict[datetime, float], t: datetime) -> float:
     """A stress series' last level known by ``t``.
 
     Args:
+        times: The series' sorted timestamps.
         levels: The series' level at each of its own times.
         t: The time.
 
@@ -186,10 +193,10 @@ def _level_at(levels: dict[datetime, float], t: datetime) -> float:
     Raises:
         ValueError: The series has no level by then.
     """
-    before = [k for k in sorted(levels) if k <= t]
-    if not before:
+    pos = bisect.bisect_right(times, t)
+    if not pos:
         raise ValueError(f"the stress series has no level by {t.isoformat()}")
-    return levels[before[-1]]
+    return levels[times[pos - 1]]
 
 
 def factor_changes(levels: dict[datetime, float], times: Sequence[datetime]) -> list[float]:
@@ -204,7 +211,9 @@ def factor_changes(levels: dict[datetime, float], times: Sequence[datetime]) -> 
     Returns:
         One change per period: the level known at its end less the level known at its start.
     """
-    return [_level_at(levels, end) - _level_at(levels, start) for start, end in pairwise(times)]
+    keys = sorted(levels)
+    return [_level_at(keys, levels, end) - _level_at(keys, levels, start)
+            for start, end in pairwise(times)]  # fmt: skip
 
 
 def _levels(records: Records, source: Source, at: datetime) -> dict[datetime, float]:
@@ -236,10 +245,11 @@ def factor_rows(series: Sequence[dict[datetime, float]],
     Returns:
         One row per period, or None for a period that ends before a series' first level.
     """
+    indexed = [(sorted(levels), levels) for levels in series]
     rows: list[list[float] | None] = []
     for end in times[1:]:
         try:
-            rows.append([_level_at(levels, end) for levels in series])
+            rows.append([_level_at(keys, levels, end) for keys, levels in indexed])
         except ValueError:
             rows.append(None)
     return rows

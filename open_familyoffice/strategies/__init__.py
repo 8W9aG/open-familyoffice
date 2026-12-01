@@ -22,7 +22,7 @@ from __future__ import annotations
 
 import importlib
 import math
-from collections.abc import Callable
+from collections.abc import Callable, Mapping
 from dataclasses import dataclass, field
 from datetime import datetime
 from typing import Any, cast
@@ -51,7 +51,7 @@ class Data:
     """The bars that a strategy may read: its tickers' series and its other series."""
 
     registry: Registry
-    series: dict[Source, list[Bar]]
+    series: Mapping[Source, list[Bar]]
     _spinoffs: dict[int, list[tuple[str, float]]] = field(
         default_factory=dict, init=False, repr=False, compare=False
     )

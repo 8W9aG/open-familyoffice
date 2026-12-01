@@ -9,6 +9,7 @@ date isn't known is paid, and reinvested, on its ex-date as before.
 
 from __future__ import annotations
 
+import bisect
 from collections.abc import Mapping, Sequence
 from datetime import date, datetime, timedelta
 from typing import Any
@@ -56,6 +57,32 @@ def deferred(dividends: Mapping[datetime, float], known: Mapping[date, float], s
 
 
 Dividends = dict[str, dict[datetime, float]]  # each ticker's dividends a unit, by ex-date
+
+
+def by_bar(
+    dividends: Mapping[str, Mapping[datetime, float]], times: Sequence[datetime]
+) -> dict[datetime, Dividends]:
+    """Group each ticker's dividends by the end time of the bar they fall in (#998).
+
+    A dividend at ``ex`` belongs to the bar ``(times[i - 1], times[i]]`` when
+    ``times[i - 1] < ex <= times[i]``. Indexing once avoids rescanning all dividends on
+    every bar.
+
+    Args:
+        dividends: Each ticker's dividends a unit, by ex-date.
+        times: The market's times, in ascending order.
+
+    Returns:
+        For each bar end time with at least one dividend, each ticker's dividends in that bar.
+    """
+    grouped: dict[datetime, Dividends] = {}
+    for ticker, ds in dividends.items():
+        for ex, amount in ds.items():
+            # bisect_left gives the first bar end >= ex; i > 0 ensures ex > times[i - 1].
+            i = bisect.bisect_left(times, ex)
+            if 0 < i < len(times):
+                grouped.setdefault(times[i], {}).setdefault(ticker, {})[ex] = amount
+    return grouped
 
 
 def on_ex_date(dividends: Mapping[str, Mapping[datetime, float]],

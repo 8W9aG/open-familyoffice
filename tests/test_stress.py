@@ -346,3 +346,12 @@ def test_each_fill_at_a_bar_with_no_volume_is_counted():
     m = _market({"A": [100.0] * 4}, {"A": [0.0] * 4})
     flip = simulate(m, lambda n, _w: {"A": 1.0 if n.day % 2 else 0.5}, FREE, 1000.0)
     assert flip.unvolumed == 3  # one fill on each of the three days, none capped
+
+
+def test_liquidity_skips_bars_before_a_ticker_s_first_volume():
+    m = _market({"A": [100.0, 100.0, 100.0]})
+    later_vol = replace(m, volumes={"A": {m.times[1]: 1000.0}})
+    run = simulate(_uncapped(m), lambda _n, _w: {"A": 1.0}, FREE, 1000.0)
+    # Day 0 has no volume yet (pos == 0); day 1 sees 1000.0 (10 shares / 1000 = 0.01).
+    out = liquidity(run, later_vol, 1000.0)
+    assert out["max share of daily volume"].value == pytest.approx(0.01)
