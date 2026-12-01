@@ -373,6 +373,17 @@ class Readings(Protocol):
             The bars, each with ``value``, in time order, or none.
         """
 
+    def earnings(self, ticker: str, field: str) -> list[Any]:
+        """The bars of one post-earnings surprise field at each Item 2.02 release (#915).
+
+        Args:
+            ticker: The ticker's id.
+            field: The field, one of ``earnings.FIELDS`` (``change`` or ``sue``).
+
+        Returns:
+            The bars, each with ``value``, in time order, or none.
+        """
+
     def member(self, ticker: str, index: str) -> list[Any]:
         """The bars of a ticker's membership of an index (#865).
 

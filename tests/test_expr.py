@@ -44,6 +44,7 @@ OPERATOR_CASES = [
     ("clock(America/New_York)", {"clock": {"zone": "America/New_York"}}),
     ("filed(revenue)", {"filed": {"field": "revenue"}}),
     ("insider(buys)", {"insider": {"field": "buys"}}),
+    ("earnings(sue)", {"earnings": {"field": "sue"}}),
     ("member(sp100)", {"member": {"index": "sp100"}}),
     ("since(distribution)", {"since": {"event": "distribution"}}),
     ("$calm", {"value": {"name": "calm"}}),

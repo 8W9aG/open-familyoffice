@@ -392,6 +392,7 @@ def _rule_defs() -> dict[str, Any]:
     Returns:
         The ``$defs`` mapping for :func:`schema`.
     """
+    from open_familyoffice.earnings import FIELDS as EARNINGS_FIELDS
     from open_familyoffice.insiders import FIELDS as INSIDER_FIELDS
     from open_familyoffice.membership import ARTICLES
     from open_familyoffice.xbrl import NAMES as XBRL_NAMES
@@ -400,6 +401,7 @@ def _rule_defs() -> dict[str, Any]:
         ("price", "days"): list(spec.DAYS),
         ("filed", "field"): list(XBRL_NAMES),
         ("insider", "field"): list(INSIDER_FIELDS),
+        ("earnings", "field"): list(EARNINGS_FIELDS),
         ("member", "index"): list(ARTICLES),
         ("since", "event"): list(spec.EVENTS),
     }
@@ -408,7 +410,7 @@ def _rule_defs() -> dict[str, Any]:
         "weights": {"type": "string", "enum": list(spec.WEIGHTS)},
         "side": {"type": "string", "enum": list(spec.SIDES)},
         **{
-            k.rstrip("?"): {"type": "string", "minLength": 1}
+            k.removesuffix("?"): {"type": "string", "minLength": 1}
             for k in spec.SIZING
             if k not in ("weights", "side")
         },  # fmt: skip
