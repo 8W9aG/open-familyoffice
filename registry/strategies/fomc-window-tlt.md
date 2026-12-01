@@ -34,3 +34,39 @@ In Hillenbrand's model, bond markets learn about long-run interest-rate trends t
 Expected: positive average gross return across scheduled FOMC windows, minimal transaction costs (about eight round trips a year at TLT's 1 bp spread), a smaller maximum drawdown than `TLT` buy-and-hold, and a higher net Sharpe ratio than `TLT`. Because Yahoo Finance keeps about 730 calendar days of hourly bars (roughly 23 scheduled meetings in 2024–2026), statistical power is low.
 
 Refuted if the average gross return across the 2024–2026 FOMC windows is at or below zero, if the net Sharpe ratio is below `TLT` buy-and-hold, or if the deflated Sharpe ratio fails the harness's 0.95 level.
+
+## The result
+
+The test: `scripts/backtest.py fomc-window-tlt`, on Yahoo Finance hourly `TLT` bars and `macro-calendar` `fomc.statement` from 2024-01-04 to 2026-12-01 (5,072 periods, 23 scheduled FOMC meetings). Idle cash earns FRED's three-month bill rate (`DTB3`). Fills pay IBKR US stock costs (using TLT's 1 bp quoted spread) and UK tax.
+
+**Verdict label: paper trade.** Every gating check passed. The deflated Sharpe ratio is 0.993 against the level 0.95, over 1 trial. StepM rejects zero alpha at a 10% family-wise error rate. Mean excess return after costs and tax is +0.000045 a period over `TLT` (and +0.000018 over market competitor `AGG`).
+
+| Metric | Strategy, net | Buy and hold (`TLT`) |
+| --- | --- | --- |
+| Total | +14.5% | −9.1% |
+| A year | +4.8% | −3.2% |
+| Volatility | 3.4% | 12.2% |
+| Sharpe ratio | +1.41 | −0.21 |
+| Max drawdown | −3.1% | −18.1% |
+
+Mean gross exposure was 6.2%, and turnover was 0.9% a rebalance (about eight round trips a year). Costs summed to 0.5% of capital over nearly three years, taking only 4% of the Sharpe ratio before costs (well within Carver's limit of a third).
+
+**The signal before costs.** Separating the 23 scheduled FOMC windows from the rest of the sample exposes an important caveat behind the `paper trade` label:
+
+| Slice | Observations | Mean gross (bps) | t-stat | Hit rate | Compounded price return |
+| --- | --- | --- | --- | --- | --- |
+| Inside FOMC windows (by meeting) | 23 | +4.56 | +0.16 | 52.17% | +0.84% |
+| Inside FOMC windows (hourly bars) | 317 | +0.31 | +0.18 | 47.95% | +0.84% |
+| Outside FOMC windows (hourly bars) | 4,755 | −0.39 | −0.93 | 49.97% | −18.72% |
+
+**Did the thesis hold? Only weakly, with a major caveat.** Every headline metric beat `TLT` buy-and-hold (+14.5% vs −9.1%, Sharpe +1.41 vs −0.21, drawdown −3.1% vs −18.1%), and `TLT` prices were slightly positive inside the 23 FOMC windows (+0.84%) while falling −18.72% outside them. However, three-month Treasury bills earned roughly +13.4% (+4.4%/yr) over this span while the strategy sat in bills 93.8% of the time. The harness's Sharpe ratio over the bill rate is 0.00 a period, and the 23-meeting gross price return averages only +4.56 bps (t = +0.16). Almost all of the +1.41 headline Sharpe ratio comes from holding high-yielding cash rather than `TLT`, not from a statistically confirmed FOMC-window bond alpha.
+
+## What it did without
+
+- **A long sample.** Yahoo Finance holds only about 730 calendar days of hourly bars (23 scheduled FOMC meetings here). Testing the same three-day FOMC window on daily `TLT` bars back to 2002 (roughly 190 meetings) would have far higher power, and would be a natural revision.
+- **A cash benchmark.** Because the rule is in cash 93.8% of the time, comparing against `TLT` rewards avoiding a −9.1% bond sell-off with 4.4% T-bills. Benchmarking a revision against `cash` would test the FOMC-window edge directly.
+- **The full paper.** We read only the citation and published summary of Hillenbrand (2025) before testing. #1084 asks for a full review.
+
+## Literature issues opened
+
+- #1084: Hillenbrand (2025), *The Review of Financial Studies*.

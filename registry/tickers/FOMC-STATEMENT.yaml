@@ -1,0 +1,9 @@
+name: Scheduled and unscheduled FOMC statements
+market: economic
+venue: Federal Reserve Board, FOMC calendars
+regulated: false
+currency: USD
+tradable: false
+sources:
+  - dataset: macro-calendar
+    symbol: fomc.statement
