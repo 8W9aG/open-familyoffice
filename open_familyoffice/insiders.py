@@ -30,10 +30,12 @@ import zipfile
 from collections.abc import Callable, Iterator
 from datetime import UTC, datetime, timedelta
 
+from open_familyoffice import web
 from open_familyoffice.store import KNOWN, Bar
 
 URL = ("https://www.sec.gov/files/structureddata/data/insider-transactions-data-sets/"
        "{year}q{quarter}_form345.zip")  # fmt: skip
+MAX_TABLE = 256 * 1024 * 1024  # the largest uncompressed table read from a quarter's zip
 FIRST = (2006, 1)  # the first quarter of the data sets
 OVERLAP = timedelta(days=7)  # how far before the last bar a later pull starts
 FORMS = ("4", "4/A")
@@ -65,9 +67,11 @@ def _rows(archive: zipfile.ZipFile, name: str) -> Iterator[dict[str, str]]:
         Each row, by column name.
     """
     with archive.open(name) as raw:
-        # pragma: no mutate, equivalent: the case of "utf-8", or the default on a UTF-8 system
-        text = io.TextIOWrapper(raw, encoding="utf-8", errors="replace")  # pragma: no mutate
-        yield from csv.DictReader(text, delimiter="\t", quoting=csv.QUOTE_NONE)
+        body = web.read(raw, name, MAX_TABLE)
+    # pragma: no mutate, equivalent: the case of "utf-8", or the default on a UTF-8 system
+    buf = io.BytesIO(body)
+    text = io.TextIOWrapper(buf, encoding="utf-8", errors="replace")  # pragma: no mutate
+    yield from csv.DictReader(text, delimiter="\t", quoting=csv.QUOTE_NONE)
 
 
 def _number(text: str) -> float:

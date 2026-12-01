@@ -78,7 +78,7 @@ def test_the_house_index_gives_its_transaction_reports():
 
 def test_an_oversized_house_index_is_refused(monkeypatch):
     monkeypatch.setattr(c, "MAX_INDEX", 10)
-    with pytest.raises(ValueError, match="over 10 bytes"):
+    with pytest.raises(ValueError, match="the House's index 2025FD.xml.*over 10 bytes"):
         c.house_reports(_index(("P", "1", "1/1/2025")))
 
 
@@ -108,10 +108,11 @@ class FakeOpener:
     """Answers each request from a table of paths, and records the requests."""
 
     def __init__(self, pages):
-        self.pages, self.requests = pages, []
+        self.pages, self.requests, self.timeouts = pages, [], []
 
     def open(self, request, timeout):
         self.requests.append(request)
+        self.timeouts.append(timeout)
         path = request.full_url.removeprefix(c.SENATE)
         page = self.pages[path]
         return io.BytesIO(page if isinstance(page, bytes) else page.encode())
@@ -124,7 +125,7 @@ def test_a_session_accepts_the_notice_and_sends_its_token():
     opener = FakeOpener({"/search/home/": HOME})
     session = c.Session(opener, gap=0)
     session.accept()
-    assert session.token == "tok123"
+    assert session.token == "tok123" and opener.timeouts == [60, 60]
     get, post = opener.requests
     assert get.data is None and get.get_header("User-agent") == c.AGENT
     assert post.data == b"prohibition_agreement=1&csrfmiddlewaretoken=tok123"
@@ -338,3 +339,23 @@ def test_the_command_and_the_modal_function(tmp_path, monkeypatch):
     monkeypatch.setattr(modal_app.volume, "commit", lambda: calls.append(("commit",)))
     modal_app.pull_congress_trades.local(2025)
     assert calls == [("run", (Path("/data"), 2025)), ("commit",)]
+
+
+def test_provider_ids_paths_redirects_and_reply_sizes_are_checked(monkeypatch):
+    from open_familyoffice import web
+
+    assert any(isinstance(h, web.SameHostRedirects) for h in c.Session().opener.handlers)
+    for bad in ("../1", "", "1/2"):
+        with pytest.raises(ValueError, match="is not a House report id"):
+            c.house_reports(_index(("P", bad, "1/1/2025")))
+    session = c.Session(FakeOpener({}), gap=0)
+    for bad_path in (".other.test/x", "//other.test/x", "relative"):
+        with pytest.raises(ValueError, match="is not a path on the Senate's site"):
+            session.send(bad_path)
+    monkeypatch.setattr(web, "MAX_BYTES", 4)
+    big = c.Session(FakeOpener({"/x/": b"12345"}), gap=0)
+    with pytest.raises(ValueError, match=f"{c.SENATE}/x/.*over 4 bytes"):
+        big.send("/x/")
+    monkeypatch.setattr(c.urllib.request, "urlopen", lambda _req, timeout: io.BytesIO(b"12345"))
+    with pytest.raises(ValueError, match="https://example.test/x.*over 4 bytes"):
+        c.fetch("https://example.test/x", gap=0)

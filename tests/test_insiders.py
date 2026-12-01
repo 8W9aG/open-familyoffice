@@ -146,3 +146,9 @@ def test_the_registry_reads_through_the_sec_s_paced_contact(monkeypatch):
     monkeypatch.setattr(insiders, "_read", {})
     with pytest.raises(fetchers.FetchSkipped, match="SEC_USER_AGENT"):
         fetcher("320193", "daily", None)
+
+
+def test_an_oversized_table_in_a_quarter_zip_is_refused(monkeypatch):
+    monkeypatch.setattr(insiders, "MAX_TABLE", 10)
+    with pytest.raises(ValueError, match=r"SUBMISSION\.tsv.*over 10 bytes"):
+        insiders.days(_zip())

@@ -36,6 +36,7 @@ from pathlib import Path
 from typing import Any
 from xml.etree import ElementTree
 
+from open_familyoffice import web
 from open_familyoffice.store import KNOWN, Bar, Store
 from open_familyoffice.units import Source
 
@@ -45,6 +46,7 @@ HOUSE = "https://disclosures-clerk.house.gov/public_disc"
 HOUSE_INDEX = HOUSE + "/financial-pdfs/{year}FD.zip"
 HOUSE_REPORT = HOUSE + "/ptr-pdfs/{year}/{doc}.pdf"
 SENATE = "https://efdsearch.senate.gov"
+DOC_ID = re.compile(r"[A-Za-z0-9_-]+")  # a House report's DocID
 PAGE = 100  # the Senate search's rows per request
 MAX_PAGES = 1000  # the most pages read, 100,000 reports; the Senate files a few hundred a year
 MAX_INDEX = 50_000_000  # the largest House index read, in bytes; a year's is about 1 MB
@@ -153,20 +155,23 @@ def house_reports(raw: bytes) -> list[Report]:
         Each report of filing type P, in the index's order.
 
     Raises:
-        ValueError: The index's XML is over :data:`MAX_INDEX` bytes.
+        ValueError: The index's XML is over :data:`MAX_INDEX` bytes, or a DocID is not sound.
     """
     with zipfile.ZipFile(io.BytesIO(raw)) as archive:
         name = next(n for n in archive.namelist() if n.endswith(".xml"))
-        if archive.getinfo(name).file_size > MAX_INDEX:
-            raise ValueError(f"the House's index {name} is over {MAX_INDEX:,} bytes")
-        root = ElementTree.fromstring(archive.read(name))  # noqa: S314 (its size is capped)
+        with archive.open(name) as member:
+            data = web.read(member, f"the House's index {name}", MAX_INDEX)
+        root = ElementTree.fromstring(data)  # noqa: S314 (its size is capped)
     found = []
     for entry in root:
         if entry.findtext("FilingType") == "P":
+            doc = entry.findtext("DocID") or ""
+            if not DOC_ID.fullmatch(doc):
+                raise ValueError(f"{doc!r} is not a House report id")
             who = " ".join(entry.findtext(k) or "" for k in ("First", "Last")).strip()
-            found.append(Report("house", f"{who} ({entry.findtext('StateDst')})",
-                                entry.findtext("DocID") or "",
-                                _day(entry.findtext("FilingDate") or "")))  # fmt: skip
+            # pragma: no mutate, equivalent: any missing FilingDate fails _day
+            filed = _day(entry.findtext("FilingDate") or "")  # pragma: no mutate
+            found.append(Report("house", f"{who} ({entry.findtext('StateDst')})", doc, filed))
     return found
 
 
@@ -221,7 +226,9 @@ class Session:
     """
 
     def __init__(self, opener: Any = None, gap: float = GAP) -> None:
-        self.opener = opener or urllib.request.build_opener(urllib.request.HTTPCookieProcessor())
+        self.opener = opener or urllib.request.build_opener(
+            web.SameHostRedirects, urllib.request.HTTPCookieProcessor()
+        )
         self.gap, self.token = gap, ""
 
     def send(self, path: str, form: dict[str, str] | None = None) -> str:
@@ -233,13 +240,21 @@ class Session:
 
         Returns:
             The response's text.
+
+        Raises:
+            ValueError: The path isn't a site-relative path, or the reply is over
+                :data:`web.MAX_BYTES`.
         """
+        if not path.startswith("/") or path.startswith("//"):
+            raise ValueError(f"{path!r} is not a path on the Senate's site")
         time.sleep(self.gap)
         data = urllib.parse.urlencode(form).encode() if form is not None else None
-        headers = HEADERS | {"X-CSRFToken": self.token}
-        request = urllib.request.Request(SENATE + path, data, headers)  # noqa: S310 (a fixed https URL)
+        # pragma: no mutate, equivalent: urllib capitalises HTTP header names
+        headers = HEADERS | {"X-CSRFToken": self.token}  # pragma: no mutate
+        url = SENATE + path
+        request = urllib.request.Request(url, data, headers)  # noqa: S310 (a fixed https URL)
         with self.opener.open(request, timeout=60) as response:
-            body: bytes = response.read()
+            body = web.read(response, url)
         return body.decode(errors="replace")  # UTF-8, with a stray byte replaced
 
     def accept(self) -> None:
@@ -398,10 +413,10 @@ def fetch(url: str, gap: float = GAP) -> bytes:
         The file's bytes.
     """
     time.sleep(gap)
-    request = urllib.request.Request(url, headers={"User-Agent": AGENT})  # noqa: S310 (https)
+    # pragma: no mutate, equivalent: urllib capitalises HTTP header names
+    request = urllib.request.Request(url, headers={"User-Agent": AGENT})  # noqa: S310  # pragma: no mutate
     with urllib.request.urlopen(request, timeout=60) as response:  # noqa: S310 (a fixed https URL)
-        body: bytes = response.read()
-    return body
+        return web.read(response, url)
 
 
 def _house(root: Path, year: int, get: Callable[[str], bytes], counts: Counter[str]) -> None:
