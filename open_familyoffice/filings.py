@@ -49,6 +49,9 @@ SECTIONS = {  # each form's sections: the start of its heading, and of the next 
 }  # fmt: skip
 TABLE = re.compile(r"<table\b.*?</table\s*>", re.I | re.S)
 WORD = re.compile(r"[a-z]+(?:'[a-z]+)?")
+ACCESSION = re.compile(r"\d{10}-\d{2}-\d{6}")  # an SEC accession number
+DOCUMENT = re.compile(r"[A-Za-z0-9_-][A-Za-z0-9._-]*(?:/[A-Za-z0-9_-][A-Za-z0-9._-]*)*")
+SUBMISSION = re.compile(r"[A-Za-z0-9_-]+\.json")  # an older submissions page's file name
 
 
 class Filing(NamedTuple):
@@ -211,7 +214,12 @@ def path(root: Path, cik: int, accession: str) -> Path:
 
     Returns:
         The file's path.
+
+    Raises:
+        ValueError: The accession number isn't in SEC form.
     """
+    if not ACCESSION.fullmatch(accession):
+        raise ValueError(f"{accession!r} is not an SEC accession number")
     return root / FOLDER / str(cik) / f"{accession}.json"
 
 
@@ -226,11 +234,16 @@ def read(root: Path, cik: int, filing: Filing, get: Get) -> dict[str, str]:
 
     Returns:
         The filing's parts (:func:`split`).
+
+    Raises:
+        ValueError: The filing's accession number or document name is not sound.
     """
     kept = path(root, cik, filing.accession)
     if kept.is_file():
         parts = json.loads(kept.read_text())["parts"]
         return cast("dict[str, str]", parts)  # pragma: no mutate, equivalent: a type's name
+    if not DOCUMENT.fullmatch(filing.document):
+        raise ValueError(f"{filing.document!r} is not a filing document")
     folder = filing.accession.replace("-", "")
     raw = get(FILING_URL.format(cik=cik, folder=folder, name=filing.document))
     parts = split(clean(raw), filing.form)
@@ -251,11 +264,17 @@ def pull(store: Store, cik: int, get: Get, now: datetime) -> tuple[int, int]:
 
     Returns:
         The new and the revised values that the store recorded.
+
+    Raises:
+        ValueError: A submissions file's name is not sound.
     """
     main = json.loads(get(SUBMISSIONS_URL.format(name=f"CIK{cik:010d}.json")))
     pages = [main["filings"]["recent"]]
-    pages += [json.loads(get(SUBMISSIONS_URL.format(name=f["name"])))
-              for f in main["filings"].get("files", [])]  # fmt: skip
+    for entry in main["filings"].get("files", []):
+        name = entry["name"]
+        if not SUBMISSION.fullmatch(name):
+            raise ValueError(f"{name!r} is not a submissions file")
+        pages.append(json.loads(get(SUBMISSIONS_URL.format(name=name))))
     filings = listed(pages)
     parts = {f.accession: read(store.root, cik, f, get) for f in filings}
     bars = []

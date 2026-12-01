@@ -44,6 +44,7 @@ ALIASES = {"APPL": "AAPL", "HONA": "HON", "BRK-B": "BRK.B", "FB": "META", "PCLN"
            "BK": "BNY", "KFT": "MDLZ", "UTX": "RTX", "SLE": "HSH", "CTS": "CTSH"}  # fmt: skip
 FIELD = "member"  # a bar's field: 1 while the symbol is a member, else 0
 KEEP = timedelta(hours=1)  # how long one pull's history serves the next symbols' pulls
+CONTINUE = ("continue", "rvcontinue")  # the continuation keys the API returns for revisions
 _kept: dict[str, tuple[datetime, list[Revision]]] = {}  # each index's history, with when read
 
 
@@ -164,21 +165,28 @@ def revisions(article: str) -> list[tuple[datetime, str]]:
 
     Returns:
         The revisions, oldest first.
+
+    Raises:
+        ValueError: The article ran past :data:`web.MAX_PAGES` pages.
     """
     out: list[tuple[datetime, str]] = []
     more: dict[str, str] = {}
-    while True:
-        query = {"action": "query", "prop": "revisions", "titles": article, "rvlimit": "20",
-                 "rvprop": "timestamp|content", "rvslots": "main", "rvdir": "newer",
-                 "format": "json", **more}  # fmt: skip
+    for _ in range(web.MAX_PAGES):
+        query = {
+            **{k: v for k, v in more.items() if k in CONTINUE},
+            "action": "query", "prop": "revisions", "titles": article, "rvlimit": "20",
+            "rvprop": "timestamp|content", "rvslots": "main", "rvdir": "newer",
+            "format": "json",
+        }  # fmt: skip
         answer = _page(query)
         for r in next(iter(answer["query"]["pages"].values())).get("revisions", []):
             text = r.get("slots", {}).get("main", {}).get("*", "")
-            out.append((datetime.fromisoformat(r["timestamp"].replace("Z", "+00:00")), text))
+            out.append((datetime.fromisoformat(r["timestamp"]), text))
         if "continue" not in answer:
             return out
         more = answer["continue"]
         time.sleep(PAUSE)
+    raise ValueError(web.too_many_pages(article))
 
 
 def fetch(symbol: str, horizon: str, last: str | None) -> list[Bar]:
