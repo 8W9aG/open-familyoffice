@@ -12,3 +12,5 @@ sources:
     symbol: "899051"
   - dataset: index-history
     symbol: "ALL"
+  - dataset: sec-insiders
+    symbol: "899051"

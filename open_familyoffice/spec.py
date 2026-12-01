@@ -19,7 +19,10 @@ act on one bar of the day (#821). ``price`` with ``days: weekdays`` reads only t
 Monday to Friday, in UTC. Then a window of bars spans the same time for a coin that trades
 every day as for a stock (#823). ``forecast`` fits a regression on past samples only, and
 forecasts with today's inputs (#824). ``filed`` is a field of the ticker's own filings in
-``sec-xbrl``, such as its annual revenue, as filed by then (#828). ``member`` is 1 while the
+``sec-xbrl``, such as its annual revenue, as filed by then (#828). ``insider`` reads a field
+of the ticker's Form 4 filings in ``sec-insiders``, summed onto each trading day (#908). A
+rule can use it for net open-market purchases over a window (Lakonishok & Lee, 2001, #910;
+Cohen, Malloy & Pomorski, 2012, #911). ``member`` is 1 while the
 ticker is a member of an index, as known then, else 0 (#865). Each other node reads its
 children at an offset of ``back`` bars, so ``lag`` and the crossings need no state.
 :func:`interpreter.interpret` gives the ``targets(data, now)`` function that the harness and
@@ -47,13 +50,14 @@ Parameters = Mapping[str, str | int | float | bool]
 
 # Each operator's fields, by kind: a child node, a list of nodes, a parameter's name or a
 # text. A field whose name ends in "?" is optional.
-WINDOWED = ("return", "mean", "median", "min", "zscore", "volatility")
+WINDOWED = ("return", "mean", "median", "min", "sum", "zscore", "volatility")
 PAIRS = ("ratio", "difference", "gt", "lt", "ge", "le", "crosses_above", "crosses_below")
 GRAMMAR: dict[str, dict[str, str]] = {
     "price": {"days?": "text"},
     "series": {"dataset": "text", "symbol": "text", "field?": "text"},
     "clock": {"zone": "text"},
     "filed": {"field": "text"},
+    "insider": {"field": "text"},
     "member": {"index": "text"},
     "since": {"event": "text"},
     "value": {"name": "param"},
@@ -146,6 +150,11 @@ def node(value: Any, parameters: Parameters, where: str) -> None:
         raise SpecError(f"{where}.price.days: one of {', '.join(DAYS)}")
     if op == "filed" and args["field"] not in NAMES:
         raise SpecError(f"{where}.filed.field: one of {', '.join(NAMES)}")
+    if op == "insider":
+        from open_familyoffice.insiders import FIELDS as INSIDER_FIELDS  # store reads units/spec
+
+        if args["field"] not in INSIDER_FIELDS:
+            raise SpecError(f"{where}.insider.field: one of {', '.join(INSIDER_FIELDS)}")
     if op == "member":
         from open_familyoffice.membership import ARTICLES  # a cycle: store reads units and spec
 
@@ -232,6 +241,18 @@ def filed_fields(rule: Any) -> set[str]:
         The fields.
     """
     return _found(rule, "filed", "field")
+
+
+def insider_fields(rule: Any) -> set[str]:
+    """The ``sec-insiders`` fields that a rule's ``insider`` inputs read (#908).
+
+    Args:
+        rule: A checked rule, or any part of one.
+
+    Returns:
+        The fields.
+    """
+    return _found(rule, "insider", "field")
 
 
 def indexes(rule: Any) -> set[str]:

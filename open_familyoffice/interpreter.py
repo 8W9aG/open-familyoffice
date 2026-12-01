@@ -27,7 +27,7 @@ from open_familyoffice.spec import PAIRS, WINDOWED, Parameters
 
 Node = Mapping[str, Any]
 CLOSE, VALUE = "Close", "value"  # the fields that price and series read by default
-INPUTS = ("price", "series", "clock", "filed", "member", "since")
+INPUTS = ("price", "series", "clock", "filed", "insider", "member", "since")
 
 
 class Short(Exception):  # noqa: N818 (not an error: a value can't be read yet)
@@ -59,7 +59,7 @@ class Context:
         """An input's values, oldest first.
 
         Args:
-            op: "price", "series", "clock", "filed", "member" or "since".
+            op: "price", "series", "clock", "filed", "insider", "member" or "since".
             args: The input's fields.
 
         Returns:
@@ -67,9 +67,10 @@ class Context:
             have a close, as ``price`` does with every day, so the two line up bar for bar.
             ``price`` with ``days: weekdays`` leaves out the weekend's bars.
         """
-        if op in ("filed", "member", "since"):  # the ticker's own series in another dataset
-            name, field = {"filed": ("field", VALUE), "member": ("index", "member"),
-                           "since": ("event", "days")}[op]  # fmt: skip
+        if op in ("filed", "insider", "member", "since"):  # ticker's own series in another dataset
+            fields = {"filed": ("field", VALUE), "insider": ("field", VALUE),
+                      "member": ("index", "member"), "since": ("event", "days")}  # fmt: skip
+            name, field = fields[op]
             key: tuple[str, ...] = (self.ticker, op, args[name])
             if key not in self.cache:
                 read = getattr(self.data, op)
@@ -200,6 +201,8 @@ def _windowed(op: str, child: Node, window: int, ctx: Context, back: int) -> flo
         return statistics.fmean(xs)
     if op == "min":
         return min(xs)
+    if op == "sum":
+        return sum(xs)
     if op == "median":
         return statistics.median(xs)
     spread = statistics.stdev(xs) if window > 1 else 0.0

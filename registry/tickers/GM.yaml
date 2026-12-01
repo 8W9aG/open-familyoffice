@@ -12,3 +12,5 @@ sources:
     symbol: "1467858"
   - dataset: index-history
     symbol: "GM"
+  - dataset: sec-insiders
+    symbol: "1467858"

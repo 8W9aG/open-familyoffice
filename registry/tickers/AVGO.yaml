@@ -12,3 +12,5 @@ sources:
     symbol: "1730168"
   - dataset: index-history
     symbol: "AVGO"
+  - dataset: sec-insiders
+    symbol: "1730168"

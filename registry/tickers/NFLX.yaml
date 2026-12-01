@@ -12,3 +12,5 @@ sources:
     symbol: "1065280"
   - dataset: index-history
     symbol: "NFLX"
+  - dataset: sec-insiders
+    symbol: "1065280"

@@ -12,3 +12,5 @@ sources:
     symbol: "874766"
   - dataset: index-history
     symbol: "HIG"
+  - dataset: sec-insiders
+    symbol: "874766"

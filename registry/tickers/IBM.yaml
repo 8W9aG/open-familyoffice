@@ -12,3 +12,5 @@ sources:
     symbol: "51143"
   - dataset: index-history
     symbol: "IBM"
+  - dataset: sec-insiders
+    symbol: "51143"

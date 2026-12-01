@@ -12,3 +12,5 @@ sources:
     symbol: "707549"
   - dataset: index-history
     symbol: "LRCX"
+  - dataset: sec-insiders
+    symbol: "707549"

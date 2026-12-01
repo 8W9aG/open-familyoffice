@@ -12,3 +12,5 @@ sources:
     symbol: "1633917"
   - dataset: index-history
     symbol: "PYPL"
+  - dataset: sec-insiders
+    symbol: "1633917"

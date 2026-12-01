@@ -12,3 +12,5 @@ sources:
     symbol: "1637459"
   - dataset: index-history
     symbol: "KHC"
+  - dataset: sec-insiders
+    symbol: "1637459"

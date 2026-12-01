@@ -36,6 +36,9 @@ class Fake:
     def filed(self, ticker, field):
         return self.series.get(Source("sec-xbrl", f"{ticker}.{field}"), [])
 
+    def insider(self, ticker, field):
+        return self.series.get(Source("sec-insiders", f"{ticker}.{field}"), [])
+
     def member(self, ticker, index):
         bars = self.series.get(Source("index-history", f"{index}.{ticker}"), [])
         return [Bar(b.time, {"member": b.values["value"]}) for b in bars]
@@ -653,4 +656,109 @@ def test_since_reads_days_from_a_spinco_event_causally():
         ("2025-01-10T00:00:00+00:00", pytest.approx(0.0)),
         ("2025-01-15T00:00:00+00:00", pytest.approx(5.0)),
         ("2025-01-25T00:00:00+00:00", pytest.approx(5.0)),
+    ]
+
+
+# Insider trades and windowed sum (#908; Lakonishok & Lee 2001 #910; Cohen et al. 2012 #911)
+
+
+def test_insider_and_sum_compute_net_open_market_purchases_over_a_window():
+    series = {
+        Source("sec-insiders", "A.buys"): [0.0, 100.0, 0.0, 50.0],
+        Source("sec-insiders", "A.sells"): [20.0, 10.0, 0.0, 30.0],
+        Source("sec-insiders", "A.buy_value"): [0.0, 5000.0, 0.0, 2500.0],
+        Source("sec-insiders", "A.sell_value"): [1000.0, 500.0, 0.0, 1500.0],
+    }
+    net_shares = {
+        "sum": {
+            "of": {
+                "difference": {
+                    "a": {"insider": {"field": "buys"}},
+                    "b": {"insider": {"field": "sells"}},
+                }
+            },
+            "window": "k",
+        }
+    }
+    net_value = {
+        "sum": {
+            "of": {
+                "difference": {
+                    "a": {"insider": {"field": "buy_value"}},
+                    "b": {"insider": {"field": "sell_value"}},
+                }
+            },
+            "window": "k",
+        }
+    }
+    # Last 3 days: (100 - 10) + (0 - 0) + (50 - 30) = 110 shares, $5,500 value.
+    assert read(net_shares, {"A": [1.0]}, series=series) == 110.0
+    assert read(net_value, {"A": [1.0]}, series=series) == 5500.0
+    with pytest.raises(Short):  # B has no insider series
+        read(net_shares, {"A": [1.0], "B": [1.0]}, ticker="B", series=series)
+    with pytest.raises(spec.SpecError, match=r"^rule.score.insider.field: one of buys, sells, "):
+        spec.node({"insider": {"field": "grants"}}, P, "rule.score")
+    rule = {"score": net_shares, "when": {"gt": {"a": net_value, "b": {"value": {"name": "one"}}}},
+            "sizing": {"weights": "equal", "side": "long"}}  # fmt: skip
+    assert spec.insider_fields(rule) == {"buys", "sells", "buy_value", "sell_value"}
+    assert spec.insider_fields({"score": PRICE}) == set()
+
+
+def test_data_insider_aligns_form4_bars_causally_onto_trading_days():
+    from open_familyoffice.strategies import Data
+    from open_familyoffice.units import Dataset, Registry, Ticker
+
+    px = Source("yahoo-finance", "A")
+    ins = Source("sec-insiders", "320193")
+    reg = Registry(
+        datasets={
+            "yahoo-finance": Dataset(
+                "yahoo-finance", "Y", "d", "p", "u", "free", ("daily",), "biased", "raw"
+            ),
+            "sec-insiders": Dataset(
+                "sec-insiders", "I", "d", "p", "u", "free", ("daily",), "free", "raw"
+            ),
+        },
+        tickers={
+            "A": Ticker("A", "A", "equities", "NYSE", True, "USD", (px, ins)),
+            "OTHER": Ticker("OTHER", "O", "equities", "NYSE", True, "USD", (px,)),
+        },
+        strategies={},
+        portfolios={},
+    )
+    prices = [
+        Bar("2025-01-06T05:00:00+00:00", {"Close": 10.0}),  # before first in-range filing
+        Bar("2025-01-07T05:00:00+00:00", {"Volume": 5.0}),  # no Close: skipped
+        Bar("2025-01-08T05:00:00+00:00", {"Close": 10.5}),  # matches 2025-01-08 filing
+        Bar("2025-01-10T05:00:00+00:00", {"Close": 11.0}),  # quiet day -> 0.0
+        Bar("2025-01-13T05:00:00+00:00", {"Close": 11.5}),  # folds 2025-01-11 & 2025-01-12
+    ]
+    filings = [
+        Bar("2025-01-02T00:00:00+00:00", {"buys": 888.0}),  # before first close -> skipped
+        Bar("2025-01-03T00:00:00+00:00", {"buys": 999.0}),  # second pre-history filing -> skipped
+        Bar("2025-01-08T00:00:00+00:00", {"buys": 100.0, "sells": 25.0}),
+        Bar("2025-01-11T00:00:00+00:00", {"buys": 40.0}),  # weekend; missing sells -> 0.0
+        Bar("2025-01-12T00:00:00+00:00", {"buys": 60.0, "sells": 10.0}),
+        Bar("2025-01-20T00:00:00+00:00", {"buys": 500.0}),  # after last close -> not read
+    ]
+    data = Data(reg, {px: prices, ins: filings})
+    assert data.insider("OTHER", "buys") == []
+    assert Data(reg, {px: prices}).insider("A", "buys") == []
+    assert Data(reg, {px: [Bar("2025-01-06T05:00:00+00:00", {"Volume": 1.0})], ins: filings}
+                ).insider("A", "buys") == []  # fmt: skip
+    assert Data(reg, {px: prices, ins: filings[:2]}).insider("A", "buys") == []
+    # Exact day0 boundary: a filing on day0 is kept, not skipped.
+    on_day0 = Data(reg, {px: prices[:1], ins: [Bar("2025-01-06T00:00:00+00:00", {"buys": 7.0})]})
+    assert [(b.time, b.values["value"]) for b in on_day0.insider("A", "buys")] == [
+        ("2025-01-06T05:00:00+00:00", 7.0)
+    ]
+    assert [(b.time, b.values["value"]) for b in data.insider("A", "buys")] == [
+        ("2025-01-08T05:00:00+00:00", 100.0),
+        ("2025-01-10T05:00:00+00:00", 0.0),
+        ("2025-01-13T05:00:00+00:00", 100.0),
+    ]
+    assert [(b.time, b.values["value"]) for b in data.insider("A", "sells")] == [
+        ("2025-01-08T05:00:00+00:00", 25.0),
+        ("2025-01-10T05:00:00+00:00", 0.0),
+        ("2025-01-13T05:00:00+00:00", 10.0),
     ]

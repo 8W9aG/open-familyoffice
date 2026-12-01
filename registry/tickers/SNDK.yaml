@@ -12,3 +12,5 @@ sources:
     symbol: "2023554"
   - dataset: index-history
     symbol: "SNDK"
+  - dataset: sec-insiders
+    symbol: "2023554"

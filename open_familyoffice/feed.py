@@ -225,6 +225,17 @@ class Readings(Protocol):
             The bars, in time order, or none.
         """
 
+    def insider(self, ticker: str, field: str) -> list[Any]:
+        """The bars of one field of a ticker's Form 4 filings in ``sec-insiders`` (#908).
+
+        Args:
+            ticker: The ticker's id.
+            field: The field, one of ``insiders.FIELDS``.
+
+        Returns:
+            The bars, each with ``value``, in time order, or none.
+        """
+
     def member(self, ticker: str, index: str) -> list[Any]:
         """The bars of a ticker's membership of an index (#865).
 

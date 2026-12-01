@@ -12,3 +12,5 @@ sources:
     symbol: "1067983"
   - dataset: index-history
     symbol: "BRK.B"
+  - dataset: sec-insiders
+    symbol: "1067983"

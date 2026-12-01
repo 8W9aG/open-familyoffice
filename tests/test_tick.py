@@ -300,6 +300,7 @@ def test_a_live_hourly_strategy_reads_its_hourly_bars(root, tmp_path):  # noqa: 
 
     tick.run(load(root), store, T0, Fetchers(), read)
     assert seen == [[101.0]]  # its hourly bar, not the daily 7.0
+    assert store.ledger("strategies", "hold-a")[0]["prices"] == {"AAA": 101.0}
 
 
 def test_a_strategy_s_long_error_is_cut_to_300_characters(root, tmp_path):  # noqa: F811
@@ -341,3 +342,62 @@ def test_hourly_pulls_read_hourly_last_time_and_log_their_horizon_on_failure(tmp
     failed = {(bbb, "hourly"): "hourly", (rate, "hourly"): "hourly", (other, "hourly"): "hourly"}
     tick.pull(store, {"prices": broken, "rates": skipped}, failed, T0)
     assert [p["horizon"] for p in store.pulls()[-3:]] == ["hourly", "hourly", "hourly"]
+
+
+def test_sec_insiders_is_pulled_once_a_day_and_clears_cache_between_ticks(root, tmp_path):  # noqa: F811
+    from open_familyoffice import insiders
+
+    _write(root, "datasets", "sec-insiders", "name: Insiders\ndescription: D\nprovider: SEC\n"
+           "url: https://sec.gov\naccess: free\nsurvivorship: free\npublish: raw\n"
+           "frequencies: [daily]\n")  # fmt: skip
+    _write(root, "tickers", "AAA", "name: A\nmarket: equities\nvenue: NYSE\nregulated: true\n"
+           "currency: USD\nsources:\n  - dataset: prices\n    symbol: AAA\n"
+           "  - dataset: sec-insiders\n    symbol: '320193'\n")  # fmt: skip
+    _status(root, "hold-a", "prelive", "hourly")
+    _status(root, "pair", "prelive", "quarterly")
+    reg, store = load(root), Store(tmp_path)
+    ins = Source("sec-insiders", "320193")
+    # Both hourly and quarterly strategies pull sec-insiders once a day at daily bars (#908).
+    assert tick.needs(reg)[ins, "daily"] == "daily"
+    assert (ins, "hourly") not in tick.needs(reg)
+
+    calls: list[tuple[str, str, str | None]] = []
+
+    def fetch_insiders(symbol, horizon, last):
+        calls.append((symbol, horizon, last))
+        return [Bar("2026-01-05T00:00:00+00:00", {"buys": 100.0, "sells": 0.0})]
+
+    fetchers = {**Fetchers(), "sec-insiders": fetch_insiders}
+    insiders._read[(2026, 1)] = None
+    assert tick.run(reg, store, T0, fetchers).pulls["sec-insiders/320193"] == "ok"
+    assert (2026, 1) not in insiders._read  # cleared at the start of tick.pull
+    assert tick.run(reg, store, T1, fetchers).pulls["sec-insiders/320193"] == "not due"
+    assert tick.run(reg, store, T2, fetchers).pulls["sec-insiders/320193"] == "ok"
+    assert calls == [("320193", "daily", None), ("320193", "daily", "2026-01-05T00:00:00+00:00")]
+
+
+def test_hourly_strategy_reads_daily_sec_insiders_when_acting(root, tmp_path):  # noqa: F811
+    _write(root, "datasets", "sec-insiders", "name: Insiders\ndescription: D\nprovider: SEC\n"
+           "url: https://sec.gov\naccess: free\nsurvivorship: free\npublish: raw\n"
+           "frequencies: [daily]\n")  # fmt: skip
+    _write(root, "tickers", "AAA", "name: A\nmarket: equities\nvenue: NYSE\nregulated: true\n"
+           "currency: USD\nsources:\n  - dataset: prices\n    symbol: AAA\n"
+           "  - dataset: sec-insiders\n    symbol: '320193'\n")  # fmt: skip
+    _write(root, "strategies", "hold-a", "name: H\ndescription: D\nstatus: live\n"
+           "horizon: hourly\ntickers: [AAA]\nparameters: {w: 1}\n"
+           "rule:\n  score:\n    sum:\n      of:\n        difference:\n"
+           "          a: {insider: {field: buys}}\n          b: {insider: {field: sells}}\n"
+           "      window: w\n  sizing: {weights: equal, side: long}\n")  # fmt: skip
+    _status(root, "mix", "retired", kind="portfolios")
+    store = Store(tmp_path)
+    ins = Source("sec-insiders", "320193")
+    fetchers = {
+        **Fetchers(),
+        "sec-insiders": lambda _s, _h, _l: [
+            Bar("2026-01-05T00:00:00+00:00", {"buys": 50.0, "sells": 10.0})
+        ],
+    }
+    report = tick.run(load(root), store, T0, fetchers)
+    assert report.actions["strategies/hold-a"] == "acted"
+    assert store.bars(ins, "daily") and not store.bars(ins, "hourly")
+    assert store.ledger("strategies", "hold-a")[0]["targets"] == {"AAA": 1.0}

@@ -12,3 +12,5 @@ sources:
     symbol: "858877"
   - dataset: index-history
     symbol: "CSCO"
+  - dataset: sec-insiders
+    symbol: "858877"

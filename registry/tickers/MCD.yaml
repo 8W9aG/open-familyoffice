@@ -12,3 +12,5 @@ sources:
     symbol: "63908"
   - dataset: index-history
     symbol: "MCD"
+  - dataset: sec-insiders
+    symbol: "63908"

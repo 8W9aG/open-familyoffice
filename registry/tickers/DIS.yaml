@@ -12,3 +12,5 @@ sources:
     symbol: "1744489"
   - dataset: index-history
     symbol: "DIS"
+  - dataset: sec-insiders
+    symbol: "1744489"

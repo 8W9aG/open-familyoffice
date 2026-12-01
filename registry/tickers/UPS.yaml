@@ -12,3 +12,5 @@ sources:
     symbol: "1090727"
   - dataset: index-history
     symbol: "UPS"
+  - dataset: sec-insiders
+    symbol: "1090727"

@@ -12,3 +12,5 @@ sources:
     symbol: "320187"
   - dataset: index-history
     symbol: "NKE"
+  - dataset: sec-insiders
+    symbol: "320187"

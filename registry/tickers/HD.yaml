@@ -12,3 +12,5 @@ sources:
     symbol: "354950"
   - dataset: index-history
     symbol: "HD"
+  - dataset: sec-insiders
+    symbol: "354950"
