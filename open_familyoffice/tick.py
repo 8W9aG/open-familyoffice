@@ -30,7 +30,7 @@ from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from pathlib import Path
 
-from open_familyoffice import feed, fetchers, holdings, insiders, wikipedia
+from open_familyoffice import feed, fetchers, holdings, insiders, vintages, wikipedia
 from open_familyoffice import strategies as code
 from open_familyoffice.cash import RISK_FREE
 from open_familyoffice.fetchers import FETCHERS, Fetcher, FetchSkipped, clear_xbrl
@@ -218,7 +218,21 @@ def act_strategy(registry: Registry, store: Store, s: Strategy, now: datetime,
         )
         for src in sources
     }
-    data = code.Data(registry, series)
+
+    def first(src: Source) -> dict[float, float]:
+        """When each bar of ``src`` first became visible (#1074).
+
+        Args:
+            src: The series.
+
+        Returns:
+            The map of :func:`vintages.released`.
+        """
+        delay, timed = fetchers.BACKFILL.get(src.dataset), src.dataset in feed.SCHEDULED
+        records = store.records(src) if timed else store.records(src, bars)  # as series reads
+        return vintages.released(records, delay, timed)
+
+    data = code.Data(registry, series, first)
     try:
         targets = code.checked(s, targets_of(data, now))
     except Exception as error:  # noqa: BLE001 (one strategy mustn't stop the tick)

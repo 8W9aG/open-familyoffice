@@ -24,7 +24,9 @@ of the ticker's Form 4 filings in ``sec-insiders``, summed onto each trading day
 rule can use it for net open-market purchases over a window (Lakonishok & Lee, 2001, #910;
 Cohen, Malloy & Pomorski, 2012, #911). ``member`` is 1 while the
 ticker is a member of an index, as known then, else 0 (#865). Each other node reads its
-children at an offset of ``back`` bars, so ``lag`` and the crossings need no state.
+children at an offset of ``back`` bars, so ``lag`` and the crossings need no state. Beside the
+ticker's bars, a ``series`` is read on those bars, at each its last value visible then (#1074,
+:func:`interpreter.clock_of`).
 :func:`interpreter.interpret` gives the ``targets(data, now)`` function that the harness and
 the tick call. It reads only ``data``, which holds the bars up to ``now``, so no rule can look
 ahead.
