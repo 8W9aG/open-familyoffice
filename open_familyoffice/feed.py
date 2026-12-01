@@ -42,6 +42,7 @@ class Basis:
         self.queue = sorted(public)
         self.taken = 0  # how many lines of the queue are public by the last read
         self.latest: dict[datetime, Known] = {}  # each time's line, as known by the last read
+        self.raw: dict[datetime, Bar] = {}  # each time's unscaled bar, reused when no split occurs
         self.times: list[datetime] = []  # the times in self.latest, in order
         self.view: list[Bar] = []  # the bars of the first len(self.view) times, scaled
         self.last: datetime | None = None
@@ -61,20 +62,28 @@ class Basis:
         Raises:
             ValueError: ``t`` is earlier than the last read.
         """
-        if self.last is not None and t < self.last:
-            raise ValueError("a Basis only moves forward: make a new one to read an earlier time")
+        if self.last is not None:
+            if t < self.last:
+                raise ValueError(
+                    "a Basis only moves forward: make a new one to read an earlier time"
+                )
+            if t == self.last:
+                return self.view
         self.last = t
         self._take(t.timestamp())
         shown = bisect.bisect_right(self.times, t)
-        new = [self.latest[time] for time in self.times[len(self.view) : shown]]
+        slice_times = self.times[len(self.view) : shown]
+        new = [self.latest[time] for time in slice_times]
         found = [(b.time, b.values[SPLIT]) for b in new if b.values.get(SPLIT)]
         # A new split changes the basis of the bars before it, so the view is built again.
-        # A split never changes a bar after it, so only the splits of this batch matter.
+        # When no split is present in this batch, skip split scaling and reuse unscaled bars.
         if found:
             self.view = []
             new = [self.latest[time] for time in self.times[:shown]]
             found = [(b.time, b.values[SPLIT]) for b in new if b.values.get(SPLIT)]
-        self.view += [scaled(b, _factor(b, found)) for b in new]
+            self.view += [scaled(b, _factor(b, found)) for b in new]
+        else:
+            self.view += [self.raw[time] for time in slice_times]
         return self.view
 
     def _take(self, cutoff: float) -> None:
@@ -97,6 +106,7 @@ class Basis:
             if time not in self.latest:
                 bisect.insort(self.times, time)
             self.latest[time] = Known(time, line["values"], datetime.fromisoformat(line["seen_at"]))
+            self.raw[time] = Bar(time.isoformat(), line["values"])
 
 
 def _factor(bar: Known, splits: list[tuple[datetime, float]]) -> float:
@@ -219,11 +229,15 @@ class Scheduled:
         Raises:
             ValueError: ``t`` is earlier than the last read.
         """
-        if self.last is not None and t < self.last:
-            raise ValueError("a Scheduled feed only moves forward: make a new one to go back")
+        if self.last is not None:
+            if t < self.last:
+                raise ValueError("a Scheduled feed only moves forward: make a new one to go back")
+            if t == self.last:
+                return self.view
         self.last = t
         cutoff = t.timestamp()
         dirty = False
+        # Drain newly visible scheduled lines and rebuild the view only when an entry changes.
         while self.taken < len(self.queue) and self.queue[self.taken][0] <= cutoff:
             _, at, _, time, time_iso, values = self.queue[self.taken]
             self.taken += 1

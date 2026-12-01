@@ -7,11 +7,12 @@ only a bar's own time, so they are kept apart from the grammar.
 from __future__ import annotations
 
 import bisect
-import statistics
 from collections.abc import Sequence
 from datetime import UTC, datetime
 from typing import Any
 from zoneinfo import ZoneInfo
+
+import numpy as np
 
 # Bars a year, by the longest gap between bars that each frequency has: hourly, daily, weekly
 # and monthly. A longer gap is quarterly.
@@ -45,6 +46,19 @@ def hours(time: str, zone: str) -> float:
     return local.hour + local.minute / 60
 
 
+def per_year_stamps(stamps: Sequence[float]) -> int:
+    """The bars a year of a series from sorted POSIX timestamps (:data:`PER_YEAR`).
+
+    Args:
+        stamps: The bars' POSIX timestamps, in seconds since 1970, at least 2.
+
+    Returns:
+        The count.
+    """
+    gap = float(np.median(np.diff(np.asarray(stamps, dtype=float))))
+    return next((count for most, count in PER_YEAR if gap <= most), QUARTERS)
+
+
 def per_year(times: Sequence[str]) -> int:
     """The bars a year of a series, from the median gap between its bars (:data:`PER_YEAR`).
 
@@ -54,9 +68,7 @@ def per_year(times: Sequence[str]) -> int:
     Returns:
         The count.
     """
-    stamps = [datetime.fromisoformat(t).timestamp() for t in times]
-    gap = statistics.median(b - a for a, b in zip(stamps, stamps[1:], strict=False))
-    return next((count for most, count in PER_YEAR if gap <= most), QUARTERS)
+    return per_year_stamps([datetime.fromisoformat(t).timestamp() for t in times])
 
 
 def event_stamps(bars: Sequence[Any], field: str | None = None) -> list[float]:

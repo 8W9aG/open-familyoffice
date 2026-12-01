@@ -308,7 +308,8 @@ def benchmark_runs(m: Market, tickers: Sequence[str], model: CostModel,
 
 
 def strategy_policy(registry: Registry, strategy: Strategy, records: Records,
-                    targets: Targets, feed: Feed = basis) -> Policy:  # fmt: skip
+                    targets: Targets, feed: Feed = basis,
+                    *, events: Feed | None = None) -> Policy:  # fmt: skip
     """A strategy's code as a policy: at each time, it sees only the bars the feed gives.
 
     Args:
@@ -317,6 +318,7 @@ def strategy_policy(registry: Registry, strategy: Strategy, records: Records,
         records: Each of its series' stored lines.
         targets: Its ``targets`` function.
         feed: What it may see at a time. The default is the bars known then (``basis``).
+        events: Optional scheduled-event feed shared by a portfolio (#1036).
 
     Returns:
         The policy, which checks each set of targets (``strategies.checked``).
@@ -329,7 +331,7 @@ def strategy_policy(registry: Registry, strategy: Strategy, records: Records,
     wanted = {src: lines for src, lines in records.items() if src not in ({cash.RISK_FREE} - named)}
     # The same bars as basis, kept up to date as the run moves on, not rebuilt (#839).
     read = incremental() if feed is basis else feed
-    events = incremental_scheduled() if feed is basis else None
+    ev = incremental_scheduled() if feed is basis else events
 
     def policy(now: datetime, _drifted: dict[str, float]) -> dict[str, float]:
         """The strategy's checked targets at ``now``.
@@ -341,7 +343,7 @@ def strategy_policy(registry: Registry, strategy: Strategy, records: Records,
         Returns:
             The targets.
         """
-        lazy = Lazy(wanted, now, read, BACKFILL, events=events)
+        lazy = Lazy(wanted, now, read, BACKFILL, events=ev)
         return checked(strategy, targets(Data(registry, lazy), now))
 
     return policy
