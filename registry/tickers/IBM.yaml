@@ -14,3 +14,4 @@ sources:
     symbol: "IBM"
   - dataset: sec-insiders
     symbol: "51143"
+wikipedia: "IBM"

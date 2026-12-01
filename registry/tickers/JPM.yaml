@@ -14,3 +14,4 @@ sources:
     symbol: "JPM"
   - dataset: sec-insiders
     symbol: "19617"
+wikipedia: "JPMorgan_Chase"

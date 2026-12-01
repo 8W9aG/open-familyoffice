@@ -14,3 +14,4 @@ sources:
     symbol: "INTC"
   - dataset: sec-insiders
     symbol: "50863"
+wikipedia: "Intel"

@@ -14,3 +14,4 @@ sources:
     symbol: "ABBV"
   - dataset: sec-insiders
     symbol: "1551152"
+wikipedia: "AbbVie"

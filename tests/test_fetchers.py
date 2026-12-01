@@ -13,7 +13,16 @@ from datetime import UTC, datetime, timedelta
 import pandas as pd
 import pytest
 
-from open_familyoffice import aqr, fetchers, kalshi, membership, polymarket, web
+from open_familyoffice import (
+    aqr,
+    fetchers,
+    french_library,
+    kalshi,
+    membership,
+    polymarket,
+    web,
+    wikipedia,
+)
 from open_familyoffice import fred as fredapi
 from open_familyoffice.fetchers import (
     FETCHERS,
@@ -22,13 +31,12 @@ from open_familyoffice.fetchers import (
     dividend_bars,
     edgar_events,
     fred,
-    french,
-    french_bars,
     macro_calendar,
     sec_edgar,
     sec_xbrl,
     yahoo,
 )
+from open_familyoffice.french_library import french, french_bars
 from open_familyoffice.store import KNOWN
 
 
@@ -338,7 +346,7 @@ def test_each_dataset_of_the_registry_has_a_fetcher():
             "sec-insiders": None, "sec-13f": None, "macro-calendar": macro_calendar,
             "french-library": french, "alpha-vantage": alpha_vantage,
             "aqr-data-library": aqr.fetch, "index-history": membership.fetch,
-            "kalshi": kalshi.fetch,
+            "kalshi": kalshi.fetch, "wikipedia-pageviews": wikipedia.fetch,
             "polymarket": polymarket.fetch} == FETCHERS | {"sec-insiders": None,
                                                            "sec-13f": None}  # fmt: skip
     assert "sec-insiders" in FETCHERS  # a partial of insiders.fetch (tests/test_insiders.py)
@@ -390,8 +398,10 @@ def test_french_pulls_the_symbols_file_and_reads_its_column(monkeypatch):
     monkeypatch.setattr(fetchers.urllib.request, "urlopen", urlopen)
     bars = french("ff5.HML", "daily", "2026-01-01T00:00:00+00:00")
     assert [b.values["value"] for b in bars] == pytest.approx([-0.0028, -0.0003, 0.0021])
-    assert urls == [(fetchers.FRENCH_URL + "F-F_Research_Data_5_Factors_2x3_daily_CSV.zip", 60)]
-    assert fetchers.FRENCH_URL.startswith("https://mba.tuck.dartmouth.edu/")
+    assert urls == [
+        (french_library.FRENCH_URL + "F-F_Research_Data_5_Factors_2x3_daily_CSV.zip", 60)
+    ]
+    assert french_library.FRENCH_URL.startswith("https://mba.tuck.dartmouth.edu/")
     with pytest.raises(ValueError, match="^ff4.SMB: the file must be one of ff3, ff5, mom$"):
         french("ff4.SMB", "daily", None)
     with pytest.raises(ValueError, match="^no column 'Mkt.RF'"):  # the first dot ends the file
@@ -550,25 +560,27 @@ def _zipped(name, text):
 def test_french_refuses_a_download_or_a_file_over_its_cap(monkeypatch):
     data = _zipped("f.csv", "x" * 5000)
     monkeypatch.setattr(fetchers.urllib.request, "urlopen", lambda url, timeout: io.BytesIO(data))
-    monkeypatch.setattr(fetchers, "FRENCH_MAX", len(data) - 1)
+    monkeypatch.setattr(french_library, "FRENCH_MAX", len(data) - 1)
     with pytest.raises(ValueError, match=r"^ff3.SMB: the download is over \d+ bytes$"):
         french("ff3.SMB", "daily", None)
-    monkeypatch.setattr(fetchers, "FRENCH_MAX", len(data))  # the download fits, its file doesn't
+    monkeypatch.setattr(
+        french_library, "FRENCH_MAX", len(data)
+    )  # the download fits, its file doesn't
     with pytest.raises(ValueError, match=r"^ff3.SMB: the file in the download is over \d+ bytes$"):
         french("ff3.SMB", "daily", None)
-    assert fetchers.FRENCH_MAX < 5000 < 20 * 1024 * 1024
+    assert french_library.FRENCH_MAX < 5000 < 20 * 1024 * 1024
 
 
 def test_french_reads_a_file_exactly_at_its_cap(monkeypatch):
     text = FRENCH_FILE
     data = _zipped("f.csv", text)
     monkeypatch.setattr(fetchers.urllib.request, "urlopen", lambda url, timeout: io.BytesIO(data))
-    monkeypatch.setattr(fetchers, "FRENCH_MAX", max(len(data), len(text.encode("latin-1"))))
+    monkeypatch.setattr(french_library, "FRENCH_MAX", max(len(data), len(text.encode("latin-1"))))
     assert len(french("ff5.HML", "daily", None)) == 3
 
 
 def test_the_cap_is_twenty_megabytes():
-    assert fetchers.FRENCH_MAX == 20 * 1024 * 1024
+    assert french_library.FRENCH_MAX == 20 * 1024 * 1024
 
 
 @pytest.mark.parametrize("newurl", ["http://api.example.org/b", "https://evil.example.com/b?x=1"])
