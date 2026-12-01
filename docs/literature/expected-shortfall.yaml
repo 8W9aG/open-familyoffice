@@ -1,0 +1,6 @@
+credit: Chen, 2008
+section: 'Evaluation: Sharpe inference and overfitting'
+status: used
+why: The plain average of losses beyond the sample VaR beats a kernel-smoothed one, and its error under
+  dependence comes from a long-run variance. `metrics.cvar` is that estimator, and `metrics.cvar_estimate`
+  adds the error. Its effective sample size is only nα.

@@ -1,0 +1,110 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 485" width="760" height="485" role="img">
+<title>Grouped bar chart, animated across four friction stages. Annualised excess Sharpe ratio for seven time-series momentum variants from gross to IBKR net and Reg T segregated collateral, against SPY buy-and-hold.</title>
+<style>:root{--surface:#fcfcfb;--ink:#0b0b0b;--ink2:#52514e;--muted:#6b6a66;--neutral:#8a8985;--wash:#d9d8d2;--grid:#e8e7e2;--axis:#bdbcb5;--c1:#2a78d6;--c2:#eb6834;--c3:#1baf7a}@media (prefers-color-scheme: dark){:root{--surface:#1a1a19;--ink:#f0efec;--ink2:#c3c2b7;--muted:#a3a299;--neutral:#8f8e86;--wash:#3f3f3b;--grid:#2c2c2a;--axis:#55554f;--c1:#3987e5;--c2:#d95926;--c3:#199e70}}
+.bg{fill:var(--surface)}
+text{font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;fill:var(--ink2);font-size:12px}
+.title{fill:var(--ink);font-size:17px;font-weight:600}
+.sub{font-size:13px}
+.head{fill:var(--ink);font-size:13px;font-weight:600}
+.ink{fill:var(--ink)}
+.small{fill:var(--muted);font-size:11px}
+.grid{stroke:var(--grid);stroke-width:1}
+.axis{stroke:var(--axis);stroke-width:1}
+.dip{stroke:var(--neutral);stroke-width:1}
+.curve{fill:none;stroke:var(--ink);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.line{fill:none;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.range{stroke-width:2;stroke-linecap:round}
+.ring{stroke:var(--surface);stroke-width:2}
+.open{fill:var(--surface);stroke-width:2}
+.soft{opacity:.25}
+.ridge path{vector-effect:non-scaling-stroke}
+@media (prefers-reduced-motion: reduce){*{animation:none!important}}
+.bg2{fill:var(--surface)}
+.mesh{fill:none;stroke:var(--surface);stroke-width:.7;stroke-opacity:.8}
+.contour{stroke:var(--ink);stroke-width:2;stroke-linecap:round}
+.dipfloor{stroke:var(--ink);stroke-width:1.4;stroke-opacity:.75}
+.fc1{fill:var(--c1)}.fc2{fill:var(--c2)}.fc3{fill:var(--c3)}
+.fneutral{fill:var(--neutral)}.fwash{fill:var(--wash)}
+.sc1{stroke:var(--c1)}.sc2{stroke:var(--c2)}.sc3{stroke:var(--c3)}
+.sneutral{stroke:var(--neutral)}.swash{stroke:var(--wash)}
+@keyframes st0{0%{opacity:0}0.0%{opacity:1}100%{opacity:1}}.st0{animation:st0 8s step-end infinite;opacity:1}@keyframes st1{0%{opacity:0}22.0%{opacity:1}100%{opacity:1}}.st1{animation:st1 8s step-end infinite;opacity:1}@keyframes st2{0%{opacity:0}44.0%{opacity:1}100%{opacity:1}}.st2{animation:st2 8s step-end infinite;opacity:1}@keyframes st3{0%{opacity:0}66.0%{opacity:1}100%{opacity:1}}.st3{animation:st3 8s step-end infinite;opacity:1}@keyframes n0{0%{opacity:0}0.0%{opacity:1}22.0%{opacity:0}100%{opacity:0}}.n0{animation:n0 8s step-end infinite;opacity:0}@keyframes n1{0%{opacity:0}22.0%{opacity:1}44.0%{opacity:0}100%{opacity:0}}.n1{animation:n1 8s step-end infinite;opacity:0}@keyframes n2{0%{opacity:0}44.0%{opacity:1}66.0%{opacity:0}100%{opacity:0}}.n2{animation:n2 8s step-end infinite;opacity:0}@keyframes n3{0%{opacity:0}66.0%{opacity:1}100%{opacity:1}}.n3{animation:n3 8s step-end infinite;opacity:1}</style>
+<rect class="bg" width="760" height="485" rx="10"/>
+<text x="20.0" y="30.0" class="title">Futures roll drag wipes out the four-futures sleeve, while 12-asset and</text>
+<text x="20.0" y="53.0" class="title">no-futures TSMOM finish near 0.48 excess Sharpe (below SPY&#x27;s 0.55)</text>
+<text x="20.0" y="73.0" class="sub">Annualised excess Sharpe over DTB3 (1994–2026; 2001–2026 for 4 futures) across four</text>
+<text x="20.0" y="91.0" class="sub">cost stages; horizontal line marks SPY buy-and-hold (0.55 ± 0.17)</text>
+<path class="grid" d="M68.0 377.0L728.0 377.0"/>
+<text x="61.0" y="381.0" class="small" text-anchor="end">0.0</text>
+<path class="grid" d="M68.0 317.0L728.0 317.0"/>
+<text x="61.0" y="321.0" class="small" text-anchor="end">0.2</text>
+<path class="grid" d="M68.0 257.0L728.0 257.0"/>
+<text x="61.0" y="261.0" class="small" text-anchor="end">0.4</text>
+<path class="grid" d="M68.0 197.0L728.0 197.0"/>
+<text x="61.0" y="201.0" class="small" text-anchor="end">0.6</text>
+<path class="grid" d="M68.0 137.0L728.0 137.0"/>
+<text x="61.0" y="141.0" class="small" text-anchor="end">0.8</text>
+<path class="dip" d="M68.0 210.6L728.0 210.6"/>
+<g class="st0">
+<rect class="fc1" x="81.3" y="174.5" width="14.0" height="202.5" rx="1.5"/>
+<rect class="fc1" x="175.6" y="193.1" width="14.0" height="183.9" rx="1.5"/>
+<rect class="fc1" x="269.8" y="205.7" width="14.0" height="171.3" rx="1.5"/>
+<rect class="fc1" x="364.1" y="257.9" width="14.0" height="119.1" rx="1.5"/>
+<rect class="fc1" x="458.4" y="210.5" width="14.0" height="166.5" rx="1.5"/>
+<rect class="fc1" x="552.7" y="234.3" width="14.0" height="142.7" rx="1.5"/>
+<rect class="fc1" x="647.0" y="213.1" width="14.0" height="163.9" rx="1.5"/>
+</g>
+<g class="st1">
+<rect class="fc3" x="99.2" y="218.7" width="14.0" height="158.3" rx="1.5"/>
+<rect class="fc3" x="193.5" y="216.5" width="14.0" height="160.5" rx="1.5"/>
+<rect class="fc3" x="287.8" y="213.9" width="14.0" height="163.1" rx="1.5"/>
+<rect class="fc3" x="382.0" y="351.6" width="14.0" height="25.4" rx="1.5"/>
+<rect class="fc3" x="476.3" y="253.4" width="14.0" height="123.6" rx="1.5"/>
+<rect class="fc3" x="570.6" y="304.4" width="14.0" height="72.6" rx="1.5"/>
+<rect class="fc3" x="664.9" y="245.3" width="14.0" height="131.7" rx="1.5"/>
+</g>
+<g class="st2">
+<rect class="fc2" x="117.1" y="233.2" width="14.0" height="143.8" rx="1.5"/>
+<rect class="fc2" x="211.4" y="233.9" width="14.0" height="143.1" rx="1.5"/>
+<rect class="fc2" x="305.7" y="231.1" width="14.0" height="145.9" rx="1.5"/>
+<rect class="fc2" x="400.0" y="351.6" width="14.0" height="25.4" rx="1.5"/>
+<rect class="fc2" x="494.2" y="255.5" width="14.0" height="121.5" rx="1.5"/>
+<rect class="fc2" x="588.5" y="315.5" width="14.0" height="61.5" rx="1.5"/>
+<rect class="fc2" x="682.8" y="272.0" width="14.0" height="105.0" rx="1.5"/>
+</g>
+<g class="st3">
+<rect class="fneutral" x="135.0" y="242.6" width="14.0" height="134.4" rx="1.5"/>
+<rect class="fneutral" x="229.3" y="244.2" width="14.0" height="132.8" rx="1.5"/>
+<rect class="fneutral" x="323.6" y="236.1" width="14.0" height="140.9" rx="1.5"/>
+<rect class="fneutral" x="417.9" y="351.6" width="14.0" height="25.4" rx="1.5"/>
+<rect class="fneutral" x="512.2" y="259.5" width="14.0" height="117.5" rx="1.5"/>
+<rect class="fneutral" x="606.4" y="322.0" width="14.0" height="55.0" rx="1.5"/>
+<rect class="fneutral" x="700.7" y="273.6" width="14.0" height="103.4" rx="1.5"/>
+</g>
+<text x="115.1" y="393.0" class="small" text-anchor="middle">12 full</text>
+<text x="209.4" y="393.0" class="small" text-anchor="middle">8 no-fut</text>
+<text x="303.7" y="393.0" class="small" text-anchor="middle">6 ETFs</text>
+<text x="398.0" y="393.0" class="small" text-anchor="middle">4 futures</text>
+<text x="492.3" y="393.0" class="small" text-anchor="middle">12 cap 1x</text>
+<text x="586.6" y="393.0" class="small" text-anchor="middle">1/3/12m</text>
+<text x="680.9" y="393.0" class="small" text-anchor="middle">TSH 12</text>
+<g class="n0">
+<text x="68.0" y="417.0" class="head">stage: Gross (bills only)</text>
+</g>
+<g class="n1">
+<text x="68.0" y="417.0" class="head">stage: After spreads &amp; rolls</text>
+</g>
+<g class="n2">
+<text x="68.0" y="417.0" class="head">stage: Net IBKR (margin/borrow)</text>
+</g>
+<g class="n3">
+<text x="68.0" y="417.0" class="head">stage: Reg T segregated</text>
+</g>
+<circle class="fc1" cx="25.0" cy="435.0" r="5"/>
+<text x="35.0" y="439.0">Gross (bills only)</text>
+<circle class="fc3" cx="169.8" cy="435.0" r="5"/>
+<text x="179.8" y="439.0">After spreads &amp; rolls</text>
+<circle class="fc2" cx="334.4" cy="435.0" r="5"/>
+<text x="344.4" y="439.0">Net IBKR (margin/borrow)</text>
+<circle class="fneutral" cx="518.8" cy="435.0" r="5"/>
+<text x="528.8" y="439.0">Reg T segregated</text>
+</svg>

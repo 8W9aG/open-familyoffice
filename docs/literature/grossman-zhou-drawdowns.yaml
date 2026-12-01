@@ -1,0 +1,6 @@
+credit: Grossman & Zhou, 1993
+section: 'Evaluation: Sharpe inference and overfitting'
+status: planned
+why: 'Under a limit that wealth stays above a fraction of its peak, hold risk in proportion to the surplus
+  over that moving floor. With a 30% limit and A = 2 it keeps about 46% of the excess growth. One asset,
+  known parameters, no data. A drawdown rule for #614 and #612.'

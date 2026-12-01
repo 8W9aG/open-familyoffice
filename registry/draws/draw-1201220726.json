@@ -1,0 +1,32 @@
+{
+  "id": "draw-1201220726",
+  "drawn_at": "2026-12-01T22:07:26.096789+00:00",
+  "seed": 96789,
+  "kind": "strategies",
+  "mode": "explore",
+  "market": "equities",
+  "horizon": "hourly",
+  "unit": null,
+  "notes": [],
+  "redraws": [],
+  "suggestions": {
+    "tickers": [
+      "VNQ",
+      "SMH",
+      "SPYD",
+      "MMM",
+      "IBM"
+    ],
+    "datasets": [
+      "yahoo-finance"
+    ],
+    "signals": [
+      "congress-trades",
+      "sec-xbrl",
+      "norgate-futures",
+      "sec-insiders",
+      "spinco-prices"
+    ]
+  },
+  "branch": "experiment/draw-1201220726"
+}

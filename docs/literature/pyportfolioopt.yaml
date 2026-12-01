@@ -1,0 +1,7 @@
+title: PyPortfolioOpt
+credit: Martin, 2021
+section: 'Evaluation: Sharpe inference and overfitting'
+status: not applicable
+why: Portfolio optimisers that score their weights in sample, with no error, and charge a flat rate on
+  turnover. skfolio tests out of sample for the same dependencies. The project uses neither, and could
+  record whole shares in paper trading.

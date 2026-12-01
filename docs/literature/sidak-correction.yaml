@@ -1,0 +1,6 @@
+credit: Šidák, 1967
+section: 'Evaluation: Sharpe inference and overfitting'
+status: used
+why: 'The Šidák bound: k two-sided tests at 1 − (1 − α)^{1/k} hold the family-wise error at α for normal
+  statistics with any correlation. A one-sided use needs correlations that are not negative. The capital-efficiency
+  paper uses it.'

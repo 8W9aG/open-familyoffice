@@ -1,0 +1,6 @@
+credit: Novy-Marx, 2015
+section: 'Evaluation: Sharpe inference and overfitting'
+status: planned
+why: 'Signing and combining random signals gives large backtest t-statistics. The best k of n signals
+  is as biased as the best of about n^k. #7 must count candidate signals, and #11 can use the k-of-n critical
+  values.'

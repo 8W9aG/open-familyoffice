@@ -1,0 +1,6 @@
+credit: Schweder & Hjort, 2016
+section: 'Evaluation: Sharpe inference and overfitting'
+status: planned
+why: A confidence distribution gives every interval and p-value at once. PSR is one, read at a threshold.
+  A ratio with an imprecise denominator may have no interval, which bears on the Sortino's delta-method
+  error (#29).

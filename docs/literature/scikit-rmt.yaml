@@ -1,0 +1,7 @@
+title: scikit-rmt
+credit: Santorum Varela, 2021
+section: 'Evaluation: Sharpe inference and overfitting'
+status: not applicable
+why: Random matrix ensembles, spectral laws and an MRI denoiser. Its pins (NumPy ≤ 1.26.4, SciPy ≤ 1.12)
+  don't fit the project. The Marchenko–Pastur edge already lives in `independence.noise_edge`, and the
+  calibration (#307) showed the edge counts factors, not trials.

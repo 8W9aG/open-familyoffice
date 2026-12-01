@@ -1,0 +1,7 @@
+title: Nonlinear Shrinkage of the Covariance Matrix for Portfolio Selection
+credit: Ledoit & Wolf, 2017
+section: 'Evaluation: Sharpe inference and overfitting'
+status: planned
+why: Shrinking each eigenvalue by its own amount gives the lowest-volatility minimum-variance portfolios,
+  beating linear shrinkage most at large N. With no short sales the sample matrix is best, and 1/N often
+  has the higher Sharpe ratio.

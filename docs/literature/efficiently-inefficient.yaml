@@ -1,0 +1,6 @@
+credit: Pedersen, 2015
+section: 'Evaluation: Sharpe inference and overfitting'
+status: planned
+why: 'A textbook of hedge-fund styles with AQR''s evidence: trend following earns a Sharpe ratio of 1.79
+  gross and near 1 net. Its chapter on financing shows that the simulator charges no borrow fee or margin
+  spread (#554).'

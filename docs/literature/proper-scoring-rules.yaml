@@ -1,0 +1,6 @@
+credit: Gneiting & Raftery, 2007
+section: Forecasts, calibration and scoring
+status: used
+why: 'Which scores reward an honest probability forecast: Brier, logarithmic, CRPS, quantile and interval
+  scores, and why skill scores and hit rates mislead. #109 scores the probabilities of betting and prediction-market
+  strategies.'

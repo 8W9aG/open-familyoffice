@@ -1,0 +1,6 @@
+credit: Chopra & Ziemba, 1993
+section: 'Evaluation: Sharpe inference and overfitting'
+status: planned
+why: 'Errors in means cost about eleven times as much as errors in variances at a typical risk tolerance,
+  and twice that again against covariances. It argues for #614''s risk-based portfolio, with no estimate
+  of mean returns.'

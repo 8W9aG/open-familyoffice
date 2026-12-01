@@ -1,0 +1,6 @@
+credit: Lou, Polk & Skouras, 2019
+section: 'Evaluation: Sharpe inference and overfitting'
+status: planned
+why: 'Momentum earns overnight, and size, value and most other strategies earn intraday. Yahoo''s open
+  and close give the split, but holding only one part costs more than it earns. #648 adds the split to
+  the stress report.'

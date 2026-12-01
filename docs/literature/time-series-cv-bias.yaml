@@ -1,0 +1,6 @@
+credit: Lusompa, 2025
+section: 'Evaluation: Sharpe inference and overfitting'
+status: planned
+why: Cross-validation is biased for time series even with martingale difference errors, because a fit
+  on later data predicts the left-out period. Purged k-fold keeps that bias, and walk-forward avoids it.
+  RQ4 (#31) should measure its size.

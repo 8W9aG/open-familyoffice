@@ -1,0 +1,6 @@
+credit: TA-Lib, 0.8.4, read 2026
+section: 'Evaluation: Sharpe inference and overfitting'
+status: planned
+why: The standard library of 237 technical indicators and 61 candlestick patterns. Its stream matches
+  its batch values exactly, but recursive indicators need over 150 bars to forget their start. Each indicator
+  and parameter is a trial.

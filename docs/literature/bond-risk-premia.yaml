@@ -1,0 +1,5 @@
+credit: Cochrane & Piazzesi, 2005
+section: Bonds, FX and commodities
+status: planned
+why: 'One tent-shaped mix of forward rates forecasts a year''s Treasury excess return with an R² of 0.35,
+  in sample on overlapping returns. #659 tests it out of sample from 2004 on FRED''s yields.'

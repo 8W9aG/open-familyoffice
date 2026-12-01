@@ -1,0 +1,5 @@
+credit: Wiecki, Campbell, Lent & Stauth, 2016
+section: 'Evaluation: Sharpe inference and overfitting'
+status: planned
+why: 'On 888 Quantopian algorithms, backtest Sharpe ratios barely predict out-of-sample ones, and more
+  backtesting widens the gap. #7 records the search that the paper could only approximate.'

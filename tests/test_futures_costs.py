@@ -69,9 +69,9 @@ def test_a_position_held_through_a_roll_pays_two_fills():
 def test_a_run_holding_a_future_pays_its_fill_and_its_roll():
     rolled = simulate(_market(), lambda _n, _w: {"GC": 1.0}, IBKR, 200_000.0)
     plain = simulate(_market(rolls=False), lambda _n, _w: {"GC": 1.0}, IBKR, 200_000.0)
-    # 200,000 buys 100 ounces: one contract, at 0.85, then a roll of two fills.
+    # 200,000 buys 100 ounces (1 contract) at 0.85; the roll scales to post-fee equity (#652).
     assert plain.costs == pytest.approx(0.85)
-    assert rolled.costs == pytest.approx(0.85 + 2 * 0.85)
+    assert rolled.costs == pytest.approx(0.85 + 2 * 0.85 * (199_999.15 / 200_000.0))
 
 
 def _run(returns, costs):
@@ -340,6 +340,36 @@ def test_contract_level_pricing_and_two_trade_roll_cost_in_harness():
     assert run.returns[0] == pytest.approx(-(entry_cost + expected_roll) / 200_000.0)
     # Period 2 return reflects flat G with no extra roll cost.
     assert run.returns[1] == pytest.approx(0.0)
+
+
+def test_roll_cost_scales_with_current_capital_not_stale_units():
+    # Two rolls with a wide spread shrink capital.
+    # The second roll must charge on the shrunk capital's units (#652).
+    ds = [
+        datetime(2025, 1, 20, tzinfo=UTC),
+        datetime(2025, 1, 27, tzinfo=UTC),  # roll 1 (CL G roll day Jan 26)
+        datetime(2025, 2, 20, tzinfo=UTC),
+        datetime(2025, 2, 25, tzinfo=UTC),  # roll 2 (CL H roll day Feb 23)
+    ]
+    closes = {"CL": {d: 100.0 for d in ds}}
+    spreads = {"CL": {"2025-01": 0.20, "2025-02": 0.20}}
+    m = Market(
+        ds,
+        closes,
+        {"CL": {}},
+        spreads,
+        multipliers={"CL": 1000.0},
+        rolls={"CL": {date(2025, 1, 26), date(2025, 2, 23)}},
+    )
+    run = simulate(m, lambda _n, _w: {"CL": 1.0}, IBKR, 100_000.0)
+    # Bar 0 entry: 1000 units = 1 contract -> fee 0.85 + half-spread 10,000 = 10,000.85.
+    # Roll 1 (bar 0->1): 2 fills of 1000 units = 20,001.70 -> capital after bar 0 = 69,997.45.
+    c0 = futures.fill(IBKR, 100.0, 1000.0, 20.0, 1000.0)
+    r1 = 2 * futures.fill(IBKR, 100.0, 1000.0, 20.0, 1000.0)
+    cap1 = 100_000.0 - c0 - r1
+    # Roll 2 (bar 2->3) must charge on cap1 / 100 units (not 1000 units).
+    r2 = 2 * futures.fill(IBKR, 100.0, cap1 / 100.0, 20.0, 1000.0)
+    assert run.costs == pytest.approx(c0 + r1 + r2)
 
 
 def test_missing_trigger_field_defaults_to_zero_and_maker_skip_keeps_other_tickers():

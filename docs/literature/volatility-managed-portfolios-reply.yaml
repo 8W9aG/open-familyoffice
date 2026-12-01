@@ -1,0 +1,6 @@
+credit: Cederburg, O'Doherty, Wang & Yan, 2020
+section: 'Evaluation: Sharpe inference and overfitting'
+status: planned
+why: 'The reply to Moreira & Muir. Across 103 strategies, scaling by last month''s variance helps about
+  as often as it hurts. Built in real time, the mix beats the unscaled factor in 31 of 103 by CER, and
+  loses for the market. It sets what #605 must fix.'

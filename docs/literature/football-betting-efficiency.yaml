@@ -1,0 +1,6 @@
+credit: Angelini & De Angelis, 2019
+section: Forecasts, calibration and scoring
+status: planned
+why: 'A forecast-error regression tests whether bookmaker odds are calibrated, across 11 leagues. Its
+  "profitable" strategies have t-statistics of 0.2 to 1.4, and only one slope survives a Bonferroni correction.
+  Bears on #11 and RQ6 (#33).'

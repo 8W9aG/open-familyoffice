@@ -1,0 +1,6 @@
+title: Forecasting Volatility with Wavelets, ARIMA and GARCH
+credit: Rubio et al., 2023
+section: Forecasts, calibration and scoring
+status: not applicable
+why: Its proposed model has the best R² but worse MAE and RMSE than plain ARIMA. The test is 21 days of
+  Tesla, with no EWMA baseline. A forecast here needs a stated proxy, MSE or QLIKE, baselines and `scoring.compare`.

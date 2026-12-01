@@ -1,0 +1,6 @@
+credit: Kolari & Pynnönen, 2010
+section: 'Evaluation: Sharpe inference and overfitting'
+status: planned
+why: 'Small correlation between returns on a common date makes pooled tests reject far too often. For
+  100 firms with ρ̄ = 0.05, a nominal 5% test rejects 42% of the time. Its correction gives #89 a first
+  estimate of independent trials, n/(1 + (n − 1)ρ̄).'
