@@ -1,10 +1,8 @@
 """How the hourly tick pulls each dataset's series.
 
-A fetcher takes a symbol, the horizon to pull it at, and the time of the series' last
-known value. That time is None for a first pull. It returns the series' bars from a little before
-that time, so that a value the source revised since is seen again. :data:`FETCHERS` maps
-each dataset's id to its fetcher. A dataset with no fetcher isn't pulled, and the tick logs
-that.
+A fetcher takes a symbol, the horizon to pull it at, and the time of the series' last known value
+(None on a first pull). It returns bars from a little before that time, so revised values are seen
+again. :data:`FETCHERS` maps each dataset id to its fetcher; a dataset with none is logged.
 """
 
 from __future__ import annotations
@@ -51,21 +49,24 @@ FRENCH_FILES = {
     "mom": "F-F_Momentum_Factor_daily_CSV.zip",  # Mom, from 1926
 }
 FRENCH_MISSING = (-99.99, -999.0)  # the library's marks of a missing value, in percent
-# How long after its own time a back-filled value of each dataset was public (#302). A Yahoo
-# daily bar is stamped at midnight in New York, and its close is out by that evening. FRED has
-# each vintage's own release time, and EDGAR's events are stamped when they were accepted.
-# French's files come out monthly. The September 2026 files came out on 26 October, about 56
-# days after that month's first day, so 70 days leaves a margin.
-# The macro calendar's fomc.ahead is known at its own time. Its other series carry KNOWN.
+# How long after its own time a back-filled value of each dataset was public (#302). A Yahoo daily
+# bar is stamped at midnight in New York, and its close is out by that evening. FRED has each
+# vintage's release time, and EDGAR events are stamped when accepted. French's files come out
+# monthly (~56 days after the month's first day in Sep 2026, so 70 days leaves a margin).
+# The macro calendar's fomc.ahead is known at its own time; its other series carry KNOWN.
 ALPHA_VANTAGE_URL = "https://www.alphavantage.co/query"
 DIVIDEND, PAY_LAG = "Dividend", "Pay lag"  # an Alpha Vantage dividend's fields (#274)
 BACKFILL = {"yahoo-finance": timedelta(days=1), "french-library": timedelta(days=70),
             "aqr-data-library": timedelta(days=70), "macro-calendar": timedelta(0)}  # fmt: skip
 # Yahoo's event fields. A bar keeps one only when it is not 0, that is, on an ex-date (#272).
 YAHOO_ACTIONS = ("Dividends", "Stock Splits")
-
-
 FRENCH_MAX = 20 * 1024 * 1024  # the most bytes a French download, or the file inside it, may have
+_xbrl_cache: dict[int, dict[str, Any]] = {}  # the last company-facts file, keyed by CIK (#855)
+
+
+def clear_xbrl() -> None:
+    """Drop the cached XBRL company-facts document, so the next tick or test fetches afresh."""
+    _xbrl_cache.clear()
 
 
 class FetchSkipped(Exception):
@@ -248,10 +249,9 @@ def _sec(url: str) -> bytes:
 def sec_xbrl(symbol: str, horizon: str, last: str | None) -> list[Bar]:
     """Pull one field of a company's XBRL fundamentals, every vintage of it (#473).
 
-    Each value is a bar at its period's end, with ``value`` and :data:`KNOWN`, the start of
-    the day after its filing. A value that a later filing restates is a second bar at the same
-    time, known later. Every pull returns every vintage, as for FRED, and the store keeps only
-    what is new.
+    Each value is a bar at its period end, with ``value`` and :data:`KNOWN` (the day after its
+    filing). A restated value is a second bar at the same time, known later. Every pull returns
+    every vintage, as for FRED, and the store keeps only what is new.
 
     Args:
         symbol: ``<CIK>.<field>``, such as "320193.revenue", with a field of ``xbrl.NAMES``.
@@ -268,9 +268,13 @@ def sec_xbrl(symbol: str, horizon: str, last: str | None) -> list[Bar]:
     cik, _, field = symbol.partition(".")
     if field not in xbrl.NAMES:
         raise ValueError(f"{symbol!r} is not <CIK>.<field> with a field of {', '.join(xbrl.NAMES)}")
-    document = json.loads(_sec(XBRL_URL.format(cik=int(cik))))
+    number = int(cik)
+    if number not in _xbrl_cache:
+        document = json.loads(_sec(XBRL_URL.format(cik=number)))
+        _xbrl_cache.clear()
+        _xbrl_cache[number] = document
     return [Bar(f"{end}T00:00:00+00:00", {"value": value, KNOWN: fred_known(filed)})
-            for end, filed, value in xbrl.series(document, field)]  # fmt: skip
+            for end, filed, value in xbrl.series(_xbrl_cache[number], field)]  # fmt: skip
 
 
 def edgar_events(submissions: dict[str, Any], start: str | None) -> list[Bar]:
@@ -484,9 +488,8 @@ def macro_calendar(symbol: str, horizon: str, last: str | None) -> list[Bar]:
     return calendar.bars(calendar.fetch(), series)
 
 
+# A fetcher: ``(symbol, horizon, last pull or None)`` to the series' bars (:data:`FETCHERS`).
 Fetcher = Callable[[str, str, str | None], list[Bar]]
-"""A fetcher: ``(symbol, horizon, last pull or None)`` to the series' bars (:data:`FETCHERS`)."""
-
 FETCHERS: dict[str, Fetcher] = {
     "yahoo-finance": yahoo, "fred": fred, "sec-edgar": sec_edgar, "sec-xbrl": sec_xbrl,
     "sec-insiders": functools.partial(insiders.fetch, get=spinoffs.paced(_sec)),  # #566

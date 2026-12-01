@@ -332,3 +332,33 @@ def test_the_quality_score_s_fields_are_named_and_the_fetcher_reads_them():
             "shares_outstanding", "shares_diluted", "net_fixed_assets",
             "operating_cash_flow"} <= set(xbrl.NAMES)  # fmt: skip
     assert all(concepts for concepts, _ in xbrl.FIELDS.values())
+
+
+def test_sec_xbrl_reuses_the_last_company_facts_file_and_clears_on_new_cik(sec):
+    first = sec_xbrl("320193.revenue", "quarterly", None)
+    second = sec_xbrl("0000320193.net_income", "quarterly", None)
+    assert len(sec) == 1 and first and second == []
+    sec_xbrl("789019.revenue", "quarterly", None)
+    assert len(sec) == 2 and list(fetchers._xbrl_cache) == [789019]
+    sec_xbrl("320193.revenue", "quarterly", None)
+    assert len(sec) == 3 and list(fetchers._xbrl_cache) == [320193]
+
+
+def test_tick_pull_clears_the_xbrl_cache_at_the_start_of_each_tick(sec, tmp_path):
+    from open_familyoffice import tick
+
+    store = Store(tmp_path)
+    source = Source("sec-xbrl", "320193.revenue")
+    needed = {(source, "daily"): "daily"}
+    tick.pull(store, {"sec-xbrl": sec_xbrl}, needed, datetime(2026, 1, 1, tzinfo=UTC))
+    assert len(sec) == 1 and 320193 in fetchers._xbrl_cache
+    tick.pull(store, {"sec-xbrl": sec_xbrl}, needed, datetime(2026, 1, 2, tzinfo=UTC))
+    assert len(sec) == 2
+
+
+def test_a_failed_xbrl_pull_leaves_the_cache_unchanged(sec, monkeypatch):
+    sec_xbrl("320193.revenue", "quarterly", None)
+    monkeypatch.delenv("SEC_USER_AGENT", raising=False)
+    with pytest.raises(FetchSkipped):
+        sec_xbrl("789019.revenue", "quarterly", None)
+    assert list(fetchers._xbrl_cache) == [320193]

@@ -32,7 +32,7 @@ from pathlib import Path
 
 from open_familyoffice import strategies as code
 from open_familyoffice.cash import RISK_FREE
-from open_familyoffice.fetchers import FETCHERS, Fetcher, FetchSkipped
+from open_familyoffice.fetchers import FETCHERS, Fetcher, FetchSkipped, clear_xbrl
 from open_familyoffice.graphs import HORIZON, Graph, graph
 from open_familyoffice.portfolios import close_values
 from open_familyoffice.portfolios import weights as holding_weights
@@ -102,6 +102,7 @@ def pull(
         Each series' status, by ``<dataset>/<symbol>``, with ``@hourly`` for hourly bars:
         "ok", "not due", or why it failed.
     """
+    clear_xbrl()
     statuses = {}
     for (source, bars), horizon in needed.items():
         key = series_key(source, bars)
