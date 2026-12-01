@@ -1,5 +1,6 @@
 """A futures venue, roll costs, and costs against the Sharpe ratio (#391)."""
 
+import re
 from dataclasses import replace
 from datetime import UTC, date, datetime, timedelta
 
@@ -8,6 +9,7 @@ import pytest
 from open_familyoffice import futures
 from open_familyoffice.contracts import Contract
 from open_familyoffice.costs import VENUES
+from open_familyoffice.futures import Maturity, Roll, continuous
 from open_familyoffice.harness import Market, Run, simulate
 from open_familyoffice.harness_checks import SPEED_LIMIT, speed
 
@@ -54,6 +56,10 @@ def test_a_position_held_through_a_roll_pays_two_fills():
     units = {"GC": 50.0}  # half a contract
     m = _market()
     assert futures.roll_cost(IBKR, units, m, DAYS[1], DAYS[2]) == pytest.approx(2 * 0.5 * 0.85)
+    spread_m = replace(m, spreads={"GC": {"2025-01": 0.001}})
+    assert futures.roll_cost(IBKR, units, spread_m, DAYS[1], DAYS[2]) == pytest.approx(
+        2 * futures.fill(IBKR, 2000.0, 50.0, 2.0, 100.0)
+    )
     assert futures.roll_cost(IBKR, units, m, DAYS[2], DAYS[3]) == 0.0  # no roll in it
     assert futures.roll_cost(IBKR, {}, m, DAYS[1], DAYS[2]) == 0.0  # nothing held
     gone = replace(m, closes={"GC": {d: p for d, p in m.closes["GC"].items() if d != DAYS[1]}})
@@ -110,3 +116,278 @@ def test_priced_sets_the_multipliers_and_rolls_of_futures_only():
     assert futures.priced(Market(DAYS[:3], {}, {}, {}), {"GC": GOLD}).rolls == {
         "GC": {date(2025, 1, 26)}
     }
+
+
+def _rec(day: datetime, close: float, *, vol: float = 100.0, oi: float = 100.0,
+         seen: datetime | None = None, ohlc: bool = False) -> dict:  # fmt: skip
+    values = {"Close": close, "Volume": vol, "Open Interest": oi}
+    if ohlc:
+        values.update({"Open": close - 1.0, "High": close + 1.0, "Low": close - 2.0})
+    return {"time": day.isoformat(), "values": values, "seen_at": (seen or day).isoformat()}
+
+
+def _chain_days(n: int) -> list[datetime]:
+    start = datetime(2025, 2, 10, 21, tzinfo=UTC)
+    return [start + timedelta(days=i) for i in range(n)]
+
+
+def _spec(trigger: str = "volume", adjustment: str = "ratio") -> Contract:
+    return Contract(100, ("G", "J", "M"), "test roll", trigger, adjustment)
+
+
+def test_unadjusted_shows_roll_gap_and_ratio_and_difference_remove_it():
+    ds = _chain_days(5)
+    # Contango chain: F->G rolls on ds[1] (102 -> 112.2, ratio 1.1, diff +10.2).
+    # G->H rolls on ds[3] (115 -> 138, ratio 1.2, diff +23).
+    # On ds[2], F's volume rebounds above G to verify rolls never go backward.
+    f = Maturity("CLF", date(2025, 2, 20), [
+        _rec(ds[0], 100.0, vol=500, ohlc=True),
+        _rec(ds[1], 102.0, vol=200, ohlc=True),
+        _rec(ds[2], 103.0, vol=900, ohlc=True),
+    ])  # fmt: skip
+    g = Maturity("CLG", date(2025, 4, 20), [
+        _rec(ds[0], 110.0, vol=100, ohlc=True),
+        _rec(ds[1], 112.2, vol=600, ohlc=True),
+        _rec(ds[2], 113.3, vol=300, ohlc=True),
+        _rec(ds[3], 115.0, vol=200, ohlc=True),
+    ])  # fmt: skip
+    h = Maturity("CLH", date(2025, 6, 20), [
+        _rec(ds[2], 136.0, vol=50, ohlc=True),
+        _rec(ds[3], 138.0, vol=700, ohlc=True),
+        _rec(ds[4], 140.0, vol=750, ohlc=True),
+    ])  # fmt: skip
+    # Pass out of expiry order to verify sorting by expiry.
+    mats = [h, f, g]
+
+    unadj = continuous(mats, _spec("volume", "none"), ds[4])
+    assert unadj.rolls == (
+        Roll(ds[1], "CLF", "CLG", 102.0, 112.2),
+        Roll(ds[3], "CLG", "CLH", 115.0, 138.0),
+    )
+    assert unadj.active == {ds[0]: "CLF", ds[1]: "CLG", ds[2]: "CLG", ds[3]: "CLH", ds[4]: "CLH"}
+    assert unadj.actual == {ds[0]: 100.0, ds[1]: 112.2, ds[2]: 113.3, ds[3]: 138.0, ds[4]: 140.0}
+    assert unadj.maturities == {
+        "CLF": date(2025, 2, 20),
+        "CLG": date(2025, 4, 20),
+        "CLH": date(2025, 6, 20),
+    }
+    assert unadj.prices[ds[1]] == {"CLF": 102.0, "CLG": 112.2}
+    # Unadjusted jumps from 100 to 112.2 (+12.2%) instead of F's true +2% move.
+    assert [b.values["Close"] for b in unadj.bars] == [100.0, 112.2, 113.3, 138.0, 140.0]
+
+    ratio = continuous(mats, _spec("volume", "ratio"), ds[4])
+    # ds[0] scales by 1.1 * 1.2 = 1.32; ds[1], ds[2] scale by 1.2; ds[3], ds[4] unscaled.
+    assert [b.values["Close"] for b in ratio.bars] == pytest.approx(
+        [132.0, 134.64, 135.96, 138.0, 140.0]
+    )
+    assert ratio.bars[0].values["Open"] == pytest.approx(99.0 * 1.32)
+    assert ratio.bars[0].values["High"] == pytest.approx(101.0 * 1.32)
+    assert ratio.bars[0].values["Low"] == pytest.approx(98.0 * 1.32)
+    assert ratio.bars[0].values["Volume"] == 500.0  # quantities are never rescaled
+    # Ratio-adjusted return across roll 1 matches F's true 2% move with zero roll gap.
+    assert ratio.bars[1].values["Close"] / ratio.bars[0].values["Close"] - 1 == pytest.approx(0.02)
+    assert ratio.bars[3].values["Close"] / ratio.bars[2].values["Close"] - 1 == pytest.approx(
+        115.0 / 113.3 - 1
+    )
+
+    diff = continuous(mats, _spec("volume", "difference"), ds[4])
+    # ds[0] shifts by +10.2 + 23 = +33.2; ds[1], ds[2] shift by +23; ds[3], ds[4] unshifted.
+    assert [b.values["Close"] for b in diff.bars] == pytest.approx(
+        [133.2, 135.2, 136.3, 138.0, 140.0]
+    )
+    assert diff.bars[0].values["Open"] == pytest.approx(99.0 + 33.2)
+    assert diff.bars[0].values["Volume"] == 500.0
+    # Price-point change across roll 1 matches F's true +2.0 move with zero roll gap.
+    assert diff.bars[1].values["Close"] - diff.bars[0].values["Close"] == pytest.approx(2.0)
+
+
+def test_past_prices_and_backtest_do_not_change_when_a_later_roll_is_added():
+    ds = _chain_days(5)
+    f = Maturity(
+        "CLF", date(2025, 2, 20), [_rec(ds[0], 100.0, vol=500), _rec(ds[1], 102.0, vol=200)]
+    )
+    g = Maturity("CLG", date(2025, 4, 20), [
+        _rec(ds[0], 110.0, vol=100),
+        _rec(ds[1], 112.2, vol=600),
+        _rec(ds[2], 113.3, vol=600),
+        _rec(ds[3], 115.0, vol=200),
+    ])  # fmt: skip
+    h = Maturity("CLH", date(2025, 6, 20), [
+        _rec(ds[2], 136.0, vol=900, seen=ds[4]),  # unseen at ds[2]: must not cause look-ahead
+        _rec(ds[3], 138.0, vol=700),
+        _rec(ds[4], 140.0, vol=750),
+    ])  # fmt: skip
+    spec = _spec("volume", "ratio")
+
+    # Before roll 1 happens, ds[0] is unadjusted.
+    at_d0 = continuous([f, g], spec, ds[0])
+    assert at_d0.rolls == () and [b.values["Close"] for b in at_d0.bars] == [100.0]
+
+    # At ds[2], adding a third contract with a later roll at ds[3] changes nothing at ds[2].
+    before = continuous([f, g], spec, ds[2])
+    after = continuous([f, g, h], spec, ds[2])
+    assert after == before
+    assert [b.values["Close"] for b in after.bars] == pytest.approx([110.0, 112.2, 113.3])
+
+    # Back-fill delay makes a bulk-pulled bar visible at bar time + delay.
+    backfilled = Maturity("CLF", date(2025, 2, 20), [
+        _rec(ds[0], 100.0, seen=ds[4]),
+        _rec(ds[1], 102.0, seen=ds[4]),
+    ])  # fmt: skip
+    delayed = continuous([backfilled], spec, ds[1], delay=timedelta(days=1))
+    assert [b.time for b in delayed.bars] == [ds[0].isoformat()]
+
+
+def test_open_interest_and_days_before_expiry_and_expiry_fallback_triggers():
+    ds = _chain_days(5)
+    # Tie on ds[0] keeps front; OI crossover on ds[1] rolls; volume ignored by open interest.
+    f = Maturity("CLF", date(2025, 2, 14), [
+        _rec(ds[0], 50.0, vol=10, oi=500),
+        _rec(ds[1], 51.0, vol=999, oi=500),  # equal OI does not roll
+        _rec(ds[2], 52.0, vol=999, oi=400),
+    ])  # fmt: skip
+    g = Maturity("CLG", date(2025, 2, 16), [
+        _rec(ds[0], 55.0, vol=999, oi=500),
+        _rec(ds[1], 56.0, vol=10, oi=500),
+        _rec(ds[2], 57.0, vol=10, oi=600),
+        _rec(ds[3], 58.0, vol=10, oi=600),
+    ])  # fmt: skip
+    oi = continuous([f, g], _spec("open interest", "none"), ds[3])
+    assert oi.rolls == (Roll(ds[2], "CLF", "CLG", 52.0, 57.0),)
+
+    # Starting when G already leads volume picks G immediately on ds[0].
+    vol_start = continuous([f, g], _spec("volume", "none"), ds[0])
+    assert vol_start.active == {ds[0]: "CLG"} and vol_start.rolls == ()
+
+    # Days before expiry with lead=2: F expires Feb 14, so ds[1] stays on F.
+    # On ds[2] (Feb 12, two days before expiry), it rolls to G.
+    dbe = continuous([f, g], _spec("days before expiry", "none"), ds[3], lead=2)
+    assert dbe.rolls == (Roll(ds[2], "CLF", "CLG", 52.0, 57.0),)
+
+    # When front is already within lead on ds[0], pick next live; if all within lead, pick first.
+    dbe_skip = continuous([f, g], _spec("days before expiry", "none"), ds[0], lead=5)
+    assert dbe_skip.active == {ds[0]: "CLG"}
+    dbe_all_near = continuous([f, g], _spec("days before expiry", "none"), ds[0], lead=10)
+    assert dbe_all_near.active == {ds[0]: "CLF"}
+
+    # When the active contract expires with no bar on ds[2], the roll uses its last close.
+    # Bars past every contract's expiry are skipped cleanly.
+    f_short = Maturity("CLF", date(2025, 2, 11), [_rec(ds[0], 50.0), _rec(ds[1], 51.0)])
+    g_short = Maturity(
+        "CLG", date(2025, 2, 13), [_rec(ds[2], 56.0), _rec(ds[3], 57.0), _rec(ds[4], 58.0)]
+    )
+    expired = continuous([f_short, g_short], _spec("volume", "none"), ds[4])
+    assert expired.rolls == (Roll(ds[2], "CLF", "CLG", 51.0, 56.0),)
+    assert list(expired.active) == [ds[0], ds[1], ds[2], ds[3]]  # ds[4] is past Feb 13 expiry
+
+    # Single contract expiring leaves no live contract on later bar.
+    only_f = continuous([f_short], _spec("volume", "none"), ds[2])
+    assert list(only_f.active) == [ds[0], ds[1]]
+
+
+def test_continuous_refuses_bad_settings_and_non_positive_ratio_roll():
+    ds = _chain_days(2)
+    f = Maturity("CLF", date(2025, 2, 20), [_rec(ds[0], 0.0, vol=500), _rec(ds[1], 0.0, vol=100)])
+    g = Maturity("CLG", date(2025, 4, 20), [_rec(ds[0], 10.0, vol=100), _rec(ds[1], 10.0, vol=500)])
+    with pytest.raises(ValueError, match="^no contracts to build a continuous series from$"):
+        continuous([], _spec(), ds[0])
+    with pytest.raises(ValueError, match="^trigger 'provider' cannot roll individual contracts$"):
+        continuous([f], GOLD, ds[0])
+    with pytest.raises(ValueError, match="^unknown adjustment 'bad'$"):
+        continuous([f], _spec("volume", "bad"), ds[0])
+    with pytest.raises(ValueError, match="^lead -1 is negative$"):
+        continuous([f], _spec("days before expiry", "none"), ds[0], lead=-1)
+    with pytest.raises(
+        ValueError, match="^" + re.escape("roll from CLF has non-positive close 0.0") + "$"
+    ):
+        continuous([f, g], _spec("volume", "ratio"), ds[1])
+    # Difference adjustment handles zero or negative prices (such as April 2020 oil).
+    diff = continuous([f, g], _spec("volume", "difference"), ds[1])
+    assert [b.values["Close"] for b in diff.bars] == [10.0, 10.0]
+
+
+def test_contract_level_pricing_and_two_trade_roll_cost_in_harness():
+    ds = _chain_days(3)
+    # F is flat at 2000; G is flat at 2200 (+10% contango); roll on ds[1].
+    f = Maturity(
+        "GCG", date(2025, 2, 26), [_rec(ds[0], 2000.0, vol=500), _rec(ds[1], 2000.0, vol=100)]
+    )
+    g = Maturity("GCJ", date(2025, 4, 28), [
+        _rec(ds[0], 2200.0, vol=100),
+        _rec(ds[1], 2200.0, vol=600),
+        _rec(ds[2], 2200.0, vol=600),
+    ])  # fmt: skip
+    spec = _spec("volume", "ratio")
+    cont = continuous([f, g], spec, ds[2])
+    base = Market(ds, {}, {"GC": {}}, {"GC": {"2025-02": 0.001}}, rolls={"GC": {ds[1].date()}})
+    m = futures.with_series(base, {"GC": cont}, {"GC": spec})
+    assert "GC" not in m.rolls  # realized roll events replace estimated roll days
+    assert m.closes["GC"] == {ds[0]: 2000.0, ds[1]: 2200.0, ds[2]: 2200.0}
+    assert futures.period_close(m, "GC", ds[1]) == 2000.0
+    assert futures.period_close(m, "GC", ds[2]) == 2200.0
+
+    # 200,000 buys 100 units (1 contract) at actual price 2000 (NOT ratio-adjusted 2200).
+    run = simulate(m, lambda _n, _w: {"GC": 1.0}, IBKR, 200_000.0)
+    assert run.trades[0].price == 2000.0 and run.trades[0].quantity == pytest.approx(100.0)
+    entry_cost = futures.fill(IBKR, 2000.0, 100.0, 2.0, 100.0)
+    roll_fee = futures.roll_trade_cost(IBKR, 100.0, cont.rolls[0], 0.001, 100.0)
+    expected_roll = futures.fill(IBKR, 2000.0, 100.0, 2.0, 100.0) + futures.fill(
+        IBKR, 2200.0, 100.0, 2.2, 100.0
+    )
+    assert roll_fee == pytest.approx(expected_roll)
+    assert run.costs == pytest.approx(entry_cost + expected_roll)
+    # Period 1 return reflects flat F minus entry & roll costs: ZERO phantom +10% contango jump!
+    assert run.returns[0] == pytest.approx(-(entry_cost + expected_roll) / 200_000.0)
+    # Period 2 return reflects flat G with no extra roll cost.
+    assert run.returns[1] == pytest.approx(0.0)
+
+
+def test_missing_trigger_field_defaults_to_zero_and_maker_skip_keeps_other_tickers():
+    ds = _chain_days(3)
+    # Missing Volume defaults to 0.0: 0.5 beats missing on ds[0]/ds[1], and 0.5 rolls on ds[2].
+    f = Maturity(
+        "CLF",
+        date(2025, 2, 20),
+        [
+            {
+                "time": ds[0].isoformat(),
+                "values": {"Close": 50.0, "Volume": 0.5},
+                "seen_at": ds[0].isoformat(),
+            },
+            {
+                "time": ds[1].isoformat(),
+                "values": {"Close": 51.0, "Volume": 0.5},
+                "seen_at": ds[1].isoformat(),
+            },
+            {"time": ds[2].isoformat(), "values": {"Close": 52.0}, "seen_at": ds[2].isoformat()},
+        ],
+    )
+    g = Maturity(
+        "CLG",
+        date(2025, 4, 20),
+        [
+            {"time": ds[0].isoformat(), "values": {"Close": 55.0}, "seen_at": ds[0].isoformat()},
+            {"time": ds[1].isoformat(), "values": {"Close": 56.0}, "seen_at": ds[1].isoformat()},
+            {
+                "time": ds[2].isoformat(),
+                "values": {"Close": 57.0, "Volume": 0.5},
+                "seen_at": ds[2].isoformat(),
+            },
+        ],
+    )
+    res = continuous([f, g], _spec("volume", "none"), ds[2])
+    assert res.active == {ds[0]: "CLF", ds[1]: "CLF", ds[2]: "CLG"}
+
+    # An unfilled maker limit on ticker A must still fill ticker B in the same bar.
+    m = Market(
+        ds[:2],
+        {"A": {ds[0]: 100.0, ds[1]: 105.0}, "B": {ds[0]: 100.0, ds[1]: 95.0}},
+        {"A": {}, "B": {}},
+        {"A": {}, "B": {}},
+        highs={"A": {ds[1]: 106.0}, "B": {ds[1]: 100.0}},
+        lows={"A": {ds[1]: 101.0}, "B": {ds[1]: 94.0}},
+    )
+    run = simulate(
+        m, lambda _n, _w: {"A": 0.5, "B": 0.5}, VENUES["ibkr-us-stocks"], 10_000.0, maker=True
+    )
+    assert run.unfilled == 1 and [tr.asset for tr in run.trades] == ["B"]

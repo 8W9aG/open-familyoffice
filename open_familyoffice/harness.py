@@ -126,6 +126,7 @@ class Market:
         currencies: Each ticker's currency, for the US tax withheld on its dividends.
         multipliers: Each futures ticker's multiplier, so a fill is charged in contracts (#391).
         rolls: Each futures ticker's estimated roll days, each charged as two fills.
+        roll_events: Each futures ticker's contract-level roll events, by bar time (#898).
         highs: Each ticker's bar high at each time it has one (#439).
         lows: Each ticker's bar low at each time it has one (#439).
     """
@@ -140,6 +141,7 @@ class Market:
     currencies: dict[str, str] = field(default_factory=dict)
     multipliers: dict[str, float] = field(default_factory=dict)
     rolls: dict[str, set[date]] = field(default_factory=dict)
+    roll_events: dict[str, dict[datetime, futures.Roll]] = field(default_factory=dict)
     highs: dict[str, dict[datetime, float]] = field(default_factory=dict)
     lows: dict[str, dict[datetime, float]] = field(default_factory=dict)
 
@@ -257,8 +259,8 @@ def simulate(m: Market, policy: Policy, model: CostModel, capital: float,  # lon
         turnovers.append(sum(abs(target.get(t, 0.0) - weights.get(t, 0.0))
                              for t in set(weights) | set(target)))  # fmt: skip
         bar_divs = ex_divs.get(end, {})
-        moves = {t: (m.closes[t][end] + sum(bar_divs.get(t, {}).values())) / m.closes[t][start] - 1
-                 for t in target}  # hold; the weights drift  # fmt: skip
+        moves = {t: (futures.period_close(m, t, end) + sum(bar_divs.get(t, {}).values()))
+                 / m.closes[t][start] - 1 for t in target}  # hold; the weights drift  # fmt: skip
         later = {t: paydates.deferred(bar_divs[t], m.pay_lags.get(t, {}), start, end)
                  for t in target if t in bar_divs}  # cash comes on their pay date  # fmt: skip
         idle = 1 - sum(target.values()) - sum(share for _, share in owed)  # a receivable earns 0
