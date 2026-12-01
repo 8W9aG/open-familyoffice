@@ -1,8 +1,8 @@
 {
   "strategy": "bond-risk-premia",
   "fingerprint": "903d7d4242eca532bc47f154989dd8a35341b5823cce4d8e26c392f1a68700a2",
-  "context": "243c2bc82193ecc9309666593db5be2fbd2bc602b3740d19a18544b234a0bfc7",
-  "run": "2026-12-01T03:32:19.672632+00:00",
+  "context": "6d6b3223d43cff59ffcc2b007cc35c975b8c7dd30e314e194172b3e4758933dd",
+  "run": "2026-12-01T11:56:01.361186+00:00",
   "start": "2002-07-31T04:00:00+00:00",
   "end": "2026-11-30T05:00:00+00:00",
   "periods": 6123,
@@ -59,9 +59,74 @@
       "reason": "a warning that doesn't change the verdict (#391): its costs take 1% of its Sharpe ratio before costs, within Carver's limit of a third"
     },
     {
+      "name": "competitor",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#961): its mean excess over AGG is -0.000002 a period"
+    },
+    {
       "name": "data quality",
       "passed": true,
       "reason": "a warning that doesn't change the verdict (#441): TLT, 6124 bars: gaps not counted, 0 runs of 5 or more equal closes, 0 suspect moves, 0 times revised"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): TLT bar 2007-06-07T04:00:00+00:00 moved -1.79% (4.8\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): TLT bar 2008-09-15T04:00:00+00:00 moved +3.24% (4.7\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): TLT bar 2008-11-20T05:00:00+00:00 moved +5.17% (4.2\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): TLT bar 2010-05-06T04:00:00+00:00 moved +3.09% (4.2\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): TLT bar 2011-08-11T04:00:00+00:00 moved -5.04% (4.1\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): TLT bar 2016-06-24T04:00:00+00:00 moved +2.68% (4.0\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): TLT bar 2016-11-09T05:00:00+00:00 moved -4.24% (6.6\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): TLT bar 2020-03-06T05:00:00+00:00 moved +5.20% (5.9\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): TLT bar 2020-03-10T04:00:00+00:00 moved -5.13% (4.5\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): TLT bar 2020-03-16T04:00:00+00:00 moved +6.48% (4.5\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): TLT bar 2020-03-17T04:00:00+00:00 moved -6.67% (4.1\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): TLT bar 2021-02-26T05:00:00+00:00 moved +3.31% (4.6\u03c3, over 4\u03c3)"
     }
   ],
   "strategy, net": {
@@ -84,6 +149,7 @@
     "mean gross exposure": 0.2872774783602809,
     "dsr": 0.9075626857678885,
     "sharpe": 0.016971166737615243,
-    "sharpe, excess": 0.004644643668373741
+    "sharpe, excess": 0.004644643668373741,
+    "excess over competitor": -2.292120972736446e-06
   }
 }

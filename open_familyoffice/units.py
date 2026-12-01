@@ -118,6 +118,7 @@ class Strategy:
     rule: dict[str, Any] | None = None  # what it does, in the grammar of spec.py (#612)
     edges: tuple[reliance.Reliance, ...] = ()  # the graph edges it rests on (#430)
     search: dict[str, tuple[Any, ...]] = field(default_factory=dict)  # its own search (#435)
+    benchmark: str | None = None  # "cash", a ticker id, or None for buy-and-hold (#961)
 
 
 @dataclass(frozen=True)
@@ -255,10 +256,13 @@ def _strategy(path: Path, data: Any) -> Strategy:
         RegistryError: The strategy names no ticker, or its rule breaks the grammar.
     """
     f = read_fields(path, data, {"name", "description", "horizon", "status", "tickers"},
-                {"datasets", "parameters", "rule", "edges", "search"})  # fmt: skip
+                {"datasets", "parameters", "rule", "edges", "search", "benchmark"})  # fmt: skip
     tickers = ids(path, "tickers", f["tickers"])
     if not tickers:
         raise RegistryError(f"{path}: tickers names no ticker")
+    benchmark = f.get("benchmark")
+    if benchmark is not None and (not isinstance(benchmark, str) or not benchmark):
+        raise RegistryError(f"{path}: benchmark must be a ticker id or 'cash'")
     named = parameters(path, f.get("parameters", {}))
     try:
         rule = spec.check(expr.compile_rule(f["rule"]), named) if "rule" in f else None
@@ -269,7 +273,8 @@ def _strategy(path: Path, data: Any) -> Strategy:
                     choice(path, "status", f["status"], STATUSES), tickers,
                     _sources(path, "datasets", f.get("datasets", []), 0), named, rule=rule,
                     edges=reliance.parse(path, f.get("edges", [])),
-                    search=search.parse(path, f.get("search", {}), named))  # fmt: skip
+                    search=search.parse(path, f.get("search", {}), named),
+                    benchmark=benchmark)  # fmt: skip
 
 
 def _portfolio(path: Path, data: Any) -> Portfolio:
@@ -463,6 +468,10 @@ def load(root: Path = REGISTRY) -> Registry:
                                 "register it in registry/tickers")  # fmt: skip
         if stuck := [t for t in s.tickers if not reg.tickers[t].tradable]:
             raise RegistryError(f"strategies/{s.id}: {', '.join(stuck)} can't be traded")
+        if s.benchmark is not None and s.benchmark != "cash":
+            _check("strategies", s.id, "benchmark", [s.benchmark], reg.tickers)
+            if not reg.tickers[s.benchmark].tradable:
+                raise RegistryError(f"strategies/{s.id}: benchmark {s.benchmark} can't be traded")
         for ticker in s.tickers:
             reg.tickers[ticker].strategies.append(s.id)
         for dataset in dict.fromkeys(d.dataset for d in s.datasets):

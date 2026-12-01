@@ -15,6 +15,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
+from open_familyoffice.benchmarks import benchmark_tickers
 from open_familyoffice.units import REGISTRY
 from open_familyoffice.verdict import PROTOCOL_VERSION
 
@@ -27,7 +28,15 @@ SUMMARY = {"total": ("Total", "{:+.1%}"), "a year": ("A year", "{:+.1%}"),
            "volatility": ("Volatility", "{:+.1%}"), "sharpe": ("Sharpe ratio", "{:+.2f}"),
            "max drawdown": ("Max drawdown", "{:+.1%}")}  # fmt: skip
 # The metrics of the harness that a record keeps, beside the table's.
-KEPT = ("costs", "turnover", "mean gross exposure", "dsr", "sharpe", "sharpe, excess")
+KEPT = (
+    "costs",
+    "turnover",
+    "mean gross exposure",
+    "dsr",
+    "sharpe",
+    "sharpe, excess",
+    "excess over competitor",
+)
 
 
 def fingerprint(unit: Any, code: Path = STRATEGIES) -> str:
@@ -48,6 +57,8 @@ def fingerprint(unit: Any, code: Path = STRATEGIES) -> str:
         "parameters": dict(unit.parameters),
         "rule": unit.rule,
     }
+    if unit.benchmark is not None:
+        what["benchmark"] = unit.benchmark
     if unit.rule is None:
         module = code / f"{unit.id.replace('-', '_')}.py"
         what["code"] = module.read_text() if module.exists() else None
@@ -71,7 +82,7 @@ def context_fingerprint(registry: Any, unit: Any) -> str:
     """
     tickers: dict[str, dict[str, Any]] = {}
     # Only cost and roll metadata affect a backtest; display fields like name do not.
-    for name in unit.tickers:
+    for name in [*unit.tickers, *benchmark_tickers(registry, unit)]:
         ticker = registry.tickers[name]
         spread, contract = ticker.spread, ticker.contract
         tickers[name] = {

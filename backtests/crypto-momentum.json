@@ -1,11 +1,11 @@
 {
   "strategy": "crypto-momentum",
   "fingerprint": "1a52493913ce6e6cdec269f2c7de7ef2e37db2cec4b480156d15b2816044fea7",
-  "context": "a843b96f0ab9cd7d35fa2ec54f02aac3180f12fc021a65ef381212cc73a23abd",
-  "run": "2026-12-01T03:31:43.621746+00:00",
+  "context": "252198cf3bc2351b5c3d3e3738cf98b5e80964f61abd50da08ccf8ae5abd1d41",
+  "run": "2026-12-01T11:55:40.879746+00:00",
   "start": "2014-09-18T00:00:00+00:00",
   "end": "2026-12-01T00:00:00+00:00",
-  "periods": 4457,
+  "periods": 4458,
   "verdict": "candidate",
   "checks": [
     {
@@ -26,12 +26,12 @@
     {
       "name": "excess after costs and tax",
       "passed": false,
-      "reason": "its mean excess over the benchmark is -0.001506 a period"
+      "reason": "its mean excess over the benchmark is -0.001509 a period"
     },
     {
       "name": "position",
       "passed": true,
-      "reason": "its mean gross exposure is 60.00%, at least the least of 1%"
+      "reason": "its mean gross exposure is 59.98%, at least the least of 1%"
     },
     {
       "name": "risk-free rate",
@@ -59,36 +59,377 @@
       "reason": "a warning that doesn't change the verdict (#391): its costs take 82% of its Sharpe ratio before costs, over Carver's limit of a third"
     },
     {
-      "name": "data quality",
+      "name": "competitor",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): BTC-USD, 4458 bars: gaps not counted, 0 runs of 5 or more equal closes, 4 suspect moves, first 2015-08-18T00:00:00+00:00, 0 times revised"
+      "reason": "a warning that doesn't change the verdict (#961): its mean excess over BTC-USD is -0.001509 a period"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): ETH-USD, 3309 bars: gaps not counted, 0 runs of 5 or more equal closes, 2 suspect moves, first 2020-03-12T00:00:00+00:00, 0 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): BTC-USD, 4459 bars: gaps not counted, 0 runs of 5 or more equal closes, 4 suspect moves, first 2015-08-18T00:00:00+00:00, 0 times revised"
+    },
+    {
+      "name": "data quality",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#441): ETH-USD, 3310 bars: gaps not counted, 0 runs of 5 or more equal closes, 2 suspect moves, first 2020-03-12T00:00:00+00:00, 0 times revised"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): BTC-USD bar 2015-01-13T00:00:00+00:00 moved -15.66% (5.1\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): BTC-USD bar 2015-01-14T00:00:00+00:00 moved -21.14% (5.9\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): BTC-USD bar 2015-01-15T00:00:00+00:00 moved +17.82% (4.1\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): BTC-USD bar 2015-08-18T00:00:00+00:00 moved -18.18% (8.2\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): BTC-USD bar 2015-11-02T00:00:00+00:00 moved +10.99% (6.4\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): BTC-USD bar 2015-11-03T00:00:00+00:00 moved +11.69% (5.4\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): BTC-USD bar 2015-11-10T00:00:00+00:00 moved -11.42% (4.0\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): BTC-USD bar 2016-01-15T00:00:00+00:00 moved -15.33% (5.4\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): BTC-USD bar 2016-04-27T00:00:00+00:00 moved -4.59% (4.2\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): BTC-USD bar 2016-05-28T00:00:00+00:00 moved +11.95% (9.2\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): BTC-USD bar 2016-06-12T00:00:00+00:00 moved +10.89% (4.9\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): BTC-USD bar 2016-11-03T00:00:00+00:00 moved -7.04% (5.5\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): BTC-USD bar 2017-01-04T00:00:00+00:00 moved +10.62% (6.1\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): BTC-USD bar 2017-01-05T00:00:00+00:00 moved -12.24% (5.6\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): BTC-USD bar 2017-01-11T00:00:00+00:00 moved -14.31% (4.6\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): BTC-USD bar 2017-07-20T00:00:00+00:00 moved +23.94% (5.1\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): BTC-USD bar 2017-12-06T00:00:00+00:00 moved +19.93% (4.9\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): BTC-USD bar 2017-12-07T00:00:00+00:00 moved +25.25% (5.4\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): BTC-USD bar 2018-11-14T00:00:00+00:00 moved -9.77% (7.0\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): BTC-USD bar 2018-11-19T00:00:00+00:00 moved -13.37% (7.3\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): BTC-USD bar 2019-04-02T00:00:00+00:00 moved +17.36% (8.6\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): BTC-USD bar 2019-05-11T00:00:00+00:00 moved +12.95% (4.7\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): BTC-USD bar 2019-09-24T00:00:00+00:00 moved -11.40% (4.1\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): BTC-USD bar 2019-10-25T00:00:00+00:00 moved +15.58% (6.1\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): BTC-USD bar 2020-03-12T00:00:00+00:00 moved -37.17% (13.3\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): BTC-USD bar 2020-07-27T00:00:00+00:00 moved +10.96% (5.5\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): BTC-USD bar 2020-09-03T00:00:00+00:00 moved -10.24% (4.3\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): BTC-USD bar 2020-11-05T00:00:00+00:00 moved +10.23% (5.4\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): BTC-USD bar 2021-02-08T00:00:00+00:00 moved +18.75% (4.1\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): BTC-USD bar 2022-02-04T00:00:00+00:00 moved +11.70% (4.1\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): BTC-USD bar 2022-02-28T00:00:00+00:00 moved +14.54% (4.6\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): BTC-USD bar 2022-06-13T00:00:00+00:00 moved -15.97% (4.6\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): BTC-USD bar 2022-11-09T00:00:00+00:00 moved -14.35% (5.7\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): BTC-USD bar 2023-01-20T00:00:00+00:00 moved +7.54% (4.0\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): BTC-USD bar 2023-02-15T00:00:00+00:00 moved +9.39% (4.6\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): BTC-USD bar 2023-08-17T00:00:00+00:00 moved -7.10% (4.5\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): BTC-USD bar 2023-08-29T00:00:00+00:00 moved +6.21% (4.3\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): BTC-USD bar 2023-10-23T00:00:00+00:00 moved +10.31% (6.0\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): BTC-USD bar 2024-08-08T00:00:00+00:00 moved +12.14% (4.8\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): BTC-USD bar 2024-11-06T00:00:00+00:00 moved +9.05% (4.6\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): BTC-USD bar 2024-11-11T00:00:00+00:00 moved +10.22% (4.5\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): BTC-USD bar 2025-03-02T00:00:00+00:00 moved +9.55% (4.3\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): BTC-USD bar 2025-10-10T00:00:00+00:00 moved -6.98% (4.1\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): BTC-USD bar 2026-02-05T00:00:00+00:00 moved -14.13% (7.1\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): BTC-USD bar 2026-02-06T00:00:00+00:00 moved +12.52% (4.7\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): BTC-USD bar 2026-08-19T00:00:00+00:00 moved +7.09% (4.8\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): ETH-USD bar 2018-09-05T00:00:00+00:00 moved -18.69% (4.7\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): ETH-USD bar 2018-11-19T00:00:00+00:00 moved -15.75% (4.1\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): ETH-USD bar 2019-04-02T00:00:00+00:00 moved +15.60% (4.2\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): ETH-USD bar 2019-09-24T00:00:00+00:00 moved -16.74% (5.3\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): ETH-USD bar 2020-01-14T00:00:00+00:00 moved +15.07% (4.8\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): ETH-USD bar 2020-03-12T00:00:00+00:00 moved -42.35% (8.9\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): ETH-USD bar 2020-08-01T00:00:00+00:00 moved +11.47% (4.2\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): ETH-USD bar 2021-01-03T00:00:00+00:00 moved +25.95% (5.9\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): ETH-USD bar 2021-05-19T00:00:00+00:00 moved -27.20% (5.1\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): ETH-USD bar 2022-01-21T00:00:00+00:00 moved -14.77% (4.1\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): ETH-USD bar 2022-11-08T00:00:00+00:00 moved -15.03% (4.2\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): ETH-USD bar 2022-11-09T00:00:00+00:00 moved -17.46% (4.4\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): ETH-USD bar 2023-11-09T00:00:00+00:00 moved +12.24% (6.8\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): ETH-USD bar 2024-05-20T00:00:00+00:00 moved +19.27% (6.1\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): ETH-USD bar 2024-08-08T00:00:00+00:00 moved +14.84% (4.9\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): ETH-USD bar 2024-11-06T00:00:00+00:00 moved +12.45% (5.1\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): ETH-USD bar 2025-05-08T00:00:00+00:00 moved +21.80% (5.3\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): ETH-USD bar 2025-08-22T00:00:00+00:00 moved +14.40% (4.1\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): ETH-USD bar 2026-02-05T00:00:00+00:00 moved -15.01% (4.7\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): ETH-USD bar 2026-06-05T00:00:00+00:00 moved -10.66% (4.5\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): ETH-USD bar 2026-08-19T00:00:00+00:00 moved +17.48% (8.5\u03c3, over 4\u03c3)"
     }
   ],
   "strategy, net": {
-    "total": 5.669211811166332,
-    "a year": 0.16824167132512602,
-    "volatility": 0.5485181440417647,
-    "sharpe": 0.5584033912989449,
+    "total": 5.6692119002003185,
+    "a year": 0.16824167260321654,
+    "volatility": 0.5485181945670365,
+    "sharpe": 0.5584033398631248,
     "max drawdown": -0.8633374494337599
   },
   "buy and hold": {
-    "total": 131.10847402111415,
-    "a year": 0.4921405117308679,
-    "volatility": 0.6583261485675529,
-    "sharpe": 0.9398311089327407,
+    "total": 132.74651626224335,
+    "a year": 0.49364813347215475,
+    "volatility": 0.6583698732384325,
+    "sharpe": 0.9413479961903157,
     "max drawdown": -0.8339900882218971
   },
   "metrics": {
     "costs": 17.03309123717253,
-    "turnover": 0.08687485015554584,
-    "mean gross exposure": 0.5999551267668836,
-    "dsr": 0.9744507564877715,
-    "sharpe": 0.029214886870428045,
-    "sharpe, excess": 0.02721329002602698
+    "turnover": 0.08685536275084518,
+    "mean gross exposure": 0.5998205473306415,
+    "dsr": 0.9744507821966445,
+    "sharpe": 0.029211608050268595,
+    "sharpe, excess": 0.027210236093177825,
+    "excess over competitor": -0.001508601890582855
   }
 }

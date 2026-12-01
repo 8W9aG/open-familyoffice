@@ -30,6 +30,7 @@ from typing import Any, cast
 
 from open_familyoffice import earnings as pead
 from open_familyoffice import spinoffs
+from open_familyoffice.benchmarks import benchmark_tickers
 from open_familyoffice.cash import RISK_FREE
 from open_familyoffice.interpreter import interpret
 from open_familyoffice.paydates import DATASET as PAY_DATASET
@@ -337,8 +338,9 @@ def reads(registry: Registry, strategy: Strategy) -> list[Source]:
     Returns:
         The series, in that order, then the dividends.
     """
-    firsts = [registry.tickers[t].sources[0] for t in strategy.tickers]
-    pays = [s for t in strategy.tickers for s in registry.tickers[t].sources[1:]
+    tickers = [*strategy.tickers, *benchmark_tickers(registry, strategy)]
+    firsts = [registry.tickers[t].sources[0] for t in tickers]
+    pays = [s for t in tickers for s in registry.tickers[t].sources[1:]
             if s.dataset == PAY_DATASET]  # fmt: skip
     return [*firsts, *strategy.datasets, *filed(registry, strategy), *pays]
 

@@ -37,7 +37,14 @@ from open_familyoffice import (
 )
 from open_familyoffice.actions import CLOSE, DIVIDEND, basis
 from open_familyoffice.align import by_day, carry
-from open_familyoffice.benchmarks import Policy, buy_and_hold, one_over_n
+from open_familyoffice.benchmarks import (
+    CASH,
+    Policy,
+    buy_and_hold,
+    competitor_report,
+    named_runs,
+    one_over_n,
+)
 from open_familyoffice.benchmarks import _period as _period
 from open_familyoffice.benchmarks import inverse_volatility as inverse_volatility
 from open_familyoffice.costs import CostModel
@@ -412,32 +419,32 @@ def evaluate(registry: Registry, records: Records, strategy: Strategy, targets: 
                 pay_lags={t: paydates.lags(records.get(s, ()), at) for t, s in pays.items()},
                 currencies=money)  # fmt: skip
     m = futures.priced(m, {t: registry.tickers[t].contract for t in tickers})
-    model, capital, feed = settings.venue, settings.capital, settings.feed
-    run = simulate(m, strategy_policy(registry, strategy, records, targets, feed), model, capital,
-                   strategy.horizon, maker=settings.maker)  # fmt: skip
-    given = family(run.times, run.returns) if callable(family) else family  # #956
-    family = given or _searched(registry, records, strategy, m, settings)  # #435
-    # The benchmarks, on the same times and costs. StepM takes buy-and-hold.
-    held = (benchmarks := benchmark_runs(m, tickers, model, capital))[0]
+    pol = strategy_policy(registry, strategy, records, targets, settings.feed)
+    run = simulate(m, pol, settings.venue, settings.capital, strategy.horizon, maker=settings.maker)
+    family = (family(run.times, run.returns) if callable(family) else family) or _searched(
+        registry, records, strategy, m, settings)  # #956, #435  # fmt: skip
+    # The benchmarks, on the same times and costs. StepM takes the primary benchmark (#961).
+    held = (runs := named_runs(registry, records, strategy, m, at, settings))[0]
     oracle = Oracle(tickers[0])
-    probe = strategy_policy(registry, strategy, records, oracle, feed)
+    probe = strategy_policy(registry, strategy, records, oracle, settings.feed)
     any(probe(t, {}) and oracle.saw_future for t in m.times[:-1])
-    excess = min(_excess(run, b, settings) for b in benchmarks)
+    excess = min(_excess(run, b, settings) for b in runs)
     # With no family there is one trial, whose DSR is its PSR, which takes no variance.
     others, variance = family if family else ([], 0.0)  # pragma: no mutate, equivalent
     rows = [*others, list(run.returns)]
     case = Case("strategies", strategy.id, at.isoformat(), run.times[0], run.times[-1], rows,
                 len(rows) - 1, variance, held.returns, excess, not oracle.saw_future,
                 seed=settings.seed, lags=min(5, len(run.returns) - 1),
-                block=min(5, len(run.returns)), exposure=mean_gross(run.held))  # fmt: skip
+                block=min(5, len(run.returns)), exposure=mean_gross(run.held),
+                cash_benchmark=strategy.benchmark == CASH)  # fmt: skip
     series = tuple((run.times[i], run.returns[i], held.returns[i]) for i in range(len(run.times)))
+    cm, cc = competitor_report(registry, records, strategy, run, held, m, at, settings)
     extra = report(run, m, records, at, settings) | betas.report(run, held, m.times, records, at)
-    e = _report(replace(judge(case), series=series), run, registry, tickers, settings, extra)
-    faults = quality.checks(
-        registry, records, firsts, at, strategy.horizon, settings.bad_tick_sigmas
-    )
-    relied = edges.check(strategy.edges, settings.graphs, at)  # reported only (#430)
-    return replace(e, checks=e.checks + faults + pointintime.checks(settings.features, m) + relied)
+    e = _report(replace(judge(case), series=series), run, registry, tickers, settings, extra | cm)
+    faults = quality.checks(registry, records, firsts, at, strategy.horizon,
+                            settings.bad_tick_sigmas)  # fmt: skip
+    extra_c = cc + faults + pointintime.checks(settings.features, m)
+    return replace(e, checks=e.checks + extra_c + edges.check(strategy.edges, settings.graphs, at))
 
 
 def _searched(registry: Registry, records: Records, strategy: Strategy, m: Market,

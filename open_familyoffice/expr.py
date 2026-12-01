@@ -468,6 +468,7 @@ def schema() -> dict[str, Any]:
                 "type": "object",
                 "additionalProperties": {"type": "array", "minItems": 2, "items": scalar},
             },
+            "benchmark": text,
         },
         "$defs": _rule_defs(),
     }

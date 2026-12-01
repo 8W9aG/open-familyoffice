@@ -1,27 +1,50 @@
 """The passive benchmarks a strategy is judged against, and one period's return (#261).
 
 Buy and hold and 1/N run on the strategy's own times and costs (``harness.benchmark_runs``).
-The inverse-volatility benchmark is the stress report's (``stress.py``). Each is a policy: the
-target weights at a time, given the weights drifted to it.
+From decision rule version 5 (#961), a strategy may name ``cash`` or a tradable ticker id as
+its benchmark. The harness also reports excess over its market's main competitor
+(:data:`COMPETITORS`) as a non-gating warning. The inverse-volatility benchmark is the stress
+report's (``stress.py``). Each is a policy: the target weights at a time, given the weights
+drifted to it.
 """
 
 from __future__ import annotations
 
 import bisect
 import math
-from collections.abc import Callable, Sequence
+from collections.abc import Callable, Mapping, Sequence
+from dataclasses import replace
 from datetime import datetime
 from itertools import pairwise
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
 
 import numpy as np
 
-from open_familyoffice import paydates
+from open_familyoffice import futures, paydates
+from open_familyoffice.actions import CLOSE, DIVIDEND, basis
+from open_familyoffice.align import daily, trading_date
+from open_familyoffice.evaluation import Check, Estimate
+from open_familyoffice.fetchers import BACKFILL
+from open_familyoffice.quotes import quoted
+from open_familyoffice.spreads import lagged, monthly
+from open_familyoffice.tax import net_dividends
 
 if TYPE_CHECKING:
-    from open_familyoffice.harness import Market
+    from open_familyoffice.harness import Market, Records, Run, Settings
+    from open_familyoffice.units import Registry, Strategy
 
 Policy = Callable[[datetime, dict[str, float]], dict[str, float]]  # (now, drifted) to targets
+CASH = "cash"  # the bill-rate benchmark and main competitor for cash-based markets (#961)
+# Automatic main competitor by market, reported beside the named benchmark (#961).
+COMPETITORS: dict[str, str] = {
+    "equities": "SPY",
+    "crypto": "BTC-USD",
+    "commodities": "GLD",
+    "bonds": "AGG",
+    "prediction markets": CASH,
+    "sports betting": CASH,
+    "fx": CASH,
+}
 
 
 def _period(m: Market, ticker: str, start: datetime, end: datetime) -> float:
@@ -199,3 +222,253 @@ def inverse_volatility(tickers: Sequence[str], m: Market, window: int) -> Policy
         return {k: 1 / v / inv for k, v in sigma.items()}
 
     return policy
+
+
+def hold_cash() -> Policy:
+    """Hold only cash, earning the period's bill rate with no trades (#961).
+
+    Returns:
+        The policy.
+    """
+
+    def policy(_now: datetime, _drifted: dict[str, float]) -> dict[str, float]:
+        """Return empty targets so all capital stays in cash.
+
+        Args:
+            _now: Unused.
+            _drifted: Unused.
+
+        Returns:
+            An empty weight mapping.
+        """
+        return {}
+
+    return policy
+
+
+def competitor(registry: Registry, strategy: Strategy) -> str | None:
+    """A strategy's automatic main market competitor, or None for mixed/unmapped markets.
+
+    Args:
+        registry: The registry.
+        strategy: The strategy.
+
+    Returns:
+        The competitor's ticker id or :data:`CASH`, or None when tickers span different
+        competitors or an unmapped market.
+    """
+    mapped = {COMPETITORS.get(registry.tickers[t].market) for t in strategy.tickers}
+    return next(iter(mapped)) if len(mapped) == 1 else None
+
+
+def benchmark_tickers(registry: Registry, strategy: Strategy) -> list[str]:
+    """Extra registered ticker ids needed for a strategy's benchmark and main competitor.
+
+    Args:
+        registry: The registry.
+        strategy: The strategy.
+
+    Returns:
+        Unique registered ticker ids not already in ``strategy.tickers``.
+    """
+    own = set(strategy.tickers)
+    names = (strategy.benchmark, competitor(registry, strategy))
+    return list(
+        dict.fromkeys(
+            n
+            for n in names
+            if n is not None and n != CASH and n not in own and n in registry.tickers
+        )
+    )
+
+
+def _carry_onto(
+    raw: Mapping[datetime, float], times: Sequence[datetime], use_day: bool
+) -> dict[datetime, float]:
+    """Carry a ticker's closes point-in-time onto ``times`` within its span (#961).
+
+    Args:
+        raw: The ticker's closes by timestamp.
+        times: The target times, in ascending order.
+        use_day: Whether to match timestamps by trading date (``align.trading_date``).
+
+    Returns:
+        Closes keyed by target times inside the ticker's span.
+    """
+    by_key: dict[Any, float] = {}
+    for t, val in sorted(raw.items()):
+        by_key[trading_date(t) if use_day else t] = val
+    pts = sorted(by_key.items())
+    last_key = pts[-1][0]
+    out: dict[datetime, float] = {}
+    pos = 0
+    price: float | None = None
+    # Scan once in ascending order so each target time sees only prices on or before it.
+    for t in times:
+        k = trading_date(t) if use_day else t
+        while pos < len(pts) and pts[pos][0] <= k:
+            price = pts[pos][1]
+            pos += 1
+        if price is not None and k <= last_key:
+            out[t] = price
+    return out
+
+
+def aligned_market(
+    registry: Registry, records: Records, ticker: str, m: Market, at: datetime, settings: Settings
+) -> Market | None:
+    """Single-ticker market aligned onto ``m.times``, or None if data are missing (#961).
+
+    Args:
+        registry: The registry.
+        records: Each series' stored lines.
+        ticker: The registered ticker id to align.
+        m: The strategy's market, supplying ``times`` and ``cash``.
+        at: When the evaluation is made.
+        settings: The tax regime and evaluation settings.
+
+    Returns:
+        A single-ticker ``Market`` on ``m.times``, or None when fewer than 2 closes overlap.
+    """
+    if (unit := registry.tickers.get(ticker)) is None or (src := unit.sources[0]) not in records:
+        return None
+    shown = basis(records[src], at, BACKFILL.get(src.dataset))
+    parsed = [(datetime.fromisoformat(b.time), b.values) for b in shown]
+    raw_closes = {t: c for t, v in parsed if (c := v.get(CLOSE)) is not None and c > 0}
+    if not raw_closes:
+        return None
+    use_day = daily(m.times) and daily(sorted(raw_closes))
+    closes = _carry_onto(raw_closes, m.times, use_day)
+    if len(closes) < 2:
+        return None
+    # Map daily dividends and volumes onto the matching trading-date timestamp of m.times.
+    day_map = {trading_date(t): t for t in m.times} if use_day else {}
+    stamp: Callable[[datetime], datetime] = (
+        (lambda t: day_map.get(trading_date(t), t)) if use_day else (lambda t: t)
+    )
+    divs = {stamp(t): d for t, v in parsed if (d := v.get(DIVIDEND))}
+    vols = {stamp(t): v["Volume"] for t, v in parsed if "Volume" in v}
+    spreads = {ticker: quoted(lagged(monthly(shown)), unit.spread, {b.time[:7] for b in shown})}
+    money = {ticker: unit.currency}
+    pay_src = next((s for s in unit.sources if s.dataset == paydates.DATASET), None)
+    pay_lags = {ticker: paydates.lags(records.get(pay_src, ()), at)} if pay_src else {}
+    aligned = replace(
+        m, closes={ticker: closes}, dividends=net_dividends({ticker: divs}, money, settings.regime),
+        spreads=spreads, volumes={ticker: vols}, pay_lags=pay_lags, currencies=money,
+        highs={}, lows={},
+    )  # fmt: skip
+    return futures.priced(aligned, {ticker: unit.contract})
+
+
+def _single_run(
+    registry: Registry, records: Records, name: str, m: Market, at: datetime, settings: Settings
+) -> Run | None:
+    """Simulate cash or buy-and-hold of one ticker on ``m.times``, or None if unavailable.
+
+    Args:
+        registry: The registry.
+        records: Each series' stored lines.
+        name: :data:`CASH` or a registered ticker id.
+        m: The strategy's market.
+        at: When the evaluation is made.
+        settings: The venue, capital and tax regime.
+
+    Returns:
+        The benchmark run, or None when the ticker has fewer than 2 overlapping closes.
+    """
+    from open_familyoffice.harness import simulate  # a cycle
+
+    if name == CASH:
+        return simulate(m, hold_cash(), settings.venue, settings.capital)
+    if name in m.closes:
+        return simulate(m, buy_and_hold([name]), settings.venue, settings.capital)
+    bm = aligned_market(registry, records, name, m, at, settings)
+    if bm is None:
+        return None
+    return simulate(bm, buy_and_hold([name]), settings.venue, settings.capital)
+
+
+def named_runs(
+    registry: Registry,
+    records: Records,
+    strategy: Strategy,
+    m: Market,
+    at: datetime,
+    settings: Settings,
+) -> list[Run]:
+    """The gating benchmark runs for ``strategy`` on ``m.times`` (#961).
+
+    Defaults to buy-and-hold (plus 1/N for 2+ tickers) when ``strategy.benchmark`` is None.
+
+    Args:
+        registry: The registry.
+        records: Each series' stored lines.
+        strategy: The strategy.
+        m: Its market.
+        at: When the evaluation is made.
+        settings: The venue, capital and tax regime.
+
+    Returns:
+        The benchmark run(s); the first is passed to StepM.
+
+    Raises:
+        ValueError: A named ticker benchmark has fewer than 2 overlapping closes.
+    """
+    from open_familyoffice.harness import benchmark_runs  # a cycle
+
+    if strategy.benchmark is None:
+        return benchmark_runs(m, list(strategy.tickers), settings.venue, settings.capital)
+    run = _single_run(registry, records, strategy.benchmark, m, at, settings)
+    if run is None:
+        raise ValueError(
+            f"benchmark {strategy.benchmark!r} has fewer than 2 closes on the run's times"
+        )
+    return [run]
+
+
+def competitor_report(
+    registry: Registry,
+    records: Records,
+    strategy: Strategy,
+    run: Run,
+    held: Run,
+    m: Market,
+    at: datetime,
+    settings: Settings,
+) -> tuple[dict[str, Estimate], tuple[Check, ...]]:
+    """Report excess over the market's main competitor as a non-gating check (#961).
+
+    Args:
+        registry: The registry.
+        records: Each series' stored lines.
+        strategy: The strategy.
+        run: The strategy's run.
+        held: The primary benchmark run already simulated for the verdict.
+        m: The strategy's market.
+        at: When the evaluation is made.
+        settings: The venue, capital and tax regime.
+
+    Returns:
+        A metric dict and a non-gating check tuple, or both empty when no competitor applies
+        or its prices are absent from ``records``.
+    """
+    from open_familyoffice.harness_checks import _excess  # a cycle
+
+    comp = competitor(registry, strategy)
+    if comp is None:
+        return {}, ()
+    # Reuse the already-simulated benchmark run when it matches the competitor.
+    same = comp == strategy.benchmark or (
+        strategy.benchmark is None and strategy.tickers == (comp,)
+    )
+    comp_run = held if same else _single_run(registry, records, comp, m, at, settings)
+    if comp_run is None:
+        return {}, ()
+    gap = _excess(run, comp_run, settings)
+    check = Check(
+        "competitor",
+        gap > 0,
+        f"a warning that doesn't change the verdict (#961): its mean excess over {comp} is "
+        f"{gap:.6f} a period",
+    )
+    return {"excess over competitor": Estimate(gap)}, (check,)

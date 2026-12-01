@@ -1,9 +1,9 @@
 """The verdict on a strategy or a portfolio: rejected, candidate or paper trade (#12).
 
 The maintainer set the rule on 2026-11-28 (#12), and its version 2 the same day (#324).
-Version 3 came on 2026-11-30 (#882), and version 4 the same day (#861). It is
-:data:`PROTOCOL_VERSION`, and any change to it bumps that number, which
-``scripts/changelog.py`` counts as breaking.
+Version 3 came on 2026-11-30 (#882), version 4 the same day (#861), and version 5 on
+2026-12-01 (#961). It is :data:`PROTOCOL_VERSION`, and any change to it bumps that number,
+which ``scripts/changelog.py`` counts as breaking.
 
 - **Rejected** when the deflated Sharpe ratio is under :data:`DSR_LEVEL`, or when the
   harness's planted look-ahead oracle was not caught. Statistics can't see leakage, so
@@ -27,9 +27,12 @@ Other parts of the rule:
 - A strategy that calls a language model may be backtested. Its verdict says that the
   backtest has a large amount of leakage, and that its paper test should run longer.
 
-The benchmark is buy-and-hold of the strategy's universe, and 1/N when it holds two or
-more assets. Both are charged costs, on the strategy's own times (#261). StepM takes the
-first, as the b of the alphas, and :attr:`Case.excess_after_tax` must beat every benchmark.
+By default, the benchmark is buy-and-hold of the strategy's universe, and 1/N when it holds
+two or more assets. Both are charged costs on the strategy's own times (#261). From version 5
+(#961), a strategy may name its benchmark instead: ``cash`` (the bill rate) or a tradable
+ticker id. StepM tests excess over ``cash`` directly, and regresses out β̂ for any risky
+benchmark. :attr:`Case.excess_after_tax` must beat every benchmark. The harness also reports
+excess over the market's main competitor as a non-gating warning.
 """
 
 from __future__ import annotations
@@ -43,7 +46,7 @@ from open_familyoffice.metrics import dsr, psr, sharpe
 from open_familyoffice.overfitting import pbo
 from open_familyoffice.selection import stepm
 
-PROTOCOL_VERSION = 4  # the decision rule's version: a change to the rule bumps it
+PROTOCOL_VERSION = 5  # the decision rule's version: a change to the rule bumps it
 DSR_LEVEL = 0.95  # the least deflated Sharpe ratio for "candidate"
 FWER = 0.10  # StepM's family-wise error rate across the ledger's trials
 MIN_EXPOSURE = 0.01  # the least mean gross exposure, Σ|w|, of a run that is judged (#861)
@@ -80,6 +83,8 @@ class Case:
             at least 2 trials and as many times as blocks.
         exposure: The run's mean gross exposure, Σ|w| (:func:`mean_gross`). None, when it
             wasn't measured, skips the position check.
+        cash_benchmark: True when the named benchmark is ``cash`` (the bill rate), so StepM
+            tests excess over cash directly instead of regressing on bill-rate levels (#961).
     """
 
     kind: str
@@ -100,6 +105,7 @@ class Case:
     reps: int = 1000
     pbo_blocks: int | None = 16
     exposure: float | None = None
+    cash_benchmark: bool = False
 
 
 def mean_gross(held: Sequence[Mapping[str, float]]) -> float:
@@ -149,16 +155,21 @@ def _deflated(case: Case) -> float:
     return dsr(returns, len(case.rows), case.variance)
 
 
-def alphas(rows: Sequence[Sequence[float]], benchmark: Sequence[float]) -> list[list[float]]:
+def alphas(
+    rows: Sequence[Sequence[float]], benchmark: Sequence[float], *, cash: bool = False
+) -> list[list[float]]:
     """Each trial's alpha series, r − β̂·b, with β̂ its regression slope on the benchmark.
 
     β̂ is the trial's covariance with the benchmark over the benchmark's variance, both over
     all n times. A trial that holds 1.5 times the benchmark has β̂ = 1.5 and no alpha. When
-    the benchmark doesn't vary, β̂ is 0 and the alpha is the return.
+    the benchmark doesn't vary, β̂ is 0 and the alpha is the return. When ``cash`` is true,
+    the benchmark is the bill rate, so β is fixed at 1 and each trial's series is r − b
+    (#961).
 
     Args:
         rows: The trials' returns, on the benchmark's times.
         benchmark: The benchmark's returns.
+        cash: Whether ``benchmark`` is the cash bill rate, tested directly as r − b.
 
     Returns:
         One alpha series per trial, in the rows' order.
@@ -169,6 +180,12 @@ def alphas(rows: Sequence[Sequence[float]], benchmark: Sequence[float]) -> list[
     for k, row in enumerate(rows):
         if len(row) != len(benchmark):
             raise ValueError(f"trial {k} has {len(row)} times and the benchmark {len(benchmark)}")
+    if cash:
+        # Lengths are checked above, so a mutant of strict is equivalent.
+        return [
+            [r - b for r, b in zip(row, benchmark, strict=True)]  # pragma: no mutate
+            for row in rows
+        ]
     mean_b = statistics.fmean(benchmark)
     var_b = statistics.pvariance(benchmark)
     out = []
@@ -195,7 +212,7 @@ def _beats(case: Case) -> bool:
     Returns:
         True when StepM rejects it.
     """
-    rows = alphas(case.rows, case.benchmark)
+    rows = alphas(case.rows, case.benchmark, cash=case.cash_benchmark)
     if len(set(rows[case.selected])) < 2:
         return False
     varied = [k for k, row in enumerate(rows) if len(set(row)) > 1]
