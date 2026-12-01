@@ -395,7 +395,7 @@ def draw_command(seed: int | None, steps: bool, dry_run: bool, registry_root: Pa
     from open_familyoffice import draw, units
 
     now = datetime.now(UTC)
-    ledger = registry_root / draw.LEDGER.name
+    ledger = registry_root / draw.LEDGER.name  # registry/draws/, one file per draw (#1076)
     chosen = draw.draw(units.load(registry_root), now.microsecond if seed is None else seed, now,
                        draw.held(draw.entries(ledger), now))  # fmt: skip
     if not dry_run:
