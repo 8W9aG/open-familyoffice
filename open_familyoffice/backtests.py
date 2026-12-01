@@ -59,6 +59,8 @@ def fingerprint(unit: Any, code: Path = STRATEGIES) -> str:
     }
     if unit.benchmark is not None:
         what["benchmark"] = unit.benchmark
+    if unit.leverage != 1.0:
+        what["leverage"] = unit.leverage
     if unit.rule is None:
         module = code / f"{unit.id.replace('-', '_')}.py"
         what["code"] = module.read_text() if module.exists() else None

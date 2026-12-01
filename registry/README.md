@@ -89,6 +89,7 @@ The universe stays survivor-biased until those are in: the stocks that failed or
 | `edges` | optional: the dependency-graph edges that it rests on (#430), each a `graph` (`all`, the graph over every ticker, or `macro` for its first builds), a `source` and a `target` series, and maybe a `method`. The verdict reports each one's kind and whether it is still usable, as a warning that doesn't change the verdict |
 | `search` | optional: the grid of a strategy that searches its own parameters, such as `lookback: [20, 60, 120]` (#435). Each name is one of its `parameters`, with 2 or more values of its type. The harness runs each point as a trial, and deflates the Sharpe ratio for all of them. A strategy that tunes itself must declare its grid: the harness can't see a search inside its code. Code binds a point through a `with_parameters(parameters)` function in its module |
 | `benchmark` | optional: the strategy's named benchmark (#961), either `cash` (the bill rate) or a tradable ticker id in the registry. When omitted, the benchmark is buy-and-hold of the strategy's universe (plus 1/N for two or more tickers). The harness also reports excess over the market's main competitor (`SPY`, `BTC-USD`, `GLD`, `AGG` or `cash`) as a non-gating warning |
+| `leverage` | optional: the strategy's gross exposure cap Σ\|w\| (#962), from 1 to 10 (by default 1). A rule's `gross` may not exceed `leverage`. Borrowed cash pays the bill rate plus the venue's margin spread |
 
 **Every strategy has a backtest.** `backtests/<id>.json` holds its verdict, its checks and its metrics, from `scripts/backtest.py`. A test fails while a strategy has none, or when the strategy changed since its run (the `work-an-issue` skill). The maintainer decided this on 2026-11-29.
 
@@ -163,10 +164,10 @@ A node is a mapping with one operator:
 | `top` | optional: hold the best `top` scores long, and with `long_short` or `sign` the worst `top` short. Without it, `long_short` holds every ticker above the mean long and every one below it short |
 | `window` | the bars that `inverse_volatility` and `target_volatility` read |
 | `cap` | optional: a cap on each share, from 0 to 1. The rest stays in cash |
-| `gross` | optional: the gross exposure, from 0 to 1, by default 1 |
+| `gross` | optional: the gross exposure, from 0 to 10 (by default 1), and at most the strategy's `leverage` |
 | `target_volatility` | optional: an annual volatility. The interpreter scales the book down to it on its last `window` bars, and never up |
 
-The interpreter reads only the bars up to now. A ticker whose score or condition has no value yet, from too few bars or a division by 0, is not held. The shares' absolute values never sum to more than 1. The strategy rebalances once each `horizon`.
+The interpreter reads only the bars up to now. A ticker whose score or condition has no value yet, from too few bars or a division by 0, is not held. The shares' absolute values never sum to more than the strategy's `leverage` cap (1 by default). The strategy rebalances once each `horizon`.
 
 **The trial's identity:** `spec.family(rule)` hashes the rule's normal form, with its parameters' names. `spec.trial(rule, parameters)` adds their values. So two specs that differ only in a value are two trials of one family (#7).
 

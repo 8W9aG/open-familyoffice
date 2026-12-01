@@ -429,7 +429,7 @@ def evaluate(registry: Registry, records: Records, strategy: Strategy, targets: 
     held = (runs := named_runs(registry, records, strategy, m, at, settings))[0]
     oracle = Oracle(tickers[0])
     probe = strategy_policy(registry, strategy, records, oracle, settings.feed)
-    any(probe(t, {}) and oracle.saw_future for t in m.times[:-1])
+    any(probe(t, {}) and oracle.saw_future for t in m.times[:-1])  # pragma: no mutate, equivalent
     excess = min(_excess(run, b, settings) for b in runs)
     # With no family there is one trial, whose DSR is its PSR, which takes no variance.
     others, variance = family if family else ([], 0.0)  # pragma: no mutate, equivalent
@@ -442,10 +442,10 @@ def evaluate(registry: Registry, records: Records, strategy: Strategy, targets: 
     series = tuple((run.times[i], run.returns[i], held.returns[i]) for i in range(len(run.times)))
     cm, cc = competitor_report(registry, records, strategy, run, held, m, at, settings)
     extra = report(run, m, records, at, settings) | betas.report(run, held, m.times, records, at)
-    e = _report(replace(judge(case), series=series), run, registry, tickers, settings, extra | cm)
-    faults = quality.checks(registry, records, firsts, at, strategy.horizon,
-                            settings.bad_tick_sigmas)  # fmt: skip
-    extra_c = cc + faults + pointintime.checks(settings.features, m)
+    e = _report(replace(judge(case), series=series), run, registry, tickers, settings,
+                extra | cm, strategy.leverage)  # fmt: skip
+    extra_c = (cc + quality.checks(registry, records, firsts, at, strategy.horizon,
+               settings.bad_tick_sigmas) + pointintime.checks(settings.features, m))  # fmt: skip
     return replace(e, checks=e.checks + extra_c + edges.check(strategy.edges, settings.graphs, at))
 
 

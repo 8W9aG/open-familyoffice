@@ -469,6 +469,7 @@ def schema() -> dict[str, Any]:
                 "additionalProperties": {"type": "array", "minItems": 2, "items": scalar},
             },
             "benchmark": text,
+            "leverage": {"type": "number", "minimum": 1, "maximum": spec.MAX_LEVERAGE},
         },
         "$defs": _rule_defs(),
     }

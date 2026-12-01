@@ -313,15 +313,15 @@ def checked(strategy: Strategy, targets: dict[str, float]) -> dict[str, float]:
 
     Raises:
         StrategyError: A ticker isn't the strategy's, a share isn't finite, or the shares'
-            absolute values sum to more than 1.
+            absolute values sum to more than the strategy's gross cap.
     """
     for ticker, share in targets.items():
         if ticker not in strategy.tickers:
             raise StrategyError(f"{strategy.id}: {ticker!r} is not one of its tickers")
         if not math.isfinite(share):
             raise StrategyError(f"{strategy.id}: the share of {ticker} is not finite")
-    if sum(abs(s) for s in targets.values()) > 1 + 1e-9:
-        raise StrategyError(f"{strategy.id}: the shares sum to more than 1")
+    if sum(abs(s) for s in targets.values()) > strategy.leverage + 1e-9:
+        raise StrategyError(f"{strategy.id}: the shares sum to more than {strategy.leverage:g}")
     return targets
 
 
