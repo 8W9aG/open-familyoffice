@@ -24,7 +24,7 @@ from typing import Any
 
 import yaml
 
-from open_familyoffice import fields, reliance, search, spec
+from open_familyoffice import expr, fields, reliance, search, spec
 from open_familyoffice.contracts import MONTH_CODES, STYLES, Chain, Contract, chain, contract
 from open_familyoffice.fields import RegistryError, choice, flag, ids, parameters, read_fields
 from open_familyoffice.quotes import Spread, spread
@@ -261,7 +261,7 @@ def _strategy(path: Path, data: Any) -> Strategy:
         raise RegistryError(f"{path}: tickers names no ticker")
     named = parameters(path, f.get("parameters", {}))
     try:
-        rule = spec.check(f["rule"], named) if "rule" in f else None
+        rule = spec.check(expr.compile_rule(f["rule"]), named) if "rule" in f else None
     except spec.SpecError as error:
         raise RegistryError(f"{path}: {error}") from error
     return Strategy(path.stem, f["name"], f["description"],

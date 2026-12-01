@@ -7,10 +7,7 @@ parameters:
   lookback: 252
   holdings: 2
 rule:
-  score:
-    return:
-      of: {price: {}}
-      window: lookback
+  score: return(price, lookback)
   sizing:
     weights: equal
     side: long

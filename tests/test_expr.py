@@ -1,0 +1,299 @@
+"""Closed rule expression compiler and JSON Schema (#643)."""
+
+import json
+
+import jsonschema
+import pytest
+import yaml
+
+from open_familyoffice import backtests, expr, spec, units
+from open_familyoffice.fields import RegistryError
+
+PARAMS = {
+    "w": 20,
+    "n": 1,
+    "calm": 20,
+    "ahead": 63,
+    "step": 21,
+    "win": 10,
+}
+
+# Every operator in spec.GRAMMAR tested in both expression form and canonical tree form.
+OPERATOR_CASES = [
+    ("price", {"price": {}}),
+    ("price()", {"price": {}}),
+    ("price(weekdays)", {"price": {"days": "weekdays"}}),
+    ("series(fred.VIXCLS)", {"series": {"dataset": "fred", "symbol": "VIXCLS"}}),
+    (
+        "series(macro-calendar.fomc.ahead)",
+        {"series": {"dataset": "macro-calendar", "symbol": "fomc.ahead"}},
+    ),
+    (
+        "series(macro-calendar.fomc.ahead, value)",
+        {"series": {"dataset": "macro-calendar", "symbol": "fomc.ahead", "field": "value"}},
+    ),
+    (
+        "series(yahoo-finance.SPY, Close)",
+        {"series": {"dataset": "yahoo-finance", "symbol": "SPY", "field": "Close"}},
+    ),
+    ("series(fred, VIXCLS)", {"series": {"dataset": "fred", "symbol": "VIXCLS"}}),
+    (
+        "series(fred, VIXCLS, value)",
+        {"series": {"dataset": "fred", "symbol": "VIXCLS", "field": "value"}},
+    ),
+    ("clock(America/New_York)", {"clock": {"zone": "America/New_York"}}),
+    ("filed(revenue)", {"filed": {"field": "revenue"}}),
+    ("insider(buys)", {"insider": {"field": "buys"}}),
+    ("member(sp100)", {"member": {"index": "sp100"}}),
+    ("since(distribution)", {"since": {"event": "distribution"}}),
+    ("$calm", {"value": {"name": "calm"}}),
+    ("value(calm)", {"value": {"name": "calm"}}),
+    ("lag(price, n)", {"lag": {"of": {"price": {}}, "bars": "n"}}),
+    ("not price", {"not": {"of": {"price": {}}}}),
+    ("not(price)", {"not": {"of": {"price": {}}}}),
+    ("price and $calm", {"and": {"of": [{"price": {}}, {"value": {"name": "calm"}}]}}),
+    (
+        "and(price, $calm, member(sp100))",
+        {
+            "and": {
+                "of": [{"price": {}}, {"value": {"name": "calm"}}, {"member": {"index": "sp100"}}]
+            }
+        },
+    ),
+    ("price or $calm", {"or": {"of": [{"price": {}}, {"value": {"name": "calm"}}]}}),
+    ("or(price, $calm)", {"or": {"of": [{"price": {}}, {"value": {"name": "calm"}}]}}),
+    ("rank(price)", {"rank": {"of": {"price": {}}}}),
+    ("percentile(price)", {"percentile": {"of": {"price": {}}}}),
+    ("return(price, w)", {"return": {"of": {"price": {}}, "window": "w"}}),
+    ("mean(price, w)", {"mean": {"of": {"price": {}}, "window": "w"}}),
+    ("median(price, w)", {"median": {"of": {"price": {}}, "window": "w"}}),
+    ("min(price, w)", {"min": {"of": {"price": {}}, "window": "w"}}),
+    ("sum(insider(buys), w)", {"sum": {"of": {"insider": {"field": "buys"}}, "window": "w"}}),
+    ("zscore(price, w)", {"zscore": {"of": {"price": {}}, "window": "w"}}),
+    ("volatility(price, w)", {"volatility": {"of": {"price": {}}, "window": "w"}}),
+    ("ratio(price, $calm)", {"ratio": {"a": {"price": {}}, "b": {"value": {"name": "calm"}}}}),
+    (
+        "difference(insider(buys), insider(sells))",
+        {"difference": {"a": {"insider": {"field": "buys"}}, "b": {"insider": {"field": "sells"}}}},
+    ),
+    ("gt(price, $calm)", {"gt": {"a": {"price": {}}, "b": {"value": {"name": "calm"}}}}),
+    ("price > $calm", {"gt": {"a": {"price": {}}, "b": {"value": {"name": "calm"}}}}),
+    ("lt(price, $calm)", {"lt": {"a": {"price": {}}, "b": {"value": {"name": "calm"}}}}),
+    (
+        "series(fred.VIXCLS) < $calm",
+        {
+            "lt": {
+                "a": {"series": {"dataset": "fred", "symbol": "VIXCLS"}},
+                "b": {"value": {"name": "calm"}},
+            }
+        },
+    ),
+    ("ge(price, $calm)", {"ge": {"a": {"price": {}}, "b": {"value": {"name": "calm"}}}}),
+    ("price >= $calm", {"ge": {"a": {"price": {}}, "b": {"value": {"name": "calm"}}}}),
+    ("le(price, $calm)", {"le": {"a": {"price": {}}, "b": {"value": {"name": "calm"}}}}),
+    ("price <= $calm", {"le": {"a": {"price": {}}, "b": {"value": {"name": "calm"}}}}),
+    (
+        "crosses_above(price, $calm)",
+        {"crosses_above": {"a": {"price": {}}, "b": {"value": {"name": "calm"}}}},
+    ),
+    (
+        "crosses_below(price, $calm)",
+        {"crosses_below": {"a": {"price": {}}, "b": {"value": {"name": "calm"}}}},
+    ),
+    (
+        "forecast(return(price, ahead), [series(fred.DGS1), series(fred.DGS2)], win, ahead, step)",
+        {
+            "forecast": {
+                "y": {"return": {"of": {"price": {}}, "window": "ahead"}},
+                "x": [
+                    {"series": {"dataset": "fred", "symbol": "DGS1"}},
+                    {"series": {"dataset": "fred", "symbol": "DGS2"}},
+                ],
+                "window": "win",
+                "ahead": "ahead",
+                "step": "step",
+            }
+        },
+    ),
+]
+
+
+@pytest.mark.parametrize(("text", "expected"), OPERATOR_CASES)
+def test_every_operator_compiles_to_its_canonical_tree(text, expected):
+    tree = expr.parse(text)
+    assert tree == expected
+    spec.node(tree, PARAMS, "test")
+
+
+def test_every_grammar_operator_is_covered_by_expression_tests():
+    covered = {next(iter(tree)) for _, tree in OPERATOR_CASES}
+    assert covered == set(spec.GRAMMAR)
+
+
+def test_precedence_parentheses_and_whitespace_compile_cleanly():
+    text = "  (price > $calm or not series(fred.VIXCLS) < $calm) and member(sp100)  "
+    expected = {
+        "and": {
+            "of": [
+                {
+                    "or": {
+                        "of": [
+                            {"gt": {"a": {"price": {}}, "b": {"value": {"name": "calm"}}}},
+                            {
+                                "not": {
+                                    "of": {
+                                        "lt": {
+                                            "a": {
+                                                "series": {"dataset": "fred", "symbol": "VIXCLS"}
+                                            },
+                                            "b": {"value": {"name": "calm"}},
+                                        }
+                                    }
+                                }
+                            },
+                        ]
+                    }
+                },
+                {"member": {"index": "sp100"}},
+            ]
+        }
+    }
+    assert expr.parse(text) == expected
+    # Chained `and` / `or` flatten into one `of` list, and `not` binds tighter than `and`.
+    assert expr.parse("not price and $calm and member(sp100)") == {
+        "and": {
+            "of": [
+                {"not": {"of": {"price": {}}}},
+                {"value": {"name": "calm"}},
+                {"member": {"index": "sp100"}},
+            ]
+        }
+    }
+    assert expr.parse("price or $calm or member(sp100)") == {
+        "or": {"of": [{"price": {}}, {"value": {"name": "calm"}}, {"member": {"index": "sp100"}}]}
+    }
+
+
+@pytest.mark.parametrize(
+    ("bad", "match"),
+    [
+        ("", "unexpected end of expression"),
+        ("   ", "unexpected end of expression"),
+        ("foo(price)", "unknown operator 'foo'"),
+        ("eval(price)", "unknown operator 'eval'"),
+        ("123", "bare number '123' is not allowed"),
+        ("price < 20", "bare number '20' is not allowed"),
+        ("price < 20.5", "bare number '20.5' is not allowed"),
+        ("return(price, 252)", "bare number '252' is not allowed"),
+        ("(price < $calm", "unbalanced parentheses"),
+        ("return(price, w", "unbalanced parentheses"),
+        ("price < $calm)", r"unexpected trailing '\)'"),
+        ("price $calm", "unexpected trailing 'calm'"),
+        ("price < $calm < $n", "unexpected trailing '<'"),
+        ("price @ $calm", "unexpected '@'"),
+        ("$", r"unexpected '\$'"),
+        ("$123", r"unexpected '\$'"),
+        ("return", r"return: expected '\('"),
+        ("and", r"and: expected '\('"),
+        (")", r"unexpected '\)'"),
+        ("return(price)", "return: missing argument window"),
+        ("return(price w)", "return: expected ',' before window"),
+        ("return(price, w, n)", "return: too many arguments"),
+        ("return(price, $w)", "return.window: expected a param"),
+        ("and(price, $calm", r"and: expected '\)'"),
+        ("series(fred)", r"series: give dataset\.symbol"),
+        ("series(.VIXCLS)", r"unexpected '\.'"),
+        ("series(fred.)", "series: give both dataset and symbol"),
+        ("series(fred, 123)", r"^series: bare number '123' is not allowed$"),
+        ("series(a, b, c, d)", r"^series: too many arguments$"),
+        ("series(fred.VIXCLS", r"series: expected '\)'"),
+        ("forecast(price, price, win, ahead, step)", r"forecast\.x: expected '\['"),
+        ("forecast(price, [price win, ahead, step)", r"forecast\.x: expected '\]'"),
+    ],
+)
+def test_parser_refuses_bad_expressions(bad, match):
+    with pytest.raises(spec.SpecError, match=match):
+        expr.parse(bad)
+
+
+def test_compile_rule_handles_trees_expressions_and_non_mappings():
+    tree_rule = {
+        "score": {"return": {"of": {"price": {}}, "window": "w"}},
+        "when": {
+            "lt": {
+                "a": {"series": {"dataset": "fred", "symbol": "VIXCLS"}},
+                "b": {"value": {"name": "calm"}},
+            }
+        },
+        "sizing": {"weights": "equal", "side": "long"},
+    }
+    expr_rule = {
+        "score": "return(price, w)",
+        "when": "series(fred.VIXCLS) < $calm",
+        "sizing": {"weights": "equal", "side": "long"},
+    }
+    compiled = expr.compile_rule(expr_rule)
+    assert compiled == tree_rule
+    assert expr.compile_rule(tree_rule) == tree_rule
+    assert expr.compile_rule("not-a-mapping") == "not-a-mapping"
+    assert spec.family(compiled) == spec.family(tree_rule)
+    assert spec.trial(compiled, PARAMS) == spec.trial(tree_rule, PARAMS)
+
+
+def test_etf_momentum_uses_expression_syntax_with_same_trial_and_backtest_hash():
+    raw = yaml.safe_load((units.REGISTRY / "strategies" / "etf-momentum.yaml").read_text())
+    assert raw["rule"]["score"] == "return(price, lookback)"
+    reg = units.load()
+    etf = reg.strategies["etf-momentum"]
+    tree_rule = {
+        "score": {"return": {"of": {"price": {}}, "window": "lookback"}},
+        "sizing": {"weights": "equal", "side": "long", "top": "holdings"},
+    }
+    assert etf.rule == tree_rule
+    assert spec.trial(etf.rule, etf.parameters) == spec.trial(tree_rule, etf.parameters)
+    recorded = backtests.load(etf, registry=reg)
+    assert recorded is not None and recorded.current
+
+
+def test_loader_turns_expression_errors_into_registry_errors(tmp_path):
+    from tests.test_units import _write
+
+    _write(tmp_path, "datasets", "p", "name: P\ndescription: D\nprovider: P\nurl: https://p.org\n"
+           "access: free\nsurvivorship: free\npublish: raw\nfrequencies: [daily]\n")  # fmt: skip
+    _write(tmp_path, "tickers", "A", "name: A\nmarket: equities\nvenue: NYSE\nregulated: true\n"
+           "currency: USD\nsources:\n  - dataset: p\n    symbol: A\n")  # fmt: skip
+    _write(tmp_path, "strategies", "bad", "name: B\ndescription: D\nhorizon: daily\n"
+           "status: prelive\ntickers: [A]\nrule:\n  score: price < 5\n"
+           "  sizing: {weights: equal, side: long}\n")  # fmt: skip
+    with pytest.raises(RegistryError, match="bare number '5' is not allowed"):
+        units.load(tmp_path)
+
+
+def test_strategy_json_schema_agrees_with_grammar_and_validates_all_strategies():
+    disk = json.loads((units.REGISTRY / "strategy.schema.json").read_text(encoding="utf-8"))
+    built = expr.schema()
+    assert disk == built
+    jsonschema.Draft202012Validator.check_schema(built)
+    validator = jsonschema.Draft202012Validator(built)
+
+    # Every operator in spec.GRAMMAR appears in $defs.node.oneOf, and no extra ones do.
+    schema_ops = [next(iter(entry["properties"])) for entry in built["$defs"]["node"]["oneOf"]]
+    assert schema_ops == list(spec.GRAMMAR)
+
+    # Every registered strategy YAML validates against the schema (both tree and expression forms).
+    for path in sorted((units.REGISTRY / "strategies").glob("*.yaml")):
+        raw = yaml.safe_load(path.read_text(encoding="utf-8"))
+        validator.validate(raw)
+
+    # Also validate compiled tree form of every strategy and reject bad operator/sizing.
+    reg = units.load()
+    for path in sorted((units.REGISTRY / "strategies").glob("*.yaml")):
+        raw = yaml.safe_load(path.read_text(encoding="utf-8"))
+        if reg.strategies[path.stem].rule is not None:
+            raw["rule"] = reg.strategies[path.stem].rule
+            validator.validate(raw)
+
+    bad = yaml.safe_load((units.REGISTRY / "strategies" / "etf-momentum.yaml").read_text())
+    bad["rule"]["score"] = {"unknown_op": {}}
+    with pytest.raises(jsonschema.ValidationError):
+        validator.validate(bad)
