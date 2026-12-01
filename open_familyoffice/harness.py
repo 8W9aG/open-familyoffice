@@ -333,8 +333,7 @@ def strategy_policy(registry: Registry, strategy: Strategy, records: Records,
     }
     wanted = {src: lines for src, lines in records.items() if src not in ({cash.RISK_FREE} - named)}
     # The same bars as basis, kept up to date as the run moves on, not rebuilt (#839).
-    read = incremental() if feed is basis else feed
-    ev = incremental_scheduled() if feed is basis else events
+    read, ev = (incremental(), incremental_scheduled()) if feed is basis else (feed, events)
     first = releases(BACKFILL)  # each series' first visibility, worked out once (#1074)
 
     def policy(now: datetime, _drifted: dict[str, float]) -> dict[str, float]:
