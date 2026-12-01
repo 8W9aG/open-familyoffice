@@ -182,3 +182,17 @@ def test_a_record_keeps_its_fingerprint_and_refuses_one_that_isnt_a_sha256():
 def test_a_record_that_isnt_a_mapping_is_refused(data):
     with pytest.raises(EvaluationError):
         Evaluation.from_dict(data)
+
+
+def test_unbounded_liquidity_metrics_accept_positive_infinity_only():
+    metrics = {
+        "max share of daily volume": {"value": math.inf, "se": None},
+        "days to exit": {"value": math.inf, "se": 0.5},
+    }
+    e = Evaluation.from_dict(_with(metrics=metrics))
+    assert e.metrics["days to exit"] == Estimate(math.inf, 0.5)
+    assert e.metrics["max share of daily volume"] == Estimate(math.inf, None)
+    assert Evaluation.from_dict(e.to_dict()) == e
+    for bad in (-math.inf, math.nan):
+        with pytest.raises(EvaluationError, match="the value of days to exit"):
+            Evaluation.from_dict(_with(metrics={"days to exit": {"value": bad, "se": None}}))
