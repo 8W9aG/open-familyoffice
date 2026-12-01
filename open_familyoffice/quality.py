@@ -12,13 +12,14 @@ change the verdict, beside the survivorship check (#231).
 
 from __future__ import annotations
 
-import statistics
 from collections import Counter
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from datetime import date, datetime, timedelta
 from itertools import pairwise
 from typing import TYPE_CHECKING, Any
+
+import numpy as np
 
 from open_familyoffice.actions import consistent, suspect_splits
 from open_familyoffice.evaluation import Check
@@ -111,13 +112,14 @@ def jumps(times: Sequence[datetime], closes: Sequence[float]) -> list[datetime]:
     Returns:
         The times of the suspect bars.
     """
-    returns = [after / before - 1 for before, after in pairwise(closes)]
-    out = []
-    for i in range(WINDOW, len(returns)):
-        sd = statistics.stdev(returns[i - WINDOW : i])
-        if sd > 0 and abs(returns[i]) > JUMP * sd:
-            out.append(times[i + 1])
-    return out
+    if len(closes) <= WINDOW + 1:
+        return []
+    arr = np.asarray(closes, dtype=float)
+    returns = arr[1:] / arr[:-1] - 1.0
+    wins = np.lib.stride_tricks.sliding_window_view(returns[:-1], WINDOW)
+    sds = np.std(wins, axis=1, ddof=1)
+    flagged = np.flatnonzero((sds > 0.0) & (np.abs(returns[WINDOW:]) > JUMP * sds))
+    return [times[int(i) + WINDOW + 1] for i in flagged]
 
 
 def revisions(records: Sequence[dict[str, Any]], t: datetime) -> int:

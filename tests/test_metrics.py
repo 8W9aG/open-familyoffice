@@ -300,6 +300,7 @@ def test_the_bootstrap_refuses_what_it_cant_draw(n, block, reps):
 def test_the_constants():
     assert pytest.approx(0.5772156649015329) == metrics.EULER
     assert metrics.Z.cdf(0) == 0.5
+    assert metrics.long_run_variance([1.0, 2.0, 2.0, 1.0, 3.0], 1) == pytest.approx(0.312)
 
 
 # CVaR's standard error (Chen, 2008; #321)

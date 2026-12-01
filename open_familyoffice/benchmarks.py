@@ -7,11 +7,16 @@ target weights at a time, given the weights drifted to it.
 
 from __future__ import annotations
 
-import statistics
+import bisect
+import math
 from collections.abc import Callable, Sequence
 from datetime import datetime
 from itertools import pairwise
 from typing import TYPE_CHECKING
+
+import numpy as np
+
+from open_familyoffice import paydates
 
 if TYPE_CHECKING:
     from open_familyoffice.harness import Market
@@ -104,6 +109,45 @@ def one_over_n(tickers: Sequence[str], m: Market | None = None) -> Policy:
     return policy
 
 
+def _rolling_volatility(
+    tickers: Sequence[str], m: Market, window: int
+) -> tuple[dict[str, np.ndarray], dict[str, np.ndarray]]:
+    """Precompute each ticker's period returns and full-window standard deviations (#998).
+
+    Args:
+        tickers: The universe.
+        m: The market.
+        window: The rolling window length.
+
+    Returns:
+        Per-ticker return arrays and full-window standard deviation arrays.
+    """
+    divs = paydates.by_bar(m.dividends, m.times)
+    steps: dict[str, np.ndarray] = {}
+    full_stds: dict[str, np.ndarray] = {}
+    for k in tickers:
+        closes = m.closes[k]
+        arr = np.array(
+            [
+                (
+                    closes[end]
+                    + (sum(divs[end][k].values()) if end in divs and k in divs[end] else 0.0)
+                )
+                / closes[start]
+                - 1
+                if start in closes and end in closes
+                else math.nan
+                for start, end in pairwise(m.times)
+            ]
+        )
+        steps[k] = arr
+        # Vectorize full-window stds once so policy reads them in O(1); force exact 0 on flat runs.
+        if 2 <= window <= len(arr):
+            wins = np.lib.stride_tricks.sliding_window_view(arr, window)
+            full_stds[k] = np.where(np.ptp(wins, axis=1) == 0.0, 0.0, np.std(wins, axis=1, ddof=1))
+    return steps, full_stds
+
+
 def inverse_volatility(tickers: Sequence[str], m: Market, window: int) -> Policy:
     """Weights in proportion to 1/σ, rebalanced at each time (#332).
 
@@ -119,6 +163,7 @@ def inverse_volatility(tickers: Sequence[str], m: Market, window: int) -> Policy
     Returns:
         The policy.
     """
+    steps, full_stds = _rolling_volatility(tickers, m, window)
 
     def policy(now: datetime, _drifted: dict[str, float]) -> dict[str, float]:
         """The inverse-volatility weights at ``now``.
@@ -130,15 +175,27 @@ def inverse_volatility(tickers: Sequence[str], m: Market, window: int) -> Policy
         Returns:
             The targets.
         """
-        past = [t for t in m.times if t <= now][-window - 1 :]
-        # Only a ticker with a close at each time of the window has a volatility (#854).
-        ready = [k for k in tickers if all(t in m.closes[k] for t in past)]
-        if len(past) < 3 or not ready:  # fewer than 2 past returns: no volatility yet
+        hi = bisect.bisect_right(m.times, now) - 1
+        lo = max(0, hi - window)
+        if hi - lo < 2:  # fewer than 2 past returns: no volatility yet
             return dict.fromkeys(tickers, 1 / len(tickers))
-        sigma = {k: statistics.stdev(_period(m, k, a, b) for a, b in pairwise(past))
-                 for k in ready}  # fmt: skip
-        if flat := [k for k in ready if sigma[k] == 0]:
+        # Read precomputed stds for full windows, and compute directly during warm-up.
+        sigma: dict[str, float] = {}
+        full = hi - lo == window and bool(full_stds)
+        for k in tickers:
+            if full:
+                s = float(full_stds[k][lo])
+                if not math.isnan(s):
+                    sigma[k] = s
+            else:
+                win = steps[k][lo:hi]
+                if not np.isnan(win).any():
+                    sigma[k] = 0.0 if float(np.ptp(win)) == 0.0 else float(np.std(win, ddof=1))
+        if not sigma:  # no ticker has a close at every time of the window (#854)
+            return dict.fromkeys(tickers, 1 / len(tickers))
+        if flat := [k for k, v in sigma.items() if v == 0.0]:
             return dict.fromkeys(flat, 1 / len(flat))
-        return {k: 1 / sigma[k] / sum(1 / v for v in sigma.values()) for k in ready}
+        inv = sum(1 / v for v in sigma.values())
+        return {k: 1 / v / inv for k, v in sigma.items()}
 
     return policy

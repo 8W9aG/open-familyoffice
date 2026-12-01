@@ -38,12 +38,13 @@ from open_familyoffice import (
 )
 from open_familyoffice.actions import basis, consistent
 from open_familyoffice.align import by_day, carry
-from open_familyoffice.benchmarks import Policy, _period, buy_and_hold, one_over_n
+from open_familyoffice.benchmarks import Policy, buy_and_hold, one_over_n
+from open_familyoffice.benchmarks import _period as _period
 from open_familyoffice.benchmarks import inverse_volatility as inverse_volatility
 from open_familyoffice.costs import CostModel
 from open_familyoffice.dividend_tax import Dividend
 from open_familyoffice.evaluation import Evaluation
-from open_familyoffice.feed import Feed, incremental
+from open_familyoffice.feed import Feed, Lazy, incremental
 from open_familyoffice.fetchers import BACKFILL
 from open_familyoffice.fills import capped as cap_fill
 from open_familyoffice.harness_checks import with_checks as _report
@@ -189,6 +190,9 @@ def simulate(m: Market, policy: Policy, model: CostModel, capital: float,  # lon
     worst, capped, unvolumed = 0.0, 0, 0  # the fills against their bars' volume (#383)
     owed: list[paydates.Receivable] = []  # dividends gone ex and not yet paid (#432)
     received: list[Dividend] = []
+    # Index dividends once by enclosing bar instead of scanning every bar (#998).
+    ex_divs = paydates.by_bar(m.dividends, m.times)
+    reinvest_divs = paydates.by_bar(paydates.on_ex_date(m.dividends, m.pay_lags), m.times)
     for start, end in pairwise(m.times):
         acts = horizon is None or due(last, horizon, start)  # else the weights drift
         target, last = (policy(start, dict(weights)), start) if acts else (dict(weights), last)
@@ -221,15 +225,17 @@ def simulate(m: Market, policy: Policy, model: CostModel, capital: float,  # lon
         cost += futures.roll_cost(model, units, m, start, end)  # each roll is two fills (#391)
         turnovers.append(sum(abs(target.get(t, 0.0) - weights.get(t, 0.0))
                              for t in set(weights) | set(target)))  # fmt: skip
-        moves = {t: _period(m, t, start, end) for t in target}  # hold; the weights drift
-        later = {t: paydates.deferred(m.dividends[t], m.pay_lags.get(t, {}), start, end)
-                 for t in target}  # dividends whose cash comes on their pay date  # fmt: skip
+        bar_divs = ex_divs.get(end, {})
+        moves = {t: (m.closes[t][end] + sum(bar_divs.get(t, {}).values())) / m.closes[t][start] - 1
+                 for t in target}  # hold; the weights drift  # fmt: skip
+        later = {t: paydates.deferred(bar_divs[t], m.pay_lags.get(t, {}), start, end)
+                 for t in target if t in bar_divs}  # cash comes on their pay date  # fmt: skip
         idle = 1 - sum(target.values()) - sum(share for _, share in owed)  # a receivable earns 0
-        owed += [
-            (pay, w * d / m.closes[t][start]) for t, w in target.items() for pay, d in later[t]
-        ]
-        received += paydates.received(m.dividends, m.closes, m.pay_lags, m.currencies, target,
-                                      capital - cost, start, end)  # fmt: skip
+        owed += [(pay, target[t] * d / m.closes[t][start]) for t, ds in later.items()
+                 for pay, d in ds]  # fmt: skip
+        if bar_divs:
+            received += paydates.received(bar_divs, m.closes, m.pay_lags, m.currencies, target,
+                                          capital - cost, start, end)  # fmt: skip
         bills.append(m.cash.get(end, 0.0))
         invested = sum(w * moves[t] for t, w in target.items())
         gross = invested + idle * bills[-1]
@@ -237,11 +243,11 @@ def simulate(m: Market, policy: Policy, model: CostModel, capital: float,  # lon
         after = (capital - cost) * (1 + gross) - fee
         returns.append(after / capital - 1)
         held.append(dict(target))
-        weights = {t: w * (1 + moves[t] - sum(d for _, d in later[t]) / m.closes[t][start])
+        weights = {t: w * (1 + moves[t] - sum(d for _, d in later.get(t, ())) / m.closes[t][start])
                    / (1 + gross) for t, w in target.items()}  # fmt: skip
         owed = paydates.settle(owed, 1 + gross, end)
-        now = paydates.on_ex_date(m.dividends, m.pay_lags)  # reinvested on the ex-date
-        trades += reinvested(target, units, now, m.closes, start, end)
+        if bar_reinvest := reinvest_divs.get(end):  # reinvested on the ex-date
+            trades += reinvested(target, units, bar_reinvest, m.closes, start, end)
         costs, capital, financed = costs + cost, after, financed + fee
     return Run(tuple(t.isoformat() for t in m.times[1:]), tuple(returns),
                statistics.fmean(turnovers), costs, tuple(trades), short, tuple(held),
@@ -287,7 +293,7 @@ def strategy_policy(registry: Registry, strategy: Strategy, records: Records,
         *strategy.datasets,
         *(s for t in strategy.tickers for s in registry.tickers[t].sources),
     }
-    wanted = set(records) - ({cash.RISK_FREE} - named)
+    wanted = {src: lines for src, lines in records.items() if src not in ({cash.RISK_FREE} - named)}
     # The same bars as basis, kept up to date as the run moves on, not rebuilt (#839).
     read = incremental() if feed is basis else feed
 
@@ -301,9 +307,7 @@ def strategy_policy(registry: Registry, strategy: Strategy, records: Records,
         Returns:
             The targets.
         """
-        data = Data(registry, {src: read(lines, now, BACKFILL.get(src.dataset))
-                               for src, lines in records.items() if src in wanted})  # fmt: skip
-        return checked(strategy, targets(data, now))
+        return checked(strategy, targets(Data(registry, Lazy(wanted, now, read, BACKFILL)), now))
 
     return policy
 
@@ -385,10 +389,10 @@ def evaluate(registry: Registry, records: Records, strategy: Strategy, targets: 
                    strategy.horizon)  # fmt: skip
     family = _family(family, run, registry, records, strategy, m, settings)  # #956, #435
     # The benchmarks, on the same times and costs. StepM takes buy-and-hold.
-    benchmarks = benchmark_runs(m, tickers, model, capital)
-    held = benchmarks[0]
+    held = (benchmarks := benchmark_runs(m, tickers, model, capital))[0]
     oracle = Oracle(tickers[0])
-    simulate(m, strategy_policy(registry, strategy, records, oracle, feed), model, capital)
+    probe = strategy_policy(registry, strategy, records, oracle, feed)
+    any(probe(t, {}) and oracle.saw_future for t in m.times[:-1])
     excess = min(_excess(run, b, settings) for b in benchmarks)
     # With no family there is one trial, whose DSR is its PSR, which takes no variance.
     others, variance = family if family else ([], 0.0)  # pragma: no mutate, equivalent
