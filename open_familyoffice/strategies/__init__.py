@@ -57,6 +57,10 @@ class Data:
 
     registry: Registry
     series: Mapping[Source, list[Bar]]
+    # Each source's first visibility of each bar (vintages.released), or None when not known.
+    releases: Callable[[Source], Mapping[float, float]] | None = field(
+        default=None, repr=False, compare=False
+    )
     _spinoffs: dict[int, list[tuple[str, float]]] = field(
         default_factory=dict, init=False, repr=False, compare=False
     )
@@ -195,6 +199,27 @@ class Data:
                 days = (datetime.fromisoformat(bar.time).timestamp() - dist) / 86_400.0
                 bars.append(Bar(bar.time, {"days": days}))
         return bars
+
+    def released(self, dataset: str, symbol: str) -> Mapping[float, float]:
+        """When each bar of a series first became visible, from its vintages (#1074).
+
+        Args:
+            dataset: The series' dataset.
+            symbol: Its symbol there.
+
+        Returns:
+            Each bar's time and its first visibility, in seconds since 1970. The map is empty
+            when the data was built without ``releases`` or doesn't hold the series.
+
+        Examples:
+            >>> from open_familyoffice.units import Registry
+            >>> Data(Registry({}, {}, {}, {}), {}).released("fred", "CPIAUCSL")
+            {}
+        """
+        src = Source(dataset, symbol)
+        if self.releases is None or src not in self.series:
+            return {}
+        return self.releases(src)
 
 
 def _own(registry: Registry, ticker: str, dataset: str) -> str | None:

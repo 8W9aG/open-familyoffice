@@ -419,3 +419,15 @@ class Readings(Protocol):
         Returns:
             The bars, each with ``days``, in time order, or none.
         """
+
+    def released(self, dataset: str, symbol: str) -> Mapping[float, float]:
+        """When each bar of a series first became visible (:func:`vintages.released`, #1074).
+
+        Args:
+            dataset: The series' dataset.
+            symbol: Its symbol there.
+
+        Returns:
+            Each bar's time and its first visibility, in seconds since 1970, or an empty map
+            when the reader doesn't know.
+        """

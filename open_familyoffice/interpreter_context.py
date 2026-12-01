@@ -2,21 +2,33 @@
 
 Tracks each input's extracted values across forward rebalances of a rule. When the feed
 appends bars in place to the same view list, only the new tail is extracted.
+
+Each node has a clock (:func:`clock_of`, #1074). Inside a node that reads the ticker's bars,
+an offset counts those bars. A ``series`` is read on them: at each bar, the last value that
+was visible then (:meth:`Context.aligned`). A node that reads only series keeps each
+series' own index. Read at an earlier bar, it sees only the values visible at that bar.
 """
 
 from __future__ import annotations
 
+import math
 from collections.abc import Callable, Mapping, Sequence
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from datetime import datetime
 from typing import Any
 
+import numpy as np
+
 from open_familyoffice.bartime import event_stamps, hours, in_window, weekend
 from open_familyoffice.feed import Readings as Feed
-from open_familyoffice.spec import Parameters
+from open_familyoffice.spec import EVENT_WINDOWS, GRAMMAR, Parameters
+from open_familyoffice.store import KNOWN
 
 CLOSE, VALUE = "Close", "value"  # the fields that price and series read by default
 INPUTS = ("price", "series", "clock", "filed", "insider", "earnings", "member", "since")
+# The inputs that read one value at each of the ticker's bars with a close (#1074).
+BAR_INPUTS = ("price", "clock", "insider", "since", *EVENT_WINDOWS)
+BARS, OWN = "bars", "series"  # the clocks of a node (clock_of). "" is a node with no input.
 Node = Mapping[str, Any]
 _EXTRA_FIELDS = {
     "filed": ("field", VALUE),
@@ -79,6 +91,53 @@ def _extend_track(
     return vals
 
 
+def clock_of(n: Node, seen: dict[int, tuple[Node, str]]) -> str:
+    """The clock of a node: :data:`BARS`, :data:`OWN` or "" (#1074).
+
+    A node that reads a bar input anywhere below it (:data:`BAR_INPUTS`) counts the ticker's
+    bars. Else a node that reads a ``series`` counts that series' own values. Else, as for
+    ``value`` or ``filed``, the node has no clock of its own.
+
+    Args:
+        n: The node, checked by :func:`spec.node`.
+        seen: The clocks found already, by the node's id. Each entry keeps its node, so the
+            id of a freed node that comes back for another node is not trusted.
+
+    Returns:
+        The clock.
+
+    Examples:
+        >>> cpi = {"series": {"dataset": "fred", "symbol": "CPIAUCSL"}}
+        >>> clock_of({"ratio": {"a": {"price": {}}, "b": cpi}}, {})
+        'bars'
+        >>> clock_of({"lag": {"of": cpi, "bars": "n"}}, {})
+        'series'
+        >>> clock_of({"value": {"name": "n"}}, {})
+        ''
+    """
+    hit = seen.get(id(n))  # pragma: no mutate, equivalent: a miss works the clock out again
+    if hit is not None and hit[0] is n:
+        return hit[1]
+    [(op, args)] = n.items()
+    args = args or {}
+    if op in BAR_INPUTS:
+        out = BARS
+    elif op == "series":
+        out = OWN
+    else:
+        # Any other node takes its clock from its children, in the fields that hold nodes.
+        kids: list[Node] = []
+        for name, kind in GRAMMAR[op].items():
+            if kind == "node":
+                kids.append(args[name])
+            elif kind == "nodes":
+                kids.extend(args[name])
+        clocks = {clock_of(k, seen) for k in kids}
+        out = BARS if BARS in clocks else OWN if OWN in clocks else ""
+    seen[id(n)] = (n, out)
+    return out
+
+
 @dataclass
 class Context:
     """One reading of a rule: the data, the ticker, the parameters and the series read."""
@@ -92,6 +151,12 @@ class Context:
     stamps: dict[tuple[str, ...], list[float]] = field(default_factory=dict)
     history: dict[tuple[str, ...], _Track] = field(default_factory=dict)
     series_index: dict[tuple[str, str], Any] | None = None
+    # The clock of the node being read (#1074). With on_bars, offsets count the ticker's
+    # bars. asof is a bar's time, inside a series-only node read at that earlier bar.
+    on_bars: bool = False
+    asof: float | None = None
+    clocks: dict[int, tuple[Node, str]] = field(default_factory=dict)
+    arrays: dict[tuple[str, ...], Any] = field(default_factory=dict)
 
     def number(self, name: str) -> float:
         """A parameter's value.
@@ -137,6 +202,141 @@ class Context:
             self.data.ticker(ticker),
             lambda bs: [datetime.fromisoformat(b.time).timestamp() for b in bs],
         )
+
+    def priced_stamps(self) -> list[float]:
+        """POSIX times of the ticker's bars with a close: the bars that ``price`` reads.
+
+        Returns:
+            The times, oldest first.
+        """
+        return _extend_track(
+            self.history,
+            (self.ticker, CLOSE, "stamps"),  # pragma: no mutate, equivalent: any other key rebuilds
+            self.data.ticker(self.ticker),
+            lambda bs: [
+                datetime.fromisoformat(b.time).timestamp() for b in bs if CLOSE in b.values
+            ],
+        )
+
+    def cutoff(self, back: int) -> float:
+        """The time of the reading at ``back`` of the ticker's bars: what was visible then.
+
+        Offset 0 is now, so the newest bar sees all that ``data`` holds. An earlier bar sees
+        what was visible at its own time. A daily bar's time is the start of its day, so a
+        value is never read before it was visible.
+
+        Args:
+            back: The offset, in the ticker's bars with a close.
+
+        Returns:
+            The time, in seconds since 1970. It is infinite at offset 0 when the reading has
+            no ``now``.
+
+        Raises:
+            Short: The ticker has no bar at ``back``.
+        """
+        if back == 0:
+            return math.inf if self.now is None else self.now.timestamp()
+        stamps = self.priced_stamps()
+        if back >= len(stamps):
+            raise Short
+        return stamps[-1 - back]
+
+    def _released(self, args: Mapping[str, Any]) -> np.ndarray:
+        """When each value of a series became visible, as a running maximum (#1074).
+
+        A value is visible from its first visibility (``data.released``). A reader that
+        doesn't know uses the bar's :data:`store.KNOWN`, or else the bar's own time. The
+        running maximum makes "visible by a time" a prefix of the values. So a value never
+        counts before a value ahead of it in the series.
+
+        Args:
+            args: The ``series`` input's fields.
+
+        Returns:
+            One time for each value of :meth:`values`, in seconds since 1970, never falling.
+        """
+        dataset, symbol, fld = args["dataset"], args["symbol"], args.get("field", VALUE)
+        key = (dataset, symbol, fld, "released")
+        got = self.arrays.get(key)
+        if got is not None:
+            return got  # type: ignore[no-any-return]
+        reader = getattr(self.data, "released", None)
+        first: Mapping[float, float] = reader(dataset, symbol) if reader else {}
+
+        def extract(bs: Sequence[Any]) -> list[float]:
+            """Each bar's first visibility, for the bars that have the field.
+
+            Args:
+                bs: The bars.
+
+            Returns:
+                The times, in seconds since 1970.
+            """
+            out = []
+            for b in bs:
+                if fld in b.values:
+                    t = datetime.fromisoformat(b.time).timestamp()
+                    out.append(first.get(t, b.values.get(KNOWN, t)))
+            return out
+
+        raw = _extend_track(self.history, key, self._series_bars(dataset, symbol), extract)
+        got = np.maximum.accumulate(np.asarray(raw, dtype=float))
+        self.arrays[key] = got
+        return got
+
+    def aligned(self, args: Mapping[str, Any]) -> list[float]:
+        """A series on the ticker's bars with a close: at each, the last value visible then.
+
+        The newest bar reads at now, and each earlier bar at its own time (:meth:`cutoff`).
+        A value is the series' value as ``data`` holds it now, so a later revision shows, as
+        a later split shows in the prices. The bars before the series' first visible value
+        are left out, so the list can be shorter than the bars.
+
+        Args:
+            args: The ``series`` input's fields.
+
+        Returns:
+            The values, oldest first. The last one is at the ticker's newest bar.
+        """
+        mark = "bars"  # pragma: no mutate, equivalent: the key is unique either way
+        fld = args.get("field", VALUE)  # pragma: no mutate, equivalent: one key for no field
+        key = (args["dataset"], args["symbol"], fld, mark, self.ticker)
+        got = self.cache.get(key)  # pragma: no mutate, equivalent: a miss works it out again
+        if got is not None:
+            return got
+        xs = self.values("series", args)
+        seen = self._released(args)
+        stamps = np.array(self.priced_stamps())
+        out: list[float] = []
+        if xs and len(stamps):
+            stamps[-1] = max(stamps[-1], self.cutoff(0))
+            idx = np.searchsorted(seen, stamps, side="right")
+            # idx never falls, so the bars with no visible value yet are a prefix.
+            start = int(np.searchsorted(idx, 0, side="right"))
+            out = np.array(xs)[idx[start:] - 1].tolist()
+        self.cache[key] = out  # pragma: no mutate, equivalent: a miss works the list out again
+        return out
+
+    def input(self, op: str, args: Mapping[str, Any]) -> tuple[list[float], int]:
+        """An input's values on the clock of the reading, and how many of them it may see.
+
+        Args:
+            op: One of :data:`INPUTS`.
+            args: The input's fields.
+
+        Returns:
+            The values, oldest first, and the count from the start that are visible. On the
+            ticker's bars, a ``series`` is :meth:`aligned`. At an earlier bar's time
+            (``asof``), only the values visible then count. Any other input counts all.
+        """
+        if op == "series" and self.on_bars:
+            xs = self.aligned(args)
+            return xs, len(xs)
+        xs = self.values(op, args)
+        if op == "series" and self.asof is not None:
+            return xs, int(np.searchsorted(self._released(args), self.asof, side="right"))
+        return xs, len(xs)
 
     def _extract_input(
         self, op: str, args: Mapping[str, Any], key: tuple[str, ...]
@@ -240,3 +440,29 @@ def event_window(op: str, args: Mapping[str, Any], ctx: Context, back: int) -> f
         fld = args.get("field")
         ctx.stamps[key] = _extend_track(ctx.history, key, bars, lambda bs: event_stamps(bs, fld))
     return float(in_window(ctx.stamps[key], ref, ctx.number(args["hours"]), after=op == "after"))
+
+
+def _clocked(n: Node, op: str, ctx: Context, back: int) -> tuple[Context, int]:
+    """The reading and the offset on the clock of ``n`` (#1074).
+
+    A node that reads the ticker's bars puts the reading on them. A series-only node below
+    such a node goes back to its series' own values. It reads at offset 0, with only the
+    values visible at the bar's time (:meth:`Context.cutoff`). At offset 0 that is now, so
+    nothing changes there. A ``series`` input itself stays on the bars (:meth:`Context.aligned`).
+    :meth:`Context.cutoff` raises :class:`Short` when the ticker has no bar at ``back``.
+
+    Args:
+        n: The node.
+        op: Its operator.
+        ctx: The reading.
+        back: The offset, on the clock of the node's parent.
+
+    Returns:
+        The reading and the offset for ``n``.
+    """
+    clock = clock_of(n, ctx.clocks)
+    if not ctx.on_bars:
+        return (replace(ctx, on_bars=True), back) if clock == BARS else (ctx, back)
+    if clock == OWN and op != "series":
+        return replace(ctx, on_bars=False, asof=ctx.cutoff(back) if back else None), 0
+    return ctx, back

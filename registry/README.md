@@ -141,14 +141,14 @@ A node is a mapping with one operator:
 | Operator | Its fields | Its value |
 | --- | --- | --- |
 | `price` | none | the ticker's close |
-| `series` | `dataset`, `symbol`, `field` (by default `value`) | a series that the strategy's `datasets` name |
+| `series` | `dataset`, `symbol`, `field` (by default `value`) | a series that the strategy's `datasets` name. Beside the ticker's bars, its last value visible at each bar (see *Offsets and clocks*) |
 | `clock` | `zone`, an IANA time zone such as `America/New_York` | the time each of the ticker's bars starts, in hours of that zone: 14:30 is 14.5. With it, a rule acts on one bar of the day |
 | `filed` | `field` (a key of `xbrl.NAMES`) | the ticker's XBRL fundamental field as filed by then |
 | `member` | `index` (such as `sp100`) | 1 while the ticker is a member of the index as known then, else 0 |
 | `since` | `event` (`distribution`) | calendar days since the spinco's Form 10 distribution date as filed by then |
 | `value` | `name` | a parameter's value |
 | `return`, `mean`, `median`, `zscore`, `volatility` | `of`, `window` | over the child's last `window` bars. `return` is the change over the window, and `volatility` is the standard deviation of one-bar changes |
-| `lag` | `of`, `bars` | the child, `bars` bars back |
+| `lag` | `of`, `bars` | the child, `bars` bars back, on the child's clock |
 | `ratio`, `difference` | `a`, `b` | a / b, or a − b |
 | `gt`, `lt`, `ge`, `le` | `a`, `b` | 1 when the comparison is true, else 0 |
 | `crosses_above`, `crosses_below` | `a`, `b` | 1 when a crosses b on the last bar |
@@ -167,6 +167,8 @@ A node is a mapping with one operator:
 | `cap` | optional: a cap on each share, from 0 to 1. The rest stays in cash |
 | `gross` | optional: the gross exposure, from 0 to 10 (by default 1), and at most the strategy's `leverage` |
 | `target_volatility` | optional: an annual volatility. The interpreter scales the book down to it on its last `window` bars, and never up |
+
+**Offsets and clocks (#1074).** A node reads its children at an offset of some bars back, and a windowed operator reads several offsets. In a node that reads the ticker's bars (`price`, `clock`, `insider`, `since`, `before` or `after`), an offset counts the ticker's bars with a close. A `series` there is read on those bars: at each bar, its last value that was visible at that bar's time, from the series' vintages (`vintages.released`). The newest bar reads what is visible now. So `zscore(ratio(price, series(fred.CPIAUCSL)), 1260)` divides each of 1,260 closes by the CPI that was public then. A node that reads only series, such as `return(series(fred.CPIAUCSL), months)` or `lag(series(fred.UNRATE), bars)`, counts each series' own values, also below a node on the ticker's bars. There it sees only the values visible at the bar's time. A value is the one known now, so a later revision shows, as a later split shows in the prices. `filed`, `earnings` and `member` still count their own values. A series whose history was first published at once, such as FRED's back-filled values before their first ALFRED vintage, has no value on the bars before that date.
 
 The interpreter reads only the bars up to now. A ticker whose score or condition has no value yet, from too few bars or a division by 0, is not held. The shares' absolute values never sum to more than the strategy's `leverage` cap (1 by default). The strategy rebalances once each `horizon`.
 

@@ -4,10 +4,14 @@
 rule on the bars that a strategy may see. :func:`interpret` gives the ``targets(data, now)``
 function that the harness and the tick call.
 
-Each node reads its children at an offset of ``back`` bars of each input. So ``lag`` and the
-crossings need no state, and a node never reads a bar after the last one in ``data``. A
-ticker whose score or condition has no value yet, from too few bars or a division by 0, is
-not held (:class:`Short`).
+Each node reads its children at an offset of ``back`` bars. So ``lag`` and the crossings need
+no state, and a node never reads a bar after the last one in ``data``. A ticker whose score or
+condition has no value yet, from too few bars or a division by 0, is not held (:class:`Short`).
+
+A bar is one of the node's clock (:func:`clock_of`, #1074). In a node that reads ``price``,
+``back`` counts the ticker's bars with a close. A ``series`` there has, at each bar, its last
+value visible then. A node that reads only series counts each series' own values. Read
+at an earlier bar, it sees only the values visible at that bar's time.
 """
 
 from __future__ import annotations
@@ -26,12 +30,15 @@ from open_familyoffice.feed import Readings as Feed
 from open_familyoffice.interpreter_context import (
     CLOSE,
     INPUTS,
+    OWN,
     VALUE,
     Context,
     Node,
     Short,
+    _clocked,
     _extend_track,
     _Track,
+    clock_of,
     event_window,
 )
 from open_familyoffice.spec import EVENT_WINDOWS, PAIRS, WINDOWED, Parameters
@@ -43,6 +50,7 @@ __all__ = [
     "Context",
     "Node",
     "Short",
+    "clock_of",
     "interpret",
     "per_year",
     "size",
@@ -57,7 +65,7 @@ def value(n: Node, ctx: Context, back: int = 0) -> float:
     Args:
         n: The node.
         ctx: The reading.
-        back: The offset, in bars of each input.
+        back: The offset, in bars of the node's clock (:func:`clock_of`).
 
     Returns:
         The value. A condition is 1.0 when true and 0.0 when false.
@@ -67,12 +75,14 @@ def value(n: Node, ctx: Context, back: int = 0) -> float:
     """
     [(op, args)] = n.items()
     args = args or {}  # "price:" with no fields parses as None
+    # A series input read through asof gives the same value as on the bars: op is a shortcut.
+    ctx, back = _clocked(n, op, ctx, back)  # pragma: no mutate, equivalent: see the comment above
     # An input reads its own bars. Every other node reads its children at an offset.
     if op in INPUTS:
-        xs = ctx.values(op, args)
-        if back >= len(xs):
+        xs, end = ctx.input(op, args)
+        if back >= end:
             raise Short
-        return xs[-1 - back]
+        return xs[end - 1 - back]
     if op == "value":
         return ctx.number(args["name"])
     if op == "lag":
@@ -112,11 +122,13 @@ def _sample_series(node: Node, ctx: Context, offsets: Sequence[int]) -> np.ndarr
     args = args or {}
     # Vectorize common forecast target/predictor shapes (inputs, return, difference).
     if op in INPUTS:
-        xs = ctx.values(op, args)
-        n = len(xs)
+        xs, n = ctx.input(op, args)
         if offsets[-1] >= n:
             raise Short
         return np.array([xs[n - 1 - o] for o in offsets], dtype=float)
+    # A series-only node on the ticker's bars changes clock, which value() does (#1074).
+    if ctx.on_bars and clock_of(node, ctx.clocks) == OWN:
+        return np.array([value(node, ctx, o) for o in offsets], dtype=float)
     if op == "return":
         w = int(ctx.number(args["window"]))
         den = _sample_series(args["of"], ctx, [o + w for o in offsets])
@@ -177,8 +189,8 @@ def _window_slice(child: Node, count: int, ctx: Context, back: int) -> list[floa
     [(c_op, c_args)] = child.items()
     # Direct inputs slice the cached series in C instead of running ``count`` recursive calls.
     if c_op in INPUTS:
-        xs = ctx.values(c_op, c_args or {})
-        end = len(xs) - back
+        xs, n = ctx.input(c_op, c_args or {})
+        end = n - back
         start = end - count
         if start < 0:
             raise Short
@@ -458,6 +470,7 @@ def interpret(rule: Mapping[str, Any], tickers: Sequence[str],
         The function. A ticker whose score or condition has no value yet isn't held.
     """
     history: dict[tuple[str, ...], _Track] = {}
+    clocks: dict[int, tuple[Node, str]] = {}  # each node's clock, found once (#1074)
 
     def targets(data: Feed, now: datetime) -> dict[str, float]:
         """The rule's shares, from the bars in ``data`` at ``now``.
@@ -469,7 +482,7 @@ def interpret(rule: Mapping[str, Any], tickers: Sequence[str],
         Returns:
             Each ticker's share.
         """
-        ctx = Context(data, tickers, parameters, now=now, history=history)
+        ctx = Context(data, tickers, parameters, now=now, history=history, clocks=clocks)
         scores = {}  # score each ticker whose condition holds at now; skip short or non-finite
         for ticker in tickers:
             mine = replace(ctx, ticker=ticker)
