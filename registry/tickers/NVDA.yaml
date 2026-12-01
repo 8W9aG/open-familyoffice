@@ -14,3 +14,4 @@ sources:
     symbol: "NVDA"
   - dataset: sec-insiders
     symbol: "1045810"
+wikipedia: "Nvidia"

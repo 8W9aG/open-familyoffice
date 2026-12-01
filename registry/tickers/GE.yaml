@@ -14,3 +14,4 @@ sources:
     symbol: "GE"
   - dataset: sec-insiders
     symbol: "40545"
+wikipedia: "GE_Aerospace"
