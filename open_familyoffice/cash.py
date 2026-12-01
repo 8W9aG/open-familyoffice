@@ -16,7 +16,7 @@ from itertools import pairwise
 from typing import Any
 
 from open_familyoffice.costs import CostModel
-from open_familyoffice.evaluation import Check, Estimate
+from open_familyoffice.evaluation import WARNING, Check, Estimate
 from open_familyoffice.metrics import sharpe
 from open_familyoffice.store import public
 from open_familyoffice.units import Source
@@ -88,7 +88,7 @@ def check(bills: Sequence[float]) -> Check:
     Returns:
         The check: passed when some period had a known rate, even a rate of 0.
     """
-    return Check("risk-free rate", bool(bills), "a warning that doesn't change the verdict (#461): "
+    return Check("risk-free rate", bool(bills), f"{WARNING} (#461): "
                  + ("idle cash earns FRED's three-month bill rate (DTB3)" if bills
                     else "idle cash earns nothing, because DTB3 isn't in the store"))  # fmt: skip
 

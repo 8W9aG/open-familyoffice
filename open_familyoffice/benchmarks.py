@@ -23,7 +23,7 @@ import numpy as np
 from open_familyoffice import futures, paydates
 from open_familyoffice.actions import CLOSE, DIVIDEND, basis
 from open_familyoffice.align import daily, trading_date
-from open_familyoffice.evaluation import Check, Estimate
+from open_familyoffice.evaluation import WARNING, Check, Estimate
 from open_familyoffice.fetchers import BACKFILL
 from open_familyoffice.quotes import quoted
 from open_familyoffice.spreads import lagged, monthly
@@ -468,7 +468,6 @@ def competitor_report(
     check = Check(
         "competitor",
         gap > 0,
-        f"a warning that doesn't change the verdict (#961): its mean excess over {comp} is "
-        f"{gap:.6f} a period",
+        f"{WARNING} (#961): its mean excess over {comp} is {gap:.6f} a period",
     )
     return {"excess over competitor": Estimate(gap)}, (check,)

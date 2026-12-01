@@ -38,6 +38,11 @@ class Estimate:
     se: float | None = None
 
 
+WARNING = (
+    "a warning that doesn't change the verdict"  # starts the reason of a check that only warns
+)
+
+
 @dataclass(frozen=True)
 class Check:
     """One check of the evaluation: whether the unit passed it, and why."""

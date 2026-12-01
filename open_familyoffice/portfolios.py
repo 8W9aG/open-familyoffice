@@ -24,7 +24,7 @@ from open_familyoffice import capital as use
 from open_familyoffice.actions import CLOSE, basis
 from open_familyoffice.benchmarks import Policy
 from open_familyoffice.evaluation import Estimate, Evaluation
-from open_familyoffice.feed import Feed, incremental
+from open_familyoffice.feed import Feed, incremental, incremental_scheduled
 from open_familyoffice.fetchers import BACKFILL
 from open_familyoffice.harness import (
     Records,
@@ -43,7 +43,7 @@ from open_familyoffice.store import Bar
 from open_familyoffice.strategies import Targets
 from open_familyoffice.stress import report
 from open_familyoffice.tax import net_dividends
-from open_familyoffice.units import WINDOWED_WEIGHTINGS, Holding, Portfolio, Registry
+from open_familyoffice.units import Holding, Portfolio, Registry
 from open_familyoffice.verdict import Case, judge, mean_gross
 
 
@@ -131,13 +131,14 @@ def combined(registry: Registry, portfolio: Portfolio, records: Records,
     Returns:
         The policy.
     """
+    # Share one incremental feed across all holdings and close reads so shared series index once.
+    read = incremental() if feed is basis else feed
+    events = incremental_scheduled() if feed is basis else None
     parts = {h.strategy: strategy_policy(registry, registry.strategies[h.strategy], records,
-                                         targets_of[h.strategy], feed)
+                                         targets_of[h.strategy], read, events=events)
              for h in portfolio.holdings}  # fmt: skip
     held = {t for h in portfolio.holdings for t in registry.strategies[h.strategy].tickers}
     sources = {t: registry.tickers[t].sources[0] for t in sorted(held)}
-    # Use the incremental feed when running on the default basis feed to avoid O(T^2) rescans.
-    read = incremental() if feed is basis else feed
 
     def policy(now: datetime, drifted: dict[str, float]) -> dict[str, float]:
         """The portfolio's net targets at ``now``.
@@ -152,7 +153,7 @@ def combined(registry: Registry, portfolio: Portfolio, records: Records,
         # pragma: no mutate, equivalent: each strategy's policy ignores the drifted weights
         shares = {sid: part(now, drifted) for sid, part in parts.items()}  # pragma: no mutate
         closes = {}
-        if portfolio.weighting in WINDOWED_WEIGHTINGS and portfolio.window is not None:
+        if portfolio.window is not None:
             need = portfolio.window + 1
             closes = {
                 t: _tail_closes(read(records.get(src, ()), now, BACKFILL.get(src.dataset)), need)

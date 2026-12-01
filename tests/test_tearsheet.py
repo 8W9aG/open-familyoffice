@@ -94,14 +94,15 @@ def test_a_part_needs_three_returns_and_draws_two_charts():
     assert flat.numbers == (("Every return", "0.00%: no spread, so no ratio"),)
 
 
-def test_the_backtest_part_shows_the_record_s_own_metrics_first():
+def test_the_backtest_part_has_only_the_numbers_of_its_returns():
     assert backtest(None) is None
     no_series = Evaluation("strategies", "s", "2026-03-01T00:00:00+00:00",
                            "2026-01-01T00:00:00+00:00", "2026-02-01T00:00:00+00:00", 1, {}, (),
                            "rejected")  # fmt: skip
     assert backtest(no_series) is None
     p = backtest(_record(_series([0.01, -0.02, 0.03, 0.01])))
-    assert p.numbers[:2] == (("Record: dsr", "0.970"), ("Record: costs", "0.010 ± 0.002"))
+    assert p.numbers[0][0] == "Sharpe ratio, per period"
+    assert not any("Record" in name for name, _ in p.numbers)
     assert "<title>The backtest, net of costs." in p.equity
 
 
@@ -140,8 +141,9 @@ def test_a_unit_with_both_parts(root, tmp_path):  # noqa: F811
         store.act("strategies", "pair", datetime.fromisoformat(line["at"]), line["targets"],
                   line["prices"])  # fmt: skip
     page = _build(root, tmp_path / "store", tmp_path)
-    assert 'Verdict: <span class="font-semibold">candidate</span>' in page
-    assert page.count("<svg") == 4 and "Passed: deflated Sharpe ratio" in page
+    assert ">Candidate</span>" in page and "Evaluation on the Volume, 1 Mar 2026, 00:00 UTC" in page
+    assert page.count("<svg") == 4 and ">Deflated Sharpe ratio</th>" in page
+    assert '<span aria-hidden="true">✓</span> Passed' in page
     assert "No paper record yet" not in page and "No backtest" not in page
 
 
@@ -171,10 +173,7 @@ def test_a_store_copied_from_the_volume_says_when_it_was_read(root, tmp_path):  
     store.mkdir()
     (store / site.STORE_READ_AT).write_text("2026-11-28T14:00:00+00:00\n", encoding="utf-8")
     page = _build(root, store, tmp_path)
-    assert (
-        "Its evaluation and paper record were read from the store on "
-        "2026-11-28T14:00:00+00:00." in page
-    )
+    assert "were read from the store on 28 Nov 2026, 14:00 UTC." in page
     assert site.STORE_READ_AT == "read_at.txt"
 
 
@@ -198,7 +197,8 @@ def test_no_edge_looks_like_no_edge_on_the_page(root, tmp_path):  # noqa: F811
 
     store.evaluate(replace(e, unit="pair"))
     page = _build(root, tmp_path / "store", tmp_path)
-    assert "paper trade</span>" not in page and "Failed: StepM" in page
+    assert ">Paper trade</span>" not in page and ">StepM</th>" in page
+    assert '<span aria-hidden="true">✗</span> Failed' in page
     assert math.isfinite(e.metrics["sharpe"].value)
 
 

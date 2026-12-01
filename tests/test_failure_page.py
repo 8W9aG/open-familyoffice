@@ -42,7 +42,7 @@ def test_a_failure_older_than_the_latest_evaluation_is_hidden(root, tmp_path):  
     _fail(root, tmp_path / "store", LATER)  # a newer failure shows, beside the evaluation
     page, _ = _build(root, tmp_path, tmp_path / "store")
     assert "Automatic evaluation failed on 2026-12-01" in page
-    assert 'Verdict: <span class="font-semibold">candidate</span>' in page
+    assert ">Candidate</span>" in page
 
 
 def test_no_store_or_no_failure_shows_none_and_portfolios_never(root, tmp_path):  # noqa: F811

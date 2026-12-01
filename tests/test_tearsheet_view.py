@@ -1,0 +1,169 @@
+"""What a strategy's page leads with, and how it shows its evidence (#960)."""
+
+import math
+
+import pytest
+
+from open_familyoffice import labels
+from open_familyoffice import tearsheet_view as v
+from open_familyoffice.backtests import BENCHMARK, NET, Recorded
+from open_familyoffice.evaluation import WARNING, Check, Evaluation
+from open_familyoffice.tearsheet import CVAR, SORTINO, part
+from tests.test_tearsheet import _record, _series
+
+SIDE = {"total": 0.25, "a year": 0.1, "volatility": 0.2, "sharpe": 0.5, "max drawdown": -0.3}
+HOLD = {"total": 0.5, "a year": 0.2, "volatility": 0.25, "sharpe": math.nan, "max drawdown": -0.4}
+
+
+def _kept(verdict="rejected", metrics=None, current=True):
+    return Recorded({"run": "2026-11-29T12:00:00+00:00", "start": "2020-01-02T05:00:00+00:00",
+                     "end": "2026-11-27T05:00:00+00:00", "periods": 1740, "verdict": verdict,
+                     "checks": [{"name": "StepM", "passed": False, "reason": "does not reject"}],
+                     NET: SIDE, BENCHMARK: HOLD,
+                     "metrics": {"dsr": 0.5, "costs": 0.0012} if metrics is None else metrics},
+                    current)  # fmt: skip
+
+
+RECORD = _record(_series([0.01, -0.02, 0.03, 0.01]))
+
+
+def test_times_read_in_utc_to_the_minute_and_days_without_a_time():
+    assert v.when("2026-11-30T06:30:35.795371+00:00") == "30 Nov 2026, 06:30 UTC"
+    assert v.when("2026-12-01T01:00:00+05:00") == "30 Nov 2026, 20:00 UTC"
+    assert v.day("2026-03-01T23:30:00-02:00") == "2 Mar 2026"
+
+
+def test_the_evaluation_on_the_volume_counts_before_the_backtest_in_the_repo():
+    assert v.chosen(None, None) is None
+    assert v.chosen(None, _kept()) == v.Badge("rejected", v.REPO, "29 Nov 2026, 12:00 UTC")
+    assert v.chosen(RECORD, _kept()) == v.Badge("candidate", v.VOLUME, "1 Mar 2026, 00:00 UTC")
+
+
+def test_the_tiles_set_each_number_over_buy_and_hold_s():
+    assert v.tiles(None, None) == []
+    tiles = v.tiles(None, _kept())
+    assert [t.label for t in tiles] == ["A year", "Volatility", "Sharpe ratio", "Max drawdown",
+                                        "Deflated Sharpe ratio"]  # fmt: skip
+    assert tiles[0] == v.Tile("A year", "+10.0%", "Buy and hold: +20.0%")
+    assert tiles[2].note == "Buy and hold: —"  # no Sharpe ratio for a side with no spread
+    assert tiles[4] == v.Tile("Deflated Sharpe ratio", "0.50", "Over the trials of its own run")
+    assert len(v.tiles(None, _kept(metrics={}))) == 4
+    mine = v.tiles(RECORD, _kept())
+    assert mine[4] == v.Tile("Deflated Sharpe ratio", "0.97", "Over 2 trial(s)")
+    a_year = labels.summary([r[1] for r in RECORD.series], 3 / 365.25)["a year"]
+    assert mine[0].value == f"{a_year:+.1%}"
+    no_dsr = Evaluation("strategies", "s", RECORD.at, RECORD.start, RECORD.end, 1, {}, (),
+                        "rejected", RECORD.series)  # fmt: skip
+    assert len(v.tiles(no_dsr, None)) == 4
+
+
+def test_a_record_with_no_span_has_no_tiles():
+    one_day = Evaluation("strategies", "s", RECORD.at, RECORD.start, RECORD.start, 1, {}, (),
+                         "rejected", (RECORD.series[0], RECORD.series[0]))  # fmt: skip
+    assert v.tiles(one_day, _kept()) == []
+    empty = Evaluation("strategies", "s", RECORD.at, RECORD.start, RECORD.end, 1, {}, (),
+                       "rejected")  # fmt: skip
+    assert v.tiles(empty, None) == []
+
+
+def test_two_records_are_set_side_by_side_and_each_difference_is_marked():
+    assert v.compare(RECORD, None) == [] and v.compare(None, _kept()) == []
+    rows = {r.label: r for r in v.compare(RECORD, _kept())}
+    assert list(rows) == ["Verdict", "Run on", "Span", "Periods", "Trials",
+                          "Deflated Sharpe ratio", "Costs, as a share of capital",
+                          "Mean excess over buy and hold after tax, a period"]  # fmt: skip
+    assert rows["Verdict"] == v.Row("Verdict", "rejected", "candidate") and rows["Verdict"].differs
+    assert rows["Span"].repo == "2 Jan 2020 to 27 Nov 2026"
+    assert rows["Span"].volume == f"{v.day(RECORD.start)} to {v.day(RECORD.end)}"
+    assert rows["Periods"] == v.Row("Periods", "1,740", "4")
+    assert rows["Trials"] == v.Row("Trials", "Its own run's", "2")
+    assert rows["Costs, as a share of capital"] == v.Row(
+        "Costs, as a share of capital", "0.1%", "1.0%"
+    )
+    assert rows["Mean excess over buy and hold after tax, a period"].repo == "—"
+    same = {r.label: r for r in v.compare(RECORD, _kept("candidate", {"dsr": 0.97}))}
+    assert not same["Verdict"].differs and not same["Deflated Sharpe ratio"].differs
+
+
+def test_the_checks_split_into_the_verdict_s_and_the_warnings():
+    found = [Check("StepM", False, "does not reject it"),
+             Check("survivorship", False, f"{WARNING} (#231): it reads yahoo-finance"),
+             Check("roll", True, f"{WARNING} (#900) prices adjusted"),
+             Check("odd", False, f"{WARNING}: no issue"),
+             {"name": "tax", "passed": True, "reason": "after tax"}]  # fmt: skip
+    verdict, warnings = v.checks(found)
+    assert verdict == [v.Shown("StepM", False, "Does not reject it", None),
+                       v.Shown("tax", True, "After tax", None)]  # fmt: skip
+    assert warnings == [v.Shown("survivorship", False, "It reads yahoo-finance", "#231"),
+                        v.Shown("roll", True, "Prices adjusted", "#900"),
+                        v.Shown("odd", False, "No issue", None)]  # fmt: skip
+
+
+def test_a_long_reason_has_a_short_summary_cut_at_a_word():
+    shown = v.Shown("data quality", False, "word " * 30, "#441")
+    assert shown.long and shown.short == ("word " * 24).strip() + " …"
+    assert not v.Shown("x", True, "a" * v.LONG, None).long
+    assert v.Shown("x", True, "a" * (v.LONG + 1), None).long
+
+
+def test_the_metrics_have_labels_units_and_errors():
+    assert v.metrics(None, None) == []
+    assert v.metrics(None, _kept()) == [("Costs, as a share of capital", "0.1%"),
+                                        ("Deflated Sharpe ratio", "0.50")]  # fmt: skip
+    record = _record(_series([0.01, -0.02, 0.03, 0.01, -0.01]))
+    costs = ("Costs, as a share of capital", "1.0% ± 0.2%")
+    assert v.metrics(record, _kept()) == [("Deflated Sharpe ratio", "0.97"), costs]
+    p = part("t", record.series)
+    found = v.metrics(record, None, p)
+    assert [name for name, _ in found[2:]] == [SORTINO, CVAR]
+
+
+def test_a_month_is_filled_by_its_size_and_its_sign():
+    assert v.cell(None) == v.Cell("", "")
+    assert v.cell(0.0) == v.Cell("·", "text-slate-500")
+    assert v.cell(0.004) == v.Cell("0.4%", f"{v.FLAT} {v.INK}")
+    assert v.cell(0.005).style == f"{v.RISE[0]} {v.INK}"
+    assert v.cell(0.02).style == f"{v.RISE[1]} {v.INK}"
+    assert v.cell(0.05).style == f"{v.RISE[2]} {v.INK}"
+    assert v.cell(-0.005).style == f"{v.FALL[0]} {v.INK}"
+    assert v.cell(-0.0499).style == f"{v.FALL[1]} {v.INK}"
+    assert v.cell(-0.2) == v.Cell("-20.0%", f"{v.FALL[2]} {v.INK}")
+
+
+def test_the_heat_table_has_a_row_for_each_year():
+    assert v.heat(None) == []
+    p = part("t", _series([0.01, -0.02, 0.03, 0.01]))
+    (year, cells, total), *_ = v.heat(p)
+    assert year == p.years[0][0] and len(cells) == 12 and total == v.cell(p.years[0][2])
+
+
+def test_the_view_gathers_every_part():
+    page = v.view(RECORD, _kept(), None, None)
+    assert page["badge"].source == v.VOLUME and len(page["rows"]) == 8
+    assert page["verdict_checks"][0].name == "deflated Sharpe ratio" and page["warnings"] == []
+    assert page["backtest_heat"] == [] and page["paper_heat"] == []
+    assert v.view(None, _kept(), None, None)["verdict_checks"][0].name == "StepM"
+    assert v.view(None, None, None, None)["verdict_checks"] == []
+    p = part("t", RECORD.series)
+    assert [name for name, _ in v.view(RECORD, None, p, None)["metrics"]][-2:] == [SORTINO, CVAR]
+
+
+def test_a_metric_has_one_label_and_one_format():
+    assert labels.label("dsr") == "Deflated Sharpe ratio" and labels.label("odd one") == "Odd one"
+    assert labels.text("costs", 0.0123, 0.001) == "1.2% ± 0.1%"
+    assert (
+        labels.text("odd", 1.234567) == "1.235"
+        and labels.text("min track record", 1323.2) == "1,323"
+    )
+    assert labels.text("excess after tax", -0.000467) == "-0.047%"
+    assert labels.text("LTCM and Russia: drawdown", 0.008095) == "0.8%"
+    assert labels.text("Covid: mean return", 0.0001) == "0.010%"
+    assert labels.text("x: share", 0.25) == "25.0%" and labels.text("x: Sortino", 1.234) == "1.23"
+    assert labels.text("x: return", 0.1) == "10.0%" and labels.text("days to exit", 0.17) == "0.17"
+    assert labels.text("days to exit", math.inf) == "∞" and labels.text("odd", -math.inf) == "−∞"
+    assert labels.text("odd", math.nan) == "—"
+    rising = labels.summary([0.1, 0.1], 2.0)
+    assert rising["max drawdown"] == 0.0 and rising["a year"] == pytest.approx(0.1)
+    assert rising["total"] == pytest.approx(0.21)
+    with pytest.raises(ValueError, match="at least one return over a positive span"):
+        labels.summary([0.01], 0.0)

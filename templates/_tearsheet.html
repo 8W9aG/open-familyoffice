@@ -1,81 +1,162 @@
-{# The tearsheet of a strategy or a portfolio (#236): the backtest and the paper record, in one layout. #}
-{% macro tearsheet_part(name, part, missing) %}
-<section class="mt-8">
-  <h2 class="text-lg font-semibold">{{ name }}</h2>
-  {% if part %}
-  <p class="mt-1 text-sm text-slate-600 dark:text-slate-400">From {{ part.start[:10] }} to {{ part.end[:10] }}, net of costs.</p>
-  <dl class="mt-4 divide-y divide-slate-200 dark:divide-slate-800">
-    {% for label, value in part.numbers %}
-    <div class="flex justify-between gap-4 py-2 text-sm"><dt>{{ label }}</dt><dd class="font-mono">{{ value }}</dd></div>
-    {% endfor %}
-  </dl>
-  <figure class="mt-4 overflow-x-auto">{{ part.equity }}</figure>
-  <figure class="mt-4 overflow-x-auto">{{ part.underwater }}</figure>
-  <div class="mt-4 overflow-x-auto">
-    <table class="text-xs font-mono">
-      <caption class="text-left text-sm font-sans">Returns by month and year</caption>
-      <thead><tr><th class="px-1 text-left">Year</th>{% for m in ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"] %}<th class="px-1">{{ m }}</th>{% endfor %}<th class="px-1">Year</th></tr></thead>
-      <tbody>
-      {% for year, months, total in part.years %}
-      <tr><th class="px-1 text-left">{{ year }}</th>{% for v in months %}<td class="px-1 text-right">{% if v is none %}—{% else %}{{ "%.1f%%" | format(v * 100) }}{% endif %}</td>{% endfor %}<td class="px-1 text-right font-semibold">{{ "%.1f%%" | format(total * 100) }}</td></tr>
-      {% endfor %}
-      </tbody>
-    </table>
-  </div>
-  {% else %}
-  <p class="mt-1 text-sm text-slate-500">{{ missing }}</p>
-  {% endif %}
-</section>
+{# The tearsheet of a strategy or a portfolio (#236, #960): the verdict and its numbers first, then the evidence.
+   Import it "with context": the macros read the page's variables, which site._tearsheet and tearsheet_view.view give. #}
+{% set months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"] %}
+{% set verdict_style = {"rejected": "bg-red-100 text-red-900 dark:bg-red-950 dark:text-red-100",
+                        "candidate": "bg-amber-100 text-amber-900 dark:bg-amber-950 dark:text-amber-100",
+                        "paper trade": "bg-green-100 text-green-900 dark:bg-green-950 dark:text-green-100"} %}
+
+{# A text with a capital, and the rest as it is: "StepM" stays "StepM". #}
+{% macro cap(words) -%}{{ words[:1] | upper }}{{ words[1:] }}{%- endmacro %}
+
+{% macro pill(word) -%}
+<span class="rounded-full border border-slate-300 px-2 py-0.5 text-xs text-slate-700 dark:border-slate-700 dark:text-slate-300">{{ word }}</span>
+{%- endmacro %}
+
+{# The verdict badge: its word, its source and its date. #}
+{% macro verdict_badge() %}
+{% if badge %}
+<p class="mt-3 flex flex-wrap items-center gap-2 text-sm">
+  <span class="rounded px-2 py-0.5 font-semibold {{ verdict_style.get(badge.verdict, 'bg-slate-100 text-slate-900 dark:bg-slate-800 dark:text-slate-100') }}">{{ badge.verdict | capitalize }}</span>
+  <span class="text-slate-600 dark:text-slate-400">{{ cap(badge.source) }}, {{ badge.at }}</span>
+</p>
+{% if recorded and not recorded.current %}<p class="mt-2 text-sm font-semibold text-amber-700 dark:text-amber-400">Out of date: the strategy changed since its backtest in the repo ran, so that result may differ now.</p>{% endif %}
+{% else %}
+<p class="mt-3 text-sm text-slate-500">No evaluation yet, so no verdict.</p>
+{% endif %}
 {% endmacro %}
 
-{# A strategy's backtest in the repo, backtests/<id>.json (#874): numbers only, since the record keeps no series (#878). #}
-{% macro recorded_part(kept, record) %}
-<section class="mt-8">
-  <h3 class="text-lg font-semibold">Backtest in the repo (run on {{ kept.run[:10] }})</h3>
-  {% if not kept.current %}<p class="mt-1 text-sm font-semibold text-amber-700 dark:text-amber-400">Out of date: the strategy changed since this run, so its result may differ now.</p>{% endif %}
-  {% if record %}<p class="mt-1 text-sm text-slate-600 dark:text-slate-400">{% if record.at > kept.run %}The evaluation on the Volume is newer.{% else %}This backtest is newer than the evaluation on the Volume.{% endif %}</p>{% endif %}
-  <p class="mt-2">Verdict: <span class="font-semibold">{{ kept.record.verdict }}</span>, from {{ kept.record.start[:10] }} to {{ kept.record.end[:10] }}, {{ kept.record.periods }} periods.</p>
-  <ul class="mt-2 text-sm">
-    {% for c in kept.record.checks %}<li>{{ "Passed" if c.passed else "Failed" }}: {{ c.name }}. {{ c.reason }}</li>{% endfor %}
-  </ul>
-  <p class="mt-2 text-sm text-slate-600 dark:text-slate-400">Its trial count comes from the backtest's own scratch store, not the project's record of trials (#7, #877).</p>
-  <div class="mt-4 overflow-x-auto">
-    <table class="text-sm">
-      <caption class="text-left text-sm">The strategy, net of costs, against buy and hold of its tickers</caption>
-      <thead><tr><th class="px-2 text-left">Metric</th><th class="px-2 text-right">Strategy, net</th><th class="px-2 text-right">Buy and hold</th></tr></thead>
-      <tbody>
-      {% for label, mine, theirs in kept.table %}<tr><th class="px-2 text-left font-normal">{{ label }}</th><td class="px-2 text-right font-mono">{{ mine }}</td><td class="px-2 text-right font-mono">{{ theirs }}</td></tr>{% endfor %}
-      </tbody>
-    </table>
+{# The headline numbers, each over buy and hold's. #}
+{% macro stat_tiles() %}
+{% if failure %}<div class="mt-4 rounded border border-amber-300 p-3 text-sm dark:border-amber-700">
+  <p class="font-semibold">Automatic evaluation failed on {{ failure.at[:10] }}</p>
+  <p class="mt-1 font-mono text-xs">{{ failure.reason }}</p>
+  <p class="mt-1 text-slate-600 dark:text-slate-400">{% if failure.changed %}The strategy has changed since, so it will be tried again.{% else %}It won't be tried again until the strategy changes.{% endif %}</p>
+</div>{% endif %}
+{% if tiles %}
+<dl class="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+  {% for t in tiles %}
+  <div class="rounded-lg border border-slate-200 p-3 dark:border-slate-800">
+    <dt class="text-xs text-slate-600 dark:text-slate-400">{{ t.label }}</dt>
+    <dd class="mt-1 text-xl font-semibold tabular-nums">{{ t.value }}</dd>
+    <dd class="mt-0.5 text-xs text-slate-600 dark:text-slate-400 tabular-nums">{{ t.note }}</dd>
   </div>
-  <dl class="mt-4 divide-y divide-slate-200 dark:divide-slate-800">
-    {% for name, value in kept.metrics %}
-    <div class="flex justify-between gap-4 py-2 text-sm"><dt>{{ name }}</dt><dd class="font-mono">{{ value }}</dd></div>
-    {% endfor %}
-  </dl>
-</section>
+  {% endfor %}
+</dl>
+<p class="mt-2 text-xs text-slate-600 dark:text-slate-400">Net of costs, from the {{ badge.source }}. Buy and hold is the benchmark: the strategy's tickers, bought in equal shares and held.</p>
+{% endif %}
 {% endmacro %}
 
-{% macro tearsheet(record, backtest, paper, read_at=none, recorded=none, failure=none) %}
+{# One part's charts: the growth of 1 against buy and hold, then the fall from each peak. #}
+{% macro charts(part) %}
+<figure class="mt-4 overflow-x-auto">{{ part.equity }}</figure>
+<figure class="mt-4 overflow-x-auto">{{ part.underwater }}</figure>
+{% endmacro %}
+
+{# Each year's months, filled by the size and the sign of the return. #}
+{% macro heat_table(rows, caption) %}
+<div class="mt-4 overflow-x-auto">
+  <table class="text-xs tabular-nums">
+    <caption class="text-left text-sm text-slate-600 dark:text-slate-400">{{ caption }}</caption>
+    <thead><tr><th scope="col" class="sticky left-0 bg-white px-2 py-1 text-left dark:bg-slate-950">Year</th>{% for m in months %}<th scope="col" class="px-2 py-1 text-right font-medium">{{ m }}</th>{% endfor %}<th scope="col" class="px-2 py-1 text-right">Year</th></tr></thead>
+    <tbody>
+    {% for year, cells, total in rows %}
+    <tr><th scope="row" class="sticky left-0 bg-white px-2 py-1 text-left font-medium dark:bg-slate-950">{{ year }}</th>{% for c in cells %}<td class="px-2 py-1 text-right {{ c.style }}">{{ c.text }}</td>{% endfor %}<td class="px-2 py-1 text-right font-semibold {{ total.style }}">{{ total.text }}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  <p class="mt-2 text-xs text-slate-600 dark:text-slate-400">Each month's return, net of costs. Blue is a rise and red a fall, darker for a larger move: from 0.5%, 2% and 5%. Grey is a move under 0.5%, and "·" a month with no return at all.</p>
+</div>
+{% endmacro %}
+
+{# The two records side by side, when a strategy has both. #}
+{% macro comparison() %}
+{% if rows %}
 <section class="mt-10">
-  <h2 class="text-xl font-semibold">Tearsheet</h2>
-  {% if failure %}<div class="mt-4 rounded border border-amber-300 p-3 text-sm dark:border-amber-700">
-    <p class="font-semibold">Automatic evaluation failed on {{ failure.at[:10] }}</p>
-    <p class="mt-1 font-mono text-xs">{{ failure.reason }}</p>
-    <p class="mt-1 text-slate-600 dark:text-slate-400">{% if failure.changed %}The strategy has changed since, so it will be tried again.{% else %}It won't be tried again until the strategy changes.{% endif %}</p>
-  </div>{% endif %}
-  {% if recorded %}{{ recorded_part(recorded, record) }}{% endif %}
-  {% if read_at %}<p class="mt-1 text-sm text-slate-600 dark:text-slate-400">Its evaluation and paper record were read from the store on {{ read_at }}.</p>{% endif %}
-  {% if record %}
-  {% if recorded %}<h3 class="mt-8 text-lg font-semibold">Evaluation on the Volume (run on {{ record.at[:10] }})</h3>{% endif %}
-  <p class="mt-2">Verdict: <span class="font-semibold">{{ record.verdict }}</span>, on {{ record.at[:10] }}, over {{ record.trials }} trial(s).</p>
-  <ul class="mt-2 text-sm">
-    {% for c in record.checks %}<li>{{ "Passed" if c.passed else "Failed" }}: {{ c.name }}. {{ c.reason }}</li>{% endfor %}
-  </ul>
-  {% elif not recorded %}
-  <p class="mt-2 text-sm text-slate-500">No evaluation yet, so no verdict.</p>
-  {% endif %}
-  {{ tearsheet_part("Backtest", backtest, "No backtest with its returns yet.") }}
-  {{ tearsheet_part("Paper trading", paper, "No paper record yet: it needs at least four actions of the hourly tick.") }}
+  <h2 class="text-lg font-semibold">The two records</h2>
+  <p class="mt-1 max-w-prose text-sm text-slate-600 dark:text-slate-400">The verdict above is the evaluation on the Volume's: it runs on the project's data, and counts the project's trials. The backtest in the repo runs on a local pull, and counts the trials of its own run (#877).{% if rows | selectattr("differs") | list | length > 2 %} Rows marked ≠ differ.{% endif %}</p>
+  <div class="mt-3 overflow-x-auto rounded-lg border border-slate-200 dark:border-slate-800">
+    <table class="w-full text-left text-sm">
+      <thead class="bg-slate-50 text-xs uppercase tracking-wide text-slate-600 dark:bg-slate-900 dark:text-slate-400"><tr><th scope="col" class="px-3 py-2"></th><th scope="col" class="px-3 py-2">Backtest in the repo</th><th scope="col" class="px-3 py-2">Evaluation on the Volume</th><th scope="col" class="px-3 py-2"><span class="sr-only">Differs</span></th></tr></thead>
+      <tbody class="divide-y divide-slate-200 dark:divide-slate-800">
+        {% for r in rows %}
+        <tr{% if r.differs %} class="font-semibold"{% endif %}><th scope="row" class="px-3 py-2 font-normal text-slate-600 dark:text-slate-400">{{ r.label }}</th><td class="px-3 py-2 tabular-nums">{{ r.repo }}</td><td class="px-3 py-2 tabular-nums">{{ r.volume }}</td><td class="px-3 py-2">{% if r.differs %}≠ <span class="sr-only">differs</span>{% endif %}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
 </section>
+{% endif %}
+{% endmacro %}
+
+{# One group of checks, as a table. #}
+{% macro check_table(found, warning) %}
+<div class="mt-3 overflow-x-auto rounded-lg border border-slate-200 dark:border-slate-800">
+  <table class="w-full text-left text-sm">
+    <tbody class="divide-y divide-slate-200 dark:divide-slate-800">
+    {% for c in found %}
+    <tr>
+      <td class="whitespace-nowrap px-3 py-2 align-top">{% if warning %}{% if c.passed %}<span aria-hidden="true">✓</span> Clear{% else %}<span aria-hidden="true">⚠</span> Warning{% endif %}{% elif c.passed %}<span aria-hidden="true">✓</span> Passed{% else %}<span aria-hidden="true">✗</span> Failed{% endif %}</td>
+      <th scope="row" class="px-3 py-2 align-top font-medium">{{ cap(c.name) }}</th>
+      <td class="px-3 py-2 align-top text-slate-600 dark:text-slate-400">{% if c.long %}<details><summary class="cursor-pointer">{{ c.short }}</summary><p class="mt-1">{{ c.reason }}</p></details>{% else %}{{ c.reason }}{% endif %}{% if c.issue %} <span class="text-slate-500">({{ c.issue }})</span>{% endif %}</td>
+    </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endmacro %}
+
+{# The evidence: the charts, the two records, the checks, the metrics, the months and the paper record. #}
+{% macro evidence() %}
+{% if backtest %}
+<section class="mt-10">
+  <h2 class="text-lg font-semibold">The backtest</h2>
+  <p class="mt-1 text-sm text-slate-600 dark:text-slate-400">From {{ backtest.start[:10] }} to {{ backtest.end[:10] }}, net of costs.</p>
+  {{ charts(backtest) }}
+</section>
+{% elif recorded %}
+<p class="mt-8 text-sm text-slate-600 dark:text-slate-400">The backtest in the repo keeps its numbers but not its returns, so it has no charts (#878).</p>
+{% else %}
+<p class="mt-8 text-sm text-slate-500">No backtest with its returns yet.</p>
+{% endif %}
+{{ comparison() }}
+{% if verdict_checks or warnings %}
+<section class="mt-10">
+  <h2 class="text-lg font-semibold">Checks</h2>
+  <p class="mt-1 text-sm text-slate-600 dark:text-slate-400">Of the {{ badge.source }}.</p>
+  {% if verdict_checks %}<h3 class="mt-4 font-semibold">The verdict's checks</h3>{{ check_table(verdict_checks, false) }}{% endif %}
+  {% if warnings %}<h3 class="mt-6 font-semibold">Warnings</h3><p class="mt-1 text-sm text-slate-600 dark:text-slate-400">These don't change the verdict.</p>{{ check_table(warnings, true) }}{% endif %}
+</section>
+{% endif %}
+{% if metrics %}
+<section class="mt-10">
+  <h2 class="text-lg font-semibold">Metrics</h2>
+  <dl class="mt-3 grid gap-x-8 sm:grid-cols-2">
+    {% for name, value in metrics %}
+    <div class="flex justify-between gap-4 border-b border-slate-200 py-2 text-sm dark:border-slate-800"><dt class="text-slate-600 dark:text-slate-400">{{ name }}</dt><dd class="tabular-nums">{{ value }}</dd></div>
+    {% endfor %}
+  </dl>
+</section>
+{% endif %}
+{% if backtest_heat %}
+<section class="mt-10">
+  <h2 class="text-lg font-semibold">Returns by month</h2>
+  {{ heat_table(backtest_heat, "The backtest's returns, by month and year") }}
+</section>
+{% endif %}
+<section class="mt-10">
+  <h2 class="text-lg font-semibold">Paper trading</h2>
+  {% if paper %}
+  <p class="mt-1 text-sm text-slate-600 dark:text-slate-400">From {{ paper.start[:10] }} to {{ paper.end[:10] }}, net of costs, with no real money.</p>
+  <dl class="mt-3 grid gap-x-8 sm:grid-cols-2">
+    {% for name, value in paper.numbers %}
+    <div class="flex justify-between gap-4 border-b border-slate-200 py-2 text-sm dark:border-slate-800"><dt class="text-slate-600 dark:text-slate-400">{{ name }}</dt><dd class="tabular-nums">{{ value }}</dd></div>
+    {% endfor %}
+  </dl>
+  {{ charts(paper) }}
+  {{ heat_table(paper_heat, "The paper record's returns, by month and year") }}
+  {% else %}
+  <p class="mt-1 text-sm text-slate-500">No paper record yet: it needs at least four actions of the hourly tick.</p>
+  {% endif %}
+</section>
+{% if read_at %}<p class="mt-8 text-xs text-slate-500">The evaluation and the paper record were read from the store on {{ read_at }}.</p>{% endif %}
 {% endmacro %}

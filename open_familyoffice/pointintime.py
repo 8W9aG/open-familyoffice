@@ -17,6 +17,7 @@ from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
+from open_familyoffice import evaluation
 from open_familyoffice.evaluation import Check
 
 if TYPE_CHECKING:
@@ -26,7 +27,7 @@ if TYPE_CHECKING:
 # in its last bits when it is recomputed. A feature that looks ahead differs by far more.
 REL_TOL = 1e-9
 CUTS = 4  # the cuts of a check, evenly spaced over the series
-WARNING = "a warning that doesn't change the verdict (#370)"
+WARNING = f"{evaluation.WARNING} (#370)"
 
 
 @dataclass(frozen=True)

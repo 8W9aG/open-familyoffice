@@ -1,0 +1,284 @@
+"""Incremental interpreter caching, vectorized forecast/window paths and shared feeds (#1036)."""
+
+from datetime import datetime, timedelta
+
+import numpy as np
+import pytest
+
+from open_familyoffice import bartime, feed, interpreter, portfolio_weights, portfolios
+from open_familyoffice.actions import basis
+from open_familyoffice.store import Bar
+from open_familyoffice.units import Source
+from tests.test_feed import T0, _series
+from tests.test_portfolios import _world
+from tests.test_spec import FIT, PRICE, P, read, sized
+
+
+def test_extend_track_appends_in_place_and_resets_on_replace_or_mutation():
+    calls: list[int] = []
+
+    def extract(bs):
+        calls.append(len(bs))
+        return [float(b.values["Close"]) for b in bs]
+
+    history: dict[tuple[str, ...], interpreter._Track] = {}
+    b0 = Bar("2024-01-01T00:00:00+00:00", {"Close": 10.0})
+    b1 = Bar("2024-01-02T00:00:00+00:00", {"Close": 11.0})
+    b2 = Bar("2024-01-03T00:00:00+00:00", {"Close": 12.0})
+    bars: list[Bar] = []
+    # Start empty (seen == 0), then append in place without rescanning the prefix.
+    assert interpreter._extend_track(history, ("k",), bars, extract) == []
+    bars.append(b0)
+    assert interpreter._extend_track(history, ("k",), bars, extract) == [10.0]
+    bars.extend([b1, b2])
+    assert interpreter._extend_track(history, ("k",), bars, extract) == [10.0, 11.0, 12.0]
+    # Re-reading at unchanged length does zero extraction work.
+    assert interpreter._extend_track(history, ("k",), bars, extract) == [10.0, 11.0, 12.0]
+    assert calls == [0, 1, 2]
+    # Replacing the list (as Basis does on a split/revision) triggers a full extract.
+    assert interpreter._extend_track(history, ("k",), [b0, b1], extract) == [10.0, 11.0]
+    assert calls == [0, 1, 2, 2]
+    # Starting non-empty caches bars[0] as first so an in-place append only extracts the new tail.
+    calls3: list[int] = []
+    bars3 = [b0, b1]
+    assert interpreter._extend_track(
+        history, ("k3",), bars3, lambda bs: calls3.append(len(bs)) or [1.0] * len(bs)
+    ) == [1.0, 1.0]
+    bars3.append(b2)
+    assert interpreter._extend_track(
+        history, ("k3",), bars3, lambda bs: calls3.append(len(bs)) or [1.0] * len(bs)
+    ) == [1.0, 1.0, 1.0]
+    assert calls3 == [2, 1]
+    # Mutating the tail object in place forces a full extract rather than trusting the prefix.
+    bars2 = [b0, b1]
+    interpreter._extend_track(history, ("k2",), bars2, extract)
+    bars2[1] = Bar("2024-01-02T00:00:00+00:00", {"Close": 99.0})
+    assert interpreter._extend_track(history, ("k2",), bars2, extract) == [10.0, 99.0]
+    # Mutating the head object in place also forces a full extract.
+    bars2[0] = Bar("2024-01-01T00:00:00+00:00", {"Close": 5.0})
+    assert interpreter._extend_track(history, ("k2",), bars2, extract) == [5.0, 99.0]
+    # Shrinking the list in place also resets cleanly.
+    bars2.pop()
+    assert interpreter._extend_track(history, ("k2",), bars2, extract) == [5.0]
+
+
+def test_interpret_reuses_incremental_history_across_forward_bars():
+    bars = [Bar((T0 + timedelta(days=i)).isoformat(), {"Close": 100.0 + i}) for i in range(10)]
+    view: list[Bar] = []
+
+    class Growing:
+        series = {}  # noqa: RUF012
+
+        def ticker(self, _ticker):
+            return view
+
+    rule = {
+        "score": {"return": {"of": {"price": {"days": "weekdays"}}, "window": "two"}},
+        "sizing": {"weights": "equal", "side": "long", "target_volatility": "vol", "window": "two"},
+    }
+    targets = interpreter.interpret(rule, ("AAA",), {"two": 2, "vol": 0.5})
+    g = Growing()
+    out = []
+    for b in bars:
+        view.append(b)
+        out.append(targets(g, datetime.fromisoformat(b.time)))
+    # Stepping bar by bar matches fresh uncached evaluation at the final bar.
+    fresh = interpreter.interpret(rule, ("AAA",), {"two": 2, "vol": 0.5})
+    assert out[-1] == pytest.approx(fresh(g, datetime.fromisoformat(bars[-1].time)))
+    # Cross-sectional rank inside interpret() requires ctx.tickers to be wired through.
+    rank_rule = {
+        "score": {"rank": {"of": PRICE}},
+        "sizing": {"weights": "score", "side": "long"},
+    }
+    rank_t = interpreter.interpret(rank_rule, ("A", "B"), {})
+    from tests.test_spec import Fake
+
+    assert rank_t(Fake({"A": [1.0, 2.0], "B": [1.0, 5.0]}), T0) == pytest.approx(
+        {"A": 1 / 3, "B": 2 / 3}
+    )
+
+
+def test_sample_series_handles_return_zero_difference_and_compound_fallback(monkeypatch):
+    prices = [100.0, 102.0, 105.0, 103.0, 108.0, 110.0, 112.0, 115.0, 118.0, 120.0, 122.0, 125.0]
+    x1 = [float(i + 1) for i in range(12)]
+    x2 = [float((i % 4) + 1) for i in range(12)]
+    fred = {Source("fred", "X1"): x1, Source("fred", "X2"): x2}
+    # Difference predictor exercises _sample_series("difference"); ratio exercises the fallback.
+    diff_x = {
+        "difference": {
+            "a": {"series": {"dataset": "fred", "symbol": "X1"}},
+            "b": {"series": {"dataset": "fred", "symbol": "X2"}},
+        }
+    }
+    from tests.test_spec import Fake
+
+    ctx = interpreter.Context(Fake({"A": prices}, fred), ("A",), FIT, ticker="A")
+    real_value = interpreter.value
+    value_calls: list[int] = []
+    monkeypatch.setattr(
+        interpreter, "value", lambda *a, **kw: value_calls.append(1) or real_value(*a, **kw)
+    )
+    diff_vals = interpreter._sample_series(diff_x, ctx, [0, 1, 2])
+    assert value_calls == [] and diff_vals == pytest.approx([12.0 - 4.0, 11.0 - 3.0, 10.0 - 2.0])
+    monkeypatch.setattr(interpreter, "value", real_value)
+    ratio_x = {
+        "ratio": {
+            "a": {"series": {"dataset": "fred", "symbol": "X1"}},
+            "b": {"series": {"dataset": "fred", "symbol": "X2"}},
+        }
+    }
+    node = {
+        "forecast": {
+            "y": {"return": {"of": PRICE, "window": "ahead"}},
+            "x": [diff_x, ratio_x],
+            "window": "win",
+            "ahead": "ahead",
+            "step": "step",
+        }
+    }
+    val = read(node, {"A": prices}, series=fred, parameters=FIT)
+    assert np.isfinite(val)
+    # Zero denominator inside return raises Short cleanly.
+    bad_prices = [*prices[:6], 0.0, *prices[7:]]
+    with pytest.raises(interpreter.Short):
+        read(node, {"A": bad_prices}, series=fred, parameters=FIT)
+    # Zero close inside _volatility raises Short and leaves book empty.
+    params = {**P, "low": 0.01, "days": 3}
+    assert (
+        sized(
+            {"A": 1.0},
+            {"A": [10.0, 0.0, 10.0, 11.0, 12.0]},
+            params,
+            target_volatility="low",
+            window="days",
+        )
+        == {}
+    )
+    # zscore works for window == 2 (not only >= 3).
+    assert read({"zscore": {"of": PRICE, "window": "two"}}, {"A": [10.0, 12.0]}) == pytest.approx(
+        1.0 / np.sqrt(2.0)
+    )
+
+
+def test_context_values_keys_separate_modes_and_persist_in_history():
+    # Two inputs on the same bar list (weekdays vs all, and two series fields) must not collide.
+    bars = [
+        Bar("2024-01-05T00:00:00+00:00", {"Close": 10.0, "a": 1.0, "b": 2.0}),  # Friday
+        Bar("2024-01-06T00:00:00+00:00", {"Close": 20.0, "a": 3.0, "b": 4.0}),  # Saturday
+    ]
+    src = Source("fred", "X")
+
+    class FeedStub:
+        series = {src: bars}  # noqa: RUF012
+
+        def ticker(self, _t):
+            return bars
+
+    history: dict[tuple[str, ...], interpreter._Track] = {}
+    ctx = interpreter.Context(FeedStub(), ("A",), {}, ticker="A", history=history)
+    assert ctx.values("price", {}) == [10.0, 20.0]
+    assert ctx.values("price", {"days": "weekdays"}) == [10.0]
+    assert ctx.values("series", {"dataset": "fred", "symbol": "X", "field": "a"}) == [1.0, 3.0]
+    assert ctx.values("series", {"dataset": "fred", "symbol": "X", "field": "b"}) == [2.0, 4.0]
+    assert len(history) == 4
+    # A second read with a new bar appended updates each history track independently.
+    bars.append(Bar("2024-01-08T00:00:00+00:00", {"Close": 30.0, "a": 5.0, "b": 6.0}))
+    ctx2 = interpreter.Context(FeedStub(), ("A",), {}, ticker="A", history=history)
+    assert ctx2.values("price", {"days": "weekdays"}) == [10.0, 30.0]
+    assert ctx2.values("series", {"dataset": "fred", "symbol": "X", "field": "b"}) == [
+        2.0,
+        4.0,
+        6.0,
+    ]
+    assert len(history) == 4
+
+
+def test_per_year_stamps_and_same_timestamp_feed_fast_paths():
+    stamps = [(T0 + timedelta(days=i)).timestamp() for i in range(5)]
+    assert bartime.per_year_stamps(stamps) == 252
+    lines = _series(5)
+    b = feed.Basis(lines, None)
+    t = T0 + timedelta(days=20)
+    first = b.at(t)
+    second = b.at(t)
+    assert first is second and first == basis(lines, t, None)
+    s_lines = [
+        {
+            "time": (T0 + timedelta(days=i)).isoformat(),
+            "values": {"event": 1.0},
+            "seen_at": T0.isoformat(),
+        }
+        for i in range(5)
+    ]
+    sched = feed.Scheduled(s_lines, None)
+    s1 = sched.at(t)
+    s2 = sched.at(t)
+    assert s1 is s2 and len(s1) == 5
+
+
+def test_combined_shares_one_incremental_feed_across_holdings(monkeypatch):
+    reg, p, records = _world(second=("AAA",))
+    built: list[int] = []
+    real_basis = feed.Basis
+    monkeypatch.setattr(feed, "Basis", lambda r, d: built.append(1) or real_basis(r, d))
+    targets = {
+        "a": lambda d, _n: {"AAA": 1.0 if d.ticker("AAA") else 0.0},
+        "b": lambda d, _n: {"AAA": 0.5 if d.ticker("AAA") else 0.0},
+    }
+    pol = portfolios.combined(reg, p, records, targets)
+    t = datetime.fromisoformat(records[Source("prices", "AAA")][-1]["seen_at"])
+    out = pol(t, {})
+    assert out["AAA"] == pytest.approx(0.6 * 1.0 + 0.4 * 0.5)
+    # Both holdings read AAA, yet only one Basis index was built across the shared feed.
+    assert len(built) == 1
+    # Windowed portfolio requests exactly window + 1 trailing closes from _tail_closes.
+    needs: list[int] = []
+    real_tail = portfolios._tail_closes
+    monkeypatch.setattr(
+        portfolios, "_tail_closes", lambda bs, n: needs.append(n) or real_tail(bs, n)
+    )
+    from dataclasses import replace as dc_replace
+
+    pw = dc_replace(
+        p,
+        holdings=tuple(dc_replace(h, weight=None) for h in p.holdings),
+        weighting="hrp",
+        window=10,
+    )
+    portfolios.combined(reg, pw, records, targets)(t, {})
+    assert needs == [11]
+    # Missing records for a windowed portfolio default to () rather than None.
+    const = {"a": lambda _d, _n: {"AAA": 1.0}, "b": lambda _d, _n: {"AAA": 0.5}}
+    assert portfolios.combined(reg, pw, {}, const)(t, {}) == {"AAA": pytest.approx(0.75)}
+    # Custom feed must not allocate a scheduled incremental feed.
+    sched_built: list[int] = []
+    real_sched = portfolios.incremental_scheduled
+    monkeypatch.setattr(
+        portfolios, "incremental_scheduled", lambda: sched_built.append(1) or real_sched()
+    )
+    portfolios.combined(reg, p, records, targets, feed=lambda r, at, d: [])(t, {})
+    assert sched_built == []
+
+
+def test_book_series_handles_missing_short_and_zero_closes():
+    assert portfolio_weights._book_series({"AAA": 1.0}, {}, window=3) is None
+    assert (
+        portfolio_weights._book_series({"AAA": 1.0}, {"AAA": [10.0, 11.0, 12.0]}, window=3) is None
+    )
+    assert (
+        portfolio_weights._book_series({"AAA": 1.0}, {"AAA": [10.0, 0.0, 11.0, 12.0]}, window=3)
+        is None
+    )
+    assert (
+        portfolio_weights._book_series({"AAA": 1.0}, {"AAA": [10.0, 11.0, 0.0, 12.0]}, window=3)
+        is None
+    )
+    arr = portfolio_weights._book_series({"AAA": 0.5}, {"AAA": [10.0, 11.0, 12.1]}, window=2)
+    assert arr is not None and arr == pytest.approx([0.05, 0.05])
+    active, empty = portfolio_weights.book_returns({"a": {}}, {}, window=3)
+    assert active == [] and empty.shape == (3, 0)
+    # An empty (cash) book before a live book is skipped, not treated as a loop stop.
+    live_ids, live_mat = portfolio_weights.book_returns(
+        {"cash": {}, "live": {"AAA": 1.0}}, {"AAA": [10.0, 11.0, 11.5]}, window=2
+    )
+    assert live_ids == ["live"] and live_mat.shape == (2, 1)

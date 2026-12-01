@@ -168,3 +168,4 @@ _.schema  # unused function (open_familyoffice/expr.py): builds registry/strateg
 # Point-in-time futures continuation and contract-level market wiring, ready for a paid feed (#898).
 _.continuous  # unused function (open_familyoffice/futures.py)
 _.with_series  # unused function (open_familyoffice/futures.py)
+_.differs  # unused property (open_familyoffice/tearsheet_view.py): templates/_tearsheet.html reads it (#960)

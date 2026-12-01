@@ -11,13 +11,13 @@ import math
 from datetime import datetime
 from typing import TYPE_CHECKING
 
-from open_familyoffice.evaluation import Check
+from open_familyoffice.evaluation import WARNING, Check
 from open_familyoffice.stress import PARTICIPATION
 
 if TYPE_CHECKING:  # the harness imports this module, so its types come in only for checks
     from open_familyoffice.harness import Market
 
-LIMIT_WARNING = "a warning that doesn't change the verdict (#439)"
+LIMIT_WARNING = f"{WARNING} (#439)"
 
 
 def capped(m: Market, ticker: str, at: datetime, quantity: float) -> tuple[float, float | None]:

@@ -25,8 +25,6 @@ Usage::
 from __future__ import annotations
 
 import argparse
-import math
-import statistics
 from collections.abc import Mapping, Sequence
 from datetime import UTC, datetime
 from pathlib import Path
@@ -44,46 +42,12 @@ from open_familyoffice.backtests import (
     fingerprint,
     rows,
 )
+from open_familyoffice.labels import label, summary, text
 
 ROOT = Path(__file__).parents[1]
 # A year, in days, for the span of a backtest.
 YEAR = 365.25
 __all__ = ["BACKTESTS", "KEPT", "context_fingerprint", "fingerprint", "record", "summary", "table"]
-
-
-def summary(returns: Sequence[float], years: float) -> dict[str, float]:
-    """The metrics of one series of period returns.
-
-    Args:
-        returns: Each period's return, as a fraction.
-        years: The span of the series, in years.
-
-    Returns:
-        ``total`` and ``a year`` (compounded returns), ``volatility`` and ``sharpe``
-        (annualised by the periods a year), and ``max drawdown`` (the worst fall from a
-        peak). Each is a fraction, and the Sharpe ratio is NaN for a series with no
-        variance.
-
-    Raises:
-        ValueError: The series is empty, or the span isn't above zero.
-    """
-    if not returns or years <= 0:
-        raise ValueError("a backtest needs at least one return over a positive span")
-    equity, peak, drawdown = 1.0, 1.0, 0.0
-    for r in returns:
-        equity *= 1 + r
-        peak = max(peak, equity)
-        drawdown = min(drawdown, equity / peak - 1)
-    per_year = len(returns) / years
-    sd = statistics.pstdev(returns)
-    mean = statistics.fmean(returns)
-    return {
-        "total": equity - 1,
-        "a year": equity ** (1 / years) - 1,
-        "volatility": sd * math.sqrt(per_year),
-        "sharpe": mean / sd * math.sqrt(per_year) if sd else math.nan,
-        "max drawdown": drawdown,
-    }
 
 
 def table(series: Sequence[Sequence[str | float]]) -> str:
@@ -95,7 +59,7 @@ def table(series: Sequence[Sequence[str | float]]) -> str:
             strategy's tickers, in equal shares.
 
     Returns:
-        The table, with one row for each summary metric (``backtests.SUMMARY``).
+        The table, with one row for each summary metric (``labels.SUMMARY``).
     """
     start = datetime.fromisoformat(str(series[0][0]))
     end = datetime.fromisoformat(str(series[-1][0]))
@@ -210,7 +174,7 @@ def main() -> None:  # pragma: no cover (it pulls from the network and runs the 
 
     kept = record(unit, done, datetime.now(UTC), units.load())
     for name, value in kept["metrics"].items():
-        print(f"{name}: {value:.4g}")
+        print(f"{label(name)}: {text(name, value)}")
     BACKTESTS.mkdir(exist_ok=True)
     path = BACKTESTS / f"{args.strategy}.json"
     path.write_text(dumps(kept))

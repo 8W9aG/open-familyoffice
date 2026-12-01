@@ -15,90 +15,40 @@ from __future__ import annotations
 import math
 import statistics
 from collections.abc import Callable, Mapping, Sequence
-from dataclasses import dataclass, field, replace
+from dataclasses import replace
 from datetime import datetime
 from typing import Any
 
 import numpy as np
 
-from open_familyoffice.bartime import event_stamps, hours, in_window, per_year, weekend
+from open_familyoffice.bartime import per_year, per_year_stamps
 from open_familyoffice.feed import Readings as Feed
+from open_familyoffice.interpreter_context import (
+    CLOSE,
+    INPUTS,
+    VALUE,
+    Context,
+    Node,
+    Short,
+    _extend_track,
+    _Track,
+    event_window,
+)
 from open_familyoffice.spec import EVENT_WINDOWS, PAIRS, WINDOWED, Parameters
 
-Node = Mapping[str, Any]
-CLOSE, VALUE = "Close", "value"  # the fields that price and series read by default
-INPUTS = ("price", "series", "clock", "filed", "insider", "earnings", "member", "since")
-
-
-class Short(Exception):  # noqa: N818 (not an error: a value can't be read yet)
-    """A node has no value at this time: too few bars, or a division by zero."""
-
-
-@dataclass
-class Context:
-    """One reading of a rule: the data, the ticker, the parameters and the series read."""
-
-    data: Feed
-    tickers: Sequence[str]
-    parameters: Parameters
-    ticker: str = ""
-    now: datetime | None = None
-    cache: dict[tuple[str, ...], list[float]] = field(default_factory=dict)
-    stamps: dict[tuple[str, ...], list[float]] = field(default_factory=dict)
-
-    def number(self, name: str) -> float:
-        """A parameter's value.
-
-        Args:
-            name: Its name.
-
-        Returns:
-            Its value, as a float.
-        """
-        return float(self.parameters[name])
-
-    def values(self, op: str, args: Mapping[str, Any]) -> list[float]:
-        """An input's values, oldest first.
-
-        Args:
-            op: "price", "series", "clock", "filed", "insider", "member" or "since".
-            args: The input's fields.
-
-        Returns:
-            The values of the bars that have the field. A clock reads the ticker's bars that
-            have a close, as ``price`` does with every day, so the two line up bar for bar.
-            ``price`` with ``days: weekdays`` leaves out the weekend's bars.
-        """
-        if op in ("filed", "insider", "earnings", "member", "since"):  # ticker's own extra series
-            fields = {"filed": ("field", VALUE), "insider": ("field", VALUE),
-                      "earnings": ("field", VALUE), "member": ("index", "member"),
-                      "since": ("event", "days")}  # fmt: skip
-            name, field = fields[op]
-            key: tuple[str, ...] = (self.ticker, op, args[name])
-            if key not in self.cache:
-                read = getattr(self.data, op)
-                bars = read(self.ticker, args[name])
-                self.cache[key] = [float(b.values[field]) for b in bars if field in b.values]
-            return self.cache[key]
-        if op == "clock":
-            key = (self.ticker, CLOSE, args["zone"])
-        elif op == "price":
-            key = (self.ticker, CLOSE, str((args or {}).get("days") == "weekdays"))
-        else:
-            key = (args["dataset"], args["symbol"], args.get("field", VALUE))
-        if key not in self.cache:
-            bars = self.data.ticker(self.ticker) if op != "series" else next(
-                (self.data.series[s] for s in self.data.series
-                 if (s.dataset, s.symbol) == key[:2]), [])  # fmt: skip
-            if op == "clock":
-                self.cache[key] = [hours(b.time, args["zone"]) for b in bars if CLOSE in b.values]
-            elif op == "price":
-                weekdays = key[-1] == "True"
-                self.cache[key] = [float(b.values[CLOSE]) for b in bars if CLOSE in b.values
-                                   and not (weekdays and weekend(b.time))]  # fmt: skip
-            else:
-                self.cache[key] = [float(b.values[key[-1]]) for b in bars if key[-1] in b.values]
-        return self.cache[key]
+__all__ = [
+    "CLOSE",
+    "INPUTS",
+    "VALUE",
+    "Context",
+    "Node",
+    "Short",
+    "interpret",
+    "per_year",
+    "size",
+    "value",
+]
+_ = (_extend_track, _Track)  # re-exported for tests
 
 
 def value(n: Node, ctx: Context, back: int = 0) -> float:
@@ -132,7 +82,7 @@ def value(n: Node, ctx: Context, back: int = 0) -> float:
     if op in PAIRS:
         return _pair(op, args["a"], args["b"], ctx, back)
     if op in EVENT_WINDOWS:
-        return _event_window(op, args, ctx, back)
+        return event_window(op, args, ctx, back)
     if op == "forecast":
         return _forecast(args, ctx, back)
     # A condition is 1.0 or 0.0, so and, or and not read any nonzero value as true.
@@ -144,35 +94,42 @@ def value(n: Node, ctx: Context, back: int = 0) -> float:
     return _cross_section(op, args["of"], ctx, back)
 
 
-def _event_window(op: str, args: Mapping[str, Any], ctx: Context, back: int) -> float:
-    """Whether an event falls within ``hours`` before or after the reference time (#644).
+def _sample_series(node: Node, ctx: Context, offsets: Sequence[int]) -> np.ndarray:
+    """Evaluate ``node`` across ascending ``offsets`` without repeated input lookups (#1036).
 
     Args:
-        op: ``before`` or ``after``.
-        args: The operator's fields.
+        node: Expression node.
         ctx: The reading.
-        back: The offset in price bars of ``ctx.ticker`` when nonzero.
+        offsets: Non-empty ascending sequence of non-negative bar offsets.
 
     Returns:
-        1.0 when an event falls in the window, else 0.0.
+        1-D float array matching ``[value(node, ctx, o) for o in offsets]``.
 
     Raises:
-        Short: No reference time can be read at ``back``.
+        Short: Any offset lacks data or divides by zero.
     """
-    if back == 0 and ctx.now is not None:
-        ref = ctx.now
-    else:
-        priced = [b for b in ctx.data.ticker(ctx.ticker) if CLOSE in b.values]
-        if back >= len(priced):
+    [(op, args)] = node.items()
+    args = args or {}
+    # Vectorize common forecast target/predictor shapes (inputs, return, difference).
+    if op in INPUTS:
+        xs = ctx.values(op, args)
+        n = len(xs)
+        if offsets[-1] >= n:
             raise Short
-        ref = datetime.fromisoformat(priced[-1 - back].time)
-    key = (args["dataset"], args["symbol"], args.get("field") or "")
-    if key not in ctx.stamps:
-        bars = next(
-            (ctx.data.series[s] for s in ctx.data.series if (s.dataset, s.symbol) == key[:2]), []
+        return np.array([xs[n - 1 - o] for o in offsets], dtype=float)
+    if op == "return":
+        w = int(ctx.number(args["window"]))
+        den = _sample_series(args["of"], ctx, [o + w for o in offsets])
+        if bool(np.any(den == 0.0)):
+            raise Short
+        out: np.ndarray = _sample_series(args["of"], ctx, offsets) / den - 1.0
+        return out
+    if op == "difference":
+        diff: np.ndarray = _sample_series(args["a"], ctx, offsets) - _sample_series(
+            args["b"], ctx, offsets
         )
-        ctx.stamps[key] = event_stamps(bars, args.get("field"))
-    return float(in_window(ctx.stamps[key], ref, ctx.number(args["hours"]), after=op == "after"))
+        return diff
+    return np.array([value(node, ctx, o) for o in offsets], dtype=float)
 
 
 def _forecast(args: Mapping[str, Any], ctx: Context, back: int) -> float:
@@ -194,12 +151,39 @@ def _forecast(args: Mapping[str, Any], ctx: Context, back: int) -> float:
         Short: A sample or an input has no value yet.
     """
     window, ahead, step = (int(ctx.number(args[k])) for k in ("window", "ahead", "step"))
-    rows, ys = [], []
-    for k in range(window):
-        ys.append(value(args["y"], ctx, back + k * step))
-        rows.append([1.0, *(value(x, ctx, back + k * step + ahead) for x in args["x"])])
-    beta = np.linalg.lstsq(np.array(rows), np.array(ys), rcond=None)[0]
+    y_offs = [back + k * step for k in range(window)]
+    x_offs = [o + ahead for o in y_offs]
+    ys = _sample_series(args["y"], ctx, y_offs)
+    cols = [np.ones(window), *(_sample_series(x, ctx, x_offs) for x in args["x"])]
+    beta = np.linalg.lstsq(np.column_stack(cols), ys, rcond=None)[0]
     return float(beta @ np.array([1.0, *(value(x, ctx, back) for x in args["x"])]))
+
+
+def _window_slice(child: Node, count: int, ctx: Context, back: int) -> list[float]:
+    """Read ``count`` consecutive values of ``child`` ending at ``back``, oldest first (#1036).
+
+    Args:
+        child: The child node.
+        count: Number of consecutive values needed.
+        ctx: The reading.
+        back: Offset of the newest value.
+
+    Returns:
+        List of ``count`` values ordered oldest to newest.
+
+    Raises:
+        Short: Fewer than ``back + count`` bars are available.
+    """
+    [(c_op, c_args)] = child.items()
+    # Direct inputs slice the cached series in C instead of running ``count`` recursive calls.
+    if c_op in INPUTS:
+        xs = ctx.values(c_op, c_args or {})
+        end = len(xs) - back
+        start = end - count
+        if start < 0:
+            raise Short
+        return xs[start:end]
+    return [value(child, ctx, back + k) for k in range(count - 1, -1, -1)]
 
 
 def _windowed(op: str, child: Node, window: int, ctx: Context, back: int) -> float:
@@ -228,11 +212,12 @@ def _windowed(op: str, child: Node, window: int, ctx: Context, back: int) -> flo
         return value(child, ctx, back) / start - 1
     # A volatility reads one bar more than the window, for the first one-bar change.
     if op == "volatility":
-        xs = [value(child, ctx, back + k) for k in range(window + 1)]
-        if 0 in xs[1:] or window < 2:
+        xs = _window_slice(child, window + 1, ctx, back)
+        arr = np.asarray(xs, dtype=float)
+        if window < 2 or bool(np.any(arr[:-1] == 0.0)):
             raise Short
-        return statistics.stdev(xs[k] / xs[k + 1] - 1 for k in range(window))
-    xs = [value(child, ctx, back + k) for k in range(window)]
+        return float(np.std(arr[1:] / arr[:-1] - 1.0, ddof=1))
+    xs = _window_slice(child, window, ctx, back)
     if op == "mean":
         return statistics.fmean(xs)
     if op == "min":
@@ -241,10 +226,13 @@ def _windowed(op: str, child: Node, window: int, ctx: Context, back: int) -> flo
         return sum(xs)
     if op == "median":
         return statistics.median(xs)
-    spread = statistics.stdev(xs) if window > 1 else 0.0
-    if spread == 0:
+    if window <= 1:
         raise Short
-    return (xs[0] - statistics.fmean(xs)) / spread
+    arr = np.asarray(xs, dtype=float)
+    spread = float(np.std(arr, ddof=1))
+    if spread == 0.0:
+        raise Short
+    return float((arr[-1] - float(np.mean(arr))) / spread)
 
 
 def _pair(op: str, a: Node, b: Node, ctx: Context, back: int) -> float:
@@ -312,20 +300,6 @@ def _cross_section(op: str, child: Node, ctx: Context, back: int) -> float:
 # Sizing
 
 
-def _change(ctx: Context, ticker: str, back: int) -> float:
-    """A ticker's one-bar change in price, ``back`` bars before the last.
-
-    Args:
-        ctx: The reading.
-        ticker: The ticker.
-        back: The offset.
-
-    Returns:
-        The change.
-    """
-    return _windowed("return", {"price": {}}, 1, replace(ctx, ticker=ticker), back)
-
-
 def _volatility(ctx: Context, shares: Mapping[str, float], window: int) -> float:
     """The annual volatility of a book of ``shares`` over the last ``window`` bars.
 
@@ -336,10 +310,21 @@ def _volatility(ctx: Context, shares: Mapping[str, float], window: int) -> float
 
     Returns:
         The volatility.
+
+    Raises:
+        Short: Any held ticker lacks ``window + 1`` nonzero prices.
     """
-    returns = [sum(w * _change(ctx, t, k) for t, w in shares.items()) for k in range(window)]
-    times = [b.time for b in ctx.data.ticker(next(iter(shares)))]
-    return statistics.stdev(returns) * math.sqrt(per_year(times))
+    book = np.zeros(window, dtype=float)
+    # Accumulate each ticker's trailing one-bar returns in NumPy using cached prices.
+    for ticker, w in shares.items():
+        prices = np.asarray(
+            _window_slice({"price": {}}, window + 1, replace(ctx, ticker=ticker), 0), dtype=float
+        )
+        if bool(np.any(prices[:-1] == 0.0)):
+            raise Short
+        book += w * (prices[1:] / prices[:-1] - 1.0)
+    stamps = ctx.bar_stamps(next(iter(shares)))
+    return float(np.std(book, ddof=1)) * math.sqrt(per_year_stamps(stamps))
 
 
 def size(scores: Mapping[str, float], ctx: Context, sizing: Mapping[str, Any]) -> dict[str, float]:
@@ -472,6 +457,7 @@ def interpret(rule: Mapping[str, Any], tickers: Sequence[str],
     Returns:
         The function. A ticker whose score or condition has no value yet isn't held.
     """
+    history: dict[tuple[str, ...], _Track] = {}
 
     def targets(data: Feed, now: datetime) -> dict[str, float]:
         """The rule's shares, from the bars in ``data`` at ``now``.
@@ -483,7 +469,7 @@ def interpret(rule: Mapping[str, Any], tickers: Sequence[str],
         Returns:
             Each ticker's share.
         """
-        ctx = Context(data, tickers, parameters, now=now)
+        ctx = Context(data, tickers, parameters, now=now, history=history)
         scores = {}  # score each ticker whose condition holds at now; skip short or non-finite
         for ticker in tickers:
             mine = replace(ctx, ticker=ticker)
