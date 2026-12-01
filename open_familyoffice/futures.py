@@ -86,6 +86,31 @@ class Continuous:
     prices: dict[datetime, dict[str, float]]
 
 
+def contracts(m: Market, ticker: str, quantity: float) -> float:
+    """A quantity in the units that a ticker's volume counts: contracts for a future (#1069).
+
+    The harness sizes a trade in points, as ``capital / price``. Yahoo counts a future's
+    volume in contracts, and one contract is ``multiplier`` points. A ticker that isn't a
+    future has no multiplier, and its quantity is unchanged.
+
+    Args:
+        m: The market, with each future's multiplier.
+        ticker: The ticker.
+        quantity: The quantity, in points.
+
+    Returns:
+        The quantity over the ticker's multiplier.
+
+    Examples:
+        >>> from datetime import UTC, datetime
+        >>> from open_familyoffice.harness import Market
+        >>> m = Market([datetime(2024, 1, 2, tzinfo=UTC)], {}, {}, {}, multipliers={"HG": 25_000})
+        >>> contracts(m, "HG", 50_000.0), contracts(m, "SPY", 50.0)
+        (2.0, 50.0)
+    """
+    return quantity / m.multipliers.get(ticker, 1.0)
+
+
 def fill(model: CostModel, price: float, quantity: float, spread: float,
          multiplier: float, *, maker: bool = False) -> float:  # fmt: skip
     """The cost of one fill, counted in contracts for a future.

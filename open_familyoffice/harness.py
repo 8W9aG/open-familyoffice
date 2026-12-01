@@ -58,6 +58,7 @@ from open_familyoffice.matching import Trade, reinvested
 from open_familyoffice.oracle import Oracle
 from open_familyoffice.pointintime import Feature
 from open_familyoffice.quotes import Spread, quoted
+from open_familyoffice.runs import Run as Run
 from open_familyoffice.schedule import due
 from open_familyoffice.spreads import lagged, monthly
 from open_familyoffice.strategies import Data, Targets, checked, point_targets
@@ -68,47 +69,6 @@ from open_familyoffice.verdict import Case, judge, mean_gross
 
 Records = Mapping[Source, Sequence[dict[str, Any]]]  # each series' stored lines
 CAPITAL = 100_000.0  # the starting capital, in the venue's currency, for costs and tax
-
-
-@dataclass(frozen=True)
-class Run:
-    """One backtest's results.
-
-    Attributes:
-        times: The end time of each period, as ISO 8601 times.
-        returns: Each period's return, net of costs.
-        turnover: The mean of each rebalance's summed absolute weight changes.
-        costs: The total cost, in currency.
-        trades: Every fill, in currency, for the tax.
-        short: Whether it ever held a short position, which puts the tax out of scope.
-        held: The weights held over each period (#219).
-        bills: The bill return of each period, which idle cash earned, or none when no
-            rate was known (#461).
-        financing: The total margin spread and borrow fees, in currency (#554).
-        max_fill_share: The largest fill's share of its bar's volume (#383).
-        capped: The fills cut to :data:`stress.PARTICIPATION` of their bar's volume.
-        unvolumed: The fills at a bar with no volume, which no cap could limit.
-        dividends: The dividends received on long positions, each at its pay day (#432).
-        unfilled: The maker orders that didn't fill because the next bar didn't trade
-            through (#439).
-        touched: The unfilled maker orders that touched the limit without trading through.
-    """
-
-    times: tuple[str, ...]
-    returns: tuple[float, ...]
-    turnover: float
-    costs: float
-    trades: tuple[Trade, ...]
-    short: bool
-    held: tuple[dict[str, float], ...] = ()
-    bills: tuple[float, ...] = ()
-    financing: float = 0.0
-    max_fill_share: float = 0.0
-    capped: int = 0
-    unvolumed: int = 0
-    dividends: tuple[Dividend, ...] = ()
-    unfilled: int = 0
-    touched: int = 0
 
 
 @dataclass(frozen=True)
@@ -193,7 +153,9 @@ def simulate(m: Market, policy: Policy, model: CostModel, capital: float,  # lon
     share is negative, and the borrowing pays it. With a ``horizon``, the policy acts at the
     first time of each of its periods only, as the tick does (``schedule.due``, #835). With
     ``maker`` true, each rebalance rests at the bar's close and fills only when the next bar
-    trades strictly through that limit (#439).
+    trades strictly through that limit (#439). The rest of a fill that the volume cap cut trades
+    at the next bar, until the policy acts again. A period that leaves no capital ruins the
+    run: its return is −100%, and the run holds nothing after it (#1069).
 
     Args:
         m: The market.
@@ -211,31 +173,32 @@ def simulate(m: Market, policy: Policy, model: CostModel, capital: float,  # lon
     costs, short, financed, last = 0.0, False, 0.0, None
     worst, capped, unvolumed = 0.0, 0, 0  # the fills against their bars' volume (#383)
     unfilled, touched = 0, 0  # maker orders that didn't trade through (#439)
+    ruined: str | None = None  # the end of the period that lost all the capital (#1069)
     owed: list[paydates.Receivable] = []  # dividends gone ex and not yet paid (#432)
     received: list[Dividend] = []
     # Index dividends once by enclosing bar instead of scanning every bar (#998).
     ex_divs = paydates.by_bar(m.dividends, m.times)
     reinvest_divs = paydates.by_bar(paydates.on_ex_date(m.dividends, m.pay_lags), m.times)
+    retry: dict[str, float] = {}  # the targets of the fills that the volume cap cut (#1069)
     for start, end in pairwise(m.times):
         acts = horizon is None or due(last, horizon, start)  # else the weights drift
-        target, last = (policy(start, dict(weights)), start) if acts else (dict(weights), last)
+        target, last = (policy(start, dict(weights)), start) if acts else (weights | retry, last)
         # A ticker with no close at either end isn't listed yet or has stopped: it goes to cash.
         target = {k: w for k, w in target.items() if {start, end} <= m.closes[k].keys()}
-        cost = 0.0  # trade from the drifted weights to the targets, and charge each fill
+        cost, retried, retry = 0.0, ({} if acts else retry), {}  # trade, and charge each fill
         for ticker in sorted(set(weights) | set(target)):
             change = target.get(ticker, 0.0) - weights.get(ticker, 0.0)
             if change == 0:
                 continue
             price = m.closes[ticker][start]
-            if maker and end in m.closes[ticker]:  # a resting limit must trade through (#439)
+            stays = price <= 0  # no quantity can be sized at a futures close at or below 0
+            if not stays and maker and end in m.closes[ticker]:  # a limit must trade through
                 filled, touched_only = fills.limit_fill(m, ticker, end, change, price)
-                if not filled:
-                    unfilled, touched = unfilled + 1, touched + touched_only
-                    if ticker in weights:
-                        target[ticker] = weights[ticker]
-                    else:
-                        target.pop(ticker, None)
-                    continue
+                stays = not filled  # touched_only is False for a fill
+                unfilled, touched = unfilled + stays, touched + touched_only
+            if stays:
+                fills.hold(target, weights, ticker)
+                continue
             spread = m.spreads[ticker].get(start.strftime("%Y-%m"), 0.0) * price
             quantity, owned = abs(change) * capital / price, units.get(ticker, 0.0)
             if not target.get(ticker) and owned > 0:  # pragma: no mutate, sell out every unit
@@ -244,8 +207,8 @@ def simulate(m: Market, policy: Policy, model: CostModel, capital: float,  # lon
                 wanted, (quantity, share) = quantity, fills.capped(m, ticker, start, quantity)
                 unvolumed += share is None
                 worst = max(worst, share or 0.0)
-                if quantity < wanted:  # the rest waits for the policy's next action
-                    capped += 1
+                if quantity < wanted:  # the rest trades at the next bar, as a desk works it
+                    capped, retry[ticker] = capped + 1, target.get(ticker, 0.0)
                     moved = math.copysign(quantity * price / capital, change)
                     target[ticker] = weights.get(ticker, 0.0) + moved
             units[ticker] = owned + math.copysign(quantity, change)
@@ -254,6 +217,8 @@ def simulate(m: Market, policy: Policy, model: CostModel, capital: float,  # lon
             cost += fill
             trades.append(Trade(ticker, start.date(), math.copysign(quantity, change),
                                 price, fill))  # fmt: skip
+        # An exit that a retry finished leaves no weight of 0 behind.
+        target = {t: w for t, w in target.items() if w or t not in retried}
         short = short or any(w < 0 for w in target.values())
         cost += futures.roll_cost(model, units, m, start, end)  # each roll is two fills (#391)
         turnovers.append(sum(abs(target.get(t, 0.0) - weights.get(t, 0.0))
@@ -274,18 +239,24 @@ def simulate(m: Market, policy: Policy, model: CostModel, capital: float,  # lon
         gross = invested + idle * bills[-1]
         fee = cash.financing(target, (end - start).total_seconds() / 86_400, model) * capital
         after = (capital - cost) * (1 + gross) - fee
-        returns.append(after / capital - 1)
+        returns.append(max(after, 0.0) / capital - 1)  # a loss stops at all the capital
         held.append(dict(target))
+        if after <= 0:  # no capital is left to trade, so the run stops in ruin (#1069)
+            ruined, costs, financed = end.isoformat(), costs + cost, financed + fee
+            break
         weights = {t: w * (1 + moves[t] - sum(d for _, d in later.get(t, ())) / m.closes[t][start])
                    / (1 + gross) for t, w in target.items()}  # fmt: skip
         owed = paydates.settle(owed, 1 + gross, end)
         if bar_reinvest := reinvest_divs.get(end):  # reinvested on the ex-date
             trades += reinvested(target, units, bar_reinvest, m.closes, start, end)
         costs, capital, financed = costs + cost, after, financed + fee
+    rest = m.times[len(returns) + 1 :]  # after a ruin, each period holds nothing
+    returns, turnovers = returns + [0.0] * len(rest), turnovers + [0.0] * len(rest)
+    held, bills = held + [{} for _ in rest], bills + [m.cash.get(t, 0.0) for t in rest]
     return Run(tuple(t.isoformat() for t in m.times[1:]), tuple(returns),
                statistics.fmean(turnovers), costs, tuple(trades), short, tuple(held),
                tuple(bills) if m.cash else (), financed, worst, capped, unvolumed,
-               tuple(received), unfilled, touched)  # fmt: skip
+               tuple(received), unfilled, touched, ruined)  # fmt: skip
 
 
 def benchmark_runs(m: Market, tickers: Sequence[str], model: CostModel,

@@ -1,4 +1,4 @@
-"""Fill rules for the harness: volume caps (#383) and trade-through limit fills (#439).
+"""Fill rules for the harness: volume caps (#383), trade-through limit fills (#439) and holds.
 
 ``harness.simulate`` caps each fill at :data:`stress.PARTICIPATION` of its bar's volume (#383).
 For maker orders, :func:`limit_fill` fills only when the next bar trades strictly through the
@@ -8,9 +8,11 @@ limit, never on a touch (#439).
 from __future__ import annotations
 
 import math
+from collections.abc import Mapping
 from datetime import datetime
 from typing import TYPE_CHECKING
 
+from open_familyoffice import futures
 from open_familyoffice.evaluation import WARNING, Check
 from open_familyoffice.stress import PARTICIPATION
 
@@ -23,20 +25,49 @@ LIMIT_WARNING = f"{WARNING} (#439)"
 def capped(m: Market, ticker: str, at: datetime, quantity: float) -> tuple[float, float | None]:
     """A fill's quantity, at most :data:`stress.PARTICIPATION` of its bar's volume (#383).
 
+    A future's volume counts contracts, so its quantity is compared in contracts (#1069).
+
     Args:
         m: The market.
         ticker: The ticker.
         at: The bar's time, when the fill trades.
-        quantity: The quantity the policy wants.
+        quantity: The quantity the policy wants, in points.
 
     Returns:
-        The quantity to fill, and the wanted quantity's share of the bar's volume. The share
-        is None when the bar has no volume, or a volume of 0, and then nothing is capped.
+        The quantity to fill, in points, and the wanted quantity's share of the bar's volume.
+        The share is None when the bar has no volume, or a volume of 0, and then nothing is
+        capped.
     """
     volume = m.volumes.get(ticker, {}).get(at)
     if not volume or volume < 0:
         return quantity, None
-    return min(quantity, PARTICIPATION * volume), quantity / volume
+    point = futures.contracts(m, ticker, 1.0)  # the contracts in one point, or 1 for a stock
+    return min(quantity, PARTICIPATION * volume / point), quantity * point / volume
+
+
+def hold(target: dict[str, float], weights: Mapping[str, float], ticker: str) -> None:
+    """Keep ``ticker`` at its drifted weight in ``target``, for an order that makes no trade.
+
+    A maker order that doesn't trade through makes no trade (#439). So does an order at a close
+    at or below 0, because no quantity can be sized at such a price (#1069). A ticker that isn't
+    held stays out of ``target``.
+
+    Args:
+        target: The weights to trade to, which this changes.
+        weights: The weights drifted to the bar.
+        ticker: The ticker that makes no trade.
+
+    Examples:
+        >>> target = {"A": 0.5, "B": 0.5}
+        >>> hold(target, {"A": 0.4}, "A")
+        >>> hold(target, {"A": 0.4}, "B")
+        >>> target
+        {'A': 0.4}
+    """
+    if ticker in weights:
+        target[ticker] = weights[ticker]
+    else:
+        target.pop(ticker, None)
 
 
 def trades_through(side: float, limit: float, high: float, low: float) -> bool:
