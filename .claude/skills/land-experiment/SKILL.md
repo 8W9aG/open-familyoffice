@@ -17,7 +17,7 @@ This skill turns one draw into a merged PR (#610). Run it once, or as `/loop lan
 3. **Run the checks** that the PR needs: `make lint` and `make test`. A PR that changes a package file also needs `make mutation BASE=origin/main` (`work-an-issue`, step 6).
 4. **Mark the PR ready:** `gh pr ready <number>`.
 5. **Merge `main` in,** then push. If that conflicts, resolve it yourself, keeping both sides' work. The maintainer decided this on 2026-12-01.
-   - `registry/draws.jsonl` is append-only: keep every line from both sides, in `drawn_at` order. `.gitattributes` marks it `merge=union`, so a local merge usually does this alone.
+   - Each draw is a file of its own in `registry/draws/`, so two draws never conflict (#1076).
    - In any other file, keep main's change and fit this branch's change to it. Then run `make lint` and `make test` again before the push.
 6. **Wait for every check,** then merge as `next-issue` step 6 does. Use `gh pr merge <number> --squash --match-head-commit <sha>`. Never pass `--admin`.
    - A PR that adds only files under `registry/` (the spec, its thesis and any new ticker) may merge when every check passes.

@@ -1,0 +1,35 @@
+{
+  "id": "draw-1201224431",
+  "drawn_at": "2026-12-01T22:44:31.991616+00:00",
+  "seed": 991616,
+  "kind": "strategies",
+  "mode": "explore",
+  "market": "bonds",
+  "horizon": "hourly",
+  "unit": null,
+  "notes": [
+    "mode: no strategies in bonds at hourly to revise, so explore"
+  ],
+  "redraws": [
+    "market options: no registered dataset prices it",
+    "market sports betting: no registered dataset prices it"
+  ],
+  "suggestions": {
+    "tickers": [
+      "HYG",
+      "AGG",
+      "TLT"
+    ],
+    "datasets": [
+      "yahoo-finance"
+    ],
+    "signals": [
+      "wikipedia-pageviews",
+      "sec-insiders",
+      "sec-xbrl",
+      "databento-cme",
+      "kalshi"
+    ]
+  },
+  "branch": "experiment/draw-1201224431"
+}
