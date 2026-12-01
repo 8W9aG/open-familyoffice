@@ -20,6 +20,7 @@ from open_familyoffice.units import REGISTRY
 from open_familyoffice.verdict import PROTOCOL_VERSION
 
 BACKTESTS = REGISTRY.parent / "backtests"  # each strategy's recorded backtest, <id>.json
+PORTFOLIO_BACKTESTS = BACKTESTS / "portfolios"  # each portfolio's recorded backtest, <id>.json
 STRATEGIES = Path(__file__).parent / "strategies"  # code of a strategy with no rule
 NET = "strategy, net"  # the record's key for the strategy's own results, after costs
 BENCHMARK = "buy and hold"  # the record's key for the harness's benchmark
@@ -166,4 +167,50 @@ def load(unit: Any, folder: Path = BACKTESTS, registry: Any = None) -> Recorded 
     same = record.get("fingerprint") == fingerprint(unit)
     if registry is not None:
         same = same and record.get("context") == context_fingerprint(registry, unit)
+    return Recorded(record, same)
+
+
+def portfolio_fingerprint(registry: Any, portfolio: Any, code: Path = STRATEGIES) -> str:
+    """The SHA-256 of what decides a portfolio's backtest result (#614).
+
+    Args:
+        registry: Loaded registry holding the portfolio's strategies.
+        portfolio: The portfolio (``units.Portfolio``).
+        code: Folder of coded strategy modules.
+
+    Returns:
+        Hex SHA-256 digest covering holdings, weights, weighting, window and strategy hashes.
+    """
+    what: dict[str, Any] = {
+        "holdings": [
+            {
+                "strategy": h.strategy,
+                "weight": h.weight,
+                "fingerprint": fingerprint(registry.strategies[h.strategy], code),
+            }
+            for h in portfolio.holdings
+        ],
+        "weighting": portfolio.weighting,
+        "window": portfolio.window,
+    }
+    text = json.dumps(what, sort_keys=True, separators=(",", ":"))
+    return hashlib.sha256(text.encode()).hexdigest()
+
+
+def load_portfolio(unit: Any, registry: Any, folder: Path = PORTFOLIO_BACKTESTS) -> Recorded | None:
+    """A portfolio's recorded backtest in ``backtests/portfolios/<id>.json``, or None.
+
+    Args:
+        unit: The portfolio (``units.Portfolio``).
+        registry: Loaded registry used to verify :func:`portfolio_fingerprint`.
+        folder: Folder holding portfolio backtest JSON records.
+
+    Returns:
+        Recorded backtest with staleness flag, or None when absent.
+    """
+    path = folder / f"{unit.id}.json"
+    if not path.is_file():
+        return None
+    record = json.loads(path.read_text(encoding="utf-8"))
+    same = record.get("fingerprint") == portfolio_fingerprint(registry, unit)
     return Recorded(record, same)

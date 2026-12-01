@@ -39,7 +39,15 @@ from open_familyoffice.portfolios import close_values
 from open_familyoffice.portfolios import weights as holding_weights
 from open_familyoffice.schedule import BAR_HORIZONS, DAILY, bar_horizon, due, finest
 from open_familyoffice.store import Bar, Store, series_key
-from open_familyoffice.units import LIVE, PRELIVE, Registry, Source, Strategy, load
+from open_familyoffice.units import (
+    LIVE,
+    PRELIVE,
+    WINDOWED_WEIGHTINGS,
+    Registry,
+    Source,
+    Strategy,
+    load,
+)
 from open_familyoffice.web import redact
 
 ACTIVE = (PRELIVE, LIVE)  # the statuses whose data is pulled; only LIVE units act
@@ -239,9 +247,9 @@ def act_portfolio(registry: Registry, store: Store, portfolio_id: str, now: date
         if not ledger:
             return f"{h.strategy} has not acted yet"
         shares[h.strategy] = ledger[-1]["targets"]
-    # Only inverse volatility reads prices, so the other rules skip reading the store.
+    # Only windowed weightings read prices, so equal and fixed rules skip reading the store.
     closes = {}
-    if p.weighting == "inverse_volatility":
+    if p.weighting in WINDOWED_WEIGHTINGS:
         closes = {t: close_values(store.bars(registry.tickers[t].sources[0])) for t in p.tickers}
     combined: dict[str, float] = {}
     for sid, weight in holding_weights(p, shares, closes).items():

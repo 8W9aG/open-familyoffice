@@ -52,8 +52,9 @@ PUBLISH = ("raw", "derived", "none")
 # The lifecycle of a strategy or a portfolio: worked on, paper traded, or stopped.
 PRELIVE, LIVE, RETIRED = "prelive", "live", "retired"
 STATUSES = (PRELIVE, LIVE, RETIRED)
-# How a portfolio weighs its strategies when no holding has a fixed weight (#612).
-WEIGHTINGS = ("equal", "inverse_volatility")
+# How a portfolio weighs its strategies when no holding has a fixed weight (#612, #614).
+WINDOWED_WEIGHTINGS = ("inverse_volatility", "hrp", "shrunk_min_variance")
+WEIGHTINGS = ("equal", *WINDOWED_WEIGHTINGS)
 ID = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]*")  # also the page's file name
 
 
@@ -332,15 +333,18 @@ def _weighting(path: Path, f: dict[str, Any], given: list[float]) -> tuple[str |
         The weighting, or None, and the window, or None.
 
     Raises:
-        RegistryError: A rule is given with fixed weights, a window without
-            inverse_volatility, or inverse_volatility without a window of 2 or more bars.
+        RegistryError: A rule is given with fixed weights, a window without a windowed
+            weighting, or a windowed weighting without a window of 2 or more bars.
     """
     weighting = choice(path, "weighting", f["weighting"], WEIGHTINGS) if "weighting" in f else None
     window = f.get("window")
     if weighting is not None and given:
         raise RegistryError(f"{path}: give fixed weights or a weighting, not both")
-    if (weighting == "inverse_volatility") != (window is not None):
-        raise RegistryError(f"{path}: a window goes with inverse_volatility, and only with it")
+    if (weighting in WINDOWED_WEIGHTINGS) != (window is not None):
+        raise RegistryError(
+            f"{path}: a window goes with a windowed weighting "
+            f"({', '.join(WINDOWED_WEIGHTINGS)}), and only with it"
+        )
     if window is not None and (isinstance(window, bool) or not isinstance(window, int)
                                or window < 2):  # fmt: skip
         raise RegistryError(f"{path}: the window is {window!r}: give 2 bars or more")
