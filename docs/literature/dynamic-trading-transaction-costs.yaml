@@ -1,0 +1,6 @@
+credit: Gârleanu & Pedersen, 2013
+section: 'Evaluation: Sharpe inference and overfitting'
+status: planned
+why: With quadratic costs, trade a fixed fraction towards an aim that favours slow signals. On commodities
+  it beat the best static rule net of costs, in sample. The repo's costs are linear, so it first needs
+  an impact term.

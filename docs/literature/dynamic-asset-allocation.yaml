@@ -1,0 +1,6 @@
+credit: Perold & Sharpe, 1988
+section: 'Evaluation: Sharpe inference and overfitting'
+status: planned
+why: Buy-and-hold, constant mix, CPPI and option-based insurance as one family of rebalancing rules. Constant
+  mix wins in choppy markets and loses in trends, and CPPI the reverse. The pool's fixed-weight rebalancing
+  is a constant mix, so buy-and-hold is its benchmark (#614).

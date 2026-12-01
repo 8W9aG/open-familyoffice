@@ -1,0 +1,6 @@
+credit: Wald, 1945
+section: 'Evaluation: Sharpe inference and overfitting'
+status: used
+why: 'The sequential probability ratio test: stop when the likelihood ratio crosses (1 − β)/α or β/(1
+  − α). It needs about half the observations of a fixed test. The paper-trading paper uses it with a plug-in
+  variance, outside Wald''s guarantee.'

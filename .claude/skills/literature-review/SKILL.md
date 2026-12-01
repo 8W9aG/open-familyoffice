@@ -1,6 +1,6 @@
 ---
 name: literature-review
-description: Write a literature-review page in docs/literature/ for one paper or post, from a literature issue. Read the source through a web-fetch subagent, keep its verbatim text apart from any summary, and write the six sections. Then find what in this repo the work bears on, open follow-up issues, add the README row and close the issue with the PR. Use when the user or `next-issue` picks a literature issue, when the user asks to review a paper, or when the `release` skill proposes papers.
+description: Write a literature-review page in docs/literature/ for one paper or post, from a literature issue. Read the source through a web-fetch subagent, keep its verbatim text apart from any summary, and write the six sections. Then find what in this repo the work bears on, open follow-up issues, add its YAML metadata and close the issue with the PR. Use when the user or `next-issue` picks a literature issue, when the user asks to review a paper, or when the `release` skill proposes papers.
 ---
 
 # Literature review
@@ -34,13 +34,8 @@ The tag comes from the title, not from reading the source. If the source shows t
    ```
    Read the analyses you will cite (`docs/analyses/`, `papers/`), and take their numbers from them, not from memory.
 4. **Write `docs/literature/<short-slug>.md`** with the sections below.
-5. **Add the row** to the right section of `docs/literature/README.md`: the page link followed by "(authors, year)", the status, and one or two sentences of why. Keep the three columns, because labinacan reads them. Add a section if no section fits.
+5. **Add `docs/literature/<short-slug>.yaml`** beside the review page with four keys: `credit`, `section`, `status` and `why`. Use one single-line string for each field, with no `|` character. Add an optional `title` key only when the index should show a shorter title than the page heading. Never edit or commit any shared index or map file (#1086). The site build writes the index tables from the per-review YAML files, and deploy generates and checks the literature map.
    If a paper cites the work, delete its line from `papers/awaiting_review.txt`. `tests/test_papers.py` fails while the line stays (#5346).
-   Then put the page on the index's map. The map embeds the page's title and *Summary*, so run this again whenever either changes:
-   ```bash
-   uv run --extra map python -m labinacan.literature_map
-   ```
-   It rewrites `docs/literature/map.json`. Commit that file with the page. A test fails while a page is missing from the map.
 6. **Open follow-up issues** for work that the source suggests and that the repo should do. Give each one an area label and a priority label, and name the page in its body. Don't widen the review into that work. A result that strengthens an open issue goes on that issue as a comment.
 7. **Add `changelog.d/<issue>.added.md`**, then run `make lint` and `make vale`. Literature pages are hand-written Markdown, so `make ste` checks them: at most 25 words in a sentence, the same verb for the same action, and few passives.
 8. **Open the PR** with `Closes #<issue>` and finish through `work-an-issue` (In Review, then the Shipped comment).

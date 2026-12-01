@@ -1,0 +1,5 @@
+credit: Bailey & López de Prado, 2014
+section: 'Evaluation: Sharpe inference and overfitting'
+status: used
+why: 'Deflates the best Sharpe ratio for the number of trials and for non-Normal returns. #8 implements
+  it, and #7 and #89 supply its trial count.'

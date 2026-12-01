@@ -1,0 +1,5 @@
+credit: Grinold & Kahn, 1999
+section: 'Evaluation: Sharpe inference and overfitting'
+status: planned
+why: 'The book wasn''t read: reviewed from Kahn''s open 2018 monograph. The fundamental law, IR = IC ×
+  √breadth × TC, where breadth counts independent bets. For a pool, low correlation is breadth.'

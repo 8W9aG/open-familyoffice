@@ -1,0 +1,5 @@
+credit: Falck, Rej & Thesmar, 2022
+section: 'Evaluation: Sharpe inference and overfitting'
+status: planned
+why: '72 rebuilt U.S. anomalies keep about half their Sharpe ratio after publication. Later, more complex
+  and outlier-sensitive signals decay more. #12 and #32 use it to set the expected decay.'

@@ -1,0 +1,6 @@
+credit: Le, 2026
+section: Forecasts, calibration and scoring
+status: planned
+why: 'On Kalshi and Polymarket, calibration varies by domain, horizon and trade size, and political prices
+  are compressed toward 50%. About half the slope variation is noise once errors cluster by event. Gives
+  #8 a calibration slope to report.'

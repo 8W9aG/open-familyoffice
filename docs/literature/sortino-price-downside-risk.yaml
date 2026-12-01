@@ -1,0 +1,6 @@
+credit: Sortino & Price, 1994
+section: 'Evaluation: Sharpe inference and overfitting'
+status: planned
+why: 'The origin of the Sortino ratio: excess return over a stated MAR, divided by downside deviation.
+  Its downside deviation comes from a fitted lognormal, not the sample estimator, and it gives no errors.
+  #8 must state which version it computes.'

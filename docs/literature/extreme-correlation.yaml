@@ -1,0 +1,6 @@
+credit: Longin & Solnik, 2001
+section: 'Evaluation: Sharpe inference and overfitting'
+status: planned
+why: Correlation between equity markets rises in bear markets but not bull ones, tested against what a
+  constant correlation would give at each threshold. A crash correlation needs that baseline to be read
+  (#775), and about 20 tail observations.

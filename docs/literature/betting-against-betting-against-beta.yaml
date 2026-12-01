@@ -1,0 +1,6 @@
+credit: Novy-Marx & Velikov, 2022
+section: 'Evaluation: Sharpe inference and overfitting'
+status: planned
+why: 'BAB''s rank weights in effect equal-weight it, so it puts $1.05 of each dollar in the smallest 1%
+  of stocks. Value-weighted, its Sharpe ratio halves. After costs it has no five-factor alpha. #588 must
+  fix weights, hedge, beta and universe first.'

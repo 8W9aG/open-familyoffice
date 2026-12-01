@@ -1,0 +1,6 @@
+credit: Asness, Frazzini & Pedersen, 2012
+section: 'Evaluation: Sharpe inference and overfitting'
+status: planned
+why: Levered inverse-volatility weights beat the market and 60/40, 1926–2010, financed at T-bills. At
+  LIBOR the excess return loses significance. At the repo's 1.5% margin spread it would vanish, so the
+  pool's leverage cap (#596) should stay near 1.

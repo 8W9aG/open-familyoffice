@@ -1,0 +1,7 @@
+title: Front-Running the Goldman Roll
+credit: Mou, 2011
+section: Bonds, FX and commodities
+status: planned
+why: Index rolls on business days 5 to 9 moved calendar spreads in 2000–2010. The paper's best Sharpe
+  ratio is annualised over trading days only, with no costs. A continuous futures series must state its
+  roll and charge the spread at each one (#221).

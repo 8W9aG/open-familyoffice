@@ -1,0 +1,6 @@
+credit: Asness, Frazzini & Pedersen, 2019
+section: 'Evaluation: Sharpe inference and overfitting'
+status: planned
+why: 'Long profitable, growing, safe stocks and short junk: a four-factor alpha of 0.60% a month in the
+  US, before costs. It removes RMW''s alpha and most of BAB''s. `sec-xbrl` has five of its items, and
+  #589 adds the rest.'

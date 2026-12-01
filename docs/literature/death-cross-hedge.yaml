@@ -1,0 +1,6 @@
+title: Sleeping Soundly during Market Crashes
+credit: VijayaSai S, 2024
+section: 'Evaluation: Sharpe inference and overfitting'
+status: not applicable
+why: A blog post's death-cross switch, with no test. In my test on SPY from 1993, it cut the drawdown
+  from 55% to 34%. It lost more than holding in the 1998 and 2020 crashes. A baseline for crash overlays.

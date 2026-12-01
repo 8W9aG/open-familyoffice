@@ -1,0 +1,6 @@
+title: Optimal Betting under Parameter Uncertainty
+credit: Baker & McHale, 2013
+section: Forecasts, calibration and scoring
+status: planned
+why: 'Full Kelly on an estimated probability overbets, and a shrinkage factor fixes it in theory. In its
+  own tests half-Kelly did as well or better. Bears on #8 and #74.'

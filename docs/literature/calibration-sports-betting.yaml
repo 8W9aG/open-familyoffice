@@ -1,0 +1,5 @@
+credit: Walsh & Joshi, 2024
+section: Forecasts, calibration and scoring
+status: planned
+why: 'NBA models chosen by calibration beat those chosen by accuracy over one season. Its "Kelly" stake
+  formula ignores the odds, and its fixed-stake yield is 3.2% ± 4.1%. Bears on #8 and RQ6 (#33).'

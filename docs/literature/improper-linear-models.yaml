@@ -1,0 +1,6 @@
+credit: Dawes, 1979
+section: 'Evaluation: Sharpe inference and overfitting'
+status: planned
+why: 'Equal weights on expert-chosen cues, signed in advance, beat the experts and match or beat fitted
+  regression in three of four studies. A strategy of cues and unit weights has few trials. #728 makes
+  equal weights the benchmark for fitted combinations.'

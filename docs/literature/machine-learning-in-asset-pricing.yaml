@@ -1,0 +1,5 @@
+credit: Nagel, 2021
+section: 'Evaluation: Sharpe inference and overfitting'
+status: planned
+why: Shrinkage set by an economic prior, judged by the portfolio and not by R². A penalty tuned by cross-validation
+  inside a strategy is a search that the ledger doesn't count (#435).

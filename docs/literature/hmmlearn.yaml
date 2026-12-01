@@ -1,0 +1,7 @@
+title: hmmlearn
+credit: hmmlearn developers, 0.3.3
+section: 'Evaluation: Sharpe inference and overfitting'
+status: not applicable
+why: Its state probabilities and paths all use the whole sequence, so they look ahead. The filtered forward
+  pass is private, and the package is in limited maintenance. Regime signals should use a forward filter,
+  refitted on an expanding window.

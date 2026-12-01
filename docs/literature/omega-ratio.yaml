@@ -1,0 +1,5 @@
+credit: Keating & Shadwick, 2002
+section: 'Evaluation: Sharpe inference and overfitting'
+status: planned
+why: 'The Omega function, the ratio of expected gains to losses around a threshold. At one threshold it
+  is 1 + (mean − r) / E[(r − R)⁺]. #8 reports it with its threshold and an interval.'

@@ -1,0 +1,6 @@
+credit: Moskowitz, Ooi & Pedersen, 2012
+section: 'Evaluation: Sharpe inference and overfitting'
+status: planned
+why: 'A 12-month trend rule, volatility-scaled, works in all 58 futures, with a gross Sharpe ratio above
+  1, 1985–2009. Free data give about 12 instruments, with unadjusted rolls. #652 would test it, after
+  #651.'

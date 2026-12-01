@@ -1,0 +1,6 @@
+credit: Jagannathan & Ma, 2003
+section: 'Evaluation: Sharpe inference and overfitting'
+status: planned
+why: 'A long-only constraint on a minimum-variance portfolio acts like shrinking the covariance matrix.
+  It helps when the window is short against the number of assets, which fits #614''s pool of about 10
+  strategies.'

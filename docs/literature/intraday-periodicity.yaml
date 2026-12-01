@@ -1,0 +1,5 @@
+credit: Heston, Korajczyk & Sadka, 2010
+section: 'Evaluation: Sharpe inference and overfitting'
+status: not applicable
+why: A stock's return in a half-hour predicts the same half-hour on later days for 40 days, about 3 bps.
+  Every strategy on it loses after the spread, so only execution timing carries over.

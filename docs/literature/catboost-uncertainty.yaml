@@ -1,0 +1,6 @@
+credit: Malinin, Prokhorenkova & Ustimenko, 2021
+section: Forecasts, calibration and scoring
+status: not applicable
+why: CatBoost's knowledge uncertainty. True ensembles flag out-of-domain inputs well, but the cheap virtual
+  ensemble is at or below chance on four of eight regression datasets. A return forecast would need true
+  ensembles, tested on the project's own shifts.

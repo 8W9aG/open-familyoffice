@@ -1,0 +1,5 @@
+credit: Lebron, 2019
+section: 'Evaluation: Sharpe inference and overfitting'
+status: planned
+why: 'A practitioner''s rules: state the edge and the risk it is paid for, expect adverse selection in
+  fills, and count costs a backtest can''t see. #7, #9 and #12 use it.'

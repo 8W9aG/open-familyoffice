@@ -1,0 +1,5 @@
+credit: TypeSafe AI, 2026
+section: Forecasts, calibration and scoring
+status: not applicable
+why: A closed, hosted model that returns typed answers with probabilities it calls calibrated. No training
+  cut-off, no published calibration and no fixed seed, so a backtest here can't rely on it yet.
