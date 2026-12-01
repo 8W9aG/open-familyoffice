@@ -183,3 +183,72 @@ def test_two_records_that_agree_on_the_verdict_leave_its_row_unmarked(root, tmp_
     page, _ = _build(root, tmp_path, tmp_path / "store")
     verdict = page[page.index(">Verdict</th>") - 40 : page.index(">Verdict</th>")]
     assert '<tr class="font-semibold">' not in verdict and "The two records" in page
+
+
+# The recorded series, and the charts drawn from it (#878, #1040)
+
+
+def test_a_series_is_kept_rounded_and_written_one_row_to_a_line():
+    rows = _series([0.012345678, -0.02, 0.0])
+    kept = backtests.compact(rows)
+    assert kept[0] == [rows[0][0], 0.0123457, 0.0]
+    record = {"portfolio": "mix", "run": "x", backtests.SERIES: kept}
+    text = backtests.dumps(record)
+    assert json.loads(text) == record and text.endswith("]\n}\n")
+    assert f"\n    {json.dumps(kept[1])},\n" in text  # one row to a line
+    assert backtests.dumps({"portfolio": "mix"}) == '{\n  "portfolio": "mix"\n}\n'
+
+
+def test_a_record_s_series_and_the_part_it_draws():
+    from open_familyoffice import tearsheet
+
+    rows = backtests.compact(_series([0.01, -0.02, 0.03, 0.0]))
+    kept = backtests.Recorded({backtests.SERIES: rows}, True)
+    assert kept.series == [tuple(r) for r in rows]
+    assert backtests.Recorded({}, True).series == []  # a record from before #878
+    part = tearsheet.recorded(kept)
+    assert part is not None and (part.start, part.end) == (rows[0][0], rows[-1][0])
+    assert "<title>The backtest in the repo, net of costs. It ends" in str(part.equity)
+    assert tearsheet.recorded(None) is None
+    assert tearsheet.recorded(backtests.Recorded({backtests.SERIES: rows[:2]}, True)) is None
+
+
+def _portfolio_record(root, tmp_path):  # noqa: F811
+    registry = units.load(root)
+    unit = registry.portfolios["mix"]
+    rows = backtests.compact(_series([0.01 * ((-1) ** i) + 0.001 for i in range(60)]))
+    rec = {"portfolio": "mix", "fingerprint": backtests.portfolio_fingerprint(registry, unit),
+           "run": "2026-12-01T12:00:00+00:00", "start": rows[0][0], "end": rows[-1][0],
+           "periods": len(rows), "verdict": "candidate", "checks": [], backtests.NET: NET,
+           backtests.BENCHMARK: HOLD, "metrics": {}, backtests.SERIES: rows}  # fmt: skip
+    pdir = tmp_path / "backtests" / "portfolios"
+    pdir.mkdir(parents=True)
+    (pdir / "mix.json").write_text(backtests.dumps(rec))
+
+
+def test_a_portfolio_page_draws_its_charts_from_the_recorded_series(root, tmp_path):  # noqa: F811
+    _portfolio_record(root, tmp_path)
+    for store in (None, tmp_path / "store"):  # with no store, and with one that has no record
+        if store is not None:
+            store.mkdir(exist_ok=True)
+        section = site.units_section(root, store, tmp_path / "backtests")
+        site_build.build(tmp_path / "dist", templates=TEMPLATES, sections=(section,))
+        page = (tmp_path / "dist" / "portfolios" / "mix.html").read_text()
+        assert "The backtest in the repo, net of costs" in page
+        assert "No backtest with its returns yet." not in page
+
+
+def test_the_recorded_series_and_the_paper_record_both_reach_the_page(root, tmp_path):  # noqa: F811
+    from datetime import timedelta
+
+    from tests.test_tearsheet import T0
+
+    _portfolio_record(root, tmp_path)
+    registry = units.load(root)
+    store = Store(tmp_path / "store")
+    for i, price in enumerate([100.0, 101.0, 99.0, 102.0, 103.0, 101.0]):
+        store.act("portfolios", "mix", T0 + timedelta(days=i), {"AAA": 1.0}, {"AAA": price})
+    shown = site._tearsheet("portfolios", registry.portfolios["mix"], tmp_path / "store",
+                            tmp_path / "backtests", registry)  # fmt: skip
+    assert shown["backtest"] is not None and shown["backtest_heat"]  # from the repo's series
+    assert shown["paper"] is not None and shown["paper_heat"]  # from the store's ledger

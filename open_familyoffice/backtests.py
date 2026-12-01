@@ -10,7 +10,7 @@ from __future__ import annotations
 
 import hashlib
 import json
-from collections.abc import Mapping
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -25,6 +25,8 @@ PORTFOLIO_BACKTESTS = BACKTESTS / "portfolios"  # each portfolio's recorded back
 STRATEGIES = Path(__file__).parent / "strategies"  # code of a strategy with no rule
 NET = "strategy, net"  # the record's key for the strategy's own results, after costs
 BENCHMARK = "buy and hold"  # the record's key for the harness's benchmark
+SERIES = "series"  # the record's key for each period's end, net return and benchmark return
+DIGITS = 7  # a recorded return's decimal places: a tenth of a basis point, to keep files small
 # The metrics of the harness that a record keeps, beside the table's.
 KEPT = (
     "costs",
@@ -140,6 +142,11 @@ class Recorded:
         return rows(self.record[NET], self.record[BENCHMARK])
 
     @property
+    def series(self) -> list[tuple[str, float, float]]:
+        """Each period's end, net return and benchmark return, or none in an older record (#878)."""
+        return [(str(t), float(r), float(b)) for t, r, b in self.record.get(SERIES, [])]
+
+    @property
     def metrics(self) -> list[tuple[str, str]]:
         """Each kept metric's label and value (:mod:`labels`), in :data:`KEPT` order."""
         kept = self.record["metrics"]
@@ -211,3 +218,31 @@ def load_portfolio(unit: Any, registry: Any, folder: Path = PORTFOLIO_BACKTESTS)
     record = json.loads(path.read_text(encoding="utf-8"))
     same = record.get("fingerprint") == portfolio_fingerprint(registry, unit)
     return Recorded(record, same)
+
+
+def compact(series: Sequence[Sequence[Any]]) -> list[list[Any]]:
+    """A run's series as a record keeps it, each return rounded to :data:`DIGITS` places (#878).
+
+    Args:
+        series: Each period's end time, net return and benchmark return.
+
+    Returns:
+        The rows, as lists, for JSON.
+    """
+    return [[str(t), round(float(r), DIGITS), round(float(b), DIGITS)] for t, r, b in series]
+
+
+def dumps(record: Mapping[str, Any]) -> str:
+    """A record as its file holds it: indented, with each series row on one line.
+
+    Args:
+        record: The record.
+
+    Returns:
+        The JSON text, ending in a new line.
+    """
+    head = json.dumps({k: v for k, v in record.items() if k != SERIES}, indent=2)
+    if SERIES not in record:
+        return head + "\n"
+    rows = ",\n    ".join(json.dumps(row) for row in record[SERIES])
+    return f'{head[:-2]},\n  "{SERIES}": [\n    {rows}\n  ]\n}}\n'

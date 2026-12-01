@@ -41,7 +41,7 @@ def _portfolio_record(
     result: Any,
     when: datetime,
 ) -> dict[str, Any]:
-    """Build a serializable ``backtests/portfolios/<id>.json`` record (no raw series).
+    """Build a serializable ``backtests/portfolios/<id>.json`` record, with its return series.
 
     Args:
         registry: Loaded registry.
@@ -50,7 +50,8 @@ def _portfolio_record(
         when: Evaluation timestamp.
 
     Returns:
-        Derived summary dictionary for ``backtests/portfolios/<id>.json``.
+        Derived summary dictionary for ``backtests/portfolios/<id>.json``, with each period's
+        net and benchmark returns, which are derived results.
     """
     done = result.to_dict()
     series = done["series"]
@@ -68,6 +69,7 @@ def _portfolio_record(
         backtests.NET: bt.summary([float(r[1]) for r in series], years),
         backtests.BENCHMARK: bt.summary([float(r[2]) for r in series], years),
         "metrics": {k: done["metrics"][k]["value"] for k in backtests.KEPT if k in done["metrics"]},
+        backtests.SERIES: backtests.compact(series),  # the page's charts are drawn from it (#1040)
     }
 
 
@@ -246,7 +248,7 @@ def run_all(store_root: Path, venue: str = "ibkr-us-stocks", regime: str = "uk")
     backtests.PORTFOLIO_BACKTESTS.mkdir(parents=True, exist_ok=True)
     for pid in pids:
         rec = _portfolio_record(reg, reg.portfolios[pid], evals[pid], at)
-        (backtests.PORTFOLIO_BACKTESTS / f"{pid}.json").write_text(json.dumps(rec, indent=2) + "\n")
+        (backtests.PORTFOLIO_BACKTESTS / f"{pid}.json").write_text(backtests.dumps(rec))
     all_ids = [*pids, equal_p.id]
     extra = _compare_and_climb(reg, recs, evals, all_ids, strat_ids, targets, settings, ledger, at)
     verdicts = {pid: evals[pid].verdict for pid in all_ids}
@@ -264,13 +266,37 @@ def run_all(store_root: Path, venue: str = "ibkr-us-stocks", regime: str = "uk")
     }
 
 
+def pull_held(store_root: Path) -> None:  # pragma: no cover (it pulls from the network)
+    """Fill the scratch store with every series that the portfolios' strategies read (#1040).
+
+    Args:
+        store_root: The scratch store.
+    """
+    from open_familyoffice.cash import RISK_FREE
+    from open_familyoffice.fetchers import FETCHERS
+    from open_familyoffice.schedule import DAILY, bar_horizon
+    from open_familyoffice.strategies import reads
+    from open_familyoffice.tick import pull
+
+    reg = units.load()
+    held = {h.strategy for p in reg.portfolios.values() for h in p.holdings}
+    plan = {(RISK_FREE, DAILY): DAILY}
+    for unit in (reg.strategies[s] for s in sorted(held)):
+        bars = bar_horizon(unit.horizon)
+        plan |= {(source, bars): bars for source in reads(reg, unit)}
+    print(pull(Store(store_root), FETCHERS, plan, datetime.now(UTC)))
+
+
 def main() -> None:  # pragma: no cover
     """CLI entry point to evaluate portfolios and print a full #591 summary."""
     tmp = Path(tempfile.gettempdir())
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--store", type=Path, default=tmp / "ofo-portfolios")
     parser.add_argument("--out", type=Path, default=tmp / "ofo-portfolios-summary.json")
+    parser.add_argument("--pull", action="store_true", help="fill the store from the network first")
     args = parser.parse_args()
+    if args.pull:
+        pull_held(args.store)
     summary = run_all(args.store)
     args.out.write_text(json.dumps(summary, indent=2) + "\n", encoding="utf-8")
     print(f"Wrote full summary to {args.out}")

@@ -238,6 +238,20 @@ def backtest(record: Evaluation | None) -> Part | None:
     return part("The backtest, net of costs", record.series)
 
 
+def recorded(kept: Any) -> Part | None:
+    """The backtest part, from a backtest recorded in the repo, when the Volume has none (#1040).
+
+    Args:
+        kept: The recorded backtest (``backtests.Recorded``), or None.
+
+    Returns:
+        The part, or None when there is no record or it has no series.
+    """
+    if kept is None:
+        return None
+    return part("The backtest in the repo, net of costs", kept.series)
+
+
 def paper_market(ledger: Sequence[dict[str, Any]]) -> tuple[Market, Policy] | None:
     """A paper ledger's prices as a market, and its targets as a policy to replay (#236).
 

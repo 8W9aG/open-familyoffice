@@ -27,6 +27,7 @@ from open_familyoffice.graph import FDR, Edge
 from open_familyoffice.graphs import MACRO, NAME, Graph, graph
 from open_familyoffice.store import Store
 from open_familyoffice.tearsheet import backtest, paper
+from open_familyoffice.tearsheet import recorded as from_repo
 from open_familyoffice.units import KINDS, REGISTRY, load
 
 STORE_ENV = "OPENFAMILYOFFICE_STORE"  # the store folder whose records the tearsheets show
@@ -220,6 +221,7 @@ def _tearsheet(
         ran = backtest(record)
         traded = paper(s.ledger(kind, unit.id), VENUES[PAPER_VENUE])
         failure = _failure(kind, unit, store, record)
+    ran = ran or from_repo(kept)  # the series recorded in the repo, when the Volume has none
     parts = {"backtest": ran, "paper": traded, "read_at": read_at, "recorded": kept,
              "failure": failure}  # fmt: skip
     return parts | tearsheet_view.view(record, kept, ran, traded)
