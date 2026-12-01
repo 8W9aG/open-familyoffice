@@ -231,3 +231,28 @@ def test_oracle_catches_lookahead_on_penultimate_bar():
     )  # fmt: skip
     oracle = next(c for c in e.checks if c.name == "look-ahead oracle")
     assert not oracle.passed and e.verdict == "rejected"
+
+
+def test_capped_scales_futures_contract_volume_by_multiplier():
+    # Futures volume is reported in contracts while harness quantity is in underlying units (#652).
+    m = Market(
+        [T0],
+        {"HG": {T0: 4.0}},
+        {"HG": {}},
+        {"HG": {}},
+        volumes={"HG": {T0: 100.0}},
+        multipliers={"HG": 25_000.0},
+    )
+    # 25,000 lb is 1 contract (1% of 100 contracts), well below the 10% participation cap.
+    filled, share = fills.capped(m, "HG", T0, 25_000.0)
+    assert filled == pytest.approx(25_000.0)
+    assert share == pytest.approx(0.01)
+    # 500,000 lb is 20 contracts (20% of 100 contracts), capped at 10% = 250,000 lb.
+    capped_qty, big_share = fills.capped(m, "HG", T0, 500_000.0)
+    assert capped_qty == pytest.approx(250_000.0)
+    assert big_share == pytest.approx(0.20)
+    # Non-futures ticker defaults to multiplier 1.0.
+    eq = Market([T0], {"SPY": {T0: 100.0}}, {"SPY": {}}, {"SPY": {}}, volumes={"SPY": {T0: 100.0}})
+    eq_qty, eq_share = fills.capped(eq, "SPY", T0, 20.0)
+    assert eq_qty == pytest.approx(10.0)
+    assert eq_share == pytest.approx(0.20)

@@ -16,10 +16,13 @@ This skill turns one draw into a merged PR (#610). Run it once, or as `/loop lan
    ```
 3. **Run the checks** that the PR needs: `make lint` and `make test`. A PR that changes a package file also needs `make mutation BASE=origin/main` (`work-an-issue`, step 6).
 4. **Mark the PR ready:** `gh pr ready <number>`.
-5. **Merge `main` in,** then push. If that conflicts, don't resolve someone else's change by hand. Abort the merge, comment on the PR, and stop without merging.
+5. **Merge `main` in,** then push. If that conflicts, resolve it yourself, keeping both sides' work. The maintainer decided this on 2026-12-01.
+   - Each draw is a file of its own in `registry/draws/`, so two draws never conflict (#1076).
+   - In any other file, keep main's change and fit this branch's change to it. Then run `make lint` and `make test` again before the push.
 6. **Wait for every check,** then merge as `next-issue` step 6 does. Use `gh pr merge <number> --squash --match-head-commit <sha>`. Never pass `--admin`.
    - A PR that adds only files under `registry/` (the spec, its thesis and any new ticker) may merge when every check passes.
    - So may a PR that adds an operator to the interpreter, with its tests. The maintainer decided this on 2026-11-28.
+   - So may a PR that extends the grammar or fixes the harness so that a thesis can be tested, with tests of each new path. The maintainer decided this on 2026-12-01.
 7. **End with one line:**
    ```text
    RESULT: <draw id> <unit id> <verdict label> <PR number> <merged or why not>

@@ -1,0 +1,15 @@
+name: Long USDJPY only while the VIX is calm
+description: "Ranaldo and Söderlind's safe-haven yen (2010): the yen rises against the dollar when risk and volatility rise. Each day it holds USDJPY long while FRED's VIX (VIXCLS) is below its median of the last 252 daily values, and bills otherwise. The paper's relation is in the same period, so this tests whether yesterday's calm forecasts today's. The harness pays no interest on a currency position, so the dollar's carry over the yen is in neither the rule nor the benchmark. The benchmark is USDJPY bought and held. It is prelive: it trades nothing until promoted."
+horizon: daily
+status: prelive
+tickers: [USDJPY]
+datasets:
+  - {dataset: fred, symbol: VIXCLS}
+parameters:
+  window: 252
+rule:
+  score: price
+  when: series(fred.VIXCLS) < median(series(fred.VIXCLS), window)
+  sizing:
+    weights: equal
+    side: long
