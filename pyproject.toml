@@ -87,7 +87,8 @@ generated = ["registry/strategy.schema.json"]
 roadmap_project = 3  # the maintainer's GitHub project "Open Family Office Roadmap"
 # The units' pages that the accessibility check opens: each index, and a unit's page.
 a11y_pages = ["datasets/index.html", "datasets/*.html", "tickers/index.html", "tickers/*.html", "graph/index.html",
-              "strategies/index.html", "portfolios/index.html", "about.html"]
+              "strategies/index.html", "strategies/*.html", "portfolios/index.html",
+              "portfolios/*.html", "about.html"]
 data_only = []
 automatic_issue_workflows = []
 # The workflows that auto-merge starts on main after its merge (#104): a push would.

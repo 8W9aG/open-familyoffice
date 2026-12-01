@@ -32,7 +32,15 @@ METRICS = {
     "beta, market": ("Beta to the market", "ratio"),
     "beta, market down": ("Beta to the market, when it falls", "ratio"),
     "beta, market up": ("Beta to the market, when it rises", "ratio"),
+    "max gross exposure": ("Largest gross exposure", "percent"),
+    "max net exposure": ("Largest net exposure", "percent"),
+    "max share of daily volume": ("Largest share of a day's volume", "percent"),
+    "max fill share of bar volume": ("Largest fill's share of its bar's volume", "percent"),
+    "days to exit": ("Days to exit the largest position", "ratio"),
 }
+# The kind of value of a metric whose name varies, such as a stress scenario's, by its ending.
+ENDINGS = {": return": "percent", ": mean return": "small percent", ": drawdown": "percent",
+           ": share": "percent", ": Sortino": "ratio"}  # fmt: skip
 
 # Each number of a side's summary (:func:`summary`): its label and its format.
 SUMMARY = {"total": ("Total", "{:+.1%}"), "a year": ("A year", "{:+.1%}"),
@@ -61,9 +69,17 @@ def text(name: str, value: float, error: float | None = None) -> str:
         error: The standard error, or None.
 
     Returns:
-        Such as "0.35" or "4.2% ± 0.3%". A metric with no label has 4 significant figures.
+        Such as "0.35" or "4.2% ± 0.3%". A metric with no label and no known ending
+        (:data:`ENDINGS`) has 4 significant figures. An infinite value is "∞".
     """
-    form = FORMATS[METRICS[name][1]] if name in METRICS else "{:.4g}"
+    kind = (
+        METRICS[name][1]
+        if name in METRICS
+        else next((k for end, k in ENDINGS.items() if name.endswith(end)), None)
+    )
+    form = FORMATS[kind] if kind is not None else "{:.4g}"
+    if not math.isfinite(value):
+        return "∞" if value > 0 else "−∞" if value < 0 else "—"
     shown = form.format(value)
     return shown if error is None else f"{shown} ± {form.format(error)}"
 

@@ -153,5 +153,11 @@ def test_a_metric_has_one_label_and_one_format():
         and labels.text("min track record", 1323.2) == "1,323"
     )
     assert labels.text("excess after tax", -0.000467) == "-0.047%"
+    assert labels.text("LTCM and Russia: drawdown", 0.008095) == "0.8%"
+    assert labels.text("Covid: mean return", 0.0001) == "0.010%"
+    assert labels.text("x: share", 0.25) == "25.0%" and labels.text("x: Sortino", 1.234) == "1.23"
+    assert labels.text("x: return", 0.1) == "10.0%" and labels.text("days to exit", 0.17) == "0.17"
+    assert labels.text("days to exit", math.inf) == "∞" and labels.text("odd", -math.inf) == "−∞"
+    assert labels.text("odd", math.nan) == "—"
     with pytest.raises(ValueError, match="at least one return over a positive span"):
         labels.summary([0.01], 0.0)
