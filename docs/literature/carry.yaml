@@ -1,0 +1,6 @@
+credit: Koijen, Moskowitz, Pedersen & Vrugt, 2018
+section: Bonds, FX and commodities
+status: planned
+why: 'Carry, the return if prices stay unchanged, predicts returns in bonds, currencies, commodities and
+  equity futures. A global carry factor had a Sharpe ratio of 1.10 before costs. No costs are charged,
+  and its weights use the whole sample. It sets how the harness rolls futures (#221, #133).'

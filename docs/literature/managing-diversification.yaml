@@ -1,0 +1,5 @@
+credit: Meucci, 2009
+section: 'Evaluation: Sharpe inference and overfitting'
+status: planned
+why: 'The effective number of bets: the entropy of a portfolio''s risk shares across its principal portfolios.
+  Defined and illustrated, with no test out of sample. #767 reports it for each portfolio.'

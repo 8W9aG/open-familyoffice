@@ -1,0 +1,5 @@
+credit: Paleka, Goel, Geiping & Tramèr, 2025
+section: Forecasts, calibration and scoring
+status: planned
+why: 'How backtests of language-model forecasters leak the future through question choice, search and
+  knowledge cutoffs, and how to score them. #12 and #32 use it.'

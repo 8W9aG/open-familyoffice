@@ -1,0 +1,6 @@
+credit: Aronson, 2006
+section: 'Evaluation: Sharpe inference and overfitting'
+status: planned
+why: '6,402 technical rules on the S&P 500: about 320 pass an uncorrected 5% test, and none passes the
+  Reality Check or a permutation test. #11 tests the best strategy against the best-of-N null, and #7
+  keeps every rule''s returns.'

@@ -1,0 +1,6 @@
+credit: Borst, 2025
+section: 'Evaluation: Sharpe inference and overfitting'
+status: not applicable
+why: A blog HMM on 27 features, all fitted on the whole sample. BIC is still falling at K = 9. On random
+  walks the same pipeline picks K = 9 and shows large return gaps between states that predict nothing
+  out of sample.

@@ -1,0 +1,6 @@
+credit: Kan & Zhou, 2007
+section: 'Evaluation: Sharpe inference and overfitting'
+status: planned
+why: 'The plug-in mean-variance rule''s exact out-of-sample loss: 847% of its value with 10 assets and
+  60 months. A three-fund rule, adding the minimum-variance portfolio, does better but beats minimum variance
+  only from 180 months. Too long for the pool''s history (#614).'

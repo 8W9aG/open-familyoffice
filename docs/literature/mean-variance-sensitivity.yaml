@@ -1,0 +1,6 @@
+credit: Best & Grauer, 1991
+section: 'Evaluation: Sharpe inference and overfitting'
+status: used
+why: With 10 stocks, a rise of 23% in one mean drives an asset out of the efficient portfolio, and 78%
+  drives half out. No short sales steady the return, not the weights. It sizes why the pool uses no estimated
+  means.

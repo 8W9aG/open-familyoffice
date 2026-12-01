@@ -1,0 +1,6 @@
+credit: Politis & Romano, 1994
+section: 'Evaluation: Sharpe inference and overfitting'
+status: used
+why: Blocks of geometric length, wrapped round, give a stationary resample. Valid if $p \to 0$ and $Np
+  \to \infty$, best at $p \propto N^{-1/3}$, with no rule for the constant. `bootstrap.stationary` implements
+  it. `crash.py` fixes $q = 0.1$.

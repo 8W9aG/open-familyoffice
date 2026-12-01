@@ -1,0 +1,5 @@
+credit: Chen & Zimmermann, 2022
+section: 'Evaluation: Sharpe inference and overfitting'
+status: planned
+why: Open code reproduces 98% of 161 clearly significant predictors. The released returns are rebuilt
+  each year, with 26 of 212 revised in October 2026, so a store would keep each release as a vintage.

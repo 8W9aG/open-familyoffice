@@ -1,0 +1,6 @@
+credit: Maillard, Roncalli & Teïletche, 2010
+section: 'Evaluation: Sharpe inference and overfitting'
+status: planned
+why: 'Equal risk contribution sits between minimum variance and 1/N, and equals inverse volatility when
+  correlations are equal. It beat both on global assets, 1995–2008, mainly through 2008. For #614, inverse
+  volatility first, ERC as a trial.'

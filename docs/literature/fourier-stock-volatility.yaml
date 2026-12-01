@@ -1,0 +1,6 @@
+credit: m-earl, n.d.
+section: Forecasts, calibration and scoring
+status: not applicable
+why: 'A student-style site that ranks five securities by "Fourier magnitude". By Parseval''s theorem that
+  is the standard deviation again: a simulation gives a correlation of 0.9999. Calendar effects are the
+  periodicities worth testing.'

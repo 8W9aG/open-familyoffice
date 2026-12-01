@@ -1,0 +1,6 @@
+credit: Clarke, de Silva & Thorley, 2006
+section: 'Evaluation: Sharpe inference and overfitting'
+status: planned
+why: 'Minimum variance on a shrunk covariance had three-quarters of the market''s risk from 1968 to 2005,
+  at no lower return. The return has no test, and much of it is small-cap and value. #614''s correlation-aware
+  candidate.'

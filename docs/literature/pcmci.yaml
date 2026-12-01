@@ -1,0 +1,7 @@
+title: Detecting and Quantifying Causal Associations in Large Nonlinear Time Series Datasets
+credit: Runge, Nowack, Kretschmer, Flaxman & Sejdinovic, 2019
+section: Causality and the dependency graph
+status: used
+why: 'PCMCI tests each lagged link given the other series'' pasts. It kept false positives near 5% where
+  Granger tests lost power, in simulations that meet its assumptions. Markets break them: hidden drivers,
+  trends, same-day effects. #187 should prefer LPCMCI and count the search.'

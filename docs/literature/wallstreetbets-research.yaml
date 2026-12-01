@@ -1,0 +1,6 @@
+credit: Bradley, Hanousek, Jame & Xiao, 2024
+section: 'Evaluation: Sharpe inference and overfitting'
+status: not applicable
+why: WSB due-diligence posts predicted a month's returns before the GameStop squeeze, about 2.3% per report
+  outside GME and AMC, and nothing after it. Regressions only, with no portfolio or costs. A lesson for
+  a signal whose source changes, and for point-in-time posts (#516).

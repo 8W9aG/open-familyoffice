@@ -1,0 +1,6 @@
+credit: Hassler, 2016, with Hassler & Pohle, 2019
+section: 'Evaluation: Sharpe inference and overfitting'
+status: not applicable
+why: The book is unread. Long-memory forecasts beat short-memory ones by small, untested margins. Simulations
+  show that independent random walks regressed in levels look related 87–97% of the time, and that a one-year
+  half-life estimate is biased short.

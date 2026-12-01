@@ -1,0 +1,6 @@
+title: Controlling the False Discovery Rate
+credit: Benjamini & Hochberg, 1995
+section: 'Evaluation: Sharpe inference and overfitting'
+status: used
+why: The step-up procedure behind `haircut.bh` and the graph's q-values. It is proved for independent
+  test statistics only, and the graph's tests are dependent.

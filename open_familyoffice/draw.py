@@ -416,9 +416,8 @@ def steps(d: Draw) -> list[str]:
         The steps, in order.
     """
     unit = d.unit or "<id>"
-    store = "--store <scratch folder>"
-    run = (f"uv run python scripts/backtest.py {unit} {store}" if d.kind == "strategies" else
-           f"uv run open-familyoffice evaluate-portfolio {unit} {store}")  # fmt: skip
+    run = (f"uv run python scripts/backtest.py {unit}" if d.kind == "strategies" else
+           f"uv run open-familyoffice evaluate-portfolio {unit} --store <folder>")  # fmt: skip
     read = (f"registry/{d.kind}/{d.unit}.yaml and registry/{d.kind}/{d.unit}.md: address "
             "what failed there, as a new trial in the same family" if d.unit else
             f"the suggestions: {json.dumps(d.suggestions)}")  # fmt: skip

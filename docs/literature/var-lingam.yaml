@@ -1,0 +1,6 @@
+credit: Hyvärinen et al., 2010
+section: Causality and the dependency graph
+status: planned
+why: 'VAR-LiNGAM orders effects within a period from non-Gaussian, independent shocks. Volatility clustering
+  breaks independence over time, and its finance example''s instantaneous effects are time-zone gaps.
+  #187 can use it on series that close together, with a block bootstrap.'

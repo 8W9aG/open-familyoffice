@@ -1,0 +1,5 @@
+credit: Niederhoffer and Kenner, 2003
+section: 'Evaluation: Sharpe inference and overfitting'
+status: not applicable
+why: 'Tests market lore by counting, but allows for none of its own searches, tests nothing out of sample
+  and charges no costs. The harness does all three. Its 1997 ruin is the case for #445 and #448.'

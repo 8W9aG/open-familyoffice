@@ -1,0 +1,5 @@
+credit: Newey & West, 1987
+section: 'Evaluation: Sharpe inference and overfitting'
+status: used
+why: Bartlett weights make the long-run covariance positive semi-definite, and consistent if the lag grows
+  slower than T^(1/4). `metrics.long_run_variance` is this estimator. The note gives no rule for the lag.

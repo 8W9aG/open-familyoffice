@@ -1,0 +1,5 @@
+credit: BLS, read 2026
+section: Data sources and point-in-time data
+status: not applicable
+why: FRED carries every BLS series family the repo might use, with ALFRED's vintages, which the BLS API
+  lacks. No strategy needs a series that FRED doesn't have.

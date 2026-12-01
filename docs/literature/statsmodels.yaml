@@ -1,0 +1,6 @@
+credit: Seabold & Perktold, 2010
+section: Data sources and point-in-time data
+status: used
+why: 'The standard Python econometrics library: HAC errors, unit roots, VAR and Granger tests, regime
+  switching and diagnostics. It has no block bootstrap, DSR, PBO or StepM, so the evaluator keeps its
+  own. It is a core dependency, behind the guards of `econometrics.py` against its full-sample fits (#315).'
