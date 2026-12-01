@@ -69,5 +69,5 @@ Mean gross exposure was 21.5%. Costs were 0.6% of capital over the run, 1% of th
 
 ## Literature issues opened
 
-- #1075: Erb & Harvey (2013), *Financial Analysts Journal*, with its 2020 follow-up.
-- #1074, not literature: the interpreter mixes a daily and a monthly input's offsets.
+- Issue #1075: Erb & Harvey (2013), *Financial Analysts Journal*, with its 2020 follow-up.
+- Issue #1074, not literature: the interpreter mixes a daily and a monthly input's offsets.
