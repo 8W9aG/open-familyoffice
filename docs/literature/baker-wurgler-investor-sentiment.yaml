@@ -1,0 +1,4 @@
+credit: Baker & Wurgler, 2006
+section: 'Evaluation: Sharpe inference and overfitting'
+status: planned
+why: 'A six-proxy market sentiment index flips cross-sectional return spreads across size, age, volatility, profitability, dividends, and growth/distress (1963–2001), before costs on equal-weighted deciles with full-sample PCA. Guides #812, #965, and #966 on conditioning, point-in-time index construction, and microcap cost guards.'
