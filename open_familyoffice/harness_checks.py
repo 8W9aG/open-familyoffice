@@ -10,11 +10,13 @@ under its line limit (#435).
 from __future__ import annotations
 
 import math
+import operator
+import statistics
 from collections.abc import Sequence
 from dataclasses import replace
 from typing import TYPE_CHECKING
 
-from open_familyoffice import cash
+from open_familyoffice import cash, dividend_tax, fills
 from open_familyoffice.evaluation import Check, Estimate, Evaluation
 from open_familyoffice.metrics import min_track_record, moments, sharpe_ratio
 from open_familyoffice.units import Registry
@@ -73,6 +75,8 @@ def with_checks(e: Evaluation, run: Run, registry: Registry, tickers: Sequence[s
         checks += (Check("borrow fee", False, "a warning that doesn't change the verdict (#554): "
                          f"shorts pay a default fee of {settings.venue.borrow_fee:.2%} a year, "
                          "not each stock's own rate"),)  # fmt: skip
+    if settings.maker:  # trade-through maker fill report, warning only (#439)
+        checks += (fills.limit_check(run.unfilled, run.touched),)
     pace, warning = speed(run, settings.capital)
     return replace(e, metrics=metrics | pace, checks=e.checks + checks + warning)
 
@@ -112,3 +116,29 @@ def speed(run: Run, capital: float) -> tuple[dict[str, Estimate], tuple[Check, .
               f"its Sharpe ratio before costs, {limit} Carver's limit of a third")  # fmt: skip
     return ({"costs' share of the sharpe ratio": Estimate(share)},
             (Check("trading speed", within, reason),))  # fmt: skip
+
+
+def _excess(run: Run, benchmark: Run, settings: Settings) -> float:
+    """The run's mean excess over a benchmark per period, after costs and, if it can, tax.
+
+    Args:
+        run: The strategy's run.
+        benchmark: The benchmark's run, on the same times.
+        settings: The tax regime and the capital.
+
+    Returns:
+        The mean excess, less the difference in tax spread over the periods.
+
+    Raises:
+        ValueError: The benchmark's times differ from the run's.
+    """
+    if benchmark.times != run.times:
+        raise ValueError("the benchmark's times differ from the strategy's")
+    gap = statistics.fmean(map(operator.sub, run.returns, benchmark.returns))
+    if run.short:
+        return gap
+    # Each run's tax over its years, with each year's losses carried to the next.
+    extra = dividend_tax.total(settings.regime, run.trades, run.dividends) - dividend_tax.total(
+        settings.regime, benchmark.trades, benchmark.dividends
+    )
+    return gap - extra / settings.capital / len(run.returns)
