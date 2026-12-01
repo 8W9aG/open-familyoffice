@@ -17,7 +17,6 @@ two or more tickers. Capital not held in any ticker earns the bill rate (:mod:`c
 from __future__ import annotations
 
 import math
-import operator
 import statistics
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, field, replace
@@ -28,15 +27,15 @@ from typing import Any
 from open_familyoffice import (
     betas,
     cash,
-    dividend_tax,
     edges,
+    fills,
     futures,
     paydates,
     pointintime,
     quality,
     search,
 )
-from open_familyoffice.actions import basis, consistent
+from open_familyoffice.actions import CLOSE, DIVIDEND, basis
 from open_familyoffice.align import by_day, carry
 from open_familyoffice.benchmarks import Policy, buy_and_hold, one_over_n
 from open_familyoffice.benchmarks import _period as _period
@@ -46,7 +45,7 @@ from open_familyoffice.dividend_tax import Dividend
 from open_familyoffice.evaluation import Evaluation
 from open_familyoffice.feed import Feed, Lazy, incremental
 from open_familyoffice.fetchers import BACKFILL
-from open_familyoffice.fills import capped as cap_fill
+from open_familyoffice.harness_checks import _excess as _excess
 from open_familyoffice.harness_checks import with_checks as _report
 from open_familyoffice.matching import Trade, reinvested
 from open_familyoffice.oracle import Oracle
@@ -83,6 +82,9 @@ class Run:
         capped: The fills cut to :data:`stress.PARTICIPATION` of their bar's volume.
         unvolumed: The fills at a bar with no volume, which no cap could limit.
         dividends: The dividends received on long positions, each at its pay day (#432).
+        unfilled: The maker orders that didn't fill because the next bar didn't trade
+            through (#439).
+        touched: The unfilled maker orders that touched the limit without trading through.
     """
 
     times: tuple[str, ...]
@@ -98,6 +100,8 @@ class Run:
     capped: int = 0
     unvolumed: int = 0
     dividends: tuple[Dividend, ...] = ()
+    unfilled: int = 0
+    touched: int = 0
 
 
 @dataclass(frozen=True)
@@ -115,6 +119,8 @@ class Market:
         currencies: Each ticker's currency, for the US tax withheld on its dividends.
         multipliers: Each futures ticker's multiplier, so a fill is charged in contracts (#391).
         rolls: Each futures ticker's estimated roll days, each charged as two fills.
+        highs: Each ticker's bar high at each time it has one (#439).
+        lows: Each ticker's bar low at each time it has one (#439).
     """
 
     times: list[datetime]
@@ -127,6 +133,8 @@ class Market:
     currencies: dict[str, str] = field(default_factory=dict)
     multipliers: dict[str, float] = field(default_factory=dict)
     rolls: dict[str, set[date]] = field(default_factory=dict)
+    highs: dict[str, dict[datetime, float]] = field(default_factory=dict)
+    lows: dict[str, dict[datetime, float]] = field(default_factory=dict)
 
 
 def market(tickers: Mapping[str, Sequence[dict[str, Any]]], end: datetime,
@@ -148,31 +156,35 @@ def market(tickers: Mapping[str, Sequence[dict[str, Any]]], end: datetime,
     """
     if not tickers:
         raise ValueError("a run needs at least one ticker")
-    closes, dividends, spreads, volumes = {}, {}, {}, {}
+    closes, dividends, spreads, volumes, highs, lows = {}, {}, {}, {}, {}, {}
     for ticker, records in tickers.items():
-        delay = (delays or {}).get(ticker)
-        bars = consistent(records, end, delay)
-        closes[ticker] = {b.time: b.close for b in bars if b.close is not None and b.close > 0}
-        dividends[ticker] = {b.time: b.dividend for b in bars if b.dividend}
-        shown = basis(records, end, delay)
+        shown = basis(records, end, (delays or {}).get(ticker))
+        parsed = [(datetime.fromisoformat(b.time), b.values) for b in shown]
+        closes[ticker] = {t: c for t, v in parsed if (c := v.get(CLOSE)) is not None and c > 0}
+        dividends[ticker] = {t: d for t, v in parsed if (d := v.get(DIVIDEND))}
         months = {b.time[:7] for b in shown}  # "YYYY-MM", as simulate looks a spread up
         spreads[ticker] = quoted(lagged(monthly(shown)), (quotes or {}).get(ticker), months)
-        volumes[ticker] = {datetime.fromisoformat(b.time): b.values["Volume"]
-                           for b in shown if "Volume" in b.values}  # fmt: skip
+        volumes[ticker] = {t: v["Volume"] for t, v in parsed if "Volume" in v}
+        highs[ticker] = {t: v["High"] for t, v in parsed if "High" in v}
+        lows[ticker] = {t: v["Low"] for t, v in parsed if "Low" in v}
     # Daily bars from different markets, by trading date (#846), on every ticker's times (#854).
     times, closes = carry(by_day(closes))
     if len(times) < 2:
         raise ValueError(f"{len(times)} time(s): a run needs at least 2")
-    return Market(times, closes, dividends, spreads, volumes)
+    return Market(
+        times, closes, dividends, spreads, volumes, highs=by_day(highs), lows=by_day(lows)
+    )
 
 
 def simulate(m: Market, policy: Policy, model: CostModel, capital: float,  # long-function: one loop
-             horizon: str | None = None) -> Run:  # fmt: skip
+             horizon: str | None = None, *, maker: bool = False) -> Run:  # fmt: skip
     """Hold the policy's weights from each shared time to the next, net of costs.
 
     The share 1 − Σw earns the period's bill rate (``m.cash``). Over 100% invested, the
     share is negative, and the borrowing pays it. With a ``horizon``, the policy acts at the
-    first time of each of its periods only, as the tick does (``schedule.due``, #835).
+    first time of each of its periods only, as the tick does (``schedule.due``, #835). With
+    ``maker`` true, each rebalance rests at the bar's close and fills only when the next bar
+    trades strictly through that limit (#439).
 
     Args:
         m: The market.
@@ -180,6 +192,7 @@ def simulate(m: Market, policy: Policy, model: CostModel, capital: float,  # lon
         model: The venue's cost model.
         capital: The starting capital, in currency.
         horizon: The strategy's or portfolio's horizon, or None to act at every time.
+        maker: Whether orders rest as maker limits filled only on a trade-through (#439).
 
     Returns:
         The run.
@@ -188,6 +201,7 @@ def simulate(m: Market, policy: Policy, model: CostModel, capital: float,  # lon
     returns, trades, turnovers, held, bills = [], [], [], [], []
     costs, short, financed, last = 0.0, False, 0.0, None
     worst, capped, unvolumed = 0.0, 0, 0  # the fills against their bars' volume (#383)
+    unfilled, touched = 0, 0  # maker orders that didn't trade through (#439)
     owed: list[paydates.Receivable] = []  # dividends gone ex and not yet paid (#432)
     received: list[Dividend] = []
     # Index dividends once by enclosing bar instead of scanning every bar (#998).
@@ -198,19 +212,27 @@ def simulate(m: Market, policy: Policy, model: CostModel, capital: float,  # lon
         target, last = (policy(start, dict(weights)), start) if acts else (dict(weights), last)
         # A ticker with no close at either end isn't listed yet or has stopped: it goes to cash.
         target = {k: w for k, w in target.items() if {start, end} <= m.closes[k].keys()}
-        short = short or any(w < 0 for w in target.values())
         cost = 0.0  # trade from the drifted weights to the targets, and charge each fill
         for ticker in sorted(set(weights) | set(target)):
             change = target.get(ticker, 0.0) - weights.get(ticker, 0.0)
             if change == 0:
                 continue
             price = m.closes[ticker][start]
+            if maker and end in m.closes[ticker]:  # a resting limit must trade through (#439)
+                filled, touched_only = fills.limit_fill(m, ticker, end, change, price)
+                if not filled:
+                    unfilled, touched = unfilled + 1, touched + touched_only
+                    if ticker in weights:
+                        target[ticker] = weights[ticker]
+                    else:
+                        target.pop(ticker, None)
+                    continue
             spread = m.spreads[ticker].get(start.strftime("%Y-%m"), 0.0) * price
             quantity, owned = abs(change) * capital / price, units.get(ticker, 0.0)
             if not target.get(ticker) and owned > 0:  # pragma: no mutate, sell out every unit
                 quantity = owned
             if end in m.closes[ticker]:  # a ticker that stops trading leaves in full
-                wanted, (quantity, share) = quantity, cap_fill(m, ticker, start, quantity)
+                wanted, (quantity, share) = quantity, fills.capped(m, ticker, start, quantity)
                 unvolumed += share is None
                 worst = max(worst, share or 0.0)
                 if quantity < wanted:  # the rest waits for the policy's next action
@@ -218,10 +240,12 @@ def simulate(m: Market, policy: Policy, model: CostModel, capital: float,  # lon
                     moved = math.copysign(quantity * price / capital, change)
                     target[ticker] = weights.get(ticker, 0.0) + moved
             units[ticker] = owned + math.copysign(quantity, change)
-            fill = futures.fill(model, price, quantity, spread, m.multipliers.get(ticker, 1.0))
+            fill = futures.fill(model, price, quantity, spread, m.multipliers.get(ticker, 1.0),
+                                maker=maker)  # fmt: skip
             cost += fill
             trades.append(Trade(ticker, start.date(), math.copysign(quantity, change),
                                 price, fill))  # fmt: skip
+        short = short or any(w < 0 for w in target.values())
         cost += futures.roll_cost(model, units, m, start, end)  # each roll is two fills (#391)
         turnovers.append(sum(abs(target.get(t, 0.0) - weights.get(t, 0.0))
                              for t in set(weights) | set(target)))  # fmt: skip
@@ -252,7 +276,7 @@ def simulate(m: Market, policy: Policy, model: CostModel, capital: float,  # lon
     return Run(tuple(t.isoformat() for t in m.times[1:]), tuple(returns),
                statistics.fmean(turnovers), costs, tuple(trades), short, tuple(held),
                tuple(bills) if m.cash else (), financed, worst, capped, unvolumed,
-               tuple(received))  # fmt: skip
+               tuple(received), unfilled, touched)  # fmt: skip
 
 
 def benchmark_runs(m: Market, tickers: Sequence[str], model: CostModel,
@@ -333,6 +357,9 @@ class Settings:
         conditions: The factor series that the stress report finds market conditions in (#328).
         graphs: Reads a dependency graph's version as of a time, such as ``Store.graph``, for
             the edges a strategy rests on (#430). None reports no edges.
+        maker: Whether the strategy places resting limit orders filled only on a trade-through
+            (#439).
+        bad_tick_sigmas: Trailing standard-deviation threshold for bad-tick warnings (#439).
     """
 
     venue: CostModel
@@ -345,6 +372,8 @@ class Settings:
     features: tuple[Feature, ...] = ()
     conditions: tuple[Source, ...] = ()
     graphs: edges.Reader | None = None
+    maker: bool = False
+    bad_tick_sigmas: float = quality.BAD_TICK
 
 
 def evaluate(registry: Registry, records: Records, strategy: Strategy, targets: Targets,
@@ -376,18 +405,16 @@ def evaluate(registry: Registry, records: Records, strategy: Strategy, targets: 
     money = {t: registry.tickers[t].currency for t in tickers}
     pays = {t: s for t in tickers for s in registry.tickers[t].sources
             if s.dataset == paydates.DATASET}  # fmt: skip
-    m = replace(
-        m,
-        dividends=net_dividends(m.dividends, money, settings.regime),
-        cash=cash.bill_returns(records.get(cash.RISK_FREE, ()), m.times),
-        pay_lags={t: paydates.lags(records.get(s, ()), at) for t, s in pays.items()},
-        currencies=money,
-    )
+    m = replace(m, dividends=net_dividends(m.dividends, money, settings.regime),
+                cash=cash.bill_returns(records.get(cash.RISK_FREE, ()), m.times),
+                pay_lags={t: paydates.lags(records.get(s, ()), at) for t, s in pays.items()},
+                currencies=money)  # fmt: skip
     m = futures.priced(m, {t: registry.tickers[t].contract for t in tickers})
     model, capital, feed = settings.venue, settings.capital, settings.feed
     run = simulate(m, strategy_policy(registry, strategy, records, targets, feed), model, capital,
-                   strategy.horizon)  # fmt: skip
-    family = _family(family, run, registry, records, strategy, m, settings)  # #956, #435
+                   strategy.horizon, maker=settings.maker)  # fmt: skip
+    given = family(run.times, run.returns) if callable(family) else family  # #956
+    family = given or _searched(registry, records, strategy, m, settings)  # #435
     # The benchmarks, on the same times and costs. StepM takes buy-and-hold.
     held = (benchmarks := benchmark_runs(m, tickers, model, capital))[0]
     oracle = Oracle(tickers[0])
@@ -404,29 +431,11 @@ def evaluate(registry: Registry, records: Records, strategy: Strategy, targets: 
     series = tuple((run.times[i], run.returns[i], held.returns[i]) for i in range(len(run.times)))
     extra = report(run, m, records, at, settings) | betas.report(run, held, m.times, records, at)
     e = _report(replace(judge(case), series=series), run, registry, tickers, settings, extra)
-    faults = quality.checks(registry, records, firsts, at, strategy.horizon)
+    faults = quality.checks(
+        registry, records, firsts, at, strategy.horizon, settings.bad_tick_sigmas
+    )
     relied = edges.check(strategy.edges, settings.graphs, at)  # reported only (#430)
     return replace(e, checks=e.checks + faults + pointintime.checks(settings.features, m) + relied)
-
-
-def _family(family: Family | FamilyOf | None, run: Run, registry: Registry, records: Records,
-            strategy: Strategy, m: Market, settings: Settings) -> Family | None:  # fmt: skip
-    """The trials a run is judged against: those given, the ledger's, or its own search's.
-
-    Args:
-        family: The family as given, or a function of the run that reads it (#956).
-        run: The strategy's run.
-        registry: The registry.
-        records: The series' stored lines.
-        strategy: The strategy.
-        m: Its market.
-        settings: The settings.
-
-    Returns:
-        The family, or None for a single trial.
-    """
-    given = family(run.times, run.returns) if callable(family) else family
-    return given or _searched(registry, records, strategy, m, settings)
 
 
 def _searched(registry: Registry, records: Records, strategy: Strategy, m: Market,
@@ -470,30 +479,5 @@ def _point(registry: Registry, records: Records, point: Strategy, m: Market,
     if code is None:
         raise ValueError(f"{point.id} declares a search, but its code has no with_parameters")
     policy = strategy_policy(registry, point, records, code, settings.feed)
-    return simulate(m, policy, settings.venue, settings.capital, point.horizon)
-
-
-def _excess(run: Run, benchmark: Run, settings: Settings) -> float:
-    """The run's mean excess over a benchmark per period, after costs and, if it can, tax.
-
-    Args:
-        run: The strategy's run.
-        benchmark: The benchmark's run, on the same times.
-        settings: The tax regime and the capital.
-
-    Returns:
-        The mean excess, less the difference in tax spread over the periods.
-
-    Raises:
-        ValueError: The benchmark's times differ from the run's.
-    """
-    if benchmark.times != run.times:
-        raise ValueError("the benchmark's times differ from the strategy's")
-    gap = statistics.fmean(map(operator.sub, run.returns, benchmark.returns))
-    if run.short:
-        return gap
-    # Each run's tax over its years, with each year's losses carried to the next.
-    extra = dividend_tax.total(settings.regime, run.trades, run.dividends) - dividend_tax.total(
-        settings.regime, benchmark.trades, benchmark.dividends
-    )
-    return gap - extra / settings.capital / len(run.returns)
+    return simulate(m, policy, settings.venue, settings.capital, point.horizon,
+                    maker=settings.maker)  # fmt: skip

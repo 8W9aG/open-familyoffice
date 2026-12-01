@@ -180,3 +180,79 @@ def test_checks_use_the_datasets_backfill_delay():
     other = Source("prices", "AAA")
     (none,) = quality.checks(_registry("equities"), {other: late}, {"AAA": other}, read, "daily")
     assert "0 bars" in none.reason
+
+
+def test_bad_ticks_flags_beyond_chan_four_sigmas_and_validates_inputs():
+    import pytest
+
+    assert quality.BAD_TICK == 4.0
+    for bad_sigmas, bad_window in ((0.0, 60), (-1.0, 60), (4.0, 1), (4.0, 0)):
+        with pytest.raises(ValueError, match="sigmas must be positive"):
+            quality.bad_ticks([], [], sigmas=bad_sigmas, window=bad_window)
+
+    up, down = 1.01, 1 / 1.01
+    closes = [100.0]
+    for i in range(quality.WINDOW):
+        closes.append(closes[-1] * (up if i % 2 else down))
+    returns = [b / a - 1 for a, b in zip(closes, closes[1:], strict=False)]
+    sd = statistics.stdev(returns)
+    times = [START + timedelta(days=d) for d in range(len(closes) + 2)]
+
+    # Just below 4σ passes; just above +4σ and -4σ are both flagged with exact return and z.
+    below = closes + [closes[-1] * (1 + quality.BAD_TICK * sd * 0.999)]
+    assert quality.bad_ticks(times[:-1], below) == []
+
+    spike_up = quality.BAD_TICK * sd * 1.001
+    over_up = closes + [closes[-1] * (1 + spike_up)]
+    (hit,) = quality.bad_ticks(times[:-1], over_up)
+    assert hit.time == times[-2]
+    assert hit.move == pytest.approx(spike_up)
+    assert hit.z == pytest.approx(abs(spike_up) / sd)
+
+    spike_dn = -(quality.BAD_TICK * sd * 1.1)
+    over_dn = closes + [closes[-1] * (1 + spike_dn)]
+    (drop,) = quality.bad_ticks(times[:-1], over_dn)
+    assert drop.time == times[-2] and drop.move == pytest.approx(spike_dn)
+    assert drop.z == pytest.approx(abs(spike_dn) / sd)
+
+    # Minimum window=2 boundary and 0 < sigmas <= 1 both work; len == window + 1 returns [].
+    mini_t = [START + timedelta(days=d) for d in range(4)]
+    assert quality.bad_ticks(mini_t[:3], [100.0, 101.0, 100.0], sigmas=4.0, window=2) == []
+    mini_hits = quality.bad_ticks(mini_t, [100.0, 101.0, 100.0, 120.0], sigmas=0.5, window=2)
+    assert len(mini_hits) == 1 and mini_hits[0].time == mini_t[-1]
+
+
+def test_jumps_reads_window_at_call_time_and_checks_keeps_sub_dollar_closes(monkeypatch):
+    mini_t = [START + timedelta(days=d) for d in range(4)]
+    monkeypatch.setattr(quality, "WINDOW", 2)
+    assert quality.jumps(mini_t, [100.0, 101.0, 100.0, 120.0]) == [mini_t[-1]]
+
+    src = Source("prices", "PENNY")
+    sub_dollar = [_line(d, 0.5) for d in range(5)]
+    (chk,) = quality.checks(_registry("equities"), {src: sub_dollar}, {"AAA": src}, AT, "daily")
+    assert "5 bars:" in chk.reason
+
+
+def test_bad_tick_checks_names_each_bar_and_emits_below_jump_threshold():
+    assert quality.bad_tick_checks("AAA", []) == ()
+    points = _weekdays(100, seed=0, vol=0.01)
+    # Plant a 5σ move (over Chan's 4σ, under #441's 8σ JUMP): data quality passes, bad tick fires.
+    closes = [c for _, c in points]
+    rets = [b / a - 1 for a, b in zip(closes[10:70], closes[11:71], strict=False)]
+    sd = statistics.stdev(rets)
+    bump = 1 + 5.0 * sd
+    bumped = points[:71] + [(d, c * bump) for d, c in points[71:]]
+    src = Source("prices", "AAA")
+    found = quality.checks(_registry("equities"), {src: _lines(bumped)}, {"AAA": src}, AT, "daily")
+    assert [c.name for c in found] == ["data quality", "bad tick"]
+    assert found[0].passed  # 5σ is below 8σ JUMP
+    assert not found[1].passed
+    bar_time = (START + timedelta(days=points[71][0])).isoformat()
+    prefix = f"a warning that doesn't change the verdict (#439): AAA bar {bar_time}"
+    assert prefix in found[1].reason
+    assert "over 4σ" in found[1].reason
+    # Raising sigmas above 5σ silences the warning.
+    quiet = quality.checks(
+        _registry("equities"), {src: _lines(bumped)}, {"AAA": src}, AT, "daily", sigmas=6.0
+    )
+    assert [c.name for c in quiet] == ["data quality"]

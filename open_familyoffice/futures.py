@@ -28,7 +28,7 @@ LEAD = timedelta(days=5)  # how long before the end of the month before expiry a
 
 
 def fill(model: CostModel, price: float, quantity: float, spread: float,
-         multiplier: float) -> float:  # fmt: skip
+         multiplier: float, *, maker: bool = False) -> float:  # fmt: skip
     """The cost of one fill, counted in contracts for a future.
 
     Args:
@@ -37,11 +37,14 @@ def fill(model: CostModel, price: float, quantity: float, spread: float,
         quantity: The units filled.
         spread: The quoted spread at the fill, in price.
         multiplier: The currency that one point is worth, or 1 for anything else.
+        maker: Whether the fill rested on the book at its limit (#439).
 
     Returns:
         The cost, as ``model.charge`` gives it, on contracts.
     """
-    return model.charge(price * multiplier, quantity / multiplier, spread=spread * multiplier)
+    return model.charge(
+        price * multiplier, quantity / multiplier, maker=maker, spread=spread * multiplier
+    )
 
 
 def roll_days(months: Iterable[str], first: date, last: date) -> set[date]:
