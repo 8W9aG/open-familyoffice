@@ -1,0 +1,6 @@
+credit: Coqueret, 2023
+section: 'Evaluation: Sharpe inference and overfitting'
+status: planned
+why: 'Spanning every combination of design choices doubles the range of t-statistics that one-at-a-time
+  robustness checks show. #11''s sensitivity report should span the grid. The paper''s 8.2 path threshold
+  has no null.'

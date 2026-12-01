@@ -1,0 +1,7 @@
+title: Darts
+credit: Herzen et al., 2022
+section: Forecasts, calibration and scoring
+status: not applicable
+why: One interface over classical, tree and deep forecasting models, with a walk-forward that retrains
+  by default. It trusts the user on which covariates were known when, and on what a pre-trained model
+  saw. The page gives a leakage checklist.

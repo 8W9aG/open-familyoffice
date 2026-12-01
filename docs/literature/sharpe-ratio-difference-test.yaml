@@ -1,0 +1,5 @@
+credit: Ledoit & Wolf, 2008
+section: 'Evaluation: Sharpe inference and overfitting'
+status: planned
+why: 'A studentized block bootstrap for the difference of two Sharpe ratios, which keeps its size where
+  the usual JKM test over-rejects. #8 implements it.'

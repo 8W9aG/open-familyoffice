@@ -1,0 +1,6 @@
+credit: Moreira & Muir, 2017
+section: 'Evaluation: Sharpe inference and overfitting'
+status: planned
+why: 'Scaling a factor by the inverse of last month''s variance gave the market an alpha of 4.86% a year,
+  before costs. The scale is set on the full sample, and no Sortino or drawdown is measured. #605 would
+  test it on SPY after financing.'

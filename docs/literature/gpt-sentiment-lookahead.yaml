@@ -1,0 +1,6 @@
+credit: Glasserman & Lin, 2023
+section: Forecasts, calibration and scoring
+status: planned
+why: Hiding company names from headlines changed GPT-3.5's answers, and anonymised headlines did better
+  in sample. The test can't split look-ahead from distraction, so an LLM strategy here should be tested
+  only after the model's release.

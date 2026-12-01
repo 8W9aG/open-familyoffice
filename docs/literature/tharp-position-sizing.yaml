@@ -1,0 +1,6 @@
+credit: Tharp, 2008
+section: Forecasts, calibration and scoring
+status: planned
+why: 'R-multiples, the SQN and 31 sizing models, chosen by resampling trades. SQN is a t-statistic with
+  an error of about one, and resampling one trade at a time understates drawdown under regimes. Bears
+  on M8, #156 and #328.'

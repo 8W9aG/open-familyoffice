@@ -1,0 +1,6 @@
+credit: Carver, 2015
+section: Bonds, FX and commodities
+status: planned
+why: Reviewed from Carver's blog, not the book. Scaled forecasts, fixed weights from equal or handcrafted
+  weights, volatility sizing, and costs below 0.13 Sharpe a year. The repo's cap of 1 times capital limits
+  its 25% target.

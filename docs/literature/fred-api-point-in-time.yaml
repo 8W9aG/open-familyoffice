@@ -1,0 +1,5 @@
+credit: Federal Reserve Bank of St. Louis, read 2026
+section: Data sources and point-in-time data
+status: used
+why: 'The API returns today''s vintage by default. Its real-time parameters give each value as known on
+  a past date. The tick''s fetcher reads the latest revision and dates it by period, which #295 fixes.'

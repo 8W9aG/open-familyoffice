@@ -1,0 +1,6 @@
+credit: Santoni, Jouanne & Scullin, 2026
+section: 'Evaluation: Sharpe inference and overfitting'
+status: not applicable
+why: Combines DSR, PBO, SPA, MinTRL and an ad-hoc regime check into one 0–100 grade. DSR alone matches
+  or beats it in simulation, and the real-market study is a null. Collapsing five gates hides which check
+  failed, so the verdict keeps separate checks.

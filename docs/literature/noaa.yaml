@@ -1,0 +1,6 @@
+credit: NOAA, read 2026
+section: Data sources and point-in-time data
+status: planned
+why: Free station data, forecasts, ENSO indexes and degree days. Observations change for 60 days, and
+  old forecasts are hard to find as issued. So a weather strategy must trade forecasts recorded when they
+  were issued.

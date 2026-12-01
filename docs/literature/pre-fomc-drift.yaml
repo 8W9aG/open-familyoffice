@@ -1,0 +1,6 @@
+credit: Lucca & Moench, 2015
+section: 'Evaluation: Sharpe inference and overfitting'
+status: planned
+why: 'Stocks rose 49 bps in the 24 hours before scheduled FOMC statements, 1994–2011. A rough check here
+  finds SPY''s FOMC-day return near zero since 2016. #425''s strategy rests on it, with the macro calendar''s
+  dates.'

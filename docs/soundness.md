@@ -1,6 +1,6 @@
 # What makes a backtest and a paper trade sound
 
-This is the checklist that the evaluator builds. Its parts are the metrics (#8), the overfitting and selection tests (#11), the splitters (#10), the trial ledger (#7) and the verdict (#12). It draws together the 47 reviews in [`literature/`](literature/README.md). It is part of RQ1 (#5), and it specifies the harness (#87).
+This is the checklist that the evaluator builds. Its parts are the metrics (#8), the overfitting and selection tests (#11), the splitters (#10), the trial ledger (#7) and the verdict (#12). It draws together the 47 reviews in [`literature/`](literature/). It is part of RQ1 (#5), and it specifies the harness (#87).
 
 Every item gives what it measures, how to compute it, its error, the value that counts as a warning, and the reviews that support it. A warning value comes only from a review. Where no review gives one, the item says "none in the literature". Where the reviews disagree, the item says so, and [Where the literature disagrees](#where-the-literature-disagrees) lists them.
 

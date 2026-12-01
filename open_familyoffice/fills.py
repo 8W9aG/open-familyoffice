@@ -12,7 +12,6 @@ from collections.abc import Mapping
 from datetime import datetime
 from typing import TYPE_CHECKING
 
-from open_familyoffice import futures
 from open_familyoffice.evaluation import WARNING, Check
 from open_familyoffice.stress import PARTICIPATION
 
@@ -25,7 +24,7 @@ LIMIT_WARNING = f"{WARNING} (#439)"
 def capped(m: Market, ticker: str, at: datetime, quantity: float) -> tuple[float, float | None]:
     """A fill's quantity, at most :data:`stress.PARTICIPATION` of its bar's volume (#383).
 
-    A future's volume counts contracts, so its quantity is compared in contracts (#1069).
+    A future's volume counts contracts, so its quantity is compared in contracts (#652).
 
     Args:
         m: The market.
@@ -41,8 +40,9 @@ def capped(m: Market, ticker: str, at: datetime, quantity: float) -> tuple[float
     volume = m.volumes.get(ticker, {}).get(at)
     if not volume or volume < 0:
         return quantity, None
-    point = futures.contracts(m, ticker, 1.0)  # the contracts in one point, or 1 for a stock
-    return min(quantity, PARTICIPATION * volume / point), quantity * point / volume
+    # Futures bar volume is in contracts while quantity is in underlying units (#652).
+    capacity = volume * m.multipliers.get(ticker, 1.0)
+    return min(quantity, PARTICIPATION * capacity), quantity / capacity
 
 
 def hold(target: dict[str, float], weights: Mapping[str, float], ticker: str) -> None:

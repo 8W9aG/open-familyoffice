@@ -1,0 +1,5 @@
+credit: Bailey, Borwein, López de Prado & Zhu, 2017
+section: 'Evaluation: Sharpe inference and overfitting'
+status: planned
+why: 'Estimates how often the best configuration in sample falls below the median out of sample, from
+  the trials'' returns alone. #11 implements it, and #7 keeps the returns it needs.'

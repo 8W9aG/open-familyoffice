@@ -1,0 +1,6 @@
+credit: Black & Litterman, 1992
+section: 'Evaluation: Sharpe inference and overfitting'
+status: planned
+why: 'Expected returns from reverse-optimising the market portfolio, blended with views at stated confidence.
+  Its evidence is illustrative, with one backtest in figures only. A pool of strategies has no market
+  portfolio, so #614 must choose the prior.'

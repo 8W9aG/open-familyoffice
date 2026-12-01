@@ -24,6 +24,7 @@ import inference_figures as inference  # noqa: E402
 import purge_figures  # noqa: E402
 import sortino_figures  # noqa: E402
 import tax_figures  # noqa: E402
+import tsmom_figures  # noqa: E402
 import volspy_figures  # noqa: E402
 from figure_motion import counter, reveal  # noqa: E402
 from figure_svg import Figure, Panel  # noqa: E402
@@ -349,6 +350,9 @@ FIGURES: dict[Path, Callable[[list[dict]], str]] = {
     volspy_figures.VOLSPY / "media" / "waterfall.svg": volspy_figures.waterfall,
     volspy_figures.VOLSPY / "media" / "century.svg": volspy_figures.century,
     volspy_figures.VOLSPY / "media" / "risk-margin.svg": volspy_figures.risk_margin,
+    tsmom_figures.TSMOM / "media" / "waterfall.svg": tsmom_figures.waterfall,
+    tsmom_figures.TSMOM / "media" / "pool-crises.svg": tsmom_figures.pool_crises,
+    tsmom_figures.TSMOM / "media" / "aqr-assets.svg": tsmom_figures.aqr_assets,
 }
 
 

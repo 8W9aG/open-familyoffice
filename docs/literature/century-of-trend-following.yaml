@@ -1,0 +1,6 @@
+credit: Hurst, Ooi & Pedersen, 2017
+section: 'Evaluation: Sharpe inference and overfitting'
+status: planned
+why: 'Trend following was positive in every decade from 1880, with a Sharpe ratio of 0.76 after costs
+  and fees, but 0.41 in 2010–2016. The early strategy wasn''t tradable. #654 adds its crisis tables to
+  the stress report.'

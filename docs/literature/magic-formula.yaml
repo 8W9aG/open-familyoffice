@@ -1,0 +1,6 @@
+credit: Greenblatt, 2006
+section: 'Evaluation: Sharpe inference and overfitting'
+status: planned
+why: 'Reviewed from Greenblatt''s site and two independent tests, not the book. The formula beats the
+  market but decays after 2000, and EBIT/EV alone did better in one test. #589 adds the XBRL fields it
+  needs.'

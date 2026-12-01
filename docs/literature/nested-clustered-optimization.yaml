@@ -1,0 +1,6 @@
+credit: López de Prado, 2019
+section: 'Evaluation: Sharpe inference and overfitting'
+status: planned
+why: Nested clustered optimisation, and a Monte Carlo choice among methods. One simulated example with
+  NCO's block structure built in, no real data and no 1/N or HRP comparison. A patent application covers
+  the methods.

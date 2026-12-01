@@ -1,0 +1,32 @@
+{
+  "id": "draw-1201215456",
+  "drawn_at": "2026-12-01T21:54:56.726949+00:00",
+  "seed": 726949,
+  "kind": "strategies",
+  "mode": "explore",
+  "market": "crypto",
+  "horizon": "daily",
+  "unit": null,
+  "notes": [],
+  "redraws": [
+    "market prediction markets: no registered dataset prices it"
+  ],
+  "suggestions": {
+    "tickers": [
+      "BITO",
+      "ETH-USD",
+      "BTC-USD"
+    ],
+    "datasets": [
+      "yahoo-finance"
+    ],
+    "signals": [
+      "congress-trades",
+      "norgate-futures",
+      "databento-cme",
+      "aqr-data-library",
+      "sec-xbrl"
+    ]
+  },
+  "branch": "experiment/draw-1201215456"
+}

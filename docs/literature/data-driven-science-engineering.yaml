@@ -1,0 +1,5 @@
+credit: Brunton & Kutz, 2019
+section: 'Evaluation: Sharpe inference and overfitting'
+status: planned
+why: 'A textbook of SVD, sparse regression, model selection, clustering and DMD. Its cross-validation
+  assumes independent samples, which #10 must not. #7, #25 and #89 use it.'

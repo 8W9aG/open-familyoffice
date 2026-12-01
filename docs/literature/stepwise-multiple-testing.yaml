@@ -1,0 +1,5 @@
+credit: Romano & Wolf, 2005
+section: 'Evaluation: Sharpe inference and overfitting'
+status: planned
+why: 'A stepwise bootstrap that names the strategies that beat a benchmark, with the familywise error
+  controlled. #11 implements its studentized form.'

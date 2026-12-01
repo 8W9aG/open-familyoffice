@@ -1,0 +1,5 @@
+credit: Manokhin, 2023
+section: Forecasts, calibration and scoring
+status: planned
+why: 'Prediction intervals and calibrated probabilities with a coverage guarantee, which needs exchangeable
+  data. Returns aren''t, so coverage must be tested by period. #10, #87 and #109 use it.'

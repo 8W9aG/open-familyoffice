@@ -1,0 +1,6 @@
+credit: Wong et al., 2023
+section: Forecasts, calibration and scoring
+status: not applicable
+why: Four ML models forecast Tesla's price level every 15 minutes, with no random-walk baseline. The last
+  close does as well or better (2.79% MAPE at one day, against 3.7%). A worked example of why forecasts
+  must beat a random walk on `scoring.compare`.

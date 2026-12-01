@@ -19,3 +19,6 @@ data/
 
 # Local secrets, such as LINEAR_API_KEY. Never commit them.
 .env
+# Generated literature index and map, built from docs/literature/*.yaml (#1086).
+docs/literature/README.md
+docs/literature/map.json

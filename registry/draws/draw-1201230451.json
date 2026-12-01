@@ -1,0 +1,35 @@
+{
+  "id": "draw-1201230451",
+  "drawn_at": "2026-12-01T23:04:51.756724+00:00",
+  "seed": 756724,
+  "kind": "strategies",
+  "mode": "explore",
+  "market": "crypto",
+  "horizon": "quarterly",
+  "unit": null,
+  "notes": [],
+  "redraws": [
+    "market futures options: no registered dataset prices it",
+    "market sports betting: no registered dataset prices it",
+    "market options: no registered dataset prices it",
+    "market prediction markets: no registered dataset prices it"
+  ],
+  "suggestions": {
+    "tickers": [
+      "BITO",
+      "ETH-USD",
+      "BTC-USD"
+    ],
+    "datasets": [
+      "yahoo-finance"
+    ],
+    "signals": [
+      "optionsdx",
+      "coinbase-exchange",
+      "kalshi",
+      "spinco-prices",
+      "football-data"
+    ]
+  },
+  "branch": "experiment/draw-1201230451"
+}

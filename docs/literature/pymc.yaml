@@ -1,0 +1,7 @@
+title: PyMC
+credit: Abril-Pla et al., 2023
+section: 'Evaluation: Sharpe inference and overfitting'
+status: not applicable
+why: Bayesian models compiled through PyTensor and sampled by NUTS. The project's metrics already carry
+  errors from closed forms and a bootstrap. PyMC would earn an optional extra only for shrinkage across
+  trials or a posterior check of paper against backtest.

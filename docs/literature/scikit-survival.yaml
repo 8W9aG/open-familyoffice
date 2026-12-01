@@ -1,0 +1,7 @@
+title: scikit-survival
+credit: Pölsterl, 2020
+section: 'Evaluation: Sharpe inference and overfitting'
+status: not applicable
+why: Survival models and censored scores on scikit-learn, under GPL-3.0. The project needs only Kaplan–Meier
+  and competing-risk incidence, which statsmodels has under BSD. With 10 strategies and 3 events, a Kaplan–Meier
+  interval spans 0.42 to 0.98.

@@ -1,0 +1,6 @@
+credit: Alpha Vantage, read 2026
+section: Data sources and point-in-time data
+status: not applicable
+why: Raw prices, splits, dividends, listings and options history. Its terms grant personal use only, which
+  a public site likely exceeds. The free key gives 100 days of bars. Its delisted list misses Lehman and
+  Bear Stearns. Don't subscribe now.

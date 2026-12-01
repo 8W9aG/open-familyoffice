@@ -1,0 +1,6 @@
+credit: Hamilton, Newey & West, and Engle
+section: 'Evaluation: Sharpe inference and overfitting'
+status: planned
+why: 'In place of Hamilton''s book: HAC standard errors, GARCH and Markov regime switching. Every metric''s
+  error needs a HAC estimator, and a regime signal must be filtered, never smoothed. #8, #10, #29 and
+  #31 use it.'

@@ -1,0 +1,6 @@
+credit: Ammann, Burdorf, Liebi & Stöckl, 2022
+section: 'Evaluation: Sharpe inference and overfitting'
+status: planned
+why: 'A third of coins traded from 2014 to 2021 delisted, most at a total loss. Survivor-only data overstate
+  equal-weighted returns by 62% a year, and the size premium by half. A crypto dataset for #6 must keep
+  the dead coins.'

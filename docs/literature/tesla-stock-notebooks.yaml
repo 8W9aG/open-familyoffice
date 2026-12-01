@@ -1,0 +1,7 @@
+title: Tesla Stock Price Prediction notebooks
+credit: Infi-09, 2021
+section: Forecasts, calibration and scoring
+status: not applicable
+why: A worked example of the usual faults. Its ARIMA loses to yesterday's close (MSE 28.940 against 28.760).
+  Its XGBoost has the target among its features, and its "Fourier" column is a frequency array laid against
+  dates.
