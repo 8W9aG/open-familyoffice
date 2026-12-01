@@ -12,3 +12,5 @@ sources:
     symbol: "106535"
   - dataset: index-history
     symbol: "WY"
+  - dataset: sec-insiders
+    symbol: "106535"

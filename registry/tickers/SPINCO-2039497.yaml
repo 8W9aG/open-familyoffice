@@ -1,0 +1,8 @@
+name: "Resolute Holdings Management, Inc. (RHLD, spin-off 2025-02-28)"
+market: equities
+venue: "NYSE"
+regulated: true
+currency: USD
+sources:
+  - dataset: spinco-prices
+    symbol: "2039497"

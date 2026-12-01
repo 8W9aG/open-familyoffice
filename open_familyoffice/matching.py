@@ -129,7 +129,7 @@ def reinvested(target: Mapping[str, float], units: dict[str, float],
     """
     buys = []
     for t in [t for t, w in target.items() if w > 0]:  # each long position, bought by now
-        if paid := sum(d for x, d in dividends[t].items() if start < x <= end):
+        if paid := sum(d for x, d in dividends.get(t, {}).items() if start < x <= end):
             units[t] += (extra := units[t] * paid / closes[t][end])
             buys.append(Trade(t, end.date(), extra, closes[t][end]))
     return buys

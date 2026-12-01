@@ -1,0 +1,8 @@
+name: "Amentum Holdings, Inc. (AMTM, spin-off 2024-09-27)"
+market: equities
+venue: "NYSE"
+regulated: true
+currency: USD
+sources:
+  - dataset: spinco-prices
+    symbol: "2011286"

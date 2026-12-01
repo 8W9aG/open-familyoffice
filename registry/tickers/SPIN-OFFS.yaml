@@ -1,0 +1,9 @@
+name: Spin-offs from SEC EDGAR (Form 10 filings)
+market: economic
+venue: SEC EDGAR
+regulated: false
+currency: USD
+tradable: false
+sources:
+  - dataset: sec-edgar
+    symbol: spin-offs

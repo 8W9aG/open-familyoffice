@@ -1,0 +1,8 @@
+name: "Kyndryl Holdings, Inc. (KD, spin-off 2021-11-03)"
+market: equities
+venue: "NYSE"
+regulated: true
+currency: USD
+sources:
+  - dataset: spinco-prices
+    symbol: "1867072"

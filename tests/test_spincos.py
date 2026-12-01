@@ -199,5 +199,42 @@ def test_the_modal_function_runs_the_command_on_the_volume_then_commits(monkeypa
     modal_app, calls = _app(), []
     monkeypatch.setattr(cli.spinco_prices, "callback", lambda *a: calls.append(("run", a)))
     monkeypatch.setattr(modal_app.volume, "commit", lambda: calls.append(("commit",)))
-    modal_app.pull_spinco_prices.local()
+    modal_app.tick.local("pull-spinco-prices")
     assert calls == [("run", (Path("/data"),)), ("commit",)]
+
+
+def test_periodic_and_pull_skip_missing_timestamps_and_http_errors(tmp_path):
+    import urllib.error
+
+    from open_familyoffice import fetchers
+
+    assert fetchers.BACKFILL[spincos.DATASET] == timedelta(days=1)
+    assert fetchers.BACKFILL["sec-edgar"] == timedelta(0)
+    page = _page(["10-K", "10-Q"])
+    page["acceptanceDateTime"][0] = ""
+    assert len(spincos.periodic([page])) == 1
+
+    store, sec, history = _world(tmp_path)
+
+    def flaky(url):
+        if "CIK0000000001" in url:
+            raise urllib.error.HTTPError(url, 404, "Not Found", {}, None)
+        return sec(url)
+
+    outcomes = spincos.pull(store, flaky, history, NOW)
+    assert outcomes[spincos.NO_TICKER] == 2 and spincos.KEPT not in outcomes
+
+
+def test_the_command_pulls_spin_offs_first_when_missing(tmp_path, monkeypatch):
+    from open_familyoffice import cli, fetchers
+
+    pulled = []
+    ev = _event(2, "2025-01-01T00:00:00+00:00")
+    monkeypatch.setattr(
+        fetchers, "sec_edgar", lambda sym, h, last: pulled.append((sym, h, last)) or [ev]
+    )
+    result = CliRunner().invoke(cli.main, ["spinco-prices", "--store", str(tmp_path)])
+    assert result.exit_code == 0, result.output
+    assert pulled == [("spin-offs", "daily", None)]
+    assert "spin-offs: 1 new filings" in result.output
+    assert "no distribution date: 1" in result.output

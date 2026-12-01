@@ -10,11 +10,13 @@ under its line limit (#435).
 from __future__ import annotations
 
 import math
+import operator
+import statistics
 from collections.abc import Sequence
 from dataclasses import replace
 from typing import TYPE_CHECKING
 
-from open_familyoffice import cash
+from open_familyoffice import cash, dividend_tax, fills
 from open_familyoffice.evaluation import WARNING, Check, Estimate, Evaluation
 from open_familyoffice.metrics import min_track_record, moments, sharpe_ratio
 from open_familyoffice.units import Registry
@@ -23,8 +25,63 @@ if TYPE_CHECKING:  # the harness imports this module, so its types come in only 
     from open_familyoffice.harness import Run, Settings
 
 
+def _leverage_check(gross_cap: float, run: Run, settings: Settings) -> Check:
+    """Warning check reporting a levered strategy's gross cap and financing (#962).
+
+    Args:
+        gross_cap: The strategy's declared gross exposure cap (above 1).
+        run: The strategy's run.
+        settings: The evaluation settings.
+
+    Returns:
+        A non-gating check naming the gross cap and margin financing paid.
+    """
+    return Check(
+        "leverage",
+        True,
+        f"{WARNING} (#962): gross cap {gross_cap:g}x, "
+        f"financing paid {run.financing / settings.capital:.2%} of starting capital "
+        f"(bill rate plus {settings.venue.margin_spread:.2%} margin spread)",
+    )
+
+
+def _warnings(
+    run: Run, registry: Registry, tickers: Sequence[str], settings: Settings, gross_cap: float
+) -> tuple[Check, ...]:
+    """Conditional warning checks that don't change the verdict.
+
+    Args:
+        run: The strategy's run.
+        registry: The registry.
+        tickers: The tickers traded.
+        settings: The evaluation settings.
+        gross_cap: The strategy's declared gross exposure cap (#962).
+
+    Returns:
+        Warning checks for unadjusted futures rolls, borrow fees, maker fills and gross cap.
+    """
+    checks: list[Check] = []
+    unadjusted = sorted(t for t in tickers if (c := registry.tickers[t].contract) is not None
+                        and c.adjustment == "none")  # fmt: skip
+    if unadjusted:  # each roll is a jump in the returns: a warning that doesn't change the verdict
+        checks.append(Check("futures roll", False, f"{WARNING} "
+                            f"(#464): {', '.join(unadjusted)} put one contract after another, "
+                            "unadjusted, so each roll is a price jump in the returns that no one "
+                            "could trade"))  # fmt: skip
+    if run.short:  # a default fee, not each stock's: a warning that doesn't change the verdict
+        checks.append(Check("borrow fee", False, f"{WARNING} (#554):"
+                            f" shorts pay a default fee of {settings.venue.borrow_fee:.2%} a year,"
+                            " not each stock's own rate"))  # fmt: skip
+    if settings.maker:  # trade-through maker fill report, warning only (#439)
+        checks.append(fills.limit_check(run.unfilled, run.touched))
+    if gross_cap > 1:  # levered cap report, warning only (#962)
+        checks.append(_leverage_check(gross_cap, run, settings))
+    return tuple(checks)
+
+
 def with_checks(e: Evaluation, run: Run, registry: Registry, tickers: Sequence[str],
-            settings: Settings, extra: dict[str, Estimate]) -> Evaluation:  # fmt: skip
+            settings: Settings, extra: dict[str, Estimate],
+            gross_cap: float = 1.0) -> Evaluation:  # fmt: skip
     """The verdict's record, with the harness's own metrics and checks added.
 
     Args:
@@ -34,6 +91,7 @@ def with_checks(e: Evaluation, run: Run, registry: Registry, tickers: Sequence[s
         tickers: The tickers it trades: a strategy's, or the union of a portfolio's.
         settings: The settings.
         extra: More metrics to add, such as the stress report's.
+        gross_cap: The strategy's declared gross exposure cap (#962).
 
     Returns:
         The record. The added checks don't change the verdict.
@@ -62,17 +120,7 @@ def with_checks(e: Evaluation, run: Run, registry: Registry, tickers: Sequence[s
               "(#231): " + (f"{', '.join(loose)} trade on unregulated venues" if loose
                             else "every ticker trades on a regulated venue")),
     )  # fmt: skip
-    unadjusted = sorted(t for t in tickers if (c := registry.tickers[t].contract) is not None
-                        and c.adjustment == "none")  # fmt: skip
-    if unadjusted:  # each roll is a jump in the returns: a warning that doesn't change the verdict
-        checks += (Check("futures roll", False, f"{WARNING} "
-                         f"(#464): {', '.join(unadjusted)} put one contract after another, "
-                         "unadjusted, so each roll is a price jump in the returns that no one "
-                         "could trade"),)  # fmt: skip
-    if run.short:  # a default fee, not each stock's: a warning that doesn't change the verdict
-        checks += (Check("borrow fee", False, f"{WARNING} (#554): "
-                         f"shorts pay a default fee of {settings.venue.borrow_fee:.2%} a year, "
-                         "not each stock's own rate"),)  # fmt: skip
+    checks += _warnings(run, registry, tickers, settings, gross_cap)
     pace, warning = speed(run, settings.capital)
     return replace(e, metrics=metrics | pace, checks=e.checks + checks + warning)
 
@@ -112,3 +160,29 @@ def speed(run: Run, capital: float) -> tuple[dict[str, Estimate], tuple[Check, .
               f"its Sharpe ratio before costs, {limit} Carver's limit of a third")  # fmt: skip
     return ({"costs' share of the sharpe ratio": Estimate(share)},
             (Check("trading speed", within, reason),))  # fmt: skip
+
+
+def _excess(run: Run, benchmark: Run, settings: Settings) -> float:
+    """The run's mean excess over a benchmark per period, after costs and, if it can, tax.
+
+    Args:
+        run: The strategy's run.
+        benchmark: The benchmark's run, on the same times.
+        settings: The tax regime and the capital.
+
+    Returns:
+        The mean excess, less the difference in tax spread over the periods.
+
+    Raises:
+        ValueError: The benchmark's times differ from the run's.
+    """
+    if benchmark.times != run.times:
+        raise ValueError("the benchmark's times differ from the strategy's")
+    gap = statistics.fmean(map(operator.sub, run.returns, benchmark.returns))
+    if run.short:
+        return gap
+    # Each run's tax over its years, with each year's losses carried to the next.
+    extra = dividend_tax.total(settings.regime, run.trades, run.dividends) - dividend_tax.total(
+        settings.regime, benchmark.trades, benchmark.dividends
+    )
+    return gap - extra / settings.capital / len(run.returns)

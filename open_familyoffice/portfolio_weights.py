@@ -1,0 +1,254 @@
+"""Out-of-sample portfolio weighting rules: inverse volatility, HRP and shrunk min-variance (#614).
+
+Every rule fits weights from trailing past bars with no look-ahead.
+Mean-return estimates are never used, following Ledoit and Wolf (2004) and López de Prado (2016).
+"""
+
+from __future__ import annotations
+
+import math
+from collections.abc import Mapping, Sequence
+
+import numpy as np
+from scipy.cluster.hierarchy import leaves_list, linkage
+from scipy.spatial.distance import pdist
+
+
+def book_returns(
+    shares: Mapping[str, Mapping[str, float]],
+    closes: Mapping[str, Sequence[float]],
+    window: int,
+) -> tuple[list[str], np.ndarray]:
+    """Trailing ``window`` one-bar book returns for each active strategy with positive spread.
+
+    Args:
+        shares: Each strategy's target shares now, by strategy id.
+        closes: Each ticker's past closes up to now, oldest first.
+        window: Number of trailing one-bar returns, at least 2.
+
+    Returns:
+        Ordered list of active strategy ids and array of shape ``(window, len(active))``,
+        ordered oldest to newest. Returns an empty array when no strategy has positive spread.
+    """
+    active: list[str] = []
+    cols: list[list[float]] = []
+    # Compute each strategy's ex-ante book return from past closes only; skip cash or flat books.
+    for sid, book in shares.items():
+        if not book:
+            continue
+        try:
+            series = [
+                sum(w * (closes[t][-1 - k] / closes[t][-2 - k] - 1.0) for t, w in book.items())
+                for k in range(window - 1, -1, -1)
+            ]
+        except (IndexError, KeyError, ZeroDivisionError):
+            continue
+        if float(np.std(series, ddof=1)) > 0.0:
+            active.append(sid)
+            cols.append(series)
+    if not active:
+        return [], np.empty((window, 0))
+    return active, np.column_stack(cols)
+
+
+def inverse_volatility_weights(returns: np.ndarray) -> np.ndarray:
+    """Inverse-volatility weights ``1 / sigma`` scaled to sum to 1.
+
+    Args:
+        returns: Return matrix of shape ``(window, k)`` with positive column spreads.
+
+    Returns:
+        Weight vector of length ``k`` summing to 1.
+    """
+    inv = np.reciprocal(returns.std(axis=0))
+    weights: np.ndarray = inv / inv.sum()
+    return weights
+
+
+def _cluster_var(cov: np.ndarray, items: list[int]) -> float:
+    """Variance of a cluster's inverse-variance sub-portfolio (López de Prado, 2016).
+
+    Args:
+        cov: Full covariance matrix of shape ``(k, k)``.
+        items: Column indices belonging to the cluster.
+
+    Returns:
+        Cluster variance ``w^T Sigma_sub w``.
+    """
+    sub = cov[np.ix_(items, items)]
+    inv = np.reciprocal(np.diag(sub))
+    w = inv / inv.sum()
+    return float(w @ sub @ w)
+
+
+def hrp_weights(returns: np.ndarray) -> np.ndarray:
+    """Hierarchical Risk Parity weights (López de Prado, 2016), with zero covariance inversion.
+
+    Args:
+        returns: Return matrix of shape ``(window, k)`` with positive column spreads.
+
+    Returns:
+        Long-only weight vector of length ``k`` summing to 1.
+    """
+    k = returns.shape[1]
+    if k == 1:
+        return np.array([1.0])
+    cov = np.cov(returns, rowvar=False, ddof=1)
+    sd = np.sqrt(np.diag(cov))
+    corr = np.clip(cov / np.outer(sd, sd), -1.0, 1.0)
+    np.fill_diagonal(corr, 1.0)
+    dist = np.sqrt(np.maximum(0.0, 0.5 * (1.0 - corr)))
+    # Single-linkage clustering on correlation distances orders correlated sleeves together.
+    order = leaves_list(linkage(pdist(dist), method="single")).tolist()
+    w = np.ones(k)
+    clusters = [order]
+    while clusters:
+        next_clusters: list[list[int]] = []
+        for group in clusters:
+            mid = len(group) // 2
+            left, right = group[:mid], group[mid:]
+            v_left, v_right = _cluster_var(cov, left), _cluster_var(cov, right)
+            denom = v_left + v_right
+            alpha = 1.0 - v_left / denom if denom > 0.0 else 0.5
+            w[left] *= alpha
+            w[right] *= 1.0 - alpha
+            if len(left) > 1:
+                next_clusters.append(left)
+            if len(right) > 1:
+                next_clusters.append(right)
+        clusters = next_clusters
+    out: np.ndarray = w / w.sum()
+    return out
+
+
+def ledoit_wolf_cc(returns: np.ndarray) -> np.ndarray:
+    """Ledoit and Wolf (2004) linear shrinkage toward the constant-correlation target.
+
+    Args:
+        returns: Return matrix of shape ``(t, k)`` with positive column spreads.
+
+    Returns:
+        Shrunk covariance matrix of shape ``(k, k)``.
+    """
+    t, k = returns.shape
+    x = returns - returns.mean(axis=0)
+    sample: np.ndarray = (x.T @ x) / t
+    if k == 1:
+        return sample
+    var = np.diag(sample)
+    sd = np.sqrt(var)
+    sd_outer = np.outer(sd, sd)
+    r_bar = float((np.sum(sample / sd_outer) - k) / (k * (k - 1)))
+    target = r_bar * sd_outer
+    np.fill_diagonal(target, var)
+    # Closed-form optimal shrinkage intensity from Ledoit and Wolf (2004), Appendix B.
+    x2 = x * x
+    phi_mat = (x2.T @ x2) / t - sample * sample
+    pi_hat = float(np.sum(phi_mat))
+    theta = ((x2 * x).T @ x) / t - var[:, None] * sample
+    off = (sd[None, :] / sd[:, None]) * theta
+    np.fill_diagonal(off, 0.0)
+    rho_hat = float(np.sum(np.diag(phi_mat)) + r_bar * np.sum(off))
+    gamma_hat = float(np.sum((target - sample) ** 2))
+    delta = float(np.clip((pi_hat - rho_hat) / (gamma_hat * t), 0.0, 1.0)) if gamma_hat > 0 else 1.0
+    shrunk: np.ndarray = delta * target + (1.0 - delta) * sample
+    return shrunk
+
+
+def _project_simplex(vec: np.ndarray) -> np.ndarray:
+    """Euclidean projection onto the unit probability simplex ``w >= 0, sum(w) = 1``.
+
+    Args:
+        vec: Real vector of length ``k``.
+
+    Returns:
+        Closest point on the unit simplex.
+    """
+    u = np.sort(vec)[::-1]
+    cssv = np.cumsum(u) - 1.0
+    ind = np.arange(1, len(vec) + 1)
+    rho = int(np.nonzero(u - cssv / ind > 0.0)[0][-1])
+    theta = cssv[rho] / (rho + 1)
+    proj: np.ndarray = np.maximum(vec - theta, 0.0)
+    return proj
+
+
+def long_only_min_variance(cov: np.ndarray) -> np.ndarray:
+    """Solve ``min w^T cov w`` subject to ``w >= 0`` and ``sum(w) = 1`` by FISTA.
+
+    Args:
+        cov: Positive semi-definite covariance matrix of shape ``(k, k)``.
+
+    Returns:
+        Long-only minimum-variance weight vector summing to 1.
+    """
+    k = cov.shape[0]
+    if k == 1:
+        return np.array([1.0])
+    sym = 0.5 * (cov + cov.T)
+    lip = float(np.linalg.eigvalsh(sym)[-1])
+    if lip <= 0.0:
+        return np.full(k, 1.0 / k)
+    w = np.full(k, 1.0 / k)
+    y = w.copy()
+    step = 1.0
+    # Accelerated projected gradient on the simplex converges fast on small strategy pools.
+    for _ in range(400):
+        w_new = _project_simplex(y - (sym @ y) / lip)
+        if float(np.max(np.abs(w_new - w))) < 1e-11:
+            w = w_new
+            break
+        step_new = 0.5 * (1.0 + math.sqrt(1.0 + 4.0 * step * step))
+        y = w_new + ((step - 1.0) / step_new) * (w_new - w)
+        w, step = w_new, step_new
+    out: np.ndarray = w / w.sum()
+    return out
+
+
+def shrunk_min_variance_weights(returns: np.ndarray) -> np.ndarray:
+    """Long-only minimum-variance weights on the Ledoit–Wolf shrunk covariance matrix.
+
+    Args:
+        returns: Return matrix of shape ``(window, k)`` with positive column spreads.
+
+    Returns:
+        Long-only weight vector of length ``k`` summing to 1.
+    """
+    return long_only_min_variance(ledoit_wolf_cc(returns))
+
+
+_WEIGHT_RULES = {
+    "inverse_volatility": inverse_volatility_weights,
+    "hrp": hrp_weights,
+    "shrunk_min_variance": shrunk_min_variance_weights,
+}
+
+
+def compute_weights(
+    weighting: str | None,
+    fixed: Mapping[str, float],
+    shares: Mapping[str, Mapping[str, float]],
+    closes: Mapping[str, Sequence[float]],
+    window: int | None,
+) -> dict[str, float]:
+    """Dispatch a portfolio's weighting rule, falling back to ``fixed`` when unreadable.
+
+    Args:
+        weighting: Weighting rule name, or None.
+        fixed: Fallback fixed or equal weights by strategy id.
+        shares: Each strategy's target shares now, by strategy id.
+        closes: Each ticker's past closes up to now.
+        window: Trailing bar count for windowed weightings, or None.
+
+    Returns:
+        Mapping of strategy id to weight summing to 1.
+    """
+    rule = _WEIGHT_RULES.get(weighting or "")
+    if rule is None or window is None:
+        return dict(fixed)
+    active, mat = book_returns(shares, closes, window)
+    if not active:
+        return dict(fixed)
+    vals = rule(mat)
+    by_id = dict(zip(active, vals.tolist(), strict=True))
+    return {sid: by_id.get(sid, 0.0) for sid in fixed}

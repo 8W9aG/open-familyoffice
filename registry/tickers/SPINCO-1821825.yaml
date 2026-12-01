@@ -1,0 +1,8 @@
+name: "Organon & Co. (OGN, spin-off 2021-06-02)"
+market: equities
+venue: "NYSE"
+regulated: true
+currency: USD
+sources:
+  - dataset: spinco-prices
+    symbol: "1821825"

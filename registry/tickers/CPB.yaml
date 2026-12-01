@@ -12,3 +12,5 @@ sources:
     symbol: "16732"
   - dataset: index-history
     symbol: "CPB"
+  - dataset: sec-insiders
+    symbol: "16732"

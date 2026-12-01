@@ -1,0 +1,8 @@
+name: SPDR Gold Shares
+market: commodities
+venue: NYSE Arca
+regulated: true
+currency: USD
+sources:
+  - dataset: yahoo-finance
+    symbol: GLD

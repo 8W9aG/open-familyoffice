@@ -22,6 +22,8 @@ dependencies = [
     "statsmodels==0.15.0",
     "tigramite>=5.2.10",
     "joblib>=1.2",  # tigramite imports it, but lists it only in its extras
+    # The House's transaction reports are PDFs (open_familyoffice/congress.py, #814).
+    "pypdf==7.1.0",
 ]
 
 [project.urls]
@@ -81,7 +83,7 @@ linear_team = "OFO"
 maintainer = "8W9aG"
 hf_dataset = ""
 paper_meta = "paper.yml"  # each paper's metadata, with no citation file (no Zenodo)
-generated = []
+generated = ["registry/strategy.schema.json"]
 roadmap_project = 3  # the maintainer's GitHub project "Open Family Office Roadmap"
 # The units' pages that the accessibility check opens: each index, and a unit's page.
 a11y_pages = ["datasets/index.html", "datasets/*.html", "tickers/index.html", "tickers/*.html", "graph/index.html",

@@ -12,3 +12,5 @@ sources:
     symbol: "773840"
   - dataset: index-history
     symbol: "HON"
+  - dataset: sec-insiders
+    symbol: "773840"

@@ -17,7 +17,7 @@
       {% set s = registry.strategies[h.strategy] %}
       <tr>
         <td class="whitespace-nowrap px-3 py-2">{{ unit_link(root, "strategies", h.strategy) }}</td>
-        <td class="px-3 py-2 tabular-nums">{{ "{:.1%}".format(h.weight) if h.weight is not none else "not set" }}</td>
+        <td class="px-3 py-2 tabular-nums">{{ "{:.1%}".format(h.weight) if h.weight is not none else (unit.weighting or "equal") }}</td>
         <td class="px-3 py-2">{{ s.horizon }}</td>
         <td class="px-3 py-2">{{ s.status }}</td>
       </tr>
@@ -26,8 +26,12 @@
   </table>
 </div>
 <dl class="mt-6 divide-y divide-slate-200 dark:divide-slate-800">
+  {% call fact("Weighting") %}{{ unit.weighting or ("fixed" if unit.holdings[0].weight is not none else "equal") }}{% if unit.window %} ({{ unit.window }}-bar trailing window){% endif %}{% endcall %}
   {% call fact("Tickers") %}{{ unit_links(root, "tickers", unit.tickers) }}{% endcall %}
 </dl>
+{% if writeup %}
+<section class="mt-8 prose prose-slate dark:prose-invert max-w-none">{{ writeup | safe }}</section>
+{% endif %}
 {{ evidence() }}
 <h2 class="mt-8 text-lg font-semibold">The climb</h2>
 {% if climb %}

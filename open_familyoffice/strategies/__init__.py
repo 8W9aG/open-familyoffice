@@ -20,24 +20,31 @@ cash. ``data`` holds the recorded bars of the strategy's tickers and its other s
 
 from __future__ import annotations
 
+import bisect
 import importlib
 import math
-from collections.abc import Callable
-from dataclasses import dataclass
+from collections.abc import Callable, Mapping
+from dataclasses import dataclass, field
 from datetime import datetime
 from typing import Any, cast
 
+from open_familyoffice import earnings as pead
+from open_familyoffice import spinoffs
+from open_familyoffice.benchmarks import benchmark_tickers
 from open_familyoffice.cash import RISK_FREE
 from open_familyoffice.interpreter import interpret
 from open_familyoffice.paydates import DATASET as PAY_DATASET
 from open_familyoffice.schedule import DAILY, bar_horizon
-from open_familyoffice.spec import filed_fields, indexes
+from open_familyoffice.spec import earnings_fields, filed_fields, indexes, insider_fields
+from open_familyoffice.spincos import DATASET as SPINCOS
 from open_familyoffice.store import Bar, Store
 from open_familyoffice.units import Registry, Source, Strategy
 
 Targets = Callable[["Data", datetime], dict[str, float]]
 XBRL = "sec-xbrl"  # a ticker's source here has its CIK, and a rule reads it by field (#828)
+EDGAR = "sec-edgar"  # a ticker's source here has its CIK, for 8-K Item 2.02 releases (#915)
 INDEX = "index-history"  # a ticker's source here is its index symbol, read by index (#865)
+INSIDERS = "sec-insiders"  # a ticker's source here has its CIK, daily Form 4 sums (#908)
 
 
 class StrategyError(ValueError):
@@ -49,7 +56,10 @@ class Data:
     """The bars that a strategy may read: its tickers' series and its other series."""
 
     registry: Registry
-    series: dict[Source, list[Bar]]
+    series: Mapping[Source, list[Bar]]
+    _spinoffs: dict[int, list[tuple[str, float]]] = field(
+        default_factory=dict, init=False, repr=False, compare=False
+    )
 
     def ticker(self, ticker: str) -> list[Bar]:
         """The bars of a ticker's first source.
@@ -75,6 +85,65 @@ class Data:
         cik = _own(self.registry, ticker, XBRL)  # None reads no series
         return self.series.get(Source(XBRL, f"{cik}.{field}"), [])
 
+    def insider(self, ticker: str, field: str) -> list[Bar]:
+        """One ``sec-insiders`` field of a ticker, summed onto each trading day (#908).
+
+        Bars start at the first known Form 4 filing and line up with closes. A windowed
+        ``sum`` over ``buys`` minus ``sells`` then spans trading days, not filings.
+
+        Args:
+            ticker: The ticker's id.
+            field: The field, one of ``insiders.FIELDS``.
+
+        Returns:
+            The bars, each with ``value``, in time order, or none when the ticker has no
+            ``sec-insiders`` source or no filings yet.
+        """
+        cik = _own(self.registry, ticker, INSIDERS)
+        if cik is None:
+            return []
+        filings = self.series.get(Source(INSIDERS, cik))
+        if not filings:
+            return []
+        closes = [b for b in self.ticker(ticker) if "Close" in b.values]
+        if not closes:
+            return []
+        # Skip filings older than the ticker's first close so pre-history trades never pile up.
+        day0, n = closes[0].time[:10], len(filings)
+        pos = bisect.bisect_left(filings, day0, key=lambda b: b.time[:10])
+        if pos == n:
+            return []
+        first, bars = filings[pos].time[:10], []
+        for bar in closes:
+            day = bar.time[:10]
+            if day < first:
+                continue
+            total = 0.0
+            while pos < n and filings[pos].time[:10] <= day:
+                total += filings[pos].values.get(field, 0.0)
+                pos += 1
+            bars.append(Bar(bar.time, {"value": total}))
+        return bars
+
+    def earnings(self, ticker: str, field: str) -> list[Bar]:
+        """Seasonal EPS change or SUE at each Item 2.02 earnings release (#915).
+
+        Args:
+            ticker: The ticker's id.
+            field: One of ``earnings.FIELDS`` (``change`` or ``sue``).
+
+        Returns:
+            The release bars, each with ``value``, in time order, or none.
+        """
+        edgar_cik = _own(self.registry, ticker, EDGAR)
+        xbrl_cik = _own(self.registry, ticker, XBRL)
+        if edgar_cik is None or xbrl_cik is None:
+            return []
+        releases = self.series.get(Source(EDGAR, edgar_cik), [])
+        eps = self.series.get(Source(XBRL, f"{xbrl_cik}.{pead.EPS_FIELD}"), [])
+        bars = pead.release_bars(releases, eps)
+        return [Bar(b.time, {"value": b.values[field]}) for b in bars if field in b.values]
+
     def member(self, ticker: str, index: str) -> list[Bar]:
         """The bars of a ticker's membership of an index (#865).
 
@@ -87,6 +156,45 @@ class Data:
         """
         symbol = _own(self.registry, ticker, INDEX)  # None reads no series
         return self.series.get(Source(INDEX, f"{index}.{symbol}"), [])
+
+    def since(self, ticker: str, event: str) -> list[Bar]:
+        """Calendar days from a ticker's spin-off event date to each of its price bars (#829).
+
+        Uses only ``sec-edgar/spin-offs`` filings accepted by each bar's time, so later
+        amendments never leak back.
+
+        Args:
+            ticker: The ticker's id.
+            event: The event, one of ``spec.EVENTS``.
+
+        Returns:
+            The bars, each with ``days``, in time order, or none when the ticker is not a
+            spinco or has no filed event date yet.
+        """
+        del event  # only "distribution" is in spec.EVENTS
+        cik = _own(self.registry, ticker, SPINCOS)
+        if cik is None:
+            return []
+        if not self._spinoffs:
+            for e in self.series.get(Source("sec-edgar", spinoffs.SYMBOL), []):
+                if spinoffs.SPINCO in e.values and spinoffs.DISTRIBUTION in e.values:
+                    self._spinoffs.setdefault(int(e.values[spinoffs.SPINCO]), []).append(
+                        (e.time, e.values[spinoffs.DISTRIBUTION])
+                    )
+        filings = self._spinoffs.get(int(cik))
+        if not filings:
+            return []
+        bars, pos, dist = [], 0, None
+        for bar in self.ticker(ticker):
+            if "Close" not in bar.values:
+                continue
+            while pos < len(filings) and filings[pos][0] <= bar.time:
+                dist = filings[pos][1]
+                pos += 1
+            if dist is not None:
+                days = (datetime.fromisoformat(bar.time).timestamp() - dist) / 86_400.0
+                bars.append(Bar(bar.time, {"days": days}))
+        return bars
 
 
 def _own(registry: Registry, ticker: str, dataset: str) -> str | None:
@@ -107,7 +215,8 @@ def _own(registry: Registry, ticker: str, dataset: str) -> str | None:
 def filed(registry: Registry, strategy: Strategy) -> list[Source]:
     """The series that a rule reads from its tickers' own sources: filings and memberships.
 
-    These are each ``sec-xbrl`` field of each ticker (#828), and each index membership (#865).
+    These are each ``sec-xbrl`` field of each ticker (#828), each index membership (#865),
+    and each ticker's ``sec-insiders`` series (#908).
 
     Args:
         registry: The registry.
@@ -121,7 +230,20 @@ def filed(registry: Registry, strategy: Strategy) -> list[Source]:
     found = [Source(XBRL, f"{cik}.{field}") for cik in ciks for field in fields]
     named = sorted(indexes(strategy.rule))
     symbols = [s for t in strategy.tickers if (s := _own(registry, t, INDEX))]
-    return found + [Source(INDEX, f"{index}.{s}") for s in symbols for index in named]
+    found += [Source(INDEX, f"{index}.{s}") for s in symbols for index in named]
+    if insider_fields(strategy.rule):
+        iciks = [c for t in strategy.tickers if (c := _own(registry, t, INSIDERS))]
+        found += [Source(INSIDERS, cik) for cik in iciks]
+    if earnings_fields(strategy.rule):
+        eciks = [c for t in strategy.tickers if (c := _own(registry, t, EDGAR))]
+        found += [Source(EDGAR, cik) for cik in eciks]
+        seen = set(found)
+        for cik in ciks:
+            src = Source(XBRL, f"{cik}.{pead.EPS_FIELD}")
+            if src not in seen:
+                found.append(src)
+                seen.add(src)
+    return found
 
 
 def implementation(strategy: str) -> Targets | None:
@@ -191,15 +313,15 @@ def checked(strategy: Strategy, targets: dict[str, float]) -> dict[str, float]:
 
     Raises:
         StrategyError: A ticker isn't the strategy's, a share isn't finite, or the shares'
-            absolute values sum to more than 1.
+            absolute values sum to more than the strategy's gross cap.
     """
     for ticker, share in targets.items():
         if ticker not in strategy.tickers:
             raise StrategyError(f"{strategy.id}: {ticker!r} is not one of its tickers")
         if not math.isfinite(share):
             raise StrategyError(f"{strategy.id}: the share of {ticker} is not finite")
-    if sum(abs(s) for s in targets.values()) > 1 + 1e-9:
-        raise StrategyError(f"{strategy.id}: the shares sum to more than 1")
+    if sum(abs(s) for s in targets.values()) > strategy.leverage + 1e-9:
+        raise StrategyError(f"{strategy.id}: the shares sum to more than {strategy.leverage:g}")
     return targets
 
 
@@ -216,8 +338,9 @@ def reads(registry: Registry, strategy: Strategy) -> list[Source]:
     Returns:
         The series, in that order, then the dividends.
     """
-    firsts = [registry.tickers[t].sources[0] for t in strategy.tickers]
-    pays = [s for t in strategy.tickers for s in registry.tickers[t].sources[1:]
+    tickers = [*strategy.tickers, *benchmark_tickers(registry, strategy)]
+    firsts = [registry.tickers[t].sources[0] for t in tickers]
+    pays = [s for t in tickers for s in registry.tickers[t].sources[1:]
             if s.dataset == PAY_DATASET]  # fmt: skip
     return [*firsts, *strategy.datasets, *filed(registry, strategy), *pays]
 
@@ -244,7 +367,8 @@ def records(registry: Registry, store: Store,
     bars: dict[Source, str] = {RISK_FREE: DAILY}
     for s in held:
         for source in reads(registry, s):
-            if bars.setdefault(source, bar_horizon(s.horizon)) != bar_horizon(s.horizon):
+            horizon = DAILY if source.dataset == INSIDERS else bar_horizon(s.horizon)
+            if bars.setdefault(source, horizon) != horizon:
                 raise ValueError(f"{source.dataset}/{source.symbol} is read as hourly and as"
                                  " daily bars, which one run can't mix yet (#840)")  # fmt: skip
     return {source: store.records(source, b) for source, b in bars.items()}

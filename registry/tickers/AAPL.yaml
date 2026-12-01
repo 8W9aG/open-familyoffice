@@ -14,3 +14,5 @@ sources:
     symbol: "320193"
   - dataset: index-history
     symbol: "AAPL"
+  - dataset: sec-insiders
+    symbol: "320193"

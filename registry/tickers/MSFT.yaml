@@ -12,3 +12,5 @@ sources:
     symbol: "789019"
   - dataset: index-history
     symbol: "MSFT"
+  - dataset: sec-insiders
+    symbol: "789019"

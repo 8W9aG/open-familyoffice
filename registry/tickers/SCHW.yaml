@@ -12,3 +12,5 @@ sources:
     symbol: "316709"
   - dataset: index-history
     symbol: "SCHW"
+  - dataset: sec-insiders
+    symbol: "316709"

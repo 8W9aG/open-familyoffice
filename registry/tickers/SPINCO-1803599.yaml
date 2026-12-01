@@ -1,0 +1,8 @@
+name: "Concentrix Corp (CNXC, spin-off 2020-12-01)"
+market: equities
+venue: "Nasdaq"
+regulated: true
+currency: USD
+sources:
+  - dataset: spinco-prices
+    symbol: "1803599"

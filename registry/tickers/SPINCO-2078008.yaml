@@ -1,0 +1,8 @@
+name: "Versigent PLC (VGNT, spin-off 2026-04-01)"
+market: equities
+venue: "NYSE"
+regulated: true
+currency: USD
+sources:
+  - dataset: spinco-prices
+    symbol: "2078008"

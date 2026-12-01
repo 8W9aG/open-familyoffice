@@ -1,14 +1,19 @@
 """PBO and the sensitivity profile, SPA_c and StepM, and the bootstraps behind them (#11)."""
 
+import inspect
 import math
 import random
 import re
 import statistics
+import warnings
 
+import numpy as np
 import pytest
 
-from open_familyoffice.bootstrap import circular, stationary
-from open_familyoffice.overfitting import Pbo, Profile, _relative_rank, pbo, sensitivity
+from open_familyoffice import selection
+from open_familyoffice.bootstrap import circular, circular_batch, stationary
+from open_familyoffice.metrics import long_run_variance
+from open_familyoffice.overfitting import Pbo, Profile, _relative_rank, _score, pbo, sensitivity
 from open_familyoffice.selection import Spa, recentred, spa, stepm
 
 
@@ -111,6 +116,55 @@ def test_pbo_takes_a_metric():
 def test_pbo_uses_sixteen_blocks_by_default():
     assert pbo(_noise(2, 32, seed=1)).blocks == 16
     assert len(pbo(_noise(2, 32, seed=1)).logits) == 12_870
+
+
+def test_fast_pbo_matches_scalar_sharpe_across_edge_cases():
+    """Vectorized PBO matches scalar Sharpe on uneven blocks, ties, constants and mixed scales."""
+    rng = random.Random(17)
+    base = _noise(5, 53, seed=7)
+    cases = [
+        (base, 8),  # uneven block lengths
+        ([base[0], list(base[0]), base[1]], 6),  # tied trials
+        ([[0.1] * 8, [0.1, 0.2, 0.1, 0.3, 0.2, 0.4, 0.1, 0.5]], 4),  # non-dyadic constant row
+        (
+            [
+                [0.0, 0.0, 1e6, 1e6 + 1.0, 1e6, 1e6 + 2.0, 0.0, 0.0],
+                [0.0, 0.0, 1e6, 1e6 + 1.5, 1e6, 1e6 + 1.0, 0.0, 0.0],
+                [0.1] * 8,
+            ],
+            4,
+        ),  # extreme mixed scale between blocks
+        (
+            [
+                [1e8 + x for x in (0.0, 1.0, 0.5, 2.0, 0.2, 1.5, 0.3, 1.1)],
+                [1e8 + x for x in (0.0, 1.5, 0.4, 1.2, 0.1, 2.0, 0.2, 1.8)],
+            ],
+            4,
+        ),  # large constant offset where naive E[X^2] - E[X]^2 loses precision
+        ([[1.0, 2.0], [3.0, 4.0]], 2),  # 1 observation per block -> every Sharpe is -inf
+        ([[rng.gauss(0.2, 1.0) for _ in range(11)] for _ in range(4)], 4),  # small uneven blocks
+    ]
+    with warnings.catch_warnings():
+        warnings.simplefilter("error", RuntimeWarning)
+        for rows, s in cases:
+            fast = pbo(rows, s=s)
+            ref = pbo(rows, s=s, metric=lambda r, times, n: _score(r, times, n))
+            assert fast.pbo == pytest.approx(ref.pbo)
+            assert fast.logits == pytest.approx(ref.logits)
+            assert fast.blocks == ref.blocks
+
+
+def test_fast_pbo_uses_exact_between_and_within_block_variance():
+    """Sharpe ranking distinguishes within-block and between-block spread on uneven blocks."""
+    # Trial 0 has low within-block spread and high between-block jump; trial 1 reverses that.
+    rows = [
+        [1.0, 1.01, 1.0, 1.01, 2.0, 2.01, 2.0, 2.01, 3.0],
+        [0.5, 2.5, 0.5, 2.5, 1.5, 1.5, 1.5, 1.5, 1.5],
+        [1.0, 1.2, 1.1, 1.3, 1.2, 1.4, 1.3, 1.5, 1.4],
+    ]
+    fast = pbo(rows, s=4)
+    ref = pbo(rows, s=4, metric=lambda r, times, n: _score(r, times, n))
+    assert fast == ref
 
 
 @pytest.mark.parametrize(("rows", "s", "message"), [
@@ -222,6 +276,8 @@ def test_stepm_steps_down_to_a_weaker_trial():
 
 
 def test_the_tests_use_their_default_draws():
+    assert inspect.signature(spa).parameters["reps"].default == 1000
+    assert inspect.signature(stepm).parameters["reps"].default == 1000
     rows, bench = _family(edge=0.4, n=60, trials=4)
     assert spa(rows, bench, q=0.5) == spa(rows, bench, q=0.5, reps=1000, seed=0)
     assert stepm(rows, bench, 0.1, 3, 1, seed=0) == stepm(rows, bench, 0.1, 3, 1, reps=1000, seed=0)
@@ -281,3 +337,140 @@ def test_stepm_can_reject_every_trial():
     bench = [r.gauss(0, 1) for _ in range(200)]
     rows = [[b + 1.0 + r.gauss(0, 0.5) for b in bench] for _ in range(2)]
     assert stepm(rows, bench, alpha=0.1, block=5, lags=2, reps=200, seed=1) == [0, 1]
+
+
+def test_circular_batch_matches_circular_and_validates():
+    for n, block, count in ((5, 3, 12), (10, 10, 8), (17, 5, 15), (3, 1, 6)):
+        r1, r2 = random.Random(7), random.Random(7)
+        expected = [circular(n, block, r1) for _ in range(count)]
+        assert circular_batch(n, block, count, r2).tolist() == expected
+    with pytest.raises(ValueError, match="need n ≥ 1 and 1 ≤ block ≤ n"):
+        circular_batch(0, 1, 2, random.Random(0))
+    with pytest.raises(ValueError, match="need n ≥ 1 and 1 ≤ block ≤ n"):
+        circular_batch(4, 5, 2, random.Random(0))
+    with pytest.raises(ValueError, match="need n ≥ 1 and 1 ≤ block ≤ n"):
+        circular_batch(4, 0, 2, random.Random(0))
+    with pytest.raises(ValueError, match="count 0: need count ≥ 1"):
+        circular_batch(4, 2, 0, random.Random(0))
+
+
+def test_vectorized_spa_and_stepm_match_scalar_reference_and_chunks(monkeypatch):
+    rng = random.Random(42)
+    n, m, reps = 90, 5, 120
+    bench = [rng.gauss(0.0, 1.0) for _ in range(n)]
+    rows = [[b + 1e8 + rng.gauss(0.06 * k, 0.4) for b in bench] for k in range(m)]
+    # Subtract the constant offset on the benchmark too for an unbiased reference check.
+    bench_off = [b + 1e8 for b in bench]
+    d = [[rows[k][t] - bench_off[t] for t in range(n)] for k in range(m)]
+    means = [statistics.fmean(row) for row in d]
+    root = math.sqrt(n)
+
+    # Scalar SPA_c reference on the exact same stationary RNG stream.
+    r_spa = random.Random(11)
+    samples = [stationary(n, 0.4, r_spa) for _ in range(reps)]
+    boot = [[statistics.fmean(row[i] for i in idx) for row in d] for idx in samples]
+    omega = [
+        math.sqrt(statistics.fmean((root * (b[k] - means[k])) ** 2 for b in boot)) for k in range(m)
+    ]
+    t = [root * means[k] / omega[k] for k in range(m)]
+    stat = max(0.0, *t)
+    mu = recentred(means, t, n)
+    stars = [max(root * (b[k] - means[k] + mu[k]) / omega[k] for k in range(m)) for b in boot]
+    ref_spa = Spa(stat, sum(s > stat for s in stars) / reps, m)
+
+    # Scalar StepM reference on the exact same circular RNG stream.
+    r_step = random.Random(13)
+    errors = [math.sqrt(max(long_run_variance(row, 3), 0.0) / n) for row in d]
+    z = [means[k] / errors[k] for k in range(m)]
+    dev_ref = []
+    for _ in range(reps):
+        idx = circular(n, 5, r_step)
+        s = [[row[i] for i in idx] for row in d]
+        dev_ref.append(
+            [
+                (statistics.fmean(s[k]) - means[k])
+                / max(math.sqrt(max(long_run_variance(s[k], 3), 0.0) / n), 1e-300)
+                for k in range(m)
+            ]
+        )
+    active, ref_rej = set(range(m)), []
+    while active:
+        maxima = sorted(max(row[k] for k in active) for row in dev_ref)
+        crit = maxima[math.ceil(0.9 * len(dev_ref)) - 1]
+        newly = sorted(k for k in active if z[k] > crit)
+        if not newly:
+            break
+        ref_rej += newly
+        active -= set(newly)
+
+    # Force multi-chunk execution to exercise chunk boundary loops in both functions.
+    monkeypatch.setattr(selection, "_CHUNK_ELEMENTS", 1500)
+    drawn = []
+    orig_batch = selection.circular_batch
+
+    def _spy_batch(n_arg, block_arg, count_arg, rng_arg):
+        drawn.append(count_arg)
+        return orig_batch(n_arg, block_arg, count_arg, rng_arg)
+
+    monkeypatch.setattr(selection, "circular_batch", _spy_batch)
+    got_spa = spa(rows, bench_off, q=0.4, reps=reps, seed=11)
+    assert got_spa.statistic == pytest.approx(ref_spa.statistic, rel=1e-12, abs=1e-12)
+    assert got_spa.p_value == pytest.approx(ref_spa.p_value)
+    assert got_spa.trials == m
+    assert stepm(rows, bench_off, 0.1, 5, 3, reps=reps, seed=13) == sorted(ref_rej)
+    assert sum(drawn) == reps and len(drawn) > 1
+
+    # Moderate non-zero p-value checks exact studentization (/ omega, not * omega).
+    mod_rows, mod_bench = _family(edge=0.05, seed=8, n=120, trials=4)
+    mod_d = [[mod_rows[k][t] - mod_bench[t] for t in range(120)] for k in range(4)]
+    mod_means = [statistics.fmean(row) for row in mod_d]
+    r_mod = random.Random(3)
+    mod_samples = [stationary(120, 0.5, r_mod) for _ in range(80)]
+    mod_boot = [[statistics.fmean(row[i] for i in idx) for row in mod_d] for idx in mod_samples]
+    mod_root = math.sqrt(120)
+    mod_omega = [
+        math.sqrt(statistics.fmean((mod_root * (b[k] - mod_means[k])) ** 2 for b in mod_boot))
+        for k in range(4)
+    ]
+    mod_t = [mod_root * mod_means[k] / mod_omega[k] for k in range(4)]
+    mod_stat = max(0.0, *mod_t)
+    mod_mu = recentred(mod_means, mod_t, 120)
+    mod_stars = [
+        max(mod_root * (b[k] - mod_means[k] + mod_mu[k]) / mod_omega[k] for k in range(4))
+        for b in mod_boot
+    ]
+    mod_got = spa(mod_rows, mod_bench, q=0.5, reps=80, seed=3)
+    assert 0.0 < mod_got.p_value < 1.0
+    assert mod_got.p_value == pytest.approx(sum(s > mod_stat for s in mod_stars) / 80)
+
+
+def test_spa_p_value_counts_strictly_greater_bootstrap_draws():
+    # A draw of all 1s has boot_dev == mean, so star == statistic must not be counted.
+    assert spa([[0.0, 1.0, 0.0, 1.0]], [0.0] * 4, q=1.0, reps=40, seed=0).p_value == 0.0
+
+
+def test_stepm_handles_zero_spread_bootstrap_sample():
+    # Almost-constant differences produce constant circular bootstrap draws (se == 0 -> floor).
+    bench = [0.0] * 12
+    assert stepm([[0.0] * 11 + [1.0]], bench, 0.1, 2, 1, reps=40, seed=0) == [0]
+    assert stepm([[0.0] * 11 + [-1.0]], bench, 0.1, 2, 1, reps=40, seed=0) == []
+
+
+def test_lrv_root_and_step_down_boundary():
+    # Direct check against metrics.long_run_variance on autocorrelated rows (2D and 3D).
+    raw = np.array([[1.0, 2.0, 2.0, 1.0, 3.0, 2.5], [0.5, 1.5, 2.5, 2.0, 1.0, 0.0]], dtype=float)
+    centered = raw - raw.mean(axis=1, keepdims=True)
+    for lags in (0, 2):
+        want = [math.sqrt(long_run_variance(row.tolist(), lags)) for row in raw]
+        assert selection._lrv_root(centered, lags).tolist() == pytest.approx(want, rel=1e-12)
+        assert selection._lrv_root(centered[:, None, :], lags)[:, 0].tolist() == pytest.approx(
+            want, rel=1e-12
+        )
+    # A statistic equal to the critical value must not be rejected (> not >=).
+    z = np.array([2.0, 1.0])
+    dev = np.array([[2.0, 0.5], [1.0, 0.5]])
+    assert selection._step_down(z, dev, alpha=0.25) == []
+    # Rejects in two rounds without revisiting already-rejected columns.
+    z2 = np.array([5.0, 1.2])
+    dev2 = np.array([[4.0, 0.5], [3.0, 1.0], [2.0, 0.8], [1.0, 0.2]])
+    assert selection._step_down(z2, dev2, alpha=0.25) == [0, 1]

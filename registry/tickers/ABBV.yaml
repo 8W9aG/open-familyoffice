@@ -12,3 +12,5 @@ sources:
     symbol: "1551152"
   - dataset: index-history
     symbol: "ABBV"
+  - dataset: sec-insiders
+    symbol: "1551152"

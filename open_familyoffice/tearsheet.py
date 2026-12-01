@@ -20,6 +20,7 @@ from labinacan.figures.svg import Figure, Panel
 from markupsafe import Markup
 
 from open_familyoffice.benchmarks import Policy, buy_and_hold
+from open_familyoffice.bootstrap import alternative_paths
 from open_familyoffice.costs import CostModel
 from open_familyoffice.evaluation import Estimate, Evaluation
 from open_familyoffice.harness import CAPITAL, Market, simulate
@@ -87,11 +88,17 @@ def numbers(returns: Sequence[float]) -> list[tuple[str, str]]:
     if max(returns) == min(returns):
         return [("Every return", f"{returns[0]:.2%}: no spread, so no ratio")]
     sr = sharpe(returns)
+    # Place bootstrapped alternative paths beside realised drawdown so tail paths stand out (#445).
+    alt = alternative_paths(returns)
     rows = [
         ("Sharpe ratio, per period", _estimate(sr)),
         ("PSR, against 0", f"{psr(returns):.3f}"),
         (SORTINO, _estimate(sortino(returns))),
         ("Maximum drawdown", f"{max_drawdown(returns):.1%}"),
+        ("Alternative paths: median drawdown", f"{alt.median_drawdown:.1%}"),
+        ("Alternative paths: 5% worst drawdown", f"{alt.worst_drawdown:.1%}"),
+        ("Alternative paths: end below start", f"{alt.below_start:.1%}"),
+        (f"Alternative paths: ruin (>{alt.ruin_level:.0%} drawdown)", f"{alt.ruin:.1%}"),
         (CVAR, f"{cvar(returns):.2%}"),
     ]
     if sr.value > 0:

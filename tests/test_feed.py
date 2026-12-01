@@ -152,3 +152,69 @@ def test_the_harness_uses_the_incremental_feed_by_default(monkeypatch):
     harness.strategy_policy(reg, s, records, lambda _d, _n: {}, feed=basis)(AT, {})
     harness.strategy_policy(reg, s, records, lambda _d, _n: {}, feed=lambda *a: basis(*a))(AT, {})
     assert made == [1, 1]  # basis is the default: only another feed is used as given
+
+
+def test_lazy_reads_only_accessed_sources_and_caches_per_bar():
+    from open_familyoffice.feed import Lazy
+    from open_familyoffice.units import Source
+
+    calls: list[Source] = []
+
+    def spy(records, t, delay):
+        calls.append(records[0]["src"])
+        return basis(records, t, delay)
+
+    a, b = Source("prices", "A"), Source("prices", "B")
+    lines_a = [{**row, "src": a} for row in _series(1, days=15)]
+    lines_b = [{**row, "src": b} for row in _series(2, days=15)]
+    lazy = Lazy({a: lines_a, b: lines_b}, T0 + timedelta(days=3), spy, {})
+    assert len(lazy) == 2 and list(lazy) == [a, b] and not calls
+    first = lazy[a]
+    second = lazy[a]
+    assert first is second and calls == [a]  # B is never read; A is cached for the bar
+
+
+def test_oracle_skips_checked_prefix_and_falls_back_on_rewrites(monkeypatch):
+    from open_familyoffice import oracle as oracle_mod
+    from open_familyoffice.oracle import Oracle
+    from open_familyoffice.store import Bar
+    from open_familyoffice.strategies import Data
+    from open_familyoffice.units import Source
+    from tests.test_harness import _registry
+
+    parsed: list[str] = []
+
+    class _CountingDatetime:
+        @staticmethod
+        def fromisoformat(text: str) -> datetime:
+            parsed.append(text)
+            return datetime.fromisoformat(text)
+
+    monkeypatch.setattr(oracle_mod, "datetime", _CountingDatetime)
+    reg, _ = _registry(["AAA"])
+    src = Source("prices", "AAA")
+    b0 = Bar(T0.isoformat(), {"Close": 1.0})
+    b1 = Bar((T0 + timedelta(days=1)).isoformat(), {"Close": 1.1})
+    future = Bar((T0 + timedelta(days=5)).isoformat(), {"Close": 2.0})
+
+    oracle = Oracle("AAA")
+    assert oracle._checked == 0
+    assert oracle(Data(reg, {src: [b0]}), T0) == {} and not oracle.saw_future
+    assert parsed == [b0.time]
+    assert oracle(Data(reg, {src: [b0, b1]}), T0 + timedelta(days=1)) == {}
+    assert parsed == [b0.time, b1.time]  # b0 was not re-parsed on the second bar
+    # A new future bar appended at the end is caught immediately.
+    assert oracle(Data(reg, {src: [b0, b1, future]}), T0 + timedelta(days=1)) == {"AAA": 1.0}
+    assert oracle.saw_future and parsed == [b0.time, b1.time, future.time]
+
+    # A replacement inside the checked prefix triggers a full rescan and catches a leak.
+    oracle2 = Oracle("AAA")
+    assert oracle2(Data(reg, {src: [b0, b1]}), T0 + timedelta(days=1)) == {}
+    rebuilt_b1 = Bar(b1.time, {"Close": 1.1})  # new object: identity differs from cached tail
+    assert oracle2(Data(reg, {src: [future, rebuilt_b1]}), T0 + timedelta(days=1)) == {"AAA": 1.0}
+    assert oracle2.saw_future
+
+    # Stepping backward in time triggers a full rescan.
+    oracle3 = Oracle("AAA")
+    assert oracle3(Data(reg, {src: [b0, b1]}), T0 + timedelta(days=2)) == {}
+    assert oracle3(Data(reg, {src: [b0, b1]}), T0) == {"AAA": 1.0} and oracle3.saw_future

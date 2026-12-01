@@ -1,0 +1,8 @@
+name: "Everus Construction Group, Inc. (ECG, spin-off 2024-10-31)"
+market: equities
+venue: "NYSE"
+regulated: true
+currency: USD
+sources:
+  - dataset: spinco-prices
+    symbol: "2015845"

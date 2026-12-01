@@ -19,7 +19,10 @@ act on one bar of the day (#821). ``price`` with ``days: weekdays`` reads only t
 Monday to Friday, in UTC. Then a window of bars spans the same time for a coin that trades
 every day as for a stock (#823). ``forecast`` fits a regression on past samples only, and
 forecasts with today's inputs (#824). ``filed`` is a field of the ticker's own filings in
-``sec-xbrl``, such as its annual revenue, as filed by then (#828). ``member`` is 1 while the
+``sec-xbrl``, such as its annual revenue, as filed by then (#828). ``insider`` reads a field
+of the ticker's Form 4 filings in ``sec-insiders``, summed onto each trading day (#908). A
+rule can use it for net open-market purchases over a window (Lakonishok & Lee, 2001, #910;
+Cohen, Malloy & Pomorski, 2012, #911). ``member`` is 1 while the
 ticker is a member of an index, as known then, else 0 (#865). Each other node reads its
 children at an offset of ``back`` bars, so ``lag`` and the crossings need no state.
 :func:`interpreter.interpret` gives the ``targets(data, now)`` function that the harness and
@@ -37,6 +40,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import math
 from collections.abc import Mapping
 from typing import Any
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
@@ -47,14 +51,22 @@ Parameters = Mapping[str, str | int | float | bool]
 
 # Each operator's fields, by kind: a child node, a list of nodes, a parameter's name or a
 # text. A field whose name ends in "?" is optional.
-WINDOWED = ("return", "mean", "median", "min", "zscore", "volatility")
+WINDOWED = ("return", "mean", "median", "min", "sum", "zscore", "volatility")
 PAIRS = ("ratio", "difference", "gt", "lt", "ge", "le", "crosses_above", "crosses_below")
+EVENT_WINDOWS = ("before", "after")
 GRAMMAR: dict[str, dict[str, str]] = {
     "price": {"days?": "text"},
     "series": {"dataset": "text", "symbol": "text", "field?": "text"},
     "clock": {"zone": "text"},
     "filed": {"field": "text"},
+    "insider": {"field": "text"},
+    "earnings": {"field": "text"},
     "member": {"index": "text"},
+    "since": {"event": "text"},
+    **{
+        op: {"dataset": "text", "symbol": "text", "hours": "param", "field?": "text"}
+        for op in EVENT_WINDOWS
+    },
     "value": {"name": "param"},
     "lag": {"of": "node", "bars": "param"},
     "not": {"of": "node"},
@@ -71,8 +83,10 @@ SIZING = {"weights": "text", "side": "text", "window?": "param", "top?": "param"
           "cap?": "param", "gross?": "param", "target_volatility?": "param",
           "target_variance?": "param"}  # fmt: skip
 DAYS = ("all", "weekdays")  # the bars that price reads: every bar, or Monday to Friday
+EVENTS = ("distribution",)  # the spin-off events that ``since`` measures days from (#829)
 WEIGHTS = ("equal", "score", "inverse_volatility")
 SIDES = ("long", "long_short", "sign")
+MAX_LEVERAGE = 10.0  # upper bound on a strategy's declared gross exposure cap (#962)
 
 
 class SpecError(ValueError):
@@ -122,6 +136,74 @@ def _fields(args: Any, fields: Mapping[str, str], parameters: Parameters, where:
             raise SpecError(f"{at}: give a text")
 
 
+def _check_choice(op: str, args: Mapping[str, Any], where: str) -> None:
+    """Check one operator's fixed text choices (days, field, index, event).
+
+    Args:
+        op: The operator name.
+        args: Its fields.
+        where: The node's place in the rule, for the error.
+
+    Raises:
+        SpecError: A text field is not one of the allowed choices.
+    """
+    if op == "price" and args.get("days", "all") not in DAYS:
+        raise SpecError(f"{where}.price.days: one of {', '.join(DAYS)}")
+    if op == "filed" and args["field"] not in NAMES:
+        raise SpecError(f"{where}.filed.field: one of {', '.join(NAMES)}")
+    if op == "insider":
+        from open_familyoffice.insiders import FIELDS as INSIDER_FIELDS  # store reads units/spec
+
+        if args["field"] not in INSIDER_FIELDS:
+            raise SpecError(f"{where}.insider.field: one of {', '.join(INSIDER_FIELDS)}")
+    if op == "earnings":
+        from open_familyoffice.earnings import FIELDS as EARNINGS_FIELDS  # store reads units/spec
+
+        if args["field"] not in EARNINGS_FIELDS:
+            raise SpecError(f"{where}.earnings.field: one of {', '.join(EARNINGS_FIELDS)}")
+    if op == "member":
+        from open_familyoffice.membership import ARTICLES  # a cycle: store reads units and spec
+
+        if args["index"] not in ARTICLES:
+            # One index so far, so the join's separator never shows.
+            names = ", ".join(ARTICLES)  # pragma: no mutate
+            raise SpecError(f"{where}.member.index: one of {names}")
+    if op == "since" and args["event"] not in EVENTS:
+        # One event so far, so the join's separator never shows.
+        names = ", ".join(EVENTS)  # pragma: no mutate
+        raise SpecError(f"{where}.since.event: one of {names}")
+
+
+def _check_op(op: str, args: Mapping[str, Any], parameters: Parameters, where: str) -> None:
+    """Check one operator's allowed texts and parameter bounds beyond field kinds.
+
+    Args:
+        op: The operator name.
+        args: Its fields.
+        parameters: The strategy's parameters.
+        where: The node's place in the rule, for the error.
+
+    Raises:
+        SpecError: A field's text or parameter value breaks the operator's constraint.
+    """
+    _check_choice(op, args, where)
+    if op == "forecast":
+        window, ahead, step = (float(parameters[args[k]]) for k in ("window", "ahead", "step"))
+        if not all(n.is_integer() and n >= 1 for n in (ahead, step)):
+            raise SpecError(f"{where}.forecast: ahead and step must be whole numbers, at least 1")
+        if not (window.is_integer() and window >= len(args["x"]) + 2):
+            raise SpecError(f"{where}.forecast.window: at least 2 more samples than x has nodes")
+    if op == "clock":
+        try:
+            ZoneInfo(args["zone"])
+        except (ZoneInfoNotFoundError, ValueError):
+            raise SpecError(f"{where}.clock.zone: no time zone {args['zone']!r}") from None
+    if op in EVENT_WINDOWS:
+        span = float(parameters[args["hours"]])
+        if not math.isfinite(span) or span <= 0:
+            raise SpecError(f"{where}.{op}.hours: {args['hours']} must be positive")
+
+
 def node(value: Any, parameters: Parameters, where: str) -> None:
     """Check one node, and its children, against :data:`GRAMMAR`.
 
@@ -138,30 +220,9 @@ def node(value: Any, parameters: Parameters, where: str) -> None:
     [(op, args)] = value.items()
     if op not in GRAMMAR:
         raise SpecError(f"{where}: unknown operator {op!r}")
-    _fields({} if args is None else args, GRAMMAR[op], parameters, f"{where}.{op}")
-    # Then the checks that a field's kind can't express: its allowed texts and ranges.
-    if op == "price" and (args or {}).get("days", "all") not in DAYS:
-        raise SpecError(f"{where}.price.days: one of {', '.join(DAYS)}")
-    if op == "filed" and args["field"] not in NAMES:
-        raise SpecError(f"{where}.filed.field: one of {', '.join(NAMES)}")
-    if op == "member":
-        from open_familyoffice.membership import ARTICLES  # a cycle: store reads units and spec
-
-        if args["index"] not in ARTICLES:
-            # One index so far, so the join's separator never shows.
-            names = ", ".join(ARTICLES)  # pragma: no mutate
-            raise SpecError(f"{where}.member.index: one of {names}")
-    if op == "forecast":
-        window, ahead, step = (float(parameters[args[k]]) for k in ("window", "ahead", "step"))
-        if not all(n.is_integer() and n >= 1 for n in (ahead, step)):
-            raise SpecError(f"{where}.forecast: ahead and step must be whole numbers, at least 1")
-        if not (window.is_integer() and window >= len(args["x"]) + 2):
-            raise SpecError(f"{where}.forecast.window: at least 2 more samples than x has nodes")
-    if op == "clock":
-        try:
-            ZoneInfo(args["zone"])
-        except (ZoneInfoNotFoundError, ValueError):
-            raise SpecError(f"{where}.clock.zone: no time zone {args['zone']!r}") from None
+    mapping = {} if args is None else args
+    _fields(mapping, GRAMMAR[op], parameters, f"{where}.{op}")
+    _check_op(op, mapping, parameters, where)
 
 
 def check(rule: Any, parameters: Parameters) -> dict[str, Any]:
@@ -183,9 +244,10 @@ def check(rule: Any, parameters: Parameters) -> dict[str, Any]:
         raise SpecError(f"rule.sizing.weights: one of {', '.join(WEIGHTS)}")
     if sizing["side"] not in SIDES:
         raise SpecError(f"rule.sizing.side: one of {', '.join(SIDES)}")
-    for name in ("gross", "cap"):
-        if name in sizing and not 0 < float(parameters[sizing[name]]) <= 1:
-            raise SpecError(f"rule.sizing.{name}: {sizing[name]} must be in (0, 1]")
+    if "gross" in sizing and not 0 < float(parameters[sizing["gross"]]) <= MAX_LEVERAGE:
+        raise SpecError(f"rule.sizing.gross: {sizing['gross']} must be in (0, {MAX_LEVERAGE:g}]")
+    if "cap" in sizing and not 0 < float(parameters[sizing["cap"]]) <= 1:
+        raise SpecError(f"rule.sizing.cap: {sizing['cap']} must be in (0, 1]")
     top = float(parameters[sizing["top"]]) if "top" in sizing else 1.0
     if not (top.is_integer() and top >= 1):
         raise SpecError(f"rule.sizing.top: {sizing['top']} must be a whole number, at least 1")
@@ -195,6 +257,37 @@ def check(rule: Any, parameters: Parameters) -> dict[str, Any]:
     if (sizing["weights"] == "inverse_volatility" or targets) and "window" not in sizing:
         raise SpecError("rule.sizing: inverse_volatility and a target need a window")
     return dict(rule)
+
+
+def leverage(raw: Any, rule: Mapping[str, Any] | None, parameters: Parameters) -> float:
+    """Validate a strategy's declared gross cap and check its rule's ``gross`` against it (#962).
+
+    Args:
+        raw: The strategy YAML's gross cap value (default 1.0).
+        rule: The checked rule, or None for a code strategy.
+        parameters: The strategy's parameters.
+
+    Returns:
+        The validated gross cap as a float.
+
+    Raises:
+        SpecError: ``raw`` is not a number in ``[1, MAX_LEVERAGE]``, or ``rule.sizing.gross``
+            exceeds it.
+    """
+    if (
+        isinstance(raw, bool)
+        or not isinstance(raw, int | float)
+        or not (1 <= float(raw) <= MAX_LEVERAGE)
+    ):
+        raise SpecError(f"leverage must be a number in [1, {MAX_LEVERAGE:g}]")
+    cap = float(raw)
+    if (
+        rule is not None
+        and "gross" in rule["sizing"]
+        and float(parameters[rule["sizing"]["gross"]]) > cap
+    ):
+        raise SpecError(f"rule.sizing.gross exceeds leverage {cap:g}")
+    return cap
 
 
 def _found(rule: Any, op: str, key: str) -> set[str]:
@@ -226,6 +319,30 @@ def filed_fields(rule: Any) -> set[str]:
         The fields.
     """
     return _found(rule, "filed", "field")
+
+
+def insider_fields(rule: Any) -> set[str]:
+    """The ``sec-insiders`` fields that a rule's ``insider`` inputs read (#908).
+
+    Args:
+        rule: A checked rule, or any part of one.
+
+    Returns:
+        The fields.
+    """
+    return _found(rule, "insider", "field")
+
+
+def earnings_fields(rule: Any) -> set[str]:
+    """The ``earnings`` fields that a rule's ``earnings`` inputs read (#915).
+
+    Args:
+        rule: A checked rule, or any part of one.
+
+    Returns:
+        The fields.
+    """
+    return _found(rule, "earnings", "field")
 
 
 def indexes(rule: Any) -> set[str]:

@@ -1,0 +1,8 @@
+name: "MARRIOTT VACATIONS WORLDWIDE Corp (VAC, spin-off 2011-11-21)"
+market: equities
+venue: "NYSE"
+regulated: true
+currency: USD
+sources:
+  - dataset: spinco-prices
+    symbol: "1524358"

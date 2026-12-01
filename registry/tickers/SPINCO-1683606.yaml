@@ -1,0 +1,8 @@
+name: "Cars.com Inc. (CARS, spin-off 2017-05-31)"
+market: equities
+venue: "NYSE"
+regulated: true
+currency: USD
+sources:
+  - dataset: spinco-prices
+    symbol: "1683606"

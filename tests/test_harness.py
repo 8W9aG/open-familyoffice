@@ -755,6 +755,9 @@ def test_inverse_volatility_weighs_only_the_tickers_with_a_full_window():
     assert set(both) == {"EARLY", "LATE"}
     gone = inverse_volatility(["EARLY", "LATE"], m, 5)(m.times[5], {})
     assert gone == {"EARLY": 0.5, "LATE": 0.5}  # no ticker has the whole window: equal
+    # During warm-up (hi - lo < window), LATE is missing m.times[0] so only EARLY is scored.
+    warmup = inverse_volatility(["EARLY", "LATE"], m, 60)(m.times[3], {})
+    assert set(warmup) == {"EARLY"} and warmup["EARLY"] == pytest.approx(1.0)
 
 
 def test_a_ticker_with_only_two_closes_is_held_between_them():

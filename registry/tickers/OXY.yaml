@@ -12,3 +12,5 @@ sources:
     symbol: "797468"
   - dataset: index-history
     symbol: "OXY"
+  - dataset: sec-insiders
+    symbol: "797468"

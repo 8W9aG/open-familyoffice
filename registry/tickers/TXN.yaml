@@ -12,3 +12,5 @@ sources:
     symbol: "97476"
   - dataset: index-history
     symbol: "TXN"
+  - dataset: sec-insiders
+    symbol: "97476"

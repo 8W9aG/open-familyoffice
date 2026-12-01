@@ -1,10 +1,11 @@
 {
   "strategy": "macro-cues",
   "fingerprint": "f89008b877cf47ade5a0f2ae315df12039a301320dae189c6ee40a32f6485cff",
-  "run": "2026-11-30T00:18:18.601826+00:00",
+  "context": "4b93406f540b7065a0233bce641525c63dfb4ea1873b90358ad8ab2ae18f00fe",
+  "run": "2026-12-01T11:55:57.798764+00:00",
   "start": "1993-02-01T05:00:00+00:00",
-  "end": "2026-11-27T05:00:00+00:00",
-  "periods": 8515,
+  "end": "2026-11-30T05:00:00+00:00",
+  "periods": 8516,
   "verdict": "candidate",
   "checks": [
     {
@@ -25,7 +26,12 @@
     {
       "name": "excess after costs and tax",
       "passed": false,
-      "reason": "its mean excess over the benchmark is -0.000337 a period"
+      "reason": "its mean excess over the benchmark is -0.000255 a period"
+    },
+    {
+      "name": "position",
+      "passed": true,
+      "reason": "its mean gross exposure is 25.90%, at least the least of 1%"
     },
     {
       "name": "risk-free rate",
@@ -48,31 +54,222 @@
       "reason": "a warning that doesn't change the verdict (#231): every ticker trades on a regulated venue"
     },
     {
+      "name": "trading speed",
+      "passed": true,
+      "reason": "a warning that doesn't change the verdict (#391): its costs take 0% of its Sharpe ratio before costs, within Carver's limit of a third"
+    },
+    {
+      "name": "competitor",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#961): its mean excess over SPY is -0.000255 a period"
+    },
+    {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): SPY, 8516 bars: gaps not counted, 0 runs of 5 or more equal closes, 1 suspect moves, first 2007-02-27T05:00:00+00:00, 0 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): SPY, 8517 bars: gaps not counted, 0 runs of 5 or more equal closes, 1 suspect moves, first 2007-02-27T05:00:00+00:00, 0 times revised"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): SPY bar 1994-02-04T05:00:00+00:00 moved -2.28% (5.4\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): SPY bar 1996-07-15T04:00:00+00:00 moved -2.95% (4.1\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): SPY bar 1997-10-27T05:00:00+00:00 moved -7.25% (6.1\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): SPY bar 1998-08-31T04:00:00+00:00 moved -7.13% (5.3\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): SPY bar 2000-01-07T05:00:00+00:00 moved +5.81% (5.0\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): SPY bar 2001-09-17T04:00:00+00:00 moved -5.22% (4.8\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): SPY bar 2007-02-27T05:00:00+00:00 moved -3.91% (8.6\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): SPY bar 2008-09-29T04:00:00+00:00 moved -7.84% (4.6\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): SPY bar 2008-10-13T04:00:00+00:00 moved +14.52% (6.1\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): SPY bar 2010-05-06T04:00:00+00:00 moved -3.32% (4.1\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): SPY bar 2010-05-10T04:00:00+00:00 moved +4.40% (4.7\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): SPY bar 2011-08-04T04:00:00+00:00 moved -4.68% (4.8\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): SPY bar 2011-08-08T04:00:00+00:00 moved -6.51% (5.8\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): SPY bar 2014-07-31T04:00:00+00:00 moved -1.97% (4.2\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): SPY bar 2015-08-21T04:00:00+00:00 moved -3.01% (4.1\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): SPY bar 2015-08-24T04:00:00+00:00 moved -4.21% (5.1\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): SPY bar 2016-06-24T04:00:00+00:00 moved -3.59% (5.7\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): SPY bar 2018-02-02T05:00:00+00:00 moved -2.18% (4.9\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): SPY bar 2018-02-05T05:00:00+00:00 moved -4.18% (7.8\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): SPY bar 2018-02-08T05:00:00+00:00 moved -3.75% (4.6\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): SPY bar 2018-10-10T04:00:00+00:00 moved -3.17% (7.5\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): SPY bar 2018-10-24T04:00:00+00:00 moved -3.03% (4.1\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): SPY bar 2019-05-13T04:00:00+00:00 moved -2.51% (4.2\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): SPY bar 2020-02-24T05:00:00+00:00 moved -3.32% (5.2\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): SPY bar 2020-02-27T05:00:00+00:00 moved -4.49% (5.2\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): SPY bar 2020-03-02T05:00:00+00:00 moved +4.33% (4.2\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): SPY bar 2020-03-09T04:00:00+00:00 moved -7.81% (5.5\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): SPY bar 2020-03-12T04:00:00+00:00 moved -9.57% (4.9\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): SPY bar 2020-03-16T04:00:00+00:00 moved -10.94% (4.2\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): SPY bar 2024-12-18T05:00:00+00:00 moved -2.98% (4.6\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): SPY bar 2025-04-03T04:00:00+00:00 moved -4.93% (4.8\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): SPY bar 2025-04-04T04:00:00+00:00 moved -5.85% (4.9\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): SPY bar 2025-04-09T04:00:00+00:00 moved +10.50% (7.5\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): SPY bar 2025-10-10T04:00:00+00:00 moved -2.70% (5.0\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): SPY bar 2026-11-05T05:00:00+00:00 moved -4.41% (6.6\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): SPY bar 2026-11-23T05:00:00+00:00 moved +4.71% (4.3\u03c3, over 4\u03c3)"
     }
   ],
   "strategy, net": {
-    "total": 1.8869153070386369,
-    "a year": 0.03184647615388325,
-    "volatility": 0.06968738907644703,
-    "sharpe": 0.4847100149891781,
-    "max drawdown": -0.18791855681242953
+    "total": 2.006251255787346,
+    "a year": 0.03307494248446008,
+    "volatility": 0.06965337089753221,
+    "sharpe": 0.501997049533584,
+    "max drawdown": -0.18791855681242897
   },
   "buy and hold": {
-    "total": 26.68170362926125,
-    "a year": 0.10317852818162798,
-    "volatility": 0.18548434840145833,
-    "sharpe": 0.6223007470866156,
+    "total": 26.856537712619165,
+    "a year": 0.10335757201156626,
+    "volatility": 0.1854645618556865,
+    "sharpe": 0.6232227627853044,
     "max drawdown": -0.5539411713691822
   },
   "metrics": {
-    "costs": 0.058932050229563646,
-    "turnover": 0.002231356429829712,
-    "mean gross exposure": 0.2589547856723429,
-    "dsr": 0.9975654071920657,
-    "sharpe": 0.030544828633661494,
-    "sharpe, excess": 0.02024155675684255
+    "costs": 0.0021418720420009747,
+    "turnover": 0.0022310944105213715,
+    "mean gross exposure": 0.2590418036636919,
+    "dsr": 0.9982240895894491,
+    "sharpe": 0.03163618456575713,
+    "sharpe, excess": 0.021321285343767725,
+    "excess over competitor": -0.00025490818359035443
   }
 }

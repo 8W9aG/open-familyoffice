@@ -1,0 +1,8 @@
+name: "BROADRIDGE FINANCIAL SOLUTIONS, INC. (BR, spin-off 2007-03-30)"
+market: equities
+venue: "NYSE"
+regulated: true
+currency: USD
+sources:
+  - dataset: spinco-prices
+    symbol: "1383312"

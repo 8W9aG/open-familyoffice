@@ -170,3 +170,29 @@ def test_a_receivable_shrinks_as_wealth_grows_while_it_waits():
     owed = 0.01 / (1 + run.returns[0]) / (1 + run.returns[1])
     assert run.returns[1] > 0.09
     assert run.returns[2] == pytest.approx(-owed * 0.01, rel=1e-6)
+
+
+def test_by_bar_buckets_dividends_into_their_enclosing_bar_and_drops_outside():
+    times = [DAYS[0], DAYS[1], DAYS[2]]
+    divs = {
+        "A": {
+            DAYS[0]: 0.5,  # at start: excluded (not > times[0])
+            DAYS[0] - timedelta(days=1): 0.25,  # before start: excluded
+            DAYS[0] + timedelta(hours=12): 1.0,  # inside (times[0], times[1]]
+            DAYS[1]: 2.0,  # at bar 1 end: inside (times[0], times[1]]
+            DAYS[2] + timedelta(days=1): 3.0,  # after last bar: excluded
+        }
+    }
+    grouped = paydates.by_bar(divs, times)
+    assert grouped == {DAYS[1]: {"A": {DAYS[0] + timedelta(hours=12): 1.0, DAYS[1]: 2.0}}}
+
+
+def test_deferred_dividend_scales_by_amount_and_received_uses_post_cost_capital():
+    fee = replace(FREE, fee=lambda _p, q, _s: 10.0 * q)
+    m = replace(_market({EX.date(): 2.0}), dividends={"A": {EX: 2.0}})
+    run = simulate(m, lambda _n, _w: {"A": 1.0}, fee, 1000.0)
+    # 10 shares cost 100 in fees, leaving 900 wealth; 2/100 of 900 is 18.0 received.
+    assert run.dividends[0].net == pytest.approx(18.0)
+    # Deferred share is 2/100 = 0.02 (not 1/2/100), shrinking by 1 + 0.01 on bar 0.
+    plain = simulate(m, lambda _n, _w: {"A": 1.0}, FREE, 1000.0)
+    assert plain.returns[1] == pytest.approx(-0.02 / 1.01 * 0.01, rel=1e-6)

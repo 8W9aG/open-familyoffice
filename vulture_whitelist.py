@@ -157,5 +157,13 @@ _.evaluate_new  # unused function (scripts/modal_app.py): Modal runs it on its s
 _.split_hourly_bars  # unused function (scripts/modal_app.py): the maintainer runs it (#891)
 _.pull_filings  # unused function (scripts/modal_app.py): Modal runs it (#568)
 _.pull_spinco_prices  # unused function (scripts/modal_app.py): Modal runs it (#889)
+_.pull_congress_trades  # unused function (scripts/modal_app.py): Modal runs it (#814)
 _.sec_text  # unused function (open_familyoffice/cli.py): click runs it (#568)
+_.insider  # unused method (open_familyoffice/feed.py, open_familyoffice/strategies/__init__.py): interpreter getattr (#908)
+_.earnings  # unused method (open_familyoffice/feed.py, open_familyoffice/strategies/__init__.py): interpreter getattr (#915)
+_.at_release  # unused function (open_familyoffice/earnings.py): point-in-time release surprise (#915)
+_.schema  # unused function (open_familyoffice/expr.py): builds registry/strategy.schema.json (#643)
+# Point-in-time futures continuation and contract-level market wiring, ready for a paid feed (#898).
+_.continuous  # unused function (open_familyoffice/futures.py)
+_.with_series  # unused function (open_familyoffice/futures.py)
 _.differs  # unused property (open_familyoffice/tearsheet_view.py): templates/_tearsheet.html reads it (#960)

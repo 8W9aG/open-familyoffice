@@ -1,0 +1,8 @@
+name: "M-tron Industries, Inc. (MPTI, spin-off 2022-10-07)"
+market: equities
+venue: "NYSE"
+regulated: true
+currency: USD
+sources:
+  - dataset: spinco-prices
+    symbol: "1902314"

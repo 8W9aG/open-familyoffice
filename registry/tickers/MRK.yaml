@@ -12,3 +12,5 @@ sources:
     symbol: "310158"
   - dataset: index-history
     symbol: "MRK"
+  - dataset: sec-insiders
+    symbol: "310158"

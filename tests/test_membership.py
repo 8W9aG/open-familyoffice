@@ -191,3 +191,26 @@ def test_an_empty_row_in_the_table_is_skipped():
 def test_renames_that_keep_their_cik_map_to_the_symbol_used_now():
     found = membership.members(_table([*NAMES, "KFT", "UTX", "SLE", "CTS"]))
     assert {"MDLZ", "RTX", "HSH", "CTSH"} <= found and not {"KFT", "UTX", "SLE", "CTS"} & found
+
+
+def test_revisions_cap_pages_and_ignore_non_continuation_keys(monkeypatch):
+    from open_familyoffice import web
+
+    seen = []
+
+    def page(query):
+        seen.append(query)
+        return {
+            "query": {"pages": {"1": {"revisions": []}}},
+            "continue": {"rvcontinue": "next", "continue": "||", "titles": "Other", "extra": "1"},
+        }
+
+    monkeypatch.setattr(membership, "_page", page)
+    monkeypatch.setattr(membership.time, "sleep", lambda _s: None)
+    monkeypatch.setattr(web, "MAX_PAGES", 2)
+    with pytest.raises(ValueError, match="S&P 100: no short page in 2 pages"):
+        membership.revisions("S&P 100")
+    assert len(seen) == 2
+    assert seen[1]["titles"] == "S&P 100"
+    assert seen[1]["rvcontinue"] == "next" and seen[1]["continue"] == "||"
+    assert "extra" not in seen[1]

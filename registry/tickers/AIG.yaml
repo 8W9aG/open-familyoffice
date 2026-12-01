@@ -12,3 +12,5 @@ sources:
     symbol: "5272"
   - dataset: index-history
     symbol: "AIG"
+  - dataset: sec-insiders
+    symbol: "5272"

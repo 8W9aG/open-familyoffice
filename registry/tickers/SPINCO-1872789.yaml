@@ -1,0 +1,8 @@
+name: "Embecta Corp. (EMBC, spin-off 2022-04-01)"
+market: equities
+venue: "Nasdaq"
+regulated: true
+currency: USD
+sources:
+  - dataset: spinco-prices
+    symbol: "1872789"

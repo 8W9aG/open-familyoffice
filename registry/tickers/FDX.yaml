@@ -12,3 +12,5 @@ sources:
     symbol: "1048911"
   - dataset: index-history
     symbol: "FDX"
+  - dataset: sec-insiders
+    symbol: "1048911"

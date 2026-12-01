@@ -12,3 +12,5 @@ sources:
     symbol: "1045810"
   - dataset: index-history
     symbol: "NVDA"
+  - dataset: sec-insiders
+    symbol: "1045810"

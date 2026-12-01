@@ -1,0 +1,8 @@
+name: "Cable One, Inc. (CABO, spin-off 2015-07-01)"
+market: equities
+venue: "NYSE"
+regulated: true
+currency: USD
+sources:
+  - dataset: spinco-prices
+    symbol: "1632127"

@@ -1,6 +1,7 @@
 """Insider trades from SEC EDGAR's quarterly Form 3, 4 and 5 data sets (#566)."""
 
 import io
+import json
 import urllib.error
 import zipfile
 from datetime import UTC, datetime
@@ -8,7 +9,8 @@ from datetime import UTC, datetime
 import pytest
 
 from open_familyoffice import fetchers, insiders, spinoffs
-from open_familyoffice.store import KNOWN
+from open_familyoffice.store import KNOWN, Store
+from open_familyoffice.units import Source
 
 SUBMISSION = ["ACCESSION_NUMBER\tFILING_DATE\tDOCUMENT_TYPE\tISSUERCIK\tAFF10B5ONE\tREMARKS",
               "a1\t12-AUG-2025\t4\t0000320193\t1\t\"an open quote",  # a planned sale, officers
@@ -146,3 +148,257 @@ def test_the_registry_reads_through_the_sec_s_paced_contact(monkeypatch):
     monkeypatch.setattr(insiders, "_read", {})
     with pytest.raises(fetchers.FetchSkipped, match="SEC_USER_AGENT"):
         fetcher("320193", "daily", None)
+
+
+def test_an_oversized_table_in_a_quarter_zip_is_refused(monkeypatch):
+    monkeypatch.setattr(insiders, "MAX_TABLE", 10)
+    with pytest.raises(ValueError, match=r"SUBMISSION\.tsv.*over 10 bytes"):
+        insiders.days(_zip())
+
+
+def _form4_xml(
+    cik: str,
+    doc_type: str = "4",
+    planned: str | None = None,
+    owners: tuple[tuple[str, ...], ...] = (),
+    trades: tuple[tuple[str, str, str], ...] = (),
+) -> bytes:
+    """Build a Form 4 XML document matching EDGAR's ownershipDocument schema."""
+    aff = f"<aff10b5One>{planned}</aff10b5One>" if planned is not None else ""
+    owner_xml = "".join(
+        "<reportingOwner><reportingOwnerRelationship>"
+        + "".join(f"<{tag}>1</{tag}>" for tag in roles)
+        + "</reportingOwnerRelationship></reportingOwner>"
+        for roles in owners
+    )
+    tx_xml = "".join(
+        "<nonDerivativeTransaction>"
+        f"<transactionCoding><transactionCode>{code}</transactionCode></transactionCoding>"
+        "<transactionAmounts>"
+        f"<transactionShares><value>{shares}</value></transactionShares>"
+        + (
+            f"<transactionPricePerShare><value>{price}</value></transactionPricePerShare>"
+            if price
+            else ""
+        )
+        + "</transactionAmounts></nonDerivativeTransaction>"
+        for code, shares, price in trades
+    )
+    return (
+        f"<?xml version='1.0'?><ownershipDocument>"
+        f"<documentType>{doc_type}</documentType>"
+        f"<issuer><issuerCik>{cik}</issuerCik></issuer>{aff}{owner_xml}"
+        f"<nonDerivativeTable>{tx_xml}</nonDerivativeTable></ownershipDocument>"
+    ).encode()
+
+
+def _submissions(rows: list[tuple[str, str, str, str, str]], files: list[dict[str, str]] = ()):
+    """Build an EDGAR submissions JSON payload from (form, date, accepted, acc, doc) rows."""
+    cols = ("form", "filingDate", "acceptanceDateTime", "accessionNumber", "primaryDocument")
+    recent = {k: [r[i] for r in rows] for i, k in enumerate(cols)}
+    return json.dumps({"filings": {"recent": recent, "files": list(files)}}).encode()
+
+
+def test_form4_xml_agrees_with_quarterly_zip_on_the_same_quarter():
+    # XML counterparts of SUBMISSION / OWNERS / TRADES for Apple (320193) in 2025q3.
+    # Also includes a Form 4 for another issuer (789019) to skip.
+    xmls = {
+        "a1": _form4_xml(
+            "0000320193",
+            "4",
+            "1",
+            owners=(("isOfficer",), ("isOfficer",)),
+            trades=(("S", "100.0", "10.0"), ("S", "50", "")),
+        ),
+        "a2": _form4_xml(
+            "0000320193",
+            "4",
+            "false",
+            owners=(("isDirector", "isTenPercentOwner"),),
+            trades=(("P", "20", "5.5"),),
+        ),
+        "a3": _form4_xml("0000320193", "4/A", None, owners=((),), trades=(("A", "1000", "0"),)),
+        "a5": _form4_xml(
+            "0000789019", "4", "true", owners=(("isDirector",),), trades=(("P", "7", "x"),)
+        ),
+    }
+    rows = [
+        (
+            "4",
+            "2025-08-12",
+            "2025-08-12T20:10:00.000Z",
+            "0000000000-25-000001",
+            "xslF345X06/a1.xml",
+        ),
+        (
+            "4",
+            "2025-08-12",
+            "2025-08-12T21:30:00.000Z",
+            "0000000000-25-000002",
+            "xslF345X06/a2.xml",
+        ),
+        ("4/A", "2025-08-29", "2025-08-29T19:00:00.000Z", "0000000000-25-000003", "a3.xml"),
+        ("3", "2025-08-29", "2025-08-29T18:00:00.000Z", "0000000000-25-000004", "a4.xml"),
+        ("4", "2025-09-01", "2025-09-01T18:00:00.000Z", "0000000000-25-000005", "a5.xml"),
+    ]
+    pages = {
+        spinoffs.SUBMISSIONS_URL.format(name="CIK0000320193.json"): _submissions(rows),
+        spinoffs.FILING_URL.format(cik=320193, folder="000000000025000001", name="a1.xml"): xmls[
+            "a1"
+        ],
+        spinoffs.FILING_URL.format(cik=320193, folder="000000000025000002", name="a2.xml"): xmls[
+            "a2"
+        ],
+        spinoffs.FILING_URL.format(cik=320193, folder="000000000025000003", name="a3.xml"): xmls[
+            "a3"
+        ],
+        spinoffs.FILING_URL.format(cik=320193, folder="000000000025000005", name="a5.xml"): xmls[
+            "a5"
+        ],
+    }
+    bars = insiders.from_filings(320193, {(2025, 3)}, lambda u: pages[u])
+    from_zip = insiders.days(_zip())[320193]
+    assert len(bars) == len(from_zip) == 2
+    for bar in bars:
+        day = bar.time[:10]
+        fields = {k: v for k, v in bar.values.items() if k != KNOWN}
+        assert fields == from_zip[day]
+    # 2025-08-12 has two filings: KNOWN is the later acceptance time (21:30 UTC).
+    assert bars[0].values[KNOWN] == datetime(2025, 8, 12, 21, 30, tzinfo=UTC).timestamp()
+    assert bars[1].values[KNOWN] == datetime(2025, 8, 29, 19, 0, tzinfo=UTC).timestamp()
+
+
+def test_unpublished_quarter_uses_filings_and_published_zip_takes_their_place(
+    monkeypatch, tmp_path
+):
+    monkeypatch.setattr(insiders, "_read", {})
+    monkeypatch.setattr(insiders, "datetime", _Now)
+    xml_buy = _form4_xml(
+        "0000320193", "4", "false", owners=(("isDirector",),), trades=(("P", "20", "5.5"),)
+    )
+    xml_old = _form4_xml(
+        "0000320193", "4", "1", owners=(("isOfficer",),), trades=(("S", "100", "10.0"),)
+    )
+    recent_rows = [
+        (
+            "4",
+            "2025-08-12",
+            "2025-08-12T21:30:00.000Z",
+            "0000000000-25-000002",
+            "xslF345X06/a2.xml",
+        ),
+        ("4", "2025-08-12", "", "0000000000-25-000099", ""),  # blank doc skipped
+        ("4", "2025-08-15", "", "0000000000-25-000006", "bad.xml"),  # malformed XML skipped
+        ("4", "2025-08-20", "", "0000000000-25-000007", "no_acc.xml"),  # blank accepted -> next day
+    ]
+    archive_rows = [
+        ("4", "2025-08-12", "2025-08-12T20:10:00.000Z", "0000000000-25-000001", "a1.xml"),
+        ("4", "2025-06-01", "2025-06-01T20:00:00.000Z", "0000000000-25-000000", "q2.xml"),
+    ]
+    archive_cols = (
+        "form",
+        "filingDate",
+        "acceptanceDateTime",
+        "accessionNumber",
+        "primaryDocument",
+    )
+    archive_json = json.dumps(
+        {k: [r[i] for r in archive_rows] for i, k in enumerate(archive_cols)}
+    ).encode()
+    files = [
+        {"name": "CIK0000320193-submissions-001.json", "filingTo": "2025-08-12"},
+        {
+            "name": "CIK0000320193-submissions-002.json",
+            "filingTo": "2024-12-31",
+        },  # too old: skipped
+    ]
+    xml_no_acc = _form4_xml("0000320193", "4", None, owners=(("isOfficer",),), trades=())
+    pages = {
+        spinoffs.SUBMISSIONS_URL.format(name="CIK0000320193.json"): _submissions(
+            recent_rows, files
+        ),
+        spinoffs.SUBMISSIONS_URL.format(name="CIK0000320193-submissions-001.json"): archive_json,
+        spinoffs.FILING_URL.format(cik=320193, folder="000000000025000002", name="a2.xml"): xml_buy,
+        spinoffs.FILING_URL.format(cik=320193, folder="000000000025000001", name="a1.xml"): xml_old,
+        spinoffs.FILING_URL.format(
+            cik=320193, folder="000000000025000006", name="bad.xml"
+        ): b"<broken",
+        spinoffs.FILING_URL.format(
+            cik=320193, folder="000000000025000007", name="no_acc.xml"
+        ): xml_no_acc,
+    }
+    asked: list[str] = []
+
+    def get_unpublished(url: str) -> bytes:
+        asked.append(url)
+        if url.endswith(".zip"):
+            raise _error(404)
+        return pages[url]
+
+    bars = insiders.fetch("320193", "daily", "2025-07-10T00:00:00+00:00", get_unpublished)
+    assert [b.time for b in bars] == ["2025-08-12T00:00:00+00:00", "2025-08-20T00:00:00+00:00"]
+    assert bars[0].values["buys"] == 20.0 and bars[0].values["sells"] == 100.0
+    assert bars[0].values[KNOWN] == datetime(2025, 8, 12, 21, 30, tzinfo=UTC).timestamp()
+    # Blank acceptanceDateTime falls back to 00:00 UTC the next day.
+    assert bars[1].values[KNOWN] == datetime(2025, 8, 21, tzinfo=UTC).timestamp()
+    assert not any("submissions-002" in u for u in asked)  # old archive page skipped
+
+    # Overlap cutoff skips filings older than last - 7 days on subsequent hourly pulls,
+    # while keeping filings on the exact cutoff date (2025-08-20).
+    asked.clear()
+    recent_only = insiders.fetch("320193", "daily", "2025-08-27T00:00:00+00:00", get_unpublished)
+    assert [b.time for b in recent_only] == ["2025-08-20T00:00:00+00:00"]
+    assert not any("a1.xml" in u or "a2.xml" in u for u in asked)
+
+    # Once the quarterly zip is published, its bars replace the XML bars cleanly in the Store.
+    store = Store(tmp_path)
+    src = Source("sec-insiders", "320193")
+    store.record(src, bars[:1], datetime(2025, 8, 12, 22, tzinfo=UTC))
+    monkeypatch.setattr(insiders, "_read", {})
+    asked.clear()
+    published = insiders.fetch(
+        "320193", "daily", "2025-07-10T00:00:00+00:00", lambda u: asked.append(u) or _zip()
+    )
+    assert asked == [insiders.URL.format(year=2025, quarter=3)]  # no EDGAR XML fetched
+    store.record(src, published, datetime(2025, 11, 1, tzinfo=UTC))
+    seen_after = store.as_of(src, datetime(2025, 8, 13, 0, tzinfo=UTC))
+    assert seen_after[0].values["sells"] == 150.0  # quarterly zip bar took the XML bar's place
+
+
+def test_parse_xml_and_pages_edge_cases():
+    assert insiders.parse_xml(b"<not-xml") is None
+    assert insiders.parse_xml(_form4_xml("0000320193", doc_type="3")) is None
+    assert insiders.parse_xml(_form4_xml("not-digits", doc_type="4")) is None
+    parsed = insiders.parse_xml(_form4_xml("0000320193", "4", "True"))
+    assert parsed is not None and parsed[1][insiders.PLANNED] == 1.0
+    assert insiders._quarter_of("2025-11-10") == (2025, 4)
+    no_files = json.dumps(
+        {
+            "filings": {
+                "recent": {
+                    "form": [],
+                    "filingDate": [],
+                    "acceptanceDateTime": [],
+                    "accessionNumber": [],
+                    "primaryDocument": [],
+                }
+            }
+        }
+    ).encode()
+    assert insiders.from_filings(320193, {(2025, 3)}, lambda _u: no_files) == []
+    # Skip an archive page ending in Q2 (2025-06-30) when only Q3 is missing.
+    q2_file = [{"name": "CIK0000320193-submissions-q2.json", "filingTo": "2025-06-30"}]
+    asked: list[str] = []
+    sub_url = spinoffs.SUBMISSIONS_URL.format(name="CIK0000320193.json")
+    assert (
+        insiders.from_filings(
+            320193, {(2025, 3)}, lambda u: asked.append(u) or _submissions([], q2_file)
+        )
+        == []
+    )
+    assert asked == [sub_url]
+    assert (
+        insiders.from_filings(999, {(2025, 3)}, lambda _u: (_ for _ in ()).throw(_error(404))) == []
+    )
+    with pytest.raises(urllib.error.HTTPError):
+        insiders.from_filings(999, {(2025, 3)}, lambda _u: (_ for _ in ()).throw(_error(503)))

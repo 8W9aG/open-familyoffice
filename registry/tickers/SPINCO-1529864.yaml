@@ -1,0 +1,8 @@
+name: "Enova International, Inc. (ENVA, spin-off 2014-11-13)"
+market: equities
+venue: "NYSE"
+regulated: true
+currency: USD
+sources:
+  - dataset: spinco-prices
+    symbol: "1529864"

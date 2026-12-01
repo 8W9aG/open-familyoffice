@@ -30,15 +30,24 @@ from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from pathlib import Path
 
+from open_familyoffice import feed, fetchers, holdings, insiders
 from open_familyoffice import strategies as code
 from open_familyoffice.cash import RISK_FREE
-from open_familyoffice.fetchers import FETCHERS, Fetcher, FetchSkipped
+from open_familyoffice.fetchers import FETCHERS, Fetcher, FetchSkipped, clear_xbrl
 from open_familyoffice.graphs import HORIZON, Graph, graph
 from open_familyoffice.portfolios import close_values
 from open_familyoffice.portfolios import weights as holding_weights
 from open_familyoffice.schedule import BAR_HORIZONS, DAILY, bar_horizon, due, finest
 from open_familyoffice.store import Bar, Store, series_key
-from open_familyoffice.units import LIVE, PRELIVE, Registry, Source, Strategy, load
+from open_familyoffice.units import (
+    LIVE,
+    PRELIVE,
+    WINDOWED_WEIGHTINGS,
+    Registry,
+    Source,
+    Strategy,
+    load,
+)
 from open_familyoffice.web import redact
 
 ACTIVE = (PRELIVE, LIVE)  # the statuses whose data is pulled; only LIVE units act
@@ -78,7 +87,10 @@ def needs(registry: Registry, graphs: Iterable[Graph] | None = None) -> dict[Ser
             x for group in sources for x in group if x.dataset not in (code.XBRL, code.INDEX)
         ]
         for source in [*tickers, *s.datasets, *code.filed(registry, s)]:
-            wanted.setdefault((source, bar_horizon(s.horizon)), []).append(s.horizon)
+            if source.dataset == code.INSIDERS:  # daily Form 4 sums, pulled once a day (#908)
+                wanted.setdefault((source, DAILY), []).append(DAILY)
+            else:
+                wanted.setdefault((source, bar_horizon(s.horizon)), []).append(s.horizon)
         if RISK_FREE.dataset in registry.datasets:  # what its idle cash earns (#461)
             wanted.setdefault((RISK_FREE, DAILY), []).append(DAILY)
     for g in [graph(registry)] if graphs is None else graphs:
@@ -102,6 +114,9 @@ def pull(
         Each series' status, by ``<dataset>/<symbol>``, with ``@hourly`` for hourly bars:
         "ok", "not due", or why it failed.
     """
+    clear_xbrl()
+    insiders.clear()
+    holdings.clear()
     statuses = {}
     for (source, bars), horizon in needed.items():
         key = series_key(source, bars)
@@ -191,7 +206,15 @@ def act_strategy(registry: Registry, store: Store, s: Strategy, now: datetime,
     if targets_of is None:
         return "no code"
     sources, bars = code.reads(registry, s), bar_horizon(s.horizon)
-    data = code.Data(registry, {src: store.bars(src, bars) for src in sources})
+    series = {
+        src: (
+            feed.scheduled(store.records(src), now, fetchers.BACKFILL.get(src.dataset))
+            if src.dataset in feed.SCHEDULED
+            else store.bars(src, DAILY if src.dataset == code.INSIDERS else bars)
+        )
+        for src in sources
+    }
+    data = code.Data(registry, series)
     try:
         targets = code.checked(s, targets_of(data, now))
     except Exception as error:  # noqa: BLE001 (one strategy mustn't stop the tick)
@@ -224,9 +247,9 @@ def act_portfolio(registry: Registry, store: Store, portfolio_id: str, now: date
         if not ledger:
             return f"{h.strategy} has not acted yet"
         shares[h.strategy] = ledger[-1]["targets"]
-    # Only inverse volatility reads prices, so the other rules skip reading the store.
+    # Only windowed weightings read prices, so equal and fixed rules skip reading the store.
     closes = {}
-    if p.weighting == "inverse_volatility":
+    if p.weighting in WINDOWED_WEIGHTINGS:
         closes = {t: close_values(store.bars(registry.tickers[t].sources[0])) for t in p.tickers}
     combined: dict[str, float] = {}
     for sid, weight in holding_weights(p, shares, closes).items():

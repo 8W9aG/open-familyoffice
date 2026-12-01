@@ -16,6 +16,8 @@ from pathlib import Path
 from typing import Any
 
 from labinacan.site import build
+from labinacan.site.maths import enable_maths
+from markdown_it import MarkdownIt
 
 from open_familyoffice import autoeval, site_graph, tearsheet_view
 from open_familyoffice import backtests as recorded
@@ -78,12 +80,19 @@ def units_section(
         for kind in KINDS:
             units = getattr(registry, kind)
             context = {"registry": registry, "kind": kind, "title": TITLES[kind]}
-            render(f"{kind}/index.html", f"_{kind}.html", units=list(units.values()),
-                   facts=_facts(kind, list(units.values()), store, folder), **context)  # fmt: skip
+            items = list(units.values())
+            render(
+                f"{kind}/index.html",
+                f"_{kind}.html",
+                units=items,
+                facts=_facts(kind, items, store, folder, registry),
+                **context,
+            )
             for unit in units.values():
-                parts = _tearsheet(kind, unit, store, folder)
+                parts = _tearsheet(kind, unit, store, folder, registry)
                 render(f"{kind}/{unit.id}.html", UNIT_TEMPLATE[kind], unit=unit, **parts,
                        climb=_climb(kind, unit.id, store),
+                       writeup=_writeup(root, kind, unit.id),
                        links=links.get(unit.id),  # only a ticker's page reads it
                        **context)  # fmt: skip
 
@@ -91,7 +100,7 @@ def units_section(
 
 
 def _facts(
-    kind: str, units: list[Any], store: Path | None, folder: Path
+    kind: str, units: list[Any], store: Path | None, folder: Path, registry: Any
 ) -> dict[str, dict[str, Any]]:
     """Each strategy's verdict label, trial count and last pool score, for its index (#598).
 
@@ -104,13 +113,14 @@ def _facts(
         units: The units.
         store: The store folder, or None.
         folder: The folder of the recorded backtests.
+        registry: Loaded registry for verifying portfolio fingerprints.
 
     Returns:
         For a strategy: ``label``, ``trials`` and ``score``, each None when missing, and
         ``source`` = "backtest" when the label comes from the recorded backtest. Empty for
         the other kinds.
     """
-    if kind != "strategies":
+    if kind not in ("strategies", "portfolios"):
         return {}
     s = Climbs(store) if store is not None else None
     scores = s.scores() if s is not None else {}
@@ -118,7 +128,17 @@ def _facts(
     for unit in units:
         found = s.evaluations(kind, unit.id) if s is not None else []
         record = found[-1] if found else None
-        kept = recorded.load(unit, folder) if record is None else None
+        kept = (
+            None
+            if record is not None
+            else (
+                recorded.load(unit, folder)
+                if kind == "strategies"
+                else recorded.load_portfolio(
+                    unit, registry, folder / recorded.PORTFOLIO_BACKTESTS.name
+                )
+            )
+        )
         badge = tearsheet_view.chosen(record, kept)
         out[unit.id] = {"label": badge.verdict if badge else None,
                         "trials": record.trials if record else None,
@@ -126,6 +146,25 @@ def _facts(
         if badge is not None and badge.source == tearsheet_view.REPO:
             out[unit.id]["source"] = "backtest"
     return out
+
+
+def _writeup(root: Path, kind: str, unit_id: str) -> str | None:
+    """Render an optional companion Markdown write-up ``registry/<kind>/<id>.md`` to HTML.
+
+    Args:
+        root: The registry folder.
+        kind: Unit kind.
+        unit_id: Unit slug.
+
+    Returns:
+        Rendered HTML string, or None when no companion Markdown file exists.
+    """
+    path = root / kind / f"{unit_id}.md"
+    if not path.is_file():
+        return None
+    md = MarkdownIt("gfm-like")
+    enable_maths(md)
+    return str(md.render(path.read_text(encoding="utf-8")))
 
 
 def _climb(kind: str, unit: str, store: Path | None) -> Climb | None:
@@ -145,7 +184,9 @@ def _climb(kind: str, unit: str, store: Path | None) -> Climb | None:
     return found[-1] if found else None
 
 
-def _tearsheet(kind: str, unit: Any, store: Path | None, folder: Path) -> dict[str, Any]:
+def _tearsheet(
+    kind: str, unit: Any, store: Path | None, folder: Path, registry: Any
+) -> dict[str, Any]:
     """A strategy's or a portfolio's tearsheet parts, or nothing for the other kinds.
 
     Args:
@@ -153,6 +194,7 @@ def _tearsheet(kind: str, unit: Any, store: Path | None, folder: Path) -> dict[s
         unit: The unit.
         store: The store folder, or None.
         folder: The folder of the strategies' recorded backtests.
+        registry: The registry, used to check a recorded backtest's context (#988).
 
     Returns:
         ``record``, ``backtest``, ``paper``, ``read_at``, ``recorded`` and ``failure`` for the
@@ -163,7 +205,11 @@ def _tearsheet(kind: str, unit: Any, store: Path | None, folder: Path) -> dict[s
     """
     if kind not in ("strategies", "portfolios"):
         return {}
-    kept = recorded.load(unit, folder) if kind == "strategies" else None
+    kept = (
+        recorded.load(unit, folder, registry)
+        if kind == "strategies"
+        else recorded.load_portfolio(unit, registry, folder / recorded.PORTFOLIO_BACKTESTS.name)
+    )
     record, read_at, ran, traded, failure = None, None, None, None, None
     if store is not None:
         s = Store(store)

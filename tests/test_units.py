@@ -764,3 +764,56 @@ def test_the_departed_s_and_p_100_members_are_registered_with_their_index_symbol
         assert sources["sec-edgar"] == sources["sec-xbrl"] and sources["sec-xbrl"].isdigit()
     assert {s.symbol for s in reg.tickers["CL.N"].sources} >= {"CL"}  # CL itself is crude oil
     assert set(departed) <= set(reg.strategies["graham-defensive"].tickers)
+
+
+def test_every_cik_sec_edgar_ticker_has_sec_insiders_pulled_daily():
+    from open_familyoffice import tick
+    from open_familyoffice.units import Source
+
+    reg = load()
+    cik_tickers = [
+        (t.id, s.symbol)
+        for t in reg.tickers.values()
+        for s in t.sources
+        if s.dataset == "sec-edgar" and s.symbol.isdigit()
+    ]
+    assert len(cik_tickers) == 140
+    for ticker, cik in cik_tickers:
+        sources = {s.dataset: s.symbol for s in reg.tickers[ticker].sources}
+        assert sources.get("sec-insiders") == cik, ticker
+    assert "sec-insiders" not in {s.dataset for s in reg.tickers["SPIN-OFFS"].sources}
+    wanted = tick.needs(reg, [])
+    for _ticker, cik in cik_tickers:
+        assert wanted[Source("sec-insiders", cik), "daily"] == "daily"
+
+
+def test_strategy_benchmark_accepts_cash_or_tradable_ticker_and_rejects_bad_values(root):
+    _write(root, "strategies", "cash-b", STRATEGY.format(tickers="AAA") + "benchmark: cash\n")
+    _write(root, "strategies", "tick-b", STRATEGY.format(tickers="AAA") + "benchmark: BBB\n")
+    reg = load(root)
+    assert reg.strategies["cash-b"].benchmark == "cash"
+    assert reg.strategies["tick-b"].benchmark == "BBB"
+    assert reg.strategies["pair"].benchmark is None
+
+    for bad_val in ("123", '""', "[AAA]"):
+        _write(
+            root, "strategies", "bad", STRATEGY.format(tickers="AAA") + f"benchmark: {bad_val}\n"
+        )
+        with pytest.raises(RegistryError, match="benchmark must be a ticker id or 'cash'"):
+            load(root)
+    (root / "strategies" / "bad.yaml").unlink()
+
+    _write(root, "strategies", "miss", STRATEGY.format(tickers="AAA") + "benchmark: NOPE\n")
+    with pytest.raises(RegistryError, match=r"^strategies/miss: benchmark 'NOPE' is not in"):
+        load(root)
+    (root / "strategies" / "miss.yaml").unlink()
+
+    _write(
+        root,
+        "tickers",
+        "INDX",
+        TICKER.format(symbol="INDX") + "tradable: false\n",
+    )
+    _write(root, "strategies", "untr", STRATEGY.format(tickers="AAA") + "benchmark: INDX\n")
+    with pytest.raises(RegistryError, match=r"^strategies/untr: benchmark INDX can't be traded"):
+        load(root)

@@ -1,0 +1,8 @@
+name: "Rafael Holdings, Inc. (RFL, spin-off 2018-03-26)"
+market: equities
+venue: "NYSE"
+regulated: true
+currency: USD
+sources:
+  - dataset: spinco-prices
+    symbol: "1713863"

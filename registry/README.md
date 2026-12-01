@@ -70,6 +70,8 @@ Four were renames that keep their CIK, so `membership.ALIASES` maps them: Kraft 
 
 The universe stays survivor-biased until those are in: the stocks that failed or were taken over are the ones missing.
 
+**Spun-off companies (`spinco-prices`, #829, #889).** Each kept spinco in `sec-edgar/spin-offs` has a ticker `SPINCO-<CIK>` sourced from `spinco-prices/<CIK>`, so a reused symbol can't mix two companies. The initial pull kept 70 survivors of 779 spincos (560 stated no distribution date, 109 tagged no XBRL ticker, 33 delisted with no Yahoo prices, and 7 mismatched). Delisted and acquired spincos wait for a paid price source (#970).
+
 ## Strategies
 
 `registry/strategies/<id>.yaml` is a rule that turns data into actions on one or more tickers.
@@ -86,6 +88,8 @@ The universe stays survivor-biased until those are in: the stocks that failed or
 | `rule` | what it does, in the grammar below (#612). A strategy with no rule needs code of its own, which is the exception below |
 | `edges` | optional: the dependency-graph edges that it rests on (#430), each a `graph` (`all`, the graph over every ticker, or `macro` for its first builds), a `source` and a `target` series, and maybe a `method`. The verdict reports each one's kind and whether it is still usable, as a warning that doesn't change the verdict |
 | `search` | optional: the grid of a strategy that searches its own parameters, such as `lookback: [20, 60, 120]` (#435). Each name is one of its `parameters`, with 2 or more values of its type. The harness runs each point as a trial, and deflates the Sharpe ratio for all of them. A strategy that tunes itself must declare its grid: the harness can't see a search inside its code. Code binds a point through a `with_parameters(parameters)` function in its module |
+| `benchmark` | optional: the strategy's named benchmark (#961), either `cash` (the bill rate) or a tradable ticker id in the registry. When omitted, the benchmark is buy-and-hold of the strategy's universe (plus 1/N for two or more tickers). The harness also reports excess over the market's main competitor (`SPY`, `BTC-USD`, `GLD`, `AGG` or `cash`) as a non-gating warning |
+| `leverage` | optional: the strategy's gross exposure cap Σ\|w\| (#962), from 1 to 10 (by default 1). A rule's `gross` may not exceed `leverage`. Borrowed cash pays the bill rate plus the venue's margin spread |
 
 **Every strategy has a backtest.** `backtests/<id>.json` holds its verdict, its checks and its metrics, from `scripts/backtest.py`. A test fails while a strategy has none, or when the strategy changed since its run (the `work-an-issue` skill). The maintainer decided this on 2026-11-29.
 
@@ -93,12 +97,16 @@ The hourly tick pulls the data of a `prelive` or `live` strategy, and lets a `li
 
 ### The rule
 
-A rule is data. `open_familyoffice/spec.py` checks it when the registry loads, and `open_familyoffice/interpreter.py` runs it. There is no `eval`, no expression in a string and no import. An unknown operator or field stops the load. **Every number in a rule is the name of a parameter**, such as `window: lookback` with `lookback: 252` under `parameters`.
+A rule is data. `open_familyoffice/spec.py` checks it when the registry loads, and `open_familyoffice/interpreter.py` runs it. There is no `eval`, no Python and no import. An unknown operator or field stops the load. **Every number in a rule is the name of a parameter**, such as `window: lookback` with `lookback: 252` under `parameters`.
+
+The canonical form is a YAML tree, and `registry/strategy.schema.json` gives its JSON Schema from `spec.GRAMMAR` (#643). Each of `score` and `when` may also be written as a short expression (`open_familyoffice/expr.py`), which the loader compiles to the exact same tree before checking or hashing. Both forms below give the same `spec.family` and `spec.trial` hash:
 
 ```yaml
+# Canonical tree form
 parameters:
   lookback: 252
   holdings: 2
+  calm: 20
 rule:
   score:                       # read for each ticker
     return: {of: {price: {}}, window: lookback}
@@ -106,6 +114,20 @@ rule:
     lt: {a: {series: {dataset: fred, symbol: VIXCLS}}, b: {value: {name: calm}}}
   sizing: {weights: equal, side: long, top: holdings}
 ```
+
+```yaml
+# Equivalent expression form (#643)
+parameters:
+  lookback: 252
+  holdings: 2
+  calm: 20
+rule:
+  score: return(price, lookback)
+  when: series(fred.VIXCLS) < $calm
+  sizing: {weights: equal, side: long, top: holdings}
+```
+
+In an expression, call any operator by its name (`return(price, lookback)`, `filed(revenue)`, `insider(buys)`, `series(fred.VIXCLS)`, `forecast(y, [x1, x2], window, ahead, step)`). Use `<`, `<=`, `>`, `>=`, `and`, `or`, `not`, parentheses and `$parameter` for values. Bare numbers are refused.
 
 The rule has three parts:
 
@@ -120,6 +142,9 @@ A node is a mapping with one operator:
 | `price` | none | the ticker's close |
 | `series` | `dataset`, `symbol`, `field` (by default `value`) | a series that the strategy's `datasets` name |
 | `clock` | `zone`, an IANA time zone such as `America/New_York` | the time each of the ticker's bars starts, in hours of that zone: 14:30 is 14.5. With it, a rule acts on one bar of the day |
+| `filed` | `field` (a key of `xbrl.NAMES`) | the ticker's XBRL fundamental field as filed by then |
+| `member` | `index` (such as `sp100`) | 1 while the ticker is a member of the index as known then, else 0 |
+| `since` | `event` (`distribution`) | calendar days since the spinco's Form 10 distribution date as filed by then |
 | `value` | `name` | a parameter's value |
 | `return`, `mean`, `median`, `zscore`, `volatility` | `of`, `window` | over the child's last `window` bars. `return` is the change over the window, and `volatility` is the standard deviation of one-bar changes |
 | `lag` | `of`, `bars` | the child, `bars` bars back |
@@ -139,10 +164,10 @@ A node is a mapping with one operator:
 | `top` | optional: hold the best `top` scores long, and with `long_short` or `sign` the worst `top` short. Without it, `long_short` holds every ticker above the mean long and every one below it short |
 | `window` | the bars that `inverse_volatility` and `target_volatility` read |
 | `cap` | optional: a cap on each share, from 0 to 1. The rest stays in cash |
-| `gross` | optional: the gross exposure, from 0 to 1, by default 1 |
+| `gross` | optional: the gross exposure, from 0 to 10 (by default 1), and at most the strategy's `leverage` |
 | `target_volatility` | optional: an annual volatility. The interpreter scales the book down to it on its last `window` bars, and never up |
 
-The interpreter reads only the bars up to now. A ticker whose score or condition has no value yet, from too few bars or a division by 0, is not held. The shares' absolute values never sum to more than 1. The strategy rebalances once each `horizon`.
+The interpreter reads only the bars up to now. A ticker whose score or condition has no value yet, from too few bars or a division by 0, is not held. The shares' absolute values never sum to more than the strategy's `leverage` cap (1 by default). The strategy rebalances once each `horizon`.
 
 **The trial's identity:** `spec.family(rule)` hashes the rule's normal form, with its parameters' names. `spec.trial(rule, parameters)` adds their values. So two specs that differ only in a value are two trials of one family (#7).
 
@@ -160,12 +185,18 @@ The interpreter reads only the bars up to now. A ticker whose score or condition
 | `description` | what it combines, and why |
 | `status` | `prelive`, `live` or `retired`, as for a strategy |
 | `strategies` | at least one `strategy` (an id), each with an optional `weight` |
-| `weighting` | optional: `equal`, or `inverse_volatility`, when no strategy has a fixed weight (#612) |
-| `window` | the bars that `inverse_volatility` reads, at least 2, and only with it |
+| `weighting` | optional: `equal`, `inverse_volatility`, `hrp`, or `shrunk_min_variance`, when no strategy has a fixed weight (#612, #614) |
+| `window` | the bars that a windowed weighting (`inverse_volatility`, `hrp`, `shrunk_min_variance`) reads, at least 2, and only with it |
 
 Give every strategy a weight, or none. Weights are positive and sum to 1. With no weights and no `weighting`, each strategy has an equal share.
 
-With `inverse_volatility`, each strategy's weight is 1/σ of its book's one-bar returns over the last `window` bars: its current shares times each ticker's past changes in close. So the weights come from past bars only, and change at each rebalance. A strategy whose σ can't be read yet, or is 0, as in cash, has no weight. If no strategy has one, the weights are equal. The harness (`portfolios.combined`) and the hourly tick use the same rule (`portfolios.weights`). Later rules, such as HRP (#600) and the pool score's weights (#596), will join `weighting`.
+With a windowed weighting, each strategy's trailing `window`-bar book returns come strictly from past closes up to `now`:
+
+- `inverse_volatility` weights active strategies by $1/\sigma$ (diagonal volatility only).
+- `hrp` clusters active strategies by single-linkage correlation distance and allocates across splits by inverse cluster variance without inverting the covariance matrix (López de Prado, 2016, #600).
+- `shrunk_min_variance` applies Ledoit and Wolf (2004) linear shrinkage toward the constant-correlation target and solves long-only minimum variance (Jagannathan & Ma, 2003, #619, #620).
+
+A strategy whose spread can't be read yet, or is 0 (as in cash), gets weight 0. If no strategy has positive spread, the weights fall back to equal. The harness (`portfolios.combined`) and the hourly tick use the same rule (`portfolios.weights`).
 
 A `live` portfolio holds only `live` strategies. So a strategy that a live portfolio holds can't be retired, or go back to prelive, until the portfolio retires or drops it. A `prelive` portfolio holds no `retired` strategy. A `retired` portfolio may hold any strategy.
 

@@ -12,13 +12,14 @@ change the verdict, beside the survivorship check (#231).
 
 from __future__ import annotations
 
-import statistics
 from collections import Counter
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from datetime import date, datetime, timedelta
 from itertools import pairwise
 from typing import TYPE_CHECKING, Any
+
+import numpy as np
 
 from open_familyoffice import evaluation
 from open_familyoffice.actions import consistent, suspect_splits
@@ -32,8 +33,25 @@ if TYPE_CHECKING:
 GAP = 3  # the longest run of missing expected days that passes: a holiday is one
 STALE = 5  # the shortest run of the same close that counts as stale
 JUMP = 8.0  # a return beyond this many trailing standard deviations is suspect
+BAD_TICK = 4.0  # Chan's threshold in trailing standard deviations (#439)
 WINDOW = 60  # the trailing returns that give the standard deviation
 WARNING = f"{evaluation.WARNING} (#441)"
+BAD_TICK_WARNING = f"{evaluation.WARNING} (#439)"
+
+
+@dataclass(frozen=True)
+class BadTick:
+    """One bar whose return is beyond a set number of trailing standard deviations (#439).
+
+    Attributes:
+        time: The bar's time.
+        move: The bar's return, ``close_t / close_{t-1} - 1``.
+        z: How many trailing standard deviations the move is from zero.
+    """
+
+    time: datetime
+    move: float
+    z: float
 
 
 @dataclass(frozen=True)
@@ -100,6 +118,49 @@ def stale(closes: Sequence[float]) -> tuple[int, int]:
     return runs, longest
 
 
+def bad_ticks(
+    times: Sequence[datetime],
+    closes: Sequence[float],
+    sigmas: float = BAD_TICK,
+    window: int = WINDOW,
+) -> list[BadTick]:
+    """The bars whose return is beyond ``sigmas`` trailing standard deviations (#439).
+
+    The deviation comes from the ``window`` returns before the bar, so no bar looks ahead.
+    Chan uses :data:`BAD_TICK` (4).
+
+    Args:
+        times: The bars' times.
+        closes: Their closes, all positive.
+        sigmas: The threshold in trailing standard deviations, positive.
+        window: How many past returns give the standard deviation, at least 2.
+
+    Returns:
+        Each flagged bar's time, return and trailing standard-deviation multiple.
+
+    Raises:
+        ValueError: ``sigmas`` isn't positive, or ``window`` is under 2.
+    """
+    if sigmas <= 0 or window < 2:
+        raise ValueError(f"sigmas must be positive and window at least 2: {sigmas}, {window}")
+    if len(closes) <= window + 1:
+        return []
+    arr = np.asarray(closes, dtype=float)
+    returns = arr[1:] / arr[:-1] - 1.0
+    wins = np.lib.stride_tricks.sliding_window_view(returns[:-1], window)
+    sds = np.std(wins, axis=1, ddof=1)
+    tail = returns[window:]
+    flagged = np.flatnonzero((sds > 0.0) & (np.abs(tail) > sigmas * sds))
+    return [
+        BadTick(
+            times[int(i) + window + 1],
+            float(tail[int(i)]),
+            float(abs(tail[int(i)]) / sds[int(i)]),
+        )
+        for i in flagged
+    ]
+
+
 def jumps(times: Sequence[datetime], closes: Sequence[float]) -> list[datetime]:
     """The bars whose return is beyond :data:`JUMP` trailing standard deviations.
 
@@ -112,13 +173,7 @@ def jumps(times: Sequence[datetime], closes: Sequence[float]) -> list[datetime]:
     Returns:
         The times of the suspect bars.
     """
-    returns = [after / before - 1 for before, after in pairwise(closes)]
-    out = []
-    for i in range(WINDOW, len(returns)):
-        sd = statistics.stdev(returns[i - WINDOW : i])
-        if sd > 0 and abs(returns[i]) > JUMP * sd:
-            out.append(times[i + 1])
-    return out
+    return [tick.time for tick in bad_ticks(times, closes, JUMP, WINDOW)]
 
 
 def revisions(records: Sequence[dict[str, Any]], t: datetime) -> int:
@@ -142,6 +197,35 @@ def revisions(records: Sequence[dict[str, Any]], t: datetime) -> int:
     return sum(1 for n in counts.values() if n > 1)
 
 
+def _quality(
+    times: Sequence[datetime],
+    closes: Sequence[float],
+    records: Sequence[dict[str, Any]],
+    t: datetime,
+    delay: timedelta | None,
+    every_day: bool | None,
+) -> Quality:
+    """Build :class:`Quality` from already-adjusted ``times`` and ``closes``.
+
+    Args:
+        times: Each valid bar's time, in order.
+        closes: Its positive close.
+        records: The series' raw lines, for split checks and revision counts.
+        t: The time of the read.
+        delay: The dataset's back-fill delay, or None.
+        every_day: Calendar mode passed to :func:`gaps`, or None to skip gap counts.
+
+    Returns:
+        The quality report.
+    """
+    missing, runs, longest = (None, 0, 0) if every_day is None else gaps(
+        [time.date() for time in times], every_day)  # fmt: skip
+    suspects = sorted({*suspect_splits(records, t, delay), *jumps(times, closes)})
+    found = tuple(s.isoformat() for s in suspects)
+    return Quality(len(times), missing, runs, longest, *stale(closes), found,
+                   revisions(records, t))  # fmt: skip
+
+
 def report(records: Sequence[dict[str, Any]], t: datetime, delay: timedelta | None = None,
            every_day: bool | None = False) -> Quality:  # fmt: skip
     """The data quality of one series, as it was known at ``t``.
@@ -159,12 +243,7 @@ def report(records: Sequence[dict[str, Any]], t: datetime, delay: timedelta | No
     bars = [(b.time, b.close) for b in consistent(records, t, delay)
             if b.close is not None and b.close > 0]  # fmt: skip
     times, closes = [time for time, _ in bars], [close for _, close in bars]
-    missing, runs, longest = (None, 0, 0) if every_day is None else gaps(
-        [time.date() for time in times], every_day)  # fmt: skip
-    suspects = sorted({*suspect_splits(records, t, delay), *jumps(times, closes)})
-    found = tuple(s.isoformat() for s in suspects)
-    return Quality(len(bars), missing, runs, longest, *stale(closes), found,
-                   revisions(records, t))  # fmt: skip
+    return _quality(times, closes, records, t, delay, every_day)
 
 
 def check(name: str, q: Quality) -> Check:
@@ -193,10 +272,34 @@ def check(name: str, q: Quality) -> Check:
                  f"{moves}, {q.revised} times revised")  # fmt: skip
 
 
+def bad_tick_checks(
+    name: str, flagged: Sequence[BadTick], sigmas: float = BAD_TICK
+) -> tuple[Check, ...]:
+    """A warning for each flagged bar, naming the series, bar, move and multiple (#439).
+
+    Args:
+        name: The series, as each warning names it.
+        flagged: The bars flagged by :func:`bad_ticks`.
+        sigmas: The threshold in trailing standard deviations.
+
+    Returns:
+        One check per flagged bar, or none when no bar was flagged. None changes the verdict.
+    """
+    return tuple(
+        Check(
+            "bad tick",
+            False,
+            f"{BAD_TICK_WARNING}: {name} bar {tick.time.isoformat()} moved {tick.move:+.2%} "
+            f"({tick.z:.1f}σ, over {sigmas:g}σ)",
+        )
+        for tick in flagged
+    )
+
+
 def checks(registry: Registry, records: Mapping[Source, Sequence[dict[str, Any]]],
-           firsts: Mapping[str, Source], at: datetime,
-           horizon: str) -> tuple[Check, ...]:  # fmt: skip
-    """A check for each ticker's first source, as it was known at ``at``.
+           firsts: Mapping[str, Source], at: datetime, horizon: str,
+           sigmas: float = BAD_TICK) -> tuple[Check, ...]:  # fmt: skip
+    """Quality and bad-tick checks for each ticker's first source, as known at ``at``.
 
     Args:
         registry: The registry.
@@ -204,12 +307,21 @@ def checks(registry: Registry, records: Mapping[Source, Sequence[dict[str, Any]]
         firsts: Each ticker's first source.
         at: When the evaluation is made.
         horizon: The strategy's horizon. Gaps are counted for a daily one only.
+        sigmas: The bad-tick threshold in trailing standard deviations (#439).
 
     Returns:
-        The checks, in the order of the tickers. None changes the verdict.
+        Each ticker's data-quality check followed by any bad-tick warnings. None changes
+        the verdict.
     """
-    return tuple(
-        check(ticker, report(
-            records[src], at, BACKFILL.get(src.dataset),
-            None if horizon != "daily" else registry.tickers[ticker].market == "crypto"))
-        for ticker, src in firsts.items())  # fmt: skip
+    quality_out: list[Check] = []
+    tick_out: list[Check] = []
+    for ticker, src in firsts.items():
+        delay = BACKFILL.get(src.dataset)
+        every_day = None if horizon != "daily" else registry.tickers[ticker].market == "crypto"
+        bars = [(b.time, b.close) for b in consistent(records[src], at, delay)
+                if b.close is not None and b.close > 0]  # fmt: skip
+        times, closes = [time for time, _ in bars], [close for _, close in bars]
+        quality_out.append(check(ticker, _quality(times, closes, records[src], at, delay,
+                                                  every_day)))  # fmt: skip
+        tick_out.extend(bad_tick_checks(ticker, bad_ticks(times, closes, sigmas), sigmas))
+    return tuple(quality_out + tick_out)

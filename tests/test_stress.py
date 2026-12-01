@@ -346,3 +346,35 @@ def test_each_fill_at_a_bar_with_no_volume_is_counted():
     m = _market({"A": [100.0] * 4}, {"A": [0.0] * 4})
     flip = simulate(m, lambda n, _w: {"A": 1.0 if n.day % 2 else 0.5}, FREE, 1000.0)
     assert flip.unvolumed == 3  # one fill on each of the three days, none capped
+
+
+def test_liquidity_skips_bars_before_a_ticker_s_first_volume():
+    m = _market({"A": [100.0, 100.0, 100.0]})
+    later_vol = replace(m, volumes={"A": {m.times[1]: 1000.0}})
+    run = simulate(_uncapped(m), lambda _n, _w: {"A": 1.0}, FREE, 1000.0)
+    # Day 0 has no volume yet (pos == 0); day 1 sees 1000.0 (10 shares / 1000 = 0.01).
+    out = liquidity(run, later_vol, 1000.0)
+    assert out["max share of daily volume"].value == pytest.approx(0.01)
+
+
+def test_report_merges_crisis_comovement_conditions_and_inverse_volatility():
+    from open_familyoffice.stress import report
+
+    start = datetime(2020, 2, 10, 21, tzinfo=UTC)
+    n = conditions.FIRST + 10
+    a = [100.0 + (i % 5) * 2.0 - (i % 3) for i in range(n)]
+    b = [50.0 + (i % 4) * 1.5 - (i % 2) for i in range(n)]
+    m = _market({"A": a, "B": b}, start=start)
+    run = simulate(m, lambda _n, _w: {"A": 0.5, "B": 0.5}, FREE, 1000.0)
+    factor = Source("fred", "VIXCLS")
+    at = datetime(2030, 1, 1, tzinfo=UTC)
+    levels = [
+        {"time": t.isoformat(), "seen_at": t.isoformat(), "values": {"value": 15.0 + (i % 7)}}
+        for i, t in enumerate(m.times)
+    ]
+    out = report(run, m, {factor: levels}, at, Settings(FREE, conditions=(factor,), vol_window=5))
+    assert "max gross exposure" in out
+    assert f"{CRISES[2][0]}: co-movement" in out
+    assert "excess over inverse volatility" in out
+    assert "paths: median drawdown" in out
+    assert any(k.startswith("mixture condition") for k in out)

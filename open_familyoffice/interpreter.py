@@ -21,13 +21,13 @@ from typing import Any
 
 import numpy as np
 
-from open_familyoffice.bartime import hours, per_year, weekend
+from open_familyoffice.bartime import event_stamps, hours, in_window, per_year, weekend
 from open_familyoffice.feed import Readings as Feed
-from open_familyoffice.spec import PAIRS, WINDOWED, Parameters
+from open_familyoffice.spec import EVENT_WINDOWS, PAIRS, WINDOWED, Parameters
 
 Node = Mapping[str, Any]
 CLOSE, VALUE = "Close", "value"  # the fields that price and series read by default
-INPUTS = ("price", "series", "clock", "filed", "member")
+INPUTS = ("price", "series", "clock", "filed", "insider", "earnings", "member", "since")
 
 
 class Short(Exception):  # noqa: N818 (not an error: a value can't be read yet)
@@ -42,7 +42,9 @@ class Context:
     tickers: Sequence[str]
     parameters: Parameters
     ticker: str = ""
+    now: datetime | None = None
     cache: dict[tuple[str, ...], list[float]] = field(default_factory=dict)
+    stamps: dict[tuple[str, ...], list[float]] = field(default_factory=dict)
 
     def number(self, name: str) -> float:
         """A parameter's value.
@@ -59,7 +61,7 @@ class Context:
         """An input's values, oldest first.
 
         Args:
-            op: "price", "series", "clock", "filed" or "member".
+            op: "price", "series", "clock", "filed", "insider", "member" or "since".
             args: The input's fields.
 
         Returns:
@@ -67,11 +69,14 @@ class Context:
             have a close, as ``price`` does with every day, so the two line up bar for bar.
             ``price`` with ``days: weekdays`` leaves out the weekend's bars.
         """
-        if op in ("filed", "member"):  # the ticker's own series in another dataset
-            name, field = ("field", VALUE) if op == "filed" else ("index", "member")
+        if op in ("filed", "insider", "earnings", "member", "since"):  # ticker's own extra series
+            fields = {"filed": ("field", VALUE), "insider": ("field", VALUE),
+                      "earnings": ("field", VALUE), "member": ("index", "member"),
+                      "since": ("event", "days")}  # fmt: skip
+            name, field = fields[op]
             key: tuple[str, ...] = (self.ticker, op, args[name])
             if key not in self.cache:
-                read = self.data.filed if op == "filed" else self.data.member
+                read = getattr(self.data, op)
                 bars = read(self.ticker, args[name])
                 self.cache[key] = [float(b.values[field]) for b in bars if field in b.values]
             return self.cache[key]
@@ -83,7 +88,7 @@ class Context:
             key = (args["dataset"], args["symbol"], args.get("field", VALUE))
         if key not in self.cache:
             bars = self.data.ticker(self.ticker) if op != "series" else next(
-                (v for s, v in self.data.series.items()
+                (self.data.series[s] for s in self.data.series
                  if (s.dataset, s.symbol) == key[:2]), [])  # fmt: skip
             if op == "clock":
                 self.cache[key] = [hours(b.time, args["zone"]) for b in bars if CLOSE in b.values]
@@ -126,6 +131,8 @@ def value(n: Node, ctx: Context, back: int = 0) -> float:
         return _windowed(op, args["of"], int(ctx.number(args["window"])), ctx, back)
     if op in PAIRS:
         return _pair(op, args["a"], args["b"], ctx, back)
+    if op in EVENT_WINDOWS:
+        return _event_window(op, args, ctx, back)
     if op == "forecast":
         return _forecast(args, ctx, back)
     # A condition is 1.0 or 0.0, so and, or and not read any nonzero value as true.
@@ -135,6 +142,37 @@ def value(n: Node, ctx: Context, back: int = 0) -> float:
     if op == "not":
         return float(value(args["of"], ctx, back) == 0)
     return _cross_section(op, args["of"], ctx, back)
+
+
+def _event_window(op: str, args: Mapping[str, Any], ctx: Context, back: int) -> float:
+    """Whether an event falls within ``hours`` before or after the reference time (#644).
+
+    Args:
+        op: ``before`` or ``after``.
+        args: The operator's fields.
+        ctx: The reading.
+        back: The offset in price bars of ``ctx.ticker`` when nonzero.
+
+    Returns:
+        1.0 when an event falls in the window, else 0.0.
+
+    Raises:
+        Short: No reference time can be read at ``back``.
+    """
+    if back == 0 and ctx.now is not None:
+        ref = ctx.now
+    else:
+        priced = [b for b in ctx.data.ticker(ctx.ticker) if CLOSE in b.values]
+        if back >= len(priced):
+            raise Short
+        ref = datetime.fromisoformat(priced[-1 - back].time)
+    key = (args["dataset"], args["symbol"], args.get("field") or "")
+    if key not in ctx.stamps:
+        bars = next(
+            (ctx.data.series[s] for s in ctx.data.series if (s.dataset, s.symbol) == key[:2]), []
+        )
+        ctx.stamps[key] = event_stamps(bars, args.get("field"))
+    return float(in_window(ctx.stamps[key], ref, ctx.number(args["hours"]), after=op == "after"))
 
 
 def _forecast(args: Mapping[str, Any], ctx: Context, back: int) -> float:
@@ -199,6 +237,8 @@ def _windowed(op: str, child: Node, window: int, ctx: Context, back: int) -> flo
         return statistics.fmean(xs)
     if op == "min":
         return min(xs)
+    if op == "sum":
+        return sum(xs)
     if op == "median":
         return statistics.median(xs)
     spread = statistics.stdev(xs) if window > 1 else 0.0
@@ -282,12 +322,8 @@ def _change(ctx: Context, ticker: str, back: int) -> float:
 
     Returns:
         The change.
-
-    Raises:
-        Short: The ticker has too few bars, or a price of 0.
     """
-    price = replace(ctx, ticker=ticker)
-    return _windowed("return", {"price": {}}, 1, price, back)
+    return _windowed("return", {"price": {}}, 1, replace(ctx, ticker=ticker), back)
 
 
 def _volatility(ctx: Context, shares: Mapping[str, float], window: int) -> float:
@@ -300,9 +336,6 @@ def _volatility(ctx: Context, shares: Mapping[str, float], window: int) -> float
 
     Returns:
         The volatility.
-
-    Raises:
-        Short: A ticker has too few bars.
     """
     returns = [sum(w * _change(ctx, t, k) for t, w in shares.items()) for k in range(window)]
     times = [b.time for b in ctx.data.ticker(next(iter(shares)))]
@@ -417,16 +450,13 @@ def _basis(ticker: str, score: float, centre: float, ctx: Context,
 
     Returns:
         The weight. A weight of 0 or below leaves the ticker out.
-
-    Raises:
-        Short: The ticker's volatility can't be read.
     """
     if sizing["weights"] == "equal":
         return 1.0
     if sizing["weights"] == "score":
         return score - centre if sizing["side"] == "long" else abs(score - centre)
-    price = replace(ctx, ticker=ticker)
-    vol = _windowed("volatility", {"price": {}}, int(ctx.number(sizing["window"])), price, 0)
+    vol = _windowed("volatility", {"price": {}}, int(ctx.number(sizing["window"])),
+                    replace(ctx, ticker=ticker), 0)  # fmt: skip
     return 1 / vol if vol > 0 else 0.0
 
 
@@ -444,18 +474,17 @@ def interpret(rule: Mapping[str, Any], tickers: Sequence[str],
     """
 
     def targets(data: Feed, now: datetime) -> dict[str, float]:
-        """The rule's shares, from the bars in ``data``.
+        """The rule's shares, from the bars in ``data`` at ``now``.
 
         Args:
-            data: The bars up to ``now``.
-            now: Unused: ``data`` already ends at ``now``.
+            data: The bars visible at ``now``.
+            now: The evaluation moment, used by ``before`` and ``after`` (#644).
 
         Returns:
             Each ticker's share.
         """
-        del now  # data already ends at now
-        ctx = Context(data, tickers, parameters)
-        scores = {}
+        ctx = Context(data, tickers, parameters, now=now)
+        scores = {}  # score each ticker whose condition holds at now; skip short or non-finite
         for ticker in tickers:
             mine = replace(ctx, ticker=ticker)
             try:

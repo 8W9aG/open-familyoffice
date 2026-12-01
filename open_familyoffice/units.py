@@ -24,12 +24,13 @@ from typing import Any
 
 import yaml
 
-from open_familyoffice import fields, reliance, search, spec
+from open_familyoffice import expr, fields, reliance, search, spec
 from open_familyoffice.contracts import MONTH_CODES, STYLES, Chain, Contract, chain, contract
 from open_familyoffice.fields import RegistryError, choice, flag, ids, parameters, read_fields
 from open_familyoffice.quotes import Spread, spread
+from open_familyoffice.spec import MAX_LEVERAGE
 
-__all__ = ["MONTH_CODES", "STYLES", "Chain", "Contract"]  # kept importable from units
+__all__ = ["MAX_LEVERAGE", "MONTH_CODES", "STYLES", "Chain", "Contract"]  # kept importable
 
 REGISTRY = Path(__file__).resolve().parents[1] / "registry"
 KINDS = ("datasets", "tickers", "strategies", "portfolios")
@@ -51,8 +52,9 @@ PUBLISH = ("raw", "derived", "none")
 # The lifecycle of a strategy or a portfolio: worked on, paper traded, or stopped.
 PRELIVE, LIVE, RETIRED = "prelive", "live", "retired"
 STATUSES = (PRELIVE, LIVE, RETIRED)
-# How a portfolio weighs its strategies when no holding has a fixed weight (#612).
-WEIGHTINGS = ("equal", "inverse_volatility")
+# How a portfolio weighs its strategies when no holding has a fixed weight (#612, #614).
+WINDOWED_WEIGHTINGS = ("inverse_volatility", "hrp", "shrunk_min_variance")
+WEIGHTINGS = ("equal", *WINDOWED_WEIGHTINGS)
 ID = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]*")  # also the page's file name
 
 
@@ -118,6 +120,8 @@ class Strategy:
     rule: dict[str, Any] | None = None  # what it does, in the grammar of spec.py (#612)
     edges: tuple[reliance.Reliance, ...] = ()  # the graph edges it rests on (#430)
     search: dict[str, tuple[Any, ...]] = field(default_factory=dict)  # its own search (#435)
+    benchmark: str | None = None  # "cash", a ticker id, or None for buy-and-hold (#961)
+    leverage: float = 1.0  # gross exposure cap Σ|w|, from 1 to MAX_LEVERAGE (#962)
 
 
 @dataclass(frozen=True)
@@ -255,13 +259,18 @@ def _strategy(path: Path, data: Any) -> Strategy:
         RegistryError: The strategy names no ticker, or its rule breaks the grammar.
     """
     f = read_fields(path, data, {"name", "description", "horizon", "status", "tickers"},
-                {"datasets", "parameters", "rule", "edges", "search"})  # fmt: skip
+                {"datasets", "parameters", "rule", "edges", "search", "benchmark",
+                 "leverage"})  # fmt: skip
     tickers = ids(path, "tickers", f["tickers"])
     if not tickers:
         raise RegistryError(f"{path}: tickers names no ticker")
+    benchmark = f.get("benchmark")
+    if benchmark is not None and (not isinstance(benchmark, str) or not benchmark):
+        raise RegistryError(f"{path}: benchmark must be a ticker id or 'cash'")
     named = parameters(path, f.get("parameters", {}))
     try:
-        rule = spec.check(f["rule"], named) if "rule" in f else None
+        rule = spec.check(expr.compile_rule(f["rule"]), named) if "rule" in f else None
+        leverage = spec.leverage(f.get("leverage", 1.0), rule, named)
     except spec.SpecError as error:
         raise RegistryError(f"{path}: {error}") from error
     return Strategy(path.stem, f["name"], f["description"],
@@ -269,7 +278,8 @@ def _strategy(path: Path, data: Any) -> Strategy:
                     choice(path, "status", f["status"], STATUSES), tickers,
                     _sources(path, "datasets", f.get("datasets", []), 0), named, rule=rule,
                     edges=reliance.parse(path, f.get("edges", [])),
-                    search=search.parse(path, f.get("search", {}), named))  # fmt: skip
+                    search=search.parse(path, f.get("search", {}), named),
+                    benchmark=benchmark, leverage=leverage)  # fmt: skip
 
 
 def _portfolio(path: Path, data: Any) -> Portfolio:
@@ -323,15 +333,18 @@ def _weighting(path: Path, f: dict[str, Any], given: list[float]) -> tuple[str |
         The weighting, or None, and the window, or None.
 
     Raises:
-        RegistryError: A rule is given with fixed weights, a window without
-            inverse_volatility, or inverse_volatility without a window of 2 or more bars.
+        RegistryError: A rule is given with fixed weights, a window without a windowed
+            weighting, or a windowed weighting without a window of 2 or more bars.
     """
     weighting = choice(path, "weighting", f["weighting"], WEIGHTINGS) if "weighting" in f else None
     window = f.get("window")
     if weighting is not None and given:
         raise RegistryError(f"{path}: give fixed weights or a weighting, not both")
-    if (weighting == "inverse_volatility") != (window is not None):
-        raise RegistryError(f"{path}: a window goes with inverse_volatility, and only with it")
+    if (weighting in WINDOWED_WEIGHTINGS) != (window is not None):
+        raise RegistryError(
+            f"{path}: a window goes with a windowed weighting "
+            f"({', '.join(WINDOWED_WEIGHTINGS)}), and only with it"
+        )
     if window is not None and (isinstance(window, bool) or not isinstance(window, int)
                                or window < 2):  # fmt: skip
         raise RegistryError(f"{path}: the window is {window!r}: give 2 bars or more")
@@ -463,6 +476,10 @@ def load(root: Path = REGISTRY) -> Registry:
                                 "register it in registry/tickers")  # fmt: skip
         if stuck := [t for t in s.tickers if not reg.tickers[t].tradable]:
             raise RegistryError(f"strategies/{s.id}: {', '.join(stuck)} can't be traded")
+        if s.benchmark is not None and s.benchmark != "cash":
+            _check("strategies", s.id, "benchmark", [s.benchmark], reg.tickers)
+            if not reg.tickers[s.benchmark].tradable:
+                raise RegistryError(f"strategies/{s.id}: benchmark {s.benchmark} can't be traded")
         for ticker in s.tickers:
             reg.tickers[ticker].strategies.append(s.id)
         for dataset in dict.fromkeys(d.dataset for d in s.datasets):

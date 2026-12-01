@@ -12,3 +12,5 @@ sources:
     symbol: "36104"
   - dataset: index-history
     symbol: "USB"
+  - dataset: sec-insiders
+    symbol: "36104"

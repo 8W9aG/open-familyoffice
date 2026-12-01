@@ -1,0 +1,8 @@
+name: "GE Vernova Inc. (GEV, spin-off 2024-04-02)"
+market: equities
+venue: "NYSE"
+regulated: true
+currency: USD
+sources:
+  - dataset: spinco-prices
+    symbol: "1996810"

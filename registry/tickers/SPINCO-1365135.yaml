@@ -1,0 +1,8 @@
+name: "Western Union CO (WU, spin-off 2006-09-29)"
+market: equities
+venue: "NYSE"
+regulated: true
+currency: USD
+sources:
+  - dataset: spinco-prices
+    symbol: "1365135"

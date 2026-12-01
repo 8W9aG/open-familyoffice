@@ -1,7 +1,11 @@
 """Spin-offs from SEC EDGAR as dated events (#803), offline, on excerpts of real filings."""
 
+import gzip
 import io
 import json
+import time
+import urllib.error
+import urllib.parse
 from datetime import UTC, date, datetime
 
 import pytest
@@ -144,12 +148,13 @@ OLD_PAGE = _page(("10-12G", "2024-11-23T02:25:04.000Z", "0000000077-24-000001"))
 class FakeSec:
     """The SEC's files for two filers: Sandisk, and a shell whose older page holds its Form 10."""
 
-    def __init__(self):
+    def __init__(self, *, efts_fails: bool = False):
         self.asked = []
+        self.efts_fails = efts_fails
         early = SANDISK.replace("February 12, 2025", "[•]")  # a blank date
         exhibits = {"0001193125-24-264578": early, "0001193125-25-013282": SANDISK}
-        self.files = {"/full-index/2024/QTR4/form.idx": INDEX.encode(),
-                      "/full-index/2025/QTR1/form.idx": INDEX.splitlines()[2].replace(
+        self.files = {"/full-index/2024/QTR4/form.gz": gzip.compress(INDEX.encode()),
+                      "/full-index/2025/QTR1/form.gz": INDEX.splitlines()[2].replace(
                           "10-12B  ", "10-12B/A").encode(),
                       "/CIK0002023554.json": json.dumps({"filings": {"recent": SANDISK_PAGE}}),
                       "/CIK0000000077.json": json.dumps({"filings": {"recent": _page(), "files":
@@ -164,7 +169,13 @@ class FakeSec:
         self.files["/77/000000007724000001/0000000077-24-000001.txt"] = "<p>A shell.</p>"
 
     def __call__(self, url):
+        assert len(self.asked) < 50
         self.asked.append(url)
+        if url.startswith(spinoffs.EFTS_URL):
+            if self.efts_fails:
+                raise urllib.error.HTTPError(url, 503, "Unavailable", {}, None)
+            hits = [{"_source": {"ciks": ["0002023554"]}}, {"_source": {"ciks": ["0000000077"]}}]
+            return json.dumps({"hits": {"total": {"value": 2}, "hits": hits}}).encode()
         found = [v for k, v in self.files.items() if url.endswith(k)]
         assert len(found) == 1, url
         return found[0] if isinstance(found[0], bytes) else found[0].encode()
@@ -181,11 +192,11 @@ def test_the_bars_are_each_spin_off_filing_with_what_it_stated_then():
     assert last[RECORD] == _day("2025-02-12") and last[DISTRIBUTION] == _day("2025-02-21")
     assert any(u.endswith("CIK0000000077-1.json") for u in sec.asked)  # its older page
     assert any(u.endswith("0000000077-24-000001.txt") for u in sec.asked)  # no EX-99.1
-    assert sec.asked[0] == "https://www.sec.gov/Archives/edgar/full-index/2024/QTR4/form.idx"
+    assert sec.asked[0].startswith(spinoffs.EFTS_URL)
 
 
 def test_a_later_pull_keeps_only_its_filings_but_still_counts_the_first():
-    bars = spinoffs.bars(FakeSec(), date(2025, 1, 1), date(2025, 1, 31))
+    bars = spinoffs.bars(FakeSec(), date(2025, 1, 27), date(2025, 1, 31))
     assert [b.time for b in bars] == ["2025-01-27T21:02:52+00:00"]
     assert bars[0].values[AMENDMENT] == 1
 
@@ -250,6 +261,30 @@ def test_the_paced_reader_asks_the_sec_with_the_contact(monkeypatch):
     assert asked[0].get_header("User-agent") == "A client contact@example.org"
 
 
+def test_filings_and_bars_skip_missing_timestamps_and_unreachable_ciks():
+    import urllib.error
+
+    page = _page(("10-12B", "", "0000000001-94-000001"),
+                 ("10-12B", "2024-11-23T02:25:04.000Z", "0001193125-24-264578"))  # fmt: skip
+    assert len(spinoffs.filings([page])) == 1
+    sec = FakeSec()
+
+    def flaky(url):
+        if "CIK0000000077" in url:
+            raise urllib.error.HTTPError(url, 404, "Not Found", {}, None)
+        return sec(url)
+
+    bars = spinoffs.bars(flaky, date(2024, 11, 1), date(2024, 12, 31))
+    assert len(bars) == 2 and all(b.values[SPINCO] == 2023554 for b in bars)
+
+    # A second Form 10 without /A is still marked as an amendment.
+    two = _page(("10-12B", "2024-11-23T02:25:04.000Z", "0001193125-24-264578"),
+                ("10-12B", "2025-01-27T21:02:52.000Z", "0001193125-25-013282"))  # fmt: skip
+    sec.files["/CIK0002023554.json"] = json.dumps({"filings": {"recent": two}})
+    marked = spinoffs.bars(sec, date(2024, 11, 1), date(2025, 1, 31))
+    assert REGISTRATION in marked[0].values and AMENDMENT in marked[1].values
+
+
 def test_a_filer_whose_first_filing_in_edgar_is_an_amendment_has_no_registration():
     sec = FakeSec()
     only = _page(("10-12G/A", "2024-12-02T15:00:00.000Z", "0000000077-24-000001"))
@@ -258,3 +293,84 @@ def test_a_filer_whose_first_filing_in_edgar_is_an_amendment_has_no_registration
     bars = spinoffs.bars(sec, date(2024, 11, 1), date(2024, 12, 31))
     shell = next(b.values for b in bars if b.values[SPINCO] == 77)
     assert shell[AMENDMENT] == 1 and REGISTRATION not in shell
+
+
+def test_efts_discovery_paginates_splits_capped_windows_and_falls_back_to_form_gz(monkeypatch):
+    seen_params = []
+
+    def paged_get(url):
+        assert len(seen_params) < 10
+        qs = urllib.parse.parse_qs(urllib.parse.urlparse(url).query)
+        seen_params.append({k: v[0] for k, v in qs.items()})
+        q, offset = qs["q"][0], int(qs["from"][0])
+        if q == spinoffs.EFTS_QUERIES[0]:
+            pages = {
+                0: {"total": {"value": 2}, "hits": [{"_source": {"ciks": ["0000000101"]}}]},
+                1: {"total": {"value": 2}, "hits": [{"_source": {"ciks": ["0000000102"]}}]},
+            }
+            return json.dumps({"hits": pages[offset]}).encode()
+        return json.dumps({"hits": {"total": {"value": 1}, "hits": []}}).encode()
+
+    got = spinoffs.efts_filers(paged_get, date(2024, 1, 1), date(2024, 1, 31))
+    assert got == {101, 102}
+    assert seen_params[0] == {
+        "q": spinoffs.EFTS_QUERIES[0],
+        "forms": "10-12B,10-12G",
+        "dateRange": "custom",
+        "startdt": "2024-01-01",
+        "enddt": "2024-01-31",
+        "from": "0",
+    }
+    assert seen_params[1]["from"] == "1"
+
+    # When total > EFTS_CAP and start < end, split into [start, mid] and [mid + 1d, end].
+    monkeypatch.setattr(spinoffs, "EFTS_CAP", 2)
+    windows = []
+
+    def capped_get(url):
+        assert len(windows) < 10
+        qs = urllib.parse.parse_qs(urllib.parse.urlparse(url).query)
+        span = (qs["startdt"][0], qs["enddt"][0])
+        windows.append(span)
+        if span == ("2024-01-01", "2024-01-03"):
+            return json.dumps({"hits": {"total": {"value": 3}, "hits": []}}).encode()
+        if span == ("2024-01-01", "2024-01-02"):
+            return json.dumps(
+                {"hits": {"total": {"value": 2}, "hits": [{"_source": {"ciks": ["10"]}}] * 2}}
+            ).encode()
+        return json.dumps(
+            {"hits": {"total": {"value": 3}, "hits": [{"_source": {"ciks": ["20"]}}] * 3}}
+        ).encode()
+
+    assert spinoffs._efts_window(capped_get, "q", date(2024, 1, 1), date(2024, 1, 3)) == {10, 20}
+    assert windows == [
+        ("2024-01-01", "2024-01-03"),
+        ("2024-01-01", "2024-01-02"),
+        ("2024-01-03", "2024-01-03"),
+    ]
+
+    # When EFTS fails, bars() falls back to gzipped form.gz quarterly indexes.
+    sec = FakeSec(efts_fails=True)
+    assert spinoffs.index_filers(sec, date(2024, 11, 1), date(2024, 12, 31)) == {2023554, 77}
+    bars = spinoffs.bars(sec, date(2024, 11, 1), date(2025, 1, 31))
+    assert len(bars) == 2
+    assert "https://www.sec.gov/Archives/edgar/full-index/2024/QTR4/form.gz" in sec.asked
+    assert "https://www.sec.gov/Archives/edgar/full-index/2025/QTR1/form.gz" in sec.asked
+
+
+def test_text_strips_uuencode_caps_document_bytes_and_runs_in_linear_time(monkeypatch):
+    # Embedded uuencoded binary attachments are cut at the first block before stripping.
+    sgml = b"<p>Spin-off summary.</p>\nbegin 644 a.gif\nGARBAGE\nend\nbegin 644 b.gif\nM<tag\nend\n"
+    assert spinoffs.text(sgml) == " Spin-off summary. "
+    assert spinoffs.text(b"<p>abcdef</p>", max_bytes=6) == " abc"
+
+    # Unclosed '<' characters never trigger quadratic backtracking.
+    t0 = time.perf_counter()
+    cleaned = spinoffs.text(b"<" * 50_000 + b"<p>done</p>")
+    assert cleaned.endswith(" done ") and time.perf_counter() - t0 < 0.5
+
+    # document() enforces MAX_DOC_BYTES when reading a filing.
+    sec = FakeSec()
+    monkeypatch.setattr(spinoffs, "MAX_DOC_BYTES", 20)
+    short = spinoffs.document(2023554, "0001193125-25-013282", sec)
+    assert short == " The spin-off will"

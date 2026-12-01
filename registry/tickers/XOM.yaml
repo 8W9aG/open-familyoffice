@@ -12,3 +12,5 @@ sources:
     symbol: "2115436"
   - dataset: index-history
     symbol: "XOM"
+  - dataset: sec-insiders
+    symbol: "2115436"

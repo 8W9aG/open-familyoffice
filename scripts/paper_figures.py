@@ -17,12 +17,14 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
+import bab_figures  # noqa: E402
 import clv_figures  # noqa: E402
 import clv_nfl_figures  # noqa: E402
 import inference_figures as inference  # noqa: E402
 import purge_figures  # noqa: E402
 import sortino_figures  # noqa: E402
 import tax_figures  # noqa: E402
+import volspy_figures  # noqa: E402
 from figure_motion import counter, reveal  # noqa: E402
 from figure_svg import Figure, Panel  # noqa: E402
 from inference_figures import whisker as _whisker  # noqa: E402
@@ -341,6 +343,12 @@ FIGURES: dict[Path, Callable[[list[dict]], str]] = {
     clv_nfl_figures.NFL / "media" / "calibration.svg": clv_nfl_figures.calibration,
     clv_nfl_figures.NFL / "media" / "slopes.svg": clv_nfl_figures.slopes,
     clv_nfl_figures.NFL / "media" / "bettors.svg": clv_nfl_figures.bettors,
+    bab_figures.BAB / "media" / "waterfall.svg": bab_figures.waterfall,
+    bab_figures.BAB / "media" / "trials.svg": bab_figures.trials,
+    bab_figures.BAB / "media" / "regimes.svg": bab_figures.regimes,
+    volspy_figures.VOLSPY / "media" / "waterfall.svg": volspy_figures.waterfall,
+    volspy_figures.VOLSPY / "media" / "century.svg": volspy_figures.century,
+    volspy_figures.VOLSPY / "media" / "risk-margin.svg": volspy_figures.risk_margin,
 }
 
 

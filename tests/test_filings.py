@@ -177,3 +177,38 @@ def test_a_company_with_one_page_of_submissions(tmp_path):
 
     assert filings.pull(Store(tmp_path), 1, one_page, datetime(2026, 6, 1, tzinfo=UTC)) == (1, 0)
     assert not filings.path(tmp_path, 1, "0000000001-19-000001").exists()  # no older page
+
+
+def test_path_read_and_pull_refuse_malformed_provider_names(tmp_path):
+    for bad in ("../state", "/abs", "0000320193-25-00007", "0000320193-25-000079x"):
+        with pytest.raises(ValueError, match="is not an SEC accession number"):
+            filings.path(tmp_path, 1, bad)
+    for doc in ("../a.htm", "/a.htm", "dir/../a.htm", ""):
+        bad_filing = filings.Filing(
+            "2026-01-01T00:00:00+00:00", "10-K", "0000000001-26-000001", doc
+        )
+        with pytest.raises(ValueError, match="is not a filing document"):
+            filings.read(tmp_path, 1, bad_filing, lambda _u: b"")
+    ok_filing = filings.Filing(
+        "2026-01-01T00:00:00+00:00", "10-K", "0000000001-26-000001", "sub/a.htm"
+    )
+    assert filings.read(tmp_path, 1, ok_filing, lambda _u: b"<p>ok</p>") == {"full": "ok"}
+    for name in ("../older.json", "older.txt", "/older.json", "a/b.json"):
+        payload = json.dumps({"filings": {"recent": PAGE, "files": [{"name": name}]}}).encode()
+        with pytest.raises(ValueError, match="is not a submissions file"):
+            filings.pull(
+                Store(tmp_path), 2, lambda _u, p=payload: p, datetime(2026, 6, 1, tzinfo=UTC)
+            )
+    two_s1 = {
+        "form": ["S-1", "S-1"],
+        "acceptanceDateTime": ["2026-06-01T12:00:00.000Z", "2025-06-01T12:00:00.000Z"],
+        "accessionNumber": ["0000000003-26-000001", "0000000003-25-000001"],
+        "primaryDocument": ["a.htm", "b.htm"],
+    }
+
+    def s1_get(url):
+        if url.endswith("CIK0000000003.json"):
+            return json.dumps({"filings": {"recent": two_s1}}).encode()
+        return b"<p>words</p>"
+
+    assert filings.pull(Store(tmp_path), 3, s1_get, datetime(2026, 6, 2, tzinfo=UTC)) == (0, 0)

@@ -198,6 +198,8 @@ def _series(value: Any, start: str, end: str) -> tuple[tuple[str, float, float],
 FIELDS = frozenset(("kind", "unit", "at", "start", "end", "trials", "metrics", "checks",
                     "verdict"))  # fmt: skip
 OPTIONAL = frozenset(("series", "fingerprint"))  # fields that older records lack
+# Liquidity metrics that can be positive infinity when a held ticker has zero average volume.
+UNBOUNDED = frozenset(("max share of daily volume", "days to exit"))
 
 
 def _mapping(data: Any, what: str, fields: frozenset[str]) -> dict[str, Any]:
@@ -281,7 +283,10 @@ def _estimate(data: Any, name: str) -> Estimate:
     se = None if e["se"] is None else _number(e["se"], f"the error of {name}")
     if se is not None and se < 0:
         raise EvaluationError(f"the error of {name} is negative: {se}")
-    return Estimate(_number(e["value"], f"the value of {name}"), se)
+    value = e["value"]
+    if name in UNBOUNDED and value == math.inf:
+        return Estimate(math.inf, se)
+    return Estimate(_number(value, f"the value of {name}"), se)
 
 
 def _check(data: Any) -> Check:

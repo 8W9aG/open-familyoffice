@@ -12,3 +12,5 @@ sources:
     symbol: "1318605"
   - dataset: index-history
     symbol: "TSLA"
+  - dataset: sec-insiders
+    symbol: "1318605"

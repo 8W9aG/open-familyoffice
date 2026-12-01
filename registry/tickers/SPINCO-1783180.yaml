@@ -1,0 +1,8 @@
+name: "CARRIER GLOBAL Corp (CARR, spin-off 2020-04-03)"
+market: equities
+venue: "NYSE"
+regulated: true
+currency: USD
+sources:
+  - dataset: spinco-prices
+    symbol: "1783180"

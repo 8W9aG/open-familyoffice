@@ -14,6 +14,8 @@ from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from itertools import combinations
 
+import numpy as np
+
 from open_familyoffice.metrics import sharpe_ratio
 from open_familyoffice.splits import blocks
 
@@ -65,6 +67,74 @@ def _relative_rank(scores: list[float], trial: int) -> float:
     return (below + (ties + 1) / 2) / (len(scores) + 1)
 
 
+def _block_stats(
+    rows: Sequence[Sequence[float]], parts: Sequence[Sequence[int]]
+) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
+    """Per-block summary statistics for exact Sharpe ratios across all CSCV splits (#1026).
+
+    Args:
+        rows: Trial returns, one row per trial.
+        parts: Index blocks from :func:`splits.blocks`.
+
+    Returns:
+        Block sizes, sums, means, centered sums of squares, block mins and block maxes.
+    """
+    arr = np.asarray(rows)
+    s, n = len(parts), len(rows)
+    sizes = np.array([len(p) for p in parts])
+    sums = np.empty((s, n))
+    means = np.empty((s, n))
+    m2 = np.empty((s, n))
+    mins = np.empty((s, n))
+    maxs = np.empty((s, n))
+    # Aggregate each block once so every CSCV split combines s rows instead of T observations.
+    for b, idx in enumerate(parts):
+        blk = arr[:, idx]
+        sums[b] = blk.sum(axis=1)
+        mu = sums[b] / sizes[b]
+        means[b] = mu
+        diff = blk - mu[:, None]
+        m2[b] = (diff * diff).sum(axis=1)
+        mins[b] = blk.min(axis=1)
+        maxs[b] = blk.max(axis=1)
+    return sizes, sums, means, m2, mins, maxs
+
+
+def _fast_pbo(rows: Sequence[Sequence[float]], parts: Sequence[Sequence[int]], s: int) -> Pbo:
+    """Vectorized CSCV PBO for the default Sharpe-ratio metric (#1026).
+
+    Args:
+        rows: Trial returns, one row per trial.
+        parts: Index blocks from :func:`splits.blocks`.
+        s: Number of blocks, even and at least 2.
+
+    Returns:
+        The PBO, the logits and S.
+    """
+    sizes, sums, means, m2, mins, maxs = _block_stats(rows, parts)
+    idx_arr = np.array(list(combinations(range(s), s // 2)))
+    k, n = len(idx_arr), len(rows)
+    counts = sizes[idx_arr].sum(axis=1, keepdims=True)
+    mean_in = sums[idx_arr].sum(axis=1) / counts
+    # Chan's parallel variance formula sums non-negative squares, avoiding cancellation.
+    diff = means[idx_arr] - mean_in[:, None, :]
+    sse_in = (m2[idx_arr] + sizes[idx_arr][:, :, None] * diff * diff).sum(axis=1)
+    # Exact constant-slice detection from block min/max prevents float ghost variance.
+    flat = mins[idx_arr].min(axis=1) == maxs[idx_arr].max(axis=1)
+    # Within a split every trial shares counts, so sqrt(counts - 1) cancels from rankings.
+    with np.errstate(all="ignore"):
+        sr_in = np.where(flat, -math.inf, mean_in / np.sqrt(sse_in))
+    # In lexicographic order, combination j is the exact complement of combination k - 1 - j.
+    sr_out = sr_in[::-1]
+    best = np.argmax(sr_in, axis=1)
+    chosen = sr_out[np.arange(k), best][:, None]
+    below = np.sum(sr_out < chosen, axis=1)
+    ties = np.sum(sr_out == chosen, axis=1)
+    w = (below + (ties + 1) / 2) / (n + 1)
+    logits = np.log(w / (1 - w))
+    return Pbo(float(np.mean(logits <= 0)), tuple(float(x) for x in logits), s)
+
+
 def pbo(
     rows: Sequence[Sequence[float]],
     s: int = 16,
@@ -98,6 +168,8 @@ def pbo(
     if s < 2 or s % 2:
         raise ValueError(f"s {s} is not an even number of at least 2")
     parts = blocks(t, s)
+    if metric is _score:
+        return _fast_pbo(rows, parts, s)
     trials = range(len(rows))
     logits = []
     for chosen in combinations(range(s), s // 2):

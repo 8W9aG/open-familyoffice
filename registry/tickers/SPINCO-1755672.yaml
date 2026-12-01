@@ -1,0 +1,8 @@
+name: "Corteva, Inc. (CTVA, spin-off 2019-06-01)"
+market: equities
+venue: "NYSE"
+regulated: true
+currency: USD
+sources:
+  - dataset: spinco-prices
+    symbol: "1755672"

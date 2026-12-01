@@ -1,0 +1,12 @@
+name: Shrunk minimum-variance multi-asset pool
+description: Long-only minimum-variance weights on the Ledoit and Wolf (2004) constant-correlation shrunk covariance matrix over a trailing 120-bar window across six multi-asset #425 strategies, with zero mean-return estimation (#614, #619, #620, #623).
+status: prelive
+weighting: shrunk_min_variance
+window: 120
+strategies:
+  - strategy: bond-risk-premia
+  - strategy: crypto-momentum
+  - strategy: equity-premium-timing
+  - strategy: macro-cues
+  - strategy: time-series-momentum
+  - strategy: volatility-managed-spy

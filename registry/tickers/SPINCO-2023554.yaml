@@ -1,0 +1,8 @@
+name: "Sandisk Corp (SNDK, spin-off 2025-02-21)"
+market: equities
+venue: "Nasdaq"
+regulated: true
+currency: USD
+sources:
+  - dataset: spinco-prices
+    symbol: "2023554"

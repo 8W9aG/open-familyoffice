@@ -12,3 +12,5 @@ sources:
     symbol: "1103982"
   - dataset: index-history
     symbol: "MDLZ"
+  - dataset: sec-insiders
+    symbol: "1103982"

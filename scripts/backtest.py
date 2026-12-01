@@ -31,13 +31,21 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
-from open_familyoffice.backtests import BACKTESTS, BENCHMARK, KEPT, NET, fingerprint, rows
+from open_familyoffice.backtests import (
+    BACKTESTS,
+    BENCHMARK,
+    KEPT,
+    NET,
+    context_fingerprint,
+    fingerprint,
+    rows,
+)
 from open_familyoffice.labels import label, summary, text
 
 ROOT = Path(__file__).parents[1]
 # A year, in days, for the span of a backtest.
 YEAR = 365.25
-__all__ = ["BACKTESTS", "KEPT", "fingerprint", "record", "summary", "table"]
+__all__ = ["BACKTESTS", "KEPT", "context_fingerprint", "fingerprint", "record", "summary", "table"]
 
 
 def table(series: Sequence[Sequence[str | float]]) -> str:
@@ -62,13 +70,16 @@ def table(series: Sequence[Sequence[str | float]]) -> str:
     return "\n".join(lines)
 
 
-def record(unit: Any, result: Mapping[str, Any], when: datetime) -> dict[str, Any]:
+def record(
+    unit: Any, result: Mapping[str, Any], when: datetime, registry: Any = None
+) -> dict[str, Any]:
     """A backtest's record: the strategy's fingerprint, the verdict, the checks and the metrics.
 
     Args:
         unit: The strategy (``units.Strategy``).
         result: The harness's evaluation, as ``Evaluation.to_dict`` gives it.
         when: The time of the run.
+        registry: Optional registry; when given, also stamps :func:`context_fingerprint` (#988).
 
     Returns:
         The record, for ``backtests/<strategy>.json``. It holds no price or other raw data.
@@ -76,9 +87,10 @@ def record(unit: Any, result: Mapping[str, Any], when: datetime) -> dict[str, An
     series = result["series"]
     start, end = datetime.fromisoformat(series[0][0]), datetime.fromisoformat(series[-1][0])
     years = (end - start).days / YEAR
-    return {
+    kept: dict[str, Any] = {
         "strategy": unit.id,
         "fingerprint": fingerprint(unit),
+        **({"context": context_fingerprint(registry, unit)} if registry is not None else {}),
         "run": when.isoformat(),
         "start": series[0][0],
         "end": series[-1][0],
@@ -89,6 +101,7 @@ def record(unit: Any, result: Mapping[str, Any], when: datetime) -> dict[str, An
         BENCHMARK: summary([float(r[2]) for r in series], years),
         "metrics": {k: result["metrics"][k]["value"] for k in KEPT if k in result["metrics"]},
     }
+    return kept
 
 
 def run(
@@ -153,7 +166,9 @@ def main() -> None:  # pragma: no cover (it pulls from the network and runs the 
     print()
     done = result.to_dict()
     print(table(done["series"]))
-    kept = record(unit, done, datetime.now(UTC))
+    from open_familyoffice import units
+
+    kept = record(unit, done, datetime.now(UTC), units.load())
     for name, value in kept["metrics"].items():
         print(f"{label(name)}: {text(name, value)}")
     BACKTESTS.mkdir(exist_ok=True)

@@ -12,3 +12,5 @@ sources:
     symbol: "72971"
   - dataset: index-history
     symbol: "WFC"
+  - dataset: sec-insiders
+    symbol: "72971"

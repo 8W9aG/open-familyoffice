@@ -14,23 +14,25 @@ from __future__ import annotations
 
 import math
 import random
-import statistics
 from collections.abc import Sequence
 from dataclasses import dataclass
 
-from open_familyoffice.bootstrap import circular, stationary
-from open_familyoffice.metrics import long_run_variance
+import numpy as np
+
+from open_familyoffice.bootstrap import circular_batch, stationary
+
+_CHUNK_ELEMENTS = 1_000_000  # pragma: no mutate, equivalent: buffer memory bound only
 
 
-def _differences(rows: Sequence[Sequence[float]], benchmark: Sequence[float]) -> list[list[float]]:
-    """Each trial's per-period difference from the benchmark.
+def _differences(rows: Sequence[Sequence[float]], benchmark: Sequence[float]) -> np.ndarray:
+    """Each trial's per-period difference from the benchmark as a float array.
 
     Args:
         rows: Each trial's performance, one row per trial, on the benchmark's periods.
         benchmark: The benchmark's performance.
 
     Returns:
-        One row of differences per trial.
+        Array of shape ``(len(rows), len(benchmark))`` of trial minus benchmark differences.
 
     Raises:
         ValueError: There is no trial, fewer than 3 periods, or a row differs in length.
@@ -42,7 +44,8 @@ def _differences(rows: Sequence[Sequence[float]], benchmark: Sequence[float]) ->
         raise ValueError(f"{n} period(s): the tests need at least 3")
     if any(len(r) != n for r in rows):
         raise ValueError("a trial's row differs in length from the benchmark's")
-    return [[r[t] - benchmark[t] for t in range(n)] for r in rows]
+    diff: np.ndarray = np.asarray(rows, dtype=float) - np.asarray(benchmark, dtype=float)
+    return diff
 
 
 @dataclass(frozen=True)
@@ -88,25 +91,32 @@ def spa(
         ValueError: The inputs are malformed, or a trial's difference has no spread.
     """
     d = _differences(rows, benchmark)
-    n, root = len(benchmark), math.sqrt(len(benchmark))
+    m, n = d.shape
     if reps < 2:
         raise ValueError(f"reps {reps} is below 2")
-    means = [statistics.fmean(row) for row in d]
+    root = math.sqrt(n)
+    means = d.mean(axis=1)
+    # Center rows before resampling so bootstrap deviations avoid cancellation on large offsets.
+    centered_t = np.ascontiguousarray((d - means[:, None]).T)
     rng = random.Random(seed)
-    samples = [stationary(n, q, rng) for _ in range(reps)]
-    boot = [[statistics.fmean(row[i] for i in idx) for row in d] for idx in samples]
+    chunk = max(1, min(reps, _CHUNK_ELEMENTS // n))  # pragma: no mutate, equivalent: memory
+    boot_dev = np.empty((reps, m))
+    for start in range(0, reps, chunk):
+        end = min(reps, start + chunk)
+        counts = np.empty((end - start, n))
+        for j in range(end - start):
+            counts[j] = np.bincount(stationary(n, q, rng), minlength=n)
+        boot_dev[start:end] = (counts @ centered_t) / n
     # ω̂ₖ: the bootstrap spread of √n·d̄ₖ around √n·d̄ₖ.
-    omega = [math.sqrt(statistics.fmean((root * (b[k] - means[k])) ** 2 for b in boot))
-             for k in range(len(d))]  # fmt: skip
-    if any(w == 0 for w in omega):
+    omega = root * np.sqrt(np.mean(boot_dev * boot_dev, axis=0))
+    if np.any(omega == 0.0):
         raise ValueError("a trial's difference from the benchmark has no spread")
-    t = [root * means[k] / omega[k] for k in range(len(d))]
-    statistic = max(0.0, *t)
-    mu = recentred(means, t, n)
+    t = root * means / omega
+    statistic = float(max(0.0, float(t.max())))
+    mu = np.asarray(recentred(means.tolist(), t.tolist(), n))
     # The statistic is at least 0, so a bootstrap maximum below 0 never counts: no floor.
-    stars = [max(root * (b[k] - means[k] + mu[k]) / omega[k] for k in range(len(d)))
-             for b in boot]  # fmt: skip
-    return Spa(statistic, sum(s > statistic for s in stars) / reps, len(d))
+    stars = np.max(root * (boot_dev + mu) / omega, axis=1)
+    return Spa(statistic, float(np.mean(stars > statistic)), m)
 
 
 def recentred(means: list[float], t: list[float], n: int) -> list[float]:
@@ -128,6 +138,43 @@ def recentred(means: list[float], t: list[float], n: int) -> list[float]:
     """
     edge = -math.sqrt(2 * math.log(math.log(n)))
     return [means[k] if t[k] <= edge else 0.0 for k in range(len(means))]
+
+
+def _dot_last(left: np.ndarray, right: np.ndarray) -> np.ndarray:
+    """Inner product along the last axis using batched BLAS matrix multiplication.
+
+    Args:
+        left: Array of shape ``(..., n)``.
+        right: Array of matching shape ``(..., n)``.
+
+    Returns:
+        Array of shape ``left.shape[:-1]`` holding row-wise inner products.
+    """
+    dots: np.ndarray = (left[..., None, :] @ right[..., :, None])[..., 0, 0]
+    return dots
+
+
+def _lrv_root(dev: np.ndarray, lags: int) -> np.ndarray:
+    """Square root of Newey–West long-run variance along the last axis of zero-mean ``dev``.
+
+    The shared ``1 / sqrt(n)`` standard-error factor cancels between observed and bootstrap
+    studentized statistics, so StepM compares ratios divided by ``_lrv_root`` directly.
+
+    Args:
+        dev: Demeaned difference array of shape ``(..., n)``.
+        lags: The Newey–West Bartlett lags, from 0 to ``n - 1``.
+
+    Returns:
+        Array of shape ``dev.shape[:-1]`` holding ``sqrt(max(lrv, 0))``.
+    """
+    n = dev.shape[-1]
+    # Bartlett-weighted autocovariances match metrics.long_run_variance across every row at once.
+    lrv = _dot_last(dev, dev) / n
+    for lag in range(1, lags + 1):  # pragma: no mutate, equivalent: lag lags + 1 has weight 0
+        weight = 1.0 - lag / (lags + 1)
+        lrv += (2.0 * weight / n) * _dot_last(dev[..., lag:], dev[..., :-lag])
+    root: np.ndarray = np.sqrt(np.maximum(lrv, 0.0))
+    return root
 
 
 def stepm(
@@ -164,7 +211,7 @@ def stepm(
             difference has no spread.
     """
     d = _differences(rows, benchmark)
-    n = len(benchmark)
+    m, n = d.shape
     if not 0 < alpha < 1:
         raise ValueError(f"alpha {alpha} is not in (0, 1)")
     if not 0 <= lags < n:
@@ -172,51 +219,50 @@ def stepm(
     if reps < 2:
         raise ValueError(f"reps {reps} is below 2")
 
-    means, errors = [statistics.fmean(row) for row in d], [_se(row, lags) for row in d]
-    if any(e == 0 for e in errors):
+    means = d.mean(axis=1)
+    centered = d - means[:, None]
+    errors = _lrv_root(centered, lags)
+    if np.any(errors == 0.0):
         raise ValueError("a trial's difference from the benchmark has no spread")
-    z = [means[k] / errors[k] for k in range(len(d))]
+    z = means / errors
+    # Process bootstrap replicates in cache-sized chunks to bound memory on large grids.
     rng = random.Random(seed)
-    dev = []  # each bootstrap sample's studentized deviation of each trial
-    for _ in range(reps):
-        idx = circular(n, block, rng)
-        sample = [[row[i] for i in idx] for row in d]
-        dev.append([(statistics.fmean(sample[k]) - means[k]) / max(_se(sample[k], lags), 1e-300)
-                    for k in range(len(d))])  # fmt: skip
+    chunk = max(1, min(reps, _CHUNK_ELEMENTS // (m * n)))  # pragma: no mutate, equivalent: memory
+    dev = np.empty((reps, m))
+    for start in range(0, reps, chunk):
+        end = min(reps, start + chunk)
+        idx = circular_batch(n, block, end - start, rng)
+        sample = centered[:, idx]
+        s_dev = sample.mean(axis=2)
+        sample -= s_dev[:, :, None]
+        s_errors = np.maximum(_lrv_root(sample, lags), 1e-300)
+        dev[start:end] = (s_dev / s_errors).T
     return _step_down(z, dev, alpha)
 
 
-def _se(values: list[float], lags: int) -> float:
-    """The Newey–West standard error of the mean of ``values``.
-
-    Args:
-        values: One trial's differences, or a bootstrap sample of them.
-        lags: The Newey–West lags.
-
-    Returns:
-        The standard error.
-    """
-    return math.sqrt(max(long_run_variance(values, lags), 0.0) / len(values))
-
-
-def _step_down(z: list[float], dev: list[list[float]], alpha: float) -> list[int]:
+def _step_down(z: np.ndarray, dev: np.ndarray, alpha: float) -> list[int]:
     """Romano and Wolf's steps: reject, then test the rest again, until none more is rejected.
 
     Args:
         z: Each trial's studentized statistic.
-        dev: Each bootstrap sample's studentized deviation of each trial.
+        dev: Each bootstrap sample's studentized deviation of each trial, shape ``(reps, m)``.
         alpha: The family-wise error rate.
 
     Returns:
         The rejected trials, in order.
     """
-    active, rejected = set(range(len(z))), []
-    while active:
-        maxima = sorted(max(row[k] for k in active) for row in dev)
-        critical = maxima[math.ceil((1 - alpha) * len(dev)) - 1]
-        newly = sorted(k for k in active if z[k] > critical)
+    active = set(range(len(z)))
+    rejected: list[int] = []
+    q_idx = math.ceil((1 - alpha) * len(dev)) - 1
+    for _ in range(len(z)):
+        if not active:
+            break
+        cols = sorted(active)
+        maxima = dev[:, cols].max(axis=1)
+        critical = float(np.partition(maxima, q_idx)[q_idx])
+        newly = [k for k in cols if z[k] > critical]
         if not newly:
             break
-        rejected += newly
+        rejected.extend(newly)
         active -= set(newly)
     return sorted(rejected)

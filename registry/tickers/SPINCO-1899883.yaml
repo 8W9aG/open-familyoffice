@@ -1,0 +1,8 @@
+name: "FTAI Infrastructure Inc. (FIP, spin-off 2022-08-01)"
+market: equities
+venue: "Nasdaq"
+regulated: true
+currency: USD
+sources:
+  - dataset: spinco-prices
+    symbol: "1899883"

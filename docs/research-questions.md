@@ -49,3 +49,15 @@ How much the after-tax ranking of strategies changes between the tax regimes of 
 Which public macro and market series help to predict which others? A link must hold out of sample and after a correction for the search, with every input read as first published. The answer is a dependency graph whose edges a strategy can cite. Issue #187.
 
 *So far* (2026-11-28): [Which macro and market series predict which?](../papers/dependency-graph/README.md) tests 33 series pairwise. Of 1,056 ordered pairs, 162 keep an edge after a 10% false discovery rate, a stable sign in three periods and a held-out period. The largest group runs from market prices to macroeconomic series, with the dollar index as a hub. Dating values by release instead of by the period described created edges with adjusted p-values near $10^{-99}$. PCMCI, which conditions on the other series, keeps 22 of the 162 pairs, all with the same sign.
+
+## 9. Does betting against beta survive financing, borrow fees and a large-cap universe?
+
+Does Betting Against Beta pass the harness after spreads, margin interest, borrow fees and deflation? Issue #588.
+
+*So far* (2026-12-01): [Does Betting Against Beta Survive Financing, Borrow Fees and a Large-Cap Universe?](../papers/betting-against-beta/README.md) tests BAB across five universes under `PROTOCOL_VERSION = 5` with `benchmark: cash`. The universes span 16 country ETFs, nine sector ETFs, five Treasury ETFs, seven bond ETFs and 101 S&P 100 stocks. Every pre-registered baseline fails net of IBKR costs, with excess Sharpe ratios from −0.28 to 0.00. Segregated short collateral cuts another 0.8% to 2.1% a year. Unshrunk 4.2× Treasury leverage collapses to −0.80 Sharpe under IBKR financing. Zero of 50 construction trials survive multiple-testing deflation. Over 354 months (1997–2026), Yahoo S&P 100 BAB correlates at 0.58 with AQR's all-CRSP factor but trails it by 0.91% a month gross.
+
+## 10. Does volatility scaling of SPY beat buy-and-hold after costs, financing and a real-time scale?
+
+Does Moreira and Muir's (2017) volatility-managed rule beat buy-and-hold on SPY after real-time scaling, spreads, IBKR margin financing, tax and deflation? Issue #605.
+
+*So far* (2026-12-01): [Does Volatility Scaling of SPY Beat Buy-and-Hold After Costs, Financing and a Real-Time Scale?](../papers/volatility-managed-spy/README.md) tests 12 pre-registered variants on SPY (1993–2026) under `PROTOCOL_VERSION = 5`. Zero of 12 reach paper trade against SPY buy-and-hold. Uncapped inverse-variance scaling loses 1.91% a year to IBKR's 1.50% margin spread. It hits a 79.9% maximum drawdown and trails SPY buy-and-hold on excess Sharpe (0.53 vs 0.56). Capped 1× and 1.5× rules trim drawdowns to 26%–44% and lift excess Sharpe to 0.62–0.66 (± 0.17), inside one standalone SE. Eleven of 12 variants trail exposure-matched SPY, and 12-trial PBO is 62.0%. Across 100 years of Kenneth French `ff3.Mkt-RF` data (1926–2026), the net Sharpe gain depends on 1926–1939 (0.62 vs 0.23). It reverses over 1940–2026 (0.51 vs 0.57 gross, 0.48 net) and post-publication 2016–2026 (0.65 vs 0.87 gross, 0.62 net).

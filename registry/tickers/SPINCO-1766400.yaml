@@ -1,0 +1,8 @@
+name: "Pennant Group, Inc. (PNTG, spin-off 2019-10-01)"
+market: equities
+venue: "Nasdaq"
+regulated: true
+currency: USD
+sources:
+  - dataset: spinco-prices
+    symbol: "1766400"

@@ -1,0 +1,8 @@
+name: "Bluerock Homes Trust, Inc. (BHM, spin-off 2022-10-06)"
+market: equities
+venue: "NYSE"
+regulated: true
+currency: USD
+sources:
+  - dataset: spinco-prices
+    symbol: "1903382"

@@ -12,3 +12,5 @@ sources:
     symbol: "1327567"
   - dataset: index-history
     symbol: "PANW"
+  - dataset: sec-insiders
+    symbol: "1327567"
