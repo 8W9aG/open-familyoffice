@@ -1,5 +1,5 @@
 name: Volatility-managed SPY
-description: "Moreira and Muir's volatility-managed portfolio (#400, #822). At the start of each month it holds SPY at min(1, c/σ²), where σ² is the annualised variance of the last 21 daily returns, and the rest in cash. c is a 16% annual volatility squared, about the S&P 500's long-run average, fixed before any test. The paper picks c on the whole sample, which Cederburg et al. (2020) find drives much of its alpha. A book can't exceed a gross of 1 here, so it never levers up in calm months, as the paper does. It only cuts risk in volatile ones. The benchmark is SPY bought and held. It is prelive: it has no verdict yet, and it trades nothing."
+description: "Moreira and Muir's volatility-managed portfolio (#400, #822). At the start of each month it holds SPY at min(1, c/σ²), where σ² is the annualised variance of the last 21 daily returns, and the rest in cash. c is a 16% annual volatility squared, about the S&P 500's long-run average, fixed before any test. The paper picks c on the whole sample, which Cederburg et al. (2020) find drives much of its alpha. A book can't exceed a gross of 1 here, so it never levers up in calm months, as the paper does. It only cuts risk in volatile ones. The benchmark is SPY bought and held. It is prelive: it trades nothing until promoted."
 horizon: monthly
 status: prelive
 tickers: [SPY]
