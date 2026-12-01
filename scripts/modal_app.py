@@ -168,6 +168,15 @@ def _pull_spinco_prices() -> None:
     volume.commit()
 
 
+def _pull_gdelt() -> None:
+    """Keep the news emotion counts of GDELT's batches since the last run, then commit (#963)."""
+    from open_familyoffice.cli import gdelt_command
+
+    run = cast("Callable[..., None]", gdelt_command.callback)
+    run(Path(DATA))
+    volume.commit()
+
+
 def _evaluate(strategy: str, venue: str, regime: str) -> None:
     """Put a strategy through the harness on the Volume, record it, then commit (#425).
 
@@ -184,7 +193,7 @@ def _evaluate(strategy: str, venue: str, regime: str) -> None:
 
 
 def _scheduled(now: datetime | None = None) -> None:
-    """Run the scheduled work: hourly tick, auto-evaluation, and monthly graph build.
+    """Run the scheduled work: hourly tick, auto-evaluation, monthly graph build, and GDELT.
 
     Args:
         now: The current UTC time. None reads the clock.
@@ -194,6 +203,7 @@ def _scheduled(now: datetime | None = None) -> None:
     _evaluate_new()
     if when.day == 1 and when.hour == 3:
         _build_graph()
+    _pull_gdelt()  # last, so GDELT being down can't stop the rest; it reads 4 batches an hour
 
 
 @app.function(
@@ -216,7 +226,7 @@ def tick(
     Args:
         task: ``scheduled`` (default), ``tick-only``, ``evaluate-new``, ``build-graph``,
             ``evaluate``, ``split-hourly``, ``import-optionsdx``, ``pull-matches``,
-            ``pull-filings``, ``pull-congress``, or ``pull-spinco-prices``.
+            ``pull-filings``, ``pull-congress``, ``pull-spinco-prices`` or ``pull-gdelt``.
         arg: Task argument (strategy id, CIKs, year, or ``division:seasons``).
         venue: Cost model venue for ``evaluate``.
         regime: Tax regime code for ``evaluate``.
@@ -232,6 +242,7 @@ def tick(
         "build-graph": _build_graph,
         "import-optionsdx": _import_optionsdx,
         "pull-spinco-prices": _pull_spinco_prices,
+        "pull-gdelt": _pull_gdelt,
     }
     if task in simple:
         simple[task]()
