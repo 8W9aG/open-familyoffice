@@ -30,7 +30,7 @@ from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from pathlib import Path
 
-from open_familyoffice import holdings, insiders
+from open_familyoffice import feed, fetchers, holdings, insiders
 from open_familyoffice import strategies as code
 from open_familyoffice.cash import RISK_FREE
 from open_familyoffice.fetchers import FETCHERS, Fetcher, FetchSkipped, clear_xbrl
@@ -198,10 +198,15 @@ def act_strategy(registry: Registry, store: Store, s: Strategy, now: datetime,
     if targets_of is None:
         return "no code"
     sources, bars = code.reads(registry, s), bar_horizon(s.horizon)
-    data = code.Data(
-        registry,
-        {src: store.bars(src, DAILY if src.dataset == code.INSIDERS else bars) for src in sources},
-    )
+    series = {
+        src: (
+            feed.scheduled(store.records(src), now, fetchers.BACKFILL.get(src.dataset))
+            if src.dataset in feed.SCHEDULED
+            else store.bars(src, DAILY if src.dataset == code.INSIDERS else bars)
+        )
+        for src in sources
+    }
+    data = code.Data(registry, series)
     try:
         targets = code.checked(s, targets_of(data, now))
     except Exception as error:  # noqa: BLE001 (one strategy mustn't stop the tick)

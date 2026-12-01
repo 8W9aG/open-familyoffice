@@ -6,9 +6,11 @@ only a bar's own time, so they are kept apart from the grammar.
 
 from __future__ import annotations
 
+import bisect
 import statistics
 from collections.abc import Sequence
 from datetime import UTC, datetime
+from typing import Any
 from zoneinfo import ZoneInfo
 
 # Bars a year, by the longest gap between bars that each frequency has: hourly, daily, weekly
@@ -55,3 +57,42 @@ def per_year(times: Sequence[str]) -> int:
     stamps = [datetime.fromisoformat(t).timestamp() for t in times]
     gap = statistics.median(b - a for a, b in zip(stamps, stamps[1:], strict=False))
     return next((count for most, count in PER_YEAR if gap <= most), QUARTERS)
+
+
+def event_stamps(bars: Sequence[Any], field: str | None = None) -> list[float]:
+    """Sorted POSIX timestamps of event bars, optionally filtered by a nonzero ``field`` (#644).
+
+    Args:
+        bars: The series' bars, in time order.
+        field: Optional field name; when given, only bars with a nonzero value count.
+
+    Returns:
+        The matching bars' timestamps, in seconds since 1970.
+    """
+    return [
+        datetime.fromisoformat(b.time).timestamp()
+        for b in bars
+        if field is None or b.values.get(field, 0.0) != 0
+    ]
+
+
+def in_window(
+    stamps: Sequence[float], ref: datetime, span_hours: float, *, after: bool = False
+) -> bool:
+    """Whether any event in ``stamps`` falls within ``span_hours`` before or after ``ref`` (#644).
+
+    Args:
+        stamps: Event POSIX timestamps, sorted ascending (:func:`event_stamps`).
+        ref: The reference moment, with a time zone.
+        span_hours: Positive window length in hours.
+        after: When False (``before``), check ``(ref, ref + span]``; when True (``after``),
+            check ``(ref - span, ref]``.
+
+    Returns:
+        True when at least one event falls inside the half-open window.
+    """
+    now = ref.timestamp()
+    span = span_hours * 3600.0
+    lo, hi = (now - span, now) if after else (now, now + span)
+    idx = bisect.bisect_right(stamps, lo)
+    return idx < len(stamps) and stamps[idx] <= hi

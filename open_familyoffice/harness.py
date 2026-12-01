@@ -43,7 +43,7 @@ from open_familyoffice.benchmarks import inverse_volatility as inverse_volatilit
 from open_familyoffice.costs import CostModel
 from open_familyoffice.dividend_tax import Dividend
 from open_familyoffice.evaluation import Evaluation
-from open_familyoffice.feed import Feed, Lazy, incremental
+from open_familyoffice.feed import Feed, Lazy, incremental, incremental_scheduled
 from open_familyoffice.fetchers import BACKFILL
 from open_familyoffice.harness_checks import _excess as _excess
 from open_familyoffice.harness_checks import with_checks as _report
@@ -320,6 +320,7 @@ def strategy_policy(registry: Registry, strategy: Strategy, records: Records,
     wanted = {src: lines for src, lines in records.items() if src not in ({cash.RISK_FREE} - named)}
     # The same bars as basis, kept up to date as the run moves on, not rebuilt (#839).
     read = incremental() if feed is basis else feed
+    events = incremental_scheduled() if feed is basis else None
 
     def policy(now: datetime, _drifted: dict[str, float]) -> dict[str, float]:
         """The strategy's checked targets at ``now``.
@@ -331,7 +332,8 @@ def strategy_policy(registry: Registry, strategy: Strategy, records: Records,
         Returns:
             The targets.
         """
-        return checked(strategy, targets(Data(registry, Lazy(wanted, now, read, BACKFILL)), now))
+        lazy = Lazy(wanted, now, read, BACKFILL, events=events)
+        return checked(strategy, targets(Data(registry, lazy), now))
 
     return policy
 

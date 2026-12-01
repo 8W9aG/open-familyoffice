@@ -101,6 +101,21 @@ OPERATOR_CASES = [
         {"crosses_below": {"a": {"price": {}}, "b": {"value": {"name": "calm"}}}},
     ),
     (
+        "before(macro-calendar, fomc.statement, w)",
+        {"before": {"dataset": "macro-calendar", "symbol": "fomc.statement", "hours": "w"}},
+    ),
+    (
+        "after(macro-calendar, fomc.statement, w, statement)",
+        {
+            "after": {
+                "dataset": "macro-calendar",
+                "symbol": "fomc.statement",
+                "hours": "w",
+                "field": "statement",
+            }
+        },
+    ),
+    (
         "forecast(return(price, ahead), [series(fred.DGS1), series(fred.DGS2)], win, ahead, step)",
         {
             "forecast": {
