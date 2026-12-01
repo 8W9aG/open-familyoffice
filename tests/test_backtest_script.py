@@ -41,5 +41,5 @@ def test_the_table_sets_the_strategy_beside_its_benchmark():
     text = backtest.table(rows)
     assert text.splitlines()[0] == "2024-01-01 to 2025-01-01, 2 periods"
     assert "| Total | -1.0% | +20.0% |" in text  # 1.1 × 0.9 and 1.0 × 1.2
-    assert "| Max drawdown | -10.0% | +0.0% |" in text
+    assert "| Volatility | 14.1% | 14.1% |" in text and "| Max drawdown | -10.0% | 0.0% |" in text
     assert "| Sharpe ratio | +0.00 | +1.41 |" in text  # 2 periods a year

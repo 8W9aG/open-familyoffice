@@ -15,16 +15,13 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
+from open_familyoffice.labels import SUMMARY, label, text
 from open_familyoffice.units import REGISTRY
 
 BACKTESTS = REGISTRY.parent / "backtests"  # each strategy's recorded backtest, <id>.json
 STRATEGIES = Path(__file__).parent / "strategies"  # code of a strategy with no rule
 NET = "strategy, net"  # the record's key for the strategy's own results, after costs
 BENCHMARK = "buy and hold"  # the record's key for the harness's benchmark
-# Each summary metric of a side, with the label of its row and its format.
-SUMMARY = {"total": ("Total", "{:+.1%}"), "a year": ("A year", "{:+.1%}"),
-           "volatility": ("Volatility", "{:+.1%}"), "sharpe": ("Sharpe ratio", "{:+.2f}"),
-           "max drawdown": ("Max drawdown", "{:+.1%}")}  # fmt: skip
 # The metrics of the harness that a record keeps, beside the table's.
 KEPT = ("costs", "turnover", "mean gross exposure", "dsr", "sharpe", "sharpe, excess")
 
@@ -64,8 +61,8 @@ def rows(net: Mapping[str, float], benchmark: Mapping[str, float]) -> list[tuple
     Returns:
         Each row's label, then the strategy's value and the benchmark's, formatted.
     """
-    return [(label, form.format(net[name]), form.format(benchmark[name]))
-            for name, (label, form) in SUMMARY.items()]  # fmt: skip
+    return [(shown, form.format(net[name]), form.format(benchmark[name]))
+            for name, (shown, form) in SUMMARY.items()]  # fmt: skip
 
 
 @dataclass(frozen=True)
@@ -92,9 +89,9 @@ class Recorded:
 
     @property
     def metrics(self) -> list[tuple[str, str]]:
-        """Each kept metric with its value, to four significant figures, in :data:`KEPT` order."""
+        """Each kept metric's label and value (:mod:`labels`), in :data:`KEPT` order."""
         kept = self.record["metrics"]
-        return [(name, f"{kept[name]:.4g}") for name in KEPT if name in kept]
+        return [(label(name), text(name, kept[name])) for name in KEPT if name in kept]
 
 
 def load(unit: Any, folder: Path = BACKTESTS) -> Recorded | None:

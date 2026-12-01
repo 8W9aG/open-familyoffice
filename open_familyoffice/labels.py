@@ -1,0 +1,103 @@
+"""The names that people read for a backtest's numbers, and how each is written (#960).
+
+A record keeps its metrics by code names, such as ``dsr`` and ``sharpe, excess``. The site
+and ``scripts/backtest.py`` both show them through this module, so each metric has one label
+and one format.
+"""
+
+from __future__ import annotations
+
+import math
+import statistics
+from collections.abc import Sequence
+
+# How each kind of value is written.
+FORMATS = {"ratio": "{:.2f}", "percent": "{:.1%}", "small percent": "{:.3%}",
+           "count": "{:,.0f}"}  # fmt: skip
+
+# Each metric that a record can keep: its label and its kind of value (:data:`FORMATS`).
+METRICS = {
+    "dsr": ("Deflated Sharpe ratio", "ratio"),
+    "psr": ("Probabilistic Sharpe ratio, against 0", "ratio"),
+    "sharpe": ("Sharpe ratio, a period", "ratio"),
+    "sharpe, excess": ("Sharpe ratio over the bill rate, a period", "ratio"),
+    "excess after tax": ("Mean excess over buy and hold after tax, a period", "small percent"),
+    "costs": ("Costs, as a share of capital", "percent"),
+    "financing": ("Financing, as a share of capital", "percent"),
+    "turnover": ("Turnover, a rebalance", "percent"),
+    "mean gross exposure": ("Mean gross exposure", "percent"),
+    "pbo": ("Probability of backtest overfitting", "ratio"),
+    "min track record": ("Returns needed to tell it from 0 (MinTRL)", "count"),
+    "beta, benchmark": ("Beta to buy and hold", "ratio"),
+    "beta, market": ("Beta to the market", "ratio"),
+    "beta, market down": ("Beta to the market, when it falls", "ratio"),
+    "beta, market up": ("Beta to the market, when it rises", "ratio"),
+}
+
+# Each number of a side's summary (:func:`summary`): its label and its format.
+SUMMARY = {"total": ("Total", "{:+.1%}"), "a year": ("A year", "{:+.1%}"),
+           "volatility": ("Volatility", "{:.1%}"), "sharpe": ("Sharpe ratio", "{:+.2f}"),
+           "max drawdown": ("Max drawdown", "{:.1%}")}  # fmt: skip
+
+
+def label(name: str) -> str:
+    """A metric's label, or its code name with a capital for a metric with no label.
+
+    Args:
+        name: The code name, such as "dsr".
+
+    Returns:
+        The label, such as "Deflated Sharpe ratio".
+    """
+    return METRICS[name][0] if name in METRICS else name[:1].upper() + name[1:]
+
+
+def text(name: str, value: float, error: float | None = None) -> str:
+    """A metric's value as text, in its format, with its standard error where it has one.
+
+    Args:
+        name: The code name.
+        value: The value.
+        error: The standard error, or None.
+
+    Returns:
+        Such as "0.35" or "4.2% ± 0.3%". A metric with no label has 4 significant figures.
+    """
+    form = FORMATS[METRICS[name][1]] if name in METRICS else "{:.4g}"
+    shown = form.format(value)
+    return shown if error is None else f"{shown} ± {form.format(error)}"
+
+
+def summary(returns: Sequence[float], years: float) -> dict[str, float]:
+    """The metrics of one series of period returns.
+
+    Args:
+        returns: Each period's return, as a fraction.
+        years: The span of the series, in years.
+
+    Returns:
+        ``total`` and ``a year`` (compounded returns), ``volatility`` and ``sharpe``
+        (annualised by the periods a year), and ``max drawdown`` (the worst fall from a
+        peak). Each is a fraction, and the Sharpe ratio is NaN for a series with no
+        variance.
+
+    Raises:
+        ValueError: The series is empty, or the span isn't above zero.
+    """
+    if not returns or years <= 0:
+        raise ValueError("a backtest needs at least one return over a positive span")
+    equity, peak, drawdown = 1.0, 1.0, 0.0
+    for r in returns:
+        equity *= 1 + r
+        peak = max(peak, equity)
+        drawdown = min(drawdown, equity / peak - 1)
+    per_year = len(returns) / years
+    sd = statistics.pstdev(returns)
+    mean = statistics.fmean(returns)
+    return {
+        "total": equity - 1,
+        "a year": equity ** (1 / years) - 1,
+        "volatility": sd * math.sqrt(per_year),
+        "sharpe": mean / sd * math.sqrt(per_year) if sd else math.nan,
+        "max drawdown": drawdown,
+    }

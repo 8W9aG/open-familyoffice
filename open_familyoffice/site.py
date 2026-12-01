@@ -17,7 +17,7 @@ from typing import Any
 
 from labinacan.site import build
 
-from open_familyoffice import autoeval, site_graph
+from open_familyoffice import autoeval, site_graph, tearsheet_view
 from open_familyoffice import backtests as recorded
 from open_familyoffice.climb import Climb, Climbs
 from open_familyoffice.costs import VENUES
@@ -119,11 +119,12 @@ def _facts(
         found = s.evaluations(kind, unit.id) if s is not None else []
         record = found[-1] if found else None
         kept = recorded.load(unit, folder) if record is None else None
-        out[unit.id] = {"label": record.verdict if record else None,
+        badge = tearsheet_view.chosen(record, kept)
+        out[unit.id] = {"label": badge.verdict if badge else None,
                         "trials": record.trials if record else None,
                         "score": scores.get(unit.id)}  # fmt: skip
-        if kept is not None:
-            out[unit.id] |= {"label": kept.record["verdict"], "source": "backtest"}
+        if badge is not None and badge.source == tearsheet_view.REPO:
+            out[unit.id]["source"] = "backtest"
     return out
 
 
@@ -163,15 +164,19 @@ def _tearsheet(kind: str, unit: Any, store: Path | None, folder: Path) -> dict[s
     if kind not in ("strategies", "portfolios"):
         return {}
     kept = recorded.load(unit, folder) if kind == "strategies" else None
-    if store is None:
-        return {"record": None, "backtest": None, "paper": None, "read_at": None,
-                "recorded": kept, "failure": None}  # fmt: skip
-    s = Store(store)
-    records = s.evaluations(kind, unit.id)
-    record = records[-1] if records else None
-    return {"record": record, "backtest": backtest(record), "read_at": _read_at(store),
-            "paper": paper(s.ledger(kind, unit.id), VENUES[PAPER_VENUE]),
-            "recorded": kept, "failure": _failure(kind, unit, store, record)}  # fmt: skip
+    record, read_at, ran, traded, failure = None, None, None, None, None
+    if store is not None:
+        s = Store(store)
+        records = s.evaluations(kind, unit.id)
+        record = records[-1] if records else None
+        stamp = _read_at(store)
+        read_at = tearsheet_view.when(stamp) if stamp else None
+        ran = backtest(record)
+        traded = paper(s.ledger(kind, unit.id), VENUES[PAPER_VENUE])
+        failure = _failure(kind, unit, store, record)
+    parts = {"record": record, "backtest": ran, "paper": traded, "read_at": read_at,
+             "recorded": kept, "failure": failure}  # fmt: skip
+    return parts | tearsheet_view.view(record, kept, ran, traded)
 
 
 def _failure(kind: str, unit: Any, store: Path, record: Any) -> dict[str, Any] | None:

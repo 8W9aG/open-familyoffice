@@ -34,9 +34,8 @@ from open_familyoffice.metrics import (
 )
 
 MIN_RETURNS = 3  # the fewest returns a part needs for its numbers and charts
-# Shown from a record. The betas are #593's, part S3 of the pool score.
-RECORD_METRICS = ("dsr", "pbo", "excess after tax", "turnover", "costs", "beta, benchmark",
-                  "beta, market", "beta, market down", "beta, market up")  # fmt: skip
+SORTINO = "Sortino ratio, target 0"  # the label of a series' Sortino ratio
+CVAR = "CVaR, worst 5% of periods"  # the label of a series' conditional value at risk
 
 
 @dataclass(frozen=True)
@@ -91,9 +90,9 @@ def numbers(returns: Sequence[float]) -> list[tuple[str, str]]:
     rows = [
         ("Sharpe ratio, per period", _estimate(sr)),
         ("PSR, against 0", f"{psr(returns):.3f}"),
-        ("Sortino ratio, target 0", _estimate(sortino(returns))),
+        (SORTINO, _estimate(sortino(returns))),
         ("Maximum drawdown", f"{max_drawdown(returns):.1%}"),
-        ("CVaR, worst 5% of periods", f"{cvar(returns):.2%}"),
+        (CVAR, f"{cvar(returns):.2%}"),
     ]
     if sr.value > 0:
         skew, kurt = moments(returns)
@@ -218,6 +217,9 @@ def part(title: str, series: Sequence[tuple[str, float, float]],
 def backtest(record: Evaluation | None) -> Part | None:
     """The backtest part, from the unit's latest evaluation record.
 
+    The page shows the record's own metrics apart (:mod:`tearsheet_view`), so the part has
+    only the numbers of its returns.
+
     Args:
         record: The record, or None when the unit has none.
 
@@ -226,9 +228,7 @@ def backtest(record: Evaluation | None) -> Part | None:
     """
     if record is None:
         return None
-    extra = [(f"Record: {name}", _estimate(record.metrics[name]))
-             for name in RECORD_METRICS if name in record.metrics]  # fmt: skip
-    return part("The backtest, net of costs", record.series, extra)
+    return part("The backtest, net of costs", record.series)
 
 
 def paper_market(ledger: Sequence[dict[str, Any]]) -> tuple[Market, Policy] | None:

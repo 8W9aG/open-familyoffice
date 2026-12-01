@@ -15,7 +15,7 @@ from dataclasses import replace
 from typing import TYPE_CHECKING
 
 from open_familyoffice import cash
-from open_familyoffice.evaluation import Check, Estimate, Evaluation
+from open_familyoffice.evaluation import WARNING, Check, Estimate, Evaluation
 from open_familyoffice.metrics import min_track_record, moments, sharpe_ratio
 from open_familyoffice.units import Registry
 
@@ -55,22 +55,22 @@ def with_checks(e: Evaluation, run: Run, registry: Registry, tickers: Sequence[s
         Check("tax", not run.short, f"after tax under {settings.regime}, with open positions "
               "not sold at the end" if not run.short else
               "it holds short positions, which the tax rules here don't cover: before tax"),
-        Check("survivorship", not biased, "a warning that doesn't change the verdict (#231): "
+        Check("survivorship", not biased, f"{WARNING} (#231): "
               + (f"it reads {', '.join(biased)}, which drop delisted assets" if biased
                  else "its data keep delisted assets")),
-        Check("regulated venues", not loose, "a warning that doesn't change the verdict "
+        Check("regulated venues", not loose, f"{WARNING} "
               "(#231): " + (f"{', '.join(loose)} trade on unregulated venues" if loose
                             else "every ticker trades on a regulated venue")),
     )  # fmt: skip
     unadjusted = sorted(t for t in tickers if (c := registry.tickers[t].contract) is not None
                         and c.adjustment == "none")  # fmt: skip
     if unadjusted:  # each roll is a jump in the returns: a warning that doesn't change the verdict
-        checks += (Check("futures roll", False, "a warning that doesn't change the verdict "
+        checks += (Check("futures roll", False, f"{WARNING} "
                          f"(#464): {', '.join(unadjusted)} put one contract after another, "
                          "unadjusted, so each roll is a price jump in the returns that no one "
                          "could trade"),)  # fmt: skip
     if run.short:  # a default fee, not each stock's: a warning that doesn't change the verdict
-        checks += (Check("borrow fee", False, "a warning that doesn't change the verdict (#554): "
+        checks += (Check("borrow fee", False, f"{WARNING} (#554): "
                          f"shorts pay a default fee of {settings.venue.borrow_fee:.2%} a year, "
                          "not each stock's own rate"),)  # fmt: skip
     pace, warning = speed(run, settings.capital)
@@ -102,13 +102,13 @@ def speed(run: Run, capital: float) -> tuple[dict[str, Estimate], tuple[Check, .
     cost = run.costs / capital
     before = math.fsum(run.returns) + cost  # the total return before costs, as a sum
     if before <= 0:  # nothing before costs for the costs to take a share of
-        return {}, (Check("trading speed", False, "a warning that doesn't change the verdict "
+        return {}, (Check("trading speed", False, f"{WARNING} "
                           "(#391): its return before costs isn't positive, so its costs take "
                           "all of its Sharpe ratio"),)  # fmt: skip
     share = cost / before
     within = share <= SPEED_LIMIT
     limit = "within" if within else "over"
-    reason = (f"a warning that doesn't change the verdict (#391): its costs take {share:.0%} of "
+    reason = (f"{WARNING} (#391): its costs take {share:.0%} of "
               f"its Sharpe ratio before costs, {limit} Carver's limit of a third")  # fmt: skip
     return ({"costs' share of the sharpe ratio": Estimate(share)},
             (Check("trading speed", within, reason),))  # fmt: skip

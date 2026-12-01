@@ -20,6 +20,7 @@ from datetime import date, datetime, timedelta
 from itertools import pairwise
 from typing import TYPE_CHECKING, Any
 
+from open_familyoffice import evaluation
 from open_familyoffice.actions import consistent, suspect_splits
 from open_familyoffice.evaluation import Check
 from open_familyoffice.fetchers import BACKFILL
@@ -32,7 +33,7 @@ GAP = 3  # the longest run of missing expected days that passes: a holiday is on
 STALE = 5  # the shortest run of the same close that counts as stale
 JUMP = 8.0  # a return beyond this many trailing standard deviations is suspect
 WINDOW = 60  # the trailing returns that give the standard deviation
-WARNING = "a warning that doesn't change the verdict (#441)"
+WARNING = f"{evaluation.WARNING} (#441)"
 
 
 @dataclass(frozen=True)

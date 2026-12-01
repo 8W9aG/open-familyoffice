@@ -158,3 +158,4 @@ _.split_hourly_bars  # unused function (scripts/modal_app.py): the maintainer ru
 _.pull_filings  # unused function (scripts/modal_app.py): Modal runs it (#568)
 _.pull_spinco_prices  # unused function (scripts/modal_app.py): Modal runs it (#889)
 _.sec_text  # unused function (open_familyoffice/cli.py): click runs it (#568)
+_.differs  # unused property (open_familyoffice/tearsheet_view.py): templates/_tearsheet.html reads it (#960)

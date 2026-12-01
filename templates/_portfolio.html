@@ -1,11 +1,14 @@
 {% extends "base.html" %}
 {% from "_units.html" import trail, fact, head, unit_link, unit_links %}
+{% from "_tearsheet.html" import pill, verdict_badge, stat_tiles, evidence with context %}
 {% block title %}{{ unit.name }} · {{ title }} · {{ site_title }}{% endblock %}
-{% from "_tearsheet.html" import tearsheet %}
 {% block content %}
 {{ trail(root, kind, title, unit.id) }}
 <h1 class="text-2xl font-semibold">{{ unit.name }}</h1>
-<p class="mt-2 text-sm text-slate-600 dark:text-slate-400">{{ unit.description }}</p>
+<p class="mt-2 flex flex-wrap gap-2">{{ pill(unit.status | capitalize) }}</p>
+{{ verdict_badge() }}
+{{ stat_tiles() }}
+<p class="mt-6 max-w-prose text-sm text-slate-600 dark:text-slate-400">{{ unit.description }}</p>
 <div class="mt-6 overflow-x-auto rounded-lg border border-slate-200 dark:border-slate-800">
   <table class="w-full text-left text-sm">
     {{ head(["Strategy", "Weight", "Horizon", "Status"]) }}
@@ -23,10 +26,9 @@
   </table>
 </div>
 <dl class="mt-6 divide-y divide-slate-200 dark:divide-slate-800">
-  {% call fact("Status") %}{{ unit.status }}{% endcall %}
   {% call fact("Tickers") %}{{ unit_links(root, "tickers", unit.tickers) }}{% endcall %}
 </dl>
-{{ tearsheet(record, backtest, paper, read_at) }}
+{{ evidence() }}
 <h2 class="mt-8 text-lg font-semibold">The climb</h2>
 {% if climb %}
 <p class="mt-2 text-sm text-slate-600 dark:text-slate-400">The pool score over every strategy, whatever its verdict, on {{ climb.at[:10] }}, at a risk target of {{ climb.risk }} and a cap on capital use of {{ climb.cap }} (<code>docs/soundness.md</code> §6). A strategy joins only when the 5% quantile of its score is above 0. Each row is a trial of the pool, the strategies passed over included.</p>

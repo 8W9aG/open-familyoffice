@@ -1,18 +1,22 @@
 {% extends "base.html" %}
-{% from "_units.html" import trail, fact, unit_link, unit_links %}
+{% from "_units.html" import trail, unit_link, unit_links %}
+{% from "_tearsheet.html" import pill, verdict_badge, stat_tiles, evidence with context %}
 {% block title %}{{ unit.name }} · {{ title }} · {{ site_title }}{% endblock %}
-{% from "_tearsheet.html" import tearsheet %}
 {% block content %}
 {{ trail(root, kind, title, unit.id) }}
 <h1 class="text-2xl font-semibold">{{ unit.name }}</h1>
-<p class="mt-2 text-sm text-slate-600 dark:text-slate-400">{{ unit.description }}</p>
-<dl class="mt-6 divide-y divide-slate-200 dark:divide-slate-800">
-  {% call fact("Horizon") %}{{ unit.horizon }}{% endcall %}
-  {% call fact("Status") %}{{ unit.status }}{% endcall %}
-  {% call fact("Tickers") %}{{ unit_links(root, "tickers", unit.tickers) }}{% endcall %}
-  {% call fact("Other series") %}{% for d in unit.datasets %}{{ unit_link(root, "datasets", d.dataset) }} as <span class="font-mono">{{ d.symbol }}</span>{% if not loop.last %}, {% endif %}{% else %}<span class="text-slate-500">—</span>{% endfor %}{% endcall %}
-  {% if unit.parameters %}{% call fact("Parameters") %}{% for name, value in unit.parameters.items() %}<span class="font-mono">{{ name }} = {{ value }}</span>{% if not loop.last %}, {% endif %}{% endfor %}{% endcall %}{% endif %}
-  {% call fact("Portfolios that hold it") %}{{ unit_links(root, "portfolios", unit.portfolios) }}{% endcall %}
-</dl>
-{{ tearsheet(record, backtest, paper, read_at, recorded, failure) }}
+<p class="mt-2 flex flex-wrap gap-2">{{ pill(unit.status | capitalize) }} {{ pill(unit.horizon | capitalize) }}</p>
+{{ verdict_badge() }}
+{{ stat_tiles() }}
+<p class="mt-6 max-w-prose text-sm text-slate-600 dark:text-slate-400">{{ unit.description }}</p>
+{{ evidence() }}
+<section class="mt-10">
+  <h2 class="text-lg font-semibold">About it</h2>
+  <dl class="mt-3 grid gap-x-8 text-sm sm:grid-cols-2">
+    <div class="border-b border-slate-200 py-2 dark:border-slate-800"><dt class="text-slate-600 dark:text-slate-400">Tickers</dt><dd class="mt-0.5">{{ unit_links(root, "tickers", unit.tickers) }}</dd></div>
+    <div class="border-b border-slate-200 py-2 dark:border-slate-800"><dt class="text-slate-600 dark:text-slate-400">Other series</dt><dd class="mt-0.5">{% for d in unit.datasets %}{{ unit_link(root, "datasets", d.dataset) }} as <span class="font-mono">{{ d.symbol }}</span>{% if not loop.last %}, {% endif %}{% else %}<span class="text-slate-500">—</span>{% endfor %}</dd></div>
+    {% if unit.parameters %}<div class="border-b border-slate-200 py-2 dark:border-slate-800"><dt class="text-slate-600 dark:text-slate-400">Parameters</dt><dd class="mt-0.5">{% for name, value in unit.parameters.items() %}<span class="font-mono">{{ name }} = {{ value }}</span>{% if not loop.last %}, {% endif %}{% endfor %}</dd></div>{% endif %}
+    <div class="border-b border-slate-200 py-2 dark:border-slate-800"><dt class="text-slate-600 dark:text-slate-400">Portfolios that hold it</dt><dd class="mt-0.5">{{ unit_links(root, "portfolios", unit.portfolios) }}</dd></div>
+  </dl>
+</section>
 {% endblock %}

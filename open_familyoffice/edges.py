@@ -11,7 +11,7 @@ from __future__ import annotations
 from collections.abc import Callable
 from datetime import datetime
 
-from open_familyoffice.evaluation import Check
+from open_familyoffice.evaluation import WARNING, Check
 from open_familyoffice.graph import Edge
 from open_familyoffice.reliance import Reliance
 
@@ -58,4 +58,4 @@ def check(relied: tuple[Reliance, ...], read: Reader | None, at: datetime) -> tu
     states = [_state(r, read, at) for r in relied]
     reason = "; ".join(words for _, words in states)
     return (Check("edges", all(ok for ok, _ in states),
-                  f"a warning that doesn't change the verdict (#430): {reason}"),)  # fmt: skip
+                  f"{WARNING} (#430): {reason}"),)  # fmt: skip
