@@ -41,3 +41,39 @@ Those who lose to the rule are gold holders who ride out multi-quarter real-rate
 Expected: much lower turnover and trading costs than `gold-real-yield` (costs well below Carver's one-third limit of gross Sharpe), a net Sharpe ratio above `GLD` buy-and-hold (+0.59), a smaller maximum drawdown than `GLD` (−45.6%), and mean gross exposure near 50% to 60%.
 
 Refuted if the strategy's mean excess return over `GLD` after costs and tax is at or below zero, if its net Sharpe ratio fails to beat `GLD` buy-and-hold, if its deflated Sharpe ratio fails the harness's 0.95 level, or if a 12-month real-yield change lags gold's turning points (for example, staying out of gold during 2023–2024 when gold rallied despite higher real yields).
+
+## The result
+
+The test: `scripts/backtest.py gold-real-yield-12m`, on Yahoo Finance daily `GLD` bars and real-time ALFRED vintages of FRED `DFII10` from 2004-11-19 to 2026-12-01 (5,542 periods), rebalancing weekly. Idle cash earns FRED's three-month bill rate (`DTB3`), and UK tax applies. This strategy hashes to the exact same `spec.family` (`57711061...`) as `gold-real-yield` (#1065), making it trial 2 in the family (though the isolated local scratch store counts only 1 trial).
+
+**Verdict label: rejected.** The deflated Sharpe ratio is 0.942 against the level 0.95 (even before deflating for 2 family trials). StepM does not reject zero alpha at a 10% family-wise error rate. The mean excess return over `GLD` after costs and tax is −0.000279 a period.
+
+| Metric | Strategy, net | Buy and hold (`GLD`) | `gold-real-yield` (20-bar) |
+| --- | --- | --- | --- |
+| Total | +123.4% | +644.9% | +322.1% |
+| A year | +3.7% | +9.5% | +6.8% |
+| Volatility | 13.5% | 18.3% | 12.7% |
+| Sharpe ratio | +0.34 | +0.59 | +0.58 |
+| Max drawdown | −43.9% | −45.6% | −39.2% |
+
+Mean gross exposure was 48.6%, and turnover dropped nearly fourfold from 4.5% to 1.2% a rebalance. Costs summed to 26.1% of capital (down from 102.6%) and took 21% of the gross Sharpe ratio, passing Carver's one-third limit.
+
+**The signal before costs.** Comparing weekly gross `GLD` returns when 12-month `DFII10` was falling versus rising explains why cutting costs did not save the rule:
+
+| Regime | Weeks | Mean gross (bps/wk) | SD (bps/wk) | t-stat | Hit rate |
+| --- | --- | --- | --- | --- | --- |
+| Full sample: falling 12m real yield | 583 | +13.58 | 262.87 | +1.25 | 54.03% |
+| Full sample: rising 12m real yield | 567 | +27.93 | 236.43 | +2.81 | 55.03% |
+| 2022–2026: falling 12m real yield | 65 | +5.24 | 371.72 | +0.11 | 52.31% |
+| 2022–2026: rising 12m real yield | 191 | +38.74 | 226.33 | +2.37 | 56.54% |
+
+**The thesis did not hold.** Widening `lookback` from 20 to 252 daily bars solved `gold-real-yield`'s cost drag (21% vs 39% of gross Sharpe), but made every return metric worse (+3.7%/yr vs +6.8%/yr; Sharpe +0.34 vs +0.58). Across the full 22-year sample, `GLD` earned more than twice as much per week (+27.93 vs +13.58 bps/wk) with lower volatility when trailing 12-month real yields were *higher* than a year earlier, and that gap widened in 2022–2026 (+38.74 vs +5.24 bps/wk) as gold rallied alongside rising real yields. Barsky et al.'s (2021) contemporaneous inverse relation does not translate into a forward timing edge from lagged real-yield changes.
+
+## What it did without
+
+- **Family-wide DSR in the local run.** `scripts/backtest.py` ran in a fresh scratch store, so its recorded DSR (0.942) counted 1 trial rather than 2 across the `gold-real-yield` family. Deflating across both trials would lower DSR further.
+- **Gold spot and survey inflation.** Like `gold-real-yield`, this uses `GLD` (0.40%/yr fee, starting November 2004) and `DFII10` rather than spot gold and survey-based real yields.
+
+## Literature issues opened
+
+- None: Barsky, Epstein, Lafont-Mueller & Yoo (2021) is already covered by open issue #1066.
