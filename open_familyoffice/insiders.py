@@ -25,12 +25,15 @@ from __future__ import annotations
 
 import csv
 import io
+import json
 import urllib.error
 import zipfile
 from collections.abc import Callable, Iterator
 from datetime import UTC, datetime, timedelta
+from typing import Any
+from xml.etree import ElementTree
 
-from open_familyoffice import web
+from open_familyoffice import spinoffs, web
 from open_familyoffice.store import KNOWN, Bar
 
 URL = ("https://www.sec.gov/files/structureddata/data/insider-transactions-data-sets/"
@@ -47,13 +50,15 @@ PLANNED = "planned"
 FIELDS = (BUYS, SELLS, BUY_VALUE, SELL_VALUE, FILINGS, AMENDMENTS, OFFICER, DIRECTOR,
           TEN_PERCENT, PLANNED)  # fmt: skip
 ROLES = {"Officer": OFFICER, "Director": DIRECTOR, "TenPercentOwner": TEN_PERCENT}
+XML_ROLES = {"isOfficer": OFFICER, "isDirector": DIRECTOR, "isTenPercentOwner": TEN_PERCENT}
 TRADES = {"P": (BUYS, BUY_VALUE), "S": (SELLS, SELL_VALUE)}
 
 Get = Callable[[str], bytes]  # reads one URL of the SEC's, with its contact
 Quarter = tuple[int, int]
 Days = dict[int, dict[str, dict[str, float]]]  # issuer CIK -> filing date -> fields
 
-_read: dict[Quarter, Days] = {}  # the quarters read in this process, for every issuer
+# Each quarter read in this process: None marks a 404 (not published yet, #907).
+_read: dict[Quarter, Days | None] = {}
 
 
 def _rows(archive: zipfile.ZipFile, name: str) -> Iterator[dict[str, str]]:
@@ -160,12 +165,167 @@ def quarter(get: Get, which: Quarter) -> Days:
         except urllib.error.HTTPError as error:
             if error.code != 404:
                 raise
-            _read[which] = {}
-    return _read[which]
+            _read[which] = None
+    return _read[which] or {}
+
+
+def _flag(node: ElementTree.Element, path: str) -> bool:
+    """Whether a Form 4 XML boolean element is true or 1.
+
+    Args:
+        node: The parent XML element.
+        path: The child element path.
+
+    Returns:
+        True when the element text is ``1`` or ``true`` (case-insensitive).
+    """
+    return (node.findtext(path) or "").strip().lower() in ("1", "true")
+
+
+def parse_xml(data: bytes) -> tuple[int, dict[str, float]] | None:
+    """Parse one Form 4 or 4/A XML filing into its issuer CIK and fields (#907).
+
+    Matches the fields and rules of :func:`days` for the SEC's quarterly tables.
+
+    Args:
+        data: The raw XML bytes of the filing.
+
+    Returns:
+        ``(issuer_cik, fields)``, or None when the XML isn't a Form 4 or 4/A or lacks a CIK.
+    """
+    try:
+        root = ElementTree.fromstring(data)  # noqa: S314 (its size is capped by web.read)
+    except ElementTree.ParseError:
+        return None
+    doc_type = (root.findtext("./documentType") or "").strip()
+    cik_text = (root.findtext("./issuer/issuerCik") or "").strip()  # pragma: no mutate, equivalent
+    if doc_type not in FORMS or not cik_text.isdigit():
+        return None
+    fields = dict.fromkeys(FIELDS, 0.0) | {
+        FILINGS: 1.0,
+        AMENDMENTS: float(doc_type == "4/A"),
+        PLANNED: float(_flag(root, "./aff10b5One")),
+    }
+    # A role counts once per filing across all reporting owners, matching days().
+    for owner in root.findall("./reportingOwner/reportingOwnerRelationship"):
+        for tag, role in XML_ROLES.items():
+            if _flag(owner, f"./{tag}"):
+                fields[role] = 1.0
+    for tx in root.findall("./nonDerivativeTable/nonDerivativeTransaction"):
+        code = (tx.findtext("./transactionCoding/transactionCode") or "").strip()
+        if code in TRADES:
+            count, worth = TRADES[code]
+            shares = _number(tx.findtext("./transactionAmounts/transactionShares/value") or "")
+            price = _number(
+                tx.findtext("./transactionAmounts/transactionPricePerShare/value") or ""
+            )
+            fields[count] += shares
+            fields[worth] += shares * price
+    return int(cik_text), fields
+
+
+def _pages(cik: int, earliest: str, get: Get) -> list[dict[str, Any]]:
+    """The EDGAR submission pages for ``cik`` that may hold filings on or after ``earliest``.
+
+    Args:
+        cik: The issuer's CIK.
+        earliest: The earliest filing date needed (YYYY-MM-DD).
+        get: Reads one URL of the SEC's.
+
+    Returns:
+        The ``recent`` block followed by any archive pages ending on or after ``earliest``.
+    """
+    try:
+        payload = json.loads(get(spinoffs.SUBMISSIONS_URL.format(name=f"CIK{cik:010d}.json")))
+    except urllib.error.HTTPError as error:
+        if error.code != 404:
+            raise
+        return []
+    filings = payload["filings"]
+    pages = [filings["recent"]]
+    for extra in filings.get("files", []):
+        if extra["filingTo"] >= earliest:
+            pages.append(json.loads(get(spinoffs.SUBMISSIONS_URL.format(name=extra["name"]))))
+    return pages
+
+
+def _quarter_of(filed: str) -> Quarter:
+    """The ``(year, quarter)`` of an ISO filing date string (YYYY-MM-DD).
+
+    Args:
+        filed: The filing date.
+
+    Returns:
+        ``(year, quarter)``.
+    """
+    return (int(filed[:4]), (int(filed[5:7]) - 1) // 3 + 1)
+
+
+def _accepted_at(filed: str, accepted: str) -> float:
+    """When a Form 4 filing became public, in UTC seconds since 1970.
+
+    Args:
+        filed: The filing date (YYYY-MM-DD).
+        accepted: The EDGAR acceptance timestamp, or empty to fall back to next-day midnight.
+
+    Returns:
+        The POSIX timestamp.
+    """
+    if accepted:
+        return datetime.fromisoformat(accepted).timestamp()
+    return (datetime.fromisoformat(filed).replace(tzinfo=UTC) + timedelta(days=1)).timestamp()
+
+
+def from_filings(cik: int, missing: set[Quarter], get: Get, since: str | None = None) -> list[Bar]:
+    """Build daily insider-trade bars from EDGAR Form 4 XML filings for unpublished quarters (#907).
+
+    Each bar sits at 00:00 UTC on the filing date. :data:`KNOWN` is the latest acceptance
+    time of that day's Form 4 filings.
+
+    Args:
+        cik: The issuer's CIK.
+        missing: The quarters with no published quarterly zip yet.
+        get: Reads one URL of the SEC's, paced under its limit.
+        since: Optional YYYY-MM-DD cutoff to skip filings older than the overlap window.
+
+    Returns:
+        The bars, in time order.
+    """
+    first_q = min(missing)
+    earliest = f"{first_q[0]:04d}-{(first_q[1] - 1) * 3 + 1:02d}-01"
+    cutoff = max(earliest, since) if since else earliest
+    by_day: dict[str, dict[str, float]] = {}
+    known_at: dict[str, float] = {}
+    # Read each matching Form 4 XML; skip filings where cik is a reporting owner, not the issuer.
+    for page in _pages(cik, cutoff, get):
+        for form, filed, accepted, accession, doc in zip(
+            page["form"], page["filingDate"], page["acceptanceDateTime"],
+            page["accessionNumber"], page["primaryDocument"], strict=True,
+        ):  # fmt: skip
+            if form not in FORMS or filed < cutoff or _quarter_of(filed) not in missing or not doc:
+                continue
+            url = spinoffs.FILING_URL.format(
+                cik=cik, folder=accession.replace("-", ""), name=doc.rsplit("/", 1)[-1]
+            )
+            parsed = parse_xml(get(url))
+            if parsed is None or parsed[0] != cik:
+                continue
+            day = by_day.setdefault(filed, dict.fromkeys(FIELDS, 0.0))
+            for name, amount in parsed[1].items():
+                day[name] += amount
+            at = _accepted_at(filed, accepted)
+            known_at[filed] = max(known_at.get(filed, at), at)
+    return [
+        Bar(datetime.fromisoformat(f).replace(tzinfo=UTC).isoformat(), ds | {KNOWN: known_at[f]})
+        for f, ds in sorted(by_day.items())
+    ]
 
 
 def fetch(symbol: str, horizon: str, last: str | None, get: Get) -> list[Bar]:
     """Pull one issuer's insider trades, a bar for each day with a Form 4.
+
+    Reads the SEC's quarterly zips where published, and falls back to individual EDGAR
+    Form 4 XML filings for unpublished quarters (#907).
 
     Args:
         symbol: The issuer's central index key (CIK), such as "320193".
@@ -182,15 +342,25 @@ def fetch(symbol: str, horizon: str, last: str | None, get: Get) -> list[Bar]:
     del horizon  # a filing has no horizon
     if not symbol.isdigit():
         raise ValueError(f"{symbol!r} is not a CIK, such as 320193")
-    start = FIRST
+    cik = int(symbol)
+    start, since_day = FIRST, None
     if last:
         since = datetime.fromisoformat(last) - OVERLAP
+        since_day = since.date().isoformat()
         start = max(FIRST, (since.year, (since.month - 1) // 3 + 1))
     now = datetime.now(UTC)
-    bars = []
+    bars: list[Bar] = []
+    missing: set[Quarter] = set()
+    # Read published quarters from the zip; defer 404 quarters to live Form 4 XML filings.
     for which in quarters(start, (now.year, (now.month - 1) // 3 + 1)):
-        for filed, fields in quarter(get, which).get(int(symbol), {}).items():
+        data = quarter(get, which)
+        if _read[which] is None:
+            missing.add(which)
+            continue
+        for filed, fields in data.get(cik, {}).items():
             day = datetime.fromisoformat(filed).replace(tzinfo=UTC)
             known = (day + timedelta(days=1)).timestamp()
             bars.append(Bar(day.isoformat(), fields | {KNOWN: known}))
+    if missing:
+        bars.extend(from_filings(cik, missing, get, since=since_day))
     return sorted(bars, key=lambda bar: bar.time)
