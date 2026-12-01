@@ -208,7 +208,7 @@ def test_a_record_s_series_and_the_part_it_draws():
     assert backtests.Recorded({}, True).series == []  # a record from before #878
     part = tearsheet.recorded(kept)
     assert part is not None and (part.start, part.end) == (rows[0][0], rows[-1][0])
-    assert "The backtest in the repo, net of costs" in str(part.equity)  # the chart's title
+    assert "<title>The backtest in the repo, net of costs. It ends" in str(part.equity)
     assert tearsheet.recorded(None) is None
     assert tearsheet.recorded(backtests.Recorded({backtests.SERIES: rows[:2]}, True)) is None
 
@@ -236,3 +236,19 @@ def test_a_portfolio_page_draws_its_charts_from_the_recorded_series(root, tmp_pa
         page = (tmp_path / "dist" / "portfolios" / "mix.html").read_text()
         assert "The backtest in the repo, net of costs" in page
         assert "No backtest with its returns yet." not in page
+
+
+def test_the_recorded_series_and_the_paper_record_both_reach_the_page(root, tmp_path):  # noqa: F811
+    from datetime import timedelta
+
+    from tests.test_tearsheet import T0
+
+    _portfolio_record(root, tmp_path)
+    registry = units.load(root)
+    store = Store(tmp_path / "store")
+    for i, price in enumerate([100.0, 101.0, 99.0, 102.0, 103.0, 101.0]):
+        store.act("portfolios", "mix", T0 + timedelta(days=i), {"AAA": 1.0}, {"AAA": price})
+    shown = site._tearsheet("portfolios", registry.portfolios["mix"], tmp_path / "store",
+                            tmp_path / "backtests", registry)  # fmt: skip
+    assert shown["backtest"] is not None and shown["backtest_heat"]  # from the repo's series
+    assert shown["paper"] is not None and shown["paper_heat"]  # from the store's ledger
