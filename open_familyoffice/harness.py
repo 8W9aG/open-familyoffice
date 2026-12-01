@@ -255,7 +255,9 @@ def simulate(m: Market, policy: Policy, model: CostModel, capital: float,  # lon
             trades.append(Trade(ticker, start.date(), math.copysign(quantity, change),
                                 price, fill))  # fmt: skip
         short = short or any(w < 0 for w in target.values())
-        cost += futures.roll_cost(model, units, m, start, end)  # each roll is two fills (#391)
+        # Size rolls from current capital and target weights so roll costs track equity (#652).
+        rolled = {t: abs(w) * capital / m.closes[t][start] for t, w in target.items()}
+        cost += futures.roll_cost(model, rolled, m, start, end)  # each roll is two fills (#391)
         turnovers.append(sum(abs(target.get(t, 0.0) - weights.get(t, 0.0))
                              for t in set(weights) | set(target)))  # fmt: skip
         bar_divs = ex_divs.get(end, {})
