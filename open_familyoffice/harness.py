@@ -179,7 +179,8 @@ def simulate(m: Market, policy: Policy, model: CostModel, capital: float,  # lon
     # Index dividends once by enclosing bar instead of scanning every bar (#998).
     ex_divs = paydates.by_bar(m.dividends, m.times)
     reinvest_divs = paydates.by_bar(paydates.on_ex_date(m.dividends, m.pay_lags), m.times)
-    retry: dict[str, float] = {}  # the targets of the fills that the volume cap cut (#1069)
+    # The targets of the fills that the volume cap cut (#1069).
+    retry: dict[str, float] = {}  # pragma: no mutate, equivalent: the first bar always acts
     for start, end in pairwise(m.times):
         acts = horizon is None or due(last, horizon, start)  # else the weights drift
         target, last = (policy(start, dict(weights)), start) if acts else (weights | retry, last)

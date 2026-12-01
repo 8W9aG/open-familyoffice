@@ -121,20 +121,21 @@ def test_a_period_that_leaves_exactly_no_capital_ruins_the_run():
 
 def test_a_loss_over_all_the_capital_stops_at_minus_100_percent():
     m = _market({"A": [100.0, 250.0, 250.0, 250.0]})
-    m = replace(m, cash={t: 0.001 for t in m.times[1:]})
+    m = replace(m, cash={m.times[1]: 0.001, m.times[2]: 0.002})
     run = simulate(m, lambda _n, _w: {"A": -1.0}, replace(FLAT, borrow_fee=0.01), 1000.0)
     assert run.returns == (-1.0, 0.0, 0.0)
     assert run.ruined == m.times[1].isoformat()
-    assert run.bills == (0.001,) * 3  # each period after the ruin still has its bill rate
+    assert run.bills == (0.001, 0.002, 0.0)  # each period after the ruin keeps its bill rate
     assert run.costs == 10.0  # the one fill, at the flat 10
     assert run.turnover == pytest.approx(1 / 3)
     assert run.financing > 0  # the short's borrow fee in the period of the ruin
 
 
-def test_a_run_that_keeps_capital_is_not_ruined():
-    m = _market({"A": [100.0, 150.0, 150.0]})
+@pytest.mark.parametrize(("rise", "lost"), [(150.0, 0.5), (199.95, 0.9995)])
+def test_a_run_that_keeps_any_capital_is_not_ruined(rise, lost):
+    m = _market({"A": [100.0, rise, rise]})
     run = simulate(m, lambda _n, _w: {"A": -1.0}, FREE, 1000.0)
-    assert run.ruined is None and run.returns[0] == pytest.approx(-0.5)
+    assert run.ruined is None and run.returns[0] == pytest.approx(-lost)
 
 
 def test_a_ruined_run_gets_a_failed_ruin_check_and_another_run_gets_none():
@@ -184,6 +185,9 @@ def test_a_future_is_capped_in_contracts_not_points():
     assert fills.capped(m, "HG", t, 50_000.0) == (50_000.0, pytest.approx(0.02))
     # 20 contracts: capped at 10% of 100, which is 10 contracts.
     assert fills.capped(m, "HG", t, 500_000.0) == (pytest.approx(250_000.0), pytest.approx(0.2))
+    # A volume under 1 still caps: half a share traded, so a twentieth of a share fills.
+    thin = _market({"A": [100.0, 100.0]}, {"A": [0.5, 0.5]})
+    assert fills.capped(thin, "A", t, 10.0) == (pytest.approx(0.05), pytest.approx(20.0))
     assert futures.contracts(m, "HG", 25_000.0) == 1.0 and futures.contracts(m, "X", 3.0) == 3.0
 
 
