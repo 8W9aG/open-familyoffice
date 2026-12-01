@@ -313,10 +313,15 @@ def spinco_prices(root: Path) -> None:
 
     from open_familyoffice import fetchers, spincos, spinoffs
     from open_familyoffice.store import Store
+    from open_familyoffice.units import Source
 
+    store, now = Store(root), datetime.now(UTC)
+    events = Source("sec-edgar", spinoffs.SYMBOL)
+    if not store.bars(events):
+        new, _ = store.record(events, fetchers.sec_edgar(spinoffs.SYMBOL, "daily", None), now)
+        click.echo(f"spin-offs: {new} new filings")
     get = spinoffs.paced(fetchers._sec)
-    outcomes = spincos.pull(Store(root), get, lambda t: fetchers.yahoo(t, "daily", None),
-                            datetime.now(UTC))  # fmt: skip
+    outcomes = spincos.pull(store, get, lambda t: fetchers.yahoo(t, "daily", None), now)
     for outcome, count in sorted(outcomes.items()):
         click.echo(f"{outcome}: {count}")
 

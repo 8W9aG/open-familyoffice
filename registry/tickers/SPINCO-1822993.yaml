@@ -1,0 +1,8 @@
+name: "Jackson Financial Inc. (JXN, spin-off 2021-09-17)"
+market: equities
+venue: "NYSE"
+regulated: true
+currency: USD
+sources:
+  - dataset: spinco-prices
+    symbol: "1822993"

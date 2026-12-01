@@ -23,15 +23,17 @@ from __future__ import annotations
 import importlib
 import math
 from collections.abc import Callable
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import datetime
 from typing import Any, cast
 
+from open_familyoffice import spinoffs
 from open_familyoffice.cash import RISK_FREE
 from open_familyoffice.interpreter import interpret
 from open_familyoffice.paydates import DATASET as PAY_DATASET
 from open_familyoffice.schedule import DAILY, bar_horizon
 from open_familyoffice.spec import filed_fields, indexes
+from open_familyoffice.spincos import DATASET as SPINCOS
 from open_familyoffice.store import Bar, Store
 from open_familyoffice.units import Registry, Source, Strategy
 
@@ -50,6 +52,9 @@ class Data:
 
     registry: Registry
     series: dict[Source, list[Bar]]
+    _spinoffs: dict[int, list[tuple[str, float]]] = field(
+        default_factory=dict, init=False, repr=False, compare=False
+    )
 
     def ticker(self, ticker: str) -> list[Bar]:
         """The bars of a ticker's first source.
@@ -87,6 +92,45 @@ class Data:
         """
         symbol = _own(self.registry, ticker, INDEX)  # None reads no series
         return self.series.get(Source(INDEX, f"{index}.{symbol}"), [])
+
+    def since(self, ticker: str, event: str) -> list[Bar]:
+        """Calendar days from a ticker's spin-off event date to each of its price bars (#829).
+
+        Uses only ``sec-edgar/spin-offs`` filings accepted by each bar's time, so later
+        amendments never leak back.
+
+        Args:
+            ticker: The ticker's id.
+            event: The event, one of ``spec.EVENTS``.
+
+        Returns:
+            The bars, each with ``days``, in time order, or none when the ticker is not a
+            spinco or has no filed event date yet.
+        """
+        del event  # only "distribution" is in spec.EVENTS
+        cik = _own(self.registry, ticker, SPINCOS)
+        if cik is None:
+            return []
+        if not self._spinoffs:
+            for e in self.series.get(Source("sec-edgar", spinoffs.SYMBOL), []):
+                if spinoffs.SPINCO in e.values and spinoffs.DISTRIBUTION in e.values:
+                    self._spinoffs.setdefault(int(e.values[spinoffs.SPINCO]), []).append(
+                        (e.time, e.values[spinoffs.DISTRIBUTION])
+                    )
+        filings = self._spinoffs.get(int(cik))
+        if not filings:
+            return []
+        bars, pos, dist = [], 0, None
+        for bar in self.ticker(ticker):
+            if "Close" not in bar.values:
+                continue
+            while pos < len(filings) and filings[pos][0] <= bar.time:
+                dist = filings[pos][1]
+                pos += 1
+            if dist is not None:
+                days = (datetime.fromisoformat(bar.time).timestamp() - dist) / 86_400.0
+                bars.append(Bar(bar.time, {"days": days}))
+        return bars
 
 
 def _own(registry: Registry, ticker: str, dataset: str) -> str | None:

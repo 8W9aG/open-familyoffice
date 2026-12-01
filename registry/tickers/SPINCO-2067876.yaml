@@ -1,0 +1,8 @@
+name: "Versant Media Group, Inc. (VSNT, spin-off 2026-01-02)"
+market: equities
+venue: "Nasdaq"
+regulated: true
+currency: USD
+sources:
+  - dataset: spinco-prices
+    symbol: "2067876"

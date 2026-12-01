@@ -1,0 +1,8 @@
+name: "PHINIA INC. (PHIN, spin-off 2023-07-03)"
+market: equities
+venue: "NYSE"
+regulated: true
+currency: USD
+sources:
+  - dataset: spinco-prices
+    symbol: "1968915"

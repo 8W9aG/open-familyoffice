@@ -1,0 +1,8 @@
+name: "Varex Imaging Corp (VREX, spin-off 2017-01-28)"
+market: equities
+venue: "Nasdaq"
+regulated: true
+currency: USD
+sources:
+  - dataset: spinco-prices
+    symbol: "1681622"

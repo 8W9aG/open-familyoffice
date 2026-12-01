@@ -1,0 +1,8 @@
+name: "Otis Worldwide Corp (OTIS, spin-off 2020-04-03)"
+market: equities
+venue: "NYSE"
+regulated: true
+currency: USD
+sources:
+  - dataset: spinco-prices
+    symbol: "1781335"

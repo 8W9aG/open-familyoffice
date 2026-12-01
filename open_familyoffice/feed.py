@@ -175,3 +175,14 @@ class Readings(Protocol):
         Returns:
             The bars, in time order, or none.
         """
+
+    def since(self, ticker: str, event: str) -> list[Any]:
+        """Calendar days from a ticker's spin-off event date to each of its price bars (#829).
+
+        Args:
+            ticker: The ticker's id.
+            event: The event, one of ``spec.EVENTS``.
+
+        Returns:
+            The bars, each with ``days``, in time order, or none.
+        """

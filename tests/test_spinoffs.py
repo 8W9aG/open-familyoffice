@@ -185,7 +185,7 @@ def test_the_bars_are_each_spin_off_filing_with_what_it_stated_then():
 
 
 def test_a_later_pull_keeps_only_its_filings_but_still_counts_the_first():
-    bars = spinoffs.bars(FakeSec(), date(2025, 1, 1), date(2025, 1, 31))
+    bars = spinoffs.bars(FakeSec(), date(2025, 1, 27), date(2025, 1, 31))
     assert [b.time for b in bars] == ["2025-01-27T21:02:52+00:00"]
     assert bars[0].values[AMENDMENT] == 1
 
@@ -248,6 +248,30 @@ def test_the_paced_reader_asks_the_sec_with_the_contact(monkeypatch):
     fetchers.sec_edgar("spin-offs", "daily", None)
     assert seen["b"] == b"x"
     assert asked[0].get_header("User-agent") == "A client contact@example.org"
+
+
+def test_filings_and_bars_skip_missing_timestamps_and_unreachable_ciks():
+    import urllib.error
+
+    page = _page(("10-12B", "", "0000000001-94-000001"),
+                 ("10-12B", "2024-11-23T02:25:04.000Z", "0001193125-24-264578"))  # fmt: skip
+    assert len(spinoffs.filings([page])) == 1
+    sec = FakeSec()
+
+    def flaky(url):
+        if "CIK0000000077" in url:
+            raise urllib.error.HTTPError(url, 404, "Not Found", {}, None)
+        return sec(url)
+
+    bars = spinoffs.bars(flaky, date(2024, 11, 1), date(2024, 12, 31))
+    assert len(bars) == 2 and all(b.values[SPINCO] == 2023554 for b in bars)
+
+    # A second Form 10 without /A is still marked as an amendment.
+    two = _page(("10-12B", "2024-11-23T02:25:04.000Z", "0001193125-24-264578"),
+                ("10-12B", "2025-01-27T21:02:52.000Z", "0001193125-25-013282"))  # fmt: skip
+    sec.files["/CIK0002023554.json"] = json.dumps({"filings": {"recent": two}})
+    marked = spinoffs.bars(sec, date(2024, 11, 1), date(2025, 1, 31))
+    assert REGISTRATION in marked[0].values and AMENDMENT in marked[1].values
 
 
 def test_a_filer_whose_first_filing_in_edgar_is_an_amendment_has_no_registration():

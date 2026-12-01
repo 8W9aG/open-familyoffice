@@ -41,6 +41,7 @@ image = (
     .pip_install_from_requirements(str(REQUIREMENTS), extra_options="--require-hashes")
     .add_local_python_source("open_familyoffice")
     .add_local_dir(str(ROOT / "registry"), remote_path="/root/registry")
+    .add_local_file(str(ROOT / "pyproject.toml"), remote_path="/root/pyproject.toml")
 )
 
 
@@ -175,7 +176,12 @@ def pull_congress_trades(since: int) -> None:
     volume.commit()
 
 
-@app.function(image=image, volumes={DATA: volume}, timeout=6 * 60 * 60)
+@app.function(
+    image=image,
+    volumes={DATA: volume},
+    secrets=[modal.Secret.from_name("open-familyoffice")],
+    timeout=6 * 60 * 60,
+)
 def pull_spinco_prices() -> None:
     """Keep each spun-off company's Yahoo bars on the Volume, then commit it (#889).
 

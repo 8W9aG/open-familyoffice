@@ -1,0 +1,8 @@
+name: "Frontdoor, Inc. (FTDR, spin-off 2018-10-01)"
+market: equities
+venue: "Nasdaq"
+regulated: true
+currency: USD
+sources:
+  - dataset: spinco-prices
+    symbol: "1727263"

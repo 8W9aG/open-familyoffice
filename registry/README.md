@@ -70,6 +70,8 @@ Four were renames that keep their CIK, so `membership.ALIASES` maps them: Kraft 
 
 The universe stays survivor-biased until those are in: the stocks that failed or were taken over are the ones missing.
 
+**Spun-off companies (`spinco-prices`, #829, #889).** Each kept spinco in `sec-edgar/spin-offs` has a ticker `SPINCO-<CIK>` sourced from `spinco-prices/<CIK>`, so a reused symbol can't mix two companies. The initial pull kept 70 survivors of 779 spincos (560 stated no distribution date, 109 tagged no XBRL ticker, 33 delisted with no Yahoo prices, and 7 mismatched). Delisted and acquired spincos wait for a paid price source (#970).
+
 ## Strategies
 
 `registry/strategies/<id>.yaml` is a rule that turns data into actions on one or more tickers.
@@ -120,6 +122,9 @@ A node is a mapping with one operator:
 | `price` | none | the ticker's close |
 | `series` | `dataset`, `symbol`, `field` (by default `value`) | a series that the strategy's `datasets` name |
 | `clock` | `zone`, an IANA time zone such as `America/New_York` | the time each of the ticker's bars starts, in hours of that zone: 14:30 is 14.5. With it, a rule acts on one bar of the day |
+| `filed` | `field` (a key of `xbrl.NAMES`) | the ticker's XBRL fundamental field as filed by then |
+| `member` | `index` (such as `sp100`) | 1 while the ticker is a member of the index as known then, else 0 |
+| `since` | `event` (`distribution`) | calendar days since the spinco's Form 10 distribution date as filed by then |
 | `value` | `name` | a parameter's value |
 | `return`, `mean`, `median`, `zscore`, `volatility` | `of`, `window` | over the child's last `window` bars. `return` is the change over the window, and `volatility` is the standard deviation of one-bar changes |
 | `lag` | `of`, `bars` | the child, `bars` bars back |

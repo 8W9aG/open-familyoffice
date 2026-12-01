@@ -1,0 +1,8 @@
+name: "Mobility Global Inc. (MBGL, spin-off 2026-07-01)"
+market: equities
+venue: "NYSE"
+regulated: true
+currency: USD
+sources:
+  - dataset: spinco-prices
+    symbol: "2090312"

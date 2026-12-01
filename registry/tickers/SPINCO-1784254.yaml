@@ -1,0 +1,8 @@
+name: "Mediaco Holding Inc. (MDIA, spin-off 2020-01-17)"
+market: equities
+venue: "Nasdaq"
+regulated: true
+currency: USD
+sources:
+  - dataset: spinco-prices
+    symbol: "1784254"

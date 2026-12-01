@@ -1,0 +1,8 @@
+name: "First Tracks Biotherapeutics, Inc. (TRAX, spin-off 2026-04-20)"
+market: equities
+venue: "Nasdaq"
+regulated: true
+currency: USD
+sources:
+  - dataset: spinco-prices
+    symbol: "2091349"

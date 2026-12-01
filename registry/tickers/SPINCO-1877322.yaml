@@ -1,0 +1,8 @@
+name: "ESAB Corp (ESAB, spin-off 2022-04-04)"
+market: equities
+venue: "NYSE"
+regulated: true
+currency: USD
+sources:
+  - dataset: spinco-prices
+    symbol: "1877322"

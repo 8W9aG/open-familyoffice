@@ -55,6 +55,7 @@ GRAMMAR: dict[str, dict[str, str]] = {
     "clock": {"zone": "text"},
     "filed": {"field": "text"},
     "member": {"index": "text"},
+    "since": {"event": "text"},
     "value": {"name": "param"},
     "lag": {"of": "node", "bars": "param"},
     "not": {"of": "node"},
@@ -71,6 +72,7 @@ SIZING = {"weights": "text", "side": "text", "window?": "param", "top?": "param"
           "cap?": "param", "gross?": "param", "target_volatility?": "param",
           "target_variance?": "param"}  # fmt: skip
 DAYS = ("all", "weekdays")  # the bars that price reads: every bar, or Monday to Friday
+EVENTS = ("distribution",)  # the spin-off events that ``since`` measures days from (#829)
 WEIGHTS = ("equal", "score", "inverse_volatility")
 SIDES = ("long", "long_short", "sign")
 
@@ -151,6 +153,10 @@ def node(value: Any, parameters: Parameters, where: str) -> None:
             # One index so far, so the join's separator never shows.
             names = ", ".join(ARTICLES)  # pragma: no mutate
             raise SpecError(f"{where}.member.index: one of {names}")
+    if op == "since" and args["event"] not in EVENTS:
+        # One event so far, so the join's separator never shows.
+        names = ", ".join(EVENTS)  # pragma: no mutate
+        raise SpecError(f"{where}.since.event: one of {names}")
     if op == "forecast":
         window, ahead, step = (float(parameters[args[k]]) for k in ("window", "ahead", "step"))
         if not all(n.is_integer() and n >= 1 for n in (ahead, step)):

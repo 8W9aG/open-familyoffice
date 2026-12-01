@@ -1,0 +1,8 @@
+name: "AQUABOUNTY TECHNOLOGIES INC (AQB, spin-off 2017-01-18)"
+market: equities
+venue: "Nasdaq"
+regulated: true
+currency: USD
+sources:
+  - dataset: spinco-prices
+    symbol: "1603978"

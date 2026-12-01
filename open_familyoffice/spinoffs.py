@@ -17,6 +17,7 @@ import html
 import json
 import re
 import time
+import urllib.error
 from collections.abc import Callable
 from datetime import UTC, date, datetime
 from typing import Any
@@ -142,7 +143,7 @@ def filings(pages: list[dict[str, Any]]) -> list[tuple[str, str, str, str]]:
     found = []
     for page in pages:
         for n, form in enumerate(page["form"]):
-            if form.removesuffix("/A") in FORMS:
+            if form.removesuffix("/A") in FORMS and page["acceptanceDateTime"][n]:
                 when = datetime.fromisoformat(page["acceptanceDateTime"][n]).astimezone(UTC)
                 found.append((when.isoformat(), form, page["accessionNumber"][n],
                               page["primaryDocument"][n]))  # fmt: skip
@@ -293,14 +294,17 @@ def bars(get: Get, start: date, end: date) -> list[Bar]:
     """
     ciks: set[int] = set()
     for year, quarter in quarters(start, end):
-        index = get(INDEX_URL.format(year=year, quarter=quarter)).decode("latin-1")
-        ciks |= filers(index)
+        raw = get(INDEX_URL.format(year=year, quarter=quarter))
+        # A codec's name ignores case.
+        ciks |= filers(raw.decode("latin-1"))  # pragma: no mutate, equivalent
     events: dict[datetime, dict[str, float]] = {}
     for cik in sorted(ciks):
-        seen = False
-        for when, form, stated in spinco(cik, get):
-            kind = AMENDMENT if seen or form.endswith("/A") else REGISTRATION
-            seen = True
+        try:
+            rows = spinco(cik, get)
+        except (urllib.error.HTTPError, ValueError):
+            continue
+        for n, (when, form, stated) in enumerate(rows):
+            kind = AMENDMENT if n or form.endswith("/A") else REGISTRATION
             moment = datetime.fromisoformat(when)
             while moment in events:
                 moment = moment.replace(microsecond=moment.microsecond + 1)

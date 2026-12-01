@@ -1,0 +1,8 @@
+name: "PJT Partners Inc. (PJT, spin-off 2015-10-01)"
+market: equities
+venue: "NYSE"
+regulated: true
+currency: USD
+sources:
+  - dataset: spinco-prices
+    symbol: "1626115"

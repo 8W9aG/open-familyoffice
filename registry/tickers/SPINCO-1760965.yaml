@@ -1,0 +1,8 @@
+name: "Kontoor Brands, Inc. (KTB, spin-off 2019-05-22)"
+market: equities
+venue: "NYSE"
+regulated: true
+currency: USD
+sources:
+  - dataset: spinco-prices
+    symbol: "1760965"

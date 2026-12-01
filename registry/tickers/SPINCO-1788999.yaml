@@ -1,0 +1,8 @@
+name: "Xperi Inc. (XPER, spin-off 2022-10-01)"
+market: equities
+venue: "NYSE"
+regulated: true
+currency: USD
+sources:
+  - dataset: spinco-prices
+    symbol: "1788999"

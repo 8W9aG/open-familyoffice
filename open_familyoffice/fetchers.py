@@ -56,8 +56,9 @@ FRENCH_MISSING = (-99.99, -999.0)  # the library's marks of a missing value, in 
 # The macro calendar's fomc.ahead is known at its own time; its other series carry KNOWN.
 ALPHA_VANTAGE_URL = "https://www.alphavantage.co/query"
 DIVIDEND, PAY_LAG = "Dividend", "Pay lag"  # an Alpha Vantage dividend's fields (#274)
-BACKFILL = {"yahoo-finance": timedelta(days=1), "french-library": timedelta(days=70),
-            "aqr-data-library": timedelta(days=70), "macro-calendar": timedelta(0)}  # fmt: skip
+BACKFILL = {"yahoo-finance": timedelta(days=1), "spinco-prices": timedelta(days=1),
+            "french-library": timedelta(days=70), "aqr-data-library": timedelta(days=70),
+            "sec-edgar": timedelta(0), "macro-calendar": timedelta(0)}  # fmt: skip
 # Yahoo's event fields. A bar keeps one only when it is not 0, that is, on an ex-date (#272).
 YAHOO_ACTIONS = ("Dividends", "Stock Splits")
 FRENCH_MAX = 20 * 1024 * 1024  # the most bytes a French download, or the file inside it, may have

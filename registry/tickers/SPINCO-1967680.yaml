@@ -1,0 +1,8 @@
+name: "Veralto Corp (VLTO, spin-off 2023-09-30)"
+market: equities
+venue: "NYSE"
+regulated: true
+currency: USD
+sources:
+  - dataset: spinco-prices
+    symbol: "1967680"
