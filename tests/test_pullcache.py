@@ -1,0 +1,114 @@
+"""The cache of local backtests' pulls: a rerun fetches only what is new (#1093)."""
+
+from datetime import UTC, datetime, timedelta
+from pathlib import Path
+
+from open_familyoffice import pullcache
+from open_familyoffice.schedule import DAILY, HOURLY
+from open_familyoffice.store import Bar, Store
+from open_familyoffice.units import Source
+
+SPY, TLT = Source("prices", "SPY"), Source("prices", "TLT")
+DAY0 = datetime(2026, 11, 2, tzinfo=UTC)
+
+
+class Prices:
+    """A fetcher of daily bars up to ``last_day``, which records each call."""
+
+    def __init__(self):
+        self.calls, self.last_day = [], DAY0 + timedelta(days=4)
+
+    def __call__(self, symbol, horizon, last):
+        self.calls.append((symbol, horizon, last))
+        start = datetime.fromisoformat(last) if last else DAY0
+        days = (self.last_day - start).days
+        step = timedelta(hours=1) if horizon == HOURLY else timedelta(days=1)
+        count = days * 24 if horizon == HOURLY else days
+        return [Bar((start + step * i).isoformat(), {"Close": 100.0 + i}) for i in range(count + 1)]
+
+
+def test_the_cache_is_outside_the_repo_and_follows_xdg():
+    assert pullcache.cache_root({"XDG_CACHE_HOME": "/c"}) == Path("/c/open-familyoffice/backtests")
+    assert pullcache.cache_root({}) == Path.home() / ".cache/open-familyoffice/backtests"
+    assert pullcache.cache_root({"XDG_CACHE_HOME": ""}) == pullcache.cache_root({})
+    assert pullcache.cache_root() == pullcache.CACHE
+
+
+def test_a_rerun_fetches_only_what_is_new(tmp_path):
+    prices = Prices()
+    store, shared = Store(tmp_path / "s1"), Store(tmp_path / pullcache.SHARED)
+    plan = {(SPY, DAILY): DAILY}
+    first = DAY0 + timedelta(days=4, hours=12)
+    assert pullcache.pull_through(store, shared, {"prices": prices}, plan, first) == {
+        "prices/SPY": "ok"}  # fmt: skip
+    assert prices.calls == [("SPY", DAILY, None)]
+    assert len(store.bars(SPY)) == 5
+    # The same day: not due, so no fetch at all.
+    pullcache.pull_through(store, shared, {"prices": prices}, plan, first + timedelta(hours=1))
+    assert len(prices.calls) == 1
+    # Three days later: one fetch, from the last bar on, and the store gets the new days.
+    prices.last_day += timedelta(days=3)
+    pullcache.pull_through(store, shared, {"prices": prices}, plan, first + timedelta(days=3))
+    assert prices.calls[-1] == ("SPY", DAILY, (DAY0 + timedelta(days=4)).isoformat())
+    assert len(store.bars(SPY)) == 8
+
+
+def test_two_strategies_that_read_one_series_make_one_fetch(tmp_path):
+    prices = Prices()
+    shared = Store(tmp_path / pullcache.SHARED)
+    now = DAY0 + timedelta(days=4, hours=12)
+    one, two = Store(tmp_path / "s1"), Store(tmp_path / "s2")
+    pullcache.pull_through(one, shared, {"prices": prices}, {(SPY, DAILY): DAILY}, now)
+    pullcache.pull_through(two, shared, {"prices": prices},
+                           {(SPY, DAILY): DAILY, (TLT, DAILY): DAILY}, now)  # fmt: skip
+    assert [c[0] for c in prices.calls] == ["SPY", "TLT"]  # SPY once, for both strategies
+    assert one.bars(SPY) == two.bars(SPY) == shared.bars(SPY)
+    assert one.bars(TLT) == [] and len(two.bars(TLT)) == 5
+
+
+def test_daily_and_hourly_bars_stay_apart(tmp_path):
+    prices = Prices()
+    shared, store = Store(tmp_path / pullcache.SHARED), Store(tmp_path / "hourly")
+    now = DAY0 + timedelta(days=4, hours=12)
+    pullcache.pull_through(store, shared, {"prices": prices},
+                           {(SPY, HOURLY): HOURLY, (SPY, DAILY): DAILY}, now)  # fmt: skip
+    assert len(store.bars(SPY, HOURLY)) == 4 * 24 + 1 and len(store.bars(SPY, DAILY)) == 5
+    assert store.bars(SPY, DAILY) != store.bars(SPY, HOURLY)
+
+
+def test_a_copied_bar_is_never_seen_before_its_fetch(tmp_path):
+    prices = Prices()
+    shared, store = Store(tmp_path / pullcache.SHARED), Store(tmp_path / "s1")
+    fetched = DAY0 + timedelta(days=4, hours=12)
+    pullcache.pull_through(Store(tmp_path / "s0"), shared, {"prices": prices},
+                           {(SPY, DAILY): DAILY}, fetched)  # fmt: skip
+    copied = fetched + timedelta(hours=2)  # a later run, the same day: a copy, no fetch
+    pullcache.pull_through(store, shared, {"prices": prices}, {(SPY, DAILY): DAILY}, copied)
+    assert len(prices.calls) == 1
+    seen = {line["seen_at"] for line in store.records(SPY)}
+    assert seen == {copied.isoformat()}  # known from the copy, after the fetch
+    again = copied + timedelta(hours=1)
+    pullcache.pull_through(store, shared, {"prices": prices}, {(SPY, DAILY): DAILY}, again)
+    assert len(store.records(SPY)) == 5  # an unchanged bar isn't recorded twice
+
+
+def test_clearing_the_cache_fetches_from_scratch(tmp_path):
+    prices = Prices()
+    store, shared = Store(tmp_path / "s1"), Store(tmp_path / pullcache.SHARED)
+    now = DAY0 + timedelta(days=4, hours=12)
+    plan = {(SPY, DAILY): DAILY}
+    pullcache.pull_through(store, shared, {"prices": prices}, plan, now)
+    pullcache.clear(tmp_path)
+    assert not (tmp_path / pullcache.SHARED).exists()
+    pullcache.pull_through(store, Store(tmp_path / pullcache.SHARED), {"prices": prices}, plan,
+                           now + timedelta(hours=1))  # fmt: skip
+    assert prices.calls == [("SPY", DAILY, None), ("SPY", DAILY, None)]
+    pullcache.clear(tmp_path / "nowhere")  # an empty cache clears quietly
+
+
+def test_a_series_with_nothing_cached_copies_nothing(tmp_path):
+    store, shared = Store(tmp_path / "s1"), Store(tmp_path / pullcache.SHARED)
+    now = DAY0 + timedelta(days=1)
+    found = pullcache.pull_through(store, shared, {"prices": lambda s, h, last: []},
+                                   {(SPY, DAILY): DAILY}, now)  # fmt: skip
+    assert found == {"prices/SPY": "ok"} and store.bars(SPY) == []

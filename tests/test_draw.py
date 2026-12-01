@@ -260,7 +260,7 @@ def test_the_steps_fill_in_the_id_branch_and_unit():
                         "claim, the mechanism, its sources, the exact rule, the result expected "
                         "and what refutes it")  # fmt: skip
     assert steps[3].startswith("git add registry/draws/draw-1.json registry/strategies/<id>.md")
-    assert "scripts/backtest.py <id> --store" in steps[4]
+    assert "uv run python scripts/backtest.py <id>" in steps[4]  # through the cache (#1093)
     assert steps[5] == (
         "write up the result in registry/strategies/<id>.md, whatever it is, "
         "and open a literature issue for each new source"
@@ -269,7 +269,7 @@ def test_the_steps_fill_in_the_id_branch_and_unit():
     steps = d.steps(revise)
     assert steps[1] == ("read registry/portfolios/p1.yaml and registry/portfolios/p1.md: "
                         "address what failed there, as a new trial in the same family")  # fmt: skip
-    assert "open-familyoffice evaluate-portfolio p1 --store" in steps[4]
+    assert "open-familyoffice evaluate-portfolio p1 --store <folder>" in steps[4]
     assert steps[-1] == "land it with the land-experiment skill"
 
 

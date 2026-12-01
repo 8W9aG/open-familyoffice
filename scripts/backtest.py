@@ -13,13 +13,15 @@ its own store in the folder. Its series are pulled as daily bars, or hourly for 
 strategy, and the harness trades once each period of its horizon (#836). On the Volume, the
 graphs pull these series daily, and a rule's windows count those bars. One shared store would
 mix one ticker's hourly bars with another's daily bars, with no times in common (#840). The
-folder is a scratch store, not the Modal Volume: its data stays on this machine and is never
-committed.
+folder is a local store, not the Modal Volume: its data stays on this machine and is never
+committed. By default it is ``pullcache.CACHE``, so a rerun fetches only what is new. Each
+series comes through one shared cache that every strategy reads (#1093). ``--fresh`` empties
+the shared cache first.
 The recorded file holds only derived results: the verdict, the checks and the metrics.
 
 Usage::
 
-    uv run python scripts/backtest.py <strategy> --store <scratch folder>
+    uv run python scripts/backtest.py <strategy> [--store <folder>] [--fresh]
 """
 
 from __future__ import annotations
@@ -115,7 +117,8 @@ def run(
 
     Args:
         strategy: The strategy's id.
-        root: The scratch folder. The strategy's store is its subfolder ``<strategy>``.
+        root: The local folder. The strategy's store is its subfolder ``<strategy>``, and the
+            shared cache is ``<root>/shared`` (``pullcache.pull_through``).
         venue: The cost model's venue, a key of ``costs.VENUES``.
         regime: The tax regime's code.
 
@@ -130,10 +133,10 @@ def run(
     from open_familyoffice.costs import VENUES
     from open_familyoffice.fetchers import FETCHERS
     from open_familyoffice.harness import Settings, evaluate
+    from open_familyoffice.pullcache import SHARED, pull_through
     from open_familyoffice.schedule import DAILY, bar_horizon
     from open_familyoffice.store import Store
     from open_familyoffice.strategies import reads, records, targets_for
-    from open_familyoffice.tick import pull
 
     registry = units.load()
     unit = registry.strategies[strategy]
@@ -146,7 +149,7 @@ def run(
     # Daily bars, as on the Volume, or hourly for an hourly strategy. The bill rate is daily.
     bars = bar_horizon(unit.horizon)
     plan = {(s, bars): bars for s in sources} | {(RISK_FREE, DAILY): DAILY}
-    print(pull(store, FETCHERS, plan, datetime.now(UTC)))
+    print(pull_through(store, Store(root / SHARED), FETCHERS, plan, datetime.now(UTC)))
     result = evaluate(registry, records(registry, store, [unit]), unit, code, datetime.now(UTC),
                       Settings(VENUES[venue], regime))  # fmt: skip
     store.evaluate(result)
@@ -157,11 +160,18 @@ def main() -> None:  # pragma: no cover (it pulls from the network and runs the 
     """Run the backtest, print the results, and record them in ``backtests/``."""
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("strategy")
-    parser.add_argument("--store", type=Path, required=True, help="a scratch folder")
+    parser.add_argument("--store", type=Path, default=None,
+                        help="the local folder; pullcache.CACHE by default (#1093)")  # fmt: skip
+    parser.add_argument("--fresh", action="store_true", help="empty the shared cache first")
     parser.add_argument("--venue", default="ibkr-us-stocks")
     parser.add_argument("--regime", default="uk")
     args = parser.parse_args()
-    unit, result = run(args.strategy, args.store, args.venue, args.regime)
+    from open_familyoffice.pullcache import CACHE, clear
+
+    root = args.store or CACHE
+    if args.fresh:
+        clear(root)
+    unit, result = run(args.strategy, root, args.venue, args.regime)
     # Print what the PR's body reports (the work-an-issue skill). Then record it, since no
     # strategy may be posted without a backtest (tests/test_backtests.py).
     print(f"{args.strategy}: {result.verdict}")
