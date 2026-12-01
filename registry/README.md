@@ -95,12 +95,16 @@ The hourly tick pulls the data of a `prelive` or `live` strategy, and lets a `li
 
 ### The rule
 
-A rule is data. `open_familyoffice/spec.py` checks it when the registry loads, and `open_familyoffice/interpreter.py` runs it. There is no `eval`, no expression in a string and no import. An unknown operator or field stops the load. **Every number in a rule is the name of a parameter**, such as `window: lookback` with `lookback: 252` under `parameters`.
+A rule is data. `open_familyoffice/spec.py` checks it when the registry loads, and `open_familyoffice/interpreter.py` runs it. There is no `eval`, no Python and no import. An unknown operator or field stops the load. **Every number in a rule is the name of a parameter**, such as `window: lookback` with `lookback: 252` under `parameters`.
+
+The canonical form is a YAML tree, and `registry/strategy.schema.json` gives its JSON Schema from `spec.GRAMMAR` (#643). Each of `score` and `when` may also be written as a short expression (`open_familyoffice/expr.py`), which the loader compiles to the exact same tree before checking or hashing. Both forms below give the same `spec.family` and `spec.trial` hash:
 
 ```yaml
+# Canonical tree form
 parameters:
   lookback: 252
   holdings: 2
+  calm: 20
 rule:
   score:                       # read for each ticker
     return: {of: {price: {}}, window: lookback}
@@ -108,6 +112,20 @@ rule:
     lt: {a: {series: {dataset: fred, symbol: VIXCLS}}, b: {value: {name: calm}}}
   sizing: {weights: equal, side: long, top: holdings}
 ```
+
+```yaml
+# Equivalent expression form (#643)
+parameters:
+  lookback: 252
+  holdings: 2
+  calm: 20
+rule:
+  score: return(price, lookback)
+  when: series(fred.VIXCLS) < $calm
+  sizing: {weights: equal, side: long, top: holdings}
+```
+
+In an expression, call any operator by its name (`return(price, lookback)`, `filed(revenue)`, `insider(buys)`, `series(fred.VIXCLS)`, `forecast(y, [x1, x2], window, ahead, step)`). Use `<`, `<=`, `>`, `>=`, `and`, `or`, `not`, parentheses and `$parameter` for values. Bare numbers are refused.
 
 The rule has three parts:
 

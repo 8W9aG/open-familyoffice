@@ -1,0 +1,993 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Open Family Office strategy",
+  "type": "object",
+  "required": [
+    "name",
+    "description",
+    "horizon",
+    "status",
+    "tickers"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "name": {
+      "type": "string",
+      "minLength": 1
+    },
+    "description": {
+      "type": "string",
+      "minLength": 1
+    },
+    "horizon": {
+      "type": "string",
+      "enum": [
+        "quarterly",
+        "monthly",
+        "weekly",
+        "daily",
+        "hourly"
+      ]
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "prelive",
+        "live",
+        "retired"
+      ]
+    },
+    "tickers": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "datasets": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "dataset",
+          "symbol"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "dataset": {
+            "type": "string",
+            "minLength": 1
+          },
+          "symbol": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "parameters": {
+      "type": "object",
+      "additionalProperties": {
+        "type": [
+          "string",
+          "number",
+          "boolean"
+        ]
+      }
+    },
+    "rule": {
+      "$ref": "#/$defs/rule"
+    },
+    "edges": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    },
+    "search": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "array",
+        "minItems": 2,
+        "items": {
+          "type": [
+            "string",
+            "number",
+            "boolean"
+          ]
+        }
+      }
+    }
+  },
+  "$defs": {
+    "rule": {
+      "type": "object",
+      "required": [
+        "score",
+        "sizing"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "score": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/node"
+            },
+            {
+              "type": "string",
+              "minLength": 1
+            }
+          ]
+        },
+        "when": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/node"
+            },
+            {
+              "type": "string",
+              "minLength": 1
+            }
+          ]
+        },
+        "sizing": {
+          "type": "object",
+          "required": [
+            "weights",
+            "side"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "weights": {
+              "type": "string",
+              "enum": [
+                "equal",
+                "score",
+                "inverse_volatility"
+              ]
+            },
+            "side": {
+              "type": "string",
+              "enum": [
+                "long",
+                "long_short",
+                "sign"
+              ]
+            },
+            "window": {
+              "type": "string",
+              "minLength": 1
+            },
+            "top": {
+              "type": "string",
+              "minLength": 1
+            },
+            "cap": {
+              "type": "string",
+              "minLength": 1
+            },
+            "gross": {
+              "type": "string",
+              "minLength": 1
+            },
+            "target_volatility": {
+              "type": "string",
+              "minLength": 1
+            },
+            "target_variance": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        }
+      }
+    },
+    "node": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "price": {
+              "anyOf": [
+                {
+                  "type": "object",
+                  "properties": {
+                    "days": {
+                      "type": "string",
+                      "enum": [
+                        "all",
+                        "weekdays"
+                      ]
+                    }
+                  },
+                  "additionalProperties": false
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "price"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "series": {
+              "type": "object",
+              "properties": {
+                "dataset": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "symbol": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "field": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "additionalProperties": false,
+              "required": [
+                "dataset",
+                "symbol"
+              ]
+            }
+          },
+          "required": [
+            "series"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "clock": {
+              "type": "object",
+              "properties": {
+                "zone": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "additionalProperties": false,
+              "required": [
+                "zone"
+              ]
+            }
+          },
+          "required": [
+            "clock"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "filed": {
+              "type": "object",
+              "properties": {
+                "field": {
+                  "type": "string",
+                  "enum": [
+                    "revenue",
+                    "current_assets",
+                    "current_liabilities",
+                    "long_term_debt",
+                    "equity",
+                    "eps_diluted",
+                    "dividends_per_share",
+                    "assets",
+                    "cogs",
+                    "net_income",
+                    "depreciation",
+                    "operating_cash_flow",
+                    "capex",
+                    "short_term_investments",
+                    "cash",
+                    "short_term_debt",
+                    "taxes_payable",
+                    "liabilities",
+                    "retained_earnings",
+                    "operating_income",
+                    "pretax_income",
+                    "preferred_stock",
+                    "minority_interest",
+                    "shares_outstanding",
+                    "shares_diluted",
+                    "net_fixed_assets",
+                    "revenue_q",
+                    "eps_diluted_q",
+                    "dividends_per_share_q"
+                  ]
+                }
+              },
+              "additionalProperties": false,
+              "required": [
+                "field"
+              ]
+            }
+          },
+          "required": [
+            "filed"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "insider": {
+              "type": "object",
+              "properties": {
+                "field": {
+                  "type": "string",
+                  "enum": [
+                    "buys",
+                    "sells",
+                    "buy_value",
+                    "sell_value",
+                    "filings",
+                    "amendments",
+                    "officer",
+                    "director",
+                    "ten_percent",
+                    "planned"
+                  ]
+                }
+              },
+              "additionalProperties": false,
+              "required": [
+                "field"
+              ]
+            }
+          },
+          "required": [
+            "insider"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "member": {
+              "type": "object",
+              "properties": {
+                "index": {
+                  "type": "string",
+                  "enum": [
+                    "sp100"
+                  ]
+                }
+              },
+              "additionalProperties": false,
+              "required": [
+                "index"
+              ]
+            }
+          },
+          "required": [
+            "member"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "since": {
+              "type": "object",
+              "properties": {
+                "event": {
+                  "type": "string",
+                  "enum": [
+                    "distribution"
+                  ]
+                }
+              },
+              "additionalProperties": false,
+              "required": [
+                "event"
+              ]
+            }
+          },
+          "required": [
+            "since"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "value": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "additionalProperties": false,
+              "required": [
+                "name"
+              ]
+            }
+          },
+          "required": [
+            "value"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "lag": {
+              "type": "object",
+              "properties": {
+                "of": {
+                  "$ref": "#/$defs/node"
+                },
+                "bars": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "additionalProperties": false,
+              "required": [
+                "of",
+                "bars"
+              ]
+            }
+          },
+          "required": [
+            "lag"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "not": {
+              "type": "object",
+              "properties": {
+                "of": {
+                  "$ref": "#/$defs/node"
+                }
+              },
+              "additionalProperties": false,
+              "required": [
+                "of"
+              ]
+            }
+          },
+          "required": [
+            "not"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "and": {
+              "type": "object",
+              "properties": {
+                "of": {
+                  "type": "array",
+                  "minItems": 1,
+                  "items": {
+                    "$ref": "#/$defs/node"
+                  }
+                }
+              },
+              "additionalProperties": false,
+              "required": [
+                "of"
+              ]
+            }
+          },
+          "required": [
+            "and"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "or": {
+              "type": "object",
+              "properties": {
+                "of": {
+                  "type": "array",
+                  "minItems": 1,
+                  "items": {
+                    "$ref": "#/$defs/node"
+                  }
+                }
+              },
+              "additionalProperties": false,
+              "required": [
+                "of"
+              ]
+            }
+          },
+          "required": [
+            "or"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "rank": {
+              "type": "object",
+              "properties": {
+                "of": {
+                  "$ref": "#/$defs/node"
+                }
+              },
+              "additionalProperties": false,
+              "required": [
+                "of"
+              ]
+            }
+          },
+          "required": [
+            "rank"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "percentile": {
+              "type": "object",
+              "properties": {
+                "of": {
+                  "$ref": "#/$defs/node"
+                }
+              },
+              "additionalProperties": false,
+              "required": [
+                "of"
+              ]
+            }
+          },
+          "required": [
+            "percentile"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "return": {
+              "type": "object",
+              "properties": {
+                "of": {
+                  "$ref": "#/$defs/node"
+                },
+                "window": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "additionalProperties": false,
+              "required": [
+                "of",
+                "window"
+              ]
+            }
+          },
+          "required": [
+            "return"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "mean": {
+              "type": "object",
+              "properties": {
+                "of": {
+                  "$ref": "#/$defs/node"
+                },
+                "window": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "additionalProperties": false,
+              "required": [
+                "of",
+                "window"
+              ]
+            }
+          },
+          "required": [
+            "mean"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "median": {
+              "type": "object",
+              "properties": {
+                "of": {
+                  "$ref": "#/$defs/node"
+                },
+                "window": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "additionalProperties": false,
+              "required": [
+                "of",
+                "window"
+              ]
+            }
+          },
+          "required": [
+            "median"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "min": {
+              "type": "object",
+              "properties": {
+                "of": {
+                  "$ref": "#/$defs/node"
+                },
+                "window": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "additionalProperties": false,
+              "required": [
+                "of",
+                "window"
+              ]
+            }
+          },
+          "required": [
+            "min"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "sum": {
+              "type": "object",
+              "properties": {
+                "of": {
+                  "$ref": "#/$defs/node"
+                },
+                "window": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "additionalProperties": false,
+              "required": [
+                "of",
+                "window"
+              ]
+            }
+          },
+          "required": [
+            "sum"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "zscore": {
+              "type": "object",
+              "properties": {
+                "of": {
+                  "$ref": "#/$defs/node"
+                },
+                "window": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "additionalProperties": false,
+              "required": [
+                "of",
+                "window"
+              ]
+            }
+          },
+          "required": [
+            "zscore"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "volatility": {
+              "type": "object",
+              "properties": {
+                "of": {
+                  "$ref": "#/$defs/node"
+                },
+                "window": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "additionalProperties": false,
+              "required": [
+                "of",
+                "window"
+              ]
+            }
+          },
+          "required": [
+            "volatility"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "ratio": {
+              "type": "object",
+              "properties": {
+                "a": {
+                  "$ref": "#/$defs/node"
+                },
+                "b": {
+                  "$ref": "#/$defs/node"
+                }
+              },
+              "additionalProperties": false,
+              "required": [
+                "a",
+                "b"
+              ]
+            }
+          },
+          "required": [
+            "ratio"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "difference": {
+              "type": "object",
+              "properties": {
+                "a": {
+                  "$ref": "#/$defs/node"
+                },
+                "b": {
+                  "$ref": "#/$defs/node"
+                }
+              },
+              "additionalProperties": false,
+              "required": [
+                "a",
+                "b"
+              ]
+            }
+          },
+          "required": [
+            "difference"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "gt": {
+              "type": "object",
+              "properties": {
+                "a": {
+                  "$ref": "#/$defs/node"
+                },
+                "b": {
+                  "$ref": "#/$defs/node"
+                }
+              },
+              "additionalProperties": false,
+              "required": [
+                "a",
+                "b"
+              ]
+            }
+          },
+          "required": [
+            "gt"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "lt": {
+              "type": "object",
+              "properties": {
+                "a": {
+                  "$ref": "#/$defs/node"
+                },
+                "b": {
+                  "$ref": "#/$defs/node"
+                }
+              },
+              "additionalProperties": false,
+              "required": [
+                "a",
+                "b"
+              ]
+            }
+          },
+          "required": [
+            "lt"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "ge": {
+              "type": "object",
+              "properties": {
+                "a": {
+                  "$ref": "#/$defs/node"
+                },
+                "b": {
+                  "$ref": "#/$defs/node"
+                }
+              },
+              "additionalProperties": false,
+              "required": [
+                "a",
+                "b"
+              ]
+            }
+          },
+          "required": [
+            "ge"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "le": {
+              "type": "object",
+              "properties": {
+                "a": {
+                  "$ref": "#/$defs/node"
+                },
+                "b": {
+                  "$ref": "#/$defs/node"
+                }
+              },
+              "additionalProperties": false,
+              "required": [
+                "a",
+                "b"
+              ]
+            }
+          },
+          "required": [
+            "le"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "crosses_above": {
+              "type": "object",
+              "properties": {
+                "a": {
+                  "$ref": "#/$defs/node"
+                },
+                "b": {
+                  "$ref": "#/$defs/node"
+                }
+              },
+              "additionalProperties": false,
+              "required": [
+                "a",
+                "b"
+              ]
+            }
+          },
+          "required": [
+            "crosses_above"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "crosses_below": {
+              "type": "object",
+              "properties": {
+                "a": {
+                  "$ref": "#/$defs/node"
+                },
+                "b": {
+                  "$ref": "#/$defs/node"
+                }
+              },
+              "additionalProperties": false,
+              "required": [
+                "a",
+                "b"
+              ]
+            }
+          },
+          "required": [
+            "crosses_below"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "forecast": {
+              "type": "object",
+              "properties": {
+                "y": {
+                  "$ref": "#/$defs/node"
+                },
+                "x": {
+                  "type": "array",
+                  "minItems": 1,
+                  "items": {
+                    "$ref": "#/$defs/node"
+                  }
+                },
+                "window": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "ahead": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "step": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "additionalProperties": false,
+              "required": [
+                "y",
+                "x",
+                "window",
+                "ahead",
+                "step"
+              ]
+            }
+          },
+          "required": [
+            "forecast"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    }
+  }
+}
