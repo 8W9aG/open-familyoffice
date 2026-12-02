@@ -132,3 +132,63 @@ def test_strategies_filed_and_records_read_sec_insiders_as_daily(tmp_path):
         strategies.records(reg, store, [replace(daily, tickers=("AAA",)), hourly])[ins]
         == (found[ins])
     )
+
+
+def test_a_text_rule_reads_each_ticker_s_sec_text_daily_by_its_cik(tmp_path):
+    from dataclasses import replace
+
+    from open_familyoffice.store import Bar
+    from open_familyoffice.units import Dataset, Registry, Strategy, Ticker
+
+    px = Source("prices", "AAA")
+    own, xbrl = Source("sec-text", "111"), Source("sec-xbrl", "222")
+    datasets = {name: Dataset(name, "N", "d", "p", "u", "free", ("daily",), "free", "raw")
+                for name in ("prices", "sec-text", "sec-xbrl")}  # fmt: skip
+    reg = Registry(datasets=datasets, tickers={
+        "AAA": Ticker("AAA", "A", "equities", "NYSE", True, "USD", (px, own, xbrl)),
+        "BBB": Ticker("BBB", "B", "equities", "NYSE", True, "USD", (Source("prices", "B"), xbrl)),
+        "CCC": Ticker("CCC", "C", "equities", "NYSE", True, "USD", (Source("prices", "C"),)),
+    }, strategies={}, portfolios={})  # fmt: skip
+    rule = {"score": {"text": {"field": "jaccard_full"}},
+            "sizing": {"weights": "equal", "side": "long"}}  # fmt: skip
+    s = Strategy("t", "T", "d", "prelive", "hourly", ("AAA", "BBB", "CCC"), (), {}, rule=rule)
+    # Its own sec-text source first, else its sec-xbrl CIK. A ticker with neither has none.
+    assert strategies.filed(reg, s) == [own, Source("sec-text", "222")]
+    assert strategies.filed(reg, replace(s, rule={**rule, "score": {"price": {}}})) == []
+    assert strategies.bars_of(own, "hourly") == "daily"  # filings: daily bars only
+    filings = [Bar("2024-02-01T21:00:00+00:00", {"jaccard_full": 0.9, "cosine_full": 0.95}),
+               Bar("2024-05-01T21:00:00+00:00", {"cosine_full": 0.8})]  # fmt: skip
+    data = strategies.Data(reg, {own: filings})
+    assert data.text("AAA", "jaccard_full") == [Bar(filings[0].time, {"value": 0.9})]
+    assert data.text("AAA", "cosine_full") == [Bar(f.time, {"value": f.values["cosine_full"]})
+                                               for f in filings]  # fmt: skip
+    assert data.text("BBB", "cosine_full") == []  # its series isn't read here
+    assert data.text("CCC", "cosine_full") == []  # no CIK
+
+
+def test_own_sources_add_up_and_a_shared_cik_s_eps_is_read_once(monkeypatch):
+    from open_familyoffice import fxcarry
+    from open_familyoffice.units import Dataset, Registry, Strategy, Ticker
+
+    xbrl, edgar = Source("sec-xbrl", "320193"), Source("sec-edgar", "320193")
+    datasets = {n: Dataset(n, "N", "d", "p", "u", "free", ("daily",), "free", "raw")
+                for n in ("prices", "sec-xbrl", "sec-edgar", "sec-text")}  # fmt: skip
+
+    def ticker(i):
+        return Ticker(i, i, "equities", "NYSE", True, "USD", (Source("prices", i), xbrl, edgar))
+
+    reg = Registry(datasets=datasets, tickers={"AAA": ticker("AAA"), "AAB": ticker("AAB")},
+                   strategies={}, portfolios={})  # fmt: skip
+    rates = [Source("fred", "BASE"), Source("fred", "QUOTE")]
+    monkeypatch.setattr(fxcarry, "sources", lambda registry, tickers: list(rates))
+    rule = {"score": {"ratio": {"a": {"text": {"field": "jaccard_full"}}, "b": {"carry": {}}}},
+            "sizing": {"weights": "equal", "side": "long"}}  # fmt: skip
+    s = Strategy("s", "S", "d", "prelive", "daily", ("AAA", "AAB"), (), {}, rule=rule)
+    # carry adds its rates to the text series, and doesn't replace them.
+    assert strategies.filed(reg, s) == [Source("sec-text", "320193"), Source("sec-text", "320193"),
+                                        *rates]  # fmt: skip
+    eps = {"score": {"earnings": {"field": "sue"}}, "sizing": {"weights": "equal", "side": "long"}}
+    found = strategies.filed(reg, Strategy("e", "E", "d", "prelive", "daily", ("AAA", "AAB"), (),
+                                           {}, rule=eps))  # fmt: skip
+    # Two tickers of one CIK read its 8-Ks twice, as listed, but its EPS series once.
+    assert found == [edgar, edgar, Source("sec-xbrl", "320193.eps_diluted_q")]
