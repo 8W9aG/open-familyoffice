@@ -55,4 +55,5 @@ Over the whole run, costs took 88% of the Sharpe ratio before costs. Turnover wa
 
 ## Literature issues opened
 
-None. Da, Engelberg and Gao (2011) has no review in `docs/literature/`, and one would follow #1158, which covers attention in crypto. Issue #1353, not literature: the harness counts the years before a signal exists.
+- Issue #1355: Da, Engelberg & Gao (2011), *Journal of Finance*.
+- Issue #1353, not literature: the harness counts the years before a signal exists.
