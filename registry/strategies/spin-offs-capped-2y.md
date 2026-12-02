@@ -1,0 +1,41 @@
+# Capped two-year spin-offs after forced selling
+
+Draw `draw-1202021744`: a revision draw for a monthly strategy in the equities market, revising `spin-offs`. This thesis is committed before any test.
+
+## The claim
+
+Across the same 70-spinco Form 10 universe as `spin-offs`, buy each spun-off company 60 calendar days after its Form 10 distribution date (`entry_days: 60`, about 40 trading days) and hold it through 730 calendar days (`exit_days: 730`, two years), in equal shares **capped at 20% per spinco** (`max_weight: 0.20`) with idle capital earning three-month Treasury bills (`DTB3`). Benchmark against the same default `1/N` buy-and-hold of the universe.
+
+This revision directly targets the two failures of `spin-offs` (`candidate`, +19.9%/yr net before tax vs +13.0%/yr `1/N`, DSR 1.000, StepM pass, **failed `excess after costs and tax`** at −0.002921/period and **failed `trading speed`** with costs at 553% of capital / 50% of gross Sharpe):
+
+1. **Uncapped equal weights forced constant trimming of winners.** When only one to four spincos were active, `spin-offs` allocated 100%, 50%, 33%, or 25% per stock. Every time a new spinco entered, `weights: equal` forced selling a large fraction of existing winners to fund the newcomer, generating 553% cumulative costs (50% of gross Sharpe) and triggering premature UK capital gains tax on realized gains while the buy-and-hold benchmark paid zero CGT on unrealized gains. Capping each position at 20% (`cap: max_weight`) allows up to five concurrent spincos to enter from cash without trimming existing holdings — matching Greenblatt's (1997, Ch. 2) rule of holding five to eight concentrated special-situation positions — while cutting single-stock concentration risk and lowering both trading costs and realized tax drag.
+2. **Entry after the forced-selling trough and exit at the 24-month peak.** Cusatis, Miles and Woolridge (1993, Table 3 & p. 305) report slightly negative abnormal returns across the first 40 trading days (~60 calendar days: −0.9%, −1.5%, −1.6%) as institutional and index holders dump unwanted spinco shares, followed by the steepest abnormal return gain through 24 months (+25.0% MFAR, peak *t* = 2.43 vs *t* = 2.31 at 36 months). Shifting the holding window from `[30, 1095]` to `[60, 730]` calendar days avoids early post-distribution selling pressure and concentrates exposure in the two-year recovery window.
+
+## The mechanism
+
+Greenblatt (1997) and Cusatis, Miles and Woolridge (1993) document two complementary sources of post-spinoff excess return: indiscriminate institutional forced selling immediately after distribution (index funds and parent-company mandates that cannot hold a smaller or out-of-sector spinco) and post-separation operational focus and takeover eligibility over the subsequent two years. Waiting 60 calendar days lets initial forced selling clear, capping positions at 20% lets new spincos be funded from idle Treasury bills rather than forced sales of existing winners (preserving compounding under UK capital gains tax), and exiting at 730 days recycles capital out of mature Year-3 positions.
+
+As noted in `spin-offs` and `docs/literature/spinoff-returns.md`, the 70-stock `spinco-prices` universe drops delisted and acquired spincos, so both this strategy and its `1/N` benchmark remain survivor-biased (#231, #970).
+
+## The sources
+
+- Cusatis, P. J., Miles, J. A. and Woolridge, J. R. (1993). Restructuring through spinoffs: The stock market evidence. *Journal of Financial Economics* 33(3), 293–311 (reviewed in `docs/literature/spinoff-returns.md`).
+- Greenblatt, J. (1997). *You Can Be a Stock Market Genius* (reviewed in `docs/literature/stock-market-genius.md`), Chapter 2 (5–8 position sizing) and Chapter 3 (spin-off forced selling).
+- `registry/strategies/spin-offs.yaml` (`backtests/spin-offs.json`), whose uncapped `[30, 1095]` rule passed DSR (1.000) and StepM but lost 50% of gross Sharpe to costs and failed excess return after UK tax.
+
+## The exact rule
+
+- Tickers: the same 70 Form 10 spincos as `spin-offs` (`SPINCO-1164863` through `SPINCO-2128626`), from `spinco-prices`.
+- Datasets: `sec-edgar` / `spin-offs`.
+- Horizon: `monthly`.
+- Parameters: `entry_days: 60`, `exit_days: 730`, `max_weight: 0.20`.
+- Signal (`score`): `price`.
+- Condition (`when`): `ge(since(distribution), entry_days) and le(since(distribution), exit_days)`.
+- Sizing: `weights: equal`, `side: long`, `cap: max_weight` (equal shares up to 20% per qualifying spinco; idle capital earns three-month Treasury bills).
+- Benchmark: the default, `1/N` of the 70-spinco universe bought and held.
+
+## The result expected, and what refutes it
+
+Expected: sharply lower trading costs as a share of gross Sharpe (dropping from `spin-offs`'s 50% toward or below Carver's 33% limit), lower volatility and smaller maximum drawdown than `spin-offs` (−50.7%) and `1/N` (−60.4%), high deflated Sharpe ratio (≥ 0.95), and improved excess return after costs and UK tax relative to `spin-offs`'s −0.002921/period. Because UK CGT taxes realized gains on every 2-year exit while buy-and-hold pays zero tax on unrealized gains, clearing positive mean excess after tax over a 24-year survivor-biased buy-and-hold benchmark remains a demanding hurdle.
+
+Refuted if costs still exceed a third of gross Sharpe without meaningful reduction from 50%, if net Sharpe ratio drops below `1/N` (+0.55) or `spin-offs` (+0.74), if mean excess return after costs and UK tax fails to improve over `spin-offs` or remains at or below zero, or if the deflated Sharpe ratio fails the harness's 0.95 level.
