@@ -468,8 +468,8 @@ def evaluate(  # long-function: one run, then its benchmarks, its oracle and its
         | _fragility(run, m, records, registry, strategy, targets, settings)
     )
     stages.next(f"{strategy.id}: {STAGES[4]}")
-    e = _report(replace(judge(case), series=series), run, registry, tickers, settings,
-                extra, strategy.leverage)  # fmt: skip
+    e = _report(replace(judge(case), series=series, bills=run.bills), run, registry, tickers,
+                settings, extra, strategy.leverage)  # fmt: skip
     extra_c = (cc + pc + quality.checks(registry, records, firsts, at, strategy.horizon,
                settings.bad_tick_sigmas) + pointintime.checks(settings.features, m)
                + fxcarry.check(m, run))  # fmt: skip

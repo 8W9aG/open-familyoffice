@@ -70,10 +70,62 @@ ENDINGS = {": return": "percent", ": mean return": "small percent", ": drawdown"
            ": a year": "signed percent", ": Sharpe": "ratio"}  # fmt: skip
 
 # Each number of a side's summary (:func:`summary`): its label and its format.
+# The spread of a period's excess return at or below which no ratio divides by it (#1348). It is
+# above a recorded return's rounding (``backtests.DIGITS``), so cash over the bills shows none.
+FLAT = 1e-6
 SUMMARY = {"total": ("Total", "{:+.1%}"), "a year": ("A year", "{:+.1%}"),
            "volatility": ("Volatility", "{:.1%}"), "sharpe": ("Sharpe ratio", "{:+.2f}"),
            "sortino": ("Sortino ratio", "{:+.2f}"),
            "max drawdown": ("Max drawdown", "{:.1%}")}  # fmt: skip
+
+
+# Each per-period ratio that a record keeps, and its label once annualised: the site shows
+# every Sharpe ratio a year (#1348). The records keep them per period for the DSR and PSR.
+ANNUAL = {
+    "sharpe": "Sharpe ratio, a year",
+    "sharpe, excess": "Sharpe ratio over the bill rate, a year",
+    "placebo max sharpe": "Placebo max Sharpe ratio, a year",
+    "dsr expected max": "DSR expected max Sharpe ratio, a year",
+}
+
+
+def periods_a_year(periods: int, start: str, end: str) -> float | None:
+    """A record's periods a year, from its count and its span (#1348).
+
+    Args:
+        periods: The record's periods.
+        start: Its first period's end, as an ISO 8601 time.
+        end: Its last period's end.
+
+    Returns:
+        The periods a year, or None when the span is not above zero.
+    """
+    from datetime import datetime  # here, as the module needs no time otherwise
+
+    days = (datetime.fromisoformat(end) - datetime.fromisoformat(start)).days
+    return periods / (days / 365.25) if days > 0 else None
+
+
+def yearly(name: str, value: float, se: float | None,
+           per_year: float | None) -> tuple[str, str]:  # fmt: skip
+    """A metric's label and text, annualised when it is a per-period ratio (:data:`ANNUAL`).
+
+    A ratio of a period's mean to its spread grows with the root of the periods a year, and
+    so does its error.
+
+    Args:
+        name: The metric's code name.
+        value: Its value, per period when it is in :data:`ANNUAL`.
+        se: Its standard error, or None.
+        per_year: The record's periods a year, or None to show it as it is.
+
+    Returns:
+        The label and the text (:func:`label`, :func:`text`).
+    """
+    if name not in ANNUAL or per_year is None:
+        return label(name), text(name, value, se)
+    scale = math.sqrt(per_year)
+    return ANNUAL[name], text(name, value * scale, None if se is None else se * scale)
 
 
 def label(name: str) -> str:
@@ -114,19 +166,24 @@ def text(name: str, value: float, error: float | None = None) -> str:
     return f"{shown} ± {form.replace(':+', ':').format(error)}"
 
 
-def summary(returns: Sequence[float], years: float) -> dict[str, float]:
+def summary(returns: Sequence[float], years: float,
+            bills: Sequence[float] = ()) -> dict[str, float]:  # fmt: skip
     """The metrics of one series of period returns.
 
     Args:
         returns: Each period's return, as a fraction.
         years: The span of the series, in years.
+        bills: Each period's bill return, on the same periods, or none (#1348). The Sharpe
+            and Sortino ratios are over them. With none, they are over 0.
 
     Returns:
         ``total`` and ``a year`` (compounded returns), ``volatility``, ``sharpe`` and
         ``sortino`` (annualised by the periods a year), and ``max drawdown`` (the worst fall
-        from a peak). Each is a fraction. The Sharpe ratio is NaN for a series with no
-        variance. The Sortino ratio, at a target of 0, divides by the root mean square of
-        the losses over all the periods (``metrics.sortino``). It is NaN with no loss (#1346).
+        from a peak). Each is a fraction. The Sharpe ratio divides the mean excess over the
+        bills by its standard deviation. The Sortino ratio, at a target of the bills,
+        divides by the root mean square of the excess's losses over all the periods
+        (``metrics.sortino``, #1346). Each ratio is NaN when its divisor is at most
+        :data:`FLAT`, as a series of the bills' own returns is.
 
     Raises:
         ValueError: The series is empty, or the span isn't above zero.
@@ -140,14 +197,14 @@ def summary(returns: Sequence[float], years: float) -> dict[str, float]:
         peak = max(peak, equity)
         drawdown = min(drawdown, equity / peak - 1)
     per_year = len(returns) / years
-    sd = statistics.pstdev(returns)
-    mean = statistics.fmean(returns)
-    down = math.sqrt(sum(min(r, 0.0) ** 2 for r in returns) / len(returns))
+    excess = [r - b for r, b in zip(returns, bills, strict=True)] if bills else list(returns)
+    sd, mean = statistics.pstdev(excess), statistics.fmean(excess)
+    down = math.sqrt(sum(min(x, 0.0) ** 2 for x in excess) / len(excess))
     return {
         "total": equity - 1,
         "a year": equity ** (1 / years) - 1,
-        "volatility": sd * math.sqrt(per_year),
-        "sharpe": mean / sd * math.sqrt(per_year) if sd else math.nan,
-        "sortino": mean / down * math.sqrt(per_year) if down else math.nan,
+        "volatility": statistics.pstdev(returns) * math.sqrt(per_year),
+        "sharpe": mean / sd * math.sqrt(per_year) if sd > FLAT else math.nan,
+        "sortino": mean / down * math.sqrt(per_year) if down > FLAT else math.nan,
         "max drawdown": drawdown,
     }
