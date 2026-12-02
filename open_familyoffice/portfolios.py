@@ -19,7 +19,7 @@ from collections.abc import Mapping, Sequence
 from dataclasses import replace
 from datetime import datetime
 
-from open_familyoffice import betas, cash, fxcarry, portfolio_weights
+from open_familyoffice import betas, cash, fragility, fxcarry, portfolio_weights
 from open_familyoffice import capital as use
 from open_familyoffice.actions import CLOSE, basis
 from open_familyoffice.benchmarks import Policy
@@ -242,9 +242,10 @@ def evaluate_portfolio(registry: Registry, records: Records, portfolio: Portfoli
     alone = {s.id: simulate(m, strategy_policy(registry, s, records, targets_of[s.id], feed),
                             model, capital, s.horizon) for s in held}  # fmt: skip
     weights = {h.strategy: weight(portfolio, h) for h in portfolio.holdings}
+    frag = fragility.for_portfolio(run, m, records, registry, portfolio, targets_of, settings)
     extra = {**report(run, m, records, at, settings), **contributions(alone, weights, run),
              **betas.report(run, benchmarks[0], m.times, records, at),
-             **use.report(alone, weights, seed=settings.seed)}  # fmt: skip
+             **use.report(alone, weights, seed=settings.seed), **frag}  # fmt: skip
     base = benchmarks[0].returns
     series = tuple((run.times[i], run.returns[i], base[i]) for i in range(len(run.times)))
     e = _report(replace(judge(case), series=series), run, registry, tickers, settings, extra)

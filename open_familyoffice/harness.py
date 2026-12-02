@@ -54,6 +54,7 @@ from open_familyoffice.dividend_tax import Dividend, net_dividends
 from open_familyoffice.evaluation import Evaluation
 from open_familyoffice.feed import Feed, Lazy, incremental, incremental_scheduled
 from open_familyoffice.fetchers import backfill
+from open_familyoffice.fragility import for_strategy as _fragility
 from open_familyoffice.harness_checks import _excess as _excess
 from open_familyoffice.harness_checks import with_checks as _report
 from open_familyoffice.matching import Trade, reinvested
@@ -414,8 +415,7 @@ def evaluate(  # long-function: one run, then its benchmarks, its oracle and its
     """
     tickers = list(strategy.tickers)
     firsts = {t: registry.tickers[t].sources[0] for t in tickers}
-    delays = _ticker_delays(registry, [strategy])  # at the bars it reads (#1229)
-    m = market({t: records[src] for t, src in firsts.items()}, at, delays,
+    m = market({t: records[s] for t, s in firsts.items()}, at, _ticker_delays(registry, [strategy]),
                {t: registry.tickers[t].spread for t in tickers})  # fmt: skip
     money = {t: registry.tickers[t].currency for t in tickers}
     pays = {t: s for t in tickers for s in registry.tickers[t].sources
@@ -438,17 +438,17 @@ def evaluate(  # long-function: one run, then its benchmarks, its oracle and its
     excess = min(_excess(run, b, settings) for b in runs)
     # With no family there is one trial, whose DSR is its PSR, which takes no variance.
     others, variance = family if family else ([], 0.0)  # pragma: no mutate, equivalent
-    rows = [*others, list(run.returns)]
-    case = Case("strategies", strategy.id, at.isoformat(), run.times[0], run.times[-1], rows,
-                len(rows) - 1, variance, held.returns, excess, not oracle.saw_future,
-                seed=settings.seed, lags=min(5, len(run.returns) - 1),
+    case = Case("strategies", strategy.id, at.isoformat(), run.times[0], run.times[-1],
+                [*others, list(run.returns)], len(others), variance, held.returns, excess,
+                not oracle.saw_future, seed=settings.seed, lags=min(5, len(run.returns) - 1),
                 block=min(5, len(run.returns)), exposure=mean_gross(run.held),
                 cash_benchmark=strategy.benchmark == CASH)  # fmt: skip
     series = tuple((run.times[i], run.returns[i], held.returns[i]) for i in range(len(run.times)))
     cm, cc = side_reports(registry, records, strategy, run, runs, m, at, settings)  # #961, #1184
-    extra = report(run, m, records, at, settings) | betas.report(run, held, m.times, records, at)
+    extra = (report(run, m, records, at, settings) | betas.report(run, held, m.times, records, at)
+             | cm | _fragility(run, m, records, registry, strategy, targets, settings))  # fmt: skip
     e = _report(replace(judge(case), series=series), run, registry, tickers, settings,
-                extra | cm, strategy.leverage)  # fmt: skip
+                extra, strategy.leverage)  # fmt: skip
     extra_c = (cc + quality.checks(registry, records, firsts, at, strategy.horizon,
                settings.bad_tick_sigmas) + pointintime.checks(settings.features, m)
                + fxcarry.check(m, run))  # fmt: skip
