@@ -1,14 +1,17 @@
-"""A strategy's own search of its parameters, run point by point on its market (#435).
+"""A strategy's own search of its parameters, run point by point on its market (#435, #485).
 
 A strategy that declares a ``search`` is deflated for every point of its grid. So
-``harness.evaluate`` runs each point here, and counts each as a trial.
+``harness.evaluate`` runs each point here and counts each as a trial. It also reports the
+empirical placebo maximum Sharpe ratio beside DSR's expected maximum (:mod:`placebo`).
 """
 
 from __future__ import annotations
 
+from collections.abc import Sequence
 from typing import TYPE_CHECKING
 
-from open_familyoffice import search
+from open_familyoffice import placebo, search
+from open_familyoffice.evaluation import Check, Estimate
 from open_familyoffice.strategies import point_targets
 
 if TYPE_CHECKING:
@@ -16,9 +19,15 @@ if TYPE_CHECKING:
     from open_familyoffice.units import Registry, Strategy
 
 
-def searched(registry: Registry, records: Records, strategy: Strategy, m: Market,
-              settings: Settings) -> tuple[list[list[float]], float] | None:  # fmt: skip
-    """The trials of a strategy's own search, or None when it declares none (#435).
+def searched(
+    registry: Registry,
+    records: Records,
+    strategy: Strategy,
+    m: Market,
+    settings: Settings,
+    bills: Sequence[float] | None = None,
+) -> tuple[list[list[float]], float, dict[str, Estimate], tuple[Check, ...]] | None:
+    """The trials and placebo baseline of a strategy's own search, or None when none (#435, #485).
 
     Args:
         registry: The registry.
@@ -26,14 +35,26 @@ def searched(registry: Registry, records: Records, strategy: Strategy, m: Market
         strategy: The strategy.
         m: Its market.
         settings: The settings.
+        bills: Optional period bill returns for excess-return placebo sign flips.
 
     Returns:
-        The family that ``evaluate`` deflates for (``search.family``), or None.
+        ``(others, variance, placebo_metrics, placebo_checks)``, or None when ``strategy``
+        declares no search.
     """
     if not strategy.search:
         return None
-    return search.family([point(registry, records, p, m, settings).returns
-                          for p in search.points(strategy)])  # fmt: skip
+    runs = [list(point(registry, records, p, m, settings).returns) for p in search.points(strategy)]
+    others, variance = search.family(runs)
+    if len(runs[0]) < 2:
+        return others, variance, {}, ()
+    metrics, checks = placebo.report(
+        runs,
+        variance,
+        bills=bills,
+        block=min(placebo.BLOCK, len(runs[0])),
+        seed=settings.seed,
+    )
+    return others, variance, metrics, checks
 
 
 def point(registry: Registry, records: Records, point: Strategy, m: Market,
