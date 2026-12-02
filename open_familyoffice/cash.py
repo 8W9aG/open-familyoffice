@@ -121,18 +121,48 @@ def excess_sharpe(returns: Sequence[float], bills: Sequence[float]) -> Estimate:
     return sharpe(excess)
 
 
-def check(bills: Sequence[float]) -> Check:
+def gaps(rates: Mapping[datetime, float], ends: Sequence[datetime]) -> tuple[int, int]:
+    """The periods with no known bill rate, before the first known one and after it (#1190).
+
+    Args:
+        rates: Each period's bill return with a known rate, by its end (``Market.cash``).
+        ends: The run's period ends.
+
+    Returns:
+        The leading periods, before the first with a rate, then the gaps after it. Both are
+        0 when no period has a rate, which :func:`check` reports on its own.
+    """
+    known = [end in rates for end in ends]
+    if not any(known):
+        return 0, 0
+    first = known.index(True)
+    return first, known[first:].count(False)
+
+
+def check(bills: Sequence[float], missing: tuple[int, int] = (0, 0)) -> Check:
     """Whether idle cash earned the bill rate. It doesn't change the verdict.
 
     Args:
         bills: The run's bill returns (``Run.bills``), none when no rate was known.
+        missing: The periods with no known rate, before the first known one and after it
+            (:func:`gaps`, ``Run.bill_gaps``).
 
     Returns:
-        The check: passed when some period had a known rate, even a rate of 0.
+        The check. It fails when no period had a rate, or when a period after the first
+        known rate has none, which earns nothing. Periods before the first rate pass, with
+        their count: the rate's series starts later than the run.
     """
-    return Check("risk-free rate", bool(bills), f"{WARNING} (#461): "
-                 + ("idle cash earns FRED's three-month bill rate (DTB3)" if bills
-                    else "idle cash earns nothing, because DTB3 isn't in the store"))  # fmt: skip
+    leading, interior = missing
+    if not bills:
+        reason = "idle cash earns nothing, because DTB3 isn't in the store"
+    elif interior:
+        reason = (f"idle cash earns DTB3, but {interior} period(s) after its first known rate "
+                  "have none, and earn nothing")  # fmt: skip
+    else:
+        reason = "idle cash earns FRED's three-month bill rate (DTB3)" + (
+            f", from its first known rate: the first {leading} period(s) earn nothing"
+            if leading else "")  # fmt: skip
+    return Check("risk-free rate", bool(bills) and not interior, f"{WARNING} (#461): {reason}")
 
 
 def financing(target: Mapping[str, float], length: float, model: CostModel) -> float:

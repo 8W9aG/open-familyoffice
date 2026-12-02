@@ -35,6 +35,8 @@ class Run:
             through (#439).
         touched: The unfilled maker orders that touched the limit without trading through.
         ruined: The end time of the period that lost all the capital, or None (#1069).
+        bill_gaps: The periods with no known bill rate: those before the first known rate,
+            then those after it (#1190).
     """
 
     times: tuple[str, ...]
@@ -53,3 +55,4 @@ class Run:
     unfilled: int = 0
     touched: int = 0
     ruined: str | None = None
+    bill_gaps: tuple[int, int] = (0, 0)
