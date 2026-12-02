@@ -17,7 +17,7 @@ import argparse
 import json
 import statistics
 import sys
-from collections.abc import Mapping, Sequence
+from collections.abc import Iterable, Mapping, Sequence
 from pathlib import Path
 from typing import Any
 
@@ -90,6 +90,97 @@ def format_run_line(run_index: int, record: Mapping[str, Any]) -> str:
         f"in={tokens['total_input']:,} | out={tokens['output_tokens']:,} | "
         f"cost=${tokens['cost_usd']:.2f} | {summary}"
     )
+
+
+# Input keys that best name what a tool call does, in order of preference.
+TOOL_KEYS = ("command", "file_path", "path", "pattern", "url", "skill", "description", "prompt")
+WIDTH = 120  # the most characters of one progress line
+
+
+def _short(text: str) -> str:
+    """Return the first line of ``text``, trimmed to :data:`WIDTH` characters.
+
+    Args:
+        text: Any text.
+
+    Returns:
+        The first non-empty line, trimmed, or an empty string.
+    """
+    lines = [line.strip() for line in text.splitlines() if line.strip()]
+    return lines[0][:WIDTH] if lines else ""
+
+
+def progress_lines(event: Mapping[str, Any]) -> list[str]:
+    """Return one short line for each tool call and text block in a stream-json event.
+
+    Args:
+        event: One event from ``claude -p --output-format stream-json --verbose``.
+
+    Returns:
+        Lines such as ``Bash: make test`` or ``text: Claimed draw-1``. An event that is not
+        an assistant message gives no lines.
+    """
+    if event.get("type") != "assistant":
+        return []
+    content = (event.get("message") or {}).get("content") or []
+    found: list[str] = []
+    for block in content:
+        if block.get("type") == "text" and (shown := _short(str(block.get("text") or ""))):
+            found.append(f"text: {shown}")
+        elif block.get("type") == "tool_use":
+            given = block.get("input") or {}
+            key = next((k for k in TOOL_KEYS if given.get(k)), None)
+            detail = _short(str(given[key])) if key else ""
+            found.append(f"{block.get('name')}: {detail}".rstrip(": ").rstrip())
+    return found
+
+
+def stream(
+    source: Iterable[str], run_index: int, log: Path, events: Path | None, quiet: bool
+) -> int:
+    """Show a stream-json run as it happens, and keep its result line (#1448).
+
+    Each event goes to ``events`` unchanged. Each tool call and text block prints one
+    progress line, unless ``quiet``. The ``result`` event goes to ``log``, so the log keeps
+    one result line per run, and prints the run's summary line.
+
+    Args:
+        source: The lines of ``claude -p --output-format stream-json --verbose``.
+        run_index: The 1-based run counter.
+        log: The JSONL file of result lines (``logs/<skill>.jsonl``).
+        events: The JSONL file of every event, or None to keep no events.
+        quiet: True to print only the summary line.
+
+    Returns:
+        0 when the run gave a result with no error, else 1.
+    """
+    status = 1  # no result event is a failure
+    seen = False
+    for raw in source:
+        raw = raw.strip()
+        if not raw:
+            continue
+        if events is not None:
+            with events.open("a", encoding="utf-8") as handle:
+                handle.write(raw + "\n")
+        try:
+            event = json.loads(raw)
+        except json.JSONDecodeError:
+            if not quiet:
+                print(f"[run {run_index}] {_short(raw)}", flush=True)
+            continue
+        if not quiet:
+            for line in progress_lines(event):
+                print(f"[run {run_index}] {line}", flush=True)
+        if event.get("type") == "result":
+            seen = True
+            with log.open("a", encoding="utf-8") as handle:
+                handle.write(json.dumps(event) + "\n")
+            print(format_run_line(run_index, event), flush=True)
+            status = 1 if event.get("is_error") else 0
+    if not seen:
+        print(f"run {run_index}: error | no result event from claude", flush=True)
+    return status
 
 
 def summarize_loop_log(path: Path) -> list[dict[str, Any]]:
@@ -289,7 +380,13 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser.add_argument("--run", type=int, default=1, help="run counter for --summary-line")
     parser.add_argument("--last", type=int, default=5, help="recent runs to print (0 for all)")
     parser.add_argument("--min-calls", type=int, default=1, help="skip runs with fewer calls")
+    parser.add_argument("--stream", type=Path, help="read stream-json on stdin; keep results here")
+    parser.add_argument("--events", type=Path, help="with --stream: keep every event here")
+    parser.add_argument("--quiet", action="store_true", help="with --stream: summary line only")
     args = parser.parse_args(argv)
+    # agent_loop.sh pipes each run's stream-json events here, to show the run as it happens.
+    if args.stream is not None:
+        return stream(sys.stdin, args.run, args.stream, args.events, args.quiet)
     # Streaming mode for agent_loop.sh formats one JSON result per iteration from stdin.
     if args.summary_line:
         record = json.loads(sys.stdin.read())
