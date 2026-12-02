@@ -17,6 +17,7 @@ from __future__ import annotations
 import json
 import math
 import re
+import urllib.error
 from collections import Counter
 from datetime import datetime, timedelta
 from pathlib import Path
@@ -64,6 +65,9 @@ class Filing(NamedTuple):
     document: str  # the primary document's file name
 
 
+NOT_FOUND = 404  # EDGAR's answer for a listed document it no longer serves
+
+
 def listed(pages: list[dict[str, list[str]]]) -> list[Filing]:
     """A company's 10-K, 10-Q and S-1 filings, amendments included, in time order.
 
@@ -71,12 +75,13 @@ def listed(pages: list[dict[str, list[str]]]) -> list[Filing]:
         pages: The columns of each submissions page: ``filings.recent``, then each older page.
 
     Returns:
-        The filings.
+        The filings. A filing that EDGAR lists with no primary document, as it does for some
+        filed before 2001, is left out: it has no document to read.
     """
     found = []
     for page in pages:
         for n, form in enumerate(page["form"]):
-            if form.removesuffix("/A") in FORMS:
+            if form.removesuffix("/A") in FORMS and page["primaryDocument"][n]:
                 when = datetime.fromisoformat(page["acceptanceDateTime"][n])
                 found.append(Filing(when.isoformat(), form, page["accessionNumber"][n],
                                     page["primaryDocument"][n]))  # fmt: skip
@@ -269,6 +274,32 @@ def read(root: Path, cik: int, filing: Filing, get: Get) -> dict[str, str]:
     return parts
 
 
+def readable(root: Path, cik: int, filings: list[Filing], get: Get) -> dict[str, dict[str, str]]:
+    """Each filing's parts, by accession number, leaving out a filing whose document is gone.
+
+    EDGAR's index lists some documents that its archive no longer serves. One such filing
+    gives no text, so it is left out, as a filing with no primary document is (:func:`listed`).
+
+    Args:
+        root: The store's root.
+        cik: The company's CIK.
+        filings: The filings.
+        get: Reads one URL of the SEC's, with its contact.
+
+    Returns:
+        The parts (:func:`read`) of each filing that could be read. Any error from EDGAR
+        other than 404 Not Found is raised as it came.
+    """
+    out = {}
+    for filing in filings:
+        try:
+            out[filing.accession] = read(root, cik, filing, get)
+        except urllib.error.HTTPError as error:
+            if error.code != NOT_FOUND:
+                raise
+    return out
+
+
 def pull(
     store: Store,
     cik: int,
@@ -301,8 +332,8 @@ def pull(
         if not SUBMISSION.fullmatch(name):
             raise ValueError(f"{name!r} is not a submissions file")
         pages.append(json.loads(get(SUBMISSIONS_URL.format(name=name))))
-    filings = listed(pages)
-    parts = {f.accession: read(store.root, cik, f, get) for f in filings}
+    parts = readable(store.root, cik, listed(pages), get)
+    filings = [f for f in listed(pages) if f.accession in parts]  # those with a document
     # Score point-in-time tone across all cached 10-Ks and 10-Qs when a dictionary is available.
     words = dictionary or tone.cached_dictionary(store.root)
     tones = (
