@@ -19,15 +19,16 @@ from typing import Any
 
 import numpy as np
 
-from open_familyoffice.bartime import event_stamps, hours, in_window, weekend
+from open_familyoffice.bartime import event_stamps, hours, in_window, month_days, weekend
 from open_familyoffice.feed import Readings as Feed
-from open_familyoffice.spec import EVENT_WINDOWS, GRAMMAR, Parameters
+from open_familyoffice.spec import EVENT_WINDOWS, GRAMMAR, MONTH_DAYS, Parameters
 from open_familyoffice.store import KNOWN
 
 CLOSE, VALUE = "Close", "value"  # the fields that price and series read by default
-INPUTS = ("price", "series", "clock", "filed", "insider", "earnings", "member", "since")
+INPUTS = ("price", "series", "clock", *MONTH_DAYS, "filed", "insider", "earnings", "member",
+          "since")  # fmt: skip
 # The inputs that read one value at each of the ticker's bars with a close (#1074).
-BAR_INPUTS = ("price", "clock", "insider", "since", *EVENT_WINDOWS)
+BAR_INPUTS = ("price", "clock", *MONTH_DAYS, "insider", "since", *EVENT_WINDOWS)
 BARS, OWN = "bars", "series"  # the clocks of a node (clock_of). "" is a node with no input.
 Node = Mapping[str, Any]
 _EXTRA_FIELDS = {
@@ -361,6 +362,14 @@ class Context:
                 self.data.ticker(self.ticker),
                 lambda bs: [hours(b.time, zone) for b in bs if CLOSE in b.values],
             )
+        if op in MONTH_DAYS:
+            weekdays, end = key[3] == "weekdays", op == "month_end"
+            return (
+                self.data.ticker(self.ticker),
+                lambda bs: [
+                    month_days(b.time, weekdays=weekdays, end=end) for b in bs if CLOSE in b.values
+                ],
+            )
         if op == "price":
             weekdays = key[2] == "True"
             return (
@@ -387,12 +396,13 @@ class Context:
         """An input's values, oldest first.
 
         Args:
-            op: "price", "series", "clock", "filed", "insider", "member" or "since".
+            op: One of :data:`INPUTS`.
             args: The input's fields.
 
         Returns:
-            The values of the bars that have the field. A clock reads the ticker's bars that
-            have a close, as ``price`` does with every day, so the two line up bar for bar.
+            The values of the bars that have the field. A clock, ``month_start`` and
+            ``month_end`` read the ticker's bars that have a close, as ``price`` does with every
+            day, so they line up with it bar for bar.
             ``price`` with ``days: weekdays`` leaves out the weekend's bars.
         """
         if op == "price":
@@ -401,6 +411,8 @@ class Context:
             key = (args["dataset"], args["symbol"], args.get("field", VALUE))
         elif op == "clock":
             key = (self.ticker, CLOSE, args["zone"])
+        elif op in MONTH_DAYS:
+            key = (self.ticker, CLOSE, op, args["days"])
         else:
             key = (self.ticker, op, args[_EXTRA_FIELDS[op][0]])
         cached = self.cache.get(key)

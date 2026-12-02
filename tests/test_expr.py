@@ -16,6 +16,7 @@ PARAMS = {
     "ahead": 63,
     "step": 21,
     "win": 10,
+    "days": 3,
 }
 
 # Every operator in spec.GRAMMAR tested in both expression form and canonical tree form.
@@ -42,6 +43,12 @@ OPERATOR_CASES = [
         {"series": {"dataset": "fred", "symbol": "VIXCLS", "field": "value"}},
     ),
     ("clock(America/New_York)", {"clock": {"zone": "America/New_York"}}),
+    ("month_end(weekdays)", {"month_end": {"days": "weekdays"}}),
+    ("month_start(all)", {"month_start": {"days": "all"}}),
+    (
+        "month_end(weekdays) <= $days",
+        {"le": {"a": {"month_end": {"days": "weekdays"}}, "b": {"value": {"name": "days"}}}},
+    ),
     ("filed(revenue)", {"filed": {"field": "revenue"}}),
     ("insider(buys)", {"insider": {"field": "buys"}}),
     ("earnings(sue)", {"earnings": {"field": "sue"}}),
@@ -225,6 +232,9 @@ def test_precedence_parentheses_and_whitespace_compile_cleanly():
         ("series(fred.VIXCLS", r"series: expected '\)'"),
         ("forecast(price, price, win, ahead, step)", r"forecast\.x: expected '\['"),
         ("forecast(price, [price win, ahead, step)", r"forecast\.x: expected '\]'"),
+        ("month_end()", "^month_end: missing argument days$"),
+        ("month_end(3)", r"^month_end\.days: bare number '3' is not allowed$"),
+        ("month_start(weekdays, all)", "^month_start: too many arguments$"),
     ],
 )
 def test_parser_refuses_bad_expressions(bad, match):
