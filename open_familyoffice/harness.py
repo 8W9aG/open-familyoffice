@@ -355,7 +355,8 @@ def strategy_policy(registry: Registry, strategy: Strategy, records: Records,
             The targets.
         """
         lazy = Lazy(shown, now, read, delays, events=ev)
-        data = Data(registry, lazy, lambda src: first(wanted[src], src.dataset), earnings_cache)
+        data = Data(registry, lazy, lambda src: first(wanted[src], src.dataset), earnings_cache,
+                    now)  # fmt: skip
         return checked(strategy, targets(data, now))
 
     return policy

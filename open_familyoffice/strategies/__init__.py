@@ -29,7 +29,7 @@ from datetime import datetime, timedelta
 from typing import Any, cast
 
 from open_familyoffice import earnings as pead
-from open_familyoffice import fxcarry, spinoffs, wikipedia
+from open_familyoffice import fxcarry, spincos, spinoffs, wikipedia
 from open_familyoffice.benchmarks import benchmark_tickers
 from open_familyoffice.cash import RISK_FREE
 from open_familyoffice.fetchers import backfill
@@ -48,6 +48,9 @@ EDGAR = "sec-edgar"  # a ticker's source here has its CIK, for 8-K Item 2.02 rel
 INDEX = "index-history"  # a ticker's source here is its index symbol, read by index (#865)
 INSIDERS = "sec-insiders"  # a ticker's source here has its CIK, daily Form 4 sums (#908)
 DAILY_ONLY = (INSIDERS, wikipedia.DATASET)  # daily bars only, read daily at any horizon
+# A ticker whose last price is older than this has ended, as a delisted one does (#1393).
+# Holidays, halts and gaps in the data are shorter. Yahoo's longest FX gap is 18 days (2008).
+ENDED = timedelta(days=31)
 
 
 EarningsCache = dict[str, tuple[list[Bar], int, list[Bar], int, dict[str, list[Bar]]]]
@@ -68,20 +71,30 @@ class Data:
         default=None, repr=False, compare=False
     )
     _earnings: EarningsCache = field(default_factory=dict, repr=False, compare=False)
+    # The time the rule reads at. A ticker whose prices have ended by then has no bars (#1393).
+    now: datetime | None = None
     _spinoffs: dict[int, list[tuple[str, float]]] = field(
         default_factory=dict, init=False, repr=False, compare=False
     )
 
     def ticker(self, ticker: str) -> list[Bar]:
-        """The bars of a ticker's first source.
+        """The bars of a ticker's first source, while its prices go on.
+
+        A ticker whose last bar is more than :data:`ENDED` before :attr:`now` has ended, as a
+        delisted stock does. Its old bars would keep its last values, and a rule would keep
+        choosing a ticker that can't trade (#1393). So it has none, and every rule reads it as
+        absent.
 
         Args:
             ticker: The ticker's id.
 
         Returns:
-            The bars, in time order.
+            The bars, in time order, or none once the ticker has ended.
         """
-        return self.series[self.registry.tickers[ticker].sources[0]]
+        bars = self.series[self.registry.tickers[ticker].sources[0]]
+        if self.now is None or not bars:
+            return bars
+        return [] if datetime.fromisoformat(bars[-1].time) < self.now - ENDED else bars
 
     def filed(self, ticker: str, field: str) -> list[Bar]:
         """The bars of one field of a ticker's filings in ``sec-xbrl`` (#828).
@@ -211,24 +224,9 @@ class Data:
         if cik is None:
             return []
         if not self._spinoffs:
-            for e in self.series.get(Source("sec-edgar", spinoffs.SYMBOL), []):
-                if spinoffs.SPINCO in e.values and spinoffs.DISTRIBUTION in e.values:
-                    self._spinoffs.setdefault(int(e.values[spinoffs.SPINCO]), []).append(
-                        (e.time, e.values[spinoffs.DISTRIBUTION])
-                    )
-        filings = self._spinoffs.get(int(cik))
-        if not filings:
-            return []
-        bars, accepted = [], [time for time, _ in filings]  # in time order, as filed
-        for bar in self.ticker(ticker):
-            if "Close" not in bar.values:
-                continue
-            filed = bisect.bisect_right(accepted, bar.time)  # the filings accepted by the bar
-            if filed:
-                dist = filings[filed - 1][1]  # the latest one's date
-                days = (datetime.fromisoformat(bar.time).timestamp() - dist) / 86_400.0
-                bars.append(Bar(bar.time, {"days": days}))
-        return bars
+            events = self.series.get(Source("sec-edgar", spinoffs.SYMBOL), [])
+            self._spinoffs.update(spincos.dated(events))
+        return spincos.days_since(self.ticker(ticker), self._spinoffs.get(int(cik), []))
 
     def released(self, dataset: str, symbol: str) -> Mapping[float, float]:
         """When each bar of a series first became visible, from its vintages (#1074).

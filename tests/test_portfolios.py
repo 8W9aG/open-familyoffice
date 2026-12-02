@@ -222,7 +222,8 @@ def test_each_strategy_reads_its_own_data_through_the_registry():
                "b": lambda d, _n: {"BBB": 1.0 if d.ticker("BBB") else 0.0}}  # fmt: skip
     e = evaluate_portfolio(reg, records, p, reading, AT, Settings(FREE))
     assert e.metrics["contribution a return"].value != 0.0
-    assert combined(reg, p, records, reading)(AT, {}) == {
+    last = datetime.fromisoformat(records[Source("prices", "AAA")][-1]["time"])
+    assert combined(reg, p, records, reading)(last, {}) == {  # read while both trade (#1393)
         "AAA": pytest.approx(0.6), "BBB": pytest.approx(0.4)}  # fmt: skip
 
 

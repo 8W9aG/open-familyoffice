@@ -1063,3 +1063,52 @@ def test_simulate_accepts_valid_finite_weights_including_late_listed_tickers():
     assert len(run.returns) == 3 and all(math.isfinite(r) for r in run.returns)
     assert run.held[0] == {"A": 0.5} and run.held[2] == {"A": 0.5, "LATE": 0.5}
     assert len(run.dividends) == 2
+
+
+# A ticker whose prices end (#1393)
+
+
+def _live(data, now):
+    """Equal weights on each ticker with bars, as a rule that reads its prices does."""
+    live = [t for t in ("AAA", "GONE") if data.ticker(t)]
+    return {t: 1.0 / len(live) for t in live}
+
+
+def test_a_ticker_whose_prices_end_leaves_the_rule_and_its_weight_goes_on_working():
+    from open_familyoffice.strategies import ENDED
+
+    reg, s = _registry(["AAA", "GONE"])
+    gone_after = 5  # its last bar is on day 5, as a delisting
+    gone = [_line(d, {"Close": 50.0}) for d in range(gone_after + 1)]
+    records = {Source("prices", "AAA"): [_line(d, {"Close": 100.0 + d}) for d in range(40)],
+               Source("prices", "GONE"): gone}  # fmt: skip
+    run = simulate(market(records_by_ticker(records), AT), harness.strategy_policy(
+        reg, s, records, _live), FREE, 1000.0)  # fmt: skip
+    # Each period's holdings, by the time the rule chose them: the period's start.
+    held = dict(zip((m.isoformat() for m in market(records_by_ticker(records), AT).times),
+                    run.held, strict=False))  # fmt: skip
+    last = T0 + timedelta(days=gone_after)
+    assert held[(last - timedelta(days=1)).isoformat()] == {"AAA": 0.5, "GONE": 0.5}
+    # From its last bar it can't trade, so it is sold. Up to ENDED after that bar, the rule
+    # still counts it, so its half waits in cash.
+    assert held[last.isoformat()] == held[(last + ENDED).isoformat()] == {"AAA": 0.5}
+    # After it, the rule leaves it out, and all the weight goes to the live ticker.
+    assert held[(last + ENDED + timedelta(days=1)).isoformat()] == {"AAA": 1.0}
+    assert run.held[-1] == {"AAA": 1.0}
+    assert sum(t.asset == "GONE" and t.quantity < 0 for t in run.trades) == 1  # sold in full
+
+
+def records_by_ticker(records):
+    return {src.symbol: lines for src, lines in records.items()}
+
+
+def test_a_rule_reads_no_bars_of_a_ticker_once_its_prices_have_ended():
+    from open_familyoffice.strategies import ENDED, Data
+
+    reg, _ = _registry(["AAA"])
+    bars = [Bar(T0.isoformat(), {"Close": 1.0})]
+    series = {Source("prices", "AAA"): bars}
+    assert Data(reg, series).ticker("AAA") == bars  # with no time, as before
+    assert Data(reg, series, now=T0 + ENDED).ticker("AAA") == bars  # at the edge: still on
+    assert Data(reg, series, now=T0 + ENDED + timedelta(seconds=1)).ticker("AAA") == []
+    assert Data(reg, {Source("prices", "AAA"): []}, now=T0).ticker("AAA") == []
