@@ -110,4 +110,4 @@ jobs:
         env:
           MODAL_TOKEN_ID: ${{ secrets.MODAL_TOKEN_ID }}
           MODAL_TOKEN_SECRET: ${{ secrets.MODAL_TOKEN_SECRET }}
-        run: uv run --frozen --no-sync modal run scripts/modal_app.py::tick
+        run: uv run --frozen --no-sync python scripts/modal_task.py scheduled

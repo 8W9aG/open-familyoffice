@@ -6,7 +6,7 @@ metrics, may leave it. Its downloads go through a checkout, so someone downloads
 by hand and puts them on the Volume:
 
     modal volume put open-familyoffice-data <folder> /inbox/optionsdx/
-    uv run --frozen --only-group modal modal run scripts/modal_app.py::import_optionsdx
+    uv run --frozen --only-group modal python scripts/modal_task.py import-optionsdx
 
 A file has one row per quote time, expiry and strike, with the call's and the put's fields
 side by side. Its headers are in brackets, such as ``[C_BID]``. The underlying is the start
