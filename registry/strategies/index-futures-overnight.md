@@ -30,3 +30,34 @@ Yahoo keeps about two years of hourly bars, so the sample is short.
 Expected: a higher net Sharpe ratio than holding the two all the time, since the overnight hours carry most of the return with less of the volatility.
 
 Refuted if the net Sharpe ratio is at or below the benchmark's, or the mean excess over bills after costs is at or below zero, or the deflated Sharpe ratio is below the harness's level. The rule trades twice a day, and futures' spreads come from the range estimator (#1175), so costs may decide it.
+
+## The result
+
+The test: `scripts/backtest.py index-futures-overnight`, on Yahoo's hourly continuous ES and NQ futures from 2024-07-12 to 2026-12-02 (13,694 periods), with idle cash at the three-month bill rate and UK tax.
+
+**Verdict label: rejected.** The deflated Sharpe ratio is 0.727 against the level 0.95. StepM doesn't reject a zero alpha, and the mean excess over 1/N after costs and tax is −0.000016 a period.
+
+| Metric | Strategy, net | 1/N of the two, held all the time |
+| --- | --- | --- |
+| Total | +11.2% | +31.5% |
+| A year | +4.5% | +12.2% |
+| Volatility | 13.7% | 19.3% |
+| Sharpe ratio | +0.39 | +0.69 |
+| Max drawdown | −21.5% | −23.5% |
+
+The book was in the market 75.0% of the hours. Costs came to 41.0% of capital, 76% of the Sharpe ratio before costs.
+
+**The thesis did not hold after costs, but did before them.** It named a net Sharpe ratio at or below the benchmark's as a refutation, and 0.39 is below 0.69. But costs take 76% of the Sharpe ratio before costs, which puts that ratio near 1.6, above the benchmark's 0.69, which pays almost no costs. So the overnight hours did earn more per unit of risk than holding all the time, as the paper says. Two trades a day on these costs ate it.
+
+**The costs are likely overstated.** ES and NQ have no quoted spread in the registry, so theirs come from the range estimator, which #1175 found measures volatility on hourly bars, not the spread. An E-mini's quoted spread is one tick, a fraction of a basis point. With real costs, this rule might clear its benchmark, which a rerun after quoted spreads for futures would show.
+
+## What it did without
+
+- **Quoted spreads for futures.** ES and NQ are on the range estimate (#1175).
+- **Adjusted futures.** The returns include Yahoo's roll jumps (#464).
+- **The cash open.** The rule exits at 09:00, half an hour before the cash open, since Yahoo's bars start on the hour.
+- **A long sample.** About two and a half years of hourly bars.
+
+## Literature issues opened
+
+None. Its source is reviewed already (`docs/literature/overnight-intraday-tug-of-war.md`).
