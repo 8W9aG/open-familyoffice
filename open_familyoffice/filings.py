@@ -68,6 +68,12 @@ class Filing(NamedTuple):
 
 
 NOT_FOUND = 404  # EDGAR's answer for a listed document it no longer serves
+# Each measure a filing's bar can hold. A rule reads one by name with text (#1255). They are the
+# similarities, the sections found, and the Loughran-McDonald tone of each part.
+FIELDS = (*(f"{m}_{p}" for m in ("cosine", "jaccard") for p in PARTS),
+          *(f"{p}_found" for p in PARTS[1:]),
+          *(f"tone_{n}_{k}_{p}" for n in tone.LISTS for k in ("share", "tfidf")
+            for p in PARTS))  # fmt: skip
 
 
 def listed(pages: list[dict[str, list[str]]]) -> list[Filing]:

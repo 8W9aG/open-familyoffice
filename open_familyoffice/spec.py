@@ -24,7 +24,9 @@ with ``days: all`` every day. They read only the calendar, never which bars come
 Monday to Friday, in UTC. Then a window of bars spans the same time for a coin that trades
 every day as for a stock (#823). ``forecast`` fits a regression on past samples only, and
 forecasts with today's inputs (#824). ``filed`` is a field of the ticker's own filings in
-``sec-xbrl``, such as its annual revenue, as filed by then (#828). ``insider`` reads a field
+``sec-xbrl``, such as its annual revenue, as filed by then (#828). ``text`` is a measure of
+the ticker's own 10-K and 10-Q text in ``sec-text``, such as ``jaccard_full``. It too is as
+filed by then (#1255). ``insider`` reads a field
 of the ticker's Form 4 filings in ``sec-insiders``, summed onto each trading day (#908). A
 rule can use it for net open-market purchases over a window (Lakonishok & Lee, 2001, #910;
 Cohen, Malloy & Pomorski, 2012, #911). ``views`` reads the daily views of the ticker's own
@@ -76,6 +78,7 @@ GRAMMAR: dict[str, dict[str, str]] = {
     **{op: {"days": "text"} for op in MONTH_DAYS},
     "filed": {"field": "text"},
     "insider": {"field": "text"},
+    "text": {"field": "text"},  # a measure of the ticker's own 10-K and 10-Q text (#1255)
     "views": {},  # the ticker's own Wikipedia article's daily views (#1334)
     "carry": {},  # a currency pair's base short rate less its quote short rate (#1415)
     "earnings": {"field": "text"},
@@ -175,6 +178,11 @@ def _check_choice(op: str, args: Mapping[str, Any], where: str) -> None:
         raise SpecError(f"{where}.price.dividends: one of {', '.join(DIVIDENDS)}")
     if op == "filed" and args["field"] not in NAMES:
         raise SpecError(f"{where}.filed.field: one of {', '.join(NAMES)}")
+    if op == "text":
+        from open_familyoffice.filings import FIELDS as TEXT_FIELDS  # filings reads the store
+
+        if args["field"] not in TEXT_FIELDS:
+            raise SpecError(f"{where}.text.field: one of {', '.join(TEXT_FIELDS)}")
     if op == "insider":
         from open_familyoffice.insiders import FIELDS as INSIDER_FIELDS  # store reads units/spec
 
@@ -341,6 +349,22 @@ def _found(rule: Any, op: str, key: str) -> set[str]:
         return set()
     found = {rule[op][key]} if isinstance(rule.get(op), Mapping) else set()
     return found.union(*(_found(v, op, key) for v in rule.values()))
+
+
+def text_fields(rule: Any) -> set[str]:
+    """The ``sec-text`` measures that a rule's ``text`` inputs read (#1255).
+
+    Args:
+        rule: A checked rule, or any part of one.
+
+    Returns:
+        The measures' names.
+
+    Examples:
+        >>> sorted(text_fields({"rank": {"of": {"text": {"field": "jaccard_full"}}}}))
+        ['jaccard_full']
+    """
+    return _found(rule, "text", "field")
 
 
 def filed_fields(rule: Any) -> set[str]:

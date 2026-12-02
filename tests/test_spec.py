@@ -39,6 +39,9 @@ class Fake:
     def insider(self, ticker, field):
         return self.series.get(Source("sec-insiders", f"{ticker}.{field}"), [])
 
+    def text(self, ticker, field):
+        return self.series.get(Source("sec-text", f"{ticker}.{field}"), [])
+
     def member(self, ticker, index):
         bars = self.series.get(Source("index-history", f"{index}.{ticker}"), [])
         return [Bar(b.time, {"member": b.values["value"]}) for b in bars]
@@ -597,6 +600,20 @@ def test_the_filed_fields_of_a_rule_are_found_wherever_they_are():
             "sizing": {"weights": "equal", "side": "long"}}  # fmt: skip
     assert spec.filed_fields(rule) == {"revenue", "equity"}
     assert spec.filed_fields({"score": PRICE}) == set()
+
+
+def test_text_reads_a_measure_of_the_ticker_s_own_filings():
+    similar = {Source("sec-text", "A.jaccard_full"): [0.9, 0.95, 0.6]}
+    node = {"text": {"field": "jaccard_full"}}
+    assert read(node, {"A": [1.0]}, series=similar) == 0.6  # the newest filing's
+    assert read({"lag": {"of": node, "bars": "n"}}, {"A": [1.0]}, series=similar) == 0.95
+    with pytest.raises(Short):  # B has no filings
+        read(node, {"A": [1.0], "B": [1.0]}, ticker="B", series=similar)
+    with pytest.raises(spec.SpecError, match=r"^rule.score.text.field: one of cosine_full, "):
+        spec.node({"text": {"field": "sentiment"}}, P, "rule.score")
+    tone = {"text": {"field": "tone_negative_share_risk"}}
+    rule = {"score": {"rank": {"of": node}}, "when": {"gt": {"a": tone, "b": PRICE}}}
+    assert spec.text_fields(rule) == {"jaccard_full", "tone_negative_share_risk"}
 
 
 def test_a_forecast_window_of_two_more_than_its_inputs_is_enough():

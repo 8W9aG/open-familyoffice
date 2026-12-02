@@ -543,6 +543,73 @@
         {
           "type": "object",
           "properties": {
+            "text": {
+              "type": "object",
+              "properties": {
+                "field": {
+                  "type": "string",
+                  "enum": [
+                    "cosine_full",
+                    "cosine_risk",
+                    "cosine_mdna",
+                    "jaccard_full",
+                    "jaccard_risk",
+                    "jaccard_mdna",
+                    "risk_found",
+                    "mdna_found",
+                    "tone_negative_share_full",
+                    "tone_negative_share_risk",
+                    "tone_negative_share_mdna",
+                    "tone_negative_tfidf_full",
+                    "tone_negative_tfidf_risk",
+                    "tone_negative_tfidf_mdna",
+                    "tone_positive_share_full",
+                    "tone_positive_share_risk",
+                    "tone_positive_share_mdna",
+                    "tone_positive_tfidf_full",
+                    "tone_positive_tfidf_risk",
+                    "tone_positive_tfidf_mdna",
+                    "tone_uncertainty_share_full",
+                    "tone_uncertainty_share_risk",
+                    "tone_uncertainty_share_mdna",
+                    "tone_uncertainty_tfidf_full",
+                    "tone_uncertainty_tfidf_risk",
+                    "tone_uncertainty_tfidf_mdna",
+                    "tone_litigious_share_full",
+                    "tone_litigious_share_risk",
+                    "tone_litigious_share_mdna",
+                    "tone_litigious_tfidf_full",
+                    "tone_litigious_tfidf_risk",
+                    "tone_litigious_tfidf_mdna",
+                    "tone_strong_modal_share_full",
+                    "tone_strong_modal_share_risk",
+                    "tone_strong_modal_share_mdna",
+                    "tone_strong_modal_tfidf_full",
+                    "tone_strong_modal_tfidf_risk",
+                    "tone_strong_modal_tfidf_mdna",
+                    "tone_weak_modal_share_full",
+                    "tone_weak_modal_share_risk",
+                    "tone_weak_modal_share_mdna",
+                    "tone_weak_modal_tfidf_full",
+                    "tone_weak_modal_tfidf_risk",
+                    "tone_weak_modal_tfidf_mdna"
+                  ]
+                }
+              },
+              "additionalProperties": false,
+              "required": [
+                "field"
+              ]
+            }
+          },
+          "required": [
+            "text"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
             "views": {
               "anyOf": [
                 {
