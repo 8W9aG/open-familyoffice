@@ -32,19 +32,34 @@ Refuted if the deflated Sharpe ratio is below the harness's level, or the mean r
 
 Yahoo's continuous series jump at each roll on a day it doesn't state (#464). A 12-month return across rolls includes those gaps, which are partly the roll yield the mechanism names, and partly noise.
 
-## The result: not tested
+## The result
 
-The harness could not run this rule, so there is no verdict label and no score. The draw stays recorded, and the thesis stays as written.
+**The first attempt: not tested.** The harness stopped with an error on the four tickers, and again on GC, HG and SI alone, before it printed any metric. Volume-capped exits waited a quarter, the volume cap compared futures in points against volume in contracts, short weights drifted without bound, and one period lost more than all the capital (#1069). The first reading, which blamed crude oil's close of −37.63 on 2020-04-20, was wrong.
 
-The spec (`side: long_short`, `top: 1`, quarterly, on Yahoo's continuous futures) stopped the backtest with an error. It stopped on the four tickers, and again on GC, HG and SI alone. No metric was printed on either run. Instrumented runs found the cause in the harness, not the rule (#1069):
+**The test, after #1069 and #1105 fixed the harness:** `scripts/backtest.py commodity-momentum`, the rule exactly as written above, on Yahoo's continuous front months from 2000-08-24 to 2026-12-01 (6,602 periods), with idle cash at the three-month bill rate. The run didn't reach ruin. Tax isn't applied, because the tax rules here don't cover shorts.
 
-- Fills capped at a share of a bar's volume leave small legs open, because Yahoo's early copper and silver volumes are thin. On a quarterly horizon, the rest of an exit waits a quarter.
-- Nothing bounds the drifted weights of a short between quarterly actions. By November 2005 the book held HG at −20 and GC at −1.6 times its capital, and one period lost more than all of it.
-- With negative capital, every drifted weight flips sign, and the next fill has a negative quantity, which the cost model refuses.
+**Verdict label: rejected.** The deflated Sharpe ratio is 0.008 against the level 0.95, over 1 trial. StepM doesn't reject a zero alpha, and the mean excess over 1/N is −0.000673 a period.
 
-The first reading blamed crude oil's real close of −37.63 on 2020-04-20, until the run without CL failed the same way. That negative price is a second gap for futures, and #1069 records it too.
+| Metric | Strategy, net | 1/N of the four, held long |
+| --- | --- | --- |
+| Total | −97.0% | −82.6% |
+| A year | −12.5% | −6.4% |
+| Volatility | 22.8% | 42.9% |
+| Sharpe ratio | −0.47 | +0.06 |
+| Max drawdown | −97.3% | −97.9% |
 
-**Thesis held?** Unknown. A spec for this thesis waits for #1069. When it lands, the test is the rule exactly as written above, as a new trial in this draw's family.
+Mean gross exposure was 98.5%, and turnover 1.5% a day. Its return before costs wasn't positive, so costs (66.7% of capital over the run) only made it worse.
+
+**The thesis did not hold.** It expected a positive return after costs and a Sharpe ratio of 0.2 to 0.5. It lost almost everything.
+
+**The data distort both columns.** Yahoo's continuous futures put one contract after another with no adjustment (#464), so each roll is a price jump that no one could trade. In contango, as crude oil was for much of the sample, a long front-month series shows a loss at each roll that a holder of the rolled contract wouldn't have had in that form. That is why 1/N held long lost 82.6% while the four commodities' spot prices rose. A momentum rule that ranks on 252-day returns reads those jumps as signal. So this test says more about Yahoo's continuous series than about commodity momentum. A fair test needs back-adjusted series, built point in time from the contracts (#464, #898).
+
+## What it did without
+
+- **Adjusted futures.** The returns include unadjusted roll gaps (#464).
+- **A cross-section.** Four commodities, two of them precious metals, against the paper's 31.
+- **Tax on shorts.** The tax rules don't cover short positions, so the result is before tax.
+- **The paper.** Only Miffre & Rallis's abstract and summaries were read (#1071).
 
 ## Literature issues opened
 

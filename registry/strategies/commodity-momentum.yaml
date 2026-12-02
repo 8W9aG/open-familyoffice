@@ -1,0 +1,14 @@
+name: Commodity momentum across four futures, held a quarter
+description: "Miffre and Rallis's commodity momentum (2007), on the four futures in the registry. At the start of each quarter it ranks crude oil, gold, copper and silver on their return over the last 252 daily bars (about 12 months), and holds the best long and the worst short in equal halves. The paper ranks 31 futures. Four are a small cross-section, and two are precious metals. The series are Yahoo's continuous front months, which jump at each roll (#464). The first attempt couldn't run until #1069 fixed the harness. The benchmark is 1/N of the four held long. It is prelive: it trades nothing until promoted."
+horizon: quarterly
+status: prelive
+tickers: [CL, GC, HG, SI]
+parameters:
+  lookback: 252
+  holdings: 1
+rule:
+  score: return(price, lookback)
+  sizing:
+    weights: equal
+    side: long_short
+    top: holdings
