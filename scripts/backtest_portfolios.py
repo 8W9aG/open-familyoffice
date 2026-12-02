@@ -11,7 +11,6 @@ import json
 import math
 import statistics
 import sys
-import tempfile
 import time
 from datetime import UTC, datetime
 from pathlib import Path
@@ -292,19 +291,22 @@ def pull_held(store_root: Path) -> None:  # pragma: no cover (it pulls from the 
 
 def main() -> None:  # pragma: no cover
     """CLI entry point to evaluate portfolios and print a full #591 summary."""
-    tmp = Path(tempfile.gettempdir())
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--store", type=Path, default=None,
                         help="the store; CACHE/portfolios by default (#1093)")  # fmt: skip
-    parser.add_argument("--out", type=Path, default=tmp / "ofo-portfolios-summary.json")
+    parser.add_argument(
+        "--out", type=Path, default=None, help="output path; CACHE/portfolios-summary.json"
+    )
     parser.add_argument("--pull", action="store_true", help="fill the store from the network first")
     args = parser.parse_args()
     from open_familyoffice.pullcache import CACHE
 
     args.store = args.store or CACHE / "portfolios"
+    args.out = args.out or CACHE / "portfolios-summary.json"
     if args.pull:
         pull_held(args.store)
     summary = run_all(args.store)
+    args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(json.dumps(summary, indent=2) + "\n", encoding="utf-8")
     print(f"Wrote full summary to {args.out}")
 

@@ -134,3 +134,17 @@ def test_build_literature_map_caches_and_verifies_coverage(tmp_path):
     with pytest.raises(RuntimeError, match="two"):
         build_map_mod.build_map(tmp_path, cache, generator=fake_gen, queue_loader=list)
     assert calls == 2
+
+
+def test_run_generator_strips_modal_credentials(tmp_path, monkeypatch):
+    seen: dict[str, dict[str, str]] = {}
+
+    def fake_run(cmd, cwd, env, check):
+        seen["env"] = dict(env)
+
+    monkeypatch.setenv("MODAL_TOKEN_ID", "ak-test")
+    monkeypatch.setenv("MODAL_TOKEN_SECRET", "as-test")
+    monkeypatch.setattr(build_map_mod.subprocess, "run", fake_run)
+    build_map_mod.run_generator(tmp_path)
+    assert "MODAL_TOKEN_ID" not in seen["env"]
+    assert "MODAL_TOKEN_SECRET" not in seen["env"]
