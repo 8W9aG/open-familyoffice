@@ -24,6 +24,8 @@ from typing import Any
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from loop_stream import (  # noqa: E402
     AGY_KEYS,
+    LAST_WIDTH,
+    TEXT_LINES,
     TOOL_KEYS,
     WIDTH,
     agy_lines,
@@ -34,6 +36,7 @@ from loop_stream import (  # noqa: E402
     result_tokens,
     stream,
     task_line,
+    text_lines,
 )
 
 # The names of loop_stream are this module's too: the tests and older callers read them here.
@@ -49,8 +52,11 @@ __all__ = [
     "TOOL_KEYS",
     "WIDTH",
     "task_line",
+    "text_lines",
     "progress_lines",
     "AGY_KEYS",
+    "LAST_WIDTH",
+    "TEXT_LINES",
     "agy_lines",
     "agy_result",
     "stream",
