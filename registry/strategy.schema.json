@@ -212,6 +212,10 @@
                         "all",
                         "weekdays"
                       ]
+                    },
+                    "dividends": {
+                      "type": "string",
+                      "minLength": 1
                     }
                   },
                   "additionalProperties": false
