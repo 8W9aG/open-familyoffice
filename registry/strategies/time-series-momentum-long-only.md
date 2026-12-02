@@ -50,7 +50,7 @@ The test: `scripts/backtest.py time-series-momentum-long-only`, on Yahoo's price
 
 Mean gross exposure was 97.4%. Costs came to 21.5% of capital, 7% of the Sharpe ratio before costs, against 32% for the signed rule. Turnover fell from 1.15% to 0.16% a rebalance.
 
-**The thesis held.** It named a net Sharpe ratio at or below 0.48 as a refutation. Dropping the shorts lifted it to 0.64, above the buy-and-hold column's 0.62, and cut costs to 7% of the Sharpe ratio, since the book now mostly holds its winners and seldom flips. The mean excess over the benchmark moved closer to zero, from −0.000187 to −0.000134 a period, but stays negative. The cost of the change is the drawdown: −47.8%, deeper than the signed rule's −32.9%. Being long only, the book has nothing to gain in a fall that hits every asset at once, as in 2008 and 2022.
+**The thesis held.** It named a net Sharpe ratio at or below 0.48 as a refutation. Dropping the shorts lifted it to 0.64, above the buy-and-hold column's 0.62, and cut costs to 7% of the Sharpe ratio, since the book now mostly holds its winners and seldom flips. The mean excess over the benchmark moved closer to zero, from −0.000187 to −0.000134 a period, but stays negative. The cost of the change is the drawdown: −47.8%, deeper than the signed rule's −32.9%. It ran from 2000-03-24 to 2002-10-09, the fall after the dot-com peak. SPY was the only one of the six trading until TLT listed in July 2002, so the long-only book could hold only SPY or bills, where the signed rule could be short SPY.
 
 ## What it did without
 

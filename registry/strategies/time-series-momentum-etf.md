@@ -70,5 +70,4 @@ The excess over 1/N stays negative, as the thesis expected while BTC dominates 1
 
 None. Its sources are reviewed already (`docs/literature/time-series-momentum.md`, `time-series-momentum-is-it-there.md`).
 
-
 **Correction (2026-12-02).** The table's last column was first labelled "1/N of this revision's six". It is the harness's buy-and-hold run, which holds only the tickers listed on the first day, 1993-02-01, and never adds the others as they list (#1184). The 1/N benchmark that the excess check uses isn't shown in the table.
