@@ -75,22 +75,23 @@ def test_a_rule_at_1430_new_york_reads_that_days_1030_bar():
     assert seen[now][-1].values["Close"] == 100.0 + 3 + 13 / 100
 
 
-def test_the_registered_rule_trades_on_the_same_days_first_bar():
-    """On Thursday the first bar falls, the day before it rose: the rule must go short."""
+def test_the_registered_rule_acts_on_the_1430_bar_and_reads_the_bars_closed_by_then():
+    """The rule acts at 14:30, so its lag of 5 bars reads the day before's last bar (#1235)."""
     registry = units.load()
     strategy = registry.strategies["spy-intraday-momentum"]
     spy = registry.tickers["SPY"].sources[0]
 
     def close(i, h):
-        if h == 9:  # the first bar: up on Wednesday, down on Thursday
-            return {2: 110.0, 3: 90.0}.get(i, 100.0)
+        if h == 15:  # the last bar: down on Tuesday, up on Wednesday
+            return {1: 90.0, 2: 110.0}.get(i, 100.0)
         return 100.0
 
     policy = strategy_policy(registry, strategy, {spy: _hourly(close)}, targets_for(strategy))
-    # At 15:30 the newest closed bar is Thursday's 14:30 one, so the clock reads 14.5.
-    assert policy(_ny(3, 15).astimezone(UTC), {})["SPY"] < 0
-    # On Wednesday the first bar rose, so at 15:30 that day the rule goes long.
-    assert policy(_ny(2, 15).astimezone(UTC), {})["SPY"] > 0
+    # At 14:30 on Thursday the clock reads 14.5, and Wednesday's last bar rose: long.
+    assert policy(_ny(3, 14).astimezone(UTC), {})["SPY"] > 0
+    assert policy(_ny(2, 14).astimezone(UTC), {})["SPY"] < 0
+    # At 15:30 the clock reads 15.5, out of the gate, so the rule holds nothing.
+    assert policy(_ny(3, 15).astimezone(UTC), {}) == {}
 
 
 def test_the_yahoo_pull_leaves_out_the_hourly_bar_that_is_still_open(monkeypatch):

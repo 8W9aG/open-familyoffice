@@ -13,7 +13,7 @@ description: Draw the next strategy or portfolio to build with `open-familyoffic
 - **Claim it at once.** Push the branch and open a draft PR before any other work, so that other agents' draws avoid it. The claim commits the draw's line in the ledger, so the draw counts whatever happens next.
 - **Write the thesis before the test.** A thesis written after the test can be fitted to it.
 - **Post the result, whatever it is.** A rejected unit merges like any other. Merging records the experiment. It doesn't endorse it (#598).
-- **A revision is a new trial in the same family,** never a replacement of the old unit, whose result stays published.
+- **A revision is a new trial in the same family,** never a replacement of the old unit, whose result stays published. It is a new unit with a new id. Its spec names the family with `family: <id>`: the revised unit's own `family`, or the revised unit's id when it has none. So the DSR counts every trial of the family, not only the revision (#1217). `tests/test_backtests.py` fails for a write-up that revises a unit and a spec that doesn't name the family. A new revision also makes each earlier member's record count too few trials. So rerun every other member of the family with `scripts/backtest.py`, and commit their records with the revision. If a member's verdict changes, add a dated note to its write-up. `tests/test_backtests.py` fails while a record counts fewer trials than its family has (#1256).
 
 ## Procedure
 
@@ -33,7 +33,7 @@ description: Draw the next strategy or portfolio to build with `open-familyoffic
    - The exact rule and its parameters.
    - The result expected, and the result that would refute it.
 4. **Claim it.** Commit the draw's file, `registry/draws/<id>.json`, and the thesis, push the branch, and open a draft PR, with the commands that `--steps` prints.
-5. **Test it.** Write the unit as a spec (`registry/strategies/<id>.yaml` or `registry/portfolios/<id>.yaml`, #612), with no code of its own. The grammar may not say what the thesis needs, or the harness may not run it. Then add the operator or fix the harness in its own PR, with tests of each new path (`test-new-paths`). Land that PR first. Don't bend the thesis to fit the grammar. The maintainer encouraged this on 2026-12-01. Then run the harness: `scripts/backtest.py` for a strategy, or `evaluate-portfolio` for a portfolio. Every run is a trial in the ledger (#7).
+5. **Test it.** Write the unit as a spec (`registry/strategies/<id>.yaml` or `registry/portfolios/<id>.yaml`, #612), with no code of its own. A revised strategy's spec sets `family`, as the rules say. The grammar may not say what the thesis needs, or the harness may not run it. Then add the operator or fix the harness in its own PR, with tests of each new path (`test-new-paths`). Land that PR first. Don't bend the thesis to fit the grammar. The maintainer encouraged this on 2026-12-01. Then run the harness: `scripts/backtest.py` for a strategy, or `evaluate-portfolio` for a portfolio. Every run is a trial in the ledger (#7).
 6. **Write it up** in the same `.md`, below the thesis:
    - The test, the result with its verdict label and score, and whether the thesis held.
    - What the unit had to do without, such as a proxy or a short sample.

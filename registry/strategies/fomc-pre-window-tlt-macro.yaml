@@ -1,0 +1,66 @@
+name: Pre-announcement macro window on long-term Treasuries (FOMC, CPI, payrolls)
+description: "Revision of fomc-pre-window-tlt (trial 3 in family fomc-window-tlt) expanding the pre-announcement Treasury risk-premium window from FOMC alone (23 events, StepM fail) to all three scheduled US macro-rate releases: FOMC statements (14:00 ET), US CPI (release.10, 08:30 ET), and Employment Situation / Nonfarm Payrolls (release.50, 08:30 ET; Ai & Bansal 2018; Savor & Wilson 2013; Fisher, Martineau & Sheng 2022; Pan & Peng 2024). It enters TLT within 24 hours of each release and exits cleanly before the release timestamp (2 hours before 14:00 ET FOMC; 17.5 hours before 08:30 ET CPI/payrolls, closing at the day-before 16:00 ET market close), holding three-month Treasury bills otherwise. Benchmarked directly against cash (DTB3). It is prelive: it trades nothing until promoted."
+horizon: hourly
+status: prelive
+family: fomc-window-tlt
+benchmark: cash
+tickers: [TLT]
+datasets:
+  - {dataset: macro-calendar, symbol: fomc.statement}
+  - {dataset: macro-calendar, symbol: release.10}
+  - {dataset: macro-calendar, symbol: release.50}
+parameters:
+  lead_hours: 24
+  fomc_cutoff_hours: 2
+  early_cutoff_hours: 17.5
+rule:
+  score:
+    price: {}
+  when:
+    or:
+      of:
+        - and:
+            of:
+              - before:
+                  dataset: macro-calendar
+                  symbol: fomc.statement
+                  hours: lead_hours
+                  field: scheduled
+              - not:
+                  of:
+                    before:
+                      dataset: macro-calendar
+                      symbol: fomc.statement
+                      hours: fomc_cutoff_hours
+                      field: scheduled
+        - and:
+            of:
+              - before:
+                  dataset: macro-calendar
+                  symbol: release.10
+                  hours: lead_hours
+                  field: released
+              - not:
+                  of:
+                    before:
+                      dataset: macro-calendar
+                      symbol: release.10
+                      hours: early_cutoff_hours
+                      field: released
+        - and:
+            of:
+              - before:
+                  dataset: macro-calendar
+                  symbol: release.50
+                  hours: lead_hours
+                  field: released
+              - not:
+                  of:
+                    before:
+                      dataset: macro-calendar
+                      symbol: release.50
+                      hours: early_cutoff_hours
+                      field: released
+  sizing:
+    weights: equal
+    side: long

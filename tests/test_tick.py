@@ -47,13 +47,14 @@ def _status(folder, strategy, status, horizon="daily", kind="strategies"):
 class Fetchers(dict):
     """Fake fetchers that record each call and give each symbol one bar, priced by call."""
 
-    def __init__(self):
+    def __init__(self, bar_time="2026-01-05T00:00:00+00:00"):
         super().__init__(prices=self._fetch, rates=self._fetch)
+        self.bar_time = bar_time
         self.calls = []
 
     def _fetch(self, symbol, horizon, last):
         self.calls.append((symbol, horizon, last))
-        return [Bar("2026-01-05T00:00:00+00:00", {"Close": 100.0 + len(self.calls)})]
+        return [Bar(self.bar_time, {"Close": 100.0 + len(self.calls)})]
 
 
 def code(targets):
@@ -201,28 +202,38 @@ def test_paper_trading_strategies_act_once_per_period_with_prices(root, tmp_path
     assert report.actions["strategies/hold-a"] == "acted"
     assert "strategies/pair" not in report.actions
     assert store.ledger("strategies", "hold-a") == [
-        {"at": T0.isoformat(), "targets": {"AAA": 1.0}, "prices": {"AAA": 101.0}}
+        {"at": "2026-01-05T00:00:00+00:00", "targets": {"AAA": 1.0}, "prices": {"AAA": 101.0}}
     ]
-    # The prelive portfolio doesn't act, and isn't in the report.
+    # An hour later no new daily bar has closed, so hold-a records nothing (#1262).
     assert tick.run(reg, store, T1, Fetchers(), code({"hold-a": {}})).actions == {
-        "strategies/hold-a": "not due"
+        "strategies/hold-a": "no new bar"
     }
-    assert tick.run(reg, store, T2, Fetchers(),
+    next_day = Fetchers("2026-01-06T00:00:00+00:00")
+    assert tick.run(reg, store, T2, next_day,
                     code({"hold-a": {}})).actions["strategies/hold-a"] == "acted"  # fmt: skip
 
 
 def test_a_strategy_gets_its_tickers_and_series_and_nothing_more(root, tmp_path):  # noqa: F811
     _status(root, "hold-a", "live")
+    store = Store(tmp_path)
+    prior = datetime(2026, 1, 4, 22, tzinfo=UTC)
+    store.record(
+        Source("prices", "AAA"), [Bar("2026-01-04T00:00:00+00:00", {"Close": 99.0})], prior
+    )
     seen = {}
 
     def targets(data, now):
         seen.update(series=set(data.series), aaa=data.ticker("AAA"), now=now)
-        return {}
+        return {"AAA": 1.0}
 
-    tick.run(load(root), Store(tmp_path), T0, Fetchers(), lambda s: targets)
+    tick.run(load(root), store, T0, Fetchers(), lambda s: targets)
     assert seen["series"] == {Source("prices", "AAA"), Source("rates", "DGS10")}
-    assert seen["aaa"] == [Bar("2026-01-05T00:00:00+00:00", {"Close": 101.0})]
-    assert seen["now"] == T0
+    # The decision at 2026-01-05 00:00 reads only the prior closed bar, and fills at 2026-01-05's.
+    assert seen["aaa"] == [Bar("2026-01-04T00:00:00+00:00", {"Close": 99.0})]
+    assert seen["now"] == datetime(2026, 1, 5, tzinfo=UTC)
+    assert store.ledger("strategies", "hold-a") == [
+        {"at": "2026-01-05T00:00:00+00:00", "targets": {"AAA": 1.0}, "prices": {"AAA": 101.0}}
+    ]
 
 
 def test_a_strategy_with_no_code_or_bad_targets_does_not_act(root, tmp_path):  # noqa: F811
@@ -254,12 +265,12 @@ def test_a_portfolio_combines_its_strategies_latest_targets_by_weight(root, tmp_
     entry = store.ledger("portfolios", "mix")[0]
     # 0.25 × hold-a + 0.75 × pair
     assert entry["targets"] == {"AAA": pytest.approx(0.625), "BBB": pytest.approx(-0.375)}
-    # AAA's daily bar, and BBB's hourly one: only the hourly strategy reads BBB (#840).
-    assert entry["prices"] == {"AAA": 101.0, "BBB": 104.0}
-    # An hour later pair is due (hourly) and so is the portfolio, at its finest horizon.
+    # Finest horizon is hourly, so both AAA and BBB fill from their hourly bars (#1262).
+    assert entry["prices"] == {"AAA": 103.0, "BBB": 104.0}
+    # An hour later no new bar has closed, so neither the strategies nor the portfolio records.
     report = tick.run(load(root), store, T1, Fetchers(), code(targets))
-    assert report.actions == {"strategies/hold-a": "not due", "strategies/pair": "acted",
-                              "portfolios/mix": "acted"}  # fmt: skip
+    assert report.actions == {"strategies/hold-a": "no new bar", "strategies/pair": "no new bar",
+                              "portfolios/mix": "no new bar"}  # fmt: skip
 
 
 def test_a_portfolio_with_no_weights_gives_each_strategy_an_equal_share(root, tmp_path):  # noqa: F811
@@ -273,7 +284,7 @@ def test_a_portfolio_with_no_weights_gives_each_strategy_an_equal_share(root, tm
     )
     assert store.ledger("portfolios", "mix")[0]["targets"] == {"AAA": 0.5, "BBB": 0.5}
     report = tick.run(load(root), store, T1, Fetchers(), code({}))
-    assert report.actions["portfolios/mix"] == "not due"
+    assert report.actions["portfolios/mix"] == "no new bar"
 
 
 def test_the_price_is_the_last_bar_with_a_close_or_a_value():
@@ -287,7 +298,16 @@ def test_a_ticker_with_no_price_is_left_out_of_the_prices(root, tmp_path):  # no
     _status(root, "hold-a", "live")
     store = Store(tmp_path)
     empty = {"prices": lambda _s, _h, _l: [], "rates": lambda _s, _h, _l: []}
-    tick.run(load(root), store, T0, empty, code({"hold-a": {"AAA": 1.0}}))  # nothing pulled
+    report = tick.run(load(root), store, T0, empty, code({"hold-a": {"AAA": 1.0}}))
+    assert report.actions["strategies/hold-a"] == "no new bar"
+    assert store.ledger("strategies", "hold-a") == []
+    # A bar with no Close or value still marks a bar start, with no fill price for that ticker.
+    no_close = {
+        "prices": lambda _s, _h, _l: [Bar("2026-01-05T00:00:00+00:00", {"Volume": 10.0})],
+        "rates": lambda _s, _h, _l: [],
+    }
+    report = tick.run(load(root), store, T0, no_close, code({"hold-a": {"AAA": 1.0}}))
+    assert report.actions["strategies/hold-a"] == "acted"
     assert store.ledger("strategies", "hold-a")[0]["prices"] == {}
 
 
@@ -336,6 +356,10 @@ def test_a_live_hourly_strategy_reads_its_hourly_bars(root, tmp_path):  # noqa: 
     store = Store(tmp_path)
     aaa = Source("prices", "AAA")
     store.record(aaa, [Bar("2026-01-05T00:00:00+00:00", {"Close": 7.0})], T0)  # daily only
+    # An hourly bar before the one that the tick pulls. The rule reads it. It fills at the
+    # close of the pulled bar, and the start of that bar is the time of the decision (#1235).
+    midnight = datetime(2026, 1, 5, tzinfo=UTC)  # the "prices" dataset has no back-fill delay
+    store.record(aaa, [Bar("2026-01-04T23:00:00+00:00", {"Close": 9.0})], midnight, "hourly")
     seen = []
 
     def read(strategy):
@@ -346,8 +370,10 @@ def test_a_live_hourly_strategy_reads_its_hourly_bars(root, tmp_path):  # noqa: 
         return targets
 
     tick.run(load(root), store, T0, Fetchers(), read)
-    assert seen == [[101.0]]  # its hourly bar, not the daily 7.0
-    assert store.ledger("strategies", "hold-a")[0]["prices"] == {"AAA": 101.0}
+    assert seen == [[9.0]]  # its hourly bar, not the daily 7.0
+    assert store.ledger("strategies", "hold-a") == [
+        {"at": "2026-01-05T00:00:00+00:00", "targets": {"AAA": 1.0}, "prices": {"AAA": 101.0}}
+    ]
 
 
 def test_a_strategy_s_long_error_is_cut_to_300_characters(root, tmp_path):  # noqa: F811
@@ -444,6 +470,13 @@ def test_hourly_strategy_reads_daily_sec_insiders_when_acting(root, tmp_path):  
             Bar("2026-01-05T00:00:00+00:00", {"buys": 50.0, "sells": 10.0})
         ],
     }
+    # The decision is at the start of the newest hourly bar, 00:00, so it reads the insiders'
+    # bar of the day before, pulled then. The bar pulled at T0 is not public at 00:00.
+    early = datetime(2026, 1, 4, 1, tzinfo=UTC)
+    store.record(ins, [Bar("2026-01-04T00:00:00+00:00", {"buys": 50.0, "sells": 10.0})], early)
+    # A price bar that is public at 00:00, which the insiders' counts line up with.
+    store.record(Source("prices", "AAA"), [Bar("2026-01-04T23:00:00+00:00", {"Close": 9.0})],
+                 early, "hourly")  # fmt: skip
     report = tick.run(load(root), store, T0, fetchers)
     assert report.actions["strategies/hold-a"] == "acted"
     assert store.bars(ins, "daily") and not store.bars(ins, "hourly")

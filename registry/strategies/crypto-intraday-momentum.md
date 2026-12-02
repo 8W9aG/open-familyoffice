@@ -73,3 +73,16 @@ The signal is now the same day's. With the gate at 22:00 UTC the rule fills at 0
 | At the close (now) | `rejected`, net Sharpe ratio -7.01, net total -74.5%, before costs -0.4% (net total plus costs), DSR 0.00 |
 
 Both runs used the same store and the same day's data, 2024-12-03 to 2026-12-02. Before costs is the net total plus the costs, as shares of capital.
+
+## The bar that `clock` names (2026-12-02, #1235)
+
+`clock` now reads the start of the bar that the rule acts on (#1235). The rule reads the bars closed by that bar's start, its order fills at that bar's close, and it holds to the close of the next bar (`registry/README.md`, *When a rule acts*). The rule and its parameters are the same, so this is the same trial.
+
+The gate at 22:00 UTC now enters at 23:00 and holds to 24:00, as this write-up says. But the rule reads the bars closed by 22:00, so `lag(price, 22)` reads 23:00 to 24:00 UTC of the day before, not 00:00 to 01:00 of the same day. #1260 revises the lag as a new trial.
+
+| `clock` | Result |
+| --- | --- |
+| The newest closed bar's start (before) | `rejected`, net Sharpe ratio -7.01, net total -74.5%, before costs -0.4%, DSR 0.00 |
+| The start of the bar the rule acts on (now) | `rejected`, net Sharpe ratio -7.80, net total -73.0%, before costs +4.3%, DSR 0.00 |
+
+Both runs used one store and the same bars. The only change between them is #1235. Before costs is the net total plus the costs, as shares of capital.

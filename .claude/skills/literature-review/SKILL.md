@@ -35,7 +35,7 @@ The tag comes from the title, not from reading the source. If the source shows t
    Read the analyses you will cite (`docs/analyses/`, `papers/`), and take their numbers from them, not from memory.
 4. **Write `docs/literature/<short-slug>.md`** with the sections below.
 5. **Add `docs/literature/<short-slug>.yaml`** beside the review page with four keys: `credit`, `section`, `status` and `why`. Use one single-line string for each field, with no `|` character. Add an optional `title` key only when the index should show a shorter title than the page heading. Never edit or commit any shared index or map file (#1086). The site build writes the index tables from the per-review YAML files, and deploy generates and checks the literature map.
-   If a paper cites the work, delete its line from `papers/awaiting_review.txt`. `tests/test_papers.py` fails while the line stays (#5346).
+   If a paper cites the work, delete its file from `papers/awaiting_review/`. `tests/test_papers.py` fails while the file stays (#5346, #1087).
 6. **Open follow-up issues** for work that the source suggests and that the repo should do. Give each one an area label and a priority label, and name the page in its body. Don't widen the review into that work. A result that strengthens an open issue goes on that issue as a comment.
 7. **Add `changelog.d/<issue>.added.md`**, then run `make lint` and `make vale`. Literature pages are hand-written Markdown, so `make ste` checks them: at most 25 words in a sentence, the same verb for the same action, and few passives.
 8. **Open the PR** with `Closes #<issue>` and finish through `work-an-issue` (In Review, then the Shipped comment).

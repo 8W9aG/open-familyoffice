@@ -73,3 +73,7 @@ Mean gross exposure was only 1.8% (1.75%), and turnover was 0.1% a rebalance. Co
 
 - #1126: Capie, Mills & Wood (2005), *Journal of International Financial Markets, Institutions and Money*.
 - #1127: Reboredo (2013), *Journal of Banking & Finance*.
+
+## Its family's trials (2026-12-02, #1256)
+
+Its revisions name this unit as their family (#1217), so its deflated Sharpe ratio now counts every trial of the family: 2, with `gold-dollar-trend-dxy`. Its earlier record counted 1. The rule, its data and its Sharpe ratio are unchanged, so the trial count alone moves its DSR, from 0.973 to 0.942, under the level of 0.95. **Its verdict label changes from candidate to rejected.**

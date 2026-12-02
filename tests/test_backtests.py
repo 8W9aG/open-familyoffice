@@ -7,6 +7,8 @@ strategy must not have changed since that run.
 
 import importlib
 import json
+import re
+import statistics
 import sys
 from dataclasses import replace
 from datetime import UTC, datetime
@@ -14,8 +16,9 @@ from pathlib import Path
 
 import pytest
 
-from open_familyoffice import units
+from open_familyoffice import backtests, draw, families, units
 from open_familyoffice.evaluation import VERDICTS
+from open_familyoffice.metrics import sharpe_ratio
 from open_familyoffice.units import Source
 
 ROOT = Path(__file__).parents[1]
@@ -37,6 +40,9 @@ def test_every_strategy_has_a_backtest_of_its_current_rule(strategy):
     assert kept.get("context") == backtest.context_fingerprint(REGISTRY, unit), (
         f"{strategy}'s protocol or ticker spreads/contracts changed since its backtest: "
         f"run `{run}` again and commit {path.name}"
+    )
+    assert kept.get("family") == unit.family, (
+        f"{strategy}'s family changed since its backtest: run `{run}` again and commit {path.name}"
     )
     assert kept["strategy"] == strategy
     assert kept["verdict"] in VERDICTS
@@ -218,3 +224,145 @@ def test_pull_strategy_pulls_spinco_prices_and_fails_loudly_on_missing_fetcher(t
     )
     assert statuses["spinco-prices/1164863"] == "ok"
     assert Store(tmp_path / small.id).bars(Source(spincos.DATASET, "1164863")) == near
+
+
+# A write-up's opening names the unit it revises, in the words that the draws' steps use.
+REVISES = re.compile(r"(?:revising|revise draw for|revision of) `([a-z0-9][a-z0-9._-]*)`")
+
+
+def _revised(text):
+    """The units that a write-up's opening paragraphs say that it revises (#1217)."""
+    opening = text.split("\n## ")[0]
+    draws = {e["id"]: e for e in draw.entries(units.REGISTRY / "draws")}
+    cited = [draws[i]["unit"] for i in re.findall(r"draw-\d+", opening)
+             if i in draws and draws[i]["mode"] == "revise"]  # fmt: skip
+    return {*REVISES.findall(opening), *cited}
+
+
+def test_every_revision_names_the_root_of_its_family():
+    def root(unit_id):
+        return REGISTRY.strategies[unit_id].family or unit_id
+
+    found = set()
+    for strategy in REGISTRY.strategies:
+        writeup = units.REGISTRY / "strategies" / f"{strategy}.md"
+        if writeup.is_file():
+            found |= {(strategy, old) for old in _revised(writeup.read_text(encoding="utf-8"))}
+    assert len(found) >= 15  # the revisions on 2026-12-02: the patterns still match
+    for strategy, old in sorted(found):
+        assert root(strategy) == root(old), (
+            f"{strategy} revises {old}: give it `family: {root(old)}` so its DSR counts "
+            "its whole family (#1217)"
+        )
+
+
+def test_a_write_up_s_opening_names_what_it_revises():
+    assert _revised("# T\n\nDraw `draw-1202045249`: a revise draw for `x`.\n\n## Claim\n") == {
+        "treasury-month-end", "x"}  # fmt: skip
+    assert _revised("# T\n\nA revision of `a-1`, revising `b`.\n") == {"a-1", "b"}
+    assert _revised("# T\n\nDraw `draw-1202032647`: an explore draw.\n") == set()  # explore
+    assert _revised("# T\n\nNew.\n\n## Later\n\nA revision of `a` would help.\n") == set()
+
+
+def _counted(kept):
+    """The trials that a record's DSR check counted, from its reason text."""
+    reason = next(c["reason"] for c in kept["checks"] if c["name"] == "deflated Sharpe ratio")
+    return int(re.search(r"over (\d+) trial", reason).group(1))
+
+
+def test_dsr_reason_text_gives_the_trial_count():
+    oracle = {"name": "look-ahead oracle", "reason": "over 9 trial(s)"}
+    dsr = {"name": "deflated Sharpe ratio", "reason": "DSR 0.1, over 4 trial(s)"}
+    kept = {"checks": [oracle, dsr]}
+    assert _counted(kept) == 4
+
+
+@pytest.mark.parametrize("strategy", sorted(REGISTRY.strategies))
+def test_every_family_member_s_dsr_counts_the_whole_family(strategy):
+    """A record made before a later revision counts too few trials, so its DSR is high (#1256)."""
+    unit = REGISTRY.strategies[strategy]
+    others = families.members(REGISTRY.strategies, unit)
+    if not others:
+        return
+    kept = json.loads((backtest.BACKTESTS / f"{strategy}.json").read_text())
+    assert _counted(kept) >= len(others) + 1, (
+        f"{strategy}'s DSR counts {_counted(kept)} trial(s), but its family has "
+        f"{len(others) + 1}: run `uv run python scripts/backtest.py {strategy}` again"
+    )
+
+
+def test_a_record_names_its_family_when_it_has_one():
+    unit = REGISTRY.strategies["treasury-month-end-tlt"]
+    rows = [["2024-01-01T00:00:00+00:00", 0.1, 0.0], ["2025-01-01T00:00:00+00:00", -0.1, 0.2]]
+    result = {"series": rows, "verdict": "rejected", "checks": [], "metrics": {}}
+    when = datetime(2026, 12, 2, tzinfo=UTC)
+    assert backtest.record(unit, result, when)["family"] == "treasury-month-end"
+    assert "family" not in backtest.record(replace(unit, family=None), result, when)
+
+
+def _family_world(tmp_path):
+    """A registry with a root, two revisions and an unrelated strategy, and their records."""
+    base = REGISTRY.strategies["treasury-month-end"]
+    root = replace(base, id="r", family=None)
+    one, two = replace(base, id="r-one", family="r"), replace(base, id="r-two", family="r")
+    other = replace(base, id="other", family=None)
+    registry = replace(REGISTRY, strategies={u.id: u for u in (one, root, two, other)})
+    times = [f"2026-01-0{d}T05:00:00+00:00" for d in range(1, 5)]
+    for unit, returns in ((root, [0.01, 0.02, -0.01, 0.03]), (one, [0.0, 0.01, 0.01, 0.0])):
+        result = {"series": [[t, r, 0.0] for t, r in zip(times, returns, strict=True)],
+                  "verdict": "rejected", "checks": [], "metrics": {}}  # fmt: skip
+        record = backtest.record(unit, result, datetime(2026, 12, 2, tzinfo=UTC), registry)
+        (tmp_path / f"{unit.id}.json").write_text(backtests.dumps(record))
+    return registry, (root, one, two, other), times
+
+
+def test_a_family_is_its_root_and_every_unit_that_names_it(tmp_path):
+    registry, (root, one, two, other), _ = _family_world(tmp_path)
+    assert [u.id for u in families.members(registry.strategies, two)] == ["r-one", "r"]
+    assert [u.id for u in families.members(registry.strategies, root)] == ["r-one", "r-two"]
+    assert families.members(registry.strategies, other) == []
+
+
+def test_aligned_compounds_each_return_into_the_run_s_period():
+    times = ["2026-01-02T05:00:00+00:00", "2026-01-04T05:00:00+00:00", "2026-01-06T05:00:00+00:00"]
+    series = [
+        ("2026-01-01T05:00:00+00:00", 9.0),  # before the run: left out
+        ("2026-01-02T05:00:00+00:00", 0.01),  # on the first end: in the first period
+        ("2026-01-03T00:00:00+00:00", 0.1),  # another hour, and two in one period: compounded
+        ("2026-01-04T05:00:00+00:00", 0.1),
+        ("2026-01-07T05:00:00+00:00", 9.0),  # after the run: left out
+    ]
+    assert backtests.aligned(times, series) == pytest.approx([0.01, 1.1 * 1.1 - 1, 0.0])
+    assert backtests.aligned(times, []) == [0.0, 0.0, 0.0]
+
+
+def test_recorded_family_reads_the_members_records_onto_the_run(tmp_path):
+    registry, (root, one, two, other), times = _family_world(tmp_path)
+    assert backtests.recorded_family(registry, other, tmp_path) is None  # a family of one
+    family = backtests.recorded_family(registry, two, tmp_path)
+    with pytest.raises(ValueError, match=r"^r-one: r-two is in its family and has no current "):
+        backtests.recorded_family(registry, one, tmp_path)  # r-two has no record
+    rows, variance = family(times[1:], [0.02, 0.0, 0.01])
+    assert [pytest.approx(r) for r in ([0.01, 0.01, 0.0], [0.02, -0.01, 0.03])] == rows  # r-one, r
+    ratios = [sharpe_ratio(r) for r in [*rows, [0.02, 0.0, 0.01]]]
+    assert variance == pytest.approx(statistics.variance(ratios))
+    flat_run = family(times[1:], [0.01, 0.01, 0.01])  # a run with no ratio of its own
+    assert flat_run[1] == pytest.approx(statistics.variance(ratios[:2]))
+    single = replace(registry, strategies={u.id: u for u in (root, two)})
+    flat = backtests.recorded_family(single, two, tmp_path)
+    assert flat(times, [0.01, 0.01, 0.01, 0.01])[1] == 0.0  # one ratio: no spread
+
+
+def test_recorded_family_refuses_a_stale_or_seriesless_member(tmp_path):
+    registry, (root, _, two, _), _ = _family_world(tmp_path)
+    newer = replace(root, parameters={"days": 4})
+    changed = replace(registry, strategies={**registry.strategies, "r": newer})
+    with pytest.raises(ValueError, match=r"^r-two: r is in its family and has no current "
+                                         r"backtest: run `uv run python scripts/backtest\.py r` "
+                                         r"first$"):  # fmt: skip
+        backtests.recorded_family(changed, two, tmp_path)
+    old = json.loads((tmp_path / "r.json").read_text())
+    del old["series"]  # a record from before #878
+    (tmp_path / "r.json").write_text(json.dumps(old))
+    with pytest.raises(ValueError, match=r"^r-two: r is in its family"):
+        backtests.recorded_family(registry, two, tmp_path)

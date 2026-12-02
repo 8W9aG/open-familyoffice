@@ -128,20 +128,23 @@ def test_the_command_line_builds_with_the_units_section(monkeypatch, tmp_path):
     index = out / "research" / "literature" / "index.html"
     index.parent.mkdir(parents=True)
     index.write_text("blob/main/docs/literature/README.md", encoding="utf-8")
-    written: list[bool] = []
-    monkeypatch.setattr(site.literature, "write_index", lambda: written.append(True))
+    written: list[str] = []
+    monkeypatch.setattr(site.literature, "write_index", lambda: written.append("lit"))
+    monkeypatch.setattr(site.paper_index, "write_index", lambda: written.append("papers"))
     monkeypatch.setattr(site.build, "main", lambda argv, sections: seen.update(a=argv, s=sections))
     site.main(["--output-dir", str(out)])
     assert seen["a"] == ["--output-dir", str(out)] and len(seen["s"]) == 2
-    assert written == [True]
+    assert written == ["lit", "papers"]
     assert index.read_text(encoding="utf-8") == "tree/main/docs/literature"
     assert site._output_dir(None) == Path("dist")
 
 
 def test_main_skips_literature_index_when_folder_is_absent(monkeypatch, tmp_path):
-    called: list[bool] = []
+    called: list[str] = []
     monkeypatch.setattr(site.literature, "LITERATURE", tmp_path / "missing")
-    monkeypatch.setattr(site.literature, "write_index", lambda: called.append(True))
+    monkeypatch.setattr(site.literature, "write_index", lambda: called.append("lit"))
+    monkeypatch.setattr(site.paper_index, "PAPERS", tmp_path / "missing_papers")
+    monkeypatch.setattr(site.paper_index, "write_index", lambda: called.append("papers"))
     monkeypatch.setattr(site.build, "main", lambda argv, sections: None)
     site.main(["--output-dir", str(tmp_path / "out")])
     assert called == []
@@ -179,6 +182,9 @@ def test_every_page_carries_fred_s_notice_and_terms(root, tmp_path):  # noqa: F8
             "Federal Reserve Bank of St. Louis." in text
         ), page
         assert 'href="https://fred.stlouisfed.org/docs/api/terms_of_use.html"' in text
+        override = "main .overflow-x-auto { content-visibility: visible; }"
+        assert override in text, page
+        assert text.index("content-visibility: auto") < text.index(override), page
 
 
 def test_writeup_escapes_raw_html_keeps_tables_and_runs_redaction(tmp_path, monkeypatch):

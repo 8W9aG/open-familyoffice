@@ -2,6 +2,7 @@ name: Pre-FOMC window on long-term Treasuries
 description: "Revision of fomc-window-tlt testing Pan and Peng's (2024) pre-FOMC bond drift on hourly TLT bars, benchmarked directly against cash (three-month Treasury bills). It enters TLT 24 hours before each scheduled FOMC statement (14:00 ET) and exits once the release is within 2 hours (12:30 ET bar close, 30 minutes before the announcement), avoiding the 14:00 ET policy-rate surprise and 24-hour post-announcement window. Yahoo keeps about 730 calendar days of hourly bars (about 23 scheduled meetings), so statistical power is low. It is prelive: it trades nothing until promoted."
 horizon: hourly
 status: prelive
+family: fomc-window-tlt
 benchmark: cash
 tickers: [TLT]
 datasets:

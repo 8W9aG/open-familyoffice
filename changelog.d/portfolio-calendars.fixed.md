@@ -1,0 +1,1 @@
+- **`scripts/backtest_portfolios.py` compares portfolios on different calendars.** Its summary took the bill rate on the first portfolio's times and correlated series by position, so a crypto portfolio beside weekday ones crashed it. Each portfolio's bills now come from its own times, and correlations use the times two portfolios share (`scripts/backtest_portfolios.py`).

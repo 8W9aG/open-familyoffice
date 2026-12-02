@@ -13,12 +13,13 @@ tick does this, in order:
 2. **Pull.** A series is due once in each period of its horizon (:mod:`schedule`). The tick
    pulls each due series, records each value that is new or revised (:class:`store.Store`),
    and logs the pull. A pull that fails is logged, and the tick goes on.
-3. **Strategies.** Each live strategy that is due, and has code, returns its
-   target shares. The tick records them, with the latest prices, in its ledger.
-4. **Portfolios.** A live portfolio acts when it is due at the finest of its strategies'
-   horizons. Its strategies are all live (:func:`units.load` checks it). It records its
-   combined targets: each strategy's latest targets times its weight. With no weights,
-   each strategy gets an equal share.
+3. **Strategies.** Each live strategy acts on its newest closed bar in a due period. It records a
+   backtest's decision at that bar's start and fills at its close (:func:`act_strategy`, #1235,
+   #1262).
+4. **Portfolios.** A live portfolio acts at the start of the newest closed bar in each period of
+   its holdings' finest horizon (:func:`act_portfolio`, #1262). Its strategies are all live
+   (:func:`units.load` checks it). It combines each strategy's targets as of that bar by its
+   weight, and fills at that bar's close. With no weights, each strategy gets an equal share.
 
 No real money moves. The ledgers are what the evaluation reads.
 """
@@ -35,14 +36,22 @@ from pathlib import Path
 
 from labinacan.progress import Stages, quiet
 
-from open_familyoffice import feed, fetchers, holdings, insiders, vintages, wikipedia
+from open_familyoffice import holdings, insiders, wikipedia
 from open_familyoffice import strategies as code
 from open_familyoffice.fetchers import FETCHERS, Fetcher, FetchSkipped, clear_xbrl
 from open_familyoffice.graphs import HORIZON, Graph, graph
-from open_familyoffice.portfolios import close_values
 from open_familyoffice.portfolios import weights as holding_weights
-from open_familyoffice.schedule import BAR_HORIZONS, DAILY, bar_horizon, due, finest
-from open_familyoffice.store import Bar, Store, series_key
+from open_familyoffice.schedule import DAILY, bar_horizon, due, finest
+from open_familyoffice.store import Store, series_key
+from open_familyoffice.tick_reads import (
+    data_at,
+    decision_time,
+    fills,
+    portfolio_closes,
+    portfolio_decision_time,
+    targets_at,
+)
+from open_familyoffice.tick_reads import price as price
 from open_familyoffice.units import (
     LIVE,
     PRELIVE,
@@ -55,7 +64,6 @@ from open_familyoffice.units import (
 from open_familyoffice.web import redact
 
 ACTIVE = (PRELIVE, LIVE)  # the statuses whose data is pulled; only LIVE units act
-PRICE_FIELDS = ("Close", "value")  # a bar's price: Yahoo's close, or FRED's one value
 Series = tuple[Source, str]  # a series and its bars' horizon, which the store keeps apart
 
 
@@ -224,49 +232,16 @@ def _pull_one(store: Store, fetchers: Mapping[str, Fetcher], source: Source, bar
     return "ok"
 
 
-def price(bars: list[Bar]) -> float | None:
-    """The latest price of a series: its last bar's Close or value, or None.
-
-    Args:
-        bars: The series' bars, in time order.
-
-    Returns:
-        The price, or None when the series has no bar with a price.
-    """
-    for bar in reversed(bars):
-        for name in PRICE_FIELDS:
-            if name in bar.values:
-                return bar.values[name]
-    return None
-
-
-def _prices(registry: Registry, store: Store, tickers: Iterable[str],
-            bars: str = DAILY) -> dict[str, float]:  # fmt: skip
-    """The latest price of each ticker that has one, from its first source.
-
-    Args:
-        registry: The registry.
-        store: The store.
-        tickers: The tickers' ids.
-        bars: The bars' horizon to read the prices from first, then the other.
-
-    Returns:
-        The prices, by ticker.
-    """
-    found = {}
-    for t in tickers:
-        source = registry.tickers[t].sources[0]
-        # A ticker that only an hourly strategy reads has no daily bars, and the other way.
-        for horizon in (bars, *(h for h in BAR_HORIZONS if h != bars)):
-            found[t] = price(store.bars(source, horizon))
-            if found[t] is not None:
-                break
-    return {t: p for t, p in found.items() if p is not None}
-
-
 def act_strategy(registry: Registry, store: Store, s: Strategy, now: datetime,
                  implementation: Callable[[str], code.Targets | None]) -> str:  # fmt: skip
-    """Let one live strategy act, if it is due and has code.
+    """Let one live strategy act, if it has a new closed bar in a due period and has code.
+
+    Every strategy records a backtest's decision at the start of the newest closed bar, not a
+    decision at the tick's time (#1235, #1262). It reads the bars visible at that bar's start,
+    with its bar horizon's delays (``fetchers.backfill``). Its ledger takes that bar's start as
+    the time. The price is each ticker's close of that bar, which is the backtest's fill
+    (``harness.simulate``). When no bar closed since the last action, as out of a session or on
+    a weekend, the tick records nothing.
 
     Args:
         registry: The registry.
@@ -276,51 +251,26 @@ def act_strategy(registry: Registry, store: Store, s: Strategy, now: datetime,
         implementation: Finds a strategy's code (:func:`strategies.implementation`).
 
     Returns:
-        What happened: "acted", "not due", "no code", or the error.
+        What happened: "acted", "not due", "no new bar", "no code", or the error.
     """
-    if not due(store.last_action("strategies", s.id), s.horizon, now):
-        return "not due"
+    at = decision_time(registry, store, s, now)
+    if isinstance(at, str):
+        return at
     targets_of = code.targets_for(s, implementation)
     if targets_of is None:
         return "no code"
-    sources, bars = code.reads(registry, s), bar_horizon(s.horizon)
-    # The delays of the strategy's bars, as the harness reads them (#1229). The hourly bars in
-    # the store are closed ones only (fetchers.yahoo), so the tick reads what a backtest does.
-    delays = fetchers.backfill(bars)
-    series = {
-        src: (
-            feed.scheduled(store.records(src), now, delays.get(src.dataset))
-            if src.dataset in feed.SCHEDULED
-            else store.bars(src, DAILY if src.dataset == code.INSIDERS else bars)
-        )
-        for src in sources
-    }
-
-    def first(src: Source) -> dict[float, float]:
-        """When each bar of ``src`` first became visible (#1074).
-
-        Args:
-            src: The series.
-
-        Returns:
-            The map of :func:`vintages.released`.
-        """
-        delay, timed = delays.get(src.dataset), src.dataset in feed.SCHEDULED
-        records = store.records(src) if timed else store.records(src, bars)  # as series reads
-        return vintages.released(records, delay, timed, src.dataset in vintages.ESTIMATED)
-
-    data = code.Data(registry, series, first)
     try:
-        targets = code.checked(s, targets_of(data, now))
+        targets = code.checked(s, targets_of(data_at(registry, store, s, at), at))
     except Exception as error:  # noqa: BLE001 (one strategy mustn't stop the tick)
         return f"error: {type(error).__name__}: {error}"[:300]
-    store.act("strategies", s.id, now, targets, _prices(registry, store, s.tickers, bars))
-    store.acted("strategies", s.id, now)
+    prices = fills(registry, store, s.tickers, at, bar_horizon(s.horizon), now=now)
+    store.act("strategies", s.id, at, targets, prices)
+    store.acted("strategies", s.id, at)
     return "acted"
 
 
 def act_portfolio(registry: Registry, store: Store, portfolio_id: str, now: datetime) -> str:
-    """Record a live portfolio's combined targets, if it is due.
+    """Record a live portfolio's combined targets for the newest closed bar, if due (#1262).
 
     Args:
         registry: The registry.
@@ -329,29 +279,32 @@ def act_portfolio(registry: Registry, store: Store, portfolio_id: str, now: date
         now: The tick's time.
 
     Returns:
-        What happened: "acted", "not due", or why it can't act yet.
+        What happened: "acted", "not due", "no new bar", or why it can't act yet.
     """
     p = registry.portfolios[portfolio_id]
-    held = [registry.strategies[h.strategy] for h in p.holdings]
-    if not due(store.last_action("portfolios", p.id), finest([s.horizon for s in held]), now):
-        return "not due"
-    # Each strategy's latest targets. The portfolio can't act until every one has acted.
+    at = portfolio_decision_time(registry, store, p, now)
+    if isinstance(at, str):
+        return at
+    # Each strategy's latest targets at or before ``at``. Every holding must have acted by then.
     shares = {}
     for h in p.holdings:
-        ledger = store.ledger("strategies", h.strategy)
-        if not ledger:
+        entry = targets_at(store.ledger("strategies", h.strategy), at)
+        if entry is None:
             return f"{h.strategy} has not acted yet"
-        shares[h.strategy] = ledger[-1]["targets"]
-    # Only windowed weightings read prices, so equal and fixed rules skip reading the store.
+        shares[h.strategy] = entry
+    held = [registry.strategies[h.strategy] for h in p.holdings]
+    bars = bar_horizon(finest([s.horizon for s in held]))
+    # Only windowed weightings read closes, strictly as visible at ``at`` (before its close).
     closes = {}
     if p.weighting in WINDOWED_WEIGHTINGS:
-        closes = {t: close_values(store.bars(registry.tickers[t].sources[0])) for t in p.tickers}
+        closes = portfolio_closes(registry, store, p.tickers, at, bars)
     combined: dict[str, float] = {}
     for sid, weight in holding_weights(p, shares, closes).items():
         for ticker, share in shares[sid].items():
             combined[ticker] = combined.get(ticker, 0.0) + weight * share
-    store.act("portfolios", p.id, now, combined, _prices(registry, store, p.tickers))
-    store.acted("portfolios", p.id, now)
+    prices = fills(registry, store, p.tickers, at, bars, now=now, fallback=True)
+    store.act("portfolios", p.id, at, combined, prices)
+    store.acted("portfolios", p.id, at)
     return "acted"
 
 

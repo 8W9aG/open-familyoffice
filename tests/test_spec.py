@@ -386,18 +386,25 @@ class Hourly:
         return [Bar("2024-01-02T15:00:00+00:00", {"Volume": 1.0}), *self.bars]
 
 
-def test_a_clock_reads_each_bar_s_start_in_its_zone_through_daylight_saving():
+def test_a_clock_reads_the_bar_the_rule_acts_on_in_its_zone_through_daylight_saving():
     times = ["2024-01-02T14:30:00+00:00", "2024-01-02T19:30:00+00:00", "2024-07-01T13:30:00+00:00"]
-    ctx = Context(Hourly(times, [1.0, 2.0, 3.0]), ("SPY",), P, "SPY")
     clock = {"clock": {"zone": "America/New_York"}}
-    assert [value(clock, ctx, back) for back in (2, 1, 0)] == [9.5, 14.5, 9.5]
-    assert value({"clock": {"zone": "UTC"}}, ctx) == 13.5
+    # At each bar, the start of the next bar: the bar the rule acted on while it was newest.
+    # At the newest bar with no time of reading, the bar after it (#1235).
+    ctx = Context(Hourly(times, [1.0, 2.0, 3.0]), ("SPY",), P, "SPY")
+    assert [value(clock, ctx, back) for back in (2, 1, 0)] == [14.5, 9.5, 10.5]
+    assert value({"clock": {"zone": "UTC"}}, ctx) == 14.5
     with pytest.raises(Short):
         value(clock, ctx, 3)  # the bar with no close isn't read, as price skips it
+    # The reading is 2 hours and 7 minutes after the newest bar's start, as at a tick. It
+    # acts on the bar that starts 2 hours after the newest bar.
+    later = Context(Hourly(times, [1.0, 2.0, 3.0]), ("SPY",), P, "SPY",
+                    now=datetime(2024, 7, 1, 15, 37, tzinfo=UTC))  # fmt: skip
+    assert value(clock, later) == 11.5
 
 
 def test_a_rule_can_trade_only_the_bar_its_clock_names():
-    times = ["2024-01-02T20:30:00+00:00", "2024-01-03T14:30:00+00:00", "2024-01-03T19:30:00+00:00"]
+    times = ["2024-01-02T20:30:00+00:00", "2024-01-03T14:30:00+00:00", "2024-01-03T18:30:00+00:00"]
     parameters = {"one": 1, "start": 14.5, "end": 15}
     clock = {"clock": {"zone": "America/New_York"}}
     rule = {"score": {"return": {"of": {"lag": {"of": PRICE, "bars": "one"}}, "window": "one"}},
@@ -406,22 +413,28 @@ def test_a_rule_can_trade_only_the_bar_its_clock_names():
             "sizing": {"weights": "equal", "side": "sign"}}  # fmt: skip
     spec.check(rule, parameters)
     targets = interpret(rule, ("SPY",), parameters)
-    assert targets(Hourly(times, [100.0, 99.0, 105.0]), T0) == {"SPY": -1.0}  # 99 < 100: short
-    assert targets(Hourly(times[:2], [100.0, 101.0]), T0) == {}  # 09:30 isn't the bar
+    at_1430 = datetime(2024, 1, 3, 19, 30, tzinfo=UTC)  # 14:30 New York: the bar it names
+    assert targets(Hourly(times, [100.0, 99.0, 105.0]), at_1430) == {"SPY": -1.0}  # 99 < 100
+    at_1030 = datetime(2024, 1, 3, 15, 30, tzinfo=UTC)
+    assert targets(Hourly(times[:2], [100.0, 101.0]), at_1030) == {}  # 10:30 isn't the bar
 
 
-def test_spy_intraday_momentum_trades_only_the_last_bar_by_the_morning_s_sign():
+def test_spy_intraday_momentum_acts_only_on_the_1430_bar_from_the_bars_closed_by_then():
     unit = units.load().strategies["spy-intraday-momentum"]
     targets = targets_for(unit)
     # Two winter days of hourly bars, 09:30 to 15:30 New York time, which is 14:30 to 20:30 UTC.
     day = [f"T{h}:30:00+00:00" for h in range(14, 21)]
     times = [f"2024-01-0{d}{t}" for d in (2, 3) for t in day]
-    up = [100.0] * 7 + [101.0, 101.0, 101.0, 101.0, 101.0, 101.0, 101.0]  # 10:30 close above
-    down = [100.0] * 7 + [99.0] * 7
-    at = {i: Hourly(times[: i + 1], up[: i + 1]) for i in range(len(times))}
-    assert targets(at[12], T0) == {"SPY": 1.0}  # the 14:30 bar of day 2: long the last bar
-    assert targets(Hourly(times[:13], down[:13]), T0) == {"SPY": -1.0}
-    assert all(targets(at[i], T0) == {} for i in range(len(times)) if i != 12)
+    starts = [datetime.fromisoformat(t) for t in times]
+    # The rule acts on day 2's 14:30 bar (index 12) and reads the bars closed by 14:30. Its
+    # lag of 5 bars then reads day 1's last bar, 15:30 to 16:00. That is one bar before the
+    # first-bar return that its write-up names (#1235).
+    up = [100.0] * 6 + [101.0] + [100.0] * 7
+    down = [100.0] * 6 + [99.0] + [100.0] * 7
+    assert targets(Hourly(times[:12], up[:12]), starts[12]) == {"SPY": 1.0}
+    assert targets(Hourly(times[:12], down[:12]), starts[12]) == {"SPY": -1.0}
+    assert all(targets(Hourly(times[:i], up[:i]), starts[i]) == {}
+               for i in range(1, len(times)) if i != 12)  # fmt: skip
 
 
 MOMENTUM = {"score": {"return": {"of": PRICE, "window": "one"}},

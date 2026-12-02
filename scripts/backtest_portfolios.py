@@ -116,6 +116,21 @@ def _extra_stats(result: Any, bills: list[float]) -> dict[str, float]:
     }
 
 
+def _bills(recs: dict[Any, Any], result: Any) -> list[float]:
+    """The bill return of each period of a portfolio's series, on its own times.
+
+    Args:
+        recs: Stored series records, with the bill rate's.
+        result: The portfolio's evaluation.
+
+    Returns:
+        One bill return for each period of ``result.series``.
+    """
+    times = [datetime.fromisoformat(t) for t, _r, _b in result.series]
+    bill_map = cash.bill_returns(recs.get(cash.RISK_FREE, ()), times)
+    return [bill_map.get(t, 0.0) for t in times]
+
+
 def _compare_and_climb(
     reg: units.Registry,
     recs: dict[Any, Any],
@@ -143,18 +158,17 @@ def _compare_and_climb(
     Returns:
         Dictionary of summary stats, correlations and climb entries.
     """
-    times = [datetime.fromisoformat(t) for t, _r, _b in evals[all_ids[0]].series]
-    bill_map = cash.bill_returns(recs.get(cash.RISK_FREE, ()), times)
-    bills = [bill_map.get(t, 0.0) for t in times]
-    stats = {pid: _extra_stats(ev, bills) for pid, ev in evals.items()}
-    # Pairwise all-period and worst-5% crash correlations across portfolios and 1/N.
-    rets_map = {pid: [r for _t, r, _b in evals[pid].series] for pid in all_ids}
+    # Each portfolio's bills on its own times: a crypto pool trades on days a stock pool doesn't.
+    stats = {pid: _extra_stats(ev, _bills(recs, ev)) for pid, ev in evals.items()}
+    # Pairwise all-period and worst-5% crash correlations across portfolios and 1/N, on the
+    # times that both portfolios share.
+    by_time = {pid: {t: r for t, r, _b in evals[pid].series} for pid in all_ids}
     pair_corr, pair_crash = {}, {}
-    for a in all_ids:
-        for b in all_ids:
-            if a < b:
-                pair_corr[f"{a}__vs__{b}"] = statistics.correlation(rets_map[a], rets_map[b])
-                pair_crash[f"{a}__vs__{b}"] = crash.crash_correlation(rets_map[a], rets_map[b])
+    for a, b in ((a, b) for a in all_ids for b in all_ids if a < b):
+        shared = sorted(by_time[a].keys() & by_time[b].keys())
+        ra, rb = [by_time[a][t] for t in shared], [by_time[b][t] for t in shared]
+        pair_corr[f"{a}__vs__{b}"] = statistics.correlation(ra, rb)
+        pair_crash[f"{a}__vs__{b}"] = crash.crash_correlation(ra, rb)
     alone = climb.alone_runs(reg, recs, strat_ids, targets, at, settings)
     lbls = {
         s: json.loads((backtests.BACKTESTS / f"{s}.json").read_text())["verdict"] for s in strat_ids
@@ -229,7 +243,7 @@ def run_all(store_root: Path, venue: str = "ibkr-us-stocks", regime: str = "uk")
     store, ledger = Store(store_root), Ledger(store_root)
     settings, at = Settings(VENUES[venue], regime, seed=0), datetime.now(UTC)
     pids = sorted(reg.portfolios)
-    strat_ids = [h.strategy for h in reg.portfolios[pids[0]].holdings]
+    strat_ids = list(dict.fromkeys(h.strategy for p in pids for h in reg.portfolios[p].holdings))
     strat_units = [reg.strategies[s] for s in strat_ids]
     recs = strategy_records(reg, store, strat_units)
     targets = {s.id: targets_for(s) for s in strat_units}

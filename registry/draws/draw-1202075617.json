@@ -1,0 +1,35 @@
+{
+  "id": "draw-1202075617",
+  "drawn_at": "2026-12-02T07:56:17.551614+00:00",
+  "seed": 551614,
+  "kind": "strategies",
+  "mode": "explore",
+  "market": "futures",
+  "horizon": "daily",
+  "unit": null,
+  "notes": [],
+  "redraws": [
+    "market futures options: no registered dataset prices it",
+    "market options: no registered dataset prices it"
+  ],
+  "suggestions": {
+    "tickers": [
+      "6E",
+      "ZW",
+      "ZS",
+      "ZB",
+      "LE"
+    ],
+    "datasets": [
+      "yahoo-finance"
+    ],
+    "signals": [
+      "optionsdx",
+      "orats",
+      "coinbase-exchange",
+      "alpha-vantage",
+      "sec-xbrl"
+    ]
+  },
+  "branch": "experiment/draw-1202075617"
+}
