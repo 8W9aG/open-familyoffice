@@ -53,6 +53,12 @@ def test_a_policy_s_weight_of_0_is_kept_when_it_acts():
     assert all(h["B"] == 0.0 for h in run.held)
 
 
+def test_a_policy_s_weight_of_0_is_kept_when_it_acts_after_a_retry():
+    m = _market({"A": [100.0] * 3}, {"A": [20.0] * 3})  # 2 shares a bar
+    run = simulate(m, lambda n, _w: {"A": 1.0 if n == m.times[0] else 0.0}, FREE, 1000.0)
+    assert run.capped == 1 and run.held[1] == {"A": 0.0}  # its own 0, not a finished retry
+
+
 # A long-short futures book on a horizon longer than its bars
 
 

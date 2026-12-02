@@ -51,9 +51,25 @@ Mean gross exposure was 29.6%, and turnover 4.4% a day. Costs over the run came 
 
 The exposure came out at 30%, not the 50% the thesis expected. The VIX was below its 252-day median on fewer of USDJPY's bars than a median implies. The cause wasn't checked. It may be the long spells of rising volatility, or the days where Yahoo's FX bars and FRED's VIX days don't match (957 expected FX days are missing).
 
+### Rerun with the carry (#1081)
+
+The harness now credits a held pair with its base rate less its quote rate, and a pair takes no capital, so the book's cash earns the bill rate on its notional. The rates are the OECD's 3-month interbank rates, read as known at the time. ALFRED's first vintage of them is 2013-06-04, so USDJPY earned no carry in 470 of its 2,308 held periods (#1130). The rerun is on the same data, to 2026-12-02 (7,802 periods).
+
+**Verdict label: still rejected.** The deflated Sharpe ratio is 0.772 against the level 0.95. StepM doesn't reject a zero alpha, and the mean excess over USDJPY after costs and tax is −0.000100 a period.
+
+| Metric | Strategy, net | USDJPY bought and held |
+| --- | --- | --- |
+| Total | +18.2% | +128.3% |
+| A year | +0.6% | +2.8% |
+| Volatility | 5.0% | 10.4% |
+| Sharpe ratio | +0.14 | +0.32 |
+| Max drawdown | −29.7% | −37.9% |
+
+Costs came to 83.0% of capital. Both runs gained, most from the bill rate on the pair's notional. The benchmark holds USDJPY all the time, so it gained more, and the refutations still hold.
+
 ## What it did without
 
-- **The carry.** The harness pays no interest on a currency position. A long USDJPY earned the dollar's rate over the yen's in most of the sample, which neither the rule nor the benchmark got. #1081 asks for it.
+- **The carry before 2013.** #1081 added the carry, but no rate is known point in time before ALFRED's first vintage (#1130).
 - **The paper.** Only the abstract and summaries of Ranaldo and Söderlind (2010) were read.
 - **Regulated venues.** Yahoo's FX quotes are an interbank composite, not a regulated venue's prices.
 

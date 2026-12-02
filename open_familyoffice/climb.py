@@ -22,7 +22,7 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any
 
-from open_familyoffice import cash, pool_score
+from open_familyoffice import cash, fxcarry, pool_score
 from open_familyoffice.fetchers import BACKFILL
 from open_familyoffice.harness import Records, Run, Settings, market, simulate, strategy_policy
 from open_familyoffice.store import Store
@@ -170,6 +170,7 @@ def alone_runs(registry: Registry, records: Records, strategies: Sequence[str],
     # harness charges a strategy alone.
     m = replace(m, dividends=net_dividends(m.dividends, money, settings.regime),
                 cash=cash.bill_returns(records.get(cash.RISK_FREE, ()), m.times))  # fmt: skip
+    m = fxcarry.carried(m, registry, records)  # each pair earns its rates' gap (#1081)
     return {u.id: simulate(m, strategy_policy(registry, u, records, targets_of[u.id],
                                               settings.feed), settings.venue, settings.capital,
                            u.horizon)
