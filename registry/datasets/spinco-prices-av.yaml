@@ -1,0 +1,8 @@
+name: Spun-off companies' prices, delisted
+description: "Alpha Vantage's daily bars for each spun-off company in `sec-edgar/spin-offs` that Yahoo drops, one series for each spinco, keyed by its central index key (#970). Yahoo drops delisted symbols, and gives a later company's prices for a reused one. Alpha Vantage keeps a delisted symbol's history from `TIME_SERIES_DAILY_ADJUSTED`. The ticker and the 45-day check on the first bar against the distribution date are those of `spinco-prices`, since Alpha Vantage has no permanent identifier. The bars take Yahoo's fields, adjusted for each later split as Yahoo's are. The terms grant personal, non-commercial use only (docs/literature/alpha-vantage.md), so no price from it reaches the public site. `open-familyoffice spinco-prices` fills it when ALPHA_VANTAGE_API_KEY is set."
+provider: Alpha Vantage Inc., with tickers from SEC EDGAR
+url: https://www.alphavantage.co/documentation/#dailyadj
+access: key
+survivorship: free
+publish: none
+frequencies: [daily]

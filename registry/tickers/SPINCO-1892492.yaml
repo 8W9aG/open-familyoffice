@@ -1,0 +1,8 @@
+name: "Cryptyde, Inc. (TYDE, spin-off 2022-05-27)"
+market: equities
+venue: "NASDAQ"
+regulated: true
+currency: USD
+sources:
+  - dataset: spinco-prices-av
+    symbol: "1892492"

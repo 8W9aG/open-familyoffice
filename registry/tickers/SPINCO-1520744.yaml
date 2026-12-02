@@ -1,0 +1,8 @@
+name: "Lumos Networks Corp. (LMOS, spin-off 2011-10-31)"
+market: equities
+venue: "NASDAQ"
+regulated: true
+currency: USD
+sources:
+  - dataset: spinco-prices-av
+    symbol: "1520744"

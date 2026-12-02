@@ -351,14 +351,18 @@ def test_each_dataset_of_the_registry_has_a_fetcher():
             "aqr-data-library": aqr.fetch, "index-history": membership.fetch,
             "kalshi": kalshi.fetch, "wikipedia-pageviews": wikipedia.fetch,
             "polymarket": polymarket.fetch, "spinco-prices": None, "sec-text": None,
-            "coinbase-exchange": coinbase.fetch} == FETCHERS | {
+            "spinco-prices-av": None, "coinbase-exchange": coinbase.fetch} == FETCHERS | {
                 "sec-insiders": None, "sec-13f": None, "spinco-prices": None,
-                "sec-text": None}  # fmt: skip
+                "sec-text": None, "spinco-prices-av": None}  # fmt: skip
     assert "sec-insiders" in FETCHERS  # a partial of insiders.fetch (tests/test_insiders.py)
     assert "sec-13f" in FETCHERS  # a partial of holdings.fetch (tests/test_holdings.py)
     spinco = FETCHERS["spinco-prices"]
     assert spinco.func is spincos.fetch
     assert spinco.keywords == {"get": fetchers._sec_paced, "history": yahoo}
+    delisted = FETCHERS["spinco-prices-av"]  # the same, from Alpha Vantage (#970)
+    assert delisted.func is spincos.fetch
+    assert delisted.keywords == {"get": fetchers._sec_paced,
+                                 "history": fetchers.alpha_vantage_prices}  # fmt: skip
     text = FETCHERS["sec-text"]  # paced and retried, as the sec-text command's reader is
     assert text.func is filings.fetch and set(text.keywords) == {"get"}
 
@@ -711,3 +715,50 @@ def test_a_paged_pull_with_no_short_page_stops_at_the_limit(monkeypatch):
         fredapi.pages("S", "k", "a", "b")
     with pytest.raises(ValueError, match="^release 7 dates: no short page in 3 pages$"):
         fetchers.releases.dates(7, "k")
+
+
+# Alpha Vantage's daily prices (#970)
+
+
+def _day(o, c, adj, vol, div="0.0000", split="1.0"):
+    return {"1. open": o, "2. high": o, "3. low": c, "4. close": c, "5. adjusted close": adj,
+            "6. volume": vol, "7. dividend amount": div, "8. split coefficient": split}  # fmt: skip
+
+
+DAILY_REPLY = {"Meta Data": {}, "Time Series (Daily)": {
+    "2020-01-03": _day("50", "51", "51", "200", split="2.0"),  # a 2-for-1 split on its ex-date
+    "2020-01-02": _day("100", "102", "101", "100", div="0.5000"),
+    "2020-01-06": _day("52", "nan", "52", "300"),  # not finite: left out
+}}  # fmt: skip
+
+
+def test_alpha_vantage_prices_ask_for_the_whole_daily_history_with_the_key(av):
+    av["reply"] = DAILY_REPLY
+    bars = fetchers.alpha_vantage_prices("BXLT", "daily", "2020-01-02T05:00:00+00:00")
+    url = urllib.parse.urlparse(av["urls"][0])
+    assert f"{url.scheme}://{url.netloc}{url.path}" == "https://www.alphavantage.co/query"
+    assert urllib.parse.parse_qs(url.query) == {
+        "function": ["TIME_SERIES_DAILY_ADJUSTED"], "symbol": ["BXLT"], "outputsize": ["full"],
+        "apikey": ["k"]}  # fmt: skip
+    assert av["timeouts"] == [60]
+    assert [(b.time, b.values) for b in bars] == [
+        ("2020-01-02T05:00:00+00:00",  # midnight in New York, as Yahoo's daily bars
+         {"Open": 50.0, "High": 50.0, "Low": 51.0, "Close": 51.0, "Adj Close": 101.0,
+          "Volume": 200.0, "Dividends": 0.25}),
+        ("2020-01-03T05:00:00+00:00",
+         {"Open": 50.0, "High": 50.0, "Low": 51.0, "Close": 51.0, "Adj Close": 51.0,
+          "Volume": 200.0, "Stock Splits": 2.0}),
+    ]  # fmt: skip
+
+
+def test_alpha_vantage_prices_are_skipped_with_no_series_or_no_key(av, monkeypatch):
+    av["reply"] = {"Error Message": "Invalid API call. " + "x" * 300}
+    with pytest.raises(FetchSkipped, match="^no series: Invalid API call") as caught:
+        fetchers.alpha_vantage_prices("GONE", "daily", None)
+    assert len(str(caught.value)) == len("no series: ") + 200
+    av["reply"] = {"Time Series (Daily)": {}}
+    with pytest.raises(FetchSkipped, match="^no series: "):
+        fetchers.alpha_vantage_prices("GONE", "daily", None)
+    monkeypatch.setenv("ALPHA_VANTAGE_API_KEY", "")
+    with pytest.raises(FetchSkipped, match="^no key: set ALPHA_VANTAGE_API_KEY$"):
+        fetchers.alpha_vantage_prices("GONE", "daily", None)

@@ -674,6 +674,12 @@ def test_since_reads_days_from_a_spinco_event_causally():
         ("2025-01-15T00:00:00+00:00", pytest.approx(5.0)),
         ("2025-01-25T00:00:00+00:00", pytest.approx(5.0)),
     ]
+    av = Source("spinco-prices-av", "42")  # a delisted spinco, from Alpha Vantage (#970)
+    gone = Ticker("SPINCO-42", "S", "equities", "NYSE", True, "USD", (av,))
+    delisted = Registry(datasets=reg.datasets, tickers={"SPINCO-42": gone}, strategies={},
+                        portfolios={})  # fmt: skip
+    found = Data(delisted, {av: price_bars, ev: event_bars})
+    assert found.since("SPINCO-42", "distribution") == got
 
 
 # Insider trades and windowed sum (#908; Lakonishok & Lee 2001 #910; Cohen et al. 2012 #911)
