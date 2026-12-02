@@ -46,7 +46,7 @@ The test: `scripts/backtest.py commodities-in-inflation`, on Yahoo's daily price
 
 The book held commodities 32.5% of the time. Costs came to 5.8% of capital.
 
-**The thesis did not hold.** It named a net Sharpe ratio at or below 1/N's as a refutation, and 0.29 is below 0.38. The drawdown was smaller than 1/N's, but not by much: −47.4%, all of it from 2008-07-02 to 2008-12-05. Inflation as known then was still above 3% until late 2008, so the rule held commodities through their collapse in the second half of 2008. Inflation lags the commodity cycle: it is high at the cycle's peak, when commodities are about to fall. So timing commodities on it buys them late, as the paper's monthly correlation of 0.01 warned.
+**The thesis did not hold.** It named a net Sharpe ratio at or below 1/N's as a refutation, and 0.29 is below 0.38. The drawdown was smaller than 1/N's, but not by much: −47.4%, all of it from 2008-07-02 to 2008-12-05. Inflation as known then was still above 3% until late 2008, so the rule held commodities through their collapse in the second half of 2008. In 2008, at least, inflation lagged the commodity cycle: it was still high at the peak, when commodities were about to fall. Timing commodities on it held them late, consistent with the paper's monthly correlation of 0.01.
 
 ## What it did without
 
