@@ -17,14 +17,12 @@ context: fork
 
 ## Another provider
 
-Check the driver first: `echo "$OFO_DRIVER"`. When it is set, another model or another CLI works this run, and a person reviews its work before it merges:
+Check the driver first: `echo "$OFO_DRIVER"`. When it is set, another model or another CLI works this run. Land the PR as usual, as the steps below say. Also do these:
 
 - Put `Driver: <the value of $OFO_DRIVER>` as the first line of the PR body.
-- Keep the PR a draft. Don't run `gh pr ready` or `gh pr merge`. The `gh` on `PATH` refuses both, and it opens each PR as a draft.
-- Run the local checks as usual. CI doesn't run on a draft.
-- End with `RESULT: ... left as a draft for review (driver: <$OFO_DRIVER>)`.
+- End with `RESULT: ... (driver: <$OFO_DRIVER>)`.
 
-The reviewer runs `gh pr ready <number>`. Then CI runs, and the auto-merge workflow merges the PR when every check passes.
+The maintainer decided on 2026-12-02 that these PRs merge like any other, when every check passes.
 
 ## Procedure
 

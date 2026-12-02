@@ -1,10 +1,9 @@
-"""Tests for scripts/provider.py, scripts/driver_bin/gh and agent_loop.sh --provider."""
+"""Tests for scripts/provider.py and agent_loop.sh --provider."""
 
 from __future__ import annotations
 
 import importlib.util
 import os
-import stat
 import subprocess
 import sys
 from pathlib import Path
@@ -15,7 +14,6 @@ from open_familyoffice import draw
 
 ROOT = Path(__file__).resolve().parents[1]
 SCRIPT = ROOT / "scripts" / "provider.py"
-GH = ROOT / "scripts" / "driver_bin" / "gh"
 LOOP = ROOT / "scripts" / "agent_loop.sh"
 
 _spec = importlib.util.spec_from_file_location("provider", SCRIPT)
@@ -112,7 +110,7 @@ def test_claude_env_points_claude_code_at_the_provider_and_drops_the_anthropic_k
     assert env["CLAUDE_CODE_SUBAGENT_MODEL"] == "deepseek-flash"
     assert env["ENABLE_TOOL_SEARCH"] == "false"
     assert env[provider.DRIVER] == "deepseek/deepseek-flash[1m]"
-    assert env["PATH"] == f"{provider.GUARD}{os.pathsep}/usr/bin"
+    assert env["PATH"] == "/usr/bin"  # PRs land as usual: no gh in front of the real one
     assert base["ANTHROPIC_API_KEY"] == "sk-ant"  # the caller's environment is unchanged
 
     muse = provider.claude_env(provider.load("muse"), {"MUSE_API_KEY": "k"}, [])
@@ -164,48 +162,6 @@ def test_exec_runs_the_command_with_the_provider_environment(tmp_path):
     assert not any(line.startswith("ANTHROPIC_API_KEY=") for line in shown)
 
 
-def _fake_gh(tmp_path: Path) -> dict[str, str]:
-    """A real-looking gh on PATH, after the guard, that prints its arguments."""
-    bin_dir = tmp_path / "bin"
-    bin_dir.mkdir()
-    fake = bin_dir / "gh"
-    fake.write_text('#!/usr/bin/env bash\necho "real gh: $*"\n', encoding="utf-8")
-    fake.chmod(fake.stat().st_mode | stat.S_IEXEC)
-    path = f"{GH.parent}{os.pathsep}{bin_dir}{os.pathsep}/usr/bin{os.pathsep}/bin"
-    return {**os.environ, "PATH": path, "OFO_DRIVER": "deepseek/x"}
-
-
-def _gh(env: dict[str, str], *args: str) -> subprocess.CompletedProcess[str]:
-    return subprocess.run(["gh", *args], env=env, capture_output=True, text=True, check=False)
-
-
-def test_the_guard_keeps_each_pr_a_draft(tmp_path):
-    env = _fake_gh(tmp_path)
-    assert _gh(env, "pr", "create", "--title", "t").stdout.strip() == (
-        "real gh: pr create --draft --title t"
-    )
-    assert _gh(env, "pr", "create", "--draft", "-t", "t").stdout.strip() == (
-        "real gh: pr create --draft -t t"
-    )
-    assert _gh(env, "pr", "create", "-d").stdout.strip() == "real gh: pr create -d"
-    for args in (("pr", "merge", "5", "--squash"), ("pr", "ready", "5")):
-        done = _gh(env, *args)
-        assert done.returncode == 3 and done.stdout == ""
-        assert "driven by deepseek/x" in done.stderr
-    assert _gh(env, "pr", "ready", "5", "--undo").stdout.strip() == "real gh: pr ready 5 --undo"
-    assert _gh(env, "pr", "view", "5").stdout.strip() == "real gh: pr view 5"
-    assert _gh(env, "issue", "list").stdout.strip() == "real gh: issue list"
-    assert _gh(env).stdout.strip() == "real gh:"
-
-
-def test_the_guard_says_so_when_no_real_gh_exists(tmp_path):
-    env = {**os.environ, "PATH": f"{GH.parent}{os.pathsep}/usr/bin{os.pathsep}/bin"}
-    if any((Path(d) / "gh").exists() for d in ("/usr/bin", "/bin")):
-        pytest.skip("a gh in /usr/bin or /bin")
-    done = _gh(env, "pr", "view")
-    assert done.returncode == 127 and "no gh found" in done.stderr
-
-
 def test_agent_loop_runs_claude_through_the_provider():
     dry = subprocess.run(
         [str(LOOP), "next-issue", "--here", "--provider", "deepseek", "--dry-run"],
@@ -223,14 +179,3 @@ def test_agent_loop_runs_claude_through_the_provider():
         cwd=ROOT, capture_output=True, text=True, check=False,
     )  # fmt: skip
     assert bad.returncode == 2 and "unknown provider" in bad.stderr
-
-
-def test_the_guard_passes_shellcheck():
-    # `make shell` checks only *.sh files, and the guard must be named gh.
-    import shutil
-
-    found = shutil.which("shellcheck")
-    if found is None:
-        pytest.skip("no shellcheck")
-    done = subprocess.run([found, str(GH)], capture_output=True, text=True, check=False)
-    assert done.returncode == 0, done.stdout

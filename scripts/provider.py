@@ -8,14 +8,12 @@ The profiles are in ``scripts/providers.toml``. Each provider has an Anthropic-c
 API, so Claude Code needs only environment variables: the API's address, the key and the
 model names. The skills, the tools and ``context: fork`` work as with Claude.
 
-For a provider other than Anthropic, this script also does three things:
+For a provider other than Anthropic, this script also does two things:
 
 - It removes ``ANTHROPIC_API_KEY`` from the environment. Then Claude Code never sends an
   Anthropic key to the other provider.
 - It sets ``OFO_DRIVER`` to ``<provider>/<model>``. The draw ledger, the PR body and the
   loop's summary line record it.
-- It puts ``scripts/driver_bin`` first on ``PATH``. Its ``gh`` opens each PR as a draft.
-  It refuses to merge a PR or to mark it ready, so a person reviews the work first.
 
 The key is read from the environment variable, then from ``.env`` in this folder and in
 the main checkout, then from the macOS keychain. It goes only into the environment of the
@@ -36,7 +34,6 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 PROFILES = ROOT / "scripts" / "providers.toml"
-GUARD = ROOT / "scripts" / "driver_bin"  # the gh that keeps each PR a draft
 DRIVER = "OFO_DRIVER"  # <provider>/<model>; the same name as open_familyoffice.draw.DRIVER
 ANTHROPIC = "anthropic"
 
@@ -242,7 +239,6 @@ def claude_env(
         "ANTHROPIC_DEFAULT_HAIKU_MODEL": small,
         "CLAUDE_CODE_SUBAGENT_MODEL": small,
         DRIVER: provider.driver,
-        "PATH": f"{GUARD}{os.pathsep}{env.get('PATH', '')}",
     }
     env |= provider.env
     return env
