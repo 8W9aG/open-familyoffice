@@ -91,7 +91,11 @@ def _extra_stats(result: Any, bills: list[float]) -> dict[str, float]:
     summ = bt.summary(rets, years)
     scale = math.sqrt(len(rets) / years)
     sr_ex = cash.excess_sharpe(rets, bills)
-    sort_est = metrics.sortino(rets)
+    try:
+        sortino = metrics.sortino(rets)
+        sort_est = (sortino.value * scale, (sortino.se or 0.0) * scale)
+    except ValueError:  # no return below 0, as when the portfolio held nothing (#1383)
+        sort_est = (math.nan, math.nan)
     m = result.metrics
     # Pull beta, down-beta, capital efficiency and overlap directly from harness metrics.
     return {
@@ -100,8 +104,8 @@ def _extra_stats(result: Any, bills: list[float]) -> dict[str, float]:
         "sharpe_raw": summ["sharpe"],
         "excess_sharpe": sr_ex.value * scale,
         "excess_sharpe_se": (sr_ex.se or 0.0) * scale,
-        "sortino": sort_est.value * scale,
-        "sortino_se": (sort_est.se or 0.0) * scale,
+        "sortino": sort_est[0],
+        "sortino_se": sort_est[1],
         "max_dd": summ["max drawdown"],
         "beta_bench": m["beta, benchmark"].value if "beta, benchmark" in m else math.nan,
         "down_beta": m["down beta, benchmark"].value if "down beta, benchmark" in m else math.nan,
@@ -129,6 +133,21 @@ def _bills(recs: dict[Any, Any], result: Any) -> list[float]:
     times = [datetime.fromisoformat(t) for t, _r, _b in result.series]
     bill_map = cash.bill_returns(recs.get(cash.RISK_FREE, ()), times)
     return [bill_map.get(t, 0.0) for t in times]
+
+
+def by_day(series: list[tuple[str, float, float]]) -> dict[str, float]:
+    """A portfolio's returns by calendar day, so that portfolios on other clocks line up (#1383).
+
+    A crypto pool's bars start at 00:00 UTC and a stock pool's at 05:00 UTC. So the two
+    never share a time, but they share most days.
+
+    Args:
+        series: The portfolio's ``(time, return, benchmark)`` triples, times in ISO 8601.
+
+    Returns:
+        Each return by its day, ``YYYY-MM-DD``.
+    """
+    return {t[:10]: r for t, r, _b in series}
 
 
 def _compare_and_climb(
@@ -161,8 +180,8 @@ def _compare_and_climb(
     # Each portfolio's bills on its own times: a crypto pool trades on days a stock pool doesn't.
     stats = {pid: _extra_stats(ev, _bills(recs, ev)) for pid, ev in evals.items()}
     # Pairwise all-period and worst-5% crash correlations across portfolios and 1/N, on the
-    # times that both portfolios share.
-    by_time = {pid: {t: r for t, r, _b in evals[pid].series} for pid in all_ids}
+    # days that both portfolios share.
+    by_time = {pid: by_day(evals[pid].series) for pid in all_ids}
     pair_corr, pair_crash = {}, {}
     for a, b in ((a, b) for a in all_ids for b in all_ids if a < b):
         shared = sorted(by_time[a].keys() & by_time[b].keys())

@@ -1,7 +1,7 @@
 {
   "portfolio": "crypto-signal-mix",
   "fingerprint": "3dcebf07c26b7347e648b635c7c6044f45dd6a684a450a50bd13944c83b7994b",
-  "run": "2026-12-02T08:43:34.219441+00:00",
+  "run": "2026-12-02T14:02:07.869178+00:00",
   "start": "2014-09-18T00:00:00+00:00",
   "end": "2026-12-02T00:00:00+00:00",
   "periods": 4458,
@@ -25,7 +25,7 @@
     {
       "name": "excess after costs and tax",
       "passed": false,
-      "reason": "its mean excess over the benchmark is -0.000502 a period"
+      "reason": "its mean excess over the benchmark is -0.000503 a period"
     },
     {
       "name": "position",
@@ -53,6 +53,11 @@
       "reason": "a warning that doesn't change the verdict (#231): BTC-USD, ETH-USD trade on unregulated venues"
     },
     {
+      "name": "crisis windows",
+      "passed": true,
+      "reason": "a warning that doesn't change the verdict (#557): it covers the Covid crash, but not LTCM and Russia, the financial crisis"
+    },
+    {
       "name": "trading speed",
       "passed": false,
       "reason": "a warning that doesn't change the verdict (#391): its costs take 93% of its Sharpe ratio before costs, over Carver's limit of a third"
@@ -64,28 +69,28 @@
     }
   ],
   "strategy, net": {
-    "total": 60.93333662506591,
-    "a year": 0.4022156448991314,
-    "volatility": 0.5060780303794323,
-    "sharpe": 0.9216704182610814,
+    "total": 61.0066971871104,
+    "a year": 0.4023516537327949,
+    "volatility": 0.5060779554254191,
+    "sharpe": 0.9218623768373323,
     "max drawdown": -0.7338739790067563
   },
   "buy and hold": {
-    "total": 129.46105347994973,
-    "a year": 0.4904733813178672,
-    "volatility": 0.6582548876413917,
-    "sharpe": 0.9381599060585982,
+    "total": 129.8558132896301,
+    "a year": 0.4908423792677039,
+    "volatility": 0.6582556411760162,
+    "sharpe": 0.9385362735447771,
     "max drawdown": -0.8339900882218971
   },
   "metrics": {
-    "costs": 79.8980796576017,
+    "costs": 79.89807965760171,
     "turnover": 0.06074415478732631,
     "mean gross exposure": 0.6976970240765664,
     "time in market": 0.9957379991027366,
-    "capital efficiency": 0.6384733690197193,
-    "dsr": 0.9993438532069415,
-    "sharpe": 0.04822051244428178,
-    "sharpe, excess": 0.04604925187117929
+    "capital efficiency": 0.6386125080980709,
+    "dsr": 0.9993453691236135,
+    "sharpe": 0.04823055544960288,
+    "sharpe, excess": 0.04605929699048406
   },
   "series": [
     ["2014-09-18T00:00:00+00:00", 6e-07, -0.0719357],
@@ -4545,6 +4550,6 @@
     ["2026-11-28T00:00:00+00:00", -0.0029629, -0.0091028],
     ["2026-11-29T00:00:00+00:00", 0.0027406, 0.010756],
     ["2026-11-30T00:00:00+00:00", -0.0002578, -0.0070685],
-    ["2026-12-02T00:00:00+00:00", 0.000294, 0.0021713]
+    ["2026-12-02T00:00:00+00:00", 0.0014788, 0.0052037]
   ]
 }

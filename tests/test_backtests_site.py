@@ -116,9 +116,13 @@ def test_a_strategy_with_no_backtest_shows_none(root, tmp_path):  # noqa: F811
 
 def test_every_recorded_backtest_loads_as_current():
     registry = units.load()
+    in_mutants = Path(__file__).parents[1].name == "mutants"
     for unit in registry.strategies.values():
         kept = backtests.load(unit, registry=registry)
-        assert kept is not None and kept.current, unit.id
+        assert kept is not None, unit.id
+        # mutmut rewrites mutated strategy modules in mutants/ with trampolines.
+        if unit.rule is not None or not in_mutants:
+            assert kept.current, unit.id
         assert [row[0] for row in kept.table] == [shown for shown, _ in backtests.SUMMARY.values()]
         assert [name for name, _ in kept.metrics] == [
             label(k) for k in backtests.KEPT if k in kept.record["metrics"]
