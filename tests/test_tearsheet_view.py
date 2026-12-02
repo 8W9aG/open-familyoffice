@@ -7,7 +7,7 @@ import pytest
 from open_familyoffice import labels
 from open_familyoffice import tearsheet_view as v
 from open_familyoffice.backtests import BENCHMARK, NET, Recorded
-from open_familyoffice.evaluation import WARNING, Check, Evaluation
+from open_familyoffice.evaluation import WARNING, Check, Estimate, Evaluation
 from open_familyoffice.tearsheet import CVAR, SORTINO, part
 from tests.test_tearsheet import _record, _series
 
@@ -55,6 +55,46 @@ def test_the_tiles_set_each_number_over_buy_and_hold_s():
     no_dsr = Evaluation("strategies", "s", RECORD.at, RECORD.start, RECORD.end, 1, {}, (),
                         "rejected", RECORD.series)  # fmt: skip
     assert len(v.tiles(no_dsr, None)) == 4
+
+
+def test_headline_tiles_show_time_in_market_capital_efficiency_and_legacy_fallback():
+    full_metrics = {
+        "dsr": 0.99,
+        "mean gross exposure": 0.0306,
+        "time in market": 0.0306,
+        "capital efficiency": 0.384,
+    }
+    tiles = v.tiles(None, _kept(metrics=full_metrics))
+    assert [t.label for t in tiles[-2:]] == ["Time in market", "Capital efficiency"]
+    assert tiles[-2] == v.Tile("Time in market", "3.1%", "Mean gross exposure: 3.1%")
+    assert tiles[-1] == v.Tile("Capital efficiency", "+38.4%", "Excess a year on capital locked")
+    # Time in market without mean gross exposure notes buy and hold's 100%.
+    tim_only = v.tiles(None, _kept(metrics={"time in market": 0.5}))
+    assert tim_only[-1] == v.Tile("Time in market", "50.0%", "Buy and hold: 100.0%")
+    # Older record with only mean gross exposure falls back cleanly.
+    legacy = v.tiles(None, _kept(metrics={"dsr": 0.99, "mean gross exposure": 0.0306}))
+    assert legacy[-1] == v.Tile("Mean gross exposure", "3.1%", "Buy and hold: 100.0%")
+    # Volume Evaluation records work identically through Estimate values.
+    ev = Evaluation(
+        "strategies",
+        "s",
+        RECORD.at,
+        RECORD.start,
+        RECORD.end,
+        2,
+        {
+            "dsr": Estimate(0.97),
+            "mean gross exposure": Estimate(0.25),
+            "time in market": Estimate(0.5),
+            "capital efficiency": Estimate(-0.042),
+        },
+        (),
+        "candidate",
+        RECORD.series,
+    )
+    ev_tiles = v.tiles(ev, None)
+    assert ev_tiles[-2] == v.Tile("Time in market", "50.0%", "Mean gross exposure: 25.0%")
+    assert ev_tiles[-1] == v.Tile("Capital efficiency", "-4.2%", "Excess a year on capital locked")
 
 
 def test_a_record_with_no_span_has_no_tiles():
@@ -162,6 +202,12 @@ def test_a_metric_has_one_label_and_one_format():
     assert labels.text("x: return", 0.1) == "10.0%" and labels.text("days to exit", 0.17) == "0.17"
     assert labels.text("days to exit", math.inf) == "∞" and labels.text("odd", -math.inf) == "−∞"
     assert labels.text("odd", math.nan) == "—"
+    assert labels.label("time in market") == "Time in market"
+    assert labels.text("time in market", 0.0306) == "3.1%"
+    assert labels.label("capital efficiency") == "Capital efficiency"
+    assert labels.text("capital efficiency", 0.384) == "+38.4%"
+    assert labels.text("capital efficiency", -0.05) == "-5.0%"
+    assert labels.text("capital efficiency", 0.384, 0.012) == "+38.4% ± 1.2%"
     rising = labels.summary([0.1, 0.1], 2.0)
     assert rising["max drawdown"] == 0.0 and rising["a year"] == pytest.approx(0.1)
     assert rising["total"] == pytest.approx(0.21)

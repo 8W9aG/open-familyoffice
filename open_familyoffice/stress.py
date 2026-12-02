@@ -19,6 +19,7 @@ from __future__ import annotations
 import bisect
 import contextlib
 import math
+import operator
 import statistics
 from collections.abc import Sequence
 from datetime import datetime
@@ -29,7 +30,7 @@ from open_familyoffice import bootstrap, conditions, futures
 from open_familyoffice.actions import basis
 from open_familyoffice.evaluation import Estimate
 from open_familyoffice.fetchers import BACKFILL
-from open_familyoffice.metrics import max_drawdown, sortino
+from open_familyoffice.metrics import capital_efficiency, max_drawdown, sortino
 
 if TYPE_CHECKING:  # the harness imports this module, so its types come in only for checks
     from open_familyoffice.harness import Market, Records, Run, Settings
@@ -45,22 +46,42 @@ CRISES = (
 MODELS = (("mixture", False), ("Markov", True))
 PARTICIPATION = 0.10  # the share of a day's volume an exit may take
 VOLUME_DAYS = 20  # the bars that the average daily volume spans
+YEAR_SECONDS = 365.25 * 86_400  # seconds in a Julian year, for annualising
 
 
 def leverage(run: Run) -> dict[str, Estimate]:
-    """The run's gross and net exposure against capital.
+    """The run's exposure, time in market, and annualised capital efficiency.
+
+    Time in market is the share of periods with gross exposure above 0 (#1057).
+    Capital efficiency is :func:`metrics.capital_efficiency` on returns less any bill
+    return, annualised by the run's span.
 
     Args:
-        run: The run, with its held weights.
+        run: The run, with its held weights, returns and times.
 
     Returns:
-        The largest and the mean gross exposure, Σ|w|, and the largest |net|, |Σw|.
+        Largest and mean gross exposure, largest net exposure, time in market, and
+        capital efficiency when the run held a position over a positive span.
     """
     gross = [sum(abs(w) for w in held.values()) for held in run.held]
     net = [abs(sum(held.values())) for held in run.held]
-    return {"max gross exposure": Estimate(max(gross)),
-            "mean gross exposure": Estimate(statistics.fmean(gross)),
-            "max net exposure": Estimate(max(net))}  # fmt: skip
+    mean_gross = statistics.fmean(gross)
+    out = {
+        "max gross exposure": Estimate(max(gross)),
+        "mean gross exposure": Estimate(mean_gross),
+        "max net exposure": Estimate(max(net)),
+        "time in market": Estimate(sum(g > 0 for g in gross) / len(gross)),
+    }
+    span = (
+        datetime.fromisoformat(run.times[-1]) - datetime.fromisoformat(run.times[0])
+    ).total_seconds()
+    if mean_gross > 0 and span > 0:
+        # Subtract bill returns so idle cash does not inflate return on locked capital (#1057).
+        excess = list(map(operator.sub, run.returns, run.bills)) if run.bills else run.returns
+        out["capital efficiency"] = Estimate(
+            capital_efficiency(excess, gross) * len(run.returns) * YEAR_SECONDS / span
+        )
+    return out
 
 
 def liquidity(run: Run, m: Market, capital: float) -> dict[str, Estimate]:

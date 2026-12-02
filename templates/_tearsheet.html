@@ -33,7 +33,7 @@
   <p class="mt-1 text-slate-600 dark:text-slate-400">{% if failure.changed %}The strategy has changed since, so it will be tried again.{% else %}It won't be tried again until the strategy changes.{% endif %}</p>
 </div>{% endif %}
 {% if tiles %}
-<dl class="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+<dl class="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
   {% for t in tiles %}
   <div class="rounded-lg border border-slate-200 p-3 dark:border-slate-800">
     <dt class="text-xs text-slate-600 dark:text-slate-400">{{ t.label }}</dt>
