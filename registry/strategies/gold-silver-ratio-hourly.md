@@ -30,3 +30,34 @@ Yahoo keeps about two years of hourly bars, so the test has little power.
 Expected: a positive mean return before costs on the held hours, and a positive mean return after costs.
 
 Refuted if the mean return after costs is at or below zero, or the deflated Sharpe ratio is below the harness's level.
+
+## The result
+
+The test: `scripts/backtest.py gold-silver-ratio-hourly`, on Yahoo's hourly GLD and SLV from 2024-01-04 to 2026-12-01 (5,071 periods), on the fixed hourly feed and clock (#1229, #1235), with the two ETFs' quoted spreads, idle cash at the three-month bill rate and UK tax.
+
+**Verdict label: candidate.** The deflated Sharpe ratio is 0.996 against the level 0.95, over 1 trial. StepM rejects a zero alpha at a family-wise error of 10%. The mean excess over 1/N after costs and tax is −0.000101 a period, so it isn't a paper trade.
+
+| Metric | Strategy, net | 1/N of the two, held long |
+| --- | --- | --- |
+| A year | +8.5% | +22.1% |
+| Volatility | 5.6% | |
+| Sharpe ratio | +1.49 | +0.79 |
+| Max drawdown | −5.5% | −54.0% |
+
+The book was in the pair 11.4% of the hours. Costs came to 4.0% of capital, 14% of the Sharpe ratio before costs, within the limit of a third.
+
+**The thesis held.** It named a mean return after costs at or below zero, or a DSR under the level, as refutations, and neither applies. Holding the pair only when the ratio stretched past two standard deviations earned 8.5% a year with 5.6% volatility, a Sharpe ratio of 1.49, and a drawdown of 5.5%, while gold and silver themselves fell up to 54%. It doesn't beat 1/N's mean return, which rose with a strong rally in both metals, but its risk was a fraction of theirs.
+
+**A check against look-ahead.** `ticker()` is new (#1188), and the harness's look-ahead oracle tests only a ticker's own prices. `ticker()` reads the other leg through the same point-in-time data as `price`, aligned to bars that started at or before the reading bar. As an empirical check, a throwaway variant with the signal one more hour old earned a Sharpe ratio of 1.28. A real reversion should fade somewhat with an hour's delay, and it did. A same-bar artifact would have collapsed. The variant wasn't kept, and its run counts as a separate trial outside this unit's family.
+
+**Why to weigh it with care.** The sample is under three years, from one regime, in which silver and gold both rose sharply. About 11% of 5,071 hours gives a few hundred held hours. The trigger, the four-week window and the use of ETFs were chosen before the test, not tuned, but the DSR counts this unit alone.
+
+## What it did without
+
+- **A long sample.** Yahoo keeps about two years of hourly bars.
+- **A family.** This is the first trial of the rule, so the DSR counts 1 trial.
+- **Futures.** The ETFs carry their own fees, and their quoted spreads are from late 2026 (#1198).
+
+## Literature issues opened
+
+None. Gatev, Goetzmann and Rouwenhorst (2006) is reviewed. Caminschi and Heaney (2014), the idea not tested, has no issue. It's cited only for why it was set aside.

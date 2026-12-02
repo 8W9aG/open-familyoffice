@@ -1,0 +1,15 @@
+name: Gold against silver when their ratio stretches, hourly
+description: "Gatev, Goetzmann and Rouwenhorst's pairs rule (2006) on GLD and SLV, hourly. Each hour it reads the gold-to-silver ratio's z-score over the last 140 hourly bars (about four weeks). When it is above 2, gold is dear against silver: it holds SLV long and GLD short in equal halves. When it is below -2, the reverse. Otherwise bills. One expression gives the two legs opposite signs: on GLD it reads 1 - GLD/SLV, and on SLV, GLD/SLV - 1. GLD and SLV have quoted spreads (#1198). Yahoo keeps about two years of hourly bars. The benchmark is 1/N of the two held long. It is prelive: it trades nothing until promoted."
+horizon: hourly
+status: prelive
+tickers: [GLD, SLV]
+parameters:
+  window: 140
+  entry: 2
+  entry_low: -2
+rule:
+  score: zscore(difference(ratio(ticker(GLD), price), ratio(price, ticker(SLV))), window)
+  when: zscore(difference(ratio(ticker(GLD), price), ratio(price, ticker(SLV))), window) > $entry or zscore(difference(ratio(ticker(GLD), price), ratio(price, ticker(SLV))), window) < $entry_low
+  sizing:
+    weights: equal
+    side: sign
