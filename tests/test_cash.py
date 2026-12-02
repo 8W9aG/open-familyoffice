@@ -69,6 +69,18 @@ def test_a_value_public_before_its_own_date_waits_for_its_date():
     assert got[times[4]] == pytest.approx(9.0 * DAY)  # the period from 4 January
 
 
+def test_a_value_dated_at_a_period_s_start_counts_when_a_later_one_is_public_early():
+    early = datetime(2019, 12, 1, tzinfo=UTC)
+    lines = [_rate(0, 1.0, early), _rate(3, 9.0, early)]  # day 3's value is public early
+    times = [_day(0), _day(1)]
+    assert known_rates(lines, times, "fred") == {times[1]: 1.0}  # day 0's, at its very start
+
+
+def test_only_values_dated_ahead_give_no_rate():
+    times = [_day(0), _day(1)]
+    assert known_rates([_rate(3, 9.0, datetime(2019, 12, 1, tzinfo=UTC))], times, "fred") == {}
+
+
 def test_no_series_gives_no_rate():
     assert bill_returns([], _times(3)) == {}
 

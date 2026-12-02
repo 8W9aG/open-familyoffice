@@ -89,7 +89,9 @@ def test_a_pair_earns_carry_before_its_rates_first_vintage():
     m, times = _market(4)
     # The rates dated the day before T0 are known 2 days after their date: from T0 + 1 day.
     assert fxcarry.returns(_registry(), rates, "PAIR", times) == {
-        times[2]: pytest.approx(4 * DAY), times[3]: pytest.approx(4 * DAY)}
+        times[2]: pytest.approx(4 * DAY),
+        times[3]: pytest.approx(4 * DAY),
+    }
     assert fxcarry.returns(_registry(), {s: r[:1] for s, r in rates.items()}, "PAIR", times) == {}
 
 

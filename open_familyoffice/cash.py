@@ -21,8 +21,8 @@ from open_familyoffice.evaluation import WARNING, Check, Estimate
 from open_familyoffice.fetchers import BACKFILL
 from open_familyoffice.metrics import sharpe
 from open_familyoffice.store import public
-from open_familyoffice.vintages import releases
 from open_familyoffice.units import Source
+from open_familyoffice.vintages import releases
 
 RISK_FREE = Source("fred", "DTB3")  # the three-month bill rate, in percent a year
 BASIS = 360  # DTB3 is on a discount basis: a year of 360 days
@@ -35,12 +35,13 @@ def known_rates(
     """Each period's rate as known at its start, keyed by its end, in the series' unit.
 
     The rate is the value of the latest date on or before the start, as that value was public
-    at the start. The first line of each date is public at the earlier of its own public time
-    (:func:`store.public`) and the date's first visibility (:func:`vintages.released`). So a
-    FRED value from before the series' first vintage counts from its estimated first release
-    (#1102, #1130). A later line, a revision, counts only from when it was public. The series
-    is swept once, in that order. The bill rate (:func:`bill_returns`) and each currency
-    pair's two short rates (:mod:`fxcarry`, #1081) are read by this one rule.
+    at the start. Each date's first line is public at the earlier of two times. One is its own
+    (:func:`store.public`). The other is the date's first visibility
+    (:func:`vintages.released`). So a FRED value from before the series' first vintage counts
+    from its estimated first release (#1102, #1130). A later line, a revision, counts only from
+    when it was public. The series is swept once, in that order. The bill rate
+    (:func:`bill_returns`) and each currency pair's two short rates (:mod:`fxcarry`, #1081) are
+    read by this one rule.
 
     Args:
         records: A rate series' stored lines (``Store.records``), or none.
@@ -67,10 +68,11 @@ def known_rates(
         while i < len(lines) and lines[i][0] <= start.timestamp():
             time = datetime.fromisoformat(lines[i][1]["time"])
             latest[time] = lines[i][1]["values"]["value"]
-            top = time if top is None or time > top else top
+            top = time if top is None or time > top else top  # pragma: no mutate, equivalent: ties keep it
             i += 1
         newest = top
-        if top is not None and top > start:  # a value public before its own date
+        # A value public before its own date. At top == start, both ways give top.
+        if top is not None and top > start:  # pragma: no mutate, equivalent: see above
             newest = max((t for t in latest if t <= start), default=None)
         if newest is not None:
             rates[end] = latest[newest]
