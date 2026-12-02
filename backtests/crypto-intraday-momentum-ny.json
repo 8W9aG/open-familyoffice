@@ -1,11 +1,12 @@
 {
   "strategy": "crypto-intraday-momentum-ny",
   "fingerprint": "e9d0842ca4709f785be198b0b8daf480f87c9b0dd543cbe31036776cbf15f325",
+  "family": "crypto-intraday-momentum",
   "context": "252198cf3bc2351b5c3d3e3738cf98b5e80964f61abd50da08ccf8ae5abd1d41",
-  "run": "2026-12-02T06:49:19.781764+00:00",
+  "run": "2026-12-02T07:18:41.839633+00:00",
   "start": "2024-12-03T01:00:00+00:00",
-  "end": "2026-12-02T05:00:00+00:00",
-  "periods": 17468,
+  "end": "2026-12-02T06:00:00+00:00",
+  "periods": 17469,
   "verdict": "rejected",
   "checks": [
     {
@@ -16,7 +17,7 @@
     {
       "name": "deflated Sharpe ratio",
       "passed": false,
-      "reason": "DSR 0.000 against the level 0.95, over 1 trial(s)"
+      "reason": "DSR 0.000 against the level 0.95, over 2 trial(s)"
     },
     {
       "name": "StepM",
@@ -71,12 +72,12 @@
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): BTC-USD, 17469 bars: gaps not counted, 0 runs of 5 or more equal closes, 16 suspect moves, first 2025-04-21T00:00:00+00:00, 0 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): BTC-USD, 17470 bars: gaps not counted, 0 runs of 5 or more equal closes, 16 suspect moves, first 2025-04-21T00:00:00+00:00, 5 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): ETH-USD, 17466 bars: gaps not counted, 0 runs of 5 or more equal closes, 23 suspect moves, first 2025-01-07T15:00:00+00:00, 0 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): ETH-USD, 17467 bars: gaps not counted, 0 runs of 5 or more equal closes, 23 suspect moves, first 2025-01-07T15:00:00+00:00, 5 times revised"
     },
     {
       "name": "bad tick",
@@ -1975,29 +1976,29 @@
     }
   ],
   "strategy, net": {
-    "total": -0.7662984023366594,
-    "a year": -0.5172955354138862,
-    "volatility": 0.10481965720800557,
-    "sharpe": -6.895682613731802,
+    "total": -0.7662972635823466,
+    "a year": -0.5172943569620502,
+    "volatility": 0.10481967548839627,
+    "sharpe": -6.895658120129783,
     "max drawdown": -0.7670887412044607
   },
   "buy and hold": {
-    "total": 0.08280434585325391,
-    "a year": 0.040664022019594626,
-    "volatility": 7.575714775047643e-05,
-    "sharpe": 526.1429045161019,
+    "total": 0.08280962201794839,
+    "a year": 0.04066656264748891,
+    "volatility": 7.575748294287087e-05,
+    "sharpe": 526.1728025071016,
     "max drawdown": 0.0
   },
   "metrics": {
     "costs": 0.7087569085182113,
-    "turnover": 0.08348620912579928,
-    "mean gross exposure": 0.04173345546141516,
-    "time in market": 0.04173345546141516,
-    "capital efficiency": -18.270422190760698,
+    "turnover": 0.08348143001943224,
+    "mean gross exposure": 0.04173106646058733,
+    "time in market": 0.04173106646058733,
+    "capital efficiency": -18.270424103221377,
     "dsr": 0.0,
-    "sharpe": -0.0737075359298895,
-    "sharpe, excess": -0.07777214986661098,
-    "excess over competitor": -6.700878412525402e-05
+    "sharpe": -0.07370516455060906,
+    "sharpe, excess": -0.07776991049317035,
+    "excess over competitor": -6.69696052708076e-05
   },
   "series": [
     ["2024-12-03T01:00:00+00:00", 5.1e-06, 5.1e-06],
@@ -19467,6 +19468,7 @@
     ["2026-12-02T02:00:00+00:00", 4.9e-06, 4.9e-06],
     ["2026-12-02T03:00:00+00:00", 4.9e-06, 4.9e-06],
     ["2026-12-02T04:00:00+00:00", 4.9e-06, 4.9e-06],
-    ["2026-12-02T05:00:00+00:00", 4.9e-06, 4.9e-06]
+    ["2026-12-02T05:00:00+00:00", 4.9e-06, 4.9e-06],
+    ["2026-12-02T06:00:00+00:00", 4.9e-06, 4.9e-06]
   ]
 }

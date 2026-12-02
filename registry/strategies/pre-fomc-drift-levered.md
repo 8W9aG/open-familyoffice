@@ -59,3 +59,7 @@ The book was in SPY on 3.1% of days, at a mean gross exposure of 15.3%. Costs ca
 ## Literature issues opened
 
 None. Lucca and Moench (2015) is reviewed already (`docs/literature/pre-fomc-drift.md`).
+
+## Update, 2026-12-02: the family's trials
+
+The backtest now counts the trials of the whole family, `pre-fomc-drift` and this revision (#1217). The DSR fell from 0.998 over 1 trial to 0.921 over 2, under the level 0.95. **The verdict changed from candidate to rejected.** The returns did not change: the Sharpe ratio is 0.0291 a period, as before. The excess after costs and tax failed before this change too.

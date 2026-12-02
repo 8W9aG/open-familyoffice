@@ -3,7 +3,7 @@
   "fingerprint": "8f676a27ce76f8a9d6c2e0e9a83ea8071c232f3d95df1a84a8c9b8fb3ec90b91",
   "family": "time-series-momentum",
   "context": "074dbb8c52bfaf18762c420ffa36b9f52561685be085091a917d90c4e262368e",
-  "run": "2026-12-02T05:07:22.018754+00:00",
+  "run": "2026-12-02T07:19:00.114832+00:00",
   "start": "1993-02-01T05:00:00+00:00",
   "end": "2026-12-02T00:00:00+00:00",
   "periods": 10007,
@@ -17,7 +17,7 @@
     {
       "name": "deflated Sharpe ratio",
       "passed": true,
-      "reason": "DSR 0.969 against the level 0.95, over 5 trial(s)"
+      "reason": "DSR 0.966 against the level 0.95, over 6 trial(s)"
     },
     {
       "name": "StepM",
@@ -63,6 +63,11 @@
       "name": "trading speed",
       "passed": true,
       "reason": "a warning that doesn't change the verdict (#391): its costs take 32% of its Sharpe ratio before costs, within Carver's limit of a third"
+    },
+    {
+      "name": "benchmark tickers",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#1184): buy and hold holds SPY only, from 1993-01-29: TLT, GLD, USO, EURUSD, BTC-USD list later, and 1/N holds each from its listing"
     },
     {
       "name": "data quality",
@@ -944,13 +949,18 @@
     "sharpe": 0.6310673512289,
     "max drawdown": -0.494105430812926
   },
+  "1/N": {
+    "a year": 0.09397751012413091,
+    "sharpe": 0.6916219707288022,
+    "max drawdown": -0.46725926133877727
+  },
   "metrics": {
     "costs": 0.9598740828119067,
     "turnover": 0.011517725123766311,
     "mean gross exposure": 0.975368237421326,
     "time in market": 0.9745178375137404,
     "capital efficiency": 0.03599773057031105,
-    "dsr": 0.9687726244722388,
+    "dsr": 0.9658278927164713,
     "sharpe": 0.028059159855480402,
     "sharpe, excess": 0.016298026376758007
   },

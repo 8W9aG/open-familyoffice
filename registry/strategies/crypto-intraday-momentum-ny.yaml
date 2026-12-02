@@ -2,6 +2,7 @@ name: Intraday momentum in bitcoin and ether on the New York session
 description: "New York session revision of crypto-intraday-momentum (Shen, Urquhart & Wang 2022; Gao, Han, Li & Zhou 2018). Aligns the trading day from midnight UTC to the peak-volume New York institutional session: for each of BTC-USD and ETH-USD, at the 14:00 America/New_York hourly bar it takes the sign of that coin's 09:00-10:00 America/New_York return (5 bars back) and holds that position, long or short, in equal shares from 15:00 to 16:00 America/New_York, and three-month Treasury bills otherwise. Both coins are survivors trading on unregulated venues, and Yahoo hourly spreads are range-estimated (#1175, #1189). The benchmark is three-month Treasury bills (cash). It is prelive: it trades nothing until promoted."
 horizon: hourly
 status: prelive
+family: crypto-intraday-momentum
 benchmark: cash
 tickers: [BTC-USD, ETH-USD]
 parameters:

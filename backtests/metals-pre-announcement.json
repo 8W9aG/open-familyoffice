@@ -1,11 +1,12 @@
 {
   "strategy": "metals-pre-announcement",
   "fingerprint": "2fceae75a3abcbe693e8fdba32178f4d395b40f769ed6d497e65930a3efb9dfc",
+  "family": "metals-macro-announcement",
   "context": "e13d954522abec8dd5ea4843a37209b36921a57a7dada27694ad1cce9b0b381f",
-  "run": "2026-12-02T06:50:24.953932+00:00",
+  "run": "2026-12-02T07:18:09.797754+00:00",
   "start": "2024-07-12T05:00:00+00:00",
-  "end": "2026-12-02T05:00:00+00:00",
-  "periods": 13726,
+  "end": "2026-12-02T06:00:00+00:00",
+  "periods": 13727,
   "verdict": "rejected",
   "checks": [
     {
@@ -16,7 +17,7 @@
     {
       "name": "deflated Sharpe ratio",
       "passed": false,
-      "reason": "DSR 0.542 against the level 0.95, over 1 trial(s)"
+      "reason": "DSR 0.444 against the level 0.95, over 2 trial(s)"
     },
     {
       "name": "StepM",
@@ -66,17 +67,17 @@
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): GC, 13723 bars: gaps not counted, 0 runs of 5 or more equal closes, 11 suspect moves, first 2024-07-30T07:00:00+00:00, 3 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): GC, 13724 bars: gaps not counted, 0 runs of 5 or more equal closes, 11 suspect moves, first 2024-07-30T07:00:00+00:00, 4 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): SI, 13718 bars: gaps not counted, 0 runs of 5 or more equal closes, 6 suspect moves, first 2025-05-12T07:00:00+00:00, 3 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): SI, 13719 bars: gaps not counted, 0 runs of 5 or more equal closes, 6 suspect moves, first 2025-05-12T07:00:00+00:00, 4 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): HG, 13712 bars: gaps not counted, 0 runs of 5 or more equal closes, 13 suspect moves, first 2024-09-29T22:00:00+00:00, 3 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): HG, 13713 bars: gaps not counted, 0 runs of 5 or more equal closes, 13 suspect moves, first 2024-09-29T22:00:00+00:00, 4 times revised"
     },
     {
       "name": "bad tick",
@@ -1745,28 +1746,28 @@
     }
   ],
   "strategy, net": {
-    "total": 0.005616468408904396,
-    "a year": 0.0023460187536785693,
-    "volatility": 0.06020412176621473,
-    "sharpe": 0.06903710536210496,
+    "total": 0.005621368461371956,
+    "a year": 0.002348062191317668,
+    "volatility": 0.060204121826023006,
+    "sharpe": 0.06907096772259275,
     "max drawdown": -0.07022796548609567
   },
   "buy and hold": {
-    "total": 0.1036142014075625,
-    "a year": 0.04211129415689063,
-    "volatility": 0.0017636740127554987,
-    "sharpe": 23.388930547356484,
+    "total": 0.1036195789721317,
+    "a year": 0.04211341866220364,
+    "volatility": 0.0017636746458316106,
+    "sharpe": 23.390078066734098,
     "max drawdown": 0.0
   },
   "metrics": {
     "costs": 0.09543345684783608,
-    "turnover": 0.007792758121437636,
-    "mean gross exposure": 0.04946816261110302,
-    "time in market": 0.04946816261110302,
-    "capital efficiency": -0.7498586714560053,
-    "dsr": 0.5424813395187389,
-    "sharpe": 0.000910975642895591,
-    "sharpe, excess": -0.008133939199094876
+    "turnover": 0.0077921904257924526,
+    "mean gross exposure": 0.049464558898521166,
+    "time in market": 0.049464558898521166,
+    "capital efficiency": -0.7498775117279743,
+    "dsr": 0.44376219681834395,
+    "sharpe": 0.0009113892756133006,
+    "sharpe, excess": -0.00813364292048718
   },
   "series": [
     ["2024-07-12T05:00:00+00:00", 6.1e-06, 6.1e-06],
@@ -15494,6 +15495,7 @@
     ["2026-12-02T02:00:00+00:00", 4.9e-06, 4.9e-06],
     ["2026-12-02T03:00:00+00:00", 4.9e-06, 4.9e-06],
     ["2026-12-02T04:00:00+00:00", 4.9e-06, 4.9e-06],
-    ["2026-12-02T05:00:00+00:00", 4.9e-06, 4.9e-06]
+    ["2026-12-02T05:00:00+00:00", 4.9e-06, 4.9e-06],
+    ["2026-12-02T06:00:00+00:00", 4.9e-06, 4.9e-06]
   ]
 }

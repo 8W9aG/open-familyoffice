@@ -1,8 +1,9 @@
 {
   "strategy": "eurusd-real-value-band",
   "fingerprint": "f6b4ce844715c5fd0a28b5d52c2d923ec274fec8770ba45926ec8495ea1ad85e",
+  "family": "fx-five-year-value",
   "context": "36b58b944e1512c9a841faf8200911b6feabf2495bf9a31ad63cdaa17f49c20a",
-  "run": "2026-12-02T06:38:28.298716+00:00",
+  "run": "2026-12-02T07:17:31.007021+00:00",
   "start": "2003-12-02T00:00:00+00:00",
   "end": "2026-12-02T00:00:00+00:00",
   "periods": 5968,
@@ -16,7 +17,7 @@
     {
       "name": "deflated Sharpe ratio",
       "passed": false,
-      "reason": "DSR 0.908 against the level 0.95, over 1 trial(s)"
+      "reason": "DSR 0.811 against the level 0.95, over 3 trial(s)"
     },
     {
       "name": "StepM",
@@ -229,7 +230,7 @@
     "mean gross exposure": 0.3491531570400388,
     "time in market": 0.3488605898123324,
     "capital efficiency": -0.00838441787864049,
-    "dsr": 0.9084377140992441,
+    "dsr": 0.8106318814952487,
     "sharpe": 0.017197162832481554,
     "sharpe, excess": -0.0033415701741208426,
     "excess over competitor": -1.1282382890366482e-05
