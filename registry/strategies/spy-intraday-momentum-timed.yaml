@@ -1,0 +1,24 @@
+name: SPY intraday momentum, its signal re-timed
+description: "A revision of spy-intraday-momentum (#1260) that reads its first-bar signal from the right bar on the fixed hourly feed (#1229, #1235). At the 14:30 New York decision the newest closed bar is 13:30, so four bars back is the 09:30 bar: it takes the sign of SPY's return from the previous close to 10:30, and holds SPY long or short from 15:30 to 16:00, and cash otherwise. The benchmark is SPY bought and held. It is prelive: it trades nothing until promoted."
+horizon: hourly
+status: prelive
+family: spy-intraday-momentum
+tickers: [SPY]
+parameters:
+  first_bar: 4
+  one: 1
+  entry_start: 14.5
+  entry_end: 15
+rule:
+  score:
+    return:
+      of: {lag: {of: {price: {}}, bars: first_bar}}
+      window: one
+  when:
+    and:
+      of:
+        - ge: {a: {clock: {zone: America/New_York}}, b: {value: {name: entry_start}}}
+        - lt: {a: {clock: {zone: America/New_York}}, b: {value: {name: entry_end}}}
+  sizing:
+    weights: equal
+    side: sign

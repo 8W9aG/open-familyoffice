@@ -1,0 +1,22 @@
+name: Equity ETF rest-of-day intraday momentum, its signal re-timed
+description: "A revision of etf-rod-intraday-momentum (#1260) that reads its rest-of-day signal from the bars closed at the decision on the fixed hourly feed (#1229, #1235). At the 14:30 New York decision it takes, for each of VNQ, SMH and SPYD, the sign of the return over the five closed bars, from the previous 16:00 close to 14:30, and holds equal shares long or short from 15:30 to 16:00, and cash otherwise. The paper's window runs to 15:30, which closes after the decision. The benchmark is cash. It is prelive: it trades nothing until promoted."
+horizon: hourly
+status: prelive
+family: etf-rod-intraday-momentum
+tickers: [VNQ, SMH, SPYD]
+benchmark: cash
+parameters:
+  rod_bars: 5
+  entry_start: 14.5
+  entry_end: 15
+rule:
+  score:
+    return: {of: {price: {}}, window: rod_bars}
+  when:
+    and:
+      of:
+        - ge: {a: {clock: {zone: America/New_York}}, b: {value: {name: entry_start}}}
+        - lt: {a: {clock: {zone: America/New_York}}, b: {value: {name: entry_end}}}
+  sizing:
+    weights: equal
+    side: sign

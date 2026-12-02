@@ -1,0 +1,43 @@
+# Long the euro against the dollar in US trading hours, its gate re-timed
+
+A revision of `eurusd-us-hours` for #1260. `eurusd-us-hours` stays published unchanged. This thesis was written before any test.
+
+## What failed in `eurusd-us-hours`
+
+#1235 made `clock` read the start of the bar that a rule acts on, and the order fills at that bar's close. A rule acts on a bar and fills at that bar's close (#1235). With `us_start: 12` and `us_end: 20`, the rule acts on the bars from 12:00 to 19:00 London time, so it holds EURUSD from 13:00 to 21:00. With `us_start: 11` and `us_end: 19`, it acts on the bars from 11:00 to 18:00, and holds from 12:00 to 20:00, the hours the write-up names.
+
+## The claim
+
+Held from 12:00 to 20:00 London time, EURUSD rises on average, and the rule earns more than EURUSD bought and held after costs.
+
+## The mechanism
+
+Breedon and Ranaldo (2013) find that a currency tends to weaken in its own country's trading hours, so the dollar falls against the euro in US hours.
+
+## The exact rule
+
+`eurusd-us-hours`'s rule with two values changed: `us_start: 11` and `us_end: 19`. `family: eurusd-us-hours`.
+
+## The result expected, and what refutes it
+
+Expected: a positive mean return before costs on the held hours, and a mean excess over the benchmark after costs.
+
+Refuted if the mean excess over EURUSD bought and held after costs is at or below zero, or the deflated Sharpe ratio over the family's trials is below the harness's level. Yahoo keeps about two years of hourly bars, so the test has little power.
+
+## The result
+
+The test: `scripts/backtest.py eurusd-us-hours-timed`, on Yahoo's hourly bars from 2024-02-15 to 2026-12-02 (17,247 periods), on the fixed feed and clock (#1229, #1235), with idle cash at the three-month bill rate.
+
+**Verdict label: rejected.** The deflated Sharpe ratio is 0.000 against the level 0.95, over its family's 2 trials (#1217). StepM doesn't reject a zero alpha, and the mean excess over the benchmark is −0.000386 a period.
+
+| Metric | Strategy, net | EURUSD |
+| --- | --- | --- |
+| Total | −99.9% | +8.5% |
+| A year | −90.5% | +3.0% |
+| Volatility | 11.2% | 6.6% |
+| Sharpe ratio | −20.88 | +0.48 |
+| Max drawdown | −99.9% | −8.0% |
+
+The book was in the market 33.6% of the hours. Costs came to 102.2% of capital. The harness reports that the return before costs isn't positive, so the costs take all of the Sharpe ratio. It passes the tax check, after UK tax.
+
+**The thesis did not hold.** Both refutations apply: the mean excess after costs is below zero, and the DSR is under the level. `eurusd-us-hours`, on the same feed, made −99.8% net. Held in the hours the write-up names, the euro still did not rise before costs, so the thesis fails whatever the costs. The costs are far too high to read: the harness charges an FX pair the stock fee a share (#1189), so the size of the loss says nothing about the rule. Two years or so of hourly bars give the test little power either way.
