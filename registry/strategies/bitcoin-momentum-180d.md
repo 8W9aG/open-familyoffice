@@ -30,3 +30,32 @@ Dropping ETH also changes what the book can earn. ETH-USD's rise from 2016 is no
 Expected: costs well under 79% of the Sharpe ratio, ideally under a third, and a net Sharpe ratio of at least 0.9.
 
 Refuted if costs still take more than half of the Sharpe ratio, or the net Sharpe ratio is below 0.9, or the deflated Sharpe ratio, over its family's trials, is below the harness's level.
+
+## The result
+
+The test: `scripts/backtest.py bitcoin-momentum-180d`, on Yahoo's daily BTC-USD from 2014-09-18 to 2026-12-02 (4,458 periods), with idle cash at the three-month bill rate and UK tax.
+
+**Verdict label: candidate.** The deflated Sharpe ratio is 0.997 against the level 0.95, over its family's 4 trials (#1217). StepM doesn't reject a zero alpha, and the mean excess over BTC-USD held is −0.000333 a period.
+
+| Metric | This revision, net | `crypto-momentum-180d`, net | BTC-USD bought and held |
+| --- | --- | --- | --- |
+| A year | +49.0% | +49.5% | +49.1% |
+| Volatility | 52.8% | 59.3% | 65.8% |
+| Sharpe ratio | +1.02 | +0.98 | +0.94 |
+| Max drawdown | −69.6% | −87.7% | −83.4% |
+| Turnover a rebalance | 0.67% | 1.38% | |
+| Costs' share of the Sharpe ratio | 57% | 79% | |
+
+Mean gross exposure was 62.0%. Costs came to 8.8 times the starting capital over the run, as a sum in currency on a book that grew 130-fold.
+
+**The thesis held in part and fails its own test.** It claimed the costs came mostly from rebalancing two coins. Holding one coin halved the turnover and cut costs' share of the Sharpe ratio from 79% to 57%, and the net Sharpe ratio rose to 1.02, with a drawdown 18 points smaller. So the rebalancing was a large part of the cost, as claimed. But the thesis named costs above half the Sharpe ratio as a refutation, and 57% is above it, so by its own test it is refuted. What makes up the rest, the entries and exits on BTC-USD's range-estimated spread (#1175), wasn't split out.
+
+## What it did without
+
+- **ETH-USD.** Dropping it removes the rebalancing and ETH's own return.
+- **A crypto cost model and quoted spreads.** BTC-USD's spread is range-estimated (#1175), and crypto fills go through the stock venue (#1189).
+- **A cross-section with dead coins.** One surviving coin (#663).
+
+## Literature issues opened
+
+None new. #1158 holds the review of Liu and Tsyvinski (2021).
