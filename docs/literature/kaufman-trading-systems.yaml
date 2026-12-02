@@ -1,0 +1,4 @@
+credit: Kaufman, 2019
+section: 'Evaluation: Sharpe inference and overfitting'
+status: planned
+why: Reviewed from the publisher's open excerpts only, Chapter 1 and the contents. Its efficiency ratio, net change over the sum of absolute changes, can't be written in the rule grammar yet (#1302). Its claim that trend rules do better at low noise is stated, not shown, in the open text.
