@@ -25,7 +25,7 @@ from datetime import datetime
 from itertools import combinations, pairwise
 from typing import TYPE_CHECKING
 
-from open_familyoffice import bootstrap, conditions
+from open_familyoffice import bootstrap, conditions, futures
 from open_familyoffice.actions import basis
 from open_familyoffice.evaluation import Estimate
 from open_familyoffice.fetchers import BACKFILL
@@ -96,7 +96,7 @@ def liquidity(run: Run, m: Market, capital: float) -> dict[str, Estimate]:
             if not pos:
                 continue
             average = statistics.fmean(vs[max(0, pos - VOLUME_DAYS) : pos])
-            size = abs(w) * wealth / m.closes[ticker][start]
+            size = futures.contracts(m, ticker, abs(w) * wealth / m.closes[ticker][start])
             shares.append(size / average if average > 0 else math.inf)
         wealth *= 1 + run.returns[i]
     if not shares:
