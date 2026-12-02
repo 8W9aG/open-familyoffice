@@ -300,6 +300,21 @@ def test_french_fetchers_and_wikipedia_validation(monkeypatch):
     assert not fetchers._kept("Close", float("-inf"))
     assert fetchers._kept("Close", 10.0)
 
+    monkeypatch.setenv("FRED_API_KEY", "k")
+    monkeypatch.setattr(fetchers.api, "vintages", lambda _s, _k: ["2025-01-01"])
+    monkeypatch.setattr(fetchers.api, "windows", lambda _v: [("2025-01-01", "2025-01-31")])
+    monkeypatch.setattr(
+        fetchers.api,
+        "pages",
+        lambda _s, _k, _a, _b: [
+            {"date": "2025-01-02", "value": "NaN", "realtime_start": "2025-01-02"},
+            {"date": "2025-01-03", "value": "1.5", "realtime_start": "2025-01-03"},
+        ],
+    )
+    monkeypatch.setattr(fetchers.api, "merge", lambda rows: rows)
+    fred_bars = fetchers.fred("DGS10", "daily", None)
+    assert len(fred_bars) == 1 and fred_bars[0].values["value"] == 1.5
+
     monkeypatch.setenv("ALPHA_VANTAGE_API_KEY", "k")
     monkeypatch.setattr(web, "MAX_BYTES", 5)
     monkeypatch.setattr(
