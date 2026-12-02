@@ -86,3 +86,16 @@ Because `fetchers.BACKFILL["yahoo-finance"]` is `timedelta(days=1)` (written for
 ## Literature issues opened
 
 - None: both Gao, Han, Li & Zhou (2018) (`docs/literature/market-intraday-momentum.md`) and McLean & Pontiff (2016) (`docs/literature/post-publication-decay.md`) are already reviewed in full in `docs/literature/`.
+
+## Rerun on closed hourly bars (2026-12-02, #1229)
+
+The harness had shown each hourly Yahoo bar a day after its start, so this rule read yesterday's bars and skipped the days after weekends and holidays. Now a bar is visible at its close. The harness decides at a bar's start and fills at that bar's close (#1001), so a gate on `clock` = c now holds the bar that starts two hours after c, not one hour after (#1235).
+
+The first-bar and penultimate-hour returns are now the same day's, as this write-up's decomposition asked. But with the gate at 14:30 the rule fills at 16:00 and holds to the next day's 10:30 close, not from 15:30 to 16:00. So it no longer tests the paper's last half-hour. `spy-intraday-momentum` (no write-up of its own) is in the same state: it goes from `candidate` to `rejected`, net Sharpe ratio +1.00 to +0.83, DSR 0.96 to 0.92.
+
+| Feed | Result |
+| --- | --- |
+| A day late (before) | `candidate`, net Sharpe ratio +2.26, net total +16.6%, before costs +20.3% (net total plus costs), DSR 1.00 |
+| At the close (now) | `rejected`, net Sharpe ratio +0.27, net total +5.9%, before costs +10.4% (net total plus costs), DSR 0.68 |
+
+Both runs used the same store and the same day's data, 2024-01-04 to 2026-12-01. Before costs is the net total plus the costs, as shares of capital.

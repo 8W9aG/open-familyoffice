@@ -11,7 +11,7 @@ from datetime import UTC, datetime, timedelta
 import pytest
 from click.testing import CliRunner
 
-from open_familyoffice import betas, cli, verdict
+from open_familyoffice import betas, cli, fetchers, verdict
 from open_familyoffice.actions import known_at
 from open_familyoffice.cash import RISK_FREE
 from open_familyoffice.harness import Settings, benchmark_runs, market, simulate
@@ -181,7 +181,7 @@ def test_the_market_takes_the_backfill_delays_and_stepm_fits_a_short_run(monkeyp
 
     monkeypatch.setattr(portfolios, "market", spy_market)
     monkeypatch.setattr(portfolios, "judge", spy_judge)
-    monkeypatch.setitem(portfolios.BACKFILL, "prices", timedelta(hours=2))
+    monkeypatch.setitem(fetchers.BACKFILL, "prices", timedelta(hours=2))
     short = {src: lines[:4] for src, lines in records.items()}
     evaluate_portfolio(reg, short, p, TARGETS, AT, Settings(FREE))
     assert seen["delays"] == {"AAA": timedelta(hours=2), "BBB": timedelta(hours=2)}

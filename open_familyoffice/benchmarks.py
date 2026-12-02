@@ -25,8 +25,9 @@ from open_familyoffice.actions import CLOSE, DIVIDEND, basis
 from open_familyoffice.align import daily, trading_date
 from open_familyoffice.dividend_tax import net_dividends
 from open_familyoffice.evaluation import WARNING, Check, Estimate
-from open_familyoffice.fetchers import BACKFILL
+from open_familyoffice.fetchers import backfill
 from open_familyoffice.quotes import quoted
+from open_familyoffice.schedule import DAILY, bar_horizon
 from open_familyoffice.spreads import lagged, monthly
 
 if TYPE_CHECKING:
@@ -315,7 +316,13 @@ def _carry_onto(
 
 
 def aligned_market(
-    registry: Registry, records: Records, ticker: str, m: Market, at: datetime, settings: Settings
+    registry: Registry,
+    records: Records,
+    ticker: str,
+    m: Market,
+    at: datetime,
+    settings: Settings,
+    bars: str = DAILY,
 ) -> Market | None:
     """Single-ticker market aligned onto ``m.times``, or None if data are missing (#961).
 
@@ -326,13 +333,14 @@ def aligned_market(
         m: The strategy's market, supplying ``times`` and ``cash``.
         at: When the evaluation is made.
         settings: The tax regime and evaluation settings.
+        bars: The bars of the ticker's series, for its back-fill delay (#1229).
 
     Returns:
         A single-ticker ``Market`` on ``m.times``, or None when fewer than 2 closes overlap.
     """
     if (unit := registry.tickers.get(ticker)) is None or (src := unit.sources[0]) not in records:
         return None
-    shown = basis(records[src], at, BACKFILL.get(src.dataset))
+    shown = basis(records[src], at, backfill(bars).get(src.dataset))
     parsed = [(datetime.fromisoformat(b.time), b.values) for b in shown]
     raw_closes = {t: c for t, v in parsed if (c := v.get(CLOSE)) is not None and c > 0}
     if not raw_closes:
@@ -361,7 +369,13 @@ def aligned_market(
 
 
 def _single_run(
-    registry: Registry, records: Records, name: str, m: Market, at: datetime, settings: Settings
+    registry: Registry,
+    records: Records,
+    name: str,
+    m: Market,
+    at: datetime,
+    settings: Settings,
+    bars: str = DAILY,
 ) -> Run | None:
     """Simulate cash or buy-and-hold of one ticker on ``m.times``, or None if unavailable.
 
@@ -372,6 +386,7 @@ def _single_run(
         m: The strategy's market.
         at: When the evaluation is made.
         settings: The venue, capital and tax regime.
+        bars: The bars of the ticker's series (:func:`aligned_market`).
 
     Returns:
         The benchmark run, or None when the ticker has fewer than 2 overlapping closes.
@@ -382,7 +397,7 @@ def _single_run(
         return simulate(m, hold_cash(), settings.venue, settings.capital)
     if name in m.closes:
         return simulate(m, buy_and_hold([name]), settings.venue, settings.capital)
-    bm = aligned_market(registry, records, name, m, at, settings)
+    bm = aligned_market(registry, records, name, m, at, settings, bars)
     if bm is None:
         return None
     return simulate(bm, buy_and_hold([name]), settings.venue, settings.capital)
@@ -418,7 +433,9 @@ def named_runs(
 
     if strategy.benchmark is None:
         return benchmark_runs(m, list(strategy.tickers), settings.venue, settings.capital)
-    run = _single_run(registry, records, strategy.benchmark, m, at, settings)
+    run = _single_run(
+        registry, records, strategy.benchmark, m, at, settings, bar_horizon(strategy.horizon)
+    )
     if run is None:
         raise ValueError(
             f"benchmark {strategy.benchmark!r} has fewer than 2 closes on the run's times"
@@ -461,7 +478,11 @@ def competitor_report(
     same = comp == strategy.benchmark or (
         strategy.benchmark is None and strategy.tickers == (comp,)
     )
-    comp_run = held if same else _single_run(registry, records, comp, m, at, settings)
+    comp_run = (
+        held
+        if same
+        else _single_run(registry, records, comp, m, at, settings, bar_horizon(strategy.horizon))
+    )
     if comp_run is None:
         return {}, ()
     gap = _excess(run, comp_run, settings)

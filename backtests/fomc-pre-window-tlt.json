@@ -2,7 +2,7 @@
   "strategy": "fomc-pre-window-tlt",
   "fingerprint": "3fb907a97d22e28f901169de16126bb974c7cddecac6c6c45edacdac1dc0661c",
   "context": "6d6b3223d43cff59ffcc2b007cc35c975b8c7dd30e314e194172b3e4758933dd",
-  "run": "2026-12-02T00:38:26.905550+00:00",
+  "run": "2026-12-02T06:06:15.697840+00:00",
   "start": "2024-01-04T15:30:00+00:00",
   "end": "2026-12-01T20:30:00+00:00",
   "periods": 5072,
@@ -61,7 +61,7 @@
     {
       "name": "competitor",
       "passed": true,
-      "reason": "a warning that doesn't change the verdict (#961): its mean excess over AGG is 0.000021 a period"
+      "reason": "a warning that doesn't change the verdict (#961): its mean excess over AGG is 0.000020 a period"
     },
     {
       "name": "data quality",
@@ -427,10 +427,12 @@
     "costs": 0.005414783735258096,
     "turnover": 0.009069400630914827,
     "mean gross exposure": 0.022673501577287068,
+    "time in market": 0.022673501577287068,
+    "capital efficiency": 0.3842031916758144,
     "dsr": 0.9999999997215396,
     "sharpe": 0.0714309567059205,
     "sharpe, excess": 0.012128871631091408,
-    "excess over competitor": 2.0672686136042593e-05
+    "excess over competitor": 2.0467299760822483e-05
   },
   "series": [
     ["2024-01-04T15:30:00+00:00", 6e-06, 6e-06],

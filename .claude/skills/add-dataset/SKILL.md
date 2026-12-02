@@ -14,7 +14,7 @@ A new dataset's or ticker's first pull runs on this machine. You upload its file
    - Add `registry/datasets/<id>.yaml` with `name`, `description`, `provider`, `url`, `access`, `survivorship`, `publish`, and `frequencies`.
    - Set `publish` to say what the public site may show (`#340`). Use `raw` for public values, `derived` for computed metrics and verdicts, or `none` while terms stay unread.
    - Add or update each `registry/tickers/<id>.yaml` with its `sources`, plus `aliases` (lower-case news names for GDELT) or `wikipedia` (English Wikipedia article title) where they apply.
-   - Follow the point-in-time rule for every value: stamp when the value became public, never when the event happened. Store `known` (POSIX seconds) when the provider gives release or vintage dates, or declare a back-fill delay in `fetchers.BACKFILL` when it does not.
+   - Follow the point-in-time rule for every value: stamp when the value became public, never when the event happened. Store `known` (POSIX seconds) when the provider gives release or vintage dates, or declare a back-fill delay in `fetchers.BACKFILL` when it does not. If the dataset gives hourly bars, also declare their delay in `fetchers.HOURLY_BACKFILL`: an hourly bar is public at its close (#1229). Read delays through `fetchers.backfill(bars)`.
 
 2. **Add the fetcher and its tests.**
 

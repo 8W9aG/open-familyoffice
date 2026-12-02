@@ -53,7 +53,7 @@ from open_familyoffice.costs import CostModel
 from open_familyoffice.dividend_tax import Dividend, net_dividends
 from open_familyoffice.evaluation import Evaluation
 from open_familyoffice.feed import Feed, Lazy, incremental, incremental_scheduled
-from open_familyoffice.fetchers import BACKFILL
+from open_familyoffice.fetchers import backfill
 from open_familyoffice.harness_checks import _excess as _excess
 from open_familyoffice.harness_checks import with_checks as _report
 from open_familyoffice.matching import Trade, reinvested
@@ -61,12 +61,13 @@ from open_familyoffice.oracle import Oracle
 from open_familyoffice.pointintime import Feature
 from open_familyoffice.quotes import Spread, quoted
 from open_familyoffice.runs import Run as Run
-from open_familyoffice.schedule import due
+from open_familyoffice.schedule import bar_horizon, due
 from open_familyoffice.spreads import lagged, monthly
 from open_familyoffice.strategies import (
     Data,
     EarningsCache,
     Targets,
+    _ticker_delays,
     checked,
     harness_series,
     point_targets,
@@ -328,7 +329,8 @@ def strategy_policy(registry: Registry, strategy: Strategy, records: Records,
     shown = {src: estimated(lines, src.dataset) for src, lines in wanted.items()}
     # The same bars as basis, kept up to date as the run moves on, not rebuilt (#839).
     read, ev = (incremental(), incremental_scheduled()) if feed is basis else (feed, events)
-    first = releases(BACKFILL)  # each series' first visibility, worked out once (#1074)
+    # The delays of its bars (#1229). Its daily series (FRED, sec-insiders) have no hourly one.
+    first = releases(delays := backfill(bar_horizon(strategy.horizon)))  # once (#1074)
     earnings_cache: EarningsCache = {}
 
     def policy(now: datetime, _drifted: dict[str, float]) -> dict[str, float]:
@@ -341,7 +343,7 @@ def strategy_policy(registry: Registry, strategy: Strategy, records: Records,
         Returns:
             The targets.
         """
-        lazy = Lazy(shown, now, read, BACKFILL, events=ev)
+        lazy = Lazy(shown, now, read, delays, events=ev)
         data = Data(registry, lazy, lambda src: first(wanted[src], src.dataset), earnings_cache)
         return checked(strategy, targets(data, now))
 
@@ -412,7 +414,7 @@ def evaluate(  # long-function: one run, then its benchmarks, its oracle and its
     """
     tickers = list(strategy.tickers)
     firsts = {t: registry.tickers[t].sources[0] for t in tickers}
-    delays = {t: BACKFILL.get(src.dataset) for t, src in firsts.items()}
+    delays = _ticker_delays(registry, [strategy])  # at the bars it reads (#1229)
     m = market({t: records[src] for t, src in firsts.items()}, at, delays,
                {t: registry.tickers[t].spread for t in tickers})  # fmt: skip
     money = {t: registry.tickers[t].currency for t in tickers}
