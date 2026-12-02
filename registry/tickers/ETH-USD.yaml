@@ -3,6 +3,7 @@ market: crypto
 venue: Yahoo Finance's composite of crypto exchanges
 regulated: false
 currency: USD
+fees: coinbase-advanced-us
 sources:
   - dataset: yahoo-finance
     symbol: ETH-USD

@@ -31,6 +31,7 @@ from open_familyoffice import (
     betas,
     cash,
     edges,
+    fee_venues,
     fills,
     futures,
     fxcarry,
@@ -107,6 +108,7 @@ class Market:
         lows: Each ticker's bar low at each time it has one (#439).
         carry: Each currency pair's carry a period, long, by the period's end, where both its
             rates were known (#1081). Every pair has an entry, and none takes capital.
+        fees: Each ticker that pays its own venue's fees, with that venue (#1347).
     """
 
     times: list[datetime]
@@ -123,6 +125,7 @@ class Market:
     highs: dict[str, dict[datetime, float]] = field(default_factory=dict)
     lows: dict[str, dict[datetime, float]] = field(default_factory=dict)
     carry: dict[str, dict[datetime, float]] = field(default_factory=dict)
+    fees: dict[str, str] = field(default_factory=dict)
 
 
 def market(tickers: Mapping[str, Sequence[dict[str, Any]]], end: datetime,
@@ -171,7 +174,8 @@ def simulate(m: Market, policy: Policy, model: CostModel, capital: float,  # lon
     The share 1 − Σw earns the period's bill rate (``m.cash``). Over 100% invested, the
     share is negative, and the borrowing pays it. A currency pair (``m.carry``) is a forward:
     its weight is not in Σw, and it earns w times its carry (#1081). Each fill of a pair pays
-    the fee of the venue ``costs.FX_VENUE``, and each other fill pays ``model``'s fee (#1189).
+    the fee of the venue ``costs.FX_VENUE`` (#1189). A ticker in ``m.fees`` pays its own
+    venue's fee (#1347), and each other fill pays ``model``'s fee.
     With a ``horizon``, the policy acts at the first time of each of its periods only, as the
     tick does (``schedule.due``, #835). With ``maker`` true, each rebalance rests at the bar's
     close and fills only when the next bar trades strictly through that limit (#439). The rest
@@ -240,7 +244,9 @@ def simulate(m: Market, policy: Policy, model: CostModel, capital: float,  # lon
                     moved = math.copysign(quantity * price / capital, change)
                     target[ticker] = fills.partial(weights.get(ticker, 0.0), moved, aim)
             units[ticker] = owned + math.copysign(quantity, change)
-            pays = VENUES[FX_VENUE] if ticker in m.carry else model  # a pair pays FX fees (#1189)
+            # Its own venue (#1347), or a pair's FX venue (#1189), or the run's.
+            venue = m.fees.get(ticker) or (FX_VENUE if ticker in m.carry else None)
+            pays = VENUES[venue] if venue else model
             fill = futures.fill(pays, price, quantity, spread, m.multipliers.get(ticker, 1.0),
                                 maker=maker)  # fmt: skip
             cost += fill
@@ -434,6 +440,7 @@ def evaluate(  # long-function: one run, then its benchmarks, its oracle and its
                 currencies=money)  # fmt: skip
     m = futures.priced(m, {t: registry.tickers[t].contract for t in tickers})
     m = fxcarry.carried(m, registry, records)  # each pair earns its rates' gap (#1081)
+    m = fee_venues.venued(m, registry)  # a spot crypto pair pays its exchange's fees (#1347)
     stages = Stages(len(STAGES))  # an evaluation can take minutes, so it says where it is (#1120)
     stages.next(f"{strategy.id}: {STAGES[0]}")
     pol = strategy_policy(registry, strategy, records, targets, settings.feed)

@@ -25,7 +25,7 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any
 
-from open_familyoffice import betas, cash, crash, fxcarry, pool_score
+from open_familyoffice import betas, cash, crash, fee_venues, fxcarry, pool_score
 from open_familyoffice.dividend_tax import net_dividends
 from open_familyoffice.harness import (
     Records,
@@ -179,6 +179,7 @@ def alone_runs(registry: Registry, records: Records, strategies: Sequence[str],
     m = replace(m, dividends=net_dividends(m.dividends, money, settings.regime),
                 cash=cash.bill_returns(records.get(cash.RISK_FREE, ()), m.times))  # fmt: skip
     m = fxcarry.carried(m, registry, records)  # each pair earns its rates' gap (#1081)
+    m = fee_venues.venued(m, registry)  # a spot crypto pair pays its exchange's fees (#1347)
     return {u.id: simulate(m, strategy_policy(registry, u, records, targets_of[u.id],
                                               settings.feed), settings.venue, settings.capital,
                            u.horizon)
