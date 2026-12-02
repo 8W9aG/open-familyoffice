@@ -67,19 +67,14 @@ class Report:
     actions: dict[str, str] = field(default_factory=dict)
 
 
-def needs(registry: Registry, graphs: Iterable[Graph] | None = None) -> dict[Series, str]:
-    """Each series that an active strategy or a graph needs, at its bars, with the finest horizon.
+def _active_needs(registry: Registry) -> dict[Series, list[str]]:
+    """Each series that an active strategy needs, with every strategy horizon requesting it.
 
     Args:
         registry: The registry.
-        graphs: The dependency graphs, each of whose members is pulled at :data:`HORIZON`.
-            None means the one graph over every ticker (:func:`graphs.graph`, #572).
 
     Returns:
-        The horizon to pull each series and bars at: the strategies' series in the order
-        they name them, then the graphs' members, then each ticker's Wikipedia article. A
-        series that hourly and daily strategies both read is two entries, one for each bars'
-        horizon (#840).
+        Requested horizons keyed by ``(source, bars_horizon)``.
     """
     wanted: dict[Series, list[str]] = {}
     for s in registry.strategies.values():
@@ -99,6 +94,37 @@ def needs(registry: Registry, graphs: Iterable[Graph] | None = None) -> dict[Ser
         for rate in code.harness_series(registry, s):  # its cash's rates (#461, #1081)
             if rate.dataset in registry.datasets:
                 wanted.setdefault((rate, DAILY), []).append(DAILY)
+    return wanted
+
+
+def missing_fetchers(needed: Mapping[Series, object], fetchers: Mapping[str, Fetcher]) -> list[str]:
+    """Dataset ids in ``needed`` that have no entry in ``fetchers``, in order without duplicates.
+
+    Args:
+        needed: Planned series keyed by ``(source, bars_horizon)``.
+        fetchers: The fetcher of each dataset.
+
+    Returns:
+        Missing dataset ids.
+    """
+    return list(dict.fromkeys(s.dataset for s, _ in needed if s.dataset not in fetchers))
+
+
+def needs(registry: Registry, graphs: Iterable[Graph] | None = None) -> dict[Series, str]:
+    """Each series that an active strategy or a graph needs, at its bars, with the finest horizon.
+
+    Args:
+        registry: The registry.
+        graphs: The dependency graphs, each of whose members is pulled at :data:`HORIZON`.
+            None means the one graph over every ticker (:func:`graphs.graph`, #572).
+
+    Returns:
+        The horizon to pull each series and bars at: the strategies' series in the order
+        they name them, then the graphs' members, then each ticker's Wikipedia article. A
+        series that hourly and daily strategies both read is two entries, one for each bars'
+        horizon (#840).
+    """
+    wanted = _active_needs(registry)
     for g in [graph(registry)] if graphs is None else graphs:
         for member in g.members:
             wanted.setdefault((member.source, DAILY), []).append(HORIZON)
@@ -344,7 +370,13 @@ def run(
 
     Returns:
         What the tick did.
+
+    Raises:
+        ValueError: An active strategy reads a dataset that has no fetcher in ``fetchers``.
     """
+    missing = missing_fetchers(_active_needs(registry), fetchers)
+    if missing:
+        raise ValueError(f"no fetcher for dataset(s): {', '.join(missing)}")
     report = Report(pulls=pull(store, fetchers, needs(registry), now))
     for s in registry.strategies.values():
         if s.status == LIVE:
