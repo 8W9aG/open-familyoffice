@@ -72,6 +72,9 @@ def run_generator(root: Path) -> None:
     """
     env = os.environ.copy()
     env.pop("UV_NO_SYNC", None)
+    # The map generator never calls Modal, so keep Modal tokens out of its environment.
+    for secret in ("MODAL_TOKEN_ID", "MODAL_TOKEN_SECRET"):
+        env.pop(secret, None)
     if "GH_TOKEN" not in env and "GITHUB_TOKEN" in env:
         env["GH_TOKEN"] = env["GITHUB_TOKEN"]
     if importlib.util.find_spec("sentence_transformers") is not None:

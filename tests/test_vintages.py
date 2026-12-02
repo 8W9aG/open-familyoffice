@@ -164,9 +164,53 @@ def test_a_revision_does_not_move_an_observation_s_first_vintage_or_the_lag():
     )
 
 
+def test_estimate_moves_only_the_line_of_each_old_time_s_first_vintage():
+    # #1133: the feed reads these lines, so a revision must keep its own vintage.
+    june = datetime(2001, 6, 1, tzinfo=UTC)
+    revision = line(june, datetime(2003, 1, 1, tzinfo=UTC), value=7.0)
+    lines = [revision, *series()]  # the revision comes first in the written order
+    got = vintages.estimate(lines)
+    assert len(got) == len(lines)
+    assert got[0] == revision
+    first = next(x for x in got[1:] if x["time"] == june.isoformat())
+    assert first["values"] == {"value": 1.0, KNOWN: (june + LAG).timestamp()}
+    # The stored lines don't change.
+    assert all(x["values"][KNOWN] == FIRST.timestamp() for x in lines[1:13])
+    # A later observation keeps its own first release.
+    assert got[-1] == lines[-1]
+
+
+def test_estimate_of_two_lines_with_one_first_vintage_moves_the_first_written():
+    june = datetime(2001, 6, 1, tzinfo=UTC)
+    lines = [*series(), line(june, FIRST, value=2.0)]
+    got = vintages.estimate(lines)
+    assert got[5]["values"][KNOWN] == (june + LAG).timestamp()
+    assert got[-1] == lines[-1]
+
+
+def test_estimate_keeps_the_lines_with_too_few_lags_or_no_vintages():
+    few = series(later=vintages.MIN_LAGS - 1)
+    assert vintages.estimate(few) == few
+    seen = [{"time": FIRST.isoformat(), "values": {"value": 1.0}, "seen_at": FIRST.isoformat()}]
+    assert vintages.estimate(seen) == seen
+    assert vintages.estimate([]) == []
+
+
+def test_released_with_the_estimate_is_released_of_the_estimated_lines():
+    lines = series()
+    assert vintages.released(lines, None, estimated=True) == vintages.released(
+        vintages.estimate(lines), None)  # fmt: skip
+
+
 @pytest.mark.parametrize(("dataset", "ahead"), [("macro-calendar", True), ("fred", False)])
 def test_releases_reads_a_line_known_ahead_only_for_a_scheduled_dataset(dataset, ahead):
     event = datetime(2024, 6, 1, tzinfo=UTC)
     lines = [line(event, FIRST)]
     got = vintages.releases({})(lines, dataset)[event.timestamp()]
     assert got == (FIRST if ahead else event).timestamp()
+
+
+def test_estimated_estimates_only_a_dataset_that_needs_it():
+    lines = series()
+    assert vintages.estimated(lines, "fred") == vintages.estimate(lines) != lines
+    assert vintages.estimated(lines, "prices") is lines
