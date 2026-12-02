@@ -6,3 +6,6 @@ currency: USD
 sources:
   - dataset: yahoo-finance
     symbol: "EURUSD=X"
+rates:
+  base: IR3TIB01EZM156N
+  quote: IR3TIB01USM156N

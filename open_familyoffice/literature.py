@@ -10,6 +10,7 @@ checks them on every pull request.
 from __future__ import annotations
 
 import argparse
+import re
 import sys
 from collections.abc import Sequence
 from dataclasses import dataclass
@@ -36,6 +37,8 @@ SECTIONS = (
 )
 REQUIRED = ("credit", "section", "status", "why")
 ALLOWED = frozenset((*REQUIRED, "title"))
+SLUG = re.compile(r"[a-z0-9][a-z0-9_-]*")
+RESERVED_SLUGS = frozenset({"index", "readme"})
 HEADER = (
     "# Literature review\n\n"
     "One page per paper or post. Each has its citation, a summary written from the source,"
@@ -102,7 +105,7 @@ def _cell(value: object, field: str, path: Path) -> str:
     if not isinstance(value, str):
         raise ValueError(f"{path}: {field} must be text")
     text = value.strip()
-    if not text or "\n" in text or "|" in text:
+    if not text or "\n" in text or "\r" in text or "|" in text:
         raise ValueError(f"{path}: {field} must be one non-empty line without '|'")
     return text
 
@@ -129,6 +132,9 @@ def load_entry(meta: Path) -> Entry:
         ...     load_entry(m).title
         'Paper A'
     """
+    slug = meta.stem
+    if not SLUG.fullmatch(slug) or slug in RESERVED_SLUGS:
+        raise ValueError(f"{meta}: invalid review slug {slug!r}")
     # UTF-8 is explicit for non-UTF-8 locales, which is equivalent on UTF-8 hosts.
     raw = yaml.safe_load(meta.read_text(encoding="utf-8"))  # pragma: no mutate
     if not isinstance(raw, dict):

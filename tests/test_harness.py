@@ -35,6 +35,7 @@ from open_familyoffice.store import Bar, Store
 from open_familyoffice.strategies import StrategyError
 from open_familyoffice.tax import after_tax, total_tax
 from open_familyoffice.units import Dataset, Registry, Source, Strategy, Ticker
+from open_familyoffice.vintages import released
 
 T0 = datetime(2020, 1, 1, 21, tzinfo=UTC)
 AT = datetime(2022, 6, 1, tzinfo=UTC)
@@ -569,6 +570,42 @@ def test_the_strategy_sees_each_fred_vintage_from_its_release():
     between = [seen[t] for t in times if first <= t < second]
     after = [seen[t] for t in times if t >= second]
     assert set(before) == {None} and set(between) == {4.0} and set(after) == {4.25}
+
+
+@pytest.mark.parametrize(("dataset", "estimated"), [("fred", True), ("prices", False)])
+def test_the_strategy_reads_each_fred_value_from_its_estimated_release(dataset, estimated):
+    # #1133: days 0-19 are first held by the vintage of day 20. Days 20-39 came out 2 days on.
+    reg, s = _registry(["AAA"])
+    rates = Source(dataset, "DGS10")
+    s = replace(s, datasets=(rates,))
+    midnight = T0.replace(hour=0)
+    vintage, revised = midnight + timedelta(days=20), midnight + timedelta(days=30)
+    obs = [midnight + timedelta(days=d) for d in range(40)]
+    strict = [max(vintage, t + timedelta(days=2)) for t in obs]
+    lines = [{"time": t.isoformat(), "seen_at": PULL.isoformat(),
+              "values": {"value": float(d), "known": strict[d].timestamp()}}
+             for d, t in enumerate(obs)]  # fmt: skip
+    # A revision of day 5, in the vintage of day 30: it shows from then only.
+    lines.append({"time": obs[5].isoformat(), "seen_at": PULL.isoformat(),
+                  "values": {"value": 99.0, "known": revised.timestamp()}})  # fmt: skip
+    seen = {}
+
+    def read(data, now):
+        seen[now] = {b.time: b.values["value"] for b in data.series[rates]}
+        # The history on the bars has the same estimate, from the stored lines, applied once.
+        assert data.released(dataset, "DGS10") == released(lines, None, estimated=estimated)
+        return {"AAA": 1.0}
+
+    evaluate(reg, {Source("prices", "AAA"): _walk(40, seed=2), rates: lines}, s, read, AT,
+             Settings(FREE))  # fmt: skip
+    for now, bars in seen.items():
+        # Estimated: each day from 2 days on. Strict: each day from its vintage on.
+        shown = [t for d, t in enumerate(obs)
+                 if (t + timedelta(days=2) if estimated else strict[d]) <= now]  # fmt: skip
+        assert sorted(bars) == [t.isoformat() for t in shown]
+        if obs[5] in shown:
+            assert bars[obs[5].isoformat()] == (99.0 if now >= revised else 5.0)
+    assert any(seen[now] for now in seen if now < vintage) is estimated
 
 
 def test_the_market_reads_back_filled_highs_and_lows_for_its_spreads():

@@ -179,3 +179,26 @@ def test_every_page_carries_fred_s_notice_and_terms(root, tmp_path):  # noqa: F8
             "Federal Reserve Bank of St. Louis." in text
         ), page
         assert 'href="https://fred.stlouisfed.org/docs/api/terms_of_use.html"' in text
+
+
+def test_writeup_escapes_raw_html_keeps_tables_and_runs_redaction(tmp_path, monkeypatch):
+    folder = tmp_path / "strategies"
+    folder.mkdir()
+    (folder / "demo.md").write_text(
+        "Intro <script>alert(1)</script>\n\n| A | B |\n| - | - |\n| 1 | 2 |\n",
+        encoding="utf-8",
+    )
+    seen: list[str] = []
+
+    def fake_redact(text: str) -> str:
+        seen.append(text)
+        return text.replace("Intro", "Redacted")
+
+    monkeypatch.setattr(site, "redact_text", fake_redact)
+    rendered = site._writeup(tmp_path, "strategies", "demo")
+    assert rendered is not None
+    assert len(seen) == 1
+    assert "Redacted" in rendered
+    assert "<script>" not in rendered
+    assert "&lt;script&gt;" in rendered
+    assert "<table>" in rendered

@@ -1,0 +1,14 @@
+name: 10-Year US Treasury Note futures
+market: futures
+venue: CBOT (CME Group)
+regulated: true
+currency: USD
+sources:
+  - dataset: yahoo-finance
+    symbol: "ZN=F"
+contract:
+  multiplier: 1000
+  months: [H, M, U, Z]
+  roll: "Yahoo's continuous front-month series. Yahoo moves it to the next contract near expiry and doesn't state the day (#464)"
+  trigger: provider
+  adjustment: none

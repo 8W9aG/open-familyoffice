@@ -27,6 +27,7 @@ Usage::
 from __future__ import annotations
 
 import argparse
+import sys
 from collections.abc import Mapping, Sequence
 from datetime import UTC, datetime
 from pathlib import Path
@@ -173,14 +174,13 @@ def run(
         SystemExit: The strategy has neither a rule nor code.
     """
     from open_familyoffice import units
-    from open_familyoffice.cash import RISK_FREE
     from open_familyoffice.costs import VENUES
     from open_familyoffice.fetchers import FETCHERS
     from open_familyoffice.harness import Settings, evaluate
     from open_familyoffice.pullcache import SHARED, pull_through
     from open_familyoffice.schedule import DAILY, bar_horizon
     from open_familyoffice.store import Store
-    from open_familyoffice.strategies import filed, reads, records, targets_for
+    from open_familyoffice.strategies import filed, harness_series, reads, records, targets_for
 
     registry = units.load()
     unit = registry.strategies[strategy]
@@ -190,9 +190,12 @@ def run(
     # Every series it reads, such as a ticker's filings beside its prices, as the CLI does.
     sources = reads(registry, unit)
     store = Store(root / strategy)
-    # Daily bars, as on the Volume, or hourly for an hourly strategy. The bill rate is daily.
+    # Daily bars, as on the Volume, or hourly for an hourly strategy. The cash's rates (the
+    # bill rate, and a currency pair's two short rates) are daily.
     bars = bar_horizon(unit.horizon)
-    plan = {(s, bars): bars for s in sources} | {(RISK_FREE, DAILY): DAILY}
+    plan = {(s, bars): bars for s in sources} | {
+        (s, DAILY): DAILY for s in harness_series(registry, unit)
+    }
     statuses = pull_through(store, Store(root / SHARED), FETCHERS, plan, datetime.now(UTC))
     print(statuses)
     failed = failed_reads(statuses, [*unit.datasets, *filed(registry, unit)])
@@ -202,6 +205,7 @@ def run(
     missing = missing_tickers(registry, unit, data)
     if missing:
         raise SystemExit(f"{strategy}: no bars pulled for {', '.join(missing)}; rerun to retry")
+    print(f"running the harness on {strategy}", file=sys.stderr, flush=True)  # (#1120)
     result = evaluate(registry, data, unit, code, datetime.now(UTC),
                       Settings(VENUES[venue], regime))  # fmt: skip
     store.evaluate(result)
