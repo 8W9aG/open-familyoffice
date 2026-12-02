@@ -47,3 +47,44 @@ Scaling exposure down to a 10% annualised volatility target automatically reduce
 Expected: compared with `commodity-momentum-long-broad` (Sharpe +0.23, max DD −76.6%, costs 164.8% of capital / 61% of gross Sharpe, DSR 0.459), volatility targeting at 10% and six-month risk-adjusted ranking should cut maximum drawdown by roughly half (toward −30% to −40%), cut cumulative dollar trading costs substantially via lower average exposure during high-volatility spikes, improve the gross selection spread over trial 2's −0.56%/quarter, and lift net Sharpe and DSR across the family's 3 trials. Because Yahoo's unadjusted futures rolls (#464) and wide range-estimated spreads persist across all seven contracts, clearing DSR ≥ 0.95 over 3 trials and Carver's one-third speed limit remains genuinely uncertain.
 
 Refuted as a tradable strategy if mean excess return over `cash` (`DTB3`) after costs and UK tax is at or below zero, if `DSR` across the 3 family trials fails 0.95, or if costs still exceed Carver's one-third limit of gross Sharpe. Refuted as an improvement over trial 2 (`commodity-momentum-long-broad`) if neither net Sharpe ratio (+0.23) nor max drawdown (−76.6%) improves, or if the gross selection spread remains negative.
+
+## The result
+
+The test: `scripts/backtest.py commodity-momentum-vol-managed`, on Yahoo Finance continuous front-month daily bars for `GC`, `SI`, `HG`, `ZC`, `ZW`, `ZS`, and `LE` from 2000-07-18 to 2026-12-01 (6,645 periods, 26.4 years, 102 quarterly rebalances after the 126-day warm-up). Idle cash earns FRED's three-month Treasury bill rate (`DTB3`), fills pay IBKR US-futures commissions plus half the Abdi–Ranaldo range-estimated spread (charged twice on scheduled contract rolls), UK tax applies, and the benchmark is `cash` (`DTB3`). Both sibling backtests (`commodity-momentum` and `commodity-momentum-long-broad`) were refreshed so all three members of `family: commodity-momentum` count 3 trials (#1217).
+
+**Verdict label: rejected.** Volatility management cut volatility (17.6% to **11.3%**), max drawdown (−76.6% to **−54.7%**), and cumulative trading costs (164.8% to **75.0%** of capital; 61% to **52%** of gross Sharpe), while passing **excess after costs and tax** (**+0.000015 a period** over `DTB3`), UK tax, regulated venues, and crisis windows. However, **DSR fell to 0.303** against 0.95 over 3 family trials, **StepM failed**, **trading speed** still failed (52% vs Carver's 33% limit), and net Sharpe stayed flat at **+0.23**.
+
+| Metric | `commodity-momentum-vol-managed` (trial 3, net) | Gross (no costs/tax) | `commodity-momentum-long-broad` (trial 2, net) | Cash benchmark (`DTB3`) |
+| --- | --- | --- | --- | --- |
+| Total | +69.9% | +216.1% | +92.0% | +65.3% |
+| A year | +2.0% | +4.6% | +2.5% | +1.9% |
+| Volatility | 11.3% | 11.1% | 17.6% | 0.2% |
+| Sharpe ratio | +0.23 | +0.46 | +0.23 | +12.13 |
+| Max drawdown | −54.7% | −44.7% | −76.6% | −0.0% |
+| Costs (% of capital / % of gross Sharpe) | 75.0% / 52% (fail) | — | 164.8% / 61% (fail) | — |
+| DSR (3 family trials) | 0.303 (fail) | — | 0.290 (fail) | — |
+
+- **Checks passed:** look-ahead oracle, **excess after costs and tax** (+0.000015/period vs `DTB3`), position (59.54% mean gross exposure, 94.52% time in market), risk-free rate (`DTB3`), **UK tax**, regulated venues (CME/CBOT/COMEX), and crisis windows (#557).
+- **Checks failed:** deflated Sharpe ratio (0.303 vs 0.95 over 3 family trials), StepM, trading speed (52% of gross Sharpe), futures roll (#464), tail exponent (2.65 ± 0.15), survivorship (#231), data quality (235 bad ticks >4σ across the seven series).
+
+### Gross selection spread and subperiod decomposition
+
+Separating the 102 quarterly rebalances before costs shows why net Sharpe did not rise despite large drawdown and cost reductions: **six-month risk-adjusted momentum had an even more negative cross-sectional selection spread than trial 2's 12-month raw-return sort**:
+
+| Slice (102 quarters, before costs) | Observations | Mean gross (%/q) | `t`-stat | Hit rate |
+| --- | --- | --- | --- | --- |
+| Selected contract-quarters (top 3 risk-adj, `> 0`) | 268 | +1.90% | +2.35 | 59.3% |
+| Unselected contract-quarters | 446 | +2.74% | +4.69 | 58.1% |
+| Selected − unselected spread (by quarter) | 99 | −1.31% | −1.46 | 40.4% |
+
+- **Selection favoured calmer gold and cattle (`GC` 58, `LE` 44, `HG` 38, `ZS` 36, `SI` 35, `ZW` 29, `ZC` 28 quarters)** as intended, which lowered volatility and drawdown, yet unselected contracts outperformed selected ones by +1.31%/quarter (`t = −1.46`) before costs. Combined with 75.0% cumulative futures roll and range-spread costs, the gross +4.62%/yr (Sharpe +0.46) shrank to +2.03%/yr net (+0.1%/yr above `DTB3`).
+- **Net subperiods vs cash (`DTB3`):** Strong in inflation/commodity cycles (`2000–2008` and `2020–2026`), deeply negative during the 2009–2019 post-GFC commodity bear market:
+  - **2000–2008 (8.5 yrs):** +36.0% (+3.70%/yr, Sharpe +0.37, excess Sharpe +0.13, max DD −24.3%) vs cash +27.3% (+2.90%/yr).
+  - **2009–2019 (11.0 yrs):** −28.4% (−2.99%/yr, Sharpe −0.26, excess Sharpe −0.32, max DD −49.2%) vs cash +6.1% (+0.54%/yr).
+  - **2020–2026 (6.9 yrs):** +74.5% (+8.38%/yr, Sharpe +0.67, excess Sharpe +0.45, max DD −18.5%) vs cash +22.4% (+2.97%/yr).
+
+### What it did without, and what follows
+
+- **Back-adjusted futures and broader cross-section (`wanted: databento-cme-globex`):** Across all three trials in `family: commodity-momentum`, cross-sectional ranking across only seven unadjusted Yahoo Finance commodity futures has failed to beat unselected contracts before costs (−0.56%/q at 12 months; −1.31%/q at 6 months) and failed `trading speed` (52%–61% cost share) under range-estimated spreads and unadjusted crop-year rolls (#464). Recorded `databento-cme-globex` under `wanted` in `registry/strategies/commodity-momentum-vol-managed.yaml` (#1039).
+- **Literature issues opened:** #1339 (Barroso & Santa-Clara 2015). Miffre & Rallis (2007) (#1071) and Shen, Szakmary & Sharma (2007) (#1148) are already tracked, and Harvey et al. (2018) and Carver (2023) are already reviewed in `docs/literature/`.
+- **Conclusion for this family:** Volatility targeting halved dollar costs and cut drawdown by 22 points, confirming Barroso & Santa-Clara's risk-control mechanism, but there is no cross-sectional commodity-momentum alpha in this 7-contract unadjusted Yahoo universe. Pause further trials in `family: commodity-momentum` until Panama back-adjusted multi-sector futures with quoted spreads (#464, #898) and term-structure carry curves are available.
