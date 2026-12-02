@@ -1,0 +1,8 @@
+name: English League Two (E3)
+market: sports betting
+venue: football-data.co.uk
+regulated: true
+currency: GBP
+sources:
+  - dataset: football-data
+    symbol: E3

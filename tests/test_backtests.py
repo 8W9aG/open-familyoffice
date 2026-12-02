@@ -34,7 +34,13 @@ def test_every_strategy_has_a_backtest_of_its_current_rule(strategy):
     assert path.exists(), f"{strategy} has no backtest: run `{run}` and commit {path.name}"
     kept = json.loads(path.read_text())
     unit = REGISTRY.strategies[strategy]
-    assert kept["fingerprint"] == backtest.fingerprint(unit), (
+    # mutmut rewrites mutated files in mutants/ with trampolines, changing their text hash.
+    expected = (
+        backtest.fingerprint(unit, ROOT.parent / "open_familyoffice" / "strategies")
+        if ROOT.name == "mutants" and unit.rule is None
+        else backtest.fingerprint(unit)
+    )
+    assert kept["fingerprint"] == expected, (
         f"{strategy} changed since its backtest: run `{run}` again and commit {path.name}"
     )
     assert kept.get("context") == backtest.context_fingerprint(REGISTRY, unit), (

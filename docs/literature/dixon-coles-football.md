@@ -2,7 +2,7 @@
 
 **Citation.** Mark J. Dixon and Stuart G. Coles (Department of Mathematics and Statistics, Lancaster University). "Modelling Association Football Scores and Inefficiencies in the Football Betting Market." *Journal of the Royal Statistical Society: Series C (Applied Statistics)* 46(2), 1997, pp. 265–280. [doi.org/10.1111/1467-9876.00065](https://doi.org/10.1111/1467-9876.00065). Received November 1995, revised September 1996. No code. The match data come from yearbooks and a weekly magazine, keyed in by colleagues at Lancaster. The odds come from "local branches of major UK bookmakers". The paper states no funding.
 
-**Status.** **Planned.** #742 builds the model as a strategy on `football-data.co.uk`, which the repo registers (`football.py`, #726). RQ6 (#33) and `scoring.py` (#109) supply the scores that the paper lacks. No code in the repo uses the paper yet.
+**Status.** **Used.** Implemented in `open_familyoffice/dixon_coles.py`, evaluated through the sports-betting evaluator `open_familyoffice/betting.py`, and registered as strategy `dixon-coles-football` on English divisions E0–E3 (`football.py`, #726, #742), scored against Shin de-margined closing odds (`odds.py`, `scoring.py`, #109).
 
 **Read.** Read on 2026-11-29 from the published article, 16 pages, which the maintainer supplied on the issue. I read the whole text with `pdftotext`. The text layer lost the Greek letters, so I read equations (4.1)–(4.7) and (5.1) from the page images. I read Figure 4 from its image too, so its values below are approximate. Figures 1–3 were seen only through their captions and the text. The copy is not in the repo.
 

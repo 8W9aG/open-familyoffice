@@ -1,7 +1,7 @@
 {
   "portfolio": "equities-quarterly-invvol",
   "fingerprint": "c3da89563486eb1c575578cb2c408ab426f0f1a39616859fe0ba28360f88ae4f",
-  "run": "2026-12-02T08:56:02.248283+00:00",
+  "run": "2026-12-02T14:02:07.869178+00:00",
   "start": "1962-01-03T05:00:00+00:00",
   "end": "2026-12-01T05:00:00+00:00",
   "periods": 16337,
@@ -25,12 +25,12 @@
     {
       "name": "excess after costs and tax",
       "passed": false,
-      "reason": "its mean excess over the benchmark is -0.000223 a period"
+      "reason": "its mean excess over the benchmark is -0.000205 a period"
     },
     {
       "name": "position",
       "passed": true,
-      "reason": "its mean gross exposure is 31.81%, at least the least of 1%"
+      "reason": "its mean gross exposure is 31.82%, at least the least of 1%"
     },
     {
       "name": "risk-free rate",
@@ -53,6 +53,11 @@
       "reason": "a warning that doesn't change the verdict (#231): every ticker trades on a regulated venue"
     },
     {
+      "name": "crisis windows",
+      "passed": true,
+      "reason": "a warning that doesn't change the verdict (#557): it covers LTCM and Russia, the financial crisis, the Covid crash"
+    },
+    {
       "name": "trading speed",
       "passed": true,
       "reason": "a warning that doesn't change the verdict (#391): its costs take 5% of its Sharpe ratio before costs, within Carver's limit of a third"
@@ -64,28 +69,28 @@
     }
   ],
   "strategy, net": {
-    "total": 96.83948552075118,
-    "a year": 0.07316436519976444,
-    "volatility": 0.09263622914588665,
-    "sharpe": 0.8087753402661915,
+    "total": 97.65201467354368,
+    "a year": 0.07330111190533017,
+    "volatility": 0.09264163411444837,
+    "sharpe": 0.8101092992974679,
     "max drawdown": -0.395377833117071
   },
   "buy and hold": {
-    "total": 1776.340957187392,
-    "a year": 0.12219051110275614,
-    "volatility": 0.1696694005992297,
-    "sharpe": 0.7647106958209983,
+    "total": 1769.7706691185792,
+    "a year": 0.12212648351544275,
+    "volatility": 0.16967194323776866,
+    "sharpe": 0.7643653425863397,
     "max drawdown": -0.5567166759783013
   },
   "metrics": {
-    "costs": 0.24773598329287255,
-    "turnover": 0.0004236447472329848,
-    "mean gross exposure": 0.31811226051294605,
-    "time in market": 0.31811226051294605,
-    "capital efficiency": 0.09456628808044758,
-    "dsr": 0.9999999998934904,
-    "sharpe": 0.05097776622374264,
-    "sharpe, excess": 0.020470619032794277
+    "costs": 0.24216533743169028,
+    "turnover": 0.00036243399862552933,
+    "mean gross exposure": 0.31817347126155354,
+    "time in market": 0.31817347126155354,
+    "capital efficiency": 0.09495023925027957,
+    "dsr": 0.9999999999002565,
+    "sharpe": 0.05106184674433082,
+    "sharpe, excess": 0.020556468462347318
   },
   "series": [
     ["1962-01-03T05:00:00+00:00", 7.42e-05, -0.0047838],
@@ -16424,6 +16429,6 @@
     ["2026-11-25T05:00:00+00:00", -0.0028938, 0.0142775],
     ["2026-11-27T05:00:00+00:00", 0.0162132, 0.0091909],
     ["2026-11-30T05:00:00+00:00", 0.0063159, -0.0040961],
-    ["2026-12-01T05:00:00+00:00", 5.86e-05, -0.005261]
+    ["2026-12-01T05:00:00+00:00", 0.0083638, -0.0089383]
   ]
 }

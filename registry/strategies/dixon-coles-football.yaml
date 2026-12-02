@@ -1,0 +1,30 @@
+name: Dixon–Coles Football (English Divisions)
+description: "Time-weighted Dixon–Coles (1997) Poisson goal model pooled across English divisions E0–E3, backing pre-match fixed-odds outcomes when model probability over bookmaker implied probability exceeds r = 1.10 with unit stakes (#742)."
+horizon: daily
+status: prelive
+tickers: [E0, E1, E2, E3]
+benchmark: cash
+parameters:
+  xi: 0.0065
+  threshold: 1.10
+  bookmaker: Avg
+  sizing: unit
+  unit_stake: 0.01
+  min_half_weeks: 60.0
+  refit_days: 0
+source:
+  cite: Dixon and Coles (1997)
+  published: 1997
+wanted:
+  - dataset: pinnacle-closing-lines-pre-2012
+    provider: Pinnacle / Betfair historical exchange
+    access: paid
+    adds: Full-history sharp closing odds and pre-match market depth before 2012/13
+    expected: Extends closing-line proper scoring and CLV checks to the full 2000–2012 sample
+    impact: medium
+  - dataset: football-team-news-injuries
+    provider: Opta / StatsPerform
+    access: paid
+    adds: Point-in-time starting lineups, injuries, and expected-goals (xG) shot quality
+    expected: Captures information that sharp bookmakers price into closing odds beyond final scores
+    impact: high
