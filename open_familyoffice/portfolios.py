@@ -19,7 +19,7 @@ from collections.abc import Mapping, Sequence
 from dataclasses import replace
 from datetime import datetime
 
-from open_familyoffice import betas, cash, fragility, fxcarry, portfolio_weights
+from open_familyoffice import betas, cash, fee_venues, fragility, fxcarry, portfolio_weights
 from open_familyoffice import capital as use
 from open_familyoffice.actions import CLOSE, basis
 from open_familyoffice.benchmarks import Policy
@@ -225,6 +225,7 @@ def evaluate_portfolio(registry: Registry, records: Records, portfolio: Portfoli
         cash=cash.bill_returns(records.get(cash.RISK_FREE, ()), m.times),
     )
     m = fxcarry.carried(m, registry, records)  # each pair earns its rates' gap (#1081)
+    m = fee_venues.venued(m, registry)  # a spot crypto pair pays its exchange's fees (#1347)
     model, capital, feed = settings.venue, settings.capital, settings.feed
     # The portfolio acts when its most frequent strategy is due, as the tick lets it.
     run = simulate(m, combined(registry, portfolio, records, targets_of, feed), model, capital,

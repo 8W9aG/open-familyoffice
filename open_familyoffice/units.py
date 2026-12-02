@@ -111,6 +111,7 @@ class Ticker:
     wikipedia: str | None = None  # its article on English Wikipedia, for page views (#964)
     aliases: tuple[str, ...] = ()  # other names that news gives it, in lower case (#963)
     rates: Rates | None = None  # a tradable currency pair's, and only a pair's (#1081)
+    fees: str | None = None  # the costs.VENUES key whose fee each fill pays, if not the run's
     strategies: list[str] = field(default_factory=list)  # the strategies that trade it
     portfolios: list[str] = field(default_factory=list)  # the portfolios that hold them
 
@@ -233,7 +234,7 @@ def _ticker(path: Path, data: Any) -> Ticker:
             block of another market. Or a ticker in the economic market is tradable.
     """
     required = {"name", "market", "venue", "regulated", "currency", "sources"}
-    optional = {"contract", "chain", "tradable", "spread", "wikipedia", "aliases", "rates"}
+    optional = {"contract", "chain", "tradable", "spread", "wikipedia", "aliases", "rates", "fees"}
     f = read_fields(path, data, required, optional)
     market = choice(path, "market", f["market"], MARKETS)
     tradable = flag(path, "tradable", f["tradable"]) if "tradable" in f else True
@@ -254,7 +255,8 @@ def _ticker(path: Path, data: Any) -> Ticker:
                   spread(path, f["spread"]) if "spread" in f else None,
                   fields.title(path, f["wikipedia"]) if "wikipedia" in f else None,
                   aliases=fields.aliases(path, f.get("aliases", [])),
-                  rates=rates(path, f.get("rates"), market == FX and tradable))  # fmt: skip
+                  rates=rates(path, f.get("rates"), market == FX and tradable),
+                  fees=str(f["fees"]) if "fees" in f else None)  # fmt: skip
 
 
 def _strategy(path: Path, data: Any) -> Strategy:
