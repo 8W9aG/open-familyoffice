@@ -1,0 +1,15 @@
+name: Long the euro against the dollar in US trading hours, its gate re-timed
+description: "A revision of eurusd-us-hours (#1260) whose gate holds the hours that its write-up names on the fixed clock (#1235). A rule acts on a bar and fills at its close, so acting on the bars from 11:00 to 18:00 London time holds EURUSD long from 12:00 to 20:00, and bills otherwise. Breedon and Ranaldo (2013) find that a currency weakens in its own trading hours, so the dollar falls against the euro in US hours. The benchmark is EURUSD bought and held. It is prelive: it trades nothing until promoted."
+horizon: hourly
+status: prelive
+family: eurusd-us-hours
+tickers: [EURUSD]
+parameters:
+  us_start: 11
+  us_end: 19
+rule:
+  score: price
+  when: clock(Europe/London) >= $us_start and clock(Europe/London) < $us_end
+  sizing:
+    weights: equal
+    side: long
