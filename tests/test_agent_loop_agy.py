@@ -104,10 +104,13 @@ def _dry(*args: str) -> subprocess.CompletedProcess[str]:
 def test_agent_loop_builds_the_agy_command():
     done = _dry("--model", "claude-sonnet-5-5-low")
     assert done.returncode == 0, done.stderr
-    assert done.stdout.startswith(f"env {draw.DRIVER}=agy/claude-sonnet-5-5-low PATH=")
-    assert f"{ROOT}/scripts/driver_bin:" in done.stdout  # the gh that keeps PRs drafts
+    assert done.stdout.startswith(f"env {draw.DRIVER}=agy/claude-sonnet-5-5-low ")
+    assert "driver_bin" not in done.stdout  # PRs land as usual
     assert ".claude/skills/next-issue/SKILL.md" in done.stdout
-    assert "--output-format stream-json --mode auto --model claude-sonnet-5-5-low" in done.stdout
+    # agy's default is --dangerously-skip-permissions: its auto mode isn't on every account.
+    default = "--output-format stream-json --dangerously-skip-permissions --model claude-sonnet"
+    assert default in done.stdout
+    assert "--mode auto" in _dry("--permission-mode", "auto").stdout
     assert "--dangerously-skip-permissions" in _dry("--permission-mode", "bypass").stdout
     assert "--dangerously-skip-permissions" in _dry("--permission-mode", "bypassPermissions").stdout
     assert "--mode plan" in _dry("--permission-mode", "plan").stdout
@@ -181,8 +184,9 @@ def test_agent_loop_runs_agy_with_the_model_that_has_quota(tmp_path):
     assert "driver=agy/claude-opus-5-5-high | cost=unpriced | RESULT: draw ok" in done.stdout
     driver, gh, args = (tmp_path / "seen").read_text().split(" ", 2)
     assert driver == "agy/claude-opus-5-5-high"
-    assert gh == str(ROOT / "scripts" / "driver_bin" / "gh")
-    assert "--output-format stream-json --mode auto --model claude-opus-5-5-high" in args
+    assert "driver_bin" not in gh  # the real gh: the PR lands as usual
+    wanted = "stream-json --dangerously-skip-permissions --model claude-opus-5-5-high"
+    assert wanted in args
 
     # A model given with --model is used as it is, with no look at the quota.
     given = _run_agy(tmp_path, _fake_agy(tmp_path), "--model", "gemini-4-neon-high")

@@ -27,21 +27,21 @@
 #   --log PATH                JSONL output file (default: logs/<skill>.jsonl, in the
 #                             worktree).
 #   --cli NAME                The agent CLI: claude (default) or agy, the Antigravity CLI.
-#                             A run of agy is a run by another driver: each PR stays a draft
-#                             for a person to review, as with --provider.
+#                             OFO_DRIVER names it, as with --provider.
 #   --model NAME              The model, passed as --model (default: the CLI's own). For
 #                             agy with no --model, scripts/agy_model.py chooses before each
 #                             run the first model whose quota group has quota left:
 #                             AGY_MODELS (names separated by spaces), else its PREFERRED,
 #                             then agy's own list. With no quota left, the loop stops.
-#   --permission-mode MODE    Pass --permission-mode MODE to claude (default: auto). For agy,
-#                             "auto" passes --mode auto, "bypass" passes
-#                             --dangerously-skip-permissions, "default" passes nothing, and
-#                             any other mode passes --mode MODE.
+#   --permission-mode MODE    Pass --permission-mode MODE to claude (default: auto). For
+#                             agy, the default is "bypass", which passes
+#                             --dangerously-skip-permissions: agy's auto mode isn't on every
+#                             account, and a run with no person can't answer its reviews.
+#                             "auto" passes --mode auto, "default" passes nothing, and any
+#                             other mode passes --mode MODE.
 #   --max-budget-usd AMOUNT   Cap per-run spend via claude --max-budget-usd.
 #   --provider NAME           Drive each run with another provider's model: deepseek, muse
-#                             or zai (scripts/providers.toml, scripts/provider.py). Each PR
-#                             of such a run stays a draft for a person to review.
+#                             or zai (scripts/providers.toml, scripts/provider.py).
 #   --quiet                   Print only the summary line of each run, not its progress.
 #   --stop-file PATH          Stop after the current run when PATH exists (default:
 #                             logs/<skill>.stop, in the worktree). The script deletes it.
@@ -75,7 +75,7 @@ keep_going=false
 log_file=""
 worktree=""
 here=false
-permission_mode="auto"
+permission_mode=""  # empty: the CLI's default, below
 max_budget=""
 quiet=false
 provider=""
@@ -261,7 +261,9 @@ if [ "$cli" = agy ]; then
   # agy is the Antigravity CLI. Its installer puts it in ~/.gemini/bin, which may not be on
   # PATH. AGY names another binary.
   agy=${AGY:-$(command -v agy || printf '%s' "$HOME/.gemini/bin/agy")}
-  case "$permission_mode" in
+  # The maintainer chose "bypass" as agy's default on 2026-12-02: with --mode auto missing
+  # from the account, agy asks for reviews that an unattended run can't give.
+  case "${permission_mode:-bypass}" in
     auto) permission=(--mode auto) ;;
     bypass|bypassPermissions) permission=(--dangerously-skip-permissions) ;;
     default) permission=() ;;
@@ -270,10 +272,10 @@ if [ "$cli" = agy ]; then
   # The command for one run with the model $1. An empty $1 lets agy choose.
   agy_cmd() {
     driver="agy/${1:-default}"
-    # OFO_DRIVER (open_familyoffice.draw.DRIVER) names the driver for the draw ledger and
-    # the skills. driver_bin's gh keeps each PR a draft for a person to review.
+    # OFO_DRIVER (open_familyoffice.draw.DRIVER) names the driver for the draw ledger, the
+    # PR body and the summary line.
     cmd=(
-      env "OFO_DRIVER=${driver}" "PATH=${scripts}/driver_bin:${PATH}"
+      env "OFO_DRIVER=${driver}"
       "$agy" -p "$prompt"
       --output-format stream-json
     )
@@ -299,7 +301,7 @@ else
     --output-format stream-json
     --verbose
     --no-session-persistence
-    --permission-mode "$permission_mode"
+    --permission-mode "${permission_mode:-auto}"
   )
   if [ -n "$max_budget" ]; then
     cmd+=(--max-budget-usd "$max_budget")
