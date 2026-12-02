@@ -1,0 +1,34 @@
+{
+  "id": "draw-1202100642",
+  "drawn_at": "2026-12-02T10:06:42.056289+00:00",
+  "seed": 56289,
+  "kind": "strategies",
+  "mode": "explore",
+  "market": "commodities",
+  "horizon": "hourly",
+  "unit": null,
+  "notes": [],
+  "redraws": [
+    "market prediction markets: no registered dataset prices it"
+  ],
+  "suggestions": {
+    "tickers": [
+      "DBA",
+      "DBE",
+      "DBB",
+      "USO",
+      "SLV"
+    ],
+    "datasets": [
+      "yahoo-finance"
+    ],
+    "signals": [
+      "sec-insiders",
+      "coinbase-exchange",
+      "norgate-futures",
+      "aqr-data-library",
+      "football-data"
+    ]
+  },
+  "branch": "experiment/draw-1202100642"
+}
