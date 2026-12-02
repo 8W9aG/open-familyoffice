@@ -1,0 +1,4 @@
+credit: Da, Engelberg & Gao, 2011
+section: 'Evaluation: Sharpe inference and overfitting'
+status: planned
+why: 'Weekly Google ticker ASVI (log over trailing 8-week median, Russell 3000, 2004–2008) predicts +18.7 bps in week 1 and +14.9 bps in week 2 in smaller retail stocks with an insignificant −28.9 bps full-sample reversal (t = −1.69), before costs and under 43.9% Google truncation. Guides #812, #964, #965, and #966 on trailing-median attention transforms, Wikipedia pageviews vs Google Trends, and separating attention from news emotion.'

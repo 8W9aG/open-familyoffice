@@ -1,6 +1,7 @@
 """The evaluation unit (open_familyoffice/evaluation.py) and where the store keeps it."""
 
 import copy
+import json
 import math
 import re
 from dataclasses import replace
@@ -184,7 +185,7 @@ def test_a_record_that_isnt_a_mapping_is_refused(data):
         Evaluation.from_dict(data)
 
 
-def test_unbounded_liquidity_metrics_accept_positive_infinity_only():
+def test_unbounded_liquidity_metrics_accept_positive_infinity_only(tmp_path):
     metrics = {
         "max share of daily volume": {"value": math.inf, "se": None},
         "days to exit": {"value": math.inf, "se": 0.5},
@@ -192,7 +193,20 @@ def test_unbounded_liquidity_metrics_accept_positive_infinity_only():
     e = Evaluation.from_dict(_with(metrics=metrics))
     assert e.metrics["days to exit"] == Estimate(math.inf, 0.5)
     assert e.metrics["max share of daily volume"] == Estimate(math.inf, None)
-    assert Evaluation.from_dict(e.to_dict()) == e
-    for bad in (-math.inf, math.nan):
+    encoded = e.to_dict()
+    assert encoded["metrics"]["days to exit"] == {"value": "inf", "se": 0.5}
+    assert encoded["metrics"]["max share of daily volume"] == {"value": "inf", "se": None}
+    assert Evaluation.from_dict(json.loads(json.dumps(encoded, allow_nan=False))) == e
+    store = Store(tmp_path)
+    store.evaluate(e)
+    assert store.evaluations(e.kind, e.unit) == [e]
+    finite = Evaluation.from_dict(_with(metrics={"days to exit": {"value": 1.5, "se": None}}))
+    assert finite.metrics["days to exit"] == Estimate(1.5, None)
+    assert finite.to_dict()["metrics"]["days to exit"]["value"] == 1.5
+    bad_bounded = replace(e, metrics={"sharpe": Estimate(math.inf, None)})
+    assert bad_bounded.to_dict()["metrics"]["sharpe"]["value"] == math.inf
+    with pytest.raises(EvaluationError, match="the value of sharpe"):
+        Evaluation.from_dict(_with(metrics={"sharpe": {"value": "inf", "se": None}}))
+    for bad in (-math.inf, math.nan, "-inf", "nan"):
         with pytest.raises(EvaluationError, match="the value of days to exit"):
             Evaluation.from_dict(_with(metrics={"days to exit": {"value": bad, "se": None}}))

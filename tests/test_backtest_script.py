@@ -73,3 +73,13 @@ def test_missing_tickers_lists_strategy_and_benchmark_tickers_with_no_bars():
             backtest.missing_tickers(reg, unit, {a_src: [{"time": "t"}], b_src: [{"time": "t"}]})
             == []
         )
+
+
+def test_failed_reads_lists_the_rule_s_series_whose_pull_failed():
+    from open_familyoffice.units import Source
+
+    sources = [Source("sec-insiders", "320193"), Source("fred", "DGS10"), Source("x", "y")]
+    statuses = {"sec-insiders/320193": "error: KeyError: 'AFF10B5ONE'", "fred/DGS10": "ok",
+                "prices/AAA": "error: no bars"}  # fmt: skip
+    assert backtest.failed_reads(statuses, sources) == ["sec-insiders/320193"]
+    assert backtest.failed_reads({"fred/DGS10": "not due"}, sources) == []

@@ -12,6 +12,7 @@ stay with its old title. So the series of a title starts at its creation or its 
 from __future__ import annotations
 
 import json
+import math
 import time
 import urllib.error
 import urllib.parse
@@ -61,21 +62,30 @@ def get(url: str) -> Any:
         return json.loads(web.read(response, url))
 
 
-def bars(items: list[dict[str, Any]]) -> list[Bar]:
+def bars(items: list[dict[str, Any]], cutoff: date | None = None) -> list[Bar]:
     """Each day's views as a bar at the end of its UTC day.
 
     Args:
         items: The API's ``items``: each with a ``timestamp`` such as "2026113000" and
             its ``views``.
+        cutoff: Optional latest allowed UTC day. A bar after ``cutoff`` raises ValueError.
 
     Returns:
         The bars, in the API's order.
+
+    Raises:
+        ValueError: An item has a non-finite or negative view count, or a day past ``cutoff``.
     """
     out = []
     for item in items:
         day = datetime.strptime(str(item["timestamp"])[:8], "%Y%m%d").date()
+        if cutoff is not None and day > cutoff:
+            raise ValueError(f"wikipedia item day {day.isoformat()} exceeds {cutoff.isoformat()}")
+        views = float(item[VIEWS])
+        if not math.isfinite(views) or views < 0:
+            raise ValueError(f"wikipedia item views {views!r} is invalid")
         end = datetime.combine(day + timedelta(days=1), clock(), UTC)
-        out.append(Bar(end.isoformat(), {VIEWS: float(item[VIEWS])}))
+        out.append(Bar(end.isoformat(), {VIEWS: views}))
     return out
 
 
@@ -105,10 +115,12 @@ def fetch(symbol: str, horizon: str, last: str | None, read: Get = get,
         raise Throttled(f"{symbol}: the API answered 429, so pulls wait until {_resting['until']}")
     first = START if last is None else datetime.fromisoformat(last).date() - OVERLAP
     first = max(first, START)
-    end = (today or datetime.now(UTC).date()) - timedelta(days=1)
+    day_today = today or datetime.now(UTC).date()
+    end = day_today - timedelta(days=1)
     if end < first:
         return []
-    title = urllib.parse.quote(symbol.replace(" ", "_"), safe="")
+    # Equivalent mutant: alphanumerics ('X') are always unquoted by urllib.parse.quote.
+    title = urllib.parse.quote(symbol.replace(" ", "_"), safe="")  # pragma: no mutate
     try:
         found = read(f"{URL}/{title}/daily/{first:%Y%m%d}00/{end:%Y%m%d}00")
     except urllib.error.HTTPError as error:
@@ -118,4 +130,4 @@ def fetch(symbol: str, horizon: str, last: str | None, read: Get = get,
             _resting["until"] = now + REST
             raise Throttled(f"{symbol}: the API answered 429") from error
         raise
-    return bars(found.get("items", []))
+    return bars(found.get("items", []), cutoff=day_today)
