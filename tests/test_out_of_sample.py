@@ -19,6 +19,7 @@ from open_familyoffice.out_of_sample import MIN_PERIODS, NAME, SECTION, check, h
 from open_familyoffice.source_dates import PUBLICATION, SAMPLE_END, Source, parse
 from open_familyoffice.units import Source as Series
 from tests.test_harness import AT, FREE, _hold, _registry, _walk
+from tests.test_units import root  # noqa: F401  (a fixture)
 
 ROOT = Path(__file__).parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
@@ -276,3 +277,39 @@ def test_every_record_holds_the_split_that_its_series_and_source_give(strategy):
         f"{strategy}'s record lacks the split at its source's date: run `{run}`"
     )
     assert [c for c in kept["checks"] if c["name"] == NAME], f"run `{run}`"
+
+
+def test_split_report_prints_the_table_or_says_there_is_no_source(tmp_path):
+    for strategy in ("fomc-cycle-even-weeks", "crypto-momentum"):
+        (tmp_path / f"{strategy}.json").write_text(
+            (backtests.BACKTESTS / f"{strategy}.json").read_text()
+        )
+    shown = backtest.split_report("fomc-cycle-even-weeks", tmp_path)
+    assert shown.startswith("Split at the sample end of Cieslak, Morse and Vissing-Jorgensen")
+    assert backtest.split_report("crypto-momentum", tmp_path) == (
+        "crypto-momentum names no source: no split"
+    )
+
+
+def test_the_strategy_page_shows_the_split(root, tmp_path):  # noqa: F811
+    from labinacan.site import build as site_build
+
+    from open_familyoffice import site
+
+    unit = replace(units.load(root).strategies["pair"],
+                   source=Source("A", published=date(2004, 12, 31)))  # fmt: skip
+    folder = tmp_path / "backtests"
+    folder.mkdir()
+    (folder / "pair.json").write_text(
+        backtests.dumps(_record(unit, [list(r) for r in _rows(10, step=0.02)]))
+    )
+    out = tmp_path / "dist"
+    templates = ROOT / "templates"
+    site_build.build(out, templates=templates,
+                     sections=(site.units_section(root, backtests=folder),))  # fmt: skip
+    page = (out / "strategies" / "pair.html").read_text()
+    assert "After the source's date</h2>" in page
+    assert "Split at the publication of A, 2004-12-31: too short to judge" in page
+    assert "Mean excess over the benchmark, a period" in page and "+1.400%" in page
+    plain = (out / "strategies" / "hold-a.html").read_text()
+    assert "Split at the" not in plain
