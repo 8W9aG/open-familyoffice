@@ -23,6 +23,7 @@ credit is capped at the tax due on the dividends, as each regime's relief is.
 
 from __future__ import annotations
 
+import math
 from collections.abc import Sequence
 from dataclasses import dataclass
 from datetime import date, datetime
@@ -167,4 +168,4 @@ def total(regime: str, trades: Sequence[Trade], dividends: Sequence[Dividend]) -
     Returns:
         The tax, in currency.
     """
-    return sum(yearly(regime, trades, dividends).values(), 0.0)
+    return math.fsum(yearly(regime, trades, dividends).values())
