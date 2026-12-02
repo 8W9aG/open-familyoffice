@@ -1,0 +1,34 @@
+{
+  "id": "draw-1202060203",
+  "drawn_at": "2026-12-02T06:02:03.186732+00:00",
+  "seed": 186732,
+  "kind": "strategies",
+  "mode": "explore",
+  "market": "fx",
+  "horizon": "hourly",
+  "unit": null,
+  "notes": [],
+  "redraws": [
+    "market options: no registered dataset prices it",
+    "market prediction markets: no registered dataset prices it",
+    "market sports betting: no registered dataset prices it",
+    "market futures options: no registered dataset prices it"
+  ],
+  "suggestions": {
+    "tickers": [
+      "USDJPY",
+      "EURUSD"
+    ],
+    "datasets": [
+      "yahoo-finance"
+    ],
+    "signals": [
+      "databento-cme",
+      "sec-text",
+      "congress-trades",
+      "wikipedia-pageviews",
+      "polymarket"
+    ]
+  },
+  "branch": "experiment/draw-1202060203"
+}
