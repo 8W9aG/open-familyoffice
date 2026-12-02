@@ -15,3 +15,7 @@ rule:
   sizing:
     weights: equal
     side: long
+source:
+  cite: Ranaldo and Söderlind (2010)
+  sample_end: 2008
+  published: 2010

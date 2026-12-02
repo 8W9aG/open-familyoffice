@@ -1002,6 +1002,11 @@
       "name": "bad tick",
       "passed": false,
       "reason": "a warning that doesn't change the verdict (#439): SLV bar 2026-11-23T14:30:00+00:00 moved +6.72% (5.5\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "after the source",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#1342): 5071 periods after the publication of Blose, Gondhalekar and Kort (2018), 2018-12-31: Sharpe ratio +0.48 against the benchmark's +0.77, mean excess -0.007% a period"
     }
   ],
   "strategy, net": {
@@ -1033,6 +1038,25 @@
     "sharpe": 0.011457036774107676,
     "sharpe, excess": 0.00763968038976485,
     "excess over competitor": -5.795627266199602e-05
+  },
+  "out of sample": {
+    "cite": "Blose, Gondhalekar and Kort (2018)",
+    "split": "2018-12-31",
+    "at": "publication",
+    "minimum": 36,
+    "before": {
+      "periods": 0,
+      "sharpe": null,
+      "benchmark sharpe": null,
+      "mean excess": null
+    },
+    "after": {
+      "periods": 5071,
+      "sharpe": 0.47854598438898155,
+      "benchmark sharpe": 0.7702735596983805,
+      "mean excess": -7.428006310392427e-05
+    },
+    "too short": false
   },
   "series": [
     ["2024-01-04T15:30:00+00:00", 6e-06, -0.0004835],

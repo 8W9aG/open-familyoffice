@@ -357,6 +357,11 @@
       "name": "bad tick",
       "passed": false,
       "reason": "a warning that doesn't change the verdict (#439): ZC bar 2026-05-18T04:00:00+00:00 moved +4.66% (4.2\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "after the source",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#1342): 6628 periods after the sample end of Gatev, Goetzmann and Rouwenhorst (2006), 1997-12-31: Sharpe ratio +0.09 against the benchmark's +0.14, mean excess -0.010% a period"
     }
   ],
   "strategy, net": {
@@ -387,6 +392,25 @@
     "dsr": 0.6794143499684706,
     "sharpe": 0.00572461991460252,
     "sharpe, excess": -0.002847566510651572
+  },
+  "out of sample": {
+    "cite": "Gatev, Goetzmann and Rouwenhorst (2006)",
+    "split": "1997-12-31",
+    "at": "sample end",
+    "minimum": 36,
+    "before": {
+      "periods": 0,
+      "sharpe": null,
+      "benchmark sharpe": null,
+      "mean excess": null
+    },
+    "after": {
+      "periods": 6628,
+      "sharpe": 0.09075843912834645,
+      "benchmark sharpe": 0.13695631044934498,
+      "mean excess": -9.647519613759807e-05
+    },
+    "too short": false
   },
   "series": [
     ["2000-07-18T04:00:00+00:00", 0.0001664, -0.0014711],

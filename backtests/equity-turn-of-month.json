@@ -252,6 +252,11 @@
       "name": "bad tick",
       "passed": false,
       "reason": "a warning that doesn't change the verdict (#439): SPY bar 2026-11-23T05:00:00+00:00 moved +4.71% (4.3\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "after the source",
+      "passed": true,
+      "reason": "a warning that doesn't change the verdict (#1342): 5260 periods after the sample end of McConnell and Xu (2008), 2005-12-31: Sharpe ratio +0.49 against the benchmark's +11.05, mean excess +0.008% a period"
     }
   ],
   "strategy, net": {
@@ -278,6 +283,25 @@
     "sharpe": 0.03846028804920789,
     "sharpe, excess": 0.017723856681143336,
     "excess over competitor": -0.00023065770145374044
+  },
+  "out of sample": {
+    "cite": "McConnell and Xu (2008)",
+    "split": "2005-12-31",
+    "at": "sample end",
+    "minimum": 36,
+    "before": {
+      "periods": 3256,
+      "sharpe": 0.8025617405215175,
+      "benchmark sharpe": 20.116599820915148,
+      "mean excess": 9.31431511056511e-05
+    },
+    "after": {
+      "periods": 5260,
+      "sharpe": 0.49292880889453167,
+      "benchmark sharpe": 11.05147641047005,
+      "mean excess": 8.171009505703423e-05
+    },
+    "too short": false
   },
   "series": [
     ["1993-02-01T05:00:00+00:00", 0.0002425, 0.0002425],

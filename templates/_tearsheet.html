@@ -116,6 +116,22 @@
 {% else %}
 <p class="mt-8 text-sm text-slate-500">No backtest with its returns yet.</p>
 {% endif %}
+{% if recorded and recorded.out_of_sample %}{% set split = recorded.out_of_sample %}
+<section class="mt-10">
+  <h2 class="text-lg font-semibold">After the source's date</h2>
+  <p class="mt-1 max-w-prose text-sm text-slate-600 dark:text-slate-400">{{ split.heading }}. The backtest in the repo, net of costs, against its benchmark, before the date and after it (#1342). A published edge often shrinks after its sample ends and after publication.</p>
+  <div class="mt-3 overflow-x-auto rounded-lg border border-slate-200 dark:border-slate-800">
+    <table class="w-full text-left text-sm">
+      <thead class="bg-slate-50 text-xs uppercase tracking-wide text-slate-600 dark:bg-slate-900 dark:text-slate-400"><tr><th scope="col" class="px-3 py-2"></th><th scope="col" class="px-3 py-2">Before</th><th scope="col" class="px-3 py-2">After</th></tr></thead>
+      <tbody class="divide-y divide-slate-200 dark:divide-slate-800">
+        {% for shown, before, after in split.rows %}
+        <tr><th scope="row" class="px-3 py-2 font-normal text-slate-600 dark:text-slate-400">{{ shown }}</th><td class="px-3 py-2 tabular-nums">{{ before }}</td><td class="px-3 py-2 tabular-nums">{{ after }}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endif %}
 {{ comparison() }}
 {% if verdict_checks or warnings %}
 <section class="mt-10">

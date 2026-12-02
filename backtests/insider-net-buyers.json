@@ -39252,6 +39252,11 @@
       "name": "bad tick",
       "passed": false,
       "reason": "a warning that doesn't change the verdict (#439): XRX bar 2026-10-29T04:00:00+00:00 moved -40.14% (11.1\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "after the source",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#1342): 6269 periods after the publication of Lakonishok and Lee (2001), 2001-12-31: Sharpe ratio +0.37 against the benchmark's +0.67, mean excess -0.014% a period"
     }
   ],
   "strategy, net": {
@@ -39276,6 +39281,25 @@
     "sharpe": 0.01427074501050837,
     "sharpe, excess": 0.011392610922512012,
     "excess over competitor": -0.00011027894245276912
+  },
+  "out of sample": {
+    "cite": "Lakonishok and Lee (2001)",
+    "split": "2001-12-31",
+    "at": "publication",
+    "minimum": 36,
+    "before": {
+      "periods": 10068,
+      "sharpe": null,
+      "benchmark sharpe": 0.8199772975932051,
+      "mean excess": -0.0005582453416765991
+    },
+    "after": {
+      "periods": 6269,
+      "sharpe": 0.36555441471046224,
+      "benchmark sharpe": 0.6737150203312262,
+      "mean excess": -0.00014138908916892649
+    },
+    "too short": false
   },
   "series": [
     ["1962-01-03T05:00:00+00:00", 0.0, -0.0047838],

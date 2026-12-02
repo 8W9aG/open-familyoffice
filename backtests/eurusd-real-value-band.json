@@ -208,6 +208,11 @@
       "name": "FX carry",
       "passed": true,
       "reason": "a warning that doesn't change the verdict (#1081): each pair held earns its base rate less its quote rate"
+    },
+    {
+      "name": "after the source",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#1342): 5968 periods after the publication of Taylor, Peel and Sarno (2001), 2001-12-31: Sharpe ratio +0.28 against the benchmark's +11.93, mean excess -0.001% a period"
     }
   ],
   "strategy, net": {
@@ -234,6 +239,25 @@
     "sharpe": 0.017197162832481554,
     "sharpe, excess": -0.0033415701741208426,
     "excess over competitor": -1.1282382890366482e-05
+  },
+  "out of sample": {
+    "cite": "Taylor, Peel and Sarno (2001)",
+    "split": "2001-12-31",
+    "at": "publication",
+    "minimum": 36,
+    "before": {
+      "periods": 0,
+      "sharpe": null,
+      "benchmark sharpe": null,
+      "mean excess": null
+    },
+    "after": {
+      "periods": 5968,
+      "sharpe": 0.2770430683650754,
+      "benchmark sharpe": 11.927446141603305,
+      "mean excess": -1.1283310991957105e-05
+    },
+    "too short": false
   },
   "series": [
     ["2003-12-02T00:00:00+00:00", 2.53e-05, 2.53e-05],

@@ -212,6 +212,11 @@
       "name": "bad tick",
       "passed": false,
       "reason": "a warning that doesn't change the verdict (#439): GLD bar 2026-01-30T05:00:00+00:00 moved -10.27% (7.8\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "after the source",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#1342): 3248 periods after the publication of Erb and Harvey (2013), 2013-12-31: Sharpe ratio +0.44 against the benchmark's +0.58, mean excess -0.024% a period"
     }
   ],
   "strategy, net": {
@@ -238,6 +243,25 @@
     "sharpe": 0.02851775675409608,
     "sharpe, excess": 0.009007911818866749,
     "excess over competitor": -0.00033012361357635426
+  },
+  "out of sample": {
+    "cite": "Erb and Harvey (2013)",
+    "split": "2013-12-31",
+    "at": "publication",
+    "minimum": 36,
+    "before": {
+      "periods": 2294,
+      "sharpe": 10.359817066693875,
+      "benchmark sharpe": 0.6106865473196422,
+      "mean excess": -0.00044220527462946813
+    },
+    "after": {
+      "periods": 3248,
+      "sharpe": 0.4443439827749047,
+      "benchmark sharpe": 0.5779302177607533,
+      "mean excess": -0.00023936600985221672
+    },
+    "too short": false
   },
   "series": [
     ["2004-11-19T05:00:00+00:00", 5.83e-05, 0.0088993],

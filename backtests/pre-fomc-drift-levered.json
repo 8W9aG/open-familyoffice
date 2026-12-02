@@ -253,6 +253,11 @@
       "name": "bad tick",
       "passed": false,
       "reason": "a warning that doesn't change the verdict (#439): SPY bar 2026-11-23T05:00:00+00:00 moved +4.71% (4.3\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "after the source",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#1342): 3940 periods after the sample end of Lucca and Moench (2015), 2011-03-31: Sharpe ratio +0.35 against the benchmark's +0.81, mean excess -0.033% a period"
     }
   ],
   "strategy, net": {
@@ -279,6 +284,25 @@
     "sharpe": 0.029059277780215175,
     "sharpe, excess": 0.0192440031277395,
     "excess over competitor": -0.00018619907691385588
+  },
+  "out of sample": {
+    "cite": "Lucca and Moench (2015)",
+    "split": "2011-03-31",
+    "at": "sample end",
+    "minimum": 36,
+    "before": {
+      "periods": 4577,
+      "sharpe": 0.5581881333719686,
+      "benchmark sharpe": 0.4856290023842886,
+      "mean excess": -1.6882958269608946e-05
+    },
+    "after": {
+      "periods": 3940,
+      "sharpe": 0.3472345972853473,
+      "benchmark sharpe": 0.8135404973052467,
+      "mean excess": -0.0003298575380710659
+    },
+    "too short": false
   },
   "series": [
     ["1993-02-01T05:00:00+00:00", 0.0002425, 0.0069978],

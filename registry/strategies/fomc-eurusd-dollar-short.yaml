@@ -20,3 +20,6 @@ rule:
   sizing:
     weights: equal
     side: long
+source:
+  cite: Mueller, Tahbaz-Salehi and Vedolin (2017)
+  published: 2017

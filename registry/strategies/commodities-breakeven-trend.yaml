@@ -14,3 +14,7 @@ rule:
   sizing:
     weights: equal
     side: long
+source:
+  cite: Gorton and Rouwenhorst (2006)
+  sample_end: 2004
+  published: 2006

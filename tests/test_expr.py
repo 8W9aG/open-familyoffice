@@ -308,14 +308,15 @@ def test_strategy_json_schema_agrees_with_grammar_and_validates_all_strategies()
     assert schema_ops == list(spec.GRAMMAR)
 
     # Every registered strategy YAML validates against the schema (both tree and expression forms).
+    # A YAML date is a string in JSON, as an editor's schema check reads it (#1342).
     for path in sorted((units.REGISTRY / "strategies").glob("*.yaml")):
-        raw = yaml.safe_load(path.read_text(encoding="utf-8"))
+        raw = json.loads(json.dumps(yaml.safe_load(path.read_text(encoding="utf-8")), default=str))
         validator.validate(raw)
 
     # Also validate compiled tree form of every strategy and reject bad operator/sizing.
     reg = units.load()
     for path in sorted((units.REGISTRY / "strategies").glob("*.yaml")):
-        raw = yaml.safe_load(path.read_text(encoding="utf-8"))
+        raw = json.loads(json.dumps(yaml.safe_load(path.read_text(encoding="utf-8")), default=str))
         if reg.strategies[path.stem].rule is not None:
             raw["rule"] = reg.strategies[path.stem].rule
             validator.validate(raw)
@@ -324,6 +325,19 @@ def test_strategy_json_schema_agrees_with_grammar_and_validates_all_strategies()
     bad["rule"]["score"] = {"unknown_op": {}}
     with pytest.raises(jsonschema.ValidationError):
         validator.validate(bad)
+
+
+def test_strategy_json_schema_checks_the_source_block():
+    checker = jsonschema.FormatChecker()
+    validator = jsonschema.Draft202012Validator(expr.schema(), format_checker=checker)
+    base = {"name": "N", "description": "D", "horizon": "daily", "status": "prelive",
+            "tickers": ["SPY"]}  # fmt: skip
+    validator.validate(base | {"source": {"cite": "A (2015)", "published": 2015}})
+    validator.validate(base | {"source": {"cite": "A (2015)", "sample_end": "2011-03-31"}})
+    for bad in ({"cite": "A (2015)"}, {"published": 2015}, {"cite": "A", "published": "soon"},
+                {"cite": "A", "published": 2015, "doi": "x"}):  # fmt: skip
+        with pytest.raises(jsonschema.ValidationError):
+            validator.validate(base | {"source": bad})
 
 
 def test_strategy_json_schema_accepts_and_checks_wanted_entries():

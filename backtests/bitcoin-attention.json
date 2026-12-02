@@ -2,7 +2,7 @@
   "strategy": "bitcoin-attention",
   "fingerprint": "f72cdc628ade39be05a217ec9516041999280ee0bb10bdecba37c4324b0d2bf9",
   "context": "32f4e0e34ee2d7d4052b1099d91912787805a99d2685d654672ed1fa920804cd",
-  "run": "2026-12-02T11:26:08.555565+00:00",
+  "run": "2026-12-02T12:26:29.904800+00:00",
   "start": "2014-09-18T00:00:00+00:00",
   "end": "2026-12-02T00:00:00+00:00",
   "periods": 4459,
@@ -52,6 +52,11 @@
       "name": "regulated venues",
       "passed": false,
       "reason": "a warning that doesn't change the verdict (#231): BTC-USD trade on unregulated venues"
+    },
+    {
+      "name": "crisis windows",
+      "passed": true,
+      "reason": "a warning that doesn't change the verdict (#557): it covers the Covid crash, but not LTCM and Russia, the financial crisis"
     },
     {
       "name": "trading speed",
@@ -302,6 +307,11 @@
       "name": "bad tick",
       "passed": false,
       "reason": "a warning that doesn't change the verdict (#439): BTC-USD bar 2026-08-19T00:00:00+00:00 moved +7.09% (4.8\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "after the source",
+      "passed": true,
+      "reason": "a warning that doesn't change the verdict (#1342): 1797 periods after the publication of Liu and Tsyvinski (2021), 2021-12-31: Sharpe ratio +0.93 against the benchmark's +0.35, mean excess +0.009% a period"
     }
   ],
   "strategy, net": {
@@ -328,6 +338,25 @@
     "sharpe": 0.053652143819129076,
     "sharpe, excess": 0.05099650666148848,
     "excess over competitor": -0.0006332701026318377
+  },
+  "out of sample": {
+    "cite": "Liu and Tsyvinski (2021)",
+    "split": "2021-12-31",
+    "at": "publication",
+    "minimum": 36,
+    "before": {
+      "periods": 2662,
+      "sharpe": 1.1322001442168852,
+      "benchmark sharpe": 1.2280114942271216,
+      "mean excess": -0.0009491098422238918
+    },
+    "after": {
+      "periods": 1797,
+      "sharpe": 0.9282218736322976,
+      "benchmark sharpe": 0.35405390243051243,
+      "mean excess": 9.189365609348916e-05
+    },
+    "too short": false
   },
   "series": [
     ["2014-09-18T00:00:00+00:00", 6e-07, -0.0719357],

@@ -432,6 +432,28 @@ def _rule_defs() -> dict[str, Any]:
     }
 
 
+def _source_schema(text: dict[str, Any]) -> dict[str, Any]:
+    """The schema of a strategy's ``source`` block, as ``source_dates.parse`` reads it (#1342).
+
+    Args:
+        text: The schema of a non-empty string.
+
+    Returns:
+        The block's schema: a ``cite``, and a ``sample_end``, a ``published`` date or both.
+        Each date is a year or an ISO 8601 date.
+
+    Examples:
+        >>> _source_schema({"type": "string"})["required"]
+        ['cite']
+    """
+    day = {"oneOf": [{"type": "integer"}, {"type": "string", "format": "date"}]}
+    return {
+        "type": "object", "additionalProperties": False, "required": ["cite"],
+        "anyOf": [{"required": ["sample_end"]}, {"required": ["published"]}],
+        "properties": {"cite": text, "sample_end": day, "published": day},
+    }  # fmt: skip
+
+
 def schema() -> dict[str, Any]:
     """Generate the Draft 2020-12 JSON Schema for a strategy YAML from :data:`spec.GRAMMAR`.
 
@@ -472,6 +494,7 @@ def schema() -> dict[str, Any]:
                        "additionalProperties": {"type": "array", "minItems": 2, "items": scalar}},
             "leverage": {"type": "number", "minimum": 1, "maximum": spec.MAX_LEVERAGE},
             "wanted": {"type": "array", "items": wanted},
+            "source": _source_schema(text),
         },
         "$defs": _rule_defs(),
     }  # fmt: skip

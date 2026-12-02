@@ -41,3 +41,7 @@ rule:
   sizing:
     weights: equal
     side: long
+source:
+  cite: Cieslak, Morse and Vissing-Jorgensen (2019)
+  sample_end: 2016
+  published: 2019

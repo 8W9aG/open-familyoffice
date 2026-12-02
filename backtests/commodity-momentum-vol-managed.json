@@ -1283,6 +1283,11 @@
       "name": "bad tick",
       "passed": false,
       "reason": "a warning that doesn't change the verdict (#439): LE bar 2026-07-01T04:00:00+00:00 moved -6.34% (8.0\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "after the source",
+      "passed": true,
+      "reason": "a warning that doesn't change the verdict (#1342): 2745 periods after the publication of Barroso and Santa-Clara (2015), 2015-12-31: Sharpe ratio +0.42 against the benchmark's +14.21, mean excess +0.011% a period"
     }
   ],
   "strategy, net": {
@@ -1308,6 +1313,25 @@
     "dsr": 0.3029227075323011,
     "sharpe": 0.014752755344006606,
     "sharpe, excess": 0.004160138899526033
+  },
+  "out of sample": {
+    "cite": "Barroso and Santa-Clara (2015)",
+    "split": "2015-12-31",
+    "at": "publication",
+    "minimum": 36,
+    "before": {
+      "periods": 3900,
+      "sharpe": 0.0833379629155011,
+      "benchmark sharpe": 10.767472879365762,
+      "mean excess": -2.792702564102565e-05
+    },
+    "after": {
+      "periods": 2745,
+      "sharpe": 0.4244761319486379,
+      "benchmark sharpe": 14.205733805578774,
+      "mean excess": 0.00011158335154826959
+    },
+    "too short": false
   },
   "series": [
     ["2000-07-18T04:00:00+00:00", 0.0001664, 0.0001664],

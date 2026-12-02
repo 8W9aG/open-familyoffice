@@ -22,3 +22,6 @@ rule:
   sizing:
     weights: equal
     side: long
+source:
+  cite: Greenwood and Hanson (2013)
+  published: 2013

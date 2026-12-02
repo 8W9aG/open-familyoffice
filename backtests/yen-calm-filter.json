@@ -337,6 +337,11 @@
       "name": "FX carry",
       "passed": false,
       "reason": "a warning that doesn't change the verdict (#1081): no carry, because a rate wasn't known yet, for USDJPY in 670 of its 4,214 held periods"
+    },
+    {
+      "name": "after the source",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#1342): 4666 periods after the sample end of Ranaldo and S\u00f6derlind (2010), 2008-12-31: Sharpe ratio +0.07 against the benchmark's +0.79, mean excess -0.013% a period"
     }
   ],
   "strategy, net": {
@@ -363,6 +368,25 @@
     "sharpe": 0.004153398264194987,
     "sharpe, excess": -0.015762806689314037,
     "excess over competitor": -7.040045539506641e-05
+  },
+  "out of sample": {
+    "cite": "Ranaldo and S\u00f6derlind (2010)",
+    "split": "2008-12-31",
+    "at": "sample end",
+    "minimum": 36,
+    "before": {
+      "periods": 3137,
+      "sharpe": 0.06808370741713883,
+      "benchmark sharpe": 0.40488443745928376,
+      "mean excess": -0.00013969314631813833
+    },
+    "after": {
+      "periods": 4666,
+      "sharpe": 0.0661176707504802,
+      "benchmark sharpe": 0.7916567453895944,
+      "mean excess": -0.00013459946420917273
+    },
+    "too short": false
   },
   "series": [
     ["1996-11-01T00:00:00+00:00", 0.0002806, -0.0057185],

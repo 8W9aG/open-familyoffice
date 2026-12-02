@@ -712,6 +712,11 @@
       "name": "bad tick",
       "passed": false,
       "reason": "a warning that doesn't change the verdict (#439): SI bar 2026-01-30T05:00:00+00:00 moved -31.35% (7.0\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "after the source",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#1342): 4761 periods after the publication of Miffre and Rallis (2007), 2007-12-31: Sharpe ratio -0.56 against the benchmark's -0.02, mean excess -0.051% a period"
     }
   ],
   "strategy, net": {
@@ -742,6 +747,25 @@
     "dsr": 2.939938547913412e-05,
     "sharpe": -0.028368893286243285,
     "sharpe, excess": -0.03360326196921284
+  },
+  "out of sample": {
+    "cite": "Miffre and Rallis (2007)",
+    "split": "2007-12-31",
+    "at": "publication",
+    "minimum": 36,
+    "before": {
+      "periods": 1842,
+      "sharpe": -0.07823280217669568,
+      "benchmark sharpe": 0.3248147953434824,
+      "mean excess": -0.0005198482084690553
+    },
+    "after": {
+      "periods": 4761,
+      "sharpe": -0.557906275762056,
+      "benchmark sharpe": -0.017637623877100904,
+      "mean excess": -0.0005128005881117413
+    },
+    "too short": false
   },
   "series": [
     ["2000-08-24T04:00:00+00:00", 0.0001692, -0.0131144],

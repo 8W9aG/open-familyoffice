@@ -12,3 +12,6 @@ rule:
   sizing:
     weights: equal
     side: long
+source:
+  cite: Lakonishok and Lee (2001)
+  published: 2001

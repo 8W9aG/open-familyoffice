@@ -692,6 +692,11 @@
       "name": "bad tick",
       "passed": false,
       "reason": "a warning that doesn't change the verdict (#439): 6E bar 2026-10-29T14:00:00+00:00 moved +0.23% (4.0\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "after the source",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#1342): 13720 periods after the publication of Breedon and Ranaldo (2013), 2013-12-31: Sharpe ratio -1.49 against the benchmark's -0.00, mean excess -0.001% a period"
     }
   ],
   "strategy, net": {
@@ -717,6 +722,25 @@
     "dsr": 0.010927272730535509,
     "sharpe": -0.019644140343197274,
     "sharpe, excess": -0.030430125533341842
+  },
+  "out of sample": {
+    "cite": "Breedon and Ranaldo (2013)",
+    "split": "2013-12-31",
+    "at": "publication",
+    "minimum": 36,
+    "before": {
+      "periods": 0,
+      "sharpe": null,
+      "benchmark sharpe": null,
+      "mean excess": null
+    },
+    "after": {
+      "periods": 13720,
+      "sharpe": -1.4881263951313886,
+      "benchmark sharpe": -0.001247653353022094,
+      "mean excess": -1.3076151603498545e-05
+    },
+    "too short": false
   },
   "series": [
     ["2024-07-12T05:00:00+00:00", 6.1e-06, -1e-05],

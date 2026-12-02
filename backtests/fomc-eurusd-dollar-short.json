@@ -832,6 +832,11 @@
       "name": "FX carry",
       "passed": true,
       "reason": "a warning that doesn't change the verdict (#1081): each pair held earns its base rate less its quote rate"
+    },
+    {
+      "name": "after the source",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#1342): 17245 periods after the publication of Mueller, Tahbaz-Salehi and Vedolin (2017), 2017-12-31: Sharpe ratio -1.71 against the benchmark's +24.50, mean excess -0.001% a period"
     }
   ],
   "strategy, net": {
@@ -858,6 +863,25 @@
     "sharpe": -0.021747421087962758,
     "sharpe, excess": -0.04460784619702283,
     "excess over competitor": -1.3637166896808131e-05
+  },
+  "out of sample": {
+    "cite": "Mueller, Tahbaz-Salehi and Vedolin (2017)",
+    "split": "2017-12-31",
+    "at": "publication",
+    "minimum": 36,
+    "before": {
+      "periods": 0,
+      "sharpe": null,
+      "benchmark sharpe": null,
+      "mean excess": null
+    },
+    "after": {
+      "periods": 17245,
+      "sharpe": -1.7065373175949916,
+      "benchmark sharpe": 24.501725177164744,
+      "mean excess": -1.3637518121194549e-05
+    },
+    "too short": false
   },
   "series": [
     ["2024-02-15T01:00:00+00:00", 6.1e-06, 6.1e-06],

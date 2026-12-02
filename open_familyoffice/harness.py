@@ -34,6 +34,7 @@ from open_familyoffice import (
     fills,
     futures,
     fxcarry,
+    out_of_sample,
     paydates,
     pointintime,
     quality,
@@ -469,4 +470,6 @@ def evaluate(  # long-function: one run, then its benchmarks, its oracle and its
     extra_c = (cc + pc + quality.checks(registry, records, firsts, at, strategy.horizon,
                settings.bad_tick_sigmas) + pointintime.checks(settings.features, m)
                + fxcarry.check(m, run))  # fmt: skip
+    if strategy.source is not None:  # only a strategy that names its paper is split (#1342)
+        extra_c += (out_of_sample.check(out_of_sample.split(strategy.source, series)),)
     return replace(e, checks=e.checks + extra_c + edges.check(strategy.edges, settings.graphs, at))

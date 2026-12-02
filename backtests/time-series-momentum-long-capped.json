@@ -933,6 +933,11 @@
       "name": "FX carry",
       "passed": true,
       "reason": "a warning that doesn't change the verdict (#1081): each pair held earns its base rate less its quote rate"
+    },
+    {
+      "name": "after the source",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#1342): 5688 periods after the sample end of Moskowitz, Ooi and Pedersen (2012), 2009-12-31: Sharpe ratio +0.87 against the benchmark's +0.78, mean excess -0.016% a period"
     }
   ],
   "strategy, net": {
@@ -963,6 +968,25 @@
     "dsr": 0.999887154780549,
     "sharpe": 0.05115542927673602,
     "sharpe, excess": 0.031180962098648516
+  },
+  "out of sample": {
+    "cite": "Moskowitz, Ooi and Pedersen (2012)",
+    "split": "2009-12-31",
+    "at": "sample end",
+    "minimum": 36,
+    "before": {
+      "periods": 4319,
+      "sharpe": 0.8986750530408266,
+      "benchmark sharpe": 0.5158537587270565,
+      "mean excess": -0.00010235575364667747
+    },
+    "after": {
+      "periods": 5688,
+      "sharpe": 0.8680898542856194,
+      "benchmark sharpe": 0.7799099089398287,
+      "mean excess": -0.00015546010900140649
+    },
+    "too short": false
   },
   "series": [
     ["1993-02-01T05:00:00+00:00", 0.0002425, 0.0069978],

@@ -562,6 +562,11 @@
       "name": "bad tick",
       "passed": false,
       "reason": "a warning that doesn't change the verdict (#439): HG bar 2025-07-31T04:00:00+00:00 moved -22.25% (9.9\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "after the source",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#1342): 1489 periods after the publication of Kang, Rouwenhorst and Tang (2020), 2020-12-31: Sharpe ratio -0.19 against the benchmark's +0.37, mean excess -0.056% a period"
     }
   ],
   "strategy, net": {
@@ -592,6 +597,25 @@
     "dsr": 0.008394446981886405,
     "sharpe": -0.021030823270268166,
     "sharpe, excess": -0.02613109042037218
+  },
+  "out of sample": {
+    "cite": "Kang, Rouwenhorst and Tang (2020)",
+    "split": "2020-12-31",
+    "at": "publication",
+    "minimum": 36,
+    "before": {
+      "periods": 5106,
+      "sharpe": -0.3771783476935747,
+      "benchmark sharpe": 0.3706052661714071,
+      "mean excess": -0.0006523663141402272
+    },
+    "after": {
+      "periods": 1489,
+      "sharpe": -0.1943376958697768,
+      "benchmark sharpe": 0.37307634001160306,
+      "mean excess": -0.0005566651443922096
+    },
+    "too short": false
   },
   "series": [
     ["2000-08-31T04:00:00+00:00", 0.0001706, 0.0102602],

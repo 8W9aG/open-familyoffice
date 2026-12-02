@@ -26,3 +26,7 @@ rule:
     weights: equal
     side: long
     cap: max_weight
+source:
+  cite: Cusatis, Miles and Woolridge (1993)
+  sample_end: 1988
+  published: 1993

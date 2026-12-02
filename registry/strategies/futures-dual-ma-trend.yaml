@@ -21,3 +21,6 @@ rule:
     side: long
     window: vol_window
     cap: cap
+source:
+  cite: Szakmary, Shen and Sharma (2010)
+  published: 2010
