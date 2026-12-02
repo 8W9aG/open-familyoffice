@@ -1,0 +1,41 @@
+name: Metal futures across scheduled CPI and payroll releases
+description: "Scheduled macroeconomic announcement risk premium (Savor & Wilson 2013; Elder, Miao & Ramchander 2012) tested hourly on COMEX gold (GC), silver (SI) and copper (HG) futures. It holds equal shares of the three metals from 12 hours before to 12 hours after each scheduled US CPI (macro-calendar release.10) and Employment Situation (release.50) release at 08:30 ET, and holds three-month Treasury bills otherwise. Release dates are known from 00:00 ET the day before (32.5 hours ahead), with no look-ahead. Yahoo keeps about 730 days of hourly continuous futures bars with unadjusted rolls and range-estimated spreads. The benchmark is cash (DTB3). It is prelive: it trades nothing until promoted."
+horizon: hourly
+status: prelive
+tickers: [GC, SI, HG]
+benchmark: cash
+datasets:
+  - {dataset: macro-calendar, symbol: release.10}
+  - {dataset: macro-calendar, symbol: release.50}
+parameters:
+  lead_hours: 12
+  trail_hours: 12
+rule:
+  score:
+    price: {}
+  when:
+    or:
+      of:
+        - before:
+            dataset: macro-calendar
+            symbol: release.10
+            hours: lead_hours
+            field: released
+        - after:
+            dataset: macro-calendar
+            symbol: release.10
+            hours: trail_hours
+            field: released
+        - before:
+            dataset: macro-calendar
+            symbol: release.50
+            hours: lead_hours
+            field: released
+        - after:
+            dataset: macro-calendar
+            symbol: release.50
+            hours: trail_hours
+            field: released
+  sizing:
+    weights: equal
+    side: long
