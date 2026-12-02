@@ -182,6 +182,9 @@ def test_every_page_carries_fred_s_notice_and_terms(root, tmp_path):  # noqa: F8
             "Federal Reserve Bank of St. Louis." in text
         ), page
         assert 'href="https://fred.stlouisfed.org/docs/api/terms_of_use.html"' in text
+        override = "main .overflow-x-auto { content-visibility: visible; }"
+        assert override in text, page
+        assert text.index("content-visibility: auto") < text.index(override), page
 
 
 def test_writeup_escapes_raw_html_keeps_tables_and_runs_redaction(tmp_path, monkeypatch):
