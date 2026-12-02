@@ -167,13 +167,8 @@ class Data:
             return []
         # Basis.at reuses one list across days and rebuilds it on revisions, so check identity+len.
         cached = self._earnings.get(ticker)
-        if (
-            cached is None
-            or cached[0] is not releases
-            or cached[1] != len(releases)
-            or cached[2] is not eps
-            or cached[3] != len(eps)
-        ):
+        if (cached is None or cached[0] is not releases or cached[1] != len(releases)
+                or cached[2] is not eps or cached[3] != len(eps)):  # fmt: skip
             bars = pead.release_bars(releases, eps)
             by_field = {
                 name: [Bar(b.time, {"value": b.values[name]}) for b in bars if name in b.values]
@@ -277,7 +272,8 @@ def filed(registry: Registry, strategy: Strategy) -> list[Source]:
 
     These are each ``sec-xbrl`` field of each ticker (#828), each index membership (#865),
     and each ticker's ``sec-insiders`` series (#908). With ``views``, they are also the page
-    views of each ticker's Wikipedia article (#1334).
+    views of each ticker's Wikipedia article (#1334). With ``carry``, they are also the two
+    short rates of each currency pair (:func:`fxcarry.sources`, #1415).
 
     Args:
         registry: The registry.
@@ -298,6 +294,8 @@ def filed(registry: Registry, strategy: Strategy) -> list[Source]:
     if uses(strategy.rule, "views"):
         titles = [a for t in strategy.tickers if (a := registry.tickers[t].wikipedia)]
         found += [Source(wikipedia.DATASET, title) for title in titles]
+    if uses(strategy.rule, "carry"):
+        found += fxcarry.sources(registry, strategy.tickers)
     if earnings_fields(strategy.rule):
         eciks = [c for t in strategy.tickers if (c := _own(registry, t, EDGAR))]
         found += [Source(EDGAR, cik) for cik in eciks]

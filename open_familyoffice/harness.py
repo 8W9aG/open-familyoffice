@@ -73,6 +73,7 @@ from open_familyoffice.strategies import (
     Targets,
     _ticker_delays,
     checked,
+    filed,
     harness_series,
 )
 from open_familyoffice.stress import report
@@ -326,10 +327,11 @@ def strategy_policy(registry: Registry, strategy: Strategy, records: Records,
         The policy, which checks each set of targets (``strategies.checked``).
     """
     # The cash's rates are in the records for the harness, not for the strategy, unless it
-    # names them (#461, #1081).
+    # names them (#461, #1081). A rule that reads ``carry`` names its pairs' rates (#1415).
     named = {
         *strategy.datasets,
         *(s for t in strategy.tickers for s in registry.tickers[t].sources),
+        *filed(registry, strategy),
     }
     hidden = set(harness_series(registry, strategy)) - named
     wanted = {src: lines for src, lines in records.items() if src not in hidden}
