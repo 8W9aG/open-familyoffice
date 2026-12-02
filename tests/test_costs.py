@@ -4,7 +4,21 @@ import math
 
 import pytest
 
-from open_familyoffice.costs import CHECKED, EXTRACT, SOURCINGS, VENUES, CostModel, percent, up_to
+from open_familyoffice.costs import (
+    CHECKED,
+    EXTRACT,
+    FX_VENUE,
+    IBKR_FX_MINIMUM,
+    IBKR_FX_RATE,
+    SOURCINGS,
+    VENUES,
+    CostModel,
+    at_least,
+    percent,
+    up_to,
+)
+
+READS = {"ibkr-us-futures": "2026-11-30", FX_VENUE: "2026-12-02"}  # else 2026-11-27
 
 
 def test_every_venue_names_its_source_and_how_it_was_read():
@@ -13,7 +27,7 @@ def test_every_venue_names_its_source_and_how_it_was_read():
         assert model.venue == venue
         assert model.sourcing in SOURCINGS
         assert model.source.startswith(("https://", "docs/"))
-        assert model.read == ("2026-11-30" if venue == "ibkr-us-futures" else "2026-11-27")
+        assert model.read == READS.get(venue, "2026-11-27")
 
 
 def test_ibkr_fixed_charges_a_share_rate_with_a_floor_and_a_cap():
@@ -107,3 +121,34 @@ def test_carry_charges_a_yearly_rate_over_the_days_held():
     ibkr = VENUES["ibkr-us-stocks"]
     assert ibkr.carry(36_000.0, 10, 0.05) == pytest.approx(50.0)  # 360 days a year
     assert VENUES["kalshi"].carry(36_500.0, 10, 0.15) == pytest.approx(150.0)  # 365
+
+
+def test_ibkr_fx_is_the_first_tier_of_the_maintainers_screenshot():
+    # 0.20 basis point of the trade's value, at least USD 2.00 an order (#1189).
+    assert (IBKR_FX_RATE, IBKR_FX_MINIMUM) == (0.00002, 2.00)
+    fx = VENUES[FX_VENUE]
+    assert (fx.venue, fx.sourcing, fx.margin_spread) == ("ibkr-fx", EXTRACT, 0.0)
+    assert fx.source.endswith("commissions-spot-currencies.php")
+
+
+def test_ibkr_fx_charges_a_share_of_the_value_with_a_minimum_an_order():
+    fx = VENUES[FX_VENUE]
+    assert fx.fee(1.08, 1_000_000, False) == pytest.approx(21.6)  # 0.2 bp of 1.08 million
+    assert fx.fee(1.08, 1_000_000, True) == pytest.approx(21.6)  # a maker pays the same
+    assert fx.fee(1.08, 10_000, False) == 2.0  # 0.216 is below the USD 2.00 minimum
+    assert fx.fee(1.0, 100_000, False) == pytest.approx(2.0)  # exactly at the minimum
+    assert fx.fee(1.0, 100_001, False) > 2.0
+
+
+def test_ibkr_fx_charges_eurusd_and_usdjpy_the_same_share_of_value():
+    # The same notional, quoted near 1 and near 150, pays the same fee (#1189).
+    fx = VENUES[FX_VENUE]
+    eurusd = fx.fee(1.08, 500_000 / 1.08, False)
+    usdjpy = fx.fee(150.0, 500_000 / 150.0, False)
+    assert eurusd == pytest.approx(usdjpy) == pytest.approx(10.0)
+
+
+def test_at_least_takes_the_larger_of_the_rate_and_the_minimum():
+    fee = at_least(0.01, 5.0)
+    assert fee(10.0, 100, False) == 10.0
+    assert fee(10.0, 10, True) == 5.0

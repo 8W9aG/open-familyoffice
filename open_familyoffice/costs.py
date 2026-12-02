@@ -255,6 +255,40 @@ def _ibkr_futures(_price: float, quantity: float, _maker: bool) -> float:
     return 0.85 * quantity
 
 
+def at_least(rate: float, minimum: float) -> Fee:
+    """A fee that is a share of the fill's value, with a minimum for each order.
+
+    Makers and takers pay the same.
+
+    Args:
+        rate: The share of the fill's value, as a fraction.
+        minimum: The smallest fee for one order, in currency.
+
+    Returns:
+        The fee rule.
+    """
+
+    def fee(price: float, quantity: float, _maker: bool) -> float:
+        """The fee of one fill: ``rate`` of its value, and not less than ``minimum``.
+
+        Args:
+            price: The price of one unit.
+            quantity: The units filled.
+            _maker: Whether the fill rested on the book.
+        """
+        return max(rate * price * quantity, minimum)
+
+    return fee
+
+
+# IBKR Pro's spot FX commission at the first tier, monthly trade value up to USD 1 billion:
+# 0.20 basis point of the trade's value, and USD 2.00 at least for each order. From the
+# screenshot that the maintainer attached to #1189 on 2026-12-02.
+IBKR_FX_RATE = 0.20e-4
+IBKR_FX_MINIMUM = 2.00
+FX_VENUE = "ibkr-fx"  # the venue of every fill of a currency pair, whatever the run's venue
+
+
 def _no_fee(_price: float, _quantity: float, _maker: bool) -> float:
     """No fee for the fill.
 
@@ -303,6 +337,19 @@ VENUES: dict[str, CostModel] = {
             "doesn't say whether exchange, clearing and NFA fees are extra: if they are, this "
             "understates the cost. A futures position isn't financed with borrowed cash, so "
             "there is no margin spread.",
+        ),
+        CostModel(
+            FX_VENUE,
+            at_least(IBKR_FX_RATE, IBKR_FX_MINIMUM),
+            "https://www.interactivebrokers.com/en/pricing/commissions-spot-currencies.php",
+            "2026-12-02",
+            EXTRACT,
+            notes="IBKR Pro spot FX at the first tier, from a screenshot of the page that the "
+            "maintainer attached to #1189, since the page refuses automated requests. Higher "
+            "monthly volumes pay 0.15, 0.10 and 0.08 basis point, at least USD 1.50, 1.25 and "
+            "1.00 an order. The harness charges every fill of a currency pair with this model, "
+            "whatever the run's venue (#1189). A pair takes no capital, so there is no margin "
+            "spread.",
         ),
         CostModel(
             "kalshi",
