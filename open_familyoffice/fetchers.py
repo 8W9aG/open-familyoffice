@@ -35,6 +35,7 @@ from open_familyoffice import holdings as sec13f
 from open_familyoffice import kalshi as kalshi
 from open_familyoffice import polymarket as polymarket
 from open_familyoffice.french_library import french
+from open_familyoffice.schedule import DAILY, HOURLY
 from open_familyoffice.store import KNOWN, Bar
 
 if TYPE_CHECKING:
@@ -60,9 +61,35 @@ BACKFILL = {"yahoo-finance": timedelta(days=1), "spinco-prices": timedelta(days=
             "sec-edgar": timedelta(0), "macro-calendar": timedelta(0),
             # A day's page views come out some hours after the day ends (#964).
             wikipedia.DATASET: timedelta(days=1)}  # fmt: skip
+HOUR = timedelta(hours=1)  # an hourly bar's length: it closes one hour after its start
+# An hourly bar is public at its close, not a day after its start (#1229). Yahoo's last US bar
+# of a day starts at 15:30 New York time and closes at 16:00. So it is public 30 minutes late.
+# A dataset with no entry here keeps its daily delay for hourly bars, which is later.
+HOURLY_BACKFILL = {"yahoo-finance": HOUR}
 # Yahoo's event fields. A bar keeps one only when it is not 0, that is, on an ex-date (#272).
 YAHOO_ACTIONS = ("Dividends", "Stock Splits")
 _xbrl_cache: dict[int, dict[str, Any]] = {}  # the last company-facts file, keyed by CIK (#855)
+
+
+def backfill(bars: str = DAILY) -> dict[str, timedelta]:
+    """Each dataset's back-fill delay for a series of ``bars``: the one rule (#302, #1229).
+
+    Daily bars take :data:`BACKFILL`. Hourly bars take :data:`HOURLY_BACKFILL` where it has
+    an entry, and :data:`BACKFILL` for the other datasets.
+
+    Args:
+        bars: The series' bars, :data:`schedule.DAILY` or :data:`schedule.HOURLY`.
+
+    Returns:
+        The delays, by dataset id.
+
+    Examples:
+        >>> backfill(HOURLY)["yahoo-finance"]
+        datetime.timedelta(seconds=3600)
+        >>> backfill(DAILY)["yahoo-finance"]
+        datetime.timedelta(days=1)
+    """
+    return BACKFILL | HOURLY_BACKFILL if bars == HOURLY else BACKFILL
 
 
 def clear_xbrl() -> None:
@@ -101,7 +128,8 @@ def _utc(stamp: pd.Timestamp) -> str:
     return str(utc.isoformat())
 
 
-def yahoo(symbol: str, horizon: str, last: str | None) -> list[Bar]:
+def yahoo(symbol: str, horizon: str, last: str | None,
+          now: datetime | None = None) -> list[Bar]:  # fmt: skip
     """Pull a Yahoo Finance series through yfinance, with its splits and dividends.
 
     The fields are Yahoo's own: Open, High, Low, Close, Adj Close and Volume. Yahoo adjusts
@@ -110,10 +138,15 @@ def yahoo(symbol: str, horizon: str, last: str | None) -> list[Bar]:
     :mod:`open_familyoffice.actions` reads. A field with no value, or an event field of 0, is
     left out of its bar.
 
+    Yahoo also gives the hourly bar that is still open. The pull leaves it out, so the tick
+    reads only closed hourly bars, as a backtest does (:data:`HOURLY_BACKFILL`, #1229). The
+    next pull starts a week back (:data:`OVERLAP`), so it gets the bar once it closes.
+
     Args:
         symbol: Yahoo's symbol, such as "SPY".
         horizon: The bars' horizon: one of YAHOO_INTERVALS.
         last: The time of the series' last known value, or None.
+        now: The time of the pull, which finds the open hourly bar. None is the clock's time.
 
     Returns:
         The bars.
@@ -126,8 +159,12 @@ def yahoo(symbol: str, horizon: str, last: str | None) -> list[Bar]:
     frame = yfinance.Ticker(symbol).history(
         interval=YAHOO_INTERVALS[horizon], auto_adjust=False, actions=True, **history
     )
-    return [Bar(_utc(stamp), {str(k): float(v) for k, v in row.items() if _kept(str(k), v)})
+    bars = [Bar(_utc(stamp), {str(k): float(v) for k, v in row.items() if _kept(str(k), v)})
             for stamp, row in frame.iterrows()]  # fmt: skip
+    if horizon != HOURLY:
+        return bars
+    cutoff = (now or datetime.now(UTC)) - HOUR
+    return [b for b in bars if datetime.fromisoformat(b.time) <= cutoff]
 
 
 def _kept(name: str, value: float) -> bool:

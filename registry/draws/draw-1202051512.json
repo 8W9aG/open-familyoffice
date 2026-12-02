@@ -1,0 +1,32 @@
+{
+  "id": "draw-1202051512",
+  "drawn_at": "2026-12-02T05:15:12.437404+00:00",
+  "seed": 437404,
+  "kind": "strategies",
+  "mode": "explore",
+  "market": "fx",
+  "horizon": "monthly",
+  "unit": null,
+  "notes": [],
+  "redraws": [
+    "market sports betting: no registered dataset prices it",
+    "market prediction markets: no registered dataset prices it"
+  ],
+  "suggestions": {
+    "tickers": [
+      "USDJPY",
+      "EURUSD"
+    ],
+    "datasets": [
+      "yahoo-finance"
+    ],
+    "signals": [
+      "french-library",
+      "sec-insiders",
+      "kalshi",
+      "coinbase-exchange",
+      "sec-text"
+    ]
+  },
+  "branch": "experiment/draw-1202051512"
+}

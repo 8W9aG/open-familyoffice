@@ -284,9 +284,12 @@ def act_strategy(registry: Registry, store: Store, s: Strategy, now: datetime,
     if targets_of is None:
         return "no code"
     sources, bars = code.reads(registry, s), bar_horizon(s.horizon)
+    # The delays of the strategy's bars, as the harness reads them (#1229). The hourly bars in
+    # the store are closed ones only (fetchers.yahoo), so the tick reads what a backtest does.
+    delays = fetchers.backfill(bars)
     series = {
         src: (
-            feed.scheduled(store.records(src), now, fetchers.BACKFILL.get(src.dataset))
+            feed.scheduled(store.records(src), now, delays.get(src.dataset))
             if src.dataset in feed.SCHEDULED
             else store.bars(src, DAILY if src.dataset == code.INSIDERS else bars)
         )
@@ -302,7 +305,7 @@ def act_strategy(registry: Registry, store: Store, s: Strategy, now: datetime,
         Returns:
             The map of :func:`vintages.released`.
         """
-        delay, timed = fetchers.BACKFILL.get(src.dataset), src.dataset in feed.SCHEDULED
+        delay, timed = delays.get(src.dataset), src.dataset in feed.SCHEDULED
         records = store.records(src) if timed else store.records(src, bars)  # as series reads
         return vintages.released(records, delay, timed, src.dataset in vintages.ESTIMATED)
 

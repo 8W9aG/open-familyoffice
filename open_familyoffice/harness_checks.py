@@ -19,7 +19,7 @@ from dataclasses import replace
 from datetime import datetime
 from typing import TYPE_CHECKING
 
-from open_familyoffice import cash, dividend_tax, fills
+from open_familyoffice import betas, cash, dividend_tax, fills, growth
 from open_familyoffice.evaluation import WARNING, Check, Estimate, Evaluation
 from open_familyoffice.metrics import min_track_record, moments, sharpe_ratio
 from open_familyoffice.tax import REGIMES
@@ -111,6 +111,7 @@ def with_checks(e: Evaluation, run: Run, registry: Registry, tickers: Sequence[s
         skew, kurt = moments(run.returns)
         metrics["min track record"] = Estimate(min_track_record(sr, skew, kurt))
     metrics["sharpe, excess"] = cash.excess_sharpe(run.returns, run.bills)
+    metrics |= averages(run.returns)
     sources = {s for t in tickers for s in registry.tickers[t].sources}
     biased = sorted({s.dataset for s in sources
                      if registry.datasets[s.dataset].survivorship == "biased"})  # fmt: skip
@@ -130,6 +131,26 @@ def with_checks(e: Evaluation, run: Run, registry: Registry, tickers: Sequence[s
     checks += _warnings(run, registry, tickers, settings, gross_cap)
     pace, warning = speed(run, settings.capital)
     return replace(e, metrics=metrics | pace, checks=e.checks + checks + warning)
+
+
+def averages(returns: Sequence[float]) -> dict[str, Estimate]:
+    """The mean return and the growth rate a period, side by side (#451).
+
+    Args:
+        returns: The run's returns.
+
+    Returns:
+        "mean return" and "growth rate", each with up to :data:`betas.LAGS` Newey–West lags.
+        A run with fewer than 2 returns gets neither. A run with a return at or below −100%
+        gets no growth rate: that is ruin, which the run reports already.
+    """
+    if len(returns) < 2:
+        return {}
+    lags = min(betas.LAGS, len(returns) - 1)
+    out = {"mean return": growth.mean_return(returns, lags)}
+    if min(returns) > -1:
+        out["growth rate"] = growth.growth_rate(returns, lags)
+    return out
 
 
 SPEED_LIMIT = 1 / 3  # Carver's "trading speed limit": the costs' share of the Sharpe ratio

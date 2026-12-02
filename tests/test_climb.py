@@ -9,7 +9,7 @@ import pytest
 from click.testing import CliRunner
 from labinacan.site import build as site_build
 
-from open_familyoffice import cli, climb, site, strategies, units
+from open_familyoffice import cli, climb, fetchers, site, strategies, units
 from open_familyoffice.climb import Climb, Climbs, Entry
 from open_familyoffice.evaluation import Check, Estimate, Evaluation
 from open_familyoffice.harness import Run, Settings
@@ -99,7 +99,7 @@ def test_the_market_takes_each_ticker_s_back_fill_delay(monkeypatch):
         return real(lines, at, delays, quotes)
 
     monkeypatch.setattr(climb, "market", spy)
-    monkeypatch.setattr(climb, "BACKFILL", {"prices": timedelta(days=3)})
+    monkeypatch.setitem(fetchers.BACKFILL, "prices", timedelta(days=3))
     climb.alone_runs(reg, records, ["a", "b"], TARGETS, AT, Settings(FREE))
     assert seen == [{"AAA": timedelta(days=3), "BBB": timedelta(days=3)}]
 
@@ -203,8 +203,8 @@ def test_the_site_lists_every_strategy_with_its_label_and_score_and_shows_the_cl
     out = tmp_path / "dist"
     site_build.build(out, templates=TEMPLATES, sections=(site.units_section(root, store),))
     index = (out / "strategies" / "index.html").read_text()
-    assert ">rejected<" in index and ">4<" in index and "1.50e-04" in index
-    assert "not evaluated" in index and "-3.00e-05" in index  # hold-a, never evaluated
+    assert ">Rejected<" in index and ">4<" in index and "0.000150" in index
+    assert "not evaluated" in index and "-0.000030" in index  # hold-a, never evaluated
     mix = (out / "portfolios" / "mix.html").read_text()
     assert "The climb" in mix and ">yes<" in mix and ">no<" in mix and "-3.00e-05" in mix
     assert 'href="../strategies/pair.html"' in mix and "The pool after the climb" in mix

@@ -39,6 +39,8 @@ from datetime import UTC, datetime, timedelta
 from typing import Any
 from xml.etree import ElementTree
 
+from labinacan.progress import Progress
+
 from open_familyoffice import spinoffs, web
 from open_familyoffice.store import KNOWN, Bar
 
@@ -368,7 +370,10 @@ def fetch(symbol: str, horizon: str, last: str | None, get: Get) -> list[Bar]:
     bars: list[Bar] = []
     missing: set[Quarter] = set()
     # Read published quarters from the zip; defer 404 quarters to live Form 4 XML filings.
-    for which in quarters(start, (now.year, (now.month - 1) // 3 + 1)):
+    wanted = quarters(start, (now.year, (now.month - 1) // 3 + 1))
+    progress = Progress(f"Form 4 quarters read for CIK {cik}", len(wanted))
+    for which in wanted:
+        progress.step()
         data = quarter(get, which)
         if _read[which] is None:
             missing.add(which)

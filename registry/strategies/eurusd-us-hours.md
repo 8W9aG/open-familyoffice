@@ -61,3 +61,16 @@ Mean gross exposure was 26.7%, and turnover 6.7% an hour. Costs came to 103.2% o
 
 - Issue #1176: Breedon & Ranaldo (2013), *Journal of Money, Credit and Banking*.
 - Issue #1175, not literature: FX spreads from the range estimator.
+
+## Rerun on closed hourly bars (2026-12-02, #1229)
+
+The harness had shown each hourly Yahoo bar a day after its start, so this rule read yesterday's bars and skipped the days after weekends and holidays. Now a bar is visible at its close. The harness decides at a bar's start and fills at that bar's close (#1001), so a gate on `clock` = c now holds the bar that starts two hours after c, not one hour after (#1235).
+
+The gate (12:00 to 20:00 London time) now holds each bar two hours later: from 14:00 to 22:00 London time.
+
+| Feed | Result |
+| --- | --- |
+| A day late (before) | `rejected`, net Sharpe ratio -18.46, net total -99.4%, before costs +3.8% (net total plus costs), DSR 0.00 |
+| At the close (now) | `rejected`, net Sharpe ratio -21.66, net total -99.9%, before costs +2.8% (net total plus costs), DSR 0.00 |
+
+Both runs used the same store and the same day's data, 2024-02-15 to 2026-12-02. Before costs is the net total plus the costs, as shares of capital.

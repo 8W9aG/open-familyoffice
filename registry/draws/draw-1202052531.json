@@ -1,0 +1,37 @@
+{
+  "id": "draw-1202052531",
+  "drawn_at": "2026-12-02T05:25:31.559545+00:00",
+  "seed": 559545,
+  "kind": "strategies",
+  "mode": "explore",
+  "market": "futures",
+  "horizon": "hourly",
+  "unit": null,
+  "notes": [],
+  "redraws": [
+    "market futures options: no registered dataset prices it",
+    "market sports betting: no registered dataset prices it",
+    "market options: no registered dataset prices it",
+    "market prediction markets: no registered dataset prices it"
+  ],
+  "suggestions": {
+    "tickers": [
+      "6E",
+      "ZB",
+      "NQ",
+      "ZN",
+      "ZW"
+    ],
+    "datasets": [
+      "yahoo-finance"
+    ],
+    "signals": [
+      "sec-insiders",
+      "sec-text",
+      "index-history",
+      "coinbase-exchange",
+      "polymarket"
+    ]
+  },
+  "branch": "experiment/draw-1202052531"
+}

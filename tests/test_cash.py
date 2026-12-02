@@ -5,6 +5,7 @@ from datetime import UTC, datetime, timedelta
 
 import pytest
 
+from open_familyoffice import harness_checks
 from open_familyoffice.cash import (
     RISK_FREE,
     TOLERANCE,
@@ -215,6 +216,9 @@ def test_a_strategy_in_cash_earns_the_bill_rate_and_its_excess_sharpe_is_reporte
                        _half([]), AT, Settings(FREE))  # fmt: skip
     flag = next(c for c in e.checks if c.name == "risk-free rate")
     assert flag.passed and "sharpe, excess" in e.metrics
+    assert {"mean return", "growth rate"} <= set(e.metrics)  # each evaluation's (#451)
+    returns = [r[1] for r in e.series]
+    assert e.metrics["growth rate"] == harness_checks.averages(returns)["growth rate"]
     assert e.metrics["sharpe"].value > e.metrics["sharpe, excess"].value
     assert not next(c for c in without.checks if c.name == "risk-free rate").passed
     assert all(RISK_FREE not in s for s in seen)  # the strategy didn't name the rate
@@ -246,3 +250,15 @@ def test_a_ticker_that_reads_the_bill_rate_still_sees_it():
                              _half(seen))  # fmt: skip
     policy(AT, {})
     assert seen == [{Source("prices", "AAA"), RISK_FREE}]
+
+
+def test_the_bad_tick_threshold_reaches_the_quality_checks():
+    registry, strategy = _registry(["AAA"])
+    records = {Source("prices", "AAA"): _walk(300, 1)}
+
+    def flagged(sigmas):
+        e = evaluate(registry, records, strategy, _half([]), AT,
+                     Settings(FREE, bad_tick_sigmas=sigmas))  # fmt: skip
+        return [c for c in e.checks if c.name == "bad tick"]
+
+    assert flagged(0.1) and not flagged(1e9)  # each move is over 0.1σ, none over 10⁹σ

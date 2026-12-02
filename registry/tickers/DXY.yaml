@@ -1,0 +1,9 @@
+name: ICE US Dollar Index (DXY)
+market: fx
+venue: ICE Data Indices, as Yahoo Finance quotes it
+regulated: false
+currency: USD
+tradable: false
+sources:
+  - dataset: yahoo-finance
+    symbol: "DX-Y.NYB"

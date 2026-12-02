@@ -21,6 +21,40 @@ if TYPE_CHECKING:  # the harness imports this module, so its types come in only 
 LIMIT_WARNING = f"{WARNING} (#439)"
 
 
+def tradable(
+    closes: Mapping[str, Mapping[datetime, float]],
+    start: datetime,
+    end: datetime,
+    target: Mapping[str, float],
+    *,
+    check: bool,
+) -> dict[str, float]:
+    """Validate a policy's targets and keep only tickers priced at both ends (#1191).
+
+    Args:
+        closes: Each market ticker's closes by time.
+        start: Period start time, when the policy acted.
+        end: Period end time.
+        target: Target weights keyed by ticker.
+        check: When True, reject non-finite weights and tickers with no closes in the market.
+
+    Returns:
+        Targets whose tickers have closes at both ``start`` and ``end``.
+
+    Raises:
+        ValueError: ``check`` is True and a ticker has no closes or a weight is non-finite.
+    """
+    if check:
+        for ticker, weight in target.items():
+            if not closes.get(ticker):
+                raise ValueError(f"{start.isoformat()}: {ticker!r} has no closes in the market")
+            if isinstance(weight, bool) or not math.isfinite(weight):
+                raise ValueError(
+                    f"{start.isoformat()}: weight for {ticker!r} is not finite: {weight!r}"
+                )
+    return {k: w for k, w in target.items() if {start, end} <= closes[k].keys()}
+
+
 def capped(m: Market, ticker: str, at: datetime, quantity: float) -> tuple[float, float | None]:
     """A fill's quantity, at most :data:`stress.PARTICIPATION` of its bar's volume (#383).
 
@@ -147,3 +181,22 @@ def limit_check(unfilled: int, touched: int) -> Check:
         f"{LIMIT_WARNING}: {unfilled} maker orders didn't fill "
         f"({touched} touched the limit without trading through)",
     )
+
+
+def partial(held: float, moved: float, aim: float) -> float:
+    """A ticker's weight after a capped fill: what it held plus what moved, never past its aim.
+
+    Selling out sizes the sale by the units held, whose value can exceed the drifted weight.
+    So a capped sale could cross zero, and mark a long-only run short (#1223). The weight
+    stays between ``held`` and ``aim``. A deliberate flip from long to short, whose aim is
+    past zero, still crosses.
+
+    Args:
+        held: The weight before the fill.
+        moved: The weight the capped fill moved, with its sign.
+        aim: The weight the policy wanted.
+
+    Returns:
+        ``held + moved``, kept between ``held`` and ``aim``.
+    """
+    return min(max(held + moved, min(held, aim)), max(held, aim))

@@ -43,9 +43,9 @@ from open_familyoffice.benchmarks import (
     CASH,
     Policy,
     buy_and_hold,
-    competitor_report,
     named_runs,
     one_over_n,
+    side_reports,
 )
 from open_familyoffice.benchmarks import _period as _period
 from open_familyoffice.benchmarks import inverse_volatility as inverse_volatility
@@ -53,7 +53,8 @@ from open_familyoffice.costs import CostModel
 from open_familyoffice.dividend_tax import Dividend, net_dividends
 from open_familyoffice.evaluation import Evaluation
 from open_familyoffice.feed import Feed, Lazy, incremental, incremental_scheduled
-from open_familyoffice.fetchers import BACKFILL
+from open_familyoffice.fetchers import backfill
+from open_familyoffice.fragility import for_strategy as _fragility
 from open_familyoffice.harness_checks import _excess as _excess
 from open_familyoffice.harness_checks import with_checks as _report
 from open_familyoffice.matching import Trade, reinvested
@@ -61,12 +62,13 @@ from open_familyoffice.oracle import Oracle
 from open_familyoffice.pointintime import Feature
 from open_familyoffice.quotes import Spread, quoted
 from open_familyoffice.runs import Run as Run
-from open_familyoffice.schedule import due
+from open_familyoffice.schedule import bar_horizon, due
 from open_familyoffice.spreads import lagged, monthly
 from open_familyoffice.strategies import (
     Data,
     EarningsCache,
     Targets,
+    _ticker_delays,
     checked,
     harness_series,
     point_targets,
@@ -197,9 +199,8 @@ def simulate(m: Market, policy: Policy, model: CostModel, capital: float,  # lon
     retry: dict[str, float] = {}  # pragma: no mutate, equivalent: the first bar always acts
     for start, end in pairwise(m.times):
         acts = horizon is None or due(last, horizon, start)  # else the weights drift
-        target, last = (policy(start, dict(weights)), start) if acts else (weights | retry, last)
-        # A ticker with no close at either end isn't listed yet or has stopped: it goes to cash.
-        target = {k: w for k, w in target.items() if {start, end} <= m.closes[k].keys()}
+        raw, last = (policy(start, dict(weights)), start) if acts else (weights | retry, last)
+        target = fills.tradable(m.closes, start, end, raw, check=acts)
         cost, retried, retry = 0.0, ({} if acts else retry), {}  # trade, and charge each fill
         for ticker in sorted(set(weights) | set(target)):
             change = target.get(ticker, 0.0) - weights.get(ticker, 0.0)
@@ -223,9 +224,10 @@ def simulate(m: Market, policy: Policy, model: CostModel, capital: float,  # lon
                 unvolumed += share is None
                 worst = max(worst, share or 0.0)
                 if quantity < wanted:  # the rest trades at the next bar, as a desk works it
-                    capped, retry[ticker] = capped + 1, target.get(ticker, 0.0)
+                    aim = target.get(ticker, 0.0)
+                    capped, retry[ticker] = capped + 1, aim
                     moved = math.copysign(quantity * price / capital, change)
-                    target[ticker] = weights.get(ticker, 0.0) + moved
+                    target[ticker] = fills.partial(weights.get(ticker, 0.0), moved, aim)
             units[ticker] = owned + math.copysign(quantity, change)
             fill = futures.fill(model, price, quantity, spread, m.multipliers.get(ticker, 1.0),
                                 maker=maker)  # fmt: skip
@@ -329,7 +331,7 @@ def strategy_policy(registry: Registry, strategy: Strategy, records: Records,
     shown = {src: estimated(lines, src.dataset) for src, lines in wanted.items()}
     # The same bars as basis, kept up to date as the run moves on, not rebuilt (#839).
     read, ev = (incremental(), incremental_scheduled()) if feed is basis else (feed, events)
-    first = releases(BACKFILL)  # each series' first visibility, worked out once (#1074)
+    first = releases(delays := backfill(bar_horizon(strategy.horizon)))  # once, #1074, #1229
     earnings_cache: EarningsCache = {}
 
     def policy(now: datetime, _drifted: dict[str, float]) -> dict[str, float]:
@@ -342,7 +344,7 @@ def strategy_policy(registry: Registry, strategy: Strategy, records: Records,
         Returns:
             The targets.
         """
-        lazy = Lazy(shown, now, read, BACKFILL, events=ev)
+        lazy = Lazy(shown, now, read, delays, events=ev)
         data = Data(registry, lazy, lambda src: first(wanted[src], src.dataset), earnings_cache)
         return checked(strategy, targets(data, now))
 
@@ -413,8 +415,7 @@ def evaluate(  # long-function: one run, then its benchmarks, its oracle and its
     """
     tickers = list(strategy.tickers)
     firsts = {t: registry.tickers[t].sources[0] for t in tickers}
-    delays = {t: BACKFILL.get(src.dataset) for t, src in firsts.items()}
-    m = market({t: records[src] for t, src in firsts.items()}, at, delays,
+    m = market({t: records[s] for t, s in firsts.items()}, at, _ticker_delays(registry, [strategy]),
                {t: registry.tickers[t].spread for t in tickers})  # fmt: skip
     money = {t: registry.tickers[t].currency for t in tickers}
     pays = {t: s for t in tickers for s in registry.tickers[t].sources
@@ -437,17 +438,17 @@ def evaluate(  # long-function: one run, then its benchmarks, its oracle and its
     excess = min(_excess(run, b, settings) for b in runs)
     # With no family there is one trial, whose DSR is its PSR, which takes no variance.
     others, variance = family if family else ([], 0.0)  # pragma: no mutate, equivalent
-    rows = [*others, list(run.returns)]
-    case = Case("strategies", strategy.id, at.isoformat(), run.times[0], run.times[-1], rows,
-                len(rows) - 1, variance, held.returns, excess, not oracle.saw_future,
-                seed=settings.seed, lags=min(5, len(run.returns) - 1),
+    case = Case("strategies", strategy.id, at.isoformat(), run.times[0], run.times[-1],
+                [*others, list(run.returns)], len(others), variance, held.returns, excess,
+                not oracle.saw_future, seed=settings.seed, lags=min(5, len(run.returns) - 1),
                 block=min(5, len(run.returns)), exposure=mean_gross(run.held),
                 cash_benchmark=strategy.benchmark == CASH)  # fmt: skip
     series = tuple((run.times[i], run.returns[i], held.returns[i]) for i in range(len(run.times)))
-    cm, cc = competitor_report(registry, records, strategy, run, held, m, at, settings)
-    extra = report(run, m, records, at, settings) | betas.report(run, held, m.times, records, at)
+    cm, cc = side_reports(registry, records, strategy, run, runs, m, at, settings)  # #961, #1184
+    extra = (report(run, m, records, at, settings) | betas.report(run, held, m.times, records, at)
+             | cm | _fragility(run, m, records, registry, strategy, targets, settings))  # fmt: skip
     e = _report(replace(judge(case), series=series), run, registry, tickers, settings,
-                extra | cm, strategy.leverage)  # fmt: skip
+                extra, strategy.leverage)  # fmt: skip
     extra_c = (cc + quality.checks(registry, records, firsts, at, strategy.horizon,
                settings.bad_tick_sigmas) + pointintime.checks(settings.features, m)
                + fxcarry.check(m, run))  # fmt: skip

@@ -38,6 +38,7 @@ from open_familyoffice.backtests import (
     BENCHMARK,
     KEPT,
     NET,
+    ONE_OVER_N,
     SERIES,
     compact,
     context_fingerprint,
@@ -46,7 +47,7 @@ from open_familyoffice.backtests import (
     recorded_family,
     rows,
 )
-from open_familyoffice.labels import label, summary, text
+from open_familyoffice.labels import SUMMARY, label, summary, text
 
 ROOT = Path(__file__).parents[1]
 # A year, in days, for the span of a backtest.
@@ -150,13 +151,46 @@ def missing_tickers(registry: Any, unit: Any, data: Mapping[Any, Sequence[Any]])
     return [t for t in tickers if not data.get(registry.tickers[t].sources[0])]
 
 
-def table(series: Sequence[Sequence[str | float]]) -> str:
-    """The strategy against its benchmark, as a Markdown table.
+# Each 1/N metric of an evaluation (``one_over_n.report``), by its name in a summary.
+SPLIT = {"1/N: a year": "a year", "1/N: Sharpe": "sharpe", "1/N: drawdown": "max drawdown"}
+
+
+def split(result: Mapping[str, Any]) -> dict[str, float]:
+    """The 1/N run's numbers in an evaluation, by their names in a summary (#1184).
+
+    Args:
+        result: The harness's evaluation, as ``Evaluation.to_dict`` gives it.
+
+    Returns:
+        "a year", "sharpe" and "max drawdown", where the evaluation has them. Empty with no
+        1/N run.
+    """
+    metrics = result.get("metrics", {})
+    return {name: metrics[key]["value"] for key, name in SPLIT.items() if key in metrics}
+
+
+def short(result: Mapping[str, Any]) -> str | None:
+    """Why buy and hold holds fewer tickers than the universe, or None when it holds them all.
+
+    Args:
+        result: The harness's evaluation, as ``Evaluation.to_dict`` gives it.
+
+    Returns:
+        The "benchmark tickers" check's reason when it failed.
+    """
+    found = [c for c in result.get("checks", []) if c["name"] == "benchmark tickers"]
+    return found[0]["reason"] if found and not found[0]["passed"] else None
+
+
+def table(series: Sequence[Sequence[str | float]], result: Mapping[str, Any] | None = None) -> str:
+    """The strategy against its benchmarks, as a Markdown table.
 
     Args:
         series: The evaluation's series: each period's time, the strategy's return and the
             benchmark's return. The harness's benchmark there is buy and hold of the
             strategy's tickers, in equal shares.
+        result: The whole evaluation, for the 1/N column and the note on buy and hold's
+            tickers (#1184), or None for neither.
 
     Returns:
         The table, with one row for each summary metric (``labels.SUMMARY``).
@@ -166,10 +200,16 @@ def table(series: Sequence[Sequence[str | float]]) -> str:
     years = (end - start).days / YEAR
     mine = summary([float(r[1]) for r in series], years)
     theirs = summary([float(r[2]) for r in series], years)
+    found = split(result or {})
+    extra = (" 1/N |", " --- |") if found else ("", "")
     lines = [f"{start.date()} to {end.date()}, {len(series)} periods", "",
-             "| Metric | Strategy, net | Buy and hold |", "| --- | --- | --- |"]  # fmt: skip
-    lines += [f"| {label} | {a} | {b} |" for label, a, b in rows(mine, theirs)]
-    return "\n".join(lines)
+             f"| Metric | Strategy, net | Buy and hold |{extra[0]}",
+             f"| --- | --- | --- |{extra[1]}"]  # fmt: skip
+    for (shown, a, b), (name, (_, form)) in zip(rows(mine, theirs), SUMMARY.items(), strict=True):
+        third = f" {form.format(found[name]) if name in found else '—'} |" if found else ""
+        lines.append(f"| {shown} | {a} | {b} |{third}")
+    note = short(result or {})
+    return "\n".join(lines + (["", f"Buy and hold: {note}."] if note else []))
 
 
 def record(
@@ -205,6 +245,7 @@ def record(
         "checks": result["checks"],
         NET: summary([float(r[1]) for r in series], years),
         BENCHMARK: summary([float(r[2]) for r in series], years),
+        **({ONE_OVER_N: found} if (found := split(result)) else {}),
         "metrics": {k: result["metrics"][k]["value"] for k in KEPT if k in result["metrics"]},
         SERIES: compact(series),  # the page's charts are drawn from it (#878)
     }
@@ -283,7 +324,7 @@ def main() -> None:  # pragma: no cover (it pulls from the network and runs the 
         print(f"  {'pass' if check.passed else 'fail'}  {check.name}: {check.reason}")
     print()
     done = result.to_dict()
-    print(table(done["series"]))
+    print(table(done["series"], done))
     from open_familyoffice import units
 
     kept = record(unit, done, datetime.now(UTC), units.load())

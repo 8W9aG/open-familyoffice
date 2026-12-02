@@ -60,3 +60,16 @@ The book was in the market 4.3% of the time, one hour a day. Costs came to 77.2%
 ## Literature issues opened
 
 - Issue #1210: Shen, Urquhart & Wang (2022), *The Financial Review*.
+
+## Rerun on closed hourly bars (2026-12-02, #1229)
+
+The harness had shown each hourly Yahoo bar a day after its start, so this rule read yesterday's bars and skipped the days after weekends and holidays. Now a bar is visible at its close. The harness decides at a bar's start and fills at that bar's close (#1001), so a gate on `clock` = c now holds the bar that starts two hours after c, not one hour after (#1235).
+
+The signal is now the same day's. With the gate at 22:00 UTC the rule fills at 00:00 UTC and holds 00:00 to 01:00 UTC, not 23:00 to 00:00.
+
+| Feed | Result |
+| --- | --- |
+| A day late (before) | `rejected`, net Sharpe ratio -7.17, net total -70.6%, before costs +6.5% (net total plus costs), DSR 0.00 |
+| At the close (now) | `rejected`, net Sharpe ratio -7.01, net total -74.5%, before costs -0.4% (net total plus costs), DSR 0.00 |
+
+Both runs used the same store and the same day's data, 2024-12-03 to 2026-12-02. Before costs is the net total plus the costs, as shares of capital.

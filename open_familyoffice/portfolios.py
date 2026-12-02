@@ -19,14 +19,13 @@ from collections.abc import Mapping, Sequence
 from dataclasses import replace
 from datetime import datetime
 
-from open_familyoffice import betas, cash, fxcarry, portfolio_weights
+from open_familyoffice import betas, cash, fragility, fxcarry, portfolio_weights
 from open_familyoffice import capital as use
 from open_familyoffice.actions import CLOSE, basis
 from open_familyoffice.benchmarks import Policy
 from open_familyoffice.dividend_tax import net_dividends
 from open_familyoffice.evaluation import Estimate, Evaluation
 from open_familyoffice.feed import Feed, incremental, incremental_scheduled
-from open_familyoffice.fetchers import BACKFILL
 from open_familyoffice.harness import (
     Records,
     Run,
@@ -41,7 +40,7 @@ from open_familyoffice.harness_checks import with_checks as _report
 from open_familyoffice.oracle import Oracle
 from open_familyoffice.schedule import finest
 from open_familyoffice.store import Bar
-from open_familyoffice.strategies import Targets
+from open_familyoffice.strategies import Targets, _ticker_delays
 from open_familyoffice.stress import report
 from open_familyoffice.units import Holding, Portfolio, Registry
 from open_familyoffice.verdict import Case, judge, mean_gross
@@ -139,6 +138,7 @@ def combined(registry: Registry, portfolio: Portfolio, records: Records,
              for h in portfolio.holdings}  # fmt: skip
     held = {t for h in portfolio.holdings for t in registry.strategies[h.strategy].tickers}
     sources = {t: registry.tickers[t].sources[0] for t in sorted(held)}
+    delays = _ticker_delays(registry, [registry.strategies[h.strategy] for h in portfolio.holdings])
 
     def policy(now: datetime, drifted: dict[str, float]) -> dict[str, float]:
         """The portfolio's net targets at ``now``.
@@ -156,7 +156,7 @@ def combined(registry: Registry, portfolio: Portfolio, records: Records,
         if portfolio.window is not None:
             need = portfolio.window + 1
             closes = {
-                t: _tail_closes(read(records.get(src, ()), now, BACKFILL.get(src.dataset)), need)
+                t: _tail_closes(read(records.get(src, ()), now, delays[t]), need)
                 for t, src in sources.items()
             }
         out: dict[str, float] = {}
@@ -216,8 +216,7 @@ def evaluate_portfolio(registry: Registry, records: Records, portfolio: Portfoli
     held = [registry.strategies[h.strategy] for h in portfolio.holdings]
     tickers = sorted({t for s in held for t in s.tickers})
     firsts = {t: registry.tickers[t].sources[0] for t in tickers}
-    delays = {t: BACKFILL.get(src.dataset) for t, src in firsts.items()}
-    m = market({t: records[src] for t, src in firsts.items()}, at, delays,
+    m = market({t: records[src] for t, src in firsts.items()}, at, _ticker_delays(registry, held),
                {t: registry.tickers[t].spread for t in tickers})  # fmt: skip
     money = {t: registry.tickers[t].currency for t in tickers}
     m = replace(
@@ -243,9 +242,10 @@ def evaluate_portfolio(registry: Registry, records: Records, portfolio: Portfoli
     alone = {s.id: simulate(m, strategy_policy(registry, s, records, targets_of[s.id], feed),
                             model, capital, s.horizon) for s in held}  # fmt: skip
     weights = {h.strategy: weight(portfolio, h) for h in portfolio.holdings}
+    frag = fragility.for_portfolio(run, m, records, registry, portfolio, targets_of, settings)
     extra = {**report(run, m, records, at, settings), **contributions(alone, weights, run),
              **betas.report(run, benchmarks[0], m.times, records, at),
-             **use.report(alone, weights, seed=settings.seed)}  # fmt: skip
+             **use.report(alone, weights, seed=settings.seed), **frag}  # fmt: skip
     base = benchmarks[0].returns
     series = tuple((run.times[i], run.returns[i], base[i]) for i in range(len(run.times)))
     e = _report(replace(judge(case), series=series), run, registry, tickers, settings, extra)

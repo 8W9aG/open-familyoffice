@@ -2,9 +2,9 @@
   "strategy": "crypto-momentum",
   "fingerprint": "1a52493913ce6e6cdec269f2c7de7ef2e37db2cec4b480156d15b2816044fea7",
   "context": "252198cf3bc2351b5c3d3e3738cf98b5e80964f61abd50da08ccf8ae5abd1d41",
-  "run": "2026-12-02T05:09:00.083842+00:00",
+  "run": "2026-12-01T22:06:02.096294+00:00",
   "start": "2014-09-18T00:00:00+00:00",
-  "end": "2026-12-02T00:00:00+00:00",
+  "end": "2026-12-01T00:00:00+00:00",
   "periods": 4458,
   "verdict": "candidate",
   "checks": [
@@ -16,7 +16,7 @@
     {
       "name": "deflated Sharpe ratio",
       "passed": true,
-      "reason": "DSR 0.961 against the level 0.95, over 2 trial(s)"
+      "reason": "DSR 0.974 against the level 0.95, over 1 trial(s)"
     },
     {
       "name": "StepM",
@@ -26,7 +26,7 @@
     {
       "name": "excess after costs and tax",
       "passed": false,
-      "reason": "its mean excess over the benchmark is -0.000918 a period"
+      "reason": "its mean excess over the benchmark is -0.001505 a period"
     },
     {
       "name": "position",
@@ -61,7 +61,7 @@
     {
       "name": "competitor",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#961): its mean excess over BTC-USD is -0.000918 a period"
+      "reason": "a warning that doesn't change the verdict (#961): its mean excess over BTC-USD is -0.001505 a period"
     },
     {
       "name": "data quality",
@@ -410,29 +410,27 @@
     }
   ],
   "strategy, net": {
-    "total": 5.66998247564229,
-    "a year": 0.16821198202607612,
-    "volatility": 0.5484566589769473,
-    "sharpe": 0.5583579809827165,
+    "total": 5.6692119002003185,
+    "a year": 0.16824167260321654,
+    "volatility": 0.5485181945670365,
+    "sharpe": 0.5584033398631248,
     "max drawdown": -0.8633374494337599
   },
   "buy and hold": {
-    "total": 129.46105347994973,
-    "a year": 0.4904733813178672,
-    "volatility": 0.6582548876413917,
-    "sharpe": 0.9381599060585982,
+    "total": 130.7290884737866,
+    "a year": 0.49178888604894455,
+    "volatility": 0.6583352154191361,
+    "sharpe": 0.9394684316177079,
     "max drawdown": -0.8339900882218971
   },
   "metrics": {
     "costs": 17.03309123717253,
     "turnover": 0.08685536275084518,
     "mean gross exposure": 0.5998205473306415,
-    "time in market": 0.5998205473306415,
-    "capital efficiency": 0.4755738589099917,
-    "dsr": 0.9607428685596457,
-    "sharpe": 0.029212511801278495,
-    "sharpe, excess": 0.027210236093177822,
-    "excess over competitor": -0.0009183472502229096
+    "dsr": 0.9744507821966445,
+    "sharpe": 0.029211608050268595,
+    "sharpe, excess": 0.027210236093177825,
+    "excess over competitor": -0.0015051255764596421
   },
   "series": [
     ["2014-09-18T00:00:00+00:00", 6e-07, -0.0719357],
@@ -4892,6 +4890,6 @@
     ["2026-11-28T00:00:00+00:00", 0.0001161, -0.0091028],
     ["2026-11-29T00:00:00+00:00", 0.0001156, 0.010756],
     ["2026-11-30T00:00:00+00:00", 0.0001156, -0.0070685],
-    ["2026-12-02T00:00:00+00:00", 0.0002311, 0.0021713]
+    ["2026-12-01T00:00:00+00:00", 0.0001156, 0.011912]
   ]
 }

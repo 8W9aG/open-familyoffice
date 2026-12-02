@@ -1,0 +1,38 @@
+{
+  "id": "draw-1202054007",
+  "drawn_at": "2026-12-02T05:40:07.880725+00:00",
+  "seed": 880725,
+  "kind": "strategies",
+  "mode": "explore",
+  "market": "equities",
+  "horizon": "monthly",
+  "unit": null,
+  "notes": [],
+  "redraws": [
+    "market sports betting: no registered dataset prices it"
+  ],
+  "suggestions": {
+    "tickers": [
+      "SPYD",
+      "VNQ",
+      "SMH",
+      "SPINCO-1727263",
+      "SPINCO-1632127"
+    ],
+    "datasets": [
+      "sec-insiders",
+      "spinco-prices",
+      "alpha-vantage",
+      "index-history",
+      "yahoo-finance"
+    ],
+    "signals": [
+      "french-library",
+      "sec-xbrl",
+      "sec-13f",
+      "optionsdx",
+      "orats"
+    ]
+  },
+  "branch": "experiment/draw-1202054007"
+}
