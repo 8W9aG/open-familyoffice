@@ -1,0 +1,5 @@
+credit: Gençay, 2026
+section: 'Evaluation: Sharpe inference and overfitting'
+status: planned
+title: 'Can a Search Hold Its Own Bar? In-Loop Deflation'
+why: 'Shows naive in-loop DSR admits variance dilution via near-duplicate trials, proves floor and high-water-mark defences, and keeps effective trial counts as after-the-fact diagnostics. Bears on #877, #1208, and verdict.py.'
