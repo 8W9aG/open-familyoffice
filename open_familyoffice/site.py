@@ -19,7 +19,7 @@ from labinacan.site import build
 from labinacan.site.maths import enable_maths
 from markdown_it import MarkdownIt
 
-from open_familyoffice import autoeval, literature, site_graph, tearsheet_view
+from open_familyoffice import autoeval, emotions, literature, site_graph, tearsheet_view
 from open_familyoffice import backtests as recorded
 from open_familyoffice.climb import Climb, Climbs
 from open_familyoffice.costs import VENUES
@@ -95,6 +95,7 @@ def units_section(
                        climb=_climb(kind, unit.id, store),
                        writeup=_writeup(root, kind, unit.id),
                        links=links.get(unit.id),  # only a ticker's page reads it
+                       news=emotions.news(kind, unit, store),  # an equity's emotions (#965)
                        **context)  # fmt: skip
 
     return section
