@@ -105,7 +105,13 @@ class Evaluation:
             "start": self.start,
             "end": self.end,
             "trials": self.trials,
-            "metrics": {k: {"value": m.value, "se": m.se} for k, m in self.metrics.items()},
+            "metrics": {
+                k: {
+                    "value": INF if k in UNBOUNDED and m.value == math.inf else m.value,
+                    "se": m.se,
+                }
+                for k, m in self.metrics.items()
+            },
             "checks": [
                 {"name": c.name, "passed": c.passed, "reason": c.reason} for c in self.checks
             ],  # fmt: skip
@@ -200,6 +206,7 @@ FIELDS = frozenset(("kind", "unit", "at", "start", "end", "trials", "metrics", "
 OPTIONAL = frozenset(("series", "fingerprint"))  # fields that older records lack
 # Liquidity metrics that can be positive infinity when a held ticker has zero average volume.
 UNBOUNDED = frozenset(("max share of daily volume", "days to exit"))
+INF = "inf"  # RFC 8259 JSON text for positive infinity on an UNBOUNDED metric
 
 
 def _mapping(data: Any, what: str, fields: frozenset[str]) -> dict[str, Any]:
@@ -284,7 +291,7 @@ def _estimate(data: Any, name: str) -> Estimate:
     if se is not None and se < 0:
         raise EvaluationError(f"the error of {name} is negative: {se}")
     value = e["value"]
-    if name in UNBOUNDED and value == math.inf:
+    if name in UNBOUNDED and value in (math.inf, INF):
         return Estimate(math.inf, se)
     return Estimate(_number(value, f"the value of {name}"), se)
 
