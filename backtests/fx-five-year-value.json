@@ -2,7 +2,7 @@
   "strategy": "fx-five-year-value",
   "fingerprint": "12e3462b95f399c6c6d71375bde00ee9d53847d6a5b8e1db926b1fdefa50dac7",
   "context": "35846f6b9d11812260bcbde170f752cda41dbbba691e9cad92f274ce6074e8e8",
-  "run": "2026-12-02T08:34:12.147250+00:00",
+  "run": "2026-12-02T13:00:41.900263+00:00",
   "start": "1996-11-01T00:00:00+00:00",
   "end": "2026-12-02T00:00:00+00:00",
   "periods": 7803,
@@ -16,7 +16,7 @@
     {
       "name": "deflated Sharpe ratio",
       "passed": false,
-      "reason": "DSR 0.628 against the level 0.95, over 3 trial(s)"
+      "reason": "DSR 0.522 against the level 0.95, over 4 trial(s)"
     },
     {
       "name": "StepM",
@@ -57,6 +57,11 @@
       "name": "borrow fee",
       "passed": false,
       "reason": "a warning that doesn't change the verdict (#554): shorts pay a default fee of 0.20% a year, not each stock's own rate"
+    },
+    {
+      "name": "crisis windows",
+      "passed": true,
+      "reason": "a warning that doesn't change the verdict (#557): it covers LTCM and Russia, the financial crisis, the Covid crash"
     },
     {
       "name": "trading speed",
@@ -485,22 +490,22 @@
     }
   ],
   "strategy, net": {
-    "total": 0.22353029960674076,
-    "a year": 0.006728548530340106,
-    "volatility": 0.0913411417281088,
-    "sharpe": 0.11904454134624849,
+    "total": 0.22256585038773924,
+    "a year": 0.006702160065473528,
+    "volatility": 0.09134196528464267,
+    "sharpe": 0.11875731152591767,
     "max drawdown": -0.39586672789666244
   },
   "buy and hold": {
-    "total": 2.08043830388531,
-    "a year": 0.03810641521678604,
-    "volatility": 0.07506783130393753,
-    "sharpe": 0.535839374154476,
+    "total": 2.082216146235493,
+    "a year": 0.03812632529892279,
+    "volatility": 0.07506872553265177,
+    "sharpe": 0.536089408272654,
     "max drawdown": -0.23542623390210682
   },
   "1/N": {
-    "a year": 0.029708407495880662,
-    "sharpe": 0.3669399709029477,
+    "a year": 0.02973565253563759,
+    "sharpe": 0.36722796622546056,
     "max drawdown": -0.26665221038306075
   },
   "metrics": {
@@ -508,11 +513,11 @@
     "turnover": 0.004371046349092386,
     "mean gross exposure": 0.8353149146139295,
     "time in market": 0.8372420863770345,
-    "capital efficiency": -0.014406859789832182,
-    "dsr": 0.6277705889459076,
-    "sharpe": 0.007391201891714976,
-    "sharpe, excess": -0.008181281661222211,
-    "excess over competitor": -4.6396624415202975e-05
+    "capital efficiency": -0.014438151097948717,
+    "dsr": 0.5220821455322835,
+    "sharpe": 0.00737336845250493,
+    "sharpe, excess": -0.008198976530284407,
+    "excess over competitor": -4.649739662311801e-05
   },
   "series": [
     ["1996-11-01T00:00:00+00:00", 0.0002806, -0.0057185],
@@ -8317,6 +8322,6 @@
     ["2026-11-27T00:00:00+00:00", -0.0001853, 0.0003356],
     ["2026-11-30T00:00:00+00:00", 0.0011604, 0.0012407],
     ["2026-12-01T00:00:00+00:00", 0.0021572, 0.000289],
-    ["2026-12-02T00:00:00+00:00", -0.0024429, 0.003353]
+    ["2026-12-02T00:00:00+00:00", -0.0032293, 0.003932]
   ]
 }

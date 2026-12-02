@@ -51,3 +51,67 @@ Those who pay the premium are momentum chasers, pro-cyclical capital flows, and 
 Expected: substantially more active outer-band pair-quarters across the seven G10 currencies than `eurusd-real-value-band`'s 21 `EURUSD` quarters; higher net Sharpe ratio and higher net annualized return than `eurusd-real-value-band` (+0.28 Sharpe, +1.4%/yr) and positive net excess return over `cash` (`DTB3`); low trading costs well inside Carver's one-third limit (`trading speed` pass); outer-band (`|score| > 10%`) pair-quarters outperforming inner-band (`|score| <= 10%`) pair-quarters before costs; and higher DSR across all 4 family trials toward the 0.95 threshold.
 
 Refuted if mean excess return over `cash` after costs is at or below zero, if DSR over all 4 family trials stays below 0.95, if StepM fails to reject zero alpha, if outer-band (`|score| > 10%`) G10 pair-quarters fail to earn positive spot-plus-carry returns or underperform inner-band quarters before costs, or if persistent carry drag (especially shorting `USDJPY` against Japan's zero-rate regime) still swamps spot PPP reversion across the seven-pair basket.
+
+## The result
+
+The test: `scripts/backtest.py fx-g10-value-band`, on Yahoo Finance daily G10 FX closes (`EURUSD`, `USDJPY`, `GBPUSD`, `AUDUSD`, `NZDUSD`, `USDCAD`, `USDCHF`, #933) evaluated at the `quarterly` horizon from 1996-11-01 to 2026-12-02 (7,819 daily periods, 30.1 years), with `family: fx-five-year-value` (trial 4 in the family, #1217). Idle cash earns FRED's three-month bill rate (`DTB3`), which is also the `cash` benchmark; held FX pairs earn FRED OECD three-month base-minus-quote carry (#1081). Fills pay 1–3 bp quoted spreads plus the harness's stock-venue per-share fee (#1189) and default 0.20%/yr short-borrow fee (#554). All three sibling backtests (`fx-five-year-value`, `eurusd-real-value`, and `eurusd-real-value-band`) were refreshed so all four family members count 4 trials.
+
+**Verdict label: rejected.** Look-ahead oracle, **position** (49.43% mean gross exposure, 62.14% time in market), **risk-free rate** (`DTB3`), and **crisis windows** (covers LTCM/Russia, 2008 financial crisis, and 2020 Covid crash, #557) passed. **Deflated Sharpe ratio** (**DSR 0.891** vs 0.95 over 4 family trials), **StepM** (does not reject zero alpha at a 10% family-wise error rate), and **excess after costs and tax** (**−0.000031** a period vs `cash`) failed, alongside warnings for **trading speed** (costs took **40%** of gross Sharpe, above Carver's one-third limit, #391), short positions outside UK tax rules (`tax`), unregulated FX venues (#231), default borrow fee (#554), Yahoo survivorship (#231), lower tail exponent 2.40 ± 0.12 (#455), competitor (`cash`, #961), missing pre-2002 yen carry in 51 of 4,012 held `USDJPY` periods (#1081), and bad ticks (#441, #439).
+
+| Metric | `fx-g10-value-band`, net (trial 4) | `eurusd-real-value-band`, net (trial 3) | `eurusd-real-value`, net (trial 2) | `fx-five-year-value`, net (trial 1) | Cash (`DTB3`, 1996–2026) |
+| --- | --- | --- | --- | --- | --- |
+| Total | +51.5% | +36.7% | +19.8% | +22.3% | +99.2% |
+| A year | +1.4% | +1.4% | +0.8% | +0.7% | +2.3% |
+| Volatility | 4.4% | 5.4% | 7.7% | 9.1% | 0.2% |
+| Sharpe ratio | +0.33 | +0.28 | +0.14 | +0.12 | +13.56 |
+| Max drawdown | −28.1% | −19.1% | −32.8% | −39.6% | −0.0% |
+| Mean gross exposure | 49.4% | 34.9% | 78.0% | 83.5% | |
+| Costs, a share of capital | 29.7% | 10.2% | 9.5% | 13.6% | |
+| Costs' share of the Sharpe ratio | 40% | 23% | 28% | 29% | |
+| DSR (over 4 family trials) | 0.891 | 0.809 | 0.586 | 0.522 | |
+
+**Expanding to seven G10 pairs delivered the highest net Sharpe (+0.33) and DSR (0.891) in the family, yet the thesis was clearly refuted on excess return, carry drag, and live post-warmup performance:**
+
+- **All cumulative net gains came from sitting in `DTB3` bills during the 1996–2007 warmup period** (when only `USDJPY` was listed from 1996 while the other six pairs listed in 2003–2006 and finished 5-year warmup in 2008–2011). Once all seven pairs were active, net returns trailed three-month bills in both 2008–2016 and 2017–2026.
+- **Costs jumped to 29.7% of capital (40% of gross Sharpe, failing `trading speed`),** driven by the harness charging stock per-share commissions on FX fills (#1189) and a 0.20%/yr equity short-borrow fee on FX shorts (#554) across seven pairs over 30 years.
+
+## Gross signal, carry, and subperiod decomposition
+
+Separating all post-warmup quarterly pair observations before trading costs shows that adverse carry is a structural G10-wide headwind for standalone five-year FX value, not just a `EURUSD` quirk:
+
+| Slice (before costs, quarterly G10 pairs) | Pair-quarters | Mean spot/q | Mean carry/q | Mean total/q | `t`-stat (total) | Win rate |
+| --- | --- | --- | --- | --- | --- | --- |
+| Outer band (`\|score\| > 10%`) | 283 | +0.19% | −0.16% (`t = −6.08`) | +0.03% | +0.11 | 49.1% |
+| Inner band (`\|score\| <= 10%`, skipped) | 236 | −0.25% | −0.03% (`t = −0.97`) | −0.28% | −0.98 | 48.3% |
+| Outer LONG (`score > +10%`) | 183 | — | — | +0.44% | +1.23 | 52.5% |
+| Outer SHORT (`score < −10%`) | 100 | — | — | −0.71% | −1.39 | 43.0% |
+
+Breaking the outer-band (`|score| > 10%`) quarters down pair by pair exposes where the carry drag and nominal-FX distortion concentrated:
+
+| Pair (start) | Outer quarters (`L` / `S`) | Spot/q | Carry/q | Total/q (`t`-stat) | Win rate | Inner total/q (`n`) |
+| --- | --- | --- | --- | --- | --- | --- |
+| `GBPUSD` (2003-12) | 39 (`38` / `1`) | +0.66% | −0.04% | +0.62% (`+0.92`) | 59% | −0.31% (`32`) |
+| `NZDUSD` (2003-12) | 38 (`25` / `13`) | +0.47% | −0.22% | +0.24% (`+0.29`) | 47% | −0.28% (`33`) |
+| `USDCHF` (2003-09) | 36 (`31` / `5`) | +0.03% | +0.17% | +0.20% (`+0.28`) | 50% | +0.21% (`36`) |
+| `AUDUSD` (2006-05) | 41 (`29` / `12`) | +0.17% | −0.24% | −0.07% (`−0.08`) | 44% | +1.61% (`21`) |
+| `USDCAD` (2003-09) | 35 (`12` / `23`) | +0.01% | −0.10% | −0.09% (`−0.12`) | 46% | −0.94% (`37`) |
+| `EURUSD` (2003-12) | 34 (`23` / `11`) | +0.13% | −0.28% | −0.15% (`−0.19`) | 56% | −0.32% (`37`) |
+| `USDJPY` (1996-10) | 60 (`25` / `35`) | −0.04% | −0.31% | −0.35% (`−0.46`) | 45% | −1.04% (`40`) |
+
+- **Adverse carry consumed 84% of G10 spot PPP reversion (`−0.16%/q`, `t = −6.08` vs `+0.19%/q` spot).** Six of the seven pairs paid negative carry on outer-band value trades — only `USDCHF` earned positive carry (+0.17%/q, buying cheap `USD` against low-rate `CHF`). Currencies that depreciate >10% over five years overwhelmingly have lower interest rates, so pure value bets systematically fight carry.
+- **The ±10% nonlinear threshold band beat the inner band (+0.03%/q vs −0.28%/q, a +0.31%/q spread)** on six of the seven pairs (`AUDUSD` was the lone exception), confirming Taylor, Peel and Sarno's (2001) nonlinear filter even though the net level stayed near zero before costs.
+- **Shorting nominal `USDJPY` was the largest drag (−0.35%/q across 60 quarters, 35 short).** Without CPI deflation (#1188), Japan's chronic low inflation and zero-rate regime made `USDJPY` look persistently overvalued on nominal 5-year spot moves while costing −0.31%/q in adverse carry.
+- **Net subperiods vs cash (`DTB3`):**
+  - **1996–2007 (11.5 yrs, mostly `DTB3` warmup):** +52.7% (+3.75%/yr, Sharpe +4.22, excess Sharpe +0.10, max DD −2.2%) vs cash +51.2% (+3.66%/yr).
+  - **2008–2016 (9.3 yrs, all 7 pairs live):** −13.8% (−1.58%/yr, Sharpe −0.25, excess Sharpe −0.30, max DD −21.7%) vs cash +2.4% (+0.25%/yr).
+  - **2017–2026 (10.2 yrs, all 7 pairs live):** +15.1% (+1.38%/yr, Sharpe +0.29, excess Sharpe −0.18, max DD −17.2%) vs cash +28.7% (+2.50%/yr).
+
+## What it did without
+
+- **Per-ticker CPI deflation (`wanted: oecd-g10-cpi`, #1188).** Using nominal 5-year spot changes misclassified low-inflation `JPY` (and `CHF`) as overvalued when real exchange-rate moves were far smaller. Recorded `oecd-g10-cpi` under `wanted` (#1039).
+- **FX-native fee and borrow accounting (#1189, #554).** Charging stock per-share commissions and an equity short-borrow fee on FX fills inflated total costs to 29.7% of capital (40% of gross Sharpe).
+- **Carry conditioning.** Across four trials in `family: fx-five-year-value`, standalone five-year FX value earns modest spot reversion (+0.19%/q) that is almost entirely offset by adverse carry (−0.16%/q, `t = −6.08`). Any future FX value test should condition on carry (or pair value with carry/momentum in a multi-factor G10 FX portfolio) once #1188 and #1189 are resolved.
+
+## Literature issues opened
+
+None new. Asness, Moskowitz & Pedersen (2013) is already reviewed in `docs/literature/value-momentum-everywhere.md`, and Taylor, Peel & Sarno (2001) is tracked in #1241.

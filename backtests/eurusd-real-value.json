@@ -3,7 +3,7 @@
   "fingerprint": "4d81a7833db026b5aa3fbf84a24865f239adcc5daaefc4fdbf0d61fb755d61d3",
   "family": "fx-five-year-value",
   "context": "36b58b944e1512c9a841faf8200911b6feabf2495bf9a31ad63cdaa17f49c20a",
-  "run": "2026-12-02T07:17:26.955939+00:00",
+  "run": "2026-12-02T13:00:36.481155+00:00",
   "start": "2003-12-02T00:00:00+00:00",
   "end": "2026-12-02T00:00:00+00:00",
   "periods": 5968,
@@ -17,7 +17,7 @@
     {
       "name": "deflated Sharpe ratio",
       "passed": false,
-      "reason": "DSR 0.588 against the level 0.95, over 3 trial(s)"
+      "reason": "DSR 0.586 against the level 0.95, over 4 trial(s)"
     },
     {
       "name": "StepM",
@@ -60,9 +60,19 @@
       "reason": "a warning that doesn't change the verdict (#554): shorts pay a default fee of 0.20% a year, not each stock's own rate"
     },
     {
+      "name": "crisis windows",
+      "passed": true,
+      "reason": "a warning that doesn't change the verdict (#557): it covers the financial crisis, the Covid crash, but not LTCM and Russia"
+    },
+    {
       "name": "trading speed",
       "passed": true,
       "reason": "a warning that doesn't change the verdict (#391): its costs take 28% of its Sharpe ratio before costs, within Carver's limit of a third"
+    },
+    {
+      "name": "tail exponent",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#455): lower tail exponent 2.87 \u00b1 0.17 is more than 2 SE below 4, so kurtosis-based errors may not hold"
     },
     {
       "name": "competitor",
@@ -211,17 +221,17 @@
     }
   ],
   "strategy, net": {
-    "total": 0.1981102505744412,
-    "a year": 0.007889224419832308,
-    "volatility": 0.07723863202098971,
-    "sharpe": 0.14034637989130583,
+    "total": 0.19774947153242306,
+    "a year": 0.0078760273014582,
+    "volatility": 0.07723832269616165,
+    "sharpe": 0.14017710012305434,
     "max drawdown": -0.3284981213065029
   },
   "buy and hold": {
-    "total": 0.24112267158978784,
-    "a year": 0.00943597648115091,
-    "volatility": 0.09676338582451008,
-    "sharpe": 0.14523651869526505,
+    "total": 0.2414172415400322,
+    "a year": 0.009446391557521583,
+    "volatility": 0.09676324623317559,
+    "sharpe": 0.14534322216198806,
     "max drawdown": -0.32877280581782553
   },
   "metrics": {
@@ -229,11 +239,11 @@
     "turnover": 0.0024138873265515098,
     "mean gross exposure": 0.7795474510451206,
     "time in market": 0.7815013404825737,
-    "capital efficiency": -0.009184529397019074,
-    "dsr": 0.5882497513859383,
-    "sharpe": 0.008712058829314908,
-    "sharpe, excess": -0.0057554407234411825,
-    "excess over competitor": -2.7593793507244275e-05
+    "capital efficiency": -0.009201357491278608,
+    "dsr": 0.5855446461017974,
+    "sharpe": 0.008701550718590842,
+    "sharpe, excess": -0.005766008479295186,
+    "excess over competitor": -2.7644351455076523e-05
   },
   "series": [
     ["2003-12-02T00:00:00+00:00", 2.53e-05, 0.0061922],
@@ -6203,6 +6213,6 @@
     ["2026-11-27T00:00:00+00:00", -4.9e-06, 0.0002099],
     ["2026-11-30T00:00:00+00:00", 0.0038539, -0.0023671],
     ["2026-12-01T00:00:00+00:00", 0.0044799, -0.0032862],
-    ["2026-12-02T00:00:00+00:00", 0.0020139, -0.0013751]
+    ["2026-12-02T00:00:00+00:00", 0.0017121, -0.0011381]
   ]
 }
