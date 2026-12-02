@@ -42,7 +42,6 @@ use(Path(__file__).resolve().parents[1] / "pyproject.toml")  # this repository's
 
 from labinacan.site.alphaxiv import ALPHAXIV_URL, cited_alphaxiv  # noqa: E402
 from labinacan.site.research import (  # noqa: E402
-    _ENTRY,
     ADDENDA,
     STATUS,
     paper_status,
@@ -59,9 +58,36 @@ META = config().paper_meta  # each paper's metadata file: CITATION.cff or paper.
 CFF = META == "CITATION.cff"  # a citation file, with the CFF fields
 
 
+def _meta_date(folder: Path) -> str:
+    """The release date recorded in ``folder / META``, or ``""`` when absent.
+
+    Args:
+        folder: A paper folder.
+
+    Returns:
+        The ``date-released`` string, or ``""``.
+    """
+    path = folder / META
+    if not path.is_file():
+        return ""
+    raw = yaml.safe_load(path.read_text(encoding="utf-8"))
+    if isinstance(raw, dict) and raw.get("date-released") is not None:
+        return str(raw["date-released"]).strip()
+    return ""
+
+
 def entries(papers: Path = PAPERS) -> list[tuple[str, str]]:
-    """Each listed paper's (date, slug), from ``papers/README.md``."""
-    return [(d, s) for d, s in _ENTRY.findall((papers / "README.md").read_text(encoding="utf-8"))]
+    """Each paper's ``(date, slug)``, from its metadata file under ``papers/`` (#1087).
+
+    Args:
+        papers: The papers folder.
+
+    Returns:
+        ``(date-released, slug)`` pairs, newest first by date then slug ascending.
+    """
+    found = [(_meta_date(readme.parent), readme.parent.name)
+             for readme in sorted(papers.glob("*/README.md"))]  # fmt: skip
+    return sorted(found, key=lambda pair: pair[0], reverse=True)
 
 
 def title(text: str) -> str:
@@ -186,8 +212,15 @@ def closed(numbers: set[int]) -> set[int]:
     return out
 
 
-def new(slug: str, work: str, papers: Path = PAPERS) -> None:
-    """Give a paper its preprint status line, under the abstract, and its metadata file."""
+def new(slug: str, work: str, papers: Path = PAPERS, date: str | None = None) -> None:
+    """Give a paper its preprint status line, under the abstract, and its metadata file.
+
+    Args:
+        slug: The paper's folder name under ``papers``.
+        work: Open issues held as work left, such as ``"#12 (x)"``.
+        papers: The papers folder.
+        date: Release date (``YYYY-MM-DD``), defaulting to existing metadata or today UTC.
+    """
     folder = papers / slug
     text = (folder / "README.md").read_text(encoding="utf-8")
     if paper_status(text) is None:
@@ -195,18 +228,24 @@ def new(slug: str, work: str, papers: Path = PAPERS) -> None:
         abstract, _, body = rest.partition("\n\n")
         line = f"**Status:** Preprint. Work left: {work}"
         (folder / "README.md").write_text(f"{head}\n\n{abstract}\n\n{line}\n\n{body}")
-    date = dict((s, d) for d, s in entries(papers))[slug]
-    write_citation(folder, citation(folder, date, PREPRINT))
+    released = date or _meta_date(folder) or datetime.now(UTC).strftime("%Y-%m-%d")
+    write_citation(folder, citation(folder, released, PREPRINT))
 
 
 def publish(slug: str, papers: Path = PAPERS, today: str | None = None) -> None:
-    """Publish a paper: its status line says so, and its metadata file holds the hash."""
+    """Publish a paper: its status line says so, and its metadata file holds the hash.
+
+    Args:
+        slug: The paper's folder name under ``papers``.
+        papers: The papers folder.
+        today: Publication date (``YYYY-MM-DD``), defaulting to today UTC.
+    """
     folder = papers / slug
     today = today or datetime.now(UTC).strftime("%Y-%m-%d")
     readme = folder / "README.md"
     line = f"**Status:** Published {today}. Changes since are in the addenda at the end."
     readme.write_text(STATUS.sub(line, readme.read_text(encoding="utf-8"), count=1))
-    date = dict((s, d) for d, s in entries(papers))[slug]
+    date = _meta_date(folder) or today
     write_citation(folder, citation(folder, date, PUBLISHED, frozen_hash(folder)))
 
 
@@ -229,6 +268,7 @@ def _parser() -> argparse.ArgumentParser:
     one = sub.add_parser("new", help="Give a paper its preprint status and metadata file.")
     one.add_argument("slug")
     one.add_argument("--work", required=True, help='The issues still open, e.g. "#12 (x)".')
+    one.add_argument("--date", default=None, help="First-published date (YYYY-MM-DD).")
     sub.add_parser("publish", help="Publish a paper with no work left.").add_argument("slug")
     return parser
 
@@ -238,7 +278,7 @@ def main() -> int:
     parser = _parser()
     args = parser.parse_args()
     if args.command == "new":
-        new(args.slug, args.work)
+        new(args.slug, args.work, date=args.date)
     elif args.command == "publish":
         publish(args.slug)
     else:  # check: offline in lint, with --closing in CI, with --online nightly (#5395)

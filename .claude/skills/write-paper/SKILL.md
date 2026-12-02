@@ -18,7 +18,7 @@ papers/<slug>/
 └── media/          figures, written by scripts/paper_figures.py
 ```
 
-List the paper in `papers/README.md`, with the date it is published before it: `- 2026-11-16: [Title](slug/README.md)`. The site's Research index shows the papers newest first by that date, and keeps the list's order for one date. A folder with an `index.html` is an interactive page, and the site copies it unchanged.
+Never edit or commit `papers/README.md` (#1087). The site build generates `papers/README.md` from each paper's `paper.yml` (`date-released` and `title`), ordered newest first by date and alphabetically by slug within one date. A folder with an `index.html` is an interactive page, and the site copies it unchanged.
 
 ## Authors
 
@@ -88,7 +88,7 @@ Cite each outside idea, method, model and dataset where the paper uses it. Do th
 4. **Check the details.** Take the title, the authors, the year, the venue and the identifier from the source's own page. Give a link in each reference.
 5. **Cite data with its version and licence.** Give the dataset, the commit that was used, and what its card says about the licence. If the card names no citation or no licence, say so.
 6. **Point to work in this repo with a link.** For notes or earlier studies that have since moved, link to a commit, so that the text stays readable. Don't describe an earlier study without saying where its numbers are.
-7. **Each cited work needs a review page.** Each reference that is a paper or a post needs a page in `docs/literature/` whose Citation gives the same arXiv ID, DOI or link. If it has none, open an issue for it in the form of #5312, with `area: literature` and `priority: high`. Then add the work to `papers/awaiting_review.txt` with that issue's number, before the paper merges. A dataset revision needs no page, but the paper that describes the dataset does. `tests/test_papers.py` fails on a cited work that has neither (`scripts/cited_works.py`, #5346).
+7. **Each cited work needs a review page.** Each reference that is a paper or a post needs a page in `docs/literature/` whose Citation gives the same arXiv ID, DOI or link. If it has none, open an issue for it in the form of #5312, with `area: literature` and `priority: high`. Then add one file for that work under `papers/awaiting_review/<id>.txt` containing `<identifier> #<issue>`, before the paper merges (#1087). A dataset revision needs no page, but the paper that describes the dataset does. `tests/test_papers.py` fails on a cited work that has neither (`scripts/cited_works.py`, #5346).
 
 Citations and references follow APA 7th edition.
 

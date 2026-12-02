@@ -13,7 +13,7 @@ BUILD_COMMAND = $(BUILD_WRAPPER) $(if $(wildcard $(STORE_COPY)/read_at.txt),env 
 
 include labinacan.mk
 
-.PHONY: project-lint sample-run store-from-volume literature-index literature-map
+.PHONY: project-lint sample-run store-from-volume literature-index literature-map papers-index
 
 # Copy the store from the Modal Volume, read-only, for the deploy's build (#300).
 store-from-volume:
@@ -22,6 +22,10 @@ store-from-volume:
 # Build docs/literature/README.md from per-review docs/literature/*.yaml files (#1086).
 literature-index:
 	uv run python -m open_familyoffice.literature
+
+# Build papers/README.md from each paper's paper.yml metadata file (#1087).
+papers-index:
+	uv run python -m open_familyoffice.paper_index
 
 # Build and verify docs/literature/map.json outside review PRs, with cache (#1086).
 literature-map:
@@ -35,6 +39,8 @@ project-lint:
 	uv run python scripts/check_registry.py
 # Every literature review has valid per-review index metadata (#1086).
 	uv run python -m open_familyoffice.literature --check
+# Every paper has valid paper.yml metadata for papers/README.md (#1087).
+	uv run python -m open_familyoffice.paper_index --check
 
 # The site that CI's accessibility check opens: here, the example project's own site.
 sample-run: build

@@ -278,7 +278,7 @@ def _strategy(path: Path, data: Any) -> Strategy:
         raise RegistryError(f"{path}: benchmark must be a ticker id or 'cash'")
     named = parameters(path, f.get("parameters", {}))
     try:
-        rule = spec.check(expr.compile_rule(f["rule"]), named) if "rule" in f else None
+        rule = spec.check(expr.compile_rule(f["rule"]), named, tickers) if "rule" in f else None
         leverage = spec.leverage(f.get("leverage", 1.0), rule, named)
     except spec.SpecError as error:
         raise RegistryError(f"{path}: {error}") from error

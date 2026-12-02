@@ -91,7 +91,6 @@ scripts/next_issue.py::unprioritised
 scripts/next_issue.py::set_priority
 scripts/next_issue.py::describe
 scripts/next_issue.py::pull_into
-scripts/papers.py::entries
 scripts/papers.py::title
 scripts/papers.py::frozen_hash
 scripts/papers.py::citation
@@ -101,8 +100,6 @@ scripts/papers.py::check
 scripts/papers.py::work_left
 scripts/papers.py::named
 scripts/papers.py::closed
-scripts/papers.py::new
-scripts/papers.py::publish
 scripts/repo_size.py::tracked
 scripts/repo_size.py::packed_bytes
 scripts/repo_size.py::budget

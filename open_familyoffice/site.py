@@ -24,6 +24,7 @@ from open_familyoffice import (
     autoeval,
     emotions,
     literature,
+    paper_index,
     site_graph,
     strategy_index,
     tearsheet_view,
@@ -445,6 +446,8 @@ def main(argv: list[str] | None = None) -> None:
     """
     if literature.LITERATURE.is_dir():
         literature.write_index()
+    if paper_index.PAPERS.is_dir():
+        paper_index.write_index()
     store = os.environ.get(STORE_ENV)
     folder = Path(store) if store else None
     build.main(argv, sections=(units_section(store=folder), graphs_section(store=folder)))
