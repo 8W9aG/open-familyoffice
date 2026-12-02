@@ -111,6 +111,58 @@
     "family": {
       "type": "string",
       "minLength": 1
+    },
+    "wanted": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "dataset",
+          "provider",
+          "access",
+          "adds",
+          "expected"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "dataset": {
+            "type": "string",
+            "pattern": "\\S"
+          },
+          "provider": {
+            "type": "string",
+            "pattern": "\\S"
+          },
+          "access": {
+            "type": "string",
+            "enum": [
+              "free",
+              "key",
+              "paid"
+            ]
+          },
+          "adds": {
+            "type": "string",
+            "pattern": "\\S"
+          },
+          "expected": {
+            "type": "string",
+            "pattern": "\\S"
+          },
+          "cost": {
+            "type": "string",
+            "pattern": "\\S"
+          },
+          "impact": {
+            "type": "string",
+            "enum": [
+              "high",
+              "medium",
+              "low"
+            ]
+          }
+        }
+      }
     }
   },
   "$defs": {

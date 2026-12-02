@@ -115,6 +115,34 @@ def _text(path: Path, name: str, value: Any) -> str:
     return value.strip()
 
 
+def schema() -> dict[str, Any]:
+    """The JSON schema of a unit's ``wanted`` list, by the rules that :func:`parse` checks.
+
+    ``expr.schema`` puts it in ``registry/strategy.schema.json``, so an editor checks the field
+    as the registry does (#1305).
+
+    Returns:
+        An array of objects. Each has ``dataset``, ``provider``, ``access``, ``adds`` and
+        ``expected``, and may have ``cost`` and ``impact``, with no other keys.
+    """
+    text = {"type": "string", "pattern": "\\S"}  # not blank once stripped, as _text checks
+    entry = {
+        "type": "object",
+        "required": ["dataset", "provider", "access", "adds", "expected"],
+        "additionalProperties": False,
+        "properties": {
+            "dataset": text,
+            "provider": text,
+            "access": {"type": "string", "enum": list(ACCESS)},
+            "adds": text,
+            "expected": text,
+            "cost": text,
+            "impact": {"type": "string", "enum": list(IMPACTS)},
+        },
+    }
+    return {"type": "array", "items": entry}
+
+
 def parse(path: Path, data: Any) -> tuple[Wanted, ...]:
     """Read and check a unit's optional ``wanted`` dataset list (#1039).
 

@@ -324,3 +324,43 @@ def test_strategy_json_schema_agrees_with_grammar_and_validates_all_strategies()
     bad["rule"]["score"] = {"unknown_op": {}}
     with pytest.raises(jsonschema.ValidationError):
         validator.validate(bad)
+
+
+GOOD_WANTED = {"dataset": "databento-cme-globex", "provider": "Databento", "access": "paid",
+               "adds": "intraday futures bars", "expected": "a test of the overnight drift",
+               "cost": "$179/month", "impact": "high"}  # fmt: skip
+
+
+def _strategy_with(wanted_list):
+    return {"name": "S", "description": "D", "horizon": "daily", "status": "prelive",
+            "tickers": ["SPY"], "wanted": wanted_list}  # fmt: skip
+
+
+def test_the_schema_accepts_a_wanted_list_as_the_registry_does():
+    from open_familyoffice import wanted
+
+    validator = jsonschema.Draft202012Validator(expr.schema())
+    assert validator.is_valid(_strategy_with([GOOD_WANTED]))
+    minimal = {k: GOOD_WANTED[k] for k in ("dataset", "provider", "access", "adds", "expected")}
+    assert validator.is_valid(_strategy_with([minimal, {**minimal, "dataset": "other"}]))
+    assert validator.is_valid(_strategy_with([]))
+    entry = expr.schema()["properties"]["wanted"]["items"]["properties"]
+    assert entry["access"]["enum"] == list(wanted.ACCESS)
+    assert entry["impact"]["enum"] == list(wanted.IMPACTS)
+
+
+@pytest.mark.parametrize(
+    "bad",
+    [
+        "databento",  # not a list
+        [{k: v for k, v in GOOD_WANTED.items() if k != "provider"}],  # a required field missing
+        [{**GOOD_WANTED, "price": 1}],  # an unknown field
+        [{**GOOD_WANTED, "access": "secret"}],  # not an access tier
+        [{**GOOD_WANTED, "impact": "huge"}],  # not an impact
+        [{**GOOD_WANTED, "adds": "   "}],  # blank, as the parser refuses
+        [{**GOOD_WANTED, "cost": 179}],  # not text
+    ],
+)
+def test_the_schema_refuses_a_bad_wanted_list(bad):
+    validator = jsonschema.Draft202012Validator(expr.schema())
+    assert not validator.is_valid(_strategy_with(bad))

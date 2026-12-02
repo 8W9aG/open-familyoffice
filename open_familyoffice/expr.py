@@ -17,7 +17,7 @@ import re
 from collections.abc import Mapping
 from typing import Any
 
-from open_familyoffice import spec
+from open_familyoffice import spec, wanted
 
 Token = tuple[str, str]
 COMPARISONS = {"<": "lt", "<=": "le", ">": "gt", ">=": "ge"}
@@ -472,6 +472,7 @@ def schema() -> dict[str, Any]:
             "benchmark": text,
             "leverage": {"type": "number", "minimum": 1, "maximum": spec.MAX_LEVERAGE},
             "family": text,
+            "wanted": wanted.schema(),  # the datasets the unit asks for (#1039, #1305)
         },
         "$defs": _rule_defs(),
     }
