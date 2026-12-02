@@ -74,7 +74,7 @@ def test_the_table_has_a_1n_column_and_says_what_buy_and_hold_holds():
     assert "| Max drawdown | -10.0% | 0.0% | -54.7% |" in lines
     assert lines[-1] == f"Buy and hold: {SHORT['reason']}." and lines[-2] == ""
     plain = backtest.table(ROWS).splitlines()
-    assert plain[2] == "| Metric | Strategy, net | Buy and hold |" and len(plain) == 9
+    assert plain[2] == "| Metric | Strategy, net | Buy and hold |" and len(plain) == 10
     passed = {**RESULT, "checks": [{**SHORT, "passed": True}]}
     assert not backtest.table(ROWS, passed).splitlines()[-1].startswith("Buy and hold:")
 

@@ -44,6 +44,10 @@ KEPT = (
     "dsr",
     "sharpe",
     "sharpe, excess",
+    "beta, benchmark",
+    "beta, market",
+    "beta, market down",
+    "beta, market up",
     "excess over competitor",
     "bets",
     "roi",
@@ -133,10 +137,12 @@ def rows(net: Mapping[str, float], benchmark: Mapping[str, float]) -> list[tuple
         benchmark: The benchmark's summary, by the same names.
 
     Returns:
-        Each row's label, then the strategy's value and the benchmark's, formatted.
+        Each row's label, then the strategy's value and the benchmark's, formatted. A metric
+        that either summary lacks has no row, as an older record lacks the Sortino ratio.
     """
     return [(shown, form.format(net[name]), form.format(benchmark[name]))
-            for name, (shown, form) in SUMMARY.items()]  # fmt: skip
+            for name, (shown, form) in SUMMARY.items()
+            if name in net and name in benchmark]  # fmt: skip
 
 
 @dataclass(frozen=True)
