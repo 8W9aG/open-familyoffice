@@ -1,0 +1,30 @@
+name: Commodity sector ETF momentum, rebalanced monthly
+description: "Monthly commodity sector momentum across five regulated NYSE Arca commodity ETFs (GLD, SLV, DBB, DBA, DBE), grounded in Bakshi, Gao and Rossi (2019), Miffre and Rallis (2007) and Shen, Szakmary and Sharma (2007). At the start of each month it ranks the five sectors on trailing 252-day return and holds long up to the top two whose 252-day return is strictly positive, weighted inversely by 63-day volatility and capped at 50% each so unfilled slots earn three-month Treasury bills. Using bullion and Optimum-Yield commodity ETFs removes Yahoo's unadjusted continuous-futures roll jumps (#464). The benchmark is 1/N of the five ETFs bought and held. It is prelive: it trades nothing until promoted."
+horizon: monthly
+status: prelive
+tickers: [GLD, SLV, DBB, DBA, DBE]
+parameters:
+  lookback: 252
+  vol_window: 63
+  holdings: 2
+  cap: 0.50
+  zero: 0.0
+rule:
+  score:
+    return:
+      of: {price: {}}
+      window: lookback
+  when:
+    gt:
+      a:
+        return:
+          of: {price: {}}
+          window: lookback
+      b:
+        value: {name: zero}
+  sizing:
+    weights: inverse_volatility
+    window: vol_window
+    side: long
+    top: holdings
+    cap: cap
