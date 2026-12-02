@@ -1,0 +1,31 @@
+{
+  "id": "draw-1202220230",
+  "drawn_at": "2026-12-02T22:02:30.883356+00:00",
+  "seed": 883356,
+  "kind": "strategies",
+  "mode": "explore",
+  "market": "sports betting",
+  "horizon": "monthly",
+  "unit": null,
+  "notes": [],
+  "redraws": [],
+  "suggestions": {
+    "tickers": [
+      "E0",
+      "E2",
+      "E1",
+      "E3"
+    ],
+    "datasets": [
+      "football-data"
+    ],
+    "signals": [
+      "optionsdx",
+      "aqr-data-library",
+      "kalshi",
+      "gdelt",
+      "norgate-futures"
+    ]
+  },
+  "branch": "experiment/draw-1202220230"
+}
