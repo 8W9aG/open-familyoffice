@@ -255,7 +255,7 @@ def test_vintages_amendments_restatements_confidential_additions_and_unit_scalin
         "037833100", "quarterly", "2024-01-15T00:00:00+00:00", lambda u: asked.append(u) or files[u]
     )
     assert not any("2022q4" in u for u in asked)
-    assert all(b.time == "2023-12-31T00:00:00+00:00" for b in inc)
+    assert inc and all(b.time == "2023-12-31T00:00:00+00:00" for b in inc)
 
 
 def test_infotable_byte_cap_and_old_period_skip_in_incremental_pull(monkeypatch):

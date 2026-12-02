@@ -23,6 +23,8 @@ from collections.abc import Callable, Iterable
 from datetime import UTC, datetime, timedelta
 from typing import Any
 
+from labinacan.progress import Progress
+
 from open_familyoffice import spinoffs
 from open_familyoffice.spinoffs import FILING_URL, SUBMISSIONS_URL, Get
 from open_familyoffice.store import Bar, Store
@@ -285,7 +287,10 @@ def pull(store: Store, get: Get, history: History, now: datetime) -> Counter[str
     """
     events = store.bars(Source("sec-edgar", spinoffs.SYMBOL))
     outcomes: Counter[str] = Counter()
-    for cik, distribution in sorted(distributions(events).items()):
+    found = sorted(distributions(events).items())
+    progress = Progress("spin-off companies resolved", len(found))  # minutes at the SEC's pace
+    for cik, distribution in found:
+        progress.step()
         if distribution is None:
             outcomes[NO_DATE] += 1
             continue

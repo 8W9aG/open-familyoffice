@@ -33,6 +33,8 @@ from collections.abc import Callable, Iterator
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 
+from labinacan.progress import Progress
+
 from open_familyoffice import web
 from open_familyoffice.store import KNOWN, Bar
 
@@ -443,7 +445,10 @@ def fetch(symbol: str, horizon: str, last: str | None, get: Get) -> list[Bar]:
     cusip = _cusip(symbol)
     min_period = (datetime.fromisoformat(last) - OVERLAP).date().isoformat() if last else None
     events: list[_Event] = []
-    for end, url in catalog(get):
+    files = catalog(get)
+    progress = Progress(f"13F quarterly files read for {symbol}", len(files))
+    for end, url in files:
+        progress.step()
         if min_period is not None and end < min_period:
             continue
         events.extend(parse_zip(_download(get, url), cusip))

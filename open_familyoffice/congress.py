@@ -36,6 +36,8 @@ from pathlib import Path
 from typing import Any
 from xml.etree import ElementTree
 
+from labinacan.progress import Progress
+
 from open_familyoffice import web
 from open_familyoffice.store import KNOWN, Bar, Store
 from open_familyoffice.units import Source
@@ -428,7 +430,10 @@ def _house(root: Path, year: int, get: Callable[[str], bytes], counts: Counter[s
         get: Reads one URL.
         counts: The outcomes so far, which this adds to.
     """
-    for report in house_reports(get(HOUSE_INDEX.format(year=year))):
+    reports = house_reports(get(HOUSE_INDEX.format(year=year)))
+    progress = Progress(f"House reports of {year} read", len(reports))  # one request each
+    for report in reports:
+        progress.step()
         if _kept(root, report).exists():
             counts["kept before"] += 1
             continue
@@ -454,7 +459,10 @@ def _senate(root: Path, since: date, session: Session, counts: Counter[str]) -> 
         counts: The outcomes so far, which this adds to.
     """
     session.accept()
-    for report in senate_reports(session, since):
+    reports = senate_reports(session, since)
+    progress = Progress("Senate reports read", len(reports))  # one request each
+    for report in reports:
+        progress.step()
         if _kept(root, report).exists():
             counts["kept before"] += 1
             continue
