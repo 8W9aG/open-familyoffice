@@ -29,3 +29,21 @@ High-rate, commodity-linked currencies such as the Australian dollar are the one
 Expected: a net Sharpe ratio above AUDUSD's, with a much smaller drawdown, since it is out of the market in 2008 and 2020.
 
 Refuted if the net Sharpe ratio is at or below AUDUSD's, or the deflated Sharpe ratio is below the harness's level.
+
+## The result
+
+Rejected. Run on 2006-05-16 to 2026-12-02, 5,344 daily periods, with IBKR's FX commission (#1189) and each pair's carry (#1081).
+
+| Metric | Strategy, net | AUDUSD bought and held |
+| --- | --- | --- |
+| A year | -0.2% | +2.6% |
+| Volatility | 7.2% | 9.5% |
+| Sharpe ratio | +0.01 | +0.32 |
+| Max drawdown | -43.9% | -33.0% |
+
+- The deflated Sharpe ratio is 0.53, against the level of 0.95. StepM does not reject it, and its mean excess over AUDUSD held is negative.
+- Its costs are 24% of capital over the 20 years, and 92% of its Sharpe ratio before costs. The minimum commission of $2 sets the cost of each small daily rebalance. But the rule fails before costs too: with costs at 92% of a net Sharpe ratio of 0.01, its Sharpe ratio before costs is below 0.2, still under AUDUSD's 0.32.
+- The claim was that the filter steps aside in stress. It did not save much: in 2008 it lost 5% against AUDUSD's 13%, and in 2020 it lost 1% when AUDUSD gained 6%.
+- Its worst drawdown, -43.9% from March 2012 to October 2023, is deeper than AUDUSD's own. The Australian dollar fell from 2012 to 2015 and again in 2021 in calm markets, when the VIX was below its median and the rule held it. It also trailed AUDUSD by the most in years with a stress spell, 2010 (+1% against +15%), 2016 and 2020, when it was out of the market. The years were measured; why it missed those gains was not.
+
+Refuted: the net Sharpe ratio is far below AUDUSD's, and the drawdown is larger, not smaller. As with `yen-calm-filter-smoothed`, a low VIX did not mark the times the risk currency gained. Its large moves come from rates and commodity prices, which the VIX does not measure.
