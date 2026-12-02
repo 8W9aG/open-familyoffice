@@ -39,6 +39,8 @@ Open work is in GitHub issues, and Linear mirrors them (`docs/development.md`, *
 
    **A research question produces a paper.** An issue labelled `area: research questions` is done only when its result is a paper in `papers/<paper>/`, written with the `write-paper` skill. A `docs/analyses/` page can hold the data, but it isn't the deliverable. The maintainer decided this on 2026-11-14. Its plan names the paper and its figures.
 
+   **A dataset, ticker or new series follows `add-dataset`.** Whenever an issue adds a dataset, a ticker, or a series of an existing dataset, follow the `add-dataset` skill (`.claude/skills/add-dataset/SKILL.md`). Pull its first history locally into a staging folder outside the repository and upload it with `modal volume put` after checking `modal volume ls`. Never use `modal run` for a pull (#1162).
+
    **A strategy ships with its backtest.** A PR that adds or changes a strategy in `registry/strategies/` includes its backtest and its results. The maintainer decided this on 2026-11-29: a strategy can't be posted without a backtest. Run the backtest yourself, before the PR:
    ```bash
    uv run python scripts/backtest.py <strategy>
