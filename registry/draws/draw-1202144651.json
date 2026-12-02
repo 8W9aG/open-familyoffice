@@ -1,0 +1,35 @@
+{
+  "id": "draw-1202144651",
+  "drawn_at": "2026-12-02T14:46:51.256988+00:00",
+  "seed": 256988,
+  "kind": "strategies",
+  "mode": "explore",
+  "market": "sports betting",
+  "horizon": "quarterly",
+  "unit": null,
+  "notes": [],
+  "redraws": [
+    "market futures options: no registered dataset prices it",
+    "market prediction markets: no registered dataset prices it",
+    "market options: no registered dataset prices it"
+  ],
+  "suggestions": {
+    "tickers": [
+      "E0",
+      "E2",
+      "E1",
+      "E3"
+    ],
+    "datasets": [
+      "football-data"
+    ],
+    "signals": [
+      "norgate-futures",
+      "coinbase-exchange",
+      "french-library",
+      "polymarket",
+      "optionsdx"
+    ]
+  },
+  "branch": "experiment/draw-1202144651"
+}
