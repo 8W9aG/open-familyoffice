@@ -435,8 +435,10 @@ def evaluate(  # long-function: one run, then its benchmarks, its oracle and its
     pol = strategy_policy(registry, strategy, records, targets, settings.feed)
     run = simulate(m, pol, settings.venue, settings.capital, strategy.horizon, maker=settings.maker)
     stages.next(f"{strategy.id}: {STAGES[1]}")
-    family = (family(run.times, run.returns) if callable(family) else family) or searched(
-        registry, records, strategy, m, settings)  # #956, #435  # fmt: skip
+    found = searched(registry, records, strategy, m, settings, run.bills)  # #435, #485
+    given = family(run.times, run.returns) if callable(family) else family
+    family = given or ((found[0], found[1]) if found else None)  # #956, #435
+    pm, pc = (found[2], found[3]) if found else ({}, ())
     # The benchmarks, on the same times and costs. StepM takes the primary benchmark (#961).
     held = (runs := named_runs(registry, records, strategy, m, at, settings))[0]
     stages.next(f"{strategy.id}: {STAGES[2]}")
@@ -454,12 +456,17 @@ def evaluate(  # long-function: one run, then its benchmarks, its oracle and its
     series = tuple((run.times[i], run.returns[i], held.returns[i]) for i in range(len(run.times)))
     stages.next(f"{strategy.id}: {STAGES[3]}")
     cm, cc = side_reports(registry, records, strategy, run, runs, m, at, settings)  # #961, #1184
-    extra = (report(run, m, records, at, settings) | betas.report(run, held, m.times, records, at)
-             | cm | _fragility(run, m, records, registry, strategy, targets, settings))  # fmt: skip
+    extra = (
+        report(run, m, records, at, settings)
+        | betas.report(run, held, m.times, records, at)
+        | cm
+        | pm
+        | _fragility(run, m, records, registry, strategy, targets, settings)
+    )
     stages.next(f"{strategy.id}: {STAGES[4]}")
     e = _report(replace(judge(case), series=series), run, registry, tickers, settings,
                 extra, strategy.leverage)  # fmt: skip
-    extra_c = (cc + quality.checks(registry, records, firsts, at, strategy.horizon,
+    extra_c = (cc + pc + quality.checks(registry, records, firsts, at, strategy.horizon,
                settings.bad_tick_sigmas) + pointintime.checks(settings.features, m)
                + fxcarry.check(m, run))  # fmt: skip
     return replace(e, checks=e.checks + extra_c + edges.check(strategy.edges, settings.graphs, at))
