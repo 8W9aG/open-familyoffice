@@ -1,0 +1,32 @@
+{
+  "id": "draw-1202004725",
+  "drawn_at": "2026-12-02T00:47:25.574330+00:00",
+  "seed": 574330,
+  "kind": "strategies",
+  "mode": "explore",
+  "market": "bonds",
+  "horizon": "quarterly",
+  "unit": null,
+  "notes": [
+    "mode: no strategies in bonds at quarterly to revise, so explore"
+  ],
+  "redraws": [],
+  "suggestions": {
+    "tickers": [
+      "AGG",
+      "HYG",
+      "TLT"
+    ],
+    "datasets": [
+      "yahoo-finance"
+    ],
+    "signals": [
+      "norgate-futures",
+      "databento-cme",
+      "sec-xbrl",
+      "gdelt",
+      "french-library"
+    ]
+  },
+  "branch": "experiment/draw-1202004725"
+}
