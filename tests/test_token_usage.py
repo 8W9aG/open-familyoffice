@@ -339,7 +339,7 @@ def test_stream_keeps_events_and_the_result_and_reports_status(tmp_path, capsys)
 
     # A run that ends with no result event fails.
     assert token_usage.stream([json.dumps(STEP_EVENT)], 6, log, None, quiet=True) == 1
-    assert capsys.readouterr().out.strip() == "run 6: error | no result event from claude"
+    assert capsys.readouterr().out.strip() == "run 6: error | no result event from the CLI"
 
 
 def test_stream_mode_of_main_reads_stdin(tmp_path, monkeypatch, capsys):

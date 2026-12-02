@@ -46,6 +46,31 @@ A person reviews each run by another model before its PR merges:
 - The PR body starts with `Driver: <provider>/<model>`.
 - The loop's summary line gives `driver=<provider>/<model>` and `cost=unpriced`, because Claude Code prices each model as an Anthropic model.
 
+## The Antigravity CLI
+
+`scripts/agent_loop.sh <skill> --cli agy` runs each run with `agy`, the Antigravity CLI, in place of Claude Code:
+
+```bash
+agy models                                                           # the models of your account
+scripts/agent_loop.sh land-experiment --cli agy --model gemini-4-neon-high
+```
+
+- The script finds `agy` on `PATH`, then at `~/.gemini/bin/agy`. Set `AGY` to use another path.
+- It runs `agy -p "<prompt>" --output-format stream-json`. The prompt is the same as for Claude: follow the skill's file in this session.
+- `token_usage.py` reads `agy`'s own events. It shows each tool step and each text step, and keeps the result in the same form as Claude's. The summary line gives `driver=agy/<model>` and `cost=unpriced`.
+- A run by `agy` gets the same review as a run by another provider. `OFO_DRIVER` is `agy/<model>`, and the `gh` guard keeps each PR a draft.
+
+`--permission-mode` maps to `agy`'s flags:
+
+| `--permission-mode` | `agy` flag | What it does |
+| --- | --- | --- |
+| `auto` (the default) | `--mode auto` | Some accounts don't have this mode. Then `agy` warns and asks for review of some tool calls, which a run with no person can't give. |
+| `bypass` | `--dangerously-skip-permissions` | `agy` runs every tool call with no review. Choose this only when you accept that. |
+| `default` | none | `agy`'s own review mode. |
+| any other, such as `plan` | `--mode <mode>` | |
+
+`--provider` and `--max-budget-usd` work only with Claude Code, so the script refuses them with `--cli agy`. `agy usage` shows how much quota is left.
+
 ## Data sent to the provider
 
 A run sends what it reads to the provider: the repository's files, command output and backtest results. The repository is public. But stored series may include Alpha Vantage data, whose terms allow personal, non-commercial use only (`docs/literature/alpha-vantage.md`). Decide before a run whether those terms allow it.

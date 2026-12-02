@@ -1,0 +1,167 @@
+"""Tests for the Antigravity CLI (agy) in scripts/agent_loop.sh and scripts/token_usage.py."""
+
+from __future__ import annotations
+
+import importlib.util
+import json
+import os
+import stat
+import subprocess
+from pathlib import Path
+
+from open_familyoffice import draw
+
+ROOT = Path(__file__).resolve().parents[1]
+LOOP = ROOT / "scripts" / "agent_loop.sh"
+SCRIPT = ROOT / "scripts" / "token_usage.py"
+_spec = importlib.util.spec_from_file_location("token_usage_agy", SCRIPT)
+token_usage = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(token_usage)
+
+ID = "c1"
+# The shape of the events of a real `agy -p ... --output-format stream-json` run.
+EVENTS = [
+    {"event": "init", "conversation_id": ID, "init": {"cwd": "/x", "tools": ["run_command"]}},
+    {"event": "step_update", "step_update": {"step_index": 0, "state": "DONE",
+                                             "step_type": "user_input"}},
+    {"event": "step_update", "step_update": {
+        "step_index": 2, "state": "ACTIVE", "step_type": "tool", "tool_name": "run_command",
+        "tool_info": {"name": "run_command", "parameters": {"CommandLine": "make test"}}}},
+    {"event": "step_update", "step_update": {
+        "step_index": 2, "state": "DONE", "step_type": "tool", "tool_name": "run_command",
+        "tool_info": {"name": "run_command", "parameters": {"CommandLine": "make test"},
+                      "output": "ok"}}},
+    {"event": "step_update", "step_update": {"step_index": 4, "state": "ACTIVE",
+                                             "step_type": "agent_response",
+                                             "text_delta": "RESULT: dr"}},
+    {"event": "step_update", "step_update": {"step_index": 4, "state": "DONE",
+                                             "step_type": "agent_response",
+                                             "text_delta": "aw ok\n"}},
+    {"event": "result", "result": {
+        "conversation_id": ID, "status": "SUCCESS", "response": "RESULT: draw ok\n",
+        "num_turns": 3, "usage": {"input_tokens": 100, "output_tokens": 20, "thinking_tokens": 5,
+                                  "cache_read_tokens": 900, "total_tokens": 125}}},
+]  # fmt: skip
+
+
+def test_agy_lines_show_each_tool_when_it_starts_and_each_text_when_it_ends():
+    texts: dict[int, str] = {}
+    shown = [line for e in EVENTS for line in token_usage.agy_lines(e, texts)]
+    assert shown == ["run_command: make test", "text: RESULT: draw ok"]
+    assert texts == {}  # each finished text step is dropped
+
+    def tool(parameters):
+        step = {"step_index": 1, "state": "ACTIVE", "step_type": "tool", "tool_name": "t",
+                "tool_info": {"parameters": parameters}}  # fmt: skip
+        return token_usage.agy_lines({"event": "step_update", "step_update": step}, {})
+
+    assert tool({"Other": 3, "Name": "first string"}) == ["t: first string"]
+    assert tool({"AbsolutePath": "/a", "CommandLine": "ls"}) == ["t: ls"]
+    assert tool({}) == ["t"]
+    blank = {"step_index": 5, "state": "DONE", "step_type": "agent_response", "text_delta": " "}
+    assert token_usage.agy_lines({"event": "step_update", "step_update": blank}, {}) == []
+    error = {"step_index": 1, "state": "DONE", "step_type": "error_message"}
+    assert token_usage.agy_lines({"event": "step_update", "step_update": error}, {}) == []
+    assert token_usage.agy_lines({"event": "init"}, {}) == []
+
+
+def test_agy_result_takes_the_form_of_claudes():
+    record = token_usage.agy_result(EVENTS[-1])
+    assert record["type"] == "result" and not record["is_error"]
+    assert record["result"] == "RESULT: draw ok\n" and record["num_turns"] == 3
+    tokens = token_usage.result_tokens(record)
+    assert (tokens["total_input"], tokens["output_tokens"], tokens["cost_usd"]) == (1000, 25, 0.0)
+    assert record["agy"]["status"] == "SUCCESS"
+    failed = token_usage.agy_result(
+        {"event": "result", "result": {"status": "ERROR", "error": "quota reached"}}
+    )
+    assert failed["is_error"] and failed["result"] == "quota reached"
+    assert token_usage.result_tokens(failed)["total_input"] == 0
+    assert token_usage.agy_result({"event": "result"})["is_error"]
+
+
+def test_stream_reads_an_agy_run(tmp_path, capsys):
+    log = tmp_path / "l.jsonl"
+    lines = [json.dumps(e) for e in EVENTS]
+    assert token_usage.stream(lines, 1, log, None, False, "agy/claude-sonnet-5-5-low") == 0
+    out = capsys.readouterr().out.splitlines()
+    assert out[:2] == ["[run 1] run_command: make test", "[run 1] text: RESULT: draw ok"]
+    assert out[2].startswith("run 1: ok | in=1,000 | out=25 | driver=agy/claude-sonnet-5-5-low")
+    assert token_usage.is_loop_log(log)  # the token report reads it as a loop log
+    (run,) = token_usage.summarize_loop_log(log)
+    assert run["total_input"] == 1000 and run["result"] == "RESULT: draw ok"
+    error = {"event": "result", "result": {"status": "ERROR", "error": "quota"}}
+    assert token_usage.stream([json.dumps(error)], 2, log, None, True, "agy/x") == 1
+
+
+def _dry(*args: str) -> subprocess.CompletedProcess[str]:
+    return subprocess.run(
+        [str(LOOP), "next-issue", "--here", "--cli", "agy", "--dry-run", *args],
+        cwd=ROOT, capture_output=True, text=True, check=False,
+    )  # fmt: skip
+
+
+def test_agent_loop_builds_the_agy_command():
+    done = _dry("--model", "claude-sonnet-5-5-low")
+    assert done.returncode == 0, done.stderr
+    assert done.stdout.startswith(f"env {draw.DRIVER}=agy/claude-sonnet-5-5-low PATH=")
+    assert f"{ROOT}/scripts/driver_bin:" in done.stdout  # the gh that keeps PRs drafts
+    assert ".claude/skills/next-issue/SKILL.md" in done.stdout
+    assert "--output-format stream-json --mode auto --model claude-sonnet-5-5-low" in done.stdout
+    assert "--dangerously-skip-permissions" in _dry("--permission-mode", "bypass").stdout
+    assert "--dangerously-skip-permissions" in _dry("--permission-mode", "bypassPermissions").stdout
+    assert "--mode plan" in _dry("--permission-mode", "plan").stdout
+    plain = _dry("--permission-mode", "default").stdout
+    assert "--mode" not in plain and "--dangerously" not in plain
+    assert f"{draw.DRIVER}=agy/default " in plain  # no --model: the CLI's own
+
+
+def test_agent_loop_refuses_what_agy_cant_do():
+    assert _dry("--provider", "muse").returncode == 2
+    assert "--provider works only with --cli claude" in _dry("--provider", "muse").stderr
+    assert _dry("--provider", "anthropic").returncode == 0
+    budget = _dry("--max-budget-usd", "5")
+    assert budget.returncode == 2 and "agy has no spending cap" in budget.stderr
+    bad = subprocess.run(
+        [str(LOOP), "next-issue", "--here", "--cli", "codex", "--dry-run"],
+        cwd=ROOT, capture_output=True, text=True, check=False,
+    )  # fmt: skip
+    assert bad.returncode == 2 and "Unknown CLI: codex" in bad.stderr
+    claude = subprocess.run(
+        [str(LOOP), "next-issue", "--here", "--model", "claude-sonnet-5-5", "--dry-run"],
+        cwd=ROOT, capture_output=True, text=True, check=True,
+    )  # fmt: skip
+    assert claude.stdout.startswith("claude -p ") and "--model claude-sonnet-5-5" in claude.stdout
+
+
+def test_agent_loop_runs_agy_and_says_so_when_it_is_missing(tmp_path):
+    seen = tmp_path / "seen"
+    fake = tmp_path / "agy"
+    events = "\n".join(json.dumps(e) for e in EVENTS)
+    fake.write_text(
+        f"#!/usr/bin/env bash\n"
+        f'echo "${draw.DRIVER} $(command -v gh) $*" > "{seen}"\n'
+        f"cat <<'END'\n{events}\nEND\n",
+        encoding="utf-8",
+    )
+    fake.chmod(fake.stat().st_mode | stat.S_IEXEC)
+    log = tmp_path / "n.jsonl"
+    env = {**os.environ, "AGY": str(fake)}
+    done = subprocess.run(
+        [str(LOOP), "next-issue", "--here", "--cli", "agy", "--runs", "1", "--log", str(log),
+         "--stop-file", str(tmp_path / "stop")],
+        cwd=ROOT, env=env, capture_output=True, text=True, check=False, timeout=60,
+    )  # fmt: skip
+    assert done.returncode == 0, done.stderr
+    assert "[run 1] run_command: make test" in done.stdout
+    assert "driver=agy/default | cost=unpriced | RESULT: draw ok" in done.stdout
+    driver, gh, args = seen.read_text().split(" ", 2)
+    assert driver == "agy/default"
+    assert gh == str(ROOT / "scripts" / "driver_bin" / "gh")
+    assert "--output-format stream-json --mode auto" in args
+    missing = subprocess.run(
+        [str(LOOP), "next-issue", "--here", "--cli", "agy"],
+        cwd=ROOT, env={**os.environ, "AGY": str(tmp_path / "none")},
+        capture_output=True, text=True, check=False,
+    )  # fmt: skip
+    assert missing.returncode == 2 and "agy not found at" in missing.stderr
