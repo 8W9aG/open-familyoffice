@@ -112,8 +112,9 @@ def test_agent_loop_builds_the_agy_command():
     assert "--dangerously-skip-permissions" in _dry("--permission-mode", "bypassPermissions").stdout
     assert "--mode plan" in _dry("--permission-mode", "plan").stdout
     plain = _dry("--permission-mode", "default").stdout
-    assert "--mode" not in plain and "--dangerously" not in plain
-    assert f"{draw.DRIVER}=agy/default " in plain  # no --model: the CLI's own
+    assert " --mode " not in plain and "--dangerously" not in plain
+    # No --model: the dry run shows that each run chooses the model by quota.
+    assert "--model \\<chosen\\ by\\ quota\\ before\\ each\\ run\\>" in plain
 
 
 def test_agent_loop_refuses_what_agy_cant_do():
@@ -134,31 +135,70 @@ def test_agent_loop_refuses_what_agy_cant_do():
     assert claude.stdout.startswith("claude -p ") and "--model claude-sonnet-5-5" in claude.stdout
 
 
-def test_agent_loop_runs_agy_and_says_so_when_it_is_missing(tmp_path):
-    seen = tmp_path / "seen"
+USAGE = (
+    "Gemini Models\tWeekly Limit Remaining\t{gemini}%\t2026-12-08T06:03:53Z\n"
+    "Gemini Models\tFive Hour Limit Remaining\t100%\t2026-12-03T03:03:53Z\n"
+    "Claude and GPT models\tWeekly Limit Remaining\t{claude}%\t2026-12-09T22:08:10Z\n"
+    "Claude and GPT models\tFive Hour Limit Remaining\t100%\t2026-12-03T03:08:10Z\n"
+)
+MODELS = "gemini-4-neon-high\tGemini 4 Neon (High)\nclaude-opus-5-5-high\tClaude Opus 5.5 (High)\n"
+
+
+def _fake_agy(tmp_path: Path, gemini: int = 0, claude: int = 100) -> Path:
+    """A fake agy: ``usage`` and ``models`` print the lists, a run prints :data:`EVENTS`."""
     fake = tmp_path / "agy"
     events = "\n".join(json.dumps(e) for e in EVENTS)
+    usage = USAGE.format(gemini=gemini, claude=claude)
     fake.write_text(
         f"#!/usr/bin/env bash\n"
-        f'echo "${draw.DRIVER} $(command -v gh) $*" > "{seen}"\n'
-        f"cat <<'END'\n{events}\nEND\n",
+        f'case "$1" in\n'
+        f"  usage) printf '%s' '{usage}' ;;\n"
+        f"  models) printf '%s' '{MODELS}' ;;\n"
+        f'  *) echo "${draw.DRIVER} $(command -v gh) $*" > "{tmp_path / "seen"}"\n'
+        f"     cat <<'END'\n{events}\nEND\n"
+        f"     ;;\n"
+        f"esac\n",
         encoding="utf-8",
     )
     fake.chmod(fake.stat().st_mode | stat.S_IEXEC)
-    log = tmp_path / "n.jsonl"
-    env = {**os.environ, "AGY": str(fake)}
-    done = subprocess.run(
-        [str(LOOP), "next-issue", "--here", "--cli", "agy", "--runs", "1", "--log", str(log),
-         "--stop-file", str(tmp_path / "stop")],
-        cwd=ROOT, env=env, capture_output=True, text=True, check=False, timeout=60,
+    return fake
+
+
+def _run_agy(tmp_path: Path, fake: Path, *args: str) -> subprocess.CompletedProcess[str]:
+    return subprocess.run(
+        [str(LOOP), "next-issue", "--here", "--cli", "agy", "--runs", "1",
+         "--log", str(tmp_path / "n.jsonl"), "--stop-file", str(tmp_path / "stop"), *args],
+        cwd=ROOT, env={**os.environ, "AGY": str(fake)},
+        capture_output=True, text=True, check=False, timeout=60,
     )  # fmt: skip
+
+
+def test_agent_loop_runs_agy_with_the_model_that_has_quota(tmp_path):
+    done = _run_agy(tmp_path, _fake_agy(tmp_path, gemini=0, claude=100))
     assert done.returncode == 0, done.stderr
+    assert "run 1: agy model claude-opus-5-5-high, chosen by quota" in done.stderr
     assert "[run 1] run_command: make test" in done.stdout
-    assert "driver=agy/default | cost=unpriced | RESULT: draw ok" in done.stdout
-    driver, gh, args = seen.read_text().split(" ", 2)
-    assert driver == "agy/default"
+    assert "driver=agy/claude-opus-5-5-high | cost=unpriced | RESULT: draw ok" in done.stdout
+    driver, gh, args = (tmp_path / "seen").read_text().split(" ", 2)
+    assert driver == "agy/claude-opus-5-5-high"
     assert gh == str(ROOT / "scripts" / "driver_bin" / "gh")
-    assert "--output-format stream-json --mode auto" in args
+    assert "--output-format stream-json --mode auto --model claude-opus-5-5-high" in args
+
+    # A model given with --model is used as it is, with no look at the quota.
+    given = _run_agy(tmp_path, _fake_agy(tmp_path), "--model", "gemini-4-neon-high")
+    assert given.returncode == 0 and "chosen by quota" not in given.stderr
+    assert "driver=agy/gemini-4-neon-high" in given.stdout
+
+
+def test_agent_loop_stops_when_no_agy_model_has_quota(tmp_path):
+    done = _run_agy(tmp_path, _fake_agy(tmp_path, gemini=0, claude=0))
+    assert done.returncode == 3
+    assert "no model has quota left" in done.stderr
+    assert "stopped before run 1: no agy model to use" in done.stderr
+    assert not (tmp_path / "seen").exists()  # no run started
+
+
+def test_agent_loop_says_so_when_agy_is_missing(tmp_path):
     missing = subprocess.run(
         [str(LOOP), "next-issue", "--here", "--cli", "agy"],
         cwd=ROOT, env={**os.environ, "AGY": str(tmp_path / "none")},
