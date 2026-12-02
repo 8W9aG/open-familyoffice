@@ -1,0 +1,31 @@
+# Intraday momentum in bitcoin and ether, on the UTC day
+
+Draw `draw-1202043408`: an explore draw for an hourly strategy in the crypto market. This thesis was written before any test.
+
+## The claim
+
+The first hour of the trading day predicts the sign of the last hour, in bitcoin and ether as in SPY. So trade each of BTC-USD and ETH-USD in the last hour of the UTC day, 23:00 to 24:00, in the direction of its return over the first hour, 00:00 to 01:00. The book earns a positive return after costs.
+
+## The mechanism
+
+Shen, Urquhart and Wang find that bitcoin's intraday momentum comes from liquidity provision, not late-informed trading: traders who take the other side of the early move are paid back near the day's end, as positions are closed or hedged then. The ones who lose to the rule are those who supply liquidity late in the day against the day's direction.
+
+## The sources
+
+- Shen, D., Urquhart, A. and Wang, P. (2022). Bitcoin intraday time series momentum. *The Financial Review* 57(2), 319–344. The accepted manuscript is at <https://centaur.reading.ac.uk/100181>. Only its abstract and summaries were read: the first half-hour's return positively predicts the last half-hour's, driven by liquidity provision, with gains largest in falling markets. Because bitcoin trades all day, the authors define the trading day by volume. The summaries don't say which hours that gives.
+- Gao, Han, Li and Zhou (2018), reviewed in `docs/literature/market-intraday-momentum.md`, for the same pattern in SPY, which `spy-intraday-momentum` tests.
+
+## The exact rule
+
+- Tickers: BTC-USD and ETH-USD, Yahoo's hourly bars.
+- Horizon: hourly.
+- Day: the UTC calendar day. **This is this thesis's choice, not the paper's**, which defines the day by volume. Yahoo's hourly bars are whole hours, so the paper's half-hours become the first and last hour.
+- Score: each ticker's return over the bar from 00:00 to 01:00 UTC, read at the 22:00 bar: `return(lag(price, first), one)`, with `first: 22` and `one: 1`.
+- Signal: act only on the bar that starts at 22:00 UTC (`clock(UTC) >= $entry_start and clock(UTC) < $entry_end`, 22 and 23), so the position is held from 23:00 to 24:00. Long if the score is above zero, short if below (`side: sign`), in equal shares. Bills otherwise.
+- Benchmark: the default, 1/N of the two held long.
+
+## The result expected, and what refutes it
+
+Expected: a small positive mean return in the held hour before costs, and a positive return after costs if the spreads are near their quoted levels.
+
+Refuted if the mean return after costs is at or below zero, or the deflated Sharpe ratio is below the harness's level. BTC-USD and ETH-USD have no quoted spread in the registry, so their spreads come from the range estimator, which overstates them (#1175). The rule trades twice a day, so costs may decide it.
