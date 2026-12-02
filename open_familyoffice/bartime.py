@@ -1,4 +1,4 @@
-"""When a rule's bars fall: on a weekend, at an hour of a zone, and how many a year (#612).
+"""When a rule's bars fall: weekend, hour of a zone, place in the month, count a year (#612).
 
 The interpreter (:mod:`open_familyoffice.interpreter`) reads bars by these rules. They read
 only a bar's own time, so they are kept apart from the grammar.
@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import bisect
 from collections.abc import Sequence
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from typing import Any
 from zoneinfo import ZoneInfo
 
@@ -44,6 +44,42 @@ def hours(time: str, zone: str) -> float:
     """
     local = datetime.fromisoformat(time).astimezone(ZoneInfo(zone))
     return local.hour + local.minute / 60
+
+
+def month_days(time: str, *, weekdays: bool, end: bool) -> float:
+    """A bar's place in its calendar month, from the calendar only (#1203).
+
+    The count includes the bar's own day. The bar's day is its date in UTC, as for
+    :func:`weekend`. The count reads no other bar, so it can't look ahead. The weekdays are
+    Monday to Friday. An exchange holiday counts as a weekday, because no holiday calendar is
+    in the project. So on Thursday 28 March 2024, before the Good Friday holiday on the month's
+    last weekday, ``end`` gives 2.
+
+    Args:
+        time: The bar's time, ISO 8601.
+        weekdays: Count only Monday to Friday, else every day.
+        end: Count the days from the bar's day to the month's last day, else the days from
+            the month's first day to the bar's day.
+
+    Returns:
+        The count. With ``weekdays``, a weekend bar before the month's first weekday or after
+        its last weekday gives 0.
+
+    Examples:
+        >>> month_days("2024-08-30T00:00:00+00:00", weekdays=True, end=True)  # Fri; 31 is Sat
+        1.0
+        >>> month_days("2024-08-30T00:00:00+00:00", weekdays=False, end=True)
+        2.0
+        >>> month_days("2024-06-03T00:00:00+00:00", weekdays=True, end=False)  # 1 is a Sat
+        1.0
+    """
+    day = datetime.fromisoformat(time).astimezone(UTC).date()
+    first = day.replace(day=1)
+    following = (first + timedelta(days=32)).replace(day=1)  # the next month's first day
+    start, stop = (day, following) if end else (first, day + timedelta(days=1))
+    if weekdays:
+        return float(np.busday_count(start, stop))
+    return float((stop - start).days)
 
 
 def per_year_stamps(stamps: Sequence[float]) -> int:

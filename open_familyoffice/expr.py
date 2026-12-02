@@ -399,6 +399,7 @@ def _rule_defs() -> dict[str, Any]:
 
     choices = {
         ("price", "days"): list(spec.DAYS),
+        **{(op, "days"): list(spec.DAYS) for op in spec.MONTH_DAYS},
         ("filed", "field"): list(XBRL_NAMES),
         ("insider", "field"): list(INSIDER_FIELDS),
         ("earnings", "field"): list(EARNINGS_FIELDS),

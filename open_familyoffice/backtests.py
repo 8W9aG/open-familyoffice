@@ -32,6 +32,8 @@ KEPT = (
     "costs",
     "turnover",
     "mean gross exposure",
+    "time in market",
+    "capital efficiency",
     "dsr",
     "sharpe",
     "sharpe, excess",
