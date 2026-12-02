@@ -291,6 +291,8 @@ def test_a_short_backtest_still_takes_its_sortino_ratio_from_its_series():
     years = 182 / 365.25
     mine = labels.summary([r[1] for r in series], years)["sortino"]
     assert {t.label: t for t in v.tiles(None, half)}["Sortino ratio"].value == f"{mine:+.2f}"
+    no_span = Recorded(dict(kept.record) | {"end": kept.record["start"]}, True)
+    assert {t.label: t for t in v.tiles(None, no_span)}["Sortino ratio"].value == "—"
 
 
 def test_the_dsr_tile_shows_two_places():
