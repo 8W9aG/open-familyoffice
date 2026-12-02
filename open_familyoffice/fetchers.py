@@ -30,6 +30,7 @@ from open_familyoffice import (
     web,
     wikipedia,
     xbrl,
+    yahoo_fx,
 )
 from open_familyoffice import fomc as calendar
 from open_familyoffice import fred as api
@@ -165,8 +166,8 @@ def yahoo(symbol: str, horizon: str, last: str | None,
     )
     bars = [Bar(_utc(stamp), {str(k): float(v) for k, v in row.items() if _kept(str(k), v)})
             for stamp, row in frame.iterrows()]  # fmt: skip
-    if horizon != HOURLY:
-        return bars
+    if horizon != HOURLY:  # a currency pair's daily bar holds the close before its date (#933)
+        return yahoo_fx.restamp(bars) if symbol.endswith(yahoo_fx.SUFFIX) else bars
     cutoff = (now or datetime.now(UTC)) - HOUR
     return [b for b in bars if datetime.fromisoformat(b.time) <= cutoff]
 
