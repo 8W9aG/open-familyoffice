@@ -430,7 +430,7 @@ class Context:
             # Each bar reads the bar that the rule acted on while it was the newest (#1235).
             newest = datetime.fromtimestamp(self.priced_stamps()[-1], UTC)
             vals = [*vals[1:], hours(acting(newest, self.now).isoformat(), key[2])]
-        self.cache[key] = vals
+        self.cache[key] = vals  # pragma: no mutate, equivalent: a miss works the list out again
         return vals
 
 

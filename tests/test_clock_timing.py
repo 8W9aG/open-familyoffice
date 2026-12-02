@@ -16,6 +16,7 @@ from open_familyoffice import tick, tick_reads, units
 from open_familyoffice.bartime import HOUR, acting
 from open_familyoffice.fetchers import backfill
 from open_familyoffice.harness import market, simulate, strategy_policy
+from open_familyoffice.interpreter_context import Context
 from open_familyoffice.schedule import HOURLY
 from open_familyoffice.store import Bar, Store
 from open_familyoffice.strategies import targets_for
@@ -154,6 +155,25 @@ def test_the_tick_records_the_backtest_s_decision_and_fill_for_the_newest_closed
     assert len(store.ledger("strategies", strategy.id)) == 1
 
 
+def test_the_tick_reads_a_back_filled_hourly_bar_from_its_close(tmp_path):
+    starts = [DAY + i * HOUR for i in range(4)]
+    registry = units.load()
+    strategy = replace(_gated("Europe/London", 0, 24, "EURUSD"), status="live", rule=None)
+    source = registry.tickers["EURUSD"].sources[0]
+    store = Store(tmp_path)
+    pulled = starts[-1] + 2 * HOUR  # one pull, after every bar closed
+    store.record(source, [Bar(t.isoformat(), {"Close": 1.0}) for t in starts], pulled, HOURLY)
+    seen = []
+
+    def targets(data, now):
+        seen.append([b.time for b in data.ticker("EURUSD")])
+        return {}
+
+    assert tick.act_strategy(registry, store, strategy, pulled, lambda _id: targets) == "acted"
+    # The hourly delay shows each bar from its close, not from the pull, nor a day later.
+    assert seen == [[t.isoformat() for t in starts[:-1]]]
+
+
 def test_the_tick_records_nothing_when_its_tickers_have_no_hourly_bar(tmp_path):
     registry, strategy, _source, store = _tick_world(tmp_path, [])
     assert tick_reads.newest_bar(registry, store, strategy) is None
@@ -168,3 +188,24 @@ def test_the_tick_s_fill_keeps_a_ticker_s_last_close_when_it_has_no_bar_at_that_
     }
     assert tick_reads.hourly_fills(registry, store, strategy, starts[0]) == {"EURUSD": 100.0}
     assert tick_reads.hourly_fills(registry, store, strategy, starts[0] - HOUR) == {}
+
+
+class _Bars:
+    """A feed of one ticker's hourly bars, for the interpreter's context."""
+
+    series: dict = {}  # noqa: RUF012 (a fake's empty feed)
+
+    def __init__(self, starts):
+        self.bars = [Bar(t.isoformat(), {"Close": 1.0}) for t in starts]
+
+    def ticker(self, _ticker):
+        return self.bars
+
+
+def test_the_context_s_clock_reads_the_bar_that_now_falls_in():
+    starts = [DAY + i * HOUR for i in range(3)]  # the newest bar starts at 02:00 UTC
+    clock = ("clock", {"zone": "UTC"})
+    at = Context(_Bars(starts), ("X",), {}, "X", now=DAY + 5 * HOUR + timedelta(minutes=7))
+    assert at.values(*clock) == [1.0, 2.0, 5.0]
+    assert Context(_Bars(starts), ("X",), {}, "X").values(*clock) == [1.0, 2.0, 3.0]
+    assert Context(_Bars([]), ("X",), {}, "X", now=DAY).values(*clock) == []
