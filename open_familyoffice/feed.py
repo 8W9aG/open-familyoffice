@@ -387,6 +387,16 @@ class Readings(Protocol):
             The bars, each with ``value``, in time order, or none.
         """
 
+    def article(self, ticker: str) -> str | None:
+        """The title of a ticker's English Wikipedia article, whose views ``views`` reads (#1334).
+
+        Args:
+            ticker: The ticker's id.
+
+        Returns:
+            The title, or None when the ticker names no article.
+        """
+
     def earnings(self, ticker: str, field: str) -> list[Any]:
         """The bars of one post-earnings surprise field at each Item 2.02 release (#915).
 

@@ -125,12 +125,13 @@ def pull_strategy(
         Per-series pull statuses from :func:`pullcache.pull_through`.
     """
     from open_familyoffice.pullcache import SHARED, pull_through
-    from open_familyoffice.schedule import DAILY, bar_horizon
+    from open_familyoffice.schedule import DAILY
     from open_familyoffice.store import Store
-    from open_familyoffice.strategies import harness_series, reads
+    from open_familyoffice.strategies import bars_of, harness_series, reads
 
-    bars = bar_horizon(unit.horizon)
-    plan = {(s, bars): bars for s in reads(registry, unit)} | {
+    # A daily-only series, such as page views, is daily for an hourly strategy too (#1334).
+    pairs = [(s, bars_of(s, unit.horizon)) for s in reads(registry, unit)]
+    plan = {(s, b): b for s, b in pairs} | {
         (s, DAILY): DAILY for s in harness_series(registry, unit)
     }
     check_fetchers(unit.id, plan, fetchers)

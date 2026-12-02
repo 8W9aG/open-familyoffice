@@ -19,20 +19,24 @@ from typing import Any
 
 import numpy as np
 
-from open_familyoffice import pair_reads
+from open_familyoffice import pair_reads, wikipedia
 from open_familyoffice.actions import DIVIDEND, total_index
 from open_familyoffice.bartime import acting, event_stamps, hours, in_window, month_days, weekend
 from open_familyoffice.feed import Readings as Feed
+from open_familyoffice.fetchers import BACKFILL
 from open_familyoffice.spec import EVENT_WINDOWS, GRAMMAR, MONTH_DAYS, Parameters
 from open_familyoffice.store import KNOWN
 from open_familyoffice.tracks import _extend_track as _extend_track
 from open_familyoffice.tracks import _Track as _Track
 
 CLOSE, VALUE = "Close", "value"  # the fields that price and series read by default
-INPUTS = ("price", "series", "clock", *MONTH_DAYS, "filed", "insider", "earnings", "member",
-          "since", "ticker")  # fmt: skip
+INPUTS = ("price", "series", "clock", *MONTH_DAYS, "filed", "insider", "views", "earnings",
+          "member", "since", "ticker")  # fmt: skip
 # The inputs that read one value at each of the ticker's bars with a close (#1074, #1188).
-BAR_INPUTS = ("price", "clock", *MONTH_DAYS, "insider", "since", *EVENT_WINDOWS, "ticker")
+BAR_INPUTS = ("price", "clock", *MONTH_DAYS, "insider", "views", "since", *EVENT_WINDOWS,
+              "ticker")  # fmt: skip
+# Seconds after its time, the day's end, that a views bar with no known release is public.
+VIEWS_LATE = BACKFILL[wikipedia.DATASET].total_seconds()
 BARS, OWN = "bars", "series"  # the clocks of a node (clock_of). "" is a node with no input.
 Node = Mapping[str, Any]
 _EXTRA_FIELDS = {
@@ -199,22 +203,23 @@ class Context:
             raise Short
         return stamps[-1 - back]
 
-    def _released(self, args: Mapping[str, Any]) -> np.ndarray:
+    def _released(self, args: Mapping[str, Any], late: float = 0.0) -> np.ndarray:
         """When each value of a series became visible, as a running maximum (#1074).
 
         A value is visible from its first visibility (``data.released``). A reader that
-        doesn't know uses the bar's :data:`store.KNOWN`, or else the bar's own time. The
-        running maximum makes "visible by a time" a prefix of the values. So a value never
-        counts before a value ahead of it in the series.
+        doesn't know uses the bar's :data:`store.KNOWN`, or else the bar's own time plus
+        ``late``. The running maximum makes "visible by a time" a prefix of the values. So a
+        value never counts before a value ahead of it in the series.
 
         Args:
             args: The ``series`` input's fields.
+            late: Seconds after its own time that a bar with no known release became public.
 
         Returns:
             One time for each value of :meth:`values`, in seconds since 1970, never falling.
         """
         dataset, symbol, fld = args["dataset"], args["symbol"], args.get("field", VALUE)
-        key = (dataset, symbol, fld, "released")
+        key = (dataset, symbol, fld, "released", str(late))
         got = self.arrays.get(key)
         if got is not None:
             return got  # type: ignore[no-any-return]
@@ -234,7 +239,7 @@ class Context:
             for b in bs:
                 if fld in b.values:
                     t = datetime.fromisoformat(b.time).timestamp()
-                    out.append(first.get(t, b.values.get(KNOWN, t)))
+                    out.append(first.get(t, b.values.get(KNOWN, t + late)))
             return out
 
         raw = _extend_track(self.history, key, self._series_bars(dataset, symbol), extract)
@@ -242,7 +247,7 @@ class Context:
         self.arrays[key] = got
         return got
 
-    def aligned(self, args: Mapping[str, Any]) -> list[float]:
+    def aligned(self, args: Mapping[str, Any], late: float = 0.0) -> list[float]:
         """A series on the ticker's bars with a close: at each, the last value visible then.
 
         The newest bar reads at now, and each earlier bar at its own time (:meth:`cutoff`).
@@ -252,18 +257,19 @@ class Context:
 
         Args:
             args: The ``series`` input's fields.
+            late: As in :meth:`_released`.
 
         Returns:
             The values, oldest first. The last one is at the ticker's newest bar.
         """
         mark = "bars"  # pragma: no mutate, equivalent: the key is unique either way
         fld = args.get("field", VALUE)  # pragma: no mutate, equivalent: one key for no field
-        key = (args["dataset"], args["symbol"], fld, mark, self.ticker)
+        key = (args["dataset"], args["symbol"], fld, mark, self.ticker, str(late))
         got = self.cache.get(key)  # pragma: no mutate, equivalent: a miss works it out again
         if got is not None:
             return got
         xs = self.values("series", args)
-        seen = self._released(args)
+        seen = self._released(args, late)
         stamps = np.array(self.priced_stamps())
         out: list[float] = []
         if xs and len(stamps):
@@ -274,6 +280,23 @@ class Context:
             out = np.array(xs)[idx[start:] - 1].tolist()
         self.cache[key] = out  # pragma: no mutate, equivalent: a miss works the list out again
         return out
+
+    def views(self) -> list[float]:
+        """The daily views of the ticker's Wikipedia article, on its bars (#1334).
+
+        The ticker names its article in its ``wikipedia`` field (``data.article``). The views
+        are the ``wikipedia-pageviews`` series of that title, read as :meth:`aligned` reads a
+        ``series``. So at each bar, the value is the last day's views visible then. A day's
+        bar sits at the end of its UTC day, and it is public a day later (#964).
+
+        Returns:
+            The values, oldest first, or none when the ticker names no article.
+        """
+        title = self.data.article(self.ticker)
+        if title is None:
+            return []
+        args = {"dataset": wikipedia.DATASET, "symbol": title, "field": wikipedia.VIEWS}
+        return self.aligned(args, VIEWS_LATE)
 
     def input(self, op: str, args: Mapping[str, Any]) -> tuple[list[float], int]:
         """An input's values on the clock of the reading, and how many of them it may see.
@@ -286,10 +309,14 @@ class Context:
             The values, oldest first, and the count from the start that are visible. On the
             ticker's bars, a ``series`` is :meth:`aligned`. At an earlier bar's time
             (``asof``), only the values visible then count. A ``ticker`` is
-            :func:`pair_reads.aligned`. Any other input counts all.
+            :func:`pair_reads.aligned`. ``views`` is the ticker's article's views, aligned
+            as a ``series`` is (:meth:`views`). Any other input counts all.
         """
         if op == "ticker":  # another ticker's close, on this ticker's bars (#1188)
             return pair_reads.aligned(self, args["id"])
+        if op == "views":
+            xs = self.views()
+            return xs, len(xs)
         if op == "series" and self.on_bars:
             xs = self.aligned(args)
             return xs, len(xs)

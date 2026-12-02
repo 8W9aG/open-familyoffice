@@ -226,6 +226,24 @@ def test_pull_strategy_pulls_spinco_prices_and_fails_loudly_on_missing_fetcher(t
     assert Store(tmp_path / small.id).bars(Source(spincos.DATASET, "1164863")) == near
 
 
+def test_pull_strategy_pulls_an_hourly_rule_s_page_views_as_daily_bars(tmp_path):
+    from open_familyoffice import wikipedia
+    from open_familyoffice.store import Bar, Store
+
+    rule = {"score": {"views": {}}, "sizing": {"weights": "equal", "side": "long"}}
+    unit = units.Strategy("v", "V", "d", "hourly", "prelive", ("AAPL",), (), {}, rule=rule)
+    views = [Bar("2026-11-30T00:00:00+00:00", {wikipedia.VIEWS: 5.0})]
+    bar = [Bar("2026-11-30T15:00:00+00:00", {"Close": 1.0, "value": 4.0})]
+    fetchers = {"yahoo-finance": lambda *_: bar, "alpha-vantage": lambda *_: [],
+                "fred": lambda *_: bar, wikipedia.DATASET: lambda *_: views}  # fmt: skip
+    now = datetime(2026, 12, 1, tzinfo=UTC)
+    statuses = backtest.pull_strategy(REGISTRY, unit, tmp_path, fetchers, now)
+    article = Source(wikipedia.DATASET, "Apple_Inc.")
+    assert statuses[f"{wikipedia.DATASET}/Apple_Inc."] == "ok"
+    assert Store(tmp_path / unit.id).bars(article, "daily") == views
+    assert Store(tmp_path / unit.id).bars(Source("yahoo-finance", "AAPL"), "hourly") == bar
+
+
 # A write-up's opening names the unit it revises, in the words that the draws' steps use.
 REVISES = re.compile(r"(?:revising|revise draw for|revision of) `([a-z0-9][a-z0-9._-]*)`")
 
