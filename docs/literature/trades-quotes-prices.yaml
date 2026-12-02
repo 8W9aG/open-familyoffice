@@ -1,0 +1,5 @@
+credit: Bouchaud, Bonart, Donier & Gould, 2018
+section: Trading costs and tax
+status: planned
+why: Impact grows with the square root of an order's size against the day's volume, at about one daily
+  volatility times √(Q/V). Read from the preview and the authors' open papers. #699 and #1382 would use it.

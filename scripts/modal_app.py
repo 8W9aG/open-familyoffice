@@ -49,6 +49,7 @@ TASKS = (
     "pull-gdelt",
     "evaluate",
     "split-hourly",
+    "restamp-fx",
     "pull-matches",
     "pull-filings",
     "pull-congress",
@@ -105,6 +106,23 @@ def _build_graph() -> None:
     for line in built.skipped:
         print(f"  skipped {line}")
     volume.commit()
+
+
+def _restamp_fx(apply: bool) -> None:
+    """Restamp the daily FX bars stored before #933 to the day of their close.
+
+    Args:
+        apply: Whether to rewrite the files, or only count them.
+    """
+    import json
+
+    from open_familyoffice import units
+    from open_familyoffice.migrations import restamp_fx
+    from open_familyoffice.store import Store
+
+    print(json.dumps(restamp_fx(Store(Path(DATA)), units.load(), apply), sort_keys=True))
+    if apply:
+        volume.commit()
 
 
 def _split_hourly(apply: bool) -> None:
@@ -256,12 +274,12 @@ def tick(
 
     Args:
         task: ``scheduled`` (default), ``tick-only``, ``evaluate-new``, ``build-graph``,
-            ``evaluate``, ``split-hourly``, ``import-optionsdx``, ``pull-matches``,
+            ``evaluate``, ``split-hourly``, ``restamp-fx``, ``import-optionsdx``, ``pull-matches``,
             ``pull-filings``, ``pull-congress``, ``pull-spinco-prices`` or ``pull-gdelt``.
         arg: Task argument (strategy id, CIKs, year, or ``division:seasons``).
         venue: Cost model venue for ``evaluate``.
         regime: Tax regime code for ``evaluate``.
-        apply: Apply flag for ``split-hourly``.
+        apply: Apply flag for ``split-hourly`` and ``restamp-fx``.
         dictionary_url: Optional HTTPS URL of the Loughran-McDonald dictionary for
             ``pull-filings`` (#1147).
         dictionary_version: Optional version label for ``pull-filings`` (#1147).
@@ -286,6 +304,8 @@ def tick(
         _evaluate(arg, venue, regime)
     elif task == "split-hourly":
         _split_hourly(apply)
+    elif task == "restamp-fx":
+        _restamp_fx(apply)
     elif task == "pull-matches":
         _pull_matches(arg)
     elif task == "pull-filings":
