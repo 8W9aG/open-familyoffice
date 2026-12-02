@@ -28,3 +28,31 @@ As in `yen-calm-filter`: the yen is a safe haven, rising against the dollar when
 Expected: turnover well under 7.4% a day, costs a smaller share of the Sharpe ratio, and a net Sharpe ratio well above 0.07.
 
 Refuted if the net Sharpe ratio is at or below USDJPY's 0.54, or the deflated Sharpe ratio, over its family's trials, is below the harness's level. With FX costs inflated (#1189), a fair net result may be out of reach either way.
+
+## The result
+
+The test: `scripts/backtest.py yen-calm-filter-smoothed`, on Yahoo's daily USDJPY from 1996 to 2026, with the VIX from FRED's vintages, the pair's carry, idle cash at the three-month bill rate and UK tax. The root, `yen-calm-filter`, was rerun so its DSR counts the family's 2 trials: still rejected, DSR 0.435.
+
+**Verdict label: rejected.** The deflated Sharpe ratio is 0.899 against the level 0.95, over 2 trials (#1217).
+
+| Metric | This revision, net | `yen-calm-filter`, net | USDJPY bought and held |
+| --- | --- | --- | --- |
+| A year | +2.1% | +0.2% | +3.8% |
+| Volatility | 7.2% | 7.1% | 7.5% |
+| Sharpe ratio | +0.33 | +0.07 | +0.54 |
+| Max drawdown | −25.8% | −46.8% | −23.5% |
+| Turnover a day | 1.5% | 7.4% | |
+| Costs' share of the Sharpe ratio | 26% | 85% | |
+
+Mean gross exposure was 52.5%.
+
+**The thesis held on costs and failed on its test.** Smoothing the VIX cut turnover by four-fifths, brought costs within the limit of a third, and lifted the net Sharpe ratio from 0.07 to 0.33, with half the drawdown. So most of the old rule's trading was noise, as claimed. But the thesis named a Sharpe ratio at or below USDJPY's 0.54 as a refutation, and 0.33 is below it, so the yen filter still earned less than holding the pair with its carry. FX fills still pay the stock venue's per-share fee (#1189), so the costs are overstated, but they are now only a quarter of the gross Sharpe ratio, and removing them wouldn't close the gap.
+
+## What it did without
+
+- **An FX cost model.** See #1189.
+- **The paper.** Only summaries of Ranaldo and Söderlind (2010) were read (#1082).
+
+## Literature issues opened
+
+None new. #1082 holds the review of Ranaldo and Söderlind (2010).
