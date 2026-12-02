@@ -235,7 +235,7 @@ def act_strategy(registry: Registry, store: Store, s: Strategy, now: datetime,
         """
         delay, timed = fetchers.BACKFILL.get(src.dataset), src.dataset in feed.SCHEDULED
         records = store.records(src) if timed else store.records(src, bars)  # as series reads
-        return vintages.released(records, delay, timed)
+        return vintages.released(records, delay, timed, src.dataset in vintages.ESTIMATED)
 
     data = code.Data(registry, series, first)
     try:
