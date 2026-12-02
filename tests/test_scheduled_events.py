@@ -330,7 +330,8 @@ def test_the_tick_gives_a_strategy_each_scheduled_event_s_first_visibility(tmp_p
     from open_familyoffice import vintages
 
     reg, s, store, ev_src, _px = _ahead(tmp_path)
-    s = replace(s, rule=None)
+    # An hourly strategy reads its prices as hourly bars, but the calendar's one series still.
+    s = replace(s, rule=None, horizon="hourly")
     seen = {}
 
     def targets(data, _now):
