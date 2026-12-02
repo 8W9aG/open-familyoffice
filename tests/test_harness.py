@@ -959,3 +959,44 @@ def test_gaps_in_the_data_are_counted_for_a_daily_strategy_only():
     weekly = evaluate(reg, records, replace(s, horizon="weekly"), _hold, AT, Settings(FREE))
     reason = {e.checks[-1].reason for e in (daily, weekly) if e.checks[-1].name == "data quality"}
     assert len(reason) == 2  # the daily one names the gap, the weekly one doesn't count it
+
+
+@pytest.mark.parametrize("bad", [math.nan, math.inf, -math.inf, True])
+def test_simulate_rejects_non_finite_policy_weights_with_time_and_ticker(bad):
+    m = _two()
+    # Reject on the bar where the bad weight appears, even on a later bar or unlisted ticker bar.
+    pol = lambda now, _w: {"A": bad} if now == m.times[1] else {"A": 0.5}  # noqa: E731
+    with pytest.raises(ValueError, match=f"^{re.escape(m.times[1].isoformat())}: weight for 'A'"):
+        simulate(m, pol, FREE, 1000.0)
+    # A NaN weight on a ticker that is not listed on the first bar is still rejected, not dropped.
+    late = replace(m, closes={**m.closes, "LATE": {m.times[2]: 10.0}})
+    with pytest.raises(
+        ValueError, match=f"^{re.escape(m.times[0].isoformat())}: weight for 'LATE'"
+    ):
+        simulate(late, lambda _n, _w: {"LATE": bad}, FREE, 1000.0)
+
+
+@pytest.mark.parametrize("ticker", ["ZZZ", "EMPTY"])
+def test_simulate_rejects_unknown_or_unpriced_tickers_with_time_and_ticker(ticker):
+    m = _two()
+    with_empty = replace(m, closes={**m.closes, "EMPTY": {}})
+    pol = lambda now, _w: {ticker: 0.5} if now == m.times[1] else {"A": 0.5}  # noqa: E731
+    msg = f"^{re.escape(m.times[1].isoformat())}: {ticker!r} has no closes in the market$"
+    with pytest.raises(ValueError, match=msg):
+        simulate(with_empty, pol, FREE, 1000.0)
+
+
+def test_simulate_accepts_valid_finite_weights_including_late_listed_tickers():
+    m = _two()
+    # LATE has closes on the last two bars only; finite weights before listing go to cash cleanly.
+    times = [*m.times, m.times[-1] + timedelta(days=1)]
+    closes = {
+        "A": {**m.closes["A"], times[3]: 121.0},
+        "LATE": {times[2]: 50.0, times[3]: 55.0},
+    }
+    divs = {"A": {times[1]: 1.0, times[2]: 1.0}, "LATE": {}}
+    extended = Market(times, closes, divs, {"A": {}, "LATE": {}})
+    run = simulate(extended, lambda _n, _w: {"A": 0.5, "LATE": 0.5}, FREE, 1000.0)
+    assert len(run.returns) == 3 and all(math.isfinite(r) for r in run.returns)
+    assert run.held[0] == {"A": 0.5} and run.held[2] == {"A": 0.5, "LATE": 0.5}
+    assert len(run.dividends) == 2
