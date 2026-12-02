@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 # Run land-experiment or next-issue in a fresh Claude Code process per iteration (#1448).
+# With --cli agy, each run is a fresh Antigravity CLI (agy) process instead.
 #
 # Each iteration starts from zero conversation context. The script shows each tool call and
 # text block as it happens, keeps every event in logs/<skill>.events.jsonl, keeps the run's
@@ -25,7 +26,14 @@
 #   --here                    Work in the current folder, with no worktree of its own.
 #   --log PATH                JSONL output file (default: logs/<skill>.jsonl, in the
 #                             worktree).
-#   --permission-mode MODE    Pass --permission-mode MODE to claude (default: auto).
+#   --cli NAME                The agent CLI: claude (default) or agy, the Antigravity CLI.
+#                             A run of agy is a run by another driver: each PR stays a draft
+#                             for a person to review, as with --provider.
+#   --model NAME              The model, passed as --model (default: the CLI's own).
+#   --permission-mode MODE    Pass --permission-mode MODE to claude (default: auto). For agy,
+#                             "auto" passes --mode auto, "bypass" passes
+#                             --dangerously-skip-permissions, "default" passes nothing, and
+#                             any other mode passes --mode MODE.
 #   --max-budget-usd AMOUNT   Cap per-run spend via claude --max-budget-usd.
 #   --provider NAME           Drive each run with another provider's model: deepseek, muse
 #                             or zai (scripts/providers.toml, scripts/provider.py). Each PR
@@ -38,7 +46,7 @@
 set -euo pipefail
 
 usage() {
-  echo "Usage: scripts/agent_loop.sh <land-experiment|next-issue> [--runs N] [--keep-going] [--worktree PATH] [--here] [--log PATH] [--permission-mode MODE] [--max-budget-usd AMT] [--provider NAME] [--quiet] [--stop-file PATH] [--dry-run] [-- <claude args>]" >&2
+  echo "Usage: scripts/agent_loop.sh <land-experiment|next-issue> [--runs N] [--keep-going] [--worktree PATH] [--here] [--log PATH] [--cli claude|agy] [--model NAME] [--permission-mode MODE] [--max-budget-usd AMT] [--provider NAME] [--quiet] [--stop-file PATH] [--dry-run] [-- <claude args>]" >&2
   exit 2
 }
 
@@ -67,6 +75,8 @@ permission_mode="auto"
 max_budget=""
 quiet=false
 provider=""
+cli="claude"
+model=""
 stop_file=""
 dry_run=false
 extra_args=()
@@ -106,6 +116,16 @@ while [ "$#" -gt 0 ]; do
       max_budget="$2"
       shift 2
       ;;
+    --cli)
+      [ "$#" -ge 2 ] || usage
+      cli="$2"
+      shift 2
+      ;;
+    --model)
+      [ "$#" -ge 2 ] || usage
+      model="$2"
+      shift 2
+      ;;
     --provider)
       [ "$#" -ge 2 ] || usage
       provider="$2"
@@ -138,6 +158,24 @@ while [ "$#" -gt 0 ]; do
       ;;
   esac
 done
+
+case "$cli" in
+  claude) ;;
+  agy)
+    if [ -n "$provider" ] && [ "$provider" != anthropic ]; then
+      echo "--provider works only with --cli claude: agy chooses its model with --model" >&2
+      exit 2
+    fi
+    if [ -n "$max_budget" ]; then
+      echo "--max-budget-usd works only with --cli claude: agy has no spending cap" >&2
+      exit 2
+    fi
+    ;;
+  *)
+    echo "Unknown CLI: $cli (expected claude or agy)" >&2
+    exit 2
+    ;;
+esac
 
 case "$max_runs" in
   ''|*[!0-9]*)
@@ -214,22 +252,55 @@ fresh_worktree() {
 # "context: fork" would run it in a forked subagent, and claude -p streams almost nothing of
 # a forked subagent's work. Each run here already starts from an empty context.
 prompt="Run the ${skill} skill. Read .claude/skills/${skill}/SKILL.md and follow it here, in this session. Don't start it with the Skill tool or as a subagent: this process is already a fresh context, and its output streams to the terminal."
-cmd=(
-  claude -p "$prompt"
-  --output-format stream-json
-  --verbose
-  --no-session-persistence
-  --permission-mode "$permission_mode"
-)
-if [ -n "$max_budget" ]; then
-  cmd+=(--max-budget-usd "$max_budget")
-fi
-if [ "${#extra_args[@]}" -gt 0 ]; then
-  cmd+=("${extra_args[@]}")
+driver="anthropic"
+if [ "$cli" = agy ]; then
+  # agy is the Antigravity CLI. Its installer puts it in ~/.gemini/bin, which may not be on
+  # PATH. AGY names another binary.
+  agy=${AGY:-$(command -v agy || printf '%s' "$HOME/.gemini/bin/agy")}
+  driver="agy/${model:-default}"
+  case "$permission_mode" in
+    auto) permission=(--mode auto) ;;
+    bypass|bypassPermissions) permission=(--dangerously-skip-permissions) ;;
+    default) permission=() ;;
+    *) permission=(--mode "$permission_mode") ;;
+  esac
+  # OFO_DRIVER (open_familyoffice.draw.DRIVER) names the driver for the draw ledger and the
+  # skills. driver_bin's gh keeps each PR a draft for a person to review.
+  cmd=(
+    env "OFO_DRIVER=${driver}" "PATH=${scripts}/driver_bin:${PATH}"
+    "$agy" -p "$prompt"
+    --output-format stream-json
+  )
+  # An empty array is "unbound" to bash 3.2 under set -u, so add it only when it has items.
+  if [ "${#permission[@]}" -gt 0 ]; then
+    cmd+=("${permission[@]}")
+  fi
+  if [ -n "$model" ]; then
+    cmd+=(--model "$model")
+  fi
+  if [ "${#extra_args[@]}" -gt 0 ]; then
+    cmd+=("${extra_args[@]}")
+  fi
+else
+  cmd=(
+    claude -p "$prompt"
+    --output-format stream-json
+    --verbose
+    --no-session-persistence
+    --permission-mode "$permission_mode"
+  )
+  if [ -n "$max_budget" ]; then
+    cmd+=(--max-budget-usd "$max_budget")
+  fi
+  if [ "${#extra_args[@]}" -gt 0 ]; then
+    cmd+=("${extra_args[@]}")
+  fi
+  if [ -n "$model" ]; then
+    cmd+=(--model "$model")
+  fi
 fi
 
 # With a provider, provider.py sets the environment for its model, then runs claude.
-driver="anthropic"
 if [ -n "$provider" ] && [ "$provider" != anthropic ]; then
   driver=$(python3 "$scripts/provider.py" driver "$provider")  # fails for an unknown name
   cmd=(python3 "$scripts/provider.py" exec "$provider" -- "${cmd[@]}")
@@ -242,6 +313,10 @@ if [ "$dry_run" = true ]; then
   exit 0
 fi
 
+if [ "$cli" = agy ] && [ ! -x "$agy" ]; then
+  echo "agy not found at $agy: install the Antigravity CLI, or set AGY to its path" >&2
+  exit 2
+fi
 if [ "$here" != true ]; then
   prepare_worktree
 fi

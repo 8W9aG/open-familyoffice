@@ -13,10 +13,11 @@ This skill turns one draw into a merged PR (#610). Each run starts in a fresh co
 - **Interactive loop:** Run `/loop /land-experiment`. The `context: fork` frontmatter starts each firing in an isolated subagent, so the parent keeps only the final `RESULT:` line. If a runner ignores `context: fork`, call the Agent tool once per firing and return only the `RESULT:` line.
 - **Unattended headless loop:** Run `scripts/agent_loop.sh land-experiment` (pass `--runs N` to cap iterations). The loop works in its own worktree, `../<repo>-land-experiment`, and makes it when it doesn't exist. Before each run, it moves that worktree to the newest `origin/main`. It refuses uncommitted changes there. Each run starts a fresh `claude -p` process and shows each tool call as it happens. The run follows this file in its own session, not in a forked subagent: `claude -p` streams almost nothing of a fork's work. `--quiet` shows only the summary line. The script keeps the result in `logs/land-experiment.jsonl` and every event in `logs/land-experiment.events.jsonl`, and prints one token summary line. To stop after the current run, press Ctrl-C once or `touch ../<repo>-land-experiment/logs/land-experiment.stop`. Press Ctrl-C twice to stop at once.
 - **Another provider's model:** Run `scripts/agent_loop.sh land-experiment --provider deepseek` (or `muse` or `zai`). See `docs/providers.md`.
+- **The Antigravity CLI (`agy`):** Run `scripts/agent_loop.sh land-experiment --cli agy --model <name>`. `agy models` lists the models. See `docs/providers.md`.
 
 ## Another provider
 
-Check the driver first: `echo "$OFO_DRIVER"`. When it is set, a model other than Claude works this run, and a person reviews its work before it merges:
+Check the driver first: `echo "$OFO_DRIVER"`. When it is set, another model or another CLI works this run, and a person reviews its work before it merges:
 
 - Put `Driver: <the value of $OFO_DRIVER>` as the first line of the PR body.
 - Keep the PR a draft. Don't run `gh pr ready` or `gh pr merge`. The `gh` on `PATH` refuses both, and it opens each PR as a draft.
