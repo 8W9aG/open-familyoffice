@@ -1,0 +1,34 @@
+# Pre-FOMC drift on SPY, sized to SPY's risk
+
+Draw `draw-1202053645`: a revise draw for `pre-fomc-drift` (daily, equities). It is a new trial in that family, and `pre-fomc-drift` stays published unchanged. This thesis was written before any test.
+
+## What failed in `pre-fomc-drift`
+
+It holds SPY from the close on the eve of each scheduled FOMC statement to the close on its day, and bills otherwise. It is a candidate: a net Sharpe ratio of 1.09 and a DSR of 1.000 over 1 trial. Its one failed check is the excess over SPY bought and held, −0.000267 a period. A book in SPY on 3% of days, at 3.3% volatility a year, can't match the mean return of a book that is always in, at 16.5% volatility, whatever the drift.
+
+## The claim
+
+The drift's Sharpe ratio is high enough to compete with SPY at the same risk. So hold SPY at a gross of 5 on FOMC eves, about the factor between SPY's volatility and the rule's, and the book's mean return comes close to SPY's, with a higher Sharpe ratio and a far smaller drawdown.
+
+## The mechanism
+
+As in `pre-fomc-drift`: Lucca and Moench find that US stocks rise in the 24 hours before scheduled FOMC statements, by 49 bp on average from 1994 to 2011. The risk on those days is a single day's market risk, so scaling the position scales return and risk together, and the Sharpe ratio stays about the same, less the cost of borrowing. Borrowed cash pays the bill rate plus the venue's margin spread.
+
+## The sources
+
+- Lucca, D. O. and Moench, E. (2015). The pre-FOMC announcement drift. *Journal of Finance*. The volume and pages weren't checked. As `pre-fomc-drift` cites it: stocks rose 49 bp in the 24 hours before scheduled FOMC statements, 1994 to 2011. The same note says a rough check found SPY's FOMC-day return near zero since 2016.
+- `pre-fomc-drift`'s run.
+
+## The exact rule
+
+`pre-fomc-drift`'s rule with the book scaled: `leverage: 5` and `gross: 5`, so on each FOMC eve the book holds SPY at five times its capital, and bills otherwise. Everything else is the same: the eve from the macro calendar's `fomc.ahead`, with no look-ahead, and close-to-close holding. Benchmark: SPY bought and held.
+
+The factor 5 is the ratio of SPY's volatility to the rule's, 16.5% over 3.3%, rounded, chosen from `pre-fomc-drift`'s record before this test. It wasn't tuned to beat SPY.
+
+**A family.** `gross` sits in the rule's sizing as a parameter name, so this may hash to a new family. Either way the DSR counts 1 trial (#1217).
+
+## The result expected, and what refutes it
+
+Expected: a net Sharpe ratio near `pre-fomc-drift`'s 1.09, a mean return a year a little below SPY's 9.5%, and a drawdown much smaller than SPY's −49.4%.
+
+Refuted if the net Sharpe ratio falls below SPY's 0.63, or the deflated Sharpe ratio is below the harness's level. If the drift faded after 2016, as the earlier note suggests, five times the exposure magnifies those losing years.
