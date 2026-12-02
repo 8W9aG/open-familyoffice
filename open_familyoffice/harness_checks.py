@@ -19,7 +19,7 @@ from dataclasses import replace
 from datetime import datetime
 from typing import TYPE_CHECKING
 
-from open_familyoffice import betas, cash, dividend_tax, fills, growth
+from open_familyoffice import betas, cash, dividend_tax, fills, growth, tails
 from open_familyoffice.evaluation import WARNING, Check, Estimate, Evaluation
 from open_familyoffice.metrics import min_track_record, moments, sharpe_ratio
 from open_familyoffice.tax import REGIMES
@@ -130,7 +130,10 @@ def with_checks(e: Evaluation, run: Run, registry: Registry, tickers: Sequence[s
     )  # fmt: skip
     checks += _warnings(run, registry, tickers, settings, gross_cap)
     pace, warning = speed(run, settings.capital)
-    return replace(e, metrics=metrics | pace, checks=e.checks + checks + warning)
+    tail_metrics, tail_warning = tails.report(run.returns)
+    return replace(
+        e, metrics=metrics | pace | tail_metrics, checks=e.checks + checks + warning + tail_warning
+    )
 
 
 def averages(returns: Sequence[float]) -> dict[str, Estimate]:
