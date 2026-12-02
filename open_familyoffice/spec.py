@@ -27,7 +27,10 @@ forecasts with today's inputs (#824). ``filed`` is a field of the ticker's own f
 ``sec-xbrl``, such as its annual revenue, as filed by then (#828). ``insider`` reads a field
 of the ticker's Form 4 filings in ``sec-insiders``, summed onto each trading day (#908). A
 rule can use it for net open-market purchases over a window (Lakonishok & Lee, 2001, #910;
-Cohen, Malloy & Pomorski, 2012, #911). ``member`` is 1 while the
+Cohen, Malloy & Pomorski, 2012, #911). ``views`` reads the daily views of the ticker's own
+English Wikipedia article in ``wikipedia-pageviews``, on the ticker's bars (#1334). At each
+bar it is the last day's views visible then, and a day counts as known a day after it ends.
+A ticker with no article has no value. ``member`` is 1 while the
 ticker is a member of an index, as known then, else 0 (#865). Each other node reads its
 children at an offset of ``back`` bars, so ``lag`` and the crossings need no state. Beside the
 ticker's bars, a ``series`` is read on those bars, at each its last value visible then (#1074,
@@ -70,6 +73,7 @@ GRAMMAR: dict[str, dict[str, str]] = {
     **{op: {"days": "text"} for op in MONTH_DAYS},
     "filed": {"field": "text"},
     "insider": {"field": "text"},
+    "views": {},  # the ticker's own Wikipedia article's daily views (#1334)
     "earnings": {"field": "text"},
     "member": {"index": "text"},
     "since": {"event": "text"},
@@ -369,6 +373,31 @@ def earnings_fields(rule: Any) -> set[str]:
         The fields.
     """
     return _found(rule, "earnings", "field")
+
+
+def uses(rule: Any, op: str) -> bool:
+    """Return whether a rule has a node of one operator anywhere, such as ``views`` (#1334).
+
+    Args:
+        rule: A checked rule, or any part of one.
+        op: The operator.
+
+    Returns:
+        True when some node in the rule is ``op``.
+
+    Examples:
+        >>> uses({"score": {"mean": {"of": {"views": {}}, "window": "n"}}}, "views")
+        True
+        >>> uses([{"price": {}}], "views")
+        False
+        >>> uses("views", "views")
+        False
+    """
+    if isinstance(rule, list):
+        return any(uses(x, op) for x in rule)
+    if not isinstance(rule, Mapping):
+        return False
+    return op in rule or any(uses(v, op) for v in rule.values())
 
 
 def indexes(rule: Any) -> set[str]:

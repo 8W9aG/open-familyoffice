@@ -283,7 +283,8 @@ def simulate(m: Market, policy: Policy, model: CostModel, capital: float,  # lon
     return Run(tuple(t.isoformat() for t in m.times[1:]), tuple(returns),
                statistics.fmean(turnovers), costs, tuple(trades), short, tuple(held),
                tuple(bills) if m.cash else (), financed, worst, capped, unvolumed,
-               tuple(received), unfilled, touched, ruined)  # fmt: skip
+               tuple(received), unfilled, touched, ruined,
+               cash.gaps(m.cash, m.times[1:]))  # fmt: skip
 
 
 def benchmark_runs(m: Market, tickers: Sequence[str], model: CostModel,
