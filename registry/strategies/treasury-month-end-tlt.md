@@ -28,3 +28,35 @@ As in `treasury-month-end`: at each month's end, bond indices add newly issued s
 Expected: a positive mean excess over bills after costs.
 
 Refuted if the mean excess over bills after costs is at or below zero, or the deflated Sharpe ratio is below the harness's level.
+
+## The result
+
+The test: `scripts/backtest.py treasury-month-end-tlt`, on Yahoo's daily TLT from 2002-07-31 to 2026-12-01 (6,124 periods), with TLT's quoted 1 bp spread, idle cash at the three-month bill rate and UK tax.
+
+**Verdict label: candidate, provisionally.** The deflated Sharpe ratio is 0.963 against the level 0.95, but "over 1 trial". Its family holds at least two: `treasury-month-end` on IEF was the first. The ledger keys trials by unit id, so a revision saved as a new unit counts only its own runs (#1217). With two trials the bar is higher, and a margin of 0.013 may not clear it. StepM rejects a zero alpha. The mean excess over TLT after costs and tax is −0.000036 a period, so it isn't a paper trade.
+
+| Metric | Strategy, net | TLT bought and held | `treasury-month-end` on IEF, net |
+| --- | --- | --- | --- |
+| Total | +58.0% | +76.6% | +5.9% |
+| A year | +1.9% | +2.4% | +0.2% |
+| Volatility | 5.7% | 8.9% | 2.7% |
+| Sharpe ratio | +0.36 | +0.31 | +0.10 |
+| Max drawdown | −20.9% | −34.5% | −18.6% |
+| Costs, a share of capital | 7.2% | | 47.8% |
+| Costs' share of the Sharpe ratio | 13% | | 88% |
+
+Mean gross exposure was 13.9%, about 3 days in 21.
+
+**The thesis held.** It named a mean excess over bills after costs at or below zero, or a DSR under the level, as refutations. Neither applies: its Sharpe ratio over the bill rate is positive, and the DSR clears 0.95 as the harness counts it. On TLT, with a quoted spread, the costs fell from 88% of the Sharpe ratio to 13%. The rule earned a Sharpe ratio above holding TLT, while in the market a seventh of the time.
+
+**How much of that is the spread, and how much the duration, wasn't separated.** IEF's spread was estimated from ranges and TLT's is quoted. A run of IEF with a quoted spread would split the two.
+
+## What it did without
+
+- **The family's trial count.** The DSR counts 1 trial, not the family's 2 or more (#1217).
+- **An exchange holiday calendar.** The count is of weekdays (#1203).
+- **A split at 2015.** The New York Fed finds the effect grew after 2015, which wasn't tested.
+
+## Literature issues opened
+
+None new. #1207 holds the review of Hartley & Schwarz (2019). Issue #1217, not literature: revisions' DSR counts 1 trial.
