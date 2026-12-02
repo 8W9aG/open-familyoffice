@@ -12,6 +12,11 @@
 # moves the worktree to the newest origin/main. It refuses a worktree with uncommitted
 # changes, and stops when a run leaves some.
 #
+# A loop locks its worktree (logs/agent_loop.lock, a link to the loop's process ID) until
+# it exits. When another live loop holds ../<repo>-<skill>, or it has uncommitted changes,
+# the loop takes ../<repo>-<skill>-2, then -3, and so on. A lock whose process has ended is
+# taken over.
+#
 # To stop after the current run, press Ctrl-C once, or create the stop file
 # (default logs/<skill>.stop in the worktree) from another terminal. Press Ctrl-C twice to
 # stop at once.
@@ -22,7 +27,9 @@
 # Options:
 #   --runs N                  Stop after N runs (default: 0, unlimited).
 #   --keep-going              Continue after a failed run instead of stopping.
-#   --worktree PATH           The worktree to work in (default: ../<repo>-<skill>).
+#   --worktree PATH           The worktree to work in (default: the first free one of
+#                             ../<repo>-<skill>, ../<repo>-<skill>-2, ...). A named worktree
+#                             that another loop holds is refused.
 #   --here                    Work in the current folder, with no worktree of its own.
 #   --log PATH                JSONL output file (default: logs/<skill>.jsonl, in the
 #                             worktree).
@@ -74,6 +81,7 @@ max_runs=0
 keep_going=false
 log_file=""
 worktree=""
+named=false
 here=false
 permission_mode=""  # empty: the CLI's default, below
 max_budget=""
@@ -98,6 +106,7 @@ while [ "$#" -gt 0 ]; do
       ;;
     --worktree)
       [ "$#" -ge 2 ] || usage
+      named=true
       worktree="$2"
       shift 2
       ;;
@@ -214,43 +223,20 @@ if [ "$here" != true ]; then
   fi
   worktree=$(absolute "$worktree")
 fi
-place=${worktree:-$PWD}
-[ -n "$log_file" ] || log_file="$place/logs/${skill}.jsonl"
-[ -n "$stop_file" ] || stop_file="$place/logs/${skill}.stop"
+given_log=$log_file
+given_stop=$stop_file
 
-# Make the worktree when it doesn't exist, and check that it is safe to work in.
-prepare_worktree() {
-  if [ ! -e "$worktree" ]; then
-    git -C "$main" fetch -q origin main
-    git -C "$main" worktree add -q --detach "$worktree" origin/main
-    echo "created the worktree $worktree" >&2
-  fi
-  local found
-  found=$(git -C "$worktree" rev-parse --path-format=absolute --git-common-dir 2>/dev/null || true)
-  if [ "$found" != "$common" ]; then
-    echo "$worktree is not a worktree of $main" >&2
-    exit 2
-  fi
-  if [ "$(cd "$worktree" && pwd -P)" = "$(cd "$main" && pwd -P)" ]; then
-    echo "$worktree is the main checkout: pass --here to work in it" >&2
-    exit 2
-  fi
-  # git ignores .env, so a new worktree has none. Link the main checkout's.
-  if [ ! -e "$worktree/.env" ] && [ -f "$main/.env" ]; then
-    ln -s "$main/.env" "$worktree/.env"
-  fi
+# The log and the stop file: the ones given, else those in the folder the loop works in.
+set_paths() {
+  place=${worktree:-$PWD}
+  log_file=${given_log:-"$place/logs/${skill}.jsonl"}
+  stop_file=${given_stop:-"$place/logs/${skill}.stop"}
 }
+set_paths
 
-# Before each run: stop on uncommitted changes, else move to the newest origin/main.
-fresh_worktree() {
-  if [ -n "$(git -C "$worktree" status --porcelain)" ]; then
-    echo "$worktree has uncommitted changes. Commit or discard them, then start again." >&2
-    git -C "$worktree" status --short >&2
-    exit 2
-  fi
-  git -C "$worktree" fetch -q origin main
-  git -C "$worktree" switch -q --detach origin/main
-}
+# The worktree's functions: claim_worktree, release_lock, choose_worktree, fresh_worktree.
+# shellcheck source=scripts/agent_loop_worktree.sh
+source "$scripts/agent_loop_worktree.sh"
 
 # The prompt asks Claude to follow the skill in this session, not as "/<skill>". The skill's
 # "context: fork" would run it in a forked subagent, and claude -p streams almost nothing of
@@ -332,7 +318,9 @@ if [ "$cli" = agy ] && [ ! -x "$agy" ]; then
   exit 2
 fi
 if [ "$here" != true ]; then
-  prepare_worktree
+  trap release_lock EXIT
+  choose_worktree
+  set_paths
 fi
 cd "$place"
 if [ -f .env ]; then

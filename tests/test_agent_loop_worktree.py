@@ -4,8 +4,10 @@ from __future__ import annotations
 
 import json
 import os
+import signal
 import stat
 import subprocess
+import time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -39,7 +41,7 @@ def _repo(tmp_path: Path) -> Path:
 def _env(tmp_path: Path, script: str) -> dict[str, str]:
     """PATH with a fake claude that runs ``script`` and then prints one result."""
     bin_dir = tmp_path / "bin"
-    bin_dir.mkdir(exist_ok=True)
+    bin_dir.mkdir(parents=True, exist_ok=True)
     fake = bin_dir / "claude"
     fake.write_text(
         f"#!/usr/bin/env bash\n{script}\nprintf '%s\\n' '{json.dumps(RESULT)}'\n", encoding="utf-8"
@@ -92,8 +94,18 @@ def test_the_loop_refuses_uncommitted_changes_and_stops_when_a_run_leaves_some(t
     worktree = tmp_path / "repo-next-issue"
     log = (worktree / "logs" / "next-issue.jsonl").read_text().splitlines()
     assert len(log) == 1  # the first run ran, and the second refused to start
-    again = _loop(main, env, "--runs", "1")
-    assert again.returncode == 2 and "has uncommitted changes" in again.stderr
+    assert not (worktree / "logs" / "agent_loop.lock").exists()  # released on the way out
+
+    # The next loop leaves that worktree for a person to look at, and takes the next one.
+    quiet = _env(tmp_path, "true")
+    again = _loop(main, quiet, "--runs", "1")
+    assert again.returncode == 0, again.stderr
+    assert f"{worktree} has uncommitted changes: trying the next" in again.stderr
+    assert f"created the worktree {worktree}-2" in again.stderr
+    # A named worktree with uncommitted changes is refused.
+    named = _loop(main, quiet, "--runs", "1", "--worktree", str(worktree))
+    assert named.returncode == 2 and "has uncommitted changes" in named.stderr
+    assert "left-behind.txt" in named.stderr
 
 
 def test_the_loop_refuses_a_folder_that_isnt_its_worktree(tmp_path):
@@ -119,3 +131,85 @@ def test_the_loop_works_in_a_named_worktree_and_keeps_relative_paths(tmp_path):
     dry = _loop(main, env, "--dry-run")
     assert f"folder: {tmp_path / 'repo-next-issue'}" in dry.stderr
     assert not (tmp_path / "repo-next-issue").exists()  # a dry run makes nothing
+
+
+def _wait_for(path: Path, seconds: float = 30) -> None:
+    """Wait until ``path`` exists."""
+    deadline = time.monotonic() + seconds
+    while not path.exists():
+        if time.monotonic() > deadline:
+            raise AssertionError(f"{path} never appeared")
+        time.sleep(0.05)
+
+
+def test_a_second_loop_takes_the_next_worktree_while_the_first_holds_its_own(tmp_path):
+    main = _repo(tmp_path)
+    started = tmp_path / "started"
+    # The first loop's run waits for the file "go", so it holds its worktree meanwhile.
+    env = _env(tmp_path, f'touch "{started}"; while [ ! -e "{tmp_path}/go" ]; do sleep 0.05; done')
+    first = subprocess.Popen(
+        [str(LOOP), "next-issue", "--quiet", "--runs", "1"],
+        cwd=main, env=env, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True,
+    )  # fmt: skip
+    try:
+        _wait_for(started)
+        lock = tmp_path / "repo-next-issue" / "logs" / "agent_loop.lock"
+        assert lock.is_symlink() and os.readlink(lock) == str(first.pid)
+        second = _loop(main, _env(tmp_path / "other", "true"), "--runs", "1")
+        assert second.returncode == 0, second.stderr
+        assert f"{tmp_path / 'repo-next-issue'} is in use by another loop" in second.stderr
+        assert f"created the worktree {tmp_path / 'repo-next-issue'}-2" in second.stderr
+        assert not (tmp_path / "repo-next-issue-2" / "logs" / "agent_loop.lock").exists()
+        named = _loop(main, env, "--worktree", str(tmp_path / "repo-next-issue"))
+        assert named.returncode == 2
+        assert f"is in use by another loop (process {first.pid})" in named.stderr
+    finally:
+        (tmp_path / "go").touch()
+        first.communicate(timeout=30)
+    assert first.returncode == 0
+    assert not lock.exists()  # released when the first loop ended
+
+
+def test_a_lock_whose_process_has_ended_is_taken_over(tmp_path):
+    main = _repo(tmp_path)
+    env = _env(tmp_path, "true")
+    assert _loop(main, env, "--runs", "1").returncode == 0  # makes the worktree
+    lock = tmp_path / "repo-next-issue" / "logs" / "agent_loop.lock"
+    gone = subprocess.Popen(["true"])
+    gone.wait()
+    lock.symlink_to(str(gone.pid))
+    done = _loop(main, env, "--runs", "1")
+    assert done.returncode == 0, done.stderr
+    assert f"took over the lock of process {gone.pid}, which has ended" in done.stderr
+    assert "created the worktree" not in done.stderr  # the same worktree
+    assert not lock.exists()
+
+
+def test_two_ctrl_cs_release_the_lock_too(tmp_path):
+    main = _repo(tmp_path)
+    started = tmp_path / "started"
+    env = _env(tmp_path, f'touch "{started}"; sleep 30')
+    loop = subprocess.Popen(
+        [str(LOOP), "next-issue", "--quiet", "--runs", "1"],
+        cwd=main, env=env, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True,
+    )  # fmt: skip
+    _wait_for(started)
+    lock = tmp_path / "repo-next-issue" / "logs" / "agent_loop.lock"
+    assert lock.is_symlink()
+    loop.send_signal(signal.SIGINT)
+    time.sleep(0.3)
+    loop.send_signal(signal.SIGINT)
+    loop.communicate(timeout=10)
+    assert loop.returncode == 130
+    assert not lock.exists()
+
+
+def test_the_loop_gives_up_when_every_worktree_is_taken(tmp_path):
+    main = _repo(tmp_path)
+    for n in range(1, 10):
+        name = "repo-next-issue" if n == 1 else f"repo-next-issue-{n}"
+        (tmp_path / name).mkdir()  # a folder that isn't a worktree can't be used
+    done = _loop(main, _env(tmp_path, "true"), "--runs", "1")
+    assert done.returncode == 2
+    assert "is not a worktree of" in done.stderr
+    assert "no free worktree among" in done.stderr
