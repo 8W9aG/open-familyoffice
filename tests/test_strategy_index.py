@@ -1,5 +1,6 @@
 """The strategies' index pages: the best, the newest, and every strategy in each order (#1056)."""
 
+import json
 import math
 import os
 import subprocess
@@ -10,18 +11,32 @@ from types import SimpleNamespace
 import pytest
 from labinacan.site import build as site_build
 
-from open_familyoffice import site
+from open_familyoffice import labels, site
 from open_familyoffice import strategy_index as si
 from open_familyoffice.backtests import BENCHMARK, NET
+from open_familyoffice.evaluation import Estimate
 from tests.test_tearsheet import _record, _series
 from tests.test_units import root  # noqa: F401  (a fixture)
 
 TEMPLATES = Path(__file__).parents[1] / "templates"
 
 
-def _row(id_, verdict=None, sharpe=None, added=None):
+def _row(id_, verdict=None, sharpe=None, added=None, time_in_market=None, capital_efficiency=None):
     unit = SimpleNamespace(id=id_, name=id_.title(), horizon="daily", status="prelive")
-    return si.Row(unit, verdict, "", None, None, None, sharpe, None, None, added)
+    return si.Row(
+        unit,
+        verdict,
+        "",
+        None,
+        None,
+        None,
+        sharpe,
+        None,
+        time_in_market,
+        capital_efficiency,
+        None,
+        added,
+    )
 
 
 def test_best_ranks_by_tier_then_sharpe_with_none_last():
@@ -63,28 +78,62 @@ def test_pages_give_ten_of_each_on_the_index_and_every_one_elsewhere():
     assert index["rows"][0].unit.id == "s11" and index["recent"][0].unit.id == "s11"
     assert [len(pages[p]["rows"]) for p in ("top.html", "newest.html")] == [12, 12]
     assert pages["top.html"]["view"] == "top" and pages["newest.html"]["shown"] is si.shown
+    assert pages["index.html"]["metric_label"] is labels.label
+    assert pages["top.html"]["metric_text"] is si.metric_text
+    assert si.metric_text("time in market", 0.456) == "45.6%"
+    assert si.metric_text("capital efficiency", 0.123) == "+12.3%"
+    assert si.metric_text("capital efficiency", -0.05) == "-5.0%"
+    assert si.metric_text("time in market", None) == "—"
     with pytest.raises(ValueError, match="can't be called newest, top"):
         si.pages([SimpleNamespace(id="top"), SimpleNamespace(id="newest")], {})
 
 
 def test_a_row_takes_the_numbers_from_the_evaluation_or_else_the_backtest():
     record = _record(_series([0.01, -0.02, 0.03, 0.01]))
+    record = replace(
+        record,
+        metrics={
+            **record.metrics,
+            "time in market": Estimate(0.456),
+            "capital efficiency": Estimate(0.123),
+        },
+    )
     found = si.row(SimpleNamespace(id="pair"), record, None, 0.5, "2026-12-01")
     assert (found.verdict, found.source, found.trials, found.dsr) == ("candidate", "", 2, 0.97)
+    assert found.time_in_market == 0.456 and found.capital_efficiency == 0.123
     assert found.sharpe is not None and found.drawdown is not None and found.a_year is not None
     net = {"a year": 0.1, "sharpe": 0.5, "max drawdown": math.nan}
-    record_ = {"verdict": "rejected", NET: net, BENCHMARK: {}, "metrics": {"dsr": 0.2}}
+    record_ = {
+        "verdict": "rejected",
+        NET: net,
+        BENCHMARK: {},
+        "metrics": {"dsr": 0.2, "time in market": 0.35, "capital efficiency": math.nan},
+    }
     kept = SimpleNamespace(record=record_, run="2026-11-29T12:00:00+00:00")
     found = si.row(SimpleNamespace(id="pair"), None, kept, None, None)
     assert (found.verdict, found.source, found.a_year, found.sharpe) == ("rejected", "backtest",
                                                                          0.1, 0.5)  # fmt: skip
     assert found.drawdown is None and found.dsr == 0.2 and found.trials is None
+    assert found.time_in_market == 0.35 and found.capital_efficiency is None
     kept.record["metrics"] = {}
-    assert si.row(SimpleNamespace(id="pair"), None, kept, None, None).dsr is None
+    no_metrics = si.row(SimpleNamespace(id="pair"), None, kept, None, None)
+    assert (no_metrics.dsr, no_metrics.time_in_market, no_metrics.capital_efficiency) == (
+        None,
+        None,
+        None,
+    )
+    kept.record.pop("metrics")
+    assert si.row(SimpleNamespace(id="pair"), None, kept, None, None).time_in_market is None
     bare = replace(record, metrics={})
-    assert si.row(SimpleNamespace(id="pair"), bare, None, None, None).dsr is None
+    bare_row = si.row(SimpleNamespace(id="pair"), bare, None, None, None)
+    assert (bare_row.dsr, bare_row.time_in_market, bare_row.capital_efficiency) == (
+        None,
+        None,
+        None,
+    )
     empty = si.row(SimpleNamespace(id="pair"), None, None, None, None)
     assert (empty.verdict, empty.source, empty.sharpe, empty.dsr) == (None, "", None, None)
+    assert empty.time_in_market is None and empty.capital_efficiency is None
 
 
 def _git(cwd, *args, when=None):
@@ -114,8 +163,54 @@ def test_added_is_the_first_commit_of_each_strategy_yaml(tmp_path):
 
 
 def test_the_three_pages_are_built_and_link_each_other(root, tmp_path):  # noqa: F811
+    # Add a second strategy so one row has both metrics and one has neither.
+    (root / "strategies" / "bare.yaml").write_text(
+        (root / "strategies" / "pair.yaml").read_text().replace("Pair", "Bare")
+    )
+    bt_dir = tmp_path / "backtests"
+    bt_dir.mkdir()
+    from open_familyoffice import backtests as bt
+    from open_familyoffice import units
+
+    reg = units.load(root)
+    pair_unit = reg.strategies["pair"]
+    (bt_dir / "pair.json").write_text(
+        json.dumps(
+            {
+                "strategy": "pair",
+                "fingerprint": bt.fingerprint(pair_unit),
+                "context": bt.context_fingerprint(reg, pair_unit),
+                "run": "2026-12-01T00:00:00+00:00",
+                "start": "2020-01-02T00:00:00+00:00",
+                "end": "2025-12-31T00:00:00+00:00",
+                "periods": 4,
+                "verdict": "candidate",
+                "checks": [],
+                NET: {
+                    "total": 0.1,
+                    "a year": 0.05,
+                    "volatility": 0.1,
+                    "sharpe": 0.5,
+                    "max drawdown": -0.04,
+                },
+                BENCHMARK: {
+                    "total": 0.08,
+                    "a year": 0.04,
+                    "volatility": 0.1,
+                    "sharpe": 0.4,
+                    "max drawdown": -0.05,
+                },
+                "metrics": {
+                    "dsr": 0.85,
+                    "time in market": 0.456,
+                    "capital efficiency": 0.123,
+                },
+                "series": [],
+            }
+        )
+    )
     out = tmp_path / "dist"
-    section = site.units_section(root, None, tmp_path / "backtests")
+    section = site.units_section(root, None, bt_dir)
     site_build.build(out, templates=TEMPLATES, sections=(section,))
     index, top, newest = ((out / "strategies" / f"{p}.html").read_text()
                           for p in ("index", "top", "newest"))  # fmt: skip
@@ -127,6 +222,12 @@ def test_the_three_pages_are_built_and_link_each_other(root, tmp_path):  # noqa:
     assert 'href="../strategies/pair.html"' in top and "not evaluated" in newest
     assert "strategies: " in index or "strategy: " in index
     assert "No strategies yet." not in index
+    for html in (index, top, newest):
+        assert labels.label("time in market") in html
+        assert labels.label("capital efficiency") in html
+        assert "45.6%" in html and "+12.3%" in html
+        assert ">—<" in html
+        assert "docs/soundness.md" in html and "(M10)" in html
 
 
 def test_facts_date_each_strategy_but_not_a_portfolio(tmp_path, monkeypatch):
