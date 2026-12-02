@@ -124,14 +124,15 @@ def test_a_failed_or_skipped_pull_is_logged_and_the_tick_goes_on(root, tmp_path)
                             "rates/DGS10": "no key: set FRED_API_KEY",
                             "prices/BBB": "error: RuntimeError: the source is down"}  # fmt: skip
     assert store.last_pull(Source("prices", "AAA")) is None  # so the next tick tries again
-    report = tick.run(load(root), store, T1, {})
-    assert report.pulls["prices/AAA"] == "no fetcher for prices"
+    with pytest.raises(ValueError, match=r"no fetcher for dataset\(s\): prices, rates"):
+        tick.run(load(root), store, T1, {})
+    # Direct tick.pull still logs missing fetchers for ad-hoc pulls.
+    statuses = tick.pull(store, {}, {(Source("prices", "AAA"), "daily"): "daily"}, T1)
+    assert statuses["prices/AAA"] == "no fetcher for prices"
     assert [p["status"] for p in store.pulls()] == [  # the log keeps each failure's status
         "error: RuntimeError: the source is down",
         "no key: set FRED_API_KEY",
         "error: RuntimeError: the source is down",
-        "no fetcher for prices",
-        "no fetcher for rates",
         "no fetcher for prices",
     ]
 
@@ -285,7 +286,8 @@ def test_the_price_is_the_last_bar_with_a_close_or_a_value():
 def test_a_ticker_with_no_price_is_left_out_of_the_prices(root, tmp_path):  # noqa: F811
     _status(root, "hold-a", "live")
     store = Store(tmp_path)
-    tick.run(load(root), store, T0, {}, code({"hold-a": {"AAA": 1.0}}))  # nothing pulled
+    empty = {"prices": lambda _s, _h, _l: [], "rates": lambda _s, _h, _l: []}
+    tick.run(load(root), store, T0, empty, code({"hold-a": {"AAA": 1.0}}))  # nothing pulled
     assert store.ledger("strategies", "hold-a")[0]["prices"] == {}
 
 

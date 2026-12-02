@@ -83,10 +83,15 @@ def check(root: Path = REGISTRY, implementation=tick.code.implementation) -> lis
         registry = load(root)
     except RegistryError as error:
         return [str(error)]
+    problems: list[str] = []
+    if root == REGISTRY:
+        missing = tick.missing_fetchers(tick._active_needs(registry), tick.FETCHERS)
+        if missing:
+            problems.append(f"no fetcher for dataset(s): {', '.join(missing)}")
     with tempfile.TemporaryDirectory() as folder:
         report = tick.run(registry, Store(Path(folder)), NOW, fake_fetchers(registry),
                           implementation)  # fmt: skip
-    return errors(report)
+    return problems + errors(report)
 
 
 def main(root: Path = REGISTRY) -> int:
