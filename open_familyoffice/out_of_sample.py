@@ -44,7 +44,7 @@ def _sharpe(values: Sequence[float], scale: float) -> float | None:
         The ratio, or None with under 2 returns or returns that don't vary.
 
     Examples:
-        >>> _sharpe([0.01, 0.03], 2.0)
+        >>> round(_sharpe([0.01, 0.03], 2.0), 6)
         4.0
         >>> _sharpe([0.01], 2.0) is None
         True
@@ -127,7 +127,7 @@ def check(found: Mapping[str, Any]) -> Check:
     Examples:
         >>> from datetime import date
         >>> rows = [("2015-06-30", 0.02, 0.01), ("2016-06-30", 0.0, 0.01)]
-        >>> check(split(Source("A (2015)", published=date(2015, 12, 31)), rows)).reason[-40:]
+        >>> check(split(Source("A (2015)", published=date(2015, 12, 31)), rows)).reason[-39:]
         'too short to judge, under the 36 needed'
     """
     after, day = found["after"], f"the {found['at']} of {found['cite']}, {found['split']}"
