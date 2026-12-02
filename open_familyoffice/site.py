@@ -17,9 +17,10 @@ from typing import Any
 
 from labinacan.site import build
 from labinacan.site.maths import enable_maths
+from labinacan.site.pii import redact_text
 from markdown_it import MarkdownIt
 
-from open_familyoffice import autoeval, literature, site_graph, tearsheet_view
+from open_familyoffice import autoeval, emotions, literature, site_graph, tearsheet_view
 from open_familyoffice import backtests as recorded
 from open_familyoffice.climb import Climb, Climbs
 from open_familyoffice.costs import VENUES
@@ -95,6 +96,7 @@ def units_section(
                        climb=_climb(kind, unit.id, store),
                        writeup=_writeup(root, kind, unit.id),
                        links=links.get(unit.id),  # only a ticker's page reads it
+                       news=emotions.news(kind, unit, store),  # an equity's emotions (#965)
                        **context)  # fmt: skip
 
     return section
@@ -163,9 +165,11 @@ def _writeup(root: Path, kind: str, unit_id: str) -> str | None:
     path = root / kind / f"{unit_id}.md"
     if not path.is_file():
         return None
-    md = MarkdownIt("gfm-like")
+    md = MarkdownIt("commonmark", {"html": False}).enable("table")
     enable_maths(md)
-    return str(md.render(path.read_text(encoding="utf-8")))
+    # UTF-8 is explicit for non-UTF-8 locales, which is equivalent on UTF-8 hosts.
+    text = redact_text(path.read_text(encoding="utf-8"))  # pragma: no mutate
+    return str(md.render(text))
 
 
 def _climb(kind: str, unit: str, store: Path | None) -> Climb | None:

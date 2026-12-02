@@ -9,6 +9,7 @@ tick does this, in order:
    reads hourly bars (#840). A series that several strategies need at the same bars is
    pulled at the finest of their horizons. While any strategy is active, and the registry has
    FRED, the bill rate that idle cash earns (:data:`cash.RISK_FREE`) is pulled daily (#461).
+   The short rates of each currency pair that it holds are pulled daily too (#1081).
 2. **Pull.** A series is due once in each period of its horizon (:mod:`schedule`). The tick
    pulls each due series, records each value that is new or revised (:class:`store.Store`),
    and logs the pull. A pull that fails is logged, and the tick goes on.
@@ -32,7 +33,6 @@ from pathlib import Path
 
 from open_familyoffice import feed, fetchers, holdings, insiders, vintages, wikipedia
 from open_familyoffice import strategies as code
-from open_familyoffice.cash import RISK_FREE
 from open_familyoffice.fetchers import FETCHERS, Fetcher, FetchSkipped, clear_xbrl
 from open_familyoffice.graphs import HORIZON, Graph, graph
 from open_familyoffice.portfolios import close_values
@@ -92,8 +92,9 @@ def needs(registry: Registry, graphs: Iterable[Graph] | None = None) -> dict[Ser
                 wanted.setdefault((source, DAILY), []).append(DAILY)
             else:
                 wanted.setdefault((source, bar_horizon(s.horizon)), []).append(s.horizon)
-        if RISK_FREE.dataset in registry.datasets:  # what its idle cash earns (#461)
-            wanted.setdefault((RISK_FREE, DAILY), []).append(DAILY)
+        for rate in code.harness_series(registry, s):  # its cash's rates (#461, #1081)
+            if rate.dataset in registry.datasets:
+                wanted.setdefault((rate, DAILY), []).append(DAILY)
     for g in [graph(registry)] if graphs is None else graphs:
         for member in g.members:
             wanted.setdefault((member.source, DAILY), []).append(HORIZON)
@@ -235,7 +236,7 @@ def act_strategy(registry: Registry, store: Store, s: Strategy, now: datetime,
         """
         delay, timed = fetchers.BACKFILL.get(src.dataset), src.dataset in feed.SCHEDULED
         records = store.records(src) if timed else store.records(src, bars)  # as series reads
-        return vintages.released(records, delay, timed)
+        return vintages.released(records, delay, timed, src.dataset in vintages.ESTIMATED)
 
     data = code.Data(registry, series, first)
     try:

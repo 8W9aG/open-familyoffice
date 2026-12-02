@@ -262,3 +262,20 @@ def test_cli_check_and_write_and_module_entrypoint(tmp_path, capsys, monkeypatch
     with pytest.raises(SystemExit) as exc:
         runpy.run_path(literature.__file__, run_name="__main__")
     assert exc.value.code == 1
+
+
+@pytest.mark.parametrize("slug", ["index", "readme", "Upper", "bad:slug#", "-leading"])
+def test_rejects_invalid_and_reserved_slugs(tmp_path, slug):
+    _write_review(tmp_path, slug)
+    with pytest.raises(ValueError, match="invalid review slug"):
+        literature.load_entry(tmp_path / f"{slug}.yaml")
+    problems = literature.check_index(tmp_path)
+    assert any("invalid review slug" in p for p in problems)
+
+
+def test_rejects_carriage_return_in_cell(tmp_path):
+    (tmp_path / "cr.md").write_text("# Good\n", encoding="utf-8")
+    meta = tmp_path / "cr.yaml"
+    meta.write_text('credit: "A, 2020"\nsection: S\nstatus: used\nwhy: "a\\rb"\n', encoding="utf-8")
+    with pytest.raises(ValueError, match="one non-empty line"):
+        literature.load_entry(meta)

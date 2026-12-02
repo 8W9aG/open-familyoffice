@@ -72,6 +72,10 @@ The positive mean return (+0.262%/mo) and high volatility (5.94%/mo) of negative
 
 **The thesis held.** Every pre-test expectation passed: verdict `paper trade`, net Sharpe +0.57 (within the expected +0.55 to +0.70 range and well above `time-series-momentum`'s +0.40), maximum drawdown −15.7% (well under 25%), costs at 19% of gross Sharpe, UK tax covered, and positive excess return over bills (+3.1%/yr full sample, +3.4%/yr balanced 2008–2026).
 
+### Rerun with the carry (#1081)
+
+The harness now credits a held pair with its base rate less its quote rate, and a pair takes no capital. The rerun, on the same data to 2026-12-02, stays `paper trade`. The total net return is +352.9% (was +300.2% on the same data), the Sharpe ratio +0.62 (was +0.57), the maximum drawdown −15.5%, and the mean excess over `cash` +0.000081 a period (was +0.000071). No carry is known before 2013-06-04, so EURUSD earned none in 1,107 of its 2,847 held periods, and USDJPY in 1,501 of 3,758 (#1130).
+
 ## What it did without
 
 - **Time-Series History (TSH) comparison.** Huang et al. (2020) and `papers/time-series-momentum` note that a long-only trend rule captures passive positive drift alongside trend timing. Its standalone Sharpe (+0.57, excess Sharpe +0.46 in 2008–2026) still trails passive 60/40 SPY/TLT (+0.63 excess Sharpe), though with half the maximum drawdown (−15.7% vs −31.5%).

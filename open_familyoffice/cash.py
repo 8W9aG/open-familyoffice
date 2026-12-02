@@ -26,26 +26,27 @@ BASIS = 360  # DTB3 is on a discount basis: a year of 360 days
 TOLERANCE = 1e-12  # excess returns closer than this a period are equal: float error only
 
 
-def bill_returns(
+def known_rates(
     records: Sequence[dict[str, Any]], times: Sequence[datetime]
 ) -> dict[datetime, float]:
-    """Each period's bill return, at the rate known at its start, keyed by its end.
+    """Each period's rate as known at its start, keyed by its end, in the series' unit.
 
-    A period of d days earns rate / 100 × d / 360. Before the first rate is known, a period
-    earns nothing. The series is swept once, in order of when each line became public, so a
-    revision counts only from then.
+    The rate is the value of the latest date on or before the start, as that value was public
+    at the start. The series is swept once, in order of when each line became public, so a
+    revision counts only from then. The bill rate (:func:`bill_returns`) and each currency
+    pair's two short rates (:mod:`fxcarry`, #1081) are read by this one rule.
 
     Args:
-        records: DTB3's stored lines (``Store.records``), or none.
+        records: A rate series' stored lines (``Store.records``), or none.
         times: The run's times, in order.
 
     Returns:
-        The return of each period that has a known rate, by the period's end.
+        The rate of each period that has a known rate, by the period's end.
     """
     lines = sorted(((public(r), r) for r in records if "value" in r["values"]), key=lambda p: p[0])
     latest: dict[datetime, float] = {}
     top: datetime | None = None  # the latest date of any public line
-    returns, i = {}, 0
+    rates, i = {}, 0
     for start, end in pairwise(times):
         while i < len(lines) and lines[i][0] <= start.timestamp():
             time = datetime.fromisoformat(lines[i][1]["time"])
@@ -56,9 +57,41 @@ def bill_returns(
         if top is not None and top > start:  # a value public before its own date
             newest = max((t for t in latest if t <= start), default=None)
         if newest is not None:
-            days = (end - start).total_seconds() / 86_400
-            returns[end] = latest[newest] / 100 * days / BASIS
-    return returns
+            rates[end] = latest[newest]
+    return rates
+
+
+def days(start: datetime, end: datetime) -> float:
+    """A period's length in days, which a rate a year accrues over.
+
+    Args:
+        start: The period's start.
+        end: The period's end.
+
+    Returns:
+        The days, with any part of a day.
+    """
+    return (end - start).total_seconds() / 86_400
+
+
+def bill_returns(
+    records: Sequence[dict[str, Any]], times: Sequence[datetime]
+) -> dict[datetime, float]:
+    """Each period's bill return, at the rate known at its start, keyed by its end.
+
+    A period of d days earns rate / 100 × d / 360. Before the first rate is known, a period
+    earns nothing. The rate is :func:`known_rates`'.
+
+    Args:
+        records: DTB3's stored lines (``Store.records``), or none.
+        times: The run's times, in order.
+
+    Returns:
+        The return of each period that has a known rate, by the period's end.
+    """
+    rates = known_rates(records, times)
+    return {end: rates[end] / 100 * days(start, end) / BASIS
+            for start, end in pairwise(times) if end in rates}  # fmt: skip
 
 
 def excess_sharpe(returns: Sequence[float], bills: Sequence[float]) -> Estimate:
@@ -93,7 +126,7 @@ def check(bills: Sequence[float]) -> Check:
                     else "idle cash earns nothing, because DTB3 isn't in the store"))  # fmt: skip
 
 
-def financing(target: Mapping[str, float], days: float, model: CostModel) -> float:
+def financing(target: Mapping[str, float], length: float, model: CostModel) -> float:
     """One period's cost of financing the weights, as a share of capital (#554).
 
     Borrowed cash is the share by which the weights sum above 1. It pays the bill rate in
@@ -102,7 +135,7 @@ def financing(target: Mapping[str, float], days: float, model: CostModel) -> flo
 
     Args:
         target: The weights held over the period, short ones below 0.
-        days: The period's length, in days.
+        length: The period's length, in days.
         model: The venue's cost model.
 
     Returns:
@@ -110,6 +143,6 @@ def financing(target: Mapping[str, float], days: float, model: CostModel) -> flo
     """
     borrowed = max(sum(target.values()) - 1.0, 0.0)
     shorts = sum(-w for w in target.values() if w < 0)
-    return model.carry(borrowed, days, model.margin_spread) + model.carry(
-        shorts, days, model.borrow_fee
+    return model.carry(borrowed, length, model.margin_spread) + model.carry(
+        shorts, length, model.borrow_fee
     )
