@@ -1,0 +1,42 @@
+# Back favourites at the best price in Italy, Spain and Greece
+
+Draw `draw-1202232801`: a revise draw for a daily strategy in the sports betting market, of `football-favourites-best-price`. This thesis was written before any test. It is a new trial in that unit's family (`family: football-favourites-best-price`).
+
+## What failed before
+
+`football-favourites-best-price` backed strong favourites (best odds of 1.67 or less) at the best individual bookmaker's price in England's four divisions. It lost 1.8% per unit staked, with a deflated Sharpe ratio of 0.07. Angelini and De Angelis (2019) predicted that result: they found the English market efficient. They found a favourite–longshot bias large enough to profit from only in Italy, Spain and Greece. So the earlier unit tested the rule where its source said it would fail. This revision tests it where the source said it would work, with the source's own odds range for each league.
+
+## The claim
+
+In Serie A (I1), La Liga (SP1) and the Greek Super League (G1), a team whose best pre-match odds among individual bookmakers fall in the paper's range for its league returns more than its cost. Over the three leagues, the return per unit staked is above 0. It stays above 0 after 2017, the end of the paper's sample.
+
+## The mechanism
+
+Bettors overpay for longshots, so bookmakers take more margin on longshots and less on favourites. Where many bookmakers compete for a league's favourites, the best price on a favourite may beat its true chance. The paper finds the slope of this bias significant with best odds in Italy and Greece, and an efficiency curve whose pointwise band clears zero in Spain. The ones who lose are the longshot bettors, who pay for it.
+
+## The sources
+
+- Angelini and De Angelis (2019), "Efficiency of online football betting markets", International Journal of Forecasting 35(2), reviewed in `docs/literature/football-betting-efficiency.md`. Sample end: the 2016/17 season (2017). Published: 2019. Their best-odds strategies, in sample (Table 4):
+  - Italy, odds of 1.67 or less: 896 bets, a hit rate of 70.76%, a mean return of 2.09%.
+  - Spain, odds of 1.09 to 3.12: 3,618 bets, 55.20%, 2.12%.
+  - Greece, odds of 2.08 or less: 1,451 bets, 65.75%, 2.71%.
+- The review's warnings: no mean return is significant (t-statistics of 0.95 to 1.39). Each range was picked on the same seasons it was then bet on. Only Greece's slope survives a Bonferroni correction across the 11 leagues.
+- `football-favourites-best-price`: the same rule lost 1.8% per unit staked in England, 2000 to 2026.
+
+## The exact rule
+
+- Tickers: I1, SP1 and G1 from football-data.co.uk, on pre-closing odds, taken on Friday afternoon for a weekend match and Tuesday afternoon for a midweek one.
+- Best price: the highest home and away odds among the individual bookmakers in the file (`football_favourites_best_price.BOOKS`), not the `Avg` or `Max` summary columns and not the Betfair exchange.
+- Bet: one unit, 1% of the bankroll, on the home or away team whose best odds fall in its league's range, at those odds. Draws are not bet, as in `football-favourites-best-price`.
+  - I1: 1.67 or less.
+  - SP1: 1.09 to 3.12.
+  - G1: 2.08 or less.
+- Forecast for the scoring checks: the mean odds across those bookmakers, as probabilities scaled to sum to 1.
+- Benchmark: cash.
+- The backtest is split at the source's sample end, 2017. The span after it is out of sample.
+
+## The result expected, and what refutes it
+
+Expected: a return per unit staked near 0. The paper's returns were not significant, its ranges were fitted in sample, and the English test of the same rule lost 1.8%. A small positive return is possible before 2018, inside the paper's sample. After 2017 it is expected to fall.
+
+The claim is refuted if the return per unit staked is at or below 0, if it is at or below 0 after 2017, or if the deflated Sharpe ratio is below the harness's level.

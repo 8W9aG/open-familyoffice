@@ -1,0 +1,18 @@
+{
+  "id": "draw-1202232801",
+  "drawn_at": "2026-12-02T23:28:01.315075+00:00",
+  "seed": 315075,
+  "kind": "strategies",
+  "mode": "revise",
+  "market": "sports betting",
+  "horizon": "daily",
+  "unit": "football-favourites-best-price",
+  "notes": [],
+  "redraws": [
+    "market options: no registered dataset prices it",
+    "market prediction markets: no registered dataset prices it",
+    "market futures options: no registered dataset prices it"
+  ],
+  "suggestions": {},
+  "branch": "experiment/draw-1202232801"
+}
