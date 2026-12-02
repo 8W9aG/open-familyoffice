@@ -22,3 +22,5 @@ data/
 # Generated literature index and map, built from docs/literature/*.yaml (#1086).
 docs/literature/README.md
 docs/literature/map.json
+# Generated papers index, built from papers/*/paper.yml (#1087).
+papers/README.md

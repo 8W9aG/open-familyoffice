@@ -18,10 +18,9 @@ def test_the_authors_are_the_projects_people_then_the_group(tmp_path):
 
 
 def _paper(tmp_path) -> Path:
-    """A papers/ folder with one listed paper that has a title, an abstract and a body."""
+    """A papers/ folder with one paper that has a title, an abstract and a body."""
     papers_dir = tmp_path / "papers"
     (papers_dir / "p").mkdir(parents=True)
-    (papers_dir / "README.md").write_text("# Papers\n\n- 2026-11-27: [P](p/README.md)\n")
     (papers_dir / "p" / "README.md").write_text("# P\n\nThe abstract.\n\n## Results\n\nText.\n")
     return papers_dir
 
@@ -30,10 +29,12 @@ def test_a_paper_yml_has_no_cff_fields_and_passes_the_check(tmp_path, monkeypatc
     monkeypatch.setattr(papers, "META", "paper.yml")
     monkeypatch.setattr(papers, "CFF", False)
     papers_dir = _paper(tmp_path)
-    papers.new("p", "#1 (the rest)", papers_dir)
+    papers.new("p", "#1 (the rest)", papers_dir, date="2026-11-27")
     meta = yaml.safe_load((papers_dir / "p" / "paper.yml").read_text())
     assert "cff-version" not in meta and "message" not in meta
+    assert meta["date-released"] == "2026-11-27"
     assert meta["version"] == papers.PREPRINT and not (papers_dir / "p" / "CITATION.cff").exists()
+    assert papers.entries(papers_dir) == [("2026-11-27", "p")]
     assert papers.check(papers_dir) == []
 
     papers.publish("p", papers_dir, today="2026-11-28")
