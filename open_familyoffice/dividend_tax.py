@@ -23,12 +23,19 @@ credit is capped at the tax due on the dividends, as each regime's relief is.
 
 from __future__ import annotations
 
+import math
 from collections.abc import Sequence
 from dataclasses import dataclass
-from datetime import date
+from datetime import date, datetime
 
 from open_familyoffice.matching import Trade
-from open_familyoffice.tax import REGIMES, WITHHELD_CURRENCY, WITHHOLDING, Profile, total_tax
+from open_familyoffice.tax import (
+    REGIMES,
+    WITHHELD_CURRENCY,
+    WITHHOLDING,
+    Profile,
+    yearly_tax,
+)
 
 UK_ALLOWANCE = 500.0  # GBP of dividends a year that bear no tax (2026/27)
 # The UK's dividend rate for each band, keyed by the band's income rate (2026/27).
@@ -50,6 +57,31 @@ class Dividend:
     day: date
     net: float
     currency: str = ""
+
+
+def net_dividends(dividends: dict[str, dict[datetime, float]], currencies: dict[str, str],
+                  regime: str) -> dict[str, dict[datetime, float]]:  # fmt: skip
+    """Each ticker's dividends net of the US tax withheld under ``regime``.
+
+    A ticker counts as US-source when its currency is :data:`WITHHELD_CURRENCY`. The rest are
+    left gross: their countries' withholding isn't modelled yet.
+
+    Args:
+        dividends: Each ticker's dividends, by time.
+        currencies: Each ticker's currency.
+        regime: The holder's regime, a key of :data:`WITHHOLDING`.
+
+    Returns:
+        The dividends, net.
+
+    Raises:
+        ValueError: An unknown regime.
+    """
+    if regime not in WITHHOLDING:
+        raise ValueError(f"no withholding for regime {regime!r}: one of {sorted(WITHHOLDING)}")
+    kept = {t: 1 - WITHHOLDING[regime] if currencies[t] == WITHHELD_CURRENCY else 1.0
+            for t in dividends}  # fmt: skip
+    return {t: {k: v * kept[t] for k, v in d.items()} for t, d in dividends.items()}
 
 
 def gross_and_withheld(d: Dividend, regime: str) -> tuple[float, float]:
@@ -101,8 +133,32 @@ def year_tax(regime: str, dividends: Sequence[Dividend], profile: Profile | None
     return tax - min(sum(w for _, w in parts), tax)
 
 
+def yearly(
+    regime: str, trades: Sequence[Trade], dividends: Sequence[Dividend]
+) -> dict[date, float]:
+    """The tax on the trades (``tax.yearly_tax``) and on the dividends, by tax year.
+
+    Args:
+        regime: The regime's code.
+        trades: Every fill.
+        dividends: The dividends received.
+
+    Returns:
+        The first day of each tax year with a trade or a dividend, and the tax of that year,
+        in currency.
+    """
+    rules = REGIMES[regime]
+    years: dict[date, list[Dividend]] = {}
+    for d in dividends:
+        years.setdefault(rules.year_of(d.day), []).append(d)
+    taxes = yearly_tax(regime, trades)
+    for start, found in years.items():
+        taxes[start] = taxes.get(start, 0.0) + year_tax(regime, found)
+    return taxes
+
+
 def total(regime: str, trades: Sequence[Trade], dividends: Sequence[Dividend]) -> float:
-    """The tax on the trades (``tax.total_tax``) and on the dividends, each by its tax year.
+    """The tax on the trades and on the dividends, each by its tax year (:func:`yearly`).
 
     Args:
         regime: The regime's code.
@@ -112,9 +168,4 @@ def total(regime: str, trades: Sequence[Trade], dividends: Sequence[Dividend]) -
     Returns:
         The tax, in currency.
     """
-    rules = REGIMES[regime]
-    years: dict[date, list[Dividend]] = {}
-    for d in dividends:
-        years.setdefault(rules.year_of(d.day), []).append(d)
-    paid = sum(year_tax(regime, found) for found in years.values())
-    return total_tax(regime, trades) + paid
+    return math.fsum(yearly(regime, trades, dividends).values())

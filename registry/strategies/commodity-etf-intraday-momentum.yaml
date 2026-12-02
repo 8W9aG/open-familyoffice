@@ -1,0 +1,23 @@
+name: Intraday momentum in gold, silver and oil ETFs
+description: "Gao, Han, Li and Zhou's market intraday momentum (2018), with spy-intraday-momentum's rule and parameters unchanged, on three commodity ETFs. For each of GLD, SLV and USO, near 15:30 New York time it takes the sign of the ETF's return from the previous day's last close to its first hourly bar's close, and holds that position, long or short, in equal shares for the last bar of the day, and bills otherwise. Yahoo keeps about two years of hourly bars, so the test has little power. The benchmark is 1/N of the three held long. It is prelive: it trades nothing until promoted."
+horizon: hourly
+status: prelive
+tickers: [GLD, SLV, USO]
+parameters:
+  first_bar: 5
+  one: 1
+  entry_start: 14.5
+  entry_end: 15
+rule:
+  score:
+    return:
+      of: {lag: {of: {price: {}}, bars: first_bar}}
+      window: one
+  when:
+    and:
+      of:
+        - ge: {a: {clock: {zone: America/New_York}}, b: {value: {name: entry_start}}}
+        - lt: {a: {clock: {zone: America/New_York}}, b: {value: {name: entry_end}}}
+  sizing:
+    weights: equal
+    side: sign

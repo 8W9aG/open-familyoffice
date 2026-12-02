@@ -24,8 +24,9 @@ from datetime import datetime
 from pathlib import Path
 
 from open_familyoffice.fetchers import Fetcher
-from open_familyoffice.store import Store
+from open_familyoffice.store import KNOWN, Bar, Store
 from open_familyoffice.tick import Series, pull
+from open_familyoffice.units import Source
 
 SHARED = "shared"  # the cache's folder of one copy of each series
 
@@ -47,6 +48,25 @@ def cache_root(env: Mapping[str, str] | None = None) -> Path:
 CACHE = cache_root()  # the default root of every local backtest's store
 
 
+def _cached(shared: Store, source: Source, horizon: str) -> list[Bar]:
+    """Bars to copy from ``shared``: every vintage when any line carries :data:`KNOWN` (#1128).
+
+    Args:
+        shared: The shared cache (:data:`SHARED`).
+        source: The series to read.
+        horizon: Its bars' horizon.
+
+    Returns:
+        Every stored line as a :class:`Bar` when any line has :data:`KNOWN`, else each
+        time's latest bar.
+    """
+    lines = shared.records(source, horizon)
+    if any(KNOWN in line["values"] for line in lines):
+        return [Bar(line["time"], line["values"]) for line in lines]
+    latest = {line["time"]: line["values"] for line in lines}
+    return [Bar(t, v) for t, v in latest.items()]
+
+
 def pull_through(store: Store, shared: Store, fetchers: Mapping[str, Fetcher],
                  needed: dict[Series, str], now: datetime) -> dict[str, str]:  # fmt: skip
     """Pull each series into the shared cache, then copy it into a run's own store.
@@ -63,7 +83,7 @@ def pull_through(store: Store, shared: Store, fetchers: Mapping[str, Fetcher],
     """
     statuses = pull(shared, fetchers, needed, now)
     for source, bars in needed:
-        cached = shared.bars(source, bars)
+        cached = _cached(shared, source, bars)
         if cached:  # only new or revised bars are recorded
             store.record(source, cached, now, bars)
     return statuses

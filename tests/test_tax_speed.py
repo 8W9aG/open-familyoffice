@@ -11,7 +11,7 @@ import pytest
 
 from open_familyoffice import matching, tax
 from open_familyoffice.matching import FUTURE, WASH_DAYS, Gain, Payoff, Trade, uk_matching
-from open_familyoffice.tax import REGIMES, after_tax, total_tax
+from open_familyoffice.tax import REGIMES, after_tax, yearly_tax
 
 
 def old_uk_matching(trades):
@@ -92,7 +92,7 @@ def test_uk_matching_is_unchanged(seed):
 @pytest.mark.parametrize("regime", sorted(REGIMES))
 def test_total_tax_is_unchanged_in_every_regime(seed, regime):
     trades = random_trades(seed, n=150)
-    assert total_tax(regime, trades) == pytest.approx(old_total_tax(regime, trades))
+    assert sum(yearly_tax(regime, trades).values()) == pytest.approx(old_total_tax(regime, trades))
 
 
 def test_total_tax_matches_the_trades_once(monkeypatch):
@@ -102,15 +102,15 @@ def test_total_tax_matches_the_trades_once(monkeypatch):
     monkeypatch.setitem(REGIMES, "uk", counted)
     trades = random_trades(1, n=200)
     assert len({t.day for t in trades}) > 50  # many trade days, over several tax years
-    total_tax("uk", trades)
+    sum(yearly_tax("uk", trades).values())
     assert len(calls) == 1
 
 
 def test_no_trades_owe_no_tax_and_an_unknown_regime_is_refused():
-    assert total_tax("uk", []) == 0.0
-    assert total_tax("nowhere", []) == 0.0  # as before: no trade, no lookup
+    assert sum(yearly_tax("uk", []).values()) == 0.0
+    assert sum(yearly_tax("nowhere", []).values()) == 0.0  # as before: no trade, no lookup
     with pytest.raises(ValueError, match="no tax regime 'nowhere'"):
-        total_tax("nowhere", random_trades(0, n=5))
+        sum(yearly_tax("nowhere", random_trades(0, n=5)).values())
 
 
 def test_selling_an_asset_never_bought_is_refused():

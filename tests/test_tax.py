@@ -6,6 +6,7 @@ from datetime import UTC, date, datetime
 import pytest
 
 from open_familyoffice.costs import CHECKED, EXTRACT, up_to
+from open_familyoffice.dividend_tax import net_dividends
 from open_familyoffice.matching import (
     BET,
     FUTURE,
@@ -28,7 +29,6 @@ from open_familyoffice.tax import (
     Profile,
     _twelve_months,
     after_tax,
-    net_dividends,
 )
 
 D = date

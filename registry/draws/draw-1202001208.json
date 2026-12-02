@@ -1,0 +1,41 @@
+{
+  "id": "draw-1202001208",
+  "drawn_at": "2026-12-02T00:12:08.161199+00:00",
+  "seed": 161199,
+  "kind": "strategies",
+  "mode": "explore",
+  "market": "equities",
+  "horizon": "weekly",
+  "unit": null,
+  "notes": [],
+  "redraws": [
+    "market prediction markets: no registered dataset prices it",
+    "market futures options: no registered dataset prices it",
+    "market options: no registered dataset prices it",
+    "market sports betting: no registered dataset prices it"
+  ],
+  "suggestions": {
+    "tickers": [
+      "SPINCO-2078008",
+      "CVS",
+      "SPINCO-2041385",
+      "SBUX",
+      "LIN"
+    ],
+    "datasets": [
+      "spinco-prices",
+      "sec-insiders",
+      "alpha-vantage",
+      "index-history",
+      "yahoo-finance"
+    ],
+    "signals": [
+      "databento-cme",
+      "optionsdx",
+      "polymarket",
+      "orats",
+      "norgate-futures"
+    ]
+  },
+  "branch": "experiment/draw-1202001208"
+}

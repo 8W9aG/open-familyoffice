@@ -35,7 +35,7 @@ from __future__ import annotations
 import math
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass, replace
-from datetime import date, datetime
+from datetime import date
 
 from open_familyoffice.costs import CHECKED, EXTRACT
 from open_familyoffice.matching import (
@@ -452,33 +452,8 @@ def _year(rules: Regime, gains: Sequence[Gain], payoffs: Sequence[Payoff], year:
     return Result(rules.code, start, pretax, tax, out, notes)
 
 
-def net_dividends(dividends: dict[str, dict[datetime, float]], currencies: dict[str, str],
-                  regime: str) -> dict[str, dict[datetime, float]]:  # fmt: skip
-    """Each ticker's dividends net of the US tax withheld under ``regime``.
-
-    A ticker counts as US-source when its currency is :data:`WITHHELD_CURRENCY`. The rest are
-    left gross: their countries' withholding isn't modelled yet.
-
-    Args:
-        dividends: Each ticker's dividends, by time.
-        currencies: Each ticker's currency.
-        regime: The holder's regime, a key of :data:`WITHHOLDING`.
-
-    Returns:
-        The dividends, net.
-
-    Raises:
-        ValueError: An unknown regime.
-    """
-    if regime not in WITHHOLDING:
-        raise ValueError(f"no withholding for regime {regime!r}: one of {sorted(WITHHOLDING)}")
-    kept = {t: 1 - WITHHOLDING[regime] if currencies[t] == WITHHELD_CURRENCY else 1.0
-            for t in dividends}  # fmt: skip
-    return {t: {k: v * kept[t] for k, v in d.items()} for t, d in dividends.items()}
-
-
-def total_tax(regime: str, trades: Sequence[Trade]) -> float:
-    """The total tax over the trades' tax years, with each year's losses carried to the next.
+def yearly_tax(regime: str, trades: Sequence[Trade]) -> dict[date, float]:
+    """The tax of each of the trades' tax years, with each year's losses carried to the next.
 
     Positions still open at the end aren't sold, so their gains aren't taxed.
 
@@ -487,14 +462,14 @@ def total_tax(regime: str, trades: Sequence[Trade]) -> float:
         trades: Every fill, with no short position.
 
     Returns:
-        The tax, in currency.
+        The first day of each tax year with a trade, and the tax of that year, in currency.
     """
     if not trades:
-        return 0.0
+        return {}
     rules = _rules(regime)
     gains = rules.matching(trades)  # once: each year takes its own from all of them (#859)
-    total, carried = 0.0, 0.0
+    taxes, carried = dict[date, float](), 0.0
     for start in sorted({rules.year_of(t.day) for t in trades}):
         result = _year(rules, gains, [], start, None, carried)
-        total, carried = total + result.tax, result.carried
-    return total
+        taxes[start], carried = result.tax, result.carried
+    return taxes
