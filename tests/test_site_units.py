@@ -205,3 +205,13 @@ def test_writeup_escapes_raw_html_keeps_tables_and_runs_redaction(tmp_path, monk
     assert "<script>" not in rendered
     assert "&lt;script&gt;" in rendered
     assert "<table>" in rendered
+
+
+def test_overflow_containers_disable_content_visibility_auto(root, tmp_path):  # noqa: F811
+    # #1257: content-visibility: auto lets tall tearsheet tables overlap #about-it in dark mode.
+    out = tmp_path / "dist"
+    site_build.build(out, templates=TEMPLATES, sections=(site.units_section(root),))
+    html = (out / "strategies" / "pair.html").read_text(encoding="utf-8")
+    auto_pos = html.index("main .overflow-x-auto { content-visibility: auto;")
+    visible_pos = html.index("main .overflow-x-auto { content-visibility: visible; }")
+    assert visible_pos > auto_pos

@@ -1,5 +1,7 @@
 {# The frame of every page: labinacan's, with the units first in the top bar. #}
 {% extends "site_base.html" %}
+{# Tall tearsheet tables exceed 400px; content-visibility: auto lets off-screen cells overlap #about-it (#1257). #}
+{% block site_styles %}main .overflow-x-auto { content-visibility: visible; }{% endblock %}
 {% set nav_link = "text-sm text-slate-600 underline-offset-2 hover:underline dark:text-slate-400" %}
 {% block nav %}      <a href="{{ root }}datasets/index.html" class="{{ nav_link }}">Datasets</a>
       <a href="{{ root }}tickers/index.html" class="{{ nav_link }}">Tickers</a>
