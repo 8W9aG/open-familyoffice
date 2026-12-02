@@ -33,3 +33,30 @@ Momentum buys currencies that have risen; value buys those that have fallen over
 Expected: a net Sharpe ratio above the best sleeve's, with a drawdown smaller than carry's -30.5%, and small or negative correlations between the sleeves.
 
 Refuted if the net Sharpe ratio is at or below the best sleeve's, or the deflated Sharpe ratio is below the harness's level.
+
+## The result
+
+The harness says **candidate**, but the portfolio earned less than bills from 2004 on. Run on 1996-11-01 to 2026-12-02, 7,819 daily periods, with each pair's carry, quoted spread and IBKR's FX commission.
+
+| Metric | Portfolio, net | Buy and hold (USDJPY only) |
+| --- | --- | --- |
+| A year | +2.8% | +3.8% |
+| Volatility | 5.5% | 7.5% |
+| Sharpe ratio | +0.52 | +0.54 |
+| Max drawdown | -14.7% | -23.5% |
+
+- The deflated Sharpe ratio is 0.998 and StepM rejects zero alpha. Its mean excess over the benchmark is below 0, so the excess check fails, and the label is candidate. The benchmark is USDJPY alone, as for `g10-fx-carry` (#1184, #1422).
+- **The sleeves are negatively correlated, as the claim says.** On daily returns from 2004: carry and value -0.39, carry and momentum -0.19, value and momentum -0.15. The mix's drawdown, -14.7%, is half of carry's -30.5% and momentum's -28.5%.
+- **Its Sharpe ratio is above its best sleeve's on every span**, as the claim says:
+
+  | From | Portfolio | `g10-fx-carry` | `fx-g10-value-band` | `g10-fx-momentum-3m` |
+  | --- | --- | --- | --- | --- |
+  | 1996 | 0.52 | 0.41 | 0.43 | 0.25 |
+  | 2004 | 0.53 | 0.32 | 0.25 | 0.03 |
+  | 2013 | 0.38 | 0.30 | 0.24 | -0.10 |
+
+- **But those Sharpe ratios are of total return, bills included.** Minimum variance holds the low-risk mix, and idle cash earns bills. Over bills, its Sharpe ratio is 0.10 over the whole run, -0.28 from 2004, and -0.77 from 2013. From 2004 it made 1.1% a year, while three-month bills averaged 1.8%. So after costs, its currency positions lost money from 2004 on.
+- Before October 2003, Yahoo has bars for USDJPY alone, so the sleeves are mostly in bills, which count in the deflated Sharpe ratio (#1353).
+- Its costs are 49% of capital over the 30 years, and 36% of its Sharpe ratio before costs, over Carver's limit of a third.
+
+Half confirmed. The styles diversify each other: negative correlations, a Sharpe ratio above each sleeve's, and half the drawdown. But diversifying three weak sleeves did not make a premium: from 2004 the mix earned less than bills after costs. The candidate label rests on the bill rate and on the years before the pairs list.

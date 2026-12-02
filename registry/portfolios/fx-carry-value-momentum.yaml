@@ -1,0 +1,9 @@
+name: G10 currency carry, value and momentum, at minimum variance
+description: "Shrunk minimum-variance weighting (Ledoit and Wolf 2004) over a trailing 252-day window across the registry's three cross-sectional G10 currency styles, each on the same seven dollar pairs: g10-fx-carry (rate differential), fx-g10-value-band (five-year reversal with a 10% band) and g10-fx-momentum-3m (three-month trend). The claim, after Asness, Moskowitz and Pedersen (2013), is that the styles' low or negative correlations lift the mix's Sharpe ratio above its best sleeve's. Orders are netted across sleeves before costs."
+status: prelive
+weighting: shrunk_min_variance
+window: 252
+strategies:
+  - strategy: g10-fx-carry
+  - strategy: fx-g10-value-band
+  - strategy: g10-fx-momentum-3m
