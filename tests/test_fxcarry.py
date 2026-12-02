@@ -93,6 +93,12 @@ def test_a_pair_earns_carry_before_its_rates_first_vintage():
         times[3]: pytest.approx(4 * DAY),
     }
     assert fxcarry.returns(_registry(), {s: r[:1] for s, r in rates.items()}, "PAIR", times) == {}
+    # A rate from a dataset with no estimate keeps the strict reading: no carry before then.
+    reg = _registry()
+    other = {t: replace(reg.tickers[t], sources=(Source("other", t),)) for t in ("RB", "RQ")}
+    reg = replace(reg, tickers={**reg.tickers, **other})
+    strict = {Source("other", t): rates[src] for t, src in (("RB", BASE), ("RQ", QUOTE))}
+    assert fxcarry.returns(reg, strict, "PAIR", times) == {}
 
 
 def test_a_missing_rate_gives_no_carry_and_a_warning():
