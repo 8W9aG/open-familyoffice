@@ -1,0 +1,19 @@
+name: Weekly volatility-targeted risk parity in equity and Treasury futures
+description: "Weekly risk parity with volatility targeting on four regulated US equity-index and Treasury futures (ES, NQ, ZN, ZB), based on Asness, Frazzini & Pedersen (2012) and Harvey et al. (2018). At the start of each week it allocates a 2.0x gross budget across ES, NQ, ZN and ZB in proportion to inverse 60-day volatility, then scales the book down to a 10% annualised 60-day portfolio volatility target (never exceeding 2.0x gross). Gross exposure above 1.0x pays the bill rate plus IBKR's 1.50% margin spread under the harness financing model; exposure below 1.0x earns three-month Treasury bills. The benchmark is 1/N buy-and-hold of the four contracts. It is prelive: it trades nothing until promoted."
+horizon: weekly
+status: prelive
+leverage: 2.0
+tickers: [ES, NQ, ZN, ZB]
+parameters:
+  vol_window: 60
+  target_vol: 0.10
+  max_leverage: 2.0
+rule:
+  score:
+    price: {}
+  sizing:
+    weights: inverse_volatility
+    side: long
+    window: vol_window
+    gross: max_leverage
+    target_volatility: target_vol
