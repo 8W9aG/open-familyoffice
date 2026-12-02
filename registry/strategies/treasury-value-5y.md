@@ -43,7 +43,7 @@ The test: `scripts/backtest.py treasury-value-5y`, on Yahoo's continuous ZN and 
 
 The book held the futures 29.2% of the time. Costs came to 9.3% of capital, 48% of the Sharpe ratio before costs.
 
-**The thesis did not hold.** It named a net Sharpe ratio at or below 1/N's, or a DSR under the level, as refutations. The Sharpe ratio, 0.09, is a little above 1/N's −0.05, so that refutation doesn't apply, but the DSR is well under the level. The result matches the paper's own: its bond value measure had a Sharpe ratio of 0.07, and this one 0.09. The rule avoided some of the bond crash of 2022, with a smaller drawdown than holding the futures, but it earned almost nothing.
+**The thesis did not hold.** It named a net Sharpe ratio at or below 1/N's, or a DSR under the level, as refutations. The Sharpe ratio, 0.09, is a little above 1/N's −0.05, so that refutation doesn't apply, but the DSR is well under the level. The result matches the paper's own: its bond value measure had a Sharpe ratio of 0.07, and this one 0.09. Its drawdown was smaller than holding the futures, but it earned almost nothing. When it was in or out of the 2022 bond fall wasn't measured.
 
 The record also counts seven years in bills before the first trade, from 2000 to 2007 (#1353), which flatters the volatility and the drawdown.
 
