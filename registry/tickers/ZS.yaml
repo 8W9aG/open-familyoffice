@@ -1,0 +1,14 @@
+name: Soybean futures
+market: futures
+venue: CBOT (CME Group)
+regulated: true
+currency: USD
+sources:
+  - dataset: yahoo-finance
+    symbol: "ZS=F"
+contract:
+  multiplier: 50
+  months: [F, H, K, N, Q, U, X]
+  roll: "Yahoo's continuous front-month series. Yahoo moves it to the next contract near expiry and doesn't state the day (#464)"
+  trigger: provider
+  adjustment: none
