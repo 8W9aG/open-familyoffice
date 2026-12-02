@@ -24,7 +24,9 @@ from open_familyoffice.tearsheet import CVAR, SORTINO, Part
 
 REPO = "backtest in the repo"  # the badge's source for a recorded backtest (#874)
 VOLUME = "evaluation on the Volume"  # the badge's source for the store's latest evaluation
-TILES = ("a year", "volatility", "sharpe", "max drawdown")  # the summary numbers on the tiles
+# The summary numbers on the tiles, in their order. The beta's tile comes after them (#1346).
+TILES = ("a year", "volatility", "sharpe", "sortino", "max drawdown")
+BETAS = ("beta, market", "beta, benchmark")  # the beta that the tile shows, the first known
 COMPARED = ("dsr", "costs", "excess after tax")  # the metrics that the comparison sets side by side
 LONG = 120  # a reason longer than this many characters sits behind a summary
 YEAR = 365.25  # a year, in days
@@ -137,7 +139,15 @@ def _sides(
             return None
         return (summary([r[1] for r in series], years), summary([r[2] for r in series], years))
     if kept is not None:
-        return dict(kept.record[NET]), dict(kept.record[BENCHMARK])
+        mine, theirs = dict(kept.record[NET]), dict(kept.record[BENCHMARK])
+        # An older record has no Sortino ratio in its tables. Its series gives one (#1346).
+        if kept_series := kept.series:
+            years = (datetime.fromisoformat(kept.record["end"]) -
+                     datetime.fromisoformat(kept.record["start"])).days / YEAR  # fmt: skip
+            if years > 0:
+                mine = summary([r[1] for r in kept_series], years) | mine
+                theirs = summary([r[2] for r in kept_series], years) | theirs
+        return mine, theirs
     return None
 
 
@@ -197,8 +207,45 @@ def _exposure_tiles(source: Mapping[str, Any]) -> list[Tile]:
     return out
 
 
+def _beta_tile(record: Evaluation | None, kept: Recorded | None) -> Tile | None:
+    """The beta to the market, else to buy and hold, from the record that counts (#1346).
+
+    A record that keeps no beta takes its beta to buy and hold from its series. It has the
+    Newey–West error that ``betas.report`` gives, over raw returns.
+
+    Args:
+        record: The store's latest evaluation, or None.
+        kept: The recorded backtest, or None.
+
+    Returns:
+        The tile, with the beta's kind and, when known, its down-market beta in the note.
+        None when there is no beta and no series to find one.
+    """
+    from open_familyoffice import betas
+
+    # The tiles ask only when one of the records exists.
+    source: Mapping[str, Any] = record.metrics if record is not None else kept.record["metrics"]  # type: ignore[union-attr]
+    series = list(record.series) if record is not None else kept.series  # type: ignore[union-attr]
+    name = next((n for n in BETAS if n in source), None)
+    if name is not None:
+        found = source[name]
+        value, se = float(getattr(found, "value", found)), getattr(found, "se", None)
+    elif len(series) > 2:
+        name = "beta, benchmark"
+        fit = betas.beta([r[1] for r in series], [r[2] for r in series],
+                         min(betas.LAGS, len(series) - 1))  # fmt: skip
+        value, se = fit.value, fit.se
+    else:
+        return None
+    note = label(name)
+    down = _metric_value(source, "beta, market down")
+    if name == "beta, market" and down is not None:
+        note += f". When it falls: {text('beta, market down', down)}"
+    return Tile("Beta", text(name, value, se), note)
+
+
 def tiles(record: Evaluation | None, kept: Recorded | None) -> list[Tile]:
-    """The headline numbers: return, volatility, Sharpe, drawdown, DSR, time in market, efficiency.
+    """The headline numbers: return, volatility, Sharpe, Sortino, drawdown, beta, DSR and the rest.
 
     Args:
         record: The store's latest evaluation, or None.
@@ -211,8 +258,11 @@ def tiles(record: Evaluation | None, kept: Recorded | None) -> list[Tile]:
     if sides is None:
         return []
     mine, theirs = sides
-    out = [Tile(SUMMARY[n][0], _shown(n, mine[n]), f"Buy and hold: {_shown(n, theirs[n])}")
-           for n in TILES]  # fmt: skip
+    nan = math.nan
+    out = [Tile(SUMMARY[n][0], _shown(n, mine.get(n, nan)),
+                f"Buy and hold: {_shown(n, theirs.get(n, nan))}") for n in TILES]  # fmt: skip
+    if (beta := _beta_tile(record, kept)) is not None:
+        out.append(beta)
     source = record.metrics if record is not None else kept.record["metrics"]  # type: ignore[union-attr]
     if record is not None and "dsr" in record.metrics:
         out.append(Tile(label("dsr"), text("dsr", record.metrics["dsr"].value),

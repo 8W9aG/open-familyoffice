@@ -123,7 +123,10 @@ def test_every_recorded_backtest_loads_as_current():
         # mutmut rewrites mutated strategy modules in mutants/ with trampolines.
         if unit.rule is not None or not in_mutants:
             assert kept.current, unit.id
-        assert [row[0] for row in kept.table] == [shown for shown, _ in backtests.SUMMARY.values()]
+        net = kept.record[backtests.NET]  # an older record has no Sortino ratio (#1346)
+        assert [row[0] for row in kept.table] == [
+            shown for name, (shown, _) in backtests.SUMMARY.items() if name in net
+        ]
         assert [name for name, _ in kept.metrics] == [
             label(k) for k in backtests.KEPT if k in kept.record["metrics"]
         ]
@@ -302,3 +305,10 @@ def test_the_paper_record_earns_the_stored_bill_rate(root, tmp_path):  # noqa: F
     shown = site._tearsheet("portfolios", registry.portfolios["mix"], tmp_path / "store",
                             tmp_path / "backtests", registry)  # fmt: skip
     assert shown["paper"].numbers[0][0] == "Sharpe ratio over the bill rate, a period"
+
+
+def test_the_rows_show_the_sortino_ratio_only_when_both_sides_have_it():
+    shown = [r[0] for r in backtests.rows(NET | {"sortino": 0.7}, HOLD | {"sortino": 0.9})]
+    assert shown[3:5] == ["Sharpe ratio", "Sortino ratio"]
+    for net, hold in ((NET | {"sortino": 0.7}, HOLD), (NET, HOLD | {"sortino": 0.9})):
+        assert "Sortino ratio" not in [r[0] for r in backtests.rows(net, hold)]

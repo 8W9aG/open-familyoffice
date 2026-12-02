@@ -1,6 +1,7 @@
 """What a strategy's page leads with, and how it shows its evidence (#960)."""
 
 import math
+import statistics
 
 import pytest
 
@@ -42,19 +43,78 @@ def test_the_evaluation_on_the_volume_counts_before_the_backtest_in_the_repo():
 def test_the_tiles_set_each_number_over_buy_and_hold_s():
     assert v.tiles(None, None) == []
     tiles = v.tiles(None, _kept())
-    assert [t.label for t in tiles] == ["A year", "Volatility", "Sharpe ratio", "Max drawdown",
-                                        "Deflated Sharpe ratio"]  # fmt: skip
+    assert [t.label for t in tiles] == ["A year", "Volatility", "Sharpe ratio", "Sortino ratio",
+                                        "Max drawdown", "Deflated Sharpe ratio"]  # fmt: skip
     assert tiles[0] == v.Tile("A year", "+10.0%", "Buy and hold: +20.0%")
     assert tiles[2].note == "Buy and hold: —"  # no Sharpe ratio for a side with no spread
-    assert tiles[4] == v.Tile("Deflated Sharpe ratio", "0.50", "Over the trials of its own run")
-    assert len(v.tiles(None, _kept(metrics={}))) == 4
+    assert tiles[3] == v.Tile("Sortino ratio", "—", "Buy and hold: —")  # no series to give it
+    assert tiles[5] == v.Tile("Deflated Sharpe ratio", "0.50", "Over the trials of its own run")
+    assert len(v.tiles(None, _kept(metrics={}))) == 5
     mine = v.tiles(RECORD, _kept())
-    assert mine[4] == v.Tile("Deflated Sharpe ratio", "0.97", "Over 2 trial(s)")
+    assert mine[6] == v.Tile("Deflated Sharpe ratio", "0.97", "Over 2 trial(s)")
     a_year = labels.summary([r[1] for r in RECORD.series], 3 / 365.25)["a year"]
     assert mine[0].value == f"{a_year:+.1%}"
     no_dsr = Evaluation("strategies", "s", RECORD.at, RECORD.start, RECORD.end, 1, {}, (),
                         "rejected", RECORD.series)  # fmt: skip
-    assert len(v.tiles(no_dsr, None)) == 4
+    assert [t.label for t in v.tiles(no_dsr, None)][-1] == "Beta"  # from its series
+
+
+def _with_series(metrics=None, table=None):
+    kept = _kept(metrics=metrics)
+    series = [
+        ["2020-01-02T05:00:00+00:00", 0.01, 0.02],
+        ["2020-06-01T05:00:00+00:00", -0.02, -0.01],
+        ["2021-01-01T05:00:00+00:00", 0.03, 0.01],
+        ["2026-11-27T05:00:00+00:00", -0.01, 0.0],
+    ]
+    record = dict(kept.record) | {"series": series} | ({NET: table} if table else {})
+    return Recorded(record, True), series
+
+
+def test_an_older_backtest_takes_its_sortino_and_beta_from_its_series():
+    from open_familyoffice import betas
+
+    kept, series = _with_series()
+    tiles = {t.label: t for t in v.tiles(None, kept)}
+    years = (6 * 365 + 330) / 365.25  # the record's start to its end, in days over a year
+    mine = labels.summary([r[1] for r in series], years)["sortino"]
+    hold = labels.summary([r[2] for r in series], years)["sortino"]
+    assert tiles["Sortino ratio"] == v.Tile(
+        "Sortino ratio", f"{mine:+.2f}", f"Buy and hold: {hold:+.2f}"
+    )
+    assert tiles["A year"].value == "+10.0%"  # the record's own table wins where it has a number
+    fit = betas.beta([r[1] for r in series], [r[2] for r in series], 3)
+    assert tiles["Beta"] == v.Tile("Beta", labels.text("beta, benchmark", fit.value, fit.se),
+                                   "Beta to buy and hold")  # fmt: skip
+    labels_in_order = [t.label for t in v.tiles(None, kept)]
+    assert labels_in_order.index("Beta") == labels_in_order.index("Max drawdown") + 1
+    short = Recorded(dict(kept.record) | {"series": series[:2]}, True)
+    assert "Beta" not in [t.label for t in v.tiles(None, short)]  # two periods give no slope
+    # A record with a table that keeps the Sortino ratio shows its own.
+    own, _ = _with_series(table=SIDE | {"sortino": 0.75})
+    assert {t.label: t for t in v.tiles(None, own)}["Sortino ratio"].value == "+0.75"
+
+
+def test_the_beta_tile_shows_the_market_beta_first_with_its_fall():
+    kept, _ = _with_series(metrics={"beta, benchmark": 0.4})
+    assert {t.label: t for t in v.tiles(None, kept)}["Beta"] == v.Tile(
+        "Beta", "0.40", "Beta to buy and hold"
+    )  # kept as a value, with no error
+    market = Evaluation("strategies", "s", RECORD.at, RECORD.start, RECORD.end, 1,
+                        {"beta, benchmark": Estimate(0.4, 0.1),
+                         "beta, market": Estimate(1.2, 0.1),
+                         "beta, market down": Estimate(1.5, 0.2)},
+                        (), "rejected", RECORD.series)  # fmt: skip
+    assert {t.label: t for t in v.tiles(market, None)}["Beta"] == v.Tile(
+        "Beta", "1.20 ± 0.10", "Beta to the market. When it falls: 1.50"
+    )
+    up_only = Evaluation("strategies", "s", RECORD.at, RECORD.start, RECORD.end, 1,
+                         {"beta, benchmark": Estimate(0.4, 0.1),
+                          "beta, market down": Estimate(1.5)},
+                         (), "rejected", RECORD.series)  # fmt: skip
+    assert {t.label: t for t in v.tiles(up_only, None)}["Beta"] == v.Tile(
+        "Beta", "0.40 ± 0.10", "Beta to buy and hold"
+    )  # the fall is the market's, not shown
 
 
 def test_headline_tiles_show_time_in_market_capital_efficiency_and_legacy_fallback():
@@ -213,3 +273,29 @@ def test_a_metric_has_one_label_and_one_format():
     assert rising["total"] == pytest.approx(0.21)
     with pytest.raises(ValueError, match="at least one return over a positive span"):
         labels.summary([0.01], 0.0)
+
+
+def test_the_summary_s_sortino_ratio_charges_only_the_losses():
+    returns = [0.1, -0.05, 0.02, -0.01]
+    down = math.sqrt((0.05**2 + 0.01**2) / 4)  # over all four periods
+    got = labels.summary(returns, 2.0)
+    assert got["sortino"] == pytest.approx(0.015 / down * math.sqrt(2))
+    assert got["volatility"] == pytest.approx(statistics.pstdev(returns) * math.sqrt(2))
+    assert math.isnan(labels.summary([0.01, 0.02], 1.0)["sortino"])  # no loss, no ratio
+    assert labels.summary([0.01, 0.02], 1.0)["max drawdown"] == 0.0  # no fall from a peak
+
+
+def test_a_short_backtest_still_takes_its_sortino_ratio_from_its_series():
+    kept, series = _with_series()
+    half = Recorded(dict(kept.record) | {"end": "2020-07-02T05:00:00+00:00"}, True)
+    years = 182 / 365.25
+    mine = labels.summary([r[1] for r in series], years)["sortino"]
+    assert {t.label: t for t in v.tiles(None, half)}["Sortino ratio"].value == f"{mine:+.2f}"
+    no_span = Recorded(dict(kept.record) | {"end": kept.record["start"]}, True)
+    assert {t.label: t for t in v.tiles(None, no_span)}["Sortino ratio"].value == "—"
+
+
+def test_the_dsr_tile_shows_two_places():
+    precise = Evaluation("strategies", "s", RECORD.at, RECORD.start, RECORD.end, 3,
+                         {"dsr": Estimate(0.9712)}, (), "rejected", RECORD.series)  # fmt: skip
+    assert {t.label: t for t in v.tiles(precise, None)}["Deflated Sharpe ratio"].value == "0.97"
