@@ -36,3 +36,45 @@ Combining cross-sectional ranking (`top: 2` of 5 sectors) with an absolute-momen
 Expected: higher annualized net return, higher net Sharpe ratio, and substantially smaller maximum drawdown than `1/N` buy-and-hold across the five commodity ETFs (2007–2026), positive gross return spread between selected top-2 positive-momentum sectors and unselected sectors, passing UK tax and regulated venues, and trading costs well within Carver's one-third limit (because NYSE Arca ETFs trade with tighter spreads than Yahoo continuous futures).
 
 Refuted if selected sector-months do not outperform unselected sector-months before costs, if mean excess return over `1/N` after costs and UK tax is at or below zero, if trading costs exceed a third of gross Sharpe ratio, or if the deflated Sharpe ratio fails the harness's 0.95 level.
+
+## The result
+
+The test: `scripts/backtest.py commodities-etf-momentum`, on Yahoo Finance daily bars for `GLD`, `SLV`, `DBB`, `DBA`, and `DBE` from 2004-11-19 to 2026-12-01 (5,542 periods). Idle cash earns FRED's three-month bill rate (`DTB3`). Fills pay IBKR US stock costs (with Abdi–Ranaldo daily CHL spread estimates) and UK tax.
+
+**Verdict label: candidate.** Look-ahead oracle, deflated Sharpe ratio (**DSR 0.959** against 0.95, over 1 trial), position (mean gross exposure 67.34%), UK tax, regulated venues, and **trading speed** all passed. Switching from Yahoo continuous futures (`commodity-momentum-long-broad`) to NYSE Arca commodity ETFs slashed trading costs from 61% of gross Sharpe (154.5% of capital) to **17%** of gross Sharpe (**29.3% of capital** over 22 years, well within Carver's one-third limit), with zero futures-roll warnings. However, **StepM failed** (does not reject zero alpha at a 10% family-wise error rate) and **excess after costs and tax failed** (−0.000242 a period against the buy-and-hold benchmark, identical to the −0.000242 excess over market competitor `GLD`).
+
+| Metric | Strategy, net | Buy and hold (`GLD` from 2004) |
+| --- | --- | --- |
+| Total | +194.6% | +644.9% |
+| A year | +5.0% | +9.5% |
+| Volatility | 16.8% | 18.3% |
+| Sharpe ratio | +0.38 | +0.59 |
+| Max drawdown | −53.6% | −45.6% |
+
+*(Because `GLD` began trading in November 2004 while `SLV`, `DBB`, `DBA`, and `DBE` launched in 2006–2007, the harness's static buy-and-hold benchmark allocated 100% to `GLD` on day 1 and held it throughout.)* Annualized net excess Sharpe over three-month Treasury bills was **+0.27** (`+0.0172` a period).
+
+**The signal before costs (balanced 5-ETF window).** Evaluating the 225 monthly rebalances from 2007-01-05 to 2026-11-30 (after all five ETFs exist and the 252-day warm-up completes) gives a clean apples-to-apples comparison against equal-weight 1/5 across the same five ETFs:
+
+| Slice (2007–2026 common window) | Observations | Mean gross (%/m) | t-stat | Hit rate | Annualized gross / compounded |
+| --- | --- | --- | --- | --- | --- |
+| Selected top-2 positive sector-months | 357 | +0.75% | +1.77 | 53.22% | — |
+| Unselected sector-months | 768 | +0.32% | +1.32 | 52.60% | — |
+| Selected − unselected spread (by month) | 197 | +0.32% | +0.71 | 54.82% | — |
+| Gross inv-vol portfolio (0% on cash) | 225 | +0.46% | +1.32 | 47.56% | +5.54%/yr, vol 18.20%, SR +0.30 (+105.8%) |
+| `1/N` equal-weight 5 commodity ETFs | 225 | +0.45% | +1.35 | 52.89% | +5.44%/yr, vol 17.39%, SR +0.31 (+107.8%) |
+| `GLD` only | 225 | +0.75% | +2.22 | 55.56% | +9.02%/yr, vol 17.59%, SR +0.51 (+304.8%) |
+
+Selection skewed toward precious metals (`GLD` 99, `SLV` 97, `DBE` 75, `DBB` 46, `DBA` 40 months).
+
+**Did the thesis hold? Only partially — refuted on net benchmark excess and risk-adjusted improvement.** Replacing Yahoo continuous futures with regulated commodity ETFs cleanly solved cost drag (17% of gross Sharpe) and produced a positive gross selection spread (+0.32%/m vs −0.56%/q in `commodity-momentum-long-broad`), delivering +5.0%/yr net (excess Sharpe over bills +0.27). Yet the +0.32%/m spread was too noisy (`t = +0.71`) to offset concentrating into two sectors: even before costs over the balanced 2007–2026 window, the portfolio matched passive 1/5 equal-weight (Sharpe +0.30 vs +0.31, +105.8% vs +107.8%), suffered a −53.6% max drawdown (worse than `GLD`'s −45.6%), and failed excess return and StepM against the benchmark.
+
+## What it did without
+
+- **Broader sector and single-commodity dispersion.** Five sector ETFs (two of them precious metals, `GLD` and `SLV`) offer a narrow cross-section compared with the 20–31 individual commodity futures studied by Miffre and Rallis (2007) and Bakshi, Gao and Rossi (2019).
+- **Explicit carry (term-structure) ranking.** Bakshi, Gao and Rossi (2019) show carry and momentum are distinct factors; ETF prices reflect rolled NAVs without exposing front-versus-deferred futures curve slope.
+- **Equal-start benchmark alignment.** Starting the sample in 2004 when only `GLD` traded caused the default buy-and-hold benchmark to be 100% `GLD` rather than 1/5 across all five ETFs.
+- **The full paper.** Only the abstract and summary findings of Bakshi, Gao and Rossi (2019) were read before testing; #1161 asks for a full review.
+
+## Literature issues opened
+
+- #1161: Bakshi, Gao and Rossi (2019), *Understanding the sources of risk underlying the cross section of commodity returns* (*Management Science*). Miffre and Rallis (2007) (#1071) and Shen, Szakmary and Sharma (2007) (#1148) already have open literature issues.
