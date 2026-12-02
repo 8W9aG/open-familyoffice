@@ -70,7 +70,7 @@ def _side(rows: Sequence[Sequence[Any]], scale: float) -> dict[str, Any]:
         {'periods': 0, 'sharpe': None, 'benchmark sharpe': None, 'mean excess': None}
     """
     mine, theirs = [float(r[1]) for r in rows], [float(r[2]) for r in rows]
-    gaps = [a - b for a, b in zip(mine, theirs, strict=True)]
+    gaps = [float(r[1]) - float(r[2]) for r in rows]
     return {"periods": len(rows), "sharpe": _sharpe(mine, scale),
             "benchmark sharpe": _sharpe(theirs, scale),
             "mean excess": statistics.fmean(gaps) if gaps else None}  # fmt: skip
