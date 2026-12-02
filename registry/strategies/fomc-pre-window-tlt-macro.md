@@ -51,3 +51,42 @@ Those who lose to the rule are institutional bond desks and duration-hedged port
 Expected: roughly fourfold higher event count (~90 scheduled macro windows) and higher mean gross exposure (~7%–10% vs 2.3% in `fomc-pre-window-tlt`); positive average gross `TLT` returns across all three event types (FOMC, CPI, and payrolls) before costs; low trading costs well inside Carver's one-third limit of gross Sharpe (`trading speed` pass, thanks to `TLT`'s 1 bp quoted spread); positive net excess return over `cash` after costs and UK tax; and higher statistical power toward passing StepM and DSR (0.95 over the 3-trial family).
 
 Refuted if mean excess return over `cash` after costs and UK tax is at or below zero, if DSR fails 0.95 across the family, if StepM still fails to reject zero alpha, if costs exceed Carver's one-third limit, or if pre-CPI and pre-payroll `TLT` windows earn zero or negative gross returns (showing that the pre-FOMC bond drift in `fomc-pre-window-tlt` does not generalize to CPI and payroll releases in 2024–2026).
+
+## The result
+
+The test: `scripts/backtest.py fomc-pre-window-tlt-macro`, on Yahoo Finance hourly `TLT` bars and `macro-calendar` releases (`fomc.statement`, `release.10`, `release.50`) from 2024-01-04 to 2026-12-01 (5,072 hourly periods, 90 scheduled pre-announcement windows), with `family: fomc-window-tlt` (trial 3 in the family, #1217). Idle cash earns FRED's three-month bill rate (`DTB3`), which is also the `cash` benchmark. Fills pay IBKR costs (using `TLT`'s 1 bp quoted spread) and UK tax.
+
+**Verdict label: candidate.** Look-ahead oracle, **deflated Sharpe ratio** (**DSR 0.990** against 0.95, **over all 3 trials in the `fomc-window-tlt` family**), **excess after costs and tax** (**+0.000005** a period over `cash`), **position** (mean gross exposure **10.27%**, up 4.5× from 2.27% in `fomc-pre-window-tlt`), **trading speed** (costs took **11%** of gross Sharpe, inside Carver's one-third limit), and **market competitor** (**+0.000021** a period over `AGG`) all passed. **StepM still failed:** at a 10% family-wise error rate, StepM on alpha does not reject zero over this 2.9-year hourly sample. The run also triggered a Hill tail-exponent warning (lower tail exponent 0.47 ± 0.03, #455, reflecting the 90% zero-excess cash hours alongside 10% bond-window hours).
+
+| Metric | Strategy, net | Cash (`DTB3`) | Prior `fomc-pre-window-tlt`, net | Original `fomc-window-tlt`, net |
+| --- | --- | --- | --- | --- |
+| Total | +18.3% | +13.4% | +16.3% | +14.5% |
+| A year | +5.9% | +4.4% | +5.3% | +4.8% |
+| Volatility | 3.0% | 0.3% | 1.7% | 3.4% |
+| Sharpe ratio | +1.91 | +16.41 | +2.98 | +1.41 |
+| Max drawdown | −2.8% | 0.0% | −0.8% | −3.1% |
+
+Annualized excess Sharpe ratio over three-month Treasury bills was **+0.49** (`+0.0117` a period, vs `+0.51` in `fomc-pre-window-tlt`), lifting net return over `cash` from +2.9 percentage points (+0.9%/yr) in `fomc-pre-window-tlt` to **+4.9 percentage points (+1.5%/yr)**. Costs summed to 2.2% of capital across ~90 round trips (11% of gross Sharpe), with 3.5% turnover a rebalance, 10.3% time in market, and **+14.4% capital efficiency**.
+
+**Event-type gross `TLT` decomposition before costs (2024–2026, 5,072 hourly periods).** Separating the three scheduled macro releases shows that all three contributed positive pre-announcement bond returns while `TLT` fell −22.79% outside those windows:
+
+| Window (before costs, hourly `TLT` close) | Events | Held bars | Mean gross (bps/event) | Median (bps) | Event t-stat | Hit rate | Mean (bps/hr) | Compounded return |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| FOMC (`24h -> 2h` before 14:00 ET) | 23 | 115 | +11.51 | −2.90 | +0.88 | 43.5% | +2.30 | +2.64% |
+| US CPI (`24h -> 17.5h` before 08:30 ET) | 35 | 210 | +4.29 | −0.54 | +0.45 | 48.6% | +0.72 | +1.46% |
+| US Payrolls (`24h -> 17.5h` before 08:30 ET) | 33 | 198 | +5.78 | +1.16 | +0.85 | 51.5% | +0.97 | +1.90% |
+| **Union (actual rule)** | **90** | **522** | **+6.78** | **−0.85** | **+1.17** | **47.8%** | **+1.17** | **+6.15%** |
+| Outside all pre-announcement windows | — | 4,550 | — | — | — | — | −0.52 (t = −1.18) | −22.79% |
+
+**Did the thesis hold? Directionally yes across all three release types, while StepM remained unpassed.** Every scheduled release type — FOMC (+11.51 bps/event, +2.64%), CPI (+4.29 bps/event, +1.46%), and Nonfarm Payrolls (+5.78 bps/event, +1.90%) — delivered positive pre-announcement gross `TLT` returns against a −22.79% backdrop outside the windows. Adding CPI and payrolls quadrupled the sample (23 → 90 windows), lifted compounded gross price gain from +2.64% to +6.15%, raised the window `t`-statistic from +0.88 to +1.17, lifted net excess over `cash` from +0.9%/yr to +1.5%/yr, and still passed DSR (0.990) across all three family trials. Yet because CPI (+0.72 bps/hr) and payrolls (+0.97 bps/hr) carried smaller per-hour premia than FOMC (+2.30 bps/hr) and the Yahoo hourly span covers only 2.9 years, `t = +1.17` still fell short of StepM's 10% family-wise error bar (triggering our StepM refutation condition).
+
+## What it did without
+
+- **Multi-decade history for genuine StepM power.** Even with 90 events across FOMC, CPI, and payrolls, Yahoo Finance's ~730-day hourly ceiling limits statistical power (`t = +1.17` over 2.9 years, vs ~800+ macro events available over 2002–2026 on daily `TLT` bars). Moving the same day-before FOMC/CPI/payrolls rule to daily `TLT` bars (or sourcing multi-decade intraday bond futures via Databento CME) is the natural path to test whether the +0.49 annualized excess Sharpe holds over two decades.
+- **Macroeconomic attention conditioning.** Fisher, Martineau and Sheng (2022) and Pan and Peng (2024) argue that pre-announcement bond premia concentrate when ex-ante macro uncertainty or attention is elevated; this rule held unconditionally before every release.
+- **The full papers.** We read only citations and summary findings of Ai and Bansal (2018) and Fisher, Martineau and Sheng (2022) before testing. #1282 and #1283 ask for full reviews (alongside existing #1111, #1138, #1139, and #1084).
+
+## Literature issues opened
+
+- #1282: Ai & Bansal (2018), *Econometrica*.
+- #1283: Fisher, Martineau & Sheng (2022), *Review of Financial Studies*.
