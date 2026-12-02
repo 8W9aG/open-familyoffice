@@ -20,6 +20,7 @@ from open_familyoffice.tearsheet import (
     equity_chart,
     numbers,
     paper,
+    paper_benchmark,
     paper_market,
     part,
     underwater_chart,
@@ -115,6 +116,49 @@ def test_the_paper_part_replays_the_ledger_through_the_harness():
     empty = [{"at": (T0 + timedelta(days=i)).isoformat(), "targets": {}, "prices": {}}
              for i in range(4)]  # fmt: skip
     assert paper(empty, FREE) is None
+
+
+def _dtb3(percent):
+    """A DTB3 line dated long before T0, public from then, at ``percent`` a year."""
+    return [{"time": "2025-01-02T00:00:00+00:00", "values": {"value": percent},
+             "seen_at": "2025-01-03T00:00:00+00:00"}]  # fmt: skip
+
+
+def _flat(days):
+    return [{"at": (T0 + timedelta(days=i)).isoformat(), "targets": {}, "prices": {}}
+            for i in range(days)]  # fmt: skip
+
+
+def test_a_ledger_in_cash_earns_the_bill_rate_and_shows_its_excess_ratio():
+    p = paper(_flat(4), FREE, _dtb3(3.6))
+    assert p is not None
+    one_day = 3.6 / 100 / 360
+    assert p.years[0][2] == pytest.approx((1 + one_day) ** 3 - 1)  # three days of bills
+    assert p.numbers[0] == ("Sharpe ratio over the bill rate, a period", "0.000")
+    assert p.numbers[1][0] == "Every return"  # a constant return: no ratio of its own
+
+
+def test_with_no_bill_rate_idle_cash_earns_nothing_and_no_excess_row():
+    assert paper(_flat(4), FREE) is None
+    p = paper(_ledger([100.0, 110.0, 99.0, 108.9]), FREE)
+    assert all(label != "Sharpe ratio over the bill rate, a period" for label, _ in p.numbers)
+
+
+def test_a_held_position_earns_nothing_on_cash():
+    prices = [100.0, 110.0, 99.0, 108.9]
+    with_bills = paper(_ledger(prices), FREE, _dtb3(5.0))
+    without = paper(_ledger(prices), FREE)
+    assert with_bills.years == without.years  # fully invested: no idle share
+    assert with_bills.numbers[0][0] == "Sharpe ratio over the bill rate, a period"
+    assert with_bills.numbers[1:] == without.numbers
+    assert with_bills.numbers[0][1] != without.numbers[0][1]  # less the bill rate, not raw
+
+
+def test_the_paper_benchmark_buys_and_holds_the_ledger_s_tickers():
+    m, _ = paper_market(_ledger([100.0, 110.0, 99.0]))
+    assert paper_benchmark(m, FREE, 2) == pytest.approx([0.1, -0.1])
+    empty, _ = paper_market(_flat(3))
+    assert paper_benchmark(empty, FREE, 2) == [0.0, 0.0]
 
 
 def test_a_ledger_action_without_a_price_is_refused():

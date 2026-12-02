@@ -31,6 +31,7 @@ from open_familyoffice import (
     wanted,
 )
 from open_familyoffice import backtests as recorded
+from open_familyoffice.cash import RISK_FREE
 from open_familyoffice.climb import Climb, Climbs
 from open_familyoffice.costs import VENUES
 from open_familyoffice.graph import FDR, Edge
@@ -185,7 +186,7 @@ def _tearsheet(
         stamp = _read_at(store)
         read_at = tearsheet_view.when(stamp) if stamp else None
         ran = backtest(record)
-        traded = paper(s.ledger(kind, unit.id), VENUES[PAPER_VENUE])
+        traded = paper(s.ledger(kind, unit.id), VENUES[PAPER_VENUE], s.records(RISK_FREE))
         failure = _failure(kind, unit, store, record)
     ran = ran or from_repo(kept)  # the series recorded in the repo, when the Volume has none
     parts = {"backtest": ran, "paper": traded, "read_at": read_at, "recorded": kept,
