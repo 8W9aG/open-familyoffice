@@ -1,6 +1,6 @@
 # S&P 100 stocks with an abnormal jump in attention
 
-Draw `draw-1202114320`: an explore draw for a weekly strategy in the equities market. This thesis was written before any test. Its operator, `views`, is added in its own PR first (#1334), and the spec waits for it.
+Draw `draw-1202114320`: an explore draw for a weekly strategy in the equities market. This thesis was written before any test. Its operator, `views`, was added for it in its own PR (#1334, merged as #1343).
 
 ## The claim
 
@@ -29,3 +29,30 @@ Retail investors buy the stocks that catch their attention, and sell only what t
 Expected: a small positive excess over 1/N at most. The S&P 100 holds the largest stocks, where the 2023 paper finds the effect insignificant, so a null result is likely.
 
 Refuted if the mean excess over 1/N after costs and tax is at or below zero, or the deflated Sharpe ratio is below the harness's level. The views start in July 2015, so the sample is about ten years.
+
+## The result
+
+The test: `scripts/backtest.py sp100-attention`, on Yahoo's daily prices for the 140 tickers and Wikipedia's daily page views, with idle cash at the three-month bill rate and UK tax. The prices start in 1962 and the views in 2015, so the first trade is on 2016-07-06.
+
+**Verdict label: candidate, but it doesn't reflect the rule.** The harness evaluated 16,337 periods from 1962, about 54 years of them in bills before the rule could act. Over that whole span it reports a DSR of 1.000, StepM passing, and a net Sharpe ratio of 0.58. The years in bills drive those numbers (#1353).
+
+On the span the rule could trade, from 2016-07-06 to 2026-12-01 (2,617 periods), on raw daily returns:
+
+| Metric | Strategy | Buy and hold (the harness's column) |
+| --- | --- | --- |
+| A year | +1.5% | +7.9% |
+| Sharpe ratio | +0.18 | +0.53 |
+
+Over the whole run, costs took 88% of the Sharpe ratio before costs. Turnover was 2.9% a period, from swapping the top ten each week.
+
+**The thesis did not hold.** It named a mean excess over 1/N at or below zero as a refutation. The harness reports −0.000327 a period over the whole run, and on its trading span the rule earned a fifth of the benchmark's return. Holding the ten S&P 100 members with the biggest jump in attention, each week, didn't pay. That fits the 2023 follow-up, which finds the attention effect only among smaller stocks. And the weekly churn of ten names cost most of what the signal earned.
+
+## What it did without
+
+- **Google search volume.** Wikipedia page views stand in for it.
+- **Smaller stocks.** Where the effect is found. These are the largest US stocks.
+- **A span that starts with the signal.** The harness counts the years before the views existed (#1353).
+
+## Literature issues opened
+
+None. Da, Engelberg and Gao (2011) has no review in `docs/literature/`, and one would follow #1158, which covers attention in crypto. Issue #1353, not literature: the harness counts the years before a signal exists.
