@@ -27,12 +27,13 @@ def _held(slope, credit, vix, unrate):
     strategy = registry.strategies["macro-cues"]
     day, month = timedelta(days=1), timedelta(days=30)
     spy = registry.tickers["SPY"].sources[0]
-    records = {spy: [_line(START + i * day, 100.0, "Close") for i in range(DAILY)],
+    now = max(START + DAILY * day, START + 70 * month)  # after the last bar of each
+    # SPY trades up to now, or the rule would read it as ended (#1393).
+    records = {spy: [_line(START + i * day, 100.0, "Close") for i in range((now - START).days)],
                Source("fred", "T10Y2Y"): _series(slope, DAILY, day),
                Source("fred", "BAA10Y"): _series(credit, DAILY, day),
                Source("fred", "VIXCLS"): _series(vix, DAILY, day),
                Source("fred", "UNRATE"): _series(unrate, 70, month)}  # fmt: skip
-    now = max(START + DAILY * day, START + 70 * month)  # after the last bar of each
     return strategy_policy(registry, strategy, records, targets_for(strategy))(now, {})
 
 

@@ -10,6 +10,7 @@ from datetime import UTC, datetime, timedelta
 import pytest
 
 from open_familyoffice import conditions
+from open_familyoffice.benchmarks import buy_and_hold
 from open_familyoffice.evaluation import Estimate
 from open_familyoffice.harness import Market, Settings, evaluate, simulate
 from open_familyoffice.stress import (
@@ -351,6 +352,20 @@ def test_a_fill_over_the_cap_is_cut_and_the_rest_waits_for_the_next_rebalance():
     thin = _market({"A": [100.0] * 4}, {"A": [20.0] * 4})  # 2 shares a day: every fill capped
     slow = simulate(thin, lambda _n, _w: {"A": 1.0}, FREE, 1000.0)
     assert slow.capped == 3 and slow.held[-1]["A"] == pytest.approx(0.6)
+
+
+def test_a_policy_that_holds_the_drifted_weight_keeps_working_a_cut_fill():
+    # Buy and hold returns the drifted weights at each time. Before #1414, that dropped the rest
+    # of its first buy, and it held half of A and half cash for ever.
+    m = _market({"A": [100.0, 100.0, 110.0, 110.0]}, {"A": [50.0] * 4})
+    run = simulate(m, buy_and_hold(["A"]), FREE, 1000.0)
+    assert [h["A"] for h in run.held] == [pytest.approx(0.5), pytest.approx(1.0),
+                                          pytest.approx(1.0)]  # fmt: skip
+    assert run.returns[1] == pytest.approx(0.1) and run.capped == 1
+    # A policy that sets a new weight replaces the rest of the cut fill with that weight.
+    cut = simulate(m, lambda n, _w: {"A": 1.0 if n == m.times[0] else 0.4}, FREE, 1000.0)
+    assert [h["A"] for h in cut.held] == [pytest.approx(0.5), pytest.approx(0.4),
+                                          pytest.approx(0.4)]  # fmt: skip
 
 
 def test_a_sell_out_is_capped_too_and_a_delisting_exit_is_not():

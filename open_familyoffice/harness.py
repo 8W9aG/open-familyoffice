@@ -64,6 +64,7 @@ from open_familyoffice.matching import Trade, reinvested
 from open_familyoffice.oracle import Oracle
 from open_familyoffice.pointintime import Feature
 from open_familyoffice.quotes import Spread, quoted
+from open_familyoffice.ready import first_ready, visible_records
 from open_familyoffice.runs import Run as Run
 from open_familyoffice.schedule import bar_horizon, due
 from open_familyoffice.searched import searched
@@ -74,12 +75,11 @@ from open_familyoffice.strategies import (
     Targets,
     _ticker_delays,
     checked,
-    harness_series,
 )
 from open_familyoffice.stress import report
 from open_familyoffice.units import Registry, Source, Strategy
 from open_familyoffice.verdict import Case, judge, mean_gross
-from open_familyoffice.vintages import estimated, releases
+from open_familyoffice.vintages import releases
 
 Records = Mapping[Source, Sequence[dict[str, Any]]]  # each series' stored lines
 # The steps of an evaluation, each said as it starts (#1120).
@@ -179,9 +179,10 @@ def simulate(m: Market, policy: Policy, model: CostModel, capital: float,  # lon
     With a ``horizon``, the policy acts at the first time of each of its periods only, as the
     tick does (``schedule.due``, #835). With ``maker`` true, each rebalance rests at the bar's
     close and fills only when the next bar trades strictly through that limit (#439). The rest
-    of a fill that the volume cap cut trades at the next bar, until the policy acts again. A
-    period that leaves no capital ruins the run: its return is −100%, and the run holds
-    nothing after it (#1069).
+    of a fill that the volume cap cut trades at the next bar, until the policy sets a new weight
+    for the ticker. A policy that returns the drifted weight, as buy and hold does, keeps it
+    (#1414). A period that leaves no capital ruins the run: its return is −100%, and the run
+    holds nothing after it (#1069).
 
     Args:
         m: The market.
@@ -210,8 +211,12 @@ def simulate(m: Market, policy: Policy, model: CostModel, capital: float,  # lon
     for start, end in pairwise(m.times):
         acts = horizon is None or due(last, horizon, start)  # else the weights drift
         raw, last = (policy(start, dict(weights)), start) if acts else (weights | retry, last)
+        # A policy that keeps a ticker at its drifted weight, as buy and hold does, sets no new
+        # target for it. So the rest of the ticker's cut fill stays in the order (#1414).
+        kept = {t: w for t, w in retry.items() if t in weights and raw.get(t) == weights[t]}
+        raw = raw | kept  # a new dict: the policy may keep the one it returned
         target = fills.tradable(m.closes, start, end, raw, check=acts)
-        cost, retried, retry = 0.0, ({} if acts else retry), {}  # trade, and charge each fill
+        cost, retried, retry = 0.0, (kept if acts else retry), {}  # trade, and charge each fill
         for ticker in sorted(set(weights) | set(target)):
             change = target.get(ticker, 0.0) - weights.get(ticker, 0.0)
             if change == 0:
@@ -332,17 +337,8 @@ def strategy_policy(registry: Registry, strategy: Strategy, records: Records,
         The policy, which checks each set of targets (``strategies.checked``).
     """
     # The cash's rates are in the records for the harness, not for the strategy, unless it
-    # names them (#461, #1081).
-    named = {
-        *strategy.datasets,
-        *(s for t in strategy.tickers for s in registry.tickers[t].sources),
-    }
-    hidden = set(harness_series(registry, strategy)) - named
-    wanted = {src: lines for src, lines in records.items() if src not in hidden}
-    # The feed reads the estimated first releases (#1133), as the history on the bars does. So
-    # the first vintage doesn't hold back the value at now. `first` reads the stored lines,
-    # because it applies the estimate itself, and the estimate must be applied once only.
-    shown = {src: estimated(lines, src.dataset) for src, lines in wanted.items()}
+    # names them (#461, #1081). A rule that reads ``carry`` names its pairs' rates (#1415).
+    wanted, shown = visible_records(registry, strategy, records)
     # The same bars as basis, kept up to date as the run moves on, not rebuilt (#839).
     read, ev = (incremental(), incremental_scheduled()) if feed is basis else (feed, events)
     first = releases(delays := backfill(bar_horizon(strategy.horizon)))  # once, #1074, #1229
@@ -359,7 +355,8 @@ def strategy_policy(registry: Registry, strategy: Strategy, records: Records,
             The targets.
         """
         lazy = Lazy(shown, now, read, delays, events=ev)
-        data = Data(registry, lazy, lambda src: first(wanted[src], src.dataset), earnings_cache)
+        data = Data(registry, lazy, lambda src: first(wanted[src], src.dataset), earnings_cache,
+                    now)  # fmt: skip
         return checked(strategy, targets(data, now))
 
     return policy
@@ -431,6 +428,9 @@ def evaluate(  # long-function: one run, then its benchmarks, its oracle and its
     firsts = {t: registry.tickers[t].sources[0] for t in tickers}
     m = market({t: records[s] for t, s in firsts.items()}, at, _ticker_delays(registry, [strategy]),
                {t: registry.tickers[t].spread for t in tickers})  # fmt: skip
+    # Trim pre-signal, pre-listing and warm-up bars where the rule cannot hold a position (#1353).
+    if start := first_ready(m.times, m.closes, registry, strategy, records, settings.feed):
+        m = replace(m, times=m.times[start:])
     money = {t: registry.tickers[t].currency for t in tickers}
     pays = {t: s for t in tickers for s in registry.tickers[t].sources
             if s.dataset == paydates.DATASET}  # fmt: skip

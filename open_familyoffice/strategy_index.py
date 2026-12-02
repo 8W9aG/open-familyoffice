@@ -18,7 +18,7 @@ from pathlib import Path
 from typing import Any
 
 from open_familyoffice import backtests as recorded
-from open_familyoffice import tearsheet_view
+from open_familyoffice import labels, tearsheet_view
 from open_familyoffice.climb import Climbs
 
 BEST = "top"  # the page of every strategy, best first: strategies/top.html
@@ -42,6 +42,8 @@ class Row:
         a_year: Its net return a year, or None.
         sharpe: Its net Sharpe ratio, or None.
         drawdown: Its maximum drawdown, or None.
+        time_in_market: Its share of periods with a position, or None.
+        capital_efficiency: Its annualised excess return per unit of capital in use, or None.
         dsr: Its deflated Sharpe ratio, or None.
         added: The time its YAML first landed, ISO 8601, or None.
     """
@@ -54,6 +56,8 @@ class Row:
     a_year: float | None
     sharpe: float | None
     drawdown: float | None
+    time_in_market: float | None
+    capital_efficiency: float | None
     dsr: float | None
     added: str | None
 
@@ -72,22 +76,38 @@ def _number(values: dict[str, float], name: str) -> float | None:
     return None if value is None or math.isnan(value) else float(value)
 
 
-def _dsr(record: Any, kept: Any) -> float | None:
-    """The DSR of the record that counts, or None.
+def _metric(record: Any, kept: Any, name: str) -> float | None:
+    """A metric's value from the record that counts, or None when missing or NaN.
 
     Args:
         record: The store's latest evaluation, or None.
         kept: The recorded backtest, or None.
+        name: The metric's code name (``labels.METRICS``).
 
     Returns:
-        The deflated Sharpe ratio.
+        The metric's value, or None.
     """
     if record is not None:
-        found = record.metrics.get("dsr")
-        return None if found is None else float(found.value)
-    if kept is not None and "dsr" in kept.record.get("metrics", {}):
-        return float(kept.record["metrics"]["dsr"])
-    return None
+        found = record.metrics.get(name)
+        value = None if found is None else float(found.value)
+    elif kept is not None and name in kept.record.get("metrics", {}):
+        value = float(kept.record["metrics"][name])
+    else:
+        value = None
+    return None if value is None or math.isnan(value) else value
+
+
+def metric_text(name: str, value: float | None) -> str:
+    """Format a table metric using :mod:`open_familyoffice.labels`, or a dash when missing.
+
+    Args:
+        name: The metric's code name (``labels.METRICS``).
+        value: The metric's value, or None.
+
+    Returns:
+        The formatted string, or "—".
+    """
+    return "—" if value is None else labels.text(name, value)
 
 
 def row(unit: Any, record: Any, kept: Any, score: float | None, added: str | None) -> Row:
@@ -110,7 +130,10 @@ def row(unit: Any, record: Any, kept: Any, score: float | None, added: str | Non
                "backtest" if badge is not None and badge.source == tearsheet_view.REPO else "",
                record.trials if record is not None else None, score,
                _number(mine, "a year"), _number(mine, "sharpe"),
-               _number(mine, "max drawdown"), _dsr(record, kept), added)  # fmt: skip
+               _number(mine, "max drawdown"),
+               _metric(record, kept, "time in market"),
+               _metric(record, kept, "capital efficiency"),
+               _metric(record, kept, "dsr"), added)  # fmt: skip
 
 
 def _kept(kind: str, unit: Any, folder: Path, registry: Any) -> Any:
@@ -304,7 +327,12 @@ def pages(units: list[Any], found: dict[str, dict[str, Any]]) -> dict[str, dict[
         raise ValueError(f"a strategy can't be called {', '.join(clash)}: that page lists them")
     rows = [found[u.id]["row"] for u in units]
     ranked, recent = best(rows), newest(rows)
-    common = {"counts": counts(rows), "shown": shown}
+    common = {
+        "counts": counts(rows),
+        "shown": shown,
+        "metric_label": labels.label,
+        "metric_text": metric_text,
+    }
     return {"index.html": {"view": "index", "rows": ranked[:SHOWN], "recent": recent[:SHOWN],
                            **common},
             f"{BEST}.html": {"view": BEST, "rows": ranked, **common},

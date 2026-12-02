@@ -1,0 +1,29 @@
+name: Football favourite–longshot calibration (English Divisions)
+description: "Causal Angelini and De Angelis (2019) weighted least-squares forecast-error calibration across English divisions E0–E3 at best pre-match odds (Max), refitted quarterly (every 90 days) with match-clustered standard errors. Bets one unit (1% of bankroll) on Home or Away outcomes when the 95% lower confidence band of the efficiency curve clears zero; idle bankroll earns three-month Treasury bills (DTB3). Benchmark is cash (DTB3). It is prelive: it trades nothing until promoted."
+horizon: quarterly
+status: prelive
+tickers: [E0, E1, E2, E3]
+benchmark: cash
+parameters:
+  bookmaker: Max
+  z_score: 1.96
+  unit_stake: 0.01
+  min_matches: 1000
+  refit_days: 90
+source:
+  cite: Angelini and De Angelis (2019)
+  sample_end: 2017
+  published: 2019
+wanted:
+  - dataset: pinnacle-closing-lines-pre-2012
+    provider: Pinnacle / Betfair historical exchange
+    access: paid
+    adds: Full-history sharp closing odds and pre-match market depth before 2012/13
+    expected: Extends closing-line proper scoring and CLV checks to the full 2005–2012 Max-odds sample
+    impact: medium
+  - dataset: exchange-executable-odds
+    provider: Betfair Exchange
+    access: paid
+    adds: Timestamped executable exchange quotes, depth, and commission-adjusted fill prices across English divisions
+    expected: Tests whether Max-odds favourite–longshot calibration edges survive real liquidity and bookmaker stake limits
+    impact: high

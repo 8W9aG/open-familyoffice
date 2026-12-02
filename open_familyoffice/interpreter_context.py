@@ -19,7 +19,7 @@ from typing import Any
 
 import numpy as np
 
-from open_familyoffice import pair_reads, wikipedia
+from open_familyoffice import fxcarry, pair_reads, wikipedia
 from open_familyoffice.actions import DIVIDEND, total_index
 from open_familyoffice.bartime import acting, event_stamps, hours, in_window, month_days, weekend
 from open_familyoffice.feed import Readings as Feed
@@ -30,11 +30,11 @@ from open_familyoffice.tracks import _extend_track as _extend_track
 from open_familyoffice.tracks import _Track as _Track
 
 CLOSE, VALUE = "Close", "value"  # the fields that price and series read by default
-INPUTS = ("price", "series", "clock", *MONTH_DAYS, "filed", "insider", "views", "earnings",
-          "member", "since", "ticker")  # fmt: skip
+INPUTS = ("price", "series", "clock", *MONTH_DAYS, "filed", "insider", "views", "carry",
+          "earnings", "member", "since", "ticker")  # fmt: skip
 # The inputs that read one value at each of the ticker's bars with a close (#1074, #1188).
-BAR_INPUTS = ("price", "clock", *MONTH_DAYS, "insider", "views", "since", *EVENT_WINDOWS,
-              "ticker")  # fmt: skip
+BAR_INPUTS = ("price", "clock", *MONTH_DAYS, "insider", "views", "carry", "since",
+              *EVENT_WINDOWS, "ticker")  # fmt: skip
 # Seconds after its time, the day's end, that a views bar with no known release is public.
 VIEWS_LATE = BACKFILL[wikipedia.DATASET].total_seconds()
 BARS, OWN = "bars", "series"  # the clocks of a node (clock_of). "" is a node with no input.
@@ -269,10 +269,9 @@ class Context:
         if got is not None:
             return got
         xs = self.values("series", args)
-        seen = self._released(args, late)
-        stamps = np.array(self.priced_stamps())
         out: list[float] = []
-        if xs and len(stamps):
+        if xs and (stamps := np.array(self.priced_stamps())).size:
+            seen = self._released(args, late)
             stamps[-1] = max(stamps[-1], self.cutoff(0))
             idx = np.searchsorted(seen, stamps, side="right")
             # idx never falls, so the bars with no visible value yet are a prefix.
@@ -310,12 +309,13 @@ class Context:
             ticker's bars, a ``series`` is :meth:`aligned`. At an earlier bar's time
             (``asof``), only the values visible then count. A ``ticker`` is
             :func:`pair_reads.aligned`. ``views`` is the ticker's article's views, aligned
-            as a ``series`` is (:meth:`views`). Any other input counts all.
+            as a ``series`` is (:meth:`views`). ``carry`` is :func:`fxcarry.on_bars`. Any other
+            input counts all.
         """
         if op == "ticker":  # another ticker's close, on this ticker's bars (#1188)
             return pair_reads.aligned(self, args["id"])
-        if op == "views":
-            xs = self.views()
+        if op in ("views", "carry"):
+            xs = self.views() if op == "views" else fxcarry.on_bars(self)
             return xs, len(xs)
         if op == "series" and self.on_bars:
             xs = self.aligned(args)

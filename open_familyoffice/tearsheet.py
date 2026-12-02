@@ -92,10 +92,14 @@ def numbers(returns: Sequence[float]) -> list[tuple[str, str]]:
     sr = sharpe(returns)
     # Place bootstrapped alternative paths beside realised drawdown so tail paths stand out (#445).
     alt = alternative_paths(returns)
+    try:
+        sortino_text = _estimate(sortino(returns))
+    except ValueError:
+        sortino_text = "no return below 0"
     rows = [
         ("Sharpe ratio, per period", _estimate(sr)),
         ("PSR, against 0", f"{psr(returns):.3f}"),
-        (SORTINO, _estimate(sortino(returns))),
+        (SORTINO, sortino_text),
         ("Maximum drawdown", f"{max_drawdown(returns):.1%}"),
         ("Alternative paths: median drawdown", f"{alt.median_drawdown:.1%}"),
         ("Alternative paths: 5% worst drawdown", f"{alt.worst_drawdown:.1%}"),

@@ -16,6 +16,7 @@ A delisted symbol can pass to a new company. So the first Yahoo bar must fall wi
 
 from __future__ import annotations
 
+import bisect
 import json
 import re
 import urllib.error
@@ -318,3 +319,45 @@ def pull(store: Store, get: Get, history: History, now: datetime,
         if bars:
             store.record(Source(dataset, str(cik)), bars, now)
     return outcomes
+
+
+def dated(events: Iterable[Bar]) -> dict[int, list[tuple[str, float]]]:
+    """Each spinco's filings that state a distribution date, as filed (#829).
+
+    Args:
+        events: The bars of ``sec-edgar/spin-offs``, in time order.
+
+    Returns:
+        Each filing's acceptance time and stated date, in time order, by the spinco's CIK.
+    """
+    found: dict[int, list[tuple[str, float]]] = {}
+    for e in events:
+        if spinoffs.SPINCO in e.values and spinoffs.DISTRIBUTION in e.values:
+            found.setdefault(int(e.values[spinoffs.SPINCO]), []).append(
+                (e.time, e.values[spinoffs.DISTRIBUTION]))  # fmt: skip
+    return found
+
+
+def days_since(prices: Iterable[Bar], filings: list[tuple[str, float]]) -> list[Bar]:
+    """Calendar days from a spinco's distribution date to each of its price bars (#829).
+
+    Each bar reads the latest date that a filing accepted by its time states, so a later
+    amendment never leaks back.
+
+    Args:
+        prices: The spinco's price bars. A bar with no ``Close`` is left out.
+        filings: Its filings' acceptance times and dates, in time order (:func:`dated`).
+
+    Returns:
+        The bars, each with ``days``, in time order. None before its first such filing.
+    """
+    out, accepted = [], [time for time, _ in filings]
+    for bar in prices:
+        if "Close" not in bar.values:
+            continue
+        filed = bisect.bisect_right(accepted, bar.time)  # the filings accepted by the bar
+        if filed:
+            dist = filings[filed - 1][1]  # the latest one's date
+            days = (datetime.fromisoformat(bar.time).timestamp() - dist) / 86_400.0
+            out.append(Bar(bar.time, {"days": days}))
+    return out

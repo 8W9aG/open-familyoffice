@@ -341,4 +341,5 @@ def data_at(registry: Registry, store: Store, s: Strategy, at: datetime) -> code
         records = store.records(src) if timed else store.records(src, code.bars_of(src, s.horizon))
         return vintages.released(records, delay, timed, src.dataset in vintages.ESTIMATED)
 
-    return code.Data(registry, {src: read(src) for src in code.reads(registry, s)}, first)
+    return code.Data(registry, {src: read(src) for src in code.reads(registry, s)}, first,
+                     now=at)  # fmt: skip
