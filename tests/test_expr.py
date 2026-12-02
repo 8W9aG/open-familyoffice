@@ -24,6 +24,7 @@ OPERATOR_CASES = [
     ("price", {"price": {}}),
     ("price()", {"price": {}}),
     ("price(weekdays)", {"price": {"days": "weekdays"}}),
+    ("ticker(SLV)", {"ticker": {"id": "SLV"}}),
     ("series(fred.VIXCLS)", {"series": {"dataset": "fred", "symbol": "VIXCLS"}}),
     (
         "series(macro-calendar.fomc.ahead)",

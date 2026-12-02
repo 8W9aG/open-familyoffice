@@ -226,6 +226,28 @@
         {
           "type": "object",
           "properties": {
+            "ticker": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "additionalProperties": false,
+              "required": [
+                "id"
+              ]
+            }
+          },
+          "required": [
+            "ticker"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
             "series": {
               "type": "object",
               "properties": {
