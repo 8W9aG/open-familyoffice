@@ -182,6 +182,7 @@ def _compare_and_climb(
         lbls,
         reps=500,
         seed=0,
+        factor=climb.factor_returns(recs, at, alone),  # down beta breaks a tie (#609)
     )
     pool_score.record(ledger, "pool-score-climb", steps, at, agent="backtest_portfolios")
     return {"stats": stats, "pair_corr": pair_corr, "pair_crash": pair_crash, "climb": cl.to_dict()}

@@ -1,0 +1,6 @@
+credit: James, Witten, Hastie, Tibshirani & Taylor, 2023
+section: 'Evaluation: Sharpe inference and overfitting'
+status: used
+why: 'A free textbook of statistical learning, in Python. Its cross-validation and bootstrap assume independent
+  data, and its time-series lab scales on the whole series. The repo already has the dependent-data forms:
+  purged splitters, block bootstraps, StepM, Holm and BH.'

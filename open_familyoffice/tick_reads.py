@@ -322,7 +322,7 @@ def data_at(registry: Registry, store: Store, s: Strategy, at: datetime) -> code
         Returns:
             The bars.
         """
-        delay, horizon = delays.get(src.dataset), DAILY if src.dataset == code.INSIDERS else bars
+        delay, horizon = delays.get(src.dataset), code.bars_of(src, s.horizon)
         if src.dataset in feed.SCHEDULED:
             return feed.scheduled(store.records(src), at, delay)
         return basis(store.records(src, horizon), at, delay)
@@ -337,7 +337,8 @@ def data_at(registry: Registry, store: Store, s: Strategy, at: datetime) -> code
             The map of :func:`vintages.released`.
         """
         delay, timed = delays.get(src.dataset), src.dataset in feed.SCHEDULED
-        records = store.records(src) if timed else store.records(src, bars)  # as series reads
+        # The same lines as read() gives the rule, so each value's release matches its bar.
+        records = store.records(src) if timed else store.records(src, code.bars_of(src, s.horizon))
         return vintages.released(records, delay, timed, src.dataset in vintages.ESTIMATED)
 
     return code.Data(registry, {src: read(src) for src in code.reads(registry, s)}, first)

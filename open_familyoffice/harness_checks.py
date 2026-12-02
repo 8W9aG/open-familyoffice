@@ -117,7 +117,7 @@ def with_checks(e: Evaluation, run: Run, registry: Registry, tickers: Sequence[s
                      if registry.datasets[s.dataset].survivorship == "biased"})  # fmt: skip
     loose = sorted(t for t in tickers if not registry.tickers[t].regulated)
     checks: tuple[Check, ...] = (
-        cash.check(run.bills),
+        cash.check(run.bills, run.bill_gaps),
         Check("tax", not run.short, f"after tax under {settings.regime}, with open positions "
               "not sold at the end" if not run.short else
               "it holds short positions, which the tax rules here don't cover: before tax"),

@@ -150,6 +150,11 @@ def test_the_selection_starts_from_a_given_pool_and_is_repeatable_with_its_seed(
     assert other[0].scores["good"].se != first[0].scores["good"].se
 
 
+def _fixed(ties):
+    """A tie function that ignores the pool: each candidate's fixed values, or None."""
+    return lambda _pool, s: ties.get(s)
+
+
 def test_near_identical_strategies_tie_and_the_tie_goes_to_the_lower_crash_correlation():
     n = 300
     base = gauss(n, 0.003, 0.01, 13)
@@ -158,18 +163,19 @@ def test_near_identical_strategies_tie_and_the_tie_goes_to_the_lower_crash_corre
     leader = max(members, key=lambda s: score(s, [], members, 0.01, FREE))
     other = "b" if leader == "a" else "a"
     ties = {leader: (0.5, 0.0), other: (0.1, 0.9)}
-    assert select(members, [], 0.01, FREE, reps=100, ties=ties)[0].chosen == other
+    assert select(members, [], 0.01, FREE, reps=100, ties=_fixed(ties))[0].chosen == other
     # Then the down beta, then the id.
     ties = {leader: (0.1, 0.5), other: (0.1, 0.2)}
-    assert select(members, [], 0.01, FREE, reps=100, ties=ties)[0].chosen == other
-    assert select(members, [], 0.01, FREE, reps=100, ties={})[0].chosen == "a"
+    assert select(members, [], 0.01, FREE, reps=100, ties=_fixed(ties))[0].chosen == other
+    assert select(members, [], 0.01, FREE, reps=100, ties=_fixed({}))[0].chosen == "a"
+    assert select(members, [], 0.01, FREE, reps=100)[0].chosen == "a"
 
 
 def test_a_clear_leader_is_chosen_whatever_the_tie_breaks():
     members = {"strong": held(gauss(300, 0.004, 0.01, 15)),
                "weak": held(gauss(300, 0.0015, 0.01, 16))}  # fmt: skip
     ties = {"strong": (0.9, 0.9), "weak": (0.0, 0.0)}
-    assert select(members, [], 0.01, FREE, reps=200, ties=ties)[0].chosen == "strong"
+    assert select(members, [], 0.01, FREE, reps=200, ties=_fixed(ties))[0].chosen == "strong"
 
 
 def test_a_draw_with_no_spread_is_left_out_of_that_candidate_s_draws(monkeypatch):
@@ -260,3 +266,11 @@ def test_the_selection_draws_1000_times_by_default(monkeypatch):
     monkeypatch.setattr(pool_score, "stationary", fake)
     select({"a": held([0.01, 0.03, 0.02])}, [], 0.01, FREE)
     assert len(calls) == 1000 and set(calls) == {pool_score.Q}
+
+
+def test_series_with_no_periods_draw_nothing():
+    import statistics as stats
+
+    members = {"a": Member((), ()), "b": Member((), ())}
+    with pytest.raises(stats.StatisticsError):  # no draws are made, so the score is what fails
+        select(members, [], 0.01, FREE, reps=3)
