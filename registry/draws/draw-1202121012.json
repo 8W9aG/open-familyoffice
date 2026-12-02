@@ -1,0 +1,19 @@
+{
+  "id": "draw-1202121012",
+  "drawn_at": "2026-12-02T12:10:12.241063+00:00",
+  "seed": 241063,
+  "kind": "strategies",
+  "mode": "revise",
+  "market": "futures",
+  "horizon": "hourly",
+  "unit": "metals-pre-announcement",
+  "notes": [],
+  "redraws": [
+    "market prediction markets: no registered dataset prices it",
+    "market sports betting: no registered dataset prices it",
+    "market options: no registered dataset prices it",
+    "market futures options: no registered dataset prices it"
+  ],
+  "suggestions": {},
+  "branch": "experiment/draw-1202121012"
+}
