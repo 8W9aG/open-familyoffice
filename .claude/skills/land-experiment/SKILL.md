@@ -1,25 +1,44 @@
 ---
 name: land-experiment
-description: Run one experiment from draw to merge. It runs `choose-next-experiment`, then builds the site, marks the PR ready, merges main in, waits for CI, and merges when every check passes. Use when the user asks to land an experiment, or as `/loop land-experiment` to build strategies and portfolios with no person choosing each one. It ends with one `RESULT:` line.
+description: Run one experiment from draw to merge in a fresh context. It runs `choose-next-experiment`, builds the site, marks the PR ready, merges main in, waits for CI in one blocking call, and merges when every check passes. Use as `/loop /land-experiment` interactively or via `scripts/agent_loop.sh land-experiment` unattended. It ends with one `RESULT:` line.
+context: fork
 ---
 
 # Land an experiment
 
-This skill turns one draw into a merged PR (#610). Run it once, or as `/loop land-experiment`.
+This skill turns one draw into a merged PR (#610). Each run starts in a fresh context so prior runs do not bloat input tokens (#1448).
+
+## Fresh context
+
+- **Interactive loop:** Run `/loop /land-experiment`. The `context: fork` frontmatter starts each firing in an isolated subagent, so the parent keeps only the final `RESULT:` line. If a runner ignores `context: fork`, call the Agent tool once per firing and return only the `RESULT:` line.
+- **Unattended headless loop:** Run `scripts/agent_loop.sh land-experiment` (pass `--runs N` to cap iterations). Each run starts a fresh `claude -p` process, logs JSON to `logs/land-experiment.jsonl`, and prints one token summary line.
 
 ## Procedure
 
 1. **Run `choose-next-experiment`** to its end: the draw is claimed, the thesis is committed, the unit is tested, and the write-up is done.
-2. **Build the site** and look at the unit's page, which shows the write-up:
+2. **Build the site once** after the write-up, keeping output out of context:
    ```bash
-   make build
+   mkdir -p logs && make build > logs/build.log 2>&1 || tail -50 logs/build.log
    ```
-3. **Run the checks** that the PR needs: `make lint` and `make test`. A PR that changes a package file also needs `make mutation BASE=origin/main` (`work-an-issue`, step 6).
+3. **Run the checks quietly:**
+   ```bash
+   mkdir -p logs && make lint > logs/lint.log 2>&1 || tail -50 logs/lint.log
+   make test
+   ```
+   Run mutation testing only when a package file changed (`work-an-issue`, step 6):
+   ```bash
+   if git diff --name-only origin/main | grep -q '^open_familyoffice/'; then make mutation BASE=origin/main; fi
+   ```
 4. **Mark the PR ready:** `gh pr ready <number>`.
 5. **Merge `main` in,** then push. If that conflicts, resolve it yourself, keeping both sides' work. The maintainer decided this on 2026-12-01.
    - Each draw is a file of its own in `registry/draws/`, so two draws never conflict (#1076).
-   - In any other file, keep main's change and fit this branch's change to it. Then run `make lint` and `make test` again before the push.
-6. **Wait for every check,** then merge as `next-issue` step 6 does. Use `gh pr merge <number> --squash --match-head-commit <sha>`. Never pass `--admin`.
+   - In any other file, keep main's change and fit this branch's change to it. Then rerun the quiet lint and test commands before the push.
+   - Do not run `make build` again after merging `main` unless `main` changed a site, template, docs, or registry file (`git diff --name-only HEAD@{1}..HEAD | grep -qE '^(templates/|open_familyoffice/site|docs/|registry/)'`).
+6. **Wait for CI in one blocking call,** then merge as `next-issue` step 6 does. Run one blocking background command with a completion notification:
+   ```bash
+   gh pr checks <number> --watch --fail-fast --interval 30
+   ```
+   Never poll `gh pr checks` every two minutes in a loop. Use the same single blocking `--watch` call after merging `main` or pushing a fix. Merge with `gh pr merge <number> --squash --match-head-commit <sha>`. Never pass `--admin`.
    - A PR that adds only files under `registry/` (the spec, its thesis and any new ticker) may merge when every check passes.
    - So may a PR that adds an operator to the interpreter, with its tests. The maintainer decided this on 2026-11-28.
    - So may a PR that extends the grammar or fixes the harness so that a thesis can be tested, with tests of each new path. The maintainer decided this on 2026-12-01.

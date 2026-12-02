@@ -91,3 +91,41 @@ def test_failed_reads_lists_the_rule_s_series_whose_pull_failed():
                 "prices/AAA": "error: no bars"}  # fmt: skip
     assert backtest.failed_reads(statuses, sources) == ["sec-insiders/320193"]
     assert backtest.failed_reads({"fred/DGS10": "not due"}, sources) == []
+
+
+def test_summary_line_formats_verdict_metrics_and_path():
+    kept = {
+        "strategy": "demo-strat",
+        "verdict": "candidate",
+        "start": "2010-01-04T00:00:00+00:00",
+        "end": "2026-12-01T00:00:00+00:00",
+        "periods": 4200,
+        "strategy, net": {"a year": 0.123, "sharpe": 1.15, "max drawdown": -0.184},
+        "metrics": {"deflated sharpe": 0.962},
+    }
+    line = backtest.summary_line(kept, ROOT / "backtests" / "demo-strat.json")
+    assert line == (
+        "demo-strat: candidate | 2010-01-04..2026-12-01 (4200) | "
+        "a year +12.3% | Sharpe +1.15 | DD -18.4% | DSR 0.962 | backtests/demo-strat.json"
+    )
+    plain = backtest.summary_line({**kept, "metrics": {}})
+    assert "DSR" not in plain and "backtests/" not in plain
+
+
+def test_family_members_expands_and_deduplicates_in_order():
+    from types import SimpleNamespace
+
+    registry = SimpleNamespace(
+        strategies={
+            "base": SimpleNamespace(id="base", family=None),
+            "rev-b": SimpleNamespace(id="rev-b", family="base"),
+            "rev-a": SimpleNamespace(id="rev-a", family="base"),
+            "other": SimpleNamespace(id="other", family=None),
+        }
+    )
+    assert backtest.family_members(registry, ["rev-b", "other"]) == [
+        "rev-b",
+        "base",
+        "rev-a",
+        "other",
+    ]

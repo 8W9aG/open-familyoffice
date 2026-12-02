@@ -40,6 +40,7 @@ import re
 import subprocess
 import sys
 from collections import Counter
+from datetime import UTC, datetime
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
@@ -71,36 +72,16 @@ def next_milestone() -> str | None:
 
 def open_issues_all() -> list[dict]:
     """Every open issue, in a milestone or not."""
-    fields = "number,title,labels,createdAt,milestone"
     return gh_json(
-        "issue",
-        "list",
-        "--repo",
-        issue_state.REPO,
-        "--state",
-        "open",
-        "--limit",
-        "1000",
-        "--json",
-        fields,
-    )
+        "issue", "list", "--repo", issue_state.REPO, "--state", "open",
+        "--limit", "1000", "--json", "number,title,labels,createdAt,milestone",
+    )  # fmt: skip
 
 
 def open_issues(milestone: str | None) -> list[dict]:
     """Open issues in ``milestone``, or with no milestone when it is None."""
-    fields = "number,title,labels,createdAt,milestone"
-    args = [
-        "issue",
-        "list",
-        "--repo",
-        issue_state.REPO,
-        "--state",
-        "open",
-        "--limit",
-        "1000",
-        "--json",
-        fields,
-    ]
+    args = ["issue", "list", "--repo", issue_state.REPO, "--state", "open",
+            "--limit", "1000", "--json", "number,title,labels,createdAt,milestone"]  # fmt: skip
     issues = gh_json(*args, *(["--milestone", milestone] if milestone else []))
     return issues if milestone else [i for i in issues if not i.get("milestone")]
 
@@ -433,9 +414,39 @@ def pull_into(milestone: str, issue: dict) -> None:
     )
 
 
+def release_due(hours: float = 24.0, now: datetime | None = None) -> str | None:
+    """Return a status line when the latest GitHub release is at least ``hours`` old (#1448).
+
+    Args:
+        hours: Minimum release age in hours before a new release is due.
+        now: Current UTC timestamp; defaults to ``datetime.now(UTC)``.
+
+    Returns:
+        Action line naming the last tag and age when due, or None when not yet due.
+    """
+    info = gh_json("release", "view", "--repo", issue_state.REPO, "--json", "tagName,publishedAt")
+    published = datetime.fromisoformat(info["publishedAt"].replace("Z", "+00:00"))
+    elapsed = ((now or datetime.now(UTC)) - published).total_seconds() / 3600.0
+    if elapsed < hours:
+        return None
+    return f"release due: {info['tagName']} ({elapsed:.1f}h old, published {info['publishedAt']})"
+
+
+def preflight() -> list[str]:
+    """Return only actionable lines for release age and unprioritised issues (#1448)."""
+    lines = [due] if (due := release_due()) else []
+    return lines + [
+        f"unprioritised: {describe(i)}" for i in unprioritised(open_issues_all(), linear_states())
+    ]
+
+
 def main() -> None:
     """Print the next issue. With --pull, add a pulled issue to the milestone."""
     args = sys.argv[1:]
+    if args[:1] == ["--preflight"]:
+        for line in preflight():
+            print(line)
+        return
     if args[:1] == ["--prioritise"] and len(args) == 3 and args[2] in PRIORITIES:
         print(set_priority(args[1].lstrip("#"), args[2]))
         return

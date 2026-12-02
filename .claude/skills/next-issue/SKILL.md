@@ -1,15 +1,25 @@
 ---
 name: next-issue
-description: Give unprioritised issues a priority, then pick the next issue to work and start it. It resumes an answered issue first, one where an agent asked the maintainer and the maintainer replied. Otherwise it takes the next release's highest-priority unstarted issue. When the release has none left, it pulls one in from Linear. Then it hands over to work-an-issue. Use when the user says "do the next issue" or "what's next". When the last release is over 24 hours old, it cuts a release in place of an issue. It works one issue, waits for CI, merges the PR, and stops. To work through several, run it under `/loop`.
+description: Give unprioritised issues a priority, then pick and work the next issue in a fresh context. It resumes answered issues first, then picks from the next release or backlog. It lands the PR with one blocking CI wait and ends with one `RESULT:` line. Run as `/loop /next-issue` interactively or via `scripts/agent_loop.sh next-issue` unattended.
+context: fork
 ---
 
 # The next issue
 
 `scripts/next_issue.py` makes the choice, so that every agent chooses the same way. Run it, check its pick, and then work the issue with `work-an-issue`.
 
+## Fresh context
+
+- **Interactive loop:** Run `/loop /next-issue`. The `context: fork` frontmatter starts each firing in an isolated subagent, so the parent keeps only the final `RESULT:` line (#1448). If a runner ignores `context: fork`, call the Agent tool once per firing and return only the `RESULT:` line.
+- **Unattended headless loop:** Run `scripts/agent_loop.sh next-issue` (pass `--runs N` to cap iterations). Each run starts a fresh `claude -p` process, logs JSON to `logs/next-issue.jsonl`, and prints one token summary line.
+
 ## Procedure
 
-0. **Release first, if one is due.** Once 24 hours have passed since the last release was published, a release takes the place of the next issue. The maintainer decided this on 2026-11-14:
+0. **Preflight once per firing: release age and unprioritised issues.** Run one quiet check that prints only what needs action:
+   ```bash
+   python3 scripts/next_issue.py --preflight
+   ```
+   When output is empty, no release is due and every open issue has a priority: skip straight to step 2. Once 24 hours have passed since the last release was published, a release takes the place of the next issue. The maintainer decided this on 2026-11-14:
    ```bash
    gh release view --json tagName,publishedAt --jq '"\(.tagName) \(.publishedAt)"'
    date -u +%Y-%m-%dT%H:%M:%SZ
@@ -21,7 +31,7 @@ description: Give unprioritised issues a priority, then pick the next issue to w
    Exit 3 means another agent cut or is cutting this release. Then don't release: go on to step 1 and work an issue. Otherwise run the `release` skill as this iteration's work, in place of an issue. It has its own checks and steps. Its release PR lands as in step 6. **Don't move on from the release** until its PR has merged and `gh release view v<version>` shows it published on GitHub (`release` skill, *Check the release*, step 10). A release PR waiting for a merge blocks the loop: finish it first. Then the iteration stops at step 7. Otherwise go on to step 1.
 
    **Until the release is due, keep working issues.** The maintainer decided this on 2026-11-15. Don't skip or postpone an issue because the release might come due while you work on it. If the 24 hours pass during an issue, finish that issue, its PR and its merge first. The next iteration then does the release.
-1. **Give every open issue a priority.** The ranking is only as good as the priorities, so first list the issues that have none:
+1. **Give every unprioritised open issue a priority.** Skip this step when `--preflight` listed none. To check directly, run:
    ```bash
    python3 scripts/next_issue.py --unprioritised
    ```
@@ -56,9 +66,9 @@ description: Give unprioritised issues a priority, then pick the next issue to w
    Pull one issue at a time, and only when the release has nothing left. The release cadence (`release` skill, *When to release*) decides when the release goes out, not how full it is.
 5. **Claim it, then work it with `work-an-issue`.** Run the claim command that the script printed for the pick. The claim is a branch, `claim/issue-<number>`, and GitHub lets only one agent create it (#6725). Exit 3 means another agent took the issue since the script ran. Then claim the next runner-up the same way, and do step 3's checks on it. Exit 0 means the issue is yours, and the claim set it In Progress. That skill then posts the plan, posts deviations, opens the PR and posts what shipped. Its eligibility check runs again there. For an issue that adds a dataset, a ticker, or a series of an existing dataset, also follow the `add-dataset` skill (#1162).
 6. **Land the PR.** Don't move on while the issue's PR is open. The maintainer decided on 2026-11-14 that this skill merges its own PR once CI passes.
-   1. Bring the branch up to date with `main`: `git fetch origin && git merge origin/main`. If that conflicts, resolve it yourself and keep both sides' work. Keep main's change, and fit this branch's change to it. The maintainer decided this on 2026-12-01. Then run `make lint` and `make test`. If the merge brought changes to the package files (`[tool.mutmut] source_paths`) that the branch changes, run `make mutation BASE=origin/main` again until no mutant survives (`work-an-issue`, step 6). Then push.
-   2. Wait for every check: `gh pr checks <number> --watch --fail-fast --interval 30`. Checks can take a minute to appear after a push. No checks is not green, so wait and retry. If they are still pending after 45 minutes, comment that they didn't finish, and stop at step 7.
-   3. If a check fails, read its log (`gh run view <run-id> --log-failed`). Fix it if this PR caused it, push, and wait again. Stop after two failed attempts, or if the failure isn't this PR's (a broken `main`, a runner outage). Then comment what you found and stop at step 7 without merging. A flaky test is never "not this PR's": see *Flaky tests* below.
+   1. Bring the branch up to date with `main`: `git fetch origin && git merge origin/main`. If that conflicts, resolve it yourself and keep both sides' work. Keep main's change, and fit this branch's change to it. The maintainer decided this on 2026-12-01. Then run quiet checks: `mkdir -p logs && make lint > logs/lint.log 2>&1 || tail -50 logs/lint.log` and `make test`. Run `make mutation BASE=origin/main` only when a package file changed (`git diff --name-only origin/main | grep -q '^open_familyoffice/'`) and the merge touched those files (`work-an-issue`, step 6). Skip a second `make build` unless `main` changed site, template, docs, or registry files. Then push.
+   2. Wait for every check in one blocking background call (with a completion notification): `gh pr checks <number> --watch --fail-fast --interval 30`. Never poll `gh pr checks` every two minutes in a loop. Use the same single blocking `--watch` call after merging `main` or pushing a fix. Checks can take a minute to appear after a push. No checks is not green, so wait and retry. If they are still pending after 45 minutes, comment that they didn't finish, and stop at step 7.
+   3. If a check fails, read its log (`gh run view <run-id> --log-failed`). Fix it if this PR caused it, push, and wait again with one blocking `--watch` call. Stop after two failed attempts, or if the failure isn't this PR's (a broken `main`, a runner outage). Then comment what you found and stop at step 7 without merging. A flaky test is never "not this PR's": see *Flaky tests* below.
    4. Merge only a PR that this session opened for this issue. It must not be draft, every check must have passed on its head commit, and `gh pr view <number> --json mergeable -q .mergeable` must print `MERGEABLE`:
       ```bash
       gh pr view <number> --json headRefOid -q .headRefOid     # the head commit
@@ -68,7 +78,11 @@ description: Give unprioritised issues a priority, then pick the next issue to w
       Then drop the issue's claim branches: `python3 scripts/issue_state.py --unclaim <number>`. `--match-head-commit` refuses the merge if someone pushed after the checks ran. Never pass `--admin`, and never get round a failing or pending check another way. Drop the remote branch with the push above, not with `--delete-branch`, which tries to switch the local checkout.
    5. A merged PR whose body says `Closes #<number>` closes the issue. Post one line on the issue that it merged, with the merge commit. An auto-merged PR closes its issue only when the *Close merged issues* workflow runs, and GitHub delays its schedule by hours. So start it now: `gh workflow run close-merged-issues.yml`.
    6. Return the checkout to `main` and pull it, so the next issue starts from the merged state.
-7. **Stop.** Report the issue, its PR, what shipped and whether it merged, then stop. One run works one issue. To work through several, run this skill under `/loop`. Each iteration then picks afresh, so it sees what other agents started in the meantime. A PR left unmerged in step 6 stays open for the maintainer. Say why in the report.
+7. **Stop with one `RESULT:` line.** End with one line so the parent loop context grows by one line per run (#1448):
+   ```text
+   RESULT: #<number> #<PR or -> <merged|open|stopped> <short summary>
+   ```
+   For a release, write `RESULT: release <tag> #<PR> <published or why not>`. One run works one issue. To work through several, run `/loop /next-issue` (forked context) or `scripts/agent_loop.sh next-issue` (headless). A PR left unmerged in step 6 stays open for the maintainer, with the reason in the `RESULT:` line.
 
 ## Resume an answered issue
 
