@@ -262,3 +262,53 @@ def test_the_bad_tick_threshold_reaches_the_quality_checks():
         return [c for c in e.checks if c.name == "bad tick"]
 
     assert flagged(0.1) and not flagged(1e9)  # each move is over 0.1σ, none over 10⁹σ
+
+
+# The periods with no known bill rate (#1190)
+
+
+def test_gaps_count_the_periods_before_the_first_rate_and_after_it():
+    from open_familyoffice import cash
+
+    t = _times(6)
+    ends = t[1:]
+    assert cash.gaps({e: 0.001 for e in ends}, ends) == (0, 0)  # no gap
+    assert cash.gaps({e: 0.001 for e in ends[2:]}, ends) == (2, 0)  # the series starts later
+    assert cash.gaps({ends[0]: 0.001, ends[1]: 0.0, ends[4]: 0.001}, ends) == (
+        0,
+        2,
+    )  # 0.0 is a rate
+    assert cash.gaps({ends[1]: 0.001, ends[3]: 0.001}, ends) == (1, 2)  # both kinds
+    assert cash.gaps({}, ends) == (0, 0)  # no rate at all: the check says so on its own
+
+
+def test_the_check_fails_on_a_gap_after_the_first_rate_and_passes_a_late_start():
+    from open_familyoffice import cash
+
+    lead = "a warning that doesn't change the verdict (#461): "
+    whole = cash.check((0.001, 0.001))
+    assert (
+        whole.passed
+        and whole.reason == lead + "idle cash earns FRED's three-month bill rate (DTB3)"
+    )
+    late = cash.check((0.0, 0.001), (1, 0))
+    assert late.passed and late.reason.endswith(
+        "(DTB3), from its first known rate: the first 1 period(s) earn nothing"
+    )
+    gap = cash.check((0.001, 0.0, 0.001), (0, 1))
+    assert not gap.passed and gap.reason == lead + (
+        "idle cash earns DTB3, but 1 period(s) after its first known rate have none, "
+        "and earn nothing"
+    )
+    none = cash.check(())
+    assert not none.passed and none.reason.endswith("because DTB3 isn't in the store")
+
+
+def test_a_run_records_its_gaps():
+    m, times = _market({})
+    gapped = replace(m, cash={times[1]: 0.002})  # the last period has no rate
+    run = simulate(gapped, lambda _n, _d: {"A": 0.5}, FREE, 100.0)
+    assert run.bill_gaps == (0, 1) and run.bills == (0.002, 0.0)
+    late = simulate(replace(m, cash={times[2]: 0.002}), lambda _n, _d: {"A": 0.5}, FREE, 100.0)
+    assert late.bill_gaps == (1, 0)
+    assert simulate(m, lambda _n, _d: {"A": 0.5}, FREE, 100.0).bill_gaps == (0, 0)
