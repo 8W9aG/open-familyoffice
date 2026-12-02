@@ -1,0 +1,43 @@
+name: SPY in the even weeks of the FOMC cycle
+description: "A revision of pre-fomc-drift (draw-1202095527): Cieslak, Morse and Vissing-Jorgensen's FOMC cycle (2019), in which the US equity premium since 1994 was earned in weeks 0, 2, 4 and 6 counted from the day before each scheduled meeting. It holds SPY in those weeks and bills otherwise, approximating trading-day weeks by calendar hours from the scheduled statement (macro-calendar fomc.statement) and the weekdays to the next one (fomc.ahead), with no look-ahead. The benchmark is SPY bought and held. It is prelive: it trades nothing until promoted."
+horizon: daily
+status: prelive
+family: pre-fomc-drift
+tickers: [SPY]
+datasets:
+  - {dataset: macro-calendar, symbol: fomc.ahead}
+  - {dataset: macro-calendar, symbol: fomc.statement}
+parameters:
+  eve: 2
+  w0_after: 120
+  w2_from: 264
+  w2_to: 408
+  w4_from: 600
+  w4_to: 744
+  w6_from: 936
+  w6_to: 1080
+rule:
+  score:
+    price: {}
+  when:
+    or:
+      of:
+        - le:
+            a: {series: {dataset: macro-calendar, symbol: fomc.ahead, field: days}}
+            b: {value: {name: eve}}
+        - after: {dataset: macro-calendar, symbol: fomc.statement, hours: w0_after, field: scheduled}
+        - and:
+            of:
+              - after: {dataset: macro-calendar, symbol: fomc.statement, hours: w2_to, field: scheduled}
+              - not: {of: {after: {dataset: macro-calendar, symbol: fomc.statement, hours: w2_from, field: scheduled}}}
+        - and:
+            of:
+              - after: {dataset: macro-calendar, symbol: fomc.statement, hours: w4_to, field: scheduled}
+              - not: {of: {after: {dataset: macro-calendar, symbol: fomc.statement, hours: w4_from, field: scheduled}}}
+        - and:
+            of:
+              - after: {dataset: macro-calendar, symbol: fomc.statement, hours: w6_to, field: scheduled}
+              - not: {of: {after: {dataset: macro-calendar, symbol: fomc.statement, hours: w6_from, field: scheduled}}}
+  sizing:
+    weights: equal
+    side: long
