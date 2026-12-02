@@ -23,7 +23,7 @@ from typing import Any
 
 import yaml
 
-from open_familyoffice import expr, families, fields, reliance, search, spec
+from open_familyoffice import expr, families, fields, reliance, search, spec, wanted
 from open_familyoffice.contracts import MONTH_CODES, STYLES, Chain, Contract, chain, contract
 from open_familyoffice.fields import (
     RegistryError,
@@ -134,6 +134,7 @@ class Strategy:
     benchmark: str | None = None  # "cash", a ticker id, or None for buy-and-hold (#961)
     leverage: float = 1.0  # gross exposure cap Σ|w|, from 1 to MAX_LEVERAGE (#962)
     family: str | None = None  # the root unit whose trials its DSR counts with, or None (#1217)
+    wanted: tuple[wanted.Wanted, ...] = ()  # datasets that would improve this strategy (#1039)
 
 
 @dataclass(frozen=True)
@@ -156,6 +157,7 @@ class Portfolio:
     tickers: list[str] = field(default_factory=list)  # every ticker of its strategies
     weighting: str | None = None  # one of WEIGHTINGS, or None for fixed or equal weights
     window: int | None = None  # the bars that inverse_volatility reads (#612)
+    wanted: tuple[wanted.Wanted, ...] = ()  # datasets that would improve this portfolio (#1039)
 
 
 @dataclass
@@ -269,7 +271,7 @@ def _strategy(path: Path, data: Any) -> Strategy:
     """
     f = read_fields(path, data, {"name", "description", "horizon", "status", "tickers"},
                 {"datasets", "parameters", "rule", "edges", "search", "benchmark",
-                 "leverage", "family"})  # fmt: skip
+                 "leverage", "family", "wanted"})  # fmt: skip
     tickers = ids(path, "tickers", f["tickers"])
     if not tickers:
         raise RegistryError(f"{path}: tickers names no ticker")
@@ -289,7 +291,8 @@ def _strategy(path: Path, data: Any) -> Strategy:
                     edges=reliance.parse(path, f.get("edges", [])),
                     search=search.parse(path, f.get("search", {}), named),
                     benchmark=benchmark, leverage=leverage,
-                    family=families.parse(path, f.get("family")))  # fmt: skip
+                    family=families.parse(path, f.get("family")),
+                    wanted=wanted.parse(path, f.get("wanted", [])))  # fmt: skip
 
 
 def _portfolio(path: Path, data: Any) -> Portfolio:
@@ -308,7 +311,7 @@ def _portfolio(path: Path, data: Any) -> Portfolio:
         RegistryError: It holds no strategy, holds one twice, or its weights are wrong.
     """
     f = read_fields(path, data, {"name", "description", "status", "strategies"},
-                    {"weighting", "window"})  # fmt: skip
+                    {"weighting", "window", "wanted"})  # fmt: skip
     if not isinstance(f["strategies"], list) or not f["strategies"]:
         raise RegistryError(f"{path}: strategies is not a list with at least one strategy")
     holdings = []
@@ -328,7 +331,8 @@ def _portfolio(path: Path, data: Any) -> Portfolio:
     status = choice(path, "status", f["status"], STATUSES)
     weighting, window = _weighting(path, f, given)
     return Portfolio(path.stem, f["name"], f["description"], status, tuple(holdings),
-                     weighting=weighting, window=window)  # fmt: skip
+                     weighting=weighting, window=window,
+                     wanted=wanted.parse(path, f.get("wanted", [])))  # fmt: skip
 
 
 def _weighting(path: Path, f: dict[str, Any], given: list[float]) -> tuple[str | None, int | None]:

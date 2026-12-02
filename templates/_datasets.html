@@ -4,7 +4,7 @@
 {% block content %}
 {{ trail(root, kind, title) }}
 <h1 class="text-2xl font-semibold">{{ title }}</h1>
-<p class="mt-2 text-sm text-slate-600 dark:text-slate-400">The sources of data that the project uses: prices, odds and economic series. Each one lists the tickers that come from it and the strategies that read it.</p>
+<p class="mt-2 text-sm text-slate-600 dark:text-slate-400">The sources of data that the project uses: prices, odds and economic series. Each one lists the tickers that come from it and the strategies that read it. See <a class="text-brand-700 underline underline-offset-2 dark:text-brand-400" href="{{ root }}datasets/wanted/index.html">wanted datasets</a> for datasets that strategies and portfolios ask for.</p>
 <div class="mt-6 overflow-x-auto rounded-lg border border-slate-200 dark:border-slate-800">
   <table class="w-full text-left text-sm">
     {{ head(["Dataset", "Name", "Provider", "Access", "Frequencies", "Tickers", "Strategies"], right=["Tickers", "Strategies"]) }}

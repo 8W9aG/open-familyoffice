@@ -28,6 +28,7 @@ from open_familyoffice import (
     site_graph,
     strategy_index,
     tearsheet_view,
+    wanted,
 )
 from open_familyoffice import backtests as recorded
 from open_familyoffice.climb import Climb, Climbs
@@ -97,6 +98,9 @@ def units_section(
             for page, view in views.items():
                 render(f"{kind}/{page}", f"_{kind}.html", units=items, facts=facts,
                        **view, **context)  # fmt: skip
+            if kind == "datasets":
+                render("datasets/wanted/index.html", "_wanted.html",
+                       rows=wanted.rank(registry), **context)  # fmt: skip
             for unit in units.values():
                 parts = _tearsheet(kind, unit, store, folder, registry)
                 render(f"{kind}/{unit.id}.html", UNIT_TEMPLATE[kind], unit=unit, **parts,

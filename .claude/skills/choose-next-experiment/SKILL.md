@@ -37,6 +37,7 @@ description: Draw the next strategy or portfolio to build with `open-familyoffic
 6. **Write it up** in the same `.md`, below the thesis:
    - The test, the result with its verdict label and score, and whether the thesis held.
    - What the unit had to do without, such as a proxy or a short sample.
+   - Any datasets that would make the unit better, recorded under `wanted` in its YAML (#1039). Each entry gives `dataset`, `provider`, `access` (`free`, `key`, or `paid`), `adds`, `expected`, and optional `cost` and `impact` (`high`, `medium`, or `low`). The site ranks them on `/datasets/wanted/`.
    - The literature issues opened.
 
    Open a literature issue for each source that the thesis cites, or that you judged worth reading, unless `docs/literature/` or an open issue covers it. Use the form of the existing literature issues, with `area: literature` and a priority.
