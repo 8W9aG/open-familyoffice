@@ -29,14 +29,14 @@ from datetime import datetime, timedelta
 from typing import Any, cast
 
 from open_familyoffice import earnings as pead
-from open_familyoffice import fxcarry, spinoffs
+from open_familyoffice import fxcarry, spinoffs, wikipedia
 from open_familyoffice.benchmarks import benchmark_tickers
 from open_familyoffice.cash import RISK_FREE
 from open_familyoffice.fetchers import backfill
 from open_familyoffice.interpreter import interpret
 from open_familyoffice.paydates import DATASET as PAY_DATASET
 from open_familyoffice.schedule import DAILY, bar_horizon
-from open_familyoffice.spec import earnings_fields, filed_fields, indexes, insider_fields
+from open_familyoffice.spec import earnings_fields, filed_fields, indexes, insider_fields, uses
 from open_familyoffice.spincos import DATASET as SPINCOS
 from open_familyoffice.store import Bar, Store
 from open_familyoffice.units import Registry, Source, Strategy
@@ -46,6 +46,7 @@ XBRL = "sec-xbrl"  # a ticker's source here has its CIK, and a rule reads it by 
 EDGAR = "sec-edgar"  # a ticker's source here has its CIK, for 8-K Item 2.02 releases (#915)
 INDEX = "index-history"  # a ticker's source here is its index symbol, read by index (#865)
 INSIDERS = "sec-insiders"  # a ticker's source here has its CIK, daily Form 4 sums (#908)
+DAILY_ONLY = (INSIDERS, wikipedia.DATASET)  # daily bars only, read daily at any horizon
 
 
 EarningsCache = dict[str, tuple[list[Bar], int, list[Bar], int, dict[str, list[Bar]]]]
@@ -133,6 +134,17 @@ class Data:
                 pos += 1
             bars.append(Bar(bar.time, {"value": total}))
         return bars
+
+    def article(self, ticker: str) -> str | None:
+        """The title of a ticker's English Wikipedia article, whose views ``views`` reads (#1334).
+
+        Args:
+            ticker: The ticker's id.
+
+        Returns:
+            The title, from the ticker's ``wikipedia`` field, or None when it has none.
+        """
+        return self.registry.tickers[ticker].wikipedia
 
     def earnings(self, ticker: str, field: str) -> list[Bar]:
         """Seasonal EPS change or SUE at each Item 2.02 earnings release (#915).
@@ -264,7 +276,8 @@ def filed(registry: Registry, strategy: Strategy) -> list[Source]:
     """The series that a rule reads from its tickers' own sources: filings and memberships.
 
     These are each ``sec-xbrl`` field of each ticker (#828), each index membership (#865),
-    and each ticker's ``sec-insiders`` series (#908).
+    and each ticker's ``sec-insiders`` series (#908). With ``views``, they are also the page
+    views of each ticker's Wikipedia article (#1334).
 
     Args:
         registry: The registry.
@@ -282,6 +295,9 @@ def filed(registry: Registry, strategy: Strategy) -> list[Source]:
     if insider_fields(strategy.rule):
         iciks = [c for t in strategy.tickers if (c := _own(registry, t, INSIDERS))]
         found += [Source(INSIDERS, cik) for cik in iciks]
+    if uses(strategy.rule, "views"):
+        titles = [a for t in strategy.tickers if (a := registry.tickers[t].wikipedia)]
+        found += [Source(wikipedia.DATASET, title) for title in titles]
     if earnings_fields(strategy.rule):
         eciks = [c for t in strategy.tickers if (c := _own(registry, t, EDGAR))]
         found += [Source(EDGAR, cik) for cik in eciks]
@@ -393,6 +409,26 @@ def reads(registry: Registry, strategy: Strategy) -> list[Source]:
     return [*firsts, *strategy.datasets, *filed(registry, strategy), *pays]
 
 
+def bars_of(source: Source, horizon: str) -> str:
+    """The bars at which a strategy of ``horizon`` reads ``source`` (#840, #908, #1334).
+
+    Args:
+        source: The series.
+        horizon: The strategy's horizon.
+
+    Returns:
+        :data:`schedule.DAILY` for a series of :data:`DAILY_ONLY`, at any horizon. Else the
+        strategy's bars (:func:`schedule.bar_horizon`).
+
+    Examples:
+        >>> bars_of(Source("wikipedia-pageviews", "Apple_Inc."), "hourly")
+        'daily'
+        >>> bars_of(Source("yahoo-finance", "SPY"), "hourly")
+        'hourly'
+    """
+    return DAILY if source.dataset in DAILY_ONLY else bar_horizon(horizon)
+
+
 def harness_series(registry: Registry, strategy: Strategy) -> list[Source]:
     """The series that the harness reads for a strategy's cash, beside what :func:`reads` lists.
 
@@ -435,7 +471,7 @@ def records(registry: Registry, store: Store,
     bars = {source: DAILY for s in held for source in harness_series(registry, s)}
     for s in held:
         for source in reads(registry, s):
-            horizon = DAILY if source.dataset == INSIDERS else bar_horizon(s.horizon)
+            horizon = bars_of(source, s.horizon)
             if bars.setdefault(source, horizon) != horizon:
                 raise ValueError(f"{source.dataset}/{source.symbol} is read as hourly and as"
                                  " daily bars, which one run can't mix yet (#840)")  # fmt: skip

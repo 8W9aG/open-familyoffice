@@ -159,7 +159,7 @@ class _Parser:
         return left
 
     def _atom(self) -> dict[str, Any]:
-        """Parse a parenthesized group, a ``$parameter``, bare ``price`` or an operator call.
+        """Parse a parenthesized group, a ``$parameter``, a bare operator or an operator call.
 
         Returns:
             The node.
@@ -183,12 +183,13 @@ class _Parser:
             raise spec.SpecError(f"bare number {text!r} is not allowed: use a $parameter")
         if kind != "WORD":
             raise spec.SpecError(f"unexpected {text!r} in expression")
-        # Bare `price` is shorthand for `price()`; every other grammar operator needs `(...)`.
         self.pos += 1
-        if text == "price" and self._peek() != ("(", "("):
-            return {"price": {}}
         if text not in spec.GRAMMAR:
             raise spec.SpecError(f"unknown operator {text!r}")
+        # An operator with no required field, such as `price` or `views` (#1334), can be bare.
+        # Every other operator needs `(...)`.
+        if self._peek() != ("(", "(") and all(f.endswith("?") for f in spec.GRAMMAR[text]):
+            return {text: {}}
         self._take("(", f"{text}: expected '('")
         return self._call(text)
 
