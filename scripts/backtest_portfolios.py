@@ -274,18 +274,18 @@ def pull_held(store_root: Path) -> None:  # pragma: no cover (it pulls from the 
     Args:
         store_root: The local store.
     """
-    from open_familyoffice.cash import RISK_FREE
     from open_familyoffice.fetchers import FETCHERS
     from open_familyoffice.pullcache import CACHE, SHARED, pull_through
     from open_familyoffice.schedule import DAILY, bar_horizon
-    from open_familyoffice.strategies import reads
+    from open_familyoffice.strategies import harness_series, reads
 
     reg = units.load()
     held = {h.strategy for p in reg.portfolios.values() for h in p.holdings}
-    plan = {(RISK_FREE, DAILY): DAILY}
+    plan = {}
     for unit in (reg.strategies[s] for s in sorted(held)):
         bars = bar_horizon(unit.horizon)
         plan |= {(source, bars): bars for source in reads(reg, unit)}
+        plan |= {(rate, DAILY): DAILY for rate in harness_series(reg, unit)}  # #461, #1081
     print(pull_through(Store(store_root), Store(CACHE / SHARED), FETCHERS, plan,
                        datetime.now(UTC)))  # fmt: skip
 
