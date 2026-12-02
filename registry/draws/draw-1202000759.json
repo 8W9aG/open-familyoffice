@@ -1,0 +1,14 @@
+{
+  "id": "draw-1202000759",
+  "drawn_at": "2026-12-02T00:07:59.633500+00:00",
+  "seed": 633500,
+  "kind": "strategies",
+  "mode": "revise",
+  "market": "futures",
+  "horizon": "weekly",
+  "unit": "metals-weekly-reversal",
+  "notes": [],
+  "redraws": [],
+  "suggestions": {},
+  "branch": "experiment/draw-1202000759"
+}
