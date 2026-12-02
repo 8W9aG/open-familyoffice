@@ -39,3 +39,33 @@ USO starts in April 2006, and GLD in November 2004, so the rule holds those legs
 Expected: costs at or under a third of the Sharpe ratio, a higher net Sharpe ratio than `time-series-momentum`'s 0.45, and a mean excess over 1/N closer to zero.
 
 Refuted if costs still take more than a third of the Sharpe ratio, or the net Sharpe ratio is at or below 0.45. The excess over 1/N may stay negative while BTC dominates 1/N, so that alone doesn't refute the claim about the futures drag.
+
+## The result
+
+The test: `scripts/backtest.py time-series-momentum-etf`, on Yahoo's prices from 1993-02-01 to 2026-12-02 (10,007 periods), with idle cash at the three-month bill rate and FX carry from FRED (#1081, #1130). Tax isn't applied, because the rules here don't cover shorts. `time-series-momentum`'s committed record is from the same code and data (#1164).
+
+**Verdict label: candidate.** The deflated Sharpe ratio is 0.997 against the level 0.95. StepM rejects a zero alpha. The mean excess over 1/N is −0.000194 a period, so it isn't a paper trade.
+
+| Metric | This revision, net | `time-series-momentum`, net | 1/N of this revision's six |
+| --- | --- | --- | --- |
+| Total | +452.0% | +388.7% | +2,709.1% |
+| A year | +5.2% | +4.8% | +10.4% |
+| Volatility | 12.5% | 11.9% | 18.5% |
+| Sharpe ratio | +0.47 | +0.45 | +0.62 |
+| Max drawdown | −31.8% | −26.2% | −55.4% |
+| Costs, a share of capital | 107.8% | 261.2% | |
+| Costs' share of the Sharpe ratio | 35% | 59% | |
+
+**The thesis held in part, and fails its own test.** Swapping the two continuous futures for ETFs cut the costs by more than half, from 261% to 108% of capital, and their share of the Sharpe ratio from 59% to 35%. The net Sharpe ratio rose from 0.45 to 0.47. So most of the drag was the futures series, as claimed. But the thesis named "costs still over a third of the Sharpe ratio" as a refutation, and 35% is over it. By that test, the thesis is refuted, by two points.
+
+The excess over 1/N stays negative, as the thesis expected while BTC dominates 1/N. The deeper drawdown, −31.8% against −26.2%, comes from USO: it lost most of its value in 2008–2009 and in 2020, partly to contango, and the rule held it short only part of that time.
+
+## What it did without
+
+- **USO before 2006 and GLD before 2004.** The rule holds those legs only from then, so the early years run on four assets.
+- **Tax on shorts.** The tax rules here don't cover short positions, so the result is before tax.
+- **BTC in the benchmark.** 1/N holds BTC-USD from 2014, whose rise makes 1/N hard to beat for any diversified rule.
+
+## Literature issues opened
+
+None. Its sources are reviewed already (`docs/literature/time-series-momentum.md`, `time-series-momentum-is-it-there.md`).
