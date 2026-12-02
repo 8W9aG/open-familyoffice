@@ -302,6 +302,26 @@ def test_evaluate_with_named_ticker_benchmark_uses_that_ticker_and_reuses_compet
     assert comp.passed is True and "SPY" in comp.reason
 
 
+def test_a_named_benchmark_that_lists_late_is_cash_then_all_of_that_ticker():
+    # TLT lists on day 5. Its first bar is too thin for the whole buy. 10% of 50 shares is 5
+    # shares, about half the capital. The benchmark is cash before day 5. The rest of the buy
+    # trades at the next bar, so it holds only TLT from then on (#1414).
+    reg, strat = _reg({"TLT": "bonds", "SPY": "equities"}, benchmark="TLT")
+    tlt = [100.0 * 1.01**i for i in range(10)]
+    recs = {
+        units.Source("prices", "SPY"): _series([100.0] * 15),
+        units.Source("prices", "TLT"): [
+            _line(5 + i, p, volume=50.0 if i == 0 else 1e6) for i, p in enumerate(tlt)
+        ],
+    }
+    res = evaluate(reg, recs, strat, lambda _d, _n: {"SPY": 1.0}, AT,
+                   Settings(FREE, capital=1000.0))  # fmt: skip
+    held = [b for _t, _r, b in res.series]
+    assert held[:5] == [0.0] * 5  # cash, with no bill rate
+    assert held[5] == pytest.approx(0.005)  # half of the period's 1%: the buy was cut
+    assert held[6:] == [pytest.approx(0.01)] * 8  # all of TLT once the rest is bought
+
+
 def test_evaluate_with_named_benchmark_in_universe_and_missing_benchmark_raises():
     # Benchmark is one of the strategy's own tickers (reuses m directly).
     reg, strat = _reg(
