@@ -362,7 +362,7 @@ def aligned_market(registry: Registry, records: Records, ticker: str, m: Market,
 
 
 def _single_run(registry: Registry, records: Records, name: str, m: Market, at: datetime,
-                settings: Settings, bars: str = DAILY) -> Run | None:  # fmt: skip
+                settings: Settings, horizon: str = DAILY) -> Run | None:  # fmt: skip
     """Simulate cash or buy-and-hold of one ticker on ``m.times``, or None if unavailable.
 
     Args:
@@ -372,7 +372,7 @@ def _single_run(registry: Registry, records: Records, name: str, m: Market, at: 
         m: The strategy's market.
         at: When the evaluation is made.
         settings: The venue, capital and tax regime.
-        bars: The bars of the ticker's series (:func:`aligned_market`).
+        horizon: The strategy's horizon: when a pair is resized, and the bars to read.
 
     Returns:
         The benchmark run, or None when the ticker has fewer than 2 overlapping closes.
@@ -381,12 +381,12 @@ def _single_run(registry: Registry, records: Records, name: str, m: Market, at: 
 
     if name == CASH:
         return simulate(m, hold_cash(), settings.venue, settings.capital)
-    if name in m.closes:
-        return simulate(m, buy_and_hold([name]), settings.venue, settings.capital)
-    bm = aligned_market(registry, records, name, m, at, settings, bars)
+    bars = bar_horizon(horizon)  # the bars of the ticker's series (#1229)
+    bm = m if name in m.closes else aligned_market(registry, records, name, m, at, settings, bars)
     if bm is None:
         return None
-    return simulate(bm, buy_and_hold([name]), settings.venue, settings.capital)
+    held = fxcarry.resized(buy_and_hold([name]), bm.carry, horizon)  # a pair keeps its share
+    return simulate(bm, held, settings.venue, settings.capital)
 
 
 def named_runs(
@@ -418,9 +418,9 @@ def named_runs(
     from open_familyoffice.harness import benchmark_runs  # a cycle
 
     if strategy.benchmark is None:
-        return benchmark_runs(m, list(strategy.tickers), settings.venue, settings.capital)
-    bars = bar_horizon(strategy.horizon)  # the bars of its benchmark's series (#1229)
-    run = _single_run(registry, records, strategy.benchmark, m, at, settings, bars)
+        return benchmark_runs(m, list(strategy.tickers), settings.venue, settings.capital,
+                              strategy.horizon)  # fmt: skip
+    run = _single_run(registry, records, strategy.benchmark, m, at, settings, strategy.horizon)
     if run is None:
         raise ValueError(
             f"benchmark {strategy.benchmark!r} has fewer than 2 closes on the run's times"
@@ -462,8 +462,8 @@ def competitor_report(
     # Reuse the already-simulated benchmark run when it matches the competitor.
     same = comp == strategy.benchmark or (strategy.benchmark is None
                                           and strategy.tickers == (comp,))  # fmt: skip
-    bars = bar_horizon(strategy.horizon)  # the bars of the competitor's series (#1229)
-    comp_run = held if same else _single_run(registry, records, comp, m, at, settings, bars)
+    comp_run = held if same else _single_run(registry, records, comp, m, at, settings,
+                                             strategy.horizon)  # fmt: skip
     if comp_run is None:
         return {}, ()
     gap = _excess(run, comp_run, settings)
