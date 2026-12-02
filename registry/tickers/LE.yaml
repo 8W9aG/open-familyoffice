@@ -1,0 +1,14 @@
+name: Live cattle futures
+market: futures
+venue: CME (CME Group)
+regulated: true
+currency: USD
+sources:
+  - dataset: yahoo-finance
+    symbol: "LE=F"
+contract:
+  multiplier: 400
+  months: [G, J, M, Q, V, Z]
+  roll: "Yahoo's continuous front-month series. Yahoo moves it to the next contract near expiry and doesn't state the day (#464)"
+  trigger: provider
+  adjustment: none
