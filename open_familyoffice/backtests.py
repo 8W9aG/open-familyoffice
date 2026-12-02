@@ -25,6 +25,7 @@ PORTFOLIO_BACKTESTS = BACKTESTS / "portfolios"  # each portfolio's recorded back
 STRATEGIES = Path(__file__).parent / "strategies"  # code of a strategy with no rule
 NET = "strategy, net"  # the record's key for the strategy's own results, after costs
 BENCHMARK = "buy and hold"  # the record's key for the harness's benchmark
+ONE_OVER_N = "1/N"  # the record's key for the 1/N run's numbers, when it has one (#1184)
 SERIES = "series"  # the record's key for each period's end, net return and benchmark return
 DIGITS = 7  # a recorded return's decimal places: a tenth of a basis point, to keep files small
 # The metrics of the harness that a record keeps, beside the table's.

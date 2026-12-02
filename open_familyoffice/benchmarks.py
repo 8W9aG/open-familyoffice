@@ -471,3 +471,28 @@ def competitor_report(
         f"{WARNING} (#961): its mean excess over {comp} is {gap:.6f} a period",
     )
     return {"excess over competitor": Estimate(gap)}, (check,)
+
+
+def side_reports(registry: Registry, records: Records, strategy: Strategy, run: Run,
+                 runs: Sequence[Run], m: Market, at: datetime,
+                 settings: Settings) -> tuple[dict[str, Estimate], tuple[Check, ...]]:  # fmt: skip
+    """The reports beside the verdict: the main competitor (#961) and the 1/N run (#1184).
+
+    Args:
+        registry: The registry.
+        records: Each series' stored lines.
+        strategy: The strategy.
+        run: The strategy's run.
+        runs: The benchmark runs already simulated for the verdict (:func:`named_runs`).
+        m: The strategy's market.
+        at: When the evaluation is made.
+        settings: The venue, capital and tax regime.
+
+    Returns:
+        Both reports' metrics and non-gating checks, together.
+    """
+    from open_familyoffice.one_over_n import report  # it imports this module
+
+    cm, cc = competitor_report(registry, records, strategy, run, runs[0], m, at, settings)
+    nm, nc = report(runs, list(strategy.tickers), m)
+    return cm | nm, cc + nc

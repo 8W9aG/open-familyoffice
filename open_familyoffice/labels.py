@@ -49,7 +49,8 @@ METRICS = {
 }
 # The kind of value of a metric whose name varies, such as a stress scenario's, by its ending.
 ENDINGS = {": return": "percent", ": mean return": "small percent", ": drawdown": "percent",
-           ": share": "percent", ": Sortino": "ratio"}  # fmt: skip
+           ": fragility": "signed percent", ": share": "percent", ": Sortino": "ratio",
+           ": a year": "signed percent", ": Sharpe": "ratio"}  # fmt: skip
 
 # Each number of a side's summary (:func:`summary`): its label and its format.
 SUMMARY = {"total": ("Total", "{:+.1%}"), "a year": ("A year", "{:+.1%}"),
