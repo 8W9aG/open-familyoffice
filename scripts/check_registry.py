@@ -16,6 +16,8 @@ fails on the units on ``main``, would break the next tick. This check finds both
 
 from __future__ import annotations
 
+import contextlib
+import io
 import sys
 import tempfile
 from datetime import UTC, datetime
@@ -88,7 +90,11 @@ def check(root: Path = REGISTRY, implementation=tick.code.implementation) -> lis
         missing = tick.missing_fetchers(tick._active_needs(registry), tick.FETCHERS)
         if missing:
             problems.append(f"no fetcher for dataset(s): {', '.join(missing)}")
-    with tempfile.TemporaryDirectory() as folder:
+    with (
+        tempfile.TemporaryDirectory() as folder,
+        contextlib.redirect_stdout(io.StringIO()),
+        contextlib.redirect_stderr(io.StringIO()),
+    ):
         report = tick.run(registry, Store(Path(folder)), NOW, fake_fetchers(registry),
                           implementation)  # fmt: skip
     return problems + errors(report)

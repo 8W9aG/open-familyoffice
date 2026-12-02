@@ -234,3 +234,29 @@ def test_answered_issues_carry_the_time_of_the_reply(monkeypatch):
     monkeypatch.setattr(next_issue, "gh_json", lambda *args: dict(view))
     (issue,) = next_issue.answered({"1": {"state": "In Progress"}})
     assert issue["answer"] == "1" and issue["reply_at"] == "20261125T080102Z"
+
+
+def test_release_due_and_preflight_print_only_actionable_items(monkeypatch):
+    from datetime import UTC, datetime
+
+    now = datetime(2026, 12, 3, 2, 0, tzinfo=UTC)
+    monkeypatch.setattr(
+        next_issue,
+        "gh_json",
+        lambda *a: {"tagName": "v0.4.0", "publishedAt": "2026-12-02T01:00:00Z"},
+    )
+    due = next_issue.release_due(hours=24.0, now=now)
+    assert due is not None and "v0.4.0" in due and "25.0h old" in due
+    assert next_issue.release_due(hours=30.0, now=now) is None
+
+    monkeypatch.setattr(next_issue, "release_due", lambda: None)
+    monkeypatch.setattr(next_issue, "open_issues_all", lambda: [_issue(1, "site", "high")])
+    monkeypatch.setattr(next_issue, "linear_states", dict)
+    assert next_issue.preflight() == []
+
+    monkeypatch.setattr(next_issue, "release_due", lambda: "release due: v0.4.0 (25.0h old)")
+    monkeypatch.setattr(next_issue, "open_issues_all", lambda: [_issue(2, "site")])
+    assert next_issue.preflight() == [
+        "release due: v0.4.0 (25.0h old)",
+        "unprioritised: #2 t2 (area: site, no priority)",
+    ]

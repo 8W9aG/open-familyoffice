@@ -19,7 +19,10 @@ def _live(folder, strategy):
 
 def test_the_real_registry_passes(capsys):
     assert check_registry.main() == 0
-    assert "registry ok" in capsys.readouterr().out
+    captured = capsys.readouterr()
+    lines = captured.out.strip().splitlines()
+    assert len(lines) == 1 and "registry ok" in lines[0]
+    assert captured.err == ""
 
 
 def test_a_bad_unit_fails_with_its_file(root, capsys):  # noqa: F811

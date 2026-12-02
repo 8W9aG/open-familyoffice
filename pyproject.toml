@@ -120,7 +120,7 @@ accent = { 50 = "#eef2ff", 100 = "#e0e7ff", 200 = "#c7d2fe", 300 = "#a5b4fc", 40
 # The package's docstring examples run too. tests/test_doctests.py checks that each public
 # function has one.
 testpaths = ["tests", "open_familyoffice"]
-addopts = "-ra --doctest-modules"
+addopts = "-q --no-header -ra --doctest-modules"
 doctest_optionflags = ["NORMALIZE_WHITESPACE", "ELLIPSIS"]
 # A hang fails within three minutes, dumping every thread's stack and naming the test.
 timeout = 180

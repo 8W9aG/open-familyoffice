@@ -1,30 +1,14 @@
-"""Backtest a strategy on a local store, print its verdict and metrics, and record them.
+"""Backtest strategies on a local store, print a summary line, and record derived JSON.
 
-Every strategy's PR includes this backtest (the ``work-an-issue`` skill). The maintainer asked
-for it on 2026-11-29: a strategy can't be posted without a backtest. So the script writes the
-results to ``backtests/<strategy>.json``, with a fingerprint of the strategy as it ran.
-``tests/test_backtests.py`` fails while a registered strategy has no such file, or when the
-strategy has changed since its run.
-
-The script pulls the strategy's series into a local folder, as the hourly tick does
-(:func:`tick.pull`). Then it runs the harness (:func:`harness.evaluate`) and prints the
-verdict, each check, and a table of the strategy against its benchmark. Each strategy gets
-its own store in the folder. Its series are pulled as daily bars, or hourly for an hourly
-strategy, and the harness trades once each period of its horizon (#836). On the Volume, the
-graphs pull these series daily, and a rule's windows count those bars. One shared store would
-mix one ticker's hourly bars with another's daily bars, with no times in common (#840). The
-folder is a local store, not the Modal Volume: its data stays on this machine and is never
-committed. By default it is ``pullcache.CACHE``, so a rerun fetches only what is new. Each
-series comes through one shared cache that every strategy reads (#1093). ``--fresh`` empties
-the shared cache first.
-With Modal credentials, a series the shared cache lacks is first copied from the Volume, read
-only, with its as-of times (``volume_seed``, #1108). Then only what is newer comes from the
-provider.
-The recorded file holds only derived results: the verdict, the checks and the metrics.
+Every strategy PR includes ``backtests/<strategy>.json`` (``tests/test_backtests.py``).
+Series pull through a shared local cache (``pullcache.CACHE``, #1093, #1108). When Modal
+credentials exist, the cache seeds from the Volume first. Per-strategy stores keep daily and
+hourly bars separate (#840). Only derived results are saved, and raw data never enters the
+repository.
 
 Usage::
 
-    uv run python scripts/backtest.py <strategy> [--store <folder>] [--fresh]
+    uv run python scripts/backtest.py <strategy> [more ...] [--family] [--verbose]
 """
 
 from __future__ import annotations
@@ -49,32 +33,28 @@ from open_familyoffice.backtests import (
     dumps,
     fingerprint,
     recorded_family,
-    rows,
     with_split,
 )
-from open_familyoffice.labels import SUMMARY, label, summary, text
-from open_familyoffice.out_of_sample import SECTION, heading
-from open_familyoffice.out_of_sample import table as split_rows
+from open_familyoffice.labels import summary
 
-ROOT = Path(__file__).parents[1]
-# A year, in days, for the span of a backtest.
-YEAR = 365.25
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from backtest_format import (  # noqa: E402
+    SPLIT,
+    YEAR,
+    family_members,
+    print_verbose,
+    short,
+    split,
+    split_table,
+    summary_line,
+    table,
+)
+
 __all__ = [
-    "BACKTESTS",
-    "KEPT",
-    "check_fetchers",
-    "context_fingerprint",
-    "failed_reads",
-    "fingerprint",
-    "missing_tickers",
-    "pull_strategy",
-    "record",
-    "split_only",
-    "split_report",
-    "split_table",
-    "summary",
-    "table",
-]
+    "BACKTESTS", "KEPT", "SPLIT", "check_fetchers", "context_fingerprint", "failed_reads",
+    "family_members", "fingerprint", "missing_tickers", "pull_strategy", "record", "short",
+    "split", "split_only", "split_report", "split_table", "summary", "summary_line", "table",
+]  # fmt: skip
 
 
 def failed_reads(statuses: Mapping[str, str], sources: Sequence[Any]) -> list[str]:
@@ -180,67 +160,6 @@ def missing_tickers(registry: Any, unit: Any, data: Mapping[Any, Sequence[Any]])
     return [t for t in tickers if not data.get(registry.tickers[t].sources[0])]
 
 
-# Each 1/N metric of an evaluation (``one_over_n.report``), by its name in a summary.
-SPLIT = {"1/N: a year": "a year", "1/N: Sharpe": "sharpe", "1/N: drawdown": "max drawdown"}
-
-
-def split(result: Mapping[str, Any]) -> dict[str, float]:
-    """The 1/N run's numbers in an evaluation, by their names in a summary (#1184).
-
-    Args:
-        result: The harness's evaluation, as ``Evaluation.to_dict`` gives it.
-
-    Returns:
-        "a year", "sharpe" and "max drawdown", where the evaluation has them. Empty with no
-        1/N run.
-    """
-    metrics = result.get("metrics", {})
-    return {name: metrics[key]["value"] for key, name in SPLIT.items() if key in metrics}
-
-
-def short(result: Mapping[str, Any]) -> str | None:
-    """Why buy and hold holds fewer tickers than the universe, or None when it holds them all.
-
-    Args:
-        result: The harness's evaluation, as ``Evaluation.to_dict`` gives it.
-
-    Returns:
-        The "benchmark tickers" check's reason when it failed.
-    """
-    found = [c for c in result.get("checks", []) if c["name"] == "benchmark tickers"]
-    return found[0]["reason"] if found and not found[0]["passed"] else None
-
-
-def table(series: Sequence[Sequence[str | float]], result: Mapping[str, Any] | None = None) -> str:
-    """The strategy against its benchmarks, as a Markdown table.
-
-    Args:
-        series: The evaluation's series: each period's time, the strategy's return and the
-            benchmark's return. The harness's benchmark there is buy and hold of the
-            strategy's tickers, in equal shares.
-        result: The whole evaluation, for the 1/N column and the note on buy and hold's
-            tickers (#1184), or None for neither.
-
-    Returns:
-        The table, with one row for each summary metric (``labels.SUMMARY``).
-    """
-    start = datetime.fromisoformat(str(series[0][0]))
-    end = datetime.fromisoformat(str(series[-1][0]))
-    years = (end - start).days / YEAR
-    mine = summary([float(r[1]) for r in series], years)
-    theirs = summary([float(r[2]) for r in series], years)
-    found = split(result or {})
-    extra = (" 1/N |", " --- |") if found else ("", "")
-    lines = [f"{start.date()} to {end.date()}, {len(series)} periods", "",
-             f"| Metric | Strategy, net | Buy and hold |{extra[0]}",
-             f"| --- | --- | --- |{extra[1]}"]  # fmt: skip
-    for (shown, a, b), (name, (_, form)) in zip(rows(mine, theirs), SUMMARY.items(), strict=True):
-        third = f" {form.format(found[name]) if name in found else '—'} |" if found else ""
-        lines.append(f"| {shown} | {a} | {b} |{third}")
-    note = short(result or {})
-    return "\n".join(lines + (["", f"Buy and hold: {note}."] if note else []))
-
-
 def record(
     unit: Any, result: Mapping[str, Any], when: datetime, registry: Any = None
 ) -> dict[str, Any]:
@@ -279,24 +198,6 @@ def record(
         SERIES: compact(series),  # the page's charts are drawn from it (#878)
     }
     return with_split(kept, unit)  # the split at the source's date, when it names one (#1342)
-
-
-def split_table(kept: Mapping[str, Any]) -> str | None:
-    """The record's split at its source's date, as a Markdown table (#1342).
-
-    Args:
-        kept: The record (:func:`record`).
-
-    Returns:
-        The heading and the table, or None for a record with no split.
-    """
-    found = kept.get(SECTION)
-    if found is None:
-        return None
-    lines = [heading(found), "", f"| Metric | To {found['split']} | After it |",
-             "| --- | --- | --- |"]  # fmt: skip
-    lines += [f"| {shown} | {before} | {after} |" for shown, before, after in split_rows(found)]
-    return "\n".join(lines)
 
 
 def split_report(strategy: str, folder: Path = BACKTESTS) -> str:
@@ -400,16 +301,23 @@ def _run_betting(
 
 
 def run(
-    strategy: str, root: Path, venue: str, regime: str
+    strategy: str,
+    root: Path,
+    venue: str,
+    regime: str,
+    *,
+    verbose: bool = False,
+    registry: Any = None,
 ) -> tuple[Any, Any]:  # pragma: no cover (network and harness)
     """Pull a strategy's series into its own store, and run the harness on them.
 
     Args:
         strategy: The strategy's id.
-        root: The local folder. The strategy's store is its subfolder ``<strategy>``, and the
-            shared cache is ``<root>/shared`` (``pullcache.pull_through``).
-        venue: The cost model's venue, a key of ``costs.VENUES``.
-        regime: The tax regime's code.
+        root: Local folder containing ``<strategy>`` and ``shared``.
+        venue: Cost model venue key in ``costs.VENUES``.
+        regime: Tax regime code.
+        verbose: Print raw pull status dict when True.
+        registry: Optional pre-loaded registry to avoid repeated loads.
 
     Returns:
         The strategy (``units.Strategy``) and its evaluation.
@@ -424,7 +332,7 @@ def run(
     from open_familyoffice.store import Store
     from open_familyoffice.strategies import filed, records, targets_for
 
-    registry = units.load()
+    registry = registry if registry is not None else units.load()
     unit = registry.strategies[strategy]
     if betting.is_betting(registry, unit):
         return _run_betting(registry, unit, root, datetime.now(UTC))
@@ -433,7 +341,8 @@ def run(
         raise SystemExit(f"{strategy} has no rule, and no code in strategies/")
     store = Store(root / strategy)
     statuses = pull_strategy(registry, unit, root, FETCHERS, datetime.now(UTC))
-    print(statuses)
+    if verbose:
+        print(statuses)
     failed = failed_reads(statuses, [*unit.datasets, *filed(registry, unit)])
     if failed:
         raise SystemExit(f"{strategy}: the pull failed for {', '.join(failed)}; fix or rerun")
@@ -451,9 +360,9 @@ def run(
 
 
 def main() -> None:  # pragma: no cover (it pulls from the network and runs the harness)
-    """Run the backtest, print the results, and record them in ``backtests/``."""
+    """Run one or more backtests, record them in ``backtests/``, and print summaries."""
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("strategy")
+    parser.add_argument("strategies", nargs="+", help="one or more strategy ids")
     parser.add_argument("--store", type=Path, default=None,
                         help="the local folder; pullcache.CACHE by default (#1093)")  # fmt: skip
     parser.add_argument("--fresh", action="store_true", help="empty the shared cache first")
@@ -461,35 +370,36 @@ def main() -> None:  # pragma: no cover (it pulls from the network and runs the 
     parser.add_argument("--regime", default="uk")
     parser.add_argument("--split-only", action="store_true",
                         help="split the record at the source date, with no run")  # fmt: skip
+    parser.add_argument("--family", action="store_true",
+                        help="also rerun every member of the family (#1256)")  # fmt: skip
+    parser.add_argument("--verbose", "-v", action="store_true",
+                        help="print full checks, tables, and pull statuses")  # fmt: skip
     args = parser.parse_args()
     if args.split_only:  # a source's date needs no new run (#1342)
-        print(split_report(args.strategy))
+        for strategy in args.strategies:
+            print(split_report(strategy))
         return
+    from open_familyoffice import units
     from open_familyoffice.pullcache import CACHE, clear
 
     root = args.store or CACHE
     if args.fresh:
         clear(root)
-    unit, result = run(args.strategy, root, args.venue, args.regime)
-    # Print what the PR's body reports (the work-an-issue skill). Then record it, since no
-    # strategy may be posted without a backtest (tests/test_backtests.py).
-    print(f"{args.strategy}: {result.verdict}")
-    for check in result.checks:
-        print(f"  {'pass' if check.passed else 'fail'}  {check.name}: {check.reason}")
-    print()
-    done = result.to_dict()
-    print(table(done["series"], done))
-    from open_familyoffice import units
-
-    kept = record(unit, done, datetime.now(UTC), units.load())
-    for name, value in kept["metrics"].items():
-        print(f"{label(name)}: {text(name, value)}")
-    if (shown := split_table(kept)) is not None:
-        print(f"\n{shown}")
+    registry = units.load()
+    targets = family_members(registry, args.strategies) if args.family else args.strategies
     BACKTESTS.mkdir(exist_ok=True)
-    path = BACKTESTS / f"{args.strategy}.json"
-    path.write_text(dumps(kept))
-    print(f"recorded in {path.relative_to(ROOT)}: commit it with the strategy")
+    # Record each strategy and print one line by default (or the full report with --verbose).
+    for strategy in targets:
+        unit, result = run(strategy, root, args.venue, args.regime, verbose=args.verbose,
+                           registry=registry)  # fmt: skip
+        done = result.to_dict()
+        kept = record(unit, done, datetime.now(UTC), registry)
+        path = BACKTESTS / f"{strategy}.json"
+        path.write_text(dumps(kept))
+        if args.verbose:
+            print_verbose(strategy, result, done, kept, path)
+        else:
+            print(summary_line(kept, path))
 
 
 if __name__ == "__main__":
