@@ -1,0 +1,33 @@
+{
+  "id": "draw-1202145747",
+  "drawn_at": "2026-12-02T14:57:47.007356+00:00",
+  "seed": 7356,
+  "kind": "strategies",
+  "mode": "explore",
+  "market": "sports betting",
+  "horizon": "daily",
+  "unit": null,
+  "notes": [],
+  "redraws": [
+    "market prediction markets: no registered dataset prices it"
+  ],
+  "suggestions": {
+    "tickers": [
+      "E3",
+      "E2",
+      "E1",
+      "E0"
+    ],
+    "datasets": [
+      "football-data"
+    ],
+    "signals": [
+      "sec-xbrl",
+      "polymarket",
+      "gdelt",
+      "spinco-prices",
+      "kalshi"
+    ]
+  },
+  "branch": "experiment/draw-1202145747"
+}
