@@ -46,7 +46,7 @@ The test: `scripts/backtest.py time-series-momentum-etf`, on Yahoo's prices from
 
 **Verdict label: candidate.** The deflated Sharpe ratio is 0.997 against the level 0.95. StepM rejects a zero alpha. The mean excess over 1/N is −0.000194 a period, so it isn't a paper trade.
 
-| Metric | This revision, net | `time-series-momentum`, net | 1/N of this revision's six |
+| Metric | This revision, net | `time-series-momentum`, net | Buy and hold (the tickers listed on the first day, #1184) |
 | --- | --- | --- | --- |
 | Total | +452.0% | +388.7% | +2,709.1% |
 | A year | +5.2% | +4.8% | +10.4% |
@@ -69,3 +69,6 @@ The excess over 1/N stays negative, as the thesis expected while BTC dominates 1
 ## Literature issues opened
 
 None. Its sources are reviewed already (`docs/literature/time-series-momentum.md`, `time-series-momentum-is-it-there.md`).
+
+
+**Correction (2026-12-02).** The table's last column was first labelled "1/N of this revision's six". It is the harness's buy-and-hold run, which holds only the tickers listed on the first day, 1993-02-01, and never adds the others as they list (#1184). The 1/N benchmark that the excess check uses isn't shown in the table.

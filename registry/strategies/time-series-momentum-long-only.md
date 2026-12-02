@@ -4,7 +4,7 @@ Draw `draw-1202050727`: a revise draw for `time-series-momentum` (monthly, a str
 
 ## What failed so far
 
-`time-series-momentum-slow-weights`, the best of the line so far (SPY, TLT, GLD, USO, EURUSD and BTC-USD, `side: sign`, weights inverse to 252-bar volatility), is a candidate. Its record now shows costs at 32% of its Sharpe ratio, within the limit, after #1198 gave these tickers quoted spreads. What still fails is the excess over 1/N: −0.000187 a period, with a net Sharpe ratio of 0.48 against 1/N's 0.62.
+`time-series-momentum-slow-weights`, the best of the line so far (SPY, TLT, GLD, USO, EURUSD and BTC-USD, `side: sign`, weights inverse to 252-bar volatility), is a candidate. Its record now shows costs at 32% of its Sharpe ratio, within the limit, after #1198 gave these tickers quoted spreads. What still fails is the excess over 1/N: −0.000187 a period, with a net Sharpe ratio of 0.48 against the buy-and-hold column's 0.62. (This said "1/N's 0.62" when the thesis was committed. That column holds only the tickers listed on the first day, #1184.)
 
 ## The claim
 
@@ -33,3 +33,33 @@ With `side: long`, the held assets share the whole book, so when fewer trend up,
 Expected: a higher net Sharpe ratio than `time-series-momentum-slow-weights`'s 0.48, and a mean excess over 1/N closer to zero.
 
 Refuted if the net Sharpe ratio is at or below 0.48, or the deflated Sharpe ratio is below the harness's level.
+
+## The result
+
+The test: `scripts/backtest.py time-series-momentum-long-only`, on Yahoo's prices from 1993-02-01 to 2026-12-02 (10,007 periods), with idle cash at the three-month bill rate, FX carry and UK tax.
+
+**Verdict label: candidate.** The deflated Sharpe ratio is 1.000 against the level 0.95, over 1 trial (#1217). StepM rejects a zero alpha. The mean excess over the benchmark after costs and tax is −0.000134 a period, so it isn't a paper trade.
+
+| Metric | This revision, net | `time-series-momentum-slow-weights`, net | Buy and hold (the tickers listed on the first day, #1184) |
+| --- | --- | --- | --- |
+| Total | +1,005.8% | +493.2% | +2,709.1% |
+| A year | +7.4% | +5.4% | +10.4% |
+| Volatility | 12.2% | 12.5% | 18.5% |
+| Sharpe ratio | +0.64 | +0.48 | +0.62 |
+| Max drawdown | −47.8% | −32.9% | −55.4% |
+
+Mean gross exposure was 97.4%. Costs came to 21.5% of capital, 7% of the Sharpe ratio before costs, against 32% for the signed rule. Turnover fell from 1.15% to 0.16% a rebalance.
+
+**The thesis held.** It named a net Sharpe ratio at or below 0.48 as a refutation. Dropping the shorts lifted it to 0.64, above the buy-and-hold column's 0.62, and cut costs to 7% of the Sharpe ratio, since the book now mostly holds its winners and seldom flips. The mean excess over the benchmark moved closer to zero, from −0.000187 to −0.000134 a period, but stays negative. The cost of the change is the drawdown: −47.8%, deeper than the signed rule's −32.9%. Being long only, the book has nothing to gain in a fall that hits every asset at once, as in 2008 and 2022.
+
+## What it did without
+
+- **The family's trial count.** `side` changes the rule's shape, so this is a new family, and its DSR counts 1 trial (#1217).
+- **Equal risk per asset.** With `side: long`, the held assets share the whole book, so a month with few uptrends concentrates the risk.
+- **A full 1/N column.** The table's buy-and-hold holds only the tickers listed on the first day (#1184).
+
+## Literature issues opened
+
+None. Its sources are reviewed already.
+
+Also corrected in this PR: `time-series-momentum-etf.md` labelled the same buy-and-hold column "1/N of this revision's six" (#1184).
