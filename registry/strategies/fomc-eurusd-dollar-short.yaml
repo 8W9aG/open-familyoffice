@@ -1,0 +1,22 @@
+name: Long EUR/USD around scheduled FOMC announcements
+description: "FOMC monetary-policy uncertainty premium in EUR/USD (Mueller, Tahbaz-Salehi & Vedolin 2017; Lucca & Moench 2015). Holds EURUSD long (short USD) from 24 hours before each scheduled FOMC policy statement through 3 hours after the statement (17:00 New York FX close), and holds three-month US Treasury bills otherwise. Restricting trading to the eight scheduled FOMC announcements per year keeps turnover and hourly FX spread costs tiny compared with daily session rules. Yahoo keeps about two to three years of hourly FX bars, so the sample is short (~22-23 meetings). The benchmark is three-month Treasury bills (cash). It is prelive: it trades nothing until promoted."
+horizon: hourly
+status: prelive
+benchmark: cash
+tickers: [EURUSD]
+datasets:
+  - {dataset: macro-calendar, symbol: fomc.statement}
+parameters:
+  pre_hours: 24
+  post_hours: 3
+rule:
+  score:
+    price: {}
+  when:
+    or:
+      of:
+        - before: {dataset: macro-calendar, symbol: fomc.statement, hours: pre_hours}
+        - after: {dataset: macro-calendar, symbol: fomc.statement, hours: post_hours}
+  sizing:
+    weights: equal
+    side: long

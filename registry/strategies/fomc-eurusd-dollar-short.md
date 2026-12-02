@@ -39,3 +39,42 @@ Two caveats make this an honest out-of-sample test: (1) Yahoo Finance provides o
 Expected: a positive mean gross `EURUSD` return across the ~22–23 scheduled FOMC windows in `2024–2026`, very low total trading costs (well below 1% of capital and inside Carver's one-third trading-speed limit), and positive net excess return after costs and UK tax over the `cash` benchmark, passing `DSR` (0.95).
 
 Refuted if mean excess return over `cash` after costs and UK tax is at or below zero, if `DSR` fails 0.95, if trading costs exceed Carver's one-third limit, or if gross `EURUSD` returns across the FOMC `[−24h, +3h]` windows are zero or negative (showing that the short-USD FOMC announcement premium did not hold for `EURUSD` in `2024–2026`).
+
+## The result
+
+The test: `scripts/backtest.py fomc-eurusd-dollar-short`, on Yahoo Finance hourly `EURUSD=X` bars and scheduled `macro-calendar/fomc.statement` releases from 2024-02-15 to 2026-12-02 (17,246 hourly periods, 23 scheduled FOMC meetings). Idle cash earns FRED's three-month bill rate (`DTB3`), `EURUSD` positions earn FRED EUR–USD short-rate carry (#1081), fills pay IBKR costs and UK tax, and the benchmark is `cash` (`DTB3`).
+
+**Verdict label: rejected.** Look-ahead oracle, position (3.44% mean gross exposure / time in market), FX carry, and UK tax passed. **Deflated Sharpe ratio** (**DSR 0.001** against 0.95, over 1 trial), **StepM** (does not reject zero alpha at a 10% family-wise error rate), **excess after costs and tax** (−0.000014 a period vs `cash`), **competitor** (`cash`, −0.000014 a period), and **trading speed** (costs took **251%** of gross Sharpe, well over Carver's one-third limit) all failed.
+
+| Metric | Strategy, net | Cash benchmark (`DTB3`) |
+| --- | --- | --- |
+| Total | −10.9% | +12.8% |
+| A year | −4.1% | +4.4% |
+| Volatility | 2.4% | 0.2% |
+| Sharpe ratio | −1.71 | +24.48 |
+| Max drawdown | −12.3% | 0.0% |
+
+Mean gross exposure was 3.4%, turnover was 0.3% an hour, capital efficiency was −244.2%, and total costs summed to **19.1%** of capital.
+
+**The signal before costs (23 scheduled FOMC windows, 2024–2026).** Separating the 23 FOMC windows inside the hourly sample into the pre-statement leg (`[−24h, 0h)`) and announcement/post-statement leg (`[0h, +3h]`) shows that **the thesis failed even before trading costs**:
+
+| Window (before costs, spot `EURUSD`) | Meetings | Mean (bps/meeting) | Cumulative sum | Win rate | `t`-stat |
+| --- | --- | --- | --- | --- | --- |
+| Pre-statement `[−24h, 0h)` | 23 | −13.01 | −2.99% | 39.1% | −1.21 |
+| Post-statement `[0h, +3h]` | 23 | −4.16 | −0.96% | 43.5% | −1.44 |
+| Full window `[−24h, +3h]` | 23 | −17.13 | −3.94% | 39.1% | −1.40 |
+
+- Rather than weakening around FOMC statements, the US dollar strengthened in 14 of 23 meetings (60.9%), with both the pre-statement leg (−13.01 bps/meeting) and the post-statement leg (−4.16 bps/meeting) negative. After rising during four early-2024 meetings (`Mar–Jul 2024`: +0.55%, +0.33%, +0.63%, +0.15%), `EURUSD` sold off sharply across hawkish-surprise meetings (`Dec 2024` −1.31%, `Jul 2025` −1.23%, `Jun 2026` −0.93%, `Sep 2026` −0.70%).
+- **Hourly FX spread overestimation (#1175):** Although the strategy traded only 23 round trips (~46 fills), the harness's range-based FX spread estimator charged roughly 40–50 bps per one-way fill (~83 bps/round trip = 19.1% total costs), far above institutional interbank `EURUSD` spreads (<1 bp). Just as in `eurusd-us-hours`, however, the **negative gross return (−3.94% cumulative, −17.13 bps/meeting)** refutes the thesis regardless of the cost model.
+
+**The thesis did not hold.** Every refutation condition triggered: mean excess return over `cash` was negative (−0.000014/period), DSR failed (0.001 vs 0.95), costs exceeded Carver's limit, and gross `EURUSD` returns were negative across both the pre-announcement and post-announcement FOMC legs in `2024–2026`. This is consistent with Mueller, Tahbaz-Salehi and Vedolin (2017)'s cross-sectional caveat that short-USD FOMC premia accrue primarily to higher-yielding currencies during easing cycles rather than negative-carry `EURUSD` during a higher-for-longer Federal Reserve regime.
+
+## What it did without
+
+- **High-carry currency cross-section and a longer sample.** Mueller, Tahbaz-Salehi and Vedolin (2017) test a basket of G10 currencies (sorted by interest-rate differential against USD) across decades of daily/intraday data; Yahoo Finance keeps only ~2.8 years of hourly FX bars (23 meetings), and the registry has hourly Yahoo pairs only for `EURUSD` and `USDJPY` (both negative-carry against USD in `2024–2026`).
+- **Quoted interbank FX spreads.** Tracked in #1175; the range-based hourly estimator charged ~40–50 bps per fill on `EURUSD`.
+- **Full review of Mueller, Tahbaz-Salehi and Vedolin (2017).** Opened as #1234.
+
+## Literature issues opened
+
+- #1234: Mueller, Tahbaz-Salehi & Vedolin (2017), *Journal of Finance* 72(3), 1213–1252.
