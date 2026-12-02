@@ -1,0 +1,9 @@
+name: Daily views of English Wikipedia's Bitcoin article
+market: crypto
+venue: Wikimedia Foundation, pageviews API
+regulated: false
+currency: USD
+tradable: false
+sources:
+  - dataset: wikipedia-pageviews
+    symbol: Bitcoin

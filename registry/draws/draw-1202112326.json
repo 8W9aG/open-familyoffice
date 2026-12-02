@@ -1,0 +1,35 @@
+{
+  "id": "draw-1202112326",
+  "drawn_at": "2026-12-02T11:23:26.116205+00:00",
+  "seed": 116205,
+  "kind": "strategies",
+  "mode": "explore",
+  "market": "crypto",
+  "horizon": "monthly",
+  "unit": null,
+  "notes": [],
+  "redraws": [
+    "market sports betting: no registered dataset prices it",
+    "market futures options: no registered dataset prices it",
+    "market options: no registered dataset prices it",
+    "market prediction markets: no registered dataset prices it"
+  ],
+  "suggestions": {
+    "tickers": [
+      "BITO",
+      "ETH-USD",
+      "BTC-USD"
+    ],
+    "datasets": [
+      "yahoo-finance"
+    ],
+    "signals": [
+      "alpha-vantage",
+      "sec-13f",
+      "sec-xbrl",
+      "aqr-data-library",
+      "sec-insiders"
+    ]
+  },
+  "branch": "experiment/draw-1202112326"
+}
