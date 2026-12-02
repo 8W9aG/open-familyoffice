@@ -337,8 +337,8 @@ def test_a_live_hourly_strategy_reads_its_hourly_bars(root, tmp_path):  # noqa: 
     store = Store(tmp_path)
     aaa = Source("prices", "AAA")
     store.record(aaa, [Bar("2026-01-05T00:00:00+00:00", {"Close": 7.0})], T0)  # daily only
-    # An hourly bar before the one that the tick pulls: the rule reads it, and fills at the
-    # close of the pulled one, whose start is the time of the decision (#1235).
+    # An hourly bar before the one that the tick pulls. The rule reads it. It fills at the
+    # close of the pulled bar, and the start of that bar is the time of the decision (#1235).
     midnight = datetime(2026, 1, 5, tzinfo=UTC)  # the "prices" dataset has no back-fill delay
     store.record(aaa, [Bar("2026-01-04T23:00:00+00:00", {"Close": 9.0})], midnight, "hourly")
     seen = []

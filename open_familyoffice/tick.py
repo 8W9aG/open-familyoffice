@@ -14,7 +14,9 @@ tick does this, in order:
    pulls each due series, records each value that is new or revised (:class:`store.Store`),
    and logs the pull. A pull that fails is logged, and the tick goes on.
 3. **Strategies.** Each live strategy that is due, and has code, returns its
-   target shares. The tick records them, with the latest prices, in its ledger.
+   target shares. The tick records them, with the latest prices, in its ledger. An hourly
+   strategy records a backtest's decision and fill for the newest closed bar instead
+   (:func:`act_strategy`, #1235).
 4. **Portfolios.** A live portfolio acts when it is due at the finest of its strategies'
    horizons. Its strategies are all live (:func:`units.load` checks it). It records its
    combined targets: each strategy's latest targets times its weight. With no weights,
@@ -35,15 +37,15 @@ from pathlib import Path
 
 from labinacan.progress import Stages, quiet
 
-from open_familyoffice import feed, fetchers, holdings, insiders, vintages, wikipedia
+from open_familyoffice import holdings, insiders, wikipedia
 from open_familyoffice import strategies as code
-from open_familyoffice.actions import basis
 from open_familyoffice.fetchers import FETCHERS, Fetcher, FetchSkipped, clear_xbrl
 from open_familyoffice.graphs import HORIZON, Graph, graph
 from open_familyoffice.portfolios import close_values
 from open_familyoffice.portfolios import weights as holding_weights
 from open_familyoffice.schedule import BAR_HORIZONS, DAILY, HOURLY, bar_horizon, due, finest
-from open_familyoffice.store import Bar, Store, series_key
+from open_familyoffice.store import Store, series_key
+from open_familyoffice.tick_reads import data_at, decision_time, hourly_fills, price
 from open_familyoffice.units import (
     LIVE,
     PRELIVE,
@@ -56,7 +58,6 @@ from open_familyoffice.units import (
 from open_familyoffice.web import redact
 
 ACTIVE = (PRELIVE, LIVE)  # the statuses whose data is pulled; only LIVE units act
-PRICE_FIELDS = ("Close", "value")  # a bar's price: Yahoo's close, or FRED's one value
 Series = tuple[Source, str]  # a series and its bars' horizon, which the store keeps apart
 
 
@@ -225,22 +226,6 @@ def _pull_one(store: Store, fetchers: Mapping[str, Fetcher], source: Source, bar
     return "ok"
 
 
-def price(bars: list[Bar]) -> float | None:
-    """The latest price of a series: its last bar's Close or value, or None.
-
-    Args:
-        bars: The series' bars, in time order.
-
-    Returns:
-        The price, or None when the series has no bar with a price.
-    """
-    for bar in reversed(bars):
-        for name in PRICE_FIELDS:
-            if name in bar.values:
-                return bar.values[name]
-    return None
-
-
 def _prices(registry: Registry, store: Store, tickers: Iterable[str],
             bars: str = DAILY) -> dict[str, float]:  # fmt: skip
     """The latest price of each ticker that has one, from its first source.
@@ -265,58 +250,18 @@ def _prices(registry: Registry, store: Store, tickers: Iterable[str],
     return {t: p for t, p in found.items() if p is not None}
 
 
-def newest_bar(registry: Registry, store: Store, s: Strategy) -> datetime | None:
-    """The start of the newest closed hourly bar of a strategy's tickers (#1235).
-
-    The store keeps closed hourly bars only (:func:`fetchers.yahoo`), so this is the bar that
-    closed last.
-
-    Args:
-        registry: The registry.
-        store: The store.
-        s: The strategy, of the hourly horizon.
-
-    Returns:
-        The latest start among its tickers' newest bars, or None when none has a bar.
-    """
-    starts = [datetime.fromisoformat(bars[-1].time) for t in s.tickers
-              if (bars := store.bars(registry.tickers[t].sources[0], HOURLY))]  # fmt: skip
-    return max(starts, default=None)
-
-
-def _fills(registry: Registry, store: Store, s: Strategy, at: datetime) -> dict[str, float]:
-    """Each ticker's close of the bar that starts at ``at``: the backtest's fill (#1235).
-
-    A ticker with no bar at ``at`` keeps its last close before it, as ``align.carry`` does.
-
-    Args:
-        registry: The registry.
-        store: The store.
-        s: The strategy, of the hourly horizon.
-        at: The start of the bar.
-
-    Returns:
-        The prices, by ticker, of the tickers that have one.
-    """
-    found = {}
-    for t in s.tickers:
-        bars = store.bars(registry.tickers[t].sources[0], HOURLY)
-        found[t] = price([b for b in bars if datetime.fromisoformat(b.time) <= at])
-    return {t: p for t, p in found.items() if p is not None}
-
-
 def act_strategy(registry: Registry, store: Store, s: Strategy, now: datetime,
                  implementation: Callable[[str], code.Targets | None]) -> str:  # fmt: skip
     """Let one live strategy act, if it is due and has code.
 
-    An hourly strategy records the decision that a backtest makes at the start of the newest
-    closed bar, not a decision at the tick's time (#1235). It reads the bars visible at that
-    bar's start, with the hourly delays (``fetchers.backfill``). Its ledger takes that bar's
-    start as the time and each ticker's close of that bar as the price, which is the
-    backtest's fill (``harness.simulate``). So the ledger is the backtest's decisions and
-    fills, one bar late. When no bar closed since the last action, as out of a session, the
-    tick records nothing. Any other strategy acts at the tick's time, on the bars in the
-    store, with the newest prices.
+    An hourly strategy records a backtest's decision at the start of the newest closed bar,
+    not a decision at the tick's time (#1235). It reads the bars visible at that bar's start,
+    with the hourly delays (``fetchers.backfill``). Its ledger takes that bar's start as the
+    time. The price is each ticker's close of that bar, which is the backtest's fill
+    (``harness.simulate``). So the ledger is the backtest's decisions and fills, one bar late.
+    When no bar closed since the last action, as out of a session, the tick records nothing.
+    Any other strategy acts at the tick's time, on the bars in the store, with the newest
+    prices.
 
     Args:
         registry: The registry.
@@ -328,60 +273,21 @@ def act_strategy(registry: Registry, store: Store, s: Strategy, now: datetime,
     Returns:
         What happened: "acted", "not due", "no new bar", "no code", or the error.
     """
-    sources, bars = code.reads(registry, s), bar_horizon(s.horizon)
-    last = store.last_action("strategies", s.id)
-    if bars == HOURLY:
-        newest = newest_bar(registry, store, s)
-        if newest is None or (last is not None and last >= newest):
-            return "no new bar"
-        at = newest
-    elif not due(last, s.horizon, now):
-        return "not due"
-    else:
-        at = now
+    at = decision_time(registry, store, s, now)
+    if isinstance(at, str):
+        return at
     targets_of = code.targets_for(s, implementation)
     if targets_of is None:
         return "no code"
-    # The delays of the strategy's bars, as the harness reads them (#1229).
-    delays = fetchers.backfill(bars)
-
-    def read(src: Source) -> list[Bar]:
-        """A series' bars as the rule reads them at ``at``.
-
-        Args:
-            src: The series.
-
-        Returns:
-            The bars. A daily strategy reads every bar in the store, which are all public by
-            the tick's time. An hourly one reads the bars visible at the start of its bar.
-        """
-        delay, horizon = delays.get(src.dataset), DAILY if src.dataset == code.INSIDERS else bars
-        if src.dataset in feed.SCHEDULED:
-            return feed.scheduled(store.records(src), at, delay)
-        if bars == HOURLY:
-            return basis(store.records(src, horizon), at, delay)
-        return store.bars(src, horizon)
-
-    def first(src: Source) -> dict[float, float]:
-        """When each bar of ``src`` first became visible (#1074).
-
-        Args:
-            src: The series.
-
-        Returns:
-            The map of :func:`vintages.released`.
-        """
-        delay, timed = delays.get(src.dataset), src.dataset in feed.SCHEDULED
-        records = store.records(src) if timed else store.records(src, bars)  # as series reads
-        return vintages.released(records, delay, timed, src.dataset in vintages.ESTIMATED)
-
-    data = code.Data(registry, {src: read(src) for src in sources}, first)
     try:
-        targets = code.checked(s, targets_of(data, at))
+        targets = code.checked(s, targets_of(data_at(registry, store, s, at), at))
     except Exception as error:  # noqa: BLE001 (one strategy mustn't stop the tick)
         return f"error: {type(error).__name__}: {error}"[:300]
-    prices = _fills(registry, store, s, at) if bars == HOURLY else _prices(
-        registry, store, s.tickers, bars)  # fmt: skip
+    bars = bar_horizon(s.horizon)
+    if bars == HOURLY:
+        prices = hourly_fills(registry, store, s, at)
+    else:
+        prices = _prices(registry, store, s.tickers, bars)
     store.act("strategies", s.id, at, targets, prices)
     store.acted("strategies", s.id, at)
     return "acted"

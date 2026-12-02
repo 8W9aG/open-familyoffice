@@ -50,10 +50,10 @@ def hours(time: str, zone: str) -> float:
 def acting(newest: datetime, now: datetime | None) -> datetime:
     """The start of the bar that a rule acts on at ``now``: the clock that it reads (#1235).
 
-    It is the start of the bar that ``now`` falls in, on a grid of hours from the start of
-    the newest bar that the rule reads. In a backtest, ``now`` is a bar's start, so it is
-    ``now``. In the tick, ``now`` can be some minutes after a bar's start. With no ``now``,
-    it is the bar that follows the newest bar.
+    The bars are on a grid of hours from the start of the newest bar that the rule reads.
+    The result is the start of the bar that ``now`` falls in. In a backtest, ``now`` is a
+    bar's start, so it is ``now``. In the tick, ``now`` can be some minutes after a bar's
+    start. With no ``now``, it is the bar that follows the newest bar.
 
     Args:
         newest: The start of the newest bar that the rule reads, with a time zone.

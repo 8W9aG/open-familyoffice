@@ -12,7 +12,7 @@ from zoneinfo import ZoneInfo
 
 import pytest
 
-from open_familyoffice import tick, units
+from open_familyoffice import tick, tick_reads, units
 from open_familyoffice.bartime import HOUR, acting
 from open_familyoffice.fetchers import backfill
 from open_familyoffice.harness import market, simulate, strategy_policy
@@ -27,7 +27,7 @@ LATER = "2026-04-01T00:00:00+00:00"  # a back-fill: every line was pulled weeks 
 
 
 def _gated(zone, start, end, ticker):
-    """A registered hourly strategy, rewritten to hold ``ticker`` long while start <= clock < end."""
+    """A registered hourly strategy, changed to hold ``ticker`` long while start <= clock < end."""
     clock = {"clock": {"zone": zone}}
     rule = {"score": {"price": {}},
             "when": {"and": {"of": [{"ge": {"a": clock, "b": {"value": {"name": "start"}}}},
@@ -76,7 +76,7 @@ def test_a_gate_on_1430_new_york_holds_spy_s_last_half_hour():
     days = [datetime(2026, 1, d, tzinfo=NY) for d in (13, 14)]
     starts = [d.replace(hour=h, minute=30).astimezone(UTC) for d in days for h in range(9, 16)]
     run, m = _run(_gated("America/New_York", 14.5, 15, "SPY"), starts)
-    # It acts on the 14:30 bar, fills at its close (15:30), and holds to the close of the
+    # It acts on the 14:30 bar and fills at its close (15:30). It holds to the close of the
     # 15:30 bar, which is the session's close at 16:00.
     ny = [(a.astimezone(NY).time(), b.astimezone(NY).time()) for a, b in _held(run, m, "SPY")]
     assert ny == [(starts[5].astimezone(NY).time(), starts[6].astimezone(NY).time())] * 2
@@ -156,13 +156,15 @@ def test_the_tick_records_the_backtest_s_decision_and_fill_for_the_newest_closed
 
 def test_the_tick_records_nothing_when_its_tickers_have_no_hourly_bar(tmp_path):
     registry, strategy, _source, store = _tick_world(tmp_path, [])
-    assert tick.newest_bar(registry, store, strategy) is None
+    assert tick_reads.newest_bar(registry, store, strategy) is None
     assert tick.act_strategy(registry, store, strategy, DAY, lambda _id: None) == "no new bar"
 
 
 def test_the_tick_s_fill_keeps_a_ticker_s_last_close_when_it_has_no_bar_at_that_start(tmp_path):
     starts = [DAY + i * HOUR for i in range(3)]
     registry, strategy, _source, store = _tick_world(tmp_path, starts)
-    assert tick._fills(registry, store, strategy, starts[-1] + HOUR) == {"EURUSD": 102.0}
-    assert tick._fills(registry, store, strategy, starts[0]) == {"EURUSD": 100.0}
-    assert tick._fills(registry, store, strategy, starts[0] - HOUR) == {}
+    assert tick_reads.hourly_fills(registry, store, strategy, starts[-1] + HOUR) == {
+        "EURUSD": 102.0
+    }
+    assert tick_reads.hourly_fills(registry, store, strategy, starts[0]) == {"EURUSD": 100.0}
+    assert tick_reads.hourly_fills(registry, store, strategy, starts[0] - HOUR) == {}

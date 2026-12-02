@@ -396,8 +396,8 @@ def test_a_clock_reads_the_bar_the_rule_acts_on_in_its_zone_through_daylight_sav
     assert value({"clock": {"zone": "UTC"}}, ctx) == 14.5
     with pytest.raises(Short):
         value(clock, ctx, 3)  # the bar with no close isn't read, as price skips it
-    # A reading 2 hours and 7 minutes after the newest bar's start acts on the bar that
-    # starts 2 hours after it, as the tick's reading at minute 7 does.
+    # The reading is 2 hours and 7 minutes after the newest bar's start, as at a tick. It
+    # acts on the bar that starts 2 hours after the newest bar.
     later = Context(Hourly(times, [1.0, 2.0, 3.0]), ("SPY",), P, "SPY",
                     now=datetime(2024, 7, 1, 15, 37, tzinfo=UTC))  # fmt: skip
     assert value(clock, later) == 11.5
@@ -427,8 +427,8 @@ def test_spy_intraday_momentum_acts_only_on_the_1430_bar_from_the_bars_closed_by
     times = [f"2024-01-0{d}{t}" for d in (2, 3) for t in day]
     starts = [datetime.fromisoformat(t) for t in times]
     # The rule acts on day 2's 14:30 bar (index 12) and reads the bars closed by 14:30. Its
-    # lag of 5 bars then reads day 1's last bar, 15:30 to 16:00: one bar before the first-bar
-    # return that its write-up names (#1235).
+    # lag of 5 bars then reads day 1's last bar, 15:30 to 16:00. That is one bar before the
+    # first-bar return that its write-up names (#1235).
     up = [100.0] * 6 + [101.0] + [100.0] * 7
     down = [100.0] * 6 + [99.0] + [100.0] * 7
     assert targets(Hourly(times[:12], up[:12]), starts[12]) == {"SPY": 1.0}

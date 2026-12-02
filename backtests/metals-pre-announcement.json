@@ -3,7 +3,7 @@
   "fingerprint": "2fceae75a3abcbe693e8fdba32178f4d395b40f769ed6d497e65930a3efb9dfc",
   "family": "metals-macro-announcement",
   "context": "e13d954522abec8dd5ea4843a37209b36921a57a7dada27694ad1cce9b0b381f",
-  "run": "2026-12-02T07:18:09.797754+00:00",
+  "run": "2026-12-02T07:36:18.342329+00:00",
   "start": "2024-07-12T05:00:00+00:00",
   "end": "2026-12-02T06:00:00+00:00",
   "periods": 13727,
@@ -67,17 +67,17 @@
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): GC, 13724 bars: gaps not counted, 0 runs of 5 or more equal closes, 11 suspect moves, first 2024-07-30T07:00:00+00:00, 4 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): GC, 13724 bars: gaps not counted, 0 runs of 5 or more equal closes, 11 suspect moves, first 2024-07-30T07:00:00+00:00, 0 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): SI, 13719 bars: gaps not counted, 0 runs of 5 or more equal closes, 6 suspect moves, first 2025-05-12T07:00:00+00:00, 4 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): SI, 13719 bars: gaps not counted, 0 runs of 5 or more equal closes, 6 suspect moves, first 2025-05-12T07:00:00+00:00, 0 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): HG, 13713 bars: gaps not counted, 0 runs of 5 or more equal closes, 13 suspect moves, first 2024-09-29T22:00:00+00:00, 4 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): HG, 13713 bars: gaps not counted, 0 runs of 5 or more equal closes, 13 suspect moves, first 2024-09-29T22:00:00+00:00, 0 times revised"
     },
     {
       "name": "bad tick",
@@ -1765,7 +1765,7 @@
     "mean gross exposure": 0.049464558898521166,
     "time in market": 0.049464558898521166,
     "capital efficiency": -0.7498775117279743,
-    "dsr": 0.44376219681834395,
+    "dsr": 0.4437681067542333,
     "sharpe": 0.0009113892756133006,
     "sharpe, excess": -0.00813364292048718
   },
