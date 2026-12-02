@@ -1,12 +1,13 @@
 {
   "strategy": "gold-real-yield-12m",
   "fingerprint": "4d717af843c40fa8c83e9f16f66009b18e54cd819424bf1c4e63aa136aae98b2",
+  "family": "gold-real-yield",
   "context": "88f4dcee4eff4d56ea289d3b5d1744010f7f908d65671803a31eaf7e42e983a8",
-  "run": "2026-12-02T03:30:38.956433+00:00",
+  "run": "2026-12-02T07:17:18.643485+00:00",
   "start": "2004-11-19T05:00:00+00:00",
   "end": "2026-12-01T05:00:00+00:00",
   "periods": 5542,
-  "verdict": "candidate",
+  "verdict": "rejected",
   "checks": [
     {
       "name": "look-ahead oracle",
@@ -15,8 +16,8 @@
     },
     {
       "name": "deflated Sharpe ratio",
-      "passed": true,
-      "reason": "DSR 0.956 against the level 0.95, over 1 trial(s)"
+      "passed": false,
+      "reason": "DSR 0.907 against the level 0.95, over 2 trial(s)"
     },
     {
       "name": "StepM",
@@ -227,7 +228,9 @@
     "costs": 0.1470310021003783,
     "turnover": 0.01335258029592205,
     "mean gross exposure": 0.5158787441356911,
-    "dsr": 0.9560235493533703,
+    "time in market": 0.5158787441356911,
+    "capital efficiency": 0.06160269637413222,
+    "dsr": 0.9074891543978441,
     "sharpe": 0.023110437274944287,
     "sharpe, excess": 0.014679827681930662,
     "excess over competitor": -0.00025050948719738215

@@ -817,3 +817,32 @@ def test_strategy_benchmark_accepts_cash_or_tradable_ticker_and_rejects_bad_valu
     _write(root, "strategies", "untr", STRATEGY.format(tickers="AAA") + "benchmark: INDX\n")
     with pytest.raises(RegistryError, match=r"^strategies/untr: benchmark INDX can't be traded"):
         load(root)
+
+
+def test_strategy_family_names_the_root_of_a_registered_family(root):
+    _write(root, "strategies", "rev", STRATEGY.format(tickers="AAA") + "family: pair\n")
+    reg = load(root)
+    assert reg.strategies["rev"].family == "pair"
+    assert reg.strategies["pair"].family is None
+
+    for bad_val in ("123", '""', "[pair]"):
+        _write(root, "strategies", "bad", STRATEGY.format(tickers="AAA") + f"family: {bad_val}\n")
+        with pytest.raises(RegistryError, match=r"bad\.yaml: family must be a strategy id$"):
+            load(root)
+    (root / "strategies" / "bad.yaml").unlink()
+
+    _write(root, "strategies", "miss", STRATEGY.format(tickers="AAA") + "family: nope\n")
+    with pytest.raises(RegistryError, match=r"^strategies/miss: family 'nope' is not in"):
+        load(root)
+    (root / "strategies" / "miss.yaml").unlink()
+
+    _write(root, "strategies", "self", STRATEGY.format(tickers="AAA") + "family: self\n")
+    with pytest.raises(RegistryError, match=r"^strategies/self: family names the strategy itself$"):
+        load(root)
+    (root / "strategies" / "self.yaml").unlink()
+
+    # A revision of a revision names the root, so a family is one level deep.
+    _write(root, "strategies", "rev2", STRATEGY.format(tickers="AAA") + "family: rev\n")
+    with pytest.raises(RegistryError, match=r"^strategies/rev2: family 'rev' is in family 'pair': "
+                                            r"name 'pair'$"):  # fmt: skip
+        load(root)

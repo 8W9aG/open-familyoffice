@@ -406,6 +406,24 @@ def record(folder: Path, d: Draw) -> Path:
     return path
 
 
+def _family_step(d: Draw) -> str:
+    """What a revised strategy's spec adds, so that its DSR counts its family (#1217).
+
+    Args:
+        d: The draw.
+
+    Returns:
+        The words to add to the spec's step. They are empty for an explore draw, and for a
+        portfolio, which has no ``family``.
+    """
+    if d.unit is None or d.kind != "strategies":
+        return ""
+    return (
+        f" with `family:` naming the root of {d.unit}'s family: {d.unit}'s own `family`, "
+        f"or {d.unit} when it has none"
+    )
+
+
 def steps(d: Draw) -> list[str]:
     """The draw's steps, each an exact command or file, with its id and branch filled in.
 
@@ -415,7 +433,8 @@ def steps(d: Draw) -> list[str]:
     Returns:
         The steps, in order.
     """
-    unit = d.unit or "<id>"
+    # A revision is a new unit, so the old unit's result stays published (#1217).
+    unit = "<id>"
     run = (f"uv run python scripts/backtest.py {unit}" if d.kind == "strategies" else
            f"uv run open-familyoffice evaluate-portfolio {unit} --store <folder>")  # fmt: skip
     read = (f"registry/{d.kind}/{d.unit}.yaml and registry/{d.kind}/{d.unit}.md: address "
@@ -429,7 +448,7 @@ def steps(d: Draw) -> list[str]:
         f"git add {path_of(LEDGER, d)} registry/{d.kind}/{unit}.md && "
         f"git commit -m 'Claim {d.id}' && git push -u origin {d.branch} && "
         f"gh pr create --draft --title '{d.id}: <thesis>'",
-        f"write registry/{d.kind}/{unit}.yaml as a spec, then run: {run}",
+        f"write registry/{d.kind}/{unit}.yaml as a spec{_family_step(d)}, then run: {run}",
         f"write up the result in registry/{d.kind}/{unit}.md, whatever it is, and open a "
         "literature issue for each new source",
         "land it with the land-experiment skill",
