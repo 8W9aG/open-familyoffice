@@ -105,10 +105,10 @@ def test_added_is_the_first_commit_of_each_strategy_yaml(tmp_path):
     (folder / "a.yaml").write_text("y")  # a change, not an addition
     (folder / "b.yaml").write_text("x")
     _git(tmp_path, "add", ".")
-    _git(tmp_path, "commit", "-q", "-m", "b", when="2026-11-20T10:00:00+00:00")
+    _git(tmp_path, "commit", "-q", "-m", "b", when="2026-11-20T10:00:00-05:00")  # New York
     assert si.added(tmp_path / "registry") == {
         "a": "2026-11-01T10:00:00+00:00",
-        "b": "2026-11-20T10:00:00+00:00",
+        "b": "2026-11-20T15:00:00+00:00",
     }
     assert si.added(tmp_path / "nowhere") == {}  # no folder: git can't run there
 
@@ -163,3 +163,13 @@ def test_an_evaluation_wins_and_the_backtest_isnt_read(tmp_path, monkeypatch):
     monkeypatch.setattr(si, "added", lambda _root: {})
     found = si.facts("strategies", [SimpleNamespace(id="a")], tmp_path, tmp_path, None, tmp_path)
     assert found["a"]["label"] == "candidate" and found["a"]["row"].score == 0.25
+
+
+def test_a_time_is_put_in_utc_whatever_its_zone():
+    assert si.utc("2026-11-20T10:00:00Z") == "2026-11-20T10:00:00+00:00"
+    assert si.utc("2026-11-20T10:00:00-05:00") == "2026-11-20T15:00:00+00:00"
+
+
+def test_a_sharpe_of_zero_ranks_below_a_positive_one():
+    rows = [_row("zero", "candidate", 0.0), _row("half", "candidate", 0.5)]
+    assert [r.unit.id for r in si.best(rows)] == ["half", "zero"]

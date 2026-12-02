@@ -13,7 +13,7 @@ from __future__ import annotations
 import math
 import subprocess
 from dataclasses import dataclass
-from datetime import date
+from datetime import UTC, date, datetime
 from pathlib import Path
 from typing import Any
 
@@ -166,6 +166,18 @@ def facts(kind: str, units: list[Any], store: Path | None, folder: Path, registr
     return out
 
 
+def utc(when: str) -> str:
+    """An ISO 8601 time in UTC, so that times sort as text whatever zone git wrote them in.
+
+    Args:
+        when: The time, with any offset, or "Z" as some versions of git write it.
+
+    Returns:
+        The same time in UTC, with "+00:00".
+    """
+    return datetime.fromisoformat(when).astimezone(UTC).isoformat()
+
+
 def added(root: Path) -> dict[str, str]:
     """When each strategy's YAML first landed, from one ``git log`` over the registry.
 
@@ -173,7 +185,7 @@ def added(root: Path) -> dict[str, str]:
         root: The registry's folder, inside the git checkout.
 
     Returns:
-        Each strategy's id and its first commit's time, ISO 8601. Empty when git or its
+        Each strategy's id and its first commit's time, ISO 8601 in UTC. Empty when git or its
         history isn't there, such as in a shallow clone.
     """
     try:
@@ -199,7 +211,7 @@ def added(root: Path) -> dict[str, str]:
     for commit in out.split("\0")[1:]:  # newest first, so the last date seen is the first
         when, *paths = commit.strip().split("\n")
         for path in filter(None, paths):  # the pathspec keeps only strategies' YAML files
-            found[Path(path).stem] = when  # the time, so a day's strategies keep order
+            found[Path(path).stem] = utc(when)  # the time, so a day's strategies keep order
     return found
 
 
