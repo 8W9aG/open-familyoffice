@@ -30,3 +30,33 @@ Expected: a positive mean return after costs, with a Sharpe ratio near the paper
 Refuted if the mean return after costs is at or below zero, or the deflated Sharpe ratio is below the harness's level.
 
 **A known distortion.** Yahoo's front-month series splice contracts with no adjustment (#464). The value score is a ratio of price levels, so a front-month price stands in for the spot price well enough. But each held position's return includes the roll jumps, as `commodity-momentum`'s did. A long-short book offsets part of them. A result here is about the rule on these series, not on traded contracts.
+
+## The result
+
+The test: `scripts/backtest.py commodity-value`, on Yahoo's continuous front months from 2000-07-18 to 2026-12-01 (6,645 periods), with idle cash at the three-month bill rate. The score needs 5.5 years of prices, so the book trades from about 2006. Tax isn't applied, because the rules here don't cover shorts.
+
+**Verdict label: rejected**, by the narrowest margin. The deflated Sharpe ratio is 0.948 against the level 0.95, over 1 trial. StepM rejects a zero alpha at a family-wise error of 10%, and the mean excess over 1/N is +0.000032 a period. So two of the checks pass that a candidate's verdict doesn't rest on.
+
+| Metric | Strategy, net | 1/N of the eight, held long |
+| --- | --- | --- |
+| Total | +153.5% | +0.7% |
+| A year | +3.6% | +0.0% |
+| Volatility | 14.8% | 27.0% |
+| Sharpe ratio | +0.31 | +0.14 |
+| Max drawdown | −39.5% | −73.8% |
+
+Mean gross exposure was 79.0%, low because of the years before the score has a value. Costs came to 192.5% of capital, 61% of the Sharpe ratio before costs, over Carver's limit of a third.
+
+**The thesis held on return and failed on its own test.** It expected a positive return after costs, and a Sharpe ratio near the paper's 0.31 or below it. The net Sharpe ratio is 0.31, the paper's gross figure, and the return beat 1/N by 3.6% a year with half the drawdown. But it named a DSR under the level as a refutation, and 0.948 is under 0.95. On these data the rule is about as good as the paper says, and not quite good enough to clear the bar for one trial.
+
+**The roll jumps sit in both columns.** 1/N held long earned nothing over 26 years, while the spot prices of these commodities rose. That is the contango in Yahoo's unadjusted series (#464), as in `commodity-momentum`. The long-short book offsets part of it, which may explain part of its lead over 1/N. Most of the costs are likely roll costs too.
+
+## What it did without
+
+- **Adjusted futures.** The positions' returns include the roll jumps (#464).
+- **A cross-section.** Eight commodities against the paper's 27.
+- **Tax on shorts.** The tax rules don't cover short positions.
+
+## Literature issues opened
+
+None. Its sources are reviewed already (`docs/literature/value-momentum-everywhere.md`, `commodity-futures-facts.md`, `carry.md`).
