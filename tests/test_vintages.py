@@ -1,0 +1,172 @@
+from datetime import UTC, datetime, timedelta
+
+import pytest
+
+from open_familyoffice import tick, vintages
+from open_familyoffice.interpreter import Context
+from open_familyoffice.store import KNOWN, Bar
+from open_familyoffice.units import Source
+from tests.test_interpreter_align import _setup, stamp
+
+FIRST = datetime(2002, 1, 15, tzinfo=UTC)  # the series' first vintage, as ALFRED's
+LAG = timedelta(days=40)  # the usual lag of the later observations
+
+
+def line(t, known, value=1.0):
+    return {"time": t.isoformat(), "values": {"value": value, KNOWN: known.timestamp()},
+            "seen_at": "2026-12-01T00:00:00+00:00"}  # fmt: skip
+
+
+def series(later=vintages.MIN_LAGS, lag=LAG, old=None):
+    """Old monthly observations all first in FIRST's vintage, and ``later`` ones after it."""
+    old = old or [datetime(2001, m, 1, tzinfo=UTC) for m in range(1, 13)]
+    lines = [line(t, FIRST) for t in old]
+    months = range(1, later + 1)
+    lines += [line(t, t + lag) for t in (datetime(2002 + m // 12, m % 12 + 1, 1, tzinfo=UTC)
+                                         for m in months)]  # fmt: skip
+    return lines
+
+
+def test_a_first_vintage_observation_is_estimated_at_its_time_plus_the_usual_lag():
+    lines = series()
+    june = datetime(2001, 6, 1, tzinfo=UTC)
+    assert vintages.released(lines, None)[june.timestamp()] == FIRST.timestamp()
+    got = vintages.released(lines, None, estimated=True)
+    assert got[june.timestamp()] == (june + LAG).timestamp()
+    # A later observation keeps its own first release.
+    feb = datetime(2002, 2, 1, tzinfo=UTC)
+    assert got[feb.timestamp()] == (feb + LAG).timestamp()
+
+
+def test_the_usual_lag_is_the_median_of_the_later_first_releases():
+    lines = series()
+    # One late first release among the later ones moves a mean, not the median.
+    lines[-1] = line(datetime.fromisoformat(lines[-1]["time"]), datetime(2004, 1, 1, tzinfo=UTC))
+    june = datetime(2001, 6, 1, tzinfo=UTC)
+    got = vintages.released(lines, None, estimated=True)
+    assert got[june.timestamp()] == (june + LAG).timestamp()
+
+
+def test_an_estimate_is_never_after_the_first_vintage_nor_before_the_observation():
+    late = datetime(2001, 12, 25, tzinfo=UTC)  # its time plus the lag is after FIRST
+    lines = series(old=[datetime(2001, 1, 1, tzinfo=UTC), late])
+    assert vintages.released(lines, None, estimated=True)[late.timestamp()] == FIRST.timestamp()
+    # A later observation's vintage before its own time gives a lag below 0; the floor holds.
+    early = series(lag=-timedelta(days=3))
+    jan = datetime(2001, 1, 1, tzinfo=UTC)
+    assert vintages.released(early, None, estimated=True)[jan.timestamp()] == jan.timestamp()
+
+
+def test_too_few_later_first_releases_keep_the_strict_reading():
+    june = datetime(2001, 6, 1, tzinfo=UTC).timestamp()
+    few = series(later=vintages.MIN_LAGS - 1)
+    assert vintages.released(few, None, estimated=True)[june] == FIRST.timestamp()
+    enough = series(later=vintages.MIN_LAGS)
+    assert vintages.released(enough, None, estimated=True)[june] < FIRST.timestamp()
+    # A series with no vintages at all, only lines seen, has nothing to estimate.
+    seen = [{"time": FIRST.isoformat(), "values": {"value": 1.0},
+             "seen_at": (FIRST + LAG).isoformat()}]  # fmt: skip
+    got = vintages.released(seen, None, estimated=True)
+    assert got == {FIRST.timestamp(): (FIRST + LAG).timestamp()}
+    assert vintages.released([], None, estimated=True) == {}
+
+
+def test_an_old_observation_first_in_a_later_vintage_is_estimated_and_adds_no_lag():
+    # As a DGS day missing from ALFRED's first vintage and first held by a later one.
+    gap = datetime(2001, 3, 15, tzinfo=UTC)
+    lines = [*series(later=vintages.MIN_LAGS - 1), line(gap, datetime(2005, 1, 1, tzinfo=UTC))]
+    june = datetime(2001, 6, 1, tzinfo=UTC).timestamp()
+    assert vintages.released(lines, None, estimated=True)[june] == FIRST.timestamp()
+    lines = [*series(), line(gap, datetime(2005, 1, 1, tzinfo=UTC))]
+    got = vintages.released(lines, None, estimated=True)
+    assert got[gap.timestamp()] == (gap + LAG).timestamp()
+    # Without the estimate, its late release would hold back every later value on the bars.
+    assert (
+        vintages.released(lines, None)[gap.timestamp()]
+        == datetime(2005, 1, 1, tzinfo=UTC).timestamp()
+    )
+
+
+def test_an_observation_at_the_first_vintage_s_own_time_gives_a_lag_and_keeps_its_release():
+    at_start = line(FIRST, FIRST + timedelta(days=100))
+    june = datetime(2001, 6, 1, tzinfo=UTC).timestamp()
+    got = vintages.released([*series(later=vintages.MIN_LAGS - 1), at_start], None, estimated=True)
+    assert got[june] < FIRST.timestamp()
+    assert got[FIRST.timestamp()] == (FIRST + timedelta(days=100)).timestamp()
+
+
+def test_a_scheduled_line_known_ahead_keeps_its_earlier_time():
+    ahead = datetime(2002, 3, 10, tzinfo=UTC)  # after FIRST, but in FIRST's vintage
+    lines = series(old=[datetime(2001, 1, 1, tzinfo=UTC), ahead])
+    got = vintages.released(lines, None, scheduled=True, estimated=True)
+    assert got[ahead.timestamp()] == FIRST.timestamp()
+
+
+@pytest.mark.parametrize(("dataset", "estimated"), [("fred", True), ("yahoo-finance", False)])
+def test_releases_estimates_only_the_datasets_that_need_it(dataset, estimated):
+    june = datetime(2001, 6, 1, tzinfo=UTC)
+    got = vintages.releases({})(series(), dataset)[june.timestamp()]
+    assert got == ((june + LAG) if estimated else FIRST).timestamp()
+    assert (dataset in vintages.ESTIMATED) is estimated
+
+
+def test_the_tick_estimates_a_fred_series_first_vintage(tmp_path, monkeypatch):
+    seen = []
+    monkeypatch.setattr(vintages, "released", lambda *a: seen.append(a) or {})
+    reg, s, store = _setup(tmp_path)
+    tick.act_strategy(reg, store, s, stamp(59), lambda _: None)
+    assert seen and seen[0][3] is True
+
+
+class Monthly:
+    """A daily ticker and the estimated monthly series, as the interpreter reads them."""
+
+    def __init__(self, lines):
+        self.series = {Source("fred", "CPI"): [
+            Bar(x["time"], {"value": x["values"]["value"]}) for x in lines]}  # fmt: skip
+        self.first = vintages.released(lines, None, estimated=True)
+
+    def ticker(self, ticker):
+        return [Bar((self.start + timedelta(days=i)).isoformat(), {"Close": 1.0})
+                for i in range(30)]  # fmt: skip
+
+    start = datetime(2001, 7, 1, 5, tzinfo=UTC)
+
+    def released(self, dataset, symbol):
+        return self.first
+
+
+def test_the_bars_before_the_first_vintage_read_the_estimated_values():
+    lines = series()
+    for i, x in enumerate(lines):
+        x["values"]["value"] = float(i)
+    reader = Monthly(lines)
+    now = reader.start + timedelta(days=29)
+    c = Context(reader, ("A",), {}, ticker="A", now=now)
+    got = c.aligned({"dataset": "fred", "symbol": "CPI"})
+    # On 2001-07-01, May is public (May plus 40 days is 10 June), June is not (10 July).
+    assert len(got) == 30
+    assert got[0] == 4.0
+    assert got[-1] == 5.0
+    # Release times never fall, so a value never counts before one ahead of it.
+    seen = c._released({"dataset": "fred", "symbol": "CPI"})
+    assert all(a <= b for a, b in zip(seen, seen[1:], strict=False))
+
+
+def test_a_revision_does_not_move_an_observation_s_first_vintage_or_the_lag():
+    lines = series()
+    # Each later observation's revision, three years on, comes after its first release.
+    lines += [line(datetime.fromisoformat(x["time"]), FIRST + timedelta(days=1100))
+              for x in lines[12:]]  # fmt: skip
+    june = datetime(2001, 6, 1, tzinfo=UTC)
+    assert (
+        vintages.released(lines, None, estimated=True)[june.timestamp()] == (june + LAG).timestamp()
+    )
+
+
+@pytest.mark.parametrize(("dataset", "ahead"), [("macro-calendar", True), ("fred", False)])
+def test_releases_reads_a_line_known_ahead_only_for_a_scheduled_dataset(dataset, ahead):
+    event = datetime(2024, 6, 1, tzinfo=UTC)
+    lines = [line(event, FIRST)]
+    got = vintages.releases({})(lines, dataset)[event.timestamp()]
+    assert got == (FIRST if ahead else event).timestamp()
