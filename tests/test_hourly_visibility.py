@@ -144,6 +144,24 @@ def test_the_quality_checks_read_an_hourly_strategy_s_bars_at_their_close(monkey
         assert seen[-1] == delay
 
 
+def test_the_quality_checks_leave_out_a_close_at_or_below_zero(monkeypatch):
+    from open_familyoffice import quality
+
+    registry = units.load()
+    spy = registry.tickers["SPY"].sources[0]
+    lines = _hourly(lambda i, h: 0.0 if (i, h) == (1, 10) else 100.0 + i)
+    seen = []
+
+    def report(_times, closes, *_a):
+        seen.append(closes)
+        raise _Stop
+
+    monkeypatch.setattr(quality, "_quality", report)
+    with pytest.raises(_Stop):
+        quality.checks(registry, {spy: lines}, {"SPY": spy}, _ny(4, 16), HOURLY)
+    assert 0.0 not in seen[0] and len(seen[0]) == len(lines) - 1
+
+
 def test_the_competitor_of_an_hourly_strategy_is_read_at_hourly_bars(monkeypatch):
     from open_familyoffice import benchmarks
 
