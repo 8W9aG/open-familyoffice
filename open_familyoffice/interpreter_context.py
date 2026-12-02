@@ -220,7 +220,7 @@ class Context:
         """
         dataset, symbol, fld = args["dataset"], args["symbol"], args.get("field", VALUE)
         key = (dataset, symbol, fld, "released", str(late))
-        got = self.arrays.get(key)
+        got = self.arrays.get(key)  # pragma: no mutate, equivalent: a miss works it out again
         if got is not None:
             return got  # type: ignore[no-any-return]
         reader = getattr(self.data, "released", None)

@@ -170,6 +170,30 @@ def test_a_rule_that_reads_views_pulls_each_ticker_s_article():
     assert strategies.filed(reg, replace(reads_views, rule=None)) == []
 
 
+def test_views_add_to_a_rule_s_other_own_series_and_keep_them():
+    reg = _registry()
+    index, edgar = Source("index-history", "A"), Source("sec-edgar", "1")
+    xbrl = Source("sec-xbrl", "1")
+    reg.tickers["A"] = replace(reg.tickers["A"], sources=(PX["A"], index, edgar, xbrl))
+    rule = {"score": {"and": {"of": [VIEWS, {"member": {"index": "sp100"}},
+                                     {"earnings": {"field": "sue"}}]}}, "sizing": {}}  # fmt: skip
+    assert strategies.filed(reg, _strategy(rule)) == [
+        Source("index-history", "sp100.A"), WIKI["A"], WIKI["B"], edgar,
+        Source("sec-xbrl", "1.eps_diluted_q"),
+    ]  # fmt: skip
+
+
+def test_a_series_value_is_read_at_a_bar_of_its_own_time():
+    # With no release known, a series' value is public at its own time, with no delay.
+    fred = Source("fred", "X")
+    series = {PX["A"]: _closes(FIRST_CLOSE, 3),
+              fred: [Bar((FIRST_CLOSE + i * DAY).isoformat(), {"value": float(i)})
+                     for i in range(3)]}  # fmt: skip
+    ctx = Context(strategies.Data(_registry(), series), ("A",), {}, "A", NOW)
+    node = {"series": {"dataset": "fred", "symbol": "X"}}
+    assert [value(node, ctx, back) for back in range(3)] == [2.0, 1.0, 0.0]
+
+
 def test_views_are_daily_bars_for_an_hourly_strategy_too(tmp_path):
     reg = _registry()
     hourly = _strategy({"score": VIEWS, "sizing": {}}, "hourly")
