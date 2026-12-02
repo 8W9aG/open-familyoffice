@@ -49,6 +49,7 @@ def test_a_quarter_sums_each_issuer_s_form_4s_by_day():
     assert got[789019]["2025-09-01"]["buys"] == 7.0
     assert got[789019]["2025-09-01"]["buy_value"] == 0.0  # no price, no value
     assert got[789019]["2025-09-01"]["planned"] == 1.0  # "true" as well as "1"
+    assert got[789019]["2025-09-01"]["director"] == 1.0  # read after a Form 3's owner row
 
 
 def test_a_quarter_before_2023_has_no_10b5_1_column():
