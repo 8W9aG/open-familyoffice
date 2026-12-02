@@ -2,7 +2,7 @@
 
 **Citation.** Jack D. Schwager. *Hedge Fund Market Wizards: How Winning Traders Win*. John Wiley & Sons, Hoboken, NJ, 2012. ISBN 978-1-118-27304-3. Fifteen interviews with hedge-fund managers, in three parts: macro, multistrategy and equity. It ends with a conclusion of 40 lessons, an epilogue, and two appendices. Appendix A defines the Gain to Pain ratio, and Appendix B is an options primer.
 
-**Status.** **Planned.** Woodriff's guard against overfitting, a search run again on random targets, is a control the repo doesn't have. #485 would report it beside DSR's expected maximum. The rest of the book is interviews with survivors: it shows what the winners say, not what separates them from the losers.
+**Status.** **Used.** Woodriff's guard against overfitting, a search run again on noise, is reported beside DSR's expected maximum in `open_familyoffice/placebo.py` (#485). The rest of the book is interviews with survivors: it shows what the winners say, not what separates them from the losers.
 
 **Read.** Read on 2026-11-28 from a PDF of the book that the maintainer supplied, with a text layer. Two subagents read:
 
@@ -46,7 +46,7 @@ I checked the quotes and numbers below against the text. Not read: the other 11 
 
 ## Use in this repo
 
-**Woodriff's random targets are a placebo that the repo lacks.** DSR deflates the best trial by an analytic expected maximum (`metrics.expected_max`), which needs the number of independent trials (#89). A search run again on noise gives that maximum empirically, and allows for the correlation between trials. #485 would report it beside DSR's. Making it a gate would change the decision rule, so that is a question for the maintainer.
+**Woodriff's random targets are now reported as a placebo baseline (#485).** DSR deflates the best trial by an analytic expected maximum (`metrics.expected_max`), which needs the number of independent trials (#89). For a strategy with a declared `search`, `open_familyoffice/placebo.py` flips the signs of centred excess returns in shared blocks across the regenerated variants. That gives an empirical expected maximum and its spread, allowing for correlation between trials. The harness reports it beside DSR's expected maximum and warns when they disagree. Making it a gate would change the decision rule, so that remains a question for the maintainer.
 
 **The rest of Woodriff's protocol is the repo's.** Each item is his and the repo's:
 
