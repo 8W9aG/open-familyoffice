@@ -29,3 +29,22 @@ Pitkäjärvi, Suominen and Vaittinen (2020) give slow-moving capital as the caus
 Expected: a net Sharpe ratio above TLT's, with a smaller drawdown, since it would be out of TLT for part of 2022 after strong stock returns in 2021.
 
 Refuted if the net Sharpe ratio is at or below TLT's, or the deflated Sharpe ratio is below the harness's level.
+
+## The result
+
+The harness says **candidate**, but the label rests on 9 years before TLT existed. Run on 1993-02-01 to 2026-12-01, 8,520 daily periods, after the fix to late-listing benchmarks (#1414, PR #1423).
+
+| Metric | Strategy, net | TLT bought and held |
+| --- | --- | --- |
+| A year | +1.7% | +3.3% |
+| Volatility | 6.5% | 12.1% |
+| Sharpe ratio | +0.29 | +0.33 |
+| Max drawdown | -35.3% | -48.9% |
+
+- The deflated Sharpe ratio is 0.953, just over the level of 0.95. StepM does not reject zero alpha, and its mean excess over TLT held is below 0.
+- **TLT's first price is on 2002-07-30.** The run starts on SPY's first bar in 1993, so the first 9 years are bills, at a steady return with no drawdown, and they count in the deflated Sharpe ratio (#1353). From TLT's listing on, over 6,126 periods, its net Sharpe ratio is 0.11, against 0.27 for TLT held. On those years, the claim fails.
+- It is in TLT 18% of the time. It held TLT in 2008 (+31%) and in 2009 (-22%), and lost 12% in 2021. It was out for most of 2022: it made 2% when TLT fell 31%, as the thesis expected.
+- **After the paper's publication** (2020-12-31), over 1,488 periods, its Sharpe ratio is 0.38, against -0.49 for TLT. Almost all of that gap is 2022.
+- Costs are 0.3% of capital: it trades a few times a decade.
+
+Refuted. From TLT's listing on, its net Sharpe ratio is below TLT's, and StepM finds no alpha. It did step out of the 2022 bond crash, the one large event since publication, but one year cannot carry the claim. The candidate label should be read again when #1353 is fixed.
