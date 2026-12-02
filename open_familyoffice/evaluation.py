@@ -71,6 +71,8 @@ class Evaluation:
         fingerprint: The SHA-256 of the strategy as it ran (``backtests.fingerprint``), so a
             change to it is evaluated again (#876). None for a portfolio and for records
             before #876.
+        bills: Each period's bill return, on the rows of ``series``, so that a Sharpe ratio
+            shown is over the risk-free rate (#1348). Records before #1348 have none.
     """
 
     kind: str
@@ -84,6 +86,7 @@ class Evaluation:
     verdict: str
     series: tuple[tuple[str, float, float], ...] = ()
     fingerprint: str | None = None
+    bills: tuple[float, ...] = ()
 
     def to_dict(self) -> dict[str, Any]:
         """The record as a mapping that ``json.dumps`` can write.
@@ -121,6 +124,8 @@ class Evaluation:
             record["series"] = [list(row) for row in self.series]
         if self.fingerprint is not None:  # and one with no fingerprint, before #876
             record["fingerprint"] = self.fingerprint
+        if self.bills:  # and one with no bills, before #1348
+            record["bills"] = list(self.bills)
         return record
 
     @classmethod
@@ -167,8 +172,29 @@ class Evaluation:
         fingerprint = f.get("fingerprint")
         if fingerprint is not None and not re.fullmatch(r"[0-9a-f]{64}", str(fingerprint)):
             raise EvaluationError(f"fingerprint {fingerprint!r} is not a SHA-256 in hex")
+        bills = _bills(f.get("bills", []), len(series))
         return cls(f["kind"], f["unit"], at, start, end, trials, metrics, checks, f["verdict"],
-                   series, fingerprint)  # fmt: skip
+                   series, fingerprint, bills)  # fmt: skip
+
+
+def _bills(value: Any, rows: int) -> tuple[float, ...]:
+    """``value`` as a record's bill returns, after a check (#1348).
+
+    Args:
+        value: The field's value: a list of numbers, or empty.
+        rows: The series' rows, which the bills must match one for one.
+
+    Returns:
+        The bills, or none.
+
+    Raises:
+        EvaluationError: It isn't a list, a number isn't finite, or it has another length.
+    """
+    if not isinstance(value, list):
+        raise EvaluationError("bills is not a list")
+    if value and len(value) != rows:
+        raise EvaluationError(f"bills has {len(value)} rows, and the series {rows}")
+    return tuple(_number(x, "a bill return") for x in value)
 
 
 def _series(value: Any, start: str, end: str) -> tuple[tuple[str, float, float], ...]:
@@ -203,7 +229,7 @@ def _series(value: Any, start: str, end: str) -> tuple[tuple[str, float, float],
 
 FIELDS = frozenset(("kind", "unit", "at", "start", "end", "trials", "metrics", "checks",
                     "verdict"))  # fmt: skip
-OPTIONAL = frozenset(("series", "fingerprint"))  # fields that older records lack
+OPTIONAL = frozenset(("series", "fingerprint", "bills"))  # fields that older records lack
 # Liquidity metrics that can be positive infinity when a held ticker has zero average volume.
 UNBOUNDED = frozenset(("max share of daily volume", "days to exit"))
 INF = "inf"  # RFC 8259 JSON text for positive infinity on an UNBOUNDED metric

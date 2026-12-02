@@ -109,7 +109,7 @@ def test_a_row_takes_the_numbers_from_the_evaluation_or_else_the_backtest():
         BENCHMARK: {},
         "metrics": {"dsr": 0.2, "time in market": 0.35, "capital efficiency": math.nan},
     }
-    kept = SimpleNamespace(record=record_, run="2026-11-29T12:00:00+00:00")
+    kept = SimpleNamespace(record=record_, run="2026-11-29T12:00:00+00:00", series=[])
     found = si.row(SimpleNamespace(id="pair"), None, kept, None, None)
     assert (found.verdict, found.source, found.a_year, found.sharpe) == ("rejected", "backtest",
                                                                          0.1, 0.5)  # fmt: skip

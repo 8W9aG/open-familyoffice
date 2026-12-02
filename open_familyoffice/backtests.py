@@ -20,7 +20,7 @@ from typing import Any
 
 from open_familyoffice.benchmarks import benchmark_tickers
 from open_familyoffice.families import members
-from open_familyoffice.labels import SUMMARY, label, text
+from open_familyoffice.labels import SUMMARY, periods_a_year, yearly
 from open_familyoffice.metrics import sharpe_ratio
 from open_familyoffice.out_of_sample import NAME, SECTION, check, heading, split, table
 from open_familyoffice.units import REGISTRY
@@ -33,6 +33,7 @@ NET = "strategy, net"  # the record's key for the strategy's own results, after 
 BENCHMARK = "buy and hold"  # the record's key for the harness's benchmark
 ONE_OVER_N = "1/N"  # the record's key for the 1/N run's numbers, when it has one (#1184)
 SERIES = "series"  # the record's key for each period's end, net return and benchmark return
+BILLS = "bills"  # the record's key for each period's bill return, on the series' rows (#1348)
 DIGITS = 7  # a recorded return's decimal places: a tenth of a basis point, to keep files small
 # The metrics of the harness that a record keeps, beside the table's.
 KEPT = (
@@ -44,6 +45,10 @@ KEPT = (
     "dsr",
     "sharpe",
     "sharpe, excess",
+    "beta, benchmark",
+    "beta, market",
+    "beta, market down",
+    "beta, market up",
     "excess over competitor",
     "bets",
     "roi",
@@ -133,10 +138,12 @@ def rows(net: Mapping[str, float], benchmark: Mapping[str, float]) -> list[tuple
         benchmark: The benchmark's summary, by the same names.
 
     Returns:
-        Each row's label, then the strategy's value and the benchmark's, formatted.
+        Each row's label, then the strategy's value and the benchmark's, formatted. A metric
+        that either summary lacks has no row, as an older record lacks the Sortino ratio.
     """
     return [(shown, form.format(net[name]), form.format(benchmark[name]))
-            for name, (shown, form) in SUMMARY.items()]  # fmt: skip
+            for name, (shown, form) in SUMMARY.items()
+            if name in net and name in benchmark]  # fmt: skip
 
 
 @dataclass(frozen=True)
@@ -167,6 +174,11 @@ class Recorded:
         return [(str(t), float(r), float(b)) for t, r, b in self.record.get(SERIES, [])]
 
     @property
+    def bills(self) -> list[float]:
+        """Each period's bill return, on the series' rows, or none in an older record (#1348)."""
+        return [float(b) for b in self.record.get(BILLS, [])]
+
+    @property
     def out_of_sample(self) -> dict[str, Any] | None:
         """The split at the source's date (#1342): its ``heading`` and its ``rows``, or None.
 
@@ -177,9 +189,13 @@ class Recorded:
 
     @property
     def metrics(self) -> list[tuple[str, str]]:
-        """Each kept metric's label and value (:mod:`labels`), in :data:`KEPT` order."""
-        kept = self.record["metrics"]
-        return [(label(name), text(name, kept[name])) for name in KEPT if name in kept]
+        """Each kept metric's label and value (:mod:`labels`), in :data:`KEPT` order.
+
+        A per-period Sharpe ratio is shown a year, by the record's own periods (#1348).
+        """
+        kept, r = self.record["metrics"], self.record
+        per_year = periods_a_year(r["periods"], r["start"], r["end"])
+        return [yearly(name, kept[name], None, per_year) for name in KEPT if name in kept]
 
 
 def load(unit: Any, folder: Path = BACKTESTS, registry: Any = None) -> Recorded | None:
@@ -343,13 +359,17 @@ def compact(series: Sequence[Sequence[Any]]) -> list[list[Any]]:
 def dumps(record: Mapping[str, Any]) -> str:
     """A record as its file holds it: indented, with each series row on one line.
 
+    The bills, when it has them, are on one line before the series (#1348).
+
     Args:
         record: The record.
 
     Returns:
         The JSON text, ending in a new line.
     """
-    head = json.dumps({k: v for k, v in record.items() if k != SERIES}, indent=2)
+    head = json.dumps({k: v for k, v in record.items() if k not in (SERIES, BILLS)}, indent=2)
+    if BILLS in record:
+        head = f'{head[:-2]},\n  "{BILLS}": {json.dumps(record[BILLS])}\n}}'
     if SERIES not in record:
         return head + "\n"
     rows = ",\n    ".join(json.dumps(row) for row in record[SERIES])

@@ -59,7 +59,8 @@ def test_every_strategy_has_a_backtest_of_its_current_rule(strategy):
         f"run `{run}` again and commit {path.name}"
     )
     for side in ("strategy, net", "buy and hold"):
-        assert set(kept[side]) == {"total", "a year", "volatility", "sharpe", "max drawdown"}
+        summary = {"total", "a year", "volatility", "sharpe", "max drawdown"}
+        assert summary <= set(kept[side]) <= summary | {"sortino"}  # Sortino from #1346 on
 
 
 def test_every_backtest_belongs_to_a_registered_strategy():
@@ -129,6 +130,32 @@ def test_a_record_keeps_the_verdict_the_metrics_and_its_return_series():
     assert "1/N" not in kept  # no 1/N run: no key (#1184)
     result["metrics"]["1/N: a year"] = {"value": 0.05, "se": None}
     assert backtest.record(unit, result, when)["1/N"] == {"a year": 0.05}
+    assert "bills" not in kept  # a result with no bills: none kept (#1348)
+
+
+def test_a_record_keeps_its_bills_and_its_ratios_are_over_them():
+    from open_familyoffice import backtests
+    from open_familyoffice.labels import summary
+
+    unit = REGISTRY.strategies["spy-intraday-momentum"]
+    rows = [["2024-01-01T00:00:00+00:00", 0.1, 0.0], ["2024-07-01T00:00:00+00:00", -0.05, 0.2],
+            ["2025-01-01T00:00:00+00:00", 0.07, 0.1]]  # fmt: skip
+    bills = [0.012345678, 0.01, 0.02]
+    result = {"series": rows, "verdict": "rejected", "checks": [], "metrics": {}, "bills": bills}
+    kept = backtest.record(unit, result, datetime(2026, 12, 2, tzinfo=UTC))
+    assert kept["bills"] == [0.0123457, 0.01, 0.02]  # rounded as the series is
+    years = 366 / 365.25
+    assert kept["strategy, net"]["sharpe"] == pytest.approx(
+        summary([0.1, -0.05, 0.07], years, bills)["sharpe"])  # fmt: skip
+    assert kept["buy and hold"]["sortino"] == pytest.approx(
+        summary([0.0, 0.2, 0.1], years, bills)["sortino"])  # fmt: skip
+    table = backtest.table(rows, result)
+    assert f"| Sharpe ratio | {kept['strategy, net']['sharpe']:+.2f} |" in table
+    text = backtests.dumps(kept)
+    assert '  "bills": [0.0123457, 0.01, 0.02],\n  "series": [' in text  # on one line
+    assert json.loads(text) == kept
+    assert backtests.Recorded(json.loads(text), True).bills == [0.0123457, 0.01, 0.02]
+    assert backtests.Recorded({}, True).bills == []
 
 
 def test_context_fingerprint_tracks_protocol_spreads_and_contracts(monkeypatch, tmp_path):

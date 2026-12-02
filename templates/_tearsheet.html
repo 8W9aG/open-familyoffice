@@ -25,7 +25,7 @@
 {% endif %}
 {% endmacro %}
 
-{# The headline numbers, each over buy and hold's. #}
+{# The headline numbers, each over the benchmark's. #}
 {% macro stat_tiles() %}
 {% if failure %}<div class="mt-4 rounded border border-amber-300 p-3 text-sm dark:border-amber-700">
   <p class="font-semibold">Automatic evaluation failed on {{ failure.at[:10] }}</p>
@@ -42,7 +42,7 @@
   </div>
   {% endfor %}
 </dl>
-<p class="mt-2 text-xs text-slate-600 dark:text-slate-400">Net of costs, from the {{ badge.source }}. Buy and hold is the benchmark: the strategy's tickers, bought in equal shares and held.</p>
+<p class="mt-2 text-xs text-slate-600 dark:text-slate-400">Net of costs, from the {{ badge.source }}. {{ benchmark_note }} Each Sharpe and Sortino ratio is a year's, over the bill rate.</p>
 {% endif %}
 {% endmacro %}
 

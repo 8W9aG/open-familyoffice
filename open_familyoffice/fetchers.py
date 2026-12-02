@@ -19,6 +19,7 @@ from typing import TYPE_CHECKING, Any
 
 from open_familyoffice import (
     aqr,
+    auctions,
     coinbase,
     earnings,
     filings,
@@ -447,13 +448,15 @@ def macro_calendar(symbol: str, horizon: str, last: str | None) -> list[Bar]:
     with the key that :func:`fred` uses. The store keeps only what is new.
 
     Args:
-        symbol: ``fomc.statement``, ``fomc.minutes``, ``fomc.ahead``, or ``release.<id>``
-            with an id of :data:`releases.RELEASES`, such as ``release.50``.
+        symbol: ``fomc.statement``, ``fomc.minutes``, ``fomc.ahead``, ``release.<id>``
+            with an id of :data:`releases.RELEASES`, such as ``release.50``, or a Treasury
+            auction's ``auction.<key>`` or ``result.<key>``, such as ``auction.note-10y``.
         horizon: Unused: an event has no horizon.
         last: Unused: every pull reads every page.
 
     Returns:
-        The series' events (:func:`fomc.bars` or :func:`releases.bars`).
+        The series' events (:func:`fomc.bars`, :func:`releases.bars` or :func:`auctions.bars`).
+        An auction key that no auction has gives none.
 
     Raises:
         ValueError: The symbol is none of these.
@@ -462,6 +465,9 @@ def macro_calendar(symbol: str, horizon: str, last: str | None) -> list[Bar]:
     del horizon, last  # an event has no horizon, and every pull reads every page
     # A symbol with a second dot is refused whichever dot splits it.
     source, _, series = symbol.partition(".")  # pragma: no mutate, equivalent
+    if source in (auctions.EVENT, auctions.RESULT):  # a Treasury auction's series (#1395)
+        return auctions.bars(auctions.load(auctions.fetch, datetime.now(UTC)), source, series,
+                             datetime.now(UTC))  # fmt: skip
     if source == "release" and series.isdigit() and int(series) in releases.RELEASES:
         key = os.environ.get("FRED_API_KEY")
         if not key:
