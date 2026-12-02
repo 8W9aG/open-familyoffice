@@ -197,9 +197,8 @@ def simulate(m: Market, policy: Policy, model: CostModel, capital: float,  # lon
     retry: dict[str, float] = {}  # pragma: no mutate, equivalent: the first bar always acts
     for start, end in pairwise(m.times):
         acts = horizon is None or due(last, horizon, start)  # else the weights drift
-        target, last = (policy(start, dict(weights)), start) if acts else (weights | retry, last)
-        # A ticker with no close at either end isn't listed yet or has stopped: it goes to cash.
-        target = {k: w for k, w in target.items() if {start, end} <= m.closes[k].keys()}
+        raw, last = (policy(start, dict(weights)), start) if acts else (weights | retry, last)
+        target = fills.tradable(m.closes, start, end, raw, check=acts)
         cost, retried, retry = 0.0, ({} if acts else retry), {}  # trade, and charge each fill
         for ticker in sorted(set(weights) | set(target)):
             change = target.get(ticker, 0.0) - weights.get(ticker, 0.0)
