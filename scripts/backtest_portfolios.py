@@ -229,7 +229,7 @@ def run_all(store_root: Path, venue: str = "ibkr-us-stocks", regime: str = "uk")
     store, ledger = Store(store_root), Ledger(store_root)
     settings, at = Settings(VENUES[venue], regime, seed=0), datetime.now(UTC)
     pids = sorted(reg.portfolios)
-    strat_ids = [h.strategy for h in reg.portfolios[pids[0]].holdings]
+    strat_ids = list(dict.fromkeys(h.strategy for p in pids for h in reg.portfolios[p].holdings))
     strat_units = [reg.strategies[s] for s in strat_ids]
     recs = strategy_records(reg, store, strat_units)
     targets = {s.id: targets_for(s) for s in strat_units}
