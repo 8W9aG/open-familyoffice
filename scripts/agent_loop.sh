@@ -210,8 +210,12 @@ fresh_worktree() {
   git -C "$worktree" switch -q --detach origin/main
 }
 
+# The prompt asks Claude to follow the skill in this session, not as "/<skill>". The skill's
+# "context: fork" would run it in a forked subagent, and claude -p streams almost nothing of
+# a forked subagent's work. Each run here already starts from an empty context.
+prompt="Run the ${skill} skill. Read .claude/skills/${skill}/SKILL.md and follow it here, in this session. Don't start it with the Skill tool or as a subagent: this process is already a fresh context, and its output streams to the terminal."
 cmd=(
-  claude -p "/${skill}"
+  claude -p "$prompt"
   --output-format stream-json
   --verbose
   --no-session-persistence
