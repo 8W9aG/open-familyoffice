@@ -61,6 +61,12 @@ Open work is in GitHub issues, and Linear mirrors them (`docs/development.md`, *
    ```
 7. **Post what shipped.** One comment starting `**Shipped**`, with the PR link, how the result compares with the plan's definition of done, and what is left. Each item that is left gets a new issue in the same Linear project, linked here. For an open-ended issue, such as a research question, the PR still says `Closes #<number>`, and a new follow-up issue carries the question on. The maintainer decided this on 2026-11-14.
 
+## Long runs report their progress
+
+The maintainer decided on 2026-12-01 that a run must never be silent (#1120). Anything you add that can run for more than a minute says how far it is as it goes. That covers a fetcher that reads many documents, a backtest, a build and a study. Use labinacan's `Progress`, which draws a bar on a terminal and writes a line a minute in a log, with the time left. Use `Stages` for the steps of one command. A new fetcher fails `tests/test_progress_guard.py` until it reports, or is listed there with its reason.
+
+When you start a long run yourself, send its output to a log file, unbuffered. Check that the log moves before you wait on it. If a run you started turns out silent, say so at once, and look at what it is doing.
+
 ## New work found on the way
 
 Don't widen the issue. Open a new one with an area and a priority label, and link it from a comment:

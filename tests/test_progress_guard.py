@@ -1,0 +1,42 @@
+"""Every fetcher reports its progress, or says why it needn't (#1120).
+
+A pull that reads many documents must say how far it is, so a slow one is never silent. A
+fetcher's module reports through ``labinacan.progress``, or is listed below with its reason.
+A new fetcher fails here until it does one or the other.
+"""
+
+import functools
+import inspect
+
+from open_familyoffice.fetchers import FETCHERS
+
+# The modules whose fetchers read one document, or one short listing, for each series. The
+# tick's own line for each series (``tick.pull``, #1150) is their progress.
+QUICK = {
+    "open_familyoffice.fetchers": "Yahoo, FRED, Alpha Vantage, EDGAR's submissions, XBRL facts "
+                                  "and the macro calendar: one request or a few for a series. "
+                                  "sec-edgar's spin-off reader reports from spinoffs.py",
+    "open_familyoffice.aqr": "one of the AQR library's files for a series",
+    "open_familyoffice.french_library": "one of the French library's files for a series",
+    "open_familyoffice.kalshi": "one market's rules and its pages of trades",
+    "open_familyoffice.polymarket": "one market's pages of trades",
+    "open_familyoffice.wikipedia": "one request for a series",
+}  # fmt: skip
+
+
+def _modules():
+    for name, fetch in sorted(FETCHERS.items()):
+        fn = fetch.func if isinstance(fetch, functools.partial) else fetch
+        yield name, inspect.getmodule(fn)
+
+
+def test_every_fetcher_reports_its_progress_or_is_quick():
+    silent = [f"{name} ({module.__name__})" for name, module in _modules()
+              if module.__name__ not in QUICK
+              and "labinacan.progress" not in inspect.getsource(module)]  # fmt: skip
+    assert not silent, f"these fetchers read many documents with no progress line: {silent}"
+
+
+def test_every_quick_module_still_backs_a_fetcher():
+    backing = {module.__name__ for _, module in _modules()}
+    assert set(QUICK) <= backing, f"remove from QUICK: {sorted(set(QUICK) - backing)}"

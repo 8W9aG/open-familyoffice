@@ -140,7 +140,8 @@ def test_each_point_runs_through_the_evaluation_s_feed(monkeypatch):
     sentinel = harness.basis
     searched = replace(s, search={"lookback": (5, 10)})
     evaluate(registry, records, searched, targets_for(s), AT, Settings(FREE, feed=sentinel))
-    assert len(feeds) == 2 + 1 + 1  # the run, the oracle, and the two points
+    # The run, the oracle, the two search points, and the fragility probe's five crisis reruns.
+    assert len(feeds) == 2 + 1 + 1 + 5
     assert all(f is sentinel for f in feeds)
 
 
