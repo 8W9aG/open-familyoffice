@@ -29,3 +29,31 @@ Volatility clusters over weeks and months, but its level over a year moves slowl
 Expected: costs at or under a third of the Sharpe ratio, and a net Sharpe ratio at or above `time-series-momentum-etf`'s 0.47.
 
 Refuted if costs still take more than a third of the Sharpe ratio, or the net Sharpe ratio falls below 0.47.
+
+## The result
+
+The test: `scripts/backtest.py time-series-momentum-slow-weights`, on Yahoo's prices from 1993-02-01 to 2026-12-02 (10,007 periods), on the same scratch store as `time-series-momentum-etf`, with idle cash at the three-month bill rate and FX carry from FRED. Tax isn't applied, because the rules here don't cover shorts.
+
+**Verdict label: candidate.** The deflated Sharpe ratio is 0.997, and StepM rejects a zero alpha. The excess over 1/N is still negative, so it isn't a paper trade.
+
+| Metric | This revision, net | `time-series-momentum-etf`, net |
+| --- | --- | --- |
+| Total | +485.5% | +452.0% |
+| A year | +5.4% | +5.2% |
+| Volatility | 12.5% | 12.5% |
+| Sharpe ratio | +0.48 | +0.47 |
+| Max drawdown | −32.9% | −31.8% |
+| Costs, a share of capital | 102.3% | 107.8% |
+| Turnover a rebalance | 1.15% | 1.23% |
+| Costs' share of the Sharpe ratio | 33%, over a third | 35% |
+
+**The thesis did not hold.** It named costs over a third of the Sharpe ratio as a refutation, and the check still reports them over the limit, at 33% rounded. The year-long window cut turnover by about 6% and costs by about 5%, and lifted the net Sharpe ratio from 0.47 to 0.48. So the volatility weights were a small part of the turnover, not most of it, as the claim said. Most of what is left is the trend signs flipping, and the gross of 1 traded across six assets each month.
+
+## What it did without
+
+- **Tax on shorts.** The tax rules here don't cover short positions.
+- **BTC in the benchmark.** 1/N holds BTC-USD from 2014, which keeps the excess over it negative for any diversified rule.
+
+## Literature issues opened
+
+None. Its sources are reviewed already.
