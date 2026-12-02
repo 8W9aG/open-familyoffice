@@ -20,7 +20,7 @@ Bond indices rebalance on the last day of each month: they add the newly issued 
 
 - Ticker: IEF (registered in this PR), Yahoo's daily bars.
 - Horizon: daily.
-- Signal: hold IEF while the trading days left in the calendar month, counting the current one, are at most `days: 3`. The grammar can't say this yet: an operator for trading days to the month's end is added in its own PR first, and this spec waits for it.
+- Signal: hold IEF while the trading days left in the calendar month, counting the current one, are at most `days: 3`. The operator `month_end(weekdays)` was added for it in #1205: it counts weekdays, so an exchange holiday counts as a trading day.
 - Sizing: the whole book in IEF while the signal holds, else bills.
 - Benchmark: IEF bought and held (`benchmark: IEF`).
 
@@ -29,3 +29,35 @@ Bond indices rebalance on the last day of each month: they add the newly issued 
 Expected: a positive mean excess over bills after costs, small in size, about 15 to 20 bp a month held, larger after 2015.
 
 Refuted if the mean excess over bills after costs is at or below zero, or the deflated Sharpe ratio is below the harness's level. The rule trades twice a month, so costs matter.
+
+## The result
+
+The test: `scripts/backtest.py treasury-month-end`, on Yahoo's daily IEF from 2002-07-31 to 2026-12-01 (6,124 periods), with idle cash at the three-month bill rate and UK tax.
+
+**Verdict label: rejected.** The deflated Sharpe ratio is 0.692 against the level 0.95, over 1 trial. The mean excess over IEF after costs and tax is −0.000110 a period.
+
+| Metric | Strategy, net | IEF bought and held |
+| --- | --- | --- |
+| Total | +5.9% | +103.9% |
+| A year | +0.2% | +3.0% |
+| Volatility | 2.7% | 6.8% |
+| Sharpe ratio | +0.10 | +0.47 |
+| Max drawdown | −18.6% | −24.5% |
+
+Mean gross exposure was 13.9%, about 3 days in 21. Costs came to 47.8% of capital, 88% of the Sharpe ratio before costs. Its Sharpe ratio over the bill rate is negative.
+
+**The thesis did not hold.** Its refutation was a mean excess over bills after costs at or below zero, or a DSR under the level, and both apply. Before costs the held days earned more than bills: the costs take 88% of a positive Sharpe ratio. So the month-end days were good for Treasuries, as the paper says, but not by enough to pay for two trades a month on these costs.
+
+**The costs are likely overstated.** IEF has no quoted spread in the registry, so its spread comes from the range estimator, which #1175 found measures volatility, not the spread. iShares publishes IEF's median bid/ask spread, which could be added as SPY's and TLT's are. The sample before 2015, when the New York Fed finds the effect was absent in daily data, is more than half of the run, and wasn't split out here.
+
+## What it did without
+
+- **A quoted spread for IEF.** Its spread is estimated (#1175).
+- **An exchange holiday calendar.** The count is of weekdays, so a month-end holiday counts as a trading day (#1203).
+- **The papers.** Only summaries of Hartley and Schwarz (2019) and the New York Fed post were read.
+- **A split at 2015.** The effect's growth after 2015 wasn't tested.
+
+## Literature issues opened
+
+- Issue #1207: Hartley & Schwarz (2019), with the New York Fed's 2024 post.
+- Issue #1203, not literature: the month-end operator, added in #1205.
