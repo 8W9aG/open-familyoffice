@@ -40,3 +40,35 @@ Quarterly rebalancing matches the slow persistence of credit cycles while keepin
 Expected: higher average gross quarterly return on `HYG` during wide-spread quarters than during tight-spread quarters, low trading costs (well below a third of gross Sharpe), a meaningfully smaller maximum drawdown than `HYG` buy-and-hold, and a higher net Sharpe ratio than `HYG`. Because `HYG` only launched in April 2007 (~78 quarterly rebalances) and stays out of `HYG` during sustained low-spread bull markets (such as 2012–2014, 2017–2019, and 2023–2025), total compounded return may lag `HYG` buy-and-hold if tight-spread carry accumulates steadily without a major default wave.
 
 Refuted if `HYG` earns a lower average gross quarterly return when spreads are wide than when spreads are tight (i.e., catching falling knives outweighs the spread-widening recovery), if net mean excess return over `HYG` buy-and-hold is at or below zero, or if the deflated Sharpe ratio fails the harness's 0.95 level.
+
+## The result
+
+The test: `scripts/backtest.py hyg-credit-spread-value`, on Yahoo Finance daily `HYG` bars and FRED `BAMLH0A0HYM2` from 2007-04-12 to 2026-12-01 (4,942 periods). Idle cash earns FRED's three-month bill rate (`DTB3`). Fills pay IBKR US stock costs and UK tax.
+
+**Verdict label: rejected.** The strategy failed **position** (mean gross exposure **0.00%**, under the 1% floor: `#861`) and failed **excess after costs and tax** (−0.000014 a period against `HYG` buy-and-hold; −0.000011 against market competitor `AGG`). Look-ahead oracle, deflated Sharpe ratio (DSR 1.000 against 0.95, over 1 trial), and StepM passed only as an artifact of earning low-volatility three-month Treasury bills with zero risky exposure (`Sharpe ratio over the bill rate: 0.00`).
+
+| Metric | Strategy, net (100% bills) | Buy and hold (`HYG`) |
+| --- | --- | --- |
+| Total | +35.8% | +49.6% |
+| A year | +1.6% | +2.1% |
+| Volatility | 0.1% | 2.3% |
+| Sharpe ratio | +10.51 | +0.92 |
+| Max drawdown | −0.0% | −6.2% |
+
+*(Note: `HYG` buy-and-hold's 2.3% volatility and −6.2% drawdown reflect the harness's volume-cap fill limit on `HYG`'s low-volume April 2007 launch day, which left most of the benchmark's capital in cash.)*
+
+**Why exposure was 0.00% (data-window diagnosis).** Inspecting the pulled `fred/BAMLH0A0HYM2` observations explains the entire result: FRED / ALFRED currently serves only a rolling three-year window of **784 daily observations** for `BAMLH0A0HYM2` (`2023-12-04` to `2026-11-30`; min 2.59%, median 3.02%, mean 3.06%, max 4.61%), reflecting ICE Data Indices' licensing window on FRED. Because the pre-registered rule required a five-year rolling mean (`spread_window: 1260` daily observations), `mean(BAMLH0A0HYM2, 1260)` never had enough observations to warm up (`784 < 1260`), raising `Short` at every single quarterly rebalance from 2007 through 2026. The strategy therefore never entered `HYG`, incurred 0.0% turnover and 0.0% costs, and returned pure three-month Treasury bills.
+
+**Did the thesis hold? Untested under `BAMLH0A0HYM2` as specified.** This run does not refute the economic credit-spread value mechanism — the rule never traded — but it exposes a hard data limitation of `fred/BAMLH0A0HYM2` in this registry: a three-year rolling window cannot span a full credit cycle or support a five-year baseline.
+
+## What it did without
+
+- **A multi-decade credit-spread series.** Unlike `fred/BAMLH0A0HYM2` (784 observations starting `2023-12-04`), FRED's Moody's Baa corporate bond spread (`fred/BAA10Y`, already registered in `registry/tickers/BAA10Y.yaml`) starts on `1986-01-02` (3,010 vintages from `2014-01-27`, with earlier first releases estimated under `#1102`) and matches Fama and French's (1989) Baa default-spread series. Switching the signal series from `BAMLH0A0HYM2` to `BAA10Y` is the natural revision for a future `revise` draw.
+- **Issuer-quality conditioning.** Greenwood and Hanson (2013) combine spreads with high-yield debt issuance quality; this rule relied on spread level alone.
+- **The full papers.** We relied only on abstracts and summary findings before testing. #1141, #1142, and #1143 ask for full reviews.
+
+## Literature issues opened
+
+- #1141: Fama and French (1989), *Business conditions and expected returns on stocks and bonds* (*Journal of Financial Economics*).
+- #1142: Greenwood and Hanson (2013), *Issuer quality and corporate bond returns* (*The Review of Financial Studies*).
+- #1143: Asvanunt and Richardson (2017), *The credit risk premium* (*The Journal of Fixed Income*).
