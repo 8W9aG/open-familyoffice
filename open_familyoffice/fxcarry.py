@@ -28,9 +28,11 @@ from typing import TYPE_CHECKING, Any
 from open_familyoffice.cash import days, known_rates
 from open_familyoffice.evaluation import WARNING, Check
 from open_familyoffice.pairs import FX
+from open_familyoffice.schedule import DAILY, HOURLY, due
 from open_familyoffice.units import Registry, Source
 
 if TYPE_CHECKING:  # the harness imports this module, so its types come in only for checks
+    from open_familyoffice.benchmarks import Policy
     from open_familyoffice.harness import Market
     from open_familyoffice.interpreter_context import Context
     from open_familyoffice.runs import Run
@@ -161,3 +163,50 @@ def check(m: Market, run: Run) -> tuple[Check, ...]:
     reason = ("each pair held earns its base rate less its quote rate" if not gaps else
               "no carry, because a rate wasn't known yet, for " + ", ".join(gaps))  # fmt: skip
     return (Check("FX carry", not gaps, f"{WARNING} (#1081): {reason}"),)
+
+
+def resized(policy: Policy, carry: Mapping[str, Any], horizon: str | None) -> Policy:
+    """Buy and hold's policy, with each currency pair set back to its starting share (#1459).
+
+    A pair posts no capital. The book grows with the bills and the pair's carry, but the
+    pair's position grows only with its spot. So the pair's drifted weight falls, and buy and
+    hold of USDJPY held about half of the book after 10 years. A rolled forward that is
+    resized to the book keeps its notional at the book's value. This policy sets each pair
+    back to the weight that ``policy`` gave it at the start, at the first time of each period
+    of ``horizon``. :func:`harness.simulate` charges each resize as a fill of the pair, at
+    least the FX venue's minimum fee (#1189). A forward rolls once a day, so a pair is resized
+    at most once a day, also for an hourly horizon.
+
+    Args:
+        policy: Buy and hold's policy, which returns the drifted weights after the start.
+        carry: The pairs: the market's carry (``Market.carry``), by ticker.
+        horizon: How often a pair is resized: one of ``schedule.HORIZONS``. None or an hourly
+            horizon resizes it once a day.
+
+    Returns:
+        The policy.
+    """
+    every = DAILY if horizon in (None, HOURLY) else horizon
+    start: dict[str, float] = {}  # pragma: no mutate, equivalent: the first call sets it
+    last: datetime | None = None  # when the pairs were last resized
+
+    def wrapped(now: datetime, drifted: dict[str, float]) -> dict[str, float]:
+        """``policy``'s targets, with each pair at its starting weight when it is due.
+
+        Args:
+            now: The time.
+            drifted: The weights drifted to now.
+
+        Returns:
+            The targets.
+        """
+        nonlocal start, last
+        targets = policy(now, drifted)
+        if not drifted:  # the start, or a time when no ticker was priced yet (#1414)
+            start, last = {t: w for t, w in targets.items() if t in carry}, now
+        elif due(last, every, now):
+            last = now
+            return targets | {t: start[t] for t in targets.keys() & start.keys()}
+        return targets
+
+    return wrapped

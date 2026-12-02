@@ -265,6 +265,24 @@ def test_the_series_benchmark_is_buy_and_hold():
     assert [b for _t, _r, b in e.series] == pytest.approx(list(held.returns))
 
 
+def test_the_benchmark_resizes_a_pair_at_the_portfolio_s_finest_horizon(monkeypatch):
+    from open_familyoffice import portfolios
+
+    reg, p, records = _world()
+    reg.strategies["a"] = replace(reg.strategies["a"], horizon="monthly")
+    reg.strategies["b"] = replace(reg.strategies["b"], horizon="weekly")
+    seen = []
+
+    def spy(m, tickers, model, capital, horizon):
+        seen.append(horizon)
+        raise RuntimeError("stop")
+
+    monkeypatch.setattr(portfolios, "benchmark_runs", spy)
+    with pytest.raises(RuntimeError, match="stop"):
+        evaluate_portfolio(reg, records, p, TARGETS, AT, Settings(FREE))
+    assert seen == ["weekly"]  # buy and hold resizes a currency pair when the portfolio acts
+
+
 def test_the_portfolios_run_reads_through_the_settings_feed():
     reg, p, records = _world()
 

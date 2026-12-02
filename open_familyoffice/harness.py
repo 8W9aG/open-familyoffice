@@ -299,8 +299,8 @@ def simulate(m: Market, policy: Policy, model: CostModel, capital: float,  # lon
                cash.gaps(m.cash, m.times[1:]))  # fmt: skip
 
 
-def benchmark_runs(m: Market, tickers: Sequence[str], model: CostModel,
-                   capital: float) -> list[Run]:  # fmt: skip
+def benchmark_runs(m: Market, tickers: Sequence[str], model: CostModel, capital: float,
+                   horizon: str | None = None) -> list[Run]:  # fmt: skip
     """The benchmarks' runs on the market's times: buy-and-hold, then 1/N for 2+ tickers.
 
     Args:
@@ -308,11 +308,15 @@ def benchmark_runs(m: Market, tickers: Sequence[str], model: CostModel,
         tickers: The strategy's universe.
         model: The venue's cost model.
         capital: The starting capital, in currency.
+        horizon: How often buy and hold sets a currency pair back to its starting share
+            (:func:`fxcarry.resized`, #1459), at most once a day. None is once a day. 1/N sets
+            its weights at each time.
 
     Returns:
         The runs.
     """
-    runs = [simulate(m, buy_and_hold(tickers, m), model, capital)]
+    held = fxcarry.resized(buy_and_hold(tickers, m), m.carry, horizon)
+    runs = [simulate(m, held, model, capital)]
     if len(tickers) > 1:
         runs.append(simulate(m, one_over_n(tickers, m), model, capital))
     return runs

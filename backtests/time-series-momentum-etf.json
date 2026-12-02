@@ -3,7 +3,7 @@
   "fingerprint": "41ed91b12be1c92b5a0e307cf05d9681dae6dd2878d365f4f8229c9d04fa84cf",
   "family": "time-series-momentum",
   "context": "074dbb8c52bfaf18762c420ffa36b9f52561685be085091a917d90c4e262368e",
-  "run": "2026-12-02T18:47:49.585362+00:00",
+  "run": "2026-12-02T20:18:30.303877+00:00",
   "start": "1994-02-02T05:00:00+00:00",
   "end": "2026-12-02T00:00:00+00:00",
   "periods": 9752,
@@ -17,7 +17,7 @@
     {
       "name": "deflated Sharpe ratio",
       "passed": false,
-      "reason": "DSR 0.928 against the level 0.95, over 8 trial(s)"
+      "reason": "DSR 0.924 against the level 0.95, over 8 trial(s)"
     },
     {
       "name": "StepM",
@@ -82,7 +82,7 @@
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): SPY, 8518 bars: gaps not counted, 0 runs of 5 or more equal closes, 1 suspect moves, first 2007-02-27T05:00:00+00:00, 0 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): SPY, 8549 bars: gaps not counted, 0 runs of 5 or more equal closes, 1 suspect moves, first 2007-02-27T05:00:00+00:00, 0 times revised"
     },
     {
       "name": "data quality",
@@ -92,7 +92,7 @@
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): GLD, 5542 bars: gaps not counted, 0 runs of 5 or more equal closes, 1 suspect moves, first 2013-04-15T04:00:00+00:00, 0 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): GLD, 5543 bars: gaps not counted, 0 runs of 5 or more equal closes, 1 suspect moves, first 2013-04-15T04:00:00+00:00, 0 times revised"
     },
     {
       "name": "data quality",
@@ -107,7 +107,7 @@
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): BTC-USD, 4459 bars: gaps not counted, 0 runs of 5 or more equal closes, 4 suspect moves, first 2015-08-18T00:00:00+00:00, 0 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): BTC-USD, 4460 bars: gaps not counted, 0 runs of 5 or more equal closes, 4 suspect moves, first 2015-08-18T00:00:00+00:00, 0 times revised"
     },
     {
       "name": "bad tick",
@@ -283,11 +283,6 @@
       "name": "bad tick",
       "passed": false,
       "reason": "a warning that doesn't change the verdict (#439): SPY bar 2026-11-05T05:00:00+00:00 moved -4.41% (6.6\u03c3, over 4\u03c3)"
-    },
-    {
-      "name": "bad tick",
-      "passed": false,
-      "reason": "a warning that doesn't change the verdict (#439): SPY bar 2026-11-23T05:00:00+00:00 moved +4.71% (4.3\u03c3, over 4\u03c3)"
     },
     {
       "name": "bad tick",
@@ -951,36 +946,36 @@
     }
   ],
   "strategy, net": {
-    "total": 4.9574150808912965,
-    "a year": 0.055870117720800305,
-    "volatility": 0.12658769821578067,
-    "sharpe": 0.2938641348388228,
-    "sortino": 0.41712789828447605,
+    "total": 4.960856187010163,
+    "a year": 0.05588869149527187,
+    "volatility": 0.12658825980437877,
+    "sharpe": 0.29400243645395313,
+    "sortino": 0.4173265467192,
     "max drawdown": -0.29574726514311134
   },
   "buy and hold": {
-    "total": 18.260147691598558,
+    "total": 18.260147691598554,
     "a year": 0.09429506081667394,
-    "volatility": 0.1671765354290949,
-    "sharpe": 0.47201890911248223,
-    "sortino": 0.6665362121169427,
+    "volatility": 0.16716853159870704,
+    "sharpe": 0.4720338941729979,
+    "sortino": 0.6665232493479886,
     "max drawdown": -0.4941054308129268
   },
   "1/N": {
-    "a year": 0.08926243921294064,
-    "sharpe": 0.6570488037946047,
+    "a year": 0.08922615307139226,
+    "sharpe": 0.6568247305275705,
     "max drawdown": -0.4672610727818517
   },
   "metrics": {
-    "costs": 0.745885959124663,
-    "turnover": 0.012579411975248807,
-    "mean gross exposure": 1.0007095665213732,
+    "costs": 0.7458930869271202,
+    "turnover": 0.012579327089775905,
+    "mean gross exposure": 1.0007159222154822,
     "time in market": 1.0,
-    "capital efficiency": 0.03715720111008419,
-    "dsr": 0.927820529223223,
-    "sharpe": 0.0285925630082116,
-    "sharpe, excess": 0.01704872674244674,
-    "beta, benchmark": 0.07384947852844063
+    "capital efficiency": 0.037174616164899865,
+    "dsr": 0.9235025881184014,
+    "sharpe": 0.028600532000779416,
+    "sharpe, excess": 0.017056750404285195,
+    "beta, benchmark": 0.07384160760678074
   },
   "out of sample": {
     "cite": "Moskowitz, Ooi and Pedersen (2012)",
@@ -995,9 +990,9 @@
     },
     "after": {
       "periods": 5688,
-      "sharpe": 0.3722164861728999,
-      "benchmark sharpe": 0.7848117754484921,
-      "mean excess": -0.00026676504922644163
+      "sharpe": 0.37262129765133545,
+      "benchmark sharpe": 0.7848934261805801,
+      "mean excess": -0.0002666557489451477
     },
     "too short": false
   },
@@ -10743,17 +10738,17 @@
     ["2026-11-18T05:00:00+00:00", 8.37e-05, -0.0026367],
     ["2026-11-19T05:00:00+00:00", -0.0016487, -0.0169948],
     ["2026-11-20T05:00:00+00:00", -0.0057407, -0.0314533],
-    ["2026-11-21T00:00:00+00:00", -0.0008304, 1.28e-05],
-    ["2026-11-22T00:00:00+00:00", -0.0006396, 1.62e-05],
-    ["2026-11-23T05:00:00+00:00", 0.0064933, 0.0405135],
+    ["2026-11-21T00:00:00+00:00", -0.0004447, 0.0013842],
+    ["2026-11-22T00:00:00+00:00", -0.0006393, 1.62e-05],
+    ["2026-11-23T05:00:00+00:00", 0.0061046, 0.0390885],
     ["2026-11-24T05:00:00+00:00", 0.0048295, -0.00419],
     ["2026-11-25T05:00:00+00:00", -0.0028648, -0.0024872],
-    ["2026-11-26T00:00:00+00:00", -0.000253, 1.25e-05],
-    ["2026-11-27T05:00:00+00:00", 0.0042053, 0.0140353],
-    ["2026-11-28T00:00:00+00:00", 0.0004924, 1.23e-05],
-    ["2026-11-29T00:00:00+00:00", -0.0003251, 1.54e-05],
-    ["2026-11-30T05:00:00+00:00", 0.0032637, 0.0054903],
-    ["2026-12-01T05:00:00+00:00", 0.0094667, 0.0072671],
-    ["2026-12-02T00:00:00+00:00", -0.0001619, 4.24e-05]
+    ["2026-11-26T00:00:00+00:00", -0.0002495, 2.45e-05],
+    ["2026-11-27T05:00:00+00:00", 0.0042018, 0.014023],
+    ["2026-11-28T00:00:00+00:00", 6.4e-06, -0.0016542],
+    ["2026-11-29T00:00:00+00:00", -0.0003253, 1.55e-05],
+    ["2026-11-30T05:00:00+00:00", 0.0037514, 0.0071687],
+    ["2026-12-01T05:00:00+00:00", 0.0098384, 0.0072671],
+    ["2026-12-02T00:00:00+00:00", 4.74e-05, 4.24e-05]
   ]
 }

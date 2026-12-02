@@ -15,10 +15,11 @@ from itertools import pairwise
 import pytest
 from click.testing import CliRunner
 
-from open_familyoffice import cli, dividend_tax, harness, tax, verdict
+from open_familyoffice import benchmarks, cli, dividend_tax, harness, tax, verdict
 from open_familyoffice.actions import known_at
 from open_familyoffice.costs import CHECKED, FX_VENUE, IBKR_FX_MINIMUM, VENUES, CostModel
 from open_familyoffice.dividend_tax import Dividend
+from open_familyoffice.fxcarry import resized
 from open_familyoffice.harness import (
     CAPITAL,
     Market,
@@ -913,6 +914,76 @@ def test_a_stock_fill_is_unchanged_with_no_pair_in_the_market():
     assert fees == {"EURUSD": 10.0, "SPY": 10.0}
 
 
+# Buy and hold keeps a pair's notional at the book's value (#1459)
+
+
+def _carry_market(days=4):
+    """USDJPY with a flat spot, a carry of 0.1% and bills of 0.05% each period, and a stock."""
+    times = [datetime(2024, 1, 30, tzinfo=UTC) + timedelta(days=d) for d in range(days)]
+    closes = {"USDJPY": dict.fromkeys(times, 150.0),
+              "SPY": {t: 50.0 * 1.01**i for i, t in enumerate(times)}}  # fmt: skip
+    ends, empty = times[1:], {t: {} for t in closes}
+    return Market(times, closes, empty, dict(empty), cash=dict.fromkeys(ends, 0.0005),
+                  carry={"USDJPY": dict.fromkeys(ends, 0.001)})  # fmt: skip
+
+
+def test_buy_and_hold_of_a_pair_keeps_its_full_weight_and_earns_carry_on_the_whole_book():
+    m = _carry_market()
+    (run,) = benchmark_runs(m, ["USDJPY"], FREE, CAPITAL)
+    # Each period the pair is all of the book, and the book earns the carry and the bills. Each
+    # fill, the first buy and each resize, pays the FX venue's minimum of USD 2 (#1189).
+    assert [h["USDJPY"] for h in run.held] == pytest.approx([1.0] * 3)
+    assert [t.costs for t in run.trades] == [IBKR_FX_MINIMUM] * 3
+    books = [CAPITAL * math.prod(1 + r for r in run.returns[:i]) for i in range(3)]
+    assert run.returns == pytest.approx([(1 - IBKR_FX_MINIMUM / b) * 1.0015 - 1 for b in books])
+
+
+def test_buy_and_hold_resizes_a_pair_once_each_period_of_the_horizon():
+    m = _carry_market()  # 30 and 31 January, then 1 and 2 February
+    run = simulate(m, resized(buy_and_hold(["USDJPY"]), m.carry, "monthly"), FREE, CAPITAL)
+    drifted = 1 / 1.0015  # the spot is flat, and the book grew by the carry and the bills
+    assert [h["USDJPY"] for h in run.held] == pytest.approx([1.0, drifted, 1.0])
+    assert len(run.trades) == 2  # the first buy, then a resize at the start of February
+    # The default benchmark and a named one resize at the strategy's horizon too.
+    assert benchmark_runs(m, ["USDJPY"], FREE, CAPITAL, "monthly") == [run]
+    named = benchmarks._single_run(None, {}, "USDJPY", m, AT, Settings(FREE), "monthly")
+    assert named == run
+    s = Strategy("s", "S", "D", "monthly", "prelive", ("USDJPY",), ())
+    assert benchmarks.named_runs(None, {}, s, m, AT, Settings(FREE)) == [run]
+
+
+@pytest.mark.parametrize("horizon", ["hourly", None])
+def test_buy_and_hold_resizes_a_pair_at_most_once_a_day(horizon):
+    hours = [datetime(2024, 1, 1, 20, tzinfo=UTC) + timedelta(hours=h) for h in range(6)]
+    m = replace(_carry_market(), times=hours, closes={"USDJPY": dict.fromkeys(hours, 150.0)},
+                cash=dict.fromkeys(hours[1:], 0.0005),
+                carry={"USDJPY": dict.fromkeys(hours[1:], 0.001)})  # fmt: skip
+    (run,) = benchmark_runs(m, ["USDJPY"], FREE, CAPITAL, horizon)
+    # A forward rolls once a day: the first buy at 20:00, then one resize at midnight.
+    assert [t.day for t in run.trades] == [date(2024, 1, 1), date(2024, 1, 2)]
+    drift = [1.0015**-k for k in range(4)]  # each hour the book grows by the carry and the bills
+    assert [h["USDJPY"] for h in run.held] == pytest.approx([*drift, 1.0], rel=1e-4)
+
+
+def test_the_competitor_reuses_the_benchmark_run_when_it_is_the_same_ticker(monkeypatch):
+    m = _carry_market()
+    reg = Registry({}, {"USDJPY": Ticker("USDJPY", "USDJPY", "fx", "X", True, "USD", ())}, {}, {})
+    s = Strategy("s", "S", "D", "monthly", "prelive", ("USDJPY",), (), benchmark="USDJPY")
+    monkeypatch.setitem(benchmarks.COMPETITORS, "fx", "USDJPY")
+    monkeypatch.setattr(benchmarks, "_single_run", lambda *_a: pytest.fail("not reused"))
+    (held,) = benchmark_runs(m, ["USDJPY"], FREE, CAPITAL)
+    metrics, _ = benchmarks.competitor_report(reg, {}, s, held, held, m, AT, Settings(FREE))
+    assert metrics["excess over competitor"].value == 0.0
+
+
+def test_buy_and_hold_lets_a_stock_drift_beside_a_pair():
+    m = _carry_market()
+    run = benchmark_runs(m, ["USDJPY", "SPY"], FREE, CAPITAL)[0]
+    # SPY takes half the capital and earns 1%; the other half earns the bills; the pair carries.
+    gross = 0.5 * 0.01 + 0.5 * 0.0005 + 0.5 * 0.001
+    assert run.held[1] == pytest.approx({"USDJPY": 0.5, "SPY": 0.5 * 1.01 / (1 + gross)})
+
+
 # Tickers that list late or stop (#854)
 
 
@@ -976,6 +1047,7 @@ def test_the_benchmarks_share_among_the_tickers_listed_then():
     assert listed(["EARLY", "LATE"], m, late) == ["EARLY", "LATE"]
     runs = benchmark_runs(m, ["EARLY", "LATE"], FREE, CAPITAL)
     assert runs[1].held[0] == {"EARLY": 1.0} and runs[1].held[2] == {"EARLY": 0.5, "LATE": 0.5}
+    assert runs[0].held[0] == {"EARLY": 1.0}  # buy and hold shares the start among the listed
 
 
 def test_a_strategy_holding_an_unadjusted_future_is_warned_of_its_rolls():
@@ -1011,6 +1083,19 @@ def test_a_ticker_s_quoted_spread_reaches_the_evaluation_s_costs():
     quoted = replace(reg.tickers["AAA"], spread=Spread(50.0, date(2000, 1, 1), "x", "2026-01-01"))
     reg = replace(reg, tickers={"AAA": quoted})
     wide = evaluate(reg, records, s, _hold, AT, Settings(FREE))
+    assert wide.metrics["costs"].value > plain.metrics["costs"].value
+
+
+def test_a_ticker_s_quoted_spread_reaches_a_portfolio_s_costs():
+    from open_familyoffice.portfolios import evaluate_portfolio
+    from open_familyoffice.quotes import Spread
+    from tests.test_portfolios import TARGETS, _world
+
+    reg, p, records = _world()
+    plain = evaluate_portfolio(reg, records, p, TARGETS, AT, Settings(FREE))
+    quoted = replace(reg.tickers["AAA"], spread=Spread(50.0, date(2000, 1, 1), "x", "2026-01-01"))
+    reg = replace(reg, tickers={**reg.tickers, "AAA": quoted})
+    wide = evaluate_portfolio(reg, records, p, TARGETS, AT, Settings(FREE))
     assert wide.metrics["costs"].value > plain.metrics["costs"].value
 
 
