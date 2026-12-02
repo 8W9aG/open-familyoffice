@@ -211,13 +211,13 @@ def test_agent_loop_runs_claude_through_the_provider():
         [str(LOOP), "next-issue", "--here", "--provider", "deepseek", "--dry-run"],
         cwd=ROOT, capture_output=True, text=True, check=True,
     )  # fmt: skip
-    wrapped = f"python3 {SCRIPT} exec deepseek -- claude -p /next-issue"
+    wrapped = f"python3 {SCRIPT} exec deepseek -- claude -p Run\\ the\\ next-issue\\ skill."
     assert dry.stdout.startswith(wrapped)
     plain = subprocess.run(
         [str(LOOP), "next-issue", "--here", "--provider", "anthropic", "--dry-run"],
         cwd=ROOT, capture_output=True, text=True, check=True,
     )  # fmt: skip
-    assert plain.stdout.startswith("claude -p /next-issue")
+    assert plain.stdout.startswith("claude -p Run\\ the\\ next-issue\\ skill.")
     bad = subprocess.run(
         [str(LOOP), "next-issue", "--here", "--provider", "nope", "--dry-run"],
         cwd=ROOT, capture_output=True, text=True, check=False,
