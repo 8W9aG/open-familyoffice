@@ -34,3 +34,23 @@ The breakeven rate measures what bond markets expect for inflation, and moves wi
 Expected: a drawdown in 2011 to 2016 much smaller than the parent's -42.7%, and a net Sharpe ratio above the parent's 0.35 and 1/N's 0.38.
 
 Refuted if the net Sharpe ratio is at or below 1/N's, or the deflated Sharpe ratio, over the family's 2 trials, is below the harness's level.
+
+## The result
+
+Rejected. Run on Yahoo's daily prices to 2026-12-01, with the breakeven rate from FRED's vintages, idle cash at the three-month bill rate and UK tax. The parent was rerun beside it, so both are judged over the family's 2 trials.
+
+| Metric | This revision, net | `commodities-breakeven-trend`, net | 1/N of the five |
+| --- | --- | --- | --- |
+| A year | +2.1% | +3.5% | +4.8% |
+| Volatility | 8.8% | 12.4% | — |
+| Sharpe ratio | +0.28 | +0.34 | +0.35 |
+| Max drawdown | -28.0% | -42.7% | -59.0% |
+| Deflated Sharpe ratio, 2 trials | 0.873 | 0.929 | — |
+
+- StepM doesn't reject a zero alpha, and the mean excess over 1/N is below 0 for both.
+- **The trend test did what the thesis said in the slide.** From 2011-04-29 to 2016-01-15, the parent's worst span, this revision lost 20.1% against the parent's 42.6%. Its yearly losses in 2013 to 2015 were 1%, 4% and 2%, against the parent's 12%, 2% and 12%.
+- **It gave up more in the rebounds than it saved.** In 2009 it made 5%, against the parent's 34%: a likely reason, not measured here, is that the funds' 12-month returns stayed negative for months after the 2008 fall, so it held bills through much of the recovery. It is in the market 47.5% of the time, against 53.7%.
+- Its worst drawdown, -28.0%, is now from 2026-05-12 to 2026-11-24: a recent fall that the 12-month trend was too slow to leave.
+- Adding the parent to a family of 2 trials lowers the parent's deflated Sharpe ratio from 0.947 to 0.929.
+
+Refuted. Its Sharpe ratio, 0.28, is below the parent's and 1/N's. A second exit made the drawdown smaller, as expected, but a 12-month trend reenters late, and the late reentry cost more than the exits saved.
