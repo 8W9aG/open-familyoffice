@@ -28,3 +28,31 @@ This uses the nominal change, not AMP's real one. Each ticker's score reads only
 Expected: a small positive return after costs, with a Sharpe ratio below the paper's 0.44, since two pairs are far fewer than ten.
 
 Refuted if the mean return after costs is at or below zero, or the deflated Sharpe ratio is below the harness's level.
+
+## The result
+
+The test: `scripts/backtest.py fx-five-year-value`, on Yahoo's daily FX from 1996-11-01 to 2026-12-02 (7,803 periods), with idle cash at the three-month bill rate, each pair's carry from FRED (#1081, #1130), and UK tax. The score needs five years of prices, so the book trades from about 2001.
+
+**Verdict label: rejected.** The deflated Sharpe ratio is 0.740 against the level 0.95.
+
+| Metric | Strategy, net | Buy and hold of the two, with carry |
+| --- | --- | --- |
+| Total | +21.7% | +208.0% |
+| A year | +0.7% | +3.8% |
+| Volatility | 9.1% | 7.5% |
+| Sharpe ratio | +0.12 | +0.54 |
+| Max drawdown | −39.6% | −23.5% |
+
+Mean gross exposure was 83.5%. Costs came to 14.2% of capital, 31% of the Sharpe ratio before costs, within the limit of a third. USDJPY had no carry in 181 of its 6,533 held periods, before the yen rate's data starts in 2002.
+
+**The thesis did not hold.** The mean return after costs is positive, +0.7% a year, but below the bill rate, and the deflated Sharpe ratio is under the level, a stated refutation. Holding both pairs long, and earning their carry, did much better. Which pair and side lost most wasn't measured.
+
+## What it did without
+
+- **The real exchange rate.** It uses the nominal five-year change. A rule can't read its own pair's two CPIs (#1188).
+- **A cross-section.** Two pairs, against the paper's ten currencies.
+- **Yen carry before 2002.** The yen rate's data start in April 2002.
+
+## Literature issues opened
+
+None. Its source is reviewed already (`docs/literature/value-momentum-everywhere.md`).
