@@ -202,6 +202,61 @@ def test_the_command_and_the_modal_task(tmp_path, monkeypatch):
     assert calls == [("run", (Path("/data"),)), ("commit",)]
 
 
+# The back-fill (#966)
+
+
+def test_the_batches_between_two_times_start_on_a_batch():
+    start = datetime(2024, 1, 1, tzinfo=UTC)
+    assert g.stamps(start, start + 2 * g.STEP) == [start, start + g.STEP]
+    assert g.stamps(start + timedelta(minutes=1), start + 2 * g.STEP) == [start + g.STEP]
+    assert g.stamps(start, start + g.STEP + timedelta(minutes=1)) == [start, start + g.STEP]
+    assert g.stamps(start, start) == g.stamps(start, start - g.STEP) == []
+
+
+def _stamp(at):
+    return at.strftime("%Y%m%d%H%M%S")
+
+
+def test_the_back_fill_reads_each_batch_once_and_resumes_after_a_stop(tmp_path, monkeypatch):
+    monkeypatch.setattr(g, "CHUNK", 2)
+    store, start = Store(tmp_path), AT - 5 * g.STEP
+    times = g.stamps(start, AT)
+    stop = FakeGdelt(AT, missing=(_stamp(times[1]),), broken=(_stamp(times[2]),))
+    with pytest.raises(urllib.error.HTTPError):  # a 500 in the second chunk stops the run
+        g.backfill(store, REGISTRY, stop, start, AT, AT, workers=1)
+    every = Source(g.DATASET, g.ALL)
+    assert [b.time for b in store.bars(every, HOURLY)] == [times[0].isoformat()]  # chunk one
+    again = FakeGdelt(AT, missing=(_stamp(times[1]),))
+    found = g.backfill(store, REGISTRY, again, start, AT, AT + g.STEP)
+    assert found == {"batches": 3, "missing": 1, "bars": 3}
+    assert sorted(again.asked) == sorted(g.BATCH.format(stamp=_stamp(t)) for t in times[1:])
+    kept = [t.isoformat() for t in (times[0], *times[2:])]
+    assert [b.time for b in store.bars(every, HOURLY)] == kept
+    nvda = store.bars(Source(g.DATASET, "NVDA"), HOURLY)
+    assert [b.time for b in nvda] == kept
+    assert [b.values[KNOWN] for b in nvda] == [datetime.fromisoformat(t).timestamp() for t in kept]
+    last = FakeGdelt(AT, missing=(_stamp(times[1]),))
+    assert g.backfill(store, REGISTRY, last, start, AT, AT) == {"batches": 0, "missing": 1,
+                                                                 "bars": 0}  # fmt: skip
+    assert last.asked == [g.BATCH.format(stamp=_stamp(times[1]))]  # only the missing one again
+
+
+def test_the_back_fill_command(tmp_path, monkeypatch):
+    from open_familyoffice import cli, units
+
+    monkeypatch.setattr(g, "fetch", FakeGdelt(AT))
+    monkeypatch.setattr(units, "load", lambda: REGISTRY)
+    args = ["gdelt-backfill", "--store", str(tmp_path), "--start", "2026-12-01T21:30",
+            "--end", "2026-12-01T22:00", "--workers", "3"]  # fmt: skip
+    result = CliRunner().invoke(cli.main, args)
+    assert result.exit_code == 0, result.output
+    assert result.output.splitlines() == ["bars: 2", "batches: 2", "missing: 0"]
+    every = Store(tmp_path).bars(Source(g.DATASET, g.ALL), HOURLY)
+    assert [b.time for b in every] == [(AT - 2 * g.STEP).isoformat(), (AT - g.STEP).isoformat()]
+    bad = CliRunner().invoke(cli.main, [*args[:-1], "5"])
+    assert bad.exit_code != 0  # at most four downloads at once
+
+
 def test_a_ticker_file_s_aliases_load():
     from open_familyoffice import units
 
