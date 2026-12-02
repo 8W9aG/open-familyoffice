@@ -26,10 +26,14 @@ No real money moves. The ledgers are what the evaluation reads.
 from __future__ import annotations
 
 import json
+import sys
+import time
 from collections.abc import Callable, Iterable, Mapping
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from pathlib import Path
+
+from labinacan.progress import Stages, quiet
 
 from open_familyoffice import feed, fetchers, holdings, insiders, vintages, wikipedia
 from open_familyoffice import strategies as code
@@ -109,6 +113,9 @@ def pull(
 ) -> dict[str, str]:
     """Pull each due series, record what is new or revised, and log each pull.
 
+    It says on stderr when each due series starts, as ``[i/N] pulling <series>``, and how
+    it ended, with the seconds it took (#1120). So a slow pull is never silent.
+
     Args:
         store: The store.
         fetchers: The fetcher of each dataset (:data:`fetchers.FETCHERS`).
@@ -123,37 +130,72 @@ def pull(
     insiders.clear()
     holdings.clear()
     statuses = {}
-    for (source, bars), horizon in needed.items():
+    wanted = {(s, b) for (s, b), h in needed.items() if due(store.last_pull(s, b), h, now)}
+    stages = Stages(len(wanted))
+    for (source, bars), _horizon in needed.items():
         key = series_key(source, bars)
-        if not due(store.last_pull(source, bars), horizon, now):
+        if (source, bars) not in wanted:
             statuses[key] = "not due"
             continue
-        fetch = fetchers.get(source.dataset)
-        if fetch is None:
-            statuses[key] = f"no fetcher for {source.dataset}"
-            store.log_pull(source, now, statuses[key], horizon=bars)
-            continue
-        known = store.bars(source, bars)
-        try:
-            fetched = fetch(source.symbol, bars, known[-1].time if known else None)
-            if not fetched and not known:
-                # Leave last_pull unset so the next tick or cached rerun retries (#1096).
-                statuses[key] = "no bars"
-                store.log_pull(source, now, "no bars", horizon=bars)
-                continue
-            new, revised = store.record(source, fetched, now, bars)
-        except FetchSkipped as skipped:
-            statuses[key] = redact(str(skipped))
-            store.log_pull(source, now, statuses[key], horizon=bars)
-            continue
-        except Exception as error:  # noqa: BLE001 (one failed pull mustn't stop the tick)
-            statuses[key] = redact(f"error: {type(error).__name__}: {error}")[:300]
-            store.log_pull(source, now, statuses[key], horizon=bars)
-            continue
-        statuses[key] = "ok"
-        store.log_pull(source, now, "ok", new, revised, bars)
-        store.pulled(source, now, bars)
+        stages.next(f"pulling {key}")
+        started = _clock()
+        statuses[key] = _pull_one(store, fetchers, source, bars, now)
+        _say(f"{key}: {statuses[key]} in {_clock() - started:.0f}s")
     return statuses
+
+
+_clock = time.monotonic  # the seconds a pull's line reports; a test replaces it
+
+
+def _say(text: str) -> None:
+    """Print one progress line on stderr, unless the project's quiet option is set.
+
+    Args:
+        text: The line.
+    """
+    if not quiet():
+        # Flushing changes when the line shows, not what it says, so no test can tell.
+        print(text, file=sys.stderr, flush=True)  # pragma: no mutate, equivalent
+
+
+def _pull_one(store: Store, fetchers: Mapping[str, Fetcher], source: Source, bars: str,
+              now: datetime) -> str:  # fmt: skip
+    """Pull one due series, record what is new or revised, and log the pull.
+
+    Args:
+        store: The store.
+        fetchers: The fetcher of each dataset.
+        source: The series.
+        bars: Its bars' horizon.
+        now: The tick's time.
+
+    Returns:
+        "ok", or why it failed.
+    """
+    fetch = fetchers.get(source.dataset)
+    if fetch is None:
+        status = f"no fetcher for {source.dataset}"
+        store.log_pull(source, now, status, horizon=bars)
+        return status
+    known = store.bars(source, bars)
+    try:
+        fetched = fetch(source.symbol, bars, known[-1].time if known else None)
+        if not fetched and not known:
+            # Leave last_pull unset so the next tick or cached rerun retries (#1096).
+            store.log_pull(source, now, "no bars", horizon=bars)
+            return "no bars"
+        new, revised = store.record(source, fetched, now, bars)
+    except FetchSkipped as skipped:
+        status = redact(str(skipped))
+        store.log_pull(source, now, status, horizon=bars)
+        return status
+    except Exception as error:  # noqa: BLE001 (one failed pull mustn't stop the tick)
+        status = redact(f"error: {type(error).__name__}: {error}")[:300]
+        store.log_pull(source, now, status, horizon=bars)
+        return status
+    store.log_pull(source, now, "ok", new, revised, bars)
+    store.pulled(source, now, bars)
+    return "ok"
 
 
 def price(bars: list[Bar]) -> float | None:
