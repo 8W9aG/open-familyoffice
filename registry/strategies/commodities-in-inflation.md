@@ -30,3 +30,30 @@ The 3% threshold is this thesis's choice, about the Fed's 2% target plus a point
 Expected: on FRED's current values, checked before the test on the signal only, CPI's 12-month change was above 3% from 2007-10 to 2008-10, 2011-04 to 2012-01, 2021-04 to 2024-05, and in short spells in 2025 and 2026. The rule reads CPI as known then, a month or so later, so it holds commodities in roughly those spells and bills in the rest. A net Sharpe ratio above 1/N's, and a drawdown much smaller.
 
 Refuted if the net Sharpe ratio is at or below 1/N's, or the deflated Sharpe ratio is below the harness's level. With few regime switches in 19 years, the test has little power.
+
+## The result
+
+The test: `scripts/backtest.py commodities-in-inflation`, on Yahoo's daily prices from 2004-11-19 to 2026-12-01 (5,542 periods), with CPI from FRED's vintages, idle cash at the three-month bill rate and UK tax.
+
+**Verdict label: rejected.** The deflated Sharpe ratio is 0.909 against the level 0.95. StepM doesn't reject a zero alpha, and the mean excess over the benchmark after costs and tax is −0.000302 a period.
+
+| Metric | Strategy, net | 1/N of the five, from each listing |
+| --- | --- | --- |
+| A year | +2.8% | +5.3% |
+| Volatility | 12.4% | |
+| Sharpe ratio | +0.29 | +0.38 |
+| Max drawdown | −47.4% | −58.7% |
+
+The book held commodities 32.5% of the time. Costs came to 5.8% of capital.
+
+**The thesis did not hold.** It named a net Sharpe ratio at or below 1/N's as a refutation, and 0.29 is below 0.38. The drawdown was smaller than 1/N's, but not by much: −47.4%, all of it from 2008-07-02 to 2008-12-05. Inflation as known then was still above 3% until late 2008, so the rule held commodities through their collapse in the second half of 2008. Inflation lags the commodity cycle: it is high at the cycle's peak, when commodities are about to fall. So timing commodities on it buys them late, as the paper's monthly correlation of 0.01 warned.
+
+## What it did without
+
+- **A faster inflation signal.** CPI is published a month or so late, and its 12-month change moves slowly. Market inflation expectations, such as FRED's `T10YIE`, would move sooner.
+- **Futures.** The DB funds and GLD and SLV carry their own fees and roll costs.
+- **Power.** A handful of regime switches in 19 years.
+
+## Literature issues opened
+
+None. Its source is reviewed already.
