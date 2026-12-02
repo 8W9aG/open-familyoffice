@@ -47,3 +47,47 @@ Moskowitz, Ooi and Pedersen (2012) and Hurst, Ooi and Pedersen (2017) attribute 
 Expected: compared with `time-series-momentum-futures-long` (Sharpe +0.52, costs 83.4% of capital / 46% of gross Sharpe, DSR 0.899), slowing `vol_window` to 252, dropping `ZC`, and raising the cap to 33.3% should lower cumulative costs as a share of capital and gross Sharpe, lift net annualised return and Sharpe ratio above +0.55–0.65, pass UK `tax`, `regulated venues`, and `excess after costs and tax` over `DTB3`, and test whether a pure Yahoo-futures TSMOM rule can clear DSR ≥ 0.95 across all 8 family trials despite unadjusted roll gaps (#464) and range-estimated futures spreads.
 
 Refuted as a tradable strategy if mean excess return over `cash` (`DTB3`) after costs and UK tax is at or below zero, if `DSR` across all 8 family trials fails 0.95, or if costs still fail Carver's one-third trading speed limit. Refuted as an improvement over `time-series-momentum-futures-long` if net Sharpe ratio or cost share fails to improve over trial 7 (+0.52 Sharpe, 83.4% costs).
+
+## The result
+
+The test: `scripts/backtest.py time-series-momentum-futures-slow`, on Yahoo Finance continuous front-month daily bars for `ES`, `NQ`, `ZN`, `ZB`, `6E`, `GC`, and `HG` from 2000-08-31 to 2026-12-01 (6,634 periods, 26.3 years, 304 monthly rebalances after the 252-weekday warm-up). Idle cash earns FRED's three-month Treasury bill rate (`DTB3`), fills pay IBKR US-futures commissions plus half the Abdi–Ranaldo range-estimated spread (charged twice on scheduled contract rolls), UK tax applies, and the benchmark is `cash` (`DTB3`). All seven sibling backtests in `family: time-series-momentum` were refreshed so all eight trials count the whole family (#1217).
+
+**Verdict label: rejected.** Slowing `vol_window` from 63 to 252 weekdays, dropping `ZC`, and raising the cap from 25% to 33.3% improved total return (+155.0% to **+174.6%**), annualised return (+3.6% to **+3.9%/yr**), net Sharpe (+0.52 to **+0.53**), and DSR (0.899 to **0.909** over 8 family trials), while passing **excess after costs and tax** (**+0.000061 a period** over `DTB3`), UK tax, and regulated venues. However, **DSR (0.909 vs 0.95 over 8 trials)**, **StepM**, and **trading speed (costs 82.1% of capital / 43% of gross Sharpe)** still failed.
+
+| Metric | `time-series-momentum-futures-slow` (trial 8, net) | Gross (no costs/tax) | `time-series-momentum-futures-long` (trial 7, net) | Cash benchmark (`DTB3`) | 1/N buy and hold (7 contracts) |
+| --- | --- | --- | --- | --- | --- |
+| Total | +174.6% | +309.5% | +155.0% | +64.1% | +402.1% |
+| A year | +3.9% | +5.5% | +3.6% | +1.9% | +6.4% |
+| Volatility | 7.9% | 7.9% | 7.4% | 0.2% | 11.6% |
+| Sharpe ratio | +0.53 | +0.72 | +0.52 | +12.13 | +0.59 |
+| Max drawdown | −18.8% | −17.3% | −15.4% | −0.0% | −32.3% |
+| Costs (% of capital / % of gross Sharpe) | 82.1% / 43% (fail) | — | 83.4% / 46% (fail) | — | — |
+
+- **Checks passed:** look-ahead oracle, **excess after costs and tax** (+0.000061/period vs `DTB3`), position (86.07% mean gross exposure, 93.58% time in market), risk-free rate (`DTB3`), **UK tax**, and regulated venues (CME/CBOT/COMEX).
+- **Checks failed:** deflated Sharpe ratio (0.909 vs 0.95 over 8 family trials), StepM, trading speed (43% of gross Sharpe, over Carver's one-third limit), futures roll (#464), tail exponent (2.67 ± 0.15), survivorship (#231), data quality (168 bad ticks >4σ).
+
+### Cost, subperiod, and contract decomposition
+
+- **Contract roll charges—not monthly weight churn—drove the 82.1% cost drag.** Slowing `vol_window` to 252 weekdays kept monthly one-way rebalance turnover low at just 25.5%/month (2.95×/year), yet cumulative costs barely budged from 83.4% to 82.1% of capital (46% to 43% of gross Sharpe). Because the harness charges double spreads on every quarterly/bi-monthly futures roll across Yahoo's wide range-estimated daily spreads, roll friction dominates any monthly futures rule until quoted CME spreads are available—in stark contrast to ETF sibling `time-series-momentum-long-capped`, which used the identical `vol_window: 252` and `cap: 0.3333` parameters and paid only 14.9% of capital.
+- **Before costs, the signal beat 1/N on risk-adjusted return.** Gross return reached +309.5% (+5.52%/yr, Sharpe **+0.72**, excess Sharpe over `DTB3` **+0.49**, max DD −17.3%) versus +0.59 Sharpe and −32.3% max DD for 1/N buy-and-hold of the seven contracts.
+- **Net subperiods vs cash (`DTB3`):** Net excess return was positive in every era, though strongest in 2000–2008:
+  - **2000–2008 (8.3 yrs):** +70.1% (+6.58%/yr, Sharpe +0.89, excess Sharpe +0.52, max DD −13.8%) vs cash +26.4% (+2.85%/yr).
+  - **2009–2019 (11.0 yrs):** +24.9% (+2.05%/yr, Sharpe +0.32, excess Sharpe +0.24, max DD −18.8%) vs cash +6.1% (+0.54%/yr).
+  - **2020–2026 (6.9 yrs):** +29.2% (+3.78%/yr, Sharpe +0.44, excess Sharpe +0.13, max DD −15.1%) vs cash +22.4% (+2.97%/yr).
+- **Per-contract gross attribution:** Equities and metals generated 100% of gross excess return over bills, while low-volatility Treasury and FX futures absorbed 41.6% of average portfolio weight under inverse-volatility sizing with near-zero or negative excess on Yahoo's unadjusted front-month prices:
+
+| Contract | Active months (/304) | Avg portfolio weight | Gross raw PnL | Gross excess over `DTB3` |
+| --- | --- | --- | --- | --- |
+| `GC` (Gold) | 228 (75.0%) | 11.8% | +44.3% | +37.8% |
+| `NQ` (Nasdaq-100) | 246 (80.9%) | 12.0% | +34.4% | +29.1% |
+| `ES` (S&P 500) | 235 (77.3%) | 14.3% | +28.8% | +21.6% |
+| `HG` (Copper) | 178 (58.6%) | 6.1% | +24.6% | +21.5% |
+| `ZB` (30Y Bond) | 164 (53.9%) | 11.3% | +3.9% | +0.3% |
+| `ZN` (10Y Note) | 158 (52.0%) | 16.0% | +0.9% | −4.6% |
+| `6E` (Euro FX) | 167 (54.9%) | 14.3% | +2.8% | −4.6% |
+
+### What it did without, and what follows
+
+- **Back-adjusted CME futures with quoted spreads (`wanted: databento-cme-globex`):** Both pure-futures trials in this family failed `trading speed` (46% and 43% of gross Sharpe) and `DSR` solely because Yahoo's continuous futures omit contract-level roll adjustments (#464) and force range-estimated spreads (~20–40 bps) on every roll instead of real CME top-of-book spreads (~0.5–2 bps). Recorded `databento-cme-globex` under `wanted` in `registry/strategies/time-series-momentum-futures-slow.yaml` (#1039).
+- **Literature issues opened:** None needed; Moskowitz, Ooi & Pedersen (2012), Hurst, Ooi & Pedersen (2017), Huang, Li, Wang & Zhou (2020), and Carver (2023) are already reviewed in full in `docs/literature/`.
+- **Conclusion for this family:** Further parameter tweaks on Yahoo's unadjusted futures cannot solve a structural roll-spread cost wall (82% of capital). Within the current datasets, the ETF branch (`time-series-momentum-long-nofut`, `paper trade`; `time-series-momentum-long-capped`, `candidate`) captures the same multi-asset trend mechanism at one-fifth the cost. Revisit pure-futures TSMOM only once back-adjusted contract data with quoted spreads (#464, #898) land.
