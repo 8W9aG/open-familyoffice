@@ -12,7 +12,7 @@ Each signal is out of the market at different times. The 180-day trend exits onl
 
 ## The sources
 
-- DeMiguel, Garlappi and Uppal (2009), reviewed in `docs/literature/fallacy-of-1-over-n.md`: equal weights are hard to beat out of sample, because weights estimated from data carry error.
+- DeMiguel, Garlappi and Uppal (2009), reviewed in `docs/literature/optimal-versus-naive-diversification.md`: equal weights are hard to beat out of sample, because weights estimated from data carry error. Kritzman, Page and Turkington's reply (`docs/literature/fallacy-of-1-over-n.md`) argues for optimised weights with long windows. (This line first cited the reply as DeMiguel's review. It was corrected before the test.)
 - The three members' own runs: `bitcoin-momentum-180d` (net Sharpe 1.02), `crypto-m2-liquidity` (0.86) and `crypto-trend-ma` (0.60), all candidates.
 
 ## The exact rule
