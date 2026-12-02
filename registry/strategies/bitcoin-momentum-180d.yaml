@@ -1,0 +1,19 @@
+name: Bitcoin 180-day time-series momentum, rebalanced weekly
+description: "A revision of crypto-momentum-180d (draw-1202082149) that holds BTC-USD alone, so the book never rebalances between two coins: each ISO week it holds BTC-USD while its return over the last 180 daily bars is above zero, and three-month Treasury bills otherwise. The claim is that crypto-momentum-180d's costs came from restoring equal shares each week, not from the trend flipping. BTC-USD is a survivor. The benchmark is BTC-USD bought and held. It is prelive: it trades nothing until promoted."
+horizon: weekly
+status: prelive
+family: crypto-momentum
+tickers: [BTC-USD]
+parameters:
+  lookback: 180
+  zero: 0
+rule:
+  score:
+    price: {}
+  when:
+    gt:
+      a: {return: {of: {price: {}}, window: lookback}}
+      b: {value: {name: zero}}
+  sizing:
+    weights: equal
+    side: long
