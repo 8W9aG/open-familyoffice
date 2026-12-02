@@ -155,3 +155,8 @@ _.with_series  # unused function (open_familyoffice/futures.py)
 _.differs  # unused property (open_familyoffice/tearsheet_view.py): templates/_tearsheet.html reads it (#960)
 _.a_year  # unused variable (open_familyoffice/strategy_index.py): templates/_strategies.html reads it (#1056)
 _.__getattr__  # unused function (open_familyoffice/cli.py): PEP 562 command lookup (#1088)
+# Judging a return forecast against the prevailing mean, tested now, reported by #1310 (#551).
+_.prevailing_mean  # unused function (open_familyoffice/premium_forecasts.py)
+_.oos_r2  # unused function (open_familyoffice/premium_forecasts.py)
+_.cumulative_gain  # unused function (open_familyoffice/premium_forecasts.py)
+_.clark_west  # unused function (open_familyoffice/premium_forecasts.py)
