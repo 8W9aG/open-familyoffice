@@ -45,6 +45,17 @@ KEPT = (
     "sharpe",
     "sharpe, excess",
     "excess over competitor",
+    "bets",
+    "roi",
+    "log score",
+    "closing log score",
+    "brier score",
+    "closing brier score",
+    "clv",
+    "clv beat rate",
+    "random null roi",
+    "mean margin",
+    "favourite roi",
 )
 
 

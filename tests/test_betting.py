@@ -1,0 +1,450 @@
+"""Tests for the sports-betting evaluator, checks, and Dixon–Coles strategy (#742)."""
+
+from __future__ import annotations
+
+from datetime import UTC, date, datetime, timedelta
+from pathlib import Path
+
+import pytest
+
+from open_familyoffice import (
+    autoeval,
+    betting,
+    betting_checks,
+    football,
+    tick,
+)
+from open_familyoffice.cash import RISK_FREE
+from open_familyoffice.evaluation import Estimate
+from open_familyoffice.store import Bar, Store
+from open_familyoffice.strategies import dixon_coles_football as dcf
+from open_familyoffice.units import Dataset, Registry, Source, Strategy, Ticker
+
+NOW = datetime(2026, 1, 10, tzinfo=UTC)
+
+
+def _match(
+    day: date,
+    home: str,
+    away: str,
+    hg: int | None,
+    ag: int | None,
+    pre: tuple[float, float, float] | None = (2.10, 3.40, 3.60),
+    closing: tuple[float, float, float] | None = (2.00, 3.50, 3.80),
+    book: str = "Avg",
+    close_book: str = "PS",
+    division: str = "E0",
+) -> betting.Match:
+    odds: dict[str, float] = {}
+    if pre is not None:
+        for o, p in zip(betting.OUTCOMES, pre, strict=True):
+            odds[f"{book}.pre.{o}"] = p
+    if closing is not None:
+        for o, p in zip(betting.OUTCOMES, closing, strict=True):
+            odds[f"{close_book}.closing.{o}"] = p
+    return betting.Match(division, "2425", day, home, away, hg, ag, odds)
+
+
+def _strategy(
+    sid: str = "dixon-coles-football",
+    params: dict | None = None,
+    tickers: tuple[str, ...] = ("E0",),
+) -> Strategy:
+    return Strategy(
+        sid,
+        "Test Betting",
+        "Test betting strategy.",
+        "daily",
+        "prelive",
+        tickers,
+        (),
+        params or {},
+        benchmark="cash",
+    )
+
+
+def _registry(strategy: Strategy) -> Registry:
+    ds = Dataset(
+        "football-data",
+        "football-data",
+        "Football match table",
+        "football-data.co.uk",
+        "https://www.football-data.co.uk/data.php",
+        "free",
+        ("daily",),
+        "free",
+        "derived",
+    )
+    tickers = {
+        t: Ticker(
+            t,
+            t,
+            "sports betting",
+            "football-data.co.uk",
+            True,
+            "GBP",
+            (Source("football-data", t),),
+        )
+        for t in strategy.tickers
+    }
+    return Registry({"football-data": ds}, tickers, {strategy.id: strategy}, {})
+
+
+def _bills(days: list[date], rate: float = 4.0) -> list[dict]:
+    return [
+        {
+            "time": datetime(d.year, d.month, d.day, tzinfo=UTC).isoformat(),
+            "seen_at": datetime(d.year, d.month, d.day, tzinfo=UTC).isoformat(),
+            "values": {"value": rate},
+        }
+        for d in days
+    ]
+
+
+def test_match_helpers_outcomes_three_way_and_blind():
+    m = _match(date(2025, 1, 5), "A", "B", 2, 1)
+    assert m.key == ("2025-01-05", "A", "B")
+    assert m.outcome == 0
+    assert _match(date(2025, 1, 5), "A", "B", 1, 1).outcome == 1
+    assert _match(date(2025, 1, 5), "A", "B", 0, 2).outcome == 2
+    assert _match(date(2025, 1, 5), "A", "B", None, 1).outcome is None
+    assert m.three_way("Avg", football.PRE) == (2.10, 3.40, 3.60)
+    assert m.three_way("Missing", football.PRE) is None
+    bad = betting.Match(
+        "E0",
+        "2425",
+        date(2025, 1, 5),
+        "A",
+        "B",
+        1,
+        0,
+        {"Avg.pre.H": 1.0, "Avg.pre.D": 3.0, "Avg.pre.A": 3.0},
+    )
+    assert bad.three_way("Avg", football.PRE) is None
+    blind = m.blind()
+    assert blind.home_goals is None and blind.away_goals is None
+    assert all(".pre." in k for k in blind.odds) and not any(".closing." in k for k in blind.odds)
+
+
+def test_replay_and_evaluate_produce_verdict_scores_clv_and_benchmarks():
+    start = date(2025, 1, 1)
+    # Include two matches on day 0 (same calendar date) and one without closing odds.
+    matches = [
+        _match(start, "A", "B", 2, 1),
+        _match(start, "C", "D", 2, 0, closing=None),
+        *[
+            _match(start + timedelta(days=i), "A", "B", 2 if i % 2 == 0 else 0, 1)
+            for i in range(1, 12)
+        ],
+    ]
+
+    def simple_step(history, upcoming, params, state):
+        fcs = [
+            betting.Forecast(
+                m.key,
+                (0.55, 0.25, 0.20),
+                (betting.Bet(0, 1.0, "Avg", m.odds["Avg.pre.H"]),),
+            )
+            for m in upcoming
+        ]
+        return fcs, (state or 0) + 1
+
+    strat = _strategy(params={"bookmaker": "Avg", "unit_stake": 0.05})
+    bills = _bills([start + timedelta(days=i) for i in range(12)])
+    ev = betting.evaluate(strat, matches, simple_step, NOW, bill_records=bills)
+    assert ev.verdict in ("rejected", "candidate", "paper trade")
+    assert len(ev.series) == 12
+    assert ev.metrics["bets"].value == 13.0
+    assert ev.metrics["costs"].value > 0.0
+    assert ev.metrics["log score"].value > 0.0
+    assert ev.metrics["closing log score"].value > 0.0
+    assert ev.metrics["brier score"].value > 0.0
+    assert ev.metrics["closing brier score"].value > 0.0
+    assert "clv" in ev.metrics and "clv beat rate" in ev.metrics
+    assert "random null roi" in ev.metrics and "favourite roi" in ev.metrics
+    assert "mean margin" in ev.metrics
+    names = {c.name: c for c in ev.checks}
+    assert names["look-ahead oracle"].passed is True
+    assert "log score vs closing" in names and "brier score vs closing" in names
+    assert "closing line value" in names and "betting benchmarks" in names
+    assert "betting margin" in names
+    # A losing run (Sharpe <= 0) omits min track record.
+    losing = [_match(start + timedelta(days=i), "A", "B", 0, 2 if i else 1) for i in range(6)]
+    ev_loss = betting.evaluate(strat, losing, simple_step, NOW)
+    assert "min track record" not in ev_loss.metrics
+
+
+def test_planted_oracle_catches_leaked_goals_or_closing_odds():
+    start = date(2025, 1, 1)
+    matches = [_match(start + timedelta(days=i), "A", "B", 1, 0) for i in range(6)]
+
+    def step(history, upcoming, params, state):
+        fcs = [
+            betting.Forecast(
+                m.key,
+                (0.60, 0.20, 0.20),
+                (betting.Bet(0, 1.0, "Avg", m.odds["Avg.pre.H"]),),
+            )
+            for m in upcoming
+        ]
+        return fcs, state
+
+    # Leaking the unblinded Match exposes goals and closing odds; oracle rejects the run.
+    ev = betting.evaluate(_strategy(), matches, step, NOW, feed_blind=lambda m: m)
+    assert ev.verdict == "rejected"
+    oracle = next(c for c in ev.checks if c.name == "look-ahead oracle")
+    assert oracle.passed is False
+    # Also verify _oracle_probe rejects future history and closing-only leaks directly.
+    m0 = matches[0]
+    assert betting._oracle_probe([m0], [m0.blind()], m0.played) is False
+    closing_only = betting.Match(
+        "E0", "2425", m0.played, "A", "B", None, None, {"PS.closing.H": 2.0}
+    )
+    assert betting._oracle_probe([], [closing_only], m0.played) is False
+
+
+def test_bet_validation_edge_cases_and_min_active_dates():
+    m = _match(date(2025, 1, 1), "A", "B", 2, 0)
+    with pytest.raises(ValueError, match="invalid bet"):
+        betting._settle_bet(betting.Bet(3, 1.0, "Avg", 2.10), m, 100.0, None)
+    with pytest.raises(ValueError, match="invalid bet"):
+        betting._settle_bet(betting.Bet(0, 0.0, "Avg", 2.10), m, 100.0, None)
+    with pytest.raises(ValueError, match="do not match pre-match price"):
+        betting._settle_bet(betting.Bet(0, 1.0, "Avg", 9.99), m, 100.0, None)
+    # A bookmaker with only one outcome priced (no full 3-way) settles with vig = 0.0.
+    partial = betting.Match("E0", "2425", date(2025, 1, 1), "A", "B", 2, 0, {"Solo.pre.H": 2.5})
+    pnl, vig, u_pnl, clv = betting._settle_bet(
+        betting.Bet(0, 1.0, "Solo", 2.5), partial, 100.0, None
+    )
+    assert (
+        pnl == pytest.approx(150.0) and vig == 0.0 and u_pnl == pytest.approx(1.5) and clv is None
+    )
+    # Fewer than 2 active forecast dates raises ValueError.
+    with pytest.raises(ValueError, match="at least 2"):
+        betting.replay([m], lambda h, u, p, s: ([], s), {})
+
+
+def test_replay_handles_ruin_no_closing_odds_and_single_score():
+    start = date(2025, 1, 1)
+    # All away wins while betting home with 100% stake causes ruin on day 1.
+    m1 = _match(start, "A", "B", 0, 2, pre=(2.0, 3.5, 3.5), closing=(2.0, 3.5, 3.5))
+    m2 = _match(start + timedelta(days=1), "A", "B", 0, 2, pre=None, closing=None)
+    m3 = _match(start + timedelta(days=2), "A", "B", 1, 0, pre=(2.0, 3.5, 3.5), closing=None)
+
+    def all_in(history, upcoming, params, state):
+        fcs = []
+        for m in upcoming:
+            bets = (
+                (
+                    betting.Bet(0, 1.0, "Avg", m.odds["Avg.pre.H"]),
+                    betting.Bet(0, 1.0, "Avg", m.odds["Avg.pre.H"]),
+                )
+                if "Avg.pre.H" in m.odds
+                else ()
+            )
+            fcs.append(betting.Forecast(m.key, (0.5, 0.25, 0.25), bets))
+        # Also include a bogus key to ensure replay skips unmatched keys cleanly.
+        fcs.append(betting.Forecast(("1999-01-01", "X", "Y"), (0.5, 0.25, 0.25), ()))
+        return fcs, state
+
+    rep = betting.replay([m1, m2, m3], all_in, {}, capital=100.0, unit_stake=1.0)
+    assert rep.bets == 1 and rep.returns[0] == pytest.approx(-1.0)
+    assert rep.returns[1] == 0.0 and rep.exposures[1] == 0.0
+    # Single-observation proper score and CLV produce mean without DM checks or SE.
+    sm, sc = betting_checks.score_reports(rep)
+    assert "log score" in sm and "log score diff" not in sm
+    assert betting_checks.mean_estimate([0.1]).se is None
+    assert not any(c.name == "log score vs closing" for c in sc)
+    # Empty scores return no score metrics or checks.
+    empty_rep = betting.Replay(
+        (), (), (), (0, 0), (), 0.0, 0, 0.0, (), (), (), (), (), (), (), (), (), True
+    )
+    assert betting_checks.score_reports(empty_rep) == ({"bets": Estimate(0.0)}, ())
+
+
+def test_dixon_coles_football_strategy_and_sizing_modes():
+    start = date(2023, 8, 1)
+    teams = ["Strong", "Mid", "Weak"]
+    matches: list[betting.Match] = []
+    day = 0
+    for rnd in range(18):
+        for i, h in enumerate(teams):
+            for j, a in enumerate(teams):
+                if i == j:
+                    continue
+                hg = 3 if h == "Strong" else 1 if h == "Mid" else 0
+                ag = 0 if a == "Weak" else 1
+                # No odds for first 2 rounds, then generous odds so bets trigger.
+                pre = None if rnd < 2 else (2.50, 3.40, 3.60)
+                closing = None if rnd < 2 else (1.90, 3.60, 4.20)
+                matches.append(_match(start + timedelta(days=day), h, a, hg, ag, pre, closing))
+                day += 2
+    # Add an unseen team fixture and a no-odds fixture on the same day after warmup.
+    matches.append(_match(start + timedelta(days=day), "BrandNew", "Strong", 0, 2))
+    matches.append(
+        _match(start + timedelta(days=day), "Strong", "Mid", 2, 1, pre=None, closing=None)
+    )
+
+    strat_unit = _strategy(
+        params={
+            "xi": 0.0065,
+            "threshold": 1.05,
+            "bookmaker": "Avg",
+            "sizing": "unit",
+            "min_half_weeks": 5.0,
+            "refit_days": 14,
+        }
+    )
+    ev = betting.evaluate(strat_unit, matches, dcf.step, NOW)
+    assert ev.metrics["bets"].value > 0
+    assert ev.metrics["clv"].value > 0
+
+    strat_kelly = _strategy(
+        params={
+            "xi": 0.0065,
+            "threshold": 1.05,
+            "bookmaker": "Avg",
+            "sizing": "kelly",
+            "kelly_fraction": 0.25,
+            "min_half_weeks": 5.0,
+            "refit_days": 14,
+        }
+    )
+    ev_k = betting.evaluate(strat_kelly, matches, dcf.step, NOW)
+    assert ev_k.metrics["bets"].value > 0
+    # Zero kelly_fraction produces zero-size stakes that are not placed as bets.
+    strat_zero_k = _strategy(
+        params={
+            "xi": 0.0065,
+            "threshold": 1.05,
+            "bookmaker": "Avg",
+            "sizing": "kelly",
+            "kelly_fraction": 0.0,
+            "min_half_weeks": 5.0,
+            "refit_days": 14,
+        }
+    )
+    assert betting.evaluate(strat_zero_k, matches, dcf.step, NOW).metrics["bets"].value == 0.0
+    with pytest.raises(ValueError, match="sizing"):
+        dcf._stake(0.6, 2.0, "unknown", 0.25)
+    assert dcf._stake(0.6, 2.5, "unit", 0.25) == pytest.approx(1.0)
+    assert dcf._stake(0.6, 2.5, "kelly", 0.25) == pytest.approx(((0.6 * 2.5 - 1.0) / 1.5) * 0.25)
+    assert dcf.step([], [], {}, None) == ([], dcf._State(None, (), 0, None))
+
+    # Strict threshold boundary (> not >=) and state preservation across no-odds dates.
+    _, fitted = dcf.step(
+        matches[:24],
+        [matches[24].blind()],
+        {"min_half_weeks": 1.0, "refit_days": 30},
+        None,
+    )
+    assert fitted.model is not None and fitted.last_fit == matches[24].played
+    assert fitted.seen == 24
+    # History containing only unplayed matches (no goals) yields empty results cleanly.
+    unplayed = _match(date(2024, 1, 1), "A", "B", None, None)
+    assert dcf.step([unplayed], [unplayed], {"min_half_weeks": 1.0}, None)[0] == []
+    # _pre_prices falls back to PRE_BOOKS when preferred book is absent.
+    b365_only = _match(date(2024, 1, 1), "A", "B", 1, 0, pre=(2.1, 3.3, 3.7), book="B365")
+    assert betting._pre_prices(b365_only, "Avg") == (2.1, 3.3, 3.7)
+    m_bound = _match(matches[24].played + timedelta(days=3), "Strong", "Weak", None, None)
+    probs = dcf.dixon_coles.predict(fitted.model, "Strong", "Weak")
+    assert probs is not None
+    prices = m_bound.three_way("Avg", football.PRE)
+    assert prices is not None
+    exact_fc = dcf._match_forecast(fitted.model, m_bound, "Avg", probs[0] * prices[0], "unit", 0.25)
+    assert exact_fc is not None and all(b.outcome != 0 for b in exact_fc.bets)
+    no_odds_day = _match(
+        matches[24].played + timedelta(days=2), "Strong", "Weak", None, None, pre=None, closing=None
+    )
+    fcs_empty, after_gap = dcf.step(
+        matches[:24], [no_odds_day], {"min_half_weeks": 1.0, "refit_days": 30}, fitted
+    )
+    assert fcs_empty == [] and after_gap.last_fit == fitted.last_fit
+
+    # Replay zero-bet costs, sub-1.0 positive capital, mean_estimate SE, and zero-bet benchmarks.
+    two_days = [
+        _match(date(2024, 3, 1), "A", "B", 2, 0),
+        _match(date(2024, 3, 8), "B", "A", 1, 1),
+    ]
+    rep_none = betting.replay(
+        two_days,
+        lambda h, u, p, s: ([betting.Forecast(u[0].key, (0.5, 0.25, 0.25), ())], None),
+        {},
+    )
+    assert rep_none.costs == 0.0 and rep_none.bets == 0
+    zero_metrics, zero_checks = betting_checks.score_reports(rep_none)
+    assert "roi" not in zero_metrics
+    assert any(c.name == "betting benchmarks" for c in zero_checks)
+    rep_small = betting.replay(
+        two_days,
+        lambda h, u, p, s: (
+            [betting.Forecast(u[0].key, (0.5, 0.25, 0.25), (betting.Bet(0, 1.0, "Avg", 2.10),))],
+            None,
+        ),
+        {},
+        capital=0.5,
+    )
+    assert rep_small.bets == 2 and rep_small.costs > 0.0
+    est = betting_checks.mean_estimate([0.0, 2.0, 0.0, 2.0, 0.0, 2.0])
+    assert est.se is not None and est.se < 0.6
+
+
+def test_betting_loads_matches_autoeval_and_skips_tick_pulls(tmp_path: Path):
+    strat = _strategy(params={"min_half_weeks": 1.0, "threshold": 1.05, "refit_days": 7})
+    reg = _registry(strat)
+    assert betting.is_betting(reg, strat) is True
+    assert betting.step_for(strat) is dcf.step
+    assert betting.step_for(_strategy("no-such-betting-module")) is None
+    # Tick does not try to pull football-data match tables as bar series.
+    needs = tick._active_needs(reg)
+    assert all(src.dataset != "football-data" for src, _ in needs)
+
+    store = Store(tmp_path)
+    assert autoeval.missing(reg, store, strat) == ["football-data/E0"]
+    # Save synthetic E0 matches into the store and evaluate through autoeval.evaluate_one.
+    rows = []
+    start = date(2024, 1, 1)
+    for k in range(16):
+        h, a = ("A", "B") if k % 2 == 0 else ("B", "A")
+        rows.append(
+            {
+                "division": "E0",
+                "season": "2324",
+                "date": (start + timedelta(days=k * 3)).isoformat(),
+                "kickoff": None,
+                "home": h,
+                "away": a,
+                "home_goals": 2 if h == "A" else 0,
+                "away_goals": 1,
+                "odds": {
+                    "Avg.pre.H": 2.4,
+                    "Avg.pre.D": 3.4,
+                    "Avg.pre.A": 3.5,
+                    "PS.closing.H": 2.1,
+                    "PS.closing.D": 3.5,
+                    "PS.closing.A": 3.8,
+                },
+            }
+        )
+    football.save(tmp_path, "E0", rows, NOW)
+    store.record(
+        RISK_FREE,
+        [Bar(datetime(2024, 1, 1, tzinfo=UTC).isoformat(), {"value": 4.0})],
+        datetime(2024, 1, 2, tzinfo=UTC),
+    )
+    assert autoeval.missing(reg, store, strat) == []
+    ev = autoeval.evaluate_one(reg, store, strat, NOW)
+    assert ev.unit == strat.id and ev.fingerprint is not None
+    assert any(b > 0.0 for _, _, b in ev.series)
+    checks_by_name = {c.name: c for c in ev.checks}
+    assert checks_by_name["risk-free rate"].passed is True
+    assert isinstance(checks_by_name["brier score vs closing"].passed, bool)
+    # Missing step() module raises ValueError in autoeval.evaluate_one.
+    bad = _strategy("no-such-betting-module")
+    with pytest.raises(ValueError, match="no betting step"):
+        autoeval.evaluate_one(_registry(bad), store, bad, NOW)
+    # Family argument passed as a plain tuple works too.
+    matches = betting.load_matches(tmp_path, ["E0"], NOW)
+    family_rows = [[0.0] * len(ev.series)]
+    ev_fam = betting.evaluate(strat, matches, dcf.step, NOW, family=(family_rows, 0.01))
+    assert ev_fam.trials == 2
