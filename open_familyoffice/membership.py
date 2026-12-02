@@ -18,6 +18,7 @@ from __future__ import annotations
 
 import json
 import re
+import sys
 import time
 import urllib.error
 import urllib.parse
@@ -26,6 +27,8 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 from typing import Any
+
+from labinacan.progress import quiet
 
 from open_familyoffice import web
 from open_familyoffice.store import KNOWN, Bar
@@ -45,6 +48,7 @@ ALIASES = {"APPL": "AAPL", "HONA": "HON", "BRK-B": "BRK.B", "FB": "META", "PCLN"
 FIELD = "member"  # a bar's field: 1 while the symbol is a member, else 0
 KEEP = timedelta(hours=1)  # how long one pull's history serves the next symbols' pulls
 CONTINUE = ("continue", "rvcontinue")  # the continuation keys the API returns for revisions
+EVERY = 400  # the revisions between two progress lines: 20 pages of 20 (#1120)
 _kept: dict[str, tuple[datetime, list[Revision]]] = {}  # each index's history, with when read
 
 
@@ -184,9 +188,26 @@ def revisions(article: str) -> list[tuple[datetime, str]]:
             out.append((datetime.fromisoformat(r["timestamp"]), text))
         if "continue" not in answer:
             return out
+        _counted(article, len(out))
         more = answer["continue"]
         time.sleep(PAUSE)
     raise ValueError(web.too_many_pages(article))
+
+
+def _counted(article: str, revisions: int) -> None:
+    """Say how many of an article's revisions are read, once every :data:`EVERY` of them (#1120).
+
+    The total isn't known until the last page, so the line gives the count so far.
+
+    Args:
+        article: The article.
+        revisions: The revisions read so far.
+    """
+    if revisions % EVERY == 0 and not quiet():
+        # Flushing changes when the line shows, not what it says, so no test can tell.
+        print(
+            f"{article}: {revisions} revisions read", file=sys.stderr, flush=True
+        )  # pragma: no mutate, equivalent
 
 
 def fetch(symbol: str, horizon: str, last: str | None) -> list[Bar]:
