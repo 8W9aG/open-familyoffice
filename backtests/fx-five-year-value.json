@@ -537,9 +537,9 @@
     },
     "after": {
       "periods": 3993,
-      "sharpe": 0.04315139027734837,
-      "benchmark sharpe": 1.0484399153637323,
-      "mean excess": -0.00018503914350112698
+      "sharpe": 0.04241168734770577,
+      "benchmark sharpe": 1.0491558963507148,
+      "mean excess": -0.00018538109191084399
     },
     "too short": false
   },
