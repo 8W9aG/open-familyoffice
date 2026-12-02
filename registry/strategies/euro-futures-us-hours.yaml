@@ -1,0 +1,14 @@
+name: Long euro futures in US trading hours
+description: "Breedon and Ranaldo's time-of-day pattern (2013) on CME euro futures (6E): a currency weakens in its own trading hours, so the dollar falls against the euro in US hours. It holds 6E long from 12:00 to 20:00 London time, gating on the hourly bars that start from 11:00 to 18:00 (#1235), and bills otherwise. Futures are charged per contract, unlike spot FX on the stock venue (#1189), but the spread is range-estimated (#1175). Yahoo keeps about two years of hourly bars. The benchmark is 6E bought and held. It is prelive: it trades nothing until promoted."
+horizon: hourly
+status: prelive
+tickers: [6E]
+parameters:
+  from: 11
+  to: 19
+rule:
+  score: price
+  when: clock(Europe/London) >= $from and clock(Europe/London) < $to
+  sizing:
+    weights: equal
+    side: long

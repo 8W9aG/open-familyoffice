@@ -20,10 +20,13 @@ from typing import Any
 import numpy as np
 
 from open_familyoffice import pair_reads
+from open_familyoffice.actions import DIVIDEND, total_index
 from open_familyoffice.bartime import acting, event_stamps, hours, in_window, month_days, weekend
 from open_familyoffice.feed import Readings as Feed
 from open_familyoffice.spec import EVENT_WINDOWS, GRAMMAR, MONTH_DAYS, Parameters
 from open_familyoffice.store import KNOWN
+from open_familyoffice.tracks import _extend_track as _extend_track
+from open_familyoffice.tracks import _Track as _Track
 
 CLOSE, VALUE = "Close", "value"  # the fields that price and series read by default
 INPUTS = ("price", "series", "clock", *MONTH_DAYS, "filed", "insider", "earnings", "member",
@@ -43,54 +46,6 @@ _EXTRA_FIELDS = {
 
 class Short(Exception):  # noqa: N818 (not an error: a value can't be read yet)
     """A node has no value at this time: too few bars, or a division by zero."""
-
-
-@dataclass
-class _Track:
-    """Incrementally extracted values for one input series across forward reads (#1036)."""
-
-    bars: Any
-    seen: int
-    first: Any
-    last: Any
-    values: list[float]
-
-
-def _extend_track(
-    history: dict[tuple[str, ...], _Track],
-    key: tuple[str, ...],
-    bars: Sequence[Any],
-    extract: Callable[[Sequence[Any]], list[float]],
-) -> list[float]:
-    """Append newly arrived bars to a cached extraction, rebuilding if the view reset (#1036).
-
-    Args:
-        history: Persistent cache shared across forward rebalances of one rule.
-        key: Unique key for the input series and extraction mode.
-        bars: Current read-only bar sequence from the feed.
-        extract: Function extracting floats from a slice of bars.
-
-    Returns:
-        Full list of extracted values, oldest first.
-    """
-    track = history.get(key)
-    n = len(bars)
-    # Reuse prefix when the feed appended in place to the same view list without rebuilding.
-    if (
-        track is not None
-        and bars is track.bars
-        and n >= track.seen
-        and (track.seen == 0 or (bars[0] is track.first and bars[track.seen - 1] is track.last))
-    ):
-        if n > track.seen:
-            track.values.extend(extract(bars[track.seen :]))
-            track.seen = n
-            track.first = bars[0]
-            track.last = bars[-1]
-        return track.values
-    vals = extract(bars)
-    history[key] = _Track(bars, n, bars[0] if n else None, bars[-1] if n else None, vals)
-    return vals
 
 
 def clock_of(n: Node, seen: dict[int, tuple[Node, str]]) -> str:
@@ -396,6 +351,31 @@ class Context:
             lambda bs: [float(b.values[fld]) for b in bs if fld in b.values],
         )
 
+    def _reinvested(self, args: Mapping[str, Any]) -> list[float]:
+        """``price`` with its dividends reinvested on their ex-dates, bar for bar (#1251).
+
+        Args:
+            args: The input's fields, with ``dividends: reinvested`` and maybe ``days``.
+
+        Returns:
+            The ticker's total-return levels (:func:`actions.total_index`), oldest first.
+        """
+        days = {k: v for k, v in args.items() if k == "days"}
+        closes = self.values("price", days)
+        key = (self.ticker, DIVIDEND, str(days.get("days") == "weekdays"))
+        bars, _ = self._extract_input("price", days, key)  # the bars the closes come from
+        dividends = _extend_track(self.history, key, bars, lambda bs: [
+            float(b.values.get(DIVIDEND, 0.0)) for b in bs
+            if CLOSE in b.values and (key[2] == "False" or not weekend(b.time))])  # fmt: skip
+        held = self.history.get(("total", *key))  # the levels so far, kept across rebalances
+        earlier = held.values if held is not None and held.bars is closes else None
+        levels = total_index(closes, dividends, earlier)
+        # The index keeps no count of bars seen: only its closes' identity tells it to extend.
+        self.history[("total", *key)] = _Track(
+            closes, len(closes), None, None, levels
+        )  # pragma: no mutate, equivalent
+        return levels
+
     def values(self, op: str, args: Mapping[str, Any]) -> list[float]:
         """An input's values, oldest first.
 
@@ -411,6 +391,8 @@ class Context:
             clock reads the start of the next bar. At the newest bar, it reads the start of the
             bar that the rule acts on now (:func:`bartime.acting`).
         """
+        if op == "price" and (args or {}).get("dividends") == "reinvested":
+            return self._reinvested(args)
         if op == "price":
             key: tuple[str, ...] = (self.ticker, CLOSE, str((args or {}).get("days") == "weekdays"))
         elif op == "series":

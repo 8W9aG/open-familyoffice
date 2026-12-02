@@ -239,3 +239,30 @@ def suspect_splits(
         if any(abs(ratio - target) <= TOLERANCE * target for target in targets):
             suspects.append(time)
     return suspects
+
+
+def total_index(closes: Sequence[float], dividends: Sequence[float],
+                earlier: list[float] | None = None) -> list[float]:  # fmt: skip
+    """A total-return level for each close: its dividends reinvested on their ex-dates (#1251).
+
+    The level starts at the first close, and then moves by each bar's total return,
+    (Pₜ + Dₜ)/Pₜ₋₁, the return :func:`total_returns` charges. So a rule that reads it ranks
+    on the same returns that the harness pays it.
+
+    Args:
+        closes: Each bar's close, on one share basis.
+        dividends: Each bar's dividend on its ex-date, else 0, on the same bars.
+        earlier: The levels of an earlier call on the same closes, which this one extends
+            in place, or None to build them from the start.
+
+    Returns:
+        One level for each close: ``earlier``, extended, when it is given and no longer than
+        the closes, else a new list.
+    """
+    levels = earlier if earlier is not None and len(earlier) <= len(closes) else []
+    for i in range(len(levels), len(closes)):
+        if not levels:
+            levels.append(closes[0])
+        else:
+            levels.append(levels[-1] * (closes[i] + dividends[i]) / closes[i - 1])
+    return levels

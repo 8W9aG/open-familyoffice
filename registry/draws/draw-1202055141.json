@@ -1,0 +1,37 @@
+{
+  "id": "draw-1202055141",
+  "drawn_at": "2026-12-02T05:51:41.009919+00:00",
+  "seed": 9919,
+  "kind": "strategies",
+  "mode": "explore",
+  "market": "futures",
+  "horizon": "hourly",
+  "unit": null,
+  "notes": [],
+  "redraws": [
+    "market prediction markets: no registered dataset prices it",
+    "market options: no registered dataset prices it",
+    "market futures options: no registered dataset prices it",
+    "market sports betting: no registered dataset prices it"
+  ],
+  "suggestions": {
+    "tickers": [
+      "6E",
+      "ZB",
+      "LE",
+      "ZN",
+      "ZS"
+    ],
+    "datasets": [
+      "yahoo-finance"
+    ],
+    "signals": [
+      "spinco-prices",
+      "orats",
+      "index-history",
+      "wikipedia-pageviews",
+      "norgate-futures"
+    ]
+  },
+  "branch": "experiment/draw-1202055141"
+}

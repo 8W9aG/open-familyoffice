@@ -1,0 +1,19 @@
+{
+  "id": "draw-1202055002",
+  "drawn_at": "2026-12-02T05:50:02.810256+00:00",
+  "seed": 810256,
+  "kind": "strategies",
+  "mode": "revise",
+  "market": "equities",
+  "horizon": "hourly",
+  "unit": "spy-intraday-momentum-confirm",
+  "notes": [],
+  "redraws": [
+    "market sports betting: no registered dataset prices it",
+    "market prediction markets: no registered dataset prices it",
+    "market options: no registered dataset prices it",
+    "market futures options: no registered dataset prices it"
+  ],
+  "suggestions": {},
+  "branch": "experiment/draw-1202055002"
+}

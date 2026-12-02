@@ -1,0 +1,44 @@
+name: SPY intraday momentum with confirmation, its signals re-timed
+description: "A revision of spy-intraday-momentum-confirm (draw-1202055002, #1260) that reads its first-bar signal from the right bar on the fixed hourly feed (#1229, #1235). At the 14:30 New York decision it takes SPY's return from the previous close to 10:30 (four closed bars back) and the 13:30 to 14:30 hour, and holds SPY from 15:30 to 16:00, long when both are positive and short when both are negative, and bills otherwise. The paper's twelfth half-hour closes after the decision, so the closest hour is used. The benchmark is cash. It is prelive: it trades nothing until promoted."
+horizon: hourly
+status: prelive
+family: spy-intraday-momentum
+benchmark: cash
+tickers: [SPY]
+parameters:
+  first_bar: 4
+  one: 1
+  entry_start: 14.5
+  entry_end: 15
+  zero: 0
+rule:
+  score:
+    return:
+      of: {lag: {of: {price: {}}, bars: first_bar}}
+      window: one
+  when:
+    and:
+      of:
+        - ge: {a: {clock: {zone: America/New_York}}, b: {value: {name: entry_start}}}
+        - lt: {a: {clock: {zone: America/New_York}}, b: {value: {name: entry_end}}}
+        - or:
+            of:
+              - and:
+                  of:
+                    - gt:
+                        a: {return: {of: {lag: {of: {price: {}}, bars: first_bar}}, window: one}}
+                        b: {value: {name: zero}}
+                    - gt:
+                        a: {return: {of: {price: {}}, window: one}}
+                        b: {value: {name: zero}}
+              - and:
+                  of:
+                    - lt:
+                        a: {return: {of: {lag: {of: {price: {}}, bars: first_bar}}, window: one}}
+                        b: {value: {name: zero}}
+                    - lt:
+                        a: {return: {of: {price: {}}, window: one}}
+                        b: {value: {name: zero}}
+  sizing:
+    weights: equal
+    side: sign

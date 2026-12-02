@@ -63,7 +63,7 @@ PAIRS = ("ratio", "difference", "gt", "lt", "ge", "le", "crosses_above", "crosse
 EVENT_WINDOWS = ("before", "after")
 MONTH_DAYS = ("month_start", "month_end")  # a bar's place in its calendar month (#1203)
 GRAMMAR: dict[str, dict[str, str]] = {
-    "price": {"days?": "text"},
+    "price": {"days?": "text", "dividends?": "text"},
     "ticker": {"id": "text"},  # another of the strategy's tickers' close (#1188)
     "series": {"dataset": "text", "symbol": "text", "field?": "text"},
     "clock": {"zone": "text"},
@@ -94,6 +94,8 @@ SIZING = {"weights": "text", "side": "text", "window?": "param", "top?": "param"
           "target_variance?": "param"}  # fmt: skip
 # The bars that price reads, and the days that the month inputs count: all, or Monday to Friday.
 DAYS = ("all", "weekdays")
+# What price does with a dividend: leave it out, or reinvest it on its ex-date (#1251).
+DIVIDENDS = ("excluded", "reinvested")
 EVENTS = ("distribution",)  # the spin-off events that ``since`` measures days from (#829)
 WEIGHTS = ("equal", "score", "inverse_volatility")
 SIDES = ("long", "long_short", "sign")
@@ -161,6 +163,8 @@ def _check_choice(op: str, args: Mapping[str, Any], where: str) -> None:
     # price and the month inputs share one list of day rules, so weekdays means one thing.
     if (op == "price" or op in MONTH_DAYS) and args.get("days", "all") not in DAYS:
         raise SpecError(f"{where}.{op}.days: one of {', '.join(DAYS)}")
+    if op == "price" and args.get("dividends", "excluded") not in DIVIDENDS:
+        raise SpecError(f"{where}.price.dividends: one of {', '.join(DIVIDENDS)}")
     if op == "filed" and args["field"] not in NAMES:
         raise SpecError(f"{where}.filed.field: one of {', '.join(NAMES)}")
     if op == "insider":
