@@ -278,3 +278,23 @@ def test_the_recorded_series_and_the_paper_record_both_reach_the_page(root, tmp_
                             tmp_path / "backtests", registry)  # fmt: skip
     assert shown["backtest"] is not None and shown["backtest_heat"]  # from the repo's series
     assert shown["paper"] is not None and shown["paper_heat"]  # from the store's ledger
+
+
+def test_the_paper_record_earns_the_stored_bill_rate(root, tmp_path):  # noqa: F811
+    from datetime import timedelta
+
+    from open_familyoffice.cash import RISK_FREE
+    from open_familyoffice.store import Bar
+    from tests.test_tearsheet import T0
+
+    _portfolio_record(root, tmp_path)
+    registry = units.load(root)
+    store = Store(tmp_path / "store")
+    rate = [Bar("2025-01-02T00:00:00+00:00", {"value": 4.0})]
+    store.record(RISK_FREE, rate, T0 - timedelta(days=300))
+    for i, price in enumerate([100.0, 101.0, 99.0, 102.0, 103.0, 101.0]):
+        held = {"AAA": 0.5}  # half in cash, which earns the bill rate
+        store.act("portfolios", "mix", T0 + timedelta(days=i), held, {"AAA": price})
+    shown = site._tearsheet("portfolios", registry.portfolios["mix"], tmp_path / "store",
+                            tmp_path / "backtests", registry)  # fmt: skip
+    assert shown["paper"].numbers[0][0] == "Sharpe ratio over the bill rate, a period"
