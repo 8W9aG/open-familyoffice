@@ -3,15 +3,32 @@
 from __future__ import annotations
 
 import importlib.util
+import io
 import json
 import os
+import signal
 import stat
 import subprocess
+import time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 SCRIPT = ROOT / "scripts" / "token_usage.py"
 LOOP_SCRIPT = ROOT / "scripts" / "agent_loop.sh"
+STEP_EVENT = {
+    "type": "assistant",
+    "message": {
+        "content": [{"type": "tool_use", "name": "Bash", "input": {"command": "make test"}}]
+    },
+}
+RESULT_EVENT = {
+    "type": "result",
+    "is_error": False,
+    "num_turns": 1,
+    "total_cost_usd": 0.01,
+    "result": "RESULT: done",
+    "usage": {"input_tokens": 7, "output_tokens": 3},
+}
 
 _spec = importlib.util.spec_from_file_location("token_usage", SCRIPT)
 token_usage = importlib.util.module_from_spec(_spec)
@@ -170,7 +187,10 @@ def test_agent_loop_dry_run_and_mocked_execution(tmp_path):
         text=True,
         check=True,
     )
-    assert "claude -p /land-experiment --output-format json --no-session-persistence" in dry.stdout
+    assert (
+        "claude -p /land-experiment --output-format stream-json --verbose --no-session-persistence"
+        in dry.stdout
+    )
     assert "--max-budget-usd 5" in dry.stdout
     assert "logs/land-experiment.jsonl" in dry.stdout
 
@@ -222,10 +242,12 @@ def test_agent_loop_dry_run_and_mocked_execution(tmp_path):
             },
         }
     )
+    step = json.dumps(STEP_EVENT)
     fake_claude.write_text(
         f"""#!/usr/bin/env bash
 n=$(($(cat "{count_file}" 2>/dev/null || echo 0) + 1))
 echo "$n" > "{count_file}"
+printf '%s\\n' '{step}'
 if [ "$n" -eq 1 ]; then
   printf '%s\\n' '{run1}'
 else
@@ -248,8 +270,147 @@ fi
     )
     assert res.returncode == 1
     lines = res.stdout.strip().splitlines()
-    assert len(lines) == 2
-    assert "run 1: ok | in=55,005" in lines[0]
-    assert "RESULT: #1 #2 merged ok" in lines[0]
-    assert "run 2: error | in=22,005" in lines[1]
+    assert lines == [
+        "[run 1] Bash: make test",
+        lines[1],
+        "[run 2] Bash: make test",
+        lines[3],
+    ]
+    assert "run 1: ok | in=55,005" in lines[1]
+    assert "RESULT: #1 #2 merged ok" in lines[1]
+    assert "run 2: error | in=22,005" in lines[3]
+    # The log keeps only the result lines, so token_usage.py still reads it as a loop log.
     assert len(log_file.read_text(encoding="utf-8").splitlines()) == 2
+    assert token_usage.is_loop_log(log_file)
+    events = tmp_path / "next-issue.events.jsonl"
+    assert len(events.read_text(encoding="utf-8").splitlines()) == 4
+
+
+def test_progress_lines_name_each_tool_call_and_text_block():
+    event = {
+        "type": "assistant",
+        "message": {
+            "content": [
+                {"type": "text", "text": "\n  Claimed draw-1\nthen more"},
+                {"type": "text", "text": "   "},
+                {"type": "tool_use", "name": "Edit", "input": {"file_path": "a.py", "command": ""}},
+                {"type": "tool_use", "name": "Read", "input": {"file_path": "x" * 200}},
+                {"type": "tool_use", "name": "TodoWrite", "input": {"todos": []}},
+                {"type": "thinking", "thinking": "hidden"},
+            ]
+        },
+    }
+    assert token_usage.progress_lines(event) == [
+        "text: Claimed draw-1",
+        "Edit: a.py",
+        "Read: " + "x" * token_usage.WIDTH,
+        "TodoWrite",
+    ]
+    assert token_usage.progress_lines({"type": "user", "message": {"content": []}}) == []
+    assert token_usage.progress_lines({"type": "assistant"}) == []
+
+
+def test_stream_keeps_events_and_the_result_and_reports_status(tmp_path, capsys):
+    log, events = tmp_path / "l.jsonl", tmp_path / "e.jsonl"
+    source = ["", "not json", json.dumps(STEP_EVENT), json.dumps(RESULT_EVENT)]
+    assert token_usage.stream(source, 4, log, events, quiet=False) == 0
+    shown = capsys.readouterr().out.splitlines()
+    assert shown[:2] == ["[run 4] not json", "[run 4] Bash: make test"]
+    assert shown[2].startswith("run 4: ok | in=7 | out=3")
+    assert len(events.read_text(encoding="utf-8").splitlines()) == 3
+    assert json.loads(log.read_text(encoding="utf-8")) == RESULT_EVENT
+
+    # Quiet shows only the summary line. An error result fails, and no events file is kept.
+    failed = {**RESULT_EVENT, "is_error": True}
+    assert token_usage.stream(["junk", json.dumps(STEP_EVENT), json.dumps(failed)],
+                              5, log, None, quiet=True) == 1  # fmt: skip
+    assert capsys.readouterr().out.splitlines() == [token_usage.format_run_line(5, failed)]
+
+    # A run that ends with no result event fails.
+    assert token_usage.stream([json.dumps(STEP_EVENT)], 6, log, None, quiet=True) == 1
+    assert capsys.readouterr().out.strip() == "run 6: error | no result event from claude"
+
+
+def test_stream_mode_of_main_reads_stdin(tmp_path, monkeypatch, capsys):
+    log = tmp_path / "l.jsonl"
+    monkeypatch.setattr("sys.stdin", io.StringIO(json.dumps(RESULT_EVENT) + "\n"))
+    assert token_usage.main(["--stream", str(log), "--run", "2", "--quiet"]) == 0
+    assert capsys.readouterr().out.startswith("run 2: ok")
+
+
+def _fake_claude(tmp_path: Path, delay: float) -> dict[str, str]:
+    """Put a fake ``claude`` on PATH that waits ``delay`` seconds, then prints one run."""
+    bin_dir = tmp_path / "bin"
+    bin_dir.mkdir()
+    fake = bin_dir / "claude"
+    fake.write_text(
+        f"""#!/usr/bin/env bash
+echo started >> "{tmp_path}/starts"
+sleep {delay}
+printf '%s\\n' '{json.dumps(STEP_EVENT)}'
+printf '%s\\n' '{json.dumps(RESULT_EVENT)}'
+""",
+        encoding="utf-8",
+    )
+    fake.chmod(fake.stat().st_mode | stat.S_IEXEC)
+    return {**os.environ, "PATH": f"{bin_dir}:{os.environ['PATH']}"}
+
+
+def _loop(tmp_path: Path, env: dict[str, str], *extra: str) -> subprocess.Popen[str]:
+    """Start agent_loop.sh for next-issue with its log and stop file in ``tmp_path``."""
+    return subprocess.Popen(
+        [str(LOOP_SCRIPT), "next-issue", "--runs", "5", "--log", str(tmp_path / "n.jsonl"),
+         "--stop-file", str(tmp_path / "stop"), *extra],
+        cwd=ROOT, env=env, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True,
+    )  # fmt: skip
+
+
+def _wait_for_start(tmp_path: Path, runs: int = 1) -> None:
+    """Wait until the fake claude has started ``runs`` times."""
+    starts = tmp_path / "starts"
+    deadline = time.monotonic() + 20
+    while time.monotonic() < deadline:
+        if starts.exists() and len(starts.read_text().splitlines()) >= runs:
+            return
+        time.sleep(0.05)
+    raise AssertionError("the fake claude never started")
+
+
+def test_agent_loop_stops_after_the_run_when_the_stop_file_exists(tmp_path):
+    env = _fake_claude(tmp_path, 0.5)
+    (tmp_path / "stop").write_text("")  # an old stop file is removed at the start
+    proc = _loop(tmp_path, env, "--quiet")
+    _wait_for_start(tmp_path)
+    (tmp_path / "stop").write_text("")
+    out, err = proc.communicate(timeout=30)
+    assert proc.returncode == 0
+    assert "removed an old stop file" in err
+    assert "stopped after run 1: found" in err
+    assert out.splitlines() == [token_usage.format_run_line(1, RESULT_EVENT)]
+    assert not (tmp_path / "stop").exists()
+
+
+def test_agent_loop_one_ctrl_c_finishes_the_run_and_two_stop_at_once(tmp_path):
+    env = _fake_claude(tmp_path, 1.0)
+    proc = _loop(tmp_path, env)
+    _wait_for_start(tmp_path)
+    proc.send_signal(signal.SIGINT)
+    out, err = proc.communicate(timeout=30)
+    assert proc.returncode == 0
+    assert "stopping after run 1 finishes" in err
+    assert "stopped after run 1" in err
+    assert "[run 1] Bash: make test" in out  # the run finished, so its progress was shown
+    assert "run 1: ok" in out
+
+    # A second Ctrl-C ends a long run at once.
+    slow = tmp_path / "slow"
+    slow.mkdir()
+    proc = _loop(slow, _fake_claude(slow, 30))
+    _wait_for_start(slow)
+    proc.send_signal(signal.SIGINT)
+    time.sleep(0.3)
+    proc.send_signal(signal.SIGINT)
+    out, err = proc.communicate(timeout=10)  # far less than the fake run's 30 seconds
+    assert proc.returncode == 130
+    assert "stopping now" in err
+    assert "run 1: ok" not in out
