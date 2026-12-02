@@ -73,6 +73,7 @@ def test_a_form_10_that_isnt_a_spin_off_has_no_terms():
     assert not spinoffs.is_spin_off(shell) and spinoffs.terms(shell) == {}
     assert not spinoffs.is_spin_off("The spin-off of our hopes.")  # no distribution
     assert not spinoffs.is_spin_off("The distribution of our products.")  # no spin-off
+    assert spinoffs.is_spin_off("The SPIN-OFF DISTRIBUTION of shares.")  # case-insensitive
 
 
 @pytest.mark.parametrize(
@@ -350,12 +351,142 @@ def test_efts_discovery_paginates_splits_capped_windows_and_falls_back_to_form_g
     ]
 
     # When EFTS fails, bars() falls back to gzipped form.gz quarterly indexes.
+    monkeypatch.setattr(spinoffs.time, "sleep", lambda _s: None)
     sec = FakeSec(efts_fails=True)
     assert spinoffs.index_filers(sec, date(2024, 11, 1), date(2024, 12, 31)) == {2023554, 77}
     bars = spinoffs.bars(sec, date(2024, 11, 1), date(2025, 1, 31))
     assert len(bars) == 2
     assert "https://www.sec.gov/Archives/edgar/full-index/2024/QTR4/form.gz" in sec.asked
     assert "https://www.sec.gov/Archives/edgar/full-index/2025/QTR1/form.gz" in sec.asked
+
+
+def test_efts_retries_5xx_and_timeouts_with_growing_pause_but_never_4xx(monkeypatch):
+    waits: list[float] = []
+    monkeypatch.setattr(spinoffs.time, "sleep", waits.append)
+
+    # Three transient errors (500, 503, TimeoutError) then success keeps the search result.
+    attempts = 0
+
+    def flaky_ok(url):
+        nonlocal attempts
+        attempts += 1
+        if attempts == 1:
+            raise urllib.error.HTTPError(url, 500, "Server Error", {}, None)
+        if attempts == 2:
+            raise urllib.error.URLError("temporary dns")
+        if attempts == 3:
+            raise TimeoutError("timed out")
+        return json.dumps(
+            {"hits": {"total": {"value": 1}, "hits": [{"_source": {"ciks": ["42"]}}]}}
+        ).encode()
+
+    assert spinoffs._efts_window(flaky_ok, "q", date(2024, 1, 1), date(2024, 1, 31)) == {42}
+    assert waits == [0.5, 1.0, 2.0]
+
+    # A 4xx error (including 499) is never retried.
+    waits.clear()
+    for code in (400, 499):
+        calls = 0
+
+        def fail_4xx(url, *, status=code):
+            nonlocal calls
+            calls += 1
+            raise urllib.error.HTTPError(url, status, "Bad Request", {}, None)
+
+        with pytest.raises(urllib.error.HTTPError):
+            spinoffs._efts_get(fail_4xx, spinoffs.EFTS_URL)
+        assert calls == 1 and waits == []
+
+    # Backoff never drops below GAP, and persistent TimeoutError stops after EFTS_RETRIES.
+    monkeypatch.setattr(spinoffs, "EFTS_BACKOFF", 0.01)
+    timeout_calls = 0
+
+    def always_timeout(_url):
+        nonlocal timeout_calls
+        timeout_calls += 1
+        raise TimeoutError("stuck")
+
+    with pytest.raises(TimeoutError):
+        spinoffs._efts_get(always_timeout, spinoffs.EFTS_URL)
+    assert timeout_calls == spinoffs.EFTS_RETRIES + 1
+    assert waits == [spinoffs.GAP, spinoffs.GAP, spinoffs.GAP]
+
+
+def test_discover_falls_back_only_for_failed_window_uses_pre_2001_indexes_and_logs(
+    monkeypatch, capsys
+):
+    monkeypatch.setattr(spinoffs.time, "sleep", lambda _s: None)
+    asked: list[str] = []
+
+    def mixed(url):
+        asked.append(url)
+        if url.startswith(spinoffs.EFTS_URL):
+            qs = urllib.parse.parse_qs(urllib.parse.urlparse(url).query)
+            if qs["startdt"][0].startswith("2024"):
+                raise urllib.error.HTTPError(url, 500, "Boom", {}, None)
+            hits = [{"_source": {"ciks": ["2025001"]}}]
+            return json.dumps({"hits": {"total": {"value": 1}, "hits": hits}}).encode()
+        if "/2024/QTR4/" in url:
+            return gzip.compress(INDEX.encode())
+        if "/2000/QTR4/" in url:
+            return b"10-12B           OLD SPIN  999  2000-11-01  edgar/data/999/0.txt\n"
+        raise AssertionError(f"unexpected URL: {url}")
+
+    # 2024 fails after retries and falls back to 2024 Q4 only; 2025 stays on EFTS.
+    got = spinoffs.discover(mixed, date(2024, 11, 1), date(2025, 1, 31))
+    assert got == {2023554, 77, 2025001}
+    assert any("/2024/QTR4/form.gz" in u for u in asked)
+    assert not any("/2025/QTR1/form.gz" in u for u in asked)
+    err = capsys.readouterr().err
+    assert "EFTS failed for 2024-11-01..2024-12-31" in err
+    assert "falling back to quarterly indexes" in err
+    assert "discovery used search (1 candidates) and indexes (2 candidates) (3 total)" in err
+
+    # Pure post-2001 success logs search only; pure pre-2001 logs indexes only.
+    asked.clear()
+    assert spinoffs.discover(mixed, spinoffs.EFTS_FIRST, spinoffs.EFTS_FIRST) == {2025001}
+    got_search = spinoffs.discover(mixed, date(2025, 1, 1), date(2025, 1, 31))
+    assert got_search == {2025001}
+    assert "discovery used search (1 candidates) (1 total)" in capsys.readouterr().err
+
+    got_pre = spinoffs.discover(mixed, date(2000, 10, 1), date(2000, 12, 31))
+    assert got_pre == {999}
+    assert not any(u.startswith(spinoffs.EFTS_URL) for u in asked if "2000" in u)
+    assert "discovery used indexes (1 candidates) (1 total)" in capsys.readouterr().err
+
+    # Range crossing EFTS_FIRST (2001-01-01) uses indexes for pre-2001 and EFTS for 2001+.
+    asked.clear()
+    got_cross = spinoffs.discover(mixed, date(2000, 11, 1), date(2001, 2, 1))
+    assert got_cross == {999, 2025001}
+    assert any("/2000/QTR4/form.gz" in u for u in asked)
+    assert not any("/2001/QTR1/form.gz" in u for u in asked)
+    efts_starts = [
+        urllib.parse.parse_qs(urllib.parse.urlparse(u).query)["startdt"][0]
+        for u in asked
+        if u.startswith(spinoffs.EFTS_URL)
+    ]
+    assert efts_starts == ["2001-01-01", "2001-01-01"]
+
+    # Multiple index windows (pre-2001 plus a failing post-2001 window) union their CIKs.
+    asked.clear()
+    got_both = spinoffs.discover(
+        lambda u: (
+            b"10-12B           TWO  888  2024-11-01  edgar/data/888/0.txt\n"
+            if "/2024/QTR4/" in u
+            else (
+                b"10-12B           ONE  777  2023-11-01  edgar/data/777/0.txt\n"
+                if "/2023/QTR4/" in u
+                else (
+                    (_ for _ in ()).throw(urllib.error.HTTPError(u, 500, "Err", {}, None))
+                    if u.startswith(spinoffs.EFTS_URL)
+                    else b""
+                )
+            )
+        ),
+        date(2023, 11, 1),
+        date(2024, 12, 31),
+    )
+    assert got_both == {777, 888}
 
 
 def test_text_strips_uuencode_caps_document_bytes_and_runs_in_linear_time(monkeypatch):
