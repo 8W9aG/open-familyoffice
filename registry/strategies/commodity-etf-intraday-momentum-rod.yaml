@@ -1,0 +1,41 @@
+name: Long-only rest-of-day intraday momentum in gold and silver ETFs
+description: "Revision of commodity-etf-intraday-momentum-timed (draw-1202101149, trial 3 of family commodity-etf-intraday-momentum) based on Baltussen, Da, Lammers & Martens (2021) and Gao, Han, Li & Zhou (2018). At the 14:30 New York decision bar it evaluates GLD and SLV on their cumulative rest-of-day return from the previous day's 16:00 close to 14:30 (return(price, 5)) and holds long each ETF with a positive return over the final 15:30-16:00 half-hour, capped at 50% per ETF so idle slots and all other hours earn three-month Treasury bills (DTB3). Dropping unquoted USO removes the hourly range-spread distortion and 14:30 crude settlement mismatch, while long-only sizing restores UK tax coverage. The benchmark is cash (DTB3). It is prelive: it trades nothing until promoted."
+family: commodity-etf-intraday-momentum
+horizon: hourly
+status: prelive
+benchmark: cash
+tickers: [GLD, SLV]
+parameters:
+  rod_bars: 5
+  zero: 0
+  entry_start: 14.5
+  entry_end: 15
+  max_weight: 0.50
+rule:
+  score:
+    return:
+      of: {price: {}}
+      window: rod_bars
+  when:
+    and:
+      of:
+        - ge: {a: {clock: {zone: America/New_York}}, b: {value: {name: entry_start}}}
+        - lt: {a: {clock: {zone: America/New_York}}, b: {value: {name: entry_end}}}
+        - gt:
+            a:
+              return:
+                of: {price: {}}
+                window: rod_bars
+            b: {value: {name: zero}}
+  sizing:
+    weights: equal
+    side: long
+    cap: max_weight
+wanted:
+  - dataset: polygon-us-etf-intraday
+    provider: Polygon.io
+    access: paid
+    cost: "$29/month"
+    adds: "15+ years of 30-minute and hourly OHLCV bars for NYSE Arca ETFs (GLD, SLV, USO, SPY), replacing Yahoo Finance's 730-day hourly history cap."
+    expected: "Expands the intraday test sample from ~2.9 years (~700 days) to 15+ years (~3,800 days) so StepM and DSR have adequate statistical power across bull, bear, and crisis regimes."
+    impact: high

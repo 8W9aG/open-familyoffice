@@ -47,3 +47,42 @@ When gold (`GLD`) or silver (`SLV`) has risen from yesterday's close through 14:
 Expected: dropping unquoted `USO` and trading long-only should reduce total cost drag from 51.7% of capital to roughly 2%–4% over the ~2.9-year Yahoo hourly sample, bringing costs inside Carver's one-third speed limit if the gross signal is positive. If Baltussen et al.'s (2021) rest-of-day hedging-demand effect persists in `GLD` and `SLV` during 2024–2026, last-half-hour returns following `r_ROD > 0` should exceed both `r_ROD <= 0` and cash, yielding positive net excess return over `DTB3` and passing `DSR` across the family's 3 trials. Because Yahoo keeps only ~2.9 years of hourly bars, StepM statistical power remains low even if the point estimate is positive.
 
 Refuted as a tradable strategy if mean excess return over `cash` (`DTB3`) after costs and UK tax is at or below zero, if `DSR` over the 3 family trials fails 0.95, or if costs still exceed Carver's one-third limit of gross Sharpe. Refuted as an empirical signal if last-half-hour returns (`15:30–16:00`) after `r_ROD > 0` fail to exceed `r_ROD <= 0` or zero before costs.
+
+## The result
+
+The test: `scripts/backtest.py commodity-etf-intraday-momentum-rod`, on Yahoo Finance hourly bars for `GLD` and `SLV` from 2024-01-04 to 2026-12-01 (5,071 hourly bars, 2.91 years). Idle cash earns FRED's three-month Treasury bill rate (`DTB3`), fills pay IBKR US-stock commissions plus half the quoted spreads (1 bp on `GLD`, 2 bps on `SLV`), UK tax applies, and the benchmark is `cash` (`DTB3`).
+
+**Verdict label: rejected.** The deflated Sharpe ratio is 0.000 against the level 0.95, over the family's 3 trials (`commodity-etf-intraday-momentum`, `commodity-etf-intraday-momentum-timed`, and this revision). StepM does not reject zero alpha at a 10% family-wise error rate. Mean excess return over the cash benchmark (`DTB3`) after costs and UK tax is −0.000027 a period.
+
+| Metric | Strategy, net (UK tax) | Cash benchmark (`DTB3`) | `commodity-etf-intraday-momentum-timed` (trial 2) |
+| --- | --- | --- | --- |
+| Total | −1.0% | +13.4% | −43.6% |
+| A year | −0.3% | +4.4% | −17.9% |
+| Volatility | 2.4% | 0.3% | 3.0% |
+| Sharpe ratio | −0.13 | +16.41 | −6.59 |
+| Max drawdown | −6.6% | 0.0% | −43.8% |
+
+- **Checks passed:** look-ahead oracle, position (7.99% mean gross exposure, 9.35% time in market), risk-free rate (`DTB3`), UK tax (restored by dropping shorts), regulated venues (`NYSE Arca`).
+- **Checks failed:** deflated Sharpe ratio (0.000 over 3 family trials vs 0.95), StepM, excess after costs and tax (−0.000027/period vs `DTB3`), trading speed (costs consumed **12.3%** of starting capital, or **108%** of the Sharpe ratio before costs, above Carver's one-third limit), competitor (`GLD`, −0.000125/period), tail exponent (0.50 ± 0.03), survivorship (#231), data quality (184 bad ticks >4σ across the two hourly series).
+- **Net yearly subperiods (vs `DTB3`):** 2024: −4.91% vs +5.13% (−10.04% excess); 2025: +1.44% vs +4.22% (−2.77% excess); 2026: +2.63% vs +3.54% (−0.91% excess). Over the same window, buy-and-hold gained +74.3% in `GLD` and +85.4% in `SLV`.
+
+### Signal and cost decomposition (before costs)
+
+Decomposing the exact 15:30–16:00 final-half-hour return across all 721 trading days exposes two sharp structural reasons why the revision still failed:
+
+| ETF (`n = 721` days) | Always long 15:30–16:00 | Held `r_ROD > 0` (`n`, win%) | Skipped `r_ROD <= 0` (`n`, win%) | `r_ROD` spread | Large moves `r_ROD > +1%` / `< −1%` |
+| --- | --- | --- | --- | --- | --- |
+| `GLD` (avg USD 313) | +0.63 bps/d (+4.53%) | +1.07 bps/d (`t = +1.45`, 407, 52.1%, +4.36%) | +0.06 bps/d (`t = +0.06`, 314, 45.9%, +0.18%) | +1.01 bps/d | +1.71 bps/d (`n = 157`) / −2.07 bps/d (`n = 117`) |
+| `SLV` (avg USD 41) | +0.59 bps/d (+4.26%) | −1.42 bps/d (`t = −0.96`, 403, 41.4%, −5.74%) | +3.14 bps/d (`t = +1.71`, 318, 51.9%, +10.00%) | −4.57 bps/d | −2.18 bps/d (`n = 232`) / +3.46 bps/d (`n = 187`) |
+
+- **`GLD` followed Baltussen et al. (2021), while `SLV` strongly reversed.** On `GLD`, positive rest-of-day returns predicted positive final-half-hour continuation (+1.07 vs +0.06 bps/day, and +1.71 vs −2.07 bps/day on `|r_ROD| > 1%` days; long/short `sign(r_ROD)` earned +4.18% gross and `sign(r_1)` earned +7.64%). On `SLV`, the exact opposite occurred: positive rest-of-day days lost −1.42 bps/day (−5.74% cumulative, 41.4% win rate) while down days rebounded +3.14 bps/day (`t = +1.71`, +10.00% cumulative), giving a −4.57 bps/day reversal spread (−5.64 bps/day on `|r_ROD| > 1%` days). At equal 50% slots, `SLV`'s reversal completely offset `GLD`'s momentum before costs.
+- **Per-share IBKR commissions on low-priced `SLV` drove 77% of total trading costs.** Dropping `USO` cut costs by four-fifths (from 51.7% in trial 2 to 12.3% here), yet 12.3% still overwhelmed the gross return:
+  - `GLD` (407 round trips at USD 50,000/slot, avg USD 313/share): USD 853 commissions (0.85% of capital) + USD 2,035 spread at 1 bp (2.04%) = **USD 2,888 (2.89% of capital, 1.42 bps/round trip)**—still above `GLD`'s +1.07 bps/day gross edge!
+  - `SLV` (403 round trips at USD 50,000/slot, avg USD 41/share): USD 5,716 commissions (5.72% of capital, from IBKR's USD 0.005/share fee across ~1,200 shares per leg) + USD 4,030 spread at 2 bps (4.03%) = **USD 9,745 (9.75% of capital, 4.84 bps/round trip)**—3.4× costlier than `GLD`.
+
+### What it did without, and what follows
+
+- **Longer intraday history (`wanted: polygon-us-etf-intraday`):** Yahoo Finance's 730-day hourly history cap limits the test to 721 trading days (2.91 years) during a single precious-metals bull market. Recorded `polygon-us-etf-intraday` under `wanted` in `registry/strategies/commodity-etf-intraday-momentum-rod.yaml` (#1039) so future runs can test across 15+ years of regimes.
+- **Market-on-close auction execution:** Both Gao et al. (2018) and Baltussen et al. (2021) assume closing at the 16:00 single-price auction with zero exit spread, whereas the harness charges half the quoted spread on both entry and exit. Even with zero exit spread, `GLD`'s gross edge (+1.07 bps/day) barely covers entry spread + commission (~0.9 bps/RT) unless filtered for large moves.
+- **Literature issues opened:** None needed; Baltussen, Da, Lammers & Martens (2021) is already queued in #1070, and Gao, Han, Li & Zhou (2018) and McLean & Pontiff (2016) are already reviewed in `docs/literature/`.
+- **Next hypothesis (not tested here):** The family has now failed across three trials (first-bar long/short, re-timed first-bar long/short, and rest-of-day long-only). `GLD` showed modest gross continuation (+1.71 bps/day on `r_ROD > +1%` days) at 1.42 bps/RT, whereas `SLV` reversed and cost 4.84 bps/RT; any fourth trial in this family should drop `SLV` and restrict `GLD` to high-conviction large-move days (`r_ROD > +1%`) where gross continuation can clear 1.42 bps/RT.
