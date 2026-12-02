@@ -33,3 +33,35 @@ As in `crypto-momentum-90d`: crypto returns continue over weeks to months, throu
 Expected: lower turnover than the 90-day rule's 2.23% a rebalance, costs at or under a third of the Sharpe ratio, and a net Sharpe ratio above 0.71.
 
 Refuted if costs still take more than a third of the Sharpe ratio, or the net Sharpe ratio is at or below 0.71, or the deflated Sharpe ratio is below the harness's level.
+
+## The result
+
+The test: `scripts/backtest.py crypto-momentum-180d`, on Yahoo's daily BTC-USD and ETH-USD from 2014-09-18 to 2026-12-02 (4,458 periods), with idle cash at the three-month bill rate and UK tax.
+
+**Verdict label: candidate.** The deflated Sharpe ratio is 1.000 against the level 0.95, but over 1 trial, not the family's 3 (#1217). StepM doesn't reject a zero alpha, and the mean excess over 1/N after costs and tax is −0.000215 a period.
+
+| Metric | This revision, net | `crypto-momentum-90d`, net | 1/N of the two, held |
+| --- | --- | --- | --- |
+| Total | +13,411.6% | +1,751.1% | +13,036.3% |
+| A year | +49.5% | +27.0% | +49.1% |
+| Volatility | 59.3% | 58.0% | 65.8% |
+| Sharpe ratio | +0.98 | +0.71 | +0.94 |
+| Max drawdown | −87.7% | −80.6% | −83.4% |
+| Turnover a rebalance | 1.38% | 2.23% | |
+| Costs' share of the Sharpe ratio | 79% | 67% | |
+
+Mean gross exposure was 67.8%.
+
+**The thesis held on return and failed on costs.** It named costs over a third of the Sharpe ratio as a refutation, and they take 79%, more than the 90-day rule's 67%, though turnover fell by about 40%. So by its own test the thesis is refuted. But the rest of the claim held: the net Sharpe ratio rose from 0.71 to 0.98, above 1/N's 0.94, and the yearly return matched 1/N's with less volatility. The mean excess over 1/N per period is still negative, while the compounded return is higher, because the rule's lower volatility loses less to compounding. Its drawdown was deeper than the 90-day rule's, at −87.7%.
+
+**The costs are likely overstated.** BTC-USD and ETH-USD have no quoted spread in the registry, so their spreads come from the range estimator, which #1175 found measures volatility, not the spread, and #1189 found the harness charges crypto fills on the stock venue. Why costs' share of the Sharpe ratio rose while turnover fell wasn't measured.
+
+## What it did without
+
+- **The family's trial count.** The DSR counts 1 trial, not the 3 in its family (#1217).
+- **A crypto cost model and quoted spreads.** See #1175 and #1189.
+- **A cross-section with dead coins.** Two surviving coins (#663).
+
+## Literature issues opened
+
+None new. #1158 holds the review of Liu and Tsyvinski (2021).
