@@ -6,11 +6,12 @@ new or changed strategies (``open_familyoffice.autoeval``, #876). On the 1st of 
 03:00 UTC it rebuilds the dependency graph (#427, #572). What it records stays on the Modal
 Volume ``open-familyoffice-data``, mounted at ``/data``.
 
-Manual tasks run through the same single function with ``--task``:
+Manual tasks run on the deployed function through ``scripts/modal_task.py`` (#1156).
+Never use ``modal run``, which creates a temporary app carrying the hourly cron.
+For a new dataset's first pull, pull locally and upload with ``modal volume put``:
 
-    modal run scripts/modal_app.py::tick --task evaluate --arg pre-fomc-drift
-    modal run scripts/modal_app.py::tick --task build-graph
-    modal run scripts/modal_app.py::tick --task pull-spinco-prices
+    uv run --frozen --only-group modal python scripts/modal_task.py evaluate --arg pre-fomc-drift
+    uv run --frozen --only-group modal python scripts/modal_task.py build-graph --detach
 
 The image installs ``scripts/modal-requirements.txt``: the runtime dependencies exported
 from ``uv.lock``, each pinned with its hashes, so pip checks every file. Regenerate it after
@@ -36,6 +37,20 @@ import modal
 
 ROOT = Path(__file__).resolve().parents[1]
 DATA = "/data"  # the Volume's mount: the store's root
+TASKS = (
+    "scheduled",
+    "tick-only",
+    "evaluate-new",
+    "build-graph",
+    "import-optionsdx",
+    "pull-spinco-prices",
+    "pull-gdelt",
+    "evaluate",
+    "split-hourly",
+    "pull-matches",
+    "pull-filings",
+    "pull-congress",
+)
 
 # Read only when Modal builds the image. Modal imports this file again in the container,
 # where the file isn't (ROOT is "/" there), and the image is built by then.
