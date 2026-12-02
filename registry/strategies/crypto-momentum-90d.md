@@ -73,3 +73,7 @@ Lengthening `lookback` from 7 to 90 days cut daily turnover almost fourfold (8.6
 ## Literature issues opened
 
 - #1158: Liu and Tsyvinski (2021), *Risks and returns of cryptocurrency* (*The Review of Financial Studies*). Liu, Tsyvinski and Wu (2022) and Carver (2015) are already reviewed in `docs/literature/`.
+
+## Its family's trials (2026-12-02, #1256)
+
+`bitcoin-momentum-180d` joined the family after this unit's run, so its deflated Sharpe ratio now counts 4 trials, not 3 (#1217). The rule, its data and its Sharpe ratio are unchanged, so the trial count alone moves its DSR, from 0.965 to 0.9498, just under the level of 0.95. **Its verdict label changes from candidate to rejected.**
