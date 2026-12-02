@@ -245,9 +245,16 @@ def test_a_family_of_trials_is_judged_together():
     reg, s = _registry(["AAA"])
     r = random.Random(9)
     others = [[r.gauss(0, 0.01) for _ in range(119)] for _ in range(3)]
+    seen: list[tuple[str, ...]] = []
+
+    def from_run(times: tuple[str, ...], rets: tuple[float, ...]):
+        assert len(times) == len(rets) == 119
+        seen.append(times)
+        return others, 0.0001
+
     e = evaluate(reg, {Source("prices", "AAA"): _walk(120, seed=5)}, s, _hold, AT,
-                 Settings(FREE), family=(others, 0.0001))  # fmt: skip
-    assert e.trials == 4 and "pbo" in e.metrics
+                 Settings(FREE), family=from_run)  # fmt: skip
+    assert e.trials == 4 and "pbo" in e.metrics and len(seen) == 1
 
 
 def test_a_falling_strategy_has_no_min_track_record():
@@ -806,6 +813,13 @@ def test_a_us_dividend_is_paid_net_of_the_regimes_withholding(regime, kept):
     assert at[day] == pytest.approx(paid[day] - (1 - kept) * 2.0 / previous)
     assert {t: r for t, r in at.items() if t != day} == pytest.approx(
         {t: r for t, r in paid.items() if t != day})  # fmt: skip
+    if regime == "uk":
+        # UK dividend tax credits the 15% US withholding only when the ticker's currency reaches m.
+        flat = [_line(d, {"Close": 100.0, "Dividends": 5.0} if d == 15 else {"Close": 100.0})
+                for d in range(30)]  # fmt: skip
+        cash = evaluate(reg, {Source("prices", "AAA"): flat}, s, lambda _d, _n: {}, AT,
+                        Settings(FREE, regime="uk"))  # fmt: skip
+        assert cash.metrics["excess after tax"].value < -0.0011
 
 
 # Acting once per period of the horizon, as the tick does (#835)
