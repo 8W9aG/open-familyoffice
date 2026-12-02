@@ -31,3 +31,23 @@ So the source predicts that this rule fails in England. This draw tests that pre
 Expected, from the paper's result for England: a return per unit staked near or below 0.
 
 The claim is refuted if the return per unit staked is at or below 0, or the deflated Sharpe ratio is below the harness's level.
+
+## The result
+
+Rejected, as the paper's result for England predicts. Run on 2000-08-12 to 2026-05-24, 4,760 match dates, with 8,214 bets.
+
+| Measure | Value | Reference |
+| --- | --- | --- |
+| Return per unit staked | -1.8% | Random bets: -6.7%; the favourite at the average price: -5.2% |
+| Mean closing line value | -0.9% | 42.6% of bets beat the closing line |
+| Bankroll Sharpe ratio | -0.30 | Cash: +3.24 |
+| Max drawdown | -76.3% | — |
+| Deflated Sharpe ratio | 0.07 | Level 0.95 |
+
+- **It loses, but less than the market's margin.** The bookmakers' mean margin is 6.1%, and random bets lose 6.7%. Strong favourites at the best price lose 1.8%. So there is a favourite-longshot bias in England, and shopping for the best price recovers most of the margin, but not all of it.
+- With odds near 1.5, one unit bet has a standard deviation of about 0.7 units, so the standard error of the return over 8,214 bets is about 0.8 points. -1.8% is about 2 standard errors below 0.
+- Its closing line value is -0.9%, and only 42.6% of its bets beat the closing odds: on average, the price taken on Friday was worse than the market's price at kickoff.
+- After the paper's sample, which ends in 2017, its Sharpe ratio is +0.06, against -0.48 before. The losses are mostly before 2018. Whether the bias or the best prices changed after 2018 was not measured.
+- The drawdown of -76.3% comes from staking 1% of the bankroll on each of 8,214 bets at a negative return.
+
+Refuted. In England, strong favourites at the best individual bookmaker's price lose 1.8% per unit staked, so the market is close to efficient for them, as Angelini and De Angelis found. A test in Italy, Spain or Greece, where they found the bias large enough to profit from, needs those divisions registered as tickers.
