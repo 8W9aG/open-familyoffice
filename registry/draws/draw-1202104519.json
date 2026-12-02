@@ -1,0 +1,39 @@
+{
+  "id": "draw-1202104519",
+  "drawn_at": "2026-12-02T10:45:19.787152+00:00",
+  "seed": 787152,
+  "kind": "strategies",
+  "mode": "explore",
+  "market": "fx",
+  "horizon": "weekly",
+  "unit": null,
+  "notes": [
+    "mode: no strategies in fx at weekly to revise, so explore"
+  ],
+  "redraws": [
+    "market sports betting: no registered dataset prices it",
+    "market futures options: no registered dataset prices it",
+    "market prediction markets: no registered dataset prices it",
+    "market options: no registered dataset prices it"
+  ],
+  "suggestions": {
+    "tickers": [
+      "USDCHF",
+      "USDCAD",
+      "AUDUSD",
+      "GBPUSD",
+      "NZDUSD"
+    ],
+    "datasets": [
+      "yahoo-finance"
+    ],
+    "signals": [
+      "sec-xbrl",
+      "orats",
+      "congress-trades",
+      "gdelt",
+      "french-library"
+    ]
+  },
+  "branch": "experiment/draw-1202104519"
+}

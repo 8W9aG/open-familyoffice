@@ -12,18 +12,20 @@ from __future__ import annotations
 
 import math
 from collections.abc import Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import datetime
 from typing import Any
 
 from labinacan.figures.svg import Figure, Panel
 from markupsafe import Markup
 
+from open_familyoffice import cash
 from open_familyoffice.benchmarks import Policy, buy_and_hold
 from open_familyoffice.bootstrap import alternative_paths
 from open_familyoffice.costs import CostModel
 from open_familyoffice.evaluation import Estimate, Evaluation
 from open_familyoffice.harness import CAPITAL, Market, simulate
+from open_familyoffice.labels import METRICS
 from open_familyoffice.metrics import (
     cvar,
     max_drawdown,
@@ -284,21 +286,53 @@ def paper_market(ledger: Sequence[dict[str, Any]]) -> tuple[Market, Policy] | No
     return m, lambda now, _drifted: dict(targets[now])
 
 
-def paper(ledger: Sequence[dict[str, Any]], model: CostModel) -> Part | None:
+def paper_benchmark(m: Market, model: CostModel, periods: int) -> list[float]:
+    """The paper part's benchmark: buy and hold of the tickers that the ledger names.
+
+    Args:
+        m: The replayed market (:func:`paper_market`).
+        model: The cost model to charge.
+        periods: The number of returns of the paper run.
+
+    Returns:
+        Each period's return. A ledger that names no ticker has nothing to buy and hold,
+        so each is 0.
+    """
+    if not m.closes:
+        return [0.0] * periods
+    return list(simulate(m, buy_and_hold(sorted(m.closes)), model, CAPITAL).returns)
+
+
+def paper(ledger: Sequence[dict[str, Any]], model: CostModel,
+          bills: Sequence[dict[str, Any]] = ()) -> Part | None:  # fmt: skip
     """The paper part, from the unit's ledger, replayed through the harness's own loop.
+
+    Idle cash earns the bill rate, as in a backtest (#461, #526). When some period had a known
+    rate, the part also shows the Sharpe ratio over the bill rate. A ledger that never holds a
+    ticker has no buy and hold, so its benchmark is 0 a period. With no rate known either, it
+    has nothing to show.
 
     Args:
         ledger: The unit's ledger lines (``Store.ledger``).
         model: The cost model to charge, the same as the backtest's.
+        bills: DTB3's stored lines (``Store.records(cash.RISK_FREE)``), or none. With none,
+            idle cash earns nothing.
 
     Returns:
-        The part, or None with too few actions or no ticker ever held.
+        The part, or None with too few actions, or with no ticker held and no rate known.
     """
     made = paper_market(ledger)
-    if made is None or not made[0].closes:
+    if made is None:
         return None
-    m, policy = made
+    market, policy = made
+    m = replace(market, cash=cash.bill_returns(bills, market.times))
+    if not m.closes and not m.cash:
+        return None  # never held a ticker, and its cash earned nothing
     run = simulate(m, policy, model, CAPITAL)
-    held = simulate(m, buy_and_hold(sorted(m.closes)), model, CAPITAL)
-    series = [(run.times[i], run.returns[i], held.returns[i]) for i in range(len(run.times))]
-    return part("The paper record, net of costs", series)
+    held = paper_benchmark(m, model, len(run.returns))
+    series = [(run.times[i], run.returns[i], held[i]) for i in range(len(run.times))]
+    extra: tuple[tuple[str, str], ...] = ()
+    if run.bills and len(run.returns) >= MIN_RETURNS:
+        excess = cash.excess_sharpe(run.returns, run.bills)
+        extra = ((METRICS["sharpe, excess"][0], _estimate(excess)),)
+    return part("The paper record, net of costs", series, extra)
