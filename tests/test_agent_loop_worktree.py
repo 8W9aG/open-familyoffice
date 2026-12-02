@@ -1,0 +1,121 @@
+"""Tests for the worktree of scripts/agent_loop.sh: each loop works in its own."""
+
+from __future__ import annotations
+
+import json
+import os
+import stat
+import subprocess
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+LOOP = ROOT / "scripts" / "agent_loop.sh"
+RESULT = {"type": "result", "is_error": False, "num_turns": 1, "result": "RESULT: ok",
+          "usage": {"input_tokens": 1, "output_tokens": 1}}  # fmt: skip
+
+
+def _git(cwd: Path, *args: str) -> str:
+    done = subprocess.run(
+        ["git", "-c", "user.name=t", "-c", "user.email=t@example.com", *args],
+        cwd=cwd, capture_output=True, text=True, check=True,
+    )  # fmt: skip
+    return done.stdout.strip()
+
+
+def _repo(tmp_path: Path) -> Path:
+    """A clone of a bare origin with one commit on main, and a .env in the clone."""
+    origin = tmp_path / "origin.git"
+    _git(tmp_path, "init", "-q", "--bare", "-b", "main", str(origin))
+    main = tmp_path / "repo"
+    _git(tmp_path, "clone", "-q", str(origin), str(main))
+    (main / ".gitignore").write_text(".env\nlogs/\n")
+    _git(main, "add", ".gitignore")
+    _git(main, "commit", "-q", "-m", "first")
+    _git(main, "push", "-q", "origin", "HEAD:main")
+    (main / ".env").write_text("LOOP_TEST_KEY=from-main\n")
+    return main
+
+
+def _env(tmp_path: Path, script: str) -> dict[str, str]:
+    """PATH with a fake claude that runs ``script`` and then prints one result."""
+    bin_dir = tmp_path / "bin"
+    bin_dir.mkdir(exist_ok=True)
+    fake = bin_dir / "claude"
+    fake.write_text(
+        f"#!/usr/bin/env bash\n{script}\nprintf '%s\\n' '{json.dumps(RESULT)}'\n", encoding="utf-8"
+    )
+    fake.chmod(fake.stat().st_mode | stat.S_IEXEC)
+    return {**os.environ, "PATH": f"{bin_dir}:{os.environ['PATH']}"}
+
+
+def _loop(cwd: Path, env: dict[str, str], *args: str) -> subprocess.CompletedProcess[str]:
+    return subprocess.run(
+        [str(LOOP), "next-issue", "--quiet", *args],
+        cwd=cwd, env=env, capture_output=True, text=True, check=False, timeout=60,
+    )  # fmt: skip
+
+
+def test_the_loop_makes_its_worktree_and_runs_each_time_from_origin_main(tmp_path):
+    main = _repo(tmp_path)
+    seen = tmp_path / "seen"
+    env = _env(tmp_path, f'echo "$PWD $LOOP_TEST_KEY $(git rev-parse HEAD)" >> "{seen}"')
+    first = _loop(main, env, "--runs", "1")
+    assert first.returncode == 0, first.stderr
+    worktree = tmp_path / "repo-next-issue"
+    assert f"created the worktree {worktree}" in first.stderr
+    assert (worktree / ".env").is_symlink()
+    assert (worktree / ".env").resolve() == (main / ".env").resolve()
+    head = _git(main, "rev-parse", "origin/main")
+    folder, key, at = seen.read_text().split()
+    assert Path(folder).resolve() == worktree.resolve()
+    assert (key, at) == ("from-main", head)  # the main checkout's .env, at origin/main
+    assert (worktree / "logs" / "next-issue.jsonl").exists()
+    assert _git(main, "rev-parse", "--abbrev-ref", "HEAD") == "main"  # untouched
+
+    # A new commit on origin/main: the next run starts from it, in the same worktree.
+    (main / "a.txt").write_text("a")
+    _git(main, "add", "a.txt")
+    _git(main, "commit", "-q", "-m", "second")
+    _git(main, "push", "-q", "origin", "HEAD:main")
+    second = _loop(main, env, "--runs", "1")
+    assert second.returncode == 0, second.stderr
+    assert "created the worktree" not in second.stderr
+    assert seen.read_text().splitlines()[1].split()[2] == _git(main, "rev-parse", "origin/main")
+
+
+def test_the_loop_refuses_uncommitted_changes_and_stops_when_a_run_leaves_some(tmp_path):
+    main = _repo(tmp_path)
+    env = _env(tmp_path, "echo x > left-behind.txt")
+    done = _loop(main, env, "--runs", "3")
+    assert done.returncode == 2
+    assert "has uncommitted changes" in done.stderr and "left-behind.txt" in done.stderr
+    worktree = tmp_path / "repo-next-issue"
+    log = (worktree / "logs" / "next-issue.jsonl").read_text().splitlines()
+    assert len(log) == 1  # the first run ran, and the second refused to start
+    again = _loop(main, env, "--runs", "1")
+    assert again.returncode == 2 and "has uncommitted changes" in again.stderr
+
+
+def test_the_loop_refuses_a_folder_that_isnt_its_worktree(tmp_path):
+    main = _repo(tmp_path)
+    env = _env(tmp_path, "true")
+    other = tmp_path / "other"
+    other.mkdir()
+    done = _loop(main, env, "--worktree", str(other))
+    assert done.returncode == 2 and "is not a worktree of" in done.stderr
+    done = _loop(main, env, "--worktree", str(main))
+    assert done.returncode == 2 and "is the main checkout: pass --here" in done.stderr
+    done = _loop(other, env)
+    assert done.returncode == 2 and "not in a git repository" in done.stderr
+
+
+def test_the_loop_works_in_a_named_worktree_and_keeps_relative_paths(tmp_path):
+    main = _repo(tmp_path)
+    env = _env(tmp_path, "true")
+    done = _loop(main, env, "--runs", "1", "--worktree", "../mine", "--log", "my.jsonl")
+    assert done.returncode == 0, done.stderr
+    assert (tmp_path / "mine" / ".git").exists()
+    assert (main / "my.jsonl").exists()  # a relative --log is relative to where it started
+    dry = _loop(main, env, "--dry-run")
+    assert f"folder: {tmp_path / 'repo-next-issue'}" in dry.stderr
+    assert not (tmp_path / "repo-next-issue").exists()  # a dry run makes nothing

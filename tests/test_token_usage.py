@@ -181,7 +181,16 @@ def test_summarize_transcript_splits_loop_runs_and_counts_polls(tmp_path):
 
 def test_agent_loop_dry_run_and_mocked_execution(tmp_path):
     dry = subprocess.run(
-        [str(LOOP_SCRIPT), "land-experiment", "--runs", "3", "--max-budget-usd", "5", "--dry-run"],
+        [
+            str(LOOP_SCRIPT),
+            "land-experiment",
+            "--here",
+            "--runs",
+            "3",
+            "--max-budget-usd",
+            "5",
+            "--dry-run",
+        ],  # fmt: skip
         cwd=ROOT,
         capture_output=True,
         text=True,
@@ -261,7 +270,7 @@ fi
     log_file = tmp_path / "next-issue.jsonl"
     env = {**os.environ, "PATH": f"{bin_dir}:{os.environ['PATH']}"}
     res = subprocess.run(
-        [str(LOOP_SCRIPT), "next-issue", "--runs", "5", "--log", str(log_file)],
+        [str(LOOP_SCRIPT), "next-issue", "--here", "--runs", "5", "--log", str(log_file)],
         cwd=ROOT,
         env=env,
         capture_output=True,
@@ -359,8 +368,8 @@ printf '%s\\n' '{json.dumps(RESULT_EVENT)}'
 def _loop(tmp_path: Path, env: dict[str, str], *extra: str) -> subprocess.Popen[str]:
     """Start agent_loop.sh for next-issue with its log and stop file in ``tmp_path``."""
     return subprocess.Popen(
-        [str(LOOP_SCRIPT), "next-issue", "--runs", "5", "--log", str(tmp_path / "n.jsonl"),
-         "--stop-file", str(tmp_path / "stop"), *extra],
+        [str(LOOP_SCRIPT), "next-issue", "--here", "--runs", "5",
+         "--log", str(tmp_path / "n.jsonl"), "--stop-file", str(tmp_path / "stop"), *extra],
         cwd=ROOT, env=env, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True,
     )  # fmt: skip
 
