@@ -1,3 +1,7 @@
+# Crypto momentum on BTC and ETH
+
+This unit predates write-ups, so its spec's description (`crypto-momentum.yaml`) states its claim and rule. This page records a change to its verdict.
+
 
 ## Its family's trials (2026-12-02, #1256)
 
