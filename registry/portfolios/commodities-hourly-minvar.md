@@ -46,3 +46,55 @@ Those who lose to a netted, risk-weighted multi-strategy portfolio relative to s
 Expected: low annualized portfolio volatility well below both `precious-metals-overnight-gld` (19.2%) and `GLD`/`SLV` buy-and-hold; lower gross trading costs than the unnetted sum of the three sleeves thanks to `16:00` ET trade netting; positive net return after IBKR costs; and a clean diagnostic comparing `shrunk_min_variance` against naive `1/N` across the three sleeves (testing whether minimum-variance diversification lifts Sharpe ratio above `1/N` or suffers from over-allocating into the low-volatility, sparse `commodity-etf-intraday-momentum-rod` sleeve). Because `GLD` and `SLV` rallied strongly over 2024–2026 while the portfolio's sleeves spend most hours in cash or market-neutral pairs, we expect the portfolio to trail passive `GLD`/`SLV` buy-and-hold on raw total return while delivering far lower volatility and drawdown.
 
 Refuted if `commodities-hourly-minvar` fails to beat `1/N` of the same three strategies on net Sharpe ratio or excess Sharpe ratio over cash, if net return falls below three-month Treasury bills (`DTB3`), if DSR fails 0.95 or StepM fails to reject zero alpha, if `trading speed` fails Carver's one-third cost limit, or if `shrunk_min_variance` concentrates capital heavily into the negative-Sharpe `commodity-etf-intraday-momentum-rod` sleeve purely because of its low time-in-market volatility.
+
+## The result
+
+The test: `portfolios.evaluate_portfolio` on `commodities-hourly-minvar` (`weighting: shrunk_min_variance`, `window: 140` hourly bars, combining `gold-silver-ratio-hourly`, `precious-metals-overnight-gld`, and `commodity-etf-intraday-momentum-rod`), using Yahoo Finance hourly `GLD` and `SLV` bars and FRED `DTB3` from 2024-01-04 to 2026-12-01 (5,071 hourly periods, 2.91 years). Idle cash earns FRED's three-month bill rate (`DTB3`), fills pay Interactive Brokers US stock commissions and quoted spreads (1 bp on `GLD`, 2 bps on `SLV`), and the portfolio runs before tax because `gold-silver-ratio-hourly` holds short positions. The harness's default benchmark is passive buy-and-hold across the union of tickers (`GLD` and `SLV`).
+
+**Verdict label: rejected.** Look-ahead oracle, **position** (30.40% mean gross exposure, 32.52% time in market), **risk-free rate** (`DTB3`), and **regulated venues** passed. **Deflated Sharpe ratio** (**DSR 0.931** vs 0.95 over 1 trial), **StepM** (does not reject zero alpha at a 10% family-wise error rate), and **excess after costs and tax** (**−0.000055** a period against passive `GLD`+`SLV` buy-and-hold) failed, alongside warnings for **trading speed** (costs took **36%** of gross Sharpe, above Carver's one-third limit, #391), short positions outside UK tax rules (`tax`), default 0.20%/yr borrow fee (#554), Yahoo survivorship (#231), no historical crisis windows covered (#557), lower tail exponent 0.98 ± 0.06 (#455), and bad ticks (#441, #439).
+
+By sharp contrast, an **equal-weight `1/N` portfolio of the exact same three strategies achieved `candidate`** (DSR **0.980** pass, **StepM pass**, **trading speed 29% pass**, net Sharpe **+1.22**, max drawdown **−6.3%**):
+
+| Portfolio, sleeve, or benchmark (2024-01-04 to 2026-12-01, net) | Total | Ann. ret. | Ann. vol. | Raw Sharpe | Max DD | Costs (% cap / % SR) | Mean gross | Verdict |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| **`commodities-hourly-minvar` (`shrunk_min_variance`, 140)** | **+53.0%** | **+15.8%** | **18.6%** | **+0.88** | **−17.3%** | 27.2% (36%, fail) | 30.4% | `rejected` (DSR 0.931) |
+| **`1/N` of the same 3 strategies** | **+26.3%** | **+8.4%** | **6.8%** | **+1.22** | **−6.3%** | 9.7% (29%, pass) | 10.7% | `candidate` (DSR 0.980, StepM pass) |
+| Cash (`DTB3`) | +13.4% | +4.4% | 0.3% | +16.41 | 0.0% | — | 0.0% | benchmark |
+| Buy-and-hold (`GLD` + `SLV`) | +79.8% | +22.4% | 33.7% | +0.77 | −56.7% | — | 100.0% | benchmark |
+| Sleeve: `gold-silver-ratio-hourly` | +24.0% | +7.7% | 5.5% | +1.38 | −5.5% | — | — | `candidate` |
+| Sleeve: `precious-metals-overnight-gld` | +53.6% | +15.9% | 19.2% | +0.87 | −21.0% | — | — | `rejected` |
+| Sleeve: `commodity-etf-intraday-momentum-rod` | −1.0% | −0.3% | 2.4% | −0.13 | −6.6% | — | — | `rejected` |
+
+**The thesis was refuted on its central weighting hypothesis (`shrunk_min_variance` lost decisively to `1/N`), while its diversification and cash-beating claim held:**
+
+- Both portfolios beat three-month Treasury bills (+13.4%) in every single calendar year and protected capital during the 2026 precious-metals pullback (`GLD`+`SLV` −30.2%):
+  - **2024:** `minvar` +7.45%, `1/N` +6.34%, `DTB3` +5.13%, `GLD`+`SLV` +26.32%.
+  - **2025:** `minvar` +33.96%, `1/N` +13.45%, `DTB3` +4.22%, `GLD`+`SLV` +103.87%.
+  - **2026:** `minvar` +6.32%, `1/N` +4.68%, `DTB3` +3.54%, `GLD`+`SLV` −30.17%.
+- **Yet `shrunk_min_variance` nearly tripled volatility (18.6% vs 6.8%), nearly tripled max drawdown (−17.3% vs −6.3%), tripled turnover (36.6% vs 13.2%), failed `trading speed` (36% vs 29%), and dropped Sharpe from +1.22 to +0.88 relative to `1/N`.**
+
+## Sleeve correlations and why `shrunk_min_variance` acted as a time multiplexer
+
+The three hourly return streams are nearly orthogonal — pairwise hourly net return correlations are **+0.030** (`gold-silver-ratio-hourly` vs `precious-metals-overnight-gld`), **−0.008** (`gold-silver-ratio-hourly` vs `commodity-etf-intraday-momentum-rod`), and **+0.006** (`precious-metals-overnight-gld` vs `commodity-etf-intraday-momentum-rod`).
+
+Inspecting the actual weights returned by `portfolios.weights` across all 5,071 hourly bars explains why `shrunk_min_variance` behaved so differently from a low-variance blend:
+
+| Sleeve | Active bars (% of 5,071) | Mean weight when active | Received 100% weight when active |
+| --- | --- | --- | --- |
+| `gold-silver-ratio-hourly` | 578 (11.4%) | 94.4% | 81.3% of active bars |
+| `precious-metals-overnight-gld` | 721 (14.2%) | 90.2% | 86.7% of active bars |
+| `commodity-etf-intraday-momentum-rod` | 474 (9.3%) | 90.9% | 87.1% of active bars |
+
+- **Only 2.4% of hourly bars (124 of 5,071) had two or more sleeves active simultaneously** (32.5% had at least one active sleeve).
+- Because `portfolios.weights` evaluates each sleeve's trailing 140-bar covariance from its **current** holdings (`shares`) and assigns weight `0` to any sleeve currently in cash, whichever single sleeve happened to be open received **100% of portfolio capital** on **81%–87%** of its active bars.
+- Instead of suppressing the 19.2%-vol overnight sleeve or diversifying risk, `shrunk_min_variance` acted as a **full-notional time multiplexer**: allocating 100% every night to `precious-metals-overnight-gld` (driving portfolio volatility to 18.6% and return to +53.0%, almost identical to standalone `precious-metals-overnight-gld`'s 19.2% and +53.6%) and 100% at `14:30` ET to the negative-Sharpe `commodity-etf-intraday-momentum-rod` sleeve (tripling its turnover and pushing costs over Carver's one-third limit).
+- By contrast, static `1/N` capped each time-disjoint sleeve at one-third of capital even when the other two sat in bills — keeping volatility at 6.8%, drawdown at −6.3%, costs at 29% of gross Sharpe, and lifting the combined portfolio to **`candidate`** (Sharpe +1.22, DSR 0.980, StepM pass).
+
+## What it did without
+
+- **A multi-cycle hourly ETF record (`wanted: polygon-us-etf-intraday`).** Yahoo Finance's ~730-day hourly history spans only the 2024–2026 gold/silver bull run and its 2026 pullback, excluding multi-year precious-metals bear markets (2011–2015, 2021–2022) and historical crisis windows (#557). Recorded `polygon-us-etf-intraday` under `wanted` (#1039).
+- **Realized-return covariance estimation for time-disjoint sleeves.** For sparse intraday sleeves that rarely hold positions on the same bar, fitting covariance weights from each sleeve's instantaneous current shares turns `shrunk_min_variance` into a 100% single-sleeve allocator whenever only one sleeve is open. Future revisions of this portfolio should test static `weighting: equal` (already `candidate` here) or drop the negative-Sharpe `commodity-etf-intraday-momentum-rod` sleeve to pair `gold-silver-ratio-hourly` with `precious-metals-overnight-gld` cleanly.
+
+## Literature issues opened
+
+None new. Ledoit & Wolf (2004) is reviewed in `docs/literature/honey-shrunk-covariance.md`, DeMiguel, Garlappi & Uppal (2009) is reviewed in `docs/literature/`, and all three member strategies already track their own sources.
