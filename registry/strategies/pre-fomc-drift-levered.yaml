@@ -26,3 +26,7 @@ rule:
     weights: equal
     side: long
     gross: scale
+source:
+  cite: Lucca and Moench (2015)
+  sample_end: 2011-03-31
+  published: 2015

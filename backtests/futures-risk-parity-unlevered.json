@@ -598,6 +598,11 @@
       "name": "bad tick",
       "passed": false,
       "reason": "a warning that doesn't change the verdict (#439): ZB bar 2022-11-10T05:00:00+00:00 moved +3.73% (4.4\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "after the source",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#1342): 4004 periods after the sample end of Asness, Frazzini and Pedersen (2012), 2010-12-31: Sharpe ratio +0.38 against the benchmark's +0.72, mean excess -0.044% a period"
     }
   ],
   "strategy, net": {
@@ -628,6 +633,25 @@
     "dsr": 0.8665089931200398,
     "sharpe": 0.01846591883599993,
     "sharpe, excess": 0.0001806611360297632
+  },
+  "out of sample": {
+    "cite": "Asness, Frazzini and Pedersen (2012)",
+    "split": "2010-12-31",
+    "at": "sample end",
+    "minimum": 36,
+    "before": {
+      "periods": 2616,
+      "sharpe": 0.17287062821008128,
+      "benchmark sharpe": -0.08644647913311305,
+      "mean excess": 0.00013037259174311929
+    },
+    "after": {
+      "periods": 4004,
+      "sharpe": 0.3792165432948119,
+      "benchmark sharpe": 0.7162164776372597,
+      "mean excess": -0.0004449721778221778
+    },
+    "too short": false
   },
   "series": [
     ["2000-09-19T04:00:00+00:00", 0.0001658, 0.0243241],

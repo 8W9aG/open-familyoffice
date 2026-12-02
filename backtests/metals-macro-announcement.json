@@ -1747,6 +1747,11 @@
       "name": "bad tick",
       "passed": false,
       "reason": "a warning that doesn't change the verdict (#439): HG bar 2026-11-23T14:00:00+00:00 moved +2.50% (4.3\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "after the source",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#1342): 13755 periods after the publication of Savor and Wilson (2013), 2013-12-31: Sharpe ratio -0.38 against the benchmark's +23.43, mean excess -0.001% a period"
     }
   ],
   "strategy, net": {
@@ -1772,6 +1777,25 @@
     "dsr": 0.17929054358798585,
     "sharpe": -0.005064766131727691,
     "sharpe, excess": -0.012004053586606464
+  },
+  "out of sample": {
+    "cite": "Savor and Wilson (2013)",
+    "split": "2013-12-31",
+    "at": "publication",
+    "minimum": 36,
+    "before": {
+      "periods": 0,
+      "sharpe": null,
+      "benchmark sharpe": null,
+      "mean excess": null
+    },
+    "after": {
+      "periods": 13755,
+      "sharpe": -0.38376256226934125,
+      "benchmark sharpe": 23.430363456361793,
+      "mean excess": -1.241807342784442e-05
+    },
+    "too short": false
   },
   "series": [
     ["2024-07-11T05:00:00+00:00", 6.1e-06, 6.1e-06],

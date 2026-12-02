@@ -943,6 +943,11 @@
       "name": "bad tick",
       "passed": false,
       "reason": "a warning that doesn't change the verdict (#439): HG bar 2025-07-31T04:00:00+00:00 moved -22.25% (9.9\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "after the source",
+      "passed": true,
+      "reason": "a warning that doesn't change the verdict (#1342): 4255 periods after the sample end of Moskowitz, Ooi and Pedersen (2012), 2009-12-31: Sharpe ratio +0.41 against the benchmark's +10.32, mean excess +0.007% a period"
     }
   ],
   "strategy, net": {
@@ -968,6 +973,25 @@
     "dsr": 0.9089377544660728,
     "sharpe": 0.033092949557845995,
     "sharpe, excess": 0.01809283012029915
+  },
+  "out of sample": {
+    "cite": "Moskowitz, Ooi and Pedersen (2012)",
+    "split": "2009-12-31",
+    "at": "sample end",
+    "minimum": 36,
+    "before": {
+      "periods": 2379,
+      "sharpe": 0.7556972506268815,
+      "benchmark sharpe": 15.776359998014913,
+      "mean excess": 0.00012522980243799916
+    },
+    "after": {
+      "periods": 4255,
+      "sharpe": 0.40835179022820395,
+      "benchmark sharpe": 10.31893458135423,
+      "mean excess": 7.033229142185665e-05
+    },
+    "too short": false
   },
   "series": [
     ["2000-08-31T04:00:00+00:00", 0.0001706, 0.0001706],

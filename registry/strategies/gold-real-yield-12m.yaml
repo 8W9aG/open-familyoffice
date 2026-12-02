@@ -22,3 +22,6 @@ rule:
   sizing:
     weights: equal
     side: long
+source:
+  cite: Barsky, Epstein, Lafont-Mueller and Yoo (2021)
+  published: 2021

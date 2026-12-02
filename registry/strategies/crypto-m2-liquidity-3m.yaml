@@ -19,3 +19,7 @@ rule:
   sizing:
     weights: equal
     side: long
+source:
+  cite: Kokabian (2025)
+  sample_end: 2025
+  published: 2025

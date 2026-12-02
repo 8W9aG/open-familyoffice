@@ -2,10 +2,10 @@
   "strategy": "fx-majors-tsmom",
   "fingerprint": "50a8aa4ac39932a424b77583ebdb21f5dbe28538f7d84ed8016eb5129e524763",
   "context": "4f1e042273f69794c62ca60a96ca6863094fa6941b62caf47d42e5efdd5db806",
-  "run": "2026-12-02T12:18:23.377412+00:00",
+  "run": "2026-12-02T13:10:05.792167+00:00",
   "start": "1996-11-01T00:00:00+00:00",
   "end": "2026-12-02T00:00:00+00:00",
-  "periods": 7819,
+  "periods": 7820,
   "verdict": "rejected",
   "checks": [
     {
@@ -91,7 +91,7 @@
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): USDJPY, 7803 bars: gaps not counted, 0 runs of 5 or more equal closes, 2 suspect moves, first 2011-11-01T00:00:00+00:00, 0 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): USDJPY, 7804 bars: gaps not counted, 0 runs of 5 or more equal closes, 2 suspect moves, first 2011-11-01T00:00:00+00:00, 0 times revised"
     },
     {
       "name": "data quality",
@@ -841,38 +841,62 @@
     {
       "name": "FX carry",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#1081): no carry, because a rate wasn't known yet, for USDJPY in 1,197 of its 7,565 held periods"
+      "reason": "a warning that doesn't change the verdict (#1081): no carry, because a rate wasn't known yet, for USDJPY in 1,197 of its 7,566 held periods"
+    },
+    {
+      "name": "after the source",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#1342): 4406 periods after the sample end of Moskowitz, Ooi and Pedersen (2012), 2009-12-31: Sharpe ratio -0.13 against the benchmark's +0.84, mean excess -0.019% a period"
     }
   ],
   "strategy, net": {
-    "total": 0.5029091835906141,
-    "a year": 0.013634508078531171,
-    "volatility": 0.07952488423635776,
-    "sharpe": 0.21015062336234036,
+    "total": 0.5029036689279869,
+    "a year": 0.013634384443955705,
+    "volatility": 0.07952458278844773,
+    "sharpe": 0.21014958446277246,
     "max drawdown": -0.4006876863405431
   },
   "buy and hold": {
-    "total": 2.080532713664979,
-    "a year": 0.0381074727925359,
-    "volatility": 0.07506578644670613,
-    "sharpe": 0.5358654552666868,
+    "total": 2.0805038361144153,
+    "a year": 0.038107149310336874,
+    "volatility": 0.07506562591061708,
+    "sharpe": 0.5358622838630386,
     "max drawdown": -0.23542623390210593
   },
   "1/N": {
-    "a year": 0.004245367758324958,
-    "sharpe": 0.09607384202745135,
+    "a year": 0.004241123558309523,
+    "sharpe": 0.09601240034034371,
     "max drawdown": -0.3335702251181868
   },
   "metrics": {
-    "costs": 0.6916441721454458,
-    "turnover": 0.02656464229346529,
-    "mean gross exposure": 0.9674544522620661,
-    "time in market": 0.9675150274971224,
-    "capital efficiency": -0.006404476313746797,
-    "dsr": 0.8743406752037832,
-    "sharpe": 0.013034414137868195,
-    "sharpe, excess": -0.004835587790075754,
-    "excess over competitor": -2.383918283121356e-05
+    "costs": 0.6916441720393939,
+    "turnover": 0.026561245190097116,
+    "mean gross exposure": 0.9674585097287589,
+    "time in market": 0.9675191815856777,
+    "capital efficiency": -0.006404562154472211,
+    "dsr": 0.8743395002955158,
+    "sharpe": 0.013033516382633595,
+    "sharpe, excess": -0.0048353749322418895,
+    "excess over competitor": -2.3836553792929913e-05
+  },
+  "out of sample": {
+    "cite": "Moskowitz, Ooi and Pedersen (2012)",
+    "split": "2009-12-31",
+    "at": "sample end",
+    "minimum": 36,
+    "before": {
+      "periods": 3414,
+      "sharpe": 0.46287597020366966,
+      "benchmark sharpe": 0.39462604668585566,
+      "mean excess": 3.274871118922087e-05
+    },
+    "after": {
+      "periods": 4406,
+      "sharpe": -0.1324082691763158,
+      "benchmark sharpe": 0.8419161195730667,
+      "mean excess": -0.00018591693145710397
+    },
+    "too short": false
   },
   "series": [
     ["1996-11-01T00:00:00+00:00", 0.0002806, -0.0056948],
@@ -8691,8 +8715,9 @@
     ["2026-11-25T00:00:00+00:00", -0.0036413, 0.0008692],
     ["2026-11-26T00:00:00+00:00", -0.0016841, 1.26e-05],
     ["2026-11-27T00:00:00+00:00", 0.0016781, 0.0003356],
-    ["2026-11-30T00:00:00+00:00", 0.0022719, 0.0012407],
+    ["2026-11-28T00:00:00+00:00", 0.0003755, 0.0008154],
+    ["2026-11-30T00:00:00+00:00", 0.0018947, 0.0004241],
     ["2026-12-01T00:00:00+00:00", 0.0026462, 0.000289],
-    ["2026-12-02T00:00:00+00:00", 0.0030565, 0.0033529]
+    ["2026-12-02T00:00:00+00:00", 0.0030538, 0.0033444]
   ]
 }

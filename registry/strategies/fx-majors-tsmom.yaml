@@ -10,3 +10,7 @@ rule:
   sizing:
     weights: equal
     side: sign
+source:
+  cite: Moskowitz, Ooi and Pedersen (2012)
+  sample_end: 2009
+  published: 2012

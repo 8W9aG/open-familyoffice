@@ -31,3 +31,6 @@ rule:
   sizing:
     weights: equal
     side: long
+source:
+  cite: Pan and Peng (2024)
+  published: 2024

@@ -439,6 +439,7 @@ def schema() -> dict[str, Any]:
     Returns:
         The JSON Schema mapping written to ``registry/strategy.schema.json``.
     """
+    from open_familyoffice import source_dates
     from open_familyoffice.units import HORIZONS, STATUSES
     from open_familyoffice.wanted import ACCESS, IMPACTS
 
@@ -473,6 +474,7 @@ def schema() -> dict[str, Any]:
                        "additionalProperties": {"type": "array", "minItems": 2, "items": scalar}},
             "leverage": {"type": "number", "minimum": 1, "maximum": spec.MAX_LEVERAGE},
             "wanted": {"type": "array", "items": wanted},
+            "source": source_dates.schema(text),
         },
         "$defs": _rule_defs(),
     }  # fmt: skip

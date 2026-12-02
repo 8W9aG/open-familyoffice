@@ -12,3 +12,6 @@ rule:
     weights: equal
     side: long_short
     top: holdings
+source:
+  cite: Miffre and Rallis (2007)
+  published: 2007

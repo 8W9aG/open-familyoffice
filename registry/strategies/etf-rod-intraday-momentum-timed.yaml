@@ -20,3 +20,6 @@ rule:
   sizing:
     weights: equal
     side: sign
+source:
+  cite: Baltussen, Da, Lammers and Martens (2021)
+  published: 2021

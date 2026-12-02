@@ -35,3 +35,7 @@ wanted:
     adds: "Contract-level CME Globex OHLCV and top-of-book bid-ask quotes for ES, NQ, ZN, ZB, 6E, GC, HG, and agricultural futures to build Panama back-adjusted roll-free continuous series (#464, #898)."
     expected: "Replaces Yahoo's unadjusted front-month splice jumps and wide range-estimated spreads with real quoted futures spreads (~0.5-2 bps) and clean roll-adjusted returns."
     impact: high
+source:
+  cite: Moskowitz, Ooi and Pedersen (2012)
+  sample_end: 2009
+  published: 2012

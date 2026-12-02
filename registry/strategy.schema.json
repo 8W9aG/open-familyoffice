@@ -163,6 +163,53 @@
           "expected"
         ]
       }
+    },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "cite"
+      ],
+      "anyOf": [
+        {
+          "required": [
+            "sample_end"
+          ]
+        },
+        {
+          "required": [
+            "published"
+          ]
+        }
+      ],
+      "properties": {
+        "cite": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sample_end": {
+          "oneOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string",
+              "format": "date"
+            }
+          ]
+        },
+        "published": {
+          "oneOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string",
+              "format": "date"
+            }
+          ]
+        }
+      }
     }
   },
   "$defs": {

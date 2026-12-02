@@ -917,6 +917,11 @@
       "name": "bad tick",
       "passed": false,
       "reason": "a warning that doesn't change the verdict (#439): ZC bar 2026-05-18T04:00:00+00:00 moved +4.66% (4.2\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "after the source",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#1342): 4507 periods after the publication of Marshall, Cahan and Cahan (2008), 2008-12-31: Sharpe ratio -0.25 against the benchmark's +9.97, mean excess -0.013% a period"
     }
   ],
   "strategy, net": {
@@ -942,6 +947,25 @@
     "dsr": 0.32697193563011423,
     "sharpe": -0.005494851172244312,
     "sharpe, excess": -0.020562692996544504
+  },
+  "out of sample": {
+    "cite": "Marshall, Cahan and Cahan (2008)",
+    "split": "2008-12-31",
+    "at": "publication",
+    "minimum": 36,
+    "before": {
+      "periods": 2135,
+      "sharpe": 0.22659239206908413,
+      "benchmark sharpe": 17.393653160562792,
+      "mean excess": -3.79776580796253e-05
+    },
+    "after": {
+      "periods": 4507,
+      "sharpe": -0.24677850057387035,
+      "benchmark sharpe": 9.9730098741185,
+      "mean excess": -0.00013422689150210785
+    },
+    "too short": false
   },
   "series": [
     ["2000-07-18T04:00:00+00:00", 0.0001664, 0.0001664],

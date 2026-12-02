@@ -597,6 +597,11 @@
       "name": "bad tick",
       "passed": false,
       "reason": "a warning that doesn't change the verdict (#439): DBE bar 2026-03-02T05:00:00+00:00 moved +7.99% (4.3\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "after the source",
+      "passed": true,
+      "reason": "a warning that doesn't change the verdict (#1342): 1738 periods after the publication of Bakshi, Gao and Rossi (2019), 2019-12-31: Sharpe ratio +0.84 against the benchmark's +0.74, mean excess +0.015% a period"
     }
   ],
   "strategy, net": {
@@ -621,6 +626,25 @@
     "sharpe": 0.024644384450053795,
     "sharpe, excess": 0.017805201131617574,
     "excess over competitor": -0.0001930628413718338
+  },
+  "out of sample": {
+    "cite": "Bakshi, Gao and Rossi (2019)",
+    "split": "2019-12-31",
+    "at": "publication",
+    "minimum": 36,
+    "before": {
+      "periods": 3804,
+      "sharpe": 0.10087720962760696,
+      "benchmark sharpe": 0.51737421241827,
+      "mean excess": -0.00031507089905362775
+    },
+    "after": {
+      "periods": 1738,
+      "sharpe": 0.8406783391140853,
+      "benchmark sharpe": 0.7409231382487692,
+      "mean excess": 0.00015401467203682396
+    },
+    "too short": false
   },
   "series": [
     ["2004-11-19T05:00:00+00:00", 5.83e-05, 0.0088993],

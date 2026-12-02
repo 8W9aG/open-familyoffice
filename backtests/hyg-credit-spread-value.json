@@ -252,6 +252,11 @@
       "name": "bad tick",
       "passed": false,
       "reason": "a warning that doesn't change the verdict (#439): HYG bar 2026-09-01T04:00:00+00:00 moved -0.89% (4.4\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "after the source",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#1342): 3248 periods after the publication of Greenwood and Hanson (2013), 2013-12-31: Sharpe ratio +12.35 against the benchmark's +1.10, mean excess -0.001% a period"
     }
   ],
   "strategy, net": {
@@ -276,6 +281,25 @@
     "sharpe": 0.6624878092134585,
     "sharpe, excess": 0.0,
     "excess over competitor": -1.825703679619857e-05
+  },
+  "out of sample": {
+    "cite": "Greenwood and Hanson (2013)",
+    "split": "2013-12-31",
+    "at": "publication",
+    "minimum": 36,
+    "before": {
+      "periods": 1694,
+      "sharpe": 7.212847635819218,
+      "benchmark sharpe": 0.6589736565485371,
+      "mean excess": -3.85073199527745e-05
+    },
+    "after": {
+      "periods": 3248,
+      "sharpe": 12.346857525768474,
+      "benchmark sharpe": 1.104823536274706,
+      "mean excess": -1.1235283251231526e-05
+    },
+    "too short": false
   },
   "series": [
     ["2007-04-12T04:00:00+00:00", 0.0001364, 0.0002323],

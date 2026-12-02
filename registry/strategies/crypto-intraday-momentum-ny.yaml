@@ -23,3 +23,6 @@ rule:
   sizing:
     weights: equal
     side: sign
+source:
+  cite: Shen, Urquhart and Wang (2022)
+  published: 2022

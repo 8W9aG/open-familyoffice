@@ -20,3 +20,6 @@ rule:
     weights: equal
     side: long
     top: holdings
+source:
+  cite: Kang, Rouwenhorst and Tang (2020)
+  published: 2020

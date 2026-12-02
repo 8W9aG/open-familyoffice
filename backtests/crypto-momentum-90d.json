@@ -418,6 +418,11 @@
       "name": "bad tick",
       "passed": false,
       "reason": "a warning that doesn't change the verdict (#439): ETH-USD bar 2026-08-19T00:00:00+00:00 moved +17.48% (8.5\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "after the source",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#1342): 1796 periods after the publication of Liu and Tsyvinski (2021), 2021-12-31: Sharpe ratio -0.18 against the benchmark's +0.35, mean excess -0.068% a period"
     }
   ],
   "strategy, net": {
@@ -449,6 +454,25 @@
     "sharpe": 0.03700891717195131,
     "sharpe, excess": 0.03511454780069401,
     "excess over competitor": -0.0006545057407262543
+  },
+  "out of sample": {
+    "cite": "Liu and Tsyvinski (2021)",
+    "split": "2021-12-31",
+    "at": "publication",
+    "minimum": 36,
+    "before": {
+      "periods": 2662,
+      "sharpe": 1.0783309095726377,
+      "benchmark sharpe": 1.227873786181359,
+      "mean excess": -0.000495573328324568
+    },
+    "after": {
+      "periods": 1796,
+      "sharpe": -0.17695942733197317,
+      "benchmark sharpe": 0.35424279460552155,
+      "mean excess": -0.0006753331291759465
+    },
+    "too short": false
   },
   "series": [
     ["2014-09-18T00:00:00+00:00", 6e-07, -0.0719357],

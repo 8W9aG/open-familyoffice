@@ -30,3 +30,6 @@ rule:
     side: long
     top: holdings
     cap: cap
+source:
+  cite: Miffre and Rallis (2007)
+  published: 2007

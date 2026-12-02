@@ -46,3 +46,6 @@ rule:
   sizing:
     weights: equal
     side: sign
+source:
+  cite: Taylor, Peel and Sarno (2001)
+  published: 2001

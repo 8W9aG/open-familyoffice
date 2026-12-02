@@ -24,3 +24,6 @@ rule:
     weights: equal
     side: long
     top: top_n
+source:
+  cite: Jegadeesh and Titman (1993)
+  published: 1993
