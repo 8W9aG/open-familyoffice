@@ -1,8 +1,8 @@
 {
   "strategy": "hyg-credit-spread-value",
   "fingerprint": "a2379655e7f5248a621f06b51cc1aee2733c52b6dd7075c6f4b661406ec256a7",
-  "context": "346e2c0d8f4c94ab03473c90ab846c33f0b23a38654a43bb82a7926b3d73d710",
-  "run": "2026-12-02T00:49:42.209092+00:00",
+  "context": "b2dee9c67d7158769bf61df21bf687d8a0412d8028eadcbc61fb739aca6cf1fa",
+  "run": "2026-12-02T03:30:46.578785+00:00",
   "start": "2007-04-12T04:00:00+00:00",
   "end": "2026-12-01T05:00:00+00:00",
   "periods": 4942,
@@ -26,7 +26,7 @@
     {
       "name": "excess after costs and tax",
       "passed": false,
-      "reason": "its mean excess over the benchmark is -0.000014 a period"
+      "reason": "its mean excess over the benchmark is -0.000015 a period"
     },
     {
       "name": "position",
@@ -61,7 +61,7 @@
     {
       "name": "competitor",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#961): its mean excess over AGG is -0.000011 a period"
+      "reason": "a warning that doesn't change the verdict (#961): its mean excess over AGG is -0.000018 a period"
     },
     {
       "name": "data quality",
@@ -275,7 +275,7 @@
     "dsr": 1.0,
     "sharpe": 0.6624878092134585,
     "sharpe, excess": 0.0,
-    "excess over competitor": -1.0622532947093105e-05
+    "excess over competitor": -1.825703679619857e-05
   },
   "series": [
     ["2007-04-12T04:00:00+00:00", 0.0001364, 0.0002323],
