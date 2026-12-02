@@ -66,5 +66,12 @@ def test_step_reads_the_days_and_skips_fixtures_without_odds() -> None:
     default, state = fma.step([], [monday, bare], {})
     assert state is None
     assert [fc.bets for fc in default] == [()]
-    wide, _ = fma.step([], [monday], {"first_day": 0, "last_day": 4})
-    assert wide[0].bets == (betting.Bet(2, 1.0, "WH", 3.8),)
+    wide, _ = fma.step([], [monday, _match(BOOKS, FRIDAY)], {"first_day": 0, "last_day": 4})
+    assert [fc.bets for fc in wide] == [(betting.Bet(2, 1.0, "WH", 3.8),)] * 2
+
+
+def test_the_best_away_price_wins_whatever_the_book_name_or_home_price() -> None:
+    # B365 sorts first and has the best away price; WH has the better home and draw prices.
+    fc = fma.forecast(_match({"B365": (1.9, 3.2, 4.2), "WH": (2.2, 3.5, 3.9)}), 1, 3)
+    assert fc is not None
+    assert fc.bets == (betting.Bet(2, 1.0, "B365", 4.2),)

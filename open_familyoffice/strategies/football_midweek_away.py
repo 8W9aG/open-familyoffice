@@ -40,7 +40,7 @@ def forecast(match: betting.Match, first_day: int, last_day: int) -> betting.For
     mean = [statistics.fmean(1.0 / q[o] for _, q in quotes) for o in range(3)]  # pragma: no mutate
     total = sum(mean)
     probs = (mean[0] / total, mean[1] / total, mean[2] / total)
-    bets = ()
+    bets: tuple[betting.Bet, ...] = ()
     if first_day <= match.played.weekday() <= last_day:
         book, prices = max(quotes, key=lambda bq: bq[1][AWAY])
         bets = (betting.Bet(AWAY, 1.0, book, prices[AWAY]),)

@@ -70,5 +70,5 @@ A diagnostic outside the harness took every match with a best price and found th
 
 ## Literature issues
 
-- #1475: Krumer and Lechner (2018), the source.
-- #1476: Fischer and Haucap (2022), the mechanism's evidence that the odds are slow to price a change in the home advantage.
+- Issue #1475: Krumer and Lechner (2018), the source.
+- Issue #1476: Fischer and Haucap (2022), the mechanism's evidence that the odds are slow to price a change in the home advantage.
