@@ -38,7 +38,7 @@ from labinacan.progress import Stages, quiet
 
 from open_familyoffice import holdings, insiders, wikipedia
 from open_familyoffice import strategies as code
-from open_familyoffice.fetchers import FETCHERS, Fetcher, FetchSkipped, clear_xbrl
+from open_familyoffice.fetchers import FETCHERS, ROOTED, Fetcher, FetchSkipped, clear_xbrl
 from open_familyoffice.graphs import HORIZON, Graph, graph
 from open_familyoffice.portfolios import weights as holding_weights
 from open_familyoffice.schedule import DAILY, bar_horizon, due, finest
@@ -213,7 +213,8 @@ def _pull_one(store: Store, fetchers: Mapping[str, Fetcher], source: Source, bar
         return status
     known = store.bars(source, bars)
     try:
-        fetched = fetch(source.symbol, bars, known[-1].time if known else None)
+        rooted = {"root": store.root} if source.dataset in ROOTED else {}
+        fetched = fetch(source.symbol, bars, known[-1].time if known else None, **rooted)
         if not fetched and not known:
             # Leave last_pull unset so the next tick or cached rerun retries (#1096).
             store.log_pull(source, now, "no bars", horizon=bars)
