@@ -1,0 +1,7 @@
+title: STUMPY
+credit: Law, 2019, with Yeh et al., 2016
+section: Forecasts, calibration and scoring
+status: not applicable
+why: Matrix profiles find repeated shapes, odd shapes and regime changes. Neither paper shows that motifs
+  in prices predict. A causal use needs the left profile read at each window's end, and FLOSS waits about
+  five window-lengths to see a change.

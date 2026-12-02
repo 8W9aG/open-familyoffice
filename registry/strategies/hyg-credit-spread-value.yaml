@@ -1,0 +1,24 @@
+name: High-yield corporate bond timing on wide credit spreads
+description: "Quarterly credit-spread value timing on HYG, grounded in Fama and French (1989), Greenwood and Hanson (2013) and Asvanunt and Richardson (2017). At the start of each quarter it holds HYG when the ICE BofA US High Yield Index option-adjusted spread (FRED BAMLH0A0HYM2, point-in-time via ALFRED) exceeds its trailing 1,260-observation (~5-year) mean, and holds three-month Treasury bills otherwise. The benchmark is HYG bought and held. It is prelive: it trades nothing until promoted."
+horizon: quarterly
+status: prelive
+tickers: [HYG]
+datasets:
+  - {dataset: fred, symbol: BAMLH0A0HYM2}
+parameters:
+  spread_window: 1260
+rule:
+  score:
+    price: {}
+  when:
+    gt:
+      a:
+        series: {dataset: fred, symbol: BAMLH0A0HYM2}
+      b:
+        mean:
+          of:
+            series: {dataset: fred, symbol: BAMLH0A0HYM2}
+          window: spread_window
+  sizing:
+    weights: equal
+    side: long

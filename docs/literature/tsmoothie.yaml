@@ -1,0 +1,7 @@
+title: tsmoothie
+credit: Cerliani, 1.0.5
+section: Data sources and point-in-time data
+status: not applicable
+why: Its bootstraps resample a smoother's residuals, and its "stationary bootstrap" isn't Politis and
+  Romano's. They have no seed. Most of its smoothers are two-sided and look ahead. The project's own `bootstrap.py`
+  already does it right.

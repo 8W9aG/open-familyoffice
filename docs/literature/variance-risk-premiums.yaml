@@ -1,0 +1,6 @@
+credit: Carr & Wu, 2009
+section: 'Evaluation: Sharpe inference and overfitting'
+status: planned
+why: A swap rate built from a strip of option prices exceeded SPX's realised variance by 2.74 points on
+  average, 1996–2003. The premium survives the bid-ask for indexes, not stocks. optionsDX's chains can
+  build the rate. The sample has no large crash, so Covid is the test here.

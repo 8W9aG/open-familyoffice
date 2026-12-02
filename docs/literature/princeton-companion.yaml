@@ -1,0 +1,5 @@
+credit: Gowers, ed., 2008
+section: 'Evaluation: Sharpe inference and overfitting'
+status: not applicable
+why: Nine articles, from the central limit theorem to Black–Scholes and James–Stein shrinkage, as a map
+  from each idea to the reviews that use it. Every limit theorem in them assumes independence.

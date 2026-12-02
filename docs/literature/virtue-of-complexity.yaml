@@ -1,0 +1,6 @@
+credit: Kelly, Malamud & Zhou, 2024, with Nagel, 2025
+section: 'Evaluation: Sharpe inference and overfitting'
+status: planned
+why: 'High-dimensional random-feature ridge regressions beat linear baselines in US market timing, but
+  Nagel (2025) shows T = 12 gains collapse to volatility-timed momentum. Reinforces #551: benchmark OOS
+  R² against the prevailing mean on unstandardized returns.'

@@ -18,7 +18,7 @@ from __future__ import annotations
 import math
 import re
 from collections.abc import Container, Iterable
-from dataclasses import dataclass, field
+from dataclasses import astuple, dataclass, field
 from pathlib import Path
 from typing import Any
 
@@ -27,6 +27,7 @@ import yaml
 from open_familyoffice import expr, fields, reliance, search, spec
 from open_familyoffice.contracts import MONTH_CODES, STYLES, Chain, Contract, chain, contract
 from open_familyoffice.fields import RegistryError, choice, flag, ids, parameters, read_fields
+from open_familyoffice.pairs import FX, Rates, rates
 from open_familyoffice.quotes import Spread, spread
 from open_familyoffice.spec import MAX_LEVERAGE
 
@@ -40,7 +41,7 @@ FUTURES, OPTIONS, FUTURES_OPTIONS = "futures", "options", "futures options"
 # A series that describes the economy, such as CPI or GDP. It doesn't trade (#560).
 ECONOMIC = "economic"
 MARKETS = (
-    "equities", "bonds", "fx", "commodities", "crypto", "sports betting", "prediction markets",
+    "equities", "bonds", FX, "commodities", "crypto", "sports betting", "prediction markets",
     FUTURES, OPTIONS, FUTURES_OPTIONS, ECONOMIC)  # fmt: skip
 HORIZONS = ("quarterly", "monthly", "weekly", "daily", "hourly")
 ACCESS = ("free", "key", "paid")  # free, a free key, or a paid plan
@@ -101,6 +102,8 @@ class Ticker:
     tradable: bool = True
     spread: Spread | None = None  # its quoted spread, for a liquid fund (#841)
     wikipedia: str | None = None  # its article on English Wikipedia, for page views (#964)
+    aliases: tuple[str, ...] = ()  # other names that news gives it, in lower case (#963)
+    rates: Rates | None = None  # a tradable currency pair's, and only a pair's (#1081)
     strategies: list[str] = field(default_factory=list)  # the strategies that trade it
     portfolios: list[str] = field(default_factory=list)  # the portfolios that hold them
 
@@ -219,7 +222,8 @@ def _ticker(path: Path, data: Any) -> Ticker:
             block of another market. Or a ticker in the economic market is tradable.
     """
     required = {"name", "market", "venue", "regulated", "currency", "sources"}
-    f = read_fields(path, data, required, {"contract", "chain", "tradable", "spread", "wikipedia"})
+    optional = {"contract", "chain", "tradable", "spread", "wikipedia", "aliases", "rates"}
+    f = read_fields(path, data, required, optional)
     market = choice(path, "market", f["market"], MARKETS)
     tradable = flag(path, "tradable", f["tradable"]) if "tradable" in f else True
     if market == ECONOMIC and tradable:
@@ -231,20 +235,15 @@ def _ticker(path: Path, data: Any) -> Ticker:
             raise RegistryError(f"{path}: a ticker in {market} needs a {block} block")
         if block != wants and block in f:
             raise RegistryError(f"{path}: a ticker in {market} has no {block} block")
-    return Ticker(
-        path.stem,
-        f["name"],
-        market,
-        f["venue"],
-        flag(path, "regulated", f["regulated"]),
-        f["currency"],
-        _sources(path, "sources", f["sources"], 1),
-        contract(path, f["contract"]) if "contract" in f else None,
-        chain(path, f["chain"]) if "chain" in f else None,
-        tradable,
-        spread(path, f["spread"]) if "spread" in f else None,
-        fields.title(path, f["wikipedia"]) if "wikipedia" in f else None,
-    )
+    return Ticker(path.stem, f["name"], market, f["venue"],
+                  flag(path, "regulated", f["regulated"]), f["currency"],
+                  _sources(path, "sources", f["sources"], 1),
+                  contract(path, f["contract"]) if "contract" in f else None,
+                  chain(path, f["chain"]) if "chain" in f else None, tradable,
+                  spread(path, f["spread"]) if "spread" in f else None,
+                  fields.title(path, f["wikipedia"]) if "wikipedia" in f else None,
+                  aliases=fields.aliases(path, f.get("aliases", [])),
+                  rates=rates(path, f.get("rates"), market == FX and tradable))  # fmt: skip
 
 
 def _strategy(path: Path, data: Any) -> Strategy:
@@ -466,6 +465,7 @@ def load(root: Path = REGISTRY) -> Registry:
         _check("tickers", t.id, "dataset", [s.dataset for s in t.sources], reg.datasets)
         if t.chain is not None:
             _underlying(reg, t, t.chain)
+        _check("tickers", t.id, "rate", astuple(t.rates) if t.rates else (), reg.tickers)
         for dataset in dict.fromkeys(s.dataset for s in t.sources):
             reg.datasets[dataset].tickers.append(t.id)
     registered = {src for t in reg.tickers.values() for src in t.sources}

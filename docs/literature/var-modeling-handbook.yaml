@@ -1,0 +1,6 @@
+credit: Gregoriou, ed., 2009, with Lopez, 1998
+section: 'Evaluation: Sharpe inference and overfitting'
+status: planned
+why: The handbook is unread. VaR backtests have low power. At 99% and 250 days, a model that breaches
+  twice as often as stated is caught about a quarter of the time. A paper trade's risk check should use
+  95%, or many more days (#32).

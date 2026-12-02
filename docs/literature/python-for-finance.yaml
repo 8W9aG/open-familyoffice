@@ -1,0 +1,6 @@
+credit: Hilpisch, 2014, first edition
+section: 'Evaluation: Sharpe inference and overfitting'
+status: not applicable
+why: Python for finance, from pandas to a Monte Carlo derivatives library. Its one backtest is lagged
+  but has no costs and one parameter set chosen in sample. Its optimiser takes historical means as forecasts,
+  and its vega uses the wrong function.

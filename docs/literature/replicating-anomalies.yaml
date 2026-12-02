@@ -1,0 +1,5 @@
+credit: Hou, Xue & Zhang, 2020
+section: 'Evaluation: Sharpe inference and overfitting'
+status: planned
+why: 'Under NYSE breakpoints and value weights, most of 452 published anomalies fail, because microcaps
+  drove them. #11 reports how a strategy''s result moves with such choices.'

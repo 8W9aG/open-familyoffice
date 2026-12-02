@@ -9,6 +9,7 @@ tick does this, in order:
    reads hourly bars (#840). A series that several strategies need at the same bars is
    pulled at the finest of their horizons. While any strategy is active, and the registry has
    FRED, the bill rate that idle cash earns (:data:`cash.RISK_FREE`) is pulled daily (#461).
+   The short rates of each currency pair that it holds are pulled daily too (#1081).
 2. **Pull.** A series is due once in each period of its horizon (:mod:`schedule`). The tick
    pulls each due series, records each value that is new or revised (:class:`store.Store`),
    and logs the pull. A pull that fails is logged, and the tick goes on.
@@ -25,14 +26,17 @@ No real money moves. The ledgers are what the evaluation reads.
 from __future__ import annotations
 
 import json
+import sys
+import time
 from collections.abc import Callable, Iterable, Mapping
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from pathlib import Path
 
-from open_familyoffice import feed, fetchers, holdings, insiders, wikipedia
+from labinacan.progress import Stages, quiet
+
+from open_familyoffice import feed, fetchers, holdings, insiders, vintages, wikipedia
 from open_familyoffice import strategies as code
-from open_familyoffice.cash import RISK_FREE
 from open_familyoffice.fetchers import FETCHERS, Fetcher, FetchSkipped, clear_xbrl
 from open_familyoffice.graphs import HORIZON, Graph, graph
 from open_familyoffice.portfolios import close_values
@@ -92,8 +96,9 @@ def needs(registry: Registry, graphs: Iterable[Graph] | None = None) -> dict[Ser
                 wanted.setdefault((source, DAILY), []).append(DAILY)
             else:
                 wanted.setdefault((source, bar_horizon(s.horizon)), []).append(s.horizon)
-        if RISK_FREE.dataset in registry.datasets:  # what its idle cash earns (#461)
-            wanted.setdefault((RISK_FREE, DAILY), []).append(DAILY)
+        for rate in code.harness_series(registry, s):  # its cash's rates (#461, #1081)
+            if rate.dataset in registry.datasets:
+                wanted.setdefault((rate, DAILY), []).append(DAILY)
     for g in [graph(registry)] if graphs is None else graphs:
         for member in g.members:
             wanted.setdefault((member.source, DAILY), []).append(HORIZON)
@@ -108,6 +113,9 @@ def pull(
 ) -> dict[str, str]:
     """Pull each due series, record what is new or revised, and log each pull.
 
+    It says on stderr when each due series starts, as ``[i/N] pulling <series>``, and how
+    it ended, with the seconds it took (#1120). So a slow pull is never silent.
+
     Args:
         store: The store.
         fetchers: The fetcher of each dataset (:data:`fetchers.FETCHERS`).
@@ -116,38 +124,78 @@ def pull(
 
     Returns:
         Each series' status, by ``<dataset>/<symbol>``, with ``@hourly`` for hourly bars:
-        "ok", "not due", or why it failed.
+        "ok", "not due", "no bars" (first pull returned nothing), or why it failed.
     """
     clear_xbrl()
     insiders.clear()
     holdings.clear()
     statuses = {}
-    for (source, bars), horizon in needed.items():
+    wanted = {(s, b) for (s, b), h in needed.items() if due(store.last_pull(s, b), h, now)}
+    stages = Stages(len(wanted))
+    for (source, bars), _horizon in needed.items():
         key = series_key(source, bars)
-        if not due(store.last_pull(source, bars), horizon, now):
+        if (source, bars) not in wanted:
             statuses[key] = "not due"
             continue
-        fetch = fetchers.get(source.dataset)
-        if fetch is None:
-            statuses[key] = f"no fetcher for {source.dataset}"
-            store.log_pull(source, now, statuses[key], horizon=bars)
-            continue
-        known = store.bars(source, bars)
-        try:
-            new, revised = store.record(source, fetch(source.symbol, bars,
-                                        known[-1].time if known else None), now, bars)  # fmt: skip
-        except FetchSkipped as skipped:
-            statuses[key] = redact(str(skipped))
-            store.log_pull(source, now, statuses[key], horizon=bars)
-            continue
-        except Exception as error:  # noqa: BLE001 (one failed pull mustn't stop the tick)
-            statuses[key] = redact(f"error: {type(error).__name__}: {error}")[:300]
-            store.log_pull(source, now, statuses[key], horizon=bars)
-            continue
-        statuses[key] = "ok"
-        store.log_pull(source, now, "ok", new, revised, bars)
-        store.pulled(source, now, bars)
+        stages.next(f"pulling {key}")
+        started = _clock()
+        statuses[key] = _pull_one(store, fetchers, source, bars, now)
+        _say(f"{key}: {statuses[key]} in {_clock() - started:.0f}s")
     return statuses
+
+
+_clock = time.monotonic  # the seconds a pull's line reports; a test replaces it
+
+
+def _say(text: str) -> None:
+    """Print one progress line on stderr, unless the project's quiet option is set.
+
+    Args:
+        text: The line.
+    """
+    if not quiet():
+        # Flushing changes when the line shows, not what it says, so no test can tell.
+        print(text, file=sys.stderr, flush=True)  # pragma: no mutate, equivalent
+
+
+def _pull_one(store: Store, fetchers: Mapping[str, Fetcher], source: Source, bars: str,
+              now: datetime) -> str:  # fmt: skip
+    """Pull one due series, record what is new or revised, and log the pull.
+
+    Args:
+        store: The store.
+        fetchers: The fetcher of each dataset.
+        source: The series.
+        bars: Its bars' horizon.
+        now: The tick's time.
+
+    Returns:
+        "ok", or why it failed.
+    """
+    fetch = fetchers.get(source.dataset)
+    if fetch is None:
+        status = f"no fetcher for {source.dataset}"
+        store.log_pull(source, now, status, horizon=bars)
+        return status
+    known = store.bars(source, bars)
+    try:
+        fetched = fetch(source.symbol, bars, known[-1].time if known else None)
+        if not fetched and not known:
+            # Leave last_pull unset so the next tick or cached rerun retries (#1096).
+            store.log_pull(source, now, "no bars", horizon=bars)
+            return "no bars"
+        new, revised = store.record(source, fetched, now, bars)
+    except FetchSkipped as skipped:
+        status = redact(str(skipped))
+        store.log_pull(source, now, status, horizon=bars)
+        return status
+    except Exception as error:  # noqa: BLE001 (one failed pull mustn't stop the tick)
+        status = redact(f"error: {type(error).__name__}: {error}")[:300]
+        store.log_pull(source, now, status, horizon=bars)
+        return status
+    store.log_pull(source, now, "ok", new, revised, bars)
+    store.pulled(source, now, bars)
+    return "ok"
 
 
 def price(bars: list[Bar]) -> float | None:
@@ -218,7 +266,21 @@ def act_strategy(registry: Registry, store: Store, s: Strategy, now: datetime,
         )
         for src in sources
     }
-    data = code.Data(registry, series)
+
+    def first(src: Source) -> dict[float, float]:
+        """When each bar of ``src`` first became visible (#1074).
+
+        Args:
+            src: The series.
+
+        Returns:
+            The map of :func:`vintages.released`.
+        """
+        delay, timed = fetchers.BACKFILL.get(src.dataset), src.dataset in feed.SCHEDULED
+        records = store.records(src) if timed else store.records(src, bars)  # as series reads
+        return vintages.released(records, delay, timed, src.dataset in vintages.ESTIMATED)
+
+    data = code.Data(registry, series, first)
     try:
         targets = code.checked(s, targets_of(data, now))
     except Exception as error:  # noqa: BLE001 (one strategy mustn't stop the tick)

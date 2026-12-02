@@ -9,7 +9,8 @@ prices (:mod:`open_familyoffice.spreads`).
 The same loop runs the benchmarks (#261) on exactly the strategy's times. They are
 buy-and-hold of its universe in equal shares, and 1/N rebalanced each period when it holds
 two or more tickers. Capital not held in any ticker earns the bill rate (:mod:`cash`,
-#461). A planted look-ahead oracle runs through the loop too. The verdict
+#461). A currency pair earns its two short rates' gap, and takes no capital (:mod:`fxcarry`,
+#1081). A planted look-ahead oracle runs through the loop too. The verdict
 (:mod:`verdict`, #12) then judges the run, with the tax of each year under a named regime
 (:mod:`tax`).
 """
@@ -30,6 +31,7 @@ from open_familyoffice import (
     edges,
     fills,
     futures,
+    fxcarry,
     paydates,
     pointintime,
     quality,
@@ -58,57 +60,18 @@ from open_familyoffice.matching import Trade, reinvested
 from open_familyoffice.oracle import Oracle
 from open_familyoffice.pointintime import Feature
 from open_familyoffice.quotes import Spread, quoted
+from open_familyoffice.runs import Run as Run
 from open_familyoffice.schedule import due
 from open_familyoffice.spreads import lagged, monthly
-from open_familyoffice.strategies import Data, Targets, checked, point_targets
+from open_familyoffice.strategies import Data, Targets, checked, harness_series, point_targets
 from open_familyoffice.stress import report
 from open_familyoffice.tax import net_dividends
 from open_familyoffice.units import Registry, Source, Strategy
 from open_familyoffice.verdict import Case, judge, mean_gross
+from open_familyoffice.vintages import ESTIMATED, estimate, releases
 
 Records = Mapping[Source, Sequence[dict[str, Any]]]  # each series' stored lines
 CAPITAL = 100_000.0  # the starting capital, in the venue's currency, for costs and tax
-
-
-@dataclass(frozen=True)
-class Run:
-    """One backtest's results.
-
-    Attributes:
-        times: The end time of each period, as ISO 8601 times.
-        returns: Each period's return, net of costs.
-        turnover: The mean of each rebalance's summed absolute weight changes.
-        costs: The total cost, in currency.
-        trades: Every fill, in currency, for the tax.
-        short: Whether it ever held a short position, which puts the tax out of scope.
-        held: The weights held over each period (#219).
-        bills: The bill return of each period, which idle cash earned, or none when no
-            rate was known (#461).
-        financing: The total margin spread and borrow fees, in currency (#554).
-        max_fill_share: The largest fill's share of its bar's volume (#383).
-        capped: The fills cut to :data:`stress.PARTICIPATION` of their bar's volume.
-        unvolumed: The fills at a bar with no volume, which no cap could limit.
-        dividends: The dividends received on long positions, each at its pay day (#432).
-        unfilled: The maker orders that didn't fill because the next bar didn't trade
-            through (#439).
-        touched: The unfilled maker orders that touched the limit without trading through.
-    """
-
-    times: tuple[str, ...]
-    returns: tuple[float, ...]
-    turnover: float
-    costs: float
-    trades: tuple[Trade, ...]
-    short: bool
-    held: tuple[dict[str, float], ...] = ()
-    bills: tuple[float, ...] = ()
-    financing: float = 0.0
-    max_fill_share: float = 0.0
-    capped: int = 0
-    unvolumed: int = 0
-    dividends: tuple[Dividend, ...] = ()
-    unfilled: int = 0
-    touched: int = 0
 
 
 @dataclass(frozen=True)
@@ -129,6 +92,8 @@ class Market:
         roll_events: Each futures ticker's contract-level roll events, by bar time (#898).
         highs: Each ticker's bar high at each time it has one (#439).
         lows: Each ticker's bar low at each time it has one (#439).
+        carry: Each currency pair's carry a period, long, by the period's end, where both its
+            rates were known (#1081). Every pair has an entry, and none takes capital.
     """
 
     times: list[datetime]
@@ -144,6 +109,7 @@ class Market:
     roll_events: dict[str, dict[datetime, futures.Roll]] = field(default_factory=dict)
     highs: dict[str, dict[datetime, float]] = field(default_factory=dict)
     lows: dict[str, dict[datetime, float]] = field(default_factory=dict)
+    carry: dict[str, dict[datetime, float]] = field(default_factory=dict)
 
 
 def market(tickers: Mapping[str, Sequence[dict[str, Any]]], end: datetime,
@@ -190,10 +156,14 @@ def simulate(m: Market, policy: Policy, model: CostModel, capital: float,  # lon
     """Hold the policy's weights from each shared time to the next, net of costs.
 
     The share 1 − Σw earns the period's bill rate (``m.cash``). Over 100% invested, the
-    share is negative, and the borrowing pays it. With a ``horizon``, the policy acts at the
-    first time of each of its periods only, as the tick does (``schedule.due``, #835). With
-    ``maker`` true, each rebalance rests at the bar's close and fills only when the next bar
-    trades strictly through that limit (#439).
+    share is negative, and the borrowing pays it. A currency pair (``m.carry``) is a forward:
+    its weight is not in Σw, and it earns w times its carry (#1081). With a ``horizon``, the
+    policy acts at the first time of each of its periods only, as the tick does
+    (``schedule.due``, #835). With ``maker`` true, each rebalance rests at the bar's close and
+    fills only when the next bar trades strictly through that limit (#439). The rest of a fill
+    that the volume cap cut trades at the next bar, until the policy acts again. A period that
+    leaves no capital ruins the run: its return is −100%, and the run holds nothing after it
+    (#1069).
 
     Args:
         m: The market.
@@ -211,31 +181,33 @@ def simulate(m: Market, policy: Policy, model: CostModel, capital: float,  # lon
     costs, short, financed, last = 0.0, False, 0.0, None
     worst, capped, unvolumed = 0.0, 0, 0  # the fills against their bars' volume (#383)
     unfilled, touched = 0, 0  # maker orders that didn't trade through (#439)
+    ruined: str | None = None  # the end of the period that lost all the capital (#1069)
     owed: list[paydates.Receivable] = []  # dividends gone ex and not yet paid (#432)
     received: list[Dividend] = []
     # Index dividends once by enclosing bar instead of scanning every bar (#998).
     ex_divs = paydates.by_bar(m.dividends, m.times)
     reinvest_divs = paydates.by_bar(paydates.on_ex_date(m.dividends, m.pay_lags), m.times)
+    # The targets of the fills that the volume cap cut (#1069).
+    retry: dict[str, float] = {}  # pragma: no mutate, equivalent: the first bar always acts
     for start, end in pairwise(m.times):
         acts = horizon is None or due(last, horizon, start)  # else the weights drift
-        target, last = (policy(start, dict(weights)), start) if acts else (dict(weights), last)
+        target, last = (policy(start, dict(weights)), start) if acts else (weights | retry, last)
         # A ticker with no close at either end isn't listed yet or has stopped: it goes to cash.
         target = {k: w for k, w in target.items() if {start, end} <= m.closes[k].keys()}
-        cost = 0.0  # trade from the drifted weights to the targets, and charge each fill
+        cost, retried, retry = 0.0, ({} if acts else retry), {}  # trade, and charge each fill
         for ticker in sorted(set(weights) | set(target)):
             change = target.get(ticker, 0.0) - weights.get(ticker, 0.0)
             if change == 0:
                 continue
             price = m.closes[ticker][start]
-            if maker and end in m.closes[ticker]:  # a resting limit must trade through (#439)
+            stays = price <= 0  # no quantity can be sized at a futures close at or below 0
+            if not stays and maker and end in m.closes[ticker]:  # a limit must trade through
                 filled, touched_only = fills.limit_fill(m, ticker, end, change, price)
-                if not filled:
-                    unfilled, touched = unfilled + 1, touched + touched_only
-                    if ticker in weights:
-                        target[ticker] = weights[ticker]
-                    else:
-                        target.pop(ticker, None)
-                    continue
+                stays = not filled  # touched_only is False for a fill
+                unfilled, touched = unfilled + stays, touched + touched_only
+            if stays:
+                fills.hold(target, weights, ticker)
+                continue
             spread = m.spreads[ticker].get(start.strftime("%Y-%m"), 0.0) * price
             quantity, owned = abs(change) * capital / price, units.get(ticker, 0.0)
             if not target.get(ticker) and owned > 0:  # pragma: no mutate, sell out every unit
@@ -244,8 +216,8 @@ def simulate(m: Market, policy: Policy, model: CostModel, capital: float,  # lon
                 wanted, (quantity, share) = quantity, fills.capped(m, ticker, start, quantity)
                 unvolumed += share is None
                 worst = max(worst, share or 0.0)
-                if quantity < wanted:  # the rest waits for the policy's next action
-                    capped += 1
+                if quantity < wanted:  # the rest trades at the next bar, as a desk works it
+                    capped, retry[ticker] = capped + 1, target.get(ticker, 0.0)
                     moved = math.copysign(quantity * price / capital, change)
                     target[ticker] = weights.get(ticker, 0.0) + moved
             units[ticker] = owned + math.copysign(quantity, change)
@@ -254,8 +226,12 @@ def simulate(m: Market, policy: Policy, model: CostModel, capital: float,  # lon
             cost += fill
             trades.append(Trade(ticker, start.date(), math.copysign(quantity, change),
                                 price, fill))  # fmt: skip
+        # An exit that a retry finished leaves no weight of 0 behind.
+        target = {t: w for t, w in target.items() if w or t not in retried}
         short = short or any(w < 0 for w in target.values())
-        cost += futures.roll_cost(model, units, m, start, end)  # each roll is two fills (#391)
+        # Size rolls from current capital and target weights so roll costs track equity (#652).
+        rolled = {t: abs(w) * capital / m.closes[t][start] for t, w in target.items()}
+        cost += futures.roll_cost(model, rolled, m, start, end)  # each roll is two fills (#391)
         turnovers.append(sum(abs(target.get(t, 0.0) - weights.get(t, 0.0))
                              for t in set(weights) | set(target)))  # fmt: skip
         bar_divs = ex_divs.get(end, {})
@@ -263,29 +239,37 @@ def simulate(m: Market, policy: Policy, model: CostModel, capital: float,  # lon
                  / m.closes[t][start] - 1 for t in target}  # hold; the weights drift  # fmt: skip
         later = {t: paydates.deferred(bar_divs[t], m.pay_lags.get(t, {}), start, end)
                  for t in target if t in bar_divs}  # cash comes on their pay date  # fmt: skip
-        idle = 1 - sum(target.values()) - sum(share for _, share in owed)  # a receivable earns 0
+        # A pair posts no capital, so only the other holdings take cash from the bill (#1081).
+        funded = {t: w for t, w in target.items() if t not in m.carry}
+        idle = 1 - sum(funded.values()) - sum(share for _, share in owed)  # a receivable earns 0
         owed += [(pay, target[t] * d / m.closes[t][start]) for t, ds in later.items()
                  for pay, d in ds]  # fmt: skip
         if bar_divs:
             received += paydates.received(bar_divs, m.closes, m.pay_lags, m.currencies, target,
                                           capital - cost, start, end)  # fmt: skip
         bills.append(m.cash.get(end, 0.0))
-        invested = sum(w * moves[t] for t, w in target.items())
+        invested = sum(w * (moves[t] + m.carry.get(t, {}).get(end, 0.0)) for t, w in target.items())
         gross = invested + idle * bills[-1]
-        fee = cash.financing(target, (end - start).total_seconds() / 86_400, model) * capital
+        fee = cash.financing(funded, cash.days(start, end), model) * capital
         after = (capital - cost) * (1 + gross) - fee
-        returns.append(after / capital - 1)
+        returns.append(max(after, 0.0) / capital - 1)  # a loss stops at all the capital
         held.append(dict(target))
+        if after <= 0:  # no capital is left to trade, so the run stops in ruin (#1069)
+            ruined, costs, financed = end.isoformat(), costs + cost, financed + fee
+            break
         weights = {t: w * (1 + moves[t] - sum(d for _, d in later.get(t, ())) / m.closes[t][start])
                    / (1 + gross) for t, w in target.items()}  # fmt: skip
         owed = paydates.settle(owed, 1 + gross, end)
         if bar_reinvest := reinvest_divs.get(end):  # reinvested on the ex-date
             trades += reinvested(target, units, bar_reinvest, m.closes, start, end)
         costs, capital, financed = costs + cost, after, financed + fee
+    rest = m.times[len(returns) + 1 :]  # after a ruin, each period holds nothing
+    returns, turnovers = returns + [0.0] * len(rest), turnovers + [0.0] * len(rest)
+    held, bills = held + [{} for _ in rest], bills + [m.cash.get(t, 0.0) for t in rest]
     return Run(tuple(t.isoformat() for t in m.times[1:]), tuple(returns),
                statistics.fmean(turnovers), costs, tuple(trades), short, tuple(held),
                tuple(bills) if m.cash else (), financed, worst, capped, unvolumed,
-               tuple(received), unfilled, touched)  # fmt: skip
+               tuple(received), unfilled, touched, ruined)  # fmt: skip
 
 
 def benchmark_runs(m: Market, tickers: Sequence[str], model: CostModel,
@@ -317,21 +301,30 @@ def strategy_policy(registry: Registry, strategy: Strategy, records: Records,
         strategy: The strategy.
         records: Each of its series' stored lines.
         targets: Its ``targets`` function.
-        feed: What it may see at a time. The default is the bars known then (``basis``).
+        feed: What it may see at a time. The default is the bars known then (``basis``). For
+            a dataset in ``vintages.ESTIMATED``, the feed reads the lines with their estimated
+            first releases (``vintages.estimate``, #1133).
         events: Optional scheduled-event feed shared by a portfolio (#1036).
 
     Returns:
         The policy, which checks each set of targets (``strategies.checked``).
     """
-    # The bill rate is in the records for the cash, not for the strategy, unless it names it.
+    # The cash's rates are in the records for the harness, not for the strategy, unless it
+    # names them (#461, #1081).
     named = {
         *strategy.datasets,
         *(s for t in strategy.tickers for s in registry.tickers[t].sources),
     }
-    wanted = {src: lines for src, lines in records.items() if src not in ({cash.RISK_FREE} - named)}
+    hidden = set(harness_series(registry, strategy)) - named
+    wanted = {src: lines for src, lines in records.items() if src not in hidden}
+    # The feed reads the estimated first releases (#1133), as the history on the bars does. So
+    # the first vintage doesn't hold back the value at now. `first` reads the stored lines,
+    # because it applies the estimate itself, and the estimate must be applied once only.
+    shown = {src: estimate(lines) if src.dataset in ESTIMATED else lines
+             for src, lines in wanted.items()}  # fmt: skip
     # The same bars as basis, kept up to date as the run moves on, not rebuilt (#839).
-    read = incremental() if feed is basis else feed
-    ev = incremental_scheduled() if feed is basis else events
+    read, ev = (incremental(), incremental_scheduled()) if feed is basis else (feed, events)
+    first = releases(BACKFILL)  # each series' first visibility, worked out once (#1074)
 
     def policy(now: datetime, _drifted: dict[str, float]) -> dict[str, float]:
         """The strategy's checked targets at ``now``.
@@ -343,8 +336,9 @@ def strategy_policy(registry: Registry, strategy: Strategy, records: Records,
         Returns:
             The targets.
         """
-        lazy = Lazy(wanted, now, read, BACKFILL, events=ev)
-        return checked(strategy, targets(Data(registry, lazy), now))
+        lazy = Lazy(shown, now, read, BACKFILL, events=ev)
+        data = Data(registry, lazy, lambda src: first(wanted[src], src.dataset))
+        return checked(strategy, targets(data, now))
 
     return policy
 
@@ -389,9 +383,10 @@ class Settings:
     bad_tick_sigmas: float = quality.BAD_TICK
 
 
-def evaluate(registry: Registry, records: Records, strategy: Strategy, targets: Targets,
-             at: datetime, settings: Settings,
-             family: Family | FamilyOf | None = None) -> Evaluation:  # fmt: skip
+def evaluate(  # long-function: one run, then its benchmarks, its oracle and its checks
+    registry: Registry, records: Records, strategy: Strategy, targets: Targets, at: datetime,
+    settings: Settings, family: Family | FamilyOf | None = None,
+) -> Evaluation:  # fmt: skip
     """Backtest a strategy, run its benchmarks and the oracle, and give the verdict.
 
     Args:
@@ -423,6 +418,7 @@ def evaluate(registry: Registry, records: Records, strategy: Strategy, targets: 
                 pay_lags={t: paydates.lags(records.get(s, ()), at) for t, s in pays.items()},
                 currencies=money)  # fmt: skip
     m = futures.priced(m, {t: registry.tickers[t].contract for t in tickers})
+    m = fxcarry.carried(m, registry, records)  # each pair earns its rates' gap (#1081)
     pol = strategy_policy(registry, strategy, records, targets, settings.feed)
     run = simulate(m, pol, settings.venue, settings.capital, strategy.horizon, maker=settings.maker)
     family = (family(run.times, run.returns) if callable(family) else family) or _searched(
@@ -447,7 +443,8 @@ def evaluate(registry: Registry, records: Records, strategy: Strategy, targets: 
     e = _report(replace(judge(case), series=series), run, registry, tickers, settings,
                 extra | cm, strategy.leverage)  # fmt: skip
     extra_c = (cc + quality.checks(registry, records, firsts, at, strategy.horizon,
-               settings.bad_tick_sigmas) + pointintime.checks(settings.features, m))  # fmt: skip
+               settings.bad_tick_sigmas) + pointintime.checks(settings.features, m)
+               + fxcarry.check(m, run))  # fmt: skip
     return replace(e, checks=e.checks + extra_c + edges.check(strategy.edges, settings.graphs, at))
 
 

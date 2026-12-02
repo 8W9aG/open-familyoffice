@@ -1,0 +1,6 @@
+title: LiveTradeBench
+credit: Yu, Li & You, 2025
+section: 'Evaluation: Sharpe inference and overfitting'
+status: planned
+why: 21 LLM agents paper-traded live for 50 days, with no passive baseline. Equal-weight buy-and-hold
+  of the same 15 stocks beat all of them. Bears on RQ5 (#32) and the verdict's benchmark (#12).

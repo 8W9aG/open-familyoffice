@@ -1,0 +1,4 @@
+credit: Tetlock, 2007
+section: 'Evaluation: Sharpe inference and overfitting'
+status: planned
+why: 'Daily WSJ "Abreast of the Market" pessimism (prior-year PCA on Harvard IV-4, 1984–1999) predicts −8.1 bps next-day Dow returns followed by a 4-day reversal, driven entirely by 1992–1999 with a 4.4 bps/trade gross rule before costs. Guides #812, #965, and #966 on rolling point-in-time tone, publication-time cutoffs, and daily turnover cost hurdles.'

@@ -1,0 +1,6 @@
+credit: Politis & Romano, 1992
+section: 'Evaluation: Sharpe inference and overfitting'
+status: used
+why: Wrapping the data round before cutting blocks centres the block bootstrap on the sample mean. Valid
+  if $b \to \infty$ and $b/N \to 0$. `bootstrap.circular` implements it, but StepM fixes $b = 5$. Reviewed
+  from the 1991 Stanford report.

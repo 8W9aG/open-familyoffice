@@ -1,0 +1,5 @@
+credit: Lo, 2002
+section: 'Evaluation: Sharpe inference and overfitting'
+status: used
+why: 'The standard error of the Sharpe ratio, and the factor η(q) that converts it to a longer horizon
+  under serial correlation. #8 implements them.'

@@ -1,0 +1,5 @@
+credit: Gençay, 2026
+section: 'Evaluation: Sharpe inference and overfitting'
+status: planned
+why: 'An LLM agent''s strategies fail a leakage-safe, search-aware evaluation. One ledger entry point,
+  a planted look-ahead oracle, and a held-out interval beside DSR. Bears on #7 and the verdict (#12).'

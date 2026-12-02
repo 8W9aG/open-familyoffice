@@ -1,0 +1,5 @@
+credit: Graham, 1973
+section: 'Evaluation: Sharpe inference and overfitting'
+status: planned
+why: 'Graham''s seven defensive criteria were fixed in 1973, so every year since tests them out of sample.
+  Each needs point-in-time fundamentals, which #473 would add, and #474 reviews the published tests.'

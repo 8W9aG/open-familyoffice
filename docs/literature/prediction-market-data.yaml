@@ -1,0 +1,5 @@
+credit: Kalshi and Polymarket, 2026
+section: Forecasts, calibration and scoring
+status: used
+why: 'Both give trades, settled markets and resolutions with no key, but no historical order book. Polymarket''s
+  trades by market cover three years. #686 built a fetcher for each.'

@@ -19,7 +19,7 @@ from collections.abc import Mapping, Sequence
 from dataclasses import replace
 from datetime import datetime
 
-from open_familyoffice import betas, cash, portfolio_weights
+from open_familyoffice import betas, cash, fxcarry, portfolio_weights
 from open_familyoffice import capital as use
 from open_familyoffice.actions import CLOSE, basis
 from open_familyoffice.benchmarks import Policy
@@ -225,6 +225,7 @@ def evaluate_portfolio(registry: Registry, records: Records, portfolio: Portfoli
         dividends=net_dividends(m.dividends, money, settings.regime),
         cash=cash.bill_returns(records.get(cash.RISK_FREE, ()), m.times),
     )
+    m = fxcarry.carried(m, registry, records)  # each pair earns its rates' gap (#1081)
     model, capital, feed = settings.venue, settings.capital, settings.feed
     # The portfolio acts when its most frequent strategy is due, as the tick lets it.
     run = simulate(m, combined(registry, portfolio, records, targets_of, feed), model, capital,
@@ -247,4 +248,5 @@ def evaluate_portfolio(registry: Registry, records: Records, portfolio: Portfoli
              **use.report(alone, weights, seed=settings.seed)}  # fmt: skip
     base = benchmarks[0].returns
     series = tuple((run.times[i], run.returns[i], base[i]) for i in range(len(run.times)))
-    return _report(replace(judge(case), series=series), run, registry, tickers, settings, extra)
+    e = _report(replace(judge(case), series=series), run, registry, tickers, settings, extra)
+    return replace(e, checks=e.checks + fxcarry.check(m, run))

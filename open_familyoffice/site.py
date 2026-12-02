@@ -17,9 +17,10 @@ from typing import Any
 
 from labinacan.site import build
 from labinacan.site.maths import enable_maths
+from labinacan.site.pii import redact_text
 from markdown_it import MarkdownIt
 
-from open_familyoffice import autoeval, site_graph, tearsheet_view
+from open_familyoffice import autoeval, emotions, literature, site_graph, tearsheet_view
 from open_familyoffice import backtests as recorded
 from open_familyoffice.climb import Climb, Climbs
 from open_familyoffice.costs import VENUES
@@ -95,6 +96,7 @@ def units_section(
                        climb=_climb(kind, unit.id, store),
                        writeup=_writeup(root, kind, unit.id),
                        links=links.get(unit.id),  # only a ticker's page reads it
+                       news=emotions.news(kind, unit, store),  # an equity's emotions (#965)
                        **context)  # fmt: skip
 
     return section
@@ -163,9 +165,11 @@ def _writeup(root: Path, kind: str, unit_id: str) -> str | None:
     path = root / kind / f"{unit_id}.md"
     if not path.is_file():
         return None
-    md = MarkdownIt("gfm-like")
+    md = MarkdownIt("commonmark", {"html": False}).enable("table")
     enable_maths(md)
-    return str(md.render(path.read_text(encoding="utf-8")))
+    # UTF-8 is explicit for non-UTF-8 locales, which is equivalent on UTF-8 hosts.
+    text = redact_text(path.read_text(encoding="utf-8"))  # pragma: no mutate
+    return str(md.render(text))
 
 
 def _climb(kind: str, unit: str, store: Path | None) -> Climb | None:
@@ -458,15 +462,36 @@ def graphs_section(store: Path | None = None, now: datetime | None = None) -> Ca
     return section
 
 
+def _output_dir(argv: list[str] | None) -> Path:
+    """Read ``--output-dir`` from ``argv`` (or ``sys.argv``), defaulting to ``dist``.
+
+    Args:
+        argv: Command-line arguments, or None for ``sys.argv[1:]``.
+
+    Returns:
+        The output directory path.
+    """
+    import argparse
+
+    # None is falsy in argparse too, so False and None disable --help identically.
+    parser = argparse.ArgumentParser(add_help=False)  # pragma: no mutate
+    parser.add_argument("--output-dir", default="dist")
+    parsed, _ = parser.parse_known_args(argv)
+    return Path(parsed.output_dir)
+
+
 def main(argv: list[str] | None = None) -> None:
     """Build the site, with the units' pages, from the command line.
 
     Args:
         argv: The arguments of labinacan's build, or None for the command line's.
     """
+    if literature.LITERATURE.is_dir():
+        literature.write_index()
     store = os.environ.get(STORE_ENV)
     folder = Path(store) if store else None
     build.main(argv, sections=(units_section(store=folder), graphs_section(store=folder)))
+    literature.patch_source_link(_output_dir(argv))
 
 
 if __name__ == "__main__":

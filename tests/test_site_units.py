@@ -122,11 +122,29 @@ def test_an_empty_kind_says_it_has_none_yet(tmp_path):
     assert "No strategies yet." in (out / "strategies" / "index.html").read_text()
 
 
-def test_the_command_line_builds_with_the_units_section(monkeypatch):
+def test_the_command_line_builds_with_the_units_section(monkeypatch, tmp_path):
     seen = {}
+    out = tmp_path / "site"
+    index = out / "research" / "literature" / "index.html"
+    index.parent.mkdir(parents=True)
+    index.write_text("blob/main/docs/literature/README.md", encoding="utf-8")
+    written: list[bool] = []
+    monkeypatch.setattr(site.literature, "write_index", lambda: written.append(True))
     monkeypatch.setattr(site.build, "main", lambda argv, sections: seen.update(a=argv, s=sections))
-    site.main(["--output-dir", "x"])
-    assert seen["a"] == ["--output-dir", "x"] and len(seen["s"]) == 2
+    site.main(["--output-dir", str(out)])
+    assert seen["a"] == ["--output-dir", str(out)] and len(seen["s"]) == 2
+    assert written == [True]
+    assert index.read_text(encoding="utf-8") == "tree/main/docs/literature"
+    assert site._output_dir(None) == Path("dist")
+
+
+def test_main_skips_literature_index_when_folder_is_absent(monkeypatch, tmp_path):
+    called: list[bool] = []
+    monkeypatch.setattr(site.literature, "LITERATURE", tmp_path / "missing")
+    monkeypatch.setattr(site.literature, "write_index", lambda: called.append(True))
+    monkeypatch.setattr(site.build, "main", lambda argv, sections: None)
+    site.main(["--output-dir", str(tmp_path / "out")])
+    assert called == []
 
 
 def test_the_about_page_describes_each_kind_and_links_to_its_index(tmp_path):
@@ -161,3 +179,26 @@ def test_every_page_carries_fred_s_notice_and_terms(root, tmp_path):  # noqa: F8
             "Federal Reserve Bank of St. Louis." in text
         ), page
         assert 'href="https://fred.stlouisfed.org/docs/api/terms_of_use.html"' in text
+
+
+def test_writeup_escapes_raw_html_keeps_tables_and_runs_redaction(tmp_path, monkeypatch):
+    folder = tmp_path / "strategies"
+    folder.mkdir()
+    (folder / "demo.md").write_text(
+        "Intro <script>alert(1)</script>\n\n| A | B |\n| - | - |\n| 1 | 2 |\n",
+        encoding="utf-8",
+    )
+    seen: list[str] = []
+
+    def fake_redact(text: str) -> str:
+        seen.append(text)
+        return text.replace("Intro", "Redacted")
+
+    monkeypatch.setattr(site, "redact_text", fake_redact)
+    rendered = site._writeup(tmp_path, "strategies", "demo")
+    assert rendered is not None
+    assert len(seen) == 1
+    assert "Redacted" in rendered
+    assert "<script>" not in rendered
+    assert "&lt;script&gt;" in rendered
+    assert "<table>" in rendered

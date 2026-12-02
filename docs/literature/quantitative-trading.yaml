@@ -1,0 +1,6 @@
+credit: Chan, 2008, first edition
+section: Forecasts, calibration and scoring
+status: planned
+why: 'A practitioner''s list of the ways a backtest lies, most of which the harness already checks. Its
+  own replication cuts a published Sharpe of 4.47 to 0.25 before costs. #439 adds checks for bad ticks
+  and limit fills.'

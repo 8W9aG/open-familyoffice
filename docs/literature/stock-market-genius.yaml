@@ -1,0 +1,6 @@
+credit: Greenblatt, 1997
+section: 'Evaluation: Sharpe inference and overfitting'
+status: planned
+why: 'Special situations: spin-offs, merger securities, stocks after bankruptcy, restructurings. Each
+  is a dated EDGAR event, so a rule can run on it. The book''s examples are all chosen winners. #803 builds
+  the spin-off events.'

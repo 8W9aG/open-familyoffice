@@ -1,0 +1,259 @@
+"""News emotion counts per ticker, from GDELT's Global Knowledge Graph, fetched forward (#963).
+
+GDELT publishes a GKG batch every 15 minutes. Each row is one article, with the organisations
+it names and its GCAM scores: word counts from many dictionaries. The maintainer chose a fixed
+set of GCAM's own dimensions, named by their source, with no map to other emotions yet (#963).
+#965's definitions file sets that map before any return is read.
+
+An article counts for an equity when one of its organisations, cleaned, equals the ticker's
+cleaned name or one of its ``aliases`` (``units.Ticker``). Each mentioned ticker gets a bar per
+batch, with its mentions, words and :data:`DIMENSIONS`' counts, known at the batch's time.
+The series :data:`ALL` holds each batch's articles and words, the denominator. There is no
+history before the first run. The maintainer chose to fetch forward only on #812, with no
+back-fill through BigQuery.
+"""
+
+from __future__ import annotations
+
+import io
+import math
+import re
+import time
+import unicodedata
+import urllib.request
+import zipfile
+from collections.abc import Callable, Iterable, Mapping
+from datetime import UTC, datetime, timedelta
+
+from open_familyoffice import web
+from open_familyoffice.schedule import HOURLY
+from open_familyoffice.store import KNOWN, Bar, Store
+from open_familyoffice.units import Registry, Source
+
+DATASET = "gdelt"  # the store's dataset: one series per ticker, and ALL
+ALL = "all"  # the series of each batch's articles and words
+LATEST = "http://data.gdeltproject.org/gdeltv2/lastupdate.txt"  # the newest batches
+BATCH = "http://data.gdeltproject.org/gdeltv2/{stamp}.gkg.csv.zip"  # one GKG batch
+STEP = timedelta(minutes=15)  # the time between batches
+MOST = 8  # the batches one run reads at most: two hours, to catch up on missed runs
+GAP = 1.0  # seconds between downloads
+MAX_ZIP = 64 * 1024 * 1024  # cap on one downloaded GDELT batch zip
+MAX_CSV = 256 * 1024 * 1024  # cap on one decompressed GDELT GKG CSV
+FUTURE_GRACE = timedelta(hours=1)  # clock skew allowance for newest batch time
+AGENT = "open-familyoffice research"  # the User-Agent of every request
+ORGANISATIONS, GCAM = 13, 17  # the GKG 2.1 fields of the organisations and the GCAM scores
+# Each dimension's field name and its GCAM code, from GDELT's master codebook (2026-12-01)
+DIMENSIONS = {
+    "wna anger": "c15.15", "wna anticipation": "c15.20", "wna disgust": "c15.81",
+    "wna joy": "c15.167", "wna sadness": "c15.227", "wna surprise": "c15.254",
+    "wna negative-fear": "c15.198", "wna panic": "c15.204",
+    "liwc anxiety": "c5.33", "liwc anger": "c5.32", "liwc sadness": "c5.31",
+    "liwc positive": "c5.35", "liwc negative": "c5.34",
+    "lm negative": "c6.4", "lm positive": "c6.5", "lm uncertainty": "c6.6",
+}  # fmt: skip
+# Words that end a company's legal name, which news leaves out
+SUFFIXES = re.compile(r"\b(inc|incorporated|corp|corporation|co|company|plc|ltd|limited|"
+                      r"holdings|group|the|class [a-z]|common stock|sa|nv|ag|se)\b")  # fmt: skip
+
+Get = Callable[[str], bytes]  # reads one URL
+
+
+def clean(name: str) -> str:
+    """A company's name as news gives it: lower case, with no punctuation or legal suffix.
+
+    Args:
+        name: The name, such as "NVIDIA Corporation" or "Alphabet Inc. (Class A)".
+
+    Returns:
+        The cleaned name, such as "nvidia" or "alphabet", with no text in parentheses and
+        no accents.
+    """
+    plain = unicodedata.normalize("NFKD", name).encode("ascii", "ignore").decode().lower()
+    words = re.sub(r"[^a-z0-9& ]", " ", re.sub(r"\([^)]*\)", " ", plain)).split()
+    words = SUFFIXES.sub(" ", " ".join(words)).split()
+    while words and words[-1] in ("and", "&"):  # "Eli Lilly and Company" leaves an "and"
+        words.pop()
+    return " ".join(words)
+
+
+def names(registry: Registry) -> dict[str, str]:
+    """Each name that counts for an equity ticker: its cleaned name and its aliases.
+
+    Args:
+        registry: The registry.
+
+    Returns:
+        The ticker's id by each cleaned name. An alias wins over another ticker's name. Where
+        two tickers share one, the first by id keeps it.
+    """
+    found: dict[str, str] = {}
+    equities = [t for t in sorted(registry.tickers.values(), key=lambda t: t.id)
+                if t.market == "equities" and t.tradable]  # fmt: skip
+    for ticker in equities:  # an alias first, so it wins over another ticker's name
+        for alias in ticker.aliases:
+            found.setdefault(clean(alias), ticker.id)
+    for ticker in equities:
+        found.setdefault(clean(ticker.name), ticker.id)
+    return found
+
+
+def gcam(field: str) -> dict[str, float]:
+    """A GCAM field's word count and counts by code.
+
+    Args:
+        field: Such as "wc:30,c5.32:2,c15.15:1".
+
+    Returns:
+        Each code's count, with ``wc`` for the article's words.
+    """
+    out = {}
+    for part in field.split(","):
+        code, _, value = part.partition(":")
+        try:
+            parsed = float(value)
+        except ValueError:
+            continue  # a score that isn't a count, or an empty field
+        if math.isfinite(parsed):
+            out[code] = parsed
+    return out
+
+
+def rows(raw: bytes) -> list[list[str]]:
+    """A GKG batch's rows.
+
+    Args:
+        raw: The batch's zip.
+
+    Returns:
+        Each article's tab-separated fields.
+    """
+    with zipfile.ZipFile(io.BytesIO(raw)) as archive:
+        body = web.unzip(archive, archive.infolist()[0], "gdelt", MAX_CSV)
+    # A stray byte in a GDELT export is replaced rather than crashing the batch.
+    text = body.decode(errors="replace")  # pragma: no mutate
+    return [line.split("\t") for line in text.splitlines() if line]
+
+
+def bars(found: Iterable[list[str]], named: Mapping[str, str],
+         at: datetime) -> tuple[dict[str, Bar], Bar]:  # fmt: skip
+    """A batch's bar for each ticker it mentions, and its bar of every article.
+
+    Args:
+        found: The batch's rows (:func:`rows`).
+        named: The ticker's id by each name that counts for it (:func:`names`).
+        at: The batch's time, when its counts became public.
+
+    Returns:
+        Each mentioned ticker's bar, with ``mentions``, ``words`` and each of
+        :data:`DIMENSIONS`, and the :data:`ALL` bar, with ``articles`` and ``words``.
+    """
+    each: dict[str, dict[str, float]] = {}
+    articles = words = 0.0
+    for row in found:
+        if len(row) <= GCAM:
+            continue  # a short row: no scores to read
+        scores = gcam(row[GCAM])
+        articles, words = articles + 1, words + scores.get("wc", 0.0)
+        tickers = {named[o] for o in map(clean, row[ORGANISATIONS].split(";")) if o in named}
+        for ticker in tickers:
+            cell = each.setdefault(ticker, {"mentions": 0.0, "words": 0.0} |
+                                   dict.fromkeys(DIMENSIONS, 0.0))  # fmt: skip
+            cell["mentions"] += 1
+            cell["words"] += scores.get("wc", 0.0)
+            for name, code in DIMENSIONS.items():
+                cell[name] += scores.get(code, 0.0)
+    stamp, known = at.isoformat(), {KNOWN: at.timestamp()}
+    return ({t: Bar(stamp, cell | known) for t, cell in each.items()},
+            Bar(stamp, {"articles": articles, "words": words} | known))  # fmt: skip
+
+
+def fetch(url: str, gap: float = GAP) -> bytes:
+    """One file of GDELT's, after a pause.
+
+    Args:
+        url: The file's URL.
+        gap: Seconds to wait first.
+
+    Returns:
+        The file's bytes.
+    """
+    time.sleep(gap)
+    headers = {"User-Agent": AGENT}  # pragma: no mutate, equivalent: urllib fixes a name's case
+    request = urllib.request.Request(url, headers=headers)  # noqa: S310 (a fixed URL)
+    with urllib.request.urlopen(request, timeout=120) as response:  # noqa: S310 (a fixed URL)
+        return web.read(response, url, MAX_ZIP)
+
+
+def latest(get: Get) -> datetime:
+    """The time of GDELT's newest GKG batch.
+
+    Args:
+        get: Reads one URL.
+
+    Returns:
+        The batch's time, UTC.
+
+    Raises:
+        ValueError: The list names no GKG batch.
+    """
+    found = re.search(r"/(\d{14})\.gkg\.csv\.zip", get(LATEST).decode("ascii", "replace"))
+    if not found:
+        raise ValueError("GDELT's latest list names no GKG batch")
+    return datetime.strptime(found.group(1), "%Y%m%d%H%M%S").replace(tzinfo=UTC)
+
+
+def due(last: datetime | None, newest: datetime) -> list[datetime]:
+    """The batches to read: each after the last one recorded, up to the newest, at most MOST.
+
+    Args:
+        last: The last batch recorded, or None before the first run.
+        newest: GDELT's newest batch.
+
+    Returns:
+        The batches' times, oldest first. Only the newest before the first run.
+    """
+    if last is None:
+        return [newest]
+    count = min(MOST, int((newest - last) / STEP))
+    return [newest - STEP * k for k in reversed(range(count))]
+
+
+def pull(store: Store, registry: Registry, get: Get, now: datetime) -> dict[str, int]:
+    """Read each batch due, and record its tickers' bars and its bar of every article.
+
+    Args:
+        store: The store.
+        registry: The registry, for the tickers' names.
+        get: Reads one URL.
+        now: The time of the pull.
+
+    Returns:
+        How many batches were read and missing, and the ticker bars recorded.
+
+    Raises:
+        ValueError: GDELT's newest batch timestamp is beyond :data:`FUTURE_GRACE`.
+    """
+    import urllib.error
+
+    named, every = names(registry), Source(DATASET, ALL)
+    kept = store.bars(every, HOURLY)
+    last = datetime.fromisoformat(kept[-1].time) if kept else None
+    counts = {"batches": 0, "missing": 0, "bars": 0}
+    newest = latest(get)
+    if newest > now + FUTURE_GRACE:
+        raise ValueError(f"GDELT's latest batch {newest.isoformat()} is in the future")
+    for at in due(last, newest):
+        try:
+            raw = get(BATCH.format(stamp=at.strftime("%Y%m%d%H%M%S")))
+        except urllib.error.HTTPError as error:
+            if error.code != 404:
+                raise
+            counts["missing"] += 1  # GDELT skipped the batch
+            continue
+        tickers, total = bars(rows(raw), named, at)
+        for ticker, bar in tickers.items():
+            store.record(Source(DATASET, ticker), [bar], now, HOURLY)
+        store.record(every, [total], now, HOURLY)
+        counts["batches"] += 1
+        counts["bars"] += len(tickers)
+    return counts

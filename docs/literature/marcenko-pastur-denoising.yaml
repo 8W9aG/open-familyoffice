@@ -1,0 +1,6 @@
+credit: Hamid, 2024, Medium
+section: 'Evaluation: Sharpe inference and overfitting'
+status: not applicable
+why: 'A tutorial that keeps the eigenvalues above the noise edge and calls their eigenvectors portfolios.
+  It has no allocation rule and two coding errors. The edge is already `independence.noise_edge`, and
+  #871 reviews the primary source.'

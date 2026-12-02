@@ -13,8 +13,9 @@ A draw has four stages, in the order the maintainer set on 2026-11-29:
 When no registered dataset can price the drawn market at the drawn horizon, that stage alone is
 drawn again, and the draw records why. A market and horizon that a recent draw holds weigh
 less, so agents spread out. The agent must accept the draw: drawing again for a better one is
-cherry-picking. Each draw is a line in the draw ledger (:data:`LEDGER`), which the claim
-commits, so a draw that comes to nothing still counts.
+cherry-picking. Each draw is a file of its own in the draw ledger (:data:`LEDGER`). The claim
+commits it, so a draw that comes to nothing still counts. A shared file would make two claims
+conflict (#1076).
 """
 
 from __future__ import annotations
@@ -30,7 +31,7 @@ from typing import Any
 
 from open_familyoffice.units import ECONOMIC, HORIZONS, MARKETS, WEIGHTINGS, Registry, Strategy
 
-LEDGER = Path("registry/draws.jsonl")  # one line per draw
+LEDGER = Path("registry/draws")  # one file per draw, <id>.json, so no two draws touch one file
 KIND_ODDS = (("strategies", 10), ("portfolios", 1))  # the maintainer's 10 to 1
 REVISE_HALF = 20  # the units of a kind at which revise has half its cap
 REVISE_CAP = 0.5  # the most likely revise ever is, so the search keeps exploring
@@ -321,18 +322,18 @@ def _portfolio(rng: random.Random, registry: Registry, d: Draw) -> dict[str, lis
 # The ledger
 
 
-def entries(path: Path) -> list[dict[str, Any]]:
+def entries(folder: Path) -> list[dict[str, Any]]:
     """Every draw in the ledger.
 
     Args:
-        path: The ledger.
+        folder: The ledger's folder, of one ``<id>.json`` per draw.
 
     Returns:
         Each draw's entry, oldest first, none when there is no ledger yet.
     """
-    if not path.is_file():
-        return []
-    return [json.loads(line) for line in path.read_text().splitlines() if line.strip()]
+    found = [json.loads(p.read_text(encoding="utf-8"))  # pragma: no mutate, equivalent: UTF-8
+             for p in folder.glob("*.json")]  # fmt: skip
+    return sorted(found, key=lambda e: e["drawn_at"])
 
 
 def held(drawn: Iterable[dict[str, Any]], now: datetime) -> set[tuple[str, str]]:
@@ -374,16 +375,35 @@ def draw(registry: Registry, seed: int, now: datetime,
     return d
 
 
-def record(path: Path, d: Draw) -> None:
-    """Add a draw to the ledger.
+def path_of(folder: Path, d: Draw) -> Path:
+    """A draw's own file in the ledger.
 
     Args:
-        path: The ledger.
+        folder: The ledger's folder.
         d: The draw.
+
+    Returns:
+        ``<folder>/<id>.json``.
     """
-    path.parent.mkdir(parents=True, exist_ok=True)
-    with path.open("a", encoding="utf-8") as ledger:  # pragma: no mutate, equivalent: UTF-8
-        ledger.write(json.dumps(asdict(d) | {"branch": d.branch}) + "\n")
+    return folder / f"{d.id}.json"
+
+
+def record(folder: Path, d: Draw) -> Path:
+    """Add a draw to the ledger as a new file, so two draws never touch one file (#1076).
+
+    Args:
+        folder: The ledger's folder.
+        d: The draw.
+
+    Returns:
+        The draw's file. A draw whose id is in the ledger already makes ``open`` raise
+        ``FileExistsError``, so a draw is never overwritten.
+    """
+    folder.mkdir(parents=True, exist_ok=True)
+    path = path_of(folder, d)  # "x" below opens a new file only
+    with path.open("x", encoding="utf-8") as ledger:  # pragma: no mutate, equivalent: UTF-8
+        ledger.write(json.dumps(asdict(d) | {"branch": d.branch}, indent=2) + "\n")
+    return path
 
 
 def steps(d: Draw) -> list[str]:
@@ -396,9 +416,8 @@ def steps(d: Draw) -> list[str]:
         The steps, in order.
     """
     unit = d.unit or "<id>"
-    store = "--store <scratch folder>"
-    run = (f"uv run python scripts/backtest.py {unit} {store}" if d.kind == "strategies" else
-           f"uv run open-familyoffice evaluate-portfolio {unit} {store}")  # fmt: skip
+    run = (f"uv run python scripts/backtest.py {unit}" if d.kind == "strategies" else
+           f"uv run open-familyoffice evaluate-portfolio {unit} --store <folder>")  # fmt: skip
     read = (f"registry/{d.kind}/{d.unit}.yaml and registry/{d.kind}/{d.unit}.md: address "
             "what failed there, as a new trial in the same family" if d.unit else
             f"the suggestions: {json.dumps(d.suggestions)}")  # fmt: skip
@@ -407,8 +426,9 @@ def steps(d: Draw) -> list[str]:
         f"read {read}",
         f"write the thesis in registry/{d.kind}/{unit}.md before any test: the claim, the "
         "mechanism, its sources, the exact rule, the result expected and what refutes it",
-        f"git add {LEDGER} registry/{d.kind}/{unit}.md && git commit -m 'Claim {d.id}' && "
-        f"git push -u origin {d.branch} && gh pr create --draft --title '{d.id}: <thesis>'",
+        f"git add {path_of(LEDGER, d)} registry/{d.kind}/{unit}.md && "
+        f"git commit -m 'Claim {d.id}' && git push -u origin {d.branch} && "
+        f"gh pr create --draft --title '{d.id}: <thesis>'",
         f"write registry/{d.kind}/{unit}.yaml as a spec, then run: {run}",
         f"write up the result in registry/{d.kind}/{unit}.md, whatever it is, and open a "
         "literature issue for each new source",

@@ -1,0 +1,6 @@
+credit: Delatte, Nicolini & Manzi, 2026
+section: 'Evaluation: Sharpe inference and overfitting'
+status: planned
+why: 'A scikit-learn library for portfolio optimisation, with purged splitters, a deflated Sharpe ratio
+  and naive baselines. Its splitters default to no purge, its Sortino''s target is the mean, and no measure
+  has an error, so the project keeps its own. #332 takes its inverse-volatility baseline.'

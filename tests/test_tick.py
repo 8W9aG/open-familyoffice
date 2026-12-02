@@ -136,6 +136,51 @@ def test_a_failed_or_skipped_pull_is_logged_and_the_tick_goes_on(root, tmp_path)
     ]
 
 
+def test_a_first_pull_with_no_bars_reports_no_bars_and_retries_next_tick(tmp_path):
+    store = Store(tmp_path)
+    calls = 0
+
+    def flaky(symbol, horizon, last):
+        nonlocal calls
+        if symbol == "BBB":
+            return [Bar("2026-01-05T00:00:00+00:00", {"Close": 50.0})]
+        calls += 1
+        if calls == 1:
+            return []
+        if calls == 2:
+            return [Bar("2026-01-05T00:00:00+00:00", {"Close": 100.0})]
+        return []
+
+    aaa, bbb = Source("prices", "AAA"), Source("prices", "BBB")
+    needed = {(aaa, "daily"): "daily", (bbb, "daily"): "daily"}
+    assert tick.pull(store, {"prices": flaky}, needed, T0) == {
+        "prices/AAA": "no bars",
+        "prices/BBB": "ok",
+    }
+    assert store.last_pull(aaa, "daily") is None
+    assert store.last_pull(bbb, "daily") == T0
+    assert store.pulls()[0] == {
+        "dataset": "prices",
+        "symbol": "AAA",
+        "horizon": "daily",
+        "at": T0.isoformat(),
+        "status": "no bars",
+        "new": 0,
+        "revised": 0,
+    }
+    # Because last_pull stayed None, the next hour retries AAA while BBB stays not due.
+    assert tick.pull(store, {"prices": flaky}, needed, T1) == {
+        "prices/AAA": "ok",
+        "prices/BBB": "not due",
+    }
+    assert store.last_pull(aaa, "daily") == T1
+    # Once bars exist, a later pull with no new bars still reports ok.
+    assert tick.pull(store, {"prices": flaky}, {(aaa, "daily"): "daily"}, T2) == {
+        "prices/AAA": "ok"
+    }
+    assert store.last_pull(aaa, "daily") == T2
+
+
 def test_a_long_error_is_cut_to_300_characters(root, tmp_path):  # noqa: F811
     _status(root, "hold-a", "prelive")
     _status(root, "pair", "prelive")

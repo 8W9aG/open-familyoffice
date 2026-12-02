@@ -7,17 +7,25 @@ PROJECT_LINT := project-lint
 # when it has its read_at.txt (site.STORE_READ_AT). A local build without it shows no
 # paper data.
 STORE_COPY := .store
-DEPLOY_PREPARE := store-from-volume
+DEPLOY_PREPARE := store-from-volume literature-map
 # The site, with the units' pages (open_familyoffice/site.py).
 BUILD_COMMAND = $(BUILD_WRAPPER) $(if $(wildcard $(STORE_COPY)/read_at.txt),env OPENFAMILYOFFICE_STORE=$(STORE_COPY)) uv run python -m open_familyoffice.site --output-dir $(DIST_DIR) --pdfs
 
 include labinacan.mk
 
-.PHONY: project-lint sample-run store-from-volume
+.PHONY: project-lint sample-run store-from-volume literature-index literature-map
 
 # Copy the store from the Modal Volume, read-only, for the deploy's build (#300).
 store-from-volume:
 	uv run python scripts/store_from_volume.py $(STORE_COPY)
+
+# Build docs/literature/README.md from per-review docs/literature/*.yaml files (#1086).
+literature-index:
+	uv run python -m open_familyoffice.literature
+
+# Build and verify docs/literature/map.json outside review PRs, with cache (#1086).
+literature-map:
+	env -u MODAL_TOKEN_ID -u MODAL_TOKEN_SECRET uv run python scripts/build_literature_map.py
 
 # The project's own checks, which `make lint` runs: no word of another project.
 project-lint:
@@ -25,6 +33,8 @@ project-lint:
 	python3 scripts/check_leftovers.py
 # The real registry loads, and one tick runs on it with no network (#105).
 	uv run python scripts/check_registry.py
+# Every literature review has valid per-review index metadata (#1086).
+	uv run python -m open_familyoffice.literature --check
 
 # The site that CI's accessibility check opens: here, the example project's own site.
 sample-run: build

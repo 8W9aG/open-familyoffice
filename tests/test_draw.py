@@ -194,21 +194,60 @@ def test_an_explore_portfolio_holds_a_strategy_in_its_market():
 
 
 def test_the_ledger_records_each_draw_and_recent_ones_hold_their_place(tmp_path):
-    path = tmp_path / "registry" / "draws.jsonl"
-    assert d.entries(path) == []
+    folder = tmp_path / "registry" / "draws"
+    assert d.entries(folder) == []
     first = d.draw(_registry(), 7, NOW - timedelta(days=d.CLAIM_DAYS, seconds=1))
     second = d.draw(_registry(), 8, NOW)
-    d.record(path, first)
-    d.record(path, second)
-    lines = d.entries(path)
+    d.record(folder, second)  # the newer first: entries come back in drawn_at order
+    d.record(folder, first)
+    lines = d.entries(folder)
     assert [e["id"] for e in lines] == [first.id, second.id]
     assert lines[1]["branch"] == f"experiment/{second.id}" and lines[1]["seed"] == 8
     assert d.held(lines, NOW) == {(second.market, second.horizon)}
     edge = [dict(lines[0], drawn_at=(NOW - timedelta(days=d.CLAIM_DAYS)).isoformat())]
     assert d.held(edge, NOW) == {(first.market, first.horizon)}  # exactly the days: still held
     assert second.id == "draw-1201204005"
-    path.write_text(path.read_text() + "\n")  # a blank line is skipped
-    assert len(d.entries(path)) == 2
+
+
+# One file per draw, so two draws never conflict (#1076)
+
+
+def test_two_draws_add_two_new_files_and_change_no_existing_one(tmp_path):
+    folder = tmp_path / "draws"
+    first = d.draw(_registry(), 1, NOW)
+    path = d.record(folder, first)
+    assert path == folder / f"{first.id}.json" == d.path_of(folder, first)
+    before = path.read_bytes()
+    second = d.draw(_registry(), 2, NOW + timedelta(seconds=1))
+    d.record(folder, second)
+    assert sorted(p.name for p in folder.iterdir()) == [f"{first.id}.json", f"{second.id}.json"]
+    assert path.read_bytes() == before  # the first draw's file is untouched
+    assert before.decode() == json.dumps(d.asdict(first) | {"branch": first.branch},
+                                         indent=2) + "\n"  # fmt: skip
+
+
+def test_a_draw_whose_id_is_taken_is_refused_not_overwritten(tmp_path):
+    folder = tmp_path / "draws"
+    first = d.draw(_registry(), 1, NOW)
+    path = d.record(folder, first)
+    before = path.read_bytes()
+    with pytest.raises(FileExistsError):
+        d.record(folder, d.draw(_registry(), 2, NOW))  # the same second, so the same id
+    assert path.read_bytes() == before
+
+
+def test_the_shared_ledger_file_never_comes_back():
+    from pathlib import Path
+
+    root = Path(__file__).parents[1]
+    assert not (root / "registry" / "draws.jsonl").exists()
+    assert (
+        not (root / ".gitattributes").exists()
+        or "draws" not in (root / ".gitattributes").read_text()
+    )
+    assert Path("registry/draws") == d.LEDGER
+    for path in (root / d.LEDGER).glob("*.json"):  # each draw's file is named by its id
+        assert json.loads(path.read_text())["id"] == path.stem
 
 
 def test_the_steps_fill_in_the_id_branch_and_unit():
@@ -217,17 +256,20 @@ def test_the_steps_fill_in_the_id_branch_and_unit():
     steps = d.steps(explore)
     assert steps[0] == "git fetch origin && git switch -c experiment/draw-1 origin/main"
     assert steps[1] == 'read the suggestions: {"tickers": ["AAA"]}'
-    assert "registry/strategies/<id>.md" in steps[2]
-    assert steps[3].startswith("git add registry/draws.jsonl registry/strategies/<id>.md")
-    assert "scripts/backtest.py <id> --store" in steps[4]
+    assert steps[2] == ("write the thesis in registry/strategies/<id>.md before any test: the "
+                        "claim, the mechanism, its sources, the exact rule, the result expected "
+                        "and what refutes it")  # fmt: skip
+    assert steps[3].startswith("git add registry/draws/draw-1.json registry/strategies/<id>.md")
+    assert "uv run python scripts/backtest.py <id>" in steps[4]  # through the cache (#1093)
     assert steps[5] == (
         "write up the result in registry/strategies/<id>.md, whatever it is, "
         "and open a literature issue for each new source"
     )
     revise = d.Draw("draw-2", "t", 0, "portfolios", "revise", "bonds", "daily", unit="p1")
     steps = d.steps(revise)
-    assert steps[1].startswith("read registry/portfolios/p1.yaml and registry/portfolios/p1.md")
-    assert "open-familyoffice evaluate-portfolio p1 --store" in steps[4]
+    assert steps[1] == ("read registry/portfolios/p1.yaml and registry/portfolios/p1.md: "
+                        "address what failed there, as a new trial in the same family")  # fmt: skip
+    assert "open-familyoffice evaluate-portfolio p1 --store <folder>" in steps[4]
     assert steps[-1] == "land it with the land-experiment skill"
 
 
@@ -241,9 +283,9 @@ def test_the_command_draws_records_and_prints_the_steps(tmp_path, monkeypatch):
     shown = json.loads(result.output.split("\n1. ")[0])
     assert shown["seed"] == 4 and shown["branch"].startswith("experiment/draw-")
     assert "\n7. land it with the land-experiment skill" in result.output
-    assert len(d.entries(tmp_path / "draws.jsonl")) == 1
+    assert len(d.entries(tmp_path / "draws")) == 1
     dry = CliRunner().invoke(cli.main, [*args, "--dry-run"])
     assert dry.exit_code == 0 and "\n1. " not in dry.output
-    assert len(d.entries(tmp_path / "draws.jsonl")) == 1  # a dry run leaves the ledger
+    assert len(d.entries(tmp_path / "draws")) == 1  # a dry run leaves the ledger
     clock = CliRunner().invoke(cli.main, ["draw", "--registry", str(tmp_path), "--dry-run"])
     assert clock.exit_code == 0 and json.loads(clock.output)["seed"] >= 0

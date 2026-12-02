@@ -35,7 +35,6 @@ EXEMPT = (
     # A copy of publicsuffix.org's list, not code.
     "labinacan/data/public_suffix_list.dat",
     "tests/*",
-    "docs/literature/map.json",  # generated literature map (python -m labinacan.literature_map)
     "papers/*/results*.jsonl",  # generated result rows of a paper
     "backtests/*.json",  # a strategy's recorded backtest (scripts/backtest.py), one check a line
     "papers/*/README.md",  # a paper is one page, however long its argument

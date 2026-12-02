@@ -1,0 +1,6 @@
+title: 'Simplicity versus Complexity: HMM and HSMM'
+credit: Baitinger & Hoch, 2024
+section: 'Evaluation: Sharpe inference and overfitting'
+status: planned
+why: The richer regime model wins in sample and gives no gain out of sample. Its expanding refit with
+  filtered probabilities matches `econometrics.regimes`. Its Sharpe gaps are untested, over 36 variants.

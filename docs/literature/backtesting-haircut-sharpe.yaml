@@ -1,0 +1,5 @@
+credit: Harvey & Liu, 2015
+section: 'Evaluation: Sharpe inference and overfitting'
+status: planned
+why: 'Adjusts a Sharpe ratio''s p-value for the number of tests, with Bonferroni, Holm or BHY. The adjusted
+  p-value gives a haircut Sharpe ratio. #94 implements it on the trial ledger (#7).'

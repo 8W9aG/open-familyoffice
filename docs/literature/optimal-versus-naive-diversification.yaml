@@ -1,0 +1,6 @@
+title: Optimal Versus Naive Diversification
+credit: DeMiguel, Garlappi & Uppal, 2009
+section: 'Evaluation: Sharpe inference and overfitting'
+status: planned
+why: 'Optimised portfolios rarely beat 1/N out of sample on ten years of data, and turn over far more.
+  The reason 1/N is a benchmark in `docs/soundness.md` M7. #261 builds it on the strategy''s own times.'

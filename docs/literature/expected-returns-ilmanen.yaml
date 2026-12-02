@@ -1,0 +1,6 @@
+credit: Ilmanen, 2011
+section: 'Evaluation: Sharpe inference and overfitting'
+status: planned
+why: 'A survey of about a dozen premia, mostly on paper and in sample. Its G10 carry rule, rerun on FRED
+  data, kept a Sharpe ratio of 0.36 after 2010, against 0.69 before. Its warning about crash-risk premia
+  led to #557.'

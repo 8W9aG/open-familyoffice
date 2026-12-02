@@ -11,7 +11,6 @@ import json
 import math
 import statistics
 import sys
-import tempfile
 import time
 from datetime import UTC, datetime
 from pathlib import Path
@@ -218,7 +217,7 @@ def run_all(store_root: Path, venue: str = "ibkr-us-stocks", regime: str = "uk")
     """Evaluate all registered portfolios, the 1/N baseline, and the #596 pool-score climb.
 
     Args:
-        store_root: Local scratch store populated with the strategies' daily series.
+        store_root: The local store, filled with the strategies' daily series.
         venue: Cost model venue key.
         regime: Tax regime code.
 
@@ -267,37 +266,47 @@ def run_all(store_root: Path, venue: str = "ibkr-us-stocks", regime: str = "uk")
 
 
 def pull_held(store_root: Path) -> None:  # pragma: no cover (it pulls from the network)
-    """Fill the scratch store with every series that the portfolios' strategies read (#1040).
+    """Fill the store with every series that the portfolios' strategies read (#1040).
+
+    It pulls through the shared cache of ``pullcache``, so a series is fetched once (#1093).
 
     Args:
-        store_root: The scratch store.
+        store_root: The local store.
     """
-    from open_familyoffice.cash import RISK_FREE
     from open_familyoffice.fetchers import FETCHERS
+    from open_familyoffice.pullcache import CACHE, SHARED, pull_through
     from open_familyoffice.schedule import DAILY, bar_horizon
-    from open_familyoffice.strategies import reads
-    from open_familyoffice.tick import pull
+    from open_familyoffice.strategies import harness_series, reads
 
     reg = units.load()
     held = {h.strategy for p in reg.portfolios.values() for h in p.holdings}
-    plan = {(RISK_FREE, DAILY): DAILY}
+    plan = {}
     for unit in (reg.strategies[s] for s in sorted(held)):
         bars = bar_horizon(unit.horizon)
         plan |= {(source, bars): bars for source in reads(reg, unit)}
-    print(pull(Store(store_root), FETCHERS, plan, datetime.now(UTC)))
+        plan |= {(rate, DAILY): DAILY for rate in harness_series(reg, unit)}  # #461, #1081
+    print(pull_through(Store(store_root), Store(CACHE / SHARED), FETCHERS, plan,
+                       datetime.now(UTC)))  # fmt: skip
 
 
 def main() -> None:  # pragma: no cover
     """CLI entry point to evaluate portfolios and print a full #591 summary."""
-    tmp = Path(tempfile.gettempdir())
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("--store", type=Path, default=tmp / "ofo-portfolios")
-    parser.add_argument("--out", type=Path, default=tmp / "ofo-portfolios-summary.json")
+    parser.add_argument("--store", type=Path, default=None,
+                        help="the store; CACHE/portfolios by default (#1093)")  # fmt: skip
+    parser.add_argument(
+        "--out", type=Path, default=None, help="output path; CACHE/portfolios-summary.json"
+    )
     parser.add_argument("--pull", action="store_true", help="fill the store from the network first")
     args = parser.parse_args()
+    from open_familyoffice.pullcache import CACHE
+
+    args.store = args.store or CACHE / "portfolios"
+    args.out = args.out or CACHE / "portfolios-summary.json"
     if args.pull:
         pull_held(args.store)
     summary = run_all(args.store)
+    args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(json.dumps(summary, indent=2) + "\n", encoding="utf-8")
     print(f"Wrote full summary to {args.out}")
 

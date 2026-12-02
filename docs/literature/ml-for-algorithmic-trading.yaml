@@ -1,0 +1,5 @@
+credit: Jansen, 2020
+section: Forecasts, calibration and scoring
+status: not applicable
+why: The second edition's code. Its splitter is a sound walk-forward with a purge. Its boosting tuning
+  scores about 4,200 combinations before one held-out year, and it clips returns at whole-sample quantiles.

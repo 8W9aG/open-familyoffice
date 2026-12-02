@@ -1,0 +1,5 @@
+credit: Menkhoff, Sarno, Schmeling & Schrimpf, 2012
+section: Bonds, FX and commodities
+status: planned
+why: 'Currency carry earned 7.2% a year after spreads, with a skewness of −1.03, and pays for losses when
+  global FX volatility jumps. #656 would register the spot and short rates a carry strategy needs.'

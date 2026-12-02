@@ -1,0 +1,6 @@
+credit: Gao, Jiang & Yan, 2025
+section: Forecasts, calibration and scoring
+status: planned
+why: A date-only recall query measures what an LLM remembers about a firm-date. Memorised outcomes raise
+  a headline signal's power by about a third in the training window. The test is one-sided and needs first-token
+  probabilities.

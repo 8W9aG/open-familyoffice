@@ -1,0 +1,6 @@
+credit: Osborne, 2013
+section: Data sources and point-in-time data
+status: planned
+why: 'Missing data and outliers for surveys. Its imputations fit on the whole sample, which is look-ahead
+  in a backtest, and it removes true extremes, which in returns are the risk. Its rule to report all cleaning
+  gives #441.'

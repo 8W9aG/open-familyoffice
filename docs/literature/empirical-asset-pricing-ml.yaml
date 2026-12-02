@@ -1,0 +1,5 @@
+credit: Gu, Kelly & Xiu, 2020
+section: 'Evaluation: Sharpe inference and overfitting'
+status: planned
+why: Neural networks on 94 characteristics give a value-weighted long-short Sharpe ratio of 1.35 out of
+  sample, before costs, at 127% monthly turnover. The best of 13 models, so its trials count.

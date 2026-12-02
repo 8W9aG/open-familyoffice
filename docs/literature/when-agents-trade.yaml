@@ -1,0 +1,6 @@
+credit: Qian et al., 2025
+section: Forecasts, calibration and scoring
+status: not applicable
+why: 'Two-month live test of four agents and five LLMs on four assets at zero cost, with no code, duplicated
+  `HedgeFundAgent` rows and uneven day counts. Only 23 of 80 runs beat buy-and-hold, reinforcing RQ5''s
+  length floor and #800/#1001.'

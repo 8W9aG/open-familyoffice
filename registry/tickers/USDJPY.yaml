@@ -6,3 +6,6 @@ currency: JPY
 sources:
   - dataset: yahoo-finance
     symbol: "USDJPY=X"
+rates:
+  base: IR3TIB01USM156N
+  quote: IR3TIB01JPM156N

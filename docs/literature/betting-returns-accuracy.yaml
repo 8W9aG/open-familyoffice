@@ -1,0 +1,6 @@
+credit: Wunderlich & Memmert, 2020
+section: Forecasts, calibration and scoring
+status: planned
+why: A model can profit without beating the bookmaker's accuracy, since profit depends on where the two
+  err. Random bets can match a 15% return over 100 football bets more than 5% of the time. A betting verdict
+  needs a random-bets null, and keeps scores apart from return.

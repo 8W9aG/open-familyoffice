@@ -1,0 +1,6 @@
+credit: Clenow, 2019
+section: 'Evaluation: Sharpe inference and overfitting'
+status: planned
+why: Five Zipline strategies with sound advice on method but no variant count and no errors. Its continuous
+  futures show that a future's series must be built point-in-time (#464), and its idle cash earns nothing
+  (#461).

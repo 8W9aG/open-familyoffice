@@ -1,0 +1,30 @@
+{
+  "id": "draw-1201223101",
+  "drawn_at": "2026-12-01T22:31:01.075360+00:00",
+  "seed": 75360,
+  "kind": "strategies",
+  "mode": "explore",
+  "market": "commodities",
+  "horizon": "daily",
+  "unit": null,
+  "notes": [],
+  "redraws": [
+    "market futures options: no registered dataset prices it"
+  ],
+  "suggestions": {
+    "tickers": [
+      "GLD"
+    ],
+    "datasets": [
+      "yahoo-finance"
+    ],
+    "signals": [
+      "norgate-futures",
+      "football-data",
+      "sec-text",
+      "sec-xbrl",
+      "index-history"
+    ]
+  },
+  "branch": "experiment/draw-1201223101"
+}
