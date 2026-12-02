@@ -29,7 +29,7 @@ from datetime import datetime
 from typing import Any, cast
 
 from open_familyoffice import earnings as pead
-from open_familyoffice import spinoffs
+from open_familyoffice import fxcarry, spinoffs
 from open_familyoffice.benchmarks import benchmark_tickers
 from open_familyoffice.cash import RISK_FREE
 from open_familyoffice.interpreter import interpret
@@ -370,12 +370,32 @@ def reads(registry: Registry, strategy: Strategy) -> list[Source]:
     return [*firsts, *strategy.datasets, *filed(registry, strategy), *pays]
 
 
+def harness_series(registry: Registry, strategy: Strategy) -> list[Source]:
+    """The series that the harness reads for a strategy's cash, beside what :func:`reads` lists.
+
+    They are the bill rate that idle cash earns (#461). They are also the two short rates of
+    each currency pair that it or its benchmark holds (:mod:`fxcarry`, #1081). Each is
+    optional: a run without one earns nothing from it and warns. A strategy sees one only when
+    it names it.
+
+    Args:
+        registry: The registry.
+        strategy: The strategy.
+
+    Returns:
+        The bill rate, then the pairs' rates.
+    """
+    tickers = [*strategy.tickers, *benchmark_tickers(registry, strategy)]
+    return list(dict.fromkeys([RISK_FREE, *fxcarry.sources(registry, tickers)]))
+
+
 def records(registry: Registry, store: Store,
             held: list[Strategy]) -> dict[Source, list[dict[str, Any]]]:  # fmt: skip
     """The stored lines of every series that the strategies read, each at their bars (#840).
 
     An hourly strategy reads hourly bars, and any other daily bars
-    (:func:`schedule.bar_horizon`). The bill rate is daily for every strategy.
+    (:func:`schedule.bar_horizon`). The series of :func:`harness_series` are daily for every
+    strategy.
 
     Args:
         registry: The registry.
@@ -383,13 +403,13 @@ def records(registry: Registry, store: Store,
         held: The strategies, such as a portfolio's holdings.
 
     Returns:
-        Each series' lines, the bill rate's included.
+        Each series' lines, those of :func:`harness_series` included.
 
     Raises:
         ValueError: Two of the strategies read one series at different bars. The harness
             keeps one series of lines for each source, so it can't run them together yet.
     """
-    bars: dict[Source, str] = {RISK_FREE: DAILY}
+    bars = {source: DAILY for s in held for source in harness_series(registry, s)}
     for s in held:
         for source in reads(registry, s):
             horizon = DAILY if source.dataset == INSIDERS else bar_horizon(s.horizon)

@@ -223,6 +223,7 @@ The checklist has six parts. The items in parts 1 to 3 hold in every market. Par
 - Scale by trailing volatility only. Full-sample weights are look-ahead that the oracle can't see.
 - Carry strategies across bonds, FX and commodities lose together in global recessions, and currency carry has negative skew. Report the down-market beta (M6) and the crisis windows (#219).
 - Charge each market's costs and each roll. #317 (bonds), #318 (FX) and #319 (commodity rolls) hold those reviews.
+- Credit a currency pair with its carry. A held pair earns its base currency's short rate less its quote currency's, each day, and a short pays it (#1081). The pair is a forward: it posts no capital, so idle cash earns the bill rate on its notional. The rates are the OECD's monthly 3-month interbank rates, read as known at the time from FRED's vintages. Their first vintage is 2013-06-04, so a pair earns no carry before then, and the "FX carry" check warns.
 - *Reviews:* [Koijen et al.](literature/carry.md).
 
 Futures, options and futures options became markets of their own in #133. A strategy that sells options is short volatility, as merger arbitrage is. It needs the down-market beta (M6), the PSR with its skew and kurtosis (M2), and CVaR (#207). A future's backtest states its roll, and an option's states how it picks contracts from the chain (`registry/README.md`).

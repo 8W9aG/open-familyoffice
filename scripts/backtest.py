@@ -155,14 +155,13 @@ def run(
         SystemExit: The strategy has neither a rule nor code.
     """
     from open_familyoffice import units
-    from open_familyoffice.cash import RISK_FREE
     from open_familyoffice.costs import VENUES
     from open_familyoffice.fetchers import FETCHERS
     from open_familyoffice.harness import Settings, evaluate
     from open_familyoffice.pullcache import SHARED, pull_through
     from open_familyoffice.schedule import DAILY, bar_horizon
     from open_familyoffice.store import Store
-    from open_familyoffice.strategies import reads, records, targets_for
+    from open_familyoffice.strategies import harness_series, reads, records, targets_for
 
     registry = units.load()
     unit = registry.strategies[strategy]
@@ -172,9 +171,12 @@ def run(
     # Every series it reads, such as a ticker's filings beside its prices, as the CLI does.
     sources = reads(registry, unit)
     store = Store(root / strategy)
-    # Daily bars, as on the Volume, or hourly for an hourly strategy. The bill rate is daily.
+    # Daily bars, as on the Volume, or hourly for an hourly strategy. The cash's rates (the
+    # bill rate, and a currency pair's two short rates) are daily.
     bars = bar_horizon(unit.horizon)
-    plan = {(s, bars): bars for s in sources} | {(RISK_FREE, DAILY): DAILY}
+    plan = {(s, bars): bars for s in sources} | {
+        (s, DAILY): DAILY for s in harness_series(registry, unit)
+    }
     print(pull_through(store, Store(root / SHARED), FETCHERS, plan, datetime.now(UTC)))
     data = records(registry, store, [unit])
     missing = missing_tickers(registry, unit, data)
