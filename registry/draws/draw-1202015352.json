@@ -1,0 +1,32 @@
+{
+  "id": "draw-1202015352",
+  "drawn_at": "2026-12-02T01:53:52.520699+00:00",
+  "seed": 520699,
+  "kind": "strategies",
+  "mode": "explore",
+  "market": "commodities",
+  "horizon": "monthly",
+  "unit": null,
+  "notes": [],
+  "redraws": [
+    "market options: no registered dataset prices it",
+    "market sports betting: no registered dataset prices it",
+    "market prediction markets: no registered dataset prices it"
+  ],
+  "suggestions": {
+    "tickers": [
+      "GLD"
+    ],
+    "datasets": [
+      "yahoo-finance"
+    ],
+    "signals": [
+      "sec-13f",
+      "sec-text",
+      "norgate-futures",
+      "aqr-data-library",
+      "alpha-vantage"
+    ]
+  },
+  "branch": "experiment/draw-1202015352"
+}
