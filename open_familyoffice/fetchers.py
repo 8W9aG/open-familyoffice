@@ -139,7 +139,7 @@ def _kept(name: str, value: float) -> bool:
     Returns:
         True to keep it.
     """
-    return not math.isnan(value) and not (name in YAHOO_ACTIONS and value == 0)
+    return math.isfinite(value) and not (name in YAHOO_ACTIONS and value == 0)
 
 
 def fred(symbol: str, horizon: str, last: str | None) -> list[Bar]:
@@ -176,9 +176,19 @@ def fred(symbol: str, horizon: str, last: str | None) -> list[Bar]:
     rows: list[dict[str, str]] = []
     for start, end in api.windows(api.vintages(symbol, key)):
         rows += api.pages(symbol, key, start, end)
-    return [Bar(f"{o['date']}T00:00:00+00:00",
-                {"value": float(o["value"]), KNOWN: fred_known(o["realtime_start"])})
-            for o in api.merge(rows) if o["value"] != "."]  # fmt: skip
+    out = []
+    for obs in api.merge(rows):
+        if obs["value"] == ".":
+            continue
+        val = float(obs["value"])
+        if math.isfinite(val):
+            out.append(
+                Bar(
+                    f"{obs['date']}T00:00:00+00:00",
+                    {"value": val, KNOWN: fred_known(obs["realtime_start"])},
+                )
+            )
+    return out
 
 
 def fred_known(realtime_start: str) -> float:
@@ -343,7 +353,7 @@ def alpha_vantage(symbol: str, horizon: str, last: str | None) -> list[Bar]:
     query = {"function": "DIVIDENDS", "symbol": symbol, "apikey": key}
     url = f"{ALPHA_VANTAGE_URL}?{urllib.parse.urlencode(query)}"
     with urllib.request.urlopen(url, timeout=60) as response:  # noqa: S310 (a fixed https URL)
-        reply = json.load(response)
+        reply = json.loads(web.read(response, "alpha-vantage"))
     if "data" not in reply:
         raise FetchSkipped(f"no data: {' '.join(str(v) for v in reply.values())[:200]}")
     return dividend_bars(reply["data"], _start(last))
@@ -369,7 +379,10 @@ def dividend_bars(rows: list[dict[str, str]], start: str | None) -> list[Bar]:
         ex = row["ex_dividend_date"]
         if start is not None and ex < start:
             continue
-        values = {DIVIDEND: float(row["amount"])}
+        amount = float(row["amount"])
+        if not math.isfinite(amount):
+            continue
+        values = {DIVIDEND: amount}
         if row.get("payment_date", "None") != "None":
             lag = date.fromisoformat(row["payment_date"]) - date.fromisoformat(ex)
             values[PAY_LAG] = float(lag.days)

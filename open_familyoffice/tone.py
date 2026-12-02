@@ -21,6 +21,8 @@ from dataclasses import dataclass
 from itertools import groupby
 from pathlib import Path
 
+from open_familyoffice import web  # noqa: F401 (installs SameHostRedirects)
+
 DICTIONARY_FOLDER = "dictionaries"  # Volume subfolder holding runtime word lists
 DICTIONARY_FILE = "loughran-mcdonald.json"  # cached dictionary and version metadata
 FILINGS_FOLDER = "filings"  # Volume subfolder holding cached filing text JSON files
