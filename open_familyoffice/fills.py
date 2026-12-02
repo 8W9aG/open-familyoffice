@@ -181,3 +181,22 @@ def limit_check(unfilled: int, touched: int) -> Check:
         f"{LIMIT_WARNING}: {unfilled} maker orders didn't fill "
         f"({touched} touched the limit without trading through)",
     )
+
+
+def partial(held: float, moved: float, aim: float) -> float:
+    """A ticker's weight after a capped fill: what it held plus what moved, never past its aim.
+
+    Selling out sizes the sale by the units held, whose value can exceed the drifted weight.
+    So a capped sale could cross zero, and mark a long-only run short (#1223). The weight
+    stays between ``held`` and ``aim``. A deliberate flip from long to short, whose aim is
+    past zero, still crosses.
+
+    Args:
+        held: The weight before the fill.
+        moved: The weight the capped fill moved, with its sign.
+        aim: The weight the policy wanted.
+
+    Returns:
+        ``held + moved``, kept between ``held`` and ``aim``.
+    """
+    return min(max(held + moved, min(held, aim)), max(held, aim))
