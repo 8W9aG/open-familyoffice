@@ -1,4 +1,8 @@
-"""Financing in the simulator: the margin spread on borrowed cash, a borrow fee on shorts (#554)."""
+"""Financing in the simulator: the margin spread on borrowed cash, a borrow fee on shorts (#554).
+
+Its records also test `open_familyoffice.harness_checks.with_checks`: the financing metric, as
+a share of capital, and the survivorship check's wording.
+"""
 
 from dataclasses import replace
 

@@ -1,4 +1,8 @@
-"""The evaluation harness (#87) and its benchmarks (#261)."""
+"""The evaluation harness (#87) and its benchmarks (#261).
+
+Its evaluations also test `open_familyoffice.harness_checks.with_checks`: the tax,
+survivorship and venue checks that each record carries.
+"""
 
 import math
 import random
