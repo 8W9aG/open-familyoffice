@@ -1,0 +1,27 @@
+name: Pre-FOMC drift on SPY, sized to SPY's risk
+description: "A revision of pre-fomc-drift (draw-1202053645) that sizes the eve position to SPY's risk: it holds SPY at a gross of 5 from the close on the eve of each scheduled FOMC statement to the close on its day, and bills otherwise. The factor 5 is SPY's volatility over the unlevered rule's, 16.5% over 3.3%, from pre-fomc-drift's record. Borrowed cash pays the bill rate plus the margin spread. The eve comes from the macro calendar's fomc.ahead, with no look-ahead. The benchmark is SPY bought and held. It is prelive: it trades nothing until promoted."
+horizon: daily
+status: prelive
+tickers: [SPY]
+leverage: 5
+datasets:
+  - {dataset: macro-calendar, symbol: fomc.ahead}
+parameters:
+  lead: 1
+  scale: 5
+rule:
+  score:
+    price: {}
+  when:
+    and:
+      of:
+        - ge:
+            a: {series: {dataset: macro-calendar, symbol: fomc.ahead, field: days}}
+            b: {value: {name: lead}}
+        - le:
+            a: {series: {dataset: macro-calendar, symbol: fomc.ahead, field: days}}
+            b: {value: {name: lead}}
+  sizing:
+    weights: equal
+    side: long
+    gross: scale

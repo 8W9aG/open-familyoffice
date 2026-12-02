@@ -32,3 +32,30 @@ The factor 5 is the ratio of SPY's volatility to the rule's, 16.5% over 3.3%, ro
 Expected: a net Sharpe ratio near `pre-fomc-drift`'s 1.09, a mean return a year a little below SPY's 9.5%, and a drawdown much smaller than SPY's −49.4%.
 
 Refuted if the net Sharpe ratio falls below SPY's 0.63, or the deflated Sharpe ratio is below the harness's level. If the drift faded after 2016, as the earlier note suggests, five times the exposure magnifies those losing years.
+
+## The result
+
+The test: `scripts/backtest.py pre-fomc-drift-levered`, on Yahoo's daily SPY from 1993-02-01 to 2026-12-01 (8,517 periods), with the macro calendar's FOMC dates, idle cash at the three-month bill rate, margin at the bill rate plus the venue's spread, and UK tax.
+
+**Verdict label: candidate.** The deflated Sharpe ratio is 0.998 against the level 0.95, over 1 trial (#1217). StepM rejects a zero alpha. The mean excess over SPY after costs and tax is −0.000186 a period, so it isn't a paper trade.
+
+| Metric | This revision, net | `pre-fomc-drift`, net | SPY bought and held |
+| --- | --- | --- | --- |
+| A year | +6.4% | +3.6% | +10.4% |
+| Volatility | 16.3% | 3.3% | 18.5% |
+| Sharpe ratio | +0.46 | +1.09 | +0.62 |
+| Max drawdown | −43.6% | −6.4% | −55.4% |
+
+The book was in SPY on 3.1% of days, at a mean gross exposure of 15.3%. Costs came to 205.2% of capital, 45% of the Sharpe ratio before costs, against 23% for the unlevered rule.
+
+**The thesis did not hold.** It named a net Sharpe ratio below SPY's as a refutation, and 0.46 is below 0.62. Scaling the eve position by 5 brought the volatility up to SPY's, as planned, but it didn't keep the Sharpe ratio: the costs scale with the position, and the borrowed four-fifths pay the margin rate. So the Sharpe ratio fell from 1.09 to 0.46. The drawdown, −43.6%, was smaller than SPY's, but not far smaller, as expected. A handful of bad FOMC eves at five times the exposure cost almost as much as a bear market held at one. The unlevered rule's high Sharpe ratio came in part from being in bills 97% of the time, and that part doesn't scale.
+
+## What it did without
+
+- **The family's trial count.** The DSR counts 1 trial (#1217).
+- **The paper's window.** Close-to-close holding includes the reaction after the 14:00 statement, as in `pre-fomc-drift`.
+- **A cheaper way to lever.** A futures position would carry the leverage without the margin spread on borrowed cash.
+
+## Literature issues opened
+
+None. Lucca and Moench (2015) has a review already (`pre-fomc-drift`'s sources).
