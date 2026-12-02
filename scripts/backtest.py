@@ -40,6 +40,8 @@ from typing import Any
 from open_familyoffice.backtests import (
     BACKTESTS,
     BENCHMARK,
+    BILLS,
+    DIGITS,
     KEPT,
     NET,
     ONE_OVER_N,
@@ -227,8 +229,8 @@ def table(series: Sequence[Sequence[str | float]], result: Mapping[str, Any] | N
     start = datetime.fromisoformat(str(series[0][0]))
     end = datetime.fromisoformat(str(series[-1][0]))
     years = (end - start).days / YEAR
-    mine = summary([float(r[1]) for r in series], years)
-    theirs = summary([float(r[2]) for r in series], years)
+    bills = [float(b) for b in (result or {}).get(BILLS, [])]  # over the bills (#1348)
+    mine, theirs = (summary([float(r[k]) for r in series], years, bills) for k in (1, 2))
     found = split(result or {})
     extra = (" 1/N |", " --- |") if found else ("", "")
     lines = [f"{start.date()} to {end.date()}, {len(series)} periods", "",
@@ -257,6 +259,7 @@ def record(
         only results derived from them.
     """
     series = result["series"]
+    bills = [float(b) for b in result.get(BILLS, [])]  # the Sharpe ratio is over them (#1348)
     start, end = datetime.fromisoformat(series[0][0]), datetime.fromisoformat(series[-1][0])
     years = (end - start).days / YEAR
     kept: dict[str, Any] = {
@@ -272,11 +275,12 @@ def record(
         "periods": len(series),
         "verdict": result["verdict"],
         "checks": result["checks"],
-        NET: summary([float(r[1]) for r in series], years),
-        BENCHMARK: summary([float(r[2]) for r in series], years),
+        NET: summary([float(r[1]) for r in series], years, bills),
+        BENCHMARK: summary([float(r[2]) for r in series], years, bills),
         **({ONE_OVER_N: found} if (found := split(result)) else {}),
         "metrics": {k: result["metrics"][k]["value"] for k in KEPT if k in result["metrics"]},
         SERIES: compact(series),  # the page's charts are drawn from it (#878)
+        **({BILLS: [round(b, DIGITS) for b in bills]} if bills else {}),  # #1348
     }
     return with_split(kept, unit)  # the split at the source's date, when it names one (#1342)
 

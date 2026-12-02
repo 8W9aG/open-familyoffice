@@ -25,7 +25,7 @@ from open_familyoffice.bootstrap import alternative_paths
 from open_familyoffice.costs import CostModel
 from open_familyoffice.evaluation import Estimate, Evaluation
 from open_familyoffice.harness import CAPITAL, Market, simulate
-from open_familyoffice.labels import METRICS
+from open_familyoffice.labels import ANNUAL, METRICS, periods_a_year, yearly
 from open_familyoffice.metrics import (
     cvar,
     max_drawdown,
@@ -37,7 +37,7 @@ from open_familyoffice.metrics import (
 )
 
 MIN_RETURNS = 3  # the fewest returns a part needs for its numbers and charts
-SORTINO = "Sortino ratio, target 0"  # the label of a series' Sortino ratio
+SORTINO = "Sortino ratio, a year"  # the label of a series' Sortino ratio, over the bills (#1348)
 CVAR = "CVaR, worst 5% of periods"  # the label of a series' conditional value at risk
 
 
@@ -77,11 +77,31 @@ def _estimate(e: Estimate, places: int = 3) -> str:
     return text if e.se is None else f"{text} ± {e.se:.{places}f}"
 
 
-def numbers(returns: Sequence[float]) -> list[tuple[str, str]]:
+def _yearly(e: Estimate, per_year: float | None) -> Estimate:
+    """A per-period ratio and its error, a year's (#1348).
+
+    Args:
+        e: The ratio, per period.
+        per_year: The periods a year, or None to keep it per period.
+
+    Returns:
+        The ratio and its error, times the root of the periods a year.
+    """
+    if per_year is None:
+        return e
+    scale = math.sqrt(per_year)
+    return Estimate(e.value * scale, None if e.se is None else e.se * scale)
+
+
+def numbers(returns: Sequence[float], per_year: float | None = None,
+            bills: Sequence[float] = ()) -> list[tuple[str, str]]:  # fmt: skip
     """The risk and return of a series, each from ``metrics``.
 
     Args:
         returns: The period returns, at least :data:`MIN_RETURNS`.
+        per_year: The periods a year, which annualise the Sharpe and Sortino ratios
+            (#1348), or None to show them per period.
+        bills: Each period's bill return, which the two ratios are over, or none.
 
     Returns:
         Each number's label and text. A series with no spread, such as one that stays in
@@ -89,17 +109,20 @@ def numbers(returns: Sequence[float]) -> list[tuple[str, str]]:
     """
     if max(returns) == min(returns):
         return [("Every return", f"{returns[0]:.2%}: no spread, so no ratio")]
-    sr = sharpe(returns)
+    excess = [r - b for r, b in zip(returns, bills, strict=True)] if bills else list(returns)
+    sr = sharpe(excess)
     # Place bootstrapped alternative paths beside realised drawdown so tail paths stand out (#445).
     alt = alternative_paths(returns)
     try:
-        sortino_text = _estimate(sortino(returns))
+        sortino_text = _estimate(_yearly(sortino(excess), per_year))
     except ValueError:
         sortino_text = "no return below 0"
+    name = "sharpe, excess" if bills else "sharpe"
+    shown = ANNUAL[name] if per_year is not None else METRICS[name][0]
     rows = [
-        ("Sharpe ratio, per period", _estimate(sr)),
-        ("PSR, against 0", f"{psr(returns):.3f}"),
-        (SORTINO, sortino_text),
+        (shown, _estimate(_yearly(sr, per_year))),
+        ("PSR, against 0", f"{psr(excess):.3f}"),
+        (SORTINO if per_year is not None else "Sortino ratio, a period", sortino_text),
         ("Maximum drawdown", f"{max_drawdown(returns):.1%}"),
         ("Alternative paths: median drawdown", f"{alt.median_drawdown:.1%}"),
         ("Alternative paths: 5% worst drawdown", f"{alt.worst_drawdown:.1%}"),
@@ -206,13 +229,15 @@ def years(
 
 
 def part(title: str, series: Sequence[tuple[str, float, float]],
-         extra: Sequence[tuple[str, str]] = ()) -> Part | None:  # fmt: skip
+         extra: Sequence[tuple[str, str]] = (),
+         bills: Sequence[float] = ()) -> Part | None:  # fmt: skip
     """One part of the tearsheet, or None when it has too few returns to say anything.
 
     Args:
         title: The equity chart's title.
         series: Each period's end time, return and benchmark return, in time order.
         extra: More numbers to show first, such as the verdict's.
+        bills: Each period's bill return, on the series' rows, or none (#1348).
 
     Returns:
         The part, or None with fewer than :data:`MIN_RETURNS` returns.
@@ -222,7 +247,8 @@ def part(title: str, series: Sequence[tuple[str, float, float]],
     times = [row[0] for row in series]
     returns = [row[1] for row in series]
     benchmark = [row[2] for row in series]
-    return Part(times[0], times[-1], (*extra, *numbers(returns)),
+    per_year = periods_a_year(len(times), times[0], times[-1])
+    return Part(times[0], times[-1], (*extra, *numbers(returns, per_year, bills)),
                 equity_chart(title, returns, benchmark), underwater_chart(returns),
                 tuple(years(times, returns)))  # fmt: skip
 
@@ -241,7 +267,7 @@ def backtest(record: Evaluation | None) -> Part | None:
     """
     if record is None:
         return None
-    return part("The backtest, net of costs", record.series)
+    return part("The backtest, net of costs", record.series, (), record.bills)
 
 
 def recorded(kept: Any) -> Part | None:
@@ -255,7 +281,7 @@ def recorded(kept: Any) -> Part | None:
     """
     if kept is None:
         return None
-    return part("The backtest in the repo, net of costs", kept.series)
+    return part("The backtest in the repo, net of costs", kept.series, (), kept.bills)
 
 
 def paper_market(ledger: Sequence[dict[str, Any]]) -> tuple[Market, Policy] | None:
@@ -338,5 +364,6 @@ def paper(ledger: Sequence[dict[str, Any]], model: CostModel,
     extra: tuple[tuple[str, str], ...] = ()
     if run.bills and len(run.returns) >= MIN_RETURNS:
         excess = cash.excess_sharpe(run.returns, run.bills)
-        extra = ((METRICS["sharpe, excess"][0], _estimate(excess)),)
+        per_year = periods_a_year(len(run.times), run.times[0], run.times[-1])
+        extra = (yearly("sharpe, excess", excess.value, excess.se, per_year),)
     return part("The paper record, net of costs", series, extra)

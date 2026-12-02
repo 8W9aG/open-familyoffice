@@ -210,3 +210,22 @@ def test_unbounded_liquidity_metrics_accept_positive_infinity_only(tmp_path):
     for bad in (-math.inf, math.nan, "-inf", "nan"):
         with pytest.raises(EvaluationError, match="the value of days to exit"):
             Evaluation.from_dict(_with(metrics={"days to exit": {"value": bad, "se": None}}))
+
+
+def test_a_record_carries_its_bills_and_reads_them_back():
+    e = Evaluation.from_dict(_with(series=SERIES, bills=[0.0001, 0.0002]))
+    assert e.bills == (0.0001, 0.0002)
+    assert Evaluation.from_dict(e.to_dict()) == e
+    assert e.to_dict()["bills"] == [0.0001, 0.0002]
+    assert "bills" not in Evaluation.from_dict(_with(series=SERIES)).to_dict()  # before #1348
+    assert Evaluation.from_dict(_with(series=SERIES)).bills == ()
+
+
+@pytest.mark.parametrize(("bills", "message"), [
+    ("x", "bills is not a list"),
+    ([0.0001], "bills has 1 rows, and the series 2"),
+    ([0.0001, math.inf], "a bill return inf is not a finite number"),
+])  # fmt: skip
+def test_bad_bills_are_refused(bills, message):
+    with pytest.raises(EvaluationError, match="^" + re.escape(message) + "$"):
+        Evaluation.from_dict(_with(series=SERIES, bills=bills))

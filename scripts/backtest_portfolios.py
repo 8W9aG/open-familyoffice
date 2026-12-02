@@ -56,6 +56,7 @@ def _portfolio_record(
     series = done["series"]
     start, end = datetime.fromisoformat(series[0][0]), datetime.fromisoformat(series[-1][0])
     years = (end - start).days / bt.YEAR
+    bills = [float(b) for b in done.get(backtests.BILLS, [])]  # the ratios are over them (#1348)
     return {
         "portfolio": unit.id,
         "fingerprint": backtests.portfolio_fingerprint(registry, unit),
@@ -65,10 +66,11 @@ def _portfolio_record(
         "periods": len(series),
         "verdict": done["verdict"],
         "checks": done["checks"],
-        backtests.NET: bt.summary([float(r[1]) for r in series], years),
-        backtests.BENCHMARK: bt.summary([float(r[2]) for r in series], years),
+        backtests.NET: bt.summary([float(r[1]) for r in series], years, bills),
+        backtests.BENCHMARK: bt.summary([float(r[2]) for r in series], years, bills),
         "metrics": {k: done["metrics"][k]["value"] for k in backtests.KEPT if k in done["metrics"]},
         backtests.SERIES: backtests.compact(series),  # the page's charts are drawn from it (#1040)
+        **({backtests.BILLS: [round(b, backtests.DIGITS) for b in bills]} if bills else {}),
     }
 
 

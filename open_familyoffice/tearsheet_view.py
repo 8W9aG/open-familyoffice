@@ -19,7 +19,7 @@ from typing import Any
 
 from open_familyoffice.backtests import BENCHMARK, NET, Recorded
 from open_familyoffice.evaluation import WARNING, Evaluation
-from open_familyoffice.labels import SUMMARY, label, summary, text
+from open_familyoffice.labels import SUMMARY, label, periods_a_year, summary, text, yearly
 from open_familyoffice.tearsheet import CVAR, SORTINO, Part
 
 REPO = "backtest in the repo"  # the badge's source for a recorded backtest (#874)
@@ -137,7 +137,9 @@ def _sides(
                  ).days / YEAR if series else 0.0  # fmt: skip
         if years <= 0:
             return None
-        return (summary([r[1] for r in series], years), summary([r[2] for r in series], years))
+        bills = record.bills  # the ratios are over the bills, when the record has them (#1348)
+        return (summary([r[1] for r in series], years, bills),
+                summary([r[2] for r in series], years, bills))  # fmt: skip
     if kept is not None:
         mine, theirs = dict(kept.record[NET]), dict(kept.record[BENCHMARK])
         # An older record has no Sortino ratio in its tables. Its series gives one (#1346).
@@ -145,8 +147,9 @@ def _sides(
             years = (datetime.fromisoformat(kept.record["end"]) -
                      datetime.fromisoformat(kept.record["start"])).days / YEAR  # fmt: skip
             if years > 0:
-                mine = summary([r[1] for r in kept_series], years) | mine
-                theirs = summary([r[2] for r in kept_series], years) | theirs
+                paid = kept.bills
+                mine = summary([r[1] for r in kept_series], years, paid) | mine
+                theirs = summary([r[2] for r in kept_series], years, paid) | theirs
         return mine, theirs
     return None
 
@@ -244,12 +247,36 @@ def _beta_tile(record: Evaluation | None, kept: Recorded | None) -> Tile | None:
     return Tile("Beta", text(name, value, se), note)
 
 
-def tiles(record: Evaluation | None, kept: Recorded | None) -> list[Tile]:
+HOLD = "Buy and hold"  # the benchmark's name when the strategy names none
+CASH = "Cash"  # a cash benchmark's name: three-month bills (#961, #1348)
+
+
+def benchmark(unit: Any) -> tuple[str, str]:
+    """The benchmark's name, and the sentence that says what it is (#1348).
+
+    Args:
+        unit: The strategy or portfolio, whose ``benchmark`` is "cash", a ticker or None.
+
+    Returns:
+        The name for the tiles' notes, and the sentence under the tiles.
+    """
+    named = getattr(unit, "benchmark", None)
+    if named == "cash":
+        return CASH, "Cash is the benchmark: three-month Treasury bills."
+    if named:
+        return str(named), f"{named}, bought and held, is the benchmark."
+    return HOLD, (
+        f"{HOLD} is the benchmark: the strategy's tickers, bought in equal shares and held."
+    )
+
+
+def tiles(record: Evaluation | None, kept: Recorded | None, against: str = HOLD) -> list[Tile]:
     """The headline numbers: return, volatility, Sharpe, Sortino, drawdown, beta, DSR and the rest.
 
     Args:
         record: The store's latest evaluation, or None.
         kept: The recorded backtest, or None.
+        against: The benchmark's name, for each tile's note (:func:`benchmark`).
 
     Returns:
         The tiles, from the record that counts (:func:`chosen`), or empty when it has none.
@@ -260,7 +287,7 @@ def tiles(record: Evaluation | None, kept: Recorded | None) -> list[Tile]:
     mine, theirs = sides
     nan = math.nan
     out = [Tile(SUMMARY[n][0], _shown(n, mine.get(n, nan)),
-                f"Buy and hold: {_shown(n, theirs.get(n, nan))}") for n in TILES]  # fmt: skip
+                f"{against}: {_shown(n, theirs.get(n, nan))}") for n in TILES]  # fmt: skip
     if (beta := _beta_tile(record, kept)) is not None:
         out.append(beta)
     source = record.metrics if record is not None else kept.record["metrics"]  # type: ignore[union-attr]
@@ -388,7 +415,9 @@ def metrics(record: Evaluation | None, kept: Recorded | None,
     """
     if record is None:
         return kept.metrics if kept is not None else []
-    found = [(label(n), text(n, e.value, e.se)) for n, e in record.metrics.items()]
+    per_year = periods_a_year(len(record.series), record.start, record.end)
+    found = [yearly(n, e.value, e.se, per_year if record.series else None)
+             for n, e in record.metrics.items()]  # fmt: skip
     extra = backtest.numbers if backtest is not None else ()
     return found + [(name, value) for name, value in extra if name in (SORTINO, CVAR)]
 
@@ -434,7 +463,7 @@ def heat(part: Part | None) -> list[tuple[int, list[Cell], Cell]]:
 
 
 def view(record: Evaluation | None, kept: Recorded | None, backtest: Part | None,
-         paper: Part | None) -> dict[str, Any]:  # fmt: skip
+         paper: Part | None, unit: Any = None) -> dict[str, Any]:  # fmt: skip
     """Everything the page shows from a unit's records, for its template.
 
     Args:
@@ -442,14 +471,18 @@ def view(record: Evaluation | None, kept: Recorded | None, backtest: Part | None
         kept: The recorded backtest, or None.
         backtest: The backtest's part, from the evaluation's series, or None.
         paper: The paper record's part, or None.
+        unit: The strategy or portfolio, for its benchmark's name, or None for buy and hold.
 
     Returns:
-        ``badge``, ``tiles``, ``rows`` (the comparison), ``verdict_checks``, ``warnings``,
-        ``metrics``, ``backtest_heat`` and ``paper_heat``.
+        ``badge``, ``tiles``, ``benchmark_note`` (what the benchmark is), ``rows`` (the
+        comparison), ``verdict_checks``, ``warnings``, ``metrics``, ``backtest_heat`` and
+        ``paper_heat``.
     """
+    against, note = benchmark(unit)
     found = record.checks if record is not None else kept.record["checks"] if kept else []
     verdict, warnings = checks(found)
-    return {"badge": chosen(record, kept), "tiles": tiles(record, kept),
+    return {"badge": chosen(record, kept), "tiles": tiles(record, kept, against),
+            "benchmark_note": note,
             "rows": compare(record, kept), "verdict_checks": verdict, "warnings": warnings,
             "metrics": metrics(record, kept, backtest), "backtest_heat": heat(backtest),
             "paper_heat": heat(paper)}  # fmt: skip
