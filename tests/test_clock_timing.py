@@ -183,11 +183,13 @@ def test_the_tick_records_nothing_when_its_tickers_have_no_hourly_bar(tmp_path):
 def test_the_tick_s_fill_keeps_a_ticker_s_last_close_when_it_has_no_bar_at_that_start(tmp_path):
     starts = [DAY + i * HOUR for i in range(3)]
     registry, strategy, _source, store = _tick_world(tmp_path, starts)
-    assert tick_reads.hourly_fills(registry, store, strategy, starts[-1] + HOUR) == {
+    assert tick_reads.fills(registry, store, strategy.tickers, starts[-1] + HOUR, HOURLY) == {
         "EURUSD": 102.0
     }
-    assert tick_reads.hourly_fills(registry, store, strategy, starts[0]) == {"EURUSD": 100.0}
-    assert tick_reads.hourly_fills(registry, store, strategy, starts[0] - HOUR) == {}
+    assert tick_reads.fills(registry, store, strategy.tickers, starts[0], HOURLY) == {
+        "EURUSD": 100.0
+    }
+    assert tick_reads.fills(registry, store, strategy.tickers, starts[0] - HOUR, HOURLY) == {}
 
 
 class _Bars:
