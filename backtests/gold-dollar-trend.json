@@ -2,11 +2,11 @@
   "strategy": "gold-dollar-trend",
   "fingerprint": "82ee73b571a8a52525c7cd850de533095fac24c83e2ff36b2f98a766248443a9",
   "context": "88f4dcee4eff4d56ea289d3b5d1744010f7f908d65671803a31eaf7e42e983a8",
-  "run": "2026-12-02T03:30:24.237116+00:00",
+  "run": "2026-12-02T08:34:22.237872+00:00",
   "start": "2004-11-19T05:00:00+00:00",
   "end": "2026-12-01T05:00:00+00:00",
   "periods": 5542,
-  "verdict": "candidate",
+  "verdict": "rejected",
   "checks": [
     {
       "name": "look-ahead oracle",
@@ -15,8 +15,8 @@
     },
     {
       "name": "deflated Sharpe ratio",
-      "passed": true,
-      "reason": "DSR 0.973 against the level 0.95, over 1 trial(s)"
+      "passed": false,
+      "reason": "DSR 0.942 against the level 0.95, over 2 trial(s)"
     },
     {
       "name": "StepM",
@@ -57,6 +57,11 @@
       "name": "trading speed",
       "passed": true,
       "reason": "a warning that doesn't change the verdict (#391): its costs take 17% of its Sharpe ratio before costs, within Carver's limit of a third"
+    },
+    {
+      "name": "tail exponent",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#455): lower tail exponent 2.11 \u00b1 0.13 is more than 2 SE below 4, so kurtosis-based errors may not hold"
     },
     {
       "name": "competitor",
@@ -227,7 +232,9 @@
     "costs": 0.22747603946072012,
     "turnover": 0.017683146878383255,
     "mean gross exposure": 0.46210754240346447,
-    "dsr": 0.972586855586016,
+    "time in market": 0.46210754240346447,
+    "capital efficiency": 0.06917409626676364,
+    "dsr": 0.942065879887738,
     "sharpe": 0.026073480330175248,
     "sharpe, excess": 0.0165989965522706,
     "excess over competitor": -0.0002576459022178287

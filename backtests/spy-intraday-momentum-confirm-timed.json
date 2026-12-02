@@ -3,7 +3,7 @@
   "fingerprint": "47878bba426b2bbcaa37b5eefc461eb132e6da7847ac17be1f35df6d5df6e3d7",
   "family": "spy-intraday-momentum",
   "context": "4b93406f540b7065a0233bce641525c63dfb4ea1873b90358ad8ab2ae18f00fe",
-  "run": "2026-12-02T08:04:27.504751+00:00",
+  "run": "2026-12-02T08:36:48.045605+00:00",
   "start": "2024-01-04T15:30:00+00:00",
   "end": "2026-12-01T20:30:00+00:00",
   "periods": 5071,
@@ -17,7 +17,7 @@
     {
       "name": "deflated Sharpe ratio",
       "passed": false,
-      "reason": "DSR 0.544 against the level 0.95, over 3 trial(s)"
+      "reason": "DSR 0.385 against the level 0.95, over 4 trial(s)"
     },
     {
       "name": "StepM",
@@ -455,7 +455,7 @@
     "mean gross exposure": 0.07414711102346677,
     "time in market": 0.07414711102346677,
     "capital efficiency": -0.4928084443590166,
-    "dsr": 0.5438145480808199,
+    "dsr": 0.3854716201596041,
     "sharpe": 0.00650814974141694,
     "sharpe, excess": -0.03493273237253124,
     "excess over competitor": -9.773535876252594e-05
