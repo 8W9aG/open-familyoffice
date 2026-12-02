@@ -1,0 +1,8 @@
+name: Three crypto signals in equal shares
+description: "A third each of three crypto strategies that time the same coins with different signals: bitcoin-momentum-180d (180-day trend on BTC), crypto-m2-liquidity (money-supply liquidity) and crypto-trend-ma (20-day moving average on BTC and ETH). The claim is that their imperfect correlation lifts the portfolio's Sharpe ratio above its best member's, with trades netted before costs."
+status: prelive
+weighting: equal
+strategies:
+  - strategy: bitcoin-momentum-180d
+  - strategy: crypto-m2-liquidity
+  - strategy: crypto-trend-ma
