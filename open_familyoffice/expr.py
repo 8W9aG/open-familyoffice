@@ -394,15 +394,16 @@ def _rule_defs() -> dict[str, Any]:
         The ``$defs`` mapping for :func:`schema`.
     """
     from open_familyoffice.earnings import FIELDS as EARNINGS_FIELDS
+    from open_familyoffice.filings import FIELDS as TEXT_FIELDS
     from open_familyoffice.insiders import FIELDS as INSIDER_FIELDS
     from open_familyoffice.membership import ARTICLES
     from open_familyoffice.xbrl import NAMES as XBRL_NAMES
 
     choices = {
-        ("price", "days"): list(spec.DAYS),
-        **{(op, "days"): list(spec.DAYS) for op in spec.MONTH_DAYS},
+        **{(op, "days"): list(spec.DAYS) for op in ("price", *spec.MONTH_DAYS)},
         ("filed", "field"): list(XBRL_NAMES),
         ("insider", "field"): list(INSIDER_FIELDS),
+        ("text", "field"): list(TEXT_FIELDS),
         ("earnings", "field"): list(EARNINGS_FIELDS),
         ("member", "index"): list(ARTICLES),
         ("since", "event"): list(spec.EVENTS),

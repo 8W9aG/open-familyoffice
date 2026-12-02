@@ -1,0 +1,86 @@
+"""The series that a rule reads from a ticker's own sources: its filings, memberships and views.
+
+Moved from ``strategies`` (#1255), which re-exports each name, so ``strategies.filed`` and
+``strategies.XBRL`` still work.
+"""
+
+from __future__ import annotations
+
+from open_familyoffice import earnings as pead
+from open_familyoffice import filings, fxcarry, wikipedia
+from open_familyoffice.spec import (
+    earnings_fields,
+    filed_fields,
+    indexes,
+    insider_fields,
+    text_fields,
+    uses,
+)
+from open_familyoffice.units import Registry, Source, Strategy
+
+XBRL = "sec-xbrl"  # a ticker's source here has its CIK, and a rule reads it by field (#828)
+EDGAR = "sec-edgar"  # a ticker's source here has its CIK, for 8-K Item 2.02 releases (#915)
+INDEX = "index-history"  # a ticker's source here is its index symbol, read by index (#865)
+INSIDERS = "sec-insiders"  # a ticker's source here has its CIK, daily Form 4 sums (#908)
+TEXT = filings.DATASET  # a ticker's source here, or else its sec-xbrl one, has its CIK (#1255)
+DAILY_ONLY = (INSIDERS, wikipedia.DATASET, TEXT)  # daily bars only, read daily at any horizon
+
+
+def _own(registry: Registry, ticker: str, dataset: str) -> str | None:
+    """A ticker's symbol in a dataset, or None when it has no source there.
+
+    Args:
+        registry: The registry.
+        ticker: The ticker's id.
+        dataset: The dataset, such as ``sec-xbrl``, where the symbol is its CIK.
+
+    Returns:
+        The symbol.
+    """
+    return next((s.symbol for s in registry.tickers[ticker].sources if s.dataset == dataset),
+                None)  # fmt: skip
+
+
+def filed(registry: Registry, strategy: Strategy) -> list[Source]:
+    """The series that a rule reads from its tickers' own sources: filings and memberships.
+
+    These are each ``sec-xbrl`` field of each ticker (#828), each index membership (#865),
+    and each ticker's ``sec-insiders`` series (#908). With ``views``, they are also the page
+    views of each ticker's Wikipedia article (#1334). With ``carry``, they are also the two
+    short rates of each currency pair (:func:`fxcarry.sources`, #1415).
+
+    Args:
+        registry: The registry.
+        strategy: The strategy.
+
+    Returns:
+        The series, by ticker and then field.
+    """
+    fields = sorted(filed_fields(strategy.rule))  # a strategy with no rule has none
+    ciks = [c for t in strategy.tickers if (c := _own(registry, t, XBRL))]
+    found = [Source(XBRL, f"{cik}.{field}") for cik in ciks for field in fields]
+    named = sorted(indexes(strategy.rule))
+    symbols = [s for t in strategy.tickers if (s := _own(registry, t, INDEX))]
+    found += [Source(INDEX, f"{index}.{s}") for s in symbols for index in named]
+    if text_fields(strategy.rule):  # each ticker's filing-text measures (#1255)
+        tciks = [c for t in strategy.tickers
+                 if (c := _own(registry, t, TEXT) or _own(registry, t, XBRL))]  # fmt: skip
+        found += [Source(TEXT, cik) for cik in tciks]
+    if insider_fields(strategy.rule):
+        iciks = [c for t in strategy.tickers if (c := _own(registry, t, INSIDERS))]
+        found += [Source(INSIDERS, cik) for cik in iciks]
+    if uses(strategy.rule, "views"):
+        titles = [a for t in strategy.tickers if (a := registry.tickers[t].wikipedia)]
+        found += [Source(wikipedia.DATASET, title) for title in titles]
+    if uses(strategy.rule, "carry"):
+        found += fxcarry.sources(registry, strategy.tickers)
+    if earnings_fields(strategy.rule):
+        eciks = [c for t in strategy.tickers if (c := _own(registry, t, EDGAR))]
+        found += [Source(EDGAR, cik) for cik in eciks]
+        seen = set(found)
+        for cik in ciks:
+            src = Source(XBRL, f"{cik}.{pead.EPS_FIELD}")
+            if src not in seen:
+                found.append(src)
+                seen.add(src)
+    return found

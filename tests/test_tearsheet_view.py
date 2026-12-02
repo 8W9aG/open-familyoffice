@@ -299,3 +299,71 @@ def test_the_dsr_tile_shows_two_places():
     precise = Evaluation("strategies", "s", RECORD.at, RECORD.start, RECORD.end, 3,
                          {"dsr": Estimate(0.9712)}, (), "rejected", RECORD.series)  # fmt: skip
     assert {t.label: t for t in v.tiles(precise, None)}["Deflated Sharpe ratio"].value == "0.97"
+
+
+def test_the_ratios_are_over_the_bills_and_cash_has_none():
+    bills = [0.0002, 0.0001, 0.0003, 0.0002, 0.0001, 0.0002]
+    assert math.isnan(labels.summary(bills, 1.0, bills)["sharpe"])  # cash over the bills: "—"
+    assert math.isnan(labels.summary(bills, 1.0, bills)["sortino"])
+    noise = [0.001, -0.002, 0.0015, -0.0005, 0.002, -0.001]
+    paid = [b + 0.0004 + n for b, n in zip(bills, noise, strict=True)]
+    excess = [0.0004 + n for n in noise]
+    want = statistics.fmean(excess) / statistics.pstdev(excess) * math.sqrt(6)
+    assert labels.summary(paid, 1.0, bills)["sharpe"] == pytest.approx(want)
+    assert labels.summary(paid, 1.0)["sharpe"] > want  # over 0, it counts the bills as edge
+    assert labels.summary(paid, 1.0, bills)["volatility"] == pytest.approx(
+        statistics.pstdev(paid) * math.sqrt(6)
+    )  # the volatility stays the raw returns'
+
+
+def test_the_benchmark_is_named_on_the_tiles_and_under_them():
+    from types import SimpleNamespace
+
+    assert v.benchmark(None)[0] == v.HOLD
+    assert v.benchmark(SimpleNamespace(benchmark="cash")) == (
+        "Cash",
+        "Cash is the benchmark: three-month Treasury bills.",
+    )
+    assert v.benchmark(SimpleNamespace(benchmark="SPY")) == (
+        "SPY",
+        "SPY, bought and held, is the benchmark.",
+    )
+    tiles = v.tiles(None, _kept(), "Cash")
+    assert tiles[0].note == "Cash: +20.0%"
+    shown = v.view(None, _kept(), None, None, SimpleNamespace(benchmark="cash"))
+    assert shown["benchmark_note"].startswith("Cash is the benchmark")
+    assert shown["tiles"][0].note.startswith("Cash: ")
+    assert v.view(None, _kept(), None, None)["tiles"][0].note.startswith("Buy and hold: ")
+
+
+def test_a_per_period_ratio_is_shown_a_year():
+    assert labels.periods_a_year(365, "2020-01-01T00:00:00+00:00", "2021-01-01T00:00:00+00:00") \
+        == pytest.approx(365 / (366 / 365.25))  # fmt: skip
+    assert (
+        labels.periods_a_year(3, "2020-01-01T00:00:00+00:00", "2020-01-01T12:00:00+00:00") is None
+    )
+    assert labels.yearly("sharpe, excess", 0.05, 0.01, 100.0) == (
+        "Sharpe ratio over the bill rate, a year",
+        "0.50 ± 0.10",
+    )
+    assert labels.yearly("sharpe", 0.05, None, None) == ("Sharpe ratio, a period", "0.05")
+    assert labels.yearly("costs", 0.01, None, 100.0) == ("Costs, as a share of capital", "1.0%")
+    record = Evaluation("strategies", "s", RECORD.at, RECORD.start, RECORD.end, 2,
+                        {"sharpe": Estimate(0.05, 0.01)}, (), "rejected",
+                        RECORD.series)  # fmt: skip
+    per_year = labels.periods_a_year(4, RECORD.start, RECORD.end)
+    assert v.metrics(record, None)[0] == labels.yearly("sharpe", 0.05, 0.01, per_year)
+    bare = Evaluation("strategies", "s", RECORD.at, RECORD.start, RECORD.end, 2,
+                      {"sharpe": Estimate(0.05)}, (), "rejected")  # fmt: skip
+    assert v.metrics(bare, None) == [("Sharpe ratio, a period", "0.05")]  # no series: no year
+
+
+def test_a_cash_benchmark_s_strategy_shows_its_sharpe_ratio_over_the_bills():
+    from open_familyoffice import backtests, units
+
+    registry = units.load()
+    unit = registry.strategies["time-series-momentum-long-nofut"]
+    kept = backtests.load(unit, registry=registry)
+    shown = {t.label: t for t in v.view(None, kept, None, None, unit)["tiles"]}
+    assert shown["Sharpe ratio"].value == "+0.46"  # +0.79 before #1348, over 0; +0.45 to #1459
+    assert shown["Sharpe ratio"].note == "Cash: —"  # +14.43 before

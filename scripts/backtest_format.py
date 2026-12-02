@@ -7,7 +7,7 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any
 
-from open_familyoffice.backtests import NET, rows
+from open_familyoffice.backtests import BILLS, NET, rows
 from open_familyoffice.labels import SUMMARY, label, summary, text
 from open_familyoffice.out_of_sample import SECTION, heading
 from open_familyoffice.out_of_sample import table as split_rows
@@ -58,8 +58,8 @@ def table(series: Sequence[Sequence[str | float]], result: Mapping[str, Any] | N
     start = datetime.fromisoformat(str(series[0][0]))
     end = datetime.fromisoformat(str(series[-1][0]))
     years = (end - start).days / YEAR
-    mine = summary([float(r[1]) for r in series], years)
-    theirs = summary([float(r[2]) for r in series], years)
+    bills = [float(b) for b in (result or {}).get(BILLS, [])]  # over the bills (#1348)
+    mine, theirs = (summary([float(r[k]) for r in series], years, bills) for k in (1, 2))
     found = split(result or {})
     extra = (" 1/N |", " --- |") if found else ("", "")
     lines = [f"{start.date()} to {end.date()}, {len(series)} periods", "",

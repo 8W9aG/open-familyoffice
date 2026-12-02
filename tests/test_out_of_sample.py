@@ -202,6 +202,7 @@ def test_the_harness_warns_on_a_strategy_with_a_source_only():
     assert len(found) == 1 and found[0].passed  # too short to judge: under 36 periods
     assert "periods after the publication of A (2020), 2020-01-31, too short" in found[0].reason
     assert e.verdict == plain.verdict  # a warning: the verdict is the same
+    assert {c.name for c in plain.checks} <= {c.name for c in e.checks}  # it adds, not replaces
 
 
 # The record

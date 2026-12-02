@@ -29,25 +29,27 @@ from datetime import datetime, timedelta
 from typing import Any, cast
 
 from open_familyoffice import earnings as pead
-from open_familyoffice import fxcarry, spincos, spinoffs, wikipedia
+from open_familyoffice import fxcarry, spincos, spinoffs
 from open_familyoffice.benchmarks import benchmark_tickers
 from open_familyoffice.cash import RISK_FREE
 from open_familyoffice.fetchers import backfill
 from open_familyoffice.interpreter import interpret
 from open_familyoffice.paydates import DATASET as PAY_DATASET
 from open_familyoffice.schedule import DAILY, bar_horizon
-from open_familyoffice.spec import earnings_fields, filed_fields, indexes, insider_fields, uses
 from open_familyoffice.spincos import DATASET as SPINCOS
 from open_familyoffice.spincos import DELISTED
 from open_familyoffice.store import Bar, Store
+from open_familyoffice.strategies.own import DAILY_ONLY as DAILY_ONLY
+from open_familyoffice.strategies.own import EDGAR as EDGAR
+from open_familyoffice.strategies.own import INDEX as INDEX
+from open_familyoffice.strategies.own import INSIDERS as INSIDERS
+from open_familyoffice.strategies.own import TEXT as TEXT
+from open_familyoffice.strategies.own import XBRL as XBRL
+from open_familyoffice.strategies.own import _own as _own
+from open_familyoffice.strategies.own import filed as filed
 from open_familyoffice.units import Registry, Source, Strategy
 
 Targets = Callable[["Data", datetime], dict[str, float]]
-XBRL = "sec-xbrl"  # a ticker's source here has its CIK, and a rule reads it by field (#828)
-EDGAR = "sec-edgar"  # a ticker's source here has its CIK, for 8-K Item 2.02 releases (#915)
-INDEX = "index-history"  # a ticker's source here is its index symbol, read by index (#865)
-INSIDERS = "sec-insiders"  # a ticker's source here has its CIK, daily Form 4 sums (#908)
-DAILY_ONLY = (INSIDERS, wikipedia.DATASET)  # daily bars only, read daily at any horizon
 # A ticker whose last price is older than this has ended, as a delisted one does (#1393).
 # Holidays, halts and gaps in the data are shorter. Yahoo's longest FX gap is 18 days (2008).
 ENDED = timedelta(days=31)
@@ -108,6 +110,25 @@ class Data:
         """
         cik = _own(self.registry, ticker, XBRL)  # None reads no series
         return self.series.get(Source(XBRL, f"{cik}.{field}"), [])
+
+    def text(self, ticker: str, field: str) -> list[Bar]:
+        """One measure of a ticker's own 10-K and 10-Q text, at each filing (#1255).
+
+        The ticker's ``sec-text`` series holds a bar at each filing's acceptance time, with
+        every measure (``filings.FIELDS``). Its CIK is its ``sec-text`` source's, else its
+        ``sec-xbrl`` source's.
+
+        Args:
+            ticker: The ticker's id.
+            field: The measure, such as ``jaccard_full``.
+
+        Returns:
+            The bars that hold it, each with its value as ``value``, in time order. None when
+            the ticker has no CIK.
+        """
+        cik = _own(self.registry, ticker, TEXT) or _own(self.registry, ticker, XBRL)
+        found = self.series.get(Source(TEXT, cik), []) if cik else []
+        return [Bar(b.time, {"value": b.values[field]}) for b in found if field in b.values]
 
     def insider(self, ticker: str, field: str) -> list[Bar]:
         """One ``sec-insiders`` field of a ticker, summed onto each trading day (#908).
@@ -248,62 +269,6 @@ class Data:
         if self.releases is None or src not in self.series:
             return {}
         return self.releases(src)
-
-
-def _own(registry: Registry, ticker: str, dataset: str) -> str | None:
-    """A ticker's symbol in a dataset, or None when it has no source there.
-
-    Args:
-        registry: The registry.
-        ticker: The ticker's id.
-        dataset: The dataset, such as ``sec-xbrl``, where the symbol is its CIK.
-
-    Returns:
-        The symbol.
-    """
-    return next((s.symbol for s in registry.tickers[ticker].sources if s.dataset == dataset),
-                None)  # fmt: skip
-
-
-def filed(registry: Registry, strategy: Strategy) -> list[Source]:
-    """The series that a rule reads from its tickers' own sources: filings and memberships.
-
-    These are each ``sec-xbrl`` field of each ticker (#828), each index membership (#865),
-    and each ticker's ``sec-insiders`` series (#908). With ``views``, they are also the page
-    views of each ticker's Wikipedia article (#1334). With ``carry``, they are also the two
-    short rates of each currency pair (:func:`fxcarry.sources`, #1415).
-
-    Args:
-        registry: The registry.
-        strategy: The strategy.
-
-    Returns:
-        The series, by ticker and then field.
-    """
-    fields = sorted(filed_fields(strategy.rule))  # a strategy with no rule has none
-    ciks = [c for t in strategy.tickers if (c := _own(registry, t, XBRL))]
-    found = [Source(XBRL, f"{cik}.{field}") for cik in ciks for field in fields]
-    named = sorted(indexes(strategy.rule))
-    symbols = [s for t in strategy.tickers if (s := _own(registry, t, INDEX))]
-    found += [Source(INDEX, f"{index}.{s}") for s in symbols for index in named]
-    if insider_fields(strategy.rule):
-        iciks = [c for t in strategy.tickers if (c := _own(registry, t, INSIDERS))]
-        found += [Source(INSIDERS, cik) for cik in iciks]
-    if uses(strategy.rule, "views"):
-        titles = [a for t in strategy.tickers if (a := registry.tickers[t].wikipedia)]
-        found += [Source(wikipedia.DATASET, title) for title in titles]
-    if uses(strategy.rule, "carry"):
-        found += fxcarry.sources(registry, strategy.tickers)
-    if earnings_fields(strategy.rule):
-        eciks = [c for t in strategy.tickers if (c := _own(registry, t, EDGAR))]
-        found += [Source(EDGAR, cik) for cik in eciks]
-        seen = set(found)
-        for cik in ciks:
-            src = Source(XBRL, f"{cik}.{pead.EPS_FIELD}")
-            if src not in seen:
-                found.append(src)
-                seen.add(src)
-    return found
 
 
 def implementation(strategy: str) -> Targets | None:

@@ -19,7 +19,7 @@ from collections.abc import Mapping, Sequence
 from dataclasses import replace
 from datetime import datetime
 
-from open_familyoffice import betas, cash, fragility, fxcarry, portfolio_weights
+from open_familyoffice import betas, cash, fee_venues, fragility, fxcarry, portfolio_weights
 from open_familyoffice import capital as use
 from open_familyoffice.actions import CLOSE, basis
 from open_familyoffice.benchmarks import Policy
@@ -225,11 +225,12 @@ def evaluate_portfolio(registry: Registry, records: Records, portfolio: Portfoli
         cash=cash.bill_returns(records.get(cash.RISK_FREE, ()), m.times),
     )
     m = fxcarry.carried(m, registry, records)  # each pair earns its rates' gap (#1081)
+    m = fee_venues.venued(m, registry)  # a spot crypto pair pays its exchange's fees (#1347)
     model, capital, feed = settings.venue, settings.capital, settings.feed
-    # The portfolio acts when its most frequent strategy is due, as the tick lets it.
+    horizon = finest([s.horizon for s in held])  # it acts when its finest strategy is due
     run = simulate(m, combined(registry, portfolio, records, targets_of, feed), model, capital,
-                   finest([s.horizon for s in held]))  # fmt: skip
-    benchmarks = benchmark_runs(m, tickers, model, capital)
+                   horizon)  # fmt: skip
+    benchmarks = benchmark_runs(m, tickers, model, capital, horizon)
     # The oracle runs through the first strategy's feed, which every holding shares.
     oracle = Oracle(held[0].tickers[0])
     simulate(m, strategy_policy(registry, held[0], records, oracle, feed), model, capital)
@@ -248,5 +249,6 @@ def evaluate_portfolio(registry: Registry, records: Records, portfolio: Portfoli
              **use.report(alone, weights, seed=settings.seed), **frag}  # fmt: skip
     base = benchmarks[0].returns
     series = tuple((run.times[i], run.returns[i], base[i]) for i in range(len(run.times)))
-    e = _report(replace(judge(case), series=series), run, registry, tickers, settings, extra)
+    e = _report(replace(judge(case), series=series, bills=run.bills), run, registry, tickers,
+                settings, extra)  # fmt: skip
     return replace(e, checks=e.checks + fxcarry.check(m, run))
