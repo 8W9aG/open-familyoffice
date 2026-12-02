@@ -29,3 +29,31 @@ The gap's sign has flipped several times, from FRED's monthly values (checked be
 Expected: a positive mean excess over bills after costs and carry, with a Sharpe ratio well below the paper's 0.68, since one pair has none of the diversification of twenty.
 
 Refuted if the mean excess over bills after costs is at or below zero, or the deflated Sharpe ratio is below the harness's level.
+
+## The result
+
+The test: `scripts/backtest.py eurusd-carry`, on Yahoo's daily EURUSD from 2003-12-02 to 2026-12-02 (5,968 periods), with both rates as known at the time, the pair's carry, idle cash at the three-month bill rate and UK tax. Yahoo's EURUSD starts in December 2003, so most of the euro-high spell of 2001 to 2004 falls before the sample. The rule was long the euro from 2003-12 to 2004-11 and from 2007-12 to 2014-09, and short it otherwise.
+
+**Verdict label: rejected.** The deflated Sharpe ratio is 0.744 against the level 0.95. StepM doesn't reject a zero alpha. The mean excess over EURUSD after costs and tax is +0.000004 a period, and over cash −0.000011.
+
+| Metric | Strategy, net | EURUSD bought and held |
+| --- | --- | --- |
+| Total | +23.0% | +24.1% |
+| A year | +0.9% | +0.9% |
+| Volatility | 11.1% | 9.7% |
+| Sharpe ratio | +0.14 | +0.15 |
+| Max drawdown | −43.4% | −32.9% |
+
+Mean gross exposure was 99.9%. Costs came to 12.6% of capital.
+
+**The thesis did not hold.** It named a mean excess over bills at or below zero, or a DSR under the level, as refutations, and both apply. With the carry it earned, the rule did about as well as holding EURUSD, and no better than bills, with a deeper drawdown. One pair's carry, switched a handful of times in 23 years, had none of the diversification behind the paper's Sharpe ratio of 0.68 across twenty currencies.
+
+## What it did without
+
+- **A cross-section.** One pair against the paper's twenty currencies. A carry rule over several pairs needs each pair's own two rates, which the grammar can't read per ticker (#1188).
+- **The early years.** Yahoo's EURUSD starts in December 2003.
+- **An FX cost model.** The harness charges FX fills on the stock venue (#1189).
+
+## Literature issues opened
+
+None. Its sources are reviewed already (`docs/literature/carry.md`, `carry-fx-volatility.md`).
