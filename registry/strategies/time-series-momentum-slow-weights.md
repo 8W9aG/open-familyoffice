@@ -47,7 +47,7 @@ The test: `scripts/backtest.py time-series-momentum-slow-weights`, on Yahoo's pr
 | Turnover a rebalance | 1.15% | 1.23% |
 | Costs' share of the Sharpe ratio | 33%, over a third | 35% |
 
-**The thesis did not hold.** It named costs over a third of the Sharpe ratio as a refutation, and the check still reports them over the limit, at 33% rounded. The year-long window cut turnover by about 6% and costs by about 5%, and lifted the net Sharpe ratio from 0.47 to 0.48. So the volatility weights were a small part of the turnover, not most of it, as the claim said. Most of what is left is the trend signs flipping, and the gross of 1 traded across six assets each month.
+**The thesis did not hold.** It named costs over a third of the Sharpe ratio as a refutation, and the check still reports them over the limit, at 33% rounded. The year-long window cut turnover by about 6% and costs by about 5%, and lifted the net Sharpe ratio from 0.47 to 0.48. So the volatility weights were a small part of the turnover, not most of it, as the claim said. What makes up the rest wasn't measured. The trend signs flipping, and the monthly return of the drifted weights to target, are the likely parts.
 
 ## What it did without
 
