@@ -91,12 +91,15 @@ def run(
             raise ValueError(f"bills length {bill.shape} does not match {periods} periods")
         mat = mat - bill
 
+    # Remove each variant's mean so every placebo variant has zero true Sharpe ratio.
     centered = mat - mat.mean(axis=1, keepdims=True)
+    # Rademacher sign flips satisfy s^2 == 1, so each variant's sum of squares stays fixed.
     sum_sq = np.einsum("ij,ij->i", centered, centered)
 
     span = min(block, periods)
     n_blocks = math.ceil(periods / span)
     rng = np.random.default_rng(seed)
+    # Share each block's sign flip across variants to keep their cross-sectional correlations.
     block_signs = rng.choice((-1.0, 1.0), size=(reps, n_blocks))
     signs = np.repeat(block_signs, span, axis=1)[:, :periods]
 
