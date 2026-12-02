@@ -18,6 +18,7 @@ import numpy as np
 # and monthly. A longer gap is quarterly.
 PER_YEAR = ((3 * 3600, 252 * 7), (5 * 86400, 252), (10 * 86400, 52), (45 * 86400, 12))
 QUARTERS = 4
+HOUR = timedelta(hours=1)  # an hourly bar's length: it closes one hour after its start
 
 
 def weekend(time: str) -> bool:
@@ -44,6 +45,33 @@ def hours(time: str, zone: str) -> float:
     """
     local = datetime.fromisoformat(time).astimezone(ZoneInfo(zone))
     return local.hour + local.minute / 60
+
+
+def acting(newest: datetime, now: datetime | None) -> datetime:
+    """The start of the bar that a rule acts on at ``now``: the clock that it reads (#1235).
+
+    The bars are on a grid of hours from the start of the newest bar that the rule reads.
+    The result is the start of the bar that ``now`` falls in. In a backtest, ``now`` is a
+    bar's start, so it is ``now``. In the tick, ``now`` can be some minutes after a bar's
+    start. With no ``now``, it is the bar that follows the newest bar.
+
+    Args:
+        newest: The start of the newest bar that the rule reads, with a time zone.
+        now: The time of the reading, or None.
+
+    Returns:
+        The start of the bar.
+
+    Examples:
+        >>> newest = datetime(2026, 3, 5, 18, 30, tzinfo=UTC)
+        >>> acting(newest, datetime(2026, 3, 5, 20, 7, tzinfo=UTC)).time()
+        datetime.time(19, 30)
+        >>> acting(newest, None).time()
+        datetime.time(19, 30)
+    """
+    if now is None:
+        return newest + HOUR
+    return newest + HOUR * ((now - newest) // HOUR)
 
 
 def month_days(time: str, *, weekdays: bool, end: bool) -> float:
