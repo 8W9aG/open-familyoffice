@@ -1,20 +1,11 @@
 """Trades that US senators and representatives disclose under the STOCK Act (#814).
 
-A member of Congress reports each trade over $1,000 in a Periodic Transaction Report (PTR),
-within 45 days of the trade. The reports come from each chamber's own site:
-
-- **The House:** the Clerk's yearly index (``{year}FD.zip``) lists each report with its filing
-  date. An e-filed report is a PDF with text, and :func:`house_trades` reads its rows. A
-  scanned report has no text, so it is counted and skipped.
-- **The Senate:** its search (``efdsearch.senate.gov``) opens only after a user accepts a notice
-  that quotes the Ethics in Government Act, §105(c). The maintainer accepted it for this
-  project on 2026-11-30 (#814). An e-filed report is an HTML table (:func:`senate_trades`). A
-  paper report is a scan, so it is counted and skipped.
-
-A trade is public only from the day after its report is filed, never from its trade date. Each
-report's trades are kept on the Volume beside the store (:data:`FOLDER`), and stay private. The
-store gets one series per ticker (:func:`bars`): the day's purchases and sales, with the sums
-of their amount ranges. Each bar is known from 00:00 UTC on the day after the filing.
+Members report each trade over $1,000 in a Periodic Transaction Report (PTR) within 45 days.
+The House publishes a yearly index (``{year}FD.zip``) and e-filed PDFs (:func:`house_trades`).
+The Senate publishes an HTML search (``efdsearch.senate.gov``, notice accepted 2026-11-30) and
+HTML tables (:func:`senate_trades`). Scanned paper reports are counted and skipped.
+Trades are public from 00:00 UTC the next day. Raw trades live under :data:`FOLDER`, and the
+store holds one daily bar series per ticker (:func:`bars`).
 """
 
 from __future__ import annotations
@@ -58,15 +49,20 @@ HEADERS = {"User-Agent": AGENT, "Referer": SENATE + "/search/"}  # every Senate 
 # The owner codes of the House's reports and the Senate's words, in one vocabulary
 OWNERS = {"SP": "spouse", "JT": "joint", "DC": "child", "Self": "self", "Spouse": "spouse",
           "Joint": "joint", "Child": "child"}  # fmt: skip
-HOUSE_SIDES = {"P": "buy", "S": "sell", "S (partial)": "sell", "E": "exchange"}
+HOUSE_SIDES = {"P": "buy", "S": "sell", "E": "exchange"}
 HOUSE_KINDS = {"ST": "stock", "OP": "option"}  # the House's asset codes; others are "other"
+# Pre-2018 PDFs omit [kind], drop spaces after ")", and use 1-digit dates (#1167).
+# Older PDF fonts also extract uppercase glyphs as lowercase or split tickers with spaces.
 ROW = re.compile(
-    r"\((?P<ticker>[A-Z][A-Z0-9.-]{0,9})\)\s*\[(?P<kind>[A-Z]{2})\]\s+"
-    r"(?P<side>S \(partial\)|P|S|E)\s+(?P<traded>\d{2}/\d{2}/\d{4})\s+\d{2}/\d{2}/\d{4}\s+"
-    r"(?P<amount>\$[\d,]+\s*-\s*\$[\d,]+|Over \$[\d,]+)"
+    r"\((?P<ticker>\s*[A-Za-z](?:[A-Za-z0-9.-]|\s(?=[A-Za-z0-9.-])){0,9}\s*)\)\s*"
+    r"(?:\[(?P<kind>[A-Za-z]{2})\])?\s*(?P<side>S\s*\(partial\)|[PSE])\s+"
+    r"(?P<traded>\d{1,2}/\d{1,2}/\d{4})\s+\d{1,2}/\d{1,2}/\d{4}\s+"
+    r"(?P<amount>\$[\d,]+(?:\.\d{2})?(?:\s*[-\xad]\s*\$[\d,]+(?:\.\d{2})?)?|"
+    r"(?:Spouse/DC\s+)?Over\s+\$[\d,]+)",
+    re.I,
 )
 # An owner code before a House row's asset. A digit after it is the Clerk's address, "DC 20515".
-OWNER = re.compile(r"(?:^|\s)(SP|JT|DC)\s+[^\s\d]")
+OWNER = re.compile(r"(?:^|\s)(SP|JT|DC)\s+[^\s\d]", re.I)
 CELL = re.compile(r"<t[hd][^>]*>(.*?)</t[hd]>", re.S)
 FIELDS = ("purchases", "sales", "purchase_low", "purchase_high", "sale_low", "sale_high",
           "house", "senate", "amendments")  # fmt: skip
@@ -128,7 +124,7 @@ def amount(text: str) -> tuple[float, float]:
     Returns:
         The lower and the upper end. An open range's upper end is its lower end.
     """
-    ends = [float(n.replace(",", "")) for n in re.findall(r"\$([\d,]+)", text)]
+    ends = [float(n.replace(",", "")) for n in re.findall(r"\$([\d,]+(?:\.\d+)?)", text)]
     return ends[0], ends[-1]
 
 
@@ -206,11 +202,18 @@ def house_trades(text: str, report: Report) -> list[Trade]:
     """
     words, found, last = " ".join(text.split()), [], 0
     for row in ROW.finditer(words):
+        raw_ticker = "".join(row["ticker"].split())
+        if re.search(r"[a-z]{4}", raw_ticker):
+            last = row.end()
+            continue  # plain word in parens such as "(Bitcoin)", not a ticker
         owners = OWNER.findall(words[last : row.start()])
         low, high = amount(row["amount"])
-        found.append(Trade(report, _day(row["traded"]), OWNERS[owners[-1]] if owners else "self",
-                           row["ticker"], HOUSE_KINDS.get(row["kind"], "other"),
-                           HOUSE_SIDES[row["side"]], low, high))  # fmt: skip
+        # Pre-2018 e-filed PTRs omit [ST]/[OP] codes; tickered rows are equities (#1167).
+        kind = HOUSE_KINDS.get(row["kind"].upper(), "other") if row["kind"] else "stock"
+        found.append(Trade(report, _day(row["traded"]),
+                           OWNERS[owners[-1].upper()] if owners else "self",
+                           raw_ticker.upper(), kind, HOUSE_SIDES[row["side"][0].upper()],
+                           low, high))  # fmt: skip
         last = row.end()
     return found
 
