@@ -1,0 +1,19 @@
+{
+  "id": "draw-1202061943",
+  "drawn_at": "2026-12-02T06:19:43.678856+00:00",
+  "seed": 678856,
+  "kind": "strategies",
+  "mode": "revise",
+  "market": "crypto",
+  "horizon": "hourly",
+  "unit": "crypto-intraday-momentum",
+  "notes": [],
+  "redraws": [
+    "market prediction markets: no registered dataset prices it",
+    "market futures options: no registered dataset prices it",
+    "market sports betting: no registered dataset prices it",
+    "market options: no registered dataset prices it"
+  ],
+  "suggestions": {},
+  "branch": "experiment/draw-1202061943"
+}
