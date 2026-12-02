@@ -8,7 +8,7 @@ from pathlib import Path
 from labinacan.site import build as site_build
 
 from open_familyoffice import backtests, site, units
-from open_familyoffice.labels import label
+from open_familyoffice.labels import ANNUAL, label
 from open_familyoffice.store import Store
 from tests.test_tearsheet import _record, _series
 from tests.test_units import root  # noqa: F401  (a fixture)
@@ -128,7 +128,7 @@ def test_every_recorded_backtest_loads_as_current():
             shown for name, (shown, _) in backtests.SUMMARY.items() if name in net
         ]
         assert [name for name, _ in kept.metrics] == [
-            label(k) for k in backtests.KEPT if k in kept.record["metrics"]
+            ANNUAL.get(k, label(k)) for k in backtests.KEPT if k in kept.record["metrics"]
         ]
 
 
@@ -304,7 +304,7 @@ def test_the_paper_record_earns_the_stored_bill_rate(root, tmp_path):  # noqa: F
         store.act("portfolios", "mix", T0 + timedelta(days=i), held, {"AAA": price})
     shown = site._tearsheet("portfolios", registry.portfolios["mix"], tmp_path / "store",
                             tmp_path / "backtests", registry)  # fmt: skip
-    assert shown["paper"].numbers[0][0] == "Sharpe ratio over the bill rate, a period"
+    assert shown["paper"].numbers[0][0] == "Sharpe ratio over the bill rate, a year"
 
 
 def test_the_rows_show_the_sortino_ratio_only_when_both_sides_have_it():
@@ -312,3 +312,11 @@ def test_the_rows_show_the_sortino_ratio_only_when_both_sides_have_it():
     assert shown[3:5] == ["Sharpe ratio", "Sortino ratio"]
     for net, hold in ((NET | {"sortino": 0.7}, HOLD), (NET, HOLD | {"sortino": 0.9})):
         assert "Sortino ratio" not in [r[0] for r in backtests.rows(net, hold)]
+
+
+def test_a_strategy_s_page_names_its_cash_benchmark():
+    registry = units.load()
+    unit = registry.strategies["time-series-momentum-long-nofut"]  # benchmark: cash
+    shown = site._tearsheet("strategies", unit, None, backtests.BACKTESTS, registry)
+    assert shown["benchmark_note"].startswith("Cash is the benchmark")
+    assert shown["tiles"][0].note.startswith("Cash: ")

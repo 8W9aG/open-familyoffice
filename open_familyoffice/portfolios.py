@@ -249,5 +249,6 @@ def evaluate_portfolio(registry: Registry, records: Records, portfolio: Portfoli
              **use.report(alone, weights, seed=settings.seed), **frag}  # fmt: skip
     base = benchmarks[0].returns
     series = tuple((run.times[i], run.returns[i], base[i]) for i in range(len(run.times)))
-    e = _report(replace(judge(case), series=series), run, registry, tickers, settings, extra)
+    e = _report(replace(judge(case), series=series, bills=run.bills), run, registry, tickers,
+                settings, extra)  # fmt: skip
     return replace(e, checks=e.checks + fxcarry.check(m, run))

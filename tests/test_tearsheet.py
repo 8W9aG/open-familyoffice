@@ -16,6 +16,7 @@ from open_familyoffice.harness import Settings, evaluate
 from open_familyoffice.metrics import cvar, max_drawdown, psr, sharpe, sortino
 from open_familyoffice.store import Store
 from open_familyoffice.tearsheet import (
+    SORTINO,
     backtest,
     equity_chart,
     numbers,
@@ -56,7 +57,7 @@ def test_the_numbers_come_from_the_metrics():
     returns = [0.01, -0.02, 0.03, 0.01, 0.0, 0.02]
     rows = dict(numbers(returns))
     sr = sharpe(returns)
-    assert rows["Sharpe ratio, per period"] == f"{sr.value:.3f} ± {sr.se:.3f}"
+    assert rows["Sharpe ratio, a period"] == f"{sr.value:.3f} ± {sr.se:.3f}"
     assert rows["PSR, against 0"] == f"{psr(returns):.3f}"
     assert rows["Maximum drawdown"] == f"{max_drawdown(returns):.1%}"
     labels = [label for label, _ in numbers(returns)]
@@ -69,7 +70,7 @@ def test_the_numbers_come_from_the_metrics():
     ]
     assert rows["CVaR, worst 5% of periods"] == f"{cvar(returns):.2%}"
     so = sortino(returns)
-    assert rows["Sortino ratio, target 0"] == f"{so.value:.3f} ± {so.se:.3f}"
+    assert rows["Sortino ratio, a period"] == f"{so.value:.3f} ± {so.se:.3f}"
     assert int(rows["Returns needed to tell it from 0 (MinTRL)"]) > 0
     assert "Returns needed to tell it from 0 (MinTRL)" not in dict(numbers([-0.01, 0.0, -0.02]))
 
@@ -102,7 +103,7 @@ def test_the_backtest_part_has_only_the_numbers_of_its_returns():
                            "rejected")  # fmt: skip
     assert backtest(no_series) is None
     p = backtest(_record(_series([0.01, -0.02, 0.03, 0.01])))
-    assert p.numbers[0][0] == "Sharpe ratio, per period"
+    assert p.numbers[0][0] == "Sharpe ratio, a year"
     assert not any("Record" in name for name, _ in p.numbers)
     assert "<title>The backtest, net of costs." in p.equity
 
@@ -110,7 +111,7 @@ def test_the_backtest_part_has_only_the_numbers_of_its_returns():
 def test_the_paper_part_replays_the_ledger_through_the_harness():
     assert paper(_ledger([100.0]), FREE) is None
     p = paper(_ledger([100.0, 110.0, 99.0, 108.9]), FREE)
-    assert p is not None and p.numbers[0][0] == "Sharpe ratio, per period"
+    assert p is not None and p.numbers[0][0] == "Sharpe ratio, a year"
     m, policy = paper_market(_ledger([100.0, 110.0]))
     assert m.closes["AAA"][T0] == 100.0 and policy(T0, {}) == {"AAA": 1.0}
     empty = [{"at": (T0 + timedelta(days=i)).isoformat(), "targets": {}, "prices": {}}
@@ -134,14 +135,14 @@ def test_a_ledger_in_cash_earns_the_bill_rate_and_shows_its_excess_ratio():
     assert p is not None
     one_day = 3.6 / 100 / 360
     assert p.years[0][2] == pytest.approx((1 + one_day) ** 3 - 1)  # three days of bills
-    assert p.numbers[0] == ("Sharpe ratio over the bill rate, a period", "0.000")
+    assert p.numbers[0] == ("Sharpe ratio over the bill rate, a year", "0.00")
     assert p.numbers[1][0] == "Every return"  # a constant return: no ratio of its own
 
 
 def test_with_no_bill_rate_idle_cash_earns_nothing_and_no_excess_row():
     assert paper(_flat(4), FREE) is None
     p = paper(_ledger([100.0, 110.0, 99.0, 108.9]), FREE)
-    assert all(label != "Sharpe ratio over the bill rate, a period" for label, _ in p.numbers)
+    assert all(label != "Sharpe ratio over the bill rate, a year" for label, _ in p.numbers)
 
 
 def test_a_held_position_earns_nothing_on_cash():
@@ -149,7 +150,7 @@ def test_a_held_position_earns_nothing_on_cash():
     with_bills = paper(_ledger(prices), FREE, _dtb3(5.0))
     without = paper(_ledger(prices), FREE)
     assert with_bills.years == without.years  # fully invested: no idle share
-    assert with_bills.numbers[0][0] == "Sharpe ratio over the bill rate, a period"
+    assert with_bills.numbers[0][0] == "Sharpe ratio over the bill rate, a year"
     assert with_bills.numbers[1:] == without.numbers
     assert with_bills.numbers[0][1] != without.numbers[0][1]  # less the bill rate, not raw
 
@@ -290,6 +291,50 @@ def test_a_chart_s_title_is_escaped_and_the_svg_is_markup():
 
 def test_numbers_handles_a_varying_nonnegative_series_with_no_sortino():
     rows = dict(numbers([0.0, 0.0001, 0.0002, 0.0001, 0.0003]))
-    assert rows["Sortino ratio, target 0"] == "no return below 0"
-    assert "Sharpe ratio, per period" in rows
+    assert rows["Sortino ratio, a period"] == "no return below 0"
+    assert "Sharpe ratio, a period" in rows
     assert numbers([0.0]) == [("Every return", "0.00%: no spread, so no ratio")]
+
+
+def test_the_ratios_are_a_year_s_and_over_the_bills():
+    returns = [0.01, -0.02, 0.03, 0.01, 0.0, 0.02]
+    bills = [0.001] * 6
+    excess = [r - b for r, b in zip(returns, bills, strict=True)]
+    rows = dict(numbers(returns, 252.0, bills))
+    sr, so = sharpe(excess), sortino(excess)
+    k = math.sqrt(252.0)
+    assert rows["Sharpe ratio over the bill rate, a year"] == (
+        f"{sr.value * k:.3f} ± {sr.se * k:.3f}")  # fmt: skip
+    assert rows[SORTINO] == f"{so.value * k:.3f} ± {so.se * k:.3f}"
+    assert rows["PSR, against 0"] == f"{psr(excess):.3f}"
+    assert "Sharpe ratio, a year" in dict(numbers(returns, 252.0))  # no bills: over 0
+
+
+def test_the_ratios_need_a_bill_for_each_return():
+    with pytest.raises(ValueError):
+        numbers([0.01, -0.02, 0.03], 252.0, [0.0, 0.0])
+
+
+def test_the_paper_s_excess_ratio_is_a_year_s_over_its_whole_span():
+    from open_familyoffice import cash
+    from open_familyoffice.labels import periods_a_year, yearly
+
+    prices = [100.0, 101.0, 99.5, 102.0, 101.0, 103.5, 102.5, 104.0]
+    p = paper(_ledger(prices), FREE, _dtb3(5.0))
+    run_times = [(T0 + timedelta(days=i)).isoformat() for i in range(1, len(prices))]
+    per_year = periods_a_year(len(run_times), run_times[0], run_times[-1])
+    found = p.numbers[0]
+    assert found[0] == "Sharpe ratio over the bill rate, a year"
+    returns = [b / a - 1 for a, b in zip(prices, prices[1:], strict=False)]
+    bills = [5.0 / 100 / 360] * len(returns)
+    excess = cash.excess_sharpe(returns, bills)
+    assert found == yearly("sharpe, excess", excess.value, excess.se, per_year)
+
+
+def test_a_series_that_earns_only_the_bills_has_no_ratio():
+    bills = [0.0001, 0.0002, 0.0001, 0.0003, 0.0002]
+    assert numbers(bills, 252.0, bills) == [
+        ("Every return over the bills", "0.00%: no spread, so no ratio")
+    ]
+    shifted = [b + 2e-7 for b in bills]  # under the records' rounding: still none
+    assert numbers(shifted, 252.0, bills)[0][0] == "Every return over the bills"

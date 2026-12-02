@@ -191,7 +191,7 @@ def _tearsheet(
     ran = ran or from_repo(kept)  # the series recorded in the repo, when the Volume has none
     parts = {"backtest": ran, "paper": traded, "read_at": read_at, "recorded": kept,
              "failure": failure}  # fmt: skip
-    return parts | tearsheet_view.view(record, kept, ran, traded)
+    return parts | tearsheet_view.view(record, kept, ran, traded, unit)
 
 
 def _failure(kind: str, unit: Any, store: Path, record: Any) -> dict[str, Any] | None:
