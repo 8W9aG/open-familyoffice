@@ -1,0 +1,35 @@
+# The euro against the dollar on its five-year real change
+
+Draw `draw-1202044253`: a revise draw for `fx-five-year-value` (quarterly, fx). `fx-five-year-value` stays published unchanged. This thesis was written before any test.
+
+## What failed in `fx-five-year-value`
+
+It held EURUSD and USDJPY each long if its base currency fell over five years, short if it rose, on the *nominal* change. It was rejected: a DSR of 0.744, and +0.7% a year, below bills. Its write-up names the main gap: Asness, Moskowitz and Pedersen's currency value is the five-year change *less the change in relative CPI*, and a rule over two pairs couldn't read each pair's own two CPIs (#1188).
+
+## The claim
+
+On the real change, the value signal works where the nominal one didn't. A unit with one pair can read that pair's own CPIs as shared series, so this one holds EURUSD only: long when the euro's five-year real change against the dollar is negative (the euro is cheap in real terms), short when positive. The book earns more than bills after costs and carry.
+
+## The mechanism
+
+As in `fx-five-year-value`: over years, real exchange rates revert toward purchasing power parity. A nominal fall that only matches higher inflation doesn't make a currency cheap, so the real change is the signal the theory names, and the nominal one mixes in inflation.
+
+## The sources
+
+- Asness, Moskowitz and Pedersen (2013), reviewed in `docs/literature/value-momentum-everywhere.md`: currency value is "the 5-year change in purchasing power parity", the five-year spot change less the change in relative CPI.
+- FRED's `CP0000EZ19M086NEST`, the euro area's harmonised index of consumer prices (monthly, not seasonally adjusted, from 1996-12), and `CPIAUCSL`, the US CPI, each read as it was known at the time (#1074, #1102, #1133). The HICP is registered as an untradable ticker in this PR.
+
+## The exact rule
+
+- Ticker: EURUSD only. It earns the euro's short rate less the dollar's (#1081).
+- Horizon: quarterly.
+- Score: minus the euro's five-year real change, `(0 − r_S) − (π_EZ − π_US)`, where `r_S` is EURUSD's return over `window: 1260` daily bars, and `π_EZ` and `π_US` are each CPI's change over its last `months: 60` values. Long when the score is above zero, short when below (`side: sign`).
+- Benchmark: the default, EURUSD bought and held.
+
+**A new family.** The rule's shape changes, because it adds two CPI series. So it hashes to a new family, not `fx-five-year-value`'s. Keeping the old shape would have meant changing only a window, which the failure gives no reason for.
+
+## The result expected, and what refutes it
+
+Expected: a positive mean excess over bills after costs and carry, and a better Sharpe ratio than `fx-five-year-value`'s 0.12.
+
+Refuted if the mean excess over bills after costs is at or below zero, or the deflated Sharpe ratio is below the harness's level. One pair is a very small test.

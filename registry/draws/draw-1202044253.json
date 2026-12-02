@@ -1,0 +1,19 @@
+{
+  "id": "draw-1202044253",
+  "drawn_at": "2026-12-02T04:42:53.934018+00:00",
+  "seed": 934018,
+  "kind": "strategies",
+  "mode": "revise",
+  "market": "fx",
+  "horizon": "quarterly",
+  "unit": "fx-five-year-value",
+  "notes": [],
+  "redraws": [
+    "market prediction markets: no registered dataset prices it",
+    "market sports betting: no registered dataset prices it",
+    "market options: no registered dataset prices it",
+    "market futures options: no registered dataset prices it"
+  ],
+  "suggestions": {},
+  "branch": "experiment/draw-1202044253"
+}
