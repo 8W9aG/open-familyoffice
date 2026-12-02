@@ -70,3 +70,7 @@ Mean gross exposure was 6.2%, and turnover was 0.9% a rebalance (about eight rou
 ## Literature issues opened
 
 - #1084: Hillenbrand (2025), *The Review of Financial Studies*.
+
+## Its family's trials (2026-12-02, #1256)
+
+Its revisions name this unit as their family (#1217), so its deflated Sharpe ratio now counts every trial of the family: 2, with `fomc-pre-window-tlt`. Its earlier record counted 1. The rule, its data and its Sharpe ratio are unchanged, so the trial count alone moves its DSR, from 0.993 to 0.927, under the level of 0.95. **Its verdict label changes from paper trade to rejected.**

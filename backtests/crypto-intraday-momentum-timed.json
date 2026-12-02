@@ -3,7 +3,7 @@
   "fingerprint": "63b95955a4d7edc71aa9e9ffc86df4310a398fb6a3ed97638581846014349519",
   "family": "crypto-intraday-momentum",
   "context": "252198cf3bc2351b5c3d3e3738cf98b5e80964f61abd50da08ccf8ae5abd1d41",
-  "run": "2026-12-02T08:19:25.020789+00:00",
+  "run": "2026-12-02T08:33:25.995124+00:00",
   "start": "2024-12-03T01:00:00+00:00",
   "end": "2026-12-02T07:00:00+00:00",
   "periods": 17470,
@@ -17,7 +17,7 @@
     {
       "name": "deflated Sharpe ratio",
       "passed": false,
-      "reason": "DSR 0.000 against the level 0.95, over 3 trial(s)"
+      "reason": "DSR 0.000 against the level 0.95, over 4 trial(s)"
     },
     {
       "name": "StepM",

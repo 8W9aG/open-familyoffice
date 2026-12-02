@@ -264,6 +264,33 @@ def test_a_write_up_s_opening_names_what_it_revises():
     assert _revised("# T\n\nNew.\n\n## Later\n\nA revision of `a` would help.\n") == set()
 
 
+def _counted(kept):
+    """The trials that a record's DSR check counted, from its reason text."""
+    reason = next(c["reason"] for c in kept["checks"] if c["name"] == "deflated Sharpe ratio")
+    return int(re.search(r"over (\d+) trial", reason).group(1))
+
+
+def test_dsr_reason_text_gives_the_trial_count():
+    oracle = {"name": "look-ahead oracle", "reason": "over 9 trial(s)"}
+    dsr = {"name": "deflated Sharpe ratio", "reason": "DSR 0.1, over 4 trial(s)"}
+    kept = {"checks": [oracle, dsr]}
+    assert _counted(kept) == 4
+
+
+@pytest.mark.parametrize("strategy", sorted(REGISTRY.strategies))
+def test_every_family_member_s_dsr_counts_the_whole_family(strategy):
+    """A record made before a later revision counts too few trials, so its DSR is high (#1256)."""
+    unit = REGISTRY.strategies[strategy]
+    others = families.members(REGISTRY.strategies, unit)
+    if not others:
+        return
+    kept = json.loads((backtest.BACKTESTS / f"{strategy}.json").read_text())
+    assert _counted(kept) >= len(others) + 1, (
+        f"{strategy}'s DSR counts {_counted(kept)} trial(s), but its family has "
+        f"{len(others) + 1}: run `uv run python scripts/backtest.py {strategy}` again"
+    )
+
+
 def test_a_record_names_its_family_when_it_has_one():
     unit = REGISTRY.strategies["treasury-month-end-tlt"]
     rows = [["2024-01-01T00:00:00+00:00", 0.1, 0.0], ["2025-01-01T00:00:00+00:00", -0.1, 0.2]]

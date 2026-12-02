@@ -2,7 +2,7 @@
   "strategy": "spin-offs",
   "fingerprint": "e3f86cd4436a87338dacb6cae1bdc94cdc910588fe8ddea55f63146be2cceb95",
   "context": "eba6219eef894ce7edea13e6ec8f09b211497ca81e80b878e53d31b04b4f26f0",
-  "run": "2026-12-02T05:28:24.249041+00:00",
+  "run": "2026-12-02T08:36:34.782842+00:00",
   "start": "2002-05-28T04:00:00+00:00",
   "end": "2026-12-01T05:00:00+00:00",
   "periods": 6169,
@@ -16,7 +16,7 @@
     {
       "name": "deflated Sharpe ratio",
       "passed": true,
-      "reason": "DSR 1.000 against the level 0.95, over 1 trial(s)"
+      "reason": "DSR 1.000 against the level 0.95, over 2 trial(s)"
     },
     {
       "name": "StepM",
@@ -59,9 +59,19 @@
       "reason": "a warning that doesn't change the verdict (#391): its costs take 50% of its Sharpe ratio before costs, over Carver's limit of a third"
     },
     {
+      "name": "tail exponent",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#455): lower tail exponent 2.34 \u00b1 0.13 is more than 2 SE below 4, so kurtosis-based errors may not hold"
+    },
+    {
       "name": "competitor",
       "passed": true,
       "reason": "a warning that doesn't change the verdict (#961): its mean excess over SPY is 0.000421 a period"
+    },
+    {
+      "name": "benchmark tickers",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#1184): buy and hold holds SPINCO-1164863 only, from 2002-05-24: SPINCO-1320350, SPINCO-1365135, SPINCO-1383312, SPINCO-1413329, SPINCO-1524358, SPINCO-1529864, SPINCO-1564708, SPINCO-1571123, SPINCO-1597672, SPINCO-1599617, SPINCO-1601046, SPINCO-1603978, SPINCO-1617406, SPINCO-1620393, SPINCO-1626115, SPINCO-1630805, SPINCO-1632127, SPINCO-1632790, SPINCO-1659166, SPINCO-1671584, SPINCO-1681622, SPINCO-1683606, SPINCO-1713863, SPINCO-1720635, SPINCO-1727263, SPINCO-1755672, SPINCO-1760965, SPINCO-1766400, SPINCO-1781335, SPINCO-1783180, SPINCO-1784254, SPINCO-1786842, SPINCO-1788999, SPINCO-1803599, SPINCO-1821825, SPINCO-1822993, SPINCO-1852244, SPINCO-1867072, SPINCO-1872789, SPINCO-1877322, SPINCO-1899883, SPINCO-1902314, SPINCO-1903382, SPINCO-1929561, SPINCO-1932393, SPINCO-1934850, SPINCO-1941365, SPINCO-1944013, SPINCO-1955520, SPINCO-1964738, SPINCO-1967649, SPINCO-1967680, SPINCO-1968487, SPINCO-1968915, SPINCO-1996810, SPINCO-2009684, SPINCO-2011286, SPINCO-2012706, SPINCO-2015845, SPINCO-2023554, SPINCO-2039497, SPINCO-2041385, SPINCO-2067876, SPINCO-2078008, SPINCO-2089271, SPINCO-2090312, SPINCO-2091349, SPINCO-2105139, SPINCO-2128626 list later, and 1/N holds each from its listing"
     },
     {
       "name": "data quality",
@@ -5188,13 +5198,18 @@
     "sharpe": 0.5514055111904761,
     "max drawdown": -0.6012528157062589
   },
+  "1/N": {
+    "a year": 0.12547403129383872,
+    "sharpe": 0.5366753484976633,
+    "max drawdown": -0.7326992767601569
+  },
   "metrics": {
     "costs": 5.584519774351486,
     "turnover": 0.005879062740116212,
     "mean gross exposure": 0.9030581300949373,
     "time in market": 0.9033879072783271,
     "capital efficiency": 0.23452785108973634,
-    "dsr": 0.9998581487908628,
+    "dsr": 0.9996829395083443,
     "sharpe": 0.04485506132215124,
     "sharpe, excess": 0.0413989028235884,
     "excess over competitor": 0.00042124261566516745
