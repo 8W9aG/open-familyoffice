@@ -61,6 +61,8 @@ Mean gross exposure was 21.5%. Costs were 0.6% of capital over the run, 1% of th
 
 **The thesis did not hold.** It expected a Sharpe ratio at least GLD's, and named a lower one as a refutation: 0.44 is below 0.59, and the excess over GLD is negative. The drawdown was smaller, as expected, but mostly because the book was in bills four-fifths of the time. Gold's real price rose over most 5-year spans in the sample, so the rule was rarely in gold, and it missed most of the rises from 2019 and from 2024.
 
+**Update after #1353:** Trimming the 5-year warm-up span starts the backtest on 2010-01-05 (4,253 periods, 28.1% time in market). The verdict changes from `candidate` to **`rejected`** (net Sharpe +0.39 vs GLD +0.47, DSR 0.937 against 0.95 over 2 trials in its family).
+
 ## What it did without
 
 - **The rule in the thesis.** A z-score of the real price against its 5-year mean can't be said until #1074 aligns a monthly series to daily bars. The test used a 5-year change in real terms instead.

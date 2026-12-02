@@ -6,9 +6,9 @@ from pathlib import Path
 
 import pytest
 
-from open_familyoffice import search, spec
+from open_familyoffice import ready, search, searched, spec
 from open_familyoffice.fields import RegistryError
-from open_familyoffice.harness import Settings, evaluate
+from open_familyoffice.harness import Settings, evaluate, market
 from open_familyoffice.strategies import point_targets, targets_for
 from open_familyoffice.units import Source
 from tests.test_harness import AT, FREE, _registry, _walk
@@ -78,18 +78,29 @@ def _setup():
 def test_a_searched_strategy_gets_the_dsr_of_its_points_run_as_separate_trials():
     registry, s, records = _setup()
     lags = (5, 10, 20, 40)
-    searched = replace(s, search={"lookback": lags})
-    points = search.points(searched)
-    series = [[r for _, r, _ in evaluate(registry, records, p, point_targets(p), AT,
-                                         Settings(FREE)).series] for p in points]  # fmt: skip
+    grid = replace(s, search={"lookback": lags})
+    points = search.points(grid)
+    # Run every point on the market trimmed to s's own ready start, as searched() does (#1353).
+    m = market({t: records[registry.tickers[t].sources[0]] for t in s.tickers}, AT)
+    if start := ready.first_ready(m.times, m.closes, registry, s, records):
+        m = replace(m, times=m.times[start:])
+    series = [list(searched.point(registry, records, p, m, Settings(FREE)).returns) for p in points]
     others, variance = search.family(series)
     best = next(i for i, r in enumerate(series) if r not in others)
     # A strategy that tuned itself to the best lag runs as that lag does.
-    tuned = evaluate(registry, records, searched, point_targets(points[best]), AT,
+    chosen = replace(points[best], search={"lookback": lags})
+    m_best = market({t: records[registry.tickers[t].sources[0]] for t in s.tickers}, AT)
+    if start_best := ready.first_ready(m_best.times, m_best.closes, registry, chosen, records):
+        m_best = replace(m_best, times=m_best.times[start_best:])
+    best_series = [
+        list(searched.point(registry, records, p, m_best, Settings(FREE)).returns) for p in points
+    ]
+    best_others, best_var = search.family(best_series)
+    tuned = evaluate(registry, records, chosen, point_targets(points[best]), AT,
                      Settings(FREE))  # fmt: skip
     separate = evaluate(registry, records, points[best], point_targets(points[best]), AT,
-                        Settings(FREE), family=(others, variance))  # fmt: skip
-    assert len(others) == len(lags) - 1  # 4 points: 4 trials
+                        Settings(FREE), family=(best_others, best_var))  # fmt: skip
+    assert len(best_others) == len(lags) - 1  # 4 points: 4 trials
     assert tuned.metrics["dsr"].value == pytest.approx(separate.metrics["dsr"].value)
     alone = evaluate(registry, records, points[best], point_targets(points[best]), AT,
                      Settings(FREE))  # fmt: skip
