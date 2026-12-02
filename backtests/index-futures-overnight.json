@@ -2,7 +2,7 @@
   "strategy": "index-futures-overnight",
   "fingerprint": "5d22334f50345c767b8531a58a4419b25a9aa3000471b4c94f67501309504679",
   "context": "11bb2e863c329dd978b0555b23c2b017de3ad0f072a1fce4a2aea62a81bba582",
-  "run": "2026-12-02T06:28:46.049663+00:00",
+  "run": "2026-12-02T06:50:00.854280+00:00",
   "start": "2024-07-12T05:00:00+00:00",
   "end": "2026-12-02T05:00:00+00:00",
   "periods": 13698,
@@ -62,6 +62,11 @@
       "name": "trading speed",
       "passed": false,
       "reason": "a warning that doesn't change the verdict (#391): its costs take 154% of its Sharpe ratio before costs, over Carver's limit of a third"
+    },
+    {
+      "name": "benchmark tickers",
+      "passed": true,
+      "reason": "a warning that doesn't change the verdict (#1184): buy and hold holds every ticker from the start"
     },
     {
       "name": "data quality",
@@ -1742,6 +1747,11 @@
     "volatility": 0.19259091022769376,
     "sharpe": 0.6899428543430582,
     "max drawdown": -0.23518761918524123
+  },
+  "1/N": {
+    "a year": 0.10019962859172526,
+    "sharpe": 0.5922398917968347,
+    "max drawdown": -0.23754058491001118
   },
   "metrics": {
     "costs": 0.44605738954088026,
