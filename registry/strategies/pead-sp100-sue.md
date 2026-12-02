@@ -42,3 +42,46 @@ Two counter-forces make this a strict out-of-sample test:
 Expected: if post-earnings announcement drift persists in modern post-2009 US mega-caps net of costs and UK tax, the top-10 SUE portfolio should earn positive mean excess return over `1/N` buy-and-hold, a higher net Sharpe ratio, pass `DSR` (0.95) and `StepM` (10% FWER), and keep trading costs below Carver's one-third limit.
 
 Refuted if mean excess return over `1/N` after costs and tax is at or below zero, if net Sharpe trails `1/N`, if `DSR` fails 0.95, if daily rebalancing turnover pushes costs above Carver's one-third limit, or if top-decile SUE stocks fail to outperform the rest of the S&P 100 universe even before trading costs and tax (confirming post-publication decay of PEAD in mega-cap US equities).
+
+## The result
+
+The test: `scripts/backtest.py pead-sp100-sue`, on Yahoo Finance daily bars, Wikipedia `sp100` index history, SEC EDGAR Form 8-K Item 2.02 releases, and real-time `sec-xbrl` `eps_diluted_q` filings across the 140 S&P 100 current and surviving former members from 1962-01-03 to 2026-12-01 (16,337 periods). Idle cash earns FRED's three-month bill rate (`DTB3`), and fills pay IBKR costs and UK tax.
+
+**Verdict label: candidate.** Look-ahead oracle, deflated Sharpe ratio (**DSR 1.000** against 0.95, over 1 trial), **StepM** (rejects zero alpha at a 10% family-wise error rate), position (22.08% mean gross exposure / time in market), regulated venues, and UK tax passed. **Excess after costs and tax** (−0.000294 a period vs `1/N`), **competitor** (−0.000130 a period vs `SPY`), and **trading speed** (costs took **73%** of gross Sharpe, well above Carver's one-third limit) failed.
+
+| Metric | Strategy, net (full 1962–2026) | 1/N buy and hold (full 1962–2026) | Strategy, net (active 2011–2026) | 1/N buy and hold (active 2011–2026) |
+| --- | --- | --- | --- | --- |
+| Total | +2,787.9% | +177,634.1% | +103.6% | +443.0% |
+| A year | +5.3% | +12.2% | +4.8% | +11.9% |
+| Volatility | 9.9% | 17.0% | 20.5% | 15.8% |
+| Sharpe ratio | +0.57 | +0.76 | +0.33 | +0.79 |
+| Max drawdown | −41.4% | −55.7% | −41.4% | −42.4% |
+
+Turnover was 0.8% a trading day, mean gross exposure was 22.1%, and costs summed to 974.5% of 1962 starting capital (taking 73% of gross Sharpe). The `candidate` verdict (DSR 1.000 and StepM pass) is largely an artefact of the **49.8-year pre-XBRL dormant window** (`1962-01-03` to `2011-11-07`, 12,550 trading days = 76.8% of the sample): before companies accumulated eight quarters of SEC XBRL seasonal EPS changes, the rule sat 100% in three-month Treasury bills (+1,318.4% / +5.47%/yr, 0.3% vol, Sharpe +17.84). Once actual PEAD trading began on `2011-11-08` (3,787 trading days, 15.1 years), the strategy earned **+4.83%/yr** (Sharpe **+0.33**) against `1/N`'s **+11.89%/yr** (Sharpe **+0.79**) — trailing `1/N` by **−5.67%/yr** (`t = −1.22`).
+
+**The signal before costs (3,260 Item 2.02 SUE release events, 2011–2026).** Measuring gross forward returns from each reacting close across all 3,260 releases with 60-trading-day forward prices confirms that the post-earnings drift itself has vanished in modern S&P 100 mega-caps:
+
+| SUE quintile | Releases | SUE range | Mean 5-day gross return | Mean 60-day gross return | 60-day SD |
+| --- | --- | --- | --- | --- | --- |
+| Q1 (lowest) | 652 | [−32.62, −0.51] | +0.14% | +3.64% | 16.7% |
+| Q2 | 652 | [−0.51, +0.02] | +0.11% | +2.63% | 14.5% |
+| Q3 | 652 | [+0.02, +0.35] | +0.43% | +3.49% | 14.4% |
+| Q4 | 652 | [+0.35, +1.10] | +0.62% | +4.10% | 14.4% |
+| Q5 (highest) | 652 | [+1.10, +156,214.85] | +0.51% | +3.05% | 14.9% |
+
+- **Top minus bottom quintile (`Q5 − Q1`):** **−0.59%** over 60 trading days (Welch `t = −0.68`).
+- **Top minus bottom decile (`D10 − D1`):** **+0.44%** over 60 trading days (Welch `t = +0.34`; `D10` +3.16% vs `D1` +2.72%, compared with Bernard & Thomas's +2.74% large-firm / +4.2% all-firm drift in 1974–1986).
+- **Top decile vs. all releases (`D10 − All`):** **−0.22%** (Welch `t = −0.24`; all 3,260 releases averaged +3.38%).
+- **Two structural drags amplified the underperformance:** (1) SEC XBRL SUE coverage ramped gradually (1 stock in 2011–2012, 4 in 2013, 7 in 2014, 11 in 2015, 28 in 2016, reaching 91–114 stocks only in 2021–2026), creating severe single-name concentration during 2011–2015; and (2) raw seasonal-random-walk SUE without a denominator floor produces extreme outliers (up to `+156,214.85`) whenever a company's prior eight seasonal EPS changes had near-zero variance, pushing noisy stocks into the top 10.
+
+**The thesis did not hold.** Every refutation condition triggered: mean excess return over `1/N` was negative both full-sample (−0.000294/period) and during the active 2011–2026 era (−5.67%/yr), net Sharpe trailed `1/N` (+0.33 vs +0.79 active; +0.57 vs +0.76 full), daily rebalancing costs took 73% of gross Sharpe, and even before costs the top SUE decile slightly lagged the average S&P 100 earnings release (−0.22% over 60 days, `t = −0.24`). This aligns directly with McLean & Pontiff (2016) post-publication decay and Bernard & Thomas's own finding that PEAD was weakest in large, liquid firms.
+
+## What it did without
+
+- **Small-cap or mid-cap universe.** Bernard & Thomas (1989) found 60-day drift was nearly twice as large in small firms (5.32%) as in large firms (2.74%); the registry's point-in-time index/XBRL universe covers only S&P 100 mega-caps (and remains survivor-biased).
+- **Analyst-consensus surprises and SUE winsorisation / position caps.** Seasonal random-walk EPS from XBRL has no analyst forecast benchmark and produces extreme SUE scores when trailing EPS volatility is near zero; adding a per-name weight cap (e.g. `cap: 0.10`) would prevent single-stock concentration during the 2011–2015 XBRL ramp-up, though it would not create a gross spread where `D10 − All` is −0.22%.
+- **Next-announcement window (`[−4, 0]`).** `docs/literature/post-earnings-drift.md` notes that 25%–40% of the 60-day drift historically clustered around the *next* quarter's earnings release, which cannot be targeted directly without an expected-announcement calendar.
+
+## Literature issues opened
+
+- None: both Bernard & Thomas (1989) (`docs/literature/post-earnings-drift.md`) and McLean & Pontiff (2016) (`docs/literature/post-publication-decay.md`) are already reviewed in full in `docs/literature/`.
