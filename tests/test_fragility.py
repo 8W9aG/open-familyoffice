@@ -210,3 +210,43 @@ def test_portfolio_evaluation_reports_crisis_fragility():
     assert len(calls) == 14
     assert for_portfolio is not None
     assert simulate is not None
+
+
+def test_a_ticker_that_ended_before_a_crisis_doesnt_stop_its_probe():
+    from tests.test_harness import _live
+
+    reg, s = _registry(["AAA", "GONE"])
+    start = datetime(2020, 1, 1, 21, tzinfo=UTC)  # the Covid crash runs from 2020-02-01
+    records = {
+        Source("prices", "AAA"): _bars(start, [100.0 + i for i in range(150)]),
+        Source("prices", "GONE"): _bars(start, [50.0] * 6),
+    }  # delisted on day 5
+    result = evaluate(reg, records, s, _live, start + timedelta(days=151), Settings(FREE))
+    # The crisis market holds no GONE close. The rule leaves GONE out, so nothing asks for it.
+    assert "the Covid crash (Δ=0.5): fragility" in result.metrics
+
+
+def test_a_crisis_policy_drops_a_target_with_no_close_in_the_crisis_market():
+    from open_familyoffice.fragility import priced
+
+    t = datetime(2020, 2, 3, 21, tzinfo=UTC)
+    sm = Market([t], {"AAA": {t: 1.0}, "GONE": {}}, {"AAA": {}, "GONE": {}}, {})
+    asked = []
+    pol = priced(sm, lambda now, w: asked.append((now, w)) or {"AAA": 0.5, "GONE": 0.5})
+    assert pol(t, {"AAA": 0.1}) == {"AAA": 0.5}
+    assert asked == [(t, {"AAA": 0.1})]  # the policy sees the time and the drifted weights
+
+
+def test_the_probe_reruns_with_the_settings_maker_orders(monkeypatch):
+    from open_familyoffice import harness
+
+    reg, s, records, at = _gfc_setup([100.0 - i for i in range(20)])
+    makers, run = [], harness.simulate
+
+    def seen(*args, **kwargs):
+        makers.append(kwargs.get("maker"))
+        return run(*args, **kwargs)
+
+    monkeypatch.setattr(harness, "simulate", seen)
+    evaluate(reg, records, s, lambda _d, _n: {"AAA": 1.0}, at, Settings(FREE, maker=True))
+    assert makers.count(True) > 1  # the main run, and each crisis rerun too

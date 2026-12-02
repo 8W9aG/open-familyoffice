@@ -253,7 +253,7 @@ def test_the_tick_pulls_each_held_ticker_s_article_daily(root):  # noqa: F811
     assert (article, "hourly") not in wanted
 
 
-def test_the_tick_acts_on_the_views_known_at_its_decision(root, tmp_path):  # noqa: F811
+def test_the_tick_acts_on_the_views_known_at_its_decision(root, tmp_path, monkeypatch):  # noqa: F811
     reg, store = _live(root), Store(tmp_path)
     prior = datetime(2026, 1, 4, 22, tzinfo=UTC)
     for t in ("AAA", "BBB"):
@@ -274,6 +274,14 @@ def test_the_tick_acts_on_the_views_known_at_its_decision(root, tmp_path):  # no
     assert store.ledger("strategies", "hold-a")[0]["targets"] == {"BBB": 1.0}
     at = datetime(2026, 1, 5, tzinfo=UTC)
     data = tick_reads.data_at(reg, store, reg.strategies["hold-a"], at)
+    assert data.now == at  # the live rule leaves out an ended ticker, as a backtest does (#1393)
+    asked = []
+    monkeypatch.setattr(tick_reads.vintages, "released",
+                        lambda _r, _d, _t, estimated: asked.append(estimated) or {})  # fmt: skip
+    data.releases(Source("fred", "X"))  # FRED's first releases are estimated (#1133)
+    data.releases(Source("prices", "AAA"))
+    assert asked == [True, False]
+    monkeypatch.undo()
     ctx = Context(data, ("AAA", "BBB"), {}, "AAA", at)
     assert value(VIEWS, ctx, 0) == 10.0
     later = tick_reads.data_at(reg, store, reg.strategies["hold-a"], at + DAY)

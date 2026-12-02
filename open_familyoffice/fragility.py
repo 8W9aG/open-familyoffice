@@ -30,6 +30,7 @@ from open_familyoffice.schedule import finest
 from open_familyoffice.stress import CRISES
 
 if TYPE_CHECKING:
+    from open_familyoffice.benchmarks import Policy
     from open_familyoffice.harness import Market, Records, Run, Settings
     from open_familyoffice.strategies import Targets
     from open_familyoffice.units import Portfolio, Registry, Source, Strategy
@@ -37,6 +38,36 @@ if TYPE_CHECKING:
 DELTAS = (0.25, 0.5)  # two step sizes to surface local-versus-global curvature (#448)
 FLOOR = 1e-6  # positive floor on (1 + scale * move) so scaled closes never hit 0
 _OHLC = ("Open", "High", "Low", "Close")
+
+
+def priced(sm: Market, policy: Policy) -> Policy:
+    """A policy on a crisis market, with no target on a ticker that has no close there (#1393).
+
+    A ticker whose prices ended before the crisis has no close in its market. In the main run,
+    ``fills.tradable`` drops such a target. So the probe drops it too, and its run makes the
+    same choices as the main run.
+
+    Args:
+        sm: The scaled crisis market.
+        policy: The strategy's or the portfolio's policy.
+
+    Returns:
+        The policy, without those targets.
+    """
+
+    def kept(now: datetime, weights: dict[str, float]) -> dict[str, float]:
+        """The policy's targets on tickers that the crisis market prices.
+
+        Args:
+            now: The time.
+            weights: The drifted weights.
+
+        Returns:
+            The targets.
+        """
+        return {t: w for t, w in policy(now, weights).items() if sm.closes.get(t)}
+
+    return kept
 
 
 def scale_market(m: Market, start: int, end: int, scale: float) -> Market:
@@ -262,7 +293,7 @@ def for_strategy(
         Returns:
             The sub-window run.
         """
-        pol = strategy_policy(registry, strategy, sr, targets, settings.feed)
+        pol = priced(sm, strategy_policy(registry, strategy, sr, targets, settings.feed))
         return simulate(
             sm, pol, settings.venue, settings.capital, strategy.horizon, maker=settings.maker
         )
@@ -311,7 +342,7 @@ def for_portfolio(
         Returns:
             The sub-window run.
         """
-        pol = combined(registry, portfolio, sr, targets_of, settings.feed)
+        pol = priced(sm, combined(registry, portfolio, sr, targets_of, settings.feed))
         return simulate(sm, pol, settings.venue, settings.capital, horizon)
 
     return probe(run, m, records, price_sources, rerun)
