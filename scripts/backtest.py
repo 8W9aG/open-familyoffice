@@ -27,6 +27,7 @@ Usage::
 from __future__ import annotations
 
 import argparse
+import sys
 from collections.abc import Mapping, Sequence
 from datetime import UTC, datetime
 from pathlib import Path
@@ -182,6 +183,7 @@ def run(
     missing = missing_tickers(registry, unit, data)
     if missing:
         raise SystemExit(f"{strategy}: no bars pulled for {', '.join(missing)}; rerun to retry")
+    print(f"running the harness on {strategy}", file=sys.stderr, flush=True)  # (#1120)
     result = evaluate(registry, data, unit, code, datetime.now(UTC),
                       Settings(VENUES[venue], regime))  # fmt: skip
     store.evaluate(result)
