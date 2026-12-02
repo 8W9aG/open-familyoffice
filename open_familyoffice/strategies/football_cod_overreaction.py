@@ -65,12 +65,13 @@ def cod(played: Sequence[Played], window: int) -> float | None:
             return None
         step: dict[int, float] = {}
         for total, mass in dist.items():
-            for pts, p in zip(POINTS, probs, strict=True):
+            # pragma: no mutate, equivalent: POINTS and probs both have 3 items
+            for pts, p in zip(POINTS, probs, strict=True):  # pragma: no mutate
                 step[total + pts] = step.get(total + pts, 0.0) + mass * p
         dist = step
     actual = sum(pts for pts, _ in last)
     below = sum(mass for total, mass in dist.items() if total < actual)
-    return below + 0.5 * dist.get(actual, 0.0)
+    return below + 0.5 * dist[actual]  # every total is a key, with mass 0 when impossible
 
 
 def record(log: Log, match: betting.Match) -> None:
@@ -87,7 +88,8 @@ def record(log: Log, match: betting.Match) -> None:
     home: Probs | None = None
     away: Probs | None = None
     if best is not None:
-        implied = [1.0 / o for o in best]
+        # pragma: no mutate, equivalent: a common factor on the implied cancels in the scaling
+        implied = [1.0 / o for o in best]  # pragma: no mutate
         total = sum(implied)
         h, d, a = (x / total for x in implied)
         home, away = (h, d, a), (a, d, h)

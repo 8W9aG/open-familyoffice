@@ -119,6 +119,9 @@ def test_step_reads_only_new_history_and_the_parameters() -> None:
     assert [fc.bets for fc in fcs] == [(betting.Bet(0, 1.0, "B365", 2.0),)]
     # The away team won as a longshot: its COD is near 1, and it is not bet.
     assert state[1][("E0", "2324", "Away")][0][0] == 3
+    # A lower alpha, read from the parameters, blocks the bet: the home COD is about 0.05.
+    strict, _ = cod.step([lost], [fixture], {"window": 1, "alpha": 0.04})
+    assert [fc.bets for fc in strict] == [()]
     # A second call reads no match twice.
     _, state = cod.step([lost], [fixture], {"window": 1}, state)
     assert len(state[1][("E0", "2324", "Home")]) == 1
