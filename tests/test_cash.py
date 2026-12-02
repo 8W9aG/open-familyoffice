@@ -5,12 +5,20 @@ from datetime import UTC, datetime, timedelta
 
 import pytest
 
-from open_familyoffice.cash import RISK_FREE, TOLERANCE, bill_returns, check, excess_sharpe
+from open_familyoffice.cash import (
+    RISK_FREE,
+    TOLERANCE,
+    bill_returns,
+    check,
+    excess_sharpe,
+    known_rates,
+)
 from open_familyoffice.harness import Market, Settings, evaluate, simulate, strategy_policy
 from open_familyoffice.metrics import sharpe
 from open_familyoffice.store import KNOWN
 from open_familyoffice.tick import needs
 from open_familyoffice.units import Dataset, Registry, Source, Strategy, Ticker
+from open_familyoffice.vintages import MIN_LAGS
 from tests.test_harness import AT, FREE, T0, _registry, _walk
 
 DAY = 1 / 100 / 360  # the return of one day at a rate of 1%
@@ -61,6 +69,18 @@ def test_a_value_public_before_its_own_date_waits_for_its_date():
     assert got[times[4]] == pytest.approx(9.0 * DAY)  # the period from 4 January
 
 
+def test_a_value_dated_at_a_period_s_start_counts_when_a_later_one_is_public_early():
+    early = datetime(2019, 12, 1, tzinfo=UTC)
+    lines = [_rate(0, 1.0, early), _rate(3, 9.0, early)]  # day 3's value is public early
+    times = [_day(0), _day(1)]
+    assert known_rates(lines, times, "fred") == {times[1]: 1.0}  # day 0's, at its very start
+
+
+def test_only_values_dated_ahead_give_no_rate():
+    times = [_day(0), _day(1)]
+    assert known_rates([_rate(3, 9.0, datetime(2019, 12, 1, tzinfo=UTC))], times, "fred") == {}
+
+
 def test_no_series_gives_no_rate():
     assert bill_returns([], _times(3)) == {}
 
@@ -68,6 +88,53 @@ def test_no_series_gives_no_rate():
 def test_a_rate_public_at_the_very_start_of_a_period_counts_for_it():
     times = _times(2)
     assert bill_returns([_rate(-1, 3.6, times[0])], times) == pytest.approx({times[1]: 3.6 * DAY})
+
+
+# The estimated first release of FRED's back-filled history (#1102, #1130)
+
+VINTAGE = 50  # the series' first vintage: day 50
+
+
+def _vintaged(later=MIN_LAGS):
+    """A rate series as ALFRED has it: days 0 to 4 back-filled in its first vintage on day 50.
+
+    The ``later`` days from day 50 on were each published 2 days after their date. Day 0's
+    value is 1, day 1's is 2, and so on. Each later day's value is 100 more than its day.
+    """
+    old = [_rate(d, d + 1.0, _day(VINTAGE)) for d in range(5)]
+    return old + [_rate(d, 100.0 + d, _day(d + 2)) for d in range(VINTAGE, VINTAGE + later)]
+
+
+def _day(n):
+    return datetime(2020, 1, 1, tzinfo=UTC) + timedelta(days=n)
+
+
+def test_a_fred_rate_from_before_its_first_vintage_counts_from_its_usual_lag():
+    times = [_day(n) for n in range(8)]
+    got = known_rates(_vintaged(), times, "fred")
+    # Day n's value is known 2 days later, the series' usual lag, and not before.
+    assert times[1] not in got and times[2] not in got
+    assert got == {times[3]: 1.0, times[4]: 2.0, times[5]: 3.0, times[6]: 4.0, times[7]: 5.0}
+
+
+def test_the_bill_rate_is_read_by_the_same_rule():
+    times = [_day(2), _day(3)]
+    assert bill_returns(_vintaged(), times) == pytest.approx({times[1]: 1.0 * DAY})
+
+
+def test_a_revision_of_an_estimated_value_counts_only_from_its_own_vintage():
+    revised = _rate(4, 40.0, _day(70))  # day 4's value, revised on day 70
+    times = [_day(8), _day(9), _day(71), _day(72)]
+    got = known_rates([*_vintaged(), revised], times, "fred")
+    assert got[times[1]] == 5.0  # day 4's first release, not the revision
+    assert got[times[3]] == 100.0 + VINTAGE + MIN_LAGS - 1  # the latest day by then
+
+
+@pytest.mark.parametrize(("lines", "dataset"), [(_vintaged(MIN_LAGS - 1), "fred"),
+                                                (_vintaged(), "prices")])  # fmt: skip
+def test_too_few_lags_or_a_dataset_with_no_estimate_keeps_the_strict_reading(lines, dataset):
+    times = [_day(8), _day(9), _day(VINTAGE), _day(VINTAGE + 1)]
+    assert known_rates(lines, times, dataset) == {times[3]: 5.0}  # nothing before day 50
 
 
 # Idle cash in the simulator

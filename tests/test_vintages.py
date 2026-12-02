@@ -208,3 +208,9 @@ def test_releases_reads_a_line_known_ahead_only_for_a_scheduled_dataset(dataset,
     lines = [line(event, FIRST)]
     got = vintages.releases({})(lines, dataset)[event.timestamp()]
     assert got == (FIRST if ahead else event).timestamp()
+
+
+def test_estimated_estimates_only_a_dataset_that_needs_it():
+    lines = series()
+    assert vintages.estimated(lines, "fred") == vintages.estimate(lines) != lines
+    assert vintages.estimated(lines, "prices") is lines

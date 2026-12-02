@@ -68,7 +68,7 @@ from open_familyoffice.stress import report
 from open_familyoffice.tax import net_dividends
 from open_familyoffice.units import Registry, Source, Strategy
 from open_familyoffice.verdict import Case, judge, mean_gross
-from open_familyoffice.vintages import ESTIMATED, estimate, releases
+from open_familyoffice.vintages import estimated, releases
 
 Records = Mapping[Source, Sequence[dict[str, Any]]]  # each series' stored lines
 CAPITAL = 100_000.0  # the starting capital, in the venue's currency, for costs and tax
@@ -320,8 +320,7 @@ def strategy_policy(registry: Registry, strategy: Strategy, records: Records,
     # The feed reads the estimated first releases (#1133), as the history on the bars does. So
     # the first vintage doesn't hold back the value at now. `first` reads the stored lines,
     # because it applies the estimate itself, and the estimate must be applied once only.
-    shown = {src: estimate(lines) if src.dataset in ESTIMATED else lines
-             for src, lines in wanted.items()}  # fmt: skip
+    shown = {src: estimated(lines, src.dataset) for src, lines in wanted.items()}
     # The same bars as basis, kept up to date as the run moves on, not rebuilt (#839).
     read, ev = (incremental(), incremental_scheduled()) if feed is basis else (feed, events)
     first = releases(BACKFILL)  # each series' first visibility, worked out once (#1074)
