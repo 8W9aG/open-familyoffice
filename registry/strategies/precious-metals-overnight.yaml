@@ -15,3 +15,6 @@ rule:
   sizing:
     weights: equal
     side: long
+source:
+  cite: Blose, Gondhalekar and Kort (2018)
+  published: 2018

@@ -1,0 +1,37 @@
+{
+  "id": "draw-1202125039",
+  "drawn_at": "2026-12-02T12:50:39.623798+00:00",
+  "seed": 623798,
+  "kind": "strategies",
+  "mode": "explore",
+  "market": "fx",
+  "horizon": "daily",
+  "unit": null,
+  "notes": [],
+  "redraws": [
+    "market prediction markets: no registered dataset prices it",
+    "market sports betting: no registered dataset prices it",
+    "market options: no registered dataset prices it",
+    "market futures options: no registered dataset prices it"
+  ],
+  "suggestions": {
+    "tickers": [
+      "USDCAD",
+      "AUDUSD",
+      "NZDUSD",
+      "USDCHF",
+      "GBPUSD"
+    ],
+    "datasets": [
+      "yahoo-finance"
+    ],
+    "signals": [
+      "databento-cme",
+      "sec-insiders",
+      "sec-xbrl",
+      "aqr-data-library",
+      "kalshi"
+    ]
+  },
+  "branch": "experiment/draw-1202125039"
+}

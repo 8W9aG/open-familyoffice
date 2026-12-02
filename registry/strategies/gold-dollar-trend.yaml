@@ -17,3 +17,6 @@ rule:
   sizing:
     weights: equal
     side: long
+source:
+  cite: Capie, Mills and Wood (2005)
+  published: 2005

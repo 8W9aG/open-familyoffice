@@ -1,0 +1,15 @@
+name: Ten-year Treasury futures on the copper-to-gold ratio
+description: "Holds the 10-year Treasury note future (ZN) long when gold (GC) has beaten copper (HG) over the last 63 daily bars, about 13 weeks, and short when copper has beaten gold, rebalanced weekly. GC and HG are listed as tickers only so that the rule can read them: a when-clause true only on ZN (its price over ZN's is exactly 1) keeps them out of the book (#1411). It tests the practitioner rule that a falling copper-to-gold ratio comes before falling yields. ZN, GC and HG are Yahoo's unadjusted continuous front-month series, so their returns carry roll jumps (#464). The benchmark is ZN bought and held. It is prelive: it trades nothing until promoted."
+horizon: weekly
+status: prelive
+tickers: [ZN, GC, HG]
+benchmark: ZN
+parameters:
+  lookback: 63
+  one: 1
+rule:
+  score: return(ratio(ticker(GC), ticker(HG)), lookback)
+  when: ratio(price, ticker(ZN)) >= $one and ratio(price, ticker(ZN)) <= $one
+  sizing:
+    weights: equal
+    side: sign

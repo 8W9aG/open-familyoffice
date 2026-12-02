@@ -597,6 +597,11 @@
       "name": "bad tick",
       "passed": false,
       "reason": "a warning that doesn't change the verdict (#439): SLV bar 2026-01-30T05:00:00+00:00 moved -28.54% (8.4\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "after the source",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#1342): 4759 periods after the publication of Faber (2007), 2007-12-31: Sharpe ratio +0.36 against the benchmark's +0.49, mean excess -0.020% a period"
     }
   ],
   "strategy, net": {
@@ -621,6 +626,25 @@
     "sharpe": 0.026247996933977807,
     "sharpe, excess": 0.01542374289136786,
     "excess over competitor": -0.0002665224876016786
+  },
+  "out of sample": {
+    "cite": "Faber (2007)",
+    "split": "2007-12-31",
+    "at": "publication",
+    "minimum": 36,
+    "before": {
+      "periods": 783,
+      "sharpe": 1.1564244530087593,
+      "benchmark sharpe": 1.1692048905103398,
+      "mean excess": -0.000597825159642401
+    },
+    "after": {
+      "periods": 4759,
+      "sharpe": 0.36225254606439683,
+      "benchmark sharpe": 0.49275657234001324,
+      "mean excess": -0.0001967743013238075
+    },
+    "too short": false
   },
   "series": [
     ["2004-11-19T05:00:00+00:00", 5.83e-05, 0.0088993],

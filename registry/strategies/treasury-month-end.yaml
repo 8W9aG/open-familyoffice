@@ -12,3 +12,6 @@ rule:
   sizing:
     weights: equal
     side: long
+source:
+  cite: Hartley and Schwarz (2019)
+  published: 2019

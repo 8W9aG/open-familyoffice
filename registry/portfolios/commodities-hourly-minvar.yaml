@@ -1,0 +1,17 @@
+name: Shrunk minimum-variance hourly precious-metals ETF portfolio
+description: "Ledoit and Wolf (2004) constant-correlation shrunk minimum-variance weighting over a trailing 140-bar (~20 trading days) hourly window across one latest-revision representative from each of the registry's three hourly precious-metals ETF families: gold-silver-ratio-hourly (GLD/SLV pairs mean reversion), precious-metals-overnight-gld (overnight GLD drift), and commodity-etf-intraday-momentum-rod (closing-half-hour rest-of-day momentum). Zero mean-return estimation, netting overlapping GLD/SLV orders before IBKR costs."
+status: prelive
+weighting: shrunk_min_variance
+window: 140
+strategies:
+  - strategy: gold-silver-ratio-hourly
+  - strategy: precious-metals-overnight-gld
+  - strategy: commodity-etf-intraday-momentum-rod
+wanted:
+  - dataset: polygon-us-etf-intraday
+    provider: Polygon.io
+    access: paid
+    cost: "$29/month"
+    adds: "15+ years of hourly OHLCV bars for NYSE Arca ETFs (GLD, SLV) back to 2006, replacing Yahoo Finance's 730-day hourly history cap."
+    expected: "Tests the three-sleeve hourly precious-metals portfolio across gold/silver bear markets (2011-2015, 2021-2022) and crisis regimes so StepM and DSR have adequate multi-cycle power."
+    impact: high

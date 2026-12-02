@@ -177,6 +177,20 @@ def test_the_pull_records_the_survivors_by_cik_and_counts_each_outcome(tmp_path)
         assert store.bars(Source(spincos.DATASET, cik)) == []
 
 
+def test_a_spinco_that_yahoo_drops_takes_alpha_vantage_s_bars(tmp_path):
+    store, sec, history = _world(tmp_path)
+    found = {"GONE": _bars(DAY), "REUSED": _bars(DAY + timedelta(days=900))}
+    outcomes = spincos.pull(store, sec, history, NOW, lambda t: found.get(t, []))
+    assert outcomes == {spincos.KEPT: 1, spincos.KEPT_DELISTED: 1, spincos.NO_DATE: 2,
+                        spincos.NO_TICKER: 1, spincos.MISMATCH: 1}  # fmt: skip
+    assert store.bars(Source(spincos.DATASET, "1")) == _bars(DAY)  # Yahoo's, where it has them
+    assert store.bars(Source(spincos.DELISTED, "1")) == []
+    assert store.bars(Source(spincos.DELISTED, "4")) == _bars(DAY)
+    assert store.bars(Source(spincos.DATASET, "4")) == []
+    none = spincos.pull(Store(tmp_path / "b"), *_world(tmp_path / "b")[1:], NOW, lambda t: [])
+    assert none[spincos.NO_PRICES] == none[spincos.MISMATCH] == 1  # Yahoo's reasons stay
+
+
 def test_the_command_pulls_through_the_sec_and_yahoo(tmp_path, monkeypatch):
     from open_familyoffice import cli, fetchers
 
@@ -191,6 +205,16 @@ def test_the_command_pulls_through_the_sec_and_yahoo(tmp_path, monkeypatch):
     assert result.output.splitlines() == ["no distribution date: 2", "no prices: 3",
                                           "no ticker: 1"]  # fmt: skip
     assert ("SNDK", "daily", None) in asked
+    asked_av = []
+
+    def skipped(t, h, last):
+        asked_av.append(t)
+        raise fetchers.FetchSkipped("no key")
+
+    monkeypatch.setattr(fetchers, "alpha_vantage_prices", skipped)
+    again = CliRunner().invoke(cli.main, ["spinco-prices", "--store", str(tmp_path)])
+    assert again.output.splitlines() == result.output.splitlines()  # no key: as Yahoo alone
+    assert "SNDK" in asked_av
 
 
 def test_the_modal_function_runs_the_command_on_the_volume_then_commits(monkeypatch):

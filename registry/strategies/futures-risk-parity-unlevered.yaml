@@ -18,3 +18,7 @@ rule:
     window: vol_window
     gross: max_leverage
     target_volatility: target_vol
+source:
+  cite: Asness, Frazzini and Pedersen (2012)
+  sample_end: 2010
+  published: 2012

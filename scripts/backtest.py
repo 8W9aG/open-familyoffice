@@ -30,6 +30,7 @@ Usage::
 from __future__ import annotations
 
 import argparse
+import json
 import sys
 from collections.abc import Mapping, Sequence
 from datetime import UTC, datetime
@@ -49,8 +50,11 @@ from open_familyoffice.backtests import (
     fingerprint,
     recorded_family,
     rows,
+    with_split,
 )
 from open_familyoffice.labels import SUMMARY, label, summary, text
+from open_familyoffice.out_of_sample import SECTION, heading
+from open_familyoffice.out_of_sample import table as split_rows
 
 ROOT = Path(__file__).parents[1]
 # A year, in days, for the span of a backtest.
@@ -65,6 +69,9 @@ __all__ = [
     "missing_tickers",
     "pull_strategy",
     "record",
+    "split_only",
+    "split_report",
+    "split_table",
     "summary",
     "table",
 ]
@@ -271,7 +278,125 @@ def record(
         "metrics": {k: result["metrics"][k]["value"] for k in KEPT if k in result["metrics"]},
         SERIES: compact(series),  # the page's charts are drawn from it (#878)
     }
+    return with_split(kept, unit)  # the split at the source's date, when it names one (#1342)
+
+
+def split_table(kept: Mapping[str, Any]) -> str | None:
+    """The record's split at its source's date, as a Markdown table (#1342).
+
+    Args:
+        kept: The record (:func:`record`).
+
+    Returns:
+        The heading and the table, or None for a record with no split.
+    """
+    found = kept.get(SECTION)
+    if found is None:
+        return None
+    lines = [heading(found), "", f"| Metric | To {found['split']} | After it |",
+             "| --- | --- | --- |"]  # fmt: skip
+    lines += [f"| {shown} | {before} | {after} |" for shown, before, after in split_rows(found)]
+    return "\n".join(lines)
+
+
+def split_report(strategy: str, folder: Path = BACKTESTS) -> str:
+    """Split a strategy's recorded backtest at its source's date, and say what it gives.
+
+    Args:
+        strategy: The strategy's id.
+        folder: The folder of the records.
+
+    Returns:
+        The split's table (:func:`split_table`), or a line that says the strategy names no
+        source.
+    """
+    from open_familyoffice import units
+
+    kept = split_only(units.load().strategies[strategy], folder)
+    return split_table(kept) or f"{strategy} names no source: no split"
+
+
+def split_only(unit: Any, folder: Path = BACKTESTS) -> dict[str, Any]:
+    """Give a recorded backtest the split at its source's date, with no new run (#1342).
+
+    The split reads only the record's series and the strategy's ``source``
+    (``backtests.with_split``). So a source date added to a strategy needs no new run, and
+    no new trial.
+
+    Args:
+        unit: The strategy (``units.Strategy``).
+        folder: The folder of the records.
+
+    Returns:
+        The new record, which is also written to its file.
+
+    Raises:
+        SystemExit: The strategy has no record yet.
+    """
+    path = folder / f"{unit.id}.json"
+    if not path.is_file():
+        raise SystemExit(f"{unit.id} has no backtest to split: run it in full first")
+    kept = with_split(json.loads(path.read_text(encoding="utf-8")), unit)
+    path.write_text(dumps(kept))
     return kept
+
+
+def _run_betting(
+    registry: Any, unit: Any, root: Path, now: datetime
+) -> tuple[Any, Any]:  # pragma: no cover (network and betting evaluator)
+    """Pull bill rates and match tables, then evaluate a sports-betting strategy (#742).
+
+    Args:
+        registry: The loaded registry.
+        unit: The sports-betting strategy unit.
+        root: Local store root containing ``<strategy>`` and ``shared``.
+        now: Evaluation timestamp, UTC.
+
+    Returns:
+        The strategy unit and its :class:`Evaluation`.
+
+    Raises:
+        SystemExit: No betting ``step`` function or no match rows are available.
+    """
+    from open_familyoffice import betting, football
+    from open_familyoffice.cash import RISK_FREE
+    from open_familyoffice.fetchers import FETCHERS
+    from open_familyoffice.pullcache import SHARED, pull_through
+    from open_familyoffice.schedule import DAILY
+    from open_familyoffice.store import Store
+
+    step = betting.step_for(unit)
+    if step is None:
+        raise SystemExit(f"{unit.id} has no betting step() in strategies/")
+    store = Store(root / unit.id)
+    plan = {(RISK_FREE, DAILY): DAILY}
+    seed_cache(Store(root / SHARED), plan)
+    pull_through(store, Store(root / SHARED), FETCHERS, plan, now)
+    divisions = [registry.tickers[t].sources[0].symbol for t in unit.tickers]
+    # Look for match tables in the strategy store, the root store, or the local staging folder.
+    staging = Path.home() / ".cache/open-familyoffice/volume-staging/football-data"
+    match_root = next(
+        (
+            cand
+            for cand in (store.root, root, staging)
+            if all((cand / football.MATCHES / f"{d}.jsonl").is_file() for d in divisions)
+        ),
+        store.root,
+    )
+    matches = betting.load_matches(match_root, divisions, now)
+    if not matches:
+        raise SystemExit(f"{unit.id}: no match rows in {match_root / football.MATCHES}")
+    print(f"running the betting evaluator on {unit.id}", file=sys.stderr, flush=True)
+    result = betting.evaluate(
+        unit,
+        matches,
+        step,
+        now,
+        bill_records=store.records(RISK_FREE, DAILY),
+        family=recorded_family(registry, unit),
+    )
+    store.evaluate(result)
+    return unit, result
 
 
 def run(
@@ -292,7 +417,7 @@ def run(
     Raises:
         SystemExit: The strategy has neither a rule nor code.
     """
-    from open_familyoffice import units
+    from open_familyoffice import betting, units
     from open_familyoffice.costs import VENUES
     from open_familyoffice.fetchers import FETCHERS
     from open_familyoffice.harness import Settings, evaluate
@@ -301,6 +426,8 @@ def run(
 
     registry = units.load()
     unit = registry.strategies[strategy]
+    if betting.is_betting(registry, unit):
+        return _run_betting(registry, unit, root, datetime.now(UTC))
     code = targets_for(unit)
     if code is None:
         raise SystemExit(f"{strategy} has no rule, and no code in strategies/")
@@ -332,7 +459,12 @@ def main() -> None:  # pragma: no cover (it pulls from the network and runs the 
     parser.add_argument("--fresh", action="store_true", help="empty the shared cache first")
     parser.add_argument("--venue", default="ibkr-us-stocks")
     parser.add_argument("--regime", default="uk")
+    parser.add_argument("--split-only", action="store_true",
+                        help="split the record at the source date, with no run")  # fmt: skip
     args = parser.parse_args()
+    if args.split_only:  # a source's date needs no new run (#1342)
+        print(split_report(args.strategy))
+        return
     from open_familyoffice.pullcache import CACHE, clear
 
     root = args.store or CACHE
@@ -352,6 +484,8 @@ def main() -> None:  # pragma: no cover (it pulls from the network and runs the 
     kept = record(unit, done, datetime.now(UTC), units.load())
     for name, value in kept["metrics"].items():
         print(f"{label(name)}: {text(name, value)}")
+    if (shown := split_table(kept)) is not None:
+        print(f"\n{shown}")
     BACKTESTS.mkdir(exist_ok=True)
     path = BACKTESTS / f"{args.strategy}.json"
     path.write_text(dumps(kept))

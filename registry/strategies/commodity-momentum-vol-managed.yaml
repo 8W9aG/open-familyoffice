@@ -36,3 +36,6 @@ wanted:
     adds: "Contract-level CME/CBOT/COMEX OHLCV and quoted top-of-book spreads for metals, grains, livestock, and energy to build Panama back-adjusted roll-free continuous series (#464, #898)."
     expected: "Removes seasonal agricultural roll cliffs (ZC, ZW, ZS, LE) and replaces range-estimated spreads with real quoted futures spreads (~1-3 bps)."
     impact: high
+source:
+  cite: Barroso and Santa-Clara (2015)
+  published: 2015

@@ -137,6 +137,11 @@
       "name": "bad tick",
       "passed": false,
       "reason": "a warning that doesn't change the verdict (#439): IEF bar 2021-02-25T05:00:00+00:00 moved -1.33% (5.7\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "after the source",
+      "passed": true,
+      "reason": "a warning that doesn't change the verdict (#1342): 1738 periods after the publication of Hartley and Schwarz (2019), 2019-12-31: Sharpe ratio +0.56 against the benchmark's -0.06, mean excess +0.008% a period"
     }
   ],
   "strategy, net": {
@@ -163,6 +168,25 @@
     "sharpe": 0.0064317245420109,
     "sharpe, excess": -0.03537765133375923,
     "excess over competitor": -8.344287968428373e-05
+  },
+  "out of sample": {
+    "cite": "Hartley and Schwarz (2019)",
+    "split": "2019-12-31",
+    "at": "publication",
+    "minimum": 36,
+    "before": {
+      "periods": 4386,
+      "sharpe": -0.10496865806592122,
+      "benchmark sharpe": 0.7009217498819449,
+      "mean excess": -0.00019283524851801187
+    },
+    "after": {
+      "periods": 1738,
+      "sharpe": 0.5598055627315542,
+      "benchmark sharpe": -0.06025497950530843,
+      "mean excess": 8.260747986191023e-05
+    },
+    "too short": false
   },
   "series": [
     ["2002-07-31T04:00:00+00:00", 4.61e-05, 0.0091104],

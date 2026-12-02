@@ -1,0 +1,8 @@
+name: "SeaSpine Holdings Corporation (SPNE, spin-off 2015-07-01)"
+market: equities
+venue: "NASDAQ"
+regulated: true
+currency: USD
+sources:
+  - dataset: spinco-prices-av
+    symbol: "1637761"

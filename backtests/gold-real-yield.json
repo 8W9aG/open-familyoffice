@@ -212,6 +212,11 @@
       "name": "bad tick",
       "passed": false,
       "reason": "a warning that doesn't change the verdict (#439): GLD bar 2026-01-30T05:00:00+00:00 moved -10.27% (7.8\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "after the source",
+      "passed": true,
+      "reason": "a warning that doesn't change the verdict (#1342): 1233 periods after the publication of Barsky, Epstein, Lafont-Mueller and Yoo (2021), 2021-12-31: Sharpe ratio +1.37 against the benchmark's +0.79, mean excess +0.003% a period"
     }
   ],
   "strategy, net": {
@@ -238,6 +243,25 @@
     "sharpe": 0.03714546117983497,
     "sharpe, excess": 0.0281969877774904,
     "excess over competitor": -0.0001715161756121729
+  },
+  "out of sample": {
+    "cite": "Barsky, Epstein, Lafont-Mueller and Yoo (2021)",
+    "split": "2021-12-31",
+    "at": "publication",
+    "minimum": 36,
+    "before": {
+      "periods": 4309,
+      "sharpe": 0.39152826203124114,
+      "benchmark sharpe": 0.5280098804754636,
+      "mean excess": -0.00017251902993734044
+    },
+    "after": {
+      "periods": 1233,
+      "sharpe": 1.3699491925569152,
+      "benchmark sharpe": 0.7872500405816857,
+      "mean excess": 2.6069424168694242e-05
+    },
+    "too short": false
   },
   "series": [
     ["2004-11-19T05:00:00+00:00", 5.83e-05, 0.0088993],

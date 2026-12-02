@@ -1,6 +1,5 @@
 credit: Dixon & Coles, 1997
 section: Forecasts, calibration and scoring
-status: planned
+status: used
 why: 'The standard football model: Poisson goals from attack and defence strengths, a low-score correction
-  and time-weighting. Its profit rests on one 1995–96 season, with a threshold chosen on it. #742 tests
-  it on 25 seasons.'
+  and time-weighting. Implemented in dixon_coles.py, betting.py, and strategy dixon-coles-football (#742).'

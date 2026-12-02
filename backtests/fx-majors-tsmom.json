@@ -2,7 +2,7 @@
   "strategy": "fx-majors-tsmom",
   "fingerprint": "50a8aa4ac39932a424b77583ebdb21f5dbe28538f7d84ed8016eb5129e524763",
   "context": "4f1e042273f69794c62ca60a96ca6863094fa6941b62caf47d42e5efdd5db806",
-  "run": "2026-12-02T12:18:23.377412+00:00",
+  "run": "2026-12-02T13:59:34.764172+00:00",
   "start": "1996-11-01T00:00:00+00:00",
   "end": "2026-12-02T00:00:00+00:00",
   "periods": 7819,
@@ -16,17 +16,17 @@
     {
       "name": "deflated Sharpe ratio",
       "passed": false,
-      "reason": "DSR 0.874 against the level 0.95, over 1 trial(s)"
+      "reason": "DSR 0.729 against the level 0.95, over 2 trial(s)"
     },
     {
       "name": "StepM",
-      "passed": true,
-      "reason": "StepM on alpha at a family-wise error of 10% rejects it against zero"
+      "passed": false,
+      "reason": "StepM on alpha at a family-wise error of 10% does not reject it against zero"
     },
     {
       "name": "excess after costs and tax",
       "passed": false,
-      "reason": "its mean excess over the benchmark is -0.000090 a period"
+      "reason": "its mean excess over the benchmark is -0.000091 a period"
     },
     {
       "name": "position",
@@ -842,25 +842,30 @@
       "name": "FX carry",
       "passed": false,
       "reason": "a warning that doesn't change the verdict (#1081): no carry, because a rate wasn't known yet, for USDJPY in 1,197 of its 7,565 held periods"
+    },
+    {
+      "name": "after the source",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#1342): 4405 periods after the sample end of Moskowitz, Ooi and Pedersen (2012), 2009-12-31: Sharpe ratio -0.13 against the benchmark's +0.84, mean excess -0.019% a period"
     }
   ],
   "strategy, net": {
-    "total": 0.5029091835906141,
-    "a year": 0.013634508078531171,
-    "volatility": 0.07952488423635776,
-    "sharpe": 0.21015062336234036,
+    "total": 0.5030626096893509,
+    "a year": 0.013637947600082523,
+    "volatility": 0.07952501449670527,
+    "sharpe": 0.21019308070993345,
     "max drawdown": -0.4006876863405431
   },
   "buy and hold": {
-    "total": 2.080532713664979,
-    "a year": 0.0381074727925359,
-    "volatility": 0.07506578644670613,
-    "sharpe": 0.5358654552666868,
+    "total": 2.0823105983127834,
+    "a year": 0.038127382758482486,
+    "volatility": 0.07506668076795,
+    "sharpe": 0.5361154934605682,
     "max drawdown": -0.23542623390210593
   },
   "1/N": {
-    "a year": 0.004245367758324958,
-    "sharpe": 0.09607384202745135,
+    "a year": 0.00425080537587097,
+    "sharpe": 0.096152508466984,
     "max drawdown": -0.3335702251181868
   },
   "metrics": {
@@ -868,11 +873,30 @@
     "turnover": 0.02656464229346529,
     "mean gross exposure": 0.9674544522620661,
     "time in market": 0.9675150274971224,
-    "capital efficiency": -0.006404476313746797,
-    "dsr": 0.8743406752037832,
-    "sharpe": 0.013034414137868195,
-    "sharpe, excess": -0.004835587790075754,
-    "excess over competitor": -2.383918283121356e-05
+    "capital efficiency": -0.0064009580132540975,
+    "dsr": 0.7294644154802576,
+    "sharpe": 0.013037047518834995,
+    "sharpe, excess": -0.0048329235046130235,
+    "excess over competitor": -2.3826086770803344e-05
+  },
+  "out of sample": {
+    "cite": "Moskowitz, Ooi and Pedersen (2012)",
+    "split": "2009-12-31",
+    "at": "sample end",
+    "minimum": 36,
+    "before": {
+      "periods": 3414,
+      "sharpe": 0.46284637360718794,
+      "benchmark sharpe": 0.39460081403474223,
+      "mean excess": 3.274871118922087e-05
+    },
+    "after": {
+      "periods": 4405,
+      "sharpe": -0.13229721992616136,
+      "benchmark sharpe": 0.8426203267432467,
+      "mean excess": -0.00018606855845629966
+    },
+    "too short": false
   },
   "series": [
     ["1996-11-01T00:00:00+00:00", 0.0002806, -0.0056948],
@@ -8693,6 +8717,6 @@
     ["2026-11-27T00:00:00+00:00", 0.0016781, 0.0003356],
     ["2026-11-30T00:00:00+00:00", 0.0022719, 0.0012407],
     ["2026-12-01T00:00:00+00:00", 0.0026462, 0.000289],
-    ["2026-12-02T00:00:00+00:00", 0.0030565, 0.0033529]
+    ["2026-12-02T00:00:00+00:00", 0.0031589, 0.003932]
   ]
 }

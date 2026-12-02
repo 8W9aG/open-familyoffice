@@ -1,0 +1,8 @@
+name: English Premier League (E0)
+market: sports betting
+venue: football-data.co.uk
+regulated: true
+currency: GBP
+sources:
+  - dataset: football-data
+    symbol: E0

@@ -1,0 +1,8 @@
+name: "Quorum Health Corporation (QHC, spin-off 2016-04-29)"
+market: equities
+venue: "NYSE"
+regulated: true
+currency: USD
+sources:
+  - dataset: spinco-prices-av
+    symbol: "1650445"

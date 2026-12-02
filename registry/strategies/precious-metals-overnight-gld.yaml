@@ -21,3 +21,6 @@ wanted:
     adds: "15+ years of hourly OHLCV bars for GLD back to 2004, replacing Yahoo Finance's 730-day hourly history cap."
     expected: "Tests the overnight gold premium across gold bear markets (2011-2015, 2021-2022) as well as the 2024-2026 bull run, giving StepM adequate power."
     impact: high
+source:
+  cite: Blose, Gondhalekar and Kort (2018)
+  published: 2018

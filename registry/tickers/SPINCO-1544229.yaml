@@ -1,0 +1,8 @@
+name: "Engility Holdings, Inc. (EGL, spin-off 2012-07-17)"
+market: equities
+venue: "NYSE"
+regulated: true
+currency: USD
+sources:
+  - dataset: spinco-prices-av
+    symbol: "1544229"

@@ -12,3 +12,7 @@ rule:
   sizing:
     weights: equal
     side: long
+source:
+  cite: Lou, Polk and Skouras (2019)
+  sample_end: 2013
+  published: 2019

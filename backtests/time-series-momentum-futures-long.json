@@ -1123,6 +1123,11 @@
       "name": "bad tick",
       "passed": false,
       "reason": "a warning that doesn't change the verdict (#439): ZC bar 2026-05-18T04:00:00+00:00 moved +4.66% (4.2\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "after the source",
+      "passed": true,
+      "reason": "a warning that doesn't change the verdict (#1342): 4255 periods after the sample end of Moskowitz, Ooi and Pedersen (2012), 2009-12-31: Sharpe ratio +0.38 against the benchmark's +10.32, mean excess +0.005% a period"
     }
   ],
   "strategy, net": {
@@ -1148,6 +1153,25 @@
     "dsr": 0.9008986316736711,
     "sharpe": 0.032500157439031646,
     "sharpe, excess": 0.016201991530591618
+  },
+  "out of sample": {
+    "cite": "Moskowitz, Ooi and Pedersen (2012)",
+    "split": "2009-12-31",
+    "at": "sample end",
+    "minimum": 36,
+    "before": {
+      "periods": 2411,
+      "sharpe": 0.7923578999701953,
+      "benchmark sharpe": 15.80122176348772,
+      "mean excess": 0.00011618958938199917
+    },
+    "after": {
+      "periods": 4255,
+      "sharpe": 0.37510645496583195,
+      "benchmark sharpe": 10.320139218903925,
+      "mean excess": 5.15545945945946e-05
+    },
+    "too short": false
   },
   "series": [
     ["2000-07-18T04:00:00+00:00", 0.0001664, 0.0001664],

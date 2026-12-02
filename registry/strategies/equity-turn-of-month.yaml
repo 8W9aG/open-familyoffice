@@ -20,3 +20,7 @@ wanted:
     adds: "Daily US equity index total returns back to 1926 (extending 67 years before SPY's 1993 inception) with exact NYSE trading-day calendars."
     expected: "Replicates McConnell & Xu's (2008) full 1926-2005 in-sample window alongside 2006-2026 out-of-sample data and eliminates weekday-vs-holiday calendar shifts."
     impact: medium
+source:
+  cite: McConnell and Xu (2008)
+  sample_end: 2005
+  published: 2008

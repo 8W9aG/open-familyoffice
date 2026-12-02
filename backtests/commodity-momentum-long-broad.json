@@ -1283,6 +1283,11 @@
       "name": "bad tick",
       "passed": false,
       "reason": "a warning that doesn't change the verdict (#439): LE bar 2026-07-01T04:00:00+00:00 moved -6.34% (8.0\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "after the source",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#1342): 4760 periods after the publication of Miffre and Rallis (2007), 2007-12-31: Sharpe ratio -0.08 against the benchmark's +10.15, mean excess -0.011% a period"
     }
   ],
   "strategy, net": {
@@ -1308,6 +1313,25 @@
     "dsr": 0.18950876959569118,
     "sharpe": 0.014409426260980077,
     "sharpe, excess": 0.007568270381581342
+  },
+  "out of sample": {
+    "cite": "Miffre and Rallis (2007)",
+    "split": "2007-12-31",
+    "at": "publication",
+    "minimum": 36,
+    "before": {
+      "periods": 1885,
+      "sharpe": 0.9936215717446866,
+      "benchmark sharpe": 18.174839646815258,
+      "mean excess": 0.0005757048806366047
+    },
+    "after": {
+      "periods": 4760,
+      "sharpe": -0.07661935082416667,
+      "benchmark sharpe": 10.151876725087007,
+      "mean excess": -0.00011115852941176472
+    },
+    "too short": false
   },
   "series": [
     ["2000-07-18T04:00:00+00:00", 0.0001664, 0.0001664],

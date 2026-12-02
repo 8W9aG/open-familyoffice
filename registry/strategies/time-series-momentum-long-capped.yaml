@@ -18,3 +18,7 @@ rule:
     side: long
     window: vol_window
     cap: third
+source:
+  cite: Moskowitz, Ooi and Pedersen (2012)
+  sample_end: 2009
+  published: 2012

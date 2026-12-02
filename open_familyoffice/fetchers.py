@@ -37,6 +37,9 @@ from open_familyoffice import fred as api
 from open_familyoffice import holdings as sec13f
 from open_familyoffice import kalshi as kalshi
 from open_familyoffice import polymarket as polymarket
+from open_familyoffice.alpha_vantage_prices import (
+    alpha_vantage_prices as alpha_vantage_prices,  # re-exported: FETCHERS and the CLI read it here
+)
 from open_familyoffice.bartime import HOUR
 from open_familyoffice.french_library import french
 from open_familyoffice.schedule import DAILY, HOURLY
@@ -61,6 +64,7 @@ EARNINGS_CLOSE = "8-K 2.02 close"  # the first close after an earnings release (
 ALPHA_VANTAGE_URL = "https://www.alphavantage.co/query"
 DIVIDEND, PAY_LAG = "Dividend", "Pay lag"  # an Alpha Vantage dividend's fields (#274)
 BACKFILL = {"yahoo-finance": timedelta(days=1), "spinco-prices": timedelta(days=1),
+            "spinco-prices-av": timedelta(days=1),
             "french-library": timedelta(days=70), "aqr-data-library": timedelta(days=70),
             "sec-edgar": timedelta(0), "macro-calendar": timedelta(0),
             # A day's page views come out some hours after the day ends (#964).
@@ -482,6 +486,8 @@ FETCHERS: dict[str, Fetcher] = {
     "index-history": membership.fetch, "french-library": french, "aqr-data-library": aqr.fetch,
     "alpha-vantage": alpha_vantage, wikipedia.DATASET: wikipedia.fetch,
     spincos.DATASET: functools.partial(spincos.fetch, get=_sec_paced, history=yahoo),
+    spincos.DELISTED: functools.partial(spincos.fetch, get=_sec_paced,
+                                        history=alpha_vantage_prices),  # fmt: skip
     coinbase.DATASET: coinbase.fetch,
     filings.DATASET: functools.partial(filings.fetch, get=spinoffs.retried(_sec_paced)),
 }  # fmt: skip

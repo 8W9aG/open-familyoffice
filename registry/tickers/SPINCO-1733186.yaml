@@ -1,0 +1,8 @@
+name: "Veoneer, Inc. (VNE, spin-off 2018-06-29)"
+market: equities
+venue: "NYSE"
+regulated: true
+currency: USD
+sources:
+  - dataset: spinco-prices-av
+    symbol: "1733186"

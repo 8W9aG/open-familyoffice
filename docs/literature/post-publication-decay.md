@@ -2,7 +2,7 @@
 
 **Citation.** R. David McLean (DePaul University) and Jeffrey Pontiff (Boston College). "Does Academic Research Destroy Stock Return Predictability?" *The Journal of Finance* 71(1), February 2016, pp. 5–32. [doi.org/10.1111/jofi.12365](https://doi.org/10.1111/jofi.12365). Submitted May 2013, final version May 2015, editor Kenneth Singleton. The Q Group, the Dauphine-Amundi Chair in Asset Management and SSHRC funded the work. Pontiff is an unpaid director of the Financial Research Association. The data come from CRSP and Compustat, which aren't free. An Internet Appendix lists the 97 predictors. No code is released.
 
-**Status.** **Planned.** #32 (RQ5) asks how long a paper trade must run, and #12 sets the verdict. This paper gives the expected decay a backtest's returns face. No code in the repo uses it yet.
+**Status.** **Used.** `open_familyoffice/out_of_sample.py` (#1342) splits a strategy's backtest at its source's sample end, or at its publication, as this paper splits its predictors. It warns when the edge after the date is gone, and the warning doesn't change the verdict. #32 (RQ5) asks how long a paper trade must run, and #12 sets the verdict. No verdict applies the paper's decay yet.
 
 **Read.** Read on 2026-11-27. The journal is behind a paywall, and I found no author copy of the published text. I read the published PDF as gwern.net hosts it ([gwern.net](https://gwern.net/doc/economics/2016-mclean.pdf)), 28 pages. A subagent extracted the text with `pdftotext` and read all of it. It read Tables II to VII and Figures 1 and 2 as page images. I checked Table II on the image myself, and the ratios behind the 26%, 58% and 53%. Nobody read the Internet Appendix.
 

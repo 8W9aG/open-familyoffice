@@ -17,3 +17,6 @@ rule:
   sizing:
     weights: equal
     side: long
+source:
+  cite: Liu and Tsyvinski (2021)
+  published: 2021
