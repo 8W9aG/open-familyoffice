@@ -1,0 +1,16 @@
+name: Commodity ETFs only while inflation runs high
+description: "After Gorton and Rouwenhorst (2006), whose commodity index moved with inflation over five-year horizons. At the start of each quarter it holds DBA, DBB, DBE, GLD and SLV in equal shares while US CPI (CPIAUCSL, as known then) has risen more than 3% over its last 12 monthly values, and bills otherwise. The 3% threshold is about the Fed's target plus a point, not tuned. The DB funds start in 2007. The benchmark is 1/N of the five held long. It is prelive: it trades nothing until promoted."
+horizon: quarterly
+status: prelive
+tickers: [DBA, DBB, DBE, GLD, SLV]
+datasets:
+  - {dataset: fred, symbol: CPIAUCSL}
+parameters:
+  months: 12
+  threshold: 0.03
+rule:
+  score: price
+  when: return(series(fred.CPIAUCSL), months) > $threshold
+  sizing:
+    weights: equal
+    side: long
