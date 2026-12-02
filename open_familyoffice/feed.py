@@ -377,6 +377,17 @@ class Readings(Protocol):
             The bars, in time order, or none.
         """
 
+    def text(self, ticker: str, field: str) -> list[Any]:
+        """The bars of one measure of a ticker's 10-K and 10-Q text in ``sec-text`` (#1255).
+
+        Args:
+            ticker: The ticker's id.
+            field: The measure, one of ``filings.FIELDS``.
+
+        Returns:
+            The bars, each with ``value``, in time order, or none.
+        """
+
     def insider(self, ticker: str, field: str) -> list[Any]:
         """The bars of one field of a ticker's Form 4 filings in ``sec-insiders`` (#908).
 

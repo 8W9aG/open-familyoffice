@@ -6,7 +6,7 @@ checks, in order. The default gross cap is 1, so no record has a check of a high
 
 import statistics
 from dataclasses import replace
-from datetime import UTC, datetime, timedelta
+from datetime import UTC, date, datetime, timedelta
 
 import pytest
 from click.testing import CliRunner
@@ -16,6 +16,7 @@ from open_familyoffice.actions import known_at
 from open_familyoffice.cash import RISK_FREE
 from open_familyoffice.harness import Settings, benchmark_runs, market, simulate
 from open_familyoffice.portfolios import combined, contributions, evaluate_portfolio, weight
+from open_familyoffice.quotes import Spread
 from open_familyoffice.store import Bar, Store
 from open_familyoffice.units import Dataset, Holding, Portfolio, Registry, Source, Strategy, Ticker
 from tests.test_cash import _rate
@@ -331,3 +332,13 @@ def test_the_command_refuses_a_portfolio_that_reads_one_series_at_two_bars(tmp_p
     args = ["evaluate-portfolio", "mix", "--store", str(tmp_path / "store"), "--registry", str(reg)]
     out = CliRunner().invoke(cli.main, args)
     assert out.exit_code != 0 and "prices/AAA is read as hourly and as daily bars" in out.output
+
+
+def test_a_portfolio_pays_its_tickers_quoted_spreads():
+    reg, p, records = _world()
+    plain = evaluate_portfolio(reg, records, p, TARGETS, AT, Settings(FREE))
+    wide = Spread(500.0, date(2000, 1, 1), "https://example.org", date(2026, 11, 29))
+    tickers = {t: replace(k, spread=wide) for t, k in reg.tickers.items()}
+    quoted = evaluate_portfolio(replace(reg, tickers=tickers), records, p, TARGETS, AT,
+                                Settings(FREE))  # fmt: skip
+    assert quoted.metrics["costs"].value > plain.metrics["costs"].value

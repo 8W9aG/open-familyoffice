@@ -30,7 +30,7 @@ from open_familyoffice.tracks import _extend_track as _extend_track
 from open_familyoffice.tracks import _Track as _Track
 
 CLOSE, VALUE = "Close", "value"  # the fields that price and series read by default
-INPUTS = ("price", "series", "clock", *MONTH_DAYS, "filed", "insider", "views", "carry",
+INPUTS = ("price", "series", "clock", *MONTH_DAYS, "filed", "text", "insider", "views", "carry",
           "earnings", "member", "since", "ticker")  # fmt: skip
 # The inputs that read one value at each of the ticker's bars with a close (#1074, #1188).
 BAR_INPUTS = ("price", "clock", *MONTH_DAYS, "insider", "views", "carry", "since",
@@ -42,6 +42,7 @@ Node = Mapping[str, Any]
 _EXTRA_FIELDS = {
     "filed": ("field", VALUE),
     "insider": ("field", VALUE),
+    "text": ("field", VALUE),
     "earnings": ("field", VALUE),
     "member": ("index", "member"),
     "since": ("event", "days"),

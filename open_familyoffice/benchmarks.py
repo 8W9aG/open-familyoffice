@@ -3,9 +3,8 @@
 Buy and hold and 1/N run on the strategy's own times and costs (``harness.benchmark_runs``).
 From decision rule version 5 (#961), a strategy may name ``cash`` or a tradable ticker id as
 its benchmark. The harness also reports excess over its market's main competitor
-(:data:`COMPETITORS`) as a non-gating warning. The inverse-volatility benchmark is the stress
-report's (``stress.py``). Each is a policy: the target weights at a time, given the weights
-drifted to it.
+(:data:`COMPETITORS`) as a non-gating warning. The stress report's inverse-volatility benchmark
+is also one (``stress.py``). Each is a policy: target weights at a time, given drifted weights.
 """
 
 from __future__ import annotations
@@ -20,7 +19,7 @@ from typing import TYPE_CHECKING, Any
 
 import numpy as np
 
-from open_familyoffice import futures, fxcarry, paydates
+from open_familyoffice import fee_venues, futures, fxcarry, paydates
 from open_familyoffice.actions import CLOSE, DIVIDEND, basis
 from open_familyoffice.align import daily, trading_date
 from open_familyoffice.dividend_tax import net_dividends
@@ -358,7 +357,8 @@ def aligned_market(registry: Registry, records: Records, ticker: str, m: Market,
         spreads=spreads, volumes={ticker: vols}, pay_lags=pay_lags, currencies=money,
         highs={}, lows={},
     )  # fmt: skip
-    return fxcarry.carried(futures.priced(aligned, {ticker: unit.contract}), registry, records)
+    priced = futures.priced(aligned, {ticker: unit.contract})
+    return fee_venues.venued(fxcarry.carried(priced, registry, records), registry)  # (#1347)
 
 
 def _single_run(registry: Registry, records: Records, name: str, m: Market, at: datetime,
