@@ -14,13 +14,13 @@ from __future__ import annotations
 import math
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, field, replace
-from datetime import datetime
+from datetime import UTC, datetime
 from typing import Any
 
 import numpy as np
 
 from open_familyoffice import pair_reads
-from open_familyoffice.bartime import event_stamps, hours, in_window, month_days, weekend
+from open_familyoffice.bartime import acting, event_stamps, hours, in_window, month_days, weekend
 from open_familyoffice.feed import Readings as Feed
 from open_familyoffice.spec import EVENT_WINDOWS, GRAMMAR, MONTH_DAYS, Parameters
 from open_familyoffice.store import KNOWN
@@ -407,7 +407,9 @@ class Context:
             The values of the bars that have the field. A clock, ``month_start`` and
             ``month_end`` read the ticker's bars that have a close, as ``price`` does with every
             day, so they line up with it bar for bar.
-            ``price`` with ``days: weekdays`` leaves out the weekend's bars.
+            ``price`` with ``days: weekdays`` leaves out the weekend's bars. At each bar, a
+            clock reads the start of the next bar. At the newest bar, it reads the start of the
+            bar that the rule acts on now (:func:`bartime.acting`).
         """
         if op == "price":
             key: tuple[str, ...] = (self.ticker, CLOSE, str((args or {}).get("days") == "weekdays"))
@@ -424,7 +426,11 @@ class Context:
             return cached
         bars, extract = self._extract_input(op, args, key)
         vals = _extend_track(self.history, key, bars, extract)
-        self.cache[key] = vals
+        if op == "clock" and vals:
+            # Each bar reads the bar that the rule acted on while it was the newest (#1235).
+            newest = datetime.fromtimestamp(self.priced_stamps()[-1], UTC)
+            vals = [*vals[1:], hours(acting(newest, self.now).isoformat(), key[2])]
+        self.cache[key] = vals  # pragma: no mutate, equivalent: a miss works the list out again
         return vals
 
 

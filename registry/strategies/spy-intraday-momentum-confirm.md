@@ -99,3 +99,16 @@ The first-bar and penultimate-hour returns are now the same day's, as this write
 | At the close (now) | `rejected`, net Sharpe ratio +0.27, net total +5.9%, before costs +10.4% (net total plus costs), DSR 0.68 |
 
 Both runs used the same store and the same day's data, 2024-01-04 to 2026-12-01. Before costs is the net total plus the costs, as shares of capital.
+
+## The bar that `clock` names (2026-12-02, #1235)
+
+`clock` now reads the start of the bar that the rule acts on (#1235). The rule reads the bars closed by that bar's start, its order fills at that bar's close, and it holds to the close of the next bar (`registry/README.md`, *When a rule acts*). The rule and its parameters are the same, so this is the same trial.
+
+The gate at 14:30 now enters at 15:30 and holds to 16:00, the last half-hour that this write-up names. But the rule reads the bars closed by 14:30. So `lag(price, 5)` reads the day before's 15:30–16:00 bar, not the first-bar return (previous close to 10:30), and `return(price, 1)` is 13:30–14:30, not 14:30–15:30. The 14:30–15:30 return isn't known when the order is placed. #1260 revises the lag as a new trial. `spy-intraday-momentum` (no write-up of its own) is in the same state: `rejected` both times, net Sharpe ratio +0.83 to +0.36, DSR 0.86 to 0.65.
+
+| `clock` | Result |
+| --- | --- |
+| The newest closed bar's start (before) | `rejected`, net Sharpe ratio +0.27, net total +5.9%, before costs +10.4%, DSR 0.54 |
+| The start of the bar the rule acts on (now) | `rejected`, net Sharpe ratio +0.73, net total +5.5%, before costs +9.9%, DSR 0.84 |
+
+Both runs used one store and the same bars. The only change between them is #1235. Before costs is the net total plus the costs, as shares of capital.

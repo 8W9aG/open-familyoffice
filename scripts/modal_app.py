@@ -1,7 +1,9 @@
 """The project's one Modal app and its single function: ``tick`` (#994).
 
 Modal runs :func:`tick` at minute 7 of each hour, UTC. Under ``task="scheduled"``, it pulls
-data and lets live units act in paper trading (``open_familyoffice.tick``). It then evaluates
+data and lets live units act in paper trading (``open_familyoffice.tick``). A backtest acts at
+each bar's start. So an hourly strategy records the backtest's decision for the newest closed
+bar (#1235). It then evaluates
 new or changed strategies (``open_familyoffice.autoeval``, #876). On the 1st of each month at
 03:00 UTC it rebuilds the dependency graph (#427, #572). What it records stays on the Modal
 Volume ``open-familyoffice-data``, mounted at ``/data``.

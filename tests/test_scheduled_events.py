@@ -332,6 +332,8 @@ def test_the_tick_gives_a_strategy_each_scheduled_event_s_first_visibility(tmp_p
     reg, s, store, ev_src, _px = _ahead(tmp_path)
     # An hourly strategy reads its prices as hourly bars, but the calendar's one series still.
     s = replace(s, rule=None, horizon="hourly")
+    hourly = [Bar(datetime(2024, 1, 30, 20, tzinfo=UTC).isoformat(), {"Close": 500.0})]
+    store.record(_px, hourly, datetime(2024, 1, 1, tzinfo=UTC), "hourly")
     seen = {}
 
     def targets(data, _now):

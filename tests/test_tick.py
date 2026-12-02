@@ -256,9 +256,10 @@ def test_a_portfolio_combines_its_strategies_latest_targets_by_weight(root, tmp_
     assert entry["targets"] == {"AAA": pytest.approx(0.625), "BBB": pytest.approx(-0.375)}
     # AAA's daily bar, and BBB's hourly one: only the hourly strategy reads BBB (#840).
     assert entry["prices"] == {"AAA": 101.0, "BBB": 104.0}
-    # An hour later pair is due (hourly) and so is the portfolio, at its finest horizon.
+    # An hour later the portfolio is due, at its finest horizon. No new hourly bar has closed,
+    # so pair records nothing: a backtest acts at a bar's start only (#1235).
     report = tick.run(load(root), store, T1, Fetchers(), code(targets))
-    assert report.actions == {"strategies/hold-a": "not due", "strategies/pair": "acted",
+    assert report.actions == {"strategies/hold-a": "not due", "strategies/pair": "no new bar",
                               "portfolios/mix": "acted"}  # fmt: skip
 
 
@@ -336,6 +337,10 @@ def test_a_live_hourly_strategy_reads_its_hourly_bars(root, tmp_path):  # noqa: 
     store = Store(tmp_path)
     aaa = Source("prices", "AAA")
     store.record(aaa, [Bar("2026-01-05T00:00:00+00:00", {"Close": 7.0})], T0)  # daily only
+    # An hourly bar before the one that the tick pulls. The rule reads it. It fills at the
+    # close of the pulled bar, and the start of that bar is the time of the decision (#1235).
+    midnight = datetime(2026, 1, 5, tzinfo=UTC)  # the "prices" dataset has no back-fill delay
+    store.record(aaa, [Bar("2026-01-04T23:00:00+00:00", {"Close": 9.0})], midnight, "hourly")
     seen = []
 
     def read(strategy):
@@ -346,8 +351,10 @@ def test_a_live_hourly_strategy_reads_its_hourly_bars(root, tmp_path):  # noqa: 
         return targets
 
     tick.run(load(root), store, T0, Fetchers(), read)
-    assert seen == [[101.0]]  # its hourly bar, not the daily 7.0
-    assert store.ledger("strategies", "hold-a")[0]["prices"] == {"AAA": 101.0}
+    assert seen == [[9.0]]  # its hourly bar, not the daily 7.0
+    assert store.ledger("strategies", "hold-a") == [
+        {"at": "2026-01-05T00:00:00+00:00", "targets": {"AAA": 1.0}, "prices": {"AAA": 101.0}}
+    ]
 
 
 def test_a_strategy_s_long_error_is_cut_to_300_characters(root, tmp_path):  # noqa: F811
@@ -444,6 +451,13 @@ def test_hourly_strategy_reads_daily_sec_insiders_when_acting(root, tmp_path):  
             Bar("2026-01-05T00:00:00+00:00", {"buys": 50.0, "sells": 10.0})
         ],
     }
+    # The decision is at the start of the newest hourly bar, 00:00, so it reads the insiders'
+    # bar of the day before, pulled then. The bar pulled at T0 is not public at 00:00.
+    early = datetime(2026, 1, 4, 1, tzinfo=UTC)
+    store.record(ins, [Bar("2026-01-04T00:00:00+00:00", {"buys": 50.0, "sells": 10.0})], early)
+    # A price bar that is public at 00:00, which the insiders' counts line up with.
+    store.record(Source("prices", "AAA"), [Bar("2026-01-04T23:00:00+00:00", {"Close": 9.0})],
+                 early, "hourly")  # fmt: skip
     report = tick.run(load(root), store, T0, fetchers)
     assert report.actions["strategies/hold-a"] == "acted"
     assert store.bars(ins, "daily") and not store.bars(ins, "hourly")

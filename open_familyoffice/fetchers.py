@@ -34,6 +34,7 @@ from open_familyoffice import fred as api
 from open_familyoffice import holdings as sec13f
 from open_familyoffice import kalshi as kalshi
 from open_familyoffice import polymarket as polymarket
+from open_familyoffice.bartime import HOUR
 from open_familyoffice.french_library import french
 from open_familyoffice.schedule import DAILY, HOURLY
 from open_familyoffice.store import KNOWN, Bar
@@ -61,7 +62,6 @@ BACKFILL = {"yahoo-finance": timedelta(days=1), "spinco-prices": timedelta(days=
             "sec-edgar": timedelta(0), "macro-calendar": timedelta(0),
             # A day's page views come out some hours after the day ends (#964).
             wikipedia.DATASET: timedelta(days=1)}  # fmt: skip
-HOUR = timedelta(hours=1)  # an hourly bar's length: it closes one hour after its start
 # An hourly bar is public at its close, not a day after its start (#1229). Yahoo's last US bar
 # of a day starts at 15:30 New York time and closes at 16:00. So it is public 30 minutes late.
 # A dataset with no entry here keeps its daily delay for hourly bars, which is later.
