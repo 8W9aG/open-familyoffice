@@ -4,6 +4,7 @@ import json
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
+import pytest
 from click.testing import CliRunner
 
 from open_familyoffice import spincos
@@ -238,3 +239,142 @@ def test_the_command_pulls_spin_offs_first_when_missing(tmp_path, monkeypatch):
     assert pulled == [("spin-offs", "daily", None)]
     assert "spin-offs: 1 new filings" in result.output
     assert "no distribution date: 1" in result.output
+
+
+def _form10_world(cik, ticker_body, form10_docs, older_form10=None):
+    """Build fake SEC submissions containing both 10-K (XBRL ticker) and Form 10 filings."""
+    recent = {
+        "form": ["10-12B", "10-12B/A", "10-K"],
+        "isXBRL": [0, 0, 1],
+        "acceptanceDateTime": [
+            "2025-01-10T16:00:00.000Z",
+            "2025-02-01T16:00:00.000Z",
+            "2025-03-01T16:00:00.000Z",
+        ],
+        "accessionNumber": [
+            "0000000001-25-000001",
+            "0000000001-25-000002",
+            "0000000001-25-000003",
+        ],
+        "primaryDocument": ["f10.htm", "f10a.htm", "k10.htm"],
+    }
+    docs = {
+        "000000000125000003/k10.htm": ticker_body,
+        "000000000125000003/index.json": json.dumps({"directory": {"item": []}}),
+    }
+    for acc_folder, body in form10_docs.items():
+        docs[f"{acc_folder}/index.json"] = json.dumps(
+            {"directory": {"item": [{"name": "ex99-1.htm"}]}}
+        )
+        docs[f"{acc_folder}/ex99-1.htm"] = body
+    return FakeSec(_filer(cik, recent, docs, older_form10))
+
+
+def test_fetch_reads_submissions_once_enforces_window_and_skips_form10_on_incremental():
+    import urllib.error
+
+    from open_familyoffice import fetchers
+
+    assert spincos.DATASET in fetchers.FETCHERS
+    with pytest.raises(ValueError, match="numeric CIK"):
+        spincos.fetch("AAPL", "daily", None, lambda _u: b"", lambda _t, _h, _l: [])
+
+    spin_text = b"The spin-off distribution date will be February 21, 2025."
+    sec = _form10_world(
+        1,
+        INLINE,
+        {
+            "000000000125000001": b"Earlier filing not needed.",
+            "000000000125000002": spin_text,
+        },
+    )
+    calls: list[tuple[str, str, str | None]] = []
+    near = _bars(DAY)
+
+    def history(ticker, horizon, last):
+        calls.append((ticker, horizon, last))
+        return near
+
+    # Full pull reads CIK JSON once, checks newest Form 10 only, and keeps matching bars.
+    assert spincos.fetch("1", "daily", None, sec, history) == near
+    assert sum(u.endswith("CIK0000000001.json") for u in sec.asked) == 1
+    assert not any("000000000125000001" in u for u in sec.asked)
+    assert calls == [("SNDK", "daily", None)]
+
+    # Reused symbol starting past the 45-day window is rejected.
+    far = _bars(DAY + timedelta(days=90))
+    assert spincos.fetch("1", "daily", None, sec, lambda _t, _h, _l: far) == []
+
+    # Incremental pull skips Form 10 reads and forwards last to Yahoo.
+    sec_inc = _form10_world(1, INLINE, {})
+    inc_calls: list[tuple[str, str, str | None]] = []
+    got = spincos.fetch(
+        "1",
+        "daily",
+        "2025-02-22T00:00:00+00:00",
+        sec_inc,
+        lambda t, h, last: inc_calls.append((t, h, last)) or near[-1:],
+    )
+    assert got == near[-1:]
+    assert inc_calls == [("SNDK", "daily", "2025-02-22T00:00:00+00:00")]
+    assert not any("000000000125000002" in u for u in sec_inc.asked)
+
+    # Amendment with date but no spin-off wording falls back to an earlier Form 10 to confirm.
+    sec_split = _form10_world(
+        1,
+        INLINE,
+        {
+            "000000000125000001": b"This is a spin-off distribution.",
+            "000000000125000002": b"The distribution date is February 21, 2025.",
+        },
+    )
+    assert spincos.fetch("1", "daily", None, sec_split, lambda _t, _h, _l: near) == near
+
+    # A Form 10 with a distribution date but no spin-off wording is ignored.
+    sec_not_spin = _form10_world(
+        1,
+        INLINE,
+        {
+            "000000000125000001": b"Ordinary registration statement.",
+            "000000000125000002": b"The distribution date is February 21, 2025.",
+        },
+    )
+    assert spincos.fetch("1", "daily", None, sec_not_spin, history) == []
+
+    # Malformed accession, primary document, and instance filenames are rejected.
+    bad_acc = _page(["10-K"])
+    bad_acc["accessionNumber"][0] = "../escape"
+    with pytest.raises(ValueError, match="unexpected SEC accession"):
+        spincos.symbol(9, FakeSec(_filer(9, bad_acc, {})))
+    bad_doc = _page(["10-K"])
+    bad_doc["primaryDocument"][0] = "../escape.htm"
+    with pytest.raises(ValueError, match="unexpected SEC document"):
+        spincos.symbol(9, FakeSec(_filer(9, bad_doc, {})))
+    bad_inst = {"directory": {"item": [{"name": "../escape.xml"}]}}
+    with pytest.raises(ValueError, match="unexpected SEC document"):
+        spincos.symbol(
+            9,
+            FakeSec(
+                _filer(
+                    9,
+                    _page(["10-K"]),
+                    {
+                        "000000000125000000/doc0.htm": b"<p>untagged</p>",
+                        "000000000125000000/index.json": json.dumps(bad_inst),
+                    },
+                )
+            ),
+        )
+
+    # Missing ticker, missing distribution date, and HTTP errors return [].
+    sec_no_ticker = _form10_world(1, b"<p>no tag</p>", {"000000000125000002": spin_text})
+    assert spincos.fetch("1", "daily", None, sec_no_ticker, history) == []
+    sec_no_date = _form10_world(
+        1, INLINE, {"000000000125000001": b"no date", "000000000125000002": b"still none"}
+    )
+    assert spincos.fetch("1", "daily", None, sec_no_date, history) == []
+
+    def err_404(url):
+        raise urllib.error.HTTPError(url, 404, "Not Found", {}, None)
+
+    assert spincos.fetch("1", "daily", None, err_404, history) == []

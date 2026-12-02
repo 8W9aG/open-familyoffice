@@ -37,6 +37,7 @@ INLINE = re.compile(r"name=\"" + TAG + r"\"[^>]*>(?:\s*<[^>]+>)*\s*([A-Za-z][A-Z
 INSTANCE = re.compile(r"<" + TAG + r"[^>]*>\s*([A-Za-z][A-Za-z.-]{0,9})\s*</" + TAG + ">")
 LINKBASES = ("_cal.xml", "_def.xml", "_lab.xml", "_pre.xml")  # XBRL files with no facts
 History = Callable[[str], list[Bar]]  # reads a Yahoo symbol's daily bars
+RangeHistory = Callable[[str, str, str | None], list[Bar]]  # reads Yahoo bars with horizon/last
 
 # The reasons a spinco has no series, and the count of those kept
 NO_DATE = "no distribution date"
@@ -93,16 +94,15 @@ def instances(names: Iterable[str]) -> list[str]:
             and n != "FilingSummary.xml"]  # fmt: skip
 
 
-def symbol(cik: int, get: Get) -> str | None:
-    """A spinco's ticker as filed: the first that its 10-K or 10-Q filings tag.
+def _pages(cik: int, get: Get) -> list[dict[str, Any]]:
+    """Every EDGAR submissions page for ``cik``, recent first.
 
     Args:
-        cik: The spinco's CIK.
+        cik: The filer's CIK.
         get: Reads one URL of the SEC's.
 
     Returns:
-        The ticker in Yahoo's form, or None when none of its first :data:`TRIES` periodic
-        filings with XBRL tags one.
+        The ``recent`` block followed by any older archive pages.
     """
     main = json.loads(get(SUBMISSIONS_URL.format(name=f"CIK{cik:010d}.json")))
     pages = [main["filings"]["recent"]]
@@ -116,6 +116,21 @@ def symbol(cik: int, get: Get) -> str | None:
         )
         for f in main["filings"].get("files", [])
     ]
+    return pages
+
+
+def _symbol_from_pages(cik: int, pages: list[dict[str, Any]], get: Get) -> str | None:
+    """A spinco's ticker as filed, given its already-loaded EDGAR submissions pages.
+
+    Args:
+        cik: The spinco's CIK.
+        pages: The submissions pages from :func:`_pages`.
+        get: Reads one URL of the SEC's.
+
+    Returns:
+        The ticker in Yahoo's form, or None when none of its first :data:`TRIES` periodic
+        filings with XBRL tags one.
+    """
     # Check the primary document first, then fall back to XBRL instance files in index.json.
     for _, accession, primary in periodic(pages)[:TRIES]:
         folder = spinoffs.check_name(accession, spinoffs.ACCESSION, "accession").replace("-", "")
@@ -130,6 +145,92 @@ def symbol(cik: int, get: Get) -> str | None:
             if found:
                 return found
     return None
+
+
+def symbol(cik: int, get: Get) -> str | None:
+    """A spinco's ticker as filed: the first that its 10-K or 10-Q filings tag.
+
+    Args:
+        cik: The spinco's CIK.
+        get: Reads one URL of the SEC's.
+
+    Returns:
+        The ticker in Yahoo's form, or None when none of its first :data:`TRIES` periodic
+        filings with XBRL tags one.
+    """
+    return _symbol_from_pages(cik, _pages(cik, get), get)
+
+
+def distribution_date(cik: int, pages: list[dict[str, Any]], get: Get) -> float | None:
+    """A spinco's latest stated distribution date from its Form 10 filings, newest first (#1121).
+
+    Walking filings newest-first avoids reading earlier amendments once a distribution date
+    and spin-off wording are confirmed.
+
+    Args:
+        cik: The spinco's CIK.
+        pages: The submissions pages from :func:`_pages`.
+        get: Reads one URL of the SEC's.
+
+    Returns:
+        The distribution date in seconds since 1970 (UTC), or None if no Form 10 confirms a
+        spin-off with a stated distribution date.
+    """
+    found: float | None = None
+    saw_spin_off = False
+    for _, _, accession, _ in reversed(spinoffs.filings(pages)):
+        words = spinoffs.document(cik, accession, get)
+        saw_spin_off |= spinoffs.is_spin_off(words)
+        if found is None:
+            found = spinoffs.terms(words).get(spinoffs.DISTRIBUTION)
+        if saw_spin_off and found is not None:
+            return found
+    return None
+
+
+def fetch(
+    cik_text: str,
+    horizon: str,
+    last: str | None,
+    get: Get,
+    history: RangeHistory,
+) -> list[Bar]:
+    """Pull one spinco's Yahoo bars by CIK, with the 45-day reused-symbol check (#1121).
+
+    On a full pull (``last is None``), reads EDGAR submissions once for the XBRL ticker and
+    the latest Form 10 distribution date. It then checks :data:`WINDOW`. On an incremental pull
+    (``last is not None``), it skips Form 10 reads and pulls recent Yahoo bars from ``last``.
+
+    Args:
+        cik_text: The spinco's CIK as digits, such as ``"1164863"``.
+        horizon: The bar horizon passed to Yahoo (typically ``"daily"``).
+        last: The last stored bar's ISO time, or None for a full pull.
+        get: Reads one URL of the SEC's, paced under its limit.
+        history: Fetches Yahoo bars for ``(ticker, horizon, last)``.
+
+    Returns:
+        The spinco's bars, or empty when no ticker, distribution date, or matching prices exist.
+
+    Raises:
+        ValueError: ``cik_text`` is not a numeric CIK.
+    """
+    if not cik_text.isdigit():
+        raise ValueError(f"spinco-prices symbol must be a numeric CIK: {cik_text!r}")
+    cik = int(cik_text)
+    try:
+        pages = _pages(cik, get)
+        ticker = _symbol_from_pages(cik, pages, get)
+        if ticker is None:
+            return []
+        if last is not None:
+            return history(ticker, horizon, last)
+        dist = distribution_date(cik, pages, get)
+    except (urllib.error.HTTPError, ValueError):
+        return []
+    if dist is None:
+        return []
+    bars, _ = prices(ticker, dist, lambda t: history(t, horizon, None))
+    return bars
 
 
 def distributions(events: Iterable[Bar]) -> dict[int, float | None]:

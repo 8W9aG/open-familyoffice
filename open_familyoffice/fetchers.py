@@ -23,6 +23,7 @@ from open_familyoffice import (
     insiders,
     membership,
     releases,
+    spincos,
     spinoffs,
     web,
     wikipedia,
@@ -435,4 +436,5 @@ FETCHERS: dict[str, Fetcher] = {
     "polymarket": polymarket.fetch, "macro-calendar": macro_calendar,
     "index-history": membership.fetch, "french-library": french, "aqr-data-library": aqr.fetch,
     "alpha-vantage": alpha_vantage, wikipedia.DATASET: wikipedia.fetch,
+    spincos.DATASET: functools.partial(spincos.fetch, get=_sec_paced, history=yahoo),
 }  # fmt: skip
