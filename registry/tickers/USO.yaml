@@ -1,0 +1,8 @@
+name: United States Oil Fund, which holds front-month WTI crude oil futures
+market: commodities
+venue: NYSE Arca
+regulated: true
+currency: USD
+sources:
+  - dataset: yahoo-finance
+    symbol: USO
