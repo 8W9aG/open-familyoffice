@@ -16,6 +16,8 @@ from tests.test_units import root  # noqa: F401  (a fixture)
 TEMPLATES = Path(__file__).parents[1] / "templates"
 NET = {"total": 0.25, "a year": 0.1, "volatility": 0.2, "sharpe": 0.5, "max drawdown": -0.3}
 HOLD = {"total": 0.5, "a year": 0.2, "volatility": 0.25, "sharpe": 0.8, "max drawdown": -0.4}
+# A month of daily returns, for the record's charts and monthly table (#1059).
+SERIES = [[f"2026-11-{d:02d}T05:00:00+00:00", 0.01 * (-1) ** d, 0.005] for d in range(2, 28)]
 
 
 def _kept(root, folder, fingerprint=None, run="2026-11-29T12:00:00+00:00", context=None):  # noqa: F811
@@ -29,7 +31,8 @@ def _kept(root, folder, fingerprint=None, run="2026-11-29T12:00:00+00:00", conte
               "run": run, "start": "2020-01-02T05:00:00+00:00",
               "end": "2026-11-27T05:00:00+00:00", "periods": 1740, "verdict": "rejected",
               "checks": checks, backtests.NET: NET, backtests.BENCHMARK: HOLD,
-              "metrics": {"turnover": 0.123456, "costs": 0.0012, "dsr": 0.5}}  # fmt: skip
+              "metrics": {"turnover": 0.123456, "costs": 0.0012, "dsr": 0.5},
+              backtests.SERIES: SERIES}  # fmt: skip
     folder.mkdir(exist_ok=True)
     (folder / "pair.json").write_text(json.dumps(record))
 
@@ -53,7 +56,9 @@ def test_a_page_with_no_store_shows_its_backtest_in_the_repo(root, tmp_path):  #
     assert "-30.0%" in page and "Over the trials of its own run" in page
     costs, turnover = "Costs, as a share of capital", "Turnover, a rebalance"
     assert page.index(costs) < page.index(turnover)  # the KEPT order
-    assert "12.3%" in page and "keeps its numbers but not its returns" in page
+    assert "12.3%" in page and "keeps its numbers but not its returns" not in page
+    # The record's series draws the equity and underwater charts and the monthly table (#1059).
+    assert page.count("<svg") == 2 and ">Returns by month</h2>" in page
     assert "Out of date" not in page and "No evaluation yet" not in page
     assert "Evaluation on the Volume" not in page and "The two records" not in page
     assert "rejected <span" in index and "(backtest)" in index

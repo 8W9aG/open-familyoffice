@@ -113,8 +113,6 @@
   <p class="mt-1 text-sm text-slate-600 dark:text-slate-400">From {{ backtest.start[:10] }} to {{ backtest.end[:10] }}, net of costs.</p>
   {{ charts(backtest) }}
 </section>
-{% elif recorded %}
-<p class="mt-8 text-sm text-slate-600 dark:text-slate-400">The backtest in the repo keeps its numbers but not its returns, so it has no charts (#878).</p>
 {% else %}
 <p class="mt-8 text-sm text-slate-500">No backtest with its returns yet.</p>
 {% endif %}
