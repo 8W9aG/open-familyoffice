@@ -1,0 +1,42 @@
+# Hold the ten S&P 100 stocks that pass the most of Graham's defensive tests
+
+Draw `draw-1202234709`: a revise draw for a quarterly strategy in the equities market, of `graham-defensive`. This thesis was written before any test. It is a new trial in that unit's family (`family: graham-defensive`).
+
+## What failed before
+
+`graham-defensive` held, in equal shares, each S&P 100 member that passed all seven of Graham's tests for the defensive investor, scored on XBRL filings as filed by then. From 2016-04 to 2026-12 it earned 0.6% a year, against 15.3% a year for 1/N of the universe, with a Sharpe ratio of −0.38. Its verdict was `rejected`. The cause was not the stocks it picked. It held stocks only 4.7% of the time, and held cash for the rest. Almost no S&P 100 member passes all seven tests at once: a current ratio of 2 and a price of at most 15 times average earnings rarely meet in today's large companies. So the earlier unit tested a cash account, not Graham's selection.
+
+## The claim
+
+Score each S&P 100 member by the count of Graham's seven defensive tests that it passes, from 0 to 7. Hold the ten members with the highest count, in equal shares, and rebalance each quarter. Break ties by the earnings yield (the 3-year average diluted EPS over the price), highest first. This book is fully invested. Its Sharpe ratio is above that of 1/N of the universe, and it keeps that lead after the sample end of the main source.
+
+## The mechanism
+
+Graham's tests ask for size, a strong balance sheet, stable earnings, an unbroken dividend, earnings growth and a moderate price. A company that passes many of them is a profitable, safe company at a fair price: the "quality at a reasonable price" that later work finds earns a premium. Piotroski showed that a count of simple binary signals from the financial statements separates winners from losers among value stocks. The ones who lose are investors who pay for growth stories and leave the steady, cheap, well-financed companies underpriced. The count keeps Graham's selection and drops his all-or-nothing gate, which emptied the book.
+
+## The sources
+
+- Graham, *The Intelligent Investor*, Chapter 14, "Stock Selection for the Defensive Investor". The seven tests and their parameters are the ones that `graham-defensive` already encodes (#160, #752, #828). The book's last revision was by Graham himself in 1971–72. Its sample end and publication date aren't confirmed from a page read for this draw, so neither is given. In any case, the whole backtest from 2016 is long after the book.
+- Piotroski (2000), "Value Investing: The Use of Historical Financial Statement Information to Separate Winners from Losers", *Journal of Accounting Research* 38 (Supplement), read in the University of Chicago GSB's Selected Paper 84 reprint (January 2002). This is the main source for the count. It sums nine binary signals from the financial statements into a score of 0 to 9, and among high book-to-market firms, buying high scores and shorting low scores earned 23% a year from 1976 to 1996. Sample end: 1996, as the abstract states it. The paper was presented at the 2000 *Journal of Accounting Research* conference, but the issue's date isn't confirmed from a fetched page, so no publication date is given. The backtest is split at the sample end, 1996, so all of it is after the source.
+- The difference here: Piotroski's signals are changes in profitability, leverage and efficiency within value stocks. This unit counts Graham's level tests across a large-company universe. It borrows Piotroski's method, summing pass/fail signals, not his signals.
+
+## The exact rule
+
+- Universe: the 140 tickers of `graham-defensive`. A ticker can be held only while it is a member of the S&P 100 as known then.
+- The seven tests, each 1 when it passes and 0 when it fails, all on XBRL filings as filed by then, with the parameters of `graham-defensive`:
+  1. Revenue of at least 1 billion dollars.
+  2. A current ratio of at least 2.
+  3. Long-term debt no more than net current assets.
+  4. Diluted EPS above 0 in each of the last 10 filed values.
+  5. Dividends per share above 0 in each of the last 10 filed values.
+  6. The 3-value mean of diluted EPS at least 4/3 of that mean 7 values before.
+  7. A price no more than 15 times the 3-value mean of diluted EPS.
+- The score is the count of passed tests, plus half the ticker's percentile of earnings yield across the tickers. The percentile is at most 1, so the half breaks ties within a count and never lifts a ticker past a higher count.
+- Hold the 10 highest scores, long, in equal shares. Rebalance each quarter.
+- A ticker that has no value for any input, such as a bank that files no current assets, has no score and isn't held, as in `graham-defensive`.
+
+## The result expected, and what refutes it
+
+Expected: a book that is invested all the time, with a Sharpe ratio above 1/N's and a deflated Sharpe ratio, over the family's trials, high enough for a verdict better than `rejected`.
+
+Refuted: a Sharpe ratio at or below 1/N's, or a verdict of `rejected`. The period from 2016 favoured large growth companies, which fail most of Graham's tests, so the count may lag 1/N. That would also refute the claim.
