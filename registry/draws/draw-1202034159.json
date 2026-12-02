@@ -1,0 +1,19 @@
+{
+  "id": "draw-1202034159",
+  "drawn_at": "2026-12-02T03:41:59.184664+00:00",
+  "seed": 184664,
+  "kind": "strategies",
+  "mode": "revise",
+  "market": "crypto",
+  "horizon": "quarterly",
+  "unit": "crypto-m2-liquidity",
+  "notes": [],
+  "redraws": [
+    "market options: no registered dataset prices it",
+    "market prediction markets: no registered dataset prices it",
+    "market sports betting: no registered dataset prices it",
+    "market futures options: no registered dataset prices it"
+  ],
+  "suggestions": {},
+  "branch": "experiment/draw-1202034159"
+}

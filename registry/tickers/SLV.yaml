@@ -6,3 +6,8 @@ currency: USD
 sources:
   - dataset: yahoo-finance
     symbol: SLV
+spread:
+  bps: 2
+  since: 2024-01-01
+  source: https://www.ishares.com/us/products/239855/ishares-silver-trust-fund
+  checked: 2026-12-01

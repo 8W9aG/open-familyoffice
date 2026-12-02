@@ -55,6 +55,6 @@ A new dataset's or ticker's first pull runs on this machine. You upload its file
 
 ## Never
 
-- **Never run `modal run` for a pull**, until `#1156` gives one-off tasks an entrypoint with no schedule.
+- **Never run `modal run` for a pull** or one-off task. Pull new datasets locally and upload with `modal volume put`, or invoke deployed tasks with `scripts/modal_task.py` (`#1156`).
 - **Never commit staged data** to the repository.
 - **Never upload a folder that replaces one the hourly tick writes.**

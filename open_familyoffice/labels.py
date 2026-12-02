@@ -12,8 +12,13 @@ import statistics
 from collections.abc import Sequence
 
 # How each kind of value is written.
-FORMATS = {"ratio": "{:.2f}", "percent": "{:.1%}", "small percent": "{:.3%}",
-           "count": "{:,.0f}"}  # fmt: skip
+FORMATS = {
+    "ratio": "{:.2f}",
+    "percent": "{:.1%}",
+    "signed percent": "{:+.1%}",
+    "small percent": "{:.3%}",
+    "count": "{:,.0f}",
+}
 
 # Each metric that a record can keep: its label and its kind of value (:data:`FORMATS`).
 METRICS = {
@@ -26,6 +31,8 @@ METRICS = {
     "financing": ("Financing, as a share of capital", "percent"),
     "turnover": ("Turnover, a rebalance", "percent"),
     "mean gross exposure": ("Mean gross exposure", "percent"),
+    "time in market": ("Time in market", "percent"),
+    "capital efficiency": ("Capital efficiency", "signed percent"),
     "pbo": ("Probability of backtest overfitting", "ratio"),
     "min track record": ("Returns needed to tell it from 0 (MinTRL)", "count"),
     "beta, benchmark": ("Beta to buy and hold", "ratio"),
@@ -81,7 +88,9 @@ def text(name: str, value: float, error: float | None = None) -> str:
     if not math.isfinite(value):
         return "∞" if value > 0 else "−∞" if value < 0 else "—"
     shown = form.format(value)
-    return shown if error is None else f"{shown} ± {form.format(error)}"
+    if error is None:
+        return shown
+    return f"{shown} ± {form.replace(':+', ':').format(error)}"
 
 
 def summary(returns: Sequence[float], years: float) -> dict[str, float]:

@@ -1,0 +1,142 @@
+"""Form 10 text cleaning and spin-off term extraction (#803, #996)."""
+
+from __future__ import annotations
+
+import html
+import re
+from datetime import UTC, datetime
+
+RATIO = "ratio"  # spinco shares for each parent share
+RECORD = "record date"  # the distribution's record date, in seconds since 1970 (UTC)
+DISTRIBUTION = "distribution date"  # the distribution's date, in seconds since 1970 (UTC)
+DISTRIBUTED = "distributed"  # the share of the spinco's stock that the parent distributes
+
+UUENCODE = b"\nbegin 644 "  # start of uuencoded binary attachments in SGML .txt submissions
+TAG = re.compile(r"<[^<>]{1,500}>")  # bounded tag regex: linear time on unclosed '<'
+SPACE = re.compile(r"\s+")
+
+MONTHS = ("January", "February", "March", "April", "May", "June", "July", "August",
+          "September", "October", "November", "December")  # fmt: skip
+DATE = r"((?:" + "|".join(MONTHS) + r") \d{1,2}, \d{4})"
+WORDS = {"a": 1, "an": 1, "one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "six": 6,
+         "seven": 7, "eight": 8, "nine": 9, "ten": 10, "eleven": 11, "twelve": 12}  # fmt: skip
+PARTS = {"half": 2, "halves": 2, "third": 3, "thirds": 3, "quarter": 4, "quarters": 4,
+         "fourth": 4, "fourths": 4, "fifth": 5, "fifths": 5, "sixth": 6, "sixths": 6,
+         "seventh": 7, "eighth": 8, "ninth": 9, "tenth": 10, "tenths": 10}  # fmt: skip
+SHARES = r"[^.]{0,80}?common stock for (?:each|every) (?P<b>[\w.-]{0,12}?)\s*shares? of"
+RATIO_TEXT = re.compile(r"receive (?P<a>[\w\s().,/-]{0,40}?)\s*shares? of " + SHARES, re.I)
+RECORD_TEXT = (re.compile(DATE + r",? (?:\(the “record date”\)|the record date)", re.I),
+               re.compile(r"record date (?:for the distribution )?(?:is|will be|of) "
+                          r"(?:approximately |on )?" + DATE, re.I))  # fmt: skip
+DISTRIBUTION_TEXT = (
+    re.compile(r"on (?:or about )?" + DATE + r",? the distribution date", re.I),
+    re.compile(r"distribution (?:of our common stock )?(?:is expected to|will) (?:occur|take "
+               r"place|be made|be effected) on (?:or about )?" + DATE, re.I),
+    re.compile(r"distribution date (?:is|will be) (?:on or about )?" + DATE, re.I),
+    re.compile(r"distributed by [^.]{1,60}? to you on (?:or about )?" + DATE, re.I),
+)  # fmt: skip
+PERCENT_TEXT = re.compile(r"distribution of (?:approximately )?(\d+(?:\.\d+)?)% of the "
+                          r"(?:issued and )?(?:outstanding )?(?:shares|common)", re.I)  # fmt: skip
+ALL_TEXT = re.compile(r"distribute (?:all|100%) of the (?:issued and )?(?:outstanding )?shares",
+                      re.I)  # fmt: skip
+SPIN_OFF = re.compile(r"spin[- ]?off", re.I)
+
+
+def text(raw: bytes, max_bytes: int | None = None) -> str:
+    """A filing's words, with no markup and with each run of spaces made one.
+
+    Truncates before embedded uuencoded binary blocks and uses a bounded tag regex so
+    parsing stays linear-time even on full SGML submissions (#996).
+
+    Args:
+        raw: An HTML or a plain-text document.
+        max_bytes: Optional byte cap applied before decoding.
+
+    Returns:
+        The text.
+    """
+    if max_bytes is not None:
+        raw = raw[:max_bytes]
+    cut = raw.find(UUENCODE)
+    if cut != -1:
+        raw = raw[:cut]
+    decoded = raw.decode("utf-8", "replace")  # pragma: no mutate, equivalent: a codec's case
+    words = html.unescape(TAG.sub(" ", decoded))
+    return SPACE.sub(" ", words)
+
+
+def _number(words: str) -> float | None:
+    """A count of shares as a filing writes it: "one", "2", "0.25" or "one-third (1/3) of one".
+
+    Args:
+        words: The words before "share" in the ratio's sentence, or "" for "each share".
+
+    Returns:
+        The number, or None when the words aren't one.
+    """
+    words = words.strip().lower()
+    fraction = re.search(r"\((\d+)\s*/\s*(\d+)\)", words)
+    if fraction:
+        return int(fraction.group(1)) / int(fraction.group(2))
+    if not words:
+        return 1.0
+    if re.fullmatch(r"\d+(?:\.\d+)?", words):
+        return float(words)
+    part = re.match(r"(\w+)[- ](\w+)", words)
+    if part and part.group(1) in WORDS and part.group(2) in PARTS:
+        return WORDS[part.group(1)] / PARTS[part.group(2)]
+    return float(WORDS[words]) if words in WORDS else None
+
+
+def _seconds(day: str) -> float:
+    """A date such as "February 12, 2025", at 00:00 UTC, in seconds since 1970.
+
+    Args:
+        day: The date, with the month's full name.
+
+    Returns:
+        The time.
+    """
+    return datetime.strptime(day, "%B %d, %Y").replace(tzinfo=UTC).timestamp()
+
+
+def terms(words: str) -> dict[str, float]:
+    """The distribution's terms that a Form 10's text states: each only when it is there.
+
+    The first sentence that states a term counts. The information statement states its terms
+    in its summary, before the details.
+
+    Args:
+        words: The filing's text (:func:`text`).
+
+    Returns:
+        :data:`RATIO`, :data:`RECORD`, :data:`DISTRIBUTION` and :data:`DISTRIBUTED`, for
+        the terms the text gives.
+    """
+    found: dict[str, float] = {}
+    ratio = RATIO_TEXT.search(words)
+    mine, theirs = (_number(ratio["a"]), _number(ratio["b"])) if ratio else (None, None)
+    if mine and theirs:
+        found[RATIO] = mine / theirs
+    for name, patterns in ((RECORD, RECORD_TEXT), (DISTRIBUTION, DISTRIBUTION_TEXT)):
+        stated = [m for m in (p.search(words) for p in patterns) if m]
+        if stated:
+            found[name] = _seconds(min(stated, key=lambda m: m.start()).group(1))
+    percent = PERCENT_TEXT.search(words)
+    if percent:
+        found[DISTRIBUTED] = float(percent.group(1)) / 100
+    elif ALL_TEXT.search(words):
+        found[DISTRIBUTED] = 1.0
+    return found
+
+
+def is_spin_off(words: str) -> bool:
+    """Whether a Form 10's text describes a spin-off: it names one and a distribution.
+
+    Args:
+        words: The filing's text (:func:`text`).
+
+    Returns:
+        True for a spin-off.
+    """
+    return bool(SPIN_OFF.search(words)) and bool(re.search(r"\bdistribution\b", words, re.I))
