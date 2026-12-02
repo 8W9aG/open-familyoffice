@@ -149,7 +149,7 @@ def test_every_cited_work_has_a_review_page_or_waits_for_one():
     assert _cited_works().problems() == []
 
 
-def test_a_new_uncovered_reference_and_a_stale_line_both_fail(tmp_path):
+def test_a_new_uncovered_reference_and_a_stale_file_both_fail(tmp_path):
     works = _cited_works()
     papers, literature = tmp_path / "papers", tmp_path / "literature"
     (papers / "p").mkdir(parents=True)
@@ -161,13 +161,17 @@ def test_a_new_uncovered_reference_and_a_stale_line_both_fail(tmp_path):
         "- E, F. (2022). *New*. [doi](https://doi.org/10.1/abc).\n"
     )
     (literature / "covered.md").write_text("# Covered\n\n**Citation.** [arXiv:2001.00001](x).\n")
-    awaiting = tmp_path / "awaiting.txt"
-    awaiting.write_text("# comment\n2101.00002 #1\n2001.00001 #2\n9999.99999 #3\n")
+    awaiting = tmp_path / "awaiting_review"
+    awaiting.mkdir()
+    (awaiting / works.filename("2101.00002")).write_text("# comment\n2101.00002 #1\n")
+    (awaiting / works.filename("2001.00001")).write_text("2001.00001 #2\n")
+    (awaiting / works.filename("9999.99999")).write_text("9999.99999 #3\n")
+    assert works.filename("10.1/Abc") == "10.1_abc.txt"
     found = works.problems(papers, literature, awaiting)
     assert found == [
-        "p: 10.1/abc has no page in docs/literature/ and no line in awaiting.txt",
-        "awaiting.txt: 2001.00001 has a page now; delete its line",
-        "awaiting.txt: 9999.99999 is cited by no paper; delete its line",
+        "p: 10.1/abc has no page in docs/literature/ and no file in awaiting_review/",
+        "awaiting_review/2001.00001.txt: 2001.00001 has a page now; delete it",
+        "awaiting_review/9999.99999.txt: 9999.99999 is cited by no paper; delete it",
     ]
 
 

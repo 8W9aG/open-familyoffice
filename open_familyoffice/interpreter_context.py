@@ -19,6 +19,7 @@ from typing import Any
 
 import numpy as np
 
+from open_familyoffice import pair_reads
 from open_familyoffice.bartime import acting, event_stamps, hours, in_window, month_days, weekend
 from open_familyoffice.feed import Readings as Feed
 from open_familyoffice.spec import EVENT_WINDOWS, GRAMMAR, MONTH_DAYS, Parameters
@@ -26,9 +27,9 @@ from open_familyoffice.store import KNOWN
 
 CLOSE, VALUE = "Close", "value"  # the fields that price and series read by default
 INPUTS = ("price", "series", "clock", *MONTH_DAYS, "filed", "insider", "earnings", "member",
-          "since")  # fmt: skip
-# The inputs that read one value at each of the ticker's bars with a close (#1074).
-BAR_INPUTS = ("price", "clock", *MONTH_DAYS, "insider", "since", *EVENT_WINDOWS)
+          "since", "ticker")  # fmt: skip
+# The inputs that read one value at each of the ticker's bars with a close (#1074, #1188).
+BAR_INPUTS = ("price", "clock", *MONTH_DAYS, "insider", "since", *EVENT_WINDOWS, "ticker")
 BARS, OWN = "bars", "series"  # the clocks of a node (clock_of). "" is a node with no input.
 Node = Mapping[str, Any]
 _EXTRA_FIELDS = {
@@ -329,8 +330,11 @@ class Context:
         Returns:
             The values, oldest first, and the count from the start that are visible. On the
             ticker's bars, a ``series`` is :meth:`aligned`. At an earlier bar's time
-            (``asof``), only the values visible then count. Any other input counts all.
+            (``asof``), only the values visible then count. A ``ticker`` is
+            :func:`pair_reads.aligned`. Any other input counts all.
         """
+        if op == "ticker":  # another ticker's close, on this ticker's bars (#1188)
+            return pair_reads.aligned(self, args["id"])
         if op == "series" and self.on_bars:
             xs = self.aligned(args)
             return xs, len(xs)

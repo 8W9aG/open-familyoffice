@@ -7,7 +7,7 @@ from datetime import UTC, datetime, timedelta
 
 import pytest
 
-from open_familyoffice import costs, fills, futures, harness
+from open_familyoffice import costs, fills, futures, searched
 from open_familyoffice.costs import CHECKED, CostModel, percent
 from open_familyoffice.harness import Market, Settings, evaluate, market, simulate
 from open_familyoffice.units import Dataset, Registry, Source, Strategy, Ticker
@@ -209,8 +209,8 @@ def test_evaluate_reports_bad_ticks_and_limit_fills_without_changing_verdict():
     lf_ok = [c for c in ok_eval.checks if c.name == "limit fills"]
     assert len(lf_ok) == 1 and lf_ok[0].passed is True
 
-    # Verify _point forwards settings.maker when running a searched strategy.
-    assert harness._point is not None
+    # Verify point forwards settings.maker when running a searched strategy.
+    assert searched.point is not None
 
 
 def test_oracle_catches_lookahead_on_penultimate_bar():

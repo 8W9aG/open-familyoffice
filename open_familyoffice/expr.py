@@ -471,6 +471,7 @@ def schema() -> dict[str, Any]:
             },
             "benchmark": text,
             "leverage": {"type": "number", "minimum": 1, "maximum": spec.MAX_LEVERAGE},
+            "family": text,
         },
         "$defs": _rule_defs(),
     }

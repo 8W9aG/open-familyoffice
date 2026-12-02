@@ -5,6 +5,7 @@ Each check takes the unit's file, so that its :class:`RegistryError` names the f
 
 from __future__ import annotations
 
+from collections.abc import Container, Iterable
 from pathlib import Path
 from typing import Any, cast
 
@@ -198,3 +199,23 @@ def aliases(path: Path, value: Any) -> tuple[str, ...]:
                                               for a in value):  # fmt: skip
         raise RegistryError(f"{path}: aliases is not a list of names in lower case")
     return tuple(value)
+
+
+def check_ids(
+    kind: str, unit: str, field_name: str, names: Iterable[str], known: Container[str]
+) -> None:
+    """Check that each id a unit names is a unit of the kind it should be.
+
+    Args:
+        kind: The unit's kind, for the error.
+        unit: The unit's id, for the error.
+        field_name: The field that names the ids, for the error.
+        names: The ids that the unit names.
+        known: The ids that exist.
+
+    Raises:
+        RegistryError: An id names no unit.
+    """
+    for name in names:
+        if name not in known:
+            raise RegistryError(f"{kind}/{unit}: {field_name} {name!r} is not in the registry")

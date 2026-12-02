@@ -269,8 +269,19 @@ def test_the_steps_fill_in_the_id_branch_and_unit():
     steps = d.steps(revise)
     assert steps[1] == ("read registry/portfolios/p1.yaml and registry/portfolios/p1.md: "
                         "address what failed there, as a new trial in the same family")  # fmt: skip
-    assert "open-familyoffice evaluate-portfolio p1 --store <folder>" in steps[4]
+    # The revision is a new unit: the steps never write over p1 or run it (#1217).
+    assert steps[2].startswith("write the thesis in registry/portfolios/<id>.md")
+    assert steps[3].startswith("git add registry/draws/draw-2.json registry/portfolios/<id>.md")
+    assert steps[4] == ("write registry/portfolios/<id>.yaml as a spec, then run: uv run "
+                        "open-familyoffice evaluate-portfolio <id> --store <folder>")  # fmt: skip
     assert steps[-1] == "land it with the land-experiment skill"
+    revised = d.Draw("draw-3", "t", 0, "strategies", "revise", "bonds", "daily", unit="s1")
+    assert d.steps(revised)[4] == (
+        "write registry/strategies/<id>.yaml as a spec with `family:` naming the root of s1's "
+        "family: s1's own `family`, or s1 when it has none, then run: "
+        "uv run python scripts/backtest.py <id>"
+    )
+    assert "family" not in d.steps(explore)[4]
 
 
 def test_the_command_draws_records_and_prints_the_steps(tmp_path, monkeypatch):

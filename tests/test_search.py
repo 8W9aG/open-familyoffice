@@ -99,7 +99,7 @@ def test_a_searched_strategy_gets_the_dsr_of_its_points_run_as_separate_trials()
 def test_a_code_strategy_with_a_grid_needs_with_parameters(monkeypatch):
     registry, s, records = _setup()
     coded = replace(s, id="coded", rule=None, search={"lookback": (5, 10)})
-    monkeypatch.setattr("open_familyoffice.harness.point_targets", lambda p: None)
+    monkeypatch.setattr("open_familyoffice.searched.point_targets", lambda p: None)
     with pytest.raises(ValueError, match="coded declares a search, but its code has no with_"):
         evaluate(registry, records, coded, targets_for(s), AT, Settings(FREE))
 
@@ -154,3 +154,5 @@ def test_a_strategy_file_with_a_search_loads_it():
     assert units._strategy(HERE, data).search == {"lookback": (10, 20)}
     with pytest.raises(RegistryError, match="^registry/strategies/s.yaml: edges"):
         units._strategy(HERE, data | {"edges": "macro"})
+    with pytest.raises(RegistryError, match="^registry/strategies/s.yaml: search is not"):
+        units._strategy(HERE, data | {"search": "lookback"})  # the error names the file

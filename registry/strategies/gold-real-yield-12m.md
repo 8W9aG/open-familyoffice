@@ -77,3 +77,7 @@ Mean gross exposure was 48.6%, and turnover dropped nearly fourfold from 4.5% to
 ## Literature issues opened
 
 - None: Barsky, Epstein, Lafont-Mueller & Yoo (2021) is already covered by open issue #1066.
+
+## Update, 2026-12-02: the family's trials
+
+The backtest now counts the trials of the whole family, `gold-real-yield` and this revision (#1217). The DSR fell from 0.956 over 1 trial to 0.907 over 2, under the level 0.95. **The verdict changed from candidate to rejected.** The returns did not change: the Sharpe ratio is 0.0231 a period, as before. StepM and the excess after costs and tax failed before this change too.

@@ -17,16 +17,23 @@ from __future__ import annotations
 
 import math
 import re
-from collections.abc import Container, Iterable
 from dataclasses import astuple, dataclass, field
 from pathlib import Path
 from typing import Any
 
 import yaml
 
-from open_familyoffice import expr, fields, reliance, search, spec
+from open_familyoffice import expr, families, fields, reliance, search, spec
 from open_familyoffice.contracts import MONTH_CODES, STYLES, Chain, Contract, chain, contract
-from open_familyoffice.fields import RegistryError, choice, flag, ids, parameters, read_fields
+from open_familyoffice.fields import (
+    RegistryError,
+    check_ids,
+    choice,
+    flag,
+    ids,
+    parameters,
+    read_fields,
+)
 from open_familyoffice.pairs import FX, Rates, rates
 from open_familyoffice.quotes import Spread, spread
 from open_familyoffice.spec import MAX_LEVERAGE
@@ -126,6 +133,7 @@ class Strategy:
     search: dict[str, tuple[Any, ...]] = field(default_factory=dict)  # its own search (#435)
     benchmark: str | None = None  # "cash", a ticker id, or None for buy-and-hold (#961)
     leverage: float = 1.0  # gross exposure cap Σ|w|, from 1 to MAX_LEVERAGE (#962)
+    family: str | None = None  # the root unit whose trials its DSR counts with, or None (#1217)
 
 
 @dataclass(frozen=True)
@@ -261,7 +269,7 @@ def _strategy(path: Path, data: Any) -> Strategy:
     """
     f = read_fields(path, data, {"name", "description", "horizon", "status", "tickers"},
                 {"datasets", "parameters", "rule", "edges", "search", "benchmark",
-                 "leverage"})  # fmt: skip
+                 "leverage", "family"})  # fmt: skip
     tickers = ids(path, "tickers", f["tickers"])
     if not tickers:
         raise RegistryError(f"{path}: tickers names no ticker")
@@ -270,7 +278,7 @@ def _strategy(path: Path, data: Any) -> Strategy:
         raise RegistryError(f"{path}: benchmark must be a ticker id or 'cash'")
     named = parameters(path, f.get("parameters", {}))
     try:
-        rule = spec.check(expr.compile_rule(f["rule"]), named) if "rule" in f else None
+        rule = spec.check(expr.compile_rule(f["rule"]), named, tickers) if "rule" in f else None
         leverage = spec.leverage(f.get("leverage", 1.0), rule, named)
     except spec.SpecError as error:
         raise RegistryError(f"{path}: {error}") from error
@@ -280,7 +288,8 @@ def _strategy(path: Path, data: Any) -> Strategy:
                     _sources(path, "datasets", f.get("datasets", []), 0), named, rule=rule,
                     edges=reliance.parse(path, f.get("edges", [])),
                     search=search.parse(path, f.get("search", {}), named),
-                    benchmark=benchmark, leverage=leverage)  # fmt: skip
+                    benchmark=benchmark, leverage=leverage,
+                    family=families.parse(path, f.get("family")))  # fmt: skip
 
 
 def _portfolio(path: Path, data: Any) -> Portfolio:
@@ -378,26 +387,6 @@ def _read(root: Path, kind: str) -> dict[str, Any]:
     return units
 
 
-def _check(
-    kind: str, unit: str, field_name: str, ids: Iterable[str], known: Container[str]
-) -> None:
-    """Check that each id a unit names is a unit of the kind it should be.
-
-    Args:
-        kind: The unit's kind, for the error.
-        unit: The unit's id, for the error.
-        field_name: The field that names the ids, for the error.
-        ids: The ids that the unit names.
-        known: The ids that exist.
-
-    Raises:
-        RegistryError: An id names no unit.
-    """
-    for name in ids:
-        if name not in known:
-            raise RegistryError(f"{kind}/{unit}: {field_name} {name!r} is not in the registry")
-
-
 def _underlying(registry: Registry, ticker: Ticker, chain: Chain) -> None:
     """Check that an option's chain is on a ticker of the right market.
 
@@ -409,7 +398,7 @@ def _underlying(registry: Registry, ticker: Ticker, chain: Chain) -> None:
     Raises:
         RegistryError: The underlying isn't a ticker, or is in the wrong market.
     """
-    _check("tickers", ticker.id, "underlying", [chain.underlying], registry.tickers)
+    check_ids("tickers", ticker.id, "underlying", [chain.underlying], registry.tickers)
     under = registry.tickers[chain.underlying].market
     where = f"tickers/{ticker.id}: underlying {chain.underlying!r}"
     if ticker.market == FUTURES_OPTIONS and under != FUTURES:
@@ -462,16 +451,16 @@ def load(root: Path = REGISTRY) -> Registry:
     """
     reg = Registry(*(_read(root, kind) for kind in KINDS))
     for t in reg.tickers.values():
-        _check("tickers", t.id, "dataset", [s.dataset for s in t.sources], reg.datasets)
+        check_ids("tickers", t.id, "dataset", [s.dataset for s in t.sources], reg.datasets)
         if t.chain is not None:
             _underlying(reg, t, t.chain)
-        _check("tickers", t.id, "rate", astuple(t.rates) if t.rates else (), reg.tickers)
+        check_ids("tickers", t.id, "rate", astuple(t.rates) if t.rates else (), reg.tickers)
         for dataset in dict.fromkeys(s.dataset for s in t.sources):
             reg.datasets[dataset].tickers.append(t.id)
     registered = {src for t in reg.tickers.values() for src in t.sources}
     for s in reg.strategies.values():
-        _check("strategies", s.id, "ticker", s.tickers, reg.tickers)
-        _check("strategies", s.id, "dataset", [d.dataset for d in s.datasets], reg.datasets)
+        check_ids("strategies", s.id, "ticker", s.tickers, reg.tickers)
+        check_ids("strategies", s.id, "dataset", [d.dataset for d in s.datasets], reg.datasets)
         # Each series it reads is a ticker too, so the registry describes it (#851).
         if loose := [f"{d.dataset} {d.symbol}" for d in s.datasets if d not in registered]:
             raise RegistryError(f"strategies/{s.id}: {', '.join(loose)} is no ticker's source: "
@@ -479,15 +468,16 @@ def load(root: Path = REGISTRY) -> Registry:
         if stuck := [t for t in s.tickers if not reg.tickers[t].tradable]:
             raise RegistryError(f"strategies/{s.id}: {', '.join(stuck)} can't be traded")
         if s.benchmark is not None and s.benchmark != "cash":
-            _check("strategies", s.id, "benchmark", [s.benchmark], reg.tickers)
+            check_ids("strategies", s.id, "benchmark", [s.benchmark], reg.tickers)
             if not reg.tickers[s.benchmark].tradable:
                 raise RegistryError(f"strategies/{s.id}: benchmark {s.benchmark} can't be traded")
+        families.check(reg.strategies, s)
         for ticker in s.tickers:
             reg.tickers[ticker].strategies.append(s.id)
         for dataset in dict.fromkeys(d.dataset for d in s.datasets):
             reg.datasets[dataset].strategies.append(s.id)
     for p in reg.portfolios.values():
-        _check("portfolios", p.id, "strategy", [h.strategy for h in p.holdings],
+        check_ids("portfolios", p.id, "strategy", [h.strategy for h in p.holdings],
                reg.strategies)  # fmt: skip
         for h in p.holdings:
             reg.strategies[h.strategy].portfolios.append(p.id)

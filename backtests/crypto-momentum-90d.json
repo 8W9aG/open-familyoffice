@@ -1,8 +1,9 @@
 {
   "strategy": "crypto-momentum-90d",
   "fingerprint": "6a414c1d0477c6278ee14d99d74af7d1adf4bab10ae7d79708ce5924a35858ce",
+  "family": "crypto-momentum",
   "context": "252198cf3bc2351b5c3d3e3738cf98b5e80964f61abd50da08ccf8ae5abd1d41",
-  "run": "2026-12-02T01:43:32.650021+00:00",
+  "run": "2026-12-02T07:17:44.074508+00:00",
   "start": "2014-09-18T00:00:00+00:00",
   "end": "2026-12-02T00:00:00+00:00",
   "periods": 4458,
@@ -16,7 +17,7 @@
     {
       "name": "deflated Sharpe ratio",
       "passed": true,
-      "reason": "DSR 0.993 against the level 0.95, over 1 trial(s)"
+      "reason": "DSR 0.965 against the level 0.95, over 3 trial(s)"
     },
     {
       "name": "StepM",
@@ -26,7 +27,7 @@
     {
       "name": "excess after costs and tax",
       "passed": false,
-      "reason": "its mean excess over the benchmark is -0.002183 a period"
+      "reason": "its mean excess over the benchmark is -0.000655 a period"
     },
     {
       "name": "position",
@@ -61,7 +62,12 @@
     {
       "name": "competitor",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#961): its mean excess over BTC-USD is -0.002183 a period"
+      "reason": "a warning that doesn't change the verdict (#961): its mean excess over BTC-USD is -0.000655 a period"
+    },
+    {
+      "name": "benchmark tickers",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#1184): buy and hold holds BTC-USD only, from 2014-09-17: ETH-USD list later, and 1/N holds each from its listing"
     },
     {
       "name": "data quality",
@@ -417,20 +423,27 @@
     "max drawdown": -0.8064856742056932
   },
   "buy and hold": {
-    "total": 129.592486340553,
-    "a year": 0.4905963506192452,
-    "volatility": 0.6582550114542023,
-    "sharpe": 0.9382853965334076,
+    "total": 129.46105347994973,
+    "a year": 0.4904733813178672,
+    "volatility": 0.6582548876413917,
+    "sharpe": 0.9381599060585982,
     "max drawdown": -0.8339900882218971
+  },
+  "1/N": {
+    "a year": 0.47411212747158227,
+    "sharpe": 0.9102844492587737,
+    "max drawdown": -0.8825059587986425
   },
   "metrics": {
     "costs": 10.200929074685329,
     "turnover": 0.022327247739885897,
     "mean gross exposure": 0.6218034993270525,
-    "dsr": 0.9927608608326179,
+    "time in market": 0.6218034993270525,
+    "capital efficiency": 0.6257799540213085,
+    "dsr": 0.9651904189094938,
     "sharpe": 0.03700891717195131,
     "sharpe, excess": 0.03511454780069401,
-    "excess over competitor": -0.0021825415552423656
+    "excess over competitor": -0.0006545057407262543
   },
   "series": [
     ["2014-09-18T00:00:00+00:00", 6e-07, -0.0719357],
@@ -4890,6 +4903,6 @@
     ["2026-11-28T00:00:00+00:00", 0.0001161, -0.0091028],
     ["2026-11-29T00:00:00+00:00", 0.0001156, 0.010756],
     ["2026-11-30T00:00:00+00:00", 0.0001156, -0.0070685],
-    ["2026-12-02T00:00:00+00:00", 0.0002311, 0.0031809]
+    ["2026-12-02T00:00:00+00:00", 0.0002311, 0.0021713]
   ]
 }
