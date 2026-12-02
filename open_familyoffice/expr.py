@@ -439,25 +439,28 @@ def schema() -> dict[str, Any]:
         The JSON Schema mapping written to ``registry/strategy.schema.json``.
     """
     from open_familyoffice.units import HORIZONS, STATUSES
+    from open_familyoffice.wanted import ACCESS, IMPACTS
 
     text = {"type": "string", "minLength": 1}
     scalar = {"type": ["string", "number", "boolean"]}
-    source = {
-        "type": "object",
-        "required": ["dataset", "symbol"],
-        "additionalProperties": False,
-        "properties": {"dataset": text, "symbol": text},
-    }
+    source = {"type": "object", "required": ["dataset", "symbol"], "additionalProperties": False,
+              "properties": {"dataset": text, "symbol": text}}  # fmt: skip
+    wanted_props = {
+        "dataset": text, "provider": text, "adds": text, "expected": text, "cost": text,
+        "access": {"type": "string", "enum": list(ACCESS)},
+        "impact": {"type": "string", "enum": list(IMPACTS)},
+    }  # fmt: skip
+    wanted = {
+        "type": "object", "additionalProperties": False, "properties": wanted_props,
+        "required": ["dataset", "provider", "access", "adds", "expected"],
+    }  # fmt: skip
     # Top-level strategy properties mirror open_familyoffice.units._strategy.
     return {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
-        "title": "Open Family Office strategy",
-        "type": "object",
+        "title": "Open Family Office strategy", "type": "object", "additionalProperties": False,
         "required": ["name", "description", "horizon", "status", "tickers"],
-        "additionalProperties": False,
         "properties": {
-            "name": text,
-            "description": text,
+            "name": text, "description": text, "benchmark": text, "family": text,
             "horizon": {"type": "string", "enum": list(HORIZONS)},
             "status": {"type": "string", "enum": list(STATUSES)},
             "tickers": {"type": "array", "minItems": 1, "items": text},
@@ -465,13 +468,10 @@ def schema() -> dict[str, Any]:
             "parameters": {"type": "object", "additionalProperties": scalar},
             "rule": {"$ref": "#/$defs/rule"},
             "edges": {"type": "array", "items": {"type": "object"}},
-            "search": {
-                "type": "object",
-                "additionalProperties": {"type": "array", "minItems": 2, "items": scalar},
-            },
-            "benchmark": text,
+            "search": {"type": "object",
+                       "additionalProperties": {"type": "array", "minItems": 2, "items": scalar}},
             "leverage": {"type": "number", "minimum": 1, "maximum": spec.MAX_LEVERAGE},
-            "family": text,
+            "wanted": {"type": "array", "items": wanted},
         },
         "$defs": _rule_defs(),
-    }
+    }  # fmt: skip
