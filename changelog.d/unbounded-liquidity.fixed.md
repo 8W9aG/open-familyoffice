@@ -1,1 +1,0 @@
-- **`Evaluation.from_dict` now reads positive infinity for unbounded liquidity metrics** [`open_familyoffice/evaluation.py`]. `stress.liquidity` emits positive infinity for `max share of daily volume` and `days to exit` when a held ticker has zero average volume. `Evaluation.from_dict` previously rejected those stored records, which stopped the site build on deploy.
