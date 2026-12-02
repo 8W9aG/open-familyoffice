@@ -49,7 +49,33 @@ from open_familyoffice.labels import label, summary, text
 ROOT = Path(__file__).parents[1]
 # A year, in days, for the span of a backtest.
 YEAR = 365.25
-__all__ = ["BACKTESTS", "KEPT", "context_fingerprint", "fingerprint", "record", "summary", "table"]
+__all__ = [
+    "BACKTESTS",
+    "KEPT",
+    "context_fingerprint",
+    "fingerprint",
+    "missing_tickers",
+    "record",
+    "summary",
+    "table",
+]
+
+
+def missing_tickers(registry: Any, unit: Any, data: Mapping[Any, Sequence[Any]]) -> list[str]:
+    """Tickers of ``unit`` (and its benchmark) whose primary price source has no bars (#1096).
+
+    Args:
+        registry: The loaded registry.
+        unit: The strategy (``units.Strategy``).
+        data: Stored records keyed by source, from :func:`strategies.records`.
+
+    Returns:
+        The missing ticker ids, in order without duplicates.
+    """
+    from open_familyoffice.strategies import benchmark_tickers
+
+    tickers = dict.fromkeys([*unit.tickers, *benchmark_tickers(registry, unit)])
+    return [t for t in tickers if not data.get(registry.tickers[t].sources[0])]
 
 
 def table(series: Sequence[Sequence[str | float]]) -> str:
@@ -150,7 +176,11 @@ def run(
     bars = bar_horizon(unit.horizon)
     plan = {(s, bars): bars for s in sources} | {(RISK_FREE, DAILY): DAILY}
     print(pull_through(store, Store(root / SHARED), FETCHERS, plan, datetime.now(UTC)))
-    result = evaluate(registry, records(registry, store, [unit]), unit, code, datetime.now(UTC),
+    data = records(registry, store, [unit])
+    missing = missing_tickers(registry, unit, data)
+    if missing:
+        raise SystemExit(f"{strategy}: no bars pulled for {', '.join(missing)}; rerun to retry")
+    result = evaluate(registry, data, unit, code, datetime.now(UTC),
                       Settings(VENUES[venue], regime))  # fmt: skip
     store.evaluate(result)
     return unit, result

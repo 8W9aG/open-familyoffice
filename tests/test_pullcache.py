@@ -109,6 +109,17 @@ def test_clearing_the_cache_fetches_from_scratch(tmp_path):
 def test_a_series_with_nothing_cached_copies_nothing(tmp_path):
     store, shared = Store(tmp_path / "s1"), Store(tmp_path / pullcache.SHARED)
     now = DAY0 + timedelta(days=1)
-    found = pullcache.pull_through(store, shared, {"prices": lambda s, h, last: []},
-                                   {(SPY, DAILY): DAILY}, now)  # fmt: skip
-    assert found == {"prices/SPY": "ok"} and store.bars(SPY) == []
+    calls = 0
+
+    def empty(symbol, horizon, last):
+        nonlocal calls
+        calls += 1
+        return []
+
+    found = pullcache.pull_through(store, shared, {"prices": empty}, {(SPY, DAILY): DAILY}, now)
+    assert found == {"prices/SPY": "no bars"} and store.bars(SPY) == []
+    # Empty first pulls don't stamp last_pull, so a rerun immediately retries (#1096).
+    again = pullcache.pull_through(
+        store, shared, {"prices": empty}, {(SPY, DAILY): DAILY}, now + timedelta(hours=1)
+    )
+    assert again == {"prices/SPY": "no bars"} and calls == 2
