@@ -29,3 +29,33 @@ The pairs paper's two-standard-deviation trigger can't be said here, since one s
 Expected: a positive mean return after costs, with low correlation to the grains' own direction.
 
 Refuted if the mean return after costs is at or below zero, or the deflated Sharpe ratio is below the harness's level.
+
+## The result
+
+The test: `scripts/backtest.py wheat-corn-reversion`, on Yahoo's continuous ZW and ZC futures from 2000-07-18 to 2026-12-02 (6,628 periods), with idle cash at the three-month bill rate. Tax isn't applied, because the rules here don't cover shorts.
+
+**Verdict label: rejected.** The deflated Sharpe ratio is 0.679 against the level 0.95. StepM doesn't reject a zero alpha, and the mean excess over 1/N is −0.000098 a period.
+
+| Metric | Strategy, net | 1/N of the two, held long |
+| --- | --- | --- |
+| Total | +7.9% | +1.5% |
+| A year | +0.3% | +0.1% |
+| Volatility | 14.0% | 27.0% |
+| Sharpe ratio | +0.09 | +0.14 |
+| Max drawdown | −43.7% | −72.4% |
+
+Mean gross exposure was 95.6%, and turnover 4.4% a period. Costs came to 235.6% of capital over 26 years, 88% of the Sharpe ratio before costs.
+
+**The thesis did not hold.** Its refutations were a mean return after costs at or below zero, or a DSR under the level. The mean return is barely positive, below bills, and the DSR is under the level. Before costs the pair earned something, since costs take 88% of a positive Sharpe ratio, and it halved the grains' volatility and drawdown. So the ratio did revert a little, but not by enough to pay for holding a long and a short futures position at all times.
+
+**The costs are likely overstated.** ZW's and ZC's spreads are range-estimated (#1175). Each roll costs two fills on each leg, and Yahoo's continuous series add the roll jumps to the returns (#464). A grain spread traded as one exchange spread order would cost far less.
+
+## What it did without
+
+- **The pairs paper's trigger.** The rule is always in the pair, without a two-standard-deviation entry.
+- **Quoted spreads and adjusted futures.** See #1175 and #464.
+- **Tax on shorts.** The tax rules don't cover short positions.
+
+## Literature issues opened
+
+None. Its sources are reviewed already.
