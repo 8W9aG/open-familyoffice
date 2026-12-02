@@ -2,7 +2,7 @@
   "strategy": "crypto-momentum",
   "fingerprint": "1a52493913ce6e6cdec269f2c7de7ef2e37db2cec4b480156d15b2816044fea7",
   "context": "252198cf3bc2351b5c3d3e3738cf98b5e80964f61abd50da08ccf8ae5abd1d41",
-  "run": "2026-12-02T08:33:36.277549+00:00",
+  "run": "2026-12-02T08:47:28.542473+00:00",
   "start": "2014-09-18T00:00:00+00:00",
   "end": "2026-12-02T00:00:00+00:00",
   "periods": 4458,
@@ -16,7 +16,7 @@
     {
       "name": "deflated Sharpe ratio",
       "passed": false,
-      "reason": "DSR 0.905 against the level 0.95, over 3 trial(s)"
+      "reason": "DSR 0.873 against the level 0.95, over 4 trial(s)"
     },
     {
       "name": "StepM",
@@ -444,7 +444,7 @@
     "mean gross exposure": 0.5998205473306415,
     "time in market": 0.5998205473306415,
     "capital efficiency": 0.4755738589099917,
-    "dsr": 0.9054413376384147,
+    "dsr": 0.8728309856094033,
     "sharpe": 0.029212511801278495,
     "sharpe, excess": 0.027210236093177822,
     "excess over competitor": -0.0009183472502229096
