@@ -72,6 +72,7 @@ ENDINGS = {": return": "percent", ": mean return": "small percent", ": drawdown"
 # Each number of a side's summary (:func:`summary`): its label and its format.
 SUMMARY = {"total": ("Total", "{:+.1%}"), "a year": ("A year", "{:+.1%}"),
            "volatility": ("Volatility", "{:.1%}"), "sharpe": ("Sharpe ratio", "{:+.2f}"),
+           "sortino": ("Sortino ratio", "{:+.2f}"),
            "max drawdown": ("Max drawdown", "{:.1%}")}  # fmt: skip
 
 
@@ -121,17 +122,19 @@ def summary(returns: Sequence[float], years: float) -> dict[str, float]:
         years: The span of the series, in years.
 
     Returns:
-        ``total`` and ``a year`` (compounded returns), ``volatility`` and ``sharpe``
-        (annualised by the periods a year), and ``max drawdown`` (the worst fall from a
-        peak). Each is a fraction, and the Sharpe ratio is NaN for a series with no
-        variance.
+        ``total`` and ``a year`` (compounded returns), ``volatility``, ``sharpe`` and
+        ``sortino`` (annualised by the periods a year), and ``max drawdown`` (the worst fall
+        from a peak). Each is a fraction. The Sharpe ratio is NaN for a series with no
+        variance. The Sortino ratio, at a target of 0, divides by the root mean square of
+        the losses over all the periods (``metrics.sortino``). It is NaN with no loss (#1346).
 
     Raises:
         ValueError: The series is empty, or the span isn't above zero.
     """
     if not returns or years <= 0:
         raise ValueError("a backtest needs at least one return over a positive span")
-    equity, peak, drawdown = 1.0, 1.0, 0.0
+    # The first period sets the drawdown to min(its start, 0), so any start of 0 or more is 0.
+    equity, peak, drawdown = 1.0, 1.0, 0.0  # pragma: no mutate, equivalent: see above
     for r in returns:
         equity *= 1 + r
         peak = max(peak, equity)
@@ -139,10 +142,12 @@ def summary(returns: Sequence[float], years: float) -> dict[str, float]:
     per_year = len(returns) / years
     sd = statistics.pstdev(returns)
     mean = statistics.fmean(returns)
+    down = math.sqrt(sum(min(r, 0.0) ** 2 for r in returns) / len(returns))
     return {
         "total": equity - 1,
         "a year": equity ** (1 / years) - 1,
         "volatility": sd * math.sqrt(per_year),
         "sharpe": mean / sd * math.sqrt(per_year) if sd else math.nan,
+        "sortino": mean / down * math.sqrt(per_year) if down else math.nan,
         "max drawdown": drawdown,
     }

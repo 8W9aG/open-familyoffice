@@ -59,7 +59,8 @@ def test_every_strategy_has_a_backtest_of_its_current_rule(strategy):
         f"run `{run}` again and commit {path.name}"
     )
     for side in ("strategy, net", "buy and hold"):
-        assert set(kept[side]) == {"total", "a year", "volatility", "sharpe", "max drawdown"}
+        summary = {"total", "a year", "volatility", "sharpe", "max drawdown"}
+        assert summary <= set(kept[side]) <= summary | {"sortino"}  # Sortino from #1346 on
 
 
 def test_every_backtest_belongs_to_a_registered_strategy():
