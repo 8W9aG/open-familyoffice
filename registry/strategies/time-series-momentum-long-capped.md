@@ -33,3 +33,31 @@ Time-series momentum sizes each asset on its own: in Moskowitz, Ooi and Pedersen
 Expected: a maximum drawdown no deeper than the signed rule's −32.9%, and a net Sharpe ratio of at least 0.60.
 
 Refuted if the drawdown is deeper than −32.9%, or the net Sharpe ratio is below 0.60, or the deflated Sharpe ratio, over the family's trials, is below the harness's level.
+
+## The result
+
+The test: `scripts/backtest.py time-series-momentum-long-capped`, on Yahoo's prices from 1993-02-01 to 2026-12-02 (10,007 periods), with idle cash at the three-month bill rate, FX carry and UK tax.
+
+**Verdict label: candidate.** The deflated Sharpe ratio is 1.000 against the level 0.95, over the family's 7 trials (#1217). StepM rejects a zero alpha. The mean excess over the benchmark after costs and tax is −0.000168 a period, so it isn't a paper trade.
+
+| Metric | This revision, net | `time-series-momentum-long-only`, net | 1/N, from each listing | Buy and hold (SPY only, #1184) |
+| --- | --- | --- | --- | --- |
+| A year | +6.4% | +7.4% | +9.4% | +10.4% |
+| Volatility | 7.4% | 12.2% | | 18.5% |
+| Sharpe ratio | +0.88 | +0.64 | +0.69 | +0.62 |
+| Max drawdown | −22.7% | −47.8% | −46.7% | −55.4% |
+
+Mean gross exposure was 78.8%. Costs came to 14.9% of capital.
+
+**The thesis held.** It named a drawdown deeper than −32.9%, a net Sharpe ratio below 0.60, or a DSR under the level as refutations, and none applies. The cap more than halved the drawdown, from −47.8% to −22.7%, and lifted the net Sharpe ratio from 0.64 to 0.88, above 1/N's 0.69. The book gave up a point of return a year for it, since it holds bills whenever the cap binds. Its mean excess per period over the benchmark stays negative, so it trails 1/N on mean return while beating it on risk.
+
+**The family's trial count rose to 7**, and the reruns it needs moved three verdicts. `time-series-momentum` (0.955 to 0.901), `time-series-momentum-etf` (0.962 to 0.913) and `time-series-momentum-slow-weights` (0.966 to 0.920) are now rejected. Each new trial in a family raises the bar for all its members, as the DSR intends. `time-series-momentum-long-only` (0.990) and the paper trade `time-series-momentum-long-nofut` (0.999) keep their verdicts.
+
+## What it did without
+
+- **Equal risk per asset.** The cap bounds each share. It doesn't size each asset to its own risk target, as Moskowitz, Ooi and Pedersen do.
+- **Tax on shorts.** Not needed here: the rule is long only.
+
+## Literature issues opened
+
+None. Its sources are reviewed already.

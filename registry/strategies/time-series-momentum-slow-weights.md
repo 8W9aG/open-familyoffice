@@ -57,3 +57,5 @@ The test: `scripts/backtest.py time-series-momentum-slow-weights`, on Yahoo's pr
 ## Literature issues opened
 
 None. Its sources are reviewed already.
+
+**Note (2026-12-02, #1217).** `time-series-momentum-long-capped` (draw-1202093335) became the seventh trial in the `time-series-momentum` family. Rerun with the family's 7 trials, this unit's deflated Sharpe ratio fell under the level, and its verdict changed from candidate to rejected. Its returns didn't change.
