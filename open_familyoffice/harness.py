@@ -43,9 +43,9 @@ from open_familyoffice.benchmarks import (
     CASH,
     Policy,
     buy_and_hold,
-    competitor_report,
     named_runs,
     one_over_n,
+    side_reports,
 )
 from open_familyoffice.benchmarks import _period as _period
 from open_familyoffice.benchmarks import inverse_volatility as inverse_volatility
@@ -444,7 +444,7 @@ def evaluate(  # long-function: one run, then its benchmarks, its oracle and its
                 block=min(5, len(run.returns)), exposure=mean_gross(run.held),
                 cash_benchmark=strategy.benchmark == CASH)  # fmt: skip
     series = tuple((run.times[i], run.returns[i], held.returns[i]) for i in range(len(run.times)))
-    cm, cc = competitor_report(registry, records, strategy, run, held, m, at, settings)
+    cm, cc = side_reports(registry, records, strategy, run, runs, m, at, settings)  # #961, #1184
     extra = report(run, m, records, at, settings) | betas.report(run, held, m.times, records, at)
     e = _report(replace(judge(case), series=series), run, registry, tickers, settings,
                 extra | cm, strategy.leverage)  # fmt: skip

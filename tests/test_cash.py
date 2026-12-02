@@ -250,3 +250,15 @@ def test_a_ticker_that_reads_the_bill_rate_still_sees_it():
                              _half(seen))  # fmt: skip
     policy(AT, {})
     assert seen == [{Source("prices", "AAA"), RISK_FREE}]
+
+
+def test_the_bad_tick_threshold_reaches_the_quality_checks():
+    registry, strategy = _registry(["AAA"])
+    records = {Source("prices", "AAA"): _walk(300, 1)}
+
+    def flagged(sigmas):
+        e = evaluate(registry, records, strategy, _half([]), AT,
+                     Settings(FREE, bad_tick_sigmas=sigmas))  # fmt: skip
+        return [c for c in e.checks if c.name == "bad tick"]
+
+    assert flagged(0.1) and not flagged(1e9)  # each move is over 0.1σ, none over 10⁹σ

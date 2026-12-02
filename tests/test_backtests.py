@@ -41,6 +41,11 @@ def test_every_strategy_has_a_backtest_of_its_current_rule(strategy):
     assert kept["strategy"] == strategy
     assert kept["verdict"] in VERDICTS
     assert kept["periods"] > 0 and kept["checks"]
+    series = kept.get("series")
+    assert series and len(series) == kept["periods"], (
+        f"{strategy}'s backtest has no return series, so its page has no charts (#1059): "
+        f"run `{run}` again and commit {path.name}"
+    )
     for side in ("strategy, net", "buy and hold"):
         assert set(kept[side]) == {"total", "a year", "volatility", "sharpe", "max drawdown"}
 
@@ -60,6 +65,10 @@ def test_every_portfolio_has_a_current_recorded_backtest_and_writeup(portfolio):
     assert kept.record["portfolio"] == portfolio
     assert kept.record["verdict"] in VERDICTS
     assert kept.record["periods"] > 0 and kept.record["checks"]
+    series = kept.record.get("series")
+    assert series and len(series) == kept.record["periods"], (
+        f"{portfolio}'s backtest has no return series, so its page has no charts (#1059)"
+    )
     assert (units.REGISTRY / "portfolios" / f"{portfolio}.md").is_file()
 
 
@@ -105,6 +114,9 @@ def test_a_record_keeps_the_verdict_the_metrics_and_its_return_series():
     assert kept["series"] == [[t, round(r, 7), round(b, 7)] for t, r, b in rows]
     with_ctx = backtest.record(unit, result, when, REGISTRY)
     assert with_ctx["context"] == backtest.context_fingerprint(REGISTRY, unit)
+    assert "1/N" not in kept  # no 1/N run: no key (#1184)
+    result["metrics"]["1/N: a year"] = {"value": 0.05, "se": None}
+    assert backtest.record(unit, result, when)["1/N"] == {"a year": 0.05}
 
 
 def test_context_fingerprint_tracks_protocol_spreads_and_contracts(monkeypatch, tmp_path):
