@@ -46,6 +46,25 @@ def test_the_registered_funds_have_their_quoted_spreads():
     assert reg.tickers["QQQ"].spread is None  # no published figure was readable
 
 
+def test_the_funds_and_pairs_of_1175_have_their_quoted_spreads_from_2024():
+    reg = units.load()
+    quotes = {t: reg.tickers[t].spread for t in ("GLD", "SLV", "HYG", "SPYD", "EURUSD", "USDJPY")}
+    assert {t: q.bps for t, q in quotes.items()} == {
+        "GLD": 1.0, "SLV": 2.0, "HYG": 1.0, "SPYD": 2.0, "EURUSD": 1.0, "USDJPY": 1.0}  # fmt: skip
+    assert {q.since for q in quotes.values()} == {date(2024, 1, 1)}
+    for ticker in ("USO", "SMH", "VNQ", "DBA", "DBB", "DBE"):
+        assert reg.tickers[ticker].spread is None  # no published figure was readable
+
+
+def test_every_held_tradable_currency_pair_has_a_quoted_spread():
+    # The range estimate on a pair is its bars' volatility, not its spread (#1175).
+    reg = units.load()
+    held = {t for s in reg.strategies.values() for t in s.tickers}
+    pairs = [t for t in held if reg.tickers[t].market == "fx" and reg.tickers[t].tradable]
+    assert pairs
+    assert [t for t in pairs if reg.tickers[t].spread is None] == []
+
+
 def test_the_harness_charges_the_quoted_spread():
     from open_familyoffice.harness import market
     from tests.test_harness import AT, _walk
