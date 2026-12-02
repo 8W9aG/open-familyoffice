@@ -301,3 +301,55 @@ def test_harness_and_tick_act_on_scheduled_fomc_statement_without_lookahead(tmp_
         == "acted"
     )
     assert store.ledger("strategies", s_wide.id)[-1]["targets"] == {}
+
+
+AHEAD_RULE = {
+    "score": {"price": {}},
+    "when": {"before": {"dataset": "macro-calendar", "symbol": "fomc.statement",
+                        "hours": "lead", "field": "statement"}},
+    "sizing": {"weights": "equal", "side": "long"},
+}  # fmt: skip
+
+
+def _ahead(tmp_path):
+    """A registry, a store and the two series: a meeting known on 1 Jan, and SPY's bars."""
+    reg, s = _registry(AHEAD_RULE, {"lead": 24})
+    meeting = fomc.Meeting(date(2024, 1, 30), date(2024, 1, 31), True, False, None, time(14, 0))
+    store = Store(tmp_path)
+    ev_src, px_src = Source("macro-calendar", "fomc.statement"), Source("prices", "SPY")
+    store.record(ev_src, fomc.bars([meeting], "statement"), datetime(2026, 1, 1, tzinfo=UTC))
+    days = [datetime(2024, 1, d, 21, tzinfo=UTC) for d in (29, 30)]
+    store.record(px_src, [Bar(d.isoformat(), {"Close": 500.0}) for d in days],
+                 datetime(2024, 1, 1, tzinfo=UTC))  # fmt: skip
+    return reg, s, store, ev_src, px_src
+
+
+def test_the_tick_gives_a_strategy_each_scheduled_event_s_first_visibility(tmp_path):
+    from dataclasses import replace
+
+    from open_familyoffice import vintages
+
+    reg, s, store, ev_src, _px = _ahead(tmp_path)
+    s = replace(s, rule=None)
+    seen = {}
+
+    def targets(data, _now):
+        seen["first"] = data.releases(ev_src)
+        return {}
+
+    now = datetime(2024, 1, 30, 21, tzinfo=UTC)
+    assert tick.act_strategy(reg, store, s, now, lambda _id: targets) == "acted"
+    lines = store.records(ev_src)
+    assert seen["first"] == vintages.released(lines, timedelta(0), True)
+    assert seen["first"] != vintages.released(lines, timedelta(0), False)  # known ahead
+
+
+def test_a_portfolio_s_holdings_see_scheduled_events_ahead(tmp_path):
+    from open_familyoffice.portfolios import combined
+    from open_familyoffice.units import Holding, Portfolio
+
+    reg, s, store, ev_src, px_src = _ahead(tmp_path)
+    p = Portfolio("p", "P", "D", "prelive", (Holding(s.id, 1.0),), ["SPY"])
+    records = {src: store.records(src) for src in (ev_src, px_src)}
+    policy = combined(reg, p, records, {s.id: targets_for(s)})
+    assert policy(datetime(2024, 1, 30, 21, tzinfo=UTC), {}) == {"SPY": 1.0}
