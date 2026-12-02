@@ -29,7 +29,11 @@
 #   --cli NAME                The agent CLI: claude (default) or agy, the Antigravity CLI.
 #                             A run of agy is a run by another driver: each PR stays a draft
 #                             for a person to review, as with --provider.
-#   --model NAME              The model, passed as --model (default: the CLI's own).
+#   --model NAME              The model, passed as --model (default: the CLI's own). For
+#                             agy with no --model, scripts/agy_model.py chooses before each
+#                             run the first model whose quota group has quota left:
+#                             AGY_MODELS (names separated by spaces), else its PREFERRED,
+#                             then agy's own list. With no quota left, the loop stops.
 #   --permission-mode MODE    Pass --permission-mode MODE to claude (default: auto). For agy,
 #                             "auto" passes --mode auto, "bypass" passes
 #                             --dangerously-skip-permissions, "default" passes nothing, and
@@ -257,29 +261,37 @@ if [ "$cli" = agy ]; then
   # agy is the Antigravity CLI. Its installer puts it in ~/.gemini/bin, which may not be on
   # PATH. AGY names another binary.
   agy=${AGY:-$(command -v agy || printf '%s' "$HOME/.gemini/bin/agy")}
-  driver="agy/${model:-default}"
   case "$permission_mode" in
     auto) permission=(--mode auto) ;;
     bypass|bypassPermissions) permission=(--dangerously-skip-permissions) ;;
     default) permission=() ;;
     *) permission=(--mode "$permission_mode") ;;
   esac
-  # OFO_DRIVER (open_familyoffice.draw.DRIVER) names the driver for the draw ledger and the
-  # skills. driver_bin's gh keeps each PR a draft for a person to review.
-  cmd=(
-    env "OFO_DRIVER=${driver}" "PATH=${scripts}/driver_bin:${PATH}"
-    "$agy" -p "$prompt"
-    --output-format stream-json
-  )
-  # An empty array is "unbound" to bash 3.2 under set -u, so add it only when it has items.
-  if [ "${#permission[@]}" -gt 0 ]; then
-    cmd+=("${permission[@]}")
-  fi
+  # The command for one run with the model $1. An empty $1 lets agy choose.
+  agy_cmd() {
+    driver="agy/${1:-default}"
+    # OFO_DRIVER (open_familyoffice.draw.DRIVER) names the driver for the draw ledger and
+    # the skills. driver_bin's gh keeps each PR a draft for a person to review.
+    cmd=(
+      env "OFO_DRIVER=${driver}" "PATH=${scripts}/driver_bin:${PATH}"
+      "$agy" -p "$prompt"
+      --output-format stream-json
+    )
+    # An empty array is "unbound" to bash 3.2 under set -u, so add it only when it has items.
+    if [ "${#permission[@]}" -gt 0 ]; then
+      cmd+=("${permission[@]}")
+    fi
+    if [ -n "$1" ]; then
+      cmd+=(--model "$1")
+    fi
+    if [ "${#extra_args[@]}" -gt 0 ]; then
+      cmd+=("${extra_args[@]}")
+    fi
+  }
   if [ -n "$model" ]; then
-    cmd+=(--model "$model")
-  fi
-  if [ "${#extra_args[@]}" -gt 0 ]; then
-    cmd+=("${extra_args[@]}")
+    agy_cmd "$model"
+  else
+    agy_cmd "<chosen by quota before each run>"  # the dry run's view; each run chooses
   fi
 else
   cmd=(
@@ -331,8 +343,7 @@ echo "folder: $place | log: $log_file | stop file: $stop_file" >&2
 
 mkdir -p "$(dirname "$log_file")" "$(dirname "$stop_file")"
 events_file="${log_file%.jsonl}.events.jsonl"
-filter=(python3 "$scripts/token_usage.py" --stream "$log_file" --events "$events_file"
-  --driver "$driver")
+filter=(python3 "$scripts/token_usage.py" --stream "$log_file" --events "$events_file")
 if [ "$quiet" = true ]; then
   filter+=(--quiet)
 fi
@@ -369,8 +380,17 @@ while :; do
   if [ "$here" != true ]; then
     fresh_worktree
   fi
+  # agy with no --model: the model with quota left, chosen again for each run.
+  if [ "$cli" = agy ] && [ -z "$model" ]; then
+    if ! chosen=$(python3 "$scripts/agy_model.py" choose --agy "$agy"); then
+      echo "stopped before run ${run}: no agy model to use (see above)" >&2
+      exit 3
+    fi
+    echo "run ${run}: agy model ${chosen}, chosen by quota" >&2
+    agy_cmd "$chosen"
+  fi
   # The run reads no input: a job in the background that reads the terminal stops.
-  ( "${cmd[@]}" < /dev/null | "${filter[@]}" --run "$run" ) &
+  ( "${cmd[@]}" < /dev/null | "${filter[@]}" --driver "$driver" --run "$run" ) &
   job=$!
   # A trapped signal interrupts "wait" and sets "woke". Then wait again: bash keeps the
   # run's status, so a second wait also gives it when the run ended at the same time.
