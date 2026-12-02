@@ -43,9 +43,9 @@ from open_familyoffice.benchmarks import (
     CASH,
     Policy,
     buy_and_hold,
-    competitor_report,
     named_runs,
     one_over_n,
+    side_reports,
 )
 from open_familyoffice.benchmarks import _period as _period
 from open_familyoffice.benchmarks import inverse_volatility as inverse_volatility
@@ -57,7 +57,6 @@ from open_familyoffice.fetchers import BACKFILL
 from open_familyoffice.harness_checks import _excess as _excess
 from open_familyoffice.harness_checks import with_checks as _report
 from open_familyoffice.matching import Trade, reinvested
-from open_familyoffice.one_over_n import report as one_over_n_report
 from open_familyoffice.oracle import Oracle
 from open_familyoffice.pointintime import Feature
 from open_familyoffice.quotes import Spread, quoted
@@ -445,12 +444,11 @@ def evaluate(  # long-function: one run, then its benchmarks, its oracle and its
                 block=min(5, len(run.returns)), exposure=mean_gross(run.held),
                 cash_benchmark=strategy.benchmark == CASH)  # fmt: skip
     series = tuple((run.times[i], run.returns[i], held.returns[i]) for i in range(len(run.times)))
-    cm, cc = competitor_report(registry, records, strategy, run, held, m, at, settings)
-    nm, nc = one_over_n_report(runs, tickers, m)  # the 1/N run beside buy and hold (#1184)
+    cm, cc = side_reports(registry, records, strategy, run, runs, m, at, settings)  # #961, #1184
     extra = report(run, m, records, at, settings) | betas.report(run, held, m.times, records, at)
     e = _report(replace(judge(case), series=series), run, registry, tickers, settings,
-                extra | cm | nm, strategy.leverage)  # fmt: skip
-    extra_c = (cc + nc + quality.checks(registry, records, firsts, at, strategy.horizon,
+                extra | cm, strategy.leverage)  # fmt: skip
+    extra_c = (cc + quality.checks(registry, records, firsts, at, strategy.horizon,
                settings.bad_tick_sigmas) + pointintime.checks(settings.features, m)
                + fxcarry.check(m, run))  # fmt: skip
     return replace(e, checks=e.checks + extra_c + edges.check(strategy.edges, settings.graphs, at))
