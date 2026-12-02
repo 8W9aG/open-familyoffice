@@ -33,7 +33,7 @@ Refuted if the mean return after costs is at or below zero, or the deflated Shar
 
 ## The result
 
-The test: `scripts/backtest.py commodity-value`, on Yahoo's continuous front months from 2000-07-18 to 2026-12-01 (6,645 periods), with idle cash at the three-month bill rate. The score needs 5.5 years of prices, so the book trades from about 2006. Tax isn't applied, because the rules here don't cover shorts.
+The test: `scripts/backtest.py commodity-value`, on Yahoo's continuous front months from 2000-07-18 to 2026-12-01 (6,645 periods), with idle cash at the three-month bill rate. The score needs 5.5 years of prices, so the book first trades on 2006-04-04. Tax isn't applied, because the rules here don't cover shorts.
 
 **Verdict label: rejected**, by the narrowest margin. The deflated Sharpe ratio is 0.948 against the level 0.95, over 1 trial. StepM rejects a zero alpha at a family-wise error of 10%, and the mean excess over 1/N is +0.000032 a period. So two of the checks pass that a candidate's verdict doesn't rest on.
 
@@ -49,7 +49,7 @@ Mean gross exposure was 79.0%, low because of the years before the score has a v
 
 **The thesis held on return and failed on its own test.** It expected a positive return after costs, and a Sharpe ratio near the paper's 0.31 or below it. The net Sharpe ratio is 0.31, the paper's gross figure, and the return beat 1/N by 3.6% a year with half the drawdown. But it named a DSR under the level as a refutation, and 0.948 is under 0.95. On these data the rule is about as good as the paper says, and not quite good enough to clear the bar for one trial.
 
-**The roll jumps sit in both columns.** 1/N held long earned nothing over 26 years, while the spot prices of these commodities rose. That is the contango in Yahoo's unadjusted series (#464), as in `commodity-momentum`. The long-short book offsets part of it, which may explain part of its lead over 1/N. Most of the costs are likely roll costs too.
+**The roll jumps sit in both columns.** 1/N held long earned nothing over 26 years, though gold, silver and copper, at least, rose several times over. Much of the gap is likely the contango in Yahoo's unadjusted series (#464), as in `commodity-momentum`. It wasn't measured here. The long-short book offsets part of it, which may explain part of its lead over 1/N. Most of the costs are likely roll costs too.
 
 ## What it did without
 
