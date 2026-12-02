@@ -1,0 +1,17 @@
+{
+  "id": "draw-1202092112",
+  "drawn_at": "2026-12-02T09:21:12.711754+00:00",
+  "seed": 711754,
+  "kind": "strategies",
+  "mode": "revise",
+  "market": "futures",
+  "horizon": "weekly",
+  "unit": "futures-risk-parity-vol-target",
+  "notes": [],
+  "redraws": [
+    "market sports betting: no registered dataset prices it",
+    "market futures options: no registered dataset prices it"
+  ],
+  "suggestions": {},
+  "branch": "experiment/draw-1202092112"
+}
