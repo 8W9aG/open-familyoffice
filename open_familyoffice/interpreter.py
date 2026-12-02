@@ -11,7 +11,8 @@ condition has no value yet, from too few bars or a division by 0, is not held (:
 A bar is one of the node's clock (:func:`clock_of`, #1074). In a node that reads ``price``,
 ``back`` counts the ticker's bars with a close. A ``series`` there has, at each bar, its last
 value visible then. A node that reads only series counts each series' own values. Read
-at an earlier bar, it sees only the values visible at that bar's time.
+at an earlier bar, it sees only the values visible at that bar's time. ``month_start`` and
+``month_end`` read only each bar's date and the calendar (:func:`bartime.month_days`, #1203).
 """
 
 from __future__ import annotations

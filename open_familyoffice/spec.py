@@ -15,7 +15,12 @@ A rule has three parts:
 A node is a mapping with one key, its operator. An input reads a series. ``price`` is the
 ticker's close, and ``series`` is one of the strategy's datasets. ``clock`` is the time each of
 the ticker's bars starts, in hours of a named zone (14:30 is 14.5). With ``clock``, a rule can
-act on one bar of the day (#821). ``price`` with ``days: weekdays`` reads only the bars of
+act on one bar of the day (#821). ``month_end`` counts the days left in the month of each of
+the ticker's bars, with the bar's own day. It is 1 on the month's last day. ``month_start``
+counts the days of the month up to the bar's day, with the bar's own day. It is 1 on the
+month's first day. With ``days: weekdays`` they count Monday to Friday, and
+with ``days: all`` every day. They read only the calendar, never which bars come later
+(#1203). ``price`` with ``days: weekdays`` reads only the bars of
 Monday to Friday, in UTC. Then a window of bars spans the same time for a coin that trades
 every day as for a stock (#823). ``forecast`` fits a regression on past samples only, and
 forecasts with today's inputs (#824). ``filed`` is a field of the ticker's own filings in
@@ -56,10 +61,12 @@ Parameters = Mapping[str, str | int | float | bool]
 WINDOWED = ("return", "mean", "median", "min", "sum", "zscore", "volatility")
 PAIRS = ("ratio", "difference", "gt", "lt", "ge", "le", "crosses_above", "crosses_below")
 EVENT_WINDOWS = ("before", "after")
+MONTH_DAYS = ("month_start", "month_end")  # a bar's place in its calendar month (#1203)
 GRAMMAR: dict[str, dict[str, str]] = {
     "price": {"days?": "text"},
     "series": {"dataset": "text", "symbol": "text", "field?": "text"},
     "clock": {"zone": "text"},
+    **{op: {"days": "text"} for op in MONTH_DAYS},
     "filed": {"field": "text"},
     "insider": {"field": "text"},
     "earnings": {"field": "text"},
@@ -84,7 +91,8 @@ RULE = {"score": "node", "when?": "node", "sizing": "sizing"}
 SIZING = {"weights": "text", "side": "text", "window?": "param", "top?": "param",
           "cap?": "param", "gross?": "param", "target_volatility?": "param",
           "target_variance?": "param"}  # fmt: skip
-DAYS = ("all", "weekdays")  # the bars that price reads: every bar, or Monday to Friday
+# The bars that price reads, and the days that the month inputs count: all, or Monday to Friday.
+DAYS = ("all", "weekdays")
 EVENTS = ("distribution",)  # the spin-off events that ``since`` measures days from (#829)
 WEIGHTS = ("equal", "score", "inverse_volatility")
 SIDES = ("long", "long_short", "sign")
@@ -149,8 +157,9 @@ def _check_choice(op: str, args: Mapping[str, Any], where: str) -> None:
     Raises:
         SpecError: A text field is not one of the allowed choices.
     """
-    if op == "price" and args.get("days", "all") not in DAYS:
-        raise SpecError(f"{where}.price.days: one of {', '.join(DAYS)}")
+    # price and the month inputs share one list of day rules, so weekdays means one thing.
+    if (op == "price" or op in MONTH_DAYS) and args.get("days", "all") not in DAYS:
+        raise SpecError(f"{where}.{op}.days: one of {', '.join(DAYS)}")
     if op == "filed" and args["field"] not in NAMES:
         raise SpecError(f"{where}.filed.field: one of {', '.join(NAMES)}")
     if op == "insider":
