@@ -1,7 +1,7 @@
 title: Antifragile
 credit: Taleb, 2012
 section: 'Evaluation: Sharpe inference and overfitting'
-status: planned
+status: used
 why: Fragility is harm that accelerates with the shock. Taleb and Douady's test reruns a stress a step
   smaller and larger, which the stress report could do on scaled prices (#448). The barbell and Lindy
   have no evidence in markets.

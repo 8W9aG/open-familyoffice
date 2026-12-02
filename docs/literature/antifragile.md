@@ -2,7 +2,7 @@
 
 **Citation.** Nassim Nicholas Taleb. *Antifragile: Things That Gain from Disorder*. Random House, New York, 2012. ISBN 978-1-4000-6782-4, e-book ISBN 978-0-679-64527-6. An essay of 25 chapters in seven books, with a glossary, two appendices and notes. Its fragility test comes from Nassim N. Taleb (NYU-Poly) and Raphaël Douady (CNRS, Risk Data), "Mathematical Definition, Mapping, and Detection of (Anti)Fragility", [arXiv:1208.1189](https://arxiv.org/abs/1208.1189), first version, August 2012, 19 pages. The issue gives it as *Quantitative Finance* 13(11), 2013. Neither the arXiv page nor the preprint shows that reference, so this page cites the preprint, and the journal reference is unverified.
 
-**Status.** **Planned.** The book's one idea that the harness could run is its fragility test. A stress, repeated a step smaller and a step larger, shows whether the harm accelerates. #448 would add that probe to the stress report. The barbell, optionality and the Lindy effect stay as background: the book gives no evidence for them in markets.
+**Status.** **Used.** `open_familyoffice/fragility.py` (#448) runs Taleb and Douady's fragility probe on reached crises at two step sizes (0.25 and 0.5). The barbell, optionality and the Lindy effect stay as background: the book gives no evidence for them in markets.
 
 **Read.** Read on 2026-11-28 from a PDF of the book that the maintainer supplied, with a text layer. Two subagents read:
 
