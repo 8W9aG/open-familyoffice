@@ -48,7 +48,7 @@ from __future__ import annotations
 import hashlib
 import json
 import math
-from collections.abc import Mapping
+from collections.abc import Mapping, Sequence
 from typing import Any
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
@@ -64,6 +64,7 @@ EVENT_WINDOWS = ("before", "after")
 MONTH_DAYS = ("month_start", "month_end")  # a bar's place in its calendar month (#1203)
 GRAMMAR: dict[str, dict[str, str]] = {
     "price": {"days?": "text"},
+    "ticker": {"id": "text"},  # another of the strategy's tickers' close (#1188)
     "series": {"dataset": "text", "symbol": "text", "field?": "text"},
     "clock": {"zone": "text"},
     **{op: {"days": "text"} for op in MONTH_DAYS},
@@ -236,20 +237,28 @@ def node(value: Any, parameters: Parameters, where: str) -> None:
     _check_op(op, mapping, parameters, where)
 
 
-def check(rule: Any, parameters: Parameters) -> dict[str, Any]:
+def check(rule: Any, parameters: Parameters,
+          tickers: Sequence[str] | None = None) -> dict[str, Any]:  # fmt: skip
     """Check a rule against the grammar.
 
     Args:
         rule: The parsed YAML of the rule.
         parameters: The strategy's parameters.
+        tickers: The strategy's tickers, which a ``ticker`` node may name, or None to leave
+            the names unchecked.
 
     Returns:
         The rule.
 
     Raises:
-        SpecError: The rule breaks the grammar, or its sizing names an unknown choice.
+        SpecError: The rule breaks the grammar, its sizing names an unknown choice, or a
+            ``ticker`` node names a ticker the strategy doesn't hold.
     """
     _fields(rule, RULE, parameters, "rule")
+    # A ticker that a rule reads must be one the harness pulls: one of the strategy's own.
+    foreign = sorted(set(named_tickers(rule)) - set(tickers)) if tickers is not None else []
+    if foreign:
+        raise SpecError(f"rule: ticker({foreign[0]}) isn't one of the strategy's tickers")
     sizing = rule["sizing"]
     if sizing["weights"] not in WEIGHTS:
         raise SpecError(f"rule.sizing.weights: one of {', '.join(WEIGHTS)}")
@@ -259,7 +268,9 @@ def check(rule: Any, parameters: Parameters) -> dict[str, Any]:
         raise SpecError(f"rule.sizing.gross: {sizing['gross']} must be in (0, {MAX_LEVERAGE:g}]")
     if "cap" in sizing and not 0 < float(parameters[sizing["cap"]]) <= 1:
         raise SpecError(f"rule.sizing.cap: {sizing['cap']} must be in (0, 1]")
-    top = float(parameters[sizing["top"]]) if "top" in sizing else 1.0
+    top = 1.0  # pragma: no mutate, equivalent: with no top, any whole default of at least 1 passes
+    if "top" in sizing:
+        top = float(parameters[sizing["top"]])
     if not (top.is_integer() and top >= 1):
         raise SpecError(f"rule.sizing.top: {sizing['top']} must be a whole number, at least 1")
     targets = [name for name in ("target_volatility", "target_variance") if name in sizing]
@@ -366,6 +377,24 @@ def indexes(rule: Any) -> set[str]:
         The indexes.
     """
     return _found(rule, "member", "index")
+
+
+def named_tickers(value: Any) -> list[str]:
+    """The ids that a rule's ``ticker`` nodes name, in the order they come (#1188).
+
+    Args:
+        value: A rule, a node, or any part of one.
+
+    Returns:
+        The ids, with repeats.
+    """
+    if isinstance(value, Mapping):
+        if set(value) == {"ticker"} and isinstance(value["ticker"], Mapping):
+            return [str(value["ticker"]["id"])]
+        return [t for v in value.values() for t in named_tickers(v)]
+    if isinstance(value, list):
+        return [t for v in value for t in named_tickers(v)]
+    return []
 
 
 def family(rule: Mapping[str, Any]) -> str:

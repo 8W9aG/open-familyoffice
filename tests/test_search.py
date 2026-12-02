@@ -154,3 +154,5 @@ def test_a_strategy_file_with_a_search_loads_it():
     assert units._strategy(HERE, data).search == {"lookback": (10, 20)}
     with pytest.raises(RegistryError, match="^registry/strategies/s.yaml: edges"):
         units._strategy(HERE, data | {"edges": "macro"})
+    with pytest.raises(RegistryError, match="^registry/strategies/s.yaml: search is not"):
+        units._strategy(HERE, data | {"search": "lookback"})  # the error names the file
