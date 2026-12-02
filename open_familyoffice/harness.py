@@ -51,7 +51,7 @@ from open_familyoffice.benchmarks import (
 )
 from open_familyoffice.benchmarks import _period as _period
 from open_familyoffice.benchmarks import inverse_volatility as inverse_volatility
-from open_familyoffice.costs import CostModel
+from open_familyoffice.costs import FX_VENUE, VENUES, CostModel
 from open_familyoffice.dividend_tax import Dividend, net_dividends
 from open_familyoffice.evaluation import Evaluation
 from open_familyoffice.feed import Feed, Lazy, incremental, incremental_scheduled
@@ -170,18 +170,19 @@ def simulate(m: Market, policy: Policy, model: CostModel, capital: float,  # lon
 
     The share 1 − Σw earns the period's bill rate (``m.cash``). Over 100% invested, the
     share is negative, and the borrowing pays it. A currency pair (``m.carry``) is a forward:
-    its weight is not in Σw, and it earns w times its carry (#1081). With a ``horizon``, the
-    policy acts at the first time of each of its periods only, as the tick does
-    (``schedule.due``, #835). With ``maker`` true, each rebalance rests at the bar's close and
-    fills only when the next bar trades strictly through that limit (#439). The rest of a fill
-    that the volume cap cut trades at the next bar, until the policy acts again. A period that
-    leaves no capital ruins the run: its return is −100%, and the run holds nothing after it
-    (#1069).
+    its weight is not in Σw, and it earns w times its carry (#1081). Each fill of a pair pays
+    the fee of the venue ``costs.FX_VENUE``, and each other fill pays ``model``'s fee (#1189).
+    With a ``horizon``, the policy acts at the first time of each of its periods only, as the
+    tick does (``schedule.due``, #835). With ``maker`` true, each rebalance rests at the bar's
+    close and fills only when the next bar trades strictly through that limit (#439). The rest
+    of a fill that the volume cap cut trades at the next bar, until the policy acts again. A
+    period that leaves no capital ruins the run: its return is −100%, and the run holds
+    nothing after it (#1069).
 
     Args:
         m: The market.
         policy: The target weights at a time, given the weights drifted to it.
-        model: The venue's cost model.
+        model: The venue's cost model. A currency pair's fills don't use it.
         capital: The starting capital, in currency.
         horizon: The strategy's or portfolio's horizon, or None to act at every time.
         maker: Whether orders rest as maker limits filled only on a trade-through (#439).
@@ -234,7 +235,8 @@ def simulate(m: Market, policy: Policy, model: CostModel, capital: float,  # lon
                     moved = math.copysign(quantity * price / capital, change)
                     target[ticker] = fills.partial(weights.get(ticker, 0.0), moved, aim)
             units[ticker] = owned + math.copysign(quantity, change)
-            fill = futures.fill(model, price, quantity, spread, m.multipliers.get(ticker, 1.0),
+            pays = VENUES[FX_VENUE] if ticker in m.carry else model  # a pair pays FX fees (#1189)
+            fill = futures.fill(pays, price, quantity, spread, m.multipliers.get(ticker, 1.0),
                                 maker=maker)  # fmt: skip
             cost += fill
             trades.append(Trade(ticker, start.date(), math.copysign(quantity, change),

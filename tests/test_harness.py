@@ -17,7 +17,7 @@ from click.testing import CliRunner
 
 from open_familyoffice import cli, dividend_tax, harness, tax, verdict
 from open_familyoffice.actions import known_at
-from open_familyoffice.costs import CHECKED, VENUES, CostModel
+from open_familyoffice.costs import CHECKED, FX_VENUE, IBKR_FX_MINIMUM, VENUES, CostModel
 from open_familyoffice.dividend_tax import Dividend
 from open_familyoffice.harness import (
     CAPITAL,
@@ -871,6 +871,46 @@ def test_an_evaluation_acts_at_the_strategy_s_horizon():
     daily = evaluate(reg, records, replace(s, horizon="daily"), swing, AT, Settings(FREE))
     monthly = evaluate(reg, records, replace(s, horizon="monthly"), swing, AT, Settings(FREE))
     assert monthly.metrics["turnover"].value < daily.metrics["turnover"].value / 5
+
+
+# Each currency pair pays the FX venue's fee, whatever the run's venue (#1189)
+
+
+def _fx_market():
+    times = [datetime(2024, 1, 1, tzinfo=UTC) + timedelta(days=d) for d in range(3)]
+    prices = {"EURUSD": 1.08, "USDJPY": 150.0, "SPY": 50.0}
+    closes = {t: {when: p for when in times} for t, p in prices.items()}
+    pairs = {"EURUSD": {}, "USDJPY": {}}  # a pair is a ticker with an entry in carry
+    return Market(times, closes, {t: {} for t in prices}, {t: {} for t in prices}, carry=pairs)
+
+
+def _fees(run):
+    return {t.asset: t.costs for t in run.trades}
+
+
+def test_a_pair_pays_the_fx_fee_and_a_stock_the_run_s_venue_in_one_book():
+    m = _fx_market()
+    stocks, fx = VENUES["ibkr-us-stocks"], VENUES[FX_VENUE]
+    book = {"EURUSD": 0.5, "USDJPY": 0.5, "SPY": 0.4}
+    capital = 100_000_000.0  # large enough that each pair's fee is above the minimum
+    fees = _fees(simulate(m, lambda _n, _d: book, stocks, capital, "monthly"))
+    # The same 50 million of each pair pays 0.2 bp of its value: EURUSD and USDJPY alike.
+    assert fees["EURUSD"] == pytest.approx(fx.fee(1.0, 0.5 * capital, False))
+    assert fees["EURUSD"] == pytest.approx(fees["USDJPY"]) == pytest.approx(1000.0)
+    # The stock pays IBKR's stock fee, as before: USD 0.005 a share on 800,000 shares.
+    assert fees["SPY"] == pytest.approx(stocks.fee(50.0, 0.4 * capital / 50.0, False))
+    assert fees["SPY"] == pytest.approx(4000.0)
+
+
+def test_a_small_pair_fill_pays_the_fx_minimum_an_order():
+    fees = _fees(simulate(_fx_market(), lambda _n, _d: {"EURUSD": 0.01}, FREE, CAPITAL))
+    assert fees == {"EURUSD": IBKR_FX_MINIMUM}  # 0.2 bp of 1,000 is 0.02, below the minimum
+
+
+def test_a_stock_fill_is_unchanged_with_no_pair_in_the_market():
+    m = replace(_fx_market(), carry={})  # no pair: every fill pays the run's venue
+    fees = _fees(simulate(m, lambda _n, _d: {"EURUSD": 0.5, "SPY": 0.4}, FLAT, CAPITAL))
+    assert fees == {"EURUSD": 10.0, "SPY": 10.0}
 
 
 # Tickers that list late or stop (#854)

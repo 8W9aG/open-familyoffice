@@ -9,6 +9,7 @@ import pytest
 from open_familyoffice import fxcarry, tick, units
 from open_familyoffice.autoeval import missing
 from open_familyoffice.cash import RISK_FREE
+from open_familyoffice.costs import FX_VENUE, VENUES
 from open_familyoffice.harness import Market, Settings, evaluate, simulate, strategy_policy
 from open_familyoffice.pairs import FX, Rates
 from open_familyoffice.store import KNOWN, Store
@@ -25,6 +26,15 @@ SPOT = Source("prices", "PAIR")
 
 
 PAIR_RATES = Rates("RB", "RQ")
+
+
+@pytest.fixture(autouse=True)
+def _free_fx_fills(monkeypatch):
+    """A pair's fills cost nothing here, so each test sees the carry only.
+
+    The harness charges a pair's fills with ``VENUES[FX_VENUE]``, not the run's venue (#1189).
+    """
+    monkeypatch.setitem(VENUES, FX_VENUE, replace(FREE, venue=FX_VENUE))
 
 
 def _registry(rates=PAIR_RATES, market="fx"):
