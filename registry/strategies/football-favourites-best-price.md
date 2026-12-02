@@ -51,3 +51,5 @@ Rejected, as the paper's result for England predicts. Run on 2000-08-12 to 2026-
 - The drawdown of -76.3% comes from staking 1% of the bankroll on each of 8,214 bets at a negative return.
 
 Refuted. In England, strong favourites at the best individual bookmaker's price lose 1.8% per unit staked, so the market is close to efficient for them, as Angelini and De Angelis found. A test in Italy, Spain or Greece, where they found the bias large enough to profit from, needs those divisions registered as tickers.
+
+**2026-12-02:** `football-favourites-southern-europe` is a second trial in this family. With two trials counted, this unit's deflated Sharpe ratio is 0.06. Its verdict doesn't change.
