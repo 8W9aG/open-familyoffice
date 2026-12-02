@@ -80,3 +80,19 @@ Capping positions at 20% cut cumulative trading costs more than fivefold (553.1%
 ## Literature issues opened
 
 None — both cited sources (`spinoff-returns.md` and `stock-market-genius.md`) are already reviewed in `docs/literature/`.
+
+## Addenda
+
+### 2026-12-02: with the delisted spincos (#970)
+
+The numbers above come from the 70 survivors that Yahoo keeps. #970 added the 21 delisted or acquired spincos that Alpha Vantage keeps, so the universe now holds 91. #1393 first made a rule leave out a ticker whose prices ended. The rerun on 6,402 periods from 2001-06-18:
+
+| Metric | 70 survivors | 91 spincos |
+| --- | --- | --- |
+| A year, net | +12.3% | +8.9% |
+| Sharpe ratio, net | 0.60 | 0.47 |
+| StepM, alpha against zero at 10% | rejects | does not reject |
+| Excess after costs and tax, a period | −0.000407 | −0.000123 |
+| Excess over SPY, a period | +0.000118 | +0.000039 |
+
+The label stays *candidate*, but StepM no longer finds alpha. `spin-offs` falls the same way, from +19.5% to +11.0% a year and from a Sharpe ratio of 0.71 to 0.50. So survivorship explained much of the spin-off premium measured here.
