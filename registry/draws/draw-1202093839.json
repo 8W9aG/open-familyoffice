@@ -1,0 +1,32 @@
+{
+  "id": "draw-1202093839",
+  "drawn_at": "2026-12-02T09:38:39.703527+00:00",
+  "seed": 703527,
+  "kind": "strategies",
+  "mode": "explore",
+  "market": "futures",
+  "horizon": "weekly",
+  "unit": null,
+  "notes": [],
+  "redraws": [],
+  "suggestions": {
+    "tickers": [
+      "ZN",
+      "ZS",
+      "ZW",
+      "LE",
+      "ZC"
+    ],
+    "datasets": [
+      "yahoo-finance"
+    ],
+    "signals": [
+      "congress-trades",
+      "coinbase-exchange",
+      "spinco-prices",
+      "sec-13f",
+      "sec-insiders"
+    ]
+  },
+  "branch": "experiment/draw-1202093839"
+}
