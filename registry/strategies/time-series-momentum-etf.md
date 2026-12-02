@@ -58,7 +58,7 @@ The test: `scripts/backtest.py time-series-momentum-etf`, on Yahoo's prices from
 
 **The thesis held in part, and fails its own test.** Swapping the two continuous futures for ETFs cut the costs by more than half, from 261% to 108% of capital, and their share of the Sharpe ratio from 59% to 35%. The net Sharpe ratio rose from 0.45 to 0.47. So most of the drag was the futures series, as claimed. But the thesis named "costs still over a third of the Sharpe ratio" as a refutation, and 35% is over it. By that test, the thesis is refuted, by two points.
 
-The excess over 1/N stays negative, as the thesis expected while BTC dominates 1/N. The deeper drawdown, −31.8% against −26.2%, comes from USO: it lost most of its value in 2008–2009 and in 2020, partly to contango, and the rule held it short only part of that time.
+The excess over 1/N stays negative, as the thesis expected while BTC dominates 1/N. Both runs' worst drawdowns span the same years, from a peak in early 2009 to a trough in April 2013, when the trends of 2008 reversed. This revision's is deeper, −31.8% against −26.2%. Which leg makes the difference wasn't measured.
 
 ## What it did without
 
