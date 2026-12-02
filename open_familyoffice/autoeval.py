@@ -109,10 +109,10 @@ def evaluate_one(registry: Registry, store: Store, unit: Strategy, now: datetime
     code = targets_for(unit)
     if code is None:
         raise ValueError(f"{unit.id} has no rule, and no code in strategies/")
-    ledger = Ledger(store.root)
+    ledger, family = Ledger(store.root), unit.family or unit.id  # a revision's root (#1217)
     result = evaluate(registry, records(registry, store, [unit]), unit, code, now,
                       Settings(VENUES[venue], regime, graphs=store.graph),
-                      family=trials_before(ledger, unit.id))  # fmt: skip
+                      family=trials_before(ledger, family))  # fmt: skip
     result = dataclasses.replace(result, fingerprint=fingerprint(unit))
     store.evaluate(result)
     ledger.add(
@@ -121,6 +121,7 @@ def evaluate_one(registry: Registry, store: Store, unit: Strategy, now: datetime
         now,
         parameters=dict(unit.parameters),
         choices={"fingerprint": result.fingerprint or ""},
+        family=family,
     )
     return result
 
@@ -130,7 +131,7 @@ def trials_before(ledger: Ledger, family: str) -> FamilyOf:
 
     Args:
         ledger: The trial ledger.
-        family: The family: the strategy's id.
+        family: The family: the strategy's ``family``, or its id when it has none.
 
     Returns:
         A function of a run's times and returns. It gives the earlier trials' returns on

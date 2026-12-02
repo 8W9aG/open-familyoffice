@@ -60,3 +60,7 @@ Mean gross exposure was 13.9%, about 3 days in 21.
 ## Literature issues opened
 
 None new. #1207 holds the review of Hartley & Schwarz (2019). Issue #1217, not literature: revisions' DSR counts 1 trial.
+
+## Update, 2026-12-02: the family's trials
+
+The backtest now counts the trials of the whole family, `treasury-month-end` and this revision (#1217). The DSR fell from 0.963 over 1 trial to 0.906 over 2, under the level 0.95. StepM on alpha now tests both trials, and it does not reject this one against zero. **The verdict changed from candidate to rejected.** The returns did not change: the Sharpe ratio is 0.0227 a period, as before. The month-end pattern is still there, but the evidence is not strong enough once the first test, on IEF, counts.

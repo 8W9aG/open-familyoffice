@@ -79,3 +79,7 @@ Activity was balanced across all four asset classes (`NQ` 245, `ES` 234, `GC` 22
 ## Literature issues opened
 
 None — all cited sources (`time-series-momentum.md`, `century-of-trend-following.md`, `time-series-momentum-is-it-there.md`) are already reviewed in `docs/literature/`.
+
+## Update, 2026-12-02: the family's trials
+
+The backtest now counts the trials of the whole family: `time-series-momentum` and its four revisions, this one included (#1217). The DSR fell from 0.996 over 1 trial to 0.933 over 5, under the level 0.95. StepM on alpha now tests all five trials, and it does not reject this one against zero. **The verdict changed from paper trade to rejected.** The returns did not change: the Sharpe ratio is 0.0325 a period, as before.

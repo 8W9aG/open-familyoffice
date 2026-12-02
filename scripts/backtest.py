@@ -43,6 +43,7 @@ from open_familyoffice.backtests import (
     context_fingerprint,
     dumps,
     fingerprint,
+    recorded_family,
     rows,
 )
 from open_familyoffice.labels import label, summary, text
@@ -192,6 +193,9 @@ def record(
     kept: dict[str, Any] = {
         "strategy": unit.id,
         "fingerprint": fingerprint(unit),
+        # Kept apart from the fingerprint, so naming a family needs a new backtest here but
+        # no new trial on the Volume (backtests.context_fingerprint, #988, #1217).
+        **({"family": unit.family} if unit.family is not None else {}),
         **({"context": context_fingerprint(registry, unit)} if registry is not None else {}),
         "run": when.isoformat(),
         "start": series[0][0],
@@ -248,8 +252,10 @@ def run(
     if missing:
         raise SystemExit(f"{strategy}: no bars pulled for {', '.join(missing)}; rerun to retry")
     print(f"running the harness on {strategy}", file=sys.stderr, flush=True)  # (#1120)
+    # A revision's DSR counts every trial of its family (#1217).
     result = evaluate(registry, data, unit, code, datetime.now(UTC),
-                      Settings(VENUES[venue], regime))  # fmt: skip
+                      Settings(VENUES[venue], regime),
+                      family=recorded_family(registry, unit))  # fmt: skip
     store.evaluate(result)
     return unit, result
 

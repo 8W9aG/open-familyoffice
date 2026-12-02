@@ -63,3 +63,16 @@ def test_each_evaluation_is_a_trial_and_the_second_deflates_more(tmp_path, monke
     _prices(fresh)
     alone = autoeval.evaluate_one(registry, fresh, s, later)  # the same run, as the only trial
     assert second.metrics["dsr"].value < alone.metrics["dsr"].value  # two trials deflate more
+
+
+def test_a_revision_is_a_trial_in_its_root_s_ledger_family(tmp_path, monkeypatch):
+    registry, s, store = _world(tmp_path)
+    _prices(store)
+    monkeypatch.setattr(strategies, "implementation", lambda sid: lambda data, now: {"AAA": 1.0})
+    first = autoeval.evaluate_one(registry, store, s, NOW)
+    revision = replace(s, id="s-rev", family="s")
+    second = autoeval.evaluate_one(registry, store, revision, datetime(2026, 12, 1, tzinfo=UTC))
+    ledger = Ledger(store.root)
+    assert [t.strategy for t in ledger.trials("s")] == ["s", "s-rev"]
+    assert ledger.trials("s-rev") == []
+    assert (first.trials, second.trials) == (1, 2)  # the revision counts its root's trial

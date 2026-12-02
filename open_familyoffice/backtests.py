@@ -10,13 +10,18 @@ from __future__ import annotations
 
 import hashlib
 import json
-from collections.abc import Mapping, Sequence
+import statistics
+from bisect import bisect_left
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
+from datetime import datetime
 from pathlib import Path
 from typing import Any
 
 from open_familyoffice.benchmarks import benchmark_tickers
+from open_familyoffice.families import members
 from open_familyoffice.labels import SUMMARY, label, text
+from open_familyoffice.metrics import sharpe_ratio
 from open_familyoffice.units import REGISTRY
 from open_familyoffice.verdict import PROTOCOL_VERSION
 
@@ -174,6 +179,85 @@ def load(unit: Any, folder: Path = BACKTESTS, registry: Any = None) -> Recorded 
     if registry is not None:
         same = same and record.get("context") == context_fingerprint(registry, unit)
     return Recorded(record, same)
+
+
+def aligned(times: Sequence[str], series: Sequence[tuple[str, float]]) -> list[float]:
+    """A recorded return series compounded onto a run's period ends (#1217).
+
+    A return at a time in ``(times[i - 1], times[i]]`` goes into period ``i``. Two members of
+    a family can close their bars at another hour, or act on another horizon, so the times
+    seldom match one to one. A return before ``times[0]`` or after ``times[-1]`` is left out.
+    A period with no return is flat.
+
+    Args:
+        times: The run's period ends, ISO 8601, oldest first.
+        series: The other trial's (time, return) pairs, oldest first.
+
+    Returns:
+        One return for each of ``times``.
+    """
+    ends = [datetime.fromisoformat(t) for t in times]
+    growth = [1.0] * len(ends)
+    for time, value in series:
+        when = datetime.fromisoformat(time)
+        i = bisect_left(ends, when)
+        if i < len(ends) and (i > 0 or when == ends[0]):
+            growth[i] *= 1.0 + value
+    return [g - 1.0 for g in growth]
+
+
+def recorded_family(
+    registry: Any, unit: Any, folder: Path = BACKTESTS
+) -> Callable[[Sequence[str], Sequence[float]], tuple[list[list[float]], float]] | None:
+    """The other trials of ``unit``'s family, from their recorded backtests (#1217).
+
+    A backtest runs on a scratch store, which has no trial ledger. Each member of the family
+    has a current record with its net returns, so the backtest reads them and does not run
+    them again. ``harness.evaluate`` takes the result as its ``family``.
+
+    Args:
+        registry: The registry (``units.Registry``).
+        unit: The strategy (``units.Strategy``).
+        folder: The folder of the records.
+
+    Returns:
+        A function of a run's times and returns. It gives each member's returns on those
+        times (:func:`aligned`), and the variance of the Sharpe ratios of those rows and of
+        the run. None when the family has no other member.
+
+    Raises:
+        ValueError: A member has no record, a record of an older spec, or no return series.
+    """
+    others = members(registry.strategies, unit)
+    if not others:
+        return None
+    series = []
+    for other in others:
+        kept = load(other, folder, registry)
+        if kept is None or not kept.current or not kept.series:
+            raise ValueError(f"{unit.id}: {other.id} is in its family and has no current "
+                             f"backtest: run `uv run python scripts/backtest.py {other.id}` "
+                             "first")  # fmt: skip
+        series.append([(t, r) for t, r, _ in kept.series])
+
+    def family_on(
+        times: Sequence[str], returns: Sequence[float]
+    ) -> tuple[list[list[float]], float]:
+        """The members' returns on a run's times, and the variance of the trials' ratios.
+
+        Args:
+            times: The run's period ends.
+            returns: The run's returns.
+
+        Returns:
+            One row for each member, in id order, and the variance. The ratios are taken on
+            the run's periods, so a daily and a monthly member are on one scale.
+        """
+        rows = [aligned(times, s) for s in series]
+        ratios = [r for r in map(sharpe_ratio, [*rows, list(returns)]) if r is not None]
+        return rows, statistics.variance(ratios) if len(ratios) > 1 else 0.0
+
+    return family_on
 
 
 def portfolio_fingerprint(registry: Any, portfolio: Any, code: Path = STRATEGIES) -> str:
