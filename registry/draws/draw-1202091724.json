@@ -1,0 +1,35 @@
+{
+  "id": "draw-1202091724",
+  "drawn_at": "2026-12-02T09:17:24.442201+00:00",
+  "seed": 442201,
+  "kind": "strategies",
+  "mode": "explore",
+  "market": "crypto",
+  "horizon": "daily",
+  "unit": null,
+  "notes": [],
+  "redraws": [
+    "market sports betting: no registered dataset prices it",
+    "market options: no registered dataset prices it",
+    "market prediction markets: no registered dataset prices it",
+    "market futures options: no registered dataset prices it"
+  ],
+  "suggestions": {
+    "tickers": [
+      "BITO",
+      "ETH-USD",
+      "BTC-USD"
+    ],
+    "datasets": [
+      "yahoo-finance"
+    ],
+    "signals": [
+      "sec-text",
+      "kalshi",
+      "polymarket",
+      "orats",
+      "sec-insiders"
+    ]
+  },
+  "branch": "experiment/draw-1202091724"
+}
