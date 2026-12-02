@@ -29,3 +29,38 @@ Insiders sell for many reasons, such as diversification, taxes and planned sales
 Expected: a small positive excess over 1/N, with a Sharpe ratio a little above it. Lakonishok and Lee found the effect mostly in small companies, and these are the largest in the US, so the edge may be thin.
 
 Refuted if the mean excess over 1/N after costs and tax is at or below zero, or the deflated Sharpe ratio is below the harness's level. Insiders of large companies rarely buy, so the book may hold few stocks, or none, for long spells. That too would count against the rule as a strategy.
+
+## The result
+
+The test: `scripts/backtest.py insider-net-buyers`, on Yahoo's daily prices and the SEC's Form 4 data sets, with idle cash at the three-month bill rate and UK tax. The span is 1962-01-03 to 2026-12-01 (16,337 periods), because the prices start then. Form 4 data start in 2006, so the rule holds nothing before 2006, and it is in bills there.
+
+**The first run held nothing.** The SEC's quarterly files before 2023 have no 10b5-1 column, so every Form 4 pull failed, and the backtest ran on with no insider data. #1159 fixed the fetcher, and now stops a backtest when a series its rule reads fails to pull. That run gave no result about insiders.
+
+**Verdict label: candidate.** The deflated Sharpe ratio is 0.966 against the level 0.95, over 1 trial. StepM doesn't reject a zero alpha at a family-wise error of 10%.
+
+| Metric | Strategy, net | Buy and hold |
+| --- | --- | --- |
+| Total | +290.8% | +177,580.5% |
+| A year | +2.1% | +12.2% |
+| Volatility | 13.0% | 17.0% |
+| Sharpe ratio | +0.23 | +0.76 |
+| Max drawdown | −43.7% | −55.7% |
+
+Mean gross exposure was 27.7%, and costs took 43% of the Sharpe ratio before costs, over Carver's limit of a third.
+
+**The check "excess after costs and tax" passes, but its number is wrong.** It reports a mean excess of +0.009154 a period. Before tax, the strategy's mean return is +0.000117 a period and buy-and-hold's is +0.000515, so the strategy trails. The harness divides the benchmark's lifetime tax, millions on a book that grew to about $178M, by the starting capital of $100,000 (#1170). The verdict doesn't rest on this check here, because StepM fails, so it can't be a paper trade.
+
+**The thesis did not hold.** It expected a small positive excess over the universe, and named an excess at or below zero as a refutation. Before tax, the excess is negative. The strategy's Sharpe ratio is positive and its DSR passes, so the net buyers did earn more than bills. But over the 20 years with data they didn't beat holding the whole universe. The mean exposure of 28% over the whole span is about 60% over the years with Form 4 data. Insiders of large companies were net buyers often enough to keep the book invested.
+
+## What it did without
+
+- **Small companies.** Lakonishok and Lee found the effect mostly in small companies. These are the largest in the US.
+- **Routine and opportunistic trades.** The dataset holds daily sums, so routine trades, which carry no information, can't be dropped (#911).
+- **A survivor-free universe.** The universe is today's S&P 100 and 39 former members still trading. Members that failed or were taken over are missing.
+- **Data before 2006.** The SEC's data sets start in 2006.
+
+## Literature issues opened
+
+- None new. #910 (Lakonishok & Lee 2001) and #911 (Cohen, Malloy & Pomorski 2012) already hold the reviews.
+- Issue #1159, not literature: the Form 4 fetcher fix, merged.
+- Issue #1170, not literature: the after-tax excess check's tax term.
