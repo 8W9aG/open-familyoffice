@@ -28,3 +28,31 @@ As in `spy-intraday-momentum`: Gao, Han, Li and Zhou find that the return from t
 Expected: a positive mean return before costs on the held half-hours, and a mean excess over bills after costs.
 
 Refuted if the mean excess over bills after costs is at or below zero, or the deflated Sharpe ratio, over its family's trials, is below the harness's level. Yahoo keeps about two years of hourly bars, so the test has little power.
+
+## The result
+
+The test: `scripts/backtest.py spy-intraday-momentum-confirm-timed`, on Yahoo's hourly SPY from 2024-01-04 to 2026-12-01 (5,071 periods), on the fixed feed and clock (#1229, #1235), with SPY's quoted spread, idle cash at the three-month bill rate, and the cash benchmark. Tax isn't applied, because the rules here don't cover shorts.
+
+**Verdict label: rejected.** The deflated Sharpe ratio is 0.544 against the level 0.95, over its family's 3 trials (#1217). StepM doesn't reject a zero alpha, and the mean excess over cash is −0.000021 a period.
+
+| Metric | Strategy, net | Cash |
+| --- | --- | --- |
+| Total | +1.9% | +13.4% |
+| A year | +0.7% | +4.4% |
+| Volatility | 2.5% | 0.3% |
+| Sharpe ratio | +0.27 | |
+| Max drawdown | −2.8% | 0.0% |
+
+The book was in SPY 7.4% of the hours. Costs came to 4.6% of capital, 70% of the Sharpe ratio before costs.
+
+**The thesis did not hold.** It named a mean excess over bills after costs at or below zero, or a DSR under the level, as refutations, and both apply. The return before costs was positive, since costs take 70% of a positive Sharpe ratio, so the re-timed signal pointed the right way on average. But over two and a half years it earned 0.7% a year, less than bills. With about 290 trades, the test has little power either way.
+
+## What it did without
+
+- **The paper's twelfth half-hour.** It closes after the decision, so the confirming hour is 13:30 to 14:30.
+- **A long sample.** Yahoo keeps about two years of hourly bars.
+- **Tax on shorts.** The tax rules don't cover short positions.
+
+## Literature issues opened
+
+None. Its source is reviewed already. This unit covers `spy-intraday-momentum-confirm`'s part of #1260.
