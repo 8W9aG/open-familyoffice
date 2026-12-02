@@ -30,3 +30,34 @@ Yahoo keeps hourly FX bars for about two years, so the sample is short.
 Expected: a small positive mean return in the held hours before costs, and a Sharpe ratio above EURUSD's after costs.
 
 Refuted if its mean excess over EURUSD after costs is at or below zero, or the deflated Sharpe ratio is below the harness's level. The rule trades twice a day, so costs of even half a basis point a trade may take the whole edge. That would refute it as a strategy here.
+
+## The result
+
+The test: `scripts/backtest.py eurusd-us-hours`, on Yahoo's hourly `EURUSD=X` bars from 2024-02-15 to 2026-12-02 (17,242 periods), with idle cash at the three-month bill rate, FX carry from FRED (#1081), and UK tax.
+
+**Verdict label: rejected.** The deflated Sharpe ratio is 0.000 against the level 0.95. StepM doesn't reject a zero alpha, and the mean excess over EURUSD is −0.000304 a period.
+
+| Metric | Strategy, net | EURUSD bought and held |
+| --- | --- | --- |
+| Total | −99.4% | +8.4% |
+| A year | −84.3% | +2.9% |
+| Volatility | 9.9% | 6.6% |
+| Sharpe ratio | −18.54 | +0.47 |
+| Max drawdown | −99.4% | −8.0% |
+
+Mean gross exposure was 26.7%, and turnover 6.7% an hour. Costs came to 103.2% of capital.
+
+**The thesis did not hold, even before costs.** The harness reports that the rule's return before costs isn't positive, so the euro didn't rise in US hours over this sample, and the refutation applies whatever the costs.
+
+**The costs are too high to read.** They come to about 7 basis points of capital a fill, over about 1,500 fills. EURUSD's interbank spread is well under 1 basis point. The harness estimates an FX pair's spread from its bars' ranges, which overstates it on hourly bars (#1175). So the size of the loss says more about the cost model than the rule. The sign before costs is what refutes the thesis.
+
+## What it did without
+
+- **A long sample.** Yahoo keeps about two years of hourly FX bars. The paper's sample is longer.
+- **A quoted spread.** EURUSD has no quoted spread in the registry, so its spread is estimated (#1175).
+- **The paper's hours.** The 12:00 to 20:00 window is this thesis's choice. Only summaries of the paper were read (#1176).
+
+## Literature issues opened
+
+- Issue #1176: Breedon & Ranaldo (2013), *Journal of Money, Credit and Banking*.
+- Issue #1175, not literature: FX spreads from the range estimator.
