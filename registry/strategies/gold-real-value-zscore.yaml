@@ -2,6 +2,7 @@ name: Gold's real price against its trailing mean, as first written
 description: "A revision of gold-real-value (#1073), with the rule its thesis first wrote. Erb and Harvey's golden dilemma (2013): gold's price in real terms tends to revert to its mean. At the start of each quarter it holds GLD when GLD's price divided by FRED's CPI (CPIAUCSL, read on GLD's bars as known at each bar, #1074) is below its mean over the last 1,260 daily bars (about 5 years), by its z-score, and bills otherwise. The window is a compromise for GLD's history from 2004, not tuned. The benchmark is GLD bought and held. It is prelive: it trades nothing until promoted."
 horizon: quarterly
 status: prelive
+family: gold-real-value
 tickers: [GLD]
 datasets:
   - {dataset: fred, symbol: CPIAUCSL}

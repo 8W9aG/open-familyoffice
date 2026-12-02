@@ -2,6 +2,7 @@ name: Long-only multi-asset time-series momentum in regulated CME futures
 description: "Revision of time-series-momentum (#408, #823, papers/time-series-momentum) staying strictly inside regulated CME Group futures across all four asset classes of Moskowitz, Ooi and Pedersen (2012): equities (ES, NQ), US Treasuries (ZN, ZB), currencies (6E), and commodities (GC, HG, ZC). At the start of each month it holds long each contract whose trailing 252-weekday return is strictly positive, weighted inversely by its 63-weekday volatility and capped at 25% per contract so sidelined slots earn three-month Treasury bills. Dropping the short leg removes short-leg losses and brings UK tax into scope; dropping BTC-USD and spot EURUSD passes regulated venues; dropping CL removes its negative 2020-04-20 close. Yahoo's continuous series remain unadjusted for roll gaps (#464). The benchmark is cash (DTB3). It is prelive: it trades nothing until promoted."
 horizon: monthly
 status: prelive
+family: time-series-momentum
 benchmark: cash
 tickers: [ES, NQ, ZN, ZB, 6E, GC, HG, ZC]
 parameters:

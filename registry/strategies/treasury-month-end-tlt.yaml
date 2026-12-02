@@ -2,6 +2,7 @@ name: Long Treasuries in the last days of the month
 description: "A revision of treasury-month-end (draw-1202045249) that changes only the ticker: TLT, the 20+ year Treasury ETF, in place of IEF. TLT has a quoted 1 bp spread, and its longer duration turns the month-end fall in yields into a larger price gain. It holds TLT while the weekdays left in the month, counting the bar's own, are at most 3, and bills otherwise. The count is of weekdays, so an exchange holiday counts as a trading day (#1203). The benchmark is TLT bought and held. It is prelive: it trades nothing until promoted."
 horizon: daily
 status: prelive
+family: treasury-month-end
 tickers: [TLT]
 benchmark: TLT
 parameters:

@@ -2,7 +2,7 @@
 
 **Citation.** Nassim Nicholas Taleb. *The Black Swan: The Impact of the Highly Improbable*. Random House, New York, 2007, the first edition. ISBN 978-1-4000-6351-2. An essay of 19 chapters in four parts, with an epilogue, a glossary and notes. The issue names the 2010 second edition, which adds the essay "On Robustness and Fragility" and its "fourth quadrant". This page read the first edition, so it has no fourth quadrant.
 
-**Status.** **Planned.** The book's measurable claim is that market returns have fat tails, with a tail exponent near 3 or lower. Several of the repo's errors need a finite fourth moment, which an exponent at or below 4 doesn't have. #455 would estimate each strategy's tail exponent, and warn when those errors may not hold.
+**Status.** **Used.** The book's measurable claim is that market returns have fat tails, with a tail exponent near 3 or lower. Several of the repo's errors need a finite fourth moment, which an exponent at or below 4 doesn't have. `open_familyoffice/tails.py` (#455) estimates each strategy's Hill tail exponent and warns when those errors may not hold.
 
 **Read.** Read on 2026-11-28 from a PDF of the book that the maintainer supplied, with a text layer. Two subagents read:
 
