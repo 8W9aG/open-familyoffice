@@ -69,3 +69,61 @@ def test_the_spin_off_reader_counts_its_indexes_and_its_filers(monkeypatch):
         ("EDGAR quarterly indexes read", 1, 1),
         ("candidate spin-off filers read", 2, 2),
     ]
+
+
+def test_a_congress_pull_counts_each_chamber_and_keeps_a_scan_as_paper(tmp_path, monkeypatch):
+    import json
+
+    from open_familyoffice import congress
+    from tests.test_congress import NOW, _house_get, _senate
+
+    Counted.made = []
+    monkeypatch.setattr(congress, "Progress", Counted)
+    congress.pull(Store(tmp_path), 2025, _house_get(missing=("404",)), _senate(), NOW)
+    counts = [(c.what, c.total, c.done) for c in Counted.made]
+    assert counts[0] == ("House reports of 2025 read", 4, 4)
+    assert ("Senate reports read", 3, 3) in counts
+    kept = {p.stem: json.loads(p.read_text())["report"]["paper"]
+            for p in (tmp_path / congress.FOLDER / "house").glob("*.json")}  # fmt: skip
+    assert True in kept.values() and False in kept.values()  # the scan, and the text report
+
+
+def test_a_13f_pull_counts_its_files_and_reads_from_100_days_before_the_last_bar(monkeypatch):
+    from open_familyoffice import holdings
+
+    Counted.made, floors = [], []
+    monkeypatch.setattr(holdings, "Progress", Counted)
+    monkeypatch.setattr(
+        holdings, "catalog", lambda get: [("2023-12-31", "u1"), ("2024-03-31", "u2")]
+    )
+    monkeypatch.setattr(holdings, "_download", lambda get, url: url)
+    monkeypatch.setattr(holdings, "parse_zip", lambda raw, cusip: [])
+    monkeypatch.setattr(holdings, "bars_from_events", lambda ev, floor: floors.append(floor) or [])
+    holdings.fetch("037833100", "quarterly", "2024-01-15T00:00:00+00:00", lambda u: b"")
+    assert [(c.what, c.total, c.done) for c in Counted.made] == [
+        ("13F quarterly files read for 037833100", 2, 2)]  # fmt: skip
+    assert floors == ["2023-10-07"]  # 100 days before the last bar
+
+
+def test_wikipedia_s_revisions_say_their_count_every_400(monkeypatch, capsys):
+    from open_familyoffice import membership
+
+    monkeypatch.delenv(QUIET_ENV, raising=False)
+    for n in (399, 400, 401, 800):
+        membership._counted("List_of_S&P_100_companies", n)
+    assert _lines(capsys) == ["List_of_S&P_100_companies: 400 revisions read",
+                              "List_of_S&P_100_companies: 800 revisions read"]  # fmt: skip
+    assert membership.EVERY == 400
+
+
+def test_the_spinco_pull_counts_each_company_it_resolves(tmp_path, monkeypatch):
+    from open_familyoffice import spincos
+    from tests.test_spincos import NOW, _world
+
+    Counted.made = []
+    monkeypatch.setattr(spincos, "Progress", Counted)
+    store, sec, history = _world(tmp_path)
+    outcomes = spincos.pull(store, sec, history, NOW)
+    n = sum(outcomes.values())
+    counts = [(c.what, c.total, c.done) for c in Counted.made]
+    assert counts == [("spin-off companies resolved", n, n)]
