@@ -315,15 +315,8 @@ def _carry_onto(
     return out
 
 
-def aligned_market(
-    registry: Registry,
-    records: Records,
-    ticker: str,
-    m: Market,
-    at: datetime,
-    settings: Settings,
-    bars: str = DAILY,
-) -> Market | None:
+def aligned_market(registry: Registry, records: Records, ticker: str, m: Market, at: datetime,
+                   settings: Settings, bars: str = DAILY) -> Market | None:  # fmt: skip
     """Single-ticker market aligned onto ``m.times``, or None if data are missing (#961).
 
     Args:
@@ -368,15 +361,8 @@ def aligned_market(
     return fxcarry.carried(futures.priced(aligned, {ticker: unit.contract}), registry, records)
 
 
-def _single_run(
-    registry: Registry,
-    records: Records,
-    name: str,
-    m: Market,
-    at: datetime,
-    settings: Settings,
-    bars: str = DAILY,
-) -> Run | None:
+def _single_run(registry: Registry, records: Records, name: str, m: Market, at: datetime,
+                settings: Settings, bars: str = DAILY) -> Run | None:  # fmt: skip
     """Simulate cash or buy-and-hold of one ticker on ``m.times``, or None if unavailable.
 
     Args:
@@ -433,9 +419,8 @@ def named_runs(
 
     if strategy.benchmark is None:
         return benchmark_runs(m, list(strategy.tickers), settings.venue, settings.capital)
-    run = _single_run(
-        registry, records, strategy.benchmark, m, at, settings, bar_horizon(strategy.horizon)
-    )
+    bars = bar_horizon(strategy.horizon)  # the bars of its benchmark's series (#1229)
+    run = _single_run(registry, records, strategy.benchmark, m, at, settings, bars)
     if run is None:
         raise ValueError(
             f"benchmark {strategy.benchmark!r} has fewer than 2 closes on the run's times"
@@ -475,14 +460,10 @@ def competitor_report(
     if comp is None:
         return {}, ()
     # Reuse the already-simulated benchmark run when it matches the competitor.
-    same = comp == strategy.benchmark or (
-        strategy.benchmark is None and strategy.tickers == (comp,)
-    )
-    comp_run = (
-        held
-        if same
-        else _single_run(registry, records, comp, m, at, settings, bar_horizon(strategy.horizon))
-    )
+    same = comp == strategy.benchmark or (strategy.benchmark is None
+                                          and strategy.tickers == (comp,))  # fmt: skip
+    bars = bar_horizon(strategy.horizon)  # the bars of the competitor's series (#1229)
+    comp_run = held if same else _single_run(registry, records, comp, m, at, settings, bars)
     if comp_run is None:
         return {}, ()
     gap = _excess(run, comp_run, settings)
