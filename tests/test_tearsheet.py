@@ -286,3 +286,10 @@ def test_a_chart_s_title_is_escaped_and_the_svg_is_markup():
     assert isinstance(underwater_chart([0.1, -0.2]), Markup)
     template = Path(__file__).parents[1] / "templates" / "_tearsheet.html"
     assert "| safe" not in template.read_text()
+
+
+def test_numbers_handles_a_varying_nonnegative_series_with_no_sortino():
+    rows = dict(numbers([0.0, 0.0001, 0.0002, 0.0001, 0.0003]))
+    assert rows["Sortino ratio, target 0"] == "no return below 0"
+    assert "Sharpe ratio, per period" in rows
+    assert numbers([0.0]) == [("Every return", "0.00%: no spread, so no ratio")]
