@@ -1,0 +1,22 @@
+name: Turn-of-the-month equity effect on SPY
+description: "Turn-of-the-month equity effect on SPY (Lakonishok & Smidt 1988; McConnell & Xu 2008). It holds SPY over the canonical four-day turn-of-the-month window spanning the last trading day of each month and the first three trading days of the next month (t = -1, +1, +2, +3) via month_end(weekdays) <= 3 or month_start(weekdays) <= 1, and holds three-month US Treasury bills (DTB3) on all other trading days. The calendar operators count Monday-Friday weekdays without an exchange-holiday calendar (#1203). The benchmark is cash (DTB3); SPY buy-and-hold is checked as the market competitor. It is prelive: it trades nothing until promoted."
+horizon: daily
+status: prelive
+benchmark: cash
+tickers: [SPY]
+parameters:
+  end_days: 3
+  start_days: 1
+rule:
+  score: price
+  when: month_end(weekdays) <= $end_days or month_start(weekdays) <= $start_days
+  sizing:
+    weights: equal
+    side: long
+wanted:
+  - dataset: crsp-us-daily-index
+    provider: CRSP / WRDS
+    access: paid
+    adds: "Daily US equity index total returns back to 1926 (extending 67 years before SPY's 1993 inception) with exact NYSE trading-day calendars."
+    expected: "Replicates McConnell & Xu's (2008) full 1926-2005 in-sample window alongside 2006-2026 out-of-sample data and eliminates weekday-vs-holiday calendar shifts."
+    impact: medium
