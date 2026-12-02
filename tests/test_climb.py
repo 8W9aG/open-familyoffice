@@ -71,7 +71,7 @@ def test_a_climb_starts_from_a_given_pool_and_names_it():
 def test_the_climb_passes_its_seed_and_draws_to_the_selection(monkeypatch):
     seen = []
 
-    def spy(members, start, risk, cap, *, reps, seed):
+    def spy(members, start, risk, cap, *, reps, seed, ties):
         seen.append((reps, seed))
         return []
 
@@ -254,3 +254,95 @@ def test_the_command_refuses_a_pool_that_reads_one_series_at_two_bars(world, tmp
     out = CliRunner().invoke(cli.main, ["climb", "main", "--store", str(tmp_path),
                                         "--risk", "0.01", "--cap", "1e9"])  # fmt: skip
     assert out.exit_code != 0 and "prices/AAA is read as hourly and as daily bars" in out.output
+
+
+def _member(returns):
+    return climb.pool_score.Member(tuple(returns), (1.0,) * len(returns))
+
+
+def _noise(n, seed, sd=0.01):
+    r = random.Random(seed)
+    return [r.gauss(0, sd) for _ in range(n)]
+
+
+def test_the_crash_correlation_is_with_the_pool_at_the_step():
+    n = 400
+    p, a = _noise(n, 1), _noise(n, 2)
+    x = [v + e for v, e in zip(a, _noise(n, 3, 0.002), strict=True)]  # follows a, not p
+    members = {"p": _member(p), "a": _member(a), "x": _member(x)}
+    ties = climb.tie_breaks(members, [])
+    alone, joined = ties(["p"], "x")[0], ties(["p", "a"], "x")[0]
+    assert joined > alone + 0.2  # a in the pool makes x crash with it
+    pooled = [(u + v) / 2 for u, v in zip(p, a, strict=True)]
+    assert joined == pytest.approx(climb.crash.crash_correlation(x, pooled))
+    assert ties([], "x") == (climb.math.inf, climb.math.inf)  # no pool, no factor
+
+
+def test_the_down_beta_is_on_the_factor_s_known_days():
+    n = 200
+    m = _noise(n, 4)
+    y = [2 * min(v, 0) + 0.5 * max(v, 0) for v in m]
+    factor = [None, *m[1:]]  # the first period's factor isn't known
+    down = climb.tie_breaks({"y": _member(y)}, factor)([], "y")[1]
+    assert down == pytest.approx(2.0)
+    one_side = [abs(v) for v in m]  # no day below 0: no down beta
+    assert climb.tie_breaks({"y": _member(y)}, one_side)([], "y")[1] == climb.math.inf
+
+
+def test_too_few_crash_periods_rank_last():
+    members = {"p": _member(_noise(20, 5)), "x": _member(_noise(20, 6))}
+    assert climb.tie_breaks(members, [])(["p"], "x")[0] == climb.math.inf
+
+
+def test_select_asks_the_ties_with_the_pool_at_each_step():
+    pools = []
+
+    def ties(pool, candidate):
+        pools.append(tuple(pool))
+
+    runs = {"strong": run_of(0.004, 15), "weak": run_of(0.003, 16)}
+    members = {s: climb.pool_score.member(r) for s, r in runs.items()}
+    steps = climb.pool_score.select(members, [], 0.01, LOOSE, reps=50, ties=ties)
+    chosen = [s.chosen for s in steps if s.chosen]
+    assert len(chosen) == 2 and (chosen[0],) in pools  # the second step's pool holds the first
+
+
+def test_the_climb_passes_its_tie_breaks_with_the_factor(monkeypatch):
+    got = {}
+
+    def spy(members, start, risk, cap, *, reps, seed, ties):
+        got["ties"] = ties
+        return []
+
+    monkeypatch.setattr(climb.pool_score, "select", spy)
+    runs = {"a": run_of(0.001, 1, n=200)}
+    m = _noise(200, 7)
+    climb.run(runs, "p", NOW, 0.01, 1.0, {}, factor=m)
+    y = runs["a"].returns
+    assert got["ties"]([], "a")[1] == pytest.approx(
+        climb.betas.split(list(y), m, climb.betas.LAGS)[0].value)  # fmt: skip
+
+
+def test_the_factor_is_on_the_runs_periods():
+    from tests.test_betas import factor
+
+    days = [datetime(2026, 1, d, tzinfo=UTC) for d in range(1, 6)]
+    records = factor([(d, 0.01 * i) for i, d in enumerate(days)])
+    ends = days[1::2]  # the 2nd and the 4th day
+    run = Run(tuple(e.isoformat() for e in ends), (0.0, 0.0), 0.0, 0.0, (), False)
+    got = climb.factor_returns(records, NOW, {"a": run})
+    assert got[0] is None  # the first period's start isn't kept
+    assert got[1] == pytest.approx((1.02) * (1.03) - 1)  # the 3rd and 4th days
+    assert climb.factor_returns(records, NOW, {}) == []
+
+
+def test_the_down_beta_needs_two_factor_days_on_each_side_of_0():
+    y = [0.01, -0.03, 0.02, 0.005, -0.01, 0.015]
+    two_each = [-0.01, -0.02, 0.01, 0.02, None, None]
+    ys, ms = y[:4], [-0.01, -0.02, 0.01, 0.02]
+    want = climb.betas.split(ys, ms, 3)[0].value  # the lags change only the error
+    assert climb.tie_breaks({"y": _member(y)}, two_each)([], "y")[1] == pytest.approx(want)
+    one_down = [-0.01, 0.0, 0.01, 0.02, 0.03, None]  # 0 is on neither side
+    assert climb.tie_breaks({"y": _member(y)}, one_down)([], "y")[1] == climb.math.inf
+    one_up = [-0.01, -0.02, -0.03, 0.0, 0.0, 0.01]
+    assert climb.tie_breaks({"y": _member(y)}, one_up)([], "y")[1] == climb.math.inf
