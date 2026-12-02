@@ -1,0 +1,6 @@
+credit: Petters & Dong, 2016
+section: 'Evaluation: Sharpe inference and overfitting'
+status: planned
+why: 'A textbook map. It defines the Sharpe ratio, beta and alpha on excess returns, and the repo has
+  no risk-free rate, so #461 would add the T-bill rate. Its S&P daily returns have an excess kurtosis
+  of about 28.'

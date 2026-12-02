@@ -1,0 +1,6 @@
+credit: Yao, Zheng & Li, 2026
+section: Forecasts, calibration and scoring
+status: planned
+why: 'Unvalidated v3 scoping audit of 53 LLM trading papers across seven execution and reproducibility
+  fields, with no code link and an unreconciled duplicate. Prompts #1001 on execution-timing rules and
+  backs #800 on prompt separation.'

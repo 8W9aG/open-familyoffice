@@ -1,0 +1,5 @@
+credit: López de Prado, Lipton & Zoonekynd, 2026
+section: 'Evaluation: Sharpe inference and overfitting'
+status: planned
+why: 'Revises PSR, MinTRL and DSR for non-Normal AR(1) returns, and adds power, Bayesian false discovery
+  rates and a sequential FDR. #8 must choose between this and the 2012 and 2014 forms.'

@@ -1,0 +1,6 @@
+credit: Bernard & Thomas, 1989
+section: 'Evaluation: Sharpe inference and overfitting'
+status: planned
+why: 'Prices drift after earnings surprises for about 60 days, about 4% top less bottom decile. Risk tests
+  explain none of it, and a quarter to two-fifths comes at the next announcement. The drift sits within
+  round-trip costs, which bears on #11 and #9.'

@@ -1,0 +1,5 @@
+credit: Michaud, 1989
+section: 'Evaluation: Sharpe inference and overfitting'
+status: used
+why: 'Mean-variance optimisers maximise estimation error, so equal weights can beat them. The pool''s
+  weights use no means for this reason. The article predates resampling, which #885 reviews.'

@@ -1,0 +1,6 @@
+title: Exploiting Mean-Reversion in Decentralized Prediction Markets
+credit: Dujava, Quantpedia, 2026
+section: Forecasts, calibration and scoring
+status: planned
+why: A buy-the-dip rule on the No side of three 2025 Polymarket contracts beats buy-and-hold at no cost,
+  but mostly fails at 0.1% a trade. None of the three events happened, so three contracts can't test it.

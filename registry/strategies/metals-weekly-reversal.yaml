@@ -1,0 +1,22 @@
+name: Weekly short-term reversal in metal futures
+description: "Weekly liquidity-provision reversal across COMEX gold (GC), silver (SI) and copper (HG) futures (Kang, Rouwenhorst & Tang 2020; Lehmann 1990). At the start of each week it buys the single metal future with the lowest trailing 5-day return, provided that return is below zero, and holds three-month Treasury bills when all three metals rose. Crude oil (CL) is excluded because of its negative 2020-04-20 close (#1069). Yahoo's continuous front-month series carry unadjusted roll jumps and high close-high-low spread estimates. The benchmark is 1/N buy-and-hold of GC, SI and HG. It is prelive: it trades nothing until promoted."
+horizon: weekly
+status: prelive
+tickers: [GC, SI, HG]
+parameters:
+  lookback: 5
+  zero: 0
+  holdings: 1
+rule:
+  score:
+    difference:
+      a: {value: {name: zero}}
+      b: {return: {of: {price: {}}, window: lookback}}
+  when:
+    lt:
+      a: {return: {of: {price: {}}, window: lookback}}
+      b: {value: {name: zero}}
+  sizing:
+    weights: equal
+    side: long
+    top: holdings

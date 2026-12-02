@@ -1,0 +1,6 @@
+credit: Williams, 2016
+section: Forecasts, calibration and scoring
+status: not applicable
+why: A student project whose FFT "forecast" repeats old noise, reversed. On random walks with no edge
+  it reaches its headline correlation one time in six. It loses to the last price, and calls direction
+  half the time. A test case for the harness.

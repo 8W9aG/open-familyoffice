@@ -1,0 +1,6 @@
+credit: Botte & Bao, 2021
+section: 'Evaluation: Sharpe inference and overfitting'
+status: used
+why: A Gaussian mixture finds four market conditions in 17 factors since 1971, but labels history in sample.
+  Spells last about nine days, persistence the model never fitted. `conditions.py` fits a mixture and
+  a Markov model on past public data for stress tests by condition (#328).

@@ -1,0 +1,6 @@
+credit: Bailey, Borwein, López de Prado & Zhu, 2014
+section: 'Evaluation: Sharpe inference and overfitting'
+status: planned
+why: 'The minimum backtest length for N trials: 45 independent trials need 5 years before the best skill-less
+  Sharpe ratio is expected below 1. A budget check before the backtest, beside DSR. Needs #7''s N and
+  #89''s independent N.'

@@ -1,0 +1,6 @@
+credit: Reider & Michalka, 2023 MEAP
+section: 'Evaluation: Sharpe inference and overfitting'
+status: not applicable
+why: An advisor's parts in Python, from risk profiling to Black–Litterman. Its bootstrap drops time, and
+  its Black–Litterman covariance omits Ω⁻¹. Its naive risk parity is the harness's inverse-volatility
+  benchmark.

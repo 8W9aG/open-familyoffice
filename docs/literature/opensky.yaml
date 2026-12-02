@@ -1,0 +1,6 @@
+credit: OpenSky, read 2026
+section: Data sources and point-in-time data
+status: planned
+why: Crowd-sourced flight tracking. Its REST API keeps an hour, and its full history is free only for
+  universities and governments. Its coverage grows with its volunteers, so counts must be divided by a
+  measure of coverage. Aggregates only, never one aircraft.

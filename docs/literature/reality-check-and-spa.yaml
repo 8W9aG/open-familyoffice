@@ -1,0 +1,5 @@
+credit: White (2000), Hansen, 2005
+section: 'Evaluation: Sharpe inference and overfitting'
+status: planned
+why: 'Bootstrap tests of whether the best of many strategies beats a benchmark after the whole search.
+  #11 implements Hansen''s SPA against buy-and-hold and 1/N.'

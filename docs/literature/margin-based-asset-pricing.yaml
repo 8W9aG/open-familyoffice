@@ -1,0 +1,5 @@
+credit: Gârleanu & Pedersen, 2011
+section: 'Evaluation: Sharpe inference and overfitting'
+status: used
+why: Required returns rise with margin times the shadow cost of capital, and every asset earns the same
+  alpha per margin. The capital-efficiency paper's return on capital divides by this margin.

@@ -1,0 +1,55 @@
+"""One backtest's results, as :func:`harness.simulate` gives them.
+
+It was in :mod:`harness`, moved out so that the harness stays under its line limit (#1069).
+:mod:`harness` imports it again, so ``harness.Run`` still names it.
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+
+from open_familyoffice.dividend_tax import Dividend
+from open_familyoffice.matching import Trade
+
+
+@dataclass(frozen=True)
+class Run:
+    """One backtest's results.
+
+    Attributes:
+        times: The end time of each period, as ISO 8601 times.
+        returns: Each period's return, net of costs.
+        turnover: The mean of each rebalance's summed absolute weight changes.
+        costs: The total cost, in currency.
+        trades: Every fill, in currency, for the tax.
+        short: Whether it ever held a short position, which puts the tax out of scope.
+        held: The weights held over each period (#219).
+        bills: The bill return of each period, which idle cash earned, or none when no
+            rate was known (#461).
+        financing: The total margin spread and borrow fees, in currency (#554).
+        max_fill_share: The largest fill's share of its bar's volume (#383).
+        capped: The fills cut to :data:`stress.PARTICIPATION` of their bar's volume.
+        unvolumed: The fills at a bar with no volume, which no cap could limit.
+        dividends: The dividends received on long positions, each at its pay day (#432).
+        unfilled: The maker orders that didn't fill because the next bar didn't trade
+            through (#439).
+        touched: The unfilled maker orders that touched the limit without trading through.
+        ruined: The end time of the period that lost all the capital, or None (#1069).
+    """
+
+    times: tuple[str, ...]
+    returns: tuple[float, ...]
+    turnover: float
+    costs: float
+    trades: tuple[Trade, ...]
+    short: bool
+    held: tuple[dict[str, float], ...] = ()
+    bills: tuple[float, ...] = ()
+    financing: float = 0.0
+    max_fill_share: float = 0.0
+    capped: int = 0
+    unvolumed: int = 0
+    dividends: tuple[Dividend, ...] = ()
+    unfilled: int = 0
+    touched: int = 0
+    ruined: str | None = None

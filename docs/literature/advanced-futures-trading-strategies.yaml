@@ -1,0 +1,6 @@
+credit: Carver, 2023
+section: Bonds, FX and commodities
+status: planned
+why: 'Thirty futures strategies on 102 instruments after costs, with parameters pooled and mostly fixed.
+  Trend and carry give a Sharpe of 1.27, and most additions move it by less than its error. #391 adds
+  a futures venue.'

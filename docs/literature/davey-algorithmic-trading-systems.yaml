@@ -1,0 +1,6 @@
+credit: Davey, 2014
+section: 'Evaluation: Sharpe inference and overfitting'
+status: planned
+why: 'A retail futures trader''s process: limited tests, random "monkey" baselines, walk-forward, Monte
+  Carlo of trades, then three to six months on paper. Its contest results are told, and the markets were
+  chosen on results. RQ5 and #425 use it.'

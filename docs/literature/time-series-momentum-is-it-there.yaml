@@ -1,0 +1,5 @@
+credit: Huang, Li, Wang & Zhou, 2020
+section: 'Evaluation: Sharpe inference and overfitting'
+status: planned
+why: 'The critique of MOP: only 8 of 55 assets predict their own returns. Holding each asset by the sign
+  of its historical mean earns about as much. A trend strategy here must beat that benchmark after costs.'

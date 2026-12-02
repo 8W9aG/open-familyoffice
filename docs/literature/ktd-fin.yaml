@@ -1,0 +1,7 @@
+title: From Knowing to Doing (KTD-Fin)
+credit: Zhu et al., 2026
+section: Forecasts, calibration and scoring
+status: planned
+why: 'Ten frontier LLMs on masked CSI300 prices: five beat buy-and-hold, yet nine show negative Barra
+  selection alpha, and masked probes leak dates above chance. Supports #731''s factor attribution and
+  O10 (#32).'

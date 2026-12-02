@@ -1,0 +1,5 @@
+credit: Novy-Marx & Velikov, 2016
+section: Trading costs and tax
+status: planned
+why: 'Effective spreads cut most anomalies with over 50% monthly turnover to nothing, and a buy/hold spread
+  cuts costs by 42%. The cost model (#9) needs a spread per stock, which #255 adds.'

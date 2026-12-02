@@ -1,0 +1,6 @@
+credit: Antonopoulos & Harding, 2023
+section: Crypto market data
+status: planned
+why: How Bitcoin's blocks, fees, halvings and finality work. On-chain data are point-in-time once six
+  blocks deep, but block timestamps are set by miners. Moving coins costs an auctioned fee and about an
+  hour.

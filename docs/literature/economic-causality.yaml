@@ -1,0 +1,6 @@
+credit: Sackfield, 2026
+section: Causality and the dependency graph
+status: planned
+why: 'The maintainer''s post: a panel of gradient-boosted trees whose feature importances, drawn as a
+  graph, are read as what drives what. Importance is predictive use, not cause, and the post has no out-of-sample
+  test. #187''s graph should label its edges, and #188, #189, #311 and #312 hold the causal methods.'

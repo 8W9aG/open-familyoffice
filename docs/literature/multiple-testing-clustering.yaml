@@ -1,0 +1,6 @@
+title: A Data Science Solution to the Multiple-Testing Crisis
+credit: López de Prado, 2019
+section: 'Evaluation: Sharpe inference and overfitting'
+status: planned
+why: 'Clusters 6,385 logged trials by their correlations and deflates the chosen cluster''s Sharpe ratio
+  for the number of clusters. #89 estimates the effective number of trials this way.'

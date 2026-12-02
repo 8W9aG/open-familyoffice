@@ -1,0 +1,5 @@
+credit: Kelly & Xiu, 2023
+section: 'Evaluation: Sharpe inference and overfitting'
+status: planned
+why: Surveys ML return prediction, text and OHLCV image models, latent factor pricing, and cost-aware
+  portfolios. Opens follow-up reviews of cost-aware aim portfolios (#1012) and OHLCV chart trends (#1013).

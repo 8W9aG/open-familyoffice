@@ -1,0 +1,5 @@
+credit: De Capitani, 2011, journal 2014
+section: 'Evaluation: Sharpe inference and overfitting'
+status: used
+why: 'Asymptotic variances and intervals for Sortino and Omega, for i.i.d. and α-mixing returns. #8 takes
+  its Sortino definition from it, and it is the start of RQ2 (#29).'

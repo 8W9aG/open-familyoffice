@@ -1,0 +1,6 @@
+credit: Harvey & Liu, 2020
+section: 'Evaluation: Sharpe inference and overfitting'
+status: planned
+why: 'A double bootstrap estimates both false and missed discoveries on the actual data. The right t cutoff
+  depends on the data and on the share of true strategies. #11 can test its method on the repo''s own
+  trials this way.'

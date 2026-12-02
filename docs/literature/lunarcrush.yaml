@@ -1,0 +1,6 @@
+credit: LunarCrush, read 2026
+section: Data sources and point-in-time data
+status: planned
+why: A paid source of social attention and sentiment, hourly since 2020. Its history isn't shown to be
+  point-in-time, engagements grow after their hour, and its Galaxy Score and AltRank contain the price.
+  Only data the tick collects can be trusted, from raw counts.

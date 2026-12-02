@@ -1,0 +1,5 @@
+credit: Magdon-Ismail & Atiya, 2004
+section: 'Evaluation: Sharpe inference and overfitting'
+status: planned
+why: 'The expected maximum drawdown of a Brownian motion with drift, and a Calmar ratio normalised for
+  the length of the record. #8 reports drawdown with its period.'

@@ -1,0 +1,7 @@
+title: The Impact of Stock Market Price Fourier Transform Analysis on the GRU Classifier Model
+credit: Radojičić & Kredatus, 2020
+section: Forecasts, calibration and scoring
+status: not applicable
+why: Fourier features of AAPL's order book raise a GRU's F1 from 0.02 to 0.13, but the paper gives no
+  base rate. A model that always buys scores 0.13 at a 7% base rate. A second test fails at the paper's
+  level when redone as a t-test.

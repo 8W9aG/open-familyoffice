@@ -1,0 +1,6 @@
+credit: Asness, Moskowitz & Pedersen, 2013
+section: 'Evaluation: Sharpe inference and overfitting'
+status: planned
+why: 'Value and momentum earn premia in eight markets and correlate at about −0.6, so a 50/50 combination
+  had a Sharpe ratio of 1.59 before costs. No costs are charged, and the weights use the whole sample.
+  It gives #425''s rule. Free data builds currencies and US stocks, not all eight markets.'

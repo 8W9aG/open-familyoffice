@@ -1,0 +1,5 @@
+credit: MacLean, Thorp & Ziemba, 2010
+section: Forecasts, calibration and scoring
+status: planned
+why: Kelly maximises long-run growth with known odds, but its bets can be huge, and twice Kelly grows
+  at only the risk-free rate. A strategy's staking rule and the verdict (#12) use it.
