@@ -39,3 +39,50 @@ In `spy-intraday-momentum`, trading every single afternoon regardless of afterno
 Expected: cutting daily round trips roughly in half should bring trading costs inside Carver's one-third limit (`trading speed` pass), raise annualised net return above three-month Treasury bills (`excess after costs and tax > 0` against `cash`), and achieve a higher gross and net Sharpe ratio over cash than `spy-intraday-momentum` (−0.0085 per-period excess Sharpe), while passing `DSR` (0.95).
 
 Refuted if mean excess return over `cash` after costs is at or below zero, if `DSR` fails 0.95, if costs still exceed Carver's one-third limit, or if the gross last-half-hour directional return on confirmed days (`r_1` and `r_12` same sign) is zero or negative in `2024–2026` (confirming that intraday momentum in `SPY` has decayed out of sample even on confirmed days).
+
+## The result
+
+The test: `scripts/backtest.py spy-intraday-momentum-confirm`, on Yahoo Finance hourly bars for `SPY` from 2024-01-04 to 2026-12-01 (5,071 hourly bars, 2.91 years). Idle cash earns FRED's three-month bill rate (`DTB3`), fills pay IBKR costs and a 0.20%/yr default short borrow fee, and the benchmark is `cash` (`DTB3`). Because the strategy holds short positions, the harness reports before UK tax.
+
+**Verdict label: candidate.** Look-ahead oracle, deflated Sharpe ratio (**DSR 1.000** against 0.95, over 1 trial), **excess after costs and tax** (**+0.000005 a period** vs `cash`), position (5.70% mean gross exposure / time in market), regulated venues, and **trading speed** (costs fell from 43% of gross Sharpe in `spy-intraday-momentum` down to **19%**, cleanly inside Carver's one-third limit) all passed. **StepM** (does not reject zero alpha at a 10% family-wise error rate), **tax** (short positions not covered), and **competitor** (`SPY`, −0.000071 a period) failed.
+
+| Metric | Strategy, net (before tax) | Cash benchmark (`DTB3`) | `spy-intraday-momentum` (unfiltered) |
+| --- | --- | --- | --- |
+| Total | +16.6% | +13.4% | +9.7% |
+| A year | +5.4% | +4.4% | +3.2% |
+| Volatility | 2.3% | 0.3% | 3.2% |
+| Sharpe ratio | +2.26 | +16.41 | +1.02 |
+| Max drawdown | −1.2% | 0.0% | −1.9% |
+
+Turnover dropped in half from 22.1% to 11.4% a rebalance, costs fell from 7.0% to **3.7%** of capital (19% of gross Sharpe), capital efficiency was +16.8%/yr, and annualised excess Sharpe ratio over cash rose to **+0.41** (reversing `spy-intraday-momentum`'s negative excess over cash).
+
+**Critical finding — gross signal decomposition (harness feed vs. true same-day bars).** Decomposing the signal before costs uncovered a major interaction between hourly `yahoo-finance` bars and `fetchers.BACKFILL["yahoo-finance"] = 1 day`:
+
+| Signal definition (final half-hour `15:30–16:00`, before costs) | Trades | Mean (bps/trade) | Cumulative sum | Win rate | `t`-stat |
+| --- | --- | --- | --- | --- | --- |
+| **Harness feed (24h `BACKFILL` lag — uses `t−1` signals):** | | | | | |
+| Unfiltered `r_1` alone (`spy-intraday-momentum`) | 560 | +0.58 | +3.23% | 48.6% | +0.60 |
+| Confirmed (`r_1` & `r_12` same sign) | 289 | +2.16 | +6.23% | 49.5% | +1.57 |
+| — Long confirmed (`r_1 > 0, r_12 > 0`) | 162 | +0.66 | +1.06% | 48.8% | +0.50 |
+| — Short confirmed (`r_1 < 0, r_12 < 0`) | 127 | +4.07 | +5.16% | 50.4% | +1.54 |
+| Disagreed (`r_1` & `r_12` opposite sign, dropped) | 271 | −1.11 | −3.00% | 47.6% | −0.83 |
+| **True same-day `SPY@hourly` (zero backfill lag — uses day `t` signals):** | | | | | |
+| Unfiltered `r_1` alone (all 721 days) | 721 | −0.95 | −6.84% | 48.1% | −1.17 |
+| Confirmed (`r_1` & `r_12` same sign) | 375 | −1.86 | −6.99% | 46.9% | −1.81 |
+| — Long confirmed (`r_1 > 0, r_12 > 0`) | 212 | −1.34 | −2.84% | 45.8% | −1.11 |
+| — Short confirmed (`r_1 < 0, r_12 < 0`) | 163 | −2.55 | −4.15% | 48.5% | −1.44 |
+| Disagreed (`r_1` & `r_12` opposite sign) | 346 | +0.04 | +0.15% | 49.4% | +0.03 |
+
+Because `fetchers.BACKFILL["yahoo-finance"]` is `timedelta(days=1)` (written for daily bars), every hourly bar becomes visible 24 hours after its bar start. At Tuesday `14:30` New York time, the last visible bar in `data` is **Monday `14:30` New York time** (which still satisfies `14.5 <= clock < 15`), while on Mondays and post-holiday days the last visible bar is Friday `15:30` (skipped). Consequently, **both `spy-intraday-momentum` and `spy-intraday-momentum-confirm` actually traded today's final half-hour (`15:30–16:00`) on yesterday's (`t−1`) morning and afternoon returns**. Under that unintended 24-hour lag, confirmed days beat disagreed days by +3.26 bps/trade (Welch `t = +1.71`), producing the positive +5.4%/yr net backtest result.
+
+**The same-day thesis did not hold.** When evaluated on the actual same-day `SPY@hourly` bars with zero artificial 24-hour delay, the gross last-half-hour directional return on confirmed days was **−1.86 bps/trade** (−6.99% cumulative, `t = −1.81`; negative on both the long and short legs) and worse than disagreed days (+0.04 bps/trade, Welch `t = −1.16`). Thus, despite the `candidate` verdict and +1.0%/yr net excess over cash in the harness run, the true same-day `SPY` intraday momentum edge of Gao, Han, Li & Zhou (2018) did not hold out of sample in `2024–2026`. This strategy should **not** be promoted to paper trading on the basis of a 24-hour backfill artefact.
+
+## What it did without
+
+- **Hourly-appropriate backfill delay (`BACKFILL`).** `fetchers.BACKFILL["yahoo-finance"]` applies a 1-day delay to hourly Yahoo bars, shifting intraday `clock` and `return` signals back by 24 hours and dropping Mondays and post-holiday days. Fixing hourly visibility in the harness (e.g., keying `BACKFILL` by horizon or setting bar visibility to bar close) is needed before any intraday Yahoo Finance strategy can be trusted.
+- **Longer intraday sample and UK tax on shorts.** Yahoo keeps only ~730 days of hourly bars (insufficient power for StepM), and `tax.py` does not cover short positions.
+- **Shared-family DSR ledger.** Tracked in #1217 (`DSR` here counted 1 trial in the standalone store rather than 2 trials with `spy-intraday-momentum`).
+
+## Literature issues opened
+
+- None: both Gao, Han, Li & Zhou (2018) (`docs/literature/market-intraday-momentum.md`) and McLean & Pontiff (2016) (`docs/literature/post-publication-decay.md`) are already reviewed in full in `docs/literature/`.
