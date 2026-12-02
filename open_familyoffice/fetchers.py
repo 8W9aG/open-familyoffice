@@ -19,6 +19,7 @@ from typing import TYPE_CHECKING, Any
 
 from open_familyoffice import (
     aqr,
+    coinbase,
     earnings,
     insiders,
     membership,
@@ -61,11 +62,13 @@ BACKFILL = {"yahoo-finance": timedelta(days=1), "spinco-prices": timedelta(days=
             "french-library": timedelta(days=70), "aqr-data-library": timedelta(days=70),
             "sec-edgar": timedelta(0), "macro-calendar": timedelta(0),
             # A day's page views come out some hours after the day ends (#964).
-            wikipedia.DATASET: timedelta(days=1)}  # fmt: skip
+            wikipedia.DATASET: timedelta(days=1),
+            # A daily candle starts at 00:00 UTC and closes a day later (#935).
+            coinbase.DATASET: timedelta(days=1)}  # fmt: skip
 # An hourly bar is public at its close, not a day after its start (#1229). Yahoo's last US bar
 # of a day starts at 15:30 New York time and closes at 16:00. So it is public 30 minutes late.
 # A dataset with no entry here keeps its daily delay for hourly bars, which is later.
-HOURLY_BACKFILL = {"yahoo-finance": HOUR}
+HOURLY_BACKFILL = {"yahoo-finance": HOUR, coinbase.DATASET: HOUR}
 # Yahoo's event fields. A bar keeps one only when it is not 0, that is, on an ex-date (#272).
 YAHOO_ACTIONS = ("Dividends", "Stock Splits")
 _xbrl_cache: dict[int, dict[str, Any]] = {}  # the last company-facts file, keyed by CIK (#855)
@@ -474,4 +477,5 @@ FETCHERS: dict[str, Fetcher] = {
     "index-history": membership.fetch, "french-library": french, "aqr-data-library": aqr.fetch,
     "alpha-vantage": alpha_vantage, wikipedia.DATASET: wikipedia.fetch,
     spincos.DATASET: functools.partial(spincos.fetch, get=_sec_paced, history=yahoo),
+    coinbase.DATASET: coinbase.fetch,
 }  # fmt: skip

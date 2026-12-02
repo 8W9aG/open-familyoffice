@@ -1,0 +1,15 @@
+name: "Wheat against corn: buy the grain that lagged its substitute"
+description: "A relative-value pair on two feed substitutes, after Gatev, Goetzmann and Rouwenhorst (2006). Each week it holds whichever of Chicago wheat (ZW) and corn (ZC) futures has the lower 12-month return long, and the other short, in equal halves, so it bets on the wheat-to-corn price ratio reverting. The paper's two-standard-deviation entry trigger can't be said for both legs, so the rule is always in the pair. Yahoo's continuous front months carry unadjusted roll jumps (#464). The benchmark is 1/N of the two held long. It is prelive: it trades nothing until promoted."
+horizon: weekly
+status: prelive
+tickers: [ZW, ZC]
+parameters:
+  window: 252
+  zero: 0
+  holdings: 1
+rule:
+  score: difference(value(zero), return(price, window))
+  sizing:
+    weights: equal
+    side: long_short
+    top: holdings
