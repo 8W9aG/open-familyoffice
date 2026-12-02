@@ -36,3 +36,40 @@ Evaluating a 90-day trend signal once a week separates genuine multi-month bull/
 Expected: a sharp drop in turnover and trading costs relative to `crypto-momentum` (costs falling from 82% of gross Sharpe to under Carver's 33% threshold), a higher net annualized return and net Sharpe ratio than `crypto-momentum` (+16.8%/yr, Sharpe +0.56), and a shallower maximum drawdown than `1/N` buy-and-hold (−83.4%). Because `BTC-USD` and `ETH-USD` are survivor coins that compounded at +49.4%/yr, beating `1/N` on raw mean return while sitting in cash during bear phases remains a high bar (so StepM / mean excess return over `1/N` may still fail even if risk-adjusted Sharpe improves substantially).
 
 Refuted if trading costs still take more than a third of gross Sharpe ratio, if net Sharpe ratio fails to improve over `crypto-momentum`'s +0.56 or lags `1/N`'s +0.94, if gross weekly returns on positive-90d coin-weeks do not beat negative-90d coin-weeks, or if the deflated Sharpe ratio fails the harness's 0.95 level.
+
+## The result
+
+The test: `scripts/backtest.py crypto-momentum-90d`, on Yahoo Finance daily `BTC-USD` and `ETH-USD` bars from 2014-09-18 to 2026-12-02 (4,458 periods, 623 weekly rebalances after the 90-day warm-up), in the exact same rule family (`spec.family`) as `crypto-momentum`. Idle cash earns FRED's three-month bill rate (`DTB3`). Fills pay IBKR US stock costs (with Abdi–Ranaldo daily CHL spread estimates) and UK tax.
+
+**Verdict label: candidate.** Look-ahead oracle, deflated Sharpe ratio (**DSR 0.993** against 0.95, over 1 trial), position (mean gross exposure 62.18%), and UK tax all passed. **StepM failed** (does not reject zero alpha at a 10% family-wise error rate), and **excess after costs and tax failed** (−0.002183 a period against `1/N` buy-and-hold; −0.002183 against market competitor `BTC-USD`).
+
+| Metric | Strategy, net (`lookback: 90`) | Original `crypto-momentum` (`lookback: 7`) | Buy and hold (`1/N`) |
+| --- | --- | --- | --- |
+| Total | +1,751.1% | +566.9% | +12,959.2% |
+| A year | +27.0% | +16.8% | +49.1% |
+| Volatility | 58.0% | 54.9% | 65.8% |
+| Sharpe ratio | +0.71 | +0.56 | +0.94 |
+| Max drawdown | −80.6% | −86.3% | −83.4% |
+
+Lengthening `lookback` from 7 to 90 days cut daily turnover almost fourfold (8.69% → **2.23%**) and lifted annualized net return by +10.2 percentage points (+16.8%/yr → **+27.0%/yr**) and net Sharpe from +0.56 to **+0.71**, while trimming max drawdown from −86.3% to −80.6%. However, `trading speed` still failed Carver's threshold: cumulative costs reached **1,020.1% of capital** over 12.2 years (down from 1,703.3% in `crypto-momentum`), still taking **67%** of the Sharpe ratio before costs.
+
+**The signal before costs.** Splitting the 623 weekly rebalances into positive-90d versus negative-90d coin-weeks shows both why the trend signal has directional content and why it still trails passive `1/N` even before trading costs:
+
+| Slice | Observations | Mean gross (%/wk) | t-stat | Hit rate | Annualized gross |
+| --- | --- | --- | --- | --- | --- |
+| Positive-90d coin-weeks (`> 0`) | 606 | +1.40% | +3.32 | 51.65% | — |
+| Negative-90d coin-weeks (`<= 0`) | 476 | +0.66% | +1.39 | 52.31% | — |
+| Gross strategy weekly (0% on cash) | 623 | +0.89% | +2.74 | 33.07% | +46.4%/yr, vol 58.7%, SR +0.79 |
+| Gross `1/N` weekly (`BTC-USD`/`ETH-USD`) | 623 | +1.27% | +3.18 | 54.25% | +66.2%/yr, vol 72.0%, SR +0.92 |
+
+**Did the thesis hold? Only partially — refuted against its target criteria.** The turnover diagnosis was confirmed: moving from a 7-day to a 90-day lookback cut turnover 4×, raised net returns by +10.2%/yr, and lifted net Sharpe from +0.56 to +0.71, while positive-90d coin-weeks earned more than twice the mean return of negative-90d coin-weeks (+1.40% vs +0.66%/wk). Yet three explicit refutation criteria triggered: (1) costs still consumed 67% of gross Sharpe (over Carver's 33% limit), driven by wide Abdi–Ranaldo CHL spreads on volatile crypto bars; (2) negative-90d coin-weeks still averaged +0.66%/wk (strong post-crash rebounds occur while trailing 90-day returns remain negative), so stepping into cash reduced gross Sharpe (+0.79 vs +0.92 for `1/N`) even before costs; and (3) net Sharpe (+0.71) remained well below `1/N` buy-and-hold (+0.94).
+
+## What it did without
+
+- **A cross-section of coins with dead coins included (#663).** Liu, Tsyvinski and Wu (2022) rank a cross-section of 100–1,500 coins; on two survivor coins (`BTC-USD`, `ETH-USD`), unconditional long returns are +49%/yr, making any cash-timing rule hard to beat `1/N` on mean return.
+- **A dedicated crypto exchange cost model.** The harness prices fills using IBKR US stock fees plus daily Abdi–Ranaldo CHL spreads derived from 24/7 high-low ranges, which produces wide spread estimates on high-volatility crypto bars.
+- **The full paper.** Only the abstract and summary findings of Liu and Tsyvinski (2021) were read before testing; #1158 asks for a full review.
+
+## Literature issues opened
+
+- #1158: Liu and Tsyvinski (2021), *Risks and returns of cryptocurrency* (*The Review of Financial Studies*). Liu, Tsyvinski and Wu (2022) and Carver (2015) are already reviewed in `docs/literature/`.
