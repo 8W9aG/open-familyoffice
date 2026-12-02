@@ -115,6 +115,32 @@ def _short(text: str) -> str:
     return lines[0][:WIDTH] if lines else ""
 
 
+def task_line(event: Mapping[str, Any]) -> str | None:
+    """Return one short line for a task event that a subagent or a command sends.
+
+    claude -p streams few messages of a subagent. It sends a ``task_started`` event when a
+    subagent or a command starts, and a ``task_notification`` event when it ends.
+
+    Args:
+        event: A ``system`` event from ``claude -p --output-format stream-json --verbose``.
+
+    Returns:
+        A line such as ``agent: Fetch the paper`` or ``done: Run the tests (completed, 24s)``,
+        or None for any other event.
+    """
+    subtype = event.get("subtype")
+    if subtype == "task_started":
+        kind = {"local_agent": "agent", "local_bash": "command"}.get(
+            str(event.get("task_type")), "task"
+        )
+        return f"{kind}: {_short(str(event.get('description') or ''))}".rstrip(": ")
+    if subtype == "task_notification":
+        seconds = int(event.get("duration_ms") or 0) // 1000
+        summary = _short(str(event.get("summary") or ""))
+        return f"done: {summary} ({event.get('status') or 'ended'}, {seconds}s)"
+    return None
+
+
 def progress_lines(event: Mapping[str, Any]) -> list[str]:
     """Return one short line for each tool call and text block in a stream-json event.
 
@@ -122,9 +148,12 @@ def progress_lines(event: Mapping[str, Any]) -> list[str]:
         event: One event from ``claude -p --output-format stream-json --verbose``.
 
     Returns:
-        Lines such as ``Bash: make test`` or ``text: Claimed draw-1``. An event that is not
-        an assistant message gives no lines.
+        Lines such as ``Bash: make test`` or ``text: Claimed draw-1``. A task event gives
+        the line of :func:`task_line`. Any other event gives no lines.
     """
+    if event.get("type") == "system":
+        line = task_line(event)
+        return [line] if line else []
     if event.get("type") != "assistant":
         return []
     content = (event.get("message") or {}).get("content") or []

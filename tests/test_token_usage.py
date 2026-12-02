@@ -196,10 +196,12 @@ def test_agent_loop_dry_run_and_mocked_execution(tmp_path):
         text=True,
         check=True,
     )
-    assert (
-        "claude -p /land-experiment --output-format stream-json --verbose --no-session-persistence"
-        in dry.stdout
-    )
+    # The prompt names the skill's file, not "/land-experiment", so no forked subagent hides
+    # the run's work from the stream.
+    assert dry.stdout.startswith("claude -p Run\\ the\\ land-experiment\\ skill.")
+    assert ".claude/skills/land-experiment/SKILL.md" in dry.stdout
+    assert "claude -p /" not in dry.stdout
+    assert "--output-format stream-json --verbose --no-session-persistence" in dry.stdout
     assert "--max-budget-usd 5" in dry.stdout
     assert "logs/land-experiment.jsonl" in dry.stdout
 
@@ -433,3 +435,19 @@ def test_the_summary_line_names_another_provider_and_gives_no_cost(tmp_path, cap
     log = tmp_path / "l.jsonl"
     assert token_usage.stream([json.dumps(RESULT_EVENT)], 2, log, None, True, "muse/m") == 0
     assert "driver=muse/m" in capsys.readouterr().out
+
+
+def test_task_events_show_what_a_subagent_or_a_command_does():
+    started = {"type": "system", "subtype": "task_started", "task_type": "local_bash",
+               "description": "Draw the next experiment\nmore"}  # fmt: skip
+    assert token_usage.progress_lines(started) == ["command: Draw the next experiment"]
+    agent = {**started, "task_type": "local_agent", "description": "Fetch the paper"}
+    assert token_usage.progress_lines(agent) == ["agent: Fetch the paper"]
+    other = {**started, "task_type": "remote", "description": ""}
+    assert token_usage.progress_lines(other) == ["task"]
+    done = {"type": "system", "subtype": "task_notification", "status": "completed",
+            "summary": "Draw the next experiment", "duration_ms": 24326}  # fmt: skip
+    assert token_usage.progress_lines(done) == ["done: Draw the next experiment (completed, 24s)"]
+    bare = {"type": "system", "subtype": "task_notification"}
+    assert token_usage.progress_lines(bare) == ["done:  (ended, 0s)"]
+    assert token_usage.progress_lines({"type": "system", "subtype": "init"}) == []
