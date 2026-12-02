@@ -29,6 +29,17 @@
   {% call fact("Weighting") %}{{ unit.weighting or ("fixed" if unit.holdings[0].weight is not none else "equal") }}{% if unit.window %} ({{ unit.window }}-bar trailing window){% endif %}{% endcall %}
   {% call fact("Tickers") %}{{ unit_links(root, "tickers", unit.tickers) }}{% endcall %}
 </dl>
+{% if unit.wanted %}
+<section class="mt-6">
+  <h2 class="text-lg font-semibold">Wanted datasets</h2>
+  <ul class="mt-2 space-y-1 text-sm">
+    {% for w in unit.wanted %}
+    <li><span class="font-mono">{{ w.dataset }}</span> ({{ w.provider }}, {{ w.access }}{% if w.cost %}, {{ w.cost }}{% endif %}, {{ w.impact }} impact): {{ w.adds }} — <span class="text-slate-600 dark:text-slate-400">{{ w.expected }}</span></li>
+    {% endfor %}
+  </ul>
+  <p class="mt-2 text-xs text-slate-600 dark:text-slate-400"><a class="text-brand-700 underline underline-offset-2 dark:text-brand-400" href="{{ root }}datasets/wanted/index.html">See all ranked wanted datasets</a>.</p>
+</section>
+{% endif %}
 {% if writeup %}
 <section class="mt-8 prose prose-slate dark:prose-invert max-w-none">{{ writeup | safe }}</section>
 {% endif %}
