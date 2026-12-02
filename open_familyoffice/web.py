@@ -6,10 +6,14 @@ so ``urllib.request.urlopen`` in ``fetchers`` and ``fred`` follows its rules (#4
 
 from __future__ import annotations
 
+import gzip
+import io
 import os
 import urllib.error
 import urllib.parse
 import urllib.request
+import zipfile
+from collections.abc import Iterator
 from typing import Any
 
 # The environment variables whose values go in a provider's query string, never in a status.
@@ -18,6 +22,8 @@ KEYS = ("FRED_API_KEY", "ALPHA_VANTAGE_API_KEY")
 # biggest replies the fetchers get, at tens of megabytes.
 MAX_BYTES = 128 * 1024 * 1024
 MAX_PAGES = 1_000  # the most pages that one paged pull may request
+CHUNK = 65_536  # chunk size for bounded archive reads
+ZIP_CODECS = (zipfile.ZIP_STORED, zipfile.ZIP_DEFLATED)  # codecs that honor chunked reads
 
 
 def read(response: Any, what: str, cap: int | None = None) -> bytes:
@@ -41,6 +47,110 @@ def read(response: Any, what: str, cap: int | None = None) -> bytes:
     if len(data) > cap:
         raise ValueError(f"{what}: the reply is over {cap} bytes")
     return data
+
+
+def read_bounded(stream: Any, what: str, cap: int) -> bytes:
+    """Read a binary stream in fixed chunks, refusing payloads over ``cap`` bytes.
+
+    Args:
+        stream: A readable binary stream, such as a ``ZipExtFile`` or ``GzipFile``.
+        what: What the stream is, for the error message.
+        cap: The maximum number of bytes allowed.
+
+    Returns:
+        The decompressed bytes.
+
+    Raises:
+        ValueError: The stream yields more than ``cap`` bytes.
+    """
+    parts: list[bytes] = []
+    total = 0
+    while True:
+        chunk = stream.read(min(CHUNK, cap + 1 - total))
+        if not chunk:
+            return b"".join(parts)
+        total += len(chunk)
+        if total > cap:
+            raise ValueError(f"{what} is over {cap} bytes")
+        parts.append(chunk)
+
+
+def read_lines(stream: Any, what: str, cap: int) -> Iterator[bytes]:
+    """Yield lines from a binary stream in bounded chunks, refusing streams over ``cap`` bytes.
+
+    Args:
+        stream: A readable binary stream.
+        what: What the stream is, for the error message.
+        cap: The maximum cumulative bytes allowed across the whole stream.
+
+    Yields:
+        Each line as raw bytes.
+
+    Raises:
+        ValueError: The stream yields more than ``cap`` bytes.
+    """
+    buf = b""
+    total = 0
+    while True:
+        chunk = stream.read(min(CHUNK, cap + 1 - total))
+        if not chunk:
+            if buf:
+                yield buf
+            return
+        total += len(chunk)
+        if total > cap:
+            raise ValueError(f"{what} exceeds {cap} bytes")
+        buf += chunk
+        while b"\n" in buf:
+            line, buf = buf.split(b"\n", 1)
+            yield line + b"\n"
+
+
+def check_zip_member(info: zipfile.ZipInfo, what: str) -> None:
+    """Refuse ZIP compression methods that bypass bounded chunk reads.
+
+    Args:
+        info: The ZIP member metadata.
+        what: What the member is, for the error message.
+
+    Raises:
+        ValueError: The member uses an unsupported compression method.
+    """
+    if info.compress_type not in ZIP_CODECS:
+        raise ValueError(f"{what}: unsupported zip compression {info.compress_type}")
+
+
+def unzip(archive: zipfile.ZipFile, member: str | zipfile.ZipInfo, what: str, cap: int) -> bytes:
+    """Extract one ZIP member with codec validation and a strict decompressed byte cap.
+
+    Args:
+        archive: The open ZIP archive.
+        member: The member name or :class:`zipfile.ZipInfo`.
+        what: What the member is, for the error message.
+        cap: The maximum decompressed bytes allowed.
+
+    Returns:
+        The decompressed member bytes.
+    """
+    info = archive.getinfo(member) if isinstance(member, str) else member
+    check_zip_member(info, what)
+    with archive.open(info) as raw:
+        return read_bounded(raw, what, cap)
+
+
+def gunzip(raw: bytes, what: str, cap: int) -> bytes:
+    """Decompress a gzip payload with a strict output byte cap.
+
+    Args:
+        raw: The compressed gzip bytes.
+        what: What the payload is, for the error message.
+        cap: The maximum decompressed bytes allowed.
+
+    Returns:
+        The decompressed bytes.
+    """
+    with gzip.GzipFile(fileobj=io.BytesIO(raw)) as stream:
+        return read_bounded(stream, what, cap)
 
 
 def too_many_pages(what: str) -> str:

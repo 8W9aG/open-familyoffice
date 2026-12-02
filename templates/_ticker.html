@@ -17,4 +17,20 @@
   {% call fact("Dependency graph") %}{% if links %}{% for way, words in (("out", "It helps to predict"), ("in", "Helped to predict by")) %}{% if links[way] %}<p{% if not loop.first %} class="mt-2"{% endif %}>{{ words }}:</p>
     <ul class="mt-1 space-y-0.5">{% for other, e in links[way] %}<li>{% if other.ticker %}{{ unit_link(root, "tickers", other.ticker) }}{% else %}<span class="font-mono">{{ other.label }}</span>{% endif %}: {{ e.method }}, lag {{ e.lag }}, sign {{ "+" if e.sign > 0 else "−" }}, q {{ "%.2g" | format(e.q) }}, {{ e.frequency }}</li>{% endfor %}</ul>{% endif %}{% endfor %}{% else %}No usable edge in the latest build.{% endif %} <a class="underline" href="{{ root }}graph/index.html">The graph over every ticker.</a>{% endcall %}
 </dl>
+{% if news is not none %}
+<section class="mt-8">
+  <h2 class="text-lg font-semibold">Emotions in the news</h2>
+  {% if news.days %}
+  {% if news.chart %}<div class="mt-2">{{ news.chart }}</div>{% endif %}
+  <table class="mt-4 text-sm">
+    <caption class="text-left text-sm">Words per 1,000 for each emotion, on the last days with a mention</caption>
+    <thead><tr><th class="pr-3 text-left">Day</th><th class="pr-3 text-right">Mentions</th>{% for e in news.emotions %}<th class="pr-3 text-right">{{ e }}</th>{% endfor %}</tr></thead>
+    <tbody>{% for d in news.days %}<tr><td class="pr-3 font-mono">{{ d.time[:10] }}</td><td class="pr-3 text-right font-mono">{{ d.values.mentions|int }}</td>{% for e in news.emotions %}<td class="pr-3 text-right font-mono">{{ "%.1f"|format(d.values[e]) if e in d.values else "–" }}</td>{% endfor %}</tr>{% endfor %}</tbody>
+  </table>
+  {% else %}
+  <p class="mt-2 text-sm text-slate-500">No news counts yet. GDELT's counts start with the first hourly run after #963 (2026-12-01), with no history before it.</p>
+  {% endif %}
+  <p class="mt-2 text-sm text-slate-500">Each emotion's dimensions and example words are in the project's <span class="font-mono">docs/emotions.md</span>, fixed before any return was read (#965).</p>
+</section>
+{% endif %}
 {% endblock %}

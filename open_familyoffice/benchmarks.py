@@ -20,7 +20,7 @@ from typing import TYPE_CHECKING, Any
 
 import numpy as np
 
-from open_familyoffice import futures, paydates
+from open_familyoffice import futures, fxcarry, paydates
 from open_familyoffice.actions import CLOSE, DIVIDEND, basis
 from open_familyoffice.align import daily, trading_date
 from open_familyoffice.evaluation import WARNING, Check, Estimate
@@ -357,7 +357,7 @@ def aligned_market(
         spreads=spreads, volumes={ticker: vols}, pay_lags=pay_lags, currencies=money,
         highs={}, lows={},
     )  # fmt: skip
-    return futures.priced(aligned, {ticker: unit.contract})
+    return fxcarry.carried(futures.priced(aligned, {ticker: unit.contract}), registry, records)
 
 
 def _single_run(

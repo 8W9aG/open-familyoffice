@@ -1,0 +1,19 @@
+name: Gold timing on broad US dollar trend
+description: "Gold as a hedge against US dollar depreciation (Capie, Mills & Wood 2005; Reboredo 2013). At the start of each week it holds GLD when FRED's Nominal Broad US Dollar Index (DTWEXBGS, real-time ALFRED vintages starting January 2006) is below its trailing 126-bar moving average, and holds three-month Treasury bills otherwise. Weekly rebalancing matches FRED's weekly release cadence for DTWEXBGS, and the 126-bar window filters short-term FX noise. The benchmark is GLD bought and held. It is prelive: it trades nothing until promoted."
+horizon: weekly
+status: prelive
+tickers: [GLD]
+datasets:
+  - {dataset: fred, symbol: DTWEXBGS}
+parameters:
+  window: 126
+rule:
+  score:
+    price: {}
+  when:
+    lt:
+      a: {series: {dataset: fred, symbol: DTWEXBGS}}
+      b: {mean: {of: {series: {dataset: fred, symbol: DTWEXBGS}}, window: window}}
+  sizing:
+    weights: equal
+    side: long

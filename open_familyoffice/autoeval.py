@@ -27,13 +27,12 @@ from pathlib import Path
 from typing import Any
 
 from open_familyoffice.backtests import fingerprint
-from open_familyoffice.cash import RISK_FREE
 from open_familyoffice.costs import VENUES
 from open_familyoffice.evaluation import Evaluation
 from open_familyoffice.harness import Family, FamilyOf, Settings, evaluate
 from open_familyoffice.metrics import sharpe_ratio
 from open_familyoffice.store import Store
-from open_familyoffice.strategies import records, targets_for
+from open_familyoffice.strategies import harness_series, records, targets_for
 from open_familyoffice.trials import Ledger
 from open_familyoffice.units import LIVE, PRELIVE, Registry, Strategy
 
@@ -160,7 +159,7 @@ def trials_before(ledger: Ledger, family: str) -> FamilyOf:
 
 
 def missing(registry: Registry, store: Store, unit: Strategy) -> list[str]:
-    """The series of a strategy that the store has no line of yet, other than the bill rate.
+    """The series of a strategy that the store has no line of yet, other than the cash's rates.
 
     Args:
         registry: The registry.
@@ -168,10 +167,12 @@ def missing(registry: Registry, store: Store, unit: Strategy) -> list[str]:
         unit: The strategy.
 
     Returns:
-        Each such series as ``<dataset>/<symbol>``. The bill rate is optional (#461).
+        Each such series as ``<dataset>/<symbol>``. The bill rate and a pair's short rates are
+        optional (``strategies.harness_series``, #461, #1081).
     """
-    found = records(registry, store, [unit])
-    return [f"{s.dataset}/{s.symbol}" for s, lines in found.items() if s != RISK_FREE and not lines]
+    found, optional = records(registry, store, [unit]), harness_series(registry, unit)
+    return [f"{s.dataset}/{s.symbol}" for s, lines in found.items()
+            if s not in optional and not lines]  # fmt: skip
 
 
 def run(registry: Registry, store: Evaluations, now: datetime, cap: int = CAP,
