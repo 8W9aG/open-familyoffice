@@ -26,3 +26,31 @@ The coins have no quoted spread in the registry, so theirs are range-estimated (
 Expected: a positive mean return before costs on the held hours. After costs, positive only if the stretches are large enough to pay for range-estimated spreads.
 
 Refuted if the mean return after costs is at or below zero, or the deflated Sharpe ratio is below the harness's level.
+
+## The result
+
+The test: `scripts/backtest.py eth-btc-ratio-hourly`, on Yahoo's hourly BTC-USD and ETH-USD from 2024-12-03 to 2026-12-02 (17,472 periods), on the fixed hourly feed and clock (#1229, #1235), with idle cash at the three-month bill rate. Tax isn't applied, because the rules here don't cover shorts.
+
+**Verdict label: rejected.** The deflated Sharpe ratio is 0.000 against the level 0.95.
+
+| Metric | Strategy, net | 1/N of the two, held long |
+| --- | --- | --- |
+| Total | −41.3% | |
+| A year | −23.4% | −32.7% |
+| Volatility | 11.2% | |
+| Sharpe ratio | −2.33 | −0.48 |
+| Max drawdown | −42.3% | −65.1% |
+
+The book held the pair 15.2% of the hours. Costs came to 29.5% of capital.
+
+**The thesis did not hold, even before costs.** The harness reports that the rule's return before costs isn't positive. So in these two years, a stretch in the bitcoin-to-ether ratio kept going more often than it reversed, and holding the cheap coin against the dear one lost money. The same rule on gold and silver earned a Sharpe ratio of 1.49. A likely reason, not measured here, is that ether fell against bitcoin in long trends over this period, so a ratio stretch was often the start of a trend, not a dislocation.
+
+## What it did without
+
+- **Quoted spreads for crypto.** The coins' spreads are range-estimated (#1175). The rule lost before costs, so they don't decide it.
+- **A long sample.** About two years of hourly bars.
+- **Tax on shorts.** The tax rules don't cover short positions.
+
+## Literature issues opened
+
+None. Its source is reviewed already.
