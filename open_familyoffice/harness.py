@@ -50,7 +50,7 @@ from open_familyoffice.benchmarks import (
 from open_familyoffice.benchmarks import _period as _period
 from open_familyoffice.benchmarks import inverse_volatility as inverse_volatility
 from open_familyoffice.costs import CostModel
-from open_familyoffice.dividend_tax import Dividend
+from open_familyoffice.dividend_tax import Dividend, net_dividends
 from open_familyoffice.evaluation import Evaluation
 from open_familyoffice.feed import Feed, Lazy, incremental, incremental_scheduled
 from open_familyoffice.fetchers import BACKFILL
@@ -65,7 +65,6 @@ from open_familyoffice.schedule import due
 from open_familyoffice.spreads import lagged, monthly
 from open_familyoffice.strategies import Data, Targets, checked, harness_series, point_targets
 from open_familyoffice.stress import report
-from open_familyoffice.tax import net_dividends
 from open_familyoffice.units import Registry, Source, Strategy
 from open_familyoffice.verdict import Case, judge, mean_gross
 from open_familyoffice.vintages import estimated, releases
