@@ -2,7 +2,7 @@
   "strategy": "commodity-momentum-long-broad",
   "fingerprint": "797d5caee1ca0e941e756bc86de5a79aada64ac342c4ead6f8941d91a640e401",
   "context": "44ab4b87b3acc5c0149b116330ed60de86232fbf4783b60874c811a7db23b231",
-  "run": "2026-12-02T01:55:47.943053+00:00",
+  "run": "2026-12-02T02:35:24.209098+00:00",
   "start": "2000-07-18T04:00:00+00:00",
   "end": "2026-12-01T05:00:00+00:00",
   "periods": 6645,
@@ -25,8 +25,8 @@
     },
     {
       "name": "excess after costs and tax",
-      "passed": false,
-      "reason": "its mean excess over the benchmark is -0.000007 a period"
+      "passed": true,
+      "reason": "its mean excess over the benchmark is 0.000048 a period"
     },
     {
       "name": "position",
@@ -841,7 +841,7 @@
     {
       "name": "bad tick",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#439): ZW bar 2026-12-01T05:00:00+00:00 moved +6.24% (4.4\u03c3, over 4\u03c3)"
+      "reason": "a warning that doesn't change the verdict (#439): ZW bar 2026-12-01T05:00:00+00:00 moved +6.56% (4.6\u03c3, over 4\u03c3)"
     },
     {
       "name": "bad tick",
@@ -1280,10 +1280,10 @@
     }
   ],
   "strategy, net": {
-    "total": 0.9197951131450322,
-    "a year": 0.025040816832825774,
-    "volatility": 0.17553571618515904,
-    "sharpe": 0.22911535299736283,
+    "total": 0.9154571939282783,
+    "a year": 0.024952891507477926,
+    "volatility": 0.17552348292441985,
+    "sharpe": 0.22863058798770153,
     "max drawdown": -0.766303524734115
   },
   "buy and hold": {
@@ -1297,9 +1297,9 @@
     "costs": 1.6475777844917634,
     "turnover": 0.008558561119212063,
     "mean gross exposure": 0.7741568779828412,
-    "dsr": 0.8791756849726198,
-    "sharpe": 0.014432353024959346,
-    "sharpe, excess": 0.007591709490508541
+    "dsr": 0.8786786078161124,
+    "sharpe": 0.014401816879467342,
+    "sharpe, excess": 0.007560693462021477
   },
   "series": [
     ["2000-07-18T04:00:00+00:00", 0.0001664, 0.0001664],
@@ -7946,6 +7946,6 @@
     ["2026-11-25T05:00:00+00:00", -0.0116704, 0.0001147],
     ["2026-11-27T05:00:00+00:00", 0.0298156, 0.0002322],
     ["2026-11-30T05:00:00+00:00", -0.0078048, 0.0003483],
-    ["2026-12-01T05:00:00+00:00", 0.0257498, 0.0001156]
+    ["2026-12-01T05:00:00+00:00", 0.0234321, 0.0001156]
   ]
 }
