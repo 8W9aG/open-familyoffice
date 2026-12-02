@@ -11,7 +11,7 @@ from datetime import UTC, datetime, timedelta
 import pytest
 from click.testing import CliRunner
 
-from open_familyoffice import betas, cli, verdict
+from open_familyoffice import betas, cli, fetchers, verdict
 from open_familyoffice.actions import known_at
 from open_familyoffice.cash import RISK_FREE
 from open_familyoffice.harness import Settings, benchmark_runs, market, simulate
@@ -181,7 +181,7 @@ def test_the_market_takes_the_backfill_delays_and_stepm_fits_a_short_run(monkeyp
 
     monkeypatch.setattr(portfolios, "market", spy_market)
     monkeypatch.setattr(portfolios, "judge", spy_judge)
-    monkeypatch.setitem(portfolios.BACKFILL, "prices", timedelta(hours=2))
+    monkeypatch.setitem(fetchers.BACKFILL, "prices", timedelta(hours=2))
     short = {src: lines[:4] for src, lines in records.items()}
     evaluate_portfolio(reg, short, p, TARGETS, AT, Settings(FREE))
     assert seen["delays"] == {"AAA": timedelta(hours=2), "BBB": timedelta(hours=2)}
@@ -189,6 +189,31 @@ def test_the_market_takes_the_backfill_delays_and_stepm_fits_a_short_run(monkeyp
     longer = {src: lines[:8] for src, lines in records.items()}
     evaluate_portfolio(reg, longer, p, TARGETS, AT, Settings(FREE))
     assert (seen["case"].lags, seen["case"].block) == (5, 5)  # seven periods: both capped at 5
+
+
+def test_the_verdict_reads_the_run_s_exposure_and_each_holding_runs_at_its_horizon(monkeypatch):
+    from open_familyoffice import portfolios
+    from open_familyoffice.verdict import mean_gross
+
+    reg, p, records = _world()
+    reg.strategies["a"] = replace(reg.strategies["a"], horizon="weekly")
+    seen, runs, horizons = {}, [], []
+    real_simulate, real_judge = portfolios.simulate, portfolios.judge
+
+    def spy_simulate(m, policy, model, capital, horizon=None):
+        horizons.append(horizon)
+        runs.append(real_simulate(m, policy, model, capital, horizon))
+        return runs[-1]
+
+    def spy_judge(case):
+        seen["case"] = case
+        return real_judge(case)
+
+    monkeypatch.setattr(portfolios, "simulate", spy_simulate)
+    monkeypatch.setattr(portfolios, "judge", spy_judge)
+    evaluate_portfolio(reg, records, p, TARGETS, AT, Settings(FREE))
+    assert seen["case"].exposure == mean_gross(runs[0].held)
+    assert horizons[-2:] == ["weekly", "daily"]  # each holding alone, at its own horizon
 
 
 def test_each_strategy_reads_its_own_data_through_the_registry():

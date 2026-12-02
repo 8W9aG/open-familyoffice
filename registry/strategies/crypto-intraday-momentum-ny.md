@@ -80,3 +80,16 @@ Mean gross exposure was 4.2% (one hour a day), turnover was 8.3% a rebalance, ca
 ## Literature issues opened
 
 - None: Shen, Urquhart & Wang (2022) is already tracked in #1210, and Gao, Han, Li & Zhou (2018) is already reviewed in full in `docs/literature/market-intraday-momentum.md`.
+
+## Rerun on closed hourly bars (2026-12-02, #1229)
+
+The harness had shown each hourly Yahoo bar a day after its start, so this rule read yesterday's bars and skipped the days after weekends and holidays. Now a bar is visible at its close. The harness decides at a bar's start and fills at that bar's close (#1001), so a gate on `clock` = c now holds the bar that starts two hours after c, not one hour after (#1235).
+
+The signal is now the same day's. With the gate at 14:00 New York time the rule fills at 16:00 and holds 16:00 to 17:00, not 15:00 to 16:00. The "before" row is the record committed with this strategy, run on the old feed a little earlier.
+
+| Feed | Result |
+| --- | --- |
+| A day late (before) | `rejected`, net Sharpe ratio -5.33, net total -65.9%, before costs +13.6% (net total plus costs), DSR 0.00 |
+| At the close (now) | `rejected`, net Sharpe ratio -6.90, net total -76.6%, before costs -5.8% (net total plus costs), DSR 0.00 |
+
+Both runs cover 2024-12-03 to 2026-12-02. Before costs is the net total plus the costs, as shares of capital.

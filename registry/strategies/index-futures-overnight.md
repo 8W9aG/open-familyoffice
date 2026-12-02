@@ -61,3 +61,16 @@ The book was in the market 75.0% of the hours. Costs came to 41.0% of capital, 7
 ## Literature issues opened
 
 None. Its source is reviewed already (`docs/literature/overnight-intraday-tug-of-war.md`).
+
+## Rerun on closed hourly bars (2026-12-02, #1229)
+
+The harness had shown each hourly Yahoo bar a day after its start, so this rule read yesterday's bars and skipped the days after weekends and holidays. Now a bar is visible at its close. The harness decides at a bar's start and fills at that bar's close (#1001), so a gate on `clock` = c now holds the bar that starts two hours after c, not one hour after (#1235).
+
+The gate (from 15:00 to 08:00 New York time) now holds each bar two hours later than intended: from 17:00 to 10:00. So it holds two hours of the US morning session and leaves out two evening hours.
+
+| Feed | Result |
+| --- | --- |
+| A day late (before) | `rejected`, net Sharpe ratio +0.39, net total +11.1%, before costs +52.1% (net total plus costs), DSR 0.73 |
+| At the close (now) | `rejected`, net Sharpe ratio -0.49, net total -16.2%, before costs +28.4% (net total plus costs), DSR 0.22 |
+
+Both runs used the same store and the same day's data, 2024-07-12 to 2026-12-02. Before costs is the net total plus the costs, as shares of capital.

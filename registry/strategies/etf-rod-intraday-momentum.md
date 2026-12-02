@@ -72,3 +72,16 @@ Mean gross exposure was 11.0%, and turnover was 22.1% a rebalance (one full roun
 ## Literature issues opened
 
 - #1070: Baltussen, Da, Lammers & Martens (2021), *Journal of Financial Economics*.
+
+## Rerun on closed hourly bars (2026-12-02, #1229)
+
+The harness had shown each hourly Yahoo bar a day after its start, so this rule read yesterday's bars and skipped the days after weekends and holidays. Now a bar is visible at its close. The harness decides at a bar's start and fills at that bar's close (#1001), so a gate on `clock` = c now holds the bar that starts two hours after c, not one hour after (#1235).
+
+The rest-of-day signal is now the same day's. With the gate at 14:30 the rule fills at 16:00 and holds to the next day's 10:30 close, not the last half-hour.
+
+| Feed | Result |
+| --- | --- |
+| A day late (before) | `rejected`, net Sharpe ratio -5.53, net total -41.8%, before costs +17.8% (net total plus costs), DSR 0.00 |
+| At the close (now) | `rejected`, net Sharpe ratio -2.38, net total -61.2%, before costs +7.0% (net total plus costs), DSR 0.00 |
+
+Both runs used the same store and the same day's data, 2024-01-04 to 2026-12-01. Before costs is the net total plus the costs, as shares of capital.

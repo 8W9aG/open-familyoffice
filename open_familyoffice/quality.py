@@ -24,7 +24,8 @@ import numpy as np
 from open_familyoffice import evaluation
 from open_familyoffice.actions import consistent, suspect_splits
 from open_familyoffice.evaluation import Check
-from open_familyoffice.fetchers import BACKFILL
+from open_familyoffice.fetchers import backfill
+from open_familyoffice.schedule import bar_horizon
 from open_familyoffice.store import known_times
 
 if TYPE_CHECKING:
@@ -315,8 +316,9 @@ def checks(registry: Registry, records: Mapping[Source, Sequence[dict[str, Any]]
     """
     quality_out: list[Check] = []
     tick_out: list[Check] = []
+    delays = backfill(bar_horizon(horizon))  # an hourly strategy's bars are hourly (#1229)
     for ticker, src in firsts.items():
-        delay = BACKFILL.get(src.dataset)
+        delay = delays.get(src.dataset)
         every_day = None if horizon != "daily" else registry.tickers[ticker].market == "crypto"
         bars = [(b.time, b.close) for b in consistent(records[src], at, delay)
                 if b.close is not None and b.close > 0]  # fmt: skip
