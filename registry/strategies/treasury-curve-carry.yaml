@@ -1,0 +1,21 @@
+name: Monthly US Treasury duration timing on yield-curve carry
+description: "Zero-parameter monthly US Treasury duration timing rule based on yield-curve carry (Fama & Bliss 1987; Campbell & Shiller 1991; Koijen, Moskowitz, Pedersen & Vrugt 2018). At the start of each month it holds IEF (7-10 year Treasury ETF) and TLT (20+ year Treasury ETF) in equal 50/50 shares whenever the 10-year constant-maturity Treasury yield (fred.DGS10) strictly exceeds the three-month Treasury bill rate (fred.DTB3), and holds three-month Treasury bills whenever the yield curve is flat or inverted. The benchmark is 1/N buy-and-hold of IEF and TLT. It is prelive: it trades nothing until promoted."
+horizon: monthly
+status: prelive
+tickers: [IEF, TLT]
+datasets:
+  - {dataset: fred, symbol: DGS10}
+  - {dataset: fred, symbol: DTB3}
+rule:
+  score: price
+  when: series(fred.DGS10) > series(fred.DTB3)
+  sizing:
+    weights: equal
+    side: long
+wanted:
+  - dataset: fed-gsw-treasury-curve
+    provider: Federal Reserve Board (Gurkaynak-Sack-Wright)
+    access: free
+    adds: "Daily zero-coupon US Treasury yield curve parameters back to 1961 to synthesize constant-maturity bond total returns before IEF/TLT's 2002 inception."
+    expected: "Extends bond-carry tests from 24 years (2002-2026) to 65 years (1961-2026), covering the 1970s stagflation and 1980-1982 Volcker inversions."
+    impact: high
