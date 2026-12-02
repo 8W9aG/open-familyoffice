@@ -63,7 +63,14 @@ from open_familyoffice.quotes import Spread, quoted
 from open_familyoffice.runs import Run as Run
 from open_familyoffice.schedule import due
 from open_familyoffice.spreads import lagged, monthly
-from open_familyoffice.strategies import Data, Targets, checked, harness_series, point_targets
+from open_familyoffice.strategies import (
+    Data,
+    EarningsCache,
+    Targets,
+    checked,
+    harness_series,
+    point_targets,
+)
 from open_familyoffice.stress import report
 from open_familyoffice.units import Registry, Source, Strategy
 from open_familyoffice.verdict import Case, judge, mean_gross
@@ -323,6 +330,7 @@ def strategy_policy(registry: Registry, strategy: Strategy, records: Records,
     # The same bars as basis, kept up to date as the run moves on, not rebuilt (#839).
     read, ev = (incremental(), incremental_scheduled()) if feed is basis else (feed, events)
     first = releases(BACKFILL)  # each series' first visibility, worked out once (#1074)
+    earnings_cache: EarningsCache = {}
 
     def policy(now: datetime, _drifted: dict[str, float]) -> dict[str, float]:
         """The strategy's checked targets at ``now``.
@@ -335,7 +343,7 @@ def strategy_policy(registry: Registry, strategy: Strategy, records: Records,
             The targets.
         """
         lazy = Lazy(shown, now, read, BACKFILL, events=ev)
-        data = Data(registry, lazy, lambda src: first(wanted[src], src.dataset))
+        data = Data(registry, lazy, lambda src: first(wanted[src], src.dataset), earnings_cache)
         return checked(strategy, targets(data, now))
 
     return policy
