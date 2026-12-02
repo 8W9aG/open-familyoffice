@@ -1,0 +1,127 @@
+"""Tests for the COD overreaction football strategy (Wheatcroft, 2020)."""
+
+from __future__ import annotations
+
+from datetime import date
+
+import pytest
+
+from open_familyoffice import betting
+from open_familyoffice.strategies import football_cod_overreaction as cod
+
+Prices = tuple[float, float, float]
+EVEN = (1 / 3, 1 / 3, 1 / 3)
+
+
+def _match(
+    books: dict[str, Prices],
+    home: str = "Home",
+    away: str = "Away",
+    goals: tuple[int, int] | None = None,
+    day: int = 6,
+    season: str = "2324",
+) -> betting.Match:
+    odds = {f"{b}.pre.{o}": p for b, q in books.items() for o, p in zip("HDA", q, strict=True)}
+    hg, ag = goals if goals is not None else (None, None)
+    return betting.Match("E0", season, date(2024, 1, day), home, away, hg, ag, odds)
+
+
+def test_best_prices_take_each_outcome_from_any_individual_book() -> None:
+    m = _match({"B365": (2.0, 3.5, 4.0), "WH": (2.1, 3.4, 4.2), "Max": (9.0, 9.0, 9.0)})
+    assert cod.best_prices(m) == (2.1, 3.5, 4.2)
+    assert cod.best_prices(_match({"Avg": (2.0, 3.0, 4.0)})) is None
+
+
+def test_cod_is_the_exact_quantile_with_ties_counted_half() -> None:
+    # One match at even chances: 0, 1 or 3 points, each 1/3.
+    assert cod.cod([(0, EVEN)], 1) == pytest.approx(0.5 / 3)
+    assert cod.cod([(1, EVEN)], 1) == pytest.approx(1 / 3 + 0.5 / 3)
+    assert cod.cod([(3, EVEN)], 1) == pytest.approx(2 / 3 + 0.5 / 3)
+    # Two matches, 1 point in all: totals 0 (1/9) below it, 1 (2/9) equal to it.
+    assert cod.cod([(0, EVEN), (1, EVEN)], 2) == pytest.approx(1 / 9 + 0.5 * 2 / 9)
+
+
+def test_cod_reads_only_the_last_window_matches() -> None:
+    # A sure win long ago is outside the window of 1; the last match is a sure defeat taken.
+    played = [(3, (0.0, 0.0, 1.0)), (0, (0.0, 0.0, 1.0))]
+    assert cod.cod(played, 1) == pytest.approx(0.5)
+    assert cod.cod(played, 2) == pytest.approx(1.0)
+
+
+def test_cod_needs_a_full_priced_window() -> None:
+    assert cod.cod([(3, EVEN)], 2) is None
+    assert cod.cod([(3, EVEN), (3, None)], 2) is None
+    assert cod.cod([(3, None), (3, EVEN)], 1) is not None
+
+
+def test_record_logs_points_and_chances_for_both_teams() -> None:
+    log: cod.Log = {}
+    cod.record(log, _match({"B365": (2.0, 4.0, 4.0)}, goals=(0, 1)))
+    assert log[("E0", "2324", "Home")] == [(0, (0.5, 0.25, 0.25))]
+    assert log[("E0", "2324", "Away")] == [(3, (0.25, 0.25, 0.5))]
+    cod.record(log, _match({}, goals=(2, 2)))
+    assert log[("E0", "2324", "Home")][-1] == (1, None)
+    assert log[("E0", "2324", "Away")][-1] == (1, None)
+    cod.record(log, _match({"B365": (2.0, 4.0, 4.0)}))  # no result: not logged
+    assert len(log[("E0", "2324", "Home")]) == 2
+
+
+def test_record_normalises_the_best_prices() -> None:
+    log: cod.Log = {}
+    cod.record(log, _match({"B365": (2.0, 2.0, 2.0)}, goals=(1, 0)))
+    assert log[("E0", "2324", "Home")][0][1] == pytest.approx(EVEN)
+
+
+def test_a_team_below_alpha_is_backed_at_its_best_price() -> None:
+    log: cod.Log = {
+        ("E0", "2324", "Home"): [(0, (0.8, 0.1, 0.1))],  # lost as a strong favourite: COD 0.05
+        ("E0", "2324", "Away"): [(3, EVEN)],  # won: COD 5/6
+    }
+    m = _match({"B365": (2.0, 3.5, 4.0), "WH": (2.2, 3.4, 3.8)})
+    fc = cod.forecast(m, log, 1, 0.125)
+    assert fc is not None
+    assert fc.bets == (betting.Bet(0, 1.0, "WH", 2.2),)
+    assert fc.match_key == ("2024-01-06", "Home", "Away")
+    # The same COD at the cutoff is not backed: the rule is strictly below.
+    assert cod.forecast(m, log, 1, 0.05) is not None
+    assert cod.forecast(m, log, 1, 0.05).bets == ()  # type: ignore[union-attr]
+
+
+def test_an_away_team_below_alpha_is_backed() -> None:
+    log: cod.Log = {("E0", "2324", "Away"): [(0, (0.8, 0.1, 0.1))]}
+    fc = cod.forecast(_match({"B365": (2.0, 3.5, 4.0), "WH": (2.2, 3.4, 3.8)}), log, 1, 0.125)
+    assert fc is not None
+    assert fc.bets == (betting.Bet(2, 1.0, "B365", 4.0),)
+
+
+def test_the_forecast_is_the_mean_implied_probability_scaled_to_one() -> None:
+    fc = cod.forecast(_match({"B365": (2.0, 4.0, 4.0), "WH": (2.5, 3.2, 4.0)}), {}, 1, 0.125)
+    assert fc is not None
+    total = 0.45 + 0.28125 + 0.25
+    assert fc.probs == pytest.approx((0.45 / total, 0.28125 / total, 0.25 / total))
+    assert fc.bets == ()
+    assert cod.forecast(_match({"Avg": (2.0, 3.0, 4.0)}), {}, 1, 0.125) is None
+
+
+def test_the_log_is_kept_apart_by_season() -> None:
+    log: cod.Log = {}
+    cod.record(log, _match({"B365": (1.2, 6.0, 9.0)}, goals=(0, 1), season="2223"))
+    fc = cod.forecast(_match({"B365": (2.0, 3.5, 4.0)}), log, 1, 0.125)
+    assert fc is not None
+    assert fc.bets == ()
+
+
+def test_step_reads_only_new_history_and_the_parameters() -> None:
+    lost = _match({"B365": (1.2, 6.0, 9.0)}, goals=(0, 1), day=1)
+    fixture = _match({"B365": (2.0, 3.5, 4.0)}, day=8)
+    fcs, state = cod.step([lost], [fixture], {"window": 1, "alpha": 0.125})
+    assert state[0] == 1
+    assert [fc.bets for fc in fcs] == [(betting.Bet(0, 1.0, "B365", 2.0),)]
+    # The away team won as a longshot: its COD is near 1, and it is not bet.
+    assert state[1][("E0", "2324", "Away")][0][0] == 3
+    # A second call reads no match twice.
+    _, state = cod.step([lost], [fixture], {"window": 1}, state)
+    assert len(state[1][("E0", "2324", "Home")]) == 1
+    # The default window of 5 needs more matches, so no bet; fixtures without odds are skipped.
+    fcs, _ = cod.step([lost], [fixture, _match({})], {})
+    assert [fc.bets for fc in fcs] == [()]
