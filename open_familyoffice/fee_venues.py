@@ -4,8 +4,8 @@ A run charges each fill the fee of its venue, by default ``ibkr-us-stocks``: USD
 share. A spot crypto pair's "share" is one coin. So that fee is about 0.2 basis points of a
 BTC fill, where a crypto exchange charges tens of basis points. A ticker can name its own
 venue in the registry (``fees``). Every fill of it then pays that venue's fee, whatever the
-run's venue. BTC-USD and ETH-USD pay ``coinbase-advanced-us``, the maintainer's choice on
-#1347. A currency pair pays ``costs.FX_VENUE`` by its own rule (#1189).
+run's venue. BTC-USD and ETH-USD pay ``coinbase-advanced-us``, which the maintainer chose
+in #1347. A currency pair pays ``costs.FX_VENUE`` by its own rule (#1189).
 """
 
 from __future__ import annotations
