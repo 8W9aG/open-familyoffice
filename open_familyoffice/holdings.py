@@ -26,6 +26,7 @@ from __future__ import annotations
 import csv
 import io
 import itertools
+import math
 import re
 import zipfile
 from collections.abc import Callable, Iterator
@@ -55,7 +56,7 @@ _MONTHS = {
     "JUL": 7, "AUG": 8, "SEP": 9, "OCT": 10, "NOV": 11, "DEC": 12,
 }  # fmt: skip
 _QUARTER_END = {1: "03-31", 2: "06-30", 3: "09-30", 4: "12-31"}
-_ZIP_LINK = re.compile(r"/files/[^\s\"<>]+form13f[^\s\"<>]*\.zip", re.IGNORECASE)
+_ZIP_LINK = re.compile(r'href="(/files/[A-Za-z0-9._/-]+\.zip)"', re.IGNORECASE)
 _QUARTER_ZIP = re.compile(r"(\d{4})q([1-4])_form13f\.zip$", re.IGNORECASE)
 _RANGE_ZIP = re.compile(r"\d{2}[a-z]{3}\d{4}-(\d{2})([a-z]{3})(\d{4})_form13f\.zip$", re.IGNORECASE)
 
@@ -142,9 +143,10 @@ def _number(text: str) -> float:
     if not clean:
         return 0.0
     try:
-        return float(clean)
+        value = float(clean)
     except ValueError:
         return 0.0
+    return value if math.isfinite(value) else 0.0
 
 
 def _window_end(path: str) -> str | None:
@@ -187,6 +189,8 @@ def catalog(get: Get) -> list[tuple[str, str]]:
     html = raw.decode("utf-8", errors="replace")  # pragma: no mutate
     found: dict[str, str] = {}
     for path in _ZIP_LINK.findall(html):
+        if ".." in path or "form13f" not in path.lower():
+            continue
         end = _window_end(path)
         if end is not None:
             found[f"{SEC_ROOT}{path}"] = end
@@ -223,8 +227,7 @@ def _tsv_rows(archive: zipfile.ZipFile, name: str) -> Iterator[dict[str, str]]:
     Yields:
         Each row keyed by column header.
     """
-    with archive.open(name) as raw:
-        body = web.read(raw, name, MAX_META)
+    body = web.unzip(archive, name, name, MAX_META)
     buf = io.BytesIO(body)
     # pragma: no mutate, equivalent: utf-8 case and default encoding on UTF-8 systems
     text = io.TextIOWrapper(buf, encoding="utf-8", errors="replace")  # pragma: no mutate
@@ -251,10 +254,12 @@ def _scan_infotable(
     """
     needle = cusip.encode("ascii")
     by_acc: dict[str, list[float]] = {}
-    # Stream line by line with a byte cap to avoid loading 300+ MB tables into memory.
-    with archive.open("INFOTABLE.tsv") as raw:
-        header_line = raw.readline()
-        seen_bytes = len(header_line)
+    # Stream line by line in bounded chunks so newline-free payloads cannot bypass MAX_TABLE.
+    info = archive.getinfo("INFOTABLE.tsv")
+    web.check_zip_member(info, "INFOTABLE.tsv")
+    with archive.open(info) as raw:
+        lines = web.read_lines(raw, "INFOTABLE.tsv", MAX_TABLE)
+        header_line = next(lines, b"")
         # pragma: no mutate, equivalent: error handler name case
         header = header_line.decode(errors="replace")  # pragma: no mutate
         cols = header.splitlines()[0].split("\t")
@@ -262,10 +267,7 @@ def _scan_infotable(
         cols_idx = tuple(idx[c] for c in INFO_COLS)
         i_acc, i_cusip, i_val, i_qty, i_type, i_pc = cols_idx
         need = max(cols_idx)
-        for line in raw:
-            seen_bytes += len(line)
-            if seen_bytes > MAX_TABLE:
-                raise ValueError(f"INFOTABLE.tsv exceeds {MAX_TABLE} bytes")
+        for line in lines:
             if needle not in line.upper():
                 continue
             decoded = line.decode(errors="replace")  # pragma: no mutate

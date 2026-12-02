@@ -31,6 +31,7 @@ from __future__ import annotations
 import csv
 import io
 import json
+import math
 import urllib.error
 import zipfile
 from collections.abc import Callable, Iterator
@@ -81,8 +82,7 @@ def _rows(archive: zipfile.ZipFile, name: str) -> Iterator[dict[str, str]]:
     Yields:
         Each row, by column name.
     """
-    with archive.open(name) as raw:
-        body = web.read(raw, name, MAX_TABLE)
+    body = web.unzip(archive, name, name, MAX_TABLE)
     # pragma: no mutate, equivalent: the case of "utf-8", or the default on a UTF-8 system
     buf = io.BytesIO(body)
     text = io.TextIOWrapper(buf, encoding="utf-8", errors="replace")  # pragma: no mutate
@@ -90,7 +90,7 @@ def _rows(archive: zipfile.ZipFile, name: str) -> Iterator[dict[str, str]]:
 
 
 def _number(text: str) -> float:
-    """A number of the tables, or 0 when the cell is empty or not a number.
+    """A number of the tables, or 0 when the cell is empty or not a finite number.
 
     Args:
         text: The cell.
@@ -99,9 +99,10 @@ def _number(text: str) -> float:
         The number.
     """
     try:
-        return float(text)
+        value = float(text)
     except ValueError:
         return 0.0
+    return value if math.isfinite(value) else 0.0
 
 
 def days(data: bytes) -> Days:
@@ -255,7 +256,8 @@ def _pages(cik: int, earliest: str, get: Get) -> list[dict[str, Any]]:
     pages = [filings["recent"]]
     for extra in filings.get("files", []):
         if extra["filingTo"] >= earliest:
-            pages.append(json.loads(get(spinoffs.SUBMISSIONS_URL.format(name=extra["name"]))))
+            name = spinoffs.check_name(extra["name"], spinoffs.SUBMISSION, "submissions")
+            pages.append(json.loads(get(spinoffs.SUBMISSIONS_URL.format(name=name))))
     return pages
 
 
@@ -314,9 +316,11 @@ def from_filings(cik: int, missing: set[Quarter], get: Get, since: str | None = 
         ):  # fmt: skip
             if form not in FORMS or filed < cutoff or _quarter_of(filed) not in missing or not doc:
                 continue
-            url = spinoffs.FILING_URL.format(
-                cik=cik, folder=accession.replace("-", ""), name=doc.rsplit("/", 1)[-1]
+            folder = spinoffs.check_name(accession, spinoffs.ACCESSION, "accession").replace(
+                "-", ""
             )
+            doc_name = spinoffs.check_name(doc.rpartition("/")[2], spinoffs.DOCUMENT, "document")
+            url = spinoffs.FILING_URL.format(cik=cik, folder=folder, name=doc_name)
             parsed = parse_xml(get(url))
             if parsed is None or parsed[0] != cik:
                 continue

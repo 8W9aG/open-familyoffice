@@ -106,15 +106,26 @@ def symbol(cik: int, get: Get) -> str | None:
     """
     main = json.loads(get(SUBMISSIONS_URL.format(name=f"CIK{cik:010d}.json")))
     pages = [main["filings"]["recent"]]
-    pages += [json.loads(get(SUBMISSIONS_URL.format(name=f["name"])))
-              for f in main["filings"].get("files", [])]  # fmt: skip
+    pages += [
+        json.loads(
+            get(
+                SUBMISSIONS_URL.format(
+                    name=spinoffs.check_name(f["name"], spinoffs.SUBMISSION, "submissions")
+                )
+            )
+        )
+        for f in main["filings"].get("files", [])
+    ]
+    # Check the primary document first, then fall back to XBRL instance files in index.json.
     for _, accession, primary in periodic(pages)[:TRIES]:
-        folder = accession.replace("-", "")
+        folder = spinoffs.check_name(accession, spinoffs.ACCESSION, "accession").replace("-", "")
+        spinoffs.check_name(primary, spinoffs.DOCUMENT, "document")
         found = ticker_in(get(FILING_URL.format(cik=cik, folder=folder, name=primary)))
         if found:
             return found
         listing = json.loads(get(FILING_URL.format(cik=cik, folder=folder, name="index.json")))
         for name in instances(item["name"] for item in listing["directory"]["item"]):
+            spinoffs.check_name(name, spinoffs.DOCUMENT, "document")
             found = ticker_in(get(FILING_URL.format(cik=cik, folder=folder, name=name)))
             if found:
                 return found
