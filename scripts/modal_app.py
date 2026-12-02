@@ -133,16 +133,28 @@ def _pull_matches(spec: str) -> None:
     volume.commit()
 
 
-def _pull_filings(ciks: str) -> None:
-    """Keep companies' 10-K, 10-Q and S-1 text on the Volume, then commit (#568).
+def _pull_filings(
+    ciks: str,
+    dictionary_url: str | None = None,
+    dictionary_version: str | None = None,
+) -> None:
+    """Keep companies' 10-K, 10-Q and S-1 text on the Volume, then commit (#568, #1147).
 
     Args:
         ciks: The companies' central index keys, separated by commas.
+        dictionary_url: Optional HTTPS URL of the Loughran-McDonald Master Dictionary CSV.
+        dictionary_version: Optional version label to record with the dictionary.
+
+    Raises:
+        ValueError: ``ciks`` holds no central index key.
     """
     from open_familyoffice.cli import sec_text
 
+    parsed = tuple(int(c) for c in ciks.split(",") if c.strip())
+    if not parsed:
+        raise ValueError("pull-filings needs at least one CIK in arg")
     run = cast("Callable[..., None]", sec_text.callback)
-    run(tuple(int(c) for c in ciks.split(",")), Path(DATA))
+    run(parsed, Path(DATA), dictionary_url, dictionary_version)
     volume.commit()
 
 
@@ -220,6 +232,8 @@ def tick(
     venue: str = "ibkr-us-stocks",
     regime: str = "uk",
     apply: bool = False,
+    dictionary_url: str | None = None,
+    dictionary_version: str | None = None,
 ) -> None:
     """The project's single Modal entrypoint: runs the hourly schedule or a named task (#994).
 
@@ -231,6 +245,9 @@ def tick(
         venue: Cost model venue for ``evaluate``.
         regime: Tax regime code for ``evaluate``.
         apply: Apply flag for ``split-hourly``.
+        dictionary_url: Optional HTTPS URL of the Loughran-McDonald dictionary for
+            ``pull-filings`` (#1147).
+        dictionary_version: Optional version label for ``pull-filings`` (#1147).
 
     Raises:
         ValueError: ``task`` is not a known task name.
@@ -255,7 +272,7 @@ def tick(
     elif task == "pull-matches":
         _pull_matches(arg)
     elif task == "pull-filings":
-        _pull_filings(arg)
+        _pull_filings(arg, dictionary_url, dictionary_version)
     elif task == "pull-congress":
         _pull_congress(arg)
     else:
