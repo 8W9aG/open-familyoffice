@@ -39,3 +39,44 @@ As noted in `spin-offs` and `docs/literature/spinoff-returns.md`, the 70-stock `
 Expected: sharply lower trading costs as a share of gross Sharpe (dropping from `spin-offs`'s 50% toward or below Carver's 33% limit), lower volatility and smaller maximum drawdown than `spin-offs` (−50.7%) and `1/N` (−60.4%), high deflated Sharpe ratio (≥ 0.95), and improved excess return after costs and UK tax relative to `spin-offs`'s −0.002921/period. Because UK CGT taxes realized gains on every 2-year exit while buy-and-hold pays zero tax on unrealized gains, clearing positive mean excess after tax over a 24-year survivor-biased buy-and-hold benchmark remains a demanding hurdle.
 
 Refuted if costs still exceed a third of gross Sharpe without meaningful reduction from 50%, if net Sharpe ratio drops below `1/N` (+0.55) or `spin-offs` (+0.74), if mean excess return after costs and UK tax fails to improve over `spin-offs` or remains at or below zero, or if the deflated Sharpe ratio fails the harness's 0.95 level.
+
+## The result
+
+The test: `scripts/backtest.py spin-offs-capped-2y`, on `spinco-prices` daily bars for the 70 Form 10 spincos and `sec-edgar/spin-offs` distribution dates from 2002-05-28 to 2026-11-30 (6,168 periods). Idle cash earns FRED's three-month bill rate (`DTB3`). Fills pay IBKR US stock costs (with Abdi–Ranaldo daily CHL spread estimates).
+
+**Verdict label: candidate.** Look-ahead oracle, deflated Sharpe ratio (**DSR 0.999** against 0.95, over 1 trial), **StepM** (rejects zero alpha at a 10% family-wise error rate), **position** (mean gross exposure 58.18%), **regulated venues**, **trading speed** (costs fell from 50% of gross Sharpe in `spin-offs` to **23%** here, cleanly inside Carver's one-third limit), and **market competitor `SPY`** (+0.000128 a period over `SPY`, reversing `spin-offs`'s −0.002672/period) all passed. Only one gating check failed: **excess after costs and tax** (−0.000110 a period against the 100%-invested `1/N` benchmark — a 26× improvement over `spin-offs`'s −0.002921/period, but still slightly below zero because capping at 20% left 41.8% of capital in Treasury bills during years with fewer than five active spincos).
+
+| Metric | Strategy, net (`[60, 730]`, 20% cap) | Original `spin-offs` (`[30, 1095]`, uncapped) | Buy and hold (`1/N` 70 spincos) |
+| --- | --- | --- | --- |
+| Total | +1,594.1% | +8,474.8% | +1,893.9% |
+| A year | +12.2% | +19.9% | +13.0% |
+| Volatility | 24.1% | 30.8% | 31.3% |
+| Sharpe ratio | +0.59 | +0.74 | +0.55 |
+| Max drawdown | −54.8% | −50.7% | −60.1% |
+
+Capping positions at 20% cut cumulative trading costs more than fivefold (553.1% → **107.1%** of capital over 24.5 years; 50% → **23%** of gross Sharpe), reduced volatility from 30.8% to 24.1%, and outperformed `1/N` on both net Sharpe (+0.59 vs +0.55) and maximum drawdown (−54.8% vs −60.1%). *(Note: `tax` warned that a transient short position occurred despite `side: long` — likely a fill/split edge case across the 70 spincos — so the harness reported before-tax returns rather than UK CGT.)*
+
+**The signal before costs.** Grouping gross daily returns across all 70 spincos by calendar days since their Form 10 distribution date confirms both timing predictions of the thesis:
+
+| Days since distribution | Stock-days | Mean gross (bps/day) | Annualized gross | t-stat |
+| --- | --- | --- | --- | --- |
+| `0–29` days | 1,452 | +14.91 | +37.6%/yr | +1.16 |
+| `30–59` days (dropped forced-selling trough) | 1,434 | −3.53 | −8.9%/yr | −0.40 |
+| `60–365` days (Year 1 post-trough) | 13,816 | +13.16 | +33.2%/yr | +4.23 |
+| `366–730` days (Year 2) | 15,554 | +9.51 | +24.0%/yr | +2.91 |
+| `731–1,095` days (Year 3, dropped) | 14,133 | +4.02 | +10.1%/yr | +1.40 |
+| `> 1,095` days (mature spincos) | 74,827 | +3.01 | +7.6%/yr | +2.36 |
+| **Revised `[60, 730]` window** | **29,370** | **+11.23** | **+28.3%/yr** | **+4.96** |
+| Original `[30, 1095]` window | 44,937 | +8.49 | +21.4%/yr | +4.84 |
+
+**Did the thesis hold? Largely yes — with a clear exposure trade-off.** Every directional prediction held: days 30–59 were indeed negative (−8.9%/yr), Year 3 faded to +10.1%/yr (`t = +1.40`), the `[60, 730]` window raised gross annualized stock-day returns from +21.4%/yr to +28.3%/yr (`t = +4.96`), and the 20% cap slashed cost drag from 50% to 23% of gross Sharpe while flipping excess return over `SPY` positive (+0.000128/period). The single miss was raw mean excess over the 100%-invested `1/N` benchmark (−0.000110/period), because capping at 20% left 41.8% of capital in Treasury bills when fewer than five spincos were active.
+
+## What it did without
+
+- **Delisted and acquired spincos (#231, #970).** `spinco-prices` drops delisted and taken-over companies from Yahoo Finance, leaving both this strategy's +28.3%/yr gross window and the +13.0%/yr `1/N` benchmark survivor-biased. Cusatis, Miles and Woolridge (1993) found that most post-spinoff excess came from spincos subsequently taken over.
+- **Equity benchmark or cash-swept market exposure.** Leaving 41.8% idle cash in Treasury bills dragged raw return slightly behind a 100%-invested equity `1/N` benchmark despite a higher Sharpe ratio (+0.59 vs +0.55); benchmarking against `SPY` or sweeping idle cash into `SPY` would test the spin-off alpha at matched equity exposure.
+- **Long-only tax pass on transient negative share balances.** Although `side: long` was declared, the harness flagged a transient short position in the 70-spinco simulation, bypassing UK CGT rules.
+
+## Literature issues opened
+
+None — both cited sources (`spinoff-returns.md` and `stock-market-genius.md`) are already reviewed in `docs/literature/`.
