@@ -7,6 +7,7 @@ import io
 import json
 import math
 import time
+import urllib.error
 import zipfile
 from datetime import UTC, date, datetime, timedelta
 
@@ -138,6 +139,15 @@ def test_gdelt_validation_and_bounds(tmp_path, monkeypatch):
     listing = f"123 abc http://data.gdeltproject.org/gdeltv2/{stamp}.gkg.csv.zip\n".encode()
     with pytest.raises(ValueError, match="in the future"):
         gdelt.pull(Store(tmp_path), Registry({}, {}, {}, {}), lambda _u: listing, now)
+    edge = (now + gdelt.FUTURE_GRACE).strftime("%Y%m%d%H%M%S")  # just within the grace
+
+    def edge_get(url):
+        if url == gdelt.LATEST:
+            return f"1 a http://data.gdeltproject.org/gdeltv2/{edge}.gkg.csv.zip\n".encode()
+        raise urllib.error.HTTPError(url, 404, "x", {}, None)
+
+    found = gdelt.pull(Store(tmp_path / "edge"), Registry({}, {}, {}, {}), edge_get, now)
+    assert found["missing"] == 1
 
 
 def test_spinoffs_and_spincos_sec_checks_and_caps(monkeypatch):

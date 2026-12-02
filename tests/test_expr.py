@@ -52,6 +52,8 @@ OPERATOR_CASES = [
     ),
     ("filed(revenue)", {"filed": {"field": "revenue"}}),
     ("insider(buys)", {"insider": {"field": "buys"}}),
+    ("views", {"views": {}}),
+    ("mean(views(), w)", {"mean": {"of": {"views": {}}, "window": "w"}}),
     ("earnings(sue)", {"earnings": {"field": "sue"}}),
     ("member(sp100)", {"member": {"index": "sp100"}}),
     ("since(distribution)", {"since": {"event": "distribution"}}),

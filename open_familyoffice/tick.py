@@ -95,7 +95,8 @@ def _active_needs(registry: Registry) -> dict[Series, list[str]]:
             x for group in sources for x in group if x.dataset not in (code.XBRL, code.INDEX)
         ]
         for source in [*tickers, *s.datasets, *code.filed(registry, s)]:
-            if source.dataset == code.INSIDERS:  # daily Form 4 sums, pulled once a day (#908)
+            # Form 4 sums and page views have daily bars only, pulled once a day (#908, #1334).
+            if source.dataset in code.DAILY_ONLY:
                 wanted.setdefault((source, DAILY), []).append(DAILY)
             else:
                 wanted.setdefault((source, bar_horizon(s.horizon)), []).append(s.horizon)

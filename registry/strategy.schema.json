@@ -543,6 +543,27 @@
         {
           "type": "object",
           "properties": {
+            "views": {
+              "anyOf": [
+                {
+                  "type": "object",
+                  "properties": {},
+                  "additionalProperties": false
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "views"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
             "earnings": {
               "type": "object",
               "properties": {

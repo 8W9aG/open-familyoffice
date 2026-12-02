@@ -8,9 +8,9 @@ set of GCAM's own dimensions, named by their source, with no map to other emotio
 An article counts for an equity when one of its organisations, cleaned, equals the ticker's
 cleaned name or one of its ``aliases`` (``units.Ticker``). Each mentioned ticker gets a bar per
 batch, with its mentions, words and :data:`DIMENSIONS`' counts, known at the batch's time.
-The series :data:`ALL` holds each batch's articles and words, the denominator. There is no
-history before the first run. The maintainer chose to fetch forward only on #812, with no
-back-fill through BigQuery.
+The series :data:`ALL` holds each batch's articles and words, the denominator. The tick
+fetches forward only. :func:`backfill` reads GDELT's archived batches before the first run on
+this machine, which the maintainer chose on #966, with no BigQuery.
 """
 
 from __future__ import annotations
@@ -23,7 +23,10 @@ import unicodedata
 import urllib.request
 import zipfile
 from collections.abc import Callable, Iterable, Mapping
+from concurrent.futures import ThreadPoolExecutor
 from datetime import UTC, datetime, timedelta
+
+from labinacan.progress import Progress
 
 from open_familyoffice import web
 from open_familyoffice.schedule import HOURLY
@@ -40,6 +43,8 @@ GAP = 1.0  # seconds between downloads
 MAX_ZIP = 64 * 1024 * 1024  # cap on one downloaded GDELT batch zip
 MAX_CSV = 256 * 1024 * 1024  # cap on one decompressed GDELT GKG CSV
 FUTURE_GRACE = timedelta(hours=1)  # clock skew allowance for newest batch time
+WORKERS = 2  # downloads at once in a back-fill, each with its GAP
+CHUNK = 672  # the batches a back-fill records at once: one week (#966)
 AGENT = "open-familyoffice research"  # the User-Agent of every request
 ORGANISATIONS, GCAM = 13, 17  # the GKG 2.1 fields of the organisations and the GCAM scores
 # Each dimension's field name and its GCAM code, from GDELT's master codebook (2026-12-01)
@@ -218,6 +223,91 @@ def due(last: datetime | None, newest: datetime) -> list[datetime]:
     return [newest - STEP * k for k in reversed(range(count))]
 
 
+def batch(get: Get, named: Mapping[str, str], at: datetime) -> tuple[dict[str, Bar], Bar] | None:
+    """One batch's bars (:func:`bars`), read from GDELT.
+
+    Args:
+        get: Reads one URL.
+        named: The ticker's id by each name that counts for it (:func:`names`).
+        at: The batch's time.
+
+    Returns:
+        The bars, or None when GDELT skipped the batch (a 404). Any other HTTP error stops
+        the read.
+    """
+    import urllib.error
+
+    try:
+        raw = get(BATCH.format(stamp=at.strftime("%Y%m%d%H%M%S")))
+    except urllib.error.HTTPError as error:
+        if error.code != 404:
+            raise
+        return None
+    return bars(rows(raw), named, at)
+
+
+def stamps(start: datetime, end: datetime) -> list[datetime]:
+    """Every batch's time from ``start`` up to, not including, ``end``.
+
+    Args:
+        start: The first time. A time between batches starts at the next batch.
+        end: The time after the last batch.
+
+    Returns:
+        The times, :data:`STEP` apart, oldest first.
+    """
+    epoch = datetime(2000, 1, 1, tzinfo=UTC)  # pragma: no mutate, equivalent: any midnight
+    first = epoch + STEP * math.ceil((start - epoch) / STEP)
+    return [first + STEP * k for k in range(max(0, math.ceil((end - first) / STEP)))]
+
+
+def backfill(store: Store, registry: Registry, get: Get, start: datetime, end: datetime,
+             now: datetime, workers: int = WORKERS) -> dict[str, int]:  # fmt: skip
+    """Read GDELT's archived batches from ``start`` to ``end``, as :func:`pull` reads new ones.
+
+    A back-filled bar is the same as a pulled one, and is known at its batch's time. A batch
+    with an :data:`ALL` bar is done, so a run that stopped starts again after its last
+    :data:`CHUNK`. Each chunk records its tickers' bars first and its :data:`ALL` bars last.
+
+    Args:
+        store: The store.
+        registry: The registry, for the tickers' names.
+        get: Reads one URL.
+        start: The first batch's time.
+        end: The time after the last batch: the first one that the tick pulled.
+        now: The time of the back-fill.
+        workers: The downloads at once.
+
+    Returns:
+        How many batches were read and missing, and the ticker bars recorded.
+    """
+    named, every = names(registry), Source(DATASET, ALL)
+    kept = {bar.time for bar in store.bars(every, HOURLY)}
+    todo = [at for at in stamps(start, end) if at.isoformat() not in kept]
+    counts = {"batches": 0, "missing": 0, "bars": 0}
+    progress = Progress("GDELT batches back-filled", len(todo))
+    with ThreadPoolExecutor(workers) as pool:
+        for first in range(0, len(todo), CHUNK):
+            chunk = todo[first : first + CHUNK]
+            each: dict[str, list[Bar]] = {}
+            totals = []
+            for found in pool.map(lambda at: batch(get, named, at), chunk):
+                progress.step()
+                if found is None:
+                    counts["missing"] += 1  # GDELT skipped the batch
+                    continue
+                tickers, total = found
+                for ticker, bar in tickers.items():
+                    each.setdefault(ticker, []).append(bar)
+                totals.append(total)
+                counts["batches"] += 1
+                counts["bars"] += len(tickers)
+            for ticker, found_bars in sorted(each.items()):
+                store.record(Source(DATASET, ticker), found_bars, now, HOURLY)
+            store.record(every, totals, now, HOURLY)
+    return counts
+
+
 def pull(store: Store, registry: Registry, get: Get, now: datetime) -> dict[str, int]:
     """Read each batch due, and record its tickers' bars and its bar of every article.
 
@@ -233,8 +323,6 @@ def pull(store: Store, registry: Registry, get: Get, now: datetime) -> dict[str,
     Raises:
         ValueError: GDELT's newest batch timestamp is beyond :data:`FUTURE_GRACE`.
     """
-    import urllib.error
-
     named, every = names(registry), Source(DATASET, ALL)
     kept = store.bars(every, HOURLY)
     last = datetime.fromisoformat(kept[-1].time) if kept else None
@@ -243,14 +331,11 @@ def pull(store: Store, registry: Registry, get: Get, now: datetime) -> dict[str,
     if newest > now + FUTURE_GRACE:
         raise ValueError(f"GDELT's latest batch {newest.isoformat()} is in the future")
     for at in due(last, newest):
-        try:
-            raw = get(BATCH.format(stamp=at.strftime("%Y%m%d%H%M%S")))
-        except urllib.error.HTTPError as error:
-            if error.code != 404:
-                raise
+        found = batch(get, named, at)
+        if found is None:
             counts["missing"] += 1  # GDELT skipped the batch
             continue
-        tickers, total = bars(rows(raw), named, at)
+        tickers, total = found
         for ticker, bar in tickers.items():
             store.record(Source(DATASET, ticker), [bar], now, HOURLY)
         store.record(every, [total], now, HOURLY)

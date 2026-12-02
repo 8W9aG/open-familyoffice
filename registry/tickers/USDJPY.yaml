@@ -1,6 +1,6 @@
 name: The US dollar in yen
 market: fx
-venue: The interbank market, as Yahoo Finance quotes it
+venue: "The interbank market, as Yahoo Finance quotes it. A daily close is the price at the next day's 00:00 UTC, with no high or low (#933)"
 regulated: false
 currency: JPY
 sources:
