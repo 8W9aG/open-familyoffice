@@ -23,6 +23,8 @@ from datetime import datetime, timedelta
 from pathlib import Path
 from typing import NamedTuple, cast
 
+from labinacan.progress import Progress
+
 from open_familyoffice import tone
 from open_familyoffice.spinoffs import FILING_URL, SUBMISSIONS_URL, Get, text
 from open_familyoffice.store import Bar, Store
@@ -291,7 +293,9 @@ def readable(root: Path, cik: int, filings: list[Filing], get: Get) -> dict[str,
         other than 404 Not Found is raised as it came.
     """
     out = {}
+    progress = Progress(f"filings read for CIK {cik}", len(filings))  # one request each, at most
     for filing in filings:
+        progress.step()
         try:
             out[filing.accession] = read(root, cik, filing, get)
         except urllib.error.HTTPError as error:
@@ -300,27 +304,22 @@ def readable(root: Path, cik: int, filings: list[Filing], get: Get) -> dict[str,
     return out
 
 
-def pull(
-    store: Store,
-    cik: int,
-    get: Get,
-    now: datetime,
-    dictionary: tone.Dictionary | None = None,
-) -> tuple[int, int]:
-    """Keep each filing's text on the Volume, and record each 10-K's and 10-Q's measures.
+def bars(root: Path, cik: int, get: Get, dictionary: tone.Dictionary | None = None) -> list[Bar]:
+    """Keep each filing's text under ``root``, and give each 10-K's and 10-Q's measures.
 
-    When ``dictionary`` is given or cached (:func:`tone.cached_dictionary`), each 10-K and 10-Q
-    bar also carries point-in-time tone (#927).
+    A filing already kept is read from ``root`` (:func:`read`), so a later call reads only the
+    submissions index and the new filings. When ``dictionary`` is given or cached
+    (:func:`tone.cached_dictionary`), each 10-K and 10-Q bar also carries point-in-time tone
+    (#927).
 
     Args:
-        store: The store, whose root holds the filings' folder.
+        root: The store's root, which holds the filings' folder.
         cik: The company's CIK.
         get: Reads one URL of the SEC's, with its contact.
-        now: The time of the pull.
         dictionary: Optional Loughran–McDonald word lists. Defaults to the Volume cache if any.
 
     Returns:
-        The new and the revised values that the store recorded.
+        One bar at each measured filing's acceptance time.
 
     Raises:
         ValueError: A submissions file's name is not sound.
@@ -332,14 +331,12 @@ def pull(
         if not SUBMISSION.fullmatch(name):
             raise ValueError(f"{name!r} is not a submissions file")
         pages.append(json.loads(get(SUBMISSIONS_URL.format(name=name))))
-    parts = readable(store.root, cik, listed(pages), get)
+    parts = readable(root, cik, listed(pages), get)
     filings = [f for f in listed(pages) if f.accession in parts]  # those with a document
     # Score point-in-time tone across all cached 10-Ks and 10-Qs when a dictionary is available.
-    words = dictionary or tone.cached_dictionary(store.root)
-    tones = (
-        tone.score_filings(tone.corpus_documents(store.root), words) if words is not None else {}
-    )
-    bars = []
+    words = dictionary or tone.cached_dictionary(root)
+    tones = tone.score_filings(tone.corpus_documents(root), words) if words is not None else {}
+    found_bars = []
     for filing in filings:
         if filing.form not in MEASURED:
             continue
@@ -350,5 +347,54 @@ def pull(
         if words is not None:
             found.update(tones[f"{cik}/{filing.accession}"])
         if found:
-            bars.append(Bar(filing.accepted, found))
-    return store.record(Source(DATASET, str(cik)), bars, now)
+            found_bars.append(Bar(filing.accepted, found))
+    return found_bars
+
+
+def pull(
+    store: Store,
+    cik: int,
+    get: Get,
+    now: datetime,
+    dictionary: tone.Dictionary | None = None,
+) -> tuple[int, int]:
+    """Keep each filing's text on the Volume, and record each 10-K's and 10-Q's measures.
+
+    Args:
+        store: The store, whose root holds the filings' folder.
+        cik: The company's CIK.
+        get: Reads one URL of the SEC's, with its contact.
+        now: The time of the pull.
+        dictionary: Optional Loughran–McDonald word lists (:func:`bars`).
+
+    Returns:
+        The new and the revised values that the store recorded.
+    """
+    return store.record(Source(DATASET, str(cik)), bars(store.root, cik, get, dictionary), now)
+
+
+def fetch(symbol: str, horizon: str, last: str | None, get: Get,
+          root: Path | None = None) -> list[Bar]:  # fmt: skip
+    """The tick's fetcher of a company's filing measures (#1254).
+
+    Each pull gives every measured filing's bar, and the store records the new ones. A
+    filing's text is kept under the store's root, so the tick passes it
+    (``fetchers.ROOTED``).
+
+    Args:
+        symbol: The company's CIK, such as "320193".
+        horizon: Unused: a filing has no horizon.
+        last: Unused: a pull after the first reads only the new filings' documents.
+        get: Reads one URL of the SEC's, with its contact.
+        root: The store's root, or None when the caller has no store.
+
+    Returns:
+        The bars (:func:`bars`).
+
+    Raises:
+        ValueError: No root was given, so the filings' text has nowhere to go.
+    """
+    del horizon, last  # a filing has no horizon, and kept filings aren't read again
+    if root is None:
+        raise ValueError("no store root: sec-text keeps each filing's text in the store")
+    return bars(root, int(symbol), get)

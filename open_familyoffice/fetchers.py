@@ -21,6 +21,7 @@ from open_familyoffice import (
     aqr,
     coinbase,
     earnings,
+    filings,
     insiders,
     membership,
     releases,
@@ -469,6 +470,9 @@ def macro_calendar(symbol: str, horizon: str, last: str | None) -> list[Bar]:
 
 _sec_paced = spinoffs.paced(_sec)  # shared SEC rate limiter for Form 4 and Form 13F (#566, #909)
 Fetcher = Callable[[str, str, str | None], list[Bar]]
+# The datasets whose fetcher keeps files beside its series. The tick passes each one the
+# store's root as ``root``. sec-text keeps each filing's text under filings/<CIK>/ (#1254).
+ROOTED = frozenset({filings.DATASET})
 FETCHERS: dict[str, Fetcher] = {
     "yahoo-finance": yahoo, "fred": fred, "sec-edgar": sec_edgar, "sec-xbrl": sec_xbrl,
     "sec-insiders": functools.partial(insiders.fetch, get=_sec_paced),
@@ -478,4 +482,5 @@ FETCHERS: dict[str, Fetcher] = {
     "alpha-vantage": alpha_vantage, wikipedia.DATASET: wikipedia.fetch,
     spincos.DATASET: functools.partial(spincos.fetch, get=_sec_paced, history=yahoo),
     coinbase.DATASET: coinbase.fetch,
+    filings.DATASET: functools.partial(filings.fetch, get=spinoffs.retried(_sec_paced)),
 }  # fmt: skip

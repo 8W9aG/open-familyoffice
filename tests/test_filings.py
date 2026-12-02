@@ -274,3 +274,50 @@ def test_a_server_error_or_time_out_is_asked_again_and_a_client_error_is_not():
     edge = urllib.error.HTTPError("u", 500, "Server Error", None, None)  # type: ignore[arg-type]
     get, calls, _ = failing([edge])
     assert get("u") == b"ok" and len(calls) == 2  # 500 is a server error
+
+
+def test_the_tick_s_fetcher_gives_the_bars_that_pull_records(tmp_path):
+    get, asked = _edgar()
+    bars = filings.fetch("1", "daily", None, get=get, root=tmp_path)
+    assert [b.time for b in bars] == ["2026-02-01T20:00:00+00:00"]
+    other = Store(tmp_path / "other")
+    filings.pull(other, 1, _edgar()[0], datetime(2026, 6, 1, tzinfo=UTC))
+    assert other.bars(Source("sec-text", "1")) == bars
+    asked.clear()
+    assert filings.fetch("1", "daily", bars[-1].time, get=get, root=tmp_path) == bars
+    assert len(asked) == 2  # a later pull reads the submissions pages, not the kept text
+
+
+def test_the_fetcher_needs_the_store_s_root():
+    get, asked = _edgar()
+    with pytest.raises(ValueError, match="^no store root: sec-text keeps"):
+        filings.fetch("1", "daily", None, get=get)
+    assert asked == []
+
+
+def test_sec_text_is_in_the_tick_with_its_root(tmp_path):
+    from open_familyoffice import tick
+    from open_familyoffice.schedule import DAILY
+
+    assert "sec-text" in fetchers.FETCHERS and "sec-text" in fetchers.ROOTED
+    seen = {}
+
+    def fake(symbol, horizon, last, root=None):
+        seen.update(symbol=symbol, root=root)
+        return []
+
+    store = Store(tmp_path)
+    tick._pull_one(store, {"sec-text": fake}, Source("sec-text", "1"), DAILY, datetime.now(UTC))
+    assert seen == {"symbol": "1", "root": tmp_path}
+    tick._pull_one(store, {"fred": fake}, Source("fred", "X"), DAILY, datetime.now(UTC))
+    assert seen == {"symbol": "X", "root": None}  # only a rooted dataset gets the root
+
+
+def test_a_pull_with_word_lists_records_tone(tmp_path):
+    from open_familyoffice.tone import Dictionary
+
+    words = Dictionary("test", {"negative": frozenset({"risk"})})
+    store = Store(tmp_path)
+    filings.pull(store, 1, _edgar()[0], datetime(2026, 6, 1, tzinfo=UTC), dictionary=words)
+    bars = store.bars(Source("sec-text", "1"))  # with tone, the first 10-K has a bar too
+    assert bars and all(any(k.startswith("tone_negative") for k in b.values) for b in bars)
