@@ -53,12 +53,30 @@ __all__ = [
     "BACKTESTS",
     "KEPT",
     "context_fingerprint",
+    "failed_reads",
     "fingerprint",
     "missing_tickers",
     "record",
     "summary",
     "table",
 ]
+
+
+def failed_reads(statuses: Mapping[str, str], sources: Sequence[Any]) -> list[str]:
+    """The series a strategy's rule reads beyond its prices whose pull failed.
+
+    A failed pull leaves the series empty, and the rule then runs as if no event happened.
+    Every Form 4 pull once failed this way, on a missing column. So the run must stop.
+
+    Args:
+        statuses: Each series' pull status, keyed ``dataset/symbol`` (``pullcache.pull_through``).
+        sources: The series the rule reads: its datasets and its filings (``units.Source``).
+
+    Returns:
+        The failed series, as ``dataset/symbol``, in the order of ``sources``.
+    """
+    keys = [f"{s.dataset}/{s.symbol}" for s in sources]
+    return [k for k in keys if statuses.get(k, "").startswith("error")]
 
 
 def missing_tickers(registry: Any, unit: Any, data: Mapping[Any, Sequence[Any]]) -> list[str]:
@@ -162,7 +180,7 @@ def run(
     from open_familyoffice.pullcache import SHARED, pull_through
     from open_familyoffice.schedule import DAILY, bar_horizon
     from open_familyoffice.store import Store
-    from open_familyoffice.strategies import reads, records, targets_for
+    from open_familyoffice.strategies import filed, reads, records, targets_for
 
     registry = units.load()
     unit = registry.strategies[strategy]
@@ -175,7 +193,11 @@ def run(
     # Daily bars, as on the Volume, or hourly for an hourly strategy. The bill rate is daily.
     bars = bar_horizon(unit.horizon)
     plan = {(s, bars): bars for s in sources} | {(RISK_FREE, DAILY): DAILY}
-    print(pull_through(store, Store(root / SHARED), FETCHERS, plan, datetime.now(UTC)))
+    statuses = pull_through(store, Store(root / SHARED), FETCHERS, plan, datetime.now(UTC))
+    print(statuses)
+    failed = failed_reads(statuses, [*unit.datasets, *filed(registry, unit)])
+    if failed:
+        raise SystemExit(f"{strategy}: the pull failed for {', '.join(failed)}; fix or rerun")
     data = records(registry, store, [unit])
     missing = missing_tickers(registry, unit, data)
     if missing:

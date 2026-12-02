@@ -51,6 +51,14 @@ def test_a_quarter_sums_each_issuer_s_form_4s_by_day():
     assert got[789019]["2025-09-01"]["planned"] == 1.0  # "true" as well as "1"
 
 
+def test_a_quarter_before_2023_has_no_10b5_1_column():
+    old = ["\t".join(c for i, c in enumerate(line.split("\t")) if i != 4) for line in SUBMISSION]
+    got = insiders.days(_zip(submission=old))
+    assert got[320193]["2025-08-12"]["buys"] == 20.0
+    assert got[320193]["2025-08-12"]["planned"] == 0.0
+    assert got[789019]["2025-09-01"]["planned"] == 0.0
+
+
 def test_the_quarters_run_across_years():
     assert insiders.quarters((2025, 3), (2026, 2)) == [(2025, 3), (2025, 4), (2026, 1), (2026, 2)]
     assert insiders.quarters((2026, 1), (2026, 1)) == [(2026, 1)]
