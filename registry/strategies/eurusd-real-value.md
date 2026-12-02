@@ -33,3 +33,30 @@ As in `fx-five-year-value`: over years, real exchange rates revert toward purcha
 Expected: a positive mean excess over bills after costs and carry, and a better Sharpe ratio than `fx-five-year-value`'s 0.12.
 
 Refuted if the mean excess over bills after costs is at or below zero, or the deflated Sharpe ratio is below the harness's level. One pair is a very small test.
+
+## The result
+
+The test: `scripts/backtest.py eurusd-real-value`, on Yahoo's daily EURUSD from 2003-12-02 to 2026-12-02 (5,968 periods), with both CPIs from FRED's vintages, the pair's carry, idle cash at the three-month bill rate, and UK tax.
+
+**Verdict label: rejected.** The deflated Sharpe ratio is 0.750 against the level 0.95. The mean excess over cash is −0.000028 a period.
+
+| Metric | Strategy, net | EURUSD bought and held | `fx-five-year-value`, net |
+| --- | --- | --- | --- |
+| Total | +19.8% | +24.1% | +22.4% |
+| A year | +0.8% | +0.9% | +0.7% |
+| Volatility | 7.7% | 9.7% | 9.1% |
+| Sharpe ratio | +0.14 | +0.15 | +0.12 |
+| Max drawdown | −32.8% | −32.9% | −39.6% |
+
+Mean gross exposure was 78.0%. Costs came to 9.5% of capital, 27% of the Sharpe ratio before costs, within the limit of a third.
+
+**The thesis did not hold.** It named a mean excess over bills at or below zero, or a DSR under the level, as refutations, and both apply. The real change did a little better than the nominal one, a Sharpe ratio of 0.14 against 0.12, on a different universe and span, and about matched holding EURUSD. So the inflation adjustment wasn't what held the value signal back. On one pair over 23 years, the signal earned no more than bills.
+
+## What it did without
+
+- **A cross-section.** One pair, against the paper's ten currencies. A rule over several pairs needs each pair's own CPIs, which the grammar can't read per ticker (#1188).
+- **USDJPY.** Japan's CPI would need its own unit, as EURUSD's does here.
+
+## Literature issues opened
+
+None. Its source is reviewed already (`docs/literature/value-momentum-everywhere.md`).
