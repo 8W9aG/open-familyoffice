@@ -1,0 +1,14 @@
+name: Treasuries in the last days of the month
+description: "Hartley and Schwarz's end-of-month Treasury returns (2019): bond index funds buy duration before each month's index rebalance. It holds IEF, the 7-10 year Treasury ETF, while the weekdays left in the month, counting the bar's own, are at most 3, so over the last 3 trading days through the month's last close, and bills otherwise. The count is of weekdays, so an exchange holiday at month end counts as a trading day (#1203). The New York Fed finds the effect grew after 2015. The benchmark is IEF bought and held. It is prelive: it trades nothing until promoted."
+horizon: daily
+status: prelive
+tickers: [IEF]
+benchmark: IEF
+parameters:
+  days: 3
+rule:
+  score: price
+  when: month_end(weekdays) <= $days
+  sizing:
+    weights: equal
+    side: long

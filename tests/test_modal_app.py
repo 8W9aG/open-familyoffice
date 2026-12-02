@@ -10,6 +10,7 @@ import modal
 import pytest
 
 SCRIPT = Path(__file__).resolve().parents[1] / "scripts" / "modal_app.py"
+TASK_SCRIPT = Path(__file__).resolve().parents[1] / "scripts" / "modal_task.py"
 
 
 def _app():
@@ -17,6 +18,13 @@ def _app():
     modal_app = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(modal_app)
     return modal_app
+
+
+def _task_runner():
+    spec = importlib.util.spec_from_file_location("modal_task", TASK_SCRIPT)
+    modal_task = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(modal_task)
+    return modal_task
 
 
 def test_the_modal_app_imports_with_one_function_and_dependencies():
@@ -56,6 +64,62 @@ def test_evaluate_task_runs_the_evaluate_command_on_the_volume_then_commits(monk
         modal_app.tick.local("bogus")
 
 
+def test_pull_filings_task_calls_real_sec_text_callback_with_and_without_dictionary(monkeypatch):
+    """End-to-end check that ``--task pull-filings`` matches ``cli.sec_text`` (#1147)."""
+    from types import SimpleNamespace
+
+    from open_familyoffice import cli, filings, spinoffs, tone
+
+    modal_app = _app()
+    pulled: list[tuple[Path, int, object]] = []
+    loaded: list[tuple[Path, str, str | None]] = []
+    commits: list[str] = []
+    fake_dict = SimpleNamespace(version="lm-2024")
+
+    monkeypatch.setattr(spinoffs, "paced", lambda fn: fn)
+    monkeypatch.setattr(
+        filings,
+        "pull",
+        lambda store, cik, get, now, dictionary=None: (
+            pulled.append((store.root, cik, dictionary)) or (1, 0)
+        ),
+    )
+    monkeypatch.setattr(
+        tone,
+        "load_dictionary",
+        lambda root, *, url, version=None: loaded.append((root, url, version)) or fake_dict,
+    )
+    monkeypatch.setattr(modal_app.volume, "commit", lambda: commits.append("commit"))
+
+    # Default call without dictionary options passes (None, None) and commits.
+    modal_app.tick.local("pull-filings", "320193, 789019")
+    assert pulled == [(Path("/data"), 320193, None), (Path("/data"), 789019, None)]
+    assert loaded == []
+    assert commits == ["commit"]
+
+    # Passing dictionary_url and dictionary_version loads the dictionary and forwards it.
+    pulled.clear()
+    modal_app.tick.local(
+        "pull-filings",
+        "320193",
+        dictionary_url="https://example.test/lm.csv",
+        dictionary_version="2024",
+    )
+    assert loaded == [(Path("/data"), "https://example.test/lm.csv", "2024")]
+    assert pulled == [(Path("/data"), 320193, fake_dict)]
+    assert commits == ["commit", "commit"]
+
+    # Direct two-argument sec_text.callback calls also work with its defaults.
+    pulled.clear()
+    cli.sec_text.callback((320193,), Path("/data"))
+    assert pulled == [(Path("/data"), 320193, None)]
+
+    # Empty arg fails cleanly before calling sec_text or committing.
+    with pytest.raises(ValueError, match="at least one CIK"):
+        modal_app.tick.local("pull-filings", " , ")
+    assert len(commits) == 2
+
+
 def test_the_app_mounts_the_stores_volume():
     """The app writes the Volume's name out, so it must be store.VOLUME (#300)."""
     from open_familyoffice.store import VOLUME
@@ -85,3 +149,94 @@ def test_the_image_installs_the_locked_versions_with_their_hashes():
         'pip_install_from_requirements(str(REQUIREMENTS), extra_options="--require-hashes")'
         in SCRIPT.read_text()
     )
+
+
+def test_one_off_modal_task_runner_has_no_schedule_and_calls_deployed_function(monkeypatch, capsys):
+    """One-off tasks invoke the deployed function with no second app or cron (#1156)."""
+    from types import SimpleNamespace
+
+    modal_app = _app()
+    modal_task = _task_runner()
+
+    # The app keeps exactly one function (the scheduled tick), and modal_task defines none.
+    app_fns = [v for v in vars(modal_app).values() if isinstance(v, modal.Function)]
+    assert app_fns == [modal_app.tick]
+    assert not any(isinstance(v, (modal.App, modal.Function)) for v in vars(modal_task).values())
+    assert modal_app.app.name == modal_task.APP
+    assert modal_task.FUNCTION == "tick"
+    assert modal_task.TASKS == modal_app.TASKS
+
+    # No active script, workflow, or package docstring tells anyone to run `modal run`.
+    for rel in (
+        "scripts/modal_app.py",
+        ".github/workflows/modal.yml",
+        "open_familyoffice/optionsdx.py",
+    ):
+        assert "modal run scripts/modal_app.py" not in (ROOT / rel).read_text(encoding="utf-8")
+
+    # Blocking .remote() and detached --detach (.spawn()) both look up the deployed function.
+    seen: list[tuple[str, str, str, dict[str, object]]] = []
+
+    class FakeDeployed:
+        def __init__(self, app_name: str, fn_name: str):
+            self.app_name = app_name
+            self.fn_name = fn_name
+
+        def remote(self, **kwargs):
+            seen.append(("remote", self.app_name, self.fn_name, kwargs))
+
+        def spawn(self, **kwargs):
+            seen.append(("spawn", self.app_name, self.fn_name, kwargs))
+            return SimpleNamespace(object_id="fc-123")
+
+    monkeypatch.setattr(modal.Function, "from_name", FakeDeployed)
+
+    modal_task.main(["evaluate", "--arg", "pre-fomc-drift", "--venue", "free", "--regime", "nz"])
+    assert seen == [
+        (
+            "remote",
+            "open-familyoffice",
+            "tick",
+            {
+                "task": "evaluate",
+                "arg": "pre-fomc-drift",
+                "venue": "free",
+                "regime": "nz",
+                "apply": False,
+                "dictionary_url": None,
+                "dictionary_version": None,
+            },
+        )
+    ]
+    assert capsys.readouterr().out == ""
+
+    modal_task.main(
+        [
+            "pull-filings",
+            "--arg",
+            "320193",
+            "--dictionary-url",
+            "https://example.test/lm.csv",
+            "--dictionary-version",
+            "2024",
+            "--detach",
+        ]
+    )
+    assert seen[-1] == (
+        "spawn",
+        "open-familyoffice",
+        "tick",
+        {
+            "task": "pull-filings",
+            "arg": "320193",
+            "venue": "ibkr-us-stocks",
+            "regime": "uk",
+            "apply": False,
+            "dictionary_url": "https://example.test/lm.csv",
+            "dictionary_version": "2024",
+        },
+    )
+    assert "spawned open-familyoffice/tick task=pull-filings: fc-123" in capsys.readouterr().out
+
+    with pytest.raises(SystemExit):
+        modal_task.main(["bogus"])

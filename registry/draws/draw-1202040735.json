@@ -1,0 +1,34 @@
+{
+  "id": "draw-1202040735",
+  "drawn_at": "2026-12-02T04:07:35.885463+00:00",
+  "seed": 885463,
+  "kind": "strategies",
+  "mode": "explore",
+  "market": "bonds",
+  "horizon": "daily",
+  "unit": null,
+  "notes": [
+    "mode: no strategies in bonds at daily to revise, so explore"
+  ],
+  "redraws": [
+    "market prediction markets: no registered dataset prices it"
+  ],
+  "suggestions": {
+    "tickers": [
+      "AGG",
+      "HYG",
+      "TLT"
+    ],
+    "datasets": [
+      "yahoo-finance"
+    ],
+    "signals": [
+      "sec-xbrl",
+      "orats",
+      "coinbase-exchange",
+      "spinco-prices",
+      "french-library"
+    ]
+  },
+  "branch": "experiment/draw-1202040735"
+}

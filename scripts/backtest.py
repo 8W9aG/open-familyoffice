@@ -53,13 +53,83 @@ YEAR = 365.25
 __all__ = [
     "BACKTESTS",
     "KEPT",
+    "check_fetchers",
     "context_fingerprint",
+    "failed_reads",
     "fingerprint",
     "missing_tickers",
+    "pull_strategy",
     "record",
     "summary",
     "table",
 ]
+
+
+def failed_reads(statuses: Mapping[str, str], sources: Sequence[Any]) -> list[str]:
+    """The series a strategy's rule reads beyond its prices whose pull failed.
+
+    A failed pull leaves the series empty, and the rule then runs as if no event happened.
+    Every Form 4 pull once failed this way, on a missing column. So the run must stop.
+
+    Args:
+        statuses: Each series' pull status, keyed ``dataset/symbol`` (``pullcache.pull_through``).
+        sources: The series the rule reads: its datasets and its filings (``units.Source``).
+
+    Returns:
+        The failed series, as ``dataset/symbol``, in the order of ``sources``.
+    """
+    keys = [f"{s.dataset}/{s.symbol}" for s in sources]
+    return [k for k in keys if statuses.get(k, "").startswith("error")]
+
+
+def check_fetchers(strategy: str, plan: Mapping[Any, str], fetchers: Mapping[str, Any]) -> None:
+    """Fail loudly when a strategy's backtest plan reads a dataset with no fetcher (#1121).
+
+    Args:
+        strategy: The strategy's id, for the error message.
+        plan: Planned series keyed by ``(source, bars_horizon)``.
+        fetchers: Registered fetchers keyed by dataset id.
+
+    Raises:
+        SystemExit: One or more datasets in ``plan`` have no fetcher in ``fetchers``.
+    """
+    from open_familyoffice.tick import missing_fetchers
+
+    missing = missing_fetchers(plan, fetchers)
+    if missing:
+        raise SystemExit(f"{strategy}: no fetcher for dataset(s): {', '.join(missing)}")
+
+
+def pull_strategy(
+    registry: Any,
+    unit: Any,
+    root: Path,
+    fetchers: Mapping[str, Any],
+    now: datetime,
+) -> dict[str, str]:
+    """Validate fetchers and pull every series ``unit`` reads through the shared cache (#1121).
+
+    Args:
+        registry: The loaded registry.
+        unit: The strategy (``units.Strategy``).
+        root: Local store root containing ``<strategy>`` and ``shared``.
+        fetchers: Fetchers keyed by dataset id.
+        now: Pull timestamp.
+
+    Returns:
+        Per-series pull statuses from :func:`pullcache.pull_through`.
+    """
+    from open_familyoffice.pullcache import SHARED, pull_through
+    from open_familyoffice.schedule import DAILY, bar_horizon
+    from open_familyoffice.store import Store
+    from open_familyoffice.strategies import harness_series, reads
+
+    bars = bar_horizon(unit.horizon)
+    plan = {(s, bars): bars for s in reads(registry, unit)} | {
+        (s, DAILY): DAILY for s in harness_series(registry, unit)
+    }
+    check_fetchers(unit.id, plan, fetchers)
+    return pull_through(Store(root / unit.id), Store(root / SHARED), fetchers, plan, now)
 
 
 def missing_tickers(registry: Any, unit: Any, data: Mapping[Any, Sequence[Any]]) -> list[str]:
@@ -159,26 +229,20 @@ def run(
     from open_familyoffice.costs import VENUES
     from open_familyoffice.fetchers import FETCHERS
     from open_familyoffice.harness import Settings, evaluate
-    from open_familyoffice.pullcache import SHARED, pull_through
-    from open_familyoffice.schedule import DAILY, bar_horizon
     from open_familyoffice.store import Store
-    from open_familyoffice.strategies import harness_series, reads, records, targets_for
+    from open_familyoffice.strategies import filed, records, targets_for
 
     registry = units.load()
     unit = registry.strategies[strategy]
     code = targets_for(unit)
     if code is None:
         raise SystemExit(f"{strategy} has no rule, and no code in strategies/")
-    # Every series it reads, such as a ticker's filings beside its prices, as the CLI does.
-    sources = reads(registry, unit)
     store = Store(root / strategy)
-    # Daily bars, as on the Volume, or hourly for an hourly strategy. The cash's rates (the
-    # bill rate, and a currency pair's two short rates) are daily.
-    bars = bar_horizon(unit.horizon)
-    plan = {(s, bars): bars for s in sources} | {
-        (s, DAILY): DAILY for s in harness_series(registry, unit)
-    }
-    print(pull_through(store, Store(root / SHARED), FETCHERS, plan, datetime.now(UTC)))
+    statuses = pull_strategy(registry, unit, root, FETCHERS, datetime.now(UTC))
+    print(statuses)
+    failed = failed_reads(statuses, [*unit.datasets, *filed(registry, unit)])
+    if failed:
+        raise SystemExit(f"{strategy}: the pull failed for {', '.join(failed)}; fix or rerun")
     data = records(registry, store, [unit])
     missing = missing_tickers(registry, unit, data)
     if missing:

@@ -1,0 +1,41 @@
+{
+  "id": "draw-1202041143",
+  "drawn_at": "2026-12-02T04:11:43.545536+00:00",
+  "seed": 545536,
+  "kind": "strategies",
+  "mode": "explore",
+  "market": "equities",
+  "horizon": "daily",
+  "unit": null,
+  "notes": [],
+  "redraws": [
+    "market prediction markets: no registered dataset prices it",
+    "market futures options: no registered dataset prices it",
+    "market options: no registered dataset prices it",
+    "market sports betting: no registered dataset prices it"
+  ],
+  "suggestions": {
+    "tickers": [
+      "VNQ",
+      "SMH",
+      "SPYD",
+      "COST",
+      "SPINCO-2011286"
+    ],
+    "datasets": [
+      "alpha-vantage",
+      "index-history",
+      "spinco-prices",
+      "yahoo-finance",
+      "sec-insiders"
+    ],
+    "signals": [
+      "coinbase-exchange",
+      "wikipedia-pageviews",
+      "sec-xbrl",
+      "norgate-futures",
+      "sec-13f"
+    ]
+  },
+  "branch": "experiment/draw-1202041143"
+}

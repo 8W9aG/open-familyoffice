@@ -1,0 +1,14 @@
+name: E-mini S&P 500 futures
+market: futures
+venue: CME (CME Group)
+regulated: true
+currency: USD
+sources:
+  - dataset: yahoo-finance
+    symbol: "ES=F"
+contract:
+  multiplier: 50
+  months: [H, M, U, Z]
+  roll: "Yahoo's continuous front-month series. Yahoo moves it to the next contract near expiry and doesn't state the day (#464)"
+  trigger: provider
+  adjustment: none

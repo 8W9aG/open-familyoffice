@@ -11,9 +11,10 @@ from itertools import pairwise
 import pytest
 from click.testing import CliRunner
 
-from open_familyoffice import cli, verdict
+from open_familyoffice import cli, dividend_tax, tax, verdict
 from open_familyoffice.actions import known_at
 from open_familyoffice.costs import CHECKED, VENUES, CostModel
+from open_familyoffice.dividend_tax import Dividend
 from open_familyoffice.harness import (
     CAPITAL,
     Market,
@@ -33,7 +34,7 @@ from open_familyoffice.matching import Trade
 from open_familyoffice.oracle import Oracle
 from open_familyoffice.store import Bar, Store
 from open_familyoffice.strategies import StrategyError
-from open_familyoffice.tax import after_tax, total_tax
+from open_familyoffice.tax import after_tax
 from open_familyoffice.units import Dataset, Registry, Source, Strategy, Ticker
 from open_familyoffice.vintages import released
 
@@ -262,29 +263,116 @@ def test_a_strategy_that_breaks_the_rules_stops_the_run():
 # Tax and the excess
 
 
-def test_the_excess_after_tax_charges_the_extra_tax():
+def test_the_excess_after_tax_charges_the_extra_tax_as_a_share_of_each_run_s_equity():
     day = date(2021, 5, 1)
+    times = ("2021-05-02T00:00:00+00:00", "2021-06-02T00:00:00+00:00")  # one UK tax year
     run = Run(
-        ("a", "b"),
+        times,
         (0.02, 0.0),
         0.0,
         0.0,
         (Trade("A", day, 100, 100.0), Trade("A", date(2021, 6, 1), -100, 300.0)),
         False,
     )
-    bench = Run(("a", "b"), (0.0, 0.0), 0.0, 0.0, (), False)
-    tax = total_tax("uk", run.trades)
-    taxed = Run(("a", "b"), (0.0, 0.0), 0.0, 0.0, run.trades[:1] + (
+    bench = Run(times, (0.0, 0.0), 0.0, 0.0, (), False)
+    due = dividend_tax.total("uk", run.trades, ())
+    taxed = Run(times, (0.0, 0.0), 0.0, 0.0, run.trades[:1] + (
         Trade("A", date(2021, 6, 1), -100, 200.0),), False)  # fmt: skip
     both = _excess(run, taxed, Settings(FREE, capital=10_000.0))
-    assert both == pytest.approx(0.01 - (tax - total_tax("uk", taxed.trades)) / 10_000.0 / 2)
-    assert tax > 0  # a gain of 20,000, above the UK's annual exempt amount
+    # The run's equity is 10,200 when its year's tax is paid, and the other's is 10,000.
+    expected = 0.01 - (due / 10_200.0 - dividend_tax.total("uk", taxed.trades, ()) / 10_000.0) / 2
+    assert both == pytest.approx(expected)
+    assert due > 0  # a gain of 20,000, above the UK's annual exempt amount
     excess = _excess(run, bench, Settings(FREE, capital=10_000.0))
-    assert excess == pytest.approx(0.01 - tax / 10_000.0 / 2)
-    short = Run(("a", "b"), (0.02, 0.0), 0.0, 0.0, (), True)
+    assert excess == pytest.approx(0.01 - due / 10_200.0 / 2)
+    short = Run(times, (0.02, 0.0), 0.0, 0.0, (), True)
     assert _excess(short, bench, Settings(FREE)) == pytest.approx(0.01)
     with pytest.raises(ValueError, match="^the benchmark's times differ from the strategy's$"):
-        _excess(run, Run(("a",), (0.0,), 0.0, 0.0, (), False), Settings(FREE))
+        _excess(run, Run(times[:1], (0.0,), 0.0, 0.0, (), False), Settings(FREE))
+
+
+def test_a_benchmark_that_compounds_1000_fold_keeps_its_lead_after_tax():
+    # The benchmark grows 10,000 to 10m over ten UK tax years, and sells at the end. Its tax,
+    # in currency, is far above the starting capital. The strategy barely grows (#1170).
+    times = tuple(f"{2011 + k}-05-01T00:00:00+00:00" for k in range(10))
+    rate = 1000 ** (1 / 10) - 1
+    bench = Run(times, (rate,) * 10, 0.0, 0.0, (
+        Trade("A", date(2010, 5, 1), 100, 100.0),
+        Trade("A", date(2019, 5, 1), -100, 100_000.0)), False)  # fmt: skip
+    run = Run(times, (0.0001,) * 10, 0.0, 0.0, (
+        Trade("B", date(2010, 5, 1), 100, 100.0),
+        Trade("B", date(2019, 5, 1), -100, 101.0)), False)  # fmt: skip
+    settings = Settings(FREE, capital=10_000.0)
+    due = dividend_tax.total("uk", bench.trades, ())
+    assert due > 100 * settings.capital
+    excess = _excess(run, bench, settings)
+    gap = 0.0001 - rate
+    # The benchmark's tax is a share of its 10m when paid, not of the 10,000 it started with.
+    assert excess == pytest.approx(gap + due / (settings.capital * (1 + rate) ** 9) / 10)
+    assert excess < 0
+    assert gap + due / settings.capital / 10 > 0  # the old rule's sign, which #1170 fixed
+
+
+def test_each_tax_year_is_charged_at_its_last_period_s_equity():
+    # UK years start on 6 April. The trades' years are 2020/21 and 2021/22, and the second
+    # year's last period is the run's last.
+    times = ("2020-05-01", "2021-01-01", "2021-05-01", "2021-07-01")
+    returns = (0.5, 1.0, -0.5, 0.25)
+    trades = (
+        Trade("A", date(2020, 5, 1), 100, 100.0),
+        Trade("A", date(2020, 6, 1), -100, 500.0),
+        Trade("B", date(2021, 5, 1), 100, 100.0),
+        Trade("B", date(2021, 6, 1), -100, 600.0),
+    )
+    run = Run(times, returns, 0.0, 0.0, trades, False)
+    flat = Run(times, (0.0,) * 4, 0.0, 0.0, (), False)
+    yearly = tax.yearly_tax("uk", trades)
+    first, second = yearly[date(2020, 4, 6)], yearly[date(2021, 4, 6)]
+    assert first > 0 and second > 0
+    # Equity: 15,000, then 30,000 at the end of 2020/21's last period; 15,000, then 18,750.
+    drag = first / 30_000.0 + second / 18_750.0
+    assert _excess(run, flat, Settings(FREE, capital=10_000.0)) == pytest.approx(
+        statistics.fmean(returns) - drag / 4
+    )
+
+
+def test_a_tax_year_that_ends_before_the_first_period_is_charged_at_the_first():
+    # The trades fall in 2020/21, which ends before the first period does.
+    times = ("2021-05-01", "2021-06-01")
+    trades = (Trade("A", date(2021, 1, 1), 100, 100.0), Trade("A", date(2021, 2, 1), -100, 500.0))
+    run = Run(times, (1.0, 0.5), 0.0, 0.0, trades, False)
+    flat = Run(times, (0.0, 0.0), 0.0, 0.0, (), False)
+    due = dividend_tax.total("uk", trades, ())
+    assert _excess(run, flat, Settings(FREE, capital=10_000.0)) == pytest.approx(
+        0.75 - due / 20_000.0 / 2
+    )
+
+
+def test_a_ruined_run_pays_no_tax_from_the_equity_it_lost():
+    times = ("2021-05-01", "2021-06-01")
+    trades = (Trade("A", date(2021, 4, 10), 100, 100.0), Trade("A", date(2021, 4, 20), -100, 500.0))
+    ruined = Run(times, (-1.0, 0.0), 0.0, 0.0, trades, False)
+    flat = Run(times, (0.0, 0.0), 0.0, 0.0, (), False)
+    assert dividend_tax.total("uk", trades, ()) > 0
+    assert _excess(ruined, flat, Settings(FREE)) == pytest.approx(-0.5)
+    # Any equity above 0 pays, however small.
+    small = Run(times, (-0.5, 0.0), 0.0, 0.0, trades, False)
+    due = dividend_tax.total("uk", trades, ())
+    assert _excess(small, flat, Settings(FREE, capital=1.0)) == pytest.approx(-0.25 - due / 0.5 / 2)
+
+
+def test_the_tax_by_year_sums_to_the_total_and_adds_each_year_s_dividends():
+    trades = (Trade("A", date(2020, 5, 1), 100, 100.0), Trade("A", date(2020, 6, 1), -100, 500.0))
+    paid = [Dividend("A", date(2020, 7, 1), 1_000.0, "GBP"),
+            Dividend("A", date(2022, 7, 1), 1_000.0, "GBP")]  # fmt: skip
+    yearly = dividend_tax.yearly("uk", trades, paid)
+    on_trades = tax.yearly_tax("uk", trades)[date(2020, 4, 6)]
+    each = dividend_tax.year_tax("uk", paid[:1])
+    assert yearly == pytest.approx({date(2020, 4, 6): on_trades + each, date(2022, 4, 6): each})
+    assert dividend_tax.total("uk", trades, paid) == pytest.approx(on_trades + 2 * each)
+    assert tax.yearly_tax("uk", []) == {}
+    assert dividend_tax.total("uk", [], ()) == 0.0
+    assert dividend_tax.yearly("uk", (), ()) == {}
 
 
 def test_tax_carries_a_year_s_loss_to_the_next():
@@ -297,7 +385,7 @@ def test_tax_carries_a_year_s_loss_to_the_next():
     run = Run(("a",), (0.0,), 0.0, 0.0, trades, False)
     # A loss of 500 in 2020/21 offsets 500 of the 600 gain in 2022/23.
     later = Run(("a",), (0.0,), 0.0, 0.0, trades[2:], False)
-    assert total_tax("us", run.trades) < total_tax("us", later.trades)
+    assert dividend_tax.total("us", run.trades, ()) < dividend_tax.total("us", later.trades, ())
 
 
 # The command
@@ -694,7 +782,7 @@ def test_tax_adds_each_tax_year_once_in_order():
     run = Run(("a",), (0.0,), 0.0, 0.0, trades, False)
     first = after_tax("uk", trades, [], date(2021, 5, 1))
     second = after_tax("uk", trades, [], date(2022, 6, 1), carried=first.carried)
-    assert total_tax("uk", run.trades) == pytest.approx(first.tax + second.tax)
+    assert dividend_tax.total("uk", run.trades, ()) == pytest.approx(first.tax + second.tax)
     assert first.tax > 0 and second.tax > 0
 
 
@@ -871,3 +959,44 @@ def test_gaps_in_the_data_are_counted_for_a_daily_strategy_only():
     weekly = evaluate(reg, records, replace(s, horizon="weekly"), _hold, AT, Settings(FREE))
     reason = {e.checks[-1].reason for e in (daily, weekly) if e.checks[-1].name == "data quality"}
     assert len(reason) == 2  # the daily one names the gap, the weekly one doesn't count it
+
+
+@pytest.mark.parametrize("bad", [math.nan, math.inf, -math.inf, True])
+def test_simulate_rejects_non_finite_policy_weights_with_time_and_ticker(bad):
+    m = _two()
+    # Reject on the bar where the bad weight appears, even on a later bar or unlisted ticker bar.
+    pol = lambda now, _w: {"A": bad} if now == m.times[1] else {"A": 0.5}  # noqa: E731
+    with pytest.raises(ValueError, match=f"^{re.escape(m.times[1].isoformat())}: weight for 'A'"):
+        simulate(m, pol, FREE, 1000.0)
+    # A NaN weight on a ticker that is not listed on the first bar is still rejected, not dropped.
+    late = replace(m, closes={**m.closes, "LATE": {m.times[2]: 10.0}})
+    with pytest.raises(
+        ValueError, match=f"^{re.escape(m.times[0].isoformat())}: weight for 'LATE'"
+    ):
+        simulate(late, lambda _n, _w: {"LATE": bad}, FREE, 1000.0)
+
+
+@pytest.mark.parametrize("ticker", ["ZZZ", "EMPTY"])
+def test_simulate_rejects_unknown_or_unpriced_tickers_with_time_and_ticker(ticker):
+    m = _two()
+    with_empty = replace(m, closes={**m.closes, "EMPTY": {}})
+    pol = lambda now, _w: {ticker: 0.5} if now == m.times[1] else {"A": 0.5}  # noqa: E731
+    msg = f"^{re.escape(m.times[1].isoformat())}: {ticker!r} has no closes in the market$"
+    with pytest.raises(ValueError, match=msg):
+        simulate(with_empty, pol, FREE, 1000.0)
+
+
+def test_simulate_accepts_valid_finite_weights_including_late_listed_tickers():
+    m = _two()
+    # LATE has closes on the last two bars only; finite weights before listing go to cash cleanly.
+    times = [*m.times, m.times[-1] + timedelta(days=1)]
+    closes = {
+        "A": {**m.closes["A"], times[3]: 121.0},
+        "LATE": {times[2]: 50.0, times[3]: 55.0},
+    }
+    divs = {"A": {times[1]: 1.0, times[2]: 1.0}, "LATE": {}}
+    extended = Market(times, closes, divs, {"A": {}, "LATE": {}})
+    run = simulate(extended, lambda _n, _w: {"A": 0.5, "LATE": 0.5}, FREE, 1000.0)
+    assert len(run.returns) == 3 and all(math.isfinite(r) for r in run.returns)
+    assert run.held[0] == {"A": 0.5} and run.held[2] == {"A": 0.5, "LATE": 0.5}
+    assert len(run.dividends) == 2

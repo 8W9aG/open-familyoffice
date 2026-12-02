@@ -6,3 +6,8 @@ currency: USD
 sources:
   - dataset: yahoo-finance
     symbol: HYG
+spread:
+  bps: 1
+  since: 2024-01-01
+  source: https://www.ishares.com/us/products/239565/ishares-iboxx-high-yield-corporate-bond-etf
+  checked: 2026-12-01

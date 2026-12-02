@@ -64,6 +64,26 @@ def test_a_page_with_no_store_shows_its_backtest_in_the_repo(root, tmp_path):  #
     assert "rejected <span" in index and "(backtest)" in index
 
 
+def test_strategy_page_tiles_show_time_in_market_capital_efficiency_and_fallback(root, tmp_path):  # noqa: F811
+    _kept(root, tmp_path / "backtests")
+    path = tmp_path / "backtests" / "pair.json"
+    rec = json.loads(path.read_text())
+    rec["metrics"].update(
+        {"mean gross exposure": 0.031, "time in market": 0.031, "capital efficiency": 0.384}
+    )
+    path.write_text(json.dumps(rec))
+    page, _ = _build(root, tmp_path)
+    assert "lg:grid-cols-4" in page
+    assert ">Time in market</dt>" in page and "Mean gross exposure: 3.1%" in page
+    assert ">Capital efficiency</dt>" in page and "+38.4%" in page
+    # Older record with only mean gross exposure still renders cleanly at the top.
+    del rec["metrics"]["time in market"]
+    del rec["metrics"]["capital efficiency"]
+    path.write_text(json.dumps(rec))
+    legacy_page, _ = _build(root, tmp_path)
+    assert ">Mean gross exposure</dt>" in legacy_page and "Buy and hold: 100.0%" in legacy_page
+
+
 def test_a_stale_backtest_says_so(root, tmp_path):  # noqa: F811
     _kept(root, tmp_path / "backtests", fingerprint="0" * 64)
     page, _ = _build(root, tmp_path)

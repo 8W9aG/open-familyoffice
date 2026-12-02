@@ -297,8 +297,8 @@ def football_data(division: str, seasons: tuple[str, ...], root: Path) -> None:
 def sec_text(
     ciks: tuple[int, ...],
     root: Path,
-    dictionary_url: str | None,
-    dictionary_version: str | None,
+    dictionary_url: str | None = None,
+    dictionary_version: str | None = None,
 ) -> None:
     """Keep the text of companies' 10-K, 10-Q and S-1 filings, and record its measures (#568).
 

@@ -326,3 +326,190 @@ def test_declarative_pead_rule_holds_extreme_sue_from_reacting_close(tmp_path):
     assert policy(datetime(2024, 5, 1, 4, tzinfo=UTC), {}) == {}
     # At the reacting close day (May 2 04:00 UTC): 8-K and XBRL both known -> long HI, short LO!
     assert policy(datetime(2024, 5, 2, 4, tzinfo=UTC), {}) == {"HI": 0.5, "LO": -0.5}
+
+
+def test_data_earnings_caches_and_invalidates_on_list_change(monkeypatch):
+    from open_familyoffice import strategies
+    from open_familyoffice.store import KNOWN, Bar
+    from open_familyoffice.units import Dataset, Registry, Source, Ticker
+
+    ds = {
+        k: Dataset(k, k, "D", "p", "https://example.org/", "free", ("daily",), "free", "raw")
+        for k in ("prices", "sec-edgar", "sec-xbrl")
+    }
+    tickers = {
+        "HI": Ticker(
+            "HI",
+            "HI",
+            "equities",
+            "X",
+            True,
+            "USD",
+            (Source("prices", "HI"), Source("sec-edgar", "1"), Source("sec-xbrl", "1")),
+        ),
+        "ONLY_EDGAR": Ticker(
+            "ONLY_EDGAR",
+            "OE",
+            "equities",
+            "X",
+            True,
+            "USD",
+            (Source("prices", "HI"), Source("sec-edgar", "1")),
+        ),
+    }
+    reg = Registry(ds, tickers, {}, {})
+    edgar_src = Source("sec-edgar", "1")
+    xbrl_src = Source("sec-xbrl", "1.eps_diluted_q")
+
+    calls = 0
+    real_release_bars = earnings.release_bars
+
+    def counted(edgar_bars, eps_bars, window=earnings.SUE_WINDOW):
+        nonlocal calls
+        calls += 1
+        return real_release_bars(edgar_bars, eps_bars, window)
+
+    monkeypatch.setattr(earnings, "release_bars", counted)
+
+    base_eps = [1.0, 1.0, 1.0, 1.0, 1.1, 1.3, 1.2, 1.5, 1.3, 1.7, 1.5, 2.1]
+    eps_list = _quarter_series([*base_eps, 3.0])
+    rel1 = Bar(
+        "2024-05-01T20:30:00+00:00",
+        {"8-K 2.02": 1.0, EARNINGS_CLOSE: _close("2024-05-02")},
+    )
+    rel_list = [rel1]
+
+    # Missing either SEC source, or empty releases/eps, short-circuits without calling release_bars.
+    assert (
+        strategies.Data(
+            reg, {edgar_src: rel_list, Source("sec-xbrl", "None.eps_diluted_q"): eps_list}
+        ).earnings("ONLY_EDGAR", "sue")
+        == []
+    )
+    assert strategies.Data(reg, {edgar_src: [], xbrl_src: eps_list}).earnings("HI", "sue") == []
+    assert strategies.Data(reg, {edgar_src: rel_list, xbrl_src: []}).earnings("HI", "sue") == []
+    assert calls == 0
+
+    # Cache hit across repeated reads of both fields on unchanged lists.
+    cache: strategies.EarningsCache = {}
+    series = {edgar_src: rel_list, xbrl_src: eps_list}
+    data1 = strategies.Data(reg, series, _earnings=cache)
+    sue1 = data1.earnings("HI", "sue")
+    chg1 = data1.earnings("HI", "change")
+    assert calls == 1
+    assert len(sue1) == 1 and len(chg1) == 1
+    assert sue1[0].time == datetime.fromtimestamp(_close("2024-05-02"), tz=UTC).isoformat()
+    # Second Data instance sharing the cache reuses the exact cached list object.
+    data2 = strategies.Data(reg, series, _earnings=cache)
+    assert data2.earnings("HI", "sue") is sue1
+    assert data2.earnings("HI", "change") is chg1
+    assert calls == 1
+    assert data1 == strategies.Data(reg, series)
+    assert "_earnings" not in repr(data1)
+
+    # Appending to releases in place invalidates by length.
+    rel2 = Bar(
+        "2024-08-01T20:30:00+00:00",
+        {"8-K 2.02": 1.0, EARNINGS_CLOSE: _close("2024-08-02")},
+    )
+    rel_list.append(rel2)
+    assert data2.earnings("HI", "sue") is not sue1
+    assert calls == 2
+
+    # Replacing releases with a new list of the same length invalidates by identity.
+    series[edgar_src] = list(rel_list)
+    data2.earnings("HI", "sue")
+    assert calls == 3
+
+    # Appending to eps in place invalidates by length.
+    q2_known = datetime(2024, 8, 5, tzinfo=UTC).timestamp()
+    eps_list.append(Bar("2024-06-30T00:00:00+00:00", {"value": 2.7, KNOWN: q2_known}))
+    sue4 = data2.earnings("HI", "sue")
+    assert calls == 4
+    assert len(sue4) == 2
+
+    # Replacing eps with a new list of the same length (for example, a restatement) invalidates.
+    revised = list(eps_list)
+    revised[-1] = Bar("2024-06-30T00:00:00+00:00", {"value": 3.5, KNOWN: q2_known})
+    series[xbrl_src] = revised
+    sue5 = data2.earnings("HI", "sue")
+    assert calls == 5
+    assert sue5[-1].values["value"] > sue4[-1].values["value"]
+
+
+def test_strategy_policy_reuses_earnings_cache_across_bars(tmp_path, monkeypatch):
+    from open_familyoffice import expr, harness, spec, strategies
+    from open_familyoffice.actions import basis
+    from open_familyoffice.store import Bar, Store
+    from open_familyoffice.units import Dataset, Registry, Source, Strategy, Ticker
+
+    rule = spec.check(
+        {
+            "score": expr.parse("earnings(sue)"),
+            "sizing": {"weights": "equal", "side": "long", "top": "top"},
+        },
+        {"top": 1},
+    )
+    ds = {
+        k: Dataset(k, k, "D", "p", "https://example.org/", "free", ("daily",), "free", "raw")
+        for k in ("prices", "sec-edgar", "sec-xbrl")
+    }
+    tickers = {
+        "HI": Ticker(
+            "HI",
+            "HI",
+            "equities",
+            "X",
+            True,
+            "USD",
+            (Source("prices", "HI"), Source("sec-edgar", "1"), Source("sec-xbrl", "1")),
+        ),
+        "ONLY_EDGAR": Ticker(
+            "ONLY_EDGAR",
+            "OE",
+            "equities",
+            "X",
+            True,
+            "USD",
+            (Source("prices", "HI"), Source("sec-edgar", "1")),
+        ),
+    }
+    s = Strategy("pead", "PEAD", "D", "daily", "live", ("HI",), (), {"top": 1}, rule=rule)
+    reg = Registry(ds, tickers, {"pead": s}, {})
+    store = Store(tmp_path)
+    base_eps = [1.0, 1.0, 1.0, 1.0, 1.1, 1.3, 1.2, 1.5, 1.3, 1.7, 1.5, 2.1]
+    hi_eps = _quarter_series([*base_eps, 3.0])
+    rel_bar = Bar(
+        "2024-05-01T20:30:00+00:00",
+        {"8-K 2.02": 1.0, EARNINGS_CLOSE: _close("2024-05-02")},
+    )
+    seen = datetime(2026, 1, 1, tzinfo=UTC)
+    store.record(Source("sec-edgar", "1"), [rel_bar], datetime(2024, 5, 1, 20, 30, tzinfo=UTC))
+    store.record(Source("sec-xbrl", "1.eps_diluted_q"), hi_eps, seen)
+    store.record(
+        Source("prices", "HI"),
+        [
+            Bar("2024-05-02T04:00:00+00:00", {"Close": 100.0}),
+            Bar("2024-05-03T04:00:00+00:00", {"Close": 101.0}),
+        ],
+        datetime(2024, 5, 1, 0, tzinfo=UTC),
+    )
+
+    calls = 0
+    real_release_bars = earnings.release_bars
+
+    def counted(edgar_bars, eps_bars, window=earnings.SUE_WINDOW):
+        nonlocal calls
+        calls += 1
+        return real_release_bars(edgar_bars, eps_bars, window)
+
+    monkeypatch.setattr(earnings, "release_bars", counted)
+
+    records = strategies.records(reg, store, [s])
+    targets = strategies.targets_for(s)
+    assert targets is not None
+    policy = harness.strategy_policy(reg, s, records, targets, feed=basis)
+
+    assert policy(datetime(2024, 5, 2, 4, tzinfo=UTC), {}) == {"HI": 1.0}
+    assert policy(datetime(2024, 5, 3, 4, tzinfo=UTC), {}) == {"HI": 1.0}
+    assert calls == 1

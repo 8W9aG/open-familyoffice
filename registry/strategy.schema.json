@@ -279,6 +279,56 @@
         {
           "type": "object",
           "properties": {
+            "month_start": {
+              "type": "object",
+              "properties": {
+                "days": {
+                  "type": "string",
+                  "enum": [
+                    "all",
+                    "weekdays"
+                  ]
+                }
+              },
+              "additionalProperties": false,
+              "required": [
+                "days"
+              ]
+            }
+          },
+          "required": [
+            "month_start"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "month_end": {
+              "type": "object",
+              "properties": {
+                "days": {
+                  "type": "string",
+                  "enum": [
+                    "all",
+                    "weekdays"
+                  ]
+                }
+              },
+              "additionalProperties": false,
+              "required": [
+                "days"
+              ]
+            }
+          },
+          "required": [
+            "month_end"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
             "filed": {
               "type": "object",
               "properties": {

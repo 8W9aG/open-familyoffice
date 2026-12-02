@@ -1,0 +1,4 @@
+credit: Chan & Lee, 2026
+section: Forecasts, calibration and scoring
+status: planned
+why: Writes a backtest's timing, cash and cost rules as a contract with executable checks. Retroactive timing and zero cash swap rule rankings on two small ETF sets. The harness lacks its cash-gap and weight checks (#1190, #1191), and its timing is #1001.

@@ -9,3 +9,8 @@ sources:
 rates:
   base: IR3TIB01EZM156N
   quote: IR3TIB01USM156N
+spread:
+  bps: 1
+  since: 2024-01-01
+  source: https://www.tastyfx.com/help-and-support/product-details/what-are-tastyfxs-forex-product-details/
+  checked: 2026-12-01

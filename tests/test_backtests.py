@@ -174,3 +174,44 @@ def test_context_fingerprint_tracks_protocol_spreads_and_contracts(monkeypatch, 
     rec["context"] = base
     (tmp_path / f"{spy_unit.id}.json").write_text(json.dumps(rec))
     assert backtests.load(spy_unit, tmp_path, REGISTRY).current is True
+
+
+def test_pull_strategy_pulls_spinco_prices_and_fails_loudly_on_missing_fetcher(tmp_path):
+    import functools
+
+    from open_familyoffice import spincos
+    from open_familyoffice.store import Bar, Store
+    from tests.test_spincos import DAY, INLINE, _bars, _form10_world
+
+    # A strategy reading a dataset with no fetcher fails loudly naming the missing dataset (#1121).
+    unit = REGISTRY.strategies["spin-offs"]
+    with pytest.raises(SystemExit, match=r"spin-offs: no fetcher for dataset\(s\): spinco-prices"):
+        backtest.pull_strategy(
+            REGISTRY,
+            unit,
+            tmp_path,
+            {"sec-edgar": lambda *_: [], "fred": lambda *_: []},
+            datetime(2026, 12, 1, tzinfo=UTC),
+        )
+
+    # A strategy reading spinco-prices pulls its prices through spincos.fetch with fake readers.
+    small = replace(unit, tickers=("SPINCO-1164863",))
+    spin_text = b"The spin-off distribution date will be February 21, 2025."
+    sec = _form10_world(
+        1164863,
+        INLINE,
+        {"000000000125000002": spin_text},
+    )
+    near = _bars(DAY)
+    fake_fetchers = {
+        spincos.DATASET: functools.partial(spincos.fetch, get=sec, history=lambda _t, _h, _l: near),
+        "sec-edgar": lambda _s, _h, _l: [Bar("2025-02-01T00:00:00+00:00", {"spinco": 1164863.0})],
+        "fred": lambda _s, _h, _l: [Bar("2025-02-01T00:00:00+00:00", {"value": 4.0})],
+        "yahoo-finance": lambda _s, _h, _l: near,
+        "alpha-vantage": lambda _s, _h, _l: [],
+    }
+    statuses = backtest.pull_strategy(
+        REGISTRY, small, tmp_path, fake_fetchers, datetime(2026, 12, 1, tzinfo=UTC)
+    )
+    assert statuses["spinco-prices/1164863"] == "ok"
+    assert Store(tmp_path / small.id).bars(Source(spincos.DATASET, "1164863")) == near

@@ -1,0 +1,4 @@
+credit: Da, Engelberg & Gao, 2015
+section: 'Evaluation: Sharpe inference and overfitting'
+status: planned
+why: 'Daily Google household-concern search index (FEARS, 30 terms, 2004–2011) predicts a +14.4 bps two-day S&P 500 reversal (+9.3 bps tradable day t+2 open-to-close on SPY before costs), transitory volatility, and equity-to-Treasury fund outflows, with full-sample pre-processing look-ahead. Guides #812, #965, and #966 on expanding-window normalization, publication lags, contrarian fear-reversal tests, and net-of-cost evaluation.'

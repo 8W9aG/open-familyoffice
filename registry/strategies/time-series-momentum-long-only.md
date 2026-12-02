@@ -1,0 +1,65 @@
+# Time-series momentum, long only, with ETFs and year-long volatility weights
+
+Draw `draw-1202050727`: a revise draw for `time-series-momentum` (monthly, a strategy that holds crypto). It is a new trial in that line of revisions, and every earlier unit stays published unchanged. This thesis was written before any test.
+
+## What failed so far
+
+`time-series-momentum-slow-weights`, the best of the line so far (SPY, TLT, GLD, USO, EURUSD and BTC-USD, `side: sign`, weights inverse to 252-bar volatility), is a candidate. Its record now shows costs at 32% of its Sharpe ratio, within the limit, after #1198 gave these tickers quoted spreads. What still fails is the excess over 1/N: −0.000187 a period, with a net Sharpe ratio of 0.48 against the buy-and-hold column's 0.62. (This said "1/N's 0.62" when the thesis was committed. That column holds only the tickers listed on the first day, #1184.)
+
+## The claim
+
+Its short positions earn nothing and cost money. So the same rule held long only, with each asset in the book when its 12-month return is positive and out when negative, earns more, and comes closer to 1/N.
+
+## The mechanism
+
+Huang, Li, Wang and Zhou (2020) find that time-series momentum's profit comes from its long legs, and that its short legs aren't significant. Assets with a positive risk premium, such as stocks, bonds, gold and BTC over this sample, drift up on average, so a short position fights that drift even after a negative year. Dropping the shorts keeps the trend signal's protection, being out of a falling asset, without paying the premium away.
+
+## The sources
+
+- Huang, Li, Wang and Zhou (2020), reviewed in `docs/literature/time-series-momentum-is-it-there.md`: the long legs earn 0.34% a month for TSM, against short legs that aren't significant.
+- Moskowitz, Ooi and Pedersen (2012), reviewed in `docs/literature/time-series-momentum.md`.
+- `time-series-momentum-long-nofut` is long only too, but it also changed the universe. So it can't say which change helped. This unit changes only the side.
+
+## The exact rule
+
+`time-series-momentum-slow-weights`'s rule with one change: `side: long` in place of `side: sign`. Each month, the assets among SPY, TLT, GLD, USO, EURUSD and BTC-USD whose return over the last 252 weekday bars is above zero are held, weighted inverse to their volatility over the last 252 bars, scaled to a gross of 1. Assets with a negative return are out. With none positive, the book is in bills. Benchmark: 1/N of the six.
+
+With `side: long`, the held assets share the whole book, so when fewer trend up, each holds more. In the signed rule, each asset held a fixed share of the risk.
+
+**A family.** `side` is part of the rule's shape, so this hashes to a new family, and its DSR counts 1 trial (#1217).
+
+## The result expected, and what refutes it
+
+Expected: a higher net Sharpe ratio than `time-series-momentum-slow-weights`'s 0.48, and a mean excess over 1/N closer to zero.
+
+Refuted if the net Sharpe ratio is at or below 0.48, or the deflated Sharpe ratio is below the harness's level.
+
+## The result
+
+The test: `scripts/backtest.py time-series-momentum-long-only`, on Yahoo's prices from 1993-02-01 to 2026-12-02 (10,007 periods), with idle cash at the three-month bill rate, FX carry and UK tax.
+
+**Verdict label: candidate.** The deflated Sharpe ratio is 1.000 against the level 0.95, over 1 trial (#1217). StepM rejects a zero alpha. The mean excess over the benchmark after costs and tax is −0.000134 a period, so it isn't a paper trade.
+
+| Metric | This revision, net | `time-series-momentum-slow-weights`, net | Buy and hold (the tickers listed on the first day, #1184) |
+| --- | --- | --- | --- |
+| Total | +1,005.8% | +493.2% | +2,709.1% |
+| A year | +7.4% | +5.4% | +10.4% |
+| Volatility | 12.2% | 12.5% | 18.5% |
+| Sharpe ratio | +0.64 | +0.48 | +0.62 |
+| Max drawdown | −47.8% | −32.9% | −55.4% |
+
+Mean gross exposure was 97.4%. Costs came to 21.5% of capital, 7% of the Sharpe ratio before costs, against 32% for the signed rule. Turnover fell from 1.15% to 0.16% a rebalance.
+
+**The thesis held.** It named a net Sharpe ratio at or below 0.48 as a refutation. Dropping the shorts lifted it to 0.64, above the buy-and-hold column's 0.62, and cut costs to 7% of the Sharpe ratio, since the book now mostly holds its winners and seldom flips. The mean excess over the benchmark moved closer to zero, from −0.000187 to −0.000134 a period, but stays negative. The cost of the change is the drawdown: −47.8%, deeper than the signed rule's −32.9%. It ran from 2000-03-24 to 2002-10-09, the fall after the dot-com peak. SPY was the only one of the six trading until TLT listed in July 2002, so the long-only book could hold only SPY or bills, where the signed rule could be short SPY.
+
+## What it did without
+
+- **The family's trial count.** `side` changes the rule's shape, so this is a new family, and its DSR counts 1 trial (#1217).
+- **Equal risk per asset.** With `side: long`, the held assets share the whole book, so a month with few uptrends concentrates the risk.
+- **A full 1/N column.** The table's buy-and-hold holds only the tickers listed on the first day (#1184).
+
+## Literature issues opened
+
+None. Its sources are reviewed already.
+
+Also corrected in this PR: `time-series-momentum-etf.md` labelled the same buy-and-hold column "1/N of this revision's six" (#1184).

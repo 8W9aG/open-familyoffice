@@ -39,6 +39,8 @@ Open work is in GitHub issues, and Linear mirrors them (`docs/development.md`, *
 
    **A research question produces a paper.** An issue labelled `area: research questions` is done only when its result is a paper in `papers/<paper>/`, written with the `write-paper` skill. A `docs/analyses/` page can hold the data, but it isn't the deliverable. The maintainer decided this on 2026-11-14. Its plan names the paper and its figures.
 
+   **A dataset, ticker or new series follows `add-dataset`.** Whenever an issue adds a dataset, a ticker, or a series of an existing dataset, follow the `add-dataset` skill (`.claude/skills/add-dataset/SKILL.md`). Pull its first history locally into a staging folder outside the repository and upload it with `modal volume put` after checking `modal volume ls`. Never use `modal run` for a pull (#1162).
+
    **A strategy ships with its backtest.** A PR that adds or changes a strategy in `registry/strategies/` includes its backtest and its results. The maintainer decided this on 2026-11-29: a strategy can't be posted without a backtest. Run the backtest yourself, before the PR:
    ```bash
    uv run python scripts/backtest.py <strategy>
@@ -46,7 +48,7 @@ Open work is in GitHub issues, and Linear mirrors them (`docs/development.md`, *
    The script pulls the strategy's series into a local store, as daily bars or hourly for an hourly strategy, and runs the harness. By default the store is under `~/.cache/open-familyoffice/backtests`, so a rerun pulls only what is new, and a series that several strategies read is pulled once (#1093). Pass `--fresh` to pull every series from scratch. The store stays on this machine: never commit it or publish its data. The script also writes `backtests/<strategy>.json`, with the verdict, the checks, the metrics and the strategy's fingerprint. Commit that file with the strategy. `tests/test_backtests.py` fails CI for a strategy with no such file. It also fails when the rule, the parameters, the tickers, the datasets or the horizon changed since the run. Put these in the PR's body and on the issue:
    - **The verdict and each check**, as the script prints them.
    - **The metrics table**, which the script prints. It sets the strategy, net of costs, beside buy and hold of its tickers. Its rows are total return, the return a year, volatility, the Sharpe ratio and the maximum drawdown, with the span and the number of periods.
-   - **The costs, the turnover, the mean gross exposure and the deflated Sharpe ratio** (DSR).
+   - **The costs, turnover, mean gross exposure, time in market, capital efficiency, and deflated Sharpe ratio** (DSR).
    - **The signal before costs**, where the rule allows it: the mean gross return a trade, the hit rate and its t-statistic. These separate a signal that fails from costs that eat a signal.
    - **What the result means**, in a few sentences. Say whether it agrees with the source's claim, and what would change it, such as a longer history or better data.
 

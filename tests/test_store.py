@@ -211,11 +211,13 @@ def test_as_of_keeps_the_later_vintage_when_lines_come_out_of_order(tmp_path):
     store.record(FRED, [late], datetime(2026, 4, 1, tzinfo=UTC))
     store.record(FRED, [early], datetime(2026, 4, 2, tzinfo=UTC))
     assert store.as_of(FRED, datetime(2026, 5, 1, tzinfo=UTC))[0].values["value"] == 301.0
+    assert store.bars(FRED)[0].values["value"] == 301.0
     tie = Bar("2026-01-01T00:00:00+00:00", {"value": 302.0, "known": _ts(2026, 3, 13)})
     store.record(FRED, [tie], datetime(2026, 4, 3, tzinfo=UTC))
     assert (
         store.as_of(FRED, datetime(2026, 5, 1, tzinfo=UTC))[0].values["value"] == 302.0
     )  # a tie: the later line
+    assert store.bars(FRED)[0].values["value"] == 302.0
 
 
 def test_as_of_keeps_each_time_of_the_series(tmp_path):

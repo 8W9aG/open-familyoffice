@@ -110,6 +110,7 @@ def _extra_stats(result: Any, bills: list[float]) -> dict[str, float]:
         "turnover": m["turnover"].value if "turnover" in m else math.nan,
         "costs": m["costs"].value if "costs" in m else math.nan,
         "mean_gross": m["mean gross exposure"].value if "mean gross exposure" in m else math.nan,
+        "time_in_market": m["time in market"].value if "time in market" in m else math.nan,
         "cap_eff": m["capital efficiency"].value if "capital efficiency" in m else math.nan,
         "cap_overlap": m["capital overlap"].value if "capital overlap" in m else math.nan,
     }

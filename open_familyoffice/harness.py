@@ -50,7 +50,7 @@ from open_familyoffice.benchmarks import (
 from open_familyoffice.benchmarks import _period as _period
 from open_familyoffice.benchmarks import inverse_volatility as inverse_volatility
 from open_familyoffice.costs import CostModel
-from open_familyoffice.dividend_tax import Dividend
+from open_familyoffice.dividend_tax import Dividend, net_dividends
 from open_familyoffice.evaluation import Evaluation
 from open_familyoffice.feed import Feed, Lazy, incremental, incremental_scheduled
 from open_familyoffice.fetchers import BACKFILL
@@ -63,12 +63,18 @@ from open_familyoffice.quotes import Spread, quoted
 from open_familyoffice.runs import Run as Run
 from open_familyoffice.schedule import due
 from open_familyoffice.spreads import lagged, monthly
-from open_familyoffice.strategies import Data, Targets, checked, harness_series, point_targets
+from open_familyoffice.strategies import (
+    Data,
+    EarningsCache,
+    Targets,
+    checked,
+    harness_series,
+    point_targets,
+)
 from open_familyoffice.stress import report
-from open_familyoffice.tax import net_dividends
 from open_familyoffice.units import Registry, Source, Strategy
 from open_familyoffice.verdict import Case, judge, mean_gross
-from open_familyoffice.vintages import ESTIMATED, estimate, releases
+from open_familyoffice.vintages import estimated, releases
 
 Records = Mapping[Source, Sequence[dict[str, Any]]]  # each series' stored lines
 CAPITAL = 100_000.0  # the starting capital, in the venue's currency, for costs and tax
@@ -191,9 +197,8 @@ def simulate(m: Market, policy: Policy, model: CostModel, capital: float,  # lon
     retry: dict[str, float] = {}  # pragma: no mutate, equivalent: the first bar always acts
     for start, end in pairwise(m.times):
         acts = horizon is None or due(last, horizon, start)  # else the weights drift
-        target, last = (policy(start, dict(weights)), start) if acts else (weights | retry, last)
-        # A ticker with no close at either end isn't listed yet or has stopped: it goes to cash.
-        target = {k: w for k, w in target.items() if {start, end} <= m.closes[k].keys()}
+        raw, last = (policy(start, dict(weights)), start) if acts else (weights | retry, last)
+        target = fills.tradable(m.closes, start, end, raw, check=acts)
         cost, retried, retry = 0.0, ({} if acts else retry), {}  # trade, and charge each fill
         for ticker in sorted(set(weights) | set(target)):
             change = target.get(ticker, 0.0) - weights.get(ticker, 0.0)
@@ -320,11 +325,11 @@ def strategy_policy(registry: Registry, strategy: Strategy, records: Records,
     # The feed reads the estimated first releases (#1133), as the history on the bars does. So
     # the first vintage doesn't hold back the value at now. `first` reads the stored lines,
     # because it applies the estimate itself, and the estimate must be applied once only.
-    shown = {src: estimate(lines) if src.dataset in ESTIMATED else lines
-             for src, lines in wanted.items()}  # fmt: skip
+    shown = {src: estimated(lines, src.dataset) for src, lines in wanted.items()}
     # The same bars as basis, kept up to date as the run moves on, not rebuilt (#839).
     read, ev = (incremental(), incremental_scheduled()) if feed is basis else (feed, events)
     first = releases(BACKFILL)  # each series' first visibility, worked out once (#1074)
+    earnings_cache: EarningsCache = {}
 
     def policy(now: datetime, _drifted: dict[str, float]) -> dict[str, float]:
         """The strategy's checked targets at ``now``.
@@ -337,7 +342,7 @@ def strategy_policy(registry: Registry, strategy: Strategy, records: Records,
             The targets.
         """
         lazy = Lazy(shown, now, read, BACKFILL, events=ev)
-        data = Data(registry, lazy, lambda src: first(wanted[src], src.dataset))
+        data = Data(registry, lazy, lambda src: first(wanted[src], src.dataset), earnings_cache)
         return checked(strategy, targets(data, now))
 
     return policy

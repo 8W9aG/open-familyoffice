@@ -6,11 +6,12 @@ new or changed strategies (``open_familyoffice.autoeval``, #876). On the 1st of 
 03:00 UTC it rebuilds the dependency graph (#427, #572). What it records stays on the Modal
 Volume ``open-familyoffice-data``, mounted at ``/data``.
 
-Manual tasks run through the same single function with ``--task``:
+Manual tasks run on the deployed function through ``scripts/modal_task.py`` (#1156).
+Never use ``modal run``, which creates a temporary app carrying the hourly cron.
+For a new dataset's first pull, pull locally and upload with ``modal volume put``:
 
-    modal run scripts/modal_app.py::tick --task evaluate --arg pre-fomc-drift
-    modal run scripts/modal_app.py::tick --task build-graph
-    modal run scripts/modal_app.py::tick --task pull-spinco-prices
+    uv run --frozen --only-group modal python scripts/modal_task.py evaluate --arg pre-fomc-drift
+    uv run --frozen --only-group modal python scripts/modal_task.py build-graph --detach
 
 The image installs ``scripts/modal-requirements.txt``: the runtime dependencies exported
 from ``uv.lock``, each pinned with its hashes, so pip checks every file. Regenerate it after
@@ -36,6 +37,20 @@ import modal
 
 ROOT = Path(__file__).resolve().parents[1]
 DATA = "/data"  # the Volume's mount: the store's root
+TASKS = (
+    "scheduled",
+    "tick-only",
+    "evaluate-new",
+    "build-graph",
+    "import-optionsdx",
+    "pull-spinco-prices",
+    "pull-gdelt",
+    "evaluate",
+    "split-hourly",
+    "pull-matches",
+    "pull-filings",
+    "pull-congress",
+)
 
 # Read only when Modal builds the image. Modal imports this file again in the container,
 # where the file isn't (ROOT is "/" there), and the image is built by then.
@@ -133,16 +148,28 @@ def _pull_matches(spec: str) -> None:
     volume.commit()
 
 
-def _pull_filings(ciks: str) -> None:
-    """Keep companies' 10-K, 10-Q and S-1 text on the Volume, then commit (#568).
+def _pull_filings(
+    ciks: str,
+    dictionary_url: str | None = None,
+    dictionary_version: str | None = None,
+) -> None:
+    """Keep companies' 10-K, 10-Q and S-1 text on the Volume, then commit (#568, #1147).
 
     Args:
         ciks: The companies' central index keys, separated by commas.
+        dictionary_url: Optional HTTPS URL of the Loughran-McDonald Master Dictionary CSV.
+        dictionary_version: Optional version label to record with the dictionary.
+
+    Raises:
+        ValueError: ``ciks`` holds no central index key.
     """
     from open_familyoffice.cli import sec_text
 
+    parsed = tuple(int(c) for c in ciks.split(",") if c.strip())
+    if not parsed:
+        raise ValueError("pull-filings needs at least one CIK in arg")
     run = cast("Callable[..., None]", sec_text.callback)
-    run(tuple(int(c) for c in ciks.split(",")), Path(DATA))
+    run(parsed, Path(DATA), dictionary_url, dictionary_version)
     volume.commit()
 
 
@@ -220,6 +247,8 @@ def tick(
     venue: str = "ibkr-us-stocks",
     regime: str = "uk",
     apply: bool = False,
+    dictionary_url: str | None = None,
+    dictionary_version: str | None = None,
 ) -> None:
     """The project's single Modal entrypoint: runs the hourly schedule or a named task (#994).
 
@@ -231,6 +260,9 @@ def tick(
         venue: Cost model venue for ``evaluate``.
         regime: Tax regime code for ``evaluate``.
         apply: Apply flag for ``split-hourly``.
+        dictionary_url: Optional HTTPS URL of the Loughran-McDonald dictionary for
+            ``pull-filings`` (#1147).
+        dictionary_version: Optional version label for ``pull-filings`` (#1147).
 
     Raises:
         ValueError: ``task`` is not a known task name.
@@ -255,7 +287,7 @@ def tick(
     elif task == "pull-matches":
         _pull_matches(arg)
     elif task == "pull-filings":
-        _pull_filings(arg)
+        _pull_filings(arg, dictionary_url, dictionary_version)
     elif task == "pull-congress":
         _pull_congress(arg)
     else:

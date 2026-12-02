@@ -121,9 +121,11 @@ def days(data: bytes) -> Days:
         if row["DOCUMENT_TYPE"] in FORMS:
             filed = datetime.strptime(row["FILING_DATE"], "%d-%b-%Y").date().isoformat()
             where[row["ACCESSION_NUMBER"]] = (int(row["ISSUERCIK"]), filed)
+            # Quarters before 2023 have no 10b5-1 column: no plan is stated there.
+            plan = row.get("AFF10B5ONE", "")  # pragma: no mutate, equivalent: not "1" or "true"
             filings[row["ACCESSION_NUMBER"]] = dict.fromkeys(FIELDS, 0.0) | {
                 FILINGS: 1.0, AMENDMENTS: float(row["DOCUMENT_TYPE"] == "4/A"),
-                PLANNED: float(row["AFF10B5ONE"].lower() in ("1", "true"))}  # fmt: skip
+                PLANNED: float(plan.lower() in ("1", "true"))}  # fmt: skip
     for row in _rows(archive, "REPORTINGOWNER.tsv"):
         owner = filings.get(row["ACCESSION_NUMBER"])
         if owner is None:

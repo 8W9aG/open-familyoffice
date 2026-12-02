@@ -23,6 +23,7 @@ from open_familyoffice import betas, cash, fxcarry, portfolio_weights
 from open_familyoffice import capital as use
 from open_familyoffice.actions import CLOSE, basis
 from open_familyoffice.benchmarks import Policy
+from open_familyoffice.dividend_tax import net_dividends
 from open_familyoffice.evaluation import Estimate, Evaluation
 from open_familyoffice.feed import Feed, incremental, incremental_scheduled
 from open_familyoffice.fetchers import BACKFILL
@@ -42,7 +43,6 @@ from open_familyoffice.schedule import finest
 from open_familyoffice.store import Bar
 from open_familyoffice.strategies import Targets
 from open_familyoffice.stress import report
-from open_familyoffice.tax import net_dividends
 from open_familyoffice.units import Holding, Portfolio, Registry
 from open_familyoffice.verdict import Case, judge, mean_gross
 

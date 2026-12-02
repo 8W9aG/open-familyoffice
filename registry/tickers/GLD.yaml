@@ -6,3 +6,8 @@ currency: USD
 sources:
   - dataset: yahoo-finance
     symbol: GLD
+spread:
+  bps: 1
+  since: 2024-01-01
+  source: https://www.ssga.com/us/en/intermediary/etfs/spdr-gold-shares-gld
+  checked: 2026-12-01

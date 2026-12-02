@@ -106,6 +106,7 @@ MACRO = Graph("macro", (
 # takes a plain difference.
 FRED = {
     "BAMLH0A0HYM2": ("daily", "diff"), "BAA10Y": ("daily", "diff"),
+    "CP0000EZ19M086NEST": ("monthly", "log"),
     "CPIAUCSL": ("monthly", "log"), "DCOILWTICO": ("daily", "diff"),
     "DGS1": ("daily", "diff"), "DGS2": ("daily", "diff"), "DGS3": ("daily", "diff"),
     "DFII10": ("daily", "diff"), "DGS5": ("daily", "diff"), "DGS10": ("daily", "diff"),

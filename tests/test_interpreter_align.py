@@ -213,6 +213,8 @@ def test_series_inputs_at_an_earlier_bar_count_only_what_was_visible():
         (SERIES, "series"),
         ({"before": {"dataset": "d", "symbol": "s", "hours": "one"}}, "bars"),
         ({"filed": {"field": "revenue"}}, ""),
+        ({"month_end": {"days": "weekdays"}}, "bars"),
+        ({"le": {"a": {"month_start": {"days": "all"}}, "b": SERIES}}, "bars"),
         ({"and": {"of": [SERIES, {"value": {"name": "one"}}]}}, "series"),
         (
             {"forecast": {"y": SERIES, "x": [PRICE], "window": "w", "ahead": "one", "step": "one"}},
