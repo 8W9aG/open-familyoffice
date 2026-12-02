@@ -46,6 +46,34 @@ def test_leverage_reads_the_held_weights():
     assert out["max gross exposure"] == Estimate(2.0)
     assert out["mean gross exposure"] == Estimate(1.25)
     assert out["max net exposure"] == Estimate(1.0)
+    assert out["time in market"] == Estimate(1.0)
+    # Two daily periods spanning 1 day: annualised excess (no bills) / mean gross exposure.
+    expected_ce = statistics.fmean(run.returns) / 1.25 * 2 * 365.25
+    assert out["capital efficiency"] == Estimate(pytest.approx(expected_ce))
+
+
+def test_leverage_separates_time_in_market_and_strips_bill_rate_from_capital_efficiency():
+    m = _market({"A": [100.0, 100.0, 102.0, 102.0]})
+    bills = {m.times[1]: 0.001, m.times[2]: 0.001, m.times[3]: 0.001}
+    m = replace(m, cash=bills)
+    # Invested at 50% on 1 of 3 periods only: time in market is 1/3, mean gross is 1/6.
+    run = simulate(m, lambda now, _w: {"A": 0.5} if now == m.times[1] else {}, FREE, 1000.0)
+    out = leverage(run)
+    assert out["time in market"] == Estimate(pytest.approx(1 / 3))
+    assert out["mean gross exposure"] == Estimate(pytest.approx(1 / 6))
+    # Excess over bills on the 3 periods, divided by mean gross (1/6) and annualised.
+    excess = [r - b for r, b in zip(run.returns, run.bills, strict=True)]
+    expected_ce = (statistics.fmean(excess) / (1 / 6)) * (3 * 365.25 / 2)
+    assert out["capital efficiency"] == Estimate(pytest.approx(expected_ce))
+    # Zero exposure or a single-period zero span omits capital efficiency.
+    flat = simulate(m, lambda _n, _w: {}, FREE, 1000.0)
+    out_flat = leverage(flat)
+    assert out_flat["time in market"] == Estimate(0.0)
+    assert "capital efficiency" not in out_flat
+    one = _market({"A": [100.0, 105.0]})
+    out_one = leverage(simulate(one, lambda _n, _w: {"A": 1.0}, FREE, 1000.0))
+    assert out_one["time in market"] == Estimate(1.0)
+    assert "capital efficiency" not in out_one
 
 
 def _uncapped(m):

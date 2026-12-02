@@ -12,7 +12,7 @@ from __future__ import annotations
 
 import math
 import re
-from collections.abc import Iterable, Sequence
+from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from typing import Any
@@ -141,15 +141,71 @@ def _sides(
     return None
 
 
+def _metric_value(values: Mapping[str, Any], name: str) -> float | None:
+    """One metric's numeric value from a record, or None when absent.
+
+    Args:
+        values: The record's metrics: numbers, or estimates with a ``value``.
+        name: The metric's code name.
+
+    Returns:
+        The float value, or None when ``name`` is not in ``values``.
+    """
+    if name not in values:
+        return None
+    found = values[name]
+    return float(getattr(found, "value", found))
+
+
+def _exposure_tiles(source: Mapping[str, Any]) -> list[Tile]:
+    """Headline tiles for time in market (or legacy mean gross exposure) and capital efficiency.
+
+    Args:
+        source: The record's metrics mapping.
+
+    Returns:
+        Zero, one, or two tiles (#1057).
+    """
+    out: list[Tile] = []
+    # Prefer time in market with mean gross as context; fall back for older records (#1057).
+    tim = _metric_value(source, "time in market")
+    gross = _metric_value(source, "mean gross exposure")
+    if tim is not None:
+        note = (
+            f"Mean gross exposure: {text('mean gross exposure', gross)}"
+            if gross is not None
+            else "Buy and hold: 100.0%"
+        )
+        out.append(Tile(label("time in market"), text("time in market", tim), note))
+    elif gross is not None:
+        out.append(
+            Tile(
+                label("mean gross exposure"),
+                text("mean gross exposure", gross),
+                "Buy and hold: 100.0%",
+            )
+        )
+    efficiency = _metric_value(source, "capital efficiency")
+    if efficiency is not None:
+        out.append(
+            Tile(
+                label("capital efficiency"),
+                text("capital efficiency", efficiency),
+                "Excess a year on capital locked",
+            )
+        )
+    return out
+
+
 def tiles(record: Evaluation | None, kept: Recorded | None) -> list[Tile]:
-    """The headline numbers: return a year, volatility, Sharpe ratio, drawdown, and the DSR.
+    """The headline numbers: return, volatility, Sharpe, drawdown, DSR, time in market, efficiency.
 
     Args:
         record: The store's latest evaluation, or None.
         kept: The recorded backtest, or None.
 
     Returns:
-        The tiles, from the record that counts (:func:`chosen`). None when it has no numbers.
+        The tiles, from the record that counts (:func:`chosen`), or empty when it has none.
     """
     sides = _sides(record, kept)
     if sides is None:
@@ -157,13 +213,14 @@ def tiles(record: Evaluation | None, kept: Recorded | None) -> list[Tile]:
     mine, theirs = sides
     out = [Tile(SUMMARY[n][0], _shown(n, mine[n]), f"Buy and hold: {_shown(n, theirs[n])}")
            for n in TILES]  # fmt: skip
+    source = record.metrics if record is not None else kept.record["metrics"]  # type: ignore[union-attr]
     if record is not None and "dsr" in record.metrics:
         out.append(Tile(label("dsr"), text("dsr", record.metrics["dsr"].value),
                         f"Over {record.trials:,} trial(s)"))  # fmt: skip
     elif record is None and kept is not None and "dsr" in kept.record["metrics"]:
         out.append(Tile(label("dsr"), text("dsr", kept.record["metrics"]["dsr"]),
                         "Over the trials of its own run"))  # fmt: skip
-    return out
+    return out + _exposure_tiles(source)
 
 
 @dataclass(frozen=True)
@@ -190,10 +247,8 @@ def _metric(name: str, values: dict[str, Any]) -> str:
     Returns:
         The text.
     """
-    if name not in values:
-        return "—"
-    found = values[name]
-    return text(name, float(getattr(found, "value", found)))
+    found = _metric_value(values, name)
+    return "—" if found is None else text(name, found)
 
 
 def compare(record: Evaluation | None, kept: Recorded | None) -> list[Row]:
