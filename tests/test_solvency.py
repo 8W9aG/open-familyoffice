@@ -204,3 +204,36 @@ def test_liquidity_counts_a_future_s_position_in_contracts():
     assert out["max share of daily volume"] == Estimate(pytest.approx(0.1))
     assert out["days to exit"] == Estimate(pytest.approx(0.1 / PARTICIPATION))
     assert run.capped == 0
+
+
+# A capped fill never carries a position past its aim (#1223)
+
+
+def test_a_partial_fill_stays_between_what_was_held_and_the_aim():
+    assert fills.partial(0.5, -0.6, 0.0) == 0.0  # an exit can't cross into a short
+    assert fills.partial(0.5, -0.2, 0.0) == pytest.approx(0.3)
+    assert fills.partial(-0.5, 0.6, 0.0) == 0.0  # nor a cover into a long
+    assert fills.partial(0.0, 0.7, 0.5) == 0.5  # an entry can't overshoot its aim
+    assert fills.partial(0.5, -0.8, -0.5) == pytest.approx(-0.3)  # a chosen flip still crosses
+    assert fills.partial(0.5, -1.2, -0.5) == -0.5
+
+
+def test_a_capped_exit_after_costs_leaves_a_long_only_run_long(monkeypatch):
+    """A sale capped just short of every unit held never crosses into a short.
+
+    Costs make the drifted weight a little less than the units held are worth. So a sale
+    sized by the units could move more than the weight.
+    """
+    real = fills.capped
+    monkeypatch.setattr(fills, "capped", lambda m, t, s, q: (real(m, t, s, q)[0] * 0.9999, 0.5))
+    m = _market({"A": [100.0] * 40}, {"A": [1e6] * 40})
+    fee = replace(FREE, fee=lambda price, quantity, maker=False: 0.001 * price * quantity)
+    run = simulate(m, lambda n, _w: {"A": 1.0} if n.month == 9 else {}, fee, CAPITAL, "monthly")
+    assert not run.short
+    assert min(w for held in run.held for w in held.values()) >= 0.0
+
+
+def test_a_price_below_1_but_above_0_still_trades():
+    m = _market({"A": [0.5] * 40}, {"A": [1e9] * 40})
+    run = simulate(m, lambda _n, _w: {"A": 1.0}, FREE, CAPITAL, "monthly")
+    assert run.trades and run.trades[0].price == 0.5

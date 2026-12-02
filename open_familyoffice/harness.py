@@ -223,9 +223,10 @@ def simulate(m: Market, policy: Policy, model: CostModel, capital: float,  # lon
                 unvolumed += share is None
                 worst = max(worst, share or 0.0)
                 if quantity < wanted:  # the rest trades at the next bar, as a desk works it
-                    capped, retry[ticker] = capped + 1, target.get(ticker, 0.0)
+                    aim = target.get(ticker, 0.0)
+                    capped, retry[ticker] = capped + 1, aim
                     moved = math.copysign(quantity * price / capital, change)
-                    target[ticker] = weights.get(ticker, 0.0) + moved
+                    target[ticker] = fills.partial(weights.get(ticker, 0.0), moved, aim)
             units[ticker] = owned + math.copysign(quantity, change)
             fill = futures.fill(model, price, quantity, spread, m.multipliers.get(ticker, 1.0),
                                 maker=maker)  # fmt: skip
