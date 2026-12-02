@@ -203,8 +203,8 @@ def test_the_site_lists_every_strategy_with_its_label_and_score_and_shows_the_cl
     out = tmp_path / "dist"
     site_build.build(out, templates=TEMPLATES, sections=(site.units_section(root, store),))
     index = (out / "strategies" / "index.html").read_text()
-    assert ">rejected<" in index and ">4<" in index and "1.50e-04" in index
-    assert "not evaluated" in index and "-3.00e-05" in index  # hold-a, never evaluated
+    assert ">Rejected<" in index and ">4<" in index and "0.000150" in index
+    assert "not evaluated" in index and "-0.000030" in index  # hold-a, never evaluated
     mix = (out / "portfolios" / "mix.html").read_text()
     assert "The climb" in mix and ">yes<" in mix and ">no<" in mix and "-3.00e-05" in mix
     assert 'href="../strategies/pair.html"' in mix and "The pool after the climb" in mix
