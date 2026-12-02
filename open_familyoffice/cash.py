@@ -29,7 +29,7 @@ TOLERANCE = 1e-12  # excess returns closer than this a period are equal: float e
 
 
 def known_rates(
-    records: Sequence[dict[str, Any]], times: Sequence[datetime], dataset: str
+    records: Sequence[dict[str, Any]], times: Sequence[datetime], dataset: str = RISK_FREE.dataset
 ) -> dict[datetime, float]:
     """Each period's rate as known at its start, keyed by its end, in the series' unit.
 
@@ -43,7 +43,8 @@ def known_rates(
     Args:
         records: A rate series' stored lines (``Store.records``), or none.
         times: The run's times, in order.
-        dataset: The series' dataset, which decides whether its lines are estimated.
+        dataset: The series' dataset, which decides whether its lines are estimated. The
+            bill rate's (FRED) by default.
 
     Returns:
         The rate of each period that has a known rate, by the period's end.
@@ -97,7 +98,7 @@ def bill_returns(
     Returns:
         The return of each period that has a known rate, by the period's end.
     """
-    rates = known_rates(records, times, RISK_FREE.dataset)
+    rates = known_rates(records, times)
     return {end: rates[end] / 100 * days(start, end) / BASIS
             for start, end in pairwise(times) if end in rates}  # fmt: skip
 
