@@ -1,0 +1,8 @@
+name: Invesco DB Base Metals Fund
+market: commodities
+venue: NYSE Arca
+regulated: true
+currency: USD
+sources:
+  - dataset: yahoo-finance
+    symbol: DBB

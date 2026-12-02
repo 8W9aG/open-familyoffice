@@ -1,0 +1,37 @@
+{
+  "id": "draw-1202020659",
+  "drawn_at": "2026-12-02T02:06:59.139154+00:00",
+  "seed": 139154,
+  "kind": "strategies",
+  "mode": "explore",
+  "market": "commodities",
+  "horizon": "hourly",
+  "unit": null,
+  "notes": [],
+  "redraws": [
+    "market options: no registered dataset prices it",
+    "market prediction markets: no registered dataset prices it",
+    "market sports betting: no registered dataset prices it",
+    "market futures options: no registered dataset prices it"
+  ],
+  "suggestions": {
+    "tickers": [
+      "DBA",
+      "SLV",
+      "DBE",
+      "DBB",
+      "GLD"
+    ],
+    "datasets": [
+      "yahoo-finance"
+    ],
+    "signals": [
+      "sec-13f",
+      "norgate-futures",
+      "sec-xbrl",
+      "gdelt",
+      "kalshi"
+    ]
+  },
+  "branch": "experiment/draw-1202020659"
+}

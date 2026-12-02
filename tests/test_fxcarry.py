@@ -14,6 +14,7 @@ from open_familyoffice.pairs import FX, Rates
 from open_familyoffice.store import KNOWN, Store
 from open_familyoffice.strategies import harness_series, records
 from open_familyoffice.units import Dataset, Registry, RegistryError, Source, Strategy, Ticker
+from open_familyoffice.vintages import MIN_LAGS
 from tests.test_financing import PRICED
 from tests.test_harness import AT, FREE, T0
 from tests.test_units import TICKER, _write
@@ -77,6 +78,27 @@ def test_a_rate_counts_from_when_it_was_public():
     _, times = _market()
     late = {BASE: [_rate(5.0, EARLY)], QUOTE: [_rate(1.0, times[1])]}  # public at the 2nd start
     assert fxcarry.returns(_registry(), late, "PAIR", times) == {times[2]: pytest.approx(4 * DAY)}
+
+
+def test_a_pair_earns_carry_before_its_rates_first_vintage():
+    vintage = T0 + timedelta(days=400)  # long after the run: the history is back-filled
+    lagged = [T0 + timedelta(days=400 + d) for d in range(MIN_LAGS)]  # each known 2 days late
+    rates = {src: [_rate(value, vintage), *(_rate(value, t + timedelta(days=2), (t - T0).days)
+                                           for t in lagged)]
+             for src, value in ((BASE, 5.0), (QUOTE, 1.0))}  # fmt: skip
+    m, times = _market(4)
+    # The rates dated the day before T0 are known 2 days after their date: from T0 + 1 day.
+    assert fxcarry.returns(_registry(), rates, "PAIR", times) == {
+        times[2]: pytest.approx(4 * DAY),
+        times[3]: pytest.approx(4 * DAY),
+    }
+    assert fxcarry.returns(_registry(), {s: r[:1] for s, r in rates.items()}, "PAIR", times) == {}
+    # A rate from a dataset with no estimate keeps the strict reading: no carry before then.
+    reg = _registry()
+    other = {t: replace(reg.tickers[t], sources=(Source("other", t),)) for t in ("RB", "RQ")}
+    reg = replace(reg, tickers={**reg.tickers, **other})
+    strict = {Source("other", t): rates[src] for t, src in (("RB", BASE), ("RQ", QUOTE))}
+    assert fxcarry.returns(reg, strict, "PAIR", times) == {}
 
 
 def test_a_missing_rate_gives_no_carry_and_a_warning():

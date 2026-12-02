@@ -6,8 +6,10 @@ currency's short rate and pays the quote currency's. Over a period of d days, a 
 earns (base − quote) / 100 × d / :data:`BASIS`, and a short position pays it.
 
 Each pair names its two rate series in the registry (``Ticker.rates``). Each rate is read as
-it was known at the period's start (:func:`cash.known_rates`), from FRED's vintages. A period
-with either rate unknown earns no carry, and :func:`check` warns about it.
+it was known at the period's start (:func:`cash.known_rates`), from FRED's vintages. ALFRED's
+first vintage of the OECD's rates is 2013-06-04. A value from before then counts from its
+estimated first release (:mod:`vintages`, #1130), which is a model of the past, not a record.
+A period with either rate unknown earns no carry, and :func:`check` warns about it.
 
 A forward posts no capital. So :func:`harness.simulate` keeps a pair out of the share of
 capital that is invested. The book's cash still earns the bill rate on the pair's notional.
@@ -70,8 +72,8 @@ def returns(registry: Registry, records: Mapping[Source, Sequence[dict[str, Any]
     rates = registry.tickers[ticker].rates
     if rates is None:
         return {}
-    base, quote = (known_rates(records.get(registry.tickers[r].sources[0], ()), times)
-                   for r in (rates.base, rates.quote))  # fmt: skip
+    srcs = [registry.tickers[r].sources[0] for r in (rates.base, rates.quote)]
+    base, quote = (known_rates(records.get(src, ()), times, src.dataset) for src in srcs)
     return {end: (base[end] - quote[end]) / 100 * days(start, end) / BASIS
             for start, end in pairwise(times) if end in base and end in quote}  # fmt: skip
 

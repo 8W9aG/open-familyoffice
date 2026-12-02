@@ -21,6 +21,10 @@ from it. The harness also gives the strategy's feed the estimated lines. So at a
 the strategy reads each value from its estimated release (``harness.strategy_policy``). The
 tick reads at the real ``now``, when every stored value is public, so its latest values are
 the same.
+
+The harness reads its own FRED series by the same estimate (#1130, #1144): the bill rate and
+the currency pairs' short rates (``cash.known_rates``). These reads and the strategy's feed
+take their lines from :func:`estimated`.
 """
 
 from __future__ import annotations
@@ -127,6 +131,19 @@ def estimate(records: Sequence[dict[str, Any]]) -> list[dict[str, Any]]:
             values = out[i]["values"]
             out[i] = {**out[i], "values": {**values, KNOWN: min(vintage[t], t + lag)}}
     return out
+
+
+def estimated(records: Sequence[dict[str, Any]], dataset: str) -> Sequence[dict[str, Any]]:
+    """A series' lines as a backtest reads them: with :func:`estimate` for its dataset (#1144).
+
+    Args:
+        records: A series' lines, in the order written (``Store.records``).
+        dataset: The series' dataset.
+
+    Returns:
+        :func:`estimate`'s lines for a dataset in :data:`ESTIMATED`. Else ``records`` itself.
+    """
+    return estimate(records) if dataset in ESTIMATED else records
 
 
 def releases(
