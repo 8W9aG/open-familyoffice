@@ -45,7 +45,7 @@ The test: `scripts/backtest.py spy-intraday-momentum-confirm-timed`, on Yahoo's 
 
 The book was in SPY 7.4% of the hours. Costs came to 4.6% of capital, 70% of the Sharpe ratio before costs.
 
-**The thesis did not hold.** It named a mean excess over bills after costs at or below zero, or a DSR under the level, as refutations, and both apply. The return before costs was positive, since costs take 70% of a positive Sharpe ratio, so the re-timed signal pointed the right way on average. But over two and a half years it earned 0.7% a year, less than bills. With about 290 trades, the test has little power either way.
+**The thesis did not hold.** It named a mean excess over bills after costs at or below zero, or a DSR under the level, as refutations, and both apply. The return before costs was positive, since costs take 70% of a positive Sharpe ratio, so the re-timed signal pointed the right way on average. But over two and a half years it earned 0.7% a year, less than bills. Read from the right bar, the signal did worse than `spy-intraday-momentum-confirm`'s, which read the previous day's last bar on the same fixed feed: a net Sharpe ratio of 0.27 against 0.73. So the earlier figure owed nothing to the paper's first-bar signal. Two and a half years of hourly bars give the test little power either way.
 
 ## What it did without
 
