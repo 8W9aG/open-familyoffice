@@ -414,3 +414,13 @@ def test_agent_loop_one_ctrl_c_finishes_the_run_and_two_stop_at_once(tmp_path):
     assert proc.returncode == 130
     assert "stopping now" in err
     assert "run 1: ok" not in out
+
+
+def test_the_summary_line_names_another_provider_and_gives_no_cost(tmp_path, capsys):
+    line = token_usage.format_run_line(1, RESULT_EVENT, "deepseek/deepseek-flash")
+    assert "| driver=deepseek/deepseek-flash | cost=unpriced |" in line
+    assert "cost=$" not in line
+    assert "cost=$0.01" in token_usage.format_run_line(1, RESULT_EVENT)
+    log = tmp_path / "l.jsonl"
+    assert token_usage.stream([json.dumps(RESULT_EVENT)], 2, log, None, True, "muse/m") == 0
+    assert "driver=muse/m" in capsys.readouterr().out

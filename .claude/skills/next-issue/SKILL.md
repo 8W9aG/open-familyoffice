@@ -12,6 +12,18 @@ context: fork
 
 - **Interactive loop:** Run `/loop /next-issue`. The `context: fork` frontmatter starts each firing in an isolated subagent, so the parent keeps only the final `RESULT:` line (#1448). If a runner ignores `context: fork`, call the Agent tool once per firing and return only the `RESULT:` line.
 - **Unattended headless loop:** Run `scripts/agent_loop.sh next-issue` (pass `--runs N` to cap iterations). Each run starts a fresh `claude -p` process and shows each tool call as it happens. `--quiet` shows only the summary line. The script keeps the result in `logs/next-issue.jsonl` and every event in `logs/next-issue.events.jsonl`, and prints one token summary line. To stop after the current run, press Ctrl-C once or `touch logs/next-issue.stop`. Press Ctrl-C twice to stop at once.
+- **Another provider's model:** Run `scripts/agent_loop.sh next-issue --provider deepseek` (or `muse` or `zai`). See `docs/providers.md`.
+
+## Another provider
+
+Check the driver first: `echo "$OFO_DRIVER"`. When it is set, a model other than Claude works this run, and a person reviews its work before it merges:
+
+- Put `Driver: <the value of $OFO_DRIVER>` as the first line of the PR body.
+- Keep the PR a draft. Don't run `gh pr ready` or `gh pr merge`. The `gh` on `PATH` refuses both, and it opens each PR as a draft.
+- Run the local checks as usual. CI doesn't run on a draft.
+- End with `RESULT: ... left as a draft for review (driver: <$OFO_DRIVER>)`.
+
+The reviewer runs `gh pr ready <number>`. Then CI runs, and the auto-merge workflow merges the PR when every check passes.
 
 ## Procedure
 
