@@ -1,0 +1,34 @@
+{
+  "id": "draw-1202164018",
+  "drawn_at": "2026-12-02T16:40:18.024159+00:00",
+  "seed": 24159,
+  "kind": "strategies",
+  "mode": "explore",
+  "market": "sports betting",
+  "horizon": "quarterly",
+  "unit": null,
+  "notes": [],
+  "redraws": [
+    "market options: no registered dataset prices it",
+    "market futures options: no registered dataset prices it"
+  ],
+  "suggestions": {
+    "tickers": [
+      "E0",
+      "E1",
+      "E3",
+      "E2"
+    ],
+    "datasets": [
+      "football-data"
+    ],
+    "signals": [
+      "congress-trades",
+      "aqr-data-library",
+      "gdelt",
+      "norgate-futures",
+      "optionsdx"
+    ]
+  },
+  "branch": "experiment/draw-1202164018"
+}
