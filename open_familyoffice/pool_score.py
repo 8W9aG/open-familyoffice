@@ -20,7 +20,7 @@ import contextlib
 import math
 import random
 import statistics
-from collections.abc import Mapping, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
 from datetime import datetime
 from typing import TYPE_CHECKING
@@ -36,6 +36,10 @@ if TYPE_CHECKING:  # the harness imports modules that this one would import
 
 LEVEL = 0.95  # the share of draws in which one score must beat another to rank above it
 LOW = 0.05  # the quantile of a score's draws that must be above 0 for it to join
+
+
+# A candidate's crash correlation with the pool at a step, and its down beta, or None (#609).
+Ties = Callable[[Sequence[str], str], tuple[float, float] | None]
 
 
 @dataclass(frozen=True)
@@ -171,8 +175,7 @@ def _beats(a: Sequence[float | None], b: Sequence[float | None]) -> bool:
 
 
 def _step(pool: list[str], left: list[str], members: Mapping[str, Member], risk: float,
-          cap: float, draws: list[list[int]],
-          ties: Mapping[str, tuple[float, float]]) -> Step:  # fmt: skip
+          cap: float, draws: list[list[int]], ties: Ties | None) -> Step:  # fmt: skip
     """One step: score every candidate on the sample and on each draw, then choose one.
 
     Args:
@@ -182,7 +185,8 @@ def _step(pool: list[str], left: list[str], members: Mapping[str, Member], risk:
         risk: The risk target, per period.
         cap: The cap on capital use.
         draws: The bootstrap's drawn periods.
-        ties: Each candidate's crash correlation and down beta, for ties.
+        ties: The crash correlation and down beta of a candidate with the pool at this step,
+            for ties, or None.
 
     Returns:
         The step. Its choice is None when no candidate's 5% quantile is above 0.
@@ -207,13 +211,14 @@ def _step(pool: list[str], left: list[str], members: Mapping[str, Member], risk:
     best = max(able, key=lambda s: (scores[s].value, s))
     tied = [s for s in able if s == best or not _beats(per[best], per[s])]
     worst = (math.inf, math.inf)
-    chosen = min(tied, key=lambda s: (*ties.get(s, worst), s))
+    breaks = {s: (ties(pool, s) if ties else None) or worst for s in tied}
+    chosen = min(tied, key=lambda s: (*breaks[s], s))
     return Step(tuple(pool), scores, low, chosen)
 
 
 def select(members: Mapping[str, Member], start: Sequence[str], risk: float, cap: float,
            *, reps: int = 1000, seed: int = 0,
-           ties: Mapping[str, tuple[float, float]] | None = None) -> list[Step]:  # fmt: skip
+           ties: Ties | None = None) -> list[Step]:  # fmt: skip
     """Greedy selection: add the best strategy, recompute, and repeat until none adds.
 
     Every step uses the same bootstrap draws, so its scores are paired. The pool that the
@@ -226,8 +231,9 @@ def select(members: Mapping[str, Member], start: Sequence[str], risk: float, cap
         cap: The cap on capital use.
         reps: The number of bootstrap draws.
         seed: The random seed.
-        ties: Each strategy's crash correlation (#594) and down beta (#593), lowest first.
-            A strategy without them ranks last among those it ties with.
+        ties: A candidate's crash correlation with the pool at the step (#594) and its down
+            beta (#593), lowest first, which break a tie (#609). A candidate for which it
+            gives None ranks last among those it ties with.
 
     Returns:
         Each step, the last with no choice, unless every strategy joined.
@@ -251,7 +257,7 @@ def select(members: Mapping[str, Member], start: Sequence[str], risk: float, cap
     pool, steps = list(start), []
     left = sorted(set(members) - set(start))
     while left:
-        step = _step(pool, left, members, risk, cap, draws, ties or {})
+        step = _step(pool, left, members, risk, cap, draws, ties)
         steps.append(step)
         if step.chosen is None:
             break

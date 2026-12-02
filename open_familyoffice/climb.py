@@ -16,13 +16,16 @@ whole climb deflates the pool's own evaluation.
 
 from __future__ import annotations
 
+import contextlib
+import math
+import statistics
 from collections.abc import Mapping, Sequence
 from dataclasses import asdict, dataclass, replace
 from datetime import datetime
 from pathlib import Path
 from typing import Any
 
-from open_familyoffice import cash, fxcarry, pool_score
+from open_familyoffice import betas, cash, crash, fxcarry, pool_score
 from open_familyoffice.dividend_tax import net_dividends
 from open_familyoffice.harness import (
     Records,
@@ -182,9 +185,77 @@ def alone_runs(registry: Registry, records: Records, strategies: Sequence[str],
             for u in units}  # fmt: skip
 
 
+def factor_returns(records: Records, at: datetime, runs: Mapping[str, Run]) -> list[float | None]:
+    """The market factor's excess return on the runs' periods, for the down beta (#609).
+
+    A run keeps only each period's end. So a period starts at the end before it, and the
+    first period, whose start isn't kept, has no factor return.
+
+    Args:
+        records: Each series' stored lines, the factor's among them.
+        at: When the climb is made.
+        runs: Each strategy's run alone, on the same times (:func:`alone_runs`).
+
+    Returns:
+        One return per period, or None where the factor isn't known.
+    """
+    ends = [datetime.fromisoformat(t) for t in next(iter(runs.values())).times] if runs else []
+    return [None, *betas.market_returns(records, at, ends)] if ends else []
+
+
+def tie_breaks(members: Mapping[str, pool_score.Member],
+               factor: Sequence[float | None]) -> pool_score.Ties:  # fmt: skip
+    """The climb's tie-breaks: crash correlation with the pool at the step, then down beta.
+
+    They are #594's and #593's measures, passed step by step (#609).
+
+    The pool's return is the mean of its members' returns over the bill rate, each period. The
+    weights that the score solves for change with the candidate, so they give no one pool to
+    compare candidates against. A value that can't be found ranks last (:data:`math.inf`). An
+    empty pool, too few crash periods, or too few factor days on one side of 0 give none.
+
+    Args:
+        members: Every strategy's series (``pool_score.member``).
+        factor: The market factor's excess return on the same periods (:func:`factor_returns`).
+
+    Returns:
+        The function that ``pool_score.select`` takes as ``ties``.
+    """
+
+    def ties(pool: Sequence[str], candidate: str) -> tuple[float, float]:
+        """A candidate's crash correlation with the pool, then its down beta.
+
+        Args:
+            pool: The pool's members at the step.
+            candidate: The candidate's id.
+
+        Returns:
+            The two values, each :data:`math.inf` when it can't be found.
+        """
+        mine = members[candidate].returns
+        crashed = math.inf
+        if pool:
+            pooled = [statistics.fmean(members[s].returns[i] for s in pool)
+                      for i in range(len(mine))]  # fmt: skip
+            with contextlib.suppress(ValueError):  # statistics.StatisticsError is one
+                crashed = crash.crash_correlation(mine, pooled)
+        # The factor may be empty, so the lengths may differ. strict=None is the same.
+        both = zip(mine, factor, strict=False)  # pragma: no mutate, equivalent: see above
+        pairs = [(r, m) for r, m in both if m is not None]
+        ms = [m for _, m in pairs]
+        down = math.inf
+        if sum(m < 0 for m in ms) >= 2 and sum(m > 0 for m in ms) >= 2:
+            # Newey–West lags change only the error, not the beta, so none are asked for.
+            down = betas.split([r for r, _ in pairs], ms, 0)[0].value
+        return crashed, down
+
+    return ties
+
+
 def run(runs: Mapping[str, Run], pool: str, at: datetime, risk: float, cap: float,
         label: Mapping[str, str], start: Sequence[str] = (), *, reps: int = 1000,
-        seed: int = 0) -> tuple[Climb, list[pool_score.Step]]:  # fmt: skip
+        seed: int = 0,
+        factor: Sequence[float | None] = ()) -> tuple[Climb, list[pool_score.Step]]:  # fmt: skip
     """Climb the pool score over every strategy's run, whatever its label.
 
     Args:
@@ -197,12 +268,15 @@ def run(runs: Mapping[str, Run], pool: str, at: datetime, risk: float, cap: floa
         start: The pool's members at the start.
         reps: The bootstrap's draws.
         seed: The random seed.
+        factor: The market factor's excess return on the runs' periods (:func:`factor_returns`), for
+            the down beta that breaks a tie. None of it leaves ties to the crash correlation.
 
     Returns:
         The climb, and the selection's steps for the ledger (``pool_score.record``).
     """
     members = {s: pool_score.member(r) for s, r in runs.items()}
-    steps = pool_score.select(members, start, risk, cap, reps=reps, seed=seed)
+    steps = pool_score.select(members, start, risk, cap, reps=reps, seed=seed,
+                              ties=tie_breaks(members, factor))  # fmt: skip
     climb = Climb(pool, at.isoformat(), risk, cap, tuple(start), entries(steps, label))
     return climb, steps
 
