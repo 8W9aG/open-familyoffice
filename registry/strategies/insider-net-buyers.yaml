@@ -1,0 +1,14 @@
+name: S&P 100 stocks whose insiders were net buyers
+description: "Lakonishok and Lee's insider signal (2001, #910) on the S&P 100. Each week it holds, in equal shares, the S&P 100 members (as known then) whose insiders bought more shares on the open market than they sold over the last 126 daily bars, from Form 4 filings (sec-insiders), and bills when none qualify. The universe is graham-defensive's: today's members and the 39 former members still trading, so it is still survivor-biased. Routine and opportunistic trades can't be told apart (#911). The benchmark is 1/N of the universe. It is prelive: it trades nothing until promoted."
+horizon: weekly
+status: prelive
+tickers: [AAPL, ABBV, ABT, ACN, ADBE, AMAT, AMD, AMGN, AMT, AMZN, ANET, AVGO, AXP, BA, BAC, BKNG, BLK, BMY, BNY, BRK-B, C, CAT, CMCSA, COF, COP, COST, CRM, CSCO, CVS, CVX, DE, DELL, DHR, DIS, DUK, EMR, FDX, GD, GE, GEV, GILD, GM, GOOG, GOOGL, GS, HD, IBM, INTC, INTU, ISRG, JNJ, JPM, KO, LIN, LLY, LMT, LOW, LRCX, MA, MCD, MDLZ, MDT, META, MMM, MO, MRK, MS, MSFT, MU, NEE, NFLX, NOW, NVDA, ORCL, PANW, PEP, PFE, PG, PLTR, PM, QCOM, RTX, SBUX, SCHW, SNDK, SO, T, TMO, TMUS, TSLA, TXN, UBER, UNH, UNP, UPS, USB, V, VZ, WFC, WMT, XOM, AEP, AES, AIG, ALL, APA, BAX, BIIB, CHTR, CI, CL.N, CPB, CTSH, DVN, EBAY, ETR, EXC, F, FCX, HAL, HIG, HON, HPQ, IP, KHC, KMI, MET, NKE, NOV, NSC, OXY, PYPL, RF, SLB, SPG, TGT, TJX, WMB, WY, XRX]
+parameters:
+  window: 126
+  zero: 0
+rule:
+  score: price
+  when: member(sp100) > $zero and sum(insider(buys), window) > sum(insider(sells), window)
+  sizing:
+    weights: equal
+    side: long
