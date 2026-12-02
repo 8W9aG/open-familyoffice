@@ -40,3 +40,38 @@ Monetary-liquidity models of asset pricing (Baks & Kramer 1999; Kokabian 2025) l
 Expected: compared with `crypto-m2-liquidity`, exiting earlier in the 2022 monetary contraction and re-entering earlier in 2023–2024 should raise mean excess return over `1/N` above zero, lift net Sharpe above `1/N`'s +0.94, reduce maximum drawdown below `1/N`'s −83.4%, pass `DSR` across 2 family trials, and keep trading costs well below Carver's one-third limit.
 
 Refuted if mean excess return over `1/N` buy-and-hold after costs and tax remains at or below zero, if net Sharpe still trails `1/N`, if maximum drawdown is not meaningfully reduced, or if the gross quarterly return during negative three-month M2 quarters is no worse than during positive three-month M2 quarters (which would show that even quarterly US M2 contraction fails to time crypto bear markets).
+
+## The result
+
+The test: `scripts/backtest.py crypto-m2-liquidity-3m`, on Yahoo Finance daily bars for `BTC-USD` and `ETH-USD` and real-time ALFRED vintages of FRED `M2SL` from 2014-09-18 to 2026-12-02 (4,458 periods, 50 calendar quarters). `ETH-USD` enters in November 2017, so `BTC-USD` trades alone before then. Idle cash earns FRED's three-month bill rate (`DTB3`), and fills pay IBKR costs and UK tax.
+
+**Verdict label: candidate.** Look-ahead oracle, deflated Sharpe ratio (**DSR 0.998** against 0.95; reported over 1 trial in the standalone backtest store, though this is the second trial in the `crypto-m2-liquidity` rule family), position (91.52% mean gross exposure), UK tax, and trading speed (costs took **31%** of gross Sharpe, inside Carver's one-third limit) passed. **StepM** (does not reject zero alpha at a 10% family-wise error rate), **excess after costs and tax** (−0.000207 a period vs `1/N`), and **competitor** (−0.000207 a period vs `BTC-USD`) failed.
+
+| Metric | Strategy, net | 1/N buy and hold | `crypto-m2-liquidity` (12m) |
+| --- | --- | --- | --- |
+| Total | +5,899.8% | +12,959.2% | +7,091.6% |
+| A year | +39.9% | +49.1% | +42.0% |
+| Volatility | 69.4% | 65.8% | 69.1% |
+| Sharpe ratio | +0.84 | +0.94 | +0.86 |
+| Max drawdown | −87.9% | −83.4% | −87.9% |
+
+Mean gross exposure was 91.5%, and turnover was 0.2% a rebalance. Costs summed to 323.6% of capital over 12 years and took 31% of gross Sharpe (up from 250.1% / 26% in `crypto-m2-liquidity` because the shorter window added an extra round-trip whipsaw in 2023–2024).
+
+**The signal before costs (by quarter).** Separating the 50 calendar quarters into active crypto quarters (45) and Treasury-bill quarters (5: the partial start quarter `2014-Q3` before the first quarterly rebalance, plus 4 quarters where real-time trailing 3-month `M2SL` growth was negative) shows why shortening the window did not fix the timing failure:
+
+- Even on a 3-month window, real-time `M2SL` growth remained positive throughout the entire 2018 and 2022 bear markets — including `2022-Q2` (`M2_3m = +1.89%`, when `1/N` crypto fell **−56.6%**) and `2022-Q4` (`M2_3m = +0.12%`, when `1/N` fell **−14.8%**).
+- Real-time 3-month `M2SL` growth first turned negative at the `2023-Q1` rebalance (`M2_3m = −1.30%`), exiting right at the bottom as `1/N` crypto rallied **+72.1%**.
+- It stayed in bills for `2023-Q2` (`1/N` +7.0%) and `2023-Q3` (`1/N` −11.5%), re-entered for `2023-Q4` (`M2_3m = +0.11%`, `1/N` +56.7%), then whipsawed back into bills for `2024-Q1` (`M2_3m = −0.28%`), missing the **+68.8%** spot-ETF rally before re-entering in `2024-Q2` (`M2_3m = +0.28%`, `1/N` −12.1%).
+- Across the 4 negative-M2 signal quarters (`2023-Q1`, `2023-Q2`, `2023-Q3`, `2024-Q1`), `1/N` crypto averaged **+34.10% a quarter** (75.0% positive), *beating* the 45 active quarters' **+20.81% a quarter** (51.1% positive; active-minus-bill spread **−13.28%/quarter**, Welch `t = −0.57`). Including the partial start quarter `2014-Q3` (−15.4%), the 5 bill quarters averaged **+24.20% a quarter** (60.0% positive).
+
+**The thesis did not hold.** Every refutation condition triggered: mean excess return over `1/N` remained negative (−0.000207/period), net Sharpe (+0.84) trailed both `1/N` (+0.94) and the 12-month original (+0.86), maximum drawdown was unchanged at −87.9%, and negative 3-month M2 quarters actually outperformed positive quarters before costs. US M2 only begins contracting *after* tighter financial conditions and rate hikes have already repriced crypto; combined with FRED's one-month publication lag, even a three-month nominal M2 filter exits after the crash and misses the rebound.
+
+## What it did without
+
+- **Real (inflation-adjusted) or global liquidity.** Nominal US `M2SL` stayed positive in early 2022 even as high CPI inflation turned real money growth negative and the Federal Reserve began tightening. Testing real M2 growth (`M2SL` minus `CPIAUCSL`) or Fed balance-sheet / policy-rate regimes would be a distinct family from nominal M2 level contraction.
+- **A survivor-free, regulated sample.** `BTC-USD` and `ETH-USD` are survivors trading on Yahoo's composite of unregulated exchanges (both `survivorship` and `regulated venues` warned).
+- **Full literature reviews.** Neither Kokabian (2025) (#1095) nor Baks & Kramer (1999) (#1196) has been read in full yet.
+
+## Literature issues opened
+
+- #1196: Baks & Kramer (1999), *IMF Working Paper* WP/99/168 (Kokabian 2025 is already tracked in #1095).
