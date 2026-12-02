@@ -25,7 +25,7 @@ literature-index:
 
 # Build and verify docs/literature/map.json outside review PRs, with cache (#1086).
 literature-map:
-	uv run python scripts/build_literature_map.py
+	env -u MODAL_TOKEN_ID -u MODAL_TOKEN_SECRET uv run python scripts/build_literature_map.py
 
 # The project's own checks, which `make lint` runs: no word of another project.
 project-lint:
