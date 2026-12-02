@@ -50,7 +50,7 @@ Mean gross exposure was 27.7%, and costs took 43% of the Sharpe ratio before cos
 
 **The check "excess after costs and tax" passes, but its number is wrong.** It reports a mean excess of +0.009154 a period. Before tax, the strategy's mean return is +0.000117 a period and buy-and-hold's is +0.000515, so the strategy trails. The harness divides the benchmark's lifetime tax, millions on a book that grew to about $178M, by the starting capital of $100,000 (#1170). The verdict doesn't rest on this check here, because StepM fails, so it can't be a paper trade.
 
-**The thesis did not hold.** It expected a small positive excess over the universe, and named an excess at or below zero as a refutation. Before tax, the excess is negative. The strategy's Sharpe ratio is positive and its DSR passes, so the net buyers did earn more than bills. But over the 20 years with data they didn't beat holding the whole universe. The mean exposure of 28% over the whole span is about 60% over the years with Form 4 data. Insiders of large companies were net buyers often enough to keep the book invested.
+**The thesis did not hold.** It expected a small positive excess over the universe, and named an excess at or below zero as a refutation. Before tax, the excess is negative. The strategy's Sharpe ratio is positive and its DSR passes, so the net buyers did earn more than bills. But over the 20 years with data they didn't beat holding the whole universe. The mean exposure of 28% over the whole span is about 86% over the 5,261 periods from 2006. Insiders of large companies were net buyers often enough to keep the book almost fully invested, so it held much of the universe, less some of its best performers.
 
 ## What it did without
 
