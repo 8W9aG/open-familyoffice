@@ -282,3 +282,15 @@ def test_book_series_handles_missing_short_and_zero_closes():
         {"cash": {}, "live": {"AAA": 1.0}}, {"AAA": [10.0, 11.0, 11.5]}, window=2
     )
     assert live_ids == ["live"] and live_mat.shape == (2, 1)
+
+
+def test_a_track_built_from_no_bars_extends_in_place_when_bars_arrive():
+    history: dict[tuple[str, ...], interpreter._Track] = {}
+    bars: list[Bar] = []
+
+    def extract(bs):
+        return [b.values["Close"] for b in bs]
+
+    first = interpreter._extend_track(history, ("k",), bars, extract)
+    bars.append(Bar("2024-01-05T00:00:00+00:00", {"Close": 10.0}))
+    assert interpreter._extend_track(history, ("k",), bars, extract) is first == [10.0]
