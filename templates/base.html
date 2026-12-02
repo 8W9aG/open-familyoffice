@@ -1,6 +1,11 @@
 {# The frame of every page: labinacan's, with the units first in the top bar. #}
 {% extends "site_base.html" %}
 {% set nav_link = "text-sm text-slate-600 underline-offset-2 hover:underline dark:text-slate-400" %}
+{% block site_styles %}/* Tall tearsheet tables (checks and multi-decade monthly heatmaps) exceed site_base.html's
+       400px contain-intrinsic-size placeholder; content-visibility: auto lets off-screen cell
+       rects overlap the section below and fail dark-mode axe color-contrast (#1257). */
+    main .overflow-x-auto { content-visibility: visible; }
+{% endblock %}
 {% block nav %}      <a href="{{ root }}datasets/index.html" class="{{ nav_link }}">Datasets</a>
       <a href="{{ root }}tickers/index.html" class="{{ nav_link }}">Tickers</a>
       <a href="{{ root }}strategies/index.html" class="{{ nav_link }}">Strategies</a>

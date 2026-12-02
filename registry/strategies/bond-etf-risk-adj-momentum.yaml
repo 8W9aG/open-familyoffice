@@ -1,0 +1,24 @@
+name: Weekly risk-adjusted dual momentum across bond ETFs
+description: "Weekly risk-adjusted dual momentum across four liquid US fixed-income ETFs (AGG, IEF, HYG, TLT), combining time-series and cross-sectional bond momentum with flight-to-safety rotation (Moskowitz, Ooi & Pedersen 2012; Asness, Moskowitz & Pedersen 2013; Jostova et al. 2013; Baele et al. 2020). At the start of each week it retains only the funds with positive trailing 126-bar (six-month) total return, ranks them by trailing six-month return divided by six-month daily return volatility so aggregate bonds and long Treasuries compete on an equal risk basis, and holds up to the top two at 50% each with any remaining share in three-month Treasury bills. The benchmark is 1/N of the four bond ETFs bought and held. It is prelive: it trades nothing until promoted."
+horizon: weekly
+status: prelive
+tickers: [AGG, IEF, HYG, TLT]
+parameters:
+  window: 126
+  zero: 0
+  top: 2
+  cap: 0.5
+rule:
+  score:
+    ratio:
+      a: {return: {of: {price: {}}, window: window}}
+      b: {volatility: {of: {price: {}}, window: window}}
+  when:
+    gt:
+      a: {return: {of: {price: {}}, window: window}}
+      b: {value: {name: zero}}
+  sizing:
+    weights: equal
+    side: long
+    top: top
+    cap: cap
