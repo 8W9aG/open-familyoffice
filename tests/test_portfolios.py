@@ -1,7 +1,7 @@
 """Portfolios of strategies through the harness (#299).
 
 A portfolio's record also tests `open_familyoffice.harness_checks.with_checks`: its checks,
-in order, with no leverage check under the default gross cap of 1.
+in order, with no check of a gross cap over 1 under the default cap of 1.
 """
 
 import statistics
