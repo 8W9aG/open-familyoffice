@@ -56,7 +56,7 @@ Mean gross exposure was 78.8%. Costs came to 14.9% of capital.
 ## What it did without
 
 - **Equal risk per asset.** The cap bounds each share. It doesn't size each asset to its own risk target, as Moskowitz, Ooi and Pedersen do.
-- **Tax on shorts.** Not needed here: the rule is long only.
+- **A full 1/N column before each listing.** The buy-and-hold column holds only SPY until the others list (#1184).
 
 ## Literature issues opened
 
