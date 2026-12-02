@@ -25,13 +25,28 @@ import json
 import math
 import os
 from dataclasses import dataclass
-from datetime import datetime, timedelta
+from datetime import datetime
 from pathlib import Path
 from typing import Any, cast
 from urllib.parse import quote
 
 from open_familyoffice.evaluation import KINDS, Evaluation
 from open_familyoffice.graph import Edge
+from open_familyoffice.records import (
+    KNOWN as KNOWN,
+)
+from open_familyoffice.records import (
+    known_lines as known_lines,
+)
+from open_familyoffice.records import (
+    known_times as known_times,
+)
+from open_familyoffice.records import (
+    latest_values,
+)
+from open_familyoffice.records import (
+    public as public,
+)
 from open_familyoffice.schedule import BAR_HORIZONS, DAILY
 from open_familyoffice.units import ID, Source
 
@@ -42,70 +57,6 @@ EVALUATIONS = "evaluations"  # the folder of each unit's evaluations
 GRAPHS = "graphs"  # the folder of each dependency graph's versions (#187)
 VOLUME = "open-familyoffice-data"  # the Modal Volume that holds the store (scripts/modal_app.py)
 STATE = "state.json"  # each series' last pull and each unit's last action
-KNOWN = "known"  # a value's field that says when it became public, in seconds since 1970
-
-
-def public(line: dict[str, Any]) -> float:
-    """When a line became public, with no back-fill delay: its :data:`KNOWN`, or its ``seen_at``.
-
-    Args:
-        line: A series' line (``Store.records``).
-
-    Returns:
-        The time, in seconds since 1970.
-    """
-    return float(line["values"].get(KNOWN, datetime.fromisoformat(line["seen_at"]).timestamp()))
-
-
-def known_times(records: list[dict[str, Any]],
-                delay: timedelta | None = None) -> list[tuple[float, dict[str, Any]]]:  # fmt: skip
-    """Each line with when it became public: the one rule of when a value was public.
-
-    A line with :data:`KNOWN` became public then, as FRED's vintages did (#295). Any other
-    line became public at its ``seen_at``. With a back-fill ``delay``, the first line of each
-    time became public earlier: at its own time plus ``delay``, if that came first. So a
-    series' history from its first pull is visible to a backtest before that pull (#302). A
-    later line, a revision, still counts from when it was seen.
-
-    Args:
-        records: A series' lines, in the order written (``Store.records``).
-        delay: How long after its own time a back-filled value was public, or None.
-
-    Returns:
-        Each line, in the order written, with the POSIX time when it became public.
-    """
-    first, out = set(), []
-    for line in records:
-        time = line["time"]
-        at = public(line)
-        if delay is not None and time not in first and KNOWN not in line["values"]:
-            at = min(at, (datetime.fromisoformat(time) + delay).timestamp())
-        first.add(time)
-        out.append((at, line))
-    return out
-
-
-def known_lines(records: list[dict[str, Any]], when: datetime,
-                delay: timedelta | None = None) -> dict[str, dict[str, Any]]:  # fmt: skip
-    """Each time's line as it was known at ``when``, by :func:`known_times`' rule.
-
-    For each time, the line that became public last, by ``when``, wins.
-
-    Args:
-        records: A series' lines, in the order written (``Store.records``).
-        when: The moment of the reading, with a time zone.
-        delay: How long after its own time a back-filled value was public, or None.
-
-    Returns:
-        Each time that has a line known by ``when``, and that line.
-    """
-    cutoff = when.timestamp()
-    latest: dict[str, tuple[float, dict[str, Any]]] = {}
-    for at, line in known_times(records, delay):
-        time = line["time"]
-        if at <= cutoff and (time not in latest or at >= latest[time][0]):
-            latest[time] = (at, line)
-    return {t: latest[t][1] for t in latest}
 
 
 @dataclass(frozen=True)
@@ -157,18 +108,20 @@ class Store:
         """
         self.root = root
 
-    def _append(self, path: Path, record: dict[str, Any]) -> None:
-        """Append one record to a JSON-lines file.
+    def _append(self, path: Path, *records: dict[str, Any]) -> None:
+        """Append one or more records to a JSON-lines file in a single write.
 
         Args:
             path: The file, relative to the root.
-            record: The record.
+            records: The records, in order.
         """
         full = self.root / path
         full.parent.mkdir(parents=True, exist_ok=True)
         with full.open("a", encoding="utf-8") as f:  # pragma: no mutate, equivalent on UTF-8 hosts
-            # Equivalent mutant: CPython json.dumps treats allow_nan=None as False.
-            f.write(json.dumps(record, sort_keys=True, allow_nan=False) + "\n")  # pragma: no mutate
+            for record in records:
+                # Equivalent mutant: CPython json.dumps treats allow_nan=None as False.
+                line = json.dumps(record, sort_keys=True, allow_nan=False)  # pragma: no mutate
+                f.write(line + "\n")
 
     def _lines(self, path: Path) -> list[dict[str, Any]]:
         """Every record of a JSON-lines file, in order, or none if it doesn't exist.
@@ -212,7 +165,7 @@ class Store:
         Returns:
             The bars. A revised value replaces the one before it.
         """
-        latest = {r["time"]: r["values"] for r in self._lines(self._series(source, horizon))}
+        latest = latest_values(self._lines(self._series(source, horizon)))
         return [Bar(t, latest[t]) for t in sorted(latest)]
 
     def as_of(self, source: Source, when: datetime) -> list[Bar]:
@@ -261,11 +214,14 @@ class Store:
         Raises:
             ValueError: Any bar holds a non-finite number.
         """
-        known = {b.time: b.values for b in self.bars(source, horizon)}
+        existing = self.records(source, horizon)
+        known = latest_values(existing)
         vintages: dict[str, list[dict[str, float]]] = {}
-        for line in self.records(source, horizon):
+        for line in existing:
             vintages.setdefault(line["time"], []).append(line["values"])
         new = revised = 0
+        pending: list[dict[str, Any]] = []
+        seen_at = now.isoformat()
         for bar in sorted(bars, key=lambda b: b.time):
             if not all(math.isfinite(v) for v in bar.values.values()):
                 raise ValueError(f"{source.dataset}/{source.symbol} {bar.time}: non-finite value")
@@ -276,10 +232,9 @@ class Store:
             vintages.setdefault(bar.time, []).append(bar.values)
             new, revised = (new + 1, revised) if bar.time not in known else (new, revised + 1)
             known[bar.time] = bar.values
-            self._append(
-                self._series(source, horizon),
-                {"time": bar.time, "values": bar.values, "seen_at": now.isoformat()},
-            )
+            pending.append({"time": bar.time, "values": bar.values, "seen_at": seen_at})
+        if pending:
+            self._append(self._series(source, horizon), *pending)
         return new, revised
 
     def log_pull(self, source: Source, now: datetime, status: str, new: int = 0,
