@@ -17,6 +17,9 @@ folder is a local store, not the Modal Volume: its data stays on this machine an
 committed. By default it is ``pullcache.CACHE``, so a rerun fetches only what is new. Each
 series comes through one shared cache that every strategy reads (#1093). ``--fresh`` empties
 the shared cache first.
+With Modal credentials, a series the shared cache lacks is first copied from the Volume, read
+only, with its as-of times (``volume_seed``, #1108). Then only what is newer comes from the
+provider.
 The recorded file holds only derived results: the verdict, the checks and the metrics.
 
 Usage::
@@ -131,7 +134,25 @@ def pull_strategy(
         (s, DAILY): DAILY for s in harness_series(registry, unit)
     }
     check_fetchers(unit.id, plan, fetchers)
+    seed_cache(Store(root / SHARED), plan)
     return pull_through(Store(root / unit.id), Store(root / SHARED), fetchers, plan, now)
+
+
+def seed_cache(shared: Any, plan: Any, volume: Any = None) -> None:
+    """Seed the shared cache from the Modal Volume when this machine can read it (#1108).
+
+    Args:
+        shared: The shared cache's store.
+        plan: Each series, with its horizon.
+        volume: The Volume, or None to look it up from the credentials.
+    """
+    from open_familyoffice import volume_seed
+
+    volume = volume if volume is not None else volume_seed.from_env()
+    if volume is None:
+        print("no Modal credentials: every series comes from its provider", file=sys.stderr)
+        return
+    print(volume_seed.report(volume_seed.seed(volume, shared, plan)), file=sys.stderr)
 
 
 def missing_tickers(registry: Any, unit: Any, data: Mapping[Any, Sequence[Any]]) -> list[str]:
