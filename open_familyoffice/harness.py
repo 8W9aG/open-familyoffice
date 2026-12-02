@@ -25,6 +25,8 @@ from datetime import date, datetime, timedelta
 from itertools import pairwise
 from typing import Any
 
+from labinacan.progress import Stages
+
 from open_familyoffice import (
     betas,
     cash,
@@ -35,7 +37,6 @@ from open_familyoffice import (
     paydates,
     pointintime,
     quality,
-    search,
 )
 from open_familyoffice.actions import CLOSE, DIVIDEND, basis
 from open_familyoffice.align import by_day, carry
@@ -63,6 +64,7 @@ from open_familyoffice.pointintime import Feature
 from open_familyoffice.quotes import Spread, quoted
 from open_familyoffice.runs import Run as Run
 from open_familyoffice.schedule import bar_horizon, due
+from open_familyoffice.searched import searched
 from open_familyoffice.spreads import lagged, monthly
 from open_familyoffice.strategies import (
     Data,
@@ -71,7 +73,6 @@ from open_familyoffice.strategies import (
     _ticker_delays,
     checked,
     harness_series,
-    point_targets,
 )
 from open_familyoffice.stress import report
 from open_familyoffice.units import Registry, Source, Strategy
@@ -79,6 +80,9 @@ from open_familyoffice.verdict import Case, judge, mean_gross
 from open_familyoffice.vintages import estimated, releases
 
 Records = Mapping[Source, Sequence[dict[str, Any]]]  # each series' stored lines
+# The steps of an evaluation, each said as it starts (#1120).
+STAGES = ("running the strategy", "its search and its benchmarks", "the look-ahead oracle",
+          "its reports", "the verdict and its checks")  # fmt: skip
 CAPITAL = 100_000.0  # the starting capital, in the venue's currency, for costs and tax
 
 
@@ -426,12 +430,16 @@ def evaluate(  # long-function: one run, then its benchmarks, its oracle and its
                 currencies=money)  # fmt: skip
     m = futures.priced(m, {t: registry.tickers[t].contract for t in tickers})
     m = fxcarry.carried(m, registry, records)  # each pair earns its rates' gap (#1081)
+    stages = Stages(len(STAGES))  # an evaluation can take minutes, so it says where it is (#1120)
+    stages.next(f"{strategy.id}: {STAGES[0]}")
     pol = strategy_policy(registry, strategy, records, targets, settings.feed)
     run = simulate(m, pol, settings.venue, settings.capital, strategy.horizon, maker=settings.maker)
-    family = (family(run.times, run.returns) if callable(family) else family) or _searched(
+    stages.next(f"{strategy.id}: {STAGES[1]}")
+    family = (family(run.times, run.returns) if callable(family) else family) or searched(
         registry, records, strategy, m, settings)  # #956, #435  # fmt: skip
     # The benchmarks, on the same times and costs. StepM takes the primary benchmark (#961).
     held = (runs := named_runs(registry, records, strategy, m, at, settings))[0]
+    stages.next(f"{strategy.id}: {STAGES[2]}")
     oracle = Oracle(tickers[0])
     probe = strategy_policy(registry, strategy, records, oracle, settings.feed)
     any(probe(t, {}) and oracle.saw_future for t in m.times[:-1])  # pragma: no mutate, equivalent
@@ -444,57 +452,14 @@ def evaluate(  # long-function: one run, then its benchmarks, its oracle and its
                 block=min(5, len(run.returns)), exposure=mean_gross(run.held),
                 cash_benchmark=strategy.benchmark == CASH)  # fmt: skip
     series = tuple((run.times[i], run.returns[i], held.returns[i]) for i in range(len(run.times)))
+    stages.next(f"{strategy.id}: {STAGES[3]}")
     cm, cc = side_reports(registry, records, strategy, run, runs, m, at, settings)  # #961, #1184
     extra = (report(run, m, records, at, settings) | betas.report(run, held, m.times, records, at)
              | cm | _fragility(run, m, records, registry, strategy, targets, settings))  # fmt: skip
+    stages.next(f"{strategy.id}: {STAGES[4]}")
     e = _report(replace(judge(case), series=series), run, registry, tickers, settings,
                 extra, strategy.leverage)  # fmt: skip
     extra_c = (cc + quality.checks(registry, records, firsts, at, strategy.horizon,
                settings.bad_tick_sigmas) + pointintime.checks(settings.features, m)
                + fxcarry.check(m, run))  # fmt: skip
     return replace(e, checks=e.checks + extra_c + edges.check(strategy.edges, settings.graphs, at))
-
-
-def _searched(registry: Registry, records: Records, strategy: Strategy, m: Market,
-              settings: Settings) -> tuple[list[list[float]], float] | None:  # fmt: skip
-    """The trials of a strategy's own search, or None when it declares none (#435).
-
-    Args:
-        registry: The registry.
-        records: The series' stored lines.
-        strategy: The strategy.
-        m: Its market.
-        settings: The settings.
-
-    Returns:
-        The family that ``evaluate`` deflates for (``search.family``), or None.
-    """
-    if not strategy.search:
-        return None
-    return search.family([_point(registry, records, p, m, settings).returns
-                          for p in search.points(strategy)])  # fmt: skip
-
-
-def _point(registry: Registry, records: Records, point: Strategy, m: Market,
-           settings: Settings) -> Run:  # fmt: skip
-    """The run of one point of a strategy's search, on the strategy's own market (#435).
-
-    Args:
-        registry: The registry.
-        records: The series' stored lines.
-        point: The strategy at one point of its grid (``search.points``).
-        m: The strategy's market.
-        settings: The venue, the capital and the feed.
-
-    Returns:
-        The point's run.
-
-    Raises:
-        ValueError: The strategy's code can't set the parameters of a point.
-    """
-    code = point_targets(point)
-    if code is None:
-        raise ValueError(f"{point.id} declares a search, but its code has no with_parameters")
-    policy = strategy_policy(registry, point, records, code, settings.feed)
-    return simulate(m, policy, settings.venue, settings.capital, point.horizon,
-                    maker=settings.maker)  # fmt: skip

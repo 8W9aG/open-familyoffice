@@ -15,7 +15,7 @@ from itertools import pairwise
 import pytest
 from click.testing import CliRunner
 
-from open_familyoffice import cli, dividend_tax, tax, verdict
+from open_familyoffice import cli, dividend_tax, harness, tax, verdict
 from open_familyoffice.actions import known_at
 from open_familyoffice.costs import CHECKED, VENUES, CostModel
 from open_familyoffice.dividend_tax import Dividend
@@ -417,7 +417,12 @@ def test_the_evaluate_command_records_and_prints_the_verdict(tmp_path, monkeypat
     args = ["evaluate", "hold-a", "--store", str(tmp_path / "store"), "--registry", str(reg)]
     out = CliRunner().invoke(cli.main, [*args, "--venue", "ibkr-us-stocks"])
     assert out.exit_code == 0, out.output
-    assert out.output.startswith("hold-a: ") and "look-ahead oracle" in out.output
+    assert out.stdout.startswith("hold-a: ") and "look-ahead oracle" in out.stdout
+    stages = [line for line in out.stderr.splitlines() if line.startswith("[")]
+    assert stages == [f"[{i}/5] hold-a: {what}" for i, what in enumerate(harness.STAGES, 1)]
+    assert harness.STAGES == ("running the strategy", "its search and its benchmarks",
+                              "the look-ahead oracle", "its reports",
+                              "the verdict and its checks")  # its progress (#1120)  # fmt: skip
     assert len(store.evaluations("strategies", "hold-a")) == 1
 
 
