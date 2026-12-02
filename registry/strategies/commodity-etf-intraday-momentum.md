@@ -29,3 +29,33 @@ Yahoo keeps about two years of hourly bars, so the test has little power, as for
 Expected: a positive mean return after costs, with a Sharpe ratio below SPY's 1.02, because commodity ETFs are less liquid and have wider spreads.
 
 Refuted if the mean return after costs is at or below zero, or the deflated Sharpe ratio is below the harness's level.
+
+## The result
+
+The test: `scripts/backtest.py commodity-etf-intraday-momentum`, on Yahoo's hourly bars from 2024-01-04 to 2026-12-01 (5,071 periods), with idle cash at the three-month bill rate. Tax isn't applied, because the rules here don't cover shorts.
+
+**Verdict label: rejected.** The deflated Sharpe ratio is 0.000 against the level 0.95. StepM doesn't reject a zero alpha, and the mean excess over 1/N is −0.000301 a period.
+
+| Metric | Strategy, net | 1/N of the three, held long |
+| --- | --- | --- |
+| Total | −53.5% | +90.6% |
+| A year | −23.1% | +24.8% |
+| Volatility | 2.9% | 27.7% |
+| Sharpe ratio | −9.09 | +0.94 |
+| Max drawdown | −53.5% | −39.2% |
+
+Mean gross exposure was 11.0%, one bar a day. Costs came to 71.4% of capital.
+
+**The thesis did not hold, even before costs.** The harness reports that the rule's return before costs isn't positive. So in these two years, the early-day sign of GLD, SLV and USO didn't predict their last half hour, while the same rule on SPY earned a net Sharpe ratio of 1.02.
+
+**The costs are overstated.** About 5 basis points a fill, where GLD's and SLV's published spreads are about 1. These ETFs have no quoted spread in the registry, so the harness estimates one from the bars' ranges (#1175). The sign before costs, not the size of the loss, is what refutes the thesis.
+
+## What it did without
+
+- **A long sample.** Yahoo keeps about two years of hourly bars.
+- **A quoted spread.** The ETFs' spreads are estimated (#1175).
+- **The paper's own commodity results.** The review doesn't say whether its ten other ETFs include commodity funds.
+
+## Literature issues opened
+
+None. Its source is reviewed already (`docs/literature/market-intraday-momentum.md`). Issue #1175, not literature, now covers ETFs as well as FX pairs.
