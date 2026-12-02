@@ -6,6 +6,7 @@ from datetime import UTC, datetime, timedelta
 from zoneinfo import ZoneInfo
 
 import pandas as pd
+import pytest
 
 from open_familyoffice import fetchers, units
 from open_familyoffice.feed import basis
@@ -119,3 +120,70 @@ def test_each_ticker_takes_the_delay_of_the_bars_its_strategy_reads():
     assert daily.horizon != HOURLY and daily.tickers == ("TLT",)
     got = _ticker_delays(registry, [hourly, daily])
     assert got == {"SPY": timedelta(hours=1), "TLT": timedelta(days=1)}
+
+
+class _Stop(Exception):
+    """Ends a run once a spy has seen what it needs."""
+
+
+def test_the_quality_checks_read_an_hourly_strategy_s_bars_at_their_close(monkeypatch):
+    from open_familyoffice import quality
+
+    registry = units.load()
+    spy = registry.tickers["SPY"].sources[0]
+    seen = []
+
+    def consistent(_records, _at, delay):
+        seen.append(delay)
+        raise _Stop
+
+    monkeypatch.setattr(quality, "consistent", consistent)
+    for horizon, delay in ((HOURLY, timedelta(hours=1)), (DAILY, timedelta(days=1))):
+        with pytest.raises(_Stop):
+            quality.checks(registry, {spy: []}, {"SPY": spy}, _ny(3, 15), horizon)
+        assert seen[-1] == delay
+
+
+def test_the_competitor_of_an_hourly_strategy_is_read_at_hourly_bars(monkeypatch):
+    from open_familyoffice import benchmarks
+
+    registry = units.load()
+    strategy = registry.strategies["spy-intraday-momentum-confirm"]
+    assert benchmarks.competitor(registry, strategy) == "SPY" != strategy.benchmark
+    seen = []
+    monkeypatch.setattr(benchmarks, "_single_run", lambda *a: seen.append(a[-1]))
+    assert benchmarks.competitor_report(registry, {}, strategy, None, None, None, None,
+                                        None) == ({}, ())  # fmt: skip
+    assert seen == [HOURLY]
+
+
+def test_the_harness_market_keeps_each_ticker_s_currency(monkeypatch):
+    from open_familyoffice import harness
+    from tests.test_harness import AT, FREE, _registry, _walk
+
+    reg, s = _registry(["AAA"])
+    seen = {}
+
+    def simulate(m, *_a, **_k):
+        seen.update(m.currencies)
+        raise _Stop
+
+    monkeypatch.setattr(harness, "simulate", simulate)
+    with pytest.raises(_Stop):
+        harness.evaluate(reg, {units.Source("prices", "AAA"): _walk(30, seed=1)}, s,
+                         lambda _d, _n: {}, AT, harness.Settings(FREE))  # fmt: skip
+    assert seen == {"AAA": reg.tickers["AAA"].currency}
+
+
+def test_a_climb_charges_each_run_the_net_dividends(monkeypatch):
+    from open_familyoffice import climb
+    from tests.test_harness import AT, FREE
+    from tests.test_portfolios import TARGETS, _world
+
+    reg, _p, records = _world()
+    net = {"AAA": {}, "BBB": {}}
+    seen = []
+    monkeypatch.setattr(climb, "net_dividends", lambda *_a: net)
+    monkeypatch.setattr(climb, "simulate", lambda m, *_a, **_k: seen.append(m.dividends))
+    climb.alone_runs(reg, records, ["a", "b"], TARGETS, AT, climb.Settings(FREE))
+    assert seen and all(d is net for d in seen)
