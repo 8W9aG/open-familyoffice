@@ -47,7 +47,7 @@ The book held commodities 53.6% of the time. Costs came to 28.2% of capital.
 
 **The thesis did not hold.** It named a net Sharpe ratio at or below 1/N's as a refutation, and 0.35 is below 0.38. It also missed the DSR level by 0.003.
 
-**The faster signal did what it was meant to.** The CPI rule's whole drawdown came in the second half of 2008. This rule's worst drawdown ran from 2011-04-29 to 2016-01-15 instead, so it stepped aside in late 2008, when expected inflation fell. Its Sharpe ratio rose from 0.29 to 0.35, and its drawdown shrank. But in the long slide of 2011 to 2016, the three-month change in expected inflation turned up often enough to keep it buying into the fall. And holding commodities about half the time gave up more return than the timing saved.
+**The faster signal did what it was meant to.** The CPI rule's whole drawdown came in the second half of 2008. This rule's worst drawdown ran from 2011-04-29 to 2016-01-15 instead, so it stepped aside in late 2008, when expected inflation fell. Its Sharpe ratio rose from 0.29 to 0.35, and its drawdown shrank. In the long slide of 2011 to 2016 it lost more; a likely reason, not measured here, is that the three-month change in expected inflation turned up often enough to keep it buying into the fall. And holding commodities about half the time gave up more return than the timing saved.
 
 ## What it did without
 
