@@ -29,3 +29,34 @@ Shen, Urquhart and Wang find that bitcoin's intraday momentum comes from liquidi
 Expected: a small positive mean return in the held hour before costs, and a positive return after costs if the spreads are near their quoted levels.
 
 Refuted if the mean return after costs is at or below zero, or the deflated Sharpe ratio is below the harness's level. BTC-USD and ETH-USD have no quoted spread in the registry, so their spreads come from the range estimator, which overstates them (#1175). The rule trades twice a day, so costs may decide it.
+
+## The result
+
+The test: `scripts/backtest.py crypto-intraday-momentum`, on Yahoo's hourly bars from 2024-12-03 to 2026-12-02 (17,467 periods), with idle cash at the three-month bill rate. Tax isn't applied, because the rules here don't cover shorts.
+
+**Verdict label: rejected.** The deflated Sharpe ratio is 0.000 against the level 0.95.
+
+| Metric | Strategy, net | 1/N of the two, held long |
+| --- | --- | --- |
+| Total | −70.6% | −45.6% |
+| A year | −45.9% | −26.3% |
+| Volatility | 8.5% | 51.6% |
+| Sharpe ratio | −7.17 | −0.33 |
+| Max drawdown | −71.5% | −61.4% |
+
+The book was in the market 4.3% of the time, one hour a day. Costs came to 77.2% of capital.
+
+**The thesis did not hold, even before costs.** The harness reports that the rule's return before costs isn't positive. So in these two years, the sign of the first UTC hour didn't predict the last for BTC-USD or ETH-USD, though the coins fell sharply, the kind of market in which the paper finds the gains largest.
+
+**The costs are overstated, but don't decide it.** The coins have no quoted spread in the registry, so theirs come from the range estimator (#1175), and #1189 found the harness charges every fill on the stock venue. The sign before costs is what refutes the thesis.
+
+## What it did without
+
+- **The paper's trading day.** It defines the day by volume. This test used the UTC day, which may not be the paper's.
+- **Half-hour bars.** Yahoo's hourly bars turn the paper's first and last half-hours into hours.
+- **A long sample.** Yahoo keeps about two years of hourly bars.
+- **A quoted spread and a crypto cost model.** See #1175 and #1189.
+
+## Literature issues opened
+
+- Issue #1210: Shen, Urquhart & Wang (2022), *The Financial Review*.
