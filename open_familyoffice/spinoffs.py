@@ -13,9 +13,9 @@ them blank, and a later one fills them, so a strategy sees only what was filed b
 
 from __future__ import annotations
 
-import html
 import json
 import re
+import sys
 import time
 import urllib.error
 import urllib.parse
@@ -26,6 +26,30 @@ from typing import Any
 from labinacan.progress import Progress
 
 from open_familyoffice import web
+from open_familyoffice.spinoff_terms import (
+    DISTRIBUTED as DISTRIBUTED,
+)
+from open_familyoffice.spinoff_terms import (
+    DISTRIBUTION as DISTRIBUTION,
+)
+from open_familyoffice.spinoff_terms import (
+    RATIO as RATIO,
+)
+from open_familyoffice.spinoff_terms import (
+    RECORD as RECORD,
+)
+from open_familyoffice.spinoff_terms import (
+    _number as _number,
+)
+from open_familyoffice.spinoff_terms import (
+    is_spin_off as is_spin_off,
+)
+from open_familyoffice.spinoff_terms import (
+    terms as terms,
+)
+from open_familyoffice.spinoff_terms import (
+    text as text,
+)
 from open_familyoffice.store import Bar
 
 SYMBOL = "spin-offs"  # the series of ``sec-edgar`` that this module reads
@@ -33,13 +57,15 @@ GAP = 0.12  # seconds between requests, under the SEC's limit of 10 a second
 EFTS_URL = "https://efts.sec.gov/LATEST/search-index"  # full-text Form 10 discovery (#996)
 EFTS_QUERIES = ('"spin-off" "distribution"', '"spinoff" "distribution"')
 EFTS_CAP = 10_000  # EFTS pagination cap; wider windows split recursively
+EFTS_FIRST = date(2001, 1, 1)  # SEC EFTS does not index pre-2001 filings (#1154)
+PRE_EFTS_END = date(2000, 12, 31)  # last day covered by pre-2001 quarterly indexes (#1154)
+EFTS_RETRIES = 3  # retries on EFTS 5xx or timeout before falling back (#1154)
+EFTS_BACKOFF = 0.5  # base pause in seconds before retrying a failed EFTS page (#1154)
+EFTS_ERRORS = (urllib.error.HTTPError, urllib.error.URLError, TimeoutError, ValueError, KeyError)
 INDEX_URL = "https://www.sec.gov/Archives/edgar/full-index/{year}/QTR{quarter}/form.gz"
 SUBMISSIONS_URL = "https://data.sec.gov/submissions/{name}"  # a filer's filings, in pages
 FILING_URL = "https://www.sec.gov/Archives/edgar/data/{cik}/{folder}/{name}"
 MAX_DOC_BYTES = 3 * 1024 * 1024  # cap Form 10 reads to summary prefix (#996)
-UUENCODE = b"\nbegin 644 "  # start of uuencoded binary attachments in SGML .txt submissions
-TAG = re.compile(r"<[^<>]{1,500}>")  # bounded tag regex: linear time on unclosed '<'
-SPACE = re.compile(r"\s+")
 ACCESSION = re.compile(r"\d{10}-\d{2}-\d{6}")  # an SEC accession number
 DOCUMENT = re.compile(r"[A-Za-z0-9_-][A-Za-z0-9._-]*(?:/[A-Za-z0-9_-][A-Za-z0-9._-]*)*")
 SUBMISSION = re.compile(r"[A-Za-z0-9_-]+\.json")  # an older submissions page's file name
@@ -48,37 +74,7 @@ FIRST = date(1993, 1, 1)  # the first quarter of EDGAR's index
 SPINCO = "spinco"  # the field of the spinco's CIK
 REGISTRATION = "registration"  # the field of a spinco's first Form 10 filing
 AMENDMENT = "amendment"  # the field of each later Form 10 filing
-RATIO = "ratio"  # spinco shares for each parent share
-RECORD = "record date"  # the distribution's record date, in seconds since 1970 (UTC)
-DISTRIBUTION = "distribution date"  # the distribution's date, in seconds since 1970 (UTC)
-DISTRIBUTED = "distributed"  # the share of the spinco's stock that the parent distributes
-
-MONTHS = ("January", "February", "March", "April", "May", "June", "July", "August",
-          "September", "October", "November", "December")  # fmt: skip
-DATE = r"((?:" + "|".join(MONTHS) + r") \d{1,2}, \d{4})"
-WORDS = {"a": 1, "an": 1, "one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "six": 6,
-         "seven": 7, "eight": 8, "nine": 9, "ten": 10, "eleven": 11, "twelve": 12}  # fmt: skip
-PARTS = {"half": 2, "halves": 2, "third": 3, "thirds": 3, "quarter": 4, "quarters": 4,
-         "fourth": 4, "fourths": 4, "fifth": 5, "fifths": 5, "sixth": 6, "sixths": 6,
-         "seventh": 7, "eighth": 8, "ninth": 9, "tenth": 10, "tenths": 10}  # fmt: skip
-SHARES = r"[^.]{0,80}?common stock for (?:each|every) (?P<b>[\w.-]{0,12}?)\s*shares? of"
-RATIO_TEXT = re.compile(r"receive (?P<a>[\w\s().,/-]{0,40}?)\s*shares? of " + SHARES, re.I)
-RECORD_TEXT = (re.compile(DATE + r",? (?:\(the “record date”\)|the record date)", re.I),
-               re.compile(r"record date (?:for the distribution )?(?:is|will be|of) "
-                          r"(?:approximately |on )?" + DATE, re.I))  # fmt: skip
-DISTRIBUTION_TEXT = (
-    re.compile(r"on (?:or about )?" + DATE + r",? the distribution date", re.I),
-    re.compile(r"distribution (?:of our common stock )?(?:is expected to|will) (?:occur|take "
-               r"place|be made|be effected) on (?:or about )?" + DATE, re.I),
-    re.compile(r"distribution date (?:is|will be) (?:on or about )?" + DATE, re.I),
-    re.compile(r"distributed by [^.]{1,60}? to you on (?:or about )?" + DATE, re.I),
-)  # fmt: skip
-PERCENT_TEXT = re.compile(r"distribution of (?:approximately )?(\d+(?:\.\d+)?)% of the "
-                          r"(?:issued and )?(?:outstanding )?(?:shares|common)", re.I)  # fmt: skip
-ALL_TEXT = re.compile(r"distribute (?:all|100%) of the (?:issued and )?(?:outstanding )?shares",
-                      re.I)  # fmt: skip
 EXHIBIT = re.compile(r"ex-?99(?:[._-]?0?1)(?!\d)", re.I)  # the information statement's file
-SPIN_OFF = re.compile(r"spin[- ]?off", re.I)
 
 Get = Callable[[str], bytes]  # reads one URL of the SEC's, with its contact
 
@@ -183,6 +179,30 @@ def check_name(value: str, pattern: re.Pattern[str], what: str) -> str:
     return value
 
 
+def _efts_get(get: Get, url: str) -> bytes:
+    """Fetch one EFTS URL, retrying 5xx and timeouts with growing pauses (#1154).
+
+    Args:
+        get: Reads one URL.
+        url: The EFTS search URL.
+
+    Returns:
+        The response bytes.
+    """
+    attempt = 0
+    while True:
+        try:
+            return get(url)
+        except urllib.error.HTTPError as err:
+            if err.code < 500 or attempt >= EFTS_RETRIES:
+                raise
+        except (urllib.error.URLError, TimeoutError):
+            if attempt >= EFTS_RETRIES:
+                raise
+        time.sleep(max(GAP, EFTS_BACKOFF * (2**attempt)))
+        attempt += 1
+
+
 def _efts_window(get: Get, query: str, start: date, end: date) -> set[int]:
     """Query one EFTS search string across ``[start, end]``, splitting if capped (#996).
 
@@ -208,7 +228,7 @@ def _efts_window(get: Get, query: str, start: date, end: date) -> set[int]:
                 "from": offset,
             }
         )
-        payload = json.loads(get(f"{EFTS_URL}?{params}"))
+        payload = json.loads(_efts_get(get, f"{EFTS_URL}?{params}"))
         hits_block = payload["hits"]
         total = int(hits_block["total"]["value"])
         if total > EFTS_CAP and start < end:
@@ -225,6 +245,22 @@ def _efts_window(get: Get, query: str, start: date, end: date) -> set[int]:
         if not hits or offset >= total:
             return ciks
     raise ValueError(web.too_many_pages("sec-efts"))
+
+
+def _year_windows(start: date, end: date) -> list[tuple[date, date]]:
+    """Split ``[start, end]`` into calendar-year windows so EFTS fallbacks stay narrow (#1154).
+
+    Args:
+        start: Inclusive start date.
+        end: Inclusive end date.
+
+    Returns:
+        Contiguous ``(window_start, window_end)`` pairs covering ``[start, end]``.
+    """
+    return [
+        (max(start, date(year, 1, 1)), min(end, date(year, 12, 31)))
+        for year in range(start.year, end.year + 1)
+    ]
 
 
 def efts_filers(get: Get, start: date, end: date) -> set[int]:
@@ -267,104 +303,50 @@ def index_filers(get: Get, start: date, end: date) -> set[int]:
     return ciks
 
 
-def text(raw: bytes, max_bytes: int | None = None) -> str:
-    """A filing's words, with no markup and with each run of spaces made one.
+def discover(get: Get, start: date, end: date) -> set[int]:
+    """Find candidate spin-off CIKs across ``[start, end]``, logging the route taken (#1154).
 
-    Truncates before embedded uuencoded binary blocks and uses a bounded tag regex so
-    parsing stays linear-time even on full SGML submissions (#996).
-
-    Args:
-        raw: An HTML or a plain-text document.
-        max_bytes: Optional byte cap applied before decoding.
-
-    Returns:
-        The text.
-    """
-    if max_bytes is not None:
-        raw = raw[:max_bytes]
-    cut = raw.find(UUENCODE)
-    if cut != -1:
-        raw = raw[:cut]
-    decoded = raw.decode("utf-8", "replace")  # pragma: no mutate, equivalent: a codec's case
-    words = html.unescape(TAG.sub(" ", decoded))
-    return SPACE.sub(" ", words)
-
-
-def _number(words: str) -> float | None:
-    """A count of shares as a filing writes it: "one", "2", "0.25" or "one-third (1/3) of one".
+    Pre-2001 quarters always use :func:`index_filers` because EFTS begins on
+    :data:`EFTS_FIRST`. From :data:`EFTS_FIRST` on, EFTS runs per calendar year and falls
+    back to :func:`index_filers` only for a window that keeps failing after retries.
 
     Args:
-        words: The words before "share" in the ratio's sentence, or "" for "each share".
+        get: Reads one URL of the SEC's.
+        start: Inclusive start date.
+        end: Inclusive end date.
 
     Returns:
-        The number, or None when the words aren't one.
+        Candidate CIK integers across ``[start, end]``.
     """
-    words = words.strip().lower()
-    fraction = re.search(r"\((\d+)\s*/\s*(\d+)\)", words)
-    if fraction:
-        return int(fraction.group(1)) / int(fraction.group(2))
-    if not words:
-        return 1.0
-    if re.fullmatch(r"\d+(?:\.\d+)?", words):
-        return float(words)
-    part = re.match(r"(\w+)[- ](\w+)", words)
-    if part and part.group(1) in WORDS and part.group(2) in PARTS:
-        return WORDS[part.group(1)] / PARTS[part.group(2)]
-    return float(WORDS[words]) if words in WORDS else None
-
-
-def _seconds(day: str) -> float:
-    """A date such as "February 12, 2025", at 00:00 UTC, in seconds since 1970.
-
-    Args:
-        day: The date, with the month's full name.
-
-    Returns:
-        The time.
-    """
-    return datetime.strptime(day, "%B %d, %Y").replace(tzinfo=UTC).timestamp()
-
-
-def terms(words: str) -> dict[str, float]:
-    """The distribution's terms that a Form 10's text states: each only when it is there.
-
-    The first sentence that states a term counts. The information statement states its terms
-    in its summary, before the details.
-
-    Args:
-        words: The filing's text (:func:`text`).
-
-    Returns:
-        :data:`RATIO`, :data:`RECORD`, :data:`DISTRIBUTION` and :data:`DISTRIBUTED`, for
-        the terms the text gives.
-    """
-    found: dict[str, float] = {}
-    ratio = RATIO_TEXT.search(words)
-    mine, theirs = (_number(ratio["a"]), _number(ratio["b"])) if ratio else (None, None)
-    if mine and theirs:
-        found[RATIO] = mine / theirs
-    for name, patterns in ((RECORD, RECORD_TEXT), (DISTRIBUTION, DISTRIBUTION_TEXT)):
-        stated = [m for m in (p.search(words) for p in patterns) if m]
-        if stated:
-            found[name] = _seconds(min(stated, key=lambda m: m.start()).group(1))
-    percent = PERCENT_TEXT.search(words)
-    if percent:
-        found[DISTRIBUTED] = float(percent.group(1)) / 100
-    elif ALL_TEXT.search(words):
-        found[DISTRIBUTED] = 1.0
-    return found
-
-
-def is_spin_off(words: str) -> bool:
-    """Whether a Form 10's text describes a spin-off: it names one and a distribution.
-
-    Args:
-        words: The filing's text (:func:`text`).
-
-    Returns:
-        True for a spin-off.
-    """
-    return bool(SPIN_OFF.search(words)) and bool(re.search(r"\bdistribution\b", words, re.I))
+    efts_ciks: set[int] = set()
+    index_ciks: set[int] = set()
+    used_efts = used_index = False
+    if start < EFTS_FIRST:
+        # Pre-2001 filings are absent from EFTS, so always read their quarterly indexes.
+        index_ciks |= index_filers(get, start, min(end, PRE_EFTS_END))
+        used_index = True
+    if end >= EFTS_FIRST:
+        for w_start, w_end in _year_windows(max(start, EFTS_FIRST), end):
+            try:
+                efts_ciks |= efts_filers(get, w_start, w_end)
+                used_efts = True
+            except EFTS_ERRORS as err:
+                msg = (
+                    f"spin-offs: EFTS failed for {w_start}..{w_end} ({err}); "
+                    "falling back to quarterly indexes"
+                )
+                print(msg, file=sys.stderr, flush=True)  # pragma: no mutate, equivalent: stderr
+                index_ciks |= index_filers(get, w_start, w_end)
+                used_index = True
+    ciks = efts_ciks | index_ciks
+    parts = []
+    if used_efts:
+        parts.append(f"search ({len(efts_ciks)} candidates)")
+    if used_index:
+        parts.append(f"indexes ({len(index_ciks)} candidates)")
+    summary = f"spin-offs: discovery used {' and '.join(parts)} ({len(ciks)} total)"
+    print(summary, file=sys.stderr, flush=True)  # pragma: no mutate, equivalent: stderr
+    return ciks
 
 
 def document(cik: int, accession: str, get: Get) -> str:
@@ -424,10 +406,7 @@ def bars(get: Get, start: date, end: date) -> list[Bar]:
         One bar for each filing, in time order. Two filings with the same acceptance time are
         a microsecond apart, so neither overwrites the other.
     """
-    try:
-        ciks = efts_filers(get, start, end)
-    except (urllib.error.HTTPError, urllib.error.URLError, ValueError, KeyError):
-        ciks = index_filers(get, start, end)
+    ciks = discover(get, start, end)
     events: dict[datetime, dict[str, float]] = {}
     progress = Progress("candidate spin-off filers read", len(ciks))  # hours at the SEC's pace
     for cik in sorted(ciks):
