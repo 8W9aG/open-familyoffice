@@ -176,9 +176,10 @@ def simulate(m: Market, policy: Policy, model: CostModel, capital: float,  # lon
     With a ``horizon``, the policy acts at the first time of each of its periods only, as the
     tick does (``schedule.due``, #835). With ``maker`` true, each rebalance rests at the bar's
     close and fills only when the next bar trades strictly through that limit (#439). The rest
-    of a fill that the volume cap cut trades at the next bar, until the policy acts again. A
-    period that leaves no capital ruins the run: its return is −100%, and the run holds
-    nothing after it (#1069).
+    of a fill that the volume cap cut trades at the next bar, until the policy sets a new weight
+    for the ticker. A policy that returns the drifted weight, as buy and hold does, keeps it
+    (#1414). A period that leaves no capital ruins the run: its return is −100%, and the run
+    holds nothing after it (#1069).
 
     Args:
         m: The market.
@@ -207,8 +208,12 @@ def simulate(m: Market, policy: Policy, model: CostModel, capital: float,  # lon
     for start, end in pairwise(m.times):
         acts = horizon is None or due(last, horizon, start)  # else the weights drift
         raw, last = (policy(start, dict(weights)), start) if acts else (weights | retry, last)
+        # A policy that keeps a ticker at its drifted weight, as buy and hold does, sets no new
+        # target for it. So the rest of the ticker's cut fill stays in the order (#1414).
+        kept = {t: w for t, w in retry.items() if t in weights and raw.get(t) == weights[t]}
+        raw = raw | kept  # a new dict: the policy may keep the one it returned
         target = fills.tradable(m.closes, start, end, raw, check=acts)
-        cost, retried, retry = 0.0, ({} if acts else retry), {}  # trade, and charge each fill
+        cost, retried, retry = 0.0, (kept if acts else retry), {}  # trade, and charge each fill
         for ticker in sorted(set(weights) | set(target)):
             change = target.get(ticker, 0.0) - weights.get(ticker, 0.0)
             if change == 0:
@@ -355,7 +360,8 @@ def strategy_policy(registry: Registry, strategy: Strategy, records: Records,
             The targets.
         """
         lazy = Lazy(shown, now, read, delays, events=ev)
-        data = Data(registry, lazy, lambda src: first(wanted[src], src.dataset), earnings_cache)
+        data = Data(registry, lazy, lambda src: first(wanted[src], src.dataset), earnings_cache,
+                    now)  # fmt: skip
         return checked(strategy, targets(data, now))
 
     return policy
