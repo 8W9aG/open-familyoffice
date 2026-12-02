@@ -24,6 +24,8 @@ from collections.abc import Callable
 from datetime import UTC, date, datetime, timedelta
 from typing import Any
 
+from labinacan.progress import Progress
+
 from open_familyoffice.store import Bar
 
 SYMBOL = "spin-offs"  # the series of ``sec-edgar`` that this module reads
@@ -231,7 +233,10 @@ def index_filers(get: Get, start: date, end: date) -> set[int]:
         Candidate CIK integers across every quarter from ``start`` to ``end``.
     """
     ciks: set[int] = set()
-    for year, quarter in quarters(start, end):
+    found = quarters(start, end)
+    progress = Progress("EDGAR quarterly indexes read", len(found))  # it can take minutes (#1120)
+    for year, quarter in found:
+        progress.step()
         raw = get(INDEX_URL.format(year=year, quarter=quarter))
         body = gzip.decompress(raw) if raw[:2] == b"\x1f\x8b" else raw
         # A codec's name ignores case.
@@ -396,7 +401,9 @@ def bars(get: Get, start: date, end: date) -> list[Bar]:
     except (urllib.error.HTTPError, urllib.error.URLError, ValueError, KeyError):
         ciks = index_filers(get, start, end)
     events: dict[datetime, dict[str, float]] = {}
+    progress = Progress("candidate spin-off filers read", len(ciks))  # hours at the SEC's pace
     for cik in sorted(ciks):
+        progress.step()
         try:
             rows = spinco(cik, get)
         except (urllib.error.HTTPError, ValueError):
