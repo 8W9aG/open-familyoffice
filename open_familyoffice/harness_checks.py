@@ -190,11 +190,9 @@ def _tax_drag(run: Run, settings: Settings) -> float:
     years = [rules.year_of(datetime.fromisoformat(t).date()) for t in run.times]
     wealth = list(itertools.accumulate(run.returns, lambda w, r: w * (1 + r),
                                        initial=settings.capital))[1:]  # fmt: skip
-    drag = 0.0
-    for start, tax in dividend_tax.yearly(settings.regime, run.trades, run.dividends).items():
-        paid = wealth[max(bisect.bisect_right(years, start) - 1, 0)]
-        drag += tax / paid if paid > 0 else 0.0
-    return drag
+    taxes = dividend_tax.yearly(settings.regime, run.trades, run.dividends)
+    paid = [wealth[max(bisect.bisect_right(years, start) - 1, 0)] for start in taxes]
+    return math.fsum(tax / w for tax, w in zip(taxes.values(), paid, strict=True) if w > 0)
 
 
 def _excess(run: Run, benchmark: Run, settings: Settings) -> float:

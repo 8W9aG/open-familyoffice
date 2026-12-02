@@ -355,6 +355,10 @@ def test_a_ruined_run_pays_no_tax_from_the_equity_it_lost():
     flat = Run(times, (0.0, 0.0), 0.0, 0.0, (), False)
     assert dividend_tax.total("uk", trades, ()) > 0
     assert _excess(ruined, flat, Settings(FREE)) == pytest.approx(-0.5)
+    # Any equity above 0 pays, however small.
+    small = Run(times, (-0.5, 0.0), 0.0, 0.0, trades, False)
+    due = dividend_tax.total("uk", trades, ())
+    assert _excess(small, flat, Settings(FREE, capital=1.0)) == pytest.approx(-0.25 - due / 0.5 / 2)
 
 
 def test_the_tax_by_year_sums_to_the_total_and_adds_each_year_s_dividends():
