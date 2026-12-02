@@ -25,7 +25,7 @@ from open_familyoffice.bootstrap import alternative_paths
 from open_familyoffice.costs import CostModel
 from open_familyoffice.evaluation import Estimate, Evaluation
 from open_familyoffice.harness import CAPITAL, Market, simulate
-from open_familyoffice.labels import ANNUAL, METRICS, periods_a_year, yearly
+from open_familyoffice.labels import ANNUAL, FLAT, METRICS, periods_a_year, yearly
 from open_familyoffice.metrics import (
     cvar,
     max_drawdown,
@@ -110,6 +110,8 @@ def numbers(returns: Sequence[float], per_year: float | None = None,
     if max(returns) == min(returns):
         return [("Every return", f"{returns[0]:.2%}: no spread, so no ratio")]
     excess = [r - b for r, b in zip(returns, bills, strict=True)] if bills else list(returns)
+    if max(excess) - min(excess) <= FLAT:  # all in bills, so the excess has no spread (#1348)
+        return [("Every return over the bills", f"{excess[0]:.2%}: no spread, so no ratio")]
     sr = sharpe(excess)
     # Place bootstrapped alternative paths beside realised drawdown so tail paths stand out (#445).
     alt = alternative_paths(returns)

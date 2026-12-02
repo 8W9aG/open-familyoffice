@@ -329,3 +329,12 @@ def test_the_paper_s_excess_ratio_is_a_year_s_over_its_whole_span():
     bills = [5.0 / 100 / 360] * len(returns)
     excess = cash.excess_sharpe(returns, bills)
     assert found == yearly("sharpe, excess", excess.value, excess.se, per_year)
+
+
+def test_a_series_that_earns_only_the_bills_has_no_ratio():
+    bills = [0.0001, 0.0002, 0.0001, 0.0003, 0.0002]
+    assert numbers(bills, 252.0, bills) == [
+        ("Every return over the bills", "0.00%: no spread, so no ratio")
+    ]
+    shifted = [b + 2e-7 for b in bills]  # under the records' rounding: still none
+    assert numbers(shifted, 252.0, bills)[0][0] == "Every return over the bills"
