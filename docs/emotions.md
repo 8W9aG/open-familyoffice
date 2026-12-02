@@ -72,3 +72,25 @@ Confidence in a person or a firm. GCAM keeps no trust dimension in the three dic
 `gdelt` also keeps Loughran and McDonald's financial tone: negative, positive and uncertainty. Those words are a firm's financial language, not an emotion, so no emotion above counts them. A strategy may read them as tone.
 
 `mentions` counts the articles that name the ticker. Attention with no emotion, such as #812's boredom, is read from mentions and page views (#964), not from these words.
+
+## The hypotheses (#966)
+
+These were written on 2026-12-02, before the back-fill read any history, and before any return was read. Each one is a strategy with a sign. It goes in the trial ledger (#7) before it runs. A change to one is a new trial.
+
+**The signal.** A ticker's emotion *jumps* on a day when its score is more than two standard deviations above its mean. The mean and the deviation come from the ticker's previous 60 days with a mention, so each jump is known when it happens. A ticker needs 60 such days before it can jump.
+
+**The trade.** The strategy buys the ticker at the first close after the day's score is known. It holds the ticker for the horizon, against SPY, with equal weights across the tickers held. The score is the return over SPY, after the harness's costs.
+
+**The horizons.** 5 and 21 trading days, a week and a month.
+
+| Emotion | Sign of the return after a jump | Why |
+| --- | --- | --- |
+| Fear | Positive | The news overreacts to a threat, and the price comes back (#812's example) |
+| Anger | Positive | The same overreaction, to a sense of being wronged |
+| Disgust | Positive | The same overreaction, to conduct seen as offensive |
+| Sadness | Positive | The same overreaction, to a loss |
+| Joy | Negative | Euphoria pushes the price above value, and the price comes back |
+| Anticipation | Negative | The expectation is in the price before the event |
+| Surprise | Either | No sign is set, so the test is two-sided |
+
+That makes 14 tests: seven emotions at two horizons. They are one family, so the verdict adjusts for all 14 at once, with the tickers pooled in each strategy. #812's paper reports each one, the failures included.

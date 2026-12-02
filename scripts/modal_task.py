@@ -31,6 +31,7 @@ TASKS = (
     "pull-gdelt",
     "evaluate",
     "split-hourly",
+    "restamp-fx",
     "pull-matches",
     "pull-filings",
     "pull-congress",
@@ -51,7 +52,9 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     parser.add_argument("--arg", default="", help="Task argument (strategy, CIKs, year, or spec).")
     parser.add_argument("--venue", default="ibkr-us-stocks", help="Cost model venue for evaluate.")
     parser.add_argument("--regime", default="uk", help="Tax regime code for evaluate.")
-    parser.add_argument("--apply", action="store_true", help="Apply flag for split-hourly.")
+    parser.add_argument(
+        "--apply", action="store_true", help="Apply flag for split-hourly and restamp-fx."
+    )
     parser.add_argument("--dictionary-url", default=None, help="Dictionary URL for pull-filings.")
     parser.add_argument(
         "--dictionary-version", default=None, help="Dictionary version label for pull-filings."
