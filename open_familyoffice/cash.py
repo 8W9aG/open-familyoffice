@@ -1,7 +1,8 @@
 """The risk-free rate: what idle cash earns in a backtest, and the Sharpe ratio over it (#461).
 
 The rate is FRED's three-month Treasury bill rate (:data:`RISK_FREE`, DTB3). Each period
-reads the rate known at its start, by the store's rule (:func:`store.public`). In
+reads the rate known at its start (:func:`known_rates`), by the rule of every FRED series
+(:mod:`vintages`, #1130). In
 :func:`harness.simulate`, a share of capital not in any ticker earns it. So a strategy that
 is often out of the market is not understated. The record reports the Sharpe ratio on
 returns less the bill return, beside the raw one. The verdict still judges raw returns. A
@@ -17,8 +18,10 @@ from typing import Any
 
 from open_familyoffice.costs import CostModel
 from open_familyoffice.evaluation import WARNING, Check, Estimate
+from open_familyoffice.fetchers import BACKFILL
 from open_familyoffice.metrics import sharpe
 from open_familyoffice.store import public
+from open_familyoffice.vintages import releases
 from open_familyoffice.units import Source
 
 RISK_FREE = Source("fred", "DTB3")  # the three-month bill rate, in percent a year
@@ -27,23 +30,36 @@ TOLERANCE = 1e-12  # excess returns closer than this a period are equal: float e
 
 
 def known_rates(
-    records: Sequence[dict[str, Any]], times: Sequence[datetime]
+    records: Sequence[dict[str, Any]], times: Sequence[datetime], dataset: str
 ) -> dict[datetime, float]:
     """Each period's rate as known at its start, keyed by its end, in the series' unit.
 
     The rate is the value of the latest date on or before the start, as that value was public
-    at the start. The series is swept once, in order of when each line became public, so a
-    revision counts only from then. The bill rate (:func:`bill_returns`) and each currency
+    at the start. The first line of each date is public at the earlier of its own public time
+    (:func:`store.public`) and the date's first visibility (:func:`vintages.released`). So a
+    FRED value from before the series' first vintage counts from its estimated first release
+    (#1102, #1130). A later line, a revision, counts only from when it was public. The series
+    is swept once, in that order. The bill rate (:func:`bill_returns`) and each currency
     pair's two short rates (:mod:`fxcarry`, #1081) are read by this one rule.
 
     Args:
         records: A rate series' stored lines (``Store.records``), or none.
         times: The run's times, in order.
+        dataset: The series' dataset, which decides its first visibility.
 
     Returns:
         The rate of each period that has a known rate, by the period's end.
     """
-    lines = sorted(((public(r), r) for r in records if "value" in r["values"]), key=lambda p: p[0])
+    first = releases(BACKFILL)(records, dataset)
+    dated: set[str] = set()
+    lines = []
+    for at, line in sorted(((public(r), r) for r in records if "value" in r["values"]),
+                           key=lambda p: p[0]):  # fmt: skip
+        if line["time"] not in dated:  # the date's first line: its first release
+            dated.add(line["time"])
+            at = min(at, first[datetime.fromisoformat(line["time"]).timestamp()])
+        lines.append((at, line))
+    lines.sort(key=lambda p: p[0])
     latest: dict[datetime, float] = {}
     top: datetime | None = None  # the latest date of any public line
     rates, i = {}, 0
@@ -89,7 +105,7 @@ def bill_returns(
     Returns:
         The return of each period that has a known rate, by the period's end.
     """
-    rates = known_rates(records, times)
+    rates = known_rates(records, times, RISK_FREE.dataset)
     return {end: rates[end] / 100 * days(start, end) / BASIS
             for start, end in pairwise(times) if end in rates}  # fmt: skip
 
