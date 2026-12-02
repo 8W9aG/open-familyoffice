@@ -38,3 +38,40 @@ However, executing a round trip every single trading day (~252 round trips a yea
 Expected: before trading costs, the overnight-plus-open bar (`15:30 ET` close to `09:30 ET` close) should earn a materially higher average gross return per bar (and a large share of total bullion gains) than the remaining six US intraday hourly bars, matching Blose, Gondhalekar and Kort (2018). After costs, however, ~252 daily round trips a year are very likely to fail Carver's trading-speed rule (costs exceeding a third of gross Sharpe) and lag `1/N` buy-and-hold, consistent with the warning in `docs/literature/overnight-intraday-tug-of-war.md`.
 
 Refuted (economically) if the gross overnight-plus-open return on `GLD` and `SLV` does not exceed the gross US daytime return per bar, and refuted (as a tradable strategy) if net mean excess return over `1/N` is at or below zero, if trading costs consume more than a third of gross Sharpe, or if the deflated Sharpe ratio fails the harness's 0.95 level.
+
+## The result
+
+The test: `scripts/backtest.py precious-metals-overnight`, on Yahoo Finance hourly `GLD` and `SLV` bars from 2024-01-04 to 2026-12-01 (5,071 periods, 721 overnight sessions). Idle cash earns FRED's three-month bill rate (`DTB3`). Fills pay IBKR US stock costs (with Abdi–Ranaldo CHL spread estimates) and UK tax.
+
+**Verdict label: rejected.** Look-ahead oracle, position (mean gross exposure 32.20%), UK tax, and regulated venues passed, but every performance gate failed: **deflated Sharpe ratio** (DSR 0.401 against 0.95, over 1 trial), **StepM** (does not reject zero alpha at a 10% family-wise error rate), and **excess after costs and tax** (−0.000172 a period over `1/N`; −0.000146 over market competitor `GLD`). **Trading speed** also failed decisively: costs totaled **104.8% of capital** over 2.9 years (turnover 22.2% a rebalance), taking **112%** of the Sharpe ratio before costs.
+
+| Metric | Strategy, net | Buy and hold (`1/N` `GLD`/`SLV`) |
+| --- | --- | --- |
+| Total | −19.9% | +79.8% |
+| A year | −7.3% | +22.4% |
+| Volatility | 27.0% | 33.7% |
+| Sharpe ratio | −0.15 | +0.77 |
+| Max drawdown | −55.9% | −56.7% |
+
+**The signal before costs.** Separating the 721 overnight-plus-opening bars (`15:30 ET` close to next-morning `09:30 ET` close) from the 4,350 US daytime hourly bars (`09:30`–`14:30 ET` decision bars) confirms **both** halves of the pre-test thesis simultaneously — Blose, Gondhalekar and Kort's (2018) gross overnight anomaly *and* Lou, Polk and Skouras's (2019) cost warning:
+
+| Ticker & slice | Bars | Mean gross (bps/bar) | t-stat | Hit rate | Compounded price return |
+| --- | --- | --- | --- | --- | --- |
+| `GLD` overnight + open (`15:30 ET` bar) | 721 | +7.71 | +1.70 | 56.31% | +65.26% |
+| `GLD` US daytime (`09:30`–`14:30 ET` bars) | 4,350 | +0.16 | +0.38 | 51.75% | +5.48% |
+| `SLV` overnight + open (`15:30 ET` bar) | 721 | +8.32 | +0.93 | 54.09% | +47.48% |
+| `SLV` US daytime (`09:30`–`14:30 ET` bars) | 4,350 | +0.72 | +0.78 | 51.10% | +25.72% |
+
+For `GLD`, over 92% of the entire 2024–2026 rally accrued overnight (+65.26% across 721 overnight bars vs +5.48% across 4,350 US daytime bars, with US morning hours `09:30`–`11:30 ET` all negative: −1.09%, −5.26%, and −2.98%). `SLV` showed the same skew (+47.48% overnight vs +25.72% daytime). Yet buying and selling every single trading day (~252 round trips/year) racked up 104.8% of capital in CHL spread and commission costs — 112% of gross Sharpe — turning a strongly positive gross return into −19.9% net.
+
+**Did the thesis hold? Yes on the gross mechanism, refuted as a tradable strategy.** Blose, Gondhalekar and Kort's (2018) overnight-versus-daytime split remained striking out of sample in 2024–2026 (especially in `GLD`), and Lou, Polk and Skouras's (2019) warning proved decisive: standalone daily close-to-open trading destroys the overnight edge in spread costs. Any practical use of this effect would have to be an execution-timing overlay (preferring closing auctions when entering and morning opens when exiting existing low-turnover positions) rather than a daily round-trip strategy.
+
+## What it did without
+
+- **A long sample.** Yahoo Finance retains only ~730 calendar days of hourly bars (721 trading days here), all inside a secular gold and silver bull market.
+- **Explicit ETF bid-ask quotes.** Neither `GLD` nor `SLV` has a recorded `spread` override in `registry/tickers/`, so the harness priced fills using Abdi–Ranaldo CHL spreads estimated from high-low ranges (about ~14 bps/round-trip implied by 104.8% cost over 721 round trips). Even at tight real-world 1–3 bp quoted ETF spreads (4–6 bps/round-trip including impact), 252 daily round trips would still consume roughly half to three-quarters of the +8 bps/session gross overnight return and fail Carver's one-third limit.
+- **The full paper.** Only the abstract and summary findings of Blose, Gondhalekar and Kort (2018) were read before testing; #1165 asks for a full review.
+
+## Literature issues opened
+
+- #1165: Blose, Gondhalekar and Kort (2018), *Overnight versus day returns in gold and gold related assets* (*Journal of Economics and Finance*). Lou, Polk and Skouras (2019) is already reviewed in `docs/literature/overnight-intraday-tug-of-war.md`.

@@ -1,0 +1,17 @@
+name: Overnight session hold in gold and silver ETFs
+description: "Tests Blose, Gondhalekar and Kort's (2018) overnight-versus-daytime return split on hourly GLD and SLV bars. Each trading day it buys GLD and SLV in equal shares at the 15:30 ET closing bar (clock >= 15.5 in America/New_York), holds through the overnight session and the 09:30 ET opening bar, and exits into three-month Treasury bills for US daytime hours. Yahoo keeps about 730 calendar days of hourly bars, and daily round trips test Lou, Polk and Skouras's (2019) cost warning. The benchmark is 1/N of GLD and SLV bought and held. It is prelive: it trades nothing until promoted."
+horizon: hourly
+status: prelive
+tickers: [GLD, SLV]
+parameters:
+  close_hour: 15.5
+rule:
+  score:
+    price: {}
+  when:
+    ge:
+      a: {clock: {zone: America/New_York}}
+      b: {value: {name: close_hour}}
+  sizing:
+    weights: equal
+    side: long
