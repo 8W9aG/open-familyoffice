@@ -40,3 +40,43 @@ Bettors overpay for longshots, so bookmakers take more margin on longshots and l
 Expected: a return per unit staked near 0. The paper's returns were not significant, its ranges were fitted in sample, and the English test of the same rule lost 1.8%. A small positive return is possible before 2018, inside the paper's sample. After 2017 it is expected to fall.
 
 The claim is refuted if the return per unit staked is at or below 0, if it is at or below 0 after 2017, or if the deflated Sharpe ratio is below the harness's level.
+
+## The result
+
+Rejected. Run on 2000-09-09 to 2026-05-24, 3,392 match dates, with 17,618 bets.
+
+| Measure | Value | Reference |
+| --- | --- | --- |
+| Return per unit staked | -1.2% | Random bets: -8.6%; the favourite at the average price: -2.9% |
+| Mean closing line value | -1.2% | 43.2% of bets beat the closing line |
+| Bankroll Sharpe ratio | -0.28 | Cash: +3.11 |
+| Max drawdown | -92.4% | — |
+| Deflated Sharpe ratio | 0.08 | Level 0.95 |
+| Sharpe ratio before and after 2017 | -0.36 and -0.15 | `after the source` check |
+
+The return per unit staked by league, from the same rule on the same matches, with the t-statistic of the mean:
+
+| League | Bets | To 2017 | After 2017 | All |
+| --- | --- | --- | --- | --- |
+| I1, 1.67 or less | 2,883 | +0.1% (t 0.07) | +1.2% (t 0.57) | +0.5% (t 0.40) |
+| SP1, 1.09 to 3.12 | 11,561 | -2.5% (t -2.06) | -1.3% (t -0.73) | -2.1% (t -2.11) |
+| G1, 2.08 or less | 3,174 | +2.1% (t 1.18) | -1.6% (t -0.76) | +0.6% (t 0.45) |
+| All | 17,618 | -1.3% (t -1.46) | -0.9% (t -0.75) | -1.2% (t -1.62) |
+
+- **Spain loses.** Its range, 1.09 to 3.12, takes most of the bets. It loses 2.1% per unit staked, about 2 standard errors below 0. The review had noted that Spain's best-odds slope is not significant (p = 0.14). The paper counted Spain only through a pointwise band.
+- **Italy and Greece are near 0.** Italy returns +0.5% and Greece +0.6%, each well inside one standard error of 0. Greece's +2.1% to 2017, close to the paper's +2.71% in sample, turns to -1.6% after 2017, out of sample.
+- **After the source.** The Sharpe ratio after 2017 is -0.15, against -0.36 before. The rule loses less after the paper's sample, but it still loses.
+- **The prices are worse than the closing prices.** The closing line value is -1.2%, and only 43.2% of bets beat the closing odds.
+- The drawdown of -92.4% comes from staking 1% of the bankroll on each of 17,618 bets at a negative return.
+
+Refuted. With the paper's own league ranges, favourites at the best price lose 1.2% per unit staked in Italy, Spain and Greece together, and no league's return is significantly above 0, before or after 2017. With `football-favourites-best-price` in England, the family now has two trials, both rejected.
+
+## What it did without
+
+- **Fewer bookmakers.** The paper took the best odds across 41 bookmakers. football-data's files give about 7 to 9 individual bookmakers with all three prices for each match in these leagues. The best of fewer prices is lower, so this test is harder on the rule than the paper's. This run didn't search for a source of that many bookmakers' historical odds, so the spec names no `wanted` dataset.
+- **Greece from 2005/06.** football-data's G1 files from 2000/01 to 2004/05 name the team columns `HT` and `AT`, which `football.rows` doesn't read. So G1 starts in 2005/06, before the paper's sample starts in 2006.
+- **Pre-closing odds.** The bets are at Friday's or Tuesday's prices, not at kickoff.
+
+## Literature issues
+
+None opened. The only new source is Angelini and De Angelis (2019), which `docs/literature/football-betting-efficiency.md` covers.
