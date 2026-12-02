@@ -57,6 +57,7 @@ from open_familyoffice.fetchers import BACKFILL
 from open_familyoffice.harness_checks import _excess as _excess
 from open_familyoffice.harness_checks import with_checks as _report
 from open_familyoffice.matching import Trade, reinvested
+from open_familyoffice.one_over_n import report as one_over_n_report
 from open_familyoffice.oracle import Oracle
 from open_familyoffice.pointintime import Feature
 from open_familyoffice.quotes import Spread, quoted
@@ -444,10 +445,11 @@ def evaluate(  # long-function: one run, then its benchmarks, its oracle and its
                 cash_benchmark=strategy.benchmark == CASH)  # fmt: skip
     series = tuple((run.times[i], run.returns[i], held.returns[i]) for i in range(len(run.times)))
     cm, cc = competitor_report(registry, records, strategy, run, held, m, at, settings)
+    nm, nc = one_over_n_report(runs, tickers, m)  # the 1/N run beside buy and hold (#1184)
     extra = report(run, m, records, at, settings) | betas.report(run, held, m.times, records, at)
     e = _report(replace(judge(case), series=series), run, registry, tickers, settings,
-                extra | cm, strategy.leverage)  # fmt: skip
-    extra_c = (cc + quality.checks(registry, records, firsts, at, strategy.horizon,
+                extra | cm | nm, strategy.leverage)  # fmt: skip
+    extra_c = (cc + nc + quality.checks(registry, records, firsts, at, strategy.horizon,
                settings.bad_tick_sigmas) + pointintime.checks(settings.features, m)
                + fxcarry.check(m, run))  # fmt: skip
     return replace(e, checks=e.checks + extra_c + edges.check(strategy.edges, settings.graphs, at))

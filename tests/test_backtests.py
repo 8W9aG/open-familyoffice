@@ -105,6 +105,9 @@ def test_a_record_keeps_the_verdict_the_metrics_and_its_return_series():
     assert kept["series"] == [[t, round(r, 7), round(b, 7)] for t, r, b in rows]
     with_ctx = backtest.record(unit, result, when, REGISTRY)
     assert with_ctx["context"] == backtest.context_fingerprint(REGISTRY, unit)
+    assert "1/N" not in kept  # no 1/N run: no key (#1184)
+    result["metrics"]["1/N: a year"] = {"value": 0.05, "se": None}
+    assert backtest.record(unit, result, when)["1/N"] == {"a year": 0.05}
 
 
 def test_context_fingerprint_tracks_protocol_spreads_and_contracts(monkeypatch, tmp_path):
