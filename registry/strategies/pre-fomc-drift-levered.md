@@ -48,7 +48,7 @@ The test: `scripts/backtest.py pre-fomc-drift-levered`, on Yahoo's daily SPY fro
 
 The book was in SPY on 3.1% of days, at a mean gross exposure of 15.3%. Costs came to 205.2% of capital, 45% of the Sharpe ratio before costs, against 23% for the unlevered rule.
 
-**The thesis did not hold.** It named a net Sharpe ratio below SPY's as a refutation, and 0.46 is below 0.62. Scaling the eve position by 5 brought the volatility up to SPY's, as planned, but it didn't keep the Sharpe ratio: the costs scale with the position, and the borrowed four-fifths pay the margin rate. So the Sharpe ratio fell from 1.09 to 0.46. The drawdown, −43.6%, was smaller than SPY's, but not far smaller, as expected. A handful of bad FOMC eves at five times the exposure cost almost as much as a bear market held at one. The unlevered rule's high Sharpe ratio came in part from being in bills 97% of the time, and that part doesn't scale.
+**The thesis did not hold.** It named a net Sharpe ratio below SPY's as a refutation, and 0.46 is below 0.62. Scaling the eve position by 5 brought the volatility up to SPY's, as planned, but it didn't keep the Sharpe ratio: the costs scale with the position, and the borrowed four-fifths pay the margin rate. So the Sharpe ratio fell from 1.09 to 0.46. The drawdown, −43.6%, was smaller than SPY's, but not far smaller, as expected. It ran from 1996-05-20 to 2001-08-22, through a string of losing FOMC days: 31 held days lost more than 5% at five times the exposure, the worst −14.9% on 2001-03-20. The unlevered rule's high Sharpe ratio came in part from being in bills 97% of the time, and that part doesn't scale.
 
 ## What it did without
 
@@ -58,4 +58,4 @@ The book was in SPY on 3.1% of days, at a mean gross exposure of 15.3%. Costs ca
 
 ## Literature issues opened
 
-None. Lucca and Moench (2015) has a review already (`pre-fomc-drift`'s sources).
+None. Lucca and Moench (2015) is reviewed already (`docs/literature/pre-fomc-drift.md`).
