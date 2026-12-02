@@ -187,7 +187,7 @@ def resized(policy: Policy, carry: Mapping[str, Any], horizon: str | None) -> Po
         The policy.
     """
     every = DAILY if horizon in (None, HOURLY) else horizon
-    start: dict[str, float] = {}  # each pair's weight at the start
+    start: dict[str, float] = {}  # pragma: no mutate, equivalent: the first call sets it
     last: datetime | None = None  # when the pairs were last resized
 
     def wrapped(now: datetime, drifted: dict[str, float]) -> dict[str, float]:
