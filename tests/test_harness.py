@@ -35,6 +35,7 @@ from open_familyoffice.store import Bar, Store
 from open_familyoffice.strategies import StrategyError
 from open_familyoffice.tax import after_tax, total_tax
 from open_familyoffice.units import Dataset, Registry, Source, Strategy, Ticker
+from open_familyoffice.vintages import released
 
 T0 = datetime(2020, 1, 1, 21, tzinfo=UTC)
 AT = datetime(2022, 6, 1, tzinfo=UTC)
@@ -591,6 +592,8 @@ def test_the_strategy_reads_each_fred_value_from_its_estimated_release(dataset, 
 
     def read(data, now):
         seen[now] = {b.time: b.values["value"] for b in data.series[rates]}
+        # The history on the bars has the same estimate, from the stored lines, applied once.
+        assert data.released(dataset, "DGS10") == released(lines, None, estimated=estimated)
         return {"AAA": 1.0}
 
     evaluate(reg, {Source("prices", "AAA"): _walk(40, seed=2), rates: lines}, s, read, AT,
