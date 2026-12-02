@@ -1,0 +1,37 @@
+{
+  "id": "draw-1202124044",
+  "drawn_at": "2026-12-02T12:40:44.480748+00:00",
+  "seed": 480748,
+  "kind": "strategies",
+  "mode": "explore",
+  "market": "futures",
+  "horizon": "quarterly",
+  "unit": null,
+  "notes": [],
+  "redraws": [
+    "market sports betting: no registered dataset prices it",
+    "market options: no registered dataset prices it",
+    "market prediction markets: no registered dataset prices it",
+    "market futures options: no registered dataset prices it"
+  ],
+  "suggestions": {
+    "tickers": [
+      "CL",
+      "6E",
+      "ES",
+      "ZN",
+      "ZB"
+    ],
+    "datasets": [
+      "yahoo-finance"
+    ],
+    "signals": [
+      "databento-cme",
+      "norgate-futures",
+      "kalshi",
+      "gdelt",
+      "optionsdx"
+    ]
+  },
+  "branch": "experiment/draw-1202124044"
+}

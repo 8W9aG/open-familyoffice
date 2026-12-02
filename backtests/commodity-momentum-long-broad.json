@@ -3,7 +3,7 @@
   "fingerprint": "797d5caee1ca0e941e756bc86de5a79aada64ac342c4ead6f8941d91a640e401",
   "family": "commodity-momentum",
   "context": "44ab4b87b3acc5c0149b116330ed60de86232fbf4783b60874c811a7db23b231",
-  "run": "2026-12-02T11:56:31.418555+00:00",
+  "run": "2026-12-02T12:40:28.147865+00:00",
   "start": "2000-07-18T04:00:00+00:00",
   "end": "2026-12-01T05:00:00+00:00",
   "periods": 6645,
@@ -17,7 +17,7 @@
     {
       "name": "deflated Sharpe ratio",
       "passed": false,
-      "reason": "DSR 0.294 against the level 0.95, over 3 trial(s)"
+      "reason": "DSR 0.190 against the level 0.95, over 4 trial(s)"
     },
     {
       "name": "StepM",
@@ -1310,7 +1310,7 @@
     "mean gross exposure": 0.7741568730396627,
     "time in market": 0.944920993227991,
     "capital efficiency": 0.027239125685415064,
-    "dsr": 0.29353565912565516,
+    "dsr": 0.18950876959569118,
     "sharpe": 0.014409426260980077,
     "sharpe, excess": 0.007568270381581342
   },
