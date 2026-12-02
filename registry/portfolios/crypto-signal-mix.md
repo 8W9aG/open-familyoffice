@@ -43,7 +43,7 @@ The test: `scripts/backtest_portfolios.py`, with the three strategies' daily rec
 
 Mean gross exposure was 69.8%.
 
-**The thesis did not hold.** It named a net Sharpe ratio at or below its best member's 1.02 as a refutation, and the portfolio's is 0.92. Its drawdown, −73.4%, was deeper than its best member's too. The volatility barely fell, from 52.8% to 50.6%, so the three signals were more alike than the claim needed: all three hold BTC through most bull markets and are out of it through most bear markets.
+**The thesis did not hold.** It named a net Sharpe ratio at or below its best member's 1.02 as a refutation, and the portfolio's is 0.92. Its drawdown, −73.4%, was deeper than its best member's too. The volatility barely fell, from 52.8% to 50.6%, so the three signals were more alike than the claim needed. A likely reason, not measured here, is that all three hold BTC through most bull markets and are out of it through most bear markets.
 
 **The costs took the rest.** Turnover was nine times `bitcoin-momentum-180d`'s, and costs took 93% of the Sharpe ratio before costs. Keeping three sleeves at equal shares means trading between them as they drift, as `bitcoin-momentum-180d` found for two coins. And `crypto-trend-ma` trades daily. Crypto spreads are range-estimated (#1175), so the costs are likely overstated, but the small fall in volatility means the mix gained little before costs either.
 
@@ -55,4 +55,4 @@ Mean gross exposure was 69.8%.
 
 ## Literature issues opened
 
-None. Its sources are reviewed already. Issues #1278 and #1286, not literature: the portfolio script's fixes.
+None. Its sources are reviewed already. PRs #1278 and #1286, not literature: the portfolio script's fixes.
