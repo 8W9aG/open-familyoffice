@@ -53,7 +53,7 @@ Mean gross exposure was 62.0%. Costs came to 8.8 times the starting capital over
 ## What it did without
 
 - **ETH-USD.** Dropping it removes the rebalancing and ETH's own return.
-- **A crypto cost model and quoted spreads.** BTC-USD's spread is range-estimated (#1175), and crypto fills go through the stock venue (#1189).
+- **A crypto cost model and quoted spreads.** BTC-USD's spread is range-estimated (#1175). Whether crypto fills share FX's per-share fee problem (#1189) wasn't checked.
 - **A cross-section with dead coins.** One surviving coin (#663).
 
 ## Literature issues opened
