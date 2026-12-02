@@ -204,8 +204,8 @@ def test_holding_a_random_walk_is_no_better_than_buying_and_holding_it():
         "a warning that doesn't change the verdict (#231): every ticker trades on a regulated venue"
     )
     names = [c.name for c in e.checks]
-    assert names[-5:] == ["tax", "survivorship", "regulated venues", "trading speed",
-                          "data quality"]  # fmt: skip
+    assert names[-6:] == ["tax", "survivorship", "regulated venues", "crisis windows",
+                          "trading speed", "data quality"]  # fmt: skip
     assert e.trials == 1 and e.kind == "strategies" and e.unit == "s"
 
 

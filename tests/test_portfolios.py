@@ -69,7 +69,7 @@ def test_a_portfolio_is_judged_with_each_holdings_contribution():
     assert (e.kind, e.unit, e.trials) == ("portfolios", "p", 1)
     assert e.checks[0].passed  # the oracle saw no future through a sound feed
     names = [c.name for c in e.checks]
-    assert names[-4:-1] == ["tax", "survivorship", "regulated venues"]
+    assert names[-5:-1] == ["tax", "survivorship", "regulated venues", "crisis windows"]
     assert names[-1] == "trading speed"
     portfolio_mean = statistics.fmean(r for _t, r, _b in e.series)
     returns = e.metrics["contribution a return"].value + e.metrics["contribution b return"].value

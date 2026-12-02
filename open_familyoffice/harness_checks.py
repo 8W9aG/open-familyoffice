@@ -19,7 +19,7 @@ from dataclasses import replace
 from datetime import datetime
 from typing import TYPE_CHECKING
 
-from open_familyoffice import betas, cash, dividend_tax, fills, growth, tails
+from open_familyoffice import betas, cash, dividend_tax, fills, growth, stress, tails
 from open_familyoffice.evaluation import WARNING, Check, Estimate, Evaluation
 from open_familyoffice.metrics import min_track_record, moments, sharpe_ratio
 from open_familyoffice.tax import REGIMES
@@ -129,6 +129,7 @@ def with_checks(e: Evaluation, run: Run, registry: Registry, tickers: Sequence[s
                             else "every ticker trades on a regulated venue")),
     )  # fmt: skip
     checks += _warnings(run, registry, tickers, settings, gross_cap)
+    checks += (stress.coverage(run.times),)  # the crisis windows the run covers (#557)
     pace, warning = speed(run, settings.capital)
     tail_metrics, tail_warning = tails.report(run.returns)
     return replace(

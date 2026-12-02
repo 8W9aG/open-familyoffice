@@ -28,7 +28,7 @@ from typing import TYPE_CHECKING
 
 from open_familyoffice import bootstrap, conditions, futures
 from open_familyoffice.actions import basis
-from open_familyoffice.evaluation import Estimate
+from open_familyoffice.evaluation import WARNING, Check, Estimate
 from open_familyoffice.fetchers import BACKFILL
 from open_familyoffice.metrics import capital_efficiency, max_drawdown, sortino
 
@@ -176,6 +176,31 @@ def crises(run: Run, m: Market) -> dict[str, Estimate]:
         if together is not None:
             out[f"{name}: co-movement"] = Estimate(together)
     return out
+
+
+def coverage(times: Sequence[str]) -> Check:
+    """Which crisis windows a run covers: a warning that doesn't change the verdict (#557).
+
+    A crash-risk premium looks safe in a sample with no crash: Ilmanen's peso problem
+    (``docs/literature/expected-returns-ilmanen.md``). :func:`crises` reports only the windows
+    a run reaches, so a run that reaches none would otherwise say nothing.
+
+    Args:
+        times: The run's period ends, ISO 8601.
+
+    Returns:
+        The check, failed when the run covers none of :data:`CRISES`.
+    """
+    days = [t[:10] for t in times]
+    covered = [name for name, first, last in CRISES if any(first <= d <= last for d in days)]
+    missed = [name for name, _, _ in CRISES if name not in covered]
+    if not covered:
+        reason = (f"it covers none of the crisis windows ({', '.join(missed)}), so its Sortino "
+                  "ratio, CVaR and drawdown come from a sample with no crisis")  # fmt: skip
+    else:
+        reason = f"it covers {', '.join(covered)}" + (
+            f", but not {', '.join(missed)}" if missed else "")  # fmt: skip
+    return Check("crisis windows", bool(covered), f"{WARNING} (#557): {reason}")
 
 
 def factor_share(returns: Sequence[float], changes: Sequence[float]) -> float:
