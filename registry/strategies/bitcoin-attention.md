@@ -30,3 +30,39 @@ The windows are this thesis's choice, a month against a year, not tuned. The vie
 Expected: a net Sharpe ratio above BTC-USD's, by stepping out of the long quiet declines, such as 2018 and 2022.
 
 Refuted if the net Sharpe ratio is at or below BTC-USD's, or the deflated Sharpe ratio is below the harness's level. Attention also peaks at bubble tops, so the rule may buy the peaks, which would refute it.
+
+## The result
+
+The test: `scripts/backtest.py bitcoin-attention`, on Yahoo's daily BTC-USD from 2014-09-18 to 2026-12-02 (4,459 periods), with the page views as known a day after each day, idle cash at the three-month bill rate and UK tax. The first trade is on 2016-07-02, once a year of views exists.
+
+**Verdict label: candidate.** The deflated Sharpe ratio is 1.000 against the level 0.95, over 1 trial. StepM rejects a zero alpha at a family-wise error of 10%. The mean excess over BTC-USD after costs and tax is −0.000633 a period, so it isn't a paper trade.
+
+| Metric | Strategy, net | BTC-USD bought and held |
+| --- | --- | --- |
+| A year | +40.4% | +49.0% |
+| Volatility | 41.3% | 65.8% |
+| Sharpe ratio | +1.03 | +0.94 |
+| Max drawdown | −64.3% | −83.4% |
+
+The book held BTC-USD 27.9% of the time. Costs came to 2.95 times the starting capital, as a sum in currency on a book that grew more than 60-fold, and took 36% of the Sharpe ratio before costs, just over the limit of a third.
+
+**The thesis held.** It named a net Sharpe ratio at or below BTC-USD's, or a DSR under the level, as refutations, and neither applies. Holding bitcoin a little over a quarter of the time, when attention ran above its yearly mean, earned most of its return with less volatility and a much smaller drawdown.
+
+**It held after the paper, too.** On raw daily returns, without bills:
+
+| Span | Rule's Sharpe ratio | BTC-USD's Sharpe ratio |
+| --- | --- | --- |
+| 2016-07 to 2020 | 1.37 | 1.48 |
+| 2021 to 2026, after the paper | 0.86 | 0.50 |
+
+Before 2021 the rule trailed bitcoin slightly. From 2021, when the paper was published, it beat it clearly. A likely part of that, not measured here, is that attention fell through the 2022 decline, so the rule was out of the market for most of it.
+
+## What it did without
+
+- **The paper's own attention proxy.** Wikipedia page views stand in for it (#1158 will say which proxies the paper uses).
+- **A crypto cost model and quoted spreads.** BTC-USD's spread is range-estimated (#1175).
+- **ETH-USD and other coins.** Only bitcoin's article is read.
+
+## Literature issues opened
+
+None new. #1158 holds the review of Liu and Tsyvinski (2021).
