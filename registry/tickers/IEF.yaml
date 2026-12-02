@@ -1,0 +1,8 @@
+name: iShares 7-10 Year Treasury Bond ETF
+market: bonds
+venue: NASDAQ
+regulated: true
+currency: USD
+sources:
+  - dataset: yahoo-finance
+    symbol: IEF
