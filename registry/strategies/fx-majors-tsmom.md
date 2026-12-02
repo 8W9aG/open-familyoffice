@@ -27,3 +27,32 @@ Moskowitz, Ooi and Pedersen find time-series momentum in currency forwards as in
 Expected: a small positive return after costs and carry, with a Sharpe ratio around 0.2 to 0.4.
 
 Refuted if the mean return after costs is at or below zero, or the deflated Sharpe ratio is below the harness's level.
+
+## The result
+
+The test: `scripts/backtest.py fx-majors-tsmom`, on Yahoo's daily FX from 1996-11-01 to 2026-12-02 (7,820 periods), with each pair's quoted spread and carry, and idle cash at the three-month bill rate. Tax isn't applied, because the rules here don't cover shorts. The pairs list on Yahoo at different dates, and USDJPY earned no carry for 1,197 periods before the yen rate's data begin.
+
+**Verdict label: rejected.** The deflated Sharpe ratio is 0.359 against the level 0.95. StepM doesn't reject a zero alpha.
+
+| Metric | Strategy, net | 1/N of the seven, from each listing |
+| --- | --- | --- |
+| A year | −0.8% | +2.2% |
+| Volatility | 8.0% | |
+| Sharpe ratio | −0.07 | +0.35 |
+| Max drawdown | −61.4% | −26.7% |
+
+Mean gross exposure was 96.8%. Costs came to 129.4% of capital, 114% of the Sharpe ratio before costs.
+
+**The thesis did not hold.** Its refutations were a mean return after costs at or below zero, or a DSR under the level, and both apply. Before costs the rule earned a little: costs take more than all of a small positive Sharpe ratio. That fits Menkhoff et al.'s finding that the 12-month version earns little in major currencies after costs.
+
+**The costs are overstated.** The harness still charges FX fills on the stock venue at USD 0.005 a unit of the base currency (#1189), so a weekly rebalance of seven pairs pays far more than an FX broker would charge. #1189 waits on a citable FX commission rate. With costs at their true level the net result would be closer to the small positive figure before costs, but with a Sharpe ratio near zero the verdict would likely stand.
+
+## What it did without
+
+- **An FX cost model.** See #1189.
+- **Minor currencies.** Where Menkhoff et al. find most of currency momentum's gain.
+- **Tax on shorts.** The tax rules don't cover short positions.
+
+## Literature issues opened
+
+None. Its sources are reviewed already.
