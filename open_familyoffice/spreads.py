@@ -9,6 +9,13 @@ Then each pair of days gives ŝₜ = √max{4(cₜ − ηₜ)(cₜ − ηₜ₊�
 is proportional to the price. So the quoted spread that :meth:`CostModel.charge` takes is the
 mid times the estimate.
 
+The estimate can't find a spread that is small next to the bar's volatility (#1175). Eq. 11
+sets each negative product to 0. So a random walk with no spread gives a two-day estimate of
+about 0.2 to 0.4 times the bar's standard deviation. On the hourly bars of GLD, SLV, USO
+and EURUSD, the estimate is at or below that level. Daily bars don't help: on Yahoo's daily
+FX bars, the estimate is about twice that level. So a liquid ticker takes its quoted spread
+from the registry (``quotes.py``).
+
 Each month's estimate is lagged by a month before a strategy can use it (:func:`lagged`). A
 stock with no estimate takes its nearest neighbour's (:func:`fill`), as Novy-Marx and Velikov
 (2016) do.
