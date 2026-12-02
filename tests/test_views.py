@@ -173,12 +173,14 @@ def test_a_rule_that_reads_views_pulls_each_ticker_s_article():
 def test_views_add_to_a_rule_s_other_own_series_and_keep_them():
     reg = _registry()
     index, edgar = Source("index-history", "A"), Source("sec-edgar", "1")
-    xbrl = Source("sec-xbrl", "1")
-    reg.tickers["A"] = replace(reg.tickers["A"], sources=(PX["A"], index, edgar, xbrl))
+    xbrl, insiders = Source("sec-xbrl", "1"), Source("sec-insiders", "1")
+    own = (PX["A"], index, insiders, edgar, xbrl)
+    reg.tickers["A"] = replace(reg.tickers["A"], sources=own)
     rule = {"score": {"and": {"of": [VIEWS, {"member": {"index": "sp100"}},
+                                     {"insider": {"field": "buys"}},
                                      {"earnings": {"field": "sue"}}]}}, "sizing": {}}  # fmt: skip
     assert strategies.filed(reg, _strategy(rule)) == [
-        Source("index-history", "sp100.A"), WIKI["A"], WIKI["B"], edgar,
+        Source("index-history", "sp100.A"), insiders, WIKI["A"], WIKI["B"], edgar,
         Source("sec-xbrl", "1.eps_diluted_q"),
     ]  # fmt: skip
 
@@ -192,6 +194,10 @@ def test_a_series_value_is_read_at_a_bar_of_its_own_time():
     ctx = Context(strategies.Data(_registry(), series), ("A",), {}, "A", NOW)
     node = {"series": {"dataset": "fred", "symbol": "X"}}
     assert [value(node, ctx, back) for back in range(3)] == [2.0, 1.0, 0.0]
+    # A series-only node below the bars reads the values public at the bar's time (asof).
+    lagged = {"difference": {"a": {"price": {}}, "b": {"lag": {"of": node, "bars": "zero"}}}}
+    ctx = Context(strategies.Data(_registry(), series), ("A",), {"zero": 0}, "A", NOW)
+    assert value(lagged, ctx, 1) == 11.0 - 1.0
 
 
 def test_views_are_daily_bars_for_an_hourly_strategy_too(tmp_path):
