@@ -48,7 +48,7 @@ Mean gross exposure was 95.6%, and turnover 4.4% a period. Costs came to 235.6% 
 
 **The thesis did not hold.** Its refutations were a mean return after costs at or below zero, or a DSR under the level. The mean return is barely positive, below bills, and the DSR is under the level. Before costs the pair earned something, since costs take 88% of a positive Sharpe ratio, and it halved the grains' volatility and drawdown. So the ratio did revert a little, but not by enough to pay for holding a long and a short futures position at all times.
 
-**The costs are likely overstated.** ZW's and ZC's spreads are range-estimated (#1175). Each roll costs two fills on each leg, and Yahoo's continuous series add the roll jumps to the returns (#464). A grain spread traded as one exchange spread order would cost far less.
+**The costs are likely overstated.** ZW's and ZC's spreads are range-estimated (#1175). Each roll costs two fills on each leg, and Yahoo's continuous series add the roll jumps to the returns (#464). A grain spread traded as one exchange spread order would likely cost less; this wasn't measured.
 
 ## What it did without
 
