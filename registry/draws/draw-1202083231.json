@@ -1,0 +1,27 @@
+{
+  "id": "draw-1202083231",
+  "drawn_at": "2026-12-02T08:32:31.941075+00:00",
+  "seed": 941075,
+  "kind": "portfolios",
+  "mode": "explore",
+  "market": "crypto",
+  "horizon": "hourly",
+  "unit": null,
+  "notes": [],
+  "redraws": [
+    "market sports betting: no registered dataset prices it",
+    "market prediction markets: no registered dataset prices it",
+    "market futures options: no registered dataset prices it"
+  ],
+  "suggestions": {
+    "strategies": [
+      "commodity-etf-intraday-momentum",
+      "crypto-trend-ma",
+      "gold-vix-safe-haven"
+    ],
+    "weighting": [
+      "equal"
+    ]
+  },
+  "branch": "experiment/draw-1202083231"
+}
