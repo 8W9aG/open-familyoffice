@@ -20,7 +20,14 @@ from labinacan.site.maths import enable_maths
 from labinacan.site.pii import redact_text
 from markdown_it import MarkdownIt
 
-from open_familyoffice import autoeval, emotions, literature, site_graph, tearsheet_view
+from open_familyoffice import (
+    autoeval,
+    emotions,
+    literature,
+    site_graph,
+    strategy_index,
+    tearsheet_view,
+)
 from open_familyoffice import backtests as recorded
 from open_familyoffice.climb import Climb, Climbs
 from open_familyoffice.costs import VENUES
@@ -83,13 +90,12 @@ def units_section(
             units = getattr(registry, kind)
             context = {"registry": registry, "kind": kind, "title": TITLES[kind]}
             items = list(units.values())
-            render(
-                f"{kind}/index.html",
-                f"_{kind}.html",
-                units=items,
-                facts=_facts(kind, items, store, folder, registry),
-                **context,
-            )
+            facts = strategy_index.facts(kind, items, store, folder, registry, root)
+            views = (strategy_index.pages(items, facts) if kind == "strategies"
+                     else {"index.html": {}})  # fmt: skip
+            for page, view in views.items():
+                render(f"{kind}/{page}", f"_{kind}.html", units=items, facts=facts,
+                       **view, **context)  # fmt: skip
             for unit in units.values():
                 parts = _tearsheet(kind, unit, store, folder, registry)
                 render(f"{kind}/{unit.id}.html", UNIT_TEMPLATE[kind], unit=unit, **parts,
@@ -100,55 +106,6 @@ def units_section(
                        **context)  # fmt: skip
 
     return section
-
-
-def _facts(
-    kind: str, units: list[Any], store: Path | None, folder: Path, registry: Any
-) -> dict[str, dict[str, Any]]:
-    """Each strategy's verdict label, trial count and last pool score, for its index (#598).
-
-    Every strategy is listed, whatever its label, so the failures show too. The label comes
-    from the store's latest evaluation, or from the strategy's recorded backtest when the
-    store has none (#874).
-
-    Args:
-        kind: The units' kind.
-        units: The units.
-        store: The store folder, or None.
-        folder: The folder of the recorded backtests.
-        registry: Loaded registry for verifying portfolio fingerprints.
-
-    Returns:
-        For a strategy: ``label``, ``trials`` and ``score``, each None when missing, and
-        ``source`` = "backtest" when the label comes from the recorded backtest. Empty for
-        the other kinds.
-    """
-    if kind not in ("strategies", "portfolios"):
-        return {}
-    s = Climbs(store) if store is not None else None
-    scores = s.scores() if s is not None else {}
-    out = {}
-    for unit in units:
-        found = s.evaluations(kind, unit.id) if s is not None else []
-        record = found[-1] if found else None
-        kept = (
-            None
-            if record is not None
-            else (
-                recorded.load(unit, folder)
-                if kind == "strategies"
-                else recorded.load_portfolio(
-                    unit, registry, folder / recorded.PORTFOLIO_BACKTESTS.name
-                )
-            )
-        )
-        badge = tearsheet_view.chosen(record, kept)
-        out[unit.id] = {"label": badge.verdict if badge else None,
-                        "trials": record.trials if record else None,
-                        "score": scores.get(unit.id)}  # fmt: skip
-        if badge is not None and badge.source == tearsheet_view.REPO:
-            out[unit.id]["source"] = "backtest"
-    return out
 
 
 def _writeup(root: Path, kind: str, unit_id: str) -> str | None:

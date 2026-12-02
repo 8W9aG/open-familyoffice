@@ -169,3 +169,4 @@ _.schema  # unused function (open_familyoffice/expr.py): builds registry/strateg
 _.continuous  # unused function (open_familyoffice/futures.py)
 _.with_series  # unused function (open_familyoffice/futures.py)
 _.differs  # unused property (open_familyoffice/tearsheet_view.py): templates/_tearsheet.html reads it (#960)
+_.a_year  # unused variable (open_familyoffice/strategy_index.py): templates/_strategies.html reads it (#1056)
