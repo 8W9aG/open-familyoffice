@@ -1,0 +1,19 @@
+{
+  "id": "draw-1202093335",
+  "drawn_at": "2026-12-02T09:33:35.001408+00:00",
+  "seed": 1408,
+  "kind": "strategies",
+  "mode": "revise",
+  "market": "bonds",
+  "horizon": "monthly",
+  "unit": "time-series-momentum-long-only",
+  "notes": [],
+  "redraws": [
+    "market prediction markets: no registered dataset prices it",
+    "market sports betting: no registered dataset prices it",
+    "market futures options: no registered dataset prices it",
+    "market options: no registered dataset prices it"
+  ],
+  "suggestions": {},
+  "branch": "experiment/draw-1202093335"
+}
