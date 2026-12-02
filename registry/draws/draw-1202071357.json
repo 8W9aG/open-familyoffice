@@ -1,0 +1,38 @@
+{
+  "id": "draw-1202071357",
+  "drawn_at": "2026-12-02T07:13:57.951628+00:00",
+  "seed": 951628,
+  "kind": "strategies",
+  "mode": "explore",
+  "market": "bonds",
+  "horizon": "weekly",
+  "unit": null,
+  "notes": [
+    "mode: no strategies in bonds at weekly to revise, so explore"
+  ],
+  "redraws": [
+    "market prediction markets: no registered dataset prices it",
+    "market sports betting: no registered dataset prices it",
+    "market futures options: no registered dataset prices it",
+    "market options: no registered dataset prices it"
+  ],
+  "suggestions": {
+    "tickers": [
+      "AGG",
+      "IEF",
+      "HYG",
+      "TLT"
+    ],
+    "datasets": [
+      "yahoo-finance"
+    ],
+    "signals": [
+      "football-data",
+      "french-library",
+      "sec-text",
+      "polymarket",
+      "index-history"
+    ]
+  },
+  "branch": "experiment/draw-1202071357"
+}
