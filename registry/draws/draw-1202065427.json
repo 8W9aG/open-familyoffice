@@ -1,0 +1,18 @@
+{
+  "id": "draw-1202065427",
+  "drawn_at": "2026-12-02T06:54:27.256539+00:00",
+  "seed": 256539,
+  "kind": "strategies",
+  "mode": "revise",
+  "market": "commodities",
+  "horizon": "weekly",
+  "unit": "gold-dollar-trend",
+  "notes": [],
+  "redraws": [
+    "market sports betting: no registered dataset prices it",
+    "market futures options: no registered dataset prices it",
+    "market prediction markets: no registered dataset prices it"
+  ],
+  "suggestions": {},
+  "branch": "experiment/draw-1202065427"
+}
