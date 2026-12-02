@@ -1,0 +1,34 @@
+{
+  "id": "draw-1202081023",
+  "drawn_at": "2026-12-02T08:10:23.566570+00:00",
+  "seed": 566570,
+  "kind": "strategies",
+  "mode": "explore",
+  "market": "fx",
+  "horizon": "monthly",
+  "unit": null,
+  "notes": [],
+  "redraws": [
+    "market futures options: no registered dataset prices it",
+    "market prediction markets: no registered dataset prices it",
+    "market sports betting: no registered dataset prices it",
+    "market options: no registered dataset prices it"
+  ],
+  "suggestions": {
+    "tickers": [
+      "USDJPY",
+      "EURUSD"
+    ],
+    "datasets": [
+      "yahoo-finance"
+    ],
+    "signals": [
+      "optionsdx",
+      "french-library",
+      "sec-13f",
+      "gdelt",
+      "orats"
+    ]
+  },
+  "branch": "experiment/draw-1202081023"
+}
