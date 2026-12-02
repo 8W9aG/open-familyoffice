@@ -123,3 +123,65 @@ def test_a_series_with_nothing_cached_copies_nothing(tmp_path):
         store, shared, {"prices": empty}, {(SPY, DAILY): DAILY}, now + timedelta(hours=1)
     )
     assert again == {"prices/SPY": "no bars"} and calls == 2
+
+
+def test_series_with_known_copies_every_vintage_and_repairs_stale_stores(tmp_path):
+    from open_familyoffice import vintages
+
+    cpi = Source("fred", "CPIAUCSL")
+    obs = "2015-06-01T00:00:00+00:00"
+    first_known = datetime(2015, 7, 18, tzinfo=UTC).timestamp()
+    mid_known = datetime(2016, 2, 19, tzinfo=UTC).timestamp()
+    last_known = datetime(2020, 2, 12, tzinfo=UTC).timestamp()
+    all_vintages = [
+        Bar(obs, {"value": 237.6, "known": first_known}),
+        Bar(obs, {"value": 237.7, "known": mid_known}),
+        Bar(obs, {"value": 237.8, "known": last_known}),
+    ]
+    shared = Store(tmp_path / pullcache.SHARED)
+    fresh = Store(tmp_path / "fresh")
+    now = datetime(2026, 12, 1, 12, tzinfo=UTC)
+    plan = {(cpi, DAILY): DAILY}
+
+    pullcache.pull_through(fresh, shared, {"fred": lambda *_: all_vintages}, plan, now)
+    assert [r["values"]["known"] for r in fresh.records(cpi)] == [
+        first_known,
+        mid_known,
+        last_known,
+    ]
+    obs_ts = datetime.fromisoformat(obs).timestamp()
+    assert vintages.released(fresh.records(cpi), None) == {obs_ts: first_known}
+    assert fresh.bars(cpi) == [all_vintages[-1]]
+
+    # A rerun adds no duplicate vintages.
+    pullcache.pull_through(
+        fresh, shared, {"fred": lambda *_: all_vintages}, plan, now + timedelta(hours=1)
+    )
+    assert len(fresh.records(cpi)) == 3
+
+    # A pre-#1128 strategy store holding only the last vintage is backfilled cleanly.
+    stale = Store(tmp_path / "stale")
+    stale.record(cpi, [all_vintages[-1]], now - timedelta(days=1))
+    pullcache.pull_through(
+        stale, shared, {"fred": lambda *_: all_vintages}, plan, now + timedelta(hours=2)
+    )
+    assert len(stale.records(cpi)) == 3
+    assert vintages.released(stale.records(cpi), None) == {obs_ts: first_known}
+    assert stale.bars(cpi) == [all_vintages[-1]]
+
+
+def test_revised_series_without_known_copies_latest_bar_only(tmp_path):
+    shared, store = Store(tmp_path / pullcache.SHARED), Store(tmp_path / "s1")
+    bar_day = DAY0.isoformat()
+    shared.record(SPY, [Bar(bar_day, {"Close": 100.0})], DAY0 + timedelta(days=1))
+    shared.record(SPY, [Bar(bar_day, {"Close": 99.5})], DAY0 + timedelta(days=2))
+    now = DAY0 + timedelta(days=2, hours=1)
+    shared.pulled(SPY, now)
+
+    pullcache.pull_through(store, shared, {"prices": lambda *_: []}, {(SPY, DAILY): DAILY}, now)
+    assert [r["values"]["Close"] for r in store.records(SPY)] == [99.5]
+    # Rerunning does not duplicate lines.
+    pullcache.pull_through(
+        store, shared, {"prices": lambda *_: []}, {(SPY, DAILY): DAILY}, now + timedelta(hours=1)
+    )
+    assert [r["values"]["Close"] for r in store.records(SPY)] == [99.5]
