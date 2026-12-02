@@ -2,6 +2,7 @@
 
 Each folder holds one paper. `README.md` is the paper and `results.jsonl` is its recorded output. The site's Research section publishes the papers listed here, newest first, by the date before each one: the day it was first published. The `write-paper` skill describes how to write one.
 
+- 2026-12-02: [Does Buying What Members of Congress Bought Beat the Market After the Filing?](congress-trades/README.md)
 - 2026-12-01: [Does Time-Series Momentum Work on Free Instruments?](time-series-momentum/README.md)
 - 2026-12-01: [Does Volatility Scaling of SPY Beat Buy-and-Hold After Costs, Financing and a Real-Time Scale?](volatility-managed-spy/README.md)
 - 2026-12-01: [Does Betting Against Beta Survive Financing, Borrow Fees and a Large-Cap Universe?](betting-against-beta/README.md)

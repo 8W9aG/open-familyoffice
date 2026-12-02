@@ -100,6 +100,27 @@ def events(trades: Iterable[Trade], first: str = FIRST) -> tuple[list[Event], Co
     return sorted(out, key=lambda e: (e.filed, e.ticker)), dropped
 
 
+def delay(trades: Iterable[Trade], first: str = FIRST) -> dict[str, float]:
+    """The days from a stock purchase to its report's filing: the median and quartiles.
+
+    Args:
+        trades: The kept trades.
+        first: The first filing date counted.
+
+    Returns:
+        "q1", "median" and "q3", over purchases with a trade date from 0 to 400 days before
+        the filing. A larger gap is a misread date.
+    """
+    days = []
+    for t in trades:
+        if t.kind == "stock" and t.side == "buy" and t.report.filed >= first:
+            gap = (date.fromisoformat(t.report.filed) - date.fromisoformat(t.traded)).days
+            if 0 <= gap <= 400:
+                days.append(gap)
+    q1, median, q3 = np.percentile(days, [25, 50, 75])
+    return {"q1": float(q1), "median": float(median), "q3": float(q3)}
+
+
 @dataclass(frozen=True)
 class Panel:
     """Prices on the benchmark's trading days.
