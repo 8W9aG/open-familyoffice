@@ -1,0 +1,8 @@
+name: Quarterly inverse-volatility equities portfolio
+description: Diagonal inverse-volatility weighting (1/sigma over a trailing 63-bar quarter) across the registry's two quarterly pure-equity strategies — equity-premium-timing (macro SPY term-spread timing) and graham-defensive (Benjamin Graham S&P 100 XBRL defensive screen) — with zero mean-return estimation and automatic zero weight on dormant cash sleeves.
+status: prelive
+weighting: inverse_volatility
+window: 63
+strategies:
+  - strategy: equity-premium-timing
+  - strategy: graham-defensive
