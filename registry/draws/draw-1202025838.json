@@ -1,0 +1,37 @@
+{
+  "id": "draw-1202025838",
+  "drawn_at": "2026-12-02T02:58:38.395450+00:00",
+  "seed": 395450,
+  "kind": "strategies",
+  "mode": "explore",
+  "market": "futures",
+  "horizon": "quarterly",
+  "unit": null,
+  "notes": [],
+  "redraws": [
+    "market futures options: no registered dataset prices it",
+    "market prediction markets: no registered dataset prices it",
+    "market options: no registered dataset prices it",
+    "market sports betting: no registered dataset prices it"
+  ],
+  "suggestions": {
+    "tickers": [
+      "ES",
+      "ZW",
+      "ZS",
+      "NQ",
+      "6E"
+    ],
+    "datasets": [
+      "yahoo-finance"
+    ],
+    "signals": [
+      "kalshi",
+      "sec-xbrl",
+      "alpha-vantage",
+      "index-history",
+      "coinbase-exchange"
+    ]
+  },
+  "branch": "experiment/draw-1202025838"
+}
