@@ -313,6 +313,7 @@ def test_progress_lines_name_each_tool_call_and_text_block():
     }
     assert token_usage.progress_lines(event) == [
         "text: Claimed draw-1",
+        "      then more",  # each line of a text block, not only the first
         "Edit: a.py",
         "Read: " + "x" * token_usage.WIDTH,
         "TodoWrite",
@@ -451,3 +452,43 @@ def test_task_events_show_what_a_subagent_or_a_command_does():
     bare = {"type": "system", "subtype": "task_notification"}
     assert token_usage.progress_lines(bare) == ["done:  (ended, 0s)"]
     assert token_usage.progress_lines({"type": "system", "subtype": "init"}) == []
+
+
+def test_a_long_text_block_shows_its_first_lines_and_counts_the_rest():
+    words = "a sentence of well over one hundred and twenty characters, " * 4
+    lines = token_usage.text_lines(words + "\n" + "\n".join(f"line {n}" for n in range(60)))
+    assert lines[0] == f"text: {words.strip()}"  # no cut at 120 characters
+    assert len(lines) == token_usage.TEXT_LINES + 1
+    assert lines[-2] == f"      line {token_usage.TEXT_LINES - 2}"
+    assert lines[-1] == f"      … ({61 - token_usage.TEXT_LINES} more lines)"
+    assert token_usage.text_lines(" \n ") == []
+
+
+def test_the_summary_keeps_a_long_result_line_whole():
+    long = "RESULT: " + "x" * 300
+    assert token_usage.extract_result_line(f"done\n{long}\nbye") == long
+    assert token_usage.extract_result_line("y" * 400) == "y" * token_usage.LAST_WIDTH
+
+
+def test_a_run_with_several_turns_logs_only_its_last_result(tmp_path, capsys):
+    log = tmp_path / "l.jsonl"
+    first = {**RESULT_EVENT, "result": "The backtest is at company 3. I'll wait.",
+             "usage": {"input_tokens": 100, "output_tokens": 1}}  # fmt: skip
+    second = {**RESULT_EVENT, "result": "RESULT: draw-1 s1 rejected #9 merged",
+              "usage": {"input_tokens": 180, "output_tokens": 2}}  # fmt: skip
+    lines = [json.dumps(first), json.dumps(STEP_EVENT), json.dumps(second)]
+    assert token_usage.stream(lines, 1, log, None, quiet=False) == 0
+    shown = capsys.readouterr().out.splitlines()
+    assert shown == [
+        "[run 1] turn ended, the run goes on: The backtest is at company 3. I'll wait.",
+        "[run 1] Bash: make test",
+        shown[2],
+    ]
+    assert shown[2].startswith("run 1: ok | in=180 | out=2")
+    assert shown[2].endswith("RESULT: draw-1 s1 rejected #9 merged")
+    (kept,) = log.read_text(encoding="utf-8").splitlines()  # one line for the run
+    assert json.loads(kept)["usage"]["input_tokens"] == 180
+    # The run's status is its last result's: an error at the end fails the run.
+    failed = {**second, "is_error": True}
+    assert token_usage.stream([json.dumps(first), json.dumps(failed)], 2, log, None, True) == 1
+    assert capsys.readouterr().out.startswith("run 2: error")
