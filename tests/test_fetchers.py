@@ -15,6 +15,7 @@ import pytest
 
 from open_familyoffice import (
     aqr,
+    coinbase,
     fetchers,
     french_library,
     kalshi,
@@ -348,7 +349,8 @@ def test_each_dataset_of_the_registry_has_a_fetcher():
             "french-library": french, "alpha-vantage": alpha_vantage,
             "aqr-data-library": aqr.fetch, "index-history": membership.fetch,
             "kalshi": kalshi.fetch, "wikipedia-pageviews": wikipedia.fetch,
-            "polymarket": polymarket.fetch, "spinco-prices": None} == FETCHERS | {
+            "polymarket": polymarket.fetch, "spinco-prices": None,
+            "coinbase-exchange": coinbase.fetch} == FETCHERS | {
                 "sec-insiders": None, "sec-13f": None, "spinco-prices": None}  # fmt: skip
     assert "sec-insiders" in FETCHERS  # a partial of insiders.fetch (tests/test_insiders.py)
     assert "sec-13f" in FETCHERS  # a partial of holdings.fetch (tests/test_holdings.py)
