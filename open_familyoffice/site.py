@@ -25,11 +25,10 @@ from open_familyoffice.climb import Climb, Climbs
 from open_familyoffice.costs import VENUES
 from open_familyoffice.graph import FDR, Edge
 from open_familyoffice.graphs import MACRO, NAME, Graph, graph
-from open_familyoffice.schedule import HOURLY
 from open_familyoffice.store import Store
 from open_familyoffice.tearsheet import backtest, paper
 from open_familyoffice.tearsheet import recorded as from_repo
-from open_familyoffice.units import KINDS, REGISTRY, Source, load
+from open_familyoffice.units import KINDS, REGISTRY, load
 
 STORE_ENV = "OPENFAMILYOFFICE_STORE"  # the store folder whose records the tearsheets show
 # The file of a store copied from the Volume, with the time of the copy (#300).
@@ -96,7 +95,7 @@ def units_section(
                        climb=_climb(kind, unit.id, store),
                        writeup=_writeup(root, kind, unit.id),
                        links=links.get(unit.id),  # only a ticker's page reads it
-                       news=_news(kind, unit, store),  # an equity's emotions (#965)
+                       news=emotions.news(kind, unit, store),  # an equity's emotions (#965)
                        **context)  # fmt: skip
 
     return section
@@ -168,26 +167,6 @@ def _writeup(root: Path, kind: str, unit_id: str) -> str | None:
     md = MarkdownIt("gfm-like")
     enable_maths(md)
     return str(md.render(path.read_text(encoding="utf-8")))
-
-
-def _news(kind: str, unit: Any, store: Path | None) -> dict[str, Any] | None:
-    """An equity's emotions in the news, by day, for its page (#965).
-
-    Args:
-        kind: The unit's kind.
-        unit: The unit.
-        store: The store folder, or None.
-
-    Returns:
-        The chart and the last seven days, both empty with no store or no ``gdelt`` bars.
-        None for anything but an equity.
-    """
-    if kind != "tickers" or unit.market != "equities":
-        return None
-    found = (emotions.daily(Store(store).bars(Source("gdelt", unit.id), HOURLY))
-             if store is not None else [])  # fmt: skip
-    return {"chart": emotions.chart(found, unit.name), "days": found[-7:],
-            "emotions": list(emotions.EMOTIONS)}  # fmt: skip
 
 
 def _climb(kind: str, unit: str, store: Path | None) -> Climb | None:

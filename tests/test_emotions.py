@@ -86,8 +86,8 @@ def test_an_equity_s_page_shows_its_emotions_or_says_there_are_none(root, tmp_pa
 
 def test_news_is_for_equities_only():
     other = units.Ticker("X", "X", "bonds", "V", True, "USD", ())
-    assert site._news("tickers", other, None) is None
-    assert site._news("strategies", other, None) is None
+    assert emotions.news("tickers", other, None) is None
+    assert emotions.news("strategies", other, None) is None
 
 
 FIXTURE = Path(__file__).parent / "fixtures" / "emotions" / "chart.svg"
@@ -116,7 +116,7 @@ def test_the_page_shows_the_last_seven_days(root, tmp_path):  # noqa: F811
     store = Store(tmp_path / "store")
     store.record(Source("gdelt", "AAA"), [_bar(d, 0, wna_joy=1.0) for d in range(1, 10)],
                  datetime(2026, 12, 11, tzinfo=UTC), HOURLY)  # fmt: skip
-    found = site._news("tickers", units.load(root).tickers["AAA"], tmp_path / "store")
+    found = emotions.news("tickers", units.load(root).tickers["AAA"], tmp_path / "store")
     assert [d.time[:10] for d in found["days"]] == [f"2026-12-0{d}" for d in range(3, 10)]
     name = units.load(root).tickers["AAA"].name
     assert f"Emotions in the news about {name}," in str(found["chart"])  # titled by its name

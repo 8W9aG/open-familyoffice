@@ -13,11 +13,15 @@ from __future__ import annotations
 
 from collections.abc import Iterable, Sequence
 from datetime import UTC, datetime, timedelta
+from pathlib import Path
+from typing import Any
 
 from labinacan.figures.svg import Figure, Panel
 from markupsafe import Markup
 
-from open_familyoffice.store import KNOWN, Bar
+from open_familyoffice.schedule import HOURLY
+from open_familyoffice.store import KNOWN, Bar, Store
+from open_familyoffice.units import Source
 
 # Each emotion and the gdelt dimensions that count for it (docs/emotions.md). Trust has none.
 EMOTIONS = {
@@ -94,3 +98,22 @@ def chart(days: Sequence[Bar], name: str) -> Markup | None:
     keys = [(f"f{c}", e) for e, c in zip(EMOTIONS, CLASSES, strict=True)]  # pragma: no mutate
     fig.legend(fig.body_top + 12, keys)
     return Markup(fig.render())  # noqa: S704 (Figure escapes every text it draws)
+
+
+def news(kind: str, unit: Any, store: Path | None) -> dict[str, Any] | None:
+    """An equity's emotions in the news, by day, for its site page.
+
+    Args:
+        kind: The unit's kind.
+        unit: The unit.
+        store: The store folder, or None.
+
+    Returns:
+        The chart, the last seven days and the emotions' names, with no days when there is
+        no store or no ``gdelt`` bars. None for anything but an equity.
+    """
+    if kind != "tickers" or unit.market != "equities":
+        return None
+    found = (daily(Store(store).bars(Source("gdelt", unit.id), HOURLY))
+             if store is not None else [])  # fmt: skip
+    return {"chart": chart(found, unit.name), "days": found[-7:], "emotions": list(EMOTIONS)}
