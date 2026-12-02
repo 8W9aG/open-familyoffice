@@ -1,0 +1,32 @@
+{
+  "id": "draw-1202152524",
+  "drawn_at": "2026-12-02T15:25:24.120177+00:00",
+  "seed": 120177,
+  "kind": "portfolios",
+  "mode": "explore",
+  "market": "fx",
+  "horizon": "daily",
+  "unit": null,
+  "notes": [
+    "mode: no portfolios in fx at daily to revise, so explore"
+  ],
+  "redraws": [
+    "market futures options: no registered dataset prices it",
+    "market prediction markets: no registered dataset prices it",
+    "market options: no registered dataset prices it"
+  ],
+  "suggestions": {
+    "strategies": [
+      "crypto-intraday-momentum-ny-timed",
+      "eurusd-carry",
+      "football-odds-dispersion",
+      "fx-g10-value-band",
+      "precious-metals-overnight",
+      "treasury-value-5y"
+    ],
+    "weighting": [
+      "shrunk_min_variance"
+    ]
+  },
+  "branch": "experiment/draw-1202152524"
+}

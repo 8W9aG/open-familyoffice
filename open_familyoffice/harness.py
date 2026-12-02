@@ -63,6 +63,7 @@ from open_familyoffice.matching import Trade, reinvested
 from open_familyoffice.oracle import Oracle
 from open_familyoffice.pointintime import Feature
 from open_familyoffice.quotes import Spread, quoted
+from open_familyoffice.ready import first_ready, visible_records
 from open_familyoffice.runs import Run as Run
 from open_familyoffice.schedule import bar_horizon, due
 from open_familyoffice.searched import searched
@@ -73,13 +74,11 @@ from open_familyoffice.strategies import (
     Targets,
     _ticker_delays,
     checked,
-    filed,
-    harness_series,
 )
 from open_familyoffice.stress import report
 from open_familyoffice.units import Registry, Source, Strategy
 from open_familyoffice.verdict import Case, judge, mean_gross
-from open_familyoffice.vintages import estimated, releases
+from open_familyoffice.vintages import releases
 
 Records = Mapping[Source, Sequence[dict[str, Any]]]  # each series' stored lines
 # The steps of an evaluation, each said as it starts (#1120).
@@ -333,17 +332,7 @@ def strategy_policy(registry: Registry, strategy: Strategy, records: Records,
     """
     # The cash's rates are in the records for the harness, not for the strategy, unless it
     # names them (#461, #1081). A rule that reads ``carry`` names its pairs' rates (#1415).
-    named = {
-        *strategy.datasets,
-        *(s for t in strategy.tickers for s in registry.tickers[t].sources),
-        *filed(registry, strategy),
-    }
-    hidden = set(harness_series(registry, strategy)) - named
-    wanted = {src: lines for src, lines in records.items() if src not in hidden}
-    # The feed reads the estimated first releases (#1133), as the history on the bars does. So
-    # the first vintage doesn't hold back the value at now. `first` reads the stored lines,
-    # because it applies the estimate itself, and the estimate must be applied once only.
-    shown = {src: estimated(lines, src.dataset) for src, lines in wanted.items()}
+    wanted, shown = visible_records(registry, strategy, records)
     # The same bars as basis, kept up to date as the run moves on, not rebuilt (#839).
     read, ev = (incremental(), incremental_scheduled()) if feed is basis else (feed, events)
     first = releases(delays := backfill(bar_horizon(strategy.horizon)))  # once, #1074, #1229
@@ -433,6 +422,9 @@ def evaluate(  # long-function: one run, then its benchmarks, its oracle and its
     firsts = {t: registry.tickers[t].sources[0] for t in tickers}
     m = market({t: records[s] for t, s in firsts.items()}, at, _ticker_delays(registry, [strategy]),
                {t: registry.tickers[t].spread for t in tickers})  # fmt: skip
+    # Trim pre-signal, pre-listing and warm-up bars where the rule cannot hold a position (#1353).
+    if start := first_ready(m.times, m.closes, registry, strategy, records, settings.feed):
+        m = replace(m, times=m.times[start:])
     money = {t: registry.tickers[t].currency for t in tickers}
     pays = {t: s for t in tickers for s in registry.tickers[t].sources
             if s.dataset == paydates.DATASET}  # fmt: skip

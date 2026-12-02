@@ -75,6 +75,8 @@ During the **17.9-year active S&P 100 era** (`2009-01-05` to `2026-12-01`, 4,505
 
 **The thesis partially held on raw return but failed its risk-adjusted and cost criteria.** Top-10 12-1 momentum generated +3.37%/yr gross return spread and modestly beat `1/N` net of costs and UK tax over 2009–2026 (+12.88% vs +12.64%/yr), but it triggered our refutation conditions: full-sample excess return was negative (−0.000211/period), active-era net Sharpe trailed `1/N` (+0.63 vs +0.83) due to 23.8% concentrated volatility, and monthly turnover pushed costs to 80% of gross Sharpe.
 
+**Update after #1353:** Trimming pre-index years starts the backtest on 2009-01-02 (4,582 periods, 100% time in market). The verdict changes from `candidate` to **`rejected`** (net CAGR +5.1%/yr, net Sharpe +0.36 vs buy-and-hold +1.58 and 1/N +1.71, DSR 0.933 against 0.95).
+
 ## What it did without
 
 - **Quarterly rebalancing and broader/volatility-scaled holdings.** Gray and Vogel (2016) rebalance quarterly (cutting turnover roughly 3×) and hold ~40–50 stocks; a future revision using quarterly rebalancing and a wider top-20 basket with `inverse_volatility` weights would directly target both the 80% cost share and the 23.8% volatility penalty.

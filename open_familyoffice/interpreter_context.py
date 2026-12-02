@@ -269,10 +269,9 @@ class Context:
         if got is not None:
             return got
         xs = self.values("series", args)
-        seen = self._released(args, late)
-        stamps = np.array(self.priced_stamps())
         out: list[float] = []
-        if xs and len(stamps):
+        if xs and (stamps := np.array(self.priced_stamps())).size:
+            seen = self._released(args, late)
             stamps[-1] = max(stamps[-1], self.cutoff(0))
             idx = np.searchsorted(seen, stamps, side="right")
             # idx never falls, so the bars with no visible value yet are a prefix.
