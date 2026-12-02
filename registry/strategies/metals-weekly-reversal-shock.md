@@ -41,3 +41,39 @@ Those who lose to the rule are leveraged speculators forced to liquidate into th
 Expected: far lower turnover and cumulative costs than `metals-weekly-reversal`, mean gross exposure around 10% to 20%, a larger gross next-week bounce per trade than `metals-weekly-reversal`'s +30.82 bps/wk, and positive net excess return above `cash`.
 
 Refuted if the gross next-week return on −1.5σ shock weeks is at or below zero (or no stronger than `metals-weekly-reversal`), if mean excess return over `cash` after costs and UK tax is at or below zero, if DSR fails 0.95, or if costs still take more than Carver's one-third limit of gross Sharpe.
+
+## The result
+
+The test: `scripts/backtest.py metals-weekly-reversal-shock`, on Yahoo Finance continuous front-month bars for `GC`, `SI` and `HG` from 2000-08-31 to 2026-12-01 (6,594 periods, 26.2 years), rebalancing weekly. Idle cash earns FRED's three-month bill rate (`DTB3`), and UK tax applies.
+
+**Verdict label: rejected.** The deflated Sharpe ratio is 0.492 against the level 0.95, over 1 trial. StepM does not reject zero alpha at a 10% family-wise error rate. Mean excess return over `cash` after costs and UK tax is −0.000062 a period.
+
+| Metric | `metals-weekly-reversal-shock`, net | Cash (`DTB3`) | `metals-weekly-reversal` (unconditional) |
+| --- | --- | --- | --- |
+| Total | −17.0% | +47.1% | −93.7% |
+| A year | −0.7% | +1.5% | −10.0% |
+| Volatility | 11.5% | 0.2% | 23.2% |
+| Sharpe ratio | −0.00 | +9.79 | −0.34 |
+| Max drawdown | −47.8% | 0.0% | −96.6% |
+
+Mean gross exposure was 14.4% (inside the 10% to 20% range expected), and turnover dropped nearly fourfold from 20.1% to 5.6% a rebalance. Cumulative costs fell in half from 180.4% to 89.9% of capital, yet still took 101% of the gross Sharpe ratio (`trading speed` fail, above Carver's one-third limit).
+
+**The signal before costs.** Across the 202 weekly −1.5σ shock picks (evenly balanced across all three metals thanks to z-score scaling), the gross next-week bounce was weaker than `metals-weekly-reversal`'s unconditional +30.82 bps/wk and weaker than 1/N metals' +22.53 bps/wk:
+
+| Shock picks (weekly gross, close-to-close) | Weeks | Mean (bps/wk) | SD (bps/wk) | t-stat | Hit rate |
+| --- | --- | --- | --- | --- | --- |
+| All −1.5σ shock picks | 202 | +13.67 | 399.76 | +0.49 | 53.96% (t = +1.13) |
+| `GC` (gold) | 61 | +17.48 | 213.77 | +0.64 | 52.46% |
+| `SI` (silver) | 62 | −3.53 | 516.47 | −0.05 | 56.45% |
+| `HG` (copper) | 79 | +24.22 | 409.52 | +0.53 | 53.16% |
+
+**The thesis did not hold.** The −1.5σ volatility-standardized filter cut turnover nearly fourfold and kept losses far smaller than `metals-weekly-reversal` (−17.0% vs −93.7%), but failed every profitability gate: the gross bounce on extreme shocks was weak (+13.67 bps/wk, t = +0.49, with `SI` averaging −3.53 bps/wk), costs still ate 101% of gross Sharpe, and net return trailed Treasury bills (−0.7%/yr vs +1.5%/yr). Together with #1106, this shows that price-return-only weekly reversal across COMEX metals is too weak to survive futures trading and roll costs.
+
+## What it did without
+
+- **CFTC Commitment of Traders (COT) data.** Testing Kang, Rouwenhorst and Tang's (2020) liquidity-provision premium directly requires weekly CFTC trader-position changes rather than price-return proxies (#1107).
+- **Broader commodity cross-section and quoted futures spreads.** Three metals leave few independent shock weeks (202 across 26 years), and Yahoo's continuous futures add roll jumps and 33 to 53 bps range-estimated spreads. Even with live 2 to 3 bps CME spreads, a +13.67 bps/wk (t = +0.49) bounce over ~8 trades a year adds under +0.9%/yr gross with 11.5% volatility.
+
+## Literature issues opened
+
+- None: Kang, Rouwenhorst & Tang (2020) is already covered by open issue #1107, and Lehmann (1990) is reviewed in `docs/literature/weekly-reversal-lehmann.md`.
