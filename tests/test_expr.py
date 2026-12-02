@@ -324,3 +324,26 @@ def test_strategy_json_schema_agrees_with_grammar_and_validates_all_strategies()
     bad["rule"]["score"] = {"unknown_op": {}}
     with pytest.raises(jsonschema.ValidationError):
         validator.validate(bad)
+
+
+def test_strategy_json_schema_accepts_and_checks_wanted_entries():
+    validator = jsonschema.Draft202012Validator(expr.schema())
+    base = yaml.safe_load((units.REGISTRY / "strategies" / "etf-momentum.yaml").read_text())
+    minimal = {
+        "dataset": "polygon-us-etf-intraday",
+        "provider": "Polygon.io",
+        "access": "paid",
+        "adds": "15+ years of intraday ETF bars",
+        "expected": "Higher statistical power across regimes",
+    }
+    validator.validate({**base, "wanted": [minimal]})
+    validator.validate({**base, "wanted": [{**minimal, "cost": "$29/month", "impact": "high"}]})
+
+    for bad_entry in (
+        {**minimal, "access": "secret"},
+        {**minimal, "impact": "critical"},
+        {**minimal, "extra": "nope"},
+        {k: v for k, v in minimal.items() if k != "expected"},
+    ):
+        with pytest.raises(jsonschema.ValidationError):
+            validator.validate({**base, "wanted": [bad_entry]})
