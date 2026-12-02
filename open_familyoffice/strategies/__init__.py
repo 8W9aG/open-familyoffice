@@ -47,6 +47,9 @@ INDEX = "index-history"  # a ticker's source here is its index symbol, read by i
 INSIDERS = "sec-insiders"  # a ticker's source here has its CIK, daily Form 4 sums (#908)
 
 
+EarningsCache = dict[str, tuple[list[Bar], int, list[Bar], int, dict[str, list[Bar]]]]
+
+
 class StrategyError(ValueError):
     """A strategy returned targets that break the rules: an unknown ticker, or too much."""
 
@@ -61,6 +64,7 @@ class Data:
     releases: Callable[[Source], Mapping[float, float]] | None = field(
         default=None, repr=False, compare=False
     )
+    _earnings: EarningsCache = field(default_factory=dict, repr=False, compare=False)
     _spinoffs: dict[int, list[tuple[str, float]]] = field(
         default_factory=dict, init=False, repr=False, compare=False
     )
@@ -143,10 +147,28 @@ class Data:
         xbrl_cik = _own(self.registry, ticker, XBRL)
         if edgar_cik is None or xbrl_cik is None:
             return []
-        releases = self.series.get(Source(EDGAR, edgar_cik), [])
-        eps = self.series.get(Source(XBRL, f"{xbrl_cik}.{pead.EPS_FIELD}"), [])
-        bars = pead.release_bars(releases, eps)
-        return [Bar(b.time, {"value": b.values[field]}) for b in bars if field in b.values]
+        releases = self.series.get(Source(EDGAR, edgar_cik))
+        eps = self.series.get(Source(XBRL, f"{xbrl_cik}.{pead.EPS_FIELD}"))
+        if not releases or not eps:
+            return []
+        # Basis.at reuses one list across days and rebuilds it on revisions, so check identity+len.
+        cached = self._earnings.get(ticker)
+        if (
+            cached is None
+            or cached[0] is not releases
+            or cached[1] != len(releases)
+            or cached[2] is not eps
+            or cached[3] != len(eps)
+        ):
+            bars = pead.release_bars(releases, eps)
+            by_field = {
+                name: [Bar(b.time, {"value": b.values[name]}) for b in bars if name in b.values]
+                for name in pead.FIELDS
+            }
+            self._earnings[ticker] = (releases, len(releases), eps, len(eps), by_field)
+        else:
+            by_field = cached[4]
+        return by_field[field]
 
     def member(self, ticker: str, index: str) -> list[Bar]:
         """The bars of a ticker's membership of an index (#865).
