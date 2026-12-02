@@ -142,7 +142,7 @@ A node is a mapping with one operator:
 
 | Operator | Its fields | Its value |
 | --- | --- | --- |
-| `price` | none | the ticker's close |
+| `price` | `days` (optional): `all` or `weekdays`, which leaves out the weekend's bars. `dividends` (optional): `excluded`, the default, or `reinvested` (#1251) | the ticker's close. With `dividends: reinvested`, a total-return level: it starts at the first close, and moves by each bar's close plus the dividend on its ex-date, over the close before. The harness pays that return, so a rule on a fund that pays its return as coupons, such as a bond fund, ranks it on what it earns. It reads each dividend as known at the bar, never Yahoo's `Adj Close`, which later dividends adjust |
 | `ticker` | `id` | another of the strategy's `tickers`' close, on this ticker's bars: at each bar, its last close at or before that bar's time (#1188). So `ratio(price, ticker(SLV))` in a rule on GLD and SLV is the gold/silver ratio. Before the other ticker's first close, it has no value |
 | `series` | `dataset`, `symbol`, `field` (by default `value`) | a series that the strategy's `datasets` name. Beside the ticker's bars, its last value visible at each bar (see *Offsets and clocks*) |
 | `clock` | `zone`, an IANA time zone such as `America/New_York` | the time each of the ticker's bars starts, in hours of that zone: 14:30 is 14.5. With it, a rule acts on one bar of the day |
