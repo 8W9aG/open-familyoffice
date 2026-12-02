@@ -300,6 +300,7 @@ def pull_held(store_root: Path) -> None:  # pragma: no cover (it pulls from the 
         bars = bar_horizon(unit.horizon)
         plan |= {(source, bars): bars for source in reads(reg, unit)}
         plan |= {(rate, DAILY): DAILY for rate in harness_series(reg, unit)}  # #461, #1081
+    bt.seed_cache(Store(CACHE / SHARED), plan)  # from the Modal Volume, when it can be read (#1108)
     print(pull_through(Store(store_root), Store(CACHE / SHARED), FETCHERS, plan,
                        datetime.now(UTC)))  # fmt: skip
 

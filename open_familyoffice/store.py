@@ -155,6 +155,18 @@ class Store:
         name = f"{quote(source.symbol, safe='')}{_suffix(horizon)}.jsonl"
         return Path(OBSERVATIONS) / source.dataset / name
 
+    def file(self, source: Source, horizon: str = DAILY) -> Path:
+        """The observations file of a series, relative to the root, as the Volume lays it out.
+
+        Args:
+            source: The series.
+            horizon: Its bars' horizon.
+
+        Returns:
+            The file, such as ``observations/fred/DTB3.jsonl``.
+        """
+        return self._series(source, horizon)
+
     def bars(self, source: Source, horizon: str = DAILY) -> list[Bar]:
         """The latest value of each time of a series, in time order.
 
