@@ -41,6 +41,11 @@ def test_every_strategy_has_a_backtest_of_its_current_rule(strategy):
     assert kept["strategy"] == strategy
     assert kept["verdict"] in VERDICTS
     assert kept["periods"] > 0 and kept["checks"]
+    series = kept.get("series")
+    assert series and len(series) == kept["periods"], (
+        f"{strategy}'s backtest has no return series, so its page has no charts (#1059): "
+        f"run `{run}` again and commit {path.name}"
+    )
     for side in ("strategy, net", "buy and hold"):
         assert set(kept[side]) == {"total", "a year", "volatility", "sharpe", "max drawdown"}
 
@@ -60,6 +65,10 @@ def test_every_portfolio_has_a_current_recorded_backtest_and_writeup(portfolio):
     assert kept.record["portfolio"] == portfolio
     assert kept.record["verdict"] in VERDICTS
     assert kept.record["periods"] > 0 and kept.record["checks"]
+    series = kept.record.get("series")
+    assert series and len(series) == kept.record["periods"], (
+        f"{portfolio}'s backtest has no return series, so its page has no charts (#1059)"
+    )
     assert (units.REGISTRY / "portfolios" / f"{portfolio}.md").is_file()
 
 
