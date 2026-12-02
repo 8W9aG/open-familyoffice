@@ -1,6 +1,6 @@
 # G10 currency carry against the dollar, quarterly
 
-Draw `draw-1202140920`: an explore draw for a quarterly strategy in the fx market. This thesis was written before any test. Its test waits for a `carry` operator, which reads a pair's own rate difference (#1415).
+Draw `draw-1202140920`: an explore draw for a quarterly strategy in the fx market. This thesis was written before any test. Its test waited for a `carry` operator, which reads a pair's own rate difference (#1415, PR #1424).
 
 ## The claim
 
@@ -31,3 +31,23 @@ Uncovered interest parity says a high-rate currency should fall by its rate gap,
 Expected: a net Sharpe ratio above 0 and above the benchmark's, with large losses in 2008. After 2012, a smaller premium, since G10 short rates sat near zero and close together from 2009 to 2021.
 
 Refuted if the net Sharpe ratio is at or below the benchmark's, or the deflated Sharpe ratio is below the harness's level.
+
+## The result
+
+The harness says **candidate**, but much of that label rests on the years before the rule could trade. Run on 1996-11-01 to 2026-12-02, 7,820 daily periods, with each pair's carry, quoted spread and IBKR's FX commission.
+
+| Metric | Strategy, net | Buy and hold (USDJPY only) | 1/N |
+| --- | --- | --- | --- |
+| A year | +2.7% | +3.8% | +0.4% |
+| Volatility | 6.9% | 7.5% | — |
+| Sharpe ratio | +0.42 | +0.54 | +0.10 |
+| Max drawdown | -30.5% | -23.5% | -33.4% |
+
+- The deflated Sharpe ratio is 0.99, and StepM rejects zero alpha. Its mean excess over the benchmark is below 0, so the excess check fails, and the label is candidate, not paper trade.
+- **Its first trade is on 2003-10-09.** Until then, Yahoo has bars for USDJPY alone, so the rule can't fill two long and two short slots, and the book is in bills, at about 5% a year with no risk. Those 7 years count in the deflated Sharpe ratio and StepM (#1353). From its first trade on, over 6,023 periods, its net Sharpe ratio is 0.33, its return 2.2% a year and its worst drawdown -30.5%.
+- **The benchmark is USDJPY alone** (#1184, #1422), not the seven pairs: the default buy-and-hold holds only the tickers listed on the first day. Long USDJPY is itself a carry trade, long the higher-rate dollar against the yen. From 2013 its Sharpe ratio is 1.04.
+- **After the paper's sample**, which ends in 2012, the net Sharpe ratio is 0.30, against 0.51 before. The out-of-sample check fails only because the USDJPY benchmark did better.
+- It lost 18% in 2008, when carry trades unwound, as the mechanism says. It also lost 9%, 7% and 9% in 2013 to 2015, years with no such crash; which pairs it held then was not measured. Its best years are 2009 (+17%) and 2024 (+17%).
+- Costs are 5.3% of capital over the run, 6% of its Sharpe ratio before costs: a quarterly rebalance of four pairs costs little.
+
+Partly confirmed. Carry earned a positive net premium from 2003 on, with a Sharpe ratio of about 0.3 and crash losses in 2008. But the claim that it beats the seven pairs held equally was not tested, since the harness's benchmark holds one pair. Its label as candidate depends on 7 years in bills, and should be read again when #1353 is fixed.
