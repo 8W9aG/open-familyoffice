@@ -78,6 +78,7 @@ def fit_curve(pairs: Sequence[PairObs]) -> Curve | None:
         return None
     alpha = (spp * se - sp * spe) / det
     beta = (sw * spe - sp * se) / det
+    # Cluster score vectors by match because Home and Away outcomes share one fixture.
     m00 = m01 = m11 = 0.0
     for ph, yh, pa, ya in pairs:
         gh = ph * (1.0 - ph) * ((yh - ph) - (alpha + beta * ph))
@@ -166,6 +167,7 @@ def step(
     """
     prev = state if isinstance(state, _State) else _State(None, (), 0, None)
     book = str(params.get("bookmaker", DEFAULT_BOOK))
+    # Cache extracted pairs incrementally so quarterly refits avoid rescanning history.
     new_pairs = _extract_pairs(history[prev.seen :], book)
     pairs, seen = prev.pairs + new_pairs, len(history)
     min_matches = int(params.get("min_matches", DEFAULT_MIN_MATCHES))
