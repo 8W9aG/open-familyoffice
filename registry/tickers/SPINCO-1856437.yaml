@@ -1,0 +1,8 @@
+name: "Victoria's Secret & Co. (VSCO, spin-off 2021-08-02)"
+market: equities
+venue: "NYSE"
+regulated: true
+currency: USD
+sources:
+  - dataset: spinco-prices-av
+    symbol: "1856437"

@@ -72,7 +72,7 @@ Four were renames that keep their CIK, so `membership.ALIASES` maps them: Kraft 
 
 The universe stays survivor-biased until those are in: the stocks that failed or were taken over are the ones missing.
 
-**Spun-off companies (`spinco-prices`, #829, #889).** Each kept spinco in `sec-edgar/spin-offs` has a ticker `SPINCO-<CIK>` sourced from `spinco-prices/<CIK>`, so a reused symbol can't mix two companies. The initial pull kept 70 survivors of 779 spincos (560 stated no distribution date, 109 tagged no XBRL ticker, 33 delisted with no Yahoo prices, and 7 mismatched). Delisted and acquired spincos wait for a paid price source (#970).
+**Spun-off companies (`spinco-prices`, #829, #889).** Each kept spinco in `sec-edgar/spin-offs` has a ticker `SPINCO-<CIK>` sourced from `spinco-prices/<CIK>`, so a reused symbol can't mix two companies. The initial pull kept 70 survivors of 779 spincos from Yahoo. Alpha Vantage then filled 21 that Yahoo drops, delisted ones or ones whose symbol Yahoo gives to a later company, as `SPINCO-<CIK>` from `spinco-prices-av/<CIK>` (#970). The pull of 2026-12-02 counted 560 with no distribution date, 110 with no XBRL ticker, 5 with no prices from either source and 13 mismatched.
 
 ## Strategies
 

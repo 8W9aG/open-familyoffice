@@ -1,0 +1,8 @@
+name: "Loyalty Ventures Inc. (LYLT, spin-off 2021-11-05)"
+market: equities
+venue: "NASDAQ"
+regulated: true
+currency: USD
+sources:
+  - dataset: spinco-prices-av
+    symbol: "1870997"

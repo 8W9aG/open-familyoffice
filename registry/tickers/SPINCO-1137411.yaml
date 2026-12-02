@@ -1,0 +1,8 @@
+name: "Rockwell Collins, Inc. (COL, spin-off 2001-06-29)"
+market: equities
+venue: "NYSE"
+regulated: true
+currency: USD
+sources:
+  - dataset: spinco-prices-av
+    symbol: "1137411"

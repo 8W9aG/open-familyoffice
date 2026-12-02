@@ -6,8 +6,9 @@ in filings from about 2009, and required from 2019. EDGAR's submissions list onl
 tickers, so they aren't read.
 
 Yahoo gives the daily bars for that ticker. Yahoo drops delisted symbols, so a spinco that was
-later acquired or delisted has no prices, and the series keep only the survivors (#231). The
-maintainer chose this as a start on 2026-11-30. #970 holds a source for the delisted ones.
+later acquired or delisted has no prices there (#231). For each spinco that Yahoo drops,
+Alpha Vantage's bars go in :data:`DELISTED` instead, which the maintainer chose on #970. Each
+series' dataset so names its prices' source.
 
 A delisted symbol can pass to a new company. So the first Yahoo bar must fall within
 :data:`WINDOW` of the spin-off's distribution date, or the spinco is dropped as a mismatch.
@@ -31,6 +32,7 @@ from open_familyoffice.store import Bar, Store
 from open_familyoffice.units import Source
 
 DATASET = "spinco-prices"  # the dataset of the spincos' Yahoo bars, one series for each CIK
+DELISTED = "spinco-prices-av"  # the Alpha Vantage bars of the spincos that Yahoo drops (#970)
 PERIODIC = ("10-K", "10-Q")  # the filings whose cover page names the ticker
 TRIES = 3  # the first periodic filings to read for a ticker
 WINDOW = timedelta(days=45)  # how far the first bar may be from the distribution date
@@ -47,6 +49,7 @@ NO_TICKER = "no ticker"
 NO_PRICES = "no prices"
 MISMATCH = "mismatch"
 KEPT = "kept"
+KEPT_DELISTED = "kept from Alpha Vantage"
 
 
 def periodic(pages: Iterable[dict[str, Any]]) -> list[tuple[str, str, str]]:
@@ -273,7 +276,8 @@ def prices(ticker: str, distribution: float, history: History) -> tuple[list[Bar
     return bars, KEPT
 
 
-def pull(store: Store, get: Get, history: History, now: datetime) -> Counter[str]:
+def pull(store: Store, get: Get, history: History, now: datetime,
+         delisted: History | None = None) -> Counter[str]:  # fmt: skip
     """Record each spinco's Yahoo bars, keyed by its CIK, and count each outcome.
 
     Args:
@@ -281,9 +285,12 @@ def pull(store: Store, get: Get, history: History, now: datetime) -> Counter[str
         get: Reads one URL of the SEC's.
         history: Reads a Yahoo symbol's daily bars.
         now: The time of the pull.
+        delisted: Reads a symbol's daily bars where Yahoo has none or a later company's, into
+            :data:`DELISTED`. None reads Yahoo alone.
 
     Returns:
-        How many spincos each outcome has: :data:`KEPT`, or a reason to drop the spinco.
+        How many spincos each outcome has: :data:`KEPT`, :data:`KEPT_DELISTED`, or a reason
+        to drop the spinco.
     """
     events = store.bars(Source("sec-edgar", spinoffs.SYMBOL))
     outcomes: Counter[str] = Counter()
@@ -302,7 +309,12 @@ def pull(store: Store, get: Get, history: History, now: datetime) -> Counter[str
             outcomes[NO_TICKER] += 1
             continue
         bars, outcome = prices(ticker, distribution, history)
+        dataset = DATASET
+        if not bars and delisted is not None:
+            bars, _ = prices(ticker, distribution, delisted)  # a failure keeps Yahoo's reason
+            if bars:
+                outcome, dataset = KEPT_DELISTED, DELISTED
         outcomes[outcome] += 1
         if bars:
-            store.record(Source(DATASET, str(cik)), bars, now)
+            store.record(Source(dataset, str(cik)), bars, now)
     return outcomes

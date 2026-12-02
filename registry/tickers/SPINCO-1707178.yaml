@@ -1,0 +1,8 @@
+name: "CorePoint Lodging Inc. (CPLG, spin-off 2018-05-30)"
+market: equities
+venue: "NYSE"
+regulated: true
+currency: USD
+sources:
+  - dataset: spinco-prices-av
+    symbol: "1707178"
