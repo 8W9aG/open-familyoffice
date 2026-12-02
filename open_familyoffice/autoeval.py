@@ -26,11 +26,14 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any
 
+from open_familyoffice import betting, football
 from open_familyoffice.backtests import fingerprint
+from open_familyoffice.cash import RISK_FREE
 from open_familyoffice.costs import VENUES
 from open_familyoffice.evaluation import Evaluation
 from open_familyoffice.harness import Family, FamilyOf, Settings, evaluate
 from open_familyoffice.metrics import sharpe_ratio
+from open_familyoffice.schedule import DAILY
 from open_familyoffice.store import Store
 from open_familyoffice.strategies import harness_series, records, targets_for
 from open_familyoffice.trials import Ledger
@@ -106,21 +109,37 @@ def evaluate_one(registry: Registry, store: Store, unit: Strategy, now: datetime
     Raises:
         ValueError: The strategy has neither a rule nor code.
     """
-    code = targets_for(unit)
-    if code is None:
-        raise ValueError(f"{unit.id} has no rule, and no code in strategies/")
     ledger, family = Ledger(store.root), unit.family or unit.id  # a revision's root (#1217)
-    result = evaluate(registry, records(registry, store, [unit]), unit, code, now,
-                      Settings(VENUES[venue], regime, graphs=store.graph),
-                      family=trials_before(ledger, family))  # fmt: skip
-    result = dataclasses.replace(result, fingerprint=fingerprint(unit))
+    if betting.is_betting(registry, unit):
+        step = betting.step_for(unit)
+        if step is None:
+            raise ValueError(f"{unit.id} has no betting step() in strategies/")
+        divisions = [registry.tickers[t].sources[0].symbol for t in unit.tickers]
+        matches = betting.load_matches(store.root, divisions, now)
+        result = betting.evaluate(
+            unit,
+            matches,
+            step,
+            now,
+            bill_records=store.records(RISK_FREE, DAILY),
+            family=trials_before(ledger, family),
+        )
+    else:
+        code = targets_for(unit)
+        if code is None:
+            raise ValueError(f"{unit.id} has no rule, and no code in strategies/")
+        result = evaluate(registry, records(registry, store, [unit]), unit, code, now,
+                          Settings(VENUES[venue], regime, graphs=store.graph),
+                          family=trials_before(ledger, family))  # fmt: skip
+    fp = fingerprint(unit)
+    result = dataclasses.replace(result, fingerprint=fp)
     store.evaluate(result)
     ledger.add(
         unit.id,
         [(t, r) for t, r, _ in result.series],
         now,
         parameters=dict(unit.parameters),
-        choices={"fingerprint": result.fingerprint or ""},
+        choices={"fingerprint": fp},
         family=family,
     )
     return result
@@ -171,6 +190,16 @@ def missing(registry: Registry, store: Store, unit: Strategy) -> list[str]:
         Each such series as ``<dataset>/<symbol>``. The bill rate and a pair's short rates are
         optional (``strategies.harness_series``, #461, #1081).
     """
+    if betting.is_betting(registry, unit):
+        return [
+            f"{betting.DATASET}/{sym}"
+            for t in unit.tickers
+            if not (
+                store.root
+                / football.MATCHES
+                / f"{(sym := registry.tickers[t].sources[0].symbol)}.jsonl"
+            ).is_file()
+        ]
     found, optional = records(registry, store, [unit]), harness_series(registry, unit)
     return [f"{s.dataset}/{s.symbol}" for s, lines in found.items()
             if s not in optional and not lines]  # fmt: skip

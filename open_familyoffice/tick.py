@@ -89,10 +89,13 @@ def _active_needs(registry: Registry) -> dict[Series, list[str]]:
         if s.status not in ACTIVE:
             continue
         sources = [registry.tickers[t].sources for t in s.tickers]
-        # A ticker's sec-xbrl source is its CIK, and its index-history source its index
-        # symbol. Their series are pulled, not the bare symbols (#828, #865).
+        # Skip non-bar ticker sources: sec-xbrl CIKs, index-history symbols, and football-data
+        # match tables (#828, #865, #742).
         tickers = [
-            x for group in sources for x in group if x.dataset not in (code.XBRL, code.INDEX)
+            x
+            for group in sources
+            for x in group
+            if x.dataset not in (code.XBRL, code.INDEX, "football-data")
         ]
         for source in [*tickers, *s.datasets, *code.filed(registry, s)]:
             # Form 4 sums and page views have daily bars only, pulled once a day (#908, #1334).

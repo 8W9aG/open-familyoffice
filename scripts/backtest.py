@@ -341,6 +341,64 @@ def split_only(unit: Any, folder: Path = BACKTESTS) -> dict[str, Any]:
     return kept
 
 
+def _run_betting(
+    registry: Any, unit: Any, root: Path, now: datetime
+) -> tuple[Any, Any]:  # pragma: no cover (network and betting evaluator)
+    """Pull bill rates and match tables, then evaluate a sports-betting strategy (#742).
+
+    Args:
+        registry: The loaded registry.
+        unit: The sports-betting strategy unit.
+        root: Local store root containing ``<strategy>`` and ``shared``.
+        now: Evaluation timestamp, UTC.
+
+    Returns:
+        The strategy unit and its :class:`Evaluation`.
+
+    Raises:
+        SystemExit: No betting ``step`` function or no match rows are available.
+    """
+    from open_familyoffice import betting, football
+    from open_familyoffice.cash import RISK_FREE
+    from open_familyoffice.fetchers import FETCHERS
+    from open_familyoffice.pullcache import SHARED, pull_through
+    from open_familyoffice.schedule import DAILY
+    from open_familyoffice.store import Store
+
+    step = betting.step_for(unit)
+    if step is None:
+        raise SystemExit(f"{unit.id} has no betting step() in strategies/")
+    store = Store(root / unit.id)
+    plan = {(RISK_FREE, DAILY): DAILY}
+    seed_cache(Store(root / SHARED), plan)
+    pull_through(store, Store(root / SHARED), FETCHERS, plan, now)
+    divisions = [registry.tickers[t].sources[0].symbol for t in unit.tickers]
+    # Look for match tables in the strategy store, the root store, or the local staging folder.
+    staging = Path.home() / ".cache/open-familyoffice/volume-staging/football-data"
+    match_root = next(
+        (
+            cand
+            for cand in (store.root, root, staging)
+            if all((cand / football.MATCHES / f"{d}.jsonl").is_file() for d in divisions)
+        ),
+        store.root,
+    )
+    matches = betting.load_matches(match_root, divisions, now)
+    if not matches:
+        raise SystemExit(f"{unit.id}: no match rows in {match_root / football.MATCHES}")
+    print(f"running the betting evaluator on {unit.id}", file=sys.stderr, flush=True)
+    result = betting.evaluate(
+        unit,
+        matches,
+        step,
+        now,
+        bill_records=store.records(RISK_FREE, DAILY),
+        family=recorded_family(registry, unit),
+    )
+    store.evaluate(result)
+    return unit, result
+
+
 def run(
     strategy: str, root: Path, venue: str, regime: str
 ) -> tuple[Any, Any]:  # pragma: no cover (network and harness)
@@ -359,7 +417,7 @@ def run(
     Raises:
         SystemExit: The strategy has neither a rule nor code.
     """
-    from open_familyoffice import units
+    from open_familyoffice import betting, units
     from open_familyoffice.costs import VENUES
     from open_familyoffice.fetchers import FETCHERS
     from open_familyoffice.harness import Settings, evaluate
@@ -368,6 +426,8 @@ def run(
 
     registry = units.load()
     unit = registry.strategies[strategy]
+    if betting.is_betting(registry, unit):
+        return _run_betting(registry, unit, root, datetime.now(UTC))
     code = targets_for(unit)
     if code is None:
         raise SystemExit(f"{strategy} has no rule, and no code in strategies/")
