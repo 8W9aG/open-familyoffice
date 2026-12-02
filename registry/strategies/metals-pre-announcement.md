@@ -30,3 +30,34 @@ Savor and Wilson find that the market's return on announcement days is high beca
 Expected: a positive mean return in the held hours before costs, and costs about half of the earlier run's, with roughly half the exposure.
 
 Refuted if the mean excess over cash after costs is at or below zero, or the deflated Sharpe ratio is below the harness's level. The earlier run's slices don't separate the hours before a release from those after it, so this is untested ground. A loss before costs here would mean the metals' losses came in the hours before the releases too.
+
+## The result
+
+The test: `scripts/backtest.py metals-pre-announcement`, on Yahoo's hourly continuous futures from 2024-07-11 to 2026-12-02 (13,747 periods), with idle cash at the three-month bill rate and UK tax.
+
+**Verdict label: rejected.** The deflated Sharpe ratio is 0.543 against the level 0.95, over 1 trial in its family's ledger here. The mean excess over cash is negative.
+
+| Metric | This revision, net | `metals-macro-announcement`, net | Cash |
+| --- | --- | --- | --- |
+| Total | +0.6% | −7.3% | +10.4% |
+| A year | +0.2% | −3.1% | +4.2% |
+| Volatility | 6.0% | 7.8% | 0.2% |
+| Sharpe ratio | +0.07 | −0.37 | |
+| Max drawdown | −7.0% | −13.0% | 0.0% |
+| Mean gross exposure | 4.9% | 8.2% | |
+| Costs, a share of capital | 9.5% | 9.8% | |
+| Costs' share of the Sharpe ratio | 90% | 330% | |
+
+**The thesis did not hold, but its direction did.** Its refutation was a mean excess over cash at or below zero, or a DSR under the level, and both apply. But the return before costs turned positive: costs take 90% of a positive Sharpe ratio, where the earlier run lost money before costs. So dropping the 12 hours after each release removed most of the losing hours, as the claim said.
+
+**My expectation on costs was wrong.** The thesis expected costs to halve. They fell only from 9.8% to 9.5% of capital, because the rule makes the same entries and exits around each release. Only the hours held halved. The costs are the futures' range-estimated spreads (#1175 found the range estimator measures volatility, not spread) and Yahoo's roll jumps (#464). With 54 windows over 2.4 years, the sample has little power either way.
+
+## What it did without
+
+- **A long intraday record.** About 2.4 years of hourly bars, 54 releases.
+- **Quoted spreads for futures.** GC, SI and HG are still on the range estimate (#1175).
+- **Adjusted futures.** The returns include roll jumps (#464).
+
+## Literature issues opened
+
+None new. #1111 (Savor & Wilson 2013) and #1112 (Elder, Miao & Ramchander 2012) hold the reviews.
