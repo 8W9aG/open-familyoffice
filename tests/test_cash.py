@@ -5,6 +5,7 @@ from datetime import UTC, datetime, timedelta
 
 import pytest
 
+from open_familyoffice import harness_checks
 from open_familyoffice.cash import (
     RISK_FREE,
     TOLERANCE,
@@ -215,6 +216,9 @@ def test_a_strategy_in_cash_earns_the_bill_rate_and_its_excess_sharpe_is_reporte
                        _half([]), AT, Settings(FREE))  # fmt: skip
     flag = next(c for c in e.checks if c.name == "risk-free rate")
     assert flag.passed and "sharpe, excess" in e.metrics
+    assert {"mean return", "growth rate"} <= set(e.metrics)  # each evaluation's (#451)
+    returns = [r[1] for r in e.series]
+    assert e.metrics["growth rate"] == harness_checks.averages(returns)["growth rate"]
     assert e.metrics["sharpe"].value > e.metrics["sharpe, excess"].value
     assert not next(c for c in without.checks if c.name == "risk-free rate").passed
     assert all(RISK_FREE not in s for s in seen)  # the strategy didn't name the rate

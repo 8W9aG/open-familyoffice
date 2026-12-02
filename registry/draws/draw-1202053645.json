@@ -1,0 +1,19 @@
+{
+  "id": "draw-1202053645",
+  "drawn_at": "2026-12-02T05:36:45.928674+00:00",
+  "seed": 928674,
+  "kind": "strategies",
+  "mode": "revise",
+  "market": "equities",
+  "horizon": "daily",
+  "unit": "pre-fomc-drift",
+  "notes": [],
+  "redraws": [
+    "market options: no registered dataset prices it",
+    "market futures options: no registered dataset prices it",
+    "market prediction markets: no registered dataset prices it",
+    "market sports betting: no registered dataset prices it"
+  ],
+  "suggestions": {},
+  "branch": "experiment/draw-1202053645"
+}

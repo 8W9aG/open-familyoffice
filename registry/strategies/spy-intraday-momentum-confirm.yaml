@@ -1,0 +1,43 @@
+name: SPY intraday momentum with penultimate-hour confirmation
+description: "Joint confirmation revision of spy-intraday-momentum (Gao, Han, Li & Zhou 2018, docs/literature/market-intraday-momentum.md). At 15:30 New York time (close of the 14:30 hourly bar) it holds SPY over the final half-hour (15:30 to 16:00) only when both the first-bar return (previous close to 10:30) and the penultimate-hour return (14:30 to 15:30) share the same sign — long when both are positive, short when both are negative — and holds three-month Treasury bills otherwise. Cutting daily trades roughly in half targets the original rule's trading-speed failure (43% of gross Sharpe). The benchmark is three-month Treasury bills (cash). It is prelive: it trades nothing until promoted."
+horizon: hourly
+status: prelive
+benchmark: cash
+tickers: [SPY]
+parameters:
+  first_bar: 5
+  one: 1
+  entry_start: 14.5
+  entry_end: 15
+  zero: 0
+rule:
+  score:
+    return:
+      of: {lag: {of: {price: {}}, bars: first_bar}}
+      window: one
+  when:
+    and:
+      of:
+        - ge: {a: {clock: {zone: America/New_York}}, b: {value: {name: entry_start}}}
+        - lt: {a: {clock: {zone: America/New_York}}, b: {value: {name: entry_end}}}
+        - or:
+            of:
+              - and:
+                  of:
+                    - gt:
+                        a: {return: {of: {lag: {of: {price: {}}, bars: first_bar}}, window: one}}
+                        b: {value: {name: zero}}
+                    - gt:
+                        a: {return: {of: {price: {}}, window: one}}
+                        b: {value: {name: zero}}
+              - and:
+                  of:
+                    - lt:
+                        a: {return: {of: {lag: {of: {price: {}}, bars: first_bar}}, window: one}}
+                        b: {value: {name: zero}}
+                    - lt:
+                        a: {return: {of: {price: {}}, window: one}}
+                        b: {value: {name: zero}}
+  sizing:
+    weights: equal
+    side: sign

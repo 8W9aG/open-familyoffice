@@ -1,4 +1,8 @@
-"""Portfolios of strategies through the harness (#299)."""
+"""Portfolios of strategies through the harness (#299).
+
+A portfolio's record also tests `open_familyoffice.harness_checks.with_checks` and its
+checks, in order. The default gross cap is 1, so no record has a check of a higher cap.
+"""
 
 import statistics
 from dataclasses import replace
