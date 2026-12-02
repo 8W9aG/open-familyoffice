@@ -56,6 +56,62 @@ def test_evaluate_task_runs_the_evaluate_command_on_the_volume_then_commits(monk
         modal_app.tick.local("bogus")
 
 
+def test_pull_filings_task_calls_real_sec_text_callback_with_and_without_dictionary(monkeypatch):
+    """End-to-end check that ``--task pull-filings`` matches ``cli.sec_text`` (#1147)."""
+    from types import SimpleNamespace
+
+    from open_familyoffice import cli, filings, spinoffs, tone
+
+    modal_app = _app()
+    pulled: list[tuple[Path, int, object]] = []
+    loaded: list[tuple[Path, str, str | None]] = []
+    commits: list[str] = []
+    fake_dict = SimpleNamespace(version="lm-2024")
+
+    monkeypatch.setattr(spinoffs, "paced", lambda fn: fn)
+    monkeypatch.setattr(
+        filings,
+        "pull",
+        lambda store, cik, get, now, dictionary=None: (
+            pulled.append((store.root, cik, dictionary)) or (1, 0)
+        ),
+    )
+    monkeypatch.setattr(
+        tone,
+        "load_dictionary",
+        lambda root, *, url, version=None: loaded.append((root, url, version)) or fake_dict,
+    )
+    monkeypatch.setattr(modal_app.volume, "commit", lambda: commits.append("commit"))
+
+    # Default call without dictionary options passes (None, None) and commits.
+    modal_app.tick.local("pull-filings", "320193, 789019")
+    assert pulled == [(Path("/data"), 320193, None), (Path("/data"), 789019, None)]
+    assert loaded == []
+    assert commits == ["commit"]
+
+    # Passing dictionary_url and dictionary_version loads the dictionary and forwards it.
+    pulled.clear()
+    modal_app.tick.local(
+        "pull-filings",
+        "320193",
+        dictionary_url="https://example.test/lm.csv",
+        dictionary_version="2024",
+    )
+    assert loaded == [(Path("/data"), "https://example.test/lm.csv", "2024")]
+    assert pulled == [(Path("/data"), 320193, fake_dict)]
+    assert commits == ["commit", "commit"]
+
+    # Direct two-argument sec_text.callback calls also work with its defaults.
+    pulled.clear()
+    cli.sec_text.callback((320193,), Path("/data"))
+    assert pulled == [(Path("/data"), 320193, None)]
+
+    # Empty arg fails cleanly before calling sec_text or committing.
+    with pytest.raises(ValueError, match="at least one CIK"):
+        modal_app.tick.local("pull-filings", " , ")
+    assert len(commits) == 2
+
+
 def test_the_app_mounts_the_stores_volume():
     """The app writes the Volume's name out, so it must be store.VOLUME (#300)."""
     from open_familyoffice.store import VOLUME
