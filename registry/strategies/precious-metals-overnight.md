@@ -75,3 +75,16 @@ For `GLD`, over 92% of the entire 2024–2026 rally accrued overnight (+65.26% a
 ## Literature issues opened
 
 - #1165: Blose, Gondhalekar and Kort (2018), *Overnight versus day returns in gold and gold related assets* (*Journal of Economics and Finance*). Lou, Polk and Skouras (2019) is already reviewed in `docs/literature/overnight-intraday-tug-of-war.md`.
+
+## Rerun on closed hourly bars (2026-12-02, #1229)
+
+The harness had shown each hourly Yahoo bar a day after its start, so this rule read yesterday's bars and skipped the days after weekends and holidays. Now a bar is visible at its close. The harness decides at a bar's start and fills at that bar's close (#1001), so a gate on `clock` = c now holds the bar that starts two hours after c, not one hour after (#1235).
+
+With the gate at 15:30 the rule now fills at the next day's 10:30 close and holds to 11:30. It no longer holds overnight. Before, it filled at 16:00 and held to 10:30. So the old result was close to the overnight claim, and the new one is not a test of it.
+
+| Feed | Result |
+| --- | --- |
+| A day late (before) | `rejected`, net Sharpe ratio +0.79, net total +67.1%, before costs +93.9% (net total plus costs), DSR 0.91 |
+| At the close (now) | `rejected`, net Sharpe ratio -0.34, net total -13.0%, before costs +8.6% (net total plus costs), DSR 0.26 |
+
+Both runs used the same store and the same day's data, 2024-01-04 to 2026-12-01. Before costs is the net total plus the costs, as shares of capital.

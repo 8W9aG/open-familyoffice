@@ -59,3 +59,16 @@ Mean gross exposure was 11.0%, one bar a day. Costs came to 71.4% of capital.
 ## Literature issues opened
 
 None. Its source is reviewed already (`docs/literature/market-intraday-momentum.md`). Issue #1175, not literature, now covers ETFs as well as FX pairs.
+
+## Rerun on closed hourly bars (2026-12-02, #1229)
+
+The harness had shown each hourly Yahoo bar a day after its start, so this rule read yesterday's bars and skipped the days after weekends and holidays. Now a bar is visible at its close. The harness decides at a bar's start and fills at that bar's close (#1001), so a gate on `clock` = c now holds the bar that starts two hours after c, not one hour after (#1235).
+
+The first-bar signal is now the same day's. With the gate at 14:30 the rule fills at 16:00 and holds to the next day's 10:30 close, not the last half-hour.
+
+| Feed | Result |
+| --- | --- |
+| A day late (before) | `rejected`, net Sharpe ratio -3.58, net total -23.9%, before costs +22.6% (net total plus costs), DSR 0.00 |
+| At the close (now) | `rejected`, net Sharpe ratio -1.95, net total -70.2%, before costs -25.4% (net total plus costs), DSR 0.00 |
+
+Both runs used the same store and the same day's data, 2024-01-04 to 2026-12-01. Before costs is the net total plus the costs, as shares of capital.

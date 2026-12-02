@@ -24,10 +24,16 @@ from typing import Any
 
 from open_familyoffice import cash, fxcarry, pool_score
 from open_familyoffice.dividend_tax import net_dividends
-from open_familyoffice.fetchers import BACKFILL
-from open_familyoffice.harness import Records, Run, Settings, market, simulate, strategy_policy
+from open_familyoffice.harness import (
+    Records,
+    Run,
+    Settings,
+    market,
+    simulate,
+    strategy_policy,
+)
 from open_familyoffice.store import Store
-from open_familyoffice.strategies import Targets
+from open_familyoffice.strategies import Targets, _ticker_delays
 from open_familyoffice.units import Registry
 
 CLIMBS = "climbs"  # the store's folder of each pool's climbs
@@ -162,8 +168,7 @@ def alone_runs(registry: Registry, records: Records, strategies: Sequence[str],
     units = [registry.strategies[s] for s in strategies]
     tickers = sorted({t for u in units for t in u.tickers})
     firsts = {t: registry.tickers[t].sources[0] for t in tickers}
-    delays = {t: BACKFILL.get(src.dataset) for t, src in firsts.items()}
-    m = market({t: records[src] for t, src in firsts.items()}, at, delays,
+    m = market({t: records[src] for t, src in firsts.items()}, at, _ticker_delays(registry, units),
                {t: registry.tickers[t].spread for t in tickers})  # fmt: skip
     money = {t: registry.tickers[t].currency for t in tickers}
     # Dividends net of the regime's withholding, and idle cash at the bill rate, as the

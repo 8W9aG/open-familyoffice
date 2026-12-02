@@ -9,7 +9,7 @@ import pytest
 from click.testing import CliRunner
 from labinacan.site import build as site_build
 
-from open_familyoffice import cli, climb, site, strategies, units
+from open_familyoffice import cli, climb, fetchers, site, strategies, units
 from open_familyoffice.climb import Climb, Climbs, Entry
 from open_familyoffice.evaluation import Check, Estimate, Evaluation
 from open_familyoffice.harness import Run, Settings
@@ -99,7 +99,7 @@ def test_the_market_takes_each_ticker_s_back_fill_delay(monkeypatch):
         return real(lines, at, delays, quotes)
 
     monkeypatch.setattr(climb, "market", spy)
-    monkeypatch.setattr(climb, "BACKFILL", {"prices": timedelta(days=3)})
+    monkeypatch.setitem(fetchers.BACKFILL, "prices", timedelta(days=3))
     climb.alone_runs(reg, records, ["a", "b"], TARGETS, AT, Settings(FREE))
     assert seen == [{"AAA": timedelta(days=3), "BBB": timedelta(days=3)}]
 

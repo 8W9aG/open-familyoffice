@@ -23,15 +23,16 @@ from __future__ import annotations
 import bisect
 import importlib
 import math
-from collections.abc import Callable, Mapping
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, field
-from datetime import datetime
+from datetime import datetime, timedelta
 from typing import Any, cast
 
 from open_familyoffice import earnings as pead
 from open_familyoffice import fxcarry, spinoffs
 from open_familyoffice.benchmarks import benchmark_tickers
 from open_familyoffice.cash import RISK_FREE
+from open_familyoffice.fetchers import backfill
 from open_familyoffice.interpreter import interpret
 from open_familyoffice.paydates import DATASET as PAY_DATASET
 from open_familyoffice.schedule import DAILY, bar_horizon
@@ -439,3 +440,25 @@ def records(registry: Registry, store: Store,
                 raise ValueError(f"{source.dataset}/{source.symbol} is read as hourly and as"
                                  " daily bars, which one run can't mix yet (#840)")  # fmt: skip
     return {source: store.records(source, b) for source, b in bars.items()}
+
+
+def _ticker_delays(registry: Registry,
+                  held: Sequence[Strategy]) -> dict[str, timedelta | None]:  # fmt: skip
+    """Each held ticker's back-fill delay, at the bars that its strategy reads it (#1229).
+
+    An hourly strategy reads hourly bars (``schedule.bar_horizon``), and an hourly Yahoo bar
+    is public at its close (``fetchers.backfill``). The other strategies read daily bars.
+
+    Args:
+        registry: The registry.
+        held: The strategies.
+
+    Returns:
+        The delay of each ticker's first source, by ticker. None where its dataset has none.
+    """
+    out = {}
+    for s in held:
+        delays = backfill(bar_horizon(s.horizon))
+        for t in s.tickers:
+            out[t] = delays.get(registry.tickers[t].sources[0].dataset)
+    return out
