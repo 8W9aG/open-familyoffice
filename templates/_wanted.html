@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% from "_units.html" import trail, head, unit_link %}
+{% block title %}Wanted datasets · {{ title }} · {{ site_title }}{% endblock %}
+{% block content %}
+{{ trail(root, kind, title, "wanted") }}
+<h1 class="text-2xl font-semibold">Wanted datasets</h1>
+<p class="mt-2 max-w-prose text-sm text-slate-600 dark:text-slate-400">Datasets that strategies and portfolios ask for, ranked by impact-weighted score (high = 3, medium = 2, low = 1) and requesting unit count, so the maintainer can decide which to pay for.</p>
+<div class="mt-6 overflow-x-auto rounded-lg border border-slate-200 dark:border-slate-800">
+  <table class="w-full text-left text-sm">
+    {{ head(["Rank", "Dataset", "Provider", "Access", "Cost", "Units", "Score"], right=["Rank", "Units", "Score"]) }}
+    <tbody class="divide-y divide-slate-200 dark:divide-slate-800">
+      {% for row in rows %}
+      <tr>
+        <td class="px-3 py-2 text-right tabular-nums">{{ loop.index }}</td>
+        <td class="whitespace-nowrap px-3 py-2">{% if row.dataset in registry.datasets %}{{ unit_link(root, "datasets", row.dataset) }}{% else %}<span class="font-mono">{{ row.dataset }}</span>{% endif %}</td>
+        <td class="px-3 py-2">{{ row.provider }}</td>
+        <td class="px-3 py-2">{{ row.access }}</td>
+        <td class="px-3 py-2">{{ row.cost or "—" }}</td>
+        <td class="px-3 py-2 text-right tabular-nums">{{ row.count }}</td>
+        <td class="px-3 py-2 text-right tabular-nums">{{ row.score }}</td>
+      </tr>
+      {% else %}
+      <tr><td colspan="7" class="px-3 py-4 text-center text-slate-600 dark:text-slate-400">No wanted datasets listed yet.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% if rows %}
+<section class="mt-8 space-y-6">
+  <h2 class="text-lg font-semibold">Requests by dataset</h2>
+  {% for row in rows %}
+  <div class="rounded-lg border border-slate-200 p-4 dark:border-slate-800">
+    <h3 class="text-base font-semibold"><span class="font-mono">{{ row.dataset }}</span> · {{ row.provider }} ({{ row.access }}{% if row.cost %}, {{ row.cost }}{% endif %})</h3>
+    <ul class="mt-3 space-y-2 text-sm">
+      {% for req in row.requests %}
+      <li>
+        {{ unit_link(root, req.kind, req.unit) }} ({{ req.impact }} impact): {{ req.adds }} — <span class="text-slate-600 dark:text-slate-400">{{ req.expected }}</span>
+      </li>
+      {% endfor %}
+    </ul>
+  </div>
+  {% endfor %}
+</section>
+{% endif %}
+{% endblock %}

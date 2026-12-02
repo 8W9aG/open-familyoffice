@@ -93,6 +93,7 @@ The universe stays survivor-biased until those are in: the stocks that failed or
 | `benchmark` | optional: the strategy's named benchmark (#961), either `cash` (the bill rate) or a tradable ticker id in the registry. When omitted, the benchmark is buy-and-hold of the strategy's universe (plus 1/N for two or more tickers). The harness also reports excess over the market's main competitor (`SPY`, `BTC-USD`, `GLD`, `AGG` or `cash`) as a non-gating warning |
 | `leverage` | optional: the strategy's gross exposure cap Σ\|w\| (#962), from 1 to 10 (by default 1). A rule's `gross` may not exceed `leverage`. Borrowed cash pays the bill rate plus the venue's margin spread |
 | `family` | optional: for a revision, the id of the first unit of the family that it revises (#1217). That unit has no `family` itself, so a revision of a revision names the same unit. The family's DSR counts every unit in it. A revision changes the rule's shape as often as its values, so `spec.family` can't find it: of the first 15 revisions, 8 had another shape from the unit they revised |
+| `wanted` | optional: datasets that would make the strategy better, ranked on `/datasets/wanted/` (#1039). Each entry names `dataset`, `provider`, `access` (`free`, `key` or `paid`), `adds`, `expected`, and optional `cost` and `impact` (`high`, `medium` or `low`, by default `medium`) |
 
 **Every strategy has a backtest.** `backtests/<id>.json` holds its verdict, its checks and its metrics, from `scripts/backtest.py`. A test fails while a strategy has none, or when the strategy changed since its run (the `work-an-issue` skill). The maintainer decided this on 2026-11-29.
 
@@ -197,6 +198,7 @@ The interpreter reads only the bars up to now. A ticker whose score or condition
 | `strategies` | at least one `strategy` (an id), each with an optional `weight` |
 | `weighting` | optional: `equal`, `inverse_volatility`, `hrp`, or `shrunk_min_variance`, when no strategy has a fixed weight (#612, #614) |
 | `window` | the bars that a windowed weighting (`inverse_volatility`, `hrp`, `shrunk_min_variance`) reads, at least 2, and only with it |
+| `wanted` | optional: datasets that would make the portfolio better, ranked on `/datasets/wanted/` (#1039). Same fields as a strategy's `wanted` |
 
 Give every strategy a weight, or none. Weights are positive and sum to 1. With no weights and no `weighting`, each strategy has an equal share.
 
