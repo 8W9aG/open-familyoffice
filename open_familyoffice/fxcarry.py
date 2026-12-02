@@ -32,11 +32,32 @@ from open_familyoffice.units import Registry, Source
 
 if TYPE_CHECKING:  # the harness imports this module, so its types come in only for checks
     from open_familyoffice.harness import Market
+    from open_familyoffice.interpreter_context import Context
     from open_familyoffice.runs import Run
 
 # The days in a year of a short rate: the money-market convention of the US dollar and the
 # euro. The yen and sterling use 365, which changes the carry by less than 1.5% of the gap.
 BASIS = 360
+
+
+def rate_sources(registry: Registry, ticker: str) -> tuple[Source, Source] | None:
+    """The base and quote rate series that a currency pair names (``Ticker.rates``).
+
+    The harness reads them for the carry that a held pair earns (:func:`returns`). A rule
+    reads them with ``carry`` (#1415).
+
+    Args:
+        registry: The registry.
+        ticker: A ticker id.
+
+    Returns:
+        The first source of the base rate's ticker, then that of the quote rate's ticker.
+        None when the ticker names no rates.
+    """
+    rates = registry.tickers[ticker].rates
+    if rates is None:
+        return None
+    return registry.tickers[rates.base].sources[0], registry.tickers[rates.quote].sources[0]
 
 
 def sources(registry: Registry, tickers: Iterable[str]) -> list[Source]:
@@ -49,9 +70,7 @@ def sources(registry: Registry, tickers: Iterable[str]) -> list[Source]:
     Returns:
         Each pair's base rate series, then its quote rate series.
     """
-    found = [registry.tickers[r].sources[0] for t in tickers
-             if (rates := registry.tickers[t].rates) is not None
-             for r in (rates.base, rates.quote)]  # fmt: skip
+    found = [src for t in tickers if (pair := rate_sources(registry, t)) for src in pair]
     return list(dict.fromkeys(found))
 
 
@@ -69,13 +88,37 @@ def returns(registry: Registry, records: Mapping[Source, Sequence[dict[str, Any]
         The carry of each period when both rates were known at its start. A pair that names
         no rates has none.
     """
-    rates = registry.tickers[ticker].rates
-    if rates is None:
+    pair = rate_sources(registry, ticker)
+    if pair is None:
         return {}
-    srcs = [registry.tickers[r].sources[0] for r in (rates.base, rates.quote)]
-    base, quote = (known_rates(records.get(src, ()), times, src.dataset) for src in srcs)
+    base, quote = (known_rates(records.get(src, ()), times, src.dataset) for src in pair)
     return {end: (base[end] - quote[end]) / 100 * days(start, end) / BASIS
             for start, end in pairwise(times) if end in base and end in quote}  # fmt: skip
+
+
+def on_bars(ctx: Context) -> list[float]:
+    """The ``carry`` input: the reading ticker's base rate less its quote rate, on its bars.
+
+    A rule reads it to rank currency pairs by their carry (#1415). Each rate is read as a
+    ``series`` is read on the ticker's bars (``Context.aligned``). So at each bar, each rate is
+    the last value visible then, from the feed's estimated first releases (#1102, #1133).
+
+    Args:
+        ctx: The reading.
+
+    Returns:
+        The differences in percent a year, oldest first, to the ticker's newest bar. The list
+        starts at the first bar where both rates are known. It is empty when the ticker names
+        no rates.
+    """
+    pair = rate_sources(ctx.data.registry, ctx.ticker)
+    if pair is None:
+        return []
+    base, quote = (ctx.aligned({"dataset": s.dataset, "symbol": s.symbol}) for s in pair)
+    n = min(len(base), len(quote))  # both lists end at the newest bar
+    tails = base[len(base) - n :], quote[len(quote) - n :]
+    # Both tails have n values, so strict=True changes no result.
+    return [b - q for b, q in zip(*tails, strict=True)]  # pragma: no mutate, equivalent: see above
 
 
 def carried(m: Market, registry: Registry,

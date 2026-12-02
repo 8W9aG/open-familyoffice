@@ -1,0 +1,37 @@
+"""``scripts/backtest_portfolios.py``'s comparison step on portfolios on other clocks (#1383)."""
+
+import math
+import sys
+from pathlib import Path
+from types import SimpleNamespace
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
+
+import backtest_portfolios as bp  # noqa: E402
+
+
+def test_by_day_lines_up_a_crypto_pool_with_a_stock_pool():
+    crypto = [("2026-12-01T00:00:00+00:00", 0.01, 0.0), ("2026-12-02T00:00:00+00:00", 0.02, 0.0)]
+    stocks = [("2026-12-01T05:00:00+00:00", 0.03, 0.0), ("2026-12-02T05:00:00+00:00", -0.01, 0.0)]
+    a, b = bp.by_day(crypto), bp.by_day(stocks)
+    assert {t for t, _r, _b in crypto}.isdisjoint(t for t, _r, _b in stocks)  # no time shared
+    assert a == {"2026-12-01": 0.01, "2026-12-02": 0.02}
+    assert sorted(a.keys() & b.keys()) == ["2026-12-01", "2026-12-02"]  # but every day is
+
+
+def _result(returns):
+    """A portfolio's evaluation with these daily returns and no metrics."""
+    series = [(f"2026-01-{d + 1:02d}T05:00:00+00:00", r, 0.0) for d, r in enumerate(returns)]
+    return SimpleNamespace(series=series, metrics={})
+
+
+def test_a_portfolio_that_held_nothing_has_no_sortino_ratio_and_does_not_stop_the_run():
+    stats = bp._extra_stats(_result([0.0] * 20), [0.0] * 20)
+    assert math.isnan(stats["sortino"]) and math.isnan(stats["sortino_se"])
+    assert stats["ann_ret"] == 0.0
+
+
+def test_a_portfolio_with_losses_has_a_sortino_ratio():
+    returns = [0.01, -0.02, 0.03, -0.01, 0.02] * 4
+    stats = bp._extra_stats(_result(returns), [0.0] * 20)
+    assert stats["sortino"] > 0 and stats["sortino_se"] > 0

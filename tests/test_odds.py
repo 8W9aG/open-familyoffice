@@ -64,9 +64,12 @@ def test_refuses_invalid_odds_too_few_outcomes_bad_method_and_negative_margin():
 
 
 def test_fixed_point_convergence_bound_and_zero_tolerance(monkeypatch):
+    # Sharp 1.4% overround 3-way markets converge cleanly with monotone bisection (#742).
+    sharp, z_sharp = probabilities((2.28, 3.30, 3.67))
+    assert sum(sharp) == pytest.approx(1.0, abs=1e-11) and 0.0 < z_sharp < 0.02
     monkeypatch.setattr(odds_mod, "TOLERANCE", 0.0)
     probs, z = probabilities((1.5, 1.5, 1.5))
     assert probs == pytest.approx((1 / 3, 1 / 3, 1 / 3)) and z == pytest.approx(0.5)
     monkeypatch.setattr(odds_mod, "MAX_ITER", 1)
     with pytest.raises(RuntimeError, match=r"^Shin fixed-point iteration did not converge$"):
-        probabilities((1.5, 1.5, 1.5))
+        probabilities((1.80, 3.75, 4.33))
