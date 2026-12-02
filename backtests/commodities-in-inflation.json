@@ -607,6 +607,11 @@
       "name": "bad tick",
       "passed": false,
       "reason": "a warning that doesn't change the verdict (#439): SLV bar 2026-01-30T05:00:00+00:00 moved -28.54% (8.4\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "after the source",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#1342): 5513 periods after the sample end of Gorton and Rouwenhorst (2006), 2004-12-31: Sharpe ratio +0.29 against the benchmark's +0.59, mean excess -0.029% a period"
     }
   ],
   "strategy, net": {
@@ -638,6 +643,25 @@
     "sharpe": 0.018105854949183105,
     "sharpe, excess": 0.008803603156322554,
     "excess over competitor": -0.0003020187989633775
+  },
+  "out of sample": {
+    "cite": "Gorton and Rouwenhorst (2006)",
+    "split": "2004-12-31",
+    "at": "sample end",
+    "minimum": 36,
+    "before": {
+      "periods": 29,
+      "sharpe": 26.434641033603143,
+      "benchmark sharpe": -0.7687840750797156,
+      "mean excess": 0.0005090413793103449
+    },
+    "after": {
+      "periods": 5513,
+      "sharpe": 0.2869940876751939,
+      "benchmark sharpe": 0.5945542781565997,
+      "mean excess": -0.0002923408851804825
+    },
+    "too short": false
   },
   "series": [
     ["2004-11-19T05:00:00+00:00", 5.83e-05, 0.0088993],

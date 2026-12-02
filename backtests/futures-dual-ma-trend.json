@@ -732,6 +732,11 @@
       "name": "bad tick",
       "passed": false,
       "reason": "a warning that doesn't change the verdict (#439): LE bar 2026-07-01T04:00:00+00:00 moved -6.34% (8.0\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "after the source",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#1342): 4003 periods after the publication of Szakmary, Shen and Sharma (2010), 2010-12-31: Sharpe ratio -0.18 against the benchmark's +10.70, mean excess -0.011% a period"
     }
   ],
   "strategy, net": {
@@ -757,6 +762,25 @@
     "dsr": 0.316513451769458,
     "sharpe": -0.005848444614316817,
     "sharpe, excess": -0.023101634961196958
+  },
+  "out of sample": {
+    "cite": "Szakmary, Shen and Sharma (2010)",
+    "split": "2010-12-31",
+    "at": "publication",
+    "minimum": 36,
+    "before": {
+      "periods": 2660,
+      "sharpe": 0.033591119556559086,
+      "benchmark sharpe": 14.463914795903046,
+      "mean excess": -8.21856015037594e-05
+    },
+    "after": {
+      "periods": 4003,
+      "sharpe": -0.18435768910909256,
+      "benchmark sharpe": 10.698974707268789,
+      "mean excess": -0.00011353809642767923
+    },
+    "too short": false
   },
   "series": [
     ["2000-07-18T04:00:00+00:00", 0.0001664, 0.0001664],

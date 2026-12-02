@@ -438,6 +438,11 @@
       "name": "bad tick",
       "passed": false,
       "reason": "a warning that doesn't change the verdict (#439): SPY bar 2026-11-23T14:30:00+00:00 moved +5.10% (13.2\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "after the source",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#1342): 5071 periods after the sample end of Gao, Han, Li and Zhou (2018), 2013-12-31: Sharpe ratio -0.29 against the benchmark's +1.14, mean excess -0.011% a period"
     }
   ],
   "strategy, net": {
@@ -464,6 +469,25 @@
     "sharpe": -0.006963536166528561,
     "sharpe, excess": -0.03712716653024869,
     "excess over competitor": -0.00010741785841664752
+  },
+  "out of sample": {
+    "cite": "Gao, Han, Li and Zhou (2018)",
+    "split": "2013-12-31",
+    "at": "sample end",
+    "minimum": 36,
+    "before": {
+      "periods": 0,
+      "sharpe": null,
+      "benchmark sharpe": null,
+      "mean excess": null
+    },
+    "after": {
+      "periods": 5071,
+      "sharpe": -0.29058658029469264,
+      "benchmark sharpe": 1.1435924848536354,
+      "mean excess": -0.00010741271938473672
+    },
+    "too short": false
   },
   "series": [
     ["2024-01-04T15:30:00+00:00", 6e-06, 0.0018231],

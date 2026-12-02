@@ -16,3 +16,7 @@ rule:
   sizing:
     weights: equal
     side: sign
+source:
+  cite: Asness, Moskowitz and Pedersen (2013)
+  sample_end: 2011-07-31
+  published: 2013

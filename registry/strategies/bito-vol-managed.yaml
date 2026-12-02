@@ -15,3 +15,7 @@ rule:
     side: long
     window: window
     target_volatility: target_vol
+source:
+  cite: Moreira and Muir (2017)
+  sample_end: 2015
+  published: 2017

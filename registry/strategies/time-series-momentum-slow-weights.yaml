@@ -16,3 +16,7 @@ rule:
     weights: inverse_volatility
     side: sign
     window: vol_window
+source:
+  cite: Moskowitz, Ooi and Pedersen (2012)
+  sample_end: 2009
+  published: 2012

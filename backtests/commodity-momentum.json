@@ -2,7 +2,7 @@
   "strategy": "commodity-momentum",
   "fingerprint": "587a79a2f7417b9e3197b483d6ad7e8bee2ea1eae2a490015bd4dc352ae6566a",
   "context": "2d10a4fb9555503da0f602eb20ec544bf9f11720c4c07698d2ee0b0334d12b62",
-  "run": "2026-12-02T11:56:22.526924+00:00",
+  "run": "2026-12-02T12:40:37.318323+00:00",
   "start": "2000-08-24T04:00:00+00:00",
   "end": "2026-12-01T05:00:00+00:00",
   "periods": 6603,
@@ -16,7 +16,7 @@
     {
       "name": "deflated Sharpe ratio",
       "passed": false,
-      "reason": "DSR 0.000 against the level 0.95, over 3 trial(s)"
+      "reason": "DSR 0.000 against the level 0.95, over 4 trial(s)"
     },
     {
       "name": "StepM",
@@ -712,6 +712,11 @@
       "name": "bad tick",
       "passed": false,
       "reason": "a warning that doesn't change the verdict (#439): SI bar 2026-01-30T05:00:00+00:00 moved -31.35% (7.0\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "after the source",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#1342): 4761 periods after the publication of Miffre and Rallis (2007), 2007-12-31: Sharpe ratio -0.56 against the benchmark's -0.02, mean excess -0.051% a period"
     }
   ],
   "strategy, net": {
@@ -739,9 +744,28 @@
     "mean gross exposure": 0.9844208251964682,
     "time in market": 0.9583522641223686,
     "capital efficiency": -0.12332878493870315,
-    "dsr": 2.939938547913412e-05,
+    "dsr": 6.681483530779353e-06,
     "sharpe": -0.028368893286243285,
     "sharpe, excess": -0.03360326196921284
+  },
+  "out of sample": {
+    "cite": "Miffre and Rallis (2007)",
+    "split": "2007-12-31",
+    "at": "publication",
+    "minimum": 36,
+    "before": {
+      "periods": 1842,
+      "sharpe": -0.07823280217669568,
+      "benchmark sharpe": 0.3248147953434824,
+      "mean excess": -0.0005198482084690553
+    },
+    "after": {
+      "periods": 4761,
+      "sharpe": -0.557906275762056,
+      "benchmark sharpe": -0.017637623877100904,
+      "mean excess": -0.0005128005881117413
+    },
+    "too short": false
   },
   "series": [
     ["2000-08-24T04:00:00+00:00", 0.0001692, -0.0131144],

@@ -128,6 +128,11 @@
       "name": "bad tick",
       "passed": false,
       "reason": "a warning that doesn't change the verdict (#439): TLT bar 2021-02-26T05:00:00+00:00 moved +3.31% (4.6\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "after the source",
+      "passed": true,
+      "reason": "a warning that doesn't change the verdict (#1342): 1738 periods after the publication of Hartley and Schwarz (2019), 2019-12-31: Sharpe ratio +0.52 against the benchmark's -0.14, mean excess +0.019% a period"
     }
   ],
   "strategy, net": {
@@ -154,6 +159,25 @@
     "sharpe": 0.022731138301411515,
     "sharpe, excess": 0.0030473262299794425,
     "excess over competitor": -1.8408591197676382e-05
+  },
+  "out of sample": {
+    "cite": "Hartley and Schwarz (2019)",
+    "split": "2019-12-31",
+    "at": "publication",
+    "minimum": 36,
+    "before": {
+      "periods": 4386,
+      "sharpe": 0.28821617517175757,
+      "benchmark sharpe": 0.5494970928090845,
+      "mean excess": -0.0001136361149110807
+    },
+    "after": {
+      "periods": 1738,
+      "sharpe": 0.5213826878591266,
+      "benchmark sharpe": -0.14075911151366946,
+      "mean excess": 0.00018965736478711163
+    },
+    "too short": false
   },
   "series": [
     ["2002-07-31T04:00:00+00:00", 4.61e-05, 0.0061285],

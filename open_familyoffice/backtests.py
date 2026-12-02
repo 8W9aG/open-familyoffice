@@ -22,6 +22,7 @@ from open_familyoffice.benchmarks import benchmark_tickers
 from open_familyoffice.families import members
 from open_familyoffice.labels import SUMMARY, label, text
 from open_familyoffice.metrics import sharpe_ratio
+from open_familyoffice.out_of_sample import NAME, SECTION, check, heading, split, table
 from open_familyoffice.units import REGISTRY
 from open_familyoffice.verdict import PROTOCOL_VERSION
 
@@ -153,6 +154,15 @@ class Recorded:
     def series(self) -> list[tuple[str, float, float]]:
         """Each period's end, net return and benchmark return, or none in an older record (#878)."""
         return [(str(t), float(r), float(b)) for t, r, b in self.record.get(SERIES, [])]
+
+    @property
+    def out_of_sample(self) -> dict[str, Any] | None:
+        """The split at the source's date (#1342): its ``heading`` and its ``rows``, or None.
+
+        None for a record of a strategy that names no source.
+        """
+        found = self.record.get(SECTION)
+        return None if found is None else {"heading": heading(found), "rows": table(found)}
 
     @property
     def metrics(self) -> list[tuple[str, str]]:
@@ -333,3 +343,27 @@ def dumps(record: Mapping[str, Any]) -> str:
         return head + "\n"
     rows = ",\n    ".join(json.dumps(row) for row in record[SERIES])
     return f'{head[:-2]},\n  "{SERIES}": [\n    {rows}\n  ]\n}}\n'
+
+
+def with_split(record: Mapping[str, Any], unit: Any) -> dict[str, Any]:
+    """A record with the split at its strategy's source's date, from its own series (#1342).
+
+    The split reads only the record's series and the strategy's ``source``, so a record gets
+    it with no new run. The harness's check of the same name is replaced, so a full run and
+    this give the same record. A strategy with no source gets neither the split nor the check.
+
+    Args:
+        record: The record, as ``backtests/<strategy>.json`` holds it, with its series.
+        unit: The strategy (``units.Strategy``).
+
+    Returns:
+        The new record. The series stays last, as :func:`dumps` writes it.
+    """
+    checks = [c for c in record["checks"] if c["name"] != NAME]
+    kept = {k: v for k, v in record.items() if k not in (SECTION, SERIES)}
+    if unit.source is not None:
+        found = split(unit.source, record[SERIES])
+        c = check(found)
+        checks.append({"name": c.name, "passed": c.passed, "reason": c.reason})
+        kept[SECTION] = found
+    return kept | {"checks": checks, SERIES: record[SERIES]}

@@ -13,3 +13,7 @@ rule:
   sizing:
     weights: equal
     side: sign
+source:
+  cite: Gatev, Goetzmann and Rouwenhorst (2006)
+  sample_end: 1997
+  published: 2006

@@ -16,3 +16,6 @@ rule:
     weights: inverse_volatility
     side: long
     window: vol_window
+source:
+  cite: Huang, Li, Wang and Zhou (2020)
+  published: 2020

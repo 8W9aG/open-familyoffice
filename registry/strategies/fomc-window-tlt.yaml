@@ -27,3 +27,7 @@ rule:
   sizing:
     weights: equal
     side: long
+source:
+  cite: Hillenbrand (2025)
+  sample_end: 2021
+  published: 2025

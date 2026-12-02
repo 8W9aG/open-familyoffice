@@ -28,3 +28,6 @@ rule:
     side: long
     top: holdings
     cap: cap
+source:
+  cite: Bakshi, Gao and Rossi (2019)
+  published: 2019

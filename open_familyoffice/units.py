@@ -23,7 +23,7 @@ from typing import Any
 
 import yaml
 
-from open_familyoffice import expr, families, fields, reliance, search, spec, wanted
+from open_familyoffice import expr, families, fields, reliance, search, source_dates, spec, wanted
 from open_familyoffice.contracts import MONTH_CODES, STYLES, Chain, Contract, chain, contract
 from open_familyoffice.fields import (
     RegistryError,
@@ -135,6 +135,7 @@ class Strategy:
     leverage: float = 1.0  # gross exposure cap Σ|w|, from 1 to MAX_LEVERAGE (#962)
     family: str | None = None  # the root unit whose trials its DSR counts with, or None (#1217)
     wanted: tuple[wanted.Wanted, ...] = ()  # datasets that would improve this strategy (#1039)
+    source: source_dates.Source | None = None  # its paper and that paper's dates (#1342)
 
 
 @dataclass(frozen=True)
@@ -271,7 +272,7 @@ def _strategy(path: Path, data: Any) -> Strategy:
     """
     f = read_fields(path, data, {"name", "description", "horizon", "status", "tickers"},
                 {"datasets", "parameters", "rule", "edges", "search", "benchmark",
-                 "leverage", "family", "wanted"})  # fmt: skip
+                 "leverage", "family", "wanted", "source"})  # fmt: skip
     tickers = ids(path, "tickers", f["tickers"])
     if not tickers:
         raise RegistryError(f"{path}: tickers names no ticker")
@@ -292,7 +293,8 @@ def _strategy(path: Path, data: Any) -> Strategy:
                     search=search.parse(path, f.get("search", {}), named),
                     benchmark=benchmark, leverage=leverage,
                     family=families.parse(path, f.get("family")),
-                    wanted=wanted.parse(path, f.get("wanted", [])))  # fmt: skip
+                    wanted=wanted.parse(path, f.get("wanted", [])),
+                    source=source_dates.parse(path, f.get("source")))  # fmt: skip
 
 
 def _portfolio(path: Path, data: Any) -> Portfolio:

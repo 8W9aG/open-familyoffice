@@ -412,6 +412,11 @@
       "name": "bad tick",
       "passed": false,
       "reason": "a warning that doesn't change the verdict (#439): DBB bar 2025-04-04T04:00:00+00:00 moved -3.70% (4.2\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "after the source",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#1342): 1485 periods after the publication of Kang, Rouwenhorst and Tang (2020), 2020-12-31: Sharpe ratio -0.12 against the benchmark's +0.65, mean excess -0.060% a period"
     }
   ],
   "strategy, net": {
@@ -436,6 +441,25 @@
     "sharpe": -0.02918369041527341,
     "sharpe, excess": -0.03419105582203073,
     "excess over competitor": -0.0008540105428555825
+  },
+  "out of sample": {
+    "cite": "Kang, Rouwenhorst and Tang (2020)",
+    "split": "2020-12-31",
+    "at": "publication",
+    "minimum": 36,
+    "before": {
+      "periods": 4057,
+      "sharpe": -0.5937213924285774,
+      "benchmark sharpe": 0.5648380785894509,
+      "mean excess": -0.0009468773970914468
+    },
+    "after": {
+      "periods": 1485,
+      "sharpe": -0.11763877090732087,
+      "benchmark sharpe": 0.6539122023082591,
+      "mean excess": -0.0005955378451178451
+    },
+    "too short": false
   },
   "series": [
     ["2004-11-19T05:00:00+00:00", 5.83e-05, 0.0088993],
