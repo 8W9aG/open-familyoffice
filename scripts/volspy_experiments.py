@@ -34,7 +34,6 @@ from open_familyoffice import (  # noqa: E402
     metrics,
     overfitting,
     selection,
-    tax,
     units,
     verdict,
 )
@@ -160,7 +159,7 @@ def _build_market(
     )
     return replace(
         m,
-        dividends=tax.net_dividends(m.dividends, {"SPY": "USD"}, "uk"),
+        dividends=dividend_tax.net_dividends(m.dividends, {"SPY": "USD"}, "uk"),
         cash=cash.bill_returns(recs[cash.RISK_FREE], m.times),
         currencies={"SPY": "USD"},
     )

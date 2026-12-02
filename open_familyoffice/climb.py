@@ -23,11 +23,11 @@ from pathlib import Path
 from typing import Any
 
 from open_familyoffice import cash, fxcarry, pool_score
+from open_familyoffice.dividend_tax import net_dividends
 from open_familyoffice.fetchers import BACKFILL
 from open_familyoffice.harness import Records, Run, Settings, market, simulate, strategy_policy
 from open_familyoffice.store import Store
 from open_familyoffice.strategies import Targets
-from open_familyoffice.tax import net_dividends
 from open_familyoffice.units import Registry
 
 CLIMBS = "climbs"  # the store's folder of each pool's climbs

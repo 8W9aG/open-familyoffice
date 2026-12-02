@@ -9,16 +9,20 @@ under its line limit (#435).
 
 from __future__ import annotations
 
+import bisect
+import itertools
 import math
 import operator
 import statistics
 from collections.abc import Sequence
 from dataclasses import replace
+from datetime import datetime
 from typing import TYPE_CHECKING
 
 from open_familyoffice import cash, dividend_tax, fills
 from open_familyoffice.evaluation import WARNING, Check, Estimate, Evaluation
 from open_familyoffice.metrics import min_track_record, moments, sharpe_ratio
+from open_familyoffice.tax import REGIMES
 from open_familyoffice.units import Registry
 
 if TYPE_CHECKING:  # the harness imports this module, so its types come in only for checks
@@ -165,6 +169,34 @@ def speed(run: Run, capital: float) -> tuple[dict[str, Estimate], tuple[Check, .
             (Check("trading speed", within, reason),))  # fmt: skip
 
 
+def _tax_drag(run: Run, settings: Settings) -> float:
+    """The sum of the run's tax of each tax year, as a share of its own equity then (#1170).
+
+    The harness computes the tax only by tax year (``dividend_tax.yearly``). Each year's tax
+    comes off the return of the run's last period that ends in that tax year. When no period
+    ends in it, the tax comes off the first period. The share is of the equity before tax at
+    the end of that period, which grows or shrinks with the run. A tax in currency over the
+    starting capital let a benchmark that compounded 1,000-fold swamp the gap (#1170).
+
+    Args:
+        run: The run, with no short position.
+        settings: The tax regime and the starting capital.
+
+    Returns:
+        The summed shares. A year whose period has no equity left (a ruin, #1069) adds 0,
+        because there is no wealth to pay the tax from.
+    """
+    rules = REGIMES[settings.regime]
+    years = [rules.year_of(datetime.fromisoformat(t).date()) for t in run.times]
+    wealth = list(itertools.accumulate(run.returns, lambda w, r: w * (1 + r),
+                                       initial=settings.capital))[1:]  # fmt: skip
+    drag = 0.0
+    for start, tax in dividend_tax.yearly(settings.regime, run.trades, run.dividends).items():
+        paid = wealth[max(bisect.bisect_right(years, start) - 1, 0)]
+        drag += tax / paid if paid > 0 else 0.0
+    return drag
+
+
 def _excess(run: Run, benchmark: Run, settings: Settings) -> float:
     """The run's mean excess over a benchmark per period, after costs and, if it can, tax.
 
@@ -174,7 +206,8 @@ def _excess(run: Run, benchmark: Run, settings: Settings) -> float:
         settings: The tax regime and the capital.
 
     Returns:
-        The mean excess, less the difference in tax spread over the periods.
+        The mean gap of the two runs' returns after tax: the mean excess, less the difference
+        of each run's tax as a share of its own equity (:func:`_tax_drag`), over the periods.
 
     Raises:
         ValueError: The benchmark's times differ from the run's.
@@ -184,8 +217,5 @@ def _excess(run: Run, benchmark: Run, settings: Settings) -> float:
     gap = statistics.fmean(map(operator.sub, run.returns, benchmark.returns))
     if run.short:
         return gap
-    # Each run's tax over its years, with each year's losses carried to the next.
-    extra = dividend_tax.total(settings.regime, run.trades, run.dividends) - dividend_tax.total(
-        settings.regime, benchmark.trades, benchmark.dividends
-    )
-    return gap - extra / settings.capital / len(run.returns)
+    extra = _tax_drag(run, settings) - _tax_drag(benchmark, settings)
+    return gap - extra / len(run.returns)
