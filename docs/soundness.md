@@ -387,7 +387,7 @@ The verdict is a gate: rejected, candidate or paper trade. It doesn't rank the s
   - The climbed pool is then paper traded. That forward record is on periods that the climb never saw, and it is the held-out test (P1).
 - *A rejected strategy may join:* its label is shown, and it takes no penalty in the score. A penalty, such as one for a DSR under 0.95, would be a weight that someone chooses, and so one more trial. The pool's deflation and its paper trade carry that check instead.
 - *What goes live:* the climbed pool's members, as a live portfolio that is paper traded, each with its label shown. A person still sets `status: live` in the registry (`registry/README.md`), so the lifecycle rules don't change.
-- *Not yet:* the climb's ties take no crash correlation or down beta, because each depends on the pool at the step. Ties fall to the id until #609 passes them.
+- *Ties:* a tie goes to the lower crash correlation with the pool at that step (#609). Next comes the lower down beta on the market factor, and then the id. The crash correlation changes as the pool grows, so it is found again at each step. The pool's return for it is the mean of its members' returns over the bill rate. The score's own weights change with each candidate, so they give no one pool to compare against. A value that can't be found, as at an empty pool's first step, ranks last.
 
 ## Where the literature disagrees
 
