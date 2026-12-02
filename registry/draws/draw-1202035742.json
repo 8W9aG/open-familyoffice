@@ -1,0 +1,37 @@
+{
+  "id": "draw-1202035742",
+  "drawn_at": "2026-12-02T03:57:42.777751+00:00",
+  "seed": 777751,
+  "kind": "strategies",
+  "mode": "explore",
+  "market": "futures",
+  "horizon": "weekly",
+  "unit": null,
+  "notes": [],
+  "redraws": [
+    "market options: no registered dataset prices it",
+    "market sports betting: no registered dataset prices it",
+    "market futures options: no registered dataset prices it",
+    "market prediction markets: no registered dataset prices it"
+  ],
+  "suggestions": {
+    "tickers": [
+      "6E",
+      "ZB",
+      "ES",
+      "ZN",
+      "NQ"
+    ],
+    "datasets": [
+      "yahoo-finance"
+    ],
+    "signals": [
+      "sec-insiders",
+      "alpha-vantage",
+      "spinco-prices",
+      "polymarket",
+      "sec-text"
+    ]
+  },
+  "branch": "experiment/draw-1202035742"
+}
