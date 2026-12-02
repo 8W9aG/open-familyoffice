@@ -1,0 +1,53 @@
+name: Dual-horizon confirmed time-series momentum across seven major FX pairs
+description: "Revision of fx-majors-tsmom (draw-1202135628, trial 2 in family fx-majors-tsmom; Moskowitz, Ooi & Pedersen 2012; Menkhoff, Sarno, Schmeling & Schrimpf 2012; Carver 2023) requiring both 12-month (252-day) and 3-month (63-day) spot returns to agree in sign before entering any of the seven major G10 USD pairs (EURUSD, USDJPY, GBPUSD, AUDUSD, NZDUSD, USDCAD, USDCHF) at the weekly horizon. Disagreed pairs sit in three-month Treasury bills (DTB3), avoiding binary sign-flip whipsaws around zero. Confirmed pairs are weighted inversely by 252-day volatility with a 25% per-pair cap and earn FRED OECD three-month base-minus-quote carry (#1081). The benchmark is cash (DTB3). It is prelive: it trades nothing until promoted."
+horizon: weekly
+status: prelive
+family: fx-majors-tsmom
+benchmark: cash
+tickers: [EURUSD, USDJPY, GBPUSD, AUDUSD, NZDUSD, USDCAD, USDCHF]
+parameters:
+  long_window: 252
+  short_window: 63
+  vol_window: 252
+  cap: 0.25
+  zero: 0
+rule:
+  score:
+    return:
+      of: {price: {}}
+      window: long_window
+  when:
+    or:
+      of:
+        - and:
+            of:
+              - gt:
+                  a: {return: {of: {price: {}}, window: long_window}}
+                  b: {value: {name: zero}}
+              - gt:
+                  a: {return: {of: {price: {}}, window: short_window}}
+                  b: {value: {name: zero}}
+        - and:
+            of:
+              - lt:
+                  a: {return: {of: {price: {}}, window: long_window}}
+                  b: {value: {name: zero}}
+              - lt:
+                  a: {return: {of: {price: {}}, window: short_window}}
+                  b: {value: {name: zero}}
+  sizing:
+    weights: inverse_volatility
+    window: vol_window
+    side: sign
+    cap: cap
+wanted:
+  - dataset: wm-reuters-fx-forwards
+    provider: "LSEG / Datastream"
+    access: paid
+    adds: "Daily spot and 1-month/3-month forward rates across 40+ developed and emerging-market currencies (matching Menkhoff et al. 2012)."
+    expected: "Extends currency momentum beyond the seven major G10 pairs into minor and emerging currencies where Menkhoff et al. find the bulk of post-cost currency momentum alpha."
+    impact: high
+source:
+  cite: Moskowitz, Ooi and Pedersen (2012)
+  sample_end: 2009
+  published: 2012
