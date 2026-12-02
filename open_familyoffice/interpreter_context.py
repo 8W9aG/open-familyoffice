@@ -415,7 +415,7 @@ class Context:
             key = (self.ticker, CLOSE, op, args["days"])
         else:
             key = (self.ticker, op, args[_EXTRA_FIELDS[op][0]])
-        cached = self.cache.get(key)
+        cached = self.cache.get(key)  # pragma: no mutate, equivalent: a miss reads the history
         if cached is not None:
             return cached
         bars, extract = self._extract_input(op, args, key)
