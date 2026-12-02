@@ -34,3 +34,40 @@ The authors trace the cycle to the Fed's internal schedule: board meetings and i
 Expected: SPY held about half the time, a mean return a year close to SPY's, and a net Sharpe ratio above SPY's.
 
 Refuted if the net Sharpe ratio is at or below SPY's, or the deflated Sharpe ratio, over its family's trials, is below the harness's level. The paper's sample ends in 2016. The cycle may have faded since it was published, as `pre-fomc-drift`'s source note suggests for the eve.
+
+## The result
+
+The test: `scripts/backtest.py fomc-cycle-even-weeks`, on Yahoo's daily SPY from 1993-02-01 to 2026-12-01 (8,517 periods), with the macro calendar's FOMC dates, SPY's quoted spread, idle cash at the three-month bill rate and UK tax.
+
+**Verdict label: candidate.** The deflated Sharpe ratio is 0.994 against the level 0.95, over its family's 3 trials (#1217). StepM rejects a zero alpha at a family-wise error of 10%. The mean excess over SPY after costs and tax is −0.000104 a period, so it isn't a paper trade.
+
+| Metric | Strategy, net | SPY bought and held |
+| --- | --- | --- |
+| Total | +1,831% | +2,709% |
+| A year | +9.1% | +10.4% |
+| Volatility | 13.6% | 18.5% |
+| Sharpe ratio | +0.71 | +0.63 |
+| Max drawdown | −32.0% | −55.4% |
+
+The book held SPY on 54.0% of days. Costs came to 204% of capital over 34 years, 38% of the Sharpe ratio before costs, just over the limit of a third. The family's reruns leave `pre-fomc-drift` a candidate (DSR 1.000) and `pre-fomc-drift-levered` rejected (0.880).
+
+**The thesis held over the whole sample.** It named a net Sharpe ratio at or below SPY's, or a DSR under the level, as refutations, and neither applies. Holding SPY about half the time, in the even weeks, earned most of its return with three-quarters of its volatility and half its drawdown.
+
+**But it didn't hold after the paper.** The paper's sample ends in 2016. Splitting the run there, on raw daily returns without bills:
+
+| Span | Rule's Sharpe ratio | SPY's Sharpe ratio |
+| --- | --- | --- |
+| 1993 to 2016, the paper's years | 0.81 | 0.54 |
+| 2017 to 2026, after it | 0.47 | 0.83 |
+
+Out of sample, the rule trailed SPY by a wide margin. So the full-sample pass rests on the years the paper studied, and the cycle hasn't paid since it was published. `pre-fomc-drift`'s source note found the same for the eve itself. The verdict label counts the whole sample. This split is the part a reader should weigh most.
+
+## What it did without
+
+- **Trading-day weeks.** The windows are calendar hours from the statement, so a week may be off by a day near weekends.
+- **The paper.** Only summaries were read. Its review is the literature issue below, opened for this draw.
+- **A test of the split.** The split above is descriptive: no harness check tests it.
+
+## Literature issues opened
+
+- Issue #1298: Cieslak, Morse & Vissing-Jorgensen (2019), *Journal of Finance*.
