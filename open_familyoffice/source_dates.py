@@ -112,3 +112,25 @@ def parse(path: Path, data: Any) -> Source | None:
     if end is not None and out is not None and end > out:
         raise RegistryError(f"{path}: source.sample_end {end} is after published {out}")
     return Source(f["cite"], end, out)
+
+
+def schema(text: dict[str, Any]) -> dict[str, Any]:
+    """The JSON Schema of a ``source`` block, as :func:`parse` reads it (#1342).
+
+    Args:
+        text: The schema of a non-empty string.
+
+    Returns:
+        The block's schema: a ``cite``, and a ``sample_end``, a ``published`` date or both.
+        Each date is a year or an ISO 8601 date.
+
+    Examples:
+        >>> schema({"type": "string"})["required"]
+        ['cite']
+    """
+    day = {"oneOf": [{"type": "integer"}, {"type": "string", "format": "date"}]}
+    return {
+        "type": "object", "additionalProperties": False, "required": ["cite"],
+        "anyOf": [{"required": ["sample_end"]}, {"required": ["published"]}],
+        "properties": {"cite": text, "sample_end": day, "published": day},
+    }  # fmt: skip
