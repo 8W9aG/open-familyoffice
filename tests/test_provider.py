@@ -208,18 +208,18 @@ def test_the_guard_says_so_when_no_real_gh_exists(tmp_path):
 
 def test_agent_loop_runs_claude_through_the_provider():
     dry = subprocess.run(
-        [str(LOOP), "next-issue", "--provider", "deepseek", "--dry-run"],
+        [str(LOOP), "next-issue", "--here", "--provider", "deepseek", "--dry-run"],
         cwd=ROOT, capture_output=True, text=True, check=True,
     )  # fmt: skip
-    wrapped = "python3 scripts/provider.py exec deepseek -- claude -p /next-issue"
+    wrapped = f"python3 {SCRIPT} exec deepseek -- claude -p /next-issue"
     assert dry.stdout.startswith(wrapped)
     plain = subprocess.run(
-        [str(LOOP), "next-issue", "--provider", "anthropic", "--dry-run"],
+        [str(LOOP), "next-issue", "--here", "--provider", "anthropic", "--dry-run"],
         cwd=ROOT, capture_output=True, text=True, check=True,
     )  # fmt: skip
     assert plain.stdout.startswith("claude -p /next-issue")
     bad = subprocess.run(
-        [str(LOOP), "next-issue", "--provider", "nope", "--dry-run"],
+        [str(LOOP), "next-issue", "--here", "--provider", "nope", "--dry-run"],
         cwd=ROOT, capture_output=True, text=True, check=False,
     )  # fmt: skip
     assert bad.returncode == 2 and "unknown provider" in bad.stderr

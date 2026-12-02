@@ -11,7 +11,7 @@ context: fork
 ## Fresh context
 
 - **Interactive loop:** Run `/loop /next-issue`. The `context: fork` frontmatter starts each firing in an isolated subagent, so the parent keeps only the final `RESULT:` line (#1448). If a runner ignores `context: fork`, call the Agent tool once per firing and return only the `RESULT:` line.
-- **Unattended headless loop:** Run `scripts/agent_loop.sh next-issue` (pass `--runs N` to cap iterations). Each run starts a fresh `claude -p` process and shows each tool call as it happens. `--quiet` shows only the summary line. The script keeps the result in `logs/next-issue.jsonl` and every event in `logs/next-issue.events.jsonl`, and prints one token summary line. To stop after the current run, press Ctrl-C once or `touch logs/next-issue.stop`. Press Ctrl-C twice to stop at once.
+- **Unattended headless loop:** Run `scripts/agent_loop.sh next-issue` (pass `--runs N` to cap iterations). The loop works in its own worktree, `../<repo>-next-issue`, and makes it when it doesn't exist. Before each run, it moves that worktree to the newest `origin/main`. It refuses uncommitted changes there. Each run starts a fresh `claude -p` process and shows each tool call as it happens. `--quiet` shows only the summary line. The script keeps the result in `logs/next-issue.jsonl` and every event in `logs/next-issue.events.jsonl`, and prints one token summary line. To stop after the current run, press Ctrl-C once or `touch ../<repo>-next-issue/logs/next-issue.stop`. Press Ctrl-C twice to stop at once.
 - **Another provider's model:** Run `scripts/agent_loop.sh next-issue --provider deepseek` (or `muse` or `zai`). See `docs/providers.md`.
 
 ## Another provider

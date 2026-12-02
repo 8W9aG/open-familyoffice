@@ -5,8 +5,15 @@
 # text block as it happens, keeps every event in logs/<skill>.events.jsonl, keeps the run's
 # result in logs/<skill>.jsonl, and prints one summary line with the token counts.
 #
+# The loop works in its own worktree, ../<repo>-<skill> next to the main checkout, so it
+# never switches branches in a checkout that a person uses. The script makes the worktree
+# when it doesn't exist, and links the main checkout's .env into it. Before each run, it
+# moves the worktree to the newest origin/main. It refuses a worktree with uncommitted
+# changes, and stops when a run leaves some.
+#
 # To stop after the current run, press Ctrl-C once, or create the stop file
-# (default logs/<skill>.stop) from another terminal. Press Ctrl-C twice to stop at once.
+# (default logs/<skill>.stop in the worktree) from another terminal. Press Ctrl-C twice to
+# stop at once.
 #
 # Usage:
 #   scripts/agent_loop.sh <land-experiment|next-issue> [options] [-- <extra claude args>]
@@ -14,7 +21,10 @@
 # Options:
 #   --runs N                  Stop after N runs (default: 0, unlimited).
 #   --keep-going              Continue after a failed run instead of stopping.
-#   --log PATH                JSONL output file (default: logs/<skill>.jsonl).
+#   --worktree PATH           The worktree to work in (default: ../<repo>-<skill>).
+#   --here                    Work in the current folder, with no worktree of its own.
+#   --log PATH                JSONL output file (default: logs/<skill>.jsonl, in the
+#                             worktree).
 #   --permission-mode MODE    Pass --permission-mode MODE to claude (default: auto).
 #   --max-budget-usd AMOUNT   Cap per-run spend via claude --max-budget-usd.
 #   --provider NAME           Drive each run with another provider's model: deepseek, muse
@@ -22,13 +32,13 @@
 #                             of such a run stays a draft for a person to review.
 #   --quiet                   Print only the summary line of each run, not its progress.
 #   --stop-file PATH          Stop after the current run when PATH exists (default:
-#                             logs/<skill>.stop). The script deletes the file.
+#                             logs/<skill>.stop, in the worktree). The script deletes it.
 #   --dry-run                 Print the claude command and exit without running it.
 
 set -euo pipefail
 
 usage() {
-  echo "Usage: scripts/agent_loop.sh <land-experiment|next-issue> [--runs N] [--keep-going] [--log PATH] [--permission-mode MODE] [--max-budget-usd AMT] [--provider NAME] [--quiet] [--stop-file PATH] [--dry-run] [-- <claude args>]" >&2
+  echo "Usage: scripts/agent_loop.sh <land-experiment|next-issue> [--runs N] [--keep-going] [--worktree PATH] [--here] [--log PATH] [--permission-mode MODE] [--max-budget-usd AMT] [--provider NAME] [--quiet] [--stop-file PATH] [--dry-run] [-- <claude args>]" >&2
   exit 2
 }
 
@@ -50,12 +60,14 @@ esac
 
 max_runs=0
 keep_going=false
-log_file="logs/${skill}.jsonl"
+log_file=""
+worktree=""
+here=false
 permission_mode="auto"
 max_budget=""
 quiet=false
 provider=""
-stop_file="logs/${skill}.stop"
+stop_file=""
 dry_run=false
 extra_args=()
 
@@ -68,6 +80,15 @@ while [ "$#" -gt 0 ]; do
       ;;
     --keep-going)
       keep_going=true
+      shift
+      ;;
+    --worktree)
+      [ "$#" -ge 2 ] || usage
+      worktree="$2"
+      shift 2
+      ;;
+    --here)
+      here=true
       shift
       ;;
     --log)
@@ -125,12 +146,69 @@ case "$max_runs" in
     ;;
 esac
 
-if [ -f .env ]; then
-  set -a
-  # shellcheck disable=SC1091
-  source .env
-  set +a
+# A path given relative to the current folder, made absolute before the script moves.
+absolute() {
+  case "$1" in
+    /*) printf '%s\n' "$1" ;;
+    *) printf '%s\n' "$PWD/$1" ;;
+  esac
+}
+
+# The scripts next to this one: the worktree's copies may be older or missing.
+scripts=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
+[ -z "$log_file" ] || log_file=$(absolute "$log_file")
+[ -z "$stop_file" ] || stop_file=$(absolute "$stop_file")
+
+common=""
+main=""
+if [ "$here" != true ]; then
+  if ! common=$(git rev-parse --path-format=absolute --git-common-dir 2>/dev/null); then
+    echo "not in a git repository: run from the repository, or pass --here" >&2
+    exit 2
+  fi
+  main=$(dirname "$common")
+  if [ -z "$worktree" ]; then
+    worktree="$(dirname "$main")/$(basename "$main")-${skill}"
+  fi
+  worktree=$(absolute "$worktree")
 fi
+place=${worktree:-$PWD}
+[ -n "$log_file" ] || log_file="$place/logs/${skill}.jsonl"
+[ -n "$stop_file" ] || stop_file="$place/logs/${skill}.stop"
+
+# Make the worktree when it doesn't exist, and check that it is safe to work in.
+prepare_worktree() {
+  if [ ! -e "$worktree" ]; then
+    git -C "$main" fetch -q origin main
+    git -C "$main" worktree add -q --detach "$worktree" origin/main
+    echo "created the worktree $worktree" >&2
+  fi
+  local found
+  found=$(git -C "$worktree" rev-parse --path-format=absolute --git-common-dir 2>/dev/null || true)
+  if [ "$found" != "$common" ]; then
+    echo "$worktree is not a worktree of $main" >&2
+    exit 2
+  fi
+  if [ "$(cd "$worktree" && pwd -P)" = "$(cd "$main" && pwd -P)" ]; then
+    echo "$worktree is the main checkout: pass --here to work in it" >&2
+    exit 2
+  fi
+  # git ignores .env, so a new worktree has none. Link the main checkout's.
+  if [ ! -e "$worktree/.env" ] && [ -f "$main/.env" ]; then
+    ln -s "$main/.env" "$worktree/.env"
+  fi
+}
+
+# Before each run: stop on uncommitted changes, else move to the newest origin/main.
+fresh_worktree() {
+  if [ -n "$(git -C "$worktree" status --porcelain)" ]; then
+    echo "$worktree has uncommitted changes. Commit or discard them, then start again." >&2
+    git -C "$worktree" status --short >&2
+    exit 2
+  fi
+  git -C "$worktree" fetch -q origin main
+  git -C "$worktree" switch -q --detach origin/main
+}
 
 cmd=(
   claude -p "/${skill}"
@@ -149,19 +227,32 @@ fi
 # With a provider, provider.py sets the environment for its model, then runs claude.
 driver="anthropic"
 if [ -n "$provider" ] && [ "$provider" != anthropic ]; then
-  driver=$(python3 scripts/provider.py driver "$provider")  # fails for an unknown name
-  cmd=(python3 scripts/provider.py exec "$provider" -- "${cmd[@]}")
+  driver=$(python3 "$scripts/provider.py" driver "$provider")  # fails for an unknown name
+  cmd=(python3 "$scripts/provider.py" exec "$provider" -- "${cmd[@]}")
 fi
 
 if [ "$dry_run" = true ]; then
+  echo "folder: $place" >&2
   printf '%q ' "${cmd[@]}"
   printf '>> %q\n' "$log_file"
   exit 0
 fi
 
+if [ "$here" != true ]; then
+  prepare_worktree
+fi
+cd "$place"
+if [ -f .env ]; then
+  set -a
+  # shellcheck disable=SC1091
+  source .env
+  set +a
+fi
+echo "folder: $place | log: $log_file | stop file: $stop_file" >&2
+
 mkdir -p "$(dirname "$log_file")" "$(dirname "$stop_file")"
 events_file="${log_file%.jsonl}.events.jsonl"
-filter=(python3 scripts/token_usage.py --stream "$log_file" --events "$events_file"
+filter=(python3 "$scripts/token_usage.py" --stream "$log_file" --events "$events_file"
   --driver "$driver")
 if [ "$quiet" = true ]; then
   filter+=(--quiet)
@@ -196,6 +287,9 @@ run=0
 status=0
 while :; do
   run=$((run + 1))
+  if [ "$here" != true ]; then
+    fresh_worktree
+  fi
   # The run reads no input: a job in the background that reads the terminal stops.
   ( "${cmd[@]}" < /dev/null | "${filter[@]}" --run "$run" ) &
   job=$!
