@@ -25,13 +25,13 @@ import tsmom_model as tm  # noqa: E402
 
 from open_familyoffice import (  # noqa: E402
     cash,
+    dividend_tax,
     fetchers,
     futures,
     harness,
     metrics,
     overfitting,
     selection,
-    tax,
     units,
 )
 from open_familyoffice.costs import VENUES  # noqa: E402
@@ -94,7 +94,7 @@ def _build_market(
     money = {t: reg.tickers[t].currency for t in tickers}
     m = replace(
         m,
-        dividends=tax.net_dividends(m.dividends, money, "uk"),
+        dividends=dividend_tax.net_dividends(m.dividends, money, "uk"),
         cash=cash.bill_returns(recs[cash.RISK_FREE], m.times),
         currencies=money,
     )

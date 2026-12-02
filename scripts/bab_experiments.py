@@ -33,7 +33,7 @@ sys.path.insert(0, str(ROOT / "scripts"))
 import bab_model as bm  # noqa: E402
 import bab_trials as bt  # noqa: E402
 
-from open_familyoffice import benchmarks, betas, cash, tax, units  # noqa: E402
+from open_familyoffice import benchmarks, betas, cash, dividend_tax, units  # noqa: E402
 from open_familyoffice.actions import basis  # noqa: E402
 from open_familyoffice.costs import VENUES  # noqa: E402
 from open_familyoffice.fetchers import BACKFILL, FETCHERS  # noqa: E402
@@ -165,7 +165,10 @@ def build_universe(
     money = dict.fromkeys(tickers, "USD")
     bills = cash.bill_returns(store.records(cash.RISK_FREE, "daily"), m.times)
     m = replace(
-        m, dividends=tax.net_dividends(m.dividends, money, "uk"), cash=bills, currencies=money
+        m,
+        dividends=dividend_tax.net_dividends(m.dividends, money, "uk"),
+        cash=bills,
+        currencies=money,
     )
     dates, rets = bm.daily_returns(m, tickers)
     # Match equity universes with Fama-French daily RF/Mkt-RF; bonds with DTB3 & EW basket.

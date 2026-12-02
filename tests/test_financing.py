@@ -86,8 +86,9 @@ def test_the_ibkr_venue_charges_its_margin_spread_and_a_default_borrow_fee():
 def test_the_total_tax_carries_a_year_s_losses_into_the_next():
     from datetime import date
 
+    from open_familyoffice import dividend_tax
     from open_familyoffice.matching import Trade
-    from open_familyoffice.tax import after_tax, total_tax
+    from open_familyoffice.tax import after_tax
 
     trades = [
         Trade("A", date(2020, 1, 2), 1000, 100.0, 0.0),
@@ -97,5 +98,7 @@ def test_the_total_tax_carries_a_year_s_losses_into_the_next():
     ]
     first = after_tax("uk", trades, [], date(2020, 6, 1))
     second = after_tax("uk", trades, [], date(2021, 6, 1), carried=first.carried)
-    assert first.carried > 0 and total_tax("uk", trades) == pytest.approx(first.tax + second.tax)
+    assert first.carried > 0 and dividend_tax.total("uk", trades, ()) == pytest.approx(
+        first.tax + second.tax
+    )
     assert second.tax < after_tax("uk", trades, [], date(2021, 6, 1)).tax  # the carry lowers it

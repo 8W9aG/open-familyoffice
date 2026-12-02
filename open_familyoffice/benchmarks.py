@@ -23,11 +23,11 @@ import numpy as np
 from open_familyoffice import futures, fxcarry, paydates
 from open_familyoffice.actions import CLOSE, DIVIDEND, basis
 from open_familyoffice.align import daily, trading_date
+from open_familyoffice.dividend_tax import net_dividends
 from open_familyoffice.evaluation import WARNING, Check, Estimate
 from open_familyoffice.fetchers import BACKFILL
 from open_familyoffice.quotes import quoted
 from open_familyoffice.spreads import lagged, monthly
-from open_familyoffice.tax import net_dividends
 
 if TYPE_CHECKING:
     from open_familyoffice.harness import Market, Records, Run, Settings
