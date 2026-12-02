@@ -58,5 +58,5 @@ The thesis is refuted: the net Sharpe ratio is below HYG's and the deflated Shar
 
 ## Literature issues opened
 
-- #1483: Kwan (1996).
-- #1484: Downing, Underwood and Xing (2009).
+- Kwan (1996): issue 1483.
+- Downing, Underwood and Xing (2009): issue 1484.
