@@ -74,3 +74,16 @@ The gate (12:00 to 20:00 London time) now holds each bar two hours later: from 1
 | At the close (now) | `rejected`, net Sharpe ratio -21.66, net total -99.9%, before costs +2.8% (net total plus costs), DSR 0.00 |
 
 Both runs used the same store and the same day's data, 2024-02-15 to 2026-12-02. Before costs is the net total plus the costs, as shares of capital.
+
+## The bar that `clock` names (2026-12-02, #1235)
+
+`clock` now reads the start of the bar that the rule acts on (#1235). The rule reads the bars closed by that bar's start, its order fills at that bar's close, and it holds to the close of the next bar (`registry/README.md`, *When a rule acts*). The rule and its parameters are the same, so this is the same trial.
+
+The gate (12:00 to 20:00 London time) now acts on the bars from 12:00 to 19:00, and holds from 13:00 to 21:00 London time. This write-up names 12:00 to 20:00, which needs the gate from 11:00 to 19:00. #1260 revises it as a new trial.
+
+| `clock` | Result |
+| --- | --- |
+| The newest closed bar's start (before) | `rejected`, net Sharpe ratio -21.66, net total -99.9%, before costs +2.8%, DSR 0.00 |
+| The start of the bar the rule acts on (now) | `rejected`, net Sharpe ratio -21.19, net total -99.8%, before costs +3.5%, DSR 0.00 |
+
+Both runs used one store and the same bars. The only change between them is #1235. Before costs is the net total plus the costs, as shares of capital.

@@ -88,3 +88,16 @@ With the gate at 15:30 the rule now fills at the next day's 10:30 close and hold
 | At the close (now) | `rejected`, net Sharpe ratio -0.34, net total -13.0%, before costs +8.6% (net total plus costs), DSR 0.26 |
 
 Both runs used the same store and the same day's data, 2024-01-04 to 2026-12-01. Before costs is the net total plus the costs, as shares of capital.
+
+## The bar that `clock` names (2026-12-02, #1235)
+
+`clock` now reads the start of the bar that the rule acts on (#1235). The rule reads the bars closed by that bar's start, its order fills at that bar's close, and it holds to the close of the next bar (`registry/README.md`, *When a rule acts*). The rule and its parameters are the same, so this is the same trial.
+
+The gate at 15:30 now enters at the 16:00 close, holds over the night and the 09:30 bar, and exits at 10:30, as this write-up says. So it tests the overnight claim again. It is still `rejected`, but its net Sharpe ratio is now positive, and its DSR is 0.79 against the level 0.95.
+
+| `clock` | Result |
+| --- | --- |
+| The newest closed bar's start (before) | `rejected`, net Sharpe ratio -0.34, net total -13.0%, before costs +8.6%, DSR 0.26 |
+| The start of the bar the rule acts on (now) | `rejected`, net Sharpe ratio +0.48, net total +31.0%, before costs +59.6%, DSR 0.79 |
+
+Both runs used one store and the same bars. The only change between them is #1235. Before costs is the net total plus the costs, as shares of capital.
