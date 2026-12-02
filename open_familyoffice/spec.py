@@ -30,7 +30,10 @@ rule can use it for net open-market purchases over a window (Lakonishok & Lee, 2
 Cohen, Malloy & Pomorski, 2012, #911). ``views`` reads the daily views of the ticker's own
 English Wikipedia article in ``wikipedia-pageviews``, on the ticker's bars (#1334). At each
 bar it is the last day's views visible then, and a day counts as known a day after it ends.
-A ticker with no article has no value. ``member`` is 1 while the
+A ticker with no article has no value. ``carry`` is a currency pair's base short rate less
+its quote short rate, in percent a year (#1415). The ticker's ``rates`` names the two series.
+Each rate is read as a ``series`` is: at each bar, the last value visible then. A ticker with
+no ``rates``, or a bar with either rate unknown, has no value. ``member`` is 1 while the
 ticker is a member of an index, as known then, else 0 (#865). Each other node reads its
 children at an offset of ``back`` bars, so ``lag`` and the crossings need no state. Beside the
 ticker's bars, a ``series`` is read on those bars, at each its last value visible then (#1074,
@@ -74,6 +77,7 @@ GRAMMAR: dict[str, dict[str, str]] = {
     "filed": {"field": "text"},
     "insider": {"field": "text"},
     "views": {},  # the ticker's own Wikipedia article's daily views (#1334)
+    "carry": {},  # a currency pair's base short rate less its quote short rate (#1415)
     "earnings": {"field": "text"},
     "member": {"index": "text"},
     "since": {"event": "text"},

@@ -564,6 +564,27 @@
         {
           "type": "object",
           "properties": {
+            "carry": {
+              "anyOf": [
+                {
+                  "type": "object",
+                  "properties": {},
+                  "additionalProperties": false
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "carry"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
             "earnings": {
               "type": "object",
               "properties": {

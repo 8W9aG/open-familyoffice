@@ -353,6 +353,7 @@ class Lazy(Mapping[Any, list[Bar]]):
 class Readings(Protocol):
     """What a strategy may read: ``strategies.Data``."""
 
+    registry: Any  # the registry, whose currency pairs name their rates for ``carry`` (#1415)
     series: Mapping[Any, list[Any]]
 
     def ticker(self, ticker: str) -> list[Any]:
