@@ -64,7 +64,10 @@ def _index(*entries: tuple[str, str, str], first: str = "A") -> bytes:
 
 def test_amounts_and_dates():
     assert c.amount("$1,001 - $15,000") == (1001.0, 15000.0)
+    assert c.amount("$15,001 \xad $50,000") == (15001.0, 50000.0)
+    assert c.amount("$669.27") == (669.27, 669.27)
     assert c.amount("Over $50,000,000") == (50_000_000.0, 50_000_000.0)
+    assert c.amount("Spouse/DC Over $1,000,000") == (1_000_000.0, 1_000_000.0)
     assert c._day("9/10/2025") == "2025-09-10" and c._day(" 09/10/2025 ") == "2025-09-10"
 
 
@@ -99,6 +102,34 @@ def test_house_rows_with_a_ticker_become_trades_with_their_owner():
     assert other[0].kind == "other" and other[0].owner == "self"
     first = c.house_trades("SP Fund (FND) [ST] P 01/02/2025 01/03/2025 $1,001 - $15,000", REPORT)
     assert first[0].owner == "spouse"  # an owner code at the very start of the text
+
+
+def test_pre_2018_and_mangled_case_house_rows_parse_cleanly():
+    pre_2018 = (
+        "Washington, DC 20515 Name: Hon. A Member "
+        "sP Hill International, Inc. (HIl) s 12/26/2013 12/30/2013 $15,001 - $50,000 "
+        "JT Dunkin' Brands (DNKN)s 05/2/2014 5/2/2014 $1,001 - $15,000 "
+        "DC Berkshire Hathaway (BRK.B)P 02/27/2015 02/27/2015 Spouse/DC Over $1,000,000 "
+        "SP Medtronic plc (M DT)S 09/2/2015 09/2/2015 $15,001 \xad $50,000 "
+        "Chubb Limited (Cb) [sT] s (partial) 04/11/2018 04/11/2018 $669.27 "
+        "SP BTC (Bitcoin) [CT] P 12/23/2024 12/23/2024 $1,001 - $15,000 "
+        "Apple Inc. (AAPl) [oP] p 03/22/2019 03/22/2019 $50,001 - $100,000"
+    )
+    found = c.house_trades(pre_2018, REPORT)
+    assert [(t.owner, t.ticker, t.kind, t.side, t.traded, t.low, t.high) for t in found] == [
+        ("spouse", "HIL", "stock", "sell", "2013-12-26", 15_001.0, 50_000.0),
+        ("joint", "DNKN", "stock", "sell", "2014-05-02", 1_001.0, 15_000.0),
+        ("child", "BRK.B", "stock", "buy", "2015-02-27", 1_000_000.0, 1_000_000.0),
+        ("spouse", "MDT", "stock", "sell", "2015-09-02", 15_001.0, 50_000.0),
+        ("self", "CB", "stock", "sell", "2018-04-11", 669.27, 669.27),
+        # BTC (Bitcoin) is skipped, and its SP owner does not leak to AAPL.
+        ("self", "AAPL", "option", "buy", "2019-03-22", 50_001.0, 100_000.0),
+    ]
+    # A 3-lowercase-letter mangled ticker still parses; 4 consecutive lowercase letters do not.
+    row = "Co ({}) P 01/02/2015 01/02/2015 $1,001 - $15,000"
+    assert c.house_trades(row.format("Abls"), REPORT)[0].ticker == "ABLS"
+    assert c.house_trades(row.format("Abcd"), REPORT)[0].ticker == "ABCD"
+    assert c.house_trades(row.format("Class"), REPORT) == []
 
 
 # The Senate
@@ -339,6 +370,31 @@ def test_the_command_and_the_modal_function(tmp_path, monkeypatch):
     monkeypatch.setattr(modal_app.volume, "commit", lambda: calls.append(("commit",)))
     modal_app.tick.local("pull-congress", "2025")
     assert calls == [("run", (Path("/data"), 2025)), ("commit",)]
+
+
+def test_the_command_passes_a_custom_gap_to_both_chambers(tmp_path, monkeypatch):
+    from open_familyoffice import cli
+
+    house_gaps, senate_gaps = [], []
+    base_get = _house_get(missing=("404", "500"))
+
+    def fetch_with_gap(url, gap=c.GAP):
+        house_gaps.append(gap)
+        return base_get(url)
+
+    def session_with_gap(gap=c.GAP):
+        senate_gaps.append(gap)
+        return _senate()
+
+    monkeypatch.setattr(c, "fetch", fetch_with_gap)
+    monkeypatch.setattr(c, "Session", session_with_gap)
+    result = CliRunner().invoke(
+        cli.main,
+        ["congress-trades", "--store", str(tmp_path), "--since", "2025", "--gap", "2.0"],
+    )
+    assert result.exit_code == 0, result.output
+    assert house_gaps and all(g == 2.0 for g in house_gaps)
+    assert senate_gaps == [2.0]
 
 
 def test_provider_ids_paths_redirects_and_reply_sizes_are_checked(monkeypatch):
