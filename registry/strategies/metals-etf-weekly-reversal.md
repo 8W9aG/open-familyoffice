@@ -27,3 +27,33 @@ Short-term reversal is pay for providing liquidity. Traders who must sell fast, 
 Expected: a small positive return after costs, much better than the futures version's −93.8%.
 
 Refuted if the mean return after costs is at or below zero, or the deflated Sharpe ratio is below the harness's level. The ETFs' spreads are still estimated from ranges (#1175), and one ETF is held at a time with weekly turnover, so costs may take much of the edge.
+
+## The result
+
+The test: `scripts/backtest.py metals-etf-weekly-reversal`, on Yahoo's daily prices from 2004-11-19 to 2026-12-01 (5,542 periods), with idle cash at the three-month bill rate and UK tax. GLD trades from 2004, SLV from 2006 and DBB from 2007, so the early weeks choose among fewer tickers.
+
+**Verdict label: rejected.** The deflated Sharpe ratio is 0.005 against the level 0.95.
+
+| Metric | Strategy, net | `metals-weekly-reversal` on futures, net | Buy and hold (in effect GLD, #1184) |
+| --- | --- | --- | --- |
+| Total | −96.3% | −93.8% | +644.9% |
+| A year | −13.9% | −10.0% | +9.5% |
+| Volatility | 23.0% | 23.4% | 18.3% |
+| Sharpe ratio | −0.53 | −0.34 | +0.59 |
+| Max drawdown | −96.7% | −96.5% | −45.6% |
+
+Mean gross exposure was 65.9%, and costs came to 91.4% of capital.
+
+**The thesis did not hold.** It claimed the futures version lost because of the data. On ETFs with no splice jumps, the same rule lost about as much, and the harness reports that its return before costs isn't positive. So buying the metal that fell most last week lost money in this sample whatever the series. The futures' roll jumps weren't the cause.
+
+The costs are still overstated, since the ETFs' spreads are estimated from ranges (#1175). But the rule lost before costs, so the verdict doesn't depend on them.
+
+## What it did without
+
+- **Copper.** DBB, a base metals fund, stands in for copper futures.
+- **A quoted spread.** The ETFs' spreads are estimated (#1175).
+- **The first idea.** The gold/silver ratio's reversion can't be said in the grammar, which can't read another ticker's price (#1188).
+
+## Literature issues opened
+
+None. Lehmann (1990) is reviewed in `docs/literature/weekly-reversal-lehmann.md`. Issue #1188, not literature: an operator to read another ticker's price.
