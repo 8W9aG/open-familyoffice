@@ -13,7 +13,6 @@ them blank, and a later one fills them, so a strategy sees only what was filed b
 
 from __future__ import annotations
 
-import gzip
 import html
 import json
 import re
@@ -26,6 +25,7 @@ from typing import Any
 
 from labinacan.progress import Progress
 
+from open_familyoffice import web
 from open_familyoffice.store import Bar
 
 SYMBOL = "spin-offs"  # the series of ``sec-edgar`` that this module reads
@@ -40,6 +40,9 @@ MAX_DOC_BYTES = 3 * 1024 * 1024  # cap Form 10 reads to summary prefix (#996)
 UUENCODE = b"\nbegin 644 "  # start of uuencoded binary attachments in SGML .txt submissions
 TAG = re.compile(r"<[^<>]{1,500}>")  # bounded tag regex: linear time on unclosed '<'
 SPACE = re.compile(r"\s+")
+ACCESSION = re.compile(r"\d{10}-\d{2}-\d{6}")  # an SEC accession number
+DOCUMENT = re.compile(r"[A-Za-z0-9_-][A-Za-z0-9._-]*(?:/[A-Za-z0-9_-][A-Za-z0-9._-]*)*")
+SUBMISSION = re.compile(r"[A-Za-z0-9_-]+\.json")  # an older submissions page's file name
 FORMS = ("10-12B", "10-12G")  # a Form 10's types; an amendment adds "/A"
 FIRST = date(1993, 1, 1)  # the first quarter of EDGAR's index
 SPINCO = "spinco"  # the field of the spinco's CIK
@@ -161,6 +164,25 @@ def filings(pages: list[dict[str, Any]]) -> list[tuple[str, str, str, str]]:
     return sorted(found)
 
 
+def check_name(value: str, pattern: re.Pattern[str], what: str) -> str:
+    """Validate an SEC file or accession identifier before using it in a URL.
+
+    Args:
+        value: The identifier from SEC metadata.
+        pattern: The allowed full-match regular expression.
+        what: A label for error messages.
+
+    Returns:
+        The validated identifier.
+
+    Raises:
+        ValueError: ``value`` does not match ``pattern``.
+    """
+    if not pattern.fullmatch(value):
+        raise ValueError(f"unexpected SEC {what}: {value!r}")
+    return value
+
+
 def _efts_window(get: Get, query: str, start: date, end: date) -> set[int]:
     """Query one EFTS search string across ``[start, end]``, splitting if capped (#996).
 
@@ -175,7 +197,7 @@ def _efts_window(get: Get, query: str, start: date, end: date) -> set[int]:
     """
     ciks: set[int] = set()
     offset = 0
-    while True:
+    for _ in range(web.MAX_PAGES):
         params = urllib.parse.urlencode(
             {
                 "q": query,
@@ -202,6 +224,7 @@ def _efts_window(get: Get, query: str, start: date, end: date) -> set[int]:
         offset += len(hits)
         if not hits or offset >= total:
             return ciks
+    raise ValueError(web.too_many_pages("sec-efts"))
 
 
 def efts_filers(get: Get, start: date, end: date) -> set[int]:
@@ -238,7 +261,7 @@ def index_filers(get: Get, start: date, end: date) -> set[int]:
     for year, quarter in found:
         progress.step()
         raw = get(INDEX_URL.format(year=year, quarter=quarter))
-        body = gzip.decompress(raw) if raw[:2] == b"\x1f\x8b" else raw
+        body = web.gunzip(raw, "form.gz", web.MAX_BYTES) if raw[:2] == b"\x1f\x8b" else raw
         # A codec's name ignores case.
         ciks |= filers(body.decode("latin-1"))  # pragma: no mutate, equivalent
     return ciks
@@ -355,10 +378,11 @@ def document(cik: int, accession: str, get: Get) -> str:
     Returns:
         The text of the file named EX-99.1, or of the full submission when there is none.
     """
-    folder = accession.replace("-", "")
+    folder = check_name(accession, ACCESSION, "accession").replace("-", "")
     listing = json.loads(get(FILING_URL.format(cik=cik, folder=folder, name="index.json")))
     names = [item["name"] for item in listing["directory"]["item"]]
     exhibit = next((n for n in names if EXHIBIT.search(n)), f"{accession}.txt")
+    check_name(exhibit, DOCUMENT, "document")
     return text(get(FILING_URL.format(cik=cik, folder=folder, name=exhibit)), MAX_DOC_BYTES)
 
 
@@ -375,8 +399,12 @@ def spinco(cik: int, get: Get) -> list[tuple[str, str, dict[str, float]]]:
     """
     main = json.loads(get(SUBMISSIONS_URL.format(name=f"CIK{cik:010d}.json")))
     pages = [main["filings"]["recent"]]
-    pages += [json.loads(get(SUBMISSIONS_URL.format(name=f["name"])))
-              for f in main["filings"].get("files", [])]  # fmt: skip
+    pages += [
+        json.loads(
+            get(SUBMISSIONS_URL.format(name=check_name(f["name"], SUBMISSION, "submissions")))
+        )
+        for f in main["filings"].get("files", [])
+    ]
     found = [(when, form, document(cik, accession, get))
              for when, form, accession, _ in filings(pages)]  # fmt: skip
     if not any(is_spin_off(words) for _, _, words in found):

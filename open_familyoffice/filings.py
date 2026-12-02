@@ -48,7 +48,7 @@ SECTIONS = {  # each form's sections: the start of its heading, and of the next 
     "S-1": {"risk": (r"\brisk\s+factors\b",
                      r"(?:special|cautionary)\s+note\s+regarding\s+forward|use\s+of\s+proceeds")},
 }  # fmt: skip
-TABLE = re.compile(r"<table\b.*?</table\s*>", re.I | re.S)
+TABLE_TAG = re.compile(r"<table\b|</table\s*>", re.I)
 WORD = re.compile(r"[a-z]+(?:'[a-z]+)?")
 ACCESSION = re.compile(r"\d{10}-\d{2}-\d{6}")  # an SEC accession number
 DOCUMENT = re.compile(r"[A-Za-z0-9_-][A-Za-z0-9._-]*(?:/[A-Za-z0-9_-][A-Za-z0-9._-]*)*")
@@ -83,21 +83,36 @@ def listed(pages: list[dict[str, list[str]]]) -> list[Filing]:
     return sorted(found)
 
 
-def _table(match: re.Match[str]) -> str:
-    """A table's markup, or a space when the table is mostly numbers.
+def _strip_numeric_tables(words: str) -> str:
+    """Drop numeric HTML tables in linear time without backtracking on unclosed tags.
 
     Some filers set a section's heading in a table, so a table of words is kept.
 
     Args:
-        match: The table's match.
+        words: The decoded HTML or plain-text document.
 
     Returns:
-        The table, or a space.
+        The document with numeric tables replaced by spaces.
     """
-    inner = text(match.group(0).encode())
-    digits = sum(c.isdigit() for c in inner)
-    letters = sum(c.isalpha() for c in inner)
-    return " " if digits > NUMERIC * (digits + letters) else match.group(0)
+    out: list[str] = []
+    pos = 0
+    open_at: int | None = None
+    # Match open/close table tokens linearly so unclosed <table> tags never backtrack.
+    for match in TABLE_TAG.finditer(words):
+        if match.group(0).startswith("</"):
+            if open_at is not None:
+                chunk = words[open_at : match.end()]
+                inner = text(chunk.encode())
+                digits = sum(c.isdigit() for c in inner)
+                letters = sum(c.isalpha() for c in inner)
+                out.append(" " if digits > NUMERIC * (digits + letters) else chunk)
+                pos = match.end()
+                open_at = None
+        elif open_at is None:
+            out.append(words[pos : match.start()])
+            open_at = match.start()
+    out.append(words[pos if open_at is None else open_at :])
+    return "".join(out)
 
 
 def clean(raw: bytes) -> str:
@@ -112,7 +127,7 @@ def clean(raw: bytes) -> str:
         The text.
     """
     words = raw.decode("utf-8", "replace")  # pragma: no mutate, equivalent: a codec's case
-    return text(TABLE.sub(_table, words).encode()).strip()
+    return text(_strip_numeric_tables(words).encode()).strip()
 
 
 def section(words: str, start: str, end: str) -> str | None:

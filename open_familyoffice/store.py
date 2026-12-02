@@ -22,6 +22,7 @@ Every file is append-only JSON lines, except ``state.json``. Under the store's r
 from __future__ import annotations
 
 import json
+import math
 import os
 from dataclasses import dataclass
 from datetime import datetime, timedelta
@@ -165,8 +166,9 @@ class Store:
         """
         full = self.root / path
         full.parent.mkdir(parents=True, exist_ok=True)
-        with full.open("a", encoding="utf-8") as f:
-            f.write(json.dumps(record, sort_keys=True) + "\n")
+        with full.open("a", encoding="utf-8") as f:  # pragma: no mutate, equivalent on UTF-8 hosts
+            # Equivalent mutant: CPython json.dumps treats allow_nan=None as False.
+            f.write(json.dumps(record, sort_keys=True, allow_nan=False) + "\n")  # pragma: no mutate
 
     def _lines(self, path: Path) -> list[dict[str, Any]]:
         """Every record of a JSON-lines file, in order, or none if it doesn't exist.
@@ -255,6 +257,9 @@ class Store:
 
         Returns:
             How many bars were new, and how many were revised.
+
+        Raises:
+            ValueError: Any bar holds a non-finite number.
         """
         known = {b.time: b.values for b in self.bars(source, horizon)}
         vintages: dict[str, list[dict[str, float]]] = {}
@@ -262,6 +267,8 @@ class Store:
             vintages.setdefault(line["time"], []).append(line["values"])
         new = revised = 0
         for bar in sorted(bars, key=lambda b: b.time):
+            if not all(math.isfinite(v) for v in bar.values.values()):
+                raise ValueError(f"{source.dataset}/{source.symbol} {bar.time}: non-finite value")
             if known.get(bar.time) == bar.values:
                 continue
             if KNOWN in bar.values and bar.values in vintages.get(bar.time, []):

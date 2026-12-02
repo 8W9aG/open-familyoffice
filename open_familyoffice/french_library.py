@@ -8,9 +8,11 @@ files each have their own SMB and HML.
 from __future__ import annotations
 
 import io
+import math
 import urllib.request
 import zipfile
 
+from open_familyoffice import web
 from open_familyoffice.store import Bar
 
 FRENCH_URL = "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/"
@@ -48,15 +50,10 @@ def french(symbol: str, horizon: str, last: str | None) -> list[Bar]:
         raise ValueError(f"{symbol}: the file must be one of {', '.join(FRENCH_FILES)}")
     url = FRENCH_URL + FRENCH_FILES[name]
     with urllib.request.urlopen(url, timeout=60) as response:  # noqa: S310 (a fixed https URL)
-        # The check below refuses an oversize download either way: the cap only bounds the read.
-        data = response.read(FRENCH_MAX + 1)  # pragma: no mutate, equivalent
-    if len(data) > FRENCH_MAX:
-        raise ValueError(f"{symbol}: the download is over {FRENCH_MAX} bytes")
-    archive = zipfile.ZipFile(io.BytesIO(data))
-    info = archive.infolist()[0]
-    if info.file_size > FRENCH_MAX:
-        raise ValueError(f"{symbol}: the file in the download is over {FRENCH_MAX} bytes")
-    raw = archive.read(info)  # zipfile reads no more than the stated size, and checks the CRC
+        data = web.read_bounded(response, f"{symbol}: the download", FRENCH_MAX)
+    with zipfile.ZipFile(io.BytesIO(data)) as archive:
+        what = f"{symbol}: the file in the download"
+        raw = web.unzip(archive, archive.infolist()[0], what, FRENCH_MAX)
     text = raw.decode("latin-1")  # pragma: no mutate, equivalent: a codec's name ignores case
     return french_bars(text, column)
 
@@ -93,7 +90,7 @@ def french_bars(text: str, column: str) -> list[Bar]:
         if not day.isdigit():
             break  # the blank line before the copyright
         value = float(cells[index])
-        if value not in FRENCH_MISSING:
+        if math.isfinite(value) and value not in FRENCH_MISSING:
             bars.append(Bar(f"{day[:4]}-{day[4:6]}-{day[6:]}T00:00:00+00:00",
                             {"value": value / 100}))  # fmt: skip
     return bars

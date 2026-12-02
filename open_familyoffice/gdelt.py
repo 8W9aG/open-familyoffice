@@ -15,8 +15,8 @@ back-fill through BigQuery.
 
 from __future__ import annotations
 
-import csv
 import io
+import math
 import re
 import time
 import unicodedata
@@ -25,6 +25,7 @@ import zipfile
 from collections.abc import Callable, Iterable, Mapping
 from datetime import UTC, datetime, timedelta
 
+from open_familyoffice import web
 from open_familyoffice.schedule import HOURLY
 from open_familyoffice.store import KNOWN, Bar, Store
 from open_familyoffice.units import Registry, Source
@@ -36,6 +37,9 @@ BATCH = "http://data.gdeltproject.org/gdeltv2/{stamp}.gkg.csv.zip"  # one GKG ba
 STEP = timedelta(minutes=15)  # the time between batches
 MOST = 8  # the batches one run reads at most: two hours, to catch up on missed runs
 GAP = 1.0  # seconds between downloads
+MAX_ZIP = 64 * 1024 * 1024  # cap on one downloaded GDELT batch zip
+MAX_CSV = 256 * 1024 * 1024  # cap on one decompressed GDELT GKG CSV
+FUTURE_GRACE = timedelta(hours=1)  # clock skew allowance for newest batch time
 AGENT = "open-familyoffice research"  # the User-Agent of every request
 ORGANISATIONS, GCAM = 13, 17  # the GKG 2.1 fields of the organisations and the GCAM scores
 # Each dimension's field name and its GCAM code, from GDELT's master codebook (2026-12-01)
@@ -106,9 +110,11 @@ def gcam(field: str) -> dict[str, float]:
     for part in field.split(","):
         code, _, value = part.partition(":")
         try:
-            out[code] = float(value)
+            parsed = float(value)
         except ValueError:
             continue  # a score that isn't a count, or an empty field
+        if math.isfinite(parsed):
+            out[code] = parsed
     return out
 
 
@@ -122,9 +128,10 @@ def rows(raw: bytes) -> list[list[str]]:
         Each article's tab-separated fields.
     """
     with zipfile.ZipFile(io.BytesIO(raw)) as archive:
-        text = archive.read(archive.namelist()[0]).decode(errors="replace")  # a stray byte
-    csv.field_size_limit(1 << 30)  # pragma: no mutate, equivalent: any limit past a GCAM field
-    return list(csv.reader(io.StringIO(text), delimiter="\t", quoting=csv.QUOTE_NONE))
+        body = web.unzip(archive, archive.infolist()[0], "gdelt", MAX_CSV)
+    # A stray byte in a GDELT export is replaced rather than crashing the batch.
+    text = body.decode(errors="replace")  # pragma: no mutate
+    return [line.split("\t") for line in text.splitlines() if line]
 
 
 def bars(found: Iterable[list[str]], named: Mapping[str, str],
@@ -174,8 +181,7 @@ def fetch(url: str, gap: float = GAP) -> bytes:
     headers = {"User-Agent": AGENT}  # pragma: no mutate, equivalent: urllib fixes a name's case
     request = urllib.request.Request(url, headers=headers)  # noqa: S310 (a fixed URL)
     with urllib.request.urlopen(request, timeout=120) as response:  # noqa: S310 (a fixed URL)
-        body: bytes = response.read()
-    return body
+        return web.read(response, url, MAX_ZIP)
 
 
 def latest(get: Get) -> datetime:
@@ -223,6 +229,9 @@ def pull(store: Store, registry: Registry, get: Get, now: datetime) -> dict[str,
 
     Returns:
         How many batches were read and missing, and the ticker bars recorded.
+
+    Raises:
+        ValueError: GDELT's newest batch timestamp is beyond :data:`FUTURE_GRACE`.
     """
     import urllib.error
 
@@ -230,7 +239,10 @@ def pull(store: Store, registry: Registry, get: Get, now: datetime) -> dict[str,
     kept = store.bars(every, HOURLY)
     last = datetime.fromisoformat(kept[-1].time) if kept else None
     counts = {"batches": 0, "missing": 0, "bars": 0}
-    for at in due(last, latest(get)):
+    newest = latest(get)
+    if newest > now + FUTURE_GRACE:
+        raise ValueError(f"GDELT's latest batch {newest.isoformat()} is in the future")
+    for at in due(last, newest):
         try:
             raw = get(BATCH.format(stamp=at.strftime("%Y%m%d%H%M%S")))
         except urllib.error.HTTPError as error:
