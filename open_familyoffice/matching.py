@@ -22,6 +22,9 @@ SPREAD_BET = "spread bet"  # a UK spread bet
 KINDS = (SECURITY, FUTURE, BET, PREDICTION, SPREAD_BET)
 
 WASH_DAYS = 30  # the US wash-sale window, and the UK's bed-and-breakfast window, in days
+# Sums of many fractional fills drift by a few units in the last place. So a sell may exceed
+# the units held by this share of them, at least 1 unit's share, and still close them (#1383).
+DRIFT = 1e-9
 
 
 @dataclass(frozen=True)
@@ -201,6 +204,20 @@ def first_in(trades: Sequence[Trade], wash: bool = False) -> list[Gain]:
     return gains
 
 
+def _over(sold: float, held: float) -> bool:
+    """Whether a sell's units exceed the units held by more than rounding drift (#1383).
+
+    Args:
+        sold: The units the sell takes.
+        held: The units held.
+
+    Returns:
+        True when ``sold`` is over ``held`` by more than :data:`DRIFT` of the larger of
+        ``held`` and 1.
+    """
+    return sold > held + DRIFT * max(held, 1.0)  # pragma: no mutate, equivalent: a bound
+
+
 def _take(lots: list[_Lot], sell: Trade) -> tuple[float, float, date, list[_Lot]]:
     """Take a sell's units from the oldest lots, and remove the lots it empties.
 
@@ -215,15 +232,17 @@ def _take(lots: list[_Lot], sell: Trade) -> tuple[float, float, date, list[_Lot]
         lots: The asset's lots held, oldest first. Emptied lots are removed.
         sell: The sell.
     """
-    left = -sell.quantity
-    if left > sum(lot.quantity for lot in lots) + 1e-9:
-        raise ValueError(f"a sell of {left} {sell.asset} exceeds the units held on {sell.day}")
+    held = sum(lot.quantity for lot in lots)
+    if _over(-sell.quantity, held):
+        raise ValueError(f"a sell of {-sell.quantity} {sell.asset} exceeds the units held on "
+                         f"{sell.day}")  # fmt: skip
+    left = min(-sell.quantity, held)  # within the drift, the sell closes what is held
     cost = inherited = 0.0
     since = sell.day
     used: list[_Lot] = []
     # Take whole lots oldest first, and part of the last one. A part takes its share of the
     # lot's cost and of any loss deferred into it, and leaves the rest in the lot.
-    while left > 1e-12:
+    while left > 1e-12:  # pragma: no mutate, equivalent: a tolerance
         lot = lots[0]
         take = min(lot.quantity, left)
         left -= take
@@ -235,7 +254,7 @@ def _take(lots: list[_Lot], sell: Trade) -> tuple[float, float, date, list[_Lot]
         lot.quantity -= take
         since = min(since, lot.since)
         used.append(lot)
-        if lot.quantity <= 1e-12:
+        if lot.quantity <= 1e-12:  # pragma: no mutate, equivalent: a tolerance
             lots.pop(0)
     return cost, inherited, since, used
 
@@ -319,7 +338,8 @@ def uk_matching(trades: Sequence[Trade]) -> list[Gain]:
     ordered = _check(trades)
     # Units of each buy that a later rule has not matched yet: the 30-day rule takes them
     # before they reach the pool.
-    free = {id(t): t.quantity for t in ordered if t.quantity > 0}
+    bought = [t for t in ordered if t.quantity > 0]  # pragma: no mutate, equivalent: no 0 units
+    free = {id(t): t.quantity for t in bought}
     for t in ordered:
         if t.quantity < 0:  # pragma: no mutate, equivalent: no trade has 0 units
             free[id(t)] = -t.quantity  # the units of the sell left for the pool
@@ -332,10 +352,10 @@ def uk_matching(trades: Sequence[Trade]) -> list[Gain]:
             pool[t.asset] = [units + free[id(t)],
                              cost + free[id(t)] * (t.price + t.costs / t.quantity)]  # fmt: skip
             continue
-        rest = free[id(t)]
-        if rest > units + 1e-9:  # pragma: no mutate, a tolerance
+        if _over(free[id(t)], units):
             raise ValueError(f"a sell of {-t.quantity} {t.asset} exceeds the units held on "
                              f"{t.day}")  # fmt: skip
+        rest = min(free[id(t)], units)  # within the drift, the sell empties the pool
         share = cost * rest / units if rest > 1e-12 else 0.0  # pragma: no mutate, a tolerance
         pool[t.asset] = [units - rest, cost - share]
         amount = -t.quantity * t.price - t.costs - matched[id(t)] - share
