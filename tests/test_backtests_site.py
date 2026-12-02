@@ -61,7 +61,8 @@ def test_a_page_with_no_store_shows_its_backtest_in_the_repo(root, tmp_path):  #
     assert page.count("<svg") == 2 and ">Returns by month</h2>" in page
     assert "Out of date" not in page and "No evaluation yet" not in page
     assert "Evaluation on the Volume" not in page and "The two records" not in page
-    assert "rejected <span" in index and "(backtest)" in index
+    assert ">Rejected</span> <span" in index and "(backtest)" in index
+    assert "+10.0%" in index and "+0.50" in index and "-30.0%" in index and ">0.50<" in index
 
 
 def test_strategy_page_tiles_show_time_in_market_capital_efficiency_and_fallback(root, tmp_path):  # noqa: F811
