@@ -54,6 +54,8 @@ from open_familyoffice.store import Bar
 
 SYMBOL = "spin-offs"  # the series of ``sec-edgar`` that this module reads
 GAP = 0.12  # seconds between requests, under the SEC's limit of 10 a second
+TRIES, WAIT = 4, 30.0  # asks in all, and the first pause, after a server error (retried)
+SERVER = 500  # the first HTTP status of a server error
 EFTS_URL = "https://efts.sec.gov/LATEST/search-index"  # full-text Form 10 discovery (#996)
 EFTS_QUERIES = ('"spin-off" "distribution"', '"spinoff" "distribution"')
 EFTS_CAP = 10_000  # EFTS pagination cap; wider windows split recursively
@@ -101,6 +103,48 @@ def paced(get: Get, gap: float = GAP) -> Get:
         """
         time.sleep(gap)
         return get(url)
+
+    return read
+
+
+def retried(get: Get, tries: int = TRIES, wait: float = WAIT,
+            sleep: Callable[[float], None] = time.sleep) -> Get:  # fmt: skip
+    """``get``, asked again after a server error or a time-out, as a long first pull meets.
+
+    A 5xx answer, such as 504 Gateway Time-out, or a time-out, is tried again after
+    ``wait``, then twice ``wait``, and so on. Any other error, such as 404, is raised at once.
+
+    Args:
+        get: Reads one URL.
+        tries: How many times to ask in all.
+        wait: The first pause before asking again, in seconds.
+        sleep: Pauses, for the tests.
+
+    Returns:
+        The reader.
+    """
+
+    def read(url: str) -> bytes:
+        """Read the URL, asking again after a server error or a time-out.
+
+        Args:
+            url: The URL.
+
+        Returns:
+            Its bytes.
+
+        Raises:
+            urllib.error.HTTPError: A client error, or a server error on the last try.
+            TimeoutError: A time-out on the last try.
+        """
+        for n in range(tries - 1):  # each try but the last
+            try:
+                return get(url)
+            except (urllib.error.HTTPError, TimeoutError) as error:
+                if isinstance(error, urllib.error.HTTPError) and error.code < SERVER:
+                    raise
+                sleep(wait * (n + 1))
+        return get(url)  # the last try, whose error is raised
 
     return read
 

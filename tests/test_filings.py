@@ -88,6 +88,14 @@ def test_listed_keeps_the_forms_in_time_order():
                                     "s1.htm")  # fmt: skip
 
 
+def test_a_filing_with_no_primary_document_is_left_out():
+    bare = {"form": ["10-K", "10-Q"], "acceptanceDateTime": ["1999-03-01T12:00:00.000Z"] * 2,
+            "accessionNumber": ["0000000001-99-000001", "0000000001-99-000002"],
+            "primaryDocument": ["", "q99.htm"]}  # fmt: skip
+    got = filings.listed([bare])
+    assert [(f.form, f.document) for f in got] == [("10-Q", "q99.htm")]
+
+
 def test_the_year_before_is_the_same_form_300_to_430_days_earlier():
     got = filings.listed([PAGE, OLDER])
     k25, k26, amended, q = got[1], got[2], got[3], got[4]
@@ -138,6 +146,29 @@ def test_a_pull_keeps_each_filing_s_text_and_records_the_measures(tmp_path):
     asked.clear()
     assert filings.pull(store, 1, get, datetime(2026, 6, 2, tzinfo=UTC)) == (0, 0)
     assert len(asked) == 2  # the submissions pages only: the text is read from the Volume
+
+
+def test_a_filing_whose_document_is_gone_is_left_out(tmp_path):
+    import urllib.error
+
+    get, _ = _edgar()
+
+    def gone(url):
+        if url.endswith("q.htm") or url.endswith("ka.htm"):
+            raise urllib.error.HTTPError(url, 404, "Not Found", None, None)  # type: ignore[arg-type]
+        return get(url)
+
+    store = Store(tmp_path)
+    assert filings.pull(store, 1, gone, datetime(2026, 6, 1, tzinfo=UTC)) == (1, 0)
+    assert not filings.path(tmp_path, 1, "0000000001-26-000003").exists()  # the 10-Q's
+
+    def down(url):
+        if url.endswith("q.htm"):
+            raise urllib.error.HTTPError(url, 503, "Unavailable", None, None)  # type: ignore[arg-type]
+        return get(url)
+
+    with pytest.raises(urllib.error.HTTPError, match="Unavailable"):
+        filings.pull(Store(tmp_path / "other"), 1, down, datetime(2026, 6, 1, tzinfo=UTC))
 
 
 def test_the_command_line_pulls_each_company(monkeypatch, tmp_path):
@@ -212,3 +243,34 @@ def test_path_read_and_pull_refuse_malformed_provider_names(tmp_path):
         return b"<p>words</p>"
 
     assert filings.pull(Store(tmp_path), 3, s1_get, datetime(2026, 6, 2, tzinfo=UTC)) == (0, 0)
+
+
+def test_a_server_error_or_time_out_is_asked_again_and_a_client_error_is_not():
+    import urllib.error
+
+    def failing(errors):
+        calls, waits = [], []
+
+        def get(url):
+            calls.append(url)
+            if errors:
+                raise errors.pop(0)
+            return b"ok"
+
+        return spinoffs.retried(get, tries=3, wait=2.0, sleep=waits.append), calls, waits
+
+    gateway = urllib.error.HTTPError("u", 504, "Gateway Time-out", None, None)  # type: ignore[arg-type]
+    get, calls, waits = failing([gateway, TimeoutError("slow")])
+    assert get("u") == b"ok" and len(calls) == 3 and waits == [2.0, 4.0]
+    gone = urllib.error.HTTPError("u", 404, "Not Found", None, None)  # type: ignore[arg-type]
+    get, calls, waits = failing([gone])
+    with pytest.raises(urllib.error.HTTPError, match="Not Found"):
+        get("u")
+    assert len(calls) == 1 and waits == []
+    get, calls, waits = failing([gateway, gateway, gateway])
+    with pytest.raises(urllib.error.HTTPError, match="Gateway"):
+        get("u")
+    assert calls == ["u", "u", "u"] and waits == [2.0, 4.0]  # each try reads the same URL
+    edge = urllib.error.HTTPError("u", 500, "Server Error", None, None)  # type: ignore[arg-type]
+    get, calls, _ = failing([edge])
+    assert get("u") == b"ok" and len(calls) == 2  # 500 is a server error

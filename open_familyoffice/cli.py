@@ -317,7 +317,7 @@ def sec_text(
     if dictionary_url is not None:
         dictionary = tone.load_dictionary(root, url=dictionary_url, version=dictionary_version)
         click.echo(f"dictionary: {dictionary.version}")
-    get = spinoffs.paced(fetchers._sec)
+    get = spinoffs.retried(spinoffs.paced(fetchers._sec))  # a long pull meets server errors
     for cik in ciks:
         new, revised = filings.pull(Store(root), cik, get, datetime.now(UTC), dictionary=dictionary)
         click.echo(f"{cik}: {new} new and {revised} revised measures")
