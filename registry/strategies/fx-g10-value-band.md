@@ -54,26 +54,26 @@ Refuted if mean excess return over `cash` after costs is at or below zero, if DS
 
 ## The result
 
-The test: `scripts/backtest.py fx-g10-value-band`, on Yahoo Finance daily G10 FX closes (`EURUSD`, `USDJPY`, `GBPUSD`, `AUDUSD`, `NZDUSD`, `USDCAD`, `USDCHF`, #933) evaluated at the `quarterly` horizon from 1996-11-01 to 2026-12-02 (7,819 daily periods, 30.1 years), with `family: fx-five-year-value` (trial 4 in the family, #1217). Idle cash earns FRED's three-month bill rate (`DTB3`), which is also the `cash` benchmark; held FX pairs earn FRED OECD three-month base-minus-quote carry (#1081). Fills pay 1–3 bp quoted spreads plus the harness's stock-venue per-share fee (#1189) and default 0.20%/yr short-borrow fee (#554). All three sibling backtests (`fx-five-year-value`, `eurusd-real-value`, and `eurusd-real-value-band`) were refreshed so all four family members count 4 trials.
+The test: `scripts/backtest.py fx-g10-value-band`, on Yahoo Finance daily G10 FX closes (`EURUSD`, `USDJPY`, `GBPUSD`, `AUDUSD`, `NZDUSD`, `USDCAD`, `USDCHF`, #933) evaluated at the `quarterly` horizon from 1996-11-01 to 2026-12-02 (7,819 daily periods, 30.1 years), with `family: fx-five-year-value` (trial 4 in the family, #1217). Idle cash earns FRED's three-month bill rate (`DTB3`), which is also the `cash` benchmark; held FX pairs earn FRED OECD three-month base-minus-quote carry (#1081). Fills pay 1–3 bp quoted spreads plus IBKR Pro spot FX commissions (`ibkr-fx`, 0.20 bp / USD 2.00 min, #1189) and the default 0.20%/yr short-borrow fee (#554). All three sibling backtests (`fx-five-year-value`, `eurusd-real-value`, and `eurusd-real-value-band`) were refreshed under `ibkr-fx` so all four family members count 4 trials.
 
-**Verdict label: rejected.** Look-ahead oracle, **position** (49.43% mean gross exposure, 62.14% time in market), **risk-free rate** (`DTB3`), and **crisis windows** (covers LTCM/Russia, 2008 financial crisis, and 2020 Covid crash, #557) passed. **Deflated Sharpe ratio** (**DSR 0.891** vs 0.95 over 4 family trials), **StepM** (does not reject zero alpha at a 10% family-wise error rate), and **excess after costs and tax** (**−0.000031** a period vs `cash`) failed, alongside warnings for **trading speed** (costs took **40%** of gross Sharpe, above Carver's one-third limit, #391), short positions outside UK tax rules (`tax`), unregulated FX venues (#231), default borrow fee (#554), Yahoo survivorship (#231), lower tail exponent 2.40 ± 0.12 (#455), competitor (`cash`, #961), missing pre-2002 yen carry in 51 of 4,012 held `USDJPY` periods (#1081), and bad ticks (#441, #439).
+**Verdict label: rejected.** Look-ahead oracle, **position** (49.43% mean gross exposure, 62.14% time in market), **risk-free rate** (`DTB3`), **crisis windows** (covers LTCM/Russia, 2008 financial crisis, and 2020 Covid crash, #557), and **trading speed** (costs took **17%** of gross Sharpe, well inside Carver's one-third limit, #391) all passed. **Deflated Sharpe ratio** (**DSR 0.944** vs 0.95 over 4 family trials), **StepM** (does not reject zero alpha at a 10% family-wise error rate), and **excess after costs and tax** (**−0.000014** a period vs `cash`) failed, alongside warnings for short positions outside UK tax rules (`tax`), unregulated FX venues (#231), default borrow fee (#554), Yahoo survivorship (#231), lower tail exponent 2.38 ± 0.12 (#455), competitor (`cash`, #961), missing pre-2002 yen carry in 51 of 4,012 held `USDJPY` periods (#1081), and bad ticks (#441, #439).
 
 | Metric | `fx-g10-value-band`, net (trial 4) | `eurusd-real-value-band`, net (trial 3) | `eurusd-real-value`, net (trial 2) | `fx-five-year-value`, net (trial 1) | Cash (`DTB3`, 1996–2026) |
 | --- | --- | --- | --- | --- | --- |
-| Total | +51.5% | +36.7% | +19.8% | +22.3% | +99.2% |
-| A year | +1.4% | +1.4% | +0.8% | +0.7% | +2.3% |
+| Total | +73.2% | +44.4% | +26.8% | +28.2% | +99.2% |
+| A year | +1.8% | +1.6% | +1.0% | +0.8% | +2.3% |
 | Volatility | 4.4% | 5.4% | 7.7% | 9.1% | 0.2% |
-| Sharpe ratio | +0.33 | +0.28 | +0.14 | +0.12 | +13.56 |
-| Max drawdown | −28.1% | −19.1% | −32.8% | −39.6% | −0.0% |
+| Sharpe ratio | +0.44 | +0.32 | +0.17 | +0.14 | +13.56 |
+| Max drawdown | −21.8% | −18.8% | −31.2% | −37.5% | −0.0% |
 | Mean gross exposure | 49.4% | 34.9% | 78.0% | 83.5% | |
-| Costs, a share of capital | 29.7% | 10.2% | 9.5% | 13.6% | |
-| Costs' share of the Sharpe ratio | 40% | 23% | 28% | 29% | |
-| DSR (over 4 family trials) | 0.891 | 0.809 | 0.586 | 0.522 | |
+| Costs, a share of capital | 11.4% | 4.0% | 3.2% | 7.7% | |
+| Costs' share of the Sharpe ratio | 17% | 9% | 9% | 17% | |
+| DSR (over 4 family trials) | 0.944 | 0.845 | 0.617 | 0.476 | |
 
-**Expanding to seven G10 pairs delivered the highest net Sharpe (+0.33) and DSR (0.891) in the family, yet the thesis was clearly refuted on excess return, carry drag, and live post-warmup performance:**
+**Expanding to seven G10 pairs delivered the highest net Sharpe (+0.44) and DSR (0.944) in the family while keeping costs low (17% of gross Sharpe), yet the thesis was still refuted on excess return, carry drag, and live post-warmup performance:**
 
-- **All cumulative net gains came from sitting in `DTB3` bills during the 1996–2007 warmup period** (when only `USDJPY` was listed from 1996 while the other six pairs listed in 2003–2006 and finished 5-year warmup in 2008–2011). Once all seven pairs were active, net returns trailed three-month bills in both 2008–2016 and 2017–2026.
-- **Costs jumped to 29.7% of capital (40% of gross Sharpe, failing `trading speed`),** driven by the harness charging stock per-share commissions on FX fills (#1189) and a 0.20%/yr equity short-borrow fee on FX shorts (#554) across seven pairs over 30 years.
+- **Most cumulative net gains came from sitting in `DTB3` bills during the 1996–2007 warmup period** (when only `USDJPY` was listed from 1996 while the other six pairs listed in 2003–2006 and finished 5-year warmup in 2008–2011). Once all seven pairs were active, net returns trailed three-month bills in both 2008–2016 and 2017–2026.
+- **Even with `ibkr-fx` spot FX commissions (#1189) cutting costs to 11.4% of capital (17% of gross Sharpe),** adverse carry and short-side losses kept net returns half a percentage point a year below three-month Treasury bills (+1.8%/yr vs +2.3%/yr).
 
 ## Gross signal, carry, and subperiod decomposition
 
@@ -102,15 +102,15 @@ Breaking the outer-band (`|score| > 10%`) quarters down pair by pair exposes whe
 - **The ±10% nonlinear threshold band beat the inner band (+0.03%/q vs −0.28%/q, a +0.31%/q spread)** on six of the seven pairs (`AUDUSD` was the lone exception), confirming Taylor, Peel and Sarno's (2001) nonlinear filter even though the net level stayed near zero before costs.
 - **Shorting nominal `USDJPY` was the largest drag (−0.35%/q across 60 quarters, 35 short).** Without CPI deflation (#1188), Japan's chronic low inflation and zero-rate regime made `USDJPY` look persistently overvalued on nominal 5-year spot moves while costing −0.31%/q in adverse carry.
 - **Net subperiods vs cash (`DTB3`):**
-  - **1996–2007 (11.5 yrs, mostly `DTB3` warmup):** +52.7% (+3.75%/yr, Sharpe +4.22, excess Sharpe +0.10, max DD −2.2%) vs cash +51.2% (+3.66%/yr).
-  - **2008–2016 (9.3 yrs, all 7 pairs live):** −13.8% (−1.58%/yr, Sharpe −0.25, excess Sharpe −0.30, max DD −21.7%) vs cash +2.4% (+0.25%/yr).
-  - **2017–2026 (10.2 yrs, all 7 pairs live):** +15.1% (+1.38%/yr, Sharpe +0.29, excess Sharpe −0.18, max DD −17.2%) vs cash +28.7% (+2.50%/yr).
+  - **1996–2007 (11.5 yrs, mostly `DTB3` warmup):** +52.6% (+3.75%/yr, Sharpe +4.22, excess Sharpe +0.10, max DD −2.2%) vs cash +51.2% (+3.66%/yr).
+  - **2008–2016 (9.3 yrs, all 7 pairs live):** −7.8% (−0.87%/yr, Sharpe −0.13, excess Sharpe −0.17, max DD −17.4%) vs cash +2.4% (+0.25%/yr).
+  - **2017–2026 (10.2 yrs, all 7 pairs live):** +23.1% (+2.05%/yr, Sharpe +0.41, excess Sharpe −0.06, max DD −16.3%) vs cash +28.7% (+2.50%/yr).
 
 ## What it did without
 
 - **Per-ticker CPI deflation (`wanted: oecd-g10-cpi`, #1188).** Using nominal 5-year spot changes misclassified low-inflation `JPY` (and `CHF`) as overvalued when real exchange-rate moves were far smaller. Recorded `oecd-g10-cpi` under `wanted` (#1039).
-- **FX-native fee and borrow accounting (#1189, #554).** Charging stock per-share commissions and an equity short-borrow fee on FX fills inflated total costs to 29.7% of capital (40% of gross Sharpe).
-- **Carry conditioning.** Across four trials in `family: fx-five-year-value`, standalone five-year FX value earns modest spot reversion (+0.19%/q) that is almost entirely offset by adverse carry (−0.16%/q, `t = −6.08`). Any future FX value test should condition on carry (or pair value with carry/momentum in a multi-factor G10 FX portfolio) once #1188 and #1189 are resolved.
+- **FX-native short-borrow accounting (#554).** While `ibkr-fx` (#1189) removed the stock per-share fee, FX shorts still pay a 0.20%/yr equity short-borrow fee even though shorting a currency pair is simply borrowing the base currency via the carry differential.
+- **Carry conditioning.** Across four trials in `family: fx-five-year-value`, standalone five-year FX value earns modest spot reversion (+0.19%/q) that is almost entirely offset by adverse carry (−0.16%/q, `t = −6.08`). Any future FX value test should condition on carry (or pair value with carry/momentum in a multi-factor G10 FX portfolio) once #1188 is resolved.
 
 ## Literature issues opened
 
