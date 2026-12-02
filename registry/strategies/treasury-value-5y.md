@@ -27,3 +27,32 @@ Yields mean-revert over long horizons: a long rise in yields overshoots as inves
 Expected: little. The paper's own bond value Sharpe ratio is 0.07, so the rule may match buy-and-hold or trail it.
 
 Refuted if the net Sharpe ratio is at or below 1/N's, or the deflated Sharpe ratio is below the harness's level. Yahoo's continuous futures carry roll jumps (#464).
+
+## The result
+
+The test: `scripts/backtest.py treasury-value-5y`, on Yahoo's continuous ZN and ZB futures from 2000-09-22 to 2026-12-01 (6,586 periods), with the 10-year yield from FRED's vintages, idle cash at the three-month bill rate and UK tax. The five-year window needs data from before the first futures prices, so the first trade is 2007-07-03.
+
+**Verdict label: rejected.** The deflated Sharpe ratio is 0.674 against the level 0.95. StepM doesn't reject a zero alpha. The mean excess over 1/N after costs and tax is +0.000020 a period.
+
+| Metric | Strategy, net | 1/N of the two, held long |
+| --- | --- | --- |
+| A year | +0.3% | −0.7% |
+| Volatility | 4.3% | |
+| Sharpe ratio | +0.09 | −0.05 |
+| Max drawdown | −25.9% | −40.3% |
+
+The book held the futures 29.2% of the time. Costs came to 9.3% of capital, 48% of the Sharpe ratio before costs.
+
+**The thesis did not hold.** It named a net Sharpe ratio at or below 1/N's, or a DSR under the level, as refutations. The Sharpe ratio, 0.09, is a little above 1/N's −0.05, so that refutation doesn't apply, but the DSR is well under the level. The result matches the paper's own: its bond value measure had a Sharpe ratio of 0.07, and this one 0.09. The rule avoided some of the bond crash of 2022, with a smaller drawdown than holding the futures, but it earned almost nothing.
+
+The record also counts seven years in bills before the first trade, from 2000 to 2007 (#1353), which flatters the volatility and the drawdown.
+
+## What it did without
+
+- **The paper's better measures.** The real yield, or a composite, which the review notes were chosen after this measure failed.
+- **Adjusted futures.** The returns include Yahoo's roll jumps (#464).
+- **A cross-section.** Two contracts on one country's curve, against the paper's ten government bond markets.
+
+## Literature issues opened
+
+None. Its source is reviewed already.
