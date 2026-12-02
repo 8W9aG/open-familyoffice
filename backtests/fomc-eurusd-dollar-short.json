@@ -841,7 +841,7 @@
     {
       "name": "after the source",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#1342): 17245 periods after the publication of Mueller, Tahbaz-Salehi and Vedolin (2017), 2017-12-31: Sharpe ratio -1.71 against the benchmark's +24.50, mean excess -0.001% a period"
+      "reason": "a warning that doesn't change the verdict (#1342): 17251 periods after the publication of Mueller, Tahbaz-Salehi and Vedolin (2017), 2017-12-31: Sharpe ratio +1.54 against the benchmark's +24.51, mean excess -0.000% a period"
     }
   ],
   "strategy, net": {
@@ -881,10 +881,10 @@
       "mean excess": null
     },
     "after": {
-      "periods": 17245,
-      "sharpe": -1.7065373175949916,
-      "benchmark sharpe": 24.501725177164744,
-      "mean excess": -1.3637518121194549e-05
+      "periods": 17251,
+      "sharpe": 1.5365252351051784,
+      "benchmark sharpe": 24.50767671440095,
+      "mean excess": -2.9166830908353136e-06
     },
     "too short": false
   },

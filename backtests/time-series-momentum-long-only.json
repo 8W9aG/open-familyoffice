@@ -942,7 +942,7 @@
     {
       "name": "after the source",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#1342): 2162 periods after the publication of Huang, Li, Wang and Zhou (2020), 2020-12-31: Sharpe ratio +0.77 against the benchmark's +0.76, mean excess -0.015% a period"
+      "reason": "a warning that doesn't change the verdict (#1342): 2162 periods after the publication of Huang, Li, Wang and Zhou (2020), 2020-12-31: Sharpe ratio +0.78 against the benchmark's +0.77, mean excess -0.015% a period"
     }
   ],
   "strategy, net": {
@@ -981,15 +981,15 @@
     "minimum": 36,
     "before": {
       "periods": 7845,
-      "sharpe": 0.6383656005107263,
+      "sharpe": 0.6407575873431867,
       "benchmark sharpe": 0.6069177715612895,
-      "mean excess": -6.974591459528363e-05
+      "mean excess": -6.867674952198853e-05
     },
     "after": {
       "periods": 2162,
-      "sharpe": 0.771083773157008,
-      "benchmark sharpe": 0.762471312316865,
-      "mean excess": -0.00014822197039777985
+      "sharpe": 0.7791960547965581,
+      "benchmark sharpe": 0.7713514462335502,
+      "mean excess": -0.0001502495374653099
     },
     "too short": false
   },

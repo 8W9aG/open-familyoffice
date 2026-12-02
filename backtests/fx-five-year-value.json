@@ -491,7 +491,7 @@
     {
       "name": "after the source",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#1342): 3993 periods after the sample end of Asness, Moskowitz and Pedersen (2013), 2011-07-31: Sharpe ratio +0.00 against the benchmark's +1.05, mean excess -0.020% a period"
+      "reason": "a warning that doesn't change the verdict (#1342): 3993 periods after the sample end of Asness, Moskowitz and Pedersen (2013), 2011-07-31: Sharpe ratio +0.04 against the benchmark's +1.05, mean excess -0.019% a period"
     }
   ],
   "strategy, net": {
@@ -531,15 +531,15 @@
     "minimum": 36,
     "before": {
       "periods": 3810,
-      "sharpe": 0.2016129351476417,
-      "benchmark sharpe": 0.30412701392351427,
-      "mean excess": -2.6325958005249355e-05
+      "sharpe": 0.2036368835042461,
+      "benchmark sharpe": 0.3041442778903156,
+      "mean excess": -2.5470813648293975e-05
     },
     "after": {
       "periods": 3993,
-      "sharpe": 0.002015838371117778,
+      "sharpe": 0.04315139027734837,
       "benchmark sharpe": 1.0484399153637323,
-      "mean excess": -0.00019600894064613071
+      "mean excess": -0.00018503914350112698
     },
     "too short": false
   },

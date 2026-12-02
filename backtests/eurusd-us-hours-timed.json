@@ -847,7 +847,7 @@
     {
       "name": "after the source",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#1342): 17247 periods after the publication of Breedon and Ranaldo (2013), 2013-12-31: Sharpe ratio -20.88 against the benchmark's +0.48, mean excess -0.039% a period"
+      "reason": "a warning that doesn't change the verdict (#1342): 17251 periods after the publication of Breedon and Ranaldo (2013), 2013-12-31: Sharpe ratio -0.94 against the benchmark's +0.50, mean excess -0.001% a period"
     }
   ],
   "strategy, net": {
@@ -887,10 +887,10 @@
       "mean excess": null
     },
     "after": {
-      "periods": 17247,
-      "sharpe": -20.87761591469154,
-      "benchmark sharpe": 0.4766775002339227,
-      "mean excess": -0.00038568930248738907
+      "periods": 17251,
+      "sharpe": -0.9379156492961073,
+      "benchmark sharpe": 0.5047309846186953,
+      "mean excess": -1.2801240507796651e-05
     },
     "too short": false
   },

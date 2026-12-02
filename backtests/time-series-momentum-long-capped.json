@@ -981,15 +981,15 @@
     "minimum": 36,
     "before": {
       "periods": 4319,
-      "sharpe": 0.8986750530408266,
+      "sharpe": 0.9014487557448737,
       "benchmark sharpe": 0.5158537587270565,
-      "mean excess": -0.00010235575364667747
+      "mean excess": -0.00010163989349386433
     },
     "after": {
       "periods": 5688,
-      "sharpe": 0.8680898542856194,
-      "benchmark sharpe": 0.7799099089398287,
-      "mean excess": -0.00015546010900140649
+      "sharpe": 0.8731715409098797,
+      "benchmark sharpe": 0.7831433346107081,
+      "mean excess": -0.00015578837904360056
     },
     "too short": false
   },

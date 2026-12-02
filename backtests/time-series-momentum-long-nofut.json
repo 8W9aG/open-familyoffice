@@ -1427,7 +1427,7 @@
     {
       "name": "after the source",
       "passed": true,
-      "reason": "a warning that doesn't change the verdict (#1342): 4410 periods after the sample end of Moskowitz, Ooi and Pedersen (2012), 2009-12-31: Sharpe ratio +0.75 against the benchmark's +10.69, mean excess +0.017% a period"
+      "reason": "a warning that doesn't change the verdict (#1342): 4410 periods after the sample end of Moskowitz, Ooi and Pedersen (2012), 2009-12-31: Sharpe ratio +0.77 against the benchmark's +10.69, mean excess +0.018% a period"
     }
   ],
   "strategy, net": {
@@ -1461,15 +1461,15 @@
     "minimum": 36,
     "before": {
       "periods": 4384,
-      "sharpe": 0.7928437672841584,
+      "sharpe": 0.7986954747691626,
       "benchmark sharpe": 19.39896492078826,
-      "mean excess": 8.952716697080292e-05
+      "mean excess": 9.115709397810218e-05
     },
     "after": {
       "periods": 4410,
-      "sharpe": 0.7484487810784267,
+      "sharpe": 0.7742030350851399,
       "benchmark sharpe": 10.687513220942819,
-      "mean excess": 0.00016763877551020408
+      "mean excess": 0.0001753657142857143
     },
     "too short": false
   },

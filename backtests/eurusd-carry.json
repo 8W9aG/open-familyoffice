@@ -221,7 +221,7 @@
     {
       "name": "after the source",
       "passed": true,
-      "reason": "a warning that doesn't change the verdict (#1342): 2061 periods after the publication of Koijen, Moskowitz, Pedersen and Vrugt (2018), 2018-12-31: Sharpe ratio +0.66 against the benchmark's +0.19, mean excess +0.014% a period"
+      "reason": "a warning that doesn't change the verdict (#1342): 2061 periods after the publication of Koijen, Moskowitz, Pedersen and Vrugt (2018), 2018-12-31: Sharpe ratio +0.68 against the benchmark's +0.19, mean excess +0.015% a period"
     }
   ],
   "strategy, net": {
@@ -256,15 +256,15 @@
     "minimum": 36,
     "before": {
       "periods": 3907,
-      "sharpe": -0.015094561437688126,
-      "benchmark sharpe": 0.1396460728821077,
-      "mean excess": -6.771842846173533e-05
+      "sharpe": 0.01910271818422394,
+      "benchmark sharpe": 0.14211048950470717,
+      "mean excess": -5.201753263373432e-05
     },
     "after": {
       "periods": 2061,
-      "sharpe": 0.6638697844907059,
-      "benchmark sharpe": 0.19122637042519125,
-      "mean excess": 0.00014089985443959245
+      "sharpe": 0.6836092278722168,
+      "benchmark sharpe": 0.19174771331829069,
+      "mean excess": 0.00014617428432799615
     },
     "too short": false
   },

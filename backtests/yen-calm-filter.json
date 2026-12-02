@@ -346,7 +346,7 @@
     {
       "name": "after the source",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#1342): 4666 periods after the sample end of Ranaldo and S\u00f6derlind (2010), 2008-12-31: Sharpe ratio +0.07 against the benchmark's +0.79, mean excess -0.013% a period"
+      "reason": "a warning that doesn't change the verdict (#1342): 4665 periods after the sample end of Ranaldo and S\u00f6derlind (2010), 2008-12-31: Sharpe ratio +0.03 against the benchmark's +0.79, mean excess -0.015% a period"
     }
   ],
   "strategy, net": {
@@ -381,15 +381,15 @@
     "minimum": 36,
     "before": {
       "periods": 3137,
-      "sharpe": 0.06808370741713883,
-      "benchmark sharpe": 0.40488443745928376,
-      "mean excess": -0.00013969314631813833
+      "sharpe": 0.041969792823701384,
+      "benchmark sharpe": 0.40487826786923975,
+      "mean excess": -0.00014683710551482307
     },
     "after": {
-      "periods": 4666,
-      "sharpe": 0.0661176707504802,
-      "benchmark sharpe": 0.7916567453895944,
-      "mean excess": -0.00013459946420917273
+      "periods": 4665,
+      "sharpe": 0.02565247118489238,
+      "benchmark sharpe": 0.791695367926809,
+      "mean excess": -0.0001458453376205788
     },
     "too short": false
   },
