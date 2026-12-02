@@ -38,6 +38,7 @@ from open_familyoffice.paydates import DATASET as PAY_DATASET
 from open_familyoffice.schedule import DAILY, bar_horizon
 from open_familyoffice.spec import earnings_fields, filed_fields, indexes, insider_fields, uses
 from open_familyoffice.spincos import DATASET as SPINCOS
+from open_familyoffice.spincos import DELISTED
 from open_familyoffice.store import Bar, Store
 from open_familyoffice.units import Registry, Source, Strategy
 
@@ -211,7 +212,7 @@ class Data:
             spinco or has no filed event date yet.
         """
         del event  # only "distribution" is in spec.EVENTS
-        cik = _own(self.registry, ticker, SPINCOS)
+        cik = _own(self.registry, ticker, SPINCOS) or _own(self.registry, ticker, DELISTED)
         if cik is None:
             return []
         if not self._spinoffs:
@@ -223,14 +224,13 @@ class Data:
         filings = self._spinoffs.get(int(cik))
         if not filings:
             return []
-        bars, pos, dist = [], 0, None
+        bars, accepted = [], [time for time, _ in filings]  # in time order, as filed
         for bar in self.ticker(ticker):
             if "Close" not in bar.values:
                 continue
-            while pos < len(filings) and filings[pos][0] <= bar.time:
-                dist = filings[pos][1]
-                pos += 1
-            if dist is not None:
+            filed = bisect.bisect_right(accepted, bar.time)  # the filings accepted by the bar
+            if filed:
+                dist = filings[filed - 1][1]  # the latest one's date
                 days = (datetime.fromisoformat(bar.time).timestamp() - dist) / 86_400.0
                 bars.append(Bar(bar.time, {"days": days}))
         return bars
