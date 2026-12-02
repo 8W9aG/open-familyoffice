@@ -26,3 +26,6 @@ rule:
     side: long
     window: vol_window
     cap: cap
+source:
+  cite: Marshall, Cahan and Cahan (2008)
+  published: 2008

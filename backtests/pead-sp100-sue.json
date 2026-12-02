@@ -39252,6 +39252,11 @@
       "name": "bad tick",
       "passed": false,
       "reason": "a warning that doesn't change the verdict (#439): XRX bar 2026-10-29T04:00:00+00:00 moved -40.14% (11.1\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "after the source",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#1342): 10055 periods after the sample end of Bernard and Thomas (1989), 1986-12-31: Sharpe ratio +0.40 against the benchmark's +0.77, mean excess -0.033% a period"
     }
   ],
   "strategy, net": {
@@ -39278,6 +39283,25 @@
     "sharpe": 0.03618514283978111,
     "sharpe, excess": 0.007575104229631119,
     "excess over competitor": -0.00013042988447648155
+  },
+  "out of sample": {
+    "cite": "Bernard and Thomas (1989)",
+    "split": "1986-12-31",
+    "at": "sample end",
+    "minimum": 36,
+    "before": {
+      "periods": 6282,
+      "sharpe": 20.109279971503575,
+      "benchmark sharpe": 0.7641881902472265,
+      "mean excess": -0.00023233892072588346
+    },
+    "after": {
+      "periods": 10055,
+      "sharpe": 0.39869284000756555,
+      "benchmark sharpe": 0.7653857666729231,
+      "mean excess": -0.0003263604972650423
+    },
+    "too short": false
   },
   "series": [
     ["1962-01-03T05:00:00+00:00", 7.42e-05, -0.0047838],

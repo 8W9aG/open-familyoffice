@@ -11,3 +11,6 @@ rule:
   sizing:
     weights: equal
     side: sign
+source:
+  cite: Koijen, Moskowitz, Pedersen and Vrugt (2018)
+  published: 2018

@@ -3,7 +3,7 @@
   "fingerprint": "f6b4ce844715c5fd0a28b5d52c2d923ec274fec8770ba45926ec8495ea1ad85e",
   "family": "fx-five-year-value",
   "context": "36b58b944e1512c9a841faf8200911b6feabf2495bf9a31ad63cdaa17f49c20a",
-  "run": "2026-12-02T12:24:37.378678+00:00",
+  "run": "2026-12-02T13:13:02.670926+00:00",
   "start": "2003-12-02T00:00:00+00:00",
   "end": "2026-12-02T00:00:00+00:00",
   "periods": 5968,
@@ -17,7 +17,7 @@
     {
       "name": "deflated Sharpe ratio",
       "passed": false,
-      "reason": "DSR 0.852 against the level 0.95, over 3 trial(s)"
+      "reason": "DSR 0.845 against the level 0.95, over 4 trial(s)"
     },
     {
       "name": "StepM",
@@ -218,6 +218,11 @@
       "name": "FX carry",
       "passed": true,
       "reason": "a warning that doesn't change the verdict (#1081): each pair held earns its base rate less its quote rate"
+    },
+    {
+      "name": "after the source",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#1342): 5968 periods after the publication of Taylor, Peel and Sarno (2001), 2001-12-31: Sharpe ratio +0.32 against the benchmark's +11.93, mean excess -0.000% a period"
     }
   ],
   "strategy, net": {
@@ -240,10 +245,29 @@
     "mean gross exposure": 0.3491531570400388,
     "time in market": 0.3488605898123324,
     "capital efficiency": -0.0015895898187125645,
-    "dsr": 0.8520440205769223,
+    "dsr": 0.8450583863178114,
     "sharpe": 0.019963644758167528,
     "sharpe, excess": -0.0006354017670927125,
     "excess over competitor": -2.13901086907267e-06
+  },
+  "out of sample": {
+    "cite": "Taylor, Peel and Sarno (2001)",
+    "split": "2001-12-31",
+    "at": "publication",
+    "minimum": 36,
+    "before": {
+      "periods": 0,
+      "sharpe": null,
+      "benchmark sharpe": null,
+      "mean excess": null
+    },
+    "after": {
+      "periods": 5968,
+      "sharpe": 0.321609358000212,
+      "benchmark sharpe": 11.927446141603305,
+      "mean excess": -2.1399798927613943e-06
+    },
+    "too short": false
   },
   "series": [
     ["2003-12-02T00:00:00+00:00", 2.53e-05, 2.53e-05],

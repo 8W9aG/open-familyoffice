@@ -39,3 +39,6 @@ wanted:
     adds: "15+ years of 30-minute and hourly OHLCV bars for NYSE Arca ETFs (GLD, SLV, USO, SPY), replacing Yahoo Finance's 730-day hourly history cap."
     expected: "Expands the intraday test sample from ~2.9 years (~700 days) to 15+ years (~3,800 days) so StepM and DSR have adequate statistical power across bull, bear, and crisis regimes."
     impact: high
+source:
+  cite: Baltussen, Da, Lammers and Martens (2021)
+  published: 2021

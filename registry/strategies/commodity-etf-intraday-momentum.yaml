@@ -21,3 +21,7 @@ rule:
   sizing:
     weights: equal
     side: sign
+source:
+  cite: Gao, Han, Li and Zhou (2018)
+  sample_end: 2013
+  published: 2018

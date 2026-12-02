@@ -2,7 +2,7 @@
   "strategy": "fx-five-year-value",
   "fingerprint": "12e3462b95f399c6c6d71375bde00ee9d53847d6a5b8e1db926b1fdefa50dac7",
   "context": "35846f6b9d11812260bcbde170f752cda41dbbba691e9cad92f274ce6074e8e8",
-  "run": "2026-12-02T12:24:19.822179+00:00",
+  "run": "2026-12-02T13:13:13.617864+00:00",
   "start": "1996-11-01T00:00:00+00:00",
   "end": "2026-12-02T00:00:00+00:00",
   "periods": 7803,
@@ -16,7 +16,7 @@
     {
       "name": "deflated Sharpe ratio",
       "passed": false,
-      "reason": "DSR 0.646 against the level 0.95, over 3 trial(s)"
+      "reason": "DSR 0.476 against the level 0.95, over 4 trial(s)"
     },
     {
       "name": "StepM",
@@ -487,25 +487,30 @@
       "name": "FX carry",
       "passed": false,
       "reason": "a warning that doesn't change the verdict (#1081): no carry, because a rate wasn't known yet, for USDJPY in 181 of its 6,533 held periods"
+    },
+    {
+      "name": "after the source",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#1342): 3993 periods after the sample end of Asness, Moskowitz and Pedersen (2013), 2011-07-31: Sharpe ratio +0.04 against the benchmark's +1.05, mean excess -0.019% a period"
     }
   ],
   "strategy, net": {
-    "total": 0.2827852382916132,
-    "a year": 0.00831243887789479,
-    "volatility": 0.09126480358335276,
-    "sharpe": 0.13629321637263042,
+    "total": 0.28177408129646997,
+    "a year": 0.008286008895942887,
+    "volatility": 0.09126562955687867,
+    "sharpe": 0.13600558705277077,
     "max drawdown": -0.37526041469178484
   },
   "buy and hold": {
-    "total": 2.080511592280913,
-    "a year": 0.03810723619409462,
-    "volatility": 0.07506776990266846,
-    "sharpe": 0.5358502873469684,
+    "total": 2.0822894769287177,
+    "a year": 0.03812714629197722,
+    "volatility": 0.07506866413133677,
+    "sharpe": 0.5361003215399865,
     "max drawdown": -0.23542623390210593
   },
   "1/N": {
-    "a year": 0.02629844176316709,
-    "sharpe": 0.33052284113534613,
+    "a year": 0.02632559657869038,
+    "sharpe": 0.33081117954919864,
     "max drawdown": -0.2705175022702785
   },
   "metrics": {
@@ -513,11 +518,30 @@
     "turnover": 0.004371046349092386,
     "mean gross exposure": 0.8353149146139295,
     "time in market": 0.8372420863770345,
-    "capital efficiency": -0.012533184040070791,
-    "dsr": 0.6463249196143956,
-    "sharpe": 0.00846213246982324,
-    "sharpe, excess": -0.007123185343689273,
-    "excess over competitor": -4.036253847935431e-05
+    "capital efficiency": -0.01256447534818733,
+    "dsr": 0.4762874551685567,
+    "sharpe": 0.008444274226605888,
+    "sharpe, excess": -0.007140904372309655,
+    "excess over competitor": -4.0463310687269343e-05
+  },
+  "out of sample": {
+    "cite": "Asness, Moskowitz and Pedersen (2013)",
+    "split": "2011-07-31",
+    "at": "sample end",
+    "minimum": 36,
+    "before": {
+      "periods": 3810,
+      "sharpe": 0.2036368835042461,
+      "benchmark sharpe": 0.3041442778903156,
+      "mean excess": -2.5470813648293975e-05
+    },
+    "after": {
+      "periods": 3993,
+      "sharpe": 0.04241168734770577,
+      "benchmark sharpe": 1.0491558963507148,
+      "mean excess": -0.00018538109191084399
+    },
+    "too short": false
   },
   "series": [
     ["1996-11-01T00:00:00+00:00", 0.0002806, -0.0056948],
@@ -8322,6 +8346,6 @@
     ["2026-11-27T00:00:00+00:00", -0.0001853, 0.0003356],
     ["2026-11-30T00:00:00+00:00", 0.0011604, 0.0012407],
     ["2026-12-01T00:00:00+00:00", 0.0021572, 0.000289],
-    ["2026-12-02T00:00:00+00:00", -0.0024429, 0.003353]
+    ["2026-12-02T00:00:00+00:00", -0.0032293, 0.003932]
   ]
 }

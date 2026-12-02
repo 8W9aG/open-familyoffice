@@ -5178,6 +5178,11 @@
       "name": "bad tick",
       "passed": false,
       "reason": "a warning that doesn't change the verdict (#439): SPINCO-2105139 bar 2026-11-12T05:00:00+00:00 moved -49.85% (15.2\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "after the source",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#1342): 6169 periods after the sample end of Cusatis, Miles and Woolridge (1993), 1988-12-31: Sharpe ratio +0.60 against the benchmark's +0.55, mean excess -0.011% a period"
     }
   ],
   "strategy, net": {
@@ -5209,6 +5214,25 @@
     "sharpe": 0.037687693234950484,
     "sharpe, excess": 0.03307263549907828,
     "excess over competitor": 0.00011799649507134718
+  },
+  "out of sample": {
+    "cite": "Cusatis, Miles and Woolridge (1993)",
+    "split": "1988-12-31",
+    "at": "sample end",
+    "minimum": 36,
+    "before": {
+      "periods": 0,
+      "sharpe": null,
+      "benchmark sharpe": null,
+      "mean excess": null
+    },
+    "after": {
+      "periods": 6169,
+      "sharpe": 0.5979342486242396,
+      "benchmark sharpe": 0.5514055584089732,
+      "mean excess": -0.0001122162100826714
+    },
+    "too short": false
   },
   "series": [
     ["2002-05-28T04:00:00+00:00", 0.00019, 0.0023131],

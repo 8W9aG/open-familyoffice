@@ -39,3 +39,6 @@ rule:
   sizing:
     weights: equal
     side: long
+source:
+  cite: Savor and Wilson (2013)
+  published: 2013

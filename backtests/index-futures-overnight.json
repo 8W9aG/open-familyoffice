@@ -1732,6 +1732,11 @@
       "name": "bad tick",
       "passed": false,
       "reason": "a warning that doesn't change the verdict (#439): NQ bar 2026-11-23T13:00:00+00:00 moved +2.98% (4.6\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "after the source",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#1342): 13699 periods after the sample end of Lou, Polk and Skouras (2019), 2013-12-31: Sharpe ratio -0.50 against the benchmark's +0.69, mean excess -0.003% a period"
     }
   ],
   "strategy, net": {
@@ -1762,6 +1767,25 @@
     "dsr": 0.22114282866184015,
     "sharpe": -0.006543849560489435,
     "sharpe, excess": -0.010991775413399452
+  },
+  "out of sample": {
+    "cite": "Lou, Polk and Skouras (2019)",
+    "split": "2013-12-31",
+    "at": "sample end",
+    "minimum": 36,
+    "before": {
+      "periods": 0,
+      "sharpe": null,
+      "benchmark sharpe": null,
+      "mean excess": null
+    },
+    "after": {
+      "periods": 13699,
+      "sharpe": -0.495365610837723,
+      "benchmark sharpe": 0.6891540306235012,
+      "mean excess": -3.374900357690342e-05
+    },
+    "too short": false
   },
   "series": [
     ["2024-07-12T05:00:00+00:00", 6.1e-06, 0.000858],

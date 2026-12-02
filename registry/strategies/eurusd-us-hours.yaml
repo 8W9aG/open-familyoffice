@@ -12,3 +12,6 @@ rule:
   sizing:
     weights: equal
     side: long
+source:
+  cite: Breedon and Ranaldo (2013)
+  published: 2013

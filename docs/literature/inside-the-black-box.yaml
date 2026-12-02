@@ -1,0 +1,5 @@
+credit: Narang, 2024
+section: 'Evaluation: Sharpe inference and overfitting'
+status: used
+why: A quant system's five parts and eight classes of alpha. The repo has every part but impact. 42 of
+  its 99 strategies are trend and none is supply/demand. #699, #1390 and #1391 follow from it.

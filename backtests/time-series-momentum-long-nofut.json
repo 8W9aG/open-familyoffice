@@ -1423,6 +1423,11 @@
       "name": "FX carry",
       "passed": false,
       "reason": "a warning that doesn't change the verdict (#1081): no carry, because a rate wasn't known yet, for USDJPY in 659 of its 3,758 held periods"
+    },
+    {
+      "name": "after the source",
+      "passed": true,
+      "reason": "a warning that doesn't change the verdict (#1342): 4410 periods after the sample end of Moskowitz, Ooi and Pedersen (2012), 2009-12-31: Sharpe ratio +0.77 against the benchmark's +10.69, mean excess +0.018% a period"
     }
   ],
   "strategy, net": {
@@ -1448,6 +1453,25 @@
     "dsr": 0.9991980109425997,
     "sharpe": 0.04872795327415793,
     "sharpe, excess": 0.028147938131639266
+  },
+  "out of sample": {
+    "cite": "Moskowitz, Ooi and Pedersen (2012)",
+    "split": "2009-12-31",
+    "at": "sample end",
+    "minimum": 36,
+    "before": {
+      "periods": 4384,
+      "sharpe": 0.7986954747691626,
+      "benchmark sharpe": 19.39896492078826,
+      "mean excess": 9.115709397810218e-05
+    },
+    "after": {
+      "periods": 4410,
+      "sharpe": 0.7742030350851399,
+      "benchmark sharpe": 10.687513220942819,
+      "mean excess": 0.0001753657142857143
+    },
+    "too short": false
   },
   "series": [
     ["1993-02-01T05:00:00+00:00", 0.0002425, 0.0002425],

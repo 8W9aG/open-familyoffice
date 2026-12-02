@@ -1978,6 +1978,11 @@
       "name": "bad tick",
       "passed": false,
       "reason": "a warning that doesn't change the verdict (#439): ETH-USD bar 2026-11-27T14:00:00+00:00 moved -4.09% (8.2\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "after the source",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#1342): 17470 periods after the publication of Shen, Urquhart and Wang (2022), 2022-12-31: Sharpe ratio -6.72 against the benchmark's +527.85, mean excess -0.008% a period"
     }
   ],
   "strategy, net": {
@@ -2004,6 +2009,25 @@
     "sharpe": -0.07185410948694111,
     "sharpe, excess": -0.07607147240735844,
     "excess over competitor": -6.227660390996606e-05
+  },
+  "out of sample": {
+    "cite": "Shen, Urquhart and Wang (2022)",
+    "split": "2022-12-31",
+    "at": "publication",
+    "minimum": 36,
+    "before": {
+      "periods": 0,
+      "sharpe": null,
+      "benchmark sharpe": null,
+      "mean excess": null
+    },
+    "after": {
+      "periods": 17470,
+      "sharpe": -6.722161772913921,
+      "benchmark sharpe": 527.8488253518219,
+      "mean excess": -8.215376073268461e-05
+    },
+    "too short": false
   },
   "series": [
     ["2024-12-03T01:00:00+00:00", 5.1e-06, 5.1e-06],
