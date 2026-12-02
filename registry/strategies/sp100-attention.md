@@ -57,3 +57,7 @@ Over the whole run, costs took 88% of the Sharpe ratio before costs. Turnover wa
 
 - Issue #1355: Da, Engelberg & Gao (2011), *Journal of Finance*.
 - Issue #1353, not literature: the harness counts the years before a signal exists.
+
+### Update after #1353
+
+Trimming pre-signal years starts the backtest on 2016-07-06 (2,661 periods). The verdict changes from `candidate` to **`rejected`** (net Sharpe −0.02, DSR 0.471 against 0.95).

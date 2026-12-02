@@ -76,6 +76,8 @@ Turnover was 0.8% a trading day, mean gross exposure was 22.1%, and costs summed
 
 **The thesis did not hold.** Every refutation condition triggered: mean excess return over `1/N` was negative both full-sample (−0.000294/period) and during the active 2011–2026 era (−5.67%/yr), net Sharpe trailed `1/N` (+0.33 vs +0.79 active; +0.57 vs +0.76 full), daily rebalancing costs took 73% of gross Sharpe, and even before costs the top SUE decile slightly lagged the average S&P 100 earnings release (−0.22% over 60 days, `t = −0.24`). This aligns directly with McLean & Pontiff (2016) post-publication decay and Bernard & Thomas's own finding that PEAD was weakest in large, liquid firms.
 
+**Update after #1353:** Trimming pre-SUE years starts the backtest on 2016-08-19 (2,629 periods, 97.9% time in market on the current Volume's Item 2.02 and `eps_diluted_q` data). The verdict stays **`candidate`** (net CAGR +16.5%/yr, net Sharpe +1.12 vs buy-and-hold +1.48 and 1/N +1.56, DSR 1.000, StepM does not clear excess after costs and tax).
+
 ## What it did without
 
 - **Small-cap or mid-cap universe.** Bernard & Thomas (1989) found 60-day drift was nearly twice as large in small firms (5.32%) as in large firms (2.74%); the registry's point-in-time index/XBRL universe covers only S&P 100 mega-caps (and remains survivor-biased).

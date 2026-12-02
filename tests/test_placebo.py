@@ -6,7 +6,7 @@ from dataclasses import replace
 import numpy as np
 import pytest
 
-from open_familyoffice import labels, metrics, placebo, search, searched, spec
+from open_familyoffice import labels, metrics, placebo, ready, search, searched, spec
 from open_familyoffice.evaluation import WARNING
 from open_familyoffice.harness import Settings, evaluate, market
 from open_familyoffice.strategies import targets_for
@@ -146,12 +146,12 @@ def test_harness_reports_placebo_for_searched_strategy_only_and_keeps_verdict():
     checks = [c for c in got.checks if c.name == "placebo search"]
     assert len(checks) == 1 and WARNING in checks[0].reason
 
-    # Re-evaluate with an explicit family and no search: verdict and DSR stay untouched.
+    # Re-evaluate with an explicit family on the trimmed market: verdict and DSR stay untouched.
     points = search.points(grid)
-    runs = [
-        [r for _, r, _ in evaluate(registry, records, p, targets_for(p), AT, Settings(FREE)).series]
-        for p in points
-    ]
+    m = market({t: records[registry.tickers[t].sources[0]] for t in s.tickers}, AT)
+    if start := ready.first_ready(m.times, m.closes, registry, s, records):
+        m = replace(m, times=m.times[start:])
+    runs = [list(searched.point(registry, records, p, m, Settings(FREE)).returns) for p in points]
     others, variance = search.family(runs)
     manual = evaluate(
         registry, records, s, targets_for(s), AT, Settings(FREE), family=(others, variance)
