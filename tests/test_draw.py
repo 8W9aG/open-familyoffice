@@ -300,3 +300,25 @@ def test_the_command_draws_records_and_prints_the_steps(tmp_path, monkeypatch):
     assert len(d.entries(tmp_path / "draws")) == 1  # a dry run leaves the ledger
     clock = CliRunner().invoke(cli.main, ["draw", "--registry", str(tmp_path), "--dry-run"])
     assert clock.exit_code == 0 and json.loads(clock.output)["seed"] >= 0
+
+
+def test_the_ledger_records_the_driver_only_for_a_model_that_isnt_claude(tmp_path, monkeypatch):
+    from open_familyoffice import cli, units
+
+    one = d.draw(_registry(), 1, NOW)
+    assert "driver" not in json.loads(d.record(tmp_path / "a", one).read_text())
+    kept = json.loads(d.record(tmp_path / "b", one, "deepseek/deepseek-flash").read_text())
+    assert kept["driver"] == "deepseek/deepseek-flash"
+
+    # The command reads the driver from the environment that scripts/provider.py sets.
+    monkeypatch.setattr(units, "load", lambda root: _registry())
+    monkeypatch.setenv(d.DRIVER, "muse/muse-spark-1.3-contributor")
+    result = CliRunner().invoke(cli.main, ["draw", "--registry", str(tmp_path), "--seed", "5"])
+    assert result.exit_code == 0, result.output
+    (path,) = (tmp_path / "draws").glob("*.json")
+    assert json.loads(path.read_text())["driver"] == "muse/muse-spark-1.3-contributor"
+    monkeypatch.setenv(d.DRIVER, "")  # an empty value records no driver
+    args = ["draw", "--registry", str(tmp_path / "c"), "--seed", "6"]
+    result = CliRunner().invoke(cli.main, args)
+    (path,) = (tmp_path / "c" / "draws").glob("*.json")
+    assert "driver" not in json.loads(path.read_text())

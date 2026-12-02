@@ -17,6 +17,9 @@
 #   --log PATH                JSONL output file (default: logs/<skill>.jsonl).
 #   --permission-mode MODE    Pass --permission-mode MODE to claude (default: auto).
 #   --max-budget-usd AMOUNT   Cap per-run spend via claude --max-budget-usd.
+#   --provider NAME           Drive each run with another provider's model: deepseek, muse
+#                             or zai (scripts/providers.toml, scripts/provider.py). Each PR
+#                             of such a run stays a draft for a person to review.
 #   --quiet                   Print only the summary line of each run, not its progress.
 #   --stop-file PATH          Stop after the current run when PATH exists (default:
 #                             logs/<skill>.stop). The script deletes the file.
@@ -25,7 +28,7 @@
 set -euo pipefail
 
 usage() {
-  echo "Usage: scripts/agent_loop.sh <land-experiment|next-issue> [--runs N] [--keep-going] [--log PATH] [--permission-mode MODE] [--max-budget-usd AMT] [--quiet] [--stop-file PATH] [--dry-run] [-- <claude args>]" >&2
+  echo "Usage: scripts/agent_loop.sh <land-experiment|next-issue> [--runs N] [--keep-going] [--log PATH] [--permission-mode MODE] [--max-budget-usd AMT] [--provider NAME] [--quiet] [--stop-file PATH] [--dry-run] [-- <claude args>]" >&2
   exit 2
 }
 
@@ -51,6 +54,7 @@ log_file="logs/${skill}.jsonl"
 permission_mode="auto"
 max_budget=""
 quiet=false
+provider=""
 stop_file="logs/${skill}.stop"
 dry_run=false
 extra_args=()
@@ -79,6 +83,11 @@ while [ "$#" -gt 0 ]; do
     --max-budget-usd)
       [ "$#" -ge 2 ] || usage
       max_budget="$2"
+      shift 2
+      ;;
+    --provider)
+      [ "$#" -ge 2 ] || usage
+      provider="$2"
       shift 2
       ;;
     --quiet)
@@ -137,6 +146,13 @@ if [ "${#extra_args[@]}" -gt 0 ]; then
   cmd+=("${extra_args[@]}")
 fi
 
+# With a provider, provider.py sets the environment for its model, then runs claude.
+driver="anthropic"
+if [ -n "$provider" ] && [ "$provider" != anthropic ]; then
+  driver=$(python3 scripts/provider.py driver "$provider")  # fails for an unknown name
+  cmd=(python3 scripts/provider.py exec "$provider" -- "${cmd[@]}")
+fi
+
 if [ "$dry_run" = true ]; then
   printf '%q ' "${cmd[@]}"
   printf '>> %q\n' "$log_file"
@@ -145,7 +161,8 @@ fi
 
 mkdir -p "$(dirname "$log_file")" "$(dirname "$stop_file")"
 events_file="${log_file%.jsonl}.events.jsonl"
-filter=(python3 scripts/token_usage.py --stream "$log_file" --events "$events_file")
+filter=(python3 scripts/token_usage.py --stream "$log_file" --events "$events_file"
+  --driver "$driver")
 if [ "$quiet" = true ]; then
   filter+=(--quiet)
 fi

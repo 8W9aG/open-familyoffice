@@ -1,0 +1,44 @@
+# Model providers that can drive scripts/agent_loop.sh (--provider), as in
+# open-interpretability's openinterpretability/data/providers.toml.
+#
+# A profile never holds an API key. `key_env` names the environment variable that holds
+# it, and `key_keychain` names the macOS keychain entries (service names) to read when
+# the variable and .env have none. scripts/provider.py puts the key in the environment
+# of the command that it runs, and nowhere else.
+#
+# Fields:
+#   base_url      ANTHROPIC_BASE_URL for Claude Code. Empty for Anthropic itself.
+#   model         the model that Claude Code drives with.
+#   small_model   the model for subagents and quick calls (default: model).
+#   key_env       the environment variable that holds the key.
+#   key_keychain  keychain services to read the key from, in order.
+#   key_required  false when Claude Code can use its own login (Anthropic).
+#   env           more environment variables for Claude Code.
+
+[anthropic]
+model = ""
+key_env = "ANTHROPIC_API_KEY"
+key_required = false
+
+[deepseek]
+base_url = "https://api.deepseek.com/anthropic"
+model = "deepseek-flash[1m]"
+small_model = "deepseek-flash"
+key_env = "DEEPSEEK_API_KEY"
+key_keychain = ["open-familyoffice-deepseek", "openinterpretability-deepseek"]
+# Tool search gives a 422 error on `tool_definition`. The context limit is 1M tokens.
+env = { ENABLE_TOOL_SEARCH = "false", ENABLE_CLAUDEAI_MCP_SERVERS = "false", CLAUDE_CODE_AUTO_COMPACT_WINDOW = "800000" }
+
+[muse]
+base_url = "https://api.meta.ai"
+model = "muse-spark-1.3-contributor"
+key_env = "MUSE_API_KEY"
+key_keychain = ["open-familyoffice-muse", "openinterpretability-muse"]
+env = { ENABLE_TOOL_SEARCH = "false" }
+
+[zai]
+base_url = "https://api.z.ai/api/anthropic"
+model = "glm-5.3-flash[1m]"
+key_env = "ZAI_API_KEY"
+key_keychain = ["open-familyoffice-zai", "openinterpretability-zai"]
+env = { CLAUDE_CODE_AUTO_COMPACT_WINDOW = "800000", CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC = "1" }

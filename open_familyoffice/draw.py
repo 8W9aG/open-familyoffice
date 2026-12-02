@@ -40,6 +40,10 @@ CLAIMED_WEIGHT = 0.5  # a held market and horizon's share of its weight
 SUGGESTIONS = 5  # the datasets and tickers an explore draw suggests
 TRADED = tuple(m for m in MARKETS if m != ECONOMIC)  # economic series are read, not traded
 
+# The environment variable that names the model working a draw, when it isn't Claude.
+# scripts/provider.py sets it, with the same name (tests/test_provider.py checks).
+DRIVER = "OFO_DRIVER"
+
 
 @dataclass
 class Draw:
@@ -388,12 +392,14 @@ def path_of(folder: Path, d: Draw) -> Path:
     return folder / f"{d.id}.json"
 
 
-def record(folder: Path, d: Draw) -> Path:
+def record(folder: Path, d: Draw, driver: str | None = None) -> Path:
     """Add a draw to the ledger as a new file, so two draws never touch one file (#1076).
 
     Args:
         folder: The ledger's folder.
         d: The draw.
+        driver: The model that works the draw, as ``<provider>/<model>``, when it isn't
+            Claude (``scripts/provider.py``). None records no driver.
 
     Returns:
         The draw's file. A draw whose id is in the ledger already makes ``open`` raise
@@ -402,7 +408,8 @@ def record(folder: Path, d: Draw) -> Path:
     folder.mkdir(parents=True, exist_ok=True)
     path = path_of(folder, d)  # "x" below opens a new file only
     with path.open("x", encoding="utf-8") as ledger:  # pragma: no mutate, equivalent: UTF-8
-        ledger.write(json.dumps(asdict(d) | {"branch": d.branch}, indent=2) + "\n")
+        extra = {"branch": d.branch} | ({"driver": driver} if driver else {})
+        ledger.write(json.dumps(asdict(d) | extra, indent=2) + "\n")
     return path
 
 

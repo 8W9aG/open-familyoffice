@@ -72,23 +72,28 @@ def extract_result_line(text: str) -> str:
     return lines[-1][:120] if lines else "(no output)"
 
 
-def format_run_line(run_index: int, record: Mapping[str, Any]) -> str:
+def format_run_line(run_index: int, record: Mapping[str, Any], driver: str = "anthropic") -> str:
     """Format one headless loop run as a single status and token line.
 
     Args:
         run_index: 1-based run counter.
         record: Parsed JSON result from ``claude -p --output-format json``.
+        driver: ``<provider>/<model>`` from ``scripts/provider.py``, or "anthropic".
 
     Returns:
         One-line summary with status, total input tokens, output tokens, cost, and result.
+        For another provider, the line names the driver and gives no cost: Claude Code
+        prices each model as an Anthropic model.
     """
     tokens = result_tokens(record)
     status = "error" if record.get("is_error") else "ok"
     summary = extract_result_line(str(record.get("result") or ""))
+    anthropic = driver == "anthropic"
+    cost = f"cost=${tokens['cost_usd']:.2f}" if anthropic else f"driver={driver} | cost=unpriced"
     return (
         f"run {run_index}: {status} | "
         f"in={tokens['total_input']:,} | out={tokens['output_tokens']:,} | "
-        f"cost=${tokens['cost_usd']:.2f} | {summary}"
+        f"{cost} | {summary}"
     )
 
 
@@ -136,7 +141,12 @@ def progress_lines(event: Mapping[str, Any]) -> list[str]:
 
 
 def stream(
-    source: Iterable[str], run_index: int, log: Path, events: Path | None, quiet: bool
+    source: Iterable[str],
+    run_index: int,
+    log: Path,
+    events: Path | None,
+    quiet: bool,
+    driver: str = "anthropic",
 ) -> int:
     """Show a stream-json run as it happens, and keep its result line (#1448).
 
@@ -150,6 +160,7 @@ def stream(
         log: The JSONL file of result lines (``logs/<skill>.jsonl``).
         events: The JSONL file of every event, or None to keep no events.
         quiet: True to print only the summary line.
+        driver: ``<provider>/<model>``, or "anthropic", for the summary line.
 
     Returns:
         0 when the run gave a result with no error, else 1.
@@ -176,7 +187,7 @@ def stream(
             seen = True
             with log.open("a", encoding="utf-8") as handle:
                 handle.write(json.dumps(event) + "\n")
-            print(format_run_line(run_index, event), flush=True)
+            print(format_run_line(run_index, event, driver), flush=True)
             status = 1 if event.get("is_error") else 0
     if not seen:
         print(f"run {run_index}: error | no result event from claude", flush=True)
@@ -383,10 +394,11 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser.add_argument("--stream", type=Path, help="read stream-json on stdin; keep results here")
     parser.add_argument("--events", type=Path, help="with --stream: keep every event here")
     parser.add_argument("--quiet", action="store_true", help="with --stream: summary line only")
+    parser.add_argument("--driver", default="anthropic", help="with --stream: <provider>/<model>")
     args = parser.parse_args(argv)
     # agent_loop.sh pipes each run's stream-json events here, to show the run as it happens.
     if args.stream is not None:
-        return stream(sys.stdin, args.run, args.stream, args.events, args.quiet)
+        return stream(sys.stdin, args.run, args.stream, args.events, args.quiet, args.driver)
     # Streaming mode for agent_loop.sh formats one JSON result per iteration from stdin.
     if args.summary_line:
         record = json.loads(sys.stdin.read())
