@@ -77,6 +77,6 @@ With σ at 2% a day, a fill of 0.1% of the day's volume pays 6.3 bp. A fill of 1
 
 **Capacity follows from the √ law.** A strategy's impact cost grows with the square root of its capital, while its gross return stays the same in proportion. So there is a capital at which costs take the whole edge. `quantitative-portfolio-management.md` gives Isichenko's form of that capacity, under linear and square-root impact. #1382 would report it for each strategy, from #699's impact, beside `stress.liquidity`'s largest share of volume.
 
-**Webster's handbook (#498) is not yet reviewed.** That review should compare its impact models with this page's √ law. The two should agree on Y and δ, or say why not.
+**Webster's handbook (#498) agrees on the form.** `price-impact-handbook.md` reads the same √ law, scaled by daily σ and volume, and also gives no value for Y. It differs on decay: it quotes a power-law decay over days to about half the first day's impact.
 
 **A question for the maintainer.** Should a strategy's verdict use costs with impact, at Y = 1, once #699 lands? That would change the decision rule, so it needs a `PROTOCOL_VERSION` bump (`docs/PROTOCOL.md` §6).
