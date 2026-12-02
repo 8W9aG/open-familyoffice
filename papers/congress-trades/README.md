@@ -2,7 +2,7 @@
 
 Members of Congress must disclose their stock trades within 45 days, and anyone can follow those trades once the reports appear. We ask whether following them can work for an investor who only sees the public filing. We take 13,951 disclosed stock purchases and 15,069 sales filed by 260 members from April 2018 to November 2026, enter each at the close of the first trading day after its filing, and measure its return over SPY after costs. Nine trials, fixed before any price was read, cross three holds (20, 60 and 120 trading days) with three weights (equal, by amount and by member). No trial rejects the null under Holm's correction: the purchases' means range from −1.22% to +1.42%, and the smallest one-sided p-value is 0.13. Purchases do no better than the same members' sales, and no better than random tickers drawn on the same filing days. The purchases' best outcomes are also smaller than random tickers' at the 95th and 99th percentiles. The result fits Belmont et al. (2022), who find no edge for purchases after the STOCK Act even at the trade date.
 
-**Status:** Preprint. Work left: #1167 (the House's reports before 2018, and the rest of the Senate's).
+**Status:** Preprint. Work left: #1386 (re-run on the full 2014–2026 House and 2012–2026 Senate data from #1167, with the chamber split).
 
 ## Introduction
 
