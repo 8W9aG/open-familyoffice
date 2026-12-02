@@ -132,7 +132,7 @@ def _kept(kind: str, unit: Any, folder: Path, registry: Any) -> Any:
 
 def facts(kind: str, units: list[Any], store: Path | None, folder: Path, registry: Any,
           root: Path) -> dict[str, dict[str, Any]]:  # fmt: skip
-    """Each strategy's or portfolio's verdict label, trial count and last pool score (#598).
+    """Each strategy's or portfolio's verdict label and index row (#598, #1056).
 
     Every unit is listed, whatever its label, so the failures show too. The label comes from
     the store's latest evaluation, or from the recorded backtest when the store has none (#874).
@@ -146,9 +146,8 @@ def facts(kind: str, units: list[Any], store: Path | None, folder: Path, registr
         root: The registry's folder, whose git history dates each strategy.
 
     Returns:
-        For a strategy or a portfolio: ``label``, ``trials``, ``score`` and ``row``
-        (:class:`Row`), and ``source`` = "backtest" when the label comes from the recorded
-        backtest. Empty for the other kinds.
+        For a strategy or a portfolio: ``label`` and ``row`` (:class:`Row`), and ``source`` =
+        "backtest" when the label comes from the recorded backtest. Empty for the other kinds.
     """
     if kind not in ("strategies", "portfolios"):
         return {}
@@ -161,8 +160,7 @@ def facts(kind: str, units: list[Any], store: Path | None, folder: Path, registr
         record = found[-1] if found else None
         kept = None if record is not None else _kept(kind, unit, folder, registry)
         line = row(unit, record, kept, scores.get(unit.id), dates.get(unit.id))
-        out[unit.id] = {"label": line.verdict, "trials": line.trials, "score": line.score,
-                        "row": line}  # fmt: skip
+        out[unit.id] = {"label": line.verdict, "row": line}
         if line.source:
             out[unit.id]["source"] = line.source
     return out
@@ -192,17 +190,16 @@ def added(root: Path) -> dict[str, str]:
             cwd=root,
             capture_output=True,
             text=True,
-            check=True,
-            timeout=60,
+            check=True,  # pragma: no mutate, equivalent: a failed git prints nothing anyway
+            timeout=60,  # pragma: no mutate, equivalent: a local git log ends well within it
         ).stdout
     except (OSError, subprocess.SubprocessError):
         return {}
     found: dict[str, str] = {}
     for commit in out.split("\0")[1:]:  # newest first, so the last date seen is the first
         when, *paths = commit.strip().split("\n")
-        for path in paths:
-            if Path(path).parent.name == "strategies" and path.endswith(".yaml"):
-                found[Path(path).stem] = when  # the time, so a day's strategies keep order
+        for path in filter(None, paths):  # the pathspec keeps only strategies' YAML files
+            found[Path(path).stem] = when  # the time, so a day's strategies keep order
     return found
 
 
@@ -217,6 +214,14 @@ def best(rows: list[Row]) -> list[Row]:
     """
 
     def key(r: Row) -> tuple[int, int, float, str]:
+        """A row's place in the ranking.
+
+        Args:
+            r: The row.
+
+        Returns:
+            The verdict's tier, whether the Sharpe ratio is missing, minus the ratio, and the id.
+        """
         tier = TIERS.index(r.verdict) if r.verdict in TIERS else len(TIERS)
         return (tier, r.sharpe is None, -(r.sharpe or 0.0), r.unit.id)
 
@@ -233,7 +238,7 @@ def newest(rows: list[Row]) -> list[Row]:
         The rows in order.
     """
     dated = sorted((r for r in rows if r.added), key=lambda r: r.unit.id)
-    dated.sort(key=lambda r: r.added or "", reverse=True)
+    dated.sort(key=lambda r: str(r.added), reverse=True)  # each one has a date
     return dated + sorted((r for r in rows if not r.added), key=lambda r: r.unit.id)
 
 

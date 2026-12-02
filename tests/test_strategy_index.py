@@ -127,3 +127,39 @@ def test_the_three_pages_are_built_and_link_each_other(root, tmp_path):  # noqa:
     assert 'href="../strategies/pair.html"' in top and "not evaluated" in newest
     assert "strategies: " in index or "strategy: " in index
     assert "No strategies yet." not in index
+
+
+def test_facts_date_each_strategy_but_not_a_portfolio(tmp_path, monkeypatch):
+    registry = tmp_path / "registry"  # the folder whose git history dates the strategies
+    monkeypatch.setattr(si, "added", lambda found: {"a": "2026-11-01T10:00:00+00:00"}
+                        if found == registry else {})  # fmt: skip
+    monkeypatch.setattr(si, "_kept", lambda *_args: None)
+    unit = SimpleNamespace(id="a")
+    found = si.facts("strategies", [unit], None, tmp_path, None, registry)
+    assert found["a"]["row"].added == "2026-11-01T10:00:00+00:00"
+    assert found["a"]["label"] is None and "source" not in found["a"]
+    assert si.facts("portfolios", [unit], None, tmp_path, None, registry)["a"]["row"].added is None
+    assert si.facts("tickers", [unit], None, tmp_path, None, tmp_path) == {}
+
+
+def test_an_evaluation_wins_and_the_backtest_isnt_read(tmp_path, monkeypatch):
+    record = _record(_series([0.01, -0.02, 0.03, 0.01]))
+
+    class Store:
+        def __init__(self, _root):
+            pass
+
+        def scores(self):
+            return {"a": 0.25}
+
+        def evaluations(self, _kind, _id):
+            return [record]
+
+    def unread(*_args):
+        raise AssertionError("the backtest is read only when there is no evaluation")
+
+    monkeypatch.setattr(si, "Climbs", Store)
+    monkeypatch.setattr(si, "_kept", unread)
+    monkeypatch.setattr(si, "added", lambda _root: {})
+    found = si.facts("strategies", [SimpleNamespace(id="a")], tmp_path, tmp_path, None, tmp_path)
+    assert found["a"]["label"] == "candidate" and found["a"]["row"].score == 0.25
