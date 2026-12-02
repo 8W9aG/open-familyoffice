@@ -51,7 +51,7 @@ The book held 6E 35.0% of the hours. Costs came to 18.4% of capital. The harness
 
 **The thesis did not hold.** It named a mean excess over bills after costs at or below zero, or a DSR under the level, as refutations, and both apply. Before costs the US hours earned about nothing for the euro, a positive mean too small to tell from zero in two and a half years. So the pattern didn't show here, and two trades a day turned nothing into a loss.
 
-**The cost unit mattered, but didn't decide it.** On futures the costs were 18.4% of capital, against `eurusd-us-hours`' 103.2% on spot FX over a similar span, so #1189's stock-venue fee was most of the spot version's cost. The rest here is the range-estimated spread (#1175). With no edge before costs, neither fix would save the rule.
+**The cost unit mattered, but didn't decide it.** On futures the costs were 18.4% of capital, against `eurusd-us-hours`' 103.4% on spot FX (its current record, from 2024-02-15), so #1189's stock-venue fee was most of the spot version's cost. The rest here is the range-estimated spread (#1175). With no edge before costs, neither fix would save the rule.
 
 ## What it did without
 
