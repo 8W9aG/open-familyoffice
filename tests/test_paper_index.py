@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
+import runpy
 import shutil
+import sys
 from pathlib import Path
 
 import pytest
@@ -139,3 +141,8 @@ def test_cli_check_and_write(tmp_path, capsys, monkeypatch):
     (tmp_path / "broken" / "README.md").write_text("# Broken\n", encoding="utf-8")
     assert main(["--check", "--folder", str(tmp_path)]) == 1
     assert "broken: missing paper.yml" in capsys.readouterr().err
+
+    monkeypatch.setattr(sys, "argv", ["paper_index", "--check", "--folder", str(tmp_path)])
+    with pytest.raises(SystemExit) as exc:
+        runpy.run_path(paper_index.__file__, run_name="__main__")
+    assert exc.value.code == 1
