@@ -1,0 +1,37 @@
+name: Slow-weighted long-only time-series momentum in financial and metals CME futures
+description: "Revision of time-series-momentum (draw-1202112035, trial 8 of family time-series-momentum) staying strictly inside regulated CME Group futures across all four asset classes of Moskowitz, Ooi & Pedersen (2012): equities (ES, NQ), US Treasuries (ZN, ZB), FX (6E), and metals (GC, HG). At the start of each month it holds long each contract whose trailing 252-weekday return is strictly positive, weighted inversely by its slower 252-weekday volatility (Carver 2023; matching time-series-momentum-long-capped) and capped at one-third per contract so sidelined slots earn three-month Treasury bills (DTB3). Dropping ZC removes unadjusted seasonal crop-year roll cliffs (#464). The benchmark is cash (DTB3). It is prelive: it trades nothing until promoted."
+family: time-series-momentum
+horizon: monthly
+status: prelive
+benchmark: cash
+tickers: [ES, NQ, ZN, ZB, 6E, GC, HG]
+parameters:
+  lookback: 252
+  vol_window: 252
+  zero: 0
+  max_weight: 0.3333
+rule:
+  score:
+    return:
+      of: {price: {days: weekdays}}
+      window: lookback
+  when:
+    gt:
+      a:
+        return:
+          of: {price: {days: weekdays}}
+          window: lookback
+      b: {value: {name: zero}}
+  sizing:
+    weights: inverse_volatility
+    side: long
+    window: vol_window
+    cap: max_weight
+wanted:
+  - dataset: databento-cme-globex
+    provider: Databento
+    access: paid
+    cost: "$179/month"
+    adds: "Contract-level CME Globex OHLCV and top-of-book bid-ask quotes for ES, NQ, ZN, ZB, 6E, GC, HG, and agricultural futures to build Panama back-adjusted roll-free continuous series (#464, #898)."
+    expected: "Replaces Yahoo's unadjusted front-month splice jumps and wide range-estimated spreads with real quoted futures spreads (~0.5-2 bps) and clean roll-adjusted returns."
+    impact: high
