@@ -1,0 +1,17 @@
+{
+  "id": "draw-1202101149",
+  "drawn_at": "2026-12-02T10:11:49.751899+00:00",
+  "seed": 751899,
+  "kind": "strategies",
+  "mode": "revise",
+  "market": "commodities",
+  "horizon": "hourly",
+  "unit": "commodity-etf-intraday-momentum-timed",
+  "notes": [],
+  "redraws": [
+    "market prediction markets: no registered dataset prices it",
+    "market sports betting: no registered dataset prices it"
+  ],
+  "suggestions": {},
+  "branch": "experiment/draw-1202101149"
+}
