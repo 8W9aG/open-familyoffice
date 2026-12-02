@@ -256,7 +256,7 @@ def stamps(start: datetime, end: datetime) -> list[datetime]:
     Returns:
         The times, :data:`STEP` apart, oldest first.
     """
-    epoch = datetime(2000, 1, 1, tzinfo=UTC)
+    epoch = datetime(2000, 1, 1, tzinfo=UTC)  # pragma: no mutate, equivalent: any midnight
     first = epoch + STEP * math.ceil((start - epoch) / STEP)
     return [first + STEP * k for k in range(max(0, math.ceil((end - first) / STEP)))]
 

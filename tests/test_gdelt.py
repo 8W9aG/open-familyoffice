@@ -241,6 +241,19 @@ def test_the_back_fill_reads_each_batch_once_and_resumes_after_a_stop(tmp_path, 
     assert last.asked == [g.BATCH.format(stamp=_stamp(times[1]))]  # only the missing one again
 
 
+def test_the_back_fill_says_how_far_it_is(tmp_path, monkeypatch):
+    made = []
+
+    class Seen(g.Progress):
+        def __init__(self, what, total):
+            made.append((what, total))
+            super().__init__(what, total)
+
+    monkeypatch.setattr(g, "Progress", Seen)
+    g.backfill(Store(tmp_path), REGISTRY, FakeGdelt(AT), AT - 3 * g.STEP, AT, AT)
+    assert made == [("GDELT batches back-filled", 3)]
+
+
 def test_the_back_fill_command(tmp_path, monkeypatch):
     from open_familyoffice import cli, units
 
