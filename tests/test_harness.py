@@ -236,7 +236,7 @@ def test_two_tickers_are_judged_against_both_benchmarks():
     e = evaluate(reg, records, s, lambda _d, _n: {"AAA": 0.5, "BBB": 0.5}, AT, Settings(FREE))
     checks = {c.name: c for c in e.checks}
     survivorship, venues = checks["survivorship"], checks["regulated venues"]
-    assert not survivorship.passed and "prices" in survivorship.reason
+    assert survivorship.passed and "names a fixed set of tickers" in survivorship.reason  # #1058
     assert not venues.passed and venues.reason == (
         "a warning that doesn't change the verdict (#231): AAA, BBB trade on unregulated venues"
     )
@@ -744,6 +744,28 @@ def test_two_biased_datasets_are_both_named():
     e = evaluate(reg, records, s, lambda _d, _n: {"AAA": 0.5, "BBB": 0.5}, AT, Settings(FREE))
     survivorship = next(c for c in e.checks if c.name == "survivorship")
     assert "it reads more, prices, which drop delisted assets" in survivorship.reason
+
+
+def test_a_universe_of_index_members_warns_with_the_members_it_misses():
+    reg, s = _registry(["AAA", "BBB"], survivorship="biased")
+    member = {"gt": {"a": {"member": {"index": "sp100"}}, "b": {"value": {"name": "zero"}}}}
+    s = replace(s, rule={"score": {"price": {}}, "when": member,
+                         "sizing": {"weights": "equal", "side": "long"}},
+                parameters={"zero": 0})  # fmt: skip
+    reg.datasets["index-history"] = replace(
+        reg.datasets["prices"], id="index-history", survivorship="free"
+    )
+    for t in ("AAA", "BBB"):
+        reg.tickers[t] = replace(
+            reg.tickers[t], sources=(*reg.tickers[t].sources, Source("index-history", t))
+        )
+    records = {Source("prices", t): _walk(30, seed=i) for i, t in enumerate(["AAA", "BBB"])}
+    records |= {Source("index-history", f"sp100.{t}"): [_line(0, {"member": 1.0})]
+                for t in ("AAA", "BBB")}  # fmt: skip
+    e = evaluate(reg, records, s, lambda _d, _n: {"AAA": 0.5, "BBB": 0.5}, AT, Settings(FREE))
+    survivorship = next(c for c in e.checks if c.name == "survivorship")
+    assert not survivorship.passed
+    assert "only 2 of the S&P 100's about 100 members" in survivorship.reason
 
 
 # The inverse-volatility benchmark (#332)

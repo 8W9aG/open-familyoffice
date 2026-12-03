@@ -1,0 +1,118 @@
+{
+ "historical_markets": {
+  "markets": [
+   {
+    "ticker": "KXFED-26SEP-T5.25",
+    "event_ticker": "KXFED-26SEP",
+    "open_time": "2025-08-06T14:30:00Z",
+    "close_time": "2026-09-16T17:55:00Z",
+    "status": "finalized",
+    "result": "no",
+    "settlement_ts": "2026-09-16T18:20:58.459351Z",
+    "settlement_value_dollars": "0.0000",
+    "rules_primary": "If the upper bound of the target federal funds rate published on the Federal Reserve's official website is greater than 5.25% following the Federal Reserve's Sep 16, 2026 meeting, then the market resolves to Yes.",
+    "rules_secondary": "This market will expire the first 2:05 PM ET following the release of a Federal Reserve statement for their Sep 16, 2026 meeting or one week following the last day of that meeting."
+   },
+   {
+    "ticker": "KXFED-26SEP-T5.00",
+    "event_ticker": "KXFED-26SEP",
+    "open_time": "2025-08-06T14:30:00Z",
+    "close_time": "2026-09-16T17:55:00Z",
+    "status": "finalized",
+    "result": "no",
+    "settlement_ts": "2026-09-16T18:20:58.459351Z",
+    "settlement_value_dollars": "0.0000",
+    "rules_primary": "If the upper bound of the target federal funds rate published on the Federal Reserve's official website is greater than 5.00% following the Federal Reserve's Sep 16, 2026 meeting, then the market resolves to Yes.",
+    "rules_secondary": "This market will expire the first 2:05 PM ET following the release of a Federal Reserve statement for their Sep 16, 2026 meeting or one week following the last day of that meeting."
+   }
+  ],
+  "cursor": ""
+ },
+ "live_markets": {
+  "markets": [
+   {
+    "ticker": "KXFED-27APR-T6.00",
+    "event_ticker": "KXFED-27APR",
+    "open_time": "2026-09-18T15:00:00Z",
+    "close_time": "2027-04-28T17:55:00Z",
+    "status": "active",
+    "result": "",
+    "settlement_ts": null,
+    "settlement_value_dollars": null,
+    "rules_primary": "If the upper bound of the target federal funds rate published on the Federal Reserve's official website is greater than 6.00% following the Federal Reserve's Apr 28, 2027 meeting, then the market resolves to Yes.",
+    "rules_secondary": "This market will expire the first 2:05 PM ET following the release of a Federal Reserve statement for their Apr 28, 2027 meeting or one week following the last day of that meeting."
+   }
+  ],
+  "cursor": ""
+ },
+ "historical_trades": {
+  "trades": [
+   {
+    "count_fp": "1.00",
+    "created_time": "2026-09-10T21:21:33.910551Z",
+    "is_block_trade": false,
+    "no_price_dollars": "0.9900",
+    "taker_book_side": "bid",
+    "taker_outcome_side": "yes",
+    "taker_side": "yes",
+    "ticker": "KXFED-26SEP-T5.25",
+    "trade_id": "d6e22a50-52b4-a372-f9f3-293d8c247723",
+    "yes_price_dollars": "0.0100"
+   },
+   {
+    "count_fp": "1.00",
+    "created_time": "2026-09-10T21:11:53.599378Z",
+    "is_block_trade": false,
+    "no_price_dollars": "0.9900",
+    "taker_book_side": "bid",
+    "taker_outcome_side": "yes",
+    "taker_side": "yes",
+    "ticker": "KXFED-26SEP-T5.25",
+    "trade_id": "d6e22a3c-f934-81de-2513-8eaefa006933",
+    "yes_price_dollars": "0.0100"
+   },
+   {
+    "count_fp": "1.00",
+    "created_time": "2026-09-10T21:01:08.759226Z",
+    "is_block_trade": false,
+    "no_price_dollars": "0.9900",
+    "taker_book_side": "bid",
+    "taker_outcome_side": "yes",
+    "taker_side": "yes",
+    "ticker": "KXFED-26SEP-T5.25",
+    "trade_id": "d6e22ae5-1714-ae7e-ca0c-74eb2c6fc553",
+    "yes_price_dollars": "0.0100"
+   }
+  ],
+  "cursor": ""
+ },
+ "live_trades": {
+  "trades": [
+   {
+    "count_fp": "0.20",
+    "created_time": "2026-11-14T03:29:10.820486Z",
+    "is_block_trade": false,
+    "no_price_dollars": "0.9900",
+    "taker_book_side": "ask",
+    "taker_outcome_side": "no",
+    "taker_side": "no",
+    "ticker": "KXFED-27APR-T6.00",
+    "trade_id": "0727d560-5c41-835c-ae4a-46fe02111a09",
+    "yes_price_dollars": "0.0100"
+   },
+   {
+    "count_fp": "2.00",
+    "created_time": "2026-11-07T21:02:01.520497Z",
+    "is_block_trade": false,
+    "no_price_dollars": "0.9700",
+    "taker_book_side": "ask",
+    "taker_outcome_side": "no",
+    "taker_side": "no",
+    "ticker": "KXFED-27APR-T6.00",
+    "trade_id": "07276c13-22d9-be27-2503-054c705a403b",
+    "yes_price_dollars": "0.0300"
+   }
+  ],
+  "cursor": ""
+ }
+}

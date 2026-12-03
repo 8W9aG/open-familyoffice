@@ -5,7 +5,12 @@ newest first, and ``/v2/resolutions`` gives a market's outcome. The rules are th
 description, from the Gamma API. There is no historical order book. Full history beyond
 three years needs an on-chain indexer.
 
-A symbol is a market's condition id. The bars are:
+A symbol is a market's condition id, or a series of markets (#1495). ``series:<slug>`` is one
+of Gamma's series, such as ``series:btc-up-or-down-daily``. ``tag:<slug>`` is every event with
+a tag, such as ``tag:us-elections``. A series' pull lists its events, closed and open,
+and records each market's bars as its own series (:mod:`open_familyoffice.prediction_series`).
+Gamma serves an events page of over 50 only compressed, so :func:`get` asks for gzip. A
+market's bars are:
 
 - each trade, at its own time. It holds the price of the outcome traded, the shares, a flag
   for a buy, and the outcome's index (0 is usually "Yes").
@@ -21,22 +26,30 @@ import urllib.parse
 import urllib.request
 from collections.abc import Callable
 from datetime import UTC, datetime, timedelta
+from pathlib import Path
 from typing import Any
 
 from open_familyoffice import web
 from open_familyoffice.kalshi import AGENT, OVERLAP, PAYOUT, PRICE, RULES, SIZE, rules_hash
+from open_familyoffice.prediction_series import Listed, patient, pull
 from open_familyoffice.store import Bar
 
+DATASET = "polymarket"  # the dataset's registry id
 DATA_URL = "https://data-api.polymarket.com/v2"
 GAMMA_URL = "https://gamma-api.polymarket.com/markets"
+EVENTS_URL = "https://gamma-api.polymarket.com/events/keyset"  # pages by a cursor
+SERIES_URL = "https://gamma-api.polymarket.com/series"
+SERIES = {"series": "series_id", "tag": "tag_slug"}  # each kind of series, and its events' filter
+EVENTS_PAGE = 500  # the events a page asks for
+GZIP = b"\x1f\x8b"  # the first two bytes of a gzip stream
 SCALE = 10**18  # a resolution's price is the payout in units of 10^-18
 BUY, OUTCOME, DISPUTED = "buy", "outcome", "disputed"
 
 Get = Callable[[str], Any]  # reads one URL as JSON
 
 
-def get(url: str) -> Any:
-    """One of Polymarket's JSON documents.
+def _once(url: str) -> Any:
+    """One of Polymarket's JSON documents, read once, and decompressed when it is gzip.
 
     Args:
         url: The URL.
@@ -44,10 +57,15 @@ def get(url: str) -> Any:
     Returns:
         The parsed JSON.
     """
-    headers = {"User-Agent": AGENT}  # pragma: no mutate, equivalent: urllib normalises case
+    # urllib normalises a header's case, so the names' case is equivalent.
+    headers = {"User-Agent": AGENT, "Accept-Encoding": "gzip"}  # pragma: no mutate, equivalent
     request = urllib.request.Request(url, headers=headers)  # noqa: S310 (a fixed https URL)
     with urllib.request.urlopen(request, timeout=60) as response:  # noqa: S310 (a fixed https URL)
-        return json.loads(web.read(response, url))
+        raw = web.read(response, url)
+    return json.loads(web.gunzip(raw, url, web.MAX_BYTES) if raw[:2] == GZIP else raw)
+
+
+get = patient(_once)  # one of Polymarket's JSON documents, tried again after a 429
 
 
 def trades(condition: str, since: datetime | None, read: Get) -> list[dict[str, Any]]:
@@ -86,10 +104,11 @@ def _at(when: float | str) -> datetime:
         when: The time.
 
     Returns:
-        It, in UTC.
+        It. A time with no zone, such as a bare date, is in UTC.
     """
     if isinstance(when, str) and not when.isdigit():
-        return datetime.fromisoformat(when)
+        found = datetime.fromisoformat(when)
+        return found if found.tzinfo else found.replace(tzinfo=UTC)
     return datetime.fromtimestamp(float(when), UTC)
 
 
@@ -143,24 +162,119 @@ def bars(market: dict[str, Any] | None, resolution: dict[str, Any] | None,
     return [Bar(when.isoformat(), values) for when, values in kept.items()]
 
 
-def fetch(symbol: str, horizon: str, last: str | None, read: Get = get) -> list[Bar]:
-    """Pull one Polymarket market's trades, rules and resolution.
+def _since(last: str | None) -> datetime | None:
+    """The time to read trades from: :data:`OVERLAP` before the last bar, or None for all.
 
     Args:
-        symbol: The market's condition id.
-        horizon: Unused: the bars are events.
-        last: The time of the series' last bar, or None for the whole window.
+        last: The time of the series' last bar, or None.
+
+    Returns:
+        The time.
+    """
+    return datetime.fromisoformat(last) - OVERLAP if last else None
+
+
+def _market_bars(condition: str, market: dict[str, Any] | None, last: str | None,
+                 read: Get) -> list[Bar]:  # fmt: skip
+    """A market's bars, from its Gamma record, its resolution and its trades.
+
+    Args:
+        condition: The market's condition id.
+        market: Its Gamma record, or None.
+        last: The time of its last bar, or None for the whole window.
         read: Reads a URL as JSON.
 
     Returns:
         The bars (:func:`bars`).
     """
-    del horizon  # the bars are events
-    since = datetime.fromisoformat(last) - OVERLAP if last else None
-    quoted = urllib.parse.quote(symbol)
-    markets = read(f"{GAMMA_URL}?condition_ids={quoted}&closed=true") or read(
-        f"{GAMMA_URL}?condition_ids={quoted}"
-    )
-    resolutions = read(f"{DATA_URL}/resolutions?condition={quoted}")["data"]
-    return bars(markets[0] if markets else None, resolutions[0] if resolutions else None,
-                trades(symbol, since, read))  # fmt: skip
+    resolutions = read(f"{DATA_URL}/resolutions?condition={urllib.parse.quote(condition)}")["data"]
+    return bars(market, resolutions[0] if resolutions else None,
+                trades(condition, _since(last), read))  # fmt: skip
+
+
+def series_filter(symbol: str, read: Get) -> tuple[str, str] | None:
+    """The events filter of a series' symbol, or None for a market's condition id.
+
+    Args:
+        symbol: ``series:<slug>``, ``tag:<slug>``, or a condition id.
+        read: Reads a URL as JSON.
+
+    Returns:
+        The filter's name and value, such as ("tag_slug", "us-elections"). A series' slug is
+        read as its id, as the events filter takes only the id.
+
+    Raises:
+        ValueError: Gamma has no series with the slug.
+    """
+    kind, colon, slug = symbol.partition(":")
+    if not colon or kind not in SERIES:
+        return None
+    if kind == "tag":
+        return SERIES[kind], slug
+    found = read(f"{SERIES_URL}?slug={urllib.parse.quote(slug)}")
+    if not found:
+        raise ValueError(f"Polymarket has no series {slug!r}")
+    return SERIES[kind], str(found[0]["id"])
+
+
+def series_markets(name: str, value: str, read: Get) -> dict[str, dict[str, Any]]:
+    """Every market of a series' events, closed and open, each once, by its condition id.
+
+    Args:
+        name: The events filter, such as "tag_slug".
+        value: Its value.
+        read: Reads a URL as JSON.
+
+    Returns:
+        Each market's Gamma record, with its event's start and end where it has none.
+
+    Raises:
+        RuntimeError: There were still pages after :data:`web.MAX_PAGES`.
+    """
+    found: dict[str, dict[str, Any]] = {}
+    for closed in ("true", "false"):
+        query = {name: value, "limit": EVENTS_PAGE, "closed": closed}
+        for _ in range(web.MAX_PAGES):
+            page = read(f"{EVENTS_URL}?" + urllib.parse.urlencode(query))
+            for event in page["events"]:
+                for m in event.get("markets", []):
+                    found[m["conditionId"]] = m | {k: m.get(k) or event.get(k)
+                                                   for k in ("startDate", "endDate")}  # fmt: skip
+            if not page.get("next_cursor"):
+                break
+            query["after_cursor"] = page["next_cursor"]
+        else:
+            raise RuntimeError(web.too_many_pages(f"Polymarket {name}={value} events"))
+    return found
+
+
+def fetch(symbol: str, horizon: str, last: str | None, read: Get = get,
+          root: Path | None = None) -> list[Bar]:  # fmt: skip
+    """Pull one Polymarket market's trades, rules and resolution, or each market of a series.
+
+    Args:
+        symbol: The market's condition id, or a series (:func:`series_filter`).
+        horizon: The bars' horizon. A market's bars are events, so only a series uses it,
+            to pick its markets' files.
+        last: The time of the series' last bar, or None for the whole window. A series
+            reads each market's own last bar instead.
+        read: Reads a URL as JSON.
+        root: The store's root, where a series records its markets (``fetchers.ROOTED``).
+
+    Returns:
+        A market's bars (:func:`bars`), or a series' membership bars
+        (:func:`prediction_series.pull`). A market of a series with no start or no end is
+        left out of it.
+    """
+    which = series_filter(symbol, read)
+    if which is None:
+        quoted = urllib.parse.quote(symbol)
+        markets = read(f"{GAMMA_URL}?condition_ids={quoted}&closed=true") or read(
+            f"{GAMMA_URL}?condition_ids={quoted}"
+        )
+        return _market_bars(symbol, markets[0] if markets else None, last, read)
+    records = series_markets(*which, read)
+    listed = [Listed(c, _at(r["startDate"]), _at(r["endDate"])) for c, r in records.items()
+              if r.get("startDate") and r.get("endDate")]  # fmt: skip
+    return pull(root, DATASET, listed,
+                lambda c, end: _market_bars(c, records[c], end, read), horizon)  # fmt: skip

@@ -1,0 +1,9 @@
+name: Kalshi's Fed rate decision markets (KXFED)
+market: prediction markets
+venue: Kalshi
+regulated: true
+currency: USD
+fees: kalshi
+sources:
+  - dataset: kalshi
+    symbol: KXFED
