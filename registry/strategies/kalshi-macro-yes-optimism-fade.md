@@ -65,4 +65,4 @@ This agrees with the source's own calibration result for broad-based markets mor
 
 ## Literature
 
-- #1782: review Bartlett and O'Hara (2026).
+- Bartlett and O'Hara (2026): #1782.
