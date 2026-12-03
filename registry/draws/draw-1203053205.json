@@ -1,0 +1,26 @@
+{
+  "id": "draw-1203053205",
+  "drawn_at": "2026-12-03T05:32:05.212978+00:00",
+  "seed": 212978,
+  "kind": "portfolios",
+  "mode": "explore",
+  "market": "sports betting",
+  "horizon": "quarterly",
+  "unit": null,
+  "notes": [],
+  "redraws": [],
+  "suggestions": {
+    "strategies": [
+      "bitcoin-attention",
+      "football-favourites-southern-europe",
+      "futures-risk-parity-unlevered",
+      "g10-fx-carry",
+      "gold-vix-safe-haven",
+      "yen-stress-exit"
+    ],
+    "weighting": [
+      "hrp"
+    ]
+  },
+  "branch": "experiment/draw-1203053205"
+}

@@ -1,0 +1,9 @@
+name: The slow football betting rules under inverse-volatility weights
+description: "Every football betting rule that acts monthly or quarterly, as sleeves of one bankroll: football-promoted-away-start (promoted teams away in their first nine matches, D1 and I1), football-flb-calibration (favourite-longshot calibration, E0 to E3) and football-cod-overreaction (teams whose last month ran below their odds, E0 to E3). Each sleeve's weight is in inverse proportion to the volatility of its last 500 match-date returns less the bill rate, set again once each month. The claim is that equal risk on close to uncorrelated sleeves gives a Sharpe ratio over cash above each member's. The benchmark is cash."
+status: prelive
+weighting: inverse_volatility
+window: 500
+strategies:
+  - strategy: football-cod-overreaction
+  - strategy: football-flb-calibration
+  - strategy: football-promoted-away-start
