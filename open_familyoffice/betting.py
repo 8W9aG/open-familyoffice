@@ -223,6 +223,7 @@ def load_matches(root: Path, divisions: Sequence[str], when: datetime) -> list[M
     Returns:
         Completed matches sorted by ``(played, division, home, away)``.
     """
+    football.require(root, divisions)  # a division with no file raises FileNotFoundError
     found = [
         m
         for div in divisions
