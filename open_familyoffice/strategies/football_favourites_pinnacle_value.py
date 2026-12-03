@@ -2,9 +2,10 @@
 
 This is :mod:`football_favourites_southern_europe` with one more check on the price. Pinnacle's
 pre-closing home, draw and away odds, as probabilities scaled to sum to 1, give each team's fair
-odds. A team is backed only when its best price among the other bookmakers in
-:data:`football_favourites_best_price.BOOKS` falls in its division's range and is above its fair
-odds by more than ``min_edge``. The bet is at that price, with that bookmaker. Draws aren't bet.
+odds. The rule takes a team's best price among the other bookmakers in
+:data:`football_favourites_best_price.BOOKS`. It backs the team only when that price falls in its
+division's range and is above its fair odds by more than ``min_edge``. The bet is at that price,
+with that bookmaker. Draws aren't bet.
 
 When Pinnacle's prices are missing, or the match is played after :data:`PINNACLE_STALE_FROM`,
 there is no bet. The forecast for the scoring checks is Pinnacle's scaled probabilities when it
@@ -40,7 +41,8 @@ def fair_probs(match: betting.Match) -> tuple[float, float, float] | None:
     quote = match.three_way(REFERENCE, football.PRE)
     if quote is None:
         return None
-    implied = [1.0 / o for o in quote]
+    # pragma: no mutate, equivalent: a common factor on the implied odds cancels in the scaling
+    implied = [1.0 / o for o in quote]  # pragma: no mutate
     total = sum(implied)
     return (implied[0] / total, implied[1] / total, implied[2] / total)
 
@@ -59,7 +61,9 @@ def forecast(
     Returns:
         The forecast with its bets, or None when no bookmaker has all three prices.
     """
-    base = best_price.forecast(match, 0.0)
+    # The bound of 0 is under every price, so the parent's forecast comes with no bet.
+    # pragma: no mutate, equivalent: decimal odds are above 1, so 0 and 1 act the same
+    base = best_price.forecast(match, 0.0)  # pragma: no mutate
     if base is None:
         return None
     fair = fair_probs(match)

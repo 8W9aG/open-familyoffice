@@ -114,3 +114,13 @@ def test_step_without_min_edge_takes_any_excess() -> None:
     spain = _match({"PS": PINNACLE, "B365": (1.67, 3.5, 6.0)}, "SP1")
     forecasts, _ = fpv.step([], [spain], {"SP1_min_odds": 1.09, "SP1_max_odds": 3.12})
     assert forecasts[0].bets == (betting.Bet(0, 1.0, "B365", 1.67),)
+
+
+def test_each_team_takes_its_own_best_price_and_the_lower_bound_is_included() -> None:
+    # WH has the longer home price, B365 the longer away price: the away bet is with B365.
+    pinnacle = (PINNACLE[2], PINNACLE[1], PINNACLE[0])
+    match = _match({"PS": pinnacle, "B365": (5.0, 3.5, 1.75), "WH": (6.0, 3.5, 1.7)})
+    fc = fpv.forecast(match, 1.75, 1.8, 0.0)
+    assert fc is not None
+    assert fc.match_key == match.key
+    assert fc.bets == (betting.Bet(2, 1.0, "B365", 1.75),)
