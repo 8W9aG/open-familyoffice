@@ -17,3 +17,47 @@ Draw `draw-1203022009`: explore, commodities, quarterly.
 **The result expected.** A positive mean excess return over the benchmark, with a Sharpe ratio of the long-short book above 0, and a positive mean after the source's sample end (2012 on).
 
 **What refutes it.** A long-short Sharpe ratio at or below 0 over the full sample, or a mean excess at or below 0 after 2011.
+
+## The test
+
+`uv run python scripts/backtest.py commodity-etf-low-volatility`, one trial, on Yahoo's daily bars from 2007-07-03 to 2026-12-02 (4,886 periods), rebalanced at the start of each quarter.
+
+**Verdict label: rejected.** The deflated Sharpe ratio is 0.741 against the level 0.95, over 1 trial. StepM rejects a zero alpha at a family-wise error of 10%, but the mean excess over the benchmark after costs is −0.000140 a period.
+
+| Metric | The strategy, net | Buy and hold of the six | 1/N of the six |
+| --- | --- | --- | --- |
+| A year | +1.1% | +3.8% | +2.1% |
+| Volatility | 13.6% | 18.9% | — |
+| Sharpe ratio | +0.03 | +0.21 | +0.21 |
+| Max drawdown | −35.4% | −58.0% | −71.4% |
+| Beta to the benchmark | −0.33 | 1 | — |
+| Mean gross exposure | 100.9% | 100% | 100% |
+
+The costs take 21% of the Sharpe ratio before costs.
+
+**The `after the source` check.** Split at the source's sample end, 2011-12-31:
+
+| Span | Periods | Sharpe ratio | The benchmark's | Mean excess a period |
+| --- | --- | --- | --- | --- |
+| 2007-07 to 2011-12 | 1,135 | +0.53 | +0.38 | −0.000130 |
+| 2012-01 to 2026-12 | 3,751 | +0.05 | +0.26 | −0.000143 |
+
+The edge did not hold after the source's date. The long-short book had a Sharpe ratio of +0.53 in the paper's own years, and only +0.05 after them.
+
+**The thesis did not hold.** It named a mean excess at or below 0 after 2011 as a refutation, and that mean is −0.000143 a period. The full-sample Sharpe ratio, +0.03, is above 0 but indistinguishable from it. The book has a beta of −0.33 to the long-only benchmark, so most of its shortfall to the benchmark is the commodity premium it gave up. But even as a market-neutral book, its +0.05 Sharpe ratio after 2011 is no evidence of a low-volatility premium in these funds.
+
+A probable cause, not checked here: with six funds, the ranking may seldom change. Gold and agriculture funds are usually calmer than oil and silver funds, so the book may be mostly a fixed bet long the one pair against the other, not a rotation on a signal. The weights by quarter were not read.
+
+## What it did without
+
+- **Idiosyncratic volatility.** Total volatility stands in for it. The grammar has no regression of a fund's returns on a commodity factor.
+- **A broad cross-section.** Six funds, not the paper's 27 futures, so each leg has two funds, and the rank seldom changes.
+- **The paper's own rule.** Its full text could not be read, so the window (252 days), the quantile (top and bottom 2 of 6) and the holding period (a quarter, from the draw) are not the paper's.
+- **History.** The DB funds start in 2007, so the span before the source's sample end is only four and a half years.
+
+## Datasets wanted
+
+Recorded under `wanted` in the YAML: continuous commodity futures with stated rolls (Norgate Data, paid), for a cross-section of about 27 contracts from 1985, on which the paper's idiosyncratic volatility could be estimated.
+
+## Literature issues opened
+- #1544: Fuertes, Miffre and Fernandez-Perez (2015).
