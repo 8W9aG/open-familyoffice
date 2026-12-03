@@ -33,6 +33,7 @@ def test_jump_finds_the_side_that_fell_by_the_move():
     assert _jump(_contract("M", [(2, 0.50)], 0.59)) is None
     assert _jump(_contract("M", [(2, 0.50)], 0.50)) is None
     assert _jump(_contract("M", [(2, 0.50)], 0.45), move=0.05) == YES
+    assert _jump(_contract("M", [(2, 0.80)], 0.20), move=0.60) == YES
 
 
 def test_jump_reads_the_last_trade_at_or_before_fresh_as_the_price_before():
@@ -112,3 +113,11 @@ def test_step_reads_its_parameters():
 def test_step_reads_the_band_at_the_last_price_rounded_to_the_cent():
     edge = _contract("EDGE", [(2, 0.97)], 0.8549)
     assert k.step(AT, [edge], {}, None)[0] == [Order("EDGE", YES, k.STAKE)]
+
+
+def test_step_reads_the_band_at_the_last_of_several_trades():
+    # The first trades are in the band; only the last one, at 14c, is read, and it is not.
+    late = _contract("LATE", [(5, 0.50), (2, 0.30)], 0.14)
+    assert k.step(AT, [late], {}, None)[0] == []
+    inside = _contract("INSIDE", [(5, 0.10), (2, 0.30)], 0.15)
+    assert k.step(AT, [inside], {}, None)[0] == [Order("INSIDE", YES, k.STAKE)]

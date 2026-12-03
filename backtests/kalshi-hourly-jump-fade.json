@@ -1,8 +1,8 @@
 {
   "strategy": "kalshi-hourly-jump-fade",
-  "fingerprint": "427338d01bd2a2c45db5e278400565357f63ec814427e0d812e1f27f4e79715b",
+  "fingerprint": "bb753a0e8862b084b21f88635c63c4e4899fb8154667727579f99593faeeddb4",
   "context": "4eef6aa1080b4da1c2326e03f289cb78404d331cac86311798dec1db15ac2813",
-  "run": "2026-12-03T17:54:12.997833+00:00",
+  "run": "2026-12-03T18:02:45.313343+00:00",
   "start": "2021-07-02T00:00:00+00:00",
   "end": "2026-12-03T00:00:00+00:00",
   "periods": 1981,

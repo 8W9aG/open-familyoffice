@@ -2,8 +2,8 @@
 
 The thesis is that a thin market overreacts to one hour's flow. Each hour, the rule reads
 each open market that closes within ``days_to_close`` days and traded in the last ``fresh``.
-Its last yes price is p. Its yes price before is q: the price of its last trade strictly before
-``fresh`` before the decision, when that trade is in the last ``base`` hours. When yes rose by
+Its last yes price is p. Its yes price before is q, from its last trade strictly before
+``fresh`` before the decision. That trade must be in the last ``base`` hours. When yes rose by
 ``move`` or more, the rule buys no, and when it fell by ``move`` or more, the rule buys yes.
 It buys only a side priced from ``low`` to ``high``, with ``stake`` of the bankroll.
 :mod:`open_familyoffice.event_replay` fills it as a taker within the hour and holds it to its
@@ -28,9 +28,7 @@ HIGH = 0.85  # the dearest price of the side that is bought
 STAKE = 0.02  # the share of the bankroll for each market
 
 
-def jump(
-    c: Contract, at: datetime, fresh: timedelta, base: timedelta, move: float
-) -> str | None:
+def jump(c: Contract, at: datetime, fresh: timedelta, base: timedelta, move: float) -> str | None:
     """The side of a contract that fell by ``move`` or more since ``fresh`` before ``at``.
 
     Args:
@@ -53,10 +51,11 @@ def jump(
         return None
     before = c.trades[kept - 1]
     # Prices are in cents, so the move is read in whole cents.
-    change = round(round(c.trades[-1].price, 2) - round(before.price, 2), 2)
-    if change <= -move:
+    change = round(c.trades[-1].price * 100) - round(before.price * 100)
+    least = round(move * 100)
+    if change <= -least:
         return YES
-    if change >= move:
+    if change >= least:
         return NO
     return None
 
