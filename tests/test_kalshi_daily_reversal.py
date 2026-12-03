@@ -81,3 +81,11 @@ def test_step_reads_its_parameters():
     assert k.step(AT, [_contract("NEW", 0.50, 0.85, closes_in=5, before_age=1.9)], params)[0] == []
     assert k.step(AT, [_contract("SMALL", 0.60, 0.85, closes_in=5, before_age=2)], params)[0] == []
     assert k.step(AT, [_contract("DEAR", 0.50, 0.91, closes_in=5, before_age=2)], params)[0] == []
+
+
+def test_step_reads_the_price_now_from_the_last_trade():
+    c = _contract("M", 0.40, 0.60)
+    middle = Trade(AT - timedelta(days=0.5), 0.40, 5, True)
+    trades = (c.trades[0], middle, c.trades[1])
+    moved = Contract(c.market, c.series, c.opened, c.closes, trades, None, None)
+    assert k.step(AT, [moved], {})[0] == [Order("M", NO, k.STAKE)]
