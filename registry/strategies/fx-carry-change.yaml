@@ -1,0 +1,27 @@
+name: Currencies whose rate gap widened over the last quarter, held a quarter
+description: "At the start of each quarter, ranks seven dollar pairs (AUDUSD, EURUSD, GBPUSD, NZDUSD, USDCAD, USDCHF, USDJPY) by the change in their carry over the last 63 daily bars. Carry is the base currency's 3-month interbank rate less the quote currency's, as known at each bar (OECD rates from FRED, #1415). It holds the two pairs whose carry rose the most long and the two whose carry fell the most short, in equal shares. The idea comes from Ang and Chen's working paper on yield-curve predictors of currency returns, whose text could not be read. Each pair earns its own carry and pays its quoted spread and IBKR's FX commission. It is prelive: it trades nothing until promoted."
+horizon: quarterly
+status: prelive
+tickers: [AUDUSD, EURUSD, GBPUSD, NZDUSD, USDCAD, USDCHF, USDJPY]
+parameters:
+  quarter: 63
+  top: 2
+rule:
+  score: difference(carry, lag(carry, quarter))
+  sizing:
+    weights: equal
+    side: long_short
+    top: top
+wanted:
+  - dataset: daily 3-month interbank or OIS rates for G10 currencies
+    provider: central banks or LSEG
+    access: paid
+    adds: the rate change as the market prices it each day, not a monthly average published late
+    expected: a timelier signal, so less lag between a central bank's move and the trade
+    impact: medium
+  - dataset: daily 3-month FX forward points for G10 pairs
+    provider: LSEG or Bloomberg
+    access: paid
+    adds: the market's own rate differential for each pair, from covered interest parity
+    expected: a carry change that matches the carry each pair earns
+    impact: medium
