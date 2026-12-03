@@ -4,6 +4,12 @@ Draw `draw-1203054525`: an explore draw for a weekly portfolio in the sports bet
 
 The draw suggested `eth-btc-ratio-hourly` and `football-ghost-games-away`, with `shrunk_min_variance` weighting. The betting-portfolio harness can't hold a betting strategy beside a price strategy (`open_familyoffice/betting_portfolios.py`), so `eth-btc-ratio-hourly` can't be a member. `football-ghost-games-away` acts daily, so it is left out for the draw's weekly horizon. Its bets also fall only from May 2020 to June 2021, so its sleeve is cash on almost every date. The weighting is the draw's own.
 
+## In brief
+
+- **Claim:** Shrunk minimum-variance weights give the weekly football betting rules a higher Sharpe ratio over cash than each rule alone.
+- **Rule:** Hold `football-midweek-away`, `football-relegation-sensitive-games` and `football-relegation-sensitive-games-second-divisions`, with shrunk minimum-variance weights over 500 dates, rebalanced weekly.
+- **Result:** Sharpe -0.54 and -0.3% a year, against bills' +1.9% a year, from 2000 to 2026, with a drawdown of 37%; rejected.
+
 ## The members
 
 The rule that chooses the members does not read their results: every football rule with a betting replay whose horizon is weekly. They are:

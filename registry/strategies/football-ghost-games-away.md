@@ -2,6 +2,12 @@
 
 Draw `draw-1203032848`: an explore draw for a daily strategy in the sports betting market. This thesis was written before any test. A betting strategy is replayed match by match, so the run is on match dates. The rule's clock is the day: it reads only each match's date and its prices.
 
+## In brief
+
+- **Claim:** Bookmakers were slow to price the fall of the home advantage in matches without spectators, so the away team was too long.
+- **Rule:** Bet one unit on the away team at the best pre-match price in each league match from 1 May 2020 to 30 June 2021.
+- **Result:** Sharpe +0.17 and +1.3% a year, against bills' +1.9% a year, from 2000 to 2026, with a drawdown of 69%; rejected.
+
 ## The claim
 
 When the COVID-19 pandemic shut the stadiums, the home advantage fell, because the crowd makes much of it. The bookmakers were slow to price that fall, so in matches without spectators ("ghost games") the home team was too short and the away team too long. So back the away team, one unit, at the best pre-match price among individual bookmakers, in each league match played from 1 May 2020 to 30 June 2021, the span of the ghost games. Over the ten registered divisions, the return per unit staked is above 0.

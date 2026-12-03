@@ -2,6 +2,12 @@
 
 Draw `draw-1203035849`: an explore draw for a daily strategy in the sports betting market. The draw suggested the divisions that no strategy uses much yet: the Bundesliga (D1), Serie B (I2), the Segunda División (SP2), the Greek Super League (G1) and La Liga (SP1). This thesis was written before any test. A betting strategy is replayed match by match, so the run is on match dates.
 
+## In brief
+
+- **Claim:** Bookmakers underrate an away team that is the favourite, so backing it returns more than its cost.
+- **Rule:** Bet one unit on the away team at the best pre-match price in each match where its mean odds are below the home team's.
+- **Result:** Sharpe -0.66 and -13.4% a year, against bills' +1.9% a year, from 2000 to 2026, with a drawdown of 98%; rejected.
+
 ## The claim
 
 When the away team is the favourite, the bookmakers underestimate its chance to win. So back the away team, one unit, at the best pre-match price among individual bookmakers, in each league match where the bookmakers' mean odds on the away team are below their mean odds on the home team. Over the five divisions, the return per unit staked is above 0.

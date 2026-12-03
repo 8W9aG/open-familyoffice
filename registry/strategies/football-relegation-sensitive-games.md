@@ -2,6 +2,12 @@
 
 Draw `draw-1203001952`: an explore draw for a weekly strategy in the sports betting market. The draw suggested the SP1, G1, I1, E1 and E2 tickers. This thesis was written before any test. A betting strategy is replayed match by match, so the run is on match dates. The weekly horizon is the rule's clock: the rule reads the league table as it stands before each round, and acts only in a team's last round of the season.
 
+## In brief
+
+- **Claim:** On the last day, a team in danger of relegation wins more often than its odds say against an opponent with nothing at stake.
+- **Rule:** Bet one unit on the team in danger to win, at the best pre-match price, in its last match of the season.
+- **Result:** Sharpe +0.73 and +1.6% a year, against bills' +1.9% a year, from 2000 to 2026, with a drawdown of 6%; rejected.
+
 ## The claim
 
 On the last day of a league season, a team that is in danger of relegation plays an opponent for whom the result changes nothing. The team in danger gets the result it needs much more often than in its other matches against the same opponent. If the odds price only the two teams' strength and not the difference in what is at stake, the team in danger is too long. So back the team in danger to win, one unit, at the best pre-match price among individual bookmakers. Over La Liga, Serie A, the Championship and League One, the return per unit staked is above 0.

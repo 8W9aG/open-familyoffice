@@ -1,5 +1,11 @@
 # Dixon–Coles Football (English Divisions)
 
+## In brief
+
+- **Claim:** A Dixon-Coles score model of English football finds bets that beat the bookmakers' pre-match odds.
+- **Rule:** Bet 1% of the bankroll on any outcome whose model probability is over 1.10 times the bookmaker's implied probability.
+- **Result:** Sharpe -1.31 and -57.3% a year, against bills' +1.9% a year, from 2000 to 2026, with a drawdown of 100%; rejected.
+
 ## Hypothesis
 
 Dixon & Coles (1997) model association football scores as a bivariate Poisson process with team attack strengths ($\alpha_i$), defence weaknesses ($\beta_j$), home advantage ($\gamma$), a low-score dependence factor $\tau(x, y; \lambda, \mu, \rho)$ for $(0, 0), (1, 0), (0, 1), (1, 1)$, and exponential time weighting $\exp(-\xi \Delta t)$ in half-weeks (`docs/literature/dixon-coles-football.md`). Pooling all four English league divisions (`E0`, `E1`, `E2`, `E3`) lets promotion and relegation calibrate cross-division strength.

@@ -2,6 +2,12 @@
 
 Draw `draw-1202140447`: an explore draw for a quarterly strategy in the bond market. This thesis was written before any test.
 
+## In brief
+
+- **Claim:** Treasuries that beat stocks over the year keep rising, so hold them then.
+- **Rule:** Each quarter, hold TLT while its 252-day return is above SPY's, else bills.
+- **Result:** Sharpe -0.10 against TLT's +0.12 from 1993 to 2026, with a drawdown of 35% against 49%; candidate.
+
 ## The claim
 
 Past stock-market returns predict bond returns with a negative sign, and past bond returns predict them with a positive sign. So at the start of each quarter, hold TLT, the 20+ year Treasury ETF, when its own return over the last 12 months is above SPY's, and three-month bills otherwise. The rule earns more per unit of risk than TLT bought and held, because it steps out of long bonds after strong years for stocks and weak years for bonds.

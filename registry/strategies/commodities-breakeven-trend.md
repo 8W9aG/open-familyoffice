@@ -2,6 +2,12 @@
 
 Draw `draw-1202103537`: an explore draw for a monthly strategy in the commodities market. This thesis was written before any test.
 
+## In brief
+
+- **Claim:** Commodities rise with inflation news, and the bond market prices that news before CPI shows it.
+- **Rule:** At the start of each month, hold DBA, DBB, DBE, GLD and SLV in equal shares while the 10-year breakeven rate has risen over 63 days, else bills.
+- **Result:** Sharpe +0.19 against the equal-weight book's +0.48 from 2004 to 2026, with a drawdown of 43% against 46%; rejected.
+
 ## The claim
 
 Commodities rise with inflation news, and the bond market prices that news at once, where CPI shows it months later. So at the start of each month, hold five commodity ETFs in equal shares while the 10-year breakeven inflation rate has risen over the last three months, and bills while it has fallen. The book earns a higher Sharpe ratio than holding the five throughout.

@@ -2,6 +2,12 @@
 
 Draw `draw-1202234709`: a revise draw for a quarterly strategy in the equities market, of `graham-defensive`. This thesis was written before any test. It is a new trial in that unit's family (`family: graham-defensive`).
 
+## In brief
+
+- **Claim:** Holding the S&P 100 stocks that pass the most of Graham's defensive tests beats the universe.
+- **Rule:** Each quarter, hold the ten members that pass the most of seven tests, in equal shares, with ties broken by earnings yield.
+- **Result:** Sharpe +0.81 against 1/N's +1.26 from 2016 to 2026, with a drawdown of 19% against 24%; candidate.
+
 ## What failed before
 
 `graham-defensive` held, in equal shares, each S&P 100 member that passed all seven of Graham's tests for the defensive investor, scored on XBRL filings as filed by then. From 2016-04 to 2026-12 it earned 0.6% a year, against 15.3% a year for 1/N of the universe, with a Sharpe ratio of −0.38. Its verdict was `rejected`. The cause was not the stocks it picked. It held stocks only 4.7% of the time, and held cash for the rest. Almost no S&P 100 member passes all seven tests at once: a current ratio of 2 and a price of at most 15 times average earnings rarely meet in today's large companies. So the earlier unit tested a cash account, not Graham's selection.

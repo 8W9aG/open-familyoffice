@@ -2,6 +2,12 @@
 
 Draw `draw-1202033539`: a revise draw for `time-series-momentum` (monthly, a strategy that holds crypto). It is a new trial in that family. `time-series-momentum` and `time-series-momentum-etf` stay published unchanged. This thesis was written before any test.
 
+## In brief
+
+- **Claim:** Time-series momentum improves when volatility weights use a year of data in place of 63 days.
+- **Rule:** Each month, hold each of SPY, TLT, GLD, USO, EURUSD and BTC-USD long if its 252-day return is positive, else short, weighted by 252-day inverse volatility.
+- **Result:** Sharpe +0.30 against 1/N's +0.47 from 1994 to 2026, with a drawdown of 31% against 49%; rejected.
+
 ## What failed so far
 
 - `time-series-momentum` (GC and CL futures): costs took 59% of its Sharpe ratio, and its net Sharpe ratio was 0.45.

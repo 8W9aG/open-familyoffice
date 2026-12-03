@@ -2,6 +2,12 @@
 
 Draw `draw-1203055910`: an explore draw for a daily strategy in the sports betting market. This thesis was written before any test. A betting strategy is replayed match by match, so the run is on match dates. The daily horizon is the rule's clock: it reads only each fixture's own pre-match prices on its day.
 
+## In brief
+
+- **Claim:** In a match that the market sees as close, the draw is too long, so backing it returns more than its cost.
+- **Rule:** Bet one unit on the draw at the best pre-match price when the market's home and away win probabilities differ by less than 0.10.
+- **Result:** Sharpe -0.05 and -4.5% a year, against bills' +1.9% a year, from 2000 to 2026, with a drawdown of 98%; rejected.
+
 ## The claim
 
 No strategy in the registry bets on the draw. In a match that the market thinks is close, the draw is the most likely single result it can have, and its odds are too long. So back the draw, one unit, at the best pre-match price among individual bookmakers, in each league match where the market's home and away win probabilities differ by less than 0.10. Over the five divisions of the draw's suggestions (the Bundesliga, La Liga, the Segunda División, Serie B and the Greek Super League), the return per unit staked is above 0.

@@ -19,6 +19,7 @@ from labinacan.site import build
 from labinacan.site.maths import enable_maths
 from labinacan.site.pii import redact_text
 from markdown_it import MarkdownIt
+from markupsafe import Markup
 
 from open_familyoffice import (
     autoeval,
@@ -29,6 +30,7 @@ from open_familyoffice import (
     strategy_index,
     tearsheet_view,
     wanted,
+    writeup,
 )
 from open_familyoffice import backtests as recorded
 from open_familyoffice.cash import RISK_FREE
@@ -107,7 +109,7 @@ def units_section(
                 parts = _tearsheet(kind, unit, store, folder, registry)
                 render(f"{kind}/{unit.id}.html", UNIT_TEMPLATE[kind], unit=unit, **parts,
                        climb=_climb(kind, unit.id, store),
-                       writeup=_writeup(root, kind, unit.id),
+                       **_writeup(root, kind, unit.id),
                        links=links.get(unit.id),  # only a ticker's page reads it
                        news=emotions.news(kind, unit, store),  # an equity's emotions (#965)
                        **context)  # fmt: skip
@@ -115,8 +117,11 @@ def units_section(
     return section
 
 
-def _writeup(root: Path, kind: str, unit_id: str) -> str | None:
+def _writeup(root: Path, kind: str, unit_id: str) -> dict[str, Any]:
     """Render an optional companion Markdown write-up ``registry/<kind>/<id>.md`` to HTML.
+
+    The write-up's summary (:mod:`writeup`, #1354) is taken out and rendered apart. The
+    page shows it as "In brief", and the rest behind "Read the full write-up".
 
     Args:
         root: The registry folder.
@@ -124,16 +129,37 @@ def _writeup(root: Path, kind: str, unit_id: str) -> str | None:
         unit_id: Unit slug.
 
     Returns:
-        Rendered HTML string, or None when no companion Markdown file exists.
+        ``writeup``, the write-up's HTML without its summary, or None when no companion
+        Markdown file exists. ``brief``, the summary's lines as (label, inline HTML)
+        pairs, or None when the write-up has no summary. The HTML is
+        :class:`~markupsafe.Markup`: the renderer escapes the Markdown's raw HTML.
     """
     path = root / kind / f"{unit_id}.md"
     if not path.is_file():
-        return None
+        return {"writeup": None, "brief": None}
     md = MarkdownIt("commonmark", {"html": False}).enable("table")
     enable_maths(md)
     # UTF-8 is explicit for non-UTF-8 locales, which is equivalent on UTF-8 hosts.
     text = redact_text(path.read_text(encoding="utf-8"))  # pragma: no mutate
-    return str(md.render(text))
+    brief, rest = writeup.split(text)
+    lines = None
+    if brief is not None:
+        lines = [(label, _escaped(md.renderInline(getattr(brief, label.lower()))))
+                 for label in writeup.LABELS]  # fmt: skip
+    return {"writeup": _escaped(md.render(rest)), "brief": lines}
+
+
+def _escaped(html: str) -> Markup:
+    """HTML from the write-up's renderer, marked safe for the templates.
+
+    Args:
+        html: The renderer's output. The renderer runs with ``html`` off, so it escapes
+            any raw HTML in the Markdown.
+
+    Returns:
+        The same HTML, as Markup.
+    """
+    return Markup(html)  # noqa: S704 (the renderer escapes the Markdown's raw HTML)
 
 
 def _climb(kind: str, unit: str, store: Path | None) -> Climb | None:

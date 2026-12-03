@@ -2,6 +2,12 @@
 
 Draw `draw-1203055729`: a revise draw for a monthly strategy in the sports betting market, of `football-cod-overreaction`. This thesis was written before any test. A betting strategy is replayed match by match, so the run is on match dates. The monthly horizon is the look-back: a team's last five league matches, about one month of fixtures.
 
+## In brief
+
+- **Claim:** Bettors leave a team after a bad run, so the rule of `football-cod-overreaction` should also work outside England.
+- **Rule:** Bet one unit on a team whose last five matches scored in the lowest eighth of what its odds implied, in six divisions outside England.
+- **Result:** Sharpe -0.46 and -17.0% a year, against bills' +1.9% a year, from 2000 to 2026, with a drawdown of 99%; rejected.
+
 ## The claim
 
 The rule of `football-cod-overreaction` failed in England: -1.4% per unit staked, with a deflated Sharpe ratio of 0.24. Its write-up named the divisions as one thing it did without. The paper pools 20 European divisions, and England is where `football-favourites-best-price` also found the market close to efficient. This revision runs the same rule, with no change, on the six other divisions of the paper's data that the registry has: the Bundesliga (D1), Serie A (I1), Serie B (I2), La Liga (SP1), the Segunda División (SP2) and the Greek Super League (G1). The claim: in these divisions, a team whose points over its last five league matches are in the lowest eighth of what its odds implied is priced too long, and backing it at the best price returns more than 0 per unit staked.

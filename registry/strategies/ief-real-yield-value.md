@@ -2,6 +2,12 @@
 
 Draw `draw-1203061428`: an explore draw for a quarterly strategy in the bonds market. The draw suggested AGG, HYG, IEF and TLT, with Yahoo Finance prices. This thesis was written before any test.
 
+## In brief
+
+- **Claim:** A real yield that is high against its past marks a cheap bond.
+- **Rule:** Each quarter, hold IEF if the 10-year TIPS yield is above its 1,260-day mean, else bills.
+- **Result:** Sharpe +0.12 against IEF's +0.12 from 2008 to 2026, with a drawdown of 14% against 25%; candidate.
+
 ## The claim
 
 At the start of each quarter, hold IEF (the 7–10 year Treasury fund) if the 10-year TIPS yield (FRED's `DFII10`) is above its mean over the last 1,260 daily values, which is about five years. Hold bills otherwise. A real yield that is high against its own recent past marks a cheap bond. So the rule earns more per unit of risk than holding IEF, and it is out of IEF in the years when the real yield is low and bonds are dear.

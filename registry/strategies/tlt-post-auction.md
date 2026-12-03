@@ -2,6 +2,12 @@
 
 Draw `draw-1203000555`: an explore draw for a daily strategy in the bond market. This thesis was written before any test.
 
+## In brief
+
+- **Claim:** Long-term Treasuries rise in the days after a long-bond auction.
+- **Rule:** Hold TLT on the day of a 10-year, 20-year or 30-year auction and for the five calendar days after it, else bills.
+- **Result:** Sharpe +0.20 against TLT's +0.14 from 2002 to 2026, with a drawdown of 38% against 49%; candidate.
+
 ## The claim
 
 Treasury prices fall in the days before a Treasury auction and recover in the days after it. So hold TLT, the iShares 20+ year Treasury bond ETF, from the close of the day of each 10-year note, 20-year bond and 30-year bond auction through the next four trading days, and three-month bills otherwise. The rule earns more per unit of risk than TLT bought and held.

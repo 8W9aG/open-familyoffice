@@ -2,6 +2,12 @@
 
 Draw `draw-1203012154`: a revise draw for a weekly strategy in the sports betting market. It revises `football-relegation-sensitive-games`, so it is a new trial in that family. This thesis was written before any test. A betting strategy is replayed match by match, so the run is on match dates. The weekly horizon is the rule's clock: the rule reads the league table as it stands before each round, and acts only in a team's last round of the season.
 
+## In brief
+
+- **Claim:** On the last day, a team in danger of relegation wins more often than its odds say, in the second divisions of Spain and Italy.
+- **Rule:** Bet one unit on the team in danger to win, at the best pre-match price, in its last match of the season in the Segunda Division and Serie B.
+- **Result:** Sharpe +1.49 and +2.0% a year, against bills' +1.9% a year, from 2000 to 2026, with a drawdown of 3%; rejected.
+
 ## What failed in the first trial
 
 `football-relegation-sensitive-games` backed team A in La Liga (SP1), Serie A (I1), the Championship (E1) and League One (E2). It lost 6.0% per unit staked over 106 bets, and it was rejected. Its write-up gave two reasons to revise it:

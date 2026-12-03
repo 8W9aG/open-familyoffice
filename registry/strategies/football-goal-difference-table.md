@@ -2,6 +2,12 @@
 
 Draw `draw-1203063617`: an explore draw for a daily strategy in the sports betting market. This thesis was written before any test. A betting strategy is replayed match by match, so the run is on match dates.
 
+## In brief
+
+- **Claim:** Goal difference measures strength better than points, so the odds follow the table too closely when the two disagree.
+- **Rule:** Bet one unit on the team with the better goal difference per match and the fewer points per match, at the best pre-match price.
+- **Result:** Sharpe +0.06 and +2.0% a year, against bills' +1.9% a year, from 2000 to 2026, with a drawdown of 39%; rejected.
+
 ## The claim
 
 A team's goal difference measures its strength better than its points do. When the league table and goal difference disagree about two teams, the odds follow the table too closely. So back the team with the better goal difference per match and the fewer points per match, at the best pre-match price among individual bookmakers. Over the Bundesliga (D1), Serie A (I1), Serie B (I2), La Liga (SP1), the Segunda División (SP2) and the Greek Super League (G1), the return per unit staked is above 0.

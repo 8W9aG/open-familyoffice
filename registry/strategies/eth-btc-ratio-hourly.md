@@ -2,6 +2,12 @@
 
 Draw `draw-1202105412`: an explore draw for an hourly strategy in the crypto market. This thesis was written before any test.
 
+## In brief
+
+- **Claim:** When the bitcoin-to-ether ratio stretches, it partly reverses, so trading the pair earns a positive return after costs.
+- **Rule:** Hold the cheap coin of BTC-USD and ETH-USD long and the dear one short while the ratio is over two standard deviations from its 672-hour mean, else bills.
+- **Result:** Sharpe -10.77 against 1/N's -0.41 from 2024 to 2026, with a drawdown of 97% against 61%; rejected.
+
 ## The claim
 
 Bitcoin and ether respond to much of the same news, so when the bitcoin-to-ether ratio stretches more than two standard deviations from its four-week mean within hours, the stretch partly reverses. So hold the cheap coin long and the dear one short in equal halves while the stretch lasts. The pair earns a positive return after costs, with little exposure to crypto as a whole.

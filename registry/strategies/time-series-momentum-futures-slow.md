@@ -2,6 +2,12 @@
 
 Draw `draw-1202112035`: a revise draw for `time-series-momentum` (`strategies`, `futures`, `monthly`), adding trial 8 to `family: time-series-momentum`. All prior trials (`time-series-momentum`, `time-series-momentum-etf`, `time-series-momentum-slow-weights`, `time-series-momentum-long-only`, `time-series-momentum-long-capped`, `time-series-momentum-long-nofut`, and `time-series-momentum-futures-long`) stay published unchanged. This thesis is committed before any test.
 
+## In brief
+
+- **Claim:** Long-only futures trend following improves when volatility weights use a year of data and the book skips corn.
+- **Rule:** Each month, hold each of seven CME futures long if its 252-day return is positive, weighted by 252-day inverse volatility with a 33% cap, else bills.
+- **Result:** Sharpe +0.29 and +3.9% a year, against bills' +1.8% a year, from 2001 to 2026, with a drawdown of 19%; rejected.
+
 ## What failed in `time-series-momentum` and `time-series-momentum-futures-long`
 
 The original `time-series-momentum` (`rejected`, +4.9%/yr, Sharpe +0.46, costs 258.9% of capital, DSR 0.901 over 7 trials) mixed unregulated `BTC-USD` and spot `EURUSD` with short legs that lost money and fell outside UK tax. Its pure-futures sibling, `time-series-momentum-futures-long` (`ES`, `NQ`, `ZN`, `ZB`, `6E`, `GC`, `HG`, `ZC`, `benchmark: cash`, `vol_window: 63`, `max_weight: 0.25`), resolved UK tax and regulated venues and passed `excess after costs and tax` (+3.6%/yr vs cash), yet was downgraded to **`rejected`** once family-wide DSR and StepM counted all 7 trials (Sharpe +0.52, DSR 0.899 vs 0.95, StepM fail) while also failing `trading speed` (costs 83.4% of capital, ~46% of gross Sharpe).

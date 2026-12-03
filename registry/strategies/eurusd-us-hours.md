@@ -2,6 +2,12 @@
 
 Draw `draw-1202024813`: an explore draw for an hourly strategy in the fx market. This thesis was written before any test.
 
+## In brief
+
+- **Claim:** A currency weakens in its own country's hours, so the dollar falls against the euro in US hours.
+- **Rule:** Hold EURUSD long from 12:00 to 20:00 London time, else bills.
+- **Result:** Sharpe -1.43 against EURUSD's -0.25 from 2024 to 2026, with a drawdown of 10% against 9%; rejected.
+
 ## The claim
 
 A currency tends to weaken during its own country's trading hours. So the euro falls against the dollar in European hours, and the dollar falls against the euro in US hours. Hold EURUSD long in the US afternoon, from 12:00 to 20:00 London time, and hold bills the rest of the day. This earns more than holding EURUSD, after costs.

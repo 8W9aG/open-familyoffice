@@ -2,6 +2,12 @@
 
 Draw `draw-1202125039`: an explore draw for a daily strategy in the fx market. This thesis was written before any test. Its test waits for the FX cost model (#1189), so that its costs are measured right.
 
+## In brief
+
+- **Claim:** Hold AUDUSD only while markets are calm, and it beats holding AUDUSD, as the Australian dollar falls when risk rises.
+- **Rule:** Each day, hold AUDUSD long while the VIX's 20-day mean is below its 1-year median, else bills.
+- **Result:** Sharpe -0.22 against AUDUSD's +0.08 from 2006 to 2026, with a drawdown of 44% against 39%; rejected.
+
 ## The claim
 
 The Australian dollar is a risk-on currency: it rises with global growth and commodity prices, and falls when risk and volatility jump, as carry trades funded against it unwind. So hold AUDUSD long while the VIX's 20-day average is below its 1-year median, and bills otherwise. It earns AUDUSD's return and its carry in calm markets, steps aside in stress, and so has a higher Sharpe ratio than holding AUDUSD throughout.

@@ -2,6 +2,12 @@
 
 Draw `draw-1202052531`: an explore draw for an hourly strategy in the futures market. This thesis was written before any test.
 
+## In brief
+
+- **Claim:** Most of the US equity premium is earned overnight.
+- **Rule:** Hold ES and NQ futures from 16:00 to 09:00 New York time, else bills.
+- **Result:** Sharpe -0.83 against buy and hold's +0.47 from 2024 to 2026, with a drawdown of 23% against 24%; rejected.
+
 ## The claim
 
 Most of the US equity premium is earned overnight, between the cash market's close and its next open, not during the trading day. Equity index futures trade nearly around the clock, so they can hold the overnight hours alone. Hold E-mini S&P 500 (ES) and Nasdaq-100 (NQ) futures from 16:00 to 09:00 New York time and bills during the day, and earn a higher Sharpe ratio than holding them all the time.

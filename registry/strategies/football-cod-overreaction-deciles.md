@@ -2,6 +2,12 @@
 
 Draw `draw-1203064745`: a revise draw for a monthly strategy in the sports betting market, of `football-cod-overreaction-europe`. This thesis was written before any test. A betting strategy is replayed match by match, so the run is on match dates. The monthly horizon is the look-back: a team's last five league matches, about one month of fixtures.
 
+## In brief
+
+- **Claim:** Outside England, the paper's own cutoffs for a team after a bad run, wider for home teams than away teams, return more than their cost.
+- **Rule:** Bet one unit at the best price on a home team whose five-match COD is below 0.3, or an away team whose COD is below 0.2.
+- **Result:** Sharpe -0.46 and -24.7% a year, against bills' +1.9% a year, from 2000 to 2026, with a drawdown of 100%; rejected.
+
 ## The claim
 
 `football-cod-overreaction-europe` used one cutoff, the lowest eighth, for both teams, and lost 3.5% per unit staked in six divisions outside England. Its home bets returned +0.4% and its away bets -7.4%. The paper's own betting rule does not treat the two sides the same. It bets the lowest three COD deciles of the home team and only the lowest two of the away team. The family has not yet run that rule. This revision runs it, with the five-match window of the family, on the drawn unit's six divisions: D1, I1, I2, SP1, SP2 and G1. The claim: there, backing the home team when its COD is below 0.3, and the away team when its COD is below 0.2, at the best price, returns more than 0 per unit staked.

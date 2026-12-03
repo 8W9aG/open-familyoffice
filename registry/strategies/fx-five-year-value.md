@@ -2,6 +2,12 @@
 
 Draw `draw-1202034516`: an explore draw for a quarterly strategy in the fx market. This thesis was written before any test.
 
+## In brief
+
+- **Claim:** A currency that has fallen a long way over five years tends to recover, and one that has risen a long way gives some back.
+- **Rule:** Each quarter, hold EURUSD and USDJPY long if the base currency fell over five years, else short.
+- **Result:** Sharpe -0.13 against buy and hold's +0.31 from 2001 to 2026, with a drawdown of 38% against 33%; rejected.
+
 ## The claim
 
 A currency that has fallen a long way over five years tends to recover over the next quarters, and one that has risen a long way tends to give some back. So at the start of each quarter, hold EURUSD and USDJPY each long if its base currency fell against its quote over the last five years, and short if it rose. The book earns a positive return after costs and carry.

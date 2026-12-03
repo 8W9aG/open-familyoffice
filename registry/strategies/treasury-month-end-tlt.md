@@ -2,6 +2,12 @@
 
 Draw `draw-1202045249`: a revise draw for `treasury-month-end` (daily, bonds). It is a new trial in that family, and `treasury-month-end` stays published unchanged. This thesis was written before any test.
 
+## In brief
+
+- **Claim:** The month-end rise in Treasuries is larger in long bonds, so hold TLT in place of IEF.
+- **Rule:** Hold TLT while three or fewer trading days remain in the calendar month, else bills.
+- **Result:** Sharpe +0.05 against TLT's +0.15 from 2002 to 2026, with a drawdown of 21% against 49%; rejected.
+
 ## What failed in `treasury-month-end`
 
 It held IEF, the 7–10 year Treasury ETF, over the last 3 weekdays of each month, and bills otherwise. It was rejected: a DSR of 0.692, and +0.2% a year net, below bills. Before costs, the held days beat bills, but costs took 88% of that Sharpe ratio. IEF has no quoted spread in the registry, so its spread came from the range estimator, which #1175 found measures volatility, not the spread.

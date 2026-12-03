@@ -2,6 +2,12 @@
 
 Draw `draw-1203010111`: an explore draw for a quarterly strategy in the sports betting market. This thesis was written before any test. A betting strategy is replayed match by match, so the run is on match dates. The quarterly horizon is the rule's clock: it bets only in the first quarter of each season, the first 9 league matches of a newly promoted team.
 
+## In brief
+
+- **Claim:** Bookmakers underrate newly promoted teams at the start of a season, so backing them away from home returns more than its cost.
+- **Rule:** Bet one unit on a newly promoted team at the best pre-match price in each away match among its first 9 league matches of the season.
+- **Result:** Sharpe +0.17 and +1.3% a year, against bills' +1.9% a year, from 2000 to 2026, with a drawdown of 31%; rejected.
+
 ## The claim
 
 At the start of a season, bookmakers underrate the teams that were just promoted. They price a promoted team from what it did in the lower division and from the record of past promoted teams, and they learn how strong it is only as its matches are played. So back a newly promoted team, one unit, at the best pre-match price among individual bookmakers, in each of its away matches among its first 9 league matches of the season. Over the Bundesliga (D1) and Serie A (I1), the return per unit staked is above 0.

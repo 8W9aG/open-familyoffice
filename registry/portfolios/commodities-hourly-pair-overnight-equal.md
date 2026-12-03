@@ -2,6 +2,12 @@
 
 Draw `draw-1203034520`: an explore draw for an hourly portfolio in the commodities market, with `equal` weighting suggested. This thesis is committed before any test.
 
+## In brief
+
+- **Claim:** Gold-silver pairs reversion and overnight gold earn from different sources, so an equal-weight mix has a higher Sharpe ratio than each alone and than buy and hold.
+- **Rule:** Hold `gold-silver-ratio-hourly` and `precious-metals-overnight-gld` at half of the capital each, with hourly rebalancing; idle cash earns bills.
+- **Result:** Sharpe +0.72 against buy and hold's +0.67 from 2024 to 2026, with a drawdown of 9% against 57%; candidate.
+
 ## The claim
 
 An equal-weight portfolio of two hourly precious-metals ETF strategies has a higher Sharpe ratio than each of the two strategies alone, and a higher Sharpe ratio than buy-and-hold of `GLD` and `SLV`:

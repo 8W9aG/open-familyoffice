@@ -2,6 +2,12 @@
 
 Draw `draw-1202141627`: an explore draw for a quarterly strategy in the crypto market. This thesis is committed before any test.
 
+## In brief
+
+- **Claim:** Scaling crypto exposure down when volatility is high gives a good return for the risk taken.
+- **Rule:** At the start of each quarter, hold BTC-USD and ETH-USD weighted by inverse 90-day volatility, scaled to a 40% volatility target, and hold the rest in bills.
+- **Result:** Sharpe +0.99 and +49.3% a year, against bills' +2.2% a year, from 2015 to 2026, with a drawdown of 68%; paper trade.
+
 ## The claim
 
 At the start of each quarter, hold spot Bitcoin (`BTC-USD`) and Ether (`ETH-USD`) weighted inversely by their trailing 90-day (one-quarter) daily return volatility, and scale total crypto exposure down to a **40% annualized portfolio volatility target** (`min(1.0, 0.40 / sigma_90)`), parking scaled-out capital in three-month US Treasury bills (`DTB3`). Because gross exposure is capped at `1.0`, the rule never levers up during calm periods and only de-risks during high-volatility stress or mania regimes. Benchmark directly against `cash` (`DTB3`) in the harness while explicitly comparing risk-adjusted performance (Sharpe ratio, volatility, and maximum drawdown) against passive `1/N` (`BTC-USD`/`ETH-USD`) and `BTC-USD` buy-and-hold.
