@@ -72,4 +72,4 @@ More of the CFTC's commodity futures in `cftc-cot`, which is free, and back-adju
 
 ## Literature
 
-- #1792: Hong and Yogo (2012).
+- Hong and Yogo (2012), in issue #1792.
