@@ -32,3 +32,38 @@ Yahoo keeps hourly FX bars for about two to three years, so the sample is short.
 Expected: a positive return before costs, from about 1 to 2 basis points a day for each pair, and a positive net return if the move pays for two fills a day. Over about 700 trading days at 2 to 3 bp a fill, the costs come to about 30% of capital, so the rule needs a mean move of more than about 2.5 bp a day to make money.
 
 Refuted: a return before costs that is not positive, which says the pairs didn't fall in Sydney hours over this sample. A positive return before costs that the costs remove refutes the rule as a trade, not the pattern.
+
+## The result
+
+The test: `scripts/backtest.py aud-nzd-sydney-hours-short`, on Yahoo's hourly `AUDUSD=X` and `NZDUSD=X` bars from 2024-02-16 to 2026-12-03 (17,311 periods). Idle cash earned the three-month bill rate, a short pair paid its carry (#1081), and costs came from the quoted spreads of 2 bp and 3 bp (#1175).
+
+**Verdict label: rejected.** The deflated Sharpe ratio is 0.001 against the level 0.95, over one trial. StepM doesn't reject a zero alpha, and the mean excess over cash is −0.000021 a period.
+
+| Metric | Strategy, net | Bills |
+| --- | --- | --- |
+| Total | −22.1% | +12.8% |
+| A year | −8.6% | +4.4% |
+| Volatility | 4.8% | 0.2% |
+| Sharpe ratio | −2.75 | n/a |
+| Max drawdown | −22.6% | 0.0% |
+
+Mean gross exposure was 32.8%: the book is in the market 8 hours of each 24-hour weekday. Turnover was 8.5% an hour, and costs came to 42.2% of capital.
+
+**The pattern held before costs, but not as a trade.** The return before costs, which is the net total plus the costs, is about +20% of capital over the 2.8 years. So AUD and NZD did fall against the dollar in Sydney hours over this sample, as Breedon and Ranaldo's local-hours depreciation predicts. The harness's trading-speed check reports that costs take 241% of the Sharpe ratio before costs. The thesis said that a positive return before costs that the costs remove refutes the rule as a trade but not the pattern, and that is the result here. Over about 720 sessions, the pattern earned about 2.8 bp of capital a session, and the costs took about 5.9 bp a session: an entry and an exit at 2 to 3 bp each, plus the carry that a short pays. The thesis's break-even of about 2.5 bp a session was too low, because the costs came to 42% of capital, not the 30% that it estimated.
+
+**After the source.** The spec gives only the publication year, 2013, so all 17,311 periods are after the source. The harness's out-of-sample report gives a Sharpe ratio of −1.84 after the date, and the mean excess over cash after the date is not above 0. The net edge didn't hold after the source. The pattern before costs did.
+
+**Compared with `eurusd-us-hours`.** That unit's return before costs on the US-hours side of EURUSD was small, about +3%, with a Sharpe ratio of −21 after the old cost estimate. The Sydney side of AUD and NZD gives a larger pattern before costs, so the own-hours side of the paper's claim looks stronger in these data than the US-hours side.
+
+## What it did without
+
+- **A long sample.** Yahoo keeps hourly FX bars from 2024 only, so the test has about 720 Sydney sessions and no crisis. A 1 bp a session pattern needs more data than this to pass the deflated Sharpe ratio. Dukascopy's free tick data would give hourly bars from 2003 (`wanted`).
+- **The paper's own text.** Only the abstract was read. It doesn't name AUD, NZD or the Sydney session, and doesn't state its sample end. The hours are this thesis's choice.
+- **One session for two currencies.** Wellington is two hours ahead of Sydney, so NZD is held from 11:00 to 19:00 Wellington time, not over its own business day.
+- **Tax.** The UK tax rules here don't cover short positions, so the result is before tax.
+
+A revision that trades less often could pay for its costs. For example, it could hold the pairs short only on the sessions after a large move in the US session. That would be a new trial in this family.
+
+## Literature issues opened
+
+None. Issue #1176 already covers Breedon and Ranaldo (2013), and `docs/literature/intraday-periodicity.md` and `fx-liquidity.md` cover the intraday patterns and FX costs.
