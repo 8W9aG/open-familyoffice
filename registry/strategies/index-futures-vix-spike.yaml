@@ -1,0 +1,19 @@
+name: Equity index futures for a week after a VIX spike
+description: "A fear-premium timing rule on E-mini S&P 500 (ES) and E-mini Nasdaq-100 (NQ) futures, after Banerjee, Doran and Peterson (2007) and Giot (2005), who report that high VIX levels come before high stock returns. At the start of each week it holds ES and NQ long in equal halves when the Cboe VIX close (FRED VIXCLS) is more than one standard deviation above its mean over its last 252 values, and three-month Treasury bills otherwise. Yahoo's continuous front months carry unadjusted roll jumps (#464), and the futures' spreads are range-estimated. The benchmark is 1/N of the two held all the time. It is prelive: it trades nothing until promoted."
+horizon: weekly
+status: prelive
+tickers: [ES, NQ]
+datasets:
+  - {dataset: fred, symbol: VIXCLS}
+parameters:
+  window: 252
+  entry: 1
+rule:
+  score: price
+  when: zscore(series(fred.VIXCLS), window) > $entry
+  sizing:
+    weights: equal
+    side: long
+source:
+  cite: Banerjee, Doran and Peterson (2007)
+  published: 2007
