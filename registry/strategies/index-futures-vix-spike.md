@@ -36,12 +36,13 @@ Draw `draw-1203020814`: an exploratory weekly futures strategy. The draw suggest
 - DSR is 0.896 against the level 0.95. StepM does not reject a zero alpha. Costs take 37% of its Sharpe ratio before costs, over Carver's limit of a third.
 - It halves the drawdown of buy and hold, but only because it is out of the market most of the time. It still lost 43% while VIX stayed high in 2008, the span that the refutation named.
 
-**After the source.** The split is at the publication, 2007-12-31. Before it, the rule's Sharpe ratio was +0.29 against the benchmark's −0.13, with a positive mean excess. After it, the Sharpe ratio was +0.22 against the benchmark's +0.54, with a mean excess of −0.00032 a period, over 4,761 periods. So the edge that the earlier span showed did not last after the paper. Most of the earlier span's lead came from being out of the market in the 2000–2002 fall, not from gains after spikes.
+**After the source.** The split is at the publication, 2007-12-31. Before it, the rule's Sharpe ratio was +0.29 against the benchmark's −0.13, with a positive mean excess. After it, the Sharpe ratio was +0.22 against the benchmark's +0.54, with a mean excess of −0.00032 a period, over 4,761 periods. So the edge that the earlier span showed did not last after the paper. The benchmark lost money before the split, so a rule out of the market most of the time could lead it then without any gain after spikes. This run doesn't separate the two.
 
 **What it had to do without.**
+
 - Yahoo's front months carry unadjusted roll jumps (#464), and ES has 3 suspect moves, the first on 2007-02-27.
 - Neither source could be read, so the rule is our reading of their claim, and the spec has no sample end.
-- A one-week hold may be too short. The sources test 30- and 60-day forward returns.
+- A one-week hold may be too short. The thesis reads the main source as about 30- and 60-day returns, from its citation, not its text.
 
 **Datasets that would help.** None that would change this result. A back-adjusted futures series (Norgate Futures, already registered) would remove the roll jumps.
 
