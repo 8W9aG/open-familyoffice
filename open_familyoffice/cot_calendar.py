@@ -187,7 +187,7 @@ def _nth(year: int, month: int, weekday: int, n: int) -> date:
     Returns:
         The day.
     """
-    if n < 0:  # pragma: no mutate, equivalent: n is never 0
+    if n == -1:
         last = date(year + month // 12, month % 12 + 1, 1) - timedelta(days=1)
         return last - timedelta(days=(last.weekday() - weekday) % 7)
     first = date(year, month, 1)

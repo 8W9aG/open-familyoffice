@@ -2,7 +2,7 @@
 
 import json
 import urllib.parse
-from datetime import UTC, date, datetime, time
+from datetime import UTC, date, datetime, time, timedelta
 
 import pytest
 
@@ -97,6 +97,9 @@ def test_release_bars_are_known_from_the_day_before():
                                      for d in (date(2026, 11, 20), date(2026, 11, 30))]  # fmt: skip
     assert out[1].values == {"released": 1.0, KNOWN: releases.known(date(2026, 11, 30))}
     assert cot.release_bars([date(1990, 1, 15)], days, NOW) == []
+    at = _et(date(2026, 11, 30)).astimezone(UTC)  # a release at the pull's own time
+    assert len(cot.release_bars(reports, days, at)) == 2
+    assert len(cot.release_bars(reports, days, at - timedelta(seconds=1))) == 1
 
 
 def test_a_release_with_no_notice_is_known_only_at_its_time():
