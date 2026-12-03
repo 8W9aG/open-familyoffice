@@ -1,0 +1,26 @@
+{
+  "id": "draw-1203054525",
+  "drawn_at": "2026-12-03T05:45:25.447765+00:00",
+  "seed": 447765,
+  "kind": "portfolios",
+  "mode": "explore",
+  "market": "sports betting",
+  "horizon": "weekly",
+  "unit": null,
+  "notes": [],
+  "redraws": [
+    "market prediction markets: no registered dataset prices it",
+    "market options: no registered dataset prices it",
+    "horizon hourly: no registered dataset prices sports betting at it"
+  ],
+  "suggestions": {
+    "strategies": [
+      "eth-btc-ratio-hourly",
+      "football-ghost-games-away"
+    ],
+    "weighting": [
+      "shrunk_min_variance"
+    ]
+  },
+  "branch": "experiment/draw-1203054525"
+}
