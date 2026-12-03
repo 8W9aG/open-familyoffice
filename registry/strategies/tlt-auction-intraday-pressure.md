@@ -2,6 +2,12 @@
 
 Draw `draw-1203214920`: an explore draw for an hourly strategy in the bond market. I wrote this thesis before any test.
 
+## In brief
+
+- **Claim:** Long-term Treasuries fall in the hours before a long-bond auction and rise in the hours after its results.
+- **Rule:** On each 10-, 20- and 30-year auction day, hold `TLT` short from 10:30 to 12:30 ET and long from 13:30 to 16:00 ET, else bills.
+- **Result:** Sharpe +0.32 and +2.6% a year, against bills' +1.8% a year, from 2002 to 2026, with a drawdown of 9%; rejected.
+
 ## The claim
 
 On the day of each 10-year note, 20-year bond and 30-year bond auction, `TLT` (iShares 20+ year Treasury bond ETF) falls in the hours before the 13:00 ET auction close and rises in the hours after the results come out. A book that holds `TLT` short before the auction and long after it, and three-month bills at all other hours, earns more than bills.
@@ -31,3 +37,32 @@ The source's sample ends on 31 July 2024. Yahoo's hourly bars of `TLT` start abo
 
 - Expected: a positive mean return on auction days and a Sharpe above bills'. The paper's post-2014 pressure on long bonds is a few bps of price for each auction, and the rule trades four times on each of about 36 auction days a year. So the edge is small next to `TLT`'s spread and the harness's costs. Two years give about 70 auctions, so the test has little power.
 - Refuted: a mean return on auction days at or below zero after costs, or a Sharpe at or below bills'. A negative mean before costs refutes the mechanism itself at the ETF level.
+
+## The result
+
+`uv run python scripts/backtest.py tlt-auction-intraday-pressure` ran the rule on Alpha Vantage's hourly bars of `TLT` from 30 July 2002 to 2 December 2026 (42,779 hourly periods). The thesis expected about two years of Yahoo's bars. The harness found 24 years of bars, so the test has much more power than the thesis said.
+
+- Net of costs: +2.6% a year against bills' +1.8% a year, a Sharpe of +0.32, and a drawdown of 9.0%. `TLT` is held in 6.6% of hours.
+- **Verdict: rejected.** The deflated Sharpe ratio is 0.941, below the level 0.95, over 1 trial. StepM rejects a zero alpha at a family-wise error of 10%, and the mean excess over bills after costs is above zero. Costs take 35% of the Sharpe ratio. The tax check fails because the rules here do not cover short positions, so the result is before tax.
+- **After the source:** no. Before the sample end (31 July 2024), the hourly Sharpe is 1.03 and the mean excess over bills is +0.6 bps an hour. After it, over 4,109 hours and 84 auctions, the mean excess is −1.0 bps an hour.
+
+The excess over bills of each held bar, in bps for each auction, shows where the result comes from. The 09:30 and 12:30 bars hold most of the costs of the trades (to go short, and to cover and go long).
+
+| Period | Auctions | Short 10:30 | Short 11:30 | Long 13:30 | Long 14:30 | Long 15:30 | Cost bars |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 2002 to 2014 | about 198 | +3.0 | +3.8 | +4.5 | +0.5 | +1.8 | −3.2 |
+| 2015 to July 2024 | about 283 | +1.1 | +0.7 | −1.8 | −0.2 | +3.0 | −1.8 |
+| August 2024 to 2026 | 84 | −0.6 | −0.9 | −1.3 | +0.6 | −0.4 | −2.2 |
+
+**The thesis held before 2015, and not after the source.** Up to 2014, both legs earned about 7 bps for each auction, so `TLT` fell into the auction and rose after it as the paper says. From 2015 to the paper's sample end, the two legs earned about 3 bps together, about what the trades cost. After the sample end, both legs lost. This agrees with the paper's own finding that the pressure was largest in 2007 to 2014 and much smaller after 2014. On `TLT`, after costs, too little of it is left to trade. The yearly excess was above zero in 13 of 25 years. It was below zero in 2024, 2025 and 2026.
+
+## What it had to do without
+
+- The paper measures the on-the-run note or bond in the interdealer market, minute by minute. `TLT` holds bonds of 20 years and more, most of them off the run, and its hourly bars set the windows. The short leg starts at 10:30, not 10:00, and the long leg starts at 13:30, not 13:01, so the rule misses the first half hour after the results.
+- The auction close is taken as 13:00 ET when a source gives no time (`auctions.py`).
+- The harness charges `TLT`'s range-estimated spread on each of four trades on each auction day. The paper's effect is before costs.
+- The wanted dataset is one-minute BrokerTec data on the on-the-run securities, recorded under `wanted` in the spec.
+
+## Literature issues opened
+
+- #1810: Fleming, Liu and Nguyen (2026), "Intraday Price Pressure and Order Flow Around U.S. Treasury Auctions". Lou, Yan and Zhang (2013) is already covered by #1376.
