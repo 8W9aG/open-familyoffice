@@ -1,0 +1,35 @@
+{
+  "id": "draw-1203202640",
+  "drawn_at": "2026-12-03T20:26:40.069235+00:00",
+  "seed": 69235,
+  "kind": "strategies",
+  "mode": "explore",
+  "market": "commodities",
+  "horizon": "quarterly",
+  "unit": null,
+  "notes": [],
+  "redraws": [
+    "market futures options: no registered dataset prices it",
+    "market options: no registered dataset prices it"
+  ],
+  "suggestions": {
+    "tickers": [
+      "DBA",
+      "DBE",
+      "USO",
+      "DBB",
+      "SLV"
+    ],
+    "datasets": [
+      "yahoo-finance"
+    ],
+    "signals": [
+      "databento-cme",
+      "congress-trades",
+      "football-data",
+      "spinco-prices",
+      "sec-text"
+    ]
+  },
+  "branch": "experiment/draw-1203202640"
+}

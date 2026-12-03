@@ -7,6 +7,7 @@ Logs every run to ``trials.Ledger``, computes #591 metrics, runs the #596 climb,
 from __future__ import annotations
 
 import argparse
+import faulthandler
 import json
 import math
 import statistics
@@ -453,6 +454,7 @@ def pull_held(store_root: Path, extra: Sequence[str] = ()) -> None:  # pragma: n
 
 def main() -> None:  # pragma: no cover
     """CLI entry point to evaluate portfolios and print a full #591 summary."""
+    faulthandler.enable()  # a crash prints every thread's Python stack (#1771)
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--store", type=Path, default=None,
                         help="the store; CACHE/portfolios by default (#1093)")  # fmt: skip
