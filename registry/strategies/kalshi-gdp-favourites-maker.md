@@ -2,6 +2,12 @@
 
 Draw `draw-1203225111`: a revise draw for a quarterly strategy in the prediction markets market, of `kalshi-gdp-favourites`. This thesis was written before any test. This unit is a new trial in the family of `kalshi-gdp-favourites`. It does not replace that unit, whose result stays published.
 
+## In brief
+
+- **Claim:** Before the BEA's advance estimate, a maker who bids for Kalshi's GDP favourite at its last price earns more than bills.
+- **Rule:** In each GDP market's last 21 days, bid at the last price for yes at 85c to 97c or no at 3c to 15c with 5% of the bankroll, as a maker, held to payout.
+- **Result:** Sharpe −0.20 and +3.3% a year, against bills' +3.7% a year, from 2021 to 2026, with a drawdown of 4.8%; rejected.
+
 ## The claim
 
 In the last three weeks before the BEA's advance estimate of a quarter's GDP growth, a maker who bids for the favourite side of each Kalshi GDP market, at the side's last traded price, earns more than bills after Kalshi's maker fee.
@@ -43,3 +49,31 @@ The parameters are the parent's, unchanged, so that the only change is the maker
 Expected: more fills than the parent's 117, a return on each dollar staked above 0 after the maker fee, and a small excess of the bankroll over bills.
 
 The claim is refuted if the mean excess return over bills is at or below 0, or if the harness rejects it. If the fills come mostly when the favourite has fallen and the favourites that fill win less often than their limit says, the adverse selection explains the refutation.
+
+## The test
+
+`scripts/backtest.py kalshi-gdp-favourites-maker --family` ran the rule through the contract replay (`open_familyoffice/event_replay.py`) on Kalshi's GDP markets, from July 2021 to 3 December 2026, with the parent's stored `KALSHI-GDP` series. It ran once. The same command reran the parent, so that its record counts the family's 2 trials.
+
+## The result
+
+**Rejected.** The bankroll earned +3.3% a year, against bills' +3.7% a year, with a Sharpe ratio of −0.20 and a drawdown of 4.8% (`backtests/kalshi-gdp-favourites-maker.json`). The deflated Sharpe ratio is 0.27, against the level of 0.95, over 2 trials, and StepM doesn't reject. The mean excess over bills is below 0. The mean gross exposure was 0.38%, under the harness's least of 1%. Fees were 0.09% of the starting capital, against the parent's 0.64%.
+
+The rule gave the parent's 1,742 orders, and 98 of them filled, against the parent's 117. 98 positions settled. Their favourites won 87 times, 89%, and 11 lost the whole stake. The mean return on each dollar staked was −3.1% after the fee, against the parent's −2.1%.
+
+**The thesis did not hold.** The maker paid a seventh of the parent's fees, but it lost more on each dollar staked. A bid at the last price filled only when a taker of the other side traded through it, that is, when the favourite's price fell. The same 11 full-stake losses came from fewer fills, so the losses were a larger share. This is the adverse selection that the thesis named: the bids filled most when the favourite had become less likely. The maker did not fill more often either. So neither of the parent's failures was fixed. This matches the Fed maker revisions, `kalshi-fed-final-week-maker` and `kalshi-fed-favourites-maker`, which were also rejected.
+
+**After the source.** The main source's sample ends in April 2025. The bankroll's excess over bills was −1.19% a year before May 2025, with a Sharpe ratio of the excess of −0.59. It was +1.62% a year after it, with a Sharpe ratio of the excess of +1.19. The span after it has about 19 months and six GDP releases, and its gain comes from a few settlements. So it is not evidence of an edge. By the same calculation the parent's excess was −0.13% a year before and −0.11% a year after. The spec gives no `source` dates, because the paper states months only, so the harness's split doesn't run.
+
+## What it had to do without
+
+- **No order book.** A bid fills only at later trades that go through it. The replay can't see the queue at the bid, or a quote that would let the bid rest one cent better. 1,644 of 1,742 bids found no such trade.
+- **No independent nowcast.** The rule reads the favourite from Kalshi's own price. The adverse selection would be smaller if the rule bid only where a nowcast such as GDPNow put the threshold far away, so that a new release would rarely move the price through the bid.
+- **A short sample.** About 22 quarters, with about ten thresholds each.
+
+## Datasets wanted
+
+The parent's `wanted` entries cover both: Kalshi's historical order book, for the queue at the bid, and the Atlanta Fed's GDPNow nowcasts as published, for an independent probability of each threshold. They are under `wanted` in the parent's spec, so this spec doesn't repeat them.
+
+## Literature
+
+`docs/literature/kalshi-makers-takers.md` and `favourite-longshot-bias.md` cover the sources. Open issues already cover the Kalshi calibration studies (#943) and GDPNow's model paper (#1769), so no new literature issue was opened.

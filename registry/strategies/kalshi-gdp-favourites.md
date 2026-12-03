@@ -78,3 +78,7 @@ Kalshi's historical order book, for fills at the quote and a maker version. The 
 ## Literature
 
 `docs/literature/kalshi-makers-takers.md` and `favourite-longshot-bias.md` cover the sources. Open issues already cover the Kalshi calibration studies (#943). #1769 asks for a review of GDPNow's model paper (Higgins, 2014), whose page could not be read here.
+
+## Note, 3 December 2026
+
+`kalshi-gdp-favourites-maker` (draw `draw-1203225111`) revised this unit as a maker, with the same parameters, and was rejected. With the family's 2 trials, this unit's deflated Sharpe ratio is 0.40, and its verdict stays rejected.
