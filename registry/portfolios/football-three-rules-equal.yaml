@@ -1,0 +1,8 @@
+name: Three football betting rules with equal weights
+description: "A revision of football-three-rules-hrp. It holds the same three football betting rules as sleeves of one bankroll: football-promoted-away-start, football-odds-dispersion and football-relegation-sensitive-games. Each sleeve has a third of the bankroll, set again once each ISO week. HRP gave almost all of the bankroll to the sleeve with the smallest variance, which loses money. 1/N reads no variance, so it can't do that. The claim is that the Sharpe ratio over cash is higher than under HRP. The benchmark is cash."
+status: prelive
+weighting: equal
+strategies:
+  - strategy: football-odds-dispersion
+  - strategy: football-promoted-away-start
+  - strategy: football-relegation-sensitive-games
