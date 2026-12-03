@@ -41,7 +41,7 @@ from open_familyoffice.event_contracts import Contract
 from open_familyoffice.portfolios import contributions, weight
 from open_familyoffice.schedule import due, finest
 from open_familyoffice.store import Store
-from open_familyoffice.units import Portfolio, Registry, Source
+from open_familyoffice.units import SHARED_POOL, Portfolio, Registry, Source
 from open_familyoffice.verdict import Case, judge
 
 IDLE = 1e-12  # an excess return smaller than this is rounding, so the sleeve didn't bet
@@ -102,7 +102,16 @@ def rebalance(portfolio: Portfolio, excess: Mapping[str, Sequence[float]]) -> di
 
     Returns:
         Each sleeve's weight, by its strategy's id. They sum to 1.
+
+    Raises:
+        ValueError: The portfolio weighs by the shared pool, which needs each strategy's
+            targets, and a sleeve has none (#1427).
     """
+    if portfolio.weighting == SHARED_POOL:
+        raise ValueError(
+            f"{portfolio.id}: a betting or contract portfolio can't weigh its "
+            f"sleeves by {SHARED_POOL}, which reads each strategy's targets"
+        )
     fixed = {h.strategy: weight(portfolio, h) for h in portfolio.holdings}
     return portfolio_weights.from_returns(portfolio.weighting, fixed, excess, portfolio.window)
 

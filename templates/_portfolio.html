@@ -9,9 +9,10 @@
 {{ verdict_badge() }}
 {{ stat_tiles() }}
 {{ brief_or_description() }}
+{% set pooled = capital_used is not none %}
 <div class="mt-6 overflow-x-auto rounded-lg border border-slate-200 dark:border-slate-800">
   <table class="w-full text-left text-sm">
-    {{ head(["Strategy", "Weight", "Horizon", "Status"]) }}
+    {{ head(["Strategy", "Weight", "Horizon", "Status"] + (["Capital used"] if pooled else [])) }}
     <tbody class="divide-y divide-slate-200 dark:divide-slate-800">
       {% for h in unit.holdings %}
       {% set s = registry.strategies[h.strategy] %}
@@ -20,13 +21,14 @@
         <td class="px-3 py-2 tabular-nums">{{ "{:.1%}".format(h.weight) if h.weight is not none else (unit.weighting or "equal") }}</td>
         <td class="px-3 py-2">{{ s.horizon }}</td>
         <td class="px-3 py-2">{{ s.status }}</td>
+        {% if pooled %}{% set c = capital_used.get(h.strategy) %}<td class="px-3 py-2 tabular-nums">{{ "{:.1%}".format(c) if c is not none else "–" }}</td>{% endif %}
       </tr>
       {% endfor %}
     </tbody>
   </table>
 </div>
 <dl class="mt-6 divide-y divide-slate-200 dark:divide-slate-800">
-  {% call fact("Weighting") %}{{ scheme(unit) }}{% if unit.window %} ({{ unit.window }}-bar trailing window){% endif %}{% endcall %}
+  {% call fact("Weighting") %}{{ scheme(unit) }}{% if unit.window %} ({{ unit.window }}-bar trailing window){% endif %}{% if pooled %}: each strategy takes the capital its targets use now, at most {{ "{:.0%}".format(unit.cap if unit.cap is not none else 1) }} of capital, from one pool. When the requests ask for more than the capital, each is scaled down pro rata. So a strategy trades at the size of its own backtest only when there is room, and smaller in a crowd (#1427).{% endif %}{% endcall %}
   {% call fact("Tickers") %}{{ unit_links(root, "tickers", unit.tickers) }}{% endcall %}
 </dl>
 {% if unit.wanted %}

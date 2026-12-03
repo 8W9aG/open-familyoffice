@@ -38,8 +38,16 @@ from open_familyoffice.fields import (
 from open_familyoffice.pairs import FX, Rates, rates
 from open_familyoffice.quotes import Spread, spread
 from open_familyoffice.spec import MAX_LEVERAGE
+from open_familyoffice.weightings import (
+    SHARED_POOL,
+    WEIGHTINGS,
+    WINDOWED_WEIGHTINGS,
+    read_cap,
+    read_weighting,
+)
 
-__all__ = ["MAX_LEVERAGE", "MONTH_CODES", "STYLES", "Chain", "Contract"]  # kept importable
+__all__ = ["MAX_LEVERAGE", "MONTH_CODES", "STYLES", "Chain", "Contract",
+           "SHARED_POOL", "WEIGHTINGS", "WINDOWED_WEIGHTINGS"]  # kept importable  # fmt: skip
 
 REGISTRY = Path(__file__).resolve().parents[1] / "registry"
 KINDS = ("datasets", "tickers", "strategies", "portfolios")
@@ -49,8 +57,9 @@ FUTURES, OPTIONS, FUTURES_OPTIONS = "futures", "options", "futures options"
 # A series that describes the economy, such as CPI or GDP. It doesn't trade (#560).
 ECONOMIC = "economic"
 PREDICTION = "prediction markets"  # a series of event contracts, such as Kalshi's Fed markets
+SPORTS_BETTING = "sports betting"  # odds on matches, which a betting strategy replays
 MARKETS = (
-    "equities", "bonds", FX, "commodities", "crypto", "sports betting", PREDICTION,
+    "equities", "bonds", FX, "commodities", "crypto", SPORTS_BETTING, PREDICTION,
     FUTURES, OPTIONS, FUTURES_OPTIONS, ECONOMIC)  # fmt: skip
 DAILY = "daily"  # the bars of every series, except an hourly unit's
 HOURLY = "hourly"  # the bars of an hourly unit's series, which the store keeps apart (#840)
@@ -64,9 +73,6 @@ PUBLISH = ("raw", "derived", "none")
 # The lifecycle of a strategy or a portfolio: worked on, paper traded, or stopped.
 PRELIVE, LIVE, RETIRED = "prelive", "live", "retired"
 STATUSES = (PRELIVE, LIVE, RETIRED)
-# How a portfolio weighs its strategies when no holding has a fixed weight (#612, #614).
-WINDOWED_WEIGHTINGS = ("inverse_volatility", "hrp", "shrunk_min_variance")
-WEIGHTINGS = ("equal", *WINDOWED_WEIGHTINGS)
 ID = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]*")  # also the page's file name
 
 
@@ -190,6 +196,7 @@ class Portfolio:
     tickers: list[str] = field(default_factory=list)  # every ticker of its strategies
     weighting: str | None = None  # one of WEIGHTINGS, or None for fixed or equal weights
     window: int | None = None  # the bars that inverse_volatility reads (#612)
+    cap: float | None = None  # a shared_pool strategy's most capital, as a share (#1427)
     wanted: tuple[wanted.Wanted, ...] = ()  # datasets that would improve this portfolio (#1039)
 
 
@@ -349,7 +356,7 @@ def _portfolio(path: Path, data: Any) -> Portfolio:
         RegistryError: It holds no strategy, holds one twice, or its weights are wrong.
     """
     f = read_fields(path, data, {"name", "description", "status", "strategies"},
-                    {"weighting", "window", "wanted"})  # fmt: skip
+                    {"weighting", "window", "cap", "wanted"})  # fmt: skip
     if not isinstance(f["strategies"], list) or not f["strategies"]:
         raise RegistryError(f"{path}: strategies is not a list with at least one strategy")
     holdings = []
@@ -367,40 +374,10 @@ def _portfolio(path: Path, data: Any) -> Portfolio:
     if None not in weights and not math.isclose(sum(given), 1.0):
         raise RegistryError(f"{path}: the weights sum to {sum(given):g}, not 1")
     status = choice(path, "status", f["status"], STATUSES)
-    weighting, window = _weighting(path, f, given)
+    weighting, window = read_weighting(path, f, given)
     return Portfolio(path.stem, f["name"], f["description"], status, tuple(holdings),
-                     weighting=weighting, window=window,
+                     weighting=weighting, window=window, cap=read_cap(path, f, weighting),
                      wanted=wanted.parse(path, f.get("wanted", [])))  # fmt: skip
-
-
-def _weighting(path: Path, f: dict[str, Any], given: list[float]) -> tuple[str | None, int | None]:
-    """A portfolio's weighting rule and its window, and a check that they fit its weights.
-
-    Args:
-        path: The portfolio's file.
-        f: Its fields.
-        given: The holdings' fixed weights.
-
-    Returns:
-        The weighting, or None, and the window, or None.
-
-    Raises:
-        RegistryError: A rule is given with fixed weights, a window without a windowed
-            weighting, or a windowed weighting without a window of 2 or more bars.
-    """
-    weighting = choice(path, "weighting", f["weighting"], WEIGHTINGS) if "weighting" in f else None
-    window = f.get("window")
-    if weighting is not None and given:
-        raise RegistryError(f"{path}: give fixed weights or a weighting, not both")
-    if (weighting in WINDOWED_WEIGHTINGS) != (window is not None):
-        raise RegistryError(
-            f"{path}: a window goes with a windowed weighting "
-            f"({', '.join(WINDOWED_WEIGHTINGS)}), and only with it"
-        )
-    if window is not None and (isinstance(window, bool) or not isinstance(window, int)
-                               or window < 2):  # fmt: skip
-        raise RegistryError(f"{path}: the window is {window!r}: give 2 bars or more")
-    return weighting, window
 
 
 READERS = {"datasets": _dataset, "tickers": _ticker, "strategies": _strategy,
