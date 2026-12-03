@@ -1,0 +1,36 @@
+{
+  "id": "draw-1203054517",
+  "drawn_at": "2026-12-03T05:45:17.076251+00:00",
+  "seed": 76251,
+  "kind": "strategies",
+  "mode": "explore",
+  "market": "commodities",
+  "horizon": "daily",
+  "unit": null,
+  "notes": [],
+  "redraws": [
+    "market options: no registered dataset prices it",
+    "market futures options: no registered dataset prices it",
+    "market prediction markets: no registered dataset prices it"
+  ],
+  "suggestions": {
+    "tickers": [
+      "DBA",
+      "DBE",
+      "DBB",
+      "USO",
+      "SLV"
+    ],
+    "datasets": [
+      "yahoo-finance"
+    ],
+    "signals": [
+      "sec-text",
+      "spinco-prices-av",
+      "gdelt",
+      "kalshi",
+      "norgate-futures"
+    ]
+  },
+  "branch": "experiment/draw-1203054517"
+}
