@@ -877,7 +877,7 @@ def test_a_tickers_hourly_source_needs_a_registered_dataset_with_hourly_bars(roo
     _write(
         root, "tickers", "AAA", TICKER.format(symbol="AAA") + HOURLY_SOURCE.format(dataset="nope")
     )
-    with pytest.raises(RegistryError, match="nope"):
+    with pytest.raises(RegistryError, match="^tickers/AAA: dataset 'nope' is not in the registry$"):
         load(root)
     _write(root, "tickers", "AAA", TICKER.format(symbol="AAA") + "hourly: [1]\n")
     with pytest.raises(RegistryError, match="hourly"):

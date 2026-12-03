@@ -148,9 +148,8 @@ def slot(start: datetime) -> datetime:
         >>> slot(datetime(2015, 3, 2, 15, 30)).time()
         datetime.time(15, 30)
     """
-    minutes = start.hour * 60 + start.minute
-    hours = (minutes - OPEN) // 60
-    return start.replace(hour=0, minute=0) + timedelta(minutes=OPEN + 60 * hours)
+    session = start.replace(hour=OPEN // 60, minute=OPEN % 60)
+    return session + HOUR * ((start - session) // HOUR)
 
 
 def hourly(rows: dict[str, dict[str, str]],
