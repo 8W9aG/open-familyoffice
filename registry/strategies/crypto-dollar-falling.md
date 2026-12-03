@@ -2,6 +2,12 @@
 
 Draw `draw-1203072012`: an explore draw (`strategies`, `crypto`, `quarterly`). This thesis is committed before any test.
 
+## In brief
+
+- **Claim:** Crypto earns more in a quarter after the broad dollar falls, so holding it only then beats holding it always.
+- **Rule:** At the start of each quarter, hold BTC-USD and ETH-USD when FRED's broad dollar index fell over its last 63 values, else bills.
+- **Result:** Sharpe +1.36 against BTC-USD's +0.93 from 2014 to 2026, with a drawdown of 75% against 83%; candidate.
+
 ## The claim
 
 At the start of each quarter, hold `BTC-USD` and `ETH-USD` in equal shares when the Federal Reserve's nominal broad US dollar index (`fred` `DTWEXBGS`) fell over its last 63 daily values (about one quarter of business days), as known then. Hold three-month Treasury bills otherwise. The claim is that crypto earns more in the quarter after a falling dollar than in the quarter after a rising dollar, by enough to beat `1/N` buy-and-hold of the two coins after costs and tax.
