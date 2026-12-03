@@ -15,7 +15,7 @@ The project's research units. Each unit is one YAML file, `registry/<kind>/<id>.
 | `access` | `free`, `key` (a free key) or `paid` |
 | `frequencies` | the horizons of its data: `quarterly`, `monthly`, `weekly`, `daily` or `hourly` |
 | `publish` | what the public site may show from it: `raw` (its values, because its terms allow it), `derived` (only results computed from it, such as metrics, verdicts and a strategy's returns) or `none` (nothing yet, while its terms are unread or need a contract). Yahoo's values stay private on the Modal Volume (#340). |
-| `survivorship` | `free` (it keeps delisted and expired assets), `biased` (it drops them) or `unknown` (the provider doesn't say). A backtest on a `biased` dataset overstates returns ([crypto-survivorship-bias](../docs/literature/crypto-survivorship-bias.md)). |
+| `survivorship` | `free` (it keeps delisted and expired assets), `biased` (it drops them) or `unknown` (the provider doesn't say). A backtest on a `biased` dataset overstates returns ([crypto-survivorship-bias](../docs/literature/crypto-survivorship-bias.md)). This matters only to a strategy that chooses from a universe that changes over time, so the harness warns only then (#1058): see *Universes*. |
 
 A dataset that needs a paid plan or a key that the project doesn't have yet is asked for in an issue first.
 
@@ -50,6 +50,8 @@ Futures and futures options have no adequate free source (#221). Yahoo Finance's
 **The S&P 100, as of 2026-11-29 (#830).** The maintainer chose the S&P 100 as the universe of US stocks for #425's stock strategies (#828, #829). Its 101 members (Alphabet has two share classes) come from the index's list on Wikipedia, dated 21 September 2026, read on 2026-11-29. Each one's CIK and exchange come from Wikipedia's list of S&P 500 companies, because SEC EDGAR refuses a client with no contact. Each is a ticker with a `yahoo-finance` and a `sec-edgar` source. `BRK.B` is `BRK-B`, as Yahoo writes it.
 
 **It is survivor-biased.** Every member is alive, large and in the index today. A backtest on it sees no stock that failed, shrank or left the index before 2026, so its returns are too high. The harness adds the survivorship warning for Yahoo's data (#231). A universe with no look-ahead needs past index members or delisted stocks, which #663 looks for.
+
+**When the harness warns (#1058).** A strategy chooses from a universe that changes over time when its rule reads `member` (an index's members as known then) or `since` (an event cohort, such as spin-offs). Only such a strategy gets the survivorship warning, when one of its tickers reads a `biased` dataset (`open_familyoffice/survivorship.py`). A strategy that names a fixed set of tickers, such as `SPY`, or a basket of ETFs, futures or currency pairs, passes the check: no asset leaves its universe, so the delisted assets that the data drop aren't assets it could hold. For a `member` rule, the warning also counts the index's members with a price here, at the time of the run when they are fewest, from the index's first known members table on. The index has about `membership.COMPANIES` members, so the rest are missing, such as delisted members. #1352 adds Alpha Vantage's delisted prices for these strategies.
 
 ```text
 AAPL ABBV ABT ACN ADBE AMAT AMD AMGN AMT AMZN ANET AVGO AXP BA BAC BKNG BLK BMY BNY BRK-B C CAT

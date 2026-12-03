@@ -98,3 +98,7 @@ Across all 5,071 hourly bars by New York bar-start hour, the single held overnig
 - **Multi-year hourly `GLD` history (`wanted: polygon-us-etf-intraday`):** This revision is purely power-constrained: net Sharpe +0.87 over 2.91 years yields DSR 0.888 over 2 trials, whereas the same Sharpe over a 6+ year sample would clear DSR 0.95 and test gold bear regimes (2011–2015, 2021–2022). Recorded `polygon-us-etf-intraday` under `wanted` in `registry/strategies/precious-metals-overnight-gld.yaml` (#1039), joining `commodity-etf-intraday-momentum-rod`.
 - **Execution caveat:** The strategy still executes ~252 daily round trips/year (13.5% of capital over 2.91 years) and realizes UK CGT daily; as noted in trial 1, if a multi-year intraday dataset confirms the edge across bear markets, using the overnight bias as a trade-timing filter on lower-turnover gold allocations (or executing via market-on-close auctions with zero exit spread) would further cut friction.
 - **Literature issues opened:** None needed; Blose, Gondhalekar & Kort (2018) is already queued in #1165, and Lou, Polk & Skouras (2019) is reviewed in `docs/literature/overnight-intraday-tug-of-war.md`.
+
+## Rerun over 3 trials (2026-12-03, draw-1203104938)
+
+`precious-metals-overnight-gc` added trial 3 to the family, so this record now counts 3 trials and its DSR is lower. The verdict did not change. See `precious-metals-overnight-gc` for the table of the family.

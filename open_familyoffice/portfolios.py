@@ -28,6 +28,7 @@ from open_familyoffice import (
     futures,
     fxcarry,
     portfolio_weights,
+    survivorship,
 )
 from open_familyoffice import capital as use
 from open_familyoffice.actions import CLOSE, basis
@@ -306,5 +307,7 @@ def evaluate_portfolio(  # long-function: one run, then its members, benchmarks 
     members = {sid: tuple(r.returns) for sid, r in alone.items()}  # on the same m.times
     e = _report(replace(judge(case), series=series, bills=run.bills, members=members,
                         weights=means), run,
-                registry, tickers, settings, extra)  # fmt: skip
+                registry, tickers, settings, extra,
+                survivorship.of(registry, records, tickers, [s.rule for s in held], run.times,
+                                at))  # fmt: skip
     return replace(e, checks=e.checks + fxcarry.check(m, run))

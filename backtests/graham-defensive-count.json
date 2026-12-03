@@ -3,7 +3,7 @@
   "fingerprint": "13144083aa550fca1832f8982d88f7873cea20bd5f7453f0bdacc79c12c4ea5a",
   "family": "graham-defensive",
   "context": "2b534998b9aa80897fc01c318fae9420296b31c756b6779202af3b4e0fbe7674",
-  "run": "2026-12-03T07:35:27.797041+00:00",
+  "run": "2026-12-03T08:58:29.913397+00:00",
   "start": "2016-04-04T04:00:00+00:00",
   "end": "2026-12-02T05:00:00+00:00",
   "periods": 2683,
@@ -27,7 +27,7 @@
     {
       "name": "excess after costs and tax",
       "passed": false,
-      "reason": "its mean excess over the benchmark is -0.000364 a period"
+      "reason": "its mean excess over the benchmark is -0.000363 a period"
     },
     {
       "name": "position",
@@ -47,7 +47,7 @@
     {
       "name": "survivorship",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#231): it reads yahoo-finance, which drop delisted assets"
+      "reason": "a warning that doesn't change the verdict (#231, #1058): it chooses from a universe that changes over time and reads yahoo-finance, which drop delisted assets: on 2016-08-17 only 91 of the S&P 100's about 100 members have prices here, so at least 9 are missing, such as delisted members."
     },
     {
       "name": "regulated venues",
@@ -502,7 +502,7 @@
     {
       "name": "data quality",
       "passed": true,
-      "reason": "a warning that doesn't change the verdict (#441): SNDK, 451 bars: gaps not counted, 0 runs of 5 or more equal closes, 0 suspect moves, 0 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): SNDK, 446 bars: gaps not counted, 0 runs of 5 or more equal closes, 0 suspect moves, 0 times revised"
     },
     {
       "name": "data quality",
@@ -632,7 +632,7 @@
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): CL.N, 13510 bars: gaps not counted, 4 runs of 5 or more equal closes, the longest 5, 7 suspect moves, first 1985-10-15T04:00:00+00:00, 0 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): CL.N, 13511 bars: gaps not counted, 4 runs of 5 or more equal closes, the longest 5, 7 suspect moves, first 1985-10-15T04:00:00+00:00, 0 times revised"
     },
     {
       "name": "data quality",
@@ -39276,24 +39276,24 @@
     }
   ],
   "strategy, net": {
-    "total": 2.762621662607558,
-    "a year": 0.13234808420143085,
-    "volatility": 0.19123650205637638,
-    "sharpe": 0.6207828385765038,
-    "sortino": 0.8931612342673276,
+    "total": 2.762311271071481,
+    "a year": 0.13233932206967713,
+    "volatility": 0.1912365686585825,
+    "sharpe": 0.620742200778739,
+    "sortino": 0.893102613280053,
     "max drawdown": -0.27258097901474143
   },
   "buy and hold": {
-    "total": 6.61135662746592,
-    "a year": 0.20970510238109852,
-    "volatility": 0.22832642410496956,
-    "sharpe": 0.8440382134569587,
-    "sortino": 1.1890487699583034,
+    "total": 6.609295099842148,
+    "a year": 0.20967436589749822,
+    "volatility": 0.22832730332007084,
+    "sharpe": 0.8439244497719036,
+    "sortino": 1.188884858046606,
     "max drawdown": -0.34845797462083816
   },
   "1/N": {
-    "a year": 0.1284371326468139,
-    "sharpe": 0.7582819332024772,
+    "a year": 0.1284218523030285,
+    "sharpe": 0.75820483555646,
     "max drawdown": -0.3808989279392909
   },
   "metrics": {
@@ -39301,12 +39301,12 @@
     "turnover": 0.006394898541227954,
     "mean gross exposure": 1.0,
     "time in market": 1.0,
-    "capital efficiency": 0.11871688585576076,
-    "dsr": 0.7772188315706321,
-    "sharpe": 0.04700437505809422,
-    "sharpe, excess": 0.03912472318091782,
-    "beta, benchmark": 0.6315080105838424,
-    "excess over competitor": -6.47959754499693e-05
+    "capital efficiency": 0.11870915625408979,
+    "dsr": 0.7771940142020509,
+    "sharpe": 0.04700181125702908,
+    "sharpe, excess": 0.03912216199125627,
+    "beta, benchmark": 0.6315051240927175,
+    "excess over competitor": -6.481926825777353e-05
   },
   "out of sample": {
     "cite": "Piotroski (2000)",
@@ -39321,9 +39321,9 @@
     },
     "after": {
       "periods": 2683,
-      "sharpe": 0.7458059221453202,
-      "benchmark sharpe": 0.9486478447193037,
-      "mean excess": -0.00029395188222139395
+      "sharpe": 0.7457651973217871,
+      "benchmark sharpe": 0.9485337269950991,
+      "mean excess": -0.00029388240775251586
     },
     "too short": false
   },
@@ -42011,6 +42011,6 @@
     ["2026-11-27T05:00:00+00:00", 0.010826, 0.0251324],
     ["2026-11-30T05:00:00+00:00", 0.0005349, 0.0133472],
     ["2026-12-01T05:00:00+00:00", 0.0062947, 0.0285806],
-    ["2026-12-02T05:00:00+00:00", -0.0010398, -0.0069622]
+    ["2026-12-02T05:00:00+00:00", -0.0011223, -0.0072311]
   ]
 }
