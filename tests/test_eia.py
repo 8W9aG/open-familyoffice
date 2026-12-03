@@ -1,5 +1,6 @@
 """EIA's weekly petroleum and gas storage reports as point-in-time events (#1397)."""
 
+import time as time_module
 from datetime import UTC, date, datetime, time
 
 import pytest
@@ -81,11 +82,21 @@ def test_an_alternate_takes_the_place_of_its_week_s_thursday():
 
 
 def test_a_gas_report_is_on_the_thursday_after_its_week_unless_moved():
-    weeks = [date(2026, 11, 6), date(2026, 11, 20), date(2025, 12, 19), date(2026, 11, 6)]
+    weeks = [
+        date(2026, 11, 6),
+        date(2026, 11, 20),
+        date(2025, 12, 19),
+        date(2026, 11, 6),
+        date(2026, 10, 1),
+    ]  # a week that ends on a Thursday: its report is a week later
     alternates = {date(2026, 11, 25): time(12, 0),  # Thanksgiving
                   date(2025, 12, 24): time(12, 0), date(2025, 12, 29): time(12, 0)}  # fmt: skip
-    assert eia.ngs_releases(weeks, alternates) == [
+    got = eia.ngs_releases(weeks, alternates)
+    assert [at.isoformat() for _, at in got][:2] == ["2025-12-29T17:00:00+00:00",
+                                                    "2026-10-08T14:30:00+00:00"]  # fmt: skip
+    assert got == [
         (date(2025, 12, 19), _at(date(2025, 12, 29), time(12, 0))),  # the later alternate
+        (date(2026, 10, 1), _at(date(2026, 10, 8), time(10, 30))),
         (date(2026, 11, 6), _at(date(2026, 11, 12), time(10, 30))),
         (date(2026, 11, 20), _at(date(2026, 11, 25), time(12, 0))),
     ]
@@ -167,6 +178,17 @@ def test_an_unknown_series_is_refused():
         eia.bars(_pages(), eia.NGS, "crude", NOW)
 
 
+@pytest.fixture
+def utc_zone(monkeypatch):
+    """Run in UTC, so that a time with no zone is not read as ET by chance."""
+    monkeypatch.setenv("TZ", "UTC")
+    time_module.tzset()
+    yield
+    monkeypatch.undo()
+    time_module.tzset()
+
+
+@pytest.mark.usefixtures("utc_zone")
 def test_read_joins_the_pages():
     pages = {
         eia.ARCHIVE: _entry("2026_11_25", 25, "20"),
@@ -176,6 +198,7 @@ def test_read_joins_the_pages():
         pages[s.url] = _table({"2026-Nov": [("11/20", "1")] if symbol != "ngs.storage" else
                                [("11/13", "2"), ("11/20", "3")]})  # fmt: skip
     got = eia.read(pages.__getitem__)
+    assert got.released[eia.WPSR][0][1].isoformat() == "2026-11-25T15:30:00+00:00"
     assert got.released[eia.WPSR] == [(date(2026, 11, 20), _at(date(2026, 11, 25), time(10, 30)))]
     assert got.released[eia.NGS] == [
         (date(2026, 11, 13), _at(date(2026, 11, 19), time(10, 30))),

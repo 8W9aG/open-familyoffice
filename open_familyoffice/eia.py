@@ -135,7 +135,9 @@ def fetch(url: str) -> str:
     Returns:
         The text.
     """
-    request = urllib.request.Request(url, headers={"User-Agent": AGENT})  # noqa: S310 (fixed hosts)
+    # urllib sets a header's name in its own case, so another case of it is the same request.
+    headers = {"User-Agent": AGENT}  # pragma: no mutate, equivalent: urllib fixes the case
+    request = urllib.request.Request(url, headers=headers)  # noqa: S310 (fixed hosts)
     with urllib.request.urlopen(request, timeout=120) as response:  # noqa: S310 (fixed hosts)
         return web.read(response, "eia").decode("utf-8", "replace")
 
