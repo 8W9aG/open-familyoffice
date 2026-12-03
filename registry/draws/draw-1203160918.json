@@ -1,0 +1,26 @@
+{
+  "id": "draw-1203160918",
+  "drawn_at": "2026-12-03T16:09:18.933854+00:00",
+  "seed": 933854,
+  "kind": "portfolios",
+  "mode": "explore",
+  "market": "prediction markets",
+  "horizon": "daily",
+  "unit": null,
+  "notes": [
+    "mode: no portfolios in prediction markets at daily to revise, so explore"
+  ],
+  "redraws": [
+    "market futures options: no registered dataset prices it"
+  ],
+  "suggestions": {
+    "strategies": [
+      "fomc-eurusd-dollar-short",
+      "kalshi-ladder-arbitrage"
+    ],
+    "weighting": [
+      "equal"
+    ]
+  },
+  "branch": "experiment/draw-1203160918"
+}
