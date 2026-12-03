@@ -122,3 +122,23 @@ def test_the_unit_id_loads_this_step() -> None:
         benchmark="cash",
     )
     assert betting.step_for(unit) is fdr.step
+
+
+def test_sensitive_with_no_top_places_given_takes_none() -> None:
+    standing = frs.table(_season(RESULTS), "E1", "2324")
+    # With no E1_top, Top may still reach a top place of 1 or more, and that isn't asked.
+    assert fdr.sensitive(standing, _match("Bot", "Top"), {"E1_relegated": 1}, 1) == (frs.HOME, 1)
+
+
+def test_step_tests_the_draw_for_the_away_team_in_danger() -> None:
+    # With two relegated, a draw is not enough for Bot. It would be enough for Top.
+    params = {"E1_relegated": 2, "E1_top": 0}
+    forecasts, _ = fdr.step(_season(RESULTS), [_match("Top", "Bot")], params)
+    assert forecasts[0].bets == (betting.Bet(frs.AWAY, 1.0, "WH", 3.8),)
+
+
+def test_step_goes_on_after_a_fixture_without_odds() -> None:
+    upcoming = [_match("P", "Q", books={}), _match("Bot", "Top")]
+    forecasts, _ = fdr.step(_season(RESULTS), upcoming, PARAMS)
+    assert [fc.match_key for fc in forecasts] == [("2024-05-01", "Bot", "Top")]
+    assert len(forecasts[0].bets) == 2
