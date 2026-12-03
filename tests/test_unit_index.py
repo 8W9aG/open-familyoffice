@@ -240,7 +240,7 @@ def test_facts_date_each_strategy_and_each_portfolio_from_its_own_folder(tmp_pat
     registry = tmp_path / "registry"  # the folder whose git history dates the units
     monkeypatch.setattr(si, "added", lambda found, kind: {"a": kind}
                         if found == registry else {})  # fmt: skip
-    monkeypatch.setattr(si, "_kept", lambda *_args: None)
+    monkeypatch.setattr(si, "kept", lambda *_args: None)
     unit = SimpleNamespace(id="a")
     found = si.facts("strategies", [unit], None, tmp_path, None, registry)
     assert found["a"]["row"].added == "strategies"
@@ -269,7 +269,7 @@ def test_an_evaluation_wins_and_the_backtest_isnt_read(tmp_path, monkeypatch):
         raise AssertionError("the backtest is read only when there is no evaluation")
 
     monkeypatch.setattr(si, "Climbs", Store)
-    monkeypatch.setattr(si, "_kept", unread)
+    monkeypatch.setattr(si, "kept", unread)
     monkeypatch.setattr(si, "added", lambda _root, _kind: {})
     found = si.facts("strategies", [SimpleNamespace(id="a")], tmp_path, tmp_path, None, tmp_path)
     assert found["a"]["row"].verdict == "candidate" and found["a"]["row"].score == 0.25

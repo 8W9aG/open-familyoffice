@@ -4,7 +4,7 @@ from pathlib import Path
 
 from labinacan.site import build as site_build
 
-from open_familyoffice import site
+from open_familyoffice import site, writeup
 from open_familyoffice.graphs import MACRO
 from tests.test_units import DATASET, FUTURE, OPTION, STRATEGY, TICKER, _write, root  # noqa: F401  (root is a fixture)
 
@@ -201,7 +201,7 @@ def test_writeup_escapes_raw_html_keeps_tables_and_runs_redaction(tmp_path, monk
         return text.replace("Intro", "Redacted")
 
     monkeypatch.setattr(site, "redact_text", fake_redact)
-    parts = site._writeup(tmp_path, "strategies", "demo")
+    parts = writeup.render(tmp_path, "strategies", "demo")
     rendered = parts["writeup"]
     assert rendered is not None and parts["brief"] is None
     assert len(seen) == 1
