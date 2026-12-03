@@ -1,0 +1,35 @@
+{
+  "id": "draw-1203035849",
+  "drawn_at": "2026-12-03T03:58:49.986450+00:00",
+  "seed": 986450,
+  "kind": "strategies",
+  "mode": "explore",
+  "market": "sports betting",
+  "horizon": "daily",
+  "unit": null,
+  "notes": [],
+  "redraws": [
+    "market options: no registered dataset prices it",
+    "horizon hourly: no registered dataset prices sports betting at it"
+  ],
+  "suggestions": {
+    "tickers": [
+      "D1",
+      "I2",
+      "SP2",
+      "G1",
+      "SP1"
+    ],
+    "datasets": [
+      "football-data"
+    ],
+    "signals": [
+      "sec-xbrl",
+      "aqr-data-library",
+      "kalshi",
+      "index-history",
+      "congress-trades"
+    ]
+  },
+  "branch": "experiment/draw-1203035849"
+}

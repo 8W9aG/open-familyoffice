@@ -1,0 +1,9 @@
+name: US Producer Price Index (PPI) release dates
+market: economic
+venue: Bureau of Labor Statistics, via FRED release calendar
+regulated: false
+currency: USD
+tradable: false
+sources:
+  - dataset: macro-calendar
+    symbol: release.46

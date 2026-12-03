@@ -1,0 +1,33 @@
+{
+  "id": "draw-1203045746",
+  "drawn_at": "2026-12-03T04:57:46.366630+00:00",
+  "seed": 366630,
+  "kind": "strategies",
+  "mode": "explore",
+  "market": "crypto",
+  "horizon": "monthly",
+  "unit": null,
+  "notes": [],
+  "redraws": [
+    "market futures options: no registered dataset prices it",
+    "market options: no registered dataset prices it"
+  ],
+  "suggestions": {
+    "tickers": [
+      "BITO",
+      "ETH-USD",
+      "BTC-USD"
+    ],
+    "datasets": [
+      "yahoo-finance"
+    ],
+    "signals": [
+      "databento-cme",
+      "spinco-prices-av",
+      "norgate-futures",
+      "alpha-vantage",
+      "gdelt"
+    ]
+  },
+  "branch": "experiment/draw-1203045746"
+}

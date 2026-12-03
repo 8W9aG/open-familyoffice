@@ -2,7 +2,7 @@
 
 **Citation.** Lauren Cohen (Harvard Business School and NBER), Christopher Malloy (Harvard Business School and NBER) and Quoc Nguyen (DePaul University). "Lazy prices". *Journal of Finance* 75(3), 2020, pp. 1371–1415. [doi.org/10.1111/jofi.12885](https://doi.org/10.1111/jofi.12885). The journal details come from Crossref. The open version is [NBER working paper w25084](https://www.nber.org/papers/w25084), September 2018, revised March 2019. Filings come from SEC EDGAR, returns from CRSP, accounting from Compustat, analyst data from I/B/E/S, and sentiment words from Loughran and McDonald's Master Dictionary. No code is shared, and no funding is disclosed.
 
-**Status.** **Planned.** #568 stores the text of 10-K and 10-Q filings by section, and records each filing's similarity to the year before as `sec-text`. #928 would test this paper's strategy on it. No strategy in the repo uses the paper yet.
+**Status.** **Used.** The strategy `lazy-prices-sp100` (#928) tests this paper's Jaccard signal on the point-in-time S&P 100, from `sec-text` (#568). It was rejected (`registry/strategies/lazy-prices-sp100.md`). Over 2009–2026, the most similar minus the least similar members earned −0.07% a month before costs (t −0.36). Net of costs, the book lost 1.6% a year.
 
 **Read.** Read on 2026-11-29 from the NBER working paper, revised March 2019, 90 pages with tables and appendix. The published version is paywalled, so its text may differ. I extracted the text. I read the abstract, Section II, Sections IV.A to IV.C and V.C, and Tables II and III in the source's own figures. I read the rest of Section V only in part, and didn't see the figures or the appendix tables.
 
