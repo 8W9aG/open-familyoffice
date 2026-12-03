@@ -8,6 +8,7 @@ import pytest
 
 from open_familyoffice import betting
 from open_familyoffice.strategies import football_relegation_sensitive_games as frs
+from open_familyoffice.units import Strategy
 
 Prices = tuple[float, float, float]
 DAY = date(2024, 5, 1)
@@ -180,3 +181,19 @@ def test_step_builds_a_divisions_table_once_for_its_fixtures() -> None:
         (betting.Bet(frs.HOME, 1.0, "WH", 2.1),),
         (betting.Bet(frs.AWAY, 1.0, "WH", 3.8),),
     ]
+
+
+def test_the_second_divisions_revision_loads_the_same_step() -> None:
+    """The revision's unit id loads the first trial's ``step``, with no change to the rule."""
+    unit = Strategy(
+        "football-relegation-sensitive-games-second-divisions",
+        "Second divisions",
+        "The revision on SP2 and I2.",
+        "weekly",
+        "prelive",
+        ("SP2", "I2"),
+        (),
+        {},
+        benchmark="cash",
+    )
+    assert betting.step_for(unit) is frs.step
