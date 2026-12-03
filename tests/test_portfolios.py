@@ -134,6 +134,9 @@ def _portfolio_files(tmp_path):
     return reg, store
 
 
+# These tests run open_familyoffice.commands.evaluate_portfolio through the CLI.
+
+
 def test_the_command_evaluates_a_portfolio_and_records_it(tmp_path, monkeypatch):
     reg, store = _portfolio_files(tmp_path)
     codes = {"hold-a": lambda _d, _n: {"AAA": 1.0}, "hold-b": lambda _d, _n: {"BBB": 1.0}}
@@ -157,6 +160,9 @@ def test_the_command_refuses_an_unknown_portfolio_or_a_strategy_with_no_code(tmp
     monkeypatch.setattr("open_familyoffice.strategies.implementation", code)
     out = CliRunner().invoke(cli.main, ["evaluate-portfolio", "mix", *args])
     assert out.exit_code != 0 and "no rule, and no code in strategies/, for hold-b" in out.output
+    monkeypatch.setattr("open_familyoffice.strategies.implementation", lambda _sid: None)
+    out = CliRunner().invoke(cli.main, ["evaluate-portfolio", "mix", *args])
+    assert "no rule, and no code in strategies/, for hold-a, hold-b" in out.output
 
 
 def test_the_weights_multiply_each_strategys_shares():
