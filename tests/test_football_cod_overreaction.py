@@ -10,6 +10,7 @@ from open_familyoffice import betting
 from open_familyoffice.strategies import football_cod_overreaction as cod
 from open_familyoffice.strategies import football_cod_overreaction_contrast as contrast
 from open_familyoffice.strategies import football_cod_overreaction_deciles as deciles
+from open_familyoffice.strategies import football_cod_overreaction_favourites as favourites
 from open_familyoffice.units import Strategy
 
 Prices = tuple[float, float, float]
@@ -302,3 +303,64 @@ def test_the_deciles_revision_loads_its_own_step() -> None:
         benchmark="cash",
     )
     assert betting.step_for(unit) is deciles.step
+
+
+def test_favourites_keep_only_bets_at_most_max_odds() -> None:
+    m = _match(PRICED)
+    # Both teams are below alpha; the home price 2.2 and the away price 4.0 are both above 2.0.
+    fc = favourites.forecast(m, {HOME: LOW, AWAY: LOW}, 1, 0.125, 2.0)
+    assert fc is not None
+    assert fc.bets == ()
+    assert fc.match_key == m.key
+    assert fc.probs == cod.forecast(m, {}, 1, 0.125).probs  # type: ignore[union-attr]
+    # A price equal to the cap is kept; the away price above it is not.
+    fc = favourites.forecast(m, {HOME: LOW, AWAY: LOW}, 1, 0.125, 2.2)
+    assert fc is not None
+    assert fc.bets == (betting.Bet(0, 1.0, "WH", 2.2),)
+    # A wide cap keeps both of the parent's bets, and no team above alpha is bet.
+    fc = favourites.forecast(m, {HOME: LOW, AWAY: LOW}, 1, 0.125, 10.0)
+    assert fc is not None
+    assert [b.outcome for b in fc.bets] == [0, 2]
+    fc = favourites.forecast(m, {HOME: MID, AWAY: LOW}, 1, 0.125, 10.0)
+    assert fc is not None
+    assert [b.outcome for b in fc.bets] == [2]
+    assert favourites.forecast(_match({"Avg": (2.0, 3.0, 4.0)}), {}, 1, 0.125, 2.0) is None
+
+
+def test_favourites_step_reads_history_once_and_the_parameters() -> None:
+    lost = _match({"B365": (1.2, 6.0, 9.0)}, goals=(0, 1), day=1)
+    fixture = _match({"B365": (2.0, 3.5, 4.0)}, day=8)
+    # Home lost as the favourite (COD 0.05) and is priced at 2.0, the default cap.
+    fcs, state = favourites.step([lost], [fixture], {"window": 1})
+    assert state[0] == 1
+    assert [fc.bets for fc in fcs] == [(betting.Bet(0, 1.0, "B365", 2.0),)]
+    # A cap and an alpha read from the parameters block the bet.
+    fcs, _ = favourites.step([lost], [fixture], {"window": 1, "max_odds": 1.9})
+    assert [fc.bets for fc in fcs] == [()]
+    fcs, _ = favourites.step([lost], [fixture], {"window": 1, "alpha": 0.04})
+    assert [fc.bets for fc in fcs] == [()]
+    # A second call reads no match twice.
+    _, state = favourites.step([lost], [fixture], {"window": 1}, state)
+    assert len(state[1][HOME]) == 1
+    # The log in the state is kept: it alone gives the bet here.
+    fcs, _ = favourites.step([], [fixture], {"window": 1}, (0, {HOME: LOW}))
+    assert [fc.bets for fc in fcs] == [(betting.Bet(0, 1.0, "B365", 2.0),)]
+    # The default window of 5 needs more matches, so no bet; fixtures without odds are skipped.
+    fcs, _ = favourites.step([lost], [fixture, _match({})], {})
+    assert [fc.bets for fc in fcs] == [()]
+    assert favourites.MAX_ODDS == 2.0
+
+
+def test_the_favourites_revision_loads_its_own_step() -> None:
+    unit = Strategy(
+        "football-cod-overreaction-favourites",
+        "Favourites",
+        "The revision capped at even money.",
+        "monthly",
+        "prelive",
+        ("E0",),
+        (),
+        {},
+        benchmark="cash",
+    )
+    assert betting.step_for(unit) is favourites.step

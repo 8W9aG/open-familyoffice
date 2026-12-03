@@ -2,6 +2,12 @@
 
 Draw `draw-1203122800`: a revise draw for a monthly strategy in the sports betting market, of `football-cod-overreaction`. This thesis was written before any test. A betting strategy is replayed match by match, so the run is on match dates. The monthly horizon is the look-back: a team's last five league matches, about one month of fixtures.
 
+## In brief
+
+- **Claim:** A team in a bad run that is still the favourite is priced too long, once the longshot bias is taken out of the family's bets.
+- **Rule:** Bet one unit at the best price on a team whose last five matches scored in the lowest eighth of what its odds implied, when that price is 2.0 or less.
+- **Result:** Sharpe +0.14 and +2.8% a year, against bills' +1.9% a year, from 2000 to 2026, with a drawdown of 46%; rejected.
+
 ## The claim
 
 The family's four trials back a team when its five-match COD statistic is low, at any price. All four lost. The first write-up found why most of the gain over random bets went: the teams in a bad month are mostly longshots, with median odds of 2.95 taken, and the favourite-longshot bias puts more of the bookmakers' margin on longshots. So two effects are mixed in each bet: the overreaction to a bad run, which the paper says pays, and the longshot bias, which costs. This revision removes the second. It bets on a team in a bad month only when the team is still the favourite at the best price.
@@ -34,3 +40,38 @@ Bettors read a run of results as a change in a team's strength, when much of it 
 Expected, from the paper and the bias: a return per unit staked above 0, above the family's -1.4%, and above the strong favourites' -1.8%, both before and after 2018.
 
 The claim is refuted if the return per unit staked is at or below 0, or the deflated Sharpe ratio is below the harness's level. It is weakened if the return is above 0 before 2018 but not after it, or if it is not above the strong favourites' -1.8%.
+
+## The result
+
+Rejected. Run on 2000-08-11 to 2026-05-31, 6,312 match dates, with 4,006 bets on twelve divisions.
+
+| Measure | Value | Reference |
+| --- | --- | --- |
+| Return per unit staked | +0.96% | Random bets: -7.3%; the favourite at the average price: -4.9% |
+| Every favourite at 2.0 or less, at the best price, with no COD filter | -1.54% | 54,690 bets |
+| Mean closing line value | -1.03% | 44.7% of bets beat the closing line |
+| Bankroll Sharpe ratio | +0.14 | Bills: +1.9% a year |
+| Max drawdown | -46.2% | — |
+| Deflated Sharpe ratio | 0.20 over 5 trials | Level 0.95 |
+| Return per unit staked to 2018 / after 2018 | +0.08% / +3.10% | 2,839 / 1,167 bets |
+| Sharpe ratio to 2018 / after 2018 | +0.15 / +0.72 | — |
+
+- **It is the first trial of the family to return more than 0 per unit staked.** The cap moved the mean odds taken from 3.60 in the first trial to 1.72. The bets return +0.96% per unit staked, where the first trial lost 1.4% and the strong favourites at the best price lost 1.8%. The bookmakers' mean margin on these matches is 6.2%.
+- **The COD statistic adds to the price cap, but not by a clear margin.** Every team at 2.0 or less, at the best price, with no COD filter, loses 1.54% over 54,690 bets (a standard error of 0.36 points). The bad-month teams return 2.5 points more. The standard error of their return is 1.34 points, so the gain is about 1.8 standard errors, and this is the fifth trial of the family.
+- **The return is +0.96%, under one standard error above 0.** The deflated Sharpe ratio is 0.20, and StepM does not reject a zero alpha. The bankroll's mean exposure is 0.63%, under the harness's least of 1%, because the rule bets on few dates.
+- **Before and after the source.** To the end of 2018, the paper's sample, the 2,839 bets return +0.08% (a standard error of 1.60 points): no edge. After it, the 1,167 bets return +3.10% (a standard error of 2.44 points). The `after the source` check gives a Sharpe ratio of +0.72 after 2018. The gain after publication is within 1.3 standard errors of 0, so it does not show that the edge started then.
+- **By side and by country.** Home bets: 3,478 at +0.55%. Away bets: 528 at +3.68% (a standard error of 3.64 points). England: 1,601 bets at -0.54%. The other eight divisions: 2,405 bets at +1.96%. England stays close to efficient, as in `football-favourites-best-price`.
+- **The price still drifts against the bet.** The mean closing line value is -1.03%, and 44.7% of the bets beat the closing line: the bad-month favourite lengthens further before kickoff, as in the first trial, but by less.
+- The thesis did not hold as stated. The return is above 0 and above the strong favourites' -1.8%, but it is not above 0 before 2018, and the deflated Sharpe ratio is 0.20, below 0.95. Removing the longshot bias recovered the loss of the family's earlier trials, but no edge that can be told from 0.
+
+## What it did without
+
+- **The window.** As in the family, the COD statistic reads the last five matches, for the monthly horizon, not the paper's whole season so far.
+- **The divisions.** The paper pools 20 European divisions. Twelve are registered here. The other divisions in football-data's files are recorded under `wanted`.
+- **The prices.** The bet is at the Friday pre-closing price, as in the family. The harness gives a strategy no closing odds, so a bet at the closing price is not tested.
+- **The cap.** The cap of 2.0 is the one value run. A different cap would be a new trial in this family.
+
+## Literature
+
+- Wheatcroft (2020) is not yet reviewed in `docs/literature/`. Its literature issue, #1467, is open.
+- Snowberg and Wolfers (2010) is reviewed in `docs/literature/favourite-longshot-bias.md`.
