@@ -54,7 +54,7 @@ A risk known before the test: `GC` has no quoted spread in `registry/tickers/`, 
 
 The test: `scripts/backtest.py precious-metals-overnight-gc`, on Yahoo Finance hourly `GC=F` bars from 2024-07-11 to 2026-12-03 (13,708 hourly periods, 2.4 years). Idle cash earns FRED's three-month bill rate (`DTB3`), which is also the benchmark. Fills pay IBKR's futures costs and a spread estimated from the bars' ranges. UK tax applies.
 
-**Verdict label: rejected.** The look-ahead oracle, position (mean gross exposure 60.7%), risk-free rate, UK tax and regulated venues passed. These failed: **deflated Sharpe ratio** (DSR 0.121 against 0.95, over 3 trials), **StepM** (it does not reject zero alpha at a family-wise error of 10%), and **excess after costs and tax** (−0.000010 a period over bills). Costs took **73.1% of capital** and **105%** of the Sharpe ratio before costs (trading speed, over Carver's limit of a third).
+**Verdict label: rejected.** The look-ahead oracle, position (mean gross exposure 60.7%), risk-free rate, UK tax and regulated venues and survivorship (a fixed set of tickers, #1058) passed. These failed: **deflated Sharpe ratio** (DSR 0.132 against 0.95, over 3 trials), **StepM** (it does not reject zero alpha at a family-wise error of 10%), and **excess after costs and tax** (−0.000010 a period over bills). Costs took **73.1% of capital** and **105%** of the Sharpe ratio before costs (trading speed, over Carver's limit of a third).
 
 | Metric | Strategy, net | Bills (`DTB3`) |
 | --- | --- | --- |
@@ -81,9 +81,9 @@ The strategy failed on costs. About 600 round trips cost 73% of capital, about 1
 
 | Member | Net Sharpe ratio | Costs (share of capital) | DSR over 3 trials | Verdict |
 | --- | --- | --- | --- | --- |
-| `precious-metals-overnight` (`GLD`, `SLV`) | +0.27 | 28.2% | 0.378 | rejected |
+| `precious-metals-overnight` (`GLD`, `SLV`) | +0.27 | 28.2% | 0.394 | rejected |
 | `precious-metals-overnight-gld` (`GLD`) | +0.59 | 13.4% | 0.608 | rejected |
-| `precious-metals-overnight-gc` (`GC`) | −0.35 | 73.1% | 0.121 | rejected |
+| `precious-metals-overnight-gc` (`GC`) | −0.35 | 73.1% | 0.132 | rejected |
 
 ## What it did without
 

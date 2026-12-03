@@ -2,7 +2,7 @@
   "strategy": "precious-metals-overnight",
   "fingerprint": "c2221b425580e4ac2acfc80d9795e3deed59d47dc890fdc88d66397fcfc965de",
   "context": "8e1b896a8c97336f147dc62d1b292cdc3d6e62a01d2c11057dbd6a46daee81d1",
-  "run": "2026-12-03T10:52:12.757067+00:00",
+  "run": "2026-12-03T10:56:25.567165+00:00",
   "start": "2024-01-04T16:30:00+00:00",
   "end": "2026-12-02T20:30:00+00:00",
   "periods": 5086,
@@ -16,7 +16,7 @@
     {
       "name": "deflated Sharpe ratio",
       "passed": false,
-      "reason": "DSR 0.378 against the level 0.95, over 3 trial(s)"
+      "reason": "DSR 0.394 against the level 0.95, over 3 trial(s)"
     },
     {
       "name": "StepM",
@@ -1041,7 +1041,7 @@
     "mean gross exposure": 0.14215493511600472,
     "time in market": 0.14215493511600472,
     "capital efficiency": 0.5130886997625875,
-    "dsr": 0.37785403862945083,
+    "dsr": 0.3941750996840762,
     "sharpe": 0.010152137015701213,
     "sharpe, excess": 0.006368426853985366,
     "beta, benchmark": 0.7121450071335929,
