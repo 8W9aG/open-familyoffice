@@ -219,6 +219,19 @@ def test_an_explore_portfolio_of_bets_never_draws_the_shared_pool():
     assert SHARED_POOL in drawn
 
 
+def test_an_explore_portfolio_with_a_betting_member_in_another_market_never_draws_the_pool():
+    # The draw is in commodities (s2), and s1 bets: a mixed portfolio is sleeves (#1709).
+    reg = _registry()
+    for market in (SPORTS_BETTING, PREDICTION):
+        aaa = replace(reg.tickers["AAA"], market=market)
+        bets = replace(reg, tickers={**reg.tickers, "AAA": aaa})
+        drawn = set()
+        for seed in range(60):
+            stub = d.Draw("x", "t", 0, "portfolios", "explore", "commodities", "monthly")
+            drawn |= set(d._portfolio(random.Random(seed), bets, stub)["weighting"])
+        assert drawn == set(WEIGHTINGS) - {SHARED_POOL}
+
+
 # The ledger, the steps and the command
 
 

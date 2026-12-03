@@ -79,18 +79,15 @@ def _fill(store: Store) -> None:
         store.record(RISK_FREE, [Bar(_at(k).isoformat(), {"value": 4.0})], _at(k))
 
 
-def test_held_kind_tells_bets_contracts_and_prices_apart_and_refuses_a_mix():
+def test_held_kind_tells_bets_contracts_and_prices_apart_and_calls_any_mix_mixed():
     cpi, bet, price = (_strategy("c", ("KXCPI",)), _strategy("b", ("E0",)),
                        _strategy("s", ("SPY",)))  # fmt: skip
     reg = _registry(cpi, bet, price)
     assert betting_portfolios.held_kind(reg, _folio("c")) == CONTRACTS
     assert betting_portfolios.held_kind(reg, _folio("b")) == BETS
     assert betting_portfolios.held_kind(reg, _folio("s")) == PRICES
-    why = "p holds contract and price strategies: the harness can't mix them in one portfolio yet"
-    with pytest.raises(ValueError, match=f"^{why}$"):
-        betting_portfolios.held_kind(reg, _folio("c", "s"))
-    with pytest.raises(ValueError, match="^p holds betting and contract and price strategies"):
-        betting_portfolios.held_kind(reg, _folio("b", "c", "s"))
+    for mix in (("c", "s"), ("b", "c"), ("b", "c", "s")):  # sleeves of each kind (#1709)
+        assert betting_portfolios.held_kind(reg, _folio(*mix)) == betting_portfolios.MIXED
 
 
 def test_contract_replays_runs_each_strategy_on_its_own_series_at_its_step(monkeypatch):

@@ -1,0 +1,28 @@
+name: E-mini S&P 500 futures at a 12% volatility target
+description: "Harvey et al.'s volatility targeting (2018) on E-mini S&P 500 futures (ES), without leverage. Each day it holds ES at the share that gives a 12% volatility a year on its last 60 daily bars, never above 1, and holds three-month Treasury bills with the rest. Equity volatility rises after losses while the expected return does not, so the scaled position is small in turbulent spells and full in calm ones. Yahoo's continuous front month carries roll jumps (#464), and the harness funds the future from cash (#1129). The benchmark is ES bought and held. It is prelive: it trades nothing until promoted."
+horizon: daily
+status: prelive
+tickers: [ES]
+benchmark: ES
+parameters:
+  window: 60
+  target: 0.12
+rule:
+  score: price
+  sizing:
+    weights: equal
+    side: long
+    window: window
+    target_volatility: target
+source:
+  cite: Harvey et al. (2018)
+  sample_end: 2017
+  published: 2018
+wanted:
+  - dataset: norgate-futures
+    provider: Norgate Data
+    access: paid
+    cost: about USD 270 a year
+    adds: back-adjusted ES with a stated roll, and S&P 500 futures from 1982
+    expected: removes the roll jumps of Yahoo's front month and adds the 1987 crash and the 1990s, so the scale is tested over more volatility spikes
+    impact: medium
