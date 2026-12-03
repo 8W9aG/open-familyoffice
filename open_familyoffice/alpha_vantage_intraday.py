@@ -233,7 +233,7 @@ def fetch(symbol: str, horizon: str, last: str | None, read: Get = get,
         start = max(FIRST, date.fromisoformat(min(days)))
         if last is not None:
             start = max(start, (datetime.fromisoformat(last) - OVERLAP).date())
-        factors, bars = actions(days), []
+        factors, bars = actions(days), list[Bar]()
         wanted = months(start, now.astimezone(NEW_YORK).date())
         progress = Progress(f"Alpha Vantage months read for {symbol}", len(wanted))
         for month in wanted:
