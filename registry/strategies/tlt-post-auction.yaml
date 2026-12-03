@@ -1,0 +1,38 @@
+name: Long-term Treasuries in the days after a long-bond auction
+description: "Treasury prices fall in the days before an auction and recover after it, as primary dealers make room for the new supply and sell it on to end investors (Lou, Yan and Zhang 2013). It holds TLT (iShares 20+ year Treasury bond ETF) from the close of the day of each 10-year note, 20-year bond or 30-year bond auction (macro-calendar auction.note-10y, auction.bond-20y, auction.bond-30y, reopenings included) for the 5 calendar days after it, and three-month Treasury bills otherwise. The window is calendar hours, about the paper's 5 trading days. The benchmark is TLT bought and held. It is prelive: it trades nothing until promoted."
+horizon: daily
+status: prelive
+tickers: [TLT]
+benchmark: TLT
+datasets:
+  - {dataset: macro-calendar, symbol: auction.note-10y}
+  - {dataset: macro-calendar, symbol: auction.bond-20y}
+  - {dataset: macro-calendar, symbol: auction.bond-30y}
+parameters:
+  lead_hours: 24
+  trail_hours: 132
+rule:
+  score: price
+  when:
+    or:
+      of:
+        - before: {dataset: macro-calendar, symbol: auction.note-10y, hours: lead_hours}
+        - after: {dataset: macro-calendar, symbol: auction.note-10y, hours: trail_hours}
+        - before: {dataset: macro-calendar, symbol: auction.bond-20y, hours: lead_hours}
+        - after: {dataset: macro-calendar, symbol: auction.bond-20y, hours: trail_hours}
+        - before: {dataset: macro-calendar, symbol: auction.bond-30y, hours: lead_hours}
+        - after: {dataset: macro-calendar, symbol: auction.bond-30y, hours: trail_hours}
+  sizing:
+    weights: equal
+    side: long
+source:
+  cite: Lou, Yan and Zhang (2013)
+  sample_end: 2008-06-30
+  published: 2013-06-17
+wanted:
+  - dataset: treasury-on-the-run-daily-prices
+    provider: "CRSP Treasury / FRB H.15 on-the-run yields"
+    access: paid
+    adds: "Daily prices of the on-the-run 10- and 30-year Treasury securities, the ones auctioned, from 1980."
+    expected: "Measures the auction price pressure on the security that the paper tests, not on TLT, and gives a run back to 1980 in place of 2002."
+    impact: medium
