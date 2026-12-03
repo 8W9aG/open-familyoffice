@@ -3,9 +3,9 @@
 A dataset with ``survivorship: biased``, such as Yahoo Finance, keeps only the assets that
 still trade. That matters only to a strategy that chooses from a universe that changes over
 time: index members (``member``) or event cohorts (``since``). Such a universe had members
-that failed or were delisted, and the data don't show them, so a backtest on it sees only the
+that failed or were delisted. The data don't show them, so a backtest on it sees only the
 winners. A strategy that names a fixed set of tickers, such as ``SPY``, doesn't choose from a
-changing universe, so a delisting can't drop one of its assets and leave a survivor behind.
+changing universe. So a delisting can't drop one of its assets.
 
 Before #1058 the harness warned for each strategy that read a biased dataset, which was most
 of them (#231). Now it warns only for a changing universe. Where ``index-history`` gives the
@@ -71,9 +71,9 @@ def gaps(registry: Registry, records: Records, tickers: Sequence[str], rules: It
          times: Sequence[str], at: datetime) -> str:  # fmt: skip
     """The members of each index that the rules read that have no price here, at the worst time.
 
-    At each time of the run from the index's first known members table, it counts the
-    tickers that were members of the index, as ``index-history`` knew it at ``at``, and that
-    had a price by then. The index holds about
+    It starts at the index's first known members table. At each time of the run, it counts
+    the tickers that were members then and had a price by then. It reads ``index-history``
+    as it was known at ``at``. The index holds about
     :data:`membership.COMPANIES` members. The rest are members with no series here, such as
     the delisted ones that a biased dataset drops.
 
