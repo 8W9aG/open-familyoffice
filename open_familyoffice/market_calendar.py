@@ -255,7 +255,8 @@ def session_events(cal: Calendar, target: Callable[[int, int], date],
     closed = first_years(cal.closed)
     early = first_years({day: name for day, (_, name) in cal.early.items()})
     out = []
-    for year in range(START.year, cal.end.year + 1):
+    # A later year has no day before the calendar's end, so it would add nothing.
+    for year in range(START.year, cal.end.year + 1):  # pragma: no mutate, equivalent
         for month in range(1, 13):
             day = target(year, month)
             if day > cal.end:
@@ -306,8 +307,12 @@ def uk_tax_years(cal: Calendar) -> list[Event]:
     Returns:
         The events, with ``ends``, each known from :func:`rule_known` of 5 April.
     """
-    return [Event(moment(date(y, 4, 6), time(0), LONDON), rule_known(date(y, 4, 5)), {"ends": 1.0})
-            for y in range(START.year, cal.end.year + 1)]  # fmt: skip
+    out = []
+    for y in range(START.year, cal.end.year + 1):
+        # rule_known reads only the year, so another day of the year gives the same time.
+        seen = rule_known(date(y, 4, 5))  # pragma: no mutate, equivalent
+        out.append(Event(moment(date(y, 4, 6), time(0), LONDON), seen, {"ends": 1.0}))
+    return out
 
 
 def kinds(cal: Calendar) -> dict[str, list[Event]]:

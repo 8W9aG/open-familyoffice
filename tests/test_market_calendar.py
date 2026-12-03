@@ -188,6 +188,11 @@ def test_the_countdown_reads_only_events_known_by_the_day():
     assert mc.countdown(found, date(2025, 4, 17)) == 1
     assert mc.countdown(found, date(2025, 4, 18)) == 0
     assert mc.countdown(found, date(2027, 1, 4)) == NONE_KNOWN
+    # An event known after 00:00 ET of the day doesn't count on that day.
+    day = date(2025, 5, 5)
+    late = mc.Event(_et(day, time(9)), _et(day, time(0, 30)), {})
+    assert mc.countdown([late], day) == NONE_KNOWN
+    assert mc.countdown([late], day + timedelta(days=-1)) == NONE_KNOWN
 
 
 def test_ahead_has_a_bar_for_each_weekday_with_every_field():
@@ -263,6 +268,13 @@ def test_load_reads_once_an_hour_to_two_years_ahead():
     mc._CACHE.clear()
 
 
+def test_pull_reads_now_by_default():
+    mc._CACHE.clear()
+    found = mc.pull("holiday", reader=lambda end: CAL)
+    assert len(found) == sum(_et(d) <= datetime.now(UTC) for d in CAL.closed)
+    mc._CACHE.clear()
+
+
 def test_pull_checks_the_series_first_and_reads_the_calendar():
     def reader(end):
         raise AssertionError("not read")
@@ -277,13 +289,14 @@ def test_pull_checks_the_series_first_and_reads_the_calendar():
 # --- the library ----------------------------------------------------------------------------
 
 
-@pytest.fixture(scope="module")
+@pytest.fixture
 def nyse():
     return nyse_calendar.read(date(2027, 12, 31))
 
 
 def test_the_library_gives_nyse_s_closures_rules_and_ad_hoc(nyse):
     assert nyse.end == date(2027, 12, 31)
+    assert nyse.closed[date(2027, 12, 24)] == "Christmas"  # after the library's default end
     assert all(nyse.closed[date(2001, 9, d)] is None for d in (11, 12, 13, 14))
     assert nyse.closed[date(2012, 10, 29)] is None
     assert nyse.closed[date(2025, 1, 9)] is None
