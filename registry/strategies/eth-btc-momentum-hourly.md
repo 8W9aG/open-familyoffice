@@ -32,3 +32,37 @@ Two coins can't be ranked into fifths, so the rule ranks the pair. The paper reb
 Expected: a positive mean return before costs, the opposite of the parent's sign. After costs, positive only if the ranking flips seldom enough that range-estimated spreads don't take the edge.
 
 Refuted if the mean return after costs is at or below zero, or the deflated Sharpe ratio is below the harness's level. The out-of-sample check is the whole backtest, because the sample is after 2019.
+
+## The result
+
+The test: `scripts/backtest.py eth-btc-momentum-hourly`, on Yahoo's hourly BTC-USD and ETH-USD from 2024-12-24 to 2026-12-03 (16,986 periods), with idle cash at the three-month bill rate. The first three weeks of bars go to the lookback. Tax isn't applied, because the rules here don't cover shorts. The family now has two trials, and `--family` reran both records.
+
+**Verdict label: rejected.** The deflated Sharpe ratio is 0.000 against the level 0.95, over 2 trials.
+
+| Metric | Strategy, net | 1/N of the two, held long |
+| --- | --- | --- |
+| Total | −99.8% | |
+| A year | −95.6% | −33.2% |
+| Volatility | 30.8% | |
+| Sharpe ratio | −10.11 | −0.50 |
+| Max drawdown | −99.8% | −65.3% |
+
+The book was always in the pair. It traded 3.9% of capital an hour on average: the ranking flipped 297 times in two years, about 150 times a year. Costs came to 118% of the starting capital, in currency. Most of them were paid after equity had fallen far, so as a share of the equity of each hour they were much more.
+
+**The thesis held before costs, and failed after them.** The harness's trading-speed check says the return before costs isn't positive. That check is wrong here (#1583): it adds the costs over the starting capital to returns over the equity of each hour, and most of the costs were paid after equity had fallen far. An independent computation from the same hourly closes, with the same position each hour and no costs, gives a sum of hourly returns of +0.57, about 29% a year, with a Sharpe ratio before costs of about 1.56. The same computation on the parent's rule gives −0.17. So the relative trend between the coins was real in 2024 to 2026, and fading it lost, as the parent found. But each unit traded costs about 1%: Coinbase Advanced's taker fee at its Intro tier, 0.9% (#1451), and the range-estimated spread (#1175). A rule that flips about 150 times a year, trading two units of capital each time, can't pay that.
+
+**After the source.** The whole backtest is after the source's sample end of 2018. The edge didn't hold after costs: the Sharpe ratio is −9.98 against the benchmark's −0.34.
+
+What a next trial in this family could change: rebalance weekly, as the paper does, or hold the ranking until the gap between the two returns passes a band, so that the book flips less. Each is a new trial, and the family count would rise to three.
+
+## What it did without
+
+- **A cheaper venue.** The fee is Coinbase Advanced's US Intro tier, 0.9% for a taker (#1451). This decides the verdict, not the spread estimate: at 0.9% a unit, about 340 units traded a year cost more than the capital. At a high-volume tier or a venue with fees of a few basis points, the same trades would cost a few percent a year, below the gross return of about 29% a year. The harness doesn't model such a tier.
+- **Quoted spreads for crypto.** The coins' spreads are range-estimated (#1175), on top of the fee.
+- **A cross-section.** The paper ranks hundreds of coins into fifths. Two coins can only be ranked against each other.
+- **A long sample.** About two years of hourly bars.
+- **Tax on shorts.** The tax rules don't cover short positions.
+
+## Literature issues opened
+
+None. Its source is reviewed already (`docs/literature/crypto-risk-factors.md`). The harness issue #1583 was opened from this result.
