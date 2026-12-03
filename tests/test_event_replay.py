@@ -541,8 +541,8 @@ def test_evaluate_steps_by_the_strategys_horizon():
 
 def test_replay_passes_its_step_to_fill_as_the_window():
     hour = timedelta(hours=1)
-    # The only taker trade is at 01:30: the 00:00 decision's day fills it, its hour doesn't,
-    # and the 01:00 decision's hour does.
+    # The only taker trade is at 01:30. The 00:00 decision's day fills it. Its hour doesn't,
+    # but the 01:00 decision's hour does.
     c = _contract(closes=3, settled=4, trades=[Trade(_at(1) + 1.5 * hour, 0.5, 1e6, True)])
     first = _buy_all()
 
