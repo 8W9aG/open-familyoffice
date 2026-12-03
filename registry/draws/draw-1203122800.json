@@ -1,0 +1,17 @@
+{
+  "id": "draw-1203122800",
+  "drawn_at": "2026-12-03T12:28:00.802037+00:00",
+  "seed": 802037,
+  "kind": "strategies",
+  "mode": "revise",
+  "market": "sports betting",
+  "horizon": "monthly",
+  "unit": "football-cod-overreaction",
+  "notes": [],
+  "redraws": [
+    "market futures options: no registered dataset prices it",
+    "market options: no registered dataset prices it"
+  ],
+  "suggestions": {},
+  "branch": "experiment/draw-1203122800"
+}

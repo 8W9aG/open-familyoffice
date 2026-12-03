@@ -1,0 +1,9 @@
+name: Monthly equity option expiries, the last session on or before the third Friday
+market: economic
+venue: New York Stock Exchange
+regulated: false
+currency: USD
+tradable: false
+sources:
+  - dataset: macro-calendar
+    symbol: market.expiry
