@@ -95,8 +95,11 @@ def test_is_contracts_and_series_of():
     empty = _strategy(tickers=())
     assert event_replay.is_contracts(_registry(empty), empty) is False
     assert event_replay.series_of(_registry(strat), strat) == [Source("kalshi", "KXCPI")]
-    with pytest.raises(ValueError, match="only Kalshi"):
-        event_replay.series_of(_registry(strat, dataset="polymarket"), strat)
+    assert event_replay.series_of(_registry(strat, dataset="polymarket"), strat) == [
+        Source("polymarket", "KXCPI")
+    ]
+    with pytest.raises(ValueError, match="only kalshi and polymarket"):
+        event_replay.series_of(_registry(strat, dataset="betfair"), strat)
 
 
 def _record(store: Store) -> None:

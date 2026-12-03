@@ -438,7 +438,9 @@ def contract_runs(registry: Registry, portfolio: Portfolio, store: Store, at: da
     empty = sorted(src.symbol for src in sources if not store.bars(src))
     if empty:
         raise ValueError(f"no bars in {store.root} for {', '.join(empty)}")
-    loaded = {src: event_replay.load(store, [src], at) for src in sources}  # once per series
+    venues = event_replay.venues_of(registry, held)
+    # Each series is loaded once, for all the strategies that trade it.
+    loaded = {src: event_replay.load(store, [src], at, venues) for src in sources}
     return contract_replays(registry, portfolio, loaded.__getitem__, steps, at, bills)  # type: ignore[arg-type]
 
 

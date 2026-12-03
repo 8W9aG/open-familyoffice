@@ -1,4 +1,4 @@
-"""A causal replay of a strategy on Kalshi's event contracts (part of #1496).
+"""A causal replay of a strategy on Kalshi's and Polymarket's event contracts (#1496, #1752).
 
 A prediction market isn't one series that keeps trading. It is a stream of short-lived
 contracts. Each one opens, trades, closes and then settles at a payout of 0, 1 or a fraction.
@@ -16,8 +16,10 @@ bet on. This module replays such a strategy day by day:
   filled the order first. A trade at the limit doesn't fill it, because the queue ahead of
   it is unknown. Each fill takes at most that trade's size. Fills stop one step after the
   decision: a day, or an hour for an hourly strategy. There is no historical order book,
-  so the trades are the only evidence of a price. Each fill pays the venue's taker or maker
-  fee (``costs.VENUES``).
+  so the trades are the only evidence of a price. Each fill pays the taker or maker fee of
+  its contract's venue (``costs.VENUES``), from its ticker's ``fees``. At Polymarket, a share
+  of each matched trade reverts on-chain (#1490), so a haircut cuts the size that each trade
+  can fill (``polymarket.REVERT_HAIRCUT``).
 - **Hold.** A position is marked at its side's last traded price each day, so the returns
   are daily at every horizon.
 - **Exit.** A :class:`Sell` order, or an order's ``hold`` days after its last fill, starts a
@@ -26,11 +28,12 @@ bet on. This module replays such a strategy day by day:
   The exit stays in force each step until the position is sold, or it settles.
 - **Settle.** A yes contract pays the payout, and a no contract pays 1 less the payout. It
   pays at the first 00:00 UTC at or after the contract's payout bar. The money is tied up
-  until then.
+  until then. Polymarket's payout bar is at UMA's resolution, which can be 4 to 6 days after
+  the close when the result is disputed.
 
 Idle cash earns the bill rate (:mod:`cash`). So the verdict, the deflated Sharpe ratio and the
-tearsheet apply as for any strategy, against a cash benchmark. Only Kalshi is replayed:
-Polymarket's fills can revert on-chain (#1490), and its trades record a side differently.
+tearsheet apply as for any strategy, against a cash benchmark. A Polymarket market's first
+outcome, such as Up, is :data:`YES`, and its second is :data:`NO` (:mod:`event_contracts`).
 """
 
 from __future__ import annotations
@@ -50,6 +53,7 @@ from open_familyoffice.costs import VENUES, Fee
 from open_familyoffice.evaluation import Check, Estimate, Evaluation
 from open_familyoffice.event_contracts import NO as NO
 from open_familyoffice.event_contracts import YES as YES
+from open_familyoffice.event_contracts import FEE_VENUE as FEE_VENUE
 from open_familyoffice.event_contracts import Contract as Contract
 from open_familyoffice.event_contracts import Order as Order
 from open_familyoffice.event_contracts import Sell as Sell
@@ -59,13 +63,13 @@ from open_familyoffice.event_contracts import is_contracts as is_contracts
 from open_familyoffice.event_contracts import load as load
 from open_familyoffice.event_contracts import series_of as series_of
 from open_familyoffice.event_contracts import step_for as step_for
+from open_familyoffice.event_contracts import venues_of as venues_of
 from open_familyoffice.harness import CAPITAL, Family, FamilyOf
 from open_familyoffice.harness_checks import averages
 from open_familyoffice.schedule import HOURLY
 from open_familyoffice.units import Strategy
 from open_familyoffice.verdict import Case, judge
 
-FEE_VENUE = "kalshi"  # the key of Kalshi's fees in costs.VENUES
 DAY = timedelta(days=1)  # the replay's period: its returns are daily
 STEPS = {HOURLY: timedelta(hours=1)}  # a horizon's time between decisions, where under a day
 
@@ -219,7 +223,7 @@ def replay(  # long-function: one causal day loop that settles, marks, decides a
     bill_records: Sequence[dict[str, Any]] = (),
     capital: float = CAPITAL,
     *,
-    fee: Fee = VENUES[FEE_VENUE].fee,
+    fee: Fee | None = None,
     feed: Callable[[Contract, datetime], Contract] = Contract.known,
     every: timedelta = DAY,
 ) -> Replay:
@@ -236,7 +240,7 @@ def replay(  # long-function: one causal day loop that settles, marks, decides a
         at: The end of the run.
         bill_records: The bill rate's stored lines, for idle cash, or none.
         capital: The starting bankroll.
-        fee: The venue's fee on each fill.
+        fee: The fee on each fill, or None for the fee of each contract's venue.
         feed: What the strategy is given of a contract at a time. The tests plant an oracle
             through it.
         every: The time between decisions: :data:`DAY`, or less for an hourly strategy.
@@ -292,7 +296,8 @@ def replay(  # long-function: one causal day loop that settles, marks, decides a
                 if contract is None or order.market in bought or order.side not in (YES, NO):
                     continue
                 budget = min(order.stake * equity, money)
-                got = fill(contract, order.side, when, budget, fee, order.limit, every)
+                got = fill(contract, order.side, when, budget, fee or VENUES[contract.venue].fee,
+                           order.limit, every)  # fmt: skip
                 if got.quantity <= 0:
                     continue
                 bought.add(order.market)
@@ -305,7 +310,8 @@ def replay(  # long-function: one causal day loop that settles, marks, decides a
                 fees, staked, filled = fees + got.fees, staked + got.cost, filled + 1
             for market, p, start in [(m, p, p.exit) for m, p in held.items()
                                      if p.exit is not None]:  # fmt: skip
-                sale = sell(p.contract, p.side, p.quantity, max(start, when), when + every, fee)
+                sale = sell(p.contract, p.side, p.quantity, max(start, when), when + every,
+                            fee or VENUES[p.contract.venue].fee)  # fmt: skip
                 if sale.quantity <= 0:
                     continue
                 part = p.cost * sale.quantity / p.quantity

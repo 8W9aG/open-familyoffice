@@ -1,8 +1,8 @@
 """How a contract order buys and how a position sells, at the trades after a decision.
 
-There is no historical order book of Kalshi's contracts, so the trades are the only evidence of
-a price. :func:`fill` buys at later trades, as a taker or as a maker. :func:`sell` sells at
-later trades as a taker. :mod:`event_replay` calls both (#1496).
+There is no historical order book of Kalshi's or Polymarket's contracts, so the trades are
+the only evidence of a price. :func:`fill` buys at later trades, as a taker or as a maker.
+:func:`sell` sells at later trades as a taker. :mod:`event_replay` calls both (#1496).
 """
 
 from __future__ import annotations
@@ -65,7 +65,8 @@ def fill(
     fills at its price, up to its size, and pays the taker fee. With a ``limit``, the order is
     a maker's. Each trade in which a taker bought the other side can fill it. The trade's
     price for this side must be strictly below the limit. It fills at the limit, up to the
-    trade's size, and pays the maker fee. The fills stop when the budget can't buy one more
+    trade's size, and pays the maker fee. The contract's ``haircut`` cuts each trade's size,
+    because that share of a match reverts on-chain at Polymarket (#1752). The fills stop when the budget can't buy one more
     contract. Each fill pays the fee as one order.
 
     Args:
@@ -97,7 +98,8 @@ def fill(
             price = limit
         if price <= 0:
             continue
-        take = min(t.size, math.floor((budget - (cost - fees)) / price))
+        size = t.size * (1.0 - contract.haircut)  # the part of the match that doesn't revert
+        take = min(size, math.floor((budget - (cost - fees)) / price))
         if take <= 0:
             break
         charge = fee(price, take, maker)
