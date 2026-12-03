@@ -14,6 +14,7 @@ Usage::
 from __future__ import annotations
 
 import argparse
+import faulthandler
 import json
 import sys
 from collections.abc import Mapping, Sequence
@@ -138,11 +139,13 @@ def seed_cache(shared: Any, plan: Any, volume: Any = None) -> None:
     """
     from open_familyoffice import volume_seed
 
-    volume = volume if volume is not None else volume_seed.from_env()
-    if volume is None:
+    if volume is not None:  # a Volume the caller holds, such as a test's
+        print(volume_seed.report(volume_seed.seed(volume, shared, plan)), file=sys.stderr)
+        return
+    if volume_seed.from_env() is None:  # no remote call, so no Modal thread starts here
         print("no Modal credentials: every series comes from its provider", file=sys.stderr)
         return
-    print(volume_seed.report(volume_seed.seed(volume, shared, plan)), file=sys.stderr)
+    print(volume_seed.report(volume_seed.seed_apart(shared, plan)), file=sys.stderr)
 
 
 def missing_tickers(registry: Any, unit: Any, data: Mapping[Any, Sequence[Any]]) -> list[str]:
@@ -443,6 +446,7 @@ def _returns_first(targets: list[str], root: Path, venue: str, regime: str,
 
 def main() -> None:  # pragma: no cover  # long-function: its CLI options, then one loop
     """Run one or more backtests, record them in ``backtests/``, and print summaries."""
+    faulthandler.enable()  # a crash prints every thread's Python stack (#1771)
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("strategies", nargs="+", help="one or more strategy ids")
     parser.add_argument("--store", type=Path, default=None,

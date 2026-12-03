@@ -17,8 +17,10 @@ outside the repo, and is never committed.
 from __future__ import annotations
 
 import json
+import multiprocessing
 import os
 from collections.abc import Iterable
+from concurrent.futures import ProcessPoolExecutor
 from datetime import datetime
 from pathlib import Path, PurePosixPath
 from typing import Any, Protocol
@@ -90,8 +92,7 @@ def seed(volume: Volume, shared: Store, needed: Iterable[tuple[Source, str]]) ->
         Each series' status by its key (:func:`store.series_key`): :data:`SEEDED`,
         :data:`LOCAL` or :data:`MISSING`.
     """
-    raw = _read(volume, PurePosixPath(STATE))
-    pulls = json.loads(raw).get("pulls", {}) if raw is not None else {}
+    pulls: dict[str, str] | None = None  # the Volume's last pulls, read at the first missing series
     out = {}
     for source, horizon in needed:
         key = series_key(source, horizon)
@@ -99,6 +100,9 @@ def seed(volume: Volume, shared: Store, needed: Iterable[tuple[Source, str]]) ->
         if target.is_file():
             out[key] = LOCAL
             continue
+        if pulls is None:
+            raw = _read(volume, PurePosixPath(STATE))
+            pulls = json.loads(raw).get("pulls", {}) if raw is not None else {}
         found = _read(volume, PurePosixPath(*shared.file(source, horizon).parts))
         if found is None:
             out[key] = MISSING
@@ -109,6 +113,49 @@ def seed(volume: Volume, shared: Store, needed: Iterable[tuple[Source, str]]) ->
             shared.pulled(source, datetime.fromisoformat(pulls[key]), horizon)
         out[key] = SEEDED
     return out
+
+
+def seed_apart(shared: Store, needed: Iterable[tuple[Source, str]]) -> dict[str, str]:
+    """:func:`seed` from the credentials' Volume, in a child process, so no Modal thread stays here.
+
+    Modal's client starts two threads at its first remote call: its event loop and an executor.
+    They then run for the life of the process, beside the harness's numpy and pandas work. An
+    hourly crypto backtest died now and then with a segfault in the interpreter while they ran
+    (#1771). So the seed runs in a child process, and its threads end with the child. When every
+    series is already local, no child starts and the Volume isn't read.
+
+    Args:
+        shared: The local shared cache (``pullcache.SHARED``).
+        needed: Each series, with its bars' horizon.
+
+    Returns:
+        Each series' status by its key, as :func:`seed` gives it.
+    """
+    needed = list(needed)
+    if all((shared.root / shared.file(s, h)).is_file() for s, h in needed):
+        return {series_key(s, h): LOCAL for s, h in needed}
+    spawn = multiprocessing.get_context("spawn")  # a fork would copy this process's state
+    with ProcessPoolExecutor(max_workers=1, mp_context=spawn) as child:
+        return child.submit(seed_from_env, shared.root, needed).result()
+
+
+def seed_from_env(root: Path, needed: list[tuple[Source, str]]) -> dict[str, str]:
+    """:func:`seed` from the credentials' Volume into the store at ``root``: the child's work.
+
+    Args:
+        root: The local shared cache's folder.
+        needed: Each series, with its bars' horizon.
+
+    Returns:
+        Each series' status by its key. With no credentials, each series that isn't local is
+        :data:`MISSING`.
+    """
+    volume = from_env()
+    shared = Store(root)
+    if volume is None:
+        return {series_key(s, h): LOCAL if (root / shared.file(s, h)).is_file() else MISSING
+                for s, h in needed}  # fmt: skip
+    return seed(volume, shared, needed)
 
 
 def report(statuses: dict[str, str]) -> str:
