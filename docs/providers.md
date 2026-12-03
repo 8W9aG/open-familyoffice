@@ -61,12 +61,18 @@ scripts/agent_loop.sh land-experiment --cli agy --model gemini-4-neon-high
 
 | `--permission-mode` | `agy` flag | What it does |
 | --- | --- | --- |
-| `bypass` (the default for `agy`) | `--dangerously-skip-permissions` | `agy` runs every tool call with no review. |
-| `auto` | `--mode auto` | Some accounts don't have this mode. Then `agy` warns and asks for review of some tool calls, which a run with no person can't give. |
+| `bypass` (the default for `agy` with `land-experiment`) | `--dangerously-skip-permissions` | `agy` runs every tool call with no review. |
+| `auto` (the default for `agy` with `next-issue`) | `--mode auto` | Some accounts don't have this mode. Then `agy` warns and asks for review of some tool calls, which a run with no person can't give. |
 | `default` | none | `agy`'s own review mode. |
 | any other, such as `plan` | `--mode <mode>` | |
 
 The maintainer chose `bypass` as the default on 2026-12-02, because this account has no `--mode auto`.
+
+`next-issue` reads issues, and anyone can open an issue. So the loop refuses `bypass` and `bypassPermissions` for `next-issue`, with either CLI, also when given after `--` as `--dangerously-skip-permissions` (#1528). The maintainer decided this on 2026-12-03. On an account with no `--mode auto`, `agy` then asks for reviews that an unattended run can't give, so run `next-issue` with Claude Code there.
+
+## The keys a run gets
+
+The loop exports from `.env` into a run only the keys in `AGENT_KEYS`, in `scripts/agent_loop.sh`: Linear's key and the data sources' keys, which the skills' scripts read. A run gets no other key from `.env`. `scripts/provider.py` reads the provider's key from `.env` itself, as above. A key that the shell exported before the loop started still reaches the run.
 
 `--provider` and `--max-budget-usd` work only with Claude Code, so the script refuses them with `--cli agy`. `agy usage` shows how much quota is left.
 
