@@ -154,6 +154,8 @@ def test_replay_and_evaluate_produce_verdict_scores_clv_and_benchmarks():
     ev = betting.evaluate(strat, matches, simple_step, NOW, bill_records=bills)
     assert ev.verdict in ("rejected", "candidate", "paper trade")
     assert len(ev.series) == 12
+    # The record keeps its bills, the cash benchmark's returns, as the harness's do (#1534).
+    assert ev.bills == tuple(r[2] for r in ev.series) and max(ev.bills) > 0
     assert ev.metrics["bets"].value == 13.0
     assert ev.metrics["costs"].value > 0.0
     assert ev.metrics["log score"].value > 0.0
@@ -172,6 +174,7 @@ def test_replay_and_evaluate_produce_verdict_scores_clv_and_benchmarks():
     losing = [_match(start + timedelta(days=i), "A", "B", 0, 2 if i else 1) for i in range(6)]
     ev_loss = betting.evaluate(strat, losing, simple_step, NOW)
     assert "min track record" not in ev_loss.metrics
+    assert ev_loss.bills == ()  # no bill records: no bills
 
 
 def test_planted_oracle_catches_leaked_goals_or_closing_odds():
@@ -448,3 +451,32 @@ def test_betting_loads_matches_autoeval_and_skips_tick_pulls(tmp_path: Path):
     family_rows = [[0.0] * len(ev.series)]
     ev_fam = betting.evaluate(strat, matches, dcf.step, NOW, family=(family_rows, 0.01))
     assert ev_fam.trials == 2
+
+
+def _bet_home(history, upcoming, params, state):
+    fcs = [betting.Forecast(m.key, (0.55, 0.25, 0.20),
+                            (betting.Bet(0, 1.0, "Avg", m.odds["Avg.pre.H"]),))
+           for m in upcoming]  # fmt: skip
+    return fcs, state
+
+
+@pytest.mark.parametrize(("days", "blocks"), [(16, 16), (15, None), (3, None)])
+def test_evaluate_judges_its_excess_over_cash_with_its_exposure(monkeypatch, days, blocks):
+    from open_familyoffice import verdict
+
+    seen = []
+    monkeypatch.setattr(betting, "judge", lambda case: seen.append(case) or verdict.judge(case))
+    start = date(2025, 1, 1)
+    matches = [_match(start + timedelta(days=i), "A", "B", i % 2, 1) for i in range(days)]
+    ev = betting.evaluate(_strategy(params={"unit_stake": 0.05, "bookmaker": "Avg"}), matches,
+                          _bet_home, NOW, bill_records=_bills([start]), seed=3)  # fmt: skip
+    (case,) = seen
+    assert (case.kind, ev.kind) == ("strategies", "strategies")
+    assert (case.start, case.end) == (ev.series[0][0], ev.series[-1][0])
+    assert case.cash_benchmark is True  # StepM on r − b, the excess over cash (#961)
+    # Its mean gross exposure: one bet a day, of the strategy's unit stake, not the default.
+    assert case.exposure == pytest.approx(0.05, rel=0.2)
+    assert ev.metrics["mean gross exposure"].value == case.exposure
+    assert (case.seed, case.lags, case.block) == (3, min(5, days - 1), min(5, days))
+    assert case.variance == 0.0 and len(case.rows) == 1  # no family: one trial
+    assert len(case.benchmark) == days and case.pbo_blocks == blocks

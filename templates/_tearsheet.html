@@ -43,7 +43,7 @@
   </div>
   {% endfor %}
 </dl>
-<p class="mt-2 text-xs text-slate-600 dark:text-slate-400">Net of costs, from the {{ badge.source }}. {{ benchmark_note }} Each Sharpe and Sortino ratio is a year's, over the bill rate.</p>
+<p class="mt-2 text-xs text-slate-600 dark:text-slate-400">Net of costs, from the {{ badge.source }}. {{ benchmark_note }} Each Sharpe and Sortino ratio is a year's, {% if over_bills %}over the bill rate{% else %}raw, over 0: the record has no bill series{% endif %}.</p>
 {% endif %}
 {% endmacro %}
 

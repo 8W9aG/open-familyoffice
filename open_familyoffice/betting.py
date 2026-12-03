@@ -478,7 +478,9 @@ def evaluate(
         matches, step, strategy.parameters, bill_records, capital, unit_stake, feed_blind=feed_blind
     )
     bench = rep.bills if rep.bills else (0.0,) * len(rep.returns)
-    excess = statistics.fmean(r - b for r, b in zip(rep.returns, bench, strict=True))
+    # bench has one row per return, so a mutant of strict is equivalent.
+    pairs = zip(rep.returns, bench, strict=True)  # pragma: no mutate
+    excess = statistics.fmean(r - b for r, b in pairs)
     given = family(rep.times, rep.returns) if callable(family) else family
     others, variance = given if given else ([], 0.0)
     mean_exp = statistics.fmean(rep.exposures)
@@ -492,5 +494,6 @@ def evaluate(
     base = judge(case)
     series = tuple((rep.times[k], rep.returns[k], bench[k]) for k in range(len(rep.returns)))
     extra_m, extra_c = extra_reports(rep, capital, mean_exp)
+    # The bills go in the record, as the harness's do, so its ratios are over them (#1534).
     return replace(base, metrics={**base.metrics, **extra_m}, checks=base.checks + extra_c,
-                   series=series)  # fmt: skip
+                   series=series, bills=rep.bills)  # fmt: skip

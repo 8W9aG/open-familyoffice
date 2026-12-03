@@ -19,6 +19,7 @@ from typing import Any
 
 from open_familyoffice.backtests import BENCHMARK, NET, Recorded
 from open_familyoffice.evaluation import WARNING, Evaluation
+from open_familyoffice.heat_table import heat
 from open_familyoffice.labels import SUMMARY, label, periods_a_year, summary, text, yearly
 from open_familyoffice.tearsheet import CVAR, SORTINO, Part
 
@@ -30,16 +31,6 @@ BETAS = ("beta, market", "beta, benchmark")  # the beta that the tile shows, the
 COMPARED = ("dsr", "costs", "excess after tax")  # the metrics that the comparison sets side by side
 LONG = 120  # a reason longer than this many characters sits behind a summary
 YEAR = 365.25  # a year, in days
-# The heat table's bounds on a month's return, in either direction: each passed is a step.
-STEPS = (0.005, 0.02, 0.05)
-# Each step's fill in light and dark, from the dataviz skill's blue and red arms. A grey
-# midpoint is under the first bound. The text stays in the page's text colours.
-RISE = ("bg-[#cce3fd] dark:bg-[#174591]", "bg-[#9dc8f7] dark:bg-[#1b57a9]",
-        "bg-[#6aabf1] dark:bg-[#1f63b8]")  # fmt: skip
-FALL = ("bg-[#fdd5d5] dark:bg-[#6e2526]", "bg-[#f7a8a8] dark:bg-[#8c2a2b]",
-        "bg-[#f17b7b] dark:bg-[#b33536]")  # fmt: skip
-FLAT = "bg-[#efefef] dark:bg-[#383838]"
-INK = "text-slate-900 dark:text-slate-100"  # the text in a filled cell
 
 
 def when(time: str) -> str:
@@ -119,17 +110,44 @@ def _shown(name: str, value: float) -> str:
     return "—" if math.isnan(value) else SUMMARY[name][1].format(value)
 
 
+RATIOS = ("sharpe", "sortino")  # the tiles' numbers that are over the bills (#1348, #1534)
+RAW = "raw: no bill series"  # a ratio's note when the record has no bills to set it over (#1534)
+
+
+def _paid(series: Sequence[Sequence[Any]], bills: Sequence[float], cash: bool) -> list[float]:
+    """The bill returns that the Sharpe and Sortino ratios are over, on the series' rows.
+
+    A record keeps its bills from #1348 on. A betting record keeps none (#1534). Its
+    benchmark is cash, and a cash benchmark's return in each period is the bill return
+    (``betting.evaluate``). So with a cash benchmark, the series' benchmark column gives
+    the bills.
+
+    Args:
+        series: The rows of the series: each period's end, net return and benchmark return.
+        bills: The record's own bills, or none.
+        cash: Whether the benchmark is cash.
+
+    Returns:
+        The bills, or none when the record has none and the benchmark isn't cash.
+    """
+    if bills:
+        return list(bills)
+    return [float(r[2]) for r in series] if cash else []
+
+
 def _sides(
-    record: Evaluation | None, kept: Recorded | None
-) -> tuple[dict[str, float], dict[str, float]] | None:
-    """The strategy's and buy and hold's summaries, from the record that counts.
+    record: Evaluation | None, kept: Recorded | None, cash: bool
+) -> tuple[dict[str, float], dict[str, float], bool] | None:
+    """The strategy's and the benchmark's summaries, from the record that counts.
 
     Args:
         record: The store's latest evaluation, or None.
         kept: The recorded backtest, or None.
+        cash: Whether the benchmark is cash (:func:`_paid`).
 
     Returns:
-        Both summaries, or None when neither record has them.
+        Both summaries, and whether their Sharpe and Sortino ratios are over the bills. None
+        when neither record has them.
     """
     if record is not None:
         series = record.series
@@ -137,20 +155,28 @@ def _sides(
                  ).days / YEAR if series else 0.0  # fmt: skip
         if years <= 0:
             return None
-        bills = record.bills  # the ratios are over the bills, when the record has them (#1348)
+        bills = _paid(series, record.bills, cash)  # the ratios are over the bills (#1348)
         return (summary([r[1] for r in series], years, bills),
-                summary([r[2] for r in series], years, bills))  # fmt: skip
+                summary([r[2] for r in series], years, bills), bool(bills))  # fmt: skip
     if kept is not None:
         mine, theirs = dict(kept.record[NET]), dict(kept.record[BENCHMARK])
+        # The script writes the tables over the bills when the run has them (#1348).
+        over = bool(kept.bills)
         # An older record has no Sortino ratio in its tables. Its series gives one (#1346).
         if kept_series := kept.series:
             years = (datetime.fromisoformat(kept.record["end"]) -
                      datetime.fromisoformat(kept.record["start"])).days / YEAR  # fmt: skip
             if years > 0:
-                paid = kept.bills
-                mine = summary([r[1] for r in kept_series], years, paid) | mine
-                theirs = summary([r[2] for r in kept_series], years, paid) | theirs
-        return mine, theirs
+                paid = _paid(kept_series, kept.bills, cash)
+                over = bool(paid)
+                ours = summary([r[1] for r in kept_series], years, paid)
+                held = summary([r[2] for r in kept_series], years, paid)
+                # The table's own numbers win, but not its ratios when the series has bills:
+                # a betting record's table has raw ratios (#1534).
+                keep = RATIOS if paid else ()
+                mine = ours | mine | {k: ours[k] for k in keep}
+                theirs = held | theirs | {k: held[k] for k in keep}
+        return mine, theirs, over
     return None
 
 
@@ -270,24 +296,29 @@ def benchmark(unit: Any) -> tuple[str, str]:
     )
 
 
-def tiles(record: Evaluation | None, kept: Recorded | None, against: str = HOLD) -> list[Tile]:
+def tiles(
+    record: Evaluation | None, kept: Recorded | None, against: str = HOLD, cash: bool = False
+) -> list[Tile]:
     """The headline numbers: return, volatility, Sharpe, Sortino, drawdown, beta, DSR and the rest.
 
     Args:
         record: The store's latest evaluation, or None.
         kept: The recorded backtest, or None.
         against: The benchmark's name, for each tile's note (:func:`benchmark`).
+        cash: Whether the benchmark is cash, whose returns are the bills (:func:`_paid`).
 
     Returns:
         The tiles, from the record that counts (:func:`chosen`), or empty when it has none.
+        A Sharpe or Sortino ratio that isn't over the bills says so in its note (#1534).
     """
-    sides = _sides(record, kept)
+    sides = _sides(record, kept, cash)
     if sides is None:
         return []
-    mine, theirs = sides
+    mine, theirs, over = sides
     nan = math.nan
     out = [Tile(SUMMARY[n][0], _shown(n, mine.get(n, nan)),
-                f"{against}: {_shown(n, theirs.get(n, nan))}") for n in TILES]  # fmt: skip
+                f"{against}: {_shown(n, theirs.get(n, nan))}"
+                + ("" if over or n not in RATIOS else f" ({RAW})")) for n in TILES]  # fmt: skip
     if (beta := _beta_tile(record, kept)) is not None:
         out.append(beta)
     source = record.metrics if record is not None else kept.record["metrics"]  # type: ignore[union-attr]
@@ -422,46 +453,6 @@ def metrics(record: Evaluation | None, kept: Recorded | None,
     return found + [(name, value) for name, value in extra if name in (SORTINO, CVAR)]
 
 
-@dataclass(frozen=True)
-class Cell:
-    """One month of the heat table."""
-
-    text: str
-    style: str  # the cell's classes
-
-
-def cell(value: float | None) -> Cell:
-    """A month's return as a cell, filled by its size and its sign.
-
-    Args:
-        value: The month's compounded return, or None for a month outside the record.
-
-    Returns:
-        The cell. A month with no return at all, such as one in cash with no interest,
-        shows "·".
-    """
-    if value is None:
-        return Cell("", "")
-    if value == 0:
-        return Cell("·", "text-slate-500")
-    step = sum(abs(value) >= bound for bound in STEPS)
-    fill = FLAT if step == 0 else (RISE if value > 0 else FALL)[step - 1]
-    return Cell(f"{value:.1%}", f"{fill} {INK}")
-
-
-def heat(part: Part | None) -> list[tuple[int, list[Cell], Cell]]:
-    """The heat table of a part: each year's months as cells, and the year's total.
-
-    Args:
-        part: The part, or None.
-
-    Returns:
-        One row per year, or none.
-    """
-    rows: Sequence[Any] = part.years if part is not None else ()
-    return [(year, [cell(v) for v in months], cell(total)) for year, months, total in rows]
-
-
 def view(record: Evaluation | None, kept: Recorded | None, backtest: Part | None,
          paper: Part | None, unit: Any = None) -> dict[str, Any]:  # fmt: skip
     """Everything the page shows from a unit's records, for its template.
@@ -474,15 +465,17 @@ def view(record: Evaluation | None, kept: Recorded | None, backtest: Part | None
         unit: The strategy or portfolio, for its benchmark's name, or None for buy and hold.
 
     Returns:
-        ``badge``, ``tiles``, ``benchmark_note`` (what the benchmark is), ``rows`` (the
-        comparison), ``verdict_checks``, ``warnings``, ``metrics``, ``backtest_heat`` and
-        ``paper_heat``.
+        ``badge``, ``tiles``, ``benchmark_note`` (what the benchmark is), ``over_bills``
+        (whether the tiles' ratios are over the bills, #1534), ``rows`` (the comparison),
+        ``verdict_checks``, ``warnings``, ``metrics``, ``backtest_heat`` and ``paper_heat``.
     """
     against, note = benchmark(unit)
+    cash = getattr(unit, "benchmark", None) == "cash"
     found = record.checks if record is not None else kept.record["checks"] if kept else []
     verdict, warnings = checks(found)
-    return {"badge": chosen(record, kept), "tiles": tiles(record, kept, against),
-            "benchmark_note": note,
+    sides = _sides(record, kept, cash)
+    return {"badge": chosen(record, kept), "tiles": tiles(record, kept, against, cash),
+            "benchmark_note": note, "over_bills": sides is not None and sides[2],
             "rows": compare(record, kept), "verdict_checks": verdict, "warnings": warnings,
             "metrics": metrics(record, kept, backtest), "backtest_heat": heat(backtest),
             "paper_heat": heat(paper)}  # fmt: skip

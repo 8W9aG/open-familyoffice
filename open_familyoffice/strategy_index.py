@@ -124,7 +124,8 @@ def row(unit: Any, record: Any, kept: Any, score: float | None, added: str | Non
         The row.
     """
     badge = tearsheet_view.chosen(record, kept)
-    sides = tearsheet_view._sides(record, kept)  # noqa: SLF001 (the tiles' own numbers)
+    cash = getattr(unit, "benchmark", None) == "cash"  # its returns are the bills (#1534)
+    sides = tearsheet_view._sides(record, kept, cash)  # noqa: SLF001 (the tiles' own numbers)
     mine = sides[0] if sides is not None else {}
     return Row(unit, badge.verdict if badge else None,
                "backtest" if badge is not None and badge.source == tearsheet_view.REPO else "",
