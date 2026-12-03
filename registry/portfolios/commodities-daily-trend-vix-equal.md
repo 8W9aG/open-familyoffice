@@ -41,3 +41,67 @@ Who loses: holders of a commodity trend book that is not hedged against a sudden
 Expected: annual volatility between 5% and 7%; a net Sharpe ratio between +0.35 and +0.50; a maximum drawdown smaller than −20%; and a correlation of the two sleeves' daily net returns below +0.3. The VIX sleeve's mean return is low, so the portfolio's Sharpe ratio may be only near the trend filter's. Costs may still take more than a third of the gross Sharpe ratio, so `trading speed` may fail.
 
 Refuted if the portfolio's net Sharpe ratio is not higher than that of `commodity-etf-trend-filter` alone in the same run, or if its maximum drawdown is not smaller than half of the trend filter's.
+
+## The result
+
+The test: `open-familyoffice evaluate-portfolio commodities-daily-trend-vix-equal`, which runs `portfolios.evaluate_portfolio` on Yahoo Finance daily bars of `DBA`, `DBB`, `DBE`, `GLD` and `SLV`, with FRED `VIXCLS` and `DTB3`, from 2004-11-19 to 2026-12-02 (5,543 daily periods, 22.0 years). Idle cash earns `DTB3`. Fills pay Interactive Brokers US stock costs and the quoted spreads, and the run is after UK tax. The harness's benchmark is buy-and-hold of the five tickers, which is `GLD` alone until the other four start trading.
+
+**Verdict label: rejected.** The look-ahead oracle and position (32.1% mean gross exposure) passed. The **deflated Sharpe ratio** failed narrowly (**DSR 0.948** against 0.95, over 1 trial). **StepM** does not reject zero alpha at a family-wise error of 10%. **Excess after costs and tax** failed: the mean excess over the benchmark is **−0.000280** a period. Warnings: `trading speed` failed, because costs take **49%** of the Sharpe ratio before costs; Yahoo survivorship (#231); a lower tail exponent of 1.98 ± 0.12 (#455). The run covers the financial crisis and the Covid crash, but not LTCM and Russia (#557).
+
+| Net, 2004-11-19 to 2026-12-02 | Total | A year | Volatility | Raw Sharpe | Sharpe over cash | Max drawdown |
+| --- | --- | --- | --- | --- | --- | --- |
+| **`commodities-daily-trend-vix-equal`** | **+73.2%** | **+2.5%** | **8.1%** | **+0.35** | **+0.12** | **−29.5%** |
+| `commodity-etf-trend-filter` alone | +134.5% | +3.9% | 10.6% | +0.42 | +0.25 | −36.2% |
+| `gold-vix-safe-haven` alone | +27.1% | +1.1% | 9.9% | +0.16 | −0.03 | −27.0% |
+| Buy-and-hold of the five tickers | +644.9% | +9.6% | 18.4% | +0.59 | +0.49 | −45.6% |
+| Cash (`DTB3`) | +49.5% | +1.8% | 0.2% | — | — | 0.0% |
+
+I computed the rows from the portfolio's evaluation record: its daily net returns, each holding's returns alone on the same days, the benchmark and the bill rate. The Sharpe ratios are annualised with √252. The VIX sleeve's volatility here (9.9%) is higher than the 6.9% in its own write-up. Its total return and its drawdown match that write-up, so I record the difference but did not find its cause.
+
+By calendar year:
+
+| Year | Portfolio | Trend filter alone | VIX sleeve alone | Buy-and-hold | Cash |
+| --- | --- | --- | --- | --- | --- |
+| 2005 | +2.0% | +5.2% | −1.1% | +17.8% | +3.2% |
+| 2006 | −4.4% | +5.5% | −13.5% | +22.5% | +4.9% |
+| 2007 | +9.9% | +9.7% | +10.1% | +30.5% | +4.6% |
+| 2008 | +4.7% | −2.8% | +11.5% | +4.9% | +1.5% |
+| 2009 | +3.4% | +8.5% | −1.5% | +24.0% | +0.2% |
+| 2010 | +4.9% | +14.2% | −3.8% | +29.3% | +0.1% |
+| 2011 | +2.7% | −1.6% | +6.9% | +9.6% | +0.1% |
+| 2012 | −3.7% | −7.3% | +0.1% | +6.6% | +0.1% |
+| 2013 | −9.7% | −7.2% | −12.2% | −28.3% | +0.1% |
+| 2014 | −7.3% | −7.5% | −7.0% | −2.2% | +0.0% |
+| 2015 | −1.2% | −2.6% | +0.2% | −10.7% | +0.1% |
+| 2016 | +4.7% | +4.1% | +5.3% | +8.0% | +0.3% |
+| 2017 | +0.1% | +0.2% | +0.3% | +12.8% | +0.9% |
+| 2018 | +1.1% | −2.3% | +4.9% | −1.9% | +2.0% |
+| 2019 | +1.3% | +2.0% | +0.7% | +17.9% | +2.1% |
+| 2020 | +8.8% | +14.7% | +3.1% | +24.8% | +0.4% |
+| 2021 | +6.7% | +14.9% | −0.8% | −4.1% | +0.0% |
+| 2022 | −0.7% | +1.7% | −2.9% | −0.8% | +2.0% |
+| 2023 | −1.5% | −7.6% | +5.2% | +12.7% | +5.2% |
+| 2024 | +10.1% | +13.4% | +7.7% | +26.7% | +5.2% |
+| 2025 | +21.1% | +23.6% | +18.7% | +63.7% | +4.2% |
+| 2026 (to 2 December) | +6.8% | +15.9% | −2.5% | −16.6% | +3.6% |
+
+The two sleeves' daily net returns have a correlation of +0.23. Each has a fixed weight of 0.5. The trend filter gives 79% of the portfolio's mean return and 53% of its risk; the VIX sleeve gives 28% of the return and 47% of its risk. These are the harness's contribution metrics. The two return shares sum to 107%; I did not find what takes the other 7%.
+
+**Did the thesis hold? No.** It set two refutations, and both happened:
+
+- The portfolio's net Sharpe ratio (+0.35) is lower than that of `commodity-etf-trend-filter` alone (+0.42).
+- Its maximum drawdown (−29.5%) is not smaller than half of the trend filter's (−18.1%). It is only 6.7 points smaller than the trend filter's own drawdown.
+
+Of the other expectations, the correlation held (+0.23, below +0.3) and the Sharpe ratio was in the range expected (+0.35, from +0.35 to +0.50). The volatility (8.1%) was above the range expected (5% to 7%), and `trading speed` failed, as the thesis said it might.
+
+The mechanism held in part. In the stress years, the VIX sleeve did earn when the trend filter lost: 2008 (+11.5% against −2.8%), 2011 (+6.9% against −1.6%), 2018 (+4.9% against −2.3%) and 2023 (+5.2% against −7.6%). But the thesis was wrong that the VIX sleeve "adds little risk". It is in `GLD` only 11% of the time, but it holds all of its half in `GLD` then, at the times of highest volatility. So it gives 47% of the portfolio's risk for 28% of its return. It also lost in 2013 (−12.2%), when the trend filter lost too (−7.2%), and in 2006 (−13.5%), when the trend filter gained (+5.5%) and needed no hedge. The netting of `GLD` orders did not make costs small: they still take 49% of the gross Sharpe ratio, against 42% for the trend filter alone. There is no `source` in the spec, so the harness has no `after the source` check.
+
+## What it did without
+
+- **A cheaper trend sleeve.** The trend filter is checked each day, so it pays 42% of its gross Sharpe ratio in costs. Faber's rule as he wrote it is checked each month (`commodity-etf-trend-filter` and its family). A portfolio with a monthly trend sleeve would act at the daily horizon of the VIX sleeve but trade much less.
+- **An out-of-sample choice of sleeves.** These are the only two daily commodity strategies, but I knew their results on this same sample before I wrote the thesis.
+- **The DB funds before 2007.** `DBA`, `DBB` and `DBE` start on 2007-01-05, so before that the trend filter holds only `GLD` and `SLV`, and the two sleeves overlap more.
+
+## Literature issues opened
+
+None. DeMiguel, Garlappi and Uppal (2009) is in `docs/literature/optimal-versus-naive-diversification.md`. Faber (2007) is #1185 and Baur and Lucey (2010) is #1079, both open.
