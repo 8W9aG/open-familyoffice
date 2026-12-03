@@ -51,7 +51,7 @@ _clock = time.monotonic  # the seconds the log reports; a test replaces it
 
 
 def grid(frequency: str, first: date, last: date) -> list[date]:
-    """The dates a series is read on: each weekday, each month's end or each quarter's end.
+    """The dates a series is read on: each weekday, each Sunday, or each month's or quarter's end.
 
     Args:
         frequency: One of :data:`FREQUENCIES`.
@@ -66,12 +66,16 @@ def grid(frequency: str, first: date, last: date) -> list[date]:
     """
     if frequency not in FREQUENCIES:
         raise ValueError(f"frequency {frequency!r} is not one of {', '.join(FREQUENCIES)}")
+    days = (first + timedelta(days=i) for i in range((last - first).days + 1))
     if frequency == "daily":
-        days = (first + timedelta(days=i) for i in range((last - first).days + 1))
         return [d for d in days if d.weekday() < 5]
-    months = range(3, 13, 3) if frequency == "quarterly" else range(1, 13)
-    ends = [date(y, m, calendar.monthrange(y, m)[1])
-            for y in range(first.year, last.year + 1) for m in months]  # fmt: skip
+    if frequency == "weekly":  # each Sunday, the last day of a week from Monday
+        return [d for d in days if d.weekday() == 6]
+    # A stop of 14 gives the same months, so that mutant is equivalent.
+    months = range(3, 13, 3) if frequency == "quarterly" else range(1, 13)  # pragma: no mutate
+    # The last line drops each end after ``last``, so a later stop year gives the same list.
+    years = range(first.year, last.year + 1)  # pragma: no mutate
+    ends = [date(y, m, calendar.monthrange(y, m)[1]) for y in years for m in months]
     return [d for d in ends if first <= d <= last]
 
 
@@ -90,17 +94,19 @@ def _moment(day: date) -> float:
 def _end(time: str, frequency: str) -> float:
     """When an observation is read: the end, in UTC, of the day or period it describes.
 
-    FRED dates a monthly or quarterly observation on its period's first day.
+    FRED dates a monthly or quarterly observation on its period's first day. It dates a weekly
+    observation on its week's last day, such as the Saturday for initial claims (ICSA). So a
+    weekly observation is read at the end of its own day, as a daily one is.
 
     Args:
         time: The observation's own time, ISO 8601.
         frequency: The member's frequency, one of :data:`FREQUENCIES`.
 
     Returns:
-        The POSIX time: 00:00 UTC after the day, the month or the quarter.
+        The POSIX time: 00:00 UTC after the day (daily or weekly), the month or the quarter.
     """
     day = datetime.fromisoformat(time).astimezone(UTC).date()
-    if frequency == "daily":
+    if frequency in ("daily", "weekly"):
         return _moment(day)
     month = day.month + 2 - (day.month - 1) % 3 if frequency == "quarterly" else day.month
     return _moment(date(day.year, month, calendar.monthrange(day.year, month)[1]))
