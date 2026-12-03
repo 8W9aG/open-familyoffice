@@ -1,0 +1,33 @@
+{
+  "id": "draw-1203140352",
+  "drawn_at": "2026-12-03T14:03:52.301846+00:00",
+  "seed": 301846,
+  "kind": "strategies",
+  "mode": "explore",
+  "market": "crypto",
+  "horizon": "daily",
+  "unit": null,
+  "notes": [],
+  "redraws": [
+    "market futures options: no registered dataset prices it",
+    "market options: no registered dataset prices it"
+  ],
+  "suggestions": {
+    "tickers": [
+      "BITO",
+      "ETH-USD",
+      "BTC-USD"
+    ],
+    "datasets": [
+      "yahoo-finance"
+    ],
+    "signals": [
+      "sec-text",
+      "index-history",
+      "congress-trades",
+      "french-library",
+      "football-data"
+    ]
+  },
+  "branch": "experiment/draw-1203140352"
+}
