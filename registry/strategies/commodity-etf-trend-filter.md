@@ -2,6 +2,12 @@
 
 Draw `draw-1202031847`: an explore draw for a daily strategy in the commodities market. This thesis was written before any test.
 
+## In brief
+
+- **Claim:** A commodity below its 10-month average keeps falling, and one above it keeps rising.
+- **Rule:** Each day, hold each of DBA, DBB, DBE, GLD and SLV, a fifth each, while its close is above its 210-day mean, else bills.
+- **Result:** Sharpe +0.24 against the equal-weight book's +0.49 from 2004 to 2026, with a drawdown of 36% against 46%; candidate.
+
 ## The claim
 
 A commodity below its 10-month average tends to keep falling, and one above tends to keep rising. So hold each of five commodity ETFs with a fifth of the book while its close is above its 210-day mean, and leave that fifth in bills while it is below. This keeps most of the commodities' return with a much smaller drawdown than holding all five.

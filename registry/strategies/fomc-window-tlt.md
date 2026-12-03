@@ -2,6 +2,12 @@
 
 Draw `draw-1201224431`: an explore draw for an hourly strategy in the bonds market. This thesis is committed before any test.
 
+## In brief
+
+- **Claim:** The 48 hours around each FOMC statement carry the gain in long-term Treasuries, so holding `TLT` only then beats holding it all year.
+- **Rule:** Hold `TLT` from 24 hours before each FOMC statement to 24 hours after it, else three-month Treasury bills.
+- **Result:** Sharpe +0.12 against `TLT`'s -0.57 from 2024 to 2026, with a drawdown of 3% against 18%; rejected.
+
 ## The claim
 
 Hold `TLT` (iShares 20+ Year Treasury Bond ETF) during the 48-hour window centered on each scheduled FOMC statement: from 24 hours before the 14:00 ET release to 24 hours after it. Hold three-month Treasury bills on all other hours. This captures Hillenbrand's (2025) three-day FOMC window around long-term Treasury yield declines, earning a higher net Sharpe ratio and a smaller drawdown than buying and holding `TLT`.

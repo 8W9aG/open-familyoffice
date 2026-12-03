@@ -2,6 +2,12 @@
 
 Draw `draw-1202224751`: an explore draw for a daily strategy in the crypto market. This thesis was written before any test.
 
+## In brief
+
+- **Claim:** After an abnormal day, a coin moves on in the same direction the next day.
+- **Rule:** Each day, hold BTC-USD and ETH-USD long after a return above 2 z-scores and short after one below -2, for one day, else bills.
+- **Result:** Sharpe -2.94 against the equal-weight book's +1.05 from 2015 to 2026, with a drawdown of 100% against 83%; rejected.
+
 ## The claim
 
 After a day on which a coin's return is abnormal, the coin's next day moves on in the same direction. So, each day, hold BTC-USD and ETH-USD long after an abnormally high day and short after an abnormally low day, for one day, and hold bills otherwise. This rule earns more after costs than holding the two coins.

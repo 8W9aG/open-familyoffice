@@ -2,6 +2,12 @@
 
 Draw `draw-1202092112`: a revise draw for `futures-risk-parity-vol-target` (weekly, futures). `futures-risk-parity-vol-target` stays published unchanged. This thesis was written before any test.
 
+## In brief
+
+- **Claim:** The financing charge, not the risk-parity rule, sank `futures-risk-parity-vol-target`, so the same rule with no borrowing should do better.
+- **Rule:** Each week, hold ES, NQ, ZN and ZB with inverse-volatility weights at a gross exposure of 1, with nothing borrowed.
+- **Result:** Sharpe +0.00 against buy and hold's +0.26 from 2000 to 2026, with a drawdown of 23% against 70%; rejected.
+
 ## What failed in `futures-risk-parity-vol-target`
 
 It weights ES, NQ, ZN and ZB inverse to their 60-day volatility at a gross of 2, and scales the book down to 10% volatility. It was rejected: +0.4% a year net, a Sharpe ratio of 0.09, and a DSR of 0.671, against 1/N held at +5.3% a year and 0.35. Two drags stand out in its record:

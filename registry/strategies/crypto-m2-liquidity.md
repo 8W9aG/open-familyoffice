@@ -2,6 +2,12 @@
 
 Draw `draw-1201230451`: an explore draw for a quarterly strategy in the crypto market. This thesis is committed before any test.
 
+## In brief
+
+- **Claim:** Crypto falls when US money supply contracts, so a filter on M2 growth avoids those losses at low turnover.
+- **Rule:** At the start of each quarter, hold BTC-USD and ETH-USD in equal shares while 12-month US M2 growth is above zero, else bills.
+- **Result:** Sharpe +0.82 against 1/N's +0.93 from 2014 to 2026, with a drawdown of 88% against 83%; candidate.
+
 ## The claim
 
 At the start of each quarter, hold `BTC-USD` and `ETH-USD` in equal shares when trailing 12-month US M2 money stock growth (`fred` `M2SL`) is above zero. Hold three-month Treasury bills otherwise. This macro-liquidity filter avoids monetary-contraction drawdowns while keeping turnover low, earning a higher net Sharpe ratio and shallower maximum drawdown than 1/N buy-and-hold of the two coins.

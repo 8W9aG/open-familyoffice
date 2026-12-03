@@ -2,6 +2,12 @@
 
 Draw `draw-1202110609`: a revise draw for `precious-metals-overnight` (`strategies`, `commodities`, `hourly`), adding trial 2 to `family: precious-metals-overnight`. `precious-metals-overnight` stays published unchanged. This thesis is committed before any test.
 
+## In brief
+
+- **Claim:** Gold earns its return overnight, so holding GLD overnight beats bills.
+- **Rule:** Hold GLD overnight, from the close to the next open, else bills.
+- **Result:** Sharpe +0.64 and +15.9% a year, against bills' +4.4% a year, from 2024 to 2026, with a drawdown of 21%; rejected.
+
 ## What failed in `precious-metals-overnight`
 
 After the hourly feed and clock fixes (#1229, #1235) and adding quoted spreads to `GLD` (1 bp) and `SLV` (2 bps), `precious-metals-overnight` improved from −19.9% to +31.0% net (+9.7%/yr, Sharpe +0.48, max drawdown −33.9%), but remained **rejected** for three concrete reasons:

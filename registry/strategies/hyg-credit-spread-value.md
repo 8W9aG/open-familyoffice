@@ -2,6 +2,12 @@
 
 Draw `draw-1202004725`: an explore draw for a quarterly strategy in the bonds market. This thesis is committed before any test.
 
+## In brief
+
+- **Claim:** Wide high-yield credit spreads mark a time when HYG pays more for its risk.
+- **Rule:** Each quarter, hold HYG when the high-yield option-adjusted spread is above its 5-year mean, else bills.
+- **Result:** Return of +1.6% a year against HYG's +3.7% from 2007 to 2026, with a drawdown of 0% against 35%; rejected.
+
 ## The claim
 
 At the start of each quarter, hold `HYG` (iShares iBoxx $ High Yield Corporate Bond ETF) when the ICE BofA US High Yield Index option-adjusted spread (`fred/BAMLH0A0HYM2`) is above its trailing five-year mean (`spread_window: 1260` daily observations), and hold three-month Treasury bills (`DTB3`) when spreads are at or below that mean. Entering high-yield credit only when spreads are wide relative to their recent cycle — and stepping aside into Treasury bills during compressed-spread credit booms — should earn a higher net Sharpe ratio and a shallower maximum drawdown than buying and holding `HYG`.

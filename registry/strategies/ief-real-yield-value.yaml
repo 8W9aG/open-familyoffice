@@ -1,0 +1,32 @@
+name: IEF when the real yield is high
+description: "Asness, Moskowitz and Pedersen (2013) find that government bonds with a high real yield beat those with a low one. This thesis times one bond by the same measure. At the start of each quarter it holds IEF if FRED's 10-year TIPS yield (DFII10) is above its mean over the last 1,260 daily values, about five years, and bills otherwise. The five-year window follows the paper's look-back for value, and was not tuned. The benchmark is IEF bought and held. It is prelive: it trades nothing until promoted."
+horizon: quarterly
+status: prelive
+tickers: [IEF]
+datasets:
+  - {dataset: fred, symbol: DFII10}
+parameters:
+  window: 1260
+rule:
+  score: price
+  when: series(fred.DFII10) > mean(series(fred.DFII10), window)
+  sizing:
+    weights: equal
+    side: long
+source:
+  cite: Asness, Moskowitz and Pedersen (2013)
+  sample_end: 2011-07-31
+  published: 2013
+wanted:
+  - dataset: philadelphia-fed-spf
+    provider: Federal Reserve Bank of Philadelphia (Survey of Professional Forecasters)
+    access: free
+    adds: "The survey's 10-year CPI inflation forecast, each quarter as published, from 1991."
+    expected: "Gives the paper's own real yield, the 10-year yield less a survey inflation forecast, in place of the TIPS yield with its inflation and liquidity premia, and a test from the 1990s in place of 2008."
+    impact: medium
+  - dataset: oecd-long-term-yields
+    provider: OECD (on FRED as IRLTLT01..M156N), with a source of each country's government bond returns
+    access: free
+    adds: "Monthly 10-year government bond yields and CPI for the paper's ten countries."
+    expected: "Lets a later trial rank countries by their real yield, as the paper does, in place of timing one US bond."
+    impact: high

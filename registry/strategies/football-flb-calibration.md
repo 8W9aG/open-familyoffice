@@ -2,6 +2,12 @@
 
 Draw `draw-1202144651`: an explore draw for a quarterly strategy in the sports betting market. This thesis is committed before any code or test.
 
+## In brief
+
+- **Claim:** The favourite-longshot bias in the best odds of English football shows in the past forecast errors, so a bet on the biased odds returns more than its cost.
+- **Rule:** Each quarter, fit the forecast error on past matches, and bet on Home or Away when the lower edge of the 95% efficiency band is above zero; else hold bills.
+- **Result:** Sharpe is undefined from 2019 to 2026, as the rule placed no bet; rejected.
+
 ## The claim
 
 Implement Angelini and De Angelis's (2019) causal forecast-error calibration test and efficiency-curve betting rule (`docs/literature/football-betting-efficiency.md`) across all four English football divisions (`E0`, `E1`, `E2`, `E3`) using best available pre-match decimal odds (`bookmaker: Max`), refitted once a quarter (`refit_days: 90` calendar days) strictly on completed prior matches.
@@ -93,3 +99,5 @@ Checking the five implied-probability bins across all 27,964 Home and Away `Max`
 ## Literature issues opened
 
 None new. Angelini & De Angelis (2019) is reviewed in `docs/literature/football-betting-efficiency.md`, and Shin (1991, 1993) is reviewed in `docs/literature/shin-betting-odds.md`.
+
+**2026-12-03:** `football-flb-calibration-by-division` is a second trial in this family. It fits one curve for each division at the best individual bookmaker's price from 2002, and it also placed no bets. With two trials counted, this unit's verdict doesn't change.

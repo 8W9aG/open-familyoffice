@@ -2,6 +2,12 @@
 
 Draw `draw-1202100642`: an explore draw for an hourly strategy in the commodities market. This thesis was written before any test.
 
+## In brief
+
+- **Claim:** A gold-to-silver ratio that stretches within hours partly reverses.
+- **Rule:** When the ratio is more than two standard deviations from its recent mean, hold the cheap metal long and the dear one short in equal halves.
+- **Result:** Sharpe +0.59 against buy and hold's +0.64 from 2024 to 2026, with a drawdown of 5% against 57%; candidate.
+
 ## The claim
 
 Gold and silver respond to much of the same news, so when the gold-to-silver ratio stretches more than two standard deviations from its recent mean within hours, the stretch partly reverses. So when it does, hold the cheap metal long and the dear one short in equal halves, until the stretch passes. The pair earns a positive return after costs, with little exposure to precious metals as a whole.

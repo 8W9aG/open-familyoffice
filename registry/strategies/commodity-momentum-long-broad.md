@@ -2,6 +2,12 @@
 
 Draw `draw-1202005842`: a revision draw for a quarterly strategy in the futures market, revising `commodity-momentum`. This thesis is committed before any test.
 
+## In brief
+
+- **Claim:** Long-only momentum in seven broad commodity futures earns more than bills.
+- **Rule:** At the start of each quarter, hold up to the top three of seven futures by 252-day return, if it is above zero, weighted by inverse volatility, else bills.
+- **Result:** Sharpe +0.12 and +2.5% a year, against bills' +1.9% a year, from 2000 to 2026, with a drawdown of 77%; rejected.
+
 ## The claim
 
 At the start of each quarter, rank seven liquid CME Group commodity futures across metals, grains, and livestock — gold (`GC`), silver (`SI`), copper (`HG`), corn (`ZC`), Chicago wheat (`ZW`), soybeans (`ZS`), and live cattle (`LE`) — on their trailing 252-day (~12-month) return. Hold long up to the top three contracts (`holdings: 3`) whose 252-day return is strictly positive, weighted inversely by their 63-day volatility and capped at 34% per contract (`cap: 0.34`) so any unfilled slots earn three-month Treasury bills (`DTB3`). Benchmark directly against `cash` (`DTB3`).

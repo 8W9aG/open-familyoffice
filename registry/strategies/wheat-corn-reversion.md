@@ -2,6 +2,12 @@
 
 Draw `draw-1202094602`: an explore draw for a weekly strategy in the futures market. This thesis was written before any test.
 
+## In brief
+
+- **Claim:** The grain that lagged its substitute over the year catches up, so buy the laggard and short the leader.
+- **Rule:** Each week, hold the wheat or corn future with the lower 252-day return long and the other short, in equal halves.
+- **Result:** Sharpe -0.05 against 1/N's +0.07 from 2000 to 2026, with a drawdown of 44% against 74%; rejected.
+
 ## The claim
 
 Wheat and corn are substitutes in animal feed, so their prices can't drift apart for long: when wheat gets dear against corn, feeders switch to corn, and the gap closes. So each week, hold the grain whose 12-month return trails the other's long and the leader short, in equal halves. The pair earns a positive return after costs, with little exposure to grain prices as a whole.

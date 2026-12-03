@@ -2,6 +2,12 @@
 
 Draw `draw-1203031019`: a revise draw of `hyg-equity-lead`, a weekly strategy. This thesis was written before any test. It is a new trial in the family `hyg-equity-lead`.
 
+## In brief
+
+- **Claim:** Stock returns lead high-yield bond returns, most after large moves in stocks.
+- **Rule:** Hold HYG at all times, except hold bills when SPY's 5-day return is below -2%.
+- **Result:** Sharpe -0.08 against HYG's +0.25 from 2007 to 2026, with a drawdown of 27% against 35%; rejected.
+
 ## What failed in hyg-equity-lead
 
 `hyg-equity-lead` held HYG after a week in which SPY rose, and bills otherwise. It was rejected: its net Sharpe ratio was -0.37 against HYG's +0.25. Costs took 171% of its Sharpe ratio before costs, which was about +0.5. It was out of HYG 42% of the time, so it switched in and out about every other week. Most of those switches followed small moves in SPY, which carry little news. This revision addresses the costs: it trades only after the weeks with the most news.

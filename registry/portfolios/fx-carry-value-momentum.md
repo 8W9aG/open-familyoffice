@@ -2,6 +2,12 @@
 
 Draw `draw-1202152524`: an explore draw for a daily portfolio in the fx market. This thesis was written before any test.
 
+## In brief
+
+- **Claim:** Currency carry, value and momentum earn at different times, so a minimum-variance mix beats its best sleeve with a smaller drawdown.
+- **Rule:** Hold `g10-fx-carry`, `fx-g10-value-band` and `g10-fx-momentum-3m` on seven dollar pairs, with shrunk minimum-variance weights over 252 daily returns.
+- **Result:** Sharpe +0.11 against buy and hold's +0.28 from 1996 to 2026, with a drawdown of 15% against 33%; candidate.
+
 ## The claim
 
 Carry, value and momentum in currencies earn their returns at different times. Value and momentum are negatively correlated, and carry loses in crashes when momentum often gains. So a portfolio of the registry's three cross-sectional G10 currency strategies, one for each style, weighted by shrunk minimum variance, has a higher net Sharpe ratio than its best sleeve, with a smaller drawdown.

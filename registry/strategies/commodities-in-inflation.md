@@ -2,6 +2,12 @@
 
 Draw `draw-1202102132`: an explore draw for a quarterly strategy in the commodities market. This thesis was written before any test.
 
+## In brief
+
+- **Claim:** Commodities do well when inflation is high, and inflation regimes last for years.
+- **Rule:** At the start of each quarter, hold DBA, DBB, DBE, GLD and SLV in equal shares while US CPI has risen more than 3% over the past year, else bills.
+- **Result:** Sharpe +0.14 against the equal-weight book's +0.50 from 2005 to 2026, with a drawdown of 47% against 46%; rejected.
+
 ## The claim
 
 Commodities do well when inflation is high, and inflation regimes last for years. So at the start of each quarter, hold five commodity ETFs in equal shares while US CPI has risen more than 3% over the past year, and bills otherwise. The book earns a higher Sharpe ratio than holding the five throughout, with a smaller drawdown.

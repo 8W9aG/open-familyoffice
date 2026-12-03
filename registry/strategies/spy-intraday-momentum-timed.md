@@ -2,6 +2,12 @@
 
 A revision of `spy-intraday-momentum` for #1260. `spy-intraday-momentum` stays published unchanged. This thesis was written before any test.
 
+## In brief
+
+- **Claim:** SPY's first-hour move predicts its last half-hour, and the first test read its signal one bar too early.
+- **Rule:** Hold SPY from 15:30 to 16:00, long or short by the sign of the return from the previous close to 10:30, else bills.
+- **Result:** Sharpe -1.55 against SPY's +0.86 from 2024 to 2026, with a drawdown of 6% against 19%; rejected.
+
 ## What failed in `spy-intraday-momentum`
 
 #1235 made `clock` read the start of the bar that a rule acts on, and the order fills at that bar's close. At the 14:30 decision, the bars closed are 09:30 to 13:30, so `lag(price, 5)` reads the previous day's last bar, the 15:30 to 16:00 half-hour, not the first bar of the day. With `first_bar: 4`, four bars back from the 13:30 bar is the 09:30 bar, so `return(lag(price, first_bar), one)` is the return from the previous close to 10:30, the paper's first-bar signal on Yahoo's hourly bars.

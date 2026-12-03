@@ -2,6 +2,12 @@
 
 Draw `draw-1202040057`: a revise draw for `metals-macro-announcement` (hourly, futures). It is a new trial in that family, and `metals-macro-announcement` stays published unchanged. This thesis was written before any test.
 
+## In brief
+
+- **Claim:** The announcement premium is earned up to the release, not after it.
+- **Rule:** Hold GC, SI and HG from 12 hours before to 1 hour after each CPI or payroll release, else bills.
+- **Result:** Sharpe -0.58 and +0.4% a year, against bills' +4.2% a year, from 2024 to 2026, with a drawdown of 7%; rejected.
+
 ## What failed in `metals-macro-announcement`
 
 It held GC, SI and HG from 12 hours before to 12 hours after each scheduled US CPI and Employment Situation release. It was rejected: a DSR of 0.284, −3.1% a year against cash's +4.2%, and costs at 330% of its Sharpe ratio before costs. Across its 54 windows the metals lost 10.22 bp on average before costs, and made all their gains outside the windows.

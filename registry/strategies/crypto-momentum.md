@@ -2,6 +2,12 @@
 
 This unit predates write-ups, so its spec's description (`crypto-momentum.yaml`) states its claim and rule. This page records a change to its verdict.
 
+## In brief
+
+- **Claim:** A coin that rose over the last week keeps rising (Liu, Tsyvinski and Wu), so weekly momentum on two coins beats holding both.
+- **Rule:** At the start of each ISO week, hold each of BTC-USD and ETH-USD in equal shares while its 7-day return is above zero, else bills.
+- **Result:** Sharpe -0.01 against 1/N's +0.93 from 2014 to 2026, with a drawdown of 98% against 83%; rejected.
+
 ## Its family's trials (2026-12-02, #1256)
 
 Its revisions name this unit as their family (#1217), so its deflated Sharpe ratio now counts every trial of the family: 4, with `crypto-momentum-90d`, `crypto-momentum-180d` and `bitcoin-momentum-180d`. Its earlier record counted 1. The rule, its data and its Sharpe ratio are unchanged, so the trial count alone moves its DSR, from 0.974 to 0.873, under the level of 0.95. **Its verdict label changes from candidate to rejected.**

@@ -2,6 +2,12 @@
 
 Draw `draw-1202220230`: an explore draw for a monthly strategy in the sports betting market. This thesis was written before any test. A betting strategy is replayed match by match, so the run is on match dates. The monthly horizon is the look-back: a team's last five league matches, about one month of fixtures.
 
+## In brief
+
+- **Claim:** Bettors overreact to a run of form, so a team that fell short of its odds is priced too long in its next match.
+- **Rule:** Bet one unit on a team whose last five matches scored in the lowest eighth of what its odds implied, at the best pre-match price, in the four English divisions.
+- **Result:** Sharpe -0.19 and -9.5% a year, against bills' +1.9% a year, from 2000 to 2026, with a drawdown of 94%; rejected.
+
 ## The claim
 
 Bettors overreact to a run of form. After a team gets fewer points than its odds said it would, the market prices it too long, and its next match offers good value. So back the home or away team, one unit, at the best pre-match price among individual bookmakers, when its points over its last five league matches of the season are in the lowest eighth of the points that its odds for those matches imply. Over the four English divisions, the return per unit staked is above 0.
@@ -50,6 +56,8 @@ Rejected. Run on 2000-08-12 to 2026-05-24, 4,760 match dates, with 11,415 bets.
 - Its closing line value is -2.3%, and only 38.2% of its bets beat the closing odds: the price of a team in a bad run lengthens further between Friday and kickoff. The market does not correct the overreaction before the match; it adds to it, and the bet taken on Friday is early.
 - **In the paper's sample it does not hold.** To the end of 2018, 8,073 bets return -2.4% per unit staked, and the Sharpe ratio is -0.28. After the source's date, 3,342 bets return +0.8% (a standard error of about 2.7 points), and the Sharpe ratio is +0.17, still far below cash. The edge did not appear after publication either.
 - The thesis did not hold. The return is not above 0, and the deflated Sharpe ratio is 0.24, below 0.95.
+
+- **Note, 2026-12-03.** The revision `football-cod-overreaction-europe` is the family's second trial, so this record was run again. The deflated Sharpe ratio is now 0.12 over 2 trials. The harness now measures a betting strategy's Sharpe ratio over the bills (#1568), so the bankroll Sharpe ratio reads -0.19. The bets, the returns per unit staked and the verdict did not change.
 
 ## What it did without
 

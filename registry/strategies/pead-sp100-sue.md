@@ -2,6 +2,12 @@
 
 Draw `draw-1202041143`: an explore draw for a daily strategy in the equities market. This thesis is committed before any test.
 
+## In brief
+
+- **Claim:** Stock prices drift in the direction of an earnings surprise.
+- **Rule:** Each day, hold in equal shares the top 10 S&P 100 members by positive standardised unexpected earnings.
+- **Result:** Sharpe +0.53 against 1/N's +0.81 from 2016 to 2026, with a drawdown of 27% against 35%; candidate.
+
 ## The claim
 
 Each trading day, hold in equal shares the top 10 point-in-time S&P 100 members ranked by their latest standardised unexpected earnings (`SUE`, positive surprises only), measured from SEC Form 8-K Item 2.02 earnings releases paired with real-time `sec-xbrl` quarterly diluted EPS filings.

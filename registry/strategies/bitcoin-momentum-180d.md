@@ -2,6 +2,12 @@
 
 Draw `draw-1202082149`: a revise draw for `crypto-momentum-180d` (weekly, crypto), in the `crypto-momentum` family. `crypto-momentum-180d` stays published unchanged. This thesis was written before any test.
 
+## In brief
+
+- **Claim:** Bitcoin's 180-day trend continues, and holding BTC-USD alone costs less to trade than holding BTC-USD and ETH-USD.
+- **Rule:** Each week, hold BTC-USD while its return over the last 180 daily bars is above zero, else bills.
+- **Result:** Sharpe +0.96 against BTC-USD's +1.00 from 2015 to 2026, with a drawdown of 71% against 83%; candidate.
+
 ## What failed in `crypto-momentum-180d`
 
 It held BTC-USD and ETH-USD each week where the coin's 180-day return was above zero, in equal shares, and bills otherwise. It is a candidate: a net Sharpe ratio of 0.98, above 1/N's 0.94, and a DSR of 0.997 over its family's 3 trials. But costs took 79% of its Sharpe ratio before costs, more than the 90-day rule's 67%, though its turnover fell from 2.23% to 1.38% a rebalance. Its write-up left that unexplained.

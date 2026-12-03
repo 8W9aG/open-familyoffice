@@ -2,6 +2,12 @@
 
 Draw `draw-1202001208`: an explore draw for a weekly strategy in the equities market. This thesis was written before any test.
 
+## In brief
+
+- **Claim:** Stocks that insiders net bought beat their peers over the next months.
+- **Rule:** Each week, hold in equal shares the S&P 100 members with net insider buying over 126 days, else bills.
+- **Result:** Sharpe +0.34 against the equal-weight book's +0.88 from 2008 to 2026, with a drawdown of 44% against 36%; candidate.
+
 ## The claim
 
 Insiders know their own company. When a company's officers and directors buy more of its shares on the open market than they sell, the stock does better than its peers over the next months. So each week, hold in equal shares the S&P 100 members whose insiders bought more shares than they sold over the last 126 trading days (about 6 months). Hold bills when none qualify. This beats an equal-weighted book of the same universe.

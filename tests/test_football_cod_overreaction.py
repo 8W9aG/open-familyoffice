@@ -8,6 +8,8 @@ import pytest
 
 from open_familyoffice import betting
 from open_familyoffice.strategies import football_cod_overreaction as cod
+from open_familyoffice.strategies import football_cod_overreaction_contrast as contrast
+from open_familyoffice.units import Strategy
 
 Prices = tuple[float, float, float]
 EVEN = (1 / 3, 1 / 3, 1 / 3)
@@ -128,3 +130,98 @@ def test_step_reads_only_new_history_and_the_parameters() -> None:
     # The default window of 5 needs more matches, so no bet; fixtures without odds are skipped.
     fcs, _ = cod.step([lost], [fixture, _match({})], {})
     assert [fc.bets for fc in fcs] == [()]
+
+
+def test_the_europe_revision_loads_the_same_step() -> None:
+    """The revision's unit id loads the first trial's ``step``, with no change to the rule."""
+    unit = Strategy(
+        "football-cod-overreaction-europe",
+        "Outside England",
+        "The revision on D1, I1, I2, SP1, SP2 and G1.",
+        "monthly",
+        "prelive",
+        ("D1", "I1", "I2", "SP1", "SP2", "G1"),
+        (),
+        {},
+        benchmark="cash",
+    )
+    assert betting.step_for(unit) is cod.step
+
+
+LOW = [(0, (0.8, 0.1, 0.1))]  # lost as a strong favourite: COD 0.05
+HIGH = [(3, (0.1, 0.1, 0.8))]  # won as a longshot: COD 0.95
+MID = [(1, EVEN)]  # a draw at even chances: COD 0.5
+HOME, AWAY = ("E0", "2324", "Home"), ("E0", "2324", "Away")
+PRICED = {"B365": (2.0, 3.5, 4.0), "WH": (2.2, 3.4, 3.8)}
+
+
+def test_contrast_backs_a_low_team_against_a_high_opponent() -> None:
+    m = _match(PRICED)
+    fc = contrast.forecast(m, {HOME: LOW, AWAY: HIGH}, 1, 0.25)
+    assert fc is not None
+    assert fc.bets == (betting.Bet(0, 1.0, "WH", 2.2),)
+    assert fc.match_key == m.key
+    assert fc.probs == cod.forecast(m, {}, 1, 0.25).probs  # type: ignore[union-attr]
+    fc = contrast.forecast(m, {HOME: HIGH, AWAY: LOW}, 1, 0.25)
+    assert fc is not None
+    assert fc.bets == (betting.Bet(2, 1.0, "B365", 4.0),)
+
+
+def test_contrast_needs_the_opponent_strictly_above_one_minus_alpha() -> None:
+    m = _match(PRICED)
+    for log in ({HOME: LOW, AWAY: MID}, {HOME: LOW}):  # a middling opponent, or none
+        fc = contrast.forecast(m, log, 1, 0.25)
+        assert fc is not None
+        assert fc.bets == ()
+    # At alpha 0.5 the opponent's COD of exactly 0.5 is not above 1 - alpha.
+    fc = contrast.forecast(m, {HOME: LOW, AWAY: MID}, 1, 0.5)
+    assert fc is not None
+    assert fc.bets == ()
+    # The team's own COD must still be below alpha.
+    fc = contrast.forecast(m, {HOME: MID, AWAY: HIGH}, 1, 0.25)
+    assert fc is not None
+    assert fc.bets == ()
+    assert contrast.forecast(_match({"Avg": (2.0, 3.0, 4.0)}), {}, 1, 0.25) is None
+
+
+def test_contrast_step_reads_history_once_and_the_parameters() -> None:
+    lost = _match({"B365": (1.2, 6.0, 9.0)}, goals=(0, 1), day=1)
+    fixture = _match({"B365": (2.0, 3.5, 4.0)}, day=8)
+    # Home lost as the favourite (COD 0.05); away won as a longshot (COD 0.95).
+    fcs, state = contrast.step([lost], [fixture], {"window": 1})
+    assert state[0] == 1
+    assert [fc.bets for fc in fcs] == [(betting.Bet(0, 1.0, "B365", 2.0),)]
+    # An alpha below the home COD, read from the parameters, blocks the bet.
+    fcs, _ = contrast.step([lost], [fixture], {"window": 1, "alpha": 0.04})
+    assert [fc.bets for fc in fcs] == [()]
+    # A second call reads no match twice.
+    _, state = contrast.step([lost], [fixture], {"window": 1}, state)
+    assert len(state[1][HOME]) == 1
+    # The log in the state is kept: it alone gives the bet here.
+    fcs, _ = contrast.step([], [fixture], {"window": 1}, (0, {HOME: LOW, AWAY: HIGH}))
+    assert [fc.bets for fc in fcs] == [(betting.Bet(0, 1.0, "B365", 2.0),)]
+    # Against a team with no match yet there is no bet, where the parent rule bets.
+    other = _match({"B365": (1.2, 6.0, 9.0)}, away="Other", goals=(0, 1), day=1)
+    fcs, _ = contrast.step([other], [fixture], {"window": 1})
+    assert [fc.bets for fc in fcs] == [()]
+    fcs, _ = cod.step([other], [fixture], {"window": 1, "alpha": 0.25})
+    assert [fc.bets for fc in fcs] == [(betting.Bet(0, 1.0, "B365", 2.0),)]
+    # The default window of 5 needs more matches; fixtures without odds are skipped.
+    fcs, _ = contrast.step([lost], [fixture, _match({})], {})
+    assert [fc.bets for fc in fcs] == [()]
+    assert contrast.ALPHA == 0.25
+
+
+def test_the_contrast_revision_loads_its_own_step() -> None:
+    unit = Strategy(
+        "football-cod-overreaction-contrast",
+        "Contrast",
+        "The revision on ten divisions.",
+        "monthly",
+        "prelive",
+        ("E0",),
+        (),
+        {},
+        benchmark="cash",
+    )
+    assert betting.step_for(unit) is contrast.step

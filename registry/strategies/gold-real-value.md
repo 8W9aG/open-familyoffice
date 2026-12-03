@@ -2,6 +2,12 @@
 
 Draw `draw-1201222437`: an explore draw for a quarterly strategy in the commodities market. This thesis was written before any test.
 
+## In brief
+
+- **Claim:** Gold's real price reverts to its mean, so gold is a buy when it is cheap in real terms.
+- **Rule:** Each quarter, hold GLD when its price deflated by US CPI is below its 5-year mean, else bills.
+- **Result:** Sharpe +0.16 against GLD's +0.38 from 2010 to 2026, with a drawdown of 20% against 46%; rejected.
+
 ## The claim
 
 Gold's price in real terms reverts to its mean. So hold GLD at the start of each quarter when its price deflated by US CPI is below its trailing 5-year mean, and hold bills otherwise. This rule earns more per unit of risk than holding GLD, because it is out of gold when gold is dear.

@@ -2,6 +2,12 @@
 
 Draw `draw-1202023642`: a revise draw for `time-series-momentum` (monthly, a strategy that holds FX). It is a new trial in that family, and `time-series-momentum` stays published unchanged. This thesis was written before any test.
 
+## In brief
+
+- **Claim:** Time-series momentum across six assets fails partly because Yahoo's spliced futures add roll jumps, so use ETFs instead.
+- **Rule:** Each month, hold each of SPY, TLT, GLD, USO, EURUSD and BTC-USD long if its 252-day return is positive, else short, weighted by inverse volatility.
+- **Result:** Sharpe +0.29 against 1/N's +0.47 from 1994 to 2026, with a drawdown of 30% against 49%; rejected.
+
 ## What failed in `time-series-momentum`
 
 `time-series-momentum` (SPY, TLT, GC, CL, EURUSD and BTC-USD, `side: sign`, inverse-volatility weights, gross 1) is a candidate (DSR 0.996, StepM passes), but:

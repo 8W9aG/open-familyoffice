@@ -2,6 +2,12 @@
 
 Draw `draw-1202112326`: an explore draw for a monthly strategy in the crypto market. This thesis was written before any test.
 
+## In brief
+
+- **Claim:** Abnormally high attention to bitcoin comes before high returns, so timing bitcoin by attention beats holding it.
+- **Rule:** At the start of each month, hold BTC-USD while the Bitcoin article's Wikipedia views over 30 days run above their mean over a year, else bills.
+- **Result:** Sharpe +1.02 against BTC-USD's +0.95 from 2016 to 2026, with a drawdown of 64% against 83%; candidate.
+
 ## The claim
 
 When attention to bitcoin is abnormally high, its returns over the next weeks tend to be high. So at the start of each month, hold BTC-USD while the views of Wikipedia's Bitcoin article over the last 30 days run above their mean over the last year, and bills otherwise. The book earns a higher Sharpe ratio than holding BTC-USD throughout.

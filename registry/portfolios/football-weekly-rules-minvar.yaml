@@ -1,0 +1,9 @@
+name: The weekly football betting rules under shrunk minimum-variance weights
+description: "Every football betting rule that acts weekly, as sleeves of one bankroll: football-midweek-away (the away team from Tuesday to Thursday, E0 to E3), football-relegation-sensitive-games (the team fighting relegation on the last day, SP1, I1, E1 and E2) and football-relegation-sensitive-games-second-divisions (the same rule on SP2 and I2). Long-only minimum-variance weights on the Ledoit and Wolf (2004) constant-correlation shrunk covariance of each sleeve's last 500 match-date returns less the bill rate set the weights, once each ISO week. The claim is that the mix's Sharpe ratio over cash is above each member's. The benchmark is cash."
+status: prelive
+weighting: shrunk_min_variance
+window: 500
+strategies:
+  - strategy: football-midweek-away
+  - strategy: football-relegation-sensitive-games
+  - strategy: football-relegation-sensitive-games-second-divisions

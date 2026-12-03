@@ -2,6 +2,12 @@
 
 Draw `draw-1202083548`: a revise draw for an hourly strategy in the bonds market, revising `fomc-pre-window-tlt` (trial 3 in the `fomc-window-tlt` family). This thesis is committed before any test.
 
+## In brief
+
+- **Claim:** Bonds rise before US policy and macro releases, so holding TLT before them beats bills.
+- **Rule:** Hold TLT in the 24 hours before each FOMC statement, CPI release and payrolls release, and leave before the release, else bills.
+- **Result:** Sharpe +0.49 and +5.9% a year, against bills' +4.4% a year, from 2024 to 2026, with a drawdown of 3%; candidate.
+
 ## The claim
 
 Hold `TLT` (iShares 20+ Year Treasury Bond ETF) during the pre-announcement window before each of the three major scheduled US monetary-policy and macroeconomic releases — FOMC statements (`fomc.statement`, 14:00 ET), US Consumer Price Index (`release.10`, 08:30 ET), and US Employment Situation / Nonfarm Payrolls (`release.50`, 08:30 ET) — exiting cleanly before each release time so the book never takes the announcement jump itself. Hold three-month US Treasury bills (`DTB3`) on all other hours, and benchmark directly against `cash` (`DTB3`).

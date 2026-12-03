@@ -2,6 +2,12 @@
 
 Draw `draw-1202071357`: an explore draw for a weekly strategy in the bonds market (the first weekly bond strategy in the registry). This thesis is committed before any test.
 
+## In brief
+
+- **Claim:** Bond ETFs with strong volatility-scaled momentum keep rising, so holding the best of them beats holding all four.
+- **Rule:** Each week, hold up to the top two of AGG, IEF, HYG and TLT by six-month return over volatility, 50% each, if their six-month return is above zero, else bills.
+- **Result:** Sharpe +0.14 against the equal-weight book's +0.16 from 2002 to 2026, with a drawdown of 12% against 39%; candidate.
+
 ## The claim
 
 At the start of each week, evaluate four liquid US fixed-income ETFs spanning aggregate bonds, intermediate Treasuries, long-duration Treasuries, and high-yield corporate credit (`AGG`, `IEF`, `HYG`, `TLT`). Retain only those with positive trailing 126-bar (six-month) total return, rank the qualifying funds by volatility-scaled six-month momentum (`return(price, 126) / volatility(price, 126)`), and hold up to the top two at 50% weight each, parking any remaining cash in three-month US Treasury bills (`DTB3`). Over the 2002–2026 bond cycle (spanning easing regimes, flights to safety, credit expansions, and the 2021–2023 inflation rate shock), combining cross-sectional volatility-adjusted momentum with an absolute trend filter should produce a higher net Sharpe ratio, a shallower maximum drawdown, and positive mean excess return after costs and UK tax over an equal-weight `1/N` buy-and-hold benchmark across the same four ETFs.

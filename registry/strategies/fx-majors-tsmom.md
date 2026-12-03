@@ -2,6 +2,12 @@
 
 Draw `draw-1202104519`: an explore draw for a weekly strategy in the fx market. This thesis was written before any test.
 
+## In brief
+
+- **Claim:** A currency pair that rose over the past year keeps rising, so trend-following across major pairs earns a premium.
+- **Rule:** Each week, hold each of seven major FX pairs long if its 12-month return is positive and short if negative, in equal shares.
+- **Result:** Sharpe -0.08 against buy and hold's +0.26 from 1997 to 2026, with a drawdown of 40% against 33%; rejected.
+
 ## The claim
 
 A currency pair that has risen over the past year tends to keep rising. So each week, hold each of seven major pairs long if its 12-month return is positive and short if negative, in equal shares, earning or paying each pair's interest-rate gap. The book earns a positive return after costs and carry, with little exposure to the dollar as a whole.

@@ -2,6 +2,12 @@
 
 Draw `draw-1203020814`: an exploratory weekly futures strategy. The draw suggested CL, 6E, NQ, ES and LE, the futures that no strategy holds at a weekly horizon.
 
+## In brief
+
+- **Claim:** Equity futures earn more in the week after the VIX closes far above its yearly level.
+- **Rule:** Hold ES and NQ futures for a week after a VIX spike, else bills.
+- **Result:** Sharpe +0.12 against buy and hold's +0.26 from 2000 to 2026, with a drawdown of 43% against 70%; rejected.
+
 ## Thesis
 
 **The claim.** In the week after the Cboe VIX closes far above its level over the past year, E-mini S&P 500 (ES) and E-mini Nasdaq-100 (NQ) futures earn more per week held than they do in other weeks. So a rule that holds them only in those weeks earns a better risk-adjusted return than holding them all the time.

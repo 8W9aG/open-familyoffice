@@ -2,6 +2,12 @@
 
 Draw `draw-1203032301`: a revise draw for a daily strategy in the sports betting market, of `football-favourites-southern-europe`. This thesis was written before any test. It is a new trial in that unit's family (`family: football-favourites-best-price`).
 
+## In brief
+
+- **Claim:** Pinnacle's margin-free odds are a good estimate of the true chance, so a better price elsewhere returns more than its cost.
+- **Rule:** Bet one unit on a favourite in I1, SP1 or G1 when its best price among the other bookmakers is above Pinnacle's fair odds.
+- **Result:** Sharpe +0.23 and +1.3% a year, against bills' +1.8% a year, from 2000 to 2026, with a drawdown of 41%; rejected.
+
 ## What failed before
 
 `football-favourites-southern-europe` backed a team in Serie A (I1), La Liga (SP1) or the Greek Super League (G1) when its best price among the individual bookmakers fell in Angelini and De Angelis's (2019) range for its league. It lost 1.2% per unit staked over 17,618 bets, with a deflated Sharpe ratio of 0.08, and no league was significantly above 0. Its mean closing line value was -1.2%: only 43.2% of bets beat the closing odds. So the rule took prices that the market then judged too short. The odds range picks a kind of team. It does not check that the price on the day is a good one.

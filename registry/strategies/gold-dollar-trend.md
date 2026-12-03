@@ -2,6 +2,12 @@
 
 Draw `draw-1202001858`: an explore draw for a weekly strategy in the commodities market. This thesis is committed before any test.
 
+## In brief
+
+- **Claim:** Holding gold only while the dollar trends down beats holding gold.
+- **Rule:** Each week, hold GLD when the broad dollar index is below its 126-day mean, else bills.
+- **Result:** Sharpe +0.26 against GLD's +0.49 from 2004 to 2026, with a drawdown of 39% against 46%; rejected.
+
 ## The claim
 
 At the start of each week, hold `GLD` when FRED's Nominal Broad US Dollar Index (`DTWEXBGS`, real-time ALFRED vintages) is below its trailing 126-bar (six-month) moving average. Hold three-month Treasury bills (`DTB3`) otherwise. Holding gold only while the trade-weighted dollar trends downward avoids strong-dollar headwinds while keeping turnover low, earning a higher net Sharpe ratio and shallower maximum drawdown than buying and holding `GLD`.

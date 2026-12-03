@@ -2,6 +2,12 @@
 
 Draw `draw-1203023344`: a revise draw for a daily strategy in the bond market, on `tlt-post-auction`. This unit is a new trial in that family (`family: tlt-post-auction`). This thesis was written before any test.
 
+## In brief
+
+- **Claim:** Long-term Treasuries fall before a long-bond auction and rise after it, so short before and long after.
+- **Rule:** Hold TLT long on the auction day and the five days after a 10-year, 20-year or 30-year auction, short in the five days before one, else bills.
+- **Result:** Sharpe +0.18 against TLT's +0.14 from 2002 to 2026, with a drawdown of 49% against 49%; candidate.
+
 ## What failed in the unit it revises
 
 `tlt-post-auction` holds TLT from the close of each 10-year, 20-year and 30-year auction day for the 5 calendar days after it, and bills otherwise. It was a candidate, but a weak one. Its mean excess over TLT held was below 0, after the paper's sample too. It was in TLT only 30% of the time. And it was long only, so it did not trade the other half of the paper's finding: the fall in prices in the days before an auction. Its write-up names that gap ("No pre-auction short").

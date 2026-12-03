@@ -2,6 +2,12 @@
 
 Draw `draw-1203030615`: a revision draw for a monthly strategy in the futures market, revising `time-series-momentum-futures-long`. It is a new trial in the `time-series-momentum` family. This thesis is committed before any test.
 
+## In brief
+
+- **Claim:** Long-only futures trend following fails on uneven weights, so fixed equal slots fix it.
+- **Rule:** Each month, hold each of eight CME futures long in a fixed 12.5% slot if its 252-day return is positive, else bills.
+- **Result:** Sharpe +0.38 and +4.2% a year, against bills' +1.8% a year, from 2001 to 2026, with a drawdown of 16%; paper trade.
+
 ## The claim
 
 The trend signal of `time-series-momentum-futures-long` can stay the same while its trading falls a lot. Give each of the eight contracts a fixed slot of one eighth of capital. A contract with a positive 252-weekday return fills its slot. A contract without one leaves its slot in three-month Treasury bills. Then a flip in one contract trades only that contract's slot, and the other seven slots stay as they are.

@@ -9,6 +9,12 @@ Draw `draw-1203024649`: a revise draw for `football-three-rules-hrp`, a weekly p
 
 This revision changes one thing: the weighting. It keeps the same three members, with their own parameters, and gives each sleeve a third of the bankroll at each rebalance. So it tests the first cause alone. It can't address the second cause. A portfolio spec can't lever a sleeve, and changing the members' stakes would revise the members, not the portfolio.
 
+## In brief
+
+- **Claim:** Equal weights give three football betting rules a higher Sharpe ratio over cash than hierarchical risk parity gave the same rules.
+- **Rule:** Hold `football-promoted-away-start`, `football-odds-dispersion` and `football-relegation-sensitive-games` at a third of the bankroll each, with weekly rebalancing.
+- **Result:** Sharpe +0.02 and +1.9% a year, against bills' +1.9% a year, from 2000 to 2026, with a drawdown of 8%; rejected.
+
 ## The claim
 
 With equal weights, the three football rules of `football-three-rules-hrp` give a higher Sharpe ratio over cash than the same three rules under HRP.

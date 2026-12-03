@@ -2,6 +2,12 @@
 
 Draw `draw-1202034159`: a revise draw for `crypto-m2-liquidity` (`strategies`, `crypto`, `quarterly`). This thesis is committed before any test.
 
+## In brief
+
+- **Claim:** A three-month window on US M2 growth reacts faster than a 12-month window, so it beats `crypto-m2-liquidity`.
+- **Rule:** At the start of each quarter, hold BTC-USD and ETH-USD in equal shares while three-month US M2 growth is above zero, else bills.
+- **Result:** Sharpe +0.80 against 1/N's +0.93 from 2014 to 2026, with a drawdown of 88% against 83%; candidate.
+
 ## The claim
 
 At the start of each quarter, hold `BTC-USD` and `ETH-USD` in equal shares when trailing **three-month** US M2 money stock growth (`fred` `M2SL`, real-time ALFRED vintages) is above zero, and hold three-month Treasury bills otherwise.

@@ -2,6 +2,12 @@
 
 Draw `draw-1202170651`: a revision draw for a monthly strategy in the commodities market, revising `commodities-breakeven-trend`. This thesis was written before any test.
 
+## In brief
+
+- **Claim:** Rising expected inflation helps commodities only when the commodity itself is rising.
+- **Rule:** Each month, hold each of DBA, DBB, DBE, GLD and SLV, a fifth each, while the 10-year breakeven rate has risen over 63 days and the fund's 252-day return is above zero, else bills.
+- **Result:** Sharpe +0.08 against the equal-weight book's +0.48 from 2005 to 2026, with a drawdown of 28% against 46%; rejected.
+
 ## What failed in `commodities-breakeven-trend`
 
 It held DBA, DBB, DBE, GLD and SLV in equal shares while the 10-year breakeven inflation rate had risen over 63 daily values. It was rejected narrowly: a deflated Sharpe ratio of 0.947 against 0.95, and a net Sharpe ratio of 0.35 against 0.38 for 1/N. It stepped aside in late 2008, as designed. But its worst drawdown, -42.7%, ran from April 2011 to January 2016: the long commodity slide, when the breakeven rate turned up often enough to keep it buying funds that were falling. And it held all five funds or none, whatever each fund was doing.
