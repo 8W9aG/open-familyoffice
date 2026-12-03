@@ -69,5 +69,5 @@ The rule was in VNQ on 50.7% of the days, near the half that the thesis expected
 
 ## Literature issues
 
-- #1635: Banati, van Hofwegen, Wander and Tremblay (2015).
-- #1636: Pierzak (2025), Nareit.
+- Banati, van Hofwegen, Wander and Tremblay (2015): issue #1635.
+- Pierzak (2025), Nareit: issue #1636.
