@@ -92,6 +92,9 @@ def _active_needs(registry: Registry) -> dict[Series, list[str]]:
         if s.status not in ACTIVE:
             continue
         sources = [registry.tickers[t].sources for t in s.tickers]
+        # A prediction-market series is pulled once a day, whatever the horizon (#1495).
+        contracts = {x for t in s.tickers if registry.tickers[t].market == PREDICTION
+                     for x in registry.tickers[t].sources}  # fmt: skip
         # Skip non-bar ticker sources: sec-xbrl CIKs, index-history symbols, and football-data
         # match tables (#828, #865, #742).
         tickers = [
@@ -101,8 +104,9 @@ def _active_needs(registry: Registry) -> dict[Series, list[str]]:
             if x.dataset not in (code.XBRL, code.INDEX, "football-data")
         ]
         for source in [*tickers, *s.datasets, *code.filed(registry, s)]:
-            # Form 4 sums and page views have daily bars only, pulled once a day (#908, #1334).
-            if source.dataset in code.DAILY_ONLY:
+            # Form 4 sums, page views and prediction-market series have daily bars only, pulled
+            # once a day (#908, #1334, #1495).
+            if source.dataset in code.DAILY_ONLY or source in contracts:
                 wanted.setdefault((source, DAILY), []).append(DAILY)
             else:
                 wanted.setdefault((source, bar_horizon(s.horizon)), []).append(s.horizon)
