@@ -246,11 +246,12 @@ def test_a_record_s_series_and_the_part_it_draws():
     assert tearsheet.recorded(backtests.Recorded({backtests.SERIES: rows[:2]}, True)) is None
 
 
-def _portfolio_record(root, tmp_path):  # noqa: F811
+def _portfolio_record(root, tmp_path, members=None):  # noqa: F811
     registry = units.load(root)
     unit = registry.portfolios["mix"]
     rows = backtests.compact(_series([0.01 * ((-1) ** i) + 0.001 for i in range(60)]))
-    rec = {"portfolio": "mix", "fingerprint": backtests.portfolio_fingerprint(registry, unit),
+    rec = {**({backtests.MEMBERS: members} if members else {}),
+           "portfolio": "mix", "fingerprint": backtests.portfolio_fingerprint(registry, unit),
            "run": "2026-12-01T12:00:00+00:00", "start": rows[0][0], "end": rows[-1][0],
            "periods": len(rows), "verdict": "candidate", "checks": [], backtests.NET: NET,
            backtests.BENCHMARK: HOLD, "metrics": {}, backtests.SERIES: rows}  # fmt: skip
@@ -269,6 +270,38 @@ def test_a_portfolio_page_draws_its_charts_from_the_recorded_series(root, tmp_pa
         page = (tmp_path / "dist" / "portfolios" / "mix.html").read_text()
         assert "The backtest in the repo, net of costs" in page
         assert "No backtest with its returns yet." not in page
+
+
+def test_a_portfolio_page_draws_and_tables_each_member(root, tmp_path):  # noqa: F811
+    members = {"hold-a": [0.02 * ((-1) ** i) + 0.002 for i in range(60)],
+               "pair": [0.005 * ((-1) ** (i // 2)) for i in range(60)]}  # fmt: skip
+    _portfolio_record(root, tmp_path, members)
+    kept = backtests.load_portfolio(units.load(root).portfolios["mix"], units.load(root),
+                                    tmp_path / "backtests" / "portfolios")  # fmt: skip
+    assert kept.members == members
+    section = site.units_section(root, None, tmp_path / "backtests")
+    site_build.build(tmp_path / "dist", templates=TEMPLATES, sections=(section,))
+    page = (tmp_path / "dist" / "portfolios" / "mix.html").read_text()
+    assert page.count('class="line member sm') == 2  # one line each in the chart (#1351)
+    assert "Its best strategy alone, hold-a, ends at" in page
+    assert 'href="../strategies/hold-a.html">hold-a</a>' in page  # the table is the key
+    assert 'href="../strategies/pair.html">pair</a>' in page
+    assert "This portfolio" in page and "25.0%" in page and "75.0%" in page
+    assert "Contribution to return a year" in page
+    assert "The record doesn't keep those weights yet" not in page  # fixed weights
+
+
+def test_a_portfolio_whose_rule_sets_its_weights_shows_no_contribution(root, tmp_path):  # noqa: F811
+    from dataclasses import replace
+
+    members = {"hold-a": [0.01 * ((-1) ** i) for i in range(60)],
+               "pair": [0.005 * ((-1) ** (i // 2)) for i in range(60)]}  # fmt: skip
+    _portfolio_record(root, tmp_path, members)
+    registry = units.load(root)
+    for rule, varies in (("inverse_volatility", True), ("equal", False)):
+        unit = replace(registry.portfolios["mix"], weighting=rule)
+        shown = site._tearsheet("portfolios", unit, None, tmp_path / "backtests", registry)
+        assert shown["backtest"].members.varies is varies
 
 
 def test_the_recorded_series_and_the_paper_record_both_reach_the_page(root, tmp_path):  # noqa: F811
@@ -320,3 +353,18 @@ def test_a_strategy_s_page_names_its_cash_benchmark():
     shown = site._tearsheet("strategies", unit, None, backtests.BACKTESTS, registry)
     assert shown["benchmark_note"].startswith("Cash is the benchmark")
     assert shown["tiles"][0].note.startswith("Cash: ")
+
+
+def test_a_portfolio_s_evaluation_on_the_volume_draws_its_members(root, tmp_path):  # noqa: F811
+    from open_familyoffice.evaluation import Evaluation
+    from open_familyoffice.store import Store
+
+    registry = units.load(root)
+    rows = tuple(tuple(r) for r in backtests.compact(_series([0.01, -0.02, 0.03, 0.01])))
+    members = {"hold-a": (0.02, -0.01, 0.0, 0.01), "pair": (0.0, 0.01, -0.01, 0.02)}
+    Store(tmp_path / "store").evaluate(Evaluation(
+        "portfolios", "mix", "2026-12-01T00:00:00+00:00", rows[0][0], rows[-1][0], 1, {}, (),
+        "candidate", rows, members=members))  # fmt: skip
+    shown = site._tearsheet("portfolios", registry.portfolios["mix"], tmp_path / "store",
+                            tmp_path / "backtests", registry)  # fmt: skip
+    assert [m.weight for m in shown["backtest"].members.rows] == ["25.0%", "75.0%", "100.0%"]

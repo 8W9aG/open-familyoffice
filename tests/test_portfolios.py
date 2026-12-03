@@ -342,3 +342,16 @@ def test_a_portfolio_pays_its_tickers_quoted_spreads():
     quoted = evaluate_portfolio(replace(reg, tickers=tickers), records, p, TARGETS, AT,
                                 Settings(FREE))  # fmt: skip
     assert quoted.metrics["costs"].value > plain.metrics["costs"].value
+
+
+def test_each_member_s_returns_alone_line_up_with_the_portfolio_s_times():
+    reg, p, records = _world()
+    e = evaluate_portfolio(reg, records, p, TARGETS, AT, Settings(FREE))
+    assert list(e.members) == ["a", "b"]  # in the portfolio's order (#1351)
+    assert all(len(rs) == len(e.series) for rs in e.members.values())
+    m = market({"AAA": records[Source("prices", "AAA")]}, AT)
+    alone = simulate(m, lambda _n, _d: {"AAA": 1.0}, FREE, Settings(FREE).capital)
+    assert [t for t, _r, _b in e.series] == list(alone.times)
+    assert list(e.members["a"]) == pytest.approx(list(alone.returns))
+    weighted = statistics.fmean(e.members["a"]) * 0.6
+    assert e.metrics["contribution a return"].value == pytest.approx(weighted)

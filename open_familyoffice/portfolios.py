@@ -211,7 +211,8 @@ def evaluate_portfolio(registry: Registry, records: Records, portfolio: Portfoli
         settings: The venue, the tax regime, the capital and StepM's seed.
 
     Returns:
-        The evaluation record, of kind "portfolios", with each holding's contributions.
+        The evaluation record, of kind "portfolios", with each holding's contributions and
+        each holding's returns alone, on the portfolio's times (#1351).
     """
     held = [registry.strategies[h.strategy] for h in portfolio.holdings]
     tickers = sorted({t for s in held for t in s.tickers})
@@ -247,8 +248,8 @@ def evaluate_portfolio(registry: Registry, records: Records, portfolio: Portfoli
     extra = {**report(run, m, records, at, settings), **contributions(alone, weights, run),
              **betas.report(run, benchmarks[0], m.times, records, at),
              **use.report(alone, weights, seed=settings.seed), **frag}  # fmt: skip
-    base = benchmarks[0].returns
-    series = tuple((run.times[i], run.returns[i], base[i]) for i in range(len(run.times)))
-    e = _report(replace(judge(case), series=series, bills=run.bills), run, registry, tickers,
-                settings, extra)  # fmt: skip
+    series = tuple(zip(run.times, run.returns, benchmarks[0].returns, strict=True))
+    members = {sid: tuple(r.returns) for sid, r in alone.items()}  # on the same m.times
+    e = _report(replace(judge(case), series=series, bills=run.bills, members=members), run,
+                registry, tickers, settings, extra)  # fmt: skip
     return replace(e, checks=e.checks + fxcarry.check(m, run))
