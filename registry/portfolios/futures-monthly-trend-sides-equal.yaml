@@ -1,0 +1,14 @@
+name: Long-only and long-short time-series momentum, equal weights, monthly
+description: "Two monthly time-series momentum books, each with half of the capital at all times: time-series-momentum-futures-slots (long-only, eight CME futures in fixed 1/8 slots, each long while its 252-weekday return is positive, else bills) and time-series-momentum (long-short on SPY, TLT, gold, crude oil, EURUSD and BTC-USD, inverse-volatility weights). The long-only book goes to bills in a bear market, where the long-short book is short, which is where Hurst, Ooi and Pedersen (2017) find much of trend following's return. The two books share only gold. Fixed weights read no variance, so the sleeve in bills can't take the capital."
+status: prelive
+weighting: equal
+strategies:
+  - strategy: time-series-momentum-futures-slots
+  - strategy: time-series-momentum
+wanted:
+  - dataset: norgate-futures
+    provider: Norgate Data
+    access: paid
+    adds: "Back-adjusted continuous futures for ES, NQ, ZN, ZB, 6E, GC, HG, ZC and CL, and futures for the long-short sleeve's stock, bond and currency assets, from the 1980s."
+    expected: "A shared sample for the two sleeves that starts before 2001, so the slots sleeve is not in bills for the run's first eight years, and returns with no roll jumps in the 252-day signals."
+    impact: high
