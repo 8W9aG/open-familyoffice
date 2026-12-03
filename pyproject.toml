@@ -7,7 +7,7 @@ license = "GPL-3.0-or-later"
 license-files = ["LICENSE"]
 authors = [{ name = "Will Sackfield" }]
 maintainers = [{ name = "Open Family Office", email = "will.sackfield@gmail.com" }]
-requires-python = ">=3.11"
+requires-python = ">=3.11.5"
 classifiers = [
     "Private :: Do Not Upload",  # a local project: PyPI refuses an upload
     "Programming Language :: Python :: 3",
