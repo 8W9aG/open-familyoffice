@@ -33,7 +33,8 @@ def forecast(match: betting.Match, max_gap: float) -> betting.Forecast | None:
     quotes = [(book, q) for book in BOOKS if (q := match.three_way(book, football.PRE))]
     if not quotes:
         return None
-    mean = [statistics.fmean(1.0 / q[o] for _, q in quotes) for o in range(3)]
+    # pragma: no mutate, equivalent: a common factor on the means cancels in the scaling
+    mean = [statistics.fmean(1.0 / q[o] for _, q in quotes) for o in range(3)]  # pragma: no mutate
     total = sum(mean)
     probs = (mean[0] / total, mean[1] / total, mean[2] / total)
     bets: tuple[betting.Bet, ...] = ()

@@ -65,3 +65,10 @@ def test_step_reads_the_gap_and_skips_fixtures_without_odds() -> None:
     assert [fc.bets for fc in default] == [()]
     wide, _ = fcd.step([], [lopsided], {"max_gap": 0.5})
     assert [fc.bets for fc in wide] == [(betting.Bet(1, 1.0, "B365", 3.4),)]
+
+
+def test_the_best_draw_price_wins_whatever_the_book_name() -> None:
+    # B365 sorts first and has the best draw price; WH sorts last and has the better home price.
+    fc = fcd.forecast(_match({"B365": (2.6, 3.4, 3.0), "WH": (2.7, 3.2, 2.9)}), 0.10)
+    assert fc is not None
+    assert fc.bets == (betting.Bet(1, 1.0, "B365", 3.4),)
