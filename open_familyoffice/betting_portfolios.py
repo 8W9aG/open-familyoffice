@@ -1,8 +1,10 @@
-"""Evaluate a portfolio of sports-betting strategies (#1529).
+"""Evaluate a portfolio of sports-betting strategies (#1529) or of event-contract strategies.
 
-A betting strategy has no price bars, so :func:`portfolios.evaluate_portfolio` can't run it.
-Each betting strategy runs alone through :func:`betting.replay` instead, into its bankroll's
-returns on its own match dates. This module holds those runs as sleeves of one bankroll.
+A betting strategy or a contract strategy has no price bars, so
+:func:`portfolios.evaluate_portfolio` can't run it. Each betting strategy runs alone through
+:func:`betting.replay` instead, into its bankroll's returns on its own match dates. Each
+contract strategy runs alone through :func:`event_replay.replay`, into its bankroll's daily
+returns. This module holds those runs as sleeves of one bankroll.
 
 - **The calendar** is every date on which a member has a return.
 - **A member's return on a date** is its own return when it has one. Before its first date
@@ -20,26 +22,46 @@ returns on its own match dates. This module holds those runs as sleeves of one b
   rebalance. With it, the return contributions sum to the portfolio's mean return (#1546).
 
 The verdict uses the bill rate as the benchmark, as :func:`betting.evaluate` does. A portfolio
-that holds a betting strategy and a price strategy can't be evaluated yet.
+that holds two kinds of strategy, such as a betting strategy and a price strategy, can't be
+evaluated yet.
 """
 
 from __future__ import annotations
 
 import statistics
-from collections.abc import Mapping, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import replace
 from datetime import datetime
 from typing import Any
 
-from open_familyoffice import betting, cash, portfolio_weights
-from open_familyoffice.betting import Match, Replay, StepFn
+from open_familyoffice import betting, cash, event_replay, portfolio_weights
+from open_familyoffice.betting import Match, StepFn
 from open_familyoffice.evaluation import Estimate, Evaluation
+from open_familyoffice.event_contracts import Contract
 from open_familyoffice.portfolios import contributions, weight
-from open_familyoffice.schedule import due
-from open_familyoffice.units import Portfolio, Registry
+from open_familyoffice.schedule import due, finest
+from open_familyoffice.store import Store
+from open_familyoffice.units import Portfolio, Registry, Source
 from open_familyoffice.verdict import Case, judge
 
 IDLE = 1e-12  # an excess return smaller than this is rounding, so the sleeve didn't bet
+BETS, CONTRACTS, PRICES = "bets", "contracts", "prices"  # the kinds of strategy a portfolio holds
+KIND_NAMES = {BETS: "betting", CONTRACTS: "contract", PRICES: "price"}  # as an error names them
+
+# A sleeve's replay alone: of a betting strategy or of a contract strategy.
+Replay = betting.Replay | event_replay.Replay
+
+
+def placed(rep: Replay) -> int:
+    """The orders that a sleeve placed: its bets, or its contract orders that filled.
+
+    Args:
+        rep: The sleeve's replay alone.
+
+    Returns:
+        The count.
+    """
+    return rep.bets if isinstance(rep, betting.Replay) else rep.filled
 
 
 def aligned(rep: Replay, times: Sequence[str],
@@ -131,7 +153,7 @@ def evaluate(portfolio: Portfolio, replays: Mapping[str, Replay], horizon: str, 
              *, bill_records: Sequence[dict[str, Any]] = (),
              seed: int = 0,  # pragma: no mutate, equivalent: StepM shows only a rejection
              ) -> Evaluation:  # fmt: skip
-    """Judge a portfolio of betting strategies against cash.
+    """Judge a portfolio of betting or contract strategies against cash.
 
     Args:
         portfolio: The portfolio.
@@ -167,7 +189,7 @@ def evaluate(portfolio: Portfolio, replays: Mapping[str, Replay], horizon: str, 
     sharpes = {f"sharpe over cash {sid}": cash.excess_sharpe(m[0], bills)
                for sid, m in members.items()}  # fmt: skip
     extra = {"sharpe over cash": cash.excess_sharpe(returns, bills), **sharpes,
-             "bets": Estimate(float(sum(rep.bets for rep in replays.values()))),
+             "bets": Estimate(float(sum(placed(rep) for rep in replays.values()))),
              **contributions({sid: m[0] for sid, m in members.items()}, path, returns)}  # fmt: skip
     rate = cash.check(bills if known else [], cash.gaps(known, ends))
     return replace(base, metrics={**base.metrics, **extra}, checks=(*base.checks, rate),
@@ -177,30 +199,39 @@ def evaluate(portfolio: Portfolio, replays: Mapping[str, Replay], horizon: str, 
                    weights={sid: statistics.fmean(ws) for sid, ws in path.items()})  # fmt: skip
 
 
-def holds_bets(registry: Registry, portfolio: Portfolio) -> bool:
-    """Whether a portfolio holds betting strategies only, so that this module evaluates it.
+def held_kind(registry: Registry, portfolio: Portfolio) -> str:
+    """The kind of strategy that a portfolio holds, which tells how to evaluate it.
 
     Args:
         registry: The registry.
         portfolio: The portfolio.
 
     Returns:
-        True when every held strategy is a betting strategy, False when none is.
+        :data:`BETS` when every held strategy bets on matches, :data:`CONTRACTS` when every
+        held strategy trades event contracts, and :data:`PRICES` when every one trades prices.
 
     Raises:
-        ValueError: Some held strategies bet and some trade prices.
+        ValueError: The portfolio holds strategies of two or more kinds.
     """
-    kinds = {betting.is_betting(registry, registry.strategies[h.strategy])
-             for h in portfolio.holdings}  # fmt: skip
+    kinds = set()
+    for h in portfolio.holdings:
+        s = registry.strategies[h.strategy]
+        if betting.is_betting(registry, s):
+            kinds.add(BETS)
+        elif event_replay.is_contracts(registry, s):
+            kinds.add(CONTRACTS)
+        else:
+            kinds.add(PRICES)
     if len(kinds) > 1:
-        raise ValueError(f"{portfolio.id} holds betting and price strategies: the harness can't "
-                         "evaluate both in one portfolio yet")  # fmt: skip
-    return kinds == {True}
+        names = " and ".join(KIND_NAMES[k] for k in sorted(kinds))
+        raise ValueError(f"{portfolio.id} holds {names} strategies: the harness can't "
+                         "mix them in one portfolio yet")  # fmt: skip
+    return kinds.pop()
 
 
 def replays(registry: Registry, portfolio: Portfolio, matches: Sequence[Match],
             steps: Mapping[str, StepFn], bill_records: Sequence[dict[str, Any]] = (),
-            ) -> dict[str, Replay]:  # fmt: skip
+            ) -> dict[str, betting.Replay]:  # fmt: skip
     """Replay each held betting strategy alone, on its own divisions' matches.
 
     Args:
@@ -221,3 +252,98 @@ def replays(registry: Registry, portfolio: Portfolio, matches: Sequence[Match],
         stake = float(s.parameters.get("unit_stake", betting.UNIT_STAKE))
         out[s.id] = betting.replay(mine, steps[s.id], s.parameters, bill_records, unit_stake=stake)
     return out
+
+
+def contract_replays(registry: Registry, portfolio: Portfolio,
+                     contracts_of: Callable[[Source], Sequence[Contract]],
+                     steps: Mapping[str, event_replay.StepFn], at: datetime,
+                     bill_records: Sequence[dict[str, Any]] = (),
+                     ) -> dict[str, event_replay.Replay]:  # fmt: skip
+    """Replay each held contract strategy alone, on its own series' contracts.
+
+    Args:
+        registry: The registry.
+        portfolio: The portfolio, of contract strategies only.
+        contracts_of: The contracts of one series, from :func:`event_replay.load`.
+        steps: Each held strategy's ``step`` function, by its id.
+        at: The end of the run.
+        bill_records: DTB3's stored lines, for idle cash.
+
+    Returns:
+        Each held strategy's replay, by its id.
+    """
+    out = {}
+    for h in portfolio.holdings:
+        s = registry.strategies[h.strategy]
+        # load() reads its series in order, so one series at a time gives the same list.
+        contracts = [c for source in event_replay.series_of(registry, s)
+                     for c in contracts_of(source)]  # fmt: skip
+        out[s.id] = event_replay.replay(contracts, steps[s.id], s.parameters, at, bill_records,
+                                        every=event_replay.step_of(s.horizon))  # fmt: skip
+    return out
+
+
+def evaluate_bets(registry: Registry, portfolio: Portfolio, store: Store,
+                  at: datetime) -> Evaluation:  # fmt: skip
+    """Replay each held betting strategy on the store's match tables, and judge the portfolio.
+
+    Args:
+        registry: The registry.
+        portfolio: The portfolio, of betting strategies only.
+        store: The store, with ``matches/<division>.jsonl`` and the bill rate.
+        at: When the evaluation is made.
+
+    Returns:
+        The evaluation, from :func:`evaluate`.
+
+    Raises:
+        ValueError: A held strategy has no ``step`` function, a division has no match file, or
+            the store has no matches.
+    """
+    held = [registry.strategies[h.strategy] for h in portfolio.holdings]
+    steps = {s.id: betting.step_for(s) for s in held}
+    missing = sorted(sid for sid, step in steps.items() if step is None)
+    if missing:
+        raise ValueError(f"no betting step() in strategies/ for {', '.join(missing)}")
+    divisions = sorted({registry.tickers[t].sources[0].symbol for s in held for t in s.tickers})
+    try:
+        matches = betting.load_matches(store.root, divisions, at)
+    except FileNotFoundError as error:
+        raise ValueError(str(error)) from error
+    if not matches:
+        raise ValueError(f"no match rows in {store.root}/matches for {', '.join(divisions)}")
+    bills = store.records(cash.RISK_FREE)
+    runs = replays(registry, portfolio, matches, steps, bills)  # type: ignore[arg-type]
+    return evaluate(portfolio, runs, finest([s.horizon for s in held]), at, bill_records=bills)
+
+
+def evaluate_contracts(registry: Registry, portfolio: Portfolio, store: Store,
+                       at: datetime) -> Evaluation:  # fmt: skip
+    """Replay each held contract strategy on the store's contracts, and judge the portfolio.
+
+    Args:
+        registry: The registry.
+        portfolio: The portfolio, of contract strategies only.
+        store: The store, with each series' membership, each market's bars and the bill rate.
+        at: When the evaluation is made, and the end of the run.
+
+    Returns:
+        The evaluation, from :func:`evaluate`.
+
+    Raises:
+        ValueError: A held strategy has no ``step`` function, or the store holds no bars of a
+            series.
+    """
+    held = [registry.strategies[h.strategy] for h in portfolio.holdings]
+    steps = {s.id: event_replay.step_for(s) for s in held}
+    missing = sorted(sid for sid, step in steps.items() if step is None)
+    if missing:
+        raise ValueError(f"no contract step() in strategies/ for {', '.join(missing)}")
+    sources = {src for s in held for src in event_replay.series_of(registry, s)}
+    empty = sorted(src.symbol for src in sources if not store.bars(src))
+    if empty:
+        raise ValueError(f"no bars in {store.root} for {', '.join(empty)}")
+    loaded = {src: event_replay.load(store, [src], at) for src in sources}  # once per series
+    bills = store.records(cash.RISK_FREE)
+    runs = contract_replays(registry, portfolio, loaded.__getitem__, steps, at, bills)  # type: ignore[arg-type]
+    return evaluate(portfolio, runs, finest([s.horizon for s in held]), at, bill_records=bills)

@@ -23,7 +23,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import backtest as bt  # noqa: E402
 
 from open_familyoffice import backtests, cash, climb, crash, metrics, pool_score, units  # noqa: E402
-from open_familyoffice.betting_portfolios import holds_bets  # noqa: E402
+from open_familyoffice.betting_portfolios import PRICES, held_kind  # noqa: E402
 from open_familyoffice.costs import VENUES  # noqa: E402
 from open_familyoffice.harness import Settings  # noqa: E402
 from open_familyoffice.portfolios import evaluate_portfolio  # noqa: E402
@@ -296,7 +296,7 @@ def equal_weight(strat_ids: list[str]) -> Portfolio:
 
 
 def chosen(registry: Any, only: Sequence[str] = ()) -> list[str]:
-    """The portfolios to evaluate: every one that holds no bets, or only the named ones.
+    """The portfolios to evaluate: every one that trades prices, or only the named ones.
 
     One run reads every series of its portfolios' strategies at one horizon. Two portfolios
     can read a series at two horizons, such as GLD hourly and daily, and then can't share a
@@ -304,16 +304,16 @@ def chosen(registry: Any, only: Sequence[str] = ()) -> list[str]:
 
     Args:
         registry: The registry (``units.Registry``).
-        only: The portfolios' ids, or none for every portfolio that holds no bets.
+        only: The portfolios' ids, or none for every portfolio that trades prices.
 
     Returns:
         The ids, sorted.
 
     Raises:
-        ValueError: A named id isn't a portfolio that holds no bets.
+        ValueError: A named id isn't a portfolio that trades prices.
     """
     portfolios = registry.portfolios
-    every = sorted(p for p in portfolios if not holds_bets(registry, portfolios[p]))
+    every = sorted(p for p in portfolios if held_kind(registry, portfolios[p]) == PRICES)
     unknown = sorted(set(only) - set(every))
     if unknown:
         raise ValueError(f"not portfolios that hold no bets: {', '.join(unknown)}")
@@ -338,7 +338,7 @@ def run_all(store_root: Path, venue: str = "ibkr-us-stocks", regime: str = "uk",
     reg = units.load()
     store, ledger = Store(store_root), Ledger(store_root)
     settings, at = Settings(VENUES[venue], regime, seed=0), datetime.now(UTC)
-    pids = chosen(reg, only)  # with no bets (#1529)
+    pids = chosen(reg, only)  # with no bets or contracts (#1529)
     strat_ids = list(dict.fromkeys(h.strategy for p in pids for h in reg.portfolios[p].holdings))
     strat_units = [reg.strategies[s] for s in strat_ids]
     recs = strategy_records(reg, store, strat_units)
@@ -372,40 +372,32 @@ def run_all(store_root: Path, venue: str = "ibkr-us-stocks", regime: str = "uk",
 
 
 def run_betting(store_root: Path, pid: str) -> Any:  # pragma: no cover (it reads the store)
-    """Evaluate one betting portfolio, record its trial, and save its recorded backtest (#1529).
+    """Evaluate one betting or contract portfolio, record its trial, and save its backtest.
+
+    A betting portfolio (#1529) reads match tables. A contract portfolio reads Kalshi's
+    contracts, as :func:`betting_portfolios.evaluate_contracts` does.
 
     Args:
-        store_root: The local store, with ``matches/<division>.jsonl`` and DTB3's bill rates.
+        store_root: The local store, with ``matches/<division>.jsonl`` or the contracts' series,
+            and DTB3's bill rates.
         pid: The portfolio's id.
 
     Returns:
         The evaluation.
 
     Raises:
-        SystemExit: A strategy has no ``step`` function, a division has no match file, or the
-            store has no matches.
+        SystemExit: A strategy has no ``step`` function, a division has no match file, the
+            store has no matches, or the store has no bars of a contract series.
     """
-    from open_familyoffice import betting, betting_portfolios
-    from open_familyoffice.cash import RISK_FREE
-    from open_familyoffice.schedule import finest
+    from open_familyoffice import betting_portfolios as bp
 
     reg, at = units.load(), datetime.now(UTC)
-    unit, store = reg.portfolios[pid], Store(store_root)
-    held = [reg.strategies[h.strategy] for h in unit.holdings]
-    steps = {s.id: betting.step_for(s) for s in held}
-    if any(step is None for step in steps.values()):
-        raise SystemExit(f"{pid}: a held strategy has no betting step() in strategies/")
-    divisions = sorted({reg.tickers[t].sources[0].symbol for s in held for t in s.tickers})
+    unit = reg.portfolios[pid]
+    run = bp.evaluate_contracts if held_kind(reg, unit) == bp.CONTRACTS else bp.evaluate_bets
     try:
-        matches = betting.load_matches(store_root, divisions, at)
-    except FileNotFoundError as e:
+        ev = run(reg, unit, Store(store_root), at)
+    except ValueError as e:
         raise SystemExit(f"{pid}: {e}") from e
-    if not matches:
-        raise SystemExit(f"{pid}: no match rows in {store_root}/matches")
-    bills = store.records(RISK_FREE)
-    runs = betting_portfolios.replays(reg, unit, matches, steps, bills)  # type: ignore[arg-type]
-    ev = betting_portfolios.evaluate(unit, runs, finest([s.horizon for s in held]), at,
-                                     bill_records=bills)  # fmt: skip
     Ledger(store_root).add(pid, [(t, r) for t, r, _b in ev.series], at, family=f"portfolio-{pid}",
                            parameters={"weighting": unit.weighting or "equal",
                                        "window": unit.window or 0},
@@ -431,7 +423,7 @@ def pull_held(store_root: Path) -> None:  # pragma: no cover (it pulls from the 
 
     reg = units.load()
     held = {h.strategy for p in reg.portfolios.values() for h in p.holdings
-            if not holds_bets(reg, p)}  # fmt: skip
+            if held_kind(reg, p) == PRICES}  # fmt: skip
     plan = {}
     for unit in (reg.strategies[s] for s in sorted(held)):
         bars = bar_horizon(unit.horizon)
@@ -454,7 +446,7 @@ def main() -> None:  # pragma: no cover
     parser.add_argument("--only", action="append", default=[], metavar="ID",
                         help="evaluate only this portfolio; once for each (#1352)")  # fmt: skip
     parser.add_argument("--betting", default=None, metavar="ID",
-                        help="record only this betting portfolio (#1529)")  # fmt: skip
+                        help="record only this betting or contract portfolio (#1529)")  # fmt: skip
     args = parser.parse_args()
     from open_familyoffice.pullcache import CACHE
 

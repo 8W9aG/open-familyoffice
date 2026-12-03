@@ -125,10 +125,10 @@ def test_only_the_named_portfolios_are_chosen_and_a_bad_name_is_refused():
     reg = units.load()
     every = bp.chosen(reg)
     assert every == sorted(every) and "equities-quarterly-invvol" in every
-    assert not any(bp.holds_bets(reg, reg.portfolios[p]) for p in every)
+    assert all(bp.held_kind(reg, reg.portfolios[p]) == bp.PRICES for p in every)
     named = ["equities-quarterly-invvol", "equities-daily-four-rules-hrp"]
     assert bp.chosen(reg, named) == sorted(named)
-    betting = [p for p in reg.portfolios if bp.holds_bets(reg, reg.portfolios[p])]
+    betting = [p for p in reg.portfolios if bp.held_kind(reg, reg.portfolios[p]) != bp.PRICES]
     with pytest.raises(ValueError, match="^not portfolios that hold no bets: nope$"):
         bp.chosen(reg, ["nope", *named])
     if betting:
