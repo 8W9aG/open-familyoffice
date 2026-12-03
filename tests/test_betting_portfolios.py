@@ -197,7 +197,8 @@ def test_a_contribution_counts_a_sleeve_s_bill_return_while_it_holds_cash():
     bills = [{"time": d.isoformat(), "seen_at": d.isoformat(), "values": {"value": 40.0}}
              for d in days]  # fmt: skip
     times = [d.isoformat() for d in days]
-    a = _rep(times, [0.01, -0.02, 0.03, -0.01, 0.02, 0.01])
+    # a's own replay earned bills, so its excess returns differ from its returns.
+    a = _rep(times, [0.01, -0.02, 0.03, -0.01, 0.02, 0.01], bills=[0.004] * 6)
     b = _rep(times[:2], [0.05, -0.04])  # cash at the bill rate after its last date
     ev = betting_portfolios.evaluate(_portfolio(), {"a": a, "b": b}, "daily", NOW,
                                      bill_records=bills)  # fmt: skip
