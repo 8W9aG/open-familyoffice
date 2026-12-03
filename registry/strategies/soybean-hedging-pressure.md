@@ -62,5 +62,5 @@ The verdict is **rejected**. The deflated Sharpe ratio is 0.54 against the level
 
 ## Literature
 
-- #1630: de Roon, Nijman and Veld (2000), opened for this unit.
-- #1107: Kang, Rouwenhorst and Tang (2020), already open.
+- Issue #1630: de Roon, Nijman and Veld (2000), opened for this unit.
+- Issue #1107: Kang, Rouwenhorst and Tang (2020), already open.
