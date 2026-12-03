@@ -314,6 +314,20 @@ class Store(GraphVersions):
         self._append(Path(LEDGERS) / kind / f"{unit}.jsonl",
                      {"at": now.isoformat(), "targets": targets, "prices": prices})  # fmt: skip
 
+    def act_contracts(self, kind: str, unit: str, now: datetime, orders: list[dict[str, Any]],
+                      returns: list[list[Any]]) -> None:  # fmt: skip
+        """Record one contract strategy's paper-trading decision and new periods (#1755).
+
+        Args:
+            kind: "strategies".
+            unit: The unit's id.
+            now: The time of the decision.
+            orders: The orders and sales, from ``contract_paper.encode``.
+            returns: The paper account's new periods, each ``[end, return, bill]``.
+        """
+        self._append(Path(LEDGERS) / kind / f"{unit}.jsonl",
+                     {"at": now.isoformat(), "orders": orders, "returns": returns})  # fmt: skip
+
     def evaluate(self, evaluation: Evaluation) -> None:
         """Keep one evaluation, after the unit's earlier ones.
 

@@ -23,6 +23,7 @@ from markupsafe import Markup
 
 from open_familyoffice import (
     autoeval,
+    contract_paper,
     emotions,
     literature,
     paper_index,
@@ -35,7 +36,6 @@ from open_familyoffice import (
 )
 from open_familyoffice import backtests as recorded
 from open_familyoffice.capital import used_by
-from open_familyoffice.cash import RISK_FREE
 from open_familyoffice.climb import Climb, Climbs
 from open_familyoffice.costs import VENUES
 from open_familyoffice.graph import FDR, Edge
@@ -43,7 +43,7 @@ from open_familyoffice.graph_versions import Builds, merged
 from open_familyoffice.graphs import MACRO, NAME, Graph, graph
 from open_familyoffice.portfolios import weight
 from open_familyoffice.store import Store
-from open_familyoffice.tearsheet import backtest, paper
+from open_familyoffice.tearsheet import backtest
 from open_familyoffice.tearsheet import recorded as from_repo
 from open_familyoffice.units import KINDS, REGISTRY, load
 
@@ -224,7 +224,7 @@ def _tearsheet(
         stamp = _read_at(store)
         read_at = tearsheet_view.when(stamp) if stamp else None
         ran = backtest(record, weights)
-        traded = paper(s.ledger(kind, unit.id), VENUES[PAPER_VENUE], s.records(RISK_FREE))
+        traded = contract_paper.paper(registry, kind, unit, s, VENUES[PAPER_VENUE])
         failure = _failure(kind, unit, store, record)
     ran = ran or from_repo(kept, weights)  # the series in the repo, when the Volume has none
     used = used_by(unit, kept.record["metrics"] if kept else {})  # a shared pool's (#1427)
