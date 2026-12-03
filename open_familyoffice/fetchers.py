@@ -15,7 +15,7 @@ import urllib.parse
 import urllib.request
 from collections.abc import Callable
 from datetime import UTC, date, datetime, timedelta
-from typing import TYPE_CHECKING, Any
+from typing import Any
 
 from open_familyoffice import (
     aqr,
@@ -46,13 +46,13 @@ from open_familyoffice.bartime import HOUR
 from open_familyoffice.french_library import french
 from open_familyoffice.schedule import DAILY, HOURLY
 from open_familyoffice.store import KNOWN, Bar
-
-if TYPE_CHECKING:
-    import pandas as pd
+from open_familyoffice.yahoo_rows import YAHOO_ACTIONS as YAHOO_ACTIONS
+from open_familyoffice.yahoo_rows import kept as _kept
+from open_familyoffice.yahoo_rows import utc as _utc
 
 OVERLAP = timedelta(days=7)  # how far back a later pull starts, to see revisions
-YAHOO_INTERVALS = {"hourly": "1h", "daily": "1d", "weekly": "1wk", "monthly": "1mo",
-                   "quarterly": "3mo"}  # fmt: skip
+# Only the store's bar horizons: a 3-month bar once went into a daily file (#1548).
+YAHOO_INTERVALS = {HOURLY: "1h", DAILY: "1d"}
 YAHOO_HOURLY_HISTORY = "730d"  # the most hourly history that Yahoo gives
 EDGAR_URL = "https://data.sec.gov/submissions/CIK{cik:010d}.json"
 XBRL_URL = "https://data.sec.gov/api/xbrl/companyfacts/CIK{cik:010d}.json"  # #473
@@ -77,8 +77,6 @@ BACKFILL = {"yahoo-finance": timedelta(days=1), "spinco-prices": timedelta(days=
 # of a day starts at 15:30 New York time and closes at 16:00. So it is public 30 minutes late.
 # A dataset with no entry here keeps its daily delay for hourly bars, which is later.
 HOURLY_BACKFILL = {"yahoo-finance": HOUR, coinbase.DATASET: HOUR}
-# Yahoo's event fields. A bar keeps one only when it is not 0, that is, on an ex-date (#272).
-YAHOO_ACTIONS = ("Dividends", "Stock Splits")
 _xbrl_cache: dict[int, dict[str, Any]] = {}  # the last company-facts file, keyed by CIK (#855)
 
 
@@ -126,19 +124,6 @@ def _start(last: str | None) -> str | None:
     return (datetime.fromisoformat(last) - OVERLAP).date().isoformat()
 
 
-def _utc(stamp: pd.Timestamp) -> str:
-    """A pandas timestamp as an ISO 8601 time in UTC. A time with no zone is taken as UTC.
-
-    Args:
-        stamp: The timestamp.
-
-    Returns:
-        The time.
-    """
-    utc = stamp.tz_localize(UTC) if stamp.tzinfo is None else stamp.tz_convert(UTC)
-    return str(utc.isoformat())
-
-
 def yahoo(symbol: str, horizon: str, last: str | None,
           now: datetime | None = None) -> list[Bar]:  # fmt: skip
     """Pull a Yahoo Finance series through yfinance, with its splits and dividends.
@@ -161,7 +146,13 @@ def yahoo(symbol: str, horizon: str, last: str | None,
 
     Returns:
         The bars.
+
+    Raises:
+        ValueError: The horizon isn't one of YAHOO_INTERVALS. The fetcher refuses it before it
+            calls Yahoo (#1548).
     """
+    if horizon not in YAHOO_INTERVALS:
+        raise ValueError(f"Yahoo bars are {' or '.join(YAHOO_INTERVALS)}, not {horizon!r}")
     import yfinance  # here, so that only the tick needs it loaded
 
     start = _start(last)
@@ -176,19 +167,6 @@ def yahoo(symbol: str, horizon: str, last: str | None,
         return yahoo_fx.restamp(bars) if symbol.endswith(yahoo_fx.SUFFIX) else bars
     cutoff = (now or datetime.now(UTC)) - HOUR
     return [b for b in bars if datetime.fromisoformat(b.time) <= cutoff]
-
-
-def _kept(name: str, value: float) -> bool:
-    """Whether a Yahoo field goes into its bar: not NaN, and not an event field of 0.
-
-    Args:
-        name: The field's name.
-        value: Its value.
-
-    Returns:
-        True to keep it.
-    """
-    return math.isfinite(value) and not (name in YAHOO_ACTIONS and value == 0)
 
 
 def fred(symbol: str, horizon: str, last: str | None) -> list[Bar]:

@@ -57,6 +57,18 @@ class Fetchers(dict):
         return [Bar(self.bar_time, {"Close": 100.0 + len(self.calls)})]
 
 
+def test_a_quarterly_strategy_s_tickers_are_fetched_and_stored_as_daily_bars(root, tmp_path):  # noqa: F811
+    # Before #840 the tick fetched at the strategy's horizon, and 3-month bars went into the
+    # daily file (#1548). Now it fetches daily bars, once a quarter, into that file only.
+    _status(root, "pair", "prelive", "quarterly")
+    store, fetchers = Store(tmp_path), Fetchers()
+    assert tick.run(load(root), store, T0, fetchers).pulls["prices/AAA"] == "ok"
+    assert {horizon for _, horizon, _ in fetchers.calls} == {"daily"}
+    folder = tmp_path / "observations" / "prices"
+    assert sorted(p.name for p in folder.iterdir()) == ["AAA.jsonl", "BBB.jsonl"]
+    assert [b.time for b in store.bars(Source("prices", "AAA"))] == ["2026-01-05T00:00:00+00:00"]
+
+
 def code(targets):
     """A fake implementation lookup: each strategy id maps to fixed targets, or no code."""
     return lambda strategy: (lambda data, now: targets[strategy]) if strategy in targets else None
