@@ -149,3 +149,36 @@ def test_step_reads_only_new_history_and_its_parameters() -> None:
     assert [fc.bets for fc in late] == [()]
     wide, _ = gdt.step(history, [fixture], {"min_gd_gap": 9.0}, state)
     assert [fc.bets for fc in wide] == [()]
+
+
+def test_a_record_adds_up_over_matches() -> None:
+    record = gdt.Record()
+    record.add(3, 0)
+    record.add(1, 2)
+    assert record == gdt.Record(2, 2, 3)
+
+
+@pytest.mark.parametrize("goals", [(1, None), (None, 1)])
+def test_a_match_with_one_score_missing_is_skipped(goals: tuple[int | None, int | None]) -> None:
+    tables = _tables([_match("A", "B", goals)])
+    assert tables.record(_match("A", "B"), "A") == gdt.Record()
+
+
+@pytest.mark.parametrize(
+    ("home", "away", "side"),
+    [
+        (_record(10, 10, 16), _record(10, 0, 16), None),  # equal points: no disagreement
+        (_record(10, 0, 16), _record(10, 2, 14), gdt.AWAY),  # a gap of exactly 0.2 counts
+    ],
+)
+def test_favoured_is_symmetric_at_its_edges(
+    home: gdt.Record, away: gdt.Record, side: int | None
+) -> None:
+    assert gdt.favoured(home, away, 10, 0.2) == side
+
+
+def test_the_best_price_is_on_the_side_backed_not_the_whole_quote() -> None:
+    books = {"B365": (2.1, 3.3, 3.8), "WH": (2.2, 3.2, 3.6)}
+    fc = gdt.forecast(_match("Pts", "Gd", books=books), _tables(_history()), 10, 0.2)
+    assert fc is not None
+    assert fc.bets == (betting.Bet(gdt.AWAY, 1.0, "B365", 3.8),)
