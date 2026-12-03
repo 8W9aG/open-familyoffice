@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import random
+import statistics
 from collections.abc import Mapping, Sequence
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
@@ -472,3 +473,117 @@ def test_replay_counts_the_periods_before_the_first_bill_rate():
     bills = [{"time": when, "seen_at": when, "values": {"value": 3.6}}]
     rep = event_replay.replay([_contract(closes=3, settled=4)], _buy_all(), {}, NOW, bills)
     assert rep.bill_gaps == (2, 0)
+
+
+def test_step_of_is_an_hour_for_an_hourly_strategy_and_a_day_else():
+    assert event_replay.step_of("hourly") == timedelta(hours=1)
+    assert event_replay.step_of("daily") == event_replay.DAY
+    assert event_replay.step_of("monthly") == event_replay.DAY
+
+
+def test_times_run_each_step_of_a_day_and_stop_at_the_end():
+    hour = timedelta(hours=1)
+    assert event_replay._times(_at(1), event_replay.DAY, NOW) == [_at(1)]
+    times = event_replay._times(_at(1), hour, NOW)
+    assert len(times) == 24 and times[0] == _at(1) and times[-1] == _at(1) + 23 * hour
+    # The run's end cuts the day, at and after it; the day's start stays.
+    assert event_replay._times(_at(1), hour, _at(1) + 2 * hour)[-1] == _at(1) + 2 * hour
+    assert event_replay._times(_at(1), hour, _at(1) - hour) == [_at(1)]
+
+
+def test_fill_window_bounds_the_trades_that_fill():
+    hour = timedelta(hours=1)
+    late = [Trade(_at(1) + 2 * hour, 0.5, 10, True)]
+    c = _contract(trades=late)
+    assert event_replay.fill(c, YES, _at(1), 100.0, _free).quantity == 10
+    assert event_replay.fill(c, YES, _at(1), 100.0, _free, window=hour).quantity == 0
+    assert event_replay.fill(c, YES, _at(1), 100.0, _free, window=2 * hour).quantity == 0
+    assert event_replay.fill(c, YES, _at(1), 100.0, _free, window=3 * hour).quantity == 10
+
+
+def test_an_hourly_replay_decides_each_hour_and_fills_within_the_hour():
+    hour = timedelta(hours=1)
+    seen: list[datetime] = []
+
+    def step(at: datetime, open_: Sequence[Contract], params: Mapping[str, Any], state: Any):
+        seen.append(at)
+        return [Order(c.market, YES, 0.1) for c in open_ if at >= _at(1) + 5 * hour], state
+
+    # A taker bought yes at 05:30 on day 1, so only the 05:00 decision fills, within its hour.
+    c = _contract(closes=3, settled=4, trades=[Trade(_at(1) + 5.5 * hour, 0.5, 1e6, True)])
+    rep = event_replay.replay([c], step, {}, NOW, capital=1000.0, fee=_free, every=hour)
+    assert seen[:3] == [_at(1), _at(1) + hour, _at(1) + 2 * hour]
+    assert _at(1) + 23 * hour in seen and _at(2) in seen
+    assert rep.filled == 1 and rep.staked == pytest.approx(100.0)
+    assert rep.times[0] == _at(2).isoformat()  # the returns stay daily
+    # A daily replay of the same rule decides at 00:00 only, before 05:00, so it buys nothing.
+    daily = event_replay.replay([c], step, {}, NOW, capital=1000.0, fee=_free)
+    assert daily.filled == 0
+
+
+def test_evaluate_steps_by_the_strategys_horizon():
+    hour = timedelta(hours=1)
+    seen: list[datetime] = []
+
+    def step(at: datetime, open_: Sequence[Contract], params: Mapping[str, Any], state: Any):
+        seen.append(at)
+        return [], state
+
+    c = _contract(closes=3, settled=4)
+    hourly = Strategy("h", "H", "Hourly.", "hourly", "prelive", ("KXCPI",), (), {},
+                      benchmark="cash")  # fmt: skip
+    event_replay.evaluate(hourly, [c], step, _at(6))
+    assert _at(1) + hour in seen
+    seen.clear()
+    event_replay.evaluate(_strategy(), [c], step, _at(6))
+    assert _at(1) + hour not in seen
+
+
+def test_replay_passes_its_step_to_fill_as_the_window():
+    hour = timedelta(hours=1)
+    # The only taker trade is at 01:30: the 00:00 decision's day fills it, its hour doesn't,
+    # and the 01:00 decision's hour does.
+    c = _contract(closes=3, settled=4, trades=[Trade(_at(1) + 1.5 * hour, 0.5, 1e6, True)])
+    first = _buy_all()
+
+    def once(at: datetime, open_: Sequence[Contract], params: Mapping[str, Any], state: Any):
+        return first(at, open_, params, state) if at == _at(1) else ([], state)
+
+    assert event_replay.replay([c], once, {}, NOW, fee=_free).filled == 1
+    assert event_replay.replay([c], once, {}, NOW, fee=_free, every=hour).filled == 0
+    assert event_replay.replay([c], first, {}, NOW, fee=_free, every=hour).filled == 1
+
+
+def test_fill_stops_at_the_first_trade_that_the_budget_cannot_buy():
+    trades = [Trade(_at(1) + timedelta(hours=1), 0.9, 10, True),
+              Trade(_at(1) + timedelta(hours=2), 0.5, 10, True)]  # fmt: skip
+    assert event_replay.fill(_contract(trades=trades), YES, _at(1), 0.6, _free).quantity == 0
+
+
+def test_replay_names_the_missing_contracts():
+    with pytest.raises(ValueError, match="^no contracts: a contract replay needs at least one$"):
+        event_replay.replay([], _buy_all(), {}, NOW)
+
+
+def test_evaluate_gives_judge_the_runs_case(monkeypatch):
+    rng = random.Random(5)
+    markets = [_market(k, rng) for k in range(20)]
+    cases = []
+    real = event_replay.judge
+    monkeypatch.setattr(event_replay, "judge", lambda case: cases.append(case) or real(case))
+    given = []
+
+    def family(times, returns, bills):
+        given.append(returns)
+
+    when = _at(-5).isoformat()
+    bills = [{"time": when, "seen_at": when, "values": {"value": 5.0}}]
+    event_replay.evaluate(_strategy(), markets, _buy_all(stake=0.05), NOW, seed=7, family=family,
+                          bill_records=bills)  # fmt: skip
+    case = cases[0]
+    rep = event_replay.replay(markets, _buy_all(stake=0.05), {}, NOW, bills)
+    assert case.kind == "strategies" and case.at == NOW.isoformat() and case.seed == 7
+    assert case.oracle_caught is True
+    assert given == [rep.returns]
+    excess = statistics.fmean(r - b for r, b in zip(rep.returns, rep.bills, strict=True))
+    assert case.excess_after_tax == pytest.approx(excess)
