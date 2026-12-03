@@ -1,0 +1,16 @@
+name: Fade and follow a day's Kalshi flow, with GDP favourites, under inverse-volatility weights
+description: "The two Kalshi rules that decide each day, and the GDP favourites rule, as sleeves of one bankroll: kalshi-daily-reversal (fade a day's 10c move in Fed, CPI and payrolls markets), kalshi-large-taker-follow (buy the side that a day's large taker trades bought in the same markets) and kalshi-gdp-favourites (buy the 85c to 97c side of GDP markets in their last three weeks). Each sleeve's weight is in inverse proportion to the volatility of its last 250 daily returns less the bill rate, set again each day. The claim is that the fade and follow rules take opposite sides of one move and the GDP rule bets on other markets, so equal risk on the three gives a Sharpe ratio over cash above that of the best member alone. The benchmark is cash."
+status: prelive
+weighting: inverse_volatility
+window: 250
+strategies:
+  - strategy: kalshi-daily-reversal
+  - strategy: kalshi-gdp-favourites
+  - strategy: kalshi-large-taker-follow
+wanted:
+  - dataset: historical order book
+    provider: Kalshi
+    access: paid
+    adds: "The best bid and ask with their sizes in each Fed, CPI, payrolls and GDP market, at each time, in place of trades alone."
+    expected: "Fills at the quoted ask for the orders that found no later taker trade on their side, so that the GDP sleeve, two thirds of the bankroll, holds what its rule asks and the portfolio passes the position check. The members' edges are of the size of the gap between a last trade and the ask, so the excess over cash could change sign either way."
+    impact: high

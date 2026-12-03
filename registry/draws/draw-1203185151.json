@@ -1,0 +1,24 @@
+{
+  "id": "draw-1203185151",
+  "drawn_at": "2026-12-03T18:51:51.223628+00:00",
+  "seed": 223628,
+  "kind": "portfolios",
+  "mode": "explore",
+  "market": "prediction markets",
+  "horizon": "daily",
+  "unit": null,
+  "notes": [
+    "mode: no portfolios in prediction markets at daily to revise, so explore"
+  ],
+  "redraws": [],
+  "suggestions": {
+    "strategies": [
+      "kalshi-gdp-favourites",
+      "sp100-attention"
+    ],
+    "weighting": [
+      "inverse_volatility"
+    ]
+  },
+  "branch": "experiment/draw-1203185151"
+}

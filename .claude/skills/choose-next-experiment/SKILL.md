@@ -14,6 +14,7 @@ description: Draw the next strategy or portfolio to build with `open-familyoffic
 - **Write the thesis before the test.** A thesis written after the test can be fitted to it.
 - **Post the result, whatever it is.** A rejected unit merges like any other. Merging records the experiment. It doesn't endorse it (#598).
 - **A revision is a new trial in the same family,** never a replacement of the old unit, whose result stays published. It is a new unit with a new id. Its spec names the family with `family: <id>`: the revised unit's own `family`, or the revised unit's id when it has none. So the DSR counts every trial of the family, not only the revision (#1217). `tests/test_backtests.py` fails for a write-up that revises a unit and a spec that doesn't name the family. A new revision also makes each earlier member's record count too few trials. So rerun the family with `uv run python scripts/backtest.py <id> --family`, which prints one summary line per member, and commit their records with the revision. If a member's verdict changes, add a dated note to its write-up. `tests/test_backtests.py` fails while a record counts fewer trials than its family has (#1256).
+- **A crypto strategy holds only coins from a regulated venue,** such as BTC-USD and ETH-USD from `coinbase-exchange`, or a regulated fund such as BITO. `units.py` refuses a tradable crypto ticker with `regulated: false`. If the draw needs another coin, add it from Coinbase with the `add-dataset` skill first (#1701).
 
 ## Procedure
 
