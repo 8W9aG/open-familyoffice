@@ -1,0 +1,9 @@
+name: US Lower 48 working gas in underground storage, weekly (Bcf)
+market: economic
+venue: US Energy Information Administration, Weekly Natural Gas Storage Report
+regulated: false
+currency: USD
+tradable: false
+sources:
+  - dataset: macro-calendar
+    symbol: ngs.storage
