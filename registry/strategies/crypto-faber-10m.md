@@ -28,3 +28,38 @@ Crypto prices move in long trends: bull and bear markets that last many months, 
 Expected: a total return near or below 1/N's, but a higher Sharpe ratio and a much smaller maximum drawdown. Both coins lost over 75% in 2018 and in 2022, and the filter was out for most of each fall.
 
 Refuted if the Sharpe ratio is at or below 1/N's, or the maximum drawdown isn't smaller than 1/N's, or the deflated Sharpe ratio is below the harness's level. The source's date falls before both coins' Yahoo series start, so the whole sample is after the source. The `after the source` check is therefore the whole test.
+
+## The result
+
+The test: `scripts/backtest.py crypto-faber-10m`, on Yahoo's daily prices from 2015-08-02 to 2026-12-03 (4,142 periods), with idle cash at the three-month bill rate and UK tax.
+
+**Verdict label: candidate.** The deflated Sharpe ratio is 0.998 against the level 0.95, over 1 trial. StepM doesn't reject zero alpha, and the mean excess over the benchmark after costs and tax is −0.000913 a period, so it isn't a paper trade.
+
+| Metric | Strategy, net | Buy and hold (BTC-USD) | 1/N of the two |
+| --- | --- | --- | --- |
+| A year | +33.0% | +60.1% | +54.6% |
+| Sharpe ratio | 0.80 | 1.01 | 0.98 |
+| Maximum drawdown | −63.0% | −83.4% | −88.6% |
+
+Its mean gross exposure is 55%, and it is in the market 72% of the time. Its beta to the benchmark is 0.55.
+
+**The thesis didn't hold.** The drawdown is much smaller than 1/N's, as expected. But the Sharpe ratio, 0.80, is below 1/N's 0.98, and the thesis named that as a refutation. The filter cut the drawdown about as much as it cut the return, so it gave no better return for its risk.
+
+**After the source.** Faber's sample ends in 2012, before both coins' series start, so all 4,142 periods are after it. The Sharpe ratio there is 0.85 against the benchmark's 1.05, and the mean excess is −0.081% a period. So the edge that Faber reports on stocks, bonds, REITs and commodities didn't carry over to crypto here.
+
+Two things weigh on it:
+
+- **Costs.** The harness's trading-speed check finds that costs take 59% of the Sharpe ratio before costs, over Carver's limit of a third. The rule trades only monthly, but each trade is half the book, and Yahoo's spread for the coins is estimated from each bar's range, so it is mostly the bar's volatility. A quoted spread of a few basis points would cost much less.
+- **The cap.** Before ETH-USD's series starts, only BTC-USD can be held, and the cap leaves its other half in bills. So in those early years, when bitcoin rose most, it held at most half the book, while buy and hold held all of it.
+
+## What it did without
+
+- A mean of 304 daily closes stands in for Faber's mean of 10 month-end closes, since the grammar has no month-sampled mean.
+- Both coins are survivors, on unregulated venues, with Yahoo's prices and a spread estimated from daily ranges.
+- The sample has two coins and about 11 years, with three crypto bear markets.
+
+The `wanted` entry in the spec asks for quoted exchange spreads and a survivor-free cross-section of coins. A broader set of coins would test the filter on more than two trends at once.
+
+## Literature issues
+
+Faber's paper already has an open literature issue, #1185. Liu and Tsyvinski (2021) has an open one, #1158. No new issue was opened.
