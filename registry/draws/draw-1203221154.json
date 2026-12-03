@@ -1,0 +1,17 @@
+{
+  "id": "draw-1203221154",
+  "drawn_at": "2026-12-03T22:11:54.597590+00:00",
+  "seed": 597590,
+  "kind": "strategies",
+  "mode": "revise",
+  "market": "bonds",
+  "horizon": "quarterly",
+  "unit": "ief-real-yield-value",
+  "notes": [],
+  "redraws": [
+    "market options: no registered dataset prices it",
+    "market futures options: no registered dataset prices it"
+  ],
+  "suggestions": {},
+  "branch": "experiment/draw-1203221154"
+}

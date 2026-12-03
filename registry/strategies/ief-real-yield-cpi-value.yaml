@@ -1,0 +1,37 @@
+name: IEF when the CPI real yield is high
+description: "Revision of ief-real-yield-value, trial 2 of its family, after Asness, Moskowitz and Pedersen (2013), who find that government bonds with a high real yield beat those with a low one. The first trial read the real yield as the 10-year TIPS yield, which holds inflation and liquidity premia and starts in 2003. This trial reads it as the paper builds it: the nominal 10-year Treasury yield (FRED's DGS10) less an inflation forecast, here US CPI's change over its last 12 monthly values (CPIAUCSL, as known then). At the start of each quarter it holds IEF when that real yield is above its five-year mean, and bills otherwise: when DGS10 less its mean over 1,260 daily values, over 100, is above the 12-month CPI change less its mean over 60 monthly values. The five-year window is the first trial's, not tuned. The benchmark is IEF bought and held. It is prelive: it trades nothing until promoted."
+horizon: quarterly
+status: prelive
+family: ief-real-yield-value
+tickers: [IEF]
+datasets:
+  - {dataset: fred, symbol: DGS10}
+  - {dataset: fred, symbol: CPIAUCSL}
+parameters:
+  window: 1260
+  months: 12
+  years: 60
+  percent: 100
+rule:
+  score: price
+  when: ratio(difference(series(fred.DGS10), mean(series(fred.DGS10), window)), value(percent)) > difference(return(series(fred.CPIAUCSL), months), mean(return(series(fred.CPIAUCSL), months), years))
+  sizing:
+    weights: equal
+    side: long
+source:
+  cite: Asness, Moskowitz and Pedersen (2013)
+  sample_end: 2011-07-31
+  published: 2013
+wanted:
+  - dataset: philadelphia-fed-spf
+    provider: Federal Reserve Bank of Philadelphia (Survey of Professional Forecasters)
+    access: free
+    adds: "The survey's 10-year CPI inflation forecast, each quarter as published, from 1991."
+    expected: "Gives the paper's own real yield, the 10-year yield less a survey inflation forecast, in place of the 12-month CPI change, which looks back, not forward."
+    impact: medium
+  - dataset: oecd-long-term-yields
+    provider: OECD (on FRED as IRLTLT01..M156N), with a source of each country's government bond returns
+    access: free
+    adds: "Monthly 10-year government bond yields and CPI for the paper's ten countries."
+    expected: "Lets a later trial rank countries by their real yield, as the paper does, in place of timing one US bond."
+    impact: high
