@@ -2,6 +2,12 @@
 
 Draw `draw-1203181404`: an explore draw for a weekly strategy in the prediction markets market. This thesis was written before any test. The draw suggested Polymarket's daily Bitcoin markets first. The contract replay doesn't read Polymarket yet (#1752), so this draw uses Kalshi's Fed series, which the replay reads. The strategy decides once a day, but it buys each market at most once, in the market's last week, and holds it for at most that week.
 
+## In brief
+
+- **Claim:** A week before an FOMC decision, the outcome that Kalshi's Fed markets favour wins more often than its price says, because the committee has signalled it.
+- **Rule:** In each Fed market's last week, buy yes at 80c to 97c or no at 3c to 20c with 2% of the bankroll, as a taker, and hold it to its payout.
+- **Result:** Sharpe +0.28 and +4.0% a year, against bills' +3.7% a year, from 2021 to 2026, with a drawdown of 1.9%; rejected.
+
 ## The claim
 
 In the week before an FOMC decision, the outcome that Kalshi's Fed markets favour wins more often than its price says. So buy the favourite side of each Kalshi Fed decision market in its last 7 days, as a taker who pays the fee, and hold it to settlement. The return on the money staked, after Kalshi's fees, is above the bill rate.
@@ -43,3 +49,32 @@ The main source finds that takers lose on average, so the source alone predicts 
 Expected: a return on the money staked of a few percent after fees, which gives the bankroll a small excess over bills, with rare losses of the full stake when the committee surprises.
 
 The claim is refuted if the mean excess return over bills is at or below 0, or if the harness rejects it.
+
+## The test
+
+`scripts/backtest.py kalshi-fed-final-week-favourites` ran the rule through the contract replay (`open_familyoffice/event_replay.py`) on 660 Kalshi Fed markets, from July 2021 to 3 December 2026. The data are the pull of #1495. The step is the `step` of `kalshi-macro-favourites`, with this spec's parameters. It ran once.
+
+## The result
+
+**Rejected.** The bankroll earned +4.0% a year, against bills' +3.7% a year, with a Sharpe ratio of +0.28 and a drawdown of 1.9% (`backtests/kalshi-fed-final-week-favourites.json`). The deflated Sharpe ratio is 0.71, against the level of 0.95, over one trial, and StepM doesn't reject. The mean excess over bills is above 0, but the mean gross exposure was 0.17%, under the harness's least of 1%. So the rule held almost nothing, and most of its return is the bill rate on idle cash. Fees were 0.27% of the starting capital.
+
+The rule gave 420 orders, and 43 of them filled at later taker trades. A market that got no fill on one day was ordered again the next, so the orders count each market's days, not its markets. 42 positions settled. Their favourites won 40 times. The mean return on each dollar staked was +1.1% after the fee, in about a week. The two losses each lost the whole stake.
+
+**The thesis held, but too weakly to count.** The guided outcome won 95% of the time, and the rule earned more than the fee, where `kalshi-macro-favourites` lost 4.6% on each dollar staked in CPI and payrolls markets. This fits the mechanism: a Fed decision surprises less than a data release. But 42 positions and two losses can't separate an edge of a cent a contract from luck. Also, a taker could find a counterparty in only 1 order of 10.
+
+**After the source.** The main source's sample ends in April 2025. Without the bills, the bankroll's excess was −0.01% a year before May 2025 and +0.81% a year after it, with a Sharpe ratio of the excess of +2.35 after it. So all of the gain is out of the source's sample. The spec gives no `source` dates, because the paper states months only, so the harness's split doesn't run. The span after April 2025 has about 19 months and few FOMC meetings, so this is not evidence by itself.
+
+## What it had to do without
+
+- **No order book.** An order fills only at later trades in which a taker bought the same side. 377 of 420 orders found no such trade. A quoted ask would fill more often, at a price that may be worse.
+- **Taker fills only.** The paper's makers earned more than its takers. `kalshi-fed-favourites-maker` bid as a maker further from the decision and lost. A maker version in the last week needs the order book to know when its limit would fill.
+- **No independent view of the decision.** The rule reads the favourite from Kalshi's own price. Fed funds futures give the market's view from a far deeper market. With them, the rule could buy only where Kalshi's price is below the futures' probability.
+- **A short sample.** About five years of FOMC meetings, eight a year, with a few thresholds each.
+
+## Datasets wanted
+
+Kalshi's historical order book, for fills at the quote and a maker version. CME's 30-day Fed funds futures, for a probability of each decision from a deeper market. Both are under `wanted` in the spec.
+
+## Literature
+
+`docs/literature/kalshi-makers-takers.md` and `favourite-longshot-bias.md` cover the sources. The FOMC's blackout rule is a policy, not a study. Open issues already cover the Kalshi calibration studies (#943), so no new literature issue was opened.
