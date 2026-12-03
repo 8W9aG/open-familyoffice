@@ -202,6 +202,14 @@ def test_a_contribution_counts_a_sleeve_s_bill_return_while_it_holds_cash():
     ev = betting_portfolios.evaluate(_portfolio(), {"a": a, "b": b}, "daily", NOW,
                                      bill_records=bills)  # fmt: skip
     assert ev.members["b"][2:] == ev.bills[2:] and ev.bills[3] > 0.0
+    # A sleeve's Sharpe ratio over cash reads its returns, not its returns less the bill rate.
+    want = cash.excess_sharpe(ev.members["a"], ev.bills).value
+    assert ev.metrics["sharpe over cash a"].value == pytest.approx(want)
+    assert want != pytest.approx(
+        cash.excess_sharpe(
+            [r - b for r, b in zip(ev.members["a"], ev.bills, strict=True)], ev.bills
+        ).value
+    )
     shares = [ev.metrics[f"contribution {s} return"].value for s in ("a", "b")]
     assert sum(shares) == pytest.approx(statistics.fmean(r for _t, r, _b in ev.series))
 
