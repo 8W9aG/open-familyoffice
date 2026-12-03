@@ -1,0 +1,28 @@
+name: Back the away team in midweek matches, in the top divisions of Germany, Italy and Spain
+description: "Krumer and Lechner (2018) on D1, I1 and SP1, the top divisions outside England where a midweek round is the exception. The home advantage disappears in matches played in the middle of the week, so if the odds price one home advantage for every day, the away team is too long in midweek. It bets one unit, 1% of the bankroll, on the away team of each league match played on a Tuesday, a Wednesday or a Thursday, at the best pre-match price among the individual bookmakers in football-data's files (not the Avg or Max summaries, and not the Betfair exchange). Home teams, draws and weekend matches aren't bet. A revision of football-midweek-away, which lost in England. The benchmark is cash. It is prelive: it trades nothing until promoted."
+family: football-midweek-away
+horizon: weekly
+status: prelive
+tickers: [D1, I1, SP1]
+benchmark: cash
+parameters:
+  first_day: 1
+  last_day: 3
+  unit_stake: 0.01
+source:
+  cite: Krumer and Lechner (2018)
+  sample_end: 2017
+  published: 2018
+wanted:
+  - dataset: football-match-attendance
+    provider: transfermarkt.com or worldfootball.net match reports
+    access: free
+    adds: Each match's attendance, so the rule can test the crowd, the mechanism's channel, and not only the day
+    expected: Shows whether midweek matches in these divisions have smaller crowds at all, and bets only where the crowd fell
+    impact: medium
+  - dataset: football-all-competition-fixtures
+    provider: worldfootball.net or openfootball fixture lists, with cup and European matches
+    access: free
+    adds: Each team's days of rest before a match, from all its competitions
+    expected: Tests the rest channel of the mechanism, which the day of the week only stands in for
+    impact: medium
