@@ -29,6 +29,11 @@ def test_large_side_adds_only_the_large_trades_of_each_side():
     assert k.large_side([_trade(0.5, 0.5, 2000, True), _trade(0.5, 0.5, 2000, False),
                          _trade(0.5, 0.5, 2001, True)], 1000) == YES  # fmt: skip
     assert k.large_side([_trade(0.5, 0.5, 2000, True), _trade(0.5, 0.5, 2001, False)], 1000) == NO
+    # Each side adds all of its large trades: two of $1,000 outweigh one of $1,500.
+    two_yes = [_trade(0.5, 0.5, 2000, True), _trade(0.5, 0.5, 2000, True)]
+    assert k.large_side([*two_yes, _trade(0.5, 0.5, 3000, False)], 1000) == YES
+    two_no = [_trade(0.5, 0.5, 2000, False), _trade(0.5, 0.5, 2000, False)]
+    assert k.large_side([*two_no, _trade(0.5, 0.5, 3000, True)], 1000) == NO
     # Many small yes trades don't outweigh one large no trade.
     small = [_trade(0.5, 0.5, 1998, True)] * 10
     assert k.large_side([*small, _trade(0.5, 0.5, 2000, False)], 1000) == NO
@@ -49,6 +54,7 @@ def test_step_reads_only_the_lookback_and_markets_near_their_close():
     big_yes = [_trade(0.5, 0.5, 4000, True)]
     open_ = [
         _contract("NONE", []),  # a skipped market doesn't end the day's choice
+        _contract("SMALL-FIRST", [_trade(0.5, 0.5, 100, True)]),  # no signal doesn't end it
         _contract("FOLLOW-YES", big_yes),
         _contract("FOLLOW-NO", [_trade(0.5, 0.4, 4000, False)], closes_in=30),
         _contract("FAR", big_yes, closes_in=31),
@@ -73,7 +79,9 @@ def test_step_reads_the_bought_sides_last_price_in_the_band():
     assert k.step(AT, [last(0.9, yes=False)], {})[0] == []
     assert k.step(AT, [last(0.8, yes=False)], {})[0] == [Order("M", NO, k.STAKE)]
     # The price is rounded to the cent before the band is read.
-    assert k.step(AT, [last(0.8504)], {})[0] == [Order("M", YES, k.STAKE)]
+    assert k.step(AT, [last(0.8549)], {})[0] == [Order("M", YES, k.STAKE)]
+    # A band that isn't symmetric reads the yes price for yes, not the no price.
+    assert k.step(AT, [last(0.3)], {"low": 0.2, "high": 0.5})[0] == [Order("M", YES, k.STAKE)]
 
 
 def test_step_reads_its_parameters():

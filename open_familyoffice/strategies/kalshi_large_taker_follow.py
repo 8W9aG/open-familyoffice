@@ -50,15 +50,9 @@ def large_side(trades: Sequence[Trade], large: float) -> str | None:
         :data:`YES` when the large trades' notional on yes is larger than on no, :data:`NO` when
         it is smaller, and None when they are equal, which includes no large trade.
     """
-    yes = no = 0.0
-    for t in trades:
-        dollars = notional(t)
-        if dollars < large:
-            continue
-        if t.yes_taker:
-            yes += dollars
-        else:
-            no += dollars
+    large_trades = [t for t in trades if notional(t) >= large]
+    yes = sum(notional(t) for t in large_trades if t.yes_taker)
+    no = sum(notional(t) for t in large_trades if not t.yes_taker)
     if yes > no:
         return YES
     if no > yes:
