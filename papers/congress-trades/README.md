@@ -1,6 +1,6 @@
 # Does Buying What Members of Congress Bought Beat the Market After the Filing?
 
-Members of Congress must disclose their stock trades within 45 days, and anyone can follow those trades once the reports appear. We ask whether following them can work for an investor who only sees the public filing. We take 13,951 disclosed stock purchases and 15,069 sales filed by 260 members from April 2018 to November 2026, enter each at the close of the first trading day after its filing, and measure its return over SPY after costs. Nine trials, fixed before any price was read, cross three holds (20, 60 and 120 trading days) with three weights (equal, by amount and by member). No trial rejects the null under Holm's correction: the purchases' means range from −1.22% to +1.42%, and the smallest one-sided p-value is 0.13. Purchases do no better than the same members' sales, and no better than random tickers drawn on the same filing days. The purchases' best outcomes are also smaller than random tickers' at the 95th and 99th percentiles. The result fits Belmont et al. (2022), who find no edge for purchases after the STOCK Act even at the trade date.
+Members of Congress must disclose their stock trades within 45 days, and anyone can follow those trades once the reports appear. We ask whether following them can work for an investor who only sees the public filing. We take 13,951 disclosed stock purchases and 15,069 sales filed by 260 members from April 2018 to November 2026, enter each at the close of the first trading day after its filing, and measure its return over SPY after costs. Nine trials, fixed before any price was read, cross three holds (20, 60 and 120 trading days) with three weights (equal, by amount and by member). No trial rejects the null under Holm's correction: the purchases' means range from −1.22% to +1.42%, and the smallest one-sided p-value is 0.13. Purchases do no better than the same members' sales, and no better than random tickers drawn on the same filing days. The purchases' best outcomes are also smaller than random tickers' at the 95th and 99th percentiles. Against random tickers of the same size, book-to-market and momentum, the purchases still show no edge, and only their 99th percentile stays below the null's. The result fits Belmont et al. (2022), who find no edge for purchases after the STOCK Act even at the trade date.
 
 **Status:** Preprint. Work left: #1386 (re-run on the full 2014–2026 House and 2012–2026 Senate data from #1167, with the chamber split).
 
@@ -93,6 +93,40 @@ The tails tell the same story as the means. Belmont et al. (2022) asked whether 
 | 60 | 27.5% | 30.2% | 1.00 | 51.4% | 69.3% | 1.00 |
 | 120 | 41.2% | 46.5% | 1.00 | 84.4% | 117.9% | 1.00 |
 
+## Does a matched null change the comparison?
+
+The null above draws from every priced ticker, and many of those are small and volatile. Belmont et al. (2022) drew random stocks of the same size, book-to-market and momentum. This section does the same from the filing date. It was added after the results above were known (#1764), so it is a robustness test, not a pre-registered trial.
+
+**The match.** On each entry day, the priced tickers are sorted into 125 cells, as Daniel et al. (1997) do. The sorts run in sequence: size quintiles, then book-to-market quintiles within each, then momentum quintiles within both. Size is the day's traded close times the latest share count filed by then. Book-to-market is the latest stockholders' equity filed by then, over size. Both come from the SEC's XBRL company facts, as filed. Momentum is the return from 252 to 21 trading days before entry. Each purchase's stand-in is drawn from its own cell on that day, with the seed 976 and 1,000 draws. Negative book equity is kept, in the lowest book-to-market group.
+
+**The sample.** The trades on the Volume were re-read with #1167's fuller data after this paper's run. So this section uses a larger sample in the same window and under the same rules: 43,505 events and 20,995 purchases by 309 members. A purchase needs a CIK in the SEC's list of current tickers, both XBRL values and a year of prices. That leaves 13,953 of 18,544 priced purchases at 20 days, and 13,309 of 17,712 at 120. ETFs, foreign filers and delisted companies drop out. Table 3 gives both nulls on these same purchases, so the only difference between the two is the match.
+
+**Table 3.** Each trial's purchases that the match keeps, with their mean net return over SPY in percent and its clustered standard error. Each null's mean is that of 1,000 draws, and its p-value is the share of draws at or above the purchases' mean.
+
+| Hold (days) | Weight | Purchases | Mean, % | Unmatched null, % | p | Matched null, % | p |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 20 | equal | 13,953 | +0.08 (0.18) | +0.51 | 0.51 | +0.18 | 0.20 |
+| 20 | amount | 13,953 | +0.43 (0.55) | +0.28 | 0.36 | −0.18 | 0.14 |
+| 20 | member | 13,953 | +0.40 (0.40) | +0.19 | 0.20 | +0.05 | 0.11 |
+| 60 | equal | 13,827 | −0.13 (0.28) | +0.67 | 0.69 | −0.16 | 0.12 |
+| 60 | amount | 13,827 | +0.01 (0.89) | +0.99 | 0.56 | 0.00 | 0.42 |
+| 60 | member | 13,827 | +0.43 (0.75) | +0.50 | 0.31 | +0.20 | 0.22 |
+| 120 | equal | 13,309 | −0.30 (0.43) | +3.95 | 0.98 | +0.01 | 0.37 |
+| 120 | amount | 13,309 | +0.59 (1.25) | +14.45 | 0.65 | −0.05 | 0.37 |
+| 120 | member | 13,309 | +1.20 (1.08) | +3.08 | 0.36 | +0.67 | 0.22 |
+
+The match does what the Limitations expected. The matched null's means lie from −0.18% to +0.67%, near zero, where the unmatched ones reach +14.45%. Its spread is also much smaller. For the amount weight at 120 days, the draws' standard deviation falls from 143 percentage points to 2.0. So the unmatched null's large positive means came from a few extreme small stocks, not from stock choice in general. Against the sharper null, the purchases still show no edge. The smallest p-value is 0.11, for the member weight at 20 days, and no trial comes near the 5% level before any correction.
+
+**Table 4.** The 95th and 99th percentiles of the matched purchases' net returns over SPY, against the mean of the same percentile in each null's draws. The p-value is the share of matched draws at or above the purchases' value.
+
+| Hold (days) | 95th, purchases | 95th, unmatched | 95th, matched | p | 99th, purchases | 99th, unmatched | 99th, matched | p |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 20 | 14.8% | 16.9% | 15.1% | 0.81 | 28.8% | 37.2% | 30.1% | 0.91 |
+| 60 | 26.4% | 29.9% | 26.0% | 0.18 | 51.4% | 70.6% | 55.2% | 0.97 |
+| 120 | 38.6% | 46.1% | 38.8% | 0.62 | 78.3% | 119.8% | 89.7% | 1.00 |
+
+Table 4 changes part of Table 2's result. Against the matched null, the purchases' 95th percentile is no longer below random picks': it is within 0.4 percentage points in each hold. So the smaller 95th percentile in Table 2 came from the tilt to large, stable firms, as that section suggested. The 99th percentile stays below the matched null's at 60 and 120 days, by 3.8 and 11.4 points, and no draw at 120 days has a smaller one. Even within their own cells, members' purchases miss the rarest large gains more often than random picks do. They show no sign of an edge in finding winners.
+
 ## Do members' own purchases differ from their families'?
 
 This split is exploratory, and is not counted in Holm's correction. At 60 days with the equal weight, the members' own 6,419 priced purchases trailed SPY by 0.63% (standard error 0.43). The 6,025 purchases by a spouse, a joint account or a child trailed it by 0.17% (0.48). The difference of −0.47 percentage points has a two-sided p-value of 0.47. So the data show no sign that trades in a family member's name carry more information than the member's own.
@@ -109,7 +143,7 @@ The result also bears on the products that sell copies of members' trades. A bac
 
 - **The sample starts in 2018, and is mostly the House.** The parser reads no trades from the House's reports of 2014 to 2017, none came from 2012 or 2013, and the Senate's site stopped the pull after 250 reports (#1167). The result may not hold for the Senate, or for the years from 2012 to April 2018.
 - **Survivorship.** Yahoo has no prices for 491 of the 2,766 traded tickers, which are mostly delisted. Losers are more often delisted, so the missing events likely bias both purchases and sales up. The comparison of purchases with sales is less affected than either mean.
-- **The random null is not matched on size.** Belmont et al. (2022) drew random stocks of the same size, book-to-market and momentum. Ours draws from every priced ticker, which includes many small and volatile stocks. That explains the wide ranges and the positive null means. A matched null would be a sharper test of stock choice.
+- **The main null is not matched on size.** Table 1's null draws from every priced ticker, which includes many small and volatile stocks. That explains its wide ranges and positive means. The matched null in Tables 3 and 4 fixes this. It runs on a larger sample, and it leaves out the 25% of purchases with no CIK or no XBRL values, mostly ETFs, foreign filers and delisted companies. Its cells come from the traded tickers, not from every listed stock.
 - **The benchmark is SPY, not a factor model.** A tilt to large firms, to technology or to momentum would show in the abnormal return. A factor model would separate such tilts from stock choice.
 - **The difference from sales ignores their overlap.** Purchases and sales share filing weeks, so the error of their difference treats them as independent and is approximate.
 - **The amounts are ranges.** The amount weight uses each range's midpoint. The open top range uses its lower end.
@@ -117,11 +151,12 @@ The result also bears on the products that sell copies of members' trades. A bac
 
 ## Conclusion
 
-Buying the stocks that members of Congress disclosed, on the day after each filing, did not beat SPY from 2018 to 2026, after costs. None of nine trials, fixed in advance, rejects the null under Holm's correction. The purchases did no better than the same members' sales, or than random tickers on the same days, and their best outcomes were smaller than random picks'. The result fits Belmont et al. (2022), who found no edge from the trade date. For this sample, mostly the House from 2018 to 2026, the public filings gave an outside investor no edge to trade on.
+Buying the stocks that members of Congress disclosed, on the day after each filing, did not beat SPY from 2018 to 2026, after costs. None of nine trials, fixed in advance, rejects the null under Holm's correction. The purchases did no better than the same members' sales, or than random tickers on the same days, and their best outcomes were smaller than random picks'. Against random tickers of the same size, book-to-market and momentum, the means still show no edge. The result fits Belmont et al. (2022), who found no edge from the trade date. For this sample, mostly the House from 2018 to 2026, the public filings gave an outside investor no edge to trade on.
 
 ## References
 
 - Belmont, W., Sacerdote, B., Sehgal, R., & Van Hoek, I. (2022). *Do senators and house members beat the stock market? Evidence from the STOCK Act*. Journal of Public Economics, 207, 104602. [doi.org/10.1016/j.jpubeco.2022.104602](https://doi.org/10.1016/j.jpubeco.2022.104602).
+- Daniel, K., Grinblatt, M., Titman, S., & Wermers, R. (1997). *Measuring mutual fund performance with characteristic-based benchmarks*. The Journal of Finance, 52(3), 1035–1058. [doi.org/10.1111/j.1540-6261.1997.tb02724.x](https://doi.org/10.1111/j.1540-6261.1997.tb02724.x).
 - Eggers, A. C., & Hainmueller, J. (2013). *Capitol losses: The mediocre performance of congressional stock portfolios*. The Journal of Politics, 75(2), 535–551. [doi.org/10.1017/S0022381613000194](https://doi.org/10.1017/S0022381613000194).
 - Ziobrowski, A. J., Boyd, J. W., Cheng, P., & Ziobrowski, B. J. (2011). *Abnormal returns from the common stock investments of members of the U.S. House of Representatives*. Business and Politics, 13(1), 1–22. [doi.org/10.2202/1469-3569.1308](https://doi.org/10.2202/1469-3569.1308).
 - Ziobrowski, A. J., Cheng, P., Boyd, J. W., & Ziobrowski, B. J. (2004). *Abnormal returns from the common stock investments of the U.S. Senate*. Journal of Financial and Quantitative Analysis, 39(4), 661–676. [doi.org/10.1017/S0022109000003161](https://doi.org/10.1017/S0022109000003161).
@@ -136,6 +171,12 @@ The trades are on the project's private Modal Volume. Copy them to a local folde
 modal volume get open-familyoffice-data congress <staging>
 uv run python scripts/congress_buys_run.py --staging <staging>
 uv run python scripts/paper_figures.py
+```
+
+The matched null (#1764) has its own run. It pulls each company's share count and stockholders' equity from the SEC's XBRL company facts into `congress-matched` in the pull cache, and writes `matched.jsonl`. It needs `SEC_USER_AGENT`, a name and a contact for the SEC:
+
+```bash
+uv run python scripts/congress_matched_run.py --staging <staging>
 ```
 
 The run pulls each ticker's prices into the local pull cache (`~/.cache/open-familyoffice/backtests/shared`), records the nine trials in a ledger beside it, and writes `results.jsonl`. The null's draws use the seed 976. Prices that Yahoo revises later can move the results slightly.
