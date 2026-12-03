@@ -1,0 +1,26 @@
+name: Back promoted teams away from home in the first quarter of the season
+description: "Deutscher, Frick and Ötting (2018) on the Bundesliga (D1) and Serie A (I1). A promoted team is a team in this season's division that played no match in the same division the season before. It bets one unit, 1% of the bankroll, on the promoted team to win in each of its away matches among its first 9 league matches of the season, at the best pre-match price among the individual bookmakers in football-data's files (not the Avg or Max summaries, and not the Betfair exchange). A match between two promoted teams, home matches, draws and later matches aren't bet. The benchmark is cash. It is prelive: it trades nothing until promoted."
+horizon: quarterly
+status: prelive
+tickers: [D1, I1]
+benchmark: cash
+parameters:
+  matches: 9
+  unit_stake: 0.01
+source:
+  cite: Deutscher, Frick and Ötting (2018)
+  sample_end: 2016
+  published: 2018
+wanted:
+  - dataset: football-data-second-divisions
+    provider: football-data.co.uk (D2, I2)
+    access: free
+    adds: The promoted team's points and goal difference in its last season in the second division
+    expected: Tells strong promoted teams from weak ones, so the rule backs only the ones the odds most underrate
+    impact: medium
+  - dataset: football-transfer-spend
+    provider: Transfermarkt
+    access: free
+    adds: Each team's summer transfer spend and squad market value before the season starts
+    expected: Measures how much a promoted team strengthened, which its lower-division record misses
+    impact: medium

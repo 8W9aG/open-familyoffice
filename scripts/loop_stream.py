@@ -56,13 +56,13 @@ def extract_result_line(text: str) -> str:
         text: Assistant output text from a skill run.
 
     Returns:
-        One compact summary line, trimmed to 120 characters.
+        The ``RESULT:`` line in full, or the last line trimmed to :data:`LAST_WIDTH`.
     """
     lines = [line.strip() for line in text.splitlines() if line.strip()]
     for line in reversed(lines):
         if line.startswith("RESULT:"):
-            return line[:120]
-    return lines[-1][:120] if lines else "(no output)"
+            return line
+    return lines[-1][:LAST_WIDTH] if lines else "(no output)"
 
 
 def format_run_line(run_index: int, record: Mapping[str, Any], driver: str = "anthropic") -> str:
@@ -92,7 +92,9 @@ def format_run_line(run_index: int, record: Mapping[str, Any], driver: str = "an
 
 # Input keys that best name what a tool call does, in order of preference.
 TOOL_KEYS = ("command", "file_path", "path", "pattern", "url", "skill", "description", "prompt")
-WIDTH = 120  # the most characters of one progress line
+WIDTH = 120  # the most characters of a tool call's line
+TEXT_LINES = 40  # the most lines of one text block that a progress line shows
+LAST_WIDTH = 300  # the most characters of a summary line's last line, with no RESULT: line
 
 
 def _short(text: str) -> str:
@@ -106,6 +108,25 @@ def _short(text: str) -> str:
     """
     lines = [line.strip() for line in text.splitlines() if line.strip()]
     return lines[0][:WIDTH] if lines else ""
+
+
+def text_lines(text: str) -> list[str]:
+    """Return a text block's lines for the terminal: all of them, up to :data:`TEXT_LINES`.
+
+    Args:
+        text: The text of one block.
+
+    Returns:
+        ``text: <first line>``, then each other non-empty line indented, then how many lines
+        are left out, if any. Empty for a blank text.
+    """
+    lines = [line.rstrip() for line in text.strip().splitlines() if line.strip()]
+    if not lines:
+        return []
+    shown = [f"text: {lines[0].strip()}", *(f"      {line}" for line in lines[1:TEXT_LINES])]
+    if len(lines) > TEXT_LINES:
+        shown.append(f"      … ({len(lines) - TEXT_LINES} more lines)")
+    return shown
 
 
 def task_line(event: Mapping[str, Any]) -> str | None:
@@ -152,8 +173,8 @@ def progress_lines(event: Mapping[str, Any]) -> list[str]:
     content = (event.get("message") or {}).get("content") or []
     found: list[str] = []
     for block in content:
-        if block.get("type") == "text" and (shown := _short(str(block.get("text") or ""))):
-            found.append(f"text: {shown}")
+        if block.get("type") == "text":
+            found.extend(text_lines(str(block.get("text") or "")))
         elif block.get("type") == "tool_use":
             given = block.get("input") or {}
             key = next((k for k in TOOL_KEYS if given.get(k)), None)
@@ -193,8 +214,8 @@ def agy_lines(event: Mapping[str, Any], texts: dict[int, str]) -> list[str]:
         return [f"{step.get('tool_name')}: {detail}".rstrip(": ")]
     if kind == "agent_response":
         texts[index] = texts.get(index, "") + str(step.get("text_delta") or "")
-        if done and (shown := _short(texts.pop(index))):
-            return [f"text: {shown}"]
+        if done:
+            return text_lines(texts.pop(index))
     return []
 
 
@@ -228,6 +249,27 @@ def agy_result(event: Mapping[str, Any]) -> dict[str, Any]:
     }
 
 
+def _finish(last: Mapping[str, Any] | None, run_index: int, log: Path, driver: str) -> int:
+    """Keep a run's last result in the log, and print the run's summary line.
+
+    Args:
+        last: The run's last result, or None when it gave none.
+        run_index: The 1-based run counter.
+        log: The JSONL file of result lines.
+        driver: ``<provider>/<model>``, or "anthropic", for the summary line.
+
+    Returns:
+        0 when the last result has no error, else 1. A run with no result fails.
+    """
+    if last is None:
+        print(f"run {run_index}: error | no result event from the CLI", flush=True)
+        return 1
+    with log.open("a", encoding="utf-8") as handle:
+        handle.write(json.dumps(last) + "\n")
+    print(format_run_line(run_index, last, driver), flush=True)
+    return 1 if last.get("is_error") else 0
+
+
 def stream(
     source: Iterable[str],
     run_index: int,
@@ -255,8 +297,8 @@ def stream(
     Returns:
         0 when the run gave a result with no error, else 1.
     """
-    status = 1  # no result event is a failure
-    seen = False
+    last: dict[str, Any] | None = None  # the newest result; the run's own is the last one
+    ended = False  # a result came, and nothing since: the run may have ended
     texts: dict[int, str] = {}  # agy's text steps, in parts
     for raw in source:
         raw = raw.strip()
@@ -272,16 +314,19 @@ def stream(
                 print(f"[run {run_index}] {_short(raw)}", flush=True)
             continue
         agy = "event" in event
+        # A turn can end while background work goes on. The CLI then waits, and wakes the
+        # model again for another turn and another result. So an event after a result shows
+        # that the run goes on. Each result counts the run's tokens so far, so only the last
+        # one is the run's.
+        if ended and last is not None and not quiet:
+            said = extract_result_line(str(last.get("result") or ""))
+            print(f"[run {run_index}] turn ended, the run goes on: {said}", flush=True)
+        ended = False
         if not quiet:
             for line in agy_lines(event, texts) if agy else progress_lines(event):
                 print(f"[run {run_index}] {line}", flush=True)
         record = agy_result(event) if agy and event.get("event") == "result" else event
         if record.get("type") == "result":
-            seen = True
-            with log.open("a", encoding="utf-8") as handle:
-                handle.write(json.dumps(record) + "\n")
-            print(format_run_line(run_index, record, driver), flush=True)
-            status = 1 if record.get("is_error") else 0
-    if not seen:
-        print(f"run {run_index}: error | no result event from the CLI", flush=True)
-    return status
+            last = dict(record)
+            ended = True
+    return _finish(last, run_index, log, driver)

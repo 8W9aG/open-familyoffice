@@ -1,0 +1,9 @@
+name: US Treasury 20-year bond auctions (offering announced)
+market: economic
+venue: US Treasury, via Fiscal Data and TreasuryDirect
+regulated: false
+currency: USD
+tradable: false
+sources:
+  - dataset: macro-calendar
+    symbol: auction.bond-20y

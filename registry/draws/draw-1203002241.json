@@ -1,0 +1,34 @@
+{
+  "id": "draw-1203002241",
+  "drawn_at": "2026-12-03T00:22:41.367775+00:00",
+  "seed": 367775,
+  "kind": "strategies",
+  "mode": "explore",
+  "market": "fx",
+  "horizon": "quarterly",
+  "unit": null,
+  "notes": [],
+  "redraws": [
+    "market options: no registered dataset prices it"
+  ],
+  "suggestions": {
+    "tickers": [
+      "NZDUSD",
+      "USDCHF",
+      "USDCAD",
+      "GBPUSD",
+      "AUDUSD"
+    ],
+    "datasets": [
+      "yahoo-finance"
+    ],
+    "signals": [
+      "football-data",
+      "spinco-prices",
+      "index-history",
+      "optionsdx",
+      "sec-text"
+    ]
+  },
+  "branch": "experiment/draw-1203002241"
+}

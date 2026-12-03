@@ -1,0 +1,18 @@
+{
+  "id": "draw-1203012657",
+  "drawn_at": "2026-12-03T01:26:57.952017+00:00",
+  "seed": 952017,
+  "kind": "strategies",
+  "mode": "revise",
+  "market": "fx",
+  "horizon": "weekly",
+  "unit": "fx-majors-tsmom",
+  "notes": [],
+  "redraws": [
+    "market options: no registered dataset prices it",
+    "market futures options: no registered dataset prices it",
+    "market prediction markets: no registered dataset prices it"
+  ],
+  "suggestions": {},
+  "branch": "experiment/draw-1203012657"
+}

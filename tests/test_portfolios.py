@@ -134,6 +134,9 @@ def _portfolio_files(tmp_path):
     return reg, store
 
 
+# These tests run open_familyoffice.commands.evaluate_portfolio through the CLI.
+
+
 def test_the_command_evaluates_a_portfolio_and_records_it(tmp_path, monkeypatch):
     reg, store = _portfolio_files(tmp_path)
     codes = {"hold-a": lambda _d, _n: {"AAA": 1.0}, "hold-b": lambda _d, _n: {"BBB": 1.0}}
@@ -157,6 +160,9 @@ def test_the_command_refuses_an_unknown_portfolio_or_a_strategy_with_no_code(tmp
     monkeypatch.setattr("open_familyoffice.strategies.implementation", code)
     out = CliRunner().invoke(cli.main, ["evaluate-portfolio", "mix", *args])
     assert out.exit_code != 0 and "no rule, and no code in strategies/, for hold-b" in out.output
+    monkeypatch.setattr("open_familyoffice.strategies.implementation", lambda _sid: None)
+    out = CliRunner().invoke(cli.main, ["evaluate-portfolio", "mix", *args])
+    assert "no rule, and no code in strategies/, for hold-a, hold-b" in out.output
 
 
 def test_the_weights_multiply_each_strategys_shares():
@@ -342,3 +348,16 @@ def test_a_portfolio_pays_its_tickers_quoted_spreads():
     quoted = evaluate_portfolio(replace(reg, tickers=tickers), records, p, TARGETS, AT,
                                 Settings(FREE))  # fmt: skip
     assert quoted.metrics["costs"].value > plain.metrics["costs"].value
+
+
+def test_each_member_s_returns_alone_line_up_with_the_portfolio_s_times():
+    reg, p, records = _world()
+    e = evaluate_portfolio(reg, records, p, TARGETS, AT, Settings(FREE))
+    assert list(e.members) == ["a", "b"]  # in the portfolio's order (#1351)
+    assert all(len(rs) == len(e.series) for rs in e.members.values())
+    m = market({"AAA": records[Source("prices", "AAA")]}, AT)
+    alone = simulate(m, lambda _n, _d: {"AAA": 1.0}, FREE, Settings(FREE).capital)
+    assert [t for t, _r, _b in e.series] == list(alone.times)
+    assert list(e.members["a"]) == pytest.approx(list(alone.returns))
+    weighted = statistics.fmean(e.members["a"]) * 0.6
+    assert e.metrics["contribution a return"].value == pytest.approx(weighted)

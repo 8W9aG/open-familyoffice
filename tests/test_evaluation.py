@@ -229,3 +229,24 @@ def test_a_record_carries_its_bills_and_reads_them_back():
 def test_bad_bills_are_refused(bills, message):
     with pytest.raises(EvaluationError, match="^" + re.escape(message) + "$"):
         Evaluation.from_dict(_with(series=SERIES, bills=bills))
+
+
+def test_a_record_carries_its_members_and_reads_them_back():
+    e = Evaluation.from_dict(_with(series=SERIES, members={"a": [0.01, -0.01], "b": [0, 0.02]}))
+    assert e.members == {"a": (0.01, -0.01), "b": (0.0, 0.02)}
+    assert Evaluation.from_dict(e.to_dict()) == e
+    assert e.to_dict()["members"] == {"a": [0.01, -0.01], "b": [0.0, 0.02]}
+    assert "members" not in Evaluation.from_dict(_with(series=SERIES)).to_dict()  # before #1351
+    assert Evaluation.from_dict(_with(series=SERIES)).members == {}
+
+
+@pytest.mark.parametrize(("members", "message"), [
+    ([], "members is not a mapping of strategy ids to returns"),
+    ({"Not An Id": [0.0, 0.0]}, "member 'Not An Id' is not a registry id"),
+    ({"a": [0.0]}, "member a doesn't have one return for each of 2 rows"),
+    ({"a": "xy"}, "member a doesn't have one return for each of 2 rows"),
+    ({"a": [0.0, math.nan]}, "a return of member a nan is not a finite number"),
+])  # fmt: skip
+def test_bad_members_are_refused(members, message):
+    with pytest.raises(EvaluationError, match="^" + re.escape(message) + "$"):
+        Evaluation.from_dict(_with(series=SERIES, members=members))

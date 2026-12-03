@@ -1,0 +1,41 @@
+name: Currency trend held only when carry agrees, across seven major pairs
+description: "Revision of fx-majors-tsmom (draw-1203012657, trial 3 in family fx-majors-tsmom; Bhansali, Davis, Dorsten and Rennison 2015). Each week it holds each of EURUSD, USDJPY, GBPUSD, AUDUSD, NZDUSD, USDCAD and USDCHF long when its price is above its 252-bar mean and its carry (the base currency's three-month rate less the quote currency's, as known at the bar, #1415) is positive, and short when its price is below that mean and its carry is negative. A pair whose trend and carry disagree is not held. Held pairs have equal shares, and the rest earns the three-month bill rate. Each held pair earns or pays its carry (#1081). The benchmark is cash. It is prelive: it trades nothing until promoted."
+horizon: weekly
+status: prelive
+family: fx-majors-tsmom
+benchmark: cash
+tickers: [EURUSD, USDJPY, GBPUSD, AUDUSD, NZDUSD, USDCAD, USDCHF]
+parameters:
+  window: 252
+  zero: 0
+rule:
+  score:
+    difference:
+      a: {price: {}}
+      b: {mean: {of: {price: {}}, window: window}}
+  when:
+    or:
+      of:
+        - and:
+            of:
+              - gt:
+                  a: {difference: {a: {price: {}}, b: {mean: {of: {price: {}}, window: window}}}}
+                  b: {value: {name: zero}}
+              - gt:
+                  a: {carry: {}}
+                  b: {value: {name: zero}}
+        - and:
+            of:
+              - lt:
+                  a: {difference: {a: {price: {}}, b: {mean: {of: {price: {}}, window: window}}}}
+                  b: {value: {name: zero}}
+              - lt:
+                  a: {carry: {}}
+                  b: {value: {name: zero}}
+  sizing:
+    weights: equal
+    side: sign
+source:
+  cite: Bhansali, Davis, Dorsten and Rennison (2015)
+  sample_end: 2014
+  published: 2015

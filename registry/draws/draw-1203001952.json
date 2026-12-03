@@ -1,0 +1,37 @@
+{
+  "id": "draw-1203001952",
+  "drawn_at": "2026-12-03T00:19:52.279088+00:00",
+  "seed": 279088,
+  "kind": "strategies",
+  "mode": "explore",
+  "market": "sports betting",
+  "horizon": "weekly",
+  "unit": null,
+  "notes": [],
+  "redraws": [
+    "market prediction markets: no registered dataset prices it",
+    "market futures options: no registered dataset prices it",
+    "market options: no registered dataset prices it",
+    "horizon hourly: no registered dataset prices sports betting at it"
+  ],
+  "suggestions": {
+    "tickers": [
+      "SP1",
+      "G1",
+      "I1",
+      "E1",
+      "E2"
+    ],
+    "datasets": [
+      "football-data"
+    ],
+    "signals": [
+      "sec-xbrl",
+      "sec-text",
+      "french-library",
+      "coinbase-exchange",
+      "norgate-futures"
+    ]
+  },
+  "branch": "experiment/draw-1203001952"
+}

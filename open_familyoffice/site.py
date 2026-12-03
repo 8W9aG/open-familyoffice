@@ -36,6 +36,7 @@ from open_familyoffice.climb import Climb, Climbs
 from open_familyoffice.costs import VENUES
 from open_familyoffice.graph import FDR, Edge
 from open_familyoffice.graphs import MACRO, NAME, Graph, graph
+from open_familyoffice.portfolios import weight
 from open_familyoffice.store import Store
 from open_familyoffice.tearsheet import backtest, paper
 from open_familyoffice.tearsheet import recorded as from_repo
@@ -179,16 +180,21 @@ def _tearsheet(
         else recorded.load_portfolio(unit, registry, folder / recorded.PORTFOLIO_BACKTESTS.name)
     )
     record, read_at, ran, traded, failure = None, None, None, None, None
+    # A portfolio's strategies' weights, for the table of its members under its chart (#1351).
+    # A rule other than "equal" sets them again at each rebalance, so they vary (#1519).
+    fixed = getattr(unit, "weighting", None) in (None, "equal")
+    weights = ({h.strategy: weight(unit, h) if fixed else None for h in unit.holdings}
+               if kind == "portfolios" else None)  # fmt: skip
     if store is not None:
         s = Store(store)
         records = s.evaluations(kind, unit.id)
         record = records[-1] if records else None
         stamp = _read_at(store)
         read_at = tearsheet_view.when(stamp) if stamp else None
-        ran = backtest(record)
+        ran = backtest(record, weights)
         traded = paper(s.ledger(kind, unit.id), VENUES[PAPER_VENUE], s.records(RISK_FREE))
         failure = _failure(kind, unit, store, record)
-    ran = ran or from_repo(kept)  # the series recorded in the repo, when the Volume has none
+    ran = ran or from_repo(kept, weights)  # the series in the repo, when the Volume has none
     parts = {"backtest": ran, "paper": traded, "read_at": read_at, "recorded": kept,
              "failure": failure}  # fmt: skip
     return parts | tearsheet_view.view(record, kept, ran, traded, unit)

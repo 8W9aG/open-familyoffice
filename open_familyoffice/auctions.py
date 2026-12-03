@@ -378,3 +378,17 @@ def symbols(found: Iterable[Auction]) -> list[str]:
     """
     keys = {a.key for a in found}
     return sorted(f"{family}.{k}" for k in keys for family in (EVENT, RESULT))
+
+
+def pull(family: str, series: str) -> list[Bar]:
+    """One series' bars now, from the auctions read this hour (:func:`load`, :func:`bars`).
+
+    Args:
+        family: The auction's family of symbols, such as "auction".
+        series: The series in it, such as "note-10y".
+
+    Returns:
+        The bars.
+    """
+    now = datetime.now(UTC)
+    return bars(load(fetch, now), family, series, now)

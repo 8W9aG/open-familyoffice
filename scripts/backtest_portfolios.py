@@ -20,6 +20,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import backtest as bt  # noqa: E402
 
 from open_familyoffice import backtests, cash, climb, crash, metrics, pool_score, units  # noqa: E402
+from open_familyoffice.betting_portfolios import holds_bets  # noqa: E402
 from open_familyoffice.costs import VENUES  # noqa: E402
 from open_familyoffice.harness import Settings  # noqa: E402
 from open_familyoffice.portfolios import evaluate_portfolio  # noqa: E402
@@ -50,7 +51,8 @@ def _portfolio_record(
 
     Returns:
         Derived summary dictionary for ``backtests/portfolios/<id>.json``, with each period's
-        net and benchmark returns, which are derived results.
+        net and benchmark returns and each held strategy's returns alone, which are derived
+        results.
     """
     done = result.to_dict()
     series = done["series"]
@@ -71,6 +73,11 @@ def _portfolio_record(
         "metrics": {k: done["metrics"][k]["value"] for k in backtests.KEPT if k in done["metrics"]},
         backtests.SERIES: backtests.compact(series),  # the page's charts are drawn from it (#1040)
         **({backtests.BILLS: [round(b, backtests.DIGITS) for b in bills]} if bills else {}),
+        # Each strategy alone on the portfolio's times, which the page draws beside it (#1351).
+        backtests.MEMBERS: {
+            sid: [round(float(r), backtests.DIGITS) for r in rs]
+            for sid, rs in done.get(backtests.MEMBERS, {}).items()
+        },
     }
 
 
@@ -264,7 +271,7 @@ def run_all(store_root: Path, venue: str = "ibkr-us-stocks", regime: str = "uk")
     reg = units.load()
     store, ledger = Store(store_root), Ledger(store_root)
     settings, at = Settings(VENUES[venue], regime, seed=0), datetime.now(UTC)
-    pids = sorted(reg.portfolios)
+    pids = sorted(p for p in reg.portfolios if not holds_bets(reg, reg.portfolios[p]))  # #1529
     strat_ids = list(dict.fromkeys(h.strategy for p in pids for h in reg.portfolios[p].holdings))
     strat_units = [reg.strategies[s] for s in strat_ids]
     recs = strategy_records(reg, store, strat_units)
@@ -279,7 +286,7 @@ def run_all(store_root: Path, venue: str = "ibkr-us-stocks", regime: str = "uk")
         weighting="equal",
     )
     evals, timings = _evaluate_all(
-        reg, recs, [*reg.portfolios.values(), equal_p], targets, settings, ledger, at
+        reg, recs, [*(reg.portfolios[p] for p in pids), equal_p], targets, settings, ledger, at
     )
     backtests.PORTFOLIO_BACKTESTS.mkdir(parents=True, exist_ok=True)
     for pid in pids:
@@ -302,6 +309,47 @@ def run_all(store_root: Path, venue: str = "ibkr-us-stocks", regime: str = "uk")
     }
 
 
+def run_betting(store_root: Path, pid: str) -> Any:  # pragma: no cover (it reads the store)
+    """Evaluate one betting portfolio, record its trial, and save its recorded backtest (#1529).
+
+    Args:
+        store_root: The local store, with ``matches/<division>.jsonl`` and DTB3's bill rates.
+        pid: The portfolio's id.
+
+    Returns:
+        The evaluation.
+
+    Raises:
+        SystemExit: A strategy has no ``step`` function, or the store has no matches.
+    """
+    from open_familyoffice import betting, betting_portfolios
+    from open_familyoffice.cash import RISK_FREE
+    from open_familyoffice.schedule import finest
+
+    reg, at = units.load(), datetime.now(UTC)
+    unit, store = reg.portfolios[pid], Store(store_root)
+    held = [reg.strategies[h.strategy] for h in unit.holdings]
+    steps = {s.id: betting.step_for(s) for s in held}
+    if any(step is None for step in steps.values()):
+        raise SystemExit(f"{pid}: a held strategy has no betting step() in strategies/")
+    divisions = sorted({reg.tickers[t].sources[0].symbol for s in held for t in s.tickers})
+    matches = betting.load_matches(store_root, divisions, at)
+    if not matches:
+        raise SystemExit(f"{pid}: no match rows in {store_root}/matches")
+    bills = store.records(RISK_FREE)
+    runs = betting_portfolios.replays(reg, unit, matches, steps, bills)  # type: ignore[arg-type]
+    ev = betting_portfolios.evaluate(unit, runs, finest([s.horizon for s in held]), at,
+                                     bill_records=bills)  # fmt: skip
+    Ledger(store_root).add(pid, [(t, r) for t, r, _b in ev.series], at, family=f"portfolio-{pid}",
+                           parameters={"weighting": unit.weighting or "equal",
+                                       "window": unit.window or 0},
+                           agent="backtest_portfolios")  # fmt: skip
+    backtests.PORTFOLIO_BACKTESTS.mkdir(parents=True, exist_ok=True)
+    rec = _portfolio_record(reg, unit, ev, at)
+    (backtests.PORTFOLIO_BACKTESTS / f"{pid}.json").write_text(backtests.dumps(rec))
+    return ev
+
+
 def pull_held(store_root: Path) -> None:  # pragma: no cover (it pulls from the network)
     """Fill the store with every series that the portfolios' strategies read (#1040).
 
@@ -316,7 +364,8 @@ def pull_held(store_root: Path) -> None:  # pragma: no cover (it pulls from the 
     from open_familyoffice.strategies import harness_series, reads
 
     reg = units.load()
-    held = {h.strategy for p in reg.portfolios.values() for h in p.holdings}
+    held = {h.strategy for p in reg.portfolios.values() for h in p.holdings
+            if not holds_bets(reg, p)}  # fmt: skip
     plan = {}
     for unit in (reg.strategies[s] for s in sorted(held)):
         bars = bar_horizon(unit.horizon)
@@ -336,8 +385,19 @@ def main() -> None:  # pragma: no cover
         "--out", type=Path, default=None, help="output path; CACHE/portfolios-summary.json"
     )
     parser.add_argument("--pull", action="store_true", help="fill the store from the network first")
+    parser.add_argument("--betting", default=None, metavar="ID",
+                        help="record only this betting portfolio (#1529)")  # fmt: skip
     args = parser.parse_args()
     from open_familyoffice.pullcache import CACHE
+
+    if args.betting:
+        ev = run_betting(args.store or CACHE / "portfolios", args.betting)
+        print(f"{args.betting}: {ev.verdict}")
+        for check in ev.checks:
+            print(f"  {'pass' if check.passed else 'fail'}  {check.name}: {check.reason}")
+        for name, value in sorted(ev.metrics.items()):
+            print(f"  {name}: {value.value:.6g}")
+        return
 
     args.store = args.store or CACHE / "portfolios"
     args.out = args.out or CACHE / "portfolios-summary.json"

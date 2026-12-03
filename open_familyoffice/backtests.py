@@ -34,6 +34,7 @@ BENCHMARK = "buy and hold"  # the record's key for the harness's benchmark
 ONE_OVER_N = "1/N"  # the record's key for the 1/N run's numbers, when it has one (#1184)
 SERIES = "series"  # the record's key for each period's end, net return and benchmark return
 BILLS = "bills"  # the record's key for each period's bill return, on the series' rows (#1348)
+MEMBERS = "members"  # a portfolio record's key for each strategy's returns alone (#1351)
 DIGITS = 7  # a recorded return's decimal places: a tenth of a basis point, to keep files small
 # The metrics of the harness that a record keeps, beside the table's.
 KEPT = (
@@ -177,6 +178,14 @@ class Recorded:
     def bills(self) -> list[float]:
         """Each period's bill return, on the series' rows, or none in an older record (#1348)."""
         return [float(b) for b in self.record.get(BILLS, [])]
+
+    @property
+    def members(self) -> dict[str, list[float]]:
+        """Each held strategy's returns alone, on the series' rows, by its id (#1351).
+
+        None of them in a strategy's record or in a portfolio record before #1351.
+        """
+        return {sid: [float(r) for r in rs] for sid, rs in self.record.get(MEMBERS, {}).items()}
 
     @property
     def out_of_sample(self) -> dict[str, Any] | None:
@@ -359,7 +368,8 @@ def compact(series: Sequence[Sequence[Any]]) -> list[list[Any]]:
 def dumps(record: Mapping[str, Any]) -> str:
     """A record as its file holds it: indented, with each series row on one line.
 
-    The bills, when it has them, are on one line before the series (#1348).
+    The bills, when it has them, are on one line before the series (#1348). Each member's
+    returns in a portfolio's record are on one line too (#1351).
 
     Args:
         record: The record.
@@ -367,9 +377,16 @@ def dumps(record: Mapping[str, Any]) -> str:
     Returns:
         The JSON text, ending in a new line.
     """
-    head = json.dumps({k: v for k, v in record.items() if k not in (SERIES, BILLS)}, indent=2)
+    head = json.dumps(
+        {k: v for k, v in record.items() if k not in (SERIES, BILLS, MEMBERS)}, indent=2
+    )
     if BILLS in record:
         head = f'{head[:-2]},\n  "{BILLS}": {json.dumps(record[BILLS])}\n}}'
+    if MEMBERS in record:  # each member's returns on one line, as the bills (#1351)
+        lines = ",\n    ".join(
+            f"{json.dumps(k)}: {json.dumps(v)}" for k, v in record[MEMBERS].items()
+        )
+        head = f'{head[:-2]},\n  "{MEMBERS}": {{\n    {lines}\n  }}\n}}'
     if SERIES not in record:
         return head + "\n"
     rows = ",\n    ".join(json.dumps(row) for row in record[SERIES])
