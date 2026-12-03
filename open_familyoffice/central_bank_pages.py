@@ -1,0 +1,323 @@
+"""Read each central bank's pages for its policy decisions, past and to come (#1399).
+
+:mod:`central_banks` turns the decisions into bars. Each bank's record:
+
+- **ECB.** Each year's list of decisions (:data:`ECB_YEAR`) from March 1999. The
+  Governing Council's calendar (:data:`ECB_CALENDAR`) gives the meetings to come. A
+  decision came at 13:45 CET. From 21 July 2022 it came at 14:15 CET (:data:`ECB_LATER`),
+  as the ECB said on 27 June 2022. The press conference followed at 14:30, then at 14:45.
+- **Bank of England.** The MPC's voting history (:data:`BOE_VOTES`) from 6 June 1997, and
+  its page of dates (:data:`BOE_DATES`). Each decision came at 12:00 London time. The
+  spreadsheet gives the day of the vote. From 2013 to July 2015, six votes came before
+  their announcements, by a day or by more around an election. :data:`BOE_ANNOUNCED` gives
+  the days of those announcements, read once from the Bank's news pages.
+- **Bank of Japan.** :mod:`boj_pages` reads its pages.
+- **Bank of Canada.** Its press releases (:data:`BOC_RELEASES`) from its first fixed
+  announcement day, in December 2000. The page of the policy rate (:data:`BOC_SCHEDULE`)
+  gives the schedule. A decision came at 09:00 ET. It came at 10:00 from 23 January
+  2013, and at 09:45 from 24 January 2024, as the Bank's releases said.
+- **Reserve Bank of Australia.** Each year's list of decisions (:data:`RBA_YEAR`) from
+  2008, and the board's schedule (:data:`RBA_SCHEDULE`). Before December 2007, the Bank
+  released a statement only when the rate changed. So the meetings of earlier years are
+  not known here. Each decision came at 14:30 Sydney time.
+
+The unscheduled decisions are listed here (:data:`UNSCHEDULED`) for the banks whose pages
+don't mark them. Every page is the bank's own public record.
+"""
+
+from __future__ import annotations
+
+import html
+import re
+from collections.abc import Callable, Iterable
+from datetime import UTC, date, datetime, time, timedelta
+
+from open_familyoffice import aqr, boj_pages
+from open_familyoffice.bank_pages import (
+    CAPTION,
+    Get,
+    cells,
+    fetch,
+    last_day,
+    month,
+    page_text,
+    plain,
+)
+from open_familyoffice.central_banks import BOC, BOE, BOJ, ECB, RBA, Decision
+
+ECB_YEAR = "https://www.ecb.europa.eu/press/govcdec/mopo/{year}/html/index_include.en.html"
+ECB_CALENDAR = "https://www.ecb.europa.eu/press/calendars/mgcgc/html/index.en.html"
+ECB_FIRST = 1999  # the first year of the ECB's list
+ECB_EARLY, ECB_LATE = time(13, 45), time(14, 15)  # the decision's time in CET
+ECB_LATER = date(2022, 7, 21)  # the first decision at ECB_LATE
+BOE_VOTES = "https://www.bankofengland.co.uk/-/media/boe/files/monetary-policy-summary-and-minutes/mpcvoting.xlsx"
+BOE_SHEET = "Bank Rate Decisions"
+BOE_DATES = "https://www.bankofengland.co.uk/monetary-policy/upcoming-mpc-dates"
+BOE_TIME = time(12, 0)
+# The day of each vote in BOE_VOTES that came before its announcement, and the day of the
+# announcement. The Bank's news page of each gives the day: news/<year>/<month>/mpc-<...>.
+BOE_ANNOUNCED = {
+    date(2013, 10, 9): date(2013, 10, 10), date(2014, 4, 9): date(2014, 4, 10),
+    date(2014, 10, 8): date(2014, 10, 9), date(2015, 5, 8): date(2015, 5, 11),
+    date(2015, 6, 3): date(2015, 6, 4), date(2015, 7, 8): date(2015, 7, 9),
+}  # fmt: skip
+BOC_RELEASES = "https://www.bankofcanada.ca/press/press-releases/?mt_page={page}"
+BOC_SCHEDULE = "https://www.bankofcanada.ca/core-functions/monetary-policy/key-interest-rate/"
+BOC_FIRST = date(2000, 12, 1)  # the fixed announcement days began in December 2000
+BOC_PAGES = 200  # the most pages of releases read, far more than the list has
+BOC_TIMES = ((date(2024, 1, 24), time(9, 45)), (date(2013, 1, 23), time(10, 0)))
+BOC_EARLY = time(9, 0)
+RBA_YEAR = "https://www.rba.gov.au/monetary-policy/int-rate-decisions/{year}/"
+RBA_SCHEDULE = "https://www.rba.gov.au/schedules-events/board-meeting-schedules.html"
+RBA_FIRST = 2008  # the first full year of a release after every meeting
+RBA_TIME = time(14, 30)
+# The unscheduled decisions of the banks whose pages don't mark them. Each was a cut
+# between meetings: after 11 September 2001, on 8 October 2008 with other banks, and in
+# March 2020. The BoJ's list has two kinds. The first is its meetings outside the schedule
+# that no notice records. These are the dollar swap lines of September 2008 and 30
+# November 2011. The second is its meetings that a change on the day moved or cut to one
+# day. These are 14 March and 4 August 2011, and 16 March and 27 April 2020.
+UNSCHEDULED = {
+    ECB: (date(2001, 9, 17), date(2008, 10, 8)),
+    BOE: (date(2001, 9, 18), date(2008, 10, 8), date(2020, 3, 11), date(2020, 3, 19)),
+    BOJ: (date(2008, 9, 18), date(2008, 9, 29), date(2011, 3, 14), date(2011, 8, 4),
+          date(2011, 11, 30), date(2020, 3, 16), date(2020, 4, 27)),
+    BOC: (date(2001, 9, 17), date(2008, 10, 8), date(2020, 3, 13), date(2020, 3, 27)),
+    RBA: (date(2020, 3, 19),),
+}  # fmt: skip
+_ECB_ITEM = re.compile(r'<dt[^>]*isoDate="(\d{4})-(\d{2})-(\d{2})"[^>]*>.*?</dt>\s*<dd>(.*?)</dd>',
+                       re.S | re.I)  # fmt: skip
+_ECB_DECISION = re.compile(
+    r'href="/press/pr/date/[^"]+"[^>]*>\s*Monetary policy decisions\s*<', re.I
+)  # 2016's December item says "Monetary Policy Decisions"
+_ECB_MEETING = re.compile(r"(\d{2})/(\d{2})/(\d{4}) Governing Council of the ECB: monetary "
+                          r"policy meeting[^/]*?followed by press conference")  # fmt: skip
+_BOE_YEAR = re.compile(r"(\d{4}) (?:confirmed|provisional) dates")
+_BOE_DAY = re.compile(r"(?:Monday|Tuesday|Wednesday|Thursday|Friday) (\d{1,2}) ([A-Z][a-z]+)")
+_BOC_ITEM = re.compile(r'media-date[^>]*>([A-Z][a-z]+ \d{1,2}, \d{4})</span>\s*<h3[^>]*>\s*'
+                       r'<a href="([^"]+)"[^>]*>([^<]+)</a>')  # fmt: skip
+_BOC_DECISION = re.compile(r"^Bank of Canada (keeps|maintains|lowers|raises|reduces|increases|"
+                           r"cuts|holds|will maintain)\b.*\b(rate|target)\b|Coordinated "
+                           r"Interest Rate Reductions", re.I)  # fmt: skip
+_BOC_YEAR = re.compile(r"Schedule for (\d{4})")
+_BOC_DAY = re.compile(r"([A-Z][a-z]+) (\d{1,2}) Interest rate announcement")
+_RBA_ITEM = re.compile(r'href="/media-releases/\d{4}/mr-[\d-]+\.html">\s*(\d{1,2}) ([A-Z][a-z]+) '
+                       r"(\d{4})\s*<")  # fmt: skip
+
+
+def ecb_decisions(page: str) -> list[date]:
+    """The days of the decisions on one year's list of the ECB.
+
+    Args:
+        page: The year's list (:data:`ECB_YEAR`).
+
+    Returns:
+        The days of the items with a press release called "Monetary policy decisions", in
+        any case.
+    """
+    return sorted({date(int(y), int(m), int(d)) for y, m, d, item in _ECB_ITEM.findall(page)
+                   if _ECB_DECISION.search(item)})  # fmt: skip
+
+
+def ecb_meetings(page: str) -> list[date]:
+    """The days of the monetary policy meetings on the ECB's calendar that end in a decision.
+
+    Args:
+        page: The calendar (:data:`ECB_CALENDAR`).
+
+    Returns:
+        The days of each meeting's last day, which a press conference follows.
+    """
+    return sorted({date(int(y), int(m), int(d)) for d, m, y in _ECB_MEETING.findall(plain(page))})
+
+
+def ecb_time(day: date) -> time:
+    """The time in CET of an ECB decision on ``day``.
+
+    Args:
+        day: The day.
+
+    Returns:
+        :data:`ECB_EARLY` before :data:`ECB_LATER`, else :data:`ECB_LATE`.
+    """
+    return ECB_EARLY if day < ECB_LATER else ECB_LATE
+
+
+def boe_votes(data: bytes) -> list[date]:
+    """The days of the MPC's announcements, from its voting history.
+
+    Args:
+        data: The workbook (:data:`BOE_VOTES`).
+
+    Returns:
+        The days. A row's date is an Excel serial number in column B, with the rate decided
+        in column C. A vote that came before its announcement takes the announcement's day
+        (:data:`BOE_ANNOUNCED`).
+    """
+    out = set()
+    for row in aqr.cells(data, BOE_SHEET):
+        serial, rate = row.get("B", ""), row.get("C", "")
+        if not serial.isdigit() or not re.fullmatch(r"[\d.Ee-]+", rate):
+            continue
+        day = date(1899, 12, 30) + timedelta(days=int(serial))
+        out.add(BOE_ANNOUNCED.get(day, day))
+    return sorted(out)
+
+
+def boe_dates(page: str) -> list[date]:
+    """The days of the MPC's announcements to come, from its page of dates.
+
+    Args:
+        page: The page (:data:`BOE_DATES`).
+
+    Returns:
+        The days under each year's heading of confirmed or provisional dates.
+    """
+    text = plain(page)
+    parts = _BOE_YEAR.split(text)  # the text before the first heading, then year and dates
+    out = set()
+    for year, part in zip(parts[1::2], parts[2::2], strict=True):  # pragma: no mutate
+        for day, name in _BOE_DAY.findall(part):
+            out.add(date(int(year), month(name), int(day)))
+    return sorted(out)
+
+
+def boc_releases(page: str) -> tuple[list[date], bool]:
+    """The days of the Bank of Canada's rate announcements on one page of its releases.
+
+    Args:
+        page: The page (:data:`BOC_RELEASES`).
+
+    Returns:
+        The days on or after :data:`BOC_FIRST`, and whether the page has an older release,
+        which ends the reading.
+    """
+    out, older = set(), False
+    for when, url, title in _BOC_ITEM.findall(re.sub(r"\s+", " ", page)):
+        day = datetime.strptime(when, "%B %d, %Y").date()  # noqa: DTZ007 (a date, no time)
+        if day < BOC_FIRST:
+            older = True
+        elif "fad-press-release" in url or _BOC_DECISION.search(html.unescape(title)):
+            out.add(day)
+    return sorted(out), older
+
+
+def boc_schedule(page: str) -> list[date]:
+    """The days of the Bank of Canada's announcements on its schedule.
+
+    Args:
+        page: The page of the policy rate (:data:`BOC_SCHEDULE`).
+
+    Returns:
+        The days under each "Schedule for <year>" heading.
+    """
+    parts = _BOC_YEAR.split(plain(page))
+    out = set()
+    for year, part in zip(parts[1::2], parts[2::2], strict=True):  # pragma: no mutate
+        for name, day in _BOC_DAY.findall(part):
+            out.add(date(int(year), month(name), int(day)))
+    return sorted(out)
+
+
+def boc_time(day: date) -> time:
+    """The time in ET of a Bank of Canada announcement on ``day``.
+
+    Args:
+        day: The day.
+
+    Returns:
+        09:00 to 2012, 10:00 from 23 January 2013, and 09:45 from 24 January 2024.
+    """
+    return next((at for start, at in BOC_TIMES if day >= start), BOC_EARLY)
+
+
+def rba_decisions(page: str, year: int) -> list[date]:
+    """The days of the decisions on one year's list of the RBA.
+
+    Args:
+        page: The list (:data:`RBA_YEAR`).
+        year: Its year. A link to a release of another year is left out.
+
+    Returns:
+        The days.
+    """
+    out = {date(int(y), month(m), int(d)) for d, m, y in _RBA_ITEM.findall(page)}
+    return sorted(day for day in out if day.year == year)
+
+
+def rba_schedule(page: str) -> list[date]:
+    """The last days of the Monetary Policy Board's meetings on the RBA's schedule.
+
+    Args:
+        page: The page (:data:`RBA_SCHEDULE`), with one table for each year. The second
+            cell of a row gives the board's meeting, such as "2–3 February" or
+            "31 July–1 August".
+
+    Returns:
+        The days.
+    """
+    out = set()
+    for year, table in CAPTION.findall(page):
+        for row in cells(table):
+            if len(row) > 1 and re.search(r"\d", row[1]):
+                out.add(last_day(row[1], int(year)))
+    return sorted(out)
+
+
+def _fixed(bank: str, days: Iterable[date], at: Callable[[date], time]) -> list[Decision]:
+    """A bank's decisions at its usual times, with its unscheduled ones at 00:00.
+
+    Args:
+        bank: The bank.
+        days: The days of its decisions.
+        at: The time of a scheduled decision on a day.
+
+    Returns:
+        The decisions.
+    """
+    listed = set(UNSCHEDULED[bank])
+    return [Decision(day, None, False) if day in listed else Decision(day, at(day), True)
+            for day in days]  # fmt: skip
+
+
+def read(bank: str, get: Get = fetch, today: date | None = None) -> list[Decision]:
+    """Every decision of one bank, past and to come, from its pages.
+
+    Args:
+        bank: The bank, one of :data:`central_banks.BANKS`.
+        get: Reads one URL's bytes.
+        today: The day of the pull, which sets the last year read. The default is today.
+
+    Returns:
+        The decisions.
+
+    Raises:
+        ValueError: The bank is unknown.
+    """
+    # The zone changes the year only around midnight on 31 December, so no test can tell.
+    year = (today or datetime.now(UTC).date()).year  # pragma: no mutate, equivalent
+    if bank == ECB:
+        ecb = {d for y in range(ECB_FIRST, year + 1)
+               for d in ecb_decisions(page_text(get, ECB_YEAR.format(year=y)))}  # fmt: skip
+        ecb |= set(ecb_meetings(page_text(get, ECB_CALENDAR)))
+        return _fixed(ECB, sorted(ecb), ecb_time)
+    if bank == BOE:
+        boe = set(boe_votes(get(BOE_VOTES))) | set(boe_dates(page_text(get, BOE_DATES)))
+        return _fixed(BOE, sorted(boe), lambda _: BOE_TIME)
+    if bank == BOJ:
+        return boj_pages.read(get, year, UNSCHEDULED[BOJ])
+    if bank == BOC:
+        boc: set[date] = set()
+        for number in range(1, BOC_PAGES + 1):
+            found, older = boc_releases(page_text(get, BOC_RELEASES.format(page=number)))
+            boc |= set(found)
+            if older:
+                break
+        boc |= set(boc_schedule(page_text(get, BOC_SCHEDULE)))
+        return _fixed(BOC, sorted(boc), boc_time)
+    if bank == RBA:
+        rba = {d for y in range(RBA_FIRST, year + 1)
+               for d in rba_decisions(page_text(get, RBA_YEAR.format(year=y)), y)}  # fmt: skip
+        rba |= set(rba_schedule(page_text(get, RBA_SCHEDULE)))
+        return _fixed(RBA, sorted(rba), lambda _: RBA_TIME)
+    raise ValueError(f"no pages for the bank {bank!r}")

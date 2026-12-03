@@ -20,6 +20,8 @@ from typing import Any
 from open_familyoffice import (
     aqr,
     auctions,
+    central_bank_pages,
+    central_banks,
     coinbase,
     cot,
     earnings,
@@ -422,7 +424,7 @@ def dividend_bars(rows: list[dict[str, str]], start: str | None) -> list[Bar]:
 
 
 def macro_calendar(symbol: str, horizon: str, last: str | None) -> list[Bar]:
-    """Pull one series of the macro calendar: an FOMC series, a release's days, or EIA's (#1397).
+    """Pull one series of the macro calendar: the FOMC, a release, EIA or another central bank.
 
     An FOMC series reads each year's historical page from 1936 to 2020, then the calendar
     page (:func:`fomc.fetch`). A release reads its days from FRED (:func:`releases.dates`),
@@ -431,21 +433,26 @@ def macro_calendar(symbol: str, horizon: str, last: str | None) -> list[Bar]:
     Args:
         symbol: ``fomc.statement``, ``fomc.minutes``, ``fomc.ahead``, ``release.<id>`` such
             as ``release.50`` (:data:`releases.RELEASES`), an auction's ``auction.<key>`` or
-            ``result.<key>``, or an EIA report's ``wpsr.<series>`` or ``ngs.<series>``.
+            ``result.<key>``, an EIA report's ``wpsr.<series>`` or ``ngs.<series>``, or a
+            central bank's ``<bank>.decision`` or ``<bank>.ahead``, such as ``ecb.ahead``.
         horizon: Unused: an event has no horizon.
         last: Unused: every pull reads every page.
 
     Returns:
-        The series' events (:func:`fomc.bars`, :func:`releases.bars`, :func:`auctions.bars`
-        or :func:`eia.bars`). An auction key that no auction has gives none.
+        The series' events (:func:`fomc.bars`, :func:`releases.bars`, :func:`auctions.bars`,
+        :func:`eia.bars` or :func:`central_banks.bars`). An auction key that no auction has
+        gives none.
 
     Raises:
-        ValueError: The symbol is none of these, or an EIA report has no such series.
+        ValueError: The symbol is none of these, or an EIA report or a bank has no such
+            series.
         FetchSkipped: The symbol is a release, and FRED_API_KEY isn't set.
     """
     del horizon, last  # an event has no horizon, and every pull reads every page
     # A symbol with a second dot is refused whichever dot splits it.
     source, _, series = symbol.partition(".")  # pragma: no mutate, equivalent
+    if source in central_banks.BANKS:  # the other central banks' decisions (#1399)
+        return central_banks.pull(source, series, central_bank_pages.read)
     if source in (auctions.EVENT, auctions.RESULT, eia.WPSR, eia.NGS):  # #1395, EIA's #1397
         pull = auctions.pull if source in (auctions.EVENT, auctions.RESULT) else eia.pull
         return pull(source, series)
