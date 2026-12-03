@@ -78,3 +78,7 @@ A diagnostic outside the harness took every match with a best price and found th
 
 - Issue #1475: Krumer and Lechner (2018), the source.
 - Issue #1476: Fischer and Haucap (2022), the mechanism's evidence that the odds are slow to price a change in the home advantage.
+
+## Note, 2026-12-03
+
+The revision `football-midweek-away-top-flights` (D1, I1 and SP1) made the family 2 trials. The rerun moved this unit's recorded Sharpe ratio to -0.59 and its deflated Sharpe ratio to 0.00. Its verdict is still rejected.

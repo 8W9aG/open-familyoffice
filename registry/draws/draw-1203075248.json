@@ -1,0 +1,16 @@
+{
+  "id": "draw-1203075248",
+  "drawn_at": "2026-12-03T07:52:48.462482+00:00",
+  "seed": 462482,
+  "kind": "strategies",
+  "mode": "revise",
+  "market": "sports betting",
+  "horizon": "weekly",
+  "unit": "football-midweek-away",
+  "notes": [],
+  "redraws": [
+    "market futures options: no registered dataset prices it"
+  ],
+  "suggestions": {},
+  "branch": "experiment/draw-1203075248"
+}
