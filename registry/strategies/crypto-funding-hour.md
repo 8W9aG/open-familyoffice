@@ -2,6 +2,12 @@
 
 Draw `draw-1203162103`: an explore draw for an hourly strategy in the crypto market. This thesis was written before any test.
 
+## In brief
+
+- **Claim:** Bitcoin and ether earn more in the hour after each perpetual-futures funding time, so holding them only then beats holding them all day.
+- **Rule:** Hold BTC-USD and ETH-USD long in equal halves from 00:00 to 01:00, 08:00 to 09:00 and 16:00 to 17:00 UTC, else bills.
+- **Result:** Sharpe -35.50 against 1/N's +0.81 from 2015 to 2026, with a drawdown of 100% against 90%; rejected.
+
 ## The claim
 
 Bitcoin and ether earn more in the hour after each perpetual-futures funding time (00:00, 08:00 and 16:00 UTC) than in other hours. So holding BTC-USD and ETH-USD long only in those three hours earns a positive return after costs, with a Sharpe ratio above that of the two held long all day.
@@ -30,3 +36,35 @@ Hansen, Kim and Kimbrough find spikes in volume and volatility at 00:00 and 16:0
 Expected: a mean return in the three held hours above the mean of all hours, before costs.
 
 Refuted if the return before costs (the net total plus the costs) isn't above zero, or the mean return after costs is at or below zero, or the deflated Sharpe ratio is below the harness's level. The rule trades three round trips a day. The coins' spreads come from the range estimator, which overstates them (#1175). So costs can decide it even if the thesis holds before costs. The return before costs is the test of the mechanism.
+
+## The result
+
+The test: `scripts/backtest.py crypto-funding-hour`, on Coinbase Exchange's hourly bars from 2015-01-01 to 2026-12-03 (104,510 periods), with idle cash at the three-month bill rate. ETH-USD starts on 2016-05-23.
+
+**Verdict label: rejected.** The deflated Sharpe ratio is 0.000 against the level 0.95, over 1 trial. StepM doesn't reject a zero alpha.
+
+| Metric | Strategy, net | 1/N of the two, held long |
+| --- | --- | --- |
+| A year | -100.0% | +40.3% |
+| Sharpe ratio | -35.50 | +0.81 |
+| Max drawdown | -100.0% | -90.2% |
+
+The book was in the market 12.5% of the time, three hours a day. Costs came to 84 times capital over the twelve years, from six fills a day.
+
+**The thesis did not hold, even before costs.** The harness's trading-speed check reports that the rule's return before costs isn't positive. So the hours after the funding times did not pay a premium over the coins' other hours. The rule earned less than its share of the coins' rise, which is what the thesis said would refute it. This agrees with Baur, Cahill, Godfrey and Liu, who find time-of-day effects in bitcoin's returns that do not persist.
+
+**After the source.** The backtest is split at Hansen, Kim and Kimbrough's sample end, 2021-05-31. The Sharpe ratio was -30.29 before it, against 1/N's +1.27, and -47.86 after it, against 1/N's +0.40. The mean excess over the benchmark was negative on both sides, so there was no edge after the source's date. The source reports volume and volatility, not returns, so this is a test of this thesis's claim, not of the paper's.
+
+**The costs are overstated, but don't decide it.** The coins have no quoted spread in the registry, so their spreads come from the range estimator, which overstates them (#1175). The sign before costs is what refutes the thesis.
+
+## What it did without
+
+- **The funding rate itself.** The mechanism needs positive funding, when longs pay. The rule held the hour after every settlement, whatever the funding rate was. A rule that held only after a settlement of high positive funding would test the mechanism more sharply. That needs a funding-rate history, recorded under `wanted`.
+- **The perpetual-futures era only.** Binance's perpetuals, which settle at 00:00, 08:00 and 16:00 UTC, started in September 2019. BitMEX's, from 2016, settle at 04:00, 12:00 and 20:00 UTC. The years before 2019 test the 00:00, 08:00 and 16:00 hours with no Binance settlement in them. The after-the-source span, from June 2021, is all in the Binance era, and it was negative too.
+- **Clean early data.** The data-quality check flags Coinbase's 2015 bars at 01:00 UTC, with moves of up to 41% in one bar.
+- **A quoted spread and a crypto cost model.** See #1175.
+
+## Literature issues opened
+
+- Issue #1729: Hansen, Kim and Kimbrough (2021), arXiv:2109.12142.
+- Issue #1730: Baur, Cahill, Godfrey and Liu (2019), *Finance Research Letters*.
