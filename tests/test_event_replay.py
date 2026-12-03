@@ -95,8 +95,11 @@ def test_is_contracts_and_series_of():
     empty = _strategy(tickers=())
     assert event_replay.is_contracts(_registry(empty), empty) is False
     assert event_replay.series_of(_registry(strat), strat) == [Source("kalshi", "KXCPI")]
-    with pytest.raises(ValueError, match="only Kalshi"):
-        event_replay.series_of(_registry(strat, dataset="polymarket"), strat)
+    assert event_replay.series_of(_registry(strat, dataset="polymarket"), strat) == [
+        Source("polymarket", "KXCPI")
+    ]
+    with pytest.raises(ValueError, match="only kalshi and polymarket"):
+        event_replay.series_of(_registry(strat, dataset="betfair"), strat)
 
 
 def _record(store: Store) -> None:
@@ -308,8 +311,17 @@ def test_autoeval_finds_missing_series_and_evaluates(tmp_path: Path, monkeypatch
     with pytest.raises(ValueError, match="no contract step"):
         autoeval.evaluate_one(reg, store, strat, NOW)
     monkeypatch.setattr(event_replay, "step_for", lambda unit: _buy_all(stake=0.01))
+    seen: dict[str, Any] = {}
+    real = event_replay.evaluate
+
+    def spy(*args: Any, **kwargs: Any):
+        seen.update(kwargs)
+        return real(*args, **kwargs)
+
+    monkeypatch.setattr(event_replay, "evaluate", spy)
     ev = autoeval.evaluate_one(reg, store, strat, NOW)
     assert ev.fingerprint is not None and ev.series
+    assert callable(seen["family"])  # the ledger's earlier trials deflate the Sharpe ratio
 
 
 def test_step_for_finds_a_modules_step_or_none():
@@ -719,3 +731,26 @@ def test_reports_give_the_costs_the_return_on_stake_and_the_bill_check():
     assert metrics["costs"].value == pytest.approx(2.0 / 1000.0)
     assert metrics["return on stake"].value == pytest.approx(100.0 / 102.0 - 1.0)
     assert checks[0].passed is True
+
+
+def test_a_bankroll_under_one_still_has_returns(tmp_path: Path):
+    store = Store(tmp_path)
+    store.record(RISK_FREE, [Bar(_at(-1).isoformat(), {"value": 4.0})], _at(0))
+    c = _contract(closes=3, settled=4, trades=_book(1, 0.5))
+    rep = event_replay.replay([c], _buy_all(stake=0.0), {}, NOW, store.records(RISK_FREE),
+                              capital=0.5, fee=_free)  # fmt: skip
+    assert rep.returns and all(r > 0 for r in rep.returns)  # idle cash earns the bill rate
+
+
+def test_a_sale_of_less_than_one_contract_counts():
+    # Polymarket's shares are fractional, so a trade can sell half a share.
+    t = _at(1) + timedelta(hours=1)
+    trades = [Trade(t, 0.5, 0.5, True), Trade(t + timedelta(hours=1), 0.6, 0.5, False)]
+    c = _contract(closes=5, settled=6, trades=trades)
+
+    def step(at: datetime, open_: Sequence[Contract], params: Mapping[str, Any], state: Any):
+        return [Order(o.market, YES, 1.0, hold=0.0) for o in open_], state
+
+    rep = event_replay.replay([c], step, {}, NOW, capital=1.0, fee=_free)
+    assert rep.filled == 1 and rep.sales == 1
+    assert rep.position_returns == (pytest.approx(0.2),)

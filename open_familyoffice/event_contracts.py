@@ -1,9 +1,12 @@
-"""Kalshi's event contracts as a strategy sees them, and how they are read (part of #1496).
+"""Kalshi's and Polymarket's event contracts as a strategy sees them, and how they are read.
 
 A contract is one market of a series, such as one threshold of one month's CPI release. It
 holds its trades, and its payout once settled. :func:`load` reads each contract of a series
 from the store, where ``prediction_series.pull`` put them. :mod:`event_replay` replays a
-strategy on them.
+strategy on them (#1496).
+
+A Polymarket market has two outcomes, such as Up and Down. Here its first outcome is
+:data:`YES` and its second is :data:`NO`, and its payout is the first outcome's (#1752).
 """
 
 from __future__ import annotations
@@ -16,12 +19,16 @@ from dataclasses import dataclass, replace
 from datetime import UTC, datetime, timedelta
 from typing import Any
 
-from open_familyoffice import kalshi
+from open_familyoffice import kalshi, polymarket
 from open_familyoffice.prediction_series import PAYOUT
-from open_familyoffice.store import Store
+from open_familyoffice.store import Bar, Store
 from open_familyoffice.units import PREDICTION, Registry, Source, Strategy
 
 YES, NO = "yes", "no"  # the two sides of a contract
+FEE_VENUE = "kalshi"  # the costs.VENUES key of a series whose ticker names no fees
+DATASETS = (kalshi.DATASET, polymarket.DATASET)  # the venues that the replay reads
+# The share of each matched trade that reverts on-chain, by dataset (#1752). None at Kalshi.
+HAIRCUTS = {polymarket.DATASET: polymarket.REVERT_HAIRCUT}
 
 
 @dataclass(frozen=True)
@@ -63,7 +70,11 @@ class Contract:
         closes: When it closes, or closed.
         trades: Its trades, in time order.
         payout: What one yes contract paid, or None while it isn't settled.
-        settled: When it settled, or None while it isn't settled.
+        settled: When it settled, or None while it isn't settled. At Polymarket, this is
+            when UMA resolved it, which can be days after it closes when it is disputed.
+        venue: The ``costs.VENUES`` key of the fee that each fill pays.
+        haircut: The share of each trade's size that can't fill, because so much of a
+            matched trade reverts on-chain (:data:`HAIRCUTS`). 0 at Kalshi.
     """
 
     market: str
@@ -73,6 +84,8 @@ class Contract:
     trades: tuple[Trade, ...]
     payout: float | None
     settled: datetime | None
+    venue: str = FEE_VENUE
+    haircut: float = 0.0
 
     @functools.cached_property
     def times(self) -> list[datetime]:
@@ -198,13 +211,52 @@ def series_of(registry: Registry, strategy: Strategy) -> list[Source]:
         The series.
 
     Raises:
-        ValueError: A series isn't Kalshi's, which the replay doesn't model yet.
+        ValueError: A series isn't Kalshi's or Polymarket's, which the replay doesn't model.
     """
     found = [registry.tickers[t].sources[0] for t in strategy.tickers]
     for s in found:
-        if s.dataset != kalshi.DATASET:
-            raise ValueError(f"{s.dataset}/{s.symbol}: the contract replay reads only Kalshi")
+        if s.dataset not in DATASETS:
+            raise ValueError(f"{s.dataset}/{s.symbol}: the contract replay reads only "
+                             f"{' and '.join(DATASETS)}")  # fmt: skip
     return found
+
+
+def venues_of(registry: Registry, strategies: Sequence[Strategy]) -> dict[Source, str]:
+    """The fee venue of each series that the strategies trade: its ticker's ``fees``.
+
+    Args:
+        registry: The registry.
+        strategies: The contract strategies.
+
+    Returns:
+        Each series' ``costs.VENUES`` key, for each ticker that names one. :func:`load`
+        gives a series with none :data:`FEE_VENUE`.
+    """
+    tickers = [registry.tickers[t] for s in strategies for t in s.tickers]
+    return {t.sources[0]: t.fees for t in tickers if t.fees}
+
+
+def _trade(dataset: str, bar: Bar) -> Trade:
+    """A trade bar as a :class:`Trade`, in the yes price and the taker's side.
+
+    A Kalshi bar gives the yes price and the taker's side. A Polymarket bar gives the price of
+    the outcome traded, whether the taker bought or sold it, and the outcome's index. Its book
+    is one book for both outcomes: a bid for the second at p is an ask for the first at 1 - p.
+    So a taker who sold the second outcome bought the first, as at Kalshi.
+
+    Args:
+        dataset: The bar's dataset.
+        bar: The trade's bar.
+
+    Returns:
+        The trade.
+    """
+    v = bar.values
+    if dataset != polymarket.DATASET:
+        return Trade(_when(bar.time), v[kalshi.PRICE], v[kalshi.SIZE], v[kalshi.YES_TAKER] == 1.0)
+    first = v[polymarket.OUTCOME] == 0.0
+    price = v[kalshi.PRICE] if first else 1.0 - v[kalshi.PRICE]
+    return Trade(_when(bar.time), price, v[kalshi.SIZE], first == (v[polymarket.BUY] == 1.0))
 
 
 def _when(text: str) -> datetime:
@@ -220,13 +272,16 @@ def _when(text: str) -> datetime:
     return t if t.tzinfo else t.replace(tzinfo=UTC)
 
 
-def load(store: Store, sources: Sequence[Source], at: datetime) -> list[Contract]:
+def load(store: Store, sources: Sequence[Source], at: datetime,
+         venues: Mapping[Source, str] | None = None) -> list[Contract]:  # fmt: skip
     """Each contract of each series that opened by ``at``, with all its bars up to ``at``.
 
     Args:
         store: The store with each series' membership and each market's bars.
         sources: The series.
         at: The end of the run. No bar after it is read.
+        venues: Each series' fee venue, from :func:`venues_of`. A series with none pays
+            :data:`FEE_VENUE`.
 
     Returns:
         The contracts, in the order that they opened.
@@ -240,20 +295,12 @@ def load(store: Store, sources: Sequence[Source], at: datetime) -> list[Contract
             for market, closes in bar.values.items():
                 bars = [b for b in store.bars(Source(source.dataset, market))
                         if _when(b.time) <= at]  # fmt: skip
-                trades = tuple(
-                    Trade(
-                        _when(b.time),
-                        b.values[kalshi.PRICE],
-                        b.values[kalshi.SIZE],
-                        b.values[kalshi.YES_TAKER] == 1.0,
-                    )  # fmt: skip
-                    for b in bars
-                    if kalshi.PRICE in b.values
-                )
+                trades = tuple(_trade(source.dataset, b) for b in bars if kalshi.PRICE in b.values)
                 paid = next((b for b in bars if PAYOUT in b.values), None)
                 found.append(Contract(
                     market, source.symbol, opened, datetime.fromtimestamp(closes, UTC), trades,
                     paid.values[PAYOUT] if paid else None, _when(paid.time) if paid else None,
+                    (venues or {}).get(source, FEE_VENUE), HAIRCUTS.get(source.dataset, 0.0),
                 ))  # fmt: skip
     return sorted(found, key=lambda c: (c.opened, c.market))
 
