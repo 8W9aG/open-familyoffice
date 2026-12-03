@@ -232,7 +232,7 @@ def session_on_or_before(cal: Calendar, day: date) -> date:
     return day
 
 
-Fields = Callable[[int, int, date, date], dict[str, float]]  # year, month, day, session
+Fields = Callable[[int, date, date], dict[str, float]]  # month, weekday, session
 
 
 def session_events(cal: Calendar, target: Callable[[int, int], date],
@@ -247,7 +247,7 @@ def session_events(cal: Calendar, target: Callable[[int, int], date],
     Args:
         cal: The calendar.
         target: The weekday of a year and a month, such as :func:`third_friday`.
-        fields: The event's values, from its year, month, weekday and session.
+        fields: The event's values, from its month, weekday and session.
 
     Returns:
         The events from :data:`START` to the calendar's end, in time order.
@@ -268,7 +268,7 @@ def session_events(cal: Calendar, target: Callable[[int, int], date],
             if session in cal.early:
                 at, name = cal.early[session]
                 seen.append(known(session, name, early))
-            out.append(Event(moment(session, at), max(seen), fields(year, month, day, session)))
+            out.append(Event(moment(session, at), max(seen), fields(month, day, session)))
     return out
 
 
@@ -281,7 +281,7 @@ def expiries(cal: Calendar) -> list[Event]:
     Returns:
         The events, with ``quarterly`` and ``moved``.
     """
-    return session_events(cal, third_friday, lambda _y, m, day, session: {
+    return session_events(cal, third_friday, lambda m, day, session: {
         "quarterly": float(m in QUARTER_ENDS), "moved": float(session != day)})  # fmt: skip
 
 
@@ -294,7 +294,7 @@ def period_ends(cal: Calendar) -> list[Event]:
     Returns:
         The events, with ``quarter`` and ``year``.
     """
-    return session_events(cal, last_weekday, lambda _y, m, _d, _s: {
+    return session_events(cal, last_weekday, lambda m, _d, _s: {
         "quarter": float(m in QUARTER_ENDS), "year": float(m == 12)})  # fmt: skip
 
 
