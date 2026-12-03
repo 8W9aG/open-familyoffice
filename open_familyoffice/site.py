@@ -19,6 +19,7 @@ from labinacan.site import build
 from labinacan.site.maths import enable_maths
 from labinacan.site.pii import redact_text
 from markdown_it import MarkdownIt
+from markupsafe import Markup
 
 from open_familyoffice import (
     autoeval,
@@ -130,7 +131,8 @@ def _writeup(root: Path, kind: str, unit_id: str) -> dict[str, Any]:
     Returns:
         ``writeup``, the write-up's HTML without its summary, or None when no companion
         Markdown file exists. ``brief``, the summary's lines as (label, inline HTML)
-        pairs, or None when the write-up has no summary.
+        pairs, or None when the write-up has no summary. The HTML is
+        :class:`~markupsafe.Markup`: the renderer escapes the Markdown's raw HTML.
     """
     path = root / kind / f"{unit_id}.md"
     if not path.is_file():
@@ -144,8 +146,21 @@ def _writeup(root: Path, kind: str, unit_id: str) -> dict[str, Any]:
     if brief is not None:
         parts = (brief.claim, brief.rule, brief.result)
         pairs = zip(writeup.LABELS, parts, strict=True)
-        lines = [(label, md.renderInline(part)) for label, part in pairs]
-    return {"writeup": str(md.render(rest)), "brief": lines}
+        lines = [(label, _escaped(md.renderInline(part))) for label, part in pairs]
+    return {"writeup": _escaped(md.render(rest)), "brief": lines}
+
+
+def _escaped(html: str) -> Markup:
+    """HTML from the write-up's renderer, marked safe for the templates.
+
+    Args:
+        html: The renderer's output. The renderer runs with ``html`` off, so it escapes
+            any raw HTML in the Markdown.
+
+    Returns:
+        The same HTML, as Markup.
+    """
+    return Markup(html)  # noqa: S704 (the renderer escapes the Markdown's raw HTML)
 
 
 def _climb(kind: str, unit: str, store: Path | None) -> Climb | None:

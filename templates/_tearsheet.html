@@ -53,7 +53,7 @@
 <section class="mt-6 max-w-prose">
   <h2 class="text-lg font-semibold">In brief</h2>
   <ul class="mt-2 space-y-1.5 text-sm">
-    {% for label, line in brief %}<li><strong>{{ label }}:</strong> {{ line | safe }}</li>
+    {% for label, line in brief %}<li><strong>{{ label }}:</strong> {{ line }}</li>
     {% endfor %}
   </ul>
 </section>
@@ -69,7 +69,7 @@
 {% if writeup and brief %}
 <details id="write-up" class="group mt-6">
   <summary class="inline-flex cursor-pointer list-none items-center gap-2 rounded-md border border-slate-300 px-3 py-1.5 text-sm font-medium hover:bg-slate-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 dark:border-slate-700 dark:hover:bg-slate-900 [&::-webkit-details-marker]:hidden"><span aria-hidden="true" class="transition-transform group-open:rotate-90">▸</span><span class="group-open:hidden">Read the full write-up</span><span class="hidden group-open:inline">Hide the full write-up</span></summary>
-  <section class="mt-6 prose prose-slate dark:prose-invert max-w-none">{{ writeup | safe }}</section>
+  <section class="mt-6 prose prose-slate dark:prose-invert max-w-none">{{ writeup }}</section>
 </details>
 <script>
 (function () {
@@ -87,7 +87,7 @@
 })();
 </script>
 {% elif writeup %}
-<section class="mt-8 prose prose-slate dark:prose-invert max-w-none">{{ writeup | safe }}</section>
+<section class="mt-8 prose prose-slate dark:prose-invert max-w-none">{{ writeup }}</section>
 {% endif %}
 {% endmacro %}
 
