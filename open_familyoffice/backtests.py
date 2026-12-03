@@ -251,10 +251,10 @@ def load(unit: Any, folder: Path = BACKTESTS, registry: Any = None) -> Recorded 
 def returns_current(kept: Recorded, registry: Any, unit: Any) -> bool:
     """Whether a record's return series is current, though its verdict may be stale (#1562).
 
-    The decision rule judges the returns but does not change them. So a record is current
-    for its returns when its rule is current and its tickers' costs are, at any version of
-    the protocol up to :data:`verdict.PROTOCOL_VERSION`. Without this, after a bump, the
-    first member of a family to run again finds every other member stale.
+    The decision rule judges the returns but does not change them. So a record's returns are
+    current when its rule is current and its tickers' costs are. Its protocol can be any
+    version up to :data:`verdict.PROTOCOL_VERSION`. Without this, after a bump, the first
+    member of a family to run again finds every other member stale.
 
     Args:
         kept: The record.

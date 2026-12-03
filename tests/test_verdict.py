@@ -273,10 +273,10 @@ def test_a_strategy_that_never_holds_anything_gets_a_verdict_through_the_harness
     assert any(c.name == "returns vary" and not c.passed for c in nothing.checks)
     bills = records | {RISK_FREE: [_line(d, {"value": 4.0}) for d in range(60)]}
     earning = evaluate(reg, bills, s, lambda data, now: {}, AT, Settings(FREE))
-    # With a bill rate the returns vary. This is #861's cash-only case, which version 3 called
-    # a candidate and version 4 rejected for its position, though the bill rate alone passed
-    # its DSR. From version 6 its excess over the bills never varies, so it has no Sharpe
-    # ratio to test (#1562).
+    # With a bill rate the returns vary. This is #861's cash-only case. Version 3 called it a
+    # candidate. Version 4 rejected it for its position, but the bill rate alone passed its
+    # DSR. From version 6 its excess over the bills never varies, so it has no Sharpe ratio
+    # to test (#1562).
     assert earning.verdict == "rejected" and "dsr" not in earning.metrics
     vary = next(c for c in earning.checks if c.name == "returns vary")
     assert not vary.passed and "excess over the bills" in vary.reason

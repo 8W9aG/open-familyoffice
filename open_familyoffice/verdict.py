@@ -1,9 +1,9 @@
 """The verdict on a strategy or a portfolio: rejected, candidate or paper trade (#12).
 
 The maintainer set the rule on 2026-11-28 (#12), and its version 2 the same day (#324).
-Version 3 came on 2026-11-30 (#882), version 4 the same day (#861), version 5 on 2026-12-01
-(#961), and version 6 on 2026-12-03 (#1562). It is :data:`PROTOCOL_VERSION`, and any change
-to it bumps that number, which ``scripts/changelog.py`` counts as breaking.
+Version 3 came on 2026-11-30 (#882) and version 4 the same day (#861). Version 5 came on
+2026-12-01 (#961), and version 6 on 2026-12-03 (#1562). It is :data:`PROTOCOL_VERSION`.
+Any change to it bumps that number, which ``scripts/changelog.py`` counts as breaking.
 
 - **Rejected** when the deflated Sharpe ratio is under :data:`DSR_LEVEL`, or when the
   harness's planted look-ahead oracle was not caught. Statistics can't see leakage, so
@@ -13,10 +13,9 @@ to it bumps that number, which ``scripts/changelog.py`` counts as breaking.
   :data:`MIN_EXPOSURE`. Idle cash earns the bill rate, so a run that held almost nothing
   has a steady return that the DSR takes for skill.
 - **Candidate** otherwise.
-- From version 6 (#1562), the PSR, the DSR, PBO and the trials' Sharpe variance are over each
-  trial's excess over the bill rate (:attr:`Case.bills`), not over its raw returns. A run
-  that sits in bills most of the time gets a high raw Sharpe ratio from the bill rate alone,
-  and that passed the DSR.
+- **Over the bills** from version 6 (#1562). The PSR, the DSR, PBO and the trials' Sharpe
+  variance use each trial's excess over the bill rate (:attr:`Case.bills`). Raw returns
+  gave a run in bills a high Sharpe ratio from the bill rate alone. That run passed the DSR.
 - **Paper trade** when the studentized StepM also rejects it at :data:`FWER`, on each
   trial's alpha against zero (:func:`alphas`). Its mean excess return over the benchmark
   after costs and tax must be positive too. Version 1 tested the returns against the
@@ -307,6 +306,29 @@ def _flat(case: Case, reason: str) -> Evaluation:
                       metrics, checks, "rejected")  # fmt: skip
 
 
+def _metrics(case: Case, excess: Sequence[Sequence[float]], deflated: float) -> dict[str, Estimate]:
+    """The verdict's metrics: the raw Sharpe ratio, and the PSR, DSR and PBO over the bills.
+
+    Args:
+        case: The case.
+        excess: Each trial's row less the bills (:func:`_excess`).
+        deflated: The selected trial's DSR.
+
+    Returns:
+        The metrics, by name. PBO is left out with one trial, or when ``pbo_blocks`` is None.
+    """
+    metrics = {
+        "sharpe": sharpe(case.rows[case.selected]),
+        "psr": Estimate(psr(excess[case.selected])),
+        "dsr": Estimate(deflated),
+        "excess after tax": Estimate(case.excess_after_tax),
+    }
+    if case.pbo_blocks is not None and len(case.rows) >= 2:
+        result = pbo(excess, case.pbo_blocks)
+        metrics["pbo"] = Estimate(result.pbo, statistics.pstdev(result.logits))
+    return metrics
+
+
 def judge(case: Case) -> Evaluation:
     """The verdict on one unit, with each check's result and reason.
 
@@ -332,15 +354,7 @@ def judge(case: Case) -> Evaluation:
         return _flat(case, f"every period returned the bill rate plus {over[0]:.6g}, so its "
                            "excess over the bills has no Sharpe ratio to test (#1562)")  # fmt: skip
     deflated = _deflated(case, excess)
-    metrics = {
-        "sharpe": sharpe(returns),
-        "psr": Estimate(psr(over)),
-        "dsr": Estimate(deflated),
-        "excess after tax": Estimate(case.excess_after_tax),
-    }
-    if case.pbo_blocks is not None and len(case.rows) >= 2:
-        result = pbo(excess, case.pbo_blocks)
-        metrics["pbo"] = Estimate(result.pbo, statistics.pstdev(result.logits))
+    metrics = _metrics(case, excess, deflated)
     chosen = _beats(case)
     checks = [
         _oracle(case),
