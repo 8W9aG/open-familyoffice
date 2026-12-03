@@ -282,6 +282,9 @@ def test_the_boj_s_minutes_give_each_meeting_held():
         ["Feb. 24, 2009"],
     ]) + "</main>"  # fmt: skip
     assert boj_pages.boj_minutes(page, 2009) == [date(2009, 12, 1), date(2009, 12, 18)]
+    # Only the first table is the list: a later one, such as a page's footer, is left out.
+    later = _table([["Mar. 1, 2010", "Meeting on February 17 and 18, 2010"]])
+    assert boj_pages.boj_minutes(page + later, 2009) == [date(2009, 12, 1), date(2009, 12, 18)]
 
 
 def test_the_boj_s_schedule_gives_each_year_s_meetings():

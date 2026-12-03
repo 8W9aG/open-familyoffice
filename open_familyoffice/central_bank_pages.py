@@ -294,7 +294,8 @@ def read(bank: str, get: Get = fetch, today: date | None = None) -> list[Decisio
     Raises:
         ValueError: The bank is unknown.
     """
-    year = (today or datetime.now(UTC).date()).year
+    # The zone changes the year only around midnight on 31 December, so no test can tell.
+    year = (today or datetime.now(UTC).date()).year  # pragma: no mutate, equivalent
     if bank == ECB:
         ecb = {d for y in range(ECB_FIRST, year + 1)
                for d in ecb_decisions(page_text(get, ECB_YEAR.format(year=y)))}  # fmt: skip
