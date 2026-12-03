@@ -76,5 +76,5 @@ The rested team beat the tired team by 1.4 points per unit staked. One bet's ret
 
 ## Literature
 
-- #1744: Dupont et al. (2010), the recovery between two matches in a week.
-- #1745: Lopez and Bliss (2024), the rest advantage in the NFL and the point spread.
+- Dupont et al. (2010), the recovery between two matches in a week (#1744).
+- Lopez and Bliss (2024), the rest advantage in the NFL and the point spread (#1745).

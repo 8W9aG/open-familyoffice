@@ -2,11 +2,11 @@
 
 A team that played a few days ago has had less time to recover than one that played a week ago.
 If the odds don't price the difference in rest, the rested team's odds are too long.
-A team's rest is the days from its last league match in the same division and season. A unit bet
-is placed on a team whose rest is from ``rested_min`` to ``rested_max`` days, when its opponent's
-rest is at most ``tired_max`` days. The bet is at the best price among the individual bookmakers.
-The forecast for the scoring checks is the mean odds across the same bookmakers, as probabilities
-scaled to sum to 1.
+A team's rest is the days from its last league match in the same division and season. The rested
+team has from ``rested_min`` to ``rested_max`` days of rest. Its opponent, the tired team, has at
+most ``tired_max`` days. A unit bet is placed on the rested team. The bet is at the best price
+among the individual bookmakers. The forecast for the scoring checks is the mean odds across the
+same bookmakers, as probabilities scaled to sum to 1.
 """
 
 from __future__ import annotations
