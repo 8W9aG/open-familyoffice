@@ -1,0 +1,9 @@
+name: Polymarket's daily Bitcoin up-or-down markets (series btc-up-or-down-daily)
+market: prediction markets
+venue: Polymarket's international exchange, on Polygon
+regulated: false
+currency: USDC
+fees: polymarket-economics
+sources:
+  - dataset: polymarket
+    symbol: series:btc-up-or-down-daily

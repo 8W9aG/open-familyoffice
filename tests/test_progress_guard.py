@@ -20,8 +20,10 @@ QUICK = {
                              "page once an hour",
     "open_familyoffice.aqr": "one of the AQR library's files for a series",
     "open_familyoffice.french_library": "one of the French library's files for a series",
-    "open_familyoffice.kalshi": "one market's rules and its pages of trades",
-    "open_familyoffice.polymarket": "one market's pages of trades",
+    "open_familyoffice.kalshi": "one market's rules and its pages of trades. A series "
+                                "reports each market from prediction_series.py",
+    "open_familyoffice.polymarket": "one market's pages of trades. A series reports each "
+                                    "market from prediction_series.py",
     "open_familyoffice.wikipedia": "one request for a series",
 }  # fmt: skip
 

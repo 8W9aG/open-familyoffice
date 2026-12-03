@@ -1,0 +1,95 @@
+{
+ "series": [
+  {
+   "id": "41",
+   "slug": "btc-up-or-down-daily",
+   "title": "BTC Up or Down Daily"
+  }
+ ],
+ "events": {
+  "events": [
+   {
+    "id": "20926",
+    "slug": "bitcoin-up-or-down-on-march-15-noon",
+    "startDate": "2025-03-14T15:08:44.649291Z",
+    "endDate": "2025-03-15T12:00:00Z",
+    "markets": [
+     {
+      "conditionId": "0x72997442e76dfc8ce295a8ff2de65e7fdc219f6ab72b6103147a35451ca55352",
+      "question": "Bitcoin Up or Down on March 15? (noon)",
+      "startDate": "2025-03-14T15:08:24.271151Z",
+      "endDate": "2025-03-15T12:00:00Z",
+      "description": "This market will resolve to \"Up\" if the \"Close\" price for the Binance 1 minute candle for BTCUSDT 14 Mar '25 12:00 in the ET timezone (noon) is lower than the final \"Close\" price for the 15 Mar '25 12:00 ET candle.\nThis market will resolve to \"Down\" if the \"Close\" price for the Binance 1 minute candle for BTCUSDT 14 Mar '25 12:00 in the ET timezone (noon) is higher than the final \"Close\" price for the 15 Mar '25 12:00 ET candle.\nIf the final \"Close\" price for both of these candles is exactly equal on Binance, this market will resolve 50-50.\n\nThe resolution source for this market is Binance, specifically the BTCUSDT \"Close\" prices currently available at https://www.binance.com/en/trade/BTC_USDT with \u201c1m\u201d and \u201cCandles\u201d selected on the top bar.\n\nPlease note that this market is about the price according to Binance BTCUSDT, not according to other sources or spot markets.",
+      "closed": true
+     }
+    ]
+   },
+   {
+    "id": "20927",
+    "slug": "bitcoin-up-or-down-on-march-16",
+    "startDate": "2025-03-14T15:12:11.461829Z",
+    "endDate": "2025-03-16T12:00:00Z",
+    "markets": [
+     {
+      "conditionId": "0x0ecdbc27eda94366284bf4c8e990017491d57f95c53dcd2353d6104ff7cb9e54",
+      "question": "Bitcoin Up or Down on March 16?",
+      "startDate": "2025-03-14T15:09:14.826596Z",
+      "endDate": "2025-03-16T12:00:00Z",
+      "description": "This market will resolve to \"Up\" if the \"Close\" price for the Binance 1 minute candle for BTCUSDT 15 Mar '25 12:00 in the ET timezone (noon) is lower than the final \"Close\" price for the 16 Mar '25 12:00 ET candle.\nThis market will resolve to \"Down\" if the \"Close\" price for the Binance 1 minute candle for BTCUSDT 15 Mar '25 12:00 in the ET timezone (noon) is higher than the final \"Close\" price for the 16 Mar '25 12:00 ET candle.\nIf the final \"Close\" price for both of these candles is exactly equal on Binance, this market will resolve 50-50.\n\nThe resolution source for this market is Binance, specifically the BTCUSDT \"Close\" prices currently available at https://www.binance.com/en/trade/BTC_USDT with \u201c1m\u201d and \u201cCandles\u201d selected on the top bar.\n\nPlease note that this market is about the price according to Binance BTCUSDT, not according to other sources or spot markets.",
+      "closed": true
+     }
+    ]
+   }
+  ]
+ },
+ "resolutions": {
+  "data": [
+   {
+    "question_id": "0x8c2da280b01d164b9f33da3ba711d09871d662340bc9ba7c22a3479de7c10c3f",
+    "condition_id": "0x72997442e76dfc8ce295a8ff2de65e7fdc219f6ab72b6103147a35451ca55352",
+    "status": "resolved",
+    "extended_review": false,
+    "was_disputed": false,
+    "new_version_q": true,
+    "proposed_price": "0",
+    "reproposed_price": "0",
+    "price": "0",
+    "last_update_timestamp": "1742062439"
+   }
+  ]
+ },
+ "trades": {
+  "data": [
+   {
+    "side": "SELL",
+    "condition_id": "0x72997442e76dfc8ce295a8ff2de65e7fdc219f6ab72b6103147a35451ca55352",
+    "size": 25.7,
+    "price": 0.999,
+    "timestamp": 1742060529,
+    "outcome": "Down",
+    "outcome_index": 1
+   },
+   {
+    "side": "SELL",
+    "condition_id": "0x72997442e76dfc8ce295a8ff2de65e7fdc219f6ab72b6103147a35451ca55352",
+    "size": 212.87,
+    "price": 0.999,
+    "timestamp": 1742056900,
+    "outcome": "Down",
+    "outcome_index": 1
+   },
+   {
+    "side": "SELL",
+    "condition_id": "0x72997442e76dfc8ce295a8ff2de65e7fdc219f6ab72b6103147a35451ca55352",
+    "size": 10.33,
+    "price": 0.999,
+    "timestamp": 1742056644,
+    "outcome": "Down",
+    "outcome_index": 1
+   }
+  ],
+  "pagination": {
+   "has_more": false
+  }
+ }
+}

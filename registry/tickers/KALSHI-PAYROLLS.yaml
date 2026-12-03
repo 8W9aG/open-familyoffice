@@ -1,0 +1,9 @@
+name: Kalshi's US nonfarm payrolls markets (KXPAYROLLS)
+market: prediction markets
+venue: Kalshi
+regulated: true
+currency: USD
+fees: kalshi
+sources:
+  - dataset: kalshi
+    symbol: KXPAYROLLS

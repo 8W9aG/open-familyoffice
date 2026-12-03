@@ -1,0 +1,9 @@
+name: Kalshi's US CPI markets (KXCPI)
+market: prediction markets
+venue: Kalshi
+regulated: true
+currency: USD
+fees: kalshi
+sources:
+  - dataset: kalshi
+    symbol: KXCPI

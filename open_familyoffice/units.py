@@ -47,8 +47,9 @@ KINDS = ("datasets", "tickers", "strategies", "portfolios")
 FUTURES, OPTIONS, FUTURES_OPTIONS = "futures", "options", "futures options"
 # A series that describes the economy, such as CPI or GDP. It doesn't trade (#560).
 ECONOMIC = "economic"
+PREDICTION = "prediction markets"  # a series of event contracts, such as Kalshi's Fed markets
 MARKETS = (
-    "equities", "bonds", FX, "commodities", "crypto", "sports betting", "prediction markets",
+    "equities", "bonds", FX, "commodities", "crypto", "sports betting", PREDICTION,
     FUTURES, OPTIONS, FUTURES_OPTIONS, ECONOMIC)  # fmt: skip
 HORIZONS = ("quarterly", "monthly", "weekly", "daily", "hourly")
 ACCESS = ("free", "key", "paid")  # free, a free key, or a paid plan
