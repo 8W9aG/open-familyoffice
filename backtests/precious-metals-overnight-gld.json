@@ -3,7 +3,7 @@
   "fingerprint": "7688a026fbab9a3d4e9f686f2194654a8f58aa4daeb9cf2a8df55027b67a0ac0",
   "family": "precious-metals-overnight",
   "context": "f287a5c4f16ef40c6854e2c3d1e58fd87d40129a55e2ef9ccf4d09101286abf1",
-  "run": "2026-12-03T13:13:03.477774+00:00",
+  "run": "2026-12-03T15:10:56.378204+00:00",
   "start": "2004-11-18T16:30:00+00:00",
   "end": "2026-12-02T20:30:00+00:00",
   "periods": 38775,
@@ -17,7 +17,7 @@
     {
       "name": "deflated Sharpe ratio",
       "passed": false,
-      "reason": "DSR 0.000 against the level 0.95, over 2 trial(s)"
+      "reason": "DSR 0.000 against the level 0.95, over 3 trial(s)"
     },
     {
       "name": "StepM",
