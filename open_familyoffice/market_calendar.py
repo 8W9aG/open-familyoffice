@@ -259,8 +259,8 @@ def session_events(cal: Calendar, target: Callable[[int, int], date],
     for year in range(START.year, cal.end.year + 1):  # pragma: no mutate, equivalent
         for month in range(1, 13):
             day = target(year, month)
-            if day > cal.end:
-                continue
+            if day > cal.end:  # the later months are after the end too
+                continue  # pragma: no mutate, equivalent
             session = session_on_or_before(cal, day)
             seen = [rule_known(day)]
             seen += [known(d, cal.closed[d], closed) for d in cal.closed if session < d <= day]

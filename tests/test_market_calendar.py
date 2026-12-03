@@ -230,7 +230,9 @@ def test_ahead_does_not_count_an_event_before_it_is_known():
 
 
 def test_check_refuses_an_unknown_series():
-    with pytest.raises(ValueError, match="market.closes is not one of market.holiday"):
+    with pytest.raises(
+        ValueError, match="market.closes is not one of market.holiday, market.early_close"
+    ):
         mc.check("closes")
     mc.check("ahead")
 
@@ -297,6 +299,7 @@ def nyse():
 def test_the_library_gives_nyse_s_closures_rules_and_ad_hoc(nyse):
     assert nyse.end == date(2027, 12, 31)
     assert nyse.closed[date(2027, 12, 24)] == "Christmas"  # after the library's default end
+    assert date(2027, 12, 20) not in nyse.closed  # a session after the default end
     assert all(nyse.closed[date(2001, 9, d)] is None for d in (11, 12, 13, 14))
     assert nyse.closed[date(2012, 10, 29)] is None
     assert nyse.closed[date(2025, 1, 9)] is None
