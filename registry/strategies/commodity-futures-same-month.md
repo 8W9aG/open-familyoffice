@@ -2,6 +2,12 @@
 
 Draw `draw-1203101925`: an explore draw for a monthly strategy in the futures market. The draw suggested `6E`, `CL`, `LE`, `ZS` and `ES` on `yahoo-finance`. No unit in the registry tests a return seasonality, in futures or elsewhere: the monthly futures units are all time-series momentum, and the commodity units are momentum and value at a quarterly horizon. `LE` and `ZS` are in no monthly unit. This thesis was written before any test.
 
+## In brief
+
+- **Claim:** A commodity future that beat the others in a calendar month of past years beats them in that month again.
+- **Rule:** Each month, hold long the two of eight CME commodity futures with the highest five-year same-month return, and short the two lowest.
+- **Result:** Return −5.6% a year against bills' +1.8% from 2005 to 2026, Sharpe −0.42, with a drawdown of 78%; rejected.
+
 ## The claim
 
 A commodity future that rose more than other commodity futures in the same calendar month of past years rises more than they do in that month again. So at the start of each month, rank eight CME commodity futures by their mean return in the same calendar month over the past five years. Hold the two with the highest mean long and the two with the lowest mean short, in equal shares, for the month. This long-short book earns more than bills after costs.
@@ -32,3 +38,39 @@ There are reasons to expect less here. Many of the calendar effects are known an
 
 - **Expected:** a mean return above bills, with a Sharpe ratio a little above 0.3 at best. The stock version earns about 13% a year before costs in a broad cross-section, and a book of four contracts should earn less and be more volatile.
 - **Refuted:** a mean excess return over bills at or below 0 after costs, or a mean excess after the end of 2014 that isn't above 0 (the harness's `after the source` check).
+
+## The test
+
+`uv run python scripts/backtest.py commodity-futures-same-month`, on Yahoo Finance's daily continuous front-month series for the eight contracts. The five-year lag needs 1,239 bars before the first score, so the record runs from 2005-10-04 to 2026-12-02 (5,331 days). Idle cash earns FRED's three-month bill rate (`DTB3`). Fills pay half a spread estimated from each bar's range (#1175), and shorts pay the default borrow fee. The tax rules don't cover shorts, so the result is before tax. The benchmark is cash. One trial.
+
+## The result
+
+**Rejected.** The record is `backtests/commodity-futures-same-month.json`.
+
+| | Strategy, net | Bills |
+|---|---|---|
+| Return a year | −5.6% | +1.8% |
+| Sharpe ratio | −0.42 | — |
+| Volatility a year | 15.0% | — |
+| Max drawdown | −78.3% | — |
+
+- The deflated Sharpe ratio is 0.027 over 1 trial, against the level 0.95. StepM doesn't reject a zero alpha. The mean excess over bills is −0.025% a day.
+- **Costs decide the sign.** The trading-speed check says that costs take 260% of the Sharpe ratio before costs. So before costs the book's Sharpe ratio was small and positive, and costs, about 1.6 times the starting capital over 21 years, turned it negative. The book turns over about 7% of its capital a day on average: each month it can swap all four legs. The cost is the harness's estimate from each bar's range, which for a future is mostly its volatility, not its one-tick spread. So the real cost of the trades may be lower. But a Sharpe ratio before costs this small would not pay for any realistic cost and still beat bills by much.
+- **After the source.** The mean excess was below 0 on both sides of the split at the end of 2014: −0.009% a day before it (2,333 days) and −0.038% a day after it (2,998 days). So the edge did not hold after the source's date. It was weaker after it.
+- **The thesis did not hold.** In this narrow cross-section, a contract's same-month return in past years did not rank its return in that month well enough to pay for monthly trading.
+
+## What it had to do without
+
+- **A stated roll.** Yahoo's continuous series rolls on its own day and is unadjusted (#464). So each roll is a price jump that no one could trade. Most contracts roll in the same months each year, so a roll gap can look like a seasonal return, in both the signal and the result.
+- **A wide cross-section.** Eight contracts, two long and two short. The source's sorts are on a broader set of commodities.
+- **The source's rule.** The journal's page refused the fetch, so the number of years, the sorts and the holding period of the source's commodity test weren't read. The rule here is this unit's own.
+- **Bars as a calendar.** The lag of 252·k − 21 bars stands for "the same month k years ago". Holidays and the count of trading days in a year move it by a few days over five years.
+
+## Datasets that would make it better
+
+`wanted` in the YAML lists Norgate Futures: back-adjusted continuous contracts with a stated roll and the deferred months, so the signal would read returns with no roll gap, and the book could hold the contract month that the seasonal hedgers trade.
+
+## Literature issues
+
+- #1651: Keloharju, Linnainmaa and Nyberg (2016), *Return seasonalities*.
+- #1652: Heston and Sadka (2008), *Seasonality in the cross-section of stock returns*.
