@@ -26,7 +26,7 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any
 
-from open_familyoffice import betting, football
+from open_familyoffice import betting, event_replay, football
 from open_familyoffice.backtests import fingerprint
 from open_familyoffice.cash import RISK_FREE
 from open_familyoffice.costs import VENUES
@@ -125,6 +125,8 @@ def evaluate_one(registry: Registry, store: Store, unit: Strategy, now: datetime
             bill_records=store.records(RISK_FREE, DAILY),
             family=trials_before(ledger, family),
         )
+    elif event_replay.is_contracts(registry, unit):
+        result = _contracts(registry, store, unit, now, trials_before(ledger, family))
     else:
         code = targets_for(unit)
         if code is None:
@@ -144,6 +146,32 @@ def evaluate_one(registry: Registry, store: Store, unit: Strategy, now: datetime
         family=family,
     )
     return result
+
+
+def _contracts(registry: Registry, store: Store, unit: Strategy, now: datetime,
+               family: FamilyOf) -> Evaluation:  # fmt: skip
+    """Replay a prediction-market strategy on its series' contracts in the store (#1496).
+
+    Args:
+        registry: The registry.
+        store: The store, with each series' markets.
+        unit: The strategy.
+        now: The evaluation's time.
+        family: The family's earlier trials.
+
+    Returns:
+        The evaluation.
+
+    Raises:
+        ValueError: The strategy has no ``step`` in strategies/.
+    """
+    step = event_replay.step_for(unit)
+    if step is None:
+        raise ValueError(f"{unit.id} has no contract step() in strategies/")
+    sources = event_replay.series_of(registry, unit)
+    return event_replay.evaluate(unit, event_replay.load(store, sources, now), step, now,
+                                 bill_records=store.records(RISK_FREE, DAILY),
+                                 family=family)  # fmt: skip
 
 
 def trials_before(ledger: Ledger, family: str) -> FamilyOf:
@@ -203,6 +231,9 @@ def missing(registry: Registry, store: Store, unit: Strategy) -> list[str]:
             for t in unit.tickers
             if not football.has(store.root, sym := registry.tickers[t].sources[0].symbol)
         ]
+    if event_replay.is_contracts(registry, unit):
+        return [f"{s.dataset}/{s.symbol}" for s in event_replay.series_of(registry, unit)
+                if not store.bars(s)]  # fmt: skip
     found, optional = records(registry, store, [unit]), harness_series(registry, unit)
     return [f"{s.dataset}/{s.symbol}" for s, lines in found.items()
             if s not in optional and not lines]  # fmt: skip

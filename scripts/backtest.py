@@ -302,6 +302,59 @@ def _run_betting(
     return unit, result
 
 
+def _run_contracts(
+    registry: Any, unit: Any, root: Path, now: datetime
+) -> tuple[Any, Any]:  # pragma: no cover (network and contract replay)
+    """Pull bill rates, then replay a prediction-market strategy on its contracts (#1496).
+
+    The series' markets come from the first store that holds every series. The stores are the
+    strategy's store, the root store, and the staging folder of ``scripts/pull_series.py``.
+
+    Args:
+        registry: The loaded registry.
+        unit: The prediction-market strategy.
+        root: Local store root containing ``<strategy>`` and ``shared``.
+        now: Evaluation timestamp, UTC.
+
+    Returns:
+        The strategy unit and its :class:`Evaluation`.
+
+    Raises:
+        SystemExit: No contract ``step`` function, or no store holds the series.
+    """
+    from open_familyoffice import event_replay as contracts
+    from open_familyoffice.cash import RISK_FREE
+    from open_familyoffice.fetchers import FETCHERS
+    from open_familyoffice.pullcache import SHARED, pull_through
+    from open_familyoffice.schedule import DAILY
+    from open_familyoffice.store import Store
+
+    step = contracts.step_for(unit)
+    if step is None:
+        raise SystemExit(f"{unit.id} has no contract step() in strategies/")
+    store = Store(root / unit.id)
+    plan = {(RISK_FREE, DAILY): DAILY}
+    seed_cache(Store(root / SHARED), plan)
+    pull_through(store, Store(root / SHARED), FETCHERS, plan, now)
+    sources = contracts.series_of(registry, unit)
+    staging = Path.home() / ".cache/open-familyoffice/volume-staging/prediction-markets"
+    found = next((Store(c) for c in (store.root, root, staging)
+                  if all(Store(c).bars(s) for s in sources)), None)  # fmt: skip
+    if found is None:
+        raise SystemExit(f"{unit.id}: no store holds {', '.join(s.symbol for s in sources)}")
+    print(f"running the contract replay on {unit.id}", file=sys.stderr, flush=True)
+    result = contracts.evaluate(
+        unit,
+        contracts.load(found, sources, now),
+        step,
+        now,
+        bill_records=store.records(RISK_FREE, DAILY),
+        family=recorded_family(registry, unit),
+    )
+    store.evaluate(result)
+    return unit, result
+
+
 def run(
     strategy: str,
     root: Path,
@@ -327,7 +380,7 @@ def run(
     Raises:
         SystemExit: The strategy has neither a rule nor code.
     """
-    from open_familyoffice import betting, units
+    from open_familyoffice import betting, event_replay, units
     from open_familyoffice.costs import VENUES
     from open_familyoffice.fetchers import FETCHERS
     from open_familyoffice.harness import Settings, evaluate
@@ -338,6 +391,8 @@ def run(
     unit = registry.strategies[strategy]
     if betting.is_betting(registry, unit):
         return _run_betting(registry, unit, root, datetime.now(UTC))
+    if event_replay.is_contracts(registry, unit):
+        return _run_contracts(registry, unit, root, datetime.now(UTC))
     code = targets_for(unit)
     if code is None:
         raise SystemExit(f"{strategy} has no rule, and no code in strategies/")
