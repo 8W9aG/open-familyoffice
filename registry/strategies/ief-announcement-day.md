@@ -31,3 +31,32 @@ The payroll and PPI releases are the scheduled news that moves Treasury prices m
 Expected: a mean daily excess return over bills on the days held of about 0.05% to 0.1%, as the paper found for the 10-year bond, which is about 1% to 2% a year with IEF held about 24 days a year. So the net Sharpe ratio is above 0 and the deflated Sharpe ratio passes the harness's level.
 
 Refuted if the net mean excess return over bills is at or below 0, or the deflated Sharpe ratio is below the harness's level. The source's sample ends in December 1993, and IEF's data start in 2002, so the whole backtest is out of sample. The paper itself warns that the effect depends on the sample period.
+
+## The result
+
+**Rejected.** Run on 2002-08-01 to 2026-12-02, 6,124 daily periods, from IEF's first bar. One trial.
+
+| Metric | Strategy, net |
+| --- | --- |
+| Return a year | -1.9% |
+| Volatility | 2.5% |
+| Sharpe ratio | -1.45 |
+| Max drawdown | -41.6% |
+| Time in market | 9.7% |
+| Deflated Sharpe ratio | 0.000 (level 0.95) |
+
+The benchmark is cash, which earned 1.8% a year. The rule held IEF on 597 release days, about 24 a year, as planned. Each day held is the release day's close to close: the record's held days are the days in `release.50` and `release.46`. It failed the deflated Sharpe ratio, StepM and the excess after costs and tax. Its costs take 255% of its Sharpe ratio before costs, so the trading-speed check warns.
+
+**The thesis did not hold, before costs or after them.** From IEF's closes (dividends included) and the bill rate in the record, IEF's mean excess return over bills was 0.016% on the 597 release days (t = 0.76), against 0.006% on the other 5,528 days (t = 1.13). That is a sixth of the 0.098% that the paper found for the 10-year bond, and it is not different from 0. By halves, the release-day mean of IEF's own return was 0.022% in 2002–2012, against 0.028% on other days, and 0.019% in 2013–2026, against 0.003%. So any release-day premium after 2012 is small and noisy, and it was absent before. After costs, the days held lost 0.065% each on average against bills. The harness estimates IEF's spread from each day's high, low and close, and a news day has a wide range, so each round trip cost about 13 bp. IEF's quoted spread is about 1 bp, so this estimate overstates the cost. But with a gross premium of 1.6 bp a day, even a 1 bp spread on each side leaves almost nothing.
+
+**After the source.** The source's sample ends in December 1993 and IEF starts in 2002, so all 6,124 periods are after it. The mean excess over the benchmark after the date is -0.015% a period. The edge did not survive out of sample. The paper's own footnote said that it depends on the sample period.
+
+## What it had to do without
+
+- **Constant-maturity Treasuries before 2002.** The paper priced bonds from the Fed's constant-maturity yields from 1969. IEF starts in 2002, so the in-sample span can't be checked with the same instrument.
+- **IEF's quoted spread.** The registry gives IEF no quoted spread, so the harness uses its range estimate, which is widest on news days, the only days this rule trades. This is recorded under `wanted`.
+- **The release days as scheduled.** FRED's release days include days with only annual revisions, such as the PPI's seasonal factors, and a Monday release is missed.
+
+## Literature issues
+
+- Jones, Lamont and Lumsdaine (1998): #1578.
