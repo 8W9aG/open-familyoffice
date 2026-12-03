@@ -3,7 +3,7 @@
   "fingerprint": "642ec9798ff45fb0912a0dae5aa1167b56bd459ca8e563984d5050e6e0351f48",
   "family": "time-series-momentum",
   "context": "afc77a0a8c244702dd066adceb4cdf07e3b0b1a6570e191abec0ecda9631c97f",
-  "run": "2026-12-03T06:21:02.206382+00:00",
+  "run": "2026-12-03T18:04:59.729807+00:00",
   "start": "1994-02-02T05:00:00+00:00",
   "end": "2026-12-03T00:00:00+00:00",
   "periods": 9753,
@@ -17,7 +17,7 @@
     {
       "name": "deflated Sharpe ratio",
       "passed": false,
-      "reason": "DSR 0.850 against the level 0.95, over 9 trial(s)"
+      "reason": "DSR 0.852 against the level 0.95, over 10 trial(s)"
     },
     {
       "name": "StepM",
@@ -77,7 +77,7 @@
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): SPY, 8519 bars: gaps not counted, 0 runs of 5 or more equal closes, 1 suspect moves, first 2007-02-27T05:00:00+00:00, 7143 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): SPY, 8519 bars: gaps not counted, 0 runs of 5 or more equal closes, 1 suspect moves, first 2007-02-27T05:00:00+00:00, 0 times revised"
     },
     {
       "name": "data quality",
@@ -972,7 +972,7 @@
     "mean gross exposure": 0.9996814939758034,
     "time in market": 1.0,
     "capital efficiency": 0.054750767530102384,
-    "dsr": 0.8504229037087534,
+    "dsr": 0.8521076537985692,
     "sharpe": 0.03732556590415694,
     "sharpe, excess": 0.02556339953959167,
     "beta, benchmark": 0.5368384394851082

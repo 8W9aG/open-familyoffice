@@ -1,0 +1,141 @@
+"""How a contract order buys and how a position sells, at the trades after a decision.
+
+There is no historical order book of Kalshi's contracts, so the trades are the only evidence of
+a price. :func:`fill` buys at later trades, as a taker or as a maker. :func:`sell` sells at
+later trades as a taker. :mod:`event_replay` calls both (#1496).
+"""
+
+from __future__ import annotations
+
+import bisect
+import math
+from dataclasses import dataclass
+from datetime import datetime, timedelta
+
+from open_familyoffice.costs import Fee
+from open_familyoffice.event_contracts import YES, Contract
+
+FILL_WINDOW = timedelta(days=1)  # how long after a daily decision an order can still fill
+
+
+@dataclass(frozen=True)
+class Fill:
+    """What an order bought.
+
+    Attributes:
+        quantity: The contracts bought.
+        cost: The money paid, with the fees.
+        fees: The fees in it.
+    """
+
+    quantity: float
+    cost: float
+    fees: float
+    last: datetime | None = None
+
+
+@dataclass(frozen=True)
+class Sale:
+    """What a sale sold.
+
+    Attributes:
+        quantity: The contracts sold.
+        proceeds: The money received, less the fees.
+        fees: The fees in it.
+    """
+
+    quantity: float
+    proceeds: float
+    fees: float
+
+
+def fill(
+    contract: Contract,
+    side: str,
+    after: datetime,
+    budget: float,
+    fee: Fee,
+    limit: float | None = None,
+    window: timedelta = FILL_WINDOW,
+) -> Fill:
+    """Buy one side of a contract as a taker or as a maker, at the trades after a decision.
+
+    Only trades after ``after``, within ``window`` and before the close, can fill.
+    With no ``limit``, the order is a taker's. Each trade in which a taker bought the same side
+    fills at its price, up to its size, and pays the taker fee. With a ``limit``, the order is
+    a maker's. Each trade in which a taker bought the other side can fill it. The trade's
+    price for this side must be strictly below the limit. It fills at the limit, up to the
+    trade's size, and pays the maker fee. The fills stop when the budget can't buy one more
+    contract. Each fill pays the fee as one order.
+
+    Args:
+        contract: The contract, with its trades.
+        side: :data:`YES` or :data:`NO`.
+        after: The time of the decision.
+        budget: The money to spend before fees.
+        fee: The venue's fee.
+        limit: None for a taker, or the maker's price of one contract of ``side``.
+        window: How long after ``after`` a trade can still fill the order.
+
+    Returns:
+        What it bought, with the time of its last fill. Nothing is bought when no trade fits.
+    """
+    maker = limit is not None
+    quantity = cost = fees = 0.0
+    last = None
+    end = min(after + window, contract.closes)
+    for t in contract.trades:
+        # A taker order matches a taker of the same side; a maker order, of the other side.
+        if t.time <= after or t.yes_taker == ((side == YES) == maker):
+            continue
+        if t.time >= end:
+            break
+        price = t.side_price(side)
+        if limit is not None:
+            if price >= limit:
+                continue
+            price = limit
+        if price <= 0:
+            continue
+        take = min(t.size, math.floor((budget - (cost - fees)) / price))
+        if take <= 0:
+            break
+        charge = fee(price, take, maker)
+        quantity, cost, fees = quantity + take, cost + price * take + charge, fees + charge
+        last = t.time
+    return Fill(quantity, cost, fees, last)
+
+
+def sell(contract: Contract, side: str, quantity: float, after: datetime, end: datetime,
+         fee: Fee) -> Sale:  # fmt: skip
+    """Sell one side of a contract as a taker, at the trades after ``after``.
+
+    Each trade in which a taker bought the other side sold this side at its price. So it
+    fills the sale at that price, up to its size, and pays the taker fee. Only trades after
+    ``after`` and before ``end`` and the close can fill.
+
+    Args:
+        contract: The contract, with its trades.
+        side: :data:`YES` or :data:`NO`, the side held.
+        quantity: The contracts to sell.
+        after: The time from which the sale can fill.
+        end: The time at which the sale stops for now.
+        fee: The venue's fee.
+
+    Returns:
+        What it sold. Nothing is sold when no trade fits.
+    """
+    sold = proceeds = fees = 0.0
+    end = min(end, contract.closes)
+    for t in contract.trades[bisect.bisect_right(contract.times, after) :]:
+        if t.yes_taker == (side == YES):
+            continue
+        if t.time >= end:
+            break
+        take = min(t.size, quantity - sold)
+        if take <= 0:
+            break
+        price = t.side_price(side)
+        charge = fee(price, take, False)
+        sold, proceeds, fees = sold + take, proceeds + price * take - charge, fees + charge
+    return Sale(sold, proceeds, fees)
