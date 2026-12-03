@@ -1,6 +1,7 @@
 """The dependency graphs to build, and how a graph is built from the store (#427)."""
 
 import json
+import logging
 import math
 import random
 from datetime import UTC, date, datetime, timedelta
@@ -260,7 +261,7 @@ def test_save_counts_each_test_in_the_ledger_and_keeps_the_graph(tmp_path):
 
 
 def test_a_pcmci_failure_keeps_the_granger_build_in_the_store_the_ledger_and_the_page(
-        tmp_path, monkeypatch):  # fmt: skip
+        tmp_path, monkeypatch, caplog):  # fmt: skip
     from labinacan.site import build as site_build
 
     from open_familyoffice import site
@@ -274,8 +275,11 @@ def test_a_pcmci_failure_keeps_the_granger_build_in_the_store_the_ledger_and_the
         raise MemoryError("pcmci ran out of memory")
 
     monkeypatch.setitem(graphs.BUILDERS, "pcmci", fail)
+    caplog.set_level(logging.INFO, logger=graphs.log.name)
     with pytest.raises(MemoryError, match="^pcmci ran out of memory$"):
         save(store, g, AS_OF)
+    kept = f"granger: kept 10 edges as of {AS_OF.isoformat()}"
+    assert kept in [r.getMessage() for r in caplog.records if r.name == graphs.log.name]
     as_of, edges = store.graph(graphs.NAME, AS_OF)
     assert as_of == AS_OF and len(edges) == 10 and {e.method for e in edges} == {"granger"}
     assert store.builds(graphs.NAME, AS_OF).keys() == {"granger"}
