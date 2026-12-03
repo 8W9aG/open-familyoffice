@@ -33,6 +33,8 @@ def test_the_schedule_page_gives_each_year_s_days_in_either_shape():
                date(2010, 11, 19)],
     }  # fmt: skip
     assert cal.schedule_days("<p>no schedule</p>") == {}
+    script = "<p>2026 Dates<script>x</script>May 1</p>"  # a script between two words
+    assert cal.schedule_days(script) == {2026: [date(2026, 5, 1)]}
     # Only what comes before the first footnote is a release day.
     twice = "<p>2026 Dates</p><p>May 1</p>*Delayed release date<p>2027 Dates</p><p>May 7</p>"
     assert cal.schedule_days(twice + "*Delayed release date") == {2026: [date(2026, 5, 1)]}
@@ -56,6 +58,8 @@ def test_federal_holidays_are_on_their_observed_days():
     assert date(2005, 12, 26) in cal.federal_holidays(2005)  # Christmas on a Sunday
     assert cal._nth(2024, 12, 0, -1) == date(2024, 12, 30)  # December's last Monday
     assert cal._nth(2026, 8, 4, -1) == date(2026, 8, 28)  # a month that ends on a Monday
+    assert cal._nth(2024, 12, 1, -1) == date(2024, 12, 31)  # a month's last day itself
+    assert cal._nth(2025, 9, 0, 1) == date(2025, 9, 1)  # a month's first day itself
 
 
 @pytest.mark.parametrize(("report", "out"), [

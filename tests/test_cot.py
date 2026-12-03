@@ -167,6 +167,8 @@ def test_a_market_s_series_asks_for_its_code_from_where_it_starts():
     last = _et(date(2026, 11, 20)).astimezone(UTC).isoformat()
     cot.pull_symbol("legacy.GC", last, get, NOW)  # two weeks before the last release
     assert _params(get.asked[-1])["$where"].endswith(">= '2026-11-06'")
+    newest = _et(date(2026, 11, 30)).astimezone(UTC).isoformat()
+    assert cot.pull_symbol("legacy.GC", newest, get, NOW) == []  # nothing after the last bar
 
 
 def test_the_release_series_reads_the_legacy_report_s_dates():

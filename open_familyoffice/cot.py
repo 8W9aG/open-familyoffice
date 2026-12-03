@@ -382,7 +382,8 @@ def pull_symbol(symbol: str, last: str | None, get: Get, now: datetime) -> list[
             return found
         stamp = datetime.fromisoformat(last).astimezone(UTC).isoformat()
         return [b for b in found if b.time > stamp]
-    name, _, ticker = symbol.partition(".")
+    # A symbol with a second dot is refused whichever dot splits it.
+    name, _, ticker = symbol.partition(".")  # pragma: no mutate, equivalent
     market = MARKETS.get(ticker)
     if name not in REPORTS or market is None or (name != LEGACY and name not in market.reports):
         valid = [RELEASE] + [f"{r}.{t}" for t, m in MARKETS.items() for r in (LEGACY, *m.reports)]

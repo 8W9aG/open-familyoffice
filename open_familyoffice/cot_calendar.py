@@ -250,10 +250,14 @@ def rule_release(report: date) -> datetime:
     Returns:
         The release, in ET.
     """
-    friday = report + timedelta(days=(FRIDAY - report.weekday()) % 7)
+    # A report is on a weekday, so the difference is never below -2 and % 8 gives the same.
+    friday = report + timedelta(days=(FRIDAY - report.weekday()) % 7)  # pragma: no mutate
     if friday == report:  # a report on a Friday comes out a week later
         friday += timedelta(days=7)
-    span = (report + timedelta(days=n) for n in range(1, (friday - report).days + 1))
+    # A Saturday after the Friday never counts, so a longer span gives the same.
+    span = (
+        report + timedelta(days=n) for n in range(1, (friday - report).days + 1)
+    )  # pragma: no mutate
     day = friday
     if any(_closed(d) and d.weekday() <= FRIDAY for d in span):  # a weekend doesn't count
         day = friday + timedelta(days=1)
