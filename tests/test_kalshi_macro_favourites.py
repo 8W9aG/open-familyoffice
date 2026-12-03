@@ -49,3 +49,9 @@ def test_step_uses_the_defaults_and_reads_the_last_trade():
     assert k.step(AT, [_contract("W", 0.9, k.DAYS_TO_CLOSE + 1)], {})[0] == []
     assert k.step(AT, [_contract("H", 0.98, 2)], {})[0] == []
     assert k.step(AT, [_contract("L", 0.84, 2)], {})[0] == []
+
+
+def test_step_reads_its_window_and_stake_from_the_parameters():
+    params = {"days_to_close": 2, "stake": 0.05}
+    assert k.step(AT, [_contract("FAR", 0.9, 3)], params)[0] == []
+    assert k.step(AT, [_contract("NEAR", 0.9, 1)], params)[0] == [Order("NEAR", YES, 0.05)]
