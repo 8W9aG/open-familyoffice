@@ -261,7 +261,8 @@ def _run_betting(
         The strategy unit and its :class:`Evaluation`.
 
     Raises:
-        SystemExit: No betting ``step`` function or no match rows are available.
+        SystemExit: No betting ``step`` function, a division with no match file, or no match
+            rows.
     """
     from open_familyoffice import betting, football
     from open_familyoffice.cash import RISK_FREE
@@ -280,15 +281,12 @@ def _run_betting(
     divisions = [registry.tickers[t].sources[0].symbol for t in unit.tickers]
     # Look for match tables in the strategy store, the root store, or the local staging folder.
     staging = Path.home() / ".cache/open-familyoffice/volume-staging/football-data"
-    match_root = next(
-        (
-            cand
-            for cand in (store.root, root, staging)
-            if all((cand / football.MATCHES / f"{d}.jsonl").is_file() for d in divisions)
-        ),
-        store.root,
-    )
-    matches = betting.load_matches(match_root, divisions, now)
+    found = (c for c in (store.root, root, staging) if all(football.has(c, d) for d in divisions))
+    match_root = next(found, store.root)
+    try:
+        matches = betting.load_matches(match_root, divisions, now)
+    except FileNotFoundError as e:
+        raise SystemExit(f"{unit.id}: {e}") from e
     if not matches:
         raise SystemExit(f"{unit.id}: no match rows in {match_root / football.MATCHES}")
     print(f"running the betting evaluator on {unit.id}", file=sys.stderr, flush=True)

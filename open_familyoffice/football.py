@@ -27,6 +27,7 @@ import io
 import json
 import re
 import urllib.request
+from collections.abc import Iterable
 from datetime import UTC, date, datetime
 from pathlib import Path
 from typing import Any
@@ -167,6 +168,33 @@ def _file(root: Path, division: str) -> Path:
         The path. Every reserved character is escaped, so a code is one file.
     """
     return root / MATCHES / f"{quote(division, safe='')}.jsonl"  # pragma: no mutate
+
+
+def has(root: Path, division: str) -> bool:
+    """Whether a store has a file of match rows for a division (#1558).
+
+    Args:
+        root: The store's root.
+        division: The division's code.
+
+    Returns:
+        True when the division's file exists. It can still hold no completed match.
+    """
+    return _file(root, division).is_file()
+
+
+def require(root: Path, divisions: Iterable[str]) -> None:
+    """Stop when a division has no file of match rows, so its matches are not lost (#1558).
+
+    Args:
+        root: The store's root.
+        divisions: The divisions' codes.
+
+    Raises:
+        FileNotFoundError: A division has no file. The message names each such division.
+    """
+    if gone := [d for d in divisions if not has(root, d)]:
+        raise FileNotFoundError(f"no match file in {root / MATCHES} for {', '.join(gone)}")
 
 
 def _lines(path: Path) -> list[dict[str, Any]]:
