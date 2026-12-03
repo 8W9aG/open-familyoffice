@@ -1,0 +1,31 @@
+# The dollar carry trade: short the dollar while foreign rates are above US rates
+
+Draw `draw-1203003540`: an explore draw for a quarterly strategy in the fx market. This thesis was written before any test.
+
+## The claim
+
+The dollar as a whole earns a premium that changes with the gap between the average foreign short rate and the US short rate. When the average short rate of the developed currencies is above the US rate, a basket of foreign currencies bought against the dollar earns more than it costs. When the average is below the US rate, the dollar bought against the basket earns more. This is a time-series bet on the dollar against all currencies at once. It is different from `g10-fx-carry`, which ranks pairs against each other and has no net position in the dollar. At the start of each quarter, hold EURUSD, GBPUSD, AUDUSD and NZDUSD all long when the average 3-month rate of seven developed currencies is above the US 3-month rate, and all short otherwise. The net Sharpe ratio is above 0 and above that of the four pairs bought and held.
+
+## The mechanism
+
+Lustig, Roussanov and Verdelhan model the US price of risk as countercyclical. In a US recession, the Federal Reserve cuts rates below the rest of the world's, and the dollar's risk premium is high: a foreign currency bought against the dollar loses in the next US bad times. The investor who holds the foreign basket bears the risk of a dollar rise in bad times, and is paid for it. When US rates are above the world's, the premium turns, and the investor is paid to hold the dollar. Those who lose are holders who don't time the dollar against the rate gap: official reserve managers, importers and exporters who hedge at fixed ratios, and investors who hold the dollar as a safe asset whatever its rate.
+
+## The sources
+
+- Lustig, Roussanov and Verdelhan (2014), "Countercyclical Currency Risk Premia", *Journal of Financial Economics* 111(3), 527–553 (NBER working paper w16427, revised January 2012). The working paper's text was read. Its rule: "Investors go long all foreign currencies when the average foreign interest rate (across all developed countries) is above the U.S. short-term interest rate, and short all foreign currencies otherwise." Its data: "We build end-of-month series from November 1983 to June 2010." **Sample end: 2010-06-30. Published: 2014** (the JFE volume; the issue month was not read). The paper reports a Sharpe ratio above 0.50 for the strategy, and says that a pair-by-pair carry rule, on each currency's own rate gap, gives only about 0.3. That source backtest isn't evidence here.
+- `g10-fx-carry` and `fx-carry-change`: carry across the same pairs, ranked against each other.
+
+## The exact rule
+
+- Tickers: EURUSD, GBPUSD, AUDUSD and NZDUSD, each with its quoted spread, its two short rates as carry (#1081) and IBKR's FX commission (#1189). These four quote the foreign currency against the dollar, so a long position in each is a long position in the foreign currency.
+- Horizon: quarterly, on daily bars.
+- Signal: the sum over seven developed currencies of the currency's OECD 3-month interbank rate less the US rate (`IR3TIB01USM156N`), each read from FRED as known at the bar. The seven rates are the euro area's, the UK's, Australia's, New Zealand's, Japan's, Canada's and Switzerland's (`IR3TIB01{EZ,GB,AU,NZ,JP,CA,CH}M156N`), the same rates that the registered pairs earn as carry. The sum is above 0 exactly when the equal-weighted average of the seven is above the US rate. The grammar has no sum, so the score adds each gap with `difference(a, difference(zero, b))`.
+- Sizing: `side: sign`, equal weights. All four pairs get the same score, so all four are long when the sum is above 0, and all four short when it is below 0.
+- Benchmark: the default, the four pairs bought and held in equal shares.
+- Source split at 2010-06-30.
+
+## The result expected, and what refutes it
+
+Expected: a net Sharpe ratio above 0 and above the benchmark's. The Yahoo FX history starts about 2004, so only about six years are before the source's sample end, and most of the backtest is out of sample. From 2009 to 2015 and again from 2020 to 2021, every developed rate was near 0, so the gap is small and its sign may change from noise. The signal is strongest from 2017 to 2019 and from 2022 on, when US rates were above most others, and the rule holds the dollar.
+
+Refuted if the net Sharpe ratio is at or below 0 or at or below the benchmark's, if the deflated Sharpe ratio is below the harness's level, or if the mean excess over the benchmark after 2010-06-30 is not above 0.
