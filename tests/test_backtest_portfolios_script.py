@@ -67,3 +67,51 @@ def test_a_portfolio_record_without_contributions_keeps_none():
                    weights={})  # as betting_portfolios.evaluate gives it (#1529)  # fmt: skip
     kept = bp._portfolio_record(reg, p, bets, AT)
     assert (kept[backtests.WEIGHTS], kept[backtests.CONTRIBUTIONS]) == ({}, {})
+
+
+class _Ledger:
+    """A ledger that keeps the ids of the trials it records."""
+
+    def __init__(self):
+        self.ids = []
+
+    def add(self, unit, *_args, **_kwargs):
+        self.ids.append(unit)
+
+
+def _evaluate_twice(monkeypatch, capsys, quiet):
+    """Evaluate the test world's portfolio under two ids, and give the stderr text."""
+    from dataclasses import replace
+
+    from labinacan.progress import QUIET_ENV
+
+    from open_familyoffice.harness import Settings
+    from tests.test_harness import AT, FREE
+    from tests.test_portfolios import TARGETS, _world
+
+    if quiet:
+        monkeypatch.setenv(QUIET_ENV, "1")
+    else:
+        monkeypatch.delenv(QUIET_ENV, raising=False)
+    reg, p, records = _world()
+    items, ledger = [p, replace(p, id="second")], _Ledger()
+    evals, timings = bp._evaluate_all(reg, records, items, TARGETS, Settings(FREE), ledger, AT)
+    assert list(evals) == list(timings) == ledger.ids == [p.id, "second"]
+    return p.id, capsys.readouterr().err
+
+
+def test_each_portfolio_says_when_its_evaluation_starts(monkeypatch, capsys):
+    first, err = _evaluate_twice(monkeypatch, capsys, quiet=False)
+    assert f"[1/2] evaluating portfolio {first}\n" in err
+    assert "[2/2] evaluating portfolio second\n" in err
+
+
+def test_the_quiet_option_silences_the_portfolio_lines(monkeypatch, capsys):
+    _first, err = _evaluate_twice(monkeypatch, capsys, quiet=True)
+    assert "evaluating portfolio" not in err
+
+
+def test_the_baseline_holds_each_strategy_with_equal_weight():
+    p = bp.equal_weight(["a", "b"])
+    assert (p.id, p.weighting) == ("equal-1-over-n", "equal")
+    assert [(h.strategy, h.weight) for h in p.holdings] == [("a", None), ("b", None)]
