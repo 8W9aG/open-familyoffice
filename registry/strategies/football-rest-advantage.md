@@ -2,6 +2,12 @@
 
 Draw `draw-1203173443`: an explore draw for a weekly strategy in the sports betting market. This thesis was written before any test. A betting strategy is replayed match by match, so the run is on match dates. The weekly horizon is the rule's clock: it reads only the days between each team's league matches, which change from week to week.
 
+## In brief
+
+- **Claim:** A team that played 3 or more days later than its opponent is tired, and the odds don't price it, so the rested team is too long.
+- **Rule:** Bet one unit at the best pre-match price on a team with 7 to 14 days of rest against an opponent with at most 4.
+- **Result:** Sharpe -0.31 and -7.5% a year, against bills' +1.9% a year, from 2000 to 2026, with a drawdown of 96%; rejected.
+
 ## The claim
 
 When one team played its last league match at least 3 days later than its opponent did, and so has at most 4 days of rest against at least 7, the rested team wins more often than its odds say. So back the rested team, one unit, at the best pre-match price among individual bookmakers. Over the ten registered divisions, the return per unit staked is above 0.
@@ -34,3 +40,41 @@ A schedule makes the difference in rest. In the second divisions of Germany and 
 Expected: a return per unit staked above 0 on the rested team, and a mean closing line value above 0, as the market learns of the rest late.
 
 The claim is refuted if the return per unit staked is at or below 0, or the deflated Sharpe ratio is below the harness's level. It is weakened, but the mechanism supported, if the bets on the rested team lose less than random bets at the best price.
+
+## The result
+
+Rejected. Run on 2000-08-11 to 2026-05-24, 6,009 match dates, with 5,693 bets.
+
+| Measure | Value | Reference |
+| --- | --- | --- |
+| Return per unit staked | -3.2% | Random bets: -7.3%; the favourite at the average price: -5.0% |
+| Mean closing line value | -2.3% | 37.7% of bets beat the closing line |
+| Bankroll Sharpe ratio | -0.31 | -7.5% a year, against bills' +1.9% a year |
+| Max drawdown | -95.6% | — |
+| Deflated Sharpe ratio | 0.06 | Level 0.95, over 1 trial |
+| Mean gross exposure | 0.95% | The harness's least is 1% |
+
+The claim is refuted: the return per unit staked is below 0, and the bets lost on the closing line, so the market did not learn of the rest late. The weak form holds only in part. The rested team lost less than random bets, but random bets are on the average price, and every side at the best price loses less (`football-midweek-away`).
+
+A diagnostic outside the harness took the same 5,693 matches and the tired team's best price in each. Its counts are the unit's.
+
+| Bet at the best price | Rested team | Tired team |
+| --- | --- | --- |
+| All matches | -3.2% | -4.6% |
+| At home / away | -0.9% / -5.5% | -2.8% / -6.4% |
+| To 2012 / from 2013 | -7.8% / +1.7% | -9.0% / +0.2% |
+| E1 / E2 / E3 (935, 1,560, 1,400 bets) | +0.6% / -5.3% / -5.1% | +2.2% / -7.6% / -2.0% |
+| F2 / D2 (740, 186 bets) | -6.9% / +9.0% | -13.7% / -10.0% |
+
+The rested team beat the tired team by 1.4 points per unit staked. One bet's return has a standard deviation of about 1.3 units, so over 5,693 bets the standard error of that gap is about 2 to 3 points. The gap is noise. The split at 2013 was chosen after the test, and both sides gain from it: the best price got better as more bookmakers were in the files. No division was chosen from this table, and none will be.
+
+## What it did without
+
+- **Cup and European matches.** The files hold only league matches, so a team that played a cup match on Wednesday shows the rest from its last league match. Most rest gaps that the rule sees come from the league's own schedule, and most of the gaps that matter in the top divisions come from cups and Europe. This is why D1 had only 40 bets. A list of every competitive match of each club would measure rest properly.
+- **Kickoff times.** Rest is counted in days, not hours. Kickoff times exist only from 2019/20.
+- **A source that tests the odds.** No paper that the search found tests whether football odds price rest. The thesis rests on a study of injuries and on a counter-claim from the NFL.
+
+## Literature
+
+- #1744: Dupont et al. (2010), the recovery between two matches in a week.
+- #1745: Lopez and Bliss (2024), the rest advantage in the NFL and the point spread.
