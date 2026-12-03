@@ -1,0 +1,9 @@
+name: US commercial crude oil stocks excluding the SPR, weekly (thousand barrels)
+market: economic
+venue: US Energy Information Administration, Weekly Petroleum Status Report
+regulated: false
+currency: USD
+tradable: false
+sources:
+  - dataset: macro-calendar
+    symbol: wpsr.crude
