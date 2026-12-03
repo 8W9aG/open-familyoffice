@@ -1,0 +1,15 @@
+name: Gold/silver pairs and overnight gold, equal weights, hourly
+description: "Two hourly precious-metals ETF strategies, each with half of the capital at all times: gold-silver-ratio-hourly (market-neutral GLD/SLV ratio reversion) and precious-metals-overnight-gld (long GLD from the 15:30 ET bar to the close of the next 09:30 ET bar). They seldom hold at the same time, and their hourly net returns are almost uncorrelated. Fixed weights read no variance, so they can't give all of the capital to whichever sleeve is open, as shrunk_min_variance did in commodities-hourly-minvar. Orders on GLD net out before IBKR costs."
+status: prelive
+weighting: equal
+strategies:
+  - strategy: gold-silver-ratio-hourly
+  - strategy: precious-metals-overnight-gld
+wanted:
+  - dataset: polygon-us-etf-intraday
+    provider: Polygon.io
+    access: paid
+    cost: "$29/month"
+    adds: "15+ years of hourly OHLCV bars for NYSE Arca ETFs (GLD, SLV) back to 2006, in place of Yahoo Finance's 730-day hourly history."
+    expected: "Tests the two-sleeve portfolio over the gold and silver bear markets of 2011-2015 and 2021-2022, so that DSR and StepM have enough power, and out of the sample on which the sleeves were chosen."
+    impact: high
