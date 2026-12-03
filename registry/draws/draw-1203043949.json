@@ -1,0 +1,34 @@
+{
+  "id": "draw-1203043949",
+  "drawn_at": "2026-12-03T04:39:49.976273+00:00",
+  "seed": 976273,
+  "kind": "strategies",
+  "mode": "explore",
+  "market": "bonds",
+  "horizon": "daily",
+  "unit": null,
+  "notes": [],
+  "redraws": [
+    "market prediction markets: no registered dataset prices it",
+    "market futures options: no registered dataset prices it"
+  ],
+  "suggestions": {
+    "tickers": [
+      "AGG",
+      "IEF",
+      "HYG",
+      "TLT"
+    ],
+    "datasets": [
+      "yahoo-finance"
+    ],
+    "signals": [
+      "french-library",
+      "aqr-data-library",
+      "alpha-vantage",
+      "spinco-prices",
+      "sec-text"
+    ]
+  },
+  "branch": "experiment/draw-1203043949"
+}
