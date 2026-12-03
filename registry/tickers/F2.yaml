@@ -1,0 +1,8 @@
+name: French Ligue 2 (F2)
+market: sports betting
+venue: football-data.co.uk
+regulated: true
+currency: EUR
+sources:
+  - dataset: football-data
+    symbol: F2

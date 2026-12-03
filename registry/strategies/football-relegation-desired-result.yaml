@@ -1,0 +1,38 @@
+name: Back the result that the team fighting relegation needs on the last day, in five second divisions
+description: "A revision of football-relegation-sensitive-games-second-divisions. It bets on the paper's outcome, the desired result, in every second division of the paper's Appendix B that football-data's files cover: the Championship (E1), the 2. Bundesliga (D2), Ligue 2 (F2), the Segunda División (SP2) and Serie B (I2) (Elaad, Kantor and Krumer 2018). Before each match date, it builds each division's table for the season from the earlier results, with no point deductions. A match is sensitive when it is team A's last of the season, team A can still finish in the bottom places and can still finish above them, and team B can't finish in them and can't reach the top places. When a draw keeps team A up for certain, it backs team A's win and the draw with one unit, split so that both pay the same. Otherwise it backs team A's win with one unit. A unit is 1% of the bankroll, at the best pre-match price among the individual bookmakers in football-data's files. The benchmark is cash. It is prelive: it trades nothing until promoted."
+family: football-relegation-sensitive-games
+horizon: weekly
+status: prelive
+tickers: [E1, D2, F2, SP2, I2]
+benchmark: cash
+parameters:
+  rounds_left: 1
+  E1_relegated: 3
+  D2_relegated: 3
+  F2_relegated: 3
+  SP2_relegated: 4
+  I2_relegated: 4
+  I2_19_relegated: 3
+  E1_top: 6
+  D2_top: 3
+  F2_top: 5
+  SP2_top: 6
+  I2_top: 8
+  unit_stake: 0.01
+source:
+  cite: Elaad, Kantor and Krumer (2018)
+  sample_end: 2013
+  published: 2018
+wanted:
+  - dataset: league-point-deductions
+    provider: rsssf.com league tables
+    access: free
+    adds: Each season's point deductions, relegation places and tie-breaks, to build the true table
+    expected: Removes false sensitive matches, and finds each draw that is enough on goal difference
+    impact: medium
+  - dataset: second-divisions-low-cpi
+    provider: a bookmaker odds archive with Russia's, Turkey's, Greece's and Serbia's second divisions
+    access: paid
+    adds: The paper's second divisions in the countries with its largest effect
+    expected: Tests the claim where the paper says it is strongest, with more sensitive matches each season
+    impact: high
