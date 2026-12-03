@@ -10,10 +10,11 @@ from pathlib import Path
 import pytest
 from labinacan.site import build as site_build
 
-from open_familyoffice import site
+from open_familyoffice import backtests, site
 from open_familyoffice.costs import CHECKED, VENUES, CostModel
 from open_familyoffice.evaluation import Check, Estimate, Evaluation
 from open_familyoffice.harness import Settings, evaluate
+from open_familyoffice.labels import periods_a_year
 from open_familyoffice.metrics import cvar, max_drawdown, psr, sharpe, sortino
 from open_familyoffice.store import Store
 from open_familyoffice.tearsheet import (
@@ -25,6 +26,7 @@ from open_familyoffice.tearsheet import (
     paper_benchmark,
     paper_market,
     part,
+    recorded,
     underwater_chart,
     years,
 )
@@ -471,3 +473,37 @@ def test_a_weight_that_varies_has_no_contribution():
     assert found.rows[2].weight == "100.0%" and found.rows[2].contribution != "—"
     assert found.varies
     assert not table(times, a, (), {"a": a}, {"a": 1.0}).varies
+
+
+def test_a_weight_that_varies_shows_its_mean_and_the_record_s_contribution():
+    from open_familyoffice.tearsheet_members import table
+
+    times = [(T0 + timedelta(days=i)).isoformat() for i in range(10)]
+    a, b = [0.01, -0.01] * 5, [0.02, -0.005] * 5
+    found = table(times, a, (), {"a": a, "b": b}, {"a": None, "b": None},
+                  {"a": 0.25, "b": 0.75}, {"a": 0.001, "b": 0.002})  # fmt: skip
+    per_year = periods_a_year(10, times[0], times[-1])
+    assert [(m.weight, m.contribution) for m in found.rows[:2]] == [
+        ("25.0%", f"{0.001 * per_year:.1%}"), ("75.0%", f"{0.002 * per_year:.1%}")]  # fmt: skip
+    assert found.mean and not found.varies
+    # A fixed weight takes the record's share too, and the mean doesn't replace it.
+    fixed = table(times, a, (), {"a": a}, {"a": 1.0}, {"a": 0.5}, {"a": 0.003})
+    shown = (fixed.rows[0].weight, fixed.rows[0].contribution)
+    assert shown == ("100.0%", f"{0.003 * per_year:.1%}")
+    assert not fixed.mean
+
+
+def test_the_backtest_part_reads_the_record_s_weights_and_contributions():
+    rows = _series([0.01, -0.02, 0.03, 0.01])
+    metrics = {"contribution a return": Estimate(0.004)}
+    record = replace(_record(rows), members={"a": (0.02, -0.01, 0.0, 0.01)}, weights={"a": 0.8},
+                     metrics=metrics)  # fmt: skip
+    shown = backtest(record, {"a": None}).members.rows[0]
+    per_year = periods_a_year(4, rows[0][0], rows[-1][0])
+    assert (shown.weight, shown.contribution) == ("80.0%", f"{0.004 * per_year:.1%}")
+    kept = backtests.Recorded({"series": [list(r) for r in rows],
+                               backtests.MEMBERS: {"a": [0.02, -0.01, 0.0, 0.01]},
+                               backtests.WEIGHTS: {"a": 0.8},
+                               backtests.CONTRIBUTIONS: {"a": 0.004}}, True)  # fmt: skip
+    shown = recorded(kept, {"a": None}).members.rows[0]
+    assert (shown.weight, shown.contribution) == ("80.0%", f"{0.004 * per_year:.1%}")

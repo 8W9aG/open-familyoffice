@@ -72,7 +72,7 @@
     </tbody>
   </table>
 </div>
-{% if table.varies %}<p class="mt-2 text-xs text-slate-600 dark:text-slate-400">The portfolio's rule sets each weight again at each rebalance. The record doesn't keep those weights yet, so the table shows no contribution (#1519).</p>{% endif %}
+{% if table.varies %}<p class="mt-2 text-xs text-slate-600 dark:text-slate-400">The portfolio's rule sets each weight again at each rebalance. This record is from before #1519 and doesn't keep those weights, so the table shows no contribution.</p>{% elif table.mean %}<p class="mt-2 text-xs text-slate-600 dark:text-slate-400">The portfolio's rule sets each weight again at each rebalance. So each weight is its mean over the run, and each contribution uses the weight in force in each period (#1519).</p>{% endif %}
 {% endmacro %}
 
 {# Each year's months, filled by the size and the sign of the return. #}

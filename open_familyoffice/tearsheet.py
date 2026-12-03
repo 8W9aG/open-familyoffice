@@ -271,7 +271,9 @@ def part(title: str, series: Sequence[tuple[str, float, float]],
          extra: Sequence[tuple[str, str]] = (),
          bills: Sequence[float] = (),
          members: Mapping[str, Sequence[float]] | None = None,
-         weights: Mapping[str, float | None] | None = None) -> Part | None:  # fmt: skip
+         weights: Mapping[str, float | None] | None = None,
+         means: Mapping[str, float] | None = None,
+         shares: Mapping[str, float] | None = None) -> Part | None:  # fmt: skip
     """One part of the tearsheet, or None when it has too few returns to say anything.
 
     Args:
@@ -281,7 +283,11 @@ def part(title: str, series: Sequence[tuple[str, float, float]],
         bills: Each period's bill return, on the series' rows, or none (#1348).
         members: A portfolio's strategies' returns alone, on the series' rows, by id, or
             none (#1351). The equity chart draws them, and the part has their table.
-        weights: Each member's weight, by its id. It must name each member.
+        weights: Each member's weight, by its id, or None where the portfolio's rule
+            sets it again at each rebalance. It must name each member.
+        means: Each member's mean weight over the run, from the record (#1519).
+        shares: Each member's contribution to the mean return a period, from the
+            record (#1519).
 
     Returns:
         The part, or None with fewer than :data:`MIN_RETURNS` returns.
@@ -292,7 +298,7 @@ def part(title: str, series: Sequence[tuple[str, float, float]],
     returns = [row[1] for row in series]
     benchmark = [row[2] for row in series]
     per_year = periods_a_year(len(times), times[0], times[-1])
-    found = table(times, returns, bills, members, weights or {}) if members else None
+    found = table(times, returns, bills, members, weights or {}, means, shares) if members else None
     return Part(times[0], times[-1], (*extra, *numbers(returns, per_year, bills)),
                 equity_chart(title, returns, benchmark, members), underwater_chart(returns),
                 tuple(years(times, returns)), found)  # fmt: skip
@@ -314,8 +320,10 @@ def backtest(record: Evaluation | None,
     """
     if record is None:
         return None
+    named = {sid: f"contribution {sid} return" for sid in record.members}
+    shares = {sid: record.metrics[k].value for sid, k in named.items() if k in record.metrics}
     return part("The backtest, net of costs", record.series, (), record.bills,
-                record.members, weights)  # fmt: skip
+                record.members, weights, record.weights, shares)  # fmt: skip
 
 
 def recorded(kept: Any, weights: Mapping[str, float | None] | None = None) -> Part | None:
@@ -331,7 +339,7 @@ def recorded(kept: Any, weights: Mapping[str, float | None] | None = None) -> Pa
     if kept is None:
         return None
     return part("The backtest in the repo, net of costs", kept.series, (), kept.bills,
-                kept.members, weights)  # fmt: skip
+                kept.members, weights, kept.weights, kept.contributions)  # fmt: skip
 
 
 def paper_market(ledger: Sequence[dict[str, Any]]) -> tuple[Market, Policy] | None:

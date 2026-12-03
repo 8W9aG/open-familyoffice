@@ -434,6 +434,10 @@ def test_a_portfolio_record_keeps_each_member_on_one_line():
         "b": [0.0, 0.03],
     }
     assert backtests.Recorded({}, True).members == {}  # a strategy's record, or one before #1351
+    kept = backtests.Recorded({backtests.WEIGHTS: {"a": 0.25}, backtests.CONTRIBUTIONS: {"a": 1}},
+                              True)  # fmt: skip
+    assert (kept.weights, kept.contributions) == ({"a": 0.25}, {"a": 1.0})
+    assert backtests.Recorded({}, True).weights == backtests.Recorded({}, True).contributions == {}
     assert json.loads(backtests.dumps({"portfolio": "p", backtests.MEMBERS: {"a": [1]}})) == {
         "portfolio": "p", backtests.MEMBERS: {"a": [1]}}  # fmt: skip
 

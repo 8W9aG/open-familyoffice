@@ -78,6 +78,17 @@ def _portfolio_record(
             sid: [round(float(r), backtests.DIGITS) for r in rs]
             for sid, rs in done.get(backtests.MEMBERS, {}).items()
         },
+        # Each strategy's mean weight, and its share of the mean return a period (#1519).
+        # The share uses the weight in force in each period. A rule such as HRP changes it.
+        backtests.WEIGHTS: {
+            sid: round(float(w), backtests.DIGITS) for sid, w in done.get("weights", {}).items()
+        },
+        # A betting portfolio's evaluation (#1529) has no contributions yet, so it keeps none.
+        backtests.CONTRIBUTIONS: {
+            sid: round(float(done["metrics"][key]["value"]), backtests.DIGITS)
+            for sid in done.get(backtests.MEMBERS, {})
+            if (key := f"contribution {sid} return") in done["metrics"]
+        },
     }
 
 

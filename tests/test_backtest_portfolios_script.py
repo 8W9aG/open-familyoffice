@@ -35,3 +35,35 @@ def test_a_portfolio_with_losses_has_a_sortino_ratio():
     returns = [0.01, -0.02, 0.03, -0.01, 0.02] * 4
     stats = bp._extra_stats(_result(returns), [0.0] * 20)
     assert stats["sortino"] > 0 and stats["sortino_se"] > 0
+
+
+def test_a_portfolio_record_keeps_each_mean_weight_and_contribution():
+    from open_familyoffice import backtests
+    from open_familyoffice.harness import Settings
+    from open_familyoffice.portfolios import evaluate_portfolio
+    from tests.test_harness import AT, FREE
+    from tests.test_portfolios import TARGETS, _world
+
+    reg, p, records = _world()
+    e = evaluate_portfolio(reg, records, p, TARGETS, AT, Settings(FREE))
+    kept = bp._portfolio_record(reg, p, e, AT)
+    assert kept[backtests.WEIGHTS] == {"a": 0.6, "b": 0.4}
+    shares = {s: round(e.metrics[f"contribution {s} return"].value, backtests.DIGITS) for s in "ab"}
+    assert kept[backtests.CONTRIBUTIONS] == shares
+
+
+def test_a_portfolio_record_without_contributions_keeps_none():
+    from dataclasses import replace
+
+    from open_familyoffice import backtests
+    from open_familyoffice.harness import Settings
+    from open_familyoffice.portfolios import evaluate_portfolio
+    from tests.test_harness import AT, FREE
+    from tests.test_portfolios import TARGETS, _world
+
+    reg, p, records = _world()
+    e = evaluate_portfolio(reg, records, p, TARGETS, AT, Settings(FREE))
+    bets = replace(e, metrics={k: v for k, v in e.metrics.items() if "contribution" not in k},
+                   weights={})  # as betting_portfolios.evaluate gives it (#1529)  # fmt: skip
+    kept = bp._portfolio_record(reg, p, bets, AT)
+    assert (kept[backtests.WEIGHTS], kept[backtests.CONTRIBUTIONS]) == ({}, {})

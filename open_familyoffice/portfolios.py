@@ -15,7 +15,8 @@ for the tearsheet (#236). Each strategy runs alone on the same market for that.
 from __future__ import annotations
 
 import statistics
-from collections.abc import Mapping, Sequence
+from bisect import bisect_right
+from collections.abc import Mapping, MutableMapping, Sequence
 from dataclasses import replace
 from datetime import datetime
 
@@ -117,7 +118,8 @@ def _tail_closes(bars: Sequence[Bar], need: int) -> list[float]:
 
 
 def combined(registry: Registry, portfolio: Portfolio, records: Records,
-             targets_of: Mapping[str, Targets], feed: Feed = basis) -> Policy:  # fmt: skip
+             targets_of: Mapping[str, Targets], feed: Feed = basis,
+             seen: MutableMapping[datetime, dict[str, float]] | None = None) -> Policy:  # fmt: skip
     """The portfolio as one policy: each strategy's checked targets times its weight, summed.
 
     Args:
@@ -126,6 +128,8 @@ def combined(registry: Registry, portfolio: Portfolio, records: Records,
         records: Each series' stored lines, for every held strategy.
         targets_of: Each held strategy's ``targets`` function, by its id.
         feed: What each strategy may see at a time.
+        seen: Where the policy writes the weights that it sets each time it acts, by the
+            time, or None to keep none. A windowed weighting sets them again each time (#1519).
 
     Returns:
         The policy.
@@ -160,7 +164,10 @@ def combined(registry: Registry, portfolio: Portfolio, records: Records,
                 for t, src in sources.items()
             }
         out: dict[str, float] = {}
-        for sid, w in weights(portfolio, shares, closes).items():
+        now_weights = weights(portfolio, shares, closes)
+        if seen is not None:
+            seen[now] = now_weights
+        for sid, w in now_weights.items():
             for ticker, share in shares[sid].items():
                 out[ticker] = out.get(ticker, 0.0) + w * share
         return out
@@ -168,18 +175,49 @@ def combined(registry: Registry, portfolio: Portfolio, records: Records,
     return policy
 
 
-def contributions(alone: Mapping[str, Run], weights: Mapping[str, float],
+def in_force(seen: Mapping[datetime, Mapping[str, float]], starts: Sequence[datetime],
+             ids: Sequence[str]) -> dict[str, tuple[float, ...]]:  # fmt: skip
+    """Each strategy's weight in each period: the weight that the policy last set (#1519).
+
+    ``simulate`` holds the targets that the policy sets at a period's start until its end,
+    and drifts them until the policy acts again. So a period's weight is the one set at
+    the last time the policy acted, at or before the period's start.
+
+    Args:
+        seen: The weights that the policy set each time it acted, by the time.
+        starts: Each period's start, in time order.
+        ids: The strategies' ids.
+
+    Returns:
+        Each strategy's weight in each period, by its id. A period before the policy's
+        first act, or a strategy that the policy gave no weight, has a weight of 0.
+
+    Examples:
+        >>> from datetime import datetime as d
+        >>> seen = {d(2026, 1, 2): {"a": 0.25, "b": 0.75}, d(2026, 1, 4): {"a": 1.0}}
+        >>> in_force(seen, [d(2026, 1, 1), d(2026, 1, 2), d(2026, 1, 3), d(2026, 1, 4)], ["a", "b"])
+        {'a': (0.0, 0.25, 0.25, 1.0), 'b': (0.0, 0.75, 0.75, 0.0)}
+    """
+    acts = sorted(seen)
+    now = [seen[acts[i - 1]] if (i := bisect_right(acts, t)) else {} for t in starts]
+    return {sid: tuple(w.get(sid, 0.0) for w in now) for sid in ids}
+
+
+def contributions(alone: Mapping[str, Run], path: Mapping[str, Sequence[float]],
                   total: Run) -> dict[str, Estimate]:  # fmt: skip
     """Each holding's contribution to the portfolio's return and to its risk.
 
-    The return's is $w_i \\bar r_i$, the holding's weight times its own mean return per
-    period. The risk's is the Euler share $w_i\\,\\mathrm{cov}(r_i, r_p)/\\mathrm{var}(r_p)$. The
-    shares sum to 1 when the portfolio's return is the holdings' weighted sum. Costs and
-    netting make the sums close to, not exactly, the portfolio's own.
+    The holding's part of each period's return is $w_{i,t} r_{i,t}$, its weight in that
+    period times its own return. The return's share is the mean of that part. The risk's
+    is the Euler share $\\mathrm{cov}(w_{i,t} r_{i,t}, r_p)/\\mathrm{var}(r_p)$. With fixed
+    weights, these are $w_i \\bar r_i$ and $w_i\\,\\mathrm{cov}(r_i, r_p)/\\mathrm{var}(r_p)$.
+    The shares sum to 1 when the portfolio's return is the holdings' weighted sum. Costs,
+    netting and the weights' drift between rebalances make the sums close to, not exactly,
+    the portfolio's own (#1519).
 
     Args:
         alone: Each strategy's run alone, on the portfolio's times, by its id.
-        weights: Each strategy's weight, by its id.
+        path: Each strategy's weight in each period, by its id (:func:`in_force`).
         total: The portfolio's run.
 
     Returns:
@@ -189,16 +227,17 @@ def contributions(alone: Mapping[str, Run], weights: Mapping[str, float],
     spread = statistics.variance(total.returns)
     out = {}
     for sid, run in alone.items():
-        w = weights[sid]
-        out[f"contribution {sid} return"] = Estimate(w * statistics.fmean(run.returns))
-        share = w * statistics.covariance(run.returns, total.returns) / spread if spread else 0.0
+        part = [w * r for w, r in zip(path[sid], run.returns, strict=True)]
+        out[f"contribution {sid} return"] = Estimate(statistics.fmean(part))
+        share = statistics.covariance(part, total.returns) / spread if spread else 0.0
         out[f"contribution {sid} risk"] = Estimate(share)
     return out
 
 
-def evaluate_portfolio(registry: Registry, records: Records, portfolio: Portfolio,
-                       targets_of: Mapping[str, Targets], at: datetime,
-                       settings: Settings) -> Evaluation:  # fmt: skip
+def evaluate_portfolio(  # long-function: one run, then its members, benchmarks and checks
+    registry: Registry, records: Records, portfolio: Portfolio, targets_of: Mapping[str, Targets],
+    at: datetime, settings: Settings,
+) -> Evaluation:  # fmt: skip
     """Backtest a portfolio, run its benchmarks and the oracle, and give the verdict.
 
     Args:
@@ -211,8 +250,9 @@ def evaluate_portfolio(registry: Registry, records: Records, portfolio: Portfoli
         settings: The venue, the tax regime, the capital and StepM's seed.
 
     Returns:
-        The evaluation record, of kind "portfolios", with each holding's contributions and
-        each holding's returns alone, on the portfolio's times (#1351).
+        The evaluation record, of kind "portfolios", with each holding's contributions,
+        each holding's returns alone, on the portfolio's times (#1351), and each holding's
+        mean weight over the run (#1519).
     """
     held = [registry.strategies[h.strategy] for h in portfolio.holdings]
     tickers = sorted({t for s in held for t in s.tickers})
@@ -229,8 +269,9 @@ def evaluate_portfolio(registry: Registry, records: Records, portfolio: Portfoli
     m = fee_venues.venued(m, registry)  # a spot crypto pair pays its exchange's fees (#1347)
     model, capital, feed = settings.venue, settings.capital, settings.feed
     horizon = finest([s.horizon for s in held])  # it acts when its finest strategy is due
-    run = simulate(m, combined(registry, portfolio, records, targets_of, feed), model, capital,
-                   horizon)  # fmt: skip
+    seen: dict[datetime, dict[str, float]] = {}
+    run = simulate(m, combined(registry, portfolio, records, targets_of, feed, seen), model,
+                   capital, horizon)  # fmt: skip
     benchmarks = benchmark_runs(m, tickers, model, capital, horizon)
     # The oracle runs through the first strategy's feed, which every holding shares.
     oracle = Oracle(held[0].tickers[0])
@@ -243,13 +284,15 @@ def evaluate_portfolio(registry: Registry, records: Records, portfolio: Portfoli
                 block=min(5, len(run.returns)), exposure=mean_gross(run.held))  # fmt: skip
     alone = {s.id: simulate(m, strategy_policy(registry, s, records, targets_of[s.id], feed),
                             model, capital, s.horizon) for s in held}  # fmt: skip
-    weights = {h.strategy: weight(portfolio, h) for h in portfolio.holdings}
+    path = in_force(seen, m.times[:-1], [h.strategy for h in portfolio.holdings])
+    means = {sid: statistics.fmean(ws) for sid, ws in path.items()}  # each mean weight (#1519)
     frag = fragility.for_portfolio(run, m, records, registry, portfolio, targets_of, settings)
-    extra = {**report(run, m, records, at, settings), **contributions(alone, weights, run),
+    extra = {**report(run, m, records, at, settings), **contributions(alone, path, run),
              **betas.report(run, benchmarks[0], m.times, records, at),
-             **use.report(alone, weights, seed=settings.seed), **frag}  # fmt: skip
+             **use.report(alone, means, seed=settings.seed), **frag}  # fmt: skip
     series = tuple(zip(run.times, run.returns, benchmarks[0].returns, strict=True))
     members = {sid: tuple(r.returns) for sid, r in alone.items()}  # on the same m.times
-    e = _report(replace(judge(case), series=series, bills=run.bills, members=members), run,
+    e = _report(replace(judge(case), series=series, bills=run.bills, members=members,
+                        weights=means), run,
                 registry, tickers, settings, extra)  # fmt: skip
     return replace(e, checks=e.checks + fxcarry.check(m, run))

@@ -240,6 +240,24 @@ def test_a_record_carries_its_members_and_reads_them_back():
     assert Evaluation.from_dict(_with(series=SERIES)).members == {}
 
 
+def test_a_record_carries_its_mean_weights_and_reads_them_back():
+    e = Evaluation.from_dict(_with(weights={"a": 0.25, "b": 1}))
+    assert e.weights == {"a": 0.25, "b": 1.0}
+    assert Evaluation.from_dict(e.to_dict()) == e
+    assert "weights" not in Evaluation.from_dict(_with()).to_dict()  # before #1519
+
+
+@pytest.mark.parametrize(("weights", "message"), [
+    ([0.5], "weights is not a mapping of strategy ids to weights"),
+    ({"Not An Id": 0.5}, "weight of 'Not An Id': not a registry id"),
+    ({"a": math.inf}, "the weight of a inf is not a finite number"),
+    ({"a": "half"}, "the weight of a 'half' is not a finite number"),
+])  # fmt: skip
+def test_bad_weights_are_refused(weights, message):
+    with pytest.raises(EvaluationError, match="^" + re.escape(message) + "$"):
+        Evaluation.from_dict(_with(weights=weights))
+
+
 @pytest.mark.parametrize(("members", "message"), [
     ([], "members is not a mapping of strategy ids to returns"),
     ({"Not An Id": [0.0, 0.0]}, "member 'Not An Id' is not a registry id"),

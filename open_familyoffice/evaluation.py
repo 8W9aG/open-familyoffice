@@ -76,6 +76,9 @@ class Evaluation:
         members: Each held strategy's returns when it runs alone on the portfolio's times, by
             its id, on the rows of ``series``, so that the tearsheet draws each one beside the
             portfolio (#1351). A strategy's record and records before #1351 have none.
+        weights: Each held strategy's mean weight over the run, by its id (#1519). A rule
+            such as ``hrp`` sets the weights again at each rebalance, so the mean is what
+            the tearsheet shows. A strategy's record and records before #1519 have none.
     """
 
     kind: str
@@ -91,6 +94,7 @@ class Evaluation:
     fingerprint: str | None = None
     bills: tuple[float, ...] = ()
     members: dict[str, tuple[float, ...]] = field(default_factory=dict)
+    weights: dict[str, float] = field(default_factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
         """The record as a mapping that ``json.dumps`` can write.
@@ -132,6 +136,8 @@ class Evaluation:
             record["bills"] = list(self.bills)
         if self.members:  # and one with no members, before #1351
             record["members"] = {k: list(v) for k, v in self.members.items()}
+        if self.weights:  # and one with no weights, before #1519
+            record["weights"] = dict(self.weights)
         return record
 
     @classmethod
@@ -180,8 +186,9 @@ class Evaluation:
             raise EvaluationError(f"fingerprint {fingerprint!r} is not a SHA-256 in hex")
         bills = _bills(f.get("bills", []), len(series))
         members = _members(f.get("members", {}), len(series))
+        weights = _weights(f.get("weights", {}))
         return cls(f["kind"], f["unit"], at, start, end, trials, metrics, checks, f["verdict"],
-                   series, fingerprint, bills, members)  # fmt: skip
+                   series, fingerprint, bills, members, weights)  # fmt: skip
 
 
 def _bills(value: Any, rows: int) -> tuple[float, ...]:
@@ -230,6 +237,27 @@ def _members(value: Any, rows: int) -> dict[str, tuple[float, ...]]:
     return out
 
 
+def _weights(value: Any) -> dict[str, float]:
+    """``value`` as a portfolio record's mean weights, after a check (#1519).
+
+    Args:
+        value: The field's value: a mapping of strategy ids to numbers.
+
+    Returns:
+        Each strategy's mean weight, by its id, or none.
+
+    Raises:
+        EvaluationError: It isn't a mapping, an id isn't a registry id, or a weight isn't
+            a finite number.
+    """
+    if not isinstance(value, dict):
+        raise EvaluationError("weights is not a mapping of strategy ids to weights")
+    for sid in value:
+        if not isinstance(sid, str) or not ID.fullmatch(sid):
+            raise EvaluationError(f"weight of {sid!r}: not a registry id")
+    return {sid: _number(w, f"the weight of {sid}") for sid, w in value.items()}
+
+
 def _series(value: Any, start: str, end: str) -> tuple[tuple[str, float, float], ...]:
     """``value`` as a record's series, after a check of each row.
 
@@ -263,7 +291,7 @@ def _series(value: Any, start: str, end: str) -> tuple[tuple[str, float, float],
 FIELDS = frozenset(("kind", "unit", "at", "start", "end", "trials", "metrics", "checks",
                     "verdict"))  # fmt: skip
 OPTIONAL = frozenset(
-    ("series", "fingerprint", "bills", "members")
+    ("series", "fingerprint", "bills", "members", "weights")
 )  # fields that older records lack
 # Liquidity metrics that can be positive infinity when a held ticker has zero average volume.
 UNBOUNDED = frozenset(("max share of daily volume", "days to exit"))
