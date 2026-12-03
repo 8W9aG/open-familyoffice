@@ -1,5 +1,11 @@
 # Bid for the favourite side of Kalshi's Fed decision markets one to four months out, as a maker
 
+## In brief
+
+- **Claim:** Far from expiry, Kalshi's Fed markets underprice the favourite, and a maker bidding at the last price earns more than a taker.
+- **Rule:** From 120 to 30 days before each market closes, bid at the last price for yes at 75c to 95c or no at 5c to 25c with 2% of the bankroll, held to payout.
+- **Result:** Sharpe −0.48 and +2.1% a year, against bills' +3.7% a year, from 2021 to 2026, with a drawdown of 6.5%; rejected.
+
 ## The claim
 
 Far from expiry, Kalshi's Fed decision markets underprice the favourite, because buyers won't lock up money for months (Page and Clemen, 2013). The family's two trials bought the favourite as takers, and 98% of their orders found no taker trade to fill at. This revision buys the same favourites as a maker: it bids at the last traded price, and it fills only when a seller trades through that bid. As a maker, the rule pays a quarter of the taker's fee and doesn't pay the spread. The return on the bankroll, after fees and with the money tied up for one to four months, is above the bill rate, and it is large enough for its noise to pass the harness.
@@ -30,10 +36,36 @@ The cost of a maker is adverse selection. A seller who trades through the bid ma
 - Idle cash earns the bill rate. Positions are marked at their last traded price each day. Kalshi's interest on open positions isn't credited.
 - Benchmark: cash.
 
-The replay can't yet fill an order as a maker. A separate PR adds that fill to `open_familyoffice/event_replay.py`, with its tests, before this unit is run.
+The replay couldn't fill an order as a maker when this thesis was written. #1699 added that fill to `open_familyoffice/event_replay.py`, with its tests, and merged before this unit ran.
 
 ## The result expected, and what refutes it
 
 Expected: many more fills than the taker trials' 267, a return a year on the bankroll above bills and above the parent's +4.6%, and a Sharpe ratio above the parent's +0.35.
 
 The claim is refuted if the mean excess return over bills is at or below 0, or if the harness rejects it. If the rule fills more but earns less than the parent, the fills are adversely selected: the sellers who trade through the bid know more than the bid.
+
+## The test
+
+`scripts/backtest.py kalshi-fed-favourites-maker --family` replayed the rule on every `KXFED` and `FED-` market from 4 July 2021 to 3 December 2026, 1,979 daily periods, with `open_familyoffice/event_replay.py`. The step is `open_familyoffice/strategies/kalshi_fed_favourites_maker.py`. It chooses the markets and sides with the family's `step` and this spec's parameters, which are the parent's, and gives each order the limit of its side's last traded price. The run was the unit's only run. The family's two other members ran again with it, so that each counts 3 trials.
+
+## The result
+
+**Rejected.** The rule made +2.1% a year against bills' +3.7% a year, with a Sharpe ratio of −0.48, a volatility of 3.3% a year and a largest drawdown of 6.5%. The mean excess over bills was −0.004% a day, so the excess check failed. The deflated Sharpe ratio was 0.017 over the family's 3 trials, and StepM did not reject a zero alpha. The mean gross exposure was 4.0%, and the rule held a position on 90% of days.
+
+Of 11,592 daily orders, 188 filled, fewer than the parent's 267. Kalshi's maker fees came to 0.22% of the starting capital, against the parent's 1.15% as a taker.
+
+**The thesis was refuted.** The maker bid filled less often than the taker order, not more. Far from the close, sellers rarely trade through the last price of the favourite side. When they did, the favourite did worse than when a taker bought it: the rule paid less in fees and still earned less than the parent. This is the adverse selection that the thesis named as the refutation. A seller who trades through the bid on a Fed favourite months out tends to know, or to see, that the favourite has become less likely. So the cheaper fill isn't a free gain: the family's small edge as a taker came partly from buying only when another taker also wanted the favourite.
+
+All 1,979 periods are after the source's publication in 2013. There the mean excess was −0.004% a period, below 0, so the edge did not hold after the source.
+
+The family's other members keep their verdicts. With 3 trials, `kalshi-fed-long-dated-favourites` now has a DSR of 0.494 and `kalshi-fed-far-favourites` 0.209, both rejected as before.
+
+## What the unit had to do without
+
+- **No order book.** A bid fills only when a trade goes through its price, so a fill at the limit itself, with the bid at the front of the queue, is never counted. A real maker at the front would fill more often, and those fills may be less adversely selected than the trades through the price. The order book in the parent's `wanted` would test that.
+- **A limit at the last price only.** The bid could rest below the last price, to be paid for the adverse selection. This unit tested one limit, so as not to fit it.
+- **No interest on positions,** as in the parent.
+
+## The literature
+
+Page and Clemen (2013) and Bürgi, Deng and Whelan (2025) are already reviewed in `docs/literature/`. No new source was read, so no literature issue was opened.

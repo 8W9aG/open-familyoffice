@@ -14,3 +14,10 @@ parameters:
 source:
   cite: Page and Clemen (2013)
   published: 2013
+wanted:
+  - dataset: historical order book
+    provider: Kalshi
+    access: paid
+    adds: "The best bid and ask with their sizes over each Fed market's life, so a maker's bid can fill at its own price from the front of the queue, not only when a trade goes through it."
+    expected: "A count of the fills that this replay can't see, and whether those fills are less adversely selected than the 188 trades through the bid."
+    impact: high
