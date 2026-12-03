@@ -351,3 +351,12 @@ def test_the_live_portfolio_s_date_comes_from_the_registry_s_history(root, tmp_p
     _git(root, "commit", "-qam", "live", when="2026-11-01T00:00:00+00:00")
     page = _home_page(root, tmp_path, None, NOW)
     assert "We paper trade A mix, live since 1 Nov 2026." in page
+
+
+def test_a_cash_benchmark_s_standing_is_over_the_benchmark_column():
+    returns = [0.01 * ((-1) ** i) + 0.002 for i in range(60)]
+    record = _record(_series(returns, [0.001] * len(returns)))
+    assert not record.bills  # so the bills come from the benchmark column only with cash
+    cash = si.standing(SimpleNamespace(id="b", benchmark="cash"), record, None)
+    raw = si.standing(SimpleNamespace(id="b"), record, None)
+    assert cash.sharpe is not None and raw.sharpe is not None and cash.sharpe != raw.sharpe
