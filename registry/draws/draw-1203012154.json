@@ -1,0 +1,19 @@
+{
+  "id": "draw-1203012154",
+  "drawn_at": "2026-12-03T01:21:54.031206+00:00",
+  "seed": 31206,
+  "kind": "strategies",
+  "mode": "revise",
+  "market": "sports betting",
+  "horizon": "weekly",
+  "unit": "football-relegation-sensitive-games",
+  "notes": [],
+  "redraws": [
+    "market prediction markets: no registered dataset prices it",
+    "market options: no registered dataset prices it",
+    "market futures options: no registered dataset prices it",
+    "horizon hourly: no registered dataset prices sports betting at it"
+  ],
+  "suggestions": {},
+  "branch": "experiment/draw-1203012154"
+}

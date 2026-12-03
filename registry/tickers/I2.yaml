@@ -1,0 +1,8 @@
+name: Italian Serie B (I2)
+market: sports betting
+venue: football-data.co.uk
+regulated: true
+currency: EUR
+sources:
+  - dataset: football-data
+    symbol: I2

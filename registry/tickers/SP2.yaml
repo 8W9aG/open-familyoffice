@@ -1,0 +1,8 @@
+name: Spanish Segunda División (SP2)
+market: sports betting
+venue: football-data.co.uk
+regulated: true
+currency: EUR
+sources:
+  - dataset: football-data
+    symbol: SP2

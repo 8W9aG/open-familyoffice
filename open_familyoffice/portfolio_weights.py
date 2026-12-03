@@ -7,7 +7,7 @@ Mean-return estimates are never used, following Ledoit and Wolf (2004) and Lópe
 from __future__ import annotations
 
 import math
-from collections.abc import Mapping, Sequence
+from collections.abc import Callable, Mapping, Sequence
 
 import numpy as np
 from scipy.cluster.hierarchy import leaves_list, linkage
@@ -268,8 +268,54 @@ def compute_weights(
     if rule is None or window is None:
         return dict(fixed)
     active, mat = book_returns(shares, closes, window)
+    return _fit(rule, fixed, active, mat)
+
+
+def _fit(rule: Callable[[np.ndarray], np.ndarray], fixed: Mapping[str, float],
+         active: list[str], mat: np.ndarray) -> dict[str, float]:  # fmt: skip
+    """Weights from a rule on the active columns, or ``fixed`` when no column is active.
+
+    Args:
+        rule: A weighting rule of :data:`_WEIGHT_RULES`.
+        fixed: Fallback fixed or equal weights by strategy id.
+        active: The ids of the columns of ``mat``.
+        mat: Returns of shape ``(window, len(active))``, oldest first.
+
+    Returns:
+        Mapping of strategy id to weight summing to 1. An id that isn't active gets 0.
+    """
     if not active:
         return dict(fixed)
     vals = rule(mat)
-    by_id = dict(zip(active, vals.tolist(), strict=True))
+    pairs = zip(active, vals.tolist(), strict=True)  # pragma: no mutate, equivalent: one length
+    by_id = dict(pairs)
     return {sid: by_id.get(sid, 0.0) for sid in fixed}
+
+
+def from_returns(weighting: str | None, fixed: Mapping[str, float],
+                 history: Mapping[str, Sequence[float]],
+                 window: int | None) -> dict[str, float]:  # fmt: skip
+    """A weighting rule on each strategy's own past returns, not on its book's prices.
+
+    A betting strategy has no prices, so its sleeve's returns are the history (#1529).
+
+    Args:
+        weighting: Weighting rule name, or None.
+        fixed: Fallback fixed or equal weights by strategy id.
+        history: Each strategy's past returns, oldest first, by its id.
+        window: Trailing return count for windowed weightings, or None.
+
+    Returns:
+        Mapping of strategy id to weight summing to 1. It is ``fixed`` for no rule, or when
+        fewer than ``window`` returns are known. A strategy whose last ``window`` returns
+        don't vary gets 0, and if none vary, the weights are ``fixed``.
+    """
+    rule = _WEIGHT_RULES.get(weighting or "")  # pragma: no mutate, equivalent: no key is ""
+    if rule is None or window is None:
+        return dict(fixed)
+    tails = {sid: np.asarray(rs[-window:]) for sid, rs in history.items()
+             if len(rs) >= window}  # fmt: skip
+    active = [sid for sid, col in tails.items() if float(np.std(col)) > 0.0]
+    if len(tails) < len(history) or not active:
+        return dict(fixed)
+    return _fit(rule, fixed, active, np.column_stack([tails[sid] for sid in active]))
