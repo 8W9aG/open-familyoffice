@@ -161,3 +161,12 @@ def test_step_skips_a_fixture_without_odds_and_forecasts_the_mean_odds() -> None
     forecasts, _ = fms.step(_season(), upcoming, {"E1_top": 0, "E1_relegated": 1})
     assert [fc.match_key for fc in forecasts] == [("2024-05-01", "Bot", "Top")]
     assert forecasts[0].probs == pytest.approx(mean_probs(list(BOOKS.items())))
+
+
+def test_step_builds_a_divisions_table_once_for_its_fixtures() -> None:
+    upcoming = [_match("Bot", "Top"), _match("Top", "Bot")]
+    forecasts, _ = fms.step(_season(), upcoming, {"E1_top": 0, "E1_relegated": 1})
+    assert [fc.bets for fc in forecasts] == [
+        (betting.Bet(fms.HOME, 1.0, "WH", 2.1),),
+        (betting.Bet(fms.AWAY, 1.0, "WH", 3.8),),
+    ]
