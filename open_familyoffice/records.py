@@ -3,10 +3,12 @@
 Each observation file holds append-only JSON lines ``{"time", "values", "seen_at"}``.
 These helpers decide when each line became public (:func:`public`, :func:`known_times`,
 :func:`known_lines`) and which line is each timestamp's latest value (:func:`latest_values`).
+:func:`line_text` writes one line.
 """
 
 from __future__ import annotations
 
+import json
 from datetime import datetime, timedelta
 from typing import Any
 
@@ -93,3 +95,16 @@ def latest_values(lines: list[dict[str, Any]]) -> dict[str, dict[str, float]]:
             continue
         latest[time] = values
     return latest
+
+
+def line_text(record: dict[str, Any]) -> str:
+    """One record as a line of a JSON-lines file, with its newline.
+
+    Args:
+        record: The record, such as a series' line.
+
+    Returns:
+        The record's JSON, keys sorted, with no NaN or infinity, and a newline.
+    """
+    # Equivalent mutant: CPython json.dumps treats allow_nan=None as False.
+    return json.dumps(record, sort_keys=True, allow_nan=False) + "\n"  # pragma: no mutate

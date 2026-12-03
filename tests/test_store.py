@@ -326,3 +326,46 @@ def test_a_daily_bar_doesnt_hide_an_hourly_bar_at_the_same_time(tmp_path):
     store.record(SPY, [bar], NOW)
     assert store.record(SPY, [bar], NOW, "hourly") == (1, 0)  # new to the hourly series
     assert store.bars(SPY, "hourly") == [bar]
+
+
+def test_retain_keeps_only_the_lines_it_is_told_to_with_their_seen_at(tmp_path):
+    store = Store(tmp_path)
+    assert store.retain(SPY, lambda line: False) == 0  # no file: nothing to drop
+    assert not (tmp_path / "observations").exists()
+    one, two = "2026-01-01T00:00:00+00:00", "2026-01-02T00:00:00+00:00"
+    store.record(SPY, [Bar(one, {"Close": 1.0}), Bar(two, {"Close": 2.0})], NOW)
+    path = tmp_path / "observations" / "yahoo-finance" / "SPY.jsonl"
+    before = path.read_text()
+    assert store.retain(SPY, lambda line: True) == 0
+    assert path.read_text() == before
+    assert store.retain(SPY, lambda line: line["time"] == two) == 1
+    assert path.read_text() == before.splitlines(keepends=True)[1]
+    kept = {"time": two, "values": {"Close": 2.0}, "seen_at": NOW.isoformat()}
+    assert store.records(SPY) == [kept]
+    assert not path.with_name("SPY.jsonl.part").exists()
+
+
+def test_retain_reads_and_writes_the_horizon_s_own_file(tmp_path):
+    store = Store(tmp_path)
+    days = [Bar(f"2026-01-0{d}T05:00:00+00:00", {"Close": 1.0}) for d in (2, 3)]
+    store.record(SPY, days, NOW)
+    store.record(SPY, [Bar("2026-01-02T15:30:00+00:00", {"Close": 2.0})], NOW, "hourly")
+    assert store.retain(SPY, lambda line: False, "hourly") == 1
+    assert store.records(SPY, "hourly") == [] and len(store.records(SPY)) == 2
+
+
+def test_retain_swaps_its_file_in_whole_so_a_cut_write_keeps_the_old_one(tmp_path, monkeypatch):
+    store = Store(tmp_path)
+    store.record(SPY, [Bar("2026-01-02T05:00:00+00:00", {"Close": 1.0})], NOW)
+    path = tmp_path / "observations" / "yahoo-finance" / "SPY.jsonl"
+    before = path.read_text()
+
+    def cut(_src, _dst):
+        raise OSError("the run was stopped")
+
+    monkeypatch.setattr(store_module.os, "replace", cut)
+    with pytest.raises(OSError):
+        store.retain(SPY, lambda line: False)
+    assert path.read_text() == before
+    assert sorted(f.name for f in path.parent.iterdir()) == ["SPY.jsonl", "SPY.jsonl.part"]
+    assert path.with_name("SPY.jsonl.part").read_text() == ""
