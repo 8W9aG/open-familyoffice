@@ -1,14 +1,15 @@
 """Follow a day's large taker trades in Kalshi's Fed, CPI and payrolls markets.
 
 Easley and O'Hara (1987) show that informed traders prefer large trades. So the side that large
-takers bought should win more often than its price says. Each day, the rule reads each open
-market that closes within ``days_to_close`` days. Over its trades of the last ``lookback`` days,
-it keeps each trade whose notional, the contracts times the price of the side the taker bought,
-is ``large`` dollars or more. It adds their notional on each side: L_yes and L_no. The rule buys
-the side with the larger sum. It buys nothing when the sums are equal, which includes no large
-trade. It trades only when the last traded price of that side is from ``low`` to ``high``. Each
-order spends ``stake`` of the bankroll. :mod:`open_familyoffice.event_replay` fills it as a
-taker and holds it to its payout. The replay buys a market at most once.
+takers bought should win more often than its price says. Each day, the rule reads each open market
+that closes within ``days_to_close`` days. It reads the trades of the last ``lookback`` days. A
+trade's notional is its contracts times the price of the side that the taker bought. The rule keeps
+each trade with a notional of ``large`` dollars or more. It adds their notional on each side: L_yes
+and L_no. The rule buys the side with the larger sum. It buys nothing when the sums are equal,
+which includes no large trade. It trades only when the last traded price of that side is from
+``low`` to ``high``. Each order spends ``stake`` of the bankroll.
+:mod:`open_familyoffice.event_replay` fills it as a taker and holds it to its payout. The replay
+buys a market at most once.
 """
 
 from __future__ import annotations
