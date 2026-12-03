@@ -472,3 +472,67 @@ def test_replay_counts_the_periods_before_the_first_bill_rate():
     bills = [{"time": when, "seen_at": when, "values": {"value": 3.6}}]
     rep = event_replay.replay([_contract(closes=3, settled=4)], _buy_all(), {}, NOW, bills)
     assert rep.bill_gaps == (2, 0)
+
+
+def test_step_of_is_an_hour_for_an_hourly_strategy_and_a_day_else():
+    assert event_replay.step_of("hourly") == timedelta(hours=1)
+    assert event_replay.step_of("daily") == event_replay.DAY
+    assert event_replay.step_of("monthly") == event_replay.DAY
+
+
+def test_times_run_each_step_of_a_day_and_stop_at_the_end():
+    hour = timedelta(hours=1)
+    assert event_replay._times(_at(1), event_replay.DAY, NOW) == [_at(1)]
+    times = event_replay._times(_at(1), hour, NOW)
+    assert len(times) == 24 and times[0] == _at(1) and times[-1] == _at(1) + 23 * hour
+    # The run's end cuts the day, at and after it; the day's start stays.
+    assert event_replay._times(_at(1), hour, _at(1) + 2 * hour)[-1] == _at(1) + 2 * hour
+    assert event_replay._times(_at(1), hour, _at(1) - hour) == [_at(1)]
+
+
+def test_fill_window_bounds_the_trades_that_fill():
+    hour = timedelta(hours=1)
+    late = [Trade(_at(1) + 2 * hour, 0.5, 10, True)]
+    c = _contract(trades=late)
+    assert event_replay.fill(c, YES, _at(1), 100.0, _free).quantity == 10
+    assert event_replay.fill(c, YES, _at(1), 100.0, _free, window=hour).quantity == 0
+    assert event_replay.fill(c, YES, _at(1), 100.0, _free, window=2 * hour).quantity == 0
+    assert event_replay.fill(c, YES, _at(1), 100.0, _free, window=3 * hour).quantity == 10
+
+
+def test_an_hourly_replay_decides_each_hour_and_fills_within_the_hour():
+    hour = timedelta(hours=1)
+    seen: list[datetime] = []
+
+    def step(at: datetime, open_: Sequence[Contract], params: Mapping[str, Any], state: Any):
+        seen.append(at)
+        return [Order(c.market, YES, 0.1) for c in open_ if at >= _at(1) + 5 * hour], state
+
+    # A taker bought yes at 05:30 on day 1, so only the 05:00 decision fills, within its hour.
+    c = _contract(closes=3, settled=4, trades=[Trade(_at(1) + 5.5 * hour, 0.5, 1e6, True)])
+    rep = event_replay.replay([c], step, {}, NOW, capital=1000.0, fee=_free, every=hour)
+    assert seen[:3] == [_at(1), _at(1) + hour, _at(1) + 2 * hour]
+    assert _at(1) + 23 * hour in seen and _at(2) in seen
+    assert rep.filled == 1 and rep.staked == pytest.approx(100.0)
+    assert rep.times[0] == _at(2).isoformat()  # the returns stay daily
+    # A daily replay of the same rule decides at 00:00 only, before 05:00, so it buys nothing.
+    daily = event_replay.replay([c], step, {}, NOW, capital=1000.0, fee=_free)
+    assert daily.filled == 0
+
+
+def test_evaluate_steps_by_the_strategys_horizon():
+    hour = timedelta(hours=1)
+    seen: list[datetime] = []
+
+    def step(at: datetime, open_: Sequence[Contract], params: Mapping[str, Any], state: Any):
+        seen.append(at)
+        return [], state
+
+    c = _contract(closes=3, settled=4)
+    hourly = Strategy("h", "H", "Hourly.", "hourly", "prelive", ("KXCPI",), (), {},
+                      benchmark="cash")  # fmt: skip
+    event_replay.evaluate(hourly, [c], step, _at(6))
+    assert _at(1) + hour in seen
+    seen.clear()
+    event_replay.evaluate(_strategy(), [c], step, _at(6))
+    assert _at(1) + hour not in seen
