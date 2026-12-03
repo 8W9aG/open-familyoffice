@@ -1,0 +1,29 @@
+{
+  "id": "draw-1203051104",
+  "drawn_at": "2026-12-03T05:11:04.036340+00:00",
+  "seed": 36340,
+  "kind": "portfolios",
+  "mode": "explore",
+  "market": "commodities",
+  "horizon": "daily",
+  "unit": null,
+  "notes": [],
+  "redraws": [
+    "market futures options: no registered dataset prices it",
+    "market prediction markets: no registered dataset prices it",
+    "market options: no registered dataset prices it"
+  ],
+  "suggestions": {
+    "strategies": [
+      "commodity-etf-intraday-momentum-timed",
+      "eurusd-carry",
+      "gold-vix-safe-haven",
+      "precious-metals-overnight-gld",
+      "time-series-momentum-futures-long"
+    ],
+    "weighting": [
+      "equal"
+    ]
+  },
+  "branch": "experiment/draw-1203051104"
+}

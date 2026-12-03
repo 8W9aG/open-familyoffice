@@ -1,0 +1,7 @@
+name: Commodity trend filter and gold on VIX spikes, equal weights, daily
+description: "The two daily commodity strategies, each with half of the capital at all times: commodity-etf-trend-filter (Faber's 210-day trend filter on DBA, DBB, DBE, GLD and SLV) and gold-vix-safe-haven (long GLD while the VIX z-score is above 1). A trend filter loses in sharp reversals, which come with equity stress, and in that stress the second sleeve holds gold. The second sleeve is mostly in bills, so it adds little risk. Fixed weights read no variance, so the sleeve in bills can't take the capital. Orders on GLD net out before IBKR costs."
+status: prelive
+weighting: equal
+strategies:
+  - strategy: commodity-etf-trend-filter
+  - strategy: gold-vix-safe-haven
