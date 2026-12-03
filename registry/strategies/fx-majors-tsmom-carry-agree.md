@@ -44,3 +44,44 @@ The paper's own results are not evidence here. Only the harness's result is.
 Expected: a positive mean return over cash after costs, with a net Sharpe ratio of about 0.2 to 0.4. Turnover and costs' share of the Sharpe ratio lower than in trial 1. A net Sharpe ratio after 2009 above trial 1's −0.13.
 
 Refuted if the mean excess return over cash after costs is at or below 0, or the deflated Sharpe ratio over the three family trials is below 0.95. It is also refuted if the excess after the source's 2014 sample end is at or below 0.
+
+## The result
+
+The test: `scripts/backtest.py fx-majors-tsmom-carry-agree`, on Yahoo's daily FX closes, weekly, from 2002-06-18 to 2026-12-02 (6,365 periods). It starts later than trials 1 and 2 because the rule reads `carry`, and a pair isn't held until both its rates are known. Each held pair earns or pays its carry (#1081), idle cash earns the three-month bill rate (`DTB3`), and fills pay each pair's spread and the `ibkr-fx` commission (#1189). Tax isn't applied, because the rules here don't cover shorts. `--family` reran trials 1 and 2 so all three records count 3 trials. Neither verdict changed.
+
+**Verdict label: rejected.** The deflated Sharpe ratio is **0.109** against the level 0.95, over 3 family trials. StepM doesn't reject a zero alpha. The mean excess over cash after costs is **−0.000110** a period. The look-ahead oracle, position and crisis-window checks passed. The warnings: trading speed (costs take **167%** of the Sharpe ratio before costs, #391), tax on shorts, unregulated venues and survivorship (#231), the default borrow fee (#554), a lower tail exponent of 2.55 ± 0.14 (#455), the competitor (cash, #961), bad ticks (#439, #441), and the source's sample end (below).
+
+| Metric | `fx-majors-tsmom-carry-agree` (trial 3) | `fx-majors-tsmom` (trial 1) | `fx-majors-tsmom-confirmed` (trial 2) |
+| --- | --- | --- | --- |
+| Span | 2002-06-18 to 2026-12-02 | 1997-11-11 to 2026-12-02 | 1997-11-11 to 2026-12-02 |
+| A year, net | −1.4% | +1.2% | −0.7% |
+| Volatility | 8.4% | | |
+| Sharpe ratio, net | −0.34 | −0.08 | −0.45 |
+| Max drawdown | −52.4% | −40.3% | −56.6% |
+| Turnover, a rebalance | 5.4% | 2.7% | 5.8% |
+| Mean gross exposure | 88.1% | 100.0% | 70.4% |
+| Costs, a share of capital | 66.4% | 66.3% | 97.9% |
+| Costs' share of the Sharpe ratio | 167% | 60% | 120% |
+| DSR (over 3 trials) | 0.109 | 0.593 | 0.101 |
+| Sharpe before the source's date | +0.07 (to 2014-12-31) | +0.44 (to 2009-12-31) | +0.53 (to 2009-12-31) |
+| Sharpe after the source's date | −0.35 | −0.14 | −0.57 |
+
+**The thesis did not hold.** All three refutations apply: the mean excess over cash after costs is below 0, the DSR is far under the level, and the excess after the source's 2014 sample end is below 0 (Sharpe ratio −0.35 over 3,103 periods). Two of the thesis's expectations failed for reasons that the rule could have shown in advance:
+
+- **The gate removed little.** The mean gross exposure was 88%, so in most weeks the gate let through enough pairs to fill the book. Equal weights scale the pairs held up to the full book, so the gate changed which pairs were held more than how much was held. This run didn't measure how often each pair's trend and carry agreed.
+- **Turnover doubled instead of falling.** With equal weights over the pairs held, each pair that enters or leaves the set changes every other pair's share. A pair whose trend and carry agree only at times moves in and out of the set, and each move rebalances all the other pairs. That is the same fault that trial 2's gate had. The cost of the rule is the gate's churn, not the trend's sign changes.
+
+After costs the rule made almost nothing before 2015 (Sharpe ratio +0.07) and lost after (−0.35). So the paper's quadrant effect, measured on futures over 1972 to 2014 in five currencies, did not survive in this weekly, equal-weight form on seven dollar pairs, before or after its sample end.
+
+The family's three trials now show one pattern: each filter on the 12-month trend of the seven majors raised turnover and lowered the net result. A fourth trial in this family should change the sizing, not the gate: for example, hold each pair's weight fixed at 1/7 when held (so that a pair entering or leaving the set doesn't move the others), or rebalance only on a change of sign. The grammar has no fixed-share sizing today.
+
+## What it did without
+
+- **Futures roll yield as carry.** The paper's currency carry is the roll yield between the first two futures. Here it is the gap between OECD three-month interbank rates (#1415), which is close in theory but monthly and revised.
+- **The paper's markets and span.** The paper tests DEM/EUR, JPY, GBP, AUD and CHF futures from 1972. Here there are seven spot dollar pairs from 2002, so NZD and CAD are new, and the 1970s and 1980s are absent.
+- **Fixed-share sizing.** See above: equal weights over the held pairs add turnover each time the gate changes.
+- **Tax on shorts.** The tax rules don't cover short positions.
+
+## Literature issues opened
+
+- A review of Bhansali, Davis, Dorsten and Rennison (2015), which this unit's source is (#1523).
