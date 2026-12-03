@@ -29,6 +29,7 @@ import congress_buys as cb
 import congress_buys_run as cbr
 import congress_matched as cm
 import numpy as np
+from labinacan.progress import Stages
 
 from open_familyoffice import actions, congress, pullcache
 from open_familyoffice.fetchers import FETCHERS, _sec
@@ -173,7 +174,9 @@ def compare(p: cb.Panel, buys: Sequence[cb.Event], cell: Callable[[int], np.ndar
     """
     rng = np.random.default_rng(cb.SEED)
     rows, kept, drawn = [], {}, {}
+    stages = Stages(len(cb.TRIALS))
     for hold, weight in cb.TRIALS:
+        stages.next(f"trial: {hold} days, {weight} weight")
         returns = cb.Returns(p, hold)
         if hold not in drawn:
             kept[hold] = cm.matchable(returns, buys, cell)
