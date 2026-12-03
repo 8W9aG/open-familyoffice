@@ -1,0 +1,1 @@
+- The package needs Python 3.11.5 or later, so that the lockfile resolves one Soup Sieve, 4.1.4, for every Python. Soup Sieve 2.10, which the lockfile kept for Python 3.11.0 to 3.11.4, has three published denial-of-service flaws in its CSS selector parser.
