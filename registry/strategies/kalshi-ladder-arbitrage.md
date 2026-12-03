@@ -1,3 +1,9 @@
+## In brief
+
+- **Claim:** Gaps where a higher threshold costs more than a lower one in Kalshi's ladders pay more than bills and fees.
+- **Rule:** In a ladder's last 92 days, on a gap of 5c or more, buy yes on the lower threshold and no on the higher, 2% each, and hold.
+- **Result:** Sharpe -0.12 and +3.3% a year, against bills' +3.7% a year, from 2021 to 2026, with a drawdown of 6.1%; rejected.
+
 ## The claim
 
 Each Kalshi Fed, CPI and payrolls event is a ladder of markets: "above 4.25%", "above 4.50%", and so on, all settled by one number. The yes price must fall as the threshold rises, because "above the higher threshold" implies "above the lower one". When the last traded prices break that order by 5c or more, buy yes on the lower threshold and no on the higher one, as a taker who pays the fee, and hold both to settlement. The return on the money staked, after Kalshi's fees, is above the bill rate.
@@ -30,3 +36,34 @@ The unit trades only markets that close within a quarter (92 days). Far from the
 Expected: a positive return a dollar staked after fees, and a return a year above bills', with a Sharpe ratio above zero after the bill rate. Pairs in which both legs filled should earn on almost every pair.
 
 Refuted: a return a dollar staked at or below zero after fees, or a return a year at or below bills'. That would say the gaps were stale last trades that no taker could take, or that the legs filled apart too often to lock in the gap.
+
+## The test
+
+`scripts/backtest.py kalshi-ladder-arbitrage` ran the rule through the contract replay (`open_familyoffice/event_replay.py`) on Kalshi's `KXFED`, `KXCPI` and `KXPAYROLLS` markets, from July 2021 to 3 December 2026. The data are the stored pull that the earlier Kalshi units read. The rule is `open_familyoffice/strategies/kalshi_ladder_arbitrage.py`, with its tests in `tests/test_kalshi_ladder_arbitrage.py`. The breakdown of pairs below comes from the same rule and the same fills, with each pair's legs recorded. It is not a second trial.
+
+## The result
+
+**Rejected.** The bankroll earned +3.3% a year, against bills' +3.7% a year. Its Sharpe ratio was -0.12 and its drawdown 6.1% (`backtests/kalshi-ladder-arbitrage.json`). The deflated Sharpe ratio is 0.39 against the level of 0.95, over 1 trial, and StepM doesn't reject. The mean excess over bills is below 0. The position check fails: the mean gross exposure was 0.51%, under the least of 1%, so most of the return is the bill rate. Of 940 orders, 166 filled at later taker trades. Fees were 1.0% of the starting capital.
+
+The thesis did not hold. The 166 legs that filled lost 1.5% on each dollar staked. They came from 130 pairs:
+
+| Pairs | Count | Return on each dollar |
+| --- | --- | --- |
+| Both legs filled | 36 | +14.9% |
+| One leg filled | 94 | -41.9% |
+
+The gaps were not there to take. In the 36 pairs whose two legs filled, the prices paid on the next day's taker trades, with the fees, added to more than $1 in all but one pair (median 17.4c more). So the next trades had already closed the gap that the last trades showed. Those pairs earned only because the number often fell between the two thresholds, which paid both legs. In 94 of the 130 pairs only one leg filled. That leg was a bet on the number at the price that the market then asked, and it lost.
+
+Most legs were in the CPI (91) and payrolls (55) ladders, and 20 in the Fed's. The Fed ladders showed most of their gaps more than 92 days from the decision, outside the rule.
+
+**After the source.** The paper's sample ends on 1 April 2025. Only 16 of the 130 pairs came before that date. Over the 611 days after it, the Sharpe ratio was +0.40 against bills, but the mean excess over bills was -0.004% a day. So the rule did not earn after the source either.
+
+## What it had to do without
+
+- Trades alone, not the order book. A gap between two last trades is not a gap between two asks. With the best bid and ask of each market, the rule could see whether a gap was there to take, and buy both legs at the quotes at the same time. 774 of 940 orders found no later taker trade on their side within a day.
+- No atomic order across two markets. Kalshi fills each leg in its own book. So a pair is only an arbitrage when both legs fill, which here was 36 pairs in 130.
+- A short sample with no crisis.
+
+## Literature
+
+The thesis rests on Saguillo, Ghafouri, Kiffer and Suarez-Tangil (2025), which `docs/literature/prediction-market-arbitrage.md` already reviews (#535). No new source was cited, so no literature issue was opened.
