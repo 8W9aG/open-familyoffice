@@ -35,3 +35,34 @@ An auction is a large, known supply of new bonds on a known day. Primary dealers
 Expected: a net Sharpe ratio above TLT's and above `tlt-post-auction`'s (+0.20), with a mean excess over TLT above 0, and a deflated Sharpe ratio above the harness's level with the family's two trials counted.
 
 Refuted if the net Sharpe ratio is at or below `tlt-post-auction`'s, which means the short leg loses money or adds only noise, or at or below TLT's, or if the deflated Sharpe ratio is below the level. A short leg that loses after June 2008 while it earned before it means the pre-auction fall was arbitraged away after the paper. TLT's drift up to 2020 works against any short, so the short leg could lose on drift even with the auction pressure there.
+
+## The result
+
+**Candidate**, but the thesis is refuted. Run on 2002-07-31 to 2026-12-02, 6,125 daily periods, from TLT's first bar. It is the family's second trial, and `tlt-post-auction`'s record was rerun to count both: its DSR moves from 0.978 to 0.974, and its verdict does not change.
+
+| Metric | This unit, net | `tlt-post-auction`, net | TLT bought and held |
+| --- | --- | --- | --- |
+| A year | +3.0% | +3.1% | +2.9% |
+| Volatility | 9.2% | 8.2% | 14.2% |
+| Sharpe ratio | +0.18 | +0.20 | +0.14 |
+| Max drawdown | -49.2% | -38.3% | -48.9% |
+
+- The deflated Sharpe ratio is 0.959 over the family's 2 trials, just above the level of 0.95. StepM rejects zero alpha at a family-wise error of 10%. So the harness labels it a candidate.
+- Its mean excess over TLT held is -0.000017 a period after costs, so the "excess after costs and tax" check fails, as it did for `tlt-post-auction`. The result is before tax: the tax rules here don't cover shorts. Shorts pay the default borrow fee of 0.20% a year.
+- It is in the market 39% of the days, against 30% for `tlt-post-auction`. So the short window adds only about 9% of the days. Most days before an auction fall in the post window of an earlier auction, or come before the auction is announced.
+- Costs take 21% of its Sharpe ratio before costs, within Carver's limit of a third. The turnover is 19% a rebalance, about twice `tlt-post-auction`'s. Its beta to TLT is 0.25.
+- **After the source** (Lou, Yan and Zhang 2013, split at the sample end, 2008-06-30). Before the split, 1,490 periods: Sharpe ratio +1.14 against TLT's +0.63 (`tlt-post-auction`: +1.50). After it, 4,635 periods: +0.26 against TLT's +0.19 (`tlt-post-auction`: +0.27). The mean excess over TLT is below 0 on both sides.
+
+The thesis is refuted by its own test: the net Sharpe ratio, +0.18, is below `tlt-post-auction`'s +0.20. The short leg lost money both before and after the paper's sample end. It lowers the Sharpe ratio in each half and makes the worst drawdown 11 points deeper. In TLT, the fall before an auction did not pay for a short over 2002–2026. One reason is TLT's drift up to 2020, which a short pays. Another is that TLT holds mostly off-the-run bonds of 20 years and more, so it feels little of the dealers' selling of the auctioned note. The harness's candidate label comes from the long leg that this unit shares with `tlt-post-auction`, not from the new leg. `tlt-post-auction` stays the better member of the family.
+
+## What it had to do without
+
+- **TLT, not the on-the-run note.** As in `tlt-post-auction`: the paper measures the auctioned security, and TLT gets the auction pressure only through the curve.
+- **Announcement times.** An auction is known only from its announcement day, at 17:00 ET as the dataset assumes. So the short window is often shorter than 5 days, and the rule never shorts before the announcement. That is correct for a live rule, but it means that the test covers fewer pre-auction days than the paper's.
+- **A calendar-hour window**, as in `tlt-post-auction`: a weekend or a holiday in the 5 days gives fewer trading days.
+- **Post wins over pre.** On a day in the post window of one auction and the pre window of the next, the rule is long. The 10-year and 30-year auctions are often in one week, so this rule removes many short days. It was set before the test, so that the long leg stays exactly as `tlt-post-auction` has it.
+- **No tax on shorts.** The tax rules here don't cover shorts, so the result is before tax.
+
+## Literature issues opened
+
+None. #1376 already covers Lou, Yan and Zhang (2013), the only source.
