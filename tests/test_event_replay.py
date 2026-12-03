@@ -129,6 +129,8 @@ def test_load_reads_membership_trades_and_payouts_up_to_the_end(tmp_path: Path):
     # A bar at the end itself is known.
     at_end = event_replay.load(store, [Source("kalshi", "KXCPI")], _at(11))
     assert at_end[0].payout == 1.0
+    # An end after every market's open reads all of them.
+    assert len(event_replay.load(store, [Source("kalshi", "KXCPI")], _at(300))) == 3
 
 
 def test_fill_takes_only_later_same_side_taker_trades_within_the_window():
@@ -215,6 +217,7 @@ def test_replay_fraction_payout_fees_and_ignored_orders():
                 Order("M1", NO, 0.1), Order("M1", YES, 0.1)], state  # fmt: skip
 
     rep = event_replay.replay([c], step, {}, NOW, capital=1000.0, fee=_flat)
+    assert rep.orders == 4 * (len(rep.times) + 1)  # four orders on each day of the run
     assert rep.filled == 1  # the no order fills; the repeat on the same market doesn't
     assert rep.fees == pytest.approx(2.0)  # 200 contracts at a cent
     assert rep.position_returns == (pytest.approx(100.0 / 102.0 - 1.0),)
