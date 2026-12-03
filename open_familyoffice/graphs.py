@@ -24,9 +24,11 @@ from dataclasses import dataclass, replace
 from datetime import UTC, date, datetime, timedelta
 from itertools import combinations
 
+from open_familyoffice import granger_pool, pcmci_parallel
 from open_familyoffice.actions import basis
 from open_familyoffice.fetchers import BACKFILL
-from open_familyoffice.graph import Edge, NoSpread, granger_edges, pcmci_edges
+from open_familyoffice.granger_pool import Moved
+from open_familyoffice.graph import Edge, NoSpread, pcmci_edges
 from open_familyoffice.graph import compare as compare  # re-exported: it lives in graph
 from open_familyoffice.haircut import bh
 from open_familyoffice.panel import FRED as FRED
@@ -269,49 +271,64 @@ def build(store: Store, graph: Graph, as_of: datetime, method: str = "granger") 
     return Built([replace(e, q=q) for e, q in pairs], skipped)
 
 
-Moved = dict[tuple[str, str], list[float | None]]  # each member's changes, by (key, frequency)
-
-
-def _granger(graph: Graph, dates: dict[str, list[date]],
-             moved: Moved) -> tuple[list[Edge], list[str]]:  # fmt: skip
+def _granger(graph: Graph, dates: dict[str, list[date]], moved: Moved,
+             jobs: int | None = None) -> tuple[list[Edge], list[str]]:  # fmt: skip
     """Each pair's Granger edges, on the dates where both members have a change.
+
+    The pairs don't depend on each other, so a process pool tests them
+    (:func:`granger_pool.pooled`, #1509). The results come back in the order of the pairs, so
+    the edges, the skipped pairs and q are the same as with one process.
 
     Args:
         graph: The graph.
         dates: Each frequency's grid.
         moved: Each member's changes at each frequency it can be read at.
+        jobs: The worker processes. None uses every core, and runs in this process below
+            :data:`pcmci_parallel.PARALLEL_MIN` pairs (:func:`pcmci_parallel.workers`).
 
     Returns:
         The edges, and the pairs skipped.
     """
-    edges, skipped = [], []
-    pairs = list(combinations(graph.members, 2))
+    pairs = [(a.key, b.key, _slower(a.frequency, b.frequency))
+             for a, b in combinations(graph.members, 2)]  # fmt: skip
+    count = pcmci_parallel.workers(max(len(pairs), 1), jobs)
     start = _clock()
-    for done, (a, b) in enumerate(pairs):
-        _progress(done, len(pairs), _clock() - start)
-        f = _slower(a.frequency, b.frequency)
-        # changes() gives one value for each date of the grid, so the zip's lengths agree.
-        both = [(d, x, y) for d, x, y in zip(dates[f], moved[a.key, f], moved[b.key, f],
-                                             strict=True)  # pragma: no mutate, equivalent
-                if x is not None and y is not None]  # fmt: skip
-        try:
-            edges += granger_edges({a.key: [x for _, x, _ in both],
-                                    b.key: [y for _, _, y in both]},
-                                   [d.isoformat() for d, _, _ in both], f)  # fmt: skip
-        except ValueError as e:  # too few dates, or a series with no spread gives no p-value
-            skipped.append(f"{a.key} -> {b.key}: {e}")
-    return edges, skipped
+
+    def report(before: int, done: int) -> None:
+        """Log the progress (:func:`_progress`) after a pair or a chunk.
+
+        Args:
+            before: The pairs done before the pair or the chunk.
+            done: The pairs done after it.
+        """
+        _progress(before, done, len(pairs), _clock() - start)
+
+    if count == 1:
+        found = []
+        for done, pair in enumerate(pairs, 1):
+            found.append(granger_pool.granger_pair(pair, dates, moved))
+            report(done - 1, done)
+    else:
+        found = granger_pool.pooled(pairs, dates, moved, count, report)
+    edges = [e for got, _ in found for e in got]
+    return edges, [why for _, why in found if why is not None]
 
 
-def _progress(done: int, total: int, spent: float) -> None:
-    """Log the Granger pairs done, once every :data:`EVERY` pairs, with the time left at this rate.
+def _progress(before: int, done: int, total: int, spent: float) -> None:
+    """Log the Granger pairs done each time they pass a multiple of :data:`EVERY`.
+
+    A chunk of pairs can pass a multiple without landing on it. So the test compares the
+    pairs done before the chunk with the pairs done after it. The last pair logs nothing,
+    because the build logs its end.
 
     Args:
-        done: The pairs done.
+        before: The pairs done before the latest pair or chunk.
+        done: The pairs done after it.
         total: The pairs in the build.
         spent: The seconds since the first pair.
     """
-    if done and not done % EVERY:
+    # done // EVERY is a whole number, so "> before / EVERY" is the same test: no mutant.
+    if done < total and done // EVERY > before // EVERY:  # pragma: no mutate
         log.info("granger: %d of %d pairs in %.0fs, about %.0fs left", done, total, spent,
                  spent / done * (total - done))  # fmt: skip
 

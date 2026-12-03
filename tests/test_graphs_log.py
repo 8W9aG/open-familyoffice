@@ -26,19 +26,23 @@ def test_a_granger_build_logs_its_reading_its_progress_and_its_end(tmp_path, mon
     assert _lines(caplog) == [
         f"granger: reading 3 members as of {AS_OF.isoformat()}",
         "granger: read the members in 10s",
-        "granger: 1 of 3 pairs in 20s, about 40s left",
-        "granger: 2 of 3 pairs in 30s, about 15s left",
+        "granger: 1 of 3 pairs in 10s, about 20s left",
+        "granger: 2 of 3 pairs in 20s, about 10s left",
         "granger: 30 edges and 0 skipped pairs in 60s",
     ]
 
 
 def test_progress_is_logged_once_every_thousand_pairs(caplog):
     caplog.set_level(logging.INFO, logger=graphs.log.name)
-    for done in (0, 1, 999, 1001):
-        graphs._progress(done, 4000, 50.0)
+    for before, done in ((0, 1), (998, 999), (1000, 1001), (1001, 1999), (3999, 4000)):
+        graphs._progress(before, done, 4000, 50.0)  # no multiple passed, or the last pair
     assert _lines(caplog) == []
-    graphs._progress(2000, 5000, 100.0)
-    assert _lines(caplog) == ["granger: 2000 of 5000 pairs in 100s, about 150s left"]
+    graphs._progress(1999, 2000, 5000, 100.0)
+    graphs._progress(2990, 3010, 5000, 301.0)  # a chunk that passes 3000 without landing on it
+    assert _lines(caplog) == [
+        "granger: 2000 of 5000 pairs in 100s, about 150s left",
+        "granger: 3010 of 5000 pairs in 301s, about 199s left",
+    ]
 
 
 def test_a_pcmci_build_logs_each_run_and_each_member_it_leaves_out(tmp_path, monkeypatch, caplog):

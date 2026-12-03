@@ -83,3 +83,5 @@ Lengthening `lookback` from 7 to 90 days cut daily turnover almost fourfold (8.6
 ## Its family's trials (2026-12-02, #1256)
 
 `bitcoin-momentum-180d` joined the family after this unit's run, so its deflated Sharpe ratio now counts 4 trials, not 3 (#1217). The rule, its data and its Sharpe ratio are unchanged, so the trial count alone moves its DSR, from 0.965 to 0.9498, just under the level of 0.95. **Its verdict label changes from candidate to rejected.**
+
+**2026-12-03 (#1701):** BTC-USD and ETH-USD now take their prices from Coinbase Exchange, a regulated venue, not from Yahoo Finance's composite of crypto exchanges. So the rerun starts on 2015-10-20, not 2014-12-23. The Sharpe ratio went from +0.55 to +0.72. The verdict doesn't change: rejected.

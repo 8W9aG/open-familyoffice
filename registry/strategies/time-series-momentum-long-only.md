@@ -71,3 +71,5 @@ Mean gross exposure was 97.4%. Costs came to 21.5% of capital, 7% of the Sharpe 
 None. Its sources are reviewed already.
 
 Also corrected in this PR: `time-series-momentum-etf.md` labelled the same buy-and-hold column "1/N of this revision's six" (#1184).
+
+**2026-12-03 (#1701):** BTC-USD now takes their prices from Coinbase Exchange, a regulated venue, not from Yahoo Finance's composite of crypto exchanges. The Sharpe ratio went from +0.44 to +0.42. The verdict doesn't change: rejected.

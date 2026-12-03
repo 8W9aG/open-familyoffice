@@ -11,3 +11,5 @@ This unit predates write-ups, so its spec's description (`crypto-momentum.yaml`)
 ## Its family's trials (2026-12-02, #1256)
 
 Its revisions name this unit as their family (#1217), so its deflated Sharpe ratio now counts every trial of the family: 4, with `crypto-momentum-90d`, `crypto-momentum-180d` and `bitcoin-momentum-180d`. Its earlier record counted 1. The rule, its data and its Sharpe ratio are unchanged, so the trial count alone moves its DSR, from 0.974 to 0.873, under the level of 0.95. **Its verdict label changes from candidate to rejected.**
+
+**2026-12-03 (#1701):** BTC-USD and ETH-USD now take their prices from Coinbase Exchange, a regulated venue, not from Yahoo Finance's composite of crypto exchanges. So the rerun starts on 2015-08-04, not 2014-09-30. The Sharpe ratio went from -0.01 to +0.09. The verdict doesn't change: rejected.
