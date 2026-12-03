@@ -1,0 +1,8 @@
+name: "Mallinckrodt plc (MNK, spin-off 2013-06-28)"
+market: equities
+venue: "NYSE"
+regulated: true
+currency: USD
+sources:
+  - dataset: spinco-prices-av
+    symbol: "1567892"

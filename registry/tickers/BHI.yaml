@@ -1,0 +1,16 @@
+name: "Baker Hughes Incorporated"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "BHI"
+  - dataset: sec-edgar
+    symbol: "808362"
+  - dataset: sec-xbrl
+    symbol: "808362"
+  - dataset: index-history
+    symbol: "BHI"
+  - dataset: sec-insiders
+    symbol: "808362"

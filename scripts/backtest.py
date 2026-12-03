@@ -363,6 +363,7 @@ def run(
     *,
     verbose: bool = False,
     registry: Any = None,
+    lone: bool = False,
 ) -> tuple[Any, Any]:  # pragma: no cover (network and harness)
     """Pull a strategy's series into its own store, and run the harness on them.
 
@@ -373,6 +374,8 @@ def run(
         regime: Tax regime code.
         verbose: Print raw pull status dict when True.
         registry: Optional pre-loaded registry to avoid repeated loads.
+        lone: Run with no family statistics. The returns are the same, so a family whose
+            members all changed can record each member's returns first (#1352).
 
     Returns:
         The strategy (``units.Strategy``) and its evaluation.
@@ -411,12 +414,32 @@ def run(
     # A revision's DSR counts every trial of its family (#1217).
     result = evaluate(registry, data, unit, code, datetime.now(UTC),
                       Settings(VENUES[venue], regime),
-                      family=recorded_family(registry, unit))  # fmt: skip
+                      family=None if lone else recorded_family(registry, unit))  # fmt: skip
     store.evaluate(result)
     return unit, result
 
 
-def main() -> None:  # pragma: no cover (it pulls from the network and runs the harness)
+def _returns_first(targets: list[str], root: Path, venue: str, regime: str,
+                   registry: Any) -> None:  # pragma: no cover (network and harness)  # fmt: skip
+    """Record each member's returns, with no family statistics, before the family's run.
+
+    Each member's family statistics read the others' current returns. When a change touches
+    every member, none is current, so none could run first (#1352).
+
+    Args:
+        targets: The strategies' ids.
+        root: The local store's root.
+        venue: The cost model's venue.
+        regime: The tax regime's code.
+        registry: The registry (``units.Registry``).
+    """
+    for strategy in targets:
+        unit, result = run(strategy, root, venue, regime, registry=registry, lone=True)
+        path = BACKTESTS / f"{strategy}.json"
+        path.write_text(dumps(record(unit, result.to_dict(), datetime.now(UTC), registry)))
+
+
+def main() -> None:  # pragma: no cover  # long-function: its CLI options, then one loop
     """Run one or more backtests, record them in ``backtests/``, and print summaries."""
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("strategies", nargs="+", help="one or more strategy ids")
@@ -445,6 +468,8 @@ def main() -> None:  # pragma: no cover (it pulls from the network and runs the 
     registry = units.load()
     targets = family_members(registry, args.strategies) if args.family else args.strategies
     BACKTESTS.mkdir(exist_ok=True)
+    if args.family:  # record each member's returns first (#1352)
+        _returns_first(targets, root, args.venue, args.regime, registry)
     # Record each strategy and print one line by default (or the full report with --verbose).
     for strategy in targets:
         unit, result = run(strategy, root, args.venue, args.regime, verbose=args.verbose,

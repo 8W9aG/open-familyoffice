@@ -1,0 +1,16 @@
+name: "DowDuPont"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "DWDP"
+  - dataset: sec-edgar
+    symbol: "1666700"
+  - dataset: sec-xbrl
+    symbol: "1666700"
+  - dataset: index-history
+    symbol: "DWDP"
+  - dataset: sec-insiders
+    symbol: "1666700"

@@ -1,0 +1,16 @@
+name: "Covidien"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "COV"
+  - dataset: sec-edgar
+    symbol: "1385187"
+  - dataset: sec-xbrl
+    symbol: "1385187"
+  - dataset: index-history
+    symbol: "COV"
+  - dataset: sec-insiders
+    symbol: "1385187"
