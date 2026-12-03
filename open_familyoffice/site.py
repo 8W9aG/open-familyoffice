@@ -144,9 +144,8 @@ def _writeup(root: Path, kind: str, unit_id: str) -> dict[str, Any]:
     brief, rest = writeup.split(text)
     lines = None
     if brief is not None:
-        parts = (brief.claim, brief.rule, brief.result)
-        pairs = zip(writeup.LABELS, parts, strict=True)
-        lines = [(label, _escaped(md.renderInline(part))) for label, part in pairs]
+        lines = [(label, _escaped(md.renderInline(getattr(brief, label.lower()))))
+                 for label in writeup.LABELS]  # fmt: skip
     return {"writeup": _escaped(md.render(rest)), "brief": lines}
 
 

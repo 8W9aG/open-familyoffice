@@ -56,7 +56,8 @@ def test_split_leaves_a_writeup_with_no_summary_as_it_is():
     ],
 )
 def test_split_refuses_a_section_that_is_not_the_three_lines(body):
-    with pytest.raises(ValueError, match="must hold exactly the lines"):
+    lines = r"must hold exactly the lines - \*\*Claim:\*\* \.\.\., - \*\*Rule:\*\* \.\.\., "
+    with pytest.raises(ValueError, match=lines):
         writeup.split(f"# Pair\n\n## In brief\n\n{body}\n## The claim\n")
 
 
