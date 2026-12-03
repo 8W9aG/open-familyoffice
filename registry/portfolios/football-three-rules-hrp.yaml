@@ -1,0 +1,9 @@
+name: Three football betting rules under hierarchical risk parity
+description: "Three football betting rules as sleeves of one bankroll: football-promoted-away-start (promoted teams away in the first nine matches, D1 and I1), football-odds-dispersion (the best price when it beats the bookmakers' consensus, England) and football-relegation-sensitive-games (the team fighting relegation on the last day, SP1, I1, E1 and E2). Hierarchical risk parity over each sleeve's last 500 match-date returns less the bill rate sets the weights, once each ISO week. The claim is that bets on different matches are close to independent, so the mix's Sharpe ratio over cash is higher than its best member's. The benchmark is cash."
+status: prelive
+weighting: hrp
+window: 500
+strategies:
+  - strategy: football-odds-dispersion
+  - strategy: football-promoted-away-start
+  - strategy: football-relegation-sensitive-games

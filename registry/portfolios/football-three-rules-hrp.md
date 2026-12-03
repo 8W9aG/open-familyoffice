@@ -30,7 +30,7 @@ The first two are the only football rules in the registry whose return per unit 
 - Strategies: `football-promoted-away-start`, `football-odds-dispersion` and `football-relegation-sensitive-games`, each run with its own parameters, on its own leagues, by the betting replay.
 - Each sleeve is a share of one bankroll. A sleeve's stakes are its rule's stakes, as shares of the sleeve.
 - The calendar is every date on which a member has a return. On a date when a member doesn't bet, its sleeve earns the bill rate: before its first date and after its last, as cash, and between its dates, in its next return.
-- Weighting: `hrp`, with `window: 500`, on each sleeve's last 500 returns less the bill rate, from dates before the rebalance only. 500 dates are about two seasons, so the window holds at least one last round of a season. Until 500 dates have passed, or while fewer than two sleeves have bets in the window, the weights are equal. A sleeve with no bet in the window has weight 0.
+- Weighting: `hrp`, with `window: 500`, on each sleeve's last 500 returns less the bill rate, from dates before the rebalance only. 500 dates are about two seasons, so the window holds at least one last round of a season. Until 500 dates have passed, or while no sleeve has a bet in the window, the weights are equal. A sleeve with no bet in the window has weight 0, so when only one sleeve has bets in the window, it holds the whole bankroll.
 - Rebalance: at the first date of each ISO week, the finest horizon of the three members. Between rebalances, the sleeves drift. Moving money between sleeves costs nothing, because it is cash.
 - Benchmark: cash, the three-month bill rate.
 
