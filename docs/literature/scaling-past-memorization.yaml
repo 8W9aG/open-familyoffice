@@ -1,0 +1,4 @@
+credit: Levy & Merchant, 2026
+section: Forecasts, calibration and scoring
+status: used
+why: More training data for a fixed model size removes memorised content only slowly. Macro series and headline financial results stay memorised after the cut-off, which supports O10's rule to count only evidence after a model's release.
