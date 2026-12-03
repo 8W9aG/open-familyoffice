@@ -65,4 +65,4 @@ The excess over bills of each held bar, in bps for each auction, shows where the
 
 ## Literature issues opened
 
-- #1810: Fleming, Liu and Nguyen (2026), "Intraday Price Pressure and Order Flow Around U.S. Treasury Auctions". Lou, Yan and Zhang (2013) is already covered by #1376.
+- Issue #1810: Fleming, Liu and Nguyen (2026), "Intraday Price Pressure and Order Flow Around U.S. Treasury Auctions". Lou, Yan and Zhang (2013) is already covered by #1376.
