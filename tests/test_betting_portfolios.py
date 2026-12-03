@@ -197,28 +197,35 @@ def test_a_contribution_counts_a_sleeve_s_bill_return_while_it_holds_cash():
     bills = [{"time": d.isoformat(), "seen_at": d.isoformat(), "values": {"value": 40.0}}
              for d in days]  # fmt: skip
     times = [d.isoformat() for d in days]
-    a = _rep(times, [0.01, -0.02, 0.03, -0.01, 0.02, 0.01])
+    # a's own replay earned bills, so its excess returns differ from its returns.
+    a = _rep(times, [0.01, -0.02, 0.03, -0.01, 0.02, 0.01], bills=[0.004] * 6)
     b = _rep(times[:2], [0.05, -0.04])  # cash at the bill rate after its last date
     ev = betting_portfolios.evaluate(_portfolio(), {"a": a, "b": b}, "daily", NOW,
                                      bill_records=bills)  # fmt: skip
     assert ev.members["b"][2:] == ev.bills[2:] and ev.bills[3] > 0.0
+    # A sleeve's Sharpe ratio over cash reads its returns, not its returns less the bill rate.
+    want = cash.excess_sharpe(ev.members["a"], ev.bills).value
+    assert ev.metrics["sharpe over cash a"].value == pytest.approx(want)
+    assert want != pytest.approx(
+        cash.excess_sharpe(
+            [r - b for r, b in zip(ev.members["a"], ev.bills, strict=True)], ev.bills
+        ).value
+    )
     shares = [ev.metrics[f"contribution {s} return"].value for s in ("a", "b")]
     assert sum(shares) == pytest.approx(statistics.fmean(r for _t, r, _b in ev.series))
 
 
-def test_holds_bets_tells_betting_from_price_portfolios_and_refuses_a_mix():
+def test_held_kind_tells_betting_from_price_portfolios_and_refuses_a_mix():
     bet, price = _strategy("a", ("E0",)), _strategy("b", ("SPY",))
     both = Portfolio("p", "P", "D", "prelive", (Holding("a", None), Holding("b", None)))
     only = Portfolio("q", "Q", "D", "prelive", (Holding("a", None),))
     none = Portfolio("r", "R", "D", "prelive", (Holding("b", None),))
     reg = _registry(bet, price)
-    assert betting_portfolios.holds_bets(reg, only) is True
-    assert betting_portfolios.holds_bets(reg, none) is False
-    why = (
-        "p holds betting and price strategies: the harness can't evaluate both in one portfolio yet"
-    )
+    assert betting_portfolios.held_kind(reg, only) == betting_portfolios.BETS
+    assert betting_portfolios.held_kind(reg, none) == betting_portfolios.PRICES
+    why = "p holds betting and price strategies: the harness can't mix them in one portfolio yet"
     with pytest.raises(ValueError, match=why):
-        betting_portfolios.holds_bets(reg, both)
+        betting_portfolios.held_kind(reg, both)
 
 
 def _matches() -> list[betting.Match]:
