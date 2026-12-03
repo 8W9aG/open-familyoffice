@@ -76,7 +76,10 @@ BACKFILL = {"yahoo-finance": timedelta(days=1), "spinco-prices": timedelta(days=
             # A day's page views come out some hours after the day ends (#964).
             wikipedia.DATASET: timedelta(days=1),
             # A daily candle starts at 00:00 UTC and closes a day later (#935).
-            coinbase.DATASET: timedelta(days=1)}  # fmt: skip
+            coinbase.DATASET: timedelta(days=1),
+            # A trade is public at its time, a payout at its settlement, and a market joins
+            # its series at its open (#1495).
+            kalshi.DATASET: timedelta(0), polymarket.DATASET: timedelta(0)}  # fmt: skip
 # An hourly bar is public at its close, not a day after its start (#1229). Yahoo's last US bar
 # of a day starts at 15:30 New York time and closes at 16:00. So it is public 30 minutes late.
 # A dataset with no entry here keeps its daily delay for hourly bars, which is later.
@@ -470,13 +473,14 @@ def macro_calendar(symbol: str, horizon: str, last: str | None) -> list[Bar]:
 _sec_paced = spinoffs.paced(_sec)  # shared SEC rate limiter for Form 4 and Form 13F (#566, #909)
 Fetcher = Callable[[str, str, str | None], list[Bar]]
 # The datasets whose fetcher keeps files beside its series. The tick passes each one the
-# store's root as ``root``. sec-text keeps each filing's text under filings/<CIK>/ (#1254).
-ROOTED = frozenset({filings.DATASET})
+# store's root as ``root``. sec-text keeps each filing's text under filings/<CIK>/ (#1254). A
+# Kalshi or Polymarket series records each of its markets as a series of its own (#1495).
+ROOTED = frozenset({filings.DATASET, kalshi.DATASET, polymarket.DATASET})
 FETCHERS: dict[str, Fetcher] = {
     "yahoo-finance": yahoo, "fred": fred, "sec-edgar": sec_edgar, "sec-xbrl": sec_xbrl,
     "sec-insiders": functools.partial(insiders.fetch, get=_sec_paced),
-    "sec-13f": functools.partial(sec13f.fetch, get=_sec_paced), "kalshi": kalshi.fetch,
-    "polymarket": polymarket.fetch, "macro-calendar": macro_calendar,
+    "sec-13f": functools.partial(sec13f.fetch, get=_sec_paced), kalshi.DATASET: kalshi.fetch,
+    polymarket.DATASET: polymarket.fetch, "macro-calendar": macro_calendar,
     "index-history": membership.fetch, "french-library": french, "aqr-data-library": aqr.fetch,
     "alpha-vantage": alpha_vantage, wikipedia.DATASET: wikipedia.fetch,
     spincos.DATASET: functools.partial(spincos.fetch, get=_sec_paced, history=yahoo),

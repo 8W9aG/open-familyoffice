@@ -9,7 +9,9 @@ tick does this, in order:
    reads hourly bars (#840). A series that several strategies need at the same bars is
    pulled at the finest of their horizons. While any strategy is active, and the registry has
    FRED, the bill rate that idle cash earns (:data:`cash.RISK_FREE`) is pulled daily (#461).
-   The short rates of each currency pair that it holds are pulled daily too (#1081).
+   The short rates of each currency pair that it holds are pulled daily too (#1081). Each
+   registered prediction-market series is pulled daily, so paper trading has its markets
+   (#1495).
 2. **Pull.** A series is due once in each period of its horizon (:mod:`schedule`). The tick
    pulls each due series, records each value that is new or revised (:class:`store.Store`),
    and logs the pull. A pull that fails is logged, and the tick goes on.
@@ -54,6 +56,7 @@ from open_familyoffice.tick_reads import (
 from open_familyoffice.tick_reads import price as price
 from open_familyoffice.units import (
     LIVE,
+    PREDICTION,
     PRELIVE,
     WINDOWED_WEIGHTINGS,
     Registry,
@@ -132,7 +135,8 @@ def needs(registry: Registry, graphs: Iterable[Graph] | None = None) -> dict[Ser
 
     Returns:
         The horizon to pull each series and bars at: the strategies' series in the order
-        they name them, then the graphs' members, then each ticker's Wikipedia article. A
+        they name them, then the graphs' members, then each prediction-market series, then
+        each ticker's Wikipedia article. A
         series that hourly and daily strategies both read is two entries, one for each bars'
         horizon (#840).
     """
@@ -140,6 +144,10 @@ def needs(registry: Registry, graphs: Iterable[Graph] | None = None) -> dict[Ser
     for g in [graph(registry)] if graphs is None else graphs:
         for member in g.members:
             wanted.setdefault((member.source, DAILY), []).append(HORIZON)
+    for t in registry.tickers.values():  # each prediction-market series, once a day (#1495)
+        if t.market == PREDICTION:
+            for source in t.sources:
+                wanted.setdefault((source, DAILY), []).append(DAILY)
     for t in registry.tickers.values():  # each named article's page views, once a day (#964)
         if t.wikipedia is not None:
             wanted.setdefault((Source(wikipedia.DATASET, t.wikipedia), DAILY), []).append(DAILY)

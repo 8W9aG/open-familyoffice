@@ -1,0 +1,9 @@
+name: Polymarket's US election markets (tag us-elections)
+market: prediction markets
+venue: Polymarket's international exchange, on Polygon
+regulated: false
+currency: USDC
+fees: polymarket-sports
+sources:
+  - dataset: polymarket
+    symbol: tag:us-elections
