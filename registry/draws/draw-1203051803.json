@@ -1,0 +1,18 @@
+{
+  "id": "draw-1203051803",
+  "drawn_at": "2026-12-03T05:18:03.508254+00:00",
+  "seed": 508254,
+  "kind": "strategies",
+  "mode": "revise",
+  "market": "crypto",
+  "horizon": "hourly",
+  "unit": "eth-btc-ratio-hourly",
+  "notes": [],
+  "redraws": [
+    "market prediction markets: no registered dataset prices it",
+    "market options: no registered dataset prices it",
+    "market futures options: no registered dataset prices it"
+  ],
+  "suggestions": {},
+  "branch": "experiment/draw-1203051803"
+}
