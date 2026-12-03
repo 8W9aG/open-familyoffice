@@ -46,8 +46,8 @@
     },
     {
       "name": "survivorship",
-      "passed": false,
-      "reason": "a warning that doesn't change the verdict (#231): it reads yahoo-finance, which drop delisted assets"
+      "passed": true,
+      "reason": "not applicable (#1058): it reads yahoo-finance, which drop delisted assets, but it names a fixed set of tickers, so no asset leaves its universe"
     },
     {
       "name": "regulated venues",

@@ -87,6 +87,42 @@ def test_a_portfolio_is_judged_with_each_holdings_contribution():
     assert e.metrics["turnover"].value > 0 and e.metrics["costs"].value > 0  # the spread
 
 
+@pytest.mark.parametrize("member", [False, True])
+def test_a_portfolio_warns_of_survivorship_only_when_a_holding_chooses_its_universe(member):
+    reg, p, records = _world()
+    reg.datasets["prices"] = replace(reg.datasets["prices"], survivorship="biased")
+    if member:  # b holds BBB only while it is an S&P 100 member, and the index has 100 (#1058)
+        reg.datasets["index-history"] = replace(reg.datasets["prices"], survivorship="free")
+        reg.tickers["BBB"] = replace(
+            reg.tickers["BBB"],
+            sources=(*reg.tickers["BBB"].sources, Source("index-history", "BBB")),
+        )
+        records = {
+            **records,
+            Source("index-history", "sp100.BBB"): [
+                {
+                    "time": "2019-01-01T00:00:00+00:00",
+                    "seen_at": "2019-01-01T00:00:00+00:00",
+                    "values": {"member": 1.0},
+                }
+            ],
+        }
+        when = {"gt": {"a": {"member": {"index": "sp100"}}, "b": {"value": {"name": "zero"}}}}
+        reg.strategies["b"] = replace(
+            reg.strategies["b"],
+            parameters={"zero": 0},
+            rule={
+                "score": {"price": {}},
+                "when": when,
+                "sizing": {"weights": "equal", "side": "long"},
+            },
+        )
+    c = next(c for c in evaluate_portfolio(reg, records, p, TARGETS, AT, Settings(FREE)).checks
+             if c.name == "survivorship")  # fmt: skip
+    assert c.passed is not member
+    assert ("only 1 of the S&P 100's about 100 members" in c.reason) is member
+
+
 def test_a_portfolio_earns_the_bill_rate_and_reports_its_betas():
     reg, p, records = _world()
     start = datetime(2020, 1, 1, tzinfo=UTC)

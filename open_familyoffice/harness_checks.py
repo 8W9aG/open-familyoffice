@@ -87,7 +87,7 @@ def _warnings(
 
 
 def with_checks(e: Evaluation, run: Run, registry: Registry, tickers: Sequence[str],
-            settings: Settings, extra: dict[str, Estimate],
+            settings: Settings, extra: dict[str, Estimate], survivor: Check,
             gross_cap: float = 1.0) -> Evaluation:  # fmt: skip
     """The verdict's record, with the harness's own metrics and checks added.
 
@@ -98,6 +98,7 @@ def with_checks(e: Evaluation, run: Run, registry: Registry, tickers: Sequence[s
         tickers: The tickers it trades: a strategy's, or the union of a portfolio's.
         settings: The settings.
         extra: More metrics to add, such as the stress report's.
+        survivor: Its survivorship check (``survivorship.check``, #1058).
         gross_cap: The strategy's declared gross exposure cap (#962).
 
     Returns:
@@ -112,18 +113,13 @@ def with_checks(e: Evaluation, run: Run, registry: Registry, tickers: Sequence[s
         metrics["min track record"] = Estimate(min_track_record(sr, skew, kurt))
     metrics["sharpe, excess"] = cash.excess_sharpe(run.returns, run.bills)
     metrics |= averages(run.returns)
-    sources = {s for t in tickers for s in registry.tickers[t].sources}
-    biased = sorted({s.dataset for s in sources
-                     if registry.datasets[s.dataset].survivorship == "biased"})  # fmt: skip
     loose = sorted(t for t in tickers if not registry.tickers[t].regulated)
     checks: tuple[Check, ...] = (
         cash.check(run.bills, run.bill_gaps),
         Check("tax", not run.short, f"after tax under {settings.regime}, with open positions "
               "not sold at the end" if not run.short else
               "it holds short positions, which the tax rules here don't cover: before tax"),
-        Check("survivorship", not biased, f"{WARNING} (#231): "
-              + (f"it reads {', '.join(biased)}, which drop delisted assets" if biased
-                 else "its data keep delisted assets")),
+        survivor,
         Check("regulated venues", not loose, f"{WARNING} "
               "(#231): " + (f"{', '.join(loose)} trade on unregulated venues" if loose
                             else "every ticker trades on a regulated venue")),

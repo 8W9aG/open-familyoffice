@@ -1,0 +1,27 @@
+name: Overnight session hold in COMEX gold futures (GC)
+description: "Revision of precious-metals-overnight (draw-1203104938, trial 3 of family precious-metals-overnight). It tests Blose, Gondhalekar and Kort's (2018) overnight gold return on COMEX gold futures, which trade almost 24 hours a day, so the hold can be put on the real night. Each trading day it buys GC at the 17:00 ET close (gate on the 16:00 ET bar), holds through the Asian and London sessions, and sells at the 08:00 ET close, before the 08:30 ET US releases and the US day. Out of the window, the capital earns three-month bills (DTB3), which are also the benchmark. Yahoo keeps about 730 days of hourly bars, with unadjusted rolls and spreads estimated from the bars' ranges. It is prelive: it trades nothing until promoted."
+family: precious-metals-overnight
+horizon: hourly
+status: prelive
+benchmark: cash
+tickers: [GC]
+parameters:
+  open_hour: 16
+  exit_hour: 7
+rule:
+  score: price
+  when: clock(America/New_York) >= $open_hour or clock(America/New_York) < $exit_hour
+  sizing:
+    weights: equal
+    side: long
+source:
+  cite: Blose, Gondhalekar and Kort (2018)
+  published: 2018
+wanted:
+  - dataset: databento-cme
+    provider: Databento
+    access: paid
+    cost: "about USD 199 a month (CME Standard)"
+    adds: "Top-of-book COMEX gold quotes and hourly bars of each contract from 2010, in place of Yahoo's 730 days of unadjusted continuous bars and spreads estimated from the bars' ranges."
+    expected: "Charges the real spread, near one tick (under 0.3 bp), in place of the range estimate's ~12 bps a round trip, and gives a sample long enough to test the night return across gold's 2011-2015 bear market."
+    impact: high
