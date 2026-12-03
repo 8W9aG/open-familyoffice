@@ -1,0 +1,16 @@
+name: Football favourite–longshot calibration, one curve per division
+description: "A revision of football-flb-calibration, which placed no bets. That unit fitted one Angelini and De Angelis (2019) curve for the four English divisions together, at football-data's Max odds, which start in 2019/20. This unit fits one curve for each of E0, E1, E2 and E3, as the paper fits one for each league, on every earlier match of the division. It prices at the best pre-match odds among the individual bookmakers in football-data's files (not the Avg or Max summaries, and not the Betfair exchange), which go back to the first seasons in the files. The fit is the weighted least-squares regression of outcome minus implied probability on implied probability, with weights p(1 − p) and standard errors clustered by match, refitted every 90 days once a division has 1,000 matches. It bets one unit, 1% of the bankroll, on the home or the away team at its best price when the 95% lower edge of the division's efficiency curve is above zero. Draws aren't bet. The benchmark is cash. It is prelive: it trades nothing until promoted."
+family: football-flb-calibration
+horizon: quarterly
+status: prelive
+tickers: [E0, E1, E2, E3]
+benchmark: cash
+parameters:
+  z_score: 1.96
+  unit_stake: 0.01
+  min_matches: 1000
+  refit_days: 90
+source:
+  cite: Angelini and De Angelis (2019)
+  sample_end: 2017
+  published: 2019

@@ -93,3 +93,5 @@ Checking the five implied-probability bins across all 27,964 Home and Away `Max`
 ## Literature issues opened
 
 None new. Angelini & De Angelis (2019) is reviewed in `docs/literature/football-betting-efficiency.md`, and Shin (1991, 1993) is reviewed in `docs/literature/shin-betting-odds.md`.
+
+**2026-12-03:** `football-flb-calibration-by-division` is a second trial in this family. It fits one curve for each division at the best individual bookmaker's price from 2002, and it also placed no bets. With two trials counted, this unit's verdict doesn't change.
