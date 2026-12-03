@@ -1,5 +1,11 @@
 # Buy the favourite side of Kalshi's Fed decision markets one to four months out
 
+## In brief
+
+- **Claim:** Far from expiry, Kalshi's Fed decision markets underprice the favourite, because buyers won't lock up money for months.
+- **Rule:** From 120 to 30 days before each market closes, buy yes at 75c to 95c or no at 5c to 25c with 2% of the bankroll, as a taker, and hold it to its payout.
+- **Result:** Sharpe +0.35 and +4.6% a year, against bills' +3.7% a year, from 2021 to 2026, with a drawdown of 2.3%; rejected.
+
 ## The claim
 
 A prediction market's prices far from expiry are pulled toward 50c: favourites are underpriced and longshots overpriced, and the gap shrinks as the event comes near. On Kalshi's Fed rate decision markets, buy the favourite side of each market from 120 to 30 days before it closes, as a taker who pays Kalshi's fee, and hold it to its payout. The return on the bankroll, after fees and with the money tied up for one to four months, is above the bill rate.
@@ -32,3 +38,25 @@ Fed decisions are a good test. The meetings are scheduled, the market's prices c
 Expected: a return on the money staked of a few percent over one to four months after fees, so a return a year on the bankroll above bills, with a mean gross exposure well above 1%, and rare large losses when the Fed surprises.
 
 The claim is refuted if the mean excess return over bills is at or below 0, or if the harness rejects it.
+
+## The test
+
+`scripts/backtest.py kalshi-fed-long-dated-favourites` replayed the rule on every `KXFED` and `FED-` market from 2 July 2021 to 3 December 2026, 1,979 daily periods, with `open_familyoffice/event_replay.py`. The step is `open_familyoffice/strategies/kalshi_fed_long_dated_favourites.py`, and it reuses the favourite bands of `kalshi-macro-favourites`.
+
+## The result
+
+**Rejected.** The rule made +4.6% a year against bills' +3.7% a year, with a Sharpe ratio of +0.35, a volatility of 2.4% a year and a largest drawdown of 2.3%. The mean excess over bills was +0.002% a day, above 0, so the excess check passed. The mean gross exposure was 5.6%, and the rule held a position on 91% of days, so unlike `kalshi-macro-favourites` it did put money at risk. But the deflated Sharpe ratio was 0.785, under the level of 0.95, and StepM did not reject a zero alpha at a family-wise error of 10%. So the edge is too small, for its noise over five years, to tell from luck.
+
+Of 11,592 daily orders, 267 filled at a later taker trade on the same side within a day. Kalshi's fees came to 1.15% of the starting capital. Most orders found no taker trade on the favourite side: far from the close, the Fed markets trade thinly.
+
+**The thesis held in sign, not in strength.** The favourite side earned a little more than bills after fees and after the capital was tied up, which is what Page and Clemen predict. It did not earn enough to pass the harness. All 1,979 periods are after the source's publication in 2013, so the whole test is out of sample: there the mean excess was +0.002% a period, above 0.
+
+## What the unit had to do without
+
+- **No order book.** An order fills only at a later taker trade on the same side, so 98% of orders found no fill. A maker order on the favourite side, or a fill at the quoted ask, might have bought most of them.
+- **No interest on positions.** Kalshi may pay interest on money held in open positions. The replay pays bills only on idle cash, so it charges the lock-up in full. Any interest paid would go straight to this rule's excess, because the rule is paid for the lock-up.
+- **One series, five years, no crisis.** The sample holds the 2022 hiking cycle and the 2024 to 2025 cuts, but none of the crisis windows.
+
+## The literature
+
+Page and Clemen (2013) and Bürgi, Deng and Whelan (2025) are already reviewed in `docs/literature/`. No new source was read, so no literature issue was opened.
