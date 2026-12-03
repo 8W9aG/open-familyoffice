@@ -244,7 +244,7 @@ def test_facts_date_each_strategy_and_each_portfolio_from_its_own_folder(tmp_pat
     unit = SimpleNamespace(id="a")
     found = si.facts("strategies", [unit], None, tmp_path, None, registry)
     assert found["a"]["row"].added == "strategies"
-    assert found["a"]["label"] is None and "source" not in found["a"]
+    assert found["a"]["row"].verdict is None and found["a"]["row"].source == ""
     assert si.facts("portfolios", [unit], None, tmp_path, None, registry)["a"]["row"].added == (
         "portfolios"
     )
@@ -272,7 +272,7 @@ def test_an_evaluation_wins_and_the_backtest_isnt_read(tmp_path, monkeypatch):
     monkeypatch.setattr(si, "_kept", unread)
     monkeypatch.setattr(si, "added", lambda _root, _kind: {})
     found = si.facts("strategies", [SimpleNamespace(id="a")], tmp_path, tmp_path, None, tmp_path)
-    assert found["a"]["label"] == "candidate" and found["a"]["row"].score == 0.25
+    assert found["a"]["row"].verdict == "candidate" and found["a"]["row"].score == 0.25
 
 
 def test_a_time_is_put_in_utc_whatever_its_zone():

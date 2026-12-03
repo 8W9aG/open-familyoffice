@@ -202,9 +202,9 @@ def _kept(kind: str, unit: Any, folder: Path, registry: Any) -> Any:
 
 def facts(kind: str, units: list[Any], store: Path | None, folder: Path, registry: Any,
           root: Path) -> dict[str, dict[str, Any]]:  # fmt: skip
-    """Each strategy's or portfolio's verdict label and index row (#598, #1056).
+    """Each strategy's or portfolio's index row, with its verdict (#598, #1056).
 
-    Every unit is listed, whatever its label, so the failures show too. The label comes from
+    Every unit is listed, whatever its verdict, so the failures show too. The verdict comes from
     the store's latest evaluation, or from the recorded backtest when the store has none (#874).
 
     Args:
@@ -216,8 +216,8 @@ def facts(kind: str, units: list[Any], store: Path | None, folder: Path, registr
         root: The registry's folder, whose git history dates each unit.
 
     Returns:
-        For a strategy or a portfolio: ``label`` and ``row`` (:class:`Row`), and ``source`` =
-        "backtest" when the label comes from the recorded backtest. Empty for the other kinds.
+        For a strategy or a portfolio: ``row`` (:class:`Row`), which has its verdict and the
+        verdict's source. Empty for the other kinds.
     """
     if kind not in KINDS:
         return {}
@@ -230,9 +230,7 @@ def facts(kind: str, units: list[Any], store: Path | None, folder: Path, registr
         record = found[-1] if found else None
         kept = None if record is not None else _kept(kind, unit, folder, registry)
         line = row(unit, record, kept, scores.get(unit.id), dates.get(unit.id))
-        out[unit.id] = {"label": line.verdict, "row": line}
-        if line.source:
-            out[unit.id]["source"] = line.source
+        out[unit.id] = {"row": line}
     return out
 
 
@@ -265,7 +263,7 @@ def added(root: Path, kind: str = "strategies") -> dict[str, str]:
                 "git",
                 "log",
                 "--diff-filter=A",
-                "--format=%x00%aI",
+                "--format=%x00%aI",  # pragma: no mutate, equivalent: fromisoformat reads %ai too
                 "--name-only",
                 "--",  # noqa: S607
                 f"{kind}/*.yaml",

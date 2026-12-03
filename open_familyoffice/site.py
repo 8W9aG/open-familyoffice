@@ -100,8 +100,8 @@ def units_section(
             views = (unit_index.pages(items, facts) if kind in unit_index.KINDS
                      else {"index.html": {}})  # fmt: skip
             for page, view in views.items():
-                render(f"{kind}/{page}", f"_{kind}.html", units=items, facts=facts,
-                       **view, **context)  # fmt: skip
+                render(f"{kind}/{page}", f"_{kind}.html", units=items, **view,
+                       **context)  # fmt: skip
             if kind == "datasets":
                 render("datasets/wanted/index.html", "_wanted.html",
                        rows=wanted.rank(registry), **context)  # fmt: skip
