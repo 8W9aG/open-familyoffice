@@ -263,7 +263,8 @@ def _run_betting(
         The strategy unit and its :class:`Evaluation`.
 
     Raises:
-        SystemExit: No betting ``step`` function or no match rows are available.
+        SystemExit: No betting ``step`` function, a division with no match file, or no match
+            rows.
     """
     from open_familyoffice import betting, football
     from open_familyoffice.cash import RISK_FREE
@@ -282,21 +283,71 @@ def _run_betting(
     divisions = [registry.tickers[t].sources[0].symbol for t in unit.tickers]
     # Look for match tables in the strategy store, the root store, or the local staging folder.
     staging = Path.home() / ".cache/open-familyoffice/volume-staging/football-data"
-    match_root = next(
-        (
-            cand
-            for cand in (store.root, root, staging)
-            if all((cand / football.MATCHES / f"{d}.jsonl").is_file() for d in divisions)
-        ),
-        store.root,
-    )
-    matches = betting.load_matches(match_root, divisions, now)
+    found = (c for c in (store.root, root, staging) if all(football.has(c, d) for d in divisions))
+    match_root = next(found, store.root)
+    try:
+        matches = betting.load_matches(match_root, divisions, now)
+    except FileNotFoundError as e:
+        raise SystemExit(f"{unit.id}: {e}") from e
     if not matches:
         raise SystemExit(f"{unit.id}: no match rows in {match_root / football.MATCHES}")
     print(f"running the betting evaluator on {unit.id}", file=sys.stderr, flush=True)
     result = betting.evaluate(
         unit,
         matches,
+        step,
+        now,
+        bill_records=store.records(RISK_FREE, DAILY),
+        family=recorded_family(registry, unit),
+    )
+    store.evaluate(result)
+    return unit, result
+
+
+def _run_contracts(
+    registry: Any, unit: Any, root: Path, now: datetime
+) -> tuple[Any, Any]:  # pragma: no cover (network and contract replay)
+    """Pull bill rates, then replay a prediction-market strategy on its contracts (#1496).
+
+    The series' markets come from the first store that holds every series. The stores are the
+    strategy's store, the root store, and the staging folder of ``scripts/pull_series.py``.
+
+    Args:
+        registry: The loaded registry.
+        unit: The prediction-market strategy.
+        root: Local store root containing ``<strategy>`` and ``shared``.
+        now: Evaluation timestamp, UTC.
+
+    Returns:
+        The strategy unit and its :class:`Evaluation`.
+
+    Raises:
+        SystemExit: No contract ``step`` function, or no store holds the series.
+    """
+    from open_familyoffice import event_replay as contracts
+    from open_familyoffice.cash import RISK_FREE
+    from open_familyoffice.fetchers import FETCHERS
+    from open_familyoffice.pullcache import SHARED, pull_through
+    from open_familyoffice.schedule import DAILY
+    from open_familyoffice.store import Store
+
+    step = contracts.step_for(unit)
+    if step is None:
+        raise SystemExit(f"{unit.id} has no contract step() in strategies/")
+    store = Store(root / unit.id)
+    plan = {(RISK_FREE, DAILY): DAILY}
+    seed_cache(Store(root / SHARED), plan)
+    pull_through(store, Store(root / SHARED), FETCHERS, plan, now)
+    sources = contracts.series_of(registry, unit)
+    staging = Path.home() / ".cache/open-familyoffice/volume-staging/prediction-markets"
+    found = next((Store(c) for c in (store.root, root, staging)
+                  if all(Store(c).bars(s) for s in sources)), None)  # fmt: skip
+    if found is None:
+        raise SystemExit(f"{unit.id}: no store holds {', '.join(s.symbol for s in sources)}")
+    print(f"running the contract replay on {unit.id}", file=sys.stderr, flush=True)
+    result = contracts.evaluate(
+        unit,
+        contracts.load(found, sources, now),
         step,
         now,
         bill_records=store.records(RISK_FREE, DAILY),
@@ -314,7 +365,7 @@ def run(
     *,
     verbose: bool = False,
     registry: Any = None,
-    alone: bool = False,
+    lone: bool = False,
 ) -> tuple[Any, Any]:  # pragma: no cover (network and harness)
     """Pull a strategy's series into its own store, and run the harness on them.
 
@@ -325,7 +376,8 @@ def run(
         regime: Tax regime code.
         verbose: Print raw pull status dict when True.
         registry: Optional pre-loaded registry to avoid repeated loads.
-        alone: Run with no family, whose records may all be stale at once (#1360).
+        lone: Run with no family statistics. The returns are the same, so a family whose
+            members all changed can record each member's returns first (#1352).
 
     Returns:
         The strategy (``units.Strategy``) and its evaluation.
@@ -333,7 +385,7 @@ def run(
     Raises:
         SystemExit: The strategy has neither a rule nor code.
     """
-    from open_familyoffice import betting, units
+    from open_familyoffice import betting, event_replay, units
     from open_familyoffice.costs import VENUES
     from open_familyoffice.fetchers import FETCHERS
     from open_familyoffice.harness import Settings, evaluate
@@ -344,6 +396,8 @@ def run(
     unit = registry.strategies[strategy]
     if betting.is_betting(registry, unit):
         return _run_betting(registry, unit, root, datetime.now(UTC))
+    if event_replay.is_contracts(registry, unit):
+        return _run_contracts(registry, unit, root, datetime.now(UTC))
     code = targets_for(unit)
     if code is None:
         raise SystemExit(f"{strategy} has no rule, and no code in strategies/")
@@ -362,12 +416,32 @@ def run(
     # A revision's DSR counts every trial of its family (#1217).
     result = evaluate(registry, data, unit, code, datetime.now(UTC),
                       Settings(VENUES[venue], regime),
-                      family=None if alone else recorded_family(registry, unit))  # fmt: skip
+                      family=None if lone else recorded_family(registry, unit))  # fmt: skip
     store.evaluate(result)
     return unit, result
 
 
-def main() -> None:  # pragma: no cover (it pulls from the network and runs the harness)
+def _returns_first(targets: list[str], root: Path, venue: str, regime: str,
+                   registry: Any) -> None:  # pragma: no cover (network and harness)  # fmt: skip
+    """Record each member's returns, with no family statistics, before the family's run.
+
+    Each member's family statistics read the others' current returns. When a change touches
+    every member, none is current, so none could run first (#1352).
+
+    Args:
+        targets: The strategies' ids.
+        root: The local store's root.
+        venue: The cost model's venue.
+        regime: The tax regime's code.
+        registry: The registry (``units.Registry``).
+    """
+    for strategy in targets:
+        unit, result = run(strategy, root, venue, regime, registry=registry, lone=True)
+        path = BACKTESTS / f"{strategy}.json"
+        path.write_text(dumps(record(unit, result.to_dict(), datetime.now(UTC), registry)))
+
+
+def main() -> None:  # pragma: no cover  # long-function: its CLI options, then one loop
     """Run one or more backtests, record them in ``backtests/``, and print summaries."""
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("strategies", nargs="+", help="one or more strategy ids")
@@ -396,13 +470,12 @@ def main() -> None:  # pragma: no cover (it pulls from the network and runs the 
     registry = units.load()
     targets = family_members(registry, args.strategies) if args.family else args.strategies
     BACKTESTS.mkdir(exist_ok=True)
-    # A change to a shared ticker makes every member's record stale at once. So --family first
-    # records each member alone, for its returns, and then runs each with its family (#1360).
-    passes = [True, False] if args.family else [False]
+    if args.family:  # record each member's returns first (#1352)
+        _returns_first(targets, root, args.venue, args.regime, registry)
     # Record each strategy and print one line by default (or the full report with --verbose).
-    for alone, strategy in ((a, s) for a in passes for s in targets):
+    for strategy in targets:
         unit, result = run(strategy, root, args.venue, args.regime, verbose=args.verbose,
-                           registry=registry, alone=alone)  # fmt: skip
+                           registry=registry)  # fmt: skip
         done = result.to_dict()
         kept = record(unit, done, datetime.now(UTC), registry)
         path = BACKTESTS / f"{strategy}.json"

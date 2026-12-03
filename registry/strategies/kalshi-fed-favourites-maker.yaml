@@ -1,0 +1,23 @@
+name: Bid for the favourite side of Kalshi's Fed decision markets one to four months out, as a maker
+description: "Page and Clemen (2013) find that prediction-market prices far from expiry are pulled toward 50c, so favourites are underpriced there, because buyers won't lock up money for months. Each day, for each Fed rate decision market that closes 30 to 120 days later, it reads the last traded yes price. From 75c to 95c it bids for yes, and from 5c to 25c it bids for no, at that last price, with 2% of the bankroll. The bid fills as a maker, at Kalshi's maker fee, only when a seller trades through it. It holds each contract to its payout. The benchmark is cash. It is prelive: it trades nothing until promoted."
+horizon: quarterly
+status: prelive
+tickers: [KALSHI-FED]
+benchmark: cash
+family: kalshi-fed-far-favourites
+parameters:
+  min_days_to_close: 30
+  days_to_close: 120
+  low: 0.75
+  high: 0.95
+  stake: 0.02
+source:
+  cite: Page and Clemen (2013)
+  published: 2013
+wanted:
+  - dataset: historical order book
+    provider: Kalshi
+    access: paid
+    adds: "The best bid and ask with their sizes over each Fed market's life, so a maker's bid can fill at its own price from the front of the queue, not only when a trade goes through it."
+    expected: "A count of the fills that this replay can't see, and whether those fills are less adversely selected than the 188 trades through the bid."
+    impact: high

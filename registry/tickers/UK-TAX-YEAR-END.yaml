@@ -1,0 +1,9 @@
+name: The end of the UK tax year, 5 April
+market: economic
+venue: HM Revenue and Customs
+regulated: false
+currency: GBP
+tradable: false
+sources:
+  - dataset: macro-calendar
+    symbol: market.uk_tax_year

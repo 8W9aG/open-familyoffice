@@ -777,7 +777,7 @@ def test_every_cik_sec_edgar_ticker_has_sec_insiders_pulled_daily():
         for s in t.sources
         if s.dataset == "sec-edgar" and s.symbol.isdigit()
     ]
-    assert len(cik_tickers) == 140
+    assert len(cik_tickers) == 157  # 140, and the 17 departed members on Alpha Vantage (#1352)
     for ticker, cik in cik_tickers:
         sources = {s.dataset: s.symbol for s in reg.tickers[ticker].sources}
         assert sources.get("sec-insiders") == cik, ticker

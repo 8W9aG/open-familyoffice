@@ -1,0 +1,29 @@
+name: Buy the favourite side of Kalshi's Fed decision markets one to three months out
+description: "Page and Clemen (2013) find that a prediction market underprices favourites far from expiry, because traders won't tie up money for months. Each day, for each Kalshi Fed decision market that closes from 30 to 100 days later, it reads the last traded yes price. From 80c to 95c it buys yes, and from 5c to 20c it buys no, with 2% of the bankroll, as a taker who pays Kalshi's fee. It holds each contract to the decision. The benchmark is cash. It is prelive: it trades nothing until promoted."
+horizon: quarterly
+status: prelive
+tickers: [KALSHI-FED]
+benchmark: cash
+parameters:
+  min_days_to_close: 30
+  days_to_close: 100
+  low: 0.80
+  high: 0.95
+  stake: 0.02
+source:
+  cite: Page and Clemen (2013)
+  sample_end: 2007-02-28
+  published: 2013-05-01
+wanted:
+  - dataset: 30-day fed funds futures (ZQ)
+    provider: CME, through Databento
+    access: paid
+    adds: "The futures-implied probability of each FOMC decision, each day, beside Kalshi's price for the same meeting."
+    expected: "A favourite bought only where Kalshi's price is below the futures' probability, which separates a discount for the wait from a price that is right, as in 2022, when the favourites lost 11.7% a dollar."
+    impact: high
+  - dataset: historical order book
+    provider: Kalshi
+    access: paid
+    adds: "The best bid and ask with their sizes over each market's life, in place of trades alone."
+    expected: "Fills on the many days with no taker trade on the favourite side (6,939 of 7,162 daily orders found none), and a test as a maker, who doesn't pay the spread."
+    impact: medium

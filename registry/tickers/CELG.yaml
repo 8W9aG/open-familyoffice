@@ -1,0 +1,16 @@
+name: "Celgene"
+market: equities
+venue: NASDAQ
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "CELG"
+  - dataset: sec-edgar
+    symbol: "816284"
+  - dataset: sec-xbrl
+    symbol: "816284"
+  - dataset: index-history
+    symbol: "CELG"
+  - dataset: sec-insiders
+    symbol: "816284"

@@ -5,6 +5,8 @@ import sys
 from pathlib import Path
 from types import SimpleNamespace
 
+import pytest
+
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 
 import backtest_portfolios as bp  # noqa: E402
@@ -115,3 +117,20 @@ def test_the_baseline_holds_each_strategy_with_equal_weight():
     p = bp.equal_weight(["a", "b"])
     assert (p.id, p.weighting) == ("equal-1-over-n", "equal")
     assert [(h.strategy, h.weight) for h in p.holdings] == [("a", None), ("b", None)]
+
+
+def test_only_the_named_portfolios_are_chosen_and_a_bad_name_is_refused():
+    from open_familyoffice import units
+
+    reg = units.load()
+    every = bp.chosen(reg)
+    assert every == sorted(every) and "equities-quarterly-invvol" in every
+    assert not any(bp.holds_bets(reg, reg.portfolios[p]) for p in every)
+    named = ["equities-quarterly-invvol", "equities-daily-four-rules-hrp"]
+    assert bp.chosen(reg, named) == sorted(named)
+    betting = [p for p in reg.portfolios if bp.holds_bets(reg, reg.portfolios[p])]
+    with pytest.raises(ValueError, match="^not portfolios that hold no bets: nope$"):
+        bp.chosen(reg, ["nope", *named])
+    if betting:
+        with pytest.raises(ValueError, match=betting[0]):
+            bp.chosen(reg, [betting[0]])

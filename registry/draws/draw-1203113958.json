@@ -1,0 +1,27 @@
+{
+  "id": "draw-1203113958",
+  "drawn_at": "2026-12-03T11:39:58.471031+00:00",
+  "seed": 471031,
+  "kind": "portfolios",
+  "mode": "explore",
+  "market": "equities",
+  "horizon": "daily",
+  "unit": null,
+  "notes": [],
+  "redraws": [
+    "market futures options: no registered dataset prices it",
+    "market prediction markets: a portfolio needs a strategy in it",
+    "market options: no registered dataset prices it"
+  ],
+  "suggestions": {
+    "strategies": [
+      "football-away-favourites",
+      "football-cod-overreaction-deciles",
+      "spy-intraday-momentum-confirm-timed"
+    ],
+    "weighting": [
+      "hrp"
+    ]
+  },
+  "branch": "experiment/draw-1203113958"
+}

@@ -1,0 +1,26 @@
+{
+  "id": "draw-1203111130",
+  "drawn_at": "2026-12-03T11:11:30.444414+00:00",
+  "seed": 444414,
+  "kind": "portfolios",
+  "mode": "explore",
+  "market": "futures",
+  "horizon": "monthly",
+  "unit": null,
+  "notes": [],
+  "redraws": [
+    "market futures options: no registered dataset prices it",
+    "market options: no registered dataset prices it",
+    "market prediction markets: a portfolio needs a strategy in it"
+  ],
+  "suggestions": {
+    "strategies": [
+      "commodity-etf-52-week-high",
+      "time-series-momentum-futures-slots"
+    ],
+    "weighting": [
+      "equal"
+    ]
+  },
+  "branch": "experiment/draw-1203111130"
+}

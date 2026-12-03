@@ -107,3 +107,7 @@ The gate at 15:30 now enters at the 16:00 close, holds over the night and the 09
 | The start of the bar the rule acts on (now) | `rejected`, net Sharpe ratio +0.48, net total +31.0%, before costs +59.6%, DSR 0.79 |
 
 Both runs used one store and the same bars. The only change between them is #1235. Before costs is the net total plus the costs, as shares of capital.
+
+## Rerun over 3 trials (2026-12-03, draw-1203104938)
+
+`precious-metals-overnight-gc` added trial 3 to the family, so this record now counts 3 trials and its DSR is lower. The verdict did not change. See `precious-metals-overnight-gc` for the table of the family.

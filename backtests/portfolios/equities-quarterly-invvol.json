@@ -1,7 +1,7 @@
 {
   "portfolio": "equities-quarterly-invvol",
-  "fingerprint": "c3da89563486eb1c575578cb2c408ab426f0f1a39616859fe0ba28360f88ae4f",
-  "run": "2026-12-03T04:30:49.849504+00:00",
+  "fingerprint": "c887fcbf60f5a65f9e1db8b012fb19e20a485d054a78b58fe07ffcb56b9f32e6",
+  "run": "2026-12-03T14:18:21.723605+00:00",
   "start": "1962-01-03T05:00:00+00:00",
   "end": "2026-12-02T05:00:00+00:00",
   "periods": 16338,
@@ -25,7 +25,7 @@
     {
       "name": "excess after costs and tax",
       "passed": false,
-      "reason": "its mean excess over the benchmark is -0.000214 a period"
+      "reason": "its mean excess over the benchmark is -0.000209 a period"
     },
     {
       "name": "position",
@@ -45,7 +45,7 @@
     {
       "name": "survivorship",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#231): it reads yahoo-finance, which drop delisted assets"
+      "reason": "a warning that doesn't change the verdict (#231, #1058): it chooses from a universe that changes over time and reads yahoo-finance, which drop delisted assets: on 2008-12-03 only 89 of the S&P 100's about 100 members have prices here, so at least 11 are missing, such as delisted members."
     },
     {
       "name": "regulated venues",

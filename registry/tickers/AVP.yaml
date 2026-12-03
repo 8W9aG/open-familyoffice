@@ -1,0 +1,16 @@
+name: "Avon Products"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "AVP"
+  - dataset: sec-edgar
+    symbol: "8868"
+  - dataset: sec-xbrl
+    symbol: "8868"
+  - dataset: index-history
+    symbol: "AVP"
+  - dataset: sec-insiders
+    symbol: "8868"

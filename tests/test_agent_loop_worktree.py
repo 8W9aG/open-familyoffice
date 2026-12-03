@@ -34,7 +34,7 @@ def _repo(tmp_path: Path) -> Path:
     _git(main, "add", ".gitignore")
     _git(main, "commit", "-q", "-m", "first")
     _git(main, "push", "-q", "origin", "HEAD:main")
-    (main / ".env").write_text("LOOP_TEST_KEY=from-main\n")
+    (main / ".env").write_text("LINEAR_API_KEY=from-main\nLOOP_TEST_KEY=not-for-agents\n")
     return main
 
 
@@ -47,7 +47,8 @@ def _env(tmp_path: Path, script: str) -> dict[str, str]:
         f"#!/usr/bin/env bash\n{script}\nprintf '%s\\n' '{json.dumps(RESULT)}'\n", encoding="utf-8"
     )
     fake.chmod(fake.stat().st_mode | stat.S_IEXEC)
-    return {**os.environ, "PATH": f"{bin_dir}:{os.environ['PATH']}"}
+    env = {k: v for k, v in os.environ.items() if k != "LOOP_TEST_KEY"}
+    return {**env, "PATH": f"{bin_dir}:{os.environ['PATH']}"}
 
 
 def _loop(cwd: Path, env: dict[str, str], *args: str) -> subprocess.CompletedProcess[str]:
@@ -60,7 +61,8 @@ def _loop(cwd: Path, env: dict[str, str], *args: str) -> subprocess.CompletedPro
 def test_the_loop_makes_its_worktree_and_runs_each_time_from_origin_main(tmp_path):
     main = _repo(tmp_path)
     seen = tmp_path / "seen"
-    env = _env(tmp_path, f'echo "$PWD $LOOP_TEST_KEY $(git rev-parse HEAD)" >> "{seen}"')
+    script = 'echo "$PWD $LINEAR_API_KEY ${LOOP_TEST_KEY:-unset} $(git rev-parse HEAD)"'
+    env = _env(tmp_path, f'{script} >> "{seen}"')
     first = _loop(main, env, "--runs", "1")
     assert first.returncode == 0, first.stderr
     worktree = tmp_path / "repo-next-issue"
@@ -68,9 +70,10 @@ def test_the_loop_makes_its_worktree_and_runs_each_time_from_origin_main(tmp_pat
     assert (worktree / ".env").is_symlink()
     assert (worktree / ".env").resolve() == (main / ".env").resolve()
     head = _git(main, "rev-parse", "origin/main")
-    folder, key, at = seen.read_text().split()
+    folder, key, other, at = seen.read_text().split()
     assert Path(folder).resolve() == worktree.resolve()
     assert (key, at) == ("from-main", head)  # the main checkout's .env, at origin/main
+    assert other == "unset"  # a key that isn't in AGENT_KEYS stays out of the run (#1528)
     assert (worktree / "logs" / "next-issue.jsonl").exists()
     assert _git(main, "rev-parse", "--abbrev-ref", "HEAD") == "main"  # untouched
 
@@ -82,7 +85,7 @@ def test_the_loop_makes_its_worktree_and_runs_each_time_from_origin_main(tmp_pat
     second = _loop(main, env, "--runs", "1")
     assert second.returncode == 0, second.stderr
     assert "created the worktree" not in second.stderr
-    assert seen.read_text().splitlines()[1].split()[2] == _git(main, "rev-parse", "origin/main")
+    assert seen.read_text().splitlines()[1].split()[3] == _git(main, "rev-parse", "origin/main")
 
 
 def test_the_loop_refuses_uncommitted_changes_and_stops_when_a_run_leaves_some(tmp_path):

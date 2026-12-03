@@ -1,0 +1,16 @@
+name: "Walgreens Boots Alliance"
+market: equities
+venue: NASDAQ
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "WBA"
+  - dataset: sec-edgar
+    symbol: "1618921"
+  - dataset: sec-xbrl
+    symbol: "1618921"
+  - dataset: index-history
+    symbol: "WBA"
+  - dataset: sec-insiders
+    symbol: "1618921"

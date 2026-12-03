@@ -12,6 +12,7 @@ import math
 import statistics
 import sys
 import time
+from collections.abc import Sequence
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
@@ -294,13 +295,40 @@ def equal_weight(strat_ids: list[str]) -> Portfolio:
     )
 
 
-def run_all(store_root: Path, venue: str = "ibkr-us-stocks", regime: str = "uk") -> dict[str, Any]:
-    """Evaluate all registered portfolios, the 1/N baseline, and the #596 pool-score climb.
+def chosen(registry: Any, only: Sequence[str] = ()) -> list[str]:
+    """The portfolios to evaluate: every one that holds no bets, or only the named ones.
+
+    One run reads every series of its portfolios' strategies at one horizon. Two portfolios
+    can read a series at two horizons, such as GLD hourly and daily, and then can't share a
+    run (#840). Naming the portfolios lets a change re-record the ones it touches (#1352).
+
+    Args:
+        registry: The registry (``units.Registry``).
+        only: The portfolios' ids, or none for every portfolio that holds no bets.
+
+    Returns:
+        The ids, sorted.
+
+    Raises:
+        ValueError: A named id isn't a portfolio that holds no bets.
+    """
+    portfolios = registry.portfolios
+    every = sorted(p for p in portfolios if not holds_bets(registry, portfolios[p]))
+    unknown = sorted(set(only) - set(every))
+    if unknown:
+        raise ValueError(f"not portfolios that hold no bets: {', '.join(unknown)}")
+    return sorted(set(only)) if only else every
+
+
+def run_all(store_root: Path, venue: str = "ibkr-us-stocks", regime: str = "uk",
+            only: Sequence[str] = ()) -> dict[str, Any]:  # fmt: skip
+    """Evaluate the registered portfolios, the 1/N baseline, and the #596 pool-score climb.
 
     Args:
         store_root: The local store, filled with the strategies' daily series.
         venue: Cost model venue key.
         regime: Tax regime code.
+        only: The portfolios to evaluate (:func:`chosen`), or none for all of them.
 
     Returns:
         Summary dictionary of all portfolio evaluations, pairwise correlations and climb results.
@@ -310,7 +338,7 @@ def run_all(store_root: Path, venue: str = "ibkr-us-stocks", regime: str = "uk")
     reg = units.load()
     store, ledger = Store(store_root), Ledger(store_root)
     settings, at = Settings(VENUES[venue], regime, seed=0), datetime.now(UTC)
-    pids = sorted(p for p in reg.portfolios if not holds_bets(reg, reg.portfolios[p]))  # #1529
+    pids = chosen(reg, only)  # with no bets (#1529)
     strat_ids = list(dict.fromkeys(h.strategy for p in pids for h in reg.portfolios[p].holdings))
     strat_units = [reg.strategies[s] for s in strat_ids]
     recs = strategy_records(reg, store, strat_units)
@@ -354,7 +382,8 @@ def run_betting(store_root: Path, pid: str) -> Any:  # pragma: no cover (it read
         The evaluation.
 
     Raises:
-        SystemExit: A strategy has no ``step`` function, or the store has no matches.
+        SystemExit: A strategy has no ``step`` function, a division has no match file, or the
+            store has no matches.
     """
     from open_familyoffice import betting, betting_portfolios
     from open_familyoffice.cash import RISK_FREE
@@ -367,7 +396,10 @@ def run_betting(store_root: Path, pid: str) -> Any:  # pragma: no cover (it read
     if any(step is None for step in steps.values()):
         raise SystemExit(f"{pid}: a held strategy has no betting step() in strategies/")
     divisions = sorted({reg.tickers[t].sources[0].symbol for s in held for t in s.tickers})
-    matches = betting.load_matches(store_root, divisions, at)
+    try:
+        matches = betting.load_matches(store_root, divisions, at)
+    except FileNotFoundError as e:
+        raise SystemExit(f"{pid}: {e}") from e
     if not matches:
         raise SystemExit(f"{pid}: no match rows in {store_root}/matches")
     bills = store.records(RISK_FREE)
@@ -419,6 +451,8 @@ def main() -> None:  # pragma: no cover
         "--out", type=Path, default=None, help="output path; CACHE/portfolios-summary.json"
     )
     parser.add_argument("--pull", action="store_true", help="fill the store from the network first")
+    parser.add_argument("--only", action="append", default=[], metavar="ID",
+                        help="evaluate only this portfolio; once for each (#1352)")  # fmt: skip
     parser.add_argument("--betting", default=None, metavar="ID",
                         help="record only this betting portfolio (#1529)")  # fmt: skip
     args = parser.parse_args()
@@ -437,7 +471,7 @@ def main() -> None:  # pragma: no cover
     args.out = args.out or CACHE / "portfolios-summary.json"
     if args.pull:
         pull_held(args.store)
-    summary = run_all(args.store)
+    summary = run_all(args.store, only=args.only)
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(json.dumps(summary, indent=2) + "\n", encoding="utf-8")
     print(f"Wrote full summary to {args.out}")
