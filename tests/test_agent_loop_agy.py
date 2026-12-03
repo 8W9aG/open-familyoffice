@@ -134,7 +134,7 @@ def test_next_issue_reviews_every_tool_call_under_claude():
 
 
 def test_next_issue_under_agy_skips_permission_checks():
-    """agy's sandbox denies git, gh and the tests without auto mode, so next-issue bypasses it."""
+    """Without auto mode, agy's sandbox denies git, gh and the tests, so next-issue bypasses it."""
     done = _dry("--model", "claude-sonnet-5-5-low", skill="next-issue")
     assert done.returncode == 0, done.stderr
     assert ".claude/skills/next-issue/SKILL.md" in done.stdout
