@@ -18,6 +18,7 @@ def _contract(market: str, price: float | None, closes_in: float) -> Contract:
 
 def test_step_orders_favourites_inside_the_window_only():
     open_ = [
+        _contract("TOO-NEAR-FIRST", 0.8, 10),  # skipped, and the markets after it still read
         _contract("YES-IN", 0.8, 60),
         _contract("NO-NEAR-EDGE", 0.2, 30),  # exactly 30 days before its close
         _contract("YES-FAR-EDGE", 0.95, 120),  # exactly 120 days before its close
