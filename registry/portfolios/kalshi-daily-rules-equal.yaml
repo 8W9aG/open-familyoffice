@@ -1,0 +1,20 @@
+name: Eight daily Kalshi rules with equal weights
+description: "It holds as sleeves of one bankroll the eight Kalshi contract rules that decide once each day: four favourite-longshot rules (kalshi-macro-favourites, kalshi-fed-far-favourites, kalshi-fed-long-dated-favourites, kalshi-fed-favourites-maker), two ladder-arbitrage rules (kalshi-ladder-arbitrage, kalshi-strike-ladder-arbitrage), kalshi-momentum and kalshi-taker-flow-fade. Each sleeve has an eighth of the bankroll, set again at the first date of each month, the finest of the members' horizons. The claim, after DeMiguel, Garlappi and Uppal (2009), is that the rules bet on different signals at different times, so 1/N gives a Sharpe ratio over cash above that of the best member alone. The benchmark is cash."
+status: prelive
+weighting: equal
+strategies:
+  - strategy: kalshi-fed-far-favourites
+  - strategy: kalshi-fed-favourites-maker
+  - strategy: kalshi-fed-long-dated-favourites
+  - strategy: kalshi-ladder-arbitrage
+  - strategy: kalshi-macro-favourites
+  - strategy: kalshi-momentum
+  - strategy: kalshi-strike-ladder-arbitrage
+  - strategy: kalshi-taker-flow-fade
+wanted:
+  - dataset: historical order book
+    provider: Kalshi
+    access: paid
+    adds: "The best bid and ask with their sizes in each Fed, CPI and payrolls market, at each time, in place of trades alone."
+    expected: "Each member's entries priced at the quotes that a taker could pay, not at stale last trades. The members' small edges are of the size of the gap between a last trade and the ask, so the portfolio's excess over cash could change sign either way."
+    impact: high
