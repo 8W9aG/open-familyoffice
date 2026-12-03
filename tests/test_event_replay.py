@@ -367,3 +367,24 @@ def test_evaluate_is_seeded_and_runs_pbo_only_on_a_long_run():
     few = ([[0.0] * len(days)], 0.1)
     brief = event_replay.evaluate(_strategy(), short, _buy_all(), NOW, family=few)
     assert len(days) < 16 and "pbo" not in brief.metrics
+
+
+def test_fill_budget_counts_only_the_notional_not_the_fees():
+    t = _at(1) + timedelta(hours=1)
+    c = _contract(trades=[Trade(t, 0.90, 3, True), Trade(t + timedelta(hours=1), 0.73, 100, True)])
+    got = event_replay.fill(c, YES, _at(1), 10.0, _flat)
+    assert got.quantity == 13  # 3 at 0.90, then (10 - 2.70) / 0.73 = 10 more
+
+
+def test_replay_returns_zero_once_the_bankroll_is_gone():
+    c = _contract(closes=3, settled=4, payout=0.0, trades=_book(1, 0.5))
+    rep = event_replay.replay([c], _buy_all(stake=1.0), {}, NOW, capital=1000.0, fee=_free)
+    assert rep.returns[-2] == pytest.approx(-1.0) and rep.returns[-1] == 0.0
+
+
+def test_evaluate_runs_pbo_on_exactly_sixteen_periods():
+    c = [_contract(closes=3, settled=16, trades=_book(1, 0.5))]
+    days = event_replay.replay(c, _buy_all(), {}, NOW, fee=_free).times
+    assert len(days) == 16
+    family = ([[0.001 * ((k % 5) - 2) for k in range(16)]], 0.1)
+    assert "pbo" in event_replay.evaluate(_strategy(), c, _buy_all(), NOW, family=family).metrics
