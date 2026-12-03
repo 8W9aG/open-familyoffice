@@ -1,11 +1,13 @@
-"""The strategies' index pages: the best and the newest, and every strategy in each order (#1056).
+"""The strategies' and the portfolios' index pages: the best and the newest (#1056, #1356).
 
-``strategies/index.html`` shows the top 10 by performance and the 10 newest. Each has a link to
-a page of every strategy in that order: :data:`BEST` and :data:`NEWEST`. Every strategy tried
-is on both, the rejected ones too, so the whole search shows.
+``<kind>/index.html`` shows the top 10 by performance and the 10 newest. Each has a link to a
+page of every unit in that order: :data:`BEST` and :data:`NEWEST`. Every unit tried is on
+both, the rejected ones too, so the whole search shows. With :data:`SHOWN` units or fewer,
+the index shows one table of them all, best first.
 
 The numbers come from the record that counts (``tearsheet_view.chosen``): the evaluation on the
-Volume, else the backtest in the repo. A strategy's date is when its YAML first landed in git.
+Volume, else the backtest in the repo. A unit's date is when its YAML first landed in git. A
+portfolio's row also sets its Sharpe ratio against its best member's (#1356).
 """
 
 from __future__ import annotations
@@ -21,9 +23,10 @@ from open_familyoffice import backtests as recorded
 from open_familyoffice import labels, tearsheet_view
 from open_familyoffice.climb import Climbs
 
-BEST = "top"  # the page of every strategy, best first: strategies/top.html
-NEWEST = "newest"  # the page of every strategy, newest first: strategies/newest.html
-SHOWN = 10  # the strategies in each table of the index
+KINDS = ("strategies", "portfolios")  # the kinds with these index pages
+BEST = "top"  # the page of every unit, best first: <kind>/top.html
+NEWEST = "newest"  # the page of every unit, newest first: <kind>/newest.html
+SHOWN = 10  # the units in each table of the index, and the most it shows in one table
 # The verdicts' order in the ranking, best first. Anything else, or none, comes after.
 TIERS = ("paper trade", "candidate", "rejected")
 MONTHS = ("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec")
@@ -31,10 +34,10 @@ MONTHS = ("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", 
 
 @dataclass(frozen=True)
 class Row:
-    """One strategy's line in the index.
+    """One strategy's or portfolio's line in the index.
 
     Attributes:
-        unit: The strategy.
+        unit: The strategy or the portfolio.
         verdict: Its verdict, or None with no record.
         source: "backtest" when the verdict comes from the backtest in the repo, else "".
         trials: The trials its evaluation counted, or None.
@@ -46,6 +49,9 @@ class Row:
         capital_efficiency: Its annualised excess return per unit of capital in use, or None.
         dsr: Its deflated Sharpe ratio, or None.
         added: The time its YAML first landed, ISO 8601, or None.
+        best: A portfolio's best member: the id of the strategy with the highest Sharpe ratio
+            alone, on the portfolio's periods. None for a strategy, or with no members' returns.
+        best_sharpe: That member's Sharpe ratio, or None.
     """
 
     unit: Any
@@ -60,6 +66,15 @@ class Row:
     capital_efficiency: float | None
     dsr: float | None
     added: str | None
+    best: str | None = None
+    best_sharpe: float | None = None
+
+    @property
+    def over(self) -> float | None:
+        """The Sharpe ratio less the best member's, or None when either is missing (#1356)."""
+        if self.sharpe is None or self.best_sharpe is None:
+            return None
+        return self.sharpe - self.best_sharpe
 
 
 def _number(values: dict[str, float], name: str) -> float | None:
@@ -110,11 +125,39 @@ def metric_text(name: str, value: float | None) -> str:
     return "—" if value is None else labels.text(name, value)
 
 
-def row(unit: Any, record: Any, kept: Any, score: float | None, added: str | None) -> Row:
-    """A strategy's row, from the record that counts.
+def member_sharpes(record: Any, kept: Any, cash: bool) -> dict[str, float]:
+    """Each strategy of a portfolio alone: its Sharpe ratio a year (#1356).
+
+    ``tearsheet_view._sides`` gives the portfolio's own ratio in the same way: over the same
+    bills and the same span. So the portfolio's ratio less a member's tells whether the mix
+    beats that member.
 
     Args:
-        unit: The strategy.
+        record: The store's latest evaluation, or None.
+        kept: The recorded backtest, read only when ``record`` is None.
+        cash: Whether the benchmark is cash (``tearsheet_view._paid``).
+
+    Returns:
+        Each member's ratio, by its id. Empty with no record, no members, no series or no
+        span. A member whose returns have no spread has no ratio, so it isn't in the result.
+    """
+    source: Any = record if record is not None else kept
+    if source is None or not source.members or not source.series:
+        return {}
+    years = tearsheet_view._years(record, kept)  # noqa: SLF001 (the span of _sides)
+    if years <= 0:
+        return {}
+    paid = tearsheet_view._paid(list(source.series), source.bills, cash)  # noqa: SLF001
+    found = {sid: labels.summary(list(rs), years, paid)["sharpe"]
+             for sid, rs in source.members.items()}  # fmt: skip
+    return {sid: ratio for sid, ratio in found.items() if not math.isnan(ratio)}
+
+
+def row(unit: Any, record: Any, kept: Any, score: float | None, added: str | None) -> Row:
+    """A strategy's or a portfolio's row, from the record that counts.
+
+    Args:
+        unit: The strategy or the portfolio.
         record: The store's latest evaluation, or None.
         kept: The recorded backtest, or None.
         score: Its last pool score, or None.
@@ -127,6 +170,8 @@ def row(unit: Any, record: Any, kept: Any, score: float | None, added: str | Non
     cash = getattr(unit, "benchmark", None) == "cash"  # its returns are the bills (#1534)
     sides = tearsheet_view._sides(record, kept, cash)  # noqa: SLF001 (the tiles' own numbers)
     mine = sides[0] if sides is not None else {}
+    alone = member_sharpes(record, kept, cash)
+    top = max(sorted(alone), key=alone.__getitem__) if alone else None  # ties go to the first id
     return Row(unit, badge.verdict if badge else None,
                "backtest" if badge is not None and badge.source == tearsheet_view.REPO else "",
                record.trials if record is not None else None, score,
@@ -134,7 +179,8 @@ def row(unit: Any, record: Any, kept: Any, score: float | None, added: str | Non
                _number(mine, "max drawdown"),
                _metric(record, kept, "time in market"),
                _metric(record, kept, "capital efficiency"),
-               _metric(record, kept, "dsr"), added)  # fmt: skip
+               _metric(record, kept, "dsr"), added,
+               top, alone[top] if top is not None else None)  # fmt: skip
 
 
 def _kept(kind: str, unit: Any, folder: Path, registry: Any) -> Any:
@@ -167,17 +213,17 @@ def facts(kind: str, units: list[Any], store: Path | None, folder: Path, registr
         store: The store folder, or None.
         folder: The folder of the recorded backtests.
         registry: Loaded registry for verifying portfolio fingerprints.
-        root: The registry's folder, whose git history dates each strategy.
+        root: The registry's folder, whose git history dates each unit.
 
     Returns:
         For a strategy or a portfolio: ``label`` and ``row`` (:class:`Row`), and ``source`` =
         "backtest" when the label comes from the recorded backtest. Empty for the other kinds.
     """
-    if kind not in ("strategies", "portfolios"):
+    if kind not in KINDS:
         return {}
     climbs = Climbs(store) if store is not None else None
     scores = climbs.scores() if climbs is not None else {}
-    dates = added(root) if kind == "strategies" else {}
+    dates = added(root, kind)
     out = {}
     for unit in units:
         found = climbs.evaluations(kind, unit.id) if climbs is not None else []
@@ -202,14 +248,15 @@ def utc(when: str) -> str:
     return datetime.fromisoformat(when).astimezone(UTC).isoformat()
 
 
-def added(root: Path) -> dict[str, str]:
-    """When each strategy's YAML first landed, from one ``git log`` over the registry.
+def added(root: Path, kind: str = "strategies") -> dict[str, str]:
+    """When each unit's YAML first landed, from one ``git log`` over the registry.
 
     Args:
         root: The registry's folder, inside the git checkout.
+        kind: The units' kind, which is their folder in the registry.
 
     Returns:
-        Each strategy's id and its first commit's time, ISO 8601 in UTC. Empty when git or its
+        Each unit's id and its first commit's time, ISO 8601 in UTC. Empty when git or its
         history isn't there, such as in a shallow clone.
     """
     try:
@@ -221,7 +268,7 @@ def added(root: Path) -> dict[str, str]:
                 "--format=%x00%aI",
                 "--name-only",
                 "--",  # noqa: S607
-                "strategies/*.yaml",
+                f"{kind}/*.yaml",
             ],
             cwd=root,
             capture_output=True,
@@ -234,7 +281,7 @@ def added(root: Path) -> dict[str, str]:
     found: dict[str, str] = {}
     for commit in out.split("\0")[1:]:  # newest first, so the last date seen is the first
         when, *paths = commit.strip().split("\n")
-        for path in filter(None, paths):  # the pathspec keeps only strategies' YAML files
+        for path in filter(None, paths):  # the pathspec keeps only the kind's YAML files
             found[Path(path).stem] = utc(when)  # the time, so a day's strategies keep order
     return found
 
@@ -294,7 +341,7 @@ def shown(day: str | None) -> str:
 
 
 def counts(rows: list[Row]) -> dict[str, int]:
-    """How many strategies have each verdict, and none, for the overview.
+    """How many units have each verdict, and none, for the overview.
 
     Args:
         rows: The rows.
@@ -310,22 +357,23 @@ def counts(rows: list[Row]) -> dict[str, int]:
 
 
 def pages(units: list[Any], found: dict[str, dict[str, Any]]) -> dict[str, dict[str, Any]]:
-    """The strategies' three index pages, each with the context its template reads.
+    """A kind's three index pages, each with the context its template reads.
 
     Args:
-        units: The strategies.
+        units: The strategies or the portfolios.
         found: Their facts (:func:`facts`).
 
     Returns:
-        Each page's path under ``strategies/`` and its context: "view", "rows", "counts" and
-        "shown", with "recent" on the index.
+        Each page's path under ``<kind>/`` and its context: "view", "rows", "counts" and
+        "shown". The index also has "split": True with more than :data:`SHOWN` units, and
+        then "recent". Without it, its "rows" are every unit, best first, in one table.
 
     Raises:
-        ValueError: A strategy's id is the name of one of the pages.
+        ValueError: A unit's id is the name of one of the pages.
     """
     clash = sorted({u.id for u in units} & {BEST, NEWEST})
     if clash:
-        raise ValueError(f"a strategy can't be called {', '.join(clash)}: that page lists them")
+        raise ValueError(f"a unit can't be called {', '.join(clash)}: that page lists them")
     rows = [found[u.id]["row"] for u in units]
     ranked, recent = best(rows), newest(rows)
     common = {
@@ -334,7 +382,8 @@ def pages(units: list[Any], found: dict[str, dict[str, Any]]) -> dict[str, dict[
         "metric_label": labels.label,
         "metric_text": metric_text,
     }
-    return {"index.html": {"view": "index", "rows": ranked[:SHOWN], "recent": recent[:SHOWN],
-                           **common},
+    split = len(rows) > SHOWN
+    index = {"rows": ranked[:SHOWN], "recent": recent[:SHOWN]} if split else {"rows": ranked}
+    return {"index.html": {"view": "index", "split": split, **index, **common},
             f"{BEST}.html": {"view": BEST, "rows": ranked, **common},
             f"{NEWEST}.html": {"view": NEWEST, "rows": recent, **common}}  # fmt: skip

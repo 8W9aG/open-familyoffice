@@ -1,29 +1,22 @@
 {% extends "base.html" %}
-{% from "_units.html" import trail, head, unit_link, unit_links %}
+{# The portfolios' index pages (#1356): the shared layout is in _unit_index.html. #}
+{% from "_unit_index.html" import index, pill with context %}
+{% from "_units.html" import unit_links, scheme %}
+{% set held = 3 %}{# the strategies a row names before "+N more" #}
+
+{% macro tags(unit) %}{{ pill(unit.status) }} {{ pill(scheme(unit) ~ (" (" ~ unit.window ~ ")" if unit.window else "")) }}{% endmacro %}
+
+{# The portfolio's Sharpe ratio less its best member's, and that member. #}
+{% macro over(r) -%}
+{% if r.over is not none %}{{ "{:+.2f}".format(r.over) }}<div class="mt-1 whitespace-nowrap text-xs text-slate-500">{{ "beats" if r.over > 0 else ("trails" if r.over < 0 else "matches") }} <a class="underline underline-offset-2" href="{{ root }}strategies/{{ r.best }}.html">{{ r.best }}</a> ({{ "{:+.2f}".format(r.best_sharpe) }})</div>{% else %}—{% endif %}
+{%- endmacro %}
+
+{% macro strategies(r) -%}
+{% set ids = r.unit.holdings | map(attribute="strategy") | list %}
+<span class="text-xs">{{ unit_links(root, "strategies", ids[:held]) }}{% if ids | length > held %} <span class="whitespace-nowrap text-slate-500">+{{ ids | length - held }} more</span>{% endif %}</span>
+{%- endmacro %}
+
 {% block title %}{{ title }} · {{ site_title }}{% endblock %}
 {% block content %}
-{{ trail(root, kind, title) }}
-<h1 class="text-2xl font-semibold">{{ title }}</h1>
-<p class="mt-2 text-sm text-slate-600 dark:text-slate-400">Pools of strategies that work together for a better risk-return than each one alone. Each one lists its strategies, their weights, and the tickers that they trade. A live portfolio is paper traded, and holds only live strategies.</p>
-<div class="mt-6 overflow-x-auto rounded-lg border border-slate-200 dark:border-slate-800">
-  <table class="w-full text-left text-sm">
-    {{ head(["Portfolio", "Name", "Weighting", "Status", "Verdict", "Strategies", "Tickers"], right=["Tickers"]) }}
-    <tbody class="divide-y divide-slate-200 dark:divide-slate-800">
-      {% for p in units %}
-      {% set f = facts.get(p.id, {}) %}
-      <tr>
-        <td class="whitespace-nowrap px-3 py-2">{{ unit_link(root, kind, p.id) }}</td>
-        <td class="px-3 py-2">{{ p.name }}</td>
-        <td class="px-3 py-2">{{ p.weighting or ("fixed" if p.holdings[0].weight is not none else "equal") }}{% if p.window %} ({{ p.window }}){% endif %}</td>
-        <td class="px-3 py-2">{{ p.status }}</td>
-        <td class="px-3 py-2">{{ f.get("label") or "not evaluated" }}{% if f.get("source") == "backtest" %} <span class="text-slate-500">(backtest)</span>{% endif %}</td>
-        <td class="px-3 py-2">{{ unit_links(root, "strategies", p.holdings | map(attribute="strategy") | list) }}</td>
-        <td class="px-3 py-2 text-right tabular-nums">{{ p.tickers | length }}</td>
-      </tr>
-      {% else %}
-      <tr><td colspan="7" class="px-3 py-4 text-center text-slate-500">No portfolios yet.</td></tr>
-      {% endfor %}
-    </tbody>
-  </table>
-</div>
+{{ index("portfolio", "portfolios", "Pools of strategies that work together for a better risk-return than each one alone. A live portfolio is paper traded, and holds only live strategies.", tags, [("Over its best member", over, true), ("Strategies", strategies, false)], " Over its best member: the portfolio's Sharpe ratio less that of its best strategy alone, on the same periods and over the same bills.") }}
 {% endblock %}

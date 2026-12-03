@@ -372,13 +372,13 @@ def test_a_portfolio_s_evaluation_on_the_volume_draws_its_members(root, tmp_path
 
 def test_build_passes_root_to_facts_and_titles_wanted(root, tmp_path, monkeypatch):  # noqa: F811
     seen = []
-    real = site.strategy_index.facts
+    real = site.unit_index.facts
 
     def spy(kind, items, store, folder, registry, given):
         seen.append(given)
         return real(kind, items, store, folder, registry, given)
 
-    monkeypatch.setattr(site.strategy_index, "facts", spy)
+    monkeypatch.setattr(site.unit_index, "facts", spy)
     _build(root, tmp_path)
     assert seen and all(given == root for given in seen)  # the git dates come from this folder
     wanted_page = (tmp_path / "dist" / "datasets" / "wanted" / "index.html").read_text()

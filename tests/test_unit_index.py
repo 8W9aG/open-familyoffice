@@ -1,4 +1,4 @@
-"""The strategies' index pages: the best, the newest, and every strategy in each order (#1056)."""
+"""The strategies' and portfolios' index pages: the best, the newest, and all (#1056, #1356)."""
 
 import json
 import math
@@ -12,7 +12,7 @@ import pytest
 from labinacan.site import build as site_build
 
 from open_familyoffice import labels, site
-from open_familyoffice import strategy_index as si
+from open_familyoffice import unit_index as si
 from open_familyoffice.backtests import BENCHMARK, NET
 from open_familyoffice.evaluation import Estimate
 from tests.test_tearsheet import _record, _series
@@ -84,7 +84,7 @@ def test_pages_give_ten_of_each_on_the_index_and_every_one_elsewhere():
     assert si.metric_text("capital efficiency", 0.123) == "+12.3%"
     assert si.metric_text("capital efficiency", -0.05) == "-5.0%"
     assert si.metric_text("time in market", None) == "—"
-    with pytest.raises(ValueError, match="can't be called newest, top"):
+    with pytest.raises(ValueError, match="unit can't be called newest, top"):
         si.pages([SimpleNamespace(id="top"), SimpleNamespace(id="newest")], {})
 
 
@@ -109,7 +109,9 @@ def test_a_row_takes_the_numbers_from_the_evaluation_or_else_the_backtest():
         BENCHMARK: {},
         "metrics": {"dsr": 0.2, "time in market": 0.35, "capital efficiency": math.nan},
     }
-    kept = SimpleNamespace(record=record_, run="2026-11-29T12:00:00+00:00", series=[], bills=[])
+    kept = SimpleNamespace(
+        record=record_, run="2026-11-29T12:00:00+00:00", series=[], bills=[], members={}
+    )
     found = si.row(SimpleNamespace(id="pair"), None, kept, None, None)
     assert (found.verdict, found.source, found.a_year, found.sharpe) == ("rejected", "backtest",
                                                                          0.1, 0.5)  # fmt: skip
@@ -160,6 +162,7 @@ def test_added_is_the_first_commit_of_each_strategy_yaml(tmp_path):
         "b": "2026-11-20T15:00:00+00:00",
     }
     assert si.added(tmp_path / "nowhere") == {}  # no folder: git can't run there
+    assert si.added(tmp_path / "registry", "portfolios") == {}  # no portfolio was added
 
 
 def test_the_three_pages_are_built_and_link_each_other(root, tmp_path):  # noqa: F811
@@ -214,9 +217,12 @@ def test_the_three_pages_are_built_and_link_each_other(root, tmp_path):  # noqa:
     site_build.build(out, templates=TEMPLATES, sections=(section,))
     index, top, newest = ((out / "strategies" / f"{p}.html").read_text()
                           for p in ("index", "top", "newest"))  # fmt: skip
-    assert "The 10 best performing" in index and "The 10 newest" in index
-    assert 'href="../strategies/top.html"' in index
-    assert 'href="../strategies/newest.html"' in index
+    # Two strategies, no more than SHOWN: the index shows one table of them all, best first.
+    assert "The 10 best performing" not in index and "The 10 newest" not in index
+    assert "Ranked by the verdict first" in index and ">Strategy</th>" in index
+    pair, bare = ('href="../strategies/pair.html"', 'href="../strategies/bare.html"')
+    assert index.index(pair) < index.index(bare)
+    assert 'href="../strategies/top.html"' in newest
     assert "Every strategy, best first" in top and 'aria-current="page">Best first' in top
     assert "Every strategy, newest first" in newest and 'href="../strategies/top.html"' in newest
     assert 'href="../strategies/pair.html"' in top and "not evaluated" in newest
@@ -230,16 +236,19 @@ def test_the_three_pages_are_built_and_link_each_other(root, tmp_path):  # noqa:
         assert "docs/soundness.md" in html and "(M10)" in html
 
 
-def test_facts_date_each_strategy_but_not_a_portfolio(tmp_path, monkeypatch):
-    registry = tmp_path / "registry"  # the folder whose git history dates the strategies
-    monkeypatch.setattr(si, "added", lambda found: {"a": "2026-11-01T10:00:00+00:00"}
+def test_facts_date_each_strategy_and_each_portfolio_from_its_own_folder(tmp_path, monkeypatch):
+    registry = tmp_path / "registry"  # the folder whose git history dates the units
+    monkeypatch.setattr(si, "added", lambda found, kind: {"a": kind}
                         if found == registry else {})  # fmt: skip
     monkeypatch.setattr(si, "_kept", lambda *_args: None)
     unit = SimpleNamespace(id="a")
     found = si.facts("strategies", [unit], None, tmp_path, None, registry)
-    assert found["a"]["row"].added == "2026-11-01T10:00:00+00:00"
+    assert found["a"]["row"].added == "strategies"
     assert found["a"]["label"] is None and "source" not in found["a"]
-    assert si.facts("portfolios", [unit], None, tmp_path, None, registry)["a"]["row"].added is None
+    assert si.facts("portfolios", [unit], None, tmp_path, None, registry)["a"]["row"].added == (
+        "portfolios"
+    )
+    assert si.facts("strategies", [unit], None, tmp_path, None, tmp_path)["a"]["row"].added is None
     assert si.facts("tickers", [unit], None, tmp_path, None, tmp_path) == {}
 
 
@@ -261,7 +270,7 @@ def test_an_evaluation_wins_and_the_backtest_isnt_read(tmp_path, monkeypatch):
 
     monkeypatch.setattr(si, "Climbs", Store)
     monkeypatch.setattr(si, "_kept", unread)
-    monkeypatch.setattr(si, "added", lambda _root: {})
+    monkeypatch.setattr(si, "added", lambda _root, _kind: {})
     found = si.facts("strategies", [SimpleNamespace(id="a")], tmp_path, tmp_path, None, tmp_path)
     assert found["a"]["label"] == "candidate" and found["a"]["row"].score == 0.25
 
@@ -287,3 +296,114 @@ def test_a_cash_benchmark_s_row_has_the_page_s_sharpe_ratio_over_the_bills():
     assert found.sharpe == pytest.approx(0.126, abs=0.01)  # +1.49 raw before #1534
     assert tile["Sharpe ratio"].value == f"{found.sharpe:+.2f}"
     assert tile["Sharpe ratio"].note == "Cash: —"
+
+
+def test_the_index_shows_one_table_up_to_shown_and_two_sections_past_it():
+    def built(n):
+        units = [SimpleNamespace(id=f"p{i:02d}") for i in range(n)]
+        found = {u.id: {"row": _row(u.id, "candidate", float(i))} for i, u in enumerate(units)}
+        return si.pages(units, found)["index.html"]
+
+    one = built(si.SHOWN)
+    assert one["split"] is False and "recent" not in one
+    assert [r.unit.id for r in one["rows"]] == [f"p{i:02d}" for i in reversed(range(si.SHOWN))]
+    two = built(si.SHOWN + 1)
+    assert two["split"] is True and len(two["rows"]) == len(two["recent"]) == si.SHOWN
+
+
+def test_over_is_the_sharpe_ratio_less_the_best_member_s():
+    row = replace(_row("p", "candidate", 0.5), best="a", best_sharpe=0.75)
+    assert row.over == pytest.approx(-0.25)
+    assert replace(row, sharpe=None).over is None
+    assert replace(row, best_sharpe=None).over is None
+    assert _row("s", "candidate", 0.5).best is None
+
+
+def test_member_sharpes_are_over_the_portfolio_s_own_span_and_bills():
+    from open_familyoffice import tearsheet_view as tv
+
+    rows = [(f"2026-0{m}-01T00:00:00+00:00", 0.01 * m, 0.0) for m in range(1, 5)]
+    members = {"up": (0.01, 0.03, 0.02, 0.04), "flat": (0.01, 0.01, 0.01, 0.01),
+               "down": (-0.01, 0.0, -0.02, 0.01)}  # fmt: skip
+    record = replace(_record(rows), members=members, bills=(0.001,) * 4)
+    found = si.member_sharpes(record, None, False)
+    years = 90 / tv.YEAR  # 1 Jan to 1 Apr 2026
+    assert set(found) == {"up", "down"}  # a flat member has no ratio
+    assert found["up"] == pytest.approx(labels.summary(list(members["up"]), years,
+                                                       [0.001] * 4)["sharpe"])  # fmt: skip
+    assert si.member_sharpes(None, None, False) == {}
+    assert tv._years(None, None) == 0.0  # noqa: SLF001 (no record: no span)
+    assert si.member_sharpes(replace(record, members={}), None, False) == {}
+    assert si.member_sharpes(replace(record, series=()), None, False) == {}
+    one_day = replace(record, series=tuple((rows[0][0], r, b) for _, r, b in rows))
+    assert si.member_sharpes(one_day, None, False) == {}  # no span
+    kept = SimpleNamespace(record={"start": rows[0][0], "end": rows[-1][0]}, series=rows,
+                           bills=[], members={"up": list(members["up"])})  # fmt: skip
+    assert si.member_sharpes(None, kept, False)["up"] == pytest.approx(
+        labels.summary(list(members["up"]), years)["sharpe"]
+    )
+    # a cash benchmark's bills are its own returns, the series' third column
+    cash = SimpleNamespace(**{**vars(kept), "series": [(t, r, 0.002) for t, r, _ in rows]})
+    assert si.member_sharpes(None, cash, True)["up"] == pytest.approx(
+        labels.summary(list(members["up"]), years, [0.002] * 4)["sharpe"]
+    )
+
+
+def _portfolios(root, n):  # noqa: F811
+    """Add n portfolios with no record to the registry, each holding one strategy.
+
+    The first has no weighting rule and no weight, so its weights are equal.
+    """
+    for i in range(n):
+        rule = "weighting: inverse_volatility\nwindow: 63\n" if i else ""
+        (root / "portfolios" / f"a-{i:02d}.yaml").write_text(
+            f"name: A{i}\ndescription: D\nstatus: prelive\n{rule}strategies:\n  - strategy: pair\n"
+        )
+
+
+def test_a_portfolio_row_beats_or_trails_its_best_member(root, tmp_path):  # noqa: F811
+    from tests.test_backtests_site import _portfolio_record
+
+    members = {"hold-a": [0.02 * ((-1) ** i) + 0.004 for i in range(60)],
+               "pair": [0.005 * ((-1) ** (i // 2)) for i in range(60)]}  # fmt: skip
+    _portfolio_record(root, tmp_path, members)
+    from open_familyoffice import backtests as bt
+    from open_familyoffice import units
+
+    reg = units.load(root)
+    kept = bt.load_portfolio(reg.portfolios["mix"], reg, tmp_path / "backtests" / "portfolios")
+    found = si.row(reg.portfolios["mix"], None, kept, None, None)
+    assert found.best == "hold-a" and found.best_sharpe is not None and found.sharpe is not None
+    assert found.over == pytest.approx(found.sharpe - found.best_sharpe)
+    assert found.over < 0  # hold-a alone has the better ratio
+    out = tmp_path / "dist"
+    section = site.units_section(root, None, tmp_path / "backtests")
+    site_build.build(out, templates=TEMPLATES, sections=(section,))
+    index = (out / "portfolios" / "index.html").read_text()
+    assert ">Over its best member</th>" in index and ">Portfolio</th>" in index
+    assert f"{found.over:+.2f}" in index and "trails" in index
+    assert f'href="../strategies/hold-a.html">hold-a</a> ({found.best_sharpe:+.2f})' in index
+    assert ">fixed</span>" in index and "Candidate" in index and "(backtest)" in index
+    assert "The 10 best performing" not in index  # one portfolio: one table
+
+
+def test_past_shown_the_portfolios_index_has_both_sections_and_ranks_by_verdict(root, tmp_path):  # noqa: F811
+    from tests.test_backtests_site import _portfolio_record
+
+    _portfolios(root, si.SHOWN)  # with mix, one more than SHOWN
+    _portfolio_record(root, tmp_path)  # mix is a candidate, with no members' returns
+    out = tmp_path / "dist"
+    section = site.units_section(root, None, tmp_path / "backtests")
+    site_build.build(out, templates=TEMPLATES, sections=(section,))
+    index, top, newest = ((out / "portfolios" / f"{p}.html").read_text()
+                          for p in ("index", "top", "newest"))  # fmt: skip
+    assert "The 10 best performing" in index and "The 10 newest" in index
+    assert 'href="../portfolios/top.html"' in index and 'href="../portfolios/newest.html"' in index
+    assert f"{si.SHOWN + 1} portfolios: 1 candidate, {si.SHOWN} not evaluated." in index
+    assert "Every portfolio, best first" in top and "Every portfolio, newest first" in newest
+    # the candidate ranks first, before the ids that sort ahead of it
+    assert top.index('href="../portfolios/mix.html"') < top.index('href="../portfolios/a-00.html"')
+    assert ">inverse_volatility (63)</span>" in top
+    assert ">equal</span>" in top and ">fixed</span>" in top
+    assert "not evaluated" in top and ">—<" in top  # a portfolio with no record
+    assert "Over its best member: the portfolio" in top

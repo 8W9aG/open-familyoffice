@@ -27,8 +27,8 @@ from open_familyoffice import (
     literature,
     paper_index,
     site_graph,
-    strategy_index,
     tearsheet_view,
+    unit_index,
     wanted,
     writeup,
 )
@@ -96,8 +96,8 @@ def units_section(
             units = getattr(registry, kind)
             context = {"registry": registry, "kind": kind, "title": TITLES[kind]}
             items = list(units.values())
-            facts = strategy_index.facts(kind, items, store, folder, registry, root)
-            views = (strategy_index.pages(items, facts) if kind == "strategies"
+            facts = unit_index.facts(kind, items, store, folder, registry, root)
+            views = (unit_index.pages(items, facts) if kind in unit_index.KINDS
                      else {"index.html": {}})  # fmt: skip
             for page, view in views.items():
                 render(f"{kind}/{page}", f"_{kind}.html", units=items, facts=facts,
