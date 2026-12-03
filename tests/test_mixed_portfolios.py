@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from dataclasses import replace
 from datetime import UTC, datetime, timedelta
 
 import pytest
@@ -261,6 +262,17 @@ def test_a_sleeve_is_the_strategy_s_own_run_on_its_backtest_s_market():
     assert s.hold.returns == benchmark_runs(m, a.tickers, FLAT, CAPITAL, a.horizon)[0].returns
     assert s.oracle_caught and s.model is FLAT and s.capital == CAPITAL and s.market == m
     assert price_sleeves.trades([s, s]) == 2 * len(alone.trades) > 0
+
+    # A weekly sleeve acts once a week, as its own backtest does, not every day.
+    weekly = replace(a, horizon="weekly")
+
+    def flip(_data, now):
+        return {"AAA": float(now.day % 2)}
+
+    w = price_sleeves.sleeve(reg, records, weekly, flip, AT, settings)
+    policy = strategy_policy(reg, weekly, records, flip)
+    assert w.returns == simulate(m, policy, FLAT, CAPITAL, "weekly").returns
+    assert w.returns != simulate(m, policy, FLAT, CAPITAL).returns
 
     def leaky(lines, _t, _delay):  # a bug that hands over every bar, the future too
         return [Bar(b.time.isoformat(), b.values) for b in known_at(lines, AT)]
