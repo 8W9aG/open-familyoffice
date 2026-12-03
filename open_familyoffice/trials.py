@@ -22,7 +22,7 @@ from __future__ import annotations
 
 import json
 import math
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from pathlib import Path
@@ -234,6 +234,29 @@ class Ledger(Store):
             The ratios, oldest trial first, leaving out trials that have none.
         """
         return [t.sharpe for t in self.trials(family) if not t.planted and t.sharpe is not None]
+
+    def excess_sharpes(self, family: str, bills: Mapping[str, float]) -> list[float]:
+        """Each counted trial's per-period Sharpe ratio over the bills, for DSR's variance.
+
+        ``Trial.sharpe`` is over the raw returns, since the ledger keeps no bills. The
+        verdict's DSR is over the excess over the bills (#1562), so its variance must be too.
+
+        Args:
+            family: The family.
+            bills: The bill return of each time, such as a new run's. A time with none
+                earns 0.
+
+        Returns:
+            The ratios, oldest trial first, leaving out trials that have none.
+        """
+        out = []
+        for t in self.trials(family):
+            if t.planted:
+                continue
+            excess = [r - bills.get(time, 0.0) for time, r in self.series(family, t.number)]
+            if (ratio := sharpe_ratio(excess)) is not None:
+                out.append(ratio)
+        return out
 
     def on_times(self, family: str, times: Sequence[str]) -> tuple[list[list[float]], list[float]]:
         """The counted trials' returns on a new run's times, and their Sharpe ratios (#956).

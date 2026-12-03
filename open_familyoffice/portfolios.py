@@ -20,7 +20,15 @@ from collections.abc import Mapping, MutableMapping, Sequence
 from dataclasses import replace
 from datetime import datetime
 
-from open_familyoffice import betas, cash, fee_venues, fragility, fxcarry, portfolio_weights
+from open_familyoffice import (
+    betas,
+    cash,
+    fee_venues,
+    fragility,
+    futures,
+    fxcarry,
+    portfolio_weights,
+)
 from open_familyoffice import capital as use
 from open_familyoffice.actions import CLOSE, basis
 from open_familyoffice.benchmarks import Policy
@@ -264,6 +272,8 @@ def evaluate_portfolio(  # long-function: one run, then its members, benchmarks 
         dividends=net_dividends(m.dividends, money, settings.regime),
         cash=cash.bill_returns(records.get(cash.RISK_FREE, ()), m.times),
     )
+    # A future's fill is charged in contracts, and it pays its rolls, as in the harness (#391).
+    m = futures.priced(m, {t: registry.tickers[t].contract for t in tickers})
     m = fxcarry.carried(m, registry, records)  # each pair earns its rates' gap (#1081)
     m = fee_venues.venued(m, registry)  # a spot crypto pair pays its exchange's fees (#1347)
     model, capital, feed = settings.venue, settings.capital, settings.feed
@@ -280,7 +290,8 @@ def evaluate_portfolio(  # long-function: one run, then its members, benchmarks 
                 # One trial, whose DSR is its PSR, so the trials' variance isn't used.
                 [list(run.returns)], 0, 0.0, benchmarks[0].returns, excess,  # pragma: no mutate
                 not oracle.saw_future, seed=settings.seed, lags=min(5, len(run.returns) - 1),
-                block=min(5, len(run.returns)), exposure=mean_gross(run.held))  # fmt: skip
+                block=min(5, len(run.returns)), exposure=mean_gross(run.held),
+                bills=run.bills)  # the PSR over the bills (#1562)  # fmt: skip
     alone = {s.id: simulate(m, strategy_policy(registry, s, records, targets_of[s.id], feed),
                             model, capital, s.horizon) for s in held}  # fmt: skip
     path = in_force(seen, m.times[:-1], [h.strategy for h in portfolio.holdings])

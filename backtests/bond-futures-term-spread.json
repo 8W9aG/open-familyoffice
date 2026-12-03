@@ -1,8 +1,8 @@
 {
   "strategy": "bond-futures-term-spread",
   "fingerprint": "74de7b773a084880f8f51c39e0c4282013beb536e5451afb1713097130661b32",
-  "context": "a76ddd439affc066c008064f901009197cc589582ba32bfdaa1bd5cb41734dc1",
-  "run": "2026-12-03T04:58:43.637016+00:00",
+  "context": "8c9e565d73cdcc670e01d633904c0d5908e70941c89ed82cd8095e0b700da042",
+  "run": "2026-12-03T07:06:13.567921+00:00",
   "start": "2000-10-03T04:00:00+00:00",
   "end": "2026-12-02T05:00:00+00:00",
   "periods": 6577,
@@ -16,12 +16,12 @@
     {
       "name": "deflated Sharpe ratio",
       "passed": false,
-      "reason": "DSR 0.851 against the level 0.95, over 1 trial(s)"
+      "reason": "DSR 0.389 against the level 0.95, over 1 trial(s)"
     },
     {
       "name": "StepM",
-      "passed": true,
-      "reason": "StepM on alpha at a family-wise error of 10% rejects it against zero"
+      "passed": false,
+      "reason": "StepM on alpha at a family-wise error of 10% does not reject it against zero"
     },
     {
       "name": "excess after costs and tax",
@@ -145,31 +145,31 @@
     }
   ],
   "strategy, net": {
-    "total": 0.37333928342909384,
-    "a year": 0.012199580313124514,
-    "volatility": 0.07216849214345189,
-    "sharpe": -0.05536129426337114,
-    "sortino": -0.07666840999146103,
+    "total": 0.37415335532205707,
+    "a year": 0.012222507004565175,
+    "volatility": 0.07216627341428906,
+    "sharpe": -0.055051383961380755,
+    "sortino": -0.0762413970870034,
     "max drawdown": -0.2587596904115732
   },
   "buy and hold": {
-    "total": -0.1644176834960508,
-    "a year": -0.006842176389446952,
-    "volatility": 0.1065176477226614,
-    "sharpe": -0.18701555947542012,
-    "sortino": -0.26197360699813027,
-    "max drawdown": -0.4884555678427076
+    "total": -0.1639223768472633,
+    "a year": -0.006819681000773903,
+    "volatility": 0.10651615787135893,
+    "sharpe": -0.18680714217094674,
+    "sortino": -0.26168527369839734,
+    "max drawdown": -0.4884555678427074
   },
   "metrics": {
     "costs": 0.16529571508199345,
     "turnover": 0.001672495058537327,
     "mean gross exposure": 0.40854492929907255,
     "time in market": 0.40854492929907255,
-    "capital efficiency": -0.009780087387930228,
-    "dsr": 0.851440488646452,
-    "sharpe": 0.012873578226515643,
-    "sharpe, excess": -0.0034914212701504187,
-    "beta, benchmark": 0.45857294002229737
+    "capital efficiency": -0.00972503816455487,
+    "dsr": 0.38912119074340945,
+    "sharpe": 0.012893628188131891,
+    "sharpe, excess": -0.0034718764340947368,
+    "beta, benchmark": 0.45855759372096283
   },
   "out of sample": {
     "cite": "Campbell and Shiller (1991)",
@@ -184,8 +184,8 @@
     },
     "after": {
       "periods": 6577,
-      "sharpe": 0.20413368581038394,
-      "benchmark sharpe": -0.011287670399529414,
+      "sharpe": 0.20445160122993625,
+      "benchmark sharpe": -0.011076687909102012,
       "mean excess": 6.338589022350616e-05
     },
     "too short": false
@@ -6768,6 +6768,6 @@
     ["2026-11-27T05:00:00+00:00", -0.0106444, -0.0106444],
     ["2026-11-30T05:00:00+00:00", 0.002617, 0.002617],
     ["2026-12-01T05:00:00+00:00", -0.0142111, -0.0142111],
-    ["2026-12-02T05:00:00+00:00", -0.0073551, -0.0073551]
+    ["2026-12-02T05:00:00+00:00", -0.0067667, -0.0067667]
   ]
 }

@@ -6,7 +6,7 @@ Draw `draw-1202104924`: an explore draw for a daily strategy in the equities mar
 
 - **Claim:** Cash flows at the turn of the month lift SPY, so holding it then beats bills after costs and tax.
 - **Rule:** Hold SPY on the last trading day of each month and the first three of the next, else bills.
-- **Result:** Sharpe +0.28 and +4.5% a year, against bills' +2.6% a year, from 1993 to 2026, with a drawdown of 17%; paper trade.
+- **Result:** Sharpe +0.28 and +4.5% a year, against bills' +2.6% a year, from 1993 to 2026, with a drawdown of 17%, under decision rule version 6 (#1562); rejected.
 
 ## The claim
 
@@ -55,6 +55,8 @@ Refuted as a tradable strategy if mean excess return over `cash` (`DTB3`) after 
 ## The result
 
 The test: `scripts/backtest.py equity-turn-of-month`, on Yahoo Finance daily bars for `SPY` from 1993-02-01 to 2026-11-30 (8,516 periods, 33.8 years). Idle cash earns FRED's three-month Treasury bill rate (`DTB3`), fills pay IBKR US-stock commissions plus half the spread (1 bp quoted spread since 2001-04-09, range-estimated earlier), UK capital gains and dividend tax apply, and the benchmark is `cash` (`DTB3`).
+
+**Note, 2026-12-03 (#1562): the verdict is now rejected, not paper trade.** Decision rule version 6 takes the PSR, the DSR and the trials' Sharpe variance over the excess over the bills, not over the raw returns. The bill rate alone no longer counts as skill. The rerun (`backtests/equity-turn-of-month.json`) has a DSR of 0.949, against 1.000 before. The failed gating checks are: deflated Sharpe ratio. The text below is from the run before the change.
 
 **Verdict label: paper trade.** Every gating check passed: look-ahead oracle, deflated Sharpe ratio (**DSR 1.000** against 0.95, over 1 trial), **StepM** (rejects zero alpha at a 10% family-wise error rate), **excess after costs and tax** (**+0.000072 a period** over `DTB3`), position (18.11% mean gross exposure / 18.12% time in market), risk-free rate (`DTB3`), **UK tax**, regulated venues (`NYSE Arca`), and **trading speed** (costs consumed **28%** of gross Sharpe, inside Carver's one-third limit). Non-gating warnings: market competitor (`SPY`, −0.000231/period), survivorship (#231), tail exponent (1.06 ± 0.05), and data quality (310 missing weekdays for US exchange holidays and 35 bad-tick moves >4σ across 33.8 years).
 

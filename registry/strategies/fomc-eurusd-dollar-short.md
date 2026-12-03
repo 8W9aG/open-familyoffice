@@ -6,7 +6,7 @@ Draw `draw-1202060203`: an explore draw for an hourly strategy in the fx market.
 
 - **Claim:** The dollar weakens around FOMC statements, so holding EURUSD then beats bills after costs.
 - **Rule:** Hold EURUSD long from 24 hours before each scheduled FOMC statement to 3 hours after it, else bills.
-- **Result:** Sharpe -1.11 and +2.5% a year, against bills' +4.4% a year, from 2024 to 2026, with a drawdown of 2%; candidate.
+- **Result:** Sharpe -1.11 and +2.5% a year, against bills' +4.4% a year, from 2024 to 2026, with a drawdown of 2%, under decision rule version 6 (#1562); rejected.
 
 ## The claim
 
@@ -51,6 +51,8 @@ Refuted if mean excess return over `cash` after costs and UK tax is at or below 
 **Note, 2026-12-02 (#1189): the verdict is now candidate.** The run below charged each `EURUSD` fill IBKR's stock fee of USD 0.005 a unit, about 46 bp of its value. A currency pair now pays IBKR's spot FX fee (`ibkr-fx`: 0.20 basis point of the value, at least USD 2.00 an order). The rerun (`backtests/fomc-eurusd-dollar-short.json`) costs 1.5% of capital, not 19.1%. Its net return is +2.5% a year (Sharpe ratio 1.53, drawdown −1.6%), and its DSR is 0.989 over 1 trial, which passes 0.95. Trading speed passes too: costs take 17% of the Sharpe ratio before costs. The net return is mostly the bill rate on the 96.6% of capital left idle. StepM and the excess over `cash` still fail (−0.000003 a period), so it doesn't reach paper trade. The thesis stays refuted: the gross `EURUSD` return over the FOMC windows below is negative, whatever the fee. The tables below are from the run before the fix.
 
 The test: `scripts/backtest.py fomc-eurusd-dollar-short`, on Yahoo Finance hourly `EURUSD=X` bars and scheduled `macro-calendar/fomc.statement` releases from 2024-02-15 to 2026-12-02 (17,246 hourly periods, 23 scheduled FOMC meetings). Idle cash earns FRED's three-month bill rate (`DTB3`), `EURUSD` positions earn FRED EUR–USD short-rate carry (#1081), fills pay IBKR costs and UK tax, and the benchmark is `cash` (`DTB3`).
+
+**Note, 2026-12-03 (#1562): the verdict is now rejected, not candidate.** Decision rule version 6 takes the PSR, the DSR and the trials' Sharpe variance over the excess over the bills, not over the raw returns. The bill rate alone no longer counts as skill. The rerun (`backtests/fomc-eurusd-dollar-short.json`) has a DSR of 0.025, against 0.989 before. The failed gating checks are: deflated Sharpe ratio, StepM, excess after costs and tax. The text below is from the run before the change.
 
 **Verdict label: rejected.** Look-ahead oracle, position (3.44% mean gross exposure / time in market), FX carry, and UK tax passed. **Deflated Sharpe ratio** (**DSR 0.001** against 0.95, over 1 trial), **StepM** (does not reject zero alpha at a 10% family-wise error rate), **excess after costs and tax** (−0.000014 a period vs `cash`), **competitor** (`cash`, −0.000014 a period), and **trading speed** (costs took **251%** of gross Sharpe, well over Carver's one-third limit) all failed.
 

@@ -2,8 +2,8 @@
   "strategy": "commodities-in-inflation-trend",
   "fingerprint": "8ea75aa2120e40384586ce5ae92b2c6ca8e058159cad92462d68374c4d9ee9aa",
   "family": "commodities-in-inflation",
-  "context": "de274a718e697d261b6f6fecaae0608ebaca508f49efa1db2893eebf892f1c69",
-  "run": "2026-12-03T00:12:58.950021+00:00",
+  "context": "0e7de13f50cf6efd79227bdfe69b92e03789653f4f696b6c9d2d7b617f1ddc26",
+  "run": "2026-12-03T04:27:05.117138+00:00",
   "start": "2005-04-04T04:00:00+00:00",
   "end": "2026-12-02T05:00:00+00:00",
   "periods": 5452,
@@ -17,7 +17,7 @@
     {
       "name": "deflated Sharpe ratio",
       "passed": false,
-      "reason": "DSR 0.810 against the level 0.95, over 2 trial(s)"
+      "reason": "DSR 0.341 against the level 0.95, over 2 trial(s)"
     },
     {
       "name": "StepM",
@@ -27,7 +27,7 @@
     {
       "name": "excess after costs and tax",
       "passed": false,
-      "reason": "its mean excess over the benchmark is -0.000382 a period"
+      "reason": "its mean excess over the benchmark is -0.000342 a period"
     },
     {
       "name": "position",
@@ -72,7 +72,7 @@
     {
       "name": "competitor",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#961): its mean excess over GLD is -0.000382 a period"
+      "reason": "a warning that doesn't change the verdict (#961): its mean excess over GLD is -0.000342 a period"
     },
     {
       "name": "benchmark tickers",
@@ -97,7 +97,7 @@
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): GLD, 5544 bars: gaps not counted, 0 runs of 5 or more equal closes, 1 suspect moves, first 2013-04-15T04:00:00+00:00, 0 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): GLD, 5543 bars: gaps not counted, 0 runs of 5 or more equal closes, 1 suspect moves, first 2013-04-15T04:00:00+00:00, 0 times revised"
     },
     {
       "name": "data quality",
@@ -621,37 +621,37 @@
     }
   ],
   "strategy, net": {
-    "total": 0.34403678552612926,
-    "a year": 0.013743259571168842,
-    "volatility": 0.07510084932201148,
-    "sharpe": -0.022193761553789167,
-    "sortino": -0.029512138641075596,
+    "total": 0.34023068014969327,
+    "a year": 0.013610554107034822,
+    "volatility": 0.07508330952915636,
+    "sharpe": -0.023960281788410403,
+    "sortino": -0.03185375675778383,
     "max drawdown": -0.245534110683018
   },
   "buy and hold": {
-    "total": 6.857898280564343,
-    "a year": 0.0998437055190915,
-    "volatility": 0.1842391426079372,
-    "sharpe": 0.5104816102754512,
-    "sortino": 0.7169416303388902,
+    "total": 6.746071170857305,
+    "a year": 0.09911619264403404,
+    "volatility": 0.1842144521495422,
+    "sharpe": 0.5069312779817919,
+    "sortino": 0.7118605735230222,
     "max drawdown": -0.4555501273425685
   },
   "1/N": {
-    "a year": 0.056319108820818364,
-    "sharpe": 0.40099245206209816,
+    "a year": 0.056179834613915736,
+    "sharpe": 0.40024944130606094,
     "max drawdown": -0.5866063148655422
   },
   "metrics": {
-    "costs": 0.052631814275495625,
-    "turnover": 0.002631457986761273,
-    "mean gross exposure": 0.1653959234652782,
+    "costs": 0.052654997512497866,
+    "turnover": 0.0026677879101596356,
+    "mean gross exposure": 0.16535959354187985,
     "time in market": 0.30759354365370506,
-    "capital efficiency": -0.01007578974276003,
-    "dsr": 0.8104829639773246,
-    "sharpe": 0.013841311177463579,
-    "sharpe, excess": -0.0013988179175413857,
-    "beta, benchmark": 0.18114288093319686,
-    "excess over competitor": -0.0003824745582759798
+    "capital efficiency": -0.010877634909145421,
+    "dsr": 0.34050045825184005,
+    "sharpe": 0.01373354828598622,
+    "sharpe, excess": -0.0015101573202784453,
+    "beta, benchmark": 0.18096990179622496,
+    "excess over competitor": -0.00034213185764433096
   },
   "out of sample": {
     "cite": "Gorton and Rouwenhorst (2006)",
@@ -666,9 +666,9 @@
     },
     "after": {
       "periods": 5452,
-      "sharpe": 0.21961197824195824,
-      "benchmark sharpe": 0.6089980447400073,
-      "mean excess": -0.00038026775495231106
+      "sharpe": 0.21790220089685278,
+      "benchmark sharpe": 0.6054616642637324,
+      "mean excess": -0.0003781450293470286
     },
     "too short": false
   },
@@ -6125,6 +6125,6 @@
     ["2026-11-27T05:00:00+00:00", 0.0189573, 0.0212246],
     ["2026-11-30T05:00:00+00:00", -0.0062882, -0.0067285],
     ["2026-12-01T05:00:00+00:00", 0.0119015, -0.0046063],
-    ["2026-12-02T05:00:00+00:00", 0.0114583, 0.014488]
+    ["2026-12-02T05:00:00+00:00", 0.008594, 5.06e-05]
   ]
 }

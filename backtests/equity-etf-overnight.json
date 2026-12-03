@@ -1,8 +1,8 @@
 {
   "strategy": "equity-etf-overnight",
   "fingerprint": "531f8e1d5ff85c612f2fc96ad4e05948507443c15f3ba0ac883a42e619fd2f1a",
-  "context": "0b3c8b1169a1f789b6f3005512857642869c6c76d94e9ffeda56627ebb188aa7",
-  "run": "2026-12-03T04:28:20.666608+00:00",
+  "context": "ec213689aae89f5a2b60cf18d86df873a3759bec9a2cb6cc2fc0d3b462754932",
+  "run": "2026-12-03T07:06:27.043259+00:00",
   "start": "2024-01-05T16:30:00+00:00",
   "end": "2026-12-02T20:30:00+00:00",
   "periods": 5070,
@@ -16,7 +16,7 @@
     {
       "name": "deflated Sharpe ratio",
       "passed": false,
-      "reason": "DSR 0.742 against the level 0.95, over 1 trial(s)"
+      "reason": "DSR 0.573 against the level 0.95, over 1 trial(s)"
     },
     {
       "name": "StepM",
@@ -916,7 +916,7 @@
     "mean gross exposure": 0.14220907297830374,
     "time in market": 0.14220907297830374,
     "capital efficiency": 0.11999954953052663,
-    "dsr": 0.7420063066152989,
+    "dsr": 0.5730238167782741,
     "sharpe": 0.00915803075943654,
     "sharpe, excess": 0.0025883075826083238,
     "beta, benchmark": -2.511738968478156e-23,

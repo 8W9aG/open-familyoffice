@@ -44,7 +44,7 @@ def searched(
     if not strategy.search:
         return None
     runs = [list(point(registry, records, p, m, settings).returns) for p in search.points(strategy)]
-    others, variance = search.family(runs)
+    others, variance = search.family(runs, bills or ())
     if len(runs[0]) < 2:
         return others, variance, {}, ()
     metrics, checks = placebo.report(

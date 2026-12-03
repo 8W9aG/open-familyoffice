@@ -8,7 +8,15 @@ from datetime import UTC, date, datetime, timedelta
 import pytest
 from click.testing import CliRunner
 
-from open_familyoffice import betting, betting_portfolios, cash, cli, portfolio_weights, units
+from open_familyoffice import (
+    betting,
+    betting_portfolios,
+    cash,
+    cli,
+    metrics,
+    portfolio_weights,
+    units,
+)
 from open_familyoffice.cash import RISK_FREE
 from open_familyoffice.store import Bar, Store
 from open_familyoffice.units import Dataset, Holding, Portfolio, Registry, Source, Strategy, Ticker
@@ -166,6 +174,8 @@ def test_evaluate_judges_the_portfolio_against_cash_with_each_sleeve_on_its_cale
     assert sum(shares) == pytest.approx(statistics.fmean(r for _t, r, _b in ev.series))
     risks = [ev.metrics[f"contribution {s} risk"].value for s in ("a", "b")]
     assert sum(risks) == pytest.approx(1.0)
+    over = [r - b for _t, r, b in ev.series]
+    assert ev.metrics["psr"].value == pytest.approx(metrics.psr(over))  # over the bills (#1562)
     whole = cash.excess_sharpe([r for _t, r, _b in ev.series], ev.bills)
     assert ev.metrics["sharpe over cash"].value == pytest.approx(whole.value)
     want = cash.excess_sharpe(ev.members["a"], ev.bills)

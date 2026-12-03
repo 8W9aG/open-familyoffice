@@ -48,7 +48,7 @@ Rejected. Run on 2000-08-11 to 2026-05-24, 3,589 match dates, with 2,417 bets.
 | Mean closing line value | -2.9% | 39.1% of bets beat the closing line |
 | Bankroll Sharpe ratio | -0.18 | Bills: +1.9% a year |
 | Max drawdown | -76.0% | — |
-| Deflated Sharpe ratio | 0.12 | Level 0.95, over the family's 2 trials |
+| Deflated Sharpe ratio | 0.06 | Level 0.95, over the family's 2 trials |
 | Sharpe ratio to 2017 / after 2017 | +0.01 / -0.25 | — |
 
 A diagnostic outside the harness took every match of the three divisions with a best price and found the return per unit staked of each side by day, as in the parent. Midweek is Tuesday to Thursday, the weekend is Saturday and Sunday. Its midweek away bets are the unit's 2,417 bets. The counts of bets are in brackets.
@@ -66,9 +66,9 @@ A diagnostic outside the harness took every match of the three divisions with a 
 - **The weak form holds only before 2017.** Over all years, midweek away bets in the three divisions lose less than weekend away bets (-3.9% against -5.9%), which the parent did not find in England. All of that is the Bundesliga before 2017. After 2017, midweek away bets lose more (-7.8% against -3.7%).
 - Its closing line value is -2.9%, and only 39.1% of its bets beat the closing odds. As in England, the price of the midweek away team lengthens toward kickoff.
 - **After the source's date** it does not hold: the Sharpe ratio is -0.25 after 2017, against +0.01 before.
-- The thesis did not hold. The return is not above 0, and the deflated Sharpe ratio is 0.12, below 0.95.
+- The thesis did not hold. The return is not above 0, and the deflated Sharpe ratio is 0.06, below 0.95.
 
-The family's rerun moved the parent's recorded Sharpe ratio from -0.53 to -0.59 and its deflated Sharpe ratio from 0.004 to 0.000, now over 2 trials. Its verdict is still rejected.
+The family's rerun moved the parent's recorded Sharpe ratio from -0.53 to -0.59 and its deflated Sharpe ratio to 0.000, now over 2 trials. Its verdict is still rejected.
 
 ## What it did without
 

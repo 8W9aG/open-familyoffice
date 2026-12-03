@@ -6,7 +6,7 @@ Draw `draw-1202140447`: an explore draw for a quarterly strategy in the bond mar
 
 - **Claim:** Treasuries that beat stocks over the year keep rising, so hold them then.
 - **Rule:** Each quarter, hold TLT while its 252-day return is above SPY's, else bills.
-- **Result:** Sharpe -0.10 against TLT's +0.12 from 1993 to 2026, with a drawdown of 35% against 49%; candidate.
+- **Result:** Sharpe -0.10 against TLT's +0.12 from 1993 to 2026, with a drawdown of 35% against 49%, under decision rule version 6 (#1562); rejected.
 
 ## The claim
 
@@ -54,3 +54,5 @@ The harness says **candidate**, but the label rests on 9 years before TLT existe
 - Costs are 0.3% of capital: it trades a few times a decade.
 
 Refuted. From TLT's listing on, its net Sharpe ratio is below TLT's, and StepM finds no alpha. It did step out of the 2022 bond crash, the one large event since publication, but one year cannot carry the claim. The candidate label should be read again when #1353 is fixed.
+
+**Note, 2026-12-03 (#1562): the verdict is now rejected, not candidate.** The rerun for decision rule version 6 starts in 2002, not 1993: the harness now trims the bars before the rule can act (#1353). On that run the DSR is 0.704 over the raw returns too, so the verdict would change under version 5 as well. The rerun (`backtests/tlt-cross-asset-momentum.json`) has a DSR of 0.276, against 0.953 before. The failed gating checks are: deflated Sharpe ratio, StepM, excess after costs and tax. The text below is from the run before the change.

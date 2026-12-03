@@ -162,7 +162,7 @@ def evaluate(portfolio: Portfolio, replays: Mapping[str, Replay], horizon: str, 
                 0.0, bills, excess, oracle, seed=seed,  # pragma: no mutate
                 lags=min(5, len(returns) - 1), block=min(5, len(returns)),  # pragma: no mutate
                 pbo_blocks=None, exposure=statistics.fmean(exposures),
-                cash_benchmark=True)  # pragma: no mutate  # fmt: skip
+                cash_benchmark=True, bills=bills)  # pragma: no mutate  # fmt: skip
     base = judge(case)
     sharpes = {f"sharpe over cash {sid}": cash.excess_sharpe(m[0], bills)
                for sid, m in members.items()}  # fmt: skip

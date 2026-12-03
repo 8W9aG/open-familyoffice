@@ -1,8 +1,8 @@
 {
   "strategy": "football-flb-calibration",
   "fingerprint": "2fb907f7dbf93235a5fab72634a8a986d4cd5856135d4a7a5ee093380d89a868",
-  "context": "3e8b7d4195371fb26d1197a73a30562671b4f09eb00f16edca37d7e65065137d",
-  "run": "2026-12-03T07:00:44.064578+00:00",
+  "context": "35bff637f20b470a237389eb9650d81816b62b16bfc82ea7bd00108f16876bf7",
+  "run": "2026-12-03T07:47:14.429959+00:00",
   "start": "2019-12-30T00:00:00+00:00",
   "end": "2026-05-24T00:00:00+00:00",
   "periods": 1280,
@@ -14,24 +14,9 @@
       "reason": "the harness caught its planted look-ahead oracle"
     },
     {
-      "name": "deflated Sharpe ratio",
-      "passed": true,
-      "reason": "DSR 1.000 against the level 0.95, over 2 trial(s)"
-    },
-    {
-      "name": "StepM",
+      "name": "returns vary",
       "passed": false,
-      "reason": "StepM on alpha at a family-wise error of 10% does not reject it against zero"
-    },
-    {
-      "name": "excess after costs and tax",
-      "passed": false,
-      "reason": "its mean excess over the benchmark is -0.000000 a period"
-    },
-    {
-      "name": "position",
-      "passed": false,
-      "reason": "its mean gross exposure is 0.00%, under the least of 1%: it held almost nothing, so its returns are mostly the bill rate (#861)"
+      "reason": "every period returned the bill rate plus 0, so its excess over the bills has no Sharpe ratio to test (#1562)"
     },
     {
       "name": "risk-free rate",
@@ -89,8 +74,6 @@
     "costs": 0.0,
     "mean gross exposure": 0.0,
     "time in market": 0.0,
-    "dsr": 0.9999999737377222,
-    "sharpe": 0.28107245337898773,
     "sharpe, excess": 0.0,
     "bets": 0.0,
     "log score": 1.0220565382183244,

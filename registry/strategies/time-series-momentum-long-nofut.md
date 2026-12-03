@@ -6,7 +6,7 @@ Draw `draw-1201233229`: a revise draw for `time-series-momentum` (monthly strate
 
 - **Claim:** Long-only trend following works without continuous futures, in ETFs and spot FX.
 - **Rule:** Each month, hold each of nine ETFs and FX pairs long if its 252-day return is positive, weighted by inverse volatility with a 25% cap, else bills.
-- **Result:** Sharpe +0.46 and +6.0% a year, against bills' +2.6% a year, from 1994 to 2026, with a drawdown of 15%; paper trade.
+- **Result:** Sharpe +0.46 and +6.0% a year, against bills' +2.6% a year, from 1994 to 2026, with a drawdown of 15%, under decision rule version 6 (#1562); rejected.
 
 ## What failed in `time-series-momentum`
 
@@ -52,6 +52,8 @@ Refuted if the strategy fails `trading speed` (costs over one-third of gross Sha
 ## The result
 
 The test: `scripts/backtest.py time-series-momentum-long-nofut`, on Yahoo Finance daily bars across all nine instruments from 1993-02-01 to 2026-12-01 (8,793 periods, 33.8 years), rebalancing monthly. Instruments enter as their Yahoo series begin (`SPY` in 1993 through `HYG` in 2007). Idle cash earns FRED's three-month bill rate (`DTB3`), and fills pay IBKR US stock costs and UK tax.
+
+**Note, 2026-12-03 (#1562): the verdict is now rejected, not paper trade.** Decision rule version 6 takes the PSR, the DSR and the trials' Sharpe variance over the excess over the bills, not over the raw returns. The bill rate alone no longer counts as skill. The rerun (`backtests/time-series-momentum-long-nofut.json`) has a DSR of 0.875, against 0.999 before. The failed gating checks are: deflated Sharpe ratio. The text below is from the run before the change.
 
 **Verdict label: paper trade.** Every gating check passed. The deflated Sharpe ratio is 1.000 against the level 0.95 (over 1 local trial). StepM rejects zero alpha at a 10% family-wise error rate. Mean excess return after costs and UK tax is +0.000075 a period over `cash`.
 

@@ -38,6 +38,7 @@ from open_familyoffice.store import Store
 from open_familyoffice.strategies import harness_series, records, targets_for
 from open_familyoffice.trials import Ledger
 from open_familyoffice.units import LIVE, PRELIVE, Registry, Strategy
+from open_familyoffice.verdict import over_bills
 
 FAILURES = "failures"  # the folder of each unit's failed evaluations, beside evaluations/
 CAP = 3  # the most strategies evaluated in one run
@@ -153,17 +154,21 @@ def trials_before(ledger: Ledger, family: str) -> FamilyOf:
         family: The family: the strategy's ``family``, or its id when it has none.
 
     Returns:
-        A function of a run's times and returns. It gives the earlier trials' returns on
-        those times and the variance of every trial's Sharpe ratio, the run's own included.
-        It gives None when the family has no earlier trial.
+        A function of a run's times, returns and bills. It gives the earlier trials' returns
+        on those times and the variance of every trial's Sharpe ratio, the run's own
+        included. With bills, each ratio is over them (#1562). It gives None when the
+        family has no earlier trial.
     """
 
-    def family_on(times: tuple[str, ...], returns: tuple[float, ...]) -> Family | None:
+    def family_on(
+        times: tuple[str, ...], returns: tuple[float, ...], bills: tuple[float, ...] = ()
+    ) -> Family | None:
         """The earlier trials on a run's times, and the variance of the trials' ratios.
 
         Args:
             times: The run's times.
             returns: The run's returns.
+            bills: The run's bill return each period, or empty for none.
 
         Returns:
             The family, or None with no earlier trial.
@@ -171,7 +176,9 @@ def trials_before(ledger: Ledger, family: str) -> FamilyOf:
         rows, ratios = ledger.on_times(family, times)
         if not rows:
             return None
-        own = sharpe_ratio(returns)
+        if bills:  # the stored ratios are raw, so take each trial's own series over the bills
+            ratios = ledger.excess_sharpes(family, dict(zip(times, bills, strict=True)))
+        own = sharpe_ratio(over_bills(returns, bills))
         ratios = [*ratios, *([own] if own is not None else [])]
         return rows, statistics.variance(ratios) if len(ratios) > 1 else 0.0
 

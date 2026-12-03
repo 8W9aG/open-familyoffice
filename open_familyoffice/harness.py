@@ -367,7 +367,8 @@ def strategy_policy(registry: Registry, strategy: Strategy, records: Records,
 
 
 Family = tuple[list[list[float]], float]  # the other trials' returns, and the ratios' variance
-FamilyOf = Callable[[tuple[str, ...], tuple[float, ...]], Family | None]  # from a run's own
+# From a run's own times, returns and bills; the ratios are over the bills (#1562).
+FamilyOf = Callable[[tuple[str, ...], tuple[float, ...], tuple[float, ...]], Family | None]
 
 
 @dataclass(frozen=True)
@@ -422,8 +423,9 @@ def evaluate(  # long-function: one run, then its benchmarks, its oracle and its
         settings: The venue, the tax regime, the capital and StepM's seed.
         family: The other trials of its ledger family, as returns on this run's times, and
             the variance of the family's Sharpe ratios. The run's own returns join them as
-            the last row. Or a function of the run's times and returns that gives them, such
-            as one that reads the trial ledger (#956). None for a single trial.
+            the last row. Or a function of the run's times, returns and bills that gives
+            them, such as one that reads the trial ledger (#956). The variance is over the
+            excess over the bills (#1562). None for a single trial.
 
     Returns:
         The evaluation record, with the verdict and the harness's own checks.
@@ -451,7 +453,7 @@ def evaluate(  # long-function: one run, then its benchmarks, its oracle and its
     run = simulate(m, pol, settings.venue, settings.capital, strategy.horizon, maker=settings.maker)
     stages.next(f"{strategy.id}: {STAGES[1]}")
     found = searched(registry, records, strategy, m, settings, run.bills)  # #435, #485
-    given = family(run.times, run.returns) if callable(family) else family
+    given = family(run.times, run.returns, run.bills) if callable(family) else family
     family = given or ((found[0], found[1]) if found else None)  # #956, #435
     pm, pc = (found[2], found[3]) if found else ({}, ())
     # The benchmarks, on the same times and costs. StepM takes the primary benchmark (#961).
@@ -467,7 +469,7 @@ def evaluate(  # long-function: one run, then its benchmarks, its oracle and its
                 [*others, list(run.returns)], len(others), variance, held.returns, excess,
                 not oracle.saw_future, seed=settings.seed, lags=min(5, len(run.returns) - 1),
                 block=min(5, len(run.returns)), exposure=mean_gross(run.held),
-                cash_benchmark=strategy.benchmark == CASH)  # fmt: skip
+                cash_benchmark=strategy.benchmark == CASH, bills=run.bills)  # fmt: skip
     series = tuple((run.times[i], run.returns[i], held.returns[i]) for i in range(len(run.times)))
     stages.next(f"{strategy.id}: {STAGES[3]}")
     cm, cc = side_reports(registry, records, strategy, run, runs, m, at, settings)  # #961, #1184

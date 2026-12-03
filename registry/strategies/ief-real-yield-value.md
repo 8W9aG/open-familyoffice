@@ -6,7 +6,7 @@ Draw `draw-1203061428`: an explore draw for a quarterly strategy in the bonds ma
 
 - **Claim:** A real yield that is high against its past marks a cheap bond.
 - **Rule:** Each quarter, hold IEF if the 10-year TIPS yield is above its 1,260-day mean, else bills.
-- **Result:** Sharpe +0.12 against IEF's +0.12 from 2008 to 2026, with a drawdown of 14% against 25%; candidate.
+- **Result:** Sharpe +0.12 against IEF's +0.12 from 2008 to 2026, with a drawdown of 14% against 25%, under decision rule version 6 (#1562); rejected.
 
 ## The claim
 
@@ -75,3 +75,5 @@ Recorded under `wanted` in the YAML:
 ## Literature
 
 The paper is reviewed already in `docs/literature/value-momentum-everywhere.md` (#397). No new literature issue was opened.
+
+**Note, 2026-12-03 (#1562): the verdict is now rejected, not candidate.** Decision rule version 6 takes the PSR, the DSR and the trials' Sharpe variance over the excess over the bills, not over the raw returns. The bill rate alone no longer counts as skill. The rerun (`backtests/ief-real-yield-value.json`) has a DSR of 0.703, against 0.969 before. The failed gating checks are: deflated Sharpe ratio, StepM, excess after costs and tax. The text below is from the run before the change.

@@ -64,6 +64,17 @@ def test_the_best_point_stands_in_for_the_run_and_the_rest_are_its_family():
     assert variance == pytest.approx(statistics.variance(ratios))
 
 
+def test_the_family_s_ratios_are_over_the_bills():
+    bills = [0.0, 0.25, 0.5]  # exact in binary, so an excess that never varies is exact too
+    runs = [[0.25, 0.5, 0.75], [0.5, 0.0, 0.75], bills]  # the first: the bills plus 0.25
+    others, variance = search.family(runs, bills)
+    assert others == [runs[0], runs[2]]  # the second has the best ratio over the bills
+    excess = [0.5, -0.25, 0.25]
+    ratios = [0.0, statistics.fmean(excess) / statistics.stdev(excess), 0.0]
+    assert variance == pytest.approx(statistics.variance(ratios))
+    assert search.family(runs)[0] == [runs[1], runs[2]]  # raw, the first is the best
+
+
 # The evaluation, and point 4: a search of N lags counts as N trials
 
 

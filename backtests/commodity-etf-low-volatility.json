@@ -1,8 +1,8 @@
 {
   "strategy": "commodity-etf-low-volatility",
   "fingerprint": "83641445dcf2405e71c615abc4ad4120b7f4cb3f9c6dea636dbb63797950a703",
-  "context": "481216f9d452dbd140580a141d7704ce247f57637105c60a36b108652f9a03bf",
-  "run": "2026-12-03T02:22:40.035711+00:00",
+  "context": "5b9644f386a3c899c53a9246251d4ba569b4adea9f6d87366619feea9c9fadd8",
+  "run": "2026-12-03T04:27:17.469667+00:00",
   "start": "2007-07-03T04:00:00+00:00",
   "end": "2026-12-02T05:00:00+00:00",
   "periods": 4886,
@@ -16,12 +16,12 @@
     {
       "name": "deflated Sharpe ratio",
       "passed": false,
-      "reason": "DSR 0.741 against the level 0.95, over 1 trial(s)"
+      "reason": "DSR 0.559 against the level 0.95, over 1 trial(s)"
     },
     {
       "name": "StepM",
-      "passed": true,
-      "reason": "StepM on alpha at a family-wise error of 10% rejects it against zero"
+      "passed": false,
+      "reason": "StepM on alpha at a family-wise error of 10% does not reject it against zero"
     },
     {
       "name": "excess after costs and tax",
@@ -746,7 +746,7 @@
     "mean gross exposure": 1.0092015383629787,
     "time in market": 1.0,
     "capital efficiency": 0.004529541849253833,
-    "dsr": 0.740851438231597,
+    "dsr": 0.5590915849962902,
     "sharpe": 0.00920254366032632,
     "sharpe, excess": 0.00212489043948809,
     "beta, benchmark": -0.326919988093993,

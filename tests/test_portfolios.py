@@ -11,7 +11,7 @@ from datetime import UTC, date, datetime, timedelta
 import pytest
 from click.testing import CliRunner
 
-from open_familyoffice import betas, cli, fetchers, verdict
+from open_familyoffice import betas, cli, fetchers, metrics, verdict
 from open_familyoffice.actions import known_at
 from open_familyoffice.cash import RISK_FREE
 from open_familyoffice.harness import Settings, benchmark_runs, market, simulate
@@ -97,6 +97,8 @@ def test_a_portfolio_earns_the_bill_rate_and_reports_its_betas():
     assert not next(c for c in without.checks if c.name == "risk-free rate").passed
     assert "beta, benchmark" in e.metrics  # #593, on the portfolio's own benchmark
     assert len(e.bills) == len(e.series) and max(e.bills) > 0  # kept for its ratios (#1348)
+    over = [r - b for (_t, r, _m), b in zip(e.series, e.bills, strict=True)]
+    assert e.metrics["psr"].value == pytest.approx(metrics.psr(over))  # over the bills (#1562)
 
 
 def test_a_leaky_feed_rejects_the_portfolio():
@@ -425,3 +427,24 @@ def test_each_member_s_returns_alone_line_up_with_the_portfolio_s_times():
     assert list(e.members["a"]) == pytest.approx(list(alone.returns))
     weighted = statistics.fmean(e.members["a"]) * 0.6
     assert e.metrics["contribution a return"].value == pytest.approx(weighted)
+
+
+def test_a_futures_holding_pays_its_fees_by_the_contract_and_its_rolls():
+    from open_familyoffice import futures
+    from open_familyoffice.contracts import Contract
+    from open_familyoffice.costs import VENUES
+
+    reg, p, records = _world()
+    front = Contract(50, ("H", "M", "U", "Z"), "Yahoo's front month", "provider", "none")
+    reg.tickers["AAA"] = replace(reg.tickers["AAA"], market="futures", contract=front)
+    venue = VENUES["ibkr-us-futures"]
+    e = evaluate_portfolio(reg, records, p, TARGETS, AT, Settings(venue))
+    m = market({t: records[Source("prices", t)] for t in ("AAA", "BBB")}, AT)
+    priced = futures.priced(m, {"AAA": front, "BBB": None})
+    assert priced.multipliers == {"AAA": 50.0} and priced.rolls["AAA"]
+    capital = Settings(venue).capital
+    run = simulate(priced, combined(reg, p, records, TARGETS), venue, capital, "daily")
+    assert [r for _t, r, _b in e.series] == pytest.approx(list(run.returns))
+    # Charged a fee for each unit, as a stock, the same holding costs more.
+    unpriced = simulate(m, combined(reg, p, records, TARGETS), venue, capital, "daily")
+    assert sum(unpriced.returns) < sum(run.returns)

@@ -89,19 +89,26 @@ def _sharpe(returns: Sequence[float]) -> float:
     return statistics.fmean(returns) / statistics.stdev(returns)
 
 
-def family(runs: Sequence[Sequence[float]]) -> tuple[list[list[float]], float]:
+def family(
+    runs: Sequence[Sequence[float]], bills: Sequence[float] = ()
+) -> tuple[list[list[float]], float]:
     """The trials that a searched run is judged against, and their Sharpe ratios' variance.
 
     The best point by Sharpe ratio stands in for the searched run itself, which joins the
-    others as the last trial. So a grid of N points counts as N trials.
+    others as the last trial. So a grid of N points counts as N trials. The ratios are over
+    the excess over the bills, as the verdict's are (#1562).
 
     Args:
         runs: Each point's returns, on the run's times.
+        bills: Each period's bill return, on the same times, or empty for none.
 
     Returns:
         The other points' returns, and the sample variance of every point's Sharpe ratio.
     """
-    ratios = [_sharpe(r) for r in runs]
+    # ``verdict.over_bills``: the verdict imports the registry, which imports this module.
+    # A missing bill is 0, as the verdict's empty bills are.
+    excess = [[r - b for r, b in zip(run, bills or [0.0] * len(run), strict=True)] for run in runs]
+    ratios = [_sharpe(e) for e in excess]
     best = max(range(len(runs)), key=lambda i: ratios[i])
     others = [list(r) for i, r in enumerate(runs) if i != best]
     return others, statistics.variance(ratios)

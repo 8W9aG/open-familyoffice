@@ -481,7 +481,7 @@ def evaluate(
     # bench has one row per return, so a mutant of strict is equivalent.
     pairs = zip(rep.returns, bench, strict=True)  # pragma: no mutate
     excess = statistics.fmean(r - b for r, b in pairs)
-    given = family(rep.times, rep.returns) if callable(family) else family
+    given = family(rep.times, rep.returns, rep.bills) if callable(family) else family
     others, variance = given if given else ([], 0.0)
     mean_exp = statistics.fmean(rep.exposures)
     case = Case(
@@ -489,7 +489,7 @@ def evaluate(
         [*others, list(rep.returns)], len(others), variance, bench, excess, rep.oracle_caught,
         seed=seed, lags=min(5, len(rep.returns) - 1), block=min(5, len(rep.returns)),
         pbo_blocks=16 if len(rep.returns) >= 16 else None,
-        exposure=mean_exp, cash_benchmark=True,
+        exposure=mean_exp, cash_benchmark=True, bills=rep.bills,
     )  # fmt: skip
     base = judge(case)
     series = tuple((rep.times[k], rep.returns[k], bench[k]) for k in range(len(rep.returns)))

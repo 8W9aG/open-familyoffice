@@ -1,8 +1,8 @@
 {
   "strategy": "sp100-momentum-12-1",
   "fingerprint": "a94f583f387fd99b0907b194e7f191dcfb496204fea94ba6fbfaca0610e1ad0b",
-  "context": "8d1a488c209137483c14df3f7ed8f0c7e78f46529693a61694524abaaeb2ef41",
-  "run": "2026-12-03T03:33:04.440278+00:00",
+  "context": "2b534998b9aa80897fc01c318fae9420296b31c756b6779202af3b4e0fbe7674",
+  "run": "2026-12-03T07:39:55.749905+00:00",
   "start": "2009-01-05T05:00:00+00:00",
   "end": "2026-12-02T05:00:00+00:00",
   "periods": 4506,
@@ -16,7 +16,7 @@
     {
       "name": "deflated Sharpe ratio",
       "passed": true,
-      "reason": "DSR 0.996 against the level 0.95, over 1 trial(s)"
+      "reason": "DSR 0.991 against the level 0.95, over 1 trial(s)"
     },
     {
       "name": "StepM",
@@ -26,7 +26,7 @@
     {
       "name": "excess after costs and tax",
       "passed": false,
-      "reason": "its mean excess over the benchmark is -0.000288 a period"
+      "reason": "its mean excess over the benchmark is -0.000282 a period"
     },
     {
       "name": "position",
@@ -71,7 +71,7 @@
     {
       "name": "competitor",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#961): its mean excess over SPY is -0.000033 a period"
+      "reason": "a warning that doesn't change the verdict (#961): its mean excess over SPY is -0.000027 a period"
     },
     {
       "name": "benchmark tickers",
@@ -501,7 +501,7 @@
     {
       "name": "data quality",
       "passed": true,
-      "reason": "a warning that doesn't change the verdict (#441): SNDK, 446 bars: gaps not counted, 0 runs of 5 or more equal closes, 0 suspect moves, 0 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): SNDK, 451 bars: gaps not counted, 0 runs of 5 or more equal closes, 0 suspect moves, 0 times revised"
     },
     {
       "name": "data quality",
@@ -631,7 +631,7 @@
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): CL.N, 13511 bars: gaps not counted, 4 runs of 5 or more equal closes, the longest 5, 7 suspect moves, first 1985-10-15T04:00:00+00:00, 0 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): CL.N, 13510 bars: gaps not counted, 4 runs of 5 or more equal closes, the longest 5, 7 suspect moves, first 1985-10-15T04:00:00+00:00, 0 times revised"
     },
     {
       "name": "data quality",
@@ -39275,37 +39275,37 @@
     }
   ],
   "strategy, net": {
-    "total": 7.514296822607452,
-    "a year": 0.12706127940279544,
-    "volatility": 0.2374464198238018,
-    "sharpe": 0.5616697552821279,
-    "sortino": 0.7865459025447012,
+    "total": 7.545152106936259,
+    "a year": 0.12728899820987283,
+    "volatility": 0.23763545554875856,
+    "sharpe": 0.562281158131051,
+    "sortino": 0.7871082410808088,
     "max drawdown": -0.44917132815506766
   },
   "buy and hold": {
-    "total": 22.664371397814815,
-    "a year": 0.19327711935450553,
-    "volatility": 0.2126250771845033,
-    "sharpe": 0.8692391939397167,
-    "sortino": 1.2366572107506475,
+    "total": 22.673970757433484,
+    "a year": 0.19330414760449255,
+    "volatility": 0.21262383793080472,
+    "sharpe": 0.8693496517010703,
+    "sortino": 1.2368208660340168,
     "max drawdown": -0.35098101555927064
   },
   "1/N": {
-    "a year": 0.13871158519586047,
-    "sharpe": 0.7896445805002604,
+    "a year": 0.13872204563399704,
+    "sharpe": 0.7896951650683345,
     "max drawdown": -0.38018757400366476
   },
   "metrics": {
-    "costs": 1.5314890185374543,
-    "turnover": 0.029338347543391638,
-    "mean gross exposure": 0.9999936374709033,
+    "costs": 1.538191977030133,
+    "turnover": 0.029349296495006467,
+    "mean gross exposure": 0.9999714448388572,
     "time in market": 1.0,
-    "capital efficiency": 0.13334383030488003,
-    "dsr": 0.9955246871507712,
-    "sharpe": 0.03927157614400141,
-    "sharpe, excess": 0.035402261917077335,
-    "beta, benchmark": 0.9445650848911163,
-    "excess over competitor": -3.3180956286776055e-05
+    "capital efficiency": 0.13359810322098176,
+    "dsr": 0.9908755381466894,
+    "sharpe": 0.039306992614175675,
+    "sharpe, excess": 0.03544079887512228,
+    "beta, benchmark": 0.9444578233941643,
+    "excess over competitor": -2.7254105498971775e-05
   },
   "out of sample": {
     "cite": "Jegadeesh and Titman (1993)",
@@ -39320,9 +39320,9 @@
     },
     "after": {
       "periods": 4506,
-      "sharpe": 0.6230577723667731,
-      "benchmark sharpe": 0.9378424396433451,
-      "mean excess": -0.00020451094096759877
+      "sharpe": 0.6236196955356099,
+      "benchmark sharpe": 0.9379532600707279,
+      "mean excess": -0.0002036013093652907
     },
     "too short": false
   },
@@ -43827,12 +43827,12 @@
     ["2026-11-18T05:00:00+00:00", 0.0083491, -0.0054725],
     ["2026-11-19T05:00:00+00:00", -0.0172535, -0.0295207],
     ["2026-11-20T05:00:00+00:00", -0.0886284, -0.072131],
-    ["2026-11-23T05:00:00+00:00", 0.1106844, 0.113608],
-    ["2026-11-24T05:00:00+00:00", -0.0699921, -0.0303758],
-    ["2026-11-25T05:00:00+00:00", -0.0109163, -0.0154703],
-    ["2026-11-27T05:00:00+00:00", 0.0418657, 0.0193041],
-    ["2026-11-30T05:00:00+00:00", 0.0379161, 0.0111996],
-    ["2026-12-01T05:00:00+00:00", 0.0409363, 0.0187996],
-    ["2026-12-02T05:00:00+00:00", -0.0216879, -0.0111704]
+    ["2026-11-23T05:00:00+00:00", 0.1045901, 0.113608],
+    ["2026-11-24T05:00:00+00:00", -0.0784334, -0.0303758],
+    ["2026-11-25T05:00:00+00:00", -0.0149638, -0.0154703],
+    ["2026-11-27T05:00:00+00:00", 0.0533396, 0.0193041],
+    ["2026-11-30T05:00:00+00:00", 0.04207, 0.0111996],
+    ["2026-12-01T05:00:00+00:00", 0.0444373, 0.0187996],
+    ["2026-12-02T05:00:00+00:00", -0.0177337, -0.0107693]
   ]
 }

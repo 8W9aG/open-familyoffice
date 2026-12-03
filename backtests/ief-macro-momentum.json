@@ -1,12 +1,12 @@
 {
   "strategy": "ief-macro-momentum",
   "fingerprint": "8bcd3a211c9affcf114bb98f7cc38721ede6df01dc5f70e7ac63a4218574dd66",
-  "context": "29d6031dabea75dd27312c9dd6a9a4b21af14ee0b04ea2604f09e4ae88d8519d",
-  "run": "2026-12-03T02:18:37.527854+00:00",
+  "context": "4a80d00ad098fe1c6a0b874517fffbd5fd1732c0649c94fd3eadcf601229e2d6",
+  "run": "2026-12-03T05:04:28.522527+00:00",
   "start": "2007-01-04T05:00:00+00:00",
   "end": "2026-12-02T05:00:00+00:00",
   "periods": 5010,
-  "verdict": "candidate",
+  "verdict": "rejected",
   "checks": [
     {
       "name": "look-ahead oracle",
@@ -15,13 +15,13 @@
     },
     {
       "name": "deflated Sharpe ratio",
-      "passed": true,
-      "reason": "DSR 0.996 against the level 0.95, over 1 trial(s)"
+      "passed": false,
+      "reason": "DSR 0.803 against the level 0.95, over 1 trial(s)"
     },
     {
       "name": "StepM",
-      "passed": true,
-      "reason": "StepM on alpha at a family-wise error of 10% rejects it against zero"
+      "passed": false,
+      "reason": "StepM on alpha at a family-wise error of 10% does not reject it against zero"
     },
     {
       "name": "excess after costs and tax",
@@ -71,7 +71,7 @@
     {
       "name": "data quality",
       "passed": true,
-      "reason": "a warning that doesn't change the verdict (#441): IEF, 6125 bars: gaps not counted, 0 runs of 5 or more equal closes, 0 suspect moves, 0 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): IEF, 6126 bars: gaps not counted, 0 runs of 5 or more equal closes, 0 suspect moves, 0 times revised"
     },
     {
       "name": "data quality",
@@ -338,11 +338,11 @@
     "max drawdown": -0.10592866019321268
   },
   "buy and hold": {
-    "total": 0.6877668653729128,
-    "a year": 0.026637679185858465,
-    "volatility": 0.06910971123631372,
-    "sharpe": 0.18228848467353231,
-    "sortino": 0.26107229887291616,
+    "total": 0.686677285543833,
+    "a year": 0.02660438002178056,
+    "volatility": 0.06911018316214057,
+    "sharpe": 0.1818185868437577,
+    "sortino": 0.2603975326030949,
     "max drawdown": -0.24504539797111557
   },
   "metrics": {
@@ -351,10 +351,10 @@
     "mean gross exposure": 0.27245508982035926,
     "time in market": 0.27245508982035926,
     "capital efficiency": 0.028272782989647496,
-    "dsr": 0.9959036469995067,
+    "dsr": 0.8028119246896244,
     "sharpe": 0.037006568214404095,
     "sharpe, excess": 0.0119890166633709,
-    "beta, benchmark": 0.34258321610198805
+    "beta, benchmark": 0.34257851000001593
   },
   "out of sample": {
     "cite": "Brooks (2017)",
@@ -370,8 +370,8 @@
     "after": {
       "periods": 2493,
       "sharpe": 0.8219877156161937,
-      "benchmark sharpe": 0.11383188501471755,
-      "mean excess": 7.399157641395909e-05
+      "benchmark sharpe": 0.11285011248295741,
+      "mean excess": 7.425038106698756e-05
     },
     "too short": false
   },
@@ -5386,6 +5386,6 @@
     ["2026-11-27T05:00:00+00:00", 0.0002322, -0.0043449],
     ["2026-11-30T05:00:00+00:00", 0.0003483, -0.0003274],
     ["2026-12-01T05:00:00+00:00", 0.0001156, -0.0121139],
-    ["2026-12-02T05:00:00+00:00", 0.0001158, -0.0005699]
+    ["2026-12-02T05:00:00+00:00", 0.0001158, -0.0012151]
   ]
 }
