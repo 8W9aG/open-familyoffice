@@ -39,3 +39,42 @@ The dollar trends at quarterly horizons (time-series momentum in currencies, Mos
 Expected: the gate is open in about half of the quarters. The mean quarterly return of `1/N` in open quarters is above that in closed quarters. The rule's net Sharpe ratio is above `1/N`'s, and its maximum drawdown is smaller.
 
 Refuted if the mean excess over `1/N` after costs and tax is at or below zero, or if `1/N`'s mean return in quarters after a falling dollar is no higher than in quarters after a rising dollar.
+
+## The result
+
+The test: `scripts/backtest.py crypto-dollar-falling`, on Yahoo Finance daily bars for `BTC-USD` and `ETH-USD` and FRED's `DTWEXBGS` as known at each bar, from 2014-10-02 to 2026-12-03 (4,446 periods, 49 calendar quarters). `ETH-USD` enters in November 2017, so `BTC-USD` trades alone before then. Idle cash earns FRED's three-month bill rate (`DTB3`), and fills pay the venue's costs and UK tax.
+
+**Verdict label: candidate.** The look-ahead oracle, the deflated Sharpe ratio (**DSR 1.000** against 0.95, over 1 trial), **StepM** (it rejects zero alpha at a 10% family-wise error rate), position (46.6% mean gross exposure) and UK tax passed. **Excess after costs and tax failed**: the mean excess over the benchmark was −0.000015 a period. The competitor check (`BTC-USD`) gives the same figure.
+
+| Metric | Strategy, net | `BTC-USD` buy and hold | 1/N |
+| --- | --- | --- | --- |
+| A year | +77.8% | +51.1% | +46.2% |
+| Volatility | 50.3% | 65.8% | |
+| Sharpe ratio | +1.36 | +0.93 | +0.90 |
+| Sortino ratio | +2.08 | +1.36 | |
+| Max drawdown | −75.3% | −83.4% | −88.6% |
+
+The growth rate is higher and the per-period excess is below zero. These two results don't conflict. The rule holds crypto about half the time, so it gets about half of crypto's high arithmetic mean a day. But it avoids much of crypto's volatility drag, so it compounds faster. The excess check measures the arithmetic mean, so it fails.
+
+**The signal by quarter.** The rule held the coins in 23 of the 49 quarters. The benchmark's quarterly return was:
+
+| Quarters | Count | Mean | Median | Up |
+| --- | --- | --- | --- | --- |
+| After a falling dollar (held) | 23 | +49.0% | +29.8% | 16 |
+| After a rising dollar (bills) | 26 | −2.1% | −6.3% | 10 |
+
+The gate held through 2017's three best quarters. It was out for all of 2022 (−57%, −15% and two −2% quarters), when the dollar rose with the Fed's hikes. It also missed some strong quarters, such as 2015-Q4 (+82%), 2020-Q2 (+42%), 2023-Q4 (+57%) and 2026-Q3 (+43%).
+
+**Did the thesis hold?** In part. The split by quarter is what the thesis expects: the benchmark's mean in held quarters is far above its mean in bill quarters. Net Sharpe and drawdown beat buy-and-hold. But the mean excess after costs and tax isn't above zero, which is the first refutation the thesis set. The unit has no `source`, so the harness makes no out-of-sample split. All 49 quarters are in sample for the gate, which was chosen with knowledge of 2022's dollar rally.
+
+## What it did without
+
+- **A small sample.** 49 quarters is 49 decisions, and a few quarters (2017-Q4 +226%, 2020-Q4 +169%, 2019-Q2 +163%) carry much of the held mean. A ten-year rerun would need a longer crypto history than two coins have.
+- **Survivors on unregulated venues.** Both coins are survivors, and their Yahoo prices come from unregulated exchanges.
+- **Estimated spreads.** The trading-speed warning says that costs take 96% of the Sharpe ratio before costs, although the rule switches at most four times a year. Yahoo's spread estimate from each bar's range is mostly volatility. Quoted spreads are listed under `wanted`.
+- **No crypto source.** No paper tests a dollar gate on crypto. The window is one quarter, chosen before the test and not swept.
+
+## Literature issues opened
+
+- Issue #1604: Avdjiev, Du, Koch and Shin (2019), the mechanism.
+- Moskowitz, Ooi and Pedersen (2012) is reviewed already (`docs/literature/time-series-momentum.md`).
