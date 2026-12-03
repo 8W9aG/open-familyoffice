@@ -8,6 +8,9 @@ the index shows one table of them all, best first.
 The numbers come from the record that counts (``tearsheet_view.chosen``): the evaluation on the
 Volume, else the backtest in the repo. A unit's date is when its YAML first landed in git. A
 portfolio's row also sets its Sharpe ratio against its best member's (#1356).
+
+:mod:`ticker_index` uses :func:`added`, :func:`newest`, :func:`shown` and :data:`SHOWN` for
+the tickers' index (#1364).
 """
 
 from __future__ import annotations
@@ -17,13 +20,14 @@ import subprocess
 from dataclasses import dataclass
 from datetime import UTC, date, datetime
 from pathlib import Path
-from typing import Any
+from typing import Any, Protocol, TypeVar
 
 from open_familyoffice import backtests as recorded
 from open_familyoffice import labels, tearsheet_view
 from open_familyoffice.climb import Climbs
 
 KINDS = ("strategies", "portfolios")  # the kinds with these index pages
+INDEX = "index"  # the name of each kind's overview page: <kind>/index.html
 BEST = "top"  # the page of every unit, best first: <kind>/top.html
 NEWEST = "newest"  # the page of every unit, newest first: <kind>/newest.html
 SHOWN = 10  # the units in each table of the index, and the most it shows in one table
@@ -75,6 +79,16 @@ class Row:
         if self.sharpe is None or self.best_sharpe is None:
             return None
         return self.sharpe - self.best_sharpe
+
+
+class _Dated(Protocol):
+    """A row with a unit and the time it was added, which :func:`newest` sorts (#1364)."""
+
+    unit: Any
+    added: str | None
+
+
+Dated = TypeVar("Dated", bound=_Dated)
 
 
 def _number(values: dict[str, float], name: str) -> float | None:
@@ -309,7 +323,7 @@ def best(rows: list[Row]) -> list[Row]:
     return sorted(rows, key=key)
 
 
-def newest(rows: list[Row]) -> list[Row]:
+def newest(rows: list[Dated]) -> list[Dated]:
     """Every row, newest first. A row with no date comes last, and ties go by id.
 
     Args:

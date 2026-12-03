@@ -1,4 +1,4 @@
-{# The index pages that the strategies and the portfolios share (#1056, #1356). unit_index.pages gives "view" ("index", "top" or "newest"), "rows", "split", "recent" and "counts". Import with context: the macros read "root", "units", "kind", "title" and the formats. #}
+{# The index pages that the strategies and the portfolios share (#1056, #1356). The tickers' index uses its table's parts (#1364). unit_index.pages gives "view" ("index", "top" or "newest"), "rows", "split", "recent" and "counts". Import with context: the macros read "root", "units", "kind", "title" and the formats. #}
 {% from "_units.html" import trail, head %}
 {% set verdict_style = {"rejected": "bg-red-100 text-red-900 dark:bg-red-950 dark:text-red-100",
                         "candidate": "bg-amber-100 text-amber-900 dark:bg-amber-950 dark:text-amber-100",
@@ -11,6 +11,29 @@
 
 {% macro number(value, form) -%}{{ form.format(value) if value is not none else "—" }}{%- endmacro %}
 
+{# The frame of an index table: a rounded border, a sideways scroll on a narrow screen, and the header. The caller writes the rows. The columns in `right` hold numbers, set to the right. #}
+{% macro frame(columns, right) %}
+<div class="mt-4 overflow-x-auto rounded-lg border border-slate-200 dark:border-slate-800">
+  <table class="w-full text-left text-sm">
+    {{ head(columns, right=right) }}
+    <tbody class="divide-y divide-slate-200 dark:divide-slate-800">
+      {{ caller() }}
+    </tbody>
+  </table>
+</div>
+{% endmacro %}
+
+{# A unit's first cell: its name, linked to its page, and its id in mono under it, with the pills that `tags` writes. #}
+{% macro name_cell(unit, tags) -%}
+<td class="min-w-[12rem] px-3 py-2">
+  <a class="font-medium underline-offset-2 hover:underline" href="{{ root }}{{ kind }}/{{ unit.id }}.html">{{ unit.name }}</a>
+  <div class="mt-1 flex flex-wrap items-center gap-1 text-xs text-slate-500"><span class="font-mono">{{ unit.id }}</span> {{ tags(unit) }}</div>
+</td>
+{%- endmacro %}
+
+{# The date a unit was added to the registry. #}
+{% macro added_cell(r) -%}<td class="whitespace-nowrap px-3 py-2 tabular-nums">{{ shown(r.added) }}</td>{%- endmacro %}
+
 {# One table of units, in the order given. `tags` writes the pills under a unit's name. `extra` is the kind's own columns: each a header, a macro that writes the cell's content from the row, and whether it is a number, set to the right. #}
 {% macro table(rows, noun, empty, tags, extra) %}
 {% set time_label = metric_label("time in market") %}
@@ -18,16 +41,10 @@
 {% set numbers = ["A year", "Sharpe", "Max drawdown", time_label, eff_label, "DSR", "Trials"] %}
 {% set own = extra | map(attribute=0) | list %}
 {% set own_right = extra | selectattr(2) | map(attribute=0) | list %}
-<div class="mt-4 overflow-x-auto rounded-lg border border-slate-200 dark:border-slate-800">
-  <table class="w-full text-left text-sm">
-    {{ head([noun | capitalize, "Verdict"] + numbers + own + ["Added"], right=numbers + own_right) }}
-    <tbody class="divide-y divide-slate-200 dark:divide-slate-800">
+{% call frame([noun | capitalize, "Verdict"] + numbers + own + ["Added"], numbers + own_right) %}
       {% for r in rows %}
       <tr>
-        <td class="min-w-[12rem] px-3 py-2">
-          <a class="font-medium underline-offset-2 hover:underline" href="{{ root }}{{ kind }}/{{ r.unit.id }}.html">{{ r.unit.name }}</a>
-          <div class="mt-1 flex flex-wrap items-center gap-1 text-xs text-slate-500"><span>{{ r.unit.id }}</span> {{ tags(r.unit) }}</div>
-        </td>
+        {{ name_cell(r.unit, tags) }}
         <td class="whitespace-nowrap px-3 py-2">{% if r.verdict %}<span class="rounded px-2 py-0.5 text-xs font-semibold {{ verdict_style.get(r.verdict, 'bg-slate-100 text-slate-900 dark:bg-slate-800 dark:text-slate-100') }}">{{ r.verdict | capitalize }}</span>{% if r.source == "backtest" %} <span class="text-xs text-slate-500">(backtest)</span>{% endif %}{% else %}<span class="text-slate-500">not evaluated</span>{% endif %}</td>
         <td class="px-3 py-2 text-right tabular-nums">{{ number(r.a_year, "{:+.1%}") }}</td>
         <td class="px-3 py-2 text-right tabular-nums">{{ number(r.sharpe, "{:+.2f}") }}</td>
@@ -37,14 +54,12 @@
         <td class="px-3 py-2 text-right tabular-nums">{{ number(r.dsr, "{:.2f}") }}</td>
         <td class="px-3 py-2 text-right tabular-nums">{{ number(r.trials, "{:,}") }}</td>
         {% for _, cell, right in extra %}<td class="px-3 py-2{% if right %} text-right tabular-nums{% endif %}">{{ cell(r) }}</td>{% endfor %}
-        <td class="whitespace-nowrap px-3 py-2 tabular-nums">{{ shown(r.added) }}</td>
+        {{ added_cell(r) }}
       </tr>
       {% else %}
       <tr><td colspan="{{ 10 + extra | length }}" class="px-3 py-4 text-center text-slate-500">{{ empty }}</td></tr>
       {% endfor %}
-    </tbody>
-  </table>
-</div>
+{% endcall %}
 {% endmacro %}
 
 {# The page's content: the title, the text under it, the counts by verdict, and the view's tables. `noun` and `nouns` name one unit and many. `about` says what the kind is, and `note` ends the notes under the tables. #}
