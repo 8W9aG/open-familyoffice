@@ -28,11 +28,11 @@ from open_familyoffice.units import (
 def tickers(reg: Registry) -> None:
     """Check each ticker's datasets, underlying and rates, and list it on its datasets.
 
+    A ticker that names a unit that doesn't exist, or one that doesn't suit it, stops the load
+    with ``RegistryError``, from the checks that this calls.
+
     Args:
         reg: The registry, whose datasets get their tickers.
-
-    Raises:
-        RegistryError: A ticker names a unit that doesn't exist, or one that doesn't suit it.
     """
     for t in reg.tickers.values():
         check_ids("tickers", t.id, "dataset", [s.dataset for s in t.sources], reg.datasets)

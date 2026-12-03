@@ -14,7 +14,6 @@ from datetime import UTC, datetime, timedelta
 import pandas as pd
 import pytest
 
-from open_familyoffice import alpha_vantage_prices as alpha_vantage_prices_module
 from open_familyoffice import (
     alpha_vantage_intraday,
     aqr,
@@ -30,6 +29,7 @@ from open_familyoffice import (
     web,
     wikipedia,
 )
+from open_familyoffice import alpha_vantage_prices as alpha_vantage_prices_module
 from open_familyoffice import fred as fredapi
 from open_familyoffice.fetchers import (
     FETCHERS,
