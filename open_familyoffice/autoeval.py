@@ -201,11 +201,7 @@ def missing(registry: Registry, store: Store, unit: Strategy) -> list[str]:
         return [
             f"{betting.DATASET}/{sym}"
             for t in unit.tickers
-            if not (
-                store.root
-                / football.MATCHES
-                / f"{(sym := registry.tickers[t].sources[0].symbol)}.jsonl"
-            ).is_file()
+            if not football.has(store.root, sym := registry.tickers[t].sources[0].symbol)
         ]
     found, optional = records(registry, store, [unit]), harness_series(registry, unit)
     return [f"{s.dataset}/{s.symbol}" for s, lines in found.items()

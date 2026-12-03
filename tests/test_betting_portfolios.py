@@ -255,6 +255,8 @@ def test_replays_runs_each_strategy_on_its_own_divisions_with_its_stake():
 def _command(monkeypatch, tmp_path, reg, steps, matches, asked=None):
     def load(root, divisions, when):
         (asked if asked is not None else []).append((root, divisions, when))
+        if isinstance(matches, Exception):
+            raise matches
         return matches
 
     monkeypatch.setattr(units, "load", lambda *_a: reg)
@@ -274,8 +276,16 @@ def test_the_command_evaluates_a_betting_portfolio_and_records_it(tmp_path, monk
         store.record(RISK_FREE, [Bar(day.isoformat(), {"value": 4.0})], day)
     asked: list = []
     steps = {"a": _back_home, "b": _back_home}
+    replay, billed = betting_portfolios.replays, []
+
+    def spy(*args):
+        billed.append(len(args[4]))
+        return replay(*args)
+
+    monkeypatch.setattr(betting_portfolios, "replays", spy)
     out = _command(monkeypatch, tmp_path, reg, steps, _matches(), asked)
     assert out.exit_code == 0, out.output
+    assert billed == [6]  # the replays get each day's bill rate
     assert out.output.startswith("p: ") and "look-ahead oracle" in out.output
     assert "pass  risk-free rate" in out.output
     [kept] = store.evaluations("portfolios", "p")
@@ -294,8 +304,15 @@ def test_the_command_refuses_a_mix_a_strategy_with_no_step_or_no_matches(tmp_pat
     folio = Portfolio("p", "P", "D", "prelive", (Holding("a", None),))
     out = _command(monkeypatch, tmp_path, _registry(a, portfolio=folio), {}, _matches())
     assert out.exit_code != 0 and "no betting step() in strategies/ for a" in out.output
+    both = Portfolio("p", "P", "D", "prelive", (Holding("a", None), Holding("d", None)))
+    out = _command(monkeypatch, tmp_path, _registry(a, _strategy("d", ("I1",)), portfolio=both),
+                   {}, _matches())  # fmt: skip
+    assert "no betting step() in strategies/ for a, d" in out.output
     two = Portfolio("p", "P", "D", "prelive", (Holding("a", None), Holding("c", None)))
     reg = _registry(a, _strategy("c", ("I1",)), portfolio=two)
     out = _command(monkeypatch, tmp_path, reg, {"a": _back_home, "c": _back_home}, [])
     assert out.exit_code != 0 and "for E0, I1" in out.output
     assert f"no match rows in {tmp_path / 'store'}/matches" in " ".join(out.output.split())
+    gone = FileNotFoundError("no match file in /store/matches for D1")
+    out = _command(monkeypatch, tmp_path, reg, {"a": _back_home, "c": _back_home}, gone)
+    assert out.exit_code == 1 and "Error: no match file in /store/matches for D1" in out.output

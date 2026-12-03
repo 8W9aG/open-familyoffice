@@ -149,6 +149,17 @@ def test_the_store_keeps_new_and_changed_rows_and_reads_them_as_of_a_time(tmp_pa
     assert football.read(tmp_path, "SP1", T0) == []
 
 
+def test_has_says_whether_a_division_has_a_file_even_with_no_rows_in_it(tmp_path):
+    assert football.has(tmp_path, "E0") is False
+    football.save(tmp_path, "E0", football.rows(NEW, "E0", "2324"), T0)
+    (tmp_path / football.MATCHES / "D1.jsonl").write_text("", encoding="utf-8")
+    assert football.has(tmp_path, "E0") is True and football.has(tmp_path, "D1") is True
+    assert football.has(tmp_path, "SP1") is False
+    football.require(tmp_path, ["E0", "D1"])
+    with pytest.raises(FileNotFoundError, match="^no match file in .* for SP1, I1$"):
+        football.require(tmp_path, ["SP1", "E0", "I1"])
+
+
 def test_the_store_refuses_a_pull_with_no_time_zone(tmp_path):
     with pytest.raises(ValueError, match="^pulled needs a time zone$"):
         football.save(tmp_path, "E0", [], datetime(2023, 8, 12))

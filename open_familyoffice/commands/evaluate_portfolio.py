@@ -103,7 +103,8 @@ def _betting(registry: Any, unit: Any, store: Any, now: Any) -> Any:
         The evaluation.
 
     Raises:
-        click.ClickException: A strategy has no ``step`` function, or the store has no matches.
+        click.ClickException: A strategy has no ``step`` function, a division has no match file,
+            or the store has no matches.
     """
     from open_familyoffice import betting, betting_portfolios
     from open_familyoffice.cash import RISK_FREE
@@ -115,7 +116,10 @@ def _betting(registry: Any, unit: Any, store: Any, now: Any) -> Any:
     if missing:
         raise click.ClickException(f"no betting step() in strategies/ for {', '.join(missing)}")
     divisions = sorted({registry.tickers[t].sources[0].symbol for s in held for t in s.tickers})
-    matches = betting.load_matches(store.root, divisions, now)
+    try:
+        matches = betting.load_matches(store.root, divisions, now)
+    except FileNotFoundError as e:
+        raise click.ClickException(str(e)) from e
     if not matches:
         where = f"{store.root}/matches"
         raise click.ClickException(f"no match rows in {where} for {', '.join(divisions)}")
