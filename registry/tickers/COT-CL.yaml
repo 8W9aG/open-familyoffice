@@ -1,0 +1,9 @@
+name: Light sweet crude oil (WTI) futures positions by type of trader, CFTC legacy report (commercial, non-commercial), weekly (contracts)
+market: economic
+venue: Commodity Futures Trading Commission, Commitments of Traders
+regulated: false
+currency: USD
+tradable: false
+sources:
+  - dataset: cftc-cot
+    symbol: legacy.CL
