@@ -23,7 +23,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import backtest as bt  # noqa: E402
 
 from open_familyoffice import backtests, cash, climb, crash, metrics, pool_score, units  # noqa: E402
-from open_familyoffice.betting_portfolios import PRICES, held_kind  # noqa: E402
+from open_familyoffice.betting_portfolios import PRICES, held_kind, kind_of  # noqa: E402
 from open_familyoffice.capital import CAPITAL_USED  # noqa: E402
 from open_familyoffice.costs import VENUES  # noqa: E402
 from open_familyoffice.harness import Settings  # noqa: E402
@@ -376,31 +376,41 @@ def run_all(store_root: Path, venue: str = "ibkr-us-stocks", regime: str = "uk",
     }
 
 
-def run_betting(store_root: Path, pid: str) -> Any:  # pragma: no cover (it reads the store)
-    """Evaluate one betting or contract portfolio, record its trial, and save its backtest.
+def run_betting(store_root: Path, pid: str, venue: str = "ibkr-us-stocks",
+                regime: str = "uk") -> Any:  # pragma: no cover (it reads the store)
+    """Evaluate one betting, contract or mixed portfolio, record its trial, and save its backtest.
 
     A betting portfolio (#1529) reads match tables. A contract portfolio reads Kalshi's
-    contracts, as :func:`betting_portfolios.evaluate_contracts` does.
+    contracts, as :func:`betting_portfolios.evaluate_contracts` does. A mixed portfolio reads
+    each kind's data, and its price sleeves read their series (#1709).
 
     Args:
-        store_root: The local store, with ``matches/<division>.jsonl`` or the contracts' series,
-            and DTB3's bill rates.
+        store_root: The local store, with ``matches/<division>.jsonl``, the contracts' series
+            or the price series, and DTB3's bill rates.
         pid: The portfolio's id.
+        venue: The cost model's venue of the price sleeves.
+        regime: The tax regime's code of the price sleeves.
 
     Returns:
         The evaluation.
 
     Raises:
-        SystemExit: A strategy has no ``step`` function, a division has no match file, the
-            store has no matches, or the store has no bars of a contract series.
+        SystemExit: A strategy has no ``step`` function or no code, a division has no match
+            file, the store has no matches, or the store has no bars of a series.
     """
     from open_familyoffice import betting_portfolios as bp
+    from open_familyoffice.mixed_portfolios import evaluate_mixed
 
     reg, at = units.load(), datetime.now(UTC)
     unit = reg.portfolios[pid]
-    run = bp.evaluate_contracts if held_kind(reg, unit) == bp.CONTRACTS else bp.evaluate_bets
+    kind = held_kind(reg, unit)
+    settings = Settings(VENUES[venue], regime, seed=0)
     try:
-        ev = run(reg, unit, Store(store_root), at)
+        if kind == bp.MIXED:  # sleeves of each kind (#1709)
+            ev = evaluate_mixed(reg, unit, Store(store_root), at, settings)
+        else:
+            run = bp.evaluate_contracts if kind == bp.CONTRACTS else bp.evaluate_bets
+            ev = run(reg, unit, Store(store_root), at)
     except ValueError as e:
         raise SystemExit(f"{pid}: {e}") from e
     Ledger(store_root).add(pid, [(t, r) for t, r, _b in ev.series], at, family=f"portfolio-{pid}",
@@ -429,7 +439,7 @@ def pull_held(store_root: Path, extra: Sequence[str] = ()) -> None:  # pragma: n
 
     reg = units.load()
     held = {h.strategy for p in reg.portfolios.values() for h in p.holdings
-            if held_kind(reg, p) == PRICES} | set(extra)  # fmt: skip
+            if kind_of(reg, reg.strategies[h.strategy]) == PRICES} | set(extra)  # fmt: skip
     plan = {}
     for unit in (reg.strategies[s] for s in sorted(held)):
         bars = bar_horizon(unit.horizon)
@@ -452,7 +462,8 @@ def main() -> None:  # pragma: no cover
     parser.add_argument("--only", action="append", default=[], metavar="ID",
                         help="evaluate only this portfolio; once for each (#1352)")  # fmt: skip
     parser.add_argument("--betting", default=None, metavar="ID",
-                        help="record only this betting or contract portfolio (#1529)")  # fmt: skip
+                        help="record only this betting, contract or mixed portfolio "
+                             "(#1529, #1709)")  # fmt: skip
     args = parser.parse_args()
     from open_familyoffice.pullcache import CACHE
 

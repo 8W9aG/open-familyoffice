@@ -168,6 +168,22 @@ def market(tickers: Mapping[str, Sequence[dict[str, Any]]], end: datetime,
     )
 
 
+def payer(m: Market, ticker: str, model: CostModel) -> CostModel:
+    """The cost model that charges a ticker's fills.
+
+    Args:
+        m: The market.
+        ticker: The ticker.
+        model: The run's cost model.
+
+    Returns:
+        The ticker's own venue (#1347), or the FX venue for a currency pair (#1189), or
+        ``model``.
+    """
+    venue = m.fees.get(ticker) or (FX_VENUE if ticker in m.carry else None)
+    return VENUES[venue] if venue else model
+
+
 def simulate(m: Market, policy: Policy, model: CostModel, capital: float,  # long-function: one loop
              horizon: str | None = None, *, maker: bool = False) -> Run:  # fmt: skip
     """Hold the policy's weights from each shared time to the next, net of costs.
@@ -245,11 +261,8 @@ def simulate(m: Market, policy: Policy, model: CostModel, capital: float,  # lon
                     moved = math.copysign(quantity * price / capital, change)
                     target[ticker] = fills.partial(weights.get(ticker, 0.0), moved, aim)
             units[ticker] = owned + math.copysign(quantity, change)
-            # Its own venue (#1347), or a pair's FX venue (#1189), or the run's.
-            venue = m.fees.get(ticker) or (FX_VENUE if ticker in m.carry else None)
-            pays = VENUES[venue] if venue else model
-            fill = futures.fill(pays, price, quantity, spread, m.multipliers.get(ticker, 1.0),
-                                maker=maker)  # fmt: skip
+            fill = futures.fill(payer(m, ticker, model), price, quantity, spread,
+                                m.multipliers.get(ticker, 1.0), maker=maker)  # fmt: skip
             cost += fill
             trades.append(Trade(ticker, start.date(), math.copysign(quantity, change),
                                 price, fill))  # fmt: skip
@@ -408,6 +421,41 @@ class Settings:
     bad_tick_sigmas: float = quality.BAD_TICK
 
 
+def strategy_market(registry: Registry, records: Records, strategy: Strategy, at: datetime,
+                    settings: Settings) -> Market:  # fmt: skip
+    """The market that a strategy's own backtest trades on.
+
+    Args:
+        registry: The registry.
+        records: Each of the strategy's series' stored lines.
+        strategy: The strategy.
+        at: When the evaluation is made. Only what was known by then is used.
+        settings: The tax regime and the feed.
+
+    Returns:
+        The market of the strategy's tickers, from its first ready bar (#1353), with its
+        dividends net of tax, the bill rate, the dividends' pay lags, futures' contracts,
+        currency pairs' carry and each ticker's own venue.
+    """
+    tickers = list(strategy.tickers)
+    firsts = {t: registry.tickers[t].price_in(records) for t in tickers}
+    m = market({t: records[s] for t, s in firsts.items()}, at, _ticker_delays(registry, [strategy]),
+               {t: registry.tickers[t].spread for t in tickers})  # fmt: skip
+    # Trim pre-signal, pre-listing and warm-up bars where the rule cannot hold a position (#1353).
+    if start := first_ready(m.times, m.closes, registry, strategy, records, settings.feed):
+        m = replace(m, times=m.times[start:])
+    money = {t: registry.tickers[t].currency for t in tickers}
+    pays = {t: s for t in tickers for s in registry.tickers[t].sources
+            if s.dataset == paydates.DATASET}  # fmt: skip
+    m = replace(m, dividends=net_dividends(m.dividends, money, settings.regime),
+                cash=cash.bill_returns(records.get(cash.RISK_FREE, ()), m.times),
+                pay_lags={t: paydates.lags(records.get(s, ()), at) for t, s in pays.items()},
+                currencies=money)  # fmt: skip
+    m = futures.priced(m, {t: registry.tickers[t].contract for t in tickers})
+    m = fxcarry.carried(m, registry, records)  # each pair earns its rates' gap (#1081)
+    return fee_venues.venued(m, registry)  # a spot crypto pair pays its exchange's fees (#1347)
+
+
 def evaluate(  # long-function: one run, then its benchmarks, its oracle and its checks
     registry: Registry, records: Records, strategy: Strategy, targets: Targets, at: datetime,
     settings: Settings, family: Family | FamilyOf | None = None,
@@ -433,21 +481,7 @@ def evaluate(  # long-function: one run, then its benchmarks, its oracle and its
     """
     tickers = list(strategy.tickers)
     firsts = {t: registry.tickers[t].price_in(records) for t in tickers}
-    m = market({t: records[s] for t, s in firsts.items()}, at, _ticker_delays(registry, [strategy]),
-               {t: registry.tickers[t].spread for t in tickers})  # fmt: skip
-    # Trim pre-signal, pre-listing and warm-up bars where the rule cannot hold a position (#1353).
-    if start := first_ready(m.times, m.closes, registry, strategy, records, settings.feed):
-        m = replace(m, times=m.times[start:])
-    money = {t: registry.tickers[t].currency for t in tickers}
-    pays = {t: s for t in tickers for s in registry.tickers[t].sources
-            if s.dataset == paydates.DATASET}  # fmt: skip
-    m = replace(m, dividends=net_dividends(m.dividends, money, settings.regime),
-                cash=cash.bill_returns(records.get(cash.RISK_FREE, ()), m.times),
-                pay_lags={t: paydates.lags(records.get(s, ()), at) for t, s in pays.items()},
-                currencies=money)  # fmt: skip
-    m = futures.priced(m, {t: registry.tickers[t].contract for t in tickers})
-    m = fxcarry.carried(m, registry, records)  # each pair earns its rates' gap (#1081)
-    m = fee_venues.venued(m, registry)  # a spot crypto pair pays its exchange's fees (#1347)
+    m = strategy_market(registry, records, strategy, at, settings)
     stages = Stages(len(STAGES))  # an evaluation can take minutes, so it says where it is (#1120)
     stages.next(f"{strategy.id}: {STAGES[0]}")
     pol = strategy_policy(registry, strategy, records, targets, settings.feed)
