@@ -204,10 +204,7 @@ def bars(bank: str, series: str, found: Iterable[Decision], now: datetime) -> li
         now: The time of the pull.
 
     Returns:
-        The bars.
-
-    Raises:
-        ValueError: The bank or the series is unknown.
+        The bars. :func:`check` refuses a bank or a series that is unknown.
     """
     check(bank, series)
     found = list(found)
@@ -250,10 +247,7 @@ def pull(bank: str, series: str, read: Read, now: datetime | None = None) -> lis
         now: The time of the pull. The default is now.
 
     Returns:
-        The bars.
-
-    Raises:
-        ValueError: The bank or the series is unknown.
+        The bars. :func:`check` refuses a bank or a series that is unknown.
     """
     check(bank, series)
     now = now or datetime.now(UTC)
