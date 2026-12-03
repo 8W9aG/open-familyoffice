@@ -1,0 +1,29 @@
+{
+  "id": "draw-1203013837",
+  "drawn_at": "2026-12-03T01:38:37.454671+00:00",
+  "seed": 454671,
+  "kind": "portfolios",
+  "mode": "explore",
+  "market": "sports betting",
+  "horizon": "weekly",
+  "unit": null,
+  "notes": [
+    "mode: no portfolios in sports betting at weekly to revise, so explore"
+  ],
+  "redraws": [
+    "market options: no registered dataset prices it",
+    "market prediction markets: no registered dataset prices it",
+    "horizon hourly: no registered dataset prices sports betting at it"
+  ],
+  "suggestions": {
+    "strategies": [
+      "crypto-m2-liquidity-3m",
+      "football-promoted-away-start",
+      "gold-real-value-zscore"
+    ],
+    "weighting": [
+      "hrp"
+    ]
+  },
+  "branch": "experiment/draw-1203013837"
+}
