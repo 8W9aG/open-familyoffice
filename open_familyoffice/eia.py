@@ -340,14 +340,15 @@ def bars(pages: Pages, report: str, series: str, now: datetime) -> list[Bar]:
                 for at in days]  # fmt: skip
     values = pages.values[symbol]
     latest: dict[datetime, dict[str, float]] = {}
-    for i, (week, value) in enumerate(values):
+    before: tuple[date, float] | None = None  # the week before, and its value
+    for week, value in values:
         at = released.get(week)
-        if at is None:
-            continue
-        fields = {"stocks": value}
-        if i > 0 and (week - values[i - 1][0]).days == 7:
-            fields["change"] = value - values[i - 1][1]
-        latest[at] = fields  # a later week at one time takes its place
+        if at is not None:
+            fields = {"stocks": value}
+            if before is not None and (week - before[0]).days == 7:
+                fields["change"] = value - before[1]
+            latest[at] = fields  # a later week at one time takes its place
+        before = (week, value)
     return [Bar(at.isoformat(), fields | {KNOWN: at.timestamp()})
             for at, fields in sorted(latest.items())]  # fmt: skip
 

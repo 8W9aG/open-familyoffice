@@ -157,7 +157,11 @@ def test_a_release_still_to_come_is_not_kept():
 
 
 def test_an_unknown_series_is_refused():
-    with pytest.raises(ValueError, match=r"'wpsr\.propane' is not one of wpsr\.release"):
+    names = (
+        "wpsr.release, ngs.release, wpsr.crude, wpsr.gasoline, wpsr.distillate, "
+        "wpsr.cushing, ngs.storage"
+    )
+    with pytest.raises(ValueError, match=f"^'wpsr.propane' is not one of {names}$"):
         eia.bars(_pages(), eia.WPSR, "propane", NOW)
     with pytest.raises(ValueError, match="ngs.storage"):
         eia.bars(_pages(), eia.NGS, "crude", NOW)
@@ -215,8 +219,8 @@ def test_fetch_asks_with_the_project_s_agent(monkeypatch):
 
     monkeypatch.setattr(eia.urllib.request, "urlopen", urlopen)
     read = []
-    monkeypatch.setattr(eia.web, "read", lambda r, what: read.append((r, what)) or "é".encode())
-    assert eia.fetch("https://example.test/x") == "é"
+    monkeypatch.setattr(eia.web, "read", lambda r, what: read.append((r, what)) or b"\xc3\xa9\xff")
+    assert eia.fetch("https://example.test/x") == "é\ufffd"  # a bad byte is replaced
     assert isinstance(read[0][0], Response) and read[0][1] == "eia"
     assert seen == [("https://example.test/x", eia.AGENT, 120)]
 
@@ -229,6 +233,7 @@ def test_the_macro_calendar_reads_an_eia_series(monkeypatch):
     assert len(fetchers.macro_calendar("wpsr.crude", "daily", None)) == 3
     assert len(fetchers.macro_calendar("ngs.release", "daily", None)) == 1
     assert asked[0][0] is eia.fetch
+    assert abs(asked[0][1] - datetime.now(UTC)).total_seconds() < 60
     with pytest.raises(ValueError, match="ngs.propane"):
         fetchers.macro_calendar("ngs.propane", "daily", None)
 
