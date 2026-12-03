@@ -2,6 +2,12 @@
 
 Draw `draw-1203084300`: a revise draw for a weekly strategy in the commodities market. It revises `crude-draw-uso-weekly`, and it is a new trial in that unit's family. This thesis was written before any test.
 
+## In brief
+
+- **Claim:** USO earns more while US commercial crude stocks are below their level of a year before.
+- **Rule:** Each week, hold USO while EIA's crude stocks are below their level 52 reports before, else bills.
+- **Result:** Sharpe -0.31 against USO's +0.02 from 2012 to 2026, with a drawdown of 78% against 95%; rejected.
+
 ## What failed in the unit it revises
 
 `crude-draw-uso-weekly` held USO for the week after a report that showed a fall in US commercial crude stocks. It was rejected: Sharpe −0.36 against USO's +0.05, with costs of 45.7% of capital. Its write-up names three faults:
@@ -45,3 +51,36 @@ The report's archive starts on 3 August 2011, so the signal has a value only fro
 Expected: the rule is in USO for long runs of months, such as most of 2017 to 2018 and 2021 to 2022 when stocks fell, and out of it in 2015 to 2016 and early 2020 when stocks built up and the curve was in deep contango. Its costs are much smaller than the unit it revises, and its Sharpe ratio is above USO's.
 
 Refuted if its mean excess return over USO after costs is at or below zero, or if its mean return after costs is at or below the bill rate. The harness's deflated Sharpe ratio, over the family's trials, decides the verdict label. The whole test is after the source's sample end, so it is all out of sample.
+
+## The result
+
+The test: `scripts/backtest.py crude-stocks-yoy-uso-weekly`, on Yahoo's daily prices of USO from 2012-08-07 to 2026-12-02 (3,601 periods), rebalanced weekly, with idle cash at the three-month bill rate and UK tax. The rule reads the report's numbers as `macro-calendar` holds them, each at its release time.
+
+**Verdict label: rejected.** The deflated Sharpe ratio is 0.101 against the level 0.95, over 2 trials of the family. StepM does not reject a zero alpha. Its mean excess over USO is −0.032% a period.
+
+| Metric | Strategy, net | USO bought and held |
+| --- | --- | --- |
+| Total | −68.9% | −47.3% |
+| A year | −7.8% | −4.4% |
+| Volatility | 23.1% | 37.5% |
+| Sharpe ratio | −0.31 | +0.02 |
+| Max drawdown | −78.5% | −94.6% |
+
+It was in USO 45.0% of the time, in long runs: most of 2014, 2018, 2021, 2022, 2024 and 2025, and none of 2015, 2016 and 2019. Costs came to 8.5% of capital, against 45.7% for `crude-draw-uso-weekly`. So the revision fixed the flips. But the harness reports that its return before costs isn't positive.
+
+**The thesis did not hold, and the sign was the other way.** On the days the rule held USO, USO's mean return was −11.9% a year. On the days it held bills, USO's was +14.9% a year. Low stocks against a year before came before falls, not rises. The worst case was 2014: stocks were below the year before for most of the year, and the rule held USO into the crash of late 2014. A likely reason: stocks fall after the price has risen and demand is strong, so a low level marks a price that is already high, and the price then reverts. The futures price had already moved with the inventories, so the level carried no premium that the rule could earn a week later.
+
+**After the source.** The source's sample ends in 2006, so the whole test is after it. After the split, the rule's Sharpe ratio is −0.24 against USO's +0.07, and its mean excess over USO is below zero. So the edge did not hold out of sample.
+
+The family's rerun gives `crude-draw-uso-weekly` 2 trials. Its verdict stays rejected (DSR 0.064).
+
+## What it did without
+
+- **The inventories' trend, as the paper measures it.** The paper uses the deviation of inventories from a smoothed trend. A one-year difference is a cruder measure, and it lags turns by up to a year.
+- **The curve.** The paper ties the premium to the basis as well as to the level. USO's own roll is the curve that matters for this fund, and no free source gives the full WTI curve (#221).
+- **A short sample.** The report's archive starts in 2011, so the test has about 14 years and few full cycles of inventories.
+- **A quoted spread.** No page states USO's spread, so the harness estimates it from daily ranges (#1175). That estimate may overstate the costs, but the return before costs was not positive either.
+
+## Literature issues opened
+
+None. Issue #1486 already asks for a review of Gorton, Hayashi and Rouwenhorst, and issue #1517 for Ye and Karali (2016).
