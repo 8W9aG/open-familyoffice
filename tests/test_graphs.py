@@ -259,6 +259,37 @@ def test_save_counts_each_test_in_the_ledger_and_keeps_the_graph(tmp_path):
     assert as_of == AS_OF and edges == built.edges
 
 
+def test_a_pcmci_failure_keeps_the_granger_build_in_the_store_the_ledger_and_the_page(
+        tmp_path, monkeypatch):  # fmt: skip
+    from labinacan.site import build as site_build
+
+    from open_familyoffice import site
+    from tests.test_site_units import TEMPLATES
+
+    store = Store(tmp_path / "store")
+    s = _walks(store)
+    g = Graph(graphs.NAME, (Member(s["A"], "daily"), Member(s["B"], "daily")))
+
+    def fail(*_a):
+        raise MemoryError("pcmci ran out of memory")
+
+    monkeypatch.setitem(graphs.BUILDERS, "pcmci", fail)
+    with pytest.raises(MemoryError, match="^pcmci ran out of memory$"):
+        save(store, g, AS_OF)
+    as_of, edges = store.graph(graphs.NAME, AS_OF)
+    assert as_of == AS_OF and len(edges) == 10 and {e.method for e in edges} == {"granger"}
+    assert store.builds(graphs.NAME, AS_OF).keys() == {"granger"}
+    trials = Ledger(store.root).trials(f"graph-{graphs.NAME}")
+    assert [t.choices["method"] for t in trials] == ["granger"] * 10
+    monkeypatch.setattr(site, "graph", lambda _registry: g)
+    out = tmp_path / "dist"
+    site_build.build(out, templates=TEMPLATES,
+                     sections=(site.graphs_section(store=store.root, now=AS_OF),))  # fmt: skip
+    page = (out / "graph" / "index.html").read_text()
+    assert "Each method's latest build: Granger of 2026-01-01; PCMCI: no build yet." in page
+    assert 'data-s="yahoo-finance/A" data-t="yahoo-finance/B" data-m="granger"' in page
+
+
 # The ledger, in bulk
 
 
