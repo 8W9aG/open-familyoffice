@@ -70,7 +70,8 @@ EARNINGS_CLOSE = "8-K 2.02 close"  # the first close after an earnings release (
 ALPHA_VANTAGE_URL = "https://www.alphavantage.co/query"
 DIVIDEND, PAY_LAG = "Dividend", "Pay lag"  # an Alpha Vantage dividend's fields (#274)
 BACKFILL = {"yahoo-finance": timedelta(days=1), "spinco-prices": timedelta(days=1),
-            "spinco-prices-av": timedelta(days=1), filings.DATASET: timedelta(0),  # accepted (#928)
+            "spinco-prices-av": timedelta(days=1), "alpha-vantage-prices": timedelta(days=1),
+            filings.DATASET: timedelta(0),  # accepted (#928)
             "french-library": timedelta(days=70), "aqr-data-library": timedelta(days=70),
             "sec-edgar": timedelta(0), "macro-calendar": timedelta(0),
             cot.DATASET: timedelta(0),  # each bar stores its release (#1398)
@@ -483,7 +484,8 @@ FETCHERS: dict[str, Fetcher] = {
     "sec-13f": functools.partial(sec13f.fetch, get=_sec_paced), kalshi.DATASET: kalshi.fetch,
     polymarket.DATASET: polymarket.fetch, "macro-calendar": macro_calendar,
     "index-history": membership.fetch, "french-library": french, "aqr-data-library": aqr.fetch,
-    "alpha-vantage": alpha_vantage, wikipedia.DATASET: wikipedia.fetch,
+    "alpha-vantage": alpha_vantage, "alpha-vantage-prices": alpha_vantage_prices,
+    wikipedia.DATASET: wikipedia.fetch,
     spincos.DATASET: functools.partial(spincos.fetch, get=_sec_paced, history=yahoo),
     spincos.DELISTED: functools.partial(spincos.fetch, get=_sec_paced,
                                         history=alpha_vantage_prices),  # fmt: skip

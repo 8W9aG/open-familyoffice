@@ -1,0 +1,16 @@
+name: "Alcoa Inc., now Howmet Aerospace"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "HWM"
+  - dataset: sec-edgar
+    symbol: "4281"
+  - dataset: sec-xbrl
+    symbol: "4281"
+  - dataset: index-history
+    symbol: "AA"
+  - dataset: sec-insiders
+    symbol: "4281"
