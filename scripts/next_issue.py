@@ -48,6 +48,7 @@ import issue_state  # noqa: E402
 
 PRIORITIES = {"urgent": 1, "high": 2, "medium": 3, "low": 4}  # Linear's numbering
 NO_PRIORITY = 5
+UNREAD_PRIORITY = "medium"  # anyone can open an issue: no agent reads an ineligible one
 STARTED = ("In Progress", "In Review")
 HELD_AREAS = ("area: models",)  # not pulled into a release (see the docstring)
 RUNNERS_UP = 4
@@ -432,11 +433,24 @@ def release_due(hours: float = 24.0, now: datetime | None = None) -> str | None:
     return f"release due: {info['tagName']} ({elapsed:.1f}h old, published {info['publishedAt']})"
 
 
+def unprioritised_lines(issues: list[dict], states: dict) -> list[str]:
+    """Each unprioritised issue: :func:`describe` if eligible, else only its number (#1528).
+
+    Args:
+        issues: The open issues.
+        states: Linear's state and priority of each issue, by its number.
+    """
+    cmd = "python3 scripts/next_issue.py --prioritise {} " + UNREAD_PRIORITY
+    return [describe(i) if issue_state.eligibility(str(i["number"]))[0] else
+            f"#{i['number']} (not eligible: don't open it; run {cmd.format(i['number'])})"
+            for i in unprioritised(issues, states)]  # fmt: skip
+
+
 def preflight() -> list[str]:
     """Return only actionable lines for release age and unprioritised issues (#1448)."""
     lines = [due] if (due := release_due()) else []
     return lines + [
-        f"unprioritised: {describe(i)}" for i in unprioritised(open_issues_all(), linear_states())
+        f"unprioritised: {line}" for line in unprioritised_lines(open_issues_all(), linear_states())
     ]
 
 
@@ -451,8 +465,8 @@ def main() -> None:
         print(set_priority(args[1].lstrip("#"), args[2]))
         return
     if args[:1] == ["--unprioritised"]:
-        for issue in unprioritised(open_issues_all(), linear_states()):
-            print(describe(issue))
+        for line in unprioritised_lines(open_issues_all(), linear_states()):
+            print(line)
         return
     result = choose()
     if "--json" in sys.argv:

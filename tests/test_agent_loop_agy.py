@@ -94,9 +94,9 @@ def test_stream_reads_an_agy_run(tmp_path, capsys):
     assert token_usage.stream([json.dumps(error)], 2, log, None, True, "agy/x") == 1
 
 
-def _dry(*args: str) -> subprocess.CompletedProcess[str]:
+def _dry(*args: str, skill: str = "land-experiment", cli: str = "agy"):
     return subprocess.run(
-        [str(LOOP), "next-issue", "--here", "--cli", "agy", "--dry-run", *args],
+        [str(LOOP), skill, "--here", "--cli", cli, "--dry-run", *args],
         cwd=ROOT, capture_output=True, text=True, check=False,
     )  # fmt: skip
 
@@ -106,7 +106,7 @@ def test_agent_loop_builds_the_agy_command():
     assert done.returncode == 0, done.stderr
     assert done.stdout.startswith(f"env {draw.DRIVER}=agy/claude-sonnet-5-5-low ")
     assert "driver_bin" not in done.stdout  # PRs land as usual
-    assert ".claude/skills/next-issue/SKILL.md" in done.stdout
+    assert ".claude/skills/land-experiment/SKILL.md" in done.stdout
     # agy's default is --dangerously-skip-permissions: its auto mode isn't on every account.
     default = "--output-format stream-json --dangerously-skip-permissions --model claude-sonnet"
     assert default in done.stdout
@@ -118,6 +118,23 @@ def test_agent_loop_builds_the_agy_command():
     assert " --mode " not in plain and "--dangerously" not in plain
     # No --model: the dry run shows that each run chooses the model by quota.
     assert "--model \\<chosen\\ by\\ quota\\ before\\ each\\ run\\>" in plain
+
+
+def test_next_issue_reviews_every_tool_call():
+    """next-issue reads issues that anyone can open, so it never skips the reviews (#1528)."""
+    done = _dry("--model", "claude-sonnet-5-5-low", skill="next-issue")
+    assert done.returncode == 0, done.stderr
+    assert ".claude/skills/next-issue/SKILL.md" in done.stdout
+    assert "--mode auto" in done.stdout and "--dangerously" not in done.stdout
+    refused = [
+        _dry("--permission-mode", "bypass", skill="next-issue"),
+        _dry("--permission-mode", "bypassPermissions", skill="next-issue", cli="claude"),
+        _dry("--", "--dangerously-skip-permissions", skill="next-issue"),
+    ]
+    for run in refused:
+        assert run.returncode == 2 and "next-issue refuses" in run.stderr
+        assert run.stdout == ""
+    assert "--permission-mode auto" in _dry(skill="next-issue", cli="claude").stdout
 
 
 def test_agent_loop_refuses_what_agy_cant_do():
@@ -185,7 +202,7 @@ def test_agent_loop_runs_agy_with_the_model_that_has_quota(tmp_path):
     driver, gh, args = (tmp_path / "seen").read_text().split(" ", 2)
     assert driver == "agy/claude-opus-5-5-high"
     assert "driver_bin" not in gh  # the real gh: the PR lands as usual
-    wanted = "stream-json --dangerously-skip-permissions --model claude-opus-5-5-high"
+    wanted = "stream-json --mode auto --model claude-opus-5-5-high"  # next-issue: auto (#1528)
     assert wanted in args
 
     # A model given with --model is used as it is, with no look at the quota.
