@@ -45,6 +45,7 @@ from open_familyoffice.tearsheet_members import (
 )
 
 MIN_RETURNS = 3  # the fewest returns a part needs for its numbers and charts
+PAPER_TITLE = "The paper record, net of costs"  # the paper part's equity chart title
 SORTINO = "Sortino ratio, a year"  # the label of a series' Sortino ratio, over the bills (#1348)
 CVAR = "CVaR, worst 5% of periods"  # the label of a series' conditional value at risk
 
@@ -424,4 +425,4 @@ def paper(ledger: Sequence[dict[str, Any]], model: CostModel,
         excess = cash.excess_sharpe(run.returns, run.bills)
         per_year = periods_a_year(len(run.times), run.times[0], run.times[-1])
         extra = (yearly("sharpe, excess", excess.value, excess.se, per_year),)
-    return part("The paper record, net of costs", series, extra)
+    return part(PAPER_TITLE, series, extra)

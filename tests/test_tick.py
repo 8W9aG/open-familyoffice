@@ -493,3 +493,12 @@ def test_hourly_strategy_reads_daily_sec_insiders_when_acting(root, tmp_path):  
     assert report.actions["strategies/hold-a"] == "acted"
     assert store.bars(ins, "daily") and not store.bars(ins, "hourly")
     assert store.ledger("strategies", "hold-a")[0]["targets"] == {"AAA": 1.0}
+
+
+def test_a_portfolio_reads_only_the_bars_closed_by_the_tick(root, tmp_path):  # noqa: F811
+    _status(root, "hold-a", "live", "hourly")
+    _status(root, "pair", "live", "hourly")
+    _status(root, "mix", "live", kind="portfolios")
+    # The only bar starts after the tick, so it hasn't closed: nothing acts yet.
+    report = tick.run(load(root), Store(tmp_path), T0, Fetchers("2026-01-05T11:00:00+00:00"))
+    assert report.actions["portfolios/mix"] == "no new bar"
