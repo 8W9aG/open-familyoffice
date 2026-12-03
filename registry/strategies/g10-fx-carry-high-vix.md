@@ -2,6 +2,12 @@
 
 Draw `draw-1203081313`: an explore draw for a monthly strategy in the fx market. This thesis was written before any test.
 
+## In brief
+
+- **Claim:** Carry pays after the VIX is high, so hold the carry book only then.
+- **Rule:** Each month, while the VIX is above its 252-day median, hold the two highest-carry dollar pairs long and the two lowest short, else bills.
+- **Result:** Sharpe -0.11 against the seven pairs' +0.22 from 2003 to 2026, with a drawdown of 32% against 30%; rejected.
+
 ## The claim
 
 Carry earns its premium mostly after equity fear is high. At the start of each month, hold the two highest-carry dollar pairs long and the two lowest short, but only while the VIX is above its median of the last 252 daily values. Otherwise, hold bills. The gated book has a higher Sharpe ratio than the same carry book held with no gate.
@@ -31,3 +37,37 @@ Carry traders are leveraged and their capital is limited. When the VIX rises, th
 Expected: a net Sharpe ratio above 0, and above `g10-fx-carry`'s net +0.42 over its whole run, with the book in bills about half the months. The 2008 loss is expected to be partly in the book, since the VIX was above its median from early 2008, before the worst of the unwind.
 
 Refuted if the net Sharpe ratio is at or below 0, or at or below the net Sharpe ratio of `g10-fx-carry`, the ungated book, over the same span.
+
+## The result
+
+The harness says **rejected**. Run on 2003-10-02 to 2026-12-02, 6,028 daily periods, with each pair's carry, quoted spread and IBKR's FX commission. Yahoo has bars for all seven pairs from 2003-10, so the run starts there.
+
+| Metric | Strategy, net | Buy and hold | 1/N |
+| --- | --- | --- | --- |
+| A year | +1.0% | +3.2% | -1.8% |
+| Volatility | 5.7% | 7.2% | — |
+| Sharpe ratio | -0.11 | +0.22 | -0.40 |
+| Max drawdown | -32.1% | -30.4% | -44.7% |
+
+- The deflated Sharpe ratio is 0.30, against the level 0.95, over 1 trial. StepM doesn't reject zero alpha. Its mean excess over the benchmark is -0.000085 a period.
+- The book was in the market 43% of the days, near the half that a median gate gives.
+- **Against the ungated book:** `g10-fx-carry`'s record, on the same span from 2003-10-02, has a net Sharpe ratio of +0.10 and +2.3% a year. The gate lowered the Sharpe ratio by 0.21.
+- **2008 is the main loss.** The book lost 20.4% in 2008, against 0.2% for the benchmark. The VIX was above its median for most of 2008, so the gate held carry through the unwind, not after it. In 2009, when carry recovered, the book lost 2.7%. Other bad years are 2011 (-6.3%), 2015 (-4.5%) and 2025 (-5.9%).
+- **After the source**, whose sample ends in 2006: before the split, 844 periods from 2003-10 to 2006 have a Sharpe ratio of 2.19 (from the record's `out of sample` section). After it, 5,184 periods have a Sharpe ratio of 0.08, against the benchmark's 0.47, and a mean excess below 0. The edge didn't hold after the source's date. The span before the split is the end of the paper's own sample, so it is not an independent test.
+- Costs are 18.9% of capital over the run. A monthly rebalance that goes in and out of four pairs at the gate costs more than the quarterly ungated book, whose costs are 4.2% of capital on its record.
+
+**Refuted.** The net Sharpe ratio is below 0 and below the ungated book's. The paper's result is that a high VIX level predicts later carry returns, in quarterly regressions on 1986 to 2006, with no costs. As a monthly gate from 2003, a high VIX mostly put the book in carry during crashes, when the VIX stays high for months, and the losses of 2008 outweighed the gains of the calm years after a spike. The paper's other finding, that carry loses in weeks when the VIX rises, is the stronger one here.
+
+## What it had to do without
+
+- The paper's eight currencies include NOK, which has no pair here. The seven pairs are the ones whose rates are registered.
+- The VIX is the equity market's fear gauge. Menkhoff, Sarno, Schmeling and Schrimpf (2012) find that global FX volatility prices carry better. A per-pair or cross-pair FX volatility can't be said in the grammar's `series` gate, and no FX implied volatility index is registered.
+- The paper's predictive regressions are quarterly and use the VIX's level in a linear model, not a median gate. The gate's 252-day median is one choice, with no search.
+
+## Datasets that would help
+
+- CBOE's EuroCurrency volatility index (FRED `EVZCLS`, free): an FX implied volatility in place of the equity VIX, recorded under `wanted`.
+
+## Literature issues
+
+- #1612: Brunnermeier, Nagel and Pedersen (2008), "Carry Trades and Currency Crashes".
