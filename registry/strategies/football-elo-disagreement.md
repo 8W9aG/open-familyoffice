@@ -2,6 +2,12 @@
 
 Draw `draw-1203185504`: an explore draw for a daily strategy in the sports betting market. Its suggestions put first the divisions that no strategy uses much yet: F2, D2, G1, SP2 and D1. This thesis was written before any test. A betting strategy is replayed match by match, so the run is on match dates, which is the daily horizon.
 
+## In brief
+
+- **Claim:** Where a goal-based Elo rating and the odds disagree by 0.10 in the home team's expected score, the side that Elo favours is too long.
+- **Rule:** Bet one unit at the best pre-match price on that side, in D1, D2, SP1, SP2, F2 and G1, once each team has 20 rated matches.
+- **Result:** Sharpe -0.78 and -19.8% a year, against bills' +1.9% a year, from 2000 to 2026, with a drawdown of 99.8%; rejected.
+
 ## The claim
 
 A goal-based Elo rating, built only from each division's past results, gives a home team an expected score. Where that expected score is at least 0.10 above or below the expected score of the bookmakers' odds, the side that Elo favours wins more often than its odds say. So back that side, one unit, at the best pre-match price among individual bookmakers. On the Bundesliga and the 2. Bundesliga (D1, D2), La Liga and the Segunda División (SP1, SP2), Ligue 2 (F2) and the Greek Super League (G1), the return per unit staked is above 0.
@@ -38,3 +44,30 @@ The counter-claim is strong. `dixon-coles-football`, a score model of the Englis
 Expected: a return per unit staked above 0, and a mean closing line value above 0, as the odds move toward the rating before kick-off.
 
 The claim is refuted if the return per unit staked is at or below 0, or the deflated Sharpe ratio is below the harness's level. It is weakened, but not refuted, if the bets lose less than random bets at the average price and the closing line value is above 0.
+
+## The result
+
+Rejected. Run on 2000-08-11 to 2026-05-31, 5,053 match dates, with 12,748 bets.
+
+| Measure | Value | Reference |
+| --- | --- | --- |
+| Return per unit staked | -4.1% | Random bets: -7.5%; the favourite at the average price: -4.8% |
+| Mean closing line value | -1.9% | 38.5% of bets beat the closing line |
+| Bankroll Sharpe ratio | -0.78 | -19.8% a year, against bills' +1.9% a year |
+| Max drawdown | -99.8% | — |
+| Deflated Sharpe ratio | 0.00 | Level 0.95 |
+| Mean gross exposure | 2.5% | — |
+
+The claim is refuted. The return per unit staked is below 0, and the bets lost on the closing line, so the odds moved away from the rating before kick-off, not toward it. Where the rating and the odds disagree, the odds are more often right. The weak form fails too: the bets lose less than random bets, but random bets are at the average price, and the favourite at the average price loses about the same.
+
+**After the source.** The spec gives only the published year, so the harness splits at 2010-12-31. The Sharpe ratio per match date is -0.60 before and -0.77 after, so the rule did not earn after the source either.
+
+**What the unit did without.**
+
+- The paper itself. It is behind Elsevier's paywall, so the Elo constants (`k0`, the goal-margin form, the entry rating of a new team) are this unit's own, chosen before the test. #1778 asks for the paper.
+- The paper's mapping from a rating gap to probabilities. This unit compares expected scores, so a draw counts as half a win in both, and the draw is never bet.
+- Team news. The odds know of injuries, transfers and new coaches, and a rating from results does not. That is the likely cause of the losses.
+
+**Datasets that would make it better** are under `wanted` in the spec: point-in-time line-ups and injuries, so a gap that comes from team news is not bet.
+
+**Literature issues opened:** #1778 (Hvattum and Arntzen 2010).
