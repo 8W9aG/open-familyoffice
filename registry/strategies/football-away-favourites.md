@@ -33,3 +33,51 @@ The favourite-longshot bias works with the claim: in this registry, favourites a
 Expected, from Vlastakis, Dotsis and Markellos: a return per unit staked above 0, before and after 2009. A weaker result that still supports the mechanism: away favourites lose less per unit staked than home favourites in the same odds range.
 
 The claim is refuted if the return per unit staked is at or below 0, or the deflated Sharpe ratio is below the harness's level, as Daunhawer, Schoch and Kosub would predict. It is weakened if the return is above 0 before 2009 but not after it.
+
+## The result
+
+Rejected. Run on 2000-08-11 to 2026-05-31, 4,676 match dates, with 9,560 bets.
+
+| Measure | Value | Reference |
+| --- | --- | --- |
+| Return per unit staked | -3.8% | Random bets: -7.8%; the favourite at the average price: -5.2% |
+| Mean closing line value | -2.2% | 40.4% of 6,062 bets with closing odds beat the closing line |
+| Bankroll Sharpe ratio | -0.66 | — |
+| Max drawdown | -98.2% | — |
+| Deflated Sharpe ratio | 0.00 | Level 0.95 |
+| Log score / Brier score | 1.0001 / 0.5983 | Closing odds: 0.9950 / 0.5950 |
+| Sharpe ratio to 2009 / after 2009 | -0.42 / -0.64 | Cash: +5.94 / +2.99 |
+
+The checks that failed: the deflated Sharpe ratio, StepM, the excess after costs and tax, the log and Brier scores against the closing odds, the closing line value, and the after-the-source check.
+
+A diagnostic outside the harness took every match with a pre-closing price from an individual bookmaker in the five divisions. It found the return per unit staked of the favourite at its best price, with the favourite set by the mean odds, as in the rule. Its away-favourite bets are the unit's 9,560 bets.
+
+| Bet at the best price | Away favourite | Home favourite |
+| --- | --- | --- |
+| All five divisions | -3.8% (9,560) | -2.6% (36,290) |
+| D1 | -3.0% (2,219) | -2.3% (5,736) |
+| I2 | -2.6% (1,779) | -4.2% (9,208) |
+| SP2 | -7.2% (1,646) | -3.3% (10,263) |
+| G1 | -5.0% (1,395) | -3.0% (3,732) |
+| SP1 | -2.4% (2,521) | +0.2% (7,351) |
+| Mean odds 1.00 to 1.49 | -1.9% (1,037) | +1.9% (4,794) |
+| Mean odds 1.50 to 1.99 | -3.7% (2,283) | -2.4% (14,060) |
+| Mean odds 2.00 to 2.49 | -3.6% (4,363) | -3.8% (14,702) |
+| Mean odds 2.50 to 2.99 | -5.5% (1,868) | -5.3% (2,703) |
+
+- **It loses.** The away favourite at the best price loses 3.8% per unit staked. That is better than random bets (-7.8%) because favourites pay less of the margin, the favourite-longshot bias, and because the best price is above the mean.
+- **The weak form fails too.** Away favourites lose more than home favourites (-3.8% against -2.6%). They lose more in four of the five divisions, Serie B being the one exception. In the short odds, below 2.00, where the favourite-longshot bias should help most, away favourites lose 1 to 4 points more than home favourites at the same odds. Between 2.00 and 2.99 the two sides are level. So the market does not underprice the away favourite. If anything, it overprices it a little.
+- Its closing line value is -2.2%, and only 40.4% of its bets beat the closing odds. The away favourite's price lengthens between the pre-closing quote and kickoff: the market moves away from it.
+- **After the source's date** it does not hold: the return per unit staked is -3.7% to 2009 and -3.8% after, and the Sharpe ratio is -0.42 and -0.64.
+- The thesis did not hold. The result agrees with Daunhawer, Schoch and Kosub (2017), who found little evidence of the away-favourite bias.
+
+## What it did without
+
+- **The paper's own rule.** The full text of Vlastakis, Dotsis and Markellos is behind Wiley's paywall. Its definition of a favourite, its leagues, its seasons and its sample end could not be read. The favourite here is set by the mean odds, before the test, and the split is at the publication year, not the sample end.
+- **The leagues.** The draw suggested D1, I2, SP2, G1 and SP1. The paper's six bookmakers and leagues are not known here, so the divisions may not be the paper's.
+- **The bookmakers.** football-data's files have only a handful of individual bookmakers for each match, fewer than an odds archive. A wider best price would raise both columns of the table above together, so it would not change the sign of the away-against-home comparison.
+
+## Literature issues
+
+- Issue #1570: Vlastakis, Dotsis and Markellos (2009), the source. Ask the maintainer for the PDF.
+- Issue #1571: Daunhawer, Schoch and Kosub (2017), the result against the source.
