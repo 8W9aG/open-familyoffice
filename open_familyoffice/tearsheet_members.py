@@ -55,14 +55,16 @@ class Member:
     Attributes:
         id: The strategy's id, or None for the portfolio's own row.
         colour: The line's CSS class (``sm<n>``, :data:`GREY`), or ``sc1`` for the portfolio.
-        weight: The weight, as text, or :data:`VARIES` (#1519).
+        weight: The weight, as text: the mean over the run when the portfolio's rule sets
+            it again at each rebalance, or :data:`VARIES` when the record has no mean (#1519).
         a_year: The compounded return a year, as text.
         sharpe: The Sharpe ratio a year, over the bills when the record has them, as text.
         drawdown: The maximum drawdown, as text.
         correlation: The mean correlation with the other members, as text.
-        contribution: The weight times the mean return a year, as text, or "—" when the
-            weight varies. For the portfolio, its own mean return a year, which the members'
-            contributions add up to, close to.
+        contribution: Its share of the portfolio's mean return a year, with the weight in
+            force in each period, as text, or "—" when the weight varies and the record
+            keeps no share. For the portfolio, its own mean return a year, which the
+            members' contributions add up to, close to.
     """
 
     id: str | None
@@ -86,13 +88,16 @@ class Members:
 
     Attributes:
         rows: One row for each strategy in the portfolio's order, then the portfolio's.
+        mean: True when the portfolio's rule sets the weights again at each rebalance, so
+            each weight shown is its mean over the run (#1519).
     """
 
     rows: tuple[Member, ...]
+    mean: bool = False
 
     @property
     def varies(self) -> bool:
-        """True when a weight changes over the run, so the table shows no contribution."""
+        """True when a weight changes over the run and the record keeps no mean of it."""
         return any(m.weight == VARIES for m in self.rows)
 
     @property
@@ -175,13 +180,15 @@ def _member(sid: str | None, colour: str, weight: float | None, returns: Sequenc
 
 
 def table(times: Sequence[str], returns: Sequence[float], bills: Sequence[float],
-          members: Mapping[str, Sequence[float]],
-          weights: Mapping[str, float | None]) -> Members | None:  # fmt: skip
+          members: Mapping[str, Sequence[float]], weights: Mapping[str, float | None],
+          means: Mapping[str, float] | None = None,
+          shares: Mapping[str, float] | None = None) -> Members | None:  # fmt: skip
     """A portfolio's member table: each strategy alone, then the portfolio (#1351).
 
     A reader sees which strategy carried the portfolio, and whether the mix beats its best
-    member. A contribution is the weight times the member's mean return a year, the same
-    share as ``portfolios.contributions``. The portfolio's is its own mean return a year,
+    member. A contribution is the member's share of the mean return a period, a year. It
+    is the record's share when the record keeps one (``portfolios.contributions``). Else it
+    is the fixed weight times the member's mean return. The portfolio's is its own mean return a year,
     which the contributions add up to, close to: costs and netting differ.
 
     Args:
@@ -190,8 +197,12 @@ def table(times: Sequence[str], returns: Sequence[float], bills: Sequence[float]
         bills: Each period's bill return, or none.
         members: Each strategy's returns alone, on the same periods, in the portfolio's order.
         weights: Each strategy's weight, by its id. None is a weight that the portfolio's
-            rule sets again at each rebalance. The record doesn't keep those weights, so
-            the row has no contribution (#1519).
+            rule sets again at each rebalance.
+        means: Each strategy's mean weight over the run, from the record, by its id (#1519).
+            The row of a weight that is None shows it. A record before #1519 has none,
+            and the row shows :data:`VARIES`.
+        shares: Each strategy's contribution to the mean return a period, from the record,
+            by its id (#1519). Without it, a weight that is None gives no contribution.
 
     Returns:
         The table, or None with no members, with a span too short to give a year, or when
@@ -201,13 +212,18 @@ def table(times: Sequence[str], returns: Sequence[float], bills: Sequence[float]
     per_year = periods_a_year(len(times), times[0], times[-1])
     if not members or per_year is None or set(members) != set(weights):
         return None
+    means, shares = means or {}, shares or {}
     lines = colours({sid: math.prod(1 + r for r in rs) for sid, rs in members.items()})
     rows = []
     for sid, rs in members.items():
         w = weights[sid]
-        part = None if w is None else w * statistics.fmean(rs) * per_year
-        rows.append(_member(sid, lines[sid], w, rs, bills, per_year,
-                            [o for k, o in members.items() if k != sid], part))  # fmt: skip
+        if sid in shares:
+            part: float | None = shares[sid] * per_year
+        else:
+            part = None if w is None else w * statistics.fmean(rs) * per_year
+        others = [o for k, o in members.items() if k != sid]
+        shown = means.get(sid) if w is None else w
+        rows.append(_member(sid, lines[sid], shown, rs, bills, per_year, others, part))
     rows.append(_member(None, "sc1", 1.0, returns, bills, per_year, (),
                         statistics.fmean(returns) * per_year))  # fmt: skip
-    return Members(tuple(rows))
+    return Members(tuple(rows), mean=any(weights[sid] is None for sid in members))

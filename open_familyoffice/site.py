@@ -181,7 +181,8 @@ def _tearsheet(
     )
     record, read_at, ran, traded, failure = None, None, None, None, None
     # A portfolio's strategies' weights, for the table of its members under its chart (#1351).
-    # A rule other than "equal" sets them again at each rebalance, so they vary (#1519).
+    # A rule other than "equal" sets them again at each rebalance, so they vary: the record
+    # gives their means and the contributions (#1519).
     fixed = getattr(unit, "weighting", None) in (None, "equal")
     weights = ({h.strategy: weight(unit, h) if fixed else None for h in unit.holdings}
                if kind == "portfolios" else None)  # fmt: skip

@@ -35,6 +35,8 @@ ONE_OVER_N = "1/N"  # the record's key for the 1/N run's numbers, when it has on
 SERIES = "series"  # the record's key for each period's end, net return and benchmark return
 BILLS = "bills"  # the record's key for each period's bill return, on the series' rows (#1348)
 MEMBERS = "members"  # a portfolio record's key for each strategy's returns alone (#1351)
+WEIGHTS = "weights"  # its key for each strategy's mean weight over the run (#1519)
+CONTRIBUTIONS = "contributions"  # and for each one's share of the mean return a period (#1519)
 DIGITS = 7  # a recorded return's decimal places: a tenth of a basis point, to keep files small
 # The metrics of the harness that a record keeps, beside the table's.
 KEPT = (
@@ -186,6 +188,22 @@ class Recorded:
         None of them in a strategy's record or in a portfolio record before #1351.
         """
         return {sid: [float(r) for r in rs] for sid, rs in self.record.get(MEMBERS, {}).items()}
+
+    @property
+    def weights(self) -> dict[str, float]:
+        """Each held strategy's mean weight over the run, by its id (#1519).
+
+        None of them in a strategy's record or in a portfolio record before #1519.
+        """
+        return {sid: float(w) for sid, w in self.record.get(WEIGHTS, {}).items()}
+
+    @property
+    def contributions(self) -> dict[str, float]:
+        """Each held strategy's contribution to the mean return a period, by its id (#1519).
+
+        None of them in a strategy's record or in a portfolio record before #1519.
+        """
+        return {sid: float(c) for sid, c in self.record.get(CONTRIBUTIONS, {}).items()}
 
     @property
     def out_of_sample(self) -> dict[str, Any] | None:

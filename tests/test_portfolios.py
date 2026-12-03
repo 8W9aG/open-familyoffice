@@ -15,7 +15,13 @@ from open_familyoffice import betas, cli, fetchers, verdict
 from open_familyoffice.actions import known_at
 from open_familyoffice.cash import RISK_FREE
 from open_familyoffice.harness import Settings, benchmark_runs, market, simulate
-from open_familyoffice.portfolios import combined, contributions, evaluate_portfolio, weight
+from open_familyoffice.portfolios import (
+    combined,
+    contributions,
+    evaluate_portfolio,
+    in_force,
+    weight,
+)
 from open_familyoffice.quotes import Spread
 from open_familyoffice.store import Bar, Store
 from open_familyoffice.units import Dataset, Holding, Portfolio, Registry, Source, Strategy, Ticker
@@ -108,9 +114,76 @@ def test_a_flat_portfolio_gives_each_holding_no_risk_share():
         def __init__(self, returns):
             self.returns = returns
 
-    out = contributions({"a": Flat((0.01, 0.03))}, {"a": 0.5}, Flat((0.02, 0.02)))
+    out = contributions({"a": Flat((0.01, 0.03))}, {"a": (0.5, 0.5)}, Flat((0.02, 0.02)))
     assert out["contribution a risk"].value == 0.0
     assert out["contribution a return"].value == pytest.approx(0.01)
+
+
+class _Returns:
+    def __init__(self, returns):
+        self.returns = returns
+
+
+def test_a_contribution_takes_the_weight_in_force_in_each_period():
+    a, b = (0.02, -0.01, 0.03, 0.0), (0.01, 0.01, -0.02, 0.04)
+    alone = {"a": _Returns(a), "b": _Returns(b)}
+    fixed = {"a": (0.6,) * 4, "b": (0.4,) * 4}
+    total = _Returns(tuple(0.6 * x + 0.4 * y for x, y in zip(a, b, strict=True)))
+    out = contributions(alone, fixed, total)
+    # Fixed weights give the share of #299: the weight times the mean return.
+    assert out["contribution a return"].value == pytest.approx(0.6 * statistics.fmean(a))
+    risk = 0.4 * statistics.covariance(b, total.returns) / statistics.variance(total.returns)
+    assert out["contribution b risk"].value == pytest.approx(risk)
+    # Weights that change sum each period's part, and the shares still add up to the whole.
+    path = {"a": (1.0, 0.0, 0.5, 0.25), "b": (0.0, 1.0, 0.5, 0.75)}
+    moved = _Returns(tuple(path["a"][i] * a[i] + path["b"][i] * b[i] for i in range(4)))
+    out = contributions(alone, path, moved)
+    parts = [w * r for w, r in zip(path["a"], a, strict=True)]
+    assert out["contribution a return"].value == pytest.approx(statistics.fmean(parts))
+    assert out["contribution a return"].value != pytest.approx(0.4375 * statistics.fmean(a))
+    total_return = out["contribution a return"].value + out["contribution b return"].value
+    assert total_return == pytest.approx(statistics.fmean(moved.returns))
+    risks = out["contribution a risk"].value + out["contribution b risk"].value
+    assert risks == pytest.approx(1.0)
+    with pytest.raises(ValueError, match="zip"):  # a weight for each period, no fewer
+        contributions(alone, {"a": (1.0,) * 3, "b": (0.0,) * 4}, moved)
+
+
+def test_the_weights_in_force_are_the_last_set_at_or_before_each_start():
+    d = [AT + timedelta(days=i) for i in range(5)]
+    seen = {d[3]: {"a": 1.0}, d[1]: {"a": 0.25, "b": 0.75}}  # in any order
+    assert in_force(seen, d, ["a", "b"]) == {
+        "a": (0.0, 0.25, 0.25, 1.0, 1.0), "b": (0.0, 0.75, 0.75, 0.0, 0.0)}  # fmt: skip
+    assert in_force({}, d[:2], ["a"]) == {"a": (0.0, 0.0)}
+
+
+def test_the_combined_policy_writes_the_weights_it_sets():
+    reg, p, records = _world()
+    seen = {}
+    combined(reg, p, records, TARGETS, seen=seen)(AT, {})
+    assert seen == {AT: {"a": pytest.approx(0.6), "b": pytest.approx(0.4)}}
+
+
+def test_a_portfolio_keeps_each_holding_s_mean_weight():
+    reg, p, records = _world()
+    e = evaluate_portfolio(reg, records, p, TARGETS, AT, Settings(FREE))
+    assert e.weights == {"a": pytest.approx(0.6), "b": pytest.approx(0.4)}
+    a = statistics.fmean(e.members["a"])
+    assert e.metrics["contribution a return"].value == pytest.approx(0.6 * a)
+
+
+def test_a_windowed_weighting_s_contributions_use_its_changing_weights():
+    reg, p, records = _world(weights=(None, None))
+    ruled = replace(p, weighting="inverse_volatility", window=10)
+    reg = replace(reg, portfolios={"p": ruled})
+    e = evaluate_portfolio(reg, records, ruled, TARGETS, AT, Settings(FREE))
+    assert sum(e.weights.values()) == pytest.approx(1.0)
+    assert e.weights["a"] != pytest.approx(0.5)  # not 1/N
+    portfolio_mean = statistics.fmean(r for _t, r, _b in e.series)
+    returns = e.metrics["contribution a return"].value + e.metrics["contribution b return"].value
+    assert returns == pytest.approx(portfolio_mean, rel=0.05)
+    naive = sum(e.weights[s] * statistics.fmean(e.members[s]) for s in "ab")
+    assert returns != pytest.approx(naive, rel=1e-6)  # each period's own weight, not the mean
 
 
 def _portfolio_files(tmp_path):
