@@ -30,3 +30,30 @@ A central bank raises rates over several quarters, not in one step, and the mark
 Expected: a net Sharpe ratio above 0 and above the benchmark's, and a low correlation with the carry level of `g10-fx-carry`. The OECD rates are monthly, and G10 rates moved little from 2009 to 2021. So in those years many pairs' changes are 0 or tied, and the signal is weak.
 
 Refuted if the net Sharpe ratio is at or below 0 or at or below the benchmark's, or the deflated Sharpe ratio is below the harness's level.
+
+## The result
+
+The harness says **rejected**. It ran on 2004-01-02 to 2026-12-02, 5,963 daily periods, with each pair's carry, its quoted spread and IBKR's FX commission.
+
+| | Strategy, net | Buy and hold | 1/N |
+| --- | --- | --- | --- |
+| Return a year | +1.1% | +2.6% | -1.7% |
+| Sharpe ratio | -0.07 | +0.22 | -0.37 |
+| Worst drawdown | -29.9% | -10.4% | -43.8% |
+
+- **The thesis did not hold.** The net Sharpe ratio is below 0 and below the benchmark's. The deflated Sharpe ratio is 0.82, under the level of 0.95, StepM does not reject zero alpha, and the mean excess over the benchmark is below 0.
+- **Costs take 40% of its Sharpe ratio before costs,** over Carver's limit of a third. Its turnover is low, but each quarter's rank changes often, because the monthly rates make many pairs' changes small and close.
+- **By era** (return a year, not over bills): +3.3% from 2004 to 2008, -1.1% from 2009 to 2021, when G10 rates sat near zero and their changes were mostly 0, and +5.8% from 2022, when central banks raised rates at different speeds. So the signal works only while rates move. The last span is too short to rest a claim on, and choosing the era after the test would be fitting.
+- **It is not the carry level again:** the correlation of its daily returns with `g10-fx-carry`'s is 0.00.
+- **The benchmark holds six pairs, not seven:** Yahoo's AUDUSD bars start after the first day, so buy-and-hold leaves AUDUSD out (#1184).
+- There is no out-of-sample split, since the main source's dates could not be read.
+
+## What it had to do without
+
+- **The source's text.** SSRN refused the fetch and the Columbia copy timed out. So the lookback of 63 bars and the two-long, two-short sort are this thesis's own choices, not the paper's.
+- **Market rates.** The OECD's 3-month interbank rates are monthly averages, published with a lag. So a quarter's change is three monthly steps, and it lags the market. Daily rates or 3-month forward points would show a rate change as the market prices it.
+- **More currencies.** Seven pairs give two long and two short slots, so one pair's move decides much of the book.
+
+## Literature
+
+- Issue #1498: Ang and Chen, "Yield Curve Predictors of Foreign Exchange Returns".
