@@ -1,0 +1,9 @@
+name: CFTC Commitments of Traders release times
+market: economic
+venue: Commodity Futures Trading Commission, Commitments of Traders
+regulated: false
+currency: USD
+tradable: false
+sources:
+  - dataset: cftc-cot
+    symbol: release

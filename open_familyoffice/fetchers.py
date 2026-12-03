@@ -21,6 +21,7 @@ from open_familyoffice import (
     aqr,
     auctions,
     coinbase,
+    cot,
     earnings,
     eia,
     filings,
@@ -69,6 +70,7 @@ BACKFILL = {"yahoo-finance": timedelta(days=1), "spinco-prices": timedelta(days=
             "spinco-prices-av": timedelta(days=1), filings.DATASET: timedelta(0),  # accepted (#928)
             "french-library": timedelta(days=70), "aqr-data-library": timedelta(days=70),
             "sec-edgar": timedelta(0), "macro-calendar": timedelta(0),
+            cot.DATASET: timedelta(0),  # each bar stores its release (#1398)
             # A day's page views come out some hours after the day ends (#964).
             wikipedia.DATASET: timedelta(days=1),
             # A daily candle starts at 00:00 UTC and closes a day later (#935).
@@ -473,6 +475,6 @@ FETCHERS: dict[str, Fetcher] = {
     spincos.DATASET: functools.partial(spincos.fetch, get=_sec_paced, history=yahoo),
     spincos.DELISTED: functools.partial(spincos.fetch, get=_sec_paced,
                                         history=alpha_vantage_prices),  # fmt: skip
-    coinbase.DATASET: coinbase.fetch,
+    coinbase.DATASET: coinbase.fetch, cot.DATASET: cot.pull,
     filings.DATASET: functools.partial(filings.fetch, get=spinoffs.retried(_sec_paced)),
 }  # fmt: skip

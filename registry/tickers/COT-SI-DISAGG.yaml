@@ -1,0 +1,9 @@
+name: Silver futures positions by type of trader, CFTC disaggregated report (producers, swap dealers, managed money), weekly (contracts)
+market: economic
+venue: Commodity Futures Trading Commission, Commitments of Traders
+regulated: false
+currency: USD
+tradable: false
+sources:
+  - dataset: cftc-cot
+    symbol: disagg.SI

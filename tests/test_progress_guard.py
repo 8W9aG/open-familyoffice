@@ -16,6 +16,8 @@ QUICK = {
     "open_familyoffice.fetchers": "Yahoo, FRED, Alpha Vantage, EDGAR's submissions, XBRL facts "
                                   "and the macro calendar: one request or a few for a series. "
                                   "sec-edgar's spin-off reader reports from spinoffs.py",
+    "open_familyoffice.cot": "one query of the CFTC's API for a series, and the schedule "
+                             "page once an hour",
     "open_familyoffice.aqr": "one of the AQR library's files for a series",
     "open_familyoffice.french_library": "one of the French library's files for a series",
     "open_familyoffice.kalshi": "one market's rules and its pages of trades",

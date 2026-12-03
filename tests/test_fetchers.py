@@ -16,6 +16,7 @@ import pytest
 from open_familyoffice import (
     aqr,
     coinbase,
+    cot,
     fetchers,
     filings,
     french_library,
@@ -357,7 +358,8 @@ def test_each_dataset_of_the_registry_has_a_fetcher():
             "aqr-data-library": aqr.fetch, "index-history": membership.fetch,
             "kalshi": kalshi.fetch, "wikipedia-pageviews": wikipedia.fetch,
             "polymarket": polymarket.fetch, "spinco-prices": None, "sec-text": None,
-            "spinco-prices-av": None, "coinbase-exchange": coinbase.fetch} == FETCHERS | {
+            "spinco-prices-av": None, "coinbase-exchange": coinbase.fetch,
+            "cftc-cot": cot.pull} == FETCHERS | {
                 "sec-insiders": None, "sec-13f": None, "spinco-prices": None,
                 "sec-text": None, "spinco-prices-av": None}  # fmt: skip
     assert "sec-insiders" in FETCHERS  # a partial of insiders.fetch (tests/test_insiders.py)

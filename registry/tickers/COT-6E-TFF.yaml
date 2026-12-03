@@ -1,0 +1,9 @@
+name: Euro FX futures positions by type of trader, CFTC Traders in Financial Futures (dealers, asset managers, leveraged money), weekly (contracts)
+market: economic
+venue: Commodity Futures Trading Commission, Commitments of Traders
+regulated: false
+currency: USD
+tradable: false
+sources:
+  - dataset: cftc-cot
+    symbol: tff.6E
