@@ -1,5 +1,11 @@
 # Fade a day's large price move in Kalshi's Fed, CPI and payrolls markets
 
+## In brief
+
+- **Claim:** A day's 10c move in a Kalshi Fed, CPI or payrolls market goes too far, so the side against it is too cheap.
+- **Rule:** In a market's last 30 days, after a day's move of 10c or more, buy the side the move went against, from 15c to 85c, with 2% of the bankroll, and hold it.
+- **Result:** Sharpe +0.30 and +6.6% a year, against bills' +3.7% a year, from 2021 to 2026, with a drawdown of 14.5%; rejected.
+
 ## The claim
 
 When a Kalshi Fed, CPI or payrolls market's yes price moves 10c or more in one day, the price has moved too far. So buy the side that the move went against, as a taker who pays the fee, and hold it to settlement. The return on the money staked, after Kalshi's fees, is above the bill rate.
@@ -33,3 +39,31 @@ The repo's own `kalshi-momentum` (a week's 15c move, followed) found that payrol
 Expected: the side against a day's large move wins more often than its price says, by enough to pay the taker's fee: a return on the bankroll a little above bills, and a positive return on each dollar staked.
 
 The claim is refuted if the mean excess return over bills is at or below 0, or if the harness rejects it. A loss on each dollar staked would mean that a day's move holds or continues, as `kalshi-momentum` found for CPI.
+
+## The test
+
+`scripts/backtest.py kalshi-daily-reversal` ran the rule twice, with the same result: before and after the `wanted` list was added to the spec. It ran through the contract replay (`open_familyoffice/event_replay.py`). The data are Kalshi's `KXCPI`, `KXPAYROLLS` and `KXFED` markets, from July 2021 to 3 December 2026, from the stored pull that the earlier Kalshi units read. The rule is `open_familyoffice/strategies/kalshi_daily_reversal.py`, and its tests are in `tests/test_kalshi_daily_reversal.py`. The split by series below came from the same replay, run on each series' contracts alone. It is a reading of the result, not a further trial.
+
+## The result
+
+**Rejected.** The bankroll earned +6.6% a year, against bills' +3.7% a year. Its Sharpe ratio was +0.30, its drawdown 14.5%, and its mean gross exposure 1.3% (`backtests/kalshi-daily-reversal.json`). The deflated Sharpe ratio is 0.77, against the level of 0.95, and StepM does not reject. The mean excess over bills is above 0: 0.0091% a day. Of 707 orders, 274 filled at later taker trades. Fees were 5.4% of the starting capital. The whole span is after the source's publication in 2019, so the `after the source` check reads the same run: mean excess above 0, and Sharpe +0.62 on that check's basis.
+
+The thesis held in sign but not in strength. 268 positions settled. They cost 48.9c a contract with the fee, and earned +10.7% on each dollar staked. Each position was 2% of the bankroll at most, but a fill takes only the size of the later taker trades. So positions differ a lot in size. The unweighted mean return of a position was −8.3%, and 51.1% of positions paid. So the small fills in thin markets lost, and the large fills in active markets earned. The three series differ (wins are positions that paid anything; the return is on the dollars staked):
+
+| Series | Positions | Mean cost with fee | Won | Return on each dollar |
+| --- | ---: | ---: | ---: | ---: |
+| CPI | 142 | 46.1c | 45.8% | +16.5% |
+| Payrolls | 107 | 53.6c | 59.8% | +13.0% |
+| Fed | 19 | 46.6c | 42.1% | −18.1% |
+
+This does not agree with `kalshi-momentum`'s split. There, a week's CPI move continued. Here, a day's CPI move reversed, in dollar terms. One reading: a large move in a single day is often one order's pressure, which reverses; a week's move is news, which holds. The two units read different moves, so they do not refute each other. The Fed markets seldom moved 10c in a day inside their last month. Their 19 positions are too few to judge. To choose CPI and payrolls alone now would be fitted to this result. Such a rule would be a new trial in this family.
+
+## What it had to do without
+
+- No historical order book. The rule reads a move from the last trade on each day, and one small trade can make a 10c move. Of 707 orders, 433 found no later taker trade on their side within the day, and did not fill.
+- No news feed in the replay. The rule cannot tell a move on a release or a nowcast from a move on one order, which is what the mechanism says reverses.
+- The source studied a betting exchange, not Kalshi, and the page that could be read states neither its sample period nor the horizon of the overreaction.
+
+## Literature
+
+- Sung et al. (2019): #1743.
