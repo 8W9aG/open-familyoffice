@@ -2,6 +2,12 @@
 
 Draw `draw-1203201159`: a revise draw for a monthly strategy in the futures market, of `commodity-futures-same-month`. This unit is a new trial in that unit's family (`family: commodity-futures-same-month`). The earlier unit's result stays published. This thesis was written before any test.
 
+## In brief
+
+- **Claim:** Ranking commodity futures on the same three-month season of past years keeps the seasonal edge at a lower cost than one month.
+- **Rule:** Each month, hold long the two of eight CME commodity futures with the highest five-year return over the next three months, and short the two lowest.
+- **Result:** Return −0.7% a year against bills' +1.8% from 2005 to 2026, Sharpe −0.09, with a drawdown of 63%; rejected.
+
 ## What failed in the earlier unit
 
 `commodity-futures-same-month` ranked eight CME commodity futures each month by the sum of their returns in the same calendar month over the past five years. It held the two highest long and the two lowest short. It was rejected: −5.6% a year against bills' +1.8%, Sharpe −0.42. Its record says that **costs decided the sign**. Costs took 260% of the Sharpe ratio before costs, so before costs the Sharpe ratio was small and positive, about +0.26. The book turned over about 7% of its capital a day, about 1.5 times its capital each month: the ranking of one month in past years has little to do with the ranking of the next month, so each month the book replaced most of its legs.
@@ -37,3 +43,44 @@ There are reasons to expect less. A three-month window mixes the month held with
 
 - **Expected:** turnover about half of the earlier unit's, or less, and a mean return above bills after costs, with a Sharpe ratio between 0 and 0.3.
 - **Refuted:** a mean excess return over bills at or below 0 after costs, or a mean excess after the end of 2014 that isn't above 0 (the harness's `after the source` check). If turnover doesn't fall to well below the earlier unit's, the mechanism for the revision is refuted too, whatever the return.
+
+## The test
+
+`uv run python scripts/backtest.py commodity-futures-same-season`, on Yahoo Finance's daily continuous front-month series for the eight contracts. The record runs from 2005-10-04 to 2026-12-03 (5,332 days), the same span as the earlier unit. Idle cash earns FRED's three-month bill rate (`DTB3`). Fills pay half a spread estimated from each bar's range (#1175), and shorts pay the default borrow fee. The tax rules don't cover shorts, so the result is before tax. The benchmark is cash. It is the second trial in the family, so `scripts/backtest.py commodity-futures-same-season --family` ran both members again. Each record now counts two trials. The earlier unit's verdict did not change.
+
+## The result
+
+**Rejected.** The record is `backtests/commodity-futures-same-season.json`.
+
+| | This unit, net | `commodity-futures-same-month`, net | Bills |
+|---|---|---|---|
+| Return a year | −0.7% | −5.6% | +1.8% |
+| Sharpe ratio | −0.09 | −0.42 | — |
+| Volatility a year | 15.0% | 15.0% | — |
+| Max drawdown | −62.6% | −78.3% | — |
+| Turnover (the record's `turnover`) | 0.047 | 0.071 | — |
+| Costs' share of the Sharpe ratio before costs | 97% | 260% | — |
+
+- The deflated Sharpe ratio is 0.164 over 2 trials, against the level 0.95. StepM doesn't reject a zero alpha. The mean excess over bills is −0.005% a day.
+- **The revision did what it was for, but not enough.** Turnover fell by a third, not by half as expected. The trading-speed check says that costs take 97% of the Sharpe ratio before costs, against 260% for the earlier unit. So the three-month window lost less to costs, and the loss after costs was less than one-seventh of the earlier unit's. But the mean excess over bills is still below 0 after costs.
+- **After the source.** Before the split at the end of 2014 (2,333 days), the book had a Sharpe ratio of +0.52 and a mean excess over bills of +0.023% a day. After it (2,999 days), it had a Sharpe ratio of −0.31 and a mean excess of −0.028% a day. So the seasonal edge was there before the source was published, and it did not hold after it. That is the pattern of an edge that was traded away after publication, or of an edge that was only in the sample.
+- **The thesis did not hold.** The mean excess after costs is below 0, and below 0 after the source's date. Turnover fell, but not to well below half of the earlier unit's, so the expected turnover was not reached either.
+- The `costs` metric, costs as a share of the starting capital, is higher here (2.58 against 1.58). That is because this book lost less, so it traded more dollars. It is not a sign of more trading.
+
+## What it had to do without
+
+- **A stated roll.** Yahoo's continuous series rolls on its own day and is unadjusted (#464). Most contracts roll in the same months each year, so a roll gap can look like a seasonal return, in the signal and in the result.
+- **A wide cross-section.** Eight contracts, two long and two short. The source's sorts are on a broader set of commodities.
+- **The source's rule.** The source's commodity test wasn't read (the journal's page refused the fetch for the earlier unit). The three-month window is this unit's own change.
+- **Bars as a calendar.** The lag of 252·k − 63 bars stands for "the same three months k years ago". Holidays and the count of trading days in a year move it by a few days over five years.
+
+## Datasets that would make it better
+
+`wanted` in the YAML lists Norgate Futures: back-adjusted continuous contracts with a stated roll and the deferred months, so the signal would read returns with no roll gap, and the cross-section could be wider.
+
+## Literature issues
+
+No new source. The sources are open already:
+
+- #1651: Keloharju, Linnainmaa and Nyberg (2016), *Return seasonalities*.
+- #1652: Heston and Sadka (2008), *Seasonality in the cross-section of stock returns*.
