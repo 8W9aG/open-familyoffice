@@ -1,0 +1,50 @@
+name: Long-term Treasuries over the Tokyo and London session before the FOMC
+description: "Revision of fomc-pre-window-tlt (family fomc-window-tlt). Pan and Peng (2026) find that the pre-FOMC drift in long-term Treasuries starts at the Tokyo open on day -2 (19:00 ET) and peaks at the London close on day -1 (12:00 ET), and is negative after that. fomc-pre-window-tlt held TLT from 14:30 ET on day -1 to 13:30 ET on day 0, after the drift. This rule holds TLT from the 16:00 ET close on day -2 to 11:30 ET on day -1 before each scheduled FOMC statement, and three-month Treasury bills otherwise. The benchmark is cash. Yahoo keeps about 730 days of hourly bars (about 23 meetings), so power is low. It is prelive: it trades nothing until promoted."
+horizon: hourly
+status: prelive
+family: fomc-window-tlt
+benchmark: cash
+tickers: [TLT]
+datasets:
+  - {dataset: macro-calendar, symbol: fomc.statement}
+parameters:
+  lead_hours: 47
+  cutoff_hours: 28
+rule:
+  score:
+    price: {}
+  when:
+    and:
+      of:
+        - before:
+            dataset: macro-calendar
+            symbol: fomc.statement
+            hours: lead_hours
+            field: scheduled
+        - not:
+            of:
+              before:
+                dataset: macro-calendar
+                symbol: fomc.statement
+                hours: cutoff_hours
+                field: scheduled
+  sizing:
+    weights: equal
+    side: long
+source:
+  cite: Pan and Peng (2026)
+  sample_end: 2025-12-31
+  published: 2026-06-02
+wanted:
+  - dataset: hourly 10-year and 30-year Treasury futures (ZN, ZB) since 2004
+    provider: Databento (CME Globex)
+    access: paid
+    adds: "Treasury futures bars in the Tokyo and London hours, so the rule can enter at 19:00 ET on day -2 as Pan and Peng (2026) measure, in place of TLT's 16:00 ET close."
+    expected: "About 170 scheduled meetings since 2004 in place of 23, with the exact window of the source, so one bad meeting (7 November 2024) can't decide the result."
+    impact: high
+  - dataset: unemployment macro attention index (UMAI)
+    provider: Fisher, Martineau and Sheng
+    access: free
+    adds: "A daily measure of attention to labor-market news, which Pan and Peng (2026) find predicts a larger pre-FOMC Treasury drift."
+    expected: "A rule that holds only before meetings with high labor-market uncertainty, which the source finds earn most of the drift."
+    impact: medium

@@ -1,0 +1,18 @@
+{
+  "id": "draw-1203023344",
+  "drawn_at": "2026-12-03T02:33:44.068750+00:00",
+  "seed": 68750,
+  "kind": "strategies",
+  "mode": "revise",
+  "market": "bonds",
+  "horizon": "daily",
+  "unit": "tlt-post-auction",
+  "notes": [],
+  "redraws": [
+    "market prediction markets: no registered dataset prices it",
+    "market futures options: no registered dataset prices it",
+    "market options: no registered dataset prices it"
+  ],
+  "suggestions": {},
+  "branch": "experiment/draw-1203023344"
+}

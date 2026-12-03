@@ -66,7 +66,7 @@ EARNINGS_CLOSE = "8-K 2.02 close"  # the first close after an earnings release (
 ALPHA_VANTAGE_URL = "https://www.alphavantage.co/query"
 DIVIDEND, PAY_LAG = "Dividend", "Pay lag"  # an Alpha Vantage dividend's fields (#274)
 BACKFILL = {"yahoo-finance": timedelta(days=1), "spinco-prices": timedelta(days=1),
-            "spinco-prices-av": timedelta(days=1),
+            "spinco-prices-av": timedelta(days=1), filings.DATASET: timedelta(0),  # accepted (#928)
             "french-library": timedelta(days=70), "aqr-data-library": timedelta(days=70),
             "sec-edgar": timedelta(0), "macro-calendar": timedelta(0),
             # A day's page views come out some hours after the day ends (#964).

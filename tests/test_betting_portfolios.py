@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import statistics
 from datetime import UTC, date, datetime, timedelta
 
 import pytest
@@ -100,18 +101,24 @@ def test_combine_rebalances_at_each_new_week_and_lets_the_sleeves_drift_between(
     times = [_day(0), _day(1), _day(7)]
     members = {"a": ([1.0, 0.0, 0.0], [0.0] * 3, [0.5, 0.5, 0.5]),
                "b": ([0.0, 0.5, 0.5], [0.0] * 3, [0.0, 1.0, 0.0])}  # fmt: skip
-    returns, exposures = betting_portfolios.combine(_portfolio(), times, "weekly", members)
+    returns, exposures, path = betting_portfolios.combine(_portfolio(), times, "weekly", members)
     # Day 0: 0.5 → 1.0 and 0.5 stay, so +50%. Day 1, drifted to 1.0 and 0.5: b's 0.5 → 0.75.
     # Day 7, rebalanced to 0.875 each: b's 0.875 → 1.3125.
     assert returns == pytest.approx([0.5, 0.25 / 1.5, 0.4375 / 1.75])
     assert exposures == pytest.approx([0.25, 1.0 / 1.5, 0.25])
+    # The weights drift with the sleeves: 1.0 of 1.5 on day 1, then back to half each.
+    assert path["a"] == pytest.approx([0.5, 2 / 3, 0.5])
+    assert path["b"] == pytest.approx([0.5, 1 / 3, 0.5])
+    for k, r in enumerate(returns):  # the return is the weighted sum of the sleeves' returns
+        assert r == pytest.approx(sum(path[s][k] * members[s][0][k] for s in members))
 
 
 def test_combine_stops_when_the_bankroll_is_gone():
     times = [_day(0), _day(1)]
     members = {"a": ([-1.0, 0.5], [0.0] * 2, [1.0, 1.0]), "b": ([-1.0, 0.5], [0.0] * 2, [1.0, 1.0])}
-    returns, exposures = betting_portfolios.combine(_portfolio(), times, "daily", members)
+    returns, exposures, path = betting_portfolios.combine(_portfolio(), times, "daily", members)
     assert returns == [-1.0, 0.0] and exposures == [1.0, 0.0]
+    assert path == {"a": [0.5, 0.0], "b": [0.5, 0.0]}
 
 
 def test_combine_weighs_by_the_rule_on_the_excess_returns_before_the_rebalance():
@@ -119,10 +126,11 @@ def test_combine_weighs_by_the_rule_on_the_excess_returns_before_the_rebalance()
     members = {"a": ([0.0, 0.1, -0.1, 0.1], [0.0, 0.1, -0.1, 0.1], [0.0] * 4),
                "b": ([0.0, 0.4, -0.4, 0.4], [0.0, 0.4, -0.4, 0.4], [0.0] * 4)}  # fmt: skip
     folio = _portfolio("inverse_volatility", 3)
-    returns, _ = betting_portfolios.combine(folio, times, "daily", members)
+    returns, _, path = betting_portfolios.combine(folio, times, "daily", members)
     # Days 0 to 2 have too little history, so equal weights. Day 3 reads days 0 to 2.
     assert returns[:3] == pytest.approx([0.0, 0.25, -0.25])
     assert returns[3] == pytest.approx(0.8 * 0.1 + 0.2 * 0.4)
+    assert path["a"][3] == pytest.approx(0.8) and path["b"][3] == pytest.approx(0.2)
 
 
 def test_evaluate_judges_the_portfolio_against_cash_with_each_sleeve_on_its_calendar():
@@ -151,6 +159,15 @@ def test_evaluate_judges_the_portfolio_against_cash_with_each_sleeve_on_its_cale
         sum(r - bill for r, bill in rows) / len(rows)
     )
     assert "position" in {c.name for c in ev.checks}
+    # Each sleeve's mean weight, and contributions that sum to the mean return (#1546).
+    assert set(ev.weights) == {"a", "b"} and sum(ev.weights.values()) == pytest.approx(1.0)
+    assert ev.weights["a"] != pytest.approx(0.5)  # the sleeves drift between rebalances
+    shares = [ev.metrics[f"contribution {s} return"].value for s in ("a", "b")]
+    assert sum(shares) == pytest.approx(statistics.fmean(r for _t, r, _b in ev.series))
+    risks = [ev.metrics[f"contribution {s} risk"].value for s in ("a", "b")]
+    assert sum(risks) == pytest.approx(1.0)
+    whole = cash.excess_sharpe([r for _t, r, _b in ev.series], ev.bills)
+    assert ev.metrics["sharpe over cash"].value == pytest.approx(whole.value)
     want = cash.excess_sharpe(ev.members["a"], ev.bills)
     assert ev.metrics["sharpe over cash a"].value == pytest.approx(want.value)
     checks = {c.name: c for c in ev.checks}
@@ -163,6 +180,20 @@ def test_evaluate_judges_the_portfolio_against_cash_with_each_sleeve_on_its_cale
     assert "the first 6 period(s) earn nothing" in reason
     bare = betting_portfolios.evaluate(alone, {"a": a}, "weekly", NOW)
     assert bare.bills == () and {c.name: c for c in bare.checks}["risk-free rate"].passed is False
+
+
+def test_a_contribution_counts_a_sleeve_s_bill_return_while_it_holds_cash():
+    days = [datetime(2025, 1, 6, tzinfo=UTC) + timedelta(days=k) for k in range(6)]
+    bills = [{"time": d.isoformat(), "seen_at": d.isoformat(), "values": {"value": 40.0}}
+             for d in days]  # fmt: skip
+    times = [d.isoformat() for d in days]
+    a = _rep(times, [0.01, -0.02, 0.03, -0.01, 0.02, 0.01])
+    b = _rep(times[:2], [0.05, -0.04])  # cash at the bill rate after its last date
+    ev = betting_portfolios.evaluate(_portfolio(), {"a": a, "b": b}, "daily", NOW,
+                                     bill_records=bills)  # fmt: skip
+    assert ev.members["b"][2:] == ev.bills[2:] and ev.bills[3] > 0.0
+    shares = [ev.metrics[f"contribution {s} return"].value for s in ("a", "b")]
+    assert sum(shares) == pytest.approx(statistics.fmean(r for _t, r, _b in ev.series))
 
 
 def test_holds_bets_tells_betting_from_price_portfolios_and_refuses_a_mix():

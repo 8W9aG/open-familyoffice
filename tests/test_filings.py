@@ -7,7 +7,7 @@ import pytest
 from click.testing import CliRunner
 
 from open_familyoffice import cli, fetchers, filings, spinoffs
-from open_familyoffice.store import Store
+from open_familyoffice.store import Bar, Store
 from open_familyoffice.units import Source
 
 
@@ -321,3 +321,17 @@ def test_a_pull_with_word_lists_records_tone(tmp_path):
     filings.pull(store, 1, _edgar()[0], datetime(2026, 6, 1, tzinfo=UTC), dictionary=words)
     bars = store.bars(Source("sec-text", "1"))  # with tone, the first 10-K has a bar too
     assert bars and all(any(k.startswith("tone_negative") for k in b.values) for b in bars)
+
+
+def test_a_filing_s_measures_are_known_at_its_acceptance_time_not_when_pulled(tmp_path):
+    from open_familyoffice.actions import known_at
+
+    accepted = datetime(2015, 10, 28, 20, 31, tzinfo=UTC)
+    store, source = Store(tmp_path), Source(filings.DATASET, "320193")
+    store.record(source, [Bar(accepted.isoformat(), {"jaccard_full": 0.6})],
+                 datetime(2026, 12, 2, tzinfo=UTC))  # fmt: skip
+    delay = fetchers.BACKFILL[filings.DATASET]
+    assert delay == fetchers.timedelta(0)
+    seen = known_at(store.records(source), accepted, delay)
+    assert [b.values["jaccard_full"] for b in seen] == [0.6]
+    assert known_at(store.records(source), accepted - fetchers.timedelta(seconds=1), delay) == []

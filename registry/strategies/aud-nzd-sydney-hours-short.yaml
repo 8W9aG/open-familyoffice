@@ -1,0 +1,26 @@
+name: Short the Australian and New Zealand dollars in Sydney hours
+description: "Breedon and Ranaldo's time-of-day pattern (2013): a currency weakens in its own trading hours. Acting on the bars from 08:00 to 15:00 Sydney time, it holds AUDUSD and NZDUSD short in equal shares from 09:00 to 17:00 Sydney time, and bills otherwise. The hours are chosen before the test, not tuned. Yahoo keeps about two to three years of hourly FX bars, so the sample is short. The benchmark is three-month Treasury bills (cash). It is prelive: it trades nothing until promoted."
+horizon: hourly
+status: prelive
+benchmark: cash
+tickers: [AUDUSD, NZDUSD]
+parameters:
+  open: 8
+  close: 16
+  zero: 0
+rule:
+  score: difference($zero, price)
+  when: clock(Australia/Sydney) >= $open and clock(Australia/Sydney) < $close
+  sizing:
+    weights: equal
+    side: sign
+source:
+  cite: Breedon and Ranaldo (2013)
+  published: 2013
+wanted:
+  - dataset: historical hourly FX bars
+    provider: Dukascopy
+    access: free
+    adds: "Hourly AUDUSD and NZDUSD bars from 2003, built from Dukascopy's tick data, in place of Yahoo Finance's hourly history, which starts in 2024."
+    expected: "About twenty years of Sydney sessions, so the test covers 2008 and other crises, and the deflated Sharpe ratio and StepM have enough data to separate a 1 bp a session pattern from noise."
+    impact: high

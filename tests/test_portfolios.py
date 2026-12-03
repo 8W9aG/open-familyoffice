@@ -110,39 +110,30 @@ def test_a_leaky_feed_rejects_the_portfolio():
 
 
 def test_a_flat_portfolio_gives_each_holding_no_risk_share():
-    class Flat:
-        def __init__(self, returns):
-            self.returns = returns
-
-    out = contributions({"a": Flat((0.01, 0.03))}, {"a": (0.5, 0.5)}, Flat((0.02, 0.02)))
+    out = contributions({"a": (0.01, 0.03)}, {"a": (0.5, 0.5)}, (0.02, 0.02))
     assert out["contribution a risk"].value == 0.0
     assert out["contribution a return"].value == pytest.approx(0.01)
 
 
-class _Returns:
-    def __init__(self, returns):
-        self.returns = returns
-
-
 def test_a_contribution_takes_the_weight_in_force_in_each_period():
     a, b = (0.02, -0.01, 0.03, 0.0), (0.01, 0.01, -0.02, 0.04)
-    alone = {"a": _Returns(a), "b": _Returns(b)}
+    alone = {"a": a, "b": b}
     fixed = {"a": (0.6,) * 4, "b": (0.4,) * 4}
-    total = _Returns(tuple(0.6 * x + 0.4 * y for x, y in zip(a, b, strict=True)))
+    total = tuple(0.6 * x + 0.4 * y for x, y in zip(a, b, strict=True))
     out = contributions(alone, fixed, total)
     # Fixed weights give the share of #299: the weight times the mean return.
     assert out["contribution a return"].value == pytest.approx(0.6 * statistics.fmean(a))
-    risk = 0.4 * statistics.covariance(b, total.returns) / statistics.variance(total.returns)
+    risk = 0.4 * statistics.covariance(b, total) / statistics.variance(total)
     assert out["contribution b risk"].value == pytest.approx(risk)
     # Weights that change sum each period's part, and the shares still add up to the whole.
     path = {"a": (1.0, 0.0, 0.5, 0.25), "b": (0.0, 1.0, 0.5, 0.75)}
-    moved = _Returns(tuple(path["a"][i] * a[i] + path["b"][i] * b[i] for i in range(4)))
+    moved = tuple(path["a"][i] * a[i] + path["b"][i] * b[i] for i in range(4))
     out = contributions(alone, path, moved)
     parts = [w * r for w, r in zip(path["a"], a, strict=True)]
     assert out["contribution a return"].value == pytest.approx(statistics.fmean(parts))
     assert out["contribution a return"].value != pytest.approx(0.4375 * statistics.fmean(a))
     total_return = out["contribution a return"].value + out["contribution b return"].value
-    assert total_return == pytest.approx(statistics.fmean(moved.returns))
+    assert total_return == pytest.approx(statistics.fmean(moved))
     risks = out["contribution a risk"].value + out["contribution b risk"].value
     assert risks == pytest.approx(1.0)
     with pytest.raises(ValueError, match="zip"):  # a weight for each period, no fewer

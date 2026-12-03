@@ -15,6 +15,9 @@ returns on its own match dates. This module holds those runs as sleeves of one b
   windowed rule reads each sleeve's returns less the bill rate on the ``window`` dates before
   the rebalance. A sleeve that bet on none of those dates has excess returns of 0, so it gets
   weight 0.
+- **A contribution** uses each sleeve's weight in each period: its value at the start of the
+  period over the bankroll's. The sleeves drift, so this weight is not the one set at the
+  rebalance. With it, the return contributions sum to the portfolio's mean return (#1546).
 
 The verdict uses the bill rate as the benchmark, as :func:`betting.evaluate` does. A portfolio
 that holds a betting strategy and a price strategy can't be evaluated yet.
@@ -31,7 +34,7 @@ from typing import Any
 from open_familyoffice import betting, cash, portfolio_weights
 from open_familyoffice.betting import Match, Replay, StepFn
 from open_familyoffice.evaluation import Estimate, Evaluation
-from open_familyoffice.portfolios import weight
+from open_familyoffice.portfolios import contributions, weight
 from open_familyoffice.schedule import due
 from open_familyoffice.units import Portfolio, Registry
 from open_familyoffice.verdict import Case, judge
@@ -84,8 +87,8 @@ def rebalance(portfolio: Portfolio, excess: Mapping[str, Sequence[float]]) -> di
 
 def combine(portfolio: Portfolio, times: Sequence[str], horizon: str,
             members: Mapping[str, tuple[list[float], list[float], list[float]]],
-            ) -> tuple[list[float], list[float]]:  # fmt: skip
-    """The portfolio's return and its exposure at each time of its calendar.
+            ) -> tuple[list[float], list[float], dict[str, list[float]]]:  # fmt: skip
+    """The portfolio's return, its exposure and each sleeve's weight at each time of its calendar.
 
     Args:
         portfolio: The portfolio.
@@ -94,11 +97,16 @@ def combine(portfolio: Portfolio, times: Sequence[str], horizon: str,
         members: Each sleeve's :func:`aligned` series, by its strategy's id.
 
     Returns:
-        The returns and the exposures, one per time.
+        The returns and the exposures, one per time, and each sleeve's weight in each period,
+        by its id. A weight is the sleeve's value at the start of the period over the
+        bankroll's, so it drifts between rebalances, and the portfolio's return is the sum of
+        each weight times its sleeve's return (#1546). Once the bankroll is gone, each weight
+        is 0.
     """
-    values: dict[str, float] = {}
+    values: dict[str, float] = {}  # pragma: no mutate, equivalent: None is falsy too
     last: datetime | None = None
     returns, exposures = [], []
+    path: dict[str, list[float]] = {sid: [] for sid in members}
     for k, t in enumerate(times):
         now = datetime.fromisoformat(t)
         total = sum(values.values()) if values else 1.0
@@ -108,16 +116,21 @@ def combine(portfolio: Portfolio, times: Sequence[str], horizon: str,
         if total <= 0:  # the bankroll is gone
             returns.append(0.0)
             exposures.append(0.0)
+            for ws in path.values():
+                ws.append(0.0)
             continue
+        for sid, ws in path.items():
+            ws.append(values[sid] / total)  # the rebalance weighs every sleeve
         exposures.append(sum(v * members[sid][2][k] for sid, v in values.items()) / total)
         values = {sid: v * (1 + members[sid][0][k]) for sid, v in values.items()}
         returns.append(sum(values.values()) / total - 1)
-    return returns, exposures
+    return returns, exposures, path
 
 
 def evaluate(portfolio: Portfolio, replays: Mapping[str, Replay], horizon: str, at: datetime,
              *, bill_records: Sequence[dict[str, Any]] = (),
-             seed: int = 0) -> Evaluation:  # fmt: skip
+             seed: int = 0,  # pragma: no mutate, equivalent: StepM shows only a rejection
+             ) -> Evaluation:  # fmt: skip
     """Judge a portfolio of betting strategies against cash.
 
     Args:
@@ -130,14 +143,16 @@ def evaluate(portfolio: Portfolio, replays: Mapping[str, Replay], horizon: str, 
 
     Returns:
         The evaluation, of kind "portfolios". Its metrics add each sleeve's Sharpe ratio over
-        cash on the portfolio's calendar, and its members are the sleeves' returns there.
+        cash on the portfolio's calendar and each sleeve's contributions to the return and to
+        the risk, from its weight in each period (#1546). Its members are the sleeves' returns
+        there, and its weights are each sleeve's mean weight.
     """
     times = sorted({t for rep in replays.values() for t in rep.times})
     ends = [datetime.fromisoformat(t) for t in times]
     known = cash.bill_returns(bill_records, ends)
     bills = [known.get(end, 0.0) for end in ends]
     members = {sid: aligned(rep, times, bills) for sid, rep in replays.items()}
-    returns, exposures = combine(portfolio, times, horizon, members)
+    returns, exposures, path = combine(portfolio, times, horizon, members)
     pairs = zip(returns, bills, strict=True)  # pragma: no mutate, equivalent: one length
     excess = statistics.fmean(r - b for r, b in pairs)
     # One trial, whose DSR is its PSR, so the trials' variance isn't used. StepM's settings
@@ -152,12 +167,14 @@ def evaluate(portfolio: Portfolio, replays: Mapping[str, Replay], horizon: str, 
     sharpes = {f"sharpe over cash {sid}": cash.excess_sharpe(m[0], bills)
                for sid, m in members.items()}  # fmt: skip
     extra = {"sharpe over cash": cash.excess_sharpe(returns, bills), **sharpes,
-             "bets": Estimate(float(sum(rep.bets for rep in replays.values())))}  # fmt: skip
+             "bets": Estimate(float(sum(rep.bets for rep in replays.values()))),
+             **contributions({sid: m[0] for sid, m in members.items()}, path, returns)}  # fmt: skip
     rate = cash.check(bills if known else [], cash.gaps(known, ends))
     return replace(base, metrics={**base.metrics, **extra}, checks=(*base.checks, rate),
                    series=tuple(zip(times, returns, bills, strict=True)),  # pragma: no mutate
                    bills=tuple(bills) if known else (),
-                   members={sid: tuple(m[0]) for sid, m in members.items()})  # fmt: skip
+                   members={sid: tuple(m[0]) for sid, m in members.items()},
+                   weights={sid: statistics.fmean(ws) for sid, ws in path.items()})  # fmt: skip
 
 
 def holds_bets(registry: Registry, portfolio: Portfolio) -> bool:

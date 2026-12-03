@@ -31,18 +31,20 @@ NOW = datetime(2026, 1, 5, 10, 7, tzinfo=UTC)  # a fixed Monday, so that every u
 BAR = Bar("2026-01-05T00:00:00+00:00", {"Close": 100.0, "value": 100.0})  # both price fields
 
 
-def fetch(symbol: str, horizon: str, last: str | None) -> list[Bar]:
+def fetch(symbol: str, horizon: str, last: str | None, root: Path | None = None) -> list[Bar]:
     """A fake fetcher: :data:`BAR` for any series, with no network.
 
     Args:
         symbol: The series' symbol: unused.
         horizon: The horizon to pull at: unused.
         last: The time of the series' last known value: unused.
+        root: The store's root, which the tick passes to a rooted dataset such as
+            ``sec-text`` (``fetchers.ROOTED``): unused.
 
     Returns:
         The one bar.
     """
-    del symbol, horizon, last  # every series gets the same bar
+    del symbol, horizon, last, root  # every series gets the same bar
     return [BAR]
 
 

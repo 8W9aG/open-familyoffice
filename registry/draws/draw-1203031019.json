@@ -1,0 +1,16 @@
+{
+  "id": "draw-1203031019",
+  "drawn_at": "2026-12-03T03:10:19.955746+00:00",
+  "seed": 955746,
+  "kind": "strategies",
+  "mode": "revise",
+  "market": "equities",
+  "horizon": "weekly",
+  "unit": "hyg-equity-lead",
+  "notes": [],
+  "redraws": [
+    "market prediction markets: no registered dataset prices it"
+  ],
+  "suggestions": {},
+  "branch": "experiment/draw-1203031019"
+}
