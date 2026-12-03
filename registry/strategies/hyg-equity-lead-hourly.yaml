@@ -1,0 +1,27 @@
+name: High-yield bonds after an hour of rising stocks
+description: "Revision of hyg-equity-lead at the hourly horizon that Downing, Underwood and Xing (2009) measure. At the close of each hourly bar, it holds HYG (high-yield corporate bond ETF) for the next bar when SPY's return over the last hourly bar is above 0, and three-month Treasury bills otherwise. Stock returns lead the returns of high-yield bonds, which trade over the counter and catch up slowly. SPY is listed as a ticker only so that the rule can read it: a when-clause true only on HYG (its price over HYG's is exactly 1) keeps it out of the book (#1411). Yahoo keeps about 730 days of hourly bars, so statistical power is low. The benchmark is HYG bought and held. It is prelive: it trades nothing until promoted."
+horizon: hourly
+status: prelive
+family: hyg-equity-lead
+tickers: [HYG, SPY]
+benchmark: HYG
+parameters:
+  lookback: 1
+  zero: 0
+  one: 1
+rule:
+  score: price
+  when: return(ticker(SPY), lookback) > $zero and ratio(price, ticker(HYG)) >= $one and ratio(price, ticker(HYG)) <= $one
+  sizing:
+    weights: equal
+    side: long
+source:
+  cite: Downing, Underwood and Xing (2009)
+  published: 2009
+wanted:
+  - dataset: TRACE enhanced corporate bond trades
+    provider: FINRA (via WRDS)
+    access: paid
+    adds: "Intraday trade prices of the high-yield bonds that HYG holds, which lag stocks more than the ETF does, as Downing, Underwood and Xing (2009) measure."
+    expected: "A test of the lead on the bonds themselves, to tell whether it is gone or only arbitraged out of the ETF."
+    impact: medium
