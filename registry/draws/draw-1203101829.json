@@ -1,0 +1,40 @@
+{
+  "id": "draw-1203101829",
+  "drawn_at": "2026-12-03T10:18:29.696843+00:00",
+  "seed": 696843,
+  "kind": "strategies",
+  "mode": "explore",
+  "market": "equities",
+  "horizon": "quarterly",
+  "unit": null,
+  "notes": [],
+  "redraws": [
+    "market prediction markets: no registered dataset prices it",
+    "market futures options: no registered dataset prices it",
+    "market options: no registered dataset prices it"
+  ],
+  "suggestions": {
+    "tickers": [
+      "SPINCO-1902314",
+      "SPINCO-1722992",
+      "SPINCO-1630805",
+      "SPINCO-1788999",
+      "SPINCO-1790982"
+    ],
+    "datasets": [
+      "index-history",
+      "sec-xbrl",
+      "alpha-vantage",
+      "spinco-prices",
+      "sec-insiders"
+    ],
+    "signals": [
+      "sec-text",
+      "football-data",
+      "polymarket",
+      "optionsdx",
+      "sec-13f"
+    ]
+  },
+  "branch": "experiment/draw-1203101829"
+}
