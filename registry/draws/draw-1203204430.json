@@ -1,0 +1,34 @@
+{
+  "id": "draw-1203204430",
+  "drawn_at": "2026-12-03T20:44:30.807687+00:00",
+  "seed": 807687,
+  "kind": "strategies",
+  "mode": "explore",
+  "market": "crypto",
+  "horizon": "monthly",
+  "unit": null,
+  "notes": [],
+  "redraws": [
+    "market options: no registered dataset prices it",
+    "market futures options: no registered dataset prices it"
+  ],
+  "suggestions": {
+    "tickers": [
+      "BITO",
+      "ETH-USD",
+      "BTC-USD"
+    ],
+    "datasets": [
+      "coinbase-exchange",
+      "yahoo-finance"
+    ],
+    "signals": [
+      "spinco-prices",
+      "gdelt",
+      "polymarket",
+      "aqr-data-library",
+      "football-data"
+    ]
+  },
+  "branch": "experiment/draw-1203204430"
+}
