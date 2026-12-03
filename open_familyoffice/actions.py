@@ -7,7 +7,7 @@ divided the bars seen after it by the split. With no correction, a 4-for-1 split
 75% crash.
 
 An ex-date's bar carries the event: ``Stock Splits`` or ``Dividends``
-(:data:`open_familyoffice.fetchers.YAHOO_ACTIONS`). :func:`consistent` puts every bar on the
+(:data:`open_familyoffice.yahoo_rows.YAHOO_ACTIONS`). :func:`consistent` puts every bar on the
 share basis of a time t. It uses only the bars and events seen by t, so a backtest at t sees no
 later split.
 

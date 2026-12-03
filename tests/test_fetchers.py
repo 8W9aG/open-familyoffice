@@ -89,9 +89,7 @@ def test_yahoo_takes_a_time_with_no_zone_as_utc(monkeypatch):
     [
         ("hourly", None, {"interval": "1h", "period": "730d"}),
         ("daily", None, {"interval": "1d", "period": "max"}),
-        ("weekly", None, {"interval": "1wk", "period": "max"}),
-        ("monthly", "2026-01-10T00:00:00+00:00", {"interval": "1mo", "start": "2026-01-03"}),
-        ("quarterly", "2026-01-10T15:00:00+00:00", {"interval": "3mo", "start": "2026-01-03"}),
+        ("daily", "2026-01-10T15:00:00+00:00", {"interval": "1d", "start": "2026-01-03"}),
     ],
 )
 def test_yahoo_asks_for_all_history_first_then_from_a_week_before_the_last_value(
@@ -99,6 +97,14 @@ def test_yahoo_asks_for_all_history_first_then_from_a_week_before_the_last_value
 ):
     yahoo("SPY", horizon, last)
     assert yf == [{"symbol": "SPY", "auto_adjust": False, "actions": True, **expected}]
+
+
+@pytest.mark.parametrize("horizon", ["weekly", "monthly", "quarterly"])
+def test_yahoo_refuses_bars_that_are_not_daily_or_hourly_before_it_calls_yahoo(yf, horizon):
+    # Quarterly bars once went into a daily file (#1548). Only daily and hourly have files.
+    with pytest.raises(ValueError, match=f"^Yahoo bars are hourly or daily, not '{horizon}'$"):
+        yahoo("SPY", horizon, None)
+    assert yf == []
 
 
 def _fake_fred(monkeypatch, vintages, observations):
