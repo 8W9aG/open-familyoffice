@@ -7,3 +7,6 @@ fees: coinbase-advanced-us
 sources:
   - dataset: yahoo-finance
     symbol: BTC-USD
+hourly:
+  dataset: coinbase-exchange
+  symbol: BTC-USD

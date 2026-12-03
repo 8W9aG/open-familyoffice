@@ -10,10 +10,10 @@ from __future__ import annotations
 
 from datetime import UTC, datetime
 
+from open_familyoffice.units import DAILY as DAILY  # re-exported: the bars' names live in units
 from open_familyoffice.units import HORIZONS
+from open_familyoffice.units import HOURLY as HOURLY
 
-DAILY = "daily"  # the bars of every series, except an hourly unit's
-HOURLY = "hourly"  # the bars of an hourly unit's series, which the store keeps apart (#840)
 BAR_HORIZONS = (DAILY, HOURLY)  # the horizons that a series' bars can have
 
 

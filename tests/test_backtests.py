@@ -268,6 +268,7 @@ def test_pull_strategy_pulls_an_hourly_rule_s_page_views_as_daily_bars(tmp_path)
     views = [Bar("2026-11-30T00:00:00+00:00", {wikipedia.VIEWS: 5.0})]
     bar = [Bar("2026-11-30T15:00:00+00:00", {"Close": 1.0, "value": 4.0})]
     fetchers = {"yahoo-finance": lambda *_: bar, "alpha-vantage": lambda *_: [],
+                "alpha-vantage-intraday": lambda *_: bar,  # the benchmark SPY's hourly bars
                 "fred": lambda *_: bar, wikipedia.DATASET: lambda *_: views}  # fmt: skip
     now = datetime(2026, 12, 1, tzinfo=UTC)
     statuses = backtest.pull_strategy(REGISTRY, unit, tmp_path, fetchers, now)

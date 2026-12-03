@@ -281,7 +281,7 @@ def for_strategy(
     from open_familyoffice.harness import simulate, strategy_policy
 
     # Rebuild the policy on each scaled record set so the feed exposes only the scaled past.
-    price_sources = {registry.tickers[t].sources[0] for t in strategy.tickers}
+    price_sources = {registry.tickers[t].price_in(records) for t in strategy.tickers}
 
     def rerun(sm: Market, sr: Records) -> Run:
         """Simulate the strategy on a scaled crisis market and record set.
@@ -330,7 +330,7 @@ def for_portfolio(
     # Rebuild the combined policy on each scaled record set so every holding sees scaled past.
     held = [registry.strategies[h.strategy] for h in portfolio.holdings]
     horizon = finest([s.horizon for s in held])
-    price_sources = {registry.tickers[t].sources[0] for s in held for t in s.tickers}
+    price_sources = {registry.tickers[t].price_in(records) for s in held for t in s.tickers}
 
     def rerun(sm: Market, sr: Records) -> Run:
         """Simulate the portfolio on a scaled crisis market and record set.
