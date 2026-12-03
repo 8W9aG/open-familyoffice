@@ -1,0 +1,35 @@
+name: Back the team for which the match decides something against an opponent for which it decides nothing
+description: "Goddard and Asimakopoulos (2004) on the Premier League (E0), the Championship (E1), League One (E2) and League Two (E3). Before each match date, it builds each division's table for the season from the earlier results, with no point deductions. A match is significant for a team when the team can still reach the top places (1 in E0, 6 in E1 and E2, 7 in E3) or can still be relegated (3 in E0 and E1, 4 in E2, 2 in E3, and 1 in E3 to 2001-02), with each other team projected to take one point from each match it has left. When the match is significant for one team only, it bets one unit, 1% of the bankroll, on that team to win, at the best pre-match price among the individual bookmakers in football-data's files (not the Avg or Max summaries, and not the Betfair exchange). Draws aren't bet. The benchmark is cash. It is prelive: it trades nothing until promoted."
+horizon: monthly
+status: prelive
+tickers: [E0, E1, E2, E3]
+benchmark: cash
+parameters:
+  E0_top: 1
+  E1_top: 6
+  E2_top: 6
+  E3_top: 7
+  E0_relegated: 3
+  E1_relegated: 3
+  E2_relegated: 4
+  E3_relegated: 2
+  E3_0001_relegated: 1
+  E3_0102_relegated: 1
+  unit_stake: 0.01
+source:
+  cite: Goddard and Asimakopoulos (2004)
+  sample_end: 2002
+  published: 2004
+wanted:
+  - dataset: league-point-deductions
+    provider: rsssf.com league tables
+    access: free
+    adds: Each season's point deductions and final tables, to build the true table and tie-breaks
+    expected: Removes false significant matches for clubs in administration in E1 to E3, and tells an outcome that is already decided from one that is still open
+    impact: medium
+  - dataset: football-lineups
+    provider: football-data.co.uk has none; FBref or Transfermarkt match lineups
+    access: free
+    adds: Each team's starting lineup and the minutes its regular starters played
+    expected: Measures whether the team with nothing at stake rests players, the mechanism's channel, which the odds may price only once lineups are known
+    impact: medium
