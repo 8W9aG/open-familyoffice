@@ -1,0 +1,26 @@
+name: Small-cap and emerging-market ETFs held overnight only
+description: "Lou, Polk and Skouras's overnight premium (2019) on the iShares Russell 2000 ETF (IWM) and the iShares MSCI Emerging Markets ETF (EEM). Each trading day it buys the two in equal shares on the 15:30 New York bar, filling at the 16:00 close, holds them over the night and the 09:30 to 10:30 bar, and holds three-month bills from 10:30 to 16:00. Yahoo's first hourly bar ends at 10:30, so the hold includes the first hour of trading. Yahoo keeps about two years of hourly bars, so the test has little power. The benchmark is cash (the three-month bill rate). It is prelive: it trades nothing until promoted."
+horizon: hourly
+status: prelive
+benchmark: cash
+tickers: [IWM, EEM]
+parameters:
+  close_hour: 15.5
+rule:
+  score: price
+  when: clock(America/New_York) >= $close_hour
+  sizing:
+    weights: equal
+    side: long
+source:
+  cite: Lou, Polk and Skouras (2019)
+  sample_end: 2013
+  published: 2019
+wanted:
+  - dataset: polygon-us-etf-intraday
+    provider: Polygon.io
+    access: paid
+    cost: "$29/month"
+    adds: "Twenty years of intraday bars for IWM and EEM, with the official open, in place of Yahoo's two years of hourly bars."
+    expected: "A close-to-open hold with no first hour of trading, over a sample with crises, with the power to tell a 3 bps a day night premium from noise."
+    impact: high

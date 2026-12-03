@@ -1,0 +1,36 @@
+{
+  "id": "draw-1203042645",
+  "drawn_at": "2026-12-03T04:26:45.757709+00:00",
+  "seed": 757709,
+  "kind": "strategies",
+  "mode": "explore",
+  "market": "equities",
+  "horizon": "hourly",
+  "unit": null,
+  "notes": [],
+  "redraws": [
+    "market futures options: no registered dataset prices it",
+    "market prediction markets: no registered dataset prices it",
+    "market options: no registered dataset prices it"
+  ],
+  "suggestions": {
+    "tickers": [
+      "VNQ",
+      "SPYD",
+      "IWM",
+      "SMH",
+      "EEM"
+    ],
+    "datasets": [
+      "yahoo-finance"
+    ],
+    "signals": [
+      "spinco-prices-av",
+      "sec-insiders",
+      "kalshi",
+      "sec-13f",
+      "football-data"
+    ]
+  },
+  "branch": "experiment/draw-1203042645"
+}
