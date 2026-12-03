@@ -1,0 +1,35 @@
+{
+  "id": "draw-1203205648",
+  "drawn_at": "2026-12-03T20:56:48.848464+00:00",
+  "seed": 848464,
+  "kind": "strategies",
+  "mode": "explore",
+  "market": "fx",
+  "horizon": "quarterly",
+  "unit": null,
+  "notes": [],
+  "redraws": [
+    "market options: no registered dataset prices it",
+    "market futures options: no registered dataset prices it"
+  ],
+  "suggestions": {
+    "tickers": [
+      "USDCHF",
+      "USDCAD",
+      "GBPUSD",
+      "NZDUSD",
+      "AUDUSD"
+    ],
+    "datasets": [
+      "yahoo-finance"
+    ],
+    "signals": [
+      "databento-cme",
+      "spinco-prices-av",
+      "french-library",
+      "sec-insiders",
+      "norgate-futures"
+    ]
+  },
+  "branch": "experiment/draw-1203205648"
+}
