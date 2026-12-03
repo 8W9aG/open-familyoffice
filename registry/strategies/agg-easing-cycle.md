@@ -72,4 +72,4 @@ The harness ran the spec from October 2003 to December 2026 (`backtests/agg-easi
 
 ## Literature issues opened
 
-- #1739: Jensen, Mercer and Johnson (1996).
+- Jensen, Mercer and Johnson (1996), #1739.
