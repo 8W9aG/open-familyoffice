@@ -200,7 +200,7 @@ def test_writeup_escapes_raw_html_keeps_tables_and_runs_redaction(tmp_path, monk
         seen.append(text)
         return text.replace("Intro", "Redacted")
 
-    monkeypatch.setattr(site, "redact_text", fake_redact)
+    monkeypatch.setattr(writeup, "redact_text", fake_redact)
     parts = writeup.render(tmp_path, "strategies", "demo")
     rendered = parts["writeup"]
     assert rendered is not None and parts["brief"] is None
