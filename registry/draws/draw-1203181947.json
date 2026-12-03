@@ -1,0 +1,33 @@
+{
+  "id": "draw-1203181947",
+  "drawn_at": "2026-12-03T18:19:47.705262+00:00",
+  "seed": 705262,
+  "kind": "strategies",
+  "mode": "explore",
+  "market": "bonds",
+  "horizon": "weekly",
+  "unit": null,
+  "notes": [],
+  "redraws": [
+    "market futures options: no registered dataset prices it"
+  ],
+  "suggestions": {
+    "tickers": [
+      "AGG",
+      "IEF",
+      "HYG",
+      "TLT"
+    ],
+    "datasets": [
+      "yahoo-finance"
+    ],
+    "signals": [
+      "optionsdx",
+      "spinco-prices",
+      "coinbase-exchange",
+      "kalshi",
+      "sec-xbrl"
+    ]
+  },
+  "branch": "experiment/draw-1203181947"
+}
