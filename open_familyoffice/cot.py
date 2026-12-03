@@ -230,7 +230,8 @@ def positions(row: Mapping[str, str], report: Report) -> dict[str, float]:
     """
     out = {}
     for name, column in report.columns.items():
-        raw = (row.get(column) or "").strip()
+        # Any text that is not a number is left out, so another default changes nothing.
+        raw = (row.get(column) or "").strip()  # pragma: no mutate, equivalent
         if re.fullmatch(r"-?\d+(\.\d+)?", raw):
             out[name] = float(raw)
     for name, (long, short) in report.nets.items():

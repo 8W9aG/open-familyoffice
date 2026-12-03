@@ -33,6 +33,9 @@ def test_the_schedule_page_gives_each_year_s_days_in_either_shape():
                date(2010, 11, 19)],
     }  # fmt: skip
     assert cal.schedule_days("<p>no schedule</p>") == {}
+    # Only what comes before the first footnote is a release day.
+    twice = "<p>2026 Dates</p><p>May 1</p>*Delayed release date<p>2027 Dates</p><p>May 7</p>"
+    assert cal.schedule_days(twice + "*Delayed release date") == {2026: [date(2026, 5, 1)]}
 
 
 def test_a_report_comes_out_on_the_first_listed_day_after_it():
@@ -52,6 +55,7 @@ def test_federal_holidays_are_on_their_observed_days():
     assert date(2021, 6, 18) in cal.federal_holidays(2021)  # Juneteenth on a Saturday
     assert date(2005, 12, 26) in cal.federal_holidays(2005)  # Christmas on a Sunday
     assert cal._nth(2024, 12, 0, -1) == date(2024, 12, 30)  # December's last Monday
+    assert cal._nth(2026, 8, 4, -1) == date(2026, 8, 28)  # a month that ends on a Monday
 
 
 @pytest.mark.parametrize(("report", "out"), [
@@ -92,6 +96,7 @@ def test_each_era_takes_its_own_record_of_the_release():
     assert cal.release_time(date(1996, 1, 16), days) == _et(date(1996, 3, 1), cal.UNKNOWN)
     assert cal.release_time(date(1996, 1, 23), days) == _et(date(1996, 2, 6), cal.UNKNOWN)
     assert cal.release_time(date(1995, 10, 31), days) == _et(date(1995, 11, 14), cal.UNKNOWN)
+    assert cal.release_time(date(2001, 1, 1), days) == _et(date(2001, 1, 5))  # the rule
     assert cal.release_time(date(2001, 1, 2), days) == _et(date(2001, 1, 5))  # the rule
     assert cal.release_time(date(2009, 11, 24), days) == _et(date(2009, 11, 30))  # the rule
     assert cal.release_time(date(2009, 12, 29), days) == _et(date(2010, 1, 4))  # the schedule

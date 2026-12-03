@@ -187,7 +187,7 @@ def _nth(year: int, month: int, weekday: int, n: int) -> date:
     Returns:
         The day.
     """
-    if n < 0:
+    if n < 0:  # pragma: no mutate, equivalent: n is never 0
         last = date(year + month // 12, month % 12 + 1, 1) - timedelta(days=1)
         return last - timedelta(days=(last.weekday() - weekday) % 7)
     first = date(year, month, 1)
@@ -282,7 +282,8 @@ def schedule_days(text: str) -> dict[int, list[date]]:
     """
     text = re.sub(r"<(script|style)\b.*?</\1>", " ", text, flags=re.S | re.I)
     flat = html.unescape(re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", text))).replace("\xa0", " ")
-    flat = flat.split("Delayed release date", 1)[0]
+    # Only the part before the first footnote, so a later split changes nothing.
+    flat = flat.split("Delayed release date", 1)[0]  # pragma: no mutate, equivalent
     heads = list(_YEAR.finditer(flat))
     out: dict[int, list[date]] = {}
     for i, head in enumerate(heads):

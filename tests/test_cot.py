@@ -158,6 +158,7 @@ def test_a_market_s_series_asks_for_its_code_from_where_it_starts():
         params["$where"] == "cftc_contract_market_code = '088691' AND "
         "report_date_as_yyyy_mm_dd >= '1991-01-01'"
     )
+    assert params["$limit"] == "50000"
     assert params["$order"] == cot.DATE and "$select" not in params and "$group" not in params
     cot.pull_symbol("legacy.6E", None, get, NOW)  # the ECU before the euro
     assert _params(get.asked[-1])["$where"].endswith(">= '1999-01-01'")
@@ -208,7 +209,7 @@ def test_fetch_names_the_project_and_reads_the_reply(monkeypatch):
             return False
 
         def read(self, n):
-            return "caf\xe9".encode()[:n]
+            return b"caf\xff"[:n]  # not UTF-8
 
     asked = {}
 
@@ -218,5 +219,5 @@ def test_fetch_names_the_project_and_reads_the_reply(monkeypatch):
         return Reply()
 
     monkeypatch.setattr(cot.urllib.request, "urlopen", urlopen)
-    assert cot.fetch(cot.SCHEDULE) == "caf\xe9"
+    assert cot.fetch(cot.SCHEDULE) == "caf\ufffd"  # replaced, not refused
     assert asked == {"url": cot.SCHEDULE, "agent": "open-familyoffice", "timeout": 120}
