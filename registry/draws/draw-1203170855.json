@@ -1,0 +1,37 @@
+{
+  "id": "draw-1203170855",
+  "drawn_at": "2026-12-03T17:08:55.314120+00:00",
+  "seed": 314120,
+  "kind": "strategies",
+  "mode": "explore",
+  "market": "fx",
+  "horizon": "hourly",
+  "unit": null,
+  "notes": [
+    "horizon hourly: no ticker in fx has a long hourly source, so a backtest reads about 730 days of Yahoo's hourly bars, too few to judge (#1360)"
+  ],
+  "redraws": [
+    "market futures options: no registered dataset prices it",
+    "market options: no registered dataset prices it"
+  ],
+  "suggestions": {
+    "tickers": [
+      "USDCHF",
+      "USDCAD",
+      "GBPUSD",
+      "NZDUSD",
+      "AUDUSD"
+    ],
+    "datasets": [
+      "yahoo-finance"
+    ],
+    "signals": [
+      "aqr-data-library",
+      "sec-insiders",
+      "alpha-vantage-intraday",
+      "sec-xbrl",
+      "gdelt"
+    ]
+  },
+  "branch": "experiment/draw-1203170855"
+}
