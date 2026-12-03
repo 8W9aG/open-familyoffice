@@ -1,0 +1,9 @@
+name: Bank of Canada policy decisions, scheduled and unscheduled
+market: economic
+venue: Bank of Canada, fixed announcement dates
+regulated: false
+currency: CAD
+tradable: false
+sources:
+  - dataset: macro-calendar
+    symbol: boc.decision

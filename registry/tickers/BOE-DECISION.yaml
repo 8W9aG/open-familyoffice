@@ -1,0 +1,9 @@
+name: Bank of England policy decisions, scheduled and unscheduled
+market: economic
+venue: Bank of England, Monetary Policy Committee
+regulated: false
+currency: GBP
+tradable: false
+sources:
+  - dataset: macro-calendar
+    symbol: boe.decision

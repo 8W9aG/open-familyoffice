@@ -1,0 +1,528 @@
+"""Five central banks' policy decisions as point-in-time events (#1399)."""
+
+import io
+import zipfile
+from datetime import UTC, date, datetime, time
+
+import pytest
+
+from open_familyoffice import bank_pages, boj_pages
+from open_familyoffice import central_bank_pages as pages
+from open_familyoffice import central_banks as cb
+from open_familyoffice.central_banks import BOC, BOE, BOJ, ECB, RBA, Decision
+from open_familyoffice.fomc import NONE_KNOWN
+from open_familyoffice.store import KNOWN
+
+NOW = datetime(2026, 12, 3, 12, tzinfo=UTC)
+
+
+def _at(bank: str, day: date) -> float:
+    return cb.moment(bank, day, time(0)).timestamp()
+
+
+def _utc(bank: str, day: date, at: time) -> str:
+    return cb.moment(bank, day, at).astimezone(UTC).isoformat()
+
+
+# --- central_banks: the bars ---------------------------------------------------------------
+
+
+def test_a_scheduled_decision_is_known_from_its_year_or_its_last_change():
+    plain = Decision(date(2026, 3, 19), time(12), True)
+    assert cb.known(BOE, plain) == cb.moment(BOE, date(2026, 1, 1), time(0))
+    moved = Decision(date(2026, 3, 19), time(12), True, date(2026, 2, 10))
+    assert cb.known(BOE, moved) == cb.moment(BOE, date(2026, 2, 11), time(0))
+    old = Decision(date(2026, 3, 19), time(12), True, date(2025, 12, 20))  # before its year
+    assert cb.known(BOE, old) == cb.moment(BOE, date(2026, 1, 1), time(0))
+    called = Decision(date(2026, 3, 19), time(12), False, date(2026, 2, 10))
+    assert cb.known(BOE, called) == cb.moment(BOE, date(2026, 3, 20), time(0))
+
+
+def test_a_decision_bar_is_at_its_time_in_the_bank_s_zone():
+    bars = cb.decisions(ECB, [Decision(date(2026, 7, 23), time(14, 15), True),
+                              Decision(date(2026, 1, 22), time(14, 15), True)])  # fmt: skip
+    assert [b.time for b in bars] == ["2026-01-22T13:15:00+00:00", "2026-07-23T12:15:00+00:00"]
+    assert bars[0].values == {"scheduled": 1.0,
+                              KNOWN: _at(ECB, date(2026, 1, 1))}  # fmt: skip
+
+
+def test_an_unscheduled_decision_is_known_only_the_day_after():
+    (bar,) = cb.decisions(BOC, [Decision(date(2020, 3, 13), None, False)])
+    assert bar.time == _utc(BOC, date(2020, 3, 13), time(0))
+    assert bar.values == {"scheduled": 0.0,
+                          KNOWN: _at(BOC, date(2020, 3, 14))}  # fmt: skip
+    (timed,) = cb.decisions(BOJ, [Decision(date(2008, 10, 14), time(21, 38), False)])
+    assert timed.time == _utc(BOJ, date(2008, 10, 14), time(21, 38))
+
+
+def test_a_decision_known_only_after_its_time_is_unscheduled():
+    # The schedule changed on the day before, so the decision is known from 00:00 of its day.
+    # That is not before a decision at 00:00, but it is before one at noon.
+    early = Decision(date(2020, 3, 16), None, True, date(2020, 3, 15))
+    late = Decision(date(2020, 3, 16), time(12), True, date(2020, 3, 15))
+    assert not cb.ahead_of_time(BOJ, early) and cb.ahead_of_time(BOJ, late)
+    (bar,) = cb.decisions(BOJ, [early])
+    assert bar.values == {"scheduled": 0.0,
+                          KNOWN: _at(BOJ, date(2020, 3, 17))}  # fmt: skip
+
+
+def test_two_decisions_on_one_day_are_one_bar_the_later():
+    bars = cb.decisions(RBA, [Decision(date(2026, 2, 3), time(14, 30), True),
+                              Decision(date(2026, 2, 3), None, False)])  # fmt: skip
+    assert len(bars) == 1 and bars[0].time == _utc(RBA, date(2026, 2, 3), time(14, 30))
+    assert bars[0].values["scheduled"] == 1.0
+
+
+def test_ahead_counts_the_weekdays_to_the_next_known_decision():
+    found = [Decision(date(2026, 1, 8), time(12), True),  # a Thursday
+             Decision(date(2026, 1, 13), None, False),  # unscheduled: never counted
+             Decision(date(2026, 1, 15), time(12), True, date(2026, 1, 13))]  # fmt: skip
+    bars = cb.ahead(BOE, found, date(2026, 1, 16))
+    days = {b.time[:10]: b.values["days"] for b in bars}
+    assert days == {
+        "2026-01-08": 0.0, "2026-01-09": NONE_KNOWN, "2026-01-12": NONE_KNOWN,
+        "2026-01-13": NONE_KNOWN, "2026-01-14": 1.0, "2026-01-15": 0.0,
+        "2026-01-16": NONE_KNOWN,
+    }  # fmt: skip
+    assert bars[0].time == _utc(BOE, date(2026, 1, 8), time(0))
+    assert all(KNOWN not in b.values for b in bars)
+    assert cb.ahead(BOE, [], date(2026, 1, 16)) == []
+
+
+def test_ahead_skips_a_decision_not_yet_known_for_a_later_one_that_is():
+    found = [Decision(date(2026, 1, 5), time(12), True),
+             Decision(date(2026, 1, 7), time(12), True, date(2026, 1, 6)),  # known 7 Jan
+             Decision(date(2026, 1, 9), time(12), True)]  # fmt: skip
+    days = [b.values["days"] for b in cb.ahead(BOE, found, date(2026, 1, 6))]
+    assert days == [0.0, 3.0]  # on 6 January the 9th is known and the 7th isn't
+
+
+def test_bars_keep_only_decisions_that_have_passed():
+    found = [
+        Decision(date(2026, 12, 3), time(12), True),
+        Decision(date(2026, 12, 4), time(12), True),
+    ]
+    at_noon = datetime(2026, 12, 3, 12, tzinfo=UTC)  # 12:00 London is 12:00 UTC in December
+    assert len(cb.bars(BOE, "decision", found, at_noon)) == 1
+    assert cb.bars(BOE, "decision", found, at_noon.replace(minute=0, hour=11)) == []
+    ahead = cb.bars(BOE, "ahead", found, at_noon)
+    assert ahead[-1].time == _utc(BOE, date(2026, 12, 3), time(0))
+    # The last day of ahead is the day in the bank's zone: already 4 December in Sydney.
+    late = datetime(2026, 12, 3, 14, tzinfo=UTC)
+    assert cb.bars(RBA, "ahead", found, late)[-1].time == _utc(RBA, date(2026, 12, 4), time(0))
+
+
+def test_an_unknown_bank_or_series_is_refused():
+    with pytest.raises(ValueError, match="fed.decision is not one of ecb.decision, ecb.ahead"):
+        cb.bars("fed", "decision", [], NOW)
+    with pytest.raises(ValueError, match="ecb.minutes"):
+        cb.pull(ECB, "minutes", lambda bank: [])
+
+
+def test_pull_reads_each_bank_once_an_hour(monkeypatch):
+    monkeypatch.setattr(cb, "_CACHE", {})
+    calls = []
+
+    def read(bank):
+        calls.append(bank)
+        return [Decision(date(2026, 11, 5), time(12), True)]
+
+    assert len(cb.pull(BOE, "decision", read, NOW)) == 1
+    assert len(cb.pull(BOE, "ahead", read, NOW.replace(minute=59))) > 1
+    cb.pull(ECB, "decision", read, NOW)
+    assert calls == [BOE, ECB]
+    cb.pull(BOE, "decision", read, NOW.replace(hour=13))
+    assert calls == [BOE, ECB, BOE] and list(cb._CACHE) == ["2026-12-03T13"]
+
+
+def test_pull_defaults_to_now(monkeypatch):
+    monkeypatch.setattr(cb, "_CACHE", {})
+    bars = cb.pull(RBA, "decision", lambda bank: [Decision(date(2020, 2, 4), time(14, 30), True)])
+    assert len(bars) == 1
+    assert list(cb._CACHE) == [datetime.now(UTC).strftime("%Y-%m-%dT%H")]
+
+
+def test_the_macro_calendar_reads_a_bank_series(monkeypatch):
+    from open_familyoffice import fetchers
+
+    asked = []
+    monkeypatch.setattr(
+        cb, "pull", lambda bank, series, read: asked.append((bank, series, read)) or []
+    )
+    assert fetchers.macro_calendar("boj.ahead", "daily", None) == []
+    assert asked == [(BOJ, "ahead", pages.read)]
+
+
+def test_every_series_has_a_ticker():
+    from pathlib import Path
+
+    import yaml
+
+    symbols = {s["symbol"] for p in Path("registry/tickers").glob("*.yaml")
+               for s in yaml.safe_load(p.read_text()).get("sources", [])
+               if s["dataset"] == "macro-calendar"}  # fmt: skip
+    assert {f"{b}.{s}" for b in cb.BANKS for s in cb.SERIES} <= symbols
+
+
+# --- central_bank_pages: the parsers -------------------------------------------------------
+
+
+def _ecb_item(day: str, title: str, href: str = "/press/pr/date/2026/html/ecb.mp.en.html") -> str:
+    return (f'<dt isoDate="{day}"><div class="date">{day}</div></dt><dd><div class="title">'
+            f'<a href="{href}">{title}</a></div></dd>\n')  # fmt: skip
+
+
+def test_the_ecb_s_list_gives_the_days_of_its_decisions():
+    page = "".join([
+        _ecb_item("2026-10-29", "Monetary policy decisions"),
+        _ecb_item("2016-12-08", "Monetary Policy Decisions"),  # 2016's case
+        _ecb_item("2026-11-27", "Meeting of 28-29 October 2026", "/press/accounts/2026/x.html"),
+        _ecb_item("2026-10-29", "ECB adjusts remuneration of minimum reserves"),
+        _ecb_item("2026-09-10", "Monetary policy decisions", "/press/pressconf/x.pdf"),
+    ])  # fmt: skip
+    assert pages.ecb_decisions(page) == [date(2016, 12, 8), date(2026, 10, 29)]
+
+
+def test_the_ecb_s_calendar_gives_the_meetings_to_come():
+    page = ("<p>16/12/2026 Governing Council of the ECB: monetary policy meeting in Frankfurt "
+            "(Day 1)</p><p>17/12/2026 Governing Council of the ECB: monetary policy meeting in "
+            "Frankfurt (Day 2), followed by press conference</p><p>24/02/2027 Governing "
+            "Council of the ECB: non-monetary policy meeting (virtual)</p><p>04/02/2027 "
+            "Governing Council of the ECB: monetary policy meeting, followed by press "
+            "conference</p>")  # fmt: skip
+    assert pages.ecb_meetings(page) == [date(2026, 12, 17), date(2027, 2, 4)]
+
+
+def test_the_ecb_s_time_moved_on_21_july_2022():
+    assert pages.ecb_time(date(2022, 6, 9)) == time(13, 45)
+    assert pages.ecb_time(date(2022, 7, 21)) == time(14, 15)
+
+
+def _workbook(rows: list[list[str]]) -> bytes:
+    """A workbook with one sheet, BOE_SHEET, of values in columns B and C (no shared strings)."""
+    main = "http://schemas.openxmlformats.org/spreadsheetml/2006/main"
+    rel = "http://schemas.openxmlformats.org/officeDocument/2006/relationships"
+    cells = ""
+    for i, row in enumerate(rows, 1):
+        values = "".join(f'<c r="{"BC"[n]}{i}"><v>{v}</v></c>' for n, v in enumerate(row))
+        cells += f'<row r="{i}">{values}</row>'
+    out = io.BytesIO()
+    with zipfile.ZipFile(out, "w") as z:
+        z.writestr(
+            "xl/workbook.xml",
+            f'<workbook xmlns="{main}" xmlns:r="{rel}"><sheets>'
+            f'<sheet name="{pages.BOE_SHEET}" sheetId="1" r:id="rId1"/></sheets></workbook>',
+        )
+        z.writestr(
+            "xl/_rels/workbook.xml.rels",
+            '<Relationships><Relationship Id="rId1" '
+            'Target="worksheets/sheet1.xml"/></Relationships>',
+        )
+        z.writestr("xl/worksheets/sheet1.xml", f'<worksheet xmlns="{main}"><sheetData>{cells}'
+                   "</sheetData></worksheet>")  # fmt: skip
+    return out.getvalue()
+
+
+def test_the_boe_s_votes_give_the_days_of_its_announcements():
+    data = _workbook([
+        ["Voted to increase", "15"],  # a summary row
+        ["35587", "6.5000000000000002E-2"],  # 6 June 1997
+        ["41556", "5.0000000000000001E-3"],  # 9 October 2013: announced on the 10th
+        ["46331", "0.04"],  # 5 November 2026
+        ["46332", "Increase"],  # not a rate
+    ])  # fmt: skip
+    assert pages.boe_votes(data) == [date(1997, 6, 6), date(2013, 10, 10), date(2026, 11, 5)]
+
+
+def test_the_boe_s_page_gives_the_dates_to_come():
+    page = (
+        "<h2>2026 confirmed dates</h2><p>Thursday 17 December</p><p>December MPC Summary</p>"
+        "<p>Current Bank Rate 4% Next due: 17 December 2026</p>"
+        "<h2>2027 provisional dates</h2><p>Thursday 4 February</p><p>Wednesday 17 March</p>"
+    )
+    assert pages.boe_dates(page) == [date(2026, 12, 17), date(2027, 2, 4), date(2027, 3, 17)]
+    assert pages.boe_dates("<p>Thursday 4 February</p>") == []  # no year's heading
+
+
+@pytest.mark.parametrize(
+    ("text", "year", "day"),
+    [
+        ("Meeting on December 17 and 18, 2009", 2010, date(2009, 12, 18)),
+        ("Meeting on December 15", 1998, date(1998, 12, 15)),
+        ("Meetingon October 13", 1999, date(1999, 10, 13)),
+        ("Apr. 30 (Wed.), May 1 (Thurs.)", 2025, date(2025, 5, 1)),
+        ("Sept. 17 (Thurs.), 18 (Fri.)", 2026, date(2026, 9, 18)),
+        ("2–3 February", 2026, date(2026, 2, 3)),
+        ("31 July–1 August", 2028, date(2028, 8, 1)),
+    ],
+)
+def test_a_meeting_s_last_day(text, year, day):
+    assert bank_pages.last_day(text, year) == day
+
+
+def test_a_meeting_with_no_day_is_refused():
+    with pytest.raises(ValueError, match="can't read the meeting 'Meeting on'"):
+        bank_pages.last_day("Meeting on", 2026)
+    with pytest.raises(ValueError, match="can't read the meeting '17 and 18'"):
+        bank_pages.last_day("17 and 18", 2026)
+    with pytest.raises(ValueError, match="no month is called 'Ju'"):
+        bank_pages.month("Ju")
+
+
+def _table(rows: list[list[str]], caption: str = "") -> str:
+    body = "".join("<tr>" + "".join(f"<td>{c}</td>" for c in row) + "</tr>" for row in rows)
+    return f"<table><caption>{caption}</caption><tr><th>Date</th><th>Title</th></tr>{body}</table>"
+
+
+def test_the_boj_s_minutes_give_each_meeting_held():
+    page = "<main>" + _table([
+        ["Jan. 29, 2010", "Meeting on December 17 and 18, 2009 [PDF 74KB]"],
+        ["Jan. 29, 2010", "Meeting on December 1, 2009 [PDF 32KB]"],
+        ["Feb. 24, 2009", "Minutes of something else"],
+        ["Feb. 24, 2009"],
+    ]) + "</main>"  # fmt: skip
+    assert boj_pages.boj_minutes(page, 2009) == [date(2009, 12, 1), date(2009, 12, 18)]
+
+
+def test_the_boj_s_schedule_gives_each_year_s_meetings():
+    page = (_table([["Date of MPM", "Release"], ["Jan. 22 (Thurs.), 23 (Fri.) [PDF 171KB]", "x"],
+                    ["Dec. 17 (Thurs.), 18 (Fri.)", "Jan. 27 (Wed.), 2027"]], "Table : 2026")
+            + _table([["Jan. 21 (Thurs.), 22 (Fri.)", "x"]], "Table : 2027"))  # fmt: skip
+    assert boj_pages.boj_schedule(page) == [
+        date(2026, 1, 23),
+        date(2026, 12, 18),
+        date(2027, 1, 22),
+    ]
+
+
+def test_the_boj_s_statements_give_a_time_where_they_have_one():
+    page = _table([
+        ["Dec. 19, 2008", "On Monetary Policy Decisions (Announced at 2:05 p.m.)"],
+        ["Oct. 14, 2008", "Announcement (unchanged, Announced at 9:38 pm) [PDF 54KB]"],
+        ["Oct. 14, 2008", "Statement (Announced at 12:34 pm)"],  # the later time is kept
+        ["Sept. 17, 2008", "Statement on Monetary Policy (Announced at 12:47 pm)"],
+        ["Nov. 21, 2008", "Statement on Monetary Policy (Announced at 11:34 am)"],
+        ["Jan. 22, 2016", "Statement on Monetary Policy [PDF 20KB]"],  # no time
+        ["No date", "Announced at 1:00 p.m."],
+    ])  # fmt: skip
+    assert boj_pages.boj_times(page) == {
+        date(2008, 12, 19): time(14, 5), date(2008, 10, 14): time(21, 38),
+        date(2008, 9, 17): time(12, 47), date(2008, 11, 21): time(11, 34),
+    }  # fmt: skip
+    noon = _table([["Jan. 4, 2010", "Statement (Announced at 12:05 p.m.)"]])
+    assert boj_pages.boj_times(noon) == {date(2010, 1, 4): time(12, 5)}
+
+
+def test_the_boj_s_notices_give_its_calls_and_changes():
+    page = _table([
+        ["May 19, 2020", "Calling of an Unscheduled Monetary Policy Meeting [PDF 111KB]"],
+        ["Mar. 16, 2020", "Change in the Scheduled Dates of Monetary Policy Meetings"],
+        ["Dec. 8, 2020", "Change in the Scheduled Release Dates of Monetary Policy Meetings"],
+        ["Oct. 14, 2008", "Calling of an Unscheduled Monetary Policy Meeting"],
+        ["Not a day", "Calling of an Unscheduled Monetary Policy Meeting"],
+        ["Jan. 20, 2004"],
+    ])  # fmt: skip
+    called, changed = boj_pages.boj_notices(page)
+    assert called == [date(2008, 10, 14), date(2020, 5, 19)]
+    assert changed == [date(2020, 3, 16)]
+
+
+def test_the_boj_s_decisions_take_their_calls_changes_and_times():
+    meetings = [date(2020, 5, 22), date(2020, 5, 12), date(2020, 5, 27), date(2020, 6, 16),
+                date(2020, 3, 16)]  # fmt: skip
+    times = {date(2020, 5, 22): time(15, 0)}
+    got = boj_pages.boj_decisions(meetings, times, [date(2020, 5, 20)], [date(2020, 3, 16)])
+    assert got == [
+        Decision(date(2020, 3, 16), time(16), True, None),  # the change on its day isn't before it
+        Decision(date(2020, 5, 12), time(16), True, date(2020, 3, 16)),
+        Decision(date(2020, 5, 22), time(15), False, date(2020, 3, 16)),
+        Decision(date(2020, 5, 27), None, False, date(2020, 3, 16)),  # 7 days after the call
+        Decision(date(2020, 6, 16), time(16), True, date(2020, 3, 16)),
+    ]
+    on_the_day = boj_pages.boj_decisions([date(2020, 5, 20)], {}, [date(2020, 5, 20)], [])
+    assert on_the_day == [Decision(date(2020, 5, 20), None, False, None)]
+
+
+def _boc_item(day: str, url: str, title: str) -> str:
+    return (
+        f"<article><span class='media-date pull-right'>{day}</span>\n <h3 class='x'>\n"
+        f'<a href="https://www.bankofcanada.ca/{url}" data-x="y">{title}</a></h3></article>'
+    )
+
+
+def test_the_boc_s_releases_give_its_announcements():
+    page = "".join([
+        _boc_item("October 28, 2026", "2026/10/fad-press-release-2026-10-28/",
+                  "Bank of Canada raises the policy rate"),
+        _boc_item("July 1, 2026", "2026/07/schedule/", "Bank of Canada publishes its schedule"),
+        _boc_item("October 8, 2008", "2008/10/central/",
+                  "Central Banks Announce Coordinated Interest Rate Reductions"),
+        _boc_item("June 4, 2009", "2009/06/x/",
+                  "Bank of Canada maintains overnight rate target at 1/4 per cent"),
+        _boc_item("December 5, 2000", "2000/12/x/", "Bank of Canada keeps Bank Rate at 6 per cent"),
+    ])  # fmt: skip
+    assert pages.boc_releases(page) == (
+        [date(2000, 12, 5), date(2008, 10, 8), date(2009, 6, 4), date(2026, 10, 28)],
+        False,
+    )
+    old = _boc_item("November 30, 2000", "2000/11/x/", "Bank of Canada raises Bank Rate")
+    assert pages.boc_releases(old) == ([], True)
+
+
+def test_the_boc_s_schedule_and_times():
+    page = (
+        "<h3>Schedule for 2026</h3><p>December 9 Interest rate announcement</p>"
+        "<h3>Schedule for 2027</h3><p>January 27 Interest rate announcement and Monetary "
+        "Policy Report</p><p>March 3 Something else</p>"
+    )
+    assert pages.boc_schedule(page) == [date(2026, 12, 9), date(2027, 1, 27)]
+    assert pages.boc_time(date(2013, 1, 22)) == time(9, 0)
+    assert pages.boc_time(date(2013, 1, 23)) == time(10, 0)
+    assert pages.boc_time(date(2024, 1, 23)) == time(10, 0)
+    assert pages.boc_time(date(2024, 1, 24)) == time(9, 45)
+
+
+def test_the_rba_s_list_and_schedule():
+    page = ('<li><a href="/media-releases/2026/mr-26-08.html">17 March 2026</a></li>'
+            '<li><a href="/media-releases/2026/mr-26-03.html"> 3 February 2026 </a></li>'
+            '<li><a href="/media-releases/2025/mr-25-30.html">9 December 2025</a></li>'
+            '<li><a href="/speeches/2026/x.html">4 March 2026</a></li>')  # fmt: skip
+    assert pages.rba_decisions(page, 2026) == [date(2026, 2, 3), date(2026, 3, 17)]
+    schedule = ("<table><caption> Board meeting schedule 2028 </caption><tr><th>Month</th><th>"
+                "Monetary Policy Board</th></tr><tr><th colspan='3'>January</th></tr><tr><th>"
+                "February</th><td>7&ndash;8 February</td><td></td></tr><tr><th>August</th><td>"
+                "31 July&ndash;1 August</td><td>3 June</td></tr></table>")  # fmt: skip
+    assert pages.rba_schedule(schedule) == [date(2028, 2, 8), date(2028, 8, 1)]
+
+
+def test_fixed_marks_the_listed_unscheduled_days():
+    got = pages._fixed(BOE, [date(2020, 3, 11), date(2020, 3, 26)], lambda _: time(12))
+    assert got == [Decision(date(2020, 3, 11), None, False),
+                   Decision(date(2020, 3, 26), time(12), True)]  # fmt: skip
+
+
+def _site(year: int = 2026) -> dict[str, bytes]:
+    """Each URL that read asks for, with a page that has one decision or none."""
+    site: dict[str, str] = {}
+    for y in range(pages.ECB_FIRST, year + 1):
+        site[pages.ECB_YEAR.format(year=y)] = ""
+    site[pages.ECB_YEAR.format(year=2026)] = _ecb_item("2026-10-29", "Monetary policy decisions")
+    site[pages.ECB_CALENDAR] = ("17/12/2026 Governing Council of the ECB: monetary policy meeting"
+                                ", followed by press conference")  # fmt: skip
+    site[pages.BOE_DATES] = "2027 confirmed dates Thursday 4 February"
+    for y in range(boj_pages.BOJ_FIRST, year + 1):
+        site[boj_pages.BOJ_MINUTES.format(year=y)] = ""
+        site[boj_pages.BOJ_STATEMENTS.format(year=y)] = ""
+    site[boj_pages.BOJ_MINUTES.format(year=2008)] = _table([["x", "Meeting on October 14, 2008"]])
+    site[boj_pages.BOJ_STATEMENTS.format(year=2008)] = _table(
+        [["Oct. 14, 2008", "(Announced at 9:38 pm)"]]
+    )
+    site[boj_pages.BOJ_PAST] = _table([["Mar. 16 (Mon.)", "x"]], "Table : 2020")
+    site[boj_pages.BOJ_SCHEDULE] = _table([["Dec. 17 (Thurs.), 18 (Fri.)", "x"]], "Table : 2026")
+    site[boj_pages.BOJ_NOTICES] = _table(
+        [["Oct. 14, 2008", "Calling of an Unscheduled Monetary Policy Meeting"]]
+    )
+    site[pages.BOC_RELEASES.format(page=1)] = _boc_item(
+        "October 28, 2026", "2026/10/fad-press-release-2026-10-28/", "x"
+    )
+    site[pages.BOC_RELEASES.format(page=2)] = _boc_item("March 13, 2020", "2020/03/x/",
+        "Bank of Canada lowers overnight rate target to ¾ percent") + _boc_item(
+        "May 1, 1999", "1999/05/x/", "Bank Rate Lowered")  # fmt: skip
+    site[pages.BOC_SCHEDULE] = "Schedule for 2026 December 9 Interest rate announcement"
+    for y in range(pages.RBA_FIRST, year + 1):
+        site[pages.RBA_YEAR.format(year=y)] = ""
+    site[pages.RBA_YEAR.format(year=2020)] = (
+        '<a href="/media-releases/2020/mr-20-08.html">19 March 2020</a>'
+    )
+    site[pages.RBA_SCHEDULE] = (
+        "<table><caption>2026</caption><tr><th>D</th><td>7–8 December</td></tr></table>"
+    )
+    return {url: text.encode() for url, text in site.items()}
+
+
+def test_read_gives_each_bank_s_decisions_from_its_pages():
+    site = _site()
+    workbook = _workbook([["46331", "0.04"]])
+    get = {**site, pages.BOE_VOTES: workbook}.__getitem__
+    today = date(2026, 12, 3)
+    assert pages.read(ECB, get, today) == [
+        Decision(date(2026, 10, 29), time(14, 15), True),
+        Decision(date(2026, 12, 17), time(14, 15), True),
+    ]
+    assert pages.read(BOE, get, today) == [
+        Decision(date(2026, 11, 5), time(12), True),
+        Decision(date(2027, 2, 4), time(12), True),
+    ]
+    assert pages.read(BOJ, get, today) == [
+        Decision(date(2008, 10, 14), time(21, 38), False, None),
+        Decision(date(2020, 3, 16), None, False, None),  # listed in UNSCHEDULED
+        Decision(date(2026, 12, 18), time(16), True, None),
+    ]
+    assert pages.read(BOC, get, today) == [
+        Decision(date(2020, 3, 13), None, False),
+        Decision(date(2026, 10, 28), time(9, 45), True),
+        Decision(date(2026, 12, 9), time(9, 45), True),
+    ]
+    assert pages.read(RBA, get, today) == [
+        Decision(date(2020, 3, 19), None, False),
+        Decision(date(2026, 12, 8), time(14, 30), True),
+    ]
+    with pytest.raises(ValueError, match="no pages for the bank 'fed'"):
+        pages.read("fed", get, today)
+
+
+def test_read_reads_the_boc_s_releases_up_to_its_cap():
+    site = _site()
+    site[pages.BOC_RELEASES.format(page=2)] = b""
+    asked = []
+
+    def get(url):
+        asked.append(url)
+        return site.get(url, b"")
+
+    pages.read(BOC, get, date(2026, 12, 3))
+    assert asked.count(pages.BOC_RELEASES.format(page=200)) == 1
+    assert pages.BOC_RELEASES.format(page=201) not in asked
+
+
+def test_read_defaults_to_this_year():
+    asked = []
+
+    def get(url):
+        asked.append(url)
+        return b""
+
+    pages.read(RBA, get)
+    assert pages.RBA_YEAR.format(year=datetime.now(UTC).year) in asked
+    assert pages.RBA_YEAR.format(year=datetime.now(UTC).year + 1) not in asked
+
+
+def test_fetch_asks_with_the_project_s_agent(monkeypatch):
+    seen = []
+
+    class Response:
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *_):
+            return False
+
+    def urlopen(req, timeout):
+        seen.append((req.full_url, req.get_header("User-agent"), timeout))
+        return Response()
+
+    monkeypatch.setattr(bank_pages.urllib.request, "urlopen", urlopen)
+    read = []
+    monkeypatch.setattr(
+        bank_pages.web, "read", lambda r, what, cap: read.append((r, what, cap)) or b"x"
+    )
+    assert bank_pages.fetch("https://example.test/x") == b"x"
+    assert isinstance(read[0][0], Response) and read[0][1:] == (
+        "https://example.test/x",
+        bank_pages.PAGE_MAX,
+    )
+    assert seen == [("https://example.test/x", bank_pages.AGENT, 120)]
+
+
+def test_a_page_s_bad_bytes_are_replaced():
+    assert bank_pages.page_text(lambda url: b"\xc3\xa9\xff", "x") == "é�"
