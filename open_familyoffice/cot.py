@@ -17,16 +17,16 @@ A rule may read a report only from its release, never from its Tuesday. The data
 ``<ticker>`` is the repo's future, such as ``GC`` (:data:`MARKETS`). Each position bar is
 at its release time, and its :data:`KNOWN` is that time. Every report is futures only.
 
-**Release times** come from :mod:`open_familyoffice.cot_calendar`, which gives each era's
-record: the schedule from December 2009, the irregular releases, a weekly rule from 2001,
-and a bound for 1991 to 2000. Reports before 1991 are not kept.
+**Release times** come from :mod:`open_familyoffice.cot_calendar`. Each era has its own
+record: the schedule from 2009, the irregular releases, a weekly rule from 2001, and a
+bound for the 1990s. Reports before 1991 are not kept.
 
-A report after :data:`~cot_calendar.CHECKED` takes the schedule's day. If it appears more than
-:data:`LATE` after that time, as in a shutdown that no table records yet, it has no
-:data:`KNOWN`, and the store counts it as known when the tick saw it.
+A report after :data:`~cot_calendar.CHECKED` takes the schedule's day. It can appear more
+than :data:`LATE` after that time, as in a shutdown that no table records yet. Then it has
+no :data:`KNOWN`, and the store counts it as known when the tick saw it.
 
-**Backfilled history.** The disaggregated report was first published on 4 September 2009,
-and its history back to June 2006 for the remaining markets came out on 7 May 2010. The TFF
+**Backfilled history.** The disaggregated report was first published on 4 September 2009.
+Its history back to June 2006 for the remaining markets came out on 7 May 2010. The TFF
 history back to June 2006 came out on 3 December 2010. So a report is never known before
 its history came out (:attr:`Report.available`).
 
@@ -276,8 +276,8 @@ def bars(rows: Iterable[Mapping[str, str]], report: Report, days: Iterable[date]
          now: datetime, last: str | None = None) -> list[Bar]:  # fmt: skip
     """One market's bars of one report, each at its release.
 
-    When several reports came out at one time, as in the catch-up after a shutdown, the bar
-    holds the latest of them, because a rule reads the latest positions known then.
+    Several reports can come out at one time, as in the catch-up after a shutdown. Then the
+    bar holds the latest of them, because a rule reads the latest positions known then.
 
     Args:
         rows: The API's rows, any order. A repeated date keeps its last row.
@@ -310,9 +310,9 @@ def release_bars(reports: Iterable[date], days: Iterable[date], now: datetime) -
 
     A release on the schedule or by the weekly rule is known from 00:00 ET of the day before
     (:func:`releases.known`). An irregular release, and a release before 2001, is known only
-    at its time: some were announced on the day, and the others are bounds, not days that
-    anyone announced. A report after :data:`CHECKED` that appeared late is left out, because
-    its time is not known. A release still to come is left out too.
+    at its time. Some were announced on the day. The others are bounds, not announced days.
+    A report after :data:`CHECKED` that appeared late is left out, because its time is not
+    known. A release still to come is left out too.
 
     Args:
         reports: The reports' dates.

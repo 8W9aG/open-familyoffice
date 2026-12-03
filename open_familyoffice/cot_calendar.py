@@ -11,17 +11,18 @@ holiday week. No source gives every report's release, so each era has its own re
   days in :data:`MOVED` (:func:`past_days`). A report comes out on the first listed day
   after its date, at 15:30 ET (:func:`scheduled`).
 - **Irregular releases** (:data:`IRREGULAR`) come from the CFTC's special announcements
-  and press releases. The schedule never showed them: the shutdowns of 2013, 2018-19 and
-  2025, the ION incident in 2023, and two days that the government closed at short notice.
+  and press releases. The schedule never showed them. They are the shutdowns of 2013,
+  2018-19 and 2025, the ION incident in 2023, and three days at short notice.
   Where a source gives no day or no time, the latest one that it allows is taken, at
   17:00 ET.
 - **2001 to November 2009.** No schedule survives. A report comes out on the Friday of its
-  week at 15:30 ET. If a federal holiday or a closure falls after the report's day, up to
-  that Friday, it comes out on the next business day after the Friday (:func:`rule_release`).
-  On the 852 reports from December 2009 to November 2026 that are not irregular, the rule
-  gives the schedule's day for 847. It is later for 4, which used Monday's data because
-  of a Tuesday holiday, and earlier for one, 23 December 2014, because of a closure on
-  26 December 2014 that :data:`CLOSURES` doesn't list, as it covers 2001 to 2009 only.
+  week at 15:30 ET. A federal holiday or a closure can fall after the report's day, up to
+  that Friday. Then it comes out on the next business day after the Friday
+  (:func:`rule_release`). There are 852 reports from December 2009 to November 2026 that
+  are not irregular. For 847 of them, the rule gives the schedule's day. It is later for
+  4, which used Monday's data because of a Tuesday holiday. It is earlier for one, 23
+  December 2014, because of a closure on 26 December 2014. :data:`CLOSURES` doesn't list
+  that closure, because it covers 2001 to 2009 only.
 - **1991 to 2000.** The CFTC published every two weeks from 1992, and weekly from 2000,
   three business days after the report's date. It doesn't give the days. So a report is
   known 14 days after its date, at 17:00 ET, which is the latest that a two-week cycle
@@ -63,8 +64,8 @@ def in_et(day: date, at: time = USUAL) -> datetime:
     return datetime.combine(day, at, tzinfo=ET)
 
 
-# The past days that were not a Friday, by the Friday whose release they took, as
-# archive.org's copies of the schedule page list them (#1398). Each is a holiday's delay.
+# The past days that were not a Friday, by the Friday whose release they took (#1398).
+# They come from archive.org's copies of the schedule page. Each is a holiday's delay.
 MOVED: Mapping[date, date] = {
     date(2009, 12, 25): date(2009, 12, 28), date(2010, 1, 1): date(2010, 1, 4),
     date(2010, 11, 12): date(2010, 11, 15), date(2010, 11, 26): date(2010, 11, 29),
@@ -113,8 +114,8 @@ def past_days() -> list[date]:
 
 # Releases that the schedule didn't show, by report date, in ET (#1398).
 IRREGULAR: Mapping[date, datetime] = {
-    # The 2013 shutdown (Release 6745-13): the first on 25 October, two more in the week of
-    # 28 October and two in the week of 4 November, back on schedule on 8 November.
+    # The 2013 shutdown (Release 6745-13). The first came out on 25 October. Two more came
+    # in the week of 28 October, and two in the week of 4 November. 8 November was usual.
     date(2013, 10, 1): in_et(date(2013, 10, 25), UNKNOWN),
     date(2013, 10, 8): in_et(date(2013, 11, 1), UNKNOWN),
     date(2013, 10, 15): in_et(date(2013, 11, 1), UNKNOWN),
@@ -166,8 +167,8 @@ IRREGULAR: Mapping[date, datetime] = {
 # The 1995-96 shutdowns: reports in them are known from 1 March 1996, an assumption.
 SHUTDOWN_1995 = (date(1995, 11, 7), date(1996, 1, 16), in_et(date(1996, 3, 1), UNKNOWN))
 
-# Days on which the federal government closed beyond its holidays, 2001 to 2009: the
-# attacks of 11 September, days of mourning and the executive orders around Christmas.
+# Days on which the federal government closed beyond its holidays, 2001 to 2009. They are
+# the attacks of 11 September, days of mourning and executive orders around Christmas.
 CLOSURES = frozenset({
     date(2001, 9, 11), date(2001, 9, 12), date(2001, 9, 13), date(2001, 9, 14),
     date(2001, 12, 24), date(2003, 12, 26), date(2004, 6, 11), date(2007, 1, 2),
@@ -240,9 +241,9 @@ def _closed(day: date) -> bool:
 def rule_release(report: date) -> datetime:
     """A report's release by the weekly rule, for the years that no schedule covers.
 
-    It comes out on the Friday of its week at 15:30 ET. If the government closed on a day
-    after the report's day, up to that Friday, it comes out on the next business day after
-    the Friday instead.
+    It comes out on the Friday of its week at 15:30 ET. The government can close on a day
+    after the report's day, up to that Friday. Then it comes out on the next business day
+    after the Friday instead.
 
     Args:
         report: The report's date.
