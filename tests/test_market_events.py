@@ -103,6 +103,8 @@ def test_msci_s_reviews_close_their_months_and_skip_an_early_close():
     assert _days(found)[-2:] == [date(2026, 5, 29), date(2026, 8, 31)]  # no November 2026
     short = Calendar(date(2026, 8, 25), {}, {})  # August's last weekday is after the end
     assert _days(me.msci_reviews(short))[-1] == date(2026, 5, 29)
+    on_end = Calendar(date(2026, 5, 29), {}, {})  # a review on the calendar's last day counts
+    assert _days(me.msci_reviews(on_end))[-1] == date(2026, 5, 29)
 
 
 def test_msci_s_review_of_may_2027_is_on_friday_28_may(nyse):
@@ -238,6 +240,7 @@ def test_russell_s_fields_and_known_times():
     assert june_2004.known == _et(date(2004, 1, 1))  # the rule's first year
     assert _on(found, date(2005, 6, 24)).values["ipo"] == 1.0
     assert _on(found, date(2008, 6, 27)).known == _et(date(2007, 1, 1))
+    assert _on(found, date(2013, 6, 28)).known == _et(date(2013, 1, 1))  # the 2013 rule's year
     assert _on(found, date(2014, 6, 27)).known == _et(date(2013, 1, 1))
     assert _on(found, date(2016, 6, 24)).known == _et(date(2015, 1, 1))
     assert date(2004, 3, 19) not in _days(found)
@@ -268,6 +271,7 @@ def test_russell_s_fields_and_known_times():
     november = _on(found, date(2026, 11, 13))
     assert november.at == _et(date(2026, 11, 13), rc.RUSSELL_LISTS_AT)
     assert november.known == _et(date(2025, 11, 5))
+    assert november.values["december"] == november.values["preliminary"] == 1.0
     assert _on(found, date(2026, 11, 30)).values["lockdown"] == 1.0
     assert _on(found, date(2026, 11, 30)).known == _et(date(2025, 11, 5))
 
