@@ -70,6 +70,6 @@ Mean gross exposure was 50.4%: the book is in the market 12 hours of each 24-hou
 
 Recorded under `wanted` in the YAML: Dukascopy's hourly FX bars from 2003, which would give a test of about twenty years that overlaps the paper's sample.
 
-## Literature issues
+## Literature issues opened
 
-- #1740: Review Krohn, Mueller and Whelan (2021).
+Issue #1740 asks for a review of Krohn, Mueller and Whelan (2021).
