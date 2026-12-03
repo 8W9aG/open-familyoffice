@@ -1,9 +1,9 @@
 {
   "strategy": "kalshi-fed-final-week-maker",
-  "fingerprint": "8b830424d303a226a89278e90eb6865a8265662000a3f14f185c6dbb9423a9fe",
+  "fingerprint": "d2e566ec7fd3a07d4b362699a36ff0ec17267e36454f4dfab7464db7d3f6e0d3",
   "family": "kalshi-fed-final-week-favourites",
   "context": "86170f5602fd7f3a84ec8e54838e2e0342bac237abb9f8df7107135ab559ff30",
-  "run": "2026-12-03T21:22:56.925168+00:00",
+  "run": "2026-12-03T21:38:30.297735+00:00",
   "start": "2021-07-04T00:00:00+00:00",
   "end": "2026-12-03T00:00:00+00:00",
   "periods": 1979,
