@@ -47,8 +47,9 @@
 #                             account, and a run with no person can't answer its reviews.
 #                             "auto" passes --mode auto, "default" passes nothing, and any
 #                             other mode passes --mode MODE. next-issue reads issues that
-#                             anyone can open, so it refuses bypass with either CLI, and agy's
-#                             default for it is auto (#1528).
+#                             anyone can open, so with claude it refuses bypass (#1528).
+#                             With agy, next-issue also defaults to bypass: without auto
+#                             mode, agy's sandbox denies the runs git, gh and the tests.
 #   --max-budget-usd AMOUNT   Cap per-run spend via claude --max-budget-usd.
 #   --provider NAME           Drive each run with another provider's model: deepseek, muse
 #                             or zai (scripts/providers.toml, scripts/provider.py).
@@ -193,8 +194,12 @@ case "$cli" in
     ;;
 esac
 
-# next-issue reads text that anyone can write, so each of its tool calls gets a review (#1528).
-if [ "$skill" = next-issue ]; then
+# next-issue reads text that anyone can write, so under claude each of its tool calls gets a
+# review (#1528). agy has no review that works unattended on every account: with --mode auto
+# missing, its sandbox can't read the worktree's .git or reach the network, and it denies
+# each command outside the sandbox, so the run ends with the work half done. The maintainer
+# chose on 2026-12-03 to run agy with permission checks off for next-issue too.
+if [ "$skill" = next-issue ] && [ "$cli" = claude ]; then
   for arg in "$permission_mode" "${extra_args[@]+"${extra_args[@]}"}"; do
     case "$arg" in
       bypass|bypassPermissions|--dangerously-skip-permissions)
@@ -262,13 +267,10 @@ if [ "$cli" = agy ]; then
   # agy is the Antigravity CLI. Its installer puts it in ~/.gemini/bin, which may not be on
   # PATH. AGY names another binary.
   agy=${AGY:-$(command -v agy || printf '%s' "$HOME/.gemini/bin/agy")}
-  # The maintainer chose "bypass" as agy's default on 2026-12-02: with --mode auto missing
-  # from the account, agy asks for reviews that an unattended run can't give. next-issue
-  # reads issue text, so its default is auto, and the check above refuses bypass (#1528).
+  # The maintainer chose "bypass" as agy's default on 2026-12-02 for land-experiment, and on
+  # 2026-12-03 for next-issue: with --mode auto missing from the account, agy asks for
+  # reviews that an unattended run can't give.
   agy_default=bypass
-  if [ "$skill" = next-issue ]; then
-    agy_default=auto
-  fi
   case "${permission_mode:-$agy_default}" in
     auto) permission=(--mode auto) ;;
     bypass|bypassPermissions) permission=(--dangerously-skip-permissions) ;;
