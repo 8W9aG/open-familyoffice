@@ -9,8 +9,9 @@ from __future__ import annotations
 
 import multiprocessing
 import os
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 from concurrent.futures import ProcessPoolExecutor
+from typing import Any
 
 import numpy as np
 from tigramite.data_processing import DataFrame
@@ -21,16 +22,21 @@ PARALLEL_MIN = 8  # minimum series count before auto-spawning worker processes
 Parents = dict[int, list[tuple[int, int]]]
 
 
-def make_pool(count: int) -> ProcessPoolExecutor:
+def make_pool(count: int, initializer: Callable[..., object] | None = None,
+              initargs: tuple[Any, ...] = ()) -> ProcessPoolExecutor:  # fmt: skip
     """Create a spawn-based process pool that cleans up all workers on exit (#971).
 
     Args:
         count: Number of worker processes.
+        initializer: A function that each worker calls once when it starts, or None. The
+            Granger build uses it to give each worker the data one time (#1509).
+        initargs: The arguments of ``initializer``.
 
     Returns:
         Configured ``ProcessPoolExecutor`` using the ``spawn`` start method.
     """
-    return ProcessPoolExecutor(max_workers=count, mp_context=multiprocessing.get_context("spawn"))
+    return ProcessPoolExecutor(max_workers=count, mp_context=multiprocessing.get_context("spawn"),
+                               initializer=initializer, initargs=initargs)  # fmt: skip
 
 
 def workers(n: int, jobs: int | None) -> int:
