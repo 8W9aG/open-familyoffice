@@ -2,6 +2,12 @@
 
 Draw `draw-1202014129`: a revision draw for a weekly strategy in the crypto market, revising `crypto-momentum`. This thesis is committed before any test.
 
+## In brief
+
+- **Claim:** A coin that rose over the last 90 days keeps rising, so a longer momentum rule beats the 7-day rule of `crypto-momentum`.
+- **Rule:** At the start of each ISO week, hold each of BTC-USD and ETH-USD while its 90-day return is above zero, else bills.
+- **Result:** Sharpe +0.55 against 1/N's +0.96 from 2014 to 2026, with a drawdown of 87% against 83%; rejected.
+
 ## The claim
 
 At the start of each ISO week, hold `BTC-USD` and `ETH-USD` in equal shares whenever the coin's trailing 90-day (~3-month, 13-week) return is above zero, and hold three-month Treasury bills (`DTB3`) otherwise. Keep the exact same rule tree, tickers, weekly rebalance schedule, and `1/N` benchmark as `crypto-momentum`, changing only `lookback` from 7 days to 90 days (a clean single-parameter second trial in the same rule family).

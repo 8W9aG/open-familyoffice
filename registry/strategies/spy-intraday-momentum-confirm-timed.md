@@ -2,6 +2,12 @@
 
 Draw `draw-1202055002`: a revise draw for `spy-intraday-momentum-confirm` (hourly, equities), in the `spy-intraday-momentum` family. It is one of the units #1260 lists. `spy-intraday-momentum-confirm` stays published unchanged. This thesis was written before any test. The draw was made before #1229 and #1235 fixed the hourly feed and the clock, and was held until both merged.
 
+## In brief
+
+- **Claim:** The confirmation rule failed because its signals read one bar too early, so re-timing them to the acting bar fixes it.
+- **Rule:** Hold SPY from 15:30 to 16:00, long when the 09:30 to 10:30 and 13:30 to 14:30 returns are both positive, short when both are negative, else bills.
+- **Result:** Sharpe -1.46 and +0.7% a year, against bills' +4.4% a year, from 2024 to 2026, with a drawdown of 3%; rejected.
+
 ## What failed in `spy-intraday-momentum-confirm`
 
 Its write-up found that its candidate verdict rested on hourly bars a day late (#1229). On the fixed feed, with `clock` reading the bar the rule acts on (#1235), it is rejected: a net Sharpe ratio of 0.73 and a DSR of 0.84 over its family's trials. Its gate on 14:30 now holds SPY's last half-hour, from 15:30 to 16:00, as its write-up says. But its signals read one bar earlier than they say (#1260). At the 14:30 decision, the bars closed are 09:30 to 13:30, so `lag(price, 5)` reads the previous day's last bar, not the first bar of the day.

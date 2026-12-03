@@ -2,6 +2,12 @@
 
 Draw `draw-1202075617`: an explore draw for a daily strategy in the futures market (the first daily futures strategy in the registry). This thesis is committed before any test.
 
+## In brief
+
+- **Claim:** The 50/200-day moving-average crossover captures lasting trends across diversified futures, so it beats three-month Treasury bills after costs and tax.
+- **Rule:** Each day, hold long each of five CME futures whose 50-day average is above its 200-day average, weighted by inverse volatility with a cap of 25%, else bills.
+- **Result:** Sharpe -0.37 and -0.9% a year, against bills' +1.9% a year, from 2000 to 2026, with a drawdown of 39%; rejected.
+
 ## The claim
 
 At the start of each trading day, evaluate five regulated CME/CBOT futures spanning four uncorrelated macro sectors — Euro FX (`6E`), 30-Year US Treasury Bond (`ZB`), Chicago SRW Wheat (`ZW`), Soybeans (`ZS`), and Live Cattle (`LE`). Hold long each contract whose trailing 50-day moving average is above its trailing 200-day moving average (`mean(price, 50) > mean(price, 200)`), weighted inversely by its trailing 63-day daily return volatility and capped at 25% per contract, with all unused capital invested in three-month US Treasury bills (`DTB3`). Over the 2000–2026 sample, monitoring the canonical 50/200-day dual moving-average crossover daily across diversified futures should capture persistent macro and supply-demand trends, cut deep single-contract drawdowns, keep turnover low, and earn positive net excess return after costs and UK tax over three-month Treasury bills (`benchmark: cash`) as well as over an equal-weight `1/N` passive basket of the same five contracts.

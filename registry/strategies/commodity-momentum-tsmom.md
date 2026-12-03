@@ -2,6 +2,12 @@
 
 Draw `draw-1202123623`: a revise draw for a quarterly strategy in the futures market, revising `commodity-momentum-long-broad` (trial 4 in the `commodity-momentum` family). All prior family members (`commodity-momentum`, `commodity-momentum-long-broad`, and `commodity-momentum-vol-managed`) remain published unchanged. This thesis is committed before any test.
 
+## In brief
+
+- **Claim:** Time-series momentum in seven commodity futures beats ranking them.
+- **Rule:** At the start of each quarter, hold every future of GC, SI, HG, ZC, ZW, ZS and LE whose 252-day return is above zero, weighted by inverse volatility, else bills.
+- **Result:** Sharpe +0.23 and +3.8% a year, against bills' +1.9% a year, from 2000 to 2026, with a drawdown of 53%; rejected.
+
 ## What failed in `commodity-momentum-long-broad`
 
 Trial 2 (`commodity-momentum-long-broad`) switched trial 1 (`commodity-momentum`, −97.0% net) to long-only multi-sector CME/CBOT/COMEX futures (`GC`, `SI`, `HG`, `ZC`, `ZW`, `ZS`, `LE`) ranked quarterly on trailing 252-day return (`top: 3`, `return(252) > 0`, 63-day inverse-volatility weights capped at 34%, benchmark `cash`). It moved net performance from −97.0% to +79.5% (+2.5% a year vs +1.9% cash), but failed `deflated Sharpe ratio` (DSR 0.290 over 3 trials), `StepM`, and `trading speed` (costs 164.8% of capital / 61% of gross Sharpe) while suffering a −76.6% max drawdown.

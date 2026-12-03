@@ -29,6 +29,7 @@ from open_familyoffice import (
     strategy_index,
     tearsheet_view,
     wanted,
+    writeup,
 )
 from open_familyoffice import backtests as recorded
 from open_familyoffice.cash import RISK_FREE
@@ -107,7 +108,7 @@ def units_section(
                 parts = _tearsheet(kind, unit, store, folder, registry)
                 render(f"{kind}/{unit.id}.html", UNIT_TEMPLATE[kind], unit=unit, **parts,
                        climb=_climb(kind, unit.id, store),
-                       writeup=_writeup(root, kind, unit.id),
+                       **_writeup(root, kind, unit.id),
                        links=links.get(unit.id),  # only a ticker's page reads it
                        news=emotions.news(kind, unit, store),  # an equity's emotions (#965)
                        **context)  # fmt: skip
@@ -115,8 +116,11 @@ def units_section(
     return section
 
 
-def _writeup(root: Path, kind: str, unit_id: str) -> str | None:
+def _writeup(root: Path, kind: str, unit_id: str) -> dict[str, Any]:
     """Render an optional companion Markdown write-up ``registry/<kind>/<id>.md`` to HTML.
+
+    The write-up's summary (:mod:`writeup`, #1354) is taken out and rendered apart. The
+    page shows it as "In brief", and the rest behind "Read the full write-up".
 
     Args:
         root: The registry folder.
@@ -124,16 +128,24 @@ def _writeup(root: Path, kind: str, unit_id: str) -> str | None:
         unit_id: Unit slug.
 
     Returns:
-        Rendered HTML string, or None when no companion Markdown file exists.
+        ``writeup``, the write-up's HTML without its summary, or None when no companion
+        Markdown file exists. ``brief``, the summary's lines as (label, inline HTML)
+        pairs, or None when the write-up has no summary.
     """
     path = root / kind / f"{unit_id}.md"
     if not path.is_file():
-        return None
+        return {"writeup": None, "brief": None}
     md = MarkdownIt("commonmark", {"html": False}).enable("table")
     enable_maths(md)
     # UTF-8 is explicit for non-UTF-8 locales, which is equivalent on UTF-8 hosts.
     text = redact_text(path.read_text(encoding="utf-8"))  # pragma: no mutate
-    return str(md.render(text))
+    brief, rest = writeup.split(text)
+    lines = None
+    if brief is not None:
+        parts = (brief.claim, brief.rule, brief.result)
+        pairs = zip(writeup.LABELS, parts, strict=True)
+        lines = [(label, md.renderInline(part)) for label, part in pairs]
+    return {"writeup": str(md.render(rest)), "brief": lines}
 
 
 def _climb(kind: str, unit: str, store: Path | None) -> Climb | None:

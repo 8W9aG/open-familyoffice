@@ -2,6 +2,12 @@
 
 Draw `draw-1202140920`: an explore draw for a quarterly strategy in the fx market. This thesis was written before any test. Its test waited for a `carry` operator, which reads a pair's own rate difference (#1415, PR #1424).
 
+## In brief
+
+- **Claim:** Currencies with high short rates earn more than the rate gap loses to spot moves.
+- **Rule:** Each quarter, hold the two highest-carry pairs long and the two lowest short among seven dollar pairs, ranked by the rate gap.
+- **Result:** Sharpe +0.10 against the seven pairs' +0.22 from 2003 to 2026, with a drawdown of 30% against 30%; rejected.
+
 ## The claim
 
 Currencies with high short rates earn more than the rate gap loses to their spot moves, so a book long high-rate currencies and short low-rate ones earns a premium. At the start of each quarter, rank the seven dollar pairs with known rates (AUDUSD, EURUSD, GBPUSD, NZDUSD, USDCAD, USDCHF, USDJPY) by their carry: the base currency's 3-month rate less the quote currency's. Hold the two highest long and the two lowest short. The net Sharpe ratio is above 0 and above the seven pairs held equally.

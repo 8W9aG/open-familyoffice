@@ -2,6 +2,12 @@
 
 A revision of `etf-rod-intraday-momentum` for #1260. `etf-rod-intraday-momentum` stays published unchanged. This thesis was written before any test.
 
+## In brief
+
+- **Claim:** With the window read from the right bar, the day's move predicts the last half-hour, and the rule beats bills after costs.
+- **Rule:** From 15:30 to 16:00 New York time, hold VNQ, SMH and SPYD long or short by the sign of the return since the last close, else bills.
+- **Result:** Sharpe -9.69 and -26.2% a year, against bills' +4.4% a year, from 2024 to 2026, with a drawdown of 59%; rejected.
+
 ## What failed in `etf-rod-intraday-momentum`
 
 #1235 made `clock` read the start of the bar that a rule acts on, and the order fills at that bar's close. At the 14:30 decision, the newest closed bar is 13:30, which closes at 14:30. `return(price, 6)` then reads from the previous day's 15:30 close to 14:30, which starts half an hour before the previous close. With `rod_bars: 5`, the window is the previous 16:00 close to 14:30. The paper's window runs to 15:30, which closes after the decision, so the hour from 14:30 to 15:30 is left out.

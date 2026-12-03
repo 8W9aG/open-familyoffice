@@ -2,6 +2,12 @@
 
 Draw `draw-1202050727`: a revise draw for `time-series-momentum` (monthly, a strategy that holds crypto). It is a new trial in that line of revisions, and every earlier unit stays published unchanged. This thesis was written before any test.
 
+## In brief
+
+- **Claim:** The short leg of time-series momentum loses money, so a long-only book does better.
+- **Rule:** Each month, hold each of SPY, TLT, GLD, USO, EURUSD and BTC-USD long if its 252-day return is positive, weighted by 252-day inverse volatility, else bills.
+- **Result:** Sharpe +0.44 against 1/N's +0.47 from 1994 to 2026, with a drawdown of 48% against 49%; candidate.
+
 ## What failed so far
 
 `time-series-momentum-slow-weights`, the best of the line so far (SPY, TLT, GLD, USO, EURUSD and BTC-USD, `side: sign`, weights inverse to 252-bar volatility), is a candidate. Its record now shows costs at 32% of its Sharpe ratio, within the limit, after #1198 gave these tickers quoted spreads. What still fails is the excess over 1/N: −0.000187 a period, with a net Sharpe ratio of 0.48 against the buy-and-hold column's 0.62. (This said "1/N's 0.62" when the thesis was committed. That column holds only the tickers listed on the first day, #1184.)

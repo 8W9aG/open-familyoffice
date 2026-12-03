@@ -2,6 +2,12 @@
 
 Draw `draw-1202194432`: a revision draw for a daily strategy in the fx market, revising `yen-calm-filter`. This thesis was written before any test.
 
+## In brief
+
+- **Claim:** Holding USDJPY except in high-stress spells beats holding it always.
+- **Rule:** Each day, hold USDJPY while the z-score of the 20-day mean VIX over 252 days is below 1.0, else bills.
+- **Result:** Sharpe +0.20 against USDJPY's +0.25 from 1996 to 2026, with a drawdown of 24% against 34%; rejected.
+
 ## What failed in `yen-calm-filter` and `yen-calm-filter-smoothed`
 
 Both hold USDJPY long while the VIX is below its 252-day median, and bills otherwise. The root traded on every crossing, and costs took more than its whole Sharpe ratio. The smoothed revision used the 20-day mean of the VIX, which cut costs to a quarter of its Sharpe ratio, but it still trailed USDJPY held. On the harness's current basis, a year's Sharpe ratio over the bill rate (#1455), it records -0.01 against 0.23 for USDJPY held. Both are out of the market about half the time. Long USDJPY earns the dollar's rate over the yen's in most years, so each day out gives up carry, and a median exit leaves on ordinary days, not only in stress.

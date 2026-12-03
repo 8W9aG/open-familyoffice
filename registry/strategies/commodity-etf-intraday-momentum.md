@@ -2,6 +2,12 @@
 
 Draw `draw-1202030844`: an explore draw for an hourly strategy in the commodities market. This thesis was written before any test.
 
+## In brief
+
+- **Claim:** The return of the first hour predicts the sign of the last half hour in commodity ETFs, as in SPY.
+- **Rule:** Each day, trade GLD, SLV and USO in the last half hour in the direction of their return from the previous close to the first hour's close, else bills.
+- **Result:** Sharpe -8.90 against the equal-weight book's +0.79 from 2024 to 2026, with a drawdown of 41% against 39%; rejected.
+
 ## The claim
 
 The return from the previous close to the end of the first hour of trading predicts the sign of the last half hour's return, in commodity ETFs as in SPY. So trade each of GLD, SLV and USO in the last bar of each day in the direction of its own early return, with `spy-intraday-momentum`'s rule unchanged. The book earns a positive return after costs.

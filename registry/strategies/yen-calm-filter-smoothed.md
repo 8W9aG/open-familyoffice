@@ -2,6 +2,12 @@
 
 Draw `draw-1202113423`: a revise draw for `yen-calm-filter` (daily, fx). `yen-calm-filter` stays published unchanged. This thesis was written before any test.
 
+## In brief
+
+- **Claim:** A smoothed VIX gives a steadier calm signal for holding USDJPY.
+- **Rule:** Each day, hold USDJPY while the 20-day mean VIX is below its 252-day median, else bills.
+- **Result:** Sharpe -0.01 against USDJPY's +0.25 from 1996 to 2026, with a drawdown of 26% against 34%; rejected.
+
 ## What failed in `yen-calm-filter`
 
 It holds USDJPY long each day while the VIX is below its median of the last 252 daily values, and bills otherwise. It is rejected: +0.2% a year net, a Sharpe ratio of 0.07 against USDJPY's 0.54, and a DSR of 0.643. Its turnover was 7.4% a day, because the day's VIX crosses its median back and forth. Costs took 85% of a small positive Sharpe ratio before costs. Its FX fills also pay the stock venue's per-share fee (#1189), which inflates every trade.

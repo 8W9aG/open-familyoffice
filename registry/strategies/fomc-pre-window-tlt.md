@@ -2,6 +2,12 @@
 
 Draw `draw-1202003418`: a revision draw for an hourly strategy in the bonds market, revising `fomc-window-tlt`. This thesis is committed before any test.
 
+## In brief
+
+- **Claim:** Bonds rise before each FOMC statement, so holding TLT before it beats bills.
+- **Rule:** Hold TLT from 24 hours before each scheduled FOMC statement until 2 hours before it, else bills.
+- **Result:** Sharpe +0.51 and +5.3% a year, against bills' +4.4% a year, from 2024 to 2026, with a drawdown of 1%; candidate.
+
 ## The claim
 
 Hold `TLT` (iShares 20+ Year Treasury Bond ETF) only during the pre-announcement window before each scheduled FOMC statement: entering when the statement is within 24 hours (`lead_hours: 24`) and exiting once it is within 2 hours (`cutoff_hours: 2`), cleanly before the 14:00 ET release. Hold three-month Treasury bills on all other hours, and benchmark directly against `cash` (three-month Treasury bills).

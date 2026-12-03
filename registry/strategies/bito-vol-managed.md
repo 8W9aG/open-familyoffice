@@ -2,6 +2,12 @@
 
 Draw `draw-1202091724`: an explore draw for a daily strategy in the crypto market (the first strategy in the registry to trade `BITO` and the first volatility-managed crypto strategy). This thesis is committed before any test.
 
+## In brief
+
+- **Claim:** Scaling BITO down when its volatility is high beats holding BITO.
+- **Rule:** Each day, hold BITO at the weight min(1.0, 0.30 / its 21-day annualized volatility), with the rest in bills.
+- **Result:** Sharpe -0.13 against BITO's -0.01 from 2021 to 2026, with a drawdown of 53% against 78%; rejected.
+
 ## The claim
 
 At the start of each trading day, hold `BITO` (ProShares Bitcoin Strategy ETF, regulated NYSE Arca) at weight `min(1.0, 0.30 / σ_21)`, where `σ_21` is `BITO`'s trailing 21-bar (one-month) annualized daily volatility, parking the remaining capital in three-month US Treasury bills (`DTB3`). Because the book is unlevered (capped at 1.0), it never levers up during calm spells — it only scales down exposure when Bitcoin volatility spikes above 30% annualized.

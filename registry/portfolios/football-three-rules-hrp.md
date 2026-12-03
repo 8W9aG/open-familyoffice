@@ -4,6 +4,12 @@ Draw `draw-1203013837`: an explore draw for a weekly portfolio in the sports bet
 
 The draw suggested `crypto-m2-liquidity-3m`, `football-promoted-away-start` and `gold-real-value-zscore`, with `hrp` weighting. This portfolio keeps the suggested football rule and the suggested weighting. It leaves out the crypto and gold rules, because the portfolio harness can't yet hold a betting strategy beside a price strategy: their returns come from two different simulators. The draw's horizon is weekly, so the portfolio holds the one football rule that acts weekly and has the bigger sample of bets of the two weekly rules that fit, `football-relegation-sensitive-games`. The portfolio harness had no path for betting strategies at all, so it is added in its own PR before the test.
 
+## In brief
+
+- **Claim:** Three football betting rules that bet on different matches give a higher Sharpe ratio over cash than the best member alone.
+- **Rule:** Hold `football-promoted-away-start`, `football-odds-dispersion` and `football-relegation-sensitive-games`, weighted by hierarchical risk parity over 500 dates, with weekly rebalancing.
+- **Result:** Sharpe +0.05 and +2.0% a year, against bills' +1.9% a year, from 2000 to 2026, with a drawdown of 5%; rejected.
+
 ## The claim
 
 Three football rules that bet on different matches, in different leagues and at different times of the season, give a portfolio whose Sharpe ratio over cash is higher than the best of its members' alone.

@@ -2,6 +2,12 @@
 
 A revision of `gold-real-value` (draw `draw-1201222437`, #1073), not a new draw. The maintainer asked for it on 2026-12-01, once #1074 let the grammar say the rule.
 
+## In brief
+
+- **Claim:** Gold's real price reverts to its mean, tested as first written.
+- **Rule:** Each quarter, hold GLD when the z-score of its price over US CPI, on a 1,260-day window, is below zero, else bills.
+- **Result:** Sharpe +0.27 against GLD's +0.38 from 2010 to 2026, with a drawdown of 27% against 46%; candidate.
+
 ## The thesis
 
 The thesis is `gold-real-value`'s, unchanged and written before either test: gold's real price reverts to its mean (Erb and Harvey 2013, *Financial Analysts Journal* 69(4), 10–42), so hold GLD at the start of each quarter when its price deflated by US CPI is below its trailing 5-year mean, and hold bills otherwise. Its mechanism, sources and the result it expects and that refutes it are in `gold-real-value.md`.

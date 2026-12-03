@@ -2,6 +2,12 @@
 
 Draw `draw-1202083231`: an explore draw for a portfolio in the crypto market. This thesis was written before any test.
 
+## In brief
+
+- **Claim:** Three crypto timing signals are imperfectly correlated, so an equal-share mix earns a higher net Sharpe ratio than the best of them, `bitcoin-momentum-180d`.
+- **Rule:** Hold `bitcoin-momentum-180d`, `crypto-m2-liquidity` and `crypto-trend-ma` at a third of the capital each, with trades netted before costs.
+- **Result:** Sharpe +0.47 against buy and hold's +0.90 from 2014 to 2026, with a drawdown of 89% against 83%; candidate.
+
 ## The claim
 
 Three crypto strategies that time the same coins with different signals, a 180-day trend, money-supply liquidity and a 20-day moving average, are imperfectly correlated. So a portfolio of the three in equal shares earns a higher net Sharpe ratio than the best of them alone, `bitcoin-momentum-180d` at 1.02.

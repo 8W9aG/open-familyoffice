@@ -2,6 +2,12 @@
 
 A revision of `commodity-etf-intraday-momentum` for #1260. `commodity-etf-intraday-momentum` stays published unchanged. This thesis was written before any test.
 
+## In brief
+
+- **Claim:** Read from the right bar, the first-hour return predicts the last half hour in commodity ETFs.
+- **Rule:** Each day, trade GLD, SLV and USO in the last half hour in the direction of their return from the previous close to 10:30, else bills.
+- **Result:** Sharpe -8.06 against the equal-weight book's +0.79 from 2024 to 2026, with a drawdown of 44% against 39%; rejected.
+
 ## What failed in `commodity-etf-intraday-momentum`
 
 #1235 made `clock` read the start of the bar that a rule acts on, and the order fills at that bar's close. At the 14:30 decision, the bars closed are 09:30 to 13:30, so `lag(price, 5)` reads the previous day's last bar. With `first_bar: 4`, the signal is each ETF's return from the previous close to 10:30.

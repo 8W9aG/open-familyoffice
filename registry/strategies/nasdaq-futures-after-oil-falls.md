@@ -1,5 +1,11 @@
 # Nasdaq-100 futures in the weeks after crude oil fell
 
+## In brief
+
+- **Claim:** Stocks earn more in the weeks after a fall in the price of crude oil.
+- **Rule:** Hold NQ futures when CL fell over a month that ended a week ago, else bills.
+- **Result:** Sharpe -0.03 against NQ's +0.27 from 2000 to 2026, with a drawdown of 57% against 79%; rejected.
+
 ## The claim
 
 US stocks earn more in the weeks after a fall in the price of crude oil than after a rise. A rule that holds E-mini Nasdaq-100 futures (NQ) long when WTI crude oil futures (CL) fell over a month that ended a week ago, and bills otherwise, earns more than NQ bought and held, for each unit of risk.

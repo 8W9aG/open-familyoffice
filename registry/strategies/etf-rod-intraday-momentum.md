@@ -2,6 +2,12 @@
 
 Draw `draw-1201220726`: an explore draw for an hourly strategy in the equities market. This thesis was written before any test.
 
+## In brief
+
+- **Claim:** The day's move to 15:30 predicts the last half-hour, so trading it beats bills after costs.
+- **Rule:** At 15:30 New York time, hold VNQ, SMH and SPYD long or short by the sign of the return since the last close, until 16:00, else bills.
+- **Result:** Sharpe -9.41 and -25.8% a year, against bills' +4.4% a year, from 2024 to 2026, with a drawdown of 59%; rejected.
+
 ## The claim
 
 Each trading day at 15:30 New York time, buy each of `VNQ`, `SMH` and `SPYD` whose return from the previous trading day's 16:00 close to today's 15:30 close (six hourly bars) is above zero, and sell it short if that return is below zero. Hold those positions for the last half-hour bar of the day, 15:30 to 16:00, in equal shares of the book. Hold cash (three-month Treasury bills) on every other bar. This rule earns a positive net return above cash after trading costs, driven by end-of-day hedging demand in the same direction as the day's move.

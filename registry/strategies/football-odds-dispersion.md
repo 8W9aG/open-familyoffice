@@ -2,6 +2,12 @@
 
 Draw `draw-1202145747`: an explore draw for a daily strategy in the sports betting market. This thesis was written before any test.
 
+## In brief
+
+- **Claim:** The average of many bookmakers' odds is a well-calibrated forecast, so a price far above it returns more than its cost.
+- **Rule:** Bet one unit on an outcome when the best odds are above 1 over the consensus probability, less a margin of 0.05.
+- **Result:** Sharpe +0.50 and +4.5% a year, against bills' +2.8% a year, from 2019 to 2026, with a drawdown of 2%; rejected.
+
 ## The claim
 
 The average of many bookmakers' odds is a well-calibrated forecast of a football match. So when one bookmaker's price on an outcome is far above what that forecast justifies, backing it at that price has a positive expected return. For each match in the four English divisions (E0 to E3), take the consensus probability of each outcome as 1 over the average pre-match odds, less a margin α = 0.05. Bet one fixed unit on an outcome when the best available odds are above 1 over that adjusted probability. The return per unit staked is above 0, after the price paid, while the `dixon-coles-football` model and random bets lose.

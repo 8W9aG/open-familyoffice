@@ -2,6 +2,12 @@
 
 Draw `draw-1203051104`: an explore draw for a daily portfolio in the commodities market, with `equal` weighting suggested. This thesis is committed before any test.
 
+## In brief
+
+- **Claim:** The commodity trend filter and the gold VIX rule lose at different times, so an equal-weight mix beats each alone.
+- **Rule:** Hold `commodity-etf-trend-filter` and `gold-vix-safe-haven` at half of the capital each, with daily rebalancing; idle cash earns bills.
+- **Result:** Sharpe +0.12 against buy and hold's +0.49 from 2004 to 2026, with a drawdown of 29% against 46%; rejected.
+
 ## The claim
 
 An equal-weight portfolio of the two daily commodity strategies in the registry has a higher net Sharpe ratio than each of the two strategies alone, and a smaller maximum drawdown than the trend filter alone:

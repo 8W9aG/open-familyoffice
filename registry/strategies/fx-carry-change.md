@@ -2,6 +2,12 @@
 
 Draw `draw-1203002241`: an explore draw for a quarterly strategy in the fx market. This thesis was written before any test.
 
+## In brief
+
+- **Claim:** A currency whose short rate rose against the other's over the last quarter earns more over the next quarter.
+- **Rule:** Each quarter, rank seven dollar pairs by the change in their carry over 63 days. Hold the top two long and the bottom two short.
+- **Result:** Sharpe -0.07 against the benchmark's +0.22 from 2004 to 2026, with a drawdown of 30% against 10%; rejected.
+
 ## The claim
 
 A currency whose short rate rose against the other currency's over the last quarter earns more over the next quarter. This is a different signal from the level of the rate gap that `g10-fx-carry` ranks on. At the start of each quarter, rank the seven dollar pairs with known rates (AUDUSD, EURUSD, GBPUSD, NZDUSD, USDCAD, USDCHF, USDJPY) by the change in their carry over the last 63 daily bars. Hold the two pairs whose carry rose the most long and the two whose carry fell the most short. The net Sharpe ratio is above 0 and above the benchmark's.

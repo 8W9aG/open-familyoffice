@@ -2,6 +2,12 @@
 
 Draw `draw-1203004748`: an explore draw for a monthly strategy in the bond market. This thesis was written before any test.
 
+## In brief
+
+- **Claim:** Long-term Treasuries rise for a month after equity fear rises.
+- **Rule:** At the start of each month, hold TLT while the VIX is above its 252-day mean, else bills.
+- **Result:** Sharpe +0.12 against TLT's +0.14 from 2002 to 2026, with a drawdown of 39% against 49%; rejected.
+
 ## The claim
 
 When the stock market's implied volatility is high against its own past year, long-term Treasuries earn more over the next month than in calm months. So at the start of each month, hold TLT, the iShares 20+ year Treasury bond ETF, when the Cboe VIX close (FRED `VIXCLS`) is above its trailing 252-day mean, and three-month bills otherwise. The rule earns more per unit of risk than TLT bought and held.

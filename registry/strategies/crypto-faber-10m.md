@@ -2,6 +2,12 @@
 
 Draw `draw-1203045746`: an explore draw for a monthly strategy in the crypto market. This thesis was written before any test.
 
+## In brief
+
+- **Claim:** A coin above its 10-month average keeps rising, so a trend filter keeps most of the return and avoids long bear markets.
+- **Rule:** At the start of each month, hold each of BTC-USD and ETH-USD with half the book while its close is above its 10-month mean, else bills.
+- **Result:** Sharpe +0.80 against 1/N's +1.01 from 2015 to 2026, with a drawdown of 63% against 83%; candidate.
+
 ## The claim
 
 A coin above its 10-month average tends to keep rising, and one below it tends to keep falling. So at the start of each month hold each of BTC-USD and ETH-USD with half the book while its close is above its 10-month mean, and leave that half in bills while it is below. This keeps most of the coins' return and avoids most of their long bear markets, such as 2018 and 2022, so the Sharpe ratio is higher and the drawdown smaller than holding both.
