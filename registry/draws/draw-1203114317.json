@@ -1,0 +1,32 @@
+{
+  "id": "draw-1203114317",
+  "drawn_at": "2026-12-03T11:43:17.001762+00:00",
+  "seed": 1762,
+  "kind": "strategies",
+  "mode": "explore",
+  "market": "prediction markets",
+  "horizon": "quarterly",
+  "unit": null,
+  "notes": [],
+  "redraws": [],
+  "suggestions": {
+    "tickers": [
+      "POLYMARKET-BTC-DAILY",
+      "KALSHI-FED",
+      "KALSHI-PAYROLLS",
+      "KALSHI-CPI"
+    ],
+    "datasets": [
+      "polymarket",
+      "kalshi"
+    ],
+    "signals": [
+      "index-history",
+      "football-data",
+      "norgate-futures",
+      "sec-13f",
+      "sec-xbrl"
+    ]
+  },
+  "branch": "experiment/draw-1203114317"
+}
