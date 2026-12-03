@@ -11,3 +11,6 @@ spread:
   since: 2024-01-01
   source: https://www.ssga.com/us/en/intermediary/etfs/spdr-portfolio-sp-500-high-dividend-etf-spyd
   checked: 2026-12-01
+hourly:
+  dataset: alpha-vantage-intraday
+  symbol: SPYD

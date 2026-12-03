@@ -432,7 +432,7 @@ def evaluate(  # long-function: one run, then its benchmarks, its oracle and its
         The evaluation record, with the verdict and the harness's own checks.
     """
     tickers = list(strategy.tickers)
-    firsts = {t: registry.tickers[t].sources[0] for t in tickers}
+    firsts = {t: registry.tickers[t].price_in(records) for t in tickers}
     m = market({t: records[s] for t, s in firsts.items()}, at, _ticker_delays(registry, [strategy]),
                {t: registry.tickers[t].spread for t in tickers})  # fmt: skip
     # Trim pre-signal, pre-listing and warm-up bars where the rule cannot hold a position (#1353).

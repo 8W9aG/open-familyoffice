@@ -1,0 +1,8 @@
+name: Alpha Vantage intraday prices
+description: "Hourly bars of US funds from Alpha Vantage's TIME_SERIES_INTRADAY, back to 2000-01, one month a request (#1360). Yahoo keeps only about 730 days of hourly bars, so this is the long hourly history of the US ETFs that hourly strategies hold. Each ticker names it in its `hourly` field. The pull reads the regular session's 30-minute bars, as traded, and joins them on Yahoo's hourly grid: 9:30 to 10:30, and so on, to 15:30 to 16:00 New York time, each stamped at its start. So the rules' bar counts and clock windows mean the same as on Yahoo. Alpha Vantage's own 60-minute bars of the regular session run from 10:00 and leave out the first half hour. The session is the regular one for every strategy: the extended hours have little volume and are not on Yahoo's bars. The prices are divided by each later split, and the first bar of an ex-date has the dividend or the split, from TIME_SERIES_DAILY_ADJUSTED. Each bar is public an hour after its start. On 2026-12-03 the closes of SPY's hourly bars from 2026-11-13 to 2026-11-30 were within 0.015% of Yahoo's. A premium key, set as ALPHA_VANTAGE_API_KEY, allows 75 requests a minute. The terms grant personal, non-commercial use (docs/literature/alpha-vantage.md): the bars stay on the private Volume, and the site shows only derived results."
+provider: Alpha Vantage Inc.
+url: https://www.alphavantage.co/documentation/#intraday
+access: key
+survivorship: unknown
+publish: derived
+frequencies: [hourly]

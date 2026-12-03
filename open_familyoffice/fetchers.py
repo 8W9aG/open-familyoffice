@@ -18,6 +18,7 @@ from datetime import UTC, date, datetime, timedelta
 from typing import Any
 
 from open_familyoffice import (
+    alpha_vantage_intraday,
     aqr,
     auctions,
     central_bank_pages,
@@ -80,7 +81,9 @@ BACKFILL = {"yahoo-finance": timedelta(days=1), "spinco-prices": timedelta(days=
 # An hourly bar is public at its close, not a day after its start (#1229). Yahoo's last US bar
 # of a day starts at 15:30 New York time and closes at 16:00. So it is public 30 minutes late.
 # A dataset with no entry here keeps its daily delay for hourly bars, which is later.
-HOURLY_BACKFILL = {"yahoo-finance": HOUR, coinbase.DATASET: HOUR}
+# Alpha Vantage's hourly bars sit on Yahoo's grid, stamped at their start too (#1360).
+HOURLY_BACKFILL = {"yahoo-finance": HOUR, coinbase.DATASET: HOUR,
+                   alpha_vantage_intraday.DATASET: HOUR}  # fmt: skip
 _xbrl_cache: dict[int, dict[str, Any]] = {}  # the last company-facts file, keyed by CIK (#855)
 
 
@@ -484,5 +487,6 @@ FETCHERS: dict[str, Fetcher] = {
     spincos.DELISTED: functools.partial(spincos.fetch, get=_sec_paced,
                                         history=alpha_vantage_prices),  # fmt: skip
     coinbase.DATASET: coinbase.fetch, cot.DATASET: cot.pull,
+    alpha_vantage_intraday.DATASET: alpha_vantage_intraday.fetch,
     filings.DATASET: functools.partial(filings.fetch, get=spinoffs.retried(_sec_paced)),
 }  # fmt: skip

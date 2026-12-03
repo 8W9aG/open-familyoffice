@@ -149,7 +149,7 @@ def combined(registry: Registry, portfolio: Portfolio, records: Records,
                                          targets_of[h.strategy], read, events=events)
              for h in portfolio.holdings}  # fmt: skip
     held = {t for h in portfolio.holdings for t in registry.strategies[h.strategy].tickers}
-    sources = {t: registry.tickers[t].sources[0] for t in sorted(held)}
+    sources = {t: registry.tickers[t].price_in(records) for t in sorted(held)}
     delays = _ticker_delays(registry, [registry.strategies[h.strategy] for h in portfolio.holdings])
 
     def policy(now: datetime, drifted: dict[str, float]) -> dict[str, float]:
@@ -264,7 +264,7 @@ def evaluate_portfolio(  # long-function: one run, then its members, benchmarks 
     """
     held = [registry.strategies[h.strategy] for h in portfolio.holdings]
     tickers = sorted({t for s in held for t in s.tickers})
-    firsts = {t: registry.tickers[t].sources[0] for t in tickers}
+    firsts = {t: registry.tickers[t].price_in(records) for t in tickers}
     m = market({t: records[src] for t, src in firsts.items()}, at, _ticker_delays(registry, held),
                {t: registry.tickers[t].spread for t in tickers})  # fmt: skip
     money = {t: registry.tickers[t].currency for t in tickers}

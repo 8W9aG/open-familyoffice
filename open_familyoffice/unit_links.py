@@ -1,0 +1,110 @@
+"""The checks of the links between the registry's units, which ``units.load`` runs.
+
+Each check reads units that another unit names: an option's underlying, a portfolio's
+strategies, or a ticker's datasets (#1360 moved them here from ``units``).
+"""
+
+from __future__ import annotations
+
+from dataclasses import astuple
+
+from open_familyoffice.fields import RegistryError, check_ids
+from open_familyoffice.units import (
+    FUTURES,
+    FUTURES_OPTIONS,
+    HOURLY,
+    LIVE,
+    OPTIONS,
+    PRELIVE,
+    RETIRED,
+    Chain,
+    Portfolio,
+    Registry,
+    Source,
+    Ticker,
+)
+
+
+def tickers(reg: Registry) -> None:
+    """Check each ticker's datasets, underlying and rates, and list it on its datasets.
+
+    Args:
+        reg: The registry, whose datasets get their tickers.
+
+    Raises:
+        RegistryError: A ticker names a unit that doesn't exist, or one that doesn't suit it.
+    """
+    for t in reg.tickers.values():
+        check_ids("tickers", t.id, "dataset", [s.dataset for s in t.sources], reg.datasets)
+        if t.chain is not None:
+            underlying(reg, t, t.chain)
+        check_ids("tickers", t.id, "rate", astuple(t.rates) if t.rates else (), reg.tickers)
+        for dataset in dict.fromkeys(s.dataset for s in t.sources):
+            reg.datasets[dataset].tickers.append(t.id)
+        if t.hourly is not None:
+            hourly(reg, t, t.hourly)
+
+
+def underlying(registry: Registry, ticker: Ticker, chain: Chain) -> None:
+    """Check that an option's chain is on a ticker of the right market.
+
+    Args:
+        registry: The registry.
+        ticker: An option or a futures option.
+        chain: Its chain.
+
+    Raises:
+        RegistryError: The underlying isn't a ticker, or is in the wrong market.
+    """
+    check_ids("tickers", ticker.id, "underlying", [chain.underlying], registry.tickers)
+    under = registry.tickers[chain.underlying].market
+    where = f"tickers/{ticker.id}: underlying {chain.underlying!r}"
+    if ticker.market == FUTURES_OPTIONS and under != FUTURES:
+        raise RegistryError(f"{where} is in {under}: a futures option is on a future")
+    if ticker.market == OPTIONS and under == FUTURES:
+        raise RegistryError(f"{where} is a future: an option on it is in futures options")
+    if under in (OPTIONS, FUTURES_OPTIONS):
+        raise RegistryError(f"{where} is an option: a chain is on a ticker that isn't one")
+
+
+def lifecycle(registry: Registry, portfolio: Portfolio) -> None:
+    """Check that a portfolio's strategies suit its status.
+
+    A live portfolio is paper traded, so each of its strategies must be live too. A prelive
+    portfolio is still worked on, and may hold prelive and live strategies, but not a
+    retired one. A retired portfolio has stopped, and may hold any strategy.
+
+    Args:
+        registry: The registry.
+        portfolio: The portfolio.
+
+    Raises:
+        RegistryError: A strategy's status doesn't suit the portfolio's.
+    """
+    for h in portfolio.holdings:
+        status = registry.strategies[h.strategy].status
+        if portfolio.status == LIVE and status != LIVE:
+            raise RegistryError(f"portfolios/{portfolio.id}: it is live, so its strategy "
+                                f"{h.strategy} must be live, not {status}")  # fmt: skip
+        if portfolio.status == PRELIVE and status == RETIRED:
+            raise RegistryError(f"portfolios/{portfolio.id}: its strategy {h.strategy} is "
+                                "retired, and a prelive portfolio can't hold it")  # fmt: skip
+
+
+def hourly(reg: Registry, ticker: Ticker, source: Source) -> None:
+    """Check a ticker's hourly source: a registered dataset that gives hourly bars (#1360).
+
+    Args:
+        reg: The registry.
+        ticker: The ticker.
+        source: Its ``hourly`` source.
+
+    Raises:
+        RegistryError: The dataset isn't registered, or doesn't give hourly bars.
+    """
+    check_ids("tickers", ticker.id, "dataset", [source.dataset], reg.datasets)
+    if HOURLY not in reg.datasets[source.dataset].frequencies:
+        raise RegistryError(f"tickers/{ticker.id}: its hourly source {source.dataset} "
+                            "gives no hourly bars")  # fmt: skip
+    if ticker.id not in reg.datasets[source.dataset].tickers:
+        reg.datasets[source.dataset].tickers.append(ticker.id)

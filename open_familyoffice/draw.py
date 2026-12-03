@@ -29,7 +29,15 @@ from datetime import datetime, timedelta
 from pathlib import Path
 from typing import Any
 
-from open_familyoffice.units import ECONOMIC, HORIZONS, MARKETS, WEIGHTINGS, Registry, Strategy
+from open_familyoffice.units import (
+    ECONOMIC,
+    HORIZONS,
+    HOURLY,
+    MARKETS,
+    WEIGHTINGS,
+    Registry,
+    Strategy,
+)
 
 LEDGER = Path("registry/draws")  # one file per draw, <id>.json, so no two draws touch one file
 KIND_ODDS = (("strategies", 10), ("portfolios", 1))  # the maintainer's 10 to 1
@@ -217,6 +225,9 @@ def _horizon(rng: random.Random, registry: Registry, d: Draw, built: Sequence[An
              held: set[tuple[str, str]]) -> None:  # fmt: skip
     """Stage 4: the horizon, drawn again while no dataset prices the market at it.
 
+    An hourly draw in a market where no ticker has an hourly source (``Ticker.hourly``) gets a
+    note: its backtest has only Yahoo's two years or so of hourly bars (#1360).
+
     Args:
         rng: The draw's random generator.
         registry: The registry.
@@ -232,6 +243,11 @@ def _horizon(rng: random.Random, registry: Registry, d: Draw, built: Sequence[An
         horizon = rng.choices(options, _weights(options, counts, mine))[0]
         if horizon in can:
             d.horizon = horizon
+            if horizon == HOURLY and not any(t.hourly for t in registry.tickers.values()
+                                             if t.market == d.market):  # fmt: skip
+                d.notes.append(f"horizon hourly: no ticker in {d.market} has a long hourly "
+                               "source, so a backtest reads about 730 days of Yahoo's "
+                               "hourly bars, too few to judge (#1360)")  # fmt: skip
             return
         d.redraws.append(f"horizon {horizon}: no registered dataset prices {d.market} at it")
         options.remove(horizon)

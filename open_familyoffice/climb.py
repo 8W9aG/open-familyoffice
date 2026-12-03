@@ -170,7 +170,7 @@ def alone_runs(registry: Registry, records: Records, strategies: Sequence[str],
     """
     units = [registry.strategies[s] for s in strategies]
     tickers = sorted({t for u in units for t in u.tickers})
-    firsts = {t: registry.tickers[t].sources[0] for t in tickers}
+    firsts = {t: registry.tickers[t].price_in(records) for t in tickers}
     m = market({t: records[src] for t, src in firsts.items()}, at, _ticker_delays(registry, units),
                {t: registry.tickers[t].spread for t in tickers})  # fmt: skip
     money = {t: registry.tickers[t].currency for t in tickers}

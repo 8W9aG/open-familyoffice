@@ -192,3 +192,35 @@ def test_own_sources_add_up_and_a_shared_cik_s_eps_is_read_once(monkeypatch):
                                            {}, rule=eps))  # fmt: skip
     # Two tickers of one CIK read its 8-Ks twice, as listed, but its EPS series once.
     assert found == [edgar, edgar, Source("sec-xbrl", "320193.eps_diluted_q")]
+
+
+def test_an_hourly_strategy_reads_a_tickers_hourly_source_and_a_daily_one_its_first(tmp_path):
+    from dataclasses import replace
+
+    from open_familyoffice import alpha_vantage_intraday as intraday
+    from open_familyoffice.fetchers import HOUR
+    from open_familyoffice.store import Store
+    from tests.test_harness import _registry
+
+    registry, daily = _registry(["AAA"])
+    long = Source(intraday.DATASET, "AAA")
+    registry.tickers["AAA"] = replace(registry.tickers["AAA"], hourly=long)
+    hourly = replace(daily, id="h", horizon="hourly")
+    aaa = Source("prices", "AAA")
+    assert strategies.reads(registry, hourly)[0] == long
+    assert strategies.reads(registry, daily)[0] == aaa
+    assert strategies._ticker_delays(registry, [hourly]) == {"AAA": HOUR}
+    assert strategies._ticker_delays(registry, [daily]) == {"AAA": None}
+    store = Store(tmp_path)
+    store.record(long, [Bar("2026-01-02T14:30:00+00:00", {"Close": 3.0})], datetime.now(UTC),
+                 "hourly")  # fmt: skip
+    found = strategies.records(registry, store, [hourly])
+    assert aaa not in found and [r["values"] for r in found[long]] == [{"Close": 3.0}]
+    assert aaa in strategies.records(registry, store, [daily])
+    with pytest.raises(ValueError, match=r"^AAA is read as hourly and as daily bars, from two"):
+        strategies.records(registry, store, [daily, hourly])
+    with pytest.raises(ValueError, match=r"^AAA is read as hourly and as daily bars, from two"):
+        strategies.records(registry, store, [hourly, daily])
+    bars = [Bar("2026-01-01T00:00:00+00:00", {"Close": 1.0})]
+    assert Data(registry, {long: bars, aaa: []}).ticker("AAA") == bars
+    assert Data(registry, {aaa: bars}).ticker("AAA") == bars
