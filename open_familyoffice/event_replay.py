@@ -14,14 +14,15 @@ bet on. This module replays such a strategy day by day:
   at later trades in which a taker bought the other side. The trade's price for this side
   must be strictly below the limit. Such a trade went through the limit, so it would have
   filled the order first. A trade at the limit doesn't fill it, because the queue ahead of
-  it is unknown. Each fill takes at most that trade's size, and fills stop one step after
-  the decision: a day, or an hour for an hourly strategy. There is no historical order book,
+  it is unknown. Each fill takes at most that trade's size. Fills stop one step after the
+  decision: a day, or an hour for an hourly strategy. There is no historical order book,
   so the trades are the only evidence of a price. Each fill pays the venue's taker or maker
   fee (``costs.VENUES``).
 - **Hold.** A position is marked at its side's last traded price each day, so the returns
   are daily at every horizon. The strategy can't sell before settlement yet.
-- **Settle.** At the first 00:00 UTC at or after the contract's payout bar, a yes contract
-  pays the payout and a no contract pays 1 less the payout. The money is tied up until then.
+- **Settle.** A yes contract pays the payout, and a no contract pays 1 less the payout. It
+  pays at the first 00:00 UTC at or after the contract's payout bar. The money is tied up
+  until then.
 
 Idle cash earns the bill rate (:mod:`cash`). So the verdict, the deflated Sharpe ratio and the
 tearsheet apply as for any strategy, against a cash benchmark. Only Kalshi is replayed:
