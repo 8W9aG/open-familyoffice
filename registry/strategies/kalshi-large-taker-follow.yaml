@@ -1,0 +1,23 @@
+name: Follow a day's large taker trades in Kalshi's Fed, CPI and payrolls markets
+description: "Easley and O'Hara (1987) show that informed traders prefer large trades, so the side that large takers bought should win more often than its price says. Each day, for each Kalshi Fed, CPI and payrolls market that closes within 30 days, it adds the notional of the last day's taker trades of $1,000 or more on each side. It buys the side with the larger sum, with 2% of the bankroll, as a taker who pays Kalshi's fee, but only at a price of that side from 15c to 85c. It holds each contract to its payout. The benchmark is cash. It is prelive: it trades nothing until promoted."
+horizon: daily
+status: prelive
+tickers: [KALSHI-FED, KALSHI-CPI, KALSHI-PAYROLLS]
+benchmark: cash
+parameters:
+  days_to_close: 30
+  lookback: 1
+  large: 1000
+  low: 0.15
+  high: 0.85
+  stake: 0.02
+source:
+  cite: Easley and O'Hara (1987)
+  published: 1987
+wanted:
+  - dataset: historical order book
+    provider: Kalshi
+    access: paid
+    adds: "The best bid and ask with their sizes over each market's life, in place of trades alone."
+    expected: "A fill at the quoted ask soon after a large trade, in place of the next taker trade on the same side, which 878 of 1,149 orders never found, and a test of whether the price had moved before the follower could trade (a mean fill of 63.7c against a side that won 60.8%)."
+    impact: medium

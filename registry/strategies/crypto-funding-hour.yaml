@@ -1,0 +1,29 @@
+name: Bitcoin and ether in the hour after each perpetual-futures funding
+description: "Holds BTC-USD and ETH-USD long, in equal halves, only in the hour after each perpetual-futures funding time: 00:00 to 01:00, 08:00 to 09:00 and 16:00 to 17:00 UTC. Bills otherwise. The thesis is that longs who sell before a settlement to avoid paying funding buy back after it. Hansen, Kim and Kimbrough (2021) find volume and volatility spikes at these times, but not returns. The coins' spreads are range-estimated (#1175). The benchmark is 1/N of the two held long. It is prelive: it trades nothing until promoted."
+horizon: hourly
+status: prelive
+tickers: [BTC-USD, ETH-USD]
+parameters:
+  midnight: 23
+  midnight_end: 24
+  morning: 7
+  morning_end: 8
+  afternoon: 15
+  afternoon_end: 16
+rule:
+  score: price
+  when: (clock(UTC) >= $midnight and clock(UTC) < $midnight_end) or (clock(UTC) >= $morning and clock(UTC) < $morning_end) or (clock(UTC) >= $afternoon and clock(UTC) < $afternoon_end)
+  sizing:
+    weights: equal
+    side: long
+source:
+  cite: Hansen, Kim and Kimbrough (2021)
+  sample_end: 2021-05-31
+  published: 2021-09-24
+wanted:
+  - dataset: binance-funding-rates
+    provider: Binance
+    access: free
+    adds: "The eight-hourly funding rate of BTCUSDT and ETHUSDT perpetual futures, from September 2019, so the rule can hold only after a settlement where longs paid a high rate."
+    expected: "A sharper test of the mechanism: if longs sell before paying funding, the hour after a high positive funding settlement should earn more than the hour after a negative one."
+    impact: low
