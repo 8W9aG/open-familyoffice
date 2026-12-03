@@ -2,6 +2,12 @@
 
 Draw `draw-1203170900`: an explore draw for a quarterly strategy in the bonds market. This thesis was committed before any test.
 
+## In brief
+
+- **Claim:** US investment-grade bonds earn more than bills while the Fed's rates are falling.
+- **Rule:** Each quarter, hold AGG while the 3-month bill yield is below its value six months earlier, else bills.
+- **Result:** Sharpe +0.24 against AGG's +0.14 from 2003 to 2026, with a drawdown of 13% against 19%; rejected.
+
 ## The claim
 
 US investment-grade bonds earn more than bills in an easing cycle, and about the same as bills in a tightening cycle. At the start of each quarter, hold `AGG` (iShares Core U.S. Aggregate Bond ETF) with its coupons reinvested while the three-month Treasury bill yield (`fred/DTB3`) is lower than it was six months before. Hold bills in other quarters. This should give a higher Sharpe ratio and a smaller drawdown than holding `AGG` all the time.
@@ -34,3 +40,36 @@ US investment-grade bonds earn more than bills in an easing cycle, and about the
 Expected: a higher net Sharpe ratio than `AGG` bought and held, and a much smaller maximum drawdown, because the rule holds bills in 2022. The return a year may be lower than `AGG`'s, because the rule misses the carry of the quarters when bill yields go up slowly. `AGG` starts in 2003, so the sample has only about 90 quarters and about four rate cycles. The deflated Sharpe ratio may fail only because of that.
 
 Refuted if the net Sharpe ratio is not above `AGG`'s, or if `AGG`'s mean quarterly return in the quarters that the rule holds it is not above its mean in the other quarters.
+
+## The result
+
+The harness ran the spec from October 2003 to December 2026 (`backtests/agg-easing-cycle.json`), with `AGG`'s coupons reinvested and costs and UK tax taken off. The verdict is **rejected**.
+
+| | The rule | `AGG` bought and held |
+| --- | --- | --- |
+| Return a year, net | +2.7% | +2.4% |
+| Volatility | 4.0% | 5.2% |
+| Sharpe ratio | +0.24 | +0.14 |
+| Maximum drawdown | −12.9% | −18.9% |
+
+- It held `AGG` 46% of the time. Costs took 2% of its Sharpe ratio before costs.
+- The deflated Sharpe ratio is 0.865, against the level of 0.95, over 1 trial. StepM doesn't reject a zero alpha. These two checks make the verdict.
+- Its mean excess over `AGG` after costs and tax is positive, but very small (0.00002 a day).
+
+**Did the thesis hold?** In direction, yes, but not by a margin that the harness can tell from luck.
+
+- Its net Sharpe ratio is above `AGG`'s, and its drawdown is smaller. So the first refutation test did not refute it.
+- A rough check on Yahoo's adjusted closes and the last `DTB3` values (not the harness's vintages) gives `AGG`'s mean quarterly return as +0.99% in the 40 quarters that the rule held it, and +0.55% in the 53 other quarters. So the second refutation test did not refute it either. The difference is small against a quarterly standard deviation of about 2.3%.
+- The rule held bills in each quarter of 2022, because the bill yield was already above its value six months before on 1 January 2022. So its drawdown of 12.9% comes from other quarters, not from 2022.
+
+**After the source.** The source's date is the year 1996, before `AGG` started. So all 5,829 days are after it, and the `after the source` check has no span before the split. The mean excess after the date is positive.
+
+## What it did without
+
+- **A proxy for the policy rate.** The paper reads the direction of the Fed's last discount-rate change. The rule reads a six-month change in the three-month bill yield, which also moves on bill supply and on a flight to quality, such as in 2008. The Fed's own rate series are recorded under `wanted`.
+- **A short sample.** `AGG` starts in 2003, so the test has about 93 quarters and only about four rate cycles. Few cycles make a small DSR likely even for a true edge.
+- **The source was not read.** The publisher refused automated reading, so the thesis rests on the paper's record, not its text. No sample end is given, and the published date is the year only.
+
+## Literature issues opened
+
+- #1739: Jensen, Mercer and Johnson (1996).
