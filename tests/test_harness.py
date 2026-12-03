@@ -248,8 +248,8 @@ def test_a_family_of_trials_is_judged_together():
     others = [[r.gauss(0, 0.01) for _ in range(119)] for _ in range(3)]
     seen: list[tuple[str, ...]] = []
 
-    def from_run(times: tuple[str, ...], rets: tuple[float, ...]):
-        assert len(times) == len(rets) == 119
+    def from_run(times: tuple[str, ...], rets: tuple[float, ...], bills: tuple[float, ...]):
+        assert len(times) == len(rets) == 119 and bills == ()  # no bill rate in its records
         seen.append(times)
         return others, 0.0001
 

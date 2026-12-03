@@ -404,6 +404,32 @@ def test_recorded_family_reads_the_members_records_onto_the_run(tmp_path):
     assert flat(times, [0.01, 0.01, 0.01, 0.01])[1] == 0.0  # one ratio: no spread
 
 
+def test_recorded_family_takes_the_ratios_over_the_run_s_bills(tmp_path):
+    registry, (_, _, two, _), times = _family_world(tmp_path)
+    family = backtests.recorded_family(registry, two, tmp_path)
+    run, bills = [0.02, 0.0, 0.01], [0.001, 0.002, 0.004]
+    rows, variance = family(times[1:], run, bills)
+    over = [[r - b for r, b in zip(row, bills, strict=True)] for row in [*rows, run]]
+    assert variance == pytest.approx(statistics.variance([sharpe_ratio(o) for o in over]))
+    assert variance != pytest.approx(family(times[1:], run)[1])
+
+
+def test_a_member_stale_only_by_the_protocol_still_gives_its_returns(tmp_path, monkeypatch):
+    registry, (root, _, two, _), times = _family_world(tmp_path)
+    monkeypatch.setattr(backtests, "PROTOCOL_VERSION", backtests.PROTOCOL_VERSION + 1)
+    kept = backtests.load(root, tmp_path, registry)
+    assert not kept.current  # its verdict is stale
+    assert backtests.returns_current(kept, registry, root)  # but not its returns (#1562)
+    assert backtests.recorded_family(registry, two, tmp_path)(times, [0.0, 0.01, 0.0, 0.02])
+    newer = replace(root, parameters={"days": 4})
+    assert not backtests.returns_current(kept, registry, newer)  # its rule changed
+    ief = registry.tickers[root.tickers[0]]
+    spread = registry.tickers["SPY"].spread
+    wider = replace(registry, tickers={**registry.tickers, ief.id: replace(ief, spread=spread)})
+    assert ief.spread is None and spread is not None
+    assert not backtests.returns_current(kept, wider, root)  # its ticker's costs changed
+
+
 def test_recorded_family_refuses_a_stale_or_seriesless_member(tmp_path):
     registry, (root, _, two, _), _ = _family_world(tmp_path)
     newer = replace(root, parameters={"days": 4})

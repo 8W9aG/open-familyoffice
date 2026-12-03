@@ -38,6 +38,30 @@ def test_trials_before_gives_none_then_the_earlier_trials_with_the_run_s_ratio(t
     assert flat == ([[0.01, -0.02, 0.03]], 0.0)
 
 
+def test_trials_before_takes_every_ratio_over_the_run_s_bills(tmp_path):
+    ledger = Ledger(tmp_path)
+    family = autoeval.trials_before(ledger, "s")
+    ledger.add("s", [(T[0], 0.01), (T[1], -0.02), (T[2], 0.03)], NOW)
+    bills = (0.005, 0.001, 0.002)
+    rows, variance = family(tuple(T), (0.02, 0.01, 0.03), bills)
+    assert rows == [[0.01, -0.02, 0.03]]
+    over = [[r - b for r, b in zip(row, bills, strict=True)]
+            for row in ([0.01, -0.02, 0.03], [0.02, 0.01, 0.03])]  # fmt: skip
+    assert variance == pytest.approx(statistics.variance([sharpe_ratio(o) for o in over]))
+    assert variance != pytest.approx(family(tuple(T), (0.02, 0.01, 0.03))[1])
+
+
+def test_excess_sharpes_take_each_trial_s_own_series_over_the_bills(tmp_path):
+    ledger = Ledger(tmp_path)
+    ledger.add("s", [(T[0], 0.01), (T[1], -0.02), (T[2], 0.03)], NOW)
+    ledger.add("s", [(T[1], 0.05)], NOW)  # one return: no ratio
+    ledger.add("s", [(T[0], 0.02), (T[1], 0.03)], NOW)  # it earned the bills and nothing else
+    ledger.add("s", [(T[0], 9.0), (T[1], 1.0)], NOW, planted=True)  # not counted
+    bills = {T[0]: 0.02, T[1]: 0.03}  # T[2] has none: it earns 0
+    assert ledger.excess_sharpes("s", bills) == [pytest.approx(sharpe_ratio([-0.01, -0.05, 0.03]))]
+    assert ledger.excess_sharpes("none", bills) == []
+
+
 def test_each_evaluation_is_a_trial_and_the_second_deflates_more(tmp_path, monkeypatch):
     registry, s, store = _world(tmp_path)
     s = replace(s, parameters={"lookback": 20})

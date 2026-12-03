@@ -1,9 +1,9 @@
 """The verdict on a strategy or a portfolio: rejected, candidate or paper trade (#12).
 
 The maintainer set the rule on 2026-11-28 (#12), and its version 2 the same day (#324).
-Version 3 came on 2026-11-30 (#882), version 4 the same day (#861), and version 5 on
-2026-12-01 (#961). It is :data:`PROTOCOL_VERSION`, and any change to it bumps that number,
-which ``scripts/changelog.py`` counts as breaking.
+Version 3 came on 2026-11-30 (#882), version 4 the same day (#861), version 5 on 2026-12-01
+(#961), and version 6 on 2026-12-03 (#1562). It is :data:`PROTOCOL_VERSION`, and any change
+to it bumps that number, which ``scripts/changelog.py`` counts as breaking.
 
 - **Rejected** when the deflated Sharpe ratio is under :data:`DSR_LEVEL`, or when the
   harness's planted look-ahead oracle was not caught. Statistics can't see leakage, so
@@ -13,6 +13,10 @@ which ``scripts/changelog.py`` counts as breaking.
   :data:`MIN_EXPOSURE`. Idle cash earns the bill rate, so a run that held almost nothing
   has a steady return that the DSR takes for skill.
 - **Candidate** otherwise.
+- From version 6 (#1562), the PSR, the DSR, PBO and the trials' Sharpe variance are over each
+  trial's excess over the bill rate (:attr:`Case.bills`), not over its raw returns. A run
+  that sits in bills most of the time gets a high raw Sharpe ratio from the bill rate alone,
+  and that passed the DSR.
 - **Paper trade** when the studentized StepM also rejects it at :data:`FWER`, on each
   trial's alpha against zero (:func:`alphas`). Its mean excess return over the benchmark
   after costs and tax must be positive too. Version 1 tested the returns against the
@@ -31,8 +35,9 @@ By default, the benchmark is buy-and-hold of the strategy's universe, and 1/N wh
 two or more assets. Both are charged costs on the strategy's own times (#261). From version 5
 (#961), a strategy may name its benchmark instead: ``cash`` (the bill rate) or a tradable
 ticker id. StepM tests excess over ``cash`` directly, and regresses out β̂ for any risky
-benchmark. :attr:`Case.excess_after_tax` must beat every benchmark. The harness also reports
-excess over the market's main competitor as a non-gating warning.
+benchmark. From version 6, it regresses the trial's excess over the bills on the benchmark's.
+:attr:`Case.excess_after_tax` must beat every benchmark. The harness also reports excess over
+the market's main competitor as a non-gating warning.
 """
 
 from __future__ import annotations
@@ -41,12 +46,13 @@ import statistics
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 
+from open_familyoffice.cash import TOLERANCE
 from open_familyoffice.evaluation import Check, Estimate, Evaluation
 from open_familyoffice.metrics import dsr, psr, sharpe
 from open_familyoffice.overfitting import pbo
 from open_familyoffice.selection import stepm
 
-PROTOCOL_VERSION = 5  # the decision rule's version: a change to the rule bumps it
+PROTOCOL_VERSION = 6  # the decision rule's version: a change to the rule bumps it
 DSR_LEVEL = 0.95  # the least deflated Sharpe ratio for "candidate"
 FWER = 0.10  # StepM's family-wise error rate across the ledger's trials
 MIN_EXPOSURE = 0.01  # the least mean gross exposure, Σ|w|, of a run that is judged (#861)
@@ -69,7 +75,8 @@ class Case:
         rows: The ledger's trials' returns on shared times, one row per trial
             (``Ledger.matrix``, #7). It includes the selected trial.
         selected: The row of the trial being judged.
-        variance: The variance of the trials' Sharpe ratios (``Ledger.sharpes``).
+        variance: The variance of the trials' Sharpe ratios, over the excess over ``bills``
+            when the run has bills (#1562).
         benchmark: The buy-and-hold benchmark's returns on the same times, after costs.
         excess_after_tax: The mean excess return over the benchmark per period, after costs
             and tax. With two benchmarks, the smaller of the two excesses.
@@ -85,6 +92,9 @@ class Case:
             wasn't measured, skips the position check.
         cash_benchmark: True when the named benchmark is ``cash`` (the bill rate), so StepM
             tests excess over cash directly instead of regressing on bill-rate levels (#961).
+        bills: Each period's bill return, on the rows' times, or empty when no bill rate is
+            known. The PSR, the DSR, PBO and StepM's alphas are over each row less the bills
+            (#1562). Empty leaves the rows as they are.
     """
 
     kind: str
@@ -106,6 +116,40 @@ class Case:
     pbo_blocks: int | None = 16
     exposure: float | None = None
     cash_benchmark: bool = False
+    bills: Sequence[float] = ()
+
+
+def over_bills(row: Sequence[float], bills: Sequence[float]) -> list[float]:
+    """A return series less each period's bill return: its excess over cash (#1562).
+
+    Args:
+        row: The returns.
+        bills: Each period's bill return, on the same times, or empty for none.
+
+    Returns:
+        The excess returns, or the returns themselves when ``bills`` is empty.
+
+    Raises:
+        ValueError: ``bills`` is not empty and has a different number of times from ``row``.
+    """
+    if not bills:
+        return list(row)
+    if len(bills) != len(row):
+        raise ValueError(f"the row has {len(row)} times and the bills {len(bills)}")
+    # Lengths are checked above, so a mutant of strict is equivalent.
+    return [r - b for r, b in zip(row, bills, strict=True)]  # pragma: no mutate
+
+
+def _excess(case: Case) -> list[list[float]]:
+    """Each trial's row less the case's bills: what the verdict's statistics are over.
+
+    Args:
+        case: The case.
+
+    Returns:
+        One excess row per trial, in the rows' order.
+    """
+    return [over_bills(row, case.bills) for row in case.rows]
 
 
 def mean_gross(held: Sequence[Mapping[str, float]]) -> float:
@@ -140,23 +184,28 @@ def _position(exposure: float) -> Check:
     return Check("position", held, reason)
 
 
-def _deflated(case: Case) -> float:
+def _deflated(case: Case, rows: Sequence[Sequence[float]]) -> float:
     """The selected trial's deflated Sharpe ratio, or its PSR against 0 with one trial.
 
     Args:
         case: The case.
+        rows: The trials' rows to judge, the excess over the bills from version 6.
 
     Returns:
         The probability that its true Sharpe ratio beats the best of the trials by luck.
     """
-    returns = case.rows[case.selected]
-    if len(case.rows) < 2:
+    returns = rows[case.selected]
+    if len(rows) < 2:
         return psr(returns)  # one trial: the luck of the best is 0
-    return dsr(returns, len(case.rows), case.variance)
+    return dsr(returns, len(rows), case.variance)
 
 
 def alphas(
-    rows: Sequence[Sequence[float]], benchmark: Sequence[float], *, cash: bool = False
+    rows: Sequence[Sequence[float]],
+    benchmark: Sequence[float],
+    *,
+    cash: bool = False,
+    bills: Sequence[float] = (),
 ) -> list[list[float]]:
     """Each trial's alpha series, r − β̂·b, with β̂ its regression slope on the benchmark.
 
@@ -164,19 +213,26 @@ def alphas(
     all n times. A trial that holds 1.5 times the benchmark has β̂ = 1.5 and no alpha. When
     the benchmark doesn't vary, β̂ is 0 and the alpha is the return. When ``cash`` is true,
     the benchmark is the bill rate, so β is fixed at 1 and each trial's series is r − b
-    (#961).
+    (#961). When ``bills`` are given, the trial and a risky benchmark are both taken over
+    them first, so the alpha is r − b_f − β̂·(m − b_f) (#1562). Over a cash benchmark that is
+    still r − b.
 
     Args:
         rows: The trials' returns, on the benchmark's times.
         benchmark: The benchmark's returns.
         cash: Whether ``benchmark`` is the cash bill rate, tested directly as r − b.
+        bills: Each period's bill return, on the same times, or empty for none.
 
     Returns:
         One alpha series per trial, in the rows' order.
 
     Raises:
-        ValueError: A trial has a different number of times from the benchmark.
+        ValueError: A trial has a different number of times from the benchmark, or the
+            bills from either.
     """
+    if not cash and bills:
+        rows = [over_bills(row, bills) for row in rows]
+        benchmark = over_bills(benchmark, bills)
     for k, row in enumerate(rows):
         if len(row) != len(benchmark):
             raise ValueError(f"trial {k} has {len(row)} times and the benchmark {len(benchmark)}")
@@ -212,7 +268,7 @@ def _beats(case: Case) -> bool:
     Returns:
         True when StepM rejects it.
     """
-    rows = alphas(case.rows, case.benchmark, cash=case.cash_benchmark)
+    rows = alphas(case.rows, case.benchmark, cash=case.cash_benchmark, bills=case.bills)
     if len(set(rows[case.selected])) < 2:
         return False
     varied = [k for k, row in enumerate(rows) if len(set(row)) > 1]
@@ -235,23 +291,17 @@ def _oracle(case: Case) -> Check:
     return Check("look-ahead oracle", case.oracle_caught, caught if case.oracle_caught else missed)
 
 
-def _flat(case: Case, returns: Sequence[float]) -> Evaluation:
+def _flat(case: Case, reason: str) -> Evaluation:
     """The verdict on a run whose returns never vary: rejected, since it has no Sharpe ratio.
 
     Args:
         case: What the harness knows about the unit.
-        returns: The selected run's returns, all equal.
+        reason: What never varied, for the check.
 
     Returns:
         The evaluation record, rejected, with the oracle's check and the reason.
     """
-    same = returns[0]  # pragma: no mutate, equivalent: every return is the same
-    checks = (
-        _oracle(case),
-        Check("returns vary", False,
-              f"every period returned {same:.6g}, so it has no Sharpe ratio to test: "
-              "for example, it held nothing and no bill rate was known (#882)"),
-    )  # fmt: skip
+    checks = (_oracle(case), Check("returns vary", False, reason))
     metrics = {"excess after tax": Estimate(case.excess_after_tax)}
     return Evaluation(case.kind, case.unit, case.at, case.start, case.end, len(case.rows),
                       metrics, checks, "rejected")  # fmt: skip
@@ -273,16 +323,23 @@ def judge(case: Case) -> Evaluation:
         raise ValueError(f"row {case.selected} is not one of the {len(case.rows)} trials")
     returns = case.rows[case.selected]
     if len(set(returns)) < 2:  # no Sharpe ratio to test: rejected, not an error (#882)
-        return _flat(case, returns)
-    deflated = _deflated(case)
+        return _flat(case, f"every period returned {returns[0]:.6g}, so it has no Sharpe ratio "
+                           "to test: for example, it held nothing and no bill rate was known "
+                           "(#882)")  # fmt: skip
+    excess = _excess(case)  # the PSR, the DSR and PBO are over the bills (#1562)
+    over = excess[case.selected]
+    if max(over) - min(over) < TOLERANCE:  # it earned the bills and nothing else
+        return _flat(case, f"every period returned the bill rate plus {over[0]:.6g}, so its "
+                           "excess over the bills has no Sharpe ratio to test (#1562)")  # fmt: skip
+    deflated = _deflated(case, excess)
     metrics = {
         "sharpe": sharpe(returns),
-        "psr": Estimate(psr(returns)),
+        "psr": Estimate(psr(over)),
         "dsr": Estimate(deflated),
         "excess after tax": Estimate(case.excess_after_tax),
     }
     if case.pbo_blocks is not None and len(case.rows) >= 2:
-        result = pbo(case.rows, case.pbo_blocks)
+        result = pbo(excess, case.pbo_blocks)
         metrics["pbo"] = Estimate(result.pbo, statistics.pstdev(result.logits))
     chosen = _beats(case)
     checks = [
