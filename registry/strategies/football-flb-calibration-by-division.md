@@ -40,3 +40,37 @@ The mechanism is the old unit's. Bookmakers set wider margins on longshots, to g
 Expected: the unit places some bets, mostly in the lower divisions (`E2`, `E3`). Each bet is on the side of the bias that the division's curve shows. My prior is weak. The old unit's check found every English bookmaker series calibrated within about 0.3 percentage points, and the best of a few bookmakers before 2019 has a larger margin than the best of 41.
 
 Refuted if the return per unit staked is at or below zero, if the deflated Sharpe ratio is below 0.95, if StepM doesn't reject against `cash`, if the closing line value is negative, or if the return after 2017 is at or below zero. Too few bets to meet the 1% exposure gate also refutes it.
+
+## The result
+
+The test: `scripts/backtest.py football-flb-calibration-by-division`, with `open_familyoffice/strategies/football_flb_calibration_by_division.py`, on `E0` to `E3` (`football-data`). The best individual bookmaker's price exists for 52,662 of the 66,908 matches, so each division's fit reaches 1,000 matches in its first seasons, and the unit forecast 28,229 matches with closing prices from 2002 to May 2026. The old unit forecast 12,952.
+
+**Verdict label: rejected.** The unit placed **0 bets**, as the old unit did. In no division, at no quarterly refit from 2002 to 2026, did the 95% lower edge of the efficiency curve rise above zero. Its bankroll is the bill rate: +51.2% in total, +1.7% a year, the same as `cash`. The position check (0.00% mean gross exposure) and StepM failed. The log score (1.0266 against 1.0220 for Shin's closing odds, DM `z = +9.07`) and the Brier score (0.6158 against 0.6129, `z = +8.76`) also failed. Over these years the random-bet null lost 6.35% per unit staked and the favourite lost 4.87%, at a mean margin of 5.72%.
+
+The thesis didn't hold. The longer sample and one curve per division didn't find a bias large enough to bet. With `source` set, the `after the source` check has no edge to compare: the unit held only bills before and after 2017.
+
+### Each division's curve on all its matches
+
+To see how far the curves were from a bet, I fitted each division's curve once on all its matches with prices. This uses all the data, so it isn't a test. It only shows the size of the bias.
+
+| Division | Matches | α (SE) | β (SE) | t of β | Highest 95% lower edge |
+| --- | --- | --- | --- | --- | --- |
+| `E0` | 9,880 | −0.0178 (0.0075) | +0.0209 (0.0195) | +1.07 | −0.0139 at p = 0.44 |
+| `E1` | 14,349 | +0.0001 (0.0092) | −0.0317 (0.0248) | −1.28 | −0.0142 at p = 0.30 |
+| `E2` | 14,198 | −0.0162 (0.0093) | +0.0135 (0.0250) | +0.54 | −0.0148 at p = 0.39 |
+| `E3` | 14,235 | +0.0112 (0.0103) | −0.0661 (0.0276) | −2.40 | −0.0096 at p = 0.05 |
+
+- The positive slope that `E2` showed at `Max` odds from 2019 (`t = +2.64`) doesn't appear over all its seasons at the best individual price (`t = +0.54`). It was a short-sample result.
+- Only `E3` has a significant slope, and it is negative: longshots there win a little more often than their price says. But the curve's highest point, +0.0079 at p = 0.05, is smaller than its error, and its lower edge stays below zero.
+- Before 2019 the best of a few bookmakers kept a margin of several points. At the best individual price, each band of implied probability lost money over all four divisions: −6.6% per unit staked below p = 0.20 (`t = −2.69`), −3.1% from 0.20 to 0.35, −3.9% from 0.35 to 0.50, −2.3% from 0.50 to 0.65, and −0.9% at 0.65 and above (`t = −0.91`). The favourite–longshot bias is in the losses, which grow as p falls, but no band earns money.
+
+With `football-flb-calibration`, the family now has two trials, both rejected with no bets. In England, neither the pooled curve at `Max` odds nor one curve per division at the best individual price finds a profitable bias.
+
+## What it did without
+
+- **Sharper prices before 2019.** Before 2019/20, the files have only a few individual bookmakers, and their best price keeps a larger margin than the best of 41 that the paper used. A record of the best price across many bookmakers before 2019 could narrow the margin, as the paper's sample did. The old unit's `wanted` entries cover this.
+- **Executable prices.** A bet at the best quote of many bookmakers assumes accounts at all of them with no limits. The old unit's `exchange-executable-odds` entry covers this.
+
+## Literature issues opened
+
+None. Angelini and De Angelis (2019) is reviewed in `docs/literature/football-betting-efficiency.md`, and Shin (1991, 1993) in `docs/literature/shin-betting-odds.md`.
