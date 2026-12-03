@@ -51,6 +51,14 @@ def read(end: date) -> Calendar:
     lo, hi = pd.Timestamp(START), pd.Timestamp(end)
 
     def names(rules: Any) -> dict[date, str]:
+        """Each day that a set of the library's rules gives, with its rule's name.
+
+        Args:
+            rules: A ``HolidayCalendar`` of the library.
+
+        Returns:
+            The days from :data:`START` to ``end``.
+        """
         found = rules.holidays(lo, hi, return_name=True)
         return {ts.date(): str(name) for ts, name in found.items()}
 
