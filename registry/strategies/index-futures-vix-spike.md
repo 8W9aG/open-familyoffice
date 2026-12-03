@@ -18,3 +18,31 @@ Draw `draw-1203020814`: an exploratory weekly futures strategy. The draw suggest
 **The result expected.** The rule holds the futures in about one week in six. Its Sharpe ratio is above that of ES and NQ held all the time (the benchmark, 1/N of the two), and its mean return per week held is above the benchmark's mean weekly return.
 
 **What would refute it.** A Sharpe ratio at or below the benchmark's, or a mean return in held weeks at or below the mean of all weeks. In particular, losses in long high-VIX spans such as late 2008, when VIX stayed high while the index kept falling, that are larger than the gains after short spikes.
+
+## Result
+
+**The test.** `scripts/backtest.py index-futures-vix-spike`, one trial, on Yahoo's continuous ES and NQ front months and FRED's VIXCLS, from 2000-09-26 to 2026-12-02 (6,611 daily periods, rebalanced weekly). The benchmark is 1/N of ES and NQ held all the time.
+
+**The verdict: rejected.** The thesis did not hold.
+
+| | Strategy, net | Buy and hold | 1/N |
+| --- | --- | --- | --- |
+| Return a year | +2.6% | +5.2% | +4.7% |
+| Sharpe ratio | +0.12 | +0.26 | +0.32 |
+| Max drawdown | −43.2% | −69.5% | −71.9% |
+
+- The rule held the futures 16.2% of the time, about one week in six, as expected.
+- Its mean excess over the benchmark is −0.000155 a period after costs. Its Sharpe ratio over bills is 0.007, so the weeks it held earned about as much as bills.
+- DSR is 0.896 against the level 0.95. StepM does not reject a zero alpha. Costs take 37% of its Sharpe ratio before costs, over Carver's limit of a third.
+- It halves the drawdown of buy and hold, but only because it is out of the market most of the time. It still lost 43% while VIX stayed high in 2008, the span that the refutation named.
+
+**After the source.** The split is at the publication, 2007-12-31. Before it, the rule's Sharpe ratio was +0.29 against the benchmark's −0.13, with a positive mean excess. After it, the Sharpe ratio was +0.22 against the benchmark's +0.54, with a mean excess of −0.00032 a period, over 4,761 periods. So the edge that the earlier span showed did not last after the paper. Most of the earlier span's lead came from being out of the market in the 2000–2002 fall, not from gains after spikes.
+
+**What it had to do without.**
+- Yahoo's front months carry unadjusted roll jumps (#464), and ES has 3 suspect moves, the first on 2007-02-27.
+- Neither source could be read, so the rule is our reading of their claim, and the spec has no sample end.
+- A one-week hold may be too short. The sources test 30- and 60-day forward returns.
+
+**Datasets that would help.** None that would change this result. A back-adjusted futures series (Norgate Futures, already registered) would remove the roll jumps.
+
+**Literature issues.** Banerjee, Doran and Peterson (2007) and Giot (2005), #1538 and #1539.
