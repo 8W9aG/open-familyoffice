@@ -2,6 +2,12 @@
 
 A revision of `pre-fomc-drift` (draw-1203213305), in its family. It is the family's fourth trial.
 
+## In brief
+
+- **Claim:** Holding a second unit of the S&P 500 on each FOMC eve adds the pre-FOMC drift to SPY's return, not in place of it.
+- **Rule:** Hold SPY always, and add IVV at one more unit of capital from the close before each scheduled FOMC statement to the close on its day.
+- **Result:** Sharpe +0.52 against SPY's +0.48 from 1994 to 2026, with a drawdown of 52% against 49%; paper trade.
+
 ## What failed so far
 
 - `pre-fomc-drift` holds SPY only from the close on the eve of each scheduled FOMC statement to the close on its day, and bills otherwise. It is rejected. Its one failing return check is the excess over SPY bought and held after costs and tax, −0.000269 a period. A book that holds SPY on 3% of days can't match the mean return of a book that always holds it. The family's DSR is now 0.896 over 3 trials.
@@ -38,3 +44,48 @@ Lucca and Moench find that US stocks rise in the 24 hours before scheduled FOMC 
 Expected: a mean excess over SPY of about 2 to 3% a year before 2011-03-31, smaller after. The Sharpe ratio is a little above SPY's. The drawdown is about SPY's, since the book is in SPY at all times.
 
 Refuted if the mean excess over SPY after costs and tax isn't above 0 (the harness's excess check), or if the DSR over the family's 4 trials is below the level 0.95. If the excess is above 0 before the source's sample end but not after, the drift has faded since publication. The test reports that as the `after the source` check.
+
+## The result
+
+The test: `scripts/backtest.py pre-fomc-drift-overlay`, on Yahoo's daily SPY from 1993 and IVV from 2000-05-19, with the macro calendar's FOMC dates, idle cash at the three-month bill rate, margin at the bill rate plus IBKR's 1.5% spread, and UK tax. The record runs from 1994-02-07 to 2026-12-03 (8,261 periods).
+
+**Verdict label: paper trade.** The deflated Sharpe ratio is 0.988 against the level 0.95, over the family's 4 trials. StepM rejects a zero alpha. The mean excess over SPY bought and held after costs and tax is +0.000073 a period.
+
+| Metric | This revision, net | SPY bought and held |
+| --- | --- | --- |
+| A year | +11.4% | +9.5% |
+| Volatility | 19.5% | 16.7% |
+| Sharpe ratio | +0.52 | +0.48 |
+| Max drawdown | −52.4% | −49.4% |
+
+Costs take 9% of the Sharpe ratio before costs. Financing the extra unit cost 8.7% of starting capital over the whole run.
+
+**After the source.** Before Lucca and Moench's sample end, 2011-03-31, the Sharpe ratio is 0.52 against SPY's 0.50, with a mean excess of +0.000066 a period. After it, 0.82 against 0.82, with a mean excess of +0.000113 a period.
+
+### Where the excess comes from
+
+The excess over the benchmark has two parts, and only one of them is the drift.
+
+- **The drift.** I measured the book's return less SPY's price return on each eve and on the day after, when IVV is sold. Over June 2000 to March 2011, the 74 eves added +2.7% a year, and SPY's mean return on an eve was 46 bp. Over April 2011 to December 2026, the 112 eves added +0.9% a year, and SPY's mean eve return was 14 bp. So the drift is still positive after the paper, but at about a third of its size before.
+- **Full exposure against a drifting buy and hold.** The book is set back to a share of 1 in SPY each day, so it reinvests SPY's dividends. The harness's buy and hold keeps its first shares and leaves their dividends in cash, so its exposure to SPY falls slowly, and its daily return is about 0.87 times SPY's by 2026. The book's beta to the benchmark is 1.15. This is the larger part of the excess after 2011: the excess is +2.9% a year then, and the eves add only 0.9% of it. Before IVV starts, in 1994 to May 2000, the book holds SPY alone and the excess is 0.0% a year.
+
+So the verdict label overstates the drift itself after 2011. The thesis held on its own test: the mean excess after costs and tax is above 0, and the DSR is above the level. But the part of the excess that the drift earns after the source's date is small.
+
+### Two corrections during the test
+
+The rule changed twice after the thesis, and neither change is in the thesis's claim or parameters. Both runs before the fix are reported here.
+
+1. **The test for SPY.** The thesis tells SPY from IVV by `ratio(price, ticker(SPY)) = 1`. Yahoo's IVV close equals SPY's to the cent on 53 of 6,674 days. On those days IVV passed as SPY, so the book doubled on days that weren't eves. That run was rejected: +7.7% a year, Sharpe +0.35, drawdown −68.0%. The rule now asks for `volatility(ratio(price, ticker(SPY)), 20) <= 0`. On SPY the ratio is exactly 1 on every bar, so that volatility is exactly 0. On IVV it is 0 only if IVV's close equals SPY's on 21 days in a row, and no two days in a row are equal in the data.
+2. **IVV's spread.** IVV's registry file had no `spread`, so the harness estimated one from daily ranges. That estimate is mostly the day's volatility (`registry/README.md`), and here it cost about 17 bp on each trade, or 35 bp for each eve: more than the drift after 2011. With that estimate, the run was rejected: +8.6% a year, Sharpe +0.39, a DSR of 0.949 and a mean excess of −0.000032 a period. iShares' page gives IVV's 30-day median bid/ask spread as 0.01% on 2026-12-02. So IVV now has a quoted spread of 1 bp from 2001-04-09, the same start as SPY's. Before that date the estimate stays.
+
+The second correction changed the verdict. A 1 bp spread is a quoted median. A trade at the close, as the harness fills, can cost more, so the cost here is a lower bound. At 17 bp a trade, the eves no longer pay for themselves after 2011.
+
+## What it did without
+
+- **The paper's window.** It holds from close to close, so each held day includes the statement's own move, as `pre-fomc-drift` does. Intraday index futures would hold from 14:00 to 14:00 (under `wanted`).
+- **A cheaper extra unit.** One E-mini future would carry the extra unit without the margin spread. Yahoo's continuous ES series jumps at each roll (#464), and the rolls fall in the months of four of the eight meetings, so this test uses IVV.
+- **An operator that names the ticker.** The grammar has no node that says which ticker a rule reads, so the rule uses the volatility of the ratio to SPY. An `is` operator would say the same thing directly.
+
+## Literature issues opened
+
+None. Lucca and Moench (2015) is reviewed already (`docs/literature/pre-fomc-drift.md`).
