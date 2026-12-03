@@ -76,4 +76,3 @@ On CPI, yes bought at its low earned +12.0% a dollar, and no bought at its low l
 ## Literature
 
 - Dujava (2026) is reviewed in `docs/literature/polymarket-mean-reversion.md`, so no new issue was opened.
-

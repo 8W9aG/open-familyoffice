@@ -95,3 +95,17 @@ def test_step_reads_its_parameters():
     assert k.step(AT, open_, {**params, "low": 0.41}, None)[0] == []
     assert k.step(AT, open_, {**params, "fresh": 1.9}, None)[0] == []
     assert k.step(AT, open_, {**params, "lookback": 1}, None)[0] == []
+
+
+def test_dip_and_step_round_each_price_to_the_cent():
+    # The last price rounds to a tie with the low; to the tenth of a cent it would be above it.
+    assert k.dip(_contract("M", [(30, 0.45)], 0.4549), AT, LOOKBACK, HOUR) == YES
+    # The low rounds to a tie with the last price; to the tenth of a cent it would be below it.
+    assert k.dip(_contract("M", [(30, 0.4451)], 0.45), AT, LOOKBACK, HOUR) == YES
+    # The high rounds to a tie with the last price.
+    assert k.dip(_contract("M", [(30, 0.30), (20, 0.5549)], 0.55), AT, LOOKBACK, HOUR) == NO
+    # The band reads the last trade's price, rounded to the cent.
+    edge = _contract("EDGE", [(30, 0.90)], 0.8549)
+    assert k.step(AT, [edge], {}, None)[0] == [Order("EDGE", YES, k.STAKE)]
+    second = _contract("SECOND", [(30, 0.50), (20, 0.90)], 0.40)
+    assert k.step(AT, [second], {}, None)[0] == [Order("SECOND", YES, k.STAKE)]
