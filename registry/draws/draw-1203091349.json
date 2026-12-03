@@ -1,0 +1,36 @@
+{
+  "id": "draw-1203091349",
+  "drawn_at": "2026-12-03T09:13:49.989508+00:00",
+  "seed": 989508,
+  "kind": "strategies",
+  "mode": "explore",
+  "market": "futures",
+  "horizon": "daily",
+  "unit": null,
+  "notes": [],
+  "redraws": [
+    "market futures options: no registered dataset prices it",
+    "market options: no registered dataset prices it",
+    "market prediction markets: no registered dataset prices it"
+  ],
+  "suggestions": {
+    "tickers": [
+      "6E",
+      "CL",
+      "ZS",
+      "LE",
+      "ES"
+    ],
+    "datasets": [
+      "yahoo-finance"
+    ],
+    "signals": [
+      "sec-insiders",
+      "spinco-prices-av",
+      "cftc-cot",
+      "aqr-data-library",
+      "alpha-vantage"
+    ]
+  },
+  "branch": "experiment/draw-1203091349"
+}
