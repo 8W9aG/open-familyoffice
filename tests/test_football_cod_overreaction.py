@@ -9,6 +9,7 @@ import pytest
 from open_familyoffice import betting
 from open_familyoffice.strategies import football_cod_overreaction as cod
 from open_familyoffice.strategies import football_cod_overreaction_contrast as contrast
+from open_familyoffice.strategies import football_cod_overreaction_deciles as deciles
 from open_familyoffice.units import Strategy
 
 Prices = tuple[float, float, float]
@@ -225,3 +226,69 @@ def test_the_contrast_revision_loads_its_own_step() -> None:
         benchmark="cash",
     )
     assert betting.step_for(unit) is contrast.step
+
+
+QUARTER = [(0, (0.3, 0.2, 0.5))]  # lost with even chances of a defeat: COD 0.25
+
+
+def test_deciles_give_each_side_its_own_cutoff() -> None:
+    m = _match(PRICED)
+    # A COD of 0.25 is below the home cutoff of 0.3, but not below the away cutoff of 0.2.
+    fc = deciles.forecast(m, {HOME: QUARTER, AWAY: QUARTER}, 1, 0.3, 0.2)
+    assert fc is not None
+    assert fc.bets == (betting.Bet(0, 1.0, "WH", 2.2),)
+    assert fc.match_key == m.key
+    assert fc.probs == cod.forecast(m, {}, 1, 0.3).probs  # type: ignore[union-attr]
+    # With the cutoffs the other way round, only the away team is bet.
+    fc = deciles.forecast(m, {HOME: QUARTER, AWAY: QUARTER}, 1, 0.2, 0.3)
+    assert fc is not None
+    assert fc.bets == (betting.Bet(2, 1.0, "B365", 4.0),)
+    # Both sides below their cutoffs are both bet; a team without a COD is not.
+    fc = deciles.forecast(m, {HOME: LOW, AWAY: LOW}, 1, 0.3, 0.2)
+    assert fc is not None
+    assert [b.outcome for b in fc.bets] == [0, 2]
+    fc = deciles.forecast(m, {AWAY: LOW}, 1, 0.3, 0.2)
+    assert fc is not None
+    assert [b.outcome for b in fc.bets] == [2]
+    # A COD equal to the cutoff is not below it.
+    fc = deciles.forecast(m, {HOME: QUARTER, AWAY: QUARTER}, 1, 0.25, 0.25)
+    assert fc is not None
+    assert fc.bets == ()
+    assert deciles.forecast(_match({"Avg": (2.0, 3.0, 4.0)}), {}, 1, 0.3, 0.2) is None
+
+
+def test_deciles_step_reads_history_once_and_the_parameters() -> None:
+    # Home lost with a 0.5 chance of a defeat: its COD is 0.25, below the default home cutoff.
+    # Away won with a 0.3 chance of a win: its COD is 0.75, above the default away cutoff.
+    lost = _match({"B365": (1 / 0.3, 1 / 0.2, 1 / 0.5)}, goals=(0, 1), day=1)
+    fixture = _match({"B365": (2.0, 3.5, 4.0)}, day=8)
+    fcs, state = deciles.step([lost], [fixture], {"window": 1})
+    assert state[0] == 1
+    assert cod.cod(state[1][HOME], 1) == pytest.approx(0.25)
+    assert [fc.bets for fc in fcs] == [(betting.Bet(0, 1.0, "B365", 2.0),)]
+    # Cutoffs read from the parameters: wide ones bet both teams, narrow ones neither.
+    fcs, _ = deciles.step([lost], [fixture], {"window": 1, "alpha_home": 0.99, "alpha_away": 0.99})
+    assert [[b.outcome for b in fc.bets] for fc in fcs] == [[0, 2]]
+    fcs, _ = deciles.step([lost], [fixture], {"window": 1, "alpha_home": 0.01, "alpha_away": 0.01})
+    assert [fc.bets for fc in fcs] == [()]
+    # A second call reads no match twice.
+    _, state = deciles.step([lost], [fixture], {"window": 1}, state)
+    assert len(state[1][HOME]) == 1
+    # The default window of 5 needs more matches, so no bet; fixtures without odds are skipped.
+    fcs, _ = deciles.step([lost], [fixture, _match({})], {})
+    assert [fc.bets for fc in fcs] == [()]
+
+
+def test_the_deciles_revision_loads_its_own_step() -> None:
+    unit = Strategy(
+        "football-cod-overreaction-deciles",
+        "Deciles",
+        "The paper's home and away cutoffs.",
+        "monthly",
+        "prelive",
+        ("D1",),
+        (),
+        {},
+        benchmark="cash",
+    )
+    assert betting.step_for(unit) is deciles.step
