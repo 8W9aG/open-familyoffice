@@ -5,6 +5,7 @@ from __future__ import annotations
 import random
 import statistics
 from collections.abc import Mapping, Sequence
+from dataclasses import replace
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any
@@ -679,3 +680,42 @@ def test_daily_closes_carry_the_last_price_forward_from_the_first_trade():
     assert daily_closes(c, at, 10) == [0.4, 0.4, 0.6, 0.6]
     assert daily_closes(c, at, 2) == [0.6, 0.6]
     assert daily_closes(c, _at(0.5), 3) == []
+
+
+def test_replay_runs_on_exactly_three_days_and_sees_a_contract_from_its_open():
+    seen: list[datetime] = []
+
+    def step(at: datetime, open_: Sequence[Contract], params: Mapping[str, Any], state: Any):
+        seen.extend(at for c in open_ if c.market == "LATE")
+        return [], state
+
+    late = _contract("LATE", opened=2, closes=2.5, settled=None, payout=None)
+    rep = event_replay.replay([_contract(closes=1.5, settled=2), late], step, {}, NOW, fee=_free)
+    assert len(rep.returns) == 2  # three days: the first decides, two give returns
+    assert seen == [_at(2)]  # a contract is open at the time that it opens
+
+
+def test_replay_sells_each_exiting_position_and_keeps_its_last_contract():
+    # M1 has no bid, so its sale waits; M2 sells 199 of its 200 contracts, then 1 settles.
+    m1 = _contract("M1", closes=9, settled=10, trades=_book(1, 0.5))
+    m2 = _contract("M2", closes=9, settled=10, trades=[*_book(1, 0.5), _bid(3, 0.6, 199)])
+
+    def step(at: datetime, open_: Sequence[Contract], params: Mapping[str, Any], state: Any):
+        return [Order(c.market, YES, 0.1, hold=1.0) for c in open_], state
+
+    m1 = replace(m1, trades=tuple(t for t in m1.trades if t.yes_taker))
+    rep = event_replay.replay([m1, m2], step, {}, NOW, capital=1000.0, fee=_free)
+    assert rep.sales == 1 and rep.position_returns[0] == pytest.approx(0.2)
+    # M1's 200 and M2's last contract each pay 1 at the settlement.
+    assert _wealth(rep, 1000.0) == pytest.approx(1000.0 - 200.0 + 0.6 * 199 + 200.0 + 1.0)
+
+
+def test_reports_give_the_costs_the_return_on_stake_and_the_bill_check():
+    c = _contract(closes=3, settled=4, payout=0.5, trades=_book(1, 0.5))
+    when = _at(-5).isoformat()
+    bills = [{"time": when, "seen_at": when, "values": {"value": 3.6}}]
+    rep = event_replay.replay([c], _buy_all(), {}, NOW, bills, capital=1000.0, fee=_flat)
+    metrics, checks = event_replay._reports(rep, 1000.0)
+    assert metrics["costs"].value == pytest.approx(2.0 / 1000.0)
+    assert metrics["return on stake"].value == pytest.approx(100.0 / 102.0 - 1.0)
+    assert checks[0].passed is True
