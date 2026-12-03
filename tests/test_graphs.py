@@ -77,9 +77,15 @@ def test_the_monthly_and_quarterly_grids_are_the_period_ends():
         date(2024, 3, 31)]  # fmt: skip
 
 
+def test_the_weekly_grid_is_every_sunday():
+    days = grid("weekly", date(2026, 1, 3), date(2026, 1, 18))  # a Saturday to a Sunday
+    assert days == [date(2026, 1, 4), date(2026, 1, 11), date(2026, 1, 18)]
+
+
 def test_the_grid_refuses_an_unknown_frequency():
-    with pytest.raises(ValueError, match="^frequency 'weekly' is not one of quarterly, monthly"):
-        grid("weekly", date(2026, 1, 1), date(2026, 2, 1))
+    message = "^frequency 'hourly' is not one of quarterly, monthly, weekly, daily$"
+    with pytest.raises(ValueError, match=message):
+        grid("hourly", date(2026, 1, 1), date(2026, 2, 1))
 
 
 # Changes, point-in-time
@@ -481,6 +487,8 @@ def test_a_month_and_a_quarter_are_read_at_their_ends():
         y, m = (2026, 1) if end == 13 else (2025, end)
         assert graphs._end(f"2025-{month:02d}-01T00:00:00+00:00", "quarterly") == _ts(y, m, 1)
     assert graphs._end("2025-06-02T23:30:00-05:00", "daily") == _ts(2025, 6, 4)  # 04:30 UTC
+    # A weekly observation is dated on its week's last day, so it is read at that day's end.
+    assert graphs._end("2025-06-07T00:00:00+00:00", "weekly") == _ts(2025, 6, 8)
 
 
 def test_a_publication_lag_makes_no_lead(tmp_path):

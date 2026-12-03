@@ -1,0 +1,16 @@
+name: "Raytheon Company"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "RTN"
+  - dataset: sec-edgar
+    symbol: "1047122"
+  - dataset: sec-xbrl
+    symbol: "1047122"
+  - dataset: index-history
+    symbol: "RTN"
+  - dataset: sec-insiders
+    symbol: "1047122"

@@ -1,0 +1,16 @@
+name: "H. J. Heinz Company"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "HNZ"
+  - dataset: sec-edgar
+    symbol: "46640"
+  - dataset: sec-xbrl
+    symbol: "46640"
+  - dataset: index-history
+    symbol: "HNZ"
+  - dataset: sec-insiders
+    symbol: "46640"

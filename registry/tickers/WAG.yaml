@@ -1,0 +1,16 @@
+name: "Walgreen Co."
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "WAG"
+  - dataset: sec-edgar
+    symbol: "104207"
+  - dataset: sec-xbrl
+    symbol: "104207"
+  - dataset: index-history
+    symbol: "WAG"
+  - dataset: sec-insiders
+    symbol: "104207"

@@ -1,0 +1,16 @@
+name: "Allergan plc"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "AGN"
+  - dataset: sec-edgar
+    symbol: "1578845"
+  - dataset: sec-xbrl
+    symbol: "1578845"
+  - dataset: index-history
+    symbol: "AGN"
+  - dataset: sec-insiders
+    symbol: "1578845"

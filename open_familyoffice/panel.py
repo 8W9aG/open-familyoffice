@@ -14,7 +14,7 @@ from dataclasses import dataclass
 from open_familyoffice.units import Registry, Source
 
 # The frequencies a member can have, slowest first. A pair is tested at the slower one.
-FREQUENCIES = ("quarterly", "monthly", "daily")
+FREQUENCIES = ("quarterly", "monthly", "weekly", "daily")
 TRANSFORMS = ("log", "diff")  # a log change, or a plain difference
 NAME = "all"  # the one graph's name in the store and the ledger, over every ticker (#572)
 
@@ -112,6 +112,7 @@ FRED = {
     "DFII10": ("daily", "diff"), "DGS5": ("daily", "diff"), "DGS10": ("daily", "diff"),
     "DRTSCILM": ("quarterly", "diff"), "DTB3": ("daily", "diff"),
     "DTWEXBGS": ("daily", "log"), "FEDFUNDS": ("monthly", "diff"), "GDP": ("quarterly", "log"),
+    "ICSA": ("weekly", "log"),
     "INDPRO": ("monthly", "log"), "M2SL": ("monthly", "log"), "T10Y2Y": ("daily", "diff"),
     "T10Y3M": ("daily", "diff"),
     "T10YIE": ("daily", "diff"), "TRFVOLUSM227NFWA": ("monthly", "log"),

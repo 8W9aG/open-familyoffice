@@ -1,0 +1,16 @@
+name: "Sara Lee, later Hillshire Brands"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "HSH@..2012-06-27"
+  - dataset: sec-edgar
+    symbol: "23666"
+  - dataset: sec-xbrl
+    symbol: "23666"
+  - dataset: index-history
+    symbol: "HSH"
+  - dataset: sec-insiders
+    symbol: "23666"
