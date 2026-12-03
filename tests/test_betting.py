@@ -392,6 +392,17 @@ def test_dixon_coles_football_strategy_and_sizing_modes():
     assert est.se is not None and est.se < 0.6
 
 
+def test_load_matches_names_each_division_with_no_file_and_reads_none(tmp_path: Path):
+    """A division with no file stops the run, in place of dropping its matches (#1558)."""
+    (tmp_path / football.MATCHES).mkdir()
+    (tmp_path / football.MATCHES / "E0.jsonl").write_text("", encoding="utf-8")
+    assert betting.load_matches(tmp_path, ["E0"], NOW) == []
+    where = tmp_path / football.MATCHES
+    with pytest.raises(FileNotFoundError) as caught:
+        betting.load_matches(tmp_path, ["D1", "E0", "SP1"], NOW)
+    assert str(caught.value) == f"no match file in {where} for D1, SP1"
+
+
 def test_betting_loads_matches_autoeval_and_skips_tick_pulls(tmp_path: Path):
     strat = _strategy(params={"min_half_weeks": 1.0, "threshold": 1.05, "refit_days": 7})
     reg = _registry(strat)

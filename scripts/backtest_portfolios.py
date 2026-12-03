@@ -354,7 +354,8 @@ def run_betting(store_root: Path, pid: str) -> Any:  # pragma: no cover (it read
         The evaluation.
 
     Raises:
-        SystemExit: A strategy has no ``step`` function, or the store has no matches.
+        SystemExit: A strategy has no ``step`` function, a division has no match file, or the
+            store has no matches.
     """
     from open_familyoffice import betting, betting_portfolios
     from open_familyoffice.cash import RISK_FREE
@@ -367,7 +368,10 @@ def run_betting(store_root: Path, pid: str) -> Any:  # pragma: no cover (it read
     if any(step is None for step in steps.values()):
         raise SystemExit(f"{pid}: a held strategy has no betting step() in strategies/")
     divisions = sorted({reg.tickers[t].sources[0].symbol for s in held for t in s.tickers})
-    matches = betting.load_matches(store_root, divisions, at)
+    try:
+        matches = betting.load_matches(store_root, divisions, at)
+    except FileNotFoundError as e:
+        raise SystemExit(f"{pid}: {e}") from e
     if not matches:
         raise SystemExit(f"{pid}: no match rows in {store_root}/matches")
     bills = store.records(RISK_FREE)
