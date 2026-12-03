@@ -1,0 +1,10 @@
+name: Four daily equity rules, under hierarchical risk parity
+description: "One member of each of the registry's four daily equities families: equity-turn-of-month (SPY over the turn of each month), fomc-cycle-even-weeks (SPY in the even weeks of the FOMC cycle), pead-sp100-sue (the top 10 S&P 100 members by earnings surprise) and vnq-real-yield (VNQ while the 10-year TIPS yield falls). A windowed weighting gives a sleeve in bills weight 0, so a rule that holds alone holds the whole book. Hierarchical risk parity over each sleeve's last 63 daily bars sets the weights when rules overlap. The claim is that the book's Sharpe ratio over cash is above its best member's."
+status: prelive
+weighting: hrp
+window: 63
+strategies:
+  - strategy: equity-turn-of-month
+  - strategy: fomc-cycle-even-weeks
+  - strategy: pead-sp100-sue
+  - strategy: vnq-real-yield
