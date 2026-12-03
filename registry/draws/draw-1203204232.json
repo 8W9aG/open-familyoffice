@@ -1,0 +1,19 @@
+{
+  "id": "draw-1203204232",
+  "drawn_at": "2026-12-03T20:42:32.296331+00:00",
+  "seed": 296331,
+  "kind": "strategies",
+  "mode": "revise",
+  "market": "futures",
+  "horizon": "hourly",
+  "unit": "metals-pre-window-gold",
+  "notes": [
+    "horizon hourly: no ticker in futures has a long hourly source, so a backtest reads about 730 days of Yahoo's hourly bars, too few to judge (#1360)"
+  ],
+  "redraws": [
+    "market options: no registered dataset prices it",
+    "market futures options: no registered dataset prices it"
+  ],
+  "suggestions": {},
+  "branch": "experiment/draw-1203204232"
+}
