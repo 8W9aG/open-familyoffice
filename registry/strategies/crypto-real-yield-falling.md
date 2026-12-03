@@ -6,7 +6,7 @@ Draw `draw-1203164819`: an explore draw (`strategies`, `crypto`, `monthly`). Thi
 
 - **Claim:** Crypto earns more in a month after the real yield falls, so holding it only then beats holding it always.
 - **Rule:** At the start of each month, hold BTC-USD and ETH-USD when FRED's 10-year TIPS yield is lower than 21 values before, else bills.
-- **Result:** Sharpe +0.34 against BTC-USD's +0.93 from 2014 to 2026, with a drawdown of 79% against 83%; rejected.
+- **Result:** Sharpe +0.50 against BTC-USD's +1.01 from 2015 to 2026 on Coinbase's prices, with a drawdown of 80% against 84%; candidate.
 
 ## The claim
 
@@ -77,3 +77,5 @@ Quoted bid-ask spreads for BTC and ETH (`coinbase-crypto-orderbook`, under `want
 ## Literature issues opened
 
 - #1735: Karau (2021), *Monetary policy and Bitcoin*.
+
+**2026-12-03 (#1701):** BTC-USD and ETH-USD now take their prices from Coinbase Exchange, a regulated venue, not from Yahoo Finance's composite of crypto exchanges. So the rerun starts on 2015-08-02, not 2014-10-02. The Sharpe ratio went from +0.34 to +0.50. The verdict changed from rejected to candidate: the deflated Sharpe ratio went from 0.883 to 0.952, against the level of 0.95.

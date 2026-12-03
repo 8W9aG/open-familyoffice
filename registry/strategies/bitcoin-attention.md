@@ -72,3 +72,5 @@ Before 2021 the rule trailed bitcoin slightly. From 2021, when the paper was pub
 ## Literature issues opened
 
 None new. #1158 holds the review of Liu and Tsyvinski (2021).
+
+**2026-12-03 (#1701):** BTC-USD now takes their prices from Coinbase Exchange, a regulated venue, not from Yahoo Finance's composite of crypto exchanges. The Sharpe ratio went from +1.01 to +1.00. The verdict doesn't change: candidate.

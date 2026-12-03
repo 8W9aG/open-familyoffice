@@ -86,3 +86,5 @@ The 40% target did not hold the book's volatility near 40%. It measured 51%, bec
 ## Literature
 
 No new issues. `docs/literature/time-series-momentum.md` reviews Moskowitz, Ooi and Pedersen (2012), and #1158 reviews Liu and Tsyvinski (2021).
+
+**2026-12-03 (#1701):** BTC-USD and ETH-USD now take their prices from Coinbase Exchange, a regulated venue, not from Yahoo Finance's composite of crypto exchanges. So the rerun starts on 2016-08-02, not 2015-10-02. The Sharpe ratio went from +0.42 to +0.53. The verdict doesn't change: rejected.
