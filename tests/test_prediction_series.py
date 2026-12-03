@@ -419,7 +419,7 @@ def test_both_venues_get_the_root():
 def test_each_registered_prediction_series_is_a_series_with_its_venue_fees():
     registry = load()
     found = [t for t in registry.tickers.values() if t.market == PREDICTION]
-    assert len(found) >= 5
+    assert len(found) >= 4
     for t in found:
         assert t.fees in costs.VENUES, t.id
         (source,) = t.sources

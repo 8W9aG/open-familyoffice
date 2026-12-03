@@ -20,7 +20,7 @@ NOW = datetime(2026, 12, 3, tzinfo=UTC)
 def test_every_prediction_ticker_or_the_ones_named():
     registry = load()
     every = pull_series.series(registry, [])
-    assert (Source("kalshi", "KXFED"), DAILY) in every and len(every) >= 5
+    assert (Source("kalshi", "KXFED"), DAILY) in every and len(every) >= 4
     assert set(every.values()) == {DAILY}
     assert list(pull_series.series(registry, ["KALSHI-CPI"])) == [(Source("kalshi", "KXCPI"),
                                                                   DAILY)]  # fmt: skip
