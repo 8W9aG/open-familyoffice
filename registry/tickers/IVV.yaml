@@ -1,0 +1,13 @@
+name: iShares Core S&P 500 ETF
+market: equities
+venue: NYSE Arca
+regulated: true
+currency: USD
+sources:
+  - dataset: yahoo-finance
+    symbol: IVV
+spread:
+  bps: 1
+  since: 2001-04-09
+  source: https://www.ishares.com/us/products/239726/ishares-core-sp-500-etf
+  checked: 2026-12-03
