@@ -23,6 +23,8 @@ As in `gold-real-value.md`: expected a lower return than GLD but a similar or hi
 
 The test: `scripts/backtest.py gold-real-value-zscore`, on Yahoo's GLD from 2004-11-19 to 2026-12-01 (5,542 periods), with CPI on GLD's bars from its first release, idle cash at the three-month bill rate, and UK tax. The 1,260-bar window leaves the book in bills until late 2009.
 
+**Note, 2026-12-03 (#1562): the verdict is now rejected, not candidate.** Decision rule version 6 takes the PSR, the DSR and the trials' Sharpe variance over the excess over the bills, not over the raw returns. The bill rate alone no longer counts as skill. The rerun (`backtests/gold-real-value-zscore.json`) has a DSR of 0.832, against 0.962 before. The failed gating checks are: deflated Sharpe ratio, StepM, excess after costs and tax. The text below is from the run before the change.
+
 **Verdict label: rejected.** The deflated Sharpe ratio is 0.92, under the level 0.95. StepM doesn't reject a zero alpha, and the mean excess over GLD after costs and tax is −0.000347 a period.
 
 | Metric | Strategy, net | GLD bought and held |

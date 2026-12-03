@@ -192,3 +192,16 @@ def test_searched_skips_placebo_when_market_has_only_one_period():
     found_two = searched.searched(registry, records_two, s, m_two, Settings(FREE))
     assert found_two is not None
     assert "placebo max sharpe" in found_two[2] and len(found_two[3]) == 1
+
+
+def test_searched_gives_the_bills_to_the_family_and_the_placebo(monkeypatch):
+    registry, s = _registry(["AAA"])
+    s = replace(s, rule=spec.check(RULE, PARAMETERS), parameters=PARAMETERS,
+                search={"lookback": (5, 10)})  # fmt: skip
+    records = {Source("prices", "AAA"): _walk(3, 1)}
+    m = market({"AAA": records[Source("prices", "AAA")]}, AT)
+    seen = {}
+    real = placebo.report
+    monkeypatch.setattr(placebo, "report", lambda *a, **k: seen.update(k) or real(*a, **k))
+    found = searched.searched(registry, records, s, m, Settings(FREE), [0.01, 0.0])
+    assert found is not None and seen["bills"] == [0.01, 0.0]

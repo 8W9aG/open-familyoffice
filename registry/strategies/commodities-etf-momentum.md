@@ -41,6 +41,8 @@ Refuted if selected sector-months do not outperform unselected sector-months bef
 
 The test: `scripts/backtest.py commodities-etf-momentum`, on Yahoo Finance daily bars for `GLD`, `SLV`, `DBB`, `DBA`, and `DBE` from 2004-11-19 to 2026-12-01 (5,542 periods). Idle cash earns FRED's three-month bill rate (`DTB3`). Fills pay IBKR US stock costs (with Abdi–Ranaldo daily CHL spread estimates) and UK tax.
 
+**Note, 2026-12-03 (#1562): the verdict is now rejected, not candidate.** Decision rule version 6 takes the PSR, the DSR and the trials' Sharpe variance over the excess over the bills, not over the raw returns. The bill rate alone no longer counts as skill. The rerun (`backtests/commodities-etf-momentum.json`) has a DSR of 0.906, against 0.964 before. The failed gating checks are: deflated Sharpe ratio, StepM, excess after costs and tax. The text below is from the run before the change.
+
 **Verdict label: candidate.** Look-ahead oracle, deflated Sharpe ratio (**DSR 0.959** against 0.95, over 1 trial), position (mean gross exposure 67.34%), UK tax, regulated venues, and **trading speed** all passed. Switching from Yahoo continuous futures (`commodity-momentum-long-broad`) to NYSE Arca commodity ETFs slashed trading costs from 61% of gross Sharpe (154.5% of capital) to **17%** of gross Sharpe (**29.3% of capital** over 22 years, well within Carver's one-third limit), with zero futures-roll warnings. However, **StepM failed** (does not reject zero alpha at a 10% family-wise error rate) and **excess after costs and tax failed** (−0.000242 a period against the buy-and-hold benchmark, identical to the −0.000242 excess over market competitor `GLD`).
 
 | Metric | Strategy, net | Buy and hold (`GLD` from 2004) |

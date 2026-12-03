@@ -43,6 +43,8 @@ Refuted if the mean excess over IEF, net of costs and tax, is at or below 0, or 
 
 The test: `scripts/backtest.py ief-macro-momentum`, on Yahoo's daily prices from 2007-01-04 to 2026-12-02 (5,010 periods). The test starts in 2007 because the dollar index's vintages start in 2006 and the rule needs a year of them. The FRED series are read as known then, idle cash earns the three-month bill rate, and the run uses UK tax. The Sharpe ratios are a year's and over bills, as the harness shows them.
 
+**Note, 2026-12-03 (#1562): the verdict is now rejected, not candidate.** Decision rule version 6 takes the PSR, the DSR and the trials' Sharpe variance over the excess over the bills, not over the raw returns. The bill rate alone no longer counts as skill. The rerun (`backtests/ief-macro-momentum.json`) has a DSR of 0.803, against 0.996 before. The failed gating checks are: deflated Sharpe ratio, StepM, excess after costs and tax. The text below is from the run before the change.
+
 **Verdict label: candidate.** The deflated Sharpe ratio is 0.996 against the level 0.95, over 1 trial, and StepM rejects a zero alpha at a family-wise error of 10%. It is not a paper trade: its mean excess over IEF, after costs and tax, is −0.000007 a period, which is about zero but not above it.
 
 | Metric | This rule, net | IEF bought and held |

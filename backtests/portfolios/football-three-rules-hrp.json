@@ -1,7 +1,7 @@
 {
   "portfolio": "football-three-rules-hrp",
   "fingerprint": "33fd14d3a27631ef28dda45d6e1146978dd875b939f4487a6561a662ad21e3ee",
-  "run": "2026-12-03T03:01:34.805161+00:00",
+  "run": "2026-12-03T05:31:09.382093+00:00",
   "start": "2000-08-11T00:00:00+00:00",
   "end": "2026-05-24T00:00:00+00:00",
   "periods": 5107,
@@ -14,8 +14,8 @@
     },
     {
       "name": "deflated Sharpe ratio",
-      "passed": true,
-      "reason": "DSR 1.000 against the level 0.95, over 1 trial(s)"
+      "passed": false,
+      "reason": "DSR 0.601 against the level 0.95, over 1 trial(s)"
     },
     {
       "name": "StepM",
@@ -55,7 +55,7 @@
     "max drawdown": -6.666651929054801e-06
   },
   "metrics": {
-    "dsr": 0.9999915058040666,
+    "dsr": 0.6010332737194826,
     "sharpe": 0.05729297254592658,
     "bets": 749.0
   },

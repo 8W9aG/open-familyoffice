@@ -48,3 +48,5 @@ The harness says **candidate**, but the label rests on 9 years before TLT existe
 - Costs are 0.3% of capital: it trades a few times a decade.
 
 Refuted. From TLT's listing on, its net Sharpe ratio is below TLT's, and StepM finds no alpha. It did step out of the 2022 bond crash, the one large event since publication, but one year cannot carry the claim. The candidate label should be read again when #1353 is fixed.
+
+**Note, 2026-12-03 (#1562): the verdict is now rejected, not candidate.** Decision rule version 6 takes the PSR, the DSR and the trials' Sharpe variance over the excess over the bills, not over the raw returns. The bill rate alone no longer counts as skill. The rerun (`backtests/tlt-cross-asset-momentum.json`) has a DSR of 0.276, against 0.953 before. The failed gating checks are: deflated Sharpe ratio, StepM, excess after costs and tax. The text below is from the run before the change.

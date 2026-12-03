@@ -565,6 +565,21 @@ def test_the_strategy_sees_the_feed_of_the_settings():
     assert e.metrics["turnover"].value == pytest.approx(1 / 29)  # one buy, then it holds
 
 
+def test_the_ready_start_reads_through_the_settings_feed(monkeypatch):
+    from open_familyoffice import harness
+
+    reg, s = _registry(["AAA"])
+    feeds = []
+    monkeypatch.setattr(harness, "first_ready", lambda *a, **k: feeds.append(a[5]) and None)
+
+    def blind(_records, _t, _delay):
+        return []
+
+    evaluate(reg, {Source("prices", "AAA"): _walk(30, seed=1)}, s, _hold, AT,
+             Settings(FREE, feed=blind))  # fmt: skip
+    assert feeds == [blind]
+
+
 def test_stepm_runs_with_five_lags_or_fewer_on_a_short_run(monkeypatch):
     seen = []
     real = verdict.stepm

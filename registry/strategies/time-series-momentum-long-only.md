@@ -38,6 +38,8 @@ Refuted if the net Sharpe ratio is at or below 0.48, or the deflated Sharpe rati
 
 The test: `scripts/backtest.py time-series-momentum-long-only`, on Yahoo's prices from 1993-02-01 to 2026-12-02 (10,007 periods), with idle cash at the three-month bill rate, FX carry and UK tax.
 
+**Note, 2026-12-03 (#1562): the verdict is now rejected, not candidate.** Decision rule version 6 takes the PSR, the DSR and the trials' Sharpe variance over the excess over the bills, not over the raw returns. The bill rate alone no longer counts as skill. The rerun (`backtests/time-series-momentum-long-only.json`) has a DSR of 0.850, against 0.990 before. The failed gating checks are: deflated Sharpe ratio, StepM, excess after costs and tax. The text below is from the run before the change.
+
 **Verdict label: candidate.** The deflated Sharpe ratio is 1.000 against the level 0.95, over 1 trial (#1217). StepM rejects a zero alpha. The mean excess over the benchmark after costs and tax is −0.000134 a period, so it isn't a paper trade.
 
 | Metric | This revision, net | `time-series-momentum-slow-weights`, net | Buy and hold (the tickers listed on the first day, #1184) |

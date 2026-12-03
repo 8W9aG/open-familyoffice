@@ -35,6 +35,8 @@ Refuted if the mean return after costs is at or below zero, or the deflated Shar
 
 The test: `scripts/backtest.py gold-silver-ratio-hourly`, on Yahoo's hourly GLD and SLV from 2024-01-04 to 2026-12-01 (5,071 periods), on the fixed hourly feed and clock (#1229, #1235), with the two ETFs' quoted spreads, idle cash at the three-month bill rate and UK tax.
 
+**Note, 2026-12-03 (#1562): the verdict is now rejected, not candidate.** Decision rule version 6 takes the PSR, the DSR and the trials' Sharpe variance over the excess over the bills, not over the raw returns. The bill rate alone no longer counts as skill. The rerun (`backtests/gold-silver-ratio-hourly.json`) has a DSR of 0.896, against 0.993 before. The failed gating checks are: deflated Sharpe ratio, StepM, excess after costs and tax. The text below is from the run before the change.
+
 **Verdict label: candidate.** The deflated Sharpe ratio is 0.996 against the level 0.95, over 1 trial. StepM rejects a zero alpha at a family-wise error of 10%. The mean excess over 1/N after costs and tax is −0.000101 a period, so it isn't a paper trade.
 
 | Metric | Strategy, net | 1/N of the two, held long |

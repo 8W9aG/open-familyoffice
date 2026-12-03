@@ -61,3 +61,5 @@ The thesis held as it was stated: the net Sharpe ratio is above TLT's, and the d
 ## Literature issues opened
 
 None. #1376 already covers Lou, Yan and Zhang (2013).
+
+**Note, 2026-12-03 (#1562): the verdict is now rejected, not candidate.** Decision rule version 6 takes the PSR, the DSR and the trials' Sharpe variance over the excess over the bills, not over the raw returns. The bill rate alone no longer counts as skill. The rerun (`backtests/tlt-post-auction.json`) has a DSR of 0.823, against 0.974 before. The failed gating checks are: deflated Sharpe ratio, StepM, excess after costs and tax. The text below is from the run before the change.

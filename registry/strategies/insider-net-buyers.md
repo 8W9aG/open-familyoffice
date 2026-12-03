@@ -36,6 +36,8 @@ The test: `scripts/backtest.py insider-net-buyers`, on Yahoo's daily prices and 
 
 **The first run held nothing.** The SEC's quarterly files before 2023 have no 10b5-1 column, so every Form 4 pull failed, and the backtest ran on with no insider data. #1159 fixed the fetcher, and now stops a backtest when a series its rule reads fails to pull. That run gave no result about insiders.
 
+**Note, 2026-12-03 (#1562): the verdict is now rejected, not candidate.** Decision rule version 6 takes the PSR, the DSR and the trials' Sharpe variance over the excess over the bills, not over the raw returns. The bill rate alone no longer counts as skill. The rerun (`backtests/insider-net-buyers.json`) has a DSR of 0.927, against 0.956 before. The failed gating checks are: deflated Sharpe ratio, StepM, excess after costs and tax. The text below is from the run before the change.
+
 **Verdict label: candidate.** The deflated Sharpe ratio is 0.966 against the level 0.95, over 1 trial. StepM doesn't reject a zero alpha at a family-wise error of 10%.
 
 | Metric | Strategy, net | Buy and hold |

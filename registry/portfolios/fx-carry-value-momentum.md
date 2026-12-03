@@ -60,3 +60,5 @@ The harness says **candidate**, but the portfolio earned less than bills from 20
 - Its costs are 49% of capital over the 30 years, and 36% of its Sharpe ratio before costs, over Carver's limit of a third.
 
 Half confirmed. The styles diversify each other: negative correlations, a Sharpe ratio above each sleeve's, and half the drawdown. But diversifying three weak sleeves did not make a premium: from 2004 the mix earned less than bills after costs. The candidate label rests on the bill rate and on the years before the pairs list.
+
+**Note, 2026-12-03 (#1562): the verdict is now rejected, not candidate.** Decision rule version 6 takes the PSR, the DSR and the trials' Sharpe variance over the excess over the bills, not over the raw returns. The bill rate alone no longer counts as skill. The rerun (`backtests/portfolios/fx-carry-value-momentum.json`) has a DSR of 0.720, against 0.998 before. The failed gating checks are: deflated Sharpe ratio, StepM, excess after costs and tax. The text below is from the run before the change.

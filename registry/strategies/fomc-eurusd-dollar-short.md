@@ -46,6 +46,8 @@ Refuted if mean excess return over `cash` after costs and UK tax is at or below 
 
 The test: `scripts/backtest.py fomc-eurusd-dollar-short`, on Yahoo Finance hourly `EURUSD=X` bars and scheduled `macro-calendar/fomc.statement` releases from 2024-02-15 to 2026-12-02 (17,246 hourly periods, 23 scheduled FOMC meetings). Idle cash earns FRED's three-month bill rate (`DTB3`), `EURUSD` positions earn FRED EUR–USD short-rate carry (#1081), fills pay IBKR costs and UK tax, and the benchmark is `cash` (`DTB3`).
 
+**Note, 2026-12-03 (#1562): the verdict is now rejected, not candidate.** Decision rule version 6 takes the PSR, the DSR and the trials' Sharpe variance over the excess over the bills, not over the raw returns. The bill rate alone no longer counts as skill. The rerun (`backtests/fomc-eurusd-dollar-short.json`) has a DSR of 0.025, against 0.989 before. The failed gating checks are: deflated Sharpe ratio, StepM, excess after costs and tax. The text below is from the run before the change.
+
 **Verdict label: rejected.** Look-ahead oracle, position (3.44% mean gross exposure / time in market), FX carry, and UK tax passed. **Deflated Sharpe ratio** (**DSR 0.001** against 0.95, over 1 trial), **StepM** (does not reject zero alpha at a 10% family-wise error rate), **excess after costs and tax** (−0.000014 a period vs `cash`), **competitor** (`cash`, −0.000014 a period), and **trading speed** (costs took **251%** of gross Sharpe, well over Carver's one-third limit) all failed.
 
 | Metric | Strategy, net | Cash benchmark (`DTB3`) |

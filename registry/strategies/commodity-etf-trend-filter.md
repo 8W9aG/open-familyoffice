@@ -33,6 +33,8 @@ Refuted if the Sharpe ratio is at or below 1/N's, or the maximum drawdown isn't 
 
 The test: `scripts/backtest.py commodity-etf-trend-filter`, on Yahoo's daily prices from 2004-11-19 to 2026-12-01 (5,542 periods), with idle cash at the three-month bill rate and UK tax.
 
+**Note, 2026-12-03 (#1562): the verdict is now rejected, not candidate.** Decision rule version 6 takes the PSR, the DSR and the trials' Sharpe variance over the excess over the bills, not over the raw returns. The bill rate alone no longer counts as skill. The rerun (`backtests/commodity-etf-trend-filter.json`) has a DSR of 0.873, against 0.973 before. The failed gating checks are: deflated Sharpe ratio, StepM, excess after costs and tax. The text below is from the run before the change.
+
 **Verdict label: candidate.** The deflated Sharpe ratio is 0.970 against the level 0.95, over 1 trial. The mean excess over the benchmark after costs and tax is −0.000270 a period, so it isn't a paper trade.
 
 | Metric | Strategy, net | Buy and hold (in effect GLD) | 1/N of the five, from 2007, before costs |

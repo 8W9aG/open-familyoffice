@@ -2,8 +2,8 @@
   "strategy": "time-series-momentum-futures-long",
   "fingerprint": "c9e1621ef9fc9bd2f30ceb17edf850412147f7dee05c985d77833e4f7560b696",
   "family": "time-series-momentum",
-  "context": "1e2e2acd62462dce52c3f983114a347f395a0c3882843efce16b05c401769bde",
-  "run": "2026-12-03T03:08:24.224697+00:00",
+  "context": "748a61340f33ad337b0ac77da4287e46059f3d81f1e55b0d9806c9fb858ab9b1",
+  "run": "2026-12-03T06:20:22.108865+00:00",
   "start": "2001-09-05T04:00:00+00:00",
   "end": "2026-12-02T05:00:00+00:00",
   "periods": 6381,
@@ -17,7 +17,7 @@
     {
       "name": "deflated Sharpe ratio",
       "passed": false,
-      "reason": "DSR 0.870 against the level 0.95, over 9 trial(s)"
+      "reason": "DSR 0.537 against the level 0.95, over 9 trial(s)"
     },
     {
       "name": "StepM",
@@ -1157,7 +1157,7 @@
     "mean gross exposure": 0.8437089418361996,
     "time in market": 0.9963955492869456,
     "capital efficiency": 0.02371480237987723,
-    "dsr": 0.8700871877335701,
+    "dsr": 0.5372600020854337,
     "sharpe": 0.031556724518154354,
     "sharpe, excess": 0.016743325063240156,
     "beta, benchmark": -7.160965883901839e-22

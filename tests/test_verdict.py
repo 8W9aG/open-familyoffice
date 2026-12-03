@@ -353,6 +353,13 @@ def test_a_run_that_earned_only_the_bills_is_rejected_as_flat():
     assert v.judge(case([near], bills, 0, bills=bills)).verdict == "rejected"
 
 
+def test_an_alpha_with_two_values_can_still_beat_zero():
+    _, bills = _bills_and_noise()
+    run = [b + (0.01 if k % 2 else 0.03) for k, b in enumerate(bills)]  # alpha 0.01 or 0.03
+    e = v.judge(case([run], bills, 0, cash_benchmark=True, bills=bills))
+    assert {c.name: c.passed for c in e.checks}["StepM"] is True
+
+
 def test_over_bills_takes_each_bill_off_and_checks_the_lengths():
     assert v.over_bills([0.3, 0.5], [0.1, 0.2]) == pytest.approx([0.2, 0.3])
     assert v.over_bills([0.3, 0.5], ()) == [0.3, 0.5]

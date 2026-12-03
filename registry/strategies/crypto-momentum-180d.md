@@ -38,6 +38,8 @@ Refuted if costs still take more than a third of the Sharpe ratio, or the net Sh
 
 The test: `scripts/backtest.py crypto-momentum-180d`, on Yahoo's daily BTC-USD and ETH-USD from 2014-09-18 to 2026-12-02 (4,458 periods), with idle cash at the three-month bill rate and UK tax.
 
+**Note, 2026-12-03 (#1562): the verdict is now rejected, not candidate.** Decision rule version 6 takes the PSR, the DSR and the trials' Sharpe variance over the excess over the bills, not over the raw returns. The bill rate alone no longer counts as skill. The rerun (`backtests/crypto-momentum-180d.json`) has a DSR of 0.936, against 0.950 before. The failed gating checks are: deflated Sharpe ratio, StepM, excess after costs and tax. The text below is from the run before the change.
+
 **Verdict label: candidate.** The deflated Sharpe ratio is 1.000 against the level 0.95, but over 1 trial, not the family's 3 (#1217). StepM doesn't reject a zero alpha, and the mean excess over 1/N after costs and tax is −0.000215 a period.
 
 | Metric | This revision, net | `crypto-momentum-90d`, net | 1/N of the two, held |
