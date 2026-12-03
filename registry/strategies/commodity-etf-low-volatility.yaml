@@ -1,0 +1,26 @@
+name: Low-volatility commodity ETFs over high-volatility ones, held a quarter
+description: "Fuertes, Miffre and Fernandez-Perez (2015)'s low idiosyncratic-volatility signal in commodities, with total volatility as its proxy. At the start of each quarter it scores DBA, DBB, DBE, USO, SLV and GLD on the inverse of their 252-day daily-return volatility, holds the two calmest long and the two most volatile short in equal shares, half the gross on each side. The benchmark is 1/N of the six held long. It is prelive: it trades nothing until promoted."
+horizon: quarterly
+status: prelive
+tickers: [DBA, DBB, DBE, USO, SLV, GLD]
+parameters:
+  one: 1
+  window: 252
+  holdings: 2
+rule:
+  score: ratio(value(one), volatility(price, window))
+  sizing:
+    weights: equal
+    side: long_short
+    top: holdings
+source:
+  cite: Fuertes, Miffre and Fernandez-Perez (2015)
+  sample_end: 2011
+  published: 2015
+wanted:
+  - dataset: continuous commodity futures with stated rolls
+    provider: Norgate Data
+    access: paid
+    adds: "About 27 commodity futures from 1985, rolled by a stated rule, in place of six ETFs from 2007, so idiosyncratic volatility can be ranked across a broad cross-section."
+    expected: "A ranking that changes from quarter to quarter, legs of five or more contracts, and a test over the paper's own years and after them."
+    impact: high
