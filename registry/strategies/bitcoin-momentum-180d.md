@@ -6,7 +6,7 @@ Draw `draw-1202082149`: a revise draw for `crypto-momentum-180d` (weekly, crypto
 
 - **Claim:** Bitcoin's 180-day trend continues, and holding BTC-USD alone costs less to trade than holding BTC-USD and ETH-USD.
 - **Rule:** Each week, hold BTC-USD while its return over the last 180 daily bars is above zero, else bills.
-- **Result:** Sharpe +0.96 against BTC-USD's +1.00 from 2015 to 2026, with a drawdown of 71% against 83%; candidate.
+- **Result:** Sharpe +0.98 against BTC-USD's +0.99 from 2016 to 2026 on Coinbase's prices, with a drawdown of 72% against 84%; rejected.
 
 ## What failed in `crypto-momentum-180d`
 
