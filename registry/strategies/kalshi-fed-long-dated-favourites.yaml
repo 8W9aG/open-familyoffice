@@ -4,9 +4,10 @@ horizon: quarterly
 status: prelive
 tickers: [KALSHI-FED]
 benchmark: cash
+family: kalshi-fed-far-favourites
 parameters:
-  min_days: 30
-  max_days: 120
+  min_days_to_close: 30
+  days_to_close: 120
   low: 0.75
   high: 0.95
   stake: 0.02

@@ -41,15 +41,17 @@ The claim is refuted if the mean excess return over bills is at or below 0, or i
 
 ## The test
 
-`scripts/backtest.py kalshi-fed-long-dated-favourites` replayed the rule on every `KXFED` and `FED-` market from 2 July 2021 to 3 December 2026, 1,979 daily periods, with `open_familyoffice/event_replay.py`. The step is `open_familyoffice/strategies/kalshi_fed_long_dated_favourites.py`, and it reuses the favourite bands of `kalshi-macro-favourites`.
+`scripts/backtest.py kalshi-fed-long-dated-favourites --family` replayed the rule on every `KXFED` and `FED-` market from 2 July 2021 to 3 December 2026, 1,979 daily periods, with `open_familyoffice/event_replay.py`.
+
+This unit is a revision of `kalshi-fed-far-favourites`, and its spec names that family. That unit was drawn before this one (draw-1203114317) and merged while this one was tested. It has the same claim, source and series, with a window from 100 to 30 days and a band from 80c. This draw came to the same idea alone. Its rule, a window to 120 days and a band from 75c, was written before the earlier unit's result was read. So it counts as a second trial of one idea, and the deflated Sharpe ratio of each member counts both. The step is the earlier unit's `step` (`open_familyoffice/strategies/kalshi_fed_long_dated_favourites.py` imports it), with this spec's parameters. Before the merge, this unit's own copy of the same step gave the same returns.
 
 ## The result
 
-**Rejected.** The rule made +4.6% a year against bills' +3.7% a year, with a Sharpe ratio of +0.35, a volatility of 2.4% a year and a largest drawdown of 2.3%. The mean excess over bills was +0.002% a day, above 0, so the excess check passed. The mean gross exposure was 5.6%, and the rule held a position on 91% of days, so unlike `kalshi-macro-favourites` it did put money at risk. But the deflated Sharpe ratio was 0.785, under the level of 0.95, and StepM did not reject a zero alpha at a family-wise error of 10%. So the edge is too small, for its noise over five years, to tell from luck.
+**Rejected.** The rule made +4.6% a year against bills' +3.7% a year, with a Sharpe ratio of +0.35, a volatility of 2.4% a year and a largest drawdown of 2.3%. The mean excess over bills was +0.002% a day, above 0, so the excess check passed. The mean gross exposure was 5.6%, and the rule held a position on 91% of days, so unlike `kalshi-macro-favourites` it did put money at risk. But the deflated Sharpe ratio was 0.694 over the family's 2 trials, under the level of 0.95 (0.785 as 1 trial), and StepM did not reject a zero alpha at a family-wise error of 10%. So the edge is too small, for its noise over five years, to tell from luck.
 
 Of 11,592 daily orders, 267 filled at a later taker trade on the same side within a day. Kalshi's fees came to 1.15% of the starting capital. Most orders found no taker trade on the favourite side: far from the close, the Fed markets trade thinly.
 
-**The thesis held in sign, not in strength.** The favourite side earned a little more than bills after fees and after the capital was tied up, which is what Page and Clemen predict. It did not earn enough to pass the harness. All 1,979 periods are after the source's publication in 2013, so the whole test is out of sample: there the mean excess was +0.002% a period, above 0.
+**The thesis held in sign, not in strength.** The favourite side earned a little more than bills after fees and after the capital was tied up, which is what Page and Clemen predict. It did not earn enough to pass the harness. The wider window and band did better than the family's first trial, which made +3.7% a year with a Sharpe of +0.01 and now has a DSR of 0.394. Its verdict doesn't change. But two trials that differ only in their bands are a search, and the better of the two is the one that a search finds by chance. All 1,979 periods are after the source's publication in 2013, so the whole test is out of sample: there the mean excess was +0.002% a period, above 0.
 
 ## What the unit had to do without
 
