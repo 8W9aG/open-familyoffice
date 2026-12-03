@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import random
+import statistics
 from collections.abc import Mapping, Sequence
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
@@ -536,3 +537,53 @@ def test_evaluate_steps_by_the_strategys_horizon():
     seen.clear()
     event_replay.evaluate(_strategy(), [c], step, _at(6))
     assert _at(1) + hour not in seen
+
+
+def test_replay_passes_its_step_to_fill_as_the_window():
+    hour = timedelta(hours=1)
+    # The only taker trade is at 01:30: the 00:00 decision's day fills it, its hour doesn't,
+    # and the 01:00 decision's hour does.
+    c = _contract(closes=3, settled=4, trades=[Trade(_at(1) + 1.5 * hour, 0.5, 1e6, True)])
+    first = _buy_all()
+
+    def once(at: datetime, open_: Sequence[Contract], params: Mapping[str, Any], state: Any):
+        return first(at, open_, params, state) if at == _at(1) else ([], state)
+
+    assert event_replay.replay([c], once, {}, NOW, fee=_free).filled == 1
+    assert event_replay.replay([c], once, {}, NOW, fee=_free, every=hour).filled == 0
+    assert event_replay.replay([c], first, {}, NOW, fee=_free, every=hour).filled == 1
+
+
+def test_fill_stops_at_the_first_trade_that_the_budget_cannot_buy():
+    trades = [Trade(_at(1) + timedelta(hours=1), 0.9, 10, True),
+              Trade(_at(1) + timedelta(hours=2), 0.5, 10, True)]  # fmt: skip
+    assert event_replay.fill(_contract(trades=trades), YES, _at(1), 0.6, _free).quantity == 0
+
+
+def test_replay_names_the_missing_contracts():
+    with pytest.raises(ValueError, match="^no contracts: a contract replay needs at least one$"):
+        event_replay.replay([], _buy_all(), {}, NOW)
+
+
+def test_evaluate_gives_judge_the_runs_case(monkeypatch):
+    rng = random.Random(5)
+    markets = [_market(k, rng) for k in range(20)]
+    cases = []
+    real = event_replay.judge
+    monkeypatch.setattr(event_replay, "judge", lambda case: cases.append(case) or real(case))
+    given = []
+
+    def family(times, returns, bills):
+        given.append(returns)
+
+    when = _at(-5).isoformat()
+    bills = [{"time": when, "seen_at": when, "values": {"value": 5.0}}]
+    event_replay.evaluate(_strategy(), markets, _buy_all(stake=0.05), NOW, seed=7, family=family,
+                          bill_records=bills)  # fmt: skip
+    case = cases[0]
+    rep = event_replay.replay(markets, _buy_all(stake=0.05), {}, NOW, bills)
+    assert case.kind == "strategies" and case.at == NOW.isoformat() and case.seed == 7
+    assert case.oracle_caught is True
+    assert given == [rep.returns]
+    excess = statistics.fmean(r - b for r, b in zip(rep.returns, rep.bills, strict=True))
+    assert case.excess_after_tax == pytest.approx(excess)
