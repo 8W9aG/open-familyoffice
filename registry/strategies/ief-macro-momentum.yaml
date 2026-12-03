@@ -1,0 +1,39 @@
+name: Ten-year Treasuries when US macro momentum favours bonds
+description: "Brooks's macro momentum (2017) for US government bonds, as one country, long or bills. At the start of each month it holds IEF (7-10 year Treasury ETF) when more than half of four one-year macro themes, read from FRED as known then, favour bonds, and three-month Treasury bills otherwise. Business cycle counts half for rising unemployment (UNRATE, a stand-in for a falling growth forecast) and half for falling CPI inflation (CPIAUCSL). International trade is a rising broad dollar (DTWEXBGS), monetary policy a falling 2-year yield (DGS2), and risk sentiment a negative 252-bar SPY return. SPY is listed only so that the rule can read it: a when-clause false on SPY keeps it out of the book (#1411). The benchmark is IEF bought and held. It is prelive: it trades nothing until promoted."
+horizon: monthly
+status: prelive
+tickers: [IEF, SPY]
+benchmark: IEF
+datasets:
+  - {dataset: fred, symbol: UNRATE}
+  - {dataset: fred, symbol: CPIAUCSL}
+  - {dataset: fred, symbol: DTWEXBGS}
+  - {dataset: fred, symbol: DGS2}
+parameters:
+  months: 12
+  days: 252
+  zero: 0
+  one: 1
+rule:
+  score: price
+  when: not (ratio(price, ticker(SPY)) >= $one and ratio(price, ticker(SPY)) <= $one) and ((series(fred.DTWEXBGS) > lag(series(fred.DTWEXBGS), days) and series(fred.DGS2) < lag(series(fred.DGS2), days) and return(ticker(SPY), days) < $zero) or (((series(fred.DTWEXBGS) > lag(series(fred.DTWEXBGS), days) and series(fred.DGS2) < lag(series(fred.DGS2), days)) or (series(fred.DTWEXBGS) > lag(series(fred.DTWEXBGS), days) and return(ticker(SPY), days) < $zero) or (series(fred.DGS2) < lag(series(fred.DGS2), days) and return(ticker(SPY), days) < $zero)) and (series(fred.UNRATE) > lag(series(fred.UNRATE), months) or return(series(fred.CPIAUCSL), months) < lag(return(series(fred.CPIAUCSL), months), months))))
+  sizing:
+    weights: equal
+    side: long
+source:
+  cite: Brooks (2017)
+  sample_end: 2016-12-31
+  published: 2017-08-10
+wanted:
+  - dataset: philadelphia-fed-spf
+    provider: Federal Reserve Bank of Philadelphia (Survey of Professional Forecasters)
+    access: free
+    adds: "Quarterly forecasts of US real GDP growth and CPI inflation, each as published, from 1968 (CPI from 1981)."
+    expected: "Replaces the unemployment and realised-CPI proxies with the paper's one-year changes in growth and inflation forecasts, so the business cycle theme measures what Brooks measured."
+    impact: medium
+  - dataset: fed-gsw-treasury-curve
+    provider: Federal Reserve Board (Gurkaynak-Sack-Wright)
+    access: free
+    adds: "Daily zero-coupon US Treasury yields from 1961, to make a 10-year bond return before IEF's 2002 start."
+    expected: "Extends the test from 20 years to more than 50, over the paper's own sample and the 1970s inflation, so one country's single bond market gives a test with more power."
+    impact: high
