@@ -2,6 +2,12 @@
 
 Draw `draw-1203162624`: an explore draw for a daily strategy in the prediction markets market. This thesis was written before any test. The draw suggested Polymarket's daily Bitcoin markets first, but the contract replay reads only Kalshi (`open_familyoffice/event_replay.py`, #1490, #1496). So this unit uses Kalshi's Fed, CPI and payrolls series. The existing Kalshi units read a price's level, its change, or the sum of a week's taker flow (`kalshi-taker-flow-fade`). This unit reads the size of each taker trade, and follows only the large ones.
 
+## In brief
+
+- **Claim:** In Kalshi's Fed, CPI and payrolls markets, the side that large takers bought in the last day wins more often than its price says.
+- **Rule:** In a market's last 30 days, buy the side with more of the last day's $1,000-or-larger taker trades, at a price from 15c to 85c, with 2% of the bankroll, and hold it.
+- **Result:** Sharpe −0.91 and −3.0% a year, against bills' +3.7% a year, from 2021 to 2026, with a drawdown of 26.4%; rejected.
+
 ## The claim
 
 A large taker trade in a Kalshi Fed, CPI or payrolls market carries information. So the side that large takers bought in the last day wins more often than its price says. Buying that side as a taker, and holding it to settlement, earns more than the bill rate after Kalshi's fees.
@@ -33,3 +39,37 @@ The contrary evidence: Rothschild and Sethi (2016) find that one large trader in
 Expected: a positive return a dollar staked after fees, and a return a year above bills', with a Sharpe ratio above zero after the bill rate.
 
 Refuted: a return a dollar staked at or below zero after fees, or a return a year at or below bills'. A side that wins less often than its cost would say that large takers on Kalshi are not better informed than the price, or that the price already shows their information by the next day.
+
+## The test
+
+`scripts/backtest.py kalshi-large-taker-follow` ran the rule through the contract replay (`open_familyoffice/event_replay.py`) on Kalshi's `KXCPI`, `KXPAYROLLS` and `KXFED` markets, from 2 July 2021 to 3 December 2026. The data are the stored pull that the earlier Kalshi units read. The rule is `open_familyoffice/strategies/kalshi_large_taker_follow.py`, with its tests in `tests/test_kalshi_large_taker_follow.py`. The breakdown below comes from the same replay, with each fill recorded and no bill rate on idle cash. The orders and fills are the same, and the stakes differ a little. It is not a second trial.
+
+## The result
+
+**Rejected.** The bankroll lost 3.0% a year, against bills' +3.7% a year. Its Sharpe ratio was −0.91 and its drawdown 26.4% (`backtests/kalshi-large-taker-follow.json`). The deflated Sharpe ratio is 0.009 against the level of 0.95, over 1 trial. StepM doesn't reject, and the mean excess over bills is below 0. Of 1,149 orders, 271 filled at later taker trades. Fees were 5.3% of the starting capital. The source is a theory paper from 1987, so the whole run is after it, and the `after the source` check reports a Sharpe ratio of −0.39 there.
+
+The thesis did not hold. 265 positions settled, and 6 are still open. Their side won 60.8% of the time at a mean cost of 63.7c a contract with the fee, and they lost 13.6% on each dollar staked. Each series and side lost, except the eight no positions in the Fed markets:
+
+| Series and side bought | Positions | Mean cost with fee | Won | Return on each dollar |
+| --- | --- | --- | --- | --- |
+| CPI, no | 46 | 57.5c | 69.6% | −2.6% |
+| CPI, yes | 50 | 60.7c | 58.0% | −12.2% |
+| Payrolls, no | 64 | 68.6c | 51.6% | −25.8% |
+| Payrolls, yes | 79 | 66.4c | 60.8% | −19.5% |
+| Fed, no | 8 | 78.7c | 87.5% | +25.7% |
+| Fed, yes | 18 | 60.4c | 66.7% | −11.1% |
+| All, no | 118 | 64.4c | 61.0% | −10.0% |
+| All, yes | 147 | 63.3c | 60.5% | −15.7% |
+
+The side that large takers bought did win more often than a coin, but not more often than the price that the follower paid. The rule reads a side's price from 15c to 85c at the decision, and the mean cost of a fill was 63.7c. So by the next taker trade on the same side, the price had already moved up, and the follower paid for the information that the large trade carried. This agrees with `kalshi-taker-flow-fade`, where the side against a week's taker flow earned a little before fees: on Kalshi, takers' demand, large or small, is in the price by the time a follower can trade.
+
+## What the unit did without
+
+- **No order book.** Kalshi has no historical order book (`registry/datasets/kalshi.yaml`). So the replay fills only at later taker trades on the same side, and 878 of the 1,149 orders found none within a day. A fill at the quoted ask might have come sooner and at a better price.
+- **No trader identity.** Kalshi's API names no account. So a large trade can't be told from many small orders that one taker sent at once, nor a hedger from an informed trader. One large print could also be a sweep of several makers' offers.
+- **A short sample.** Five years of three series, with 265 settled positions.
+
+## The literature issues opened
+
+- Easley and O'Hara (1987), "Price, trade size, and information in securities markets": #1732.
+- Rothschild and Sethi (2016) already has #539. Bürgi, Deng and Whelan (2025) is reviewed in `docs/literature/kalshi-makers-takers.md`.
