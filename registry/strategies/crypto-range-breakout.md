@@ -2,6 +2,12 @@
 
 Draw `draw-1203140352`: an explore draw for a daily strategy in the crypto market. The draw suggested `BTC-USD`, `ETH-USD` and `BITO` on `yahoo-finance`. The registry tests moving-average trends, time-series momentum and the Faber filter on these coins, but no unit tests a trading range breakout, which buys a new high and not a level above an average. This thesis was written before any test.
 
+## In brief
+
+- **Claim:** Bitcoin and ether earn more a unit of risk in the ten days after a close above their 50-day high than when held all the time.
+- **Rule:** Hold BTC-USD and ETH-USD long while each coin's highest close of the last 60 days came in the last 10, else bills.
+- **Result:** Sharpe +0.76 against the 1/N book's +0.90 from 2014 to 2026, with a drawdown of 61% against 89%; candidate.
+
 ## The claim
 
 Bitcoin and ether earn more in the ten days after their close breaks above its highest close of the previous fifty days than on other days. So hold each coin long only while its highest close of the last 60 daily bars came in the last 10 bars, and hold bills otherwise. This rule earns more a unit of risk, after costs, than holding the two coins all the time.
@@ -30,3 +36,34 @@ There is a reason to expect little. A breakout rule is a close cousin of the mov
 
 - **Expected:** a Sharpe ratio above the 1/N book's, with a smaller drawdown, since the rule is out of the market through long falls. It should be in the market on about a quarter to a third of days.
 - **Refuted:** a Sharpe ratio at or below the 1/N book's after costs, or a deflated Sharpe ratio far below the level.
+
+## The test
+
+`uv run python scripts/backtest.py crypto-range-breakout`, on Yahoo Finance daily bars for `BTC-USD` and `ETH-USD` (from its listing), from 2014-11-17 to 2026-12-03 (4,400 days). Idle cash earns FRED's three-month bill rate (`DTB3`). Fills pay half a spread estimated from each bar's range (#1175). UK tax applies. The benchmark is 1/N of the two coins held long, and BTC-USD held alone is the competitor. One trial.
+
+## The result
+
+**Candidate**, but the thesis didn't hold. The record is `backtests/crypto-range-breakout.json`.
+
+| | Strategy, net | 1/N | BTC-USD held |
+|---|---|---|---|
+| Return a year | +29.6% | +46.7% | +51.7% |
+| Sharpe ratio | +0.76 | +0.90 | +0.93 |
+| Max drawdown | −61.3% | −88.6% | −83.4% |
+
+- The rule was in the market on 35.4% of days, at the top of the expected range. Its beta to the benchmark is 0.38.
+- Its deflated Sharpe ratio is 0.996 over 1 trial, against the level 0.95, so the harness labels it a candidate: its Sharpe ratio is far from zero. But StepM doesn't reject a zero alpha, and its mean excess over the benchmark after costs and tax is −0.087% a day.
+- The thesis is refuted by its own test: the Sharpe ratio is below the 1/N book's. The rule cut the drawdown from 89% to 61%, but it gave up more return than risk.
+- Costs take 93% of its Sharpe ratio before costs, over Carver's limit of a third. The range-based spread estimate (#1175) charges each entry and exit, and the rule enters and leaves about every two weeks.
+- **After the source:** the whole sample is after Brock, Lakonishok and LeBaron (1992), so the check reads all 4,400 days. The Sharpe ratio is +0.81 against the benchmark's +0.97, with a mean excess of −0.075% a day. The edge didn't hold after the source.
+
+## What it had to do without
+
+- The rule is a stateless form of the breakout. A breakout that stays below a higher close from 51 to 59 days before it doesn't count.
+- The windows weren't read from a source, since the main source's text wasn't read. They are this thesis's own choice.
+- Spreads are estimated from each bar's range, not quoted. Both coins are survivors and trade on unregulated venues.
+
+## Literature
+
+- Brock, Lakonishok and LeBaron (1992) is already open as #1269.
+- Gerritsen, Bouri, Ramezanifar and Roubaud (2020): #1696.
