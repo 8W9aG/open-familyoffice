@@ -70,4 +70,4 @@ The harness says **rejected**. Run on 2003-10-02 to 2026-12-02, 6,028 daily peri
 
 ## Literature issues
 
-- #1612: Brunnermeier, Nagel and Pedersen (2008), "Carry Trades and Currency Crashes".
+- Issue #1612: Brunnermeier, Nagel and Pedersen (2008), "Carry Trades and Currency Crashes".
