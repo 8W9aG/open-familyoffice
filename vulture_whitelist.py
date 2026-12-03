@@ -163,3 +163,4 @@ _.cumulative_gain  # unused function (open_familyoffice/premium_forecasts.py)
 _.clark_west  # unused function (open_familyoffice/premium_forecasts.py)
 _.swatch  # unused property (open_familyoffice/tearsheet_members.py): templates/_tearsheet.html
 _.varies  # unused property (open_familyoffice/tearsheet_members.py): templates/_tearsheet.html
+_.noun  # unused property (open_familyoffice/ticker_index.py): templates/_tickers.html (#1364)

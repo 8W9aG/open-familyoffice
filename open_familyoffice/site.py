@@ -28,6 +28,7 @@ from open_familyoffice import (
     paper_index,
     site_graph,
     tearsheet_view,
+    ticker_index,
     unit_index,
     wanted,
     writeup,
@@ -98,7 +99,8 @@ def units_section(
             items = list(units.values())
             facts = unit_index.facts(kind, items, store, folder, registry, root)
             views = (unit_index.pages(items, facts) if kind in unit_index.KINDS
-                     else {"index.html": {}})  # fmt: skip
+                     else ticker_index.pages(items, ticker_index.facts(items, root))
+                     if kind == ticker_index.KIND else {"index.html": {}})  # fmt: skip
             for page, view in views.items():
                 render(f"{kind}/{page}", f"_{kind}.html", units=items, **view,
                        **context)  # fmt: skip
