@@ -1,0 +1,28 @@
+{
+  "id": "draw-1203034520",
+  "drawn_at": "2026-12-03T03:45:20.797628+00:00",
+  "seed": 797628,
+  "kind": "portfolios",
+  "mode": "explore",
+  "market": "commodities",
+  "horizon": "hourly",
+  "unit": null,
+  "notes": [],
+  "redraws": [
+    "market prediction markets: no registered dataset prices it"
+  ],
+  "suggestions": {
+    "strategies": [
+      "fx-dollar-carry",
+      "gold-dollar-trend",
+      "metals-pre-window-gold",
+      "sp100-attention",
+      "spy-intraday-momentum",
+      "time-series-momentum-futures-slow"
+    ],
+    "weighting": [
+      "equal"
+    ]
+  },
+  "branch": "experiment/draw-1203034520"
+}
