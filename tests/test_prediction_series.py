@@ -451,3 +451,20 @@ def test_the_tick_gives_a_series_the_root(tmp_path):
     store = Store(tmp_path)
     statuses = tick.pull(store, {"kalshi": fetch}, {(Source("kalshi", "KXFED"), DAILY): DAILY}, NOW)
     assert statuses == {"kalshi/KXFED": "ok"} and seen == {"KXFED": tmp_path}
+
+
+def test_an_hourly_strategy_pulls_its_prediction_series_daily():
+    import dataclasses
+
+    registry = load()
+    hourly = dataclasses.replace(
+        next(iter(registry.strategies.values())),
+        id="hourly-contracts", horizon=HOURLY, status="prelive",
+        tickers=("KALSHI-FED", "SPY"), datasets=(),
+    )  # fmt: skip
+    registry = dataclasses.replace(registry, strategies={hourly.id: hourly})
+    needed = tick.needs(registry, graphs=[])
+    fed = registry.tickers["KALSHI-FED"].sources[0]
+    assert needed[(fed, DAILY)] == DAILY
+    assert (fed, HOURLY) not in needed
+    assert needed[(registry.tickers["SPY"].sources[0], HOURLY)] == HOURLY

@@ -94,6 +94,9 @@ def _active_needs(registry: Registry) -> dict[Series, list[str]]:
         # An hourly strategy reads a ticker's hourly source too, when it has one (#1360).
         sources = [(*registry.tickers[t].sources, registry.tickers[t].price(bar_horizon(s.horizon)))
                    for t in s.tickers]  # fmt: skip
+        # A prediction-market series is pulled once a day, whatever the horizon (#1495).
+        contracts = {x for t, group in zip(s.tickers, sources, strict=True)
+                     if registry.tickers[t].market == PREDICTION for x in group}  # fmt: skip
         # Skip non-bar ticker sources: sec-xbrl CIKs, index-history symbols, and football-data
         # match tables (#828, #865, #742).
         tickers = [
@@ -103,8 +106,9 @@ def _active_needs(registry: Registry) -> dict[Series, list[str]]:
             if x.dataset not in (code.XBRL, code.INDEX, "football-data")
         ]
         for source in [*tickers, *s.datasets, *code.filed(registry, s)]:
-            # Form 4 sums and page views have daily bars only, pulled once a day (#908, #1334).
-            if source.dataset in code.DAILY_ONLY:
+            # Form 4 sums, page views and prediction-market series have daily bars only, pulled
+            # once a day (#908, #1334, #1495).
+            if source.dataset in code.DAILY_ONLY or source in contracts:
                 wanted.setdefault((source, DAILY), []).append(DAILY)
             else:
                 wanted.setdefault((source, bar_horizon(s.horizon)), []).append(s.horizon)
