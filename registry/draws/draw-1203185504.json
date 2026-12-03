@@ -1,0 +1,35 @@
+{
+  "id": "draw-1203185504",
+  "drawn_at": "2026-12-03T18:55:04.447595+00:00",
+  "seed": 447595,
+  "kind": "strategies",
+  "mode": "explore",
+  "market": "sports betting",
+  "horizon": "daily",
+  "unit": null,
+  "notes": [],
+  "redraws": [
+    "market options: no registered dataset prices it",
+    "market futures options: no registered dataset prices it"
+  ],
+  "suggestions": {
+    "tickers": [
+      "F2",
+      "D2",
+      "G1",
+      "SP2",
+      "D1"
+    ],
+    "datasets": [
+      "football-data"
+    ],
+    "signals": [
+      "aqr-data-library",
+      "spinco-prices-av",
+      "congress-trades",
+      "coinbase-exchange",
+      "spinco-prices"
+    ]
+  },
+  "branch": "experiment/draw-1203185504"
+}
