@@ -246,8 +246,8 @@ def test_the_first_and_last_bars_and_two_bad_prints_in_a_row_stay():
     assert coinbase.bad_prints("X", []) == []
     assert _closes(coinbase.bad_prints("X", _bars(50.0))) == [50.0]
     assert _closes(coinbase.bad_prints("X", _bars(50.0, 10.0))) == [50.0, 10.0]
-    assert _closes(coinbase.bad_prints("X", _bars(50.0, 10.0, 10.0, 50.0))) == [50.0, 10.0, 10.0, 50.0]
-    assert _closes(coinbase.bad_prints("X", _bars(10.0, 50.0, 50.0, 10.0))) == [10.0, 50.0, 50.0, 10.0]
+    for closes in ([50.0, 10.0, 10.0, 50.0], [10.0, 50.0, 50.0, 10.0]):
+        assert _closes(coinbase.bad_prints("X", _bars(*closes))) == closes
 
 
 def test_a_pull_drops_a_bad_print():

@@ -188,11 +188,12 @@ def bad_prints(symbol: str, bars: list[Bar]) -> list[Bar]:
     """
     kept = bars[:1]
     for before, this, after in zip(bars, bars[1:], bars[2:], strict=False):
-        sides = sorted((before.values["Close"], after.values["Close"]))
+        sides_of = (before.values["Close"], after.values["Close"])
+        sides = sorted(sides_of)
         close = this.values["Close"]
         if sides[1] <= sides[0] * AGREE and not sides[0] / SPIKE <= close <= sides[1] * SPIKE:
-            log.warning("coinbase %s: dropped the bad print at %s, close %s between %s and %s",
-                        symbol, this.time, close, before.values["Close"], after.values["Close"])  # fmt: skip
+            text = "coinbase %s: dropped the bad print at %s, close %s between %s and %s"
+            log.warning(text, symbol, this.time, close, sides_of[0], sides_of[1])
             continue
         kept.append(this)
     return kept + bars[1:][-1:]  # the last bar, unless it is also the first
