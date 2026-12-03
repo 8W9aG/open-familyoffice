@@ -113,6 +113,7 @@ FRED = {
     "DTB3": ("daily", "diff"),
     "DTWEXBGS": ("daily", "log"), "FEDFUNDS": ("monthly", "diff"), "GDP": ("quarterly", "log"),
     "INDPRO": ("monthly", "log"), "M2SL": ("monthly", "log"), "T10Y2Y": ("daily", "diff"),
+    "T10Y3M": ("daily", "diff"),
     "T10YIE": ("daily", "diff"), "TRFVOLUSM227NFWA": ("monthly", "log"),
     "UNRATE": ("monthly", "diff"), "VIXCLS": ("daily", "log"),
     **{f"DEX{c}": ("daily", "log") for c in ("CAUS", "DNUS", "JPUS", "NOUS", "SDUS", "SZUS",

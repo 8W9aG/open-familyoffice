@@ -30,3 +30,31 @@ Under the expectations hypothesis, a steep curve means that short rates will ris
 Expected: a small edge. Over the sample the curve was steep after 2001, 2008 and 2020, when bonds also rallied, and flat or inverted in 2006–07 and 2022–24, when long bonds lost. So the rule should hold ZB for its better years, with a net Sharpe ratio above buy-and-hold's.
 
 Refuted if the net Sharpe ratio is at or below ZB's held long, or the deflated Sharpe ratio is below the harness's level, or the mean excess after 1991 isn't above 0. The whole futures sample is after the source's publication, so all of it is out of sample. Yahoo's continuous futures carry roll jumps (#464).
+
+## The result
+
+The test: `scripts/backtest.py bond-futures-term-spread`, on Yahoo's continuous ZB future from 2000-10-03 to 2026-12-02 (6,577 periods), with FRED's T10Y3M as known at each bar, idle cash at the three-month bill rate and UK tax. T10Y3M starts in 1982, so the five-year mean has values from the first futures bar.
+
+**Verdict label: rejected.** The deflated Sharpe ratio is 0.851 against the level 0.95, over 1 trial. StepM rejects a zero alpha at a family-wise error of 10%, and the mean excess over ZB held long after costs and tax is +0.000054 a period. So those two checks pass, but the verdict needs the DSR too.
+
+| Metric | Strategy, net | ZB held long |
+| --- | --- | --- |
+| A year | +1.2% | −0.7% |
+| Total | +37.3% | −16.4% |
+| Volatility | 7.2% | 10.7% |
+| Sharpe ratio, over bills | −0.06 | −0.19 |
+| Max drawdown | −25.9% | −48.8% |
+
+The book held ZB 40.9% of the time. Costs came to 16.5% of capital, 30% of the Sharpe ratio before costs. Its beta to ZB is 0.46.
+
+**The thesis did not hold.** It named three refutations. Two don't apply: the net Sharpe ratio, −0.06, is above ZB's −0.19, and the whole sample is after the source's publication in 1991, where the `after the source` check reports a Sharpe ratio of +0.20 against ZB's −0.01 and a mean excess of +0.006% a period. The third applies: the DSR, 0.851, is under the level. The rule did what the source says, in direction: it held ZB for its better spans and halved the drawdown. But it didn't beat bills by enough, after costs and tax, for the edge to be told from luck. The front-month ZB lost 16% over 26 years with its roll jumps in the returns, so both columns are low.
+
+## What it did without
+
+- **Adjusted futures.** The returns include Yahoo's roll jumps (#464). The bad-tick check flags ZB's +10.4% bar on 2015-03-23, a roll, among others.
+- **A longer sample.** Yahoo's ZB starts in 2000, so the test sees about four steep-curve episodes and two flat ones. Norgate's contracts from 1977 would add the 1980s and 1990s, recorded under `wanted`.
+- **The source's measure.** Campbell and Shiller regress yield changes on the spread at many maturities, on zero-coupon yields. This rule is a yes-or-no on one spread against its own five-year mean, so it uses only the sign of the forecast.
+
+## Literature issues opened
+
+None. Both sources have open issues already: Campbell and Shiller (1991) in #1332, and Fama and Bliss (1987) in #1333.
