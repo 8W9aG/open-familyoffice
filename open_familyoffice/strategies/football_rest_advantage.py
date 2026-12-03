@@ -11,13 +11,13 @@ same bookmakers, as probabilities scaled to sum to 1.
 
 from __future__ import annotations
 
+import statistics
 from collections.abc import Mapping, Sequence
 from datetime import date
 from typing import Any
 
 from open_familyoffice import betting, football
 from open_familyoffice.strategies.football_favourites_best_price import BOOKS
-from open_familyoffice.strategies.football_midweek_away import forecast as mean_forecast
 
 TIRED_MAX = 4  # the most days of rest of the tired team
 RESTED_MIN = 7  # the fewest days of rest of the rested team
@@ -76,13 +76,17 @@ def forecast(match: betting.Match, side: int | None) -> betting.Forecast | None:
     Returns:
         The forecast with its bet, or None when no bookmaker has all three prices.
     """
-    # The midweek rule with an empty span of days gives the forecast with no bet.
-    fc = mean_forecast(match, 1, 0)
-    if fc is None or side is None:
-        return fc
     quotes = [(book, q) for book in BOOKS if (q := match.three_way(book, football.PRE))]
+    if not quotes:
+        return None
+    # pragma: no mutate, equivalent: a common factor on the means cancels in the scaling
+    mean = [statistics.fmean(1.0 / q[o] for _, q in quotes) for o in range(3)]  # pragma: no mutate
+    total = sum(mean)
+    probs = (mean[0] / total, mean[1] / total, mean[2] / total)
+    if side is None:
+        return betting.Forecast(match.key, probs)
     book, prices = max(quotes, key=lambda bq: bq[1][side])
-    return betting.Forecast(fc.match_key, fc.probs, (betting.Bet(side, 1.0, book, prices[side]),))
+    return betting.Forecast(match.key, probs, (betting.Bet(side, 1.0, book, prices[side]),))
 
 
 def step(
