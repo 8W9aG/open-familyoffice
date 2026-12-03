@@ -2,6 +2,12 @@
 
 Draw `draw-1203183316`: an explore draw for a quarterly strategy in the prediction markets market. This thesis was written before any test. The draw suggested Polymarket's daily Bitcoin markets first. The contract replay doesn't read Polymarket yet (#1752). Kalshi's CPI, payrolls and Fed series already have many units. So this draw registers Kalshi's GDP series, `KXGDP`, as the ticker `KALSHI-GDP`. Its markets settle once a quarter, on the BEA's advance estimate. The strategy decides once a day, but it buys each market at most once, in the market's last 21 days, and holds it to its payout.
 
+## In brief
+
+- **Claim:** Before the BEA's advance estimate, Kalshi's GDP favourite wins more often than its price says, because the data behind it are mostly public.
+- **Rule:** In each GDP market's last 21 days, buy yes at 85c to 97c or no at 3c to 15c with 5% of the bankroll, as a taker, and hold it to its payout.
+- **Result:** Sharpe −0.05 and +3.6% a year, against bills' +3.7% a year, from 2021 to 2026, with a drawdown of 4.5%; rejected.
+
 ## The claim
 
 In the last three weeks before the BEA's advance estimate of a quarter's GDP growth, the outcome that Kalshi's GDP markets favour wins more often than its price says. So buy the favourite side of each Kalshi GDP market in its last 21 days, as a taker who pays the fee, and hold it to settlement. The return on the money staked, after Kalshi's fees, is above the bill rate.
@@ -43,3 +49,32 @@ The step is the `step` of `kalshi-macro-favourites`, with this spec's parameters
 Expected: a return on the money staked of a few percent after fees in each quarter, which gives the bankroll a small excess over bills, with rare losses of the full stake when the advance estimate misses the nowcast by much.
 
 The claim is refuted if the mean excess return over bills is at or below 0, or if the harness rejects it.
+
+## The test
+
+`scripts/backtest.py kalshi-gdp-favourites` ran the rule through the contract replay (`open_familyoffice/event_replay.py`) on 225 Kalshi GDP markets, from July 2021 to 3 December 2026. `scripts/pull_series.py KALSHI-GDP` pulled them for this PR: 215 markets traded, with 121,873 trades. The step is the `step` of `kalshi-macro-favourites`, with this spec's parameters. It ran once.
+
+## The result
+
+**Rejected.** The bankroll earned +3.6% a year, against bills' +3.7% a year, with a Sharpe ratio of −0.05 and a drawdown of 4.5% (`backtests/kalshi-gdp-favourites.json`). The deflated Sharpe ratio is 0.45, against the level of 0.95, over one trial, and StepM doesn't reject. The mean excess over bills is below 0. The mean gross exposure was 0.49%, under the harness's least of 1%, even with the longer window and the larger stake. Fees were 0.64% of the starting capital.
+
+The rule gave 1,742 orders, and 117 of them filled at later taker trades. A market that got no fill on one day was ordered again the next, so the orders count each market's days, not its markets. 117 positions settled. Their favourites won 105 times, 90%, and 11 lost the whole stake. The mean return on each dollar staked was −2.1% after the fee.
+
+**The thesis did not hold.** At prices of 85c to 97c, a win rate of 90% is about what the price says, so the favourites were not underpriced, and the fee made the trade lose. The advance estimate missed the market's favourite by more than a threshold step often enough to cancel the gain. This matches `kalshi-macro-favourites` on CPI and payrolls, and not `kalshi-fed-final-week-favourites`, whose favourites won 95%. A GDP print is closer to a data surprise than to a guided Fed decision.
+
+**After the source.** The main source's sample ends in April 2025. Without the bills, the bankroll's excess was −0.20% a year before May 2025, with a Sharpe ratio of the excess of −0.20, and +0.21% a year after it, with a Sharpe ratio of +0.05. The span after it has about 19 months and six GDP releases, so neither side is evidence of an edge. The spec gives no `source` dates, because the paper states months only, so the harness's split doesn't run.
+
+## What it had to do without
+
+- **No order book.** An order fills only at later trades in which a taker bought the same side. 1,625 of 1,742 orders found no such trade. A quoted ask would fill more often, at a price that may be worse.
+- **Taker fills only.** The paper's makers earned more than its takers. A maker version needs the order book to know when its limit would fill.
+- **No independent nowcast.** The rule reads the favourite from Kalshi's own price. The Atlanta Fed's GDPNow nowcasts, kept as each was published, would let the rule buy only where the nowcast is far from the threshold and Kalshi's price is below the nowcast's probability.
+- **A short sample.** About 22 quarters, with about ten thresholds each.
+
+## Datasets wanted
+
+Kalshi's historical order book, for fills at the quote and a maker version. The Atlanta Fed's GDPNow nowcasts as published, for an independent probability of each threshold. Both are under `wanted` in the spec.
+
+## Literature
+
+`docs/literature/kalshi-makers-takers.md` and `favourite-longshot-bias.md` cover the sources. Open issues already cover the Kalshi calibration studies (#943). #1769 asks for a review of GDPNow's model paper (Higgins, 2014), whose page could not be read here.
