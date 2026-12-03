@@ -35,3 +35,35 @@ Shen, Urquhart and Wang (2022) attribute bitcoin's intraday momentum to liquidit
 Expected: the rule trades on about one day in twenty for each coin, its return before costs is positive, and its mean excess over the benchmark after costs is above zero.
 
 Refuted if the return before costs isn't positive, or the mean excess over 1/N of the two held long after costs is at or below zero, or the deflated Sharpe ratio over the family's trials is below the harness's level. Yahoo keeps about two years of hourly bars, so the rule trades on few days and the test has little power.
+
+## The result
+
+The test: `scripts/backtest.py crypto-intraday-momentum-large`, on Yahoo's hourly bars from 2025-01-03 to 2026-12-03 (16,743 periods; the 720-bar z-score window uses the first month), with idle cash at the three-month bill rate. Each coin's fills pay Coinbase Advanced's fee (#1347) and a range-estimated spread (#1175). Tax isn't applied, because the tax rules here don't cover shorts.
+
+**Verdict label: rejected.** The deflated Sharpe ratio is 0.000 against the level 0.95, over its family's 5 trials (#1217). StepM doesn't reject a zero alpha, and the mean excess over the benchmark is −0.000025 a period.
+
+| Metric | Strategy, net | Buy and hold of BTC-USD and ETH-USD |
+| --- | --- | --- |
+| Total | −54.2% | −46.0% |
+| A year | −33.5% | −27.5% |
+| Volatility | 6.9% | 51.6% |
+| Sharpe ratio | −6.41 | −0.44 |
+| Max drawdown | −54.6% | −61.5% |
+
+The gate cut the trading as planned: the book was in the market 0.26% of the hours, against 4.2% for `crypto-intraday-momentum-timed`. But it still paid costs of 60.9% of capital. A large first hour comes on a volatile day, so it is also when the range estimate of the spread is widest. The sum of the hourly returns before costs is −16.8% of capital, so the harness reports that the return before costs isn't positive. The `position` check also fails: the mean gross exposure of 0.26% is under 1%.
+
+**The thesis did not hold.** Each of its refutations applies. Before costs the large-move hours lost money, so after a large first hour the last hour tended to reverse, not continue. That fits Wen, Bouri, Xu and Zhao's report that large jumps change the pattern, but this test didn't set out to show a reversal, and a reversal rule would be a new trial. **After the source:** Shen, Urquhart and Wang give only the year 2022, so the whole backtest is after the split. The mean excess after it is below zero.
+
+The family's rerun counts 5 trials for each member (#1256). No member's verdict changed. On today's costs (#1347), `crypto-intraday-momentum` and its three other revisions each lose nearly all their capital (a year −99.9%). Their write-ups give the totals of their own runs, before #1347.
+
+## What it did without
+
+- **A quoted spread for the coins.** The range estimate is widest on the days this rule trades. So the costs say more about the estimator than the rule. The return before costs, which refutes the thesis, doesn't depend on it.
+- **The papers' trading day and half-hour bars.** As for the rest of the family.
+- **A long sample.** Yahoo keeps about two years of hourly bars, and the book was held for only about 43 hours in all. The test has little power.
+- **A threshold or window from a source.** Both are this unit's own, and weren't tuned.
+
+## Literature issues opened
+
+- Issue #1536: Wen, Bouri, Xu & Zhao (2022), *The North American Journal of Economics and Finance*.
+- Shen, Urquhart & Wang (2022) is already #1210.
