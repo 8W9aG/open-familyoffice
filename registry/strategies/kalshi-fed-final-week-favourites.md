@@ -78,3 +78,7 @@ Kalshi's historical order book, for fills at the quote and a maker version. CME'
 ## Literature
 
 `docs/literature/kalshi-makers-takers.md` and `favourite-longshot-bias.md` cover the sources. The FOMC's blackout rule is a policy, not a study. Open issues already cover the Kalshi calibration studies (#943), so no new literature issue was opened.
+
+## Note, 3 December 2026
+
+`kalshi-fed-final-week-maker` (draw `draw-1203211932`) revised this unit as a maker with a stake of 10%, and was rejected. With the family's 2 trials, this unit's deflated Sharpe ratio is 0.59, and its verdict stays rejected.

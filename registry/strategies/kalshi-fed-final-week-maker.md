@@ -2,6 +2,12 @@
 
 Draw `draw-1203211932`: a revise draw of `kalshi-fed-final-week-favourites`, for a weekly strategy in the prediction markets market. This thesis was written before any test. The unit is a new trial in the family of `kalshi-fed-final-week-favourites`, which has no `family` of its own, so the spec names `family: kalshi-fed-final-week-favourites`.
 
+## In brief
+
+- **Claim:** A week before an FOMC decision, a maker who bids for the favourite of Kalshi's Fed markets at its last price earns more than bills.
+- **Rule:** In each Fed market's last week, bid at the last price for yes at 80c to 97c or no at 3c to 20c with 10% of the bankroll, as a maker, held to payout.
+- **Result:** Sharpe −0.17 and +2.9% a year, against bills' +3.7% a year, from 2021 to 2026, with a drawdown of 9.9%; rejected.
+
 ## The claim
 
 In the week before an FOMC decision, the outcome that Kalshi's Fed markets favour wins more often than its price says. A maker who bids for the favourite side at its last traded price, and who stakes enough to hold a real position, earns more than bills after Kalshi's maker fee.
@@ -50,3 +56,38 @@ The step is the maker step of `kalshi-fed-favourites-maker` with this spec's par
 Expected: more fills than the parent's 43, a mean gross exposure of at least 1%, and a mean excess return over bills above 0, with a win rate of the favourites near the parent's 95%.
 
 The claim is refuted if the mean excess return over bills is at or below 0, or if the harness rejects it. If the rule fills more often but its favourites win less often than the parent's, the trades through the bid are adversely selected, as in `kalshi-fed-favourites-maker`.
+
+## The test
+
+`scripts/backtest.py kalshi-fed-final-week-maker --family` replayed the rule on every `KXFED` and `FED-` market from 4 July 2021 to 3 December 2026, 1,979 daily periods, with `open_familyoffice/event_replay.py`. The step is `open_familyoffice/strategies/kalshi_fed_final_week_maker.py`, which is the maker step of `kalshi-fed-favourites-maker`, with this spec's parameters. The run was the unit's only run. The parent ran again with it, so that each record counts the family's 2 trials.
+
+## The result
+
+**Rejected.** The bankroll earned +2.9% a year against bills' +3.7% a year, with a Sharpe ratio of −0.17, a volatility of 4.0% a year and a largest drawdown of 9.9% (`backtests/kalshi-fed-final-week-maker.json`). The mean excess over bills was below 0, so the excess check failed. The deflated Sharpe ratio was 0.19 over the family's 2 trials. The mean gross exposure was 0.27%, still under the harness's least of 1%, and the rule held a position on 6.9% of days. Kalshi's maker fees came to 0.13% of the starting capital, against the parent's 0.27%.
+
+Of 420 daily orders, 34 filled, fewer than the parent's 42 taker fills. All 34 positions settled. Their favourites won 32 times, and the mean return on each dollar staked was +1.0% after the fee, against the parent's +1.1%. The two losses each lost the whole stake, which was now 10% of the bankroll. So the two losses, not the fees, made the excess negative.
+
+**The thesis was refuted.** The two changes did not fix what failed in the parent:
+
+- **The maker bid filled less often, not more.** In a Fed market's last week, a taker of the long shot rarely trades through the last price of the favourite. The trades that went through the bid did no better than the taker's fills: the favourites won 94% of the time, against the parent's 95%. This is the same result as `kalshi-fed-favourites-maker` far from the close: the maker version gives fewer fills, and no better ones.
+- **The larger stake raised the risk more than the exposure.** With 34 fills over five years, a stake of 10% gave a mean exposure of only 0.27%. But each of the two losses took 10% of the bankroll, so the drawdown went from 1.9% to 9.9%.
+
+The edge on each dollar staked stayed near +1% in both trials, which is near the fee and near the cost of one loss in 50. So this family does not show an edge that a bankroll can hold.
+
+**After the source.** The main source's sample ends in April 2025. The bankroll's excess over bills was −1.46% a year before May 2025 and +1.20% a year after it, with a Sharpe ratio of the excess of −0.31 before and +1.96 after. Both losses were before May 2025. The span after April 2025 has about 19 months and few FOMC meetings, so the gain after it is not evidence by itself. The spec gives no `source` dates, because the paper states months only, so the harness's split doesn't run.
+
+The parent keeps its verdict, rejected. With 2 trials, its deflated Sharpe ratio is now 0.59.
+
+## What it had to do without
+
+- **No order book.** A maker bid fills only when a trade goes strictly through its limit, because the queue at the limit is unknown. So the replay misses the fills at the bid itself, which are probably most of a real maker's fills.
+- **No independent view of the decision.** The rule still reads the favourite from Kalshi's own price.
+- **A short sample.** About five years of FOMC meetings, eight a year, with a few thresholds each.
+
+## Datasets wanted
+
+The parent's two wanted datasets apply here too, and are in the spec: Kalshi's historical order book, for the maker fills at the bid and their place in the queue, and CME's 30-day Fed funds futures, for a probability of each decision from a deeper market.
+
+## Literature
+
+`docs/literature/kalshi-makers-takers.md` and `favourite-longshot-bias.md` cover the sources. No new source was read, so no new literature issue was opened.

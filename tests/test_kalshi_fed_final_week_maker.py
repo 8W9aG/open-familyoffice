@@ -1,0 +1,41 @@
+"""Tests for the Kalshi Fed final-week maker strategy (draw-1203211932)."""
+
+from __future__ import annotations
+
+from datetime import UTC, datetime, timedelta
+
+from open_familyoffice import event_contracts, units
+from open_familyoffice.event_contracts import NO, YES, Contract, Order, Trade
+from open_familyoffice.strategies import kalshi_fed_final_week_maker as k
+
+AT = datetime(2025, 3, 1, tzinfo=UTC)
+UNIT = "kalshi-fed-final-week-maker"
+
+
+def _contract(market: str, price: float, closes_in: float) -> Contract:
+    trades = (Trade(AT - timedelta(hours=1), price, 5, True),)
+    return Contract(market, "KXFED", AT - timedelta(days=40), AT + timedelta(days=closes_in),
+                    trades, None, None)  # fmt: skip
+
+
+def test_the_replay_finds_this_modules_step():
+    strategy = units.load().strategies[UNIT]
+    assert event_contracts.step_for(strategy) is k.step
+
+
+def test_step_with_the_specs_parameters_bids_at_the_last_price_in_the_last_week():
+    params = units.load().strategies[UNIT].parameters
+    open_ = [
+        _contract("YES-AT-80", 0.80, 3),
+        _contract("NO-AT-20", 0.20, 3),
+        _contract("BELOW-BAND", 0.79, 3),
+        _contract("ABOVE-BAND", 0.98, 3),
+        _contract("TOO-FAR", 0.90, 7.1),
+        _contract("LAST-DAY-OF-WINDOW", 0.90, 7),
+    ]
+    orders, _ = k.step(AT, open_, params)
+    assert orders == [
+        Order("YES-AT-80", YES, 0.10, limit=0.80),
+        Order("NO-AT-20", NO, 0.10, limit=0.80),
+        Order("LAST-DAY-OF-WINDOW", YES, 0.10, limit=0.90),
+    ]
