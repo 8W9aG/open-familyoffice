@@ -1,0 +1,10 @@
+name: Four monthly Kalshi rules under hierarchical risk parity
+description: "The four monthly Kalshi strategies as sleeves of one bankroll: kalshi-momentum (follow a week's 15c move), kalshi-taker-flow-fade (fade a week of one-sided taker buying), kalshi-macro-favourites (buy the 85c to 97c side of CPI and payrolls markets in their last week) and kalshi-strike-ladder-arbitrage (buy both sides of a crossed pair of strikes). Hierarchical risk parity over each sleeve's last 250 daily returns less the bill rate sets the weights, once each month. The claim is that the four rules take four different mispricings, and that the momentum and fade rules take opposite sides of one move, so the mix's Sharpe ratio over cash is higher than its best member's. The benchmark is cash."
+status: prelive
+weighting: hrp
+window: 250
+strategies:
+  - strategy: kalshi-macro-favourites
+  - strategy: kalshi-momentum
+  - strategy: kalshi-strike-ladder-arbitrage
+  - strategy: kalshi-taker-flow-fade
