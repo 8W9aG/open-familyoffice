@@ -60,4 +60,5 @@ A probable cause, not checked here: with six funds, the ranking may seldom chang
 Recorded under `wanted` in the YAML: continuous commodity futures with stated rolls (Norgate Data, paid), for a cross-section of about 27 contracts from 1985, on which the paper's idiosyncratic volatility could be estimated.
 
 ## Literature issues opened
-- #1544: Fuertes, Miffre and Fernandez-Perez (2015).
+
+- [Issue 1544](https://github.com/8W9aG/open-familyoffice/issues/1544): Fuertes, Miffre and Fernandez-Perez (2015).
