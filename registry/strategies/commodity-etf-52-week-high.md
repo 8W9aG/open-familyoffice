@@ -2,6 +2,12 @@
 
 Draw `draw-1203085302`: an explore draw for a daily strategy in the commodities market. This thesis was written before any test.
 
+## In brief
+
+- **Claim:** A commodity near its 52-week high keeps beating one far below its own 52-week high.
+- **Rule:** Each day, hold long the one of DBA, DBB, DBE, GLD and SLV nearest its 52-week high and short the one furthest from it, half the book each.
+- **Result:** Sharpe -0.18 and -2.5% a year, against bills' +1.6% a year, from 2007 to 2026, with a drawdown of 69%; rejected.
+
 ## The claim
 
 A commodity whose price is near its 52-week high tends to keep outperforming one whose price is far below its own 52-week high. So, each day, hold long the commodity ETF of five that is nearest its 52-week high, and hold short the one that is furthest from it. The long-short book earns more than bills.
@@ -29,3 +35,31 @@ The 52-week high is an anchor. Traders who see a price near its high doubt that 
 Expected: a long-short book with a mean return above bills, a Sharpe ratio near +0.3 to +0.5, and a small correlation with the five ETFs held long. With only five assets, one per side, the book is noisy, and a candidate verdict is unlikely.
 
 Refuted: a mean excess return over bills at or below 0 over the whole sample, or at or below 0 after the source's sample end of 31 October 2017.
+
+## The test
+
+`uv run python scripts/backtest.py commodity-etf-52-week-high`, one trial, on Yahoo's daily bars from 2 May 2007 to 2 December 2026 (4,929 days). The record is `backtests/commodity-etf-52-week-high.json`.
+
+## The result
+
+**Rejected.** After costs, the book lost 2.5% a year with a volatility of 16%, a Sharpe ratio of -0.18 and a drawdown of 69%. Bills earned +1.6% a year over the same span. Its mean gross exposure was 100%, and it was always in the market. The deflated Sharpe ratio is 0.22 against the level of 0.95, and StepM doesn't reject a zero alpha. Costs took 121% of its Sharpe ratio before costs: before costs the book was barely above 0, and a daily turnover of 16% took the rest.
+
+**The thesis didn't hold.** Its mean excess over bills is below 0 over the whole sample, which is the refutation that the thesis states.
+
+**After the source.** The backtest splits at the source's sample end, 31 October 2017. Before it, over 2,646 days, the Sharpe ratio is -0.23. After it, over 2,283 days, it is +0.08, but the mean excess over bills is still below 0 (-0.005% a day). So the edge doesn't hold after the source's date either, though the book lost less.
+
+## What it had to do without
+
+- **Five assets, not 29.** The source ranks 29 commodity futures and holds the top and bottom 30%, about nine each side. Five sector ETFs give one long and one short, so a single sector's run decides the book. Large one-day moves hit one leg whole, such as SLV's -29% bar on 30 January 2026, which the harness flags as a possible bad tick, and DBE's -14% on 9 March 2020.
+- **ETFs, not futures.** The DB funds roll their futures on their own optimum-yield rule, and GLD and SLV hold bullion, so the returns are not the futures' returns that the source ranks. The DB funds start in 2007, so the sample has no data before the financial crisis.
+- **Daily, not monthly.** The source ranks at each month's end and holds for K months. The daily check churns the book when two ETFs are near the same nearness, and the costs show it.
+- **Shorts.** Shorting the ETFs pays a default borrow fee of 0.20% a year, not each fund's own rate, and the tax rules here don't cover shorts, so the result is before tax.
+
+## Datasets that would make it better
+
+Under `wanted`: back-adjusted continuous futures with expired contracts from Norgate Data, for the source's 29 commodities from 1979. That gives a cross-section large enough for the source's 30% portfolios and a sample that covers the source's own span.
+
+## Literature issues opened
+
+- Issue #1620: Zhang and Urquhart (2020), the main source.
+- Issue #1621: Bianchi, Drew and Fan (2016), of which only the abstract was read.
