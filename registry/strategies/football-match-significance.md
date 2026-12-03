@@ -2,6 +2,12 @@
 
 Draw `draw-1203070735`: an explore draw for a monthly strategy in the sports betting market. The draw suggested the SP2, E0, I2, E3 and D1 tickers and the football-data dataset. This thesis was written before any test. A betting strategy is replayed match by match, so the run is on match dates. The monthly horizon is the span in which the rule acts. Early in a season every team can still win the title, be promoted or be relegated, so the rule finds no match where one team has something at stake and the other does not. Its bets fall in the last weeks of each season, as the source says of its own variable.
 
+## In brief
+
+- **Claim:** Late in an English season, a team that can still go up, win the title or go down beats its odds against an opponent with nothing at stake.
+- **Rule:** Bet one unit on that team to win, at the best pre-match price, when the match is significant for it alone.
+- **Result:** Sharpe -0.13 and -1.6% a year, against bills' +1.9% a year, from 2000 to 2026, with a drawdown of 66%; rejected.
+
 ## The claim
 
 Late in an English league season, some matches are significant for one team and not for the other. A match is significant for a team when the team can still win the title, be promoted or be relegated. The team for which the match is significant has more reason to try. If the odds price the two teams' strength but not all of this difference in motive, that team is too long. So back that team to win, one unit, at the best pre-match price among the individual bookmakers. Over the Premier League (E0), the Championship (E1), League One (E2) and League Two (E3), the return per unit staked is above 0.

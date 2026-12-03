@@ -2,6 +2,12 @@
 
 Draw `draw-1203065804`: a revise draw for a quarterly strategy in the sports betting market, of `football-flb-calibration`. This thesis was written before any test. It is a new trial in that unit's family (`family: football-flb-calibration`).
 
+## In brief
+
+- **Claim:** One favourite–longshot curve for each English division finds odds where the best individual price pays.
+- **Rule:** Bet one unit on a side when its division's causal curve has a 95% lower edge above zero at its price.
+- **Result:** No bets: +1.7% a year, the same as bills' +1.7% a year, from 2002 to 2026; rejected.
+
 ## What failed in `football-flb-calibration`
 
 `football-flb-calibration` placed 0 bets in 12,952 matches and was rejected. Two parts of its design caused this, apart from the market:
