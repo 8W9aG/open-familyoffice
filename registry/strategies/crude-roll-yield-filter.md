@@ -65,4 +65,4 @@ It was in the market 34.6% of the time over the whole span. Costs came to 18.5% 
 
 ## Literature issues opened
 
-- #1486: Gorton, Hayashi and Rouwenhorst (2013), the fundamentals of commodity futures returns.
+- Issue #1486: Gorton, Hayashi and Rouwenhorst (2013), the fundamentals of commodity futures returns.
