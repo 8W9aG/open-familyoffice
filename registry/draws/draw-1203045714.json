@@ -1,0 +1,36 @@
+{
+  "id": "draw-1203045714",
+  "drawn_at": "2026-12-03T04:57:14.030475+00:00",
+  "seed": 30475,
+  "kind": "strategies",
+  "mode": "explore",
+  "market": "futures",
+  "horizon": "quarterly",
+  "unit": null,
+  "notes": [],
+  "redraws": [
+    "market options: no registered dataset prices it",
+    "market prediction markets: no registered dataset prices it",
+    "market futures options: no registered dataset prices it"
+  ],
+  "suggestions": {
+    "tickers": [
+      "6E",
+      "CL",
+      "ZS",
+      "LE",
+      "ZB"
+    ],
+    "datasets": [
+      "yahoo-finance"
+    ],
+    "signals": [
+      "norgate-futures",
+      "sec-insiders",
+      "kalshi",
+      "coinbase-exchange",
+      "orats"
+    ]
+  },
+  "branch": "experiment/draw-1203045714"
+}

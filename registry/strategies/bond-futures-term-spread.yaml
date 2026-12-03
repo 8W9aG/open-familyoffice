@@ -1,0 +1,26 @@
+name: Treasury bond futures while the yield curve is steep
+description: "Campbell and Shiller's yield-spread finding (1991) as a time-series rule: when the long-short spread is high, the long yield tends to fall, so long bonds earn more than bills. At the start of each quarter it holds 30-year Treasury bond futures (ZB) while FRED's 10-year less 3-month Treasury spread (T10Y3M, as known then) is above its mean of the last 1,260 daily values (about five years), and bills otherwise. Yahoo's continuous front months carry roll jumps (#464). The benchmark is ZB held long. It is prelive: it trades nothing until promoted."
+horizon: quarterly
+status: prelive
+tickers: [ZB]
+datasets:
+  - {dataset: fred, symbol: T10Y3M}
+parameters:
+  window: 1260
+rule:
+  score: price
+  when: series(fred.T10Y3M) > mean(series(fred.T10Y3M), window)
+  sizing:
+    weights: equal
+    side: long
+source:
+  cite: Campbell and Shiller (1991)
+  published: 1991
+wanted:
+  - dataset: norgate-futures
+    provider: Norgate Data
+    access: paid
+    cost: about USD 270 a year
+    adds: back-adjusted ZB with a stated roll, and contracts from 1977
+    expected: removes the roll jumps of Yahoo's front month and lengthens the sample past 2000, so more steep and flat regimes are tested
+    impact: medium
