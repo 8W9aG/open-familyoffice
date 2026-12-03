@@ -1,10 +1,14 @@
 """What a strategy's page leads with, and how it shows its evidence (#960)."""
 
 import math
+import random
 import statistics
+from dataclasses import replace
+from types import SimpleNamespace
 
 import pytest
 
+from open_familyoffice import heat_table as h
 from open_familyoffice import labels
 from open_familyoffice import tearsheet_view as v
 from open_familyoffice.backtests import BENCHMARK, NET, Recorded
@@ -46,8 +50,9 @@ def test_the_tiles_set_each_number_over_buy_and_hold_s():
     assert [t.label for t in tiles] == ["A year", "Volatility", "Sharpe ratio", "Sortino ratio",
                                         "Max drawdown", "Deflated Sharpe ratio"]  # fmt: skip
     assert tiles[0] == v.Tile("A year", "+10.0%", "Buy and hold: +20.0%")
-    assert tiles[2].note == "Buy and hold: —"  # no Sharpe ratio for a side with no spread
-    assert tiles[3] == v.Tile("Sortino ratio", "—", "Buy and hold: —")  # no series to give it
+    # No Sharpe ratio for a side with no spread. The record has no bills, so its ratios are raw.
+    assert tiles[2].note == f"Buy and hold: — ({v.RAW})"
+    assert tiles[3] == v.Tile("Sortino ratio", "—", f"Buy and hold: — ({v.RAW})")  # no series
     assert tiles[5] == v.Tile("Deflated Sharpe ratio", "0.50", "Over the trials of its own run")
     assert len(v.tiles(None, _kept(metrics={}))) == 5
     mine = v.tiles(RECORD, _kept())
@@ -80,7 +85,7 @@ def test_an_older_backtest_takes_its_sortino_and_beta_from_its_series():
     mine = labels.summary([r[1] for r in series], years)["sortino"]
     hold = labels.summary([r[2] for r in series], years)["sortino"]
     assert tiles["Sortino ratio"] == v.Tile(
-        "Sortino ratio", f"{mine:+.2f}", f"Buy and hold: {hold:+.2f}"
+        "Sortino ratio", f"{mine:+.2f}", f"Buy and hold: {hold:+.2f} ({v.RAW})"
     )
     assert tiles["A year"].value == "+10.0%"  # the record's own table wins where it has a number
     fit = betas.beta([r[1] for r in series], [r[2] for r in series], 3)
@@ -219,22 +224,22 @@ def test_the_metrics_have_labels_units_and_errors():
 
 
 def test_a_month_is_filled_by_its_size_and_its_sign():
-    assert v.cell(None) == v.Cell("", "")
-    assert v.cell(0.0) == v.Cell("·", "text-slate-500")
-    assert v.cell(0.004) == v.Cell("0.4%", f"{v.FLAT} {v.INK}")
-    assert v.cell(0.005).style == f"{v.RISE[0]} {v.INK}"
-    assert v.cell(0.02).style == f"{v.RISE[1]} {v.INK}"
-    assert v.cell(0.05).style == f"{v.RISE[2]} {v.INK}"
-    assert v.cell(-0.005).style == f"{v.FALL[0]} {v.INK}"
-    assert v.cell(-0.0499).style == f"{v.FALL[1]} {v.INK}"
-    assert v.cell(-0.2) == v.Cell("-20.0%", f"{v.FALL[2]} {v.INK}")
+    assert h.cell(None) == h.Cell("", "")
+    assert h.cell(0.0) == h.Cell("·", "text-slate-500")
+    assert h.cell(0.004) == h.Cell("0.4%", f"{h.FLAT} {h.INK}")
+    assert h.cell(0.005).style == f"{h.RISE[0]} {h.INK}"
+    assert h.cell(0.02).style == f"{h.RISE[1]} {h.INK}"
+    assert h.cell(0.05).style == f"{h.RISE[2]} {h.INK}"
+    assert h.cell(-0.005).style == f"{h.FALL[0]} {h.INK}"
+    assert h.cell(-0.0499).style == f"{h.FALL[1]} {h.INK}"
+    assert h.cell(-0.2) == h.Cell("-20.0%", f"{h.FALL[2]} {h.INK}")
 
 
 def test_the_heat_table_has_a_row_for_each_year():
-    assert v.heat(None) == []
+    assert h.heat(None) == []
     p = part("t", _series([0.01, -0.02, 0.03, 0.01]))
-    (year, cells, total), *_ = v.heat(p)
-    assert year == p.years[0][0] and len(cells) == 12 and total == v.cell(p.years[0][2])
+    (year, cells, total), *_ = h.heat(p)
+    assert year == p.years[0][0] and len(cells) == 12 and total == h.cell(p.years[0][2])
 
 
 def test_the_view_gathers_every_part():
@@ -246,6 +251,10 @@ def test_the_view_gathers_every_part():
     assert v.view(None, None, None, None)["verdict_checks"] == []
     p = part("t", RECORD.series)
     assert [name for name, _ in v.view(RECORD, None, p, None)["metrics"]][-2:] == [SORTINO, CVAR]
+    traded = v.view(RECORD, None, None, p)
+    assert traded["paper_heat"] == h.heat(p) != [] and traded["backtest_heat"] == []
+    ran = v.view(RECORD, None, p, None)
+    assert ran["backtest_heat"] == h.heat(p) != [] and ran["paper_heat"] == []
 
 
 def test_a_metric_has_one_label_and_one_format():
@@ -367,3 +376,84 @@ def test_a_cash_benchmark_s_strategy_shows_its_sharpe_ratio_over_the_bills():
     shown = {t.label: t for t in v.view(None, kept, None, None, unit)["tiles"]}
     assert shown["Sharpe ratio"].value == "+0.46"  # +0.79 before #1348, over 0; +0.45 to #1459
     assert shown["Sharpe ratio"].note == "Cash: —"  # +14.43 before
+
+
+def _mostly_cash(bills=True):
+    """A record of a strategy that earns the bills and a little more, against cash (#1534)."""
+    noise = random.Random(0)
+    days = [f"2020-01-{1 + k:02d}T00:00:00+00:00" for k in range(28)]
+    paid = [0.0002 + 0.00001 * (k % 3) for k in range(len(days))]  # the bills vary a little
+    series = [[t, b + noise.gauss(0.00001, 0.0003), b] for t, b in zip(days, paid, strict=True)]
+    raw = {"total": 0.05, "a year": 0.05, "volatility": 0.005, "sharpe": 9.9, "sortino": 9.9,
+           "max drawdown": -0.01}  # fmt: skip
+    record = {"run": "2026-11-29T12:00:00+00:00", "start": days[0], "end": days[-1],
+              "periods": len(days), "verdict": "rejected", "checks": [], NET: raw,
+              BENCHMARK: raw, "metrics": {}, "series": series}  # fmt: skip
+    return Recorded(record | ({"bills": paid} if bills else {}), True), series, paid
+
+
+def test_the_ratios_are_over_the_bills_not_the_table_s_raw_ones():
+    kept, series, paid = _mostly_cash()
+    years = 27 / 365.25
+    want = labels.summary([r[1] for r in series], years, paid)
+    shown = {t.label: t for t in v.tiles(None, kept, "Cash", cash=True)}
+    # The stored table's raw ratios (+9.90) lose to the series' over the bills.
+    assert shown["Sharpe ratio"] == v.Tile("Sharpe ratio", f"{want['sharpe']:+.2f}", "Cash: —")
+    assert shown["Sortino ratio"].value == f"{want['sortino']:+.2f}"
+    assert abs(want["sharpe"]) < 9.9 / 2  # far from the raw one
+    assert shown["A year"].value == "+5.0%"  # the table's other numbers still win
+
+
+def test_a_cash_benchmark_s_column_is_the_bills_when_the_record_has_none():
+    kept, series, paid = _mostly_cash(bills=False)
+    with_bills, _, _ = _mostly_cash()
+    years = 27 / 365.25
+    # A betting record keeps no bills, but its cash benchmark's returns are the bills.
+    want = labels.summary([r[1] for r in series], years, [r[2] for r in series])
+    shown = {t.label: t for t in v.tiles(None, kept, "Cash", cash=True)}
+    assert shown["Sharpe ratio"] == v.Tile("Sharpe ratio", f"{want['sharpe']:+.2f}", "Cash: —")
+    page = v.view(None, kept, None, None, SimpleNamespace(benchmark="cash"))
+    assert page["over_bills"] is True
+    assert page["tiles"] == v.tiles(None, with_bills, "Cash", cash=True)
+
+
+def test_a_record_with_no_bills_says_its_ratios_are_raw():
+    kept, series, _ = _mostly_cash(bills=False)
+    shown = {t.label: t for t in v.tiles(None, kept)}
+    years = 27 / 365.25
+    raw = labels.summary([r[1] for r in series], years)
+    assert shown["Sharpe ratio"].value == "+9.90"  # the table's own, raw
+    assert shown["Sharpe ratio"].note.endswith(f" ({v.RAW})")
+    assert shown["Sortino ratio"].note.endswith(f" ({v.RAW})")
+    assert not shown["A year"].note.endswith(f" ({v.RAW})")
+    assert raw["sharpe"] > 0
+    assert v.view(None, kept, None, None)["over_bills"] is False
+    assert v.view(None, None, None, None)["over_bills"] is False
+    # A table with no series: its ratios are over the bills only when the record has bills.
+    bare = Recorded({k: x for k, x in kept.record.items() if k != "series"}, True)
+    assert v.view(None, bare, None, None)["over_bills"] is False
+    paid = Recorded(bare.record | {"bills": [0.0001]}, True)  # written over its bills (#1348)
+    assert v.view(None, paid, None, None)["over_bills"] is True
+
+
+def test_an_evaluation_with_a_cash_benchmark_is_over_its_column():
+    _, series, _ = _mostly_cash()
+    rows = tuple((t, r, b) for t, r, b in series)
+    ev = Evaluation("strategies", "s", RECORD.at, rows[0][0], rows[-1][0], 1, {}, (),
+                    "rejected", rows)  # fmt: skip
+    years = 27 / 365.25
+    want = labels.summary([r[1] for r in rows], years, [r[2] for r in rows])
+    page = v.view(ev, None, None, None, SimpleNamespace(benchmark="cash"))
+    assert page["over_bills"] is True
+    shown = {t.label: t for t in page["tiles"]}
+    assert shown["Sharpe ratio"] == v.Tile("Sharpe ratio", f"{want['sharpe']:+.2f}", "Cash: —")
+    raw = v.view(ev, None, None, None)
+    assert raw["over_bills"] is False
+    # An evaluation that keeps its bills is over them, whatever its benchmark (#1348).
+    paid = v.view(replace(ev, bills=tuple(r[2] for r in rows)), None, None, None)
+    assert paid["over_bills"] is True
+    shown = {t.label: t for t in paid["tiles"]}
+    assert shown["Sharpe ratio"] == v.Tile(
+        "Sharpe ratio", f"{want['sharpe']:+.2f}", "Buy and hold: —"
+    )
+    assert {t.label: t for t in raw["tiles"]}["Sharpe ratio"].note.endswith(f" ({v.RAW})")
