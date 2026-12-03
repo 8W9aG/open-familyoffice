@@ -304,3 +304,23 @@ def test_a_case_under_the_least_exposure_is_rejected_whatever_its_statistics():
     assert v.judge(case).verdict == "paper trade"
     assert v.judge(replace(case, exposure=0.5)).verdict == "paper trade"
     assert v.judge(replace(case, exposure=0.005)).verdict == "rejected"
+
+
+def _bills_and_noise():
+    """A year of bills, and a run that earns them plus noise with no mean (#1534, #1562)."""
+    noise = random.Random(7)
+    bills = [0.0002 + 0.00001 * (k % 5) for k in range(250)]
+    return [b + noise.gauss(0.0, 0.0003) for b in bills], bills
+
+
+def test_stepm_tests_the_excess_over_cash_with_a_cash_benchmark():
+    run, bills = _bills_and_noise()
+    e = v.judge(case([run], bills, 0, cash_benchmark=True))
+    assert {c.name: c.passed for c in e.checks}["StepM"] is False  # no excess: not picked
+
+
+@pytest.mark.xfail(strict=True, reason="#1562: the PSR and DSR are over raw returns")
+def test_the_psr_is_over_the_excess_not_the_raw_returns():
+    run, bills = _bills_and_noise()
+    e = v.judge(case([run], bills, 0, cash_benchmark=True))
+    assert e.metrics["psr"].value < 0.95  # bills alone don't make a skill

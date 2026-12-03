@@ -109,7 +109,7 @@ def test_a_row_takes_the_numbers_from_the_evaluation_or_else_the_backtest():
         BENCHMARK: {},
         "metrics": {"dsr": 0.2, "time in market": 0.35, "capital efficiency": math.nan},
     }
-    kept = SimpleNamespace(record=record_, run="2026-11-29T12:00:00+00:00", series=[])
+    kept = SimpleNamespace(record=record_, run="2026-11-29T12:00:00+00:00", series=[], bills=[])
     found = si.row(SimpleNamespace(id="pair"), None, kept, None, None)
     assert (found.verdict, found.source, found.a_year, found.sharpe) == ("rejected", "backtest",
                                                                          0.1, 0.5)  # fmt: skip
@@ -274,3 +274,16 @@ def test_a_time_is_put_in_utc_whatever_its_zone():
 def test_a_sharpe_of_zero_ranks_below_a_positive_one():
     rows = [_row("zero", "candidate", 0.0), _row("half", "candidate", 0.5)]
     assert [r.unit.id for r in si.best(rows)] == ["half", "zero"]
+
+
+def test_a_cash_benchmark_s_row_has_the_page_s_sharpe_ratio_over_the_bills():
+    from open_familyoffice import backtests, tearsheet_view, units
+
+    registry = units.load()
+    unit = registry.strategies["football-relegation-sensitive-games-second-divisions"]
+    kept = backtests.load(unit, registry=registry)
+    found = si.row(unit, None, kept, None, None)
+    tile = {t.label: t for t in tearsheet_view.view(None, kept, None, None, unit)["tiles"]}
+    assert found.sharpe == pytest.approx(0.126, abs=0.01)  # +1.49 raw before #1534
+    assert tile["Sharpe ratio"].value == f"{found.sharpe:+.2f}"
+    assert tile["Sharpe ratio"].note == "Cash: —"

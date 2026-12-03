@@ -1,0 +1,18 @@
+{
+  "id": "draw-1203032301",
+  "drawn_at": "2026-12-03T03:23:01.981999+00:00",
+  "seed": 981999,
+  "kind": "strategies",
+  "mode": "revise",
+  "market": "sports betting",
+  "horizon": "daily",
+  "unit": "football-favourites-southern-europe",
+  "notes": [],
+  "redraws": [
+    "market futures options: no registered dataset prices it",
+    "market prediction markets: no registered dataset prices it",
+    "market options: no registered dataset prices it"
+  ],
+  "suggestions": {},
+  "branch": "experiment/draw-1203032301"
+}
