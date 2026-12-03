@@ -125,7 +125,7 @@ def went_live(root: Path, unit: str) -> str | None:
                 "git",
                 "log",
                 "-1",
-                "--format=%aI",
+                "--format=%aI",  # pragma: no mutate, equivalent: fromisoformat reads %ai too
                 "-G^status: *live",  # noqa: S607
                 "--",
                 f"portfolios/{unit}.yaml",

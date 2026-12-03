@@ -306,3 +306,48 @@ def test_the_section_writes_the_home_page_with_its_context(root, tmp_path):  # n
     )
     template, context = written["index.html"]
     assert template == "index.html" and context["home"] is True and context["lead"] == 4
+
+
+def _paper_trade_store(root, tmp_path, read_at=None):  # noqa: F811
+    """A store where mix's one evaluation, on 1 Mar 2026, makes it a paper trade that leads."""
+    _portfolios(root, 1)
+    store = tmp_path / "store"
+    store.mkdir()
+    rows = _series([0.01 * ((-1) ** i) + 0.001 for i in range(60)])
+    found = replace(_record(rows, unit="mix"), kind="portfolios", verdict="paper trade")
+    Store(store).evaluate(found)
+    if read_at:
+        (store / site.STORE_READ_AT).write_text(read_at)
+    return store
+
+
+def _home_page(root, tmp_path, store, now):  # noqa: F811
+    section = site.units_section(root, store, tmp_path / "backtests", now=now)
+    site_build.build(tmp_path / "dist", templates=TEMPLATES, sections=(section,))
+    return (tmp_path / "dist" / "index.html").read_text()
+
+
+def test_the_rule_is_judged_at_the_given_time_with_no_copy_time(root, tmp_path):  # noqa: F811
+    store = _paper_trade_store(root, tmp_path)
+    page = _home_page(root, tmp_path, store, datetime(2026, 3, 10, tzinfo=UTC))
+    assert "since 1 Mar 2026: 4 weeks on 29 Mar 2026." in page and "due to be" not in page
+
+
+def test_the_rule_is_judged_at_the_store_s_copy_time(root, tmp_path):  # noqa: F811
+    store = _paper_trade_store(root, tmp_path, "2026-03-15T00:00:00+00:00")
+    page = _home_page(root, tmp_path, store, NOW)  # NOW is months after the lead began
+    assert "since 1 Mar 2026: 4 weeks on 29 Mar 2026." in page and "due to be" not in page
+    store = tmp_path / "store"
+    (store / site.STORE_READ_AT).write_text("2026-04-15T00:00:00+00:00")
+    assert "and is due to be promoted." in _home_page(root, tmp_path, store, None)
+
+
+def test_the_live_portfolio_s_date_comes_from_the_registry_s_history(root, tmp_path):  # noqa: F811
+    _git(root, "init", "-q")
+    _git(root, "add", "-A")
+    _git(root, "commit", "-qm", "add", when="2026-10-01T00:00:00+00:00")
+    for path in [*(root / "strategies").glob("*.yaml"), root / "portfolios" / "mix.yaml"]:
+        path.write_text(path.read_text().replace("status: prelive", "status: live"))
+    _git(root, "commit", "-qam", "live", when="2026-11-01T00:00:00+00:00")
+    page = _home_page(root, tmp_path, None, NOW)
+    assert "We paper trade A mix, live since 1 Nov 2026." in page

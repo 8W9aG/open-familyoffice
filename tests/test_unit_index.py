@@ -429,3 +429,12 @@ def test_a_cash_benchmark_portfolio_s_members_are_over_the_series_bills():
     assert found.best_sharpe == pytest.approx(labels.summary(up, years, [0.002] * 4)["sharpe"])
     raw = si.row(SimpleNamespace(id="p"), None, kept, None, None)  # no cash: over nothing
     assert raw.best_sharpe == pytest.approx(labels.summary(up, years)["sharpe"])
+
+
+def test_a_row_from_an_evaluation_names_its_best_member():
+    returns = [0.01 * ((-1) ** i) + 0.002 for i in range(60)]
+    record = replace(
+        _record(_series(returns)), members={"x": tuple(returns), "y": tuple(r / 2 for r in returns)}
+    )
+    found = si.row(SimpleNamespace(id="mix"), record, None, None, None)
+    assert found.best == "x" and found.best_sharpe is not None  # a tie goes to the first id
