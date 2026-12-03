@@ -1,0 +1,27 @@
+name: Nasdaq-100 futures in the weeks after crude oil fell
+description: "An oil-shock timing rule on E-mini Nasdaq-100 futures (NQ), after Driesprong, Jacobsen and Maat (2008), who report that a rise in oil prices lowers later stock returns and that the relation strengthens with a lag of several trading days. At the start of each week it holds NQ long when WTI crude oil futures (CL) fell over the 21 daily bars that ended 5 bars before the newest bar, and three-month Treasury bills otherwise. CL is listed as a ticker only so that the rule can read it: a when-clause true only on NQ (its price over NQ's is exactly 1) keeps it out of the book (#1411). NQ and CL are Yahoo's unadjusted continuous front-month series, so their returns carry roll jumps (#464). The benchmark is NQ bought and held. It is prelive: it trades nothing until promoted."
+horizon: weekly
+status: prelive
+tickers: [NQ, CL]
+benchmark: NQ
+parameters:
+  lookback: 21
+  delay: 5
+  zero: 0
+  one: 1
+rule:
+  score: price
+  when: ratio(price, ticker(NQ)) >= $one and ratio(price, ticker(NQ)) <= $one and lag(return(ticker(CL), lookback), delay) < $zero
+  sizing:
+    weights: equal
+    side: long
+source:
+  cite: Driesprong, Jacobsen and Maat (2008)
+  published: 2008
+wanted:
+  - dataset: norgate-futures
+    provider: Norgate Data
+    access: paid
+    adds: back-adjusted continuous NQ and CL series, so the oil signal reads no roll jumps
+    expected: a cleaner oil signal and NQ return, mostly in 2020, when CL's front month went below zero
+    impact: medium
