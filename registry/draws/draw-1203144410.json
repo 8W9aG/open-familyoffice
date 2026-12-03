@@ -1,0 +1,35 @@
+{
+  "id": "draw-1203144410",
+  "drawn_at": "2026-12-03T14:44:10.639249+00:00",
+  "seed": 639249,
+  "kind": "strategies",
+  "mode": "explore",
+  "market": "prediction markets",
+  "horizon": "hourly",
+  "unit": null,
+  "notes": [],
+  "redraws": [
+    "market options: no registered dataset prices it",
+    "market futures options: no registered dataset prices it"
+  ],
+  "suggestions": {
+    "tickers": [
+      "POLYMARKET-BTC-DAILY",
+      "KALSHI-CPI",
+      "KALSHI-PAYROLLS",
+      "KALSHI-FED"
+    ],
+    "datasets": [
+      "polymarket",
+      "kalshi"
+    ],
+    "signals": [
+      "sec-13f",
+      "congress-trades",
+      "sec-text",
+      "spinco-prices-av",
+      "sec-insiders"
+    ]
+  },
+  "branch": "experiment/draw-1203144410"
+}
