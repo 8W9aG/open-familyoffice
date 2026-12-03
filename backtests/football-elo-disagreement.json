@@ -1,8 +1,8 @@
 {
   "strategy": "football-elo-disagreement",
-  "fingerprint": "2149c84f0f6b21a393bfb2fc376af1600445f8fe1867015d828cc31662ce50db",
+  "fingerprint": "17a73ad60092b18b9ac9469dba8e8008a80f1f5fd7c16dc6a547ecb186863f16",
   "context": "2b243b096cb3ed46474f22646a530c0694a392372cc88988afb5b162602ffec3",
-  "run": "2026-12-03T19:00:06.194116+00:00",
+  "run": "2026-12-03T19:08:09.738575+00:00",
   "start": "2000-08-11T00:00:00+00:00",
   "end": "2026-05-31T00:00:00+00:00",
   "periods": 5053,

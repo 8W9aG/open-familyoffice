@@ -8,11 +8,11 @@ away team. The bet is at the best price among the individual bookmakers. The dra
 
 **Pools.** D1 and D2 are one pool, and SP1 and SP2 are one pool, so a promoted or relegated team
 keeps its rating. Every other division is a pool of its own. A team new to its pool starts at
-the mean of the :data:`ENTRANTS` lowest ratings among the teams of the pool's last completed
-season, or at :data:`START` in the pool's first season.
+the mean of the :data:`ENTRANTS` lowest ratings of the pool's last completed season. In the
+pool's first season, it starts at :data:`START`.
 
-**Home advantage.** ``H = 400 log10(s / (1 - s))`` rating points, with ``s`` the pool's mean home
-score (a win is 1, a draw 0.5) over all its earlier matches. Then
+**Home advantage.** ``H = 400 log10(s / (1 - s))`` rating points. ``s`` is the pool's mean home
+score over all its earlier matches, where a win is 1 and a draw 0.5. Then
 ``E = 1 / (1 + 10^(-(R_home - R_away + H) / 400))``. After a match, the home rating moves by
 ``k (S - E)`` and the away rating by the opposite, with ``k = k0 (1 + |goal difference|)``.
 
@@ -137,7 +137,7 @@ class Ratings:
             - self.of(name, match.season, match.away)
             + self.advantage(name)
         )
-        return 1.0 / (1.0 + 10.0 ** (-gap / SCALE))
+        return 1.0 / (1.0 + math.pow(10.0, -gap / SCALE))
 
     def ready(self, match: betting.Match, min_matches: int) -> bool:
         """Whether both teams have enough rated matches in their pool for a bet.
@@ -163,8 +163,9 @@ class Ratings:
             return
         name = pool(match.division)
         expected = self.expected(match)
+        entry = self.entry(name, match.season)
         for team in (match.home, match.away):
-            self.rating.setdefault((name, team), self.of(name, match.season, team))
+            self.rating.setdefault((name, team), entry)
         self.seasons.setdefault(name, {}).setdefault(match.season, set()).update(
             (match.home, match.away)
         )
@@ -198,9 +199,7 @@ def side(elo: float, market: float, threshold: float) -> int | None:
     return None
 
 
-def forecast(
-    match: betting.Match, elo: float | None, threshold: float
-) -> betting.Forecast | None:
+def forecast(match: betting.Match, elo: float | None, threshold: float) -> betting.Forecast | None:
     """The mean-odds forecast and the bet on one blind fixture.
 
     Args:

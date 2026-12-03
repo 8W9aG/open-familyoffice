@@ -159,9 +159,7 @@ def test_no_prices_gives_no_forecast() -> None:
 
 
 def test_step_rates_history_once_and_bets_ready_fixtures() -> None:
-    history = [
-        _match("Strong", "Weak", goals=(4, 0), played=date(2023, 8, d)) for d in range(1, 4)
-    ]
+    history = [_match("Strong", "Weak", goals=(4, 0), played=date(2023, 8, d)) for d in range(1, 4)]
     params = {"k0": 10, "threshold": 0.05, "min_matches": 3}
     # Even odds: the market's expected home score is 0.5.
     fixture = _match("Strong", "Weak", books={"B365": (2.8, 3.0, 2.8)})
@@ -188,3 +186,86 @@ def test_step_reads_the_defaults() -> None:
     assert forecasts[0].bets == (betting.Bet(fed.HOME, 1.0, "B365", 2.8),)
     fewer, _ = fed.step(history[:19], [fixture], {})
     assert fewer[0].bets == ()
+
+
+def _two_seasons() -> fed.Ratings:
+    r = fed.Ratings()
+    for t, v in {"A": 1400.0, "B": 1450.0, "C": 1480.0, "Top": 1700.0}.items():
+        r.rating[("D", t)] = v
+    r.seasons["D"] = {"2223": {"A", "B", "C"}, "2324": {"Top"}}
+    return r
+
+
+def test_a_new_home_team_is_rated_from_the_season_before_the_match() -> None:
+    r = _two_seasons()
+    entry = (1400 + 1450 + 1480) / 3
+    expected = r.expected(_match("New", "Top"))
+    assert expected == pytest.approx(1 / (1 + 10 ** (-(entry - 1700) / 400)))
+    # A rated home team against a new away team.
+    expected = r.expected(_match("Top", "New"))
+    assert expected == pytest.approx(1 / (1 + 10 ** (-(1700 - entry) / 400)))
+
+
+def test_update_rates_a_new_team_from_the_season_before_the_match() -> None:
+    r = _two_seasons()
+    entry = (1400 + 1450 + 1480) / 3
+    r.update(_match("New", "Top", goals=(1, 1)), 10.0)
+    gap = entry - 1700
+    move = 10 * (0.5 - 1 / (1 + 10 ** (-gap / 400)))
+    assert r.rating[("D", "New")] == pytest.approx(entry + move)
+    assert r.rating[("D", "Top")] == pytest.approx(1700 - move)
+
+
+def test_a_match_with_one_goal_count_missing_is_not_rated() -> None:
+    r = fed.Ratings()
+    m = betting.Match("D1", "2324", date(2024, 1, 6), "Home", "Away", 1, None, {})
+    r.update(m, 10.0)
+    assert r == fed.Ratings()
+
+
+def test_the_pool_counts_every_match() -> None:
+    r = fed.Ratings()
+    r.update(_match(goals=(1, 0)), 10.0)
+    r.update(_match("X", "Y", goals=(0, 0)), 10.0)
+    assert r.matches == {"D": 2}
+
+
+def test_a_team_with_no_match_is_never_ready() -> None:
+    r = fed.Ratings()
+    r.played[("D", "Home")] = 5
+    assert not r.ready(_match(), 1)
+
+
+def test_a_gap_equal_to_the_threshold_is_bet() -> None:
+    assert fed.side(0.75, 0.5, 0.25) == fed.HOME
+    assert fed.side(0.25, 0.5, 0.25) == fed.AWAY
+
+
+def test_a_bet_keeps_the_match_key_and_the_forecast() -> None:
+    m = _match(books={"B365": (2.0, 4.0, 4.0)})
+    none = fed.forecast(m, None, 0.1)
+    bet = fed.forecast(m, 0.99, 0.1)
+    assert none is not None
+    assert bet is not None
+    assert bet.match_key == none.match_key
+    assert bet.probs == none.probs
+    assert bet.bets == (betting.Bet(fed.HOME, 1.0, "B365", 2.0),)
+
+
+def test_step_reads_the_state_and_the_threshold() -> None:
+    r = fed.Ratings()
+    r.rating[("D", "Strong")], r.rating[("D", "Weak")] = 1800.0, 1400.0
+    r.played[("D", "Strong")] = r.played[("D", "Weak")] = 30
+    fixture = _match("Strong", "Weak", books={"B365": (2.8, 3.0, 2.8)})
+    forecasts, _ = fed.step([], [fixture], {}, (0, r))
+    assert forecasts[0].bets == (betting.Bet(fed.HOME, 1.0, "B365", 2.8),)
+    strict, _ = fed.step([], [fixture], {"threshold": 0.5}, (0, r))
+    assert strict[0].bets == ()
+
+
+def test_a_one_goal_home_win_scores_one() -> None:
+    r = fed.Ratings()
+    r.update(_match(goals=(1, 0)), 10.0)
+    # E is 0.5 and k is 10 * (1 + 1) = 20.
+    assert r.rating[("D", "Home")] == pytest.approx(1510.0)
+    assert r.home_score == {"D": 1.0}
