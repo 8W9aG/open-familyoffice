@@ -383,6 +383,7 @@ def test_replay_returns_zero_once_the_bankroll_is_gone():
     c = _contract(closes=3, settled=4, payout=0.0, trades=_book(1, 0.5))
     rep = event_replay.replay([c], _buy_all(stake=1.0), {}, NOW, capital=1000.0, fee=_free)
     assert rep.returns[-2] == pytest.approx(-1.0) and rep.returns[-1] == 0.0
+    assert rep.exposures[-1] == 0.0  # no bankroll, so no exposure
 
 
 def test_evaluate_runs_pbo_on_exactly_sixteen_periods():
@@ -442,3 +443,32 @@ def test_replay_fills_a_limit_order_as_a_maker():
     assert rep.position_returns == (pytest.approx(1.0),)  # each pays 1 for 0.5
     taker = event_replay.replay([c], _buy_all(), {}, NOW, capital=100.0, fee=_free)
     assert taker.filled == 0  # no taker bought yes
+
+
+def test_fill_stops_at_the_end_of_the_window_and_can_buy_one_contract():
+    c = _contract(trades=[Trade(_at(2), 0.5, 10, True)])  # exactly one window after the decision
+    assert event_replay.fill(c, YES, _at(1), 10.0, _free).quantity == 0
+    assert event_replay.fill(c, YES, _at(1.5), 0.5, _free).quantity == 1  # the budget for one
+
+
+def test_replay_passes_the_state_on_and_reports_a_small_bankrolls_exposure():
+    states: list[Any] = []
+
+    def step(at: datetime, open_: Sequence[Contract], params: Mapping[str, Any], state: Any):
+        states.append(state)
+        empty = Order("EMPTY", YES, 0.5)  # no trade fills it, and the next order still runs
+        return [empty, *(Order(x.market, YES, 0.5) for x in open_)], len(states)
+
+    c = _contract(closes=3, settled=8, trades=_book(1, 0.5))
+    rep = event_replay.replay([c, _contract("EMPTY", closes=3, settled=8)], step, {}, NOW,
+                              capital=1.0, fee=_free)  # fmt: skip
+    assert states[:3] == [None, 1, 2]
+    assert rep.filled == 1 and rep.staked == pytest.approx(0.5)  # one contract at 0.5
+    assert rep.exposures[0] == pytest.approx(0.5)
+
+
+def test_replay_counts_the_periods_before_the_first_bill_rate():
+    when = _at(2.5).isoformat()
+    bills = [{"time": when, "seen_at": when, "values": {"value": 3.6}}]
+    rep = event_replay.replay([_contract(closes=3, settled=4)], _buy_all(), {}, NOW, bills)
+    assert rep.bill_gaps == (2, 0)
