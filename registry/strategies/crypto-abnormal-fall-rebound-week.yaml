@@ -1,0 +1,25 @@
+name: Crypto bought for the week after an abnormal fall
+description: "A revision of crypto-abnormal-day-momentum, on BTC-USD and ETH-USD. Each day it reads the day's return as a z-score over the last 365 daily returns. It holds a coin long, in equal shares, while any of the coin's last 7 days had a z-score below -2, and holds bills otherwise. It never shorts. The bounce after a fall was seen in the earlier unit's diagnostic on the same bars, so the rule is partly fitted to its test data. Both coins are survivors, and their spreads are range-estimated (#1175). The benchmark is 1/N of the two held long. It is prelive: it trades nothing until promoted."
+horizon: daily
+status: prelive
+family: crypto-abnormal-day-momentum
+tickers: [BTC-USD, ETH-USD]
+parameters:
+  one: 1
+  year: 365
+  entry_low: -2
+  hold: 7
+  none: 0
+rule:
+  score: zscore(return(price, one), year)
+  when: mean(zscore(return(price, one), year) < $entry_low, hold) > $none
+  sizing:
+    weights: equal
+    side: long
+wanted:
+  - dataset: crypto-quoted-spreads
+    provider: "Kaiko / Coinbase Advanced"
+    access: paid
+    adds: "Historical quoted bid-ask spreads for BTC-USD and ETH-USD on regulated venues, day by day, including the volatile days after a crash."
+    expected: "Replaces the range-based spread estimate, which is widest on exactly the days this rule buys, so the cost of each entry would fall to a few basis points and the test would measure the rebound and not the estimator."
+    impact: high

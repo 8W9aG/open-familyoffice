@@ -1,0 +1,26 @@
+name: Euro–dollar carry in calm currency markets
+description: "A revision of eurusd-carry. At the start of each month it holds EURUSD long when the euro area's 3-month rate is above the US's, and short when below, as eurusd-carry does, but only while EURUSD's 21-day volatility is below its median of the last 252 days. Otherwise it holds bills. Carry trades lose when FX volatility jumps (Menkhoff, Sarno, Schmeling and Schrimpf 2012), so the gate keeps the carry out of volatile spells. A held pair earns the euro rate less the dollar rate as carry, and a short pays it (#1081). The benchmark is EURUSD bought and held. It is prelive: it trades nothing until promoted."
+horizon: monthly
+status: prelive
+family: eurusd-carry
+tickers: [EURUSD]
+parameters:
+  vol_window: 21
+  regime_window: 252
+rule:
+  score: carry
+  when: volatility(price, vol_window) < median(volatility(price, vol_window), regime_window)
+  sizing:
+    weights: equal
+    side: sign
+source:
+  cite: Menkhoff, Sarno, Schmeling and Schrimpf (2012)
+  sample_end: 2009-08-31
+  published: 2012
+wanted:
+  - dataset: daily global FX volatility across G10 and emerging pairs, or a G7 implied-volatility index such as JPMorgan's VXY
+    provider: LSEG, Bloomberg or JPMorgan
+    access: paid
+    adds: the paper's own factor, global FX volatility, in place of one pair's realized volatility
+    expected: a gate that sees a carry unwind across many pairs before it shows in EURUSD alone
+    impact: medium

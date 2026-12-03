@@ -3,7 +3,7 @@
   "fingerprint": "4d81a7833db026b5aa3fbf84a24865f239adcc5daaefc4fdbf0d61fb755d61d3",
   "family": "fx-five-year-value",
   "context": "c0c5aa138075c02d3a7f4f2ec766746e20a2b4e917ce6a136e659039edf86e6a",
-  "run": "2026-12-03T04:51:16.942020+00:00",
+  "run": "2026-12-03T10:05:51.493822+00:00",
   "start": "2009-01-02T00:00:00+00:00",
   "end": "2026-12-02T00:00:00+00:00",
   "periods": 4665,
@@ -17,7 +17,7 @@
     {
       "name": "deflated Sharpe ratio",
       "passed": false,
-      "reason": "DSR 0.229 against the level 0.95, over 4 trial(s)"
+      "reason": "DSR 0.179 against the level 0.95, over 5 trial(s)"
     },
     {
       "name": "StepM",
@@ -82,7 +82,7 @@
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): EURUSD, 5970 bars: gaps not counted, 0 runs of 5 or more equal closes, 1 suspect moves, first 2008-01-08T00:00:00+00:00, 6 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): EURUSD, 5970 bars: gaps not counted, 0 runs of 5 or more equal closes, 1 suspect moves, first 2008-01-08T00:00:00+00:00, 0 times revised"
     },
     {
       "name": "bad tick",
@@ -226,19 +226,19 @@
     }
   ],
   "strategy, net": {
-    "total": 0.09117607536421701,
-    "a year": 0.0048827798972483905,
-    "volatility": 0.08720958784711749,
-    "sharpe": -0.06783691706093148,
-    "sortino": -0.09732652275654566,
+    "total": 0.09019785175788142,
+    "a year": 0.004832469715960297,
+    "volatility": 0.08720835201727202,
+    "sharpe": -0.06841329199263142,
+    "sortino": -0.09815210294356212,
     "max drawdown": -0.31176868036312755
   },
   "buy and hold": {
-    "total": -0.12960309327351516,
-    "a year": -0.007718624518188166,
-    "volatility": 0.08771398050037452,
-    "sharpe": -0.2108083164490413,
-    "sortino": -0.2959446175910606,
+    "total": -0.12875710947211216,
+    "a year": -0.007664810718515214,
+    "volatility": 0.08771268684999126,
+    "sharpe": -0.21019447639527347,
+    "sortino": -0.2950875109938814,
     "max drawdown": -0.3656251043504435
   },
   "metrics": {
@@ -246,12 +246,12 @@
     "turnover": 0.0030881199495947287,
     "mean gross exposure": 0.9974863702250072,
     "time in market": 1.0,
-    "capital efficiency": -0.005930106921565448,
-    "dsr": 0.22870226597387078,
-    "sharpe": 0.006161265204470395,
-    "sharpe, excess": -0.004203267920428045,
-    "beta, benchmark": 0.23239309792792756,
-    "excess over competitor": -2.271457114363343e-05
+    "capital efficiency": -0.005980409538392519,
+    "dsr": 0.17916027688863284,
+    "sharpe": 0.006125702441466337,
+    "sharpe, excess": -0.004238980897454656,
+    "beta, benchmark": 0.2324289091051744,
+    "excess over competitor": -2.2907249350576875e-05
   },
   "out of sample": {
     "cite": "Asness, Moskowitz and Pedersen (2013)",
@@ -266,9 +266,9 @@
     },
     "after": {
       "periods": 3993,
-      "sharpe": 0.17065276124232026,
-      "benchmark sharpe": -0.10728249682845041,
-      "mean excess": 8.6342774855998e-05
+      "sharpe": 0.1699315414165717,
+      "benchmark sharpe": -0.10650273598801821,
+      "mean excess": 8.587485599799651e-05
     },
     "too short": false
   },
@@ -4938,6 +4938,6 @@
     ["2026-11-29T00:00:00+00:00", 0.003683, -0.0034138],
     ["2026-11-30T00:00:00+00:00", 0.0044806, -0.0045294],
     ["2026-12-01T00:00:00+00:00", 0.0022552, -0.0021819],
-    ["2026-12-02T00:00:00+00:00", 0.0026306, -0.0025964]
+    ["2026-12-02T00:00:00+00:00", 0.0017317, -0.0016269]
   ]
 }

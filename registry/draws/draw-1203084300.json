@@ -1,0 +1,16 @@
+{
+  "id": "draw-1203084300",
+  "drawn_at": "2026-12-03T08:43:00.623739+00:00",
+  "seed": 623739,
+  "kind": "strategies",
+  "mode": "revise",
+  "market": "commodities",
+  "horizon": "weekly",
+  "unit": "crude-draw-uso-weekly",
+  "notes": [],
+  "redraws": [
+    "market options: no registered dataset prices it"
+  ],
+  "suggestions": {},
+  "branch": "experiment/draw-1203084300"
+}

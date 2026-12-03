@@ -1,0 +1,9 @@
+name: Bank of Japan policy decisions, scheduled and unscheduled
+market: economic
+venue: Bank of Japan, Monetary Policy Meeting
+regulated: false
+currency: JPY
+tradable: false
+sources:
+  - dataset: macro-calendar
+    symbol: boj.decision

@@ -1,0 +1,9 @@
+name: ECB policy decisions, scheduled and unscheduled
+market: economic
+venue: European Central Bank, Governing Council
+regulated: false
+currency: EUR
+tradable: false
+sources:
+  - dataset: macro-calendar
+    symbol: ecb.decision

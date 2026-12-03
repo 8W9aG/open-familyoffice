@@ -1,30 +1,56 @@
 {% extends "base.html" %}
-{% from "_units.html" import trail, head, unit_link, unit_links %}
-{% block title %}{{ title }} · {{ site_title }}{% endblock %}
+{# The tickers' index (#1364): a section for each market with its newest tickers, and a page for each market with all of them, newest first. unit_index.ticker_pages gives "view", "markets" and, on a market's page, "market". #}
+{% from "_units.html" import trail, unit_links %}
+{% from "_unit_index.html" import frame, name_cell, added_cell, pill with context %}
+
+{% macro tags(t) %}{{ pill(t.venue) }} {{ pill(t.currency) }}{% if not t.tradable %} {{ pill("not tradable") }}{% endif %}{% endmacro %}
+
+{% macro table(rows) %}
+{% call frame(["Ticker", "Datasets", "Strategies", "Portfolios", "Added"], ["Strategies", "Portfolios"]) %}
+      {% for r in rows %}
+      <tr>
+        {{ name_cell(r.unit, tags) }}
+        <td class="px-3 py-2">{{ unit_links(root, "datasets", r.unit.sources | map(attribute="dataset") | unique | list) }}</td>
+        <td class="px-3 py-2 text-right tabular-nums"><a class="underline-offset-2 hover:underline" href="{{ root }}tickers/{{ r.unit.id }}.html">{{ r.unit.strategies | length }}</a></td>
+        <td class="px-3 py-2 text-right tabular-nums">{{ r.unit.portfolios | length }}</td>
+        {{ added_cell(r) }}
+      </tr>
+      {% endfor %}
+{% endcall %}
+{% endmacro %}
+
+{% block title %}{% if market %}{{ market.heading }} · {% endif %}{{ title }} · {{ site_title }}{% endblock %}
 {% block content %}
+{% set dated %}Newest first, by the date each ticker was added to the registry.{% endset %}
+{% if view == "index" %}
 {{ trail(root, kind, title) }}
 <h1 class="text-2xl font-semibold">{{ title }}</h1>
-<p class="mt-2 text-sm text-slate-600 dark:text-slate-400">The units with a price or a value: stocks, funds, currency pairs, futures, coins, the outcomes of matches and events, and economic series that no one can trade. Each one links to the datasets that it comes from, and lists the strategies and portfolios that use it.</p>
-<p class="mt-2 text-sm text-slate-600 dark:text-slate-400">Which tickers help to predict which others, at a lag: <a class="underline" href="{{ root }}graph/index.html">the dependency graph over every ticker</a>, which you can filter and explore. The paper on the graph reports its first, smaller build, <a class="underline" href="{{ root }}graphs/macro.html">macro</a>.</p>
-<div class="mt-6 overflow-x-auto rounded-lg border border-slate-200 dark:border-slate-800">
-  <table class="w-full text-left text-sm">
-    {{ head(["Ticker", "Name", "Market", "Venue", "Currency", "Datasets", "Strategies", "Portfolios"], right=["Strategies", "Portfolios"]) }}
-    <tbody class="divide-y divide-slate-200 dark:divide-slate-800">
-      {% for t in units %}
-      <tr>
-        <td class="whitespace-nowrap px-3 py-2">{{ unit_link(root, kind, t.id) }}</td>
-        <td class="px-3 py-2">{{ t.name }}</td>
-        <td class="px-3 py-2">{{ t.market }}</td>
-        <td class="px-3 py-2">{{ t.venue }}{% if not t.tradable %} <span class="text-slate-500">(not tradable)</span>{% endif %}</td>
-        <td class="px-3 py-2">{{ t.currency }}</td>
-        <td class="px-3 py-2">{{ unit_links(root, "datasets", t.sources | map(attribute="dataset") | unique | list) }}</td>
-        <td class="px-3 py-2 text-right tabular-nums">{{ t.strategies | length }}</td>
-        <td class="px-3 py-2 text-right tabular-nums">{{ t.portfolios | length }}</td>
-      </tr>
-      {% else %}
-      <tr><td colspan="8" class="px-3 py-4 text-center text-slate-500">No tickers yet.</td></tr>
-      {% endfor %}
-    </tbody>
-  </table>
-</div>
+<p class="mt-2 max-w-prose text-sm text-slate-600 dark:text-slate-400">The units with a price or a value: stocks, funds, currency pairs, futures, coins, the outcomes of matches and events, and economic series that no one can trade. Each one links to the datasets that it comes from, and lists the strategies and portfolios that use it.</p>
+<p class="mt-2 max-w-prose text-sm text-slate-600 dark:text-slate-400">Which tickers help to predict which others, at a lag: <a class="underline" href="{{ root }}graph/index.html">the dependency graph over every ticker</a>, which you can filter and explore. The paper on the graph reports its first, smaller build, <a class="underline" href="{{ root }}graphs/macro.html">macro</a>.</p>
+{% if markets %}
+<p class="mt-2 max-w-prose text-sm tabular-nums text-slate-700 dark:text-slate-300">{{ units | length }} {{ "ticker" if units | length == 1 else "tickers" }}{% for m in markets %}{{ ":" if loop.first else "," }} <a class="underline underline-offset-2" href="#{{ m.slug }}">{{ m.rows | length }} {{ m.noun }}</a>{% endfor %}.</p>
+{% for m in markets %}
+<section id="{{ m.slug }}" aria-labelledby="{{ m.slug }}-heading">
+<h2 id="{{ m.slug }}-heading" class="mt-8 text-lg font-semibold">{{ m.heading }}</h2>
+<p class="mt-1 max-w-prose text-sm text-slate-600 dark:text-slate-400">{{ m.about }}{% if m.more %} The {{ m.recent | length }} newest, by the date each was added to the registry.{% endif %}</p>
+{{ table(m.recent) }}
+{% if m.more %}<p class="mt-2 text-sm"><a class="underline underline-offset-2" href="{{ root }}tickers/{{ m.slug }}.html">View all {{ m.rows | length }} {{ m.noun }}</a></p>{% endif %}
+</section>
+{% endfor %}
+{% else %}
+<p class="mt-6 text-sm text-slate-500">No tickers yet.</p>
+{% endif %}
+{% else %}
+{{ trail(root, kind, title, market.heading) }}
+<h1 class="text-2xl font-semibold">{{ market.heading }}: every ticker, newest first</h1>
+<p class="mt-2 max-w-prose text-sm text-slate-600 dark:text-slate-400">{{ market.about }}</p>
+<nav class="mt-4 flex flex-wrap gap-2 text-sm" aria-label="Markets">
+  {% for m in markets %}
+  {% if m.slug == view %}<span class="rounded-full bg-slate-900 px-3 py-1 text-white dark:bg-slate-100 dark:text-slate-900" aria-current="page">{{ m.heading }}</span>{% else %}<a class="rounded-full border border-slate-300 px-3 py-1 underline-offset-2 hover:underline dark:border-slate-700" href="{{ root }}tickers/{{ m.slug }}.html">{{ m.heading }}</a>{% endif %}
+  {% endfor %}
+  <a class="px-3 py-1 underline underline-offset-2" href="{{ root }}tickers/index.html">Back to the overview</a>
+</nav>
+<p class="mt-3 max-w-prose text-sm tabular-nums text-slate-600 dark:text-slate-400">{{ market.rows | length }} {{ "ticker" if market.rows | length == 1 else "tickers" }}. {{ dated }}</p>
+{{ table(market.rows) }}
+{% endif %}
 {% endblock %}

@@ -1,0 +1,40 @@
+{
+  "id": "draw-1203093640",
+  "drawn_at": "2026-12-03T09:36:40.139096+00:00",
+  "seed": 139096,
+  "kind": "strategies",
+  "mode": "explore",
+  "market": "equities",
+  "horizon": "daily",
+  "unit": null,
+  "notes": [],
+  "redraws": [
+    "market prediction markets: no registered dataset prices it",
+    "market options: no registered dataset prices it",
+    "market futures options: no registered dataset prices it"
+  ],
+  "suggestions": {
+    "tickers": [
+      "VNQ",
+      "SPINCO-1650445",
+      "SPINCO-1520744",
+      "SPINCO-1544229",
+      "SPINCO-1164863"
+    ],
+    "datasets": [
+      "sec-insiders",
+      "alpha-vantage",
+      "spinco-prices-av",
+      "spinco-prices",
+      "index-history"
+    ],
+    "signals": [
+      "french-library",
+      "coinbase-exchange",
+      "databento-cme",
+      "norgate-futures",
+      "sec-xbrl"
+    ]
+  },
+  "branch": "experiment/draw-1203093640"
+}

@@ -1,0 +1,9 @@
+name: Weekdays to the next scheduled Reserve Bank of Australia decision
+market: economic
+venue: Reserve Bank of Australia, Monetary Policy Board
+regulated: false
+currency: AUD
+tradable: false
+sources:
+  - dataset: macro-calendar
+    symbol: rba.ahead
