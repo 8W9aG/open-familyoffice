@@ -145,8 +145,10 @@ def _co_movement(run: Run, m: Market, periods: list[int]) -> float | None:
     for i in periods:
         start, end = m.times[i], m.times[i + 1]
         for t in tickers:
-            move = m.closes[t][end] / m.closes[t][start] - 1
-            flows[t].append(run.held[i].get(t, 0.0) * move)
+            # A ticker that isn't held adds nothing. Its prices can have ended, as a delisted
+            # stock's do, so they aren't read (#1352). A held one has both (fills.tradable).
+            w = run.held[i].get(t)
+            flows[t].append(w * (m.closes[t][end] / m.closes[t][start] - 1) if w else 0.0)
     pairs = [statistics.correlation(flows[a], flows[b]) for a, b in combinations(tickers, 2)
              if len(set(flows[a])) > 1 and len(set(flows[b])) > 1]  # fmt: skip
     return statistics.fmean(pairs) if pairs else None

@@ -204,6 +204,49 @@ def test_a_back_filled_stress_series_is_read_through_its_delay():
     assert 0 <= e.metrics["stress factor share"].value <= 1
 
 
+def test_co_movement_needs_only_three_periods_and_a_pair_that_both_move():
+    three = _market({"A": [100.0, 90.0, 80.0, 85.0], "B": [10.0, 9.0, 8.0, 8.5]})
+    run = simulate(three, lambda _n, _w: {"A": 0.5, "B": 0.5}, FREE, 1000.0)
+    assert crises(run, three)[f"{CRISES[1][0]}: co-movement"].value == pytest.approx(1.0)
+    # The flat ticker sorts first here, so the pair's first side is the one that never moves.
+    flat = _market({"A": [10.0, 10.0, 10.0, 10.0], "B": [100.0, 90.0, 80.0, 85.0]})
+    held = simulate(flat, lambda _n, _w: {"A": 0.5, "B": 0.5}, FREE, 1000.0)
+    assert f"{CRISES[1][0]}: co-movement" not in crises(held, flat)
+
+
+def test_co_movement_skips_a_ticker_whose_prices_ended_after_it_was_sold():
+    a = [100.0, 90.0, 80.0, 85.0, 70.0]
+    b = [50.0, 46.0, 41.0, 44.0, 35.0]
+    c = [20.0, 18.0, 16.0, 17.0, 14.0]
+    m = _market({"A": a, "B": b, "C": c})
+    # C is delisted after the second bar: it has no closes later (#1352).
+    m.closes["C"] = {t: v for t, v in m.closes["C"].items() if t <= m.times[1]}
+    run = simulate(m, lambda now, _w: {"A": 0.4, "B": 0.4, "C": 0.2} if now == m.times[0]
+                   else {"A": 0.5, "B": 0.5}, FREE, 1000.0)  # fmt: skip
+    flows = {t: [run.held[i].get(t, 0.0) * (p[i + 1] / p[i] - 1) for i in range(4)]
+             for t, p in (("A", a), ("B", b), ("C", c))}  # fmt: skip
+    assert flows["C"][1:] == [0.0, 0.0, 0.0]  # sold before its prices end
+    pairs = [("A", "B"), ("A", "C"), ("B", "C")]
+    assert crises(run, m)[f"{CRISES[1][0]}: co-movement"].value == pytest.approx(
+        statistics.fmean(statistics.correlation(flows[x], flows[y]) for x, y in pairs)
+    )
+
+
+def test_a_ticker_that_isnt_held_in_a_period_adds_nothing_to_its_co_movement():
+    a = [100.0, 90.0, 80.0, 85.0, 70.0]
+    b = [50.0, 46.0, 41.0, 44.0, 35.0]
+    m = _market({"A": a, "B": b})
+    # B is held in the first and third periods only.
+    run = simulate(m, lambda now, _w: {"A": 0.5, "B": 0.5} if now in (m.times[0], m.times[2])
+                   else {"A": 0.5}, FREE, 1000.0)  # fmt: skip
+    flows_a = [run.held[i]["A"] * (a[i + 1] / a[i] - 1) for i in range(4)]
+    flows_b = [run.held[i].get("B", 0.0) * (b[i + 1] / b[i] - 1) for i in range(4)]
+    assert flows_b[1] == flows_b[3] == 0.0
+    assert crises(run, m)[f"{CRISES[1][0]}: co-movement"].value == pytest.approx(
+        statistics.correlation(flows_a, flows_b)
+    )
+
+
 def test_a_ticker_with_no_volume_doesnt_hide_the_next_one():
     m = _market({"A": [100.0, 100.0, 100.0], "B": [10.0, 10.0, 10.0]}, {"B": [50.0, 50.0, 50.0]})
     run = simulate(_uncapped(m), lambda _n, _w: {"A": 0.5, "B": 0.5}, FREE, 1000.0)
