@@ -1,9 +1,12 @@
-"""The draw: a seeded choice of the next strategy or portfolio to build, by no person (#610).
+"""The draw: a seeded choice of the next unit to build or ticker to research, by no person (#610).
 
 A draw has four stages, in the order the maintainer set on 2026-11-29:
 
-1. **Kind:** a strategy or a portfolio, 10 to 1 (:data:`KIND_ODDS`). With fewer than two
-   strategies a portfolio can't be built, so the draw becomes a strategy, with a note.
+1. **Kind:** a strategy, a portfolio or a research report, 10 to 1 to 2 (:data:`KIND_ODDS`,
+   the maintainer's odds of 2026-12-03, #1706). With fewer than two strategies a portfolio
+   can't be built, so the draw becomes a strategy, with a note. A research draw chooses one
+   ticker (:func:`_research`) and has no other stage. With no ticker whose report is missing
+   or stale, it becomes a strategy, with a note.
 2. **Mode:** explore a new idea, or revise a unit already built. Revise grows more likely as
    units of the kind grow, up to :data:`REVISE_CAP`. With nothing to revise in the drawn
    market and horizon, the draw explores, with a note.
@@ -29,6 +32,8 @@ from datetime import datetime, timedelta
 from pathlib import Path
 from typing import Any
 
+from open_familyoffice import ticker_reports
+from open_familyoffice.ticker_reports import MISSING, Report
 from open_familyoffice.units import (
     ECONOMIC,
     HORIZONS,
@@ -43,7 +48,9 @@ from open_familyoffice.units import (
 )
 
 LEDGER = Path("registry/draws")  # one file per draw, <id>.json, so no two draws touch one file
-KIND_ODDS = (("strategies", 10), ("portfolios", 1))  # the maintainer's 10 to 1
+RESEARCH = "research"  # the kind of a draw that researches one ticker (#1706)
+# The maintainer's 10 to 1 (2026-11-29), and 2 for research (2026-12-03, #1706)
+KIND_ODDS = (("strategies", 10), ("portfolios", 1), (RESEARCH, 2))
 REVISE_HALF = 20  # the units of a kind at which revise has half its cap
 REVISE_CAP = 0.5  # the most likely revise ever is, so the search keeps exploring
 CLAIM_DAYS = 7  # how long a draw holds its market and horizon
@@ -64,11 +71,12 @@ class Draw:
         id: The draw's id, ``draw-<MMDDHHMMSS>``.
         drawn_at: When it was drawn, ISO 8601.
         seed: The seed that reproduces it.
-        kind: "strategies" or "portfolios".
-        mode: "explore" or "revise".
-        market: The market drawn.
-        horizon: The horizon drawn.
-        unit: The unit to revise, for a revise draw.
+        kind: "strategies", "portfolios" or "research".
+        mode: "explore" or "revise". A research draw explores a ticker with no report, and
+            revises a stale one.
+        market: The market drawn, or the researched ticker's.
+        horizon: The horizon drawn, or empty for a research draw.
+        unit: The unit to revise, for a revise draw, or the ticker to research.
         notes: Each stage that changed, and why.
         redraws: Each stage drawn again, and why.
         suggestions: What an explore draw may use: datasets and tickers, or strategies and a
@@ -178,6 +186,57 @@ def _kind(rng: random.Random, registry: Registry, d: Draw) -> None:
     if d.kind == "portfolios" and len(registry.strategies) < 2:
         d.kind = "strategies"
         d.notes.append("kind: a portfolio needs two strategies to hold, so this is a strategy")
+
+
+def used(registry: Registry) -> set[str]:
+    """The tickers that a strategy trades or reads, and so a portfolio holds.
+
+    Args:
+        registry: The registry.
+
+    Returns:
+        The tickers' ids.
+    """
+    read = {s for strategy in registry.strategies.values() for s in strategy.datasets}
+    traded = {t for strategy in registry.strategies.values() for t in strategy.tickers}
+    return traded | {t.id for t in registry.tickers.values() if read & set(t.sources)}
+
+
+def _research(rng: random.Random, registry: Registry, d: Draw, reports: dict[str, Report],
+              taken: set[str]) -> bool:  # fmt: skip
+    """A research draw's ticker, in tiers (#1706).
+
+    The tiers come in this order: no report; then a stale report, the oldest quarter
+    first. Inside each, a ticker that a strategy or portfolio uses (:func:`used`) comes
+    before others. Inside the first tier with a ticker the choice is random, and a ticker
+    that a recent research draw holds weighs :data:`CLAIMED_WEIGHT`.
+
+    Args:
+        rng: The draw's random generator.
+        registry: The registry.
+        d: The draw so far, which this sets.
+        reports: The research reports, by ticker.
+        taken: The tickers that recent research draws hold (:func:`held_tickers`).
+
+    Returns:
+        False when every ticker has a fresh report, and the draw is unchanged.
+    """
+    now = datetime.fromisoformat(d.drawn_at)
+    busy = used(registry)
+    tiers: dict[tuple[int, str, bool], list[str]] = {}
+    for ticker in sorted(registry.tickers):
+        found = ticker_reports.state(ticker, reports, now)
+        if found == MISSING:
+            tiers.setdefault((0, "", ticker not in busy), []).append(ticker)
+        elif found == ticker_reports.STALE:
+            tiers.setdefault((1, reports[ticker].quarter, ticker not in busy), []).append(ticker)
+    if not tiers:
+        return False
+    first = tiers[min(tiers)]
+    d.unit = rng.choices(first, [CLAIMED_WEIGHT if t in taken else 1.0 for t in first])[0]
+    d.mode = "explore" if d.unit not in reports else "revise"
+    d.market = registry.tickers[d.unit].market
+    return True
 
 
 def _mode(rng: random.Random, built: Sequence[Any], d: Draw) -> None:
@@ -379,11 +438,30 @@ def held(drawn: Iterable[dict[str, Any]], now: datetime) -> set[tuple[str, str]]
     """
     since = now - timedelta(days=CLAIM_DAYS)
     return {(e["market"], e["horizon"]) for e in drawn
-            if datetime.fromisoformat(e["drawn_at"]) >= since}  # fmt: skip
+            if datetime.fromisoformat(e["drawn_at"]) >= since
+            and e["kind"] != RESEARCH}  # fmt: skip
+
+
+def held_tickers(drawn: Iterable[dict[str, Any]], now: datetime) -> set[str]:
+    """The tickers that research draws of the last :data:`CLAIM_DAYS` hold (#1706).
+
+    Args:
+        drawn: The ledger's entries.
+        now: The time of the new draw.
+
+    Returns:
+        Each recent research draw's ticker.
+    """
+    since = now - timedelta(days=CLAIM_DAYS)
+    return {e["unit"] for e in drawn
+            if datetime.fromisoformat(e["drawn_at"]) >= since
+            and e["kind"] == RESEARCH}  # fmt: skip
 
 
 def draw(registry: Registry, seed: int, now: datetime,
-         recent: set[tuple[str, str]] | None = None) -> Draw:  # fmt: skip
+         recent: set[tuple[str, str]] | None = None,
+         reports: dict[str, Report] | None = None,
+         taken: set[str] | None = None) -> Draw:  # fmt: skip
     """One draw, in its four stages, and what it suggests.
 
     Args:
@@ -391,6 +469,9 @@ def draw(registry: Registry, seed: int, now: datetime,
         seed: The seed, which reproduces the draw.
         now: When it is drawn.
         recent: The markets and horizons that recent draws hold (:func:`held`).
+        reports: The tickers' research reports (:func:`ticker_reports.load`). None means
+            no ticker has one.
+        taken: The tickers that recent research draws hold (:func:`held_tickers`).
 
     Returns:
         The draw.
@@ -398,6 +479,12 @@ def draw(registry: Registry, seed: int, now: datetime,
     rng = random.Random(seed)
     d = Draw(f"draw-{now:%m%d%H%M%S}", now.isoformat(), seed, "strategies")
     _kind(rng, registry, d)
+    if d.kind == RESEARCH:
+        if _research(rng, registry, d, reports or {}, taken or set()):
+            return d
+        d.kind = "strategies"
+        d.notes.append("kind: every ticker has a research report of this quarter, so this "
+                       "is a strategy")  # fmt: skip
     built = _built(registry, d.kind)
     _mode(rng, built, d)
     _market(rng, registry, d, built, recent or set())
@@ -458,6 +545,34 @@ def _family_step(d: Draw) -> str:
     )
 
 
+def _research_steps(d: Draw) -> list[str]:
+    """A research draw's steps (#1706): claim it, read the numbers, write the report.
+
+    Args:
+        d: The research draw, with its ticker in ``unit``.
+
+    Returns:
+        The steps, in order.
+    """
+    report = ticker_reports.REPORTS / f"{d.unit}.md"
+    read = (f"read {report}, the stale report: check each claim, and write each section again"
+            if d.mode == "revise" else
+            f"read registry/tickers/{d.unit}.yaml, its datasets, and each strategy and "
+            "portfolio that uses it")  # fmt: skip
+    return [
+        f"git fetch origin && git switch -c {d.branch} origin/main",
+        f"git add {path_of(LEDGER, d)} && git commit -m 'Claim {d.id}' && "
+        f"git push -u origin {d.branch} && "
+        f"gh pr create --draft --title '{d.id}: research report on {d.unit}'",
+        f"run: uv run python scripts/ticker_profile.py {d.unit}, and read its numbers block: "
+        "don't compute those numbers again",
+        read,
+        f"write {report} with the research-ticker skill: the front matter, the seven "
+        "sections, and each idea with its data_through",
+        "land it with the land-experiment skill",
+    ]
+
+
 def steps(d: Draw) -> list[str]:
     """The draw's steps, each an exact command or file, with its id and branch filled in.
 
@@ -467,6 +582,8 @@ def steps(d: Draw) -> list[str]:
     Returns:
         The steps, in order.
     """
+    if d.kind == RESEARCH:
+        return _research_steps(d)
     # A revision is a new unit, so the old unit's result stays published (#1217).
     unit = "<id>"
     run = (f"uv run python scripts/backtest.py {unit}" if d.kind == "strategies" else

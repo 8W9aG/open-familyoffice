@@ -12,9 +12,10 @@ import click
 @click.option("--registry", "registry_root", type=click.Path(file_okay=False, path_type=Path),
               default=Path("registry"), show_default=True, help="The registry folder.")  # fmt: skip
 def command(seed: int | None, steps: bool, dry_run: bool, registry_root: Path) -> None:
-    """Draw the next strategy or portfolio to build, and add it to the draw ledger (#610).
+    """Draw the next strategy, portfolio or ticker to research, and add it to the ledger (#610).
 
-    Accept the draw: drawing again for a better one is cherry-picking.
+    Accept the draw: drawing again for a better one is cherry-picking. The research reports
+    are read from ``docs/tickers/`` beside the registry folder (#1706).
 
     Args:
         seed: The seed, or None for the clock's.
@@ -27,12 +28,14 @@ def command(seed: int | None, steps: bool, dry_run: bool, registry_root: Path) -
     from dataclasses import asdict
     from datetime import UTC, datetime
 
-    from open_familyoffice import draw, units
+    from open_familyoffice import draw, ticker_reports, units
 
     now = datetime.now(UTC)
     ledger = registry_root / draw.LEDGER.name  # registry/draws/, one file per draw (#1076)
+    drawn = draw.entries(ledger)
+    reports = ticker_reports.load(registry_root.parent / ticker_reports.REPORTS)
     chosen = draw.draw(units.load(registry_root), now.microsecond if seed is None else seed, now,
-                       draw.held(draw.entries(ledger), now))  # fmt: skip
+                       draw.held(drawn, now), reports, draw.held_tickers(drawn, now))  # fmt: skip
     if not dry_run:  # scripts/provider.py sets draw.DRIVER for a model that isn't Claude
         draw.record(ledger, chosen, os.environ.get(draw.DRIVER) or None)
     click.echo(json.dumps(asdict(chosen) | {"branch": chosen.branch}, indent=2))

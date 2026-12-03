@@ -406,3 +406,146 @@ def test_only_a_draw_held_in_the_same_market_weighs_its_horizon_down():
 
     assert horizons({("commodities", "daily")}) == horizons(set())
     assert horizons({("equities", "daily")}) != horizons(set())
+
+
+# Research draws (#1706)
+
+
+def _report(ticker, written):
+    from open_familyoffice.ticker_reports import Report, quarter_of
+
+    return Report(ticker, written, quarter_of(written), "2026-11-30", None, ("s",), "x\n")
+
+
+def _research(reg, seed, reports=None, taken=None, now=NOW):
+    stub = d.Draw("x", now.isoformat(), 0, d.RESEARCH)
+    found = d._research(random.Random(seed), reg, stub, reports or {}, taken or set())
+    return found, stub
+
+
+def test_the_kind_odds_are_the_maintainer_s_ten_one_and_two():
+    assert d.KIND_ODDS == (("strategies", 10), ("portfolios", 1), ("research", 2))
+    kinds = Counter(d.draw(_registry(), seed, NOW).kind for seed in range(2600))
+    assert kinds["research"] / 2600 == pytest.approx(2 / 13, abs=0.02)
+    assert kinds["portfolios"] / 2600 == pytest.approx(1 / 13, abs=0.02)
+
+
+def test_with_no_reports_every_research_draw_picks_an_unreported_ticker():
+    reg = _registry()
+    seen = [x for x in (d.draw(reg, s, NOW) for s in range(300)) if x.kind == d.RESEARCH]
+    assert seen and all(x.mode == "explore" and x.unit in reg.tickers for x in seen)
+    assert all(x.market == reg.tickers[x.unit].market and x.horizon == "" for x in seen)
+    assert {x.unit for x in seen} == {"AAA", "GLD"}  # s1 and s2 use them, so they come first
+    assert all(x.suggestions == {} and x.notes == [] for x in seen)
+
+
+def test_a_used_ticker_is_one_a_strategy_trades_or_reads():
+    reg = _registry()
+    assert d.used(reg) == {"AAA", "GLD"}
+    s3 = Strategy("s3", "s3", "D", "daily", "prelive", ("BBB",), (Source("macro", "CPI"),))
+    reg.strategies["s3"] = s3
+    assert d.used(reg) == {"AAA", "BBB", "CPI", "GLD"}
+
+
+def test_missing_reports_come_before_stale_ones_and_the_oldest_stale_first():
+    reg = _registry()
+    this = datetime(2026, 11, 1, tzinfo=UTC)
+    fresh = {t: _report(t, this) for t in reg.tickers}
+    assert _research(reg, 0, fresh) == (False, d.Draw("x", NOW.isoformat(), 0, d.RESEARCH))
+    old = datetime(2026, 2, 1, tzinfo=UTC)
+    older = datetime(2025, 8, 1, tzinfo=UTC)
+    reports = {**fresh, "AAA": _report("AAA", old), "BBB": _report("BBB", older)}
+    for seed in range(20):  # BBB's 2025Q3 is older than AAA's 2026Q1, though AAA is used
+        found, stub = _research(reg, seed, reports)
+        assert found and stub.unit == "BBB" and stub.mode == "revise"
+        assert stub.market == "equities"
+    del reports["OLD"]
+    assert {_research(reg, s, reports)[1].unit for s in range(20)} == {"OLD"}  # none: first
+    assert _research(reg, 0, reports)[1].mode == "explore"
+
+
+def test_a_stale_report_is_one_of_an_earlier_quarter():
+    reg = _registry()
+    last = {t: _report(t, datetime(2026, 9, 30, 23, 59, tzinfo=UTC)) for t in reg.tickers}
+    assert _research(reg, 0, last)[0]  # every report is from 2026Q3: all stale
+    this = {t: _report(t, datetime(2026, 10, 1, tzinfo=UTC)) for t in reg.tickers}
+    assert not _research(reg, 0, this)[0]  # every report is from 2026Q4: none stale
+
+
+def test_with_every_report_fresh_a_research_draw_is_a_strategy():
+    reg = _registry()
+    fresh = {t: _report(t, datetime(2026, 10, 2, tzinfo=UTC)) for t in reg.tickers}
+    seed = next(s for s in range(100) if d.draw(reg, s, NOW).kind == d.RESEARCH)
+    found = d.draw(reg, seed, NOW, reports=fresh)
+    assert found.kind == "strategies"
+    assert found.notes[0] == ("kind: every ticker has a research report of this quarter, so "
+                              "this is a strategy")  # fmt: skip
+    assert found.market and found.horizon
+
+
+def test_a_ticker_that_a_recent_research_draw_holds_weighs_less():
+    reg = _registry()
+    free = Counter(_research(reg, s)[1].unit for s in range(400))
+    held = Counter(_research(reg, s, taken={"AAA"})[1].unit for s in range(400))
+    assert free["AAA"] == pytest.approx(200, abs=40)
+    assert held["AAA"] == pytest.approx(400 / 3, abs=40)  # half the weight of GLD
+
+
+def test_research_draws_hold_tickers_not_markets():
+    entries = [
+        {"kind": "research", "unit": "AAA", "market": "equities", "horizon": "",
+         "drawn_at": (NOW - timedelta(days=d.CLAIM_DAYS)).isoformat()},
+        {"kind": "research", "unit": "BBB", "market": "equities", "horizon": "",
+         "drawn_at": (NOW - timedelta(days=d.CLAIM_DAYS, seconds=1)).isoformat()},
+        {"kind": "strategies", "unit": "s1", "market": "bonds", "horizon": "daily",
+         "drawn_at": NOW.isoformat()},
+    ]  # fmt: skip
+    assert d.held_tickers(entries, NOW) == {"AAA"}  # exactly the days: still held
+    assert d.held(entries, NOW) == {("bonds", "daily")}
+
+
+def test_a_research_draw_s_steps_claim_read_the_numbers_and_write_the_report():
+    new = d.Draw("draw-9", "t", 0, d.RESEARCH, "explore", "equities", "", unit="AAA")
+    steps = d.steps(new)
+    assert steps[0] == "git fetch origin && git switch -c experiment/draw-9 origin/main"
+    assert steps[1] == ("git add registry/draws/draw-9.json && git commit -m 'Claim draw-9' && "
+                        "git push -u origin experiment/draw-9 && gh pr create --draft --title "
+                        "'draw-9: research report on AAA'")  # fmt: skip
+    assert steps[2] == ("run: uv run python scripts/ticker_profile.py AAA, and read its numbers "
+                        "block: don't compute those numbers again")  # fmt: skip
+    assert steps[3] == ("read registry/tickers/AAA.yaml, its datasets, and each strategy and "
+                        "portfolio that uses it")  # fmt: skip
+    assert steps[4] == ("write docs/tickers/AAA.md with the research-ticker skill: the front "
+                        "matter, the seven sections, and each idea with its data_through")  # fmt: skip
+    assert steps[5] == "land it with the land-experiment skill" and len(steps) == 6
+    renew = d.Draw("draw-8", "t", 0, d.RESEARCH, "revise", "equities", "", unit="BBB")
+    assert d.steps(renew)[3] == ("read docs/tickers/BBB.md, the stale report: check each claim, "
+                                 "and write each section again")  # fmt: skip
+
+
+def test_the_command_reads_the_reports_and_the_held_tickers(tmp_path, monkeypatch):
+    from open_familyoffice import cli, units
+
+    monkeypatch.setattr(units, "load", lambda root: _registry())
+    seen = {}
+
+    def spy(registry, seed, now, recent=None, reports=None, taken=None):
+        seen.update(recent=recent, reports=reports, taken=taken)
+        return d.Draw("draw-1", now.isoformat(), seed, d.RESEARCH, unit="AAA")
+
+    monkeypatch.setattr(d, "draw", spy)
+    folder = tmp_path / "docs" / "tickers"
+    folder.mkdir(parents=True)
+    (folder / "AAA.md").write_text("---\nticker: AAA\nwritten: 2026-11-02T10:00:00Z\n"
+                                   "quarter: 2026Q4\ndata_through: 2026-10-30\n"
+                                   "sources: [a]\n---\nbody\n")  # fmt: skip
+    ledger = tmp_path / "registry" / "draws"
+    ledger.mkdir(parents=True)
+    (ledger / "draw-0.json").write_text(json.dumps(
+        {"kind": "research", "unit": "BBB", "market": "equities", "horizon": "",
+         "drawn_at": datetime.now(UTC).isoformat()}))  # fmt: skip
+    args = ["draw", "--registry", str(tmp_path / "registry"), "--dry-run"]
+    result = CliRunner().invoke(cli.main, args)
+    assert result.exit_code == 0, result.output
+    assert set(seen["reports"]) == {"AAA"} and seen["taken"] == {"BBB"}
+    assert seen["recent"] == set()
