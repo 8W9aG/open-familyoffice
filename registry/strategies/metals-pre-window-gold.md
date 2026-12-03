@@ -2,6 +2,12 @@
 
 Draw `draw-1202121012`: a revise draw for an hourly strategy in the futures market, revising `metals-pre-announcement` (trial 3 in the `metals-macro-announcement` family). The prior family members (`metals-macro-announcement` and `metals-pre-announcement`) remain published unchanged. This thesis is committed before any test.
 
+## In brief
+
+- **Claim:** Gold earns a premium in the hours before scheduled macro releases.
+- **Rule:** Hold gold futures in the window before each FOMC, CPI and payroll release, else bills.
+- **Result:** Sharpe -0.85 and -1.2% a year, against bills' +4.2% a year, from 2024 to 2026, with a drawdown of 14%; rejected.
+
 ## What failed in `metals-pre-announcement`
 
 Trial 1 (`metals-macro-announcement`) held COMEX gold (`GC`), silver (`SI`), and copper (`HG`) in equal weights from 12 hours before to 12 hours after each scheduled US CPI (`release.10`) and Employment Situation (`release.50`) release. It lost money before costs (−7.3% / −3.1% a year net vs +10.4% / +4.2% cash, costs 9.8% of capital / 331% of gross Sharpe, DSR 0.205 over 2 trials).

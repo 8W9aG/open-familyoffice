@@ -2,6 +2,12 @@
 
 Draw `draw-1202114320`: an explore draw for a weekly strategy in the equities market. This thesis was written before any test. Its operator, `views`, was added for it in its own PR (#1334, merged as #1343).
 
+## In brief
+
+- **Claim:** A stock with abnormally many Wikipedia views this week rises over the next two weeks, so it beats the universe.
+- **Rule:** Each week, hold in equal shares the ten S&P 100 members with the highest ratio of 5-day mean views to 252-day mean views.
+- **Result:** Sharpe +0.03 against 1/N's +0.83 from 2016 to 2026, with a drawdown of 50% against 35%; rejected.
+
 ## The claim
 
 A stock whose Wikipedia article draws abnormally many views this week, against its own past year, tends to rise over the next two weeks, as the newly attentive investors buy. So each week, hold in equal shares the ten S&P 100 members with the highest ratio of their last 5 days' mean views to their last 252 days' mean. The book beats an equal-weighted holding of the universe.

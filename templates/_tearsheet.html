@@ -47,6 +47,50 @@
 {% endif %}
 {% endmacro %}
 
+{# The write-up's summary "In brief" in place of the description, or the description when the write-up has none (#1354). #}
+{% macro brief_or_description() %}
+{% if brief %}
+<section class="mt-6 max-w-prose">
+  <h2 class="text-lg font-semibold">In brief</h2>
+  <ul class="mt-2 space-y-1.5 text-sm">
+    {% for label, line in brief %}<li><strong>{{ label }}:</strong> {{ line }}</li>
+    {% endfor %}
+  </ul>
+</section>
+{% else %}
+<p class="mt-6 max-w-prose text-sm text-slate-600 dark:text-slate-400">{{ unit.description }}</p>
+{% endif %}
+{% endmacro %}
+
+{# The write-up: behind a closed "Read the full write-up" when it has a summary, else in full (#1354).
+   A link to a heading inside the closed write-up opens it: browsers that open <details> for a fragment
+   do it themselves, and the script does it for the others, on a click, on hashchange and on load. #}
+{% macro full_writeup() %}
+{% if writeup and brief %}
+<details id="write-up" class="group mt-6">
+  <summary class="inline-flex cursor-pointer list-none items-center gap-2 rounded-md border border-slate-300 px-3 py-1.5 text-sm font-medium hover:bg-slate-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 dark:border-slate-700 dark:hover:bg-slate-900 [&::-webkit-details-marker]:hidden"><span aria-hidden="true" class="transition-transform group-open:rotate-90">▸</span><span class="group-open:hidden">Read the full write-up</span><span class="hidden group-open:inline">Hide the full write-up</span></summary>
+  <section class="mt-6 prose prose-slate dark:prose-invert max-w-none">{{ writeup }}</section>
+</details>
+<script>
+(function () {
+  function reveal(hash) {
+    var target = hash && document.getElementById(decodeURIComponent(hash.slice(1)));
+    var box = target && target.closest("details");
+    if (box && !box.open) { box.open = true; target.scrollIntoView(); }
+  }
+  document.addEventListener("click", function (e) {
+    var a = e.target.closest && e.target.closest('a[href^="#"]');
+    if (a) reveal(a.hash);
+  });
+  window.addEventListener("hashchange", function () { reveal(location.hash); });
+  reveal(location.hash);
+})();
+</script>
+{% elif writeup %}
+<section class="mt-8 prose prose-slate dark:prose-invert max-w-none">{{ writeup }}</section>
+{% endif %}
+{% endmacro %}
+
 {# One part's charts: the growth of 1 against buy and hold, then the fall from each peak. #}
 {% macro charts(part) %}
 <figure class="mt-4 overflow-x-auto">{{ part.equity }}</figure>

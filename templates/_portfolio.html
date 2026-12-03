@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 {% from "_units.html" import trail, fact, head, unit_link, unit_links %}
-{% from "_tearsheet.html" import pill, verdict_badge, stat_tiles, evidence with context %}
+{% from "_tearsheet.html" import pill, verdict_badge, stat_tiles, brief_or_description, full_writeup, evidence with context %}
 {% block title %}{{ unit.name }} · {{ title }} · {{ site_title }}{% endblock %}
 {% block content %}
 {{ trail(root, kind, title, unit.id) }}
@@ -8,7 +8,7 @@
 <p class="mt-2 flex flex-wrap gap-2">{{ pill(unit.status | capitalize) }}</p>
 {{ verdict_badge() }}
 {{ stat_tiles() }}
-<p class="mt-6 max-w-prose text-sm text-slate-600 dark:text-slate-400">{{ unit.description }}</p>
+{{ brief_or_description() }}
 <div class="mt-6 overflow-x-auto rounded-lg border border-slate-200 dark:border-slate-800">
   <table class="w-full text-left text-sm">
     {{ head(["Strategy", "Weight", "Horizon", "Status"]) }}
@@ -40,9 +40,7 @@
   <p class="mt-2 text-xs text-slate-600 dark:text-slate-400"><a class="text-brand-700 underline underline-offset-2 dark:text-brand-400" href="{{ root }}datasets/wanted/index.html">See all ranked wanted datasets</a>.</p>
 </section>
 {% endif %}
-{% if writeup %}
-<section class="mt-8 prose prose-slate dark:prose-invert max-w-none">{{ writeup | safe }}</section>
-{% endif %}
+{{ full_writeup() }}
 {{ evidence() }}
 <h2 class="mt-8 text-lg font-semibold">The climb</h2>
 {% if climb %}

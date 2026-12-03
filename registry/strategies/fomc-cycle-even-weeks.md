@@ -2,6 +2,12 @@
 
 Draw `draw-1202095527`: a revise draw for `pre-fomc-drift` (daily, equities), in its family. `pre-fomc-drift` and `pre-fomc-drift-levered` stay published unchanged. This thesis was written before any test.
 
+## In brief
+
+- **Claim:** The US equity premium is earned in the even weeks of the FOMC cycle, so holding SPY then beats holding it always.
+- **Rule:** Hold SPY in weeks 0, 2, 4 and 6 from the day before each scheduled FOMC meeting, else bills.
+- **Result:** Sharpe +0.53 against SPY's +0.48 from 1994 to 2026, with a drawdown of 32% against 49%; candidate.
+
 ## What failed so far
 
 `pre-fomc-drift` holds SPY only on the eve of each scheduled FOMC statement. It is a candidate (net Sharpe ratio 1.09, DSR 1.000 over 2 trials), but its one failed check is the excess over SPY: a book in SPY on 3% of days can't match SPY's mean return. `pre-fomc-drift-levered` tried to fix that by holding the eve at five times the capital. It failed: costs and margin scaled with it, and its Sharpe ratio fell to 0.46.

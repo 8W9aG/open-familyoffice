@@ -2,6 +2,12 @@
 
 Draw `draw-1202055141`: an explore draw for an hourly strategy in the futures market. It was drawn before #1229 and #1235 fixed the hourly feed and the clock, and held until both merged. This thesis was written before any test.
 
+## In brief
+
+- **Claim:** The dollar falls against the euro in US hours, so holding euro futures then beats bills after costs.
+- **Rule:** Hold 6E long from 12:00 to 20:00 London time, else bills.
+- **Result:** Sharpe -2.31 against buy and hold's -0.58 from 2024 to 2026, with a drawdown of 19% against 10%; rejected.
+
 ## The claim
 
 A currency weakens in its own country's trading hours (Breedon and Ranaldo 2013), so the dollar falls against the euro in US hours. Hold CME euro futures (6E) long from 12:00 to 20:00 London time, and bills otherwise. The book earns more than bills after costs.

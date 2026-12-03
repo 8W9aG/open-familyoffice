@@ -2,6 +2,12 @@
 
 Draw `draw-1202044253`: a revise draw for `fx-five-year-value` (quarterly, fx). `fx-five-year-value` stays published unchanged. This thesis was written before any test.
 
+## In brief
+
+- **Claim:** The euro reverts to its real value over five years, so a long or short bet on that gap beats holding EURUSD.
+- **Rule:** At the start of each quarter, hold EURUSD long if the euro's five-year real change is negative, short if it is positive.
+- **Result:** Sharpe -0.07 against EURUSD's -0.21 from 2009 to 2026, with a drawdown of 31% against 37%; rejected.
+
 ## What failed in `fx-five-year-value`
 
 It held EURUSD and USDJPY each long if its base currency fell over five years, short if it rose, on the *nominal* change. It was rejected: a DSR of 0.744, and +0.7% a year, below bills. Its write-up names the main gap: Asness, Moskowitz and Pedersen's currency value is the five-year change *less the change in relative CPI*, and a rule over two pairs couldn't read each pair's own two CPIs (#1188).

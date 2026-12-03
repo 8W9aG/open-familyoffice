@@ -2,6 +2,12 @@
 
 Draw `draw-1202061943`: a revise draw for `crypto-intraday-momentum` (`strategies`, `crypto`, `hourly`). This thesis is committed before any test.
 
+## In brief
+
+- **Claim:** Bitcoin's and ether's intraday momentum shows when the day is aligned to the New York session.
+- **Rule:** In the New York hour from 15:00 to 16:00, hold BTC-USD and ETH-USD long or short in the direction of the 09:00 to 10:00 hour's return, else bills.
+- **Result:** Sharpe -26.67 and -99.9% a year, against bills' +4.1% a year, from 2024 to 2026, with a drawdown of 100%; rejected.
+
 ## The claim
 
 For each of `BTC-USD` and `ETH-USD`, trade the final hour of the New York institutional trading session (`15:00` to `16:00` America/New_York) in the direction of that coin's opening New York hour return (`09:00` to `10:00` America/New_York) — long if positive, short if negative — and hold three-month Treasury bills during all other hours.

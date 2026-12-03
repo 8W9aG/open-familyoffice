@@ -2,6 +2,12 @@
 
 Draw `draw-1203014627`: a revise draw of `crypto-intraday-momentum-timed`, for an hourly strategy in the crypto market. `crypto-intraday-momentum-timed` stays published unchanged. This thesis was written before any test.
 
+## In brief
+
+- **Claim:** The first hour of the UTC day predicts the last hour only when the first hour moves a lot.
+- **Rule:** Trade BTC-USD and ETH-USD in the last UTC hour, in the direction of the first hour, only when the first hour's return is over two standard deviations from its 30-day mean, else bills.
+- **Result:** Sharpe -6.41 against 1/N's -0.44 from 2025 to 2026, with a drawdown of 55% against 62%; rejected.
+
 ## What failed in `crypto-intraday-momentum-timed`
 
 The rule traded every day, and the sign of the first UTC hour didn't predict the last hour: the return before costs wasn't positive. Costs then came to 76.1% of capital, from two fills a day at range-estimated spreads (#1175). Every member of the family (`crypto-intraday-momentum`, its `-timed` revision and the two New York members) failed the same way. A small first hour is mostly noise, so a rule that trades on every first hour pays full costs for a signal that is mostly noise.

@@ -2,6 +2,12 @@
 
 Draw `draw-1202011415`: a revision draw for a monthly strategy in the futures market, revising `time-series-momentum`. This thesis is committed before any test.
 
+## In brief
+
+- **Claim:** Trend following works in regulated CME futures across four asset classes, so a long-only book beats bills.
+- **Rule:** Each month, hold each of eight CME futures long if its 252-day return is positive, weighted by inverse volatility with a 25% cap, else bills.
+- **Result:** Sharpe +0.27 and +3.6% a year, against bills' +1.8% a year, from 2001 to 2026, with a drawdown of 15%; rejected.
+
 ## The claim
 
 At the start of each month, across eight liquid, regulated CME Group futures spanning all four asset classes of Moskowitz, Ooi and Pedersen (2012) — equity indexes (`ES`, `NQ`), US Treasuries (`ZN`, `ZB`), currencies (`6E`), and commodities (`GC`, `HG`, `ZC`) — hold long each contract whose trailing 252-weekday (~12-month) return is strictly positive. Weight active contracts inversely by their 63-weekday volatility and cap each at 25% (`max_weight: 0.25`) so sidelined slots earn three-month Treasury bills (`DTB3`). Benchmark directly against `cash` (`DTB3`).

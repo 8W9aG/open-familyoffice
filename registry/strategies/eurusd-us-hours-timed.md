@@ -2,6 +2,12 @@
 
 A revision of `eurusd-us-hours` for #1260. `eurusd-us-hours` stays published unchanged. This thesis was written before any test.
 
+## In brief
+
+- **Claim:** With the window read from the right bar, the dollar falls against the euro in US hours.
+- **Rule:** Hold EURUSD long from 12:00 to 20:00 London time, else bills.
+- **Result:** Sharpe -1.84 against EURUSD's -0.25 from 2024 to 2026, with a drawdown of 15% against 9%; rejected.
+
 ## What failed in `eurusd-us-hours`
 
 #1235 made `clock` read the start of the bar that a rule acts on, and the order fills at that bar's close. A rule acts on a bar and fills at that bar's close (#1235). With `us_start: 12` and `us_end: 20`, the rule acts on the bars from 12:00 to 19:00 London time, so it holds EURUSD from 13:00 to 21:00. With `us_start: 11` and `us_end: 19`, it acts on the bars from 11:00 to 18:00, and holds from 12:00 to 20:00, the hours the write-up names.

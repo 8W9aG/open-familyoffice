@@ -2,6 +2,12 @@
 
 Draw `draw-1202054007`: an explore draw for a monthly strategy in the equities market. This thesis is committed before any test.
 
+## In brief
+
+- **Claim:** S&P 100 stocks that won over the past year, skipping the last month, keep winning, so they beat the whole universe.
+- **Rule:** At the start of each month, hold in equal shares the ten S&P 100 members with the highest return from 12 months ago to 1 month ago.
+- **Result:** Sharpe +0.56 against 1/N's +0.87 from 2009 to 2026, with a drawdown of 45% against 35%; candidate.
+
 ## The claim
 
 At the start of each month, hold in equal shares the top 10 point-in-time S&P 100 members (`member(sp100) > 0`) ranked by trailing 12-month price return skipping the most recent month (`return(lag(price, 21), 231)`).

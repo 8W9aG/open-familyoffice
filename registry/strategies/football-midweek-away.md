@@ -2,6 +2,12 @@
 
 Draw `draw-1202231113`: an explore draw for a weekly strategy in the sports betting market. This thesis was written before any test. A betting strategy is replayed match by match, so the run is on match dates. The weekly horizon is the rule's clock: it reads only the day of the week of each match.
 
+## In brief
+
+- **Claim:** The home advantage is smaller in midweek, but bookmakers price it the same on every day, so the away team is too long.
+- **Rule:** Bet one unit on the away team at the best pre-match price in each league match on a Tuesday, a Wednesday or a Thursday.
+- **Result:** Sharpe -0.53 and -21.5% a year, against bills' +1.9% a year, from 2000 to 2026, with a drawdown of 100%; rejected.
+
 ## The claim
 
 The home advantage is smaller in a match played in the middle of the week than in one played at the weekend. Bookmakers price the home advantage the same on every day, so in a midweek match the away team's odds are too long. So back the away team, one unit, at the best pre-match price among individual bookmakers, in each league match played on a Tuesday, a Wednesday or a Thursday. Over the four English divisions, the return per unit staked is above 0.

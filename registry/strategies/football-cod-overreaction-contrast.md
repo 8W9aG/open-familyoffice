@@ -2,6 +2,12 @@
 
 Draw `draw-1203062607`: a revise draw for a monthly strategy in the sports betting market, of `football-cod-overreaction-europe`. This thesis was written before any test. A betting strategy is replayed match by match, so the run is on match dates. The monthly horizon is the look-back: a team's last five league matches, about one month of fixtures.
 
+## In brief
+
+- **Claim:** The price of a match reacts to the form of both teams, so a team in a bad run against a team in a good run is too long.
+- **Rule:** Bet one unit on a team whose last five matches ran below its odds against an opponent whose last five ran above, at the best pre-match price.
+- **Result:** Sharpe -0.09 and -7.4% a year, against bills' +1.9% a year, from 2000 to 2026, with a drawdown of 93%; rejected.
+
 ## The claim
 
 The family's two trials back a team when its own COD statistic is low, and do not look at the opponent. Both lost: -1.4% per unit staked in England and -3.5% in six other divisions. In the second, the away bets lost 7.4%. Wheatcroft (2020) found that the price of a match reacts to the form of both teams. Its logistic regressions give each team's COD a significant coefficient, and its scatter plots of the two COD statistics (its Figures 10 and 11) show the biggest profits from the home team where the home COD is low and the away COD is high, and the reverse for the away team. This revision bets only on that contrast. The claim: on the ten registered divisions, a team whose last five matches ran in the lowest quarter of what its odds implied, against an opponent whose last five ran in the highest quarter, is priced too long, and backing it at the best price returns more than 0 per unit staked.

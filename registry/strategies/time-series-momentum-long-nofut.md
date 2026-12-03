@@ -2,6 +2,12 @@
 
 Draw `draw-1201233229`: a revise draw for `time-series-momentum` (monthly strategy including FX). This revision keeps `time-series-momentum` published unchanged and addresses the four documented failures in its backtest and in `papers/time-series-momentum/README.md`. This thesis is committed before any test.
 
+## In brief
+
+- **Claim:** Long-only trend following works without continuous futures, in ETFs and spot FX.
+- **Rule:** Each month, hold each of nine ETFs and FX pairs long if its 252-day return is positive, weighted by inverse volatility with a 25% cap, else bills.
+- **Result:** Sharpe +0.46 and +6.0% a year, against bills' +2.6% a year, from 1994 to 2026, with a drawdown of 15%; paper trade.
+
 ## What failed in `time-series-momentum`
 
 `time-series-momentum` (`SPY`, `TLT`, `GC`, `CL`, `EURUSD`, `BTC-USD`, `side: sign`, unlevered gross 1, default 1/N benchmark) reached verdict `candidate` (DSR 0.990, StepM pass) but failed on four concrete points:

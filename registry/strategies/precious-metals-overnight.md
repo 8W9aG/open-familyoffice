@@ -2,6 +2,12 @@
 
 Draw `draw-1202020659`: an explore draw for an hourly strategy in the commodities market. This thesis is committed before any test.
 
+## In brief
+
+- **Claim:** Gold and silver earn their return overnight, so holding them only overnight beats holding them all day.
+- **Rule:** Hold GLD and SLV in equal shares from the 15:30 ET bar to the 09:30 ET bar next morning, else bills.
+- **Result:** Sharpe +0.32 against 1/N's +0.64 from 2024 to 2026, with a drawdown of 34% against 57%; rejected.
+
 ## The claim
 
 Hold `GLD` (SPDR Gold Shares) and `SLV` (iShares Silver Trust) in equal shares only across the overnight session — entering at the `15:30 ET` closing bar of the US regular session (`clock("America/New_York") >= 15.5`) and exiting on the `09:30 ET` opening bar the next trading morning — and hold three-month Treasury bills (`DTB3`) during US daytime trading hours (`10:30–16:00 ET`).

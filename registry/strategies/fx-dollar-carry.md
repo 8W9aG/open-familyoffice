@@ -2,6 +2,12 @@
 
 Draw `draw-1203003540`: an explore draw for a quarterly strategy in the fx market. This thesis was written before any test.
 
+## In brief
+
+- **Claim:** The dollar earns a premium that changes with the gap between the average foreign short rate and the US short rate.
+- **Rule:** Each quarter, hold EURUSD, GBPUSD, AUDUSD and NZDUSD all long when the average foreign 3-month rate is above the US rate, else all short.
+- **Result:** Sharpe -0.05 against the four pairs' buy and hold's +0.01 from 2003 to 2026, with a drawdown of 32% against 31%; rejected.
+
 ## The claim
 
 The dollar as a whole earns a premium that changes with the gap between the average foreign short rate and the US short rate. When the average short rate of the developed currencies is above the US rate, a basket of foreign currencies bought against the dollar earns more than it costs. When the average is below the US rate, the dollar bought against the basket earns more. This is a time-series bet on the dollar against all currencies at once. It is different from `g10-fx-carry`, which ranks pairs against each other and has no net position in the dollar. At the start of each quarter, hold EURUSD, GBPUSD, AUDUSD and NZDUSD all long when the average 3-month rate of seven developed currencies is above the US 3-month rate, and all short otherwise. The net Sharpe ratio is above 0 and above that of the four pairs bought and held.

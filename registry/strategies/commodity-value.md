@@ -2,6 +2,12 @@
 
 Draw `draw-1202025838`: an explore draw for a quarterly strategy in the futures market. This thesis was written before any test.
 
+## In brief
+
+- **Claim:** Commodities that are cheap against their price five years ago earn more than dear ones.
+- **Rule:** At the start of each quarter, hold the two cheapest of eight futures long and the two dearest short, by value measure.
+- **Result:** Sharpe +0.20 against the equal-weight book's +0.05 from 2006 to 2026, with a drawdown of 39% against 61%; rejected.
+
 ## The claim
 
 A commodity whose price is far below its level of five years ago tends to earn more over the next months than one whose price is far above it. So at the start of each quarter, rank eight commodity futures on Asness, Moskowitz and Pedersen's value measure, hold the two cheapest long and the two dearest short, and earn a positive return after costs with little exposure to commodities as a whole.

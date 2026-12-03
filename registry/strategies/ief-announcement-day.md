@@ -2,6 +2,12 @@
 
 Draw `draw-1203043949`: an explore draw for a daily strategy in the bond market. This thesis was written before any test.
 
+## In brief
+
+- **Claim:** Treasuries earn their premium on the days of the payroll and PPI releases.
+- **Rule:** Hold IEF from the close before each payroll or PPI release to the close of the release day, else bills.
+- **Result:** Sharpe -1.45 and -1.9% a year, against bills' +1.8% a year, from 2002 to 2026, with a drawdown of 42%; rejected.
+
 ## The claim
 
 Treasury bonds earn their premium over bills on the days when the Employment Situation or the Producer Price Index is released, and earn nothing on other days. So hold IEF, the iShares 7-10 year Treasury bond ETF, from the close of the day before each payroll or PPI release to the close of the release day, and three-month bills otherwise. The rule earns more than bills, net of costs, with IEF held on about one day in ten.

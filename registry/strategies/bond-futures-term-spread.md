@@ -2,6 +2,12 @@
 
 Draw `draw-1203045714`: an explore draw for a quarterly strategy in the futures market. This thesis was written before any test.
 
+## In brief
+
+- **Claim:** A steep yield curve forecasts a high excess return on long Treasury bonds.
+- **Rule:** At the start of each quarter, hold ZB while the 10-year yield less the 3-month yield is above its mean of the last five years, else bills.
+- **Result:** Sharpe -0.06 against ZB's -0.19 from 2000 to 2026, with a drawdown of 26% against 49%; rejected.
+
 ## The claim
 
 A steep yield curve forecasts a high excess return on long Treasury bonds. So at the start of each quarter, hold 30-year Treasury bond futures (ZB) while the spread of the 10-year yield over the 3-month bill yield is above its own mean of the last five years, and bills otherwise. The book earns more per unit of risk than holding ZB throughout.

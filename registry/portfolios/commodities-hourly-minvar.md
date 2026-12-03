@@ -2,6 +2,12 @@
 
 Draw `draw-1202132627`: an explore draw for an hourly portfolio in the commodities market (the first hourly-rebalanced commodities portfolio in the registry). This thesis is committed before any test.
 
+## In brief
+
+- **Claim:** Three hourly gold and silver ETF strategies, weighted by shrunk minimum variance, earn a higher Sharpe ratio than buy and hold of `GLD` and `SLV`.
+- **Rule:** Hold `gold-silver-ratio-hourly`, `precious-metals-overnight-gld` and `commodity-etf-intraday-momentum-rod`, with Ledoit-Wolf shrunk minimum-variance weights over 140 hourly bars.
+- **Result:** Sharpe +0.56 against buy and hold's +0.67 from 2024 to 2026, with a drawdown of 18% against 57%; rejected.
+
 ## The claim
 
 Combine one latest-revision representative from each of the registry's three distinct hourly precious-metals ETF strategy families — `gold-silver-ratio-hourly` (cross-metal pairs mean reversion on `GLD` and `SLV`), `precious-metals-overnight-gld` (overnight session hold in `GLD` from `15:30` ET to `09:30` ET), and `commodity-etf-intraday-momentum-rod` (long-only rest-of-day intraday momentum on `GLD` and `SLV` during the closing half-hour) — using **Ledoit–Wolf shrunk minimum-variance weighting** (`weighting: shrunk_min_variance`, trailing `window: 140` hourly bars, approximately one trading month) with zero mean-return estimation.

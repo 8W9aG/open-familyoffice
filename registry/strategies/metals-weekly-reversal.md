@@ -2,6 +2,12 @@
 
 Draw `draw-1201234251`: an explore draw for a weekly strategy in the futures market. This thesis is committed before any test.
 
+## In brief
+
+- **Claim:** A metal that fell last week recovers as impatient sellers are paid for.
+- **Rule:** Each week, hold the worst of GC, SI and HG by 5-day return if it is negative, else bills.
+- **Result:** Sharpe -0.41 against 1/N metals' +0.28 from 2000 to 2026, with a drawdown of 97% against 62%; rejected.
+
 ## The claim
 
 At the start of each week, rank COMEX gold (`GC`), silver (`SI`) and copper (`HG`) futures on their trailing five-day return. Hold long the single worst performer if its trailing five-day return is negative. Hold three-month Treasury bills when all three metals rose over the past week. This rule captures weekly liquidity-provision reversals after impatient selling shocks, earning a positive gross signal and beating 1/N buy-and-hold of the three metals if trading and roll costs do not consume the edge.

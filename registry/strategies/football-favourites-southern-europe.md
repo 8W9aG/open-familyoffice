@@ -2,6 +2,12 @@
 
 Draw `draw-1202232801`: a revise draw for a daily strategy in the sports betting market, of `football-favourites-best-price`. This thesis was written before any test. It is a new trial in that unit's family (`family: football-favourites-best-price`).
 
+## In brief
+
+- **Claim:** Where many bookmakers compete, the best price on a favourite can beat its true chance in Italy, Spain and Greece.
+- **Rule:** Bet one unit on a team in I1, SP1 or G1 when its best pre-match odds fall in the paper's range for its league.
+- **Result:** Sharpe -0.28 and -8.3% a year, against bills' +1.8% a year, from 2000 to 2026, with a drawdown of 92%; rejected.
+
 ## What failed before
 
 `football-favourites-best-price` backed strong favourites (best odds of 1.67 or less) at the best individual bookmaker's price in England's four divisions. It lost 1.8% per unit staked, with a deflated Sharpe ratio of 0.07. Angelini and De Angelis (2019) predicted that result: they found the English market efficient. They found a favourite–longshot bias large enough to profit from only in Italy, Spain and Greece. So the earlier unit tested the rule where its source said it would fail. This revision tests it where the source said it would work, with the source's own odds range for each league.

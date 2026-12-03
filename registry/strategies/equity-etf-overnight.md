@@ -2,6 +2,12 @@
 
 Draw `draw-1203042645`: an explore draw (`strategies`, `equities`, `hourly`). The draw suggested `IWM` and `EEM`, which no hourly strategy uses yet. This thesis is committed before any test.
 
+## In brief
+
+- **Claim:** A holder of IWM and EEM across the night earns a premium, so it beats bills after costs and tax.
+- **Rule:** Hold IWM and EEM in equal shares from the 16:00 close to 10:30 New York time, else bills.
+- **Result:** Sharpe +0.11 and +4.9% a year, against bills' +4.4% a year, from 2024 to 2026, with a drawdown of 19%; rejected.
+
 ## The claim
 
 Holding the iShares Russell 2000 ETF (`IWM`) and the iShares MSCI Emerging Markets ETF (`EEM`) only across the night, from the 16:00 close to the end of the first hourly bar at 10:30 New York time, and holding three-month bills for the rest of the US day, earns more than bills after costs and tax.

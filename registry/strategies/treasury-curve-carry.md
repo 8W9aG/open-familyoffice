@@ -2,6 +2,12 @@
 
 Draw `draw-1202113702`: an explore draw for a monthly strategy in the bonds market. This thesis is committed before any test.
 
+## In brief
+
+- **Claim:** A positive yield-curve slope pays for holding duration, so hold duration only then.
+- **Rule:** At the start of each month, hold IEF and TLT in equal shares while the 10-year yield is above the 3-month bill rate, else bills.
+- **Result:** Sharpe +0.24 against buy and hold's +0.16 from 2002 to 2026, with a drawdown of 34% against 39%; paper trade.
+
 ## The claim
 
 At the start of each month, compare the 10-year constant-maturity US Treasury yield (`fred.DGS10`) against the three-month US Treasury bill yield (`fred.DTB3`). Hold intermediate and long US Treasury ETFs (`IEF` and `TLT`) in equal 50/50 shares whenever the yield curve is positively sloped (`DGS10 > DTB3`, positive duration carry), and step into three-month Treasury bills (`DTB3`) whenever the yield curve is flat or inverted (`DGS10 <= DTB3`, negative duration carry).

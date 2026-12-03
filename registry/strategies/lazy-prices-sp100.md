@@ -2,6 +2,12 @@
 
 Issue #928. This thesis is committed before any test.
 
+## In brief
+
+- **Claim:** Firms that change their filings the most underperform over the next months.
+- **Rule:** Each month, hold the 20 S&P 100 members with the most similar new filing long and the 20 least similar short.
+- **Result:** Sharpe -0.59 against 1/N's +0.87 from 2009 to 2026, with a drawdown of 34% against 35%; rejected.
+
 ## The claim
 
 Each month, rank the point-in-time S&P 100 members by how much their newest 10-K or 10-Q changed from the same form a year before. Hold the 20 most similar long and the 20 least similar short, in equal shares. This earns a positive return over cash after IBKR costs, the borrow fee and UK tax, and beats 1/N buy and hold of the universe on its net Sharpe ratio.
