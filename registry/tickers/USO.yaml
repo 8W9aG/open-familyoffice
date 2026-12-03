@@ -6,3 +6,6 @@ currency: USD
 sources:
   - dataset: yahoo-finance
     symbol: USO
+hourly:
+  dataset: alpha-vantage-intraday
+  symbol: USO

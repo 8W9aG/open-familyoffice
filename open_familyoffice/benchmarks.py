@@ -330,7 +330,7 @@ def aligned_market(registry: Registry, records: Records, ticker: str, m: Market,
     Returns:
         A single-ticker ``Market`` on ``m.times``, or None when fewer than 2 closes overlap.
     """
-    if (unit := registry.tickers.get(ticker)) is None or (src := unit.sources[0]) not in records:
+    if (tk := registry.tickers.get(ticker)) is None or (src := tk.price_in(records)) not in records:
         return None
     shown = basis(records[src], at, backfill(bars).get(src.dataset))
     parsed = [(datetime.fromisoformat(b.time), b.values) for b in shown]
@@ -348,16 +348,16 @@ def aligned_market(registry: Registry, records: Records, ticker: str, m: Market,
     )
     divs = {stamp(t): d for t, v in parsed if (d := v.get(DIVIDEND))}
     vols = {stamp(t): v["Volume"] for t, v in parsed if "Volume" in v}
-    spreads = {ticker: quoted(lagged(monthly(shown)), unit.spread, {b.time[:7] for b in shown})}
-    money = {ticker: unit.currency}
-    pay_src = next((s for s in unit.sources if s.dataset == paydates.DATASET), None)
+    spreads = {ticker: quoted(lagged(monthly(shown)), tk.spread, {b.time[:7] for b in shown})}
+    money = {ticker: tk.currency}
+    pay_src = next((s for s in tk.sources if s.dataset == paydates.DATASET), None)
     pay_lags = {ticker: paydates.lags(records.get(pay_src, ()), at)} if pay_src else {}
     aligned = replace(
         m, closes={ticker: closes}, dividends=net_dividends({ticker: divs}, money, settings.regime),
         spreads=spreads, volumes={ticker: vols}, pay_lags=pay_lags, currencies=money,
         highs={}, lows={},
     )  # fmt: skip
-    priced = futures.priced(aligned, {ticker: unit.contract})
+    priced = futures.priced(aligned, {ticker: tk.contract})
     return fee_venues.venued(fxcarry.carried(priced, registry, records), registry)  # (#1347)
 
 

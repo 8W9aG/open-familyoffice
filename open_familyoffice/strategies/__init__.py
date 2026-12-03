@@ -80,7 +80,7 @@ class Data:
     )
 
     def ticker(self, ticker: str) -> list[Bar]:
-        """The bars of a ticker's first source, while its prices go on.
+        """The bars of a ticker's price series (``Ticker.price_in``), while its prices go on.
 
         A ticker whose last bar is more than :data:`ENDED` before :attr:`now` has ended, as a
         delisted stock does. Its old bars would keep its last values, and a rule would keep
@@ -93,7 +93,7 @@ class Data:
         Returns:
             The bars, in time order, or none once the ticker has ended.
         """
-        bars = self.series[self.registry.tickers[ticker].sources[0]]
+        bars = self.series[self.registry.tickers[ticker].price_in(self.series)]
         if self.now is None or not bars:
             return bars
         return [] if datetime.fromisoformat(bars[-1].time) < self.now - ENDED else bars
@@ -364,7 +364,8 @@ def reads(registry: Registry, strategy: Strategy) -> list[Source]:
         The series, in that order, then the dividends.
     """
     tickers = [*strategy.tickers, *benchmark_tickers(registry, strategy)]
-    firsts = [registry.tickers[t].sources[0] for t in tickers]
+    bars = bar_horizon(strategy.horizon)  # an hourly strategy reads a ticker's hourly source
+    firsts = [registry.tickers[t].price(bars) for t in tickers]
     pays = [s for t in tickers for s in registry.tickers[t].sources[1:]
             if s.dataset == PAY_DATASET]  # fmt: skip
     return [*firsts, *strategy.datasets, *filed(registry, strategy), *pays]
@@ -426,10 +427,20 @@ def records(registry: Registry, store: Store,
         Each series' lines, those of :func:`harness_series` included.
 
     Raises:
-        ValueError: Two of the strategies read one series at different bars. The harness
-            keeps one series of lines for each source, so it can't run them together yet.
+        ValueError: Two of the strategies read one series at different bars, or one ticker
+            that has an hourly source (``Ticker.hourly``) at different bars. The harness keeps
+            one series of lines for each source, and one price series for each ticker, so it
+            can't run them together yet.
     """
     bars = {source: DAILY for s in held for source in harness_series(registry, s)}
+    priced: dict[str, str] = {}  # each ticker with an hourly source, by the bars read (#1360)
+    for s in held:
+        for t in s.tickers:
+            if registry.tickers[t].hourly is not None and priced.setdefault(
+                t, bar_horizon(s.horizon)
+            ) != bar_horizon(s.horizon):
+                raise ValueError(f"{t} is read as hourly and as daily bars, from two sources,"
+                                 " which one run can't mix yet (#840, #1360)")  # fmt: skip
     for s in held:
         for source in reads(registry, s):
             horizon = bars_of(source, s.horizon)
@@ -457,5 +468,5 @@ def _ticker_delays(registry: Registry,
     for s in held:
         delays = backfill(bar_horizon(s.horizon))
         for t in s.tickers:
-            out[t] = delays.get(registry.tickers[t].sources[0].dataset)
+            out[t] = delays.get(registry.tickers[t].price(bar_horizon(s.horizon)).dataset)
     return out

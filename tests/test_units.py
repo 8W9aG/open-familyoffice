@@ -846,3 +846,46 @@ def test_strategy_family_names_the_root_of_a_registered_family(root):
     with pytest.raises(RegistryError, match=r"^strategies/rev2: family 'rev' is in family 'pair': "
                                             r"name 'pair'$"):  # fmt: skip
         load(root)
+
+
+HOURLY_SOURCE = "hourly:\n  dataset: {dataset}\n  symbol: AAA.H\n"
+
+
+def test_a_tickers_hourly_source_gives_its_hourly_bars_only(root):
+    _write(root, "datasets", "bars", DATASET.replace("[daily, hourly]", "[hourly]"))
+    _write(
+        root, "tickers", "AAA", TICKER.format(symbol="AAA") + HOURLY_SOURCE.format(dataset="bars")
+    )
+    reg = load(root)
+    aaa, bbb = reg.tickers["AAA"], reg.tickers["BBB"]
+    hourly, first = units.Source("bars", "AAA.H"), units.Source("prices", "AAA")
+    assert aaa.hourly == hourly
+    assert (aaa.price(units.HOURLY), aaa.price(units.DAILY)) == (hourly, first)
+    assert bbb.hourly is None and bbb.price(units.HOURLY) == units.Source("prices", "BBB")
+    assert (aaa.price_in({hourly: [], first: []}), aaa.price_in({first: []})) == (hourly, first)
+    assert bbb.price_in({units.Source("prices", "BBB"): []}) == units.Source("prices", "BBB")
+    assert reg.datasets["bars"].tickers == ["AAA"]
+
+
+def test_a_tickers_hourly_source_needs_a_registered_dataset_with_hourly_bars(root):
+    _write(root, "datasets", "days", DATASET.replace("[daily, hourly]", "[daily]"))
+    _write(
+        root, "tickers", "AAA", TICKER.format(symbol="AAA") + HOURLY_SOURCE.format(dataset="days")
+    )
+    with pytest.raises(RegistryError, match="^tickers/AAA: its hourly source days gives no hourly"):
+        load(root)
+    _write(
+        root, "tickers", "AAA", TICKER.format(symbol="AAA") + HOURLY_SOURCE.format(dataset="nope")
+    )
+    with pytest.raises(RegistryError, match="^tickers/AAA: dataset 'nope' is not in the registry$"):
+        load(root)
+    _write(root, "tickers", "AAA", TICKER.format(symbol="AAA") + "hourly: [1]\n")
+    with pytest.raises(RegistryError, match="hourly"):
+        load(root)
+
+
+def test_a_tickers_hourly_source_in_its_first_dataset_is_listed_once(root):
+    _write(
+        root, "tickers", "AAA", TICKER.format(symbol="AAA") + HOURLY_SOURCE.format(dataset="prices")
+    )
+    assert load(root).datasets["prices"].tickers.count("AAA") == 1

@@ -156,10 +156,12 @@ def missing_tickers(registry: Any, unit: Any, data: Mapping[Any, Sequence[Any]])
     Returns:
         The missing ticker ids, in order without duplicates.
     """
+    from open_familyoffice.schedule import bar_horizon
     from open_familyoffice.strategies import benchmark_tickers
 
     tickers = dict.fromkeys([*unit.tickers, *benchmark_tickers(registry, unit)])
-    return [t for t in tickers if not data.get(registry.tickers[t].sources[0])]
+    bars = bar_horizon(unit.horizon)  # an hourly strategy reads a ticker's hourly source (#1360)
+    return [t for t in tickers if not data.get(registry.tickers[t].price(bars))]
 
 
 def record(

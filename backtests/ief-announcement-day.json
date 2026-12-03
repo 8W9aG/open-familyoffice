@@ -2,7 +2,7 @@
   "strategy": "ief-announcement-day",
   "fingerprint": "b7f62712adada720d02189c25aac43b4880d8876682fba172a38e9071c3ee33a",
   "context": "bb6b63d181455576e81185f2f18aeb4585a5888ee6204f7fe030711fc99ad151",
-  "run": "2026-12-03T07:19:47.913354+00:00",
+  "run": "2026-12-03T15:24:33.495683+00:00",
   "start": "2002-08-01T04:00:00+00:00",
   "end": "2026-12-02T05:00:00+00:00",
   "periods": 6124,
@@ -16,7 +16,7 @@
     {
       "name": "deflated Sharpe ratio",
       "passed": false,
-      "reason": "DSR 0.000 against the level 0.95, over 1 trial(s)"
+      "reason": "DSR 0.000 against the level 0.95, over 2 trial(s)"
     },
     {
       "name": "StepM",
@@ -171,7 +171,7 @@
     "mean gross exposure": 0.09683213585891574,
     "time in market": 0.09683213585891574,
     "capital efficiency": -0.37833755712556616,
-    "dsr": 1.949551631241775e-13,
+    "dsr": 0.0,
     "sharpe": -0.04731824019369983,
     "sharpe, excess": -0.0914702101956018,
     "beta, benchmark": 1.4444127630407197e-21,
