@@ -1,0 +1,9 @@
+name: Kalshi's US GDP growth markets (KXGDP)
+market: prediction markets
+venue: Kalshi
+regulated: true
+currency: USD
+fees: kalshi
+sources:
+  - dataset: kalshi
+    symbol: KXGDP
