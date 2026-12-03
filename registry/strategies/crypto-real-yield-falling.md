@@ -2,6 +2,12 @@
 
 Draw `draw-1203164819`: an explore draw (`strategies`, `crypto`, `monthly`). This thesis is committed before any test.
 
+## In brief
+
+- **Claim:** Crypto earns more in a month after the real yield falls, so holding it only then beats holding it always.
+- **Rule:** At the start of each month, hold BTC-USD and ETH-USD when FRED's 10-year TIPS yield is lower than 21 values before, else bills.
+- **Result:** Sharpe +0.34 against BTC-USD's +0.93 from 2014 to 2026, with a drawdown of 79% against 83%; rejected.
+
 ## The claim
 
 At the start of each month, hold `BTC-USD` and `ETH-USD` in equal shares when FRED's 10-year TIPS yield (`fred` `DFII10`) is lower than it was 21 daily values before (about one month of business days), as known then. Hold three-month Treasury bills otherwise. The claim is that crypto earns more in a month after the real yield falls than in a month after it rises. The difference must be large enough to beat `1/N` buy-and-hold of the two coins after costs and tax.
@@ -37,3 +43,37 @@ The evidence is mixed. Karau's structural analysis finds that a Fed tightening r
 
 - **Expected:** a Sharpe ratio above `1/N` buy-and-hold of the two coins, and a smaller maximum drawdown, because the gate is closed for much of 2022, when real yields rose by about 250 basis points and crypto fell by more than 60%.
 - **Refuted:** a Sharpe ratio at or below buy-and-hold after costs, or a verdict of `rejected`. If the gate gains only from 2022, that is one episode, not a rule. The write-up reports this.
+
+## The test
+
+`uv run python scripts/backtest.py crypto-real-yield-falling`, one trial, on Yahoo's daily bars from 2014-10-02 to 2026-12-03 (4,446 periods), after the harness's estimated costs and UK tax. The real yield is read as known at each bar.
+
+## The result
+
+| | Strategy, net | BTC-USD bought and held | 1/N of BTC and ETH |
+| --- | --- | --- | --- |
+| Return a year | +7.1% | +51.1% | +46.2% |
+| Sharpe ratio | +0.34 | +0.93 | +0.90 |
+| Maximum drawdown | −79.4% | −83.4% | −88.6% |
+
+The verdict is **rejected**. The deflated Sharpe ratio is 0.88, under the level of 0.95. StepM does not reject a zero alpha. The mean excess over the benchmark after costs and tax is −0.13% a period. The gate holds the coins 43% of the time. The harness's estimated costs take 71% of the Sharpe ratio before costs, over Carver's limit of a third.
+
+**The thesis did not hold.** Its sign is wrong. Over the test, BTC-USD's mean daily return, at an annual rate, was +48% in the months that the gate held the coins (after the real yield fell) and +75% in the months that it held bills (after the real yield rose). That is the sign that Karau finds for a Fed tightening. The gate was right in the two crypto bear markets. It held bills for 74% of 2022, and lost 9% when BTC lost 64%. It held bills for 65% of 2018, and gained 25% when BTC lost 74%. But it also held bills for 58% of 2017 and 75% of 2023, and missed most of those years' gains. The gate avoided volatility, not low returns. So the two bear markets are two episodes, not a rule, as the refutation clause said.
+
+Costs decide much of the verdict. The harness's estimated costs take 71% of the Sharpe ratio before costs. So before costs the Sharpe ratio is roughly 1.2, above BTC-USD's 0.93, because the gate skips 2018 and 2022. The harness estimates spreads from each bar's range (#1175), and on crypto that estimate is large. Each switch of the gate pays the spread on the whole book, and the gate switches about every second month. With quoted spreads the verdict could change. The sign of the mean return would not: the gate holds the coins on the days when they earn less.
+
+The spec has no `source`, so there is no `after the source` check. Karau's sample ends in June 2021, and the sign held after it too: the gate lost against BTC-USD in 2023 and 2024.
+
+## What it had to do without
+
+- Two coins, both survivors, from Yahoo's daily bars. The coins trade on unregulated venues.
+- Spreads estimated from each bar's range (#1175), not quoted spreads. They take 71% of the Sharpe ratio before costs, so they are a large part of the rejection.
+- One window of 21 values, fixed before the test. A sweep of windows would add trials and is not worth it for a gate whose sign is wrong.
+
+## Datasets that would make it better
+
+Quoted bid-ask spreads for BTC and ETH (`coinbase-crypto-orderbook`, under `wanted`), at high impact, because the estimated costs decide much of this verdict.
+
+## Literature issues opened
+
+- #1735: Karau (2021), *Monetary policy and Bitcoin*.
