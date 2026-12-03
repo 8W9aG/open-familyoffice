@@ -24,6 +24,7 @@ from __future__ import annotations
 import json
 import math
 import os
+from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import datetime
 from pathlib import Path
@@ -43,6 +44,7 @@ from open_familyoffice.records import (
 )
 from open_familyoffice.records import (
     latest_values,
+    line_text,
 )
 from open_familyoffice.records import (
     public as public,
@@ -119,9 +121,7 @@ class Store:
         full.parent.mkdir(parents=True, exist_ok=True)
         with full.open("a", encoding="utf-8") as f:  # pragma: no mutate, equivalent on UTF-8 hosts
             for record in records:
-                # Equivalent mutant: CPython json.dumps treats allow_nan=None as False.
-                line = json.dumps(record, sort_keys=True, allow_nan=False)  # pragma: no mutate
-                f.write(line + "\n")
+                f.write(line_text(record))
 
     def _lines(self, path: Path) -> list[dict[str, Any]]:
         """Every record of a JSON-lines file, in order, or none if it doesn't exist.
@@ -248,6 +248,33 @@ class Store:
         if pending:
             self._append(self._series(source, horizon), *pending)
         return new, revised
+
+    def retain(self, source: Source, keep: Callable[[dict[str, Any]], bool],
+               horizon: str = DAILY) -> int:  # fmt: skip
+        """Keep only the lines of a series for which ``keep`` is true, and drop the others.
+
+        Only a local backtest's store calls this, to follow its shared cache (#1608). The
+        Volume's store stays append-only. A kept line keeps its ``seen_at``. The new file is
+        written whole and then swapped in, so a run cut off mid-write leaves the old one.
+
+        Args:
+            source: The series.
+            keep: True for each line to keep, given the line ``{"time", "values", "seen_at"}``.
+            horizon: Its bars' horizon, which picks the series' file.
+
+        Returns:
+            How many lines were dropped. With none, the file isn't written.
+        """
+        lines = self.records(source, horizon)
+        kept = [line for line in lines if keep(line)]
+        if len(kept) == len(lines):
+            return 0
+        full = self.root / self._series(source, horizon)
+        part = full.with_name(full.name + ".part")
+        text = "".join(line_text(line) for line in kept)  # ASCII: json escapes the rest
+        part.write_text(text, encoding="utf-8")  # pragma: no mutate, equivalent: the text is ASCII
+        os.replace(part, full)
+        return len(lines) - len(kept)
 
     def log_pull(self, source: Source, now: datetime, status: str, new: int = 0,
                  revised: int = 0, horizon: str = DAILY) -> None:  # fmt: skip
