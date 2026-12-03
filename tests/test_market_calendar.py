@@ -325,7 +325,7 @@ def test_juneteenth_is_known_from_its_first_year(nyse):
 
 def test_the_macro_calendar_fetcher_reads_the_market_family(monkeypatch):
     real = mc.pull
-    monkeypatch.setattr(mc, "pull", lambda series: real(series, NOW, lambda end: CAL))
+    monkeypatch.setattr(mc, "pull", lambda series, *_: real(series, NOW, lambda end: CAL))
     mc._CACHE.clear()
     assert fetchers.macro_calendar("market.holiday", "daily", None) == mc.bars("holiday", CAL, NOW)
     with pytest.raises(ValueError, match="is not one of"):

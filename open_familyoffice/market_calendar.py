@@ -377,14 +377,31 @@ def ahead(cal: Calendar, until: date) -> list[Bar]:
     Returns:
         The bars, in time order, each with the fields of :data:`AHEAD`.
     """
-    found = kinds(cal)
+    return countdowns(kinds(cal), AHEAD, START, until)
+
+
+def countdowns(found: Mapping[str, list[Event]], fields: tuple[str, ...], start: date,
+               until: date) -> list[Bar]:  # fmt: skip
+    """For each weekday, the weekdays to the next event of each kind known on that day.
+
+    A bar is at 00:00 ET, from ``start`` to ``until``, with no ``KNOWN`` field (:func:`ahead`).
+
+    Args:
+        found: The events of each kind, each in time order, by the kind's name.
+        fields: The kinds that the bars count, each one of their fields.
+        start: The first day.
+        until: The last day.
+
+    Returns:
+        The bars, in time order.
+    """
     # The first event of each kind not before the day: the countdown reads from there.
-    index = dict.fromkeys(AHEAD, 0)
-    out, day = [], START
+    index = dict.fromkeys(fields, 0)
+    out, day = [], start
     while day <= until:
         if day.weekday() < 5:
             values = {}
-            for name in AHEAD:
+            for name in fields:
                 events = found[name]
                 while index[name] < len(events) and events[index[name]].day < day:
                     index[name] += 1

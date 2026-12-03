@@ -1,0 +1,9 @@
+name: MSCI's index reviews, as of the close of the last business day of February, May, August and November
+market: economic
+venue: MSCI
+regulated: false
+currency: USD
+tradable: false
+sources:
+  - dataset: macro-calendar
+    symbol: market.msci_review

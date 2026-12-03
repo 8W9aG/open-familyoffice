@@ -1,0 +1,9 @@
+name: S&P DJI's quarterly index rebalance, after the close of the third Friday of March, June, September and December
+market: economic
+venue: S&P Dow Jones Indices
+regulated: false
+currency: USD
+tradable: false
+sources:
+  - dataset: macro-calendar
+    symbol: market.sp_rebalance

@@ -29,7 +29,7 @@ from open_familyoffice import (
     eia,
     filings,
     insiders,
-    market_calendar,
+    market_events,
     membership,
     releases,
     spincos,
@@ -440,13 +440,13 @@ def macro_calendar(symbol: str, horizon: str, last: str | None) -> list[Bar]:
             as ``release.50`` (:data:`releases.RELEASES`), an auction's ``auction.<key>`` or
             ``result.<key>``, an EIA report's ``wpsr.<series>`` or ``ngs.<series>``, or a
             central bank's ``<bank>.decision`` or ``<bank>.ahead``, such as ``ecb.ahead``, or a
-            series of NYSE's calendar, ``market.<series>`` (:data:`market_calendar.SERIES`).
+            series of NYSE's calendar, ``market.<series>`` (:func:`market_events.pull`).
         horizon: Unused: an event has no horizon.
         last: Unused: every pull reads every page.
 
     Returns:
         The series' events (:func:`fomc.bars`, :func:`releases.bars`, :func:`auctions.bars`,
-        :func:`eia.bars`, :func:`central_banks.bars` or :func:`market_calendar.bars`). An
+        :func:`eia.bars`, :func:`central_banks.bars` or :func:`market_events.pull`). An
         auction key that no auction has gives none.
 
     Raises:
@@ -457,8 +457,8 @@ def macro_calendar(symbol: str, horizon: str, last: str | None) -> list[Bar]:
     del horizon, last  # an event has no horizon, and every pull reads every page
     # A symbol with a second dot is refused whichever dot splits it.
     source, _, series = symbol.partition(".")  # pragma: no mutate, equivalent
-    if source == market_calendar.FAMILY:  # NYSE's calendar and its rules' events (#1394)
-        return market_calendar.pull(series)
+    if source == market_events.FAMILY:  # NYSE's calendar and its rules' events (#1394)
+        return market_events.pull(series)  # with #1685's index reviews, VIX and crypto
     if source in central_banks.BANKS:  # the other central banks' decisions (#1399)
         return central_banks.pull(source, series, central_bank_pages.read)
     if source in (auctions.EVENT, auctions.RESULT, eia.WPSR, eia.NGS):  # #1395, EIA's #1397

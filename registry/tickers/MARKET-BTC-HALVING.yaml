@@ -1,0 +1,9 @@
+name: Bitcoin's halvings, at their blocks' times
+market: economic
+venue: Bitcoin network
+regulated: false
+currency: USD
+tradable: false
+sources:
+  - dataset: macro-calendar
+    symbol: market.btc_halving
