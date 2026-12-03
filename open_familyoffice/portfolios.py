@@ -20,7 +20,15 @@ from collections.abc import Mapping, MutableMapping, Sequence
 from dataclasses import replace
 from datetime import datetime
 
-from open_familyoffice import betas, cash, fee_venues, fragility, fxcarry, portfolio_weights
+from open_familyoffice import (
+    betas,
+    cash,
+    fee_venues,
+    fragility,
+    futures,
+    fxcarry,
+    portfolio_weights,
+)
 from open_familyoffice import capital as use
 from open_familyoffice.actions import CLOSE, basis
 from open_familyoffice.benchmarks import Policy
@@ -264,6 +272,8 @@ def evaluate_portfolio(  # long-function: one run, then its members, benchmarks 
         dividends=net_dividends(m.dividends, money, settings.regime),
         cash=cash.bill_returns(records.get(cash.RISK_FREE, ()), m.times),
     )
+    # A future's fill is charged in contracts, and it pays its rolls, as in the harness (#391).
+    m = futures.priced(m, {t: registry.tickers[t].contract for t in tickers})
     m = fxcarry.carried(m, registry, records)  # each pair earns its rates' gap (#1081)
     m = fee_venues.venued(m, registry)  # a spot crypto pair pays its exchange's fees (#1347)
     model, capital, feed = settings.venue, settings.capital, settings.feed
