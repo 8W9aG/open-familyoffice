@@ -198,3 +198,63 @@ def test_get_sends_a_generic_agent_and_parses_json(monkeypatch):
     monkeypatch.setattr(coinbase.web, "read", read)
     assert coinbase.get("https://api.exchange.coinbase.com/products") == [{"id": "X"}]
     assert seen == {"agent": "open-familyoffice", "timeout": 60, "slept": coinbase.GAP}
+
+
+def _bars(*closes):
+    start = datetime(2017, 3, 1, tzinfo=UTC)
+    return [coinbase.bar([int((start + timedelta(hours=i)).timestamp()), c, c, c, c, 1.0])
+            for i, c in enumerate(closes)]  # fmt: skip
+
+
+def _closes(bars):
+    return [b.values["Close"] for b in bars]
+
+
+@pytest.mark.parametrize("spike", [50.18, 5.0])  # up, more than twice; down, under half
+def test_a_bad_print_between_two_closes_that_agree_is_dropped_and_logged(spike, caplog):
+    bars = _bars(15.0, 15.86, spike, 15.86, 16.0)
+    with caplog.at_level("WARNING", logger="open_familyoffice.coinbase"):
+        kept = coinbase.bad_prints("ETH-USD", bars)
+    assert _closes(kept) == [15.0, 15.86, 15.86, 16.0]
+    assert caplog.messages == [f"coinbase ETH-USD: dropped the bad print at {bars[2].time}, "
+                               f"close {spike} between 15.86 and 15.86"]  # fmt: skip
+
+
+def test_the_spike_must_pass_both_neighbours_not_only_the_nearer():
+    # 2.1 times 10, but under twice 10.9: the neighbours agree within 10%, and it stays.
+    assert _closes(coinbase.bad_prints("X", _bars(10.0, 21.0, 10.9))) == [10.0, 21.0, 10.9]
+    assert _closes(coinbase.bad_prints("X", _bars(10.9, 5.2, 10.0))) == [10.9, 5.2, 10.0]
+    # Just past both: twice the larger, and half the smaller.
+    assert _closes(coinbase.bad_prints("X", _bars(10.0, 21.9, 10.9))) == [10.0, 10.9]
+    assert _closes(coinbase.bad_prints("X", _bars(10.9, 4.9, 10.0))) == [10.9, 10.0]
+
+
+def test_the_limits_themselves_are_kept():
+    assert _closes(coinbase.bad_prints("X", _bars(10.0, 22.0, 11.0))) == [10.0, 22.0, 11.0]
+    assert _closes(coinbase.bad_prints("X", _bars(11.0, 5.0, 10.0))) == [11.0, 5.0, 10.0]
+
+
+def test_a_spike_between_closes_that_disagree_is_a_real_move():
+    # BTC-USD on 2015-01-12: 360, 184, 260. The neighbours are 38% apart.
+    assert _closes(coinbase.bad_prints("X", _bars(360.0, 100.0, 260.0))) == [360.0, 100.0, 260.0]
+    # Just over 10% apart is too far; exactly 10% agrees.
+    assert _closes(coinbase.bad_prints("X", _bars(10.0, 30.0, 11.01))) == [10.0, 30.0, 11.01]
+    assert _closes(coinbase.bad_prints("X", _bars(10.0, 30.0, 11.0))) == [10.0, 11.0]
+
+
+def test_the_first_and_last_bars_and_two_bad_prints_in_a_row_stay():
+    assert coinbase.bad_prints("X", []) == []
+    assert _closes(coinbase.bad_prints("X", _bars(50.0))) == [50.0]
+    assert _closes(coinbase.bad_prints("X", _bars(50.0, 10.0))) == [50.0, 10.0]
+    assert _closes(coinbase.bad_prints("X", _bars(50.0, 10.0, 10.0, 50.0))) == [50.0, 10.0, 10.0, 50.0]
+    assert _closes(coinbase.bad_prints("X", _bars(10.0, 50.0, 50.0, 10.0))) == [10.0, 50.0, 50.0, 10.0]
+
+
+def test_a_pull_drops_a_bad_print():
+    first = (NOW - timedelta(hours=6)).replace(minute=0)
+    start = int(first.timestamp())
+    closes = [15.86, 15.86, 50.18, 15.86, 16.0]
+    candles = [[start + i * 3600, c, c, c, c, 1.0] for i, c in enumerate(closes)]
+    bars = coinbase.fetch("BTC-USD", HOURLY, None, read=Fake({"BTC-USD": candles}, PRODUCTS),
+                          now=NOW)  # fmt: skip
+    assert _closes(bars) == [15.86, 15.86, 15.86, 16.0]
