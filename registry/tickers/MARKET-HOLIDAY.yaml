@@ -1,0 +1,9 @@
+name: NYSE holidays and ad hoc closures
+market: economic
+venue: New York Stock Exchange
+regulated: false
+currency: USD
+tradable: false
+sources:
+  - dataset: macro-calendar
+    symbol: market.holiday

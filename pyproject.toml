@@ -24,6 +24,8 @@ dependencies = [
     "joblib>=1.2",  # tigramite imports it, but lists it only in its extras
     # The House's transaction reports are PDFs (open_familyoffice/congress.py, #814).
     "pypdf==7.1.0",
+    # NYSE's holidays, ad hoc closures and early closes (open_familyoffice/market_calendar.py, #1394).
+    "exchange-calendars==4.13.4",
 ]
 
 [project.urls]
