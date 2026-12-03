@@ -1,0 +1,33 @@
+name: REITs when the real yield falls
+description: "Banati, van Hofwegen, Wander and Tremblay (2015) find that equity REIT returns carry a positive and rising bond beta from 1994 to 2014, because a REIT's leased buildings and its debt make it behave in part like a long bond. This thesis adds that real yields trend. At the start of each day it holds VNQ if FRED's 10-year TIPS yield (DFII10) is lower than 20 daily bars before, and bills otherwise. The 20-bar window is the one gold-real-yield used, not tuned. The benchmark is VNQ bought and held. It is prelive: it trades nothing until promoted."
+horizon: daily
+status: prelive
+tickers: [VNQ]
+datasets:
+  - {dataset: fred, symbol: DFII10}
+parameters:
+  lookback: 20
+  zero: 0
+rule:
+  score:
+    price: {}
+  when:
+    lt:
+      a:
+        difference:
+          a: {series: {dataset: fred, symbol: DFII10}}
+          b: {lag: {of: {series: {dataset: fred, symbol: DFII10}}, bars: lookback}}
+      b: {value: {name: zero}}
+  sizing:
+    weights: equal
+    side: long
+source:
+  cite: Banati, van Hofwegen, Wander and Tremblay (2015)
+  sample_end: 2014-12-31
+wanted:
+  - dataset: VNQ quoted bid/ask spreads
+    provider: Polygon.io
+    access: paid
+    adds: "VNQ's daily quoted bid/ask spread from 2004, in place of the harness's estimate from daily ranges, which is mostly the bar's volatility."
+    expected: "A truer cost for a rule that trades VNQ about once in ten days. Costs took 126% of this rule's Sharpe ratio before costs, so the verdict rests on the estimate."
+    impact: medium
