@@ -13,7 +13,8 @@ import pytest
 
 from open_familyoffice import autoeval, event_replay, kalshi
 from open_familyoffice.cash import RISK_FREE
-from open_familyoffice.event_replay import NO, YES, Contract, Order, Trade
+from open_familyoffice.event_contracts import daily_closes
+from open_familyoffice.event_replay import NO, YES, Contract, Order, Sell, Trade
 from open_familyoffice.prediction_series import PAYOUT
 from open_familyoffice.store import Bar, Store
 from open_familyoffice.units import Dataset, Registry, Source, Strategy, Ticker
@@ -587,3 +588,94 @@ def test_evaluate_gives_judge_the_runs_case(monkeypatch):
     assert given == [rep.returns]
     excess = statistics.fmean(r - b for r, b in zip(rep.returns, rep.bills, strict=True))
     assert case.excess_after_tax == pytest.approx(excess)
+
+
+def _bid(day: float, price: float, size: float = 1e6) -> Trade:
+    """A taker sale of yes at ``day`` + 1 hour, as a taker buy of no."""
+    return Trade(_at(day) + timedelta(hours=1), price, size, False)
+
+
+def test_sell_takes_only_later_trades_in_which_a_taker_sold_the_side():
+    makers = []
+
+    def fee(price: float, quantity: float, maker: bool) -> float:
+        makers.append(maker)
+        return 0.01 * quantity
+
+    c = _contract(closes=5, trades=[
+        Trade(_at(1), 0.9, 10, False),  # at the exit time: not after it
+        Trade(_at(1) + timedelta(hours=1), 0.6, 10, True),  # a taker bought yes: no bid
+        Trade(_at(1) + timedelta(hours=2), 0.55, 3, False),
+        Trade(_at(2), 0.5, 10, False),
+        Trade(_at(3), 0.4, 10, False),  # at the end: not before it
+    ])  # fmt: skip
+    got = event_replay.sell(c, YES, 5, _at(1), _at(3), fee)
+    assert got == event_replay.Sale(5, pytest.approx(0.55 * 3 + 1.0 - 0.05), pytest.approx(0.05))
+    assert makers == [False, False]
+    # A no holder sells to a taker who bought yes, at 1 less the yes price.
+    got = event_replay.sell(c, NO, 100, _at(1), _at(3), _free)
+    assert got == event_replay.Sale(10, pytest.approx(0.4 * 10), 0.0)
+    # The close ends the sale before the end that the caller gave.
+    assert event_replay.sell(c, YES, 5, _at(1), _at(9), _free).quantity == 5
+    assert event_replay.sell(c, YES, 5, _at(3), _at(9), _free).quantity == 0
+    late = _contract(closes=2.5, trades=c.trades)
+    assert event_replay.sell(late, YES, 50, _at(1), _at(9), _free).quantity == 13
+
+
+def test_fill_gives_the_time_of_its_last_fill():
+    c = _contract(trades=[Trade(_at(0.2), 0.5, 1, True), Trade(_at(0.7), 0.5, 1, True)])
+    assert event_replay.fill(c, YES, _at(0), 10, _free).last == _at(0.7)
+    assert event_replay.fill(c, NO, _at(0), 10, _free).last is None
+
+
+def _wealth(rep: event_replay.Replay, capital: float) -> float:
+    for r in rep.returns:
+        capital *= 1 + r
+    return capital
+
+
+def test_replay_sells_a_held_order_its_hold_days_after_the_last_fill():
+    # Bought 200 at 0.5 on day 1 + 1 hour; the exit opens on day 4 + 1 hour.
+    c = _contract(closes=9, settled=10, payout=0.0, trades=[
+        *_book(1, 0.5), _bid(4, 0.9, 1000), _bid(5, 0.7, 50), _bid(6, 0.6),
+    ])  # fmt: skip
+
+    def step(at: datetime, open_: Sequence[Contract], params: Mapping[str, Any], state: Any):
+        return [Order(c.market, YES, 0.1, hold=3.0) for c in open_], state
+
+    rep = event_replay.replay([c], step, {}, NOW, capital=1000.0, fee=_free)
+    assert rep.sales == 2  # 50 on day 5, then the other 150 on day 6
+    assert rep.position_returns == (pytest.approx(0.4), pytest.approx(0.2))
+    assert _wealth(rep, 1000.0) == pytest.approx(1000.0 - 100.0 + 35.0 + 90.0)
+    ends = [datetime.fromisoformat(t) for t in rep.times]
+    held = [e for e, x in zip(ends, rep.exposures, strict=True) if x > 0]
+    assert held[-1] == _at(6)  # sold during day 6, so nothing is held at day 7
+    assert "2 sales before settlement" in event_replay._reports(rep, 1000.0)[1][1].reason
+    # With no hold, the position waits for its payout of 0.
+    rep = event_replay.replay([c], _buy_all(), {}, NOW, capital=1000.0, fee=_flat)
+    assert rep.sales == 0 and rep.position_returns == (-1.0,)
+
+
+def test_replay_sells_on_a_sell_order_and_charges_the_fee():
+    c = _contract(closes=9, settled=10, payout=0.0, trades=[*_book(1, 0.5), _bid(3, 0.8)])
+
+    def step(at: datetime, open_: Sequence[Contract], params: Mapping[str, Any], state: Any):
+        if at == _at(3):
+            return [Sell("NOT-HELD"), Sell(c.market)], state
+        return ([Order(c.market, YES, 0.1)] if at < _at(2) else []), state
+
+    rep = event_replay.replay([c], step, {}, NOW, capital=1000.0, fee=_flat)
+    assert rep.orders == 1 and rep.filled == 1 and rep.sales == 1  # a sell isn't a buy order
+    # 200 bought at 0.5 with 2.00 of fees; sold at 0.8 less 2.00 of fees.
+    assert rep.fees == pytest.approx(4.0)
+    assert rep.position_returns == (pytest.approx(158.0 / 102.0 - 1.0),)
+    assert _wealth(rep, 1000.0) == pytest.approx(1000.0 - 102.0 + 158.0)
+
+
+def test_daily_closes_carry_the_last_price_forward_from_the_first_trade():
+    c = _contract(trades=[Trade(_at(0) + timedelta(hours=1), 0.4, 1, True),
+                          Trade(_at(2) + timedelta(hours=3), 0.6, 1, True)])  # fmt: skip
+    at = _at(4) + timedelta(hours=5)
+    assert daily_closes(c, at, 10) == [0.4, 0.4, 0.6, 0.6]
+    assert daily_closes(c, at, 2) == [0.6, 0.6]
+    assert daily_closes(c, _at(0.5), 3) == []

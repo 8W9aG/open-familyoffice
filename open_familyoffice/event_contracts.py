@@ -13,7 +13,7 @@ import functools
 import importlib
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, replace
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from typing import Any
 
 from open_familyoffice import kalshi
@@ -117,18 +117,59 @@ class Order:
         side: :data:`YES` or :data:`NO`.
         stake: The share of the bankroll to spend on it, before fees.
         limit: None to buy as a taker. Else the price of one contract of the side at which
-            the order rests on the book as a maker (:func:`event_replay.fill`).
+            the order rests on the book as a maker (:func:`contract_fills.fill`).
+        hold: None to hold to settlement. Else the days after the order's last fill at which
+            the replay starts to sell the position (:func:`contract_fills.sell`).
     """
 
     market: str
     side: str
     stake: float
     limit: float | None = None
+    hold: float | None = None
+
+
+@dataclass(frozen=True)
+class Sell:
+    """A strategy's order to sell all that it holds of a contract, before settlement.
+
+    The replay sells as a taker from the time of the decision (:func:`contract_fills.sell`).
+    A sell of a contract that isn't held does nothing.
+
+    Attributes:
+        market: The contract's market id.
+    """
+
+    market: str
 
 
 StepFn = Callable[
-    [datetime, Sequence[Contract], Mapping[str, Any], Any], tuple[Sequence[Order], Any]
+    [datetime, Sequence[Contract], Mapping[str, Any], Any], tuple[Sequence[Order | Sell], Any]
 ]
+
+
+def daily_closes(contract: Contract, at: datetime, count: int) -> list[float]:
+    """A contract's daily closes: the last traded yes price at or before each 00:00 UTC.
+
+    A day with no trade carries the last close forward. A day before the first trade has no
+    close.
+
+    Args:
+        contract: The contract, as known at ``at``.
+        at: The time of the decision. The newest close is at the last 00:00 UTC at or before it.
+        count: The most closes to give.
+
+    Returns:
+        Up to ``count`` closes, the oldest first.
+    """
+    day = datetime(at.year, at.month, at.day, tzinfo=UTC)
+    closes = []
+    for k in range(count):
+        last = contract.last(day - timedelta(days=k))
+        if last is None:
+            break
+        closes.append(last.price)
+    return closes[::-1]
 
 
 def is_contracts(registry: Registry, strategy: Strategy) -> bool:
