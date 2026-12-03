@@ -2,6 +2,12 @@
 
 Draw `draw-1203092617`: a revise draw of `eurusd-carry` for a monthly strategy in the fx market. This is a new trial in `eurusd-carry`'s family, not a replacement. This thesis was written before any test.
 
+## In brief
+
+- **Claim:** EURUSD's carry pays in calm currency markets, so holding it only then beats bills and `eurusd-carry`.
+- **Rule:** Each month, hold EURUSD on the side of the higher 3-month rate while its 21-day volatility is below its 252-day median, else bills.
+- **Result:** Sharpe +0.07 against EURUSD's -0.11 from 2005 to 2026, with a drawdown of 23% against 39%; rejected.
+
 ## The claim
 
 The carry on EURUSD pays in calm currency markets and loses its gains when FX volatility rises. So hold `eurusd-carry`'s side of the pair only while EURUSD's own one-month volatility is below its median of the last year, and hold bills otherwise. The gated rule earns more than bills after costs, and has a higher Sharpe ratio and a smaller drawdown than `eurusd-carry`.
@@ -36,3 +42,34 @@ Earlier calm filters on single carry currencies (`aud-calm-filter`, `yen-calm-fi
 Expected: the book in bills about half the months, a net Sharpe ratio above `eurusd-carry`'s +0.14, a maximum drawdown well below its 43%, and a mean excess over bills above zero.
 
 Refuted if the mean excess over bills after costs is at or below zero, or the net Sharpe ratio is at or below `eurusd-carry`'s +0.14, or the deflated Sharpe ratio is below the harness's level.
+
+## The result
+
+The test: `scripts/backtest.py eurusd-carry-calm-fx`, on Yahoo's daily EURUSD from 2005-01-04 to 2026-12-02 (5,685 periods), with both rates as known at the time, the pair's carry, idle cash at the three-month bill rate and IBKR's FX commission. The gate needs 21 + 252 days of prices, so the run starts a year after `eurusd-carry`'s. The family now has 2 trials, so `eurusd-carry` was run again with `--family`. Its verdict stays rejected, and its record now gives a net Sharpe ratio of +0.01 and a drawdown of 40% from 2003.
+
+**Verdict label: rejected.** The deflated Sharpe ratio is 0.546 against the level 0.95, over 2 trials. StepM doesn't reject a zero alpha. The mean excess over EURUSD after costs is +0.000060 a period, and over cash +0.000015.
+
+| Metric | Strategy, net | EURUSD bought and held |
+| --- | --- | --- |
+| Total | +56.5% | +0.6% |
+| A year | +2.1% | +0.0% |
+| Volatility | 5.7% | 11.1% |
+| Sharpe ratio | +0.07 | −0.11 |
+| Max drawdown | −23.3% | −38.6% |
+
+The book was in the market 54% of the days, with a mean gross exposure of 54%. Costs came to 17.4% of capital, and took 26% of the Sharpe ratio before costs.
+
+**After the source.** The paper's sample ends on 2009-08-31. Over the 4,492 periods after it, the rule's Sharpe ratio was +0.35 against EURUSD's −0.07, with a mean excess of +0.010% a period. Before it, over 1,193 periods, the rule's mean excess over EURUSD was below zero. So the gate held up after the source's date, but the span before it is short and holds 2008.
+
+**The thesis did not hold.** It named three refutations. The mean excess over bills is above zero, so the first doesn't apply. The net Sharpe ratio is +0.07, below the +0.14 that `eurusd-carry`'s write-up gave, so the second applies. Against `eurusd-carry`'s rerun record, +0.01 from 2003, the gated rule is higher, but the spans differ by a year. The DSR is under the level, so the third applies. The gate did what the mechanism said about risk: it halved the volatility and cut the drawdown from 40% to 23%. It didn't make the carry pay enough to tell from luck.
+
+## What it did without
+
+- **Global FX volatility.** The paper's factor is the mean absolute daily change across many currencies. The rule reads one pair's own volatility, which misses an unwind that starts in other pairs. The `wanted` entry asks for the cross-section or an implied-volatility index.
+- **A cross-section of carry.** One pair, as in `eurusd-carry`.
+- **The early years.** Yahoo's EURUSD starts in December 2003, and the gate needs a year more.
+- **A tick check.** The harness flags bad ticks in 2008's EURUSD bars, moves of up to 17% in a day, which may be data errors.
+
+## Literature issues opened
+
+None. Both sources are reviewed already (`docs/literature/carry-fx-volatility.md`, `docs/literature/carry.md`).
