@@ -1,0 +1,32 @@
+name: Intraday momentum in Treasury futures into the settlement
+description: "Baltussen, Da, Lammers and Martens's hedging-demand intraday momentum (2021), on 10-year and 30-year Treasury futures (ZN, ZB). At 13:00 New York time it takes the sign of each future's return over the last 21 hourly bars, from the last 15:00 settlement to 13:00, and holds that position, long or short, in equal shares from 14:00 to the 15:00 settlement, and bills otherwise. The benchmark is 1/N of the two held long. It is prelive: it trades nothing until promoted. Its hourly bars come from Yahoo, which keeps about 730 days of them, and the futures' spreads are range-estimated. No free source has long hourly bars of CME futures, so it waits for a paid one, such as Databento's CME data (#1360, #464, #1175)."
+horizon: hourly
+status: prelive
+tickers: [ZN, ZB]
+parameters:
+  rest_of_day: 21
+  entry_start: 13
+  entry_end: 14
+rule:
+  score:
+    return:
+      of: {price: {}}
+      window: rest_of_day
+  when:
+    and:
+      of:
+        - ge: {a: {clock: {zone: America/New_York}}, b: {value: {name: entry_start}}}
+        - lt: {a: {clock: {zone: America/New_York}}, b: {value: {name: entry_end}}}
+  sizing:
+    weights: equal
+    side: sign
+source:
+  cite: Baltussen, Da, Lammers and Martens (2021)
+  published: 2021
+wanted:
+  - dataset: databento-cme
+    provider: Databento
+    access: paid
+    adds: hourly and minute bars of CME Treasury futures (ZN, ZB) back to 2010, in place of Yahoo's 730 days
+    expected: a test with the power to see a sub-basis-point edge, and the paper's last-half-hour window
+    impact: medium
