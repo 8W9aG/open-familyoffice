@@ -1,0 +1,9 @@
+name: Reserve Bank of Australia policy decisions, scheduled and unscheduled
+market: economic
+venue: Reserve Bank of Australia, Monetary Policy Board
+regulated: false
+currency: AUD
+tradable: false
+sources:
+  - dataset: macro-calendar
+    symbol: rba.decision

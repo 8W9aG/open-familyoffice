@@ -1,0 +1,9 @@
+name: Weekdays to the next scheduled ECB decision
+market: economic
+venue: European Central Bank, Governing Council
+regulated: false
+currency: EUR
+tradable: false
+sources:
+  - dataset: macro-calendar
+    symbol: ecb.ahead
