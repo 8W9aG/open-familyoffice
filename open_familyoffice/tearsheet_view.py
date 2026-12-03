@@ -135,6 +135,27 @@ def _paid(series: Sequence[Sequence[Any]], bills: Sequence[float], cash: bool) -
     return [float(r[2]) for r in series] if cash else []
 
 
+def _years(record: Evaluation | None, kept: Recorded | None) -> float:
+    """The span in years that a record's ratios are a year over.
+
+    Args:
+        record: The store's latest evaluation, or None.
+        kept: The recorded backtest, read only when ``record`` is None.
+
+    Returns:
+        The evaluation's span from its first to its last period end, else the recorded
+        backtest's from its start to its end. 0 with no series, and with neither record.
+    """
+    if record is not None:
+        series = record.series
+        return (datetime.fromisoformat(series[-1][0]) - datetime.fromisoformat(series[0][0])
+                ).days / YEAR if series else 0.0  # fmt: skip
+    if kept is None:
+        return 0.0
+    return (datetime.fromisoformat(kept.record["end"]) -
+            datetime.fromisoformat(kept.record["start"])).days / YEAR  # fmt: skip
+
+
 def _sides(
     record: Evaluation | None, kept: Recorded | None, cash: bool
 ) -> tuple[dict[str, float], dict[str, float], bool] | None:
@@ -151,8 +172,7 @@ def _sides(
     """
     if record is not None:
         series = record.series
-        years = (datetime.fromisoformat(series[-1][0]) - datetime.fromisoformat(series[0][0])
-                 ).days / YEAR if series else 0.0  # fmt: skip
+        years = _years(record, kept)
         if years <= 0:
             return None
         bills = _paid(series, record.bills, cash)  # the ratios are over the bills (#1348)
@@ -164,8 +184,7 @@ def _sides(
         over = bool(kept.bills)
         # An older record has no Sortino ratio in its tables. Its series gives one (#1346).
         if kept_series := kept.series:
-            years = (datetime.fromisoformat(kept.record["end"]) -
-                     datetime.fromisoformat(kept.record["start"])).days / YEAR  # fmt: skip
+            years = _years(None, kept)
             if years > 0:
                 paid = _paid(kept_series, kept.bills, cash)
                 over = bool(paid)

@@ -11,6 +11,11 @@
 {% for id in ids %}{{ unit_link(root, kind, id) }}{% if not loop.last %}, {% endif %}{% else %}<span class="text-slate-500">—</span>{% endfor %}
 {%- endmacro %}
 
+{# How a portfolio weights its strategies: its rule, else "fixed" when its holdings give weights, else "equal" (#1356). #}
+{% macro scheme(p) -%}
+{{ p.weighting or ("fixed" if p.holdings and p.holdings[0].weight is not none else "equal") }}
+{%- endmacro %}
+
 {# The trail back to the kind's index page. #}
 {% macro trail(root, kind, title, unit=none) -%}
 <nav class="mb-4 text-xs text-slate-500" aria-label="Breadcrumb"><a class="underline" href="{{ root }}index.html">Home</a> / {% if unit %}<a class="underline" href="{{ root }}{{ kind }}/index.html">{{ title }}</a> / <span class="font-mono">{{ unit }}</span>{% else %}{{ title }}{% endif %}</nav>

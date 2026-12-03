@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% from "_units.html" import trail, fact, head, unit_link, unit_links %}
+{% from "_units.html" import trail, fact, head, unit_link, unit_links, scheme %}
 {% from "_tearsheet.html" import pill, verdict_badge, stat_tiles, brief_or_description, full_writeup, evidence with context %}
 {% block title %}{{ unit.name }} · {{ title }} · {{ site_title }}{% endblock %}
 {% block content %}
@@ -26,7 +26,7 @@
   </table>
 </div>
 <dl class="mt-6 divide-y divide-slate-200 dark:divide-slate-800">
-  {% call fact("Weighting") %}{{ unit.weighting or ("fixed" if unit.holdings[0].weight is not none else "equal") }}{% if unit.window %} ({{ unit.window }}-bar trailing window){% endif %}{% endcall %}
+  {% call fact("Weighting") %}{{ scheme(unit) }}{% if unit.window %} ({{ unit.window }}-bar trailing window){% endif %}{% endcall %}
   {% call fact("Tickers") %}{{ unit_links(root, "tickers", unit.tickers) }}{% endcall %}
 </dl>
 {% if unit.wanted %}

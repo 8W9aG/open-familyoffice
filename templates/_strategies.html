@@ -1,74 +1,11 @@
 {% extends "base.html" %}
-{# The strategies' index pages (#1056): strategy_index.pages gives "view" ("index", "top" or "newest"), "rows", "recent" and "counts". #}
-{% from "_units.html" import trail, head %}
-{% set verdict_style = {"rejected": "bg-red-100 text-red-900 dark:bg-red-950 dark:text-red-100",
-                        "candidate": "bg-amber-100 text-amber-900 dark:bg-amber-950 dark:text-amber-100",
-                        "paper trade": "bg-green-100 text-green-900 dark:bg-green-950 dark:text-green-100"} %}
-{% macro pill(word) -%}
-<span class="whitespace-nowrap rounded-full border border-slate-300 px-2 py-0.5 text-xs text-slate-700 dark:border-slate-700 dark:text-slate-300">{{ word }}</span>
-{%- endmacro %}
+{# The strategies' index pages (#1056): the shared layout is in _unit_index.html. #}
+{% from "_unit_index.html" import index, pill, number with context %}
 
-{% macro number(value, form) -%}{{ form.format(value) if value is not none else "—" }}{%- endmacro %}
-
-{# One table of strategies, in the order given. #}
-{% macro table(rows, empty) %}
-{% set time_label = metric_label("time in market") %}
-{% set eff_label = metric_label("capital efficiency") %}
-<div class="mt-4 overflow-x-auto rounded-lg border border-slate-200 dark:border-slate-800">
-  <table class="w-full text-left text-sm">
-    {{ head(["Strategy", "Verdict", "A year", "Sharpe", "Max drawdown", time_label, eff_label, "DSR", "Trials", "Pool score", "Added"], right=["A year", "Sharpe", "Max drawdown", time_label, eff_label, "DSR", "Trials", "Pool score"]) }}
-    <tbody class="divide-y divide-slate-200 dark:divide-slate-800">
-      {% for r in rows %}
-      <tr>
-        <td class="min-w-[12rem] px-3 py-2">
-          <a class="font-medium underline-offset-2 hover:underline" href="{{ root }}strategies/{{ r.unit.id }}.html">{{ r.unit.name }}</a>
-          <div class="mt-1 flex flex-wrap items-center gap-1 text-xs text-slate-500"><span>{{ r.unit.id }}</span> {{ pill(r.unit.horizon) }} {{ pill(r.unit.status) }}</div>
-        </td>
-        <td class="whitespace-nowrap px-3 py-2">{% if r.verdict %}<span class="rounded px-2 py-0.5 text-xs font-semibold {{ verdict_style.get(r.verdict, 'bg-slate-100 text-slate-900 dark:bg-slate-800 dark:text-slate-100') }}">{{ r.verdict | capitalize }}</span>{% if r.source == "backtest" %} <span class="text-xs text-slate-500">(backtest)</span>{% endif %}{% else %}<span class="text-slate-500">not evaluated</span>{% endif %}</td>
-        <td class="px-3 py-2 text-right tabular-nums">{{ number(r.a_year, "{:+.1%}") }}</td>
-        <td class="px-3 py-2 text-right tabular-nums">{{ number(r.sharpe, "{:+.2f}") }}</td>
-        <td class="px-3 py-2 text-right tabular-nums">{{ number(r.drawdown, "{:.1%}") }}</td>
-        <td class="px-3 py-2 text-right tabular-nums">{{ metric_text("time in market", r.time_in_market) }}</td>
-        <td class="px-3 py-2 text-right tabular-nums">{{ metric_text("capital efficiency", r.capital_efficiency) }}</td>
-        <td class="px-3 py-2 text-right tabular-nums">{{ number(r.dsr, "{:.2f}") }}</td>
-        <td class="px-3 py-2 text-right tabular-nums">{{ number(r.trials, "{:,}") }}</td>
-        <td class="px-3 py-2 text-right tabular-nums">{{ number(r.score, "{:.6f}") }}</td>
-        <td class="whitespace-nowrap px-3 py-2 tabular-nums">{{ shown(r.added) }}</td>
-      </tr>
-      {% else %}
-      <tr><td colspan="11" class="px-3 py-4 text-center text-slate-500">{{ empty }}</td></tr>
-      {% endfor %}
-    </tbody>
-  </table>
-</div>
-{% endmacro %}
-
-{% set ranking %}Ranked by the verdict first (paper trade, then candidate, then rejected, then not evaluated), then by the net Sharpe ratio, highest first. The numbers are net of costs, from the evaluation on the Volume, else the backtest in the repo.{% endset %}
+{% macro tags(unit) %}{{ pill(unit.horizon) }} {{ pill(unit.status) }}{% endmacro %}
+{% macro score(r) %}{{ number(r.score, "{:.6f}") }}{% endmacro %}
 
 {% block title %}{{ title }} · {{ site_title }}{% endblock %}
 {% block content %}
-{{ trail(root, kind, title) }}
-<h1 class="text-2xl font-semibold">{% if view == "top" %}Every strategy, best first{% elif view == "newest" %}Every strategy, newest first{% else %}{{ title }}{% endif %}</h1>
-<p class="mt-2 max-w-prose text-sm text-slate-600 dark:text-slate-400">The rules that turn data into actions on one or more tickers. Every strategy tried is listed, the rejected ones too: the whole search shows, so a reader can judge the winners against it.</p>
-<p class="mt-2 max-w-prose text-sm tabular-nums text-slate-700 dark:text-slate-300">{{ units | length }} strateg{{ "y" if units | length == 1 else "ies" }}{% for name, n in counts.items() %}{{ ":" if loop.first else "," }} {{ n }} {{ name }}{% endfor %}.</p>
-{% if view == "index" %}
-<h2 class="mt-8 text-lg font-semibold">The 10 best performing</h2>
-<p class="mt-1 max-w-prose text-sm text-slate-600 dark:text-slate-400">{{ ranking }}</p>
-{{ table(rows, "No strategies yet.") }}
-<p class="mt-2 text-sm"><a class="underline underline-offset-2" href="{{ root }}strategies/top.html">View all {{ units | length }}, best first</a></p>
-<h2 class="mt-8 text-lg font-semibold">The 10 newest</h2>
-<p class="mt-1 max-w-prose text-sm text-slate-600 dark:text-slate-400">By the date each strategy was added to the registry.</p>
-{{ table(recent, "No strategies yet.") }}
-<p class="mt-2 text-sm"><a class="underline underline-offset-2" href="{{ root }}strategies/newest.html">View all {{ units | length }}, newest first</a></p>
-{% else %}
-<nav class="mt-4 flex flex-wrap gap-2 text-sm" aria-label="Order">
-  {% for page, name in [("top", "Best first"), ("newest", "Newest first")] %}
-  {% if page == view %}<span class="rounded-full bg-slate-900 px-3 py-1 text-white dark:bg-slate-100 dark:text-slate-900" aria-current="page">{{ name }}</span>{% else %}<a class="rounded-full border border-slate-300 px-3 py-1 underline-offset-2 hover:underline dark:border-slate-700" href="{{ root }}strategies/{{ page }}.html">{{ name }}</a>{% endif %}
-  {% endfor %}
-  <a class="px-3 py-1 underline underline-offset-2" href="{{ root }}strategies/index.html">Back to the overview</a>
-</nav>
-<p class="mt-3 max-w-prose text-sm text-slate-600 dark:text-slate-400">{% if view == "top" %}{{ ranking }}{% else %}By the date each strategy was added to the registry.{% endif %}</p>
-{{ table(rows, "No strategies yet.") }}
-{% endif %}
-<p class="mt-4 max-w-prose text-xs text-slate-600 dark:text-slate-400">Time in market: the share of periods with a position. Capital efficiency: the return a year over the bill rate, per unit of capital in use (mean gross exposure); see <a class="underline underline-offset-2" href="{{ repo_url }}/blob/main/docs/soundness.md">docs/soundness.md</a> (M10).</p>
+{{ index("strategy", "strategies", "The rules that turn data into actions on one or more tickers.", tags, [("Pool score", score, true)]) }}
 {% endblock %}
