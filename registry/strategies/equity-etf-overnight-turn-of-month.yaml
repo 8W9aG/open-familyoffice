@@ -1,0 +1,29 @@
+name: Small-cap and emerging-market ETFs held overnight at the turn of the month
+description: "A revision of equity-etf-overnight that trades the night premium of Lou, Polk and Skouras (2019) only at the turn of the month (McConnell and Xu 2008). On the month's last two weekdays and its first two, it buys the iShares Russell 2000 ETF (IWM) and the iShares MSCI Emerging Markets ETF (EEM) in equal shares on the 15:30 New York bar, filling at the 16:00 close, and holds them over the night and the 09:30 to 10:30 bar. At all other times it holds three-month bills. It trades about 48 nights a year in place of about 250, to cut the daily round trip that rejected the earlier unit. The calendar has no holidays. Yahoo keeps about two years of hourly bars, so the test has little power. The benchmark is cash (the three-month bill rate). It is prelive: it trades nothing until promoted."
+horizon: hourly
+status: prelive
+benchmark: cash
+family: equity-etf-overnight
+tickers: [IWM, EEM]
+parameters:
+  close_hour: 15.5
+  end_days: 2
+  start_days: 2
+rule:
+  score: price
+  when: clock(America/New_York) >= $close_hour and (month_end(weekdays) <= $end_days or month_start(weekdays) <= $start_days)
+  sizing:
+    weights: equal
+    side: long
+source:
+  cite: Lou, Polk and Skouras (2019)
+  sample_end: 2013
+  published: 2019
+wanted:
+  - dataset: polygon-us-etf-intraday
+    provider: Polygon.io
+    access: paid
+    cost: "$29/month"
+    adds: "Twenty years of intraday bars for IWM and EEM, with the official open, in place of Yahoo's two years of hourly bars."
+    expected: "About 1,000 turn-of-month nights over a sample with crises, in place of about 140, with the power to tell a turn-of-month night from an average one."
+    impact: high
