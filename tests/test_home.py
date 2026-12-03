@@ -1,7 +1,8 @@
 """The home page: the newest units, the leader's time, the promotion rule and the page (#1708)."""
 
 import subprocess
-from datetime import UTC, datetime
+from dataclasses import replace
+from datetime import UTC, datetime, timedelta, timezone
 from types import SimpleNamespace
 
 import pytest
@@ -11,8 +12,10 @@ from markupsafe import Markup
 from open_familyoffice import home, site
 from open_familyoffice import unit_index as si
 from open_familyoffice.backtests import BENCHMARK, NET
+from open_familyoffice.store import Store
 from tests.test_backtests_site import _portfolio_record
-from tests.test_unit_index import TEMPLATES, _git, _row
+from tests.test_tearsheet import _record, _series
+from tests.test_unit_index import TEMPLATES, _git, _portfolios, _row
 from tests.test_units import root  # noqa: F401  (a fixture)
 
 NOW = datetime(2026, 12, 31, tzinfo=UTC)
@@ -90,6 +93,13 @@ def test_an_undated_leader_has_no_known_start_and_an_early_evaluation_stays(stan
     evaluations = {"b": [_evaluation("2026-10-01T00:00:00+00:00", "paper trade", 0.1)]}
     added = {"a": None, "b": "2026-10-02T00:00:00+00:00"}
     assert home.led_since(units, added, evaluations, kept, "b") == "2026-10-01T00:00:00+00:00"
+
+
+def test_due_judges_a_time_in_another_zone_at_its_own_instant():
+    east = datetime(2026, 12, 31, 5, tzinfo=timezone(timedelta(hours=5)))  # 00:00 in UTC
+    best = _row("b", "paper trade", 1.0)
+    assert not home.due(best, "a", "2026-12-03T01:00:00+00:00", east)  # an hour short
+    assert home.due(best, "a", "2026-12-03T00:00:00+00:00", east)
 
 
 def test_due_needs_a_new_best_with_the_verdict_that_led_four_weeks():
@@ -274,3 +284,25 @@ def test_git_failure_gives_no_live_date(monkeypatch, tmp_path):
 
     monkeypatch.setattr(subprocess, "run", broken)
     assert home.went_live(tmp_path, "mix") is None
+
+
+def test_the_leader_s_time_comes_from_the_store_s_evaluations(root, tmp_path):  # noqa: F811
+    _portfolios(root, 1)  # a-00, which leads by its id while neither has a record
+    store = tmp_path / "store"
+    store.mkdir()
+    rows = _series([0.01 * ((-1) ** i) + 0.001 for i in range(60)])
+    Store(store).evaluate(replace(_record(rows, unit="mix"), kind="portfolios"))  # 1 Mar 2026
+    section = site.units_section(root, store, tmp_path / "backtests", now=NOW)
+    site_build.build(tmp_path / "dist", templates=TEMPLATES, sections=(section,))
+    page = (tmp_path / "dist" / "index.html").read_text()
+    assert "It has led the ranking since 1 Mar 2026, but its verdict is not" in page
+    assert "ranking</a> for 4 weeks." in page
+
+
+def test_the_section_writes_the_home_page_with_its_context(root, tmp_path):  # noqa: F811
+    written = {}
+    site.units_section(root, None, tmp_path / "backtests", now=NOW)(
+        lambda rel, template, **context: written.setdefault(rel, (template, context))
+    )
+    template, context = written["index.html"]
+    assert template == "index.html" and context["home"] is True and context["lead"] == 4

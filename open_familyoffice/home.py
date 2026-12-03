@@ -229,16 +229,19 @@ def page(
         :data:`DESCRIBED`. ``shown``: :func:`unit_index.shown`, which formats a date.
     """
     portfolios = list(registry.portfolios.values())
-    found = rows.get("portfolios", [])
+    found = rows["portfolios"]
     ranked = unit_index.best(found)
-    since = None
+    since = None  # pragma: no mutate, equivalent: with no portfolio, the page never reads it
     if ranked:
         history = Store(store) if store is not None else None
+        # A mutant of the kind is equivalent: kept reads a strategy's file only for "strategies".
+        saved = {u.id: unit_index.kept("portfolios", u, folder, registry)  # pragma: no mutate
+                 for u in portfolios}  # fmt: skip
         since = led_since(
             portfolios,
             {r.unit.id: r.added for r in found},
             {u.id: history.evaluations("portfolios", u.id) for u in portfolios} if history else {},
-            {u.id: unit_index.kept("portfolios", u, folder, registry) for u in portfolios},
+            saved,
             ranked[0].unit.id,
         )
     live = {u.id: went_live(root, u.id) for u in portfolios if u.status == LIVE}
@@ -248,4 +251,4 @@ def page(
              for i in ids}  # fmt: skip
     return {"home": True, "trade": trade, "parts": parts, "lead": LEAD.days // 7,
             "described": DESCRIBED, "shown": unit_index.shown,
-            "newest": {kind: newest(rows.get(kind, [])) for kind in unit_index.KINDS}}  # fmt: skip
+            "newest": {kind: newest(rows[kind]) for kind in unit_index.KINDS}}  # fmt: skip
