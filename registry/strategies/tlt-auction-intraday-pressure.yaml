@@ -1,0 +1,55 @@
+name: Long-term Treasuries short in the hours before a long-bond auction and long after it
+description: "The intraday auction cycle of Fleming, Liu and Nguyen (2026): yields rise in the hours before each Treasury auction and fall back in the hours after its results. On the day of each 10-year note, 20-year bond or 30-year bond auction (macro-calendar auction.note-10y, auction.bond-20y, auction.bond-30y, reopenings included), usually closing at 13:00 ET, it holds TLT (iShares 20+ year Treasury bond ETF) short from 10:30 to 12:30 ET and long from 13:30 to 16:00 ET. It is flat in the hour that holds the auction, and holds three-month Treasury bills at all other hours. Its hourly bars of TLT come from Alpha Vantage and start in July 2002. The benchmark is cash (DTB3). It is prelive: it trades nothing until promoted."
+horizon: hourly
+status: prelive
+tickers: [TLT]
+benchmark: cash
+datasets:
+  - {dataset: macro-calendar, symbol: auction.note-10y}
+  - {dataset: macro-calendar, symbol: auction.bond-20y}
+  - {dataset: macro-calendar, symbol: auction.bond-30y}
+parameters:
+  short_from: 4
+  short_to: 2
+  long_lead: 1
+  long_trail: 2
+rule:
+  score:
+    difference:
+      a:
+        or:
+          of:
+            - before: {dataset: macro-calendar, symbol: auction.note-10y, hours: long_lead}
+            - after: {dataset: macro-calendar, symbol: auction.note-10y, hours: long_trail}
+            - before: {dataset: macro-calendar, symbol: auction.bond-20y, hours: long_lead}
+            - after: {dataset: macro-calendar, symbol: auction.bond-20y, hours: long_trail}
+            - before: {dataset: macro-calendar, symbol: auction.bond-30y, hours: long_lead}
+            - after: {dataset: macro-calendar, symbol: auction.bond-30y, hours: long_trail}
+      b:
+        and:
+          of:
+            - or:
+                of:
+                  - before: {dataset: macro-calendar, symbol: auction.note-10y, hours: short_from}
+                  - before: {dataset: macro-calendar, symbol: auction.bond-20y, hours: short_from}
+                  - before: {dataset: macro-calendar, symbol: auction.bond-30y, hours: short_from}
+            - not:
+                of:
+                  or:
+                    of:
+                      - before: {dataset: macro-calendar, symbol: auction.note-10y, hours: short_to}
+                      - before: {dataset: macro-calendar, symbol: auction.bond-20y, hours: short_to}
+                      - before: {dataset: macro-calendar, symbol: auction.bond-30y, hours: short_to}
+  sizing:
+    weights: equal
+    side: sign
+source:
+  cite: Fleming, Liu and Nguyen (2026)
+  sample_end: 2024-07-31
+wanted:
+  - dataset: brokertec-on-the-run-treasuries
+    provider: CME DataMine (BrokerTec)
+    access: paid
+    adds: "One-minute trades and quotes of the on-the-run 10-year note and 30-year bond, which Fleming, Liu and Nguyen (2026) measure, in place of hourly bars of an ETF that holds older bonds."
+    expected: "The windows of the paper exactly (180 minutes before the close, 180 minutes after the results), and a test of whether the pressure after 2024 is gone from the cash market or only from TLT."
+    impact: medium
