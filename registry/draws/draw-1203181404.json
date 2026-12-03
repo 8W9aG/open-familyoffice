@@ -1,0 +1,37 @@
+{
+  "id": "draw-1203181404",
+  "drawn_at": "2026-12-03T18:14:04.650621+00:00",
+  "seed": 650621,
+  "kind": "strategies",
+  "mode": "explore",
+  "market": "prediction markets",
+  "horizon": "weekly",
+  "unit": null,
+  "notes": [
+    "mode: no strategies in prediction markets at weekly to revise, so explore"
+  ],
+  "redraws": [
+    "market futures options: no registered dataset prices it",
+    "market options: no registered dataset prices it"
+  ],
+  "suggestions": {
+    "tickers": [
+      "POLYMARKET-BTC-DAILY",
+      "KALSHI-CPI",
+      "KALSHI-PAYROLLS",
+      "KALSHI-FED"
+    ],
+    "datasets": [
+      "polymarket",
+      "kalshi"
+    ],
+    "signals": [
+      "aqr-data-library",
+      "databento-cme",
+      "alpha-vantage",
+      "sec-xbrl",
+      "norgate-futures"
+    ]
+  },
+  "branch": "experiment/draw-1203181404"
+}
