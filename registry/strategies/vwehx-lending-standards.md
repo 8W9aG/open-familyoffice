@@ -2,6 +2,12 @@
 
 Draw `draw-1203224943`: a revise draw for a quarterly strategy in the bonds market, on `hyg-lending-standards`. This thesis was written before any test.
 
+## In brief
+
+- **Claim:** Banks that tighten their business-loan standards less than before mark a better time to hold high-yield bonds, over five credit cycles.
+- **Rule:** Each quarter, hold VWEHX while the Fed survey's net tightening fell, else bills.
+- **Result:** Sharpe +0.94 against VWEHX's +0.67 from 1990 to 2026, with a drawdown of 9% against 31%; paper trade.
+
 ## What failed in the unit that this revises
 
 `hyg-lending-standards` holds HYG when the Federal Reserve's survey shows less net tightening of business-loan standards than the survey before, and bills otherwise. Its verdict was `paper trade`, but its write-up found that most of its edge is from 2008. From 2010 on, its Sharpe ratio over bills and HYG's were the same, +0.35. HYG starts in 2007, so its test held about three credit cycles (2008, 2020 and 2022), and one of them carried the excess. Its write-up asked for a high-yield total return from before 2007, to test the rule over the 1990–1991 and 2001–2002 cycles too.
@@ -37,3 +43,62 @@ With the split at 2006, this test has 16 years before the source and 20 after it
 Expected: a Sharpe ratio above VWEHX's own, with a smaller drawdown, from 1990 to now. The rule should be out of VWEHX through most of 1990, 2000–2001, 2007–2008 and 2022–2023, and in through the easing of 1992–1997, 2003–2006 and 2010–2014.
 
 Refuted: if the Sharpe ratio is not above VWEHX bought and held, if the excess over VWEHX after the publication is not above 0, or if the harness gives a `rejected` verdict. And the claim that the edge is not from one cycle is refuted if the rule's Sharpe ratio, with the 2007–2009 bars left out, is not above VWEHX's on the same bars.
+
+## The test
+
+`uv run python scripts/backtest.py vwehx-lending-standards`, on 2026-12-03, then `--family` to rerun both members. It ran on daily bars from 1990-10-02 to 2026-12-02 (9,108 bars), as the second trial of the family `hyg-lending-standards`. The first decision is 1990Q4: the rule needs two surveys, and the second, of 1990Q3, counts from its estimated release. The fund needed a new ticker, `VWEHX`, from Yahoo Finance.
+
+## The result
+
+**Verdict: `paper trade`.** The deflated Sharpe ratio is 1.000 over 2 trials, above the level of 0.95. StepM rejects a zero alpha at a family-wise error of 10%, and the mean excess over VWEHX after costs and tax is above 0. Every gating check passed.
+
+| | The rule, net | VWEHX bought and held |
+| --- | --- | --- |
+| Return a year | +5.5% | +5.8% |
+| Volatility | 2.9% | 4.5% |
+| Sharpe ratio | +0.94 | +0.67 |
+| Max drawdown | −9.3% | −31.4% |
+
+The rule was in VWEHX for 52% of the time, with a beta of 0.40 to it. Its costs took 8% of its Sharpe ratio before costs. It earned 0.3 points a year less than the fund, with two thirds of its volatility.
+
+**Most of the edge is still from 2008.** These are my own computations from the record's daily series and bill rates, not harness checks. The Sharpe ratio over bills, the rule's against the fund's:
+
+| Span | The rule | VWEHX |
+| --- | --- | --- |
+| 1990–2026 | +0.94 | +0.67 |
+| 1990–2006 | +0.81 | +0.86 |
+| 2010–2026 | +0.68 | +0.68 |
+| 1990–2026 without 2007-07 to 2009-12 | +0.74 | +0.74 |
+
+So outside the financial crisis, the rule earned the same return per unit of risk as the fund, with about half the exposure. Before 2007 it earned a little less. The drawdowns tell the same story by cycle:
+
+| Cycle | The rule | VWEHX |
+| --- | --- | --- |
+| 1990–1992 | −4.2% | −4.2% |
+| 1998–2002 | −9.3% | −10.7% |
+| 2007–2009 | −4.8% | −31.4% |
+| 2020 | −2.8% | −19.7% |
+| 2022–2023 | −0.1% | −14.3% |
+
+The rule cut the drawdown deeply in 2008, 2020 and 2022, and hardly at all in 1990–1991 and 1998–2002. This test doesn't show why the two earlier cycles differ.
+
+**After the source.** The split is at 2006-12-31, the paper's publication year. Before it (4,097 bars), the harness gives the rule a Sharpe ratio of +2.17 against the fund's +1.92 on its split scale, with a mean excess of −0.003% a bar, below 0. After it (5,011 bars), +1.63 against +0.87, with a mean excess of +0.001% a bar, above 0. So the edge held after the source, but the span after it holds 2008.
+
+**Did the thesis hold?** In part. The Sharpe ratio is above the fund's, the excess after the publication is above 0, and the verdict is not `rejected`. But the thesis set one more test: with the bars from 2007-07 to 2009-12 left out, the rule's Sharpe ratio must be above the fund's. It is equal (+0.74 against +0.74). So that part is refuted. Over five cycles, the rule is a way to hold high yield at half the exposure and the same Sharpe ratio, with one large escape, 2008, and two smaller ones, 2020 and 2022. It is not evidence that the survey times the credit cycle in general. The first trial's finding stands, now over 36 years in place of 19.
+
+## What it had to do without
+
+- **The survey's release dates before 2010.** ALFRED's vintages of `DRTSCILM` start on 2010-04-20. Each survey from before then counts from an estimated release, its date plus the median lag from 2010 on. That is a model of when it was public, not a record.
+- **An exchange-traded fund before 2007.** VWEHX is an open-end mutual fund. It trades once a day at its net asset value, so it has no bid/ask spread, but Vanguard limits round trips in a fund to stop frequent trading. A quarterly rule trades at most four times a year, but a fill on the day of the signal is not certain. The harness charges no redemption fee.
+- **Clean early prices.** The data-quality check warns of 362 runs of five or more equal closes and many moves over 4σ, mostly before 1990, the span that the test doesn't use. Some later ones are real, such as −4.9% on 2001-09-17, when the market opened again after 11 September.
+- **The paper's full text,** as in the first trial.
+
+## Datasets that would make it better
+
+Recorded under `wanted` in the YAML:
+
+- The Federal Reserve's own release dates of each survey since 1990, from its Senior Loan Officer Opinion Survey archive. They would replace the estimated releases before 2010 with the real ones.
+
+## Literature
+
+The thesis cites only Lown and Morgan (2006), which #1628 already covers. No new literature issue was opened.
