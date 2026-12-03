@@ -31,3 +31,34 @@ It is an `explore` draw on weekly `futures`. No strategy reads crude oil to time
 Expected: NQ is held in about half the weeks. The rule has a Sharpe ratio above NQ's and a smaller drawdown, because the large equity falls of 2008 and 2022 came after rises in oil. Its total return can be below NQ's, because it is in bills half the time.
 
 Refuted: a Sharpe ratio not above NQ bought and held, or a mean return of NQ in the weeks held that is not above its mean in the weeks out. A result that holds before 2008 and not after it says the market learned the pattern after the paper.
+
+## The result
+
+The test: `scripts/backtest.py nasdaq-futures-after-oil-falls`, on Yahoo's daily `NQ=F` and `CL=F` bars from 2000-10-03 to 2026-12-02 (6,608 periods), rebalanced weekly. Idle cash earned the three-month bill rate.
+
+**Verdict label: rejected.** The deflated Sharpe ratio is 0.633 against the level 0.95, over one trial. StepM doesn't reject a zero alpha, and the mean excess over NQ bought and held is −0.000303 a period after costs.
+
+| Metric | Strategy, net | NQ bought and held |
+| --- | --- | --- |
+| Total | −13.3% | +335.8% |
+| A year | −0.5% | +5.8% |
+| Volatility | 19.1% | 25.7% |
+| Sharpe ratio | −0.03 | 0.27 |
+| Max drawdown | −57.0% | −79.1% |
+
+The rule held NQ 44.9% of the time, with a beta of 0.55 to NQ. Costs came to 75% of capital over the 26 years, and the trading-speed check reports that they take 69% of the Sharpe ratio before costs.
+
+**The thesis is refuted.** It said the rule would have a Sharpe ratio above NQ's, and it has −0.03 against 0.27. Its drawdown is smaller than NQ's, as expected, but only because it is out of the market half the time. It still lost 57%. Before costs the return is about +62% of capital (the net total plus the costs), still far below NQ's. So the weeks after a fall in oil were not better weeks to hold NQ than the others, by enough to matter.
+
+**After the source.** The spec gives only the publication year, 2008, so the harness splits at 2008-12-31. Before the split, from 2000 to 2008, the rule's Sharpe ratio was −0.19 against NQ's −0.30, and its mean excess over NQ was +0.021% a period: it beat NQ in the period that the paper's sample could have covered, mostly by being out of part of the 2000–2002 and 2008 falls. After the split, over 4,508 periods, its Sharpe ratio was +0.26 against NQ's +0.84, and its mean excess was −0.054% a period. The edge didn't hold after the source. From 2009 to 2026, oil and US stocks often moved together, as in 2009, 2014–2016 and 2020, when falls in oil came with falls in demand. That is the opposite of the supply shocks that the paper's mechanism needs.
+
+## What it did without
+
+- **The paper's own text.** Only the abstract was read. It gives the sign and says that a lag of several trading days strengthens the relation, but not the lag, the sample end, or a trading rule. The month and the week here are this thesis's reading of the abstract.
+- **A broad stock index.** The paper tests stock markets in general. NQ is a technology-heavy index, whose large rise from 2009 left the rule behind whenever oil rose. ES would be a closer test, and a revision on ES would be a new trial in this family.
+- **Clean futures returns.** Yahoo's `=F` series are front months with unadjusted rolls (#464), so each roll is a jump that no one could trade. CL's rolls are monthly, so the signal reads some roll jumps as oil changes. The CL bars of April 2020, when the front month went below zero, are one example. Norgate's back-adjusted continuous series would remove them (`wanted`).
+- **A cause for each oil move.** The mechanism is about supply shocks. A fall in oil from a fall in demand is bad news for stocks, not good news. A rule that reads only the price can't tell the two apart.
+
+## Literature issues opened
+
+- Issue #1557: Driesprong, Jacobsen and Maat (2008).
