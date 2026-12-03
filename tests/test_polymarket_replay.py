@@ -12,7 +12,6 @@ import pytest
 from open_familyoffice import event_replay, kalshi, polymarket
 from open_familyoffice.contract_fills import fill
 from open_familyoffice.costs import VENUES
-from open_familyoffice.event_contracts import hours_left
 from open_familyoffice.event_replay import NO, YES, Contract, Order, Trade
 from open_familyoffice.prediction_series import PAYOUT
 from open_familyoffice.store import Bar, Store
@@ -89,10 +88,12 @@ def test_venues_of_gives_each_ticker_s_fees():
     ds = Dataset("polymarket", "p", "d", "p", "https://example.com", "free", ("daily",), "free",
                  "derived")  # fmt: skip
     tickers = {
-        "PM": Ticker("PM", "PM", "prediction markets", "Polymarket", True, "USDC", (SERIES,),
-                     fees=VENUE),  # fmt: skip
-        "KX": Ticker("KX", "KX", "prediction markets", "Kalshi", True, "USD",
-                     (Source("kalshi", "KX"),)),  # fmt: skip
+        "PM": Ticker(
+            "PM", "PM", "prediction markets", "Polymarket", True, "USDC", (SERIES,), fees=VENUE
+        ),  # fmt: skip
+        "KX": Ticker(
+            "KX", "KX", "prediction markets", "Kalshi", True, "USD", (Source("kalshi", "KX"),)
+        ),  # fmt: skip
     }
     registry = Registry({"polymarket": ds}, tickers, {"s": strat}, {})
     assert event_replay.venues_of(registry, [strat]) == {SERIES: VENUE}
@@ -155,9 +156,3 @@ def test_a_disputed_market_ties_up_cash_until_it_resolves_and_pays_its_venue_s_f
     for r in rep.returns:
         wealth *= 1 + r
     assert wealth == pytest.approx(1000.0 - paid - fees + bought)
-
-
-def test_hours_left_counts_to_the_close():
-    c = Contract("M", "S", _at(0), _at(1), (), None, None)
-    assert hours_left(c, _at(0.75)) == pytest.approx(6.0)
-    assert hours_left(c, _at(1.5)) == pytest.approx(-12.0)

@@ -121,19 +121,6 @@ class Contract:
         return self.trades[kept - 1] if kept else None
 
 
-def hours_left(contract: Contract, at: datetime) -> float:
-    """The hours from ``at`` to the contract's close, so a step can decide a set time before it.
-
-    Args:
-        contract: The contract.
-        at: The time of the decision.
-
-    Returns:
-        The hours. They are negative after the close.
-    """
-    return (contract.closes - at).total_seconds() / 3600.0
-
-
 @dataclass(frozen=True)
 class Order:
     """A strategy's order to buy one side of a contract.

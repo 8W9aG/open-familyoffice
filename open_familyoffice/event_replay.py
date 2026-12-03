@@ -51,9 +51,9 @@ from open_familyoffice.contract_fills import Sale as Sale
 from open_familyoffice.contract_fills import fill, sell
 from open_familyoffice.costs import VENUES, Fee
 from open_familyoffice.evaluation import Check, Estimate, Evaluation
+from open_familyoffice.event_contracts import FEE_VENUE as FEE_VENUE
 from open_familyoffice.event_contracts import NO as NO
 from open_familyoffice.event_contracts import YES as YES
-from open_familyoffice.event_contracts import FEE_VENUE as FEE_VENUE
 from open_familyoffice.event_contracts import Contract as Contract
 from open_familyoffice.event_contracts import Order as Order
 from open_familyoffice.event_contracts import Sell as Sell

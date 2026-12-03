@@ -66,8 +66,8 @@ def fill(
     a maker's. Each trade in which a taker bought the other side can fill it. The trade's
     price for this side must be strictly below the limit. It fills at the limit, up to the
     trade's size, and pays the maker fee. The contract's ``haircut`` cuts each trade's size,
-    because that share of a match reverts on-chain at Polymarket (#1752). The fills stop when the budget can't buy one more
-    contract. Each fill pays the fee as one order.
+    because that share of a match reverts on-chain at Polymarket (#1752). The fills stop
+    when the budget can't buy one more contract. Each fill pays the fee as one order.
 
     Args:
         contract: The contract, with its trades.
