@@ -34,3 +34,32 @@ Expected: a positive gross return over bills, mostly from `EEM`. The daily round
 
 Refuted if the mean excess return over bills after costs and tax is at or below zero, or if the night's share of each ETF's return in the sample is no larger than its share of hours. Not accepted unless the deflated Sharpe ratio passes 0.95.
 
+## The result
+
+The test: `scripts/backtest.py equity-etf-overnight`, on Yahoo's hourly `IWM` and `EEM` bars from 2024-01-05 to 2026-12-02 (5,070 periods), with idle cash at the three-month bill rate, the quoted spreads and UK tax.
+
+**Verdict label: rejected.** The deflated Sharpe ratio is 0.742 against the level 0.95, over 1 trial. StepM doesn't reject a zero alpha. The mean excess over bills after costs and tax is +0.000007 a period, which passes, but only just.
+
+| Metric | Strategy, net | Bills (the benchmark) |
+| --- | --- | --- |
+| Total | +15.0% | +13.4% |
+| A year | +4.9% | +4.4% |
+| Volatility | 15.8% | 0.3% |
+| Sharpe ratio | +0.11 | — |
+| Max drawdown | −19.1% | 0.0% |
+
+- **The night carries the return, as the thesis said.** Over Yahoo's last 728 days, the 16:00-to-10:30 bar holds about 81% of `IWM`'s log price return (+28.5% against +6.7% for the other six bars of the day) and about 57% of `EEM`'s (+23.8% against +17.6%), in one bar of seven. Those are price returns, so each ex-dividend drop falls in the night and lowers its share. Each ETF's mean night is about 3 to 4 bps, with a t-statistic near 1 (1.00 for `IWM`, 0.73 for `EEM`). So the second test of the refutation passes, but on a sample too short to tell the effect from noise.
+- **Costs take most of it.** The round trip each day costs 21% of starting capital over the sample, 55% of the Sharpe ratio before costs, over Carver's limit of a third (`trading speed`). The gross night premium of about 3.5 bps a day is close to the cost of the round trip, as expected.
+- **The competitor.** `SPY` bought and held beats it, by 0.000069 a period. The rule holds the ETFs 14% of the time, so it gives up the day's return as well as the market's drift.
+- **After the source.** Every period is after the paper's sample end, 2013. The harness's check gives a Sharpe ratio of +0.38 there, and a mean excess of +0.001% a period: positive but small.
+- **The thesis held in part.** The night's premium is there, in both ETFs, as Lou, Polk and Skouras report for the market. It is not large enough to pay for trading in and out every day, and two years can't establish it.
+
+## What it had to do without
+
+- **Close-to-open.** Yahoo's first hourly bar ends at 10:30, so the hold includes the first hour of trading, which the paper counts as intraday. With the open price, the rule could exit at 09:30.
+- **A long sample.** Yahoo keeps about two years of hourly bars, and none of the crisis windows.
+- **Execution at the auctions.** The cost model charges half the quoted spread a fill. The closing and opening auctions can fill at one price with no spread, which would cut most of the cost. The harness has no auction model.
+
+## Literature issues
+
+- #1576: Cliff, Cooper and Gulen (2008), *Return differences between trading and non-trading hours: Like night and day*. SSRN refused the fetch.
