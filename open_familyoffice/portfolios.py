@@ -29,7 +29,6 @@ from open_familyoffice.evaluation import Estimate, Evaluation
 from open_familyoffice.feed import Feed, incremental, incremental_scheduled
 from open_familyoffice.harness import (
     Records,
-    Run,
     Settings,
     _excess,
     benchmark_runs,
@@ -203,8 +202,8 @@ def in_force(seen: Mapping[datetime, Mapping[str, float]], starts: Sequence[date
     return {sid: tuple(w.get(sid, 0.0) for w in now) for sid in ids}
 
 
-def contributions(alone: Mapping[str, Run], path: Mapping[str, Sequence[float]],
-                  total: Run) -> dict[str, Estimate]:  # fmt: skip
+def contributions(alone: Mapping[str, Sequence[float]], path: Mapping[str, Sequence[float]],
+                  total: Sequence[float]) -> dict[str, Estimate]:  # fmt: skip
     """Each holding's contribution to the portfolio's return and to its risk.
 
     The holding's part of each period's return is $w_{i,t} r_{i,t}$, its weight in that
@@ -216,20 +215,20 @@ def contributions(alone: Mapping[str, Run], path: Mapping[str, Sequence[float]],
     the portfolio's own (#1519).
 
     Args:
-        alone: Each strategy's run alone, on the portfolio's times, by its id.
+        alone: Each strategy's returns alone, on the portfolio's times, by its id.
         path: Each strategy's weight in each period, by its id (:func:`in_force`).
-        total: The portfolio's run.
+        total: The portfolio's returns.
 
     Returns:
         Two metrics per holding: "contribution <id> return" and "contribution <id> risk".
         A portfolio whose return doesn't vary gives each a risk share of 0.
     """
-    spread = statistics.variance(total.returns)
+    spread = statistics.variance(total)
     out = {}
-    for sid, run in alone.items():
-        part = [w * r for w, r in zip(path[sid], run.returns, strict=True)]
+    for sid, returns in alone.items():
+        part = [w * r for w, r in zip(path[sid], returns, strict=True)]
         out[f"contribution {sid} return"] = Estimate(statistics.fmean(part))
-        share = statistics.covariance(part, total.returns) / spread if spread else 0.0
+        share = statistics.covariance(part, total) / spread if spread else 0.0
         out[f"contribution {sid} risk"] = Estimate(share)
     return out
 
@@ -287,10 +286,12 @@ def evaluate_portfolio(  # long-function: one run, then its members, benchmarks 
     path = in_force(seen, m.times[:-1], [h.strategy for h in portfolio.holdings])
     means = {sid: statistics.fmean(ws) for sid, ws in path.items()}  # each mean weight (#1519)
     frag = fragility.for_portfolio(run, m, records, registry, portfolio, targets_of, settings)
-    extra = {**report(run, m, records, at, settings), **contributions(alone, path, run),
+    shares = contributions({sid: r.returns for sid, r in alone.items()}, path, run.returns)
+    extra = {**report(run, m, records, at, settings), **shares,
              **betas.report(run, benchmarks[0], m.times, records, at),
              **use.report(alone, means, seed=settings.seed), **frag}  # fmt: skip
-    series = tuple(zip(run.times, run.returns, benchmarks[0].returns, strict=True))
+    series = tuple(zip(run.times, run.returns, benchmarks[0].returns,
+                       strict=True))  # pragma: no mutate, equivalent: one length  # fmt: skip
     members = {sid: tuple(r.returns) for sid, r in alone.items()}  # on the same m.times
     e = _report(replace(judge(case), series=series, bills=run.bills, members=members,
                         weights=means), run,
