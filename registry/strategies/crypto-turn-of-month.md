@@ -2,6 +2,12 @@
 
 Draw `draw-1203100335`: an explore draw for a daily strategy in the crypto market. The draw suggested `BTC-USD`, `ETH-USD` and `BITO` on `yahoo-finance`. No unit in the registry tests a calendar effect in crypto. This thesis was written before any test.
 
+## In brief
+
+- **Claim:** Bitcoin and ether earn more on the last day of a month and the first three days of the next than on other days.
+- **Rule:** Hold BTC-USD and ETH-USD long on the month's last calendar day and the next month's first three, else bills.
+- **Result:** Sharpe −0.59 against the 1/N book's +0.89 from 2014 to 2026, with a drawdown of 88% against 89%; rejected.
+
 ## The claim
 
 Bitcoin and ether earn more in the four days around the turn of each calendar month than on the other days. So hold BTC-USD and ETH-USD long, in equal shares, on the last day of each month and the first three days of the next, and hold bills on all other days. This rule earns more a unit of risk, after costs, than holding the two coins all the time.
@@ -36,3 +42,54 @@ There is a reason to expect less here than in equities. Crypto trades every day,
 
 - **Expected:** a mean daily return in the window well above the mean on other days, and a Sharpe ratio above the 1/N book's, since the rule is in the market about 4 days in 30 (13% of days) and so carries far less risk. Turnover is about 2 round trips a month, which is cheap against the effect that the source reports.
 - **Refuted:** a Sharpe ratio at or below the 1/N book's after costs, or a mean excess over the benchmark after 2022-03-18 that isn't above 0 (the harness's `after the source` check).
+
+## The test
+
+`uv run python scripts/backtest.py crypto-turn-of-month`, on Yahoo Finance daily bars for `BTC-USD` (from 2014-09-18) and `ETH-USD` (from its listing), from 2014-09-19 to 2026-12-03 (4,459 days). Idle cash earns FRED's three-month bill rate (`DTB3`). Fills pay half a spread estimated from each bar's range (#1175). UK tax applies. The benchmark is 1/N of the two coins held long, and BTC-USD held alone is the competitor. One trial.
+
+## The result
+
+**Rejected.** The record is `backtests/crypto-turn-of-month.json`.
+
+| | Strategy, net | 1/N | BTC-USD held |
+|---|---|---|---|
+| Return a year | −14.1% | +45.0% | +49.8% |
+| Sharpe ratio | −0.59 | +0.89 | +0.91 |
+| Max drawdown | −87.7% | −88.6% | −83.4% |
+
+- The rule was in the market on 13.2% of days, as planned. Its deflated Sharpe ratio is 0.021 over 1 trial, against the level 0.95. StepM doesn't reject a zero alpha. Its mean excess over the benchmark is −0.20% a day.
+- **The costs.** The harness's `trading speed` check says that costs take 189% of the Sharpe ratio before costs. On the entry's day, the strategy's mean return is −1.19%, against the 1/N book's +0.16% on the same days. Most of that is the entry's cost under the range-based spread estimate, which is wide for these coins.
+- **After the source** (`after the source` check, split at the publication, 2022-03-18). Before it: Sharpe +0.18 against the benchmark's +1.20 (2,738 days). After it: Sharpe −1.96 against +0.40 (1,721 days).
+
+**A diagnostic of the window, before costs.** This is the 1/N book's mean daily return by the day's place in its month, from the record's series, not a further trial:
+
+| Day | −3 | −2 | −1 | +1 | +2 | +3 | others |
+|---|---|---|---|---|---|---|---|
+| Mean | +0.16% | +0.23% | +0.16% | +0.50% | +0.60% | +0.20% | +0.14% |
+| t | +0.68 | +1.00 | +0.63 | +2.14 | +2.20 | +0.78 | +2.30 |
+
+| Span | Window (−1 to +3) | Other days |
+|---|---|---|
+| Before 2022-03-18 | +0.69% a day (360 days) | +0.18% |
+| After 2022-03-18 | −0.15% a day (228 days) | +0.09% |
+
+**Did the thesis hold? No.** Before the source's publication, the window earned more than other days before costs, mostly on the month's first two days. That is the effect that Kumar (2022) reports, in about the same sample. After publication, the window earned less than other days. With range-estimated costs of about 1% for each entry, the rule lost money even when the effect was there. So the effect was either a feature of the 2015–2021 sample or was traded away. Neither the costs nor the decay favours the thesis.
+
+## What it did without
+
+- **Quoted spreads.** The harness estimates crypto spreads from each bar's range (#1175). That estimate is likely too wide for BTC-USD and ETH-USD on large venues after about 2018, so the costs here may be too high. But the gross result after publication is negative, so a smaller cost would not save the rule.
+- **Survivors.** Both coins are survivors (#231), and they trade on unregulated venues.
+- **The source's own rule.** Kumar's full text is behind a login, so its exact window and its rule weren't read. The rule here uses the canonical equity window, `[−1, +3]`, on calendar days.
+- **The sample end.** The source gives only the month, August 2021, so the split is at the publication.
+
+## Datasets wanted
+
+`crypto-quoted-spreads` (Kaiko or Coinbase Advanced, paid), under `wanted` in the YAML: historical quoted spreads would replace the range estimate.
+
+## Literature issues opened
+
+- #1644: Kumar (2022), *Turn-of-the-month effect in cryptocurrencies*.
+- #1645: Vasileiou (2023), *Turn-of-the-month effect in bitcoin and ethereum*.
+- #1646: Kinateder and Papavassiliou (2021), *Calendar effects in Bitcoin returns and volatility*.
+- #1647: Ogden (1990), *Turn-of-month evaluations of liquid profits and stock returns*.
+- Lakonishok and Smidt (1988) and McConnell and Xu (2008) have open issues already (#1313, #1314).
