@@ -2,9 +2,8 @@
 
 A revision of ``kalshi-fed-final-week-favourites``, whose taker orders rarely filled. It
 chooses the markets and sides as that unit does, in the last ``days_to_close`` days. Each
-order gets a limit at its side's last traded price, so
-:func:`open_familyoffice.event_replay.fill` fills it as a maker, only when a taker of the other
-side trades through that price. This is the rule of
+order gets a limit at its side's last traded price. So the replay fills it as a maker. It
+fills only when a taker of the other side trades through that price. This is the rule of
 :mod:`open_familyoffice.strategies.kalshi_fed_favourites_maker` with another window. So this
 module uses the ``step`` of that module, with the spec's own parameters.
 """
