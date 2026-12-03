@@ -57,3 +57,8 @@ def test_errors_lists_only_failed_pulls_and_actions():
         actions={"strategies/s": "acted", "strategies/t": "error: bad"},
     )
     assert check_registry.errors(report) == ["rates/X: error: boom", "strategies/t: error: bad"]
+
+
+def test_the_fake_fetcher_takes_a_rooted_dataset_s_root(tmp_path):
+    assert check_registry.fetch("320193", "daily", None, root=tmp_path) == [check_registry.BAR]
+    assert check_registry.fetch("SPY", "daily", None) == [check_registry.BAR]
