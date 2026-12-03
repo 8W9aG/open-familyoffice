@@ -7,11 +7,15 @@ bet on. This module replays such a strategy day by day:
 
 - **Choose.** At 00:00 UTC each day, the strategy's ``step`` gets each open contract. It gets
   only the trades up to that time, and never a payout.
-- **Enter.** An order fills as a taker, only at the prices of trades after the decision in
-  which a taker bought the same side. So it pays a price that someone asked. Each fill takes
-  at most that trade's size, and fills stop :data:`FILL_WINDOW` after the decision. There is
-  no historical order book, so the trades are the only evidence of a price. Each fill pays the
-  venue's taker fee (``costs.VENUES``).
+- **Enter.** An order with no limit fills as a taker. It fills only at the prices of later
+  trades in which a taker bought the same side. So it pays a price that someone asked. An
+  order with a limit rests on the book as a maker, and it fills at its limit. It fills only
+  at later trades in which a taker bought the other side. The trade's price for this side
+  must be strictly below the limit. Such a trade went through the limit, so it would have filled the
+  order first. A trade at the limit doesn't fill it, because the queue ahead of it is
+  unknown. Each fill takes at most that trade's size, and fills stop :data:`FILL_WINDOW` after
+  the decision. There is no historical order book, so the trades are the only evidence of a
+  price. Each fill pays the venue's taker or maker fee (``costs.VENUES``).
 - **Hold.** A position is marked at its side's last traded price each day. The strategy can't
   sell before settlement yet.
 - **Settle.** At the time of the contract's payout bar, a yes contract pays the payout and a
@@ -101,37 +105,55 @@ class Replay:
     oracle_caught: bool
 
 
-def fill(contract: Contract, side: str, after: datetime, budget: float, fee: Fee) -> Fill:
-    """Buy one side of a contract as a taker, at the trades after a decision.
+def fill(
+    contract: Contract,
+    side: str,
+    after: datetime,
+    budget: float,
+    fee: Fee,
+    limit: float | None = None,
+) -> Fill:
+    """Buy one side of a contract as a taker or as a maker, at the trades after a decision.
 
-    Each trade in which a taker bought the same side, after ``after`` and within
-    :data:`FILL_WINDOW` and before the close, fills up to its size. The fills stop when the
-    budget can't buy one more contract. Each fill pays the fee as one order.
+    Only trades after ``after``, within :data:`FILL_WINDOW` and before the close, can fill.
+    With no ``limit``, the order is a taker's. Each trade in which a taker bought the same side
+    fills at its price, up to its size, and pays the taker fee. With a ``limit``, the order is
+    a maker's. Each trade in which a taker bought the other side can fill it. The trade's
+    price for this side must be strictly below the limit. It fills at the limit, up to the
+    trade's size, and pays the maker fee. The fills stop when the budget can't buy one more
+    contract. Each fill pays the fee as one order.
 
     Args:
         contract: The contract, with its trades.
         side: :data:`YES` or :data:`NO`.
-        budget: The money to spend before fees.
         after: The time of the decision.
+        budget: The money to spend before fees.
         fee: The venue's fee.
+        limit: None for a taker, or the maker's price of one contract of ``side``.
 
     Returns:
         What it bought. Nothing is bought when no trade fits.
     """
+    maker = limit is not None
     quantity = cost = fees = 0.0
     end = min(after + FILL_WINDOW, contract.closes)
     for t in contract.trades:
-        if t.time <= after or t.yes_taker != (side == YES):
+        # A taker order matches a taker of the same side; a maker order, of the other side.
+        if t.time <= after or t.yes_taker == ((side == YES) == maker):
             continue
         if t.time >= end:
             break
         price = t.side_price(side)
+        if limit is not None:
+            if price >= limit:
+                continue
+            price = limit
         if price <= 0:
             continue
         take = min(t.size, math.floor((budget - (cost - fees)) / price))
         if take <= 0:
             break
-        charge = fee(price, take, False)
+        charge = fee(price, take, maker)
         quantity, cost, fees = quantity + take, cost + price * take + charge, fees + charge
     return Fill(quantity, cost, fees)
 
@@ -272,7 +294,7 @@ def replay(  # long-function: one causal day loop that settles, marks, decides a
             if contract is None or order.market in bought or order.side not in (YES, NO):
                 continue
             budget = min(order.stake * equity, money)
-            got = fill(contract, order.side, t, budget, fee)
+            got = fill(contract, order.side, t, budget, fee, order.limit)
             if got.quantity <= 0:
                 continue
             bought.add(order.market)
