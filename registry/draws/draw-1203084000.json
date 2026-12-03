@@ -1,0 +1,18 @@
+{
+  "id": "draw-1203084000",
+  "drawn_at": "2026-12-03T08:40:00.548069+00:00",
+  "seed": 548069,
+  "kind": "strategies",
+  "mode": "revise",
+  "market": "fx",
+  "horizon": "hourly",
+  "unit": "aud-nzd-sydney-hours-short",
+  "notes": [],
+  "redraws": [
+    "market futures options: no registered dataset prices it",
+    "market options: no registered dataset prices it",
+    "market prediction markets: no registered dataset prices it"
+  ],
+  "suggestions": {},
+  "branch": "experiment/draw-1203084000"
+}
