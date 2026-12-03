@@ -48,3 +48,48 @@ The rule is the first trial's rule (`open_familyoffice/strategies/football_releg
 Expected, from the paper and the first trial's Italy and Spain split: a return per unit staked above 0 on team A's win, both before and after 2013, with a closing line value above 0.
 
 The claim is refuted if the return per unit staked is at or below 0, or the deflated Sharpe ratio is below the harness's level. It is weakened if the return is above 0 before 2013 but not after it, since the paper's own Italian and Spanish matches are in the span to 2013. The sample is small: one to three sensitive matches in each division and season, so about 50 to 120 bets. The harness's position check will fail for so few bets. So a refutation may only show that the effect is too small to measure here, not that it is absent.
+
+## The result
+
+Rejected. Run on 2000-09-01 to 2026-05-31, 3,984 match dates, with 40 bets. The family now has 2 trials, and `football-relegation-sensitive-games` was rerun to count them: it stays rejected, with its DSR now 0.981.
+
+| Measure | Value | Reference |
+| --- | --- | --- |
+| Return per unit staked | +10.0% | Random bets: -7.9%; the favourite at the average price: -6.2% |
+| Mean closing line value | -8.4% | 19 bets have closing odds; 10.5% of them beat the closing line |
+| Log score / Brier score | 1.0432 / 0.6286 | Closing odds: 1.0384 / 0.6255 |
+| Bankroll Sharpe ratio | +1.49 | Cash: +3.49 |
+| Max drawdown | -2.9% | — |
+| Mean gross exposure | 0.01% | The harness's minimum: 1% |
+| Sharpe ratio to 2013 / after 2013 | +1.45 / +1.53 | Cash: +3.75 / +3.27 |
+| Deflated Sharpe ratio | 1.000 over 2 trials | The level: 0.95 |
+
+The checks that failed: StepM, the position check (the unit bets on only 0.7% of match dates), the log and Brier scores against the closing odds, and the closing line value. The excess over cash after costs and tax is just above 0, and the DSR passes. StepM does not reject a zero alpha at a family-wise error of 10%.
+
+A diagnostic outside the harness replayed the same 40 bets. "Implied" is the mean odds across the individual bookmakers, scaled to sum to 1. "Win or draw" is the paper's "desired result" in the loose sense, because the rule doesn't know when a draw is enough.
+
+| Bets | Number | Team A won | Implied | Win or draw | Implied | Return per unit |
+| --- | --- | --- | --- | --- | --- | --- |
+| All | 40 | 62.5% | 50.7% | 80.0% | 77.5% | +10.0% (s.e. 15.6%) |
+| Segunda (SP2) | 25 | 56.0% | 47.6% | 76.0% | 74.6% | +7.9% (s.e. 21.7%) |
+| Serie B (I2) | 15 | 73.3% | 55.8% | 86.7% | 82.3% | +13.4% (s.e. 21.4%) |
+| To 2013 | 18 | 61.1% | 51.7% | 77.8% | 76.4% | -1.4% (s.e. 23.0%) |
+| After 2013 | 22 | 63.6% | 49.9% | 81.8% | 78.4% | +19.3% (s.e. 21.6%) |
+
+- **The sign is the one expected, but it is noise.** Team A wins 62.5% of the time, and the odds imply 50.7%. That gives +10.0% per unit staked, but the standard error is 15.6%, so the return is within one standard error of 0. With 40 bets, the test can't tell an edge of this size from luck. StepM agrees.
+- **It points the same way in both countries and in both spans.** Both SP2 and I2 return more than 0, and team A beats its implied chance in each. After 2013, out of the paper's sample, the return is +19.3% (s.e. 21.6%). To 2013, it is -1.4%. So the after-the-source check passes as a warning only, and the thesis's own condition, a return above 0 in both spans, is not met.
+- **The market doesn't agree.** Where closing odds exist, the closing line moves away from team A: the mean closing line value is -8.4%, and only 2 of 19 bets beat it. The forecast also scores worse than the closing odds. If informed money knew that team A was too long, the price would shorten before kickoff. It lengthens.
+- **With the first trial,** the four divisions of Spain and Italy now give 81 bets. Team A wins 61.7% of the time there, against 50.3% implied, which is the paper's order. England's 65 bets lost. This is still a split by country that the first trial suggested, and this revision is the first test of it on unseen data. It is suggestive, not significant.
+- The thesis did not hold. The return is above 0, but not significantly, not before 2013, and the closing line value is negative.
+
+## What it did without
+
+- **Point deductions.** The table counts only results. Serie B has deducted points often, for example after the 2006 and 2011 betting cases and for clubs in financial trouble, so the rule's table is wrong for some clubs' seasons.
+- **The play-out.** Serie B's play-out between the two teams above the bottom places is cancelled when the gap between them is more than 4 points. The rule counts both places as relegation places in every season. A team can be in danger when the gap already saves it, or out of danger when it does not.
+- **Serie B's 24-team season (2003/04).** The rule uses 4 relegation places in it, as in the 20- and 22-team seasons. The thesis did not set a value for that season.
+- **The draw.** The rule backs only team A's win. In 80.0% of the bets, team A won or drew, against 77.5% implied, so the draw adds little over its price here.
+- **The sample.** 40 bets in 26 years. The harness's position check fails, and no split is significant. More second divisions in countries with a low score on the Corruption Perceptions Index, such as Greece's and Portugal's, are not in football-data's files.
+
+## Literature issues
+
+- Issue #1499: Elaad, Kantor and Krumer (2018), the source. It is still open, so no new issue was opened.

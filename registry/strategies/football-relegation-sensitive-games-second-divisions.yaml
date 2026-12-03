@@ -1,0 +1,19 @@
+name: Back the team fighting relegation on the last day in Spain's and Italy's second divisions
+description: "A revision of football-relegation-sensitive-games, with the same rule on the Segunda División (SP2) and Serie B (I2), the paper's own divisions for Spain and Italy (Elaad, Kantor and Krumer 2018). Before each match date, it builds each division's table for the season from the earlier results, with no point deductions. A match is sensitive when it is team A's last of the season, team A can still finish in the bottom places (4 in SP2; 4 in I2, with its play-out places, and 3 in its 19-team season) and can still finish above them, and team B can't finish in them and can't reach the top places (6 in SP2, 8 in I2). It bets one unit, 1% of the bankroll, on team A to win, at the best pre-match price among the individual bookmakers in football-data's files. Draws aren't bet. The benchmark is cash. It is prelive: it trades nothing until promoted."
+family: football-relegation-sensitive-games
+horizon: weekly
+status: prelive
+tickers: [SP2, I2]
+benchmark: cash
+parameters:
+  rounds_left: 1
+  SP2_relegated: 4
+  I2_relegated: 4
+  I2_19_relegated: 3
+  SP2_top: 6
+  I2_top: 8
+  unit_stake: 0.01
+source:
+  cite: Elaad, Kantor and Krumer (2018)
+  sample_end: 2013
+  published: 2018
