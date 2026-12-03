@@ -23,10 +23,63 @@ Bettors read a run of results as a change in a team's strength, when much of it 
 - Bet: one unit, 1% of the bankroll, on the home team when its COD is below `α = 0.25` and the away team's COD is above `1 - α = 0.75`, at its best price. The same, the other way round, for the away team. Draws are not bet. At most one team is bet in a match.
 - Forecast for the scoring checks: the mean odds across the same bookmakers, as probabilities scaled to sum to 1.
 - Benchmark: cash.
-- Parameters: `window: 5`, `alpha: 0.25`, `contrast: true`, `unit_stake: 0.01`. The cutoff 0.25 is one of the paper's four, chosen before the test so that each side of the contrast is a quarter of the distribution. No other value is run.
+- Parameters: `window: 5`, `alpha: 0.25`, `unit_stake: 0.01`. The cutoff 0.25 is one of the paper's four, chosen before the test so that each side of the contrast is a quarter of the distribution. No other value is run.
 
 ## The result expected, and what refutes it
 
 Expected, from the paper: a return per unit staked above 0, and above the family's -1.4% and -3.5%, both before and after 2018.
 
 The claim is refuted if the return per unit staked is at or below 0, or the deflated Sharpe ratio is below the harness's level. It is weakened if the return is above 0 before 2018 but not after it, or if it holds at home and not away.
+
+## The result
+
+Rejected. Run on 2000-08-11 to 2026-05-31, 6,024 match dates, with 11,235 bets.
+
+| Measure | Value | Reference |
+| --- | --- | --- |
+| Return per unit staked | -0.8% | Random bets: -7.3%; the favourite at the average price: -4.9% |
+| Mean closing line value | -2.1% | 39.1% of bets beat the closing line |
+| Bankroll Sharpe ratio, over the bills | -0.09 | — |
+| Max drawdown | -93.4% | — |
+| Deflated Sharpe ratio | 0.15 | Level 0.95, over 3 trials in the family |
+| Sharpe ratio to 2018 / after 2018 | -0.17 / +0.25 | Cash: +4.81 / +4.52 |
+| Return per unit staked to 2018 / after 2018 | -1.7% / +1.6% | Family: -2.4% and -3.2% to 2018 |
+
+The return per unit staked by side and by division, with its standard error in points:
+
+| Bets | Count | Return per unit staked | Standard error |
+| --- | --- | --- | --- |
+| Home | 5,606 | +1.2% | 1.8 |
+| Away | 5,629 | -2.8% | 2.7 |
+| England (E0 to E3) | 5,685 | +1.3% | 2.3 |
+| The six other divisions | 5,550 | -2.8% | 2.3 |
+| Premier League (E0) | 1,021 | +14.1% | 6.8 |
+| La Liga (SP1) | 1,028 | +6.8% | 6.3 |
+| Segunda División (SP2) | 1,151 | +4.9% | 5.1 |
+| League Two (E3) | 1,570 | +0.1% | 4.0 |
+| Championship (E1) | 1,543 | -1.3% | 4.2 |
+| League One (E2) | 1,551 | -3.6% | 4.1 |
+| Bundesliga (D1) | 808 | -5.3% | 5.8 |
+| Serie B (I2) | 1,120 | -6.3% | 4.7 |
+| Serie A (I1) | 948 | -11.4% | 5.5 |
+| Greek Super League (G1) | 495 | -12.2% | 7.1 |
+
+- **The contrast is better than a team's own COD, but not above 0.** It loses 0.8% per unit staked, against -1.4% and -3.5% for the family's two trials. The standard error is 1.6 points, so the return is half a standard error below 0 and does not separate from it. The DSR is 0.15, below 0.95.
+- **Its gain is again mostly the best price.** Random bets lose 7.3% and the margin is 6.1%. The bets are longshots: the median odds taken are 3.15 and the mean 4.08. Its closing line value is -2.1%, and 39.1% of its bets beat the closing odds. The price of the team in the bad run lengthens further before kickoff, so the market moves against the bet, not toward it.
+- **Home and away differ again.** Home bets return +1.2% (1.8 points) and away bets -2.8% (2.7 points). Both are within two standard errors of 0. The away side, which lost 7.4% in the six divisions alone, loses less with the contrast.
+- **No division is clear of chance.** The Premier League returns +14.1%, two standard errors from 0, and is one of ten divisions; one division that far out is what chance gives. Serie A and the Greek league lose most, as in the family's second trial.
+- **After the source's date it is above 0, but not clear of it.** To the end of 2018, 7,960 bets return -1.7%. After it, 3,275 bets return +1.6% with a standard error of 2.9 points, and the Sharpe ratio is +0.25, far below cash at +4.52.
+- The thesis did not hold. The return is not above 0, and the deflated Sharpe ratio is 0.15. The opponent's form adds to the signal, as the paper's regressions say, but not enough to beat the margin at the best price in these files.
+
+The family was rerun with this trial. `football-cod-overreaction` now has a DSR of 0.067 and `football-cod-overreaction-europe` 0.002, each over 3 trials. Neither verdict changed.
+
+## What it did without
+
+- **The window.** The COD statistic reads the last five matches, for the monthly horizon. The paper's main window is the whole season so far. Its Section 8.2 finds no robust difference for fixed windows from 4 to 20, but it compares them only after the 20th match of the season.
+- **A fit of the contrast.** The paper's evidence for the contrast is a logistic regression and a nearest-neighbour map of the two COD statistics. This rule cuts both at fixed quarters. A fitted rule, with purged folds, would be another trial.
+- **The divisions.** The paper pools 20 European divisions. Ten are registered. The Dutch, Belgian, Portuguese, Turkish, French and Scottish divisions, and the second German and French divisions, are not.
+- **The prices.** The bet is at the pre-closing price, and its closing line value is negative. The files have closing prices for every bookmaker only from 2019/20.
+
+## Literature
+
+- Wheatcroft (2020) has an open literature issue, #1467. No new source is cited.
