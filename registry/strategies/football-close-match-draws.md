@@ -32,3 +32,55 @@ Bettors bet on a team to win much more than on a draw. Few bettors back the draw
 Expected: a return per unit staked above 0 on the draw bets. A weaker result that still supports the mechanism: the draw bets lose less per unit staked than random bets and than the favourite bets of `football-away-favourites`.
 
 The claim is refuted if the return per unit staked is at or below 0, or the deflated Sharpe ratio is below the harness's level.
+
+## The result
+
+Rejected. Run on 2000-08-11 to 2026-05-31, 4,676 match dates, with 11,344 bets.
+
+| Measure | Value | Reference |
+| --- | --- | --- |
+| Return per unit staked | -0.3% | Random bets: -7.8%; the favourite at the average price: -5.2% |
+| Mean closing line value | -1.0% | 36.4% of bets beat the closing line |
+| Bankroll Sharpe ratio | -0.05 | — |
+| Return a year | -4.5% | Cash: +1.9% |
+| Max drawdown | -97.6% | — |
+| Deflated Sharpe ratio | 0.52 | Level 0.95 |
+| Mean bookmaker margin | 6.3% | — |
+
+A diagnostic outside the harness took every match with a best price and found the return per unit staked of a draw bet at the best price, by the gap between the home and the away probability. Its "gap below 0.10" row is the unit's 11,344 bets. These rows are not trials and do not count in the ledger. They are hints for a revision, which would be a new trial in this family.
+
+| Draw at the best price | Bets | Return per unit | Draw rate |
+| --- | --- | --- | --- |
+| Gap below 0.05 | 5,374 | +1.7% | 32.6% |
+| Gap below 0.10 (the rule) | 11,344 | -0.3% | 31.9% |
+| Gap 0.10 to 0.20 | 10,760 | +1.0% | 31.9% |
+| Gap 0.20 to 0.35 | 12,190 | -4.3% | 28.7% |
+| Gap 0.35 or more | 11,593 | -12.2% | 20.3% |
+
+| The rule's bets | Bets | Return per unit | Draw rate |
+| --- | --- | --- | --- |
+| D1 | 1,890 | -3.8% | 27.9% |
+| SP1 | 2,112 | -0.1% | 30.4% |
+| SP2 | 3,433 | -2.6% | 32.0% |
+| I2 | 2,984 | +2.2% | 34.4% |
+| G1 | 925 | +6.6% | 34.3% |
+| To 2012 | 5,397 | -5.5% | 31.2% |
+| From 2013 | 5,947 | +4.3% | 32.4% |
+
+- **It loses, but only just.** The draw in a close match, at the best price, loses 0.3% per unit staked. That is far better than random bets (-7.8%) and favourites (-5.2%), and the best result of the football units on these divisions. But it is not above 0, and the deflated Sharpe ratio is 0.52, below 0.95.
+- **The weak form holds.** The draw bets lose much less than random bets and the favourites. The draw is priced close to fair in close matches. The draw loses more and more as the match becomes lopsided (-12.2% when the gap is 0.35 or more). That is a favourite-longshot bias on the draw, not a draw bias.
+- **The gain is late, and may be the best price.** The rule's bets lost 5.5% to 2012 and won 4.3% from 2013. football-data's files list more bookmakers in later seasons, so the best of them is a better price. This split was chosen after the test, so it is a hint, not evidence.
+- Its closing line value is -1.0%, and only 36.4% of its bets beat the closing odds. The draw price shortens little before kickoff, so the market does not move toward the bet.
+- The leagues with the most draws (Serie B and the Greek Super League, about 34%) are the ones where the bets won. The Bundesliga, with the fewest draws in close matches (27.9%), lost the most. This fits a draw price that does not follow each league's draw rate, but each league's sample is small.
+- There is no after-the-source check: the source states no sample end.
+- The thesis did not hold. The return is not above 0, and the deflated Sharpe ratio is below the level.
+
+## What it did without
+
+- **A source rule.** Only Lezana's (2026) abstract was read, and it gives no threshold. The gap of 0.10 is this unit's own, chosen before the test. No other value was run.
+- **The exchange.** The Betfair exchange is left out, as in the sibling units, because of its commission. An exchange's draw price is often the best one in a close match.
+- **League draw rates.** The rule does not read each league's or each team's past draw rate. A revision could bet only where the market's draw probability is below the league's recent draw rate in close matches.
+
+## Literature issues
+
+- Issue #1590: Lezana (2026), the mechanism's source.
