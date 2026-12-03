@@ -6,7 +6,7 @@ Draw `draw-1202093335`: a revise draw for `time-series-momentum-long-only` (mont
 
 - **Claim:** Long-only trend following improves when no asset holds more than a third of the book.
 - **Rule:** Each month, hold each of SPY, TLT, GLD, USO, EURUSD and BTC-USD long if its 252-day return is positive, weighted by inverse volatility, capped at a third, else bills.
-- **Result:** Sharpe +0.54 against 1/N's +0.47 from 1994 to 2026, with a drawdown of 23% against 49%; candidate.
+- **Result:** Sharpe +0.54 against 1/N's +0.47 from 1994 to 2026, with a drawdown of 23% against 49%, under decision rule version 6 (#1562); rejected.
 
 ## What failed in `time-series-momentum-long-only`
 
@@ -43,6 +43,8 @@ Refuted if the drawdown is deeper than −32.9%, or the net Sharpe ratio is belo
 ## The result
 
 The test: `scripts/backtest.py time-series-momentum-long-capped`, on Yahoo's prices from 1993-02-01 to 2026-12-02 (10,007 periods), with idle cash at the three-month bill rate, FX carry and UK tax.
+
+**Note, 2026-12-03 (#1562): the verdict is now rejected, not candidate.** Decision rule version 6 takes the PSR, the DSR and the trials' Sharpe variance over the excess over the bills, not over the raw returns. The bill rate alone no longer counts as skill. The rerun (`backtests/time-series-momentum-long-capped.json`) has a DSR of 0.948, against 1.000 before. The failed gating checks are: deflated Sharpe ratio, StepM, excess after costs and tax. The text below is from the run before the change.
 
 **Verdict label: candidate.** The deflated Sharpe ratio is 1.000 against the level 0.95, over the family's 7 trials (#1217). StepM rejects a zero alpha. The mean excess over the benchmark after costs and tax is −0.000168 a period, so it isn't a paper trade.
 

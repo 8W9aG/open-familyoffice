@@ -1,8 +1,8 @@
 {
   "strategy": "tlt-vix-flight-to-quality",
   "fingerprint": "8358e10dcd26ac8a5b1da9c3f619cbcf6876cc82fb69d1befd99a322bde87f7b",
-  "context": "6d6b3223d43cff59ffcc2b007cc35c975b8c7dd30e314e194172b3e4758933dd",
-  "run": "2026-12-03T00:49:58.215208+00:00",
+  "context": "c9bf6af35ed0e870f0c276ea369350114ce96b0ea47894127afcb8cd19305bdc",
+  "run": "2026-12-03T06:21:19.905044+00:00",
   "start": "2002-08-02T04:00:00+00:00",
   "end": "2026-12-02T05:00:00+00:00",
   "periods": 6123,
@@ -16,7 +16,7 @@
     {
       "name": "deflated Sharpe ratio",
       "passed": false,
-      "reason": "DSR 0.929 against the level 0.95, over 1 trial(s)"
+      "reason": "DSR 0.722 against the level 0.95, over 1 trial(s)"
     },
     {
       "name": "StepM",
@@ -166,10 +166,10 @@
     "mean gross exposure": 0.37563285970929283,
     "time in market": 0.37563285970929283,
     "capital efficiency": 0.031354643019870225,
-    "dsr": 0.9294192624549523,
+    "dsr": 0.721681301255268,
     "sharpe": 0.018756743849512796,
     "sharpe, excess": 0.007503205802676658,
-    "beta, benchmark": 0.48307003967206236,
+    "beta, benchmark": 0.4830700396720627,
     "excess over competitor": 2.3314511420055184e-05
   },
   "out of sample": {

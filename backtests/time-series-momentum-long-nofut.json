@@ -2,12 +2,12 @@
   "strategy": "time-series-momentum-long-nofut",
   "fingerprint": "ae76c50eb575cf45fc7a8485b833da62219be986e5d07cbc81e77a77a5876442",
   "family": "time-series-momentum",
-  "context": "74da9c7cfac87f0ddbece60116425515eed7040c463e427a85772a0aeda45b2b",
-  "run": "2026-12-03T03:08:52.997827+00:00",
+  "context": "98dc934751ca56b70a1767cced27a12472288a4ded97cb340e5e0b20553b0328",
+  "run": "2026-12-03T06:20:54.846534+00:00",
   "start": "1994-02-02T05:00:00+00:00",
   "end": "2026-12-02T05:00:00+00:00",
   "periods": 8540,
-  "verdict": "paper trade",
+  "verdict": "rejected",
   "checks": [
     {
       "name": "look-ahead oracle",
@@ -16,8 +16,8 @@
     },
     {
       "name": "deflated Sharpe ratio",
-      "passed": true,
-      "reason": "DSR 0.999 against the level 0.95, over 9 trial(s)"
+      "passed": false,
+      "reason": "DSR 0.875 against the level 0.95, over 9 trial(s)"
     },
     {
       "name": "StepM",
@@ -72,7 +72,7 @@
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): SPY, 8518 bars: gaps not counted, 0 runs of 5 or more equal closes, 1 suspect moves, first 2007-02-27T05:00:00+00:00, 1 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): SPY, 8519 bars: gaps not counted, 0 runs of 5 or more equal closes, 1 suspect moves, first 2007-02-27T05:00:00+00:00, 7144 times revised"
     },
     {
       "name": "data quality",
@@ -1431,11 +1431,11 @@
     }
   ],
   "strategy, net": {
-    "total": 5.6950021611597235,
-    "a year": 0.059626112366099715,
-    "volatility": 0.07757158514124914,
-    "sharpe": 0.46069574990279616,
-    "sortino": 0.6397680028191277,
+    "total": 5.6946363822359265,
+    "a year": 0.059624348900741975,
+    "volatility": 0.0775716019066247,
+    "sharpe": 0.46067420118949787,
+    "sortino": 0.6397379934484317,
     "max drawdown": -0.15320113242120403
   },
   "buy and hold": {
@@ -1447,15 +1447,15 @@
     "max drawdown": -4.722217592623146e-06
   },
   "metrics": {
-    "costs": 0.318121084557165,
-    "turnover": 0.009807200234330918,
-    "mean gross exposure": 0.6975187715896891,
+    "costs": 0.3180631208028065,
+    "turnover": 0.009787335099921078,
+    "mean gross exposure": 0.6975386367240989,
     "time in market": 0.9626463700234192,
-    "capital efficiency": 0.05122413698513072,
-    "dsr": 0.999041828620284,
-    "sharpe": 0.048700630875982635,
-    "sharpe, excess": 0.02856225097856232,
-    "beta, benchmark": -1.076615440556879e-21
+    "capital efficiency": 0.05122029361676508,
+    "dsr": 0.8747954719867924,
+    "sharpe": 0.04869929096104392,
+    "sharpe, excess": 0.02856091499975717,
+    "beta, benchmark": -1.0765653210494463e-21
   },
   "out of sample": {
     "cite": "Moskowitz, Ooi and Pedersen (2012)",
@@ -1470,9 +1470,9 @@
     },
     "after": {
       "periods": 4411,
-      "sharpe": 0.7744027146621039,
+      "sharpe": 0.7743614803226007,
       "benchmark sharpe": 10.698997319521403,
-      "mean excess": 0.0001753435728859669
+      "mean excess": 0.00017533119474042166
     },
     "too short": false
   },
@@ -10017,6 +10017,6 @@
     ["2026-11-29T00:00:00+00:00", 0.0005533, 0.000208],
     ["2026-11-30T05:00:00+00:00", 0.0062592, 0.0001396],
     ["2026-12-01T05:00:00+00:00", 0.0087438, 0.0001156],
-    ["2026-12-02T05:00:00+00:00", -0.0005203, 0.0001158]
+    ["2026-12-02T05:00:00+00:00", -0.0005749, 0.0001158]
   ]
 }

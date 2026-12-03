@@ -1,7 +1,7 @@
 {
   "portfolio": "equities-quarterly-invvol",
   "fingerprint": "c3da89563486eb1c575578cb2c408ab426f0f1a39616859fe0ba28360f88ae4f",
-  "run": "2026-12-03T01:46:32.937193+00:00",
+  "run": "2026-12-03T04:30:49.849504+00:00",
   "start": "1962-01-03T05:00:00+00:00",
   "end": "2026-12-02T05:00:00+00:00",
   "periods": 16338,
@@ -15,7 +15,7 @@
     {
       "name": "deflated Sharpe ratio",
       "passed": true,
-      "reason": "DSR 1.000 against the level 0.95, over 1 trial(s)"
+      "reason": "DSR 0.995 against the level 0.95, over 1 trial(s)"
     },
     {
       "name": "StepM",
@@ -90,10 +90,10 @@
     "mean gross exposure": 0.31821520381931695,
     "time in market": 0.31821520381931695,
     "capital efficiency": 0.09491572854494844,
-    "dsr": 0.9999999999000474,
+    "dsr": 0.995475296407448,
     "sharpe": 0.051057575293527536,
     "sharpe, excess": 0.020551925687681473,
-    "beta, benchmark": 0.19419276675855404
+    "beta, benchmark": 0.194192766758554
   },
   "weights": {
     "equity-premium-timing": 0.6581293,

@@ -1,7 +1,7 @@
 {
   "portfolio": "commodities-daily-trend-vix-equal",
   "fingerprint": "a13068a63191b058293def22264400527e5382314cbb5f18d6773b2c76b4e06b",
-  "run": "2026-12-03T05:16:35.327922+00:00",
+  "run": "2026-12-03T07:48:05.643371+00:00",
   "start": "2004-11-19T05:00:00+00:00",
   "end": "2026-12-02T05:00:00+00:00",
   "periods": 5543,
@@ -15,7 +15,7 @@
     {
       "name": "deflated Sharpe ratio",
       "passed": false,
-      "reason": "DSR 0.948 against the level 0.95, over 1 trial(s)"
+      "reason": "DSR 0.718 against the level 0.95, over 1 trial(s)"
     },
     {
       "name": "StepM",
@@ -90,7 +90,7 @@
     "mean gross exposure": 0.320950685024793,
     "time in market": 0.889410066750857,
     "capital efficiency": 0.030940501545396848,
-    "dsr": 0.9483256330856501,
+    "dsr": 0.7179114005657815,
     "sharpe": 0.02203198569741056,
     "sharpe, excess": 0.0077631986717,
     "beta, benchmark": 0.315349845948827

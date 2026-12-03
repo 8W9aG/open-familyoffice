@@ -11,7 +11,7 @@ from datetime import UTC, date, datetime, timedelta
 import pytest
 from click.testing import CliRunner
 
-from open_familyoffice import betas, cli, fetchers, verdict
+from open_familyoffice import betas, cli, fetchers, metrics, verdict
 from open_familyoffice.actions import known_at
 from open_familyoffice.cash import RISK_FREE
 from open_familyoffice.harness import Settings, benchmark_runs, market, simulate
@@ -97,6 +97,8 @@ def test_a_portfolio_earns_the_bill_rate_and_reports_its_betas():
     assert not next(c for c in without.checks if c.name == "risk-free rate").passed
     assert "beta, benchmark" in e.metrics  # #593, on the portfolio's own benchmark
     assert len(e.bills) == len(e.series) and max(e.bills) > 0  # kept for its ratios (#1348)
+    over = [r - b for (_t, r, _m), b in zip(e.series, e.bills, strict=True)]
+    assert e.metrics["psr"].value == pytest.approx(metrics.psr(over))  # over the bills (#1562)
 
 
 def test_a_leaky_feed_rejects_the_portfolio():

@@ -47,14 +47,15 @@ def case(rows, bench, selected, **kw):
     return v.Case(**(base | kw))
 
 
-def test_the_rule_is_version_5_with_the_maintainers_levels():
-    # StepM on alpha (#324), flat runs (#882), no-position runs (#861), named benchmarks (#961)
-    assert v.PROTOCOL_VERSION == 5
+def test_the_rule_is_version_6_with_the_maintainers_levels():
+    # StepM on alpha (#324), flat runs (#882), no-position runs (#861), named benchmarks (#961),
+    # statistics over the bills (#1562)
+    assert v.PROTOCOL_VERSION == 6
     assert (v.DSR_LEVEL, v.FWER, v.MIN_EXPOSURE) == (0.95, 0.10, 0.01)
     default = v.Case("strategies", "x", "a", "b", "c", [[0.0]], 0, 0.0, [0.0], 0.0, True)
     assert (default.uses_model, default.block, default.lags, default.seed) == (False, 5, 5, 0)
     assert (default.reps, default.pbo_blocks, default.exposure) == (1000, 16, None)
-    assert default.cash_benchmark is False
+    assert default.cash_benchmark is False and default.bills == ()
 
 
 def test_a_look_ahead_oracle_passes_every_statistic_so_only_the_oracle_check_stops_it():
@@ -272,15 +273,13 @@ def test_a_strategy_that_never_holds_anything_gets_a_verdict_through_the_harness
     assert any(c.name == "returns vary" and not c.passed for c in nothing.checks)
     bills = records | {RISK_FREE: [_line(d, {"value": 4.0}) for d in range(60)]}
     earning = evaluate(reg, bills, s, lambda data, now: {}, AT, Settings(FREE))
-    # With a bill rate the returns vary. This is #861's cash-only case, which version 3 called
-    # a candidate. Version 4 rejects it, since it held nothing.
-    assert earning.verdict == "rejected"
-    assert earning.metrics["dsr"].value > 0.95  # the bill rate alone passes the DSR
-    position = next(c for c in earning.checks if c.name == "position")
-    assert not position.passed and position.reason == (
-        "its mean gross exposure is 0.00%, under the least of 1%: it held almost nothing, so "
-        "its returns are mostly the bill rate (#861)"
-    )
+    # With a bill rate the returns vary. This is #861's cash-only case. Version 3 called it a
+    # candidate. Version 4 rejected it for its position, but the bill rate alone passed its
+    # DSR. From version 6 its excess over the bills never varies, so it has no Sharpe ratio
+    # to test (#1562).
+    assert earning.verdict == "rejected" and "dsr" not in earning.metrics
+    vary = next(c for c in earning.checks if c.name == "returns vary")
+    assert not vary.passed and "excess over the bills" in vary.reason
 
 
 def test_mean_gross_is_the_mean_of_the_absolute_weights_held():
@@ -319,8 +318,63 @@ def test_stepm_tests_the_excess_over_cash_with_a_cash_benchmark():
     assert {c.name: c.passed for c in e.checks}["StepM"] is False  # no excess: not picked
 
 
-@pytest.mark.xfail(strict=True, reason="#1562: the PSR and DSR are over raw returns")
 def test_the_psr_is_over_the_excess_not_the_raw_returns():
     run, bills = _bills_and_noise()
-    e = v.judge(case([run], bills, 0, cash_benchmark=True))
-    assert e.metrics["psr"].value < 0.95  # bills alone don't make a skill
+    raw = v.judge(case([run], bills, 0, cash_benchmark=True))
+    assert raw.metrics["psr"].value > 0.99  # no bills given: the bill rate looks like skill
+    e = v.judge(case([run], bills, 0, cash_benchmark=True, bills=bills))
+    assert e.metrics["psr"].value == pytest.approx(0.5, abs=0.3)  # bills alone aren't a skill
+    dsr = {c.name: c for c in e.checks}["deflated Sharpe ratio"]
+    assert not dsr.passed and e.verdict == "rejected"
+
+
+def test_the_dsr_is_over_the_excess_with_many_trials():
+    run, bills = _bills_and_noise()
+    noise = random.Random(11)
+    rows = [[b + noise.gauss(0.0, 0.0003) for b in bills] for _ in range(3)] + [run]
+    raw = v.judge(case(rows, bills, 3, cash_benchmark=True))
+    e = v.judge(case(rows, bills, 3, cash_benchmark=True, bills=bills))
+    assert raw.metrics["dsr"].value > e.metrics["dsr"].value
+    assert e.metrics["dsr"].value < v.DSR_LEVEL
+    excess = [v.over_bills(r, bills) for r in rows]
+    assert e.metrics["pbo"] == v.judge(case(excess, [0.0] * 250, 3, pbo_blocks=8)).metrics["pbo"]
+
+
+def test_a_run_that_earned_only_the_bills_is_rejected_as_flat():
+    _, bills = _bills_and_noise()
+    e = v.judge(case([list(bills)], bills, 0, cash_benchmark=True, bills=bills))
+    assert e.verdict == "rejected"
+    assert [c.name for c in e.checks] == ["look-ahead oracle", "returns vary"]
+    assert e.checks[1].reason == (
+        "every period returned the bill rate plus 0, so its excess over the bills has no "
+        "Sharpe ratio to test (#1562)"
+    )
+    near = [b + 1e-13 * (k % 2) for k, b in enumerate(bills)]  # float error only
+    assert v.judge(case([near], bills, 0, bills=bills)).verdict == "rejected"
+
+
+def test_an_alpha_with_two_values_can_still_beat_zero():
+    _, bills = _bills_and_noise()
+    run = [b + (0.01 if k % 2 else 0.03) for k, b in enumerate(bills)]  # alpha 0.01 or 0.03
+    e = v.judge(case([run], bills, 0, cash_benchmark=True, bills=bills))
+    assert {c.name: c.passed for c in e.checks}["StepM"] is True
+
+
+def test_over_bills_takes_each_bill_off_and_checks_the_lengths():
+    assert v.over_bills([0.3, 0.5], [0.1, 0.2]) == pytest.approx([0.2, 0.3])
+    assert v.over_bills([0.3, 0.5], ()) == [0.3, 0.5]
+    with pytest.raises(ValueError, match="the row has 2 times and the bills 1"):
+        v.over_bills([0.3, 0.5], [0.1])
+
+
+def test_a_ticker_benchmarks_alpha_is_over_the_bills():
+    # r = b_f + 1.5·(m − b_f): no alpha over the bills, but a raw alpha from the bills
+    rng = random.Random(5)
+    bills = [0.0002 + 0.0001 * (k % 7) for k in range(250)]
+    market = [b + rng.gauss(0.0003, 0.01) for b in bills]
+    run = [b + 1.5 * (m - b) for m, b in zip(market, bills, strict=True)]
+    over = v.alphas([run], market, bills=bills)[0]
+    assert max(abs(a) for a in over) < 1e-12
+    assert max(abs(a) for a in v.alphas([run], market)[0]) > 1e-5
+    # A cash benchmark is the bills, so the bills change nothing there
+    assert v.alphas([run], bills, cash=True, bills=bills) == v.alphas([run], bills, cash=True)

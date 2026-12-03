@@ -451,6 +451,13 @@ def test_betting_loads_matches_autoeval_and_skips_tick_pulls(tmp_path: Path):
     family_rows = [[0.0] * len(ev.series)]
     ev_fam = betting.evaluate(strat, matches, dcf.step, NOW, family=(family_rows, 0.01))
     assert ev_fam.trials == 2
+    # A family function gets the run's times, returns and bills (#1562).
+    given = []
+    ev_of = betting.evaluate(
+        strat, matches, dcf.step, NOW, family=lambda *run: given.append(run) or (family_rows, 0.01)
+    )
+    ((times, returns, run_bills),) = given
+    assert ev_of.trials == 2 and len(times) == len(returns) and run_bills == ev_of.bills
 
 
 def _bet_home(history, upcoming, params, state):
@@ -474,6 +481,7 @@ def test_evaluate_judges_its_excess_over_cash_with_its_exposure(monkeypatch, day
     assert (case.kind, ev.kind) == ("strategies", "strategies")
     assert (case.start, case.end) == (ev.series[0][0], ev.series[-1][0])
     assert case.cash_benchmark is True  # StepM on r − b, the excess over cash (#961)
+    assert case.bills == ev.bills and max(case.bills) > 0  # the PSR and DSR over them (#1562)
     # Its mean gross exposure: one bet a day, of the strategy's unit stake, not the default.
     assert case.exposure == pytest.approx(0.05, rel=0.2)
     assert ev.metrics["mean gross exposure"].value == case.exposure

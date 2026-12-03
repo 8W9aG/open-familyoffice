@@ -290,7 +290,8 @@ def evaluate_portfolio(  # long-function: one run, then its members, benchmarks 
                 # One trial, whose DSR is its PSR, so the trials' variance isn't used.
                 [list(run.returns)], 0, 0.0, benchmarks[0].returns, excess,  # pragma: no mutate
                 not oracle.saw_future, seed=settings.seed, lags=min(5, len(run.returns) - 1),
-                block=min(5, len(run.returns)), exposure=mean_gross(run.held))  # fmt: skip
+                block=min(5, len(run.returns)), exposure=mean_gross(run.held),
+                bills=run.bills)  # the PSR over the bills (#1562)  # fmt: skip
     alone = {s.id: simulate(m, strategy_policy(registry, s, records, targets_of[s.id], feed),
                             model, capital, s.horizon) for s in held}  # fmt: skip
     path = in_force(seen, m.times[:-1], [h.strategy for h in portfolio.holdings])

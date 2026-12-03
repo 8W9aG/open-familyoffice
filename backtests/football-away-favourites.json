@@ -1,8 +1,8 @@
 {
   "strategy": "football-away-favourites",
   "fingerprint": "6bff5d58a015eca739893530d70bf7058019258ff527b12e26e1c3a843258c93",
-  "context": "32059f9f8fc092da2cc2de30cde0e6c25687fdacfc804658e801d4b352cb52a9",
-  "run": "2026-12-03T04:15:14.204619+00:00",
+  "context": "dd031dbbe0fcb18d30a9ce428bee171aab46c880111010a4c20de15010a050c0",
+  "run": "2026-12-03T07:18:26.278254+00:00",
   "start": "2000-08-11T00:00:00+00:00",
   "end": "2026-05-31T00:00:00+00:00",
   "periods": 4676,
@@ -16,7 +16,7 @@
     {
       "name": "deflated Sharpe ratio",
       "passed": false,
-      "reason": "DSR 0.002 against the level 0.95, over 1 trial(s)"
+      "reason": "DSR 0.000 against the level 0.95, over 1 trial(s)"
     },
     {
       "name": "StepM",
@@ -99,7 +99,7 @@
     "costs": 1.6563911528255895,
     "mean gross exposure": 0.020444824636441403,
     "time in market": 0.6702309666381523,
-    "dsr": 0.001807522186911048,
+    "dsr": 0.00040460519697782527,
     "sharpe": -0.042711764215029355,
     "sharpe, excess": -0.04921031977788417,
     "bets": 9560.0,

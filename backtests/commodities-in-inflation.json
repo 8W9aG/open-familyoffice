@@ -1,8 +1,8 @@
 {
   "strategy": "commodities-in-inflation",
   "fingerprint": "4c9ce1d410edbad319c45e0336f464ed89eff052de9da66cc0accde4d4baf017",
-  "context": "de274a718e697d261b6f6fecaae0608ebaca508f49efa1db2893eebf892f1c69",
-  "run": "2026-12-03T00:13:01.863430+00:00",
+  "context": "0e7de13f50cf6efd79227bdfe69b92e03789653f4f696b6c9d2d7b617f1ddc26",
+  "run": "2026-12-03T04:27:00.889445+00:00",
   "start": "2005-01-04T05:00:00+00:00",
   "end": "2026-12-02T05:00:00+00:00",
   "periods": 5513,
@@ -16,7 +16,7 @@
     {
       "name": "deflated Sharpe ratio",
       "passed": false,
-      "reason": "DSR 0.889 against the level 0.95, over 2 trial(s)"
+      "reason": "DSR 0.647 against the level 0.95, over 2 trial(s)"
     },
     {
       "name": "StepM",
@@ -26,12 +26,12 @@
     {
       "name": "excess after costs and tax",
       "passed": false,
-      "reason": "its mean excess over the benchmark is -0.000310 a period"
+      "reason": "its mean excess over the benchmark is -0.000270 a period"
     },
     {
       "name": "position",
       "passed": true,
-      "reason": "its mean gross exposure is 32.69%, at least the least of 1%"
+      "reason": "its mean gross exposure is 32.68%, at least the least of 1%"
     },
     {
       "name": "risk-free rate",
@@ -71,7 +71,7 @@
     {
       "name": "competitor",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#961): its mean excess over GLD is -0.000310 a period"
+      "reason": "a warning that doesn't change the verdict (#961): its mean excess over GLD is -0.000270 a period"
     },
     {
       "name": "benchmark tickers",
@@ -96,7 +96,7 @@
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): GLD, 5544 bars: gaps not counted, 0 runs of 5 or more equal closes, 1 suspect moves, first 2013-04-15T04:00:00+00:00, 0 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): GLD, 5543 bars: gaps not counted, 0 runs of 5 or more equal closes, 1 suspect moves, first 2013-04-15T04:00:00+00:00, 0 times revised"
     },
     {
       "name": "data quality",
@@ -616,41 +616,41 @@
     {
       "name": "after the source",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#1342): 5513 periods after the sample end of Gorton and Rouwenhorst (2006), 2004-12-31: Sharpe ratio +0.29 against the benchmark's +0.60, mean excess -0.030% a period"
+      "reason": "a warning that doesn't change the verdict (#1342): 5513 periods after the sample end of Gorton and Rouwenhorst (2006), 2004-12-31: Sharpe ratio +0.29 against the benchmark's +0.60, mean excess -0.029% a period"
     }
   ],
   "strategy, net": {
-    "total": 0.8620697584905437,
-    "a year": 0.028783337032155076,
-    "volatility": 0.1240869540971981,
-    "sharpe": 0.14417657714516383,
-    "sortino": 0.19522343322788877,
+    "total": 0.8568005422954388,
+    "a year": 0.02865027541906784,
+    "volatility": 0.12407654748648617,
+    "sharpe": 0.1431355995316349,
+    "sortino": 0.19379770357462742,
     "max drawdown": -0.4744964782473057
   },
   "buy and hold": {
-    "total": 6.7757517062638195,
-    "a year": 0.09814020589685679,
-    "volatility": 0.18358302046822508,
-    "sharpe": 0.5027739149998405,
-    "sortino": 0.7060610635153689,
+    "total": 6.665093054615162,
+    "a year": 0.09742198314626638,
+    "volatility": 0.1835584969674795,
+    "sharpe": 0.499250236362785,
+    "sortino": 0.701019568612733,
     "max drawdown": -0.45555012734257094
   },
   "1/N": {
-    "a year": 0.055117258126181845,
-    "sharpe": 0.39519150296307715,
+    "a year": 0.05497966373878205,
+    "sharpe": 0.3944540439220761,
     "max drawdown": -0.5868222506542988
   },
   "metrics": {
-    "costs": 0.058299100429863145,
-    "turnover": 0.0027600121092182825,
-    "mean gross exposure": 0.3268663616495328,
+    "costs": 0.05832737346121229,
+    "turnover": 0.0027959400508776096,
+    "mean gross exposure": 0.32683043370787346,
     "time in market": 0.3270451659713405,
-    "capital efficiency": 0.054728589606546335,
-    "dsr": 0.8894896894673975,
-    "sharpe": 0.01835124008548389,
-    "sharpe, excess": 0.009087940689324735,
-    "beta, benchmark": 0.36800856256153813,
-    "excess over competitor": -0.00030960465765388366
+    "capital efficiency": 0.05433487538312989,
+    "dsr": 0.6469981281860014,
+    "sharpe": 0.018286409406334223,
+    "sharpe, excess": 0.009022324325016543,
+    "beta, benchmark": 0.3678874707074087,
+    "excess over competitor": -0.00026951082190872325
   },
   "out of sample": {
     "cite": "Gorton and Rouwenhorst (2006)",
@@ -665,9 +665,9 @@
     },
     "after": {
       "periods": 5513,
-      "sharpe": 0.29113699811359756,
-      "benchmark sharpe": 0.602067720637353,
-      "mean excess": -0.00029567282786141844
+      "sharpe": 0.29010848064551736,
+      "benchmark sharpe": 0.5985580358428277,
+      "mean excess": -0.0002935731906403047
     },
     "too short": false
   },
@@ -6185,6 +6185,6 @@
     ["2026-11-27T05:00:00+00:00", 0.0189573, 0.0212246],
     ["2026-11-30T05:00:00+00:00", -0.0062882, -0.0067285],
     ["2026-12-01T05:00:00+00:00", 0.0119015, -0.0046063],
-    ["2026-12-02T05:00:00+00:00", 0.0114583, 0.014488]
+    ["2026-12-02T05:00:00+00:00", 0.0085961, 5.05e-05]
   ]
 }

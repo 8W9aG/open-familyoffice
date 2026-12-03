@@ -2,12 +2,12 @@
   "strategy": "fomc-pre-window-tlt-macro",
   "fingerprint": "d61bbc1ab83dd2eedd5b8a57c9b041c5c02b2f70ee0845295276b21ca3da86e7",
   "family": "fomc-window-tlt",
-  "context": "6d6b3223d43cff59ffcc2b007cc35c975b8c7dd30e314e194172b3e4758933dd",
-  "run": "2026-12-03T02:53:40.981952+00:00",
+  "context": "c9bf6af35ed0e870f0c276ea369350114ce96b0ea47894127afcb8cd19305bdc",
+  "run": "2026-12-03T04:52:12.426901+00:00",
   "start": "2024-01-04T16:30:00+00:00",
   "end": "2026-12-02T20:30:00+00:00",
   "periods": 5078,
-  "verdict": "candidate",
+  "verdict": "rejected",
   "checks": [
     {
       "name": "look-ahead oracle",
@@ -16,8 +16,8 @@
     },
     {
       "name": "deflated Sharpe ratio",
-      "passed": true,
-      "reason": "DSR 0.989 against the level 0.95, over 4 trial(s)"
+      "passed": false,
+      "reason": "DSR 0.569 against the level 0.95, over 4 trial(s)"
     },
     {
       "name": "StepM",
@@ -442,7 +442,7 @@
     "mean gross exposure": 0.10259944860181174,
     "time in market": 0.10259944860181174,
     "capital efficiency": 0.1443350713961706,
-    "dsr": 0.9894651498878253,
+    "dsr": 0.5693946143028636,
     "sharpe": 0.04575215172995753,
     "sharpe, excess": 0.01169734989524234,
     "beta, benchmark": -2.0670361691472275e-23,

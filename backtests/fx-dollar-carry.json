@@ -1,8 +1,8 @@
 {
   "strategy": "fx-dollar-carry",
   "fingerprint": "fc44f7762bc8143624d22cebfc25142747d38997b8032d964f5aebd504cd55df",
-  "context": "6a1ceb2404b43b0b1adb0831945d9fa95d0b196060b4687520c001338ad740e0",
-  "run": "2026-12-03T00:38:24.133045+00:00",
+  "context": "940805919e8294b9fc2275075ee1b14d6dc8d2b9f503782fedede565b51cc440",
+  "run": "2026-12-03T04:55:28.390510+00:00",
   "start": "2003-12-02T00:00:00+00:00",
   "end": "2026-12-02T00:00:00+00:00",
   "periods": 5986,
@@ -16,7 +16,7 @@
     {
       "name": "deflated Sharpe ratio",
       "passed": false,
-      "reason": "DSR 0.767 against the level 0.95, over 1 trial(s)"
+      "reason": "DSR 0.416 against the level 0.95, over 1 trial(s)"
     },
     {
       "name": "StepM",
@@ -26,7 +26,7 @@
     {
       "name": "excess after costs and tax",
       "passed": false,
-      "reason": "its mean excess over the benchmark is -0.000021 a period"
+      "reason": "its mean excess over the benchmark is -0.000020 a period"
     },
     {
       "name": "position",
@@ -76,7 +76,7 @@
     {
       "name": "competitor",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#961): its mean excess over cash is -0.000016 a period"
+      "reason": "a warning that doesn't change the verdict (#961): its mean excess over cash is -0.000015 a period"
     },
     {
       "name": "benchmark tickers",
@@ -426,28 +426,28 @@
     {
       "name": "after the source",
       "passed": true,
-      "reason": "a warning that doesn't change the verdict (#1342): 4276 periods after the sample end of Lustig, Roussanov and Verdelhan (2014), 2010-06-30: Sharpe ratio +0.24 against the benchmark's +0.11, mean excess +0.004% a period"
+      "reason": "a warning that doesn't change the verdict (#1342): 4276 periods after the sample end of Lustig, Roussanov and Verdelhan (2014), 2010-06-30: Sharpe ratio +0.24 against the benchmark's +0.10, mean excess +0.004% a period"
     }
   ],
   "strategy, net": {
-    "total": 0.2501298645893475,
-    "a year": 0.009753378651076172,
-    "volatility": 0.09114752591238022,
-    "sharpe": -0.045429578616099205,
-    "sortino": -0.06388202379974574,
+    "total": 0.25348628043008214,
+    "a year": 0.00987109536847841,
+    "volatility": 0.09114857589619299,
+    "sharpe": -0.04414889356007441,
+    "sortino": -0.062081938207545886,
     "max drawdown": -0.31991712856809573
   },
   "buy and hold": {
-    "total": 0.42037611226392513,
-    "a year": 0.0153739937431987,
-    "volatility": 0.0904445984044568,
-    "sharpe": 0.014895020931930479,
-    "sortino": 0.020967831550786634,
+    "total": 0.41592704521592183,
+    "a year": 0.015235508878233661,
+    "volatility": 0.09044670331111794,
+    "sharpe": 0.013388585272539407,
+    "sortino": 0.018846767398412526,
     "max drawdown": -0.3070824427559672
   },
   "1/N": {
-    "a year": 0.0005507185271282911,
-    "sharpe": 0.05259177006197119,
+    "a year": 0.00042564937180666895,
+    "sharpe": 0.051253466580958244,
     "max drawdown": -0.4190290361420739
   },
   "metrics": {
@@ -455,12 +455,12 @@
     "turnover": 0.0017451328900276012,
     "mean gross exposure": 0.9725462019454317,
     "time in market": 1.0,
-    "capital efficiency": -0.004257213135455953,
-    "dsr": 0.767066873544239,
-    "sharpe": 0.009425043497906736,
-    "sharpe, excess": -0.0028158171741173737,
-    "beta, benchmark": 0.2570803222162774,
-    "excess over competitor": -1.5908882829646854e-05
+    "capital efficiency": -0.004137244889730114,
+    "dsr": 0.4161775078653731,
+    "sharpe": 0.009504274965001237,
+    "sharpe, excess": -0.0027364377238727673,
+    "beta, benchmark": 0.25703447477558694,
+    "excess over competitor": -1.5460570587857315e-05
   },
   "out of sample": {
     "cite": "Lustig, Roussanov and Verdelhan (2014)",
@@ -475,9 +475,9 @@
     },
     "after": {
       "periods": 4276,
-      "sharpe": 0.23925320456468846,
-      "benchmark sharpe": 0.10629522176175714,
-      "mean excess": 4.247551449953226e-05
+      "sharpe": 0.24125763722475962,
+      "benchmark sharpe": 0.10387650254142339,
+      "mean excess": 4.383582787652011e-05
     },
     "too short": false
   },
@@ -6468,6 +6468,6 @@
     ["2026-11-29T00:00:00+00:00", 0.0012639, -0.0017908],
     ["2026-11-30T00:00:00+00:00", 0.0048763, -0.0048886],
     ["2026-12-01T00:00:00+00:00", 0.0013885, -0.0021401],
-    ["2026-12-02T00:00:00+00:00", -0.0004681, 0.000243]
+    ["2026-12-02T00:00:00+00:00", 0.0022155, -0.0028901]
   ]
 }

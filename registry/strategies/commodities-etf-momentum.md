@@ -6,7 +6,7 @@ Draw `draw-1202015352`: an explore draw for a monthly strategy in the commoditie
 
 - **Claim:** Commodity sector ETFs with strong 12-month returns keep rising.
 - **Rule:** At the start of each month, hold up to the top two of GLD, SLV, DBB, DBA and DBE by 252-day return, if it is above zero, weighted by inverse volatility and capped at 50% each, else bills.
-- **Result:** Sharpe +0.28 against the equal-weight book's +0.49 from 2004 to 2026, with a drawdown of 54% against 46%; candidate.
+- **Result:** Sharpe +0.28 against the equal-weight book's +0.49 from 2004 to 2026, with a drawdown of 54% against 46%, under decision rule version 6 (#1562); rejected.
 
 ## The claim
 
@@ -46,6 +46,8 @@ Refuted if selected sector-months do not outperform unselected sector-months bef
 ## The result
 
 The test: `scripts/backtest.py commodities-etf-momentum`, on Yahoo Finance daily bars for `GLD`, `SLV`, `DBB`, `DBA`, and `DBE` from 2004-11-19 to 2026-12-01 (5,542 periods). Idle cash earns FRED's three-month bill rate (`DTB3`). Fills pay IBKR US stock costs (with Abdi–Ranaldo daily CHL spread estimates) and UK tax.
+
+**Note, 2026-12-03 (#1562): the verdict is now rejected, not candidate.** Decision rule version 6 takes the PSR, the DSR and the trials' Sharpe variance over the excess over the bills, not over the raw returns. The bill rate alone no longer counts as skill. The rerun (`backtests/commodities-etf-momentum.json`) has a DSR of 0.906, against 0.964 before. The failed gating checks are: deflated Sharpe ratio, StepM, excess after costs and tax. The text below is from the run before the change.
 
 **Verdict label: candidate.** Look-ahead oracle, deflated Sharpe ratio (**DSR 0.959** against 0.95, over 1 trial), position (mean gross exposure 67.34%), UK tax, regulated venues, and **trading speed** all passed. Switching from Yahoo continuous futures (`commodity-momentum-long-broad`) to NYSE Arca commodity ETFs slashed trading costs from 61% of gross Sharpe (154.5% of capital) to **17%** of gross Sharpe (**29.3% of capital** over 22 years, well within Carver's one-third limit), with zero futures-roll warnings. However, **StepM failed** (does not reject zero alpha at a 10% family-wise error rate) and **excess after costs and tax failed** (−0.000242 a period against the buy-and-hold benchmark, identical to the −0.000242 excess over market competitor `GLD`).
 

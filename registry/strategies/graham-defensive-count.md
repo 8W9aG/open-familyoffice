@@ -6,7 +6,7 @@ Draw `draw-1202234709`: a revise draw for a quarterly strategy in the equities m
 
 - **Claim:** Holding the S&P 100 stocks that pass the most of Graham's defensive tests beats the universe.
 - **Rule:** Each quarter, hold the ten members that pass the most of seven tests, in equal shares, with ties broken by earnings yield.
-- **Result:** Sharpe +0.81 against 1/N's +1.26 from 2016 to 2026, with a drawdown of 19% against 24%; candidate.
+- **Result:** Sharpe +0.81 against 1/N's +1.26 from 2016 to 2026, with a drawdown of 19% against 24%, under decision rule version 6 (#1562); rejected.
 
 ## What failed before
 
@@ -75,3 +75,5 @@ Refuted: a Sharpe ratio at or below 1/N's, or a verdict of `rejected`. The perio
 ## Literature issues
 
 None opened. Both sources are already reviewed: `docs/literature/intelligent-investor.md` (#160) and `docs/literature/piotroski-f-score.md` (#762).
+
+**Note, 2026-12-03 (#1562): the verdict is now rejected, not candidate.** Decision rule version 6 takes the PSR, the DSR and the trials' Sharpe variance over the excess over the bills, not over the raw returns. The bill rate alone no longer counts as skill. The rerun (`backtests/graham-defensive-count.json`) has a DSR of 0.777, against 0.995 before. The failed gating checks are: deflated Sharpe ratio, StepM, excess after costs and tax. The text below is from the run before the change.

@@ -6,7 +6,7 @@ Draw `draw-1203030615`: a revision draw for a monthly strategy in the futures ma
 
 - **Claim:** Long-only futures trend following fails on uneven weights, so fixed equal slots fix it.
 - **Rule:** Each month, hold each of eight CME futures long in a fixed 12.5% slot if its 252-day return is positive, else bills.
-- **Result:** Sharpe +0.38 and +4.2% a year, against bills' +1.8% a year, from 2001 to 2026, with a drawdown of 16%; paper trade.
+- **Result:** Sharpe +0.38 and +4.2% a year, against bills' +1.8% a year, from 2001 to 2026, with a drawdown of 16%, under decision rule version 6 (#1562); rejected.
 
 ## The claim
 
@@ -58,6 +58,8 @@ Refuted as a cost fix if the cost share does not fall under one third, or if the
 ## The result
 
 The test: `uv run python scripts/backtest.py time-series-momentum-futures-slots --family`, on Yahoo Finance daily continuous front-month bars for the eight contracts, from 2001-09-05 to 2026-12-02 (6,381 periods). Idle cash earns FRED's three-month bill rate (`DTB3`), which is also the `cash` benchmark. Fills pay IBKR futures costs, with spreads estimated from the daily range, and UK tax. The `--family` run also reran the eight earlier members, because this unit is the family's ninth trial.
+
+**Note, 2026-12-03 (#1562): the verdict is now rejected, not paper trade.** Decision rule version 6 takes the PSR, the DSR and the trials' Sharpe variance over the excess over the bills, not over the raw returns. The bill rate alone no longer counts as skill. The rerun (`backtests/time-series-momentum-futures-slots.json`) has a DSR of 0.739, against 0.962 before. The failed gating checks are: deflated Sharpe ratio. The text below is from the run before the change.
 
 **Verdict label: paper trade.** Every gating check passed: the look-ahead oracle, the deflated Sharpe ratio (**DSR 0.962** against 0.95, over the family's 9 trials), StepM (it rejects a zero alpha at a family-wise error of 10%), the excess after costs and tax (**+0.000078 a period** over `cash`), and the position (mean gross exposure 64.2%). UK tax and regulated venues pass.
 

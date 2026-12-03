@@ -6,7 +6,7 @@ Draw `draw-1202003418`: a revision draw for an hourly strategy in the bonds mark
 
 - **Claim:** Bonds rise before each FOMC statement, so holding TLT before it beats bills.
 - **Rule:** Hold TLT from 24 hours before each scheduled FOMC statement until 2 hours before it, else bills.
-- **Result:** Sharpe +0.51 and +5.3% a year, against bills' +4.4% a year, from 2024 to 2026, with a drawdown of 1%; candidate.
+- **Result:** Sharpe +0.51 and +5.3% a year, against bills' +4.4% a year, from 2024 to 2026, with a drawdown of 1%, under decision rule version 6 (#1562); rejected.
 
 ## The claim
 
@@ -51,6 +51,8 @@ Refuted if the average gross return across the ~23 pre-FOMC windows is at or bel
 ## The result
 
 The test: `scripts/backtest.py fomc-pre-window-tlt`, on Yahoo Finance hourly `TLT` bars and `macro-calendar` `fomc.statement` from 2024-01-04 to 2026-12-01 (5,072 periods, 23 scheduled FOMC meetings). Idle cash earns FRED's three-month bill rate (`DTB3`), which is also the `cash` benchmark. Fills pay IBKR US stock costs (using `TLT`'s 1 bp quoted spread) and UK tax.
+
+**Note, 2026-12-03 (#1562): the verdict is now rejected, not candidate.** Decision rule version 6 takes the PSR, the DSR and the trials' Sharpe variance over the excess over the bills, not over the raw returns. The bill rate alone no longer counts as skill. The rerun (`backtests/fomc-pre-window-tlt.json`) has a DSR of 0.585, against 1.000 before. The failed gating checks are: deflated Sharpe ratio, StepM. The text below is from the run before the change.
 
 **Verdict label: candidate.** Look-ahead oracle, deflated Sharpe ratio (DSR 1.000 against 0.95, over 1 trial), excess after costs and tax (+0.000005 a period over `cash`), and position (mean gross exposure 2.27%, above the 1% floor) all passed. **StepM failed:** at a 10% family-wise error rate, StepM on alpha does not reject zero over this 23-meeting hourly sample. Mean excess over market competitor `AGG` was +0.000021 a period.
 

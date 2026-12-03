@@ -24,7 +24,7 @@ from open_familyoffice.labels import SUMMARY, periods_a_year, yearly
 from open_familyoffice.metrics import sharpe_ratio
 from open_familyoffice.out_of_sample import NAME, SECTION, check, heading, split, table
 from open_familyoffice.units import REGISTRY
-from open_familyoffice.verdict import PROTOCOL_VERSION
+from open_familyoffice.verdict import PROTOCOL_VERSION, over_bills
 
 BACKTESTS = REGISTRY.parent / "backtests"  # each strategy's recorded backtest, <id>.json
 PORTFOLIO_BACKTESTS = BACKTESTS / "portfolios"  # each portfolio's recorded backtest, <id>.json
@@ -96,7 +96,7 @@ def fingerprint(unit: Any, code: Path = STRATEGIES) -> str:
     return hashlib.sha256(text.encode()).hexdigest()
 
 
-def context_fingerprint(registry: Any, unit: Any) -> str:
+def context_fingerprint(registry: Any, unit: Any, protocol: int | None = None) -> str:
     """The SHA-256 of the evaluation context: protocol and tickers' cost metadata (#988).
 
     Kept apart from :func:`fingerprint`. Changing a spread, contract or
@@ -106,9 +106,11 @@ def context_fingerprint(registry: Any, unit: Any) -> str:
     Args:
         registry: The registry (``units.Registry``).
         unit: The strategy (``units.Strategy``).
+        protocol: The decision rule's version, :data:`verdict.PROTOCOL_VERSION` when None. An
+            older one gives the hash of a record made under it.
 
     Returns:
-        The hash of :data:`verdict.PROTOCOL_VERSION` and each ticker's spread and contract.
+        The hash of the protocol's version and each ticker's spread and contract.
     """
     tickers: dict[str, dict[str, Any]] = {}
     # Only cost and roll metadata affect a backtest; display fields like name do not.
@@ -128,7 +130,7 @@ def context_fingerprint(registry: Any, unit: Any) -> str:
                 "adjustment": contract.adjustment,
             },
         }
-    what = {"protocol": PROTOCOL_VERSION, "tickers": tickers}
+    what = {"protocol": PROTOCOL_VERSION if protocol is None else protocol, "tickers": tickers}
     text = json.dumps(what, sort_keys=True, separators=(",", ":"))
     return hashlib.sha256(text.encode()).hexdigest()
 
@@ -246,6 +248,30 @@ def load(unit: Any, folder: Path = BACKTESTS, registry: Any = None) -> Recorded 
     return Recorded(record, same)
 
 
+def returns_current(kept: Recorded, registry: Any, unit: Any) -> bool:
+    """Whether a record's return series is current, though its verdict may be stale (#1562).
+
+    The decision rule judges the returns but does not change them. So a record's returns are
+    current when its rule is current and its tickers' costs are. Its protocol can be any
+    version up to :data:`verdict.PROTOCOL_VERSION`. Without this, after a bump, the first
+    member of a family to run again finds every other member stale.
+
+    Args:
+        kept: The record.
+        registry: The registry (``units.Registry``).
+        unit: The strategy (``units.Strategy``).
+
+    Returns:
+        True when the record's fingerprint is current and its context is current at one
+        protocol version.
+    """
+    if kept.record.get("fingerprint") != fingerprint(unit):
+        return False
+    context = kept.record.get("context")
+    return any(context == context_fingerprint(registry, unit, v)
+               for v in range(1, PROTOCOL_VERSION + 1))  # fmt: skip
+
+
 def aligned(times: Sequence[str], series: Sequence[tuple[str, float]]) -> list[float]:
     """A recorded return series compounded onto a run's period ends (#1217).
 
@@ -273,7 +299,10 @@ def aligned(times: Sequence[str], series: Sequence[tuple[str, float]]) -> list[f
 
 def recorded_family(
     registry: Any, unit: Any, folder: Path = BACKTESTS
-) -> Callable[[Sequence[str], Sequence[float]], tuple[list[list[float]], float]] | None:
+) -> (
+    Callable[[Sequence[str], Sequence[float], Sequence[float]], tuple[list[list[float]], float]]
+    | None
+):
     """The other trials of ``unit``'s family, from their recorded backtests (#1217).
 
     A backtest runs on a scratch store, which has no trial ledger. Each member of the family
@@ -286,40 +315,45 @@ def recorded_family(
         folder: The folder of the records.
 
     Returns:
-        A function of a run's times and returns. It gives each member's returns on those
-        times (:func:`aligned`), and the variance of the Sharpe ratios of those rows and of
-        the run. None when the family has no other member.
+        A function of a run's times, returns and bills. It gives each member's returns on
+        those times (:func:`aligned`), and the variance of the Sharpe ratios of those rows
+        and of the run, over the bills. None when the family has no other member.
 
     Raises:
         ValueError: A member has no record, a record of an older spec, or no return series.
+            A record of an older protocol only is current for its returns
+            (:func:`returns_current`).
     """
     others = members(registry.strategies, unit)
     if not others:
         return None
     series = []
     for other in others:
-        kept = load(other, folder, registry)
-        if kept is None or not kept.current or not kept.series:
+        kept = load(other, folder)
+        if kept is None or not returns_current(kept, registry, other) or not kept.series:
             raise ValueError(f"{unit.id}: {other.id} is in its family and has no current "
                              f"backtest: run `uv run python scripts/backtest.py {other.id}` "
                              "first")  # fmt: skip
         series.append([(t, r) for t, r, _ in kept.series])
 
     def family_on(
-        times: Sequence[str], returns: Sequence[float]
+        times: Sequence[str], returns: Sequence[float], bills: Sequence[float] = ()
     ) -> tuple[list[list[float]], float]:
         """The members' returns on a run's times, and the variance of the trials' ratios.
 
         Args:
             times: The run's period ends.
             returns: The run's returns.
+            bills: The run's bill return each period, or empty for none.
 
         Returns:
             One row for each member, in id order, and the variance. The ratios are taken on
-            the run's periods, so a daily and a monthly member are on one scale.
+            the run's periods, so a daily and a monthly member are on one scale. They are
+            over the excess over the run's bills, as the verdict's DSR is (#1562).
         """
         rows = [aligned(times, s) for s in series]
-        ratios = [r for r in map(sharpe_ratio, [*rows, list(returns)]) if r is not None]
+        excess = [over_bills(row, bills) for row in [*rows, list(returns)]]
+        ratios = [r for r in map(sharpe_ratio, excess) if r is not None]
         return rows, statistics.variance(ratios) if len(ratios) > 1 else 0.0
 
     return family_on

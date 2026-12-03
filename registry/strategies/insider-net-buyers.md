@@ -6,7 +6,7 @@ Draw `draw-1202001208`: an explore draw for a weekly strategy in the equities ma
 
 - **Claim:** Stocks that insiders net bought beat their peers over the next months.
 - **Rule:** Each week, hold in equal shares the S&P 100 members with net insider buying over 126 days, else bills.
-- **Result:** Sharpe +0.34 against the equal-weight book's +0.88 from 2008 to 2026, with a drawdown of 44% against 36%; candidate.
+- **Result:** Sharpe +0.34 against the equal-weight book's +0.88 from 2008 to 2026, with a drawdown of 44% against 36%, under decision rule version 6 (#1562); rejected.
 
 ## The claim
 
@@ -41,6 +41,8 @@ Refuted if the mean excess over 1/N after costs and tax is at or below zero, or 
 The test: `scripts/backtest.py insider-net-buyers`, on Yahoo's daily prices and the SEC's Form 4 data sets, with idle cash at the three-month bill rate and UK tax. The span is 1962-01-03 to 2026-12-01 (16,337 periods), because the prices start then. Form 4 data start in 2006, so the rule holds nothing before 2006, and it is in bills there.
 
 **The first run held nothing.** The SEC's quarterly files before 2023 have no 10b5-1 column, so every Form 4 pull failed, and the backtest ran on with no insider data. #1159 fixed the fetcher, and now stops a backtest when a series its rule reads fails to pull. That run gave no result about insiders.
+
+**Note, 2026-12-03 (#1562): the verdict is now rejected, not candidate.** Decision rule version 6 takes the PSR, the DSR and the trials' Sharpe variance over the excess over the bills, not over the raw returns. The bill rate alone no longer counts as skill. The rerun (`backtests/insider-net-buyers.json`) has a DSR of 0.927, against 0.956 before. The failed gating checks are: deflated Sharpe ratio, StepM, excess after costs and tax. The text below is from the run before the change.
 
 **Verdict label: candidate.** The deflated Sharpe ratio is 0.966 against the level 0.95, over 1 trial. StepM doesn't reject a zero alpha at a family-wise error of 10%.
 

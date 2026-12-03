@@ -311,7 +311,7 @@ The verdict is a gate: rejected, candidate or paper trade. It doesn't rank the s
 **S1. Score every strategy, and keep the verdict's label (#598).**
 
 - The maintainer decided on 2026-11-28 that the score covers every strategy, whatever its verdict label. A rejected strategy is scored, can join the pool, and is published with its label.
-- The verdict stays as it is. It labels each evaluation rejected, candidate or paper trade. `PROTOCOL_VERSION` stayed at 2 for this. It moved to 3 for flat runs (#882), 4 for empty runs (#861), and 5 for named benchmarks (#961).
+- The verdict stays as it is. It labels each evaluation rejected, candidate or paper trade. `PROTOCOL_VERSION` stayed at 2 for this. It moved to 3 for flat runs (#882), 4 for empty runs (#861) and 5 for named benchmarks (#961). It moved to 6 for statistics over the bills (#1562).
 - Any part that should also become a gate in the verdict, such as a cap on beta, is a decision for the maintainer (below).
 
 **S2. The score: the pool's achievable return (#596).**
@@ -405,7 +405,7 @@ The verdict is a gate: rejected, candidate or paper trade. It doesn't rank the s
 
 ## Decisions for the maintainer
 
-The maintainer set the verdict's rule on 2026-11-28 (#12), and moved it to version 2 the same day (#324). Version 3, on 2026-11-30, rejects a run whose returns never vary, which version 2 couldn't judge (#882). Version 4, the same day, rejects a run whose mean gross exposure is under 1% (#861). Version 5, on 2026-12-01, lets each strategy name `cash` or a tradable ticker as its benchmark (#961). It also reports excess over the market's main competitor as a non-gating warning. It is `PROTOCOL_VERSION` 5 in `open_familyoffice/verdict.py`.
+The maintainer set the verdict's rule on 2026-11-28 (#12), and moved it to version 2 the same day (#324). Version 3, on 2026-11-30, rejects a run whose returns never vary, which version 2 couldn't judge (#882). Version 4, the same day, rejects a run whose mean gross exposure is under 1% (#861). Version 5, on 2026-12-01, lets each strategy name `cash` or a tradable ticker as its benchmark (#961). It also reports excess over the market's main competitor as a non-gating warning. Version 6, on 2026-12-03, takes the PSR, the DSR, PBO and the trials' Sharpe variance over each trial's excess over the bill rate (#1562). Version 5 took them over the raw returns. A run that sat in bills most of the time had passed the DSR on the bill rate alone. StepM with a ticker benchmark regresses the trial's excess over the bills on the benchmark's. It is `PROTOCOL_VERSION` 6 in `open_familyoffice/verdict.py`.
 
 - **The error rate:** family-wise, with the studentized StepM at 10%.
 - **Candidate:** DSR ≥ 0.95, and the harness caught its planted look-ahead oracle.

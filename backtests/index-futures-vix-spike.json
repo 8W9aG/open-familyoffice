@@ -1,8 +1,8 @@
 {
   "strategy": "index-futures-vix-spike",
   "fingerprint": "b9399dba819294e2af42fc1b3fdfbe9cd8331dbdb3e425500204fe47ff5281d6",
-  "context": "11bb2e863c329dd978b0555b23c2b017de3ad0f072a1fce4a2aea62a81bba582",
-  "run": "2026-12-03T02:10:05.335971+00:00",
+  "context": "16896901ea975270c99ec7a3cb55ed2913bfad75618cfd44a250631f662dbe92",
+  "run": "2026-12-03T05:04:45.742490+00:00",
   "start": "2000-09-26T04:00:00+00:00",
   "end": "2026-12-02T05:00:00+00:00",
   "periods": 6611,
@@ -16,7 +16,7 @@
     {
       "name": "deflated Sharpe ratio",
       "passed": false,
-      "reason": "DSR 0.896 against the level 0.95, over 1 trial(s)"
+      "reason": "DSR 0.727 against the level 0.95, over 1 trial(s)"
     },
     {
       "name": "StepM",
@@ -441,7 +441,7 @@
     "mean gross exposure": 0.16215398578127363,
     "time in market": 0.16215398578127363,
     "capital efficiency": 0.10693192754782144,
-    "dsr": 0.8957182348589463,
+    "dsr": 0.7266805723401584,
     "sharpe": 0.015396557067427015,
     "sharpe, excess": 0.007395647523163371,
     "beta, benchmark": 0.4663872485623085

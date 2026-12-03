@@ -6,7 +6,7 @@ Draw `draw-1203023344`: a revise draw for a daily strategy in the bond market, o
 
 - **Claim:** Long-term Treasuries fall before a long-bond auction and rise after it, so short before and long after.
 - **Rule:** Hold TLT long on the auction day and the five days after a 10-year, 20-year or 30-year auction, short in the five days before one, else bills.
-- **Result:** Sharpe +0.18 against TLT's +0.14 from 2002 to 2026, with a drawdown of 49% against 49%; candidate.
+- **Result:** Sharpe +0.18 against TLT's +0.14 from 2002 to 2026, with a drawdown of 49% against 49%, under decision rule version 6 (#1562); rejected.
 
 ## What failed in the unit it revises
 
@@ -72,3 +72,5 @@ The thesis is refuted by its own test: the net Sharpe ratio, +0.18, is below `tl
 ## Literature issues opened
 
 None. #1376 already covers Lou, Yan and Zhang (2013), the only source.
+
+**Note, 2026-12-03 (#1562): the verdict is now rejected, not candidate.** Decision rule version 6 takes the PSR, the DSR and the trials' Sharpe variance over the excess over the bills, not over the raw returns. The bill rate alone no longer counts as skill. The rerun (`backtests/tlt-auction-cycle.json`) has a DSR of 0.799, against 0.959 before. The failed gating checks are: deflated Sharpe ratio, StepM, excess after costs and tax. The text below is from the run before the change.

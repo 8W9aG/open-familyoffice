@@ -2,8 +2,8 @@
   "strategy": "hyg-equity-crash-exit",
   "fingerprint": "31f69c0548739cb1ba9e80483c5a0a758aa798e811bed2fe3335ab256d4614c0",
   "family": "hyg-equity-lead",
-  "context": "e6df480fc18b5e64254362ee6631ea71a931a994bc134c938aba3a9db3c9efe1",
-  "run": "2026-12-03T03:11:44.625065+00:00",
+  "context": "a39d7d48804d3d561812df7bc38cb69e4e01bfb24990a305c0bdd4fd2c046739",
+  "run": "2026-12-03T05:04:06.955807+00:00",
   "start": "2007-04-17T04:00:00+00:00",
   "end": "2026-12-02T05:00:00+00:00",
   "periods": 4940,
@@ -17,7 +17,7 @@
     {
       "name": "deflated Sharpe ratio",
       "passed": false,
-      "reason": "DSR 0.529 against the level 0.95, over 2 trial(s)"
+      "reason": "DSR 0.202 against the level 0.95, over 2 trial(s)"
     },
     {
       "name": "StepM",
@@ -472,10 +472,10 @@
     "mean gross exposure": 0.8496310794495054,
     "time in market": 0.8497975708502025,
     "capital efficiency": -0.007915191619786214,
-    "dsr": 0.5291526484746399,
+    "dsr": 0.20168075732319535,
     "sharpe": 0.006860014442890996,
     "sharpe, excess": -0.005209228814173063,
-    "beta, benchmark": 0.5662673817592031
+    "beta, benchmark": 0.5662673817592033
   },
   "out of sample": {
     "cite": "Kwan (1996)",
