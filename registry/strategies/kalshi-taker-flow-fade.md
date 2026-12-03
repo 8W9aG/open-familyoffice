@@ -2,6 +2,12 @@
 
 Draw `draw-1203125427`: an explore draw for a monthly strategy in the prediction markets market. This thesis was written before any test. The existing Kalshi units read a price's level (`kalshi-macro-favourites`, `kalshi-fed-far-favourites`) or its change (`kalshi-momentum`). This unit reads who traded: the takers' side of each trade, which Kalshi's API records. Polymarket's daily Bitcoin markets, the other suggestion, are claimed by an open draw (#1665), and the replay reads only Kalshi.
 
+## In brief
+
+- **Claim:** In Kalshi's Fed, CPI and payrolls markets, the side that takers crowded into for a week is too dear.
+- **Rule:** In a market's last 30 days, after 85% of a week's 500 or more taker contracts bought one side, buy the other side at a yes price from 15c to 85c with 2% of the bankroll, and hold it.
+- **Result:** Sharpe +0.40 and +5.4% a year, against bills' +3.7% a year, from 2021 to 2026, with a drawdown of 3.6%; rejected.
+
 ## The claim
 
 When most of a week's taker volume in a Kalshi Fed, CPI or payrolls market bought one side, that side is too dear. So buy the other side, as a taker who pays the fee, and hold it to settlement. The return on the money staked, after Kalshi's fees, is above the bill rate.
@@ -32,3 +38,39 @@ This is close to `kalshi-momentum`, which bought the side of a week's large pric
 Expected: a positive return a dollar staked after fees, and a return a year above bills', with a Sharpe ratio above zero after the bill rate.
 
 Refuted: a return a dollar staked at or below zero after fees, or a return a year at or below bills'. A rule that loses on the side against the flow would say that the takers' flow carried information, not a premium.
+
+## The test
+
+`scripts/backtest.py kalshi-taker-flow-fade` ran the rule through the contract replay (`open_familyoffice/event_replay.py`) on Kalshi's `KXCPI`, `KXPAYROLLS` and `KXFED` markets, from July 2021 to 3 December 2026. The data are the stored pull that the earlier Kalshi units read. The rule is `open_familyoffice/strategies/kalshi_taker_flow_fade.py`, with its tests in `tests/test_kalshi_taker_flow_fade.py`. The breakdown below comes from the same replay, with each fill recorded. It is not a second trial.
+
+## The result
+
+**Rejected.** The bankroll earned +5.4% a year, against bills' +3.7% a year. Its Sharpe ratio was +0.40 and its drawdown 3.6% (`backtests/kalshi-taker-flow-fade.json`). The deflated Sharpe ratio is 0.84 against the level of 0.95, over 1 trial, and StepM doesn't reject. The mean excess over bills is above 0. The position check fails: the mean gross exposure was 0.93%, under the least of 1%, so most of the return is the bill rate. Of 2,490 orders, 381 filled at later taker trades. Fees were 2.9% of the starting capital.
+
+The thesis held only in part. 372 positions settled, and 9 are still open. Their side won 48.1% of the time at a mean cost of 46.5c a contract with the fee, and they earned +8.5% on each dollar staked. The two directions of the rule differ (wins are positions that paid anything; the return is on the dollars staked):
+
+| Series and side bought | Positions | Mean cost with fee | Won | Return on each dollar |
+| --- | --- | --- | --- | --- |
+| CPI, no (after yes buying) | 93 | 49.0c | 43.0% | +4.5% |
+| CPI, yes (after no buying) | 57 | 50.2c | 38.6% | +0.6% |
+| Payrolls, no | 111 | 41.8c | 42.3% | -37.0% |
+| Payrolls, yes | 102 | 45.9c | 62.7% | +43.6% |
+| Fed, no | 6 | 54.4c | 83.3% | +81.1% |
+| Fed, yes | 3 | 34.4c | 33.3% | +185.4% |
+| All, no | 210 | 46.1c | 43.8% | -6.9% |
+| All, yes | 162 | 47.1c | 53.7% | +29.1% |
+
+After a week of no buying, the yes side earned, as the thesis said. After a week of yes buying, the no side lost, almost all of it on payrolls: there, the takers who bought yes were right more often than the price said. So the takers' flow carried information in one direction of one series, and a premium in the other. The CPI markets, the most even split, earned little either way. The Fed markets gave 9 positions, too few to read. That split was not in the thesis. A rule that fades only no buying, or that leaves out payrolls, would be fitted to this result, and it would have to be a new trial in this family.
+
+**After the source.** The paper's sample ends in April 2025. The positions bought before May 2025 lost 1.6% on each dollar staked (191 positions), and those bought after it earned +16.9% (181 positions). So the rule did better out of sample. The spec gives no `source` dates, because the paper states months only, so the harness's split doesn't run.
+
+## What it had to do without
+
+- Trades alone, not the order book. 2,109 of 2,490 orders found no later taker trade on their side within a day. This rule buys the side that takers were not buying, so that side's taker trades are rare by design. A maker order at the quote would fill far more often, and it would not pay the taker's fee.
+- No trader data. Kalshi's API marks the taker's side, but not who traded. So the rule can't tell one large trader from many small ones. The paper's claim is about takers as a group.
+- No consensus forecasts, which could tell whether a week of yes buying on payrolls followed news.
+- A short sample with no crisis, and few Fed positions.
+
+## Literature
+
+The thesis rests on Bürgi, Deng and Whelan (2025), which `docs/literature/kalshi-makers-takers.md` already reviews. No new source was cited, so no literature issue was opened.
