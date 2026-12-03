@@ -303,5 +303,8 @@ def test_autoeval_finds_missing_series_and_evaluates(tmp_path: Path, monkeypatch
     assert ev.fingerprint is not None and ev.series
 
 
-def test_step_for_finds_no_module_for_an_unknown_strategy():
+def test_step_for_finds_a_modules_step_or_none():
+    from open_familyoffice.strategies import football_away_favourites as module
+
+    assert event_replay.step_for(_strategy("football-away-favourites")) is module.step
     assert event_replay.step_for(_strategy("no-such-contract-module")) is None
