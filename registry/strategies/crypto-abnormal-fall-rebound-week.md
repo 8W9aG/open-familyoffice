@@ -2,6 +2,12 @@
 
 Draw `draw-1203092804`: a revise draw for a daily strategy in the crypto market, on `crypto-abnormal-day-momentum`. This unit is a new trial in that unit's family. This thesis was written before any test.
 
+## In brief
+
+- **Claim:** After an abnormally low day, a coin rebounds over the next week.
+- **Rule:** Hold BTC-USD and ETH-USD long for the 7 days after a daily return below −2 z-scores, else bills.
+- **Result:** Sharpe −0.63 against the 1/N book's +1.01 from 2015 to 2026, with a drawdown of 98% against 89%; rejected.
+
 ## The claim
 
 After a day on which a coin's return is abnormally low, the coin rebounds over the next week. So hold BTC-USD and ETH-USD long, in equal shares, for the seven days after an abnormal fall, and hold bills otherwise. This rule earns more a unit of risk, after costs, than holding the two coins.
@@ -44,3 +50,35 @@ A week is this thesis's choice of how long the recovery takes. It wasn't tuned.
 Expected: a positive mean return after costs on the days it holds a coin, a Sharpe ratio after costs above the 1/N buy-and-hold's, and a far smaller drawdown than the coins', with the book in a coin on about a quarter of the days.
 
 Refuted if its mean return after costs on the days it holds a coin is at or below the bill rate, or if its deflated Sharpe ratio over the family is below the harness's level. The rule is out of the market on most days, so it may earn less in total than the coins. That alone doesn't refute the rebound, but it fails the harness's test against the benchmark.
+
+## The result
+
+The test: `scripts/backtest.py crypto-abnormal-fall-rebound-week`, on Yahoo Finance's daily bars from 2015-09-25 to 2026-12-03 (4,088 periods), with idle cash at FRED's three-month bill rate. The first 365 daily returns warm up the z-score. The rule holds only long positions, so the result is after UK tax.
+
+**Verdict label: rejected.** The deflated Sharpe ratio is 0.000 against the level 0.95, over the family's 2 trials. StepM doesn't reject a zero alpha at a family-wise error of 10%, and the mean excess over the benchmark is −0.002597 a period.
+
+| Metric | Strategy, net | BTC-USD bought and held |
+| --- | --- | --- |
+| Total | −97.5% | +24,757.6% |
+| A year | −28.0% | +63.7% |
+| Volatility | 41.4% | 65.6% |
+| Sharpe ratio | −0.63 | +1.05 |
+| Max drawdown | −98.0% | −83.4% |
+
+1/N of the two coins earned +58.0% a year, with a Sharpe ratio of +1.01 and a drawdown of 88.6%. The rule held a coin on 839 of the 4,088 days, and its mean gross exposure was 18.5%. On those days its mean net return over bills was −0.35% a day, the median −0.53%, with a t of −2.12, and 44% of the days were above bills. Costs, summed over the run as a share of capital, were 92.5%, and the turnover was 4.5% of the book a day. The harness's trading-speed check says that the return before costs isn't positive either.
+
+**The thesis did not hold.** The earlier unit's diagnostic saw a bounce on the day after a fall. Over a week, there is no rebound to pay for the entry. The revision fixed the earlier unit's short side and cut its loss a year by about half. But its return before costs is still not positive, so a cheaper spread alone would not make it pass.
+
+The costs are still large. The rule buys on the most volatile days, when the range-based spread estimate (#1175) is widest. The equal shares also rebalance each day when a second coin enters or leaves the book, which adds turnover.
+
+## What it did without
+
+- **A source.** Neither paper's full text was read: Springer's login and ScienceDirect's 403 stopped this run. So the rule is this unit's own, the spec has no `source`, and there is no out-of-sample split. The rebound was suggested by the earlier unit's diagnostic on the same bars, so even this rejection is a test on fitted data.
+- **Quoted spreads.** Yahoo has no quotes, and the range-based estimate is the worst case for a rule that buys on volatile days. A dataset of quoted spreads is under `wanted`. It would not change the verdict, because the return before costs isn't positive.
+- **A survivor sample.** BTC and ETH are the two coins that survived and grew most. Yahoo's data drops dead coins, whose falls had no rebound.
+- **Regulated venues.** Yahoo's crypto prices are a composite of unregulated exchanges.
+
+## Literature issues opened
+
+- #1472 already asks for Caporale and Plastun.
+- #1633 asks for Chevapatrakul and Mascia (doi:10.1016/j.frl.2018.11.004).
