@@ -46,6 +46,7 @@ RETRIES = 3  # how many times a request that hits the rate limit is tried again
 WAIT = 60.0  # the pause, in seconds, before a request that hit the rate limit is tried again
 LIMITED = ("Note", "Information")  # the reply's key when a request is over the rate limit
 SERIES = "Time Series (30min)"  # the reply's key for the bars
+ERROR = "Error Message"  # the reply's key for a month with no intraday bars
 # The reply's fields, by Yahoo's name for each
 FIELDS = {"Open": "1. open", "High": "2. high", "Low": "3. low", "Close": "4. close",
           "Volume": "5. volume"}  # fmt: skip
@@ -168,6 +169,7 @@ def hourly(rows: dict[str, dict[str, str]],
     Returns:
         The hourly bars, oldest first, each stamped at its start in UTC.
     """
+    # Join the half hours in time order, so each hourly bar's open is its first half hour's.
     joined: dict[datetime, dict[str, float]] = {}
     for stamp in sorted(rows):
         row = {name: float(rows[stamp][field]) for name, field in FIELDS.items()}
@@ -180,6 +182,7 @@ def hourly(rows: dict[str, dict[str, str]],
         bar["High"], bar["Low"] = max(bar["High"], row["High"]), min(bar["Low"], row["Low"])
         bar["Close"] = row["Close"]
         bar["Volume"] += row["Volume"]
+    # Put each bar on the share basis of today, and a day's events on its first bar only.
     bars, seen = [], set()
     for hour, values in joined.items():
         later, events = days.get(hour.date().isoformat(), (1.0, {}))
@@ -214,7 +217,8 @@ def fetch(symbol: str, horizon: str, last: str | None, read: Get = get,
     Raises:
         ValueError: The horizon isn't hourly.
         FetchSkipped: ALPHA_VANTAGE_API_KEY isn't set, or a reply has no series. The
-            message gives the reply's note.
+            message gives the reply's note. A month with an error before the first bars is
+            skipped instead: the fund's intraday history starts later.
     """
     from open_familyoffice.fetchers import FetchSkipped  # fetchers imports this module
 
@@ -238,6 +242,9 @@ def fetch(symbol: str, horizon: str, last: str | None, read: Get = get,
             reply = read({"function": "TIME_SERIES_INTRADAY", "symbol": symbol,
                           "interval": "30min", "month": month, "outputsize": "full",
                           "adjusted": "false", "extended_hours": "false"})  # fmt: skip
+            # A fund's first months can have daily bars and no intraday ones (VNQ's 2004-09).
+            if SERIES not in reply and not bars and ERROR in reply:
+                continue
             if SERIES not in reply:
                 raise FetchSkipped(f"{month}: {' '.join(str(v) for v in reply.values())[:200]}")
             rows = {k: v for k, v in reply[SERIES].items() if k.startswith(month)}

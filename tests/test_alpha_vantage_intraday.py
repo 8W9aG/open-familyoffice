@@ -114,8 +114,9 @@ def test_a_later_pull_reads_the_months_from_a_week_back_and_drops_the_open_bar()
 
 def test_a_first_pull_starts_at_the_first_daily_bar_or_at_2000():
     fake = Fake(DAYS, {})
-    with pytest.raises(FetchSkipped, match="^2000-01: Invalid API call"):
-        av.fetch("SPY", HOURLY, None, read=fake, now=datetime(2026, 12, 1, tzinfo=UTC))
+    assert av.fetch("SPY", HOURLY, None, read=fake, now=datetime(2026, 12, 1, tzinfo=UTC)) == []
+    assert fake.queries[1]["month"] == "2000-01"
+    assert len(fake.queries) == 1 + len(av.months(date(2000, 1, 1), date(2026, 11, 30)))
     young = Fake({"2026-11-15": _day()}, MONTHS)
     bars = av.fetch("SPYD", HOURLY, None, read=young, now=datetime(2026, 12, 2, tzinfo=UTC))
     assert [q.get("month") for q in young.queries] == [None, "2026-11", "2026-12"]
@@ -139,6 +140,10 @@ def test_a_pull_is_refused_off_hourly_and_skipped_with_no_series():
     assert len(str(caught.value)) == len("no series: ") + 200
     with pytest.raises(FetchSkipped, match=r"^no series: \{\}$"):
         av.fetch("SPY", HOURLY, None, read=empty)
+    # A month with an error after the first bars, or a note before them, fails the pull.
+    later = Fake({"2026-11-01": _day()}, {"2026-11": MONTHS["2026-11"]})
+    with pytest.raises(FetchSkipped, match="^2026-12: Invalid API call"):
+        av.fetch("SPY", HOURLY, None, read=later, now=datetime(2026, 12, 2, tzinfo=UTC))
     with pytest.raises(FetchSkipped, match=r"^2026-12: \{'a': 1\}$"):
         replies = iter([{"Time Series (Daily)": {"2026-12-01": _day()}}, {"Note": {"a": 1}}])
         av.fetch("SPY", HOURLY, None, read=lambda q: next(replies),

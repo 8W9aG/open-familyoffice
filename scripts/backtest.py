@@ -314,6 +314,7 @@ def run(
     *,
     verbose: bool = False,
     registry: Any = None,
+    alone: bool = False,
 ) -> tuple[Any, Any]:  # pragma: no cover (network and harness)
     """Pull a strategy's series into its own store, and run the harness on them.
 
@@ -324,6 +325,7 @@ def run(
         regime: Tax regime code.
         verbose: Print raw pull status dict when True.
         registry: Optional pre-loaded registry to avoid repeated loads.
+        alone: Run with no family, whose records may all be stale at once (#1360).
 
     Returns:
         The strategy (``units.Strategy``) and its evaluation.
@@ -360,7 +362,7 @@ def run(
     # A revision's DSR counts every trial of its family (#1217).
     result = evaluate(registry, data, unit, code, datetime.now(UTC),
                       Settings(VENUES[venue], regime),
-                      family=recorded_family(registry, unit))  # fmt: skip
+                      family=None if alone else recorded_family(registry, unit))  # fmt: skip
     store.evaluate(result)
     return unit, result
 
@@ -394,10 +396,13 @@ def main() -> None:  # pragma: no cover (it pulls from the network and runs the 
     registry = units.load()
     targets = family_members(registry, args.strategies) if args.family else args.strategies
     BACKTESTS.mkdir(exist_ok=True)
+    # A change to a shared ticker makes every member's record stale at once. So --family first
+    # records each member alone, for its returns, and then runs each with its family (#1360).
+    passes = [True, False] if args.family else [False]
     # Record each strategy and print one line by default (or the full report with --verbose).
-    for strategy in targets:
+    for alone, strategy in ((a, s) for a in passes for s in targets):
         unit, result = run(strategy, root, args.venue, args.regime, verbose=args.verbose,
-                           registry=registry)  # fmt: skip
+                           registry=registry, alone=alone)  # fmt: skip
         done = result.to_dict()
         kept = record(unit, done, datetime.now(UTC), registry)
         path = BACKTESTS / f"{strategy}.json"
