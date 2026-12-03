@@ -1,0 +1,32 @@
+{
+  "id": "draw-1203023634",
+  "drawn_at": "2026-12-03T02:36:34.492997+00:00",
+  "seed": 492997,
+  "kind": "strategies",
+  "mode": "explore",
+  "market": "fx",
+  "horizon": "hourly",
+  "unit": null,
+  "notes": [],
+  "redraws": [],
+  "suggestions": {
+    "tickers": [
+      "USDCAD",
+      "USDCHF",
+      "NZDUSD",
+      "GBPUSD",
+      "AUDUSD"
+    ],
+    "datasets": [
+      "yahoo-finance"
+    ],
+    "signals": [
+      "sec-xbrl",
+      "orats",
+      "spinco-prices-av",
+      "congress-trades",
+      "databento-cme"
+    ]
+  },
+  "branch": "experiment/draw-1203023634"
+}
