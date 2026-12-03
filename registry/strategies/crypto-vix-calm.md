@@ -29,3 +29,39 @@ Crypto's marginal buyers since 2020 are leveraged traders and funds that also ho
 Expected: a total return below 1/N's, but a higher Sharpe ratio and a smaller maximum drawdown. The rule should be out of the market in most of March 2020 and 2022.
 
 Refuted if the Sharpe ratio is at or below 1/N's, or if the maximum drawdown isn't smaller than 1/N's, or if the mean excess over 1/N after the source's date (11 January 2022) isn't above 0. The deflated Sharpe ratio below the harness's level also refutes it as a candidate.
+
+## The result
+
+The test: `scripts/backtest.py crypto-vix-calm`, on Yahoo's daily prices from 2014-10-02 to 2026-12-03 (4,446 periods), with idle cash at the three-month bill rate and UK tax.
+
+**Verdict label: candidate.** The deflated Sharpe ratio is 1.000 against the level 0.95, over 1 trial. StepM rejects zero alpha at a family-wise error of 10%. The mean excess over the benchmark after costs and tax is −0.000545 a period, so it isn't a paper trade.
+
+| Metric | Strategy, net | Buy and hold (BTC-USD) | 1/N of the two |
+| --- | --- | --- | --- |
+| A year | +44.7% | +51.1% | +46.2% |
+| Sharpe ratio | 0.99 | 0.93 | 0.90 |
+| Maximum drawdown | −52.7% | −83.4% | −88.6% |
+
+Its mean gross exposure is 51%: the gate was open about half the time. Its beta to the benchmark is 0.44.
+
+**The thesis held.** The Sharpe ratio, 0.99, is above 1/N's 0.90, and the maximum drawdown, −52.7%, is much smaller than 1/N's −88.6%. The return a year is a little below 1/N's, as expected. So the rule kept most of the coins' return with about half their exposure.
+
+**After the source.** Iyer's note was published on 11 January 2022, and 1,787 periods come after it. There the Sharpe ratio is 0.54 against the benchmark's 0.38, and the mean excess is +0.0005% a period, just above 0. Before it, the Sharpe ratio is 1.29 against 1.24. So the edge held after the source, and it was larger in risk terms after 2022 than before, which fits a crypto-equity connection that grew after COVID-19. The mean excess after the date is very small, so it doesn't prove a return edge, only a risk edge.
+
+Two things weigh on it:
+
+- **Costs.** The trading-speed check finds that costs take 83% of the Sharpe ratio before costs, over Carver's limit of a third. Each switch of the gate trades the whole book, and Yahoo's spread for the coins is estimated from each bar's range, so it is mostly the bar's volatility. A quoted spread of a few basis points would cost much less, so the net result here is likely too low.
+- **A single trial.** The gate's window (252 values) and the median were set in the thesis, not searched. Other windows weren't tried.
+
+## What it did without
+
+- The note tests no trading rule. The VIX gate is this unit's own reading of its spillover result.
+- Both coins are survivors, on unregulated venues, with Yahoo's prices and a spread estimated from daily ranges. ETH-USD's series starts in 2020 here, so before that the unit holds only BTC-USD.
+- The sample has about 12 years and a few spells of high VIX: 2015–2016, 2018, 2020 and 2022.
+
+The `wanted` entry in the spec asks for quoted exchange spreads, which would measure the gate's real costs.
+
+## Literature issues
+
+- Iyer (2022): #1593, opened for this unit.
+- Liu and Tsyvinski (2021) has an open literature issue, #1158.
