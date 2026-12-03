@@ -36,3 +36,50 @@ Bookmakers know the table, so they may already price the motive. That is the tes
 Expected, from the paper: a return per unit staked above 0 on team A's win, both before and after 2013. The paper's effect is larger where corruption is perceived to be higher, so it should be stronger in Serie A and La Liga than in England.
 
 The claim is refuted if the return per unit staked is at or below 0, or the deflated Sharpe ratio is below the harness's level. It is weakened if the return is above 0 before 2013 but not after it. The sample is small: about one to three sensitive matches in each division and season. So a refutation may only show that the effect is too small to measure here, not that it is absent.
+
+## The result
+
+Rejected. Run on 2000-08-12 to 2026-05-24, 4,816 match dates, with 106 bets.
+
+| Measure | Value | Reference |
+| --- | --- | --- |
+| Return per unit staked | -6.0% | Random bets: -7.3%; the favourite at the average price: -3.9% |
+| Mean closing line value | -6.9% | 20% of bets beat the closing line |
+| Log score / Brier score | 1.0027 / 0.5997 | Closing odds: 0.9990 / 0.5972 |
+| Bankroll Sharpe ratio | +0.73 | Cash: +3.83 |
+| Max drawdown | -5.5% | — |
+| Mean gross exposure | 0.02% | The harness's minimum: 1% |
+| Sharpe ratio to 2013 / after 2013 | +0.74 / +0.72 | Cash: +4.05 / +3.63 |
+
+The checks that failed: StepM, the excess after costs and tax, the position check (the unit bets on only 1.2% of match dates), the log and Brier scores against the closing odds, the closing line value, and the after-the-source check. The bankroll's Sharpe ratio is positive only because the idle bankroll earns the bill rate. Its excess over cash is below 0.
+
+A diagnostic outside the harness replayed the same 106 bets. "Implied" is the mean odds across the individual bookmakers, scaled to sum to 1. "Win or draw" is the paper's "desired result" in the loose sense, because the rule doesn't know when a draw is enough.
+
+| Bets | Number | Team A won | Implied | Win or draw | Implied | Return per unit |
+| --- | --- | --- | --- | --- | --- | --- |
+| All | 106 | 45.3% | 43.2% | 68.9% | 70.0% | -6.0% (s.e. 10.9%) |
+| La Liga (SP1) | 22 | 59.1% | 53.0% | 86.4% | 77.5% | +2.2% (s.e. 18.8%) |
+| Serie A (I1) | 19 | 63.2% | 46.3% | 78.9% | 74.8% | +31.4% (s.e. 25.5%) |
+| Championship (E1) | 32 | 50.0% | 40.0% | 71.9% | 67.2% | +11.8% (s.e. 20.8%) |
+| League One (E2) | 33 | 21.2% | 38.1% | 48.5% | 64.8% | -50.0% (s.e. 18.6%) |
+| To 2013 | 54 | 50.0% | 44.3% | 75.9% | 71.4% | -8.5% (s.e. 12.9%) |
+| After 2013 | 52 | 40.4% | 42.1% | 61.5% | 68.4% | -3.3% (s.e. 17.6%) |
+
+- **It loses.** Team A, at the best price, loses 6.0% per unit staked. That is a little better than random bets (-7.3%), and within one standard error of 0 or of the random null.
+- **The market already prices most of the motive.** Team A wins 45.3% of the time, and the odds imply 43.2%. In the paper, team A gets the result it needs 61.9% of the time, against 27.1% in other matches with the same opponent. That gap is between two kinds of match, not between the result and the price. Most of that gap is in the odds already: the market sees the same table.
+- **The closing line moves away from team A.** The closing line value is -6.9%, and only 20% of the bets beat the closing odds. Sharp money doesn't push team A's price down before kickoff. The pre-closing best price is the better one to take, and it still doesn't pay.
+- **The split by country points the paper's way, but it is noise here.** In Serie A and La Liga together, team A wins 61.0% against 49.9% implied, for +15.7% per unit (s.e. 15.7%, 41 bets). In England, it wins 35.4% against 39.0% implied, for -19.6% (s.e. 14.4%, 65 bets). This is the order of the paper's corruption index, but it was not the pre-registered claim, each league has fewer than 35 bets, and no split is significant. It is a reason for a revision with more data, not a result.
+- **After the source's date** it does not hold: the return is -8.5% to 2013 and -3.3% after, and the excess over cash is below 0 in both spans.
+- The thesis did not hold. The return is not above 0, and the closing line value is negative.
+
+## What it did without
+
+- **The divisions.** For European countries, the paper uses second divisions, because in first divisions the last day often decides European places for both teams. Only SP1, I1, E1 and E2 are registered. football-data also has Spain's Segunda (SP2) and Italy's Serie B (I2). They are the paper's own divisions for those countries, and they would roughly double the sample.
+- **Point deductions.** The table counts only results. A deduction, common in E1 and E2 when a club is in administration, makes the rule's table wrong for that club's season. The table also ignores the tie-breaks, so a level total counts as possible both ways.
+- **The draw.** The rule backs only team A's win. When a draw is enough for team A, the paper counts it as the desired result, but the rule doesn't know the tie-breaks and so can't tell when a draw is enough.
+- **Greece.** G1 was suggested by the draw, but it is left out: since 2019/20 its season ends in play-off and play-out groups, so the double round robin's last day doesn't decide relegation.
+- **The sample.** About one sensitive match in each division and season meets the rule: 106 bets in 26 years. The harness's position check fails, and no split is significant.
+
+## Literature issues
+
+- Issue #1499: Elaad, Kantor and Krumer (2018), the source.

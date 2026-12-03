@@ -1,0 +1,35 @@
+name: Back the team fighting relegation on the last day against an opponent with nothing at stake
+description: "Elaad, Kantor and Krumer (2018) on La Liga (SP1), Serie A (I1), the Championship (E1) and League One (E2). Before each match date, it builds each division's table for the season from the earlier results, with no point deductions. A match is sensitive when it is team A's last of the season, team A can still be relegated and can still stay up, and team B can't be relegated and can't reach the top places (6 in E1 and E2, 7 in SP1 and I1). It bets one unit, 1% of the bankroll, on team A to win, at the best pre-match price among the individual bookmakers in football-data's files (not the Avg or Max summaries, and not the Betfair exchange). Draws aren't bet. G1 is left out because its play-off format since 2019/20 doesn't decide relegation on the table's last day. The benchmark is cash. It is prelive: it trades nothing until promoted."
+horizon: weekly
+status: prelive
+tickers: [SP1, I1, E1, E2]
+benchmark: cash
+parameters:
+  rounds_left: 1
+  E1_relegated: 3
+  E2_relegated: 4
+  SP1_relegated: 3
+  I1_relegated: 3
+  I1_18_relegated: 4
+  E1_top: 6
+  E2_top: 6
+  SP1_top: 7
+  I1_top: 7
+  unit_stake: 0.01
+source:
+  cite: Elaad, Kantor and Krumer (2018)
+  sample_end: 2013
+  published: 2018
+wanted:
+  - dataset: football-data-second-divisions
+    provider: football-data.co.uk (SP2, I2)
+    access: free
+    adds: Spain's Segunda and Italy's Serie B, the paper's own divisions for those countries
+    expected: About doubles the sensitive matches in the countries with the paper's strongest effect, so the Italy and Spain split can be tested
+    impact: high
+  - dataset: league-point-deductions
+    provider: rsssf.com league tables
+    access: free
+    adds: Each season's point deductions and final tables, to build the true table and tie-breaks
+    expected: Removes false sensitive matches in E1 and E2, and lets the rule back the draw when a draw is enough
+    impact: medium
