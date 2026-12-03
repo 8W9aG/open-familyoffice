@@ -126,6 +126,9 @@ def test_load_reads_membership_trades_and_payouts_up_to_the_end(tmp_path: Path):
     assert a.payout == 1.0 and a.settled == _at(11)
     assert b.trades[0].time == _at(1)  # a time with no zone reads as UTC
     assert b.payout is None and b.settled is None  # its payout comes after the end
+    # A bar at the end itself is known.
+    at_end = event_replay.load(store, [Source("kalshi", "KXCPI")], _at(11))
+    assert at_end[0].payout == 1.0
 
 
 def test_fill_takes_only_later_same_side_taker_trades_within_the_window():
@@ -308,3 +311,59 @@ def test_step_for_finds_a_modules_step_or_none():
 
     assert event_replay.step_for(_strategy("football-away-favourites")) is module.step
     assert event_replay.step_for(_strategy("no-such-contract-module")) is None
+
+
+def test_fill_charges_the_taker_fee():
+    makers: list[bool] = []
+
+    def fee(price: float, quantity: float, maker: bool) -> float:
+        makers.append(maker)
+        return 0.0
+
+    c = _contract(trades=_book(1, 0.5))
+    event_replay.fill(c, YES, _at(1), 10.0, fee)
+    assert makers == [False]
+
+
+def test_replay_gives_step_the_days_and_reports_exposure():
+    seen: list[datetime] = []
+
+    def step(at: datetime, open_: Sequence[Contract], params: Mapping[str, Any], state: Any):
+        seen.append(at)
+        return [Order(c.market, YES, 0.1) for c in open_], state
+
+    c = _contract(closes=3, settled=8, trades=_book(1, 0.5))
+    rep = event_replay.replay([c], step, {}, NOW, capital=1000.0, fee=_free)
+    assert seen[0] == _at(1) and seen[1] == _at(2)
+    assert rep.exposures[0] == pytest.approx(0.1)  # 100 of 1000 marked at its cost
+
+
+def test_evaluate_records_the_bills_start_and_its_own_reports():
+    when = _at(-5).isoformat()
+    bills = [{"time": when, "seen_at": when, "values": {"value": 3.6}}]
+    rng = random.Random(5)
+    markets = [_market(k, rng) for k in range(25)]
+    ev = event_replay.evaluate(_strategy(), markets, _buy_all(stake=0.05), NOW,
+                               bill_records=bills)  # fmt: skip
+    assert ev.start == ev.series[0][0]
+    assert ev.series[0][2] == pytest.approx(0.036 / 360)  # the benchmark is the bills
+    assert 0 < ev.metrics["time in market"].value < 1
+    assert "sharpe, excess" in ev.metrics
+    fills = next(c for c in ev.checks if c.name == "contract fills")
+    assert fills.reason.startswith("25 of ")
+
+
+def test_evaluate_is_seeded_and_runs_pbo_only_on_a_long_run():
+    rng = random.Random(9)
+    markets = [_market(k, rng) for k in range(25)]
+    first = event_replay.evaluate(_strategy(), markets, _buy_all(stake=0.05), NOW)
+    rows = [[0.001 * ((k % 7) - 3) for k in range(len(first.series))]]
+    family = (rows, 0.1)
+    one = event_replay.evaluate(_strategy(), markets, _buy_all(stake=0.05), NOW, family=family)
+    two = event_replay.evaluate(_strategy(), markets, _buy_all(stake=0.05), NOW, family=family)
+    assert one.metrics == two.metrics and "pbo" in one.metrics
+    short = [_contract(closes=3, settled=4, trades=_book(1, 0.5))]
+    days = event_replay.replay(short, _buy_all(), {}, NOW, fee=_free).times
+    few = ([[0.0] * len(days)], 0.1)
+    brief = event_replay.evaluate(_strategy(), short, _buy_all(), NOW, family=few)
+    assert len(days) < 16 and "pbo" not in brief.metrics
