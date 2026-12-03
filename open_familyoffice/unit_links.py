@@ -1,7 +1,7 @@
 """The checks of the links between the registry's units, which ``units.load`` runs.
 
-Each check reads units that another unit names: an option's underlying, a portfolio's
-strategies, or a ticker's datasets (#1360 moved them here from ``units``).
+Each check reads the units that another unit names. Examples are an option's underlying, a
+portfolio's strategies and a ticker's datasets. #1360 moved the checks here from ``units``.
 """
 
 from __future__ import annotations
@@ -28,8 +28,8 @@ from open_familyoffice.units import (
 def tickers(reg: Registry) -> None:
     """Check each ticker's datasets, underlying and rates, and list it on its datasets.
 
-    A ticker that names a unit that doesn't exist, or one that doesn't suit it, stops the load
-    with ``RegistryError``, from the checks that this calls.
+    The checks that this calls raise ``RegistryError`` and stop the load. They do this when a
+    ticker names a unit that doesn't exist, or one that doesn't suit it.
 
     Args:
         reg: The registry, whose datasets get their tickers.

@@ -3,15 +3,15 @@
 Yahoo keeps only about 730 days of hourly bars. Alpha Vantage's ``TIME_SERIES_INTRADAY`` gives
 one month of bars a request, back to 2000-01. With ``extended_hours=false``, its 60-minute bars
 run from 10:00 to 16:00 New York time and leave out 9:30 to 10:00. Its 30-minute bars cover the
-whole session, each stamped at its start. So this module reads the 30-minute bars and joins them
-on Yahoo's hourly grid: 9:30 and 10:00 make the 9:30 bar, and so on, and 15:30 alone makes the
-15:30 bar. Each bar is stamped at its start, as Yahoo stamps it. So an hourly rule's bar counts
+whole session, each stamped at its start. So this module joins the 30-minute bars on Yahoo's
+hourly grid. The 9:30 and 10:00 bars make the 9:30 bar, and so on. The 15:30 bar stays alone.
+Each bar is stamped at its start, as Yahoo stamps it. So an hourly rule's bar counts
 and clock windows mean the same on both sources.
 
 The intraday prices are asked for as traded (``adjusted=false``). One
-``TIME_SERIES_DAILY_ADJUSTED`` request gives each split and dividend. As Yahoo does, the prices
-are divided by each split after the bar, and the first bar of an ex-date has ``Dividends`` or
-``Stock Splits`` (:mod:`open_familyoffice.actions` reads them). A ``month`` before 2000-01 gives
+``TIME_SERIES_DAILY_ADJUSTED`` request gives each split and dividend. As Yahoo does, the module
+divides the prices by each split after the bar. The first bar of an ex-date has ``Dividends`` or
+``Stock Splits``, which :mod:`open_familyoffice.actions` reads. A ``month`` before 2000-01 gives
 the latest month, not an error, so no request asks for one.
 """
 
@@ -42,8 +42,8 @@ FIRST = date(2000, 1, 1)  # the first month that Alpha Vantage's intraday prices
 OPEN = 9 * 60 + 30  # the session's open, in minutes after midnight in New York
 OVERLAP = timedelta(days=7)  # how far before the last bar a later pull starts
 GAP = 1.0  # the pause before each request, in seconds: under the plan's 75 a minute
-RETRIES = 3  # how many times a request that hits the rate limit is tried again
-WAIT = 60.0  # the pause, in seconds, before a request that hit the rate limit is tried again
+RETRIES = 3  # the retries of a request over the rate limit
+WAIT = 60.0  # the pause before each retry, in seconds
 LIMITED = ("Note", "Information")  # the reply's key when a request is over the rate limit
 SERIES = "Time Series (30min)"  # the reply's key for the bars
 ERROR = "Error Message"  # the reply's key for a month with no intraday bars

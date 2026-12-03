@@ -225,8 +225,8 @@ def _horizon(rng: random.Random, registry: Registry, d: Draw, built: Sequence[An
              held: set[tuple[str, str]]) -> None:  # fmt: skip
     """Stage 4: the horizon, drawn again while no dataset prices the market at it.
 
-    An hourly draw in a market where no ticker has an hourly source (``Ticker.hourly``) gets a
-    note: its backtest has only Yahoo's two years or so of hourly bars (#1360).
+    Some markets have no ticker with an hourly source (``Ticker.hourly``). An hourly draw in one
+    gets a note: its backtest has only about two years of Yahoo's hourly bars (#1360).
 
     Args:
         rng: The draw's random generator.
