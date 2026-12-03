@@ -13,7 +13,8 @@ def _et(day: date, at: time = cal.USUAL) -> datetime:
 
 
 # The live page's shape since 2018, and the shape of its copies from 2010 to 2017.
-LIVE = """<html><script>var x = "2027 Dates January 1";</script><main>
+LIVE = """<html><SCRIPT>
+var x = "2027 Dates January 1";</SCRIPT><main>
 <h2>2026 Release Schedule</h2><table><tr><th>Month</th><th>Dates</th></tr>
 <tr><td>January</td><td>05*</td><td>09</td></tr><tr><td>November</td><td>06 16*&nbsp;</td>
 <td>20 30*</td></tr></table><p>*Delayed release date due to a federal holiday.</p>
@@ -66,6 +67,7 @@ def test_federal_holidays_are_on_their_observed_days():
     (date(2005, 11, 1), date(2005, 11, 4)),  # a usual week
     (date(2005, 9, 6), date(2005, 9, 9)),  # Labor Day, before the report, doesn't count
     (date(2005, 11, 22), date(2005, 11, 28)),  # Thanksgiving: the Monday after
+    (date(2009, 11, 10), date(2009, 11, 16)),  # Veterans Day, the day after the report
     (date(2009, 6, 30), date(2009, 7, 6)),  # 4 July on a Saturday, observed on the Friday
     (date(2004, 6, 8), date(2004, 6, 14)),  # Reagan's funeral, a closure on the Friday
     (date(2008, 12, 22), date(2008, 12, 29)),  # Christmas, then the closure on the 26th

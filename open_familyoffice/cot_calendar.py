@@ -254,10 +254,7 @@ def rule_release(report: date) -> datetime:
     friday = report + timedelta(days=(FRIDAY - report.weekday()) % 7)  # pragma: no mutate
     if friday == report:  # a report on a Friday comes out a week later
         friday += timedelta(days=7)
-    # A Saturday after the Friday never counts, so a longer span gives the same.
-    span = (
-        report + timedelta(days=n) for n in range(1, (friday - report).days + 1)
-    )  # pragma: no mutate
+    span = (friday - timedelta(days=n) for n in range((friday - report).days))  # to the day after
     day = friday
     if any(_closed(d) and d.weekday() <= FRIDAY for d in span):  # a weekend doesn't count
         day = friday + timedelta(days=1)
