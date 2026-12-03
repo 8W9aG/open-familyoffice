@@ -1,0 +1,33 @@
+{
+  "id": "draw-1203072012",
+  "drawn_at": "2026-12-03T07:20:12.802544+00:00",
+  "seed": 802544,
+  "kind": "strategies",
+  "mode": "explore",
+  "market": "crypto",
+  "horizon": "quarterly",
+  "unit": null,
+  "notes": [],
+  "redraws": [
+    "market options: no registered dataset prices it",
+    "market prediction markets: no registered dataset prices it"
+  ],
+  "suggestions": {
+    "tickers": [
+      "BITO",
+      "ETH-USD",
+      "BTC-USD"
+    ],
+    "datasets": [
+      "yahoo-finance"
+    ],
+    "signals": [
+      "norgate-futures",
+      "football-data",
+      "sec-xbrl",
+      "aqr-data-library",
+      "french-library"
+    ]
+  },
+  "branch": "experiment/draw-1203072012"
+}
