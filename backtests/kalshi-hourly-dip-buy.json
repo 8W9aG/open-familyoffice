@@ -2,7 +2,7 @@
   "strategy": "kalshi-hourly-dip-buy",
   "fingerprint": "afd1353fed15d74afa76fe718087aec348b259eca81d7251c6b85059c24086e4",
   "context": "4eef6aa1080b4da1c2326e03f289cb78404d331cac86311798dec1db15ac2813",
-  "run": "2026-12-03T15:14:37.745635+00:00",
+  "run": "2026-12-03T19:34:20.196167+00:00",
   "start": "2021-07-02T00:00:00+00:00",
   "end": "2026-12-03T00:00:00+00:00",
   "periods": 1981,
@@ -16,7 +16,7 @@
     {
       "name": "deflated Sharpe ratio",
       "passed": false,
-      "reason": "DSR 0.104 against the level 0.95, over 1 trial(s)"
+      "reason": "DSR 0.065 against the level 0.95, over 2 trial(s)"
     },
     {
       "name": "StepM",
@@ -41,7 +41,7 @@
     {
       "name": "contract fills",
       "passed": true,
-      "reason": "456 of 11168 orders filled at later taker trades; fees 2.22% of starting capital"
+      "reason": "456 of 11168 orders filled at later trades; 0 sales before settlement; fees 2.22% of starting capital"
     },
     {
       "name": "crisis windows",
@@ -79,7 +79,7 @@
     "costs": 0.022224499999999984,
     "mean gross exposure": 0.008032320345061201,
     "time in market": 0.8717819283190308,
-    "dsr": 0.10359010959484488,
+    "dsr": 0.06499373399539898,
     "sharpe": 0.023965664999036063,
     "sharpe, excess": -0.028181350592022574
   },
