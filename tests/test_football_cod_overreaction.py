@@ -8,6 +8,7 @@ import pytest
 
 from open_familyoffice import betting
 from open_familyoffice.strategies import football_cod_overreaction as cod
+from open_familyoffice.units import Strategy
 
 Prices = tuple[float, float, float]
 EVEN = (1 / 3, 1 / 3, 1 / 3)
@@ -128,3 +129,19 @@ def test_step_reads_only_new_history_and_the_parameters() -> None:
     # The default window of 5 needs more matches, so no bet; fixtures without odds are skipped.
     fcs, _ = cod.step([lost], [fixture, _match({})], {})
     assert [fc.bets for fc in fcs] == [()]
+
+
+def test_the_europe_revision_loads_the_same_step() -> None:
+    """The revision's unit id loads the first trial's ``step``, with no change to the rule."""
+    unit = Strategy(
+        "football-cod-overreaction-europe",
+        "Outside England",
+        "The revision on D1, I1, I2, SP1, SP2 and G1.",
+        "monthly",
+        "prelive",
+        ("D1", "I1", "I2", "SP1", "SP2", "G1"),
+        (),
+        {},
+        benchmark="cash",
+    )
+    assert betting.step_for(unit) is cod.step

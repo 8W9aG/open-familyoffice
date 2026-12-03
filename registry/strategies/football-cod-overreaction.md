@@ -51,6 +51,8 @@ Rejected. Run on 2000-08-12 to 2026-05-24, 4,760 match dates, with 11,415 bets.
 - **In the paper's sample it does not hold.** To the end of 2018, 8,073 bets return -2.4% per unit staked, and the Sharpe ratio is -0.28. After the source's date, 3,342 bets return +0.8% (a standard error of about 2.7 points), and the Sharpe ratio is +0.17, still far below cash. The edge did not appear after publication either.
 - The thesis did not hold. The return is not above 0, and the deflated Sharpe ratio is 0.24, below 0.95.
 
+- **Note, 2026-12-03.** The revision `football-cod-overreaction-europe` is the family's second trial, so this record was run again. The deflated Sharpe ratio is now 0.12 over 2 trials. The harness now measures a betting strategy's Sharpe ratio over the bills (#1568), so the bankroll Sharpe ratio reads -0.19. The bets, the returns per unit staked and the verdict did not change.
+
 ## What it did without
 
 - **The window.** The paper's main COD reads the whole season so far (`r = N - 1`). This unit reads the last five matches, for the monthly horizon. The paper found no robust difference for fixed `r` from 4 to 20, but its strongest result is with the whole season. A trial with the whole-season window would be a revision in this family.
