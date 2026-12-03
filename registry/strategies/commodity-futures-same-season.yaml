@@ -1,0 +1,35 @@
+name: Commodity futures in the same three-month season as past years
+description: "A revision of commodity-futures-same-month, whose costs turned a small edge into a loss. It scores each of eight CME commodity futures (CL, GC, SI, HG, ZC, ZW, ZS, LE) by the sum of its 63-bar returns over the next three months in each of the past five years (lags of 252k - 63 weekday bars), so that the windows of consecutive months overlap and the ranking changes more slowly. Each month it holds the two highest long and the two lowest short in equal shares. Yahoo's continuous front-month series roll on an unstated rule (#464). The benchmark is cash (DTB3)."
+horizon: monthly
+status: prelive
+benchmark: cash
+family: commodity-futures-same-month
+tickers: [CL, GC, SI, HG, ZC, ZW, ZS, LE]
+parameters:
+  season: 63
+  lag1: 189
+  lag2: 441
+  lag3: 693
+  lag4: 945
+  lag5: 1197
+  holdings: 2
+  zero: 0
+rule:
+  score: >-
+    difference(lag(return(price(weekdays), season), lag1),
+      difference(difference(difference(difference(value(zero),
+        lag(return(price(weekdays), season), lag2)),
+        lag(return(price(weekdays), season), lag3)),
+        lag(return(price(weekdays), season), lag4)),
+        lag(return(price(weekdays), season), lag5)))
+  sizing: {weights: equal, side: long_short, top: holdings}
+source:
+  cite: Keloharju, Linnainmaa and Nyberg (2014)
+  published: 2014
+wanted:
+  - dataset: norgate-futures
+    provider: Norgate Data
+    access: paid
+    adds: back-adjusted continuous commodity futures with a stated roll, and the deferred contract months
+    expected: seasonal returns with no roll gap in the signal or the result, and a wider cross-section of commodities
+    impact: medium
