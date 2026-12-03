@@ -1,9 +1,9 @@
 {
   "strategy": "kalshi-fed-long-dated-favourites",
-  "fingerprint": "0a62511e16c2dd4b3f05fd657c23f74067429c4472612e0989a02d3410341fa1",
+  "fingerprint": "a05f106c65228a1f77c1ab19e5a887a1f11bc2c1f899d26e3e6bbb1b975b43de",
   "family": "kalshi-fed-far-favourites",
   "context": "86170f5602fd7f3a84ec8e54838e2e0342bac237abb9f8df7107135ab559ff30",
-  "run": "2026-12-03T12:09:35.719048+00:00",
+  "run": "2026-12-03T12:58:12.183050+00:00",
   "start": "2021-07-04T00:00:00+00:00",
   "end": "2026-12-03T00:00:00+00:00",
   "periods": 1979,
