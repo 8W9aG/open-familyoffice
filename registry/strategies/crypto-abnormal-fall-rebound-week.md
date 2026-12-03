@@ -80,5 +80,5 @@ The costs are still large. The rule buys on the most volatile days, when the ran
 
 ## Literature issues opened
 
-- #1472 already asks for Caporale and Plastun.
-- #1633 asks for Chevapatrakul and Mascia (doi:10.1016/j.frl.2018.11.004).
+- Issue #1472: Caporale and Plastun, already open.
+- Issue #1633: Chevapatrakul and Mascia, *Finance Research Letters*.
