@@ -1,8 +1,8 @@
 {
   "strategy": "football-match-significance",
   "fingerprint": "2ba52b0b056a87e679b8e5be25dc9e9fed253366015d8d0d68602861a48ec9fb",
-  "context": "3e8b7d4195371fb26d1197a73a30562671b4f09eb00f16edca37d7e65065137d",
-  "run": "2026-12-03T07:21:35.365203+00:00",
+  "context": "35bff637f20b470a237389eb9650d81816b62b16bfc82ea7bd00108f16876bf7",
+  "run": "2026-12-03T07:55:17.032928+00:00",
   "start": "2000-08-12T00:00:00+00:00",
   "end": "2026-05-24T00:00:00+00:00",
   "periods": 4760,
@@ -16,7 +16,7 @@
     {
       "name": "deflated Sharpe ratio",
       "passed": false,
-      "reason": "DSR 0.464 against the level 0.95, over 1 trial(s)"
+      "reason": "DSR 0.256 against the level 0.95, over 1 trial(s)"
     },
     {
       "name": "StepM",
@@ -99,7 +99,7 @@
     "costs": 2.288834943413409,
     "mean gross exposure": 0.007804621848739496,
     "time in market": 0.17163865546218487,
-    "dsr": 0.464008651141615,
+    "dsr": 0.25640503988940533,
     "sharpe": -0.0013113850386455332,
     "sharpe, excess": -0.009588751191831427,
     "bets": 3715.0,
