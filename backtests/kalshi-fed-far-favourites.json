@@ -2,7 +2,7 @@
   "strategy": "kalshi-fed-far-favourites",
   "fingerprint": "dfe97c118d6d8746dd181462bddf22b522a75bb3ce4415a5d1bbefb111baac8d",
   "context": "86170f5602fd7f3a84ec8e54838e2e0342bac237abb9f8df7107135ab559ff30",
-  "run": "2026-12-03T11:51:22.272631+00:00",
+  "run": "2026-12-03T12:09:39.044601+00:00",
   "start": "2021-07-04T00:00:00+00:00",
   "end": "2026-12-03T00:00:00+00:00",
   "periods": 1979,
@@ -16,7 +16,7 @@
     {
       "name": "deflated Sharpe ratio",
       "passed": false,
-      "reason": "DSR 0.509 against the level 0.95, over 1 trial(s)"
+      "reason": "DSR 0.394 against the level 0.95, over 2 trial(s)"
     },
     {
       "name": "StepM",
@@ -79,7 +79,7 @@
     "costs": 0.009355699999999996,
     "mean gross exposure": 0.04997052759346716,
     "time in market": 0.9024759979787772,
-    "dsr": 0.5090783749964464,
+    "dsr": 0.39405417398781545,
     "sharpe": 0.0842970874683929,
     "sharpe, excess": 0.0005120009968849973
   },
