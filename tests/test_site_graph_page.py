@@ -101,8 +101,9 @@ def test_the_page_lists_the_usable_edges_and_draws_them_from_its_data(tmp_path, 
     edges = [edge(A, B, q=0.004), edge(B, A, q=0.5), edge(R, A, q=0.02, sign=-1)]
     out = _build(tmp_path, monkeypatch, root, edges)
     page = (out / "graph" / "index.html").read_text()
-    assert "The build of 2026-06-30, the latest when the store was read on 2026-07-01" in page
-    assert "over 3 members. It tested 3 edges, and 2 are usable" in page
+    assert ("Each method's latest build when the store was read on 2026-07-01: Granger of "
+            "2026-06-30; PCMCI: no build yet.") in page  # fmt: skip
+    assert "over 3 members. They tested 3 edges, and 2 are usable" in page
     rows = re.findall(
         r'<tr data-s="([^"]+)" data-t="([^"]+)" data-m="granger" data-g="(-?1)"', page
     )

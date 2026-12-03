@@ -184,10 +184,31 @@ def test_a_version_must_be_later_and_have_a_time_zone(tmp_path):
     store = Store(tmp_path)
     at = datetime(2026, 1, 1, tzinfo=UTC)
     store.save_graph("macro", at, [edge()])
-    with pytest.raises(ValueError, match="^macro has a version as of 2026-01-01T00:00:00"):
-        store.save_graph("macro", at, [edge()])
+    with pytest.raises(ValueError,
+                       match=r"^macro has a granger version as of 2026-01-01T00:00:00\+00:00 "
+                             r"already$"):  # fmt: skip
+        store.save_graph("macro", at - timedelta(days=1), [edge(method="pcmci"), edge()])
     with pytest.raises(ValueError, match="^as_of needs a time zone$"):
         store.save_graph("macro", datetime(2027, 1, 1), [edge()])
+
+
+def test_each_method_keeps_its_own_builds_and_the_graph_is_each_ones_latest(tmp_path):
+    store = Store(tmp_path)
+    jan, feb, mar = (datetime(2026, m, 1, tzinfo=UTC) for m in (1, 2, 3))
+    store.save_graph("g", jan, [edge(method="pcmci", size=0.1), edge(size=0.2)])
+    store.save_graph("g", feb, [edge(size=0.3)])  # Granger ends, and PCMCI fails
+    store.save_graph("g", feb, [])  # no edge: nothing to keep, and no refusal
+    store.save_graph("g", mar, [edge(size=0.4)])
+    store.save_graph("g", mar, [edge(method="pcmci", size=0.5), edge(method="pcmci", size=0.6)])
+    assert store.builds("g", feb) == {"pcmci": (jan, [edge(method="pcmci", size=0.1)]),
+                                      "granger": (feb, [edge(size=0.3)])}  # fmt: skip
+    assert store.graph("g", feb) == (feb, [edge(method="pcmci", size=0.1), edge(size=0.3)])
+    assert store.builds("g", mar) == {
+        "pcmci": (mar, [edge(method="pcmci", size=0.5), edge(method="pcmci", size=0.6)]),
+        "granger": (mar, [edge(size=0.4)])}  # fmt: skip
+    assert store.builds("g", jan - timedelta(seconds=1)) == {}
+    with pytest.raises(ValueError, match="^g has a pcmci version as of 2026-03-01"):
+        store.save_graph("g", mar, [edge(method="pcmci")])
 
 
 def test_bh_matches_a_worked_example():
