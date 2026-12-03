@@ -62,4 +62,4 @@ No dataset is recorded: the free daily exchange rates are already registered, an
 
 ## Literature
 
-- #1587: review Chen, Rogoff and Rossi (2010).
+- Issue #1587: review Chen, Rogoff and Rossi (2010).
