@@ -2,6 +2,12 @@
 
 Draw `draw-1203195649`: a revise draw for `crypto-real-yield-falling` (`strategies`, `crypto`, `monthly`). `crypto-real-yield-falling` stays published unchanged. This thesis is committed before any test.
 
+## In brief
+
+- **Claim:** Only a large, lasting rise in the real yield hurts crypto, so step aside only then.
+- **Rule:** At the start of each month, hold BTC-USD and ETH-USD unless FRED's 10-year TIPS yield is over 0.5 points above its value 126 days before, else bills.
+- **Result:** Sharpe +1.02 against BTC-USD's +1.01 from 2015 to 2026, with a drawdown of 88% against 84%; candidate.
+
 ## What failed in `crypto-real-yield-falling`
 
 It holds BTC-USD and ETH-USD each month when FRED's 10-year TIPS yield (`DFII10`) is lower than 21 daily values before, and bills otherwise. On Coinbase's prices its Sharpe ratio is +0.50 against BTC-USD's +1.01, a candidate only because the deflated Sharpe ratio is just over 0.95. Two things failed:
@@ -41,3 +47,42 @@ The losers are holders who keep crypto through a tightening cycle, when leverage
 
 - **Expected:** the gate holds the coins in most months, and holds bills for much of 2022. A net Sharpe ratio above `crypto-real-yield-falling`'s +0.50 and above 1/N buy-and-hold, with a smaller maximum drawdown and less of the Sharpe ratio taken by costs.
 - **Refuted:** a net Sharpe ratio at or below 1/N buy-and-hold, or a verdict of `rejected`. If the gate gains only from 2022, that is one episode, not a rule, and the write-up reports it.
+
+## The test
+
+`uv run python scripts/backtest.py crypto-real-yield-shock`, on Coinbase Exchange's daily bars from 2015-08-02 to 2026-12-02 (4,141 periods), after the harness's estimated costs and UK tax. The real yield is read as known at each bar. It is the second trial in the family, so the deflated Sharpe ratio counts two trials.
+
+## The result
+
+| | Strategy, net | BTC-USD bought and held | 1/N of BTC and ETH |
+| --- | --- | --- | --- |
+| Return a year | +62.7% | +60.1% | +57.5% |
+| Sharpe ratio | +1.02 | +1.01 | +0.99 |
+| Maximum drawdown | −87.6% | −83.8% | −88.7% |
+
+The verdict is **candidate**. The deflated Sharpe ratio is 0.997, over the level of 0.95, over two trials. But StepM does not reject a zero alpha, and the mean excess over the benchmark after costs and tax is −0.003% a period, which is zero. The gate holds the coins 85% of the time. The harness's estimated costs still take 80% of the Sharpe ratio before costs, over Carver's limit of a third, as a warning.
+
+**The thesis held only by its letter.** The net Sharpe ratio is +1.02, above `crypto-real-yield-falling`'s +0.50 and above 1/N's +0.99. But the margin over 1/N is 0.03, and the excess is zero. The drawdown is only one point smaller than 1/N's, and larger than BTC-USD's. The rule is close to buy-and-hold with one exit:
+
+- **2022:** the gate held bills from May 2022 to March 2023, so it missed the falls of Terra in May and FTX in November. The strategy lost 20% in 2022.
+- **2018:** the gate stayed in the coins all year, because the real yield never rose by 0.5 points over six months at a month start. The strategy lost 76%, as buy-and-hold did. So the rule missed one of the two bear markets that it was made for.
+- **2023:** the gate held bills from January to March and from October to December, and missed the two rallies of that year. The strategy lost 3% in 2023.
+- **2026:** the gate holds bills from August 2026, after a loss of 33% this year.
+
+So the gain over buy-and-hold comes from one episode, 2022, and the missed rallies of 2023 give most of it back. As the refutation clause said, one episode is not a rule. The spec has no `source`, so there is no `after the source` check.
+
+The family's second trial changes `crypto-real-yield-falling`'s verdict from candidate to rejected: its deflated Sharpe ratio, over two trials, falls from 0.952 to 0.848.
+
+## What it had to do without
+
+- Two coins, both survivors. The prices start in 2015, so the test has only three tightening cycles (2018, 2022, 2023).
+- Spreads estimated from each bar's range (#1175), not quoted spreads. They take 80% of the Sharpe ratio before costs, although the gate switches only about once a year.
+- One window of 126 values and one limit of 0.5 points, fixed before the test, with no sweep.
+
+## Datasets that would make it better
+
+Quoted bid-ask spreads for BTC and ETH (`coinbase-crypto-orderbook`, under `wanted`), at medium impact: the gate switches rarely, so better costs would change the Sharpe ratio less than for `crypto-real-yield-falling`.
+
+## Literature issues opened
+
+None. Karau (2021) is #1735 already, and this revision cites no new source.

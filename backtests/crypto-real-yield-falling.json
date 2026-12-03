@@ -2,11 +2,11 @@
   "strategy": "crypto-real-yield-falling",
   "fingerprint": "c352b6dc97228496894889e0207727f23cd9b201d77f5d596262bd42cae378e2",
   "context": "d05065306d106adc370ca075ca1189911920dfe59f8cc623c8cfc2d7827554b0",
-  "run": "2026-12-03T18:39:22.368071+00:00",
+  "run": "2026-12-03T19:57:44.931505+00:00",
   "start": "2015-08-02T00:00:00+00:00",
   "end": "2026-12-02T00:00:00+00:00",
   "periods": 4141,
-  "verdict": "candidate",
+  "verdict": "rejected",
   "checks": [
     {
       "name": "look-ahead oracle",
@@ -15,8 +15,8 @@
     },
     {
       "name": "deflated Sharpe ratio",
-      "passed": true,
-      "reason": "DSR 0.952 against the level 0.95, over 1 trial(s)"
+      "passed": false,
+      "reason": "DSR 0.848 against the level 0.95, over 2 trial(s)"
     },
     {
       "name": "StepM",
@@ -481,7 +481,7 @@
     "mean gross exposure": 0.43966362822987853,
     "time in market": 0.4397488529340739,
     "capital efficiency": 0.5852959981065495,
-    "dsr": 0.9520671304967476,
+    "dsr": 0.8475472249309421,
     "sharpe": 0.028433472965079903,
     "sharpe, excess": 0.026138713551826016,
     "beta, benchmark": 0.4556754629515413,
