@@ -169,9 +169,10 @@ def _contracts(registry: Registry, store: Store, unit: Strategy, now: datetime,
     if step is None:
         raise ValueError(f"{unit.id} has no contract step() in strategies/")
     sources = event_replay.series_of(registry, unit)
-    return event_replay.evaluate(unit, event_replay.load(store, sources, now), step, now,
-                                 bill_records=store.records(RISK_FREE, DAILY),
-                                 family=family)  # fmt: skip
+    contracts = event_replay.load(store, sources, now, event_replay.venues_of(registry, [unit]))
+    # DAILY is the default of records(), so a mutant that drops it is equivalent.
+    bills = store.records(RISK_FREE, DAILY)  # pragma: no mutate
+    return event_replay.evaluate(unit, contracts, step, now, bill_records=bills, family=family)
 
 
 def trials_before(ledger: Ledger, family: str) -> FamilyOf:

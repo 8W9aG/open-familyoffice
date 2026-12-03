@@ -134,6 +134,18 @@ def test_evaluate_contracts_replays_each_sleeve_and_counts_the_filled_orders(
     assert {c.name: c for c in ev.checks}["risk-free rate"].passed is True
 
 
+def test_contract_runs_load_each_series_with_its_ticker_s_fee_venue(tmp_path: Path, monkeypatch):
+    store = Store(tmp_path)
+    _fill(store)
+    reg = _registry(_strategy("a", ("KXCPI",)), _strategy("b", ("KXFED",)))
+    reg.tickers["KXFED"].fees = "polymarket-geopolitics"  # a venue with no taker fee (#1752)
+    monkeypatch.setattr(event_replay, "step_for", lambda s: _buy_yes)
+    runs = betting_portfolios.contract_runs(reg, _folio("a", "b"), store, NOW,
+                                            store.records(RISK_FREE))  # fmt: skip
+    assert runs["b"].filled > 0 and runs["b"].fees == 0.0
+    assert runs["a"].fees > 0  # KXCPI names no fees, so it pays Kalshi's
+
+
 def test_evaluate_contracts_refuses_a_strategy_with_no_step_or_a_series_with_no_bars(
         tmp_path: Path, monkeypatch):  # fmt: skip
     store = Store(tmp_path)

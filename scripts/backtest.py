@@ -350,7 +350,7 @@ def _run_contracts(
     print(f"running the contract replay on {unit.id}", file=sys.stderr, flush=True)
     result = contracts.evaluate(
         unit,
-        contracts.load(found, sources, now),
+        contracts.load(found, sources, now, contracts.venues_of(registry, [unit])),
         step,
         now,
         bill_records=store.records(RISK_FREE, DAILY),

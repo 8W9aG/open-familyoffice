@@ -44,6 +44,11 @@ EVENTS_PAGE = 500  # the events a page asks for
 GZIP = b"\x1f\x8b"  # the first two bytes of a gzip stream
 SCALE = 10**18  # a resolution's price is the payout in units of 10^-18
 BUY, OUTCOME, DISPUTED = "buy", "outcome", "disputed"
+# The share of a matched trade that the contract replay takes to revert on-chain (#1752). It is
+# the worst daily rate in Shen et al. (2026), arXiv 2606.16852: reverts "peaked at 8.5% of all
+# settlements". The paper gives no rate over its whole sample, so the worst day stands in for
+# one until the review in #1490 gives a rate.
+REVERT_HAIRCUT = 0.085
 
 Get = Callable[[str], Any]  # reads one URL as JSON
 
