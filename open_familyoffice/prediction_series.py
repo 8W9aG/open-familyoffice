@@ -70,7 +70,7 @@ def patient(read: Get, waits: Iterable[float] = WAITS,
     Returns:
         The reader. Any other error, or a 429 after the last wait, is raised.
     """
-    pauses = tuple(waits)
+    pauses = tuple(waits)  # read once, so each read waits the same
 
     def tried(url: str) -> Any:
         """Read the URL, and wait and try again while the venue answers 429.
@@ -84,7 +84,7 @@ def patient(read: Get, waits: Iterable[float] = WAITS,
         Raises:
             urllib.error.HTTPError: Another error, or a 429 after the last wait.
         """
-        for pause in pauses:
+        for pause in pauses:  # each try but the last, which raises what it meets
             try:
                 return read(url)
             except urllib.error.HTTPError as error:

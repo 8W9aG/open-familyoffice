@@ -411,10 +411,8 @@ def test_a_polymarket_time_with_no_zone_is_utc():
 # The registry, the fetchers and the tick
 
 
-def test_both_venues_get_the_root_and_no_delay():
+def test_both_venues_get_the_root():
     assert {kalshi.DATASET, polymarket.DATASET} <= fetchers.ROOTED
-    assert fetchers.BACKFILL[kalshi.DATASET] == timedelta(0)
-    assert fetchers.BACKFILL[polymarket.DATASET] == timedelta(0)
     assert fetchers.FETCHERS[kalshi.DATASET] is kalshi.fetch
 
 

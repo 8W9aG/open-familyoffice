@@ -76,10 +76,7 @@ BACKFILL = {"yahoo-finance": timedelta(days=1), "spinco-prices": timedelta(days=
             # A day's page views come out some hours after the day ends (#964).
             wikipedia.DATASET: timedelta(days=1),
             # A daily candle starts at 00:00 UTC and closes a day later (#935).
-            coinbase.DATASET: timedelta(days=1),
-            # A trade is public at its time, a payout at its settlement, and a market joins
-            # its series at its open (#1495).
-            kalshi.DATASET: timedelta(0), polymarket.DATASET: timedelta(0)}  # fmt: skip
+            coinbase.DATASET: timedelta(days=1)}  # fmt: skip
 # An hourly bar is public at its close, not a day after its start (#1229). Yahoo's last US bar
 # of a day starts at 15:30 New York time and closes at 16:00. So it is public 30 minutes late.
 # A dataset with no entry here keeps its daily delay for hourly bars, which is later.
