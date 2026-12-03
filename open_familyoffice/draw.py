@@ -326,7 +326,9 @@ def _least(rng: random.Random, ids: Iterable[str], used: Counter[str]) -> list[s
 def _portfolio(rng: random.Random, registry: Registry, d: Draw) -> dict[str, list[str]]:
     """An explore portfolio's strategies, one in the market at least, and its weighting.
 
-    A portfolio in a betting or prediction market never draws the shared pool (#1427).
+    A portfolio that holds a strategy of a betting or prediction market never draws the shared
+    pool (#1427), whatever the draw's market. Its members are sleeves, which have no targets
+    for the pool to read (#1709).
 
     Args:
         rng: The draw's random generator.
@@ -341,8 +343,9 @@ def _portfolio(rng: random.Random, registry: Registry, d: Draw) -> dict[str, lis
     first = rng.choice(inside)
     rest = [s for s in ids if s != first]
     held = [first, *rng.sample(rest, rng.randint(1, min(5, len(rest))))]
-    # A betting or contract portfolio weighs sleeves, not targets, so it has no shared pool.
-    bets = d.market in (SPORTS_BETTING, PREDICTION)
+    # A betting or contract member makes the portfolio sleeves, not targets: no shared pool.
+    replayed = {SPORTS_BETTING, PREDICTION}
+    bets = any(markets_of(registry, registry.strategies[s]) & replayed for s in held)
     rules = [w for w in WEIGHTINGS if not (bets and w == SHARED_POOL)]
     return {"strategies": sorted(held), "weighting": [rng.choice(rules)]}
 

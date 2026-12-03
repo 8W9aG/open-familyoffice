@@ -30,7 +30,7 @@ def command(portfolio: str, root: Path, venue: str, regime: str,
         click.ClickException: The portfolio isn't in the registry, or a strategy has no code.
     """
     from open_familyoffice import units
-    from open_familyoffice.betting_portfolios import PRICES, held_kind
+    from open_familyoffice.betting_portfolios import MIXED, PRICES, held_kind
     from open_familyoffice.costs import VENUES
     from open_familyoffice.harness import Settings
     from open_familyoffice.store import Store
@@ -41,13 +41,12 @@ def command(portfolio: str, root: Path, venue: str, regime: str,
         raise click.ClickException(f"no portfolio {portfolio!r} in the registry")
     store = Store(root)
     # A betting or contract strategy has no prices, so a portfolio of them is replayed on
-    # match tables or on contracts.
-    try:
-        kind = held_kind(registry, unit)
-    except ValueError as error:
-        raise click.ClickException(str(error)) from error
+    # match tables or on contracts. A portfolio of mixed kinds holds each run as a sleeve.
+    kind = held_kind(registry, unit)
     if kind == PRICES:
         result = _prices(registry, unit, store, Settings(VENUES[venue], regime, graphs=store.graph))
+    elif kind == MIXED:
+        result = _mixed(registry, unit, store, Settings(VENUES[venue], regime))
     else:
         result = _replayed(registry, unit, store, kind)
     store.evaluate(result)
@@ -112,5 +111,31 @@ def _replayed(registry: Any, unit: Any, store: Any, kind: str) -> Any:
     run = bp.evaluate_bets if kind == bp.BETS else bp.evaluate_contracts
     try:
         return run(registry, unit, store, datetime.now(UTC))
+    except ValueError as error:
+        raise click.ClickException(str(error)) from error
+
+
+def _mixed(registry: Any, unit: Any, store: Any, settings: Any) -> Any:
+    """Evaluate a portfolio of two or more kinds of strategy as sleeves (#1709).
+
+    Args:
+        registry: The registry.
+        unit: The portfolio.
+        store: The store, with the members' match tables, contracts and price series.
+        settings: The venue and the tax regime of the price sleeves.
+
+    Returns:
+        The evaluation.
+
+    Raises:
+        click.ClickException: A strategy has no code or no ``step`` function, or the store
+            lacks a member's data.
+    """
+    from datetime import UTC, datetime
+
+    from open_familyoffice.mixed_portfolios import evaluate_mixed
+
+    try:
+        return evaluate_mixed(registry, unit, store, datetime.now(UTC), settings)
     except ValueError as error:
         raise click.ClickException(str(error)) from error
