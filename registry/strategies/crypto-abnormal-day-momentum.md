@@ -76,3 +76,5 @@ The costs make a loss into a ruin. The rule trades only on the days after a shoc
 ## Literature issues opened
 
 - #1472: Caporale and Plastun, *Financial Markets and Portfolio Management* (doi:10.1007/s11408-020-00357-1). It asks for the paper.
+
+**2026-12-03 (#1701):** BTC-USD and ETH-USD now take their prices from Coinbase Exchange, a regulated venue, not from Yahoo Finance's composite of crypto exchanges. So the rerun starts on 2016-07-21, not 2015-09-19. The Sharpe ratio went from -2.94 to -2.73. The verdict doesn't change: rejected.

@@ -69,3 +69,5 @@ The `wanted` entry in the spec asks for quoted exchange spreads and a survivor-f
 ## Literature issues
 
 Faber's paper already has an open literature issue, #1185. Liu and Tsyvinski (2021) has an open one, #1158. No new issue was opened.
+
+**2026-12-03 (#1701):** BTC-USD and ETH-USD now take their prices from Coinbase Exchange, a regulated venue, not from Yahoo Finance's composite of crypto exchanges. So the rerun starts on 2016-06-02, not 2015-08-02. The Sharpe ratio went from +0.80 to +0.89. The verdict doesn't change: candidate.

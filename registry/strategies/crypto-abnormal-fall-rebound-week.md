@@ -82,3 +82,5 @@ The costs are still large. The rule buys on the most volatile days, when the ran
 
 - Issue #1472: Caporale and Plastun, already open.
 - Issue #1633: Chevapatrakul and Mascia, *Finance Research Letters*.
+
+**2026-12-03 (#1701):** BTC-USD and ETH-USD now take their prices from Coinbase Exchange, a regulated venue, not from Yahoo Finance's composite of crypto exchanges. So the rerun starts on 2016-07-27, not 2015-09-25. The Sharpe ratio went from -0.63 to -0.68. The verdict doesn't change: rejected.

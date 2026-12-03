@@ -81,3 +81,5 @@ Mean gross exposure was 91.5%, and turnover was 0.2% a rebalance. Costs summed t
 ## Literature issues opened
 
 - #1196: Baks & Kramer (1999), *IMF Working Paper* WP/99/168 (Kokabian 2025 is already tracked in #1095).
+
+**2026-12-03 (#1701):** BTC-USD and ETH-USD now take their prices from Coinbase Exchange, a regulated venue, not from Yahoo Finance's composite of crypto exchanges. So the rerun starts on 2015-10-02, not 2014-10-02. The Sharpe ratio went from +0.80 to +1.03. The verdict doesn't change: candidate.

@@ -93,3 +93,5 @@ There is a reason to expect less here than in equities. Crypto trades every day,
 - #1646: Kinateder and Papavassiliou (2021), *Calendar effects in Bitcoin returns and volatility*.
 - #1647: Ogden (1990), *Turn-of-month evaluations of liquid profits and stock returns*.
 - Lakonishok and Smidt (1988) and McConnell and Xu (2008) have open issues already (#1313, #1314).
+
+**2026-12-03 (#1701):** BTC-USD and ETH-USD now take their prices from Coinbase Exchange, a regulated venue, not from Yahoo Finance's composite of crypto exchanges. So the rerun starts on 2015-07-22, not 2014-09-19. The Sharpe ratio went from -0.59 to -0.71. The verdict doesn't change: rejected.

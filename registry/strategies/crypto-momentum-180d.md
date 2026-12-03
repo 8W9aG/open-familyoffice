@@ -73,3 +73,5 @@ Mean gross exposure was 67.8%.
 ## Literature issues opened
 
 None new. #1158 holds the review of Liu and Tsyvinski (2021).
+
+**2026-12-03 (#1701):** BTC-USD and ETH-USD now take their prices from Coinbase Exchange, a regulated venue, not from Yahoo Finance's composite of crypto exchanges. So the rerun starts on 2016-01-19, not 2015-03-24. The Sharpe ratio went from +0.88 to +1.06. The verdict changed from rejected to candidate: the deflated Sharpe ratio went from 0.936 to 0.965, against the level of 0.95.

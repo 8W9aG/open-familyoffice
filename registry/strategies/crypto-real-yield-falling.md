@@ -77,3 +77,5 @@ Quoted bid-ask spreads for BTC and ETH (`coinbase-crypto-orderbook`, under `want
 ## Literature issues opened
 
 - #1735: Karau (2021), *Monetary policy and Bitcoin*.
+
+**2026-12-03 (#1701):** BTC-USD and ETH-USD now take their prices from Coinbase Exchange, a regulated venue, not from Yahoo Finance's composite of crypto exchanges. So the rerun starts on 2015-08-02, not 2014-10-02. The Sharpe ratio went from +0.34 to +0.50. The verdict changed from rejected to candidate: the deflated Sharpe ratio went from 0.883 to 0.952, against the level of 0.95.

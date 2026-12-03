@@ -74,3 +74,5 @@ Mean gross exposure was 89.4% (inside the 80% to 90% range expected), and turnov
 ## Literature issues opened
 
 - #1095: Kokabian (2025), *Journal of Economics and Social Dynamics*.
+
+**2026-12-03 (#1701):** BTC-USD and ETH-USD now take their prices from Coinbase Exchange, a regulated venue, not from Yahoo Finance's composite of crypto exchanges. So the rerun starts on 2015-10-02, not 2014-10-02. The Sharpe ratio went from +0.82 to +1.05. The verdict doesn't change: candidate.

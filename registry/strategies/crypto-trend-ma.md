@@ -65,3 +65,5 @@ Mean gross exposure was 58.8%, and turnover was 15.5% a rebalance. Costs, summed
 ## Literature issues opened
 
 - #1064: Detzel, Liu, Strauss, Zhou & Zhu (2021), *Financial Management*.
+
+**2026-12-03 (#1701):** BTC-USD and ETH-USD now take their prices from Coinbase Exchange, a regulated venue, not from Yahoo Finance's composite of crypto exchanges. So the rerun starts on 2015-08-10, not 2014-10-08. The Sharpe ratio went from -0.44 to -0.30. The verdict doesn't change: rejected.

@@ -65,3 +65,5 @@ Mean gross exposure was 62.0%. Costs came to 8.8 times the starting capital over
 ## Literature issues opened
 
 None new. #1158 holds the review of Liu and Tsyvinski (2021).
+
+**2026-12-03 (#1701):** BTC-USD now takes their prices from Coinbase Exchange, a regulated venue, not from Yahoo Finance's composite of crypto exchanges. So the rerun starts on 2016-01-19, not 2015-03-24. The Sharpe ratio went from +0.96 to +0.98. The verdict changed from candidate to rejected: the deflated Sharpe ratio went from 0.964 to 0.946, against the level of 0.95.
