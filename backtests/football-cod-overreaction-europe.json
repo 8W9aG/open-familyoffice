@@ -3,7 +3,7 @@
   "fingerprint": "96759c564b9282ff3833731c16604313072047ce9bebb57377aa1ea85510230f",
   "family": "football-cod-overreaction",
   "context": "7bfd496e7b9bd0176c94052144f6acfbf2d34bd40cee3f9f4185926612309611",
-  "run": "2026-12-03T07:19:35.110960+00:00",
+  "run": "2026-12-03T07:47:05.024616+00:00",
   "start": "2000-08-11T00:00:00+00:00",
   "end": "2026-05-31T00:00:00+00:00",
   "periods": 4820,
@@ -17,7 +17,7 @@
     {
       "name": "deflated Sharpe ratio",
       "passed": false,
-      "reason": "DSR 0.001 against the level 0.95, over 3 trial(s)"
+      "reason": "DSR 0.001 against the level 0.95, over 4 trial(s)"
     },
     {
       "name": "StepM",
@@ -95,7 +95,7 @@
     "costs": 2.253406620823197,
     "mean gross exposure": 0.0230746887966805,
     "time in market": 0.6147302904564316,
-    "dsr": 0.0010052175804199925,
+    "dsr": 0.0005533872057461586,
     "sharpe": -0.029595614806046854,
     "sharpe, excess": -0.03371090225978374,
     "bets": 11122.0,

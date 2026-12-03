@@ -39,6 +39,15 @@ description: Draw the next strategy or portfolio to build with `open-familyoffic
    - What the unit had to do without, such as a proxy or a short sample.
    - Any datasets that would make the unit better, recorded under `wanted` in its YAML (#1039). Each entry gives `dataset`, `provider`, `access` (`free`, `key`, or `paid`), `adds`, `expected`, and optional `cost` and `impact` (`high`, `medium`, or `low`). The site ranks them on `/datasets/wanted/`.
    - The literature issues opened.
+   - **The summary, last, once the result is known.** Put a section `## In brief` directly before the write-up's first `##` heading, with exactly three lines (`open_familyoffice/writeup.py`, #1354):
+     ```markdown
+     ## In brief
+
+     - **Claim:** the thesis in one sentence.
+     - **Rule:** what it holds and when, in one sentence.
+     - **Result:** Sharpe +1.02 against BTC-USD's +0.95 from 2016 to 2026, with a drawdown of 64% against 83%; candidate.
+     ```
+     Take the result's numbers and its verdict label from `backtests/<id>.json`, not from memory. When the benchmark is bills, give the return a year against bills' return a year. The unit's page shows these lines in place of its description, and folds the rest of the write-up behind "Read the full write-up". `tests/test_writeups.py` fails for a write-up with no summary, a summary over `writeup.MAX_WORDS` words, or a Result line that doesn't end with `; <recorded verdict>.`.
 
    Open a literature issue for each source that the thesis cites, or that you judged worth reading, unless `docs/literature/` or an open issue covers it. Use the form of the existing literature issues, with `area: literature` and a priority.
 7. **Land it** with the `land-experiment` skill.
