@@ -18,7 +18,8 @@ from pathlib import Path
 from typing import Any
 
 from open_familyoffice.graph import FDR, Edge
-from open_familyoffice.graphs import Graph
+from open_familyoffice.graph_versions import Builds, merged
+from open_familyoffice.graphs import BUILDERS, Graph
 
 FOLDER = "graph"  # the page's folder in the site
 DATA = "edges.json"  # the page's data file, beside it
@@ -26,6 +27,7 @@ VENDOR = Path(__file__).resolve().parents[1] / "vendor" / "cytoscape"
 LIBRARY = ("cytoscape.min.js", "LICENSE")  # the files the site serves from VENDOR
 TITLE = "Dependency graph"  # the page's headline
 SHOWN = 0.01  # the highest q that the drawing shows at first; the reader can raise it
+LABELS = {"granger": "Granger", "pcmci": "PCMCI"}  # how the page names each method's build
 
 
 @dataclass(frozen=True)
@@ -140,17 +142,32 @@ def by_ticker(found: dict[str, Node], edges: Sequence[Edge]) -> dict[str, Links]
     return out
 
 
-def write(render: Any, found: dict[str, Node], version: tuple[datetime | None, list[Edge]],
-          read_at: str | None) -> None:  # fmt: skip
+def methods(builds: Builds) -> list[tuple[str, datetime | None]]:
+    """Each method that builds the graph, with its latest build's time, or None for no build.
+
+    Args:
+        builds: Each method's latest build.
+
+    Returns:
+        (the method's name from :data:`LABELS`, time) for each method of
+        :data:`graphs.BUILDERS`, in that order.
+    """
+    return [(LABELS[m], builds[m][0] if m in builds else None) for m in BUILDERS]
+
+
+def write(render: Any, found: dict[str, Node], builds: Builds, read_at: str | None) -> None:
     """Write the page, its data file and the library it draws with.
+
+    The page shows the edges of each method's latest build. It says each build's date, or that
+    a method has no build yet, so one method's build shows when another failed (#1510).
 
     Args:
         render: labinacan's renderer, with the site's folder as ``output_dir``.
         found: The graph's nodes.
-        version: The version's time, or None when there is none, and its edges.
+        builds: Each method's latest build (:meth:`Store.builds`), none when there is none.
         read_at: When the store was copied from the Volume, or None.
     """
-    as_of, edges = version
+    as_of, edges = merged(builds)
     folder = Path(render.output_dir) / FOLDER
     folder.mkdir(parents=True, exist_ok=True)
     for name in LIBRARY:
@@ -162,4 +179,4 @@ def write(render: Any, found: dict[str, Node], version: tuple[datetime | None, l
         (folder / DATA).write_text(text, encoding="utf-8")  # pragma: no mutate, equivalent
     render(f"{FOLDER}/index.html", "_graph_all.html", title=TITLE, as_of=as_of, nodes=found,
            edges=kept, tested=len(edges), fdr=FDR, shown=SHOWN, read_at=read_at,
-           data_file=DATA)  # fmt: skip
+           data_file=DATA, methods=methods(builds))  # fmt: skip

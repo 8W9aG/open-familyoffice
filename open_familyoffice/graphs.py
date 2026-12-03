@@ -418,9 +418,11 @@ BUILDERS = {"granger": _granger, "pcmci": _pcmci}  # how build tests a graph, by
 
 
 def save(store: Store, graph: Graph, as_of: datetime, agent: str = "") -> Built:
-    """Build a graph with each method, count its search in the trial ledger, and keep it.
+    """Build a graph with each method, and keep each method's build as soon as it ends.
 
-    The version kept has every method's edges, each method's q over its own search (#428).
+    Each method's edges have q over that method's own search (#428). When a method ends, its
+    edges are counted in the trial ledger and kept as that method's build, before the next
+    method starts (#1510). So a later method that fails doesn't lose an earlier one's build.
     Each edge is one trial (#7): one method, ordered pair and lag, in the family
     "graph-<name>".
 
@@ -434,13 +436,15 @@ def save(store: Store, graph: Graph, as_of: datetime, agent: str = "") -> Built:
         The built graph: each method's edges, in the order of :data:`BUILDERS`, and each
         skipped pair after its method's name, such as "pcmci: a -> b: why".
     """
-    runs = [build(store, graph, as_of, method) for method in BUILDERS]
-    named = zip(BUILDERS, runs, strict=True)  # pragma: no mutate, equivalent: one run a method
-    built = Built([e for r in runs for e in r.edges],
-                  [f"{m}: {s}" for m, r in named for s in r.skipped])  # fmt: skip
-    choices: list[dict[str, Value]] = [
-        {"method": e.method, "source": e.source, "target": e.target, "lag": e.lag,
-         "frequency": e.frequency} for e in built.edges]  # fmt: skip
-    Ledger(store.root).add_all(f"graph-{graph.name}", choices, as_of, agent=agent)
-    store.save_graph(graph.name, as_of, built.edges)
-    return built
+    edges, skipped = list[Edge](), list[str]()
+    for method in BUILDERS:
+        run = build(store, graph, as_of, method)
+        choices: list[dict[str, Value]] = [
+            {"method": e.method, "source": e.source, "target": e.target, "lag": e.lag,
+             "frequency": e.frequency} for e in run.edges]  # fmt: skip
+        Ledger(store.root).add_all(f"graph-{graph.name}", choices, as_of, agent=agent)
+        store.save_graph(graph.name, as_of, run.edges)
+        log.info("%s: kept %d edges as of %s", method, len(run.edges), as_of.isoformat())
+        edges += run.edges
+        skipped += [f"{method}: {s}" for s in run.skipped]
+    return Built(edges, skipped)

@@ -39,6 +39,7 @@ from open_familyoffice.cash import RISK_FREE
 from open_familyoffice.climb import Climb, Climbs
 from open_familyoffice.costs import VENUES
 from open_familyoffice.graph import FDR, Edge
+from open_familyoffice.graph_versions import Builds, merged
 from open_familyoffice.graphs import MACRO, NAME, Graph, graph
 from open_familyoffice.portfolios import weight
 from open_familyoffice.store import Store
@@ -92,7 +93,8 @@ def units_section(
         """
         registry = load(root)
         found = site_graph.nodes(registry, graph(registry))
-        links = site_graph.by_ticker(found, site_graph.usable(_version(store, NAME)[1], found))
+        edges = merged(_builds(store, NAME))[1]
+        links = site_graph.by_ticker(found, site_graph.usable(edges, found))
         folder = backtests if backtests is not None else recorded.BACKTESTS
         for kind in KINDS:
             units = getattr(registry, kind)
@@ -409,9 +411,8 @@ def _read_at(store: Path) -> str | None:
     return text.strip() if text is not None else None
 
 
-def _version(store: Path | None, name: str,
-             now: datetime | None = None) -> tuple[datetime | None, list[Edge]]:  # fmt: skip
-    """A graph's latest version as of the store's copy (:data:`STORE_READ_AT`), or as of now.
+def _builds(store: Path | None, name: str, now: datetime | None = None) -> Builds:
+    """Each method's latest build of a graph, as of the store's copy or now (#1510).
 
     Args:
         store: The store folder, or None when the build has none.
@@ -419,13 +420,11 @@ def _version(store: Path | None, name: str,
         now: The time to read as of when the store has no copy time, or None for the clock.
 
     Returns:
-        The version's time and its edges, or (None, []) when there is no version.
+        Each method's build time and edges (:meth:`Store.builds`), or none without a store.
     """
-    if store is None:
-        return None, []
-    stamp = _read_at(store)
-    return Store(store).graph(name, datetime.fromisoformat(stamp) if stamp else
-                              (now or datetime.now(UTC)))  # fmt: skip
+    stamp = _read_at(store) if store is not None else None
+    when = datetime.fromisoformat(stamp) if stamp else (now or datetime.now(UTC))
+    return {} if store is None else Store(store).builds(name, when)
 
 
 def graphs_section(store: Path | None = None, now: datetime | None = None) -> Callable[[Any], None]:
@@ -433,8 +432,8 @@ def graphs_section(store: Path | None = None, now: datetime | None = None) -> Ca
 
     It writes the page of the graph over every ticker, ``graph/index.html`` (#572,
     :mod:`site_graph`). It also writes ``graphs/macro.html``, the page of the first graph,
-    which the paper reports. Each page shows the latest version of its graph as of the store's copy
-    (:data:`STORE_READ_AT`). When the copy has no time, it shows the version as of ``now``.
+    which the paper reports. Each page shows each method's latest build of its graph as of the
+    store's copy (:data:`STORE_READ_AT`). When the copy has no time, it reads as of ``now``.
 
     Args:
         store: The store folder, or None when the build has none. Each page then says that
@@ -452,12 +451,12 @@ def graphs_section(store: Path | None = None, now: datetime | None = None) -> Ca
             render: labinacan's renderer.
         """
         stamp = _read_at(store) if store is not None else None
-        view = graph_view(MACRO, *_version(store, MACRO.name, now))
+        view = graph_view(MACRO, *merged(_builds(store, MACRO.name, now)))
         render(f"graphs/{view.name}.html", "_graph.html", view=view, title=GRAPHS_TITLE,
                size=SIZE, node=NODE, fdr=FDR, read_at=stamp)  # fmt: skip
         registry = load()
         site_graph.write(render, site_graph.nodes(registry, graph(registry)),
-                         _version(store, NAME, now), stamp)  # fmt: skip
+                         _builds(store, NAME, now), stamp)  # fmt: skip
 
     return section
 
