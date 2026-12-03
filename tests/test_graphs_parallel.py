@@ -84,5 +84,24 @@ def test_the_pool_logs_progress_from_the_parent_as_chunks_finish(monkeypatch, ca
     ]
 
 
-def test_a_graph_with_no_pairs_tests_nothing():
-    assert graphs._granger(Graph("g", ()), {"daily": DAYS}, {}) == ([], [])
+def test_a_graph_with_no_pairs_tests_nothing_and_makes_no_pool(monkeypatch):
+    def refuse(*_args):
+        raise AssertionError("no pool for no pairs")
+
+    monkeypatch.setattr(pcmci_parallel, "make_pool", refuse)
+    assert graphs._granger(Graph("g", ()), {"daily": DAYS}, {}, jobs=2) == ([], [])
+
+
+@pytest.mark.filterwarnings("ignore")  # statsmodels warns of the flat member's fit
+def test_one_process_logs_each_multiple_of_every_once(monkeypatch, caplog):
+    graph, dates, moved = _panel(4)  # 15 pairs
+    monkeypatch.setattr(graphs, "EVERY", 4)
+    monkeypatch.setattr(graphs, "_clock", itertools.count(0, 10).__next__)
+    caplog.set_level(logging.INFO, logger=graphs.log.name)
+    graphs._granger(graph, dates, moved, jobs=1)
+    lines = [r.getMessage() for r in caplog.records if r.name == graphs.log.name]
+    assert lines == [
+        "granger: 4 of 15 pairs in 40s, about 110s left",
+        "granger: 8 of 15 pairs in 80s, about 70s left",
+        "granger: 12 of 15 pairs in 120s, about 30s left",
+    ]

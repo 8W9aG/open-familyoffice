@@ -327,7 +327,8 @@ def _progress(before: int, done: int, total: int, spent: float) -> None:
         total: The pairs in the build.
         spent: The seconds since the first pair.
     """
-    if done < total and done // EVERY > before // EVERY:
+    # done // EVERY is a whole number, so "> before / EVERY" is the same test: no mutant.
+    if done < total and done // EVERY > before // EVERY:  # pragma: no mutate
         log.info("granger: %d of %d pairs in %.0fs, about %.0fs left", done, total, spent,
                  spent / done * (total - done))  # fmt: skip
 
