@@ -67,4 +67,4 @@ The harness ran the spec from 2015-08-02 to 2026-12-02, 4,141 daily periods (`ba
 
 ## Literature
 
-- #1797: Review Meynkhard (2019), Fair market value of bitcoin: halving effect.
+- Meynkhard (2019), Fair market value of bitcoin: halving effect: #1797.
