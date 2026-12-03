@@ -10,7 +10,19 @@ import pytest
 from click.testing import CliRunner
 
 from open_familyoffice import draw as d
-from open_familyoffice.units import Dataset, Holding, Portfolio, Registry, Source, Strategy, Ticker
+from open_familyoffice.units import (
+    PREDICTION,
+    SHARED_POOL,
+    SPORTS_BETTING,
+    WEIGHTINGS,
+    Dataset,
+    Holding,
+    Portfolio,
+    Registry,
+    Source,
+    Strategy,
+    Ticker,
+)
 
 NOW = datetime(2026, 12, 1, 20, 40, 5, tzinfo=UTC)
 
@@ -186,8 +198,25 @@ def test_an_explore_portfolio_holds_a_strategy_in_its_market():
         stub = d.Draw("x", "t", 0, "portfolios", "explore", "commodities", "monthly")
         d._suggest(random.Random(seed), reg, stub, [])
         assert stub.suggestions["strategies"] == ["s1", "s2"]  # each once, s2 in the market
-        assert stub.suggestions["weighting"][0] in ("equal", "inverse_volatility", "hrp",
-                                                    "shrunk_min_variance")  # fmt: skip
+        assert stub.suggestions["weighting"][0] in WEIGHTINGS
+
+
+def test_an_explore_portfolio_of_bets_never_draws_the_shared_pool():
+    reg = _registry()
+    for market in (SPORTS_BETTING, PREDICTION):
+        gld = replace(reg.tickers["GLD"], market=market)  # s2 is in this market now
+        reg = replace(reg, tickers={**reg.tickers, "GLD": gld})
+        drawn = set()
+        for seed in range(60):
+            stub = d.Draw("x", "t", 0, "portfolios", "explore", market, "monthly")
+            drawn |= set(d._portfolio(random.Random(seed), reg, stub)["weighting"])
+        assert drawn == set(WEIGHTINGS) - {SHARED_POOL}
+    reg = _registry()
+    drawn = set()
+    for seed in range(60):
+        stub = d.Draw("x", "t", 0, "portfolios", "explore", "commodities", "monthly")
+        drawn |= set(d._portfolio(random.Random(seed), reg, stub)["weighting"])
+    assert SHARED_POOL in drawn
 
 
 # The ledger, the steps and the command

@@ -1,0 +1,78 @@
+"""A portfolio's weighting rules, and the readers of its weighting, window and cap fields.
+
+A portfolio weighs its strategies by fixed weights, equal weights, a windowed rule
+(#612, #614), or the shared pool (#1427). In the shared pool, each strategy takes the
+capital that its targets use now.
+"""
+
+from __future__ import annotations
+
+from pathlib import Path
+from typing import Any
+
+from open_familyoffice.fields import RegistryError, choice
+
+# How a portfolio weighs its strategies when no holding has a fixed weight (#612, #614).
+WINDOWED_WEIGHTINGS = ("inverse_volatility", "hrp", "shrunk_min_variance")
+# Each strategy takes the capital its targets use now, from one pool (#1427).
+SHARED_POOL = "shared_pool"
+WEIGHTINGS = ("equal", *WINDOWED_WEIGHTINGS, SHARED_POOL)
+
+
+def read_weighting(
+    path: Path, f: dict[str, Any], given: list[float]
+) -> tuple[str | None, int | None]:
+    """A portfolio's weighting rule and its window, and a check that they fit its weights.
+
+    Args:
+        path: The portfolio's file.
+        f: Its fields.
+        given: The holdings' fixed weights.
+
+    Returns:
+        The weighting, or None, and the window, or None.
+
+    Raises:
+        RegistryError: A rule is given with fixed weights, a window without a windowed
+            weighting, or a windowed weighting without a window of 2 or more bars.
+    """
+    weighting = choice(path, "weighting", f["weighting"], WEIGHTINGS) if "weighting" in f else None
+    window = f.get("window")
+    if weighting is not None and given:
+        raise RegistryError(f"{path}: give fixed weights or a weighting, not both")
+    if (weighting in WINDOWED_WEIGHTINGS) != (window is not None):
+        raise RegistryError(
+            f"{path}: a window goes with a windowed weighting "
+            f"({', '.join(WINDOWED_WEIGHTINGS)}), and only with it"
+        )
+    if window is not None and (isinstance(window, bool) or not isinstance(window, int)
+                               or window < 2):  # fmt: skip
+        raise RegistryError(f"{path}: the window is {window!r}: give 2 bars or more")
+    return weighting, window
+
+
+def read_cap(path: Path, f: dict[str, Any], weighting: str | None) -> float | None:
+    """A shared-pool portfolio's cap: the most capital that one strategy takes (#1427).
+
+    Args:
+        path: The portfolio's file.
+        f: Its fields.
+        weighting: Its weighting.
+
+    Returns:
+        The cap, or None when the portfolio gives none.
+
+    Raises:
+        RegistryError: A cap is given without the shared_pool weighting, or it is not a
+            number above 0 and at most 1.
+    """
+    if "cap" not in f:
+        return None
+    cap = f["cap"]
+    if weighting != SHARED_POOL:
+        raise RegistryError(
+            f"{path}: a cap goes with the {SHARED_POOL} weighting, and only with it"
+        )
+    if isinstance(cap, bool) or not isinstance(cap, int | float) or not 0 < cap <= 1:
+        raise RegistryError(f"{path}: the cap is {cap!r}: give a share above 0 and at most 1")
+    return float(cap)

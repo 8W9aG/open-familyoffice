@@ -34,6 +34,7 @@ from open_familyoffice import (
     writeup,
 )
 from open_familyoffice import backtests as recorded
+from open_familyoffice.capital import used_by
 from open_familyoffice.cash import RISK_FREE
 from open_familyoffice.climb import Climb, Climbs
 from open_familyoffice.costs import VENUES
@@ -198,7 +199,7 @@ def _tearsheet(
         each None when missing, and :func:`tearsheet_view.view`'s parts. ``read_at`` is
         when the store was copied from the Volume, from its :data:`STORE_READ_AT` file.
         ``recorded`` is the unit's backtest in the repo (#874), which shows with no store
-        too.
+        too. ``capital_used`` is ``capital.used_by``.
     """
     if kind not in ("strategies", "portfolios"):
         return {}
@@ -224,8 +225,9 @@ def _tearsheet(
         traded = paper(s.ledger(kind, unit.id), VENUES[PAPER_VENUE], s.records(RISK_FREE))
         failure = _failure(kind, unit, store, record)
     ran = ran or from_repo(kept, weights)  # the series in the repo, when the Volume has none
+    used = used_by(unit, kept.record["metrics"] if kept else {})  # a shared pool's (#1427)
     parts = {"backtest": ran, "paper": traded, "read_at": read_at, "recorded": kept,
-             "failure": failure}  # fmt: skip
+             "failure": failure, "capital_used": used}  # fmt: skip
     return parts | tearsheet_view.view(record, kept, ran, traded, unit)
 
 

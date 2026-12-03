@@ -51,7 +51,7 @@ from open_familyoffice.schedule import finest
 from open_familyoffice.store import Bar
 from open_familyoffice.strategies import Targets, _ticker_delays
 from open_familyoffice.stress import report
-from open_familyoffice.units import Holding, Portfolio, Registry
+from open_familyoffice.units import SHARED_POOL, Holding, Portfolio, Registry
 from open_familyoffice.verdict import Case, judge, mean_gross
 
 
@@ -84,7 +84,7 @@ def close_values(bars: Sequence[Bar]) -> list[float]:
 
 def weights(portfolio: Portfolio, shares: Mapping[str, Mapping[str, float]],
             closes: Mapping[str, Sequence[float]]) -> dict[str, float]:  # fmt: skip
-    """Each holding's weight now: fixed, equal, inverse volatility, HRP or shrunk min-var.
+    """Each holding's weight now: fixed, equal, inverse volatility, HRP, shrunk min-var or shared.
 
     Windowed rules (``inverse_volatility``, ``hrp``, ``shrunk_min_variance``) fit weights
     ex ante from each strategy's book returns over the trailing ``window`` past bars only.
@@ -97,11 +97,12 @@ def weights(portfolio: Portfolio, shares: Mapping[str, Mapping[str, float]],
         closes: Each ticker's closes up to now. Only windowed weightings read them.
 
     Returns:
-        Each holding's weight, by its strategy's id. They sum to 1.
+        Each holding's weight, by its strategy's id. They sum to 1, except in a shared pool,
+        where a weight multiplies the strategy's shares.
     """
     fixed = {h.strategy: weight(portfolio, h) for h in portfolio.holdings}
     return portfolio_weights.compute_weights(
-        portfolio.weighting, fixed, shares, closes, portfolio.window
+        portfolio.weighting, fixed, shares, closes, portfolio.window, portfolio.cap
     )
 
 
@@ -125,9 +126,12 @@ def _tail_closes(bars: Sequence[Bar], need: int) -> list[float]:
     return out
 
 
-def combined(registry: Registry, portfolio: Portfolio, records: Records,
-             targets_of: Mapping[str, Targets], feed: Feed = basis,
-             seen: MutableMapping[datetime, dict[str, float]] | None = None) -> Policy:  # fmt: skip
+def combined(  # long-function: the policy closure, with the weights and demands it keeps
+    registry: Registry, portfolio: Portfolio, records: Records,
+    targets_of: Mapping[str, Targets], feed: Feed = basis,
+    seen: MutableMapping[datetime, dict[str, float]] | None = None,
+    asked: MutableMapping[datetime, dict[str, float]] | None = None,
+) -> Policy:  # fmt: skip
     """The portfolio as one policy: each strategy's checked targets times its weight, summed.
 
     Args:
@@ -138,6 +142,8 @@ def combined(registry: Registry, portfolio: Portfolio, records: Records,
         feed: What each strategy may see at a time.
         seen: Where the policy writes the weights that it sets each time it acts, by the
             time, or None to keep none. A windowed weighting sets them again each time (#1519).
+        asked: Where the policy writes each strategy's demand for capital each time it acts
+            (``portfolio_weights.demand``), by the time, or None to keep none (#1427).
 
     Returns:
         The policy.
@@ -175,6 +181,8 @@ def combined(registry: Registry, portfolio: Portfolio, records: Records,
         now_weights = weights(portfolio, shares, closes)
         if seen is not None:
             seen[now] = now_weights
+        if asked is not None:
+            asked[now] = {sid: portfolio_weights.demand(book) for sid, book in shares.items()}
         for sid, w in now_weights.items():
             for ticker, share in shares[sid].items():
                 out[ticker] = out.get(ticker, 0.0) + w * share
@@ -260,7 +268,8 @@ def evaluate_portfolio(  # long-function: one run, then its members, benchmarks 
     Returns:
         The evaluation record, of kind "portfolios", with each holding's contributions,
         each holding's returns alone, on the portfolio's times (#1351), and each holding's
-        mean weight over the run (#1519).
+        mean weight over the run (#1519). A shared pool adds each holding's capital used and
+        the share of periods in which the pool scaled down (#1427).
     """
     held = [registry.strategies[h.strategy] for h in portfolio.holdings]
     tickers = sorted({t for s in held for t in s.tickers})
@@ -280,8 +289,9 @@ def evaluate_portfolio(  # long-function: one run, then its members, benchmarks 
     model, capital, feed = settings.venue, settings.capital, settings.feed
     horizon = finest([s.horizon for s in held])  # it acts when its finest strategy is due
     seen: dict[datetime, dict[str, float]] = {}
-    run = simulate(m, combined(registry, portfolio, records, targets_of, feed, seen), model,
-                   capital, horizon)  # fmt: skip
+    asked: dict[datetime, dict[str, float]] = {}  # each strategy's demand, for a shared pool
+    run = simulate(m, combined(registry, portfolio, records, targets_of, feed, seen, asked),
+                   model, capital, horizon)  # fmt: skip
     benchmarks = benchmark_runs(m, tickers, model, capital, horizon)
     # The oracle runs through the first strategy's feed, which every holding shares.
     oracle = Oracle(held[0].tickers[0])
@@ -295,11 +305,14 @@ def evaluate_portfolio(  # long-function: one run, then its members, benchmarks 
                 bills=run.bills)  # the PSR over the bills (#1562)  # fmt: skip
     alone = {s.id: simulate(m, strategy_policy(registry, s, records, targets_of[s.id], feed),
                             model, capital, s.horizon) for s in held}  # fmt: skip
-    path = in_force(seen, m.times[:-1], [h.strategy for h in portfolio.holdings])
+    ids = [h.strategy for h in portfolio.holdings]
+    path = in_force(seen, m.times[:-1], ids)
     means = {sid: statistics.fmean(ws) for sid, ws in path.items()}  # each mean weight (#1519)
     frag = fragility.for_portfolio(run, m, records, registry, portfolio, targets_of, settings)
     shares = contributions({sid: r.returns for sid, r in alone.items()}, path, run.returns)
-    extra = {**report(run, m, records, at, settings), **shares,
+    pool = (use.pool_report(path, in_force(asked, m.times[:-1], ids), portfolio.cap)
+            if portfolio.weighting == SHARED_POOL else {})  # fmt: skip
+    extra = {**report(run, m, records, at, settings), **shares, **pool,
              **betas.report(run, benchmarks[0], m.times, records, at),
              **use.report(alone, means, seed=settings.seed), **frag}  # fmt: skip
     series = tuple(zip(run.times, run.returns, benchmarks[0].returns,

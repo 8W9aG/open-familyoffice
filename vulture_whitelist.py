@@ -164,3 +164,5 @@ _.clark_west  # unused function (open_familyoffice/premium_forecasts.py)
 _.swatch  # unused property (open_familyoffice/tearsheet_members.py): templates/_tearsheet.html
 _.varies  # unused property (open_familyoffice/tearsheet_members.py): templates/_tearsheet.html
 _.noun  # unused property (open_familyoffice/ticker_index.py): templates/_tickers.html (#1364)
+# A contract strategy's daily closes, tested now, read first by #1663's rule (#1496).
+_.daily_closes  # unused function (open_familyoffice/event_contracts.py)

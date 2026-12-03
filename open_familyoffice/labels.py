@@ -35,6 +35,7 @@ METRICS = {
     "mean gross exposure": ("Mean gross exposure", "percent"),
     "time in market": ("Time in market", "percent"),
     "capital efficiency": ("Capital efficiency", "signed percent"),
+    "pool scaled down": ("Periods the shared pool scaled down", "percent"),
     "pbo": ("Probability of backtest overfitting", "ratio"),
     "placebo max sharpe": ("Placebo max Sharpe ratio, a period", "ratio"),
     "dsr expected max": ("DSR expected max Sharpe ratio, a period", "ratio"),

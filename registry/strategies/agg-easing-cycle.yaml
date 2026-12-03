@@ -1,0 +1,27 @@
+name: Aggregate bonds in a falling-rate cycle
+description: "The monetary environment as a signal for bonds, after Jensen, Mercer and Johnson (1996). At the start of each quarter it holds AGG, with its coupons reinvested, while FRED's three-month Treasury bill yield (DTB3, as known then) is below its value 126 daily values earlier (about six months), and bills otherwise. A falling bill yield stands in for the paper's last Fed discount-rate cut, since the discount rate is not registered. The benchmark is AGG bought and held. It is prelive: it trades nothing until promoted."
+horizon: quarterly
+status: prelive
+tickers: [AGG]
+datasets:
+  - {dataset: fred, symbol: DTB3}
+parameters:
+  window: 126
+  zero: 0
+rule:
+  score:
+    price: {dividends: reinvested}
+  when: difference(series(fred.DTB3), lag(series(fred.DTB3), window)) < $zero
+  sizing:
+    weights: equal
+    side: long
+source:
+  cite: Jensen, Mercer and Johnson (1996)
+  published: 1996
+wanted:
+  - dataset: fred
+    provider: Federal Reserve Bank of St. Louis
+    access: key
+    adds: the effective federal funds rate (DFF) and the Fed's target range (DFEDTARU, DFEDTARL), so the rule reads the policy rate itself and the date of the last change, as the paper does, not the bill yield that stands in for it
+    expected: fewer false signals when bill yields move on supply or a flight to quality while the Fed doesn't change its rate, such as in 2008 and at debt-ceiling deadlines
+    impact: low

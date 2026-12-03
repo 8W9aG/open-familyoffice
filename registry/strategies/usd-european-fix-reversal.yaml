@@ -1,0 +1,28 @@
+name: Long the dollar before the ECB fix, short it after the London fix
+description: "Krohn, Mueller and Whelan's fixing pattern (2021): the US dollar rises before the main currency fixes and falls after them. Each hour it holds USDCHF and USDCAD long from 08:00 to 14:00 Frankfurt time, the European open to the ECB fix, and short from 16:00 to 22:00 London time, the London fix to the New York close, in equal shares, and bills otherwise. The hours come from the paper and were not tuned. The yen is left out, because the paper finds that it moves the other way after the London fix. The benchmark is three-month Treasury bills (cash). It is prelive: it trades nothing until promoted. Its hourly bars come from Yahoo, which keeps about 730 days of them. No free source has long hourly bars of currency pairs, so it waits for a paid one, such as Databento's CME data (#1360, #464, #1175)."
+horizon: hourly
+status: prelive
+benchmark: cash
+tickers: [USDCHF, USDCAD]
+parameters:
+  pre_start: 7
+  pre_end: 13
+  post_start: 15
+  post_end: 21
+  mid: 14
+rule:
+  score: difference($mid, clock(Europe/Berlin))
+  when: (clock(Europe/Berlin) >= $pre_start and clock(Europe/Berlin) < $pre_end) or (clock(Europe/London) >= $post_start and clock(Europe/London) < $post_end)
+  sizing:
+    weights: equal
+    side: sign
+source:
+  cite: Krohn, Mueller and Whelan (2021)
+  sample_end: 2019-12-31
+wanted:
+  - dataset: historical hourly FX bars
+    provider: Dukascopy
+    access: free
+    adds: "Hourly USDCHF and USDCAD bars from 2003, built from Dukascopy's tick data, in place of Yahoo Finance's hourly history, which starts in 2024."
+    expected: "About twenty years of fixes, which overlaps the paper's 1999-2019 sample, so the test can check the pattern in and out of the paper's sample, and the deflated Sharpe ratio has enough data."
+    impact: high

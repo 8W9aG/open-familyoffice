@@ -34,6 +34,9 @@ from open_familyoffice.units import (
     HORIZONS,
     HOURLY,
     MARKETS,
+    PREDICTION,
+    SHARED_POOL,
+    SPORTS_BETTING,
     WEIGHTINGS,
     Registry,
     Strategy,
@@ -323,6 +326,8 @@ def _least(rng: random.Random, ids: Iterable[str], used: Counter[str]) -> list[s
 def _portfolio(rng: random.Random, registry: Registry, d: Draw) -> dict[str, list[str]]:
     """An explore portfolio's strategies, one in the market at least, and its weighting.
 
+    A portfolio in a betting or prediction market never draws the shared pool (#1427).
+
     Args:
         rng: The draw's random generator.
         registry: The registry.
@@ -336,7 +341,10 @@ def _portfolio(rng: random.Random, registry: Registry, d: Draw) -> dict[str, lis
     first = rng.choice(inside)
     rest = [s for s in ids if s != first]
     held = [first, *rng.sample(rest, rng.randint(1, min(5, len(rest))))]
-    return {"strategies": sorted(held), "weighting": [rng.choice(WEIGHTINGS)]}
+    # A betting or contract portfolio weighs sleeves, not targets, so it has no shared pool.
+    bets = d.market in (SPORTS_BETTING, PREDICTION)
+    rules = [w for w in WEIGHTINGS if not (bets and w == SHARED_POOL)]
+    return {"strategies": sorted(held), "weighting": [rng.choice(rules)]}
 
 
 # The ledger

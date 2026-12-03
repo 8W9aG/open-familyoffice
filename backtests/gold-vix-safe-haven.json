@@ -2,7 +2,7 @@
   "strategy": "gold-vix-safe-haven",
   "fingerprint": "ed59a42f93935bce3cb65d366772084c02c7b3b7cda117f6cadbda261b97be02",
   "context": "2e9dd65eff92c63ef87b4cc9da2e0f739346a6d38e31ff4a82d38d70a62ee0e2",
-  "run": "2026-12-03T04:57:27.255169+00:00",
+  "run": "2026-12-03T16:50:00.975070+00:00",
   "start": "2004-11-22T05:00:00+00:00",
   "end": "2026-12-01T05:00:00+00:00",
   "periods": 5541,
@@ -16,7 +16,7 @@
     {
       "name": "deflated Sharpe ratio",
       "passed": false,
-      "reason": "DSR 0.453 against the level 0.95, over 1 trial(s)"
+      "reason": "DSR 0.363 against the level 0.95, over 2 trial(s)"
     },
     {
       "name": "StepM",
@@ -246,7 +246,7 @@
     "mean gross exposure": 0.1633279191481682,
     "time in market": 0.1633279191481682,
     "capital efficiency": -0.015260939818700232,
-    "dsr": 0.45299830327232543,
+    "dsr": 0.3628626313410146,
     "sharpe": 0.010038146382123369,
     "sharpe, excess": -0.0015871466001130881,
     "beta, benchmark": 0.2897419770994999,
