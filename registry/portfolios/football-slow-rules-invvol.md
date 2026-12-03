@@ -46,3 +46,40 @@ The weighting's source tests no football data, so it has no sample end here. The
 Expected: the claim does not hold. `football-flb-calibration` placed no bet in its own run, so its sleeve is cash and gets weight 0. `football-cod-overreaction` lost 1.4% per unit staked, and `football-promoted-away-start` won 0.35%. With equal risk on one sleeve near 0 and one below 0, the portfolio's Sharpe ratio over cash will be between theirs, so below the best member's. I expect the portfolio to have a smaller drawdown than either active sleeve.
 
 Refuted if the portfolio's Sharpe ratio over cash is at or below the best member's sleeve Sharpe ratio over cash on the same calendar. The portfolio is not a candidate unless its deflated Sharpe ratio is at or above the harness's level, its excess over cash is above 0, and it passes the position check.
+
+## The result
+
+The test: `scripts/backtest_portfolios.py --betting football-slow-rules-invvol`, one run, through the betting-portfolio harness. Each member was replayed alone on its own leagues' matches from football-data, with idle cash at the three-month bill rate. The calendar is 5,285 match dates from 2000-08-11 to 2026-05-24, about 25.8 years, with 12,023 bets in all.
+
+**Verdict label: rejected.** The look-ahead oracle was caught. The deflated Sharpe ratio is 0.511 against the level 0.95, over 1 trial. The mean excess over cash is −0.000087 a period, and StepM doesn't reject a zero alpha. The position check failed: the mean gross exposure is 0.65%, under the least of 1%.
+
+| Metric | Portfolio | `football-cod-overreaction` | `football-flb-calibration` | `football-promoted-away-start` | Cash |
+| --- | --- | --- | --- | --- | --- |
+| Return in all | −15.3% | −92.3% | +61.0% | +20.0% | +60.9% |
+| Volatility, a year | 12.0% | 33.1% | 0.5% | 11.4% | |
+| Max drawdown | −39.2% | −94.3% | 0.0% | −31.5% | |
+| Sharpe ratio over cash, a year | −0.15 | −0.19 | +0.02 | −0.04 | |
+| Sharpe ratio over cash, to 2018 / after 2018 | −0.18 / −0.06 | −0.33 / +0.09 | — / +0.04 | +0.04 / −0.30 | |
+| Mean weight | | 26.3% | 3.2% | 70.5% | |
+| Share of the portfolio's variance | | 54.1% | 0.0% | 45.9% | |
+
+Each member's column is its sleeve on the portfolio's calendar. The excess returns of the three sleeves are close to uncorrelated, with correlations from −0.016 to −0.004.
+
+**The thesis did not hold, as the thesis expected.** It named a Sharpe ratio over cash at or below the best member's as a refutation. The portfolio's is −0.15 a year. The best member's sleeve is `football-flb-calibration`'s, at +0.02, and that sleeve is almost all cash.
+
+The mechanism worked as it said. Inverse volatility gave `football-promoted-away-start` about 2.7 times the weight of `football-cod-overreaction`, whose sleeve has 2.9 times the volatility. The two active sleeves then gave 46% and 54% of the variance, close to equal risk. The sleeves were uncorrelated. With equal risk on two uncorrelated sleeves, the portfolio's Sharpe ratio is close to (−0.19 − 0.04) / √2 = −0.16, and the run gave −0.15. A weighting can spread the members' risk, but it can't make an edge that no member has. Here the two active members have Sharpe ratios over cash below 0, so the mix has one below 0 too.
+
+The portfolio did have a smaller drawdown than either active sleeve, as expected: −39.2%, against −94.3% and −31.5%. Its drawdown is larger than `football-promoted-away-start`'s alone, because `football-cod-overreaction` holds more than half the risk.
+
+The spec has no `source`, so there is no `after the source` check. The split at 2018, the sample end of the latest member source (Wheatcroft, 2020), is in the table. After 2018, `football-cod-overreaction`'s sleeve turned slightly positive and `football-promoted-away-start`'s turned negative, so the portfolio stayed below 0.
+
+## What it did without
+
+- **A quarterly rebalance.** A portfolio spec has no horizon of its own, so the harness rebalances at the finest horizon of the members, monthly here. Moving money between betting sleeves costs nothing, so the rebalance frequency changes little.
+- **Price strategies.** The draw's suggestions were mostly price strategies. The harness can't yet hold a betting strategy beside a price strategy (#1529).
+- **Levered sleeves.** Each rule stakes about 1% of its sleeve a bet, so the mean exposure is 0.65% and the position check fails. #1535 asks to judge low-exposure units against the same time in the market.
+- **Its family's trials.** A portfolio spec has no `family` field, so the deflated Sharpe ratio counts 1 trial (#1554).
+
+## Literature issues opened
+
+None. Maillard, Roncalli and Teïletche (2010) is reviewed in `docs/literature/equal-risk-contribution.md`. Angelini and De Angelis (2019) is covered in `docs/literature/football-betting-efficiency.md`. Deutscher, Frick and Ötting (2018) is #1515, and Wheatcroft (2020) is #1467.
