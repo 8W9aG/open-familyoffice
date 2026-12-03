@@ -116,11 +116,14 @@ class Order:
         market: The contract's market id.
         side: :data:`YES` or :data:`NO`.
         stake: The share of the bankroll to spend on it, before fees.
+        limit: None to buy as a taker. Else the price of one contract of the side at which
+            the order rests on the book as a maker (:func:`event_replay.fill`).
     """
 
     market: str
     side: str
     stake: float
+    limit: float | None = None
 
 
 StepFn = Callable[
