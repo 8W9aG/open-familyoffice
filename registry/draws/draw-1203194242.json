@@ -1,0 +1,35 @@
+{
+  "id": "draw-1203194242",
+  "drawn_at": "2026-12-03T19:42:42.804161+00:00",
+  "seed": 804161,
+  "kind": "strategies",
+  "mode": "explore",
+  "market": "futures",
+  "horizon": "daily",
+  "unit": null,
+  "notes": [],
+  "redraws": [
+    "market options: no registered dataset prices it",
+    "market futures options: no registered dataset prices it"
+  ],
+  "suggestions": {
+    "tickers": [
+      "6E",
+      "LE",
+      "CL",
+      "ES",
+      "ZW"
+    ],
+    "datasets": [
+      "yahoo-finance"
+    ],
+    "signals": [
+      "databento-cme",
+      "alpha-vantage",
+      "polymarket",
+      "spinco-prices-av",
+      "index-history"
+    ]
+  },
+  "branch": "experiment/draw-1203194242"
+}
