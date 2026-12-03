@@ -2,6 +2,12 @@
 
 Draw `draw-1203120245`: an explore draw for a monthly strategy in the prediction markets market. This thesis was written before any test. The existing Kalshi units buy favourites by their price level (`kalshi-macro-favourites`, `kalshi-fed-far-favourites`). This unit reads the change in a price instead, so it tests a different claim on the same contracts.
 
+## In brief
+
+- **Claim:** Kalshi Fed, CPI and payrolls prices underreact, so a week's large move continues.
+- **Rule:** In a market's last 30 days, after a 15c move in a week, buy the side it favours at up to 85c with 2% of the bankroll, and hold it.
+- **Result:** Sharpe +0.07 and +4.0% a year, against bills' +3.7% a year, from 2021 to 2026, with a drawdown of 20.5%; rejected.
+
 ## The claim
 
 When a Kalshi Fed, CPI or payrolls market's yes price moves far in one week, the price has not moved far enough. So buy the side that the move favours, as a taker who pays the fee, and hold it to settlement. The return on the money staked, after Kalshi's fees, is above the bill rate.
@@ -12,8 +18,7 @@ Ottaviani and Sørensen (2015) show that in a binary market with heterogeneous b
 
 ## The sources
 
-- Ottaviani, M. and Sørensen, P. N. (2015), "Price Reaction to Information with Heterogeneous Beliefs and Wealth Effects: Underreaction, Momentum, and Reversal", *American Economic Review* 105(1), 1–34. It is a theoretical model with no data sample, so it states no sample end. It was published in 2015. Its result: "the competitive equilibrium price underreacts to information when there is a bound to the amount of money" that traders can invest, and "underreaction results in initial momentum and then reversal in the long run".
-- Moskowitz (2021), via the NBER conference paper on sports betting: momentum in betting contracts, much smaller than in equities. Not used for a date.
+- Ottaviani, M. and Sørensen, P. N. (2015), "Price Reaction to Information with Heterogeneous Beliefs and Wealth Effects: Underreaction, Momentum, and Reversal", *American Economic Review* 105(1), 1–34. It is a theoretical model with no data sample, so it states no sample end. It was published in 2015. Its abstract states: "the competitive equilibrium price underreacts to information when there is a bound to the amount of money" that traders can invest, and "underreaction results in initial momentum and then reversal in the long run".
 - Bürgi, Deng and Whelan (2025), `docs/literature/kalshi-makers-takers.md`: takers lose on Kalshi on average, so any edge here must pay a taker's fee.
 
 ## The exact rule
@@ -33,3 +38,31 @@ Ottaviani and Sørensen (2015) show that in a binary market with heterogeneous b
 Expected: the side that a large move favours wins more often than its price says, by a few cents a contract, enough to pay the taker's fee: a return on the bankroll a little above bills.
 
 The claim is refuted if the mean excess return over bills is at or below 0, or if the harness rejects it. A loss on each dollar staked would point the other way: to overreaction, or to the reversal that the model also predicts.
+
+## The test
+
+`scripts/backtest.py kalshi-momentum` ran the rule through the contract replay (`open_familyoffice/event_replay.py`) on Kalshi's `KXCPI`, `KXPAYROLLS` and `KXFED` markets, from July 2021 to 3 December 2026. It ran three times, with the same rule and the same result: after the `wanted` list was added to the spec, and after the module's docstring was edited for the linter. The data are the stored pull that the earlier Kalshi units read. The rule is `open_familyoffice/strategies/kalshi_momentum.py`, with its tests in `tests/test_kalshi_momentum.py`.
+
+## The result
+
+**Rejected.** The bankroll earned +4.0% a year, against bills' +3.7% a year. Its Sharpe ratio was +0.07, its drawdown 20.5%, and its mean gross exposure 1.8% (`backtests/kalshi-momentum.json`). The deflated Sharpe ratio is 0.56 against the level of 0.95, and StepM doesn't reject. The mean excess over bills is above 0, but only just: 0.0017% a day. Of 1,296 orders, 288 filled at later taker trades. Fees were 5.3% of the starting capital. The whole span is after the source's publication in 2015, so the `after the source` check reads the same run: mean excess above 0, Sharpe +0.48 on that check's basis.
+
+The thesis did not hold as a whole. 280 positions settled. Their side won 59.3% of the time at a mean cost of 59.5c a contract with the fee, and they earned +1.0% on each dollar staked: about the fee's cost of the edge. The three series differ a lot (wins are positions that paid anything; the return is on the dollars staked):
+
+| Series | Positions | Mean cost with fee | Won | Return on each dollar |
+| --- | --- | --- | --- | --- |
+| CPI | 153 | 60.2c | 68.0% | +25.2% |
+| Payrolls | 106 | 59.3c | 50.0% | -17.8% |
+| Fed | 21 | 55.3c | 42.9% | -51.5% |
+
+On CPI, the move was followed by more: both sides earned, falls (+43.1%) more than rises (+7.6%). On payrolls, falls reversed (-43.3%) and rises held (+15.4%). The Fed markets moved far in a week only 21 times inside their last month, and most of those moves reversed. One reading is that CPI's move comes from public nowcasts that keep updating through the month, which the model's underreaction fits, while a payrolls or Fed move is often noise in thin trading. That split was not in the thesis, and choosing CPI alone now would be fitted to this result: a CPI-only rule would have to be a new trial in this family.
+
+## What it had to do without
+
+- Trades alone, not the order book. A move is read from the last trades, which may be one small trade, and 1,008 of 1,296 orders found no later taker trade on their side within a day.
+- No news. The rule can't tell a move on news, such as a CPI nowcast update, from a move on one trader's order. The model's underreaction is to information, so the test mixes the two.
+- A short sample with no crisis, and few Fed positions.
+
+## Literature
+
+- Issue #1682: a review of Ottaviani and Sørensen (2015).
