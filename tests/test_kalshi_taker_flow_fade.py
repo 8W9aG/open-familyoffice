@@ -25,6 +25,7 @@ def test_imbalance_weights_each_side_by_its_contracts():
     assert volume == 100
     assert k.imbalance([_trade(1, 0.5, 30, False)]) == (-1.0, 30)
     assert k.imbalance([]) == (0.0, 0.0)
+    assert k.imbalance([_trade(1, 0.5, 1, True)]) == (1.0, 1)
 
 
 def test_side_fades_the_flow_at_and_past_the_edge():
@@ -48,17 +49,19 @@ def test_side_reads_its_thresholds_from_the_parameters():
     assert k.side(0.5, 10, 0.3, params) is None
     assert k.side(0.5, 9, 0.5, params) is None
     assert k.side(0.49, 10, 0.5, params) is None
+    assert k.side(0.5, 10, 0.65, params) is None  # above its high, inside the default band
 
 
 def test_step_reads_only_the_lookback_and_markets_near_their_close():
     heavy_yes = [_trade(1, 0.5, 600, True)]
     open_ = [
+        _contract("NONE", []),  # a skipped market doesn't end the day's choice
         _contract("FADE-YES", heavy_yes),
         _contract("FADE-NO", [_trade(2, 0.4, 600, False)], closes_in=30),
         _contract("FAR", heavy_yes, closes_in=31),
         _contract("OLD", [_trade(8, 0.5, 600, True), _trade(1, 0.5, 1, True)]),
         _contract("MIXED", [_trade(1, 0.5, 300, True), _trade(1, 0.5, 300, False)]),
-        _contract("NONE", []),
+        _contract("EDGE", [_trade(7, 0.5, 600, True)]),  # exactly a lookback ago: not read
     ]
     orders, state = k.step(AT, open_, {}, "kept")
     assert orders == [Order("FADE-YES", NO, k.STAKE), Order("FADE-NO", YES, k.STAKE)]
@@ -73,3 +76,5 @@ def test_step_reads_the_last_price_and_its_parameters():
     assert k.step(AT, [_contract("FAR", [_trade(1, 0.5, 600, True)])], params)[0] == []
     near = _contract("NEAR", [_trade(2.5, 0.5, 600, True)], closes_in=4)
     assert k.step(AT, [near], params)[0] == [Order("NEAR", NO, 0.05)]
+    older = _contract("OLDER", [_trade(4, 0.5, 600, True)], closes_in=4)
+    assert k.step(AT, [older], params)[0] == []  # inside the default week, outside 3 days
