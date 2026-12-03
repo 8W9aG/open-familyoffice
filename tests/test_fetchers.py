@@ -14,8 +14,8 @@ from datetime import UTC, datetime, timedelta
 import pandas as pd
 import pytest
 
-from open_familyoffice import alpha_vantage_prices as alpha_vantage_prices_module
 from open_familyoffice import (
+    alpha_vantage_intraday,
     aqr,
     coinbase,
     cot,
@@ -29,6 +29,7 @@ from open_familyoffice import (
     web,
     wikipedia,
 )
+from open_familyoffice import alpha_vantage_prices as alpha_vantage_prices_module
 from open_familyoffice import fred as fredapi
 from open_familyoffice.fetchers import (
     FETCHERS,
@@ -362,7 +363,8 @@ def test_each_dataset_of_the_registry_has_a_fetcher():
             "polymarket": polymarket.fetch, "spinco-prices": None, "sec-text": None,
             "spinco-prices-av": None, "coinbase-exchange": coinbase.fetch,
             "alpha-vantage-prices": fetchers.alpha_vantage_prices,
-            "cftc-cot": cot.pull} == FETCHERS | {
+            "cftc-cot": cot.pull, "alpha-vantage-intraday": alpha_vantage_intraday.fetch,
+            } == FETCHERS | {
                 "sec-insiders": None, "sec-13f": None, "spinco-prices": None,
                 "sec-text": None, "spinco-prices-av": None}  # fmt: skip
     assert "sec-insiders" in FETCHERS  # a partial of insiders.fetch (tests/test_insiders.py)

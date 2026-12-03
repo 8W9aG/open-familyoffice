@@ -1,0 +1,17 @@
+{
+  "id": "draw-1203152249",
+  "drawn_at": "2026-12-03T15:22:49.506951+00:00",
+  "seed": 506951,
+  "kind": "strategies",
+  "mode": "revise",
+  "market": "bonds",
+  "horizon": "daily",
+  "unit": "ief-announcement-day",
+  "notes": [],
+  "redraws": [
+    "market options: no registered dataset prices it",
+    "market futures options: no registered dataset prices it"
+  ],
+  "suggestions": {},
+  "branch": "experiment/draw-1203152249"
+}

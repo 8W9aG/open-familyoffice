@@ -21,7 +21,7 @@ from open_familyoffice.align import trading_date
 from open_familyoffice.portfolios import close_values
 from open_familyoffice.schedule import DAILY, HOURLY, bar_horizon, due, finest
 from open_familyoffice.store import Bar, Store
-from open_familyoffice.units import Portfolio, Registry, Source, Strategy
+from open_familyoffice.units import Portfolio, Registry, Source, Strategy, Ticker
 
 PRICE_FIELDS = ("Close", "value")  # a bar's price: Yahoo's close, or FRED's one value
 ONE_DAY = timedelta(days=1)  # daily back-fill delay threshold for trading-date close checks
@@ -79,24 +79,27 @@ def _is_closed(bar_time: datetime, dataset: str, bars: str, now: datetime) -> bo
 
 
 def _series_bars(
-    store: Store, source: Source, preferred: str, *, fallback: bool
-) -> tuple[list[Bar], str]:
-    """The bars of ``source`` at ``preferred``, or the other horizon when ``fallback`` is true.
+    store: Store, ticker: Ticker, preferred: str, *, fallback: bool
+) -> tuple[list[Bar], str, Source]:
+    """A ticker's bars at ``preferred``, or the other horizon when ``fallback`` is true.
+
+    Each horizon's bars come from the ticker's source for them (``Ticker.price``, #1360).
 
     Args:
         store: The store.
-        source: The series.
+        ticker: The ticker.
         preferred: The bar horizon to read first.
         fallback: Whether to try the other bar horizon when ``preferred`` has no bars.
 
     Returns:
-        The bars and the horizon they came from.
+        The bars, the horizon they came from, and their series.
     """
+    source = ticker.price(preferred)
     series = store.bars(source, preferred)
     if series or not fallback:
-        return series, preferred
+        return series, preferred, source
     other = HOURLY if preferred == DAILY else DAILY
-    return store.bars(source, other), other
+    return store.bars(ticker.price(other), other), other, ticker.price(other)
 
 
 def _newest(
@@ -123,8 +126,8 @@ def _newest(
     """
     latest: datetime | None = None
     for ticker in tickers:
-        source = registry.tickers[ticker].sources[0]
-        series, bars = _series_bars(store, source, preferred, fallback=fallback)
+        series, bars, source = _series_bars(store, registry.tickers[ticker], preferred,
+                                            fallback=fallback)  # fmt: skip
         for bar in reversed(series):
             bar_time = datetime.fromisoformat(bar.time)
             if now is None or _is_closed(bar_time, source.dataset, bars, now):
@@ -179,8 +182,8 @@ def fills(
     """
     found: dict[str, float] = {}
     for ticker in tickers:
-        source = registry.tickers[ticker].sources[0]
-        series, used = _series_bars(store, source, bars, fallback=fallback)
+        series, used, source = _series_bars(store, registry.tickers[ticker], bars,
+                                            fallback=fallback)  # fmt: skip
         for bar in reversed(series):
             bar_time = datetime.fromisoformat(bar.time)
             if bar_time <= at and (now is None or _is_closed(bar_time, source.dataset, used, now)):
@@ -285,10 +288,11 @@ def portfolio_closes(
     other = HOURLY if preferred == DAILY else DAILY
     out: dict[str, list[float]] = {}
     for ticker in tickers:
-        source = registry.tickers[ticker].sources[0]
-        records, bars = store.records(source, preferred), preferred
+        source, bars = registry.tickers[ticker].price(preferred), preferred
+        records = store.records(source, preferred)
         if not records:
-            records, bars = store.records(source, other), other
+            source, bars = registry.tickers[ticker].price(other), other
+            records = store.records(source, other)
         delay = fetchers.backfill(bars).get(source.dataset)
         out[ticker] = close_values(basis(records, at, delay))
     return out
