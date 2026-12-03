@@ -343,9 +343,8 @@ def weekdays(start: date, end: date) -> int:
     Returns:
         The count, 0 when ``end`` isn't after ``start``.
     """
-    if end <= start:
-        return 0
-    return int(np.busday_count(start + timedelta(days=1), end + timedelta(days=1)))
+    # busday_count is negative when end is before start.
+    return max(0, int(np.busday_count(start + timedelta(days=1), end + timedelta(days=1))))
 
 
 def countdown(events: Iterable[Event], day: date) -> int:
