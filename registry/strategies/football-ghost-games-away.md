@@ -33,3 +33,51 @@ The market can learn. The ghost games lasted more than a full season in most lea
 Expected, from the paper: a return per unit staked above 0 on the away bets, largest before the source's date (May to August 2020) and smaller after it.
 
 The claim is refuted if the return per unit staked over the window is at or below 0, or the deflated Sharpe ratio is below the harness's level. It is weakened if the return is above 0 before 12 August 2020 but not after it: then the market priced the change within a few months, as Fischer and Haucap find, and no one could have traded the edge once it was published.
+
+## The result
+
+Rejected. Run on 2000-08-11 to 2026-05-31, 6,024 match dates, with 4,971 bets, all in the window.
+
+| Measure | Value | Reference |
+| --- | --- | --- |
+| Return per unit staked | +1.2% | Random bets: -7.3%; the favourite at the average price: -4.9% |
+| Mean closing line value | -1.7% | 41.7% of bets beat the closing line |
+| Bankroll Sharpe ratio | +0.17 | Cash: +4.48 |
+| Max drawdown | -68.6% | — |
+| Deflated Sharpe ratio | 0.81 | Level 0.95 |
+| Sharpe ratio to the sample end / after | +0.30 / +0.24 | Cash: +4.88 / +4.50 |
+
+It fails the deflated Sharpe ratio, StepM, the closing-line checks and the least exposure. It bets in only 14 months of 26 years, so its bankroll is mostly cash.
+
+A diagnostic outside the harness took every match with a best price and found the return per unit staked of each side, with its standard error. The ghost-game away bets are the unit's 4,971 bets.
+
+| Bet at the best price | Away | Home |
+| --- | --- | --- |
+| 2018/19 and 2019/20 before the break | -5.7% (7,242) | -1.5% |
+| Ghost games, all | **+1.2%** ± 2.5 (4,971) | -5.0% ± 1.9 |
+| 2021/22 and 2022/23 | -5.6% (8,366) | -1.6% |
+| D1 to 27 June 2020 (the paper's span) | +21.6% ± 20.0 (82) | -33.1% ± 12.7 |
+| All divisions to 27 June 2020 | +1.5% ± 9.5 (283) | -23.0% ± 7.0 |
+| 28 June to 12 August 2020 | -1.5% ± 7.9 (508) | +4.3% ± 6.5 |
+| August to December 2020 | +3.0% ± 4.1 (1,745) | -8.6% ± 3.0 |
+| 2021 | +0.5% ± 3.6 (2,435) | -2.2% ± 2.7 |
+
+By division, the ghost-game away bets made +22.8% in E0, +8.9% in E2 and +5.5% in E1, and lost in the other seven, -7.4% in D1 among them. The home team won 40.5% of the ghost games, against 44.2% in the two seasons before.
+
+- **The paper replicates on its own span.** On the Bundesliga's 82 ghost games to 27 June 2020, away bets at the best price made +21.6% and home bets -33.1%, near the paper's +14.71% and -33.84%. But the standard error of the away return is 20 points: 82 bets can't tell an edge from luck.
+- **The home advantage did fall, and the market priced most of it.** The home win rate fell by 3.7 points. Over the window the away side gained about 6.8 points against its usual return (-5.7% to +1.2%), and the home side lost about 3.5 points. That is the paper's effect in direction. But the gain is only a little more than the bookmakers' margin, and the return of +1.2% is half of one standard error.
+- **It did not hold after the source.** Between the sample end and the preprint's date, away bets lost 1.5%. After it, they made +3.0% to December 2020 and +0.5% in 2021: the gap shrank as the market learned, as Fischer and Haucap find. The Sharpe ratio after the sample end is +0.24, against +4.50 for cash.
+- **The closing line goes against it.** Its mean closing line value is -1.7%, and only 41.7% of its bets beat the closing odds. On most bets the away price was longer at kickoff than when the rule bet, so the late market did not agree with the rule.
+- **The divisions disagree.** The gain is all in England, mostly in E0. D1, the paper's league, lost 7.4% over the full window. One division of ten with a large return, from 472 bets, is the noise that a pooled test expects.
+- The thesis did not hold. The return is above 0, but the deflated Sharpe ratio is 0.81, below 0.95, and the edge did not survive after the source's date.
+
+## What it did without
+
+- **Attendance.** The window is one span for every division. Some matches in it had a limited crowd: parts of the Bundesliga in September and October 2020, some Serie A matches in September 2020, and some English matches in December 2020 and May 2021. Without each match's attendance, the rule bets on these as ghost games, and it doesn't bet on the one Bundesliga match without spectators before the break (11 March 2020).
+- **The paper's odds.** The paper's returns are on the average odds. The rule bets at the best individual price, as the sibling units do, so the two returns differ by the margin.
+- **One window, chosen before the test.** No other start or end was run, and no division was dropped after the test.
+
+## Literature issues
+
+- Issue #1565: Winkelmann, Deutscher and Ötting (2021), the source.
+- Issue #1476 (already open): Fischer and Haucap (2022), the evidence that the market priced the change in the long run.
