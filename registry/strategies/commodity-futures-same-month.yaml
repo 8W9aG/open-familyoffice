@@ -1,0 +1,34 @@
+name: Commodity futures in the same calendar month as past years
+description: "Cross-sectional return seasonality in eight CME commodity futures (CL, GC, SI, HG, ZC, ZW, ZS, LE), after Keloharju, Linnainmaa and Nyberg (2014). At the start of each month it scores each contract by the sum of its 21-bar returns over the same month in each of the past five years (lags of 252k - 21 weekday bars), and holds the two highest long and the two lowest short in equal shares. Yahoo's continuous front-month series roll on an unstated rule (#464), so a roll gap that falls in the same month each year can look like a seasonal return. The benchmark is cash (DTB3)."
+horizon: monthly
+status: prelive
+benchmark: cash
+tickers: [CL, GC, SI, HG, ZC, ZW, ZS, LE]
+parameters:
+  month: 21
+  lag1: 231
+  lag2: 483
+  lag3: 735
+  lag4: 987
+  lag5: 1239
+  holdings: 2
+  zero: 0
+rule:
+  score: >-
+    difference(lag(return(price(weekdays), month), lag1),
+      difference(difference(difference(difference(value(zero),
+        lag(return(price(weekdays), month), lag2)),
+        lag(return(price(weekdays), month), lag3)),
+        lag(return(price(weekdays), month), lag4)),
+        lag(return(price(weekdays), month), lag5)))
+  sizing: {weights: equal, side: long_short, top: holdings}
+source:
+  cite: Keloharju, Linnainmaa and Nyberg (2014)
+  published: 2014
+wanted:
+  - dataset: norgate-futures
+    provider: Norgate Data
+    access: paid
+    adds: back-adjusted continuous commodity futures with a stated roll, and the deferred contract months
+    expected: same-month returns with no roll gap in the signal or the result, and a wider cross-section of commodities
+    impact: medium
