@@ -1,9 +1,9 @@
 {
   "strategy": "kalshi-quiet-dip-buy",
-  "fingerprint": "6f6503549847a0502b970f124646e857e20651efae55f4b55d1aaba9e03aa060",
+  "fingerprint": "9b7c485ea8316b17403eb5f63e360c64784dd1f1a7799ff91f09126ae078de8c",
   "family": "kalshi-hourly-dip-buy",
   "context": "4eef6aa1080b4da1c2326e03f289cb78404d331cac86311798dec1db15ac2813",
-  "run": "2026-12-03T19:33:38.541700+00:00",
+  "run": "2026-12-03T19:40:48.050902+00:00",
   "start": "2021-07-02T00:00:00+00:00",
   "end": "2026-12-03T00:00:00+00:00",
   "periods": 1981,
