@@ -43,3 +43,46 @@ The parent's negative closing line value says that the favourites the rule chose
 Expected: far fewer bets than the parent, from 2012/13 only, and a mean closing line value above the parent's -1.2%. The return per unit staked is expected near 0 or slightly above it. Pinnacle's pre-closing price is not its closing price, and the soft books may limit the bettors who win.
 
 The claim is refuted if the return per unit staked is at or below 0, if it is at or below 0 after 2017, if the mean closing line value is at or below 0, or if the deflated Sharpe ratio is below the harness's level.
+
+## The result
+
+Rejected. Run on 2000-09-09 to 2026-05-24, 3,392 match dates. Bets begin on 2012-08-18, when Pinnacle's prices enter the files, and end on 2025-05-25, before Pinnacle's odds go out of date. The rule placed 1,152 bets, against 17,618 for the parent.
+
+| Measure | Value | Reference |
+| --- | --- | --- |
+| Return per unit staked | -0.8% | The parent: -1.2%. Random bets: -8.6%. The favourite at the average price: -2.9% |
+| Mean closing line value | +2.4% | 65.2% of bets beat the closing line. The parent: -1.2% and 43.2% |
+| Mean excess of the price over Pinnacle's fair odds | +1.8% | Median +1.1% |
+| Bankroll Sharpe ratio | +0.23 | Cash: +3.11 |
+| Max drawdown | -41.2% | The parent: -92.4% |
+| Deflated Sharpe ratio | 0.46 | Level 0.95, over 3 trials |
+| Sharpe ratio before and after 2017 | +0.11 and +0.49 | `after the source` check |
+
+The return per unit staked by league, from the same rule on the same matches, with the t-statistic of the mean:
+
+| League | Bets | To 2017 | After 2017 | All |
+| --- | --- | --- | --- | --- |
+| I1, 1.67 or less | 205 | +2.1% (t 0.39) | +13.0% (t 1.33) | +4.4% (t 0.92) |
+| SP1, 1.09 to 3.12 | 815 | -2.7% (t -0.65) | -2.4% (t -0.32) | -2.6% (t -0.72) |
+| G1, 2.08 or less | 132 | +0.2% (t 0.02) | +6.8% (t 0.58) | +2.0% (t 0.28) |
+| All | 1,152 | -1.5% (t -0.46) | +1.1% (t 0.19) | -0.8% (t -0.30) |
+
+- **The price check works on the price.** The closing line value turns from -1.2% in the parent to +2.4%, and 65.2% of bets beat the closing odds. So Pinnacle's pre-closing price does pick the soft prices that the market later shortens. That part of the thesis held.
+- **It does not turn into a return.** The return per unit staked is -0.8%, with a standard error of about 2.8%. The expected edge from Pinnacle's fair odds, +1.8%, is inside one standard error of the result. So the test cannot tell this rule from a rule with no edge, and the claim that it earns more than its cost is not supported.
+- **Spain still loses,** at -2.6% per unit staked, and takes 71% of the bets. Italy and Greece are above 0, but neither is significant.
+- **After the source.** The return after 2017 is +1.1% over 286 bets (t 0.19), and the Sharpe ratio is +0.49 against +0.11 before. That is above 0, but far from significant, and few bets pass the check after 2018/19: 9 to 42 a season.
+- **Some bookmakers' prices that passed the check lost heavily:** VC lost 33.3% over 61 bets (t -2.81). A price far above Pinnacle's may be a stale quote that the bookmaker would void or not take.
+- The scoring checks fail because the forecast is Pinnacle's pre-closing price, which is less accurate than the closing price. That is expected and is not part of the claim.
+
+Refuted on its own terms: the return per unit staked is below 0, and the deflated Sharpe ratio, 0.46, is below the level of 0.95. The closing line value is above 0, as the thesis expected, and the return after 2017 is above 0. With `football-favourites-best-price` and `football-favourites-southern-europe`, the family now has three trials, all rejected. The rerun of the family changed neither earlier verdict.
+
+## What it did without
+
+- **Fewer bookmakers.** The best price comes from football-data's 7 to 9 individual bookmakers in these leagues, not the paper's 41. More bookmakers would give more prices above Pinnacle's fair odds. The spec records this under `wanted`.
+- **No Pinnacle after 22 July 2025.** football-data says Pinnacle's odds are out of date from then, so the 2025/26 season has no bets.
+- **Pinnacle's pre-closing price as the fair price.** Pinnacle's closing price is sharper, but a bet placed on Friday or Tuesday cannot use it.
+- **No stake limits or voided bets.** The test assumes that each soft bookmaker takes the bet at its quoted price. Soft bookmakers limit or close the accounts of bettors who beat the closing line.
+
+## Literature issues
+
+None opened. Angelini and De Angelis (2019) is covered by `docs/literature/football-betting-efficiency.md`, and Buchdahl's articles on Pinnacle as the fair price by the open issue #682.
