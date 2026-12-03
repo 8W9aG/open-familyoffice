@@ -29,3 +29,35 @@ Lustig, Roussanov and Verdelhan model the US price of risk as countercyclical. I
 Expected: a net Sharpe ratio above 0 and above the benchmark's. The Yahoo FX history starts about 2004, so only about six years are before the source's sample end, and most of the backtest is out of sample. From 2009 to 2015 and again from 2020 to 2021, every developed rate was near 0, so the gap is small and its sign may change from noise. The signal is strongest from 2017 to 2019 and from 2022 on, when US rates were above most others, and the rule holds the dollar.
 
 Refuted if the net Sharpe ratio is at or below 0 or at or below the benchmark's, if the deflated Sharpe ratio is below the harness's level, or if the mean excess over the benchmark after 2010-06-30 is not above 0.
+
+## The result
+
+The harness says **rejected**. It ran on 2003-12-02 to 2026-12-02, 5,986 daily periods, with each pair's carry, its quoted spread and IBKR's FX commission. It held a position all the time, with a mean gross exposure of 97%.
+
+| | Strategy, net | Buy and hold |
+| --- | --- | --- |
+| Total return | +25.0% | +42.0% |
+| Return a year | +1.0% | +1.5% |
+| Volatility | 9.1% | 9.0% |
+| Sharpe ratio | -0.05 | +0.01 |
+| Max drawdown | -32.0% | -30.7% |
+
+- Deflated Sharpe ratio 0.767 over 1 trial, against the level 0.95: failed.
+- StepM at a family-wise error of 10% does not reject a zero alpha: failed.
+- Mean excess over the benchmark after costs: -0.000021 a period: failed.
+- The look-ahead oracle was caught. Costs take 7% of the Sharpe ratio before costs. The beta to the benchmark is 0.26.
+
+**After the source (split at 2010-06-30, the sample end).** Before the split, 1,710 periods: Sharpe ratio -0.00 against the benchmark's +0.41, mean excess -0.00018 a period. After the split, 4,276 periods: Sharpe ratio +0.24 against the benchmark's +0.11, mean excess +0.000042 a period. So the mean excess over the benchmark was above 0 after the source's date, and below 0 before it. The benchmark did much better before the split than after it.
+
+**The thesis did not hold.** Over the whole span, the net Sharpe ratio is below 0 and below the benchmark's. The span after the source agrees with the paper's sign. This is weak support. It is one trial, and its DSR is below the level.
+
+## What it had to do without
+
+- **Four pairs, not the paper's basket.** The paper trades about twenty developed currencies against the dollar. This trial trades only the four pairs that quote a foreign currency against the dollar. The grammar gives every ticker the same score, and can't flip it for USDJPY, USDCAD and USDCHF. So the basket is the euro, sterling and the two antipodean currencies, which are more risk-on than the paper's basket.
+- **Seven rates for the signal.** The average uses the seven developed rates that the registry has (EUR, GBP, AUD, NZD, JPY, CAD, CHF), not the Scandinavian ones. These are OECD 3-month interbank rates: monthly averages, published with a lag. The paper uses the forward discount.
+- **A short in-sample span.** Yahoo's FX history starts in December 2003, so only about six and a half years are before the source's sample end.
+- **No industrial-production gate.** The paper also predicts with US industrial-production growth. This trial did not use it.
+
+## Literature
+
+- Issue #1506: Lustig, Roussanov and Verdelhan (2014).
