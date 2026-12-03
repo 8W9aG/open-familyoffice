@@ -39,6 +39,12 @@ def test_step_reads_the_last_trade():
     assert k.step(AT, [moved], {})[0] == []
 
 
+def test_step_reads_each_market_after_one_that_it_skips():
+    open_ = [_contract("LATER", 0.5, 31), _contract("NO-TRADE", None, 3),
+             _contract("MID", 0.5, 3)]  # fmt: skip
+    assert k.step(AT, open_, {})[0] == [Order("MID", NO, k.STAKE)]
+
+
 def test_step_reads_its_band_window_and_stake_from_the_parameters():
     params = {"days_to_close": 2, "low": 0.4, "high": 0.6, "stake": 0.05}
     assert k.step(AT, [_contract("FAR", 0.5, 3)], params)[0] == []
