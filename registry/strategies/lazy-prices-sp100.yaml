@@ -1,0 +1,16 @@
+name: Lazy Prices in S&P 100 stocks
+description: "Cohen, Malloy and Nguyen's (2020) Lazy Prices signal on the S&P 100. Each month it ranks the point-in-time S&P 100 members (member(sp100) > 0) by the Jaccard similarity of their newest 10-K or 10-Q with the same form a year before (text(jaccard_full), from sec-text, as filed by then). It holds the 20 most similar long and the 20 least similar short, in equal shares, each side half the book. A stock keeps its score until its next filing, so it stays in its side for about a quarter. The universe is pead-sp100-sue's 140 current and surviving former S&P 100 members, so it remains survivor-biased. The benchmark is 1/N buy-and-hold of the universe. It is prelive: it trades nothing until promoted."
+horizon: monthly
+status: prelive
+tickers: [AAPL, ABBV, ABT, ACN, ADBE, AMAT, AMD, AMGN, AMT, AMZN, ANET, AVGO, AXP, BA, BAC, BKNG, BLK, BMY, BNY, BRK-B, C, CAT, CMCSA, COF, COP, COST, CRM, CSCO, CVS, CVX, DE, DELL, DHR, DIS, DUK, EMR, FDX, GD, GE, GEV, GILD, GM, GOOG, GOOGL, GS, HD, IBM, INTC, INTU, ISRG, JNJ, JPM, KO, LIN, LLY, LMT, LOW, LRCX, MA, MCD, MDLZ, MDT, META, MMM, MO, MRK, MS, MSFT, MU, NEE, NFLX, NOW, NVDA, ORCL, PANW, PEP, PFE, PG, PLTR, PM, QCOM, RTX, SBUX, SCHW, SNDK, SO, T, TMO, TMUS, TSLA, TXN, UBER, UNH, UNP, UPS, USB, V, VZ, WFC, WMT, XOM, AEP, AES, AIG, ALL, APA, BAX, BIIB, CHTR, CI, CL.N, CPB, CTSH, DVN, EBAY, ETR, EXC, F, FCX, HAL, HIG, HON, HPQ, IP, KHC, KMI, MET, NKE, NOV, NSC, OXY, PYPL, RF, SLB, SPG, TGT, TJX, WMB, WY, XRX]
+parameters:
+  zero: 0
+  holdings: 20
+rule:
+  score: text(jaccard_full)
+  when: member(sp100) > $zero
+  sizing: {weights: equal, side: long_short, top: holdings}
+source:
+  cite: Cohen, Malloy and Nguyen (2020)
+  sample_end: 2014
+  published: 2020
