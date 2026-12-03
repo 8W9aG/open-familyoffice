@@ -10,6 +10,12 @@ The draw suggested `eurusd-carry`, `football-goal-difference-table` and `spy-int
 
 As in `futures-hourly-clock-hrp`, each member is the family's latest revision, not the one with the best result. Choosing a member by its result would be a selection that the trial count doesn't see.
 
+## In brief
+
+- **Claim:** Three hourly equity ETF rules give one book a higher Sharpe ratio over cash than its best member.
+- **Rule:** Hold `equity-etf-overnight`, `etf-rod-intraday-momentum-timed` and `spy-intraday-momentum-timed`, weighted by hierarchical risk parity over 140 hourly bars.
+- **Result:** Sharpe -1.07 against buy and hold's +0.84 from 2024 to 2026, with a drawdown of 38% against 21%; rejected.
+
 ## The claim
 
 Three hourly equity ETF rules give one book whose Sharpe ratio over cash is higher than the best member's alone.
@@ -52,3 +58,36 @@ Who loses: the counterparties of each member's edge, if it has one. The overnigh
 Expected: a Sharpe ratio over cash below 0. The overnight rule holds the whole book overnight and is barely above bills. In the last half hour, half of the book goes to a rule that loses 26% a year from costs. Halving that rule's weight halves its costs, but doesn't make them small. Most likely, the portfolio is rejected, with a Sharpe ratio between the overnight rule's and the SPY rule's.
 
 Refuted if the portfolio's Sharpe ratio over cash is at or below its best member's Sharpe ratio over cash on the same bars. The portfolio is not a candidate unless its deflated Sharpe ratio is at or above the harness's level and its excess over the benchmark after costs is above 0.
+
+## The result
+
+The test: `portfolios.evaluate_portfolio` on `equities-hourly-clock-hrp`, one run, through `open-familyoffice evaluate-portfolio` and the record of `scripts/backtest_portfolios.py`, with Interactive Brokers' costs (`ibkr-us-stocks`) and the UK tax regime. The data is Yahoo's hourly bars for IWM, EEM, VNQ, SMH, SPYD and SPY, and FRED's `DTB3` for idle cash. The run has 5,079 hourly bars from 2024-01-04 to 2026-12-02, about 2.9 years.
+
+**Verdict label: rejected.** The look-ahead oracle was caught. The deflated Sharpe ratio is 0.033 against the level 0.95, over 1 trial. StepM doesn't reject a zero alpha. The mean excess over the benchmark after costs and tax is −0.000193 a period. The position check passed: the mean gross exposure is 28.0%, because the book holds ETFs in only 2 of each day's 7 bars. Warnings: costs take 256% of the Sharpe ratio before costs (trading speed, #391), the momentum sleeves' shorts are before tax and pay a default borrow fee (#554), Yahoo's survivorship (#231), no crisis windows (#557), and a lower tail exponent of 1.25 ± 0.08 (#455).
+
+| Portfolio, sleeve or benchmark (net, 2024-01-04 to 2026-12-02) | Return in all | A year | Volatility | Sharpe ratio over cash | Max drawdown |
+| --- | --- | --- | --- | --- | --- |
+| **`equities-hourly-clock-hrp`** | **−33.3%** | **−13.0%** | **15.9%** | **−1.07** | **−37.7%** |
+| `equity-etf-overnight` alone | +15.0% | +4.9% | 15.8% | +0.11 | −19.1% |
+| `etf-rod-intraday-momentum-timed` alone | −58.7% | −26.2% | 3.5% | −9.68 | −59.3% |
+| `spy-intraday-momentum-timed` alone | −2.8% | −1.0% | 3.5% | −1.53 | −5.6% |
+| Buy and hold, 1/N of EEM, IWM, SMH, SPY, SPYD and VNQ | +74.4% | +21.1% | 19.8% | +0.84 | −21.4% |
+| Cash (`DTB3`) | | +4.4% | | | |
+
+Each sleeve's row is the sleeve alone on the portfolio's bars. By calendar year, the book made −8.2% in 2024, −12.4% in 2025 and −17.1% in 2026 (to December), against buy and hold's +23.2%, +20.6% and +17.4%, and bills' +5.1%, +4.2% and +3.6%.
+
+The clock worked as the thesis described. The book's volatility, 15.9%, is the overnight sleeve's, 15.8%: the overnight sleeve held the whole book from the close to 10:30. The mean weights over the run were 0.38 for the overnight sleeve, 0.30 for the three-ETF sleeve and 0.32 for the SPY sleeve. Each sleeve's mean contribution a period, its weight in force times its own return alone, was +0.0000494 for the overnight sleeve, −0.0000449 for the three-ETF sleeve and −0.0000111 for the SPY sleeve. These sum to −0.0000066 a period, but the book's mean return is −0.0000725 a period. The contributions don't see the book's own trading, netting and the weights' changes between bars (#1519). The book turns over 56% of its value a bar on mean, and its costs sum to 60% of its capital over the run. So most of the book's loss comes at the book's level, from its trading as the clock moves it between the sleeves, not from the sleeves' own returns.
+
+**The thesis did not hold.** It named a Sharpe ratio over cash at or below the best member's as a refutation. The book's is −1.07, and `equity-etf-overnight`'s is +0.11. The result expected, a Sharpe ratio below 0 and between the overnight rule's and the SPY rule's, did hold. The spec has no `source`, so there is no check after a source's date.
+
+## What it had to do without
+
+- **A long sample.** Yahoo keeps about two years of hourly bars, and the store holds bars from January 2024. So the run has no crisis and one rate regime, and the deflated Sharpe ratio and StepM have little power.
+- **The official open.** Yahoo's first hourly bar ends at 10:30, so the overnight sleeve holds the first hour of trading too.
+- **Quoted spreads.** Costs come from the venue's model, not from each ETF's quoted spread. SPYD's and VNQ's spreads decide much of the three-ETF sleeve's loss, which is mostly cost.
+
+The dataset that would make the unit better, Polygon.io's intraday ETF bars, is under `wanted` in the spec.
+
+## Literature
+
+No new literature issues. Each source is reviewed or has an open issue: `docs/literature/hierarchical-risk-parity.md`, `docs/literature/overnight-intraday-tug-of-war.md` (Lou, Polk and Skouras), `docs/literature/market-intraday-momentum.md` (Gao, Han, Li and Zhou), and #1070 (Baltussen, Da, Lammers and Martens).
