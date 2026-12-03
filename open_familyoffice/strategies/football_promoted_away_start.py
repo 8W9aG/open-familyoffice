@@ -1,12 +1,13 @@
 """Back promoted teams away from home in the first quarter of the season.
 
 Deutscher, Frick and Ötting (2018) find that the odds underrate newly promoted teams at the
-start of a Bundesliga season, most of all in their away matches. A promoted team is a team in
-this season's division that played no match in the same division the season before. A unit
-bet is placed on the promoted team to win in each of its away matches among its first
-``matches`` league matches of the season, at the best price among the individual bookmakers.
-A match between two promoted teams isn't bet. The forecast for the scoring checks is the mean
-odds across the same bookmakers, as probabilities scaled to sum to 1.
+start of a Bundesliga season. The effect is largest in their away matches. A promoted team is a
+team in this season's division that played no match in the same division the season before.
+The rule bets one unit on the promoted team to win in each of its away matches. It bets only
+among the team's first ``matches`` league matches of the season. The bet is at the best price
+among the individual bookmakers. A match between two promoted teams isn't bet. The forecast
+for the scoring checks is the mean odds across the same bookmakers, as probabilities scaled to
+sum to 1.
 """
 
 from __future__ import annotations
@@ -41,7 +42,8 @@ class Seasons:
 
     def __init__(self) -> None:
         """Start with no matches read."""
-        self.seen = 0
+        # pragma: no mutate, equivalent: history[None:] reads the same matches as history[0:]
+        self.seen = 0  # pragma: no mutate
         self.teams: defaultdict[tuple[str, str], set[str]] = defaultdict(set)
         self.played: defaultdict[tuple[str, str, str], int] = defaultdict(int)
 

@@ -1,8 +1,8 @@
 {
   "strategy": "football-promoted-away-start",
-  "fingerprint": "8474ea2a61d84d490161cd2bc7c08e784733aa63aaf70ee81cd4af8c9ee3dce6",
+  "fingerprint": "4eff5a90caa2de374237b3e742ac3c2905d1a4b5e3890f48bbaebc4f1797a021",
   "context": "31e06217791ba3a1122621c098ef361b6240291bd64c97a110155ff12ce22f15",
-  "run": "2026-12-03T01:11:04.272632+00:00",
+  "run": "2026-12-03T01:15:57.444108+00:00",
   "start": "2000-08-11T00:00:00+00:00",
   "end": "2026-05-24T00:00:00+00:00",
   "periods": 3124,

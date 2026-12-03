@@ -108,7 +108,9 @@ def test_step_reads_only_new_history_and_the_matches_parameter() -> None:
     forecasts, state = fpa.step([], [fixture, bare], {})
     assert state.seen == 0
     assert [fc.bets for fc in forecasts] == [()]  # no season before yet
+    first = state
     forecasts, state = fpa.step(LAST_SEASON, [fixture], {}, state)
+    assert state is first  # the state carries on, so each call reads only the new matches
     assert state.seen == 2
     assert state.played[("D1", "2223", "Old")] == 2
     assert [fc.bets for fc in forecasts] == [(betting.Bet(2, 1.0, "WH", 3.8),)]
