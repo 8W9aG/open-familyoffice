@@ -353,3 +353,18 @@ def test_a_strategy_s_page_names_its_cash_benchmark():
     shown = site._tearsheet("strategies", unit, None, backtests.BACKTESTS, registry)
     assert shown["benchmark_note"].startswith("Cash is the benchmark")
     assert shown["tiles"][0].note.startswith("Cash: ")
+
+
+def test_a_portfolio_s_evaluation_on_the_volume_draws_its_members(root, tmp_path):  # noqa: F811
+    from open_familyoffice.evaluation import Evaluation
+    from open_familyoffice.store import Store
+
+    registry = units.load(root)
+    rows = tuple(tuple(r) for r in backtests.compact(_series([0.01, -0.02, 0.03, 0.01])))
+    members = {"hold-a": (0.02, -0.01, 0.0, 0.01), "pair": (0.0, 0.01, -0.01, 0.02)}
+    Store(tmp_path / "store").evaluate(Evaluation(
+        "portfolios", "mix", "2026-12-01T00:00:00+00:00", rows[0][0], rows[-1][0], 1, {}, (),
+        "candidate", rows, members=members))  # fmt: skip
+    shown = site._tearsheet("portfolios", registry.portfolios["mix"], tmp_path / "store",
+                            tmp_path / "backtests", registry)  # fmt: skip
+    assert [m.weight for m in shown["backtest"].members.rows] == ["25.0%", "75.0%", "100.0%"]

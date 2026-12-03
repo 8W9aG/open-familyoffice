@@ -382,6 +382,9 @@ def test_a_long_legend_wraps_onto_more_rows():
     entries = [("fc1", "x" * 40)] * 4  # 290 pixels each
     assert [len(r) for r in legend_rows(entries)] == [2, 2]
     assert [len(r) for r in legend_rows([("fc1", "y" * 200)])] == [1]  # never an empty row
+    exact = [("fc1", "z" * 10)] * 2  # 92 pixels each: they fill 184 exactly
+    assert [len(r) for r in legend_rows(exact, width=184)] == [2]
+    assert [len(r) for r in legend_rows(exact, width=183.9)] == [1, 1]
     names = {f"a-strategy-with-a-long-name-{i}": [0.01, 0.0, -0.01] for i in range(3)}
     one, two = (
         equity_chart("T", [0.0] * 3, [0.0] * 3),
