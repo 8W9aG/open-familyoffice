@@ -296,6 +296,9 @@ def _ticker(path: Path, data: Any) -> Ticker:
             raise RegistryError(f"{path}: a ticker in {market} needs a {block} block")
         if block != wants and block in f:
             raise RegistryError(f"{path}: a ticker in {market} has no {block} block")
+    hourly = None
+    if "hourly" in f:  # one source, so _sources never names the field in an error
+        hourly = _sources(path, "hourly", [f["hourly"]], 1)[0]  # pragma: no mutate, equivalent
     return Ticker(path.stem, f["name"], market, f["venue"], regulated, f["currency"],
                   _sources(path, "sources", f["sources"], 1),
                   contract(path, f["contract"]) if "contract" in f else None,
@@ -305,8 +308,7 @@ def _ticker(path: Path, data: Any) -> Ticker:
                   aliases=fields.aliases(path, f.get("aliases", [])),
                   rates=rates(path, f.get("rates"), market == FX and tradable),
                   fees=str(f["fees"]) if "fees" in f else None,
-                  hourly=_sources(path, "hourly", [f["hourly"]], 1)[0]
-                  if "hourly" in f else None)  # fmt: skip
+                  hourly=hourly)  # fmt: skip
 
 
 def _strategy(path: Path, data: Any) -> Strategy:
