@@ -1,0 +1,16 @@
+name: Three hourly futures rules that hold at different hours, under hierarchical risk parity
+description: "One member of each of the registry's three hourly futures families: euro-futures-us-hours (6E from 12:00 to 20:00 London time), index-futures-overnight (ES and NQ from 16:00 to 09:00 New York time) and metals-pre-window-gold (GC in the 24 hours before FOMC, CPI and payroll releases, the family's latest revision). The three hold at different hours, so a windowed weighting that gives a sleeve in bills weight 0 acts as a clock. Hierarchical risk parity over each sleeve's last 460 hourly bars (about 20 trading days) sets the weights at each bar. The claim is that the book's Sharpe ratio over cash is above its best member's."
+status: prelive
+weighting: hrp
+window: 460
+strategies:
+  - strategy: euro-futures-us-hours
+  - strategy: index-futures-overnight
+  - strategy: metals-pre-window-gold
+wanted:
+  - dataset: databento-cme-globex
+    provider: Databento
+    access: paid
+    adds: "Contract-level hourly bars and quoted bid/ask for 6E, ES, NQ and GC, with each contract's own roll, back past 2010, in place of Yahoo's two years of continuous front months and spreads estimated from bar ranges."
+    expected: "Tests the three time-of-day sleeves across more than one regime, with real spreads. Costs took 310% of the Sharpe ratio before costs here, so the spread estimate decides much of the result."
+    impact: high

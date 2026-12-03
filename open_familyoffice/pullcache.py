@@ -5,6 +5,8 @@ rerun fetched decades of bars again. And each strategy's store fetched the same 
 others, such as SPY's daily bars. Now each local run pulls through one shared store,
 :data:`SHARED` under :data:`CACHE`. It copies each series from there into the strategy's own
 store. Each strategy keeps its own store, so daily and hourly bars stay apart (#840).
+The copy follows the shared store. A bar or a value that the shared store no longer holds is
+dropped from the strategy's store too. So a repair of the shared store reaches every run (#1608).
 
 The shared store is an ordinary store. So ``tick.pull`` already fetches only what is newer
 than a series' last bar, with an overlap for revisions. It also skips a series pulled within
@@ -85,8 +87,39 @@ def pull_through(store: Store, shared: Store, fetchers: Mapping[str, Fetcher],
     for source, bars in needed:
         cached = _cached(shared, source, bars)
         if cached:  # only new or revised bars are recorded
+            _follow(store, shared, source, bars)
             store.record(source, cached, now, bars)
     return statuses
+
+
+def _follow(store: Store, shared: Store, source: Source, horizon: str) -> None:
+    """Drop each line of a run's series whose value the shared cache no longer holds (#1608).
+
+    A repair of the shared cache, such as #1548's of the S&P 100's daily bars, can remove
+    bars or values. ``Store.record`` only adds, so without this the run's store keeps the
+    removed ones, and a rerun reads them again. A line is kept when some line of the shared
+    series has its time and its values. A kept line keeps its ``seen_at``.
+
+    Args:
+        store: The run's own store.
+        shared: The shared cache (:data:`SHARED`).
+        source: The series.
+        horizon: Its bars' horizon.
+    """
+    held = {(line["time"], _key(line["values"])) for line in shared.records(source, horizon)}
+    store.retain(source, lambda line: (line["time"], _key(line["values"])) in held, horizon)
+
+
+def _key(values: Mapping[str, float]) -> tuple[tuple[str, float], ...]:
+    """A bar's values as a hashable key, the same for the same values in any order.
+
+    Args:
+        values: The values, such as ``{"Close": 100.0}``.
+
+    Returns:
+        The sorted pairs of name and value.
+    """
+    return tuple(sorted(values.items()))
 
 
 def clear(root: Path) -> None:

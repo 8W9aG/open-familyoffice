@@ -185,3 +185,84 @@ def test_revised_series_without_known_copies_latest_bar_only(tmp_path):
         store, shared, {"prices": lambda *_: []}, {(SPY, DAILY): DAILY}, now + timedelta(hours=1)
     )
     assert [r["values"]["Close"] for r in store.records(SPY)] == [99.5]
+
+
+def _rewrite(shared, source, keep):
+    """Repair the shared cache by hand: rewrite its file with only the lines ``keep`` passes."""
+    shared.retain(source, keep)
+
+
+def test_a_bar_the_shared_cache_dropped_is_dropped_from_the_run_s_store(tmp_path):
+    prices = Prices()
+    store, shared = Store(tmp_path / "s1"), Store(tmp_path / pullcache.SHARED)
+    plan = {(SPY, DAILY): DAILY}
+    first = DAY0 + timedelta(days=4, hours=12)
+    pullcache.pull_through(store, shared, {"prices": prices}, plan, first)
+    seen = {line["time"]: line["seen_at"] for line in store.records(SPY)}
+    dropped = (DAY0 + timedelta(days=2)).isoformat()
+    _rewrite(shared, SPY, lambda line: line["time"] != dropped)  # a repair of the shared cache
+    later = first + timedelta(hours=1)  # not due: a copy, no fetch
+    pullcache.pull_through(store, shared, {"prices": prices}, plan, later)
+    assert len(prices.calls) == 1
+    assert store.bars(SPY) == shared.bars(SPY) and len(store.bars(SPY)) == 4
+    assert dropped not in {line["time"] for line in store.records(SPY)}
+    # The kept bars keep the time they were first copied.
+    assert {line["time"]: line["seen_at"] for line in store.records(SPY)} == {
+        t: s for t, s in seen.items() if t != dropped}  # fmt: skip
+
+
+def test_a_value_the_shared_cache_dropped_is_dropped_from_the_run_s_store(tmp_path):
+    shared, store = Store(tmp_path / pullcache.SHARED), Store(tmp_path / "s1")
+    day = DAY0.isoformat()
+    shared.record(SPY, [Bar(day, {"Close": 100.0})], DAY0 + timedelta(days=1))
+    now = DAY0 + timedelta(days=1, hours=1)
+    shared.pulled(SPY, now)
+    pull = {"prices": lambda *_: []}
+    pullcache.pull_through(store, shared, pull, {(SPY, DAILY): DAILY}, now)
+    # The shared file is repaired: the bad value goes, a good one takes its place.
+    _rewrite(shared, SPY, lambda line: False)
+    shared.record(SPY, [Bar(day, {"Close": 99.0})], now + timedelta(hours=1))
+    later = now + timedelta(hours=2)
+    pullcache.pull_through(store, shared, pull, {(SPY, DAILY): DAILY}, later)
+    assert [r["values"] for r in store.records(SPY)] == [{"Close": 99.0}]
+    assert store.as_of(SPY, later) == [Bar(day, {"Close": 99.0})]
+
+
+def test_older_values_the_shared_cache_still_holds_are_kept(tmp_path):
+    shared, store = Store(tmp_path / pullcache.SHARED), Store(tmp_path / "s1")
+    day = DAY0.isoformat()
+    shared.record(SPY, [Bar(day, {"Close": 100.0, "Open": 1.0})], DAY0 + timedelta(days=1))
+    now = DAY0 + timedelta(days=1, hours=1)
+    shared.pulled(SPY, now)
+    pull = {"prices": lambda *_: []}
+    pullcache.pull_through(store, shared, pull, {(SPY, DAILY): DAILY}, now)
+    shared.record(SPY, [Bar(day, {"Open": 1.0, "Close": 99.5})], now)  # a revision
+    pullcache.pull_through(store, shared, pull, {(SPY, DAILY): DAILY}, now + timedelta(hours=1))
+    assert [r["values"]["Close"] for r in store.records(SPY)] == [100.0, 99.5]
+
+
+def test_an_empty_shared_series_leaves_the_run_s_store_as_it_is(tmp_path):
+    store, shared = Store(tmp_path / "s1"), Store(tmp_path / pullcache.SHARED)
+    now = DAY0 + timedelta(days=1)
+    store.record(SPY, [Bar(DAY0.isoformat(), {"Close": 1.0})], now)
+    found = pullcache.pull_through(store, shared, {"prices": lambda *_: []},
+                                   {(SPY, DAILY): DAILY}, now)  # fmt: skip
+    assert found == {"prices/SPY": "no bars"}
+    assert store.bars(SPY) == [Bar(DAY0.isoformat(), {"Close": 1.0})]
+
+
+def test_an_hourly_series_follows_the_shared_cache_apart_from_the_daily_one(tmp_path):
+    prices = Prices()
+    store, shared = Store(tmp_path / "s1"), Store(tmp_path / pullcache.SHARED)
+    plan = {(SPY, HOURLY): HOURLY, (SPY, DAILY): DAILY}
+    first = DAY0 + timedelta(days=4, hours=12)
+    pullcache.pull_through(store, shared, {"prices": prices}, plan, first)
+    daily = store.records(SPY, DAILY)
+    hourly = store.records(SPY, HOURLY)
+    dropped = (DAY0 + timedelta(hours=5)).isoformat()
+    shared.retain(SPY, lambda line: line["time"] != dropped, HOURLY)
+    copied = first + timedelta(minutes=1)  # not due: a copy, which keeps each bar's seen_at
+    pullcache.pull_through(store, shared, {"prices": prices}, plan, copied)
+    assert len(prices.calls) == 2  # each horizon fetched once, on the first run
+    assert store.records(SPY, HOURLY) == [line for line in hourly if line["time"] != dropped]
+    assert store.records(SPY, DAILY) == daily

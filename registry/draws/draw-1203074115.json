@@ -1,0 +1,25 @@
+{
+  "id": "draw-1203074115",
+  "drawn_at": "2026-12-03T07:41:15.313513+00:00",
+  "seed": 313513,
+  "kind": "portfolios",
+  "mode": "explore",
+  "market": "futures",
+  "horizon": "hourly",
+  "unit": null,
+  "notes": [],
+  "redraws": [],
+  "suggestions": {
+    "strategies": [
+      "commodities-in-inflation",
+      "crypto-m2-liquidity-3m",
+      "football-flb-calibration-by-division",
+      "sp100-momentum-12-1",
+      "treasury-value-5y"
+    ],
+    "weighting": [
+      "hrp"
+    ]
+  },
+  "branch": "experiment/draw-1203074115"
+}
