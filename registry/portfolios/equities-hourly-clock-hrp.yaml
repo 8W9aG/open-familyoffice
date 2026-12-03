@@ -1,0 +1,17 @@
+name: Three hourly equity ETF rules, under hierarchical risk parity
+description: "One member of each of the registry's three hourly equities families: equity-etf-overnight (IWM and EEM from the 16:00 close to 10:30 New York time), etf-rod-intraday-momentum-timed (VNQ, SMH and SPYD, long or short, from 15:30 to 16:00) and spy-intraday-momentum-timed (SPY, long or short, from 15:30 to 16:00). A windowed weighting gives a sleeve in bills weight 0, so the overnight sleeve holds the whole book overnight, and the two momentum sleeves share it in the last half hour. Hierarchical risk parity over each sleeve's last 140 hourly bars (about 20 trading days) sets the weights at each bar. The claim is that the book's Sharpe ratio over cash is above its best member's."
+status: prelive
+weighting: hrp
+window: 140
+strategies:
+  - strategy: equity-etf-overnight
+  - strategy: etf-rod-intraday-momentum-timed
+  - strategy: spy-intraday-momentum-timed
+wanted:
+  - dataset: polygon-us-etf-intraday
+    provider: Polygon.io
+    access: paid
+    cost: "$29/month"
+    adds: "Twenty years of intraday bars for IWM, EEM, VNQ, SMH, SPYD and SPY, with the official open and quoted spreads, in place of Yahoo's two years of hourly bars."
+    expected: "Tests the three sleeves over a sample with crises and more than one rate regime, so that DSR and StepM have the power to tell a small overnight premium from noise."
+    impact: high

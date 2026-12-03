@@ -1,0 +1,25 @@
+{
+  "id": "draw-1203094911",
+  "drawn_at": "2026-12-03T09:49:11.779247+00:00",
+  "seed": 779247,
+  "kind": "portfolios",
+  "mode": "explore",
+  "market": "equities",
+  "horizon": "hourly",
+  "unit": null,
+  "notes": [
+    "mode: no portfolios in equities at hourly to revise, so explore"
+  ],
+  "redraws": [],
+  "suggestions": {
+    "strategies": [
+      "eurusd-carry",
+      "football-goal-difference-table",
+      "spy-intraday-momentum-timed"
+    ],
+    "weighting": [
+      "hrp"
+    ]
+  },
+  "branch": "experiment/draw-1203094911"
+}
