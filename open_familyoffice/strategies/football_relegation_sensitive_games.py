@@ -42,23 +42,54 @@ class Table:
     left: Mapping[str, int]
 
     def highest(self, team: str) -> int:
-        """The team's highest final total: its points and a win in each match left."""
+        """The team's highest final total: its points and a win in each match left.
+
+        Args:
+            team: The team.
+
+        Returns:
+            The team's points, with 3 more for each match it has left.
+        """
         return self.points[team] + WIN * self.left[team]
 
     def can_drop(self, team: str, relegated: int) -> bool:
-        """Whether the team can still finish in the bottom ``relegated`` places."""
+        """Whether the team can still finish in the bottom ``relegated`` places.
+
+        Args:
+            team: The team.
+            relegated: The number of teams relegated.
+
+        Returns:
+            True when enough other teams can finish level with or above the team's points.
+        """
         floor = self.points[team]
         reach = sum(1 for t in self.points if t != team and self.highest(t) >= floor)
         return reach >= len(self.points) - relegated
 
     def can_stay(self, team: str, relegated: int) -> bool:
-        """Whether the team can still finish above the bottom ``relegated`` places."""
+        """Whether the team can still finish above the bottom ``relegated`` places.
+
+        Args:
+            team: The team.
+            relegated: The number of teams relegated.
+
+        Returns:
+            True when too few other teams finish above the team's highest total for certain.
+        """
         ceiling = self.highest(team)
         above = sum(1 for t, p in self.points.items() if t != team and p > ceiling)
         return above < len(self.points) - relegated
 
     def out_of_top(self, team: str, top: int) -> bool:
-        """Whether at least ``top`` other teams finish above the team for certain."""
+        """Whether at least ``top`` other teams finish above the team for certain.
+
+        Args:
+            team: The team.
+            top: The number of top places.
+
+        Returns:
+            True when the team can't reach the top places.
+        """
         ceiling = self.highest(team)
         return sum(1 for t, p in self.points.items() if t != team and p > ceiling) >= top
 
