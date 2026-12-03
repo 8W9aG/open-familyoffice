@@ -1,0 +1,9 @@
+name: Deribit's BTC option expiries, each day at 08:00 UTC, with the weekly, monthly and quarterly ones
+market: economic
+venue: Deribit
+regulated: false
+currency: USD
+tradable: false
+sources:
+  - dataset: macro-calendar
+    symbol: market.deribit_expiry
