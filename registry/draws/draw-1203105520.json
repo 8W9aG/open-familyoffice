@@ -1,0 +1,34 @@
+{
+  "id": "draw-1203105520",
+  "drawn_at": "2026-12-03T10:55:20.627325+00:00",
+  "seed": 627325,
+  "kind": "strategies",
+  "mode": "explore",
+  "market": "prediction markets",
+  "horizon": "monthly",
+  "unit": null,
+  "notes": [
+    "mode: no strategies in prediction markets at monthly to revise, so explore"
+  ],
+  "redraws": [],
+  "suggestions": {
+    "tickers": [
+      "POLYMARKET-BTC-DAILY",
+      "KALSHI-PAYROLLS",
+      "KALSHI-CPI",
+      "KALSHI-FED"
+    ],
+    "datasets": [
+      "polymarket",
+      "kalshi"
+    ],
+    "signals": [
+      "spinco-prices-av",
+      "coinbase-exchange",
+      "sec-13f",
+      "index-history",
+      "french-library"
+    ]
+  },
+  "branch": "experiment/draw-1203105520"
+}
