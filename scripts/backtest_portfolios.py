@@ -24,6 +24,7 @@ import backtest as bt  # noqa: E402
 
 from open_familyoffice import backtests, cash, climb, crash, metrics, pool_score, units  # noqa: E402
 from open_familyoffice.betting_portfolios import PRICES, held_kind  # noqa: E402
+from open_familyoffice.capital import CAPITAL_USED  # noqa: E402
 from open_familyoffice.costs import VENUES  # noqa: E402
 from open_familyoffice.harness import Settings  # noqa: E402
 from open_familyoffice.portfolios import evaluate_portfolio  # noqa: E402
@@ -73,7 +74,11 @@ def _portfolio_record(
         "checks": done["checks"],
         backtests.NET: bt.summary([float(r[1]) for r in series], years, bills),
         backtests.BENCHMARK: bt.summary([float(r[2]) for r in series], years, bills),
-        "metrics": {k: done["metrics"][k]["value"] for k in backtests.KEPT if k in done["metrics"]},
+        "metrics": {
+            k: v["value"]
+            for k, v in done["metrics"].items()
+            if k in backtests.KEPT or k.startswith(CAPITAL_USED)
+        },  # (#1427)
         backtests.SERIES: backtests.compact(series),  # the page's charts are drawn from it (#1040)
         **({backtests.BILLS: [round(b, backtests.DIGITS) for b in bills]} if bills else {}),
         # Each strategy alone on the portfolio's times, which the page draws beside it (#1351).
@@ -408,13 +413,14 @@ def run_betting(store_root: Path, pid: str) -> Any:  # pragma: no cover (it read
     return ev
 
 
-def pull_held(store_root: Path) -> None:  # pragma: no cover (it pulls from the network)
+def pull_held(store_root: Path, extra: Sequence[str] = ()) -> None:  # pragma: no cover (network)
     """Fill the store with every series that the portfolios' strategies read (#1040).
 
     It pulls through the shared cache of ``pullcache``, so a series is fetched once (#1093).
 
     Args:
         store_root: The local store.
+        extra: More strategies to pull for, by id, such as a study's own portfolio (#1427).
     """
     from open_familyoffice.fetchers import FETCHERS
     from open_familyoffice.pullcache import CACHE, SHARED, pull_through
@@ -423,7 +429,7 @@ def pull_held(store_root: Path) -> None:  # pragma: no cover (it pulls from the 
 
     reg = units.load()
     held = {h.strategy for p in reg.portfolios.values() for h in p.holdings
-            if held_kind(reg, p) == PRICES}  # fmt: skip
+            if held_kind(reg, p) == PRICES} | set(extra)  # fmt: skip
     plan = {}
     for unit in (reg.strategies[s] for s in sorted(held)):
         bars = bar_horizon(unit.horizon)

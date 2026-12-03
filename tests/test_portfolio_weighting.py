@@ -42,7 +42,7 @@ def test_a_portfolio_reads_its_weighting_and_window():
 @pytest.mark.parametrize(
     ("fields", "match"),
     [
-        ({"weighting": "unknown"}, r"^p\.yaml:.*weighting"),
+        ({"weighting": "unknown"}, r"^p\.yaml: weighting 'unknown' is not one of equal, "),
         ({"weighting": "equal", "strategies": [{"strategy": "a", "weight": 0.5},
                                                {"strategy": "b", "weight": 0.5}]},
          "^p.yaml: give fixed weights or a weighting, not both$"),
