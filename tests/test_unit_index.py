@@ -407,3 +407,25 @@ def test_past_shown_the_portfolios_index_has_both_sections_and_ranks_by_verdict(
     assert ">equal</span>" in top and ">fixed</span>" in top
     assert "not evaluated" in top and ">—<" in top  # a portfolio with no record
     assert "Over its best member: the portfolio" in top
+
+
+def test_a_recorded_backtest_with_no_series_gives_no_member_ratios():
+    span = {"start": "2026-01-01T00:00:00+00:00", "end": "2026-04-01T00:00:00+00:00"}
+    kept = SimpleNamespace(record=span, series=[], bills=[], members={"up": [0.01, 0.03, 0.02]})
+    assert si.member_sharpes(None, kept, False) == {}
+
+
+def test_a_cash_benchmark_portfolio_s_members_are_over_the_series_bills():
+    rows = [(f"2026-0{m}-01T00:00:00+00:00", 0.01 * m, 0.002) for m in range(1, 5)]
+    up = [0.01, 0.03, 0.02, 0.04]
+    kept = SimpleNamespace(
+        record={"start": rows[0][0], "end": rows[-1][0], "verdict": "rejected",
+                NET: {"sharpe": 0.1}, BENCHMARK: {}, "metrics": {}},
+        run="2026-12-01T00:00:00+00:00", series=rows, bills=[], members={"up": up},
+    )  # fmt: skip
+    years = 90 / 365.25
+    found = si.row(SimpleNamespace(id="p", benchmark="cash"), None, kept, None, None)
+    assert found.best == "up"
+    assert found.best_sharpe == pytest.approx(labels.summary(up, years, [0.002] * 4)["sharpe"])
+    raw = si.row(SimpleNamespace(id="p"), None, kept, None, None)  # no cash: over nothing
+    assert raw.best_sharpe == pytest.approx(labels.summary(up, years)["sharpe"])
