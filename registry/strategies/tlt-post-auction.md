@@ -31,3 +31,33 @@ An auction is a large, known supply of new bonds on a known day. Primary dealers
 Expected: a net Sharpe ratio above TLT's, because the rule is in TLT in the recovery and out of it in the pre-auction sell-off. The rule is in TLT roughly half the days, as the 10- and 30-year auctions come in the second week of the month and the 20-year in the third.
 
 Refuted if the net Sharpe ratio is at or below TLT's, or the deflated Sharpe ratio is below the harness's level. The source's sample ends in June 2008, so the span after it is out of sample. If the edge held only before mid-2008, it was arbitraged away after publication.
+
+## The result
+
+**Candidate.** Run on 2002-08-01 to 2026-12-02, 6,124 daily periods, from TLT's first bar. One trial.
+
+| Metric | Strategy, net | TLT bought and held |
+| --- | --- | --- |
+| A year | +3.1% | +2.8% |
+| Volatility | 8.2% | 14.2% |
+| Sharpe ratio | +0.20 | +0.14 |
+| Max drawdown | -38.3% | -48.9% |
+
+- The deflated Sharpe ratio is 0.978, above the level of 0.95. StepM rejects zero alpha at a family-wise error of 10%.
+- Its mean excess over TLT held is -0.000010 a period after costs and UK tax, so the "excess after costs and tax" check fails. It is in TLT 30% of the time, less than the half the thesis expected, so it gives up much of TLT's drift. It earns a little more than TLT a year at less than 60% of TLT's volatility.
+- Costs take 12% of its Sharpe ratio before costs, within Carver's limit of a third. The turnover is 10% a rebalance.
+- Its beta to TLT is 0.33.
+- **After the source** (Lou, Yan and Zhang 2013, split at the sample end, 2008-06-30). Before the split, 1,489 periods: Sharpe ratio +1.50 against TLT's +0.62. After it, 4,635 periods: +0.27 against TLT's +0.19, with a mean excess over TLT below 0. The edge is much smaller after the paper's sample. Most of the full run's lead over TLT comes from 2002 to mid-2008.
+
+The thesis held as it was stated: the net Sharpe ratio is above TLT's, and the deflated Sharpe ratio is above the level. But it is a weak hold. The edge out of sample is small, the excess over TLT is negative, and the run before 2008 carries most of the result.
+
+## What it had to do without
+
+- **TLT, not the on-the-run note.** The paper measures the on-the-run security that is auctioned. TLT holds bonds of 20 years and more, mostly off-the-run, so it gets the auction pressure only through the curve. The 10-year auction moves TLT less than the 10-year note.
+- **A calendar-hour window.** The grammar counts hours, not trading days, so the 5-day window is 5.5 calendar days. A holiday or a weekend in it gives fewer fills.
+- **No pre-auction short.** The rule is long only, so it is in bills before the auction and does not earn the fall in prices there.
+- **The 20-year bond** exists only from May 2020, so before then the rule reads only the 10- and 30-year auctions.
+
+## Literature issues opened
+
+None. #1376 already covers Lou, Yan and Zhang (2013).
