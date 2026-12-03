@@ -6,7 +6,7 @@ Draw `draw-1202140447`: an explore draw for a quarterly strategy in the bond mar
 
 - **Claim:** Treasuries that beat stocks over the year keep rising, so hold them then.
 - **Rule:** Each quarter, hold TLT while its 252-day return is above SPY's, else bills.
-- **Result:** Sharpe -0.10 against TLT's +0.12 from 1993 to 2026, with a drawdown of 35% against 49%; candidate.
+- **Result:** Sharpe -0.10 against TLT's +0.12 from 1993 to 2026, with a drawdown of 35% against 49%, under decision rule version 6 (#1562); rejected.
 
 ## The claim
 

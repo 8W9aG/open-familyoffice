@@ -6,7 +6,7 @@ A revision of `gold-real-value` (draw `draw-1201222437`, #1073), not a new draw.
 
 - **Claim:** Gold's real price reverts to its mean, tested as first written.
 - **Rule:** Each quarter, hold GLD when the z-score of its price over US CPI, on a 1,260-day window, is below zero, else bills.
-- **Result:** Sharpe +0.27 against GLD's +0.38 from 2010 to 2026, with a drawdown of 27% against 46%; candidate.
+- **Result:** Sharpe +0.27 against GLD's +0.38 from 2010 to 2026, with a drawdown of 27% against 46%, under decision rule version 6 (#1562); rejected.
 
 ## The thesis
 

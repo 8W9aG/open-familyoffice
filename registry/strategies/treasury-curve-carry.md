@@ -6,7 +6,7 @@ Draw `draw-1202113702`: an explore draw for a monthly strategy in the bonds mark
 
 - **Claim:** A positive yield-curve slope pays for holding duration, so hold duration only then.
 - **Rule:** At the start of each month, hold IEF and TLT in equal shares while the 10-year yield is above the 3-month bill rate, else bills.
-- **Result:** Sharpe +0.24 against buy and hold's +0.16 from 2002 to 2026, with a drawdown of 34% against 39%; paper trade.
+- **Result:** Sharpe +0.24 against buy and hold's +0.16 from 2002 to 2026, with a drawdown of 34% against 39%, under decision rule version 6 (#1562); rejected.
 
 ## The claim
 

@@ -6,7 +6,7 @@ Draw `draw-1203061428`: an explore draw for a quarterly strategy in the bonds ma
 
 - **Claim:** A real yield that is high against its past marks a cheap bond.
 - **Rule:** Each quarter, hold IEF if the 10-year TIPS yield is above its 1,260-day mean, else bills.
-- **Result:** Sharpe +0.12 against IEF's +0.12 from 2008 to 2026, with a drawdown of 14% against 25%; candidate.
+- **Result:** Sharpe +0.12 against IEF's +0.12 from 2008 to 2026, with a drawdown of 14% against 25%, under decision rule version 6 (#1562); rejected.
 
 ## The claim
 

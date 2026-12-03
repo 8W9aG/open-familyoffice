@@ -6,7 +6,7 @@ Draw `draw-1202031847`: an explore draw for a daily strategy in the commodities 
 
 - **Claim:** A commodity below its 10-month average keeps falling, and one above it keeps rising.
 - **Rule:** Each day, hold each of DBA, DBB, DBE, GLD and SLV, a fifth each, while its close is above its 210-day mean, else bills.
-- **Result:** Sharpe +0.24 against the equal-weight book's +0.49 from 2004 to 2026, with a drawdown of 36% against 46%; candidate.
+- **Result:** Sharpe +0.24 against the equal-weight book's +0.49 from 2004 to 2026, with a drawdown of 36% against 46%, under decision rule version 6 (#1562); rejected.
 
 ## The claim
 

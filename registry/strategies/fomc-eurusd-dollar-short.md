@@ -6,7 +6,7 @@ Draw `draw-1202060203`: an explore draw for an hourly strategy in the fx market.
 
 - **Claim:** The dollar weakens around FOMC statements, so holding EURUSD then beats bills after costs.
 - **Rule:** Hold EURUSD long from 24 hours before each scheduled FOMC statement to 3 hours after it, else bills.
-- **Result:** Sharpe -1.11 and +2.5% a year, against bills' +4.4% a year, from 2024 to 2026, with a drawdown of 2%; candidate.
+- **Result:** Sharpe -1.11 and +2.5% a year, against bills' +4.4% a year, from 2024 to 2026, with a drawdown of 2%, under decision rule version 6 (#1562); rejected.
 
 ## The claim
 

@@ -6,7 +6,7 @@ Draw `draw-1202003418`: a revision draw for an hourly strategy in the bonds mark
 
 - **Claim:** Bonds rise before each FOMC statement, so holding TLT before it beats bills.
 - **Rule:** Hold TLT from 24 hours before each scheduled FOMC statement until 2 hours before it, else bills.
-- **Result:** Sharpe +0.51 and +5.3% a year, against bills' +4.4% a year, from 2024 to 2026, with a drawdown of 1%; candidate.
+- **Result:** Sharpe +0.51 and +5.3% a year, against bills' +4.4% a year, from 2024 to 2026, with a drawdown of 1%, under decision rule version 6 (#1562); rejected.
 
 ## The claim
 

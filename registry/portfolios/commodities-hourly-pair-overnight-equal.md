@@ -6,7 +6,7 @@ Draw `draw-1203034520`: an explore draw for an hourly portfolio in the commoditi
 
 - **Claim:** Gold-silver pairs reversion and overnight gold earn from different sources, so an equal-weight mix has a higher Sharpe ratio than each alone and than buy and hold.
 - **Rule:** Hold `gold-silver-ratio-hourly` and `precious-metals-overnight-gld` at half of the capital each, with hourly rebalancing; idle cash earns bills.
-- **Result:** Sharpe +0.72 against buy and hold's +0.67 from 2024 to 2026, with a drawdown of 9% against 57%; candidate.
+- **Result:** Sharpe +0.72 against buy and hold's +0.67 from 2024 to 2026, with a drawdown of 9% against 57%, under decision rule version 6 (#1562); rejected.
 
 ## The claim
 
@@ -50,6 +50,8 @@ Refuted if the portfolio's net Sharpe ratio is not higher than the Sharpe ratio 
 ## The result
 
 The test: `scripts/backtest_portfolios.py`, which runs `portfolios.evaluate_portfolio` on Yahoo Finance hourly `GLD` and `SLV` bars and FRED `DTB3`, from 2024-01-04 to 2026-12-02 (5,087 hourly periods, 2.91 years). Idle cash earns `DTB3`. Fills pay Interactive Brokers US stock commissions and the quoted spreads (1 bp on `GLD`, 2 bps on `SLV`). The portfolio runs before tax, because `gold-silver-ratio-hourly` holds short positions. The harness's benchmark is buy-and-hold of `GLD` and `SLV`.
+
+**Note, 2026-12-03 (#1562): the verdict is now rejected, not candidate.** Decision rule version 6 takes the PSR, the DSR and the trials' Sharpe variance over the excess over the bills, not over the raw returns. The bill rate alone no longer counts as skill. The rerun (`backtests/portfolios/commodities-hourly-pair-overnight-equal.json`) has a DSR of 0.916, against 0.973 before. The failed gating checks are: deflated Sharpe ratio, StepM, excess after costs and tax. The text below is from the run before the change.
 
 **Verdict label: candidate.** The look-ahead oracle, **deflated Sharpe ratio** (**DSR 0.973** against 0.95, over 1 trial), **StepM** (it rejects zero alpha at a family-wise error of 10%), position (12.4% mean gross exposure) and regulated venues passed. **Excess after costs and tax** failed: the mean excess over buy-and-hold of `GLD` and `SLV` is **−0.000086** a period, so it isn't a paper trade. `trading speed` passed: costs took **20%** of the Sharpe ratio before costs. Warnings: short positions outside the UK tax rules, the default 0.20% a year borrow fee (#554), Yahoo survivorship (#231), no crisis windows (#557), and a lower tail exponent of 0.89 ± 0.06 (#455).
 

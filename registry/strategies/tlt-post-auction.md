@@ -6,7 +6,7 @@ Draw `draw-1203000555`: an explore draw for a daily strategy in the bond market.
 
 - **Claim:** Long-term Treasuries rise in the days after a long-bond auction.
 - **Rule:** Hold TLT on the day of a 10-year, 20-year or 30-year auction and for the five calendar days after it, else bills.
-- **Result:** Sharpe +0.20 against TLT's +0.14 from 2002 to 2026, with a drawdown of 38% against 49%; candidate.
+- **Result:** Sharpe +0.20 against TLT's +0.14 from 2002 to 2026, with a drawdown of 38% against 49%, under decision rule version 6 (#1562); rejected.
 
 ## The claim
 

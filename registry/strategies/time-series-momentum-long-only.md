@@ -6,7 +6,7 @@ Draw `draw-1202050727`: a revise draw for `time-series-momentum` (monthly, a str
 
 - **Claim:** The short leg of time-series momentum loses money, so a long-only book does better.
 - **Rule:** Each month, hold each of SPY, TLT, GLD, USO, EURUSD and BTC-USD long if its 252-day return is positive, weighted by 252-day inverse volatility, else bills.
-- **Result:** Sharpe +0.44 against 1/N's +0.47 from 1994 to 2026, with a drawdown of 48% against 49%; candidate.
+- **Result:** Sharpe +0.44 against 1/N's +0.47 from 1994 to 2026, with a drawdown of 48% against 49%, under decision rule version 6 (#1562); rejected.
 
 ## What failed so far
 

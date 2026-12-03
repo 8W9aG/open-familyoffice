@@ -6,7 +6,7 @@ Draw `draw-1202071357`: an explore draw for a weekly strategy in the bonds marke
 
 - **Claim:** Bond ETFs with strong volatility-scaled momentum keep rising, so holding the best of them beats holding all four.
 - **Rule:** Each week, hold up to the top two of AGG, IEF, HYG and TLT by six-month return over volatility, 50% each, if their six-month return is above zero, else bills.
-- **Result:** Sharpe +0.14 against the equal-weight book's +0.16 from 2002 to 2026, with a drawdown of 12% against 39%; candidate.
+- **Result:** Sharpe +0.14 against the equal-weight book's +0.16 from 2002 to 2026, with a drawdown of 12% against 39%, under decision rule version 6 (#1562); rejected.
 
 ## The claim
 

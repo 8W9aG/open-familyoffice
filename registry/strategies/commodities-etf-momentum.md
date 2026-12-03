@@ -6,7 +6,7 @@ Draw `draw-1202015352`: an explore draw for a monthly strategy in the commoditie
 
 - **Claim:** Commodity sector ETFs with strong 12-month returns keep rising.
 - **Rule:** At the start of each month, hold up to the top two of GLD, SLV, DBB, DBA and DBE by 252-day return, if it is above zero, weighted by inverse volatility and capped at 50% each, else bills.
-- **Result:** Sharpe +0.28 against the equal-weight book's +0.49 from 2004 to 2026, with a drawdown of 54% against 46%; candidate.
+- **Result:** Sharpe +0.28 against the equal-weight book's +0.49 from 2004 to 2026, with a drawdown of 54% against 46%, under decision rule version 6 (#1562); rejected.
 
 ## The claim
 

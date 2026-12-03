@@ -6,7 +6,7 @@ Draw `draw-1202093335`: a revise draw for `time-series-momentum-long-only` (mont
 
 - **Claim:** Long-only trend following improves when no asset holds more than a third of the book.
 - **Rule:** Each month, hold each of SPY, TLT, GLD, USO, EURUSD and BTC-USD long if its 252-day return is positive, weighted by inverse volatility, capped at a third, else bills.
-- **Result:** Sharpe +0.54 against 1/N's +0.47 from 1994 to 2026, with a drawdown of 23% against 49%; candidate.
+- **Result:** Sharpe +0.54 against 1/N's +0.47 from 1994 to 2026, with a drawdown of 23% against 49%, under decision rule version 6 (#1562); rejected.
 
 ## What failed in `time-series-momentum-long-only`
 

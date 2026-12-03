@@ -6,7 +6,7 @@ Draw `draw-1203030615`: a revision draw for a monthly strategy in the futures ma
 
 - **Claim:** Long-only futures trend following fails on uneven weights, so fixed equal slots fix it.
 - **Rule:** Each month, hold each of eight CME futures long in a fixed 12.5% slot if its 252-day return is positive, else bills.
-- **Result:** Sharpe +0.38 and +4.2% a year, against bills' +1.8% a year, from 2001 to 2026, with a drawdown of 16%; paper trade.
+- **Result:** Sharpe +0.38 and +4.2% a year, against bills' +1.8% a year, from 2001 to 2026, with a drawdown of 16%, under decision rule version 6 (#1562); rejected.
 
 ## The claim
 

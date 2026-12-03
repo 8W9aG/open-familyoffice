@@ -6,7 +6,7 @@ Draw `draw-1203021607`: an explore draw for a monthly strategy in the bonds mark
 
 - **Claim:** One-year trends in the US economy predict the next month's return of 10-year Treasuries.
 - **Rule:** Each month, hold IEF when most of four macro themes point in favour of bonds, else bills.
-- **Result:** Sharpe +0.19 against IEF's +0.18 from 2007 to 2026, with a drawdown of 11% against 25%; candidate.
+- **Result:** Sharpe +0.19 against IEF's +0.18 from 2007 to 2026, with a drawdown of 11% against 25%, under decision rule version 6 (#1562); rejected.
 
 ## The claim
 

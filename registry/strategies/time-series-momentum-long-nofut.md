@@ -6,7 +6,7 @@ Draw `draw-1201233229`: a revise draw for `time-series-momentum` (monthly strate
 
 - **Claim:** Long-only trend following works without continuous futures, in ETFs and spot FX.
 - **Rule:** Each month, hold each of nine ETFs and FX pairs long if its 252-day return is positive, weighted by inverse volatility with a 25% cap, else bills.
-- **Result:** Sharpe +0.46 and +6.0% a year, against bills' +2.6% a year, from 1994 to 2026, with a drawdown of 15%; paper trade.
+- **Result:** Sharpe +0.46 and +6.0% a year, against bills' +2.6% a year, from 1994 to 2026, with a drawdown of 15%, under decision rule version 6 (#1562); rejected.
 
 ## What failed in `time-series-momentum`
 

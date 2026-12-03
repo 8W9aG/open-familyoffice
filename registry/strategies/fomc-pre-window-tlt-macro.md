@@ -6,7 +6,7 @@ Draw `draw-1202083548`: a revise draw for an hourly strategy in the bonds market
 
 - **Claim:** Bonds rise before US policy and macro releases, so holding TLT before them beats bills.
 - **Rule:** Hold TLT in the 24 hours before each FOMC statement, CPI release and payrolls release, and leave before the release, else bills.
-- **Result:** Sharpe +0.49 and +5.9% a year, against bills' +4.4% a year, from 2024 to 2026, with a drawdown of 3%; candidate.
+- **Result:** Sharpe +0.49 and +5.9% a year, against bills' +4.4% a year, from 2024 to 2026, with a drawdown of 3%, under decision rule version 6 (#1562); rejected.
 
 ## The claim
 

@@ -336,6 +336,10 @@ def test_every_family_member_s_dsr_counts_the_whole_family(strategy):
     if not others:
         return
     kept = json.loads((backtest.BACKTESTS / f"{strategy}.json").read_text())
+    if not any(c["name"] == "deflated Sharpe ratio" for c in kept["checks"]):
+        # A flat run, such as one that earned only the bills, has no DSR to deflate (#1562)
+        assert any(c["name"] == "returns vary" and not c["passed"] for c in kept["checks"])
+        return
     assert _counted(kept) >= len(others) + 1, (
         f"{strategy}'s DSR counts {_counted(kept)} trial(s), but its family has "
         f"{len(others) + 1}: run `uv run python scripts/backtest.py {strategy}` again"

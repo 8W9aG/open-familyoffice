@@ -6,7 +6,7 @@ Draw `draw-1202152524`: an explore draw for a daily portfolio in the fx market. 
 
 - **Claim:** Currency carry, value and momentum earn at different times, so a minimum-variance mix beats its best sleeve with a smaller drawdown.
 - **Rule:** Hold `g10-fx-carry`, `fx-g10-value-band` and `g10-fx-momentum-3m` on seven dollar pairs, with shrunk minimum-variance weights over 252 daily returns.
-- **Result:** Sharpe +0.11 against buy and hold's +0.28 from 1996 to 2026, with a drawdown of 15% against 33%; candidate.
+- **Result:** Sharpe +0.11 against buy and hold's +0.28 from 1996 to 2026, with a drawdown of 15% against 33%, under decision rule version 6 (#1562); rejected.
 
 ## The claim
 
