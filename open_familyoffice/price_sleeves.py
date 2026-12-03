@@ -1,15 +1,15 @@
 """A price strategy as a sleeve of a mixed portfolio's bankroll (#1709).
 
-A portfolio that holds a betting or contract strategy beside a price strategy can't be one run
-of :func:`harness.simulate`, because a betting strategy has no price bars. So each price
-strategy runs alone, on the market of its own backtest (:func:`harness.strategy_market`), and
-:mod:`betting_portfolios` holds that run as a sleeve, beside the betting and contract sleeves.
+A betting strategy has no price bars, so a portfolio that holds one can't be one run of
+:func:`harness.simulate`. So each price strategy runs alone, on the market of its own backtest
+(:func:`harness.strategy_market`). :mod:`betting_portfolios` holds that run as a sleeve, beside
+the betting and contract sleeves.
 
 - **The sleeve's returns** are its own run's, net of its venue's costs.
 - **Its exposure** in a period is the run's gross weight, Σ|w|, in that period.
-- **Money moved in or out at a rebalance** pays the venue's costs (:func:`moving_cost`): one
-  fill of each ticker that the sleeve holds in the period. The run itself doesn't see that
-  money, so its own costs don't hold that fill.
+- **Money moved in or out at a rebalance** pays the venue's costs (:func:`moving_cost`). It is
+  one fill of each ticker that the sleeve holds in the period. The run doesn't see that money,
+  so its own costs don't hold that fill.
 
 The trades of two sleeves on one ticker don't net out, as they do in one ``simulate``. So a
 portfolio of price strategies only is still one run of ``simulate``.
@@ -24,12 +24,12 @@ from datetime import datetime
 
 from open_familyoffice import futures
 from open_familyoffice.costs import CostModel
+from open_familyoffice.fills import payer
 from open_familyoffice.harness import (
     Market,
     Records,
     Settings,
     benchmark_runs,
-    payer,
     simulate,
     strategy_market,
     strategy_policy,
@@ -101,9 +101,9 @@ def moving_cost(s: PriceSleeve, at: str, moved: float) -> float:
 
     The money goes in or out at the start of the sleeve's period that holds ``at``, at that
     start's closes. Each ticker that the sleeve holds in the period makes one fill of
-    ``moved × capital × |w| / price`` units, which :func:`futures.fill` charges with the
-    ticker's venue (:func:`harness.payer`), its spread that month and its multiplier, as
-    :func:`harness.simulate` does. Before the run's first period and after its last, the
+    ``moved × capital × |w| / price`` units. :func:`futures.fill` charges it as
+    :func:`harness.simulate` does: with the ticker's venue (:func:`fills.payer`), its spread
+    that month and its multiplier. Before the run's first period and after its last, the
     sleeve is cash, so a move costs nothing.
 
     Args:

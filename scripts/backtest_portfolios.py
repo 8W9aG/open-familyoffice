@@ -376,8 +376,9 @@ def run_all(store_root: Path, venue: str = "ibkr-us-stocks", regime: str = "uk",
     }
 
 
-def run_betting(store_root: Path, pid: str, venue: str = "ibkr-us-stocks",
-                regime: str = "uk") -> Any:  # pragma: no cover (it reads the store)
+def run_betting(
+    store_root: Path, pid: str, venue: str = "ibkr-us-stocks", regime: str = "uk"
+) -> Any:  # pragma: no cover (it reads the store)
     """Evaluate one betting, contract or mixed portfolio, record its trial, and save its backtest.
 
     A betting portfolio (#1529) reads match tables. A contract portfolio reads Kalshi's

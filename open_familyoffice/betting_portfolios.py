@@ -15,9 +15,9 @@ bankroll.
 - **A rebalance** is at the first date of each period of the portfolio's horizon. It sets each
   sleeve to its weight of the bankroll. Between rebalances, the sleeves drift. Money moved in
   or out of a betting or contract sleeve is cash, so it costs nothing. Money moved in or out
-  of a price sleeve pays the venue's costs (:func:`price_sleeves.moving_cost`), except at the
-  first rebalance, where each sleeve's own run paid to open its positions. The bankroll pays
-  the costs, and the weights then split what is left.
+  of a price sleeve pays the venue's costs (:func:`price_sleeves.moving_cost`). The first
+  rebalance is free, because each sleeve's own run paid to open its positions. The bankroll
+  pays the costs, and the weights then split what is left.
 - **The weights** are fixed or equal, or a windowed rule of :mod:`portfolio_weights`. A
   windowed rule reads each sleeve's returns less the bill rate on the ``window`` dates before
   the rebalance. A sleeve that bet on none of those dates has excess returns of 0, so it gets
@@ -57,8 +57,8 @@ MIXED = "mixed"  # a portfolio that holds two or more kinds, as sleeves (#1709)
 
 # A sleeve's run alone: of a betting, a contract or a price strategy.
 Replay = betting.Replay | event_replay.Replay | PriceSleeve
-# The venue's cost of moving money in or out of a sleeve: (its id, the calendar's index, the
-# money moved), with money as a share of the starting bankroll.
+# The venue's cost of moving money in or out of a sleeve. Its arguments are the sleeve's id, the
+# calendar's index and the money moved. Money is a share of the starting bankroll.
 Charge = Callable[[str, int, float], float]
 
 

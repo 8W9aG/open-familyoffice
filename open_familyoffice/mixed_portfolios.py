@@ -1,11 +1,15 @@
 """Evaluate a portfolio that holds two or more kinds of strategy, as sleeves (#1709).
 
 A football rule beside an equity rule can't be one run of :func:`harness.simulate`, because the
-football rule has no price bars. So each member runs alone: a betting strategy through
-:func:`betting.replay`, a contract strategy through :func:`event_replay.replay`, and a price
-strategy through ``simulate`` on its own backtest's market (:func:`price_sleeves.sleeve`).
+football rule has no price bars. So each member runs alone, by its kind:
+
+- a betting strategy through :func:`betting.replay`;
+- a contract strategy through :func:`event_replay.replay`;
+- a price strategy through ``simulate``, on its own backtest's market
+  (:func:`price_sleeves.sleeve`).
+
 :func:`betting_portfolios.evaluate` then holds the runs as sleeves of one bankroll, on the union
-of their times, and judges it against cash.
+of their times. It judges the bankroll against cash.
 """
 
 from __future__ import annotations
