@@ -188,8 +188,8 @@ def table(times: Sequence[str], returns: Sequence[float], bills: Sequence[float]
     A reader sees which strategy carried the portfolio, and whether the mix beats its best
     member. A contribution is the member's share of the mean return a period, a year. It
     is the record's share when the record keeps one (``portfolios.contributions``). Else it
-    is the fixed weight times the member's mean return. The portfolio's is its own mean return a year,
-    which the contributions add up to, close to: costs and netting differ.
+    is the fixed weight times the member's mean return. The portfolio's is its own mean
+    return a year, which the contributions add up to, close to: costs and netting differ.
 
     Args:
         times: Each period's end, as ISO 8601.

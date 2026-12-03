@@ -83,11 +83,11 @@ def _portfolio_record(
         backtests.WEIGHTS: {
             sid: round(float(w), backtests.DIGITS) for sid, w in done.get("weights", {}).items()
         },
+        # A betting portfolio's evaluation (#1529) has no contributions yet, so it keeps none.
         backtests.CONTRIBUTIONS: {
-            sid: round(
-                float(done["metrics"][f"contribution {sid} return"]["value"]), backtests.DIGITS
-            )
+            sid: round(float(done["metrics"][key]["value"]), backtests.DIGITS)
             for sid in done.get(backtests.MEMBERS, {})
+            if (key := f"contribution {sid} return") in done["metrics"]
         },
     }
 
