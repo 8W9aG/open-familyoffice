@@ -2,6 +2,12 @@
 
 Draw `draw-1202065427`: a revise draw for a weekly strategy in the commodities market, revising `gold-dollar-trend`. This thesis is committed before any test.
 
+## In brief
+
+- **Claim:** Gold does well unless a rising dollar and a falling gold trend occur together.
+- **Rule:** Each week, hold GLD if the US Dollar Index is below its 126-day mean or GLD is above its own, else bills.
+- **Result:** Sharpe +0.50 against GLD's +0.49 from 2004 to 2026, with a drawdown of 49% against 46%; candidate.
+
 ## The claim
 
 At the start of each week, hold `GLD` when **either** the live, unrevised ICE US Dollar Index (`DX-Y.NYB`, Yahoo Finance daily closes) is below its trailing 126-bar (six-month) moving average **or** `GLD` itself is above its trailing 126-bar moving average. Hold three-month Treasury bills (`DTB3`) only when both conditions fail — that is, when the US dollar is trending higher *and* gold's own six-month trend has turned downward.

@@ -2,6 +2,12 @@
 
 Draw `draw-1203054517`: an explore draw for a daily strategy in the commodities market. This thesis was written before any test.
 
+## In brief
+
+- **Claim:** The exchange rates of commodity exporters forecast commodity prices.
+- **Rule:** Each day, hold DBA, DBB, DBE, USO and SLV in equal shares while the Australian, New Zealand and Canadian dollar basket has risen over 63 days, else bills.
+- **Result:** Sharpe +0.01 against the equal-weight book's +0.20 from 2006 to 2026, with a drawdown of 47% against 78%; rejected.
+
 ## The claim
 
 The exchange rates of commodity exporters forecast commodity prices. So hold five commodity ETFs while a basket of three commodity currencies (the Australian, New Zealand and Canadian dollars, against the US dollar) has risen over the last quarter, and hold bills while it has fallen. Checked each day, this keeps more of the commodities' return per unit of risk than holding the five all the time.

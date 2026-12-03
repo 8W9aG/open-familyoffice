@@ -2,6 +2,12 @@
 
 Draw `draw-1202124044`: an explore draw for a quarterly strategy in the futures market. This thesis was written before any test.
 
+## In brief
+
+- **Claim:** Treasury futures earn more when yields are higher than five years ago, so hold them then.
+- **Rule:** Each quarter, hold ZN and ZB in equal shares while the 10-year yield is above its value 1260 days ago, else bills.
+- **Result:** Sharpe -0.34 against 1/N's -0.25 from 2000 to 2026, with a drawdown of 26% against 40%; rejected.
+
 ## The claim
 
 Bonds are cheap when their yield has risen a long way, and cheap assets earn more. So at the start of each quarter, hold 10-year and 30-year Treasury note and bond futures (ZN and ZB) in equal shares while the 10-year Treasury yield is higher than it was five years earlier, and bills otherwise. The book earns more per unit of risk than holding the two throughout.

@@ -2,6 +2,12 @@
 
 Draw `draw-1202021744`: a revision draw for a monthly strategy in the equities market, revising `spin-offs`. This thesis is committed before any test.
 
+## In brief
+
+- **Claim:** Spun-off companies gain most in their second year, and a cap on each position cuts the trading that hurt the first test.
+- **Rule:** Hold each spinco from 60 to 730 days after its Form 10 distribution, in equal shares capped at 20%, with idle capital in bills.
+- **Result:** Sharpe +0.40 against 1/N's +0.44 from 2001 to 2026, with a drawdown of 66% against 62%; candidate.
+
 ## The claim
 
 Across the same 70-spinco Form 10 universe as `spin-offs`, buy each spun-off company 60 calendar days after its Form 10 distribution date (`entry_days: 60`, about 40 trading days) and hold it through 730 calendar days (`exit_days: 730`, two years), in equal shares **capped at 20% per spinco** (`max_weight: 0.20`) with idle capital earning three-month Treasury bills (`DTB3`). Benchmark against the same default `1/N` buy-and-hold of the universe.

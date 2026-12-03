@@ -2,6 +2,12 @@
 
 Draw `draw-1202035742`: an explore draw for a weekly strategy in the futures market. This thesis is committed before any test.
 
+## In brief
+
+- **Claim:** Equal risk in equity and Treasury futures at a volatility target beats equal-notional buy and hold of the same four contracts.
+- **Rule:** Each week, hold ES, NQ, ZN and ZB with inverse-volatility weights, scaled to 10% volatility with a gross cap of 2.0.
+- **Result:** Sharpe -0.10 against buy and hold's +0.26 from 2000 to 2026, with a drawdown of 34% against 70%; rejected.
+
 ## The claim
 
 At the start of each week, hold the four liquid US equity-index and Treasury futures (`ES`, `NQ`, `ZN`, `ZB`) with inverse-volatility weights (`1/σ` over the past 60 trading days), scaled to a 10% annualised portfolio volatility target up to a 2.0× gross exposure cap (`leverage: 2.0`).

@@ -2,6 +2,12 @@
 
 Draw `draw-1202135303`: an explore draw for a weekly strategy in the futures market. This thesis was written before any test.
 
+## In brief
+
+- **Claim:** The ratio of copper to gold reads growth expectations, and it forecasts Treasury yields.
+- **Rule:** Each week, hold ZN long when gold has beaten copper over 13 weeks, and short when copper has beaten gold.
+- **Result:** Sharpe -0.01 against ZN's -0.33 from 2000 to 2026, with a drawdown of 24% against 28%; rejected.
+
 ## The claim
 
 Copper's price follows industrial demand, and gold's price follows fear and real interest rates. So the ratio of copper to gold is a market reading of growth expectations, and 10-year Treasury yields move with it. Hold the 10-year Treasury note future (ZN) long when gold has beaten copper over the last 13 weeks, and short when copper has beaten gold. Rebalance weekly. The past 13 weeks of the ratio predict the next week's bond return: falling growth expectations come before falling yields and rising bond prices.

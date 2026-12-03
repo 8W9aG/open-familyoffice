@@ -2,6 +2,12 @@
 
 Draw `draw-1203051803`: a revise draw for an hourly strategy in the crypto market, on `eth-btc-ratio-hourly`. This thesis was written before any test.
 
+## In brief
+
+- **Claim:** The relative trend of bitcoin and ether continues, so following it earns a positive return after costs.
+- **Rule:** Each hour, hold long the coin of BTC-USD and ETH-USD with the higher 504-hour return, and short the other, in equal halves.
+- **Result:** Sharpe -10.11 against 1/N's -0.42 from 2024 to 2026, with a drawdown of 100% against 62%; rejected.
+
 ## The claim
 
 `eth-btc-ratio-hourly` lost before costs: when the bitcoin-to-ether ratio stretched, the stretch kept going more often than it reversed. So the revision turns the bet around and follows the relative trend. Each hour, hold long the coin with the higher return over the last three weeks, and short the other, in equal halves. The pair earns a positive return after costs, with little exposure to crypto as a whole.

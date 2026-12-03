@@ -1,5 +1,11 @@
 # Short the Australian and New Zealand dollars in Sydney trading hours
 
+## In brief
+
+- **Claim:** The Australian and New Zealand dollars fall against the US dollar in Sydney trading hours.
+- **Rule:** Each hour, hold AUDUSD and NZDUSD short from 09:00 to 17:00 Sydney time in equal shares, else bills.
+- **Result:** Sharpe -2.75 and -8.6% a year, against bills' +4.4% a year, from 2024 to 2026, with a drawdown of 23%; rejected.
+
 ## The claim
 
 The Australian and New Zealand dollars fall against the US dollar in Sydney trading hours, 09:00 to 17:00 Australia/Sydney time. A rule that holds AUDUSD and NZDUSD short in those hours, and bills at other times, earns a positive return after costs.

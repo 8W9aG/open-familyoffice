@@ -2,6 +2,12 @@
 
 Draw `draw-1202234933`: an explore draw for a weekly strategy in the bond market. This thesis was written before any test.
 
+## In brief
+
+- **Claim:** Stock returns lead the returns of high-yield bonds.
+- **Rule:** Each week, hold HYG when SPY's 5-day return is above 0, else bills.
+- **Result:** Sharpe -0.37 against HYG's +0.25 from 2007 to 2026, with a drawdown of 40% against 35%; rejected.
+
 ## The claim
 
 Stock returns lead the returns of high-yield corporate bonds. So at the start of each week, hold HYG, the iShares high-yield corporate bond ETF, when SPY's return over the last 5 daily bars is above 0, and three-month bills otherwise. The rule earns more per unit of risk than HYG bought and held.

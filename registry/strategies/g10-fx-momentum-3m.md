@@ -2,6 +2,12 @@
 
 Draw `draw-1202081023`: an explore draw for a monthly strategy in the FX market. This thesis is committed before any test.
 
+## In brief
+
+- **Claim:** Currency pairs keep moving the way their last three months moved.
+- **Rule:** Each month, hold each of seven G10 pairs long if its 63-day return is positive and short if negative, weighted by inverse volatility.
+- **Result:** Sharpe -0.04 and +1.7% a year, against bills' +2.3% a year, from 1997 to 2026, with a drawdown of 28%; rejected.
+
 ## The claim
 
 At the start of each month, evaluate all seven major G10 US dollar currency pairs (`EURUSD`, `USDJPY`, `GBPUSD`, `AUDUSD`, `NZDUSD`, `USDCAD`, `USDCHF`). Go long each pair whose trailing 63-bar (three-month) spot return is positive and short each pair whose trailing 63-bar spot return is negative (`side: sign`), weighted inversely by trailing 63-bar daily return volatility and scaled to unit gross exposure. Because `side: sign` is invariant to quote direction, the rule always holds the appreciating currency against the depreciating currency across both `XXXUSD` and `USDXXX` conventions, earning both spot moves and exact point-in-time three-month OECD interest-rate carry (`#1081`, `#1130`) on top of three-month US Treasury bill collateral (`DTB3`). Over 2003–2026, three-month volatility-weighted momentum across all seven G10 pairs should diversify single-pair noise, keep turnover lower than one-month formation, and earn positive net excess return after spreads over three-month Treasury bills (`benchmark: cash`).

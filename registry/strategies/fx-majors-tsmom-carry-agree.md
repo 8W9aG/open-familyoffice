@@ -2,6 +2,12 @@
 
 Draw `draw-1203012657`: a revise draw for a weekly FX strategy. It revises `fx-majors-tsmom`, and it is trial 3 in the `fx-majors-tsmom` family. The earlier units stay published unchanged. This thesis is committed before any test.
 
+## In brief
+
+- **Claim:** Trend in the seven major dollar pairs earns more when the pair's carry points the same way.
+- **Rule:** Each week, hold a pair long when its price is above its one-year average and its carry is positive, short when both are negative, else bills.
+- **Result:** Sharpe -0.34 and -1.4% a year, against bills' +1.8% a year, from 2002 to 2026, with a drawdown of 52%; rejected.
+
 ## What failed in the family
 
 - **`fx-majors-tsmom` (trial 1)** held all seven pairs every week, long or short by the sign of the 12-month return. It earned a little before costs. Costs took 58% of its Sharpe ratio, and after Moskowitz, Ooi and Pedersen's 2009 sample end its net Sharpe ratio was −0.13.

@@ -2,6 +2,12 @@
 
 Draw `draw-1202125627`: a revise draw for a quarterly strategy in the FX market, revising `eurusd-real-value-band` (trial 4 in the `fx-five-year-value` family). All prior family members (`fx-five-year-value`, `eurusd-real-value`, and `eurusd-real-value-band`) remain published unchanged. This thesis is committed before any test.
 
+## In brief
+
+- **Claim:** Five-year currency value works across seven G10 dollar pairs when a threshold band skips small misalignments.
+- **Rule:** Each quarter, hold a pair long if its base currency fell more than 10% over five years, short if it rose more than 10%, else bills.
+- **Result:** Sharpe -0.09 and +1.2% a year, against bills' +1.8% a year, from 2001 to 2026, with a drawdown of 22%; rejected.
+
 ## What failed in `eurusd-real-value-band`
 
 Trial 3 (`eurusd-real-value-band`) added a ±10% nonlinear purchasing-power-parity (PPP) threshold band to `eurusd-real-value` on `EURUSD` alone. The band worked strongly in the right direction: net Sharpe doubled (+0.14 → +0.28), cumulative net return nearly doubled (+19.8% → +36.7%), max drawdown shrank (−32.8% → −19.1%), trading costs stayed low (10.2% of capital / 23% of gross Sharpe, passing `trading speed`), and outer-tail `EURUSD` quarters (`score > +10%`) delivered **+0.69%/quarter spot reversion (+2.74%/yr, 61.9% win rate)** vs −0.05%/quarter inside `[0, +10%]`.

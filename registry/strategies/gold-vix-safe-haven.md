@@ -2,6 +2,12 @@
 
 Draw `draw-1201223101`: an explore draw for a daily strategy in the commodities market. This thesis is committed before any test.
 
+## In brief
+
+- **Claim:** Gold is a safe haven for a short time when equity fear spikes.
+- **Rule:** Each day, hold GLD when the VIX is more than one standard deviation above its 252-day mean, else bills.
+- **Result:** Sharpe -0.03 against GLD's +0.49 from 2004 to 2026, with a drawdown of 27% against 46%; rejected.
+
 ## The claim
 
 Each trading day, hold `GLD` when the Cboe Volatility Index (`VIXCLS`) is more than one standard deviation above its trailing 252-day mean. Hold three-month Treasury bills otherwise. This rule captures gold's short-lived safe-haven bid during equity stress episodes while sitting in bills during calm markets, producing a higher Sharpe ratio and smaller drawdown than buying and holding `GLD`.

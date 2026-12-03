@@ -2,6 +2,12 @@
 
 A revision of `crypto-intraday-momentum` for #1260. `crypto-intraday-momentum` stays published unchanged. This thesis was written before any test.
 
+## In brief
+
+- **Claim:** Read from the right bar, the first UTC hour predicts the last UTC hour in bitcoin and ether, and the rule beats holding both.
+- **Rule:** Hold BTC-USD and ETH-USD long or short from 23:00 to 24:00 UTC in the direction of the 00:00 to 01:00 return, else bills.
+- **Result:** Sharpe -27.05 against 1/N's -0.43 from 2024 to 2026, with a drawdown of 100% against 61%; rejected.
+
 ## What failed in `crypto-intraday-momentum`
 
 #1235 made `clock` read the start of the bar that a rule acts on, and the order fills at that bar's close. At the 22:00 UTC decision, the newest closed bar is 21:00, so `lag(price, 22)` ends at 00:00 and reads the 23:00 to 24:00 hour of the day before. With `first: 21`, it ends at 01:00, so the signal is the 00:00 to 01:00 UTC return that the write-up names.

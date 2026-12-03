@@ -2,6 +2,12 @@
 
 Draw `draw-1202085054`: an explore draw for a quarterly portfolio in the equities market (the first quarterly-rebalanced, pure-equities portfolio in the registry). This thesis is committed before any test.
 
+## In brief
+
+- **Claim:** Inverse-volatility weights over a macro timing rule and a value selector beat equal weights and the equity market.
+- **Rule:** Hold `equity-premium-timing` and `graham-defensive`, weighted in inverse proportion to their volatility over 63 daily bars, with quarterly rebalancing.
+- **Result:** Sharpe +0.33 against buy and hold's +0.50 from 1962 to 2026, with a drawdown of 40% against 56%; candidate.
+
 ## The claim
 
 Combine the registry's two quarterly pure-equity strategies — `equity-premium-timing` (top-down macro timing of `SPY` on the 10-year minus 3-month Treasury term spread) and `graham-defensive` (bottom-up Benjamin Graham XBRL defensive value and quality selection across the S&P 100) — using diagonal **inverse-volatility weighting** (`weighting: inverse_volatility`, trailing `window: 63` daily bars, one trading quarter) with zero mean-return estimation, rebalanced quarterly.

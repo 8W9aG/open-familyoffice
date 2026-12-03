@@ -2,6 +2,12 @@
 
 Draw `draw-1201232356`: a revise draw for `gold-real-yield` (weekly strategy in the commodities market). This revision is a new trial in the same rule family (`DFII10 - lag(DFII10, lookback) < zero`), keeping `gold-real-yield` published unchanged. This thesis is committed before any test.
 
+## In brief
+
+- **Claim:** Real yields move in long cycles, so a 12-month fall in the real yield comes before gold gains.
+- **Rule:** Each week, hold GLD if the 10-year TIPS yield is below its level 252 days before, else bills.
+- **Result:** Sharpe +0.23 against GLD's +0.49 from 2004 to 2026, with a drawdown of 44% against 46%; rejected.
+
 ## What failed in `gold-real-yield`
 
 `gold-real-yield` (#1065) held `GLD` weekly when the 10-year TIPS yield (`DFII10`) was lower than 20 daily bars (four weeks) earlier, and bills otherwise. It reached verdict `candidate` (DSR 0.997) with a smaller drawdown than `GLD` (−39.2% vs −45.6%), but failed its thesis on two counts:

@@ -2,6 +2,12 @@
 
 Draw `draw-1202135628`: a revise draw for a weekly strategy in the FX market, revising `fx-majors-tsmom` (trial 2 in the `fx-majors-tsmom` family). The original `fx-majors-tsmom` remains published unchanged. This thesis is committed before any test.
 
+## In brief
+
+- **Claim:** Requiring a 12-month and a 3-month trend to agree makes currency momentum earn more than bills.
+- **Rule:** Each week, hold each of seven major FX pairs long or short when its 252-day and 63-day returns agree, weighted by inverse volatility, else bills.
+- **Result:** Sharpe -0.45 and -0.7% a year, against bills' +2.2% a year, from 1997 to 2026, with a drawdown of 57%; rejected.
+
 ## What failed in `fx-majors-tsmom`
 
 Trial 1 (`fx-majors-tsmom`) held all seven major G10 US-dollar pairs (`EURUSD`, `USDJPY`, `GBPUSD`, `AUDUSD`, `NZDUSD`, `USDCAD`, `USDCHF`) every week with binary `sign(return(price, 252))` and equal weights against the default buy-and-hold benchmark. Even after `ibkr-fx` (#1189) replaced the stock per-share fee with IBKR Pro's 0.20 bp (USD 2.00 minimum) spot FX commission — lifting `fx-majors-tsmom` from −0.8%/yr to +1.4%/yr net (+50.3% total, Sharpe +0.21, DSR 0.874, passing `StepM`) — four concrete weaknesses kept it `rejected`:

@@ -4,6 +4,12 @@ Draw `draw-1203053205`: an explore draw for a quarterly portfolio in the sports 
 
 The draw suggested `bitcoin-attention`, `football-favourites-southern-europe`, `futures-risk-parity-unlevered`, `g10-fx-carry`, `gold-vix-safe-haven` and `yen-stress-exit`, with `hrp` weighting. The betting-portfolio harness can't hold a betting strategy beside a price strategy (#1529), so only football rules can be members. `football-favourites-southern-europe` acts daily, so it is left out for the draw's quarterly horizon. HRP is left out because `football-three-rules-hrp` already tested it on football sleeves.
 
+## In brief
+
+- **Claim:** Inverse-volatility weights give the slow football betting rules a higher Sharpe ratio over cash than each rule alone.
+- **Rule:** Hold `football-promoted-away-start`, `football-flb-calibration` and `football-cod-overreaction`, weighted in inverse proportion to their volatility over 500 dates, with monthly rebalancing.
+- **Result:** Sharpe -0.15 and -0.6% a year, against bills' +1.9% a year, from 2000 to 2026, with a drawdown of 39%; rejected.
+
 ## The members
 
 The rule that chooses the members does not read their results: every football rule with a betting replay whose horizon is quarterly or monthly. These are the slow rules. They are:

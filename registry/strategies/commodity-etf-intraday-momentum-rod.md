@@ -2,6 +2,12 @@
 
 Draw `draw-1202101149`: a revise draw for `commodity-etf-intraday-momentum-timed` (`strategies`, `commodities`, `hourly`), adding trial 3 to `family: commodity-etf-intraday-momentum`. `commodity-etf-intraday-momentum` and `commodity-etf-intraday-momentum-timed` stay published unchanged. This thesis is committed before any test.
 
+## In brief
+
+- **Claim:** The return from the previous close to 14:30 predicts the last half hour in gold and silver ETFs.
+- **Rule:** Each day, hold GLD and SLV long in the last half hour, 50% each, if their return from the previous close to 14:30 is above zero, else bills.
+- **Result:** Sharpe -1.91 and -0.3% a year, against bills' +4.4% a year, from 2024 to 2026, with a drawdown of 7%; rejected.
+
 ## What failed in `commodity-etf-intraday-momentum-timed`
 
 `commodity-etf-intraday-momentum-timed` was rejected (−43.6% net / −17.9%/yr vs +90.6% for 1/N of `GLD`, `SLV`, and `USO`; Sharpe −6.59; DSR 0.000 over 2 trials) for four concrete reasons:

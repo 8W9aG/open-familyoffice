@@ -2,6 +2,12 @@
 
 Draw `draw-1201220519`: an explore draw for a weekly strategy in the commodities market. The draw suggested GLD, the one tradable commodity ticker that the registry has. This thesis was written before any test.
 
+## In brief
+
+- **Claim:** Gold gains when the real yield falls, and real yields move in long trends.
+- **Rule:** Each week, hold GLD if the 10-year TIPS yield is below its level 20 days before, else bills.
+- **Result:** Sharpe +0.45 against GLD's +0.49 from 2004 to 2026, with a drawdown of 39% against 46%; candidate.
+
 ## The claim
 
 At the start of each week, hold GLD if the 10-year TIPS yield (FRED's `DFII10`) is lower than it was 20 daily bars before, which is about four weeks. Hold bills otherwise. This rule earns more after costs than holding GLD, with a smaller drawdown, because it is out of gold during the long rises in the real yield.

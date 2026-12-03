@@ -2,6 +2,12 @@
 
 Draw `draw-1202040735`: an explore draw for a daily strategy in the bonds market. This thesis was written before any test.
 
+## In brief
+
+- **Claim:** Treasuries rise in the last days of the month, so hold them only then.
+- **Rule:** Hold IEF while three or fewer trading days remain in the calendar month, else bills.
+- **Result:** Sharpe -0.56 against IEF's +0.20 from 2002 to 2026, with a drawdown of 19% against 25%; rejected.
+
 ## The claim
 
 Treasury notes earn an excess return in the last few trading days of each month, when bond index funds buy to match their index's month-end duration extension. So hold IEF, the 7–10 year Treasury ETF, over the last 3 trading days of each month, through the month's last close, and hold bills otherwise. The book earns more than bills after costs.

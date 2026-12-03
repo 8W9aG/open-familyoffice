@@ -2,6 +2,12 @@
 
 Draw `draw-1202093839`: an explore draw for a weekly strategy in the futures market. This thesis is committed before any test.
 
+## In brief
+
+- **Claim:** A one-standard-deviation breakout filters out sideways whipsaws and captures lasting trends, so it beats three-month Treasury bills after costs and tax.
+- **Rule:** Each week, hold long each of five futures whose 63-day z-score is above 1.0, weighted by inverse volatility with a cap of 25%, else bills.
+- **Result:** Sharpe -0.33 and -1.0% a year, against bills' +1.9% a year, from 2000 to 2026, with a drawdown of 48%; rejected.
+
 ## The claim
 
 At the start of each week, evaluate the standardized 63-day price breakout `zscore(price, 63)` across the five drawn regulated CME/CBOT futures: 10-year US Treasury notes (`ZN`), soybeans (`ZS`), Chicago SRW wheat (`ZW`), live cattle (`LE`), and corn (`ZC`). Hold long every contract whose front-month close stands more than one trailing-quarter standard deviation above its 63-day simple moving average (`zscore(price, 63) > 1.0`), weighted inversely by trailing 63-day daily volatility and capped at 25% of capital per contract so unallocated slots earn three-month Treasury bills (`DTB3`).

@@ -2,6 +2,12 @@
 
 Draw `draw-1202015352`: an explore draw for a monthly strategy in the commodities market. This thesis is committed before any test.
 
+## In brief
+
+- **Claim:** Commodity sector ETFs with strong 12-month returns keep rising.
+- **Rule:** At the start of each month, hold up to the top two of GLD, SLV, DBB, DBA and DBE by 252-day return, if it is above zero, weighted by inverse volatility and capped at 50% each, else bills.
+- **Result:** Sharpe +0.28 against the equal-weight book's +0.49 from 2004 to 2026, with a drawdown of 54% against 46%; candidate.
+
 ## The claim
 
 At the start of each month, rank five regulated NYSE Arca commodity sector ETFs — gold (`GLD`), silver (`SLV`), base metals (`DBB`), agriculture (`DBA`), and energy (`DBE`) — on their trailing 252-day (~12-month) return. Hold long up to the top two sectors (`holdings: 2`) whose 252-day return is strictly positive, weighted inversely by their 63-day volatility and capped at 50% per ETF (`cap: 0.50`) so any unfilled slots earn three-month Treasury bills (`DTB3`). Benchmark against `1/N` of the five commodity sector ETFs bought and held.

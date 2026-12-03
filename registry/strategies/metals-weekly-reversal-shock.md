@@ -2,6 +2,12 @@
 
 Draw `draw-1202000759`: a revise draw for `metals-weekly-reversal` (weekly strategy in the futures market). This revision keeps `metals-weekly-reversal` published unchanged and addresses the turnover and cost failure that destroyed it (#1106). This thesis is committed before any test.
 
+## In brief
+
+- **Claim:** Only large weekly drops in metals reverse, so trading only those cuts costs.
+- **Rule:** Each week, hold the worst of GC, SI and HG when its standardised 5-day drop is extreme, else bills.
+- **Result:** Sharpe -0.14 and -0.3% a year, against bills' +1.9% a year, from 2000 to 2026, with a drawdown of 48%; rejected.
+
 ## What failed in `metals-weekly-reversal`
 
 `metals-weekly-reversal` (#1106) bought the worst trailing five-day decliner among COMEX `GC`, `SI` and `HG` every week whenever any metal was below zero, and held bills otherwise. It failed completely (`rejected`, DSR 0.042, −93.7% net total / −10.0%/yr vs +5.8%/yr for 1/N metals) for two concrete reasons:

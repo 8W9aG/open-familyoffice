@@ -2,6 +2,12 @@
 
 Draw `draw-1203001156`: a revise draw for a quarterly strategy in the commodities market. It revises `commodities-in-inflation`, and it is the second trial of that family. This thesis was written before any test.
 
+## In brief
+
+- **Claim:** High inflation favours commodities, but only those still rising, as CPI lags the commodity cycle.
+- **Rule:** At the start of each quarter, hold each of DBA, DBB, DBE, GLD and SLV, a fifth each, while CPI has risen more than 3% over a year and the fund's 63-day return is above zero, else bills.
+- **Result:** Sharpe -0.02 against the equal-weight book's +0.51 from 2005 to 2026, with a drawdown of 25% against 46%; rejected.
+
 ## The claim
 
 High inflation is a regime in which commodities tend to do well, but CPI lags the commodity cycle. So a fund that is in the regime and is also still rising over the last quarter is worth holding, and a fund that has already turned down is not. At the start of each quarter, hold each of the five commodity ETFs, a fifth of the book each, while US CPI has risen more than 3% over the past year and the fund's own 63-day return is above 0. A fund that fails either test leaves its fifth in bills. The book earns a higher Sharpe ratio than its parent and than holding the five throughout.

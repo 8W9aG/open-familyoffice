@@ -2,6 +2,12 @@
 
 Draw `draw-1203000053`: an explore draw for a weekly strategy in the commodities market. This thesis was written before any test.
 
+## In brief
+
+- **Claim:** USO earns more after a quarter of backwardation in the crude curve than after contango.
+- **Rule:** Each week, hold USO while its 63-day return exceeds that of CL, else bills.
+- **Result:** Sharpe -0.26 against USO's -0.03 from 2000 to 2026, with a drawdown of 98% against 98%; rejected.
+
 ## The claim
 
 USO, which holds front-month WTI futures, earns more in the weeks after the crude curve was in backwardation than in the weeks after it was in contango. A rule that holds USO only after a quarter of backwardation, and holds bills otherwise, beats buy-and-hold of USO after costs.

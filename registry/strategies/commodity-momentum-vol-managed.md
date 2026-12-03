@@ -2,6 +2,12 @@
 
 Draw `draw-1202115311`: a revise draw for `commodity-momentum` (`strategies`, `futures`, `quarterly`), adding trial 3 to `family: commodity-momentum`. Prior trials (`commodity-momentum` and `commodity-momentum-long-broad`) stay published unchanged. This thesis is committed before any test.
 
+## In brief
+
+- **Claim:** Six-month risk-adjusted momentum with a volatility target beats raw 12-month momentum in commodity futures.
+- **Rule:** At the start of each quarter, hold up to the top three of seven futures by six-month return over volatility, if it is above zero, with a 10% volatility target, else bills.
+- **Result:** Sharpe +0.07 and +2.0% a year, against bills' +1.9% a year, from 2000 to 2026, with a drawdown of 55%; rejected.
+
 ## What failed in `commodity-momentum` and `commodity-momentum-long-broad`
 
 The original `commodity-momentum` (trial 1, `rejected`, −96.6% net, −12.1%/yr, DSR 0.000) forced long-short positions on four contracts including crude oil (`CL`, negative 2020-04-20 close). Its long-only seven-contract revision, `commodity-momentum-long-broad` (trial 2, `rejected`, +92.0% net / +2.5%/yr vs +65.3% / +1.9%/yr cash, Sharpe +0.23, DSR 0.459), passed `excess after costs and tax`, `tax`, and `regulated venues`, yet failed for three clear reasons:

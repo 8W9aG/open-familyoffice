@@ -2,6 +2,12 @@
 
 Draw `draw-1202051654`: a revise draw for `spy-intraday-momentum` (`strategies`, `equities`, `hourly`). This thesis is committed before any test.
 
+## In brief
+
+- **Claim:** SPY's last half-hour follows its first-hour move when the penultimate hour agrees, so trading only on agreement beats cash.
+- **Rule:** Hold SPY from 15:30 to 16:00, long when the first-bar and penultimate-hour returns are both positive, short when both are negative, else bills.
+- **Result:** Sharpe -0.95 and +1.9% a year, against bills' +4.4% a year, from 2024 to 2026, with a drawdown of 4%; rejected.
+
 ## The claim
 
 At 15:30 New York time (the close of the 14:30 hourly bar), hold `SPY` long over the final half-hour (`15:30` to `16:00`) when both the first-bar return (`r_1`, previous day's last close to `10:30`) and the penultimate-hour return (`r_12`, `14:30` to `15:30`) are positive, hold `SPY` short over the final half-hour when both are negative, and hold three-month Treasury bills whenever the two signals disagree or outside the final half-hour.
