@@ -7,7 +7,7 @@ from pathlib import Path
 import pytest
 
 from open_familyoffice import units
-from open_familyoffice.units import REGISTRY, RegistryError, load
+from open_familyoffice.units import REGISTRY, RegistryError, Source, load
 
 DATASET = """
 name: Prices
@@ -694,6 +694,84 @@ def test_no_strategy_may_hold_an_untradable_ticker(root):
     )
     with pytest.raises(RegistryError, match=r"^strategies/[\w-]+: AAA can't be traded$"):
         load(root)
+
+
+COIN = """
+name: A coin
+market: crypto
+venue: {venue}
+regulated: {regulated}
+currency: USD
+{tradable}
+sources:
+  - dataset: prices
+    symbol: COIN-USD
+"""
+
+
+@pytest.mark.parametrize("tradable", ["", "tradable: true"])
+def test_a_tradable_coin_needs_a_regulated_venue(root, tradable):
+    _write(
+        root,
+        "tickers",
+        "COIN-USD",
+        COIN.format(venue="A composite", regulated="false", tradable=tradable),
+    )
+    with pytest.raises(
+        RegistryError,
+        match=r"/tickers/COIN-USD\.yaml: a tradable crypto ticker "
+        r"needs a regulated venue: take its prices from coinbase-exchange, or set "
+        r"tradable: false$",
+    ):
+        load(root)
+
+
+def test_a_coin_that_is_only_a_signal_may_be_unregulated(root):
+    _write(
+        root,
+        "tickers",
+        "COIN-USD",
+        COIN.format(venue="A composite", regulated="false", tradable="tradable: false"),
+    )
+    coin = load(root).tickers["COIN-USD"]
+    assert (coin.tradable, coin.regulated) == (False, False)
+
+
+def test_a_coin_on_a_regulated_venue_is_tradable(root):
+    _write(
+        root,
+        "tickers",
+        "COIN-USD",
+        COIN.format(venue="Coinbase Exchange", regulated="true", tradable=""),
+    )
+    coin = load(root).tickers["COIN-USD"]
+    assert (coin.tradable, coin.regulated, coin.venue) == (True, True, "Coinbase Exchange")
+
+
+def test_another_market_may_trade_on_an_unregulated_venue(root):
+    _write(
+        root,
+        "tickers",
+        "COIN-USD",
+        COIN.format(venue="A composite", regulated="false", tradable="").replace(
+            "market: crypto", "market: equities"
+        ),
+    )
+    coin = load(root).tickers["COIN-USD"]
+    assert (coin.tradable, coin.regulated) == (True, False)
+
+
+def test_the_registry_coins_trade_on_coinbase():
+    reg = load()
+    for coin in ("BTC-USD", "ETH-USD"):
+        ticker = reg.tickers[coin]
+        assert (ticker.market, ticker.regulated, ticker.venue) == (
+            "crypto",
+            True,
+            "Coinbase Exchange",
+        )
+        assert ticker.sources == (Source("coinbase-exchange", coin),)
+        assert ticker.hourly is None
 
 
 def test_contract_and_chain_stay_importable_from_units():

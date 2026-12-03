@@ -49,8 +49,9 @@ FUTURES, OPTIONS, FUTURES_OPTIONS = "futures", "options", "futures options"
 # A series that describes the economy, such as CPI or GDP. It doesn't trade (#560).
 ECONOMIC = "economic"
 PREDICTION = "prediction markets"  # a series of event contracts, such as Kalshi's Fed markets
+CRYPTO = "crypto"  # a coin; a tradable one must trade on a regulated venue (#1701)
 MARKETS = (
-    "equities", "bonds", FX, "commodities", "crypto", "sports betting", PREDICTION,
+    "equities", "bonds", FX, "commodities", CRYPTO, "sports betting", PREDICTION,
     FUTURES, OPTIONS, FUTURES_OPTIONS, ECONOMIC)  # fmt: skip
 DAILY = "daily"  # the bars of every series, except an hourly unit's
 HOURLY = "hourly"  # the bars of an hourly unit's series, which the store keeps apart (#840)
@@ -262,7 +263,8 @@ def _ticker(path: Path, data: Any) -> Ticker:
 
     Raises:
         RegistryError: A future has no contract, an option no chain, or a ticker has the
-            block of another market. Or a ticker in the economic market is tradable.
+            block of another market. Or a ticker in the economic market is tradable. Or a
+            tradable ticker in the crypto market trades on a venue that is not regulated.
     """
     required = {"name", "market", "venue", "regulated", "currency", "sources"}
     optional = {"contract", "chain", "tradable", "spread", "wikipedia", "aliases", "rates", "fees",
@@ -272,6 +274,14 @@ def _ticker(path: Path, data: Any) -> Ticker:
     tradable = flag(path, "tradable", f["tradable"]) if "tradable" in f else True
     if market == ECONOMIC and tradable:
         raise RegistryError(f"{path}: a ticker in {ECONOMIC} doesn't trade: set tradable: false")
+    regulated = flag(path, "regulated", f["regulated"])
+    # Unregulated venues' prices include wash trades, so a coin that a strategy holds must
+    # trade on a regulated venue. A coin that is only a signal says tradable: false (#1701).
+    if market == CRYPTO and tradable and not regulated:
+        raise RegistryError(
+            f"{path}: a tradable crypto ticker needs a regulated venue: take "
+            "its prices from coinbase-exchange, or set tradable: false"
+        )
     # Only a future has a contract block, and only an option or a futures option a chain.
     wants = {FUTURES: "contract", OPTIONS: "chain", FUTURES_OPTIONS: "chain"}.get(market)
     for block in ("contract", "chain"):
@@ -279,8 +289,7 @@ def _ticker(path: Path, data: Any) -> Ticker:
             raise RegistryError(f"{path}: a ticker in {market} needs a {block} block")
         if block != wants and block in f:
             raise RegistryError(f"{path}: a ticker in {market} has no {block} block")
-    return Ticker(path.stem, f["name"], market, f["venue"],
-                  flag(path, "regulated", f["regulated"]), f["currency"],
+    return Ticker(path.stem, f["name"], market, f["venue"], regulated, f["currency"],
                   _sources(path, "sources", f["sources"], 1),
                   contract(path, f["contract"]) if "contract" in f else None,
                   chain(path, f["chain"]) if "chain" in f else None, tradable,
