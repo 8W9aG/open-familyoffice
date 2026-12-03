@@ -1,8 +1,8 @@
 """The Russell US indexes' reconstitution events, from FTSE Russell's rules (#1685).
 
-The sources are FTSE Russell's construction and methodology (v7.4, November 2026), its
-history of ground-rule updates and "Four decades of Russell reconstitution" (May 2024).
-:func:`russell` gives ``market.russell`` (:mod:`market_events`).
+The first source is FTSE Russell's construction and methodology (v7.4, November 2026). The
+others are its history of ground-rule updates and "Four decades of Russell reconstitution"
+(May 2024). :func:`russell` gives ``market.russell`` (:mod:`market_events`).
 """
 
 from __future__ import annotations
@@ -32,9 +32,9 @@ RANK_DAYS = (date(2017, 5, 12), date(2018, 5, 11), date(2019, 5, 10), date(2020,
 def russell_june(year: int) -> date:
     """The day of June's reconstitution in a year, from the rule that held then.
 
-    To 2006 the last Friday of June. From 2007 the Friday before it when it falls on the
-    28th, 29th or 30th, and from 2013 when it falls on the 29th or 30th ("Four decades of
-    Russell reconstitution", which dates that change to 2013).
+    To 2006, it is the last Friday of June. From 2007, it is the Friday before when the last
+    Friday falls on the 28th, 29th or 30th. From 2013, that holds only for the 29th or 30th.
+    "Four decades of Russell reconstitution" dates that last change to 2013.
 
     Args:
         year: The year, from 2004.

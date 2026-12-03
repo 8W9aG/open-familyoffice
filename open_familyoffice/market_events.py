@@ -1,45 +1,45 @@
 """Index reviews, VIX and weekly option expiries and crypto events, from their rules (#1685).
 
-Each series is in ``macro-calendar``, in :data:`market_calendar.FAMILY`, beside #1394's. A
-closure on NYSE's calendar moves each event that is on a session, as it moves
-``market.expiry``. Each rule holds only from the first event that its source gives, and an
-event is known from :func:`market_calendar.rule_known` of its day, never before the day its
-source announced the rule (:data:`ANNOUNCED`).
+Each series is in ``macro-calendar``, in the family :data:`FAMILY`, beside #1394's. A
+closure on NYSE's calendar moves each event on a session, as it moves ``market.expiry``.
+Each rule holds only from the first event that its source gives. An event is known from
+:func:`market_calendar.rule_known` of its day. It is never known before its source announced
+the rule (:data:`ANNOUNCED`).
 
-- ``market.sp_rebalance`` is S&P DJI's quarterly rebalance, after the close of the third
-  Friday of March, June, September and December, from September 2016. The rule is from S&P
+- ``market.sp_rebalance`` is S&P DJI's quarterly rebalance, from September 2016. It is after
+  the close of the third Friday of March, June, September and December. The rule is from S&P
   DJI's press releases of 1 August 2016 and 4 September 2026. Its methodology PDF refuses
   automated fetches, so earlier years aren't checked. ``moved`` is 1 when a holiday moved it.
-- ``market.msci_review`` is MSCI's index review, as of the close of the last business day of
-  February, May, August and November (GIMI methodology, February 2020, sections 3.4.1 and
-  3.4.2), from November 2007. ``semiannual`` is 1 in May and November. A review whose last
-  session is an early close is left out: MSCI moved the review off such a day (November 2025),
-  so the rule doesn't give its day.
+- ``market.msci_review`` is MSCI's index review, from November 2007. It is as of the close of
+  the last business day of February, May, August and November. The source is MSCI's GIMI
+  methodology of February 2020, sections 3.4.1 and 3.4.2. ``semiannual`` is 1 in May and
+  November. A review on an early close is left out. MSCI moved such a review (November
+  2025), so the rule doesn't give its day.
 - ``market.vix_expiry`` is the final settlement of VIX futures and options (CFE Rule
-  1202(b)): the Wednesday 30 days before the third Friday of the next month, or the session
-  before that Wednesday when the Wednesday or that Friday is a holiday. Its bar is at 09:30 ET,
-  the Special Opening Quotation, an assumed time. It starts after VIX futures began trading on
-  26 March 2004. ``moved`` is 1 when a holiday moved it.
+  1202(b)). It is the Wednesday 30 days before the third Friday of the next month. When that
+  Wednesday or that Friday is a holiday, it is the session before the Wednesday. Its bar is
+  at 09:30 ET, the Special Opening Quotation, an assumed time. It starts after VIX futures
+  began on 26 March 2004. ``moved`` is 1 when a holiday moved it.
 - ``market.spx_weekly`` is each SPX Weeklys (SPXW) expiry at the session's close. Each
   weekday counts from its first expiry in Cboe's circulars (:data:`WEEKLY`). A holiday on a
-  Monday moves its expiry to the next session, and on another weekday to the session before.
-  Two expiries on one session are one bar. ``monday`` to ``friday`` are 1 for the expiries on
-  it, and ``moved`` is 1 when a holiday moved one. The third Friday is left out: it is the
-  monthly expiry, ``market.expiry``.
-- ``market.russell`` is each event of the Russell US indexes' reconstitution, from FTSE
-  Russell's methodology and its history of ground-rule updates, from 2004. ``rank``,
-  ``preliminary``, ``lockdown``, ``recon`` and ``ipo`` say which events are on the bar, and
-  ``december`` is 1 for the second reconstitution, from 2026 (:func:`russell`).
-- ``market.deribit_expiry`` is Deribit's BTC option expiry each day at 08:00 UTC, from 3
-  February 2020, when daily options started. ``weekly`` is 1 on a Friday, ``monthly`` on
-  the last Friday of a month and ``quarterly`` on that of March, June, September and
-  December. Deribit has no holidays.
-- ``market.btc_halving`` is each bitcoin halving at its block's time (:data:`HALVINGS`),
-  with ``height`` and ``reward``, the new reward in bitcoin. It is known only when the block
+  Monday moves its expiry to the next session. A holiday on another weekday moves it to the
+  session before. Two expiries on one session are one bar. ``monday`` to ``friday`` are 1
+  for the expiries on it. ``moved`` is 1 when a holiday moved one. The third Friday is left
+  out, because it is the monthly expiry, ``market.expiry``.
+- ``market.russell`` is each event of the Russell US indexes' reconstitution, from 2004
+  (:func:`russell_calendar.russell`). ``rank``, ``preliminary``, ``lockdown``, ``recon`` and
+  ``ipo`` say which events are on the bar. ``december`` is 1 for the second reconstitution,
+  from 2026.
+- ``market.deribit_expiry`` is Deribit's BTC option expiry each day at 08:00 UTC. It starts
+  on 3 February 2020, when daily options started. ``weekly`` is 1 on a Friday. ``monthly`` is
+  1 on the last Friday of a month. ``quarterly`` is 1 on the last Friday of March, June,
+  September and December. Deribit has no holidays.
+- ``market.btc_halving`` is each bitcoin halving at its block's time (:data:`HALVINGS`). It
+  has ``height`` and ``reward``, the new reward in bitcoin. It is known only when the block
   is mined.
-- ``market.ahead2`` is one bar for each weekday at 00:00 ET, as ``market.ahead``, with the
-  weekdays to the next event of each kind in :data:`AHEAD`. The halvings aren't in it,
-  because each is known only when it happens.
+- ``market.ahead2`` is one bar for each weekday at 00:00 ET, as ``market.ahead`` is. It
+  has the weekdays to the next event of each kind in :data:`AHEAD`. The halvings aren't in
+  it, because each is known only when it happens.
 """
 
 from __future__ import annotations
@@ -91,8 +91,8 @@ VIX_AT = time(9, 30)  # the Special Opening Quotation, at the open: an assumed t
 DERIBIT_FIRST = date(2020, 2, 3)  # Deribit's first daily BTC option
 DERIBIT_AT = time(8)  # in UTC
 
-# Each weekday's first SPXW expiry and the day it was listed, from Cboe's circulars: Friday
-# IC05-137, Wednesday RG16-024, Monday RG16-119, Tuesday and Thursday C2022041300.
+# Each weekday's first SPXW expiry and the day it was listed, from Cboe's circulars. They are
+# IC05-137 (Friday), RG16-024 (Wednesday), RG16-119 (Monday) and C2022041300 (the rest).
 WEEKLY = {
     4: (date(2005, 11, 4), date(2005, 10, 28)),
     2: (date(2016, 3, 2), date(2016, 2, 23)),
@@ -154,8 +154,8 @@ def msci_reviews(cal: Calendar) -> list[Event]:
 def vix_expiries(cal: Calendar) -> list[Event]:
     """The final settlement of VIX futures and options, at the open (:data:`VIX_AT`).
 
-    The Wednesday 30 days before the third Friday of the next month, or the session before
-    that Wednesday when the Wednesday or the Friday is a holiday.
+    It is the Wednesday 30 days before the third Friday of the next month. When the Wednesday
+    or the Friday is a holiday, it is the session before the Wednesday.
 
     Args:
         cal: The calendar.

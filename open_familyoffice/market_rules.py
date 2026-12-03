@@ -1,8 +1,8 @@
 """Helpers for the market family's rules of index reviews, expiries and crypto (#1685).
 
-:class:`Firsts` and :func:`at_close` put an event at a session's close, known when each
-closure that moves it is known, as :func:`market_calendar.session_events` does.
-:data:`ANNOUNCED` holds the day each rule's source announced it.
+:func:`at_close` puts an event at a session's close. The event is known when each closure
+that moves it is known, as in :func:`market_calendar.session_events`. :data:`ANNOUNCED`
+holds the day on which each rule's source announced it.
 """
 
 from __future__ import annotations
