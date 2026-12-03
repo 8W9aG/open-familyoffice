@@ -2,6 +2,12 @@
 
 The third trial in the family of `football-relegation-sensitive-games` (#610). It was drawn as `draw-1203081643`: a revise draw in sports betting, at a weekly horizon, of `football-relegation-sensitive-games-second-divisions`.
 
+## In brief
+
+- **Claim:** On the last day, a second-division team in danger of relegation gets the result it needs more often than its odds say.
+- **Rule:** In its last match against an opponent with nothing at stake, back the team in danger to win, and also the draw when a draw keeps it up, in five second divisions.
+- **Result:** +1.9% a year against bills' +1.9% a year from 2000 to 2026, with a drawdown of 8%; rejected.
+
 ## What failed in the last trial
 
 `football-relegation-sensitive-games-second-divisions` backed team A to win in the Segunda División (SP2) and Serie B (I2). It returned +10.0% per unit staked over 40 bets (s.e. 15.6%), and it was rejected. Its write-up gives three reasons:
@@ -61,3 +67,56 @@ The rule is the earlier trials' rule (`open_familyoffice/strategies/football_rel
 Expected, from the paper: a return per unit staked above 0, both before and after 2013, with a closing line value at or above 0.
 
 The claim is refuted if the return per unit staked is at or below 0, or the deflated Sharpe ratio over the family's three trials is below the harness's level. It is weakened if the return is above 0 in one span and not the other. The sample is still small: about 100 to 150 bets in five divisions. The harness's position check will fail for so few bets, so a refutation may only show that the effect is too small to measure here.
+
+## The result
+
+Rejected. Run on 2000-08-11 to 2026-05-31, 5,604 match dates, with 146 sensitive matches and 178 bets (a match where a draw is enough has two bets). The family now has 3 trials. Both earlier members were run again to count them, and both stay rejected: `football-relegation-sensitive-games` with a DSR of 0.143, and `football-relegation-sensitive-games-second-divisions` with a DSR of 0.544.
+
+| Measure | Value | Reference |
+| --- | --- | --- |
+| Return per unit staked | +1.6% | Random bets: -7.3%; the favourite at the average price: -5.7% |
+| Mean closing line value | -3.9% | 105 bets have closing odds; 30.5% of them beat the closing line |
+| Log score / Brier score | 1.0430 / 0.6280 | Closing odds: 1.0394 / 0.6257 |
+| Return a year | +1.9% | Bills: +1.9% |
+| Bankroll Sharpe ratio | +0.04 | — |
+| Max drawdown | -8.3% | — |
+| Mean gross exposure | 0.03% | The harness's minimum: 1% |
+| Sharpe ratio to 2013 / after 2013 | +0.79 / +0.96 | Bills: +5.84 / +4.29 |
+| Deflated Sharpe ratio | 0.394 over 3 trials | The level: 0.95 |
+
+The checks that failed: the DSR, StepM, the position check, the log and Brier scores against the closing odds, and the closing line value. The excess over bills after costs and tax is just above 0, and the mean excess is above 0 both before and after 2013.
+
+A diagnostic outside the harness replayed the same 146 matches. "Implied" is the mean odds across the individual bookmakers, scaled to sum to 1. "Win or draw" is team A's win or the draw. The return is per match, on one unit.
+
+| Matches | Number | Team A won | Implied | Win or draw | Implied | Return per unit |
+| --- | --- | --- | --- | --- | --- | --- |
+| All | 146 | 52.7% | 44.5% | 71.2% | 71.2% | +1.6% (s.e. 8.0%) |
+| A draw is enough: win and draw | 32 | 50.0% | 40.7% | 68.8% | 68.6% | -2.8% (s.e. 12.4%) |
+| A win is needed: win only | 114 | 53.5% | 45.5% | 71.9% | 72.0% | +2.8% (s.e. 9.7%) |
+| Championship (E1) | 32 | 50.0% | 40.0% | 71.9% | 67.2% | +5.9% (s.e. 19.0%) |
+| 2. Bundesliga (D2) | 41 | 39.0% | 41.0% | 58.5% | 66.9% | -10.1% (s.e. 17.1%) |
+| Ligue 2 (F2) | 33 | 60.6% | 45.6% | 75.8% | 73.0% | +8.6% (s.e. 14.2%) |
+| Segunda (SP2) | 25 | 56.0% | 47.6% | 76.0% | 74.6% | +7.9% (s.e. 19.9%) |
+| Serie B (I2) | 15 | 73.3% | 55.8% | 86.7% | 82.3% | -1.2% (s.e. 17.9%) |
+| To 2013 | 63 | 54.0% | 45.3% | 76.2% | 72.0% | +0.4% (s.e. 11.8%) |
+| After 2013 | 83 | 51.8% | 43.9% | 67.5% | 70.6% | +2.5% (s.e. 11.0%) |
+| Unseen: D2 and F2 | 74 | 48.6% | 43.0% | 66.2% | 69.6% | -1.8% (s.e. 11.4%) |
+
+- **The desired result is priced.** Team A won or drew in 71.2% of the matches, and the odds imply 71.2%. When a draw was enough, team A got it in 68.8% of the matches, against 68.6% implied, and the two bets lost 2.8% per unit. The paper's outcome, measured where the paper measures it, earns nothing over the price here.
+- **The win is a little more frequent than its price, but not enough to pay.** Team A won 52.7% of the time against 44.5% implied. The return is still only +1.6%, because the extra wins are at short prices: the team that wins more than its odds say is most often the favourite. The standard error is 8.0%, so the return is within one standard error of 0.
+- **The new data does not agree.** In D2 and F2, which no trial had seen, the return is -1.8%. D2 loses 10.1% per unit, and team A wins less often than its odds say. F2 gains 8.6%, within one standard error of 0.
+- **Both spans are flat.** +0.4% to 2013 and +2.5% after it. The after-the-source check passes as a warning only, because the excess over bills is about 0.
+- **The market agrees with the result.** The closing line again moves away from the bets, with a mean closing line value of -3.9%, and the forecast scores worse than the closing odds.
+- The thesis did not hold. In the five second divisions that football-data covers, the team in danger gets the result it needs about as often as its price says. The edge that the earlier trials found in Spain and Italy is not in the new divisions, and it shrinks when the draw is bet.
+
+## What it did without
+
+- **Point deductions.** The table counts only results. Serie B and Ligue 2 have deducted points often, and the 2. Bundesliga and the Championship sometimes, so the rule's table is wrong for some clubs' seasons. A wrong table can make a match look sensitive when it is not, and a draw look enough when it is not.
+- **The relegation places in each season.** One value is used for each division. D2 relegated four teams directly to 2007/08, F2 relegated four in 2022/23, and F2 had 22 teams in 1996/97 and 1997/98. Each of these seasons uses 3. Serie B's play-out is counted in every season, also when the gap cancels it.
+- **The tie-breaks.** A level total counts as possible both ways, so a draw is enough only when it is enough for certain. Where a draw was enough on goal difference, the rule backed only the win.
+- **The paper's other countries.** The paper's second-division countries include Russia, Turkey, Greece, Ukraine and Serbia, where its effect is largest. football-data's files have no second division for any of them.
+- **The first seasons.** E1 and D2 have results from 1993/94 and F2 from 1996/97, but the run starts in August 2000, so no bet is placed before 2000/01.
+
+## Literature issues
+
+- Issue #1499: Elaad, Kantor and Krumer (2018), the source. It is still open, so no new issue was opened.
