@@ -243,4 +243,5 @@ def test_the_study_page_has_a_row_for_each_run():
     text = study.page({"p": {"equal": flat, SHARED_POOL: r}}, AT)
     assert "| p | equal |" in text and "| p | shared_pool |" in text
     assert "| – |" in text  # a NaN Sharpe ratio
-    assert "- p, shared_pool: 1:" in text
+    assert "- p, shared_pool: 1:" in text and "Not run" not in text
+    assert "Not run to the end yet: q, r." in study.page({}, AT, ["q", "r"])

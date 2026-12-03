@@ -166,12 +166,14 @@ def _cell(name: str, value: float) -> str:
     return f"{value:.2f}" if name == "sharpe" else f"{value:.1%}"
 
 
-def page(results: Mapping[str, Mapping[str, Mapping[str, Any]]], at: datetime) -> str:
+def page(results: Mapping[str, Mapping[str, Mapping[str, Any]]], at: datetime,
+         missing: Sequence[str] = ()) -> str:  # fmt: skip
     """The study's page: one table row for each run of each portfolio, then the volatility.
 
     Args:
         results: Each portfolio's runs (:func:`row`), by the portfolio's id and the run's name.
         at: When the runs were made.
+        missing: The portfolios whose runs had not ended, which the page names.
 
     Returns:
         The Markdown text.
@@ -185,6 +187,7 @@ def page(results: Mapping[str, Mapping[str, Mapping[str, Any]]], at: datetime) -
         f"`{EVENT_ID}` is the study's own portfolio of {', '.join(EVENTS)}. It is not in the "
         "registry. Each run is a trial in the ledger.",
         "",
+        *([f"Not run to the end yet: {', '.join(missing)}.", ""] if missing else []),
         "| " + " | ".join(head) + " |",
         "|" + "---|" * len(head),
     ]
@@ -213,8 +216,9 @@ def portfolios(reg: units.Registry) -> dict[str, Portfolio]:
     return {**{p: reg.portfolios[p] for p in bp.chosen(reg)}, EVENT_ID: event_portfolio()}
 
 
-def run_one(store_root: Path, pid: str, venue: str = "ibkr-us-stocks",
-            regime: str = "uk") -> dict[str, dict[str, Any]]:  # pragma: no cover (store)  # fmt: skip
+def run_one(  # pragma: no cover (it reads the store)
+    store_root: Path, pid: str, venue: str = "ibkr-us-stocks", regime: str = "uk"
+) -> dict[str, dict[str, Any]]:
     """Run one portfolio three ways (:func:`variants`), and keep each run as a trial.
 
     Each portfolio reads its own records, because two portfolios can read GLD at two
@@ -280,7 +284,9 @@ def main() -> None:  # pragma: no cover (it reads the store)
     if args.page:
         done = {p: json.loads((folder / f"{p}.json").read_text()) for p in ids
                 if (folder / f"{p}.json").exists()}  # fmt: skip
-        PAGE.write_text(page(done, datetime.now(UTC)), encoding="utf-8")
+        PAGE.parent.mkdir(parents=True, exist_ok=True)
+        missing = [p for p in ids if p not in done]
+        PAGE.write_text(page(done, datetime.now(UTC), missing), encoding="utf-8")
         print(f"Wrote {PAGE} with {len(done)} of {len(ids)} portfolios")
 
 
