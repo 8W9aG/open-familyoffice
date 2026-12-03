@@ -3,6 +3,7 @@
 import json
 import math
 import re
+from dataclasses import replace
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
@@ -338,3 +339,132 @@ def test_a_series_that_earns_only_the_bills_has_no_ratio():
     ]
     shifted = [b + 2e-7 for b in bills]  # under the records' rounding: still none
     assert numbers(shifted, 252.0, bills)[0][0] == "Every return over the bills"
+
+
+def test_each_member_keeps_its_colour_in_the_portfolio_s_order():
+    from open_familyoffice.tearsheet_members import colours
+
+    assert colours({"b": 2.0, "a": 0.5}) == {"b": "sm0", "a": "sm1"}  # the order, not the rank
+    six = {f"s{i}": float(i) for i in range(6)}
+    assert list(colours(six).values()) == [f"sm{i}" for i in range(6)]
+
+
+def test_too_many_members_draw_grey_but_the_best_and_the_worst():
+    from open_familyoffice.tearsheet_members import GREY, colours
+
+    ends = {f"s{i}": e for i, e in enumerate([1.0, 3.0, 0.2, 1.1, 0.9, 1.2, 1.05])}
+    found = colours(ends)
+    assert (found["s1"], found["s2"]) == ("sm0", "sm1")
+    assert [k for k, v in found.items() if v == GREY] == ["s0", "s3", "s4", "s5", "s6"]
+    svg = equity_chart(
+        "Many",
+        [0.01, 0.02, -0.01],
+        [0.0, 0.0, 0.0],
+        {k: [e - 1, 0.0, 0.0] for k, e in ends.items()},
+    )
+    assert svg.count("line member swash") == 5 and svg.count("line member sm") == 2
+    # The grey lines draw first, so that the coloured ones and the portfolio sit on top.
+    assert svg.rindex("line member swash") < svg.index("line member sm") < svg.index("sc1 strong")
+
+
+def test_a_portfolio_of_one_strategy_draws_one_member_line():
+    svg = equity_chart("One", [0.1, -0.05, 0.02], [0.0, 0.01, 0.0], {"only": [0.2, -0.1, 0.0]})
+    assert svg.count('class="line member') == 1 and "sm0" in svg
+    assert "Its best strategy alone, only, ends at 1.08, and its worst, only, at 1.08." in svg
+    assert "--m0:#f47230" in svg and "--m0:#e76624" in svg  # its light and dark colours
+    plain = equity_chart("None", [0.1, -0.05, 0.02], [0.0, 0.01, 0.0])
+    assert "member" not in plain and "strong" not in plain and "--m0" not in plain
+
+
+def test_a_long_legend_wraps_onto_more_rows():
+    from open_familyoffice.tearsheet_members import legend_rows
+
+    entries = [("fc1", "x" * 40)] * 4  # 290 pixels each
+    assert [len(r) for r in legend_rows(entries)] == [2, 2]
+    assert [len(r) for r in legend_rows([("fc1", "y" * 200)])] == [1]  # never an empty row
+    names = {f"a-strategy-with-a-long-name-{i}": [0.01, 0.0, -0.01] for i in range(3)}
+    one, two = (
+        equity_chart("T", [0.0] * 3, [0.0] * 3),
+        equity_chart("T", [0.0] * 3, [0.0] * 3, names),
+    )
+    assert _height(two) - _height(one) == 18  # one more legend row, and the panel moves down
+
+
+def _height(svg):
+    return int(re.search(r'height="(\d+)" role', svg).group(1))
+
+
+def test_the_member_table_gives_each_member_s_numbers_then_the_portfolio_s():
+    from open_familyoffice.tearsheet_members import table
+
+    times = [(T0 + timedelta(days=i)).isoformat() for i in range(366)]
+    a = [0.01 if i % 2 else -0.005 for i in range(366)]
+    b = [0.002 if i % 3 else -0.003 for i in range(366)]
+    mix = [0.5 * x + 0.5 * y for x, y in zip(a, b, strict=True)]
+    found = table(times, mix, (), {"a": a, "b": b}, {"a": 0.5, "b": 0.5})
+    first, second, whole = found.rows
+    per_year = 366 / (365 / 365.25)
+    assert (first.id, first.colour, first.swatch, whole.id, whole.swatch) == (
+        "a",
+        "sm0",
+        "fm0",
+        None,
+        "fc1",
+    )
+    assert first.weight == "50.0%" and whole.weight == "100.0%"
+    growth = math.prod(1 + r for r in a)
+    assert first.a_year == f"{growth ** (per_year / 366) - 1:.1%}"
+    assert first.sharpe == f"{sharpe(a).value * math.sqrt(per_year):.2f}"
+    assert first.drawdown == f"{max_drawdown(a):.1%}"
+    import statistics
+
+    assert first.correlation == second.correlation == f"{statistics.correlation(a, b):.2f}"
+    assert whole.correlation == "—"
+    assert first.contribution == f"{0.5 * statistics.fmean(a) * per_year:.1%}"
+    assert whole.contribution == f"{statistics.fmean(mix) * per_year:.1%}"
+    assert "--m0:#f47230" in found.css
+
+
+def test_a_flat_member_has_no_ratio_and_no_correlation():
+    from open_familyoffice.tearsheet_members import table
+
+    times = [(T0 + timedelta(days=i)).isoformat() for i in range(10)]
+    moving = [0.01, -0.01] * 5
+    found = table(times, moving, (), {"flat": [0.0] * 10, "moving": moving},
+                  {"flat": 0.5, "moving": 0.5})  # fmt: skip
+    assert (found.rows[0].sharpe, found.rows[0].correlation) == ("—", "—")
+    assert found.rows[1].correlation == "—"  # its only other member has no spread
+    ruined = table(times, moving, (), {"gone": [-1.0] + [0.0] * 9}, {"gone": 1.0})
+    assert ruined.rows[0].a_year == "-100.0%"
+
+
+def test_no_member_table_without_members_a_year_or_today_s_holdings():
+    from open_familyoffice.tearsheet_members import table
+
+    times = [(T0 + timedelta(days=i)).isoformat() for i in range(3)]
+    r = [0.01, -0.01, 0.02]
+    assert table(times, r, (), {}, {}) is None
+    assert table(times, r, (), {"a": r}, {"b": 1.0}) is None  # the holdings changed since
+    assert table([T0.isoformat()] * 3, r, (), {"a": r}, {"a": 1.0}) is None  # no span
+    assert table(times, r, (), {"a": r}, {"a": 1.0}) is not None
+
+
+def test_the_backtest_part_draws_the_record_s_members():
+    rows = _series([0.01, -0.02, 0.03, 0.01])
+    record = replace(_record(rows), members={"a": (0.02, -0.01, 0.0, 0.01)})
+    shown = backtest(record, {"a": 1.0})
+    assert shown.members is not None and [m.id for m in shown.members.rows] == ["a", None]
+    assert 'class="line member sm0"' in shown.equity
+    assert backtest(_record(rows)).members is None  # a strategy's record has none
+
+
+def test_a_weight_that_varies_has_no_contribution():
+    from open_familyoffice.tearsheet_members import VARIES, table
+
+    times = [(T0 + timedelta(days=i)).isoformat() for i in range(10)]
+    a, b = [0.01, -0.01] * 5, [0.02, -0.005] * 5
+    found = table(times, a, (), {"a": a, "b": b}, {"a": None, "b": None})
+    assert [(m.weight, m.contribution) for m in found.rows[:2]] == [(VARIES, "—")] * 2
+    assert found.rows[2].weight == "100.0%" and found.rows[2].contribution != "—"
+    assert found.varies
+    assert not table(times, a, (), {"a": a}, {"a": 1.0}).varies

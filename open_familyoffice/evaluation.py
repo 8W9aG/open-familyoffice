@@ -16,7 +16,7 @@ from __future__ import annotations
 
 import math
 import re
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from typing import Any
 
@@ -73,6 +73,9 @@ class Evaluation:
             before #876.
         bills: Each period's bill return, on the rows of ``series``, so that a Sharpe ratio
             shown is over the risk-free rate (#1348). Records before #1348 have none.
+        members: Each held strategy's returns when it runs alone on the portfolio's times, by
+            its id, on the rows of ``series``, so that the tearsheet draws each one beside the
+            portfolio (#1351). A strategy's record and records before #1351 have none.
     """
 
     kind: str
@@ -87,6 +90,7 @@ class Evaluation:
     series: tuple[tuple[str, float, float], ...] = ()
     fingerprint: str | None = None
     bills: tuple[float, ...] = ()
+    members: dict[str, tuple[float, ...]] = field(default_factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
         """The record as a mapping that ``json.dumps`` can write.
@@ -126,6 +130,8 @@ class Evaluation:
             record["fingerprint"] = self.fingerprint
         if self.bills:  # and one with no bills, before #1348
             record["bills"] = list(self.bills)
+        if self.members:  # and one with no members, before #1351
+            record["members"] = {k: list(v) for k, v in self.members.items()}
         return record
 
     @classmethod
@@ -173,8 +179,9 @@ class Evaluation:
         if fingerprint is not None and not re.fullmatch(r"[0-9a-f]{64}", str(fingerprint)):
             raise EvaluationError(f"fingerprint {fingerprint!r} is not a SHA-256 in hex")
         bills = _bills(f.get("bills", []), len(series))
+        members = _members(f.get("members", {}), len(series))
         return cls(f["kind"], f["unit"], at, start, end, trials, metrics, checks, f["verdict"],
-                   series, fingerprint, bills)  # fmt: skip
+                   series, fingerprint, bills, members)  # fmt: skip
 
 
 def _bills(value: Any, rows: int) -> tuple[float, ...]:
@@ -195,6 +202,32 @@ def _bills(value: Any, rows: int) -> tuple[float, ...]:
     if value and len(value) != rows:
         raise EvaluationError(f"bills has {len(value)} rows, and the series {rows}")
     return tuple(_number(x, "a bill return") for x in value)
+
+
+def _members(value: Any, rows: int) -> dict[str, tuple[float, ...]]:
+    """``value`` as a portfolio record's members' returns, after a check (#1351).
+
+    Args:
+        value: The field's value: a mapping of strategy ids to lists of numbers.
+        rows: The series' rows, which each member's returns must match one for one.
+
+    Returns:
+        Each member's returns, by its id, or none.
+
+    Raises:
+        EvaluationError: It isn't such a mapping, an id isn't a registry id, a number isn't
+            finite, or a member has another length.
+    """
+    if not isinstance(value, dict):
+        raise EvaluationError("members is not a mapping of strategy ids to returns")
+    out = {}
+    for sid, returns in value.items():
+        if not isinstance(sid, str) or not ID.fullmatch(sid):
+            raise EvaluationError(f"member {sid!r} is not a registry id")
+        if not isinstance(returns, list) or len(returns) != rows:
+            raise EvaluationError(f"member {sid} doesn't have one return for each of {rows} rows")
+        out[sid] = tuple(_number(x, f"a return of member {sid}") for x in returns)
+    return out
 
 
 def _series(value: Any, start: str, end: str) -> tuple[tuple[str, float, float], ...]:
@@ -229,7 +262,9 @@ def _series(value: Any, start: str, end: str) -> tuple[tuple[str, float, float],
 
 FIELDS = frozenset(("kind", "unit", "at", "start", "end", "trials", "metrics", "checks",
                     "verdict"))  # fmt: skip
-OPTIONAL = frozenset(("series", "fingerprint", "bills"))  # fields that older records lack
+OPTIONAL = frozenset(
+    ("series", "fingerprint", "bills", "members")
+)  # fields that older records lack
 # Liquidity metrics that can be positive infinity when a held ticker has zero average volume.
 UNBOUNDED = frozenset(("max share of daily volume", "days to exit"))
 INF = "inf"  # RFC 8259 JSON text for positive infinity on an UNBOUNDED metric

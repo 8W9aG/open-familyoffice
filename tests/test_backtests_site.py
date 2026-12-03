@@ -246,11 +246,12 @@ def test_a_record_s_series_and_the_part_it_draws():
     assert tearsheet.recorded(backtests.Recorded({backtests.SERIES: rows[:2]}, True)) is None
 
 
-def _portfolio_record(root, tmp_path):  # noqa: F811
+def _portfolio_record(root, tmp_path, members=None):  # noqa: F811
     registry = units.load(root)
     unit = registry.portfolios["mix"]
     rows = backtests.compact(_series([0.01 * ((-1) ** i) + 0.001 for i in range(60)]))
-    rec = {"portfolio": "mix", "fingerprint": backtests.portfolio_fingerprint(registry, unit),
+    rec = {**({backtests.MEMBERS: members} if members else {}),
+           "portfolio": "mix", "fingerprint": backtests.portfolio_fingerprint(registry, unit),
            "run": "2026-12-01T12:00:00+00:00", "start": rows[0][0], "end": rows[-1][0],
            "periods": len(rows), "verdict": "candidate", "checks": [], backtests.NET: NET,
            backtests.BENCHMARK: HOLD, "metrics": {}, backtests.SERIES: rows}  # fmt: skip
@@ -269,6 +270,38 @@ def test_a_portfolio_page_draws_its_charts_from_the_recorded_series(root, tmp_pa
         page = (tmp_path / "dist" / "portfolios" / "mix.html").read_text()
         assert "The backtest in the repo, net of costs" in page
         assert "No backtest with its returns yet." not in page
+
+
+def test_a_portfolio_page_draws_and_tables_each_member(root, tmp_path):  # noqa: F811
+    members = {"hold-a": [0.02 * ((-1) ** i) + 0.002 for i in range(60)],
+               "pair": [0.005 * ((-1) ** (i // 2)) for i in range(60)]}  # fmt: skip
+    _portfolio_record(root, tmp_path, members)
+    kept = backtests.load_portfolio(units.load(root).portfolios["mix"], units.load(root),
+                                    tmp_path / "backtests" / "portfolios")  # fmt: skip
+    assert kept.members == members
+    section = site.units_section(root, None, tmp_path / "backtests")
+    site_build.build(tmp_path / "dist", templates=TEMPLATES, sections=(section,))
+    page = (tmp_path / "dist" / "portfolios" / "mix.html").read_text()
+    assert page.count('class="line member sm') == 2  # one line each in the chart (#1351)
+    assert "Its best strategy alone, hold-a, ends at" in page
+    assert 'href="../strategies/hold-a.html">hold-a</a>' in page  # the table is the key
+    assert 'href="../strategies/pair.html">pair</a>' in page
+    assert "This portfolio" in page and "25.0%" in page and "75.0%" in page
+    assert "Contribution to return a year" in page
+    assert "The record doesn't keep those weights yet" not in page  # fixed weights
+
+
+def test_a_portfolio_whose_rule_sets_its_weights_shows_no_contribution(root, tmp_path):  # noqa: F811
+    from dataclasses import replace
+
+    members = {"hold-a": [0.01 * ((-1) ** i) for i in range(60)],
+               "pair": [0.005 * ((-1) ** (i // 2)) for i in range(60)]}  # fmt: skip
+    _portfolio_record(root, tmp_path, members)
+    registry = units.load(root)
+    for rule, varies in (("inverse_volatility", True), ("equal", False)):
+        unit = replace(registry.portfolios["mix"], weighting=rule)
+        shown = site._tearsheet("portfolios", unit, None, tmp_path / "backtests", registry)
+        assert shown["backtest"].members.varies is varies
 
 
 def test_the_recorded_series_and_the_paper_record_both_reach_the_page(root, tmp_path):  # noqa: F811

@@ -417,3 +417,34 @@ def test_recorded_family_refuses_a_stale_or_seriesless_member(tmp_path):
     (tmp_path / "r.json").write_text(json.dumps(old))
     with pytest.raises(ValueError, match=r"^r-two: r is in its family"):
         backtests.recorded_family(registry, two, tmp_path)
+
+
+def test_a_portfolio_record_keeps_each_member_on_one_line():
+    from open_familyoffice import backtests
+
+    kept = {"portfolio": "p", backtests.BILLS: [0.0, 0.0],
+            backtests.MEMBERS: {"a": [0.01, -0.02], "b": [0.0, 0.03]},
+            backtests.SERIES: [["2024-01-01T00:00:00+00:00", 0.1, 0.0],
+                               ["2024-01-02T00:00:00+00:00", 0.2, 0.0]]}  # fmt: skip
+    text = backtests.dumps(kept)
+    assert '  "members": {\n    "a": [0.01, -0.02],\n    "b": [0.0, 0.03]\n  },\n  "series"' in text
+    assert json.loads(text) == kept
+    assert backtests.Recorded(json.loads(text), True).members == {
+        "a": [0.01, -0.02],
+        "b": [0.0, 0.03],
+    }
+    assert backtests.Recorded({}, True).members == {}  # a strategy's record, or one before #1351
+    assert json.loads(backtests.dumps({"portfolio": "p", backtests.MEMBERS: {"a": [1]}})) == {
+        "portfolio": "p", backtests.MEMBERS: {"a": [1]}}  # fmt: skip
+
+
+@pytest.mark.parametrize("portfolio", sorted(REGISTRY.portfolios))
+def test_every_portfolio_record_keeps_its_members_on_its_times(portfolio):
+    from open_familyoffice import backtests
+
+    unit = REGISTRY.portfolios[portfolio]
+    kept = backtests.load_portfolio(unit, registry=REGISTRY)
+    assert list(kept.members) == [h.strategy for h in unit.holdings], (
+        f"{portfolio}'s backtest has no members' series: rerun backtest_portfolios.py (#1351)"
+    )
+    assert all(len(rs) == kept.record["periods"] for rs in kept.members.values())

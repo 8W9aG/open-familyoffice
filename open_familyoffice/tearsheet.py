@@ -11,7 +11,7 @@ are static SVG, drawn with the site's own figure helpers.
 from __future__ import annotations
 
 import math
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, replace
 from datetime import datetime
 from typing import Any
@@ -35,6 +35,14 @@ from open_familyoffice.metrics import (
     sharpe,
     sortino,
 )
+from open_familyoffice.tearsheet_members import (
+    GREY,
+    MEMBER_CSS,
+    Members,
+    colours,
+    legend_rows,
+    table,
+)
 
 MIN_RETURNS = 3  # the fewest returns a part needs for its numbers and charts
 SORTINO = "Sortino ratio, a year"  # the label of a series' Sortino ratio, over the bills (#1348)
@@ -53,6 +61,8 @@ class Part:
             ``Markup``, because the figure escapes its own text, so the page shows it as is.
         underwater: The SVG of the fall from the last peak, also ``Markup``.
         years: Each year's returns by month (None where it has none) and the whole year's.
+        members: A portfolio's table of its strategies and itself, under the equity chart
+            (#1351). None for a strategy's part and for a record with no members.
     """
 
     start: str
@@ -61,6 +71,7 @@ class Part:
     equity: Markup
     underwater: Markup
     years: tuple[tuple[int, tuple[float | None, ...], float], ...]
+    members: Members | None = None
 
 
 def _estimate(e: Estimate, places: int = 3) -> str:
@@ -154,30 +165,56 @@ def _wealth(returns: Sequence[float]) -> list[float]:
     return wealth
 
 
-def equity_chart(title: str, returns: Sequence[float], benchmark: Sequence[float]) -> Markup:
+def equity_chart(title: str, returns: Sequence[float], benchmark: Sequence[float],
+                 members: Mapping[str, Sequence[float]] | None = None) -> Markup:  # fmt: skip
     """The growth of 1 against the benchmark, on a log scale, as SVG.
 
     Args:
         title: The chart's finding, as its title.
-        returns: The strategy's period returns.
+        returns: The strategy's or portfolio's period returns.
         benchmark: The benchmark's, on the same periods.
+        members: A portfolio's strategies' returns alone, on the same periods, by id, in
+            the portfolio's order, or none (#1351). Each is a thinner line in its own colour
+            (:func:`colours`), and the alt text names the best and the worst.
 
     Returns:
         The SVG document.
     """
     ours, theirs = _wealth(returns), _wealth(benchmark)
-    logs = [math.log10(w) for w in ours + theirs if w > 0]
+    grown = {sid: _wealth(rs) for sid, rs in (members or {}).items()}
+    logs = [math.log10(w) for w in [*ours, *theirs, *(w for g in grown.values() for w in g)]
+            if w > 0]  # fmt: skip
     low, high = min(logs), max(logs)
     span = high - low or 0.01  # pragma: no mutate, equivalent: a flat line sits mid-panel
     alt = f"{title}. It ends at {ours[-1]:.2f}, and buy-and-hold at {theirs[-1]:.2f}."
+    ends = {sid: g[-1] for sid, g in grown.items()}
+    if ends:
+        best, worst = max(ends, key=ends.__getitem__), min(ends, key=ends.__getitem__)
+        alt += (f" Its best strategy alone, {best}, ends at {ends[best]:.2f}, and its worst, "
+                f"{worst}, at {ends[worst]:.2f}.")  # fmt: skip
     fig = Figure([title], ["Growth of 1, log scale"], alt)
-    panel = Panel(fig, (60, fig.body_top + 24, 660, 220), (0, len(ours) - 1),
+    entries = [("fc1", "This unit"), ("fneutral", "Buy-and-hold")]
+    lines = colours(ends)
+    entries += [("f" + cls[1:], sid) for sid, cls in lines.items()]
+    rows = legend_rows(entries)
+    room = 18 * (len(rows) - 1)  # each more row of the legend moves the panel down
+    panel = Panel(fig, (60, fig.body_top + 24 + room, 660, 220), (0, len(ours) - 1),
                   (low - span * 0.05, high + span * 0.05))  # fmt: skip
     panel.grid_y([low, high], places=2)
     xs = list(range(len(ours)))
     panel.curve(xs, [math.log10(max(w, 1e-12)) for w in theirs], "line sneutral")
-    panel.curve(xs, [math.log10(max(w, 1e-12)) for w in ours], "line sc1")
-    fig.legend(fig.body_top + 12, [("fc1", "This unit"), ("fneutral", "Buy-and-hold")])
+    # Grey members first, so that the coloured ones and the portfolio draw over them.
+    for sid in sorted(grown, key=lambda k: lines[k] != GREY):
+        panel.curve(
+            xs, [math.log10(max(w, 1e-12)) for w in grown[sid]], f"line member {lines[sid]}"
+        )
+    panel.curve(
+        xs, [math.log10(max(w, 1e-12)) for w in ours], "line sc1" + (" strong" if grown else "")
+    )
+    for i, row in enumerate(rows):
+        fig.legend(fig.body_top + 12 + 18 * i, row)
+    if grown:
+        fig.motion += MEMBER_CSS
     return Markup(fig.render())  # noqa: S704 (Figure escapes every text it draws)
 
 
@@ -232,7 +269,9 @@ def years(
 
 def part(title: str, series: Sequence[tuple[str, float, float]],
          extra: Sequence[tuple[str, str]] = (),
-         bills: Sequence[float] = ()) -> Part | None:  # fmt: skip
+         bills: Sequence[float] = (),
+         members: Mapping[str, Sequence[float]] | None = None,
+         weights: Mapping[str, float | None] | None = None) -> Part | None:  # fmt: skip
     """One part of the tearsheet, or None when it has too few returns to say anything.
 
     Args:
@@ -240,6 +279,9 @@ def part(title: str, series: Sequence[tuple[str, float, float]],
         series: Each period's end time, return and benchmark return, in time order.
         extra: More numbers to show first, such as the verdict's.
         bills: Each period's bill return, on the series' rows, or none (#1348).
+        members: A portfolio's strategies' returns alone, on the series' rows, by id, or
+            none (#1351). The equity chart draws them, and the part has their table.
+        weights: Each member's weight, by its id. It must name each member.
 
     Returns:
         The part, or None with fewer than :data:`MIN_RETURNS` returns.
@@ -250,12 +292,14 @@ def part(title: str, series: Sequence[tuple[str, float, float]],
     returns = [row[1] for row in series]
     benchmark = [row[2] for row in series]
     per_year = periods_a_year(len(times), times[0], times[-1])
+    found = table(times, returns, bills, members, weights or {}) if members else None
     return Part(times[0], times[-1], (*extra, *numbers(returns, per_year, bills)),
-                equity_chart(title, returns, benchmark), underwater_chart(returns),
-                tuple(years(times, returns)))  # fmt: skip
+                equity_chart(title, returns, benchmark, members), underwater_chart(returns),
+                tuple(years(times, returns)), found)  # fmt: skip
 
 
-def backtest(record: Evaluation | None) -> Part | None:
+def backtest(record: Evaluation | None,
+             weights: Mapping[str, float | None] | None = None) -> Part | None:  # fmt: skip
     """The backtest part, from the unit's latest evaluation record.
 
     The page shows the record's own metrics apart (:mod:`tearsheet_view`), so the part has
@@ -263,27 +307,31 @@ def backtest(record: Evaluation | None) -> Part | None:
 
     Args:
         record: The record, or None when the unit has none.
+        weights: A portfolio's strategies' weights, by id, for its member table (#1351).
 
     Returns:
         The part, or None when there is no record or it has no series.
     """
     if record is None:
         return None
-    return part("The backtest, net of costs", record.series, (), record.bills)
+    return part("The backtest, net of costs", record.series, (), record.bills,
+                record.members, weights)  # fmt: skip
 
 
-def recorded(kept: Any) -> Part | None:
+def recorded(kept: Any, weights: Mapping[str, float | None] | None = None) -> Part | None:
     """The backtest part, from a backtest recorded in the repo, when the Volume has none (#1040).
 
     Args:
         kept: The recorded backtest (``backtests.Recorded``), or None.
+        weights: A portfolio's strategies' weights, by id, for its member table (#1351).
 
     Returns:
         The part, or None when there is no record or it has no series.
     """
     if kept is None:
         return None
-    return part("The backtest in the repo, net of costs", kept.series, (), kept.bills)
+    return part("The backtest in the repo, net of costs", kept.series, (), kept.bills,
+                kept.members, weights)  # fmt: skip
 
 
 def paper_market(ledger: Sequence[dict[str, Any]]) -> tuple[Market, Policy] | None:

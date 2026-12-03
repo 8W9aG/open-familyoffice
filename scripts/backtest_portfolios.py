@@ -50,7 +50,8 @@ def _portfolio_record(
 
     Returns:
         Derived summary dictionary for ``backtests/portfolios/<id>.json``, with each period's
-        net and benchmark returns, which are derived results.
+        net and benchmark returns and each held strategy's returns alone, which are derived
+        results.
     """
     done = result.to_dict()
     series = done["series"]
@@ -71,6 +72,11 @@ def _portfolio_record(
         "metrics": {k: done["metrics"][k]["value"] for k in backtests.KEPT if k in done["metrics"]},
         backtests.SERIES: backtests.compact(series),  # the page's charts are drawn from it (#1040)
         **({backtests.BILLS: [round(b, backtests.DIGITS) for b in bills]} if bills else {}),
+        # Each strategy alone on the portfolio's times, which the page draws beside it (#1351).
+        backtests.MEMBERS: {
+            sid: [round(float(r), backtests.DIGITS) for r in rs]
+            for sid, rs in done.get(backtests.MEMBERS, {}).items()
+        },
     }
 
 

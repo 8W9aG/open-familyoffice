@@ -161,3 +161,5 @@ _.prevailing_mean  # unused function (open_familyoffice/premium_forecasts.py)
 _.oos_r2  # unused function (open_familyoffice/premium_forecasts.py)
 _.cumulative_gain  # unused function (open_familyoffice/premium_forecasts.py)
 _.clark_west  # unused function (open_familyoffice/premium_forecasts.py)
+_.swatch  # unused property (open_familyoffice/tearsheet_members.py): templates/_tearsheet.html
+_.varies  # unused property (open_familyoffice/tearsheet_members.py): templates/_tearsheet.html

@@ -1,5 +1,6 @@
 {# The tearsheet of a strategy or a portfolio (#236, #960): the verdict and its numbers first, then the evidence.
    Import it "with context": the macros read the page's variables, which site._tearsheet and tearsheet_view.view give. #}
+{% from "_units.html" import unit_link %}
 {% set months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"] %}
 {% set verdict_style = {"rejected": "bg-red-100 text-red-900 dark:bg-red-950 dark:text-red-100",
                         "candidate": "bg-amber-100 text-amber-900 dark:bg-amber-950 dark:text-amber-100",
@@ -49,7 +50,29 @@
 {# One part's charts: the growth of 1 against buy and hold, then the fall from each peak. #}
 {% macro charts(part) %}
 <figure class="mt-4 overflow-x-auto">{{ part.equity }}</figure>
+{% if part.members %}{{ member_table(part.members) }}{% endif %}
 <figure class="mt-4 overflow-x-auto">{{ part.underwater }}</figure>
+{% endmacro %}
+
+{# A portfolio's strategies, each alone on the portfolio's times, then the portfolio (#1351).
+   The swatch is each line's colour in the chart above, so the table is also its key. #}
+{% macro member_table(table) %}
+{{ table.css }}
+<div class="mt-4 overflow-x-auto rounded-lg border border-slate-200 dark:border-slate-800">
+  <table class="w-full text-left text-sm">
+    <caption class="px-3 pt-2 text-left text-sm text-slate-600 dark:text-slate-400">Each strategy alone, on the portfolio's times and net of costs, then the portfolio. Ratios are a year's, over the bill rate.</caption>
+    <thead class="bg-slate-50 text-xs uppercase tracking-wide text-slate-600 dark:bg-slate-900 dark:text-slate-400"><tr>{% for h in ["Strategy", "Weight", "Return a year", "Sharpe ratio", "Max drawdown", "Mean correlation with the others", "Contribution to return a year"] %}<th scope="col" class="px-3 py-2{% if not loop.first %} text-right{% endif %}">{{ h }}</th>{% endfor %}</tr></thead>
+    <tbody class="divide-y divide-slate-200 dark:divide-slate-800">
+      {% for m in table.rows %}
+      <tr{% if m.id is none %} class="font-semibold"{% endif %}>
+        <th scope="row" class="whitespace-nowrap px-3 py-2 font-normal"><svg width="10" height="10" aria-hidden="true" class="mr-1 inline-block"><circle class="{{ m.swatch }}" cx="5" cy="5" r="5"/></svg>{% if m.id is none %}<span class="font-semibold">This portfolio</span>{% else %}{{ unit_link(root, "strategies", m.id) }}{% endif %}</th>
+        {% for v in [m.weight, m.a_year, m.sharpe, m.drawdown, m.correlation, m.contribution] %}<td class="px-3 py-2 text-right tabular-nums">{{ v }}</td>{% endfor %}
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% if table.varies %}<p class="mt-2 text-xs text-slate-600 dark:text-slate-400">The portfolio's rule sets each weight again at each rebalance. The record doesn't keep those weights yet, so the table shows no contribution (#1519).</p>{% endif %}
 {% endmacro %}
 
 {# Each year's months, filled by the size and the sign of the return. #}
