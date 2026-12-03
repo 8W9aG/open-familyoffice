@@ -1,0 +1,32 @@
+{
+  "id": "draw-1203000053",
+  "drawn_at": "2026-12-03T00:00:53.982398+00:00",
+  "seed": 982398,
+  "kind": "strategies",
+  "mode": "explore",
+  "market": "commodities",
+  "horizon": "weekly",
+  "unit": null,
+  "notes": [],
+  "redraws": [],
+  "suggestions": {
+    "tickers": [
+      "DBE",
+      "DBA",
+      "USO",
+      "DBB",
+      "SLV"
+    ],
+    "datasets": [
+      "yahoo-finance"
+    ],
+    "signals": [
+      "sec-text",
+      "alpha-vantage",
+      "index-history",
+      "sec-insiders",
+      "databento-cme"
+    ]
+  },
+  "branch": "experiment/draw-1203000053"
+}
