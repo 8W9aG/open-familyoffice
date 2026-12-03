@@ -37,9 +37,10 @@ def dip(c: Contract, at: datetime, lookback: timedelta, fresh: timedelta) -> str
         fresh: How old the last trade can be.
 
     Returns:
-        :data:`YES` when the last yes price is at or below each earlier yes price in the
-        window, :data:`NO` when it is at or above each, else None. None also when the last
-        trade is older than ``fresh`` or no earlier trade is in the window.
+        :data:`YES` when the last yes price is at or below each earlier one in the window.
+        :data:`NO` when it is at or above each. The window holds the trades from ``lookback``
+        before ``at`` to strictly before ``fresh`` before it. Else None, and also None when the
+        last trade is older than ``fresh`` or the window is empty.
     """
     if not c.trades or at - c.trades[-1].time > fresh:
         return None

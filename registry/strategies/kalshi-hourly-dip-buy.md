@@ -4,6 +4,12 @@ Draw `draw-1203144410`: an explore draw for an hourly strategy in the prediction
 
 The existing Kalshi units buy by a price level (the favourites units), by a week's move (`kalshi-momentum`), by taker flow (`kalshi-taker-flow-fade`) and by gaps in a ladder (the arbitrage units). This unit buys a short-run low, the dip that Dujava (2026) buys on Polymarket.
 
+## In brief
+
+- **Claim:** A Kalshi Fed, CPI or payrolls price at its five-day low is too low, so the side at its low wins more often than its price says.
+- **Rule:** Each hour, in a market's last 30 days, buy the side that just traded at its five-day low, from 15c to 85c, with 2% of the bankroll, and hold it.
+- **Result:** Sharpe -0.54 and +1.6% a year, against bills' +3.7% a year, from 2021 to 2026, with a drawdown of 7.6%; rejected.
+
 ## The claim
 
 When a Kalshi Fed, CPI or payrolls market trades one side at its lowest price of the last five days, that price is too low. Buy that side within the hour, as a taker who pays the fee, and hold it to settlement. The return on the money staked, after Kalshi's fees, is above the bill rate.
@@ -37,3 +43,37 @@ A new low in a thin market often comes from one impatient seller, not from news.
 Expected: a side bought at its five-day low wins more often than its price says, by a few cents a contract, enough to pay the taker's fee: a return on the bankroll a little above bills.
 
 The claim is refuted if the mean excess return over bills is at or below 0, or if the harness rejects it. A loss on each dollar staked would say that the low was news, not a seller's impatience.
+
+## The test
+
+`scripts/backtest.py kalshi-hourly-dip-buy` ran the rule through the contract replay (`open_familyoffice/event_replay.py`) on Kalshi's `KXCPI`, `KXPAYROLLS` and `KXFED` markets, from July 2021 to 3 December 2026. The replay decided each hour, with the change of #1715: until then it decided once a day. Positions are marked and settled at 00:00 UTC, so the returns are daily (1,981 periods). The data are the stored pull that the earlier Kalshi units read. The rule is `open_familyoffice/strategies/kalshi_hourly_dip_buy.py`, with its tests in `tests/test_kalshi_hourly_dip_buy.py`.
+
+One detail of the rule was fixed while its tests were written, before the run: the window of earlier trades ends strictly before `fresh`. So the last trade can't be its own low.
+
+## The result
+
+**Rejected.** The bankroll earned +1.6% a year, against bills' +3.7% a year. Its Sharpe ratio was -0.54, its drawdown 7.6%, and its mean gross exposure 0.80% (`backtests/kalshi-hourly-dip-buy.json`). The deflated Sharpe ratio is 0.10 against the level of 0.95, StepM doesn't reject, and the mean excess over bills is below 0. Of 11,168 orders, 456 filled at later taker trades within the hour. Most orders were the same dip seen again in the next hours with no fill. Fees were 2.2% of the starting capital.
+
+After the source's sample end, 1 January 2026, the `after the source` check reads 336 days. The mean excess over bills there is +0.003% a day, with a Sharpe ratio of +0.97 on that check's basis. That is 11 months, and it doesn't change the result over the whole span.
+
+The thesis did not hold. Of the 456 positions, 444 settled. Their side won 52.5% of the time at a mean cost of 58.9c a contract with the fee, and they lost 9.9% of each dollar staked. A side at its five-day low was priced about right, or too high, and the fee made it a loss. By series (wins are positions that paid anything; the return is on the dollars staked):
+
+| Series | Positions | Mean cost with fee | Won | Return on each dollar |
+| --- | --- | --- | --- | --- |
+| CPI | 195 | 53.7c | 52.3% | -4.0% |
+| Payrolls | 222 | 59.7c | 51.8% | -15.1% |
+| Fed | 27 | 75.3c | 59.3% | -11.5% |
+
+On CPI, yes bought at its low earned +12.0% a dollar, and no bought at its low lost 31.7%. On payrolls, both sides lost. No series earned as a whole. The new low was often news: a side that fell to its low went on to lose. That agrees with `kalshi-momentum`, where CPI moves continued. Dujava's rule sold a few days later, and this one holds to the payout, so it tests whether the dip is below the chance of winning, not whether the price bounces. This replay can't test the bounce, because it can't sell before settlement.
+
+## What it had to do without
+
+- Trades alone, not the order book. A low is read from the last trade, which may be one small trade, and most orders found no later taker trade on their side within the hour.
+- No exit before settlement. Dujava's rule sells after a few days. This replay holds each contract to its payout.
+- Polymarket. The draw suggested Polymarket's daily Bitcoin markets, which the replay can't read yet (#1490).
+- A short sample with no crisis, and few Fed positions.
+
+## Literature
+
+- Dujava (2026) is reviewed in `docs/literature/polymarket-mean-reversion.md`, so no new issue was opened.
+

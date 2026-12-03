@@ -15,3 +15,16 @@ source:
   cite: Dujava (2026)
   sample_end: 2026-01-01
   published: 2026-04-17
+wanted:
+  - dataset: historical order book
+    provider: Kalshi
+    access: paid
+    adds: "The best bid and ask with their sizes over each market's life, in place of trades alone."
+    expected: "A low read from the quotes, not from one small trade, and a test of the bounce that Dujava's rule sells into, with an exit before settlement. Here 456 of 11,168 hourly orders filled."
+    impact: medium
+  - dataset: economic consensus forecasts
+    provider: a survey such as Bloomberg's or Trading Economics'
+    access: paid
+    adds: "The economists' median forecast of each CPI and payrolls release, known before it."
+    expected: "A dip bought only when the consensus didn't move, which may separate a seller's impatience from news. Here a CPI no side at its low lost 31.7% a dollar."
+    impact: medium
