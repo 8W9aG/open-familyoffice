@@ -1,0 +1,17 @@
+{
+  "id": "draw-1203142131",
+  "drawn_at": "2026-12-03T14:21:31.430633+00:00",
+  "seed": 430633,
+  "kind": "strategies",
+  "mode": "revise",
+  "market": "futures",
+  "horizon": "hourly",
+  "unit": "metals-pre-announcement",
+  "notes": [],
+  "redraws": [
+    "market options: no registered dataset prices it",
+    "market futures options: no registered dataset prices it"
+  ],
+  "suggestions": {},
+  "branch": "experiment/draw-1203142131"
+}
