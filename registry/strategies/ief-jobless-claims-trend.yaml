@@ -1,0 +1,27 @@
+name: Intermediate Treasuries while weekly jobless claims trend up
+description: "At the start of each week it holds IEF (7-10 year Treasury ETF) when the mean of the last 4 weekly initial claims for unemployment insurance (FRED's ICSA, as known then) is above the mean of the last 26, and three-month Treasury bills otherwise. Rising claims are early news of a weakening labour market, to which the Federal Reserve answers with lower rates, so Treasury prices should rise while claims trend up. Macro factors that include employment predict Treasury excess returns (Ludvigson and Ng 2009). The benchmark is IEF bought and held. It is prelive: it trades nothing until promoted."
+horizon: weekly
+status: prelive
+tickers: [IEF]
+benchmark: IEF
+datasets:
+  - {dataset: fred, symbol: ICSA}
+parameters:
+  short: 4
+  long: 26
+rule:
+  score: price
+  when: mean(series(fred.ICSA), short) > mean(series(fred.ICSA), long)
+  sizing:
+    weights: equal
+    side: long
+source:
+  cite: Ludvigson and Ng (2009)
+  published: 2009
+wanted:
+  - dataset: fed-gsw-treasury-curve
+    provider: Federal Reserve Board (Gurkaynak-Sack-Wright)
+    access: free
+    adds: "Daily zero-coupon US Treasury yields from 1961, to make a 7-10 year Treasury return before IEF's 2002 start."
+    expected: "Extends the test from about two business cycles to every recession since 1967, when ICSA starts, so the claims signal is tested where the Federal Reserve could cut rates freely and not mostly near zero."
+    impact: high
