@@ -1,0 +1,5 @@
+credit: Daniel, Grinblatt, Titman & Wermers, 1997
+section: 'Evaluation: Sharpe inference and overfitting'
+status: used
+title: Characteristic-based benchmarks (DGTW)
+why: 125 portfolios sorted by size, then book-to-market, then momentum, give each stock a benchmark. Funds beat them by 0.77% a year before fees. The congress paper's matched null uses the sort; #1807 states where it differs.

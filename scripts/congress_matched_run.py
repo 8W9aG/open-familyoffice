@@ -1,0 +1,237 @@
+"""Re-test Congress purchases against random tickers matched on size, value and momentum (#1764).
+
+The paper's null (``congress_buys.null``) draws each purchase's stand-in from every ticker
+priced on its entry day. This run draws it from the purchase's own cell instead: the same
+size, book-to-market and momentum quintiles on that day (``congress_matched.cells``). It reports
+both nulls on the same purchases, those whose ticker has the three measures, so the only
+difference between them is the match.
+
+The measures use only what was public by the entry day: the SEC's XBRL company facts, as
+filed (``sec-xbrl``), and Yahoo's closes. The prices and the fundamentals stay in the private
+pull cache (#1093), and the trades in a staging store.
+
+Usage::
+
+    uv run python scripts/congress_matched_run.py --staging <the congress store>
+"""
+
+from __future__ import annotations
+
+import json
+import sys
+from collections.abc import Callable, Sequence
+from datetime import UTC, datetime
+from pathlib import Path
+from typing import Any
+
+import click
+import congress_buys as cb
+import congress_buys_run as cbr
+import congress_matched as cm
+import numpy as np
+from labinacan.progress import Stages
+
+from open_familyoffice import actions, congress, pullcache
+from open_familyoffice.fetchers import FETCHERS, _sec
+from open_familyoffice.records import KNOWN
+from open_familyoffice.schedule import DAILY
+from open_familyoffice.store import Store
+from open_familyoffice.tick import pull
+from open_familyoffice.units import Source
+
+OUT = Path("papers/congress-trades/matched.jsonl")
+STORE = pullcache.CACHE / "congress-matched"  # the XBRL fields, apart from the shared prices
+TICKERS_URL = "https://www.sec.gov/files/company_tickers.json"  # the SEC's ticker to CIK map
+XBRL = "sec-xbrl"
+FIELDS = ("shares_outstanding", "equity")  # the XBRL fields that size and book-to-market need
+LAST = "2026-11-29"  # the paper's last filing day, so the window is the paper's
+
+
+def ciks(path: Path, get: Callable[[str], bytes] = _sec) -> dict[str, int]:
+    """Each Yahoo symbol's CIK, from the SEC's list of current tickers.
+
+    The list is read once and kept at ``path``. It holds today's tickers only, so a company
+    delisted since has no CIK.
+
+    Args:
+        path: Where the list is kept.
+        get: Reads a URL of the SEC (``fetchers._sec``).
+
+    Returns:
+        The CIK of each symbol (``congress_buys.symbol``).
+    """
+    if not path.exists():
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(get(TICKERS_URL))
+    rows = json.loads(path.read_text()).values()
+    return {cb.symbol(r["ticker"]): int(r["cik_str"]) for r in rows}
+
+
+def vintages(records: Sequence[dict[str, Any]]) -> list[cm.Vintage]:
+    """An XBRL series' values, each with the day it became public and its period's end.
+
+    Args:
+        records: The series' lines (``Store.records``).
+
+    Returns:
+        (public day, period end, value) for each line.
+    """
+    return [(datetime.fromtimestamp(r["values"][KNOWN], UTC).date().isoformat(), r["time"][:10],
+             r["values"]["value"]) for r in records]  # fmt: skip
+
+
+def fundamentals(store: Store, found: dict[str, int], tickers: Sequence[str], now: datetime,
+                 get: Callable = pull) -> dict[str, dict[str, list[cm.Vintage]]]:  # fmt: skip
+    """Pull :data:`FIELDS` for each ticker that has a CIK, and read their vintages.
+
+    Args:
+        store: Where the fields are kept.
+        found: Each symbol's CIK (:func:`ciks`).
+        tickers: The panel's tickers.
+        now: The pull's time.
+        get: The pull (``tick.pull``).
+
+    Returns:
+        Each ticker's vintages of each field, for the tickers with a CIK.
+    """
+    numbers = sorted({found[t] for t in tickers if t in found})
+    needed = {(Source(XBRL, f"{n}.{f}"), DAILY): DAILY for n in numbers for f in FIELDS}
+    get(store, FETCHERS, needed, now)
+    return {t: {f: vintages(store.records(Source(XBRL, f"{found[t]}.{f}"))) for f in FIELDS}
+            for t in tickers if t in found}  # fmt: skip
+
+
+def closes(shared: Store, tickers: Sequence[str], now: datetime) -> dict[str, dict[str, float]]:
+    """Each ticker's close as it traded on each day (``congress_matched.traded``).
+
+    Args:
+        shared: The pull cache's shared store, which holds the prices.
+        tickers: The tickers.
+        now: The time of the read.
+
+    Returns:
+        Each ticker's closes by day.
+    """
+    out = {}
+    for t in tickers:
+        bars = actions.basis(shared.records(Source(cbr.DATASET, t)), now)
+        out[t] = cm.traded({b.time[:10]: b.values["Close"] for b in bars if "Close" in b.values},
+                           {b.time[:10]: b.values[actions.SPLIT] for b in bars
+                            if b.values.get(actions.SPLIT)})  # fmt: skip
+    return out
+
+
+class Cells:
+    """Each ticker's cell on each entry day, computed once a day.
+
+    Args:
+        p: The panel.
+        raw: Each ticker's traded closes (:func:`closes`).
+        facts: Each ticker's XBRL vintages (:func:`fundamentals`).
+    """
+
+    def __init__(self, p: cb.Panel, raw: dict[str, dict[str, float]],
+                 facts: dict[str, dict[str, list[cm.Vintage]]]) -> None:  # fmt: skip
+        self.p = p
+        nan = np.full(len(p.days), np.nan)
+        self.price = np.column_stack([[raw.get(t, {}).get(d, np.nan) for d in p.days]
+                                      for t in p.tickers])  # fmt: skip
+        self.shares, self.equity = (
+            np.column_stack([cm.fill(p.days, cm.steps(facts[t][f])) if t in facts else nan
+                             for t in p.tickers]) for f in FIELDS)  # fmt: skip
+        self._cells: dict[int, np.ndarray] = {}
+
+    def __call__(self, start: int) -> np.ndarray:
+        """Each ticker's cell on the day ``start`` (``congress_matched.cells``).
+
+        A market value or a share count that isn't positive counts as missing.
+
+        Args:
+            start: The day's index.
+
+        Returns:
+            One cell per ticker, -1 where it has none.
+        """
+        if start not in self._cells:
+            shares = self.shares[start]
+            size = self.price[start] * np.where(shares > 0, shares, np.nan)
+            size = np.where(size > 0, size, np.nan)
+            self._cells[start] = cm.cells(size, self.equity[start] / size,
+                                          cm.momentum(self.p.prices, start))  # fmt: skip
+        return self._cells[start]
+
+
+def compare(p: cb.Panel, buys: Sequence[cb.Event], cell: Callable[[int], np.ndarray]) -> list[dict]:
+    """Each trial's purchases against both nulls, on the purchases that have a cell.
+
+    Args:
+        p: The panel.
+        buys: Every purchase.
+        cell: Each ticker's cell on a day (:class:`Cells`).
+
+    Returns:
+        One row per trial, in ``congress_buys.TRIALS``' order, then one tails row per hold.
+    """
+    rng = np.random.default_rng(cb.SEED)
+    rows, kept, drawn = [], {}, {}
+    stages = Stages(len(cb.TRIALS))
+    for hold, weight in cb.TRIALS:
+        stages.next(f"trial: {hold} days, {weight} weight")
+        returns = cb.Returns(p, hold)
+        if hold not in drawn:
+            kept[hold] = cm.matchable(returns, buys, cell)
+            drawn[hold] = (cb.null(returns, kept[hold], rng),
+                           cm.matched(returns, kept[hold], cell, rng))  # fmt: skip
+        bought = cb.side(returns, kept[hold], weight)
+        w = cb.weights(kept[hold], weight)
+        row = {"kind": "matched", "hold": hold, "weight": weight, "buys": bought,
+               "all": cb.side(returns, buys, weight)}  # fmt: skip
+        for name, draws in zip(("unmatched", "matched"), drawn[hold], strict=True):
+            means = draws @ (w / w.sum())
+            row[name] = {"p": cb.against(bought["mean"], means), "mean": float(means.mean()),
+                         "sd": float(means.std())}  # fmt: skip
+        rows.append(row)
+    for hold in sorted(drawn):
+        _, r = cb.Returns(p, hold).of(kept[hold])
+        row: dict[str, Any] = {"kind": "matched-tails", "hold": hold}
+        for q in (95, 99):
+            seen = float(np.percentile(r, q))
+            row[f"p{q}"] = {"observed": seen}
+            for name, draws in zip(("unmatched", "matched"), drawn[hold], strict=True):
+                null = np.percentile(draws, q, axis=1)
+                row[f"p{q}"][name] = {"null": float(null.mean()), "p": cb.against(seen, null)}
+        rows.append(row)
+    return rows
+
+
+@click.command()
+@click.option("--staging", type=click.Path(file_okay=False, path_type=Path), required=True,
+              help="The store that holds the congress/ folder of kept reports.")  # fmt: skip
+@click.option("--out", type=click.Path(dir_okay=False, path_type=Path), default=OUT)
+def main(staging: Path, out: Path) -> None:
+    """Run the matched comparison, and write each result as one line of ``out``.
+
+    Args:
+        staging: The store with the kept reports.
+        out: The results file.
+    """
+    now = datetime.now(UTC)
+    evs, _ = cb.events(t for t in congress.kept(staging) if t.report.filed <= LAST)
+    shared = Store(pullcache.CACHE / pullcache.SHARED)
+    p = cb.panel(cbr.prices(shared, sorted({e.ticker for e in evs} | {cb.BENCHMARK}), now))
+    found = ciks(STORE / "company_tickers.json")
+    facts = fundamentals(Store(STORE), found, p.tickers, now)
+    cell = Cells(p, closes(shared, p.tickers, now), facts)
+    buys = [e for e in evs if e.side == "buy"]
+    rows: list[dict] = [{"kind": "matched-sample", "events": len(evs), "buys": len(buys),
+                         "members": len({e.member for e in evs}), "priced": len(p.tickers),
+                         "with_cik": sum(t in found for t in p.tickers),
+                         "filed": [evs[0].filed, evs[-1].filed]}]  # fmt: skip
+    rows += compare(p, buys, cell)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text("".join(json.dumps(r, sort_keys=True) + "\n" for r in rows), encoding="utf-8")
+    print(f"wrote {len(rows)} rows to {out}", file=sys.stderr)
+
+
+if __name__ == "__main__":
+    main()
