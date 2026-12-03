@@ -29,3 +29,37 @@ A commodity exporter's currency is priced by a deep, forward-looking market that
 Expected: a higher Sharpe ratio than 1/N, with a smaller drawdown, because the basket fell before the commodity crashes of 2008, 2014–2015 and 2020.
 
 Refuted if the Sharpe ratio is at or below 1/N's, or the deflated Sharpe ratio is below the harness's level, or the mean excess over 1/N after 2010 is not above 0.
+
+## The result
+
+The test: `scripts/backtest.py commodity-currencies-lead-commodities`, on Yahoo's daily prices from 2006-08-15 to 2026-12-02 (5,107 periods), with idle cash at the three-month bill rate and UK tax.
+
+**Verdict label: rejected.** The deflated Sharpe ratio is 0.728 against the level 0.95, over 1 trial. StepM does not reject a zero alpha, and the mean excess over the benchmark after costs and tax is −0.000235 a period.
+
+| Metric | Strategy, net | Buy and hold (USO and SLV until the DB funds list) | 1/N of the five, before costs |
+| --- | --- | --- | --- |
+| Total | +20.3% | +79.6% | |
+| A year | +0.9% | +2.9% | +0.4% |
+| Volatility | 13.3% | 30.6% | |
+| Sharpe ratio | +0.01 | +0.20 | +0.12 |
+| Maximum drawdown | −46.5% | −78.2% | −80.2% |
+
+The book was in the market 51% of the days. Its turnover is low (6.6% a day), but costs still take 76% of its Sharpe ratio before costs.
+
+**The thesis did not hold.** The filter halved the volatility and cut the worst drawdown from −78% to −47%, but it kept almost none of the return, so its Sharpe ratio is below both benchmarks'. Each of the refutations in the thesis holds: the Sharpe ratio is below 1/N's, the deflated Sharpe ratio is below the level, and the mean excess is negative.
+
+**After the source.** Split at the publication, 2010-12-31: before it, 1,104 periods with a Sharpe ratio of +0.41 against the benchmark's +0.46. After it, 4,003 periods with +0.03 against +0.19, and a mean excess of −0.021% a period. So there was no edge before the paper either, at this frequency and with these ETFs, and it was worse after.
+
+## What it had to do without
+
+- The paper's own currencies, frequency and horizon: only its abstract was read, so the basket (AUD, NZD and CAD), the daily check and the 63-day window are this test's choices. The paper's main tests are on an index of commodity prices, not on ETFs that hold futures and pay their roll.
+- The Chilean peso and the South African rand, which are not registered, and a basket weighted by each country's commodity exports. The grammar has no sum, so the basket is the geometric product of the three.
+- DBA, DBB and DBE list in 2007, so the first year holds only USO and SLV.
+
+## Wanted
+
+No dataset is recorded: the free daily exchange rates are already registered, and the test failed on the rule, not on its data.
+
+## Literature
+
+- #1587: review Chen, Rogoff and Rossi (2010).
