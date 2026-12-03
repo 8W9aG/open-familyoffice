@@ -3,11 +3,11 @@
   "fingerprint": "89d287e9c3e01be7794591d2d73f4922f26da55706f3aade192ba49d2c605de5",
   "family": "crypto-momentum",
   "context": "293a17c7b6398319f5da5b19977a94efa06ac2aec55cb49af61af653b2571b80",
-  "run": "2026-12-03T16:50:31.347246+00:00",
+  "run": "2026-12-03T18:19:58.580279+00:00",
   "start": "2016-01-19T00:00:00+00:00",
   "end": "2026-12-02T00:00:00+00:00",
   "periods": 3971,
-  "verdict": "candidate",
+  "verdict": "rejected",
   "checks": [
     {
       "name": "look-ahead oracle",
@@ -16,8 +16,8 @@
     },
     {
       "name": "deflated Sharpe ratio",
-      "passed": true,
-      "reason": "DSR 0.957 against the level 0.95, over 4 trial(s)"
+      "passed": false,
+      "reason": "DSR 0.946 against the level 0.95, over 4 trial(s)"
     },
     {
       "name": "StepM",
@@ -337,7 +337,7 @@
     "mean gross exposure": 0.6610425585494838,
     "time in market": 0.6610425585494838,
     "capital efficiency": 0.8124994653358221,
-    "dsr": 0.9568266672815113,
+    "dsr": 0.9458614894927584,
     "sharpe": 0.053672093663843734,
     "sharpe, excess": 0.05142035974803034,
     "beta, benchmark": 0.6746681978765656,
