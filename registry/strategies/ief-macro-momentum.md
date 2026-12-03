@@ -38,3 +38,38 @@ The paper trades long and short, across ten countries, with each theme scaled to
 Expected: the rule is in bills through 2022, when the 2-year yield, inflation and the dollar all rose, and in IEF through 2008 and 2020. A net Sharpe ratio over bills above IEF's, and a smaller drawdown. The paper's own weak 2010-2016 bond result says the edge may be small.
 
 Refuted if the mean excess over IEF, net of costs and tax, is at or below 0, or the deflated Sharpe ratio is below the harness's level of 0.95. The `after the source` check tests 2017 on, out of the paper's sample.
+
+## The result
+
+The test: `scripts/backtest.py ief-macro-momentum`, on Yahoo's daily prices from 2007-01-04 to 2026-12-02 (5,010 periods). The test starts in 2007 because the dollar index's vintages start in 2006 and the rule needs a year of them. The FRED series are read as known then, idle cash earns the three-month bill rate, and the run uses UK tax. The Sharpe ratios are a year's and over bills, as the harness shows them.
+
+**Verdict label: candidate.** The deflated Sharpe ratio is 0.996 against the level 0.95, over 1 trial, and StepM rejects a zero alpha at a family-wise error of 10%. It is not a paper trade: its mean excess over IEF, after costs and tax, is −0.000007 a period, which is about zero but not above it.
+
+| Metric | This rule, net | IEF bought and held |
+| --- | --- | --- |
+| A year | +2.3% | +2.7% |
+| Volatility | 4.0% | 6.9% |
+| Sharpe ratio, over bills | +0.19 | +0.18 |
+| Max drawdown | −10.6% | −24.5% |
+| Time in IEF | 27.2% | 100% |
+
+**Did the thesis hold?** Only in part. The Sharpe ratio is above IEF's by 0.01, and the drawdown is less than half of IEF's, as the thesis expected. But the refutation test was a mean excess over IEF at or below 0, and the mean excess is −0.000007 a period. So the rule earned IEF's return with less risk, not more return.
+
+- **2022 went as expected.** The rule held bills nearly all year and made +2.0%, against IEF's −15.4%. In 2024 and 2026 it also beat IEF: +3.9% against −1.2%, and +3.6% against −3.2%.
+- **It missed the rallies of falling yields.** In 2011 it made −1.1% against IEF's +15.2%. In 2014 it made 0.0% against +8.7%, and in 2020 it made −0.7% against +9.8%. In those years stocks were rising, so the risk theme voted against bonds, and too few other themes voted for them.
+- **After the source.** After the paper's sample end, 2016-12-31, there are 2,493 periods. There, the rule's Sharpe ratio, as the `out of sample` section computes it, is +0.82 against IEF's +0.11. The mean excess is +0.007% a period. Before that date, it was −0.011% a period. So the edge was out of the paper's sample, and it came mostly from 2022 to 2026.
+
+## What it had to do without
+
+- **Forecasts.** The paper uses Consensus Economics forecasts of GDP growth and CPI inflation from 1990. This rule uses realised CPI inflation, which is the paper's own definition before 1990. It uses the change in unemployment in place of growth, because no free series gives a consensus growth forecast as it was known at the time.
+- **The dollar's history.** The broad dollar index's vintages start in 2006, so the test misses 2002 to 2006 of IEF.
+- **Breadth and scaling.** The paper trades 10 countries long and short and scales each theme to 10% volatility. This rule is one country, long or bills. A single 10-year bond market, with 20 years of data, makes the test weak.
+
+## Wanted
+
+- `philadelphia-fed-spf`: the Survey of Professional Forecasters' real GDP and CPI forecasts as each was published, to replace the realised proxies with the paper's forecast changes.
+- `fed-gsw-treasury-curve`: zero-coupon yields from 1961, to make a 10-year bond return from before IEF and to test the rule over the paper's own decades.
+
+## Literature issues
+
+- #1541: Brooks (2017), *A Half Century of Macro Momentum*.
