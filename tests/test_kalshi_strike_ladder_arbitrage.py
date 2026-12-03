@@ -76,3 +76,17 @@ def test_step_skips_far_stale_untraded_and_unstruck_markets():
     wide = [low, _contract("KXCPI-25JAN-T0.3", 0.50, closes_in=31, age=1.5)]
     assert len(k.step(AT, wide, {"days_to_close": 31, "fresh": 2})[0]) == 2
     assert k.step(AT, [low, _contract("KXCPI-25JAN-T0.3", 0.50)], {"gap": 0.11})[0] == []
+
+
+def test_step_reads_the_markets_after_a_skipped_one_and_orders_every_crossed_event():
+    pair = [_contract("KXCPI-25JAN-T0.2", 0.40), _contract("KXCPI-25JAN-T0.3", 0.50)]
+    for skipped in (_contract("KXCPI-25JAN", 0.50), _contract("KXCPI-25JAN-T0.4", 0.60, age=2)):
+        assert len(k.step(AT, [skipped, *pair], {})[0]) == 2
+    other = [_contract("KXPAYROLLS-25JAN-T0", 0.40), _contract("KXPAYROLLS-25JAN-T50000", 0.50)]
+    markets = [o.market for o in k.step(AT, [*pair, *other], {})[0]]
+    assert markets == [
+        "KXCPI-25JAN-T0.2",
+        "KXCPI-25JAN-T0.3",
+        "KXPAYROLLS-25JAN-T0",
+        "KXPAYROLLS-25JAN-T50000",
+    ]
