@@ -2,6 +2,12 @@
 
 Draw `draw-1203093640`: an explore draw for a daily strategy in the equities market. The draw suggested VNQ first among the tickers, and no strategy holds VNQ for more than a day yet. This thesis was written before any test.
 
+## In brief
+
+- **Claim:** REITs fall when the real yield rises, and real yields move in long trends.
+- **Rule:** Each day, hold VNQ if the 10-year TIPS yield is below its level 20 days before, else bills.
+- **Result:** Sharpe −0.14 against VNQ's +0.31 from 2004 to 2026, with a drawdown of 68% against 73%; rejected.
+
 ## The claim
 
 At the start of each day, hold VNQ if the 10-year TIPS yield (FRED's `DFII10`) is lower than it was 20 daily bars before, which is about four weeks. Hold bills otherwise. This rule earns more after costs than holding VNQ, with a smaller drawdown, because it is out of REITs during the long rises in the real yield.
@@ -35,3 +41,33 @@ The traders who lose to the rule are the holders of REITs who stay in them throu
 Expected: VNQ is held about half of the days. The Sharpe ratio after costs is above VNQ's, and the max drawdown is smaller than VNQ's, mostly from being out of REITs in 2013 and 2022.
 
 Refuted if its mean excess return over VNQ after costs and tax is at or below zero, or if its deflated Sharpe ratio is below the harness's level. Nareit's finding that REITs gained as often in rising-yield periods as in falling ones predicts this refutation. A daily rule trades more often than the weekly `gold-real-yield`, so costs may also refute it.
+
+## The result
+
+The test: `scripts/backtest.py vnq-real-yield`, on Yahoo Finance's daily bars of VNQ from 2004-10-01 to 2026-12-02 (5,578 periods), trading once each day. FRED's `DFII10` was read as known at each time. Idle cash earned FRED's three-month bill rate, and UK tax applied.
+
+**Verdict label: rejected.** The deflated Sharpe ratio is 0.247 against the level 0.95, over 1 trial. StepM doesn't reject a zero alpha at a family-wise error of 10%. The mean excess over VNQ after costs and tax is −0.000444 a period.
+
+| Metric | Strategy, net | VNQ bought and held |
+| --- | --- | --- |
+| Total | −51.6% | +324.4% |
+| A year | −3.2% | +6.7% |
+| Volatility | 20.5% | 28.2% |
+| Sharpe ratio | −0.14 | +0.31 |
+| Max drawdown | −68.2% | −73.5% |
+
+The rule was in VNQ on 50.7% of the days, near the half that the thesis expected. Turnover was 10.2% a rebalance. Costs, summed over the run as a share of capital, were 123.2%, and they take 126% of the Sharpe ratio before costs, far over Carver's limit of a third. Its beta to VNQ was 0.53.
+
+**After the source.** Before the sample end of Banati et al. (2015), 2014-12-31, the rule's Sharpe ratio was +0.02 against VNQ's +0.42. After it, over 2,997 periods, it was −0.19 against VNQ's +0.33. The edge was absent on both sides of the date.
+
+**The thesis did not hold.** Its drawdown was a little smaller than VNQ's, but its Sharpe ratio was far below VNQ's, and its mean excess after costs and tax was below zero, which is the refutation that the thesis stated. Even before costs, the rule's Sharpe ratio was small, so the sign of the last four weeks' change in the real yield did not pick the better days for REITs. This agrees with Nareit's finding that REITs gained as often while yields rose as while they fell. The daily horizon then made it worse: the signal flips often near zero, and each flip pays the spread on VNQ. The same-period relation in Banati et al. isn't tested here, and this result doesn't refute it. The weekly `gold-real-yield` gave the same pattern on gold, with less cost.
+
+## What it did without
+
+- VNQ's own spread: no page states one, so the harness estimates it from daily ranges (`open_familyoffice/spreads.py`). That estimate is mostly volatility, and it may overstate the cost. The `wanted` entry asks for quoted spreads.
+- `DFII10` starts in 2003, so the test can't cover the REIT cycles before then.
+
+## Literature issues
+
+- #1635: Banati, van Hofwegen, Wander and Tremblay (2015).
+- #1636: Pierzak (2025), Nareit.
