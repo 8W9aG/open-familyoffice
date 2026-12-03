@@ -1,0 +1,27 @@
+name: Buy the side of a Kalshi Fed, CPI or payrolls market that fell 10c or more in one hour
+description: "A thin market may overreact to one hour's flow. Each hour, for each Kalshi Fed, CPI and payrolls market that closes within 30 days and traded in the last hour, it compares the last traded price with the price of the last trade before that hour, from the last 24 hours. When yes fell by 10c or more it buys yes, and when yes rose by 10c or more it buys no, at a price from 15c to 85c, with 2% of the bankroll, as a taker who pays Kalshi's fee within the hour. It holds each contract to its payout. The benchmark is cash. It is prelive: it trades nothing until promoted."
+horizon: hourly
+status: prelive
+tickers: [KALSHI-FED, KALSHI-CPI, KALSHI-PAYROLLS]
+benchmark: cash
+parameters:
+  days_to_close: 30
+  fresh: 1
+  base: 24
+  move: 0.10
+  low: 0.15
+  high: 0.85
+  stake: 0.02
+wanted:
+  - dataset: historical order book
+    provider: Kalshi
+    access: paid
+    adds: "The best bid and ask with their sizes over each market's life, in place of trades alone."
+    expected: "A jump read from the quotes, not from one small trade, and fills for the side that takers were selling, which this rule buys. Here 177 of 1,074 hourly orders filled."
+    impact: high
+  - dataset: economic consensus forecasts
+    provider: a survey such as Bloomberg's or Trading Economics'
+    access: paid
+    adds: "The economists' median forecast of each CPI and payrolls release, known before it."
+    expected: "A jump faded only when the consensus didn't move, which may separate an overreaction from news. Here a payrolls rise of yes, faded, lost 37.9% a dollar."
+    impact: medium
