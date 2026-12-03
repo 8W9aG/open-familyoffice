@@ -2,6 +2,12 @@
 
 Draw `draw-1203132801`: a revise draw (`strategies`, `equities`, `hourly`) of `equity-etf-overnight`. This thesis is committed before any test. The unit is a new trial in the family `equity-etf-overnight`. The earlier unit's result stays published.
 
+## In brief
+
+- **Claim:** IWM and EEM earn their night premium mostly at the turn of the month, so holding them only on those nights beats bills after costs and tax.
+- **Rule:** Hold IWM and EEM in equal shares from the 16:00 close to 10:30 New York time on the four nights at each month's turn, else bills.
+- **Result:** Sharpe -0.32 and +1.7% a year, against bills' +4.4% a year, from 2024 to 2026, with a drawdown of 12%; rejected.
+
 ## What failed, and what this changes
 
 `equity-etf-overnight` held `IWM` and `EEM` every night, from the 16:00 close to 10:30. The night carried the return (81% of `IWM`'s and 57% of `EEM`'s in one bar of seven), but the round trip each day cost about as much as the night earned: 21% of starting capital over two years, 55% of the Sharpe ratio before costs. Its verdict was rejected, with a Sharpe ratio of +0.11 and +4.9% a year against bills' +4.4%.
@@ -43,3 +49,41 @@ The calendar operators count Monday to Friday with no holiday calendar, and read
 Expected: a mean night return on the turn-of-month nights above the 3 to 4 bps of an average night, and costs near a fifth of the earlier unit's. With two years of data, that is about 140 nights, so I expect a positive excess over bills that is not significant, and the verdict rejected for lack of power.
 
 Refuted if the mean excess over bills after costs and tax is at or below zero, or if the mean return on the turn-of-month nights is no larger than on the other nights. Not accepted unless the family's deflated Sharpe ratio passes 0.95.
+
+## The result
+
+The test: `scripts/backtest.py equity-etf-overnight-turn-of-month`, on Yahoo's hourly `IWM` and `EEM` bars from 2024-01-05 to 2026-12-02 (5,070 periods), with idle cash at the three-month bill rate, the quoted spreads and UK tax. The family now has two trials, so `equity-etf-overnight` was rerun with `--family`: its DSR is now 0.467 over 2 trials, and its verdict stays rejected.
+
+**Verdict label: rejected.** The deflated Sharpe ratio is 0.199 against the level 0.95, over 2 trials. StepM doesn't reject a zero alpha. The mean excess over bills after costs and tax is -0.000013 a period, so that check fails too.
+
+| Metric | Strategy, net | Bills (the benchmark) |
+| --- | --- | --- |
+| Total | +5.1% | +13.4% |
+| A year | +1.7% | +4.4% |
+| Volatility | 7.4% | 0.3% |
+| Sharpe ratio | -0.32 | — |
+| Max drawdown | -11.9% | 0.0% |
+
+- **The turn-of-month nights earned less than the other nights.** From the 15:30 bar's close (16:00) to the 09:30 bar's close (10:30), the mean log return was:
+
+  | Ticker | Turn-of-month nights | Other nights |
+  | --- | --- | --- |
+  | `IWM` | -12.4 bps (128 nights, t -1.14) | +8.0 bps (593 nights, t +1.92) |
+  | `EEM` | +8.6 bps (128 nights, t +0.76) | +1.9 bps (593 nights, t +0.38) |
+
+  The equal pair's mean is about -1.9 bps on the turn-of-month nights against about +5.0 bps on the others. `EEM`'s nights fit the thesis, but `IWM`'s turn the other way and are larger. Neither difference is significant on 128 nights.
+- **Costs fell, as planned.** The rule holds the ETFs 2.5% of the time, against 14% for the unit that it revises. Costs came to 3.4% of starting capital, against 21%. But they still take 37% of the Sharpe ratio before costs, over Carver's limit of a third (`trading speed`), because the gross return is so small.
+- **The competitor.** `SPY` bought and held beats it, by 0.000089 a period.
+- **After the source.** Every period is after Lou, Polk and Skouras's sample end, 2013. The harness gives a mean excess of -0.001% a period there.
+- **The thesis is refuted** on both of its tests: the mean excess over bills after costs and tax is below zero, and the turn-of-month nights earned no more than the others. Cutting the trades cut the costs, but it also cut out the nights that carried `IWM`'s premium in this sample. Two years of turn-of-month nights, about 128, are too few to tell whether the turn of the month adds anything to the night.
+
+## What it had to do without
+
+- **A long sample.** Yahoo keeps about two years of hourly bars, so there are only about 32 turns of the month, and none of the crisis windows.
+- **Close-to-open.** The hold ends at 10:30, so it includes the first hour of trading, which is where the paper's day clientele trades against the open.
+- **A holiday calendar.** The calendar operators count weekdays, so a month whose last weekday is a holiday shifts the window by one night.
+- **Execution at the auctions.** The cost model charges half the quoted spread a fill. The closing and opening auctions have no such model here.
+
+## Literature issues
+
+None new. Lou, Polk and Skouras (2019) is in `docs/literature/overnight-intraday-tug-of-war.md`. McConnell and Xu (2008) is #1314 and Ogden (1990) is #1647, both open.
