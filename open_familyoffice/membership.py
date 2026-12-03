@@ -35,6 +35,8 @@ from open_familyoffice.store import KNOWN, Bar
 
 API = "https://en.wikipedia.org/w/api.php"
 ARTICLES = {"sp100": "S&P 100"}  # each index's Wikipedia article
+# Each index's companies, about: the S&P 100 has 100, and its table 101 symbols with GOOG (#1058).
+COMPANIES = {"sp100": 100}
 SIZE = (95, 110)  # the fewest and most symbols a members table may have
 REVERT = timedelta(days=2)  # a change undone within this is vandalism, not the index
 WAITS = (0, 30, 60, 120, 240)  # seconds to wait before each try, when Wikipedia says 429

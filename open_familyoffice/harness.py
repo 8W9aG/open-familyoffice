@@ -39,6 +39,7 @@ from open_familyoffice import (
     paydates,
     pointintime,
     quality,
+    survivorship,
 )
 from open_familyoffice.actions import CLOSE, DIVIDEND, basis
 from open_familyoffice.align import by_day, carry
@@ -481,8 +482,9 @@ def evaluate(  # long-function: one run, then its benchmarks, its oracle and its
         | _fragility(run, m, records, registry, strategy, targets, settings)
     )
     stages.next(f"{strategy.id}: {STAGES[4]}")
+    survivor = survivorship.of(registry, records, tickers, [strategy.rule], run.times, at)
     e = _report(replace(judge(case), series=series, bills=run.bills), run, registry, tickers,
-                settings, extra, strategy.leverage)  # fmt: skip
+                settings, extra, survivor, strategy.leverage)  # fmt: skip
     extra_c = (cc + pc + quality.checks(registry, records, firsts, at, strategy.horizon,
                settings.bad_tick_sigmas) + pointintime.checks(settings.features, m)
                + fxcarry.check(m, run))  # fmt: skip
