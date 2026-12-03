@@ -12,6 +12,7 @@ from collections.abc import Mapping
 from datetime import datetime
 from typing import TYPE_CHECKING
 
+from open_familyoffice.costs import FX_VENUE, VENUES, CostModel
 from open_familyoffice.evaluation import WARNING, Check
 from open_familyoffice.stress import PARTICIPATION
 
@@ -200,3 +201,19 @@ def partial(held: float, moved: float, aim: float) -> float:
         ``held + moved``, kept between ``held`` and ``aim``.
     """
     return min(max(held + moved, min(held, aim)), max(held, aim))
+
+
+def payer(m: Market, ticker: str, model: CostModel) -> CostModel:
+    """The cost model that charges a ticker's fills.
+
+    Args:
+        m: The market.
+        ticker: The ticker.
+        model: The run's cost model.
+
+    Returns:
+        The ticker's own venue (#1347), or the FX venue for a currency pair (#1189), or
+        ``model``.
+    """
+    venue = m.fees.get(ticker) or (FX_VENUE if ticker in m.carry else None)
+    return VENUES[venue] if venue else model

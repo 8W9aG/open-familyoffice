@@ -566,11 +566,11 @@ def test_the_strategy_sees_the_feed_of_the_settings():
 
 
 def test_the_ready_start_reads_through_the_settings_feed(monkeypatch):
-    from open_familyoffice import harness
+    from open_familyoffice import market_setup
 
     reg, s = _registry(["AAA"])
     feeds = []
-    monkeypatch.setattr(harness, "first_ready", lambda *a, **k: feeds.append(a[5]) and None)
+    monkeypatch.setattr(market_setup, "first_ready", lambda *a, **k: feeds.append(a[5]) and None)
 
     def blind(_records, _t, _delay):
         return []
