@@ -16,6 +16,8 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
+from labinacan.progress import Stages
+
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import backtest as bt  # noqa: E402
 
@@ -197,6 +199,8 @@ def _compare_and_climb(
     Returns:
         Dictionary of summary stats, correlations and climb entries.
     """
+    stages = Stages(3)  # the climb runs each strategy alone, which can take minutes (#1531)
+    stages.next("statistics and pairwise correlations of the portfolios")
     # Each portfolio's bills on its own times: a crypto pool trades on days a stock pool doesn't.
     stats = {pid: _extra_stats(ev, _bills(recs, ev)) for pid, ev in evals.items()}
     # Pairwise all-period and worst-5% crash correlations across portfolios and 1/N, on the
@@ -208,10 +212,12 @@ def _compare_and_climb(
         ra, rb = [by_time[a][t] for t in shared], [by_time[b][t] for t in shared]
         pair_corr[f"{a}__vs__{b}"] = statistics.correlation(ra, rb)
         pair_crash[f"{a}__vs__{b}"] = crash.crash_correlation(ra, rb)
+    stages.next(f"each of {len(strat_ids)} strategies alone")
     alone = climb.alone_runs(reg, recs, strat_ids, targets, at, settings)
     lbls = {
         s: json.loads((backtests.BACKTESTS / f"{s}.json").read_text())["verdict"] for s in strat_ids
     }
+    stages.next("the #596 pool-score climb")
     cl, steps = climb.run(
         alone,
         "pool-score-climb",
@@ -252,7 +258,9 @@ def _evaluate_all(
     """
     evals: dict[str, Any] = {}
     timings: dict[str, float] = {}
+    stages = Stages(len(items))  # each portfolio can take a minute or more (#1531)
     for p in items:
+        stages.next(f"evaluating portfolio {p.id}")
         t0 = time.perf_counter()
         ev = evaluate_portfolio(reg, recs, p, targets, at, settings)
         timings[p.id] = time.perf_counter() - t0
@@ -268,6 +276,25 @@ def _evaluate_all(
     return evals, timings
 
 
+def equal_weight(strat_ids: list[str]) -> Portfolio:
+    """The 1/N reference portfolio over the exact same strategy set, for comparison.
+
+    Args:
+        strat_ids: The strategies that the registered portfolios hold.
+
+    Returns:
+        A portfolio that holds each of them with equal weight.
+    """
+    return Portfolio(
+        "equal-1-over-n",
+        "Equal weight (1/N) baseline",
+        "1/N benchmark over the held #425 strategies.",
+        "prelive",
+        tuple(Holding(s, None) for s in strat_ids),
+        weighting="equal",
+    )
+
+
 def run_all(store_root: Path, venue: str = "ibkr-us-stocks", regime: str = "uk") -> dict[str, Any]:
     """Evaluate all registered portfolios, the 1/N baseline, and the #596 pool-score climb.
 
@@ -279,6 +306,8 @@ def run_all(store_root: Path, venue: str = "ibkr-us-stocks", regime: str = "uk")
     Returns:
         Summary dictionary of all portfolio evaluations, pairwise correlations and climb results.
     """
+    stages = Stages(4)  # a run takes minutes, so it says where it is (#1120, #1531)
+    stages.next("reading the strategies' records")
     reg = units.load()
     store, ledger = Store(store_root), Ledger(store_root)
     settings, at = Settings(VENUES[venue], regime, seed=0), datetime.now(UTC)
@@ -287,23 +316,18 @@ def run_all(store_root: Path, venue: str = "ibkr-us-stocks", regime: str = "uk")
     strat_units = [reg.strategies[s] for s in strat_ids]
     recs = strategy_records(reg, store, strat_units)
     targets = {s.id: targets_for(s) for s in strat_units}
-    # Build the 1/N reference portfolio over the exact same strategy set for comparison.
-    equal_p = Portfolio(
-        "equal-1-over-n",
-        "Equal weight (1/N) baseline",
-        "1/N benchmark over the held #425 strategies.",
-        "prelive",
-        tuple(Holding(s, None) for s in strat_ids),
-        weighting="equal",
-    )
+    equal_p = equal_weight(strat_ids)
+    stages.next(f"evaluating {len(pids) + 1} portfolios")
     evals, timings = _evaluate_all(
         reg, recs, [*(reg.portfolios[p] for p in pids), equal_p], targets, settings, ledger, at
     )
+    stages.next(f"writing {len(pids)} records to {backtests.PORTFOLIO_BACKTESTS}")
     backtests.PORTFOLIO_BACKTESTS.mkdir(parents=True, exist_ok=True)
     for pid in pids:
         rec = _portfolio_record(reg, reg.portfolios[pid], evals[pid], at)
         (backtests.PORTFOLIO_BACKTESTS / f"{pid}.json").write_text(backtests.dumps(rec))
     all_ids = [*pids, equal_p.id]
+    stages.next("comparing the portfolios and climbing the pool score")
     extra = _compare_and_climb(reg, recs, evals, all_ids, strat_ids, targets, settings, ledger, at)
     verdicts = {pid: evals[pid].verdict for pid in all_ids}
     checks = {pid: [(c.name, c.passed, c.reason) for c in evals[pid].checks] for pid in all_ids}
