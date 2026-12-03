@@ -2,10 +2,10 @@
 
 This revises :mod:`football_cod_overreaction`, and reuses its COD statistic and its log of
 played matches. The home team and the away team each have their own COD cutoff. A unit bet is
-placed on the home team when its COD is below ``alpha_home``, and on the away team when its COD
-is below ``alpha_away``. The bet is at the best price among the individual bookmakers. Draws
-aren't bet. The forecast for the scoring checks is the mean odds across the same bookmakers, as
-probabilities scaled to sum to 1.
+placed on the home team when its COD is below ``alpha_home``. A unit bet is placed on the away
+team when its COD is below ``alpha_away``. The bet is at the best price among the individual
+bookmakers. Draws aren't bet. The forecast for the scoring checks is the mean odds across the
+same bookmakers, as probabilities scaled to sum to 1.
 """
 
 from __future__ import annotations
@@ -36,6 +36,7 @@ def forecast(
         The forecast with its bets, or None when no bookmaker has all three prices.
     """
     # The wider cutoff gives every candidate bet. Each bet then must be below its own side's.
+    # The parent bets only a team with a COD, so the team's log is always there.
     plain = parent.forecast(match, log, window, max(alpha_home, alpha_away))
     if plain is None:
         return None
@@ -43,7 +44,7 @@ def forecast(
     bets = []
     for bet in plain.bets:
         team, alpha = cutoffs[bet.outcome]
-        stat = parent.cod(log.get((match.division, match.season, team), []), window)
+        stat = parent.cod(log[(match.division, match.season, team)], window)
         if stat is not None and stat < alpha:
             bets.append(bet)
     return betting.Forecast(plain.match_key, plain.probs, tuple(bets))

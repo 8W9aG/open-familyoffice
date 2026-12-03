@@ -1,9 +1,9 @@
 {
   "strategy": "football-cod-overreaction-deciles",
-  "fingerprint": "bc3ba4076c97769e5b5defd010c3c1a3b0537cc4a49072262191d3e85102058a",
+  "fingerprint": "9fa9ae4bd60ea88050c68f4f6abacacf530487e590f46be9d4c85e0f0da2d359",
   "family": "football-cod-overreaction",
   "context": "6b498f729128dc570b445080593ea56ca4341060afdd3fa04d390c165300e8fa",
-  "run": "2026-12-03T06:49:47.741201+00:00",
+  "run": "2026-12-03T06:57:29.729150+00:00",
   "start": "2000-08-11T00:00:00+00:00",
   "end": "2026-05-31T00:00:00+00:00",
   "periods": 4820,

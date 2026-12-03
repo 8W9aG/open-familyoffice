@@ -254,6 +254,13 @@ def test_deciles_give_each_side_its_own_cutoff() -> None:
     fc = deciles.forecast(m, {HOME: QUARTER, AWAY: QUARTER}, 1, 0.25, 0.25)
     assert fc is not None
     assert fc.bets == ()
+    # Each side is held to its own cutoff, even when the other side's cutoff is wider.
+    fc = deciles.forecast(m, {HOME: QUARTER, AWAY: QUARTER}, 1, 0.25, 0.3)
+    assert fc is not None
+    assert [b.outcome for b in fc.bets] == [2]
+    fc = deciles.forecast(m, {HOME: QUARTER, AWAY: QUARTER}, 1, 0.3, 0.25)
+    assert fc is not None
+    assert [b.outcome for b in fc.bets] == [0]
     assert deciles.forecast(_match({"Avg": (2.0, 3.0, 4.0)}), {}, 1, 0.3, 0.2) is None
 
 
@@ -274,6 +281,9 @@ def test_deciles_step_reads_history_once_and_the_parameters() -> None:
     # A second call reads no match twice.
     _, state = deciles.step([lost], [fixture], {"window": 1}, state)
     assert len(state[1][HOME]) == 1
+    # The log in the state is kept: it alone gives the bet here.
+    fcs, _ = deciles.step([], [fixture], {"window": 1}, (0, {HOME: QUARTER, AWAY: HIGH}))
+    assert [fc.bets for fc in fcs] == [(betting.Bet(0, 1.0, "B365", 2.0),)]
     # The default window of 5 needs more matches, so no bet; fixtures without odds are skipped.
     fcs, _ = deciles.step([lost], [fixture, _match({})], {})
     assert [fc.bets for fc in fcs] == [()]
