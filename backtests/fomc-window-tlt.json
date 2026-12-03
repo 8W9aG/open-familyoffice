@@ -1,8 +1,8 @@
 {
   "strategy": "fomc-window-tlt",
   "fingerprint": "a4e37e01eb13aca9e7ca9630c96d1b4507fb766a3b711c1c827a4bfd35e79872",
-  "context": "e425684a4b65eb7f04d7de263acbc77c4603af78650e7aa198a0c98e6b0c32db",
-  "run": "2026-12-03T12:47:59.969354+00:00",
+  "context": "cf937edca14b206a1cace71be14af5c16b887a5c888bd721994912cdf65b404a",
+  "run": "2026-12-03T16:11:53.444526+00:00",
   "start": "2002-07-30T16:30:00+00:00",
   "end": "2026-12-02T20:30:00+00:00",
   "periods": 42778,
@@ -66,7 +66,7 @@
     {
       "name": "competitor",
       "passed": true,
-      "reason": "a warning that doesn't change the verdict (#961): its mean excess over AGG is 0.000009 a period"
+      "reason": "a warning that doesn't change the verdict (#961): its mean excess over AGG is 0.000006 a period"
     },
     {
       "name": "data quality",
@@ -2654,8 +2654,8 @@
     "dsr": 0.7978417827897155,
     "sharpe": 0.01763454315706828,
     "sharpe, excess": 0.007442678866706746,
-    "beta, benchmark": 0.09292574345405277,
-    "excess over competitor": 8.84659456475313e-06
+    "beta, benchmark": 0.09292574345405272,
+    "excess over competitor": 5.678586810661557e-06
   },
   "out of sample": {
     "cite": "Hillenbrand (2025)",

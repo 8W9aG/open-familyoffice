@@ -1,0 +1,1 @@
+- **AGG reads Alpha Vantage's hourly bars from 2003, as the other US funds do.** It is the benchmark of the 4 `fomc-*-tlt` strategies, which compared 24 years of the strategy with 2 years of AGG's Yahoo bars. The family is rerun. Each verdict stays rejected, and the excess over AGG now spans the same 24 years ([registry/tickers/AGG.yaml], #1360).
