@@ -1,0 +1,30 @@
+name: Crude oil after an inventory draw
+description: "Holds USO, which holds front-month WTI futures, for the week after EIA's Weekly Petroleum Status Report showed a fall in US commercial crude stocks, and holds three-month Treasury bills after a rise. It reads the change field of macro-calendar's wpsr.crude, the last release visible when the rule acts, so it tests whether a draw's news persists for a week after the report (Ye and Karali 2016). The report's archive starts on 3 August 2011, so the rule holds bills before then. The benchmark is USO bought and held. It is prelive: it trades nothing until promoted."
+horizon: weekly
+status: prelive
+tickers: [USO]
+datasets:
+  - {dataset: macro-calendar, symbol: wpsr.crude}
+parameters:
+  zero: 0
+rule:
+  score:
+    price: {}
+  when:
+    lt:
+      a: {series: {dataset: macro-calendar, symbol: wpsr.crude, field: change}}
+      b: {value: {name: zero}}
+  sizing:
+    weights: equal
+    side: long
+benchmark: USO
+source:
+  cite: Ye and Karali (2016)
+  published: 2016
+wanted:
+  - dataset: analysts' consensus of the weekly EIA crude stocks change
+    provider: Reuters or Bloomberg survey
+    access: paid
+    adds: "The expected change before each report, so that the rule reads the surprise, as Ye and Karali (2016) do, in place of the raw change with its seasonal part."
+    expected: "A cleaner signal of the news in each report. The paper finds the response within the day, so a weekly hold may still miss it."
+    impact: low
