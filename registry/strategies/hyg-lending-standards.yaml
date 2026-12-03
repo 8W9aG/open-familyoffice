@@ -1,0 +1,25 @@
+name: High-yield bonds while banks ease their lending standards
+description: "At the start of each quarter, holds HYG (iShares high-yield corporate bond ETF) when the net share of US banks that tightened standards on commercial and industrial loans to large and middle-market firms (the Federal Reserve's Senior Loan Officer Opinion Survey, FRED DRTSCILM, read as it was public then) is lower than in the survey before. Holds three-month Treasury bills otherwise. It rests on Lown and Morgan (2006), who find that lending standards lead business loans and output. The benchmark is HYG bought and held. It is prelive: it trades nothing until promoted."
+horizon: quarterly
+status: prelive
+tickers: [HYG]
+datasets:
+  - {dataset: fred, symbol: DRTSCILM}
+parameters:
+  surveys: 1
+rule:
+  score: price
+  when: series(fred.DRTSCILM) < lag(series(fred.DRTSCILM), surveys)
+  sizing:
+    weights: equal
+    side: long
+source:
+  cite: Lown and Morgan (2006)
+  published: 2006
+wanted:
+  - dataset: ice-bofa-us-high-yield-total-return
+    provider: "ICE Data Indices"
+    access: paid
+    adds: "The ICE BofA US High Yield Index's daily total return from 1986, where FRED now shows only the last three years."
+    expected: "Tests the rule over the 1990-1991 and 2001-2002 credit cycles as well, so its edge no longer rests on 2008 alone."
+    impact: high
