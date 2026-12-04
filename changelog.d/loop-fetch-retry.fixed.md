@@ -1,0 +1,1 @@
+- `scripts/agent_loop.sh` fetches `origin/main` again, up to 5 times with a longer wait each time, when a fetch fails. All of the loops' worktrees share `refs/remotes/origin/main`. When two loops fetch at once, git can refuse to lock the ref, and the loop stopped after a run that had finished.
