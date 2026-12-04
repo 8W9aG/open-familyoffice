@@ -11,6 +11,7 @@ from open_familyoffice.strategies import football_cod_overreaction as cod
 from open_familyoffice.strategies import football_cod_overreaction_contrast as contrast
 from open_familyoffice.strategies import football_cod_overreaction_deciles as deciles
 from open_familyoffice.strategies import football_cod_overreaction_favourites as favourites
+from open_familyoffice.strategies import football_cod_overreaction_season as season
 from open_familyoffice.units import Strategy
 
 Prices = tuple[float, float, float]
@@ -364,3 +365,89 @@ def test_the_favourites_revision_loads_its_own_step() -> None:
         benchmark="cash",
     )
     assert betting.step_for(unit) is favourites.step
+
+
+MID = [(1, (0.5, 0.0, 0.5))]  # drew with no chance of a draw: COD exactly 0.5
+
+
+def test_season_cod_reads_only_the_matches_before_the_window() -> None:
+    # The last match is the month's; the season's COD reads only the one before it.
+    assert season.season_cod(HIGH + LOW, 1, 1) == pytest.approx(0.95)
+    assert season.season_cod(LOW + HIGH + LOW, 1, 1) == pytest.approx(cod.cod(LOW + HIGH, 2))
+    # Too few earlier matches, or an earlier match without prices, give no statistic.
+    assert season.season_cod(HIGH + LOW, 1, 2) is None
+    assert season.season_cod([(3, None)] + LOW, 1, 1) is None
+    # A window longer than the log leaves no earlier match, not the log's first matches.
+    assert season.season_cod(HIGH + HIGH + HIGH, 5, 0) == pytest.approx(0.5)
+    assert season.season_cod(HIGH, 1, 0) == pytest.approx(0.5)
+
+
+def test_season_keeps_a_bet_only_after_a_season_that_met_its_odds() -> None:
+    m = _match(PRICED)
+    # Both teams had a bad month (COD 0.05); only the home team's season before it was good.
+    fc = season.forecast(m, {HOME: HIGH + LOW, AWAY: LOW + LOW}, 1, 0.3, 0.2, 0.5, 1)
+    assert fc is not None
+    assert fc.bets == (betting.Bet(0, 1.0, "WH", 2.2),)
+    assert fc.match_key == m.key
+    assert fc.probs == cod.forecast(m, {}, 1, 0.3).probs  # type: ignore[union-attr]
+    fc = season.forecast(m, {HOME: LOW + LOW, AWAY: HIGH + LOW}, 1, 0.3, 0.2, 0.5, 1)
+    assert fc is not None
+    assert fc.bets == (betting.Bet(2, 1.0, "B365", 4.0),)
+    # A season's COD equal to season_min is kept.
+    fc = season.forecast(m, {HOME: MID + LOW, AWAY: MID + LOW}, 1, 0.3, 0.2, 0.5, 1)
+    assert fc is not None
+    assert [b.outcome for b in fc.bets] == [0, 2]
+    fc = season.forecast(m, {HOME: MID + LOW, AWAY: MID + LOW}, 1, 0.3, 0.2, 0.51, 1)
+    assert fc is not None
+    assert fc.bets == ()
+    # The month's cutoffs are the deciles rule's: a COD of 0.25 is bet at home only.
+    fc = season.forecast(m, {HOME: HIGH + QUARTER, AWAY: HIGH + QUARTER}, 1, 0.3, 0.2, 0.5, 1)
+    assert fc is not None
+    assert [b.outcome for b in fc.bets] == [0]
+    # Too few earlier matches: no bet.
+    fc = season.forecast(m, {HOME: HIGH + LOW, AWAY: HIGH + LOW}, 1, 0.3, 0.2, 0.5, 2)
+    assert fc is not None
+    assert fc.bets == ()
+    assert season.forecast(_match({"Avg": (2.0, 3.0, 4.0)}), {}, 1, 0.3, 0.2, 0.5, 1) is None
+
+
+def test_season_step_reads_history_once_and_the_parameters() -> None:
+    # Home won as a longshot, then lost as a favourite: a good season, then a bad month.
+    won = _match({"B365": (10.0, 10.0, 1.25)}, goals=(1, 0), day=1)
+    lost = _match({"B365": (1.25, 10.0, 10.0)}, goals=(0, 1), day=2)
+    fixture = _match({"B365": (2.0, 3.5, 4.0)}, day=8)
+    params = {"window": 1, "min_prior": 1}
+    fcs, state = season.step([won, lost], [fixture], params)
+    assert state[0] == 2
+    assert [fc.bets for fc in fcs] == [(betting.Bet(0, 1.0, "B365", 2.0),)]
+    # The away team's season was bad, so a wide away cutoff still does not bet it.
+    fcs, _ = season.step([won, lost], [fixture], {**params, "alpha_away": 0.99})
+    assert [[b.outcome for b in fc.bets] for fc in fcs] == [[0]]
+    # season_min, min_prior and the cutoffs are read from the parameters.
+    fcs, _ = season.step([won, lost], [fixture], {**params, "season_min": 0.99})
+    assert [fc.bets for fc in fcs] == [()]
+    fcs, _ = season.step([won, lost], [fixture], {**params, "min_prior": 2})
+    assert [fc.bets for fc in fcs] == [()]
+    fcs, _ = season.step([won, lost], [fixture], {**params, "alpha_home": 0.01})
+    assert [fc.bets for fc in fcs] == [()]
+    # A second call reads no match twice.
+    _, state = season.step([won, lost], [fixture], params, state)
+    assert len(state[1][HOME]) == 2
+    # The defaults need five earlier matches and a window of 5, so no bet here.
+    fcs, _ = season.step([won, lost], [fixture, _match({})], {})
+    assert [fc.bets for fc in fcs] == [()]
+
+
+def test_the_season_revision_loads_its_own_step() -> None:
+    unit = Strategy(
+        "football-cod-overreaction-season",
+        "Season",
+        "The deciles rule after a season that met its odds.",
+        "monthly",
+        "prelive",
+        ("D1",),
+        (),
+        {},
+        benchmark="cash",
+    )
+    assert betting.step_for(unit) is season.step
