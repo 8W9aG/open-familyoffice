@@ -17,6 +17,7 @@ The betas are reported. They change no verdict.
 
 from __future__ import annotations
 
+from bisect import bisect_right
 from collections.abc import Sequence
 from datetime import datetime
 from itertools import pairwise
@@ -128,9 +129,10 @@ def compounded(records: Records, source: Source, at: datetime,
     bars = basis(records.get(source, ()), at, BACKFILL.get(source.dataset))
     days = sorted((datetime.fromisoformat(b.time), b.values["value"]) for b in bars
                   if "value" in b.values)  # fmt: skip
+    stamps, values = [t for t, _ in days], [v for _, v in days]
     out: list[float | None] = []
-    for start, end in pairwise(times):
-        inside = [v for t, v in days if start < t <= end]
+    for start, end in pairwise(times):  # each period's days, found by bisection (#1842)
+        inside = values[bisect_right(stamps, start) : bisect_right(stamps, end)]
         growth = float(np.prod([1 + v for v in inside])) if inside else None
         out.append(None if growth is None else growth - 1)
     return out

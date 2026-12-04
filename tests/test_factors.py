@@ -1,5 +1,6 @@
 """The Fama–French factors and momentum: loadings, alpha after them, and R² (#1842)."""
 
+import math
 import random
 from datetime import UTC, datetime, timedelta
 from types import SimpleNamespace
@@ -89,6 +90,9 @@ def test_the_estimates_match_statsmodels_hac_with_the_market_beta_s_lags():
 
 def test_returns_with_no_variance_have_an_r2_of_0():
     assert factors.fit([0.01] * 10, [noise(10, 3)], 0)[1] == 0.0
+    at_flat = [0.0, 2 * labels.FLAT] * 5  # a spread of exactly FLAT is none
+    assert factors.fit(at_flat, [noise(10, 3)], 0)[1] == 0.0
+    assert factors.fit([0.0, 3 * labels.FLAT] * 5, [noise(10, 3)], 0)[1] > 0
 
 
 def test_the_fit_is_over_the_bills_when_the_run_has_them():
@@ -213,3 +217,33 @@ def test_the_market_beta_reads_through_the_same_compounding():
     got = betas.market_returns(records, AT, times)
     assert got == pytest.approx(cols["Mkt-RF"])
     assert got == betas.compounded(records, betas.MARKET, AT, times)
+
+
+# Hourly runs
+
+
+HOUR = timedelta(hours=1)
+
+
+def test_an_hourly_run_is_compounded_to_days_and_a_daily_run_stays():
+    start = datetime(2024, 1, 1, 22, tzinfo=UTC)
+    times = [start + i * HOUR for i in range(6)]  # 22:00 to 03:00
+    days, y = factors.by_day(times, [0.01, 0.02, 0.03, 0.04, 0.05])
+    assert days == [start, times[1], times[5]]  # 23:00 ends 1 January, 00:00 to 03:00 the 2nd
+    assert y == pytest.approx([0.01, 1.02 * 1.03 * 1.04 * 1.05 - 1])
+    daily = [START + i * DAY for i in range(4)]
+    assert factors.by_day(daily, [0.1, 0.2, 0.3]) == (daily, [0.1, 0.2, 0.3])
+    # The first period ends on its start's day, and still stays its own.
+    assert factors.by_day([start, start + HOUR], [0.5]) == ([start, start + HOUR], [0.5])
+
+
+def test_an_hourly_run_is_fitted_on_its_days():
+    run, times, records, y, _ = world(n=200)
+    hours = [times[0]] + [t + h * HOUR for t in times[1:] for h in (6, 12)]  # one UTC day
+    halves = [x for r in y for x in (math.sqrt(1 + r) - 1,) * 2]  # each day in two halves
+    daily = factors.fits(times, y, records, AT)
+    hourly = factors.fits(hours, halves, records, AT)
+    assert list(hourly) == list(daily)
+    for name, e in daily.items():
+        span = 200 / 200.5 if name.endswith(": a year") else 1  # the last day ends 12 hours on
+        assert hourly[name].value == pytest.approx(e.value * span, rel=1e-6, abs=1e-9), name

@@ -418,3 +418,12 @@ def test_the_volume_s_evaluation_gives_the_page_its_factor_fits(root, tmp_path):
     page, _ = _build(root, tmp_path, tmp_path / "store")
     assert "40% of the return&#39;s variance comes from the factors (Carhart)" in page
     assert "+3.0% a year (t 3.0)" in page
+
+
+def test_the_capital_used_reads_the_recorded_backtest_s_metrics(root, tmp_path, monkeypatch):  # noqa: F811
+    _kept(root, tmp_path / "backtests")
+    registry = units.load(root)
+    monkeypatch.setattr(site, "used_by", lambda _unit, metrics: dict(metrics))
+    shown = site._tearsheet("strategies", registry.strategies["pair"], None,
+                            tmp_path / "backtests", registry)  # fmt: skip
+    assert shown["capital_used"] == {"turnover": 0.123456, "costs": 0.0012, "dsr": 0.5}

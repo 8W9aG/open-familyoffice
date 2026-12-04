@@ -270,6 +270,14 @@ def test_a_strategy_s_own_search_is_judged_over_the_run_s_bills(monkeypatch):
     assert seen == [e.bills] and any(b > 0 for b in e.bills)
 
 
+def test_a_ticker_s_hourly_source_in_the_records_is_its_bars():
+    reg, s = _registry(["AAA"])
+    hourly = Source("prices", "AAA-hourly")
+    reg.tickers["AAA"] = replace(reg.tickers["AAA"], hourly=hourly)
+    e = evaluate(reg, {hourly: _walk(60, seed=3)}, s, _hold, AT, Settings(FREE))
+    assert len(e.series) == 59  # read from the hourly source, which the records hold
+
+
 def test_a_falling_strategy_has_no_min_track_record():
     reg, s = _registry(["AAA"])
     lines = [_line(d, {"Close": 100.0 - d}) for d in range(30)]

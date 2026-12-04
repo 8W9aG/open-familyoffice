@@ -21,7 +21,7 @@ from __future__ import annotations
 
 import math
 from collections.abc import Mapping, Sequence
-from datetime import datetime
+from datetime import UTC, datetime
 from typing import TYPE_CHECKING, Any
 
 import numpy as np
@@ -86,7 +86,7 @@ def fit(y: Sequence[float], columns: Sequence[Sequence[float]],
 
 def report(run: Run, times: Sequence[datetime], records: Records,
            at: datetime) -> dict[str, Estimate]:  # fmt: skip
-    """Each model's fit of the run's excess returns, as metrics.
+    """Each model's fit of the run's excess returns, as metrics (:func:`fits`).
 
     Returns are taken over the run's bills when it has them (#461), and raw otherwise.
 
@@ -97,14 +97,57 @@ def report(run: Run, times: Sequence[datetime], records: Records,
         at: When the evaluation is made.
 
     Returns:
-        For each model with :data:`PER_COEFFICIENT` periods or more for each coefficient:
-        "<model> alpha: a year", the intercept times the run's periods a year;
-        "<model> <column>: loading" for each factor; "<model>: R²"; "<model>: periods", the
-        periods fitted; and "<model>: left out", the run's periods with no value of some
-        factor. A model with too few periods gives nothing.
+        The metrics that :func:`fits` gives.
     """
     bills = run.bills or (0.0,) * len(run.returns)
     y = [r - b for r, b in zip(run.returns, bills, strict=True)]
+    return fits(times, y, records, at)
+
+
+def by_day(times: Sequence[datetime], y: Sequence[float]) -> tuple[list[datetime], list[float]]:
+    """The periods that end on one UTC day as one period, with their returns compounded.
+
+    The factors are daily. An hourly run has one period that holds a factor's day and 23 that
+    hold none. So the run's returns are compounded to days before the fit. A daily, weekly or
+    monthly run has one period end on each day, and stays as it is.
+
+    Args:
+        times: The run's times, from the first start to the last end.
+        y: Each period's return.
+
+    Returns:
+        The times, from the first start to each day's last end, and each day's return.
+    """
+    days: list[datetime] = [times[0]]
+    out: list[float] = []
+    for end, r in zip(times[1:], y, strict=True):  # pragma: no mutate, equivalent: one size
+        if out and end.astimezone(UTC).date() == days[-1].astimezone(UTC).date():
+            days[-1], out[-1] = end, (1 + out[-1]) * (1 + r) - 1
+        else:
+            days.append(end)
+            out.append(r)
+    return days, out
+
+
+def fits(times: Sequence[datetime], y: Sequence[float], records: Records,
+         at: datetime) -> dict[str, Estimate]:  # fmt: skip
+    """Each model's fit of excess returns on the factors, each compounded to days (:func:`by_day`).
+
+    Args:
+        times: The times, from the first start to the last end.
+        y: Each period's excess return.
+        records: Each series' stored lines, the factors' among them.
+        at: When the evaluation is made.
+
+    Returns:
+        For each model with :data:`PER_COEFFICIENT` periods or more for each coefficient:
+        "<model> alpha: a year", the intercept times the periods a year;
+        "<model> <column>: loading" for each factor; "<model>: R²"; "<model>: periods", the
+        periods fitted; and "<model>: left out", the periods with no value of some factor.
+        A period is a day for a run of hourly periods. A model with too few periods gives
+        nothing.
+    """
+    times, y = by_day(times, y)
     out: dict[str, Estimate] = {}
     for model, columns in MODELS.items():
         values = [compounded(records, s, at, times) for s in columns.values()]
@@ -119,7 +162,8 @@ def report(run: Run, times: Sequence[datetime], records: Records,
         # A fit has periods, so the run spans more than an instant.
         per_year = len(y) / ((times[-1] - times[0]).total_seconds() / (365.25 * 86400))
         alpha = found[0]  # its error is always known: ``betas.regression`` gives one
-        yearly = Estimate(alpha.value * per_year, (alpha.se or 0.0) * per_year)
+        se = (alpha.se or 0.0) * per_year  # pragma: no mutate, equivalent: never None
+        yearly = Estimate(alpha.value * per_year, se)
         out[f"{model} alpha{ALPHA}"] = yearly
         loadings = zip(columns, found[1:], strict=True)  # pragma: no mutate, equivalent: one each
         out |= {f"{model} {c}{LOADING}": e for c, e in loadings}
@@ -141,6 +185,14 @@ def recorded(metrics: Mapping[str, Any]) -> dict[str, dict[str, Any]]:
     """
 
     def pair(name: str) -> list[float | None]:
+        """One metric as ``[value, error]``, each rounded (:func:`_round`).
+
+        Args:
+            name: The metric's name.
+
+        Returns:
+            The value, and its error or None.
+        """
         found = metrics[name]
         value, se = (found["value"], found.get("se")) if isinstance(found, Mapping) else (
             found.value, found.se)  # fmt: skip
@@ -189,7 +241,14 @@ def fits_of(record: Any, kept: Any) -> dict[str, dict[str, Any]]:
 
 
 def _round(value: float) -> float:
-    """A number to 6 significant figures, so that a record stays small and readable."""
+    """A number to 6 significant figures, so that a record stays small and readable.
+
+    Args:
+        value: The number.
+
+    Returns:
+        The number, rounded.
+    """
     return float(f"{value:.6g}")
 
 
@@ -233,12 +292,28 @@ def view(fits: Mapping[str, Mapping[str, Any]]) -> dict[str, Any] | None:
 
 
 def _with_error(pair: Sequence[float | None], form: str) -> str:
-    """A ``[value, error]`` pair as text, with the error when it has one."""
+    """A ``[value, error]`` pair as text, with the error when it has one.
+
+    Args:
+        pair: The value and its standard error, or None for no error.
+        form: The format of the value, such as "{:.2f}".
+
+    Returns:
+        Such as "0.50 ± 0.10".
+    """
     value, se = pair
     shown = form.format(value)
     return shown if se is None else f"{shown} ± {form.replace(':+', ':').format(se)}"
 
 
 def _t(value: float, se: float | None) -> str:
-    """The t-statistic of a value as text, or empty when it has no error above 0."""
+    """The t-statistic of a value as text, or empty when it has no error above 0.
+
+    Args:
+        value: The value.
+        se: Its standard error, or None.
+
+    Returns:
+        Such as "1.8".
+    """
     return f"{value / se:.1f}" if se is not None and se > 0 and math.isfinite(se) else ""
