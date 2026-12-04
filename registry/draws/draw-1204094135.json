@@ -1,0 +1,36 @@
+{
+  "id": "draw-1204094135",
+  "drawn_at": "2026-12-04T09:41:35.572527+00:00",
+  "seed": 572527,
+  "kind": "strategies",
+  "mode": "explore",
+  "market": "sports betting",
+  "horizon": "monthly",
+  "unit": null,
+  "notes": [],
+  "redraws": [
+    "market futures options: no registered dataset prices it",
+    "market options: no registered dataset prices it",
+    "horizon hourly: no registered dataset prices sports betting at it"
+  ],
+  "suggestions": {
+    "tickers": [
+      "F2",
+      "D2",
+      "SP2",
+      "D1",
+      "E0"
+    ],
+    "datasets": [
+      "football-data"
+    ],
+    "signals": [
+      "kalshi",
+      "congress-trades",
+      "sec-13f",
+      "french-library",
+      "norgate-futures"
+    ]
+  },
+  "branch": "experiment/draw-1204094135"
+}
