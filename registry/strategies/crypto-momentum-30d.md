@@ -1,3 +1,9 @@
+## In brief
+
+- **Claim:** Bitcoin and ether each trend over a month, so holding each coin only after a month in which it rose beats holding both all the time.
+- **Rule:** At the start of each month, each of BTC-USD and ETH-USD has half of the book while its 30-day return is above zero, and that half is in bills otherwise.
+- **Result:** Sharpe +1.03 against 1/N's +1.01 from 2015 to 2026, with a drawdown of 59% against 89%; candidate.
+
 ## The claim
 
 Each of bitcoin and ether trends over one month. A coin that rose over the last 30 days tends to keep rising in the next month, and a coin that fell tends not to recover in it. So a book that holds each coin for the month only while its last 30-day return is above zero, and holds bills for that coin's half otherwise, earns a higher Sharpe ratio than holding both coins all the time, with a smaller drawdown.
@@ -27,3 +33,36 @@ The rule is long or out, never short, so it also works as a filter for crash mon
 Expected: a Sharpe ratio after costs above 1/N's, and a maximum drawdown well below 1/N's, because the rule is out of a coin in months after it fell.
 
 Refuted if the Sharpe ratio after costs is at or below 1/N's, or if the deflated Sharpe ratio is below the harness's level. Almost the whole backtest is after the source's sample end of 2018, so the `after the source` check covers most of it. If the edge holds before 2019 but not after it, the thesis fails out of sample.
+
+## The result
+
+The test: `scripts/backtest.py crypto-momentum-30d`, on Coinbase Exchange's daily prices from 2015-09-02 to 2026-12-03 (4,111 periods), with idle cash at the three-month bill rate and UK tax. Before ETH-USD's series starts in May 2016, only BTC-USD can pass the filter.
+
+**Verdict label: candidate.** The deflated Sharpe ratio is 1.000 against the level 0.95, over 1 trial, and StepM rejects zero alpha at a family-wise error of 10%. The mean excess over the benchmark after costs and tax is −0.000507 a period, so it isn't a paper trade. The label says only that the return isn't noise. It doesn't say that the rule beats holding both coins.
+
+| Metric | Strategy, net | Buy and hold (BTC-USD) | 1/N of the two |
+| --- | --- | --- | --- |
+| A year | +53.2% | +62.0% | +60.0% |
+| Sharpe ratio | 1.03 | 1.03 | 1.01 |
+| Maximum drawdown | −59.3% | −83.8% | −88.7% |
+
+It is in the market 63% of the time, with a mean gross exposure of 0.52 and a beta of 0.54 to the benchmark. Its turnover is 0.016 of the book a day, about six times the book a year.
+
+**The thesis held over the whole sample, but only just, and not after the source.** The Sharpe ratio, 1.03, is above 1/N's 1.01, so the first refutation test doesn't apply, and the drawdown is 30 points smaller, as expected. But the margin in Sharpe ratio is 0.02, and the return a year is 7 points below 1/N's. The rule mostly buys a smaller drawdown with a smaller return, at about the same return for each unit of risk.
+
+**After the source.** The source's sample ends in 2018. In the 1,217 periods up to then, the Sharpe ratio is 1.83 against the benchmark's 1.47. In the 2,894 periods after it, the Sharpe ratio is 0.68 against 0.86, and the mean excess is −0.056% a period. The thesis named this case as a refutation: the edge holds before 2019, but not after it. So the thesis fails out of sample. Over the whole sample, the rule's lead over 1/N comes from the 2015 to 2018 years, which include the 2018 crash, when a rule that is out after a down month gains most.
+
+Three things weigh on it:
+
+- **Costs.** The harness's trading-speed check finds that costs take 92% of the Sharpe ratio before costs, over Carver's limit of a third. Each switch moves half of the book between a coin and bills.
+- **Two survivors.** The paper ranks a cross-section of coins. Here each of two survivors is judged only against zero, so the test is of time-series momentum, which the paper doesn't test.
+- **Whipsaws.** A one-month signal is late both out of a decline and back into a rise, and each late switch costs the move that it misses.
+
+## What it had to do without
+
+- Quoted spreads. The harness's cost model sets the coins' spreads, and it isn't a record of quoted spreads.
+- A cross-section. Coinbase Exchange keeps its dead coins (#663), so a cross-sectional test across its products, ranked into fifths as the paper does, is possible, but it needs each product registered as a ticker.
+
+## Literature
+
+The only source, Liu, Tsyvinski and Wu (2022), is reviewed in `docs/literature/crypto-risk-factors.md`. No new source was read, so no literature issue was opened.

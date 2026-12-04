@@ -1,0 +1,27 @@
+name: Crypto 30-day time-series momentum on BTC and ETH, checked monthly
+description: "Liu, Tsyvinski and Wu's crypto momentum (2022) as time-series momentum on each of two coins, monthly. At the start of each month each of BTC-USD and ETH-USD has half of the book while its return over the last 30 daily bars (about a month, since coins trade every day) is above zero, and that half is in three-month bills otherwise. The paper ranks a cross-section of coins on one to four weeks of return; two coins can't be ranked, so each is judged on its own. The source's sample ends in 2018, so most of the test is out of sample. Both coins are survivors. The benchmark is 1/N of the two coins. It is prelive: it trades nothing until promoted."
+horizon: monthly
+status: prelive
+tickers: [BTC-USD, ETH-USD]
+parameters:
+  lookback: 30
+  zero: 0
+  half: 0.5
+rule:
+  score: price
+  when: return(price, lookback) > value(zero)
+  sizing:
+    weights: equal
+    side: long
+    cap: half
+source:
+  cite: Liu, Tsyvinski and Wu (2022)
+  sample_end: 2018
+  published: 2019
+wanted:
+  - dataset: coinbase-crypto-orderbook
+    provider: "Coinbase Advanced / Kaiko"
+    access: paid
+    adds: "Historical quoted bid-ask spreads for BTC and ETH, in place of the cost model's spreads (#231, #1175)."
+    expected: "Costs take 92% of this rule's Sharpe ratio before costs. Quoted spreads would measure what each monthly switch between a coin and bills really costs."
+    impact: high
