@@ -1,3 +1,9 @@
+## In brief
+
+- **Claim:** A week's 15c move in a strike of Polymarket's monthly Bitcoin hit-price markets continues, because crypto returns have time-series momentum.
+- **Rule:** In each monthly market, after a 15c move in the yes price over a week, buy the side it favours at up to 85c with 2% of the bankroll, and hold it.
+- **Result:** Sharpe +0.01 and +2.4% a year, against bills' +4.1% a year, from 2024 to 2026, with a drawdown of 29.9%; rejected.
+
 ## The claim
 
 When a strike of Polymarket's monthly Bitcoin hit-price markets moves 15c or more in one week, its price has not moved far enough. Cryptocurrency returns have time-series momentum, and a touch contract's price follows Bitcoin's. So buy the side that the week's move favours, as a taker who pays the fee, and hold it to resolution. The return on the money staked, after Polymarket's fee, is above the bill rate.
@@ -36,3 +42,36 @@ Each market is one strike of a ladder: "Will Bitcoin reach $150,000 in March?" o
 Expected: the side that a week's large move favours wins more often than its price says, by enough to pay the taker's fee, so the bankroll earns a little above bills.
 
 The claim is refuted if the mean excess return over bills is at or below 0, or if the harness rejects it. A loss on each dollar staked would point the other way: Polymarket's Bitcoin traders overreact to a week's move.
+
+## The test
+
+`scripts/backtest.py polymarket-btc-weekly-momentum` ran the rule once through the contract replay (`open_familyoffice/event_replay.py`), on the series that `polymarket-btc-monthly-favourites` pulled: 644 markets from October 2024 to December 2026. The step is `kalshi-momentum`'s, with the parameters in the thesis. No parameter was tried twice.
+
+## The result
+
+**Rejected.** The bankroll earned +2.4% a year from 3 October 2024 to 4 December 2026, against bills' +4.1% a year, with a Sharpe ratio of +0.01 and a drawdown of 29.9% (`backtests/polymarket-btc-weekly-momentum.json`). The mean excess over bills a day is just above 0 (0.000008), but the deflated Sharpe ratio is 0.51 against the level of 0.95, and StepM doesn't reject. Of 570 orders, 140 filled at later trades. Fees were 1.04% of the starting capital, and the mean gross exposure was 4.2%.
+
+**The thesis did not hold.** A replay of the same fills gives 138 positions that resolved. On each dollar staked, with the fee, they lost 1.1%. The yes side (69 positions, a mean cost of 39.8c a contract) and the no side (69 positions, 69.8c) each lost about 1.1% a dollar. So a week's move neither continued nor reversed by more than the fee. The rule followed Bitcoin's moves about at their price. The bankroll's large drawdown comes from the correlation that the thesis warned of: in a month when Bitcoin turns, the strikes that it moved toward all lose together.
+
+| Positions that resolved | Count | Mean cost with fee | Won | Return on each dollar |
+| --- | --- | --- | --- | --- |
+| All | 138 | 50.4c | 61.6% | -1.1% |
+| Yes, after a rise | 69 | 39.8c | 50.7% | -1.1% |
+| No, after a fall | 69 | 69.8c | 72.5% | -1.1% |
+| Bought before July 2025 | 33 | 52.8c | 60.6% | -7.0% |
+| Bought from July 2025 | 105 | 49.6c | 61.9% | +1.0% |
+
+**After the source.** The spec gives Liu and Tsyvinski's NBER year, 2018, as the publication, so all of the backtest is after the source. The mean excess over bills after it is the run's own, just above 0, and the harness rejects the unit. So the momentum that the source found in 2018 and before did not give an edge in these markets from 2024 to 2026.
+
+## What it had to do without
+
+- **Bitcoin's price.** The contract replay gives the rule only the contracts' trades. So the rule reads Bitcoin's move through a strike's price, which also moves with the time left and with the strike's distance, and can't read the week's Bitcoin return that the source's momentum is about.
+- **Quotes.** There is no historical order book, so the rule reads the last trade, and a taker order fills only at later trades in which a taker bought the same side, within one day. 430 of 570 orders did not fill.
+- **A short sample.** 26 months and 138 resolved positions. The sample has no crisis window that the harness knows.
+- **The fee.** The replay charges Polymarket's crypto fee of today on every fill. Polymarket charged no fee on most markets for much of the sample. Fees were 1.04% of the starting capital, about the size of the gap to 0 on each dollar staked.
+
+The spec's `wanted` lists the order book and Bitcoin's minute bars.
+
+## The literature
+
+The thesis cites two sources that open issues already cover: Liu and Tsyvinski (2021), #1158, and Ottaviani and Sørensen (2015), #1682. Bürgi, Deng and Whelan (2025) is reviewed in `docs/literature/kalshi-makers-takers.md`. No new issue was opened.
