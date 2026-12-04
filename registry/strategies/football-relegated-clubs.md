@@ -66,6 +66,10 @@ The thesis did not hold. Backing relegated clubs loses less than a random bet (-
 
 The bankroll's drawdown of 99% comes from the number of bets, about 400 a season at 1% of the bankroll each, with a loss of 4% per unit staked.
 
+## Note, 2026-12-04
+
+The result above reads the mean closing line value of -2.3% as a price that lengthened toward kickoff. That reading is wrong. The harness computes the closing line value as the odds taken times the closing probability with the margin removed, less 1, so it is the bet's expected return at the closing line, not a price move. The revision `football-relegated-clubs-opponents` backed the other side of the same matches and also had a mean closing line value of -2.2%, with a return of -7.0% per unit staked. So the value is the margin that the best pre-closing price carries on either side. It is no evidence for the story that a fallen big club is overbet. The verdict does not change.
+
 ## What the unit did without
 
 - **A measure of support.** Forrest and Simmons measure each club's number of fans. This unit uses relegation as a proxy: a relegated club is usually larger than the rest of its second division, but not always, and a big club that stays in the second division for more than one season is not bet.
