@@ -36,12 +36,14 @@ def report(runs: Sequence[Run], tickers: Sequence[str],
 
     Returns:
         "1/N: a year", "1/N: Sharpe" (a year) and "1/N: drawdown", and the "benchmark tickers"
-        warning. Both are empty with no 1/N run: one ticker, or a named benchmark.
+        warning. Both are empty with no 1/N run: one ticker, or a named benchmark. The Sharpe
+        ratio is over the 1/N run's bills, as the strategy's is (#1348, #2015). A market with
+        no bill rate gives a ratio over 0.
     """
     if len(runs) < 2:
         return {}, ()
     years = (m.times[-1] - m.times[0]).days / YEAR
-    found = summary(runs[1].returns, years)
+    found = summary(runs[1].returns, years, runs[1].bills)  # over the bills, as ours (#2015)
     metrics = {f"1/N: {name}": Estimate(found[key]) for name, key in
                (("a year", "a year"), ("Sharpe", "sharpe"), ("drawdown", "max drawdown"))
                if not math.isnan(found[key])}  # fmt: skip
