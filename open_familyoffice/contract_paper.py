@@ -193,7 +193,8 @@ def act(registry: Registry, store: Store, s: Strategy, now: datetime,
         signals = event_replay.signal_records(store, s)
         chosen, _ = step(at, visible, with_signals(s.parameters, signals, at), None)
         ledger = store.ledger(KIND, s.id)
-        done = periods(ledger, contracts, s, at, store.records(RISK_FREE, DAILY))
+        # DAILY is the default of records(), so a mutant that drops it is equivalent.
+        done = periods(ledger, contracts, s, at, store.records(RISK_FREE, DAILY))  # pragma: no mutate
     except Exception as error:  # noqa: BLE001 (one strategy mustn't stop the tick)
         return f"error: {type(error).__name__}: {error}"[:300]
     store.act_contracts(KIND, s.id, at, [encode(o) for o in chosen], done)

@@ -701,6 +701,21 @@ def test_evaluate_gives_judge_the_runs_case(monkeypatch):
     assert case.excess_after_tax == pytest.approx(excess)
 
 
+def test_evaluate_with_no_bills_or_family_judges_against_zero(monkeypatch):
+    rng = random.Random(5)
+    markets = [_market(k, rng) for k in range(20)]
+    cases = []
+    real = event_replay.judge
+    monkeypatch.setattr(event_replay, "judge", lambda case: cases.append(case) or real(case))
+    ev = event_replay.evaluate(_strategy(), markets, _buy_all(stake=0.05), NOW, capital=500.0)
+    case = cases[0]
+    rep = event_replay.replay(markets, _buy_all(stake=0.05), {}, NOW, capital=500.0)
+    assert {b for _, _, b in ev.series} == {0.0}  # no bills: the benchmark is 0
+    assert case.variance == 0.0 and case.selected == 0
+    assert case.end == rep.times[-1] and ev.end == ev.series[-1][0]
+    assert list(case.rows[-1]) == list(rep.returns)  # the run's own capital
+
+
 def _bid(day: float, price: float, size: float = 1e6) -> Trade:
     """A taker sale of yes at ``day`` + 1 hour, as a taker buy of no."""
     return Trade(_at(day) + timedelta(hours=1), price, size, False)
