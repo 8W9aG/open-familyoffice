@@ -3,9 +3,9 @@
 This revises :mod:`football_cod_overreaction_deciles`, and reuses its home and away cutoffs on
 the COD statistic of the last ``window`` matches. It adds one condition on each bet. The team's
 earlier matches of the season, before those ``window`` matches, give a second COD statistic: the
-season's COD. A bet is kept only when the season's COD is at least ``season_min``. A team with
-fewer than ``min_prior`` earlier matches, or with an earlier match that has no prices, has no
-season's COD and is not bet. The forecast for the scoring checks is the deciles rule's.
+season's COD. A bet is kept only when the season's COD is at least ``season_min``. A team
+needs ``min_prior`` earlier matches, each with prices, for a season's COD. A team without one is
+not bet. The forecast for the scoring checks is the deciles rule's.
 """
 
 from __future__ import annotations
