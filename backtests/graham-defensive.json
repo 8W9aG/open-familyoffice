@@ -2,7 +2,7 @@
   "strategy": "graham-defensive",
   "fingerprint": "410df0db6b419e5dd861d1ea171eda74f2cb27db4b5ec4b636047187fc0245fb",
   "context": "6525f8c5fd0e2ad1655827be35ccdc02eeb0dae8076676270b3bfd1798a8c673",
-  "run": "2026-12-04T18:42:01.445209+00:00",
+  "run": "2026-12-04T18:26:40.537585+00:00",
   "start": "2016-04-04T04:00:00+00:00",
   "end": "2026-12-03T05:00:00+00:00",
   "periods": 2684,
@@ -16,7 +16,7 @@
     {
       "name": "deflated Sharpe ratio",
       "passed": false,
-      "reason": "DSR 0.004 against the level 0.95, over 2 trial(s)"
+      "reason": "DSR 0.001 against the level 0.95, over 3 trial(s)"
     },
     {
       "name": "StepM",
@@ -41302,7 +41302,7 @@
   },
   "1/N": {
     "a year": 0.12437504984034708,
-    "sharpe": 0.6054166344371258,
+    "sharpe": 0.7370833617064932,
     "max drawdown": -0.38258538966941935
   },
   "metrics": {
@@ -41311,7 +41311,7 @@
     "mean gross exposure": 0.02384500745156483,
     "time in market": 0.02384500745156483,
     "capital efficiency": -0.7975420525039613,
-    "dsr": 0.004407998764207499,
+    "dsr": 0.0009434378412886413,
     "sharpe": 0.006974993892022381,
     "sharpe, excess": -0.027108823438745773,
     "beta, benchmark": -0.009735668254715604,
