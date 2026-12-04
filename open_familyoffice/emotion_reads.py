@@ -31,6 +31,7 @@ class News:
     open: dict[datetime, dict[str, float]] = field(default_factory=dict)  # days not public yet
     scores: dict[str, list[float]] = field(default_factory=dict)  # each emotion's public days
     jumps: dict[str, list[tuple[float, float]]] = field(default_factory=dict)  # (known, value)
+    full: dict[str, float] = field(default_factory=dict)  # when each emotion's window filled
 
 
 def news(ctx: Any) -> News:
@@ -70,6 +71,8 @@ def news(ctx: Any) -> News:
                 if value is not None:
                     state.jumps.setdefault(name, []).append((known, value))
             scores.append(found.values[name])
+            if len(scores) == emotions.WINDOW:  # from now on, a day can jump
+                state.full[name] = known
     return state
 
 
@@ -78,22 +81,28 @@ def on_bars(ctx: Any, name: str) -> list[float]:
 
     At each bar, the value is the largest jump made public after the bar before and by this
     bar. It is 0 when no jump was. The newest bar reads at the time of the reading, as a
-    ``series`` does. So a jump counts once, at the first bar that can see it.
+    ``series`` does. So a jump counts once, at the first bar that can see it. The bars before
+    the ticker's window fills (:data:`emotions.WINDOW` days with a score) are left out. So the
+    rule has no value there, and the run starts when it can act (``ready.first_ready``).
 
     Args:
         ctx: The reading (``interpreter_context.Context``).
         name: The emotion.
 
     Returns:
-        One value per bar, oldest first.
+        One value per bar from the first bar that can see the full window, oldest first. None
+        when no bar can.
     """
     stamps = list(ctx.priced_stamps())
     out = [0.0] * len(stamps)
     if not out:
         return out
     stamps[-1] = max(stamps[-1], ctx.cutoff(0))
-    for known, value in news(ctx).jumps.get(name, []):
+    state = news(ctx)
+    if name not in state.full:
+        return []
+    for known, value in state.jumps.get(name, []):
         at = bisect.bisect_left(stamps, known)
         if at < len(out):
             out[at] = max(out[at], value)
-    return out
+    return out[bisect.bisect_left(stamps, state.full[name]) :]
