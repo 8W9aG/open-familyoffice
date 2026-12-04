@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import json
 import os
-import signal
 import stat
 import subprocess
 import time
@@ -188,7 +187,7 @@ def test_a_lock_whose_process_has_ended_is_taken_over(tmp_path):
     assert not lock.exists()
 
 
-def test_two_ctrl_cs_release_the_lock_too(tmp_path):
+def test_two_ctrl_cs_release_the_lock_too(tmp_path, ctrl_c_twice):
     main = _repo(tmp_path)
     started = tmp_path / "started"
     env = _env(tmp_path, f'touch "{started}"; sleep 30')
@@ -199,9 +198,7 @@ def test_two_ctrl_cs_release_the_lock_too(tmp_path):
     _wait_for(started)
     lock = tmp_path / "repo-next-issue" / "logs" / "agent_loop.lock"
     assert lock.is_symlink()
-    loop.send_signal(signal.SIGINT)
-    time.sleep(0.3)
-    loop.send_signal(signal.SIGINT)
+    ctrl_c_twice(loop)
     loop.communicate(timeout=10)
     assert loop.returncode == 130
     assert not lock.exists()

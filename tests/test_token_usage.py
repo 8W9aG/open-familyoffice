@@ -402,7 +402,7 @@ def test_agent_loop_stops_after_the_run_when_the_stop_file_exists(tmp_path):
     assert not (tmp_path / "stop").exists()
 
 
-def test_agent_loop_one_ctrl_c_finishes_the_run_and_two_stop_at_once(tmp_path):
+def test_agent_loop_one_ctrl_c_finishes_the_run_and_two_stop_at_once(tmp_path, ctrl_c_twice):
     env = _fake_claude(tmp_path, 1.0)
     proc = _loop(tmp_path, env)
     _wait_for_start(tmp_path)
@@ -419,10 +419,9 @@ def test_agent_loop_one_ctrl_c_finishes_the_run_and_two_stop_at_once(tmp_path):
     slow.mkdir()
     proc = _loop(slow, _fake_claude(slow, 30))
     _wait_for_start(slow)
-    proc.send_signal(signal.SIGINT)
-    time.sleep(0.3)
-    proc.send_signal(signal.SIGINT)
+    first = ctrl_c_twice(proc)
     out, err = proc.communicate(timeout=10)  # far less than the fake run's 30 seconds
+    err = first + err
     assert proc.returncode == 130
     assert "stopping now" in err
     assert "run 1: ok" not in out

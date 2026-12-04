@@ -376,9 +376,13 @@ fi
 # only this script, and the trap below decides what to do with it.
 set -m
 stopping=false
+announced=false
 woke=false
 job=""
 
+# The trap only sets flags. Bash 5.1 drops a SIGINT that comes while this trap runs. So the
+# main loop, not the trap, prints the message of the first Ctrl-C: when a person sees it,
+# the trap is done, and a second Ctrl-C runs the trap again (#1879).
 on_interrupt() {
   woke=true
   if [ "$stopping" = true ]; then
@@ -389,9 +393,16 @@ on_interrupt() {
     exit 130
   fi
   stopping=true
-  echo "stopping after run ${run} finishes (press Ctrl-C again to stop now)" >&2
 }
 trap on_interrupt INT
+
+# Print the message of the first Ctrl-C once, outside the trap.
+announce_stop() {
+  if [ "$stopping" = true ] && [ "$announced" != true ]; then
+    announced=true
+    echo "stopping after run ${run} finishes (press Ctrl-C again to stop now)" >&2
+  fi
+}
 
 run=0
 status=0
@@ -412,8 +423,16 @@ while :; do
   # The run reads no input: a job in the background that reads the terminal stops.
   ( "${cmd[@]}" < /dev/null | "${filter[@]}" --driver "$driver" --run "$run" ) &
   job=$!
-  # A trapped signal interrupts "wait" and sets "woke". Then wait again: bash keeps the
-  # run's status, so a second wait also gives it when the run ended at the same time.
+  # Wait in steps of at most 1 second while the run is alive. After each step, the loop
+  # prints the message of a first Ctrl-C. A trapped signal that comes just before "wait"
+  # starts can wait until that "wait" ends, so the step also limits that delay (#1879).
+  while kill -0 "$job" 2>/dev/null; do
+    announce_stop
+    sleep 1 &
+    wait "$!" || true
+  done
+  # The run has ended. A trapped signal interrupts "wait" and sets "woke". Then wait again:
+  # bash keeps the run's status, so a second wait also gives it.
   while :; do
     woke=false
     if wait "$job"; then
@@ -426,6 +445,7 @@ while :; do
     fi
   done
   job=""
+  announce_stop
 
   if [ "$status" -ne 0 ] && [ "$keep_going" != true ]; then
     exit "$status"
