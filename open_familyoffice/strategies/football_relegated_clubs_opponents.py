@@ -2,9 +2,9 @@
 
 This is a revision of :mod:`football_relegated_clubs`, which backed the relegated club and lost,
 with a closing line value below 0. This rule takes the other side of each of its bets. It finds
-the relegated clubs in the same way. In each second-division match between a relegated club and
-a club that was not relegated, it bets one unit on the club that was not relegated to win. The
-bet is at the best price among the individual bookmakers. The forecast for the scoring checks
+the relegated clubs in the same way. It bets on a second-division match only when one club was
+relegated and the other was not. It bets one unit on the club that was not relegated to win, at
+the best price among the individual bookmakers. The forecast for the scoring checks
 is the parent's: the mean odds across the same bookmakers, as probabilities scaled to sum to 1.
 """
 
@@ -15,6 +15,7 @@ from typing import Any
 
 from open_familyoffice import betting, football
 from open_familyoffice.strategies import football_relegated_clubs as parent
+from open_familyoffice.strategies.football_favourites_best_price import BOOKS
 
 # The side that the parent backs, and the side that this rule backs in its place.
 OTHER = {parent.HOME: parent.AWAY, parent.AWAY: parent.HOME}
@@ -34,7 +35,7 @@ def forecast(match: betting.Match, seasons: parent.Seasons) -> betting.Forecast 
     if fc is None or not fc.bets:
         return fc
     side = OTHER[fc.bets[0].outcome]
-    quotes = [(b, q) for b in parent.BOOKS if (q := match.three_way(b, football.PRE))]
+    quotes = [(b, q) for b in BOOKS if (q := match.three_way(b, football.PRE))]
     book, prices = max(quotes, key=lambda bq: bq[1][side])
     return betting.Forecast(fc.match_key, fc.probs, (betting.Bet(side, 1.0, book, prices[side]),))
 

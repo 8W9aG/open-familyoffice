@@ -1,9 +1,9 @@
 {
   "strategy": "football-relegated-clubs-opponents",
-  "fingerprint": "b12617775bf374e4fc8fea78d03a463835744a686ac0d28d5bfe1b58125be477",
+  "fingerprint": "368e7fd6af1b35ba6f7155d4d9047873ae280abc67c48ea6bd1aa294eb6e6b33",
   "family": "football-relegated-clubs",
   "context": "0c8bc3173d6f0744ef767ef091c5f04247f5a5981fb4e72a93ba9e57134f6a6a",
-  "run": "2026-12-04T03:36:09.844902+00:00",
+  "run": "2026-12-04T03:52:16.016164+00:00",
   "start": "2000-08-11T00:00:00+00:00",
   "end": "2026-05-31T00:00:00+00:00",
   "periods": 5879,
