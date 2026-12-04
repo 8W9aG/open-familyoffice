@@ -1,0 +1,44 @@
+name: The eight smallest spin-offs
+description: "Revision of spin-offs that tests Greenblatt's forced-selling story (1997, chapter 3): institutions sell a spinco that is too small for them. Across the same 92 Form 10 spincos, it holds each spinco from 30 to 1,095 calendar days after its distribution date, as spin-offs does, but only the eight with the lowest market value: the close times the shares outstanding on the cover of the last 10-K or 10-Q in sec-xbrl, as filed by then. It holds them in equal shares, and idle cash earns the T-bill rate. A spinco has no market value until its first filing with a share count, so it is not held before then. The universe includes 22 delisted, acquired or bankrupt spincos with Alpha Vantage prices (#970, #1352), so a little survivorship bias remains (#231). The benchmark is buy-and-hold and 1/N of the universe. It is prelive: it trades nothing until promoted."
+horizon: monthly
+status: prelive
+family: spin-offs
+source:
+  cite: Greenblatt (1997)
+  published: 1997
+tickers: [SPINCO-1137411, SPINCO-1164863, SPINCO-1320350, SPINCO-1365135, SPINCO-1383312, SPINCO-1393612, SPINCO-1413329, SPINCO-1457543, SPINCO-1518832, SPINCO-1520744, SPINCO-1524358, SPINCO-1529864, SPINCO-1544229, SPINCO-1564708, SPINCO-1567892, SPINCO-1571123, SPINCO-1579471, SPINCO-1597672, SPINCO-1599617, SPINCO-1601046, SPINCO-1603978, SPINCO-1617406, SPINCO-1620393, SPINCO-1620546, SPINCO-1626115, SPINCO-1630805, SPINCO-1632127, SPINCO-1632790, SPINCO-1637761, SPINCO-1650445, SPINCO-1659166, SPINCO-1671584, SPINCO-1675149, SPINCO-1681622, SPINCO-1683606, SPINCO-1707178, SPINCO-1713863, SPINCO-1720635, SPINCO-1722992, SPINCO-1727263, SPINCO-1733186, SPINCO-1755672, SPINCO-1760965, SPINCO-1761940, SPINCO-1766400, SPINCO-1781335, SPINCO-1783180, SPINCO-1784254, SPINCO-1786842, SPINCO-1788999, SPINCO-1790982, SPINCO-1803599, SPINCO-1803737, SPINCO-1821393, SPINCO-1821825, SPINCO-1822993, SPINCO-1852244, SPINCO-1856437, SPINCO-1867072, SPINCO-1870997, SPINCO-1872789, SPINCO-1877322, SPINCO-1892492, SPINCO-1899883, SPINCO-1902314, SPINCO-1903382, SPINCO-1929561, SPINCO-1932393, SPINCO-1934850, SPINCO-1941365, SPINCO-1944013, SPINCO-1955520, SPINCO-1964738, SPINCO-1967649, SPINCO-1967680, SPINCO-1968487, SPINCO-1968915, SPINCO-1996810, SPINCO-2009684, SPINCO-2011286, SPINCO-2012706, SPINCO-2015845, SPINCO-2023554, SPINCO-2039497, SPINCO-2041385, SPINCO-2067876, SPINCO-2078008, SPINCO-2089271, SPINCO-2090312, SPINCO-2091349, SPINCO-2105139, SPINCO-2128626]
+datasets:
+  - {dataset: sec-edgar, symbol: spin-offs}
+parameters:
+  entry_days: 30
+  exit_days: 1095
+  one: 1
+  holdings: 8
+rule:
+  score:
+    ratio:
+      a:
+        ratio:
+          a: {value: {name: one}}
+          b: {price: {}}
+      b: {filed: {field: shares_outstanding}}
+  when:
+    and:
+      of:
+        - ge:
+            a: {since: {event: distribution}}
+            b: {value: {name: entry_days}}
+        - le:
+            a: {since: {event: distribution}}
+            b: {value: {name: exit_days}}
+  sizing:
+    weights: equal
+    side: long
+    top: holdings
+wanted:
+  - dataset: spin-off parent links and index memberships
+    provider: SEC EDGAR Form 10 and 8-K filings, or CRSP
+    access: free
+    adds: "Each spinco's parent, the parent's market value at the distribution, and whether the parent and the spinco are in the S&P 500."
+    expected: "Tests Greenblatt's own signal, a spinco small against its parent or outside the parent's index, in place of the spinco's own size."
+    impact: medium
