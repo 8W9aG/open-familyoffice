@@ -402,6 +402,7 @@ def test_a_record_s_factor_fits_show_under_the_tiles(root, tmp_path):  # noqa: F
     assert "After the factors" in page and "These factors describe US stocks" in page
     assert "70% of the return&#39;s variance comes from the factors (Carhart)" in page
     assert ">0.90 ± 0.05</td>" in page and ">1,700 (40 left out)</td>" in page
+    assert 'tabindex="0" role="region" aria-label="The fits on the factors' in page  # axe-core
 
 
 def test_the_volume_s_evaluation_gives_the_page_its_factor_fits(root, tmp_path):  # noqa: F811

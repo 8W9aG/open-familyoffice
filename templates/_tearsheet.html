@@ -50,7 +50,7 @@
 <section class="mt-6">
   <h2 class="text-lg font-semibold">After the factors</h2>
   <p class="mt-1 text-sm">{{ factors.line }}</p>
-  <div class="mt-3 overflow-x-auto rounded-lg border border-slate-200 dark:border-slate-800">
+  <div class="mt-3 overflow-x-auto rounded-lg border border-slate-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 dark:border-slate-800" tabindex="0" role="region" aria-label="The fits on the factors, which scroll sideways">
     <table class="w-full text-left text-sm">
       <caption class="px-3 pt-2 text-left text-sm text-slate-600 dark:text-slate-400">Each period's excess return over the bill rate, fitted on the Fama–French factors and momentum, each compounded over the period, with Newey–West errors (#1842). Mkt-RF is the market, SMB size, HML value, RMW profitability, CMA investment and Mom momentum. These factors describe US stocks, so a strategy in other markets can load near 0 on all of them. They change no verdict.</caption>
       <thead class="bg-slate-50 text-xs uppercase tracking-wide text-slate-600 dark:bg-slate-900 dark:text-slate-400"><tr><th scope="col" class="px-3 py-2">Model</th>{% for c in factors.columns %}<th scope="col" class="px-3 py-2 text-right">{{ c }}</th>{% endfor %}{% for h in ["Alpha a year", "t", "R²", "Periods"] %}<th scope="col" class="px-3 py-2 text-right">{{ h }}</th>{% endfor %}</tr></thead>
