@@ -1,0 +1,32 @@
+name: Time-series momentum in BTC and ETH on a vote of 1-, 3- and 12-month trends
+description: "A revision of time-series-momentum-crypto, after Hurst, Ooi and Pedersen's equal mix of 1-, 3- and 12-month time-series momentum. At the start of each month, each of BTC-USD and ETH-USD is long if two or more of its returns over the last 30, 91 and 365 daily bars are above zero, and short if not. Weights are inverse to each coin's volatility over the last 90 bars, and the book is scaled down to 40% a year on the same bars, never up. The rest is in bills. A short is a spot short that pays the venue's default borrow fee, not a perpetual future that pays or earns funding. It is prelive: it trades nothing until promoted."
+horizon: monthly
+status: prelive
+family: time-series-momentum
+tickers: [BTC-USD, ETH-USD]
+parameters:
+  fast: 30
+  medium: 91
+  slow: 365
+  vol_window: 90
+  target_vol: 0.40
+  zero: 0
+  half: 0.5
+rule:
+  score: "difference(or(and(gt(return(price, fast), $zero), gt(return(price, medium), $zero)), and(gt(return(price, fast), $zero), gt(return(price, slow), $zero)), and(gt(return(price, medium), $zero), gt(return(price, slow), $zero))), $half)"
+  sizing:
+    weights: inverse_volatility
+    side: sign
+    window: vol_window
+    target_volatility: target_vol
+source:
+  cite: Hurst, Ooi and Pedersen (2017)
+  sample_end: 2016
+  published: 2017
+wanted:
+  - dataset: crypto-perpetual-funding
+    provider: "Binance, Bybit or Coinbase International"
+    access: free
+    adds: "The funding rate paid or earned each eight hours by BTC and ETH perpetual futures, from 2019, the way a book shorts crypto."
+    expected: "Replaces the default borrow fee on the short leg with the funding it would earn or pay, which is mostly earned by shorts in bull markets and paid in bear markets."
+    impact: medium
