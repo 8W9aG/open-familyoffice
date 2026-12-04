@@ -1,3 +1,9 @@
+## In brief
+
+- **Claim:** Kalshi's GDP markets underweight the Atlanta Fed's public GDPNow nowcast, so the side that the nowcast favours is underpriced.
+- **Rule:** Within 90 days of each GDP market's close, buy the side that GDPNow favours by 1 point or more at 10c to 85c, with 3% of the bankroll, as a taker, and hold it to its payout.
+- **Result:** Sharpe +0.02 and +3.8% a year, against bills' +3.7% a year, from 2021 to 2026, with a drawdown of 7.4%; rejected.
+
 ## The claim
 
 Kalshi's GDP markets give too little weight to the Atlanta Fed's GDPNow nowcast. When the nowcast of a quarter is far from one of the quarter's thresholds, the side that the nowcast favours wins more often than its price says, by more than bills and Kalshi's taker fee. So buy that side of each such market once, as a taker, and hold it to settlement. The bankroll's mean excess return over bills is above 0.
@@ -37,3 +43,33 @@ These parameters are set here, before the test, and are not searched. The margin
 Expected: the nowcast's side wins more often than its mean price, by more than the fee, so the bankroll earns a small excess over bills, with a mean gross exposure above 1%.
 
 The claim is refuted if the mean excess return over bills is at or below 0, or if the harness rejects it.
+
+## The test
+
+`scripts/backtest.py kalshi-gdp-nowcast` ran the rule once through the contract replay (`open_familyoffice/event_replay.py`) on Kalshi's GDP markets, from 2 July 2021 to 4 December 2026. The markets are the stored `KALSHI-GDP` series that the earlier GDP units read. The nowcast is FRED's `GDPNOW` with all its vintages, which the run pulled (849 lines) and which is now on the Modal Volume. The rule is `open_familyoffice/strategies/kalshi_gdp_nowcast.py`, with its tests in `tests/test_kalshi_gdp_nowcast.py`. The replay could not give a contract strategy a series other than its contracts, so #1978 added that first: the spec's `datasets` are given to `step` as known at each decision.
+
+The breakdown below comes from the same rule and the same fills, read again with each fill recorded. It is not a second trial.
+
+## The result
+
+**Rejected.** The bankroll earned +3.8% a year, against bills' +3.7% a year, with a Sharpe ratio of +0.02 and a drawdown of 7.4% (`backtests/kalshi-gdp-nowcast.json`). The deflated Sharpe ratio is 0.52, against the level of 0.95, over 1 trial, and StepM doesn't reject. The mean excess over bills was +0.000% a day. The mean gross exposure was 0.98%, just under the harness's least of 1%. Fees were 0.76% of the starting capital.
+
+The rule gave 3,138 orders, and 118 of them filled at later taker trades. A market that got no fill on one day was ordered again the next, so the orders count each market's days, not its markets. The fills were in 23 quarters' events. 115 positions settled, and the nowcast's side won 87 of them, 76%, at a mean price of 69c. So by count, the nowcast's side won more often than its price said. The mean position returned +24% on its cost, after the fee.
+
+By the dollar, it returned almost nothing: the positions cost $35,801 and gained $207, +0.6%. The cheap positions won and the dear ones lost. From 50c to 70c, 30 positions gained $3,794 on $12,951. From 70c to 86c, 44 positions lost $3,308 on $17,871. A dear position takes a larger stake, so a few losses there cancel many small wins.
+
+One quarter cancelled the rest. The fourth quarter of 2025 came out on 20 February 2026, late because of the government shutdown. GDPNow put it at 2.97% on 25 December, 5.37% on 23 January and 4.24% on 30 January. The advance estimate was from 1.25% to 1.5%. The rule bought yes on six of that event's thresholds, from 1.5% to 4%, and lost $7,081, all that it staked there. Without that event the rule gained about $7,300. But a nowcast can miss by three points, and a rule that holds to the print must carry that risk. One quarter in 23 is not a rare event that the test can leave out.
+
+**The thesis did not hold.** The nowcast's side won more often than its price said, but the gain was in the cheap contracts, where the rule staked little. The dear contracts, where the market already agreed with the nowcast, were priced about right or too high. So the market does not ignore the nowcast. Where it disagrees, it may be right more often than a one-point margin allows, as in the fourth quarter of 2025.
+
+**After the source.** Higgins (2014) gives no sample end that this unit could read, so the split is at its publication, taken as 31 December 2014. Kalshi's GDP markets start in 2021, so all 1,982 days are after it. The harness's check gives a Sharpe ratio of +1.47 against bills' +40.63, with a mean excess of +0.000% a day.
+
+## What it did without
+
+- **The order book.** As in every Kalshi unit, an order fills only at later taker trades, so 118 of 3,138 orders filled. The exposure stayed under 1%.
+- **The model's own error.** The margin of one point is a round number. The Atlanta Fed publishes the nowcast's errors against the advance estimate, but its page and paper could not be read (#1769). A margin that grows with the days to the release would be the better rule, but it would be a new trial.
+- **A second nowcast.** GDPNow was the only model. The New York Fed's Staff Nowcast is another one, built on a different method.
+
+## Literature
+
+The thesis cites Higgins (2014), which #1769 already covers. No new literature issue was opened.

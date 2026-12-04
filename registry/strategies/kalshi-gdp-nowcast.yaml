@@ -1,0 +1,36 @@
+name: Buy the side of Kalshi's GDP markets that the Atlanta Fed's GDPNow nowcast favours
+description: "GDPNow, the Atlanta Fed's model of the BEA's advance estimate (Higgins, 2014), sums each quarter's monthly data as they come out, and it is free. Each day, for each Kalshi GDP market that closes within 90 days, it reads the latest nowcast of the market's quarter, as known then. When the nowcast is 1 point or more above the threshold it buys yes, and when it is 1 point or more below it buys no, if that side's last traded price is from 10c to 85c. Each order is 3% of the bankroll, as a taker who pays Kalshi's fee, and it holds each contract to its payout. The benchmark is cash. It is prelive: it trades nothing until promoted."
+horizon: quarterly
+status: prelive
+tickers: [KALSHI-GDP]
+datasets:
+  - {dataset: fred, symbol: GDPNOW}
+benchmark: cash
+parameters:
+  days_to_close: 90
+  margin: 1.0
+  low: 0.10
+  high: 0.85
+  stake: 0.03
+source:
+  cite: Higgins (2014)
+  published: 2014
+wanted:
+  - dataset: historical order book
+    provider: Kalshi
+    access: paid
+    adds: "The best bid and ask with their sizes on each GDP market each day, in place of the later taker trades."
+    expected: "Fills on the 3,020 of 3,138 orders that found no later taker trade on their side, so that the exposure passes the harness's least of 1%."
+    impact: high
+  - dataset: GDPNow's error against the advance estimate, by the days to the release
+    provider: Federal Reserve Bank of Atlanta
+    access: free
+    adds: "The root-mean-squared error of the nowcast at each number of days before the release."
+    expected: "A margin that scales with the nowcast's own error in place of a fixed point, which may skip the far nowcasts that missed by three points, as in the fourth quarter of 2025."
+    impact: medium
+  - dataset: the New York Fed's Staff Nowcast, as published
+    provider: Federal Reserve Bank of New York
+    access: free
+    adds: "A second nowcast of each quarter's growth, from a factor model, as it stood each week."
+    expected: "A side bought only where both nowcasts agree that the threshold is far, which tests whether the gain in the cheap contracts survives a second view."
+    impact: medium
