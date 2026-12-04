@@ -1,1 +1,0 @@
-strategies/crypto-mayer-multiple #2011
