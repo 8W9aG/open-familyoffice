@@ -28,6 +28,7 @@ def test_threshold_reads_positive_negative_and_missing_levels():
     assert m.threshold("GDP-24APR25-T-1.6") == -1.6
     assert m.threshold("KXGDP-25JUL30") is None
     assert m.threshold("KXGDP-25JUL30-TX") is None
+    assert m.threshold("GDP-TEST-T2.5") == 2.5  # the last -T is the threshold's
 
 
 def test_quarter_of_is_the_quarter_before_the_close():
@@ -36,10 +37,12 @@ def test_quarter_of_is_the_quarter_before_the_close():
     assert m.quarter_of(datetime(2025, 12, 23, tzinfo=UTC)) == "2025-07-01"  # a late release
     assert m.quarter_of(datetime(2025, 4, 1, tzinfo=UTC)) == "2025-01-01"
     assert m.quarter_of(datetime(2025, 3, 31, tzinfo=UTC)) == "2024-10-01"
+    assert m.quarter_of(datetime(2025, 10, 30, tzinfo=UTC)) == "2025-07-01"
 
 
 def test_step_buys_the_side_that_the_nowcast_favours_inside_the_band():
     open_ = [
+        _contract("KXGDP-25JUL30-T-1.0", None),  # no trade.
         _contract("KXGDP-25JUL30-T1.0", 0.60),  # nowcast 2.0 is 1.0 above: yes at 60c.
         _contract("KXGDP-25JUL30-T3.0", 0.30),  # 1.0 below: no at 70c.
         _contract("KXGDP-25JUL30-T1.5", 0.50),  # 0.5 above: too near.
@@ -48,7 +51,7 @@ def test_step_buys_the_side_that_the_nowcast_favours_inside_the_band():
         _contract("KXGDP-25JUL30-T0.0", 0.85),  # yes at 85c: the band's top.
         _contract("KXGDP-25JUL30-T4.0", 0.875),  # no at 12.5c: inside the band.
         _contract("KXGDP-25JUL30-T5.0", 0.915),  # no at 8.5c: too cheap.
-        _contract("KXGDP-25JUL30-T-1.0", None),  # no trade.
+        _contract("KXGDP-25JUL30-T-0.5", 0.10),  # yes at 10c: the band's foot.
         _contract("KXGDP-25JUL30", 0.5),  # no threshold
     ]
     orders, state = m.step(AT, open_, _params(), "kept")
@@ -57,6 +60,7 @@ def test_step_buys_the_side_that_the_nowcast_favours_inside_the_band():
         Order("KXGDP-25JUL30-T3.0", NO, m.STAKE),
         Order("KXGDP-25JUL30-T0.0", YES, m.STAKE),
         Order("KXGDP-25JUL30-T4.0", NO, m.STAKE),
+        Order("KXGDP-25JUL30-T-0.5", YES, m.STAKE),
     ]
     assert state == "kept"
 

@@ -60,9 +60,8 @@ def quarter_of(closes: datetime) -> str:
         The first day of the quarter before the one in which the market closes, as
         ``YYYY-MM-DD``.
     """
-    start = datetime(closes.year, 3 * ((closes.month - 1) // 3) + 1, 1)
-    before = start - timedelta(days=1)
-    return f"{before.year}-{3 * ((before.month - 1) // 3) + 1:02d}-01"
+    before = closes.year * 4 + (closes.month - 1) // 3 - 1  # quarters since year 0, from 0
+    return f"{before // 4}-{3 * (before % 4) + 1:02d}-01"
 
 
 def nowcasts(bars: Sequence[Bar]) -> dict[str, float]:
