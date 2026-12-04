@@ -433,6 +433,13 @@ def test_season_step_reads_history_once_and_the_parameters() -> None:
     # A second call reads no match twice.
     _, state = season.step([won, lost], [fixture], params, state)
     assert len(state[1][HOME]) == 2
+    # The log in the state is kept: it alone gives the bets here. The away month's COD of
+    # 0.25 is above the default away cutoff of 0.2, and below an away cutoff of 0.3.
+    logged = (0, {HOME: HIGH + LOW, AWAY: HIGH + QUARTER})
+    fcs, _ = season.step([], [fixture], params, logged)
+    assert [fc.bets for fc in fcs] == [(betting.Bet(0, 1.0, "B365", 2.0),)]
+    fcs, _ = season.step([], [fixture], {**params, "alpha_away": 0.3}, logged)
+    assert [[b.outcome for b in fc.bets] for fc in fcs] == [[0, 2]]
     # The defaults need five earlier matches and a window of 5, so no bet here.
     fcs, _ = season.step([won, lost], [fixture, _match({})], {})
     assert [fc.bets for fc in fcs] == [()]
