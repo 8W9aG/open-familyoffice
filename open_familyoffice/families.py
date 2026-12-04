@@ -12,7 +12,9 @@ other. So the field names the family, and the hash stays the trial's identity.
 
 from __future__ import annotations
 
-from collections.abc import Mapping
+from bisect import bisect_left
+from collections.abc import Mapping, Sequence
+from datetime import datetime
 from pathlib import Path
 from typing import Any
 
@@ -75,3 +77,54 @@ def members(strategies: Mapping[str, Any], strategy: Any) -> list[Any]:
     root = strategy.family or strategy.id
     return [s for s in strategies.values()
             if s.id != strategy.id and root in (s.id, s.family)]  # fmt: skip
+
+
+def aligned(times: Sequence[str], series: Sequence[tuple[str, float]]) -> list[float]:
+    """A recorded return series compounded onto a run's period ends (#1217).
+
+    A return at a time in ``(times[i - 1], times[i]]`` goes into period ``i``. Two members of
+    a family can close their bars at another hour, or act on another horizon, so the times
+    seldom match one to one. A return before ``times[0]`` or after ``times[-1]`` is left out.
+    A period with no return is flat.
+
+    Args:
+        times: The run's period ends, ISO 8601, oldest first.
+        series: The other trial's (time, return) pairs, oldest first.
+
+    Returns:
+        One return for each of ``times``.
+    """
+    ends = [datetime.fromisoformat(t) for t in times]
+    growth = [1.0] * len(ends)
+    for time, value in series:
+        when = datetime.fromisoformat(time)
+        i = bisect_left(ends, when)
+        if i < len(ends) and (i > 0 or when == ends[0]):
+            growth[i] *= 1.0 + value
+    return [g - 1.0 for g in growth]
+
+
+def spanned(times: Sequence[str], series: Sequence[tuple[str, float]]) -> slice:
+    """The run's periods that a recorded series spans, from its first return to its last (#1891).
+
+    :func:`aligned` gives a flat period where the series has no return. Before the series
+    starts or after it ends, that flat period is not a return of the trial: the trial did not
+    run then. Its excess over the bills there is only minus the bill rate, with almost no
+    variance. So a ratio over all the run's periods is far from the trial's true ratio.
+
+    Args:
+        times: The run's period ends, ISO 8601, oldest first.
+        series: The other trial's (time, return) pairs, oldest first.
+
+    Returns:
+        The slice of ``times`` from the period of the series' first return to the period of
+        its last return. It is empty when the series has no return in the run's periods.
+    """
+    if not series or not times:
+        return slice(0, 0)
+    ends = [datetime.fromisoformat(t) for t in times]
+    newest = datetime.fromisoformat(series[-1][0])
+    if newest < ends[0]:  # every return is before the run, so aligned() leaves each out
+        return slice(0, 0)
+    first = bisect_left(ends, datetime.fromisoformat(series[0][0]))
+    return slice(first, min(bisect_left(ends, newest) + 1, len(ends)))
