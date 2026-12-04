@@ -152,6 +152,24 @@ def bars(market: dict[str, Any] | None, resolution: dict[str, Any] | None,
                                      BUY: float(t["side"] == "BUY"),
                                      OUTCOME: float(t["outcome_index"])})
               for t in found]  # fmt: skip
+    return ordered(events + edges(market, resolution))
+
+
+Event = tuple[datetime, dict[str, float]]  # a bar's time and values, before ordering
+
+
+def edges(market: dict[str, Any] | None, resolution: dict[str, Any] | None) -> list[Event]:
+    """A market's rules at its start, and its payout once it resolved, each at its time.
+
+    Args:
+        market: The market's Gamma record, or None.
+        resolution: Its resolution record, or None.
+
+    Returns:
+        The events, each a time and its values. There is none for a market with no start, or
+        for a resolution that is not "resolved".
+    """
+    events = []
     if market is not None and market.get("startDate"):
         events.append((datetime.fromisoformat(market["startDate"]),
                        {RULES: rules_hash(market.get("description") or "")}))  # fmt: skip
@@ -159,6 +177,18 @@ def bars(market: dict[str, Any] | None, resolution: dict[str, Any] | None,
         when = resolution.get("resolved_at") or resolution["last_update_timestamp"]
         events.append((_at(when), {PAYOUT: payout(resolution),
                                    DISPUTED: float(bool(resolution["was_disputed"]))}))  # fmt: skip
+    return events
+
+
+def ordered(events: list[Event]) -> list[Bar]:
+    """Events as bars, in time order. Two at one time are made a microsecond apart.
+
+    Args:
+        events: Each event's time and values.
+
+    Returns:
+        The bars.
+    """
     kept: dict[datetime, dict[str, float]] = {}
     for when, values in sorted(events, key=lambda e: e[0]):
         while when in kept:
@@ -167,7 +197,7 @@ def bars(market: dict[str, Any] | None, resolution: dict[str, Any] | None,
     return [Bar(when.isoformat(), values) for when, values in kept.items()]
 
 
-def _since(last: str | None) -> datetime | None:
+def since(last: str | None) -> datetime | None:
     """The time to read trades from: :data:`OVERLAP` before the last bar, or None for all.
 
     Args:
@@ -192,9 +222,21 @@ def _market_bars(condition: str, market: dict[str, Any] | None, last: str | None
     Returns:
         The bars (:func:`bars`).
     """
-    resolutions = read(f"{DATA_URL}/resolutions?condition={urllib.parse.quote(condition)}")["data"]
-    return bars(market, resolutions[0] if resolutions else None,
-                trades(condition, _since(last), read))  # fmt: skip
+    return bars(market, resolution(condition, read), trades(condition, since(last), read))
+
+
+def resolution(condition: str, read: Get) -> dict[str, Any] | None:
+    """A market's resolution record, or None when the Data API has none.
+
+    Args:
+        condition: The market's condition id.
+        read: Reads a URL as JSON.
+
+    Returns:
+        The first record.
+    """
+    found = read(f"{DATA_URL}/resolutions?condition={urllib.parse.quote(condition)}")["data"]
+    return found[0] if found else None
 
 
 def series_filter(symbol: str, read: Get) -> tuple[str, str] | None:
@@ -256,6 +298,36 @@ def series_markets(name: str, value: str, read: Get) -> dict[str, dict[str, Any]
     return found
 
 
+def market(condition: str, read: Get) -> dict[str, Any] | None:
+    """A market's Gamma record: the closed market first, then the open one.
+
+    Args:
+        condition: The market's condition id.
+        read: Reads a URL as JSON.
+
+    Returns:
+        The record, or None when Gamma lists no market with the id.
+    """
+    quoted = urllib.parse.quote(condition)
+    markets = read(f"{GAMMA_URL}?condition_ids={quoted}&closed=true") or read(
+        f"{GAMMA_URL}?condition_ids={quoted}"
+    )
+    return markets[0] if markets else None
+
+
+def members(records: dict[str, dict[str, Any]]) -> list[Listed]:
+    """A series' markets, each with its start and end. A market with no start or end is left out.
+
+    Args:
+        records: Each market's Gamma record, by its condition id (:func:`series_markets`).
+
+    Returns:
+        The markets.
+    """
+    return [Listed(c, _at(r["startDate"]), _at(r["endDate"])) for c, r in records.items()
+            if r.get("startDate") and r.get("endDate")]  # fmt: skip
+
+
 def fetch(symbol: str, horizon: str, last: str | None, read: Get = get,
           root: Path | None = None) -> list[Bar]:  # fmt: skip
     """Pull one Polymarket market's trades, rules and resolution, or each market of a series.
@@ -276,13 +348,8 @@ def fetch(symbol: str, horizon: str, last: str | None, read: Get = get,
     """
     which = series_filter(symbol, read)
     if which is None:
-        quoted = urllib.parse.quote(symbol)
-        markets = read(f"{GAMMA_URL}?condition_ids={quoted}&closed=true") or read(
-            f"{GAMMA_URL}?condition_ids={quoted}"
-        )
-        return _market_bars(symbol, markets[0] if markets else None, last, read)
+        return _market_bars(symbol, market(symbol, read), last, read)
     records = series_markets(*which, read)
-    listed = [Listed(c, _at(r["startDate"]), _at(r["endDate"])) for c, r in records.items()
-              if r.get("startDate") and r.get("endDate")]  # fmt: skip
+    listed = members(records)
     return pull(root, DATASET, listed,
                 lambda c, end: _market_bars(c, records[c], end, read), horizon)  # fmt: skip
