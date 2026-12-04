@@ -290,7 +290,7 @@ def quarter_lines(runs: dict[str, Run], m: Market, unit: units.Strategy) -> list
     rows = mm.quarter_rows(times, closes_of(m, list(unit.tickers)),
                            {k: list(v.returns) for k, v in runs.items()},
                            int(unit.parameters["window"]), float(unit.parameters["cap"]))  # fmt: skip
-    return [{"experiment": "quarter", **r} for r in rows]
+    return [{"experiment": "gate", **mm.gate(rows)}, *({"experiment": "quarter", **r} for r in rows)]
 
 
 def attribution_lines(runs: dict[str, Run], bills: list[float]) -> list[dict[str, Any]]:
@@ -306,14 +306,45 @@ def attribution_lines(runs: dict[str, Run], bills: list[float]) -> list[dict[str
     returns = {k: list(v.returns) for k, v in runs.items()}
     steps = mm.attribution(returns, CHAIN)
     total = mm.log_gap(returns[CHAIN[0]], returns[CHAIN[-1]])
+    # The quarterly reset's step, before costs: what is left of it is the daily book's costs.
+    gross = mm.log_gap(returns["equal-quarterly-gross"], returns["equal-daily-gross"])
     out: list[dict[str, Any]] = [{"experiment": "attribution", "chain": list(CHAIN),
-                                  "steps": steps, "total_log_gap": total}]  # fmt: skip
+                                  "steps": steps, "total_log_gap": total,
+                                  "reset_gross_log_gap": gross}]  # fmt: skip
     excess = {k: [r - b for r, b in zip(v, bills, strict=True)] for k, v in returns.items()}
     for other in ("no-cap", "equal-quarterly", "equal-daily", "btc"):
         got = mm.sharpe_gap(excess["rule"], excess[other], block=BLOCK, replicates=REPLICATES,
                             seed=SEED)  # fmt: skip
         out.append({"experiment": "bootstrap", "against": other, "block": BLOCK,
                     "replicates": REPLICATES, "seed": SEED, **got})  # fmt: skip
+    return out
+
+
+def fill_lines(run: Run, m: Market, capital: float, last: str = "2018Q1") -> list[dict]:
+    """The weights that the rule held over the first days of each quarter up to ``last``.
+
+    The harness caps each fill at a share of the bar's traded volume, and trades the rest at
+    the next bar (#1069). So a weight that differs from the target on a quarter's first days
+    shows a fill that the cap cut.
+
+    Args:
+        run: The rule's run.
+        m: The market.
+        capital: The run's starting capital.
+        last: The last quarter to give.
+
+    Returns:
+        One ``fills`` line a quarter: the capital at its start, and the weights held over
+        each of its first four periods.
+    """
+    times = [t.isoformat() for t in m.times]
+    out = []
+    for label, start, _ in mm.quarter_starts(times[:-1]):
+        if label > last:
+            break
+        wealth = capital * mm.compound(run.returns[:start]) + capital
+        held = [{k: round(v, 4) for k, v in run.held[i].items()} for i in range(start, start + 4)]
+        out.append({"experiment": "fills", "quarter": label, "capital": wealth, "held": held})
     return out
 
 
@@ -353,27 +384,31 @@ def grid_lines(lab_: Lab) -> list[dict[str, Any]]:  # pragma: no cover (harness)
 
 
 def multiple_line(m: Market, unit: units.Strategy, every: int = 7) -> dict[str, Any]:
-    """Each coin's multiple at every ``every``-th day, for the figures.
+    """Each coin's multiple at every ``every``-th day, and its days at the cap or above.
 
     Args:
         m: The market.
         unit: The registered unit.
-        every: The step, in days.
+        every: The step of the figure's rows, in days.
 
     Returns:
-        The ``multiples`` line: for each coin, [day, multiple] rows from its first full window.
+        The ``multiples`` line: for each coin, [day, multiple] rows from its first full window,
+        and under ``above``, its days at or above the cap in each year.
     """
-    window = int(unit.parameters["window"])
-    out: dict[str, list[list[Any]]] = {}
+    window, cap = int(unit.parameters["window"]), float(unit.parameters["cap"])
+    out: dict[str, Any] = {"above": {}}
     for ticker in unit.tickers:
         series = sorted(m.closes[ticker].items())
         values = [v for _, v in series]
-        rows = []
-        for i in range(window - 1, len(series), every):
-            got = mm.multiple(values[: i + 1], window)
-            rows.append([series[i][0].date().isoformat(), round(got or 0.0, 4)])
-        out[ticker] = rows
-    return {"experiment": "multiples", "window": window, "cap": unit.parameters["cap"], **out}
+        daily = [(series[i][0].date().isoformat(), mm.multiple(values[: i + 1], window) or 0.0)
+                 for i in range(window - 1, len(series))]  # fmt: skip
+        out[ticker] = [[d, round(v, 4)] for d, v in daily[::every]]
+        years: dict[str, int] = {}
+        for d, v in daily:
+            if v >= cap:
+                years[d[:4]] = years.get(d[:4], 0) + 1
+        out["above"][ticker] = years
+    return {"experiment": "multiples", "window": window, "cap": cap, **out}
 
 
 def curve_line(runs: dict[str, Run]) -> dict[str, Any]:
@@ -424,6 +459,7 @@ def main() -> None:  # pragma: no cover (harness and local store)
     bills = list(runs["rule"].bills)
     lines = [record_line(recorded), *run_lines(runs, bills), *summary_lines(runs, bills),
              *attribution_lines(runs, bills), *quarter_lines(runs, lab_.m, lab_.unit),
+             *fill_lines(runs["rule"], lab_.m, lab_.settings.capital),
              *grid_lines(lab_), multiple_line(lab_.m, lab_.unit), curve_line(runs)]  # fmt: skip
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text("".join(json.dumps(x, sort_keys=True) + "\n" for x in lines))

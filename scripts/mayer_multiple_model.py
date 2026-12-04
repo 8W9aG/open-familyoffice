@@ -76,11 +76,13 @@ def quarter_rows(
 
     Period ``i`` runs from ``times[i]`` to ``times[i + 1]``, and the weights that it holds
     are set at ``times[i]``. A quarter's periods are those that start in it. Its multiple
-    reads each close up to and including its first time, as the harness's feed shows them.
+    reads each close up to and including its first time, as the harness's feed shows them,
+    with the closes from before the run's first time.
 
     Args:
         times: The run's times, as ISO 8601 strings: one more than each run's returns.
-        closes: Each coin's close at each time that it has one.
+        closes: Each coin's close at each time that it has one, with the same ISO 8601 form
+            as ``times``, so that the strings sort in time order.
         runs: Each run's return over each period.
         window: The rule's window, in days.
         cap: The rule's cap.
@@ -96,7 +98,7 @@ def quarter_rows(
         mult: dict[str, float | None] = {}
         coin: dict[str, float | None] = {}
         for ticker, by_time in closes.items():
-            known = [by_time[t] for t in times[: start + 1] if t in by_time]
+            known = [v for t, v in sorted(by_time.items()) if t <= times[start]]
             mult[ticker] = multiple(known, window)
             first, last = by_time.get(times[start]), by_time.get(times[stop])
             coin[ticker] = None if first is None or last is None else last / first - 1.0
@@ -202,3 +204,26 @@ def sharpe_gap(
         "high": float(np.quantile(diff, 0.975)),
         "at or below zero": float((diff <= 0).mean()),
     }
+
+
+def gate(rows: Sequence[Mapping[str, Any]]) -> dict[str, Any]:
+    """How often the cap could act, and how often it did, over the quarters.
+
+    Args:
+        rows: The quarters, from :func:`quarter_rows`.
+
+    Returns:
+        For each coin, the quarter starts with a multiple, those at the cap or above, and
+        the highest multiple at a start with its quarter.
+    """
+    out: dict[str, Any] = {}
+    for ticker in rows[0]["multiple"] if rows else ():
+        read = [(r["multiple"][ticker], r["quarter"]) for r in rows
+                if r["multiple"][ticker] is not None]  # fmt: skip
+        out[ticker] = {
+            "read": len(read),
+            "closed": [r["quarter"] for r in rows if ticker in r["out"]],
+            "highest": max(read)[0] if read else None,
+            "highest quarter": max(read)[1] if read else None,
+        }
+    return {"quarters": len(rows), "coins": out}
