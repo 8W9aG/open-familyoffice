@@ -1,0 +1,7 @@
+name: Commodity sector momentum and commodity seasonality, equal weights, monthly
+description: "The two monthly commodity strategies that rank on different information, each with half of the capital at all times: commodities-etf-momentum (long-only, up to the two of GLD, SLV, DBA, DBB and DBE with the highest positive 252-day return) and commodity-futures-same-season (long-short, the two of eight CME commodity futures with the highest return in the same three-month season of the past five years, against the two lowest). Momentum loses when all commodities fall together; the long-short seasonal book cancels such a fall. Fixed weights read no variance."
+status: prelive
+weighting: equal
+strategies:
+  - strategy: commodities-etf-momentum
+  - strategy: commodity-futures-same-season

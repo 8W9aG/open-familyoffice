@@ -1,0 +1,26 @@
+{
+  "id": "draw-1204135916",
+  "drawn_at": "2026-12-04T13:59:16.679404+00:00",
+  "seed": 679404,
+  "kind": "portfolios",
+  "mode": "explore",
+  "market": "commodities",
+  "horizon": "monthly",
+  "unit": null,
+  "notes": [],
+  "redraws": [
+    "market options: no registered dataset prices it",
+    "market futures options: no registered dataset prices it"
+  ],
+  "suggestions": {
+    "strategies": [
+      "commodities-etf-momentum",
+      "nasdaq-futures-after-oil-falls",
+      "spy-intraday-momentum-timed"
+    ],
+    "weighting": [
+      "equal"
+    ]
+  },
+  "branch": "experiment/draw-1204135916"
+}
