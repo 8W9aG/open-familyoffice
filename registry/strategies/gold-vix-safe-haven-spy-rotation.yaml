@@ -1,0 +1,32 @@
+name: Gold as a stock holder's shelter for 15 days after a VIX spike
+description: "A revision of gold-vix-safe-haven-hold15, after Baur and Lucey's (2010) finding that gold is a safe haven for stock holders in equity stress. Each trading day it holds SPY, and it holds GLD in place of SPY when the Cboe VIX closing level (FRED VIXCLS) was more than one standard deviation above its trailing 252-day mean on at least one of its last 15 values. The book is always 100% in one of the two. The benchmark is SPY bought and held. It is prelive: it trades nothing until promoted."
+horizon: daily
+status: prelive
+family: gold-vix-safe-haven
+tickers: [GLD, SPY]
+benchmark: SPY
+datasets:
+  - {dataset: fred, symbol: VIXCLS}
+parameters:
+  one: 1
+  window: 252
+  threshold: 1
+  hold: 15
+  zero: 0
+rule:
+  score: price
+  when: (ratio(price, ticker(GLD)) >= $one and ratio(price, ticker(GLD)) <= $one and mean(zscore(series(fred.VIXCLS), window) > $threshold, hold) > $zero) or (ratio(price, ticker(SPY)) >= $one and ratio(price, ticker(SPY)) <= $one and mean(zscore(series(fred.VIXCLS), window) > $threshold, hold) <= $zero)
+  sizing:
+    weights: equal
+    side: long
+source:
+  cite: Baur and Lucey (2010)
+  sample_end: 2005-11-30
+  published: 2010
+wanted:
+  - dataset: LBMA gold price
+    provider: LBMA (ICE Benchmark Administration)
+    access: paid
+    adds: "The daily London gold price from 1968, in place of GLD, which starts in November 2004."
+    expected: "Adds the stress episodes of 1987, 1998 and 2001, so the rotation is judged in a gold bear market as well as in the bull market of 2005 to 2026."
+    impact: medium
