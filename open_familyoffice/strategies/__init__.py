@@ -29,8 +29,9 @@ from datetime import datetime, timedelta
 from typing import Any, cast
 
 from open_familyoffice import earnings as pead
-from open_familyoffice import fxcarry, spincos, spinoffs
+from open_familyoffice import factors, fxcarry, spincos, spinoffs
 from open_familyoffice.benchmarks import benchmark_tickers
+from open_familyoffice.betas import MARKET
 from open_familyoffice.cash import RISK_FREE
 from open_familyoffice.fetchers import backfill
 from open_familyoffice.interpreter import interpret
@@ -395,19 +396,22 @@ def harness_series(registry: Registry, strategy: Strategy) -> list[Source]:
     """The series that the harness reads for a strategy's cash, beside what :func:`reads` lists.
 
     They are the bill rate that idle cash earns (#461). They are also the two short rates of
-    each currency pair that it or its benchmark holds (:mod:`fxcarry`, #1081). Each is
-    optional: a run without one earns nothing from it and warns. A strategy sees one only when
-    it names it.
+    each currency pair that it or its benchmark holds (:mod:`fxcarry`, #1081). Last are the
+    French library's factors, for the market beta and the factor fits (:mod:`betas`,
+    :mod:`factors`, #1842). Each is optional: a run without a rate earns nothing from it and
+    warns, and a run without a factor has no fit on it. A strategy sees one only when it
+    names it.
 
     Args:
         registry: The registry.
         strategy: The strategy.
 
     Returns:
-        The bill rate, then the pairs' rates.
+        The bill rate, the pairs' rates, then the factors.
     """
     tickers = [*strategy.tickers, *benchmark_tickers(registry, strategy)]
-    return list(dict.fromkeys([RISK_FREE, *fxcarry.sources(registry, tickers)]))
+    return list(dict.fromkeys([RISK_FREE, *fxcarry.sources(registry, tickers), MARKET,
+                               *factors.SOURCES]))  # fmt: skip
 
 
 def records(registry: Registry, store: Store,

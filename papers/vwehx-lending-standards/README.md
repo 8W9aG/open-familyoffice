@@ -2,7 +2,7 @@
 
 When banks tighten their standards on business loans, firms that depend on credit find it harder to refinance, which suggests a signal for high-yield bonds. We test one such rule over five credit cycles. At the start of each quarter, it holds the Vanguard High-Yield Corporate Fund (VWEHX) when the Federal Reserve's survey shows less net tightening than the survey before, and Treasury bills otherwise. From 1990 to 2026, net of costs, it earns 5.49% a year with a Sharpe ratio over bills of 0.94 $\pm$ 0.17 and a 9.3% maximum drawdown. The fund held earns 5.76% with 0.67 and 31.4%. The fund's stale prices inflate both daily ratios: on monthly returns they are 0.66 and 0.45. The repository's harness gives the rule the verdict "paper trade" (deflated Sharpe ratio 1.000 over two trials). The timing is real: the rule's alpha over the fund is 1.50% a year (t = 2.46), and only 3.5% of the circular shifts of its quarters, and 0.9% of random orders, beat its Sharpe ratio. The edge is not spread over the cycles, however. Outside July 2007 to December 2009, the rule's Sharpe ratio is 0.74, the same as the fund's. The rule cut the drawdowns of 2008, 2020 and 2022 deeply, but those of 1990 and 1998 to 2002 little or not at all. A decision one quarter late does better, not worse (1.15), so the result does not rest on the estimated release dates of the early surveys. A paper trade at the monthly Sharpe ratio needs 14.1 years, so its outcome will turn on whether a credit crisis falls inside it.
 
-**Status:** Preprint. Work left: #1842 (factor loadings), #1532 (a past-only regime model), #1628 (a review of the source).
+**Status:** Preprint. Work left: #1532 (a past-only regime model), #1628 (a review of the source), #1919 (credit and term factors).
 
 ## Introduction
 
@@ -143,6 +143,10 @@ The late rule does better, not worse (Tables 1 and 2). Its Sharpe ratio is 1.15 
 
 Costs take little. Before costs the rule's Sharpe ratio is 0.99, and after costs it is 0.94. The fees sum to 0.13% a year of the capital, or 2.4% of the summed returns before costs. The harness's trading-speed check reports a larger share, 8%, because it sets the costs in currency against the summed returns. Either way the share is well under the check's limit of a third. The rule changes its holding at most four times a year, and the fund has no spread.
 
+## What do the Fama–French factors explain?
+
+We fit the rule's daily excess return over bills on the Fama–French five factors plus momentum (#1842). Over 9,063 days, the factors explain 3% of the variance. Every loading is 0.02 or less. The rule's alpha after the factors is +2.5% a year ($\pm$ 0.6%, t 3.9). Carhart's four factors give +2.4% (t 3.9). So the equity factors don't explain the rule's return. A high-yield bond fund's return comes mostly from credit and term premia, which these factors don't hold (#1919).
+
 ## Discussion
 
 The results fit together. The rule beats the fund held on its Sharpe ratio, its drawdown and its alpha. The timing nulls show that its choice of quarters matters, and the late rule shows that the choice does not rest on surveys read too early. But the evidence comes mostly from one episode. With the financial crisis left out, the rule's Sharpe ratio is the fund's, and in the two cycles before 2007 its drawdowns were the fund's or a little smaller. The result is best read as follows. The survey's change caught the large credit crises of 2008, 2020 and 2022, and in other times it cost little, since holding the fund half the time at the same Sharpe ratio is a fair trade.
@@ -159,7 +163,7 @@ The first trial and this one agree. On HYG from 2007, the rule's Sharpe ratio wa
 - **The release dates before 2010 are estimates.** The late rule shows that the result does not need them to be right, but the rule's own decisions before 2010 rest on them.
 - **The fund is a mutual fund.** It trades once a day at its net asset value. The fund's own rules on frequent trading and any redemption fee are not modelled. The rule changed its holding 60 times in 145 quarters. A fill on the day of the signal is not certain.
 - **The early prices are not clean.** The data-quality check finds many flat runs and large moves, mostly before 1990. A fund's adjusted closes from Yahoo Finance are not a total-return index.
-- **No factor loadings and no regimes.** The paper does not regress the rule on the Fama–French factors (#1842) or test a past-only regime model (#1532).
+- **Equity factors only, and no regimes.** The factor fit uses the Fama–French equity factors (#1842), not credit and term factors (#1919). The paper does not test a past-only regime model (#1532).
 - **The tail is heavy and the prices are stale.** The lower tail exponent of 1.73 suggests that the variance may not be finite. The daily returns have positive autocorrelation, so the daily Sharpe ratios and their errors are too high. The monthly ratios in the text are the safer reading.
 - **Two trials, and little unseen data.** The DSR of 1.000 deflates over two trials, so it removes little. The first trial already covered 2007 to 2026 on HYG, and its result shaped this one. Only 1990 to 2006 is new to the family, and there the rule trails the fund (0.81 against 0.86).
 - **One parameter and few cycles.** The rule has one integer parameter, which the paper does not vary. The test holds five credit cycles, and the evidence comes from three.

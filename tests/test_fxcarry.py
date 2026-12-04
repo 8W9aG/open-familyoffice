@@ -188,7 +188,11 @@ def test_each_pair_s_rate_series_are_listed_once():
 
 def test_the_harness_reads_the_bill_and_the_pair_s_rates_and_the_strategy_sees_them_not():
     reg = _registry()
-    assert harness_series(reg, reg.strategies["s"]) == [RISK_FREE, BASE, QUOTE]
+    from open_familyoffice import factors
+    from open_familyoffice.betas import MARKET
+
+    assert harness_series(reg, reg.strategies["s"]) == list(dict.fromkeys(
+        [RISK_FREE, BASE, QUOTE, MARKET, *factors.SOURCES]))  # #1842, each once  # fmt: skip
     seen = []
 
     def targets(data, _now):
@@ -207,7 +211,10 @@ def test_the_rates_are_pulled_daily_and_are_optional(tmp_path):
     reg = _registry()
     store = Store(tmp_path)
     found = records(reg, store, [reg.strategies["s"]])
-    assert found.keys() == {RISK_FREE, BASE, QUOTE, SPOT}
+    from open_familyoffice import factors
+    from open_familyoffice.betas import MARKET
+
+    assert found.keys() == {RISK_FREE, BASE, QUOTE, SPOT, MARKET, *factors.SOURCES}
     assert missing(reg, store, reg.strategies["s"]) == ["prices/PAIR"]
     needed = tick.needs(reg, [])
     assert needed[BASE, "daily"] == needed[QUOTE, "daily"] == "daily"

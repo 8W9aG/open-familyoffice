@@ -2,7 +2,7 @@
 
 US stocks have risen on average in the day before scheduled statements of the Federal Open Market Committee (FOMC). A strategy that holds only on those days gives up the equity premium on all the other days. We test an overlay instead. It holds SPY at all times, and on each statement day it holds a second unit of the S&P 500, the fund IVV, bought with borrowed cash. From 1994 to 2026, net of costs, the overlay earns 11.40% a year with a Sharpe ratio over bills of 0.52 $\pm$ 0.17. SPY bought and held earns 9.50% with 0.48, and the repository's harness gives the overlay the verdict "paper trade" (deflated Sharpe ratio 0.988 over four trials). Only about half of its excess over SPY held comes from the statement days, however: 1.05 percentage points a year of 2.22. The rest arises because the harness's buy and hold leaves its dividends in cash, so its exposure falls. Placebo tests show that the statement days add more than other days do: only 1.5% of random sets of days and 1.9% of shifted calendars match their Sharpe ratio. But the gain has gone. The statement days added 1.99% a year to April 2011 and 0.82% after, and nothing from 2016 on. Most of the gain before 2011 came from 24 statement days in 2008 to 2010, when the window held the crisis's policy news. A paper trade could test the edge of the recent years only over decades, so it can only check that the overlay costs no more than its financing and its trades.
 
-**Status:** Preprint. Work left: #1842 (factor loadings), #1532 (a past-only regime model).
+**Status:** Preprint. Work left: #1532 (a past-only regime model).
 
 ## Introduction
 
@@ -160,6 +160,10 @@ Costs take little of the result. Before costs, the rule's Sharpe ratio over bill
 
 The spread decides the result after 2011, however. Each eve buys and sells IVV once, so it pays one full spread. After April 2011, the second unit earns 11.7 bp over its financing on a mean eve before costs. So a spread above about 11.7 bp would remove the whole gain of that span. The strategy's notes report that with the harness's estimate of IVV's spread from daily ranges, about 17 bp a trade, the run was rejected. The quoted spread of 1 bp that the recorded run uses is a median of the issuer's quotes, and a fill at the close may cost more. From 2021 on, the second unit earns 0.9 bp on a mean eve before costs, less than that one quoted spread.
 
+## What do the Fama–French factors explain?
+
+We fit the rule's daily excess return over bills on the Fama–French five factors plus momentum (#1842). Over 8,215 days, the factors explain 94% of the variance. The rule loads 1.03 ($\pm$ 0.01) on the stock market, −0.14 ($\pm$ 0.01) on size, 0.09 ($\pm$ 0.01) on profitability and 0.06 ($\pm$ 0.01) on investment. Its alpha after the factors is −0.0% a year ($\pm$ 0.6%, t −0.0). Carhart's four factors give +0.5% (t 0.8). So, after the factors, the rule's return is the market's. A daily regression gives each day one weight, and the eves are about eight days a year. So the fit can't show a drift on those days alone. It does show that the rule as a whole adds no return that the factors don't explain (#1941).
+
 ## Discussion
 
 The results fit together. The rule passes the harness, but half of its excess over the benchmark comes from a benchmark that holds less SPY than the rule does. The other half comes from the eves, and the placebo tests show that the eves did add more than other days over 2000 to 2026. But that gain sits in two spans: the crisis years of 2008 to 2010, and 2011 to 2015. Since 2016 the eves add nothing that this test can see. The rule's verdict thus rests on three things: the benchmark's falling exposure, a drift that ended about ten years ago, and the crisis's announcements.
@@ -177,7 +181,7 @@ The finding on the benchmark matters beyond this strategy. The harness's buy and
 - **The spread is a lower bound.** The recorded run pays IVV's quoted median spread of 1 bp. A fill at the close can cost more, and at the harness's range estimate the run was rejected.
 - **Few eves after the source.** The 124 eves after March 2011, and 86 since 2016, are too few to measure a drift of a few basis points.
 - **No eves before IVV.** The rule holds no second unit before May 2000, so the test has no eves from 1994 to 2000, which are in the source's sample.
-- **No factor loadings and no regimes.** The paper does not regress the rule on the Fama–French factors (#1842) or test a past-only regime model (#1532). The results by period are not a model of regimes.
+- **No regimes.** The paper does not test a past-only regime model (#1532). The results by period are not a model of regimes.
 - **Four trials, two of them fixes.** The DSR deflates over the family's four trials. The two corrections during the test changed the rule after a run, and the second one changed the verdict.
 - **The tail is heavy.** The lower tail exponent of 2.68 means that the standard errors that assume a finite kurtosis may be too small.
 

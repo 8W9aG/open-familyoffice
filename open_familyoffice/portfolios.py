@@ -23,6 +23,7 @@ from datetime import datetime
 from open_familyoffice import (
     betas,
     cash,
+    factors,
     fee_venues,
     fragility,
     futures,
@@ -314,6 +315,7 @@ def evaluate_portfolio(  # long-function: one run, then its members, benchmarks 
             if portfolio.weighting == SHARED_POOL else {})  # fmt: skip
     extra = {**report(run, m, records, at, settings), **shares, **pool,
              **betas.report(run, benchmarks[0], m.times, records, at),
+             **factors.report(run, m.times, records, at),
              **use.report(alone, means, seed=settings.seed), **frag}  # fmt: skip
     series = tuple(zip(run.times, run.returns, benchmarks[0].returns,
                        strict=True))  # pragma: no mutate, equivalent: one length  # fmt: skip
