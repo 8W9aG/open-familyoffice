@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 441" width="760" height="441" role="img">
-<title>Two bar charts over six runs: BTC held, 1/N, the inverse-volatility book, 1/N and the book at 77% exposure, and the rule. Sharpe ratios run from 0.97 to 1.14, with intervals of about ±0.6. Drawdowns fall from 88% for 1/N to 69% for the rule.</title>
+<title>Two bar charts over six runs: BTC held, 1/N, the inverse-volatility book, 1/N and the book at 77% exposure, and the rule. Sharpe ratios run from 0.97 to 1.11, with intervals of about ±0.6. Drawdowns fall from 88% for 1/N to 69% for the rule.</title>
 <style>:root{--surface:#fcfcfb;--ink:#0b0b0b;--ink2:#52514e;--muted:#6b6a66;--neutral:#8a8985;--wash:#d9d8d2;--grid:#e8e7e2;--axis:#bdbcb5;--c1:#2a78d6;--c2:#eb6834;--c3:#1baf7a}@media (prefers-color-scheme: dark){:root{--surface:#1a1a19;--ink:#f0efec;--ink2:#c3c2b7;--muted:#a3a299;--neutral:#8f8e86;--wash:#3f3f3b;--grid:#2c2c2a;--axis:#55554f;--c1:#3987e5;--c2:#d95926;--c3:#199e70}}
 .bg{fill:var(--surface)}
 text{font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;fill:var(--ink2);font-size:12px}

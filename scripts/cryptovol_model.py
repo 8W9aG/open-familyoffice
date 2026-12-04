@@ -23,7 +23,8 @@ Z_TEST = 1.6449  # one-sided 5% test
 Z_POWER = 0.8416  # 80% power
 
 
-def risk(returns: Sequence[float], bills: Sequence[float], *, dd_se: bool = True) -> dict[str, float]:
+def risk(returns: Sequence[float], bills: Sequence[float], *,
+         dd_se: bool = True) -> dict[str, float]:  # fmt: skip
     """The run's yearly return, volatility, ratios, drawdown and tail, with standard errors.
 
     Args:
@@ -38,9 +39,11 @@ def risk(returns: Sequence[float], bills: Sequence[float], *, dd_se: bool = True
     total = math.prod(1.0 + r for r in returns) - 1.0
     a_year = (1.0 + total) ** (ANN / n) - 1.0
     scale = math.sqrt(ANN)
-    sr, ex, so = metrics.sharpe(returns), cash.excess_sharpe(returns, bills), metrics.sortino(returns)
+    sr, ex = metrics.sharpe(returns), cash.excess_sharpe(returns, bills)
+    so = metrics.sortino(returns)
     if dd_se:
-        dd = metrics.bootstrapped(metrics.max_drawdown, returns, block=DD_BLOCK, reps=DD_REPS, seed=0)
+        dd = metrics.bootstrapped(metrics.max_drawdown, returns, block=DD_BLOCK, reps=DD_REPS,
+                                  seed=0)  # fmt: skip
         max_dd, max_dd_se = dd.value, dd.se or 0.0
     else:
         max_dd, max_dd_se = metrics.max_drawdown(returns), 0.0
@@ -179,8 +182,17 @@ def rank_correlation(xs: Sequence[float], ys: Sequence[float]) -> float:
     """
 
     def ranks(values: Sequence[float]) -> np.ndarray:
+        """Each value's rank from 0, with tied values at their mean rank.
+
+        Args:
+            values: The values.
+
+        Returns:
+            The ranks.
+        """
         order = np.argsort(values, kind="stable")
         out = np.empty(len(values))
+        # Walk the sorted values; each run of equal values shares the mean of its ranks.
         i = 0
         while i < len(order):
             j = i
@@ -207,17 +219,20 @@ def spanning(managed: Sequence[float], base: Sequence[float], lags: int) -> dict
     Returns:
         The yearly alpha and its standard error, its t-statistic, the beta and R².
     """
+    # Ordinary least squares of the managed returns on a constant and the base's returns.
     y, x = np.asarray(managed, float), np.asarray(base, float)
     design = np.column_stack([np.ones_like(x), x])
     coef, *_ = np.linalg.lstsq(design, y, rcond=None)
     resid = y - design @ coef
     n = len(y)
+    # Newey–West: the residuals' scores and their Bartlett-weighted autocovariances.
     scores = design * resid[:, None]
     meat = scores.T @ scores
     for lag in range(1, lags + 1):
         w = 1 - lag / (lags + 1)
         cross = scores[lag:].T @ scores[:-lag]
         meat += w * (cross + cross.T)
+    # The sandwich, with a small-sample factor for the two coefficients.
     bread = np.linalg.inv(design.T @ design)
     cov = bread @ meat @ bread * n / (n - 2)
     se = math.sqrt(cov[0, 0])
