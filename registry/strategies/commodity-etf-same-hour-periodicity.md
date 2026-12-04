@@ -2,6 +2,12 @@
 
 Draw `draw-1204015828`: an explore draw for an hourly strategy in the commodities market. This thesis was written before any test.
 
+## In brief
+
+- **Claim:** A commodity ETF's return over one hour of the day repeats at that hour on later days.
+- **Rule:** Each hour, hold GLD, SLV and USO long or short by the sign of their compounded return over the same hour on each of the last 20 days.
+- **Result:** Sharpe −45.58 against 1/N's +0.25 from 2004 to 2026, with a drawdown of 100% against 78%; rejected.
+
 ## The claim
 
 An ETF's return over one hour of the trading day tends to repeat at that same hour on later days. So for each of GLD, SLV and USO, the sign of its compounded return over the same hourly bar on each of the last 20 trading days gives the sign of its return over that bar today. Holding each ETF long or short by that sign, every hour, earns a positive return before costs. The test is whether anything is left after the ETFs' spreads.
@@ -32,3 +38,36 @@ The number of days, 20, was set before any test and is not tuned.
 Expected: a positive mean return before costs. After the spreads, the mean return may be near zero.
 
 Refuted if the mean return after costs is at or below zero, or the deflated Sharpe ratio is below the harness's level.
+
+## The result
+
+The test: `scripts/backtest.py commodity-etf-same-hour-periodicity`, on Alpha Vantage's hourly GLD, SLV and USO from 2004-12-17 to 2026-12-03 (38,659 periods). It used the ETFs' quoted spreads where the registry has them, the range-estimated spread elsewhere, idle cash at the three-month bill rate, and no tax, because the book holds shorts.
+
+**Verdict label: rejected.** The deflated Sharpe ratio is 0.000 against the level 0.95, over 1 trial. StepM does not reject a zero alpha. The mean excess over 1/N after costs is −0.94% a period.
+
+| Metric | Strategy, net | 1/N of the three, held long |
+| --- | --- | --- |
+| A year | −100.0% | +3.0% |
+| Volatility | 35.9% | |
+| Sharpe ratio | −45.58 | +0.25 |
+| Max drawdown | −100% | −78% |
+
+The book held every ETF every hour (exposure 99.9%), and it turned over its whole value each bar. Half its capital was gone by December 2005, and 99% by the end of 2008. After that, the record is a book of a few dollars that pays IBKR's minimum fee of USD 1 an order, so the loss a bar after 2008 measures the fee floor, not the signal.
+
+**The signal before costs.** The harness has no cost-free venue. So the rule's gross return was computed directly from the same cached hourly closes, with the same offsets: at bar i, the sign of the product of the gross returns from bar i − 7k to bar i + 1 − 7k for k = 1 to 20, times the return from bar i to bar i + 1.
+
+| ETF | First bar | Bars | Gross mean a bar | t | Bars where the sign flips |
+| --- | --- | --- | --- | --- | --- |
+| GLD | 2004-11-18 | 38,641 | −0.31 bp | −1.42 | 50% |
+| SLV | 2006-04-28 | 36,106 | −0.08 bp | −0.20 | 51% |
+| USO | 2006-04-10 | 36,203 | +1.38 bp | +2.95 | 51% |
+
+The sign flips on half the bars, as a coin would, so the book trades on half the bars. Each flip trades twice the position and pays a full spread. A gross return of at most 1.4 bp a bar can't pay a spread of 1 bp or more on half the bars.
+
+**The thesis is refuted.** Its refutation was a mean return after costs at or below zero, or a DSR below the level, and both apply. Before costs there is no periodicity in GLD or SLV. USO shows a small one, t = 2.95, over about twenty years. That is one of three tickers tested, in one untuned rule. It is about half the size of the stocks' 3 bp a half-hour in Heston, Korajczyk and Sadka, and it is far smaller than its cost.
+
+**After the source.** The split is at the source's sample end, 2005-12-31. Before it, 1,827 periods of GLD alone had a Sharpe ratio of −4.94. After it, the Sharpe ratio is −48.01, which mostly measures the fee floor of a book that is already nearly empty. The edge did not hold after the source's date. It did not hold before it either.
+
+**What the unit had to do without.** Real spreads for GLD and SLV before 2024 and for USO at any time: the harness takes a range estimate there, which `spreads.py`'s docstring says can't see a spread that is small next to a bar's volatility. The gross table above doesn't depend on any spread, and its returns are too small for a better spread to save the rule. Early closes put the 7-bar count out of step for 20 days after each one, as the thesis said.
+
+**Literature issues.** None opened. The one source, Heston, Korajczyk and Sadka (2010), is reviewed in `docs/literature/intraday-periodicity.md` (#405). That review's verdict, that the pattern is for timing trades and not a standalone strategy, held here too.
