@@ -1,0 +1,35 @@
+{
+  "id": "draw-1204041833",
+  "drawn_at": "2026-12-04T04:18:33.918189+00:00",
+  "seed": 918189,
+  "kind": "strategies",
+  "mode": "explore",
+  "market": "fx",
+  "horizon": "weekly",
+  "unit": null,
+  "notes": [],
+  "redraws": [
+    "market options: no registered dataset prices it",
+    "market futures options: no registered dataset prices it"
+  ],
+  "suggestions": {
+    "tickers": [
+      "USDCAD",
+      "USDCHF",
+      "GBPUSD",
+      "NZDUSD",
+      "USDJPY"
+    ],
+    "datasets": [
+      "yahoo-finance"
+    ],
+    "signals": [
+      "alpha-vantage",
+      "sec-13f",
+      "orats",
+      "norgate-futures",
+      "football-data"
+    ]
+  },
+  "branch": "experiment/draw-1204041833"
+}
