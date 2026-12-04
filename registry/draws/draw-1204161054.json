@@ -1,0 +1,14 @@
+{
+  "id": "draw-1204161054",
+  "drawn_at": "2026-12-04T16:10:54.204694+00:00",
+  "seed": 204694,
+  "kind": "strategies",
+  "mode": "revise",
+  "market": "crypto",
+  "horizon": "daily",
+  "unit": "crypto-turn-of-month",
+  "notes": [],
+  "redraws": [],
+  "suggestions": {},
+  "branch": "experiment/draw-1204161054"
+}
