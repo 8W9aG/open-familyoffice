@@ -1,0 +1,243 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 547" width="760" height="547" role="img">
+<title>Two lines of the multiple from 2016 to 2026, with a level line at 2.4. Ether&#x27;s line rises to nearly 7 in June 2017, and two of its quarter-start dots there are ringed. Bitcoin&#x27;s line passes 2.4 in late 2017 and early 2021, but between quarter starts. After 2018 most dots are between 0.4 and 2.2.</title>
+<style>:root{--surface:#fcfcfb;--ink:#0b0b0b;--ink2:#52514e;--muted:#6b6a66;--neutral:#8a8985;--wash:#d9d8d2;--grid:#e8e7e2;--axis:#bdbcb5;--c1:#2a78d6;--c2:#eb6834;--c3:#1baf7a}@media (prefers-color-scheme: dark){:root{--surface:#1a1a19;--ink:#f0efec;--ink2:#c3c2b7;--muted:#a3a299;--neutral:#8f8e86;--wash:#3f3f3b;--grid:#2c2c2a;--axis:#55554f;--c1:#3987e5;--c2:#d95926;--c3:#199e70}}
+.bg{fill:var(--surface)}
+text{font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;fill:var(--ink2);font-size:12px}
+.title{fill:var(--ink);font-size:17px;font-weight:600}
+.sub{font-size:13px}
+.head{fill:var(--ink);font-size:13px;font-weight:600}
+.ink{fill:var(--ink)}
+.small{fill:var(--muted);font-size:11px}
+.grid{stroke:var(--grid);stroke-width:1}
+.axis{stroke:var(--axis);stroke-width:1}
+.dip{stroke:var(--neutral);stroke-width:1}
+.curve{fill:none;stroke:var(--ink);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.line{fill:none;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.range{stroke-width:2;stroke-linecap:round}
+.ring{stroke:var(--surface);stroke-width:2}
+.open{fill:var(--surface);stroke-width:2}
+.soft{opacity:.25}
+.ridge path{vector-effect:non-scaling-stroke}
+@media (prefers-reduced-motion: reduce){*{animation:none!important}}
+.bg2{fill:var(--surface)}
+.mesh{fill:none;stroke:var(--surface);stroke-width:.7;stroke-opacity:.8}
+.contour{stroke:var(--ink);stroke-width:2;stroke-linecap:round}
+.dipfloor{stroke:var(--ink);stroke-width:1.4;stroke-opacity:.75}
+.fc1{fill:var(--c1)}.fc2{fill:var(--c2)}.fc3{fill:var(--c3)}
+.fneutral{fill:var(--neutral)}.fwash{fill:var(--wash)}
+.sc1{stroke:var(--c1)}.sc2{stroke:var(--c2)}.sc3{stroke:var(--c3)}
+.sneutral{stroke:var(--neutral)}.swash{stroke:var(--wash)}
+@keyframes my0{0%{opacity:0}0.0%{opacity:1}100%{opacity:1}}.my0{animation:my0 10s step-end infinite;opacity:1}@keyframes my1{0%{opacity:0}7.0%{opacity:1}100%{opacity:1}}.my1{animation:my1 10s step-end infinite;opacity:1}@keyframes my2{0%{opacity:0}14.0%{opacity:1}100%{opacity:1}}.my2{animation:my2 10s step-end infinite;opacity:1}@keyframes my3{0%{opacity:0}21.0%{opacity:1}100%{opacity:1}}.my3{animation:my3 10s step-end infinite;opacity:1}@keyframes my4{0%{opacity:0}28.0%{opacity:1}100%{opacity:1}}.my4{animation:my4 10s step-end infinite;opacity:1}@keyframes my5{0%{opacity:0}35.0%{opacity:1}100%{opacity:1}}.my5{animation:my5 10s step-end infinite;opacity:1}@keyframes my6{0%{opacity:0}42.0%{opacity:1}100%{opacity:1}}.my6{animation:my6 10s step-end infinite;opacity:1}@keyframes my7{0%{opacity:0}49.0%{opacity:1}100%{opacity:1}}.my7{animation:my7 10s step-end infinite;opacity:1}@keyframes my8{0%{opacity:0}56.0%{opacity:1}100%{opacity:1}}.my8{animation:my8 10s step-end infinite;opacity:1}@keyframes my9{0%{opacity:0}63.0%{opacity:1}100%{opacity:1}}.my9{animation:my9 10s step-end infinite;opacity:1}@keyframes my10{0%{opacity:0}70.0%{opacity:1}100%{opacity:1}}.my10{animation:my10 10s step-end infinite;opacity:1}@keyframes yr0{0%{opacity:0}0.0%{opacity:1}7.0%{opacity:0}100%{opacity:0}}.yr0{animation:yr0 10s step-end infinite;opacity:0}@keyframes yr1{0%{opacity:0}7.0%{opacity:1}14.0%{opacity:0}100%{opacity:0}}.yr1{animation:yr1 10s step-end infinite;opacity:0}@keyframes yr2{0%{opacity:0}14.0%{opacity:1}21.0%{opacity:0}100%{opacity:0}}.yr2{animation:yr2 10s step-end infinite;opacity:0}@keyframes yr3{0%{opacity:0}21.0%{opacity:1}28.0%{opacity:0}100%{opacity:0}}.yr3{animation:yr3 10s step-end infinite;opacity:0}@keyframes yr4{0%{opacity:0}28.0%{opacity:1}35.0%{opacity:0}100%{opacity:0}}.yr4{animation:yr4 10s step-end infinite;opacity:0}@keyframes yr5{0%{opacity:0}35.0%{opacity:1}42.0%{opacity:0}100%{opacity:0}}.yr5{animation:yr5 10s step-end infinite;opacity:0}@keyframes yr6{0%{opacity:0}42.0%{opacity:1}49.0%{opacity:0}100%{opacity:0}}.yr6{animation:yr6 10s step-end infinite;opacity:0}@keyframes yr7{0%{opacity:0}49.0%{opacity:1}56.0%{opacity:0}100%{opacity:0}}.yr7{animation:yr7 10s step-end infinite;opacity:0}@keyframes yr8{0%{opacity:0}56.0%{opacity:1}63.0%{opacity:0}100%{opacity:0}}.yr8{animation:yr8 10s step-end infinite;opacity:0}@keyframes yr9{0%{opacity:0}63.0%{opacity:1}70.0%{opacity:0}100%{opacity:0}}.yr9{animation:yr9 10s step-end infinite;opacity:0}@keyframes yr10{0%{opacity:0}70.0%{opacity:1}100%{opacity:1}}.yr10{animation:yr10 10s step-end infinite;opacity:1}</style>
+<rect class="bg" width="760" height="547" rx="10"/>
+<text x="20.0" y="30.0" class="title">The coins spent 271 coin-days at 2.4 times their 200-day mean or above, but only 2 quarter</text>
+<text x="20.0" y="53.0" class="title">starts, both ether&#x27;s in 2017. Bitcoin&#x27;s highest at a start was 2.18 (2021Q1)</text>
+<text x="20.0" y="73.0" class="sub">Each coin&#x27;s close over the mean of its last 200 daily closes, each week. Dots: the multiple that the rule reads</text>
+<text x="20.0" y="91.0" class="sub">at each quarter&#x27;s first day. Rings: the quarter starts at or above the cap</text>
+<path class="grid" d="M50.0 439.0L690.0 439.0"/>
+<text x="43.0" y="443.0" class="small" text-anchor="end">0</text>
+<path class="grid" d="M50.0 397.3L690.0 397.3"/>
+<text x="43.0" y="401.3" class="small" text-anchor="end">1</text>
+<path class="grid" d="M50.0 355.7L690.0 355.7"/>
+<text x="43.0" y="359.7" class="small" text-anchor="end">2</text>
+<path class="grid" d="M50.0 314.0L690.0 314.0"/>
+<text x="43.0" y="318.0" class="small" text-anchor="end">3</text>
+<path class="grid" d="M50.0 272.3L690.0 272.3"/>
+<text x="43.0" y="276.3" class="small" text-anchor="end">4</text>
+<path class="grid" d="M50.0 230.7L690.0 230.7"/>
+<text x="43.0" y="234.7" class="small" text-anchor="end">5</text>
+<path class="grid" d="M50.0 189.0L690.0 189.0"/>
+<text x="43.0" y="193.0" class="small" text-anchor="end">6</text>
+<path class="grid" d="M50.0 147.3L690.0 147.3"/>
+<text x="43.0" y="151.3" class="small" text-anchor="end">7</text>
+<path class="grid" d="M97.4 139.0L97.4 439.0"/>
+<text x="97.4" y="454.0" class="small" text-anchor="middle">2017</text>
+<path class="grid" d="M156.7 139.0L156.7 439.0"/>
+<text x="156.7" y="454.0" class="small" text-anchor="middle">2018</text>
+<path class="grid" d="M215.9 139.0L215.9 439.0"/>
+<text x="215.9" y="454.0" class="small" text-anchor="middle">2019</text>
+<path class="grid" d="M275.2 139.0L275.2 439.0"/>
+<text x="275.2" y="454.0" class="small" text-anchor="middle">2020</text>
+<path class="grid" d="M334.4 139.0L334.4 439.0"/>
+<text x="334.4" y="454.0" class="small" text-anchor="middle">2021</text>
+<path class="grid" d="M393.7 139.0L393.7 439.0"/>
+<text x="393.7" y="454.0" class="small" text-anchor="middle">2022</text>
+<path class="grid" d="M453.0 139.0L453.0 439.0"/>
+<text x="453.0" y="454.0" class="small" text-anchor="middle">2023</text>
+<path class="grid" d="M512.2 139.0L512.2 439.0"/>
+<text x="512.2" y="454.0" class="small" text-anchor="middle">2024</text>
+<path class="grid" d="M571.5 139.0L571.5 439.0"/>
+<text x="571.5" y="454.0" class="small" text-anchor="middle">2025</text>
+<path class="grid" d="M630.7 139.0L630.7 439.0"/>
+<text x="630.7" y="454.0" class="small" text-anchor="middle">2026</text>
+<text x="50.0" y="131.0" class="head">multiple: close over the 200-day mean</text>
+<path class="dip" d="M50.0 339.0L690.0 339.0"/>
+<text x="694.0" y="343.0" class="small">cap 2.4</text>
+<g class="my0">
+<path class="line sc1" d="M54.0 391.8L55.1 392.1L56.2 390.2L57.4 391.2L58.5 392.2L59.6 392.2L60.8 394.6L61.9 393.2L63.1 385.7L64.2 382.9L65.3 366.2L66.5 380.8L67.6 378.0L68.7 381.8L69.9 381.0L71.0 381.6L72.1 383.3L73.3 389.9L74.4 390.5L75.5 392.3L76.7 392.8L77.8 393.6L79.0 389.8L80.1 392.2L81.2 393.4L82.4 393.3L83.5 393.4L84.6 392.2L85.8 393.4L86.9 389.5L88.0 390.4L89.2 389.6L90.3 389.1L91.4 389.4L92.6 389.1L93.7 389.1L94.9 389.4L96.0 385.0L97.1 378.8L98.1 377.5"/>
+<path class="line sc2" d="M92.9 411.8L94.0 410.3L95.2 411.0L96.3 412.7L97.4 408.6L98.5 401.4"/>
+<circle class="fc1 ring" cx="53.0" cy="391.5" r="3.2"/>
+<circle class="fc1 ring" cx="67.8" cy="377.8" r="3.2"/>
+<circle class="fc1 ring" cx="82.7" cy="392.7" r="3.2"/>
+</g>
+<g class="my1">
+<path class="line sc1" d="M98.1 377.5L99.3 389.9L100.4 385.0L101.5 384.8L102.7 380.2L103.8 382.1L105.0 380.5L106.1 373.8L107.2 371.2L108.4 376.9L109.5 379.7L110.6 388.2L111.8 388.2L112.9 382.1L114.0 384.2L115.2 382.7L116.3 379.1L117.4 371.6L118.6 362.7L119.7 363.1L120.9 349.3L122.0 351.1L123.1 343.0L124.3 360.8L125.4 356.2L126.5 364.3L127.7 365.3L128.8 375.2L129.9 362.9L131.1 371.0L132.2 370.7L133.3 358.5L134.5 344.8L135.6 349.3L136.8 346.0L137.9 353.4L139.0 381.4L140.2 377.3L141.3 370.2L142.4 371.0L143.6 357.4L144.7 358.1L145.8 359.9L147.0 349.6L148.1 353.6L149.2 350.3L150.4 353.4L151.5 340.2L152.7 279.7L153.8 300.7L154.9 321.6L156.1 338.8L157.2 340.7"/>
+<path class="line sc2" d="M98.5 401.4L99.6 401.2L100.7 396.9L101.9 398.2L103.0 394.9L104.1 394.2L105.3 389.0L106.4 386.3L107.5 368.3L108.7 359.1L109.8 323.1L111.0 280.3L112.1 294.5L113.2 321.3L114.4 318.3L115.5 327.3L116.6 290.5L117.8 260.3L118.9 291.8L120.0 255.9L121.2 241.0L122.3 209.2L123.4 154.9L124.6 192.1L125.7 266.8L126.9 307.3L128.0 327.6L129.1 368.5L130.3 348.3L131.4 363.0L132.5 351.8L133.7 340.3L134.8 351.7L135.9 347.1L137.1 348.5L138.2 366.1L139.3 380.9L140.5 377.1L141.6 376.8L142.8 377.6L143.9 375.0L145.0 384.6L146.2 387.4L147.3 388.2L148.4 387.6L149.6 384.5L150.7 368.5L151.8 372.6L153.0 371.7L154.1 346.3L155.2 347.8L156.4 354.2L157.6 325.0"/>
+<circle class="fc1 ring" cx="97.5" cy="377.8" r="3.2"/>
+<circle class="fc2 ring" cx="97.5" cy="408.4" r="3.2"/>
+<circle class="fc1 ring" cx="112.1" cy="386.1" r="3.2"/>
+<circle class="open sc2" cx="112.1" cy="294.5" r="7"/>
+<text x="121.1" y="288.5" class="small">2017Q2: 3.47</text>
+<circle class="fc2 ring" cx="112.1" cy="294.5" r="3.2"/>
+<circle class="fc1 ring" cx="126.9" cy="368.3" r="3.2"/>
+<circle class="open sc2" cx="126.9" cy="307.3" r="7"/>
+<text x="135.9" y="301.3" class="small">2017Q3: 3.16</text>
+<circle class="fc2 ring" cx="126.9" cy="307.3" r="3.2"/>
+<circle class="fc1 ring" cx="141.8" cy="368.1" r="3.2"/>
+<circle class="fc2 ring" cx="141.8" cy="376.9" r="3.2"/>
+</g>
+<g class="my2">
+<path class="line sc1" d="M157.2 340.7L158.4 358.2L159.5 373.8L160.6 377.5L161.8 391.0L162.9 396.3L164.0 388.3L165.2 390.9L166.3 387.1L167.5 395.8L168.6 401.3L169.7 399.8L170.9 407.6L172.0 409.3L173.1 404.7L174.3 403.7L175.4 400.1L176.5 398.7L177.7 402.1L178.8 406.3L179.9 408.4L181.1 408.8L182.2 408.0L183.4 412.1L184.5 411.4L185.6 414.3L186.8 410.2L187.9 410.5L189.0 403.9L190.2 400.5L191.3 401.5L192.4 405.7L193.6 406.2L194.7 404.7L195.8 402.1L197.0 404.2L198.1 403.6L199.3 402.9L200.4 401.3L201.5 401.7L202.7 403.5L203.8 402.0L204.9 401.9L206.1 402.0L207.2 401.2L208.3 405.6L209.5 412.9L210.6 412.3L211.7 416.9L212.9 417.5L214.0 411.5L215.2 414.3L216.3 412.5"/>
+<path class="line sc2" d="M157.6 325.0L158.7 294.7L159.8 327.6L161.0 339.0L162.1 356.3L163.2 369.5L164.4 362.8L165.5 376.4L166.6 377.0L167.8 390.8L168.9 400.9L170.1 403.4L171.2 412.1L172.3 413.0L173.5 405.4L174.6 399.1L175.7 394.8L176.9 387.5L178.0 396.6L179.1 396.8L180.3 404.1L181.4 404.2L182.5 404.5L183.7 410.1L184.8 411.5L186.0 412.7L187.1 410.5L188.2 413.1L189.4 411.1L190.5 409.8L191.6 412.5L192.8 417.5L193.9 418.0L195.0 418.5L196.2 416.5L197.3 423.3L198.4 420.5L199.6 418.0L200.7 418.1L201.9 418.2L203.0 420.3L204.1 419.4L205.3 419.2L206.4 419.1L207.5 417.1L208.7 420.3L209.8 426.3L210.9 424.7L212.1 427.3L213.2 427.6L214.3 422.1L215.5 418.4L216.7 414.1"/>
+<circle class="fc1 ring" cx="156.7" cy="348.9" r="3.2"/>
+<circle class="fc2 ring" cx="156.7" cy="349.4" r="3.2"/>
+<circle class="fc1 ring" cx="171.3" cy="408.9" r="3.2"/>
+<circle class="fc2 ring" cx="171.3" cy="413.3" r="3.2"/>
+<circle class="fc1 ring" cx="186.1" cy="411.7" r="3.2"/>
+<circle class="fc2 ring" cx="186.1" cy="412.8" r="3.2"/>
+<circle class="fc1 ring" cx="201.0" cy="401.7" r="3.2"/>
+<circle class="fc2 ring" cx="201.0" cy="418.0" r="3.2"/>
+</g>
+<g class="my3">
+<path class="line sc1" d="M216.3 412.5L217.5 413.3L218.6 412.8L219.7 412.8L220.9 413.5L222.0 413.3L223.1 410.9L224.3 407.5L225.4 407.8L226.6 406.7L227.7 406.1L228.8 404.3L230.0 403.2L231.1 394.6L232.2 392.9L233.4 390.2L234.5 391.1L235.6 388.3L236.8 380.8L237.9 365.1L239.0 365.9L240.2 363.4L241.3 369.1L242.5 367.2L243.6 358.9L244.7 350.0L245.9 354.7L247.0 357.2L248.1 365.3L249.3 373.1L250.4 371.8L251.5 364.8L252.7 377.6L253.8 380.8L254.9 386.0L256.1 381.7L257.2 384.1L258.4 386.4L259.5 398.7L260.6 398.5L261.8 397.6L262.9 400.7L264.0 404.2L265.2 396.7L266.3 397.2L267.4 400.3L268.6 405.2L269.7 406.1L270.8 406.2L272.0 407.1L273.1 407.1L274.3 406.8L275.4 407.8"/>
+<path class="line sc2" d="M216.7 414.1L217.8 417.9L218.9 417.2L220.1 417.5L221.2 417.4L222.3 414.2L223.5 411.8L224.6 402.0L225.7 406.7L226.9 404.6L228.0 402.4L229.1 402.2L230.3 400.1L231.4 393.1L232.6 393.1L233.7 389.6L234.8 394.1L236.0 391.8L237.1 382.5L238.2 370.8L239.4 366.5L240.5 363.7L241.6 370.9L242.8 366.3L243.9 358.7L245.0 360.3L246.2 370.5L247.3 377.0L248.5 387.1L249.6 392.7L250.7 390.1L251.9 394.5L253.0 399.5L254.1 399.0L255.3 403.4L256.4 402.4L257.5 400.4L258.7 395.7L259.8 404.2L260.9 403.9L262.1 403.5L263.2 405.3L264.4 403.7L265.5 403.2L266.6 403.0L267.8 403.6L268.9 409.5L270.0 409.4L271.2 409.8L272.3 410.4L273.4 412.7L274.6 412.0L275.8 410.0"/>
+<circle class="fc1 ring" cx="216.0" cy="412.4" r="3.2"/>
+<circle class="fc2 ring" cx="216.0" cy="417.1" r="3.2"/>
+<circle class="fc1 ring" cx="230.6" cy="401.8" r="3.2"/>
+<circle class="fc2 ring" cx="230.6" cy="400.3" r="3.2"/>
+<circle class="fc1 ring" cx="245.4" cy="357.2" r="3.2"/>
+<circle class="fc2 ring" cx="245.4" cy="367.0" r="3.2"/>
+<circle class="fc1 ring" cx="260.3" cy="397.9" r="3.2"/>
+<circle class="fc2 ring" cx="260.3" cy="403.9" r="3.2"/>
+</g>
+<g class="my4">
+<path class="line sc1" d="M275.4 407.8L276.6 403.6L277.7 399.0L278.8 400.1L280.0 394.5L281.1 393.1L282.2 390.9L283.4 393.8L284.5 397.2L285.6 395.6L286.8 415.5L287.9 408.6L289.1 405.2L290.2 404.4L291.3 401.4L292.5 402.1L293.6 400.0L294.7 394.0L295.9 387.0L297.0 388.3L298.1 392.1L299.3 389.4L300.4 388.6L301.5 391.7L302.7 391.5L303.8 392.6L305.0 393.7L306.1 393.4L307.2 394.3L308.4 392.3L309.5 385.6L310.6 383.0L311.8 383.6L312.9 383.9L314.0 386.7L315.2 392.3L316.3 391.6L317.4 389.2L318.6 390.5L319.7 391.8L320.9 391.3L322.0 389.7L323.1 384.4L324.3 383.6L325.4 376.3L326.5 375.2L327.7 371.2L328.8 375.5L329.9 369.1L331.1 375.2L332.2 361.6L333.3 361.6L334.5 348.8L335.5 323.4"/>
+<path class="line sc2" d="M275.8 410.0L276.9 407.3L278.0 399.2L279.2 401.4L280.3 395.3L281.4 385.7L282.6 376.3L283.7 377.4L284.8 388.2L286.0 383.9L287.1 410.5L288.2 407.8L289.4 407.8L290.5 404.4L291.7 400.7L292.8 393.5L293.9 392.0L295.1 387.4L296.2 388.7L297.3 391.2L298.5 390.0L299.6 381.4L300.7 382.6L301.9 384.4L303.0 387.3L304.1 389.9L305.3 388.9L306.4 387.8L307.6 389.5L308.7 376.2L309.8 361.9L311.0 362.7L312.1 359.1L313.2 368.4L314.4 369.7L315.5 381.9L316.6 373.8L317.8 375.6L318.9 381.7L320.0 384.7L321.2 382.5L322.3 384.5L323.5 379.8L324.6 385.0L325.7 379.8L326.9 378.2L328.0 368.3L329.1 372.8L330.3 368.3L331.4 374.1L332.5 366.5L333.7 371.3L334.7 360.1"/>
+<circle class="fc1 ring" cx="275.3" cy="406.8" r="3.2"/>
+<circle class="fc2 ring" cx="275.3" cy="411.2" r="3.2"/>
+<circle class="fc1 ring" cx="290.0" cy="405.2" r="3.2"/>
+<circle class="fc2 ring" cx="290.0" cy="406.5" r="3.2"/>
+<circle class="fc1 ring" cx="304.8" cy="392.9" r="3.2"/>
+<circle class="fc2 ring" cx="304.8" cy="388.1" r="3.2"/>
+<circle class="fc1 ring" cx="319.7" cy="391.8" r="3.2"/>
+<circle class="fc2 ring" cx="319.7" cy="383.1" r="3.2"/>
+</g>
+<g class="my5">
+<path class="line sc1" d="M335.5 323.4L336.6 332.1L337.8 359.5L338.9 356.8L340.0 352.8L341.2 334.0L342.3 333.5L343.4 349.1L344.6 351.7L345.7 340.7L346.9 347.1L348.0 361.8L349.1 355.6L350.3 360.9L351.4 358.6L352.5 376.3L353.7 376.7L354.8 376.1L355.9 385.8L357.1 396.6L358.2 399.6L359.3 399.6L360.5 402.7L361.6 401.9L362.8 405.7L363.9 407.2L365.0 408.1L366.2 409.2L367.3 408.9L368.4 401.6L369.6 401.0L370.7 398.0L371.8 396.3L373.0 396.6L374.1 394.5L375.2 396.9L376.4 395.6L377.5 398.1L378.7 398.6L379.8 389.2L380.9 386.0L382.1 381.7L383.2 383.3L384.3 382.5L385.5 380.0L386.6 387.4L387.7 385.6L388.9 388.0L390.0 396.5L391.1 396.8L392.3 394.3L393.4 397.9L394.6 401.7"/>
+<path class="line sc2" d="M334.7 360.1L335.8 318.1L337.0 331.2L338.1 338.2L339.2 334.2L340.4 321.4L341.5 321.8L342.6 324.8L343.8 356.9L344.9 350.8L346.0 342.6L347.2 353.4L348.3 361.8L349.5 353.5L350.6 353.4L351.7 351.8L352.9 360.4L354.0 341.2L355.1 319.3L356.3 336.7L357.4 378.2L358.5 381.3L359.7 375.4L360.8 383.9L361.9 390.4L363.1 399.0L364.2 391.7L365.4 395.4L366.5 400.6L367.6 395.6L368.8 389.7L369.9 378.9L371.0 378.7L372.2 381.1L373.3 382.0L374.4 372.6L375.6 384.5L376.7 383.2L377.8 392.4L379.0 385.9L380.1 384.2L381.3 381.7L382.4 378.1L383.5 377.4L384.7 376.2L385.8 376.2L386.9 380.2L388.1 384.7L389.2 384.8L390.3 386.2L391.5 388.6L392.6 387.7L393.8 392.5"/>
+<circle class="fc1 ring" cx="334.5" cy="348.1" r="3.2"/>
+<circle class="fc2 ring" cx="334.5" cy="364.1" r="3.2"/>
+<circle class="fc1 ring" cx="349.1" cy="355.6" r="3.2"/>
+<circle class="fc2 ring" cx="349.1" cy="353.7" r="3.2"/>
+<circle class="fc1 ring" cx="363.9" cy="407.2" r="3.2"/>
+<circle class="fc2 ring" cx="363.9" cy="393.8" r="3.2"/>
+<circle class="fc1 ring" cx="378.8" cy="394.6" r="3.2"/>
+<circle class="fc2 ring" cx="378.8" cy="386.9" r="3.2"/>
+</g>
+<g class="my6">
+<path class="line sc1" d="M394.6 401.7L395.7 402.4L396.9 404.2L398.0 407.2L399.1 407.2L400.3 402.2L401.4 404.8L402.5 406.6L403.7 403.0L404.8 405.4L406.0 403.9L407.1 401.1L408.2 399.7L409.4 401.5L410.5 404.4L411.6 403.9L412.8 404.2L413.9 406.5L415.0 412.6L416.2 410.8L417.3 411.1L418.4 409.0L419.6 408.6L420.7 417.9L421.9 416.4L423.0 417.1L424.1 414.6L425.3 415.2L426.4 411.5L427.5 410.1L428.7 411.0L429.8 408.9L430.9 409.4L432.1 410.9L433.2 412.1L434.3 412.5L435.5 411.5L436.6 411.2L437.8 410.2L438.9 408.9L440.0 408.8L441.2 408.2L442.3 405.1L443.4 404.3L444.6 407.9L445.7 408.5L446.8 407.6L448.0 406.2L449.1 405.0L450.2 404.1L451.4 404.4L452.5 404.0L453.7 403.3"/>
+<path class="line sc2" d="M393.8 392.5L394.9 401.5L396.1 399.0L397.2 410.2L398.3 408.0L399.5 403.5L400.6 404.9L401.7 406.9L402.9 406.6L404.0 407.8L405.1 408.7L406.3 404.0L407.4 401.4L408.5 397.9L409.7 400.1L410.8 402.5L412.0 403.9L413.1 406.2L414.2 407.0L415.4 413.5L416.5 413.9L417.6 415.6L418.8 414.7L419.9 417.7L421.0 424.7L422.2 420.4L423.3 422.4L424.4 419.3L425.6 416.2L426.7 412.1L427.9 408.8L429.0 408.2L430.1 402.4L431.3 409.6L432.4 410.6L433.5 408.6L434.7 403.7L435.8 409.2L436.9 411.6L438.1 411.1L439.2 410.2L440.3 410.1L441.5 408.0L442.6 399.4L443.8 398.0L444.9 406.3L446.0 406.1L447.2 405.4L448.3 403.7L449.4 402.3L450.6 404.1L451.7 402.6L452.8 403.1L454.0 401.1"/>
+<circle class="fc1 ring" cx="393.8" cy="397.5" r="3.2"/>
+<circle class="fc2 ring" cx="393.8" cy="392.5" r="3.2"/>
+<circle class="fc1 ring" cx="408.4" cy="399.1" r="3.2"/>
+<circle class="fc2 ring" cx="408.4" cy="397.7" r="3.2"/>
+<circle class="fc1 ring" cx="423.2" cy="417.8" r="3.2"/>
+<circle class="fc2 ring" cx="423.2" cy="422.6" r="3.2"/>
+<circle class="fc1 ring" cx="438.1" cy="410.4" r="3.2"/>
+<circle class="fc2 ring" cx="438.1" cy="411.1" r="3.2"/>
+</g>
+<g class="my7">
+<path class="line sc1" d="M453.7 403.3L454.8 398.8L456.0 394.1L457.1 390.1L458.2 389.4L459.4 392.9L460.5 389.3L461.6 388.5L462.8 389.4L463.9 395.9L465.1 386.3L466.2 380.1L467.3 381.5L468.5 382.2L469.6 378.5L470.7 383.8L471.9 382.1L473.0 384.2L474.1 388.5L475.3 389.3L476.4 390.4L477.5 390.5L478.7 391.8L479.8 394.1L480.9 387.4L482.1 387.4L483.2 389.3L484.4 387.6L485.5 391.2L486.6 393.0L487.8 393.7L488.9 393.7L490.0 398.3L491.2 399.2L492.3 399.7L493.4 399.3L494.6 399.0L495.7 399.2L496.8 398.8L498.0 398.3L499.1 399.2L500.3 396.3L501.4 388.5L502.5 387.6L503.7 385.4L504.8 386.8L505.9 385.6L507.1 385.7L508.2 378.9L509.3 380.3L510.5 380.2L511.6 383.0L512.8 382.0"/>
+<path class="line sc2" d="M454.0 401.1L455.2 392.8L456.3 391.1L457.4 393.2L458.6 390.8L459.7 394.6L460.8 390.1L462.0 392.8L463.1 393.3L464.2 395.5L465.4 387.5L466.5 388.3L467.6 386.2L468.8 385.9L469.9 379.9L471.1 386.9L472.2 386.6L473.3 387.6L474.5 390.9L475.6 390.5L476.7 390.6L477.9 389.6L479.0 393.9L480.1 395.1L481.3 391.9L482.4 391.3L483.5 393.4L484.7 392.4L485.8 394.6L487.0 394.8L488.1 396.2L489.2 396.0L490.4 400.3L491.5 400.9L492.6 401.2L493.8 401.2L494.9 401.2L496.0 402.2L497.2 400.4L498.3 401.2L499.4 402.9L500.6 401.0L501.7 397.5L502.9 395.4L504.0 390.9L505.1 393.1L506.3 390.4L507.4 388.8L508.5 385.2L509.7 388.2L510.8 386.7L511.9 387.6L513.1 389.2"/>
+<circle class="fc1 ring" cx="453.0" cy="403.9" r="3.2"/>
+<circle class="fc2 ring" cx="453.0" cy="402.9" r="3.2"/>
+<circle class="fc1 ring" cx="467.6" cy="380.8" r="3.2"/>
+<circle class="fc2 ring" cx="467.6" cy="386.2" r="3.2"/>
+<circle class="fc1 ring" cx="482.4" cy="387.4" r="3.2"/>
+<circle class="fc2 ring" cx="482.4" cy="391.3" r="3.2"/>
+<circle class="fc1 ring" cx="497.3" cy="397.4" r="3.2"/>
+<circle class="fc2 ring" cx="497.3" cy="399.0" r="3.2"/>
+</g>
+<g class="my8">
+<path class="line sc1" d="M512.8 382.0L513.9 380.2L515.1 387.3L516.2 389.5L517.3 386.3L518.5 384.3L519.6 377.6L520.7 379.7L521.9 370.0L523.0 366.1L524.1 364.3L525.3 372.8L526.4 369.9L527.6 374.3L528.7 375.1L529.8 382.7L531.0 383.3L532.1 389.3L533.2 387.1L534.4 386.4L535.5 385.4L536.6 386.2L537.8 385.5L538.9 389.5L540.0 391.7L541.2 394.6L542.3 398.4L543.5 398.5L544.6 394.3L545.7 393.6L546.9 394.6L548.0 397.4L549.1 400.6L550.3 399.1L551.4 400.1L552.5 402.3L553.7 401.1L554.8 398.0L555.9 396.5L557.1 399.2L558.2 399.4L559.4 394.6L560.5 394.1L561.6 392.8L562.8 389.3L563.9 382.4L565.0 376.2L566.2 379.1L567.3 379.2L568.4 378.4L569.6 381.0L570.7 382.8L571.7 382.8"/>
+<path class="line sc2" d="M513.1 389.2L514.3 382.4L515.4 385.3L516.5 390.1L517.7 389.8L518.8 385.9L519.9 380.8L521.1 377.7L522.2 370.6L523.3 363.4L524.5 373.3L525.6 378.6L526.7 377.1L527.9 381.4L529.0 388.6L530.2 387.2L531.3 386.7L532.4 389.9L533.6 394.0L534.7 391.4L535.8 383.2L537.0 383.5L538.1 386.5L539.2 389.0L540.4 390.8L541.5 393.1L542.6 397.7L543.8 396.6L544.9 392.7L546.0 396.7L547.2 401.5L548.3 405.3L549.5 405.4L550.6 403.5L551.7 406.8L552.9 409.7L554.0 407.6L555.1 404.7L556.3 403.4L557.4 406.5L558.5 405.2L559.7 402.5L560.8 404.5L561.9 404.0L563.1 394.9L564.2 394.8L565.4 391.2L566.5 387.2L567.6 383.5L568.8 385.3L569.9 392.6L571.0 391.6L572.0 388.0"/>
+<circle class="fc1 ring" cx="512.3" cy="381.5" r="3.2"/>
+<circle class="fc2 ring" cx="512.3" cy="386.4" r="3.2"/>
+<circle class="fc1 ring" cx="527.1" cy="372.3" r="3.2"/>
+<circle class="fc2 ring" cx="527.1" cy="377.7" r="3.2"/>
+<circle class="fc1 ring" cx="541.8" cy="394.0" r="3.2"/>
+<circle class="fc2 ring" cx="541.8" cy="392.4" r="3.2"/>
+<circle class="fc1 ring" cx="556.8" cy="399.2" r="3.2"/>
+<circle class="fc2 ring" cx="556.8" cy="406.2" r="3.2"/>
+</g>
+<g class="my9">
+<path class="line sc1" d="M571.7 382.8L572.9 386.1L574.0 382.9L575.1 381.8L576.3 382.6L577.4 387.8L578.5 388.4L579.7 388.2L580.8 395.9L581.9 393.8L583.1 398.6L584.2 397.5L585.4 396.5L586.5 398.9L587.6 400.9L588.8 398.7L589.9 394.8L591.0 394.2L592.2 391.7L593.3 392.1L594.4 389.2L595.6 392.5L596.7 394.5L597.8 392.9L599.0 393.5L600.1 392.6L601.3 391.6L602.4 389.0L603.5 388.0L604.7 388.8L605.8 390.3L606.9 389.8L608.1 389.7L609.2 392.4L610.3 392.6L611.5 393.6L612.6 391.8L613.7 391.7L614.9 395.3L616.0 391.2L617.2 391.4L618.3 397.0L619.4 396.6L620.6 397.7L621.7 400.7L622.8 401.4L624.0 406.3L625.1 404.4L626.2 403.9L627.4 403.6L628.5 406.1L629.6 405.2L630.8 404.4"/>
+<path class="line sc2" d="M572.0 388.0L573.2 393.2L574.3 392.8L575.5 392.7L576.6 395.5L577.7 401.9L578.9 400.8L580.0 399.8L581.1 407.5L582.3 407.5L583.4 411.1L584.5 410.2L585.7 412.4L586.8 412.5L587.9 414.6L589.1 414.7L590.2 411.4L591.4 410.9L592.5 399.1L593.6 400.8L594.8 400.0L595.9 399.8L597.0 399.5L598.2 399.1L599.3 402.2L600.4 399.2L601.6 397.1L602.7 389.5L603.8 378.5L605.0 376.2L606.1 382.4L607.3 368.4L608.4 366.9L609.5 362.7L610.7 370.8L611.8 373.7L612.9 369.3L614.1 373.9L615.2 382.1L616.3 377.2L617.5 388.7L618.6 388.0L619.7 388.4L620.9 390.7L622.0 397.4L623.2 400.9L624.3 406.0L625.4 403.6L626.6 403.2L627.7 402.5L628.8 404.3L630.0 404.8L631.1 402.8"/>
+<circle class="fc1 ring" cx="571.6" cy="384.1" r="3.2"/>
+<circle class="fc2 ring" cx="571.6" cy="392.2" r="3.2"/>
+<circle class="fc1 ring" cx="586.2" cy="397.8" r="3.2"/>
+<circle class="fc2 ring" cx="586.2" cy="411.1" r="3.2"/>
+<circle class="fc1 ring" cx="600.9" cy="393.3" r="3.2"/>
+<circle class="fc2 ring" cx="600.9" cy="399.4" r="3.2"/>
+<circle class="fc1 ring" cx="615.9" cy="391.9" r="3.2"/>
+<circle class="fc2 ring" cx="615.9" cy="378.3" r="3.2"/>
+</g>
+<g class="my10">
+<path class="line sc1" d="M630.8 404.4L632.0 403.4L633.1 401.4L634.2 403.6L635.4 405.3L636.5 413.6L637.6 411.8L638.8 411.0L639.9 410.3L641.0 408.3L642.2 407.9L643.3 407.7L644.5 407.8L645.6 408.1L646.7 405.2L647.9 403.1L649.0 400.9L650.1 401.2L651.3 398.9L652.4 397.9L653.5 399.1L654.7 400.7L655.8 405.3L656.9 405.1L658.1 405.0L659.2 406.3L660.4 404.9L661.5 403.5L662.6 402.8L663.8 401.6L664.9 401.3L666.0 401.0L667.2 401.0L668.3 394.9L669.4 390.7L670.6 390.3L671.7 393.4L672.8 393.8L674.0 389.4L675.1 389.4L676.2 391.6L677.4 391.7L678.5 392.5L679.7 394.7L680.8 395.8L681.9 398.3L683.1 403.5L684.2 403.9L685.3 408.1"/>
+<path class="line sc2" d="M631.1 402.8L632.3 403.6L633.4 401.3L634.6 405.5L635.7 411.2L636.8 414.9L638.0 414.6L639.1 415.5L640.2 415.1L641.4 414.4L642.5 412.1L643.6 411.6L644.8 412.1L645.9 410.4L647.0 406.5L648.2 404.8L649.3 404.4L650.5 403.6L651.6 402.7L652.7 404.2L653.9 404.5L655.0 405.4L656.1 412.4L657.3 410.0L658.4 408.5L659.5 410.8L660.7 406.3L661.8 405.6L662.9 403.6L664.1 402.6L665.2 402.5L666.4 400.2L667.5 400.2L668.6 388.7L669.8 388.3L670.9 388.2L672.0 387.8L673.2 386.1L674.3 385.5L675.4 386.1L676.6 390.1L677.7 392.4L678.8 393.5L680.0 395.5L681.1 395.8L682.3 404.6L683.4 406.0L684.5 406.4"/>
+<circle class="fc1 ring" cx="630.8" cy="404.4" r="3.2"/>
+<circle class="fc2 ring" cx="630.8" cy="404.2" r="3.2"/>
+<circle class="fc1 ring" cx="645.4" cy="407.6" r="3.2"/>
+<circle class="fc2 ring" cx="645.4" cy="409.7" r="3.2"/>
+<circle class="fc1 ring" cx="660.2" cy="405.8" r="3.2"/>
+<circle class="fc2 ring" cx="660.2" cy="409.7" r="3.2"/>
+<circle class="fc1 ring" cx="675.1" cy="389.4" r="3.2"/>
+<circle class="fc2 ring" cx="675.1" cy="385.6" r="3.2"/>
+</g>
+<g class="yr0">
+<text x="50.0" y="479.0" class="head">up to the end of 2016</text>
+</g>
+<g class="yr1">
+<text x="50.0" y="479.0" class="head">up to the end of 2017</text>
+</g>
+<g class="yr2">
+<text x="50.0" y="479.0" class="head">up to the end of 2018</text>
+</g>
+<g class="yr3">
+<text x="50.0" y="479.0" class="head">up to the end of 2019</text>
+</g>
+<g class="yr4">
+<text x="50.0" y="479.0" class="head">up to the end of 2020</text>
+</g>
+<g class="yr5">
+<text x="50.0" y="479.0" class="head">up to the end of 2021</text>
+</g>
+<g class="yr6">
+<text x="50.0" y="479.0" class="head">up to the end of 2022</text>
+</g>
+<g class="yr7">
+<text x="50.0" y="479.0" class="head">up to the end of 2023</text>
+</g>
+<g class="yr8">
+<text x="50.0" y="479.0" class="head">up to the end of 2024</text>
+</g>
+<g class="yr9">
+<text x="50.0" y="479.0" class="head">up to the end of 2025</text>
+</g>
+<g class="yr10">
+<text x="50.0" y="479.0" class="head">up to the end of 2026</text>
+</g>
+<circle class="fc1" cx="25.0" cy="501.0" r="5"/>
+<text x="35.0" y="505.0">bitcoin</text>
+<circle class="fc2" cx="97.2" cy="501.0" r="5"/>
+<text x="107.2" y="505.0">ether</text>
+</svg>
