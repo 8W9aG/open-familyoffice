@@ -38,6 +38,7 @@ from open_familyoffice.backtests import (
     recorded_family,
     with_split,
 )
+from open_familyoffice.factors import kept as factor_fits
 from open_familyoffice.labels import summary
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -54,9 +55,10 @@ from backtest_format import (  # noqa: E402
 )
 
 __all__ = [
-    "BACKTESTS", "KEPT", "SPLIT", "check_fetchers", "context_fingerprint", "failed_reads",
-    "family_members", "fingerprint", "missing_tickers", "pull_strategy", "record", "short",
-    "split", "split_only", "split_report", "split_table", "summary", "summary_line", "table",
+    "BACKTESTS", "KEPT", "SPLIT", "check_fetchers", "context_fingerprint", "factor_fits",
+    "failed_reads", "family_members", "fingerprint", "missing_tickers", "pull_strategy",
+    "record", "short", "split", "split_only", "split_report", "split_table", "summary",
+    "summary_line", "table",
 ]  # fmt: skip
 
 
@@ -205,6 +207,7 @@ def record(
         "metrics": {k: result["metrics"][k]["value"] for k in KEPT if k in result["metrics"]},
         SERIES: compact(series),  # the page's charts are drawn from it (#878)
         **({BILLS: [round(b, DIGITS) for b in bills]} if bills else {}),  # #1348
+        **factor_fits(result["metrics"]),  # the factor fits (#1842)
     }
     return with_split(kept, unit)  # the split at the source's date, when it names one (#1342)
 

@@ -131,6 +131,15 @@ def test_a_record_keeps_the_verdict_the_metrics_and_its_return_series():
     result["metrics"]["1/N: a year"] = {"value": 0.05, "se": None}
     assert backtest.record(unit, result, when)["1/N"] == {"a year": 0.05}
     assert "bills" not in kept  # a result with no bills: none kept (#1348)
+    assert "factors" not in kept  # no fit: no key (#1842)
+    result["metrics"] |= {"Carhart: R²": {"value": 0.5, "se": None},
+                          "Carhart: periods": {"value": 2, "se": None},
+                          "Carhart: left out": {"value": 0, "se": None},
+                          "Carhart alpha: a year": {"value": 0.01, "se": 0.02},
+                          **{f"Carhart {c}: loading": {"value": 1.0, "se": 0.1}
+                             for c in ("Mkt-RF", "SMB", "HML", "Mom")}}  # fmt: skip
+    fits = backtest.record(unit, result, when)["factors"]
+    assert fits["Carhart"]["alpha"] == [0.01, 0.02] and fits["Carhart"]["r2"] == 0.5
 
 
 def test_a_record_keeps_its_bills_and_its_ratios_are_over_them():
@@ -249,6 +258,7 @@ def test_pull_strategy_pulls_spinco_prices_and_fails_loudly_on_missing_fetcher(t
         spincos.DATASET: functools.partial(spincos.fetch, get=sec, history=lambda _t, _h, _l: near),
         "sec-edgar": lambda _s, _h, _l: [Bar("2025-02-01T00:00:00+00:00", {"spinco": 1164863.0})],
         "fred": lambda _s, _h, _l: [Bar("2025-02-01T00:00:00+00:00", {"value": 4.0})],
+        "french-library": lambda _s, _h, _l: [],  # the factors (#1842)
         "yahoo-finance": lambda _s, _h, _l: near,
         "alpha-vantage": lambda _s, _h, _l: [],
     }
@@ -269,7 +279,8 @@ def test_pull_strategy_pulls_an_hourly_rule_s_page_views_as_daily_bars(tmp_path)
     bar = [Bar("2026-11-30T15:00:00+00:00", {"Close": 1.0, "value": 4.0})]
     fetchers = {"yahoo-finance": lambda *_: bar, "alpha-vantage": lambda *_: [],
                 "alpha-vantage-intraday": lambda *_: bar,  # the benchmark SPY's hourly bars
-                "fred": lambda *_: bar, wikipedia.DATASET: lambda *_: views}  # fmt: skip
+                "fred": lambda *_: bar, wikipedia.DATASET: lambda *_: views,
+                "french-library": lambda *_: []}  # the factors (#1842)  # fmt: skip
     now = datetime(2026, 12, 1, tzinfo=UTC)
     statuses = backtest.pull_strategy(REGISTRY, unit, tmp_path, fetchers, now)
     article = Source(wikipedia.DATASET, "Apple_Inc.")

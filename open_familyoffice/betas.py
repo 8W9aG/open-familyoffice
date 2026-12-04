@@ -108,13 +108,37 @@ def split(y: Sequence[float], market: Sequence[float], lags: int) -> tuple[Estim
     return fit[1], fit[2]
 
 
+def compounded(records: Records, source: Source, at: datetime,
+               times: Sequence[datetime]) -> list[float | None]:  # fmt: skip
+    """A daily factor's return over each period, compounded from its days.
+
+    The factor is read as known at ``at``, through its dataset's back-fill delay. A period
+    takes the days after its start, up to and including its end. Compounding a factor's
+    daily returns is close to, not exactly, its return over the period.
+
+    Args:
+        records: Each series' stored lines, the factor's among them.
+        source: The factor, such as :data:`MARKET`.
+        at: When the evaluation is made.
+        times: The run's times, from the first start to the last end.
+
+    Returns:
+        One return per period, or None for a period with no factor day.
+    """
+    bars = basis(records.get(source, ()), at, BACKFILL.get(source.dataset))
+    days = sorted((datetime.fromisoformat(b.time), b.values["value"]) for b in bars
+                  if "value" in b.values)  # fmt: skip
+    out: list[float | None] = []
+    for start, end in pairwise(times):
+        inside = [v for t, v in days if start < t <= end]
+        growth = float(np.prod([1 + v for v in inside])) if inside else None
+        out.append(None if growth is None else growth - 1)
+    return out
+
+
 def market_returns(records: Records, at: datetime,
                    times: Sequence[datetime]) -> list[float | None]:  # fmt: skip
-    """The market factor's excess return over each period, compounded from its days.
-
-    The factor is read as known at ``at``, through the French library's back-fill delay.
-    A period takes the days after its start, up to and including its end. Compounding
-    daily excess returns is close to, not exactly, the period's excess return.
+    """The market factor's excess return over each period (:func:`compounded`).
 
     Args:
         records: Each series' stored lines, the factor's among them.
@@ -124,15 +148,7 @@ def market_returns(records: Records, at: datetime,
     Returns:
         One return per period, or None for a period with no factor day.
     """
-    bars = basis(records.get(MARKET, ()), at, BACKFILL.get(MARKET.dataset))
-    days = sorted((datetime.fromisoformat(b.time), b.values["value"]) for b in bars
-                  if "value" in b.values)  # fmt: skip
-    out: list[float | None] = []
-    for start, end in pairwise(times):
-        inside = [v for t, v in days if start < t <= end]
-        growth = float(np.prod([1 + v for v in inside])) if inside else None
-        out.append(None if growth is None else growth - 1)
-    return out
+    return compounded(records, MARKET, at, times)
 
 
 def report(run: Run, benchmark: Run, times: Sequence[datetime], records: Records,

@@ -383,3 +383,22 @@ def test_build_passes_root_to_facts_and_titles_wanted(root, tmp_path, monkeypatc
     assert seen and all(given == root for given in seen)  # the git dates come from this folder
     wanted_page = (tmp_path / "dist" / "datasets" / "wanted" / "index.html").read_text()
     assert "Wanted datasets · Datasets ·" in wanted_page
+
+
+def test_a_record_s_factor_fits_show_under_the_tiles(root, tmp_path):  # noqa: F811
+    from open_familyoffice import factors
+
+    _kept(root, tmp_path / "backtests")
+    page, _ = _build(root, tmp_path)
+    assert "After the factors" not in page  # no fit: no table (#1842)
+    path = tmp_path / "backtests" / "pair.json"
+    record = json.loads(path.read_text())
+    record[factors.FACTORS] = {"Carhart": {
+        "alpha": [0.012, 0.015], "r2": 0.7, "periods": 1700, "left out": 40,
+        "loadings": {"Mkt-RF": [0.9, 0.05], "SMB": [0.1, 0.05], "HML": [0.0, 0.05],
+                     "Mom": [0.3, 0.05]}}}  # fmt: skip
+    path.write_text(json.dumps(record))
+    page, _ = _build(root, tmp_path)
+    assert "After the factors" in page and "These factors describe US stocks" in page
+    assert "70% of the return&#39;s variance comes from the factors (Carhart)" in page
+    assert ">0.90 ± 0.05</td>" in page and ">1,700 (40 left out)</td>" in page

@@ -31,6 +31,7 @@ from open_familyoffice import (
     betas,
     cash,
     edges,
+    factors,
     fills,
     futures,
     fxcarry,
@@ -480,6 +481,7 @@ def evaluate(  # long-function: one run, then its benchmarks, its oracle and its
     extra = (
         report(run, m, records, at, settings)
         | betas.report(run, held, m.times, records, at)
+        | factors.report(run, m.times, records, at)  # #1842
         | cm
         | pm
         | _fragility(run, m, records, registry, strategy, targets, settings)

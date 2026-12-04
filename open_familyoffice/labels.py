@@ -68,7 +68,8 @@ METRICS = {
 # The kind of value of a metric whose name varies, such as a stress scenario's, by its ending.
 ENDINGS = {": return": "percent", ": mean return": "small percent", ": drawdown": "percent",
            ": fragility": "signed percent", ": share": "percent", ": Sortino": "ratio",
-           ": a year": "signed percent", ": Sharpe": "ratio"}  # fmt: skip
+           ": a year": "signed percent", ": Sharpe": "ratio", ": loading": "ratio",
+           ": R²": "percent", ": periods": "count", ": left out": "count"}  # fmt: skip
 
 # Each number of a side's summary (:func:`summary`): its label and its format.
 # The spread of a period's excess return at or below which no ratio divides by it (#1348). It is
