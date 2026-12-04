@@ -2,6 +2,12 @@
 
 Draw `draw-1204130043`: an explore draw for a daily portfolio in the fx market. This thesis was written before any test.
 
+## In brief
+
+- **Claim:** Currency momentum gains in the carry unwinds that two calm-market filters exit late, so an inverse-volatility mix beats its best sleeve.
+- **Rule:** Hold `aud-calm-filter`, `yen-stress-exit` and `g10-fx-momentum-3m`, reweighted each day by inverse volatility over 252 daily returns.
+- **Result:** Sharpe −1.34 against buy and hold's +0.25 from 1996 to 2026, with a drawdown of 100% against 34%; rejected.
+
 ## The claim
 
 The registry's daily currency rules are risk-regime filters. Each one holds a risk-on currency position while the VIX is calm and steps out to bills in stress. They step out only after the VIX has risen, so they take the first loss of each carry unwind. Currency momentum gains in those unwinds, because it turns short a currency after it starts to fall. So a portfolio of two filters and one momentum rule, weighted by inverse volatility, has a higher net Sharpe ratio than its best sleeve, with a smaller drawdown.
@@ -33,3 +39,36 @@ A portfolio spec has no `source` field, so the harness gives no split at a sourc
 Expected: a net Sharpe ratio above the best sleeve's, with a drawdown smaller than each filter's, and a negative daily correlation between momentum and each filter in the stress spells.
 
 Refuted if the net Sharpe ratio is at or below the best sleeve's, or momentum's daily correlation with the filters is not below 0, or the deflated Sharpe ratio is below the harness's level.
+
+## The result
+
+The harness says **rejected**, and the run is ruined: it lost all its capital on 2025-12-09. The run covers 1996-11-01 to 2026-12-03, 7,821 daily periods. Each pair earns its carry, and each order pays IBKR's FX commission, with its $2 minimum, and the spread.
+
+| Metric | Portfolio, net | Buy and hold |
+| --- | --- | --- |
+| A year | −100% | +4.6% |
+| Volatility | 25.7% | 11.6% |
+| Sharpe ratio | −1.34 | +0.25 |
+| Max drawdown | −100% | −34.3% |
+
+- The deflated Sharpe ratio is 0.000, StepM does not reject zero alpha, and the mean excess over the benchmark is −0.14% a day. Turnover is 10.4% a day, against 1.5% to 2.9% for each sleeve alone. Costs take 711% of the Sharpe ratio before costs.
+- **Costs ruin it, not the sleeves.** Each sleeve alone ends with more than it started with: `aud-calm-filter` ×1.38, `g10-fx-momentum-3m` ×1.67 and `yen-stress-exit` ×2.97. The portfolio reweights every day, so it sends a small order on each of up to seven pairs each day, and each order pays at least $2. From 2012 to 2020 the portfolio trails its sleeves' fixed-weight mix by about 14% a year. As the capital falls, the fixed $2 is a larger share of it, so the loss speeds up to the end. #1640 proposes a no-trade band, and its thread now has this run as evidence for a band on a portfolio's netted orders.
+- **The thesis fails without costs too.** The sleeves' own daily returns, at the run's final weights (8% `aud-calm-filter`, 61% `g10-fx-momentum-3m`, 31% `yen-stress-exit`), give the mix's Sharpe ratio over bills. It assumes no reweighting:
+
+  | From | Mix, final weights | Equal mix | `aud-calm-filter` | `g10-fx-momentum-3m` | `yen-stress-exit` |
+  | --- | --- | --- | --- | --- | --- |
+  | 1996 | +0.05 | +0.03 | −0.17 | −0.04 | +0.19 |
+  | 2006-06, when AUDUSD starts | −0.00 | +0.00 | −0.22 | −0.21 | +0.34 |
+
+  The mix's Sharpe ratio is below `yen-stress-exit`'s alone, so the claim is refuted. Only its drawdown held: −15% from 1996, against −43% for `aud-calm-filter` and −24% for `yen-stress-exit`.
+- **The mechanism holds only in part.** From August 2008 to March 2009, `aud-calm-filter` lost 8.5% and momentum gained 4.3%. Their daily correlation over bills was −0.11, and momentum's with `yen-stress-exit` was −0.06. Over all days from June 2006, momentum's correlations with the filters were +0.12 and +0.02, not below 0. In 2011 and in the Covid crash, the filters were mostly in bills, so momentum had no loss to offset. `yen-stress-exit` earned the mix's return almost alone. Inverse volatility gave it 31% and gave momentum 61%.
+
+## What it did without
+
+- The portfolio grammar has no no-trade band and no rebalance calendar, so a daily inverse-volatility portfolio trades each day (#1640).
+- A portfolio spec has no `source` field, so the run has no split at the sources' sample ends.
+- The run had no carry rate for USDJPY in 1,414 of its 7,528 held days, before the rate was known (#1081).
+
+## Literature
+
+No new issue. Both Menkhoff, Sarno, Schmeling and Schrimpf papers are reviewed in `docs/literature/`, and Ranaldo and Söderlind (2010) is #1082.
