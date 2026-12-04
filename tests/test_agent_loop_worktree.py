@@ -213,3 +213,42 @@ def test_the_loop_gives_up_when_every_worktree_is_taken(tmp_path):
     assert done.returncode == 2
     assert "is not a worktree of" in done.stderr
     assert "no free worktree among" in done.stderr
+
+
+def _flaky_git(tmp_path: Path, env: dict[str, str], failures: int) -> dict[str, str]:
+    """PATH with a git whose first ``failures`` fetches fail, as when two loops fetch at once."""
+    real = subprocess.run(["which", "git"], capture_output=True, text=True, check=True).stdout
+    count = tmp_path / "fetches"
+    fake = tmp_path / "bin" / "git"
+    fake.write_text(
+        "#!/usr/bin/env bash\n"
+        'for a in "$@"; do if [ "$a" = fetch ]; then\n'
+        f'  n=$(( $(cat "{count}" 2>/dev/null || echo 0) + 1 )); echo "$n" > "{count}"\n'
+        f'  if [ "$n" -le {failures} ]; then\n'
+        "    echo \"error: cannot lock ref 'refs/remotes/origin/main'\" >&2; exit 1\n"
+        "  fi\n"
+        "fi; done\n"
+        f'exec {real.strip()} "$@"\n',
+        encoding="utf-8",
+    )
+    fake.chmod(fake.stat().st_mode | stat.S_IEXEC)
+    return {**env, "AGENT_LOOP_FETCH_WAIT": "0"}
+
+
+def test_the_loop_fetches_again_when_another_loop_holds_the_ref(tmp_path):
+    main = _repo(tmp_path)
+    env = _flaky_git(tmp_path, _env(tmp_path, "true"), failures=2)
+    done = _loop(main, env, "--runs", "1")
+    assert done.returncode == 0, done.stderr
+    assert "fetch of origin/main failed (try 1 of 5): trying again" in done.stderr
+    assert "fetch of origin/main failed (try 2 of 5): trying again" in done.stderr
+    assert "try 3 of 5" not in done.stderr
+
+
+def test_the_loop_stops_when_every_fetch_fails(tmp_path):
+    main = _repo(tmp_path)
+    env = _flaky_git(tmp_path, _env(tmp_path, "true"), failures=99)
+    done = _loop(main, env, "--runs", "1")
+    assert done.returncode == 2
+    assert "fetch of origin/main failed 5 times: stopping" in done.stderr
+    assert "try 5 of 5" not in done.stderr
