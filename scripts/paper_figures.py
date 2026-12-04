@@ -28,6 +28,7 @@ import inference_figures as inference  # noqa: E402
 import lending_figures  # noqa: E402
 import purge_figures  # noqa: E402
 import sortino_figures  # noqa: E402
+import taker_flow_fade_figures as taker  # noqa: E402
 import tax_figures  # noqa: E402
 import tsmom_figures  # noqa: E402
 import volspy_figures  # noqa: E402
@@ -373,6 +374,10 @@ FIGURES: dict[Path, Callable[[list[dict]], str]] = {
     hyg.PAPER / "media" / "growth.svg": hyg.growth,
     hyg.PAPER / "media" / "selloffs.svg": hyg.selloffs,
     hyg.PAPER / "media" / "timing.svg": hyg.timing,
+    taker.PAPER / "media" / "wealth.svg": taker.wealth,
+    taker.PAPER / "media" / "positions.svg": taker.positions,
+    taker.PAPER / "media" / "nulls.svg": taker.nulls,
+    taker.PAPER / "media" / "grid.svg": taker.grid,
 }
 
 
