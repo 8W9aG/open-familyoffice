@@ -1,0 +1,18 @@
+name: Five currency rules, monthly, under inverse-volatility weights
+description: "Inverse-volatility weighting (1/sigma over a trailing 252-bar window) across five currency rules of four kinds, one member of each monthly currency-only family plus the draw's suggested value rule: eurusd-carry (EURUSD long or short by the euro-dollar rate gap), g10-fx-carry-high-vix (two-long, two-short G10 carry while the VIX is above its one-year median), g10-fx-momentum-3m (three-month time-series momentum on seven dollar pairs), time-series-momentum-long-capped-fx (long-only twelve-month trend on four pairs, capped) and eurusd-real-value-band (five-year real value on EURUSD with a 10% band). The claim, after Asness, Moskowitz and Pedersen (2013) and Kroencke, Schindler and Schrimpf (2014), is that carry, momentum and value earn at different times, so the mix's Sharpe ratio over cash is above its best sleeve's. Orders are netted across sleeves before costs."
+status: prelive
+weighting: inverse_volatility
+window: 252
+strategies:
+  - strategy: eurusd-carry
+  - strategy: eurusd-real-value-band
+  - strategy: g10-fx-carry-high-vix
+  - strategy: g10-fx-momentum-3m
+  - strategy: time-series-momentum-long-capped-fx
+wanted:
+  - dataset: g10-fx-forward-points
+    provider: LSEG Datastream (WM/Reuters forward rates)
+    access: paid
+    adds: "Spot and one-month forward rates for the nine G10 currencies against the dollar, NOK and SEK included, from the 1980s."
+    expected: "Carry measured as the forward discount, as in the sources, and carry, momentum and value ranked across nine pairs with a sample that starts before 2003, so the sleeves share more than the years from 2009."
+    impact: medium
