@@ -51,12 +51,28 @@ def promoted(folders: dict[str, Path] = FOLDERS) -> list[tuple[str, str]]:
 
 
 def paper(unit: str, papers: Path = PAPERS) -> bool:
-    """Whether the unit has its paper: ``papers/<unit>/README.md``."""
+    """Whether the unit has its paper: ``papers/<unit>/README.md``.
+
+    Args:
+        unit: The unit's id.
+        papers: The papers' folder.
+
+    Returns:
+        True when the folder holds the paper's text.
+    """
     return (papers / unit / PAPER).is_file()
 
 
 def published(unit: str, papers: Path = PAPERS) -> bool:
-    """Whether the unit's paper is on the site: it has its metadata file too."""
+    """Whether the unit's paper is on the site: it has its metadata file too.
+
+    Args:
+        unit: The unit's id.
+        papers: The papers' folder.
+
+    Returns:
+        True when the folder holds the paper's text and its ``paper.yml``.
+    """
     return paper(unit, papers) and (papers / unit / META).is_file()
 
 
@@ -78,7 +94,15 @@ def awaiting(folder: Path = AWAITING) -> dict[str, tuple[str, str]]:
 
 
 def page(kind: str, unit: str) -> str:
-    """The unit's page on the site, as a paper links to it: ``<kind>/<unit>.html``."""
+    """The unit's page on the site, as a paper links to it: ``<kind>/<unit>.html``.
+
+    Args:
+        kind: The unit's kind: "strategies" or "portfolios".
+        unit: The unit's id.
+
+    Returns:
+        The page's path from the site's root.
+    """
     return f"{kind}/{unit}.html"
 
 
