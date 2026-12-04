@@ -97,3 +97,10 @@ def test_step_reads_only_new_history_and_forecasts_only_second_divisions() -> No
 
 def test_other_swaps_home_and_away() -> None:
     assert opp.OTHER == {frc.HOME: frc.AWAY, frc.AWAY: frc.HOME}
+
+
+def test_the_best_price_wins_whatever_the_bookmakers_name() -> None:
+    books = {"B365": (2.0, 3.4, 4.1), "WH": (2.1, 3.3, 3.8)}
+    fc = opp.forecast(_match("Down", "Stay", books=books), _seasons())
+    assert fc is not None
+    assert fc.bets == (betting.Bet(2, 1.0, "B365", 4.1),)
