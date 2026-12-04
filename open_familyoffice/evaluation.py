@@ -23,7 +23,8 @@ from typing import Any
 from open_familyoffice.units import ID
 
 KINDS = ("strategies", "portfolios")  # the units that can be evaluated
-VERDICTS = ("rejected", "candidate", "paper trade")  # the verdicts of #12
+PROMOTED = "paper trade"  # the best verdict: a unit with it is paper traded and gets a paper
+VERDICTS = ("rejected", "candidate", PROMOTED)  # the verdicts of #12
 
 
 class EvaluationError(ValueError):

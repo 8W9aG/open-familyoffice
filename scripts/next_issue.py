@@ -1,11 +1,10 @@
 """Pick the next issue to work: from the next release, or pulled into it when it has none.
 
-The next release is the oldest open milestone. Its open issues are candidates when
-nobody has started them (Linear state Todo or Backlog) and an agent may work on them
-(``issue_state.py --check``). When there are none, every open issue without a milestone
-is a candidate instead. The exception is `area: models`: no new model until every
-configured model reaches its coverage target. Candidates rank by priority, then by the workstream
-that the release has served least, then oldest first.
+The next release is the oldest open milestone. Its open issues are candidates when nobody has
+started them (Linear: Todo or Backlog) and an agent may work on them (``issue_state.py --check``).
+When there are none, every open issue without a milestone is a candidate instead. The exception is
+`area: models`: no new model until every configured model reaches its coverage target. Candidates
+rank by priority, then by the workstream that the release has served least, then the oldest.
 
 An issue labelled ``muse`` is for Muse (``docs/muse.md``), not for this loop. It is never a
 candidate, never answered, and never listed as unprioritised.
@@ -447,11 +446,12 @@ def unprioritised_lines(issues: list[dict], states: dict) -> list[str]:
 
 
 def preflight() -> list[str]:
-    """Return only actionable lines for release age and unprioritised issues (#1448)."""
+    """Return only actionable lines: release age, unprioritised issues, missing papers (#1448)."""
+    from open_familyoffice import unit_papers  # the package: only the preflight needs it
+
     lines = [due] if (due := release_due()) else []
-    return lines + [
-        f"unprioritised: {line}" for line in unprioritised_lines(open_issues_all(), linear_states())
-    ]
+    waiting = unprioritised_lines(issues := open_issues_all(), linear_states())
+    return lines + [f"unprioritised: {line}" for line in waiting] + unit_papers.unissued(issues)
 
 
 def main() -> None:
