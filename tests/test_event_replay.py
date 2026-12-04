@@ -15,8 +15,9 @@ import pytest
 from open_familyoffice import autoeval, event_replay, kalshi
 from open_familyoffice.cash import RISK_FREE
 from open_familyoffice.event_contracts import daily_closes
-from open_familyoffice.event_replay import NO, YES, Contract, Order, Sell, Trade
+from open_familyoffice.event_replay import NO, SIGNALS, YES, Contract, Order, Sell, Trade
 from open_familyoffice.prediction_series import PAYOUT
+from open_familyoffice.records import KNOWN
 from open_familyoffice.store import Bar, Store
 from open_familyoffice.units import Dataset, Registry, Source, Strategy, Ticker
 
@@ -100,6 +101,83 @@ def test_is_contracts_and_series_of():
     ]
     with pytest.raises(ValueError, match="only kalshi and polymarket"):
         event_replay.series_of(_registry(strat, dataset="betfair"), strat)
+
+
+SIGNAL = Source("fred", "GDPNOW")
+
+
+def _with_signal(strat: Strategy, tradable: bool = False) -> Registry:
+    reg = _registry(Strategy(strat.id, "T", "d", "monthly", "prelive", ("KXCPI",), (), {}))
+    signal = Ticker("GDPNOW", "GDPNow", "economic", "FRED", True, "USD", (SIGNAL,),
+                    tradable=tradable)  # fmt: skip
+    return Registry(reg.datasets, {**reg.tickers, "GDPNOW": signal}, {strat.id: strat}, {})
+
+
+def test_a_signal_ticker_is_read_beside_the_contracts_and_not_traded():
+    strat = _strategy(tickers=("KXCPI", "GDPNOW"))
+    reg = _with_signal(strat)
+    assert event_replay.is_contracts(reg, strat) is True
+    assert event_replay.series_of(reg, strat) == [Source("kalshi", "KXCPI")]
+    assert event_replay.signals_of(reg, strat) == {"GDPNOW": SIGNAL}
+    # A tradable ticker of another market is not a signal, so the strategy isn't a contract one.
+    assert event_replay.is_contracts(_with_signal(strat, tradable=True), strat) is False
+    alone = _strategy(tickers=("GDPNOW",))
+    assert event_replay.is_contracts(_with_signal(alone), alone) is False
+    plain = _strategy()
+    assert event_replay.signals_of(_registry(plain), plain) == {}
+
+
+def _nowcasts(store: Store) -> None:
+    """A nowcast of the quarter from 2024-01-01: 2.0 known on day 5, revised to 3.0 on day 8."""
+    seen = datetime(2024, 6, 1, tzinfo=UTC)
+    store.record(SIGNAL, [Bar("2024-01-01", {"value": 2.0, KNOWN: _at(5).timestamp()})], seen)
+    store.record(SIGNAL, [Bar("2024-01-01", {"value": 3.0, KNOWN: _at(8).timestamp()})],
+                 seen + timedelta(days=1))  # fmt: skip
+
+
+def test_with_signals_gives_each_signal_as_known_at_the_decision(tmp_path: Path):
+    store = Store(tmp_path)
+    _nowcasts(store)
+    records = event_replay.signal_records(store, {"GDPNOW": SIGNAL})
+    assert [line["values"]["value"] for line in records["GDPNOW"][1]] == [2.0, 3.0]
+    assert records["GDPNOW"][0] == "fred"
+    params = {"margin": 1.0}
+    assert event_replay.with_signals(params, {}, _at(6)) is params
+    early = event_replay.with_signals(params, records, _at(4))
+    assert early == {"margin": 1.0, SIGNALS: {"GDPNOW": []}}
+    first = event_replay.with_signals(params, records, _at(5))[SIGNALS]["GDPNOW"]
+    assert [(b.time, b.values["value"]) for b in first] == [("2024-01-01", 2.0)]
+    later = event_replay.with_signals(params, records, _at(9))[SIGNALS]["GDPNOW"]
+    assert [b.values["value"] for b in later] == [3.0]
+    assert params == {"margin": 1.0}  # the spec's own params are not changed
+
+
+def test_with_signals_applies_the_datasets_back_fill_delay():
+    line = {"time": T0.isoformat(), "values": {"value": 1.0}, "seen_at": _at(100).isoformat()}
+    # Yahoo's bars are public a day after their time; FRED's need a known time or seen_at.
+    delayed = event_replay.with_signals({}, {"X": ("yahoo-finance", [line])}, _at(2))
+    assert [b.values for b in delayed[SIGNALS]["X"]] == [{"value": 1.0}]
+    assert event_replay.with_signals({}, {"X": ("fred", [line])}, _at(2))[SIGNALS]["X"] == []
+
+
+def test_replay_gives_step_the_signals_known_at_each_decision(tmp_path: Path):
+    store = Store(tmp_path)
+    _nowcasts(store)
+    records = event_replay.signal_records(store, {"GDPNOW": SIGNAL})
+    seen: dict[datetime, Any] = {}
+
+    def step(at: datetime, open_: Sequence[Contract], params: Mapping[str, Any], state: Any):
+        seen[at] = params.get(SIGNALS)
+        return [], state
+
+    markets = [_contract(closes=20.0, settled=21.0)]
+    event_replay.replay(markets, step, {}, _at(12), fee=_free, signals=records)
+    assert seen[_at(4)] == {"GDPNOW": []}
+    assert [b.values["value"] for b in seen[_at(6)]["GDPNOW"]] == [2.0]
+    assert [b.values["value"] for b in seen[_at(10)]["GDPNOW"]] == [3.0]
+    seen.clear()
+    event_replay.replay(markets, step, {}, _at(12), fee=_free)
+    assert set(seen.values()) == {None}  # with no signals, step gets the spec's params
 
 
 def _record(store: Store) -> None:
@@ -322,6 +400,29 @@ def test_autoeval_finds_missing_series_and_evaluates(tmp_path: Path, monkeypatch
     ev = autoeval.evaluate_one(reg, store, strat, NOW)
     assert ev.fingerprint is not None and ev.series
     assert callable(seen["family"])  # the ledger's earlier trials deflate the Sharpe ratio
+    assert seen["signals"] == {}
+
+
+def test_autoeval_reads_a_contract_strategys_signals(tmp_path: Path, monkeypatch):
+    strat = _strategy(tickers=("KXCPI", "GDPNOW"))
+    reg = _with_signal(strat)
+    store = Store(tmp_path)
+    _record(store)
+    store.record(RISK_FREE, [Bar(_at(-1).isoformat(), {"value": 4.0})], _at(0))
+    assert autoeval.missing(reg, store, strat) == ["fred/GDPNOW"]
+    _nowcasts(store)
+    assert autoeval.missing(reg, store, strat) == []
+    monkeypatch.setattr(event_replay, "step_for", lambda unit: _buy_all(stake=0.01))
+    seen: dict[str, Any] = {}
+    real = event_replay.evaluate
+
+    def spy(*args: Any, **kwargs: Any):
+        seen.update(kwargs)
+        return real(*args, **kwargs)
+
+    monkeypatch.setattr(event_replay, "evaluate", spy)
+    autoeval.evaluate_one(reg, store, strat, NOW)
+    assert seen["signals"] == event_replay.signal_records(store, {"GDPNOW": SIGNAL})
 
 
 def test_step_for_finds_a_modules_step_or_none():

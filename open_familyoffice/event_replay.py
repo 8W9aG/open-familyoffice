@@ -7,7 +7,8 @@ bet on. This module replays such a strategy day by day:
 
 - **Choose.** At 00:00 UTC each day, the strategy's ``step`` gets each open contract. It gets
   only the trades up to that time, and never a payout. An hourly strategy's ``step`` also runs
-  at each hour between, as :data:`STEPS` says.
+  at each hour between, as :data:`STEPS` says. A strategy with signals gets each one's bars
+  as they were known then, in ``params[SIGNALS]`` (:mod:`event_contracts`).
 - **Enter.** An order with no limit fills as a taker. It fills only at the prices of later
   trades in which a taker bought the same side. So it pays a price that someone asked. An
   order with a limit rests on the book as a maker, and it fills at its limit. It fills only
@@ -54,15 +55,19 @@ from open_familyoffice.costs import VENUES, Fee
 from open_familyoffice.evaluation import Check, Estimate, Evaluation
 from open_familyoffice.event_contracts import FEE_VENUE as FEE_VENUE
 from open_familyoffice.event_contracts import NO as NO
+from open_familyoffice.event_contracts import SIGNALS as SIGNALS
 from open_familyoffice.event_contracts import YES as YES
 from open_familyoffice.event_contracts import Contract as Contract
 from open_familyoffice.event_contracts import Order as Order
 from open_familyoffice.event_contracts import Sell as Sell
+from open_familyoffice.event_contracts import Signals, with_signals
 from open_familyoffice.event_contracts import StepFn as StepFn
 from open_familyoffice.event_contracts import Trade as Trade
 from open_familyoffice.event_contracts import is_contracts as is_contracts
 from open_familyoffice.event_contracts import load as load
 from open_familyoffice.event_contracts import series_of as series_of
+from open_familyoffice.event_contracts import signal_records as signal_records
+from open_familyoffice.event_contracts import signals_of as signals_of
 from open_familyoffice.event_contracts import step_for as step_for
 from open_familyoffice.event_contracts import venues_of as venues_of
 from open_familyoffice.harness import CAPITAL, Family, FamilyOf
@@ -274,6 +279,7 @@ def replay(  # long-function: one causal day loop that settles, marks, decides a
     fee: Fee | None = None,
     feed: Callable[[Contract, datetime], Contract] = Contract.known,
     every: timedelta = DAY,
+    signals: Signals | None = None,
 ) -> Replay:
     """Replay a contract strategy day by day into the bankroll's daily returns.
 
@@ -296,6 +302,7 @@ def replay(  # long-function: one causal day loop that settles, marks, decides a
         feed: What the strategy is given of a contract at a time. The tests plant an oracle
             through it.
         every: The time between decisions: :data:`DAY`, or less for an hourly strategy.
+        signals: Each signal's lines (:func:`signal_records`), given to ``step`` as known.
 
     Returns:
         The :class:`Replay`.
@@ -337,7 +344,7 @@ def replay(  # long-function: one causal day loop that settles, marks, decides a
         for when in _times(t, every, at):
             visible = [feed(c, when) for c in contracts if c.opened <= when < c.closes]
             caught = caught and not _leaks(visible, when)
-            chosen, state = step(when, visible, params, state)
+            chosen, state = step(when, visible, with_signals(params, signals or {}, when), state)
             for order in chosen:
                 if isinstance(order, Sell):
                     # An earlier exit has sold from then on, so the exit can start now.
@@ -441,6 +448,7 @@ def evaluate(
     seed: int = 0,
     family: Family | FamilyOf | None = None,
     feed: Callable[[Contract, datetime], Contract] = Contract.known,
+    signals: Signals | None = None,
 ) -> Evaluation:
     """Replay a contract strategy and judge it against cash.
 
@@ -454,6 +462,7 @@ def evaluate(
         seed: StepM's random seed.
         family: The family's other trials, or a function that gives them.
         feed: What the strategy is given of a contract at a time.
+        signals: Each signal's dataset and lines, from :func:`signal_records`.
 
     Returns:
         The :class:`Evaluation`, with its verdict, checks and daily series.
@@ -467,6 +476,7 @@ def evaluate(
         capital,
         feed=feed,
         every=step_of(strategy.horizon),
+        signals=signals,
     )
     bench = rep.bills if rep.bills else (0.0,) * len(rep.returns)
     # bench has one row per return, so a mutant of strict is equivalent.

@@ -43,7 +43,7 @@ from typing import Any
 from open_familyoffice import betting, betting_checks, cash, event_replay, portfolio_weights
 from open_familyoffice.betting import Match, StepFn
 from open_familyoffice.evaluation import Check, Estimate, Evaluation
-from open_familyoffice.event_contracts import Contract
+from open_familyoffice.event_contracts import Contract, Signals
 from open_familyoffice.portfolios import contributions, weight
 from open_familyoffice.price_sleeves import PriceSleeve, moving_cost, trades
 from open_familyoffice.schedule import due, finest
@@ -353,6 +353,7 @@ def contract_replays(registry: Registry, portfolio: Portfolio,
                      contracts_of: Callable[[Source], Sequence[Contract]],
                      steps: Mapping[str, event_replay.StepFn], at: datetime,
                      bill_records: Sequence[dict[str, Any]] = (),
+                     signals: Mapping[str, Signals] | None = None,
                      ) -> dict[str, event_replay.Replay]:  # fmt: skip
     """Replay each held contract strategy alone, on its own series' contracts.
 
@@ -363,6 +364,10 @@ def contract_replays(registry: Registry, portfolio: Portfolio,
         steps: Each held strategy's ``step`` function, by its id.
         at: The end of the run.
         bill_records: DTB3's stored lines, for idle cash.
+        signals: Each held strategy's signals, by its id, from
+            :func:`event_replay.signal_records`. A strategy with none reads none.
+        signals: Each held strategy's signals, by its id, from
+            :func:`event_replay.signal_records`. A strategy with none reads none.
 
     Returns:
         Each held strategy's replay, by its id.
@@ -374,7 +379,8 @@ def contract_replays(registry: Registry, portfolio: Portfolio,
         contracts = [c for source in event_replay.series_of(registry, s)
                      for c in contracts_of(source)]  # fmt: skip
         out[s.id] = event_replay.replay(contracts, steps[s.id], s.parameters, at, bill_records,
-                                        every=event_replay.step_of(s.horizon))  # fmt: skip
+                                        every=event_replay.step_of(s.horizon),
+                                        signals=(signals or {}).get(s.id))  # fmt: skip
     return out
 
 
@@ -441,7 +447,10 @@ def contract_runs(registry: Registry, portfolio: Portfolio, store: Store, at: da
     venues = event_replay.venues_of(registry, held)
     # Each series is loaded once, for all the strategies that trade it.
     loaded = {src: event_replay.load(store, [src], at, venues) for src in sources}
-    return contract_replays(registry, portfolio, loaded.__getitem__, steps, at, bills)  # type: ignore[arg-type]
+    signals = {s.id: event_replay.signal_records(store, event_replay.signals_of(registry, s))
+               for s in held}  # fmt: skip
+    return contract_replays(registry, portfolio, loaded.__getitem__, steps, at, bills,  # type: ignore[arg-type]
+                            signals)  # fmt: skip
 
 
 def evaluate_bets(registry: Registry, portfolio: Portfolio, store: Store,

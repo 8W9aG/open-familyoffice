@@ -148,6 +148,28 @@ def test_act_records_the_decision_from_known_trades_once(tmp_path: Path):
     assert len(store.ledger("strategies", s.id)) == 1
 
 
+def test_act_gives_step_the_signals_known_at_the_decision(tmp_path: Path):
+    store = Store(tmp_path)
+    _record(store)
+    signal = Source("fred", "GDPNOW")
+    store.record(signal, [Bar("2024-01-01", {"value": 2.0, "known": _at(1).timestamp()}),
+                          Bar("2024-04-01", {"value": 1.0, "known": _at(5).timestamp()})],
+                 _at(6))  # fmt: skip
+    s = replace(_strategy(), tickers=("KXCPI", "GDPNOW"))
+    reg = _registry(s)
+    nowcast = Ticker("GDPNOW", "GDPNow", "economic", "FRED", True, "USD", (signal,),
+                     tradable=False)  # fmt: skip
+    reg = Registry(reg.datasets, {**reg.tickers, "GDPNOW": nowcast}, reg.strategies, {})
+    seen = []
+
+    def step(at: datetime, open_: Sequence[Contract], params: Mapping[str, Any], state: Any):
+        seen.append(params[event_replay.SIGNALS])
+        return [], state
+
+    assert contract_paper.act(reg, store, s, _at(2) + TICK, lambda _s: step) == "acted"
+    assert [b.values["value"] for b in seen[0]["GDPNOW"]] == [2.0]  # day 5's isn't known yet
+
+
 def test_act_without_code_or_with_a_failing_step_records_nothing(tmp_path: Path):
     store, s = Store(tmp_path), _strategy()
     _record(store)
