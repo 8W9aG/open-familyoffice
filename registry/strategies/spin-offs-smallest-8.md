@@ -2,6 +2,12 @@
 
 Draw `draw-1204142317`: a revision draw for a monthly strategy in the equities market, revising `spin-offs`. This thesis is committed before any test.
 
+## In brief
+
+- **Claim:** The spin-off premium is largest in the smallest spincos, which institutions must sell.
+- **Rule:** Hold the eight spincos of lowest market value from 30 to 1,095 days after their distribution, in equal shares.
+- **Result:** Sharpe +0.48 against buy-and-hold's +0.75 from 2009 to 2026, with a drawdown of 74% against 43%; candidate.
+
 ## The claim
 
 Greenblatt's forced-selling story says that the spin-off premium is largest where the forced selling is largest: in small spincos, which institutions and index funds sell because the spincos are too small for them to hold. So of the spincos that `spin-offs` holds, the eight with the lowest market value earn more than the rest, and more than the whole family.
@@ -43,3 +49,40 @@ Cusatis, Miles and Woolridge (1993) give the other story: the excess comes from 
 Expected: a higher Sharpe ratio than `spin-offs` (0.45) and 1/N (0.53), a positive mean excess after costs and tax, and a higher loading on SMB with a Carhart alpha above `spin-offs`'s 4.0% a year. The forced-selling story holds if the eight smallest beat the family.
 
 Refuted: if the Sharpe ratio is at or below `spin-offs`'s 0.45, or if the mean excess after costs and tax is at or below zero. A higher return with no rise in alpha refutes the mechanism but not the return: it would be the small-stock premium, not forced selling.
+
+## The result
+
+The test: `scripts/backtest.py spin-offs-smallest-8`, on the 92 spincos' daily closes, `sec-edgar/spin-offs` distribution dates, and each spinco's `shares_outstanding` from `sec-xbrl`, from 2009-06-02 to 2026-12-04 (4,406 periods). The run starts in 2009 because no spinco has an XBRL share count before then. Four spincos have no share count at all (CIKs 1564708, 1784254, 1903382 and 2067876), so this rule never holds them. Idle cash earns FRED's three-month bill rate (`DTB3`). Fills pay IBKR US stock costs.
+
+**Verdict label: candidate.** The look-ahead oracle, the deflated Sharpe ratio (DSR 0.975 against 0.95, over 3 trials), position (mean gross exposure 96%) and trading speed (costs take 12% of the Sharpe ratio before costs) passed. Two checks failed: **StepM** does not reject zero alpha at a 10% family-wise error, and **excess after costs and tax** is −0.000056 a period. The mean excess over SPY is +0.000033 a period.
+
+| Metric | This rule, net | Buy and hold | 1/N | `spin-offs`, net, the same span |
+| --- | --- | --- | --- | --- |
+| A year | +12.1% | +15.1% | +9.6% | +10.5% |
+| Volatility | 29.7% | 19.4% | | |
+| Sharpe ratio | +0.48 | +0.75 | +0.49 | +0.45 |
+| Max drawdown | −73.6% | −43.2% | −57.4% | −60.1% |
+
+The buy-and-hold benchmark starts on 2009-06-01 and holds only the six spincos priced then, so its Sharpe ratio of 0.75 is the return of a few older spincos such as Rockwell Collins (`benchmark tickers` warning). 1/N rebalances across the spincos that trade, and is the fairer comparison.
+
+The factor fits (Carhart, daily):
+
+| | This rule | `spin-offs` (2001 to 2026) |
+| --- | --- | --- |
+| Alpha a year | +2.7% (standard error 5.2%) | +4.0% (4.1%) |
+| Market | 0.91 | 0.97 |
+| SMB | 0.63 | 0.49 |
+| HML | 0.34 | 0.31 |
+| Momentum | −0.19 | −0.07 |
+
+**Did the thesis hold? No.** The rule earned more than `spin-offs` over the same span, +12.1% a year against +10.5%, and its Sharpe ratio was a little higher, 0.48 against 0.45. But its mean excess after costs and tax is below zero, which the thesis named as a refutation. The extra return came with more small-stock beta (SMB 0.63 against 0.49) and less alpha (2.7% against 4.0% a year, neither significant). So the eight smallest spincos earned the small-stock premium, not a forced-selling premium. Both drawdowns bottomed on 2023-10-27, and this rule's was deeper, at 74% against 60%: eight small stocks hold more risk than the whole cohort. This agrees with Cusatis, Miles and Woolridge (1993), who found size not significant.
+
+## What it did without
+
+- **The parent's size.** Greenblatt's signal is a spinco small against its parent, or a parent in the S&P 500 and a spinco not. The rule reads only the spinco's own market value, because no dataset here links a spinco to its parent's size or index membership.
+- **Share counts before 2009, and a split-adjusted count.** XBRL starts in 2009, so the run loses the seven spincos from 2001 to 2008. The share count is as filed, but the close is split-adjusted by later splits, so a spinco that split later has a market value that is wrong by the split ratio before the split. This changes the rank of few spincos.
+- **The delisted spincos that neither source keeps (#231).** Four spincos have no prices, and Yahoo and Alpha Vantage may miss others.
+
+## Literature issues opened
+
+None. Both sources are reviewed in `docs/literature/stock-market-genius.md` and `docs/literature/spinoff-returns.md`.
