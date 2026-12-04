@@ -35,3 +35,17 @@ source:
   cite: Pan and Peng (2026)
   sample_end: 2025-12-31
   published: 2026-06-02
+wanted:
+  - dataset: hourly 10-year Treasury futures (ZN) since 2010
+    provider: Databento (CME Globex)
+    access: paid
+    cost: "about USD 199 a month"
+    adds: "ZN bars over the Tokyo and London hours since 2010, with each contract kept, so the rule can hold the source's exact window over about 130 meetings and roll on a stated day."
+    expected: "About 130 scheduled meetings in place of 19, so one meeting (7 November 2024) can't decide the mean, and enough power to tell a drift of about +4 bps a meeting from noise."
+    impact: high
+  - dataset: unemployment macro attention index (UMAI)
+    provider: Fisher, Martineau and Sheng
+    access: free
+    adds: "A daily measure of attention to labor-market news, which Pan and Peng (2026) find predicts a larger pre-FOMC Treasury drift."
+    expected: "A rule that holds ZN only before meetings with high labor-market attention, which the source finds earn most of the drift."
+    impact: medium
