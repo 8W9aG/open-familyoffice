@@ -30,6 +30,7 @@ def path(lines: list[dict]) -> str:
     """
     paths = {r["side"]: [100 * v for v in r["mean"]] for r in lines if r["kind"] == "path"}
     days = len(paths["buy"]) - 1
+    first, last = next(r["filed"] for r in lines if r["kind"] == "sample")
     low = min(min(v) for v in paths.values())
     high = max(max(v) for v in paths.values())
     fig = Figure(
@@ -37,8 +38,8 @@ def path(lines: list[dict]) -> str:
          f"{days} days, sales {paths['sell'][-1]:+.2f}%"],
         ["The equally weighted mean return over SPY, before costs, from the close of the "
          "first trading day after",
-         "each report's filing. Only trades with prices for all of the days count, 2018 to "
-         "2026"],
+         "each report's filing. Only trades with prices for all of the days count, "
+         f"{first[:4]} to {last[:4]}"],
         "Two lines over 120 trading days after the filing, for purchases and for sales. Both "
         "stay within about half a percentage point of zero, below it at the end.",
     )  # fmt: skip
