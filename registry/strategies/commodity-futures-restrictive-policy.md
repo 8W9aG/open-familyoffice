@@ -70,4 +70,4 @@ The harness ran the spec from October 2000 to December 2026 (`backtests/commodit
 
 ## Literature issues opened
 
-- #1957: Jensen, Johnson and Mercer (2000), the source of this unit.
+- Jensen, Johnson and Mercer (2000), the source of this unit, #1957.
