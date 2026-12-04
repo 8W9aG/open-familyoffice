@@ -37,7 +37,8 @@ def scaled(quote: tuple[float, float, float]) -> tuple[float, float, float]:
     Returns:
         The home, draw and away probabilities.
     """
-    implied = [1.0 / o for o in quote]
+    # pragma: no mutate, equivalent: a common factor on the implied odds cancels in the scaling
+    implied = [1.0 / o for o in quote]  # pragma: no mutate
     total = sum(implied)
     return (implied[0] / total, implied[1] / total, implied[2] / total)
 

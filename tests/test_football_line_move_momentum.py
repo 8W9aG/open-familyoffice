@@ -77,6 +77,8 @@ def test_momentum_reads_the_window_and_needs_enough_matches() -> None:
     assert found.momentum("E0", "Team", played, 32, 3) == pytest.approx(2 * move[0] / 3)
     assert found.momentum("E0", "Nobody", played, 31, 1) is None
     assert found.momentum("E1", "Team", played, 31, 1) == pytest.approx(move[0])
+    # The match of the day before counts.
+    assert found.momentum("E0", "Team", date(2024, 1, 2), 31, 3) == pytest.approx(move[0] * 2 / 3)
 
 
 def test_read_adds_only_the_new_matches() -> None:
@@ -164,4 +166,26 @@ def test_step_skips_a_fixture_with_no_prices() -> None:
     empty = betting.Match("E0", "2324", date(2024, 1, 8), "Home", "Away", None, None, {})
     forecasts, _ = flm.step([], [empty, _fixture(date(2024, 1, 8))], PARAMS)
     assert len(forecasts) == 1
+    assert forecasts[0].bets == ()
+
+
+def test_step_backs_the_away_team_and_not_both() -> None:
+    # The away team's price shortened in two E0 matches; the home team's did not move.
+    days = (date(2024, 1, 1), date(2024, 1, 4))
+    away = _shortening_history("Away", days)
+    flat = [
+        _played(d, "Home", f"Y{i}", (2.0, 4.0, 4.0), (2.0, 4.0, 4.0)) for i, d in enumerate(days)
+    ]
+    fixture = _fixture(date(2024, 1, 8))
+    forecasts, _ = flm.step([*away, *flat], [fixture], PARAMS)
+    assert [fc.bets[0].outcome for fc in forecasts] == [flm.AWAY]
+    both = [*away, *_shortening_history("Home", days)]
+    forecasts, _ = flm.step(both, [fixture], PARAMS)
+    assert forecasts[0].bets == ()
+    # Moves in another division don't count for the away team.
+    other = [
+        _played(d, "Away", f"Z{i}", (2.0, 4.0, 4.0), (1.8, 4.0, 4.6), "E1")
+        for i, d in enumerate(days)
+    ]
+    forecasts, _ = flm.step(other, [fixture], PARAMS)
     assert forecasts[0].bets == ()
