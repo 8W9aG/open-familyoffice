@@ -1,0 +1,32 @@
+{
+  "id": "draw-1204043815",
+  "drawn_at": "2026-12-04T04:38:15.062725+00:00",
+  "seed": 62725,
+  "kind": "strategies",
+  "mode": "explore",
+  "market": "sports betting",
+  "horizon": "daily",
+  "unit": null,
+  "notes": [],
+  "redraws": [],
+  "suggestions": {
+    "tickers": [
+      "F2",
+      "D2",
+      "E3",
+      "SP2",
+      "I2"
+    ],
+    "datasets": [
+      "football-data"
+    ],
+    "signals": [
+      "index-history",
+      "congress-trades",
+      "polymarket",
+      "coinbase-exchange",
+      "alpha-vantage-prices"
+    ]
+  },
+  "branch": "experiment/draw-1204043815"
+}
