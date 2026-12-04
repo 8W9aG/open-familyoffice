@@ -1,0 +1,5 @@
+credit: Aigner, 2026
+section: 'Evaluation: Sharpe inference and overfitting'
+status: planned
+title: Hybrid news sentiment engine
+why: A lexicon, headline clusters and self-calibrating weights score news against later E-mini moves, but the paper reports no dataset, split, null or trade, only unsourced correlations near 0.3. A dictionary score of dated text for #812, weaker than tone.py and emotions.py.
