@@ -1,7 +1,7 @@
 """Follow a month's large price move in Kalshi's GDP and Fed markets, one to three months out.
 
 A new trial in the ``kalshi-momentum`` family (draw-1204073825). The news about a quarter's
-GDP and the next FOMC decision arrives in steps over months, and Ottaviani and Sørensen (2015)
+GDP and the next FOMC decision arrives in steps over months. Ottaviani and Sørensen (2015)
 show that a binary market's price underreacts to each step. The rule is the ``step`` of
 :mod:`open_familyoffice.strategies.kalshi_momentum`, given only the markets that close
 ``min_days_to_close`` days or more later. That rule then keeps the markets that close at most
