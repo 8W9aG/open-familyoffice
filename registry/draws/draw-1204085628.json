@@ -1,0 +1,17 @@
+{
+  "id": "draw-1204085628",
+  "drawn_at": "2026-12-04T08:56:28.225267+00:00",
+  "seed": 225267,
+  "kind": "strategies",
+  "mode": "revise",
+  "market": "crypto",
+  "horizon": "weekly",
+  "unit": "bitcoin-momentum-180d",
+  "notes": [],
+  "redraws": [
+    "market futures options: no registered dataset prices it",
+    "market options: no registered dataset prices it"
+  ],
+  "suggestions": {},
+  "branch": "experiment/draw-1204085628"
+}
