@@ -34,7 +34,8 @@ English Wikipedia article in ``wikipedia-pageviews``, on the ticker's bars (#133
 bar it is the last day's views visible then, and a day counts as known a day after it ends.
 A ticker with no article has no value. ``emotion`` reads a jump in one emotion in the news
 about the ticker, from its ``gdelt`` series (#1986). At each bar it is the largest jump made
-public since the bar before (``emotions.jumps``), and 0 when there is none. So
+public since the bar before (``emotions.jumps``), and 0 when there is none. It has no value
+before the ticker's 60 days with a score are public. So
 ``sum(gt(emotion(fear), $z), n)`` counts the jumps over the last ``n`` bars. ``carry`` is a
 currency pair's base short rate less its quote short rate, in percent a year (#1415). The
 ticker's ``rates`` names the two series.
