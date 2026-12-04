@@ -39,4 +39,7 @@ def step(
     orders, state = fade(at, open_, params, state)
     # The fade's step orders only markets with a trade, so each order has a last trade.
     last = {c.market: c.trades[-1] for c in open_ if c.trades}
-    return [replace(o, limit=last[o.market].side_price(o.side)) for o in orders], state
+    # pragma: no mutate, equivalent: side_price gives the no price for each side that isn't
+    # yes, and each order of the fade is for no, so a mutant that drops the side bids the same
+    return [replace(o, limit=last[o.market].side_price(o.side))  # pragma: no mutate
+            for o in orders], state  # fmt: skip
