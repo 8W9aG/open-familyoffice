@@ -1,5 +1,11 @@
 # Buy the favourite side of Kalshi's Fed decision markets in the blackout, up to 99c
 
+## In brief
+
+- **Claim:** In the FOMC blackout, Kalshi's Fed favourites win more often than their price says, most of all from 97c to 99c.
+- **Rule:** In each Fed market's last 11 days, buy yes at 80c to 99c or no at 1c to 20c with 10% of the bankroll, as a taker, and hold it to its payout.
+- **Result:** Sharpe −0.20 and +2.8% a year, against bills' +3.7% a year, from 2021 to 2026, with a drawdown of 10.0%; rejected.
+
 ## The claim
 
 From the start of the FOMC's blackout to the decision, the favourite side of Kalshi's Fed markets wins more often than its price says, and most of all at the deepest favourites, from 97c to 99c. A taker who also buys those favourites fills on more days, and earns more than bills after Kalshi's taker fee.
@@ -48,3 +54,40 @@ The step is the `step` of `kalshi-macro-favourites`, as in the family, with this
 Expected: many more fills than the parent's 48, a mean gross exposure of at least 1%, a win rate above 97% on the new fills from 97c to 99c, and a mean excess return over bills above 0.
 
 The claim is refuted if the mean excess return over bills is at or below 0, or if the harness rejects it. If the deep favourites fill but lose money after the fee, the rounding of the fee on small fills takes the edge, or the deep favourites are priced fairly.
+
+## The test
+
+`scripts/backtest.py kalshi-fed-blackout-deep-favourites --family` replayed the rule on every `KXFED` and `FED-` market from 4 July 2021 to 4 December 2026, 1,980 daily periods, with `open_familyoffice/event_replay.py`. The step is `open_familyoffice/strategies/kalshi_fed_blackout_deep_favourites.py`, which is the `step` of `kalshi-macro-favourites`, with this spec's parameters. The run was the unit's only run. The family's three other trials ran again with it, so that each record counts the family's 4 trials.
+
+## The result
+
+**Rejected.** The bankroll earned +2.8% a year against bills' +3.7% a year, with a Sharpe ratio of −0.20, a volatility of 4.2% a year and a largest drawdown of 10.0% (`backtests/kalshi-fed-blackout-deep-favourites.json`). The mean excess over bills was below 0, so the excess check failed. The deflated Sharpe ratio was 0.12 over the family's 4 trials, and StepM does not reject. The mean gross exposure was 0.71%, still under the harness's least of 1%, and the rule held a position on 21.6% of days. Kalshi's taker fees came to 0.55% of the starting capital.
+
+The wider band gave many more orders and some more fills. Of 4,572 daily orders, 100 filled, against `kalshi-fed-blackout-favourites`'s 48 of 707 in the same run. By 4 December 2026, 97 positions had settled. Their favourites won 95 times, and the mean of the positions' returns on their cost was +1.0% after the fee, against the parent's +1.5% on 46 positions. So the wider band added 51 settled positions, 51 wins and no loss. If the parent's 46 positions are among them, the 51 others earned a mean of about +0.6% on their cost.
+
+**The thesis was refuted.**
+
+- **The deep favourites won, as the mechanism said.** The band added 51 wins and no loss. So in the blackout, the thresholds far from the signalled rate paid as the committee had led traders to expect.
+- **They paid too little to change the result.** A win at 97c to 99c pays 1c to 3c a contract before the fee, and the fee rounds up to a cent on each fill. Their mean of about +0.6% on cost, on positions that were often partial fills, could not pay for the two losses of up to 10% of the bankroll each. So the excess stayed negative, and a little lower than the parent's.
+- **The fills stayed few.** The band added 3,865 orders but only 52 fills. Most deep favourites in the blackout found no later taker who bought their side within a day. So the exposure rose from 0.40% to 0.71%, and stayed under 1%.
+
+Across the family's four trials, the mean return on each position stayed from +1.0% to +1.5%, and each trial's excess turned on the same few losses. A taker who trades only at later trades, at about 18 fills a year, can't hold enough of this edge for a bankroll.
+
+**After the source.** The main source's sample ends in April 2025. The bankroll's excess over bills was −1.66% a year before May 2025 and +1.12% a year after it, with a Sharpe ratio of the excess of −0.33 before and +1.26 after. Both losses were before May 2025. The span after April 2025 has about 19 months and few FOMC meetings, so the gain after it is not evidence by itself. The spec gives no `source` dates, because the paper states months only, so the harness's split doesn't run.
+
+The family's other trials keep their verdicts, rejected. With 4 trials, the deflated Sharpe ratios of `kalshi-fed-final-week-favourites`, `kalshi-fed-final-week-maker` and `kalshi-fed-blackout-favourites` are 0.53, 0.14 and 0.15.
+
+## What it had to do without
+
+- **No order book.** A taker order fills only at later trades in which another taker bought the same side. 4,472 of 4,572 orders found none. A quoted ask would probably fill most of them, at a price that may be worse than the last trade.
+- **No independent view of the decision.** The rule reads the favourite from Kalshi's own price.
+- **No calendar of the blackout.** The window is 11 days before each market's close, which is the blackout's start for a meeting on a Tuesday and a Wednesday.
+- **A short sample.** About five years of FOMC meetings, eight a year, with two losses in all, so the edge's size rests on few events.
+
+## Datasets wanted
+
+The family's two wanted datasets apply here too, and are in the spec: Kalshi's historical order book, for fills at the quoted ask in the blackout, and CME's 30-day Fed funds futures, for a probability of each decision from a deeper market.
+
+## Literature
+
+`docs/literature/kalshi-makers-takers.md` and `favourite-longshot-bias.md` cover the sources. The FOMC's blackout rule is a policy, not a study. No new source was read, so no new literature issue was opened.
