@@ -32,6 +32,17 @@ def test_a_late_listing_is_named_and_1n_is_reported():
     assert "(#1184)" in check.reason
 
 
+def test_the_warning_names_each_ticker_held_at_the_first_bar_and_each_later_one():
+    times = [datetime(2024, 1, 1, tzinfo=UTC) + timedelta(days=d) for d in range(5)]
+    starts = {"A": 0, "B": 0, "C": 1, "D": 2}  # C lists at the second bar, D at the third
+    closes = {t: {d: 10.0 + i for i, d in enumerate(times) if i >= s} for t, s in starts.items()}
+    m = Market(times, closes, {t: {} for t in starts}, {t: {} for t in starts})
+    runs = benchmark_runs(m, list(starts), FREE, CAPITAL)
+    _, (check,) = one_over_n.report(runs, list(starts), m)
+    assert check.reason.endswith("buy and hold holds A, B only, from 2024-01-01: C, D list "
+                                 "later, and 1/N holds each from its listing")  # fmt: skip
+
+
 def test_a_universe_listed_from_the_start_passes_and_one_ticker_has_no_1n():
     times = [datetime(2024, 1, 1, tzinfo=UTC) + timedelta(days=d) for d in range(4)]
     closes = {t: {d: 10.0 + i + (t == "B") * i for i, d in enumerate(times)} for t in "AB"}
