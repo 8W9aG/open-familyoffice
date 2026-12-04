@@ -2,6 +2,12 @@
 
 Draw `draw-1204033358`: a revise draw for a daily strategy in the sports betting market, on `football-relegated-clubs`. This is a new trial in that unit's family. This thesis was written before any test. A betting strategy is replayed match by match, so the run is on match dates.
 
+## In brief
+
+- **Claim:** A club just relegated into a second division is overbet on its name, so its opponent's price is too long.
+- **Rule:** Bet one unit at the best pre-match price on the club that was not relegated to win each match against a relegated club in E1, D2, I2 and SP2.
+- **Result:** Sharpe -0.86 and -28.9% a year, against bills' +1.9% a year, from 2000 to 2026, with a drawdown of 100%; rejected.
+
 ## The claim
 
 The opening price on a club just relegated into a second division is too short, because bettors back the big name. So back the other club, the one that was not relegated, to win each league match against a relegated club, one unit, at the best pre-match price among individual bookmakers. Over the Championship (E1), the 2. Bundesliga (D2), Serie B (I2) and the Segunda División (SP2), the return per unit staked is above 0.
@@ -39,3 +45,34 @@ The parent's result does not prove this. It lost less on the relegated club (-4.
 Expected: a return per unit staked above 0, and a mean closing line value above 0, the mirror of the parent's -2.3%.
 
 The claim is refuted if the return per unit staked is at or below 0, or the deflated Sharpe ratio is below the harness's level. A mean closing line value above 0 with a return at or below 0 would mean that the price moves the way the claim says but not by enough to pay the margin.
+
+## The result
+
+Rejected. Run on 2000-08-11 to 2026-05-31, 5,879 match dates, with 10,995 bets: the parent's matches, on the other side.
+
+| Measure | This unit | The parent, `football-relegated-clubs` | Reference |
+| --- | --- | --- | --- |
+| Return per unit staked | -7.0% | -4.1% | Random bets: -7.2%; the favourite at the average price: -5.9% |
+| Mean closing line value | -2.2% | -2.3% | — |
+| Bets that beat the closing line | 38.0% | 38.0% | — |
+| Bankroll Sharpe ratio | -0.86 | -0.69 | Cash: +1.9% a year, with no loss |
+| Max drawdown | -100.0% | -99.3% | — |
+| Deflated Sharpe ratio | 0.00 over 2 trials | 0.00 over 2 trials | Level 0.95 |
+
+The thesis did not hold. Backing the opponents lost more than backing the relegated clubs, and about as much as a random bet. The mean closing line value is not the mirror of the parent's: it is -2.2%, almost the same as the parent's -2.3%.
+
+The closing line value was the premise of this revision, and the premise was a misreading. The harness computes it as the odds taken times the closing probability of the outcome, with the closing book's margin removed, less 1 (`betting._settle_bet`). So it is the bet's expected return if the closing price is fair. It is not the change in the price from the pre-closing quote to the close. A value of about -2% on both sides of the same matches is the margin that the best pre-closing price still carries against a fair closing line. It does not show that the price moved toward either club. So the parent's result gives no sign that its relegated clubs were overbet, and this unit finds none either.
+
+Against the fair closing line, both sides did worse than expected: the relegated clubs by about 2 points per unit staked (-4.1% against -2.3%), and their opponents by about 5 points (-7.0% against -2.2%). The rest went to draws, which neither unit bets. With about 11,000 bets at odds near 3, the standard error of a return per unit staked is about 1.3 points. So the gap between the two sides is at most a weak sign that the relegated clubs win a little more often than the close says. It is not an edge after the margin.
+
+The drawdown of 100% comes from the number of bets, about 400 a season at 1% of the bankroll each, with a loss of 7% per unit staked.
+
+## What the unit did without
+
+- **A price move.** The claim is about the price moving between the pre-closing quote and the close. The harness does not report that move, and this unit does not measure it. A check that compares the best pre-closing price with the best closing price on the side backed would test the claim directly.
+- **A measure of support.** As in the parent, relegation is a proxy for a big club. The parent's `wanted` entry, each club's home attendance by season, would serve this unit too.
+- **A source of its own.** The claim rests on the parent's result, not on a paper, so the spec has no `source` and the run has no split at a source's date.
+
+## Literature issues
+
+None opened. The one paper cited, Forrest and Simmons (2008), has #1691.
