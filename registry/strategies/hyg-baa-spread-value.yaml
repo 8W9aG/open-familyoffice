@@ -1,0 +1,28 @@
+name: High-yield corporate bond timing on a wide Baa credit spread
+description: "Revision of hyg-credit-spread-value (trial 2 of its family; Fama and French 1989; Greenwood and Hanson 2013). At the start of each quarter it holds HYG when Moody's Baa corporate bond yield less the 10-year Treasury yield (FRED BAA10Y, as known then through ALFRED) is above its trailing 1,260-observation (~5-year) mean, and holds three-month Treasury bills otherwise. The parent read the ICE BofA high-yield spread, of which FRED now serves only three years, so its 5-year mean never filled and it never held HYG (#1895). The benchmark is HYG bought and held. It is prelive: it trades nothing until promoted."
+horizon: quarterly
+status: prelive
+family: hyg-credit-spread-value
+tickers: [HYG]
+datasets:
+  - {dataset: fred, symbol: BAA10Y}
+parameters:
+  spread_window: 1260
+rule:
+  score:
+    price: {}
+  when:
+    gt:
+      a:
+        series: {dataset: fred, symbol: BAA10Y}
+      b:
+        mean:
+          of:
+            series: {dataset: fred, symbol: BAA10Y}
+          window: spread_window
+  sizing:
+    weights: equal
+    side: long
+source:
+  cite: Greenwood and Hanson (2013)
+  published: 2013
