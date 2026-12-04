@@ -7,3 +7,4 @@ fees: coinbase-advanced-us
 sources:
   - dataset: coinbase-exchange
     symbol: BTC-USD
+wikipedia: "Bitcoin"
