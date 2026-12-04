@@ -283,3 +283,14 @@ def test_a_ticker_file_s_aliases_load():
     for bad in ({"aliases": ["Google"]}, {"tradable": "yes"}, {"spread": "wide"}):
         with pytest.raises(RegistryError, match="^registry/tickers/GOOGL.yaml: "):  # the file
             units._ticker(path, data | bad)
+
+
+def test_no_two_series_share_a_file_on_a_disk_that_ignores_case() -> None:
+    """The totals series and each ticker's series have distinct names with case ignored (#1985).
+
+    On macOS, ``ALL@hourly.jsonl`` (Allstate) and ``all@hourly.jsonl`` were one file.
+    """
+    from open_familyoffice import units
+
+    found = [*units.load().tickers, g.ALL]  # the ticker ids, and the totals series
+    assert len({name.casefold() for name in found}) == len(found)
