@@ -2,6 +2,12 @@
 
 Draw `draw-1204165347`: a revise draw for a quarterly strategy in the equities market, of `graham-defensive`. This thesis was written before any test. It is a new trial in that unit's family (`family: graham-defensive`), the third after `graham-defensive` and `graham-defensive-count`.
 
+## In brief
+
+- **Claim:** Counting all eight of Graham's defensive tests, with his price-to-book test, picks S&P 100 stocks that beat the universe.
+- **Rule:** Each quarter, hold the ten members that pass the most of eight tests, in equal shares, with ties broken by earnings yield.
+- **Result:** Sharpe +0.68 against 1/N's +0.74 from 2016 to 2026, with a drawdown of 31% against 38%; rejected.
+
 ## What failed before
 
 - `graham-defensive` held only the S&P 100 members that passed all seven of its tests. Almost none did, so it held cash about 98% of the time. It is `rejected`.
@@ -43,3 +49,32 @@ Graham's two price tests ask that a company is cheap against its earnings and ag
 Expected: a book in the market all the time, with a Sharpe ratio above 1/N's and a verdict better than `rejected`.
 
 Refuted: a Sharpe ratio at or below 1/N's, or a verdict of `rejected`. The P/B test favours companies with large books, such as banks, insurers and old industrials. Buybacks have shrunk the books of many of today's large companies, so the new test may add to the value tilt that made `graham-defensive-count` lag. That would also refute the claim.
+
+## The result
+
+`uv run python scripts/backtest.py graham-defensive-eight`, from 2016-04-04 to 2026-12-03 (2,684 periods): **`rejected`**. The deflated Sharpe ratio is 0.690 over the family's 3 trials, against the level of 0.95.
+
+| | a year | Sharpe | max drawdown |
+| --- | --- | --- | --- |
+| graham-defensive-eight, net | +15.0% | +0.68 | −31.3% |
+| graham-defensive-count, net | +12.5% | +0.59 | −27.3% |
+| buy and hold of the universe | +20.4% | +0.84 | −34.1% |
+| 1/N of the universe, the benchmark | +12.4% | +0.74 | −38.3% |
+
+- **The thesis didn't hold.** The claim was a Sharpe ratio above 1/N's. It was +0.68 against +0.74, and +0.84 for buy and hold. Its mean excess over the benchmark after costs and tax was −0.022% a period, so the `excess after costs and tax` check failed. The deflated Sharpe ratio and StepM failed too.
+- **The revision did better than the count.** On the same data, it earned 15.0% a year against the count's 12.5%, and its Sharpe ratio was +0.68 against +0.59. Its drawdown was deeper, 31% against 27%. A lead of 0.09 in Sharpe ratio over 10 years is well inside the noise, and the DSR counts all three trials of the family.
+- **After the source.** All 2,684 periods are after the book's publication (1973). The `after the source` check gives a Sharpe ratio of +0.80 against the benchmark's +0.94, so the edge that the claim needs isn't there.
+- **The reading.** Completing Graham's price tests and closing the hole for negative earnings didn't close the gap to the universe. The book stays a large-company value book, with a beta of 0.68 to the benchmark and 0.90 to the market. From 2016 to 2026, that kind of book lagged the large growth companies that fail Graham's tests. This is the cause that `graham-defensive-count` gave, and this trial doesn't change it.
+- The family's earlier records were rerun with `--family`, so that each counts 3 trials. Both stay `rejected`.
+
+## What it did without
+
+- Shares outstanding come from the filing's cover page (`dei:EntityCommonStockSharesOutstanding`). A company with two share classes, such as GOOGL or BRK-B, may give the count of one class only, so its book value per share is too high, and it passes the P/B test too easily.
+- A company that tags its equity only with noncontrolling interest included, and not `StockholdersEquity`, has no book value, so it has no score and isn't held.
+- Graham asks for 20 years of dividends and 10 of earnings. XBRL starts about 2009, so each history test reads the last 10 filed values.
+- Banks and companies that file no current assets or long-term debt have no score, so they are never held.
+- The universe is survivor-biased (#830). The `wanted` entry in the spec names the data that would fix it.
+
+## Literature issues
+
+None opened. Both sources are already reviewed: `docs/literature/intelligent-investor.md` (#160) and `docs/literature/piotroski-f-score.md` (#762).
