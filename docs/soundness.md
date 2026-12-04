@@ -167,7 +167,7 @@ The checklist has six parts. The items in parts 1 to 3 hold in every market. Par
 - *Compute:* signals at t use data up to t and trade from t + 1. Plant a look-ahead oracle as a test. Use only data with a first-seen date. For a strategy that calls a language model, count only evidence after the model's release date.
 - *Warning:* a result that a planted oracle also passes. Between 3.8% and 10% of questions leaked in two LLM forecasting benchmarks.
 - *The harness's timing (#1001, #1235, #1262):* at the start t of each bar, the rule reads the bars closed by t. Its order fills at the close of the bar that starts at t. The position is held to the close of the next bar. So the fill is always one bar after the newest data. This is the same for each horizon. A rule's `clock` reads t (`registry/README.md`). The hourly tick records the same decision and fill after the bar closes for every horizon and for portfolios (`tick.act_strategy`, `tick.act_portfolio`). A prediction-market strategy's paper record replays its recorded orders through the backtest's contract replay, so its fills and settlements follow the same rules (`contract_paper.act`, #1755).
-- *Reviews:* [Gençay](literature/llm-strategy-honest-evaluation.md), [Paleka et al.](literature/llm-forecaster-pitfalls.md), [Hou et al.](literature/replicating-anomalies.md), [Levy & Merchant](literature/scaling-past-memorization.md).
+- *Reviews:* [Gençay](literature/llm-strategy-honest-evaluation.md), [Paleka et al.](literature/llm-forecaster-pitfalls.md), [Hou et al.](literature/replicating-anomalies.md), [Levy & Merchant](literature/scaling-past-memorization.md), [Liu](literature/llm-trend-chasing.md).
 
 **O11. Fragility to outliers and complexity.**
 
