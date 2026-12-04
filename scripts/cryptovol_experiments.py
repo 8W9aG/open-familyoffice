@@ -487,5 +487,5 @@ def main() -> None:  # pragma: no cover (harness and local store)
     print(f"wrote {len(lines)} lines to {OUT.relative_to(ROOT)}", file=sys.stderr)
 
 
-if __name__ == "__main__":
+if __name__ == "__main__":  # pragma: no cover (the script, which needs the local store)
     main()

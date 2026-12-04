@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import math
 import sys
+from dataclasses import replace
 from datetime import UTC, datetime
 from pathlib import Path
 
@@ -208,3 +209,82 @@ def test_exposure_and_check_speed_read_the_run():
               trades=(), short=False, held=({"A": 0.5, "B": -0.25}, {}))  # fmt: skip
     assert ce.exposure(run) == [0.75, 0]
     assert ce.check_speed(run) == pytest.approx(0.05 / 0.35)
+
+
+def _runs(n=200):
+    """Small runs on the same days, with every name that the line builders read."""
+    times = tuple(_days(n, "2016-01-02"))
+    rng = np.random.default_rng(7)
+    out = {}
+    for k, name in enumerate(("rule-net", "rule-gross", "fees-only", "spreads-only", "book-net",
+                              "book-gross", "equal-net", "equal-gross", "btc-hold",
+                              "equal-matched", "book-matched")):  # fmt: skip
+        returns = tuple(float(x) for x in rng.normal(0.002, 0.03, n))
+        gross = 0.5 + k / 40
+        out[name] = Run(times=times, returns=returns, turnover=0.01, costs=0.02 * CAPITAL,
+                        trades=(), short=False, held=tuple({"A": gross} for _ in range(n)),
+                        bills=tuple([0.0001] * n))  # fmt: skip
+    return out
+
+
+def test_run_lines_measure_each_run_and_regress_the_rule():
+    runs = _runs()
+    lines = ce.run_lines(runs, list(runs["rule-net"].bills))
+    names = [x["name"] for x in lines if x["experiment"] == "run"]
+    assert "fees-only" not in names and "spreads-only" not in names and len(names) == 9
+    rule = next(x for x in lines if x.get("name") == "rule-net")
+    assert rule["mean_gross"] == pytest.approx(0.5) and rule["start"] == "2016-01-02"
+    spans = [(x["managed"], x["base"]) for x in lines if x["experiment"] == "spanning"]
+    assert spans == list(ce.SPANS)
+
+
+def test_record_line_counts_bad_ticks_and_keeps_the_split():
+    recorded = {"verdict": "paper trade", "metrics": {"dsr": 0.99}, "run": "2026-12-03T18:20",
+                "fingerprint": "f", "out of sample": {"after": {"periods": 10, "sharpe": 1.2}},
+                "checks": [{"name": "bad tick", "passed": False, "reason": "x"},
+                           {"name": "StepM", "passed": True, "reason": "y",
+                            "extra": 1}]}  # fmt: skip
+    got = ce.record_line(recorded)
+    assert got["bad_ticks"] == 1 and got["run"] == "2026-12-03" and got["split"] == ce.SPLIT
+    assert got["checks"] == [{"name": "StepM", "passed": True, "reason": "y"}]
+    assert (got["after_periods"], got["after_sharpe"], got["trials"]) == (10, 1.2, 1)
+
+
+def test_cost_line_splits_fees_and_spreads():
+    runs = _runs()
+    m = replace(_market(), spreads={"A": {"2020-01": 0.01, "2020-02": 0.03, "2020-03": 0.02}})
+    got = ce.cost_line(runs, m)
+    assert got["median_spread"] == {"A": 0.02}
+    assert got["fee_venues"] == {"A": "coinbase-advanced-us"}
+    assert got["costs_over_capital"] == pytest.approx(0.02)
+    assert got["check_share"] == pytest.approx(ce.check_speed(runs["rule-net"]))
+    gross = runs["rule-gross"].returns
+    assert got["fees_share"] == cm.cost_share(gross, runs["fees-only"].returns)["return_share"]
+    spreads = cm.cost_share(gross, runs["spreads-only"].returns)["return_share"]
+    assert got["spreads_share"] == spreads
+
+
+def test_mechanism_lines_give_the_quarters_then_three_thirds():
+    lines = ce.mechanism_lines(_runs(400), 30)
+    assert [x["experiment"] for x in lines] == ["quarters", "tertile", "tertile", "tertile"]
+    assert -1 <= lines[0]["rank_prior_next_vol"] <= 1
+    assert sum(t["quarters"] for t in lines[1:]) == len(lines[0]["rows"])
+
+
+def test_window_lines_give_sharpe_ratios_for_the_halves_only():
+    runs = _runs(4000)
+    lines = ce.window_lines(runs, list(runs["rule-net"].bills))
+    assert [x["window"] for x in lines] == [c[0] for c in ce.CYCLES] + [h[0] for h in ce.HALVES]
+    first = lines[0]
+    assert first["rule-net"]["days"] == 730 and "excess_sharpe" not in first["rule-net"]
+    half = next(x for x in lines if x["experiment"] == "half")
+    assert "excess_sharpe" in half["rule-net"] and "excess_sharpe" not in half["btc-hold"]
+
+
+def test_curve_line_samples_every_seventh_day():
+    runs = _runs(15)
+    got = ce.curve_line(runs)
+    assert [r[0] for r in got["exposure"]] == [runs["rule-net"].times[i][:10] for i in (0, 7, 14)]
+    assert got["exposure"][0][1] == 0.5
+    assert len(got["rule-net"]) == 3 and set(got) == {"experiment", "exposure", "rule-net",
+                                                       "equal-net", "btc-hold"}  # fmt: skip
