@@ -196,6 +196,12 @@ def test_the_windowed_operators():
     changes = [15 / 9 - 1, 9 / 12 - 1, 12 / 10 - 1]
     vol = read({"volatility": {"of": PRICE, "window": "k"}}, prices)
     assert vol == pytest.approx(statistics.stdev(changes))
+    mu = statistics.fmean(changes)
+    m2 = statistics.fmean([(c - mu) ** 2 for c in changes])
+    m3 = statistics.fmean([(c - mu) ** 3 for c in changes])
+    skew = read({"skewness": {"of": PRICE, "window": "k"}}, prices)
+    assert skew == pytest.approx(m3 / m2**1.5)
+    assert skew > 0  # the one rise of 67% is further from the mean than the fall of 25%
     assert read({"lag": {"of": PRICE, "bars": "n"}}, prices) == 9.0
 
 
@@ -207,6 +213,10 @@ def test_the_windowed_operators():
         ({"zscore": {"of": PRICE, "window": "one"}}, [3.0]),  # one bar has no spread
         ({"volatility": {"of": PRICE, "window": "one"}}, [1.0, 2.0]),  # a window under 2
         ({"volatility": {"of": PRICE, "window": "w"}}, [1.0, 0.0, 2.0]),  # a level of 0
+        ({"skewness": {"of": PRICE, "window": "w"}}, [1.0, 2.0, 3.0]),  # a window under 3
+        ({"skewness": {"of": PRICE, "window": "k"}}, [1.0, 0.0, 2.0, 3.0]),  # a level of 0
+        ({"skewness": {"of": PRICE, "window": "k"}}, [1.0, 2.0, 4.0, 8.0]),  # no spread
+        ({"skewness": {"of": PRICE, "window": "k"}}, [1.0, 2.0, 4.0]),  # too few bars
         ({"ratio": {"a": PRICE, "b": {"value": {"name": "zero"}}}}, [1.0]),
         ({"return": {"of": PRICE, "window": "k"}}, [1.0, 2.0]),  # too few bars
     ],
