@@ -1,9 +1,9 @@
 {
   "strategy": "kalshi-gdp-far-favourites",
-  "fingerprint": "9df8ce66eb9db05f00b05271a2c44add77e5a0fa78e7402996ab2199a28cf33f",
+  "fingerprint": "b697e760a8bef27dd4ef598a2cb0680513e4c5b3bcae13f52bfa56929e4dee09",
   "family": "kalshi-gdp-favourites",
   "context": "1894afa31a1fb9daf02ee13342ef9a3825ac66c0f8f6a6751b111175cd298af0",
-  "run": "2026-12-04T05:16:01.433860+00:00",
+  "run": "2026-12-04T05:20:00.847762+00:00",
   "start": "2021-07-02T00:00:00+00:00",
   "end": "2026-12-04T00:00:00+00:00",
   "periods": 1982,

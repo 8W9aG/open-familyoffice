@@ -4,7 +4,7 @@ Draw `draw-1204051446`: a revise draw for a quarterly strategy in the prediction
 
 ## In brief
 
-- **Claim:** From 100 to 21 days before Kalshi's GDP markets close, the favourite wins more often than its price says, because buyers won't tie up money for months.
+- **Claim:** Far from the close, Kalshi's GDP favourite wins more often than its price says, because buyers won't tie up money for months.
 - **Rule:** From 100 to 21 days before each GDP market closes, buy yes at 80c to 95c or no at 5c to 20c with 5% of the bankroll, as a taker, and hold it to its payout.
 - **Result:** Sharpe −0.55 and +2.8% a year, against bills' +3.7% a year, from 2021 to 2026, with a drawdown of 3.8%; rejected.
 
