@@ -3,7 +3,7 @@
   "fingerprint": "ab38b5cc725823fc6d1c828c002f52b3cca7e73e8374ecd5661bc82d55e1f1c3",
   "family": "futures-risk-parity-vol-target",
   "context": "fee55622c51e8178e451a307cb4647246ba5386ba9d7679702b30d911eb5dd36",
-  "run": "2026-12-04T18:07:04.734520+00:00",
+  "run": "2026-12-04T20:34:49.024631+00:00",
   "start": "2000-12-19T05:00:00+00:00",
   "end": "2026-12-03T05:00:00+00:00",
   "periods": 6557,
@@ -17,7 +17,7 @@
     {
       "name": "deflated Sharpe ratio",
       "passed": false,
-      "reason": "DSR 0.194 against the level 0.95, over 4 trial(s)"
+      "reason": "DSR 0.193 against the level 0.95, over 5 trial(s)"
     },
     {
       "name": "StepM",
@@ -611,12 +611,12 @@
     }
   ],
   "strategy, net": {
-    "total": 0.5303631081592015,
-    "a year": 0.016529182601369374,
+    "total": 0.5303631081592051,
+    "a year": 0.016529182601369596,
     "volatility": 0.064942680881804,
-    "sharpe": 0.0019447730458384024,
-    "sortino": 0.002660203971403917,
-    "max drawdown": -0.22653480343046783
+    "sharpe": 0.0019447730458398507,
+    "sortino": 0.0026602039714058983,
+    "max drawdown": -0.2265348034304675
   },
   "buy and hold": {
     "total": 2.1351435320346193,
@@ -628,22 +628,22 @@
   },
   "1/N": {
     "a year": 0.025088042295166924,
-    "sharpe": 0.11340181199203735,
+    "sharpe": 0.28772318161760924,
     "max drawdown": -0.364927241893128
   },
   "metrics": {
-    "costs": 0.42610699080400366,
+    "costs": 0.42610699080400377,
     "turnover": 0.005444764639173675,
     "mean gross exposure": 0.9898569319671096,
     "time in market": 1.0,
-    "capital efficiency": 0.00012765188341393727,
-    "dsr": 0.19419423612850406,
-    "sharpe": 0.017925824659138345,
-    "sharpe, excess": 0.00012234670337121296,
-    "beta, benchmark": 0.43871995825458243,
-    "beta, market": 0.1807228915738748,
-    "beta, market down": 0.18016368593736865,
-    "beta, market up": 0.1813197811491089
+    "capital efficiency": 0.0001276518834140323,
+    "dsr": 0.1925947740501805,
+    "sharpe": 0.017925824659138435,
+    "sharpe, excess": 0.00012234670337130408,
+    "beta, benchmark": 0.4387199582545825,
+    "beta, market": 0.18072289157387486,
+    "beta, market down": 0.1801636859373687,
+    "beta, market up": 0.18131978114910893
   },
   "factors": {
     "FF5 + momentum": {

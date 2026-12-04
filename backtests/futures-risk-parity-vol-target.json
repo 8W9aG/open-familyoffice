@@ -2,7 +2,7 @@
   "strategy": "futures-risk-parity-vol-target",
   "fingerprint": "3fcd6c5632094cedd8bd46cc61a97054982774906b0827df3cb3ab7a6bcffb57",
   "context": "fee55622c51e8178e451a307cb4647246ba5386ba9d7679702b30d911eb5dd36",
-  "run": "2026-12-04T18:03:42.135470+00:00",
+  "run": "2026-12-04T20:34:58.994926+00:00",
   "start": "2000-12-19T05:00:00+00:00",
   "end": "2026-12-03T05:00:00+00:00",
   "periods": 6557,
@@ -16,7 +16,7 @@
     {
       "name": "deflated Sharpe ratio",
       "passed": false,
-      "reason": "DSR 0.081 against the level 0.95, over 4 trial(s)"
+      "reason": "DSR 0.080 against the level 0.95, over 5 trial(s)"
     },
     {
       "name": "StepM",
@@ -615,12 +615,12 @@
     }
   ],
   "strategy, net": {
-    "total": 0.0811579194084886,
+    "total": 0.08115791940848727,
     "a year": 0.003011002090066217,
     "volatility": 0.1003349276807138,
-    "sharpe": -0.10291707206819453,
-    "sortino": -0.13892120132543437,
-    "max drawdown": -0.33640669888138885
+    "sharpe": -0.10291707206819445,
+    "sortino": -0.13892120132543426,
+    "max drawdown": -0.33640669888138863
   },
   "buy and hold": {
     "total": 2.1351435320346193,
@@ -632,7 +632,7 @@
   },
   "1/N": {
     "a year": 0.025088042295166924,
-    "sharpe": 0.11340181199203735,
+    "sharpe": 0.28772318161760924,
     "max drawdown": -0.364927241893128
   },
   "metrics": {
@@ -640,14 +640,14 @@
     "turnover": 0.013510271703386338,
     "mean gross exposure": 1.6486366622187132,
     "time in market": 1.0,
-    "capital efficiency": -0.006265664419523677,
-    "dsr": 0.08099435976151792,
-    "sharpe": 0.005046582271216946,
-    "sharpe, excess": -0.006474567567205688,
+    "capital efficiency": -0.006265664419523673,
+    "dsr": 0.08012191842159455,
+    "sharpe": 0.005046582271216952,
+    "sharpe, excess": -0.006474567567205682,
     "beta, benchmark": 0.6551958600918685,
-    "beta, market": 0.26855583901231994,
-    "beta, market down": 0.27657340748128273,
-    "beta, market up": 0.259997979925367
+    "beta, market": 0.2685558390123199,
+    "beta, market down": 0.2765734074812828,
+    "beta, market up": 0.2599979799253669
   },
   "factors": {
     "FF5 + momentum": {

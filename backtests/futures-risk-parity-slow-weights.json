@@ -3,7 +3,7 @@
   "fingerprint": "c76bffc2af3fffa96b9592e63364371dc0d1683ce32284a7353cc4c8d74bd68c",
   "family": "futures-risk-parity-vol-target",
   "context": "fee55622c51e8178e451a307cb4647246ba5386ba9d7679702b30d911eb5dd36",
-  "run": "2026-12-04T17:54:55.742420+00:00",
+  "run": "2026-12-04T20:34:39.662126+00:00",
   "start": "2001-09-25T04:00:00+00:00",
   "end": "2026-12-03T05:00:00+00:00",
   "periods": 6365,
@@ -17,7 +17,7 @@
     {
       "name": "deflated Sharpe ratio",
       "passed": false,
-      "reason": "DSR 0.365 against the level 0.95, over 4 trial(s)"
+      "reason": "DSR 0.366 against the level 0.95, over 5 trial(s)"
     },
     {
       "name": "StepM",
@@ -611,12 +611,12 @@
     }
   ],
   "strategy, net": {
-    "total": 0.6487581253043813,
+    "total": 0.6487581253043826,
     "a year": 0.020049780915623927,
     "volatility": 0.06710370249733995,
     "sharpe": 0.06578524618794937,
     "sortino": 0.09084104215381322,
-    "max drawdown": -0.2324098146825343
+    "max drawdown": -0.23240981468253352
   },
   "buy and hold": {
     "total": 4.480572441167581,
@@ -628,21 +628,21 @@
   },
   "1/N": {
     "a year": 0.03829171231855688,
-    "sharpe": 0.24659176794525087,
+    "sharpe": 0.4207500549938959,
     "max drawdown": -0.3011122372632946
   },
   "metrics": {
-    "costs": 0.41533749094304934,
+    "costs": 0.41533749094304917,
     "turnover": 0.0026688111325896473,
     "mean gross exposure": 1.0,
     "time in market": 1.0,
     "capital efficiency": 0.004416051557082565,
-    "dsr": 0.3648183673676452,
+    "dsr": 0.36639896301141994,
     "sharpe": 0.02072049388328968,
     "sharpe, excess": 0.0041380333182311465,
-    "beta, benchmark": 0.36046221766492803,
+    "beta, benchmark": 0.360462217664928,
     "beta, market": 0.19307930407668641,
-    "beta, market down": 0.18911764044884943,
+    "beta, market down": 0.18911764044884946,
     "beta, market up": 0.19728915099941932
   },
   "factors": {
