@@ -1,0 +1,59 @@
+name: SPY intraday momentum on large morning moves
+description: "A revision of spy-intraday-momentum-confirm-timed (draw-1204185045) whose costs took 70% of its Sharpe ratio before costs. At the 14:30 New York decision it takes SPY's return from the previous close to 10:30 (four closed bars back) and the 13:30 to 14:30 hour. It holds SPY from 15:30 to 16:00, long when the first return exceeds SPY's hourly volatility over 140 bars and the second is positive, short when the first is below minus that volatility and the second is negative, and bills otherwise. The benchmark is cash. It is prelive: it trades nothing until promoted."
+horizon: hourly
+status: prelive
+family: spy-intraday-momentum
+benchmark: cash
+tickers: [SPY]
+parameters:
+  first_bar: 4
+  one: 1
+  vol_window: 140
+  entry_start: 14.5
+  entry_end: 15
+  zero: 0
+rule:
+  score:
+    return:
+      of: {lag: {of: {price: {}}, bars: first_bar}}
+      window: one
+  when:
+    and:
+      of:
+        - ge: {a: {clock: {zone: America/New_York}}, b: {value: {name: entry_start}}}
+        - lt: {a: {clock: {zone: America/New_York}}, b: {value: {name: entry_end}}}
+        - or:
+            of:
+              - and:
+                  of:
+                    - gt:
+                        a: {return: {of: {lag: {of: {price: {}}, bars: first_bar}}, window: one}}
+                        b: {volatility: {of: {price: {}}, window: vol_window}}
+                    - gt:
+                        a: {return: {of: {price: {}}, window: one}}
+                        b: {value: {name: zero}}
+              - and:
+                  of:
+                    - lt:
+                        a: {return: {of: {lag: {of: {price: {}}, bars: first_bar}}, window: one}}
+                        b:
+                          difference:
+                            a: {value: {name: zero}}
+                            b: {volatility: {of: {price: {}}, window: vol_window}}
+                    - lt:
+                        a: {return: {of: {price: {}}, window: one}}
+                        b: {value: {name: zero}}
+  sizing:
+    weights: equal
+    side: sign
+source:
+  cite: Gao, Han, Li and Zhou (2018)
+  sample_end: 2013
+  published: 2018
+wanted:
+  - dataset: alpha-vantage-intraday
+    provider: Alpha Vantage
+    access: key
+    adds: SPY's 30-minute bars, so the first signal runs to 10:00 and the confirming bar is the paper's twelfth half-hour
+    expected: the paper's own signals in place of hourly proxies, which would show whether the proxies lost the edge after 2013
+    impact: medium
