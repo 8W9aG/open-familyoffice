@@ -415,6 +415,7 @@ The maintainer set the verdict's rule on 2026-11-28 (#12), and moved it to versi
 - **A backtest's Sharpe ratio:** not halved. DSR and a paper trade stand in for it.
 - **Betting and prediction markets:** judged on returns, like the others.
 - **Strategies that call a language model:** they may be backtested. The verdict says that the backtest has a large amount of leakage, and that the paper test should run longer.
+- **The alpha after the factors:** reported only. It is not a verdict check and not a warning (#1941). The maintainer decided this on 2026-12-04. The harness fits each run on the Fama–French five factors plus momentum (#1842), and the page shows the fit beside the verdict. On 2026-12-04, no US equity candidate had an alpha after these factors with a t-statistic of 2 or more. So a rule that only tilts an S&P 100 book to size, value or momentum can be a candidate. The reader sees the tilt in its loadings.
 - **Paper trade:** a candidate whose alpha StepM rejects against zero, with a positive mean excess return after costs and tax. The alpha is the trial's return less β̂ times the benchmark's, so holding more of the benchmark isn't an edge (#324).
 
 Still open:
