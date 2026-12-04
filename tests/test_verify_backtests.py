@@ -90,6 +90,14 @@ def test_floats_agree_within_the_tolerance_only():
     assert inputs.differences(2.0, 2.0 + 1e-9, tolerance=1e-3) == []
 
 
+def test_two_nans_agree_and_a_nan_against_a_number_does_not():
+    nan = float("nan")
+    assert inputs.differences({"sharpe": nan}, {"sharpe": nan}) == []
+    assert inputs.differences({"sharpe": nan}, {"sharpe": 1.0}) == ["/sharpe: nan, rerun 1.0"]
+    assert inputs.differences({"sharpe": 0.0}, {"sharpe": nan}) == ["/sharpe: 0.0, rerun nan"]
+    assert inputs.differences({"sharpe": 1}, {"sharpe": nan}) == ["/sharpe: 1, rerun nan"]
+
+
 def test_an_int_and_a_float_compare_as_numbers():
     assert inputs.differences({"a": 1}, {"a": 1.0}) == []
     assert inputs.differences([1.0], [2]) == ["/0: 1.0, rerun 2"]
