@@ -1,0 +1,14 @@
+{
+  "id": "draw-1204021806",
+  "drawn_at": "2026-12-04T02:18:06.601697+00:00",
+  "seed": 601697,
+  "kind": "portfolios",
+  "mode": "revise",
+  "market": "equities",
+  "horizon": "hourly",
+  "unit": "equities-hourly-clock-hrp",
+  "notes": [],
+  "redraws": [],
+  "suggestions": {},
+  "branch": "experiment/draw-1204021806"
+}
