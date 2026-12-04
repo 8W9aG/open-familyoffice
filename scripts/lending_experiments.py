@@ -335,11 +335,13 @@ def window_lines(runs: dict[str, Run], ann: float) -> list[dict[str, Any]]:
     """
     times, bills = runs["rule-net"].times, list(runs["rule-net"].bills)
     out: list[dict[str, Any]] = []
+    # The cycles give each run's return and drawdown, since a crisis is a fall, not a ratio.
     for label, start, end in CYCLES:
         row: dict[str, Any] = {"experiment": "cycle", "window": label}
         for name in NAMES:
             row[name] = cm.window_return(times, runs[name].returns, start, end)
         out.append(row)
+    # The spans give Sharpe ratios over bills, on the bills of the same days.
     for label, start, end in SPANS:
         row = {"experiment": "span", "window": label}
         b = lm.inside(times, bills, start, end)
@@ -347,6 +349,7 @@ def window_lines(runs: dict[str, Run], ann: float) -> list[dict[str, Any]]:
             r = lm.inside(times, runs[name].returns, start, end)
             row[name] = {"excess_sharpe": lm.excess_sharpe(r, b, ann), "days": len(r)}
         out.append(row)
+    # The thesis's own test: the whole span with the financial crisis left out.
     row = {"experiment": "span", "window": "without the crisis", "left_out": list(CRISIS)}
     b = lm.outside(times, bills, *CRISIS)
     for name in NAMES:
