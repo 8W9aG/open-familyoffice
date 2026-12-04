@@ -231,7 +231,8 @@ def series_markets(name: str, value: str, read: Get) -> dict[str, dict[str, Any]
         read: Reads a URL as JSON.
 
     Returns:
-        Each market's Gamma record, with its event's start and end where it has none.
+        Each market's Gamma record, with its event's start and end where it has none. A
+        market with no condition id is left out.
 
     Raises:
         RuntimeError: There were still pages after :data:`web.MAX_PAGES`.
@@ -242,7 +243,9 @@ def series_markets(name: str, value: str, read: Get) -> dict[str, dict[str, Any]
         for _ in range(web.MAX_PAGES):
             page = read(f"{EVENTS_URL}?" + urllib.parse.urlencode(query))
             for event in page["events"]:
-                for m in event.get("markets", []):
+                # Gamma can list a market before it is on chain. Such a market has no
+                # condition id. The Data API refuses a query with no id, so skip the market.
+                for m in (m for m in event.get("markets", []) if m.get("conditionId")):
                     found[m["conditionId"]] = m | {k: m.get(k) or event.get(k)
                                                    for k in ("startDate", "endDate")}  # fmt: skip
             if not page.get("next_cursor"):
