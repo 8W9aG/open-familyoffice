@@ -24,6 +24,7 @@ import congress_figures  # noqa: E402
 import cryptovol_figures  # noqa: E402
 import hyg_lending_figures as hyg  # noqa: E402
 import inference_figures as inference  # noqa: E402
+import lending_figures  # noqa: E402
 import purge_figures  # noqa: E402
 import sortino_figures  # noqa: E402
 import tax_figures  # noqa: E402
@@ -362,6 +363,9 @@ FIGURES: dict[Path, Callable[[list[dict]], str]] = {
     cryptovol_figures.CRYPTOVOL / "media" / "compare.svg": cryptovol_figures.compare,
     cryptovol_figures.CRYPTOVOL / "media" / "quarters.svg": cryptovol_figures.quarters,
     cryptovol_figures.CRYPTOVOL / "media" / "grid.svg": cryptovol_figures.grid,
+    lending_figures.LENDING / "media" / "wealth.svg": lending_figures.wealth,
+    lending_figures.LENDING / "media" / "cycles.svg": lending_figures.cycles,
+    lending_figures.LENDING / "media" / "timing.svg": lending_figures.timing,
     hyg.PAPER / "media" / "growth.svg": hyg.growth,
     hyg.PAPER / "media" / "selloffs.svg": hyg.selloffs,
     hyg.PAPER / "media" / "timing.svg": hyg.timing,
