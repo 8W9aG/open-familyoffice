@@ -1,0 +1,21 @@
+name: BTC and ETH out of quarters that start in a bubble
+description: "Trace Mayer's Mayer Multiple, a practitioner's indicator: a coin's price over its 200-day moving average. At the start of each quarter it holds each of BTC-USD and ETH-USD, in equal halves, unless the coin's close is 2.4 times the mean of its last 200 daily closes or more. Equal weights divide the book among the coins held, so a coin above the cap passes its half to the other, and bills only when both are above it. The 200-bar window and the 2.4 cap are the reported values, not tuned. Both coins are survivors. The benchmark is 1/N of the two coins. It is prelive: it trades nothing until promoted."
+horizon: quarterly
+status: prelive
+tickers: [BTC-USD, ETH-USD]
+parameters:
+  window: 200
+  cap: 2.4
+rule:
+  score: price
+  when: ratio(price, mean(price, window)) < $cap
+  sizing:
+    weights: equal
+    side: long
+wanted:
+  - dataset: coinbase-exchange
+    provider: Coinbase Exchange
+    access: free
+    adds: "Daily closes of more coins from a regulated venue, such as LTC-USD, BCH-USD and SOL-USD, as tickers of this rule."
+    expected: "Two coins over ten years start only two quarters above the cap, both in 2017. More coins would give more episodes, so the test could tell a cap that fails from bad luck in one quarter."
+    impact: medium
