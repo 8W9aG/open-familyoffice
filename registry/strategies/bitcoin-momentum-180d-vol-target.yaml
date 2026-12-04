@@ -1,0 +1,27 @@
+name: Bitcoin 180-day time-series momentum, scaled down to a 40% volatility
+description: "A revision of bitcoin-momentum-180d (draw-1204085628) that scales the held position down to a 40% annual volatility on the last 90 daily bars: each ISO week it holds BTC-USD while its return over the last 180 daily bars is above zero, at a share of at most one that targets 40% volatility, and three-month Treasury bills otherwise. The claim is that volatility scaling lifts the trend rule's Sharpe ratio above BTC-USD held, as Harvey et al. (2018) find for risk assets. BTC-USD is a survivor. The benchmark is BTC-USD bought and held. It is prelive: it trades nothing until promoted."
+horizon: weekly
+status: prelive
+family: crypto-momentum
+tickers: [BTC-USD]
+parameters:
+  lookback: 180
+  zero: 0
+  vol_window: 90
+  target_vol: 0.40
+rule:
+  score:
+    price: {}
+  when:
+    gt:
+      a: {return: {of: {price: {}}, window: lookback}}
+      b: {value: {name: zero}}
+  sizing:
+    weights: equal
+    side: long
+    window: vol_window
+    target_volatility: target_vol
+source:
+  cite: Harvey et al. (2018)
+  sample_end: 2017
+  published: 2018

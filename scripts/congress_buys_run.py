@@ -1,9 +1,9 @@
 """Run the pre-registered Congress purchases test, and write the paper's results (#976).
 
 ``scripts/congress_buys.py`` holds the design. This file pulls the prices and runs the nine
-trials, the null and the exploratory owner split. It records each trial in a ledger, and
-writes ``papers/congress-trades/results.jsonl``. Every input stays on this machine: the trades in a
-staging store, the prices in the private pull cache (#1093).
+trials, the null and the exploratory owner and chamber splits. It records each trial in a
+ledger, and writes ``papers/congress-trades/results.jsonl``. Every input stays on this machine:
+the trades in a staging store, the prices in the private pull cache (#1093).
 
 Usage::
 
@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import json
 import sys
+from collections import Counter
 from collections.abc import Sequence
 from datetime import UTC, datetime
 from pathlib import Path
@@ -152,6 +153,30 @@ def owner(p: cb.Panel, evs: Sequence[cb.Event]) -> dict:
             "difference": cb.difference(own, family)}  # fmt: skip
 
 
+def chamber(p: cb.Panel, evs: Sequence[cb.Event]) -> list[dict]:
+    """The exploratory split: House purchases against Senate purchases, at each hold (#1386).
+
+    Args:
+        p: The panel.
+        evs: Every event.
+
+    Returns:
+        One row per hold. Each chamber's side and their difference are equally weighted. The
+        "member" entry gives each chamber's side again with the member weight, so that a few
+        members with many trades can't carry a chamber's mean.
+    """
+    rows = []
+    for hold in cb.HOLDS:
+        returns = cb.Returns(p, hold)
+        buys = {c: [e for e in evs if e.side == "buy" and e.chamber == c]
+                for c in ("house", "senate")}  # fmt: skip
+        house, senate = (cb.side(returns, buys[c], "equal") for c in ("house", "senate"))
+        member = {c: cb.side(returns, b, "member") for c, b in buys.items()}
+        rows.append({"kind": "chamber", "hold": hold, "house": house, "senate": senate,
+                     "difference": cb.difference(house, senate), "member": member})  # fmt: skip
+    return rows
+
+
 @click.command()
 @click.option("--staging", type=click.Path(file_okay=False, path_type=Path), required=True,
               help="The store that holds the congress/ folder of kept reports.")  # fmt: skip
@@ -174,9 +199,11 @@ def main(staging: Path, out: Path) -> None:
              "priced": len(p.tickers), "tickers": len({e.ticker for e in evs}),
              "delay": cb.delay(trades), "trades": len(trades),
              "buys": sum(e.side == "buy" for e in evs), "sells": sum(e.side == "sell" for e in evs),
-             "members": len({e.member for e in evs}), "weeks": len({cb.week(e.filed) for e in evs}),
+             "members": len({e.member for e in evs}),
+             "chambers": dict(Counter(e.chamber for e in evs)),
+             "weeks": len({cb.week(e.filed) for e in evs}),
              "filed": [evs[0].filed, evs[-1].filed]}]  # fmt: skip
-    rows += trials(p, evs, ledger, now) + [owner(p, evs)]
+    rows += trials(p, evs, ledger, now) + [owner(p, evs)] + chamber(p, evs)
     for name in ("buy", "sell"):
         rows.append({"kind": "path", "side": name,
                      "mean": cb.path(p, [e for e in evs if e.side == name])})  # fmt: skip

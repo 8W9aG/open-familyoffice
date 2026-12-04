@@ -3,7 +3,7 @@
   "fingerprint": "642ec9798ff45fb0912a0dae5aa1167b56bd459ca8e563984d5050e6e0351f48",
   "family": "time-series-momentum",
   "context": "afc77a0a8c244702dd066adceb4cdf07e3b0b1a6570e191abec0ecda9631c97f",
-  "run": "2026-12-04T02:45:20.150184+00:00",
+  "run": "2026-12-04T06:43:27.634627+00:00",
   "start": "1994-02-02T05:00:00+00:00",
   "end": "2026-12-03T05:00:00+00:00",
   "periods": 9665,
@@ -17,7 +17,7 @@
     {
       "name": "deflated Sharpe ratio",
       "passed": false,
-      "reason": "DSR 0.427 against the level 0.95, over 12 trial(s)"
+      "reason": "DSR 0.692 against the level 0.95, over 14 trial(s)"
     },
     {
       "name": "StepM",
@@ -77,17 +77,17 @@
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): SPY, 8520 bars: gaps not counted, 0 runs of 5 or more equal closes, 1 suspect moves, first 2007-02-27T05:00:00+00:00, 1 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): SPY, 8520 bars: gaps not counted, 0 runs of 5 or more equal closes, 1 suspect moves, first 2007-02-27T05:00:00+00:00, 2 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): TLT, 6127 bars: gaps not counted, 0 runs of 5 or more equal closes, 0 suspect moves, 1 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): TLT, 6127 bars: gaps not counted, 0 runs of 5 or more equal closes, 0 suspect moves, 2 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): GLD, 5545 bars: gaps not counted, 0 runs of 5 or more equal closes, 1 suspect moves, first 2013-04-15T04:00:00+00:00, 1 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): GLD, 5545 bars: gaps not counted, 0 runs of 5 or more equal closes, 1 suspect moves, first 2013-04-15T04:00:00+00:00, 2 times revised"
     },
     {
       "name": "data quality",
@@ -97,7 +97,7 @@
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): EURUSD, 5971 bars: gaps not counted, 0 runs of 5 or more equal closes, 1 suspect moves, first 2008-01-08T00:00:00+00:00, 1 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): EURUSD, 5971 bars: gaps not counted, 0 runs of 5 or more equal closes, 1 suspect moves, first 2008-01-08T00:00:00+00:00, 6 times revised"
     },
     {
       "name": "data quality",
@@ -951,11 +951,11 @@
     }
   ],
   "strategy, net": {
-    "total": 8.869696312904155,
-    "a year": 0.07222100565101908,
-    "volatility": 0.1240784566117135,
-    "sharpe": 0.4210889932792972,
-    "sortino": 0.6020837047148211,
+    "total": 8.868211757774441,
+    "a year": 0.07221609309941401,
+    "volatility": 0.12407875616581897,
+    "sharpe": 0.4210513306142046,
+    "sortino": 0.6020283937109764,
     "max drawdown": -0.4776473378939934
   },
   "buy and hold": {
@@ -967,20 +967,20 @@
     "max drawdown": -0.4941054308129268
   },
   "1/N": {
-    "a year": 0.09004347973284288,
-    "sharpe": 0.6633111199667703,
+    "a year": 0.09004165285089005,
+    "sharpe": 0.6632988457530422,
     "max drawdown": -0.4672610727818517
   },
   "metrics": {
-    "costs": 0.20635710080373462,
-    "turnover": 0.0015733974350210776,
-    "mean gross exposure": 0.9997840021797678,
+    "costs": 0.20639121711645336,
+    "turnover": 0.0015733346433528237,
+    "mean gross exposure": 0.9997840021887912,
     "time in market": 1.0,
-    "capital efficiency": 0.05224733936422408,
-    "dsr": 0.42721134067475763,
-    "sharpe": 0.03637345172629853,
-    "sharpe, excess": 0.02454150485226516,
-    "beta, benchmark": 0.537126779907564
+    "capital efficiency": 0.05224279297138885,
+    "dsr": 0.6916330872351811,
+    "sharpe": 0.03637122888757791,
+    "sharpe, excess": 0.024539309832939383,
+    "beta, benchmark": 0.5371267789140285
   },
   "out of sample": {
     "cite": "Huang, Li, Wang and Zhou (2020)",
@@ -995,9 +995,9 @@
     },
     "after": {
       "periods": 2163,
-      "sharpe": 0.7492584618592256,
+      "sharpe": 0.7489483434922585,
       "benchmark sharpe": 0.7694446906229031,
-      "mean excess": -0.00015704498381877022
+      "mean excess": -0.0001571140083217753
     },
     "too short": false
   },
@@ -10730,7 +10730,7 @@
     ["2026-11-29T00:00:00+00:00", -0.0009002, 1.54e-05],
     ["2026-11-30T05:00:00+00:00", -0.0010534, 0.0054903],
     ["2026-12-01T05:00:00+00:00", -0.002779, 0.0072671],
-    ["2026-12-02T05:00:00+00:00", -0.0002567, -0.0002079],
-    ["2026-12-03T05:00:00+00:00", -0.0078434, 0.0003914]
+    ["2026-12-02T05:00:00+00:00", -0.0002568, -0.0002079],
+    ["2026-12-03T05:00:00+00:00", -0.0079926, 0.0003914]
   ]
 }
