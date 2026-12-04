@@ -2,6 +2,12 @@
 
 Draw `draw-1204100901`: an explore draw for a quarterly strategy in the fx market. This thesis was written before any test.
 
+## In brief
+
+- **Claim:** Ranking seven dollar pairs on carry over volatility picks better currency trades than carry alone.
+- **Rule:** Each quarter, rank the pairs by carry over 63-day volatility, and hold the top two long and the bottom two short.
+- **Result:** Sharpe +0.02 against the benchmark's +0.22 from 2004 to 2026, with a drawdown of 34% against 10%; rejected.
+
 ## The claim
 
 A pair's carry divided by its volatility predicts its next quarter's return better than its carry alone. At the start of each quarter, rank the seven dollar pairs with known rates (AUDUSD, EURUSD, GBPUSD, NZDUSD, USDCAD, USDCHF, USDJPY) by their carry over their volatility of daily returns in the last 63 bars. Hold the two pairs with the highest ratio long and the two with the lowest short. The net Sharpe ratio is above 0, above the benchmark's, and above `g10-fx-carry`'s, which ranks the same pairs on the carry level only.
@@ -30,3 +36,31 @@ Carry is the return that a pair earns if its spot rate does not move. The pair's
 Expected: a net Sharpe ratio above 0, above the benchmark's and above `g10-fx-carry`'s, with a smaller worst drawdown than `g10-fx-carry`'s. The ratio and the carry level choose the same pairs most of the time, so the two strategies' returns will have a high correlation.
 
 Refuted if the net Sharpe ratio is at or below 0, at or below the benchmark's, or the deflated Sharpe ratio is below the harness's level. If it passes those but its Sharpe ratio is not above `g10-fx-carry`'s, the volatility adds nothing to carry here.
+
+## The result
+
+The harness says **rejected**. It ran on 2004-01-02 to 2026-12-03, 5,964 daily periods, with each pair's carry, its quoted spread and IBKR's FX commission.
+
+| | Strategy, net | Buy and hold | `g10-fx-carry`, net |
+| --- | --- | --- | --- |
+| Return a year | +1.7% | +2.6% | +2.3% |
+| Sharpe ratio | +0.02 | +0.22 | +0.10 |
+| Worst drawdown | -33.7% | -10.4% | -30.5% |
+
+- **The thesis did not hold.** The net Sharpe ratio is barely above 0, and below the benchmark's and `g10-fx-carry`'s. The deflated Sharpe ratio is 0.54, under the level of 0.95. StepM does not reject zero alpha, and the mean excess over the benchmark is below 0. The worst drawdown is larger than `g10-fx-carry`'s, not smaller.
+- **The volatility adds nothing to carry here.** The correlation of its daily returns with `g10-fx-carry`'s is 0.95. So the ratio picks the same pairs as the carry level in most quarters, and where it differs, it does worse.
+- **Costs are not the cause.** They take 9% of its Sharpe ratio before costs, within Carver's limit of a third.
+- **By era** (return a year, not over bills): about -2.6% from 2004 to 2008, which includes the carry crash of 2008, +1.4% from 2009 to 2021, and +7.0% from 2022, when rate gaps were wide again. Choosing an era after the test would be fitting.
+- **After the source:** the split at the note's publication, 2026-02-11, leaves 212 daily periods after it. The Sharpe ratio is +2.82 there, against +1.71 for the benchmark. That is less than a year, so it is no evidence. Before the date, the Sharpe ratio is +0.19, against +0.69 for the benchmark.
+- **The benchmark holds six pairs, not seven:** Yahoo's AUDUSD bars start after the first day, so buy-and-hold leaves AUDUSD out (#1184).
+
+## What it had to do without
+
+- **Implied volatility.** The source divides by each pair's 3-month implied volatility. The repo has no FX option data, so the rule uses 63-day realised volatility. Realised volatility sees a shock only after it starts, and an implied volatility can rise before one. The spec's `wanted` names this data.
+- **Market rates.** The OECD's 3-month interbank rates are monthly averages, published with a lag, so carry lags the market.
+- **More currencies.** The source's G10 strategy holds three of ten currencies each way. The repo has seven dollar pairs, so a rank moves between few choices.
+- **The short leg's costs.** The harness charges a default borrow fee of 0.20% a year on short pairs, which a real FX forward does not pay, and it doesn't tax the short positions.
+
+## Literature issues opened
+
+- Issue #1955: Denis, Descombes and de La Guéronnière (2026), "Carry trades and volatility risk", Banque de France.
