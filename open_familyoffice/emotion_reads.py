@@ -64,7 +64,7 @@ def news(ctx: Any) -> News:
         known = found.values[KNOWN]
         for name in emotions.EMOTIONS:
             if name not in found.values:
-                continue
+                continue  # pragma: no mutate, equivalent: a day has every score or none
             scores = state.scores.setdefault(name, [])
             if len(scores) >= emotions.WINDOW:
                 value = emotions.jump(scores[-emotions.WINDOW :], found.values[name])

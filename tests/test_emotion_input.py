@@ -133,9 +133,10 @@ def test_the_largest_jump_since_the_bar_before_counts_and_a_later_one_waits():
         assert emotion_reads.on_bars(ctx, "fear") == [0.0, 4.0]
         assert emotion_reads.on_bars(ctx, "joy") == []  # its window never filled
         # A reading before the newest bar's own time still reads that bar at its own time.
-        found[2] = (start.timestamp() + 18 * 3600, 9.0)
-        early = Context(data, ("A",), {}, "A", start + timedelta(hours=12))
-        assert emotion_reads.on_bars(early, "fear") == [0.0, 9.0]
+        three = strategies.Data(_registry(), {PX["A"]: _closes(start, 3)})
+        found[2] = ((start + DAY + timedelta(hours=18)).timestamp(), 9.0)
+        early = Context(three, ("A",), {}, "A", start + DAY + timedelta(hours=12))
+        assert emotion_reads.on_bars(early, "fear") == [0.0, 4.0, 9.0]
         empty = strategies.Data(_registry(), {PX["A"]: []})
         assert emotion_reads.on_bars(Context(empty, ("A",), {}, "A", start), "fear") == []
         # A jump public after the newest bar's time, but by now, shows at the newest bar.
@@ -173,6 +174,8 @@ def test_the_reading_keeps_its_work_and_agrees_with_the_jumps_of_the_whole_serie
             ctx = Context(data, ("A",), {}, "A", start + day * DAY, history=history)
             found = emotion_reads.news(ctx)
             assert kept is None or found is kept  # the list grew in place: the work is kept
+            # The days before the reading's day are public at its start, read exactly then.
+            assert len(found.scores.get("fear", [])) == min(day, len(fears))
             kept = found
         expected = emotions.jumps(emotions.daily(whole), "fear", window=3)
         assert kept.jumps["fear"] == [(b.values[KNOWN], b.values["value"]) for b in expected]
@@ -193,6 +196,9 @@ def test_the_reading_keeps_its_work_and_agrees_with_the_jumps_of_the_whole_serie
         one.append(bars[2])
         second = emotion_reads.news(Context(same, ("B",), {}, "B", start, history=history))
         assert second is not first and second.open.keys() == {start + DAY, start + 2 * DAY}
+        # A ticker with no gdelt series has no news.
+        none = strategies.Data(_registry(), {})
+        assert emotion_reads.news(Context(none, ("B",), {}, "B", start)).jumps == {}
         # A flat window has no jump.
         flat = strategies.Data(_registry(), {NEWS["B"]: _news(start, [2.0] * 5)})
         assert emotion_reads.news(Context(flat, ("B",), {}, "B", start + 6 * DAY)).jumps == {}
