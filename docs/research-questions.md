@@ -50,6 +50,8 @@ Which public macro and market series help to predict which others? A link must h
 
 *So far* (2026-11-28): [Which macro and market series predict which?](../papers/dependency-graph/README.md) tests 33 series pairwise. Of 1,056 ordered pairs, 162 keep an edge after a 10% false discovery rate, a stable sign in three periods and a held-out period. The largest group runs from market prices to macroeconomic series, with the dollar index as a hub. Dating values by release instead of by the period described created edges with adjusted p-values near $10^{-99}$. PCMCI, which conditions on the other series, keeps 22 of the 162 pairs, all with the same sign.
 
+*So far* (2026-12-04), for one series and one asset: [Do Bank Lending Standards Time High-Yield Bonds Over Five Credit Cycles?](../papers/vwehx-lending-standards/README.md) tests the strategy `vwehx-lending-standards`. Each quarter from 1990 to 2026, it holds the high-yield fund VWEHX or bills. It holds the fund when the Federal Reserve's survey of lending standards (`DRTSCILM`) shows less net tightening than before. It has the verdict "paper trade" (DSR 1.000, two trials). Its Sharpe ratio over bills is 0.94 $\pm$ 0.17 against the fund's 0.67, and its alpha over the fund has a t-statistic of 2.46. Outside July 2007 to December 2009, the two Sharpe ratios are equal (0.74). So the survey timed the large credit crises of 2008, 2020 and 2022, but not the cycles of 1990 and 1998 to 2002.
+
 ## 9. Does betting against beta survive financing, borrow fees and a large-cap universe?
 
 Does Betting Against Beta pass the harness after spreads, margin interest, borrow fees and deflation? Issue #588.
