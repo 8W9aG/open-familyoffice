@@ -76,8 +76,8 @@ def quarter_rows(
 
     Period ``i`` runs from ``times[i]`` to ``times[i + 1]``, and the weights that it holds
     are set at ``times[i]``. A quarter's periods are those that start in it. Its multiple
-    reads each close up to and including its first time, as the harness's feed shows them,
-    with the closes from before the run's first time.
+    reads each close up to and including its first time, as the harness's feed shows them.
+    These include the closes from before the run's first time.
 
     Args:
         times: The run's times, as ISO 8601 strings: one more than each run's returns.
@@ -185,6 +185,7 @@ def sharpe_gap(
         The gap, its 2.5% and 97.5% points, and the share of replicates at or below 0.
     """
     xa, xb = np.asarray(a, dtype=float), np.asarray(b, dtype=float)
+    # One set of rows serves both series, so each replicate keeps the days paired.
     rows = circular_batch(len(xa), block, replicates, random.Random(seed))
     scale = math.sqrt(ANN)
 

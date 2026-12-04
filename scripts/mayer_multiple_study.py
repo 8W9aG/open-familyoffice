@@ -287,10 +287,11 @@ def quarter_lines(runs: dict[str, Run], m: Market, unit: units.Strategy) -> list
     times = [t.isoformat() for t in m.times]
     if times[1:] != list(runs["rule"].times):
         raise SystemExit("the market's times don't line up with the runs' days")
-    rows = mm.quarter_rows(times, closes_of(m, list(unit.tickers)),
-                           {k: list(v.returns) for k, v in runs.items()},
-                           int(unit.parameters["window"]), float(unit.parameters["cap"]))  # fmt: skip
-    return [{"experiment": "gate", **mm.gate(rows)}, *({"experiment": "quarter", **r} for r in rows)]
+    returns = {k: list(v.returns) for k, v in runs.items()}
+    window, cap = int(unit.parameters["window"]), float(unit.parameters["cap"])
+    rows = mm.quarter_rows(times, closes_of(m, list(unit.tickers)), returns, window, cap)
+    quarters = [{"experiment": "quarter", **r} for r in rows]
+    return [{"experiment": "gate", **mm.gate(rows)}, *quarters]
 
 
 def attribution_lines(runs: dict[str, Run], bills: list[float]) -> list[dict[str, Any]]:
@@ -351,8 +352,8 @@ def fill_lines(run: Run, m: Market, capital: float, last: str = "2018Q1") -> lis
 def grid_lines(lab_: Lab) -> list[dict[str, Any]]:  # pragma: no cover (harness)
     """The rule net of costs over :data:`CAPS` and :data:`WINDOWS`: a diagnostic, not trials.
 
-    Each cell is set against the no-cap run with the same window, so the warm-up is the same
-    on both sides and only the cap differs.
+    Each cell is set against the no-cap run with the same window. So both sides have the same
+    warm-up, and only the cap differs.
 
     Args:
         lab_: The lab.
@@ -442,9 +443,12 @@ def summary_lines(runs: dict[str, Run], bills: list[float]) -> list[dict[str, An
                     "turnover": runs[name].turnover})  # fmt: skip
     times = runs["rule"].times
     later = [i for i, t in enumerate(times) if t[:10] >= PERIODS[1][1]]
-    sharpes = {"all": cm.risk(runs["rule"].returns, bills, dd_se=False)["excess_sharpe"],
-               PERIODS[1][0]: cm.risk([runs["rule"].returns[i] for i in later],
-                                      [bills[i] for i in later], dd_se=False)["excess_sharpe"]}
+    sharpes = {
+        "all": cm.risk(runs["rule"].returns, bills, dd_se=False)["excess_sharpe"],
+        PERIODS[1][0]: cm.risk(
+            [runs["rule"].returns[i] for i in later], [bills[i] for i in later], dd_se=False
+        )["excess_sharpe"],
+    }
     return out + [{"experiment": "paper_trade", "span": k, "sharpe": v,
                    "years": cm.paper_trade_years(v), "years_half": cm.paper_trade_years(v / 2)}
                   for k, v in sharpes.items()]  # fmt: skip

@@ -174,7 +174,8 @@ def test_run_and_summary_lines_measure_each_run_and_period():
     assert [c["name"] for c in costs] == ["rule", "equal-quarterly", "equal-daily"]
     spans = [x["span"] for x in trade[0]]
     assert spans == ["all", "2018-2026"]
-    assert trade[0][0]["years"] == pytest.approx((1.6449 + 0.8416) ** 2 / trade[0][0]["sharpe"] ** 2)
+    first = trade[0][0]
+    assert first["years"] == pytest.approx((1.6449 + 0.8416) ** 2 / first["sharpe"] ** 2)
 
 
 def test_attribution_lines_chain_the_runs_and_bootstrap_each_benchmark():
@@ -185,7 +186,8 @@ def test_attribution_lines_chain_the_runs_and_bootstrap_each_benchmark():
     assert head["chain"] == list(ms.CHAIN)
     assert sum(s["log_gap"] for s in head["steps"]) == pytest.approx(head["total_log_gap"])
     assert head["reset_gross_log_gap"] == pytest.approx(
-        mm.log_gap(runs["equal-quarterly-gross"].returns, runs["equal-daily-gross"].returns))
+        mm.log_gap(runs["equal-quarterly-gross"].returns, runs["equal-daily-gross"].returns)
+    )
     assert [b["against"] for b in boot] == ["no-cap", "equal-quarterly", "equal-daily", "btc"]
 
 

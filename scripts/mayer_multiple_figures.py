@@ -24,12 +24,17 @@ COINS = (("BTC-USD", "c1", "bitcoin"), ("ETH-USD", "c2", "ether"))  # key, colou
 RUNS = (("rule", "line sc1", "fc1", "the rule"),
         ("no-cap", "line sc2", "fc2", "the rule with no cap"),
         ("equal-quarterly", "line sc3", "fc3", "50/50, reset each quarter"),
-        ("equal-daily", "line sneutral", "fneutral", "the harness's 1/N, reset each day"))  # fmt: skip
+        ("equal-daily", "line sneutral", "fneutral",
+         "the harness's 1/N, reset each day"))  # fmt: skip
 STEPS = {"rule": ("the cap", "rule over no cap"),
          "no-cap": ("the 200-day warm-up", "no cap over 50/50 quarterly"),
          "equal-quarterly": ("a quarterly reset", "50/50 quarterly over 1/N daily")}  # fmt: skip
-ENDS = {"rule": "rule", "no-cap": "no cap", "equal-quarterly": "50/50 quarterly",
-        "equal-daily": "1/N daily"}  # each growth line's end label
+ENDS = {
+    "rule": "rule",
+    "no-cap": "no cap",
+    "equal-quarterly": "50/50 quarterly",
+    "equal-daily": "1/N daily",
+}  # each growth line's end label
 
 
 def _year(day: str) -> float:
@@ -58,7 +63,7 @@ def _first(lines: list[dict], kind: str) -> dict:
     return next(x for x in lines if x["experiment"] == kind)
 
 
-def multiples(lines: list[dict]) -> str:
+def multiples(lines: list[dict]) -> str:  # long-function: one animated figure, its text first
     """Figure 1, animated: each coin's multiple, one year at a time, against the cap.
 
     Each year's stretch of both lines, and its quarter starts, appear in turn. A counter names
@@ -171,7 +176,7 @@ def growth(lines: list[dict]) -> str:
     _log_axis(panel, [1, 10, 100, 1000])
     panel.grid_x(list(range(2017, 2027, 1)), 0)
     panel.head("growth of 1, log scale")
-    for key, line, _, name in RUNS:
+    for key, line, _, _ in RUNS:
         rows = curves[key]
         panel.curve([_year(r[0]) for r in rows], [math.log10(r[1]) for r in rows], line)
     labels = sorted(((math.log10(end[k]), k) for k, *_ in RUNS), reverse=True)
@@ -236,7 +241,7 @@ def attribution(lines: list[dict]) -> str:
     return fig.render()
 
 
-def grid(lines: list[dict]) -> str:
+def grid(lines: list[dict]) -> str:  # long-function: one figure, its text first
     """Figure 4: the cap's effect over each cap and window, against no cap at that window.
 
     Args:
