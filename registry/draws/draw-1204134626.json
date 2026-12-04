@@ -1,0 +1,17 @@
+{
+  "id": "draw-1204134626",
+  "drawn_at": "2026-12-04T13:46:26.053567+00:00",
+  "seed": 53567,
+  "kind": "strategies",
+  "mode": "revise",
+  "market": "commodities",
+  "horizon": "hourly",
+  "unit": "precious-metals-overnight",
+  "notes": [],
+  "redraws": [
+    "market options: no registered dataset prices it",
+    "market futures options: no registered dataset prices it"
+  ],
+  "suggestions": {},
+  "branch": "experiment/draw-1204134626"
+}
