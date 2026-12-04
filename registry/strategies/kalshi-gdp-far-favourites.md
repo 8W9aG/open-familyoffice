@@ -2,6 +2,12 @@
 
 Draw `draw-1204051446`: a revise draw for a quarterly strategy in the prediction markets market, of `kalshi-gdp-favourites`. This thesis was written before any test. This unit is a new trial in the family of `kalshi-gdp-favourites`. It does not replace that unit, or its maker revision `kalshi-gdp-favourites-maker`, whose results stay published.
 
+## In brief
+
+- **Claim:** From 100 to 21 days before Kalshi's GDP markets close, the favourite wins more often than its price says, because buyers won't tie up money for months.
+- **Rule:** From 100 to 21 days before each GDP market closes, buy yes at 80c to 95c or no at 5c to 20c with 5% of the bankroll, as a taker, and hold it to its payout.
+- **Result:** Sharpe −0.55 and +2.8% a year, against bills' +3.7% a year, from 2021 to 2026, with a drawdown of 3.8%; rejected.
+
 ## The claim
 
 Far from the BEA's advance estimate, from 100 to 21 days before a Kalshi GDP market closes, the favourite side wins more often than its price says, by more than bills and Kalshi's taker fee. So buy the favourite side of each Kalshi GDP market once in that window, as a taker, and hold it to settlement. The bankroll's mean excess return over bills is above 0.
@@ -47,3 +53,31 @@ The step is the `step` of `kalshi-fed-far-favourites`, with this spec's paramete
 Expected: the favourites win more often than their mean price, by more than the fee and the interest over the wait. This gives the bankroll a small excess over bills, with a mean gross exposure above 1%.
 
 The claim is refuted if the mean excess return over bills is at or below 0, or if the harness rejects it.
+
+## The test
+
+`scripts/backtest.py kalshi-gdp-far-favourites --family` ran the rule through the contract replay (`open_familyoffice/event_replay.py`) on Kalshi's GDP markets, from July 2021 to 4 December 2026, with the parent's stored `KALSHI-GDP` series. It ran once. The same command reran the parent and `kalshi-gdp-favourites-maker`, so that each record counts the family's 3 trials.
+
+## The result
+
+**Rejected.** The bankroll earned +2.8% a year, against bills' +3.7% a year, with a Sharpe ratio of −0.55 and a drawdown of 3.8% (`backtests/kalshi-gdp-far-favourites.json`). The deflated Sharpe ratio is 0.006, against the level of 0.95, over 3 trials, and StepM doesn't reject. The mean excess over bills is below 0. The mean gross exposure was 1.40%, which passes the harness's least of 1%. Fees were 0.42% of the starting capital.
+
+The rule gave 4,988 orders, and 152 of them filled at later taker trades. A market that got no fill on one day was ordered again the next, so the orders count each market's days, not its markets. 147 positions settled. Their favourites won 122 times, 83%, and 25 lost the whole stake. The mean return on each dollar staked was −3.8% after the fee, against the parent's −2.1%.
+
+**The thesis did not hold.** The revision fixed the exposure, but not the price. A loss of 3.8% on each dollar staked, of which the fee is a small part, means that the favourites won less often than the prices paid for them said. So far from the close the favourites were, if anything, overpriced. The interest over the wait did not make them cheap. One to three months before the advance estimate, much of the quarter's data is still to come, and a threshold that the market favoured was crossed in 25 of 147 positions. This matches the Fed version, `kalshi-fed-far-favourites`, whose result was also about zero.
+
+**After the source.** Page and Clemen's sample ends in February 2007, and Kalshi's GDP markets start in 2021, so the whole test is after that source. The harness's check gives a Sharpe ratio of +1.62 against bills' +40.63, with a mean excess of −0.003% a day. Bürgi, Deng and Whelan's sample ends in April 2025. Before May 2025, the bankroll's excess over bills was −0.35% a year, with a Sharpe ratio of the excess of −0.46. After it, the excess was −2.30% a year, with a Sharpe ratio of the excess of −0.80, over about 19 months. So the edge did not hold on either side.
+
+## What it had to do without
+
+- **No order book.** An order fills only at later trades in which a taker bought the same side. 4,836 of 4,988 orders found no such trade. A quoted ask would fill more often, at a price that may be worse.
+- **No independent nowcast.** The rule reads the favourite from Kalshi's own price. Far from the close, a nowcast such as GDPNow, kept as each was published, would show which thresholds the data had settled and which were still open.
+- **A short sample.** About 22 quarters, with about ten thresholds each.
+
+## Datasets wanted
+
+The parent's `wanted` entries cover both: Kalshi's historical order book, and the Atlanta Fed's GDPNow nowcasts as published. They are under `wanted` in the parent's spec, so this spec doesn't repeat them.
+
+## Literature
+
+`docs/literature/prediction-market-calibration.md`, `kalshi-makers-takers.md` and `favourite-longshot-bias.md` cover the sources. Open issues already cover the Kalshi calibration studies (#943) and GDPNow's model paper (#1769), so no new literature issue was opened.
