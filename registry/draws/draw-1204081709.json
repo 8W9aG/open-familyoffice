@@ -1,0 +1,17 @@
+{
+  "id": "draw-1204081709",
+  "drawn_at": "2026-12-04T08:17:09.090938+00:00",
+  "seed": 90938,
+  "kind": "portfolios",
+  "mode": "revise",
+  "market": "crypto",
+  "horizon": "daily",
+  "unit": "crypto-signal-mix",
+  "notes": [],
+  "redraws": [
+    "market options: no registered dataset prices it",
+    "market futures options: no registered dataset prices it"
+  ],
+  "suggestions": {},
+  "branch": "experiment/draw-1204081709"
+}

@@ -1,0 +1,9 @@
+name: Four slow crypto signals in equal shares
+description: "A revision of crypto-signal-mix (draw-1204081709) in the same family. It drops crypto-trend-ma, the daily 20-day-average sleeve whose turnover took most of the mix's Sharpe ratio, and holds four slow members in equal shares: crypto-momentum-180d (180-day trend, weekly), crypto-m2-liquidity (US M2 growth, quarterly), crypto-dollar-falling (broad dollar falling, quarterly) and crypto-vix-calm (VIX below its 252-day median, monthly). Each holds BTC-USD and ETH-USD or bills. Three of the four read macro series, not the coins' prices, so they are out of the market at different times. The claim is that the mix's net Sharpe ratio is above its best member's."
+status: prelive
+weighting: equal
+strategies:
+  - strategy: crypto-momentum-180d
+  - strategy: crypto-m2-liquidity
+  - strategy: crypto-dollar-falling
+  - strategy: crypto-vix-calm
