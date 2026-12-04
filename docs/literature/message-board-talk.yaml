@@ -1,0 +1,4 @@
+credit: Antweiler & Frank, 2004
+section: 'Evaluation: Sharpe inference and overfitting'
+status: planned
+why: 'In 2000, message counts on 45 large US stocks predicted volatility and next-day volume, while post content predicted no return; in-sample Granger tests only, on the 2001 working paper. Motivates #1987, a test of GDELT mention counts against volatility and volume.'
