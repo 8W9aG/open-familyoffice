@@ -133,6 +133,10 @@ class Order:
             the order rests on the book as a maker (:func:`contract_fills.fill`).
         hold: None to hold to settlement. Else the days after the order's last fill at which
             the replay starts to sell the position (:func:`contract_fills.sell`).
+        until: None to fill only for one step after the decision (a day, or an hour for an
+            hourly strategy). Else the time at which the order stops filling, such as the
+            contract's ``closes``. Until then, the part of the order that is not filled
+            stays on the book across the later decision times (:func:`event_replay.replay`).
     """
 
     market: str
@@ -140,6 +144,7 @@ class Order:
     stake: float
     limit: float | None = None
     hold: float | None = None
+    until: datetime | None = None
 
 
 @dataclass(frozen=True)

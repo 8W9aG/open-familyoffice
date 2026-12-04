@@ -69,11 +69,15 @@ def encode(order: Order | Sell) -> dict[str, Any]:
         order: The order or the sale.
 
     Returns:
-        An order's fields, or ``{"market", "sell": True}`` for a sale.
+        An order's fields, with ``until`` in ISO 8601, or ``{"market", "sell": True}`` for a
+        sale.
     """
     if isinstance(order, Sell):
         return {"market": order.market, "sell": True}
-    return asdict(order)
+    entry = asdict(order)
+    if order.until is not None:
+        entry["until"] = order.until.isoformat()
+    return entry
 
 
 def decode(entry: Mapping[str, Any]) -> Order | Sell:
@@ -83,11 +87,12 @@ def decode(entry: Mapping[str, Any]) -> Order | Sell:
         entry: The entry.
 
     Returns:
-        The order or the sale.
+        The order or the sale. An entry from before ``until`` existed has no ``until``.
     """
     if entry.get("sell"):
         return Sell(entry["market"])
-    return Order(**entry)
+    until = entry.get("until")
+    return Order(**{**entry, "until": datetime.fromisoformat(until) if until else None})
 
 
 def orders_step(ledger: Sequence[Mapping[str, Any]]) -> StepFn:

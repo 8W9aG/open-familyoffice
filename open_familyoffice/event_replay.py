@@ -15,11 +15,12 @@ bet on. This module replays such a strategy day by day:
   must be strictly below the limit. Such a trade went through the limit, so it would have
   filled the order first. A trade at the limit doesn't fill it, because the queue ahead of
   it is unknown. Each fill takes at most that trade's size. Fills stop one step after the
-  decision: a day, or an hour for an hourly strategy. There is no historical order book,
-  so the trades are the only evidence of a price. Each fill pays the taker or maker fee of
-  its contract's venue (``costs.VENUES``), from its ticker's ``fees``. At Polymarket, a share
-  of each matched trade reverts on-chain (#1490), so a haircut cuts the size that each trade
-  can fill (``polymarket.REVERT_HAIRCUT``).
+  decision: a day, or an hour for an hourly strategy. An order with ``until`` keeps the part
+  that is not filled on the book, step by step, until that time or the close. There is no
+  historical order book, so the trades are the only evidence of a price. Each fill pays the
+  taker or maker fee of its contract's venue (``costs.VENUES``), from its ticker's ``fees``.
+  At Polymarket, a share of each matched trade reverts on-chain (#1490), so a haircut cuts
+  the size that each trade can fill (``polymarket.REVERT_HAIRCUT``).
 - **Hold.** A position is marked at its side's last traded price each day, so the returns
   are daily at every horizon.
 - **Exit.** A :class:`Sell` order, or an order's ``hold`` days after its last fill, starts a
@@ -71,6 +72,7 @@ from open_familyoffice.units import Strategy
 from open_familyoffice.verdict import Case, judge
 
 DAY = timedelta(days=1)  # the replay's period: its returns are daily
+TICK = timedelta(microseconds=1)  # the resolution of datetime
 STEPS = {HOURLY: timedelta(hours=1)}  # a horizon's time between decisions, where under a day
 
 
@@ -163,6 +165,52 @@ class _Position:
         return self.quantity * (payout if self.side == YES else 1.0 - payout)
 
 
+@dataclass
+class _Pending:
+    """An order with ``until`` whose part that is not filled stays on the book.
+
+    Attributes:
+        order: The order.
+        contract: Its contract.
+        until: The order's ``until``.
+        left: The budget that is left to spend, before fees.
+        since: None before its first step. Else the end of its last step, from which it
+            fills next.
+    """
+
+    order: Order
+    contract: Contract
+    until: datetime
+    left: float
+    since: datetime | None = None
+
+
+def _add(held: dict[str, _Position], order: Order, contract: Contract, got: Fill,
+         when: datetime) -> None:  # fmt: skip
+    """Add a fill to the position of the order's market, or open the position.
+
+    With ``hold``, the exit moves to ``hold`` days after the newest fill. An exit that has
+    started by ``when``, such as from a :class:`Sell`, stays.
+
+    Args:
+        held: The open positions by market. Changed in place.
+        order: The order that filled.
+        contract: Its contract.
+        got: The fill, with at least one contract.
+        when: The time of the step.
+    """
+    exit_ = None
+    if order.hold is not None and got.last is not None:
+        exit_ = got.last + timedelta(days=order.hold)
+    p = held.get(order.market)
+    if p is None:
+        held[order.market] = _Position(contract, order.side, got.quantity, got.cost, exit_)
+        return
+    p.quantity, p.cost = p.quantity + got.quantity, p.cost + got.cost
+    if exit_ is not None and (p.exit is None or p.exit > when):
+        p.exit = exit_
+
+
 def _days(contracts: Sequence[Contract], at: datetime) -> list[datetime]:
     """The replay's decision times: each 00:00 UTC from the first open to the run's end.
 
@@ -230,8 +278,12 @@ def replay(  # long-function: one causal day loop that settles, marks, decides a
     """Replay a contract strategy day by day into the bankroll's daily returns.
 
     Each day, the strategy decides at 00:00 UTC and at each ``every`` after it. Each order can
-    fill for ``every`` after its decision. A payout made during a day is paid at the next
-    00:00 UTC, so an hourly order can't spend it before then.
+    fill for ``every`` after its decision. An order with ``until`` stays on the book until
+    ``until`` or the close. At each decision time, it fills for ``every`` with the budget that
+    is left, and at most the cash on hand. Its budget is fixed at its decision. A later order for
+    a market is dropped while such an order is on the book, or once the market has a fill.
+    A payout made during a day is paid at the next 00:00 UTC, so an hourly order can't spend
+    it before then.
 
     Args:
         contracts: The contracts, from :func:`load`.
@@ -261,6 +313,7 @@ def replay(  # long-function: one causal day loop that settles, marks, decides a
     state: Any = None
     money, equity, caught = capital, capital, True
     held: dict[str, _Position] = {}
+    pending: dict[str, _Pending] = {}
     bought: set[str] = set()
     times, returns, bills, exposures, settled_returns = [], [], [], [], []
     fees = staked = 0.0
@@ -293,21 +346,40 @@ def replay(  # long-function: one causal day loop that settles, marks, decides a
                     continue
                 orders += 1
                 contract = by_id.get(order.market)
-                if contract is None or order.market in bought or order.side not in (YES, NO):
+                if (contract is None or order.market in bought or order.market in pending
+                        or order.side not in (YES, NO)):  # fmt: skip
                     continue
                 budget = min(order.stake * equity, money)
+                if order.until is not None:
+                    pending[order.market] = _Pending(order, contract, order.until, budget)
+                    continue
                 got = fill(contract, order.side, when, budget, fee or VENUES[contract.venue].fee,
                            order.limit, every)  # fmt: skip
                 if got.quantity <= 0:
                     continue
                 bought.add(order.market)
-                exit_ = None
-                if order.hold is not None and got.last is not None:
-                    exit_ = got.last + timedelta(days=order.hold)
-                held[order.market] = _Position(contract, order.side, got.quantity, got.cost,
-                                               exit_)  # fmt: skip
+                _add(held, order, contract, got, when)
                 money -= got.cost
                 fees, staked, filled = fees + got.fees, staked + got.cost, filled + 1
+            for market, rest in list(pending.items()):
+                # A continuation starts a TICK before its step, so that a trade on the step's
+                # boundary can fill it: fill's start is exclusive.
+                after = when if rest.since is None else rest.since - TICK
+                end = min(rest.until, when + every)
+                got = fill(rest.contract, rest.order.side, after, min(rest.left, money),
+                           fee or VENUES[rest.contract.venue].fee, rest.order.limit,
+                           end - after)  # fmt: skip
+                rest.since = end
+                if end >= min(rest.until, rest.contract.closes):
+                    pending.pop(market)
+                if got.quantity <= 0:
+                    continue
+                filled += market not in bought
+                bought.add(market)
+                _add(held, rest.order, rest.contract, got, when)
+                rest.left -= got.cost - got.fees
+                money -= got.cost
+                fees, staked = fees + got.fees, staked + got.cost
             for market, p, start in [(m, p, p.exit) for m, p in held.items()
                                      if p.exit is not None]:  # fmt: skip
                 sale = sell(p.contract, p.side, p.quantity, max(start, when), when + every,
