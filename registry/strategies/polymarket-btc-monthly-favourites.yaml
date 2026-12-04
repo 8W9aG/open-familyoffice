@@ -9,3 +9,16 @@ parameters:
   low: 0.85
   high: 0.97
   stake: 0.02
+wanted:
+  - dataset: historical order book
+    provider: a third-party archive of Polymarket's order book
+    access: paid
+    adds: "The best bid and ask with their sizes at each decision, in place of the last trade, so the rule reads the price it can buy at and fills at the quoted ask."
+    expected: "No decision on a stale first print, as on 1 February 2025, when one 5-contract trade at 94c made a 15c market look like a favourite. Also fills on the days with no later taker trade (2,479 of 2,849 orders found none)."
+    impact: high
+  - dataset: Bitcoin's minute bars from Binance, the markets' resolution source
+    provider: Binance
+    access: free
+    adds: "BTC/USDT's price and volatility at each decision, so the rule can compare each strike's price with a barrier model's chance that Bitcoin touches it."
+    expected: "A favourite bought only where the market's price is below the model's chance, which may separate the downside strikes, where the favourites lost 5.9% a dollar, from the upside ones, where they made 1.0%."
+    impact: medium

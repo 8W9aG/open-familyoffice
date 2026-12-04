@@ -2,6 +2,12 @@
 
 Draw `draw-1203235635`: an explore draw for a monthly strategy in the prediction markets market. Its suggestions put Polymarket first, because no strategy trades it yet. The only Polymarket ticker was its daily Bitcoin up-or-down series, whose markets last a day. Polymarket also lists a monthly series, "What price will Bitcoin hit in March?" and the like, whose markets last a month. So this unit registers that series as a ticker, `POLYMARKET-BTC-MONTHLY`, and trades it. The strategy decides once a day, but each market it buys is one month's question. This thesis was written before any test, and before the series' data was read.
 
+## In brief
+
+- **Claim:** Favourites in Polymarket's monthly Bitcoin hit-price markets win more often than their price says, so the favourite side earns more than its cost and fee.
+- **Rule:** Each day, buy the side of each strike priced 85c to 97c with 2% of the bankroll, as a taker, and hold it to resolution.
+- **Result:** Sharpe -0.18 and +0.5% a year, against bills' +4.1% a year, from 2024 to 2026, with a drawdown of 20%; rejected.
+
 ## The claim
 
 On Polymarket's monthly Bitcoin hit-price markets, the cheap side wins less often than its price says, and the dear side wins a little more often: the favourite–longshot bias. So buy the favourite side of each strike, at 85c to 97c, as a taker who pays Polymarket's fee, and hold it to resolution. The return on the money staked, after fees, is above 0, and the bankroll earns more than bills.
@@ -37,3 +43,40 @@ Each market is one strike of a ladder: "Will Bitcoin reach $150,000 in March?" o
 Expected: favourites win more often than their mean cost, so the return on each dollar staked is a few percent above 0 after fees, and the bankroll beats bills, with losses bunched in the months of Bitcoin's big moves.
 
 The claim is refuted if the return on the money staked is at or below 0, if the mean excess return over bills is at or below 0, or if the harness rejects it.
+
+## The test
+
+The series was not on the Volume, so this unit registered it and pulled it first (the `add-dataset` skill). The pull stopped on HTTP 400: Gamma lists one market of the 2025 event with no condition id, and the fetcher asked the Data API for none. #1836 fixed the fetcher, with a test, and landed first. Polymarket's API then failed with HTTP 500 and timeouts several times, and the pull resumed each time from the markets already stored. The finished pull holds 644 markets and 3.4 million trades, from 1 October 2024 to 4 December 2026. It was uploaded to the Volume's `observations/polymarket/` on 2026-12-04 at 01:10 UTC, with no file replaced.
+
+`scripts/backtest.py polymarket-btc-monthly-favourites` ran the rule once through the contract replay (`open_familyoffice/event_replay.py`), with the parameters in the thesis. No parameter was tried twice.
+
+## The result
+
+**Rejected.** The bankroll earned +0.5% a year from October 2024 to December 2026, against bills' +4.1% a year, with a Sharpe ratio of -0.18 and a drawdown of 20% (`backtests/polymarket-btc-monthly-favourites.json`). The deflated Sharpe ratio is 0.39 against the level of 0.95, StepM doesn't reject, and the mean excess over bills is below 0. Of 2,849 orders, 370 filled at later trades. Fees were 0.75% of the starting capital, and the mean gross exposure was 15.9%.
+
+**The thesis did not hold.** A replay of the same fills gives 354 positions that resolved. Their favourites won 89.5% of the time, at a mean cost of 90.8c a contract with the fee. So the rule paid about what its wins were worth, and lost 0.4% on each dollar staked. That small loss hides a lucky trade. On 1 February 2025, the February market for one strike opened with a single trade of 5 contracts at 94c, and then traded at 12c to 18c all day. The rule read 94c as a favourite, filled at 13.5c, and the strike was hit: +638% on 2% of the bankroll. That trade was a stale print, not the bias. Without it, 353 positions lost 2.2% on each dollar.
+
+| Positions, without the stale print | Count | Mean cost with fee | Won | Return on each dollar |
+| --- | --- | --- | --- | --- |
+| All | 353 | 91.0c | 89.5% | -2.2% |
+| Upside strikes ("reach") | 192 | 91.0c | 92.2% | +1.0% |
+| Downside strikes ("dip to") | 161 | 91.0c | 86.3% | -5.9% |
+| Before May 2025 | 48 | 90.1c | 91.7% | +1.6% |
+| From May 2025 | 305 | 91.2c | 89.2% | -2.7% |
+
+Most positions (288 of 354) were the no side: the rule sold the long shot that Bitcoin reaches a far strike, or dips to one. On the upside it earned a little, which fits the thesis. On the downside it lost. The dips that the market priced at about 9c happened 14.3% of the time, in 140 positions. So the bias, if it is there, is smaller than the risk that Bitcoin falls further than its traders expect.
+
+**After the source.** The source's sample ends in April 2025, and the spec gives no source dates, as the thesis says. After April 2025, 305 positions lost 2.7% on each dollar. Before it, 48 positions made 1.6%. So the edge did not hold after the source's date.
+
+## What it had to do without
+
+- **Quotes.** There is no historical order book, so the rule reads the last trade, which can be stale, as on 1 February 2025. A taker order fills only at later trades in which a taker bought the same side, within one day. So 2,479 of 2,849 orders did not fill.
+- **Bitcoin's price.** The contract replay gives the rule only the contracts' trades. So the rule can't compare a strike's price with the chance, from Bitcoin's price and volatility, that Bitcoin touches it.
+- **A short sample.** 26 months. The sample has no crisis window that the harness knows.
+- **The fee.** The replay charges Polymarket's crypto fee of today on every fill. Polymarket charged no fee on most markets for much of the sample. Fees were 0.75% of the starting capital, much less than the loss.
+
+The spec's `wanted` lists the order book and Binance's minute bars.
+
+## The literature
+
+Every source that the thesis cites has a review in `docs/literature/`. Two open issues already cover Polymarket's calibration: #983 (accuracy, skill and bias on Polymarket) and #1044 (whether Polymarket is well calibrated). No new literature issue was opened.
