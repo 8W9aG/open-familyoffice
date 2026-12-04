@@ -131,8 +131,8 @@ def problems(
             out.append(f"{folder.name}/{name}: {kind}/{unit} is not {PROMOTED!r}; delete it")
     # A written paper links to its unit's page, so a reader of the paper finds the unit.
     for kind, unit in units:
-        text = (papers / unit / PAPER).read_text(encoding="utf-8") if paper(unit, papers) else ""
-        if text and page(kind, unit) not in text:
+        text = (papers / unit / PAPER).read_bytes() if paper(unit, papers) else b""
+        if text and page(kind, unit).encode() not in text:
             out.append(f"papers/{unit}/{PAPER}: link to the unit's page, {page(kind, unit)}")
     return out
 

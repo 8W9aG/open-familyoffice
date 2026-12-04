@@ -366,15 +366,27 @@ def test_a_cash_benchmark_s_standing_is_over_the_benchmark_column():
 def test_a_published_paper_is_linked_from_its_units_page_and_the_home_page(root, tmp_path):  # noqa: F811
     """A unit's published paper shows on its page and on the home page (#1846)."""
     _portfolio_record(root, tmp_path)
-    paper = root.parent / "papers" / "mix"
+    paper = tmp_path / "papers" / "mix"
     paper.mkdir(parents=True)
     (paper / "README.md").write_text("# Mix\n\nIts page: portfolios/mix.html.\n")
     (paper / "paper.yml").write_text("title: Mix\n")
-    section = site.units_section(root, None, tmp_path / "backtests", now=NOW)
+    section = site.units_section(root, None, tmp_path / "backtests", NOW, tmp_path / "papers")
     site_build.build(tmp_path / "dist", templates=TEMPLATES, sections=(section,))
     link = 'href="research/mix/index.html">Read the paper on it</a>'
     assert link in (tmp_path / "dist" / "index.html").read_text()
     assert (
         'href="../research/mix/index.html">Read the paper on it</a>'
         in (tmp_path / "dist" / "portfolios" / "mix.html").read_text()
+    )
+
+
+def test_the_tickers_index_dates_each_ticker_from_the_registrys_git_history(root, tmp_path):  # noqa: F811
+    _git(root, "init", "-q")
+    _git(root, "add", ".")
+    _git(root, "commit", "-qm", "add", when="2026-10-01T00:00:00+00:00")
+    section = site.units_section(root, None, tmp_path / "backtests", NOW, tmp_path / "papers")
+    site_build.build(tmp_path / "dist", templates=TEMPLATES, sections=(section,))
+    assert (
+        si.shown("2026-10-01T00:00:00+00:00")
+        in (tmp_path / "dist" / "tickers" / "index.html").read_text()
     )
