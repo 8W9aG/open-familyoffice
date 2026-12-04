@@ -2,6 +2,12 @@
 
 Draw `draw-1204013933`: an explore draw for a daily strategy in the fx market. The draw suggested `GBPUSD`, `USDCHF`, `USDCAD`, `NZDUSD` and `USDJPY` on `yahoo-finance`. No unit in the registry tests a month-end effect in currencies. This thesis was written before any test.
 
+## In brief
+
+- **Claim:** When US equities beat foreign equities over a month, the dollar falls on the month's last weekday, as equity hedgers rebalance at the 4pm fix.
+- **Rule:** On each month's last weekday, hold EURUSD, GBPUSD, AUDUSD and NZDUSD long when SPY beat EFA over 20 days, short when it lagged, else bills.
+- **Result:** Sharpe -2.40 and -3.2% a year, against bills' +1.8% a year, from 2003 to 2026, with a drawdown of 59%; rejected.
+
 ## The claim
 
 When US equities beat foreign equities over a month, the US dollar falls against the euro, the pound, the Australian dollar and the New Zealand dollar on the month's last weekday. So hold EURUSD, GBPUSD, AUDUSD and NZDUSD long over the last weekday of each month when the S&P 500 beat foreign developed equities over the last 20 trading days, and short when it lagged them. Hold bills on all other days.
@@ -40,3 +46,39 @@ The proxies differ from the source's data. The source uses each country's total-
 
 - **Expected:** a small positive mean return on the days held, and a Sharpe ratio a little above bills', since the move is a few basis points and the rule is in the market on about 5% of days. It most probably doesn't clear the deflated Sharpe ratio, because the source's effect is small and partly reverses before the daily close.
 - **Refuted:** a mean return on the days held at or below 0 after costs, so a Sharpe ratio at or below bills', or a mean excess after the source's sample end (2012-12-31) that isn't above 0 (the harness's `after the source` check).
+
+## The test
+
+`uv run python scripts/backtest.py fx-month-end-equity-hedge`, on Yahoo Finance daily closes for the four pairs and for SPY and EFA, from 2003-12-03 to 2026-12-03 (5,986 bars). Idle cash earns FRED's three-month bill rate (`DTB3`). A held pair earns or pays its carry. Fills pay half a spread: the quoted 1 basis point from 2024-01-01, and before that an estimate from each bar's range. The benchmark is cash. One trial.
+
+`EFA` is a new ticker, read only for the signal. Its history (6,355 daily bars from 2001-08-27) was uploaded to the Volume at `observations/yahoo-finance/EFA.jsonl` on 2026-12-04 at 01:44 UTC.
+
+## The result
+
+**Rejected.** The record is `backtests/fx-month-end-equity-hedge.json`.
+
+| | Strategy, net | Bills |
+|---|---|---|
+| Return a year | -3.2% | +1.8% |
+| Sharpe ratio | -2.40 | |
+| Max drawdown | -59.0% | |
+
+- The rule was in the market on 4.6% of bars, about one day a month, as planned. Its deflated Sharpe ratio is 0.000 over 1 trial, against the level 0.95. StepM doesn't reject a zero alpha. Its mean excess over bills is -0.019% a bar.
+- **After the source.** Its Sharpe ratio is -1.29 to the source's sample end (2012-12-31) and -1.80 after it. The mean excess is negative on both sides, so the `after the source` check fails too.
+- **The thesis didn't hold, before costs as well.** The harness's `trading speed` check says its return before costs isn't positive. A separate check on the same closes, outside the harness, finds the same. On the 274 month ends from 2004 to November 2026, the mean signed return of the four pairs on the last weekday is -1.1 basis points (t = -0.38). It is -9.6 basis points (t = -1.73) to the end of 2012, and +4.3 basis points (t = 1.29) after it. The slope of the pairs' last-day return on the signal is -0.017. The thesis expects a positive slope: an outperformance of US equities should lift the pairs.
+- **Costs made a loss of no edge much larger.** Each month end paid about 11 basis points to enter and 11 to leave before 2024, the range estimate of the spread. The quoted spread is about 1 basis point. This is most of the -3.2% a year. Issue #1358 asks for quoted spreads for every pair before 2024. With them, the rule would lose about 1 basis point a month, not 22, and still be rejected.
+
+## What the unit had to do without
+
+- **The fix hour.** The source measures the move from 15:00 to 16:00 London time. This rule holds the whole day to 00:00 UTC, and the source finds that 72% of the move reverses by noon the next day, so much of it reverses within the day held. An hourly rule could hold only the hour before the fix, but the draw was daily.
+- **Each country's own equity index.** The source compares each country's total-market index, in its own currency, with the cross-section of ten. This rule has one dollar signal, SPY against EFA, and EFA's return in dollars includes the currencies' own move over the month. So it can't trade a pair on its own country's equities, nor the three pairs quoted in other currencies.
+- **The source's last day.** The source's equity return runs to the close of the second last day. This rule's runs to the close of the third last weekday, one day earlier, from the harness's timing.
+
+## Wanted
+
+The spec's `wanted` lists two datasets: hourly FX bars through the 4pm fix over the source's sample, and country total-market indices in local currency.
+
+## Literature
+
+- Issue #1857: Melvin and Prins (2015).
+- Issue #1858: Evans (2014).

@@ -1,0 +1,39 @@
+name: The dollar at the month-end fix, from equity hedgers
+description: "Melvin and Prins's equity hedging channel (2015): equity hedgers adjust their currency hedges at the London 4pm fix on the month's last trading day, so a month in which a country's equities rose ends with sales of its currency. On the last weekday of each month, this holds EURUSD, GBPUSD, AUDUSD and NZDUSD, a quarter each, long when SPY's return over its last 20 closes is above EFA's (the dollar expected to fall) and short when it is below. It holds bills on all other days. The one dollar signal, SPY against EFA in dollars, and the daily closes at 00:00 UTC are this test's proxies, not the paper's. The benchmark is cash. It is prelive: it trades nothing until promoted."
+horizon: daily
+status: prelive
+tickers: [EURUSD, GBPUSD, AUDUSD, NZDUSD]
+datasets:
+  - {dataset: yahoo-finance, symbol: SPY}
+  - {dataset: yahoo-finance, symbol: EFA}
+parameters:
+  window: 20
+  days: 3
+  zero: 0
+rule:
+  score:
+    difference:
+      a: {return: {of: {series: {dataset: yahoo-finance, symbol: SPY, field: Close}}, window: window}}
+      b: {return: {of: {series: {dataset: yahoo-finance, symbol: EFA, field: Close}}, window: window}}
+  when: month_end(weekdays) >= $days and month_end(weekdays) <= $days
+  sizing:
+    weights: equal
+    side: sign
+benchmark: cash
+source:
+  cite: Melvin and Prins (2015)
+  sample_end: 2012-12-31
+  published: 2015
+wanted:
+  - dataset: fx-hourly-fix
+    provider: "Dukascopy or another tick-data provider"
+    access: free
+    adds: "Hourly EURUSD, GBPUSD, AUDUSD and NZDUSD bars from 2004, through 16:00 London on each month's last trading day."
+    expected: "Lets the rule hold only the hour before the 4pm fix, as the source measures it, not the whole day to 00:00 UTC, in which most of the move reverses."
+    impact: high
+  - dataset: country-equity-indices
+    provider: "MSCI or national exchanges"
+    access: paid
+    adds: "Daily total-market indices of the US, the euro area, the UK, Australia and New Zealand, each in its own currency."
+    expected: "Gives each pair its own country's equity signal, relative to the cross-section, as the source builds it, in place of one dollar signal from SPY and EFA in dollars."
+    impact: medium
