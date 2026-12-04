@@ -1,0 +1,9 @@
+name: Two calm-market currency filters and currency momentum, daily, under inverse volatility
+description: "Inverse-volatility weighting (1/sigma over a trailing 252-bar window) across the registry's two daily risk-regime currency rules and one momentum rule: aud-calm-filter (AUDUSD long while the 20-day mean of the VIX is below its one-year median), yen-stress-exit (USDJPY long unless the 20-day mean of the VIX is more than one standard deviation above its one-year mean) and g10-fx-momentum-3m (three-month time-series momentum on seven dollar pairs). The claim, after Menkhoff, Sarno, Schmeling and Schrimpf (2012), is that the filters lose in the first days of a carry unwind, before they step out, while momentum gains in those spells, so the mix's Sharpe ratio is above its best sleeve's. Orders are netted across sleeves before costs."
+status: prelive
+weighting: inverse_volatility
+window: 252
+strategies:
+  - strategy: aud-calm-filter
+  - strategy: g10-fx-momentum-3m
+  - strategy: yen-stress-exit
