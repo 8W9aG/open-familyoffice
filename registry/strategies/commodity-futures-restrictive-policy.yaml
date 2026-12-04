@@ -1,0 +1,33 @@
+name: Commodity futures while Fed policy is restrictive
+description: "The monetary environment as a signal for commodities, after Jensen, Johnson and Mercer (2000). At the start of each quarter it holds eight CME Group commodity futures (CL, ZC, ZW, ZS, LE, GC, SI, HG) in equal shares while FRED's effective federal funds rate (FEDFUNDS, as known then) is more than 0.125 percentage points above its value twelve months earlier, and bills otherwise. A rise in the funds rate stands in for the paper's last Fed discount-rate increase, since the discount rate is not registered. Yahoo's continuous front months carry roll jumps (#464). The benchmark is 1/N of the eight futures. It is prelive: it trades nothing until promoted."
+horizon: quarterly
+status: prelive
+tickers: [CL, ZC, ZW, ZS, LE, GC, SI, HG]
+datasets:
+  - {dataset: fred, symbol: FEDFUNDS}
+parameters:
+  year: 12
+  step: 0.125
+rule:
+  score: price
+  when: difference(series(fred.FEDFUNDS), lag(series(fred.FEDFUNDS), year)) > $step
+  sizing:
+    weights: equal
+    side: long
+source:
+  cite: Jensen, Johnson and Mercer (2000)
+  published: 2000
+wanted:
+  - dataset: fred
+    provider: Federal Reserve Bank of St. Louis
+    access: key
+    adds: the Fed's daily target range (DFEDTARU, DFEDTARL), so the rule reads the date and the direction of the last policy change, as the paper does, not a twelve-month change in the monthly effective rate
+    expected: enters at the first increase and leaves at the first cut, not months later, so the rule holds commodities in early 2022 and holds bills from the cut of mid-2019
+    impact: medium
+  - dataset: norgate-futures
+    provider: Norgate Data
+    access: paid
+    cost: about USD 270 a year
+    adds: back-adjusted continuous series with a stated roll for the eight commodity futures, and history before 2000
+    expected: removes the roll jumps of Yahoo's front months, and adds the tightening cycles of 1994 and 1999 to 2000 to a sample that has only four
+    impact: medium
