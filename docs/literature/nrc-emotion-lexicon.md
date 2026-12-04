@@ -2,7 +2,7 @@
 
 **Citation.** Saif M. Mohammad and Peter D. Turney (Institute for Information Technology, National Research Council Canada, Ottawa). "Crowdsourcing a word–emotion association lexicon". *Computational Intelligence* 29(3), 2013, pp. 436–465 (Wiley-Blackwell). Preprint [arXiv:1308.6297](https://arxiv.org/abs/1308.6297), one version, submitted on 28 August 2013. The lexicon is the NRC Word-Emotion Association Lexicon (EmoLex), on the [lexicon's page](https://saifmohammad.com/WebPages/NRC-Emotion-Lexicon.htm). The National Research Council Canada funded the work, and its ethics committee approved the survey.
 
-The citation in #812, which was written from memory, agrees with the arXiv page on the authors, the title, the journal, the volume, the issue and the pages. Two mismatches remain. The arXiv HTML header prints "2011" and "Volume: 59", which disagree with the journal's 2013 and volume 29. These look like errors in the template. We did not find a journal DOI on the arXiv page.
+Issue #812 gave the citation from memory. It agrees with the arXiv page on the authors, the title, the journal, the volume, the issue and the pages. Two mismatches remain. The arXiv HTML header prints "2011" and "Volume: 59", which disagree with the journal's 2013 and volume 29. These look like errors in the template. We did not find a journal DOI on the arXiv page.
 
 **Status.** **Used.** [`docs/emotions.md`](../emotions.md) takes its eight emotions from this work (#965), and the hypotheses of #966 use seven of them. The lexicon's word lists are not used. GDELT's GCAM gives counts from WordNet Affect and LIWC, not from EmoLex. So the repo uses the taxonomy and its labels, not the measure.
 
@@ -10,15 +10,15 @@ The citation in #812, which was written from memory, agrees with the arXiv page 
 
 ## Summary
 
-**Claim.** Crowdsourcing can make a large lexicon of words and their emotions quickly and cheaply, with good quality. A question that checks that the annotator knows the word's sense removes most bad answers. The question "is this term *associated* with an emotion" gets more agreement than "does this term *evoke* an emotion".
+**Claim.** Crowdsourcing can make a large lexicon of words and their emotions quickly and cheaply, with good quality. A question that checks that the annotator knows the word's sense removes most bad answers. The question "is this term *associated* with an emotion" brings more agreement than "does this term *evoke* an emotion".
 
 **Method.**
 
 - **Taxonomy.** Plutchik's eight basic emotions: anger, anticipation, disgust, fear, joy, sadness, surprise and trust. Positive and negative polarity are annotated apart from the emotions.
 - **Terms.** 10,170 term–sense pairs in all (Table 1). From the Macquarie Thesaurus come 200 frequent unigrams and 200 frequent bigrams per part of speech, by Google n-gram counts. The Ekman subset of WordNet Affect gives 640 word–sense pairs, and the General Inquirer gives 8,132.
-- **Annotation.** Amazon Mechanical Turk, five annotators per term, one HIT for each sense of each term, \$0.04 a HIT. Each HIT starts with a word-choice question: four words, one correct, three random distractors. An annotator who answers it wrong is dropped for that term. Then the HIT asks the polarity, each of the eight emotions on four levels (not, weakly, moderately, strongly associated), and whether the word is an emotion itself.
+- **Annotation.** Amazon Mechanical Turk, five annotators per term, one HIT for each sense of each term, \$0.04 a HIT. Each HIT starts with a word-choice question: four words, one correct, three random distractors. The authors drop an annotator who answers it wrong for that term. Then the HIT asks the polarity and each of the eight emotions on four levels. The levels are not, weakly, moderately and strongly associated. A last question asks whether the word is an emotion itself.
 - **Cleaning.** Assignments with an unanswered question were dropped (about 2,666). So were the assignments of 1,045 terms whose word-choice question was bad (5,225). An annotator with less than 66.67% of word-choice answers right lost all their assignments. 111 annotators more than two standard deviations from the mean agreement with the majority were dropped.
-- **Agreement.** Percentage of terms on which three, four or five of five annotators agree, and Fleiss's κ on two levels (associated or not), read with Landis and Koch's bands. A pilot of about 2,100 terms compared "associated" with "evokes".
+- **Agreement.** The percentage of terms on which three, four or five of five annotators agree. Also Fleiss's κ on two levels (associated or not), with Landis and Koch's bands. A pilot of about 2,100 terms compared "associated" with "evokes".
 - **Checks.** The emotions given to WordNet Affect's terms and to the General Inquirer's positive and negative terms. No statistic of accuracy against these lists is given, and no outcome outside the annotations is predicted.
 
 **Findings, as the source reports them.** All numbers are from the arXiv HTML text.
@@ -40,7 +40,7 @@ The citation in #812, which was written from memory, agrees with the arXiv page 
 | Table 6, two levels | At least four of five agree (micro-average) | 84.7% |
 | Table 8, Fleiss's κ, two levels | anger, disgust, fear, joy, sadness | 0.39, 0.31, 0.32, 0.36, 0.39 (fair) |
 | Table 8, Fleiss's κ, two levels | anticipation, surprise | 0.14, 0.18 (slight) |
-| Table 8, Fleiss's κ, two levels | trust; micro-average | 0.24; 0.29 (fair) |
+| Table 8, Fleiss's κ, two levels | trust, micro-average | 0.24, 0.29 (fair) |
 | Table 9, pilot, all five agree | "evokes" against "associated" (micro-average) | 55.8% against 61.0% |
 | Table 14, Fleiss's κ, polarity | negative, positive, micro-average | 0.62, 0.45, 0.54 |
 | Q12 | Terms judged an emotion themselves | 826 of 8,883 (9.3%) |
