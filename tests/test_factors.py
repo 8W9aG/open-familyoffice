@@ -247,3 +247,40 @@ def test_an_hourly_run_is_fitted_on_its_days():
     for name, e in daily.items():
         span = 200 / 200.5 if name.endswith(": a year") else 1  # the last day ends 12 hours on
         assert hourly[name].value == pytest.approx(e.value * span, rel=1e-6, abs=1e-9), name
+
+
+def test_a_period_with_no_factor_day_joins_the_next_one_that_has_one():
+    times = [START + i * DAY for i in range(6)]
+    y = [0.01, 0.02, 0.03, 0.04, 0.05]
+    values = [[0.1, None, None, 0.2, None]]  # a weekend, then a weekday, then the newest day
+    rows, last = factors.on_factor_days(times, y, values)
+    assert rows == [(1, (pytest.approx(0.01), [0.1])),
+                    (3, (pytest.approx(1.02 * 1.03 * 1.04 - 1), [0.2]))]  # fmt: skip
+    assert last == times[4]
+    assert factors.on_factor_days(times, y, [[None] * 5]) == ([], times[0])
+
+
+def test_a_seven_day_run_s_weekends_join_monday_and_nothing_is_left_out():
+    run, times, records, y, _ = world(n=210)
+    weekdays = {s: [ln for ln in lines if datetime.fromisoformat(ln["time"]).weekday() < 5]
+                for s, lines in records.items()}  # fmt: skip
+    out = factors.report(run, times, weekdays, AT)
+    assert out[f"{FF5}: periods"] == Estimate(150)  # 30 weeks of 5 factor days
+    assert out[f"{FF5}: left out"] == Estimate(0)  # the run ends on a Monday's factor day
+    per_year = 150 / (210 / 365.25)
+    assert out[f"{FF5} alpha: a year"].value == pytest.approx(
+        factors.fit(*_joined(y, times), betas.LAGS)[0][0].value * per_year)  # fmt: skip
+
+
+def _joined(y, times):
+    """The returns and the planted factors joined on weekdays, as the fit joins them."""
+    _, _, _, _, cols = world(n=210)
+    out, xs, growth = [], [[] for _ in PLANTED], 1.0
+    for i, end in enumerate(times[1:]):
+        growth *= 1 + y[i]
+        if end.weekday() < 5:
+            out.append(growth - 1)
+            for k, c in enumerate(PLANTED):
+                xs[k].append(cols[c][i])
+            growth = 1.0
+    return out, xs

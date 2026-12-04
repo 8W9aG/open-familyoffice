@@ -143,24 +143,24 @@ def fits(times: Sequence[datetime], y: Sequence[float], records: Records,
         For each model with :data:`PER_COEFFICIENT` periods or more for each coefficient:
         "<model> alpha: a year", the intercept times the periods a year;
         "<model> <column>: loading" for each factor; "<model>: R²"; "<model>: periods", the
-        periods fitted; and "<model>: left out", the periods with no value of some factor.
-        A period is a day for a run of hourly periods. A model with too few periods gives
-        nothing.
+        periods fitted (:func:`on_factor_days`); and "<model>: left out", the periods after
+        the last day with every factor's value. A period is a day for a run of hourly
+        periods. A model with too few periods gives nothing.
     """
     times, y = by_day(times, y)
     out: dict[str, Estimate] = {}
     for model, columns in MODELS.items():
         values = [compounded(records, s, at, times) for s in columns.values()]
-        known = zip(y, *values, strict=True)  # pragma: no mutate, equivalent: one per period
-        rows = [(r, xs) for r, *xs in known if all(v is not None for v in xs)]
+        rows, last = on_factor_days(times, y, values)
         if len(rows) < PER_COEFFICIENT * (len(columns) + 1):
             continue
-        ys = [r for r, _ in rows]
-        each = zip(*(xs for _, xs in rows), strict=True)  # pragma: no mutate, equivalent: one size
+        ys = [r for _, (r, _) in rows]
+        xs_of = [xs for _, (_, xs) in rows]
+        each = zip(*xs_of, strict=True)  # pragma: no mutate, equivalent: one size
         # A fit has 15 periods or more, so each of the :data:`LAGS` lags has periods.
         found, r2 = fit(ys, [list(c) for c in each], LAGS)
         # A fit has periods, so the run spans more than an instant.
-        per_year = len(y) / ((times[-1] - times[0]).total_seconds() / (365.25 * 86400))
+        per_year = len(rows) / ((last - times[0]).total_seconds() / (365.25 * 86400))
         alpha = found[0]  # its error is always known: ``betas.regression`` gives one
         se = (alpha.se or 0.0) * per_year  # pragma: no mutate, equivalent: never None
         yearly = Estimate(alpha.value * per_year, se)
@@ -168,8 +168,36 @@ def fits(times: Sequence[datetime], y: Sequence[float], records: Records,
         loadings = zip(columns, found[1:], strict=True)  # pragma: no mutate, equivalent: one each
         out |= {f"{model} {c}{LOADING}": e for c, e in loadings}
         out |= {f"{model}{R2}": Estimate(r2), f"{model}{PERIODS}": Estimate(len(rows)),
-                f"{model}{LEFT_OUT}": Estimate(len(y) - len(rows))}  # fmt: skip
+                f"{model}{LEFT_OUT}": Estimate(len(y) - sum(n for n, _ in rows))}  # fmt: skip
     return out
+
+
+def on_factor_days(
+    times: Sequence[datetime], y: Sequence[float], values: Sequence[Sequence[float | None]]
+) -> tuple[list[Any], datetime]:
+    """The periods joined so that each ends on a day with every factor's value.
+
+    The factors have weekdays only. Monday's value covers Friday's close to Monday's close.
+    So a period with no factor day, such as a crypto weekend, is compounded into the next
+    period that has one. The periods after the last such day have no factor value.
+
+    Args:
+        times: The times, from the first start to the last end.
+        y: Each period's return.
+        values: Each factor's return over each period, or None for a period without one.
+
+    Returns:
+        Each joined period as ``(its periods, (its return, each factor's return))``, and
+        the end of the last one. The end is the first start when no period has every factor.
+    """
+    rows: list[Any] = []
+    growth, count, last = 1.0, 0, times[0]
+    for end, r, *xs in zip(times[1:], y, *values, strict=True):  # pragma: no mutate, one size
+        growth, count = growth * (1 + r), count + 1
+        if all(v is not None for v in xs):
+            rows.append((count, (growth - 1, xs)))
+            growth, count, last = 1.0, 0, end
+    return rows, last
 
 
 def recorded(metrics: Mapping[str, Any]) -> dict[str, dict[str, Any]]:
