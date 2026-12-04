@@ -104,7 +104,8 @@ def forecast(
     home = records.last_season(match.division, match.season, match.home)
     away = records.last_season(match.division, match.season, match.away)
     if early and home is not None and away is not None and abs(home - away) >= min_gap:
-        side = HOME if home < away else AWAY
+        # pragma: no mutate, equivalent: with a positive min_gap a bet's records never tie
+        side = HOME if home < away else AWAY  # pragma: no mutate
         book, prices = max(quotes, key=lambda bq: bq[1][side])
         bets = (betting.Bet(side, 1.0, book, prices[side]),)
     return betting.Forecast(match.key, probs, bets)

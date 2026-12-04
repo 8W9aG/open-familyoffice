@@ -126,3 +126,16 @@ def test_step_reads_history_once_and_forecasts_each_priced_fixture() -> None:
     assert same is records
     assert records.seen == len(more)
     assert records.points[("D2", "2324", "Weak")] == [1]
+
+
+def test_an_unplayed_match_does_not_stop_the_reading() -> None:
+    records = _records([_match("Strong", "Weak", None, "2223"), *LAST])
+    assert records.last_season("D2", "2324", "Strong") == 3.0
+
+
+def test_the_bet_is_at_the_best_price_of_any_book() -> None:
+    books = {"B365": (2.4, 3.4, 3.9), "WH": (2.1, 3.3, 3.8)}
+    fixture = _match("Weak", "Strong", None, books=books)
+    fc = fss.forecast(fixture, _records(LAST), 31, 0.5)
+    assert fc is not None
+    assert fc.bets == (betting.Bet(0, 1.0, "B365", 2.4),)
