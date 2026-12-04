@@ -1,0 +1,16 @@
+{
+  "id": "draw-1204142317",
+  "drawn_at": "2026-12-04T14:23:17.048651+00:00",
+  "seed": 48651,
+  "kind": "strategies",
+  "mode": "revise",
+  "market": "equities",
+  "horizon": "monthly",
+  "unit": "spin-offs",
+  "notes": [],
+  "redraws": [
+    "market options: no registered dataset prices it"
+  ],
+  "suggestions": {},
+  "branch": "experiment/draw-1204142317"
+}
