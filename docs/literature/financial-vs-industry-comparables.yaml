@@ -1,0 +1,4 @@
+credit: Jiang, Johnson & O'Cofaigh, 2026
+section: 'Evaluation: Sharpe inference and overfitting'
+status: planned
+why: Comps chosen on 78 quarterly statement items fit valuation multiples with R² 68.8%, against 14.7% for industry medians, and only 11% share the industry. The return test is two weak slopes, with no portfolio or costs. #1976 tests nearest neighbours on sec-xbrl ratios first.

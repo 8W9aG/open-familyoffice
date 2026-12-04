@@ -1,0 +1,4 @@
+credit: Engelberg et al., 2026
+section: Forecasts, calibration and scoring
+status: used
+why: Entity neutering changes the text and chronologically consistent models change the model. At most 12% to 36% of a news signal's gain came from lookahead. It supports O10's rule to count only evidence after a model's release, and #1973 adds the comparison with an admissible model.
