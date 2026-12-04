@@ -19,8 +19,8 @@ from open_familyoffice.trials import Ledger  # noqa: E402
 
 
 def _trade(ticker="AAA", filed="2020-01-02", side="buy", kind="stock", owner="self",
-           member="M1", low=1001.0, high=15000.0):  # fmt: skip
-    report = congress.Report("house", member, "1", filed)
+           member="M1", low=1001.0, high=15000.0, chamber="house"):  # fmt: skip
+    report = congress.Report(chamber, member, "1", filed)
     return congress.Trade(report, filed, owner, ticker, kind, side, low, high)
 
 
@@ -49,6 +49,7 @@ def test_events_keep_stock_buys_and_sells_filed_from_the_first_day():
               _trade(side="exchange"), _trade(filed="2017-12-01"), _trade(ticker="  ")]  # fmt: skip
     evs, dropped = cb.events(trades, first="2018-04-18")
     assert [(e.ticker, e.side) for e in evs] == [("AAA", "buy"), ("BRK-B", "sell")]
+    assert {e.chamber for e in evs} == {"house"}
     assert evs[0].amount == pytest.approx(8000.5)
     assert dropped == {"not a stock": 1, "an exchange": 1, "filed before 2018-04-18": 1,
                        "no ticker": 1}  # fmt: skip
@@ -151,7 +152,8 @@ def test_the_run_writes_every_row_and_records_nine_trials(tmp_path, monkeypatch)
     series = {s: dict(zip(p.days, p.prices[:, j], strict=True)) for j, s in enumerate(p.tickers)}
     series["SPY"] = dict(zip(p.days, p.benchmark, strict=True))
     trades = [_trade(filed=d, member=f"M{i % 3}", owner=("self", "spouse")[i % 2],
-                     ticker=("AAA", "BBB")[i % 2], side=("buy", "sell")[i % 3 == 0])
+                     ticker=("AAA", "BBB")[i % 2], side=("buy", "sell")[i % 3 == 0],
+                     chamber=("house", "senate")[i % 4 == 1])
               for i, d in enumerate(_days(60, date(2020, 2, 1)))]  # fmt: skip
     monkeypatch.setattr(run.congress, "kept", lambda _root: trades)
     monkeypatch.setattr(run, "prices", lambda _shared, _symbols, _now: series)
@@ -161,7 +163,13 @@ def test_the_run_writes_every_row_and_records_nine_trials(tmp_path, monkeypatch)
     run.main.callback(tmp_path / "staging", out)
     rows = [json.loads(line) for line in out.read_text().splitlines()]
     kinds = [r["kind"] for r in rows]
-    assert kinds == ["sample"] + ["trial"] * 9 + ["tails"] * 3 + ["owner", "path", "path"]
+    assert kinds[:14] == ["sample"] + ["trial"] * 9 + ["tails"] * 3 + ["owner"]
+    assert kinds[14:] == ["chamber"] * 3 + ["path", "path"]
+    assert rows[0]["chambers"] == {"house": 45, "senate": 15}
+    split = rows[14]
+    assert split["hold"] == 20 and split["house"]["n"] and split["senate"]["n"]
+    assert split["difference"]["mean"] == pytest.approx(split["house"]["mean"]
+                                                        - split["senate"]["mean"])  # fmt: skip
     assert rows[0]["events"] == 60 and rows[0]["priced"] == 3
     assert (rows[0]["trades"], rows[0]["members"], rows[0]["buys"] + rows[0]["sells"]) == (
         60,

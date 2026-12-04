@@ -31,7 +31,7 @@ from open_familyoffice.congress import Trade
 HOLDS = (20, 60, 120)  # trading days held
 WEIGHTS = ("equal", "amount", "member")  # how the events in a trial are weighted
 TRIALS = tuple((hold, weight) for hold in HOLDS for weight in WEIGHTS)  # the nine, in order
-FIRST = "2018-04-18"  # the first filing date with parsed trades (#1167 holds the earlier ones)
+FIRST = "2014-01-01"  # the first year with parsed trades in either chamber (#1167, #1386)
 BENCHMARK = "SPY"
 ORDER = 10_000.0  # an order's size in US dollars, for the commission
 SPREAD = 0.0005  # half the bid-ask spread, paid on each side of a round trip
@@ -52,6 +52,7 @@ class Event:
         owner: "self", "spouse", "joint", "child" or the Senate's own word.
         side: "buy" or "sell".
         amount: The amount bracket's midpoint, in US dollars.
+        chamber: "house" or "senate", the chamber whose site filed the report.
     """
 
     ticker: str
@@ -60,6 +61,7 @@ class Event:
     owner: str
     side: str
     amount: float
+    chamber: str
 
 
 def symbol(ticker: str) -> str:
@@ -96,7 +98,7 @@ def events(trades: Iterable[Trade], first: str = FIRST) -> tuple[list[Event], Co
             dropped["no ticker"] += 1
         else:
             out.append(Event(symbol(t.ticker), t.report.filed, t.report.member, t.owner,
-                             t.side, (t.low + t.high) / 2))  # fmt: skip
+                             t.side, (t.low + t.high) / 2, t.report.chamber))  # fmt: skip
     return sorted(out, key=lambda e: (e.filed, e.ticker)), dropped
 
 
