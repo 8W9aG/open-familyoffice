@@ -1,0 +1,17 @@
+{
+  "id": "draw-1204031326",
+  "drawn_at": "2026-12-04T03:13:26.612652+00:00",
+  "seed": 612652,
+  "kind": "strategies",
+  "mode": "revise",
+  "market": "crypto",
+  "horizon": "weekly",
+  "unit": "crypto-momentum-90d",
+  "notes": [],
+  "redraws": [
+    "market options: no registered dataset prices it",
+    "market futures options: no registered dataset prices it"
+  ],
+  "suggestions": {},
+  "branch": "experiment/draw-1204031326"
+}
