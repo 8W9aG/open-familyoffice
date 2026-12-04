@@ -177,7 +177,7 @@ A node is a mapping with one operator:
 | Field | What it is |
 | --- | --- |
 | `weights` | `equal`; `score`, the distance of the score from 0 (long and sign) or from the mean (long-short); or `inverse_volatility`, 1/σ of one-bar changes over `window` |
-| `side` | One of three. `long` holds long only. `long_short` holds half the gross long and half short. `sign` holds each ticker long if its score is above 0 and short if below, so one ticker can be held either way. With `sign`, each side's share of the gross is its share of the tickers held |
+| `side` | One of three. `long` holds long only. `long_short` holds half the gross long and half short. `sign` holds each ticker long if its score is above 0 and short if below, so one ticker can be held either way. With `sign`, each side's share of the gross is its share of the tickers held. `long` doesn't filter on the score: without `top`, it holds every ticker, also one with a score below 0. `equal` and `inverse_volatility` weights don't read the score. So a rule that holds only the tickers with a positive score needs a `when`, such as `when: return(price, lookback) > $zero` (#1870) |
 | `top` | optional: hold the best `top` scores long, and with `long_short` or `sign` the worst `top` short. Without it, `long_short` holds every ticker above the mean long and every one below it short |
 | `window` | the bars that `inverse_volatility` and `target_volatility` read |
 | `cap` | optional: a cap on each share, from 0 to 1. The rest stays in cash |

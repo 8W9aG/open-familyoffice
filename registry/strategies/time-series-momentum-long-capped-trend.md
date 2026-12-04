@@ -2,6 +2,12 @@
 
 A new trial in the `time-series-momentum` family, from issue #1870, not from a draw. Every earlier unit stays published unchanged. This thesis was written before any test.
 
+## In brief
+
+- **Claim:** The capped long-only trend rule, run with the trend filter that time-series-momentum-long-capped omitted, beats that unfiltered capped book.
+- **Rule:** Each month, hold each of the six assets long if its 252-day return is positive, weighted by inverse volatility, capped at a third, else bills.
+- **Result:** Sharpe +0.54 against buy and hold's +0.47 from 1994 to 2026, with a drawdown of 21% against 49%; rejected.
+
 ## What failed in `time-series-momentum-long-capped`
 
 Its write-up and description say it holds only those of SPY, TLT, GLD, USO, EURUSD and BTC-USD whose 252-day return is above zero, each capped at a third. Its spec has `side: long` with no `top` and no `when`, and `weights: inverse_volatility` doesn't read the score. So its backtest held all six assets every month, with time in market 1.0 (`backtests/time-series-momentum-long-capped.json`). Its mean gross exposure of 80.7% came from the cap alone, mostly before the other five listed. Its recorded net Sharpe ratio is +0.51, with a drawdown of −22.7%, and its verdict is rejected.
@@ -29,3 +35,32 @@ As for `time-series-momentum-long-trend`: a long-only trend rule moves an asset 
 Expected: a time in market below 1.0, a net Sharpe ratio above `time-series-momentum-long-capped`'s +0.51, and a drawdown no deeper than its −22.7%.
 
 Refuted if the net Sharpe ratio is at or below +0.51, or the drawdown is deeper than −22.7%.
+
+## The result
+
+The test: `uv run python scripts/backtest.py time-series-momentum-long-capped-trend --family`, on Yahoo's prices (Coinbase Exchange's for BTC-USD, #1701) from 1994-02-02 to 2026-12-03 (9,665 periods), with idle cash at the three-month bill rate, FX carry and UK tax.
+
+**Verdict label: rejected.** The deflated Sharpe ratio is 0.882 against the level 0.95, over the family's 14 trials. StepM rejects a zero alpha. The mean excess over the benchmark after costs and tax is −0.000139 a period.
+
+| Metric | This trial, net | `time-series-momentum-long-capped`, net | Buy and hold (SPY only until the others list, #1184) | 1/N, from each listing |
+| --- | --- | --- | --- | --- |
+| Total | +762.1% | +631.4% | +1,826.3% | |
+| A year | +6.8% | +6.2% | +9.4% | +9.0% |
+| Volatility | 8.1% | 7.5% | 16.7% | |
+| Sharpe ratio | +0.54 | +0.51 | +0.47 | +0.66 |
+| Max drawdown | −20.7% | −22.7% | −49.4% | −46.7% |
+
+Time in market was 91.3%, against 100% for `time-series-momentum-long-capped`, and the mean gross exposure was 64.9%, against 80.7%. Costs came to 52.3% of capital, 19% of the Sharpe ratio before costs. Turnover was 0.69% a rebalance, against 0.14%. Capital efficiency was 0.067.
+
+**After the source.** Moskowitz, Ooi and Pedersen's sample ends in 2009. Before 2010 the net Sharpe ratio was 1.04 against the benchmark's 0.49. After it, 0.75 against 0.79, over 5,601 periods: the edge over the benchmark didn't hold after the source.
+
+**The thesis held.** It named a net Sharpe ratio at or below +0.51, or a drawdown deeper than −22.7%, as refutations, and neither applies. The filter lifted the Sharpe ratio from +0.51 to +0.54 and cut the drawdown from −22.7% to −20.7%. It beats buy and hold on Sharpe ratio, but not 1/N from each listing, and its mean excess over the benchmark is negative. The DSR, 0.882 over 14 trials, is below the level. So the capped rule that `time-series-momentum-long-capped`'s write-up describes is rejected too, as the unfiltered book was.
+
+## What it did without
+
+- **A full 1/N column before each listing.** The buy-and-hold column holds only SPY until the others list (#1184).
+- **Equal risk per asset.** The cap bounds each share. It doesn't size each asset to its own risk target, as Moskowitz, Ooi and Pedersen do.
+
+## Literature issues opened
+
+None. Its sources are reviewed already.
