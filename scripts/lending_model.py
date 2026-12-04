@@ -13,6 +13,7 @@ import math
 import random
 import statistics
 from collections.abc import Sequence
+from itertools import pairwise
 from typing import Any
 
 import cryptovol_model as cm
@@ -254,4 +255,4 @@ def autocorrelation(values: Sequence[float]) -> float:
     """
     mean = statistics.fmean(values)
     dev = [v - mean for v in values]
-    return math.fsum(a * b for a, b in zip(dev, dev[1:])) / math.fsum(d * d for d in dev)
+    return math.fsum(a * b for a, b in pairwise(dev)) / math.fsum(d * d for d in dev)
