@@ -19,7 +19,7 @@ from typing import Any
 
 import numpy as np
 
-from open_familyoffice import emotions, fxcarry, pair_reads, wikipedia
+from open_familyoffice import emotion_reads, fxcarry, pair_reads, wikipedia
 from open_familyoffice.actions import DIVIDEND, total_index
 from open_familyoffice.bartime import acting, event_stamps, hours, in_window, month_days, weekend
 from open_familyoffice.feed import Readings as Feed
@@ -306,13 +306,13 @@ class Context:
             (``asof``), only the values visible then count. A ``ticker`` is
             :func:`pair_reads.aligned`. ``views`` is the ticker's article's views, aligned
             as a ``series`` is (:meth:`views`). ``carry`` is :func:`fxcarry.on_bars`, and
-            ``emotion`` is :func:`emotions.on_bars`. Any other input counts all.
+            ``emotion`` is :func:`emotion_reads.on_bars`. Any other input counts all.
         """
         if op == "ticker":  # another ticker's close, on this ticker's bars (#1188)
             return pair_reads.aligned(self, args["id"])
         if op in ("views", "carry", "emotion"):  # on the ticker's bars (#1334, #1415, #1986)
             xs = (self.views() if op == "views" else fxcarry.on_bars(self) if op == "carry"
-                  else emotions.on_bars(self, args["name"]))  # fmt: skip
+                  else emotion_reads.on_bars(self, args["name"]))  # fmt: skip
             return xs, len(xs)
         if op == "series" and self.on_bars:
             xs = self.aligned(args)

@@ -5,7 +5,7 @@ from datetime import UTC, datetime, timedelta
 
 import pytest
 
-from open_familyoffice import emotions, expr, gdelt, spec, strategies, tick
+from open_familyoffice import emotion_reads, emotions, expr, gdelt, spec, strategies, tick
 from open_familyoffice.interpreter import Context, interpret, value
 from open_familyoffice.store import KNOWN, Bar
 from open_familyoffice.units import Dataset, Registry, Source, Strategy, Ticker
@@ -95,8 +95,6 @@ def test_a_jump_counts_once_at_the_first_bar_that_can_see_it():
     days = emotions.daily(series[NEWS["A"]])
     with pytest.MonkeyPatch.context() as mp:
         mp.setattr(emotions, "WINDOW", 2)
-        mp.setattr(strategies.Data, "emotion", lambda self, t, n: emotions.jumps(
-            emotions.daily(self.series.get(NEWS[t], [])), n, window=2))  # fmt: skip
         jump = emotions.jumps(days, "fear", window=2)[0].values["value"]
         ctx = Context(data, ("A",), {}, "A", start + 6 * DAY)
         # The bars of 1 to 6 January, newest first: the jump shows on 4 January only.
@@ -120,22 +118,55 @@ def test_a_jump_counts_once_at_the_first_bar_that_can_see_it():
 def test_the_largest_jump_since_the_bar_before_counts_and_a_later_one_waits():
     start = datetime(2025, 1, 1, tzinfo=UTC)
     data = strategies.Data(_registry(), {PX["A"]: _closes(start, 2)})
-    late = (start + 5 * DAY).timestamp()
-    found = [Bar("x", {"value": 1.0, KNOWN: start.timestamp() + 1}),
-             Bar("y", {"value": 4.0, KNOWN: start.timestamp() + 2}),
-             Bar("z", {"value": 9.0, KNOWN: late})]  # fmt: skip
+    found = [(start.timestamp() + 1, 1.0), (start.timestamp() + 2, 4.0),
+             ((start + 5 * DAY).timestamp(), 9.0)]  # fmt: skip
+    kept = emotion_reads.News([], jumps={"fear": found})
     with pytest.MonkeyPatch.context() as mp:
-        mp.setattr(strategies.Data, "emotion", lambda self, t, n: found)
+        mp.setattr(emotion_reads, "news", lambda ctx: kept)
         ctx = Context(data, ("A",), {}, "A", start + 2 * DAY)
         # Both early jumps are public by the second bar, read at now: the larger counts. The
         # one public on 6 January is after now, so no bar sees it.
-        assert emotions.on_bars(ctx, "fear") == [0.0, 4.0]
+        assert emotion_reads.on_bars(ctx, "fear") == [0.0, 4.0]
+        assert emotion_reads.on_bars(ctx, "joy") == [0.0, 0.0]
         # A reading before the newest bar's own time still reads that bar at its own time.
-        found[2] = Bar("z", {"value": 9.0, KNOWN: start.timestamp() + 18 * 3600})
+        found[2] = (start.timestamp() + 18 * 3600, 9.0)
         early = Context(data, ("A",), {}, "A", start + timedelta(hours=12))
-        assert emotions.on_bars(early, "fear") == [0.0, 9.0]
+        assert emotion_reads.on_bars(early, "fear") == [0.0, 9.0]
         empty = strategies.Data(_registry(), {PX["A"]: []})
-        assert emotions.on_bars(Context(empty, ("A",), {}, "A", start), "fear") == []
+        assert emotion_reads.on_bars(Context(empty, ("A",), {}, "A", start), "fear") == []
+
+
+def test_the_reading_keeps_its_work_and_agrees_with_the_jumps_of_the_whole_series():
+    start = datetime(2025, 1, 1, tzinfo=UTC)
+    fears = [1.0, 3.0, 2.0, 2.0, 2.0, 8.0, 1.0, 5.0]
+    bars = _news(start, fears)
+    quiet = Bar((start + 8 * DAY + timedelta(hours=1)).isoformat(), {"mentions": 0.0, "words": 0.0})
+    unscored = Bar(
+        (start + 9 * DAY + timedelta(hours=1)).isoformat(), {"mentions": 1.0, "words": 0.0}
+    )
+    whole = [*bars, quiet, unscored]
+    feed: list[Bar] = []  # the feed's list, which grows in place as the run moves on
+    data = strategies.Data(_registry(), {NEWS["A"]: feed})
+    history: dict = {}
+    with pytest.MonkeyPatch.context() as mp:
+        mp.setattr(emotions, "WINDOW", 3)
+        for day in range(1, 12):
+            feed.extend(b for b in whole[len(feed):]
+                        if datetime.fromisoformat(b.time) < start + day * DAY)  # fmt: skip
+            ctx = Context(data, ("A",), {}, "A", start + day * DAY, history=history)
+            kept = emotion_reads.news(ctx)
+        expected = emotions.jumps(emotions.daily(whole), "fear", window=3)
+        assert kept.jumps["fear"] == [(b.values[KNOWN], b.values["value"]) for b in expected]
+        assert kept.scores["fear"] == fears  # the quiet and unscored days add no score
+        assert kept.open == {} and kept.seen == len(whole)
+        # A new list, as when the feed rebuilds its view, starts the work again.
+        rebuilt = strategies.Data(_registry(), {NEWS["A"]: list(whole)})
+        again = emotion_reads.news(Context(rebuilt, ("A",), {}, "A", start + 11 * DAY,
+                                           history=history))  # fmt: skip
+        assert again is not kept and again.jumps == kept.jumps
+        # A flat window has no jump.
+        flat = strategies.Data(_registry(), {NEWS["B"]: _news(start, [2.0] * 5)})
+        assert emotion_reads.news(Context(flat, ("B",), {}, "B", start + 6 * DAY)).jumps == {}
 
 
 def test_data_reads_a_ticker_s_jumps_from_its_gdelt_series():
