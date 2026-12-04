@@ -12,8 +12,8 @@ import pytest
 from open_familyoffice.fetchers import clear_xbrl
 
 # mutmut wraps each function of a mutated file in a trampoline, which doubles the call depth.
-# The expression parser recurses once per level of a rule, and the deepest rule in the
-# registry then passes Python's default limit of 1,000 while the tests load it (#1986).
+# The expression parser recurses once per level of a rule. So the deepest rule in the registry
+# then passes Python's default limit of 1,000 while the tests load it (#1986).
 sys.setrecursionlimit(max(sys.getrecursionlimit(), 4000))
 
 
