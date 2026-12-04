@@ -1,0 +1,16 @@
+{
+  "id": "draw-1204211755",
+  "drawn_at": "2026-12-04T21:17:55.806218+00:00",
+  "seed": 806218,
+  "kind": "strategies",
+  "mode": "revise",
+  "market": "commodities",
+  "horizon": "monthly",
+  "unit": "commodities-breakeven-trend",
+  "notes": [],
+  "redraws": [
+    "market options: no registered dataset prices it"
+  ],
+  "suggestions": {},
+  "branch": "experiment/draw-1204211755"
+}
