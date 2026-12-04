@@ -37,6 +37,9 @@ class Run:
         ruined: The end time of the period that lost all the capital, or None (#1069).
         bill_gaps: The periods with no known bill rate: those before the first known rate,
             then those after it (#1190).
+        drags: Each period's trading costs in return units: its return before those costs
+            minus its net return (#1873). Each is a share of that period's capital, so,
+            unlike ``costs``, it doesn't grow with the wealth.
     """
 
     times: tuple[str, ...]
@@ -56,3 +59,4 @@ class Run:
     touched: int = 0
     ruined: str | None = None
     bill_gaps: tuple[int, int] = (0, 0)
+    drags: tuple[float, ...] = ()

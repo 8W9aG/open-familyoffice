@@ -197,7 +197,7 @@ def simulate(m: Market, policy: Policy, model: CostModel, capital: float,  # lon
         The run.
     """
     weights, units = dict[str, float](), dict[str, float]()  # units: what the tax matching reads
-    returns, trades, turnovers, held, bills = [], [], [], [], []
+    returns, trades, turnovers, held, bills, drags = [], [], [], [], [], []
     costs, short, financed, last = 0.0, False, 0.0, None
     worst, capped, unvolumed = 0.0, 0, 0  # the fills against their bars' volume (#383)
     unfilled, touched = 0, 0  # maker orders that didn't trade through (#439)
@@ -277,6 +277,7 @@ def simulate(m: Market, policy: Policy, model: CostModel, capital: float,  # lon
         fee = cash.financing(funded, cash.days(start, end), model) * capital
         after = (capital - cost) * (1 + gross) - fee
         returns.append(max(after, 0.0) / capital - 1)  # a loss stops at all the capital
+        drags.append(cost * (1 + gross) / capital)  # the return that the costs took (#1873)
         held.append(dict(target))
         if after <= 0:  # no capital is left to trade, so the run stops in ruin (#1069)
             ruined, costs, financed = end.isoformat(), costs + cost, financed + fee
@@ -290,11 +291,12 @@ def simulate(m: Market, policy: Policy, model: CostModel, capital: float,  # lon
     rest = m.times[len(returns) + 1 :]  # after a ruin, each period holds nothing
     returns, turnovers = returns + [0.0] * len(rest), turnovers + [0.0] * len(rest)
     held, bills = held + [{} for _ in rest], bills + [m.cash.get(t, 0.0) for t in rest]
+    drags += [0.0] * len(rest)
     return Run(tuple(t.isoformat() for t in m.times[1:]), tuple(returns),
                statistics.fmean(turnovers), costs, tuple(trades), short, tuple(held),
                tuple(bills) if m.cash else (), financed, worst, capped, unvolumed,
                tuple(received), unfilled, touched, ruined,
-               cash.gaps(m.cash, m.times[1:]))  # fmt: skip
+               cash.gaps(m.cash, m.times[1:]), tuple(drags))  # fmt: skip
 
 
 def benchmark_runs(m: Market, tickers: Sequence[str], model: CostModel, capital: float,
