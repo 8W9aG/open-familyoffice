@@ -1,0 +1,5 @@
+credit: Wang, Rachev & Fabozzi, 2026
+section: Data sources and point-in-time data
+status: not applicable
+why: 'A point-in-time encoder reads 8-K filings; text explains 5.5% of event-day return variance, 11% of its move reverses in a week, and a weekly sort earns 38.9 bp before costs but 0.3 bp in the largest third. The repo has no 8-K text, and #1863 reviews the encoder for O10.'
+title: Accounting for News (Wang, Rachev & Fabozzi)
