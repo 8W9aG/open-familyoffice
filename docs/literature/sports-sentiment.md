@@ -1,6 +1,6 @@
 # Sports Sentiment and Stock Returns
 
-**Citation.** Alex Edmans (Wharton School, University of Pennsylvania), Diego García (Kenan-Flagler Business School, University of North Carolina at Chapel Hill) and Øyvind Norli (Norwegian School of Management). "Sports Sentiment and Stock Returns." *The Journal of Finance* 62(4), August 2007, pp. 1967–1998. [doi.org/10.1111/j.1540-6261.2007.01262.x](https://doi.org/10.1111/j.1540-6261.2007.01262.x). Open copy of the published article on [Edmans's site](https://alexedmans.com/wp-content/uploads/2024/06/Soccer.pdf). The paper is chapter 2 of Edmans's MIT Sloan thesis. It joins two earlier papers, "Football and Stock Returns" (García and Norli) and "Soccer, Sentiment, and Stocks" (Edmans). The paper names no funding. Soccer results come from www.rdasilva.demon.co.uk, ratings from www.eloratings.net, and index returns and volume from Datastream. The paper links no code or data. The citation in #812 was correct.
+**Citation.** Alex Edmans (Wharton School, University of Pennsylvania). Diego García (Kenan-Flagler Business School, University of North Carolina at Chapel Hill). Øyvind Norli (Norwegian School of Management). "Sports Sentiment and Stock Returns." *The Journal of Finance* 62(4), August 2007, pp. 1967–1998. [doi.org/10.1111/j.1540-6261.2007.01262.x](https://doi.org/10.1111/j.1540-6261.2007.01262.x). Open copy of the published article on [Edmans's site](https://alexedmans.com/wp-content/uploads/2024/06/Soccer.pdf). The paper is chapter 2 of Edmans's MIT Sloan thesis. It joins two earlier papers, "Football and Stock Returns" (García and Norli) and "Soccer, Sentiment, and Stocks" (Edmans). The paper names no funding. Soccer results come from www.rdasilva.demon.co.uk, ratings from www.eloratings.net, and index returns and volume from Datastream. The paper links no code or data. The citation in #812 was correct.
 
 **Status.** **Planned.** #1912 tests the loss effect out of sample, from 2005, on country ETFs, after costs. No code or strategy depends on the paper yet.
 
@@ -12,7 +12,7 @@
 
 **Method.**
 
-- **Events.** 1,162 soccer matches by 39 countries, 1973–2004: 638 wins and 524 losses. They are all World Cup and continental-cup games (European Championship, Copa America, Asian Cup), and 406 "close" qualifying games. A qualifier is close when the two Elo ratings differ by less than 125 points, after 100 points go to the home team. The US and Canada are left out, because club sports dominate there. A second sample has 1,550 cricket, rugby, ice hockey and basketball matches for 24 countries.
+- **Events.** 1,162 soccer matches by 39 countries, 1973–2004: 638 wins and 524 losses. They are all World Cup and continental-cup games (European Championship, Copa America, Asian Cup), and 406 "close" qualifying games. A qualifier is close when the two Elo ratings differ by less than 125 points, after 100 points go to the home team. The authors leave out the US and Canada, because club sports dominate there. A second sample has 1,550 cricket, rugby, ice hockey and basketball matches for 24 countries.
 - **Returns.** Datastream total-return indices (price indices where no total-return index exists), as daily log returns in local currency. The event day is the first trading day after the match.
 - **Abnormal return.** Model (1) regresses each country's return on its own lag, the world index return at `t − 1`, `t` and `t + 1`, weekday dummies and holiday dummies. The residual is the "abnormal raw return". A GARCH(1,1) fit, then a scaling to mean zero and unit variance per country, gives the "abnormal normalized return".
 - **Test.** Model (2) regresses the residuals on win and loss dummies, by game type, with panel-corrected standard errors. These allow heteroskedasticity and correlation across countries on the same day. The null is that match results don't move markets. The alternative, set in advance from the psychology literature, is a positive win effect and a negative loss effect.
@@ -54,7 +54,7 @@ The Elo win probabilities correlate at 0.929 with betting odds, which exist for 
 
 **Wins have an effect in small stocks.** Table VII gives a win coefficient of −0.141 [−2.50] for small-cap indices and −0.096 [−2.10] for growth indices. A mood story predicts a positive or zero effect after a win. The text does not discuss these two negative win effects.
 
-**The economic explanation is rejected with a proxy.** Table VI uses Elo win probabilities, not prices. The paper does not say if each rating is as of the match date. Odds exist for less than 60% of games, and the paper reports no Table VI on the odds. The Wald test rejects the rational restrictions for all games (p = 0.018), but not for elimination games (p = 0.358).
+**A proxy, not prices, rejects the economic explanation.** Table VI uses Elo win probabilities, not prices. The paper does not say if each rating is as of the match date. Odds exist for less than 60% of games, and the paper reports no Table VI on the odds. The Wald test rejects the rational restrictions for all games (p = 0.018), but not for elimination games (p = 0.358).
 
 **The trading claim is not tested.** The conclusion suggests "shorting futures on both countries' indices before an important match". The paper shows no such strategy, no costs and no out-of-sample period. The authors say that the events are too rare for a dedicated portfolio, and that small stocks and shorting make the effect hard to trade. "In monthly terms ... exceed 7%" scales a one-day coefficient. It is not a monthly return that an investor earns.
 
@@ -66,7 +66,7 @@ The Elo win probabilities correlate at 0.929 with betting odds, which exist for 
 
 ## Use in this repo
 
-**A mood event with a sign stated in advance (#812).** The paper is a clear example of the registration that #812 asks for. The event is outside the market, the sign comes from psychology, and the test is one-sided. #812's emotion series are stated emotion, from text. A match result is revealed mood with no text to classify, so it has no leakage risk from a language model.
+**A mood event with a sign stated in advance (#812).** The paper is a clear example of the registration that #812 asks for. The event is outside the market, the sign comes from psychology, and the test is one-sided. #812's emotion series read emotion from text. A match result shows mood with no text to classify, so it has no leakage risk from a language model.
 
 **The repo has neither the events nor the instruments.** `registry/datasets/football-data.yaml` holds club leagues and their odds, not national teams. No single-country equity ETF is in `registry/tickers/`, only `EFA`, `EEM` and `ES`. #1912 needs an international results dataset, pre-match Elo ratings and country ETFs, and lists each one.
 
