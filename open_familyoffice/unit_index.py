@@ -81,6 +81,25 @@ class Row:
         return self.sharpe - self.best_sharpe
 
 
+class _Ranked(Protocol):
+    """A row with a unit, a verdict and a Sharpe ratio, which :func:`best` sorts (#1708)."""
+
+    @property
+    def unit(self) -> Any:
+        """The strategy or the portfolio."""
+
+    @property
+    def verdict(self) -> str | None:
+        """Its verdict, or None."""
+
+    @property
+    def sharpe(self) -> float | None:
+        """Its net Sharpe ratio, or None."""
+
+
+Ranked = TypeVar("Ranked", bound=_Ranked)
+
+
 class _Dated(Protocol):
     """A row with a unit and the time it was added, which :func:`newest` sorts (#1364)."""
 
@@ -167,6 +186,53 @@ def member_sharpes(record: Any, kept: Any, cash: bool) -> dict[str, float]:
     return {sid: ratio for sid, ratio in found.items() if not math.isnan(ratio)}
 
 
+def _mine(unit: Any, record: Any, kept: Any) -> tuple[Any, dict[str, float]]:
+    """A unit's badge and its own summary, from the record that counts.
+
+    Args:
+        unit: The strategy or the portfolio.
+        record: The store's latest evaluation, or None.
+        kept: The recorded backtest, or None.
+
+    Returns:
+        The badge (``tearsheet_view.chosen``), or None, and the summary that the tiles show,
+        empty with no record.
+    """
+    cash = getattr(unit, "benchmark", None) == "cash"  # its returns are the bills (#1534)
+    sides = tearsheet_view._sides(record, kept, cash)  # noqa: SLF001 (the tiles' own numbers)
+    return tearsheet_view.chosen(record, kept), sides[0] if sides is not None else {}
+
+
+@dataclass(frozen=True)
+class Standing:
+    """A unit's place in the ranking at one time: what :func:`best` reads (#1708).
+
+    Attributes:
+        unit: The strategy or the portfolio.
+        verdict: Its verdict, or None with no record.
+        sharpe: Its net Sharpe ratio, or None.
+    """
+
+    unit: Any
+    verdict: str | None
+    sharpe: float | None
+
+
+def standing(unit: Any, record: Any, kept: Any) -> Standing:
+    """A unit's verdict and net Sharpe ratio from one record, as its :class:`Row` has them.
+
+    Args:
+        unit: The strategy or the portfolio.
+        record: An evaluation from the store, or None.
+        kept: The recorded backtest, read only when ``record`` is None.
+
+    Returns:
+        The standing.
+    """
+    badge, mine = _mine(unit, record, kept)
+    return Standing(unit, badge.verdict if badge else None, _number(mine, "sharpe"))
+
+
 def row(unit: Any, record: Any, kept: Any, score: float | None, added: str | None) -> Row:
     """A strategy's or a portfolio's row, from the record that counts.
 
@@ -180,10 +246,8 @@ def row(unit: Any, record: Any, kept: Any, score: float | None, added: str | Non
     Returns:
         The row.
     """
-    badge = tearsheet_view.chosen(record, kept)
+    badge, mine = _mine(unit, record, kept)
     cash = getattr(unit, "benchmark", None) == "cash"  # its returns are the bills (#1534)
-    sides = tearsheet_view._sides(record, kept, cash)  # noqa: SLF001 (the tiles' own numbers)
-    mine = sides[0] if sides is not None else {}
     alone = member_sharpes(record, kept, cash)
     top = max(sorted(alone), key=alone.__getitem__) if alone else None  # ties go to the first id
     return Row(unit, badge.verdict if badge else None,
@@ -197,7 +261,7 @@ def row(unit: Any, record: Any, kept: Any, score: float | None, added: str | Non
                top, alone[top] if top is not None else None)  # fmt: skip
 
 
-def _kept(kind: str, unit: Any, folder: Path, registry: Any) -> Any:
+def kept(kind: str, unit: Any, folder: Path, registry: Any) -> Any:
     """A strategy's or a portfolio's recorded backtest, or None.
 
     Args:
@@ -242,8 +306,8 @@ def facts(kind: str, units: list[Any], store: Path | None, folder: Path, registr
     for unit in units:
         found = climbs.evaluations(kind, unit.id) if climbs is not None else []
         record = found[-1] if found else None
-        kept = None if record is not None else _kept(kind, unit, folder, registry)
-        line = row(unit, record, kept, scores.get(unit.id), dates.get(unit.id))
+        saved = None if record is not None else kept(kind, unit, folder, registry)
+        line = row(unit, record, saved, scores.get(unit.id), dates.get(unit.id))
         out[unit.id] = {"row": line}
     return out
 
@@ -298,7 +362,7 @@ def added(root: Path, kind: str = "strategies") -> dict[str, str]:
     return found
 
 
-def best(rows: list[Row]) -> list[Row]:
+def best(rows: list[Ranked]) -> list[Ranked]:
     """Every row, best first: by the verdict's tier, then by net Sharpe ratio, highest first.
 
     Args:
@@ -308,7 +372,7 @@ def best(rows: list[Row]) -> list[Row]:
         The rows in order. A row with no Sharpe ratio comes last in its tier, and ties go by id.
     """
 
-    def key(r: Row) -> tuple[int, int, float, str]:
+    def key(r: Ranked) -> tuple[int, int, float, str]:
         """A row's place in the ranking.
 
         Args:
