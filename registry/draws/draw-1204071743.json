@@ -1,0 +1,39 @@
+{
+  "id": "draw-1204071743",
+  "drawn_at": "2026-12-04T07:17:43.165614+00:00",
+  "seed": 165614,
+  "kind": "strategies",
+  "mode": "explore",
+  "market": "equities",
+  "horizon": "daily",
+  "unit": null,
+  "notes": [],
+  "redraws": [
+    "market options: no registered dataset prices it",
+    "market futures options: no registered dataset prices it"
+  ],
+  "suggestions": {
+    "tickers": [
+      "EFA",
+      "IVV",
+      "SPINCO-1617406",
+      "SPINCO-1852244",
+      "SPINCO-1899883"
+    ],
+    "datasets": [
+      "sec-insiders",
+      "alpha-vantage",
+      "spinco-prices",
+      "index-history",
+      "spinco-prices-av"
+    ],
+    "signals": [
+      "coinbase-exchange",
+      "polymarket",
+      "sec-13f",
+      "polymarket-prices",
+      "kalshi"
+    ]
+  },
+  "branch": "experiment/draw-1204071743"
+}

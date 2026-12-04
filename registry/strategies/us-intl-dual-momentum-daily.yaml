@@ -1,0 +1,24 @@
+name: Dual momentum between US and non-US stocks, daily
+description: "Antonacci's Global Equities Momentum, read each day. When IVV's return over the last 252 daily bars is above 0, it holds the one of IVV (S&P 500) and EFA (MSCI EAFE) with the higher 252-day return. Else it holds three-month bills. EFA stands in for the MSCI ACWI ex-US, and bills stand in for aggregate bonds. The benchmark is IVV bought and held. It is prelive: it trades nothing until promoted."
+horizon: daily
+status: prelive
+tickers: [IVV, EFA]
+benchmark: IVV
+parameters:
+  lookback: 252
+  zero: 0
+  holdings: 1
+rule:
+  score: return(price, lookback)
+  when: return(ticker(IVV), lookback) > $zero
+  sizing: {weights: equal, side: long, top: holdings}
+source:
+  cite: Antonacci (2014)
+  published: 2014
+wanted:
+  - dataset: msci-acwi-ex-us
+    provider: MSCI
+    access: paid
+    adds: "Daily or monthly total-return levels of the MSCI ACWI ex-US index, back to 1988"
+    expected: "Tests GEM's own non-US leg, with emerging markets and Canada, and a sample that starts before EFA's 2001 history"
+    impact: medium
