@@ -1,0 +1,44 @@
+name: EUR/USD five-year real value, held only when momentum agrees
+description: "Momentum-timed revision of eurusd-real-value-band (Asness, Moskowitz & Pedersen 2013). At the start of each quarter it computes the euro's trailing five-year real exchange-rate change against the dollar from EURUSD over 1,260 daily bars and real-time FRED CPI vintages (CP0000EZ19M086NEST and CPIAUCSL over 60 months), and EURUSD's 12-1 month momentum (231 bars of return ending 21 bars ago). It holds EURUSD long when the euro is more than 10% cheap in real terms and its momentum is positive, short when it is more than 10% rich and its momentum is negative, and three-month Treasury bills otherwise. EURUSD positions earn FRED EUR-USD short-rate carry. The benchmark is three-month Treasury bills (cash). It is prelive: it trades nothing until promoted."
+horizon: quarterly
+status: prelive
+family: fx-five-year-value
+benchmark: cash
+tickers: [EURUSD]
+datasets:
+  - {dataset: fred, symbol: CP0000EZ19M086NEST}
+  - {dataset: fred, symbol: CPIAUCSL}
+parameters:
+  window: 1260
+  months: 60
+  zero: 0
+  upper_band: 0.10
+  lower_band: -0.10
+  momentum: 231
+  skip: 21
+rule:
+  score: &value
+    difference:
+      a: {difference: {a: {value: {name: zero}}, b: {return: {of: {price: {}}, window: window}}}}
+      b:
+        difference:
+          a: {return: {of: {series: {dataset: fred, symbol: CP0000EZ19M086NEST}}, window: months}}
+          b: {return: {of: {series: {dataset: fred, symbol: CPIAUCSL}}, window: months}}
+  when:
+    or:
+      of:
+        - and:
+            of:
+              - gt: {a: *value, b: {value: {name: upper_band}}}
+              - gt: {a: {lag: {of: {return: {of: {price: {}}, window: momentum}}, bars: skip}}, b: {value: {name: zero}}}
+        - and:
+            of:
+              - lt: {a: *value, b: {value: {name: lower_band}}}
+              - lt: {a: {lag: {of: {return: {of: {price: {}}, window: momentum}}, bars: skip}}, b: {value: {name: zero}}}
+  sizing:
+    weights: equal
+    side: sign
+source:
+  cite: Asness, Moskowitz and Pedersen (2013)
+  sample_end: 2011-07-31
+  published: 2013-06-01
