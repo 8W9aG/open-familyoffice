@@ -713,8 +713,22 @@ def test_evaluate_with_no_bills_or_family_judges_against_zero(monkeypatch):
     assert {b for _, _, b in ev.series} == {0.0}  # no bills: the benchmark is 0
     assert case.variance == 0.0 and case.selected == 0
     assert case.seed == 0 and case.block == 5 and case.lags == 5
+    assert case.exposure == pytest.approx(statistics.fmean(rep.exposures))
     assert case.end == rep.times[-1] and ev.end == ev.series[-1][0]
     assert list(case.rows[-1]) == list(rep.returns)  # the run's own capital
+
+
+def test_a_resting_order_with_no_fill_doesnt_stop_the_next_one_from_filling():
+    quiet = _contract("A", closes=10.0)  # no trades: it rests to its until
+    busy = _contract("B", closes=10.0, trades=_book(3, 0.5))
+
+    def step(at: datetime, open_: Sequence[Contract], params: Mapping[str, Any], state: Any):
+        if state:
+            return [], state
+        return [Order(c.market, YES, 0.1, until=_at(6)) for c in open_], True
+
+    rep = event_replay.replay([quiet, busy], step, {}, _at(12), fee=_free)
+    assert rep.orders == 2 and rep.filled == 1
 
 
 def _bid(day: float, price: float, size: float = 1e6) -> Trade:
