@@ -2,6 +2,12 @@
 
 Draw `draw-1204041833`: an explore draw for a weekly strategy in the fx market. This thesis is committed before any test.
 
+## In brief
+
+- **Claim:** The dollar falls in the weeks of scheduled FOMC statements, so a basket of four currencies against it earns more than bills in those weeks.
+- **Rule:** Hold EURUSD, GBPUSD, AUDUSD and NZDUSD long in weeks with a scheduled FOMC statement from Tuesday to Thursday, else bills.
+- **Result:** Sharpe -0.76 and -1.2% a year, against bills' +1.8% a year, from 2003 to 2026, with a drawdown of 44%; rejected.
+
 ## The claim
 
 A basket that is long the euro, the pound, the Australian dollar and the New Zealand dollar against the US dollar earns more than three-month bills when the strategy holds it only in the weeks that contain a scheduled FOMC statement.
@@ -27,3 +33,33 @@ The earlier test of this premium, `fomc-eurusd-dollar-short`, held only EURUSD f
 ## The result expected, and what refutes it
 
 The expected result is a mean excess return over bills above 0 across about 185 FOMC weeks from 2003 to 2026, with a Sharpe ratio above the basket's own Sharpe ratio when it is held all the time. These results refute the thesis: an excess return over bills of 0 or less, or an excess return that is positive before 2018 and 0 or less after the publication.
+
+## The test
+
+`scripts/backtest.py fomc-week-dollar-short` ran the spec on Yahoo's daily bars from 9 December 2003 to 3 December 2026 (5,982 bars). The strategy held the basket 14.1% of the time, about seven to eight weeks a year. The holdings start on the Tuesday bar and stop after the Monday bar, so each statement on a Tuesday, Wednesday or Thursday falls inside the holding. For example, the strategy held from 9 to 16 December 2003, around the statement on Tuesday 9 December.
+
+| | Value |
+| --- | --- |
+| Return a year, net | -1.2% |
+| Bills a year | +1.8% |
+| Sharpe ratio, net | -0.76 |
+| Maximum drawdown | 44% |
+| DSR | 0.000 |
+| Costs | 67% of starting capital over the span |
+| Verdict | rejected |
+
+The strategy failed the deflated Sharpe ratio, StepM, and the excess after costs and tax. The trading-speed warning says that the costs take 162% of the Sharpe ratio before costs.
+
+**The signal before costs.** The basket's mean daily price return, with no carry and no costs, was +0.05 bp on the 930 held days and -0.10 bp on the other 4,396 days. So the FOMC weeks gave almost no premium. The split at the source's publication shows a change of sign: +3.7 bp a day in the FOMC weeks before 2018, and -4.3 bp a day after it. The harness's out-of-sample check gives the same result: the mean excess over bills was below 0 on both sides of 31 December 2017, and lower after the date.
+
+**The thesis did not hold.** The net excess over bills was below 0, and the edge before costs was not there after the publication. The week before 2018 had some premium, but the costs of a round trip each meeting were larger than it, and after 2018 the sign changed. This agrees with `fomc-eurusd-dollar-short`, which found no premium in the hours around the statement from 2024 to 2026.
+
+## What it had to do without
+
+- **The short side of the other pairs.** USDJPY, USDCAD and USDCHF are quoted with the dollar as base. To hold them short of the dollar, the rule needs a fixed short side for each ticker, and the grammar has no such field. So the basket has four currencies, not the paper's G10 set.
+- **The source's own sample.** The open copies of the paper that were tried were not found or refused the fetch. So the spec has no sample end, and the split is at the year of publication.
+- **The paper's cross-section.** Mueller, Tahbaz-Salehi and Vedolin find the premium largest in high-rate currencies. An equal-weight basket doesn't test that. A carry-sorted basket in FOMC weeks is a possible revision.
+
+## Literature
+
+The main source is already open for review as #1234. No other source was cited.
