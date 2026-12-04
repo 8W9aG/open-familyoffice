@@ -3,7 +3,7 @@
   "fingerprint": "9dc53348fd74774f120c088d275b4ca9d24679463e8efe5d840555d816617dd3",
   "family": "time-series-momentum",
   "context": "afc77a0a8c244702dd066adceb4cdf07e3b0b1a6570e191abec0ecda9631c97f",
-  "run": "2026-12-04T06:42:23.525853+00:00",
+  "run": "2026-12-04T09:27:33.069588+00:00",
   "start": "1994-02-02T05:00:00+00:00",
   "end": "2026-12-03T05:00:00+00:00",
   "periods": 9665,
@@ -17,7 +17,7 @@
     {
       "name": "deflated Sharpe ratio",
       "passed": false,
-      "reason": "DSR 0.705 against the level 0.95, over 14 trial(s)"
+      "reason": "DSR 0.713 against the level 0.95, over 15 trial(s)"
     },
     {
       "name": "StepM",
@@ -62,7 +62,7 @@
     {
       "name": "trading speed",
       "passed": true,
-      "reason": "a warning that doesn't change the verdict (#391): its costs take 30% of its Sharpe ratio before costs, within Carver's limit of a third"
+      "reason": "a warning that doesn't change the verdict (#391): its costs take 6% of its Sharpe ratio before costs, within Carver's limit of a third"
     },
     {
       "name": "tail exponent",
@@ -967,8 +967,8 @@
     "max drawdown": -0.4941054308129268
   },
   "1/N": {
-    "a year": 0.09004165285089005,
-    "sharpe": 0.6632988457530422,
+    "a year": 0.09004347973284288,
+    "sharpe": 0.6633111199667703,
     "max drawdown": -0.4672610727818517
   },
   "metrics": {
@@ -977,10 +977,10 @@
     "mean gross exposure": 0.9124593109571363,
     "time in market": 0.912674599068805,
     "capital efficiency": 0.06172639728187432,
-    "dsr": 0.7047764851289947,
+    "dsr": 0.7131287862532494,
     "sharpe": 0.036095132360079094,
     "sharpe, excess": 0.02494169003373944,
-    "beta, benchmark": 0.3700831110431224
+    "beta, benchmark": 0.3700831110431222
   },
   "out of sample": {
     "cite": "Huang, Li, Wang and Zhou (2020)",

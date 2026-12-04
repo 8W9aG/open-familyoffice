@@ -1,0 +1,18 @@
+name: Back the team that the closing line moved toward over the last month
+description: "On the twelve registered divisions: E0 to E3, D1, D2, I1, I2, SP1, SP2, F2 and G1. A team's move in a past match is Pinnacle's closing win probability less its pre-closing win probability, each with the margin scaled out. A team's momentum is its mean move over at least 2 league matches in the same division in the 31 days before the match. When one team's momentum is at least 0.02 and the other team's is not, it bets one unit, 1% of the bankroll, on that team to win, at the best pre-match price among the individual bookmakers in football-data's files (not the Avg or Max summaries, and not the Betfair exchange). Pinnacle has closing odds from 2012/13, and no bet is placed from 23 July 2025, when its odds go out of date. Draws aren't bet. The rule is this unit's own. The benchmark is cash. It is prelive: it trades nothing until promoted."
+horizon: monthly
+status: prelive
+tickers: [E0, E1, E2, E3, D1, D2, I1, I2, SP1, SP2, F2, G1]
+benchmark: cash
+parameters:
+  window_days: 31
+  min_matches: 2
+  min_move: 0.02
+  unit_stake: 0.01
+wanted:
+  - dataset: odds-history
+    provider: OddsPortal (each bookmaker's odds history through the week before a match)
+    access: free
+    adds: Each bookmaker's 1X2 odds with the time of each change, for E0 to E3, D1, D2, I1, I2, SP1, SP2, F2 and G1
+    expected: Reads a line move with its time, so the rule can test whether a move early in the week repeats before kick-off, inside one match, where the slow adjustment would show first
+    impact: low

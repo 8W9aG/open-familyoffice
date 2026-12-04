@@ -3,7 +3,7 @@
   "fingerprint": "ae76c50eb575cf45fc7a8485b833da62219be986e5d07cbc81e77a77a5876442",
   "family": "time-series-momentum",
   "context": "98dc934751ca56b70a1767cced27a12472288a4ded97cb340e5e0b20553b0328",
-  "run": "2026-12-04T06:43:22.045631+00:00",
+  "run": "2026-12-04T09:27:17.591809+00:00",
   "start": "1994-02-02T05:00:00+00:00",
   "end": "2026-12-03T05:00:00+00:00",
   "periods": 8541,
@@ -17,7 +17,7 @@
     {
       "name": "deflated Sharpe ratio",
       "passed": false,
-      "reason": "DSR 0.751 against the level 0.95, over 14 trial(s)"
+      "reason": "DSR 0.759 against the level 0.95, over 15 trial(s)"
     },
     {
       "name": "StepM",
@@ -62,7 +62,7 @@
     {
       "name": "trading speed",
       "passed": true,
-      "reason": "a warning that doesn't change the verdict (#391): its costs take 14% of its Sharpe ratio before costs, within Carver's limit of a third"
+      "reason": "a warning that doesn't change the verdict (#391): its costs take 5% of its Sharpe ratio before costs, within Carver's limit of a third"
     },
     {
       "name": "tail exponent",
@@ -72,7 +72,7 @@
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): SPY, 8520 bars: gaps not counted, 0 runs of 5 or more equal closes, 1 suspect moves, first 2007-02-27T05:00:00+00:00, 1 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): SPY, 8520 bars: gaps not counted, 0 runs of 5 or more equal closes, 1 suspect moves, first 2007-02-27T05:00:00+00:00, 2 times revised"
     },
     {
       "name": "data quality",
@@ -92,27 +92,27 @@
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): TLT, 6127 bars: gaps not counted, 0 runs of 5 or more equal closes, 0 suspect moves, 1 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): TLT, 6127 bars: gaps not counted, 0 runs of 5 or more equal closes, 0 suspect moves, 2 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): HYG, 4945 bars: gaps not counted, 0 runs of 5 or more equal closes, 2 suspect moves, first 2008-09-17T04:00:00+00:00, 1 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): HYG, 4945 bars: gaps not counted, 0 runs of 5 or more equal closes, 2 suspect moves, first 2008-09-17T04:00:00+00:00, 2 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): GLD, 5545 bars: gaps not counted, 0 runs of 5 or more equal closes, 1 suspect moves, first 2013-04-15T04:00:00+00:00, 1 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): GLD, 5545 bars: gaps not counted, 0 runs of 5 or more equal closes, 1 suspect moves, first 2013-04-15T04:00:00+00:00, 2 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): EURUSD, 5971 bars: gaps not counted, 0 runs of 5 or more equal closes, 1 suspect moves, first 2008-01-08T00:00:00+00:00, 1 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): EURUSD, 5971 bars: gaps not counted, 0 runs of 5 or more equal closes, 1 suspect moves, first 2008-01-08T00:00:00+00:00, 6 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): USDJPY, 7805 bars: gaps not counted, 0 runs of 5 or more equal closes, 2 suspect moves, first 2011-11-01T00:00:00+00:00, 1 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): USDJPY, 7805 bars: gaps not counted, 0 runs of 5 or more equal closes, 2 suspect moves, first 2011-11-01T00:00:00+00:00, 6 times revised"
     },
     {
       "name": "bad tick",
@@ -1431,11 +1431,11 @@
     }
   ],
   "strategy, net": {
-    "total": 5.7086712206612145,
-    "a year": 0.059686822382208904,
-    "volatility": 0.0775694173836919,
-    "sharpe": 0.461426616473465,
-    "sortino": 0.6407897595281759,
+    "total": 5.708522144335451,
+    "a year": 0.05968610516122275,
+    "volatility": 0.07756939843576138,
+    "sharpe": 0.461417980102537,
+    "sortino": 0.6407776109580601,
     "max drawdown": -0.15320113242120403
   },
   "buy and hold": {
@@ -1447,15 +1447,15 @@
     "max drawdown": -4.722217592623146e-06
   },
   "metrics": {
-    "costs": 0.31806194381206504,
-    "turnover": 0.009786172043048257,
-    "mean gross exposure": 0.6975502454537097,
+    "costs": 0.3180631208028065,
+    "turnover": 0.009786189176129962,
+    "mean gross exposure": 0.6975502111771392,
     "time in market": 0.9626507434726613,
-    "capital efficiency": 0.05130164324852511,
-    "dsr": 0.7505949098688791,
-    "sharpe": 0.04874683805553299,
-    "sharpe, excess": 0.02860708151020401,
-    "beta, benchmark": -1.078308199572326e-21
+    "capital efficiency": 0.051300673153100204,
+    "dsr": 0.7589560161076184,
+    "sharpe": 0.048746307715516524,
+    "sharpe, excess": 0.028606546080824184,
+    "beta, benchmark": -1.0782877561708113e-21
   },
   "out of sample": {
     "cite": "Moskowitz, Ooi and Pedersen (2012)",
@@ -1470,9 +1470,9 @@
     },
     "after": {
       "periods": 4412,
-      "sharpe": 0.7758386619224628,
+      "sharpe": 0.7758223815935137,
       "benchmark sharpe": 10.70226041199894,
-      "mean excess": 0.00017574032184950134
+      "mean excess": 0.00017573529011786037
     },
     "too short": false
   },
@@ -10082,6 +10082,6 @@
     ["2026-11-30T05:00:00+00:00", 0.0062592, 0.0001396],
     ["2026-12-01T05:00:00+00:00", 0.0087438, 0.0001156],
     ["2026-12-02T05:00:00+00:00", -0.0008891, 0.0001158],
-    ["2026-12-03T05:00:00+00:00", 0.0024115, 0.0001169]
+    ["2026-12-03T05:00:00+00:00", 0.0023893, 0.0001169]
   ]
 }
