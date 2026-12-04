@@ -34,7 +34,7 @@ from typing import Any
 from open_familyoffice import event_replay, tearsheet
 from open_familyoffice.cash import RISK_FREE
 from open_familyoffice.costs import CostModel
-from open_familyoffice.event_contracts import Contract, Order, Sell, StepFn
+from open_familyoffice.event_contracts import Contract, Order, Sell, StepFn, with_signals
 from open_familyoffice.schedule import DAILY
 from open_familyoffice.store import Store
 from open_familyoffice.tearsheet import PAPER_TITLE, Part, part
@@ -190,9 +190,12 @@ def act(registry: Registry, store: Store, s: Strategy, now: datetime,
         sources = event_replay.series_of(registry, s)
         contracts = event_replay.load(store, sources, at, event_replay.venues_of(registry, [s]))
         visible = [c.known(at) for c in contracts if c.opened <= at < c.closes]
-        chosen, _ = step(at, visible, s.parameters, None)
+        signals = event_replay.signal_records(store, s)
+        chosen, _ = step(at, visible, with_signals(s.parameters, signals, at), None)
         ledger = store.ledger(KIND, s.id)
-        done = periods(ledger, contracts, s, at, store.records(RISK_FREE, DAILY))
+        # DAILY is the default of records(), so a mutant that drops it is equivalent.
+        bills = store.records(RISK_FREE, DAILY)  # pragma: no mutate
+        done = periods(ledger, contracts, s, at, bills)
     except Exception as error:  # noqa: BLE001 (one strategy mustn't stop the tick)
         return f"error: {type(error).__name__}: {error}"[:300]
     store.act_contracts(KIND, s.id, at, [encode(o) for o in chosen], done)
