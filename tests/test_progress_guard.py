@@ -25,6 +25,9 @@ QUICK = {
                                 "reports each market from prediction_series.py",
     "open_familyoffice.polymarket": "one market's pages of trades. A series reports each "
                                     "market from prediction_series.py",
+    "open_familyoffice.polymarket_prices": "one market's spans of 14 days, about 20 for a "
+                                           "year. A series reports each market from "
+                                           "prediction_series.py",
     "open_familyoffice.wikipedia": "one request for a series",
 }  # fmt: skip
 
