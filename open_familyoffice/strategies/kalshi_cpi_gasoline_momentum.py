@@ -104,6 +104,7 @@ def step(
     bars = params.get(SIGNALS, {}).get(GASOLINE, [])
     orders = []
     for c in open_:
+        # The move rule of kalshi_momentum: in the window, fresh, with a price a lookback ago.
         if not c.trades or c.closes - at > window or at - c.trades[-1].time > fresh:
             continue
         month = reference_month(c.market)
@@ -113,6 +114,7 @@ def step(
         chosen = side(c.trades[-1].price, before.price, move, cap)
         if chosen is None:
             continue
+        # The filter: gasoline's newest weekly change for the month must have the move's sign.
         gas = gasoline_change(bars, month, at, gas_age)
         if (gas > 0) if chosen == YES else (gas < 0):
             orders.append(Order(c.market, chosen, stake))
