@@ -34,7 +34,7 @@ from open_familyoffice.store import KNOWN, Bar, Store
 from open_familyoffice.units import Registry, Source
 
 DATASET = "gdelt"  # the store's dataset: one series per ticker, and ALL
-ALL = "all"  # the series of each batch's articles and words
+ALL = "_all"  # the series of each batch's articles and words; no ticker id has "_" (#1985)
 LATEST = "http://data.gdeltproject.org/gdeltv2/lastupdate.txt"  # the newest batches
 BATCH = "http://data.gdeltproject.org/gdeltv2/{stamp}.gkg.csv.zip"  # one GKG batch
 STEP = timedelta(minutes=15)  # the time between batches
