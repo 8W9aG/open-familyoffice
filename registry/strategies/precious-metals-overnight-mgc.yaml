@@ -1,0 +1,27 @@
+name: Overnight session hold in COMEX micro gold futures (MGC)
+description: "Revision of precious-metals-overnight (draw-1204134626, trial 4 of family precious-metals-overnight). Trial 3 held COMEX gold futures (GC) from the 17:00 ET close to the 08:00 ET close. Its night bars beat the US day before costs, but the harness's range estimate of GC's spread, about 12 bps a round trip, took all of it (#1659). This trial holds the same window in COMEX micro gold futures (MGC, 10 ounces), registered with a quoted spread of 1 bp, so it tests the night return at a realistic cost. Out of the window, the capital earns three-month bills (DTB3), which are also the benchmark. Its hourly bars come from Yahoo, which keeps about 730 days of them, with unadjusted rolls. It is prelive: it trades nothing until promoted."
+family: precious-metals-overnight
+horizon: hourly
+status: prelive
+benchmark: cash
+tickers: [MGC]
+parameters:
+  open_hour: 16
+  exit_hour: 7
+rule:
+  score: price
+  when: clock(America/New_York) >= $open_hour or clock(America/New_York) < $exit_hour
+  sizing:
+    weights: equal
+    side: long
+source:
+  cite: Blose, Gondhalekar and Kort (2018)
+  published: 2018
+wanted:
+  - dataset: databento-cme
+    provider: Databento
+    access: paid
+    cost: "about USD 199 a month (CME Standard)"
+    adds: "Top-of-book COMEX micro gold quotes and hourly bars of each contract from 2019, in place of Yahoo's 730 days of unadjusted continuous bars and a spread bound read from the tick."
+    expected: "Measures the real spread at each hour of the night, and gives a sample long enough to test the night return outside gold's 2024-2026 bull market."
+    impact: high
