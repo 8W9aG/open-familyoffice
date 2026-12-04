@@ -22,7 +22,7 @@ def test_a_late_listing_is_named_and_1n_is_reported():
     runs = benchmark_runs(m, ["EARLY", "LATE"], FREE, CAPITAL)
     metrics, (check,) = one_over_n.report(runs, ["EARLY", "LATE"], m)
     years = (m.times[-1] - m.times[0]).days / one_over_n.YEAR
-    found = summary(runs[1].returns, years)
+    found = summary(runs[1].returns, years, runs[1].bills)
     assert metrics["1/N: a year"].value == pytest.approx(found["a year"])
     assert metrics["1/N: Sharpe"].value == pytest.approx(found["sharpe"])
     assert metrics["1/N: drawdown"].value == pytest.approx(found["max drawdown"])
@@ -30,6 +30,17 @@ def test_a_late_listing_is_named_and_1n_is_reported():
     assert check.reason.endswith("buy and hold holds EARLY only, from 2024-01-01: LATE list "
                                  "later, and 1/N holds each from its listing")  # fmt: skip
     assert "(#1184)" in check.reason
+
+
+def test_the_warning_names_each_ticker_held_at_the_first_bar_and_each_later_one():
+    times = [datetime(2024, 1, 1, tzinfo=UTC) + timedelta(days=d) for d in range(5)]
+    starts = {"A": 0, "B": 0, "C": 1, "D": 2}  # C lists at the second bar, D at the third
+    closes = {t: {d: 10.0 + i for i, d in enumerate(times) if i >= s} for t, s in starts.items()}
+    m = Market(times, closes, {t: {} for t in starts}, {t: {} for t in starts})
+    runs = benchmark_runs(m, list(starts), FREE, CAPITAL)
+    _, (check,) = one_over_n.report(runs, list(starts), m)
+    assert check.reason.endswith("buy and hold holds A, B only, from 2024-01-01: C, D list "
+                                 "later, and 1/N holds each from its listing")  # fmt: skip
 
 
 def test_a_universe_listed_from_the_start_passes_and_one_ticker_has_no_1n():
@@ -41,6 +52,22 @@ def test_a_universe_listed_from_the_start_passes_and_one_ticker_has_no_1n():
     assert check.passed and check.reason.endswith("buy and hold holds every ticker from the start")
     assert set(metrics) == {"1/N: a year", "1/N: Sharpe", "1/N: drawdown"}
     assert one_over_n.report(benchmark_runs(m, ["A"], FREE, CAPITAL), ["A"], m) == ({}, ())
+
+
+def test_the_1n_sharpe_ratio_is_over_the_bills():
+    times = [datetime(2024, 1, 1, tzinfo=UTC) + timedelta(days=d) for d in range(6)]
+    steps = (0.01, -0.004, 0.012, 0.003, -0.002)
+    closes = {t: {d: 10.0 * math.prod(1 + s * (1 + (t == "B")) for s in steps[:i])
+                  for i, d in enumerate(times)} for t in "AB"}  # fmt: skip
+    m = Market(times, closes, {"A": {}, "B": {}}, {"A": {}, "B": {}},
+               cash=dict.fromkeys(times, 0.002))  # fmt: skip
+    runs = benchmark_runs(m, ["A", "B"], FREE, CAPITAL)
+    assert runs[1].bills and all(b == 0.002 for b in runs[1].bills)
+    metrics, _ = one_over_n.report(runs, ["A", "B"], m)
+    years = (m.times[-1] - m.times[0]).days / one_over_n.YEAR
+    over_bills = summary(runs[1].returns, years, runs[1].bills)["sharpe"]
+    assert metrics["1/N: Sharpe"].value == pytest.approx(over_bills)
+    assert over_bills < summary(runs[1].returns, years)["sharpe"]  # the bills lower it
 
 
 def test_a_flat_1n_has_no_sharpe_ratio():
