@@ -23,6 +23,7 @@ import clv_nfl_figures  # noqa: E402
 import congress_figures  # noqa: E402
 import cryptovol_figures  # noqa: E402
 import fomc_overlay_figures  # noqa: E402
+import hyg_lending_figures as hyg  # noqa: E402
 import inference_figures as inference  # noqa: E402
 import lending_figures  # noqa: E402
 import purge_figures  # noqa: E402
@@ -369,6 +370,9 @@ FIGURES: dict[Path, Callable[[list[dict]], str]] = {
     fomc_overlay_figures.OVERLAY / "media" / "eves.svg": fomc_overlay_figures.eves,
     fomc_overlay_figures.OVERLAY / "media" / "placebo.svg": fomc_overlay_figures.placebo,
     fomc_overlay_figures.OVERLAY / "media" / "periods.svg": fomc_overlay_figures.periods,
+    hyg.PAPER / "media" / "growth.svg": hyg.growth,
+    hyg.PAPER / "media" / "selloffs.svg": hyg.selloffs,
+    hyg.PAPER / "media" / "timing.svg": hyg.timing,
 }
 
 
