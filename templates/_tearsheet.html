@@ -24,6 +24,7 @@
 {% else %}
 <p class="mt-3 text-sm text-slate-500">No evaluation yet, so no verdict.</p>
 {% endif %}
+{% if unit_paper %}<p class="mt-2 text-sm"><a class="text-brand-700 underline underline-offset-2 dark:text-brand-400" href="{{ root }}{{ unit_paper }}">Read the paper on it</a>: the mechanism, the evidence, the risks, and what paper trading must show.</p>{% endif %}
 {% endmacro %}
 
 {# The headline numbers, each over the benchmark's. #}

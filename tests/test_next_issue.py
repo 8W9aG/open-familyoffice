@@ -7,6 +7,8 @@ from pathlib import Path
 
 import pytest
 
+from open_familyoffice import unit_papers
+
 SCRIPTS = Path(__file__).parents[1] / "scripts"
 sys.path.insert(0, str(SCRIPTS))
 _SPEC = importlib.util.spec_from_file_location("next_issue", SCRIPTS / "next_issue.py")
@@ -283,3 +285,25 @@ def test_an_ineligible_unprioritised_issue_shows_its_number_only(monkeypatch):
     next_issue.main()
     assert printed == lines
     assert not any("ignore" in line for line in printed)
+
+
+def test_preflight_lists_a_promoted_unit_with_no_paper_and_no_issue(monkeypatch):
+    """A unit with the verdict "paper trade" and no paper needs an issue for one (#1846)."""
+    missing = [("strategies", "a-b"), ("strategies", "a"), ("portfolios", "p")]
+    monkeypatch.setattr(unit_papers, "missing", lambda: missing)
+    issues = [
+        _issue(1, "papers") | {"title": "A paper on the strategy a-b"},  # covers a-b, not a
+        _issue(2, "site") | {"title": "A paper on p"},  # not a paper's issue: no cover
+    ]
+    assert unit_papers.unissued(issues) == [
+        "paper missing: strategies/a",
+        "paper missing: portfolios/p",
+    ]
+    monkeypatch.setattr(next_issue, "release_due", lambda: None)
+    monkeypatch.setattr(next_issue, "open_issues_all", lambda: [_issue(3, "site", "high")])
+    monkeypatch.setattr(next_issue, "linear_states", dict)
+    assert next_issue.preflight() == [
+        "paper missing: strategies/a-b",
+        "paper missing: strategies/a",
+        "paper missing: portfolios/p",
+    ]

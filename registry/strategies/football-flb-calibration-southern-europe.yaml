@@ -1,0 +1,23 @@
+name: Football favourite–longshot calibration in Italy, Spain and Greece
+description: "A revision of football-flb-calibration-by-division, which placed no bets in England. Angelini and De Angelis (2019) found a profitable favourite–longshot bias with best odds in Italy, Greece and Spain, not in England, so this unit runs the same rule on Serie A (I1), La Liga (SP1) and the Greek Super League (G1). For each league on its own, it fits the weighted least-squares regression of outcome minus implied probability on implied probability, with weights p(1 − p) and standard errors clustered by match, on every earlier match at the best pre-match odds among the individual bookmakers in football-data's files. It refits every 90 days once a league has 1,000 matches. It bets one unit, 1% of the bankroll, on the home or the away team at its best price when the 95% lower edge of the league's efficiency curve is above zero. Draws aren't bet. The benchmark is cash. It is prelive: it trades nothing until promoted."
+family: football-flb-calibration
+horizon: quarterly
+status: prelive
+tickers: [I1, SP1, G1]
+benchmark: cash
+parameters:
+  z_score: 1.96
+  unit_stake: 0.01
+  min_matches: 1000
+  refit_days: 90
+source:
+  cite: Angelini and De Angelis (2019)
+  sample_end: 2017
+  published: 2019
+wanted:
+  - dataset: exchange-executable-odds
+    provider: Betfair Exchange
+    access: paid
+    adds: Timestamped executable exchange quotes, depth and commission-adjusted fill prices for Serie A, La Liga and the Greek Super League
+    expected: Tests whether the short-priced favourite edge in Greece and Italy survives real liquidity and bookmaker stake limits
+    impact: high

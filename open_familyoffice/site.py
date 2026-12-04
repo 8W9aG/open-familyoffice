@@ -28,6 +28,7 @@ from open_familyoffice import (
     tearsheet_view,
     ticker_index,
     unit_index,
+    unit_papers,
     wanted,
     writeup,
 )
@@ -68,6 +69,7 @@ def units_section(  # long-function: one pass over the facts writes the units an
     store: Path | None = None,
     backtests: Path | None = None,
     now: datetime | None = None,
+    papers: Path = unit_papers.PAPERS,
 ) -> Callable[[Any], None]:
     """The section that writes every kind's index page, each unit's page, and the home page.
 
@@ -85,6 +87,7 @@ def units_section(  # long-function: one pass over the facts writes the units an
             the repo's (:data:`backtests.BACKTESTS`).
         now: The time to judge the promotion rule at when the store has no copy time, or
             None for the clock.
+        papers: The papers' folder, where a unit's paper is ``<id>/`` (#1846).
 
     Returns:
         The section, which takes labinacan's renderer.
@@ -102,6 +105,9 @@ def units_section(  # long-function: one pass over the facts writes the units an
         links = site_graph.by_ticker(found, site_graph.usable(edges, found))
         folder = backtests if backtests is not None else recorded.BACKTESTS
         rows: dict[str, list[unit_index.Row]] = {}
+        # Each strategy's and portfolio's published paper (#1846), by its id.
+        ids = [u for kind in unit_index.KINDS for u in getattr(registry, kind)]
+        linked = unit_papers.links(ids, papers)
         for kind in KINDS:
             units = getattr(registry, kind)
             context = {"registry": registry, "kind": kind, "title": TITLES[kind]}
@@ -120,13 +126,15 @@ def units_section(  # long-function: one pass over the facts writes the units an
             for unit in units.values():
                 parts = _tearsheet(kind, unit, store, folder, registry)
                 render(f"{kind}/{unit.id}.html", UNIT_TEMPLATE[kind], unit=unit, **parts,
+                       unit_paper=linked.get(unit.id),  # a strategy's or a portfolio's
                        climb=_climb(kind, unit.id, store),
                        **writeup.render(root, kind, unit.id),
                        links=links.get(unit.id),  # only a ticker's page reads it
                        news=emotions.news(kind, unit, store),  # an equity's emotions (#965)
                        **context)  # fmt: skip
-        render("index.html", "index.html", **home.page(registry, rows, root, store, folder,
-                                                       _as_of(store, now), _tearsheet))  # fmt: skip
+        render("index.html", "index.html", papers=linked,
+               **home.page(registry, rows, root, store, folder, _as_of(store, now),
+                           _tearsheet))  # fmt: skip
 
     return section
 
