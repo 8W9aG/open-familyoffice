@@ -145,3 +145,10 @@ def test_step_keeps_its_records_across_dates() -> None:
     forecasts, again = fld.step(HISTORY, [_match("Dull", "Tight", None)], PARAMS, records)
     assert again is records
     assert [b.outcome for b in forecasts[0].bets] == [fld.DRAW]
+
+
+def test_results_after_an_unplayed_match_are_read() -> None:
+    later = [_match("Dull", "Y", None, _ago(5)), _match("Open", "Y", (0, 0), _ago(4))]
+    records = _records([*HISTORY, *later])
+    # Open's last three totals are 3, 2 and 0 only when the result after the gap is read.
+    assert records.low_scoring(_match("Open", "Y", None), "Open", 2.0)
