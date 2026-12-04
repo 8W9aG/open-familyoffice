@@ -2,7 +2,7 @@
 
 The Mayer Multiple, a coin's price over its 200-day mean, is reported as a sign of a bubble, with a rule that buying above 2.4 does badly. We test a quarterly rule that holds bitcoin and ether in equal shares and leaves out a coin that starts the quarter at 2.4 times its 200-day mean or more. From April 2016 to December 2026, net of trading costs, the rule grew 1 to 305, with a Sharpe ratio over bills of 1.07 and a maximum drawdown of 88%. The repository's harness gives it the verdict "paper trade", because it beat the harness's 1/N benchmark, which grew 1 to 109. The cap did not earn that verdict. It closed at only 2 of 83 coin-quarter starts, both for ether in 2017, and those two quarters cost the rule money. The same rule with no cap grew 1 to 428. The excess over 1/N comes from two other parts of the design. The rule resets its weights each quarter, whereas the harness's 1/N resets them each day, which is worth a factor of 3.2 in ending wealth. The rule also could not read ether's 200-day mean until December 2016, so it held bitcoin alone while ether fell, which is worth a factor of 1.23. From 2018 to 2026 the cap never closed, and the rule was a 50/50 book of the two coins, with a Sharpe ratio of 0.53. A grid of other caps and windows shows that the cap's effect changes sign with the few quarters that it happens to close. A paper trade can check that the rule runs as specified, but it cannot test the cap until a coin starts a quarter above it, which happened twice in ten years.
 
-**Status:** Preprint. Work left: #2015 (the 1/N Sharpe ratio over the bills).
+**Status:** Published 2026-12-04. Changes since are in the addenda at the end.
 
 ## Introduction
 
@@ -120,7 +120,7 @@ The quarterly reset's step has two parts, costs and the path of the weights. Wit
 
 The warm-up's step comes from 2016. The rule could not read ether's multiple before December 2016, so it held bitcoin alone in the third and fourth quarters of 2016, whereas the 50/50 quarterly book held both. In the fourth quarter, bitcoin rose 61.3% and ether fell 38.1%. The harness's 1/N holds each coin from its listing, so it held ether in that fall too. The harness's warning for this unit says so: its buy-and-hold benchmark holds bitcoin only, and its 1/N holds ether from its listing. The warm-up is a property of a 200-day window on a coin with a short history, not a skill of the rule.
 
-The harness's recorded 1/N Sharpe ratio is 0.97, not the 0.94 of Table 2. The record gives the strategy's Sharpe ratio over bills, but it gives 1/N's on the raw returns. Over bills, the 1/N run's Sharpe ratio is 0.94. Issue #2015 holds the fix. The verdict's excess check reads the runs' returns, not this number, so the fix does not change the verdict.
+The record that this paper read gives a 1/N Sharpe ratio of 0.97, not the 0.94 of Table 2. That record gave the strategy's Sharpe ratio over bills, but 1/N's on the raw returns. Over bills, the 1/N run's Sharpe ratio is 0.94. Issue #2015 fixed the harness, and the rerun record gives 0.94. The verdict's excess check reads the runs' returns, not this number, so the fix did not change the verdict.
 
 ## Did the rule differ from its benchmarks after 2017?
 
@@ -200,7 +200,6 @@ The result agrees with the thesis's own caution, that a pass on so few closed qu
 - **The cost model.** The fee is Coinbase's lowest US tier today, and the spreads are estimates from daily highs and lows. Both are larger than many traders pay now, and both are uncertain for 2016 and 2017. The daily 1/N's costs, and so the size of the quarterly reset's step, depend on them.
 - **The split after the fact.** The split at the start of 2018 was chosen after seeing that the cap never closed later. It describes the record, and it is not a test.
 - **Serial correlation and fat tails.** The Sharpe ratios scale daily ratios by $\sqrt{365}$, which assumes independent returns. The harness warns that the lower tail exponent of the rule's returns is 2.74 $\pm$ 0.20, so errors based on kurtosis may not hold.
-- **The harness's 1/N Sharpe ratio.** The record's 1/N Sharpe ratio is not over the bills (#2015). This paper uses its own figure over the bills.
 
 ## Conclusion
 
