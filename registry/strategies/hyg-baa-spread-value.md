@@ -6,7 +6,7 @@ Issue #1895: a revision of `hyg-credit-spread-value`, for a quarterly strategy i
 
 - **Claim:** Wide credit spreads mark a time when HYG pays more for its risk.
 - **Rule:** Each quarter, hold HYG when the Baa spread is above its 5-year mean, else bills.
-- **Result:** RESULT_PENDING
+- **Result:** Sharpe +0.37 against HYG's +0.26 from 2007 to 2026, with a drawdown of 35% against 35%; rejected.
 
 ## What failed in `hyg-credit-spread-value`
 
@@ -48,4 +48,29 @@ Refuted if the net Sharpe ratio is at or below `HYG`'s, if the mean excess retur
 
 ## The result
 
-RESULT_PENDING
+The test: `scripts/backtest.py hyg-baa-spread-value`, on Yahoo Finance daily `HYG` bars and FRED `BAA10Y` from 2007-07-03 to 2026-12-03 (4,887 periods). Idle cash earns FRED's three-month bill rate (`DTB3`). Fills pay IBKR US stock costs and UK tax.
+
+**Verdict label: rejected.** The deflated Sharpe ratio is 0.737 against the level 0.95, over 2 trials (this unit and its parent). StepM doesn't reject zero alpha at a family-wise error of 10%. The mean excess over `HYG` held always, after costs and tax, is +0.000040 a period, and over the market competitor `AGG` it is +0.000085.
+
+| Metric | Strategy, net | Buy and hold (`HYG`) |
+| --- | --- | --- |
+| Total | +135.8% | +107.7% |
+| A year | +4.5% | +3.8% |
+| Volatility | 8.8% | 10.8% |
+| Sharpe ratio | +0.37 | +0.26 |
+| Max drawdown | −34.7% | −35.2% |
+
+- Costs: 3.2% of the starting capital over the whole test, 2% of the Sharpe ratio before costs, well within Carver's limit of a third.
+- Turnover: 0.33% of the book a period. Mean gross exposure and time in market: 31%. Capital efficiency: 0.11.
+- Beta: 0.66 to `HYG`, 0.20 to the market.
+- Factors: the alpha after the Fama–French five factors and momentum is +1.9% a year (standard error 1.7%), so it is not distinct from zero. The loading on momentum is −0.11 (standard error 0.015): the rule buys `HYG` after it has fallen.
+- After the source: from 2014, after Greenwood and Hanson (2013), the Sharpe ratio is +0.88 against `HYG`'s +0.42 over 3,250 periods. Before it, +0.43 against +0.43.
+- Crisis windows: it covers the financial crisis and the Covid crash, but not LTCM and Russia.
+
+**The thesis held in direction, but not with enough strength.** With a series that has its full history, the gate opens: the rule held `HYG` in 31% of the periods, a little below the third that the thesis expected, where the parent held it in none. Its Sharpe ratio is higher than `HYG`'s and its excess after costs is above zero, as expected. But its drawdown is almost the same as `HYG`'s: the Baa spread was already above its five-year mean when `HYG` fell in late 2008, so the rule held it through the fall. That is how a value rule acts in a crisis: it buys when spreads are wide, and they can widen more. A deflated Sharpe ratio of 0.737 over two trials is too low for a candidate. The gain is all after 2014, so the result can be one good spell, not a premium.
+
+## What it did without
+
+- **A high-yield spread.** The Baa spread is investment grade. It moves with the high-yield spread, but by less, so it can mark a high-yield spell as tight when high-yield spreads are wide. The full ICE BofA history (#1895, option 2) would test the parent's rule as specified.
+- **A crisis exit.** The rule buys when spreads are wide and doesn't sell while they widen more. A change filter, as in `crypto-baa-calm`, would be a new trial in this family.
+- **The full papers.** #1141, #1142 and #1143 ask for full reviews of the three sources.

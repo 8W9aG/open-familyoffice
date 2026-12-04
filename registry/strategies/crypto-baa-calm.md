@@ -6,7 +6,7 @@ Issue #1895: a revision of `crypto-credit-calm`, for a weekly strategy in the cr
 
 - **Claim:** Crypto falls when credit spreads widen, so holding it only while they don't beats holding it always.
 - **Rule:** At the start of each week, hold BTC-USD and ETH-USD while the Baa spread is at or below its level 20 observations earlier, else bills.
-- **Result:** RESULT_PENDING
+- **Result:** Sharpe +0.95 against 1/N's +0.98 from 2015 to 2026, with a drawdown of 75% against 89%; candidate.
 
 ## What failed in `crypto-credit-calm`
 
@@ -49,4 +49,29 @@ Refuted if the Sharpe ratio is at or below 1/N's, or if the maximum drawdown isn
 
 ## The result
 
-RESULT_PENDING
+The test: `scripts/backtest.py crypto-baa-calm`, on daily prices from 2015-07-28 to 2026-12-03 (4,147 periods), with idle cash at the three-month bill rate and UK tax. ETH-USD joins when it lists. With `BAA10Y`, the spread's history starts long before the coins', so the test covers the crypto falls of 2018, March 2020 and 2022.
+
+**Verdict label: candidate.** The deflated Sharpe ratio of its excess over bills is 0.986 against the level 0.95, over 2 trials (this unit and its parent). It is not a "paper trade": StepM doesn't reject zero alpha at a family-wise error of 10%, and the mean excess over the benchmark after costs and tax is −0.000538 a period.
+
+| Metric | Strategy, net | Buy and hold (BTC-USD) | 1/N of the two |
+| --- | --- | --- | --- |
+| A year | +47.9% | +57.8% | +55.9% |
+| Volatility | 54.5% | 66.5% | |
+| Sharpe ratio | +0.95 | +0.99 | +0.98 |
+| Max drawdown | −74.8% | −83.8% | −88.7% |
+
+- Costs: 25% of the Sharpe ratio before costs, within Carver's limit of a third. The coins' spreads are estimated from each bar's range (#1175).
+- Turnover: 3.1% of the book a period. Mean gross exposure: 58%; time in market: 59%. Capital efficiency: 0.89.
+- Beta: 0.54 to the benchmark, 0.44 to the market.
+- Factors: the alpha after the Fama–French five factors and momentum is +51% a year (standard error 17%), over the 2,811 periods with factor data. The factors explain 3% of its variance, so this alpha is mostly the coins' own return.
+- Crisis windows: it covers the Covid crash, but not LTCM and Russia, nor the financial crisis.
+
+There is no source with a date, so there is no out-of-sample check after a source.
+
+**The thesis didn't hold.** The drawdown is smaller than 1/N's, 75% against 89%, as expected. But the Sharpe ratio, +0.95, is below 1/N's +0.98, which the thesis named as a refutation. The gate cut the volatility by about as much as it cut the return. The "candidate" label says only that the rule's return over bills is unlikely to be luck after two trials, and holding the coins always earns that too. With the full history, the result is the same as the parent's in three years: the credit gate lowers risk, but adds no return for the risk.
+
+## What it had to do without
+
+- **A high-yield spread.** The Baa spread is investment grade. It widens by less than the high-yield spread in the same spells, so its 20-day change can mark a spell of stress later or not at all. Each switch of the gate trades the whole book. This test didn't measure how often the parent's gate would have switched over the same years.
+- **Estimated costs.** The coins' spread is estimated from each bar's range (#1175), so the costs can be too high or too low.
+- **Survivors.** BTC and ETH are the two coins that lasted. A gate tested on them can't show what it would do for coins that failed.
