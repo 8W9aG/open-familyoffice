@@ -1,0 +1,35 @@
+{
+  "id": "draw-1204101302",
+  "drawn_at": "2026-12-04T10:13:02.234637+00:00",
+  "seed": 234637,
+  "kind": "strategies",
+  "mode": "explore",
+  "market": "futures",
+  "horizon": "quarterly",
+  "unit": null,
+  "notes": [],
+  "redraws": [
+    "market futures options: no registered dataset prices it",
+    "market options: no registered dataset prices it"
+  ],
+  "suggestions": {
+    "tickers": [
+      "6E",
+      "LE",
+      "CL",
+      "ZS",
+      "ZW"
+    ],
+    "datasets": [
+      "yahoo-finance"
+    ],
+    "signals": [
+      "kalshi",
+      "alpha-vantage-prices",
+      "aqr-data-library",
+      "alpha-vantage-intraday",
+      "spinco-prices"
+    ]
+  },
+  "branch": "experiment/draw-1204101302"
+}
