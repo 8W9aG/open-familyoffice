@@ -2,6 +2,12 @@
 
 Draw `draw-1204094135`: an explore draw for a monthly strategy in the sports betting market. This thesis was written before any test. A betting strategy is replayed match by match, so the run is on match dates. The monthly horizon is the rule's clock: it reads each team's matches in the last 31 days.
 
+## In brief
+
+- **Claim:** When Pinnacle's price on a team shortened before kick-off in its matches of the last month, the next opening price is too long.
+- **Rule:** Bet one unit at the best pre-match price on a team whose mean Pinnacle move from pre-closing to closing was at least 2 points over 2 or more matches in 31 days.
+- **Result:** Sharpe +0.01 and -1.6% a year, against bills' +1.9% a year, from 2000 to 2026, with a drawdown of 77%; rejected.
+
 ## The claim
 
 When Pinnacle's price on a team shortened from its pre-closing odds to its closing odds in the team's league matches of the last 31 days, by a mean of at least 2 percentage points of win probability, the team wins its next match more often than the next pre-closing odds say. So back that team, one unit, at the best pre-closing price among the individual bookmakers. Over the twelve registered divisions, the return per unit staked is above 0.
@@ -34,3 +40,31 @@ The counter-claim is that the bookmakers use the closing price of the last match
 Expected: a return per unit staked above 0 on the backed team, and a mean closing line value above 0, because its price keeps shortening before kick-off.
 
 The claim is refuted if the return per unit staked is at or below 0, or the deflated Sharpe ratio is below the harness's level. It is weakened, but the mechanism supported, if the bets beat the closing line on average and still lose: then the move repeats, but less than the margin.
+
+## The result
+
+Rejected. Run on 2000-08-11 to 2026-05-31, 6,312 match dates. Pinnacle's closing odds start in 2012/13, so the first bet was on 2012-08-10, and there is no bet from 2025-07-23. The rule placed 9,311 bets.
+
+| Measure | Value | Reference |
+| --- | --- | --- |
+| Return per unit staked | +0.06% | Random bets: -7.3%; the favourite at the average price: -4.9% |
+| Mean closing line value | -0.23% | 47.4% of 9,269 bets beat the closing line |
+| Bankroll Sharpe ratio | +0.01 | -1.6% a year, against bills' +1.9% a year |
+| Max drawdown | -76.8% | — |
+| Deflated Sharpe ratio | 0.51 | Level 0.95, over 1 trial |
+| Mean gross exposure | 1.48% | The harness's least is 1% |
+
+The claim is refuted. The return per unit staked is near 0, not clearly above it, and the deflated Sharpe ratio and StepM do not pass. The mechanism is refuted too. The backed team's price did not keep shortening: its bets lost 0.23% on the closing line, and fewer than half beat it. So the pre-closing price already held the past line moves, and the bookmakers do not adjust slowly. The bets did better than random bets and the favourite, but random bets are at the average price, and a side at the best price loses less (`football-rest-advantage`). The near-zero return is the best price's small gain over the closing line in Pinnacle's era, not an edge from the signal.
+
+The bankroll fell 77% while the return per unit staked stayed near 0. The bets are at odds of about 2 to 4, and a run of losses at 1% a bet, on many matches a day, is deep before the wins come back.
+
+## What it did without
+
+- **Two prices a match.** The files give only the pre-closing odds, from the Friday or Tuesday afternoon, and the closing odds. A move inside the week, and the time of each move, are not seen.
+- **Pinnacle only.** The move is read from one sharp bookmaker. From 23 July 2025 its odds are out of date, so the last season is not bet.
+- **League matches only.** A team's cup and European matches, and their line moves, are not seen.
+- **No source dates.** The page of the related paper (Moskowitz 2021) refused the fetch, so the backtest is not split at a source date.
+
+## Literature
+
+- Issue #1952: Moskowitz (2021), "Asset Pricing and Sports Betting", for its findings on the movement of lines from open to close.
