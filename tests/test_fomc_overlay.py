@@ -179,8 +179,11 @@ def test_decomposition_parts_add_up():
 def test_eve_lines_give_spans_then_days():
     runs = _runs()
     lines = fe.eve_lines(runs, 252.0)
-    assert [x["experiment"] for x in lines] == ["eves"] * 6 + ["eve_days"]
+    assert [x["experiment"] for x in lines] == ["eves"] * len(fe.EVE_SPANS) + ["eve_days"]
     assert lines[0]["spy"]["eves"]["days"] == len(lines[-1]["rows"])
+    assert lines[0]["net_sum"] == pytest.approx(sum(r[3] for r in lines[-1]["rows"]), abs=1e-4)
+    largest = lines[-1]["largest"]
+    assert len(largest) == fe.LARGEST and largest[0][3] == max(r[3] for r in lines[-1]["rows"])
 
 
 def test_null_lines_rebuild_the_gross_run_or_stop(monkeypatch):

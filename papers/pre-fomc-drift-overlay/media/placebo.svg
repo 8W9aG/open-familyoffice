@@ -35,64 +35,70 @@ text{font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetic
 <text x="20.0" y="91.0" class="sub">random days that are not eves, from 2000 to 2026; lines mark the eves and neighbours</text>
 <path class="grid" d="M68.0 363.0L658.0 363.0"/>
 <text x="61.0" y="367.0" class="small" text-anchor="end">0</text>
-<path class="grid" d="M68.0 346.1L658.0 346.1"/>
-<text x="61.0" y="350.1" class="small" text-anchor="end">100</text>
-<path class="grid" d="M68.0 329.2L658.0 329.2"/>
-<text x="61.0" y="333.2" class="small" text-anchor="end">200</text>
-<path class="grid" d="M68.0 312.2L658.0 312.2"/>
-<text x="61.0" y="316.2" class="small" text-anchor="end">300</text>
-<path class="grid" d="M68.0 295.3L658.0 295.3"/>
-<text x="61.0" y="299.3" class="small" text-anchor="end">400</text>
-<path class="grid" d="M68.0 278.4L658.0 278.4"/>
-<text x="61.0" y="282.4" class="small" text-anchor="end">500</text>
-<path class="grid" d="M68.0 261.5L658.0 261.5"/>
-<text x="61.0" y="265.5" class="small" text-anchor="end">600</text>
-<path class="grid" d="M68.0 244.5L658.0 244.5"/>
-<text x="61.0" y="248.5" class="small" text-anchor="end">700</text>
-<path class="grid" d="M68.0 227.6L658.0 227.6"/>
-<text x="61.0" y="231.6" class="small" text-anchor="end">800</text>
-<path class="grid" d="M68.0 210.7L658.0 210.7"/>
-<text x="61.0" y="214.7" class="small" text-anchor="end">900</text>
-<path class="grid" d="M68.0 193.8L658.0 193.8"/>
-<text x="61.0" y="197.8" class="small" text-anchor="end">1000</text>
-<path class="grid" d="M68.0 176.8L658.0 176.8"/>
-<text x="61.0" y="180.8" class="small" text-anchor="end">1100</text>
-<path class="grid" d="M68.0 159.9L658.0 159.9"/>
-<text x="61.0" y="163.9" class="small" text-anchor="end">1200</text>
+<path class="grid" d="M68.0 349.2L658.0 349.2"/>
+<text x="61.0" y="353.2" class="small" text-anchor="end">100</text>
+<path class="grid" d="M68.0 335.5L658.0 335.5"/>
+<text x="61.0" y="339.5" class="small" text-anchor="end">200</text>
+<path class="grid" d="M68.0 321.8L658.0 321.8"/>
+<text x="61.0" y="325.8" class="small" text-anchor="end">300</text>
+<path class="grid" d="M68.0 308.0L658.0 308.0"/>
+<text x="61.0" y="312.0" class="small" text-anchor="end">400</text>
+<path class="grid" d="M68.0 294.2L658.0 294.2"/>
+<text x="61.0" y="298.2" class="small" text-anchor="end">500</text>
+<path class="grid" d="M68.0 280.5L658.0 280.5"/>
+<text x="61.0" y="284.5" class="small" text-anchor="end">600</text>
+<path class="grid" d="M68.0 266.8L658.0 266.8"/>
+<text x="61.0" y="270.8" class="small" text-anchor="end">700</text>
+<path class="grid" d="M68.0 253.0L658.0 253.0"/>
+<text x="61.0" y="257.0" class="small" text-anchor="end">800</text>
+<path class="grid" d="M68.0 239.2L658.0 239.2"/>
+<text x="61.0" y="243.2" class="small" text-anchor="end">900</text>
+<path class="grid" d="M68.0 225.5L658.0 225.5"/>
+<text x="61.0" y="229.5" class="small" text-anchor="end">1000</text>
+<path class="grid" d="M68.0 211.8L658.0 211.8"/>
+<text x="61.0" y="215.8" class="small" text-anchor="end">1100</text>
+<path class="grid" d="M68.0 198.0L658.0 198.0"/>
+<text x="61.0" y="202.0" class="small" text-anchor="end">1200</text>
+<path class="grid" d="M68.0 184.2L658.0 184.2"/>
+<text x="61.0" y="188.2" class="small" text-anchor="end">1300</text>
+<path class="grid" d="M68.0 170.5L658.0 170.5"/>
+<text x="61.0" y="174.5" class="small" text-anchor="end">1400</text>
+<path class="grid" d="M68.0 156.8L658.0 156.8"/>
+<text x="61.0" y="160.8" class="small" text-anchor="end">1500</text>
 <path class="grid" d="M68.0 143.0L658.0 143.0"/>
-<text x="61.0" y="147.0" class="small" text-anchor="end">1300</text>
+<text x="61.0" y="147.0" class="small" text-anchor="end">1600</text>
 <text x="68.0" y="135.0" class="head">Random placebo days, count</text>
-<rect class="fneutral" x="69.0" y="362.8" width="19.9" height="0.2" rx="1.5"/>
-<rect class="fneutral" x="90.9" y="362.2" width="19.9" height="0.8" rx="1.5"/>
-<rect class="fneutral" x="112.7" y="361.5" width="19.9" height="1.5" rx="1.5"/>
-<rect class="fneutral" x="134.6" y="358.4" width="19.9" height="4.6" rx="1.5"/>
-<rect class="fneutral" x="156.4" y="355.4" width="19.9" height="7.6" rx="1.5"/>
-<rect class="fneutral" x="178.3" y="350.0" width="19.9" height="13.0" rx="1.5"/>
-<rect class="fneutral" x="200.1" y="332.0" width="19.9" height="31.0" rx="1.5"/>
-<rect class="fneutral" x="222.0" y="313.2" width="19.9" height="49.8" rx="1.5"/>
-<rect class="fneutral" x="243.8" y="282.3" width="19.9" height="80.7" rx="1.5"/>
-<rect class="fneutral" x="265.7" y="241.8" width="19.9" height="121.2" rx="1.5"/>
-<rect class="fneutral" x="287.5" y="214.6" width="19.9" height="148.4" rx="1.5"/>
-<rect class="fneutral" x="309.4" y="189.0" width="19.9" height="174.0" rx="1.5"/>
-<rect class="fneutral" x="331.2" y="164.5" width="19.9" height="198.5" rx="1.5"/>
-<rect class="fneutral" x="353.1" y="149.4" width="19.9" height="213.6" rx="1.5"/>
-<rect class="fneutral" x="374.9" y="174.1" width="19.9" height="188.9" rx="1.5"/>
-<rect class="fneutral" x="396.8" y="206.5" width="19.9" height="156.5" rx="1.5"/>
-<rect class="fneutral" x="418.6" y="245.9" width="19.9" height="117.1" rx="1.5"/>
-<rect class="fneutral" x="440.5" y="278.7" width="19.9" height="84.3" rx="1.5"/>
-<rect class="fneutral" x="462.3" y="314.6" width="19.9" height="48.4" rx="1.5"/>
-<rect class="fneutral" x="484.2" y="334.4" width="19.9" height="28.6" rx="1.5"/>
-<rect class="fneutral" x="506.0" y="348.1" width="19.9" height="14.9" rx="1.5"/>
-<rect class="fneutral" x="527.9" y="357.6" width="19.9" height="5.4" rx="1.5"/>
-<rect class="fneutral" x="549.7" y="360.5" width="19.9" height="2.5" rx="1.5"/>
-<rect class="fneutral" x="571.6" y="362.3" width="19.9" height="0.7" rx="1.5"/>
+<rect class="fneutral" x="69.0" y="362.9" width="19.9" height="0.1" rx="1.5"/>
+<rect class="fneutral" x="90.9" y="362.3" width="19.9" height="0.7" rx="1.5"/>
+<rect class="fneutral" x="112.7" y="361.8" width="19.9" height="1.2" rx="1.5"/>
+<rect class="fneutral" x="134.6" y="359.3" width="19.9" height="3.7" rx="1.5"/>
+<rect class="fneutral" x="156.4" y="356.8" width="19.9" height="6.2" rx="1.5"/>
+<rect class="fneutral" x="178.3" y="352.4" width="19.9" height="10.6" rx="1.5"/>
+<rect class="fneutral" x="200.1" y="337.8" width="19.9" height="25.2" rx="1.5"/>
+<rect class="fneutral" x="222.0" y="322.6" width="19.9" height="40.4" rx="1.5"/>
+<rect class="fneutral" x="243.8" y="297.4" width="19.9" height="65.6" rx="1.5"/>
+<rect class="fneutral" x="265.7" y="264.6" width="19.9" height="98.4" rx="1.5"/>
+<rect class="fneutral" x="287.5" y="242.4" width="19.9" height="120.6" rx="1.5"/>
+<rect class="fneutral" x="309.4" y="221.7" width="19.9" height="141.3" rx="1.5"/>
+<rect class="fneutral" x="331.2" y="201.7" width="19.9" height="161.3" rx="1.5"/>
+<rect class="fneutral" x="353.1" y="189.5" width="19.9" height="173.5" rx="1.5"/>
+<rect class="fneutral" x="374.9" y="209.6" width="19.9" height="153.4" rx="1.5"/>
+<rect class="fneutral" x="396.8" y="235.8" width="19.9" height="127.2" rx="1.5"/>
+<rect class="fneutral" x="418.6" y="267.9" width="19.9" height="95.1" rx="1.5"/>
+<rect class="fneutral" x="440.5" y="294.5" width="19.9" height="68.5" rx="1.5"/>
+<rect class="fneutral" x="462.3" y="323.7" width="19.9" height="39.3" rx="1.5"/>
+<rect class="fneutral" x="484.2" y="339.8" width="19.9" height="23.2" rx="1.5"/>
+<rect class="fneutral" x="506.0" y="350.9" width="19.9" height="12.1" rx="1.5"/>
+<rect class="fneutral" x="527.9" y="358.6" width="19.9" height="4.4" rx="1.5"/>
+<rect class="fneutral" x="549.7" y="360.9" width="19.9" height="2.1" rx="1.5"/>
+<rect class="fneutral" x="571.6" y="362.4" width="19.9" height="0.6" rx="1.5"/>
 <rect class="fneutral" x="593.4" y="363.0" width="19.9" height="0.0" rx="1.5"/>
-<rect class="fneutral" x="615.3" y="362.8" width="19.9" height="0.2" rx="1.5"/>
+<rect class="fneutral" x="615.3" y="362.9" width="19.9" height="0.1" rx="1.5"/>
 <rect class="fneutral" x="637.1" y="363.0" width="19.9" height="0.0" rx="1.5"/>
 <path class="line sc1" d="M502.2 143.0L502.2 363.0"/>
 <text x="506.2" y="157.0" class="small">Eves 0.46</text>
 <path class="line sneutral" d="M373.4 143.0L373.4 363.0"/>
-<text x="377.4" y="170.0" class="small">SPY at 1</text>
+<text x="369.4" y="170.0" class="small" text-anchor="end">SPY at 1</text>
 <path class="line sc2" d="M378.2 143.0L378.2 363.0"/>
 <text x="382.2" y="183.0" class="small">Day before</text>
 <path class="line sc3" d="M245.3 143.0L245.3 363.0"/>

@@ -2,8 +2,8 @@
 
 ``scripts/fomc_overlay_experiments.py`` runs the harness and gives these functions its daily
 returns. The rule holds SPY at a weight of 1 on every day. On each FOMC eve it also holds a
-second unit of the S&P 500, IVV, with borrowed cash. So the rule's return on a day is the
-return of SPY at 1, plus the extra unit's return over its financing on an eve. A mask marks
+second unit of the S&P 500, IVV, with borrowed cash. So the rule's daily return is SPY's at
+1, plus the extra unit's return over its financing on an eve. A mask marks
 the eves: it is True on the days that hold the extra unit. Each function reads plain lists,
 so the tests can check it on small series.
 """
@@ -64,8 +64,8 @@ def rotate(mask: Sequence[bool], k: int) -> list[bool]:
 class Book:
     """SPY at 1 over bills, with an extra unit on some days: its Sharpe ratio, fast.
 
-    Adding the extra unit on a set of days changes the sum and the sum of squares of the
-    daily excess returns on those days only. So a placebo's ratio costs one pass over its
+    The extra unit on a set of days changes the sums of the daily excess returns, and of
+    their squares, on those days only. So a placebo's ratio costs one pass over its
     days, not over every day.
 
     Attributes:
@@ -224,8 +224,8 @@ def extra_returns(times: Sequence[str], unit: Sequence[float], bills: Sequence[f
                   spread: float, days_in_year: float) -> list[float]:  # fmt: skip
     """The extra unit's daily return over the cost of the cash that buys it.
 
-    The borrowed cash pays the bill rate plus the venue's margin spread, which accrues on
-    each calendar day of the period, as the harness charges it.
+    The borrowed cash pays the bill rate plus the venue's margin spread. The spread accrues
+    on each calendar day of the period, as the harness charges it.
 
     Args:
         times: The end of each period, as ISO 8601 times.

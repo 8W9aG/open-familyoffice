@@ -59,6 +59,12 @@ SPANS = (("1994-2000", "1994-01-01", "2000-05-21"), ("2000-2011", IVV_START, SPL
          ("2011-2026", "2011-04-01", "2026-12-31"), ("2011-2015", "2011-04-01", "2015-12-31"),
          ("2016-2020", "2016-01-01", "2020-12-31"), ("2021-2026", "2021-01-01", "2026-12-31"),
          ("all", "1994-01-01", "2026-12-31"))  # fmt: skip
+# The spans of the eves' own numbers: from IVV's start, and the spans above. Then the years
+# before the crisis, the crisis, and the years since 2016.
+EVE_SPANS = (("2000-2026", IVV_START, "2026-12-31"), *SPANS[1:6],
+             ("2000-2007", IVV_START, "2007-12-31"), ("2008-2010", "2008-01-01", "2010-12-31"),
+             ("2016-2026", "2016-01-01", "2026-12-31"))  # fmt: skip
+LARGEST = 6  # the eves with the largest net addition that the results list
 NAMES = ("rule-net", "spy1-net", "hold")  # the runs that each span reports
 NEIGHBOURS = (-1, 1)  # the shifts of the eves that the paper reports by name: the day before, after
 
@@ -257,20 +263,23 @@ def eve_lines(runs: dict[str, Run], ann: float) -> list[dict[str, Any]]:
     net_gap = [a - b for a, b in zip(runs["rule-net"].returns, runs["spy1-net"].returns,
                                      strict=True)]  # fmt: skip
     out: list[dict[str, Any]] = []
-    for label, start, end in (("2000-2026", IVV_START, "2026-12-31"), *SPANS[1:6]):
+    for label, start, end in EVE_SPANS:
         m = fm.inside(times, mask, start, end)
         on = [x for x, k in zip(fm.inside(times, extra, start, end), m, strict=True) if k]
         net = [x for x, k in zip(fm.inside(times, net_gap, start, end), m, strict=True) if k]
         out.append({"experiment": "eves", "window": label,
                     "spy": fm.day_stats(fm.inside(times, spy, start, end), m),
                     "extra_mean": sum(on) / len(on), "net_mean": sum(net) / len(net),
+                    "net_sum": sum(net),
                     "eves_a_year": len(on) / len(m) * ann})  # fmt: skip
     rows = [
         [t[:10], round(s, 6), round(e, 6), round(g, 6)]
         for t, s, e, g, k in zip(times, spy, extra, net_gap, mask, strict=True)
         if k
     ]
-    out.append({"experiment": "eve_days", "rows": rows, "bills": sum(bills) / len(bills)})
+    largest = sorted(rows, key=lambda r: -r[3])[:LARGEST]
+    out.append({"experiment": "eve_days", "rows": rows, "largest": largest,
+                "bills": sum(bills) / len(bills)})  # fmt: skip
     return out
 
 
