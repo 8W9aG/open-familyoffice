@@ -1,0 +1,5 @@
+credit: Bethmage & Zahner, 2026
+section: Data sources and point-in-time data
+status: planned
+why: A deterministic fact-checker finds six FOMC inflation narratives (F1 0.81); each adds 0.28 NYT articles, and an IV with a first-stage F of 10 puts one article at +1.67 pp on household expectations. No price is tested; #1866 would store the transcripts so a fixed-claim model can read them.
+title: Tracing the Spread of Inflation Narratives (Bethmage & Zahner)
