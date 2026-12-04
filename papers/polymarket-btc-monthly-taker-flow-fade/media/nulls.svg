@@ -1,0 +1,99 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 455" width="760" height="455" role="img">
+<title>A histogram of 10,000 mean returns from -74% to +103%, centred near -9%. A line marks the rule&#x27;s +35%, in the right tail.</title>
+<style>:root{--surface:#fcfcfb;--ink:#0b0b0b;--ink2:#52514e;--muted:#6b6a66;--neutral:#8a8985;--wash:#d9d8d2;--grid:#e8e7e2;--axis:#bdbcb5;--c1:#2a78d6;--c2:#eb6834;--c3:#1baf7a}@media (prefers-color-scheme: dark){:root{--surface:#1a1a19;--ink:#f0efec;--ink2:#c3c2b7;--muted:#a3a299;--neutral:#8f8e86;--wash:#3f3f3b;--grid:#2c2c2a;--axis:#55554f;--c1:#3987e5;--c2:#d95926;--c3:#199e70}}
+.bg{fill:var(--surface)}
+text{font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;fill:var(--ink2);font-size:12px}
+.title{fill:var(--ink);font-size:17px;font-weight:600}
+.sub{font-size:13px}
+.head{fill:var(--ink);font-size:13px;font-weight:600}
+.ink{fill:var(--ink)}
+.small{fill:var(--muted);font-size:11px}
+.grid{stroke:var(--grid);stroke-width:1}
+.axis{stroke:var(--axis);stroke-width:1}
+.dip{stroke:var(--neutral);stroke-width:1}
+.curve{fill:none;stroke:var(--ink);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.line{fill:none;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.range{stroke-width:2;stroke-linecap:round}
+.ring{stroke:var(--surface);stroke-width:2}
+.open{fill:var(--surface);stroke-width:2}
+.soft{opacity:.25}
+.ridge path{vector-effect:non-scaling-stroke}
+@media (prefers-reduced-motion: reduce){*{animation:none!important}}
+.bg2{fill:var(--surface)}
+.mesh{fill:none;stroke:var(--surface);stroke-width:.7;stroke-opacity:.8}
+.contour{stroke:var(--ink);stroke-width:2;stroke-linecap:round}
+.dipfloor{stroke:var(--ink);stroke-width:1.4;stroke-opacity:.75}
+.fc1{fill:var(--c1)}.fc2{fill:var(--c2)}.fc3{fill:var(--c3)}
+.fneutral{fill:var(--neutral)}.fwash{fill:var(--wash)}
+.sc1{stroke:var(--c1)}.sc2{stroke:var(--c2)}.sc3{stroke:var(--c3)}
+.sneutral{stroke:var(--neutral)}.swash{stroke:var(--wash)}
+</style>
+<rect class="bg" width="760" height="455" rx="10"/>
+<text x="20.0" y="30.0" class="title">Only 3.2% of 10,000 sets of the same markets, bought on the same sides,</text>
+<text x="20.0" y="53.0" class="title">match the rule&#x27;s +35% on each dollar (4.3% with random sides)</text>
+<text x="20.0" y="73.0" class="sub">The mean return on each dollar of 28 positions in markets that the rule could have</text>
+<text x="20.0" y="91.0" class="sub">bought, at a random eligible day each, priced at the last trade with the fee</text>
+<path class="grid" d="M68.0 363.0L658.0 363.0"/>
+<text x="61.0" y="367.0" class="small" text-anchor="end">0</text>
+<path class="grid" d="M68.0 326.3L658.0 326.3"/>
+<text x="61.0" y="330.3" class="small" text-anchor="end">200</text>
+<path class="grid" d="M68.0 289.7L658.0 289.7"/>
+<text x="61.0" y="293.7" class="small" text-anchor="end">400</text>
+<path class="grid" d="M68.0 253.0L658.0 253.0"/>
+<text x="61.0" y="257.0" class="small" text-anchor="end">600</text>
+<path class="grid" d="M68.0 216.3L658.0 216.3"/>
+<text x="61.0" y="220.3" class="small" text-anchor="end">800</text>
+<path class="grid" d="M68.0 179.7L658.0 179.7"/>
+<text x="61.0" y="183.7" class="small" text-anchor="end">1000</text>
+<path class="grid" d="M68.0 143.0L658.0 143.0"/>
+<text x="61.0" y="147.0" class="small" text-anchor="end">1200</text>
+<text x="68.0" y="135.0" class="head">Sets of positions, count</text>
+<rect class="fneutral" x="69.0" y="362.4" width="13.9" height="0.6" rx="1.5"/>
+<rect class="fneutral" x="84.9" y="361.2" width="13.9" height="1.8" rx="1.5"/>
+<rect class="fneutral" x="100.9" y="358.4" width="13.9" height="4.6" rx="1.5"/>
+<rect class="fneutral" x="116.8" y="355.1" width="13.9" height="7.9" rx="1.5"/>
+<rect class="fneutral" x="132.8" y="344.9" width="13.9" height="18.1" rx="1.5"/>
+<rect class="fneutral" x="148.7" y="333.3" width="13.9" height="29.7" rx="1.5"/>
+<rect class="fneutral" x="164.7" y="304.3" width="13.9" height="58.7" rx="1.5"/>
+<rect class="fneutral" x="180.6" y="294.4" width="13.9" height="68.6" rx="1.5"/>
+<rect class="fneutral" x="196.6" y="262.9" width="13.9" height="100.1" rx="1.5"/>
+<rect class="fneutral" x="212.5" y="237.8" width="13.9" height="125.2" rx="1.5"/>
+<rect class="fneutral" x="228.5" y="218.3" width="13.9" height="144.7" rx="1.5"/>
+<rect class="fneutral" x="244.4" y="195.1" width="13.9" height="167.9" rx="1.5"/>
+<rect class="fneutral" x="260.4" y="198.7" width="13.9" height="164.3" rx="1.5"/>
+<rect class="fneutral" x="276.3" y="194.5" width="13.9" height="168.5" rx="1.5"/>
+<rect class="fneutral" x="292.2" y="202.0" width="13.9" height="161.0" rx="1.5"/>
+<rect class="fneutral" x="308.2" y="220.9" width="13.9" height="142.1" rx="1.5"/>
+<rect class="fneutral" x="324.1" y="250.6" width="13.9" height="112.4" rx="1.5"/>
+<rect class="fneutral" x="340.1" y="267.3" width="13.9" height="95.7" rx="1.5"/>
+<rect class="fneutral" x="356.0" y="290.4" width="13.9" height="72.6" rx="1.5"/>
+<rect class="fneutral" x="372.0" y="305.4" width="13.9" height="57.6" rx="1.5"/>
+<rect class="fneutral" x="387.9" y="318.6" width="13.9" height="44.4" rx="1.5"/>
+<rect class="fneutral" x="403.9" y="334.0" width="13.9" height="29.0" rx="1.5"/>
+<rect class="fneutral" x="419.8" y="342.6" width="13.9" height="20.4" rx="1.5"/>
+<rect class="fneutral" x="435.8" y="349.8" width="13.9" height="13.2" rx="1.5"/>
+<rect class="fneutral" x="451.7" y="353.6" width="13.9" height="9.4" rx="1.5"/>
+<rect class="fneutral" x="467.6" y="356.6" width="13.9" height="6.4" rx="1.5"/>
+<rect class="fneutral" x="483.6" y="360.2" width="13.9" height="2.8" rx="1.5"/>
+<rect class="fneutral" x="499.5" y="360.6" width="13.9" height="2.4" rx="1.5"/>
+<rect class="fneutral" x="515.5" y="361.4" width="13.9" height="1.6" rx="1.5"/>
+<rect class="fneutral" x="531.4" y="362.3" width="13.9" height="0.7" rx="1.5"/>
+<rect class="fneutral" x="547.4" y="362.8" width="13.9" height="0.2" rx="1.5"/>
+<rect class="fneutral" x="563.3" y="362.8" width="13.9" height="0.2" rx="1.5"/>
+<rect class="fneutral" x="579.3" y="362.8" width="13.9" height="0.2" rx="1.5"/>
+<rect class="fneutral" x="595.2" y="362.8" width="13.9" height="0.2" rx="1.5"/>
+<rect class="fneutral" x="611.2" y="362.8" width="13.9" height="0.2" rx="1.5"/>
+<rect class="fneutral" x="627.1" y="362.6" width="13.9" height="0.4" rx="1.5"/>
+<rect class="fneutral" x="643.1" y="363.0" width="13.9" height="0.0" rx="1.5"/>
+<path class="line sc1" d="M418.8 143.0L418.8 363.0"/>
+<text x="414.8" y="157.0" class="small" text-anchor="end">The rule +35%</text>
+<text x="68.0" y="379.0" class="small" text-anchor="middle">-75%</text>
+<text x="147.7" y="379.0" class="small" text-anchor="middle">-50%</text>
+<text x="227.5" y="379.0" class="small" text-anchor="middle">-25%</text>
+<text x="307.2" y="379.0" class="small" text-anchor="middle">+0%</text>
+<text x="386.9" y="379.0" class="small" text-anchor="middle">+25%</text>
+<text x="466.6" y="379.0" class="small" text-anchor="middle">+50%</text>
+<text x="546.4" y="379.0" class="small" text-anchor="middle">+75%</text>
+<text x="626.1" y="379.0" class="small" text-anchor="middle">+100%</text>
+<text x="363.0" y="394.0" class="small" text-anchor="middle">Mean return on each dollar staked</text>
+</svg>
