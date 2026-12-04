@@ -1,0 +1,9 @@
+name: Polymarket's monthly Bitcoin hit-price markets (series bitcoin-hit-price-monthly)
+market: prediction markets
+venue: Polymarket's international exchange, on Polygon
+regulated: false
+currency: USDC
+fees: polymarket-economics
+sources:
+  - dataset: polymarket
+    symbol: series:bitcoin-hit-price-monthly
