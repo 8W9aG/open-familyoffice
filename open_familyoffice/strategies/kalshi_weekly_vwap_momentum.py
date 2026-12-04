@@ -18,7 +18,14 @@ from typing import Any
 
 from open_familyoffice.event_contracts import Contract, Order
 from open_familyoffice.strategies.kalshi_daily_vwap_reversal import MIN_CONTRACTS, vwap
-from open_familyoffice.strategies.kalshi_momentum import CAP, DAYS_TO_CLOSE, LOOKBACK, MOVE, STAKE, side
+from open_familyoffice.strategies.kalshi_momentum import (
+    CAP,
+    DAYS_TO_CLOSE,
+    LOOKBACK,
+    MOVE,
+    STAKE,
+    side,
+)
 
 
 def step(
