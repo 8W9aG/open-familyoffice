@@ -1,0 +1,34 @@
+{
+  "id": "draw-1204014134",
+  "drawn_at": "2026-12-04T01:41:34.921073+00:00",
+  "seed": 921073,
+  "kind": "strategies",
+  "mode": "explore",
+  "market": "crypto",
+  "horizon": "monthly",
+  "unit": null,
+  "notes": [],
+  "redraws": [
+    "market futures options: no registered dataset prices it",
+    "market options: no registered dataset prices it"
+  ],
+  "suggestions": {
+    "tickers": [
+      "BITO",
+      "ETH-USD",
+      "BTC-USD"
+    ],
+    "datasets": [
+      "coinbase-exchange",
+      "yahoo-finance"
+    ],
+    "signals": [
+      "sec-text",
+      "norgate-futures",
+      "kalshi",
+      "aqr-data-library",
+      "french-library"
+    ]
+  },
+  "branch": "experiment/draw-1204014134"
+}
