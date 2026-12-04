@@ -205,7 +205,7 @@ def _windowed(op: str, child: Node, window: int, ctx: Context, back: int) -> flo
 
     ``return`` is the change over the window. ``volatility`` is the standard deviation of the
     child's one-bar changes over the window. ``skewness`` is their third central moment over the
-    cube of their standard deviation, both with the count as the divisor (#2028).
+    cube of their standard deviation, both with the count as the divisor (#2029).
 
     Args:
         op: One of :data:`WINDOWED`.
