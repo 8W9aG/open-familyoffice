@@ -1,0 +1,16 @@
+name: Three hourly equity ETF rules with equal weights
+description: "A revision of equities-hourly-clock-hrp. It holds the same three hourly equity ETF rules as sleeves of one book: equity-etf-overnight (IWM and EEM from the 16:00 close to 10:30 New York time), etf-rod-intraday-momentum-timed (VNQ, SMH and SPYD, long or short, from 15:30 to 16:00) and spy-intraday-momentum-timed (SPY, long or short, from 15:30 to 16:00). Each sleeve has a third of the book at each hourly bar, and a sleeve that holds only bills keeps its third in bills. HRP gave the whole book to whichever sleeves held ETFs, so the book traded about twice as much. 1/N reads no window, so it can't do that. The claim is that the Sharpe ratio over cash is higher than the best member's and the HRP book's."
+status: prelive
+weighting: equal
+strategies:
+  - strategy: equity-etf-overnight
+  - strategy: etf-rod-intraday-momentum-timed
+  - strategy: spy-intraday-momentum-timed
+wanted:
+  - dataset: polygon-us-etf-intraday
+    provider: Polygon.io
+    access: paid
+    cost: "$29/month"
+    adds: "Twenty years of intraday bars for IWM, EEM, VNQ, SMH, SPYD and SPY, with the official open and quoted spreads, in place of Yahoo's two years of hourly bars."
+    expected: "Tests the three sleeves over a sample with crises and more than one rate regime, so that DSR and StepM have the power to tell a small overnight premium from noise."
+    impact: high
