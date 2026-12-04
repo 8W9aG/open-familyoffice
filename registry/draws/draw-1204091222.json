@@ -1,0 +1,17 @@
+{
+  "id": "draw-1204091222",
+  "drawn_at": "2026-12-04T09:12:22.295674+00:00",
+  "seed": 295674,
+  "kind": "strategies",
+  "mode": "revise",
+  "market": "fx",
+  "horizon": "daily",
+  "unit": "yen-stress-exit",
+  "notes": [],
+  "redraws": [
+    "market options: no registered dataset prices it",
+    "market futures options: no registered dataset prices it"
+  ],
+  "suggestions": {},
+  "branch": "experiment/draw-1204091222"
+}
