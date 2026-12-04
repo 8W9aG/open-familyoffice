@@ -162,7 +162,7 @@ def test_went_live_is_the_last_commit_that_changed_the_status_line(tmp_path):
     assert home.went_live(tmp_path / "nowhere", "mix") is None  # no checkout there
 
 
-def _page(tmp_path, trade, parts):
+def _page(tmp_path, trade, parts, papers=None):
     """Build the site with a home page from this paper-trade part, and return its HTML."""
     rows = [_row(f"s{i}", "rejected", -0.5, f"2026-11-0{i + 1}T00:00:00+00:00") for i in range(6)]
     for r in rows:
@@ -170,7 +170,7 @@ def _page(tmp_path, trade, parts):
 
     def section(render):
         render("index.html", "index.html", home=True, trade=trade, parts=parts, lead=4,
-               described=home.DESCRIBED, shown=si.shown,
+               described=home.DESCRIBED, shown=si.shown, papers=papers or {},
                newest={"strategies": home.newest(rows), "portfolios": []})  # fmt: skip
 
     out = tmp_path / "dist"
@@ -237,6 +237,7 @@ def test_the_home_page_builds_with_no_store_and_shows_the_best_portfolio(root, t
     site_build.build(tmp_path / "dist", templates=TEMPLATES, sections=(section,))
     page = (tmp_path / "dist" / "index.html").read_text()
     assert "Not paper traded yet." in page and 'href="portfolios/mix.html"' in page
+    assert "Read the paper on it" not in page  # mix has no paper
     assert "New strategies" in page and "New portfolios" in page
     assert "Candidate" in page and "(backtest)" in page
 
@@ -360,3 +361,32 @@ def test_a_cash_benchmark_s_standing_is_over_the_benchmark_column():
     cash = si.standing(SimpleNamespace(id="b", benchmark="cash"), record, None)
     raw = si.standing(SimpleNamespace(id="b"), record, None)
     assert cash.sharpe is not None and raw.sharpe is not None and cash.sharpe != raw.sharpe
+
+
+def test_a_published_paper_is_linked_from_its_units_page_and_the_home_page(root, tmp_path):  # noqa: F811
+    """A unit's published paper shows on its page and on the home page (#1846)."""
+    _portfolio_record(root, tmp_path)
+    paper = tmp_path / "papers" / "mix"
+    paper.mkdir(parents=True)
+    (paper / "README.md").write_text("# Mix\n\nIts page: portfolios/mix.html.\n")
+    (paper / "paper.yml").write_text("title: Mix\n")
+    section = site.units_section(root, None, tmp_path / "backtests", NOW, tmp_path / "papers")
+    site_build.build(tmp_path / "dist", templates=TEMPLATES, sections=(section,))
+    link = 'href="research/mix/index.html">Read the paper on it</a>'
+    assert link in (tmp_path / "dist" / "index.html").read_text()
+    assert (
+        'href="../research/mix/index.html">Read the paper on it</a>'
+        in (tmp_path / "dist" / "portfolios" / "mix.html").read_text()
+    )
+
+
+def test_the_tickers_index_dates_each_ticker_from_the_registrys_git_history(root, tmp_path):  # noqa: F811
+    _git(root, "init", "-q")
+    _git(root, "add", ".")
+    _git(root, "commit", "-qm", "add", when="2026-10-01T00:00:00+00:00")
+    section = site.units_section(root, None, tmp_path / "backtests", NOW, tmp_path / "papers")
+    site_build.build(tmp_path / "dist", templates=TEMPLATES, sections=(section,))
+    assert (
+        si.shown("2026-10-01T00:00:00+00:00")
+        in (tmp_path / "dist" / "tickers" / "index.html").read_text()
+    )

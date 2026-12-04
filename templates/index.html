@@ -32,7 +32,7 @@
 {% macro portfolio_view(r, paper) %}
 {% set p = parts[r.unit.id] %}
 <h3 class="mt-4 font-semibold"><a class="underline-offset-2 hover:underline" href="{{ root }}portfolios/{{ r.unit.id }}.html">{{ r.unit.name }}</a> {{ verdict(r) }}</h3>
-<p class="mt-1 text-sm text-slate-600 dark:text-slate-400">{{ r.unit.description | truncate(described) }}</p>
+<p class="mt-1 text-sm text-slate-600 dark:text-slate-400">{{ r.unit.description | truncate(described) }}{% if papers.get(r.unit.id) %} <a class="{{ link }}" href="{{ root }}{{ papers.get(r.unit.id) }}">Read the paper on it</a>.{% endif %}</p>
 {% if p.tiles %}
 <dl class="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
   {% for t in p.tiles %}
