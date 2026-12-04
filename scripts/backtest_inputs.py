@@ -97,8 +97,9 @@ def path(strategy: str, found: str) -> PurePosixPath:
 def differences(old: Any, new: Any, where: str = "", tolerance: float = TOLERANCE) -> list[str]:
     """Each place where a record and its rerun differ.
 
-    Two floats agree when their relative difference is at most ``tolerance``. Every other
-    value (a verdict, a check, a fingerprint, a count) must be equal.
+    Two floats agree when their relative difference is at most ``tolerance``, or when both
+    are NaN, such as a cash benchmark's Sharpe ratio. Every other value (a verdict, a check, a
+    fingerprint, a count) must be equal.
 
     Args:
         old: The committed record, or a part of it.
@@ -118,6 +119,9 @@ def differences(old: Any, new: Any, where: str = "", tolerance: float = TOLERANC
         return [d for i, (o, n) in enumerate(zip(old, new, strict=True))
                 for d in differences(o, n, f"{where}/{i}", tolerance)]  # fmt: skip
     if _floats(old, new) and math.isclose(old, new, rel_tol=tolerance, abs_tol=0.0):
+        return []
+    # NaN never equals NaN, so two NaNs need their own test (#2026).
+    if _floats(old, new) and math.isnan(old) and math.isnan(new):
         return []
     if type(old) is type(new) and old == new:
         return []
