@@ -156,6 +156,17 @@ def follow(step: Callable[..., Any]) -> Callable[..., Any]:
 
     def mirrored(at: datetime, open_: Sequence[Contract], params: Mapping[str, Any],
                  state: Any = None) -> tuple[list[Any], Any]:  # fmt: skip
+        """The rule's orders for one day, each on the other side.
+
+        Args:
+            at: The time of the decision.
+            open_: The open contracts.
+            params: The rule's parameters.
+            state: The rule's state.
+
+        Returns:
+            ``(orders, state)``.
+        """
         orders, state = step(at, open_, params, state)
         return [replace(o, side=NO if o.side == YES else YES) for o in orders], state
 
