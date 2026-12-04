@@ -1,3 +1,9 @@
+## In brief
+
+- **Claim:** The dollar rises against the yen in the hour before the Tokyo fix on gotobi days and at the month's end.
+- **Rule:** On those days, hold USDJPY long from 09:00 to 10:00 Tokyo time, else bills.
+- **Result:** Sharpe -2.19 and +2.0% a year, against bills' +4.4% a year, from 2024 to 2026, with a drawdown of 0.7%; rejected.
+
 ## The claim
 
 On Japan's settlement days, the US dollar rises against the yen in the hour before the Tokyo fix at 09:55. Those days are the "gotobi" days (the 5th, 10th, 15th, 20th, 25th and 30th of the month) and the month's last day. A rule that holds USDJPY long from 09:00 to 10:00 Tokyo time on those days, and bills at other times, earns more than bills after costs over Yahoo's hourly sample.
@@ -33,3 +39,36 @@ It is an `explore` draw on hourly `fx`. No strategy holds USDJPY on the hourly h
 Expected: a positive mean return for the held hour, before costs, of a few basis points. The paper's 1.8 bp is an average over all days for five minutes on each side of the fix, and the gotobi days give more. The rule makes about seven round trips a month, at 1 bp of spread each, so the costs take about 1 to 2 bp of each hour's gain. The net excess over bills is then small and positive, of the order of 0.1 to 0.3% a year. With about 230 held hours in Yahoo's sample, the test can't show it is significant, so the verdict is likely `rejected` on the deflated Sharpe ratio or the sample length, even if the pattern holds.
 
 Refuted: a mean return for the held hours, before costs, that isn't above 0. This says the dollar didn't rise into the Tokyo fix on settlement days in 2024–2026. A positive return before costs that the costs remove refutes the rule as a trade, not the pattern.
+
+## The result
+
+The test: `scripts/backtest.py usdjpy-gotobi-tokyo-fix`, on Yahoo's hourly `USDJPY=X` bars from 2024-02-19 to 2026-12-04 (17,146 periods). Idle cash earned the three-month bill rate, the held pair earned its carry (#1081), and costs came from the quoted spread of 1 bp (#1175).
+
+**Verdict label: rejected.** The deflated Sharpe ratio is 0.000 against the level 0.95. StepM doesn't reject a zero alpha, and the mean excess over cash is −0.0000038 a period. The book held USDJPY in 0.86% of the hours, under the harness's least exposure of 1%.
+
+| Metric | Strategy, net | Bills |
+| --- | --- | --- |
+| Total | +5.6% | +12.7% |
+| A year | +2.0% | +4.4% |
+| Volatility | 1.1% | 0.2% |
+| Sharpe ratio | −2.19 | n/a |
+| Max drawdown | −0.7% | 0.0% |
+
+The strategy's return is after UK tax, and most of it is the bill rate on the idle book. Costs came to 2.1% of capital, about 1.4 bp for each of the 147 round trips.
+
+**The thesis didn't hold. The dollar fell in the held hour.** The rule held USDJPY in 147 hours from 09:00 to 10:00 Tokyo time. Their mean return, from the record's series, was −3.7 bp, with a standard error of 1.2 bp. This return includes the entry cost of about 0.7 bp, so before costs it was about −3.0 bp. 42% of the held hours gained. The thesis expected a gain of a few basis points before costs, and named a return before costs that isn't above 0 as the refutation. So the pattern that Ito and Yamada found from 1999 to 2013 didn't recur in 2024–2026. It went the other way, with a t-statistic of about −2.6 before costs. That is one hour on 147 days, and in a sample in which the yen had large moves, such as the carry-trade unwind of August 2024. So the result doesn't show that the pattern has reversed for good. It shows that the rule doesn't earn money in this sample.
+
+**After the source.** The source's sample ends on 2013-12-31, so all 17,146 periods are after it. The harness's out-of-sample check reports that the mean excess over cash after the date isn't above 0. The edge didn't hold after the source.
+
+**A first run, corrected.** The first run of the spec read the Tokyo date as the UTC date of the newest closed bar plus one day. On a Monday the newest closed bar is Friday's, so that run also held on the Mondays after a gotobi weekend (the 7th, 12th, 17th and so on) and missed the gotobi Mondays. That gate didn't do what the thesis says. The spec now reads, with `lag(clock(UTC), one)`, when the newest closed bar started. When that bar started at 22:00 UTC, the Tokyo date is its date plus one day. Otherwise it is Friday's bar, and the Tokyo date is its date plus three days. The days and hours of the rule didn't change. The first run's held hours had a mean of −3.9 bp, so the correction didn't change the result.
+
+## What it had to do without
+
+- **A long sample.** Yahoo keeps about 730 days of hourly FX bars, so the test covers 2024–2026 only, with 147 held hours. It can't check the pattern in the paper's own 1999–2013 sample.
+- **Minute bars.** The paper finds the rise in the minutes before 09:55. An hourly bar holds from 09:00 to 10:00, so it holds the five minutes after the fix too, and the hour from 09:00 can't separate the slow rise from the spike at the fix.
+- **Gotobi days on a weekend.** In Japan, a payment due on a weekend is usually paid on the Friday before it. The rule leaves those days out, as the thesis said. It also leaves out the month's last weekday when the month ends on a weekend. On the few weeks when Yahoo has no Sunday 23:00 UTC bar, the rule can't act for a Monday at all. It held once on the 1st of a month: in this rare case, Friday's last bar starts at 22:00 UTC, so the rule reads Friday's date as the day before Saturday, not Monday.
+- **Execution at the fix.** A customer trades at the bank's fix rate, not the market. The rule trades in the market, at the quoted spread.
+
+## Literature issues
+
+- #1876: a review of Ito and Yamada (2017), the source.
