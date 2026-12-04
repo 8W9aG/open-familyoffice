@@ -1,0 +1,33 @@
+name: Bitcoin on Mondays
+description: "Caporale and Plastun's day-of-the-week effect (2017): bitcoin's returns are higher on Mondays than on the other days. It holds BTC-USD through each Monday's UTC day, from Sunday's close to Monday's close, and three-month bills on the other six days. The grammar has no weekday operator, so the rule finds Monday from Deribit's Friday option expiry at 08:00 UTC (macro-calendar market.deribit_expiry, field weekly): it acts at the bar whose start is 17 to 41 hours after that expiry, which is Sunday's, and fills at Sunday's close. The calendar starts on 3 February 2020, after the source, so the whole test is out of sample. The benchmark is BTC-USD bought and held. It is prelive: it trades nothing until promoted."
+horizon: daily
+status: prelive
+tickers: [BTC-USD]
+datasets:
+  - {dataset: macro-calendar, symbol: market.deribit_expiry}
+parameters:
+  near: 17
+  far: 41
+rule:
+  score:
+    price: {}
+  when:
+    and:
+      of:
+        - after: {dataset: macro-calendar, symbol: market.deribit_expiry, field: weekly, hours: far}
+        - not:
+            of:
+              after: {dataset: macro-calendar, symbol: market.deribit_expiry, field: weekly, hours: near}
+  sizing:
+    weights: equal
+    side: long
+source:
+  cite: Caporale and Plastun (2017)
+  published: 2017
+wanted:
+  - dataset: crypto-quoted-spreads
+    provider: "Kaiko / Coinbase Advanced"
+    access: paid
+    adds: "Historical quoted bid-ask spreads for BTC-USD on Coinbase, day by day."
+    expected: "Replaces the range-based spread estimate, about 0.66% of the position on each trade here, so the test would charge the spread a Monday trader paid. The 0.9% taker fee of the Intro tier would stay, so the rule would still pay more than its gross edge of about 0.33% a Monday."
+    impact: low
