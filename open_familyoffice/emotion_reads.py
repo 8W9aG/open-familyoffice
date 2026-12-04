@@ -46,7 +46,7 @@ def news(ctx: Any) -> News:
         The ticker's news, kept in the reading's history.
     """
     bars = ctx.data.series.get(Source(gdelt.DATASET, ctx.ticker), [])
-    key = ("emotion", ctx.ticker)
+    key = ("emotion", ctx.ticker)  # pragma: no mutate, equivalent: any other key works too
     kept = ctx.history.get(key)
     grown = (kept is not None and bars is kept.bars and len(bars) >= kept.seen
              and (kept.seen == 0 or bars[kept.seen - 1] is kept.last))  # fmt: skip

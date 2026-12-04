@@ -134,6 +134,18 @@ def test_the_largest_jump_since_the_bar_before_counts_and_a_later_one_waits():
         assert emotion_reads.on_bars(early, "fear") == [0.0, 9.0]
         empty = strategies.Data(_registry(), {PX["A"]: []})
         assert emotion_reads.on_bars(Context(empty, ("A",), {}, "A", start), "fear") == []
+        # A jump public after the newest bar's time, but by now, shows at the newest bar.
+        found[2] = ((start + DAY + timedelta(hours=12)).timestamp(), 6.0)
+        assert emotion_reads.on_bars(ctx, "fear") == [0.0, 6.0]
+
+
+def test_views_and_carry_still_read_on_the_ticker_s_bars():
+    start = datetime(2025, 1, 1, tzinfo=UTC)
+    ctx = Context(strategies.Data(_registry(), {PX["A"]: _closes(start, 2)}), ("A",), {}, "A",
+                  start + 2 * DAY)  # fmt: skip
+    # A has no article and no rates, so each reads nothing on its bars.
+    assert ctx.input("views", {}) == ([], 0)
+    assert ctx.input("carry", {}) == ([], 0)
 
 
 def test_the_reading_keeps_its_work_and_agrees_with_the_jumps_of_the_whole_series():
@@ -150,11 +162,14 @@ def test_the_reading_keeps_its_work_and_agrees_with_the_jumps_of_the_whole_serie
     history: dict = {}
     with pytest.MonkeyPatch.context() as mp:
         mp.setattr(emotions, "WINDOW", 3)
+        kept = None
         for day in range(1, 12):
             feed.extend(b for b in whole[len(feed):]
                         if datetime.fromisoformat(b.time) < start + day * DAY)  # fmt: skip
             ctx = Context(data, ("A",), {}, "A", start + day * DAY, history=history)
-            kept = emotion_reads.news(ctx)
+            found = emotion_reads.news(ctx)
+            assert kept is None or found is kept  # the list grew in place: the work is kept
+            kept = found
         expected = emotions.jumps(emotions.daily(whole), "fear", window=3)
         assert kept.jumps["fear"] == [(b.values[KNOWN], b.values["value"]) for b in expected]
         assert kept.scores["fear"] == fears  # the quiet and unscored days add no score
@@ -164,6 +179,15 @@ def test_the_reading_keeps_its_work_and_agrees_with_the_jumps_of_the_whole_serie
         again = emotion_reads.news(Context(rebuilt, ("A",), {}, "A", start + 11 * DAY,
                                            history=history))  # fmt: skip
         assert again is not kept and again.jumps == kept.jumps
+        assert again.open == {}  # the quiet day, closed with later days in one read, skips
+        # A bar changed in place, in the same list, starts the work again too.
+        one = [bars[0]]
+        same = strategies.Data(_registry(), {NEWS["B"]: one})
+        first = emotion_reads.news(Context(same, ("B",), {}, "B", start, history=history))
+        one[0] = bars[1]
+        one.append(bars[2])
+        second = emotion_reads.news(Context(same, ("B",), {}, "B", start, history=history))
+        assert second is not first and second.open.keys() == {start + DAY, start + 2 * DAY}
         # A flat window has no jump.
         flat = strategies.Data(_registry(), {NEWS["B"]: _news(start, [2.0] * 5)})
         assert emotion_reads.news(Context(flat, ("B",), {}, "B", start + 6 * DAY)).jumps == {}
