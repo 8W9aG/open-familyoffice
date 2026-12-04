@@ -1,0 +1,16 @@
+{
+  "id": "draw-1204162651",
+  "drawn_at": "2026-12-04T16:26:51.795837+00:00",
+  "seed": 795837,
+  "kind": "strategies",
+  "mode": "revise",
+  "market": "prediction markets",
+  "horizon": "monthly",
+  "unit": "polymarket-btc-monthly-yes-optimism-fade",
+  "notes": [],
+  "redraws": [
+    "market futures options: no registered dataset prices it"
+  ],
+  "suggestions": {},
+  "branch": "experiment/draw-1204162651"
+}
