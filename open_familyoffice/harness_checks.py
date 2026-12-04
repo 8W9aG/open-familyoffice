@@ -160,9 +160,9 @@ def speed(run: Run) -> tuple[dict[str, Estimate], tuple[Check, ...]]:
     """The run's yearly costs as a share of its Sharpe ratio before costs (#391).
 
     Carver counts costs in Sharpe-ratio units: the yearly cost over the yearly volatility.
-    The volatility and the years divide both terms. So the share is the sum of the run's
-    costs a period, in return units (``Run.drags``), over the sum of its returns before
-    costs. Each period's cost is a share of that period's capital, as each return is. The
+    The volatility and the years divide both terms. So the share is the summed costs a
+    period over the summed returns before costs. Each cost is in return units
+    (``Run.drags``). Each period's cost is a share of that period's capital, as each return is. The
     total cost in currency is not used, because it grows with the wealth and the summed
     returns don't (#1873). A strategy whose costs take more than :data:`SPEED_LIMIT`
     of its Sharpe ratio before costs trades too fast

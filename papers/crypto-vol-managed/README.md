@@ -88,7 +88,7 @@ The recorded backtest gives the strategy the verdict "paper trade" (Table 1). Th
 | Position | pass | mean gross exposure 76.5% |
 | After the source | pass | 3,988 days after Moreira and Muir's 2015 sample end |
 | Crisis windows | warning | covers the Covid crash, not 1998 or 2008 |
-| Trading speed | warning | 63% of the Sharpe ratio before costs; 2% after the fix in #1873 (see Section "What do costs take?") |
+| Trading speed | warning | 63% of the Sharpe ratio before costs, 2% after the fix in #1873 (see Section "What do costs take?") |
 | Tail exponent | warning | lower tail exponent 2.66 $\pm$ 0.19, below 4 |
 | Competitor | warning | mean excess over BTC held is $-0.030\%$ a day |
 | Bad ticks | warning | 73 daily moves above 4 trailing standard deviations |
