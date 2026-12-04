@@ -68,7 +68,7 @@ There is no source with a date, so there is no out-of-sample check after a sourc
 
 ## Issues opened
 
-- #1895: FRED serves only three years of ICE BofA spreads. This test found that `hyg-credit-spread-value` reads the same series through a 1,260-observation window, which never fills, so it has never held HYG.
-- #1896: a review of Gilchrist and Zakrajšek (2012).
-- #1897: a review of Adrian, Etula and Muir (2014).
+- Issue #1895: FRED serves only three years of ICE BofA spreads. This test found that `hyg-credit-spread-value` reads the same series through a 1,260-observation window, which never fills, so it has never held HYG.
+- Issue #1896: a review of Gilchrist and Zakrajšek (2012).
+- Issue #1897: a review of Adrian, Etula and Muir (2014).
 - Iyer (2022) and Liu and Tsyvinski (2021) already have #1593 and #1158.
