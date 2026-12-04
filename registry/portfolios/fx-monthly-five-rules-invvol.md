@@ -88,4 +88,3 @@ The portfolio lost 4.4% in 2008 and made 5.9% in 2022.
 
 - Kroencke, Schindler and Schrimpf (2014): #1950, for its sample, its weighting of the composite FX style portfolio and its out-of-sample test.
 - Asness, Moskowitz and Pedersen (2013) is reviewed in `docs/literature/value-momentum-everywhere.md`.
-
