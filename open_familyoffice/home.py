@@ -21,13 +21,13 @@ from pathlib import Path
 from typing import Any
 
 from open_familyoffice import unit_index
+from open_familyoffice.evaluation import PROMOTED  # the verdict the best portfolio needs
 from open_familyoffice.store import Store
 from open_familyoffice.units import LIVE
 
 NEWEST = 5  # the strategies, and the portfolios, in each list of the newest
 DESCRIBED = 200  # the most characters of a unit's description that the home page shows
 LEAD = timedelta(weeks=4)  # how long the best portfolio leads the ranking before it is promoted
-PROMOTED = "paper trade"  # the verdict that the best portfolio needs to be promoted
 
 
 def newest(rows: list[unit_index.Dated]) -> list[unit_index.Dated]:

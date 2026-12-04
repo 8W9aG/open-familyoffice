@@ -125,6 +125,23 @@ Each paper needs figures that let a reader see the argument. Be imaginative, and
 
 - **The X link is metadata.** Once a published paper posts to X, the deploy opens a PR that writes the post's URL as `x_url` in `media/social.json` (#5840). The page then shows "Thread on X". That PR changes no text of the paper, so it isn't a change to a frozen paper.
 
+## A paper on a unit with the verdict "paper trade"
+
+The maintainer decided on 2026-12-04 that each strategy and portfolio with the verdict "paper trade" (`evaluation.PROMOTED`) gets a paper (#1846). The verdict comes from the unit's recorded backtest in the repo.
+
+- **The folder is `papers/<unit-id>/`.** Until the paper is written, `papers/awaiting_paper/<unit-id>.txt` holds one line, `<kind>/<unit-id> #<issue>`, that names the paper's issue. The PR that adds the paper deletes that file. `tests/test_unit_papers.py` (`open_familyoffice/unit_papers.py`) fails when a promoted unit has neither, and when an awaiting file is stale.
+- **The PR that gives a unit the verdict opens the paper's issue** (`area: papers`, priority high) and adds the awaiting file. `next_issue.py --preflight` prints `paper missing: <kind>/<id>` for a promoted unit with no paper, no awaiting file and no open paper issue.
+- **What it covers.**
+  - The claim and the mechanism: why it should earn money, and who loses to it.
+  - The sources it rests on, and where this test differs from them.
+  - The test: data, costs, tax regime, the split at the source's date, the trials of its family, and the deflated Sharpe ratio.
+  - The results: returns over the bills, drawdowns, factor loadings, and results by subgroup and by regime where they exist.
+  - What could make it fail: capacity, crowding, a change in the market's rules, and the result that would refute it.
+  - What paper trading must show, and for how long (the `paper-trading-length` paper), before the unit can go live.
+  - For a portfolio: why its members combine well, and each member's contribution.
+- **Links.** The paper links to the unit's page, `<kind>/<unit-id>.html` (the test checks this). The unit's page and the home page link to the paper once it has its `paper.yml`.
+- **Later changes.** The unit's verdict can change, for example when a rerun rejects it. The unit can also go live or stop. Then add a dated `### YYYY-MM-DD` entry under `## Addenda` that says what changed and why. Never delete the paper.
+
 ## Status: preprint or published
 
 The maintainer decided on 2026-11-17 that every paper is either a **preprint** or **published**, and that the reader must see which (#3150). The status line under the abstract says it, and the site shows it beside the title.

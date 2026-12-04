@@ -30,7 +30,9 @@ The maintainer decided on 2026-12-02 that these PRs merge like any other, when e
    ```bash
    python3 scripts/next_issue.py --preflight
    ```
-   When output is empty, no release is due and every open issue has a priority: skip straight to step 2. Once 24 hours have passed since the last release was published, a release takes the place of the next issue. The maintainer decided this on 2026-11-14:
+   Empty output means three things. No release is due. Every open issue has a priority. Every unit with the verdict "paper trade" has a paper or an issue for one. Then skip straight to step 2.
+
+   For each `paper missing: <kind>/<id>` line, open one issue for the unit's paper before step 1 (#1846). Its title is `A paper on the <strategy|portfolio> <id>, whose verdict is "paper trade"`. Give it the labels `area: papers` and `priority: high`. Its body lists what `write-paper` (*A paper on a unit with the verdict "paper trade"*) says the paper covers. Then run `--prioritise <number> high`. The open issue stops the line. Once 24 hours have passed since the last release was published, a release takes the place of the next issue. The maintainer decided this on 2026-11-14:
    ```bash
    gh release view --json tagName,publishedAt --jq '"\(.tagName) \(.publishedAt)"'
    date -u +%Y-%m-%dT%H:%M:%SZ
