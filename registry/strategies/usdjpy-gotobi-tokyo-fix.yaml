@@ -1,0 +1,41 @@
+name: Long the dollar against the yen before the Tokyo fix on gotobi days
+description: "Ito and Yamada's Tokyo fixing pattern (2016): on Japan's settlement days, the 5th, 10th, 15th, 20th, 25th and 30th of the month and its last day, importers' dollar orders at the 09:55 fix push the dollar up against the yen in the hour before it. It acts on the 08:00 Tokyo bar of those days, so it holds USDJPY long from 09:00 to 10:00 Tokyo time, and bills otherwise. The days are read from the UTC date of the newest closed bar: the day before the Tokyo date when that bar starts at 22:00 UTC, and the Friday before a Monday when it is the last bar before the weekend. A gotobi day on a weekend isn't moved to the Friday. The values come from the paper and were not tuned. The benchmark is three-month Treasury bills (cash). It is prelive: it trades nothing until promoted. Its hourly bars come from Yahoo, which keeps about 730 days of them. No free source has long hourly bars of currency pairs, so it waits for a paid one, such as Databento's CME data (#1360, #464, #1175)."
+horizon: hourly
+status: prelive
+benchmark: cash
+tickers: [USDJPY]
+parameters:
+  open: 8
+  close: 9
+  newest: 22
+  one: 1
+  d5: 4
+  d10: 9
+  d15: 14
+  d20: 19
+  d25: 24
+  d30: 29
+  last: 2
+  m5: 2
+  m10: 7
+  m15: 12
+  m20: 17
+  m25: 22
+  m30: 27
+  mlast: 4
+rule:
+  score: price
+  when: clock(Asia/Tokyo) >= $open and clock(Asia/Tokyo) < $close and ((lag(clock(UTC), one) >= $newest and ((month_start(all) >= $d5 and month_start(all) <= $d5) or (month_start(all) >= $d10 and month_start(all) <= $d10) or (month_start(all) >= $d15 and month_start(all) <= $d15) or (month_start(all) >= $d20 and month_start(all) <= $d20) or (month_start(all) >= $d25 and month_start(all) <= $d25) or (month_start(all) >= $d30 and month_start(all) <= $d30) or (month_end(all) >= $last and month_end(all) <= $last))) or (lag(clock(UTC), one) < $newest and ((month_start(all) >= $m5 and month_start(all) <= $m5) or (month_start(all) >= $m10 and month_start(all) <= $m10) or (month_start(all) >= $m15 and month_start(all) <= $m15) or (month_start(all) >= $m20 and month_start(all) <= $m20) or (month_start(all) >= $m25 and month_start(all) <= $m25) or (month_start(all) >= $m30 and month_start(all) <= $m30) or (month_end(all) >= $mlast and month_end(all) <= $mlast))))
+  sizing:
+    weights: equal
+    side: long
+source:
+  cite: Ito and Yamada (2016)
+  sample_end: 2013-12-31
+wanted:
+  - dataset: historical minute FX bars
+    provider: Dukascopy
+    access: free
+    adds: "USDJPY bars from 2003 at one minute, built from Dukascopy's tick data, in place of Yahoo Finance's hourly history, which starts in 2024."
+    expected: "Twenty years of gotobi days, which overlap the paper's 1999-2013 sample, so the test can check the pattern in and after the paper's sample. Minute bars also let the rule hold from 09:00 to 09:55 only, the window that the paper measures."
+    impact: high
