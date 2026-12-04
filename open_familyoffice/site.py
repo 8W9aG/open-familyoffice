@@ -16,15 +16,12 @@ from pathlib import Path
 from typing import Any
 
 from labinacan.site import build
-from labinacan.site.maths import enable_maths
-from labinacan.site.pii import redact_text
-from markdown_it import MarkdownIt
-from markupsafe import Markup
 
 from open_familyoffice import (
     autoeval,
     contract_paper,
     emotions,
+    home,
     literature,
     paper_index,
     site_graph,
@@ -66,10 +63,16 @@ LABEL = 12  # the gap from a member's dot to its label
 HEAD = 9  # the length of an arrow's head
 
 
-def units_section(
-    root: Path = REGISTRY, store: Path | None = None, backtests: Path | None = None
+def units_section(  # long-function: one pass over the facts writes the units and the home page
+    root: Path = REGISTRY,
+    store: Path | None = None,
+    backtests: Path | None = None,
+    now: datetime | None = None,
 ) -> Callable[[Any], None]:
-    """The section that writes every kind's index page and each unit's page.
+    """The section that writes every kind's index page, each unit's page, and the home page.
+
+    labinacan writes ``index.html`` first, with no context. This section writes it again with
+    the newest strategies and portfolios and the portfolio we paper trade (:func:`home.page`).
 
     The registry is read when the section runs, so a bad unit stops the build. So does a
     malformed evaluation record or ledger in the store.
@@ -80,6 +83,8 @@ def units_section(
             none. Each tearsheet then says that it has no data yet.
         backtests: The folder of the strategies' recorded backtests (#874), or None for
             the repo's (:data:`backtests.BACKTESTS`).
+        now: The time to judge the promotion rule at when the store has no copy time, or
+            None for the clock.
 
     Returns:
         The section, which takes labinacan's renderer.
@@ -96,11 +101,13 @@ def units_section(
         edges = merged(_builds(store, NAME))[1]
         links = site_graph.by_ticker(found, site_graph.usable(edges, found))
         folder = backtests if backtests is not None else recorded.BACKTESTS
+        rows: dict[str, list[unit_index.Row]] = {}
         for kind in KINDS:
             units = getattr(registry, kind)
             context = {"registry": registry, "kind": kind, "title": TITLES[kind]}
             items = list(units.values())
             facts = unit_index.facts(kind, items, store, folder, registry, root)
+            rows[kind] = [facts[u.id]["row"] for u in items if u.id in facts]
             views = (unit_index.pages(items, facts) if kind in unit_index.KINDS
                      else ticker_index.pages(items, ticker_index.facts(items, root))
                      if kind == ticker_index.KIND else {"index.html": {}})  # fmt: skip
@@ -114,57 +121,14 @@ def units_section(
                 parts = _tearsheet(kind, unit, store, folder, registry)
                 render(f"{kind}/{unit.id}.html", UNIT_TEMPLATE[kind], unit=unit, **parts,
                        climb=_climb(kind, unit.id, store),
-                       **_writeup(root, kind, unit.id),
+                       **writeup.render(root, kind, unit.id),
                        links=links.get(unit.id),  # only a ticker's page reads it
                        news=emotions.news(kind, unit, store),  # an equity's emotions (#965)
                        **context)  # fmt: skip
+        render("index.html", "index.html", **home.page(registry, rows, root, store, folder,
+                                                       _as_of(store, now), _tearsheet))  # fmt: skip
 
     return section
-
-
-def _writeup(root: Path, kind: str, unit_id: str) -> dict[str, Any]:
-    """Render an optional companion Markdown write-up ``registry/<kind>/<id>.md`` to HTML.
-
-    The write-up's summary (:mod:`writeup`, #1354) is taken out and rendered apart. The
-    page shows it as "In brief", and the rest behind "Read the full write-up".
-
-    Args:
-        root: The registry folder.
-        kind: Unit kind.
-        unit_id: Unit slug.
-
-    Returns:
-        ``writeup``, the write-up's HTML without its summary, or None when no companion
-        Markdown file exists. ``brief``, the summary's lines as (label, inline HTML)
-        pairs, or None when the write-up has no summary. The HTML is
-        :class:`~markupsafe.Markup`: the renderer escapes the Markdown's raw HTML.
-    """
-    path = root / kind / f"{unit_id}.md"
-    if not path.is_file():
-        return {"writeup": None, "brief": None}
-    md = MarkdownIt("commonmark", {"html": False}).enable("table")
-    enable_maths(md)
-    # UTF-8 is explicit for non-UTF-8 locales, which is equivalent on UTF-8 hosts.
-    text = redact_text(path.read_text(encoding="utf-8"))  # pragma: no mutate
-    brief, rest = writeup.split(text)
-    lines = None
-    if brief is not None:
-        lines = [(label, _escaped(md.renderInline(getattr(brief, label.lower()))))
-                 for label in writeup.LABELS]  # fmt: skip
-    return {"writeup": _escaped(md.render(rest)), "brief": lines}
-
-
-def _escaped(html: str) -> Markup:
-    """HTML from the write-up's renderer, marked safe for the templates.
-
-    Args:
-        html: The renderer's output. The renderer runs with ``html`` off, so it escapes
-            any raw HTML in the Markdown.
-
-    Returns:
-        The same HTML, as Markup.
-    """
-    return Markup(html)  # noqa: S704 (the renderer escapes the Markdown's raw HTML)
 
 
 def _climb(kind: str, unit: str, store: Path | None) -> Climb | None:
@@ -422,9 +386,21 @@ def _builds(store: Path | None, name: str, now: datetime | None = None) -> Build
     Returns:
         Each method's build time and edges (:meth:`Store.builds`), or none without a store.
     """
+    return {} if store is None else Store(store).builds(name, _as_of(store, now))
+
+
+def _as_of(store: Path | None, now: datetime | None) -> datetime:
+    """The time a build reads as of: the store's copy time, else ``now``, else the clock.
+
+    Args:
+        store: The store folder, or None.
+        now: The time to use when the store has no copy time, or None for the clock.
+
+    Returns:
+        The time.
+    """
     stamp = _read_at(store) if store is not None else None
-    when = datetime.fromisoformat(stamp) if stamp else (now or datetime.now(UTC))
-    return {} if store is None else Store(store).builds(name, when)
+    return datetime.fromisoformat(stamp) if stamp else (now or datetime.now(UTC))
 
 
 def graphs_section(store: Path | None = None, now: datetime | None = None) -> Callable[[Any], None]:

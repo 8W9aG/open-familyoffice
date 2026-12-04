@@ -4,7 +4,7 @@ import json
 
 import pytest
 
-from open_familyoffice import backtests, site, units, writeup
+from open_familyoffice import backtests, units, writeup
 from tests.test_backtests_site import _build
 from tests.test_units import root  # noqa: F401  (a fixture)
 
@@ -103,4 +103,4 @@ def test_a_page_without_a_summary_shows_description_and_whole_writeup(root, tmp_
 
 
 def test_a_unit_with_no_writeup_has_neither_part(tmp_path):
-    assert site._writeup(tmp_path, "strategies", "none") == {"writeup": None, "brief": None}
+    assert writeup.render(tmp_path, "strategies", "none") == {"writeup": None, "brief": None}
