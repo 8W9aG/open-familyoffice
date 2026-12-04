@@ -1,0 +1,27 @@
+{
+  "id": "draw-1204092530",
+  "drawn_at": "2026-12-04T09:25:30.573275+00:00",
+  "seed": 573275,
+  "kind": "portfolios",
+  "mode": "explore",
+  "market": "fx",
+  "horizon": "monthly",
+  "unit": null,
+  "notes": [],
+  "redraws": [
+    "market futures options: no registered dataset prices it"
+  ],
+  "suggestions": {
+    "strategies": [
+      "commodity-value",
+      "eurusd-real-value-band",
+      "football-favourites-best-price",
+      "gold-real-value-zscore",
+      "graham-defensive"
+    ],
+    "weighting": [
+      "inverse_volatility"
+    ]
+  },
+  "branch": "experiment/draw-1204092530"
+}
