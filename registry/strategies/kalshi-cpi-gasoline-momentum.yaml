@@ -1,0 +1,34 @@
+name: Follow a week's large move in Kalshi's CPI markets when retail gasoline moved the same way
+description: "A new trial in the kalshi-momentum family, which followed every week's 15c move in Kalshi's Fed, CPI and payrolls markets and could not tell a move on news from a move on one order. Ottaviani and Sørensen (2015) show that a binary market's price underreacts to news when each trader can invest only a bounded amount. Gasoline is the largest source of month-to-month change in headline CPI that is known before the release. Each day, for each Kalshi CPI market that closes within 30 days, it compares the last traded yes price with the last one a week earlier. After a rise of 15c or more to at most 85c it buys yes, if the newest weekly change of FRED's retail gasoline price for the market's month is up. After a fall of 15c or more to at least 15c it buys no, if that change is down. Each order is 2% of the bankroll, as a taker who pays Kalshi's fee. It holds each contract to its payout. The benchmark is cash. It is prelive: it trades nothing until promoted."
+horizon: monthly
+status: prelive
+tickers: [KALSHI-CPI]
+benchmark: cash
+family: kalshi-momentum
+datasets:
+  - dataset: fred
+    symbol: GASREGW
+parameters:
+  days_to_close: 30
+  lookback: 7
+  fresh: 1
+  move: 0.15
+  cap: 0.85
+  stake: 0.02
+  gas_age: 8
+source:
+  cite: Ottaviani and Sørensen (2015)
+  published: 2015
+wanted:
+  - dataset: inflation nowcast
+    provider: Federal Reserve Bank of Cleveland
+    access: free
+    adds: "The daily nowcast of each month's CPI change, with its vintages, which reads oil, gasoline and earlier CPI readings."
+    expected: "A CPI move followed only when the nowcast moved the same way. Gasoline alone, one of the nowcast's inputs, raised the return on each dollar from +24.9% to +27.4%."
+    impact: high
+  - dataset: historical order book
+    provider: Kalshi
+    access: paid
+    adds: "The best bid and ask with their sizes over each market's life, in place of trades alone."
+    expected: "Fills on the 379 of 502 orders that found no later taker trade on their side within a day."
+    impact: medium
