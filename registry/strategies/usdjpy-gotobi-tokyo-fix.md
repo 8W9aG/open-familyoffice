@@ -71,4 +71,4 @@ The strategy's return is after UK tax, and most of it is the bill rate on the id
 
 ## Literature issues
 
-- #1876: a review of Ito and Yamada (2017), the source.
+- Issue #1876: a review of Ito and Yamada (2017), the source.
