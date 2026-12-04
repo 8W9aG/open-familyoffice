@@ -44,50 +44,50 @@ text{font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetic
 <text x="63.0" y="155.0" class="small" text-anchor="end">4</text>
 <path class="dip" d="M70.0 255.0L736.0 255.0"/>
 <text x="107.0" y="387.0" class="small" text-anchor="middle">20d equal</text>
-<path class="line sc3" d="M118.1 286.8L118.1 212.3"/>
-<circle class="fc3" cx="118.1" cy="249.6" r="3.0"/>
-<path class="line sc1" d="M95.9 268.8L95.9 252.7"/>
-<circle class="fc1" cx="95.9" cy="260.8" r="3.5"/>
+<path class="line sc3" d="M118.1 280.8L118.1 211.0"/>
+<circle class="fc3" cx="118.1" cy="245.9" r="3.0"/>
+<path class="line sc1" d="M95.9 263.4L95.9 250.8"/>
+<circle class="fc1" cx="95.9" cy="257.1" r="3.5"/>
 <text x="181.0" y="387.0" class="small" text-anchor="middle">20d amount</text>
-<path class="line sc3" d="M192.1 324.0L192.1 184.3"/>
-<circle class="fc3" cx="192.1" cy="254.1" r="3.0"/>
-<path class="line sc1" d="M169.9 271.3L169.9 211.2"/>
-<circle class="fc1" cx="169.9" cy="241.2" r="3.5"/>
+<path class="line sc3" d="M192.1 302.1L192.1 196.6"/>
+<circle class="fc3" cx="192.1" cy="249.4" r="3.0"/>
+<path class="line sc1" d="M169.9 275.8L169.9 238.2"/>
+<circle class="fc1" cx="169.9" cy="257.0" r="3.5"/>
 <text x="255.0" y="387.0" class="small" text-anchor="middle">20d member</text>
-<path class="line sc3" d="M266.1 307.4L266.1 195.9"/>
-<circle class="fc3" cx="266.1" cy="251.7" r="3.0"/>
-<path class="line sc1" d="M243.9 292.3L243.9 252.3"/>
-<circle class="fc1" cx="243.9" cy="272.3" r="3.5"/>
+<path class="line sc3" d="M266.1 372.0L266.1 112.0"/>
+<circle class="fc3" cx="266.1" cy="244.7" r="3.0"/>
+<path class="line sc1" d="M243.9 275.4L243.9 243.2"/>
+<circle class="fc1" cx="243.9" cy="259.3" r="3.5"/>
 <text x="329.0" y="387.0" class="small" text-anchor="middle">60d equal</text>
-<path class="line sc3" d="M340.1 302.9L340.1 185.6"/>
-<circle class="fc3" cx="340.1" cy="244.3" r="3.0"/>
-<path class="line sc1" d="M317.9 282.3L317.9 248.8"/>
-<circle class="fc1" cx="317.9" cy="265.6" r="3.5"/>
+<path class="line sc3" d="M340.1 281.9L340.1 198.6"/>
+<circle class="fc3" cx="340.1" cy="240.2" r="3.0"/>
+<path class="line sc1" d="M317.9 272.6L317.9 250.8"/>
+<circle class="fc1" cx="317.9" cy="261.7" r="3.5"/>
 <text x="403.0" y="387.0" class="small" text-anchor="middle">60d amount</text>
-<path class="line sc3" d="M414.1 372.0L414.1 112.0"/>
-<circle class="fc3" cx="414.1" cy="248.4" r="3.0"/>
-<path class="line sc1" d="M391.9 274.6L391.9 190.9"/>
-<circle class="fc1" cx="391.9" cy="232.8" r="3.5"/>
+<path class="line sc3" d="M414.1 338.2L414.1 148.5"/>
+<circle class="fc3" cx="414.1" cy="243.3" r="3.0"/>
+<path class="line sc1" d="M391.9 296.2L391.9 234.7"/>
+<circle class="fc1" cx="391.9" cy="265.4" r="3.5"/>
 <text x="477.0" y="387.0" class="small" text-anchor="middle">60d member</text>
 <path class="line sc3" d="M488.1 372.0L488.1 112.0"/>
-<circle class="fc3" cx="488.1" cy="229.0" r="3.0"/>
-<path class="line sc1" d="M465.9 327.9L465.9 245.3"/>
-<circle class="fc1" cx="465.9" cy="286.6" r="3.5"/>
+<circle class="fc3" cx="488.1" cy="242.6" r="3.0"/>
+<path class="line sc1" d="M465.9 303.9L465.9 241.9"/>
+<circle class="fc1" cx="465.9" cy="272.9" r="3.5"/>
 <text x="551.0" y="387.0" class="small" text-anchor="middle">120d equal</text>
-<path class="line sc3" d="M562.1 312.8L562.1 112.0"/>
-<circle class="fc3" cx="562.1" cy="211.9" r="3.0"/>
-<path class="line sc1" d="M539.9 299.5L539.9 243.2"/>
-<circle class="fc1" cx="539.9" cy="271.3" r="3.5"/>
+<path class="line sc3" d="M562.1 279.9L562.1 157.7"/>
+<circle class="fc3" cx="562.1" cy="218.8" r="3.0"/>
+<path class="line sc1" d="M539.9 286.4L539.9 253.9"/>
+<circle class="fc1" cx="539.9" cy="270.2" r="3.5"/>
 <text x="625.0" y="387.0" class="small" text-anchor="middle">120d amount</text>
 <path class="line sc3" d="M636.1 372.0L636.1 112.0"/>
-<circle class="fc3" cx="636.1" cy="204.6" r="3.0"/>
-<path class="line sc1" d="M613.9 282.3L613.9 153.8"/>
-<circle class="fc1" cx="613.9" cy="218.0" r="3.5"/>
+<circle class="fc3" cx="636.1" cy="213.7" r="3.0"/>
+<path class="line sc1" d="M613.9 304.9L613.9 221.9"/>
+<circle class="fc1" cx="613.9" cy="263.4" r="3.5"/>
 <text x="699.0" y="387.0" class="small" text-anchor="middle">120d member</text>
 <path class="line sc3" d="M710.1 372.0L710.1 112.0"/>
-<circle class="fc3" cx="710.1" cy="196.7" r="3.0"/>
-<path class="line sc1" d="M687.9 336.1L687.9 226.4"/>
-<circle class="fc1" cx="687.9" cy="281.3" r="3.5"/>
+<circle class="fc3" cx="710.1" cy="233.4" r="3.0"/>
+<path class="line sc1" d="M687.9 320.9L687.9 230.9"/>
+<circle class="fc1" cx="687.9" cy="275.9" r="3.5"/>
 <text x="70.0" y="104.0" class="head">% over SPY, after costs</text>
 <circle class="fc1" cx="25.0" cy="413.0" r="5"/>
 <text x="35.0" y="417.0">purchases, 95% interval</text>
