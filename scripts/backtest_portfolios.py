@@ -40,7 +40,7 @@ CLIMB_RISK_ANN = 0.10  # 10%/yr risk target for the #596 pool-score greedy climb
 CLIMB_CAP = 1.0  # unlevered capital cap L = 1.0
 
 
-def _portfolio_record(
+def _portfolio_record(  # long-function: one record, key by key
     registry: units.Registry,
     unit: Portfolio,
     result: Any,
@@ -82,6 +82,7 @@ def _portfolio_record(
         },  # (#1427)
         backtests.SERIES: backtests.compact(series),  # the page's charts are drawn from it (#1040)
         **({backtests.BILLS: [round(b, backtests.DIGITS) for b in bills]} if bills else {}),
+        **bt.factor_fits(done["metrics"]),  # the factor fits (#1842)
         # Each strategy alone on the portfolio's times, which the page draws beside it (#1351).
         backtests.MEMBERS: {
             sid: [round(float(r), backtests.DIGITS) for r in rs]

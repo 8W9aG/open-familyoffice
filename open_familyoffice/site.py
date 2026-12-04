@@ -21,6 +21,7 @@ from open_familyoffice import (
     autoeval,
     contract_paper,
     emotions,
+    factors,
     home,
     literature,
     paper_index,
@@ -201,7 +202,8 @@ def _tearsheet(
     ran = ran or from_repo(kept, weights)  # the series in the repo, when the Volume has none
     used = used_by(unit, kept.record["metrics"] if kept else {})  # a shared pool's (#1427)
     parts = {"backtest": ran, "paper": traded, "read_at": read_at, "recorded": kept,
-             "failure": failure, "capital_used": used}  # fmt: skip
+             "failure": failure, "capital_used": used,
+             "factors": factors.view(factors.fits_of(record, kept))}  # #1842  # fmt: skip
     return parts | tearsheet_view.view(record, kept, ran, traded, unit)
 
 

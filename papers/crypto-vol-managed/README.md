@@ -2,7 +2,7 @@
 
 Volatility-managed portfolios hold less of an asset when its recent volatility is high, because volatility persists while expected returns do not rise to match it. We test one such rule on spot Bitcoin and Ether from 2016 to 2026. At each quarter's start, it weights the two coins by inverse 90-day volatility and scales the book down to a 40% volatility target, with the rest in Treasury bills. Net of Coinbase fees and spreads, it earns 59.9% a year with a Sharpe ratio over bills of 1.11 $\pm$ 0.30 and a 69.0% maximum drawdown. The repository's harness gives it the verdict "paper trade": its deflated Sharpe ratio is 1.000 over one trial, and every period falls after its source's sample. Against simple nulls, however, the gain is a smaller drawdown, not a higher Sharpe ratio. Quarterly equal weights in the two coins earn a Sharpe ratio of 1.07 with an 88.0% drawdown. The same equal weights held at the rule's mean exposure of 77% earn 1.10 with a 77.7% drawdown. The timing alpha over the rule's own unscaled book is 4.5% a year with a t-statistic of 1.19. Trailing volatility predicts the next quarter's volatility (rank correlation 0.61) but not its return ($-0.04$). Costs take 2.3% of the Sharpe ratio, not the 63% that the harness's speed check reports. A paper trade at the measured Sharpe ratio needs 5.0 years to check the edge, and 20 years if the live Sharpe ratio is half as large.
 
-**Status:** Preprint. Work left: #1842 (factor loadings), #1532 (a past-only regime model).
+**Status:** Preprint. Work left: #1532 (a past-only regime model), #1919 (crypto factors).
 
 ## Introduction
 
@@ -190,6 +190,10 @@ The registered window of 90 days and target of 40% are not the best of the 25 pa
 
 The grid does not support a search for a better pair. The best cell, a 180-day window with a 30% target, beats the registered one by 0.08 in the Sharpe ratio, a quarter of one standard error. A rule chosen from the grid would need its 25 trials counted in the DSR. The grid does show that the result is not an accident of one pair: every pair with a window of 180 days or less earns a Sharpe ratio from 0.99 to 1.18, and every one cuts the drawdown below 1/N's.
 
+## What do the Fama–French factors explain?
+
+We fit the rule's daily excess return over bills on the Fama–French five factors plus momentum (#1842). A weekend's return joins the next Monday's, because the factors have weekdays only. Over 2,701 such days, the factors explain 9% of the variance. The rule loads 0.71 ($\pm$ 0.13) on the US stock market, 0.27 ($\pm$ 0.11) on size and −0.54 ($\pm$ 0.13) on profitability. Its alpha after the factors is +55.7% a year ($\pm$ 16.4%, t 3.4). Carhart's four factors give +54.4% (t 3.3). So US stock factors don't explain the rule's return. That says only that the rule is not a US equity tilt. It doesn't say which crypto premium the rule earns, which needs crypto factors (#1919).
+
 ## Discussion
 
 The rule does what volatility management does in the equity literature, and no more. Crypto volatility is persistent from quarter to quarter, and the return does not rise to match it. A rule that holds less in volatile quarters therefore falls less in crashes. On this sample, however, the gain in the Sharpe ratio over 1/N is 0.04, about one seventh of a standard error, and about half of the drawdown it saves would come from holding less crypto at a constant weight. This agrees with Cederburg et al. (2020), who found that scaling alone raises the Sharpe ratio about as often as it lowers it. It also agrees with the SPY paper of this project, in which capped rules cut drawdowns while their Sharpe gains stayed inside one standard error.
@@ -208,7 +212,7 @@ The rule does what volatility management does in the equity literature, and no m
 - **One short sample.** Eleven years hold four cycles, and the first half's Sharpe ratio is more than three times the second's. Every standard error in this paper assumes that the sample is typical of the future, which it may not be.
 - **Fat tails.** The lower tail exponent is 2.66, so the Sharpe ratio's standard error from Lo (2002), which assumes normal and independent returns, is likely too small.
 - **Estimated spreads.** The spreads are range estimates from daily bars, which likely overstate Bitcoin's cost. The fees are those of Coinbase's lowest tier. A larger account would pay less.
-- **No factor loadings or regimes yet.** The loadings on equity and crypto factors (#1842) and a past-only regime model (#1532) are open, and this paper will take them in when they land.
+- **US equity factors only, and no regimes.** The factor fit uses US stock factors (#1842). Crypto factors, such as a market and a momentum factor of the coins, are open (#1919). A past-only regime model is open too (#1532).
 - **No crisis before 2016.** The sample has the Covid crash, but neither the 2008 financial crisis nor earlier ones. Crypto did not trade on a regulated venue then.
 
 ## Conclusion

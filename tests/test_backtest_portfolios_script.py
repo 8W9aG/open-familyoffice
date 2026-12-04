@@ -52,6 +52,15 @@ def test_a_portfolio_record_keeps_each_mean_weight_and_contribution():
     assert kept[backtests.WEIGHTS] == {"a": 0.6, "b": 0.4}
     shares = {s: round(e.metrics[f"contribution {s} return"].value, backtests.DIGITS) for s in "ab"}
     assert kept[backtests.CONTRIBUTIONS] == shares
+    # The world has no factor series, so the record keeps no fit (#1842).
+    assert "factors" not in kept
+    fitted = SimpleNamespace(to_dict=lambda: e.to_dict() | {"metrics": {
+        **e.to_dict()["metrics"], "Carhart: R²": {"value": 0.3, "se": None},
+        "Carhart: periods": {"value": 9, "se": None}, "Carhart: left out": {"value": 1, "se": None},
+        "Carhart alpha: a year": {"value": 0.0, "se": None},
+        **{f"Carhart {c}: loading": {"value": 0.0, "se": None}
+           for c in ("Mkt-RF", "SMB", "HML", "Mom")}}})  # fmt: skip
+    assert bp._portfolio_record(reg, p, fitted, AT)["factors"]["Carhart"]["left out"] == 1
 
 
 def test_a_portfolio_record_without_contributions_keeps_none():
