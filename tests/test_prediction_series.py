@@ -14,7 +14,16 @@ from pathlib import Path
 
 import pytest
 
-from open_familyoffice import costs, fetchers, kalshi, polymarket, prediction_series, tick, web
+from open_familyoffice import (
+    costs,
+    fetchers,
+    kalshi,
+    polymarket,
+    polymarket_prices,
+    prediction_series,
+    tick,
+    web,
+)
 from open_familyoffice.prediction_series import Listed, Member, members, membership, patient
 from open_familyoffice.schedule import DAILY, HOURLY
 from open_familyoffice.store import Bar, Store
@@ -402,6 +411,21 @@ def test_a_polymarket_series_records_each_market_and_returns_its_membership(tmp_
     assert any(f"condition={UP16}" in url for url in asked)
 
 
+def test_a_polymarket_series_reads_an_open_market_from_its_last_bar(tmp_path, monkeypatch):
+    seen = {}
+
+    def market_bars(condition, market, last, read):
+        seen[condition] = last
+        return []
+
+    monkeypatch.setattr(polymarket, "_market_bars", market_bars)
+    store, when = Store(tmp_path), datetime(2025, 3, 14, tzinfo=UTC)
+    store.record(Source("polymarket", UP16), [Bar(when.isoformat(), {"price": 0.5})], when)
+    read, _ = _poly_reader()
+    polymarket.fetch("series:btc-up-or-down-daily", DAILY, None, read, root=tmp_path)
+    assert seen == {UP15: None, UP16: when.isoformat()}
+
+
 def test_a_polymarket_market_with_no_dates_is_left_out(tmp_path):
     event = POLY["events"]["events"][0]
     undated = event | {"startDate": None, "endDate": None,
@@ -437,7 +461,7 @@ def test_each_registered_prediction_series_is_a_series_with_its_venue_fees():
             assert kalshi.is_series(source.symbol) and t.regulated, t.id
             assert t.fees == "kalshi"
         else:
-            assert source.dataset == polymarket.DATASET, t.id
+            assert source.dataset in (polymarket.DATASET, polymarket_prices.DATASET), t.id
             assert source.symbol.partition(":")[0] in polymarket.SERIES, t.id
             assert not t.regulated and t.currency == "USDC", t.id
 

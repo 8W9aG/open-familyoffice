@@ -44,6 +44,7 @@ from open_familyoffice import fred as api
 from open_familyoffice import holdings as sec13f
 from open_familyoffice import kalshi as kalshi
 from open_familyoffice import polymarket as polymarket
+from open_familyoffice import polymarket_prices as polymarket_prices
 from open_familyoffice.alpha_vantage_prices import (
     alpha_vantage_prices as alpha_vantage_prices,  # re-exported: FETCHERS and the CLI read it here
 )
@@ -479,16 +480,16 @@ _sec_paced = spinoffs.paced(_sec)  # shared SEC rate limiter for Form 4 and Form
 Fetcher = Callable[[str, str, str | None], list[Bar]]
 # The datasets whose fetcher keeps files beside its series. The tick passes each one the
 # store's root as ``root``. sec-text keeps each filing's text under filings/<CIK>/ (#1254). A
-# Kalshi or Polymarket series records each of its markets as a series of its own (#1495).
-ROOTED = frozenset({filings.DATASET, kalshi.DATASET, polymarket.DATASET})
+# Kalshi or Polymarket series records each of its markets as a series of its own (#1495, #1656).
+ROOTED = frozenset({filings.DATASET, kalshi.DATASET, polymarket.DATASET, polymarket_prices.DATASET})
 FETCHERS: dict[str, Fetcher] = {
     "yahoo-finance": yahoo, "fred": fred, "sec-edgar": sec_edgar, "sec-xbrl": sec_xbrl,
     "sec-insiders": functools.partial(insiders.fetch, get=_sec_paced),
     "sec-13f": functools.partial(sec13f.fetch, get=_sec_paced), kalshi.DATASET: kalshi.fetch,
-    polymarket.DATASET: polymarket.fetch, "macro-calendar": macro_calendar,
-    "index-history": membership.fetch, "french-library": french, "aqr-data-library": aqr.fetch,
+    polymarket.DATASET: polymarket.fetch, polymarket_prices.DATASET: polymarket_prices.fetch,
+    "macro-calendar": macro_calendar, "index-history": membership.fetch, "french-library": french,
     "alpha-vantage": alpha_vantage, "alpha-vantage-prices": alpha_vantage_prices,
-    wikipedia.DATASET: wikipedia.fetch,
+    wikipedia.DATASET: wikipedia.fetch, "aqr-data-library": aqr.fetch,
     spincos.DATASET: functools.partial(spincos.fetch, get=_sec_paced, history=yahoo),
     spincos.DELISTED: functools.partial(spincos.fetch, get=_sec_paced,
                                         history=alpha_vantage_prices),  # fmt: skip
