@@ -17,7 +17,7 @@ The contributions are:
 - A replication of the recorded backtest through the harness's own simulation, day by day, and a decomposition of its result into the inverse-volatility weights, the volatility target and the costs.
 - Five nulls that hold the same coins without the target, or at the same mean exposure with no timing. Against these nulls, the rule's Sharpe ratio is within 0.14 of every one, and only its drawdown is clearly smaller than that of the fully invested nulls.
 - A direct test of the mechanism on 43 quarters: trailing volatility predicts the next quarter's volatility, and does not predict its return.
-- A measure of the costs in Sharpe-ratio units, which shows that the harness's trading-speed warning overstates them by about 27 times for a strategy whose capital compounds (#1873).
+- A measure of the costs in Sharpe-ratio units, which showed that the harness's trading-speed warning overstated them by about 27 times for a strategy whose capital compounds. #1873 fixed the check.
 - Results by crypto cycle, by half of the sample and over 25 parameter pairs, and the length of paper trade that the measured Sharpe ratio implies.
 
 The paper bears on research question 10 in [`docs/research-questions.md`](../../docs/research-questions.md), which asks whether volatility scaling beats holding the asset after costs.
@@ -88,7 +88,7 @@ The recorded backtest gives the strategy the verdict "paper trade" (Table 1). Th
 | Position | pass | mean gross exposure 76.5% |
 | After the source | pass | 3,988 days after Moreira and Muir's 2015 sample end |
 | Crisis windows | warning | covers the Covid crash, not 1998 or 2008 |
-| Trading speed | warning | 63% of the Sharpe ratio before costs (see Section "What do costs take?") |
+| Trading speed | warning | 63% of the Sharpe ratio before costs; 2% after the fix in #1873 (see Section "What do costs take?") |
 | Tail exponent | warning | lower tail exponent 2.66 $\pm$ 0.19, below 4 |
 | Competitor | warning | mean excess over BTC held is $-0.030\%$ a day |
 | Bad ticks | warning | 73 daily moves above 4 trailing standard deviations |
@@ -160,7 +160,7 @@ The fall in the return per unit of risk is small. With 14 or 15 quarters in each
 
 The rule trades four times a year. Its turnover is small, but Coinbase's fees for a small account and the spread estimated from the daily range are large. Over the 3,988 days, costs take 1.49% a year from the return. The yearly Sharpe ratio over bills is 1.137 before costs and 1.109 after them, so costs take 2.3% of it. The daily costs sum to 2.4% of the summed gross returns: 1.25 points from the fees and 1.13 points from the spreads.
 
-The harness's trading-speed check reports instead that costs take 63% of the Sharpe ratio before costs, above the harness's limit of one third (#391, from Carver's trading speed limit, [review](../../docs/literature/advanced-futures-trading-strategies.md)) (Table 1). The check divides the total cost in currency by the starting capital, and compares it with the sum of the daily returns. The capital grows 169 times over the sample, so the costs in currency grow with it, while the summed returns do not compound. The total cost is 11.4 times the starting capital, although each day's cost is a small share of that day's capital. So the check's 63% is about 27 times the 2.3% that the two Sharpe ratios give. The check is wrong for any strategy whose capital grows many times. Issue #1873 will fix the check. The fix will not change the verdict, because the check is a warning.
+The harness's trading-speed check reported instead that costs take 63% of the Sharpe ratio before costs, above the harness's limit of one third (#391, from Carver's trading speed limit, [review](../../docs/literature/advanced-futures-trading-strategies.md)) (Table 1). The check divided the total cost in currency by the starting capital, and compared it with the sum of the daily returns. The capital grows 169 times over the sample, so the costs in currency grow with it, while the summed returns do not compound. The total cost is 11.4 times the starting capital, although each day's cost is a small share of that day's capital. So the check's 63% is about 27 times the 2.3% that the two Sharpe ratios give. The check was wrong for any strategy whose capital grows many times. Issue #1873 fixed it: the check now sums each period's cost as a share of that period's capital, and reports that costs take 2% of the Sharpe ratio before costs, within the limit. The fix did not change the verdict, because the check is a warning.
 
 The cost estimate itself is likely too high for Bitcoin. A median spread of 0.99% is a range estimate from daily bars, and the quoted spread on Coinbase's main Bitcoin book is far smaller. The strategy records a wanted dataset of quoted spreads, which would replace the range estimate. At a cost share of 2.3%, however, the result does not depend on it.
 

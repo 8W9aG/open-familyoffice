@@ -186,7 +186,11 @@ def exposure(run: Run) -> list[float]:
 
 
 def check_speed(run: Run) -> float:
-    """The harness's own trading-speed share (``harness_checks.speed``), for comparison.
+    """The trading-speed share as the harness gave it before #1873, for comparison.
+
+    The paper reports this measure to show the error that #1873 fixed. The harness now uses
+    ``harness_checks.speed``, which sums each period's cost as a share of that period's
+    capital (``Run.drags``).
 
     Args:
         run: The net run.
