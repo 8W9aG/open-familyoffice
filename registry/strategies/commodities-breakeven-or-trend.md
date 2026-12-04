@@ -2,6 +2,12 @@
 
 Draw `draw-1204211755`: a revise draw of `commodities-breakeven-trend`, in the commodities market at a monthly horizon. This thesis was written before any test.
 
+## In brief
+
+- **Claim:** A commodity fund needs to leave only when expected inflation and its own 3-month trend both fall.
+- **Rule:** Each month, hold each of DBA, DBB, DBE, GLD and SLV, a fifth each, while the 10-year breakeven rate has risen over 63 days or the fund's 63-day return is above zero, else bills.
+- **Result:** Sharpe +0.27 against the equal-weight book's +0.51 from 2005 to 2026, with a drawdown of 57% against 46%; rejected.
+
 ## What failed in `commodities-breakeven-trend`
 
 The family has two trials, and both are rejected.
@@ -42,3 +48,33 @@ A fund needs to leave the market only when expected inflation and its own price 
 Expected: in the market more than the parent's 53.6% of the time, a 2009 return near the parent's, and a net Sharpe ratio above the parent's and above 1/N's.
 
 Refuted if the net Sharpe ratio is at or below 1/N's, or the deflated Sharpe ratio, over the family's 3 trials, is below the harness's level.
+
+## The result
+
+Rejected. The test: `scripts/backtest.py commodities-breakeven-or-trend --family`, on Yahoo's daily prices from 2005-03-02 to 2026-12-03 (5,475 periods), with the breakeven rate from FRED's vintages, idle cash at the three-month bill rate and UK tax. The two earlier trials were rerun beside it, so all three are judged over the family's 3 trials. Sharpe ratios are a year's and over the bill rate.
+
+| Metric | This revision, net | `commodities-breakeven-trend`, net | `commodities-breakeven-trend-confirmed`, net | 1/N of the five |
+| --- | --- | --- | --- | --- |
+| A year | +4.6% | +3.6% | +2.1% | +5.5% |
+| Volatility | 12.7% | 12.4% | 8.8% | — |
+| Sharpe ratio, over bills | +0.27 | +0.20 | +0.08 | +0.40 |
+| Max drawdown | -57.0% | -42.7% | -28.0% | -58.7% |
+| Deflated Sharpe ratio, 3 trials | 0.807 | 0.708 | 0.500 | — |
+| Time in the market | 91.5% | 53.6% | 47.5% | — |
+
+- The deflated Sharpe ratio, 0.807, is below the level 0.95. StepM doesn't reject a zero alpha, and the mean excess over 1/N is -0.000259 a period. Costs came to 26.9% of capital.
+- **After the source.** The whole backtest is after Gorton and Rouwenhorst's sample end, 2004. In that span the Sharpe ratio is 0.41 against the benchmark's 0.61, so the edge did not hold after the source.
+- **The "or" did what the thesis said in 2008 and 2009.** In 2008 it lost 3%, against the parent's 20% and the revision's 19%: a fund's 3-month return turned negative fast in the autumn fall. In 2009 it made 35%, against the parent's 34% and the 12-month revision's 6%. It came back quickly, as expected.
+- **The 2011 to 2016 slide cost it much more than it saved.** Its worst drawdown, -57.0%, ran from 2011-04-29 to 2016-01-15, the same span as the parent's, and is deeper than the parent's -42.7%. It lost 19% in 2013 and 18% in 2015. With "or", either signal kept a fund in, and in a long slide one of the two was often positive: the breakeven rate turned up, or a fund bounced for three months. It was in the market 91.5% of the time, so it was nearly 1/N with extra trading costs.
+- Adding this trial lowers the earlier trials' deflated Sharpe ratios, to 0.708 and 0.500. Their verdicts do not change: both are still rejected.
+
+**The thesis did not hold.** It named a net Sharpe ratio at or below 1/N's as a refutation, and 0.27 is below 0.40. Across the family's three trials, the breakeven rate's 63-day change did not time these five funds: with "and" the book is out too much and comes back late; with "or" it is in nearly always and has 1/N's drawdown with less return. The 2008 exit is real in all three, but one crash is too few to rest a rule on.
+
+## What it did without
+
+- **A separate inflation signal.** The breakeven rate moves with oil, so the rule is partly a trend rule on commodities.
+- **Futures.** The ETFs carry their own fees and roll costs. The DB funds start in 2007, so the first years hold fewer funds.
+
+## Literature issues opened
+
+None. Gorton and Rouwenhorst (2006) is reviewed in `docs/literature/commodity-futures-facts.md`, and time-series momentum in `docs/literature/century-of-trend-following.md`.
