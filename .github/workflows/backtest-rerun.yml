@@ -1,0 +1,59 @@
+name: Backtest rerun
+
+# Reruns each backtest record that a pull request adds or changes, on a GitHub runner, and
+# fails when the rerun disagrees with the committed record (#2003). The project's machine can
+# change a number with no crash (#1793), so a record made there is not final until other
+# hardware agrees. scripts/backtest.py saves each run's inputs on the Modal Volume, and
+# scripts/verify_backtests.py reads them back, runs the harness at the record's time and
+# compares. A pull request that changes no record passes at once.
+
+on:
+  # A draft starts no work: the job is skipped, and ready_for_review starts it (#4690).
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: backtest-rerun-${{ github.ref }}-${{ github.event.pull_request.draft }}
+  cancel-in-progress: true
+
+jobs:
+  rerun:
+    name: Backtests rerun on other hardware
+    if: ${{ !github.event.pull_request.draft }}
+    runs-on: ubuntu-latest
+    # A daily strategy reruns in seconds and an hourly one in minutes. A family of 14 fits.
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          fetch-depth: 0  # the diff against the base branch
+          persist-credentials: false
+      - name: The changed records
+        id: diff
+        env:
+          BASE_REF: ${{ github.base_ref || 'main' }}
+        run: |
+          count=$(git diff --name-only --no-renames --diff-filter=AM "origin/$BASE_REF...HEAD" \
+            -- 'backtests/*.json' | grep -c '^backtests/[^/]*\.json$' || true)
+          echo "count=$count" >> "$GITHUB_OUTPUT"
+          echo "$count changed record(s)"
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d  # v10.4.0
+        if: steps.diff.outputs.count != '0'
+        with:
+          enable-cache: true
+          cache-dependency-glob: uv.lock
+      - name: Install dependencies (scripts/ci-install.sh, the project's)
+        if: steps.diff.outputs.count != '0'
+        run: ./scripts/ci-install.sh
+      - name: Rerun each changed record
+        if: steps.diff.outputs.count != '0'
+        # The Modal token is in this step only (#465). It reads the inputs on the Volume.
+        env:
+          MODAL_TOKEN_ID: ${{ secrets.MODAL_TOKEN_ID }}
+          MODAL_TOKEN_SECRET: ${{ secrets.MODAL_TOKEN_SECRET }}
+          BASE_REF: ${{ github.base_ref || 'main' }}
+        run: .venv/bin/python scripts/verify_backtests.py --base "origin/$BASE_REF"
