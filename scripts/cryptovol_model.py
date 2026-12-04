@@ -23,22 +23,24 @@ Z_TEST = 1.6449  # one-sided 5% test
 Z_POWER = 0.8416  # 80% power
 
 
-def risk(returns: Sequence[float], bills: Sequence[float], *,
-         dd_se: bool = True) -> dict[str, float]:  # fmt: skip
+def risk(returns: Sequence[float], bills: Sequence[float], *, dd_se: bool = True,
+         ann: float = ANN) -> dict[str, float]:  # fmt: skip
     """The run's yearly return, volatility, ratios, drawdown and tail, with standard errors.
 
     Args:
         returns: The daily returns.
         bills: The daily bill returns on the same days.
         dd_se: Whether to bootstrap the maximum drawdown's standard error.
+        ann: The periods in a year. The default, :data:`ANN`, is for a market that trades
+            every day.
 
     Returns:
-        The measures. The ratios are yearly: the daily ratio times the root of :data:`ANN`.
+        The measures. The ratios are yearly: the daily ratio times the root of ``ann``.
     """
     n = len(returns)
     total = math.prod(1.0 + r for r in returns) - 1.0
-    a_year = (1.0 + total) ** (ANN / n) - 1.0
-    scale = math.sqrt(ANN)
+    a_year = (1.0 + total) ** (ann / n) - 1.0
+    scale = math.sqrt(ann)
     sr, ex = metrics.sharpe(returns), cash.excess_sharpe(returns, bills)
     so = metrics.sortino(returns)
     if dd_se:
@@ -205,7 +207,8 @@ def rank_correlation(xs: Sequence[float], ys: Sequence[float]) -> float:
     return float(np.corrcoef(ranks(xs), ranks(ys))[0, 1])
 
 
-def spanning(managed: Sequence[float], base: Sequence[float], lags: int) -> dict[str, float]:
+def spanning(managed: Sequence[float], base: Sequence[float], lags: int,
+             ann: float = ANN) -> dict[str, float]:  # fmt: skip
     """Regress the managed excess returns on the base's, as Moreira and Muir do.
 
     A positive alpha means that the target's timing adds return that the base's own
@@ -215,6 +218,7 @@ def spanning(managed: Sequence[float], base: Sequence[float], lags: int) -> dict
         managed: The managed run's daily excess returns.
         base: The base run's daily excess returns, on the same days.
         lags: The Newey–West lags of the alpha's standard error.
+        ann: The periods in a year.
 
     Returns:
         The yearly alpha and its standard error, its t-statistic, the beta and R².
@@ -238,8 +242,8 @@ def spanning(managed: Sequence[float], base: Sequence[float], lags: int) -> dict
     se = math.sqrt(cov[0, 0])
     total = float(((y - y.mean()) ** 2).sum())
     return {
-        "alpha": float(coef[0]) * ANN,
-        "alpha_se": se * ANN,
+        "alpha": float(coef[0]) * ann,
+        "alpha_se": se * ann,
         "alpha_t": float(coef[0]) / se,
         "beta": float(coef[1]),
         "r2": 1 - float((resid**2).sum()) / total,
@@ -267,7 +271,8 @@ def window_return(times: Sequence[str], returns: Sequence[float], start: str,
     }
 
 
-def cost_share(gross: Sequence[float], net: Sequence[float]) -> dict[str, float]:
+def cost_share(gross: Sequence[float], net: Sequence[float],
+               ann: float = ANN) -> dict[str, float]:  # fmt: skip
     """The costs' share of the gross result, in Sharpe-ratio units and in summed returns.
 
     Each period's cost is its gross return less its net return, a share of that period's
@@ -276,6 +281,7 @@ def cost_share(gross: Sequence[float], net: Sequence[float]) -> dict[str, float]
     Args:
         gross: The daily returns before costs.
         net: The daily returns after costs, on the same days.
+        ann: The periods in a year.
 
     Returns:
         The Sharpe ratio's drop over the gross Sharpe ratio, and the summed costs over the
@@ -286,7 +292,7 @@ def cost_share(gross: Sequence[float], net: Sequence[float]) -> dict[str, float]
     return {
         "sharpe_share": (sg - sn) / sg,
         "return_share": costs / math.fsum(gross),
-        "cost_a_year": costs / len(gross) * ANN,
+        "cost_a_year": costs / len(gross) * ann,
     }
 
 

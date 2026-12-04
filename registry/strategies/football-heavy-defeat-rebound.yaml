@@ -1,0 +1,16 @@
+name: Back the team after a heavy defeat in the second divisions
+description: "On Ligue 2 (F2), the 2. Bundesliga (D2), League Two (E3), the Segunda División (SP2) and Serie B (I2). A team's previous match is its last league match in the same division and season before the match date. When exactly one team of a match lost its previous match by 3 goals or more, it bets one unit, 1% of the bankroll, on that team to win, at the best pre-match price among the individual bookmakers in football-data's files (not the Avg or Max summaries, and not the Betfair exchange). Draws, the other team and other matches aren't bet. The rule is this unit's own. The benchmark is cash. It is prelive: it trades nothing until promoted."
+horizon: daily
+status: prelive
+tickers: [F2, D2, E3, SP2, I2]
+benchmark: cash
+parameters:
+  min_margin: 3
+  unit_stake: 0.01
+wanted:
+  - dataset: football-match-events
+    provider: A match-event feed with red cards and goal times for F2, D2, E3, SP2 and I2, such as API-Football
+    access: key
+    adds: The minute of each goal and each red card in each league match
+    expected: Lets the rule back a team only after a heavy defeat played with ten men or decided late, which is more likely noise than news
+    impact: medium
