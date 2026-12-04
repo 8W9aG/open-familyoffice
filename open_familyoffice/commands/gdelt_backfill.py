@@ -16,7 +16,7 @@ import click
 @click.option("--workers", default=2, show_default=True, type=click.IntRange(1, 4),
               help="The downloads at once, each with GDELT's pause.")  # fmt: skip
 @click.option("--ticker", "tickers", multiple=True,
-              help="Record only this ticker's bars, and not _all. Give it again for more.")  # fmt: skip
+              help="Record only this ticker's bars, not _all. Give it again for more.")  # fmt: skip
 def command(root: Path, start: datetime, end: datetime, workers: int,
             tickers: tuple[str, ...]) -> None:  # fmt: skip
     """Read GDELT's archived batches from START to END into the store, and say how far (#966).

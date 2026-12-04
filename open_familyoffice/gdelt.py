@@ -61,7 +61,7 @@ SUFFIXES = re.compile(r"\b(inc|incorporated|corp|corporation|co|company|plc|ltd|
                       r"holdings|group|the|class [a-z]|common stock|sa|nv|ag|se)\b")  # fmt: skip
 
 # A possessive "'s", which GDELT's organisations leave out: "McDonald's" is "mcdonald" (#2007)
-POSSESSIVE = re.compile(r"'s\b")
+POSSESSIVE = re.compile(r"'s\b", re.IGNORECASE)
 
 Get = Callable[[str], bytes]  # reads one URL
 
@@ -80,8 +80,10 @@ def clean(name: str) -> str:
         parentheses and no accents.
     """
     typed = name.replace("\N{RIGHT SINGLE QUOTATION MARK}", "'")  # "McDonald’s" as "McDonald's"
-    plain = unicodedata.normalize("NFKD", typed).encode("ascii", "ignore").decode().lower()
-    plain = POSSESSIVE.sub("", re.sub(r"\([^)]*\)", " ", plain))
+    flat = unicodedata.normalize("NFKD", typed)
+    # pragma: no mutate, equivalent: a codec's name has no case
+    plain = flat.encode("ascii", "ignore").decode()  # pragma: no mutate
+    plain = POSSESSIVE.sub("", re.sub(r"\([^)]*\)", " ", plain)).lower()
     words = SUFFIXES.sub(" ", re.sub(r"[^a-z0-9 ]", " ", plain)).split()
     while words and words[-1] == "and":  # "Eli Lilly and Company" leaves an "and"
         words.pop()
@@ -277,10 +279,10 @@ def backfill(store: Store, registry: Registry, get: Get, start: datetime, end: d
     with an :data:`ALL` bar is done, so a run that stopped starts again after its last
     :data:`CHUNK`. Each chunk records its tickers' bars first and its :data:`ALL` bars last.
 
-    A run for ``only`` some tickers, such as those a fix to :func:`clean` adds (#2007), reads
-    every batch from ``start``, and records only those tickers' bars. It doesn't write
-    :data:`ALL`, which holds those batches already, so it doesn't start again where it
-    stopped: run it again from a later ``start``.
+    A run for ``only`` some tickers reads every batch from ``start``. An example is the
+    tickers that a fix to :func:`clean` adds (#2007). The run records only those tickers'
+    bars. It doesn't write :data:`ALL`, which holds those batches already. So it doesn't
+    start again where it stopped: run it again from a later ``start``.
 
     Args:
         store: The store.

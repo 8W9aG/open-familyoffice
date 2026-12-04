@@ -62,12 +62,14 @@ def test_a_name_is_cleaned_as_news_gives_it():
 def test_a_name_drops_and_and_a_possessive_as_gdelt_does():  # #2007
     assert g.clean("Johnson & Johnson") == g.clean("johnson johnson") == "johnson johnson"
     assert g.clean("Procter & Gamble") == "procter gamble"
-    assert g.clean("McDonald's") == g.clean("McDonald\N{RIGHT SINGLE QUOTATION MARK}s") == "mcdonald"
+    curly = "McDonald\N{RIGHT SINGLE QUOTATION MARK}s"
+    assert g.clean("McDonald's") == g.clean(curly) == "mcdonald"
     assert g.clean("The Campbell's Company") == g.clean("campbell company") == "campbell"
-    assert g.clean("lowe's companies") == "lowe companies"
+    assert g.clean("lowe's companies") == "lowe companies" and g.clean("LOWE'S") == "lowe"
     assert g.clean("Lowe's") == "lowe" and g.clean("AT&T") == "at t"
     assert g.clean("m company") == g.clean("m co") == "m"  # 3M, with GDELT's digit dropped
     assert g.clean("Moody's Corporation") == "moody" and g.clean("its") == "its"
+    assert g.clean("Victoria's Secret & Co. (VSCO, spin-off 2021-08-02)") == "victoria secret"
 
 
 def test_gdelt_s_spellings_of_the_companies_with_an_and_or_a_possessive():  # #2007
@@ -279,6 +281,19 @@ def test_a_back_fill_of_some_tickers_reads_every_batch_and_leaves_all(tmp_path):
     assert [b.values["mentions"] for b in googl] == [2, 2]
     nvda = store.bars(Source(g.DATASET, "NVDA"), HOURLY)
     assert [b.values["mentions"] for b in nvda] == [1, 1]  # the first run's bars only
+
+
+def test_the_back_fill_downloads_with_the_workers_given(tmp_path, monkeypatch):
+    made = []
+
+    class Pool(g.ThreadPoolExecutor):
+        def __init__(self, workers):
+            made.append(workers)
+            super().__init__(workers)
+
+    monkeypatch.setattr(g, "ThreadPoolExecutor", Pool)
+    g.backfill(Store(tmp_path), REGISTRY, FakeGdelt(AT), AT - g.STEP, AT, AT, workers=3)
+    assert made == [3]
 
 
 def test_the_back_fill_says_how_far_it_is(tmp_path, monkeypatch):
