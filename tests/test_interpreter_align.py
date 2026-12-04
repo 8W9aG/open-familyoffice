@@ -1,4 +1,8 @@
-"""A series read beside the ticker's bars is aligned to them, point in time (#1074)."""
+"""A series read beside the ticker's bars is aligned to them, point in time (#1074).
+
+Context is open_familyoffice.interpreter_context.Context, which interpreter re-exports. The
+name lets scripts/mutation.py run these tests for that module (#1986).
+"""
 
 from dataclasses import replace
 from datetime import UTC, datetime, timedelta
