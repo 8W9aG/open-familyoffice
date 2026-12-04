@@ -30,8 +30,7 @@ def _match(
     return betting.Match(division, season, day, home, away, h, a, odds)
 
 
-# Season 2223 in D2, in points per match: Strong 3.0, Mid 1.25 (a loss, two draws and a
-# win), Other 1.0 and Weak 1/3 (two losses and a draw).
+# Season 2223 in D2, in points per match: Strong 3.0, Mid 1.25, Other 1.0 and Weak 1/3.
 LAST = [
     _match("Strong", "Weak", (2, 0), "2223"),
     _match("Mid", "Strong", (0, 1), "2223"),
@@ -107,7 +106,8 @@ def test_the_forecast_is_the_mean_implied_probability_scaled_to_one() -> None:
 
 def test_summary_columns_and_the_exchange_are_ignored() -> None:
     books = {"Max": (9.0, 9.0, 9.0), "BFE": (9.0, 9.0, 9.0)}
-    assert fss.forecast(_match("Weak", "Strong", None, books=books), _records(LAST), 31, 0.5) is None
+    fixture = _match("Weak", "Strong", None, books=books)
+    assert fss.forecast(fixture, _records(LAST), 31, 0.5) is None
 
 
 def test_step_reads_history_once_and_forecasts_each_priced_fixture() -> None:

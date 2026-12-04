@@ -1,11 +1,11 @@
 """Back last season's weaker team in the first month of the new season.
 
-The claim is that at the start of a season the odds rest too much on last season's table,
-while a team's strength regresses to the mean over the summer. A team's record is its points
+The claim is that at the start of a season the odds rest too much on last season's table.
+But a team's strength regresses to the mean over the summer. A team's record is its points
 per match over its matches in the same division the season before. A match is in the first
 month when its date is fewer than ``window_days`` days after the division's first match of the
-season. In such a match, when both teams have a record and one team's record is at least
-``min_gap`` below its opponent's, the rule bets one unit on that team to win. The bet is at the
+season. Both teams must have a record. When one team's record is at least ``min_gap``
+below its opponent's, the rule bets one unit on that team to win. The bet is at the
 best price among the individual bookmakers. The forecast for the scoring checks is the mean
 odds across the same bookmakers, as probabilities scaled to sum to 1.
 """
