@@ -73,3 +73,9 @@ Does Moskowitz, Ooi and Pedersen's (2012) 12-month, 40%-volatility-targeted tren
 Do the stocks that members of Congress disclose buying beat the market, for an investor who buys on the day after the filing, after costs? Issue #814.
 
 *So far* (2026-12-02): [Does Buying What Members of Congress Bought Beat the Market After the Filing?](../papers/congress-trades/README.md) tests 13,951 disclosed purchases filed from 2018 to 2026. It runs nine trials, each set before any price was read. No trial rejects the null under Holm's correction, and the smallest one-sided p-value is 0.13. Purchases did no better than the same members' sales, or than random tickers on the same days. Their 95th and 99th percentiles were below random picks' (#976).
+
+## 13. What have the strategies with the verdict "paper trade" found?
+
+Each strategy and portfolio that the evaluator gives the verdict "paper trade" gets a paper. What does its edge rest on, how far can the result be trusted, and what must its paper trade show? Issue #1846.
+
+*So far* (2026-12-04): [High-Yield Bonds While Banks Ease Their Lending Standards](../papers/hyg-lending-standards/README.md) tests a quarterly rule on HYG, a high-yield bond fund. The rule holds HYG when the Fed's loan officer survey shows less net tightening than before. From 2007 to 2026 it had a Sharpe ratio of 0.58 against HYG's 0.26, with a drawdown of 10.3% against 35.2%. It held bills in each of HYG's three largest falls. From 2010 its Sharpe ratio equalled HYG's (0.35), and random timing matched it in 32% of draws. So its excess over HYG comes from 2007–2009 alone, and its record rests on one credit crisis (#1854).
