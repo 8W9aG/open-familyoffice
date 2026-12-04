@@ -15,10 +15,43 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 import hyg_lending_study as study  # noqa: E402
 
 
+def _close(a: object, b: object) -> bool:
+    """Whether two JSON values are equal, with floats equal to 1e-9 of their size.
+
+    Args:
+        a: One value.
+        b: The other.
+    """
+    if isinstance(a, float) or isinstance(b, float):
+        return (
+            isinstance(a, (int, float))
+            and isinstance(b, (int, float))
+            and math.isclose(a, b, rel_tol=1e-9, abs_tol=1e-12)
+        )
+    if isinstance(a, dict) and isinstance(b, dict):
+        return a.keys() == b.keys() and all(_close(a[k], b[k]) for k in a)
+    if isinstance(a, list) and isinstance(b, list):
+        return len(a) == len(b) and all(_close(x, y) for x, y in zip(a, b, strict=True))
+    return a == b
+
+
 def test_the_recorded_results_are_what_the_study_writes_from_the_record():
-    lines = study.study()
-    recorded = (study.PAPER / "results.jsonl").read_text().splitlines()
-    assert [json.loads(line) for line in recorded] == json.loads(json.dumps(lines))
+    # Floats can differ in the last digit from one platform's maths library to another's.
+    lines = json.loads(json.dumps(study.study()))
+    recorded = [
+        json.loads(line) for line in (study.PAPER / "results.jsonl").read_text().splitlines()
+    ]
+    assert len(lines) == len(recorded)
+    assert all(_close(a, b) for a, b in zip(lines, recorded, strict=True))
+
+
+def test_close_compares_floats_with_a_tolerance_and_the_rest_exactly():
+    assert _close({"a": [1.0, "x"]}, {"a": [1.0 + 1e-13, "x"]})
+    assert not _close({"a": 1.0}, {"a": 1.001})
+    assert not _close({"a": 1.0}, {"b": 1.0})
+    assert not _close([1.0], [1.0, 2.0])
+    assert not _close(1.0, "1.0")
+    assert _close(2, 2)
 
 
 def test_worst_falls_gives_the_largest_falls_that_do_not_overlap_in_time_order():
