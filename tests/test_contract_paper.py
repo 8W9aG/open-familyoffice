@@ -327,6 +327,6 @@ def test_the_site_reads_a_shared_pools_capital_used(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ):
     s = _strategy()
-    monkeypatch.setattr(site, "used_by", lambda unit, metrics: {"seen": metrics == {}})
+    monkeypatch.setattr(site, "used_by", lambda u, metrics: {"seen": metrics == {}, "unit": u is s})
     parts = site._tearsheet("strategies", s, None, tmp_path / "none", _registry(s))
-    assert parts["capital_used"] == {"seen": True}
+    assert parts["capital_used"] == {"seen": True, "unit": True}

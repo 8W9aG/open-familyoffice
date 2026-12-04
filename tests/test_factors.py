@@ -117,6 +117,20 @@ def test_a_span_with_no_five_factor_values_gets_carhart_only():
     assert out[f"{CARHART} SMB: loading"].value == pytest.approx(0.4, abs=0.05)
 
 
+def test_the_alpha_a_year_is_the_intercept_times_the_run_s_periods_a_year():
+    run, times, records, y, cols = world(n=60)
+    out = factors.report(run, times, records, AT)
+    intercept = factors.fit(y, [cols[c] for c in PLANTED], betas.LAGS)[0][0]
+    per_year = 60 / (60 / 365.25)  # 60 periods over 60 days
+    assert out[f"{FF5} alpha: a year"].value == pytest.approx(intercept.value * per_year)
+    assert out[f"{FF5} alpha: a year"].se == pytest.approx(intercept.se * per_year)
+
+
+def test_the_fewest_periods_of_a_fit_cover_every_lag():
+    least = min(factors.PER_COEFFICIENT * (len(m) + 1) for m in factors.MODELS.values())
+    assert least - 1 >= betas.LAGS
+
+
 def test_too_few_periods_give_no_fit():
     least = factors.PER_COEFFICIENT * (len(factors.MODELS[FF5]) + 1)  # 21
     run, times, records, _, _ = world(n=least - 1)

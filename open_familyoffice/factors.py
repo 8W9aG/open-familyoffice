@@ -105,22 +105,24 @@ def report(run: Run, times: Sequence[datetime], records: Records,
     """
     bills = run.bills or (0.0,) * len(run.returns)
     y = [r - b for r, b in zip(run.returns, bills, strict=True)]
-    days = (times[-1] - times[0]).total_seconds() / 86400 if len(times) > 1 else 0.0
-    per_year = len(y) / (days / 365.25) if days > 0 else 0.0
     out: dict[str, Estimate] = {}
     for model, columns in MODELS.items():
         values = [compounded(records, s, at, times) for s in columns.values()]
-        rows = [(r, xs) for r, *xs in zip(y, *values, strict=True)
-                if all(v is not None for v in xs)]  # fmt: skip
+        known = zip(y, *values, strict=True)  # pragma: no mutate, equivalent: one per period
+        rows = [(r, xs) for r, *xs in known if all(v is not None for v in xs)]
         if len(rows) < PER_COEFFICIENT * (len(columns) + 1):
             continue
         ys = [r for r, _ in rows]
-        found, r2 = fit(ys, [list(c) for c in zip(*(xs for _, xs in rows), strict=True)],
-                        min(LAGS, len(rows) - 1))  # fmt: skip
+        each = zip(*(xs for _, xs in rows), strict=True)  # pragma: no mutate, equivalent: one size
+        # A fit has 15 periods or more, so each of the :data:`LAGS` lags has periods.
+        found, r2 = fit(ys, [list(c) for c in each], LAGS)
+        # A fit has periods, so the run spans more than an instant.
+        per_year = len(y) / ((times[-1] - times[0]).total_seconds() / (365.25 * 86400))
         alpha = found[0]  # its error is always known: ``betas.regression`` gives one
         yearly = Estimate(alpha.value * per_year, (alpha.se or 0.0) * per_year)
         out[f"{model} alpha{ALPHA}"] = yearly
-        out |= {f"{model} {c}{LOADING}": e for c, e in zip(columns, found[1:], strict=True)}
+        loadings = zip(columns, found[1:], strict=True)  # pragma: no mutate, equivalent: one each
+        out |= {f"{model} {c}{LOADING}": e for c, e in loadings}
         out |= {f"{model}{R2}": Estimate(r2), f"{model}{PERIODS}": Estimate(len(rows)),
                 f"{model}{LEFT_OUT}": Estimate(len(y) - len(rows))}  # fmt: skip
     return out

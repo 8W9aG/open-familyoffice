@@ -258,6 +258,18 @@ def test_a_family_of_trials_is_judged_together():
     assert e.trials == 4 and "pbo" in e.metrics and len(seen) == 1
 
 
+def test_a_strategy_s_own_search_is_judged_over_the_run_s_bills(monkeypatch):
+    from open_familyoffice.cash import RISK_FREE
+
+    reg, s = _registry(["AAA"])
+    seen = []
+    monkeypatch.setattr(harness, "searched", lambda *a: seen.append(a[-1]))  # no search: None
+    bills = [_line(d, {"value": 4.0}) for d in range(120)]  # 4% a year, each day
+    e = evaluate(reg, {Source("prices", "AAA"): _walk(120, seed=5), RISK_FREE: bills}, s, _hold,
+                 AT, Settings(FREE))  # fmt: skip
+    assert seen == [e.bills] and any(b > 0 for b in e.bills)
+
+
 def test_a_falling_strategy_has_no_min_track_record():
     reg, s = _registry(["AAA"])
     lines = [_line(d, {"Close": 100.0 - d}) for d in range(30)]

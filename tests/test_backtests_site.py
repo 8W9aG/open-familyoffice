@@ -402,3 +402,19 @@ def test_a_record_s_factor_fits_show_under_the_tiles(root, tmp_path):  # noqa: F
     assert "After the factors" in page and "These factors describe US stocks" in page
     assert "70% of the return&#39;s variance comes from the factors (Carhart)" in page
     assert ">0.90 ± 0.05</td>" in page and ">1,700 (40 left out)</td>" in page
+
+
+def test_the_volume_s_evaluation_gives_the_page_its_factor_fits(root, tmp_path):  # noqa: F811
+    from open_familyoffice import factors
+    from open_familyoffice.evaluation import Estimate
+
+    _kept(root, tmp_path / "backtests")  # a recorded backtest with no fit
+    fits = {"Carhart: R²": Estimate(0.4), "Carhart: periods": Estimate(4),
+            "Carhart: left out": Estimate(0), "Carhart alpha: a year": Estimate(0.03, 0.01),
+            **{f"Carhart {c}: loading": Estimate(0.2, 0.1)
+               for c in factors.MODELS["Carhart"]}}  # fmt: skip
+    record = _record(_series([0.01, -0.02, 0.03, 0.01]))
+    Store(tmp_path / "store").evaluate(replace(record, metrics={**record.metrics, **fits}))
+    page, _ = _build(root, tmp_path, tmp_path / "store")
+    assert "40% of the return&#39;s variance comes from the factors (Carhart)" in page
+    assert "+3.0% a year (t 3.0)" in page
