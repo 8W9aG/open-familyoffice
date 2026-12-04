@@ -38,6 +38,7 @@ def test_change_reads_the_last_value_less_the_value_lookback_days_before():
     assert abs(m.change(bars, 27) - (4.3 - 9.0)) < 1e-12  # the bar a day later is the older one
     assert m.change(bars, 29) is None  # no bar that old
     assert m.change([], 28) is None
+    assert m.change(None, 28) is None
 
 
 def test_side_of_follows_a_large_move_only():

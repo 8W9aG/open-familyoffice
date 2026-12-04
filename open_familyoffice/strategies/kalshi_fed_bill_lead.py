@@ -7,7 +7,7 @@ target be above a threshold after one FOMC meeting? The threshold is in the id: 
 the yield's change over ``lookback`` days. When the yield rose by ``move`` points or more, the
 side is yes. When it fell by ``move`` points or more, the side is no. Otherwise the rule buys
 nothing. It reads each open market that closes from ``min_days_to_close`` to ``days_to_close``
-days later, and buys the side when its last traded price is from ``low`` to ``high``. Each
+days later. It buys the side when its last traded price is from ``low`` to ``high``. Each
 order spends ``stake`` of the bankroll. :mod:`open_familyoffice.event_replay` fills it as a
 taker and holds it to its payout. The replay buys a market at most once.
 """
@@ -31,11 +31,11 @@ LOW, HIGH = 0.15, 0.85  # the band of the side's price in which the rule buys it
 STAKE = 0.02  # the share of the bankroll for each market
 
 
-def change(bars: Sequence[Bar], days: float) -> float | None:
+def change(bars: Sequence[Bar] | None, days: float) -> float | None:
     """The change of a daily series from its value ``days`` days before its last bar.
 
     Args:
-        bars: The series' bars as known at the decision, in time order.
+        bars: The series' bars as known at the decision, in time order, or None.
         days: The days back to the older value.
 
     Returns:
@@ -91,7 +91,7 @@ def step(
     Returns:
         ``(orders, state)``. There are none when the yield's change is unknown or small.
     """
-    bars = params.get(SIGNALS, {}).get(SIGNAL, ())
+    bars = params.get(SIGNALS, {}).get(SIGNAL)
     chosen = side_of(change(bars, float(params.get("lookback", LOOKBACK))),
                      float(params.get("move", MOVE)))  # fmt: skip
     if chosen is None:
