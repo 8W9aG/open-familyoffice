@@ -754,3 +754,119 @@ def test_a_sale_of_less_than_one_contract_counts():
     rep = event_replay.replay([c], step, {}, NOW, capital=1.0, fee=_free)
     assert rep.filled == 1 and rep.sales == 1
     assert rep.position_returns == (pytest.approx(0.2),)
+
+
+HOUR = timedelta(hours=1)
+
+
+def _once_at(when: datetime, *orders: Order):
+    """A step that gives ``orders`` at ``when`` only."""
+
+    def step(at: datetime, open_: Sequence[Contract], params: Mapping[str, Any], state: Any):
+        return (list(orders) if at == when else []), state
+
+    return step
+
+
+def _yes(hours: float, size: float = 40, price: float = 0.5) -> Trade:
+    return Trade(_at(1) + hours * HOUR, price, size, True)
+
+
+def test_an_order_with_until_keeps_filling_after_its_first_step_until_that_time():
+    # Taker buys of yes at 00:30, 02:00 (on a step boundary), 03:30, 04:00 (at until) and 05:00.
+    c = _contract(closes=3, settled=4, trades=[_yes(0.5), _yes(2), _yes(3.5), _yes(4), _yes(5)])
+    until = _once_at(_at(1), Order(c.market, YES, 0.1, until=_at(1) + 4 * HOUR))
+    rep = event_replay.replay([c], until, {}, NOW, capital=1000.0, fee=_free, every=HOUR)
+    assert rep.orders == 1 and rep.filled == 1  # one order, though it filled in three steps
+    assert rep.staked == pytest.approx(60.0)  # 3 × 40 at 0.5; the fill stops at until
+    # With no until, the order fills only in its first hour.
+    once = _once_at(_at(1), Order(c.market, YES, 0.1))
+    rep = event_replay.replay([c], once, {}, NOW, capital=1000.0, fee=_free, every=HOUR)
+    assert rep.filled == 1 and rep.staked == pytest.approx(20.0)
+
+
+def test_an_order_with_until_stops_at_the_close_when_that_is_first():
+    c = _contract(closes=1 + 3 / 24, settled=4, trades=[_yes(0.5), _yes(2.5), _yes(3.5)])
+    step = _once_at(_at(1), Order(c.market, YES, 0.1, until=_at(5)))
+    rep = event_replay.replay([c], step, {}, NOW, capital=1000.0, fee=_free, every=HOUR)
+    assert rep.staked == pytest.approx(40.0)  # 00:30 and 02:30; the close is at 03:00
+
+
+def test_an_order_with_until_spends_only_the_budget_left_before_fees():
+    # A budget of 100: 150 at 0.5 (75), then 50 of the next 150 (25), then nothing.
+    c = _contract(closes=3, settled=4, trades=[_yes(0.5, 150), _yes(2.5, 150), _yes(3.5, 150)])
+    step = _once_at(_at(1), Order(c.market, YES, 0.1, until=_at(2)))
+    rep = event_replay.replay([c], step, {}, NOW, capital=1000.0, fee=_flat, every=HOUR)
+    assert rep.fees == pytest.approx(2.0)  # a cent on each of 200 contracts
+    assert rep.staked == pytest.approx(102.0)
+    assert _wealth(rep, 1000.0) == pytest.approx(1000.0 - 102.0 + 200.0)  # each paid 1
+
+
+def test_a_contract_is_not_open_at_its_close():
+    seen: list[tuple[datetime, int]] = []
+
+    def step(at: datetime, open_: Sequence[Contract], params: Mapping[str, Any], state: Any):
+        seen.append((at, len(open_)))
+        return [], state
+
+    event_replay.replay([_contract(closes=2, settled=4)], step, {}, NOW, fee=_free)
+    assert (_at(1), 1) in seen and (_at(2), 0) in seen
+
+
+def test_an_order_with_until_spends_at_most_the_cash_on_hand():
+    # The order with until fixes a budget of 900, but the other order spends 900 first.
+    a = _contract("A", closes=3, settled=4, trades=[_yes(0.5, 1e6)])
+    b = _contract("B", closes=3, settled=4, trades=[_yes(0.5, 1e6)])
+    step = _once_at(_at(1), Order("A", YES, 0.9, until=_at(2)), Order("B", YES, 0.9))
+    rep = event_replay.replay([a, b], step, {}, NOW, capital=1000.0, fee=_free, every=HOUR)
+    assert rep.filled == 2 and rep.staked == pytest.approx(1000.0)
+
+
+def test_a_later_order_is_dropped_while_an_order_with_until_is_on_the_book():
+    c = _contract(closes=3, settled=4, trades=[_yes(1.5), _yes(2.5), _yes(3.5)])
+
+    def step(at: datetime, open_: Sequence[Contract], params: Mapping[str, Any], state: Any):
+        until = _at(1) + 3 * HOUR if at == _at(1) else None
+        return [Order(m.market, YES, 0.1, until=until) for m in open_], state
+
+    # The 01:00 order comes before any fill, the 02:00 one after the first fill. Both are
+    # dropped, so only the until order fills, at 01:30 and 02:30.
+    rep = event_replay.replay([c], step, {}, NOW, capital=1000.0, fee=_free, every=HOUR)
+    assert rep.filled == 1 and rep.staked == pytest.approx(40.0)
+
+
+def test_an_order_with_until_that_ends_unfilled_frees_its_market():
+    c = _contract(closes=3, settled=4, trades=[_yes(2.5)])
+
+    def step(at: datetime, open_: Sequence[Contract], params: Mapping[str, Any], state: Any):
+        if at == _at(1):
+            return [Order(c.market, YES, 0.1, until=_at(1) + HOUR)], state
+        return ([Order(c.market, YES, 0.1)] if at == _at(1) + 2 * HOUR else []), state
+
+    rep = event_replay.replay([c], step, {}, NOW, capital=1000.0, fee=_free, every=HOUR)
+    assert rep.orders == 2 and rep.filled == 1 and rep.staked == pytest.approx(20.0)
+
+
+def test_an_order_with_until_and_hold_sells_hold_days_after_its_last_fill():
+    c = _contract(closes=9, settled=10, payout=0.0, trades=[
+        *_book(1, 0.5, 100), *_book(2, 0.5, 100), _bid(4.5, 0.9, 1000), _bid(5.5, 0.6, 1000),
+    ])  # fmt: skip
+    step = _once_at(_at(1), Order(c.market, YES, 0.1, hold=3.0, until=_at(3)))
+    rep = event_replay.replay([c], step, {}, NOW, capital=1000.0, fee=_free)
+    # Bought 100 on day 1 and 100 on day 2, so the exit opens on day 5 and sells at 0.6.
+    assert rep.sales == 1 and rep.position_returns == (pytest.approx(0.2),)
+
+
+def test_add_moves_an_exit_that_has_not_started_and_keeps_one_that_has():
+    c = _contract()
+    got = event_replay.Fill(10, 5.0, 0.0, _at(2))
+    held: dict[str, event_replay._Position] = {}
+    event_replay._add(held, Order(c.market, YES, 0.1), c, got, _at(2))
+    assert held[c.market].exit is None and held[c.market].quantity == 10
+    hold = Order(c.market, YES, 0.1, hold=1.0)
+    event_replay._add(held, hold, c, got, _at(2))
+    assert held[c.market].exit == _at(3) and held[c.market].cost == pytest.approx(10.0)
+    event_replay._add(held, hold, c, replace(got, last=_at(4)), _at(2.5))
+    assert held[c.market].exit == _at(5)  # not started at 2.5, so it moves
+    event_replay._add(held, hold, c, replace(got, last=_at(6)), _at(5))
+    assert held[c.market].exit == _at(5)  # started at 5, so it stays

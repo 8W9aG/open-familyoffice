@@ -109,10 +109,14 @@ def test_decision_time_is_the_replays_newest_time_once():
 def test_encode_and_decode_round_trip_orders_and_sales():
     order = Order("A", NO, 0.2, limit=0.4, hold=2.0)
     assert contract_paper.encode(order) == {"market": "A", "side": NO, "stake": 0.2,
-                                            "limit": 0.4, "hold": 2.0}  # fmt: skip
+                                            "limit": 0.4, "hold": 2.0, "until": None}  # fmt: skip
     assert contract_paper.encode(Sell("A")) == {"market": "A", "sell": True}
-    for o in (order, Order("B", YES, 0.1), Sell("A")):
+    until = Order("C", YES, 0.1, until=_at(3))
+    assert contract_paper.encode(until)["until"] == _at(3).isoformat()  # JSON, not a datetime
+    for o in (order, Order("B", YES, 0.1), until, Sell("A")):
         assert contract_paper.decode(contract_paper.encode(o)) == o
+    # A ledger entry from before until existed has no such key.
+    assert contract_paper.decode({"market": "B", "side": YES, "stake": 0.1}) == Order("B", YES, 0.1)
 
 
 def test_orders_step_gives_the_recorded_orders_only_at_their_times():
@@ -137,7 +141,7 @@ def test_act_records_the_decision_from_known_trades_once(tmp_path: Path):
     line = store.ledger("strategies", s.id)[0]
     assert line == {"at": _at(2).isoformat(),
                     "orders": [{"market": "A", "side": YES, "stake": 0.1, "limit": None,
-                                "hold": None}],
+                                "hold": None, "until": None}],
                     "returns": []}  # fmt: skip
     assert store.last_action("strategies", s.id) == _at(2)
     assert contract_paper.act(reg, store, s, _at(2) + 2 * TICK, lambda _s: step) == "not due"
