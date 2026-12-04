@@ -1,0 +1,35 @@
+{
+  "id": "draw-1204015828",
+  "drawn_at": "2026-12-04T01:58:28.219843+00:00",
+  "seed": 219843,
+  "kind": "strategies",
+  "mode": "explore",
+  "market": "commodities",
+  "horizon": "hourly",
+  "unit": null,
+  "notes": [],
+  "redraws": [
+    "market options: no registered dataset prices it",
+    "market futures options: no registered dataset prices it"
+  ],
+  "suggestions": {
+    "tickers": [
+      "DBE",
+      "DBA",
+      "USO",
+      "DBB",
+      "SLV"
+    ],
+    "datasets": [
+      "yahoo-finance"
+    ],
+    "signals": [
+      "orats",
+      "alpha-vantage-prices",
+      "alpha-vantage",
+      "football-data",
+      "spinco-prices-av"
+    ]
+  },
+  "branch": "experiment/draw-1204015828"
+}
