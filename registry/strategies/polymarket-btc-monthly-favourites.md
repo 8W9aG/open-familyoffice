@@ -1,6 +1,6 @@
 # Buy the favourite side of Polymarket's monthly Bitcoin hit-price markets
 
-Draw `draw-1203235635`: an explore draw for a monthly strategy in the prediction markets market. Its suggestions put Polymarket first, because no strategy trades it yet. The only Polymarket ticker was its daily Bitcoin up-or-down series, whose markets last a day. Polymarket also lists a monthly series, "What price will Bitcoin hit in <month>?", whose markets last a month. So this unit registers that series as a ticker, `POLYMARKET-BTC-MONTHLY`, and trades it. The strategy decides once a day, but each market it buys is one month's question. This thesis was written before any test, and before the series' data was read.
+Draw `draw-1203235635`: an explore draw for a monthly strategy in the prediction markets market. Its suggestions put Polymarket first, because no strategy trades it yet. The only Polymarket ticker was its daily Bitcoin up-or-down series, whose markets last a day. Polymarket also lists a monthly series, "What price will Bitcoin hit in March?" and the like, whose markets last a month. So this unit registers that series as a ticker, `POLYMARKET-BTC-MONTHLY`, and trades it. The strategy decides once a day, but each market it buys is one month's question. This thesis was written before any test, and before the series' data was read.
 
 ## The claim
 
