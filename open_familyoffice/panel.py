@@ -112,7 +112,7 @@ FRED = {
     "DFII10": ("daily", "diff"), "DGS5": ("daily", "diff"), "DGS10": ("daily", "diff"),
     "DRTSCILM": ("quarterly", "diff"), "DTB3": ("daily", "diff"),
     "DTWEXBGS": ("daily", "log"), "FEDFUNDS": ("monthly", "diff"), "GDP": ("quarterly", "log"),
-    "GDPNOW": ("quarterly", "diff"),
+    "GASREGW": ("weekly", "log"), "GDPNOW": ("quarterly", "diff"),
     "ICSA": ("weekly", "log"),
     "INDPRO": ("monthly", "log"), "M2SL": ("monthly", "log"), "T10Y2Y": ("daily", "diff"),
     "T10Y3M": ("daily", "diff"),
