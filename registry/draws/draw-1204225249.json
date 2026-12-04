@@ -1,0 +1,17 @@
+{
+  "id": "draw-1204225249",
+  "drawn_at": "2026-12-04T22:52:49.827607+00:00",
+  "seed": 827607,
+  "kind": "strategies",
+  "mode": "revise",
+  "market": "bonds",
+  "horizon": "hourly",
+  "unit": "fomc-window-tlt",
+  "notes": [],
+  "redraws": [
+    "market options: no registered dataset prices it",
+    "market futures options: no registered dataset prices it"
+  ],
+  "suggestions": {},
+  "branch": "experiment/draw-1204225249"
+}
