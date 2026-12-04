@@ -387,27 +387,38 @@ def _operator_schema(op: str, fields: Mapping[str, str],
     }
 
 
+def _choices() -> dict[tuple[str, str], list[str]]:
+    """The allowed values of each text field that has a fixed list, by operator and field.
+
+    Returns:
+        The values, by ``(operator, field)``.
+    """
+    from open_familyoffice.earnings import FIELDS as EARNINGS_FIELDS
+    from open_familyoffice.emotions import EMOTIONS
+    from open_familyoffice.filings import FIELDS as TEXT_FIELDS
+    from open_familyoffice.insiders import FIELDS as INSIDER_FIELDS
+    from open_familyoffice.membership import ARTICLES
+    from open_familyoffice.xbrl import NAMES as XBRL_NAMES
+
+    return {
+        **{(op, "days"): list(spec.DAYS) for op in ("price", *spec.MONTH_DAYS)},
+        ("filed", "field"): list(XBRL_NAMES),
+        ("insider", "field"): list(INSIDER_FIELDS),
+        ("text", "field"): list(TEXT_FIELDS),
+        ("emotion", "name"): list(EMOTIONS),
+        ("earnings", "field"): list(EARNINGS_FIELDS),
+        ("member", "index"): list(ARTICLES),
+        ("since", "event"): list(spec.EVENTS),
+    }
+
+
 def _rule_defs() -> dict[str, Any]:
     """Build ``$defs`` for ``rule`` and ``node`` directly from :data:`spec.GRAMMAR`.
 
     Returns:
         The ``$defs`` mapping for :func:`schema`.
     """
-    from open_familyoffice.earnings import FIELDS as EARNINGS_FIELDS
-    from open_familyoffice.filings import FIELDS as TEXT_FIELDS
-    from open_familyoffice.insiders import FIELDS as INSIDER_FIELDS
-    from open_familyoffice.membership import ARTICLES
-    from open_familyoffice.xbrl import NAMES as XBRL_NAMES
-
-    choices = {
-        **{(op, "days"): list(spec.DAYS) for op in ("price", *spec.MONTH_DAYS)},
-        ("filed", "field"): list(XBRL_NAMES),
-        ("insider", "field"): list(INSIDER_FIELDS),
-        ("text", "field"): list(TEXT_FIELDS),
-        ("earnings", "field"): list(EARNINGS_FIELDS),
-        ("member", "index"): list(ARTICLES),
-        ("since", "event"): list(spec.EVENTS),
-    }
+    choices = _choices()
     # Derive sizing and every node operator directly from spec so schema and grammar stay in sync.
     sizing_props: dict[str, Any] = {
         "weights": {"type": "string", "enum": list(spec.WEIGHTS)},

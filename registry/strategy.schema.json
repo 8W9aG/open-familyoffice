@@ -631,6 +631,36 @@
         {
           "type": "object",
           "properties": {
+            "emotion": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "enum": [
+                    "anger",
+                    "anticipation",
+                    "disgust",
+                    "fear",
+                    "joy",
+                    "sadness",
+                    "surprise"
+                  ]
+                }
+              },
+              "additionalProperties": false,
+              "required": [
+                "name"
+              ]
+            }
+          },
+          "required": [
+            "emotion"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
             "carry": {
               "anyOf": [
                 {

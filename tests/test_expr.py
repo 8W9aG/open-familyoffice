@@ -53,6 +53,7 @@ OPERATOR_CASES = [
     ("filed(revenue)", {"filed": {"field": "revenue"}}),
     ("insider(buys)", {"insider": {"field": "buys"}}),
     ("text(jaccard_full)", {"text": {"field": "jaccard_full"}}),
+    ("emotion(fear)", {"emotion": {"name": "fear"}}),
     ("views", {"views": {}}),
     ("mean(views(), w)", {"mean": {"of": {"views": {}}, "window": "w"}}),
     ("carry", {"carry": {}}),
