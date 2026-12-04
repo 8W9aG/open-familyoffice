@@ -15,3 +15,4 @@ sources:
   - dataset: sec-insiders
     symbol: "66740"
 wikipedia: "3M"
+aliases: ["m company"]  # GDELT drops digits: 3M is "m co" or "m company" (#2007)

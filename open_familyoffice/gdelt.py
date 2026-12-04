@@ -22,7 +22,7 @@ import time
 import unicodedata
 import urllib.request
 import zipfile
-from collections.abc import Callable, Iterable, Mapping
+from collections.abc import Callable, Collection, Iterable, Mapping
 from concurrent.futures import ThreadPoolExecutor
 from datetime import UTC, datetime, timedelta
 
@@ -60,23 +60,32 @@ DIMENSIONS = {
 SUFFIXES = re.compile(r"\b(inc|incorporated|corp|corporation|co|company|plc|ltd|limited|"
                       r"holdings|group|the|class [a-z]|common stock|sa|nv|ag|se)\b")  # fmt: skip
 
+# A possessive "'s", which GDELT's organisations leave out: "McDonald's" is "mcdonald" (#2007)
+POSSESSIVE = re.compile(r"'s\b", re.IGNORECASE)
+
 Get = Callable[[str], bytes]  # reads one URL
 
 
 def clean(name: str) -> str:
     """A company's name as news gives it: lower case, with no punctuation or legal suffix.
 
+    GDELT's organisations have no "&" and no possessive "'s" (#2007). So "&" is a space, as
+    in GDELT's "s p global", and "'s" is dropped.
+
     Args:
         name: The name, such as "NVIDIA Corporation" or "Alphabet Inc. (Class A)".
 
     Returns:
-        The cleaned name, such as "nvidia" or "alphabet", with no text in parentheses and
-        no accents.
+        The cleaned name, such as "nvidia", "alphabet" or "procter gamble", with no text in
+        parentheses and no accents.
     """
-    plain = unicodedata.normalize("NFKD", name).encode("ascii", "ignore").decode().lower()
-    words = re.sub(r"[^a-z0-9& ]", " ", re.sub(r"\([^)]*\)", " ", plain)).split()
-    words = SUFFIXES.sub(" ", " ".join(words)).split()
-    while words and words[-1] in ("and", "&"):  # "Eli Lilly and Company" leaves an "and"
+    typed = name.replace("\N{RIGHT SINGLE QUOTATION MARK}", "'")  # "McDonald’s" as "McDonald's"
+    flat = unicodedata.normalize("NFKD", typed)
+    # pragma: no mutate, equivalent: a codec's name has no case
+    plain = flat.encode("ascii", "ignore").decode()  # pragma: no mutate
+    plain = POSSESSIVE.sub("", re.sub(r"\([^)]*\)", " ", plain)).lower()
+    words = SUFFIXES.sub(" ", re.sub(r"[^a-z0-9 ]", " ", plain)).split()
+    while words and words[-1] == "and":  # "Eli Lilly and Company" leaves an "and"
         words.pop()
     return " ".join(words)
 
@@ -262,12 +271,18 @@ def stamps(start: datetime, end: datetime) -> list[datetime]:
 
 
 def backfill(store: Store, registry: Registry, get: Get, start: datetime, end: datetime,
-             now: datetime, workers: int = WORKERS) -> dict[str, int]:  # fmt: skip
+             now: datetime, workers: int = WORKERS,
+             only: Collection[str] = ()) -> dict[str, int]:  # fmt: skip
     """Read GDELT's archived batches from ``start`` to ``end``, as :func:`pull` reads new ones.
 
     A back-filled bar is the same as a pulled one, and is known at its batch's time. A batch
     with an :data:`ALL` bar is done, so a run that stopped starts again after its last
     :data:`CHUNK`. Each chunk records its tickers' bars first and its :data:`ALL` bars last.
+
+    A run for ``only`` some tickers reads every batch from ``start``. An example is the
+    tickers that a fix to :func:`clean` adds (#2007). The run records only those tickers'
+    bars. It doesn't write :data:`ALL`, which holds those batches already. So it doesn't
+    start again where it stopped: run it again from a later ``start``.
 
     Args:
         store: The store.
@@ -277,12 +292,15 @@ def backfill(store: Store, registry: Registry, get: Get, start: datetime, end: d
         end: The time after the last batch: the first one that the tick pulled.
         now: The time of the back-fill.
         workers: The downloads at once.
+        only: The tickers to record, or none for every ticker and :data:`ALL`.
 
     Returns:
         How many batches were read and missing, and the ticker bars recorded.
     """
     named, every = names(registry), Source(DATASET, ALL)
-    kept = {bar.time for bar in store.bars(every, HOURLY)}
+    if only:
+        named = {name: ticker for name, ticker in named.items() if ticker in only}
+    kept = set() if only else {bar.time for bar in store.bars(every, HOURLY)}
     todo = [at for at in stamps(start, end) if at.isoformat() not in kept]
     counts = {"batches": 0, "missing": 0, "bars": 0}
     progress = Progress("GDELT batches back-filled", len(todo))
@@ -304,7 +322,8 @@ def backfill(store: Store, registry: Registry, get: Get, start: datetime, end: d
                 counts["bars"] += len(tickers)
             for ticker, found_bars in sorted(each.items()):
                 store.record(Source(DATASET, ticker), found_bars, now, HOURLY)
-            store.record(every, totals, now, HOURLY)
+            if not only:
+                store.record(every, totals, now, HOURLY)
     return counts
 
 
