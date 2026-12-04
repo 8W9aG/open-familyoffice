@@ -23,6 +23,7 @@ def no_comments(monkeypatch):
     """No test reads GitHub: every issue has no comments, no blockers and no merged PR."""
     monkeypatch.setattr(next_issue, "comments_of", lambda number: [])
     monkeypatch.setattr(next_issue, "issue_links", lambda number: ([], []))
+    monkeypatch.setattr(next_issue, "claim_holder", lambda key: None)
 
 
 def _issue(number, area, prio=None, created="2026-11-01", extra=()):
@@ -307,3 +308,90 @@ def test_preflight_lists_a_promoted_unit_with_no_paper_and_no_issue(monkeypatch)
         "paper missing: strategies/a",
         "paper missing: portfolios/p",
     ]
+
+
+def test_an_answered_issue_whose_reply_is_claimed_is_skipped_as_resumed(monkeypatch):
+    """Another agent resumes it, so it is not the pick again (#1905)."""
+    replied = [*_comments("**Question**\n\nWhich?"), {"author": ME, "body": "1",
+               "createdAt": "2026-11-25T08:01:02Z"}]  # fmt: skip
+    views = {n: _issue(int(n), "a") | {"state": "OPEN", "comments": replied} for n in "12"}
+    monkeypatch.setattr(next_issue, "gh_json", lambda *args: dict(views[args[2]]))
+    keys = []
+
+    def holder(key):
+        keys.append(key)
+        held = "issue-1-" in key
+        return "Claim it by agent-3f4d6ebc at 2026-11-25T09:00:00Z (1)" if held else None
+
+    monkeypatch.setattr(next_issue, "claim_holder", holder)
+    states = {"1": {"state": "In Progress"}, "2": {"state": "In Review"}}
+    resumed = {}
+    assert [i["number"] for i in next_issue.answered(states, resumed)] == [2]
+    assert resumed == {"1": "agent-3f4d6ebc"}
+    assert keys == ["issue-1-reply-20261125T080102Z", "issue-2-reply-20261125T080102Z"]
+    assert [i["number"] for i in next_issue.answered(states)] == [2]
+
+
+def test_claimant_falls_back_to_the_whole_message():
+    assert next_issue.claimant("Claim issue-4 by agent-1 at now") == "agent-1"
+    assert next_issue.claimant("an odd message") == "an odd message"
+
+
+def test_an_answered_pick_takes_runners_up_from_the_backlog(monkeypatch):
+    """With nothing in the release, the runners-up come from the backlog (#1905)."""
+    backlog = [_issue(8, "site", "high"), _issue(9, "pipe", "medium")]
+    monkeypatch.setattr(next_issue, "next_milestone", lambda: "v9.9.9")
+    monkeypatch.setattr(next_issue, "linear_states", dict)
+    monkeypatch.setattr(next_issue, "open_issues", lambda m: [] if m else backlog)
+    monkeypatch.setattr(next_issue, "gh_json", lambda *a: [])
+    monkeypatch.setattr(next_issue.issue_state, "eligibility", lambda n: (True, ""))
+    monkeypatch.setattr(
+        next_issue, "answered", lambda states, resumed: [_issue(4, "a", "low") | {"reply_at": "1"}]
+    )
+    result = next_issue.choose()
+    assert result["resume"] and not result["pulled"] and result["pick"]["number"] == 4
+    assert [i["number"] for i in result["runners_up"]] == [8, 9]
+    assert result["resumed"] == {}
+
+
+def test_an_answered_pick_keeps_the_releases_best_as_a_runner_up(monkeypatch):
+    release = [_issue(5, "pipe", "high"), _issue(6, "site", "medium")]
+    monkeypatch.setattr(next_issue, "next_milestone", lambda: "v9.9.9")
+    monkeypatch.setattr(next_issue, "linear_states", dict)
+    monkeypatch.setattr(next_issue, "open_issues", lambda m: release if m else [])
+    monkeypatch.setattr(next_issue, "gh_json", lambda *a: [])
+    monkeypatch.setattr(next_issue.issue_state, "eligibility", lambda n: (True, ""))
+    monkeypatch.setattr(
+        next_issue, "answered", lambda states, resumed: [_issue(4, "a") | {"reply_at": "1"}]
+    )
+    result = next_issue.choose()
+    assert [i["number"] for i in result["runners_up"]] == [5, 6]
+
+
+def test_main_lists_an_answered_issue_that_another_agent_resumed(monkeypatch):
+    result = {"milestone": "v9.9.9", "pulled": False, "resume": False,
+              "pick": _issue(8, "site"), "runners_up": [], "blocked": {"7": [6, 5]},
+              "merged": {"3": [209]}, "resumed": {"1535": "agent-3f4d6ebc"}}  # fmt: skip
+    monkeypatch.setattr(next_issue, "choose", lambda: result)
+    monkeypatch.setattr(sys, "argv", ["next_issue.py"])
+    printed = []
+    monkeypatch.setattr("builtins.print", printed.append)
+    next_issue.main()
+    assert printed[-3:] == [
+        "  skipped #7: blocked by #6, #5",
+        "  skipped #3: merged in #209, not closed yet",
+        "  skipped #1535: answered, and resumed by agent-3f4d6ebc",
+    ]
+
+
+def test_an_answered_pick_with_no_other_candidate_has_no_runners_up(monkeypatch):
+    monkeypatch.setattr(next_issue, "next_milestone", lambda: "v9.9.9")
+    monkeypatch.setattr(next_issue, "linear_states", dict)
+    monkeypatch.setattr(next_issue, "open_issues", lambda m: [])
+    monkeypatch.setattr(next_issue, "gh_json", lambda *a: [])
+    monkeypatch.setattr(next_issue.issue_state, "eligibility", lambda n: (True, ""))
+    monkeypatch.setattr(
+        next_issue, "answered", lambda states, resumed: [_issue(4, "a") | {"reply_at": "1"}]
+    )
+    result = next_issue.choose()
+    assert result["pick"]["number"] == 4 and result["runners_up"] == []
