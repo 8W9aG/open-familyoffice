@@ -1,0 +1,17 @@
+{
+  "id": "draw-1204082104",
+  "drawn_at": "2026-12-04T08:21:04.106386+00:00",
+  "seed": 106386,
+  "kind": "strategies",
+  "mode": "revise",
+  "market": "commodities",
+  "horizon": "weekly",
+  "unit": "metals-etf-weekly-reversal",
+  "notes": [],
+  "redraws": [
+    "market futures options: no registered dataset prices it",
+    "market options: no registered dataset prices it"
+  ],
+  "suggestions": {},
+  "branch": "experiment/draw-1204082104"
+}
