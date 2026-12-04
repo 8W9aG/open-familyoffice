@@ -130,6 +130,10 @@ def test_the_largest_jump_since_the_bar_before_counts_and_a_later_one_waits():
         # Both early jumps are public by the second bar, read at now: the larger counts. The
         # one public on 6 January is after now, so no bar sees it.
         assert emotions.on_bars(ctx, "fear") == [0.0, 4.0]
+        # A reading before the newest bar's own time still reads that bar at its own time.
+        found[2] = Bar("z", {"value": 9.0, KNOWN: start.timestamp() + 18 * 3600})
+        early = Context(data, ("A",), {}, "A", start + timedelta(hours=12))
+        assert emotions.on_bars(early, "fear") == [0.0, 9.0]
         empty = strategies.Data(_registry(), {PX["A"]: []})
         assert emotions.on_bars(Context(empty, ("A",), {}, "A", start), "fear") == []
 
