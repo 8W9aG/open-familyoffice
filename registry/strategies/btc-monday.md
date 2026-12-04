@@ -1,5 +1,11 @@
 # Bitcoin on Mondays
 
+## In brief
+
+- **Claim:** Bitcoin's returns are higher on Mondays than on the other days, so holding it only on Mondays beats holding it all week.
+- **Rule:** It holds BTC-USD from Sunday's close to Monday's close each week, UTC, and three-month bills on the other six days.
+- **Result:** Sharpe -3.40 and -53.8% a year, against BTC-USD's +0.99 and +58.5% a year, from 2015 to 2026, with a drawdown of 100.0% against 83.8%; rejected.
+
 ## The claim
 
 Bitcoin's returns on Mondays are higher than on the other days of the week. So holding BTC-USD on Coinbase only through each Monday's UTC day, and three-month bills on the other six days, earns more a year than bills, with a higher Sharpe ratio than BTC-USD held all week.
@@ -33,3 +39,39 @@ The contrary evidence, known before this test:
 Expected: a mean Monday return above the mean of the other days, a return a year above bills', and a Sharpe ratio above BTC-USD held.
 
 Refuted: a return a year at or below bills' after costs, or a Sharpe ratio at or below BTC-USD held. That would say that the Monday effect is gone since its publication, or that it is smaller than the spread paid twice a week.
+
+## The test
+
+`uv run python scripts/backtest.py btc-monday` ran the rule on Coinbase's daily BTC-USD bars from 22 July 2015 to 3 December 2026 (4,153 days). Deribit's calendar starts on 3 February 2020, so the rule holds bills before then, and it holds BTC-USD on 357 Mondays after it. The run charges Coinbase Advanced's taker fee for the Intro tier, 0.9% a trade, and a spread estimated from the daily ranges (#1175). Together they took about 1.56% of the position at each entry and each exit, so about 3.1% a week.
+
+A check of the held days in the record's series: every return of the strategy that isn't bills falls on a Monday's bar, or is the exit's cost on Tuesday's bar. So the rule holds the day that the thesis names.
+
+## The result
+
+**Rejected.** The book lost 53.8% a year, and nearly all of it in total (a drawdown of 100.0%), against BTC-USD's +58.5% a year and a drawdown of 83.8%. Its Sharpe ratio is -3.40, against BTC-USD's +0.99. The deflated Sharpe ratio is 0.000, and StepM doesn't reject a zero alpha. Costs take 608% of its Sharpe ratio before costs.
+
+The Monday effect itself, on BTC-USD's own bars from 3 February 2020 to 3 December 2026, before any cost:
+
+| Day (UTC) | Days | Mean return | Standard error |
+| --- | --- | --- | --- |
+| Monday | 357 | +0.40% | 0.20% |
+| Tuesday | 357 | +0.01% | 0.15% |
+| Wednesday | 357 | +0.45% | 0.18% |
+| Thursday | 357 | -0.22% | 0.21% |
+| Friday | 356 | +0.06% | 0.18% |
+| Saturday | 356 | +0.07% | 0.10% |
+| Sunday | 356 | +0.07% | 0.13% |
+
+Monday's mean is 0.33 points above the other days' mean, a t-statistic of 1.57, so it is not significant at 5%. Wednesday's mean is higher than Monday's. So the thesis didn't hold: the Monday premium is small and not distinct from noise, and the costs of a round trip each week are about nine times as large as it.
+
+**After the source.** The source was published in 2017, and the rule holds bills until February 2020, so every Monday it held is after the source. The `after the source` check gives a Sharpe ratio of -3.75 against BTC-USD's +0.56 after 2017.
+
+## What it did without
+
+- **A weekday operator.** The grammar has none, so the rule finds Sunday's bar from Deribit's Friday option expiry. That calendar starts in February 2020, so the test has about seven years of Mondays and not eleven. A `weekday` operator would add the Mondays from 2015 to 2020.
+- **Quoted spreads.** The spread is estimated from daily ranges, which a coin's large daily moves inflate. The quoted spread of BTC-USD on Coinbase is far smaller. This is recorded under `wanted`. With no spread at all, the taker fee alone, 1.8% a week, is still more than five times the gross Monday premium.
+- **A lower fee tier.** The run pays the Intro tier's fee. A larger account pays a lower fee, which this run doesn't test.
+
+## Literature
+
+- Caporale and Plastun (2017): #1969, already open. A comment there gives this result.
