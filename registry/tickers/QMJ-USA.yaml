@@ -1,0 +1,9 @@
+name: AQR Quality Minus Junk factor, US, monthly return
+market: economic
+venue: AQR Capital Management data library
+regulated: false
+currency: USD
+tradable: false
+sources:
+  - dataset: aqr-data-library
+    symbol: qmj.USA

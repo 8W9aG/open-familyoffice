@@ -1,0 +1,34 @@
+{
+  "id": "draw-1204161413",
+  "drawn_at": "2026-12-04T16:14:13.707403+00:00",
+  "seed": 707403,
+  "kind": "strategies",
+  "mode": "explore",
+  "market": "crypto",
+  "horizon": "monthly",
+  "unit": null,
+  "notes": [],
+  "redraws": [
+    "market futures options: no registered dataset prices it",
+    "market options: no registered dataset prices it"
+  ],
+  "suggestions": {
+    "tickers": [
+      "BITO",
+      "ETH-USD",
+      "BTC-USD"
+    ],
+    "datasets": [
+      "coinbase-exchange",
+      "yahoo-finance"
+    ],
+    "signals": [
+      "aqr-data-library",
+      "polymarket-prices",
+      "alpha-vantage-intraday",
+      "sec-insiders",
+      "sec-xbrl"
+    ]
+  },
+  "branch": "experiment/draw-1204161413"
+}

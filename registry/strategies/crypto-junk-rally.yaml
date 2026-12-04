@@ -1,0 +1,26 @@
+name: BTC and ETH in months after junk stocks beat quality stocks
+description: "Risk-appetite timing for two coins from the stock cross-section. At the start of each month it holds BTC-USD and ETH-USD in equal shares when the sum of the last three monthly returns of AQR's US Quality Minus Junk factor (qmj.USA, as known then, about two months late) is below zero, and three-month bills otherwise. The account it tests is that junk beating quality marks speculative demand that also lifts crypto (Asness, Frazzini & Pedersen 2019 find QMJ pays in a flight to quality). No source tests this rule, so the gate is this unit's own. Both coins are survivors. The benchmark is 1/N of the two coins. It is prelive: it trades nothing until promoted."
+horizon: monthly
+status: prelive
+tickers: [BTC-USD, ETH-USD]
+datasets:
+  - {dataset: aqr-data-library, symbol: qmj.USA}
+parameters:
+  window: 3
+  zero: 0
+rule:
+  score: price
+  when:
+    lt:
+      a: {sum: {of: {series: {dataset: aqr-data-library, symbol: qmj.USA}}, window: window}}
+      b: {value: {name: zero}}
+  sizing:
+    weights: equal
+    side: long
+wanted:
+  - dataset: aqr-qmj-vintages
+    provider: "Internet Archive (Wayback Machine copies of AQR's data library)"
+    access: free
+    adds: "Earlier releases of AQR's Quality Minus Junk workbook, so each month's QMJ value is read as it was first published, not as AQR revised it later."
+    expected: "The store holds only the 2026-12-04 release, so the gate reads revised values for every month before that. Point-in-time values would remove this look-ahead. The gate's edge is small (t about 0.8), so the revisions could change its sign."
+    impact: medium
