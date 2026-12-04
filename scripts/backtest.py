@@ -341,8 +341,7 @@ def _run_contracts(
     if step is None:
         raise SystemExit(f"{unit.id} has no contract step() in strategies/")
     store = Store(root / unit.id)
-    signals = contracts.signals_of(registry, unit)
-    plan = {(RISK_FREE, DAILY): DAILY, **{(s, DAILY): DAILY for s in signals.values()}}
+    plan = {(RISK_FREE, DAILY): DAILY, **{(s, DAILY): DAILY for s in unit.datasets}}
     seed_cache(Store(root / SHARED), plan)
     pull_through(store, Store(root / SHARED), FETCHERS, plan, now)
     sources = contracts.series_of(registry, unit)
@@ -359,7 +358,7 @@ def _run_contracts(
         now,
         bill_records=store.records(RISK_FREE, DAILY),
         family=recorded_family(registry, unit),
-        signals=contracts.signal_records(store, signals),
+        signals=contracts.signal_records(store, unit),
     )
     store.evaluate(result)
     return unit, result

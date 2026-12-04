@@ -67,7 +67,6 @@ from open_familyoffice.event_contracts import is_contracts as is_contracts
 from open_familyoffice.event_contracts import load as load
 from open_familyoffice.event_contracts import series_of as series_of
 from open_familyoffice.event_contracts import signal_records as signal_records
-from open_familyoffice.event_contracts import signals_of as signals_of
 from open_familyoffice.event_contracts import step_for as step_for
 from open_familyoffice.event_contracts import venues_of as venues_of
 from open_familyoffice.harness import CAPITAL, Family, FamilyOf
@@ -462,7 +461,7 @@ def evaluate(
         seed: StepM's random seed.
         family: The family's other trials, or a function that gives them.
         feed: What the strategy is given of a contract at a time.
-        signals: Each signal's dataset and lines, from :func:`signal_records`.
+        signals: Each signal's lines, from :func:`signal_records`.
 
     Returns:
         The :class:`Evaluation`, with its verdict, checks and daily series.
