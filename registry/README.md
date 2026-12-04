@@ -164,7 +164,7 @@ A node is a mapping with one operator:
 | `member` | `index` (such as `sp100`) | 1 while the ticker is a member of the index as known then, else 0 |
 | `since` | `event` (`distribution`) | calendar days since the spinco's Form 10 distribution date as filed by then |
 | `value` | `name` | a parameter's value |
-| `return`, `mean`, `median`, `zscore`, `volatility` | `of`, `window` | over the child's last `window` bars. `return` is the change over the window, and `volatility` is the standard deviation of one-bar changes |
+| `return`, `mean`, `median`, `zscore`, `volatility`, `skewness` | `of`, `window` | over the child's last `window` bars. `return` is the change over the window, and `volatility` is the standard deviation of one-bar changes. `skewness` is the moment coefficient of skewness of the same one-bar changes: their third central moment over the cube of their standard deviation, both with the count as the divisor (#2029). It needs a window of 3 or more, and changes that are not all the same |
 | `lag` | `of`, `bars` | the child, `bars` bars back, on the child's clock |
 | `ratio`, `difference` | `a`, `b` | a / b, or a − b |
 | `gt`, `lt`, `ge`, `le` | `a`, `b` | 1 when the comparison is true, else 0 |
