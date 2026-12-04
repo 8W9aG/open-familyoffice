@@ -1,3 +1,9 @@
+## In brief
+
+- **Claim:** Commodity funds whose daily returns were negatively skewed over the past year beat those with positive skew over the next month.
+- **Rule:** Each month, hold the two of DBA, DBB, DBE, USO, SLV and GLD with the most negative 252-day skewness long and the two with the most positive short.
+- **Result:** Sharpe −0.20 against the six funds' +0.21 from 2007 to 2026, with a drawdown of 49% against 58%; rejected.
+
 ## Thesis
 
 **The claim.** Among six US-listed commodity funds (DBA, DBB, DBE, USO, SLV, GLD), the two whose daily returns had the most negative skewness over the past year earn more over the next month than the two with the most positive skewness. A book long the two negative-skew funds and short the two positive-skew ones earns a positive excess return.
@@ -13,3 +19,44 @@
 **The result expected.** A positive mean excess return over the benchmark, a Sharpe ratio of the long-short book above 0, and a positive mean excess after the source's sample end (December 2014 on).
 
 **What refutes it.** A long-short Sharpe ratio at or below 0 over the full sample, or a mean excess at or below 0 after 2014-11-30.
+
+## The test
+
+`uv run python scripts/backtest.py commodity-etf-skewness`, one trial, on Yahoo's daily bars from 2007-05-02 to 2026-12-03 (4,930 periods), rebalanced at the start of each month. The `skewness` operator came first, in its own PR (#2029).
+
+**Verdict label: rejected.** The deflated Sharpe ratio is 0.188 against the level 0.95, over 1 trial. StepM does not reject a zero alpha at a family-wise error of 10%. The mean excess over the benchmark after costs is −0.000269 a period.
+
+| Metric | The strategy, net | Buy and hold of the six | 1/N of the six |
+| --- | --- | --- | --- |
+| A year | −2.4% | +3.7% | +2.1% |
+| Volatility | 14.5% | 18.8% | — |
+| Sharpe ratio | −0.20 | +0.21 | +0.21 |
+| Max drawdown | −49.2% | −58.0% | −71.4% |
+| Mean gross exposure | 100.3% | 100% | 100% |
+
+Before costs the Sharpe ratio is about 0: the costs take 10,881% of it, so the signal earned close to nothing and the monthly turnover turned that into a loss. The alphas on the Fama–French five factors with momentum (−2.3% a year, standard error 3.2%) and on Carhart's four (−2.4%, 3.2%) are not distinguishable from 0, with an R² under 0.3%.
+
+**The `after the source` check.** Split at the source's sample end, 2014-11-30:
+
+| Span | Periods | Sharpe ratio | The benchmark's | Mean excess a period |
+| --- | --- | --- | --- | --- |
+| 2007-05 to 2014-11 | 1,910 | −0.46 | +0.08 | −0.000277 |
+| 2014-12 to 2026-12 | 3,020 | +0.07 | +0.46 | −0.000264 |
+
+The edge did not hold after the source's date, and it did not hold in the paper's own years either. Over 2007–2014, inside the paper's sample, the long-short book lost with a Sharpe ratio of −0.46. After 2014 its Sharpe ratio was +0.07 against the benchmark's +0.46.
+
+**The thesis did not hold.** Both refutations it named came true. The full-sample Sharpe ratio is −0.20, at or below 0, and the mean excess after 2014-11-30 is −0.000264 a period, at or below 0.
+
+The paper's 8.01% a year came from 27 futures with quintile legs. Here each leg holds two of six funds, and two of the six, DBE and USO, both hold crude oil. A probable cause, not checked here, is that six funds' skewness ranks mostly the sector's tail events: oil's crash of March 2020, silver's falls of 2013 and January 2026, and gold's of April 2013. Such a ranking is one fund's last large move, not a lasting preference, so the next month's return does not follow it. The weights by month were not read.
+
+## What it did without
+
+- **A broad cross-section.** Six funds, not the paper's 27 futures, so each leg holds a third of the universe and the sort is coarse.
+- **The paper's years.** The funds start in 2006 and 2007, so 1987 to 2006 is not tested.
+- **Futures.** The ETFs' daily returns have no roll jumps, but they are not the front-month futures returns that the paper ranks. Yahoo's continuous futures were not used: each roll's jump would enter the skewness.
+
+The `wanted` entry in the spec asks for back-adjusted futures from Norgate Data, which would allow a test on the paper's cross-section and years.
+
+## Literature
+
+- Issue #2030 reviews Fernandez-Perez, Frijns, Fuertes and Miffre (2018), the source of this rule.
