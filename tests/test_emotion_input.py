@@ -1,0 +1,163 @@
+"""The ``emotion`` input: a jump in one emotion in the news about a ticker (#1986)."""
+
+from dataclasses import replace
+from datetime import UTC, datetime, timedelta
+
+import pytest
+
+from open_familyoffice import emotions, expr, gdelt, spec, strategies, tick
+from open_familyoffice.interpreter import Context, interpret, value
+from open_familyoffice.store import KNOWN, Bar
+from open_familyoffice.units import Dataset, Registry, Source, Strategy, Ticker
+
+DAY = timedelta(days=1)
+PX = {t: Source("prices", t) for t in ("A", "B")}
+NEWS = {t: Source(gdelt.DATASET, t) for t in ("A", "B")}
+FEAR = {"emotion": {"name": "fear"}}
+
+
+def _registry(strategies_=None):
+    """Two stocks, each with prices and its gdelt series."""
+    datasets = {name: Dataset(name, "N", "d", "p", "u", "free", ("daily", "hourly"), "free", "raw")
+                for name in ("prices", gdelt.DATASET)}  # fmt: skip
+    tickers = {t: Ticker(t, t, "equities", "NYSE", True, "USD", (PX[t],)) for t in ("A", "B")}
+    return Registry(datasets, tickers, strategies_ or {}, {})
+
+
+def _day(day, fear, words=1000.0):
+    """One day's scored bar, as ``emotions.daily`` gives it, with ``fear`` words per 1,000."""
+    return Bar(day.isoformat(), {"mentions": 1.0, "words": words, "fear": fear,
+                                 KNOWN: (day + DAY).timestamp()})  # fmt: skip
+
+
+def _news(first, fears):
+    """One 15-minute gdelt bar a day from ``first``, with the words that give each fear score."""
+    return [Bar((first + i * DAY + timedelta(hours=12)).isoformat(),
+                {"mentions": 1.0, "words": 1000.0, "wna negative-fear": f})
+            for i, f in enumerate(fears)]  # fmt: skip
+
+
+def _closes(first, count):
+    """Daily closes at the start of each UTC day from ``first``."""
+    return [Bar((first + i * DAY).isoformat(), {"Close": 10.0 + i}) for i in range(count)]
+
+
+# The jumps
+
+
+def test_a_jump_is_the_day_s_score_against_the_days_with_a_mention_before_it():
+    start = datetime(2025, 1, 1, tzinfo=UTC)
+    days = [_day(start + i * DAY, f) for i, f in enumerate([1.0, 3.0, 2.0, 8.0, 2.0])]
+    found = emotions.jumps(days, "fear", window=3)
+    # Day 4 against 1, 3 and 2 (mean 2, deviation 1). Day 5 against 3, 2 and 8.
+    assert [b.time for b in found] == [days[3].time, days[4].time]
+    assert found[0].values == {"value": pytest.approx(6.0), KNOWN: days[3].values[KNOWN]}
+    assert found[1].values["value"] == pytest.approx((2.0 - 13.0 / 3) / 3.2145502536643185)
+
+
+def test_a_day_with_no_score_is_not_in_the_window_and_a_flat_window_has_no_jump():
+    start = datetime(2025, 1, 1, tzinfo=UTC)
+    unscored = Bar(
+        (start + 2 * DAY).isoformat(),
+        {"mentions": 1.0, "words": 0.0, KNOWN: (start + 3 * DAY).timestamp()},
+    )
+    days = [_day(start, 1.0), _day(start + DAY, 3.0), unscored, _day(start + 3 * DAY, 5.0)]
+    # The unscored day is skipped, so day 4 is measured against days 1 and 2.
+    found = emotions.jumps(days, "fear", window=2)
+    assert [(b.time, b.values["value"]) for b in found] == [(days[3].time, pytest.approx(
+        (5.0 - 2.0) / 1.4142135623730951))]  # fmt: skip
+    flat = [_day(start + i * DAY, 2.0) for i in range(3)]
+    assert emotions.jumps(flat, "fear", window=2) == []
+    assert emotions.jumps(days[:2], "fear", window=2) == []  # too few days
+    assert emotions.WINDOW == 60  # docs/emotions.md, The signal
+
+
+# The grammar
+
+
+def test_emotion_parses_and_checks_its_name():
+    assert expr.parse("emotion(fear)") == FEAR
+    assert spec.uses(FEAR, "emotion")
+    rule = {"score": FEAR, "sizing": {"weights": "equal", "side": "long"}}
+    assert spec.check(rule, {}) == rule
+    with pytest.raises(spec.SpecError, match="emotion.name: one of anger, anticipation"):
+        spec.check({**rule, "score": {"emotion": {"name": "trust"}}}, {})
+
+
+# The reading
+
+
+def test_a_jump_counts_once_at_the_first_bar_that_can_see_it():
+    start = datetime(2025, 1, 1, tzinfo=UTC)
+    # Two quiet days, then a jump on 3 January, public at the start of 4 January.
+    series = {PX["A"]: _closes(start, 6), NEWS["A"]: _news(start, [1.0, 3.0, 9.0])}
+    data = strategies.Data(_registry(), series)
+    days = emotions.daily(series[NEWS["A"]])
+    with pytest.MonkeyPatch.context() as mp:
+        mp.setattr(emotions, "WINDOW", 2)
+        mp.setattr(strategies.Data, "emotion", lambda self, t, n: emotions.jumps(
+            emotions.daily(self.series.get(NEWS[t], [])), n, window=2))  # fmt: skip
+        jump = emotions.jumps(days, "fear", window=2)[0].values["value"]
+        ctx = Context(data, ("A",), {}, "A", start + 6 * DAY)
+        # The bars of 1 to 6 January, newest first: the jump shows on 4 January only.
+        assert [value(FEAR, ctx, back) for back in range(6)] == [0.0, 0.0, jump, 0.0, 0.0, 0.0]
+        parameters = {"z": 2, "n": 2, "zero": 0, "one": 1}
+        rule = spec.check(expr.compile_rule({
+            "score": "$one", "when": "sum(gt(emotion(fear), $z), n) > $zero",
+            "sizing": {"weights": "equal", "side": "long"}}), parameters)  # fmt: skip
+        held = interpret(rule, ("A",), parameters)
+
+        def held_at(days):  # the targets at the close of the day-th bar, 21:00 UTC
+            data = strategies.Data(_registry(), {**series, PX["A"]: _closes(start, days)})
+            return held(data, start + (days - 1) * DAY + timedelta(hours=21))
+
+        assert held_at(3) == {}  # 3 January: the jump isn't public until 4 January
+        assert held_at(4) == {"A": 1.0}  # 4 January: the first close after it
+        assert held_at(5) == {"A": 1.0}  # 5 January: within 2 bars
+        assert held_at(6) == {}  # 6 January: the jump has left the window
+
+
+def test_the_largest_jump_since_the_bar_before_counts_and_a_later_one_waits():
+    start = datetime(2025, 1, 1, tzinfo=UTC)
+    data = strategies.Data(_registry(), {PX["A"]: _closes(start, 2)})
+    late = (start + 5 * DAY).timestamp()
+    found = [Bar("x", {"value": 1.0, KNOWN: start.timestamp() + 1}),
+             Bar("y", {"value": 4.0, KNOWN: start.timestamp() + 2}),
+             Bar("z", {"value": 9.0, KNOWN: late})]  # fmt: skip
+    with pytest.MonkeyPatch.context() as mp:
+        mp.setattr(strategies.Data, "emotion", lambda self, t, n: found)
+        ctx = Context(data, ("A",), {}, "A", start + 2 * DAY)
+        # Both early jumps are public by the second bar, read at now: the larger counts. The
+        # one public on 6 January is after now, so no bar sees it.
+        assert emotions.on_bars(ctx, "fear") == [0.0, 4.0]
+        # A reading before the newest bar's own time still reads that bar at its own time.
+        found[2] = Bar("z", {"value": 9.0, KNOWN: start.timestamp() + 18 * 3600})
+        early = Context(data, ("A",), {}, "A", start + timedelta(hours=12))
+        assert emotions.on_bars(early, "fear") == [0.0, 9.0]
+        empty = strategies.Data(_registry(), {PX["A"]: []})
+        assert emotions.on_bars(Context(empty, ("A",), {}, "A", start), "fear") == []
+
+
+def test_data_reads_a_ticker_s_jumps_from_its_gdelt_series():
+    start = datetime(2025, 1, 1, tzinfo=UTC)
+    fears = [1.0, 2.0] * 30 + [20.0]
+    data = strategies.Data(_registry(), {NEWS["A"]: _news(start, fears)})
+    found = data.emotion("A", "fear")
+    assert len(found) == 1 and found[0].time == (start + 60 * DAY).isoformat()
+    assert data.emotion("B", "fear") == []  # its series isn't read here
+
+
+# The pull plan
+
+
+def test_a_rule_that_reads_emotion_reads_each_ticker_s_gdelt_series_hourly():
+    rule = {"score": FEAR, "sizing": {"weights": "equal", "side": "long"}}
+    s = Strategy("e", "E", "d", "daily", "prelive", ("A", "B"), (), {}, rule=rule)
+    reg = _registry({"e": s})
+    assert strategies.filed(reg, s) == [NEWS["A"], NEWS["B"]]
+    assert strategies.filed(reg, replace(s, rule={**rule, "score": {"price": {}}})) == []
+    assert strategies.bars_of(NEWS["A"], "daily") == "hourly"
+    # The tick pulls the prices, but not the gdelt series: pull-gdelt pulls them all.
+    wanted = tick.needs(reg, [])
+    assert (PX["A"], "daily") in wanted
+    assert not [key for key in wanted if key[0].dataset == gdelt.DATASET]

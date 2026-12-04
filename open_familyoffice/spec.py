@@ -32,8 +32,12 @@ rule can use it for net open-market purchases over a window (Lakonishok & Lee, 2
 Cohen, Malloy & Pomorski, 2012, #911). ``views`` reads the daily views of the ticker's own
 English Wikipedia article in ``wikipedia-pageviews``, on the ticker's bars (#1334). At each
 bar it is the last day's views visible then, and a day counts as known a day after it ends.
-A ticker with no article has no value. ``carry`` is a currency pair's base short rate less
-its quote short rate, in percent a year (#1415). The ticker's ``rates`` names the two series.
+A ticker with no article has no value. ``emotion`` reads a jump in one emotion in the news
+about the ticker, from its ``gdelt`` series (#1986). At each bar it is the largest jump made
+public since the bar before (``emotions.jumps``), and 0 when there is none. So
+``sum(gt(emotion(fear), $z), n)`` counts the jumps over the last ``n`` bars. ``carry`` is a
+currency pair's base short rate less its quote short rate, in percent a year (#1415). The
+ticker's ``rates`` names the two series.
 Each rate is read as a ``series`` is: at each bar, the last value visible then. A ticker with
 no ``rates``, or a bar with either rate unknown, has no value. ``member`` is 1 while the
 ticker is a member of an index, as known then, else 0 (#865). Each other node reads its
@@ -80,6 +84,7 @@ GRAMMAR: dict[str, dict[str, str]] = {
     "insider": {"field": "text"},
     "text": {"field": "text"},  # a measure of the ticker's own 10-K and 10-Q text (#1255)
     "views": {},  # the ticker's own Wikipedia article's daily views (#1334)
+    "emotion": {"name": "text"},  # a jump in one emotion in the ticker's news (#1986)
     "carry": {},  # a currency pair's base short rate less its quote short rate (#1415)
     "earnings": {"field": "text"},
     "member": {"index": "text"},
@@ -183,6 +188,11 @@ def _check_choice(op: str, args: Mapping[str, Any], where: str) -> None:
 
         if args["field"] not in TEXT_FIELDS:
             raise SpecError(f"{where}.text.field: one of {', '.join(TEXT_FIELDS)}")
+    if op == "emotion":
+        from open_familyoffice.emotions import EMOTIONS  # a cycle: emotions reads the store
+
+        if args["name"] not in EMOTIONS:
+            raise SpecError(f"{where}.emotion.name: one of {', '.join(EMOTIONS)}")
     if op == "insider":
         from open_familyoffice.insiders import FIELDS as INSIDER_FIELDS  # store reads units/spec
 

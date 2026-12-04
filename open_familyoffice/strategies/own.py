@@ -7,7 +7,7 @@ Moved from ``strategies`` (#1255), which re-exports each name, so ``strategies.f
 from __future__ import annotations
 
 from open_familyoffice import earnings as pead
-from open_familyoffice import filings, fxcarry, wikipedia
+from open_familyoffice import filings, fxcarry, gdelt, wikipedia
 from open_familyoffice.spec import (
     earnings_fields,
     filed_fields,
@@ -24,6 +24,8 @@ INDEX = "index-history"  # a ticker's source here is its index symbol, read by i
 INSIDERS = "sec-insiders"  # a ticker's source here has its CIK, daily Form 4 sums (#908)
 TEXT = filings.DATASET  # a ticker's source here, or else its sec-xbrl one, has its CIK (#1255)
 DAILY_ONLY = (INSIDERS, wikipedia.DATASET, TEXT)  # daily bars only, read daily at any horizon
+# 15-minute bars kept as hourly, read so at any horizon. pull-gdelt pulls them, not the tick.
+HOURLY_ONLY = (gdelt.DATASET,)
 
 
 def _own(registry: Registry, ticker: str, dataset: str) -> str | None:
@@ -46,7 +48,8 @@ def filed(registry: Registry, strategy: Strategy) -> list[Source]:
 
     These are each ``sec-xbrl`` field of each ticker (#828), each index membership (#865),
     and each ticker's ``sec-insiders`` series (#908). With ``views``, they are also the page
-    views of each ticker's Wikipedia article (#1334). With ``carry``, they are also the two
+    views of each ticker's Wikipedia article (#1334). With ``emotion``, they are also each
+    ticker's ``gdelt`` series (#1986). With ``carry``, they are also the two
     short rates of each currency pair (:func:`fxcarry.sources`, #1415).
 
     Args:
@@ -72,6 +75,8 @@ def filed(registry: Registry, strategy: Strategy) -> list[Source]:
     if uses(strategy.rule, "views"):
         titles = [a for t in strategy.tickers if (a := registry.tickers[t].wikipedia)]
         found += [Source(wikipedia.DATASET, title) for title in titles]
+    if uses(strategy.rule, "emotion"):  # each ticker's news emotion counts (#1986)
+        found += [Source(gdelt.DATASET, t) for t in strategy.tickers]
     if uses(strategy.rule, "carry"):
         found += fxcarry.sources(registry, strategy.tickers)
     if earnings_fields(strategy.rule):

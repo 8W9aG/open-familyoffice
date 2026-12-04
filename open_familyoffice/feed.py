@@ -388,6 +388,17 @@ class Readings(Protocol):
             The bars, each with ``value``, in time order, or none.
         """
 
+    def emotion(self, ticker: str, name: str) -> list[Any]:
+        """The jumps in one emotion in the news about a ticker, from ``gdelt`` (#1986).
+
+        Args:
+            ticker: The ticker's id.
+            name: The emotion, one of ``emotions.EMOTIONS``.
+
+        Returns:
+            The jumps, each with ``value`` and its ``store.KNOWN``, in time order, or none.
+        """
+
     def insider(self, ticker: str, field: str) -> list[Any]:
         """The bars of one field of a ticker's Form 4 filings in ``sec-insiders`` (#908).
 

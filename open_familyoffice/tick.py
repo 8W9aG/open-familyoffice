@@ -110,6 +110,8 @@ def _active_needs(registry: Registry) -> dict[Series, list[str]]:
             if x.dataset not in (code.XBRL, code.INDEX, "football-data")
         ]
         for source in [*tickers, *s.datasets, *code.filed(registry, s)]:
+            if source.dataset in code.HOURLY_ONLY:
+                continue  # pull-gdelt pulls every ticker's news at once, not one per series
             # Form 4 sums and page views have daily bars only, pulled once a day (#908, #1334).
             if source.dataset in code.DAILY_ONLY:
                 wanted.setdefault((source, DAILY), []).append(DAILY)

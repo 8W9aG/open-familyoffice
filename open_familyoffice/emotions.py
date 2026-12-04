@@ -11,6 +11,8 @@ no bar, not a zero. A day's bar is known at the start of the next UTC day.
 
 from __future__ import annotations
 
+import bisect
+import statistics
 from collections.abc import Iterable, Sequence
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
@@ -34,6 +36,7 @@ EMOTIONS = {
     "surprise": ("wna surprise",),
 }
 PER = 1000.0  # a score is words per this many words
+WINDOW = 60  # the days with a mention that a jump is measured against (docs/emotions.md)
 CLASSES = ("c1", "c2", "c3", "c4", "c5", "c6", "c7")  # each emotion's colour, in EMOTIONS' order
 
 
@@ -68,6 +71,63 @@ def daily(bars: Iterable[Bar]) -> list[Bar]:
                 total = sum(cell.get(d, 0.0) for d in dimensions)
                 values[emotion] = PER * total / values["words"]
         out.append(Bar(day.isoformat(), values))
+    return out
+
+
+def jumps(days: Sequence[Bar], emotion: str, window: int = WINDOW) -> list[Bar]:
+    """How far each day's score of one emotion sits above the ticker's recent days (#1986).
+
+    ``docs/emotions.md`` (*The signal*) defines it. It is the day's score less the mean of
+    the ``window`` days with a mention before it, over their standard deviation. A day with no
+    mention is not a day of the window, so a gap in the news stretches the window. A ticker
+    needs ``window`` such days before its first value.
+
+    Args:
+        days: The ticker's days, from :func:`daily`.
+        emotion: One of :data:`EMOTIONS`.
+        window: The days with a score that each day is measured against.
+
+    Returns:
+        One bar per scored day after the first ``window``, in time order, with ``value`` (the
+        standard deviations above the mean) and the day's :data:`store.KNOWN`. A day is left
+        out when its window's scores are all equal.
+    """
+    scored = [d for d in days if emotion in d.values]
+    out = []
+    for at in range(window, len(scored)):
+        past = [d.values[emotion] for d in scored[at - window : at]]
+        spread = statistics.stdev(past)
+        if spread == 0.0:
+            continue
+        day = scored[at]
+        value = (day.values[emotion] - statistics.fmean(past)) / spread
+        out.append(Bar(day.time, {"value": value, KNOWN: day.values[KNOWN]}))
+    return out
+
+
+def on_bars(ctx: Any, name: str) -> list[float]:
+    """The jumps in one emotion in a ticker's news, on its bars with a close (#1986).
+
+    At each bar, the value is the largest jump (``Data.emotion``) made public after the bar
+    before and by this bar. It is 0 when no jump was. The newest bar reads at the time of
+    the reading, as a ``series`` does. So a jump counts once, at the first bar that can see it.
+
+    Args:
+        ctx: The reading (``interpreter_context.Context``), for its ticker, bars and data.
+        name: The emotion.
+
+    Returns:
+        One value per bar, oldest first.
+    """
+    stamps = list(ctx.priced_stamps())
+    out = [0.0] * len(stamps)
+    if not out:
+        return out
+    stamps[-1] = max(stamps[-1], ctx.cutoff(0))
+    for jump in ctx.data.emotion(ctx.ticker, name):
+        at = bisect.bisect_left(stamps, jump.values[KNOWN])
+        if at < len(out):
+            out[at] = max(out[at], jump.values["value"])
     return out
 
 
