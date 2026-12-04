@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 457" width="760" height="457" role="img">
+<title>Three groups of bars, one per fall of HYG: 2007 to 2008, early 2020 and 2022. HYG&#x27;s bar is the lowest in each, the exposure-matched bar about half as low, and the rule&#x27;s bar is near zero.</title>
+<style>:root{--surface:#fcfcfb;--ink:#0b0b0b;--ink2:#52514e;--muted:#6b6a66;--neutral:#8a8985;--wash:#d9d8d2;--grid:#e8e7e2;--axis:#bdbcb5;--c1:#2a78d6;--c2:#eb6834;--c3:#1baf7a}@media (prefers-color-scheme: dark){:root{--surface:#1a1a19;--ink:#f0efec;--ink2:#c3c2b7;--muted:#a3a299;--neutral:#8f8e86;--wash:#3f3f3b;--grid:#2c2c2a;--axis:#55554f;--c1:#3987e5;--c2:#d95926;--c3:#199e70}}
+.bg{fill:var(--surface)}
+text{font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;fill:var(--ink2);font-size:12px}
+.title{fill:var(--ink);font-size:17px;font-weight:600}
+.sub{font-size:13px}
+.head{fill:var(--ink);font-size:13px;font-weight:600}
+.ink{fill:var(--ink)}
+.small{fill:var(--muted);font-size:11px}
+.grid{stroke:var(--grid);stroke-width:1}
+.axis{stroke:var(--axis);stroke-width:1}
+.dip{stroke:var(--neutral);stroke-width:1}
+.curve{fill:none;stroke:var(--ink);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.line{fill:none;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.range{stroke-width:2;stroke-linecap:round}
+.ring{stroke:var(--surface);stroke-width:2}
+.open{fill:var(--surface);stroke-width:2}
+.soft{opacity:.25}
+.ridge path{vector-effect:non-scaling-stroke}
+@media (prefers-reduced-motion: reduce){*{animation:none!important}}
+.bg2{fill:var(--surface)}
+.mesh{fill:none;stroke:var(--surface);stroke-width:.7;stroke-opacity:.8}
+.contour{stroke:var(--ink);stroke-width:2;stroke-linecap:round}
+.dipfloor{stroke:var(--ink);stroke-width:1.4;stroke-opacity:.75}
+.fc1{fill:var(--c1)}.fc2{fill:var(--c2)}.fc3{fill:var(--c3)}
+.fneutral{fill:var(--neutral)}.fwash{fill:var(--wash)}
+.sc1{stroke:var(--c1)}.sc2{stroke:var(--c2)}.sc3{stroke:var(--c3)}
+.sneutral{stroke:var(--neutral)}.swash{stroke:var(--wash)}
+</style>
+<rect class="bg" width="760" height="457" rx="10"/>
+<text x="20.0" y="30.0" class="title">In each of HYG&#x27;s three largest falls, the rule held bills: HYG fell up to 35%,</text>
+<text x="20.0" y="53.0" class="title">and the rule did not lose</text>
+<text x="20.0" y="73.0" class="sub">The return from HYG&#x27;s peak to its trough, for HYG, the rule net of costs and tax, and HYG at</text>
+<text x="20.0" y="91.0" class="sub">the rule&#x27;s mean exposure with bills for the rest</text>
+<path class="grid" d="M60.0 379.0L736.0 379.0"/>
+<text x="53.0" y="383.0" class="small" text-anchor="end">−40</text>
+<path class="grid" d="M60.0 325.7L736.0 325.7"/>
+<text x="53.0" y="329.7" class="small" text-anchor="end">−30</text>
+<path class="grid" d="M60.0 272.3L736.0 272.3"/>
+<text x="53.0" y="276.3" class="small" text-anchor="end">−20</text>
+<path class="grid" d="M60.0 219.0L736.0 219.0"/>
+<text x="53.0" y="223.0" class="small" text-anchor="end">−10</text>
+<path class="grid" d="M60.0 165.7L736.0 165.7"/>
+<text x="53.0" y="169.7" class="small" text-anchor="end">0</text>
+<path class="dip" d="M60.0 165.7L736.0 165.7"/>
+<text x="60.0" y="131.0" class="head">% from HYG&#x27;s peak to its trough</text>
+<text x="172.7" y="394.0" class="small" text-anchor="middle">2007-09 to 2008-11</text>
+<rect class="fc2" x="98.3" y="165.7" width="47.6" height="187.8" rx="1.5"/>
+<text x="123.1" y="366.5" class="small" text-anchor="middle">-35</text>
+<rect class="fc1" x="147.9" y="163.8" width="47.6" height="1.8" rx="1.5"/>
+<text x="172.7" y="159.8" class="small" text-anchor="middle">+0</text>
+<rect class="fc3" x="197.5" y="165.7" width="47.6" height="94.7" rx="1.5"/>
+<text x="222.2" y="273.4" class="small" text-anchor="middle">-18</text>
+<text x="398.0" y="394.0" class="small" text-anchor="middle">2020-02 to 2020-03</text>
+<rect class="fc2" x="323.6" y="165.7" width="47.6" height="117.8" rx="1.5"/>
+<text x="348.4" y="296.4" class="small" text-anchor="middle">-22</text>
+<rect class="fc1" x="373.2" y="165.1" width="47.6" height="0.6" rx="1.5"/>
+<text x="398.0" y="161.1" class="small" text-anchor="middle">+0</text>
+<rect class="fc3" x="422.8" y="165.7" width="47.6" height="61.3" rx="1.5"/>
+<text x="447.6" y="240.0" class="small" text-anchor="middle">-11</text>
+<text x="623.3" y="394.0" class="small" text-anchor="middle">2021-12 to 2022-09</text>
+<rect class="fc2" x="549.0" y="165.7" width="47.6" height="86.4" rx="1.5"/>
+<text x="573.8" y="265.1" class="small" text-anchor="middle">-16</text>
+<rect class="fc1" x="598.5" y="162.6" width="47.6" height="3.1" rx="1.5"/>
+<text x="623.3" y="158.6" class="small" text-anchor="middle">+1</text>
+<rect class="fc3" x="648.1" y="165.7" width="47.6" height="41.9" rx="1.5"/>
+<text x="672.9" y="220.6" class="small" text-anchor="middle">-8</text>
+<circle class="fc2" cx="25.0" cy="420.0" r="5"/>
+<text x="35.0" y="424.0">HYG bought and held</text>
+<circle class="fc1" cx="176.4" cy="420.0" r="5"/>
+<text x="186.4" y="424.0">the rule, net</text>
+<circle class="fc3" cx="288.2" cy="420.0" r="5"/>
+<text x="298.2" y="424.0">HYG at the rule&#x27;s exposure</text>
+</svg>
