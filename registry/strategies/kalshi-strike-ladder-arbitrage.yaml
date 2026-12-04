@@ -1,0 +1,22 @@
+name: Buy both sides of a crossed pair of strikes in a Kalshi CPI, payrolls or Fed event
+description: "Saguillo, Ghafouri, Kiffer and Suarez-Tangil (2025) find arbitrage across dependent prediction markets. In a Kalshi ladder of \"above\" strikes, a higher strike can't pay unless a lower one pays, so its yes price can't be higher. Each day, for each Kalshi Fed, CPI and payrolls event, it reads the last traded yes price of each strike that closes within 30 days and traded in the last day. When a higher strike is 5c or more dearer than a lower one, it buys yes on the lower and no on the higher strike, with 2% of the bankroll each, as a taker who pays Kalshi's fee. It takes the most crossed pair in each event, and holds each contract to its payout. The benchmark is cash. It is prelive: it trades nothing until promoted."
+horizon: monthly
+status: prelive
+tickers: [KALSHI-FED, KALSHI-CPI, KALSHI-PAYROLLS]
+benchmark: cash
+parameters:
+  days_to_close: 30
+  fresh: 1
+  gap: 0.05
+  stake: 0.02
+source:
+  cite: Saguillo, Ghafouri, Kiffer and Suarez-Tangil (2025)
+  sample_end: 2025-04-01
+  published: 2025-08-05
+wanted:
+  - dataset: historical order book
+    provider: Kalshi
+    access: paid
+    adds: "The best bid and ask with their sizes for each strike over each market's life, in place of trades alone."
+    expected: "A crossing read from the quotes that a taker could hit, not from two last trades, and fills for both legs at once (19 of the 39 pairs that filled at all filled on one leg only, and the lone legs lost)."
+    impact: high

@@ -1,0 +1,33 @@
+{
+  "id": "draw-1203214920",
+  "drawn_at": "2026-12-03T21:49:20.336951+00:00",
+  "seed": 336951,
+  "kind": "strategies",
+  "mode": "explore",
+  "market": "bonds",
+  "horizon": "hourly",
+  "unit": null,
+  "notes": [],
+  "redraws": [
+    "market futures options: no registered dataset prices it"
+  ],
+  "suggestions": {
+    "tickers": [
+      "AGG",
+      "IEF",
+      "HYG",
+      "TLT"
+    ],
+    "datasets": [
+      "yahoo-finance"
+    ],
+    "signals": [
+      "gdelt",
+      "norgate-futures",
+      "databento-cme",
+      "congress-trades",
+      "aqr-data-library"
+    ]
+  },
+  "branch": "experiment/draw-1203214920"
+}

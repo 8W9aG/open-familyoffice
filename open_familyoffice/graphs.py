@@ -24,9 +24,11 @@ from dataclasses import dataclass, replace
 from datetime import UTC, date, datetime, timedelta
 from itertools import combinations
 
+from open_familyoffice import granger_pool, pcmci_parallel
 from open_familyoffice.actions import basis
 from open_familyoffice.fetchers import BACKFILL
-from open_familyoffice.graph import Edge, NoSpread, granger_edges, pcmci_edges
+from open_familyoffice.granger_pool import Moved
+from open_familyoffice.graph import Edge, NoSpread, pcmci_edges
 from open_familyoffice.graph import compare as compare  # re-exported: it lives in graph
 from open_familyoffice.haircut import bh
 from open_familyoffice.panel import FRED as FRED
@@ -51,7 +53,7 @@ _clock = time.monotonic  # the seconds the log reports; a test replaces it
 
 
 def grid(frequency: str, first: date, last: date) -> list[date]:
-    """The dates a series is read on: each weekday, each month's end or each quarter's end.
+    """The dates a series is read on: each weekday, each Sunday, or each month's or quarter's end.
 
     Args:
         frequency: One of :data:`FREQUENCIES`.
@@ -66,12 +68,16 @@ def grid(frequency: str, first: date, last: date) -> list[date]:
     """
     if frequency not in FREQUENCIES:
         raise ValueError(f"frequency {frequency!r} is not one of {', '.join(FREQUENCIES)}")
+    days = (first + timedelta(days=i) for i in range((last - first).days + 1))
     if frequency == "daily":
-        days = (first + timedelta(days=i) for i in range((last - first).days + 1))
         return [d for d in days if d.weekday() < 5]
-    months = range(3, 13, 3) if frequency == "quarterly" else range(1, 13)
-    ends = [date(y, m, calendar.monthrange(y, m)[1])
-            for y in range(first.year, last.year + 1) for m in months]  # fmt: skip
+    if frequency == "weekly":  # each Sunday, the last day of a week from Monday
+        return [d for d in days if d.weekday() == 6]
+    # A stop of 14 gives the same months, so that mutant is equivalent.
+    months = range(3, 13, 3) if frequency == "quarterly" else range(1, 13)  # pragma: no mutate
+    # The last line drops each end after ``last``, so a later stop year gives the same list.
+    years = range(first.year, last.year + 1)  # pragma: no mutate
+    ends = [date(y, m, calendar.monthrange(y, m)[1]) for y in years for m in months]
     return [d for d in ends if first <= d <= last]
 
 
@@ -90,17 +96,19 @@ def _moment(day: date) -> float:
 def _end(time: str, frequency: str) -> float:
     """When an observation is read: the end, in UTC, of the day or period it describes.
 
-    FRED dates a monthly or quarterly observation on its period's first day.
+    FRED dates a monthly or quarterly observation on its period's first day. It dates a weekly
+    observation on its week's last day, such as the Saturday for initial claims (ICSA). So a
+    weekly observation is read at the end of its own day, as a daily one is.
 
     Args:
         time: The observation's own time, ISO 8601.
         frequency: The member's frequency, one of :data:`FREQUENCIES`.
 
     Returns:
-        The POSIX time: 00:00 UTC after the day, the month or the quarter.
+        The POSIX time: 00:00 UTC after the day (daily or weekly), the month or the quarter.
     """
     day = datetime.fromisoformat(time).astimezone(UTC).date()
-    if frequency == "daily":
+    if frequency in ("daily", "weekly"):
         return _moment(day)
     month = day.month + 2 - (day.month - 1) % 3 if frequency == "quarterly" else day.month
     return _moment(date(day.year, month, calendar.monthrange(day.year, month)[1]))
@@ -263,49 +271,64 @@ def build(store: Store, graph: Graph, as_of: datetime, method: str = "granger") 
     return Built([replace(e, q=q) for e, q in pairs], skipped)
 
 
-Moved = dict[tuple[str, str], list[float | None]]  # each member's changes, by (key, frequency)
-
-
-def _granger(graph: Graph, dates: dict[str, list[date]],
-             moved: Moved) -> tuple[list[Edge], list[str]]:  # fmt: skip
+def _granger(graph: Graph, dates: dict[str, list[date]], moved: Moved,
+             jobs: int | None = None) -> tuple[list[Edge], list[str]]:  # fmt: skip
     """Each pair's Granger edges, on the dates where both members have a change.
+
+    The pairs don't depend on each other, so a process pool tests them
+    (:func:`granger_pool.pooled`, #1509). The results come back in the order of the pairs, so
+    the edges, the skipped pairs and q are the same as with one process.
 
     Args:
         graph: The graph.
         dates: Each frequency's grid.
         moved: Each member's changes at each frequency it can be read at.
+        jobs: The worker processes. None uses every core, and runs in this process below
+            :data:`pcmci_parallel.PARALLEL_MIN` pairs (:func:`pcmci_parallel.workers`).
 
     Returns:
         The edges, and the pairs skipped.
     """
-    edges, skipped = [], []
-    pairs = list(combinations(graph.members, 2))
+    pairs = [(a.key, b.key, _slower(a.frequency, b.frequency))
+             for a, b in combinations(graph.members, 2)]  # fmt: skip
+    count = pcmci_parallel.workers(max(len(pairs), 1), jobs)
     start = _clock()
-    for done, (a, b) in enumerate(pairs):
-        _progress(done, len(pairs), _clock() - start)
-        f = _slower(a.frequency, b.frequency)
-        # changes() gives one value for each date of the grid, so the zip's lengths agree.
-        both = [(d, x, y) for d, x, y in zip(dates[f], moved[a.key, f], moved[b.key, f],
-                                             strict=True)  # pragma: no mutate, equivalent
-                if x is not None and y is not None]  # fmt: skip
-        try:
-            edges += granger_edges({a.key: [x for _, x, _ in both],
-                                    b.key: [y for _, _, y in both]},
-                                   [d.isoformat() for d, _, _ in both], f)  # fmt: skip
-        except ValueError as e:  # too few dates, or a series with no spread gives no p-value
-            skipped.append(f"{a.key} -> {b.key}: {e}")
-    return edges, skipped
+
+    def report(before: int, done: int) -> None:
+        """Log the progress (:func:`_progress`) after a pair or a chunk.
+
+        Args:
+            before: The pairs done before the pair or the chunk.
+            done: The pairs done after it.
+        """
+        _progress(before, done, len(pairs), _clock() - start)
+
+    if count == 1:
+        found = []
+        for done, pair in enumerate(pairs, 1):
+            found.append(granger_pool.granger_pair(pair, dates, moved))
+            report(done - 1, done)
+    else:
+        found = granger_pool.pooled(pairs, dates, moved, count, report)
+    edges = [e for got, _ in found for e in got]
+    return edges, [why for _, why in found if why is not None]
 
 
-def _progress(done: int, total: int, spent: float) -> None:
-    """Log the Granger pairs done, once every :data:`EVERY` pairs, with the time left at this rate.
+def _progress(before: int, done: int, total: int, spent: float) -> None:
+    """Log the Granger pairs done each time they pass a multiple of :data:`EVERY`.
+
+    A chunk of pairs can pass a multiple without landing on it. So the test compares the
+    pairs done before the chunk with the pairs done after it. The last pair logs nothing,
+    because the build logs its end.
 
     Args:
-        done: The pairs done.
+        before: The pairs done before the latest pair or chunk.
+        done: The pairs done after it.
         total: The pairs in the build.
         spent: The seconds since the first pair.
     """
-    if done and not done % EVERY:
+    # done // EVERY is a whole number, so "> before / EVERY" is the same test: no mutant.
+    if done < total and done // EVERY > before // EVERY:  # pragma: no mutate
         log.info("granger: %d of %d pairs in %.0fs, about %.0fs left", done, total, spent,
                  spent / done * (total - done))  # fmt: skip
 
@@ -395,9 +418,11 @@ BUILDERS = {"granger": _granger, "pcmci": _pcmci}  # how build tests a graph, by
 
 
 def save(store: Store, graph: Graph, as_of: datetime, agent: str = "") -> Built:
-    """Build a graph with each method, count its search in the trial ledger, and keep it.
+    """Build a graph with each method, and keep each method's build as soon as it ends.
 
-    The version kept has every method's edges, each method's q over its own search (#428).
+    Each method's edges have q over that method's own search (#428). When a method ends, its
+    edges are counted in the trial ledger and kept as that method's build, before the next
+    method starts (#1510). So a later method that fails doesn't lose an earlier one's build.
     Each edge is one trial (#7): one method, ordered pair and lag, in the family
     "graph-<name>".
 
@@ -411,13 +436,15 @@ def save(store: Store, graph: Graph, as_of: datetime, agent: str = "") -> Built:
         The built graph: each method's edges, in the order of :data:`BUILDERS`, and each
         skipped pair after its method's name, such as "pcmci: a -> b: why".
     """
-    runs = [build(store, graph, as_of, method) for method in BUILDERS]
-    named = zip(BUILDERS, runs, strict=True)  # pragma: no mutate, equivalent: one run a method
-    built = Built([e for r in runs for e in r.edges],
-                  [f"{m}: {s}" for m, r in named for s in r.skipped])  # fmt: skip
-    choices: list[dict[str, Value]] = [
-        {"method": e.method, "source": e.source, "target": e.target, "lag": e.lag,
-         "frequency": e.frequency} for e in built.edges]  # fmt: skip
-    Ledger(store.root).add_all(f"graph-{graph.name}", choices, as_of, agent=agent)
-    store.save_graph(graph.name, as_of, built.edges)
-    return built
+    edges, skipped = list[Edge](), list[str]()
+    for method in BUILDERS:
+        run = build(store, graph, as_of, method)
+        choices: list[dict[str, Value]] = [
+            {"method": e.method, "source": e.source, "target": e.target, "lag": e.lag,
+             "frequency": e.frequency} for e in run.edges]  # fmt: skip
+        Ledger(store.root).add_all(f"graph-{graph.name}", choices, as_of, agent=agent)
+        store.save_graph(graph.name, as_of, run.edges)
+        log.info("%s: kept %d edges as of %s", method, len(run.edges), as_of.isoformat())
+        edges += run.edges
+        skipped += [f"{method}: {s}" for s in run.skipped]
+    return Built(edges, skipped)

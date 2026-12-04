@@ -1,0 +1,16 @@
+name: "Time Warner"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "TWX"
+  - dataset: sec-edgar
+    symbol: "1105705"
+  - dataset: sec-xbrl
+    symbol: "1105705"
+  - dataset: index-history
+    symbol: "TWX"
+  - dataset: sec-insiders
+    symbol: "1105705"

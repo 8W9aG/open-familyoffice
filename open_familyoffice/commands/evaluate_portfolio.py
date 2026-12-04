@@ -29,10 +29,8 @@ def command(portfolio: str, root: Path, venue: str, regime: str,
     Raises:
         click.ClickException: The portfolio isn't in the registry, or a strategy has no code.
     """
-    from datetime import UTC, datetime
-
     from open_familyoffice import units
-    from open_familyoffice.betting_portfolios import holds_bets
+    from open_familyoffice.betting_portfolios import MIXED, PRICES, held_kind
     from open_familyoffice.costs import VENUES
     from open_familyoffice.harness import Settings
     from open_familyoffice.store import Store
@@ -42,15 +40,15 @@ def command(portfolio: str, root: Path, venue: str, regime: str,
     if unit is None:
         raise click.ClickException(f"no portfolio {portfolio!r} in the registry")
     store = Store(root)
-    # A betting strategy has no prices, so a portfolio of them is replayed on match tables.
-    try:
-        bets = holds_bets(registry, unit)
-    except ValueError as error:
-        raise click.ClickException(str(error)) from error
-    if bets:
-        result = _betting(registry, unit, store, datetime.now(UTC))
-    else:
+    # A betting or contract strategy has no prices, so a portfolio of them is replayed on
+    # match tables or on contracts. A portfolio of mixed kinds holds each run as a sleeve.
+    kind = held_kind(registry, unit)
+    if kind == PRICES:
         result = _prices(registry, unit, store, Settings(VENUES[venue], regime, graphs=store.graph))
+    elif kind == MIXED:
+        result = _mixed(registry, unit, store, Settings(VENUES[venue], regime))
+    else:
+        result = _replayed(registry, unit, store, kind)
     store.evaluate(result)
     click.echo(f"{portfolio}: {result.verdict}")
     for check in result.checks:
@@ -90,36 +88,54 @@ def _prices(registry: Any, unit: Any, store: Any, settings: Any) -> Any:
     return evaluate_portfolio(registry, records, unit, codes, datetime.now(UTC), settings)  # type: ignore[arg-type]
 
 
-def _betting(registry: Any, unit: Any, store: Any, now: Any) -> Any:
-    """Evaluate a portfolio of betting strategies on the store's match tables (#1529).
+def _replayed(registry: Any, unit: Any, store: Any, kind: str) -> Any:
+    """Evaluate a portfolio of betting (#1529) or contract strategies, which are replayed.
 
     Args:
         registry: The registry.
         unit: The portfolio.
-        store: The store, with ``matches/<division>.jsonl`` and the bill rate.
-        now: When the evaluation is made.
+        store: The store, with the match tables or the contracts' series, and the bill rate.
+        kind: ``betting_portfolios.BETS`` or ``betting_portfolios.CONTRACTS``.
 
     Returns:
         The evaluation.
 
     Raises:
-        click.ClickException: A strategy has no ``step`` function, or the store has no matches.
+        click.ClickException: A strategy has no ``step`` function, or the store has no matches
+            or no bars of a series.
     """
-    from open_familyoffice import betting, betting_portfolios
-    from open_familyoffice.cash import RISK_FREE
-    from open_familyoffice.schedule import finest
+    from datetime import UTC, datetime
 
-    held = [registry.strategies[h.strategy] for h in unit.holdings]
-    steps = {s.id: betting.step_for(s) for s in held}
-    missing = sorted(sid for sid, step in steps.items() if step is None)
-    if missing:
-        raise click.ClickException(f"no betting step() in strategies/ for {', '.join(missing)}")
-    divisions = sorted({registry.tickers[t].sources[0].symbol for s in held for t in s.tickers})
-    matches = betting.load_matches(store.root, divisions, now)
-    if not matches:
-        where = f"{store.root}/matches"
-        raise click.ClickException(f"no match rows in {where} for {', '.join(divisions)}")
-    bills = store.records(RISK_FREE)
-    runs = betting_portfolios.replays(registry, unit, matches, steps, bills)  # type: ignore[arg-type]
-    return betting_portfolios.evaluate(unit, runs, finest([s.horizon for s in held]), now,
-                                       bill_records=bills)  # fmt: skip
+    from open_familyoffice import betting_portfolios as bp
+
+    run = bp.evaluate_bets if kind == bp.BETS else bp.evaluate_contracts
+    try:
+        return run(registry, unit, store, datetime.now(UTC))
+    except ValueError as error:
+        raise click.ClickException(str(error)) from error
+
+
+def _mixed(registry: Any, unit: Any, store: Any, settings: Any) -> Any:
+    """Evaluate a portfolio of two or more kinds of strategy as sleeves (#1709).
+
+    Args:
+        registry: The registry.
+        unit: The portfolio.
+        store: The store, with the members' match tables, contracts and price series.
+        settings: The venue and the tax regime of the price sleeves.
+
+    Returns:
+        The evaluation.
+
+    Raises:
+        click.ClickException: A strategy has no code or no ``step`` function, or the store
+            lacks a member's data.
+    """
+    from datetime import UTC, datetime
+
+    from open_familyoffice.mixed_portfolios import evaluate_mixed
+
+    try:
+        return evaluate_mixed(registry, unit, store, datetime.now(UTC), settings)
+    except ValueError as error:
+        raise click.ClickException(str(error)) from error

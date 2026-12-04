@@ -21,14 +21,14 @@ The project's one Modal app, `scripts/modal_app.py`, runs `open_familyoffice/tic
 
 1. **Plan.** Each `prelive` or `live` strategy needs its tickers' series and its other series, at its horizon. A series that several strategies need is pulled at the finest of their horizons. A `retired` strategy needs nothing.
 2. **Pull.** A series is due once in each period of its horizon: each hour, day, ISO week, month or quarter, in UTC (`open_familyoffice/schedule.py`). The fetchers are in `open_familyoffice/fetchers.py`. A pull that fails is logged, and the tick goes on.
-3. **Strategies.** Each `live` strategy that is due records its target shares, with the latest prices, in its paper ledger.
-4. **Portfolios.** Each `live` portfolio records its combined targets in its own ledger. A live portfolio holds only live strategies, which the registry's checks enforce.
+3. **Strategies.** Each `live` strategy that is due records its target shares, with the latest prices, in its paper ledger. A prediction-market strategy records its orders instead, at the newest 00:00 UTC, or the newest hour for an hourly strategy. The tick replays the ledger's orders through the backtest's own contract replay. That replay fills each order at later trades, marks each position at its last trade and settles it at its payout. The tick records the paper account's new daily periods with the orders (`open_familyoffice/contract_paper.py`).
+4. **Portfolios.** Each `live` portfolio records its combined targets in its own ledger. A live portfolio holds only live strategies, which the registry's checks enforce. A paper portfolio can't hold a prediction-market strategy yet.
 
 No real money moves. What the tick records stays on the Modal Volume `open-familyoffice-data` (`open_familyoffice/store.py`):
 
 - `observations/<dataset>/<symbol>.jsonl`: each value of a series, when the tick first saw it, and again each time the source revised it. So the record says when a value appeared or changed, also for a source that doesn't say so.
 - `pulls.jsonl`: each pull, with its status and how many values were new or revised.
-- `ledgers/strategies/<id>.jsonl` and `ledgers/portfolios/<id>.jsonl`: each paper-trading action.
+- `ledgers/strategies/<id>.jsonl` and `ledgers/portfolios/<id>.jsonl`: each paper-trading action. A line is `{"at", "targets", "prices"}`, or `{"at", "orders", "returns"}` for a prediction-market strategy.
 - `state.json`: each series' last pull and each unit's last action.
 
 The deploy copies `evaluations/` and `ledgers/` from the Volume before it builds the site, and only reads them (`scripts/store_from_volume.py`). A daily run starts the deploy, so the site's paper parts are at most a day old. Each tearsheet says when its data were read.

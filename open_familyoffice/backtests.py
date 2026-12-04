@@ -19,11 +19,12 @@ from pathlib import Path
 from typing import Any
 
 from open_familyoffice.benchmarks import benchmark_tickers
+from open_familyoffice.capital import SCALED_DOWN
 from open_familyoffice.families import members
 from open_familyoffice.labels import SUMMARY, periods_a_year, yearly
 from open_familyoffice.metrics import sharpe_ratio
 from open_familyoffice.out_of_sample import NAME, SECTION, check, heading, split, table
-from open_familyoffice.units import REGISTRY
+from open_familyoffice.units import HOURLY, REGISTRY
 from open_familyoffice.verdict import PROTOCOL_VERSION, over_bills
 
 BACKTESTS = REGISTRY.parent / "backtests"  # each strategy's recorded backtest, <id>.json
@@ -45,6 +46,7 @@ KEPT = (
     "mean gross exposure",
     "time in market",
     "capital efficiency",
+    SCALED_DOWN,  # a shared pool's (#1427)
     "dsr",
     "sharpe",
     "sharpe, excess",
@@ -110,7 +112,8 @@ def context_fingerprint(registry: Any, unit: Any, protocol: int | None = None) -
             older one gives the hash of a record made under it.
 
     Returns:
-        The hash of the protocol's version and each ticker's spread and contract.
+        The hash of the protocol's version and each ticker's spread and contract, and, for an
+        hourly strategy, each ticker's hourly source.
     """
     tickers: dict[str, dict[str, Any]] = {}
     # Only cost and roll metadata affect a backtest; display fields like name do not.
@@ -130,6 +133,10 @@ def context_fingerprint(registry: Any, unit: Any, protocol: int | None = None) -
                 "adjustment": contract.adjustment,
             },
         }
+        # An hourly strategy's bars come from a ticker's hourly source, when it has one. Only
+        # then is it hashed, so the other records keep their hash (#1360).
+        if unit.horizon == HOURLY and ticker.hourly is not None:
+            tickers[name]["hourly"] = f"{ticker.hourly.dataset}/{ticker.hourly.symbol}"
     what = {"protocol": PROTOCOL_VERSION if protocol is None else protocol, "tickers": tickers}
     text = json.dumps(what, sort_keys=True, separators=(",", ":"))
     return hashlib.sha256(text.encode()).hexdigest()
@@ -368,7 +375,7 @@ def portfolio_fingerprint(registry: Any, portfolio: Any, code: Path = STRATEGIES
         code: Folder of coded strategy modules.
 
     Returns:
-        Hex SHA-256 digest covering holdings, weights, weighting, window and strategy hashes.
+        Hex SHA-256 digest covering holdings, weights, weighting, window, cap and strategy hashes.
     """
     what: dict[str, Any] = {
         "holdings": [
@@ -381,6 +388,8 @@ def portfolio_fingerprint(registry: Any, portfolio: Any, code: Path = STRATEGIES
         ],
         "weighting": portfolio.weighting,
         "window": portfolio.window,
+        # Only a shared pool has a cap, so the other portfolios keep their fingerprints.
+        **({"cap": portfolio.cap} if portfolio.cap is not None else {}),
     }
     text = json.dumps(what, sort_keys=True, separators=(",", ":"))
     return hashlib.sha256(text.encode()).hexdigest()

@@ -126,6 +126,7 @@ def test_a_page_draws_the_version_as_of_the_store_copy(tmp_path):
     assert f"false discovery rate of {FDR * 100:g}%" in page
     assert page.count("<polygon") == 2 and page.count('stroke-dasharray="5 3"') == 1
     assert page.count(f'r="{site.NODE}"') == len(MACRO.members)
+    assert f'viewBox="0 0 {site.SIZE} {site.SIZE}"' in page
     assert f"q above {FDR * 100:g}%" in page
     assert "sign not stable" in page and "sign not held out of sample" in page
     assert "−" in page and "0.25 ± 0.05" in page

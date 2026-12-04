@@ -240,7 +240,7 @@ def test_facts_date_each_strategy_and_each_portfolio_from_its_own_folder(tmp_pat
     registry = tmp_path / "registry"  # the folder whose git history dates the units
     monkeypatch.setattr(si, "added", lambda found, kind: {"a": kind}
                         if found == registry else {})  # fmt: skip
-    monkeypatch.setattr(si, "_kept", lambda *_args: None)
+    monkeypatch.setattr(si, "kept", lambda *_args: None)
     unit = SimpleNamespace(id="a")
     found = si.facts("strategies", [unit], None, tmp_path, None, registry)
     assert found["a"]["row"].added == "strategies"
@@ -269,7 +269,7 @@ def test_an_evaluation_wins_and_the_backtest_isnt_read(tmp_path, monkeypatch):
         raise AssertionError("the backtest is read only when there is no evaluation")
 
     monkeypatch.setattr(si, "Climbs", Store)
-    monkeypatch.setattr(si, "_kept", unread)
+    monkeypatch.setattr(si, "kept", unread)
     monkeypatch.setattr(si, "added", lambda _root, _kind: {})
     found = si.facts("strategies", [SimpleNamespace(id="a")], tmp_path, tmp_path, None, tmp_path)
     assert found["a"]["row"].verdict == "candidate" and found["a"]["row"].score == 0.25
@@ -429,3 +429,12 @@ def test_a_cash_benchmark_portfolio_s_members_are_over_the_series_bills():
     assert found.best_sharpe == pytest.approx(labels.summary(up, years, [0.002] * 4)["sharpe"])
     raw = si.row(SimpleNamespace(id="p"), None, kept, None, None)  # no cash: over nothing
     assert raw.best_sharpe == pytest.approx(labels.summary(up, years)["sharpe"])
+
+
+def test_a_row_from_an_evaluation_names_its_best_member():
+    returns = [0.01 * ((-1) ** i) + 0.002 for i in range(60)]
+    record = replace(
+        _record(_series(returns)), members={"x": tuple(returns), "y": tuple(r / 2 for r in returns)}
+    )
+    found = si.row(SimpleNamespace(id="mix"), record, None, None, None)
+    assert found.best == "x" and found.best_sharpe is not None  # a tie goes to the first id

@@ -1,0 +1,16 @@
+name: "Merrill Lynch"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "MER"
+  - dataset: sec-edgar
+    symbol: "65100"
+  - dataset: sec-xbrl
+    symbol: "65100"
+  - dataset: index-history
+    symbol: "MER"
+  - dataset: sec-insiders
+    symbol: "65100"

@@ -6,3 +6,6 @@ currency: USD
 sources:
   - dataset: yahoo-finance
     symbol: AGG
+hourly:
+  dataset: alpha-vantage-intraday
+  symbol: AGG

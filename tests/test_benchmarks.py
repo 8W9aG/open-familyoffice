@@ -398,3 +398,18 @@ def test_evaluate_sets_cash_benchmark_flag_only_for_cash_benchmark(monkeypatch):
         reg, strat = _reg({"AAA": "equities", "SPY": "equities"}, benchmark=bench, traded=("AAA",))
         evaluate(reg, recs, strat, lambda _d, _n: {"AAA": 1.0}, AT, Settings(FREE))
     assert seen == [True, False, False]
+
+
+def test_aligned_market_carries_hourly_closes_onto_daily_times_by_time_not_date():
+    reg, _ = _reg({"AAA": "equities", "SPY": "equities"}, traded=("AAA",))
+    m = market({"AAA": _series([100.0, 101.0, 102.0, 103.0], hour=5)}, AT)
+    hourly = []  # two hourly closes a day, after each day's daily time
+    for day in range(4):
+        for hour, close in ((15, 10.0 + day), (20, 20.0 + day)):
+            t = datetime(2024, 1, 1 + day, hour, tzinfo=UTC).isoformat()
+            hourly.append({"time": t, "seen_at": t, "values": {"Close": close}})
+    found = benchmarks.aligned_market(reg, {units.Source("prices", "SPY"): hourly}, "SPY", m, AT,
+                                      Settings(FREE))  # fmt: skip
+    assert found is not None
+    # At 05:00 a day's own closes are still to come, so it holds the day before's last close.
+    assert [found.closes["SPY"].get(t) for t in m.times] == [None, 20.0, 21.0, 22.0]

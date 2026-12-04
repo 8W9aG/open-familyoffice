@@ -1,0 +1,17 @@
+{
+  "id": "draw-1203140543",
+  "drawn_at": "2026-12-03T14:05:43.825829+00:00",
+  "seed": 825829,
+  "kind": "strategies",
+  "mode": "revise",
+  "market": "prediction markets",
+  "horizon": "quarterly",
+  "unit": "kalshi-fed-long-dated-favourites",
+  "notes": [],
+  "redraws": [
+    "market options: no registered dataset prices it",
+    "market futures options: no registered dataset prices it"
+  ],
+  "suggestions": {},
+  "branch": "experiment/draw-1203140543"
+}

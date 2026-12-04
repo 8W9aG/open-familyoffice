@@ -365,6 +365,16 @@ def test_a_polymarket_series_lists_closed_then_open_events_by_page():
     assert asked[1].endswith("&after_cursor=k1") and "closed=false" in asked[2]
 
 
+def test_a_polymarket_series_leaves_out_a_market_with_no_condition_id():
+    first = POLY["events"]["events"][0]
+    blank = first["markets"][0] | {"conditionId": ""}
+    unset = {k: v for k, v in first["markets"][0].items() if k != "conditionId"}
+    event = first | {"markets": [blank, *first["markets"], unset]}
+    pages = {"closed": [{"events": [event]}], "open": [{"events": []}]}
+    read, _ = _poly_reader(pages)
+    assert list(polymarket.series_markets("series_id", "41", read)) == [UP15]
+
+
 def test_a_polymarket_series_listing_stops_after_the_most_pages(monkeypatch):
     monkeypatch.setattr(web, "MAX_PAGES", 2)
     with pytest.raises(RuntimeError, match="^Polymarket tag_slug=x events: no short page"):
@@ -451,3 +461,20 @@ def test_the_tick_gives_a_series_the_root(tmp_path):
     store = Store(tmp_path)
     statuses = tick.pull(store, {"kalshi": fetch}, {(Source("kalshi", "KXFED"), DAILY): DAILY}, NOW)
     assert statuses == {"kalshi/KXFED": "ok"} and seen == {"KXFED": tmp_path}
+
+
+def test_an_hourly_strategy_pulls_its_prediction_series_daily():
+    import dataclasses
+
+    registry = load()
+    hourly = dataclasses.replace(
+        next(iter(registry.strategies.values())),
+        id="hourly-contracts", horizon=HOURLY, status="prelive",
+        tickers=("KALSHI-FED", "SPY"), datasets=(),
+    )  # fmt: skip
+    registry = dataclasses.replace(registry, strategies={hourly.id: hourly})
+    needed = tick.needs(registry, graphs=[])
+    fed = registry.tickers["KALSHI-FED"].sources[0]
+    assert needed[(fed, DAILY)] == DAILY
+    assert (fed, HOURLY) not in needed
+    assert needed[(registry.tickers["SPY"].sources[0], HOURLY)] == HOURLY

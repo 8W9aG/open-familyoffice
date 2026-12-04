@@ -5,6 +5,8 @@ import sys
 from pathlib import Path
 from types import SimpleNamespace
 
+import pytest
+
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 
 import backtest_portfolios as bp  # noqa: E402
@@ -69,6 +71,21 @@ def test_a_portfolio_record_without_contributions_keeps_none():
     assert (kept[backtests.WEIGHTS], kept[backtests.CONTRIBUTIONS]) == ({}, {})
 
 
+def test_a_mixed_portfolio_s_record_keeps_each_sleeve_for_its_page():
+    from open_familyoffice import backtests, betting_portfolios
+    from tests.test_mixed_portfolios import NOW, _at, _mixed_registry, _rep, _sleeve, _strategies
+
+    reg = _mixed_registry(*_strategies())
+    football = _rep([_at(0).isoformat(), _at(2).isoformat()], [0.1, -0.05], bets=2)
+    spy = _sleeve([100.0, 102.0, 103.02, 99.9294], [{}, {}, {}], returns=[0.02, 0.01, -0.03],
+                  start=-1)  # fmt: skip
+    e = betting_portfolios.evaluate(reg.portfolios["p"], {"f": football, "s": spy}, "daily", NOW)
+    kept = bp._portfolio_record(reg, reg.portfolios["p"], e, NOW)
+    assert set(kept[backtests.MEMBERS]) == set(kept[backtests.CONTRIBUTIONS]) == {"f", "s"}
+    assert sum(kept[backtests.WEIGHTS].values()) == pytest.approx(1.0)
+    assert kept["periods"] == 5 and kept["start"] == _at(0).isoformat()
+
+
 class _Ledger:
     """A ledger that keeps the ids of the trials it records."""
 
@@ -115,3 +132,20 @@ def test_the_baseline_holds_each_strategy_with_equal_weight():
     p = bp.equal_weight(["a", "b"])
     assert (p.id, p.weighting) == ("equal-1-over-n", "equal")
     assert [(h.strategy, h.weight) for h in p.holdings] == [("a", None), ("b", None)]
+
+
+def test_only_the_named_portfolios_are_chosen_and_a_bad_name_is_refused():
+    from open_familyoffice import units
+
+    reg = units.load()
+    every = bp.chosen(reg)
+    assert every == sorted(every) and "equities-quarterly-invvol" in every
+    assert all(bp.held_kind(reg, reg.portfolios[p]) == bp.PRICES for p in every)
+    named = ["equities-quarterly-invvol", "equities-daily-four-rules-hrp"]
+    assert bp.chosen(reg, named) == sorted(named)
+    betting = [p for p in reg.portfolios if bp.held_kind(reg, reg.portfolios[p]) != bp.PRICES]
+    with pytest.raises(ValueError, match="^not portfolios that hold no bets: nope$"):
+        bp.chosen(reg, ["nope", *named])
+    if betting:
+        with pytest.raises(ValueError, match=betting[0]):
+            bp.chosen(reg, [betting[0]])

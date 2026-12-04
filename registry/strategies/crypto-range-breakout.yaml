@@ -1,0 +1,25 @@
+name: Crypto for ten days after a 50-day range breakout
+description: "Brock, Lakonishok and LeBaron's trading range breakout (1992), on bitcoin and ether. Each day it holds BTC-USD and ETH-USD, in equal shares, where the coin's highest close of the last 60 daily bars came in the last 10 bars, so for up to 10 bars after a close above the 50-bar high, and bills otherwise. The high is written as minus the minimum of minus the price, because the grammar has min but no max. The windows are this thesis's own, not tuned. Both coins are survivors, and their spreads are range-estimated (#1175). The benchmark is 1/N of the two held long. It is prelive: it trades nothing until promoted."
+horizon: daily
+status: prelive
+tickers: [BTC-USD, ETH-USD]
+parameters:
+  hold: 10
+  channel: 60
+  zero: 0
+rule:
+  score: price
+  when: min(difference($zero, price), hold) <= min(difference($zero, price), channel)
+  sizing:
+    weights: equal
+    side: long
+source:
+  cite: Brock, Lakonishok and LeBaron (1992)
+  published: 1992-12-01
+wanted:
+  - dataset: crypto-quoted-spreads
+    provider: "Kaiko / Coinbase Advanced"
+    access: paid
+    adds: "Historical quoted bid-ask spreads for BTC-USD and ETH-USD on regulated venues, day by day."
+    expected: "Replaces the range-based spread estimate, which takes 93% of this rule's Sharpe ratio before costs, so the test would measure the breakout and not the estimator."
+    impact: high

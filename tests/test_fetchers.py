@@ -2,6 +2,7 @@
 
 import io
 import json
+import re
 import sys
 import types
 import urllib.error
@@ -14,6 +15,7 @@ import pandas as pd
 import pytest
 
 from open_familyoffice import (
+    alpha_vantage_intraday,
     aqr,
     coinbase,
     cot,
@@ -27,6 +29,7 @@ from open_familyoffice import (
     web,
     wikipedia,
 )
+from open_familyoffice import alpha_vantage_prices as alpha_vantage_prices_module
 from open_familyoffice import fred as fredapi
 from open_familyoffice.fetchers import (
     FETCHERS,
@@ -359,7 +362,9 @@ def test_each_dataset_of_the_registry_has_a_fetcher():
             "kalshi": kalshi.fetch, "wikipedia-pageviews": wikipedia.fetch,
             "polymarket": polymarket.fetch, "spinco-prices": None, "sec-text": None,
             "spinco-prices-av": None, "coinbase-exchange": coinbase.fetch,
-            "cftc-cot": cot.pull} == FETCHERS | {
+            "alpha-vantage-prices": fetchers.alpha_vantage_prices,
+            "cftc-cot": cot.pull, "alpha-vantage-intraday": alpha_vantage_intraday.fetch,
+            } == FETCHERS | {
                 "sec-insiders": None, "sec-13f": None, "spinco-prices": None,
                 "sec-text": None, "spinco-prices-av": None}  # fmt: skip
     assert "sec-insiders" in FETCHERS  # a partial of insiders.fetch (tests/test_insiders.py)
@@ -537,6 +542,8 @@ def av(monkeypatch):
 
     monkeypatch.setattr(fetchers.urllib.request, "urlopen", urlopen)
     monkeypatch.setenv("ALPHA_VANTAGE_API_KEY", "k")
+    state["sleeps"] = []
+    monkeypatch.setattr(alpha_vantage_prices_module.time, "sleep", state["sleeps"].append)
     return state
 
 
@@ -749,6 +756,7 @@ def test_alpha_vantage_prices_ask_for_the_whole_daily_history_with_the_key(av):
         "function": ["TIME_SERIES_DAILY_ADJUSTED"], "symbol": ["BXLT"], "outputsize": ["full"],
         "apikey": ["k"]}  # fmt: skip
     assert av["timeouts"] == [60]
+    assert av["sleeps"] == [1.0]  # under the smallest premium plan's 75 a minute (#1352)
     assert [(b.time, b.values) for b in bars] == [
         ("2020-01-02T05:00:00+00:00",  # midnight in New York, as Yahoo's daily bars
          {"Open": 50.0, "High": 50.0, "Low": 51.0, "Close": 51.0, "Adj Close": 101.0,
@@ -767,6 +775,55 @@ def test_alpha_vantage_prices_are_skipped_with_no_series_or_no_key(av, monkeypat
     av["reply"] = {"Time Series (Daily)": {}}
     with pytest.raises(FetchSkipped, match="^no series: "):
         fetchers.alpha_vantage_prices("GONE", "daily", None)
+    av["reply"] = {"Note": "slow down", "Information": "premium"}  # each note, with a space
+    with pytest.raises(FetchSkipped, match="^no series: slow down premium$"):
+        fetchers.alpha_vantage_prices("GONE", "daily", None)
     monkeypatch.setenv("ALPHA_VANTAGE_API_KEY", "")
     with pytest.raises(FetchSkipped, match="^no key: set ALPHA_VANTAGE_API_KEY$"):
         fetchers.alpha_vantage_prices("GONE", "daily", None)
+
+
+def test_alpha_vantage_prices_keep_only_the_bars_in_the_symbols_window(av):
+    av["reply"] = DAILY_REPLY
+    late = fetchers.alpha_vantage_prices("DD@2020-01-03..", "daily", None)
+    assert [b.time[:10] for b in late] == ["2020-01-03"]
+    assert urllib.parse.parse_qs(urllib.parse.urlparse(av["urls"][0]).query)["symbol"] == ["DD"]
+    early = fetchers.alpha_vantage_prices("DD@..2020-01-02", "daily", None)
+    assert [b.time[:10] for b in early] == ["2020-01-02"]
+    # The split of 2020-01-03 is after the window, so it doesn't scale the bar (#1352).
+    assert early[0].values["Close"] == 102.0
+    both = fetchers.alpha_vantage_prices("DD@2020-01-02..2020-01-03", "daily", None)
+    assert [b.time[:10] for b in both] == ["2020-01-02", "2020-01-03"]
+
+
+def test_alpha_vantage_prices_read_a_failed_companys_otc_symbol(av):
+    av["reply"] = DAILY_REPLY
+    fetchers.alpha_vantage_prices("BBBY", "daily", None)
+    fetchers.alpha_vantage_prices("FRC@..2020-01-02", "daily", None)
+    fetchers.alpha_vantage_prices("SIVB", "daily", None)
+    symbols = [urllib.parse.parse_qs(urllib.parse.urlparse(u).query)["symbol"] for u in av["urls"]]
+    assert symbols == [["BBBYQ"], ["FRCB"], ["SIVB"]]
+
+
+@pytest.mark.parametrize("symbol", ["DD@2019-06-03", "DD@2019-6-3..", "DD@..20190603",
+                                    "DD@2019-02-30..", "DD@x..2019-06-03"])  # fmt: skip
+def test_a_window_that_is_not_two_dates_is_refused(symbol):
+    with pytest.raises(ValueError, match=re.escape(repr(symbol))):
+        alpha_vantage_prices_module.window(symbol)
+
+
+def test_a_window_splits_at_its_first_two_dots():
+    with pytest.raises(ValueError, match=re.escape("'2019-06-03..' is not a date")):
+        alpha_vantage_prices_module.window("DD@..2019-06-03..")
+
+
+def test_an_alpha_vantage_reply_over_the_cap_names_alpha_vantage(av, monkeypatch):
+    monkeypatch.setattr(web, "MAX_BYTES", 10)
+    av["reply"] = DAILY_REPLY
+    with pytest.raises(ValueError, match="^alpha-vantage: the reply is over 10 bytes$"):
+        fetchers.alpha_vantage_prices("BXLT", "daily", None)
+
+
+def test_a_symbol_with_no_window_has_every_date():
+    assert alpha_vantage_prices_module.window("CELG") == ("CELG", "", "9999-12-31")
+    assert alpha_vantage_prices_module.window("DD@..") == ("DD", "", "9999-12-31")

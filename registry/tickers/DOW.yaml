@@ -1,0 +1,16 @@
+name: "Dow Inc."
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "DOW"
+  - dataset: sec-edgar
+    symbol: "1751788"
+  - dataset: sec-xbrl
+    symbol: "1751788"
+  - dataset: index-history
+    symbol: "DOW"
+  - dataset: sec-insiders
+    symbol: "1751788"

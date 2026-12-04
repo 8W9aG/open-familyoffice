@@ -1,0 +1,9 @@
+name: Russell US indexes' rank days, preliminary lists, lock-downs, reconstitutions and IPO additions
+market: economic
+venue: FTSE Russell
+regulated: false
+currency: USD
+tradable: false
+sources:
+  - dataset: macro-calendar
+    symbol: market.russell

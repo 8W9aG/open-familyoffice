@@ -8,7 +8,8 @@
 #
 # The loop works in its own worktree, ../<repo>-<skill> next to the main checkout, so it
 # never switches branches in a checkout that a person uses. The script makes the worktree
-# when it doesn't exist, and links the main checkout's .env into it. Before each run, it
+# when it doesn't exist, and links the main checkout's .env into it. From .env, each run
+# gets only the keys in AGENT_KEYS (#1528). Before each run, it
 # moves the worktree to the newest origin/main. It refuses a worktree with uncommitted
 # changes, and stops when a run leaves some.
 #
@@ -45,7 +46,10 @@
 #                             --dangerously-skip-permissions: agy's auto mode isn't on every
 #                             account, and a run with no person can't answer its reviews.
 #                             "auto" passes --mode auto, "default" passes nothing, and any
-#                             other mode passes --mode MODE.
+#                             other mode passes --mode MODE. next-issue reads issues that
+#                             anyone can open, so with claude it refuses bypass (#1528).
+#                             With agy, next-issue also defaults to bypass: without auto
+#                             mode, agy's sandbox denies the runs git, gh and the tests.
 #   --max-budget-usd AMOUNT   Cap per-run spend via claude --max-budget-usd.
 #   --provider NAME           Drive each run with another provider's model: deepseek, muse
 #                             or zai (scripts/providers.toml, scripts/provider.py).
@@ -190,6 +194,22 @@ case "$cli" in
     ;;
 esac
 
+# next-issue reads text that anyone can write, so under claude each of its tool calls gets a
+# review (#1528). agy has no review that works unattended on every account: with --mode auto
+# missing, its sandbox can't read the worktree's .git or reach the network, and it denies
+# each command outside the sandbox, so the run ends with the work half done. The maintainer
+# chose on 2026-12-03 to run agy with permission checks off for next-issue too.
+if [ "$skill" = next-issue ] && [ "$cli" = claude ]; then
+  for arg in "$permission_mode" "${extra_args[@]+"${extra_args[@]}"}"; do
+    case "$arg" in
+      bypass|bypassPermissions|--dangerously-skip-permissions)
+        echo "next-issue refuses ${arg}: it reads issues that anyone can open" >&2
+        exit 2
+        ;;
+    esac
+  done
+fi
+
 case "$max_runs" in
   ''|*[!0-9]*)
     echo "--runs must be a non-negative integer, got: $max_runs" >&2
@@ -247,9 +267,11 @@ if [ "$cli" = agy ]; then
   # agy is the Antigravity CLI. Its installer puts it in ~/.gemini/bin, which may not be on
   # PATH. AGY names another binary.
   agy=${AGY:-$(command -v agy || printf '%s' "$HOME/.gemini/bin/agy")}
-  # The maintainer chose "bypass" as agy's default on 2026-12-02: with --mode auto missing
-  # from the account, agy asks for reviews that an unattended run can't give.
-  case "${permission_mode:-bypass}" in
+  # The maintainer chose "bypass" as agy's default on 2026-12-02 for land-experiment, and on
+  # 2026-12-03 for next-issue: with --mode auto missing from the account, agy asks for
+  # reviews that an unattended run can't give.
+  agy_default=bypass
+  case "${permission_mode:-$agy_default}" in
     auto) permission=(--mode auto) ;;
     bypass|bypassPermissions) permission=(--dangerously-skip-permissions) ;;
     default) permission=() ;;
@@ -323,11 +345,19 @@ if [ "$here" != true ]; then
   set_paths
 fi
 cd "$place"
+# The keys from .env that the skills' scripts read: Linear, and the data sources' fetchers.
+# A run gets no other key from .env, so it can't send one out (#1528). scripts/provider.py
+# reads a provider's key from .env itself.
+AGENT_KEYS=(LINEAR_API_KEY FRED_API_KEY ALPHA_VANTAGE_API_KEY SEC_USER_AGENT)
 if [ -f .env ]; then
-  set -a
-  # shellcheck disable=SC1091
-  source .env
-  set +a
+  for key in "${AGENT_KEYS[@]}"; do
+    # .env is read in a clean shell, so its other keys stay out of this one.
+    # shellcheck disable=SC2016 # the clean shell expands the script's "$1", not this one
+    if value=$(env -i "$BASH" -c \
+      'set -a; source ./.env >/dev/null 2>&1; [ -n "${!1+x}" ] && printf %s "${!1}"' _ "$key"); then
+      export "$key=$value"
+    fi
+  done
 fi
 echo "folder: $place | log: $log_file | stop file: $stop_file" >&2
 

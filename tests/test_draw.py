@@ -10,7 +10,19 @@ import pytest
 from click.testing import CliRunner
 
 from open_familyoffice import draw as d
-from open_familyoffice.units import Dataset, Holding, Portfolio, Registry, Source, Strategy, Ticker
+from open_familyoffice.units import (
+    PREDICTION,
+    SHARED_POOL,
+    SPORTS_BETTING,
+    WEIGHTINGS,
+    Dataset,
+    Holding,
+    Portfolio,
+    Registry,
+    Source,
+    Strategy,
+    Ticker,
+)
 
 NOW = datetime(2026, 12, 1, 20, 40, 5, tzinfo=UTC)
 
@@ -186,8 +198,38 @@ def test_an_explore_portfolio_holds_a_strategy_in_its_market():
         stub = d.Draw("x", "t", 0, "portfolios", "explore", "commodities", "monthly")
         d._suggest(random.Random(seed), reg, stub, [])
         assert stub.suggestions["strategies"] == ["s1", "s2"]  # each once, s2 in the market
-        assert stub.suggestions["weighting"][0] in ("equal", "inverse_volatility", "hrp",
-                                                    "shrunk_min_variance")  # fmt: skip
+        assert stub.suggestions["weighting"][0] in WEIGHTINGS
+
+
+def test_an_explore_portfolio_of_bets_never_draws_the_shared_pool():
+    reg = _registry()
+    for market in (SPORTS_BETTING, PREDICTION):
+        gld = replace(reg.tickers["GLD"], market=market)  # s2 is in this market now
+        reg = replace(reg, tickers={**reg.tickers, "GLD": gld})
+        drawn = set()
+        for seed in range(60):
+            stub = d.Draw("x", "t", 0, "portfolios", "explore", market, "monthly")
+            drawn |= set(d._portfolio(random.Random(seed), reg, stub)["weighting"])
+        assert drawn == set(WEIGHTINGS) - {SHARED_POOL}
+    reg = _registry()
+    drawn = set()
+    for seed in range(60):
+        stub = d.Draw("x", "t", 0, "portfolios", "explore", "commodities", "monthly")
+        drawn |= set(d._portfolio(random.Random(seed), reg, stub)["weighting"])
+    assert SHARED_POOL in drawn
+
+
+def test_an_explore_portfolio_with_a_betting_member_in_another_market_never_draws_the_pool():
+    # The draw is in commodities (s2), and s1 bets: a mixed portfolio is sleeves (#1709).
+    reg = _registry()
+    for market in (SPORTS_BETTING, PREDICTION):
+        aaa = replace(reg.tickers["AAA"], market=market)
+        bets = replace(reg, tickers={**reg.tickers, "AAA": aaa})
+        drawn = set()
+        for seed in range(60):
+            stub = d.Draw("x", "t", 0, "portfolios", "explore", "commodities", "monthly")
+            drawn |= set(d._portfolio(random.Random(seed), bets, stub)["weighting"])
+        assert drawn == set(WEIGHTINGS) - {SHARED_POOL}
 
 
 # The ledger, the steps and the command
@@ -322,3 +364,45 @@ def test_the_ledger_records_the_driver_only_for_a_model_that_isnt_claude(tmp_pat
     result = CliRunner().invoke(cli.main, args)
     (path,) = (tmp_path / "c" / "draws").glob("*.json")
     assert "driver" not in json.loads(path.read_text())
+
+
+def test_an_hourly_draw_in_a_market_with_no_long_hourly_source_is_noted():
+    reg = _registry()
+    reg.datasets["prices"] = _dataset("prices", ("daily", "hourly"))
+    note = ("horizon hourly: no ticker in equities has a long hourly source, so a backtest reads "
+            "about 730 days of Yahoo's hourly bars, too few to judge (#1360)")  # fmt: skip
+
+    def hourly_notes(registry):
+        found = []
+        for seed in range(200):
+            stub = d.Draw("x", "t", 0, "strategies", market="equities")
+            d._horizon(random.Random(seed), registry, stub, [], set())
+            found.append((stub.horizon, stub.notes))
+        return found
+
+    seen = hourly_notes(reg)
+    assert {h for h, _ in seen} >= {"hourly", "daily"}
+    assert all(notes == ([note] if h == "hourly" else []) for h, notes in seen)
+    long = Ticker("AAA", "A", "equities", "X", True, "USD", (Source("prices", "AAA"),),
+                  hourly=Source("prices", "AAA.H"))  # fmt: skip
+    other = Ticker("ZZZ", "Z", "bonds", "X", True, "USD", (Source("prices", "ZZZ"),),
+                   hourly=Source("prices", "ZZZ.H"))  # fmt: skip
+    with_long = replace(reg, tickers={**reg.tickers, "AAA": long})
+    assert all(not notes for _, notes in hourly_notes(with_long))
+    with_other = replace(reg, tickers={**reg.tickers, "ZZZ": other})  # another market's
+    assert any(notes for _, notes in hourly_notes(with_other))
+
+
+def test_only_a_draw_held_in_the_same_market_weighs_its_horizon_down():
+    reg = _registry()
+
+    def horizons(held):
+        out = []
+        for seed in range(100):
+            stub = d.Draw("x", "t", 0, "strategies", market="equities")
+            d._horizon(random.Random(seed), reg, stub, [], held)
+            out.append(stub.horizon)
+        return out
+
+    assert horizons({("commodities", "daily")}) == horizons(set())
+    assert horizons({("equities", "daily")}) != horizons(set())

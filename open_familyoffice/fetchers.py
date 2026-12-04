@@ -18,6 +18,7 @@ from datetime import UTC, date, datetime, timedelta
 from typing import Any
 
 from open_familyoffice import (
+    alpha_vantage_intraday,
     aqr,
     auctions,
     central_bank_pages,
@@ -28,6 +29,7 @@ from open_familyoffice import (
     eia,
     filings,
     insiders,
+    market_events,
     membership,
     releases,
     spincos,
@@ -69,7 +71,8 @@ EARNINGS_CLOSE = "8-K 2.02 close"  # the first close after an earnings release (
 ALPHA_VANTAGE_URL = "https://www.alphavantage.co/query"
 DIVIDEND, PAY_LAG = "Dividend", "Pay lag"  # an Alpha Vantage dividend's fields (#274)
 BACKFILL = {"yahoo-finance": timedelta(days=1), "spinco-prices": timedelta(days=1),
-            "spinco-prices-av": timedelta(days=1), filings.DATASET: timedelta(0),  # accepted (#928)
+            "spinco-prices-av": timedelta(days=1), "alpha-vantage-prices": timedelta(days=1),
+            filings.DATASET: timedelta(0),  # accepted (#928)
             "french-library": timedelta(days=70), "aqr-data-library": timedelta(days=70),
             "sec-edgar": timedelta(0), "macro-calendar": timedelta(0),
             cot.DATASET: timedelta(0),  # each bar stores its release (#1398)
@@ -80,7 +83,9 @@ BACKFILL = {"yahoo-finance": timedelta(days=1), "spinco-prices": timedelta(days=
 # An hourly bar is public at its close, not a day after its start (#1229). Yahoo's last US bar
 # of a day starts at 15:30 New York time and closes at 16:00. So it is public 30 minutes late.
 # A dataset with no entry here keeps its daily delay for hourly bars, which is later.
-HOURLY_BACKFILL = {"yahoo-finance": HOUR, coinbase.DATASET: HOUR}
+# Alpha Vantage's hourly bars sit on Yahoo's grid, stamped at their start too (#1360).
+HOURLY_BACKFILL = {"yahoo-finance": HOUR, coinbase.DATASET: HOUR,
+                   alpha_vantage_intraday.DATASET: HOUR}  # fmt: skip
 _xbrl_cache: dict[int, dict[str, Any]] = {}  # the last company-facts file, keyed by CIK (#855)
 
 
@@ -424,7 +429,7 @@ def dividend_bars(rows: list[dict[str, str]], start: str | None) -> list[Bar]:
 
 
 def macro_calendar(symbol: str, horizon: str, last: str | None) -> list[Bar]:
-    """Pull one series of the macro calendar: the FOMC, a release, EIA or another central bank.
+    """Pull one series of the macro calendar: the FOMC, a release, EIA, a bank or NYSE.
 
     An FOMC series reads each year's historical page from 1936 to 2020, then the calendar
     page (:func:`fomc.fetch`). A release reads its days from FRED (:func:`releases.dates`),
@@ -434,23 +439,26 @@ def macro_calendar(symbol: str, horizon: str, last: str | None) -> list[Bar]:
         symbol: ``fomc.statement``, ``fomc.minutes``, ``fomc.ahead``, ``release.<id>`` such
             as ``release.50`` (:data:`releases.RELEASES`), an auction's ``auction.<key>`` or
             ``result.<key>``, an EIA report's ``wpsr.<series>`` or ``ngs.<series>``, or a
-            central bank's ``<bank>.decision`` or ``<bank>.ahead``, such as ``ecb.ahead``.
+            central bank's ``<bank>.decision`` or ``<bank>.ahead``, such as ``ecb.ahead``, or a
+            series of NYSE's calendar, ``market.<series>`` (:func:`market_events.pull`).
         horizon: Unused: an event has no horizon.
         last: Unused: every pull reads every page.
 
     Returns:
         The series' events (:func:`fomc.bars`, :func:`releases.bars`, :func:`auctions.bars`,
-        :func:`eia.bars` or :func:`central_banks.bars`). An auction key that no auction has
-        gives none.
+        :func:`eia.bars`, :func:`central_banks.bars` or :func:`market_events.pull`). An
+        auction key that no auction has gives none.
 
     Raises:
-        ValueError: The symbol is none of these, or an EIA report or a bank has no such
-            series.
+        ValueError: The symbol is none of these, or an EIA report, a bank or the market has
+            no such series.
         FetchSkipped: The symbol is a release, and FRED_API_KEY isn't set.
     """
     del horizon, last  # an event has no horizon, and every pull reads every page
     # A symbol with a second dot is refused whichever dot splits it.
     source, _, series = symbol.partition(".")  # pragma: no mutate, equivalent
+    if source == market_events.FAMILY:  # NYSE's calendar and its rules' events (#1394)
+        return market_events.pull(series)  # with #1685's index reviews, VIX and crypto
     if source in central_banks.BANKS:  # the other central banks' decisions (#1399)
         return central_banks.pull(source, series, central_bank_pages.read)
     if source in (auctions.EVENT, auctions.RESULT, eia.WPSR, eia.NGS):  # #1395, EIA's #1397
@@ -479,10 +487,12 @@ FETCHERS: dict[str, Fetcher] = {
     "sec-13f": functools.partial(sec13f.fetch, get=_sec_paced), kalshi.DATASET: kalshi.fetch,
     polymarket.DATASET: polymarket.fetch, "macro-calendar": macro_calendar,
     "index-history": membership.fetch, "french-library": french, "aqr-data-library": aqr.fetch,
-    "alpha-vantage": alpha_vantage, wikipedia.DATASET: wikipedia.fetch,
+    "alpha-vantage": alpha_vantage, "alpha-vantage-prices": alpha_vantage_prices,
+    wikipedia.DATASET: wikipedia.fetch,
     spincos.DATASET: functools.partial(spincos.fetch, get=_sec_paced, history=yahoo),
     spincos.DELISTED: functools.partial(spincos.fetch, get=_sec_paced,
                                         history=alpha_vantage_prices),  # fmt: skip
     coinbase.DATASET: coinbase.fetch, cot.DATASET: cot.pull,
+    alpha_vantage_intraday.DATASET: alpha_vantage_intraday.fetch,
     filings.DATASET: functools.partial(filings.fetch, get=spinoffs.retried(_sec_paced)),
 }  # fmt: skip

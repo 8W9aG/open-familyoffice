@@ -1,0 +1,27 @@
+name: E-mini S&P 500 futures while large speculators lean long
+description: "Wang's (2003) large-speculator sentiment as a gate on E-mini S&P 500 futures. Each week it holds ES long while the large speculators' (non-commercials') net position in the latest released CFTC Commitments of Traders report (legacy.ES), as a share of open interest, is above its mean over the last 156 reports, and three-month Treasury bills otherwise. Each report is read only from its release. Yahoo's continuous front month carries unadjusted roll jumps (#464). The benchmark is ES held long. It is prelive: it trades nothing until promoted."
+horizon: weekly
+status: prelive
+tickers: [ES]
+datasets:
+  - {dataset: cftc-cot, symbol: legacy.ES}
+parameters:
+  window: 156
+  zero: 0
+rule:
+  score: price
+  when: zscore(ratio(series(cftc-cot.legacy.ES, noncomm_net), series(cftc-cot.legacy.ES, open_interest)), window) > $zero
+  sizing:
+    weights: equal
+    side: long
+source:
+  cite: Wang (2003)
+  published: 2003
+wanted:
+  - dataset: norgate-futures
+    provider: Norgate Data
+    access: paid
+    cost: about USD 270 a year
+    adds: "Back-adjusted E-mini S&P 500 futures prices, and the big S&P 500 contract's history from before 1997, which the source read"
+    expected: "Returns with no roll jumps, and a test of the rule on the source's own contract and years"
+    impact: low

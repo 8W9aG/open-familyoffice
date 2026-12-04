@@ -31,7 +31,6 @@ from open_familyoffice import (
     betas,
     cash,
     edges,
-    fee_venues,
     fills,
     futures,
     fxcarry,
@@ -53,19 +52,20 @@ from open_familyoffice.benchmarks import (
 )
 from open_familyoffice.benchmarks import _period as _period
 from open_familyoffice.benchmarks import inverse_volatility as inverse_volatility
-from open_familyoffice.costs import FX_VENUE, VENUES, CostModel
-from open_familyoffice.dividend_tax import Dividend, net_dividends
+from open_familyoffice.costs import CostModel
+from open_familyoffice.dividend_tax import Dividend
 from open_familyoffice.evaluation import Evaluation
 from open_familyoffice.feed import Feed, Lazy, incremental, incremental_scheduled
 from open_familyoffice.fetchers import backfill
 from open_familyoffice.fragility import for_strategy as _fragility
 from open_familyoffice.harness_checks import _excess as _excess
 from open_familyoffice.harness_checks import with_checks as _report
+from open_familyoffice.market_setup import prepared
 from open_familyoffice.matching import Trade, reinvested
 from open_familyoffice.oracle import Oracle
 from open_familyoffice.pointintime import Feature
 from open_familyoffice.quotes import Spread, quoted
-from open_familyoffice.ready import first_ready, visible_records
+from open_familyoffice.ready import visible_records
 from open_familyoffice.runs import Run as Run
 from open_familyoffice.schedule import bar_horizon, due
 from open_familyoffice.searched import searched
@@ -245,11 +245,8 @@ def simulate(m: Market, policy: Policy, model: CostModel, capital: float,  # lon
                     moved = math.copysign(quantity * price / capital, change)
                     target[ticker] = fills.partial(weights.get(ticker, 0.0), moved, aim)
             units[ticker] = owned + math.copysign(quantity, change)
-            # Its own venue (#1347), or a pair's FX venue (#1189), or the run's.
-            venue = m.fees.get(ticker) or (FX_VENUE if ticker in m.carry else None)
-            pays = VENUES[venue] if venue else model
-            fill = futures.fill(pays, price, quantity, spread, m.multipliers.get(ticker, 1.0),
-                                maker=maker)  # fmt: skip
+            fill = futures.fill(fills.payer(m, ticker, model), price, quantity, spread,
+                                m.multipliers.get(ticker, 1.0), maker=maker)  # fmt: skip
             cost += fill
             trades.append(Trade(ticker, start.date(), math.copysign(quantity, change),
                                 price, fill))  # fmt: skip
@@ -408,6 +405,26 @@ class Settings:
     bad_tick_sigmas: float = quality.BAD_TICK
 
 
+def strategy_market(registry: Registry, records: Records, strategy: Strategy, at: datetime,
+                    settings: Settings) -> Market:  # fmt: skip
+    """The market that a strategy's own backtest trades on (:func:`market_setup.prepared`).
+
+    Args:
+        registry: The registry.
+        records: Each of the strategy's series' stored lines.
+        strategy: The strategy.
+        at: When the evaluation is made. Only what was known by then is used.
+        settings: The tax regime and the feed.
+
+    Returns:
+        The market of the strategy's tickers.
+    """
+    firsts = {t: registry.tickers[t].price_in(records) for t in strategy.tickers}
+    m = market({t: records[s] for t, s in firsts.items()}, at, _ticker_delays(registry, [strategy]),
+               {t: registry.tickers[t].spread for t in strategy.tickers})  # fmt: skip
+    return prepared(m, registry, records, strategy, at, settings.regime, settings.feed)
+
+
 def evaluate(  # long-function: one run, then its benchmarks, its oracle and its checks
     registry: Registry, records: Records, strategy: Strategy, targets: Targets, at: datetime,
     settings: Settings, family: Family | FamilyOf | None = None,
@@ -432,22 +449,8 @@ def evaluate(  # long-function: one run, then its benchmarks, its oracle and its
         The evaluation record, with the verdict and the harness's own checks.
     """
     tickers = list(strategy.tickers)
-    firsts = {t: registry.tickers[t].sources[0] for t in tickers}
-    m = market({t: records[s] for t, s in firsts.items()}, at, _ticker_delays(registry, [strategy]),
-               {t: registry.tickers[t].spread for t in tickers})  # fmt: skip
-    # Trim pre-signal, pre-listing and warm-up bars where the rule cannot hold a position (#1353).
-    if start := first_ready(m.times, m.closes, registry, strategy, records, settings.feed):
-        m = replace(m, times=m.times[start:])
-    money = {t: registry.tickers[t].currency for t in tickers}
-    pays = {t: s for t in tickers for s in registry.tickers[t].sources
-            if s.dataset == paydates.DATASET}  # fmt: skip
-    m = replace(m, dividends=net_dividends(m.dividends, money, settings.regime),
-                cash=cash.bill_returns(records.get(cash.RISK_FREE, ()), m.times),
-                pay_lags={t: paydates.lags(records.get(s, ()), at) for t, s in pays.items()},
-                currencies=money)  # fmt: skip
-    m = futures.priced(m, {t: registry.tickers[t].contract for t in tickers})
-    m = fxcarry.carried(m, registry, records)  # each pair earns its rates' gap (#1081)
-    m = fee_venues.venued(m, registry)  # a spot crypto pair pays its exchange's fees (#1347)
+    firsts = {t: registry.tickers[t].price_in(records) for t in tickers}
+    m = strategy_market(registry, records, strategy, at, settings)
     stages = Stages(len(STAGES))  # an evaluation can take minutes, so it says where it is (#1120)
     stages.next(f"{strategy.id}: {STAGES[0]}")
     pol = strategy_policy(registry, strategy, records, targets, settings.feed)

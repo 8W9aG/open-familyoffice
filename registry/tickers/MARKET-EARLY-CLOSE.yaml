@@ -1,0 +1,9 @@
+name: NYSE early closes
+market: economic
+venue: New York Stock Exchange
+regulated: false
+currency: USD
+tradable: false
+sources:
+  - dataset: macro-calendar
+    symbol: market.early_close

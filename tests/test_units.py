@@ -7,7 +7,7 @@ from pathlib import Path
 import pytest
 
 from open_familyoffice import units
-from open_familyoffice.units import REGISTRY, RegistryError, load
+from open_familyoffice.units import REGISTRY, RegistryError, Source, load
 
 DATASET = """
 name: Prices
@@ -696,6 +696,84 @@ def test_no_strategy_may_hold_an_untradable_ticker(root):
         load(root)
 
 
+COIN = """
+name: A coin
+market: crypto
+venue: {venue}
+regulated: {regulated}
+currency: USD
+{tradable}
+sources:
+  - dataset: prices
+    symbol: COIN-USD
+"""
+
+
+@pytest.mark.parametrize("tradable", ["", "tradable: true"])
+def test_a_tradable_coin_needs_a_regulated_venue(root, tradable):
+    _write(
+        root,
+        "tickers",
+        "COIN-USD",
+        COIN.format(venue="A composite", regulated="false", tradable=tradable),
+    )
+    with pytest.raises(
+        RegistryError,
+        match=r"/tickers/COIN-USD\.yaml: a tradable crypto ticker "
+        r"needs a regulated venue: take its prices from coinbase-exchange, or set "
+        r"tradable: false$",
+    ):
+        load(root)
+
+
+def test_a_coin_that_is_only_a_signal_may_be_unregulated(root):
+    _write(
+        root,
+        "tickers",
+        "COIN-USD",
+        COIN.format(venue="A composite", regulated="false", tradable="tradable: false"),
+    )
+    coin = load(root).tickers["COIN-USD"]
+    assert (coin.tradable, coin.regulated) == (False, False)
+
+
+def test_a_coin_on_a_regulated_venue_is_tradable(root):
+    _write(
+        root,
+        "tickers",
+        "COIN-USD",
+        COIN.format(venue="Coinbase Exchange", regulated="true", tradable=""),
+    )
+    coin = load(root).tickers["COIN-USD"]
+    assert (coin.tradable, coin.regulated, coin.venue) == (True, True, "Coinbase Exchange")
+
+
+def test_another_market_may_trade_on_an_unregulated_venue(root):
+    _write(
+        root,
+        "tickers",
+        "COIN-USD",
+        COIN.format(venue="A composite", regulated="false", tradable="").replace(
+            "market: crypto", "market: equities"
+        ),
+    )
+    coin = load(root).tickers["COIN-USD"]
+    assert (coin.tradable, coin.regulated) == (True, False)
+
+
+def test_the_registry_coins_trade_on_coinbase():
+    reg = load()
+    for coin in ("BTC-USD", "ETH-USD"):
+        ticker = reg.tickers[coin]
+        assert (ticker.market, ticker.regulated, ticker.venue) == (
+            "crypto",
+            True,
+            "Coinbase Exchange",
+        )
+        assert ticker.sources == (Source("coinbase-exchange", coin),)
+        assert ticker.hourly is None
+
+
 def test_contract_and_chain_stay_importable_from_units():
     from open_familyoffice import contracts
 
@@ -777,7 +855,7 @@ def test_every_cik_sec_edgar_ticker_has_sec_insiders_pulled_daily():
         for s in t.sources
         if s.dataset == "sec-edgar" and s.symbol.isdigit()
     ]
-    assert len(cik_tickers) == 140
+    assert len(cik_tickers) == 157  # 140, and the 17 departed members on Alpha Vantage (#1352)
     for ticker, cik in cik_tickers:
         sources = {s.dataset: s.symbol for s in reg.tickers[ticker].sources}
         assert sources.get("sec-insiders") == cik, ticker
@@ -846,3 +924,46 @@ def test_strategy_family_names_the_root_of_a_registered_family(root):
     with pytest.raises(RegistryError, match=r"^strategies/rev2: family 'rev' is in family 'pair': "
                                             r"name 'pair'$"):  # fmt: skip
         load(root)
+
+
+HOURLY_SOURCE = "hourly:\n  dataset: {dataset}\n  symbol: AAA.H\n"
+
+
+def test_a_tickers_hourly_source_gives_its_hourly_bars_only(root):
+    _write(root, "datasets", "bars", DATASET.replace("[daily, hourly]", "[hourly]"))
+    _write(
+        root, "tickers", "AAA", TICKER.format(symbol="AAA") + HOURLY_SOURCE.format(dataset="bars")
+    )
+    reg = load(root)
+    aaa, bbb = reg.tickers["AAA"], reg.tickers["BBB"]
+    hourly, first = units.Source("bars", "AAA.H"), units.Source("prices", "AAA")
+    assert aaa.hourly == hourly
+    assert (aaa.price(units.HOURLY), aaa.price(units.DAILY)) == (hourly, first)
+    assert bbb.hourly is None and bbb.price(units.HOURLY) == units.Source("prices", "BBB")
+    assert (aaa.price_in({hourly: [], first: []}), aaa.price_in({first: []})) == (hourly, first)
+    assert bbb.price_in({units.Source("prices", "BBB"): []}) == units.Source("prices", "BBB")
+    assert reg.datasets["bars"].tickers == ["AAA"]
+
+
+def test_a_tickers_hourly_source_needs_a_registered_dataset_with_hourly_bars(root):
+    _write(root, "datasets", "days", DATASET.replace("[daily, hourly]", "[daily]"))
+    _write(
+        root, "tickers", "AAA", TICKER.format(symbol="AAA") + HOURLY_SOURCE.format(dataset="days")
+    )
+    with pytest.raises(RegistryError, match="^tickers/AAA: its hourly source days gives no hourly"):
+        load(root)
+    _write(
+        root, "tickers", "AAA", TICKER.format(symbol="AAA") + HOURLY_SOURCE.format(dataset="nope")
+    )
+    with pytest.raises(RegistryError, match="^tickers/AAA: dataset 'nope' is not in the registry$"):
+        load(root)
+    _write(root, "tickers", "AAA", TICKER.format(symbol="AAA") + "hourly: [1]\n")
+    with pytest.raises(RegistryError, match="hourly"):
+        load(root)
+
+
+def test_a_tickers_hourly_source_in_its_first_dataset_is_listed_once(root):
+    _write(
+        root, "tickers", "AAA", TICKER.format(symbol="AAA") + HOURLY_SOURCE.format(dataset="prices")
+    )
+    assert load(root).datasets["prices"].tickers.count("AAA") == 1

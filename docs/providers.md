@@ -68,6 +68,14 @@ scripts/agent_loop.sh land-experiment --cli agy --model gemini-4-neon-high
 
 The maintainer chose `bypass` as the default on 2026-12-02, because this account has no `--mode auto`.
 
+`next-issue` reads issues, and anyone can open an issue. So with Claude Code the loop refuses `bypass` and `bypassPermissions` for `next-issue`, also when given after `--` as `--dangerously-skip-permissions` (#1528).
+
+With `agy`, `next-issue` also runs with `bypass` by default. The maintainer decided this on 2026-12-03. Without `--mode auto`, `agy`'s sandbox can't read the worktree's `.git` (it is in the main checkout) or reach the network, so `git`, `gh`, Linear and the tests run outside it. `agy` denies each such command when no person is there, and the run ends with its work half done and uncommitted, which stops the loop. The cost: text in an issue can lead `agy` to run commands that no one reviews, with the maintainer's `gh` session and the keys in `AGENT_KEYS`.
+
+## The keys a run gets
+
+The loop exports from `.env` into a run only the keys in `AGENT_KEYS`, in `scripts/agent_loop.sh`: Linear's key and the data sources' keys, which the skills' scripts read. A run gets no other key from `.env`. `scripts/provider.py` reads the provider's key from `.env` itself, as above. A key that the shell exported before the loop started still reaches the run.
+
 `--provider` and `--max-budget-usd` work only with Claude Code, so the script refuses them with `--cli agy`. `agy usage` shows how much quota is left.
 
 ## Data sent to the provider

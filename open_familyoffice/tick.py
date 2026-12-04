@@ -17,7 +17,9 @@ tick does this, in order:
    and logs the pull. A pull that fails is logged, and the tick goes on.
 3. **Strategies.** Each live strategy acts on its newest closed bar in a due period. It records a
    backtest's decision at that bar's start and fills at its close (:func:`act_strategy`, #1235,
-   #1262).
+   #1262). A prediction-market strategy records its orders instead. It records them at the
+   replay's newest decision time, with its paper account's new periods
+   (:func:`contract_paper.act`, #1755).
 4. **Portfolios.** A live portfolio acts at the start of the newest closed bar in each period of
    its holdings' finest horizon (:func:`act_portfolio`, #1262). Its strategies are all live
    (:func:`units.load` checks it). It combines each strategy's targets as of that bar by its
@@ -38,7 +40,7 @@ from pathlib import Path
 
 from labinacan.progress import Stages, quiet
 
-from open_familyoffice import holdings, insiders, wikipedia
+from open_familyoffice import contract_paper, event_replay, holdings, insiders, wikipedia
 from open_familyoffice import strategies as code
 from open_familyoffice.fetchers import FETCHERS, ROOTED, Fetcher, FetchSkipped, clear_xbrl
 from open_familyoffice.graphs import HORIZON, Graph, graph
@@ -91,7 +93,12 @@ def _active_needs(registry: Registry) -> dict[Series, list[str]]:
     for s in registry.strategies.values():
         if s.status not in ACTIVE:
             continue
-        sources = [registry.tickers[t].sources for t in s.tickers]
+        # An hourly strategy reads a ticker's hourly source too, when it has one (#1360).
+        sources = [(*registry.tickers[t].sources, registry.tickers[t].price(bar_horizon(s.horizon)))
+                   for t in s.tickers]  # fmt: skip
+        # A prediction-market series is pulled once a day, whatever the horizon (#1495).
+        contracts = {x for t, group in zip(s.tickers, sources, strict=True)
+                     if registry.tickers[t].market == PREDICTION for x in group}  # fmt: skip
         # Skip non-bar ticker sources: sec-xbrl CIKs, index-history symbols, and football-data
         # match tables (#828, #865, #742).
         tickers = [
@@ -101,8 +108,9 @@ def _active_needs(registry: Registry) -> dict[Series, list[str]]:
             if x.dataset not in (code.XBRL, code.INDEX, "football-data")
         ]
         for source in [*tickers, *s.datasets, *code.filed(registry, s)]:
-            # Form 4 sums and page views have daily bars only, pulled once a day (#908, #1334).
-            if source.dataset in code.DAILY_ONLY:
+            # Form 4 sums, page views and prediction-market series have daily bars only, pulled
+            # once a day (#908, #1334, #1495).
+            if source.dataset in code.DAILY_ONLY or source in contracts:
                 wanted.setdefault((source, DAILY), []).append(DAILY)
             else:
                 wanted.setdefault((source, bar_horizon(s.horizon)), []).append(s.horizon)
@@ -295,6 +303,9 @@ def act_portfolio(registry: Registry, store: Store, portfolio_id: str, now: date
         What happened: "acted", "not due", "no new bar", or why it can't act yet.
     """
     p = registry.portfolios[portfolio_id]
+    for h in p.holdings:  # its ledger has orders, not targets (#1755)
+        if event_replay.is_contracts(registry, registry.strategies[h.strategy]):
+            return f"{h.strategy} trades contracts, which a paper portfolio can't hold yet"
     at = portfolio_decision_time(registry, store, p, now)
     if isinstance(at, str):
         return at
@@ -348,7 +359,11 @@ def run(
         raise ValueError(f"no fetcher for dataset(s): {', '.join(missing)}")
     report = Report(pulls=pull(store, fetchers, needs(registry), now))
     for s in registry.strategies.values():
-        if s.status == LIVE:
+        if s.status != LIVE:
+            continue
+        if event_replay.is_contracts(registry, s):  # a list of orders, not targets (#1755)
+            report.actions[f"strategies/{s.id}"] = contract_paper.act(registry, store, s, now)
+        else:
             report.actions[f"strategies/{s.id}"] = act_strategy(registry, store, s, now,
                                                                 implementation)  # fmt: skip
     for p in registry.portfolios.values():

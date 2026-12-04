@@ -78,3 +78,7 @@ Recorded under `wanted` in the YAML:
 ## Literature
 
 Lown and Morgan (2006) is not in `docs/literature/` and no open issue covers it, so a literature issue was opened for it: #1628.
+
+## Note, 2026-12-03
+
+The family has a second trial, `vwehx-lending-standards`: the same rule on the Vanguard High-Yield Corporate Fund from 1990. This record now counts 2 trials. Its deflated Sharpe ratio is 0.964, still above 0.95, so the verdict is still `paper trade`. Over 1990–2026, the revision found the same as this unit: outside 2007–2009, the rule's Sharpe ratio equals the fund's.

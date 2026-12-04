@@ -1,0 +1,35 @@
+{
+  "id": "draw-1203131935",
+  "drawn_at": "2026-12-03T13:19:35.937598+00:00",
+  "seed": 937598,
+  "kind": "strategies",
+  "mode": "explore",
+  "market": "sports betting",
+  "horizon": "daily",
+  "unit": null,
+  "notes": [],
+  "redraws": [
+    "market futures options: no registered dataset prices it",
+    "market options: no registered dataset prices it"
+  ],
+  "suggestions": {
+    "tickers": [
+      "D2",
+      "F2",
+      "G1",
+      "SP2",
+      "I2"
+    ],
+    "datasets": [
+      "football-data"
+    ],
+    "signals": [
+      "sec-text",
+      "optionsdx",
+      "sec-insiders",
+      "sec-13f",
+      "spinco-prices-av"
+    ]
+  },
+  "branch": "experiment/draw-1203131935"
+}

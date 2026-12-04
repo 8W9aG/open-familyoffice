@@ -1,0 +1,30 @@
+name: Fade a day's large move in Kalshi's Fed, CPI and payrolls markets, read from each day's volume-weighted price
+description: "A revision of kalshi-daily-reversal, which read a day's move from single trades. Each day, for each Kalshi Fed, CPI and payrolls market that closes within 30 days, it compares the volume-weighted yes price of the last day's trades with that of the day before, when each day traded at least 100 contracts. After a rise of 10c or more it buys no, and after a fall of 10c or more it buys yes, when the yes price is from 15c to 85c, with 2% of the bankroll, as a taker who pays Kalshi's fee. It holds each contract to its payout. The benchmark is cash. It is prelive: it trades nothing until promoted."
+horizon: daily
+status: prelive
+tickers: [KALSHI-FED, KALSHI-CPI, KALSHI-PAYROLLS]
+benchmark: cash
+family: kalshi-daily-reversal
+parameters:
+  days_to_close: 30
+  lookback: 1
+  min_contracts: 100
+  move: 0.10
+  cap: 0.85
+  stake: 0.02
+source:
+  cite: Sung et al. (2019)
+  published: 2019
+wanted:
+  - dataset: historical order book
+    provider: Kalshi
+    access: paid
+    adds: "The best bid and ask with their sizes over each market's life, in place of trades alone."
+    expected: "A day's move read from the mid-quote over the day, and fills on the 95 of 213 orders that found no later taker trade on their side, which would lift the mean exposure of 0.66% over the harness's least of 1%."
+    impact: high
+  - dataset: news events
+    provider: GDELT
+    access: free
+    adds: "A count of news on the Fed, CPI or payrolls on each day, known by the decision."
+    expected: "A move faded only on a day with no news, which separates the order pressure that the mechanism says reverses from news, which may hold, as kalshi-momentum's CPI moves did."
+    impact: medium

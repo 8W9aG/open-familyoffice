@@ -29,7 +29,18 @@ from datetime import datetime, timedelta
 from pathlib import Path
 from typing import Any
 
-from open_familyoffice.units import ECONOMIC, HORIZONS, MARKETS, WEIGHTINGS, Registry, Strategy
+from open_familyoffice.units import (
+    ECONOMIC,
+    HORIZONS,
+    HOURLY,
+    MARKETS,
+    PREDICTION,
+    SHARED_POOL,
+    SPORTS_BETTING,
+    WEIGHTINGS,
+    Registry,
+    Strategy,
+)
 
 LEDGER = Path("registry/draws")  # one file per draw, <id>.json, so no two draws touch one file
 KIND_ODDS = (("strategies", 10), ("portfolios", 1))  # the maintainer's 10 to 1
@@ -217,6 +228,9 @@ def _horizon(rng: random.Random, registry: Registry, d: Draw, built: Sequence[An
              held: set[tuple[str, str]]) -> None:  # fmt: skip
     """Stage 4: the horizon, drawn again while no dataset prices the market at it.
 
+    Some markets have no ticker with an hourly source (``Ticker.hourly``). An hourly draw in one
+    gets a note: its backtest has only about two years of Yahoo's hourly bars (#1360).
+
     Args:
         rng: The draw's random generator.
         registry: The registry.
@@ -232,6 +246,11 @@ def _horizon(rng: random.Random, registry: Registry, d: Draw, built: Sequence[An
         horizon = rng.choices(options, _weights(options, counts, mine))[0]
         if horizon in can:
             d.horizon = horizon
+            if horizon == HOURLY and not any(t.hourly for t in registry.tickers.values()
+                                             if t.market == d.market):  # fmt: skip
+                d.notes.append(f"horizon hourly: no ticker in {d.market} has a long hourly "
+                               "source, so a backtest reads about 730 days of Yahoo's "
+                               "hourly bars, too few to judge (#1360)")  # fmt: skip
             return
         d.redraws.append(f"horizon {horizon}: no registered dataset prices {d.market} at it")
         options.remove(horizon)
@@ -307,6 +326,10 @@ def _least(rng: random.Random, ids: Iterable[str], used: Counter[str]) -> list[s
 def _portfolio(rng: random.Random, registry: Registry, d: Draw) -> dict[str, list[str]]:
     """An explore portfolio's strategies, one in the market at least, and its weighting.
 
+    A portfolio that holds a strategy of a betting or prediction market never draws the shared
+    pool (#1427), whatever the draw's market. Its members are sleeves, which have no targets
+    for the pool to read (#1709).
+
     Args:
         rng: The draw's random generator.
         registry: The registry.
@@ -320,7 +343,11 @@ def _portfolio(rng: random.Random, registry: Registry, d: Draw) -> dict[str, lis
     first = rng.choice(inside)
     rest = [s for s in ids if s != first]
     held = [first, *rng.sample(rest, rng.randint(1, min(5, len(rest))))]
-    return {"strategies": sorted(held), "weighting": [rng.choice(WEIGHTINGS)]}
+    # A betting or contract member makes the portfolio sleeves, not targets: no shared pool.
+    replayed = {SPORTS_BETTING, PREDICTION}
+    bets = any(markets_of(registry, registry.strategies[s]) & replayed for s in held)
+    rules = [w for w in WEIGHTINGS if not (bets and w == SHARED_POOL)]
+    return {"strategies": sorted(held), "weighting": [rng.choice(rules)]}
 
 
 # The ledger

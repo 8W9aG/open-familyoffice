@@ -1,0 +1,4 @@
+credit: Wołyniak & Ślepaczuk, 2026
+section: 'Evaluation: Sharpe inference and overfitting'
+status: planned
+why: 'Seven frozen forecast models on hourly bitcoin all lose to cash after 10 bp costs, and a lower MAE gives no better result. Supports judging trades, not forecast error. Its timing placebo is #1675.'

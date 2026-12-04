@@ -1,0 +1,8 @@
+name: Alpha Vantage daily prices, delisted stocks included
+description: "Alpha Vantage's daily bars from `TIME_SERIES_DAILY_ADJUSTED`, for stocks that Yahoo drops: the S&P 100's departed members (#1352). Alpha Vantage keeps a delisted symbol's history, from 1999-11 at the earliest, to its last trading day. It gives no delisting return, only the last close. The bars take Yahoo's fields, adjusted for each later split as Yahoo's are. A symbol can name a window of dates, `SYMBOL@FROM..TO`, which keeps one company's bars when a symbol passed to another company, or cuts a bad bar. A failed company that went on trading over the counter is read under that symbol, such as BBBYQ for BBBY (`alpha_vantage_prices.OTC`). The survivorship is unknown, not free: with the premium key on 2026-12-03, `LISTING_STATUS` listed only 65 delistings by 2010-06-30 and 431 by 2014-07-10, and it misses Lehman Brothers, Bear Stearns, Washington Mutual, Wachovia, SVB, First Republic and Bed Bath & Beyond (#1352). A symbol that passed to another company returns only the later company's history. The maintainer decided on #1352 that the site may show results derived from these prices, but no prices. It needs a premium key, set as ALPHA_VANTAGE_API_KEY."
+provider: Alpha Vantage Inc.
+url: https://www.alphavantage.co/documentation/#dailyadj
+access: key
+survivorship: unknown
+publish: derived
+frequencies: [daily]

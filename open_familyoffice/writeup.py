@@ -15,6 +15,13 @@ from __future__ import annotations
 
 import re
 from dataclasses import dataclass
+from pathlib import Path
+from typing import Any
+
+from labinacan.site.maths import enable_maths
+from labinacan.site.pii import redact_text
+from markdown_it import MarkdownIt
+from markupsafe import Markup
 
 HEADING = "In brief"  # the heading of the summary's section
 LABELS = ("Claim", "Rule", "Result")  # the summary's lines, in their order
@@ -68,3 +75,48 @@ def split(text: str) -> tuple[Brief | None, str]:
         )
     claim, rule, result = (m.group(2).strip() for m in items if m)
     return Brief(claim, rule, result), text[: found.start()] + text[found.end() :]
+
+
+def render(root: Path, kind: str, unit_id: str) -> dict[str, Any]:
+    """Render an optional companion Markdown write-up ``registry/<kind>/<id>.md`` to HTML.
+
+    The write-up's summary (#1354) is taken out and rendered apart. The
+    page shows it as "In brief", and the rest behind "Read the full write-up".
+
+    Args:
+        root: The registry folder.
+        kind: Unit kind.
+        unit_id: Unit slug.
+
+    Returns:
+        ``writeup``, the write-up's HTML without its summary, or None when no companion
+        Markdown file exists. ``brief``, the summary's lines as (label, inline HTML)
+        pairs, or None when the write-up has no summary. The HTML is
+        :class:`~markupsafe.Markup`: the renderer escapes the Markdown's raw HTML.
+    """
+    path = root / kind / f"{unit_id}.md"
+    if not path.is_file():
+        return {"writeup": None, "brief": None}
+    md = MarkdownIt("commonmark", {"html": False}).enable("table")
+    enable_maths(md)
+    # UTF-8 is explicit for non-UTF-8 locales, which is equivalent on UTF-8 hosts.
+    text = redact_text(path.read_text(encoding="utf-8"))  # pragma: no mutate
+    brief, rest = split(text)
+    lines = None
+    if brief is not None:
+        lines = [(label, _escaped(md.renderInline(getattr(brief, label.lower()))))
+                 for label in LABELS]  # fmt: skip
+    return {"writeup": _escaped(md.render(rest)), "brief": lines}
+
+
+def _escaped(html: str) -> Markup:
+    """HTML from the write-up's renderer, marked safe for the templates.
+
+    Args:
+        html: The renderer's output. The renderer runs with ``html`` off, so it escapes
+            any raw HTML in the Markdown.
+
+    Returns:
+        The same HTML, as Markup.
+    """
+    return Markup(html)  # noqa: S704 (the renderer escapes the Markdown's raw HTML)

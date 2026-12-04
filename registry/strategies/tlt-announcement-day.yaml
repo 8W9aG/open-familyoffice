@@ -1,0 +1,51 @@
+name: Long Treasuries on payroll and PPI release days
+description: "A revision of ief-announcement-day. Jones, Lamont and Lumsdaine (1998) found that Treasury bonds earn their premium over bills on payroll and PPI release days, and that the premium grows with maturity. It holds TLT (iShares 20+ year Treasury bond ETF), with dividends reinvested, from the close of the day before each Employment Situation (macro-calendar release.50) or PPI (release.46) release, at 08:30 ET, to the close of the release day, and three-month Treasury bills otherwise. A Monday release is missed. The benchmark is cash (DTB3). It is prelive: it trades nothing until promoted."
+horizon: daily
+status: prelive
+family: ief-announcement-day
+tickers: [TLT]
+benchmark: cash
+datasets:
+  - {dataset: macro-calendar, symbol: release.50}
+  - {dataset: macro-calendar, symbol: release.46}
+parameters:
+  lead_hours: 48
+  near_hours: 24
+rule:
+  score:
+    price: {dividends: reinvested}
+  when:
+    or:
+      of:
+        - and:
+            of:
+              - before: {dataset: macro-calendar, symbol: release.50, hours: lead_hours, field: released}
+              - not:
+                  of:
+                    before: {dataset: macro-calendar, symbol: release.50, hours: near_hours, field: released}
+        - and:
+            of:
+              - before: {dataset: macro-calendar, symbol: release.46, hours: lead_hours, field: released}
+              - not:
+                  of:
+                    before: {dataset: macro-calendar, symbol: release.46, hours: near_hours, field: released}
+  sizing:
+    weights: equal
+    side: long
+source:
+  cite: Jones, Lamont and Lumsdaine (1998)
+  sample_end: 1993-12-31
+  published: 1998
+wanted:
+  - dataset: tlt-quoted-spreads
+    provider: "NYSE TAQ / iShares"
+    access: paid
+    adds: "TLT's daily quoted bid/ask spread from its listing in 2002, in place of the spread estimated from each day's high, low and close."
+    expected: "Removes the cost estimate's bias on news days, which are the only days this rule trades."
+    impact: medium
+  - dataset: treasury-constant-maturity-daily-returns
+    provider: "FRED H.15 (DGS30) with a duration model, or CRSP Treasury"
+    access: free
+    adds: "Daily returns of the 30-year constant-maturity Treasury from 1977, the instrument the paper used."
+    expected: "Repeats the paper's own test in its sample and extends it, so the in-sample and out-of-sample halves can be compared on one instrument."
+    impact: medium

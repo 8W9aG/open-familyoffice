@@ -11,3 +11,6 @@ spread:
   since: 2001-04-09
   source: https://www.ishares.com/us/products/239637/ishares-msci-emerging-markets-etf
   checked: 2026-11-29
+hourly:
+  dataset: alpha-vantage-intraday
+  symbol: EEM

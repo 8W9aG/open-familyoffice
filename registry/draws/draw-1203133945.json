@@ -1,0 +1,35 @@
+{
+  "id": "draw-1203133945",
+  "drawn_at": "2026-12-03T13:39:45.005275+00:00",
+  "seed": 5275,
+  "kind": "strategies",
+  "mode": "explore",
+  "market": "prediction markets",
+  "horizon": "quarterly",
+  "unit": null,
+  "notes": [],
+  "redraws": [
+    "market options: no registered dataset prices it",
+    "market futures options: no registered dataset prices it"
+  ],
+  "suggestions": {
+    "tickers": [
+      "POLYMARKET-BTC-DAILY",
+      "KALSHI-CPI",
+      "KALSHI-PAYROLLS",
+      "KALSHI-FED"
+    ],
+    "datasets": [
+      "kalshi",
+      "polymarket"
+    ],
+    "signals": [
+      "football-data",
+      "coinbase-exchange",
+      "alpha-vantage",
+      "norgate-futures",
+      "databento-cme"
+    ]
+  },
+  "branch": "experiment/draw-1203133945"
+}

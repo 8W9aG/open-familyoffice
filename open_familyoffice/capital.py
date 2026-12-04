@@ -13,21 +13,29 @@ weighted sum (:func:`pool_use`), before any trades net out.
   gross exposure, ``metrics.capital_efficiency``.
 
 The weights are an argument, so that the score (#596) can pass the pool's own.
+
+A shared pool (#1427) also reports each strategy's mean capital used. It also reports the
+share of periods in which the pool scaled the requests down (:func:`pool_report`).
 """
 
 from __future__ import annotations
 
+import statistics
 from collections.abc import Callable, Mapping, Sequence
 from functools import partial
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
 
 from open_familyoffice.evaluation import Estimate
 from open_familyoffice.metrics import bootstrap_se, capital_efficiency
+from open_familyoffice.portfolio_weights import scaled_down
+from open_familyoffice.weightings import SHARED_POOL
 
 if TYPE_CHECKING:  # the harness imports the portfolio module, which imports this one
     from open_familyoffice.harness import Run
 
 BLOCK = 5  # the bootstrap's block length at most, as the verdict's case uses
+CAPITAL_USED = "capital used "  # then a strategy's id: its mean capital in a shared pool
+SCALED_DOWN = "pool scaled down"  # the share of periods in which a shared pool scaled down
 
 
 def gross(run: Run) -> list[float]:
@@ -202,3 +210,49 @@ def report(alone: Mapping[str, Run], weights: Mapping[str, float],
             return_on_capital(run.returns, g), error(partial(_drawn_return, g, run.returns))
         )
     return out  # fmt: skip
+
+
+def pool_report(path: Mapping[str, Sequence[float]], demands: Mapping[str, Sequence[float]],
+                cap: float | None) -> dict[str, Estimate]:  # fmt: skip
+    """A shared pool's capital use: each strategy's mean capital, and how often it scaled down.
+
+    Args:
+        path: Each strategy's weight in each period, by its id (``portfolios.in_force``).
+        demands: Each strategy's demand in each period, on the same periods, by its id.
+        cap: The most capital that one strategy can take, or None for no cap.
+
+    Returns:
+        "capital used <id>" for each strategy: the mean of its weight times its demand, as
+        a share of capital. And "pool scaled down": the share of periods in which the
+        requests asked for more than the pool holds. Both are 0 with no periods.
+
+    Examples:
+        >>> r = pool_report({"a": [1.0, 0.5], "b": [0.0, 0.5]}, {"a": [0.5, 1.0], "b": [0.0, 1.0]},
+        ...                 None)
+        >>> r["capital used a"].value, r["capital used b"].value, r["pool scaled down"].value
+        (0.5, 0.25, 0.5)
+    """
+    n = len(next(iter(path.values()), ()))
+    out = {f"{CAPITAL_USED}{sid}": Estimate(statistics.fmean(
+        [w * d for w, d in zip(ws, demands[sid], strict=True)]) if n else 0.0)
+        for sid, ws in sorted(path.items())}  # fmt: skip
+    scaled = [scaled_down({sid: ds[k] for sid, ds in demands.items()}, cap) for k in range(n)]
+    out[SCALED_DOWN] = Estimate(statistics.fmean(scaled) if n else 0.0)
+    return out
+
+
+def used_by(unit: Any, metrics: Mapping[str, float]) -> dict[str, float] | None:
+    """A shared pool's capital used by each strategy, from its recorded metrics (#1427).
+
+    Args:
+        unit: A strategy or a portfolio.
+        metrics: Its recorded backtest's metrics, by name.
+
+    Returns:
+        Each held strategy's mean capital used, by its id, for a portfolio that weighs by the
+        shared pool, or None for any other unit. A strategy with no number is left out.
+    """
+    if getattr(unit, "weighting", None) != SHARED_POOL:
+        return None
+    names = {h.strategy: f"{CAPITAL_USED}{h.strategy}" for h in unit.holdings}
+    return {sid: metrics[name] for sid, name in names.items() if name in metrics}

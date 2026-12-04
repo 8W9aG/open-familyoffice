@@ -95,3 +95,5 @@ Sorting all 47 post-warmup quarters by trailing 90-day annualized volatility of 
 ## Literature issues opened
 
 None new. Moreira & Muir (2017) and Harvey et al. (2018) are reviewed in `docs/literature/`, and Liu & Tsyvinski (2021) is tracked in #1158.
+
+**2026-12-03 (#1701):** BTC-USD and ETH-USD now take their prices from Coinbase Exchange, a regulated venue, not from Yahoo Finance's composite of crypto exchanges. So the rerun starts on 2016-01-02, not 2015-01-02. The Sharpe ratio went from +0.99 to +1.11. The verdict doesn't change: paper trade.

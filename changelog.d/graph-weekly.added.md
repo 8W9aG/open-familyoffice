@@ -1,0 +1,1 @@
+- Added a `weekly` frequency to the dependency graph (`panel.FREQUENCIES`), read on each Sunday, so a weekly FRED series such as initial claims (`ICSA`) can join it.

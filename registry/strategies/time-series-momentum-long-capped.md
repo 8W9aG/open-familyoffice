@@ -69,3 +69,5 @@ Mean gross exposure was 78.8%. Costs came to 14.9% of capital.
 ## Literature issues opened
 
 None. Its sources are reviewed already.
+
+**2026-12-03 (#1701):** BTC-USD now takes their prices from Coinbase Exchange, a regulated venue, not from Yahoo Finance's composite of crypto exchanges. The Sharpe ratio went from +0.54 to +0.52. The verdict doesn't change: rejected.

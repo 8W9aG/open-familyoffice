@@ -1,0 +1,182 @@
+"""Tests for portfolios of event-contract strategies, which ``betting_portfolios`` evaluates."""
+
+from __future__ import annotations
+
+from collections.abc import Mapping, Sequence
+from datetime import UTC, datetime, timedelta
+from pathlib import Path
+from typing import Any
+
+import pytest
+from click.testing import CliRunner
+
+from open_familyoffice import betting_portfolios, cli, event_replay, kalshi, units
+from open_familyoffice.betting_portfolios import BETS, CONTRACTS, PRICES
+from open_familyoffice.cash import RISK_FREE
+from open_familyoffice.event_replay import YES, Contract, Order
+from open_familyoffice.prediction_series import PAYOUT
+from open_familyoffice.store import Bar, Store
+from open_familyoffice.units import Dataset, Holding, Portfolio, Registry, Source, Strategy, Ticker
+
+T0 = datetime(2024, 1, 1, tzinfo=UTC)
+NOW = datetime(2024, 3, 1, tzinfo=UTC)
+SEEN = datetime(2024, 6, 1, tzinfo=UTC)
+
+
+def _at(days: float) -> datetime:
+    return T0 + timedelta(days=days)
+
+
+def _strategy(sid: str, tickers: tuple[str, ...], horizon: str = "monthly",
+              params: Mapping[str, Any] | None = None) -> Strategy:  # fmt: skip
+    return Strategy(sid, sid, "D.", horizon, "prelive", tickers, (), dict(params or {}),
+                    benchmark="cash")  # fmt: skip
+
+
+def _registry(*strategies: Strategy, portfolio: Portfolio | None = None) -> Registry:
+    sets = {
+        name: Dataset(
+            name, name, "d", "p", "https://example.com", "free", ("daily",), "free", "derived"
+        )  # fmt: skip
+        for name in ("kalshi", "football-data", "prices")
+    }
+    tickers = {
+        "KXCPI": Ticker("KXCPI", "CPI", "prediction markets", "Kalshi", True, "USD",
+                        (Source("kalshi", "KXCPI"),)),
+        "KXFED": Ticker("KXFED", "Fed", "prediction markets", "Kalshi", True, "USD",
+                        (Source("kalshi", "KXFED"),)),
+        "E0": Ticker("E0", "E0", "sports betting", "f", True, "GBP",
+                     (Source("football-data", "E0"),)),
+        "SPY": Ticker("SPY", "SPY", "equities", "y", True, "USD", (Source("prices", "SPY"),)),
+    }  # fmt: skip
+    folios = {portfolio.id: portfolio} if portfolio else {}
+    return Registry(sets, tickers, {s.id: s for s in strategies}, folios)
+
+
+def _folio(*ids: str, weighting: str | None = None) -> Portfolio:
+    return Portfolio("p", "P", "D", "prelive", tuple(Holding(i, None) for i in ids),
+                     weighting=weighting)  # fmt: skip
+
+
+def _buy_yes(at: datetime, open_: Sequence[Contract], params: Mapping[str, Any], state: Any):
+    return [Order(c.market, YES, float(params.get("stake", 0.1))) for c in open_], state
+
+
+def _fill(store: Store) -> None:
+    """Two series with one market each. Both sides trade each day, and each market pays 1."""
+    for series, market, closes in (("KXCPI", "A", 20), ("KXFED", "F", 30)):
+        opened = Bar(_at(0).isoformat(), {market: _at(closes).timestamp()})
+        store.record(Source("kalshi", series), [opened], SEEN)
+        bars = []
+        for day in range(closes):
+            t = _at(day) + timedelta(hours=1)
+            for k, taker in enumerate((1.0, 0.0)):
+                trade = {kalshi.PRICE: 0.5, kalshi.SIZE: 1e6, kalshi.YES_TAKER: taker}
+                bars.append(Bar((t + timedelta(minutes=k)).isoformat(), trade))
+        bars.append(Bar(_at(closes + 1).isoformat(), {PAYOUT: 1.0}))
+        store.record(Source("kalshi", market), bars, SEEN)
+    for k in range(60):  # each day's bill rate, known that day
+        store.record(RISK_FREE, [Bar(_at(k).isoformat(), {"value": 4.0})], _at(k))
+
+
+def test_held_kind_tells_bets_contracts_and_prices_apart_and_calls_any_mix_mixed():
+    cpi, bet, price = (_strategy("c", ("KXCPI",)), _strategy("b", ("E0",)),
+                       _strategy("s", ("SPY",)))  # fmt: skip
+    reg = _registry(cpi, bet, price)
+    assert betting_portfolios.held_kind(reg, _folio("c")) == CONTRACTS
+    assert betting_portfolios.held_kind(reg, _folio("b")) == BETS
+    assert betting_portfolios.held_kind(reg, _folio("s")) == PRICES
+    for mix in (("c", "s"), ("b", "c"), ("b", "c", "s")):  # sleeves of each kind (#1709)
+        assert betting_portfolios.held_kind(reg, _folio(*mix)) == betting_portfolios.MIXED
+
+
+def test_contract_replays_runs_each_strategy_on_its_own_series_at_its_step(monkeypatch):
+    a = _strategy("a", ("KXCPI",), params={"stake": 0.2})
+    b = _strategy("b", ("KXFED", "KXCPI"), horizon="hourly")
+    reg = _registry(a, b)
+    own = {Source("kalshi", "KXCPI"): ["cpi1", "cpi2"], Source("kalshi", "KXFED"): ["fed"]}
+    asked = []
+
+    def spy(contracts, step, params, at, bills, *, every):
+        asked.append((list(contracts), step, params, at, bills, every))
+        return len(asked)
+
+    monkeypatch.setattr(event_replay, "replay", spy)
+    bills = [{"time": "t"}]
+    runs = betting_portfolios.contract_replays(reg, _folio("a", "b"), own.__getitem__,
+                                               {"a": "step a", "b": "step b"}, NOW, bills)  # type: ignore[arg-type]  # fmt: skip
+    assert runs == {"a": 1, "b": 2}
+    assert asked[0] == (["cpi1", "cpi2"], "step a", {"stake": 0.2}, NOW, bills, event_replay.DAY)
+    # b reads its series in its tickers' order, and an hourly strategy decides each hour.
+    assert asked[1] == (["fed", "cpi1", "cpi2"], "step b", {}, NOW, bills, timedelta(hours=1))
+
+
+def test_evaluate_contracts_replays_each_sleeve_and_counts_the_filled_orders(
+        tmp_path: Path, monkeypatch):  # fmt: skip
+    store = Store(tmp_path)
+    _fill(store)
+    a, b = _strategy("a", ("KXCPI",)), _strategy("b", ("KXFED",), params={"stake": 0.05})
+    reg = _registry(a, b)
+    monkeypatch.setattr(event_replay, "step_for", lambda s: _buy_yes)
+    ev = betting_portfolios.evaluate_contracts(reg, _folio("a", "b", weighting="equal"), store,
+                                               NOW)  # fmt: skip
+    assert ev.kind == "portfolios" and ev.unit == "p"
+    assert set(ev.members) == {"a", "b"} and len(ev.members["a"]) == len(ev.series)
+    alone = event_replay.replay(event_replay.load(store, [Source("kalshi", "KXFED")], NOW),
+                                _buy_yes, b.parameters, NOW, store.records(RISK_FREE))  # fmt: skip
+    # On each of its own days, the sleeve's return is its replay's return alone.
+    mine = dict(zip([t for t, _r, _b in ev.series], ev.members["b"], strict=True))
+    assert [mine[t] for t in alone.times] == pytest.approx(list(alone.returns))
+    filled = alone.filled + event_replay.replay(
+        event_replay.load(store, [Source("kalshi", "KXCPI")], NOW), _buy_yes, a.parameters, NOW,
+        store.records(RISK_FREE)).filled  # fmt: skip
+    assert filled > 0 and ev.metrics["bets"].value == float(filled)
+    assert {c.name: c for c in ev.checks}["risk-free rate"].passed is True
+
+
+def test_contract_runs_load_each_series_with_its_ticker_s_fee_venue(tmp_path: Path, monkeypatch):
+    store = Store(tmp_path)
+    _fill(store)
+    reg = _registry(_strategy("a", ("KXCPI",)), _strategy("b", ("KXFED",)))
+    reg.tickers["KXFED"].fees = "polymarket-geopolitics"  # a venue with no taker fee (#1752)
+    monkeypatch.setattr(event_replay, "step_for", lambda s: _buy_yes)
+    runs = betting_portfolios.contract_runs(reg, _folio("a", "b"), store, NOW,
+                                            store.records(RISK_FREE))  # fmt: skip
+    assert runs["b"].filled > 0 and runs["b"].fees == 0.0
+    assert runs["a"].fees > 0  # KXCPI names no fees, so it pays Kalshi's
+
+
+def test_evaluate_contracts_refuses_a_strategy_with_no_step_or_a_series_with_no_bars(
+        tmp_path: Path, monkeypatch):  # fmt: skip
+    store = Store(tmp_path)
+    reg = _registry(_strategy("a", ("KXCPI",)), _strategy("b", ("KXFED",)))
+    monkeypatch.setattr(event_replay, "step_for", lambda s: None if s.id == "b" else _buy_yes)
+    with pytest.raises(ValueError, match="^no contract step\\(\\) in strategies/ for b$"):
+        betting_portfolios.evaluate_contracts(reg, _folio("a", "b"), store, NOW)
+    monkeypatch.setattr(event_replay, "step_for", lambda s: _buy_yes)
+    with pytest.raises(ValueError, match=f"^no bars in {tmp_path} for KXCPI, KXFED$"):
+        betting_portfolios.evaluate_contracts(reg, _folio("a", "b"), store, NOW)
+
+
+def _command(monkeypatch, tmp_path: Path, reg: Registry) -> Any:
+    monkeypatch.setattr(units, "load", lambda *_a: reg)
+    monkeypatch.setattr(event_replay, "step_for", lambda s: _buy_yes)
+    return CliRunner().invoke(cli.main, ["evaluate-portfolio", "p", "--store", str(tmp_path)])
+
+
+def test_the_command_evaluates_a_contract_portfolio_and_records_it(tmp_path: Path, monkeypatch):
+    _fill(Store(tmp_path))
+    folio = _folio("a", "b")
+    reg = _registry(_strategy("a", ("KXCPI",)), _strategy("b", ("KXFED",)), portfolio=folio)
+    out = _command(monkeypatch, tmp_path, reg)
+    assert out.exit_code == 0, out.output
+    assert out.output.startswith("p: ") and "pass  risk-free rate" in out.output
+    [kept] = Store(tmp_path).evaluations("portfolios", "p")
+    assert set(kept.members) == {"a", "b"}
+
+
+def test_the_command_says_why_it_can_t_evaluate_a_contract_portfolio(tmp_path: Path,
+                                                                    monkeypatch):  # fmt: skip
+    folio = _folio("a")
+    out = _command(monkeypatch, tmp_path, _registry(_strategy("a", ("KXCPI",)), portfolio=folio))
+    assert out.exit_code == 1 and f"Error: no bars in {tmp_path} for KXCPI" in out.output

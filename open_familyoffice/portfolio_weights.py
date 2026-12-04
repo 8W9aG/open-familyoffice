@@ -2,6 +2,9 @@
 
 Every rule fits weights from trailing past bars with no look-ahead.
 Mean-return estimates are never used, following Ledoit and Wolf (2004) and López de Prado (2016).
+
+The shared pool (#1427) reads no past bars. It gives each strategy the capital that its
+targets use now, from one pool of capital (:func:`shared_pool`).
 """
 
 from __future__ import annotations
@@ -12,6 +15,10 @@ from collections.abc import Callable, Mapping, Sequence
 import numpy as np
 from scipy.cluster.hierarchy import leaves_list, linkage
 from scipy.spatial.distance import pdist
+
+from open_familyoffice.weightings import SHARED_POOL
+
+BUDGET = 1.0  # the shared pool's capital: a gross exposure of 1, not levered (#1427)
 
 
 def _book_series(
@@ -245,12 +252,93 @@ _WEIGHT_RULES = {
 }
 
 
+def demand(book: Mapping[str, float]) -> float:
+    """A strategy's demand for capital now: the gross exposure of its targets.
+
+    Args:
+        book: The strategy's target shares now, by ticker.
+
+    Returns:
+        The sum of the absolute shares. A short counts by its size.
+
+    Examples:
+        >>> demand({"SPY": 0.5, "TLT": -0.25})
+        0.75
+    """
+    return sum(abs(w) for w in book.values())
+
+
+def requests(demands: Mapping[str, float], cap: float | None) -> dict[str, float]:
+    """The capital that each strategy asks the shared pool for: its demand, at most the cap.
+
+    Args:
+        demands: Each strategy's demand now (:func:`demand`), by strategy id.
+        cap: The most capital that one strategy can take, or None for no cap.
+
+    Returns:
+        Each strategy's request, by its id.
+    """
+    limit = BUDGET if cap is None else cap
+    return {sid: min(d, limit) for sid, d in demands.items()}
+
+
+def scaled_down(demands: Mapping[str, float], cap: float | None) -> bool:
+    """Whether the shared pool scales the requests down: they ask for more than it holds.
+
+    Args:
+        demands: Each strategy's demand now (:func:`demand`), by strategy id.
+        cap: The most capital that one strategy can take, or None for no cap.
+
+    Returns:
+        True when the requests sum to more than :data:`BUDGET`.
+
+    Examples:
+        >>> scaled_down({"a": 0.75, "b": 0.5}, None), scaled_down({"a": 0.75, "b": 0.5}, 0.25)
+        (True, False)
+    """
+    return sum(requests(demands, cap).values()) > BUDGET
+
+
+def shared_pool(shares: Mapping[str, Mapping[str, float]], cap: float | None) -> dict[str, float]:
+    """Each strategy's weight in a shared pool of capital (#1427).
+
+    Each strategy asks for the gross exposure of its targets now, at most ``cap``. When the
+    requests fit in :data:`BUDGET`, each strategy gets its request. When they don't, each
+    request is scaled down pro rata, so that they sum to the budget. A strategy's weight
+    multiplies its shares, so it is its capital over its demand. An idle strategy asks for
+    nothing and gets a weight of 0. The capital that no one asks for stays in cash.
+
+    The rule reads only the targets now, so it has no window and no look-ahead.
+
+    Args:
+        shares: Each strategy's target shares now, by strategy id.
+        cap: The most capital that one strategy can take, or None for no cap.
+
+    Returns:
+        Each strategy's weight, by its id. The weights times the demands sum to 1 at most.
+
+    Examples:
+        >>> shared_pool({"a": {"SPY": 1.0}, "b": {}}, None)
+        {'a': 1.0, 'b': 0.0}
+        >>> shared_pool({"a": {"SPY": 1.0}, "b": {"TLT": 1.0}}, None)
+        {'a': 0.5, 'b': 0.5}
+        >>> shared_pool({"a": {"SPY": 1.0}, "b": {}}, 0.25)
+        {'a': 0.25, 'b': 0.0}
+    """
+    demands = {sid: demand(book) for sid, book in shares.items()}
+    asked = requests(demands, cap)
+    total = sum(asked.values())
+    scale = BUDGET / total if total > BUDGET else 1.0
+    return {sid: scale * r / demands[sid] if r > 0 else 0.0 for sid, r in asked.items()}
+
+
 def compute_weights(
     weighting: str | None,
     fixed: Mapping[str, float],
     shares: Mapping[str, Mapping[str, float]],
     closes: Mapping[str, Sequence[float]],
     window: int | None,
+    cap: float | None = None,
 ) -> dict[str, float]:
     """Dispatch a portfolio's weighting rule, falling back to ``fixed`` when unreadable.
 
@@ -260,10 +348,14 @@ def compute_weights(
         shares: Each strategy's target shares now, by strategy id.
         closes: Each ticker's past closes up to now.
         window: Trailing bar count for windowed weightings, or None.
+        cap: The most capital that one strategy takes in a shared pool, or None.
 
     Returns:
-        Mapping of strategy id to weight summing to 1.
+        Mapping of strategy id to weight. The weights sum to 1, except in a shared pool
+        (:func:`shared_pool`), where each weight is a multiplier of a strategy's shares.
     """
+    if weighting == SHARED_POOL:
+        return shared_pool({sid: shares.get(sid, {}) for sid in fixed}, cap)
     rule = _WEIGHT_RULES.get(weighting or "")
     if rule is None or window is None:
         return dict(fixed)

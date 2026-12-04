@@ -71,3 +71,5 @@ The `wanted` entry in the spec asks for quoted exchange spreads and a survivor-f
 ## Literature issues
 
 Liu, Tsyvinski and Wu (2022) is already reviewed in `docs/literature/crypto-risk-factors.md`. No new source was cited, so no new issue was opened.
+
+**2026-12-03 (#1701):** BTC-USD and ETH-USD now take their prices from Coinbase Exchange, a regulated venue, not from Yahoo Finance's composite of crypto exchanges. So the rerun starts on 2015-09-02, not 2014-11-02. The Sharpe ratio went from +0.69 to +0.92. The verdict doesn't change: candidate.

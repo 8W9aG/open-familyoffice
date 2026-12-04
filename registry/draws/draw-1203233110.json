@@ -1,0 +1,35 @@
+{
+  "id": "draw-1203233110",
+  "drawn_at": "2026-12-03T23:31:10.401423+00:00",
+  "seed": 401423,
+  "kind": "strategies",
+  "mode": "explore",
+  "market": "futures",
+  "horizon": "weekly",
+  "unit": null,
+  "notes": [],
+  "redraws": [
+    "market options: no registered dataset prices it",
+    "market futures options: no registered dataset prices it"
+  ],
+  "suggestions": {
+    "tickers": [
+      "6E",
+      "LE",
+      "CL",
+      "ES",
+      "NQ"
+    ],
+    "datasets": [
+      "yahoo-finance"
+    ],
+    "signals": [
+      "alpha-vantage",
+      "sec-13f",
+      "optionsdx",
+      "congress-trades",
+      "sec-text"
+    ]
+  },
+  "branch": "experiment/draw-1203233110"
+}

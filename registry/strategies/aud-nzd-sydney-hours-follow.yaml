@@ -1,0 +1,44 @@
+name: Short the Australian and New Zealand dollars for the Sydney session, after a fall overnight
+description: "A revision of aud-nzd-sydney-hours-fade, whose sessions after a large rise overnight earned less than the average Sydney session, and whose gate moved in the session. Acting on the bars from 08:00 to 15:00 Sydney time, it holds AUDUSD or NZDUSD short for the whole session from 09:00 to 17:00 only when, on the session's first bar, the pair's fall over the last 16 hours is more than one standard deviation of a 16-hour move (4 hourly standard deviations over the last 480 bars), and bills otherwise. The gate is read once at the open and kept to the close. The values are the family's, not tuned. The benchmark is three-month Treasury bills (cash). It is prelive: it trades nothing until promoted. Its hourly bars come from Yahoo, which keeps about 730 days of them. No free source has long hourly bars of currency pairs, so it waits for a paid one, such as Databento's CME data (#1360, #464, #1175)."
+horizon: hourly
+status: prelive
+benchmark: cash
+family: aud-nzd-sydney-hours-short
+tickers: [AUDUSD, NZDUSD]
+parameters:
+  h8: 8
+  h9: 9
+  h10: 10
+  h11: 11
+  h12: 12
+  h13: 13
+  h14: 14
+  h15: 15
+  h16: 16
+  lag1: 1
+  lag2: 2
+  lag3: 3
+  lag4: 4
+  lag5: 5
+  lag6: 6
+  lag7: 7
+  zero: 0
+  overnight: 16
+  vol_window: 480
+  floor: -4
+rule:
+  score: difference($zero, price)
+  when: "(clock(Australia/Sydney) >= $h8 and clock(Australia/Sydney) < $h9 and ratio(return(price, overnight), volatility(price, vol_window)) < $floor) or (clock(Australia/Sydney) >= $h9 and clock(Australia/Sydney) < $h10 and lag(ratio(return(price, overnight), volatility(price, vol_window)), lag1) < $floor) or (clock(Australia/Sydney) >= $h10 and clock(Australia/Sydney) < $h11 and lag(ratio(return(price, overnight), volatility(price, vol_window)), lag2) < $floor) or (clock(Australia/Sydney) >= $h11 and clock(Australia/Sydney) < $h12 and lag(ratio(return(price, overnight), volatility(price, vol_window)), lag3) < $floor) or (clock(Australia/Sydney) >= $h12 and clock(Australia/Sydney) < $h13 and lag(ratio(return(price, overnight), volatility(price, vol_window)), lag4) < $floor) or (clock(Australia/Sydney) >= $h13 and clock(Australia/Sydney) < $h14 and lag(ratio(return(price, overnight), volatility(price, vol_window)), lag5) < $floor) or (clock(Australia/Sydney) >= $h14 and clock(Australia/Sydney) < $h15 and lag(ratio(return(price, overnight), volatility(price, vol_window)), lag6) < $floor) or (clock(Australia/Sydney) >= $h15 and clock(Australia/Sydney) < $h16 and lag(ratio(return(price, overnight), volatility(price, vol_window)), lag7) < $floor)"
+  sizing:
+    weights: equal
+    side: sign
+source:
+  cite: Breedon and Ranaldo (2013)
+  published: 2013
+wanted:
+  - dataset: historical hourly FX bars
+    provider: Dukascopy
+    access: free
+    adds: "Hourly AUDUSD and NZDUSD bars from 2003, built from Dukascopy's tick data, in place of Yahoo Finance's hourly history, which starts in 2024."
+    expected: "About twenty years of Sydney sessions, so a rule that holds one session in six has enough held sessions, and the crises with large overnight falls, to separate a conditional pattern from noise."
+    impact: high
