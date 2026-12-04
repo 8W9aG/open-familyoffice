@@ -313,7 +313,7 @@ def _run_betting(
 def _run_contracts(
     registry: Any, unit: Any, root: Path, now: datetime
 ) -> tuple[Any, Any]:  # pragma: no cover (network and contract replay)
-    """Pull bill rates, then replay a prediction-market strategy on its contracts (#1496).
+    """Pull bills and signals, then replay a prediction-market strategy on its contracts (#1496).
 
     The series' markets come from the first store that holds every series. The stores are the
     strategy's store, the root store, and the staging folder of ``scripts/pull_series.py``.
@@ -341,7 +341,7 @@ def _run_contracts(
     if step is None:
         raise SystemExit(f"{unit.id} has no contract step() in strategies/")
     store = Store(root / unit.id)
-    plan = {(RISK_FREE, DAILY): DAILY}
+    plan = {(RISK_FREE, DAILY): DAILY, **{(s, DAILY): DAILY for s in unit.datasets}}
     seed_cache(Store(root / SHARED), plan)
     pull_through(store, Store(root / SHARED), FETCHERS, plan, now)
     sources = contracts.series_of(registry, unit)
@@ -358,6 +358,7 @@ def _run_contracts(
         now,
         bill_records=store.records(RISK_FREE, DAILY),
         family=recorded_family(registry, unit),
+        signals=contracts.signal_records(store, unit),
     )
     store.evaluate(result)
     return unit, result

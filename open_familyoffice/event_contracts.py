@@ -7,6 +7,11 @@ strategy on them (#1496).
 
 A Polymarket market has two outcomes, such as Up and Down. Here its first outcome is
 :data:`YES` and its second is :data:`NO`, and its payout is the first outcome's (#1752).
+
+A contract strategy can also read signals: the series that its spec's ``datasets`` names,
+such as FRED's GDPNow nowcast. At each decision, ``step`` gets each signal's bars as they
+were known then. They are in ``params[SIGNALS]``, by each signal's :class:`Source`
+(:func:`signal_records`, :func:`with_signals`).
 """
 
 from __future__ import annotations
@@ -20,7 +25,9 @@ from datetime import UTC, datetime, timedelta
 from typing import Any
 
 from open_familyoffice import kalshi, polymarket
+from open_familyoffice.fetchers import BACKFILL
 from open_familyoffice.prediction_series import PAYOUT
+from open_familyoffice.records import known_lines
 from open_familyoffice.store import Bar, Store
 from open_familyoffice.units import PREDICTION, Registry, Source, Strategy
 
@@ -29,6 +36,7 @@ FEE_VENUE = "kalshi"  # the costs.VENUES key of a series whose ticker names no f
 DATASETS = (kalshi.DATASET, polymarket.DATASET)  # the venues that the replay reads
 # The share of each matched trade that reverts on-chain, by dataset (#1752). None at Kalshi.
 HAIRCUTS = {polymarket.DATASET: polymarket.REVERT_HAIRCUT}
+SIGNALS = "signals"  # the key of the signals' bars in the params that step gets
 
 
 @dataclass(frozen=True)
@@ -224,6 +232,47 @@ def series_of(registry: Registry, strategy: Strategy) -> list[Source]:
             raise ValueError(f"{s.dataset}/{s.symbol}: the contract replay reads only "
                              f"{' and '.join(DATASETS)}")  # fmt: skip
     return found
+
+
+Signals = Mapping[Source, Sequence[dict[str, Any]]]  # each signal's stored lines
+
+
+def signal_records(store: Store, strategy: Strategy) -> dict[Source, list[dict[str, Any]]]:
+    """Each signal's stored lines, for :func:`with_signals`.
+
+    Args:
+        store: The store with each signal's series.
+        strategy: The strategy. Its signals are the series that its ``datasets`` names.
+
+    Returns:
+        Each signal's series and lines.
+    """
+    return {s: store.records(s) for s in strategy.datasets}
+
+
+def with_signals(params: Mapping[str, Any], records: Signals, at: datetime) -> Mapping[str, Any]:
+    """The params that ``step`` gets at ``at``: the spec's, with each signal as known at ``at``.
+
+    A line is known from its ``known`` time, such as a FRED vintage's. A line with none is
+    known from its ``seen_at``. A back-filled line can be known earlier: at its own time plus
+    its dataset's delay (``fetchers.BACKFILL``). This is :func:`records.known_lines`' rule.
+
+    Args:
+        params: The spec's parameters.
+        records: Each signal's lines, from :func:`signal_records`.
+        at: The time of the decision.
+
+    Returns:
+        ``params`` itself when there is no signal. Else a copy with :data:`SIGNALS`: each
+        signal's series and its bars known at ``at``, in time order.
+    """
+    if not records:
+        return params
+    found = {}
+    for source, lines in records.items():
+        known = known_lines(list(lines), at, BACKFILL.get(source.dataset))
+        found[source] = [Bar(t, known[t]["values"]) for t in sorted(known)]
+    return {**params, SIGNALS: found}
 
 
 def venues_of(registry: Registry, strategies: Sequence[Strategy]) -> dict[Source, str]:

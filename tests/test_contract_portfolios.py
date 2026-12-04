@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from collections.abc import Mapping, Sequence
+from dataclasses import replace
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any
@@ -97,18 +98,47 @@ def test_contract_replays_runs_each_strategy_on_its_own_series_at_its_step(monke
     own = {Source("kalshi", "KXCPI"): ["cpi1", "cpi2"], Source("kalshi", "KXFED"): ["fed"]}
     asked = []
 
-    def spy(contracts, step, params, at, bills, *, every):
-        asked.append((list(contracts), step, params, at, bills, every))
+    def spy(contracts, step, params, at, bills, *, every, signals):
+        asked.append((list(contracts), step, params, at, bills, every, signals))
         return len(asked)
 
     monkeypatch.setattr(event_replay, "replay", spy)
     bills = [{"time": "t"}]
     runs = betting_portfolios.contract_replays(reg, _folio("a", "b"), own.__getitem__,
-                                               {"a": "step a", "b": "step b"}, NOW, bills)  # type: ignore[arg-type]  # fmt: skip
+                                               {"a": "step a", "b": "step b"}, NOW, bills,  # type: ignore[arg-type]
+                                               {"b": {Source("fred", "S"): []}})  # fmt: skip
     assert runs == {"a": 1, "b": 2}
-    assert asked[0] == (["cpi1", "cpi2"], "step a", {"stake": 0.2}, NOW, bills, event_replay.DAY)
+    day = event_replay.DAY
+    assert asked[0] == (["cpi1", "cpi2"], "step a", {"stake": 0.2}, NOW, bills, day, None)
     # b reads its series in its tickers' order, and an hourly strategy decides each hour.
-    assert asked[1] == (["fed", "cpi1", "cpi2"], "step b", {}, NOW, bills, timedelta(hours=1))
+    assert asked[1] == (["fed", "cpi1", "cpi2"], "step b", {}, NOW, bills, timedelta(hours=1),
+                        {Source("fred", "S"): []})  # fmt: skip
+    asked.clear()
+    betting_portfolios.contract_replays(reg, _folio("a"), own.__getitem__, {"a": "step a"},  # type: ignore[arg-type]
+                                        NOW, bills)  # fmt: skip
+    assert asked[0][-1] is None  # no signals given: none read
+
+
+def test_evaluate_contracts_gives_each_sleeve_its_own_signals(tmp_path: Path, monkeypatch):
+    store = Store(tmp_path)
+    _fill(store)
+    store.record(Source("prices", "NOW"), [Bar(_at(0).isoformat(), {"value": 2.0})], _at(0))
+    a = replace(_strategy("a", ("KXCPI",)), datasets=(Source("prices", "NOW"),))
+    b = _strategy("b", ("KXFED",))
+    seen: dict[str, set[Any]] = {"a": set(), "b": set()}
+
+    def step(sid: str):
+        def run(at: datetime, open_: Sequence[Contract], params: Mapping[str, Any], state: Any):
+            signals = params.get(event_replay.SIGNALS)
+            seen[sid].add(None if signals is None else len(signals[Source("prices", "NOW")]))
+            return [], state
+
+        return run
+
+    monkeypatch.setattr(event_replay, "step_for", lambda s: step(s.id))
+    betting_portfolios.evaluate_contracts(_registry(a, b), _folio("a", "b", weighting="equal"),
+                                          store, NOW)  # fmt: skip
+    assert seen == {"a": {1}, "b": {None}}
 
 
 def test_evaluate_contracts_replays_each_sleeve_and_counts_the_filled_orders(
