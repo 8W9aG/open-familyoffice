@@ -1,0 +1,16 @@
+name: Three hourly Kalshi rules under hierarchical risk parity
+description: "The three Kalshi rules that decide each hour, as sleeves of one bankroll: kalshi-hourly-dip-buy (buy a Fed, CPI or payrolls side at its five-day low in a market's last 30 days), kalshi-quiet-dip-buy (the same rule from 30 to 7 days before a market closes) and kalshi-hourly-jump-fade (buy the side that fell 10c or more in one hour). Hierarchical risk parity over each sleeve's last 250 daily returns less the bill rate sets the weights at each date. The two dip-buy sleeves are nearly one bet, so HRP should put them in one cluster and give the jump fade about half of the bankroll, where 1/N gives it a third. The claim is that the Sharpe ratio over cash is above the best member's. The benchmark is cash."
+status: prelive
+weighting: hrp
+window: 250
+strategies:
+  - strategy: kalshi-hourly-dip-buy
+  - strategy: kalshi-hourly-jump-fade
+  - strategy: kalshi-quiet-dip-buy
+wanted:
+  - dataset: historical order book
+    provider: Kalshi
+    access: paid
+    adds: "The best bid and ask with their sizes in each Fed, CPI and payrolls market, at each time, in place of trades alone."
+    expected: "Lows and jumps read from the quotes, not from one small trade, and fills at the ask for the orders that found no later taker trade on their side. Most of each member's orders didn't fill, so the sleeves' exposures, and the weights that HRP reads from them, could change a lot."
+    impact: high
