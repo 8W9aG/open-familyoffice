@@ -82,3 +82,7 @@ Kalshi's historical order book, for fills at the quote and a maker version. The 
 ## Note, 3 December 2026
 
 `kalshi-gdp-favourites-maker` (draw `draw-1203225111`) revised this unit as a maker, with the same parameters, and was rejected. With the family's 2 trials, this unit's deflated Sharpe ratio is 0.40, and its verdict stays rejected.
+
+## Note, 4 December 2026
+
+`kalshi-gdp-far-favourites` (draw `draw-1204051446`) revised the family to buy the favourites 21 to 100 days before the close, and was rejected. With the family's 3 trials, this unit's deflated Sharpe ratio is 0.26, and its verdict stays rejected.

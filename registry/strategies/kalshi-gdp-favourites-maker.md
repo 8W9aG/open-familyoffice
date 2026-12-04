@@ -77,3 +77,7 @@ The parent's `wanted` entries cover both: Kalshi's historical order book, for th
 ## Literature
 
 `docs/literature/kalshi-makers-takers.md` and `favourite-longshot-bias.md` cover the sources. Open issues already cover the Kalshi calibration studies (#943) and GDPNow's model paper (#1769), so no new literature issue was opened.
+
+## Note, 4 December 2026
+
+`kalshi-gdp-far-favourites` (draw `draw-1204051446`) revised the family to buy the favourites 21 to 100 days before the close, and was rejected. With the family's 3 trials, this unit's deflated Sharpe ratio is 0.15, and its verdict stays rejected.
