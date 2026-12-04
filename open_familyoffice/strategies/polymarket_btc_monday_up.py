@@ -1,8 +1,8 @@
 """Buy Up on Monday in Polymarket's daily Bitcoin up-or-down markets.
 
 Caporale and Plastun (2017) find that Bitcoin's returns on Mondays are higher than on the other
-days of the week. Each market of the series asks whether Bitcoin's price at noon New York time
-on its day is above its price at noon the day before. Its first outcome, yes, is "Up". At each
+days of the week. Each market of the series asks a question about Bitcoin's price at noon New
+York time. Is it above the price at noon the day before? Its first outcome, yes, is "Up". At each
 decision on a ``weekday`` (0 is Monday), the rule reads each open market that closes on the
 same UTC day as the decision. When its last traded Up price is from ``low`` to ``high``, the
 rule buys Up. On the other days it buys nothing. Each order spends ``stake`` of the bankroll.
