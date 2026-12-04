@@ -466,12 +466,16 @@ def test_each_registered_prediction_series_is_a_series_with_its_venue_fees():
             assert not t.regulated and t.currency == "USDC", t.id
 
 
-def test_the_tick_pulls_each_prediction_series_daily():
+def test_the_tick_pulls_each_prediction_series_daily_unless_an_hourly_strategy_reads_it():
     registry = load()
     needed = tick.needs(registry, graphs=[])
+    hourly = {x for s in registry.strategies.values()
+              if s.status in tick.ACTIVE and s.horizon == HOURLY
+              for t in s.tickers for x in registry.tickers[t].sources}  # fmt: skip
     for t in registry.tickers.values():
         if t.market == PREDICTION:
-            assert needed[(t.sources[0], DAILY)] == DAILY, t.id
+            want = HOURLY if t.sources[0] in hourly else DAILY
+            assert needed[(t.sources[0], DAILY)] == want, t.id
     assert (Source(kalshi.DATASET, "KXFED"), HOURLY) not in needed
 
 
@@ -487,18 +491,21 @@ def test_the_tick_gives_a_series_the_root(tmp_path):
     assert statuses == {"kalshi/KXFED": "ok"} and seen == {"KXFED": tmp_path}
 
 
-def test_an_hourly_strategy_pulls_its_prediction_series_daily():
+def test_an_hourly_strategy_pulls_its_prediction_series_each_hour_with_daily_bars():
     import dataclasses
 
     registry = load()
+    base = next(iter(registry.strategies.values()))
     hourly = dataclasses.replace(
-        next(iter(registry.strategies.values())),
-        id="hourly-contracts", horizon=HOURLY, status="prelive",
+        base, id="hourly-contracts", horizon=HOURLY, status="prelive",
         tickers=("KALSHI-FED", "SPY"), datasets=(),
     )  # fmt: skip
-    registry = dataclasses.replace(registry, strategies={hourly.id: hourly})
+    daily = dataclasses.replace(hourly, id="daily-contracts", horizon=DAILY,
+                                tickers=("KALSHI-CPI",))  # fmt: skip
+    registry = dataclasses.replace(registry, strategies={hourly.id: hourly, daily.id: daily})
     needed = tick.needs(registry, graphs=[])
     fed = registry.tickers["KALSHI-FED"].sources[0]
-    assert needed[(fed, DAILY)] == DAILY
+    assert needed[(fed, DAILY)] == HOURLY  # its bars stay daily, but it is due each hour (#1812)
     assert (fed, HOURLY) not in needed
+    assert needed[(registry.tickers["KALSHI-CPI"].sources[0], DAILY)] == DAILY
     assert needed[(registry.tickers["SPY"].sources[0], HOURLY)] == HOURLY

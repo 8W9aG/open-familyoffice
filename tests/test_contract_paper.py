@@ -330,3 +330,33 @@ def test_the_site_reads_a_shared_pools_capital_used(
     monkeypatch.setattr(site, "used_by", lambda unit, metrics: {"seen": metrics == {}})
     parts = site._tearsheet("strategies", s, None, tmp_path / "none", _registry(s))
     assert parts["capital_used"] == {"seen": True}
+
+
+def test_an_hourly_contract_strategy_pulls_its_series_each_hour_and_decides_on_the_new_trades(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+):
+    """Each hourly decision sees the trades up to its hour, as the replay does (#1812)."""
+    store, s = Store(tmp_path), _strategy("hourly")
+    _record(store)
+    pulled: list[datetime] = []
+
+    def fetch(symbol: str, horizon: str, last: str | None, root: Path | None = None) -> list[Bar]:
+        """Record a trade in market A half an hour before the tick's hour, as a pull would."""
+        assert symbol == SERIES.symbol and horizon == "daily" and root == tmp_path
+        trade = Bar((pulled[-1] - timedelta(minutes=30)).isoformat(),
+                    {kalshi.PRICE: 0.9, kalshi.SIZE: 1000.0, kalshi.YES_TAKER: 1.0})  # fmt: skip
+        Store(root).record(Source("kalshi", "A"), [trade], pulled[-1])
+        return []
+
+    step = _buy()
+    monkeypatch.setattr(event_replay, "step_for", lambda _s: step)
+    for hour in (5, 6):
+        at = _at(3) + timedelta(hours=hour)
+        pulled.append(at)
+        report = tick.run(_registry(s), store, at + TICK, fetchers={"kalshi": fetch})
+        assert report.pulls == {"kalshi/KXCPI": "ok"}
+        assert report.actions == {"strategies/test-contracts": "acted"}
+    (first, _), (second, seen) = step.calls
+    assert (first, second) == (_at(3) + timedelta(hours=5), _at(3) + timedelta(hours=6))
+    newest = max(t.time for t in seen[0].trades)
+    assert newest == _at(3) + timedelta(hours=5, minutes=30)  # pulled in the same day
