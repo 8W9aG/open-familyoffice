@@ -216,3 +216,11 @@ def test_a_rule_that_reads_emotion_reads_each_ticker_s_gdelt_series_hourly():
     wanted = tick.needs(reg, [])
     assert (PX["A"], "daily") in wanted
     assert not [key for key in wanted if key[0].dataset == gdelt.DATASET]
+
+
+def test_a_reader_keeps_the_gdelt_bars_that_the_store_holds():
+    from open_familyoffice.fetchers import FETCHERS
+
+    # pull-gdelt writes every ticker's series at once, so one series' fetch adds nothing.
+    assert FETCHERS[gdelt.DATASET] is gdelt.kept
+    assert gdelt.kept("AAPL", "hourly", "2026-12-01T00:00:00+00:00") == []

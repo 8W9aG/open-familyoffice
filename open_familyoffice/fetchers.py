@@ -28,6 +28,7 @@ from open_familyoffice import (
     earnings,
     eia,
     filings,
+    gdelt,
     insiders,
     market_events,
     membership,
@@ -493,7 +494,7 @@ FETCHERS: dict[str, Fetcher] = {
     spincos.DATASET: functools.partial(spincos.fetch, get=_sec_paced, history=yahoo),
     spincos.DELISTED: functools.partial(spincos.fetch, get=_sec_paced,
                                         history=alpha_vantage_prices),  # fmt: skip
-    coinbase.DATASET: coinbase.fetch, cot.DATASET: cot.pull,
+    coinbase.DATASET: coinbase.fetch, cot.DATASET: cot.pull, gdelt.DATASET: gdelt.kept,
     alpha_vantage_intraday.DATASET: alpha_vantage_intraday.fetch,
     filings.DATASET: functools.partial(filings.fetch, get=spinoffs.retried(_sec_paced)),
 }  # fmt: skip

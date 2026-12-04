@@ -308,6 +308,26 @@ def backfill(store: Store, registry: Registry, get: Get, start: datetime, end: d
     return counts
 
 
+def kept(symbol: str, bars: str, last: str | None) -> list[Bar]:
+    """No bars to add to one ticker's series: :func:`pull` writes every ticker's at once (#1986).
+
+    A rule that reads ``emotion`` pulls each of its tickers' ``gdelt`` series one by one, as
+    it pulls any series. The hourly task ``pull-gdelt`` already reads each batch for every
+    ticker, and a backtest's store is seeded from the Volume. So a reader keeps the bars that
+    the store holds.
+
+    Args:
+        symbol: The ticker's id.
+        bars: The bars' horizon.
+        last: The time of the newest bar held.
+
+    Returns:
+        No bars.
+    """
+    del symbol, bars, last  # the store holds what pull-gdelt read
+    return []
+
+
 def pull(store: Store, registry: Registry, get: Get, now: datetime) -> dict[str, int]:
     """Read each batch due, and record its tickers' bars and its bar of every article.
 
