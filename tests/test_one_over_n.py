@@ -22,7 +22,7 @@ def test_a_late_listing_is_named_and_1n_is_reported():
     runs = benchmark_runs(m, ["EARLY", "LATE"], FREE, CAPITAL)
     metrics, (check,) = one_over_n.report(runs, ["EARLY", "LATE"], m)
     years = (m.times[-1] - m.times[0]).days / one_over_n.YEAR
-    found = summary(runs[1].returns, years)
+    found = summary(runs[2].returns, years)
     assert metrics["1/N: a year"].value == pytest.approx(found["a year"])
     assert metrics["1/N: Sharpe"].value == pytest.approx(found["sharpe"])
     assert metrics["1/N: drawdown"].value == pytest.approx(found["max drawdown"])

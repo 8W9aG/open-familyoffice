@@ -164,13 +164,13 @@ def test_the_quality_checks_leave_out_a_close_at_or_below_zero(monkeypatch):
 
 
 def test_the_competitor_of_an_hourly_strategy_is_read_at_hourly_bars(monkeypatch):
-    from open_familyoffice import benchmarks
+    from open_familyoffice import benchmarks, twin_benchmark
 
     registry = units.load()
     strategy = registry.strategies["spy-intraday-momentum-confirm"]
     assert benchmarks.competitor(registry, strategy) == "SPY" != strategy.benchmark
     seen = []
-    monkeypatch.setattr(benchmarks, "_single_run", lambda *a: seen.append(a[-1]))
+    monkeypatch.setattr(twin_benchmark, "ticker_runs", lambda *a: seen.append(a[-1]))
     assert benchmarks.competitor_report(registry, {}, strategy, None, None, None, None,
                                         None) == ({}, ())  # fmt: skip
     assert seen == [HOURLY]

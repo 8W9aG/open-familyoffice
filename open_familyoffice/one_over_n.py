@@ -30,7 +30,8 @@ def report(runs: Sequence[Run], tickers: Sequence[str],
     the two, so a reader needs both.
 
     Args:
-        runs: The benchmark runs (``benchmarks.named_runs``): buy and hold, then 1/N if any.
+        runs: The benchmark runs (``benchmarks.named_runs``): buy and hold, its reset at the
+            horizon (#1903), then 1/N if any.
         tickers: The strategy's tickers.
         m: The market.
 
@@ -38,10 +39,10 @@ def report(runs: Sequence[Run], tickers: Sequence[str],
         "1/N: a year", "1/N: Sharpe" (a year) and "1/N: drawdown", and the "benchmark tickers"
         warning. Both are empty with no 1/N run: one ticker, or a named benchmark.
     """
-    if len(runs) < 2:
+    if len(runs) < 3:
         return {}, ()
     years = (m.times[-1] - m.times[0]).days / YEAR
-    found = summary(runs[1].returns, years)
+    found = summary(runs[2].returns, years)
     metrics = {f"1/N: {name}": Estimate(found[key]) for name, key in
                (("a year", "a year"), ("Sharpe", "sharpe"), ("drawdown", "max drawdown"))
                if not math.isnan(found[key])}  # fmt: skip

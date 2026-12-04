@@ -24,6 +24,7 @@ from open_familyoffice.portfolios import (
 )
 from open_familyoffice.quotes import Spread
 from open_familyoffice.store import Bar, Store
+from open_familyoffice.twin_benchmark import primary
 from open_familyoffice.units import Dataset, Holding, Portfolio, Registry, Source, Strategy, Ticker
 from tests.test_cash import _rate
 from tests.test_harness import AT, FLAT, FREE, _walk
@@ -365,11 +366,11 @@ def test_stepm_gets_the_settings_seed(monkeypatch):
     assert seen == [7]
 
 
-def test_the_series_benchmark_is_buy_and_hold():
+def test_the_series_benchmark_is_the_primary_benchmark():
     reg, p, records = _world()
     e = evaluate_portfolio(reg, records, p, TARGETS, AT, Settings(FREE))
     m = market({t: records[Source("prices", t)] for t in ("AAA", "BBB")}, AT)
-    held = benchmark_runs(m, ["AAA", "BBB"], FREE, Settings(FREE).capital)[0]
+    held = primary(benchmark_runs(m, ["AAA", "BBB"], FREE, Settings(FREE).capital))
     assert [b for _t, _r, b in e.series] == pytest.approx(list(held.returns))
 
 

@@ -1,6 +1,8 @@
 """The passive benchmarks a strategy is judged against, and one period's return (#261).
 
-Buy and hold and 1/N run on the strategy's own times and costs (``harness.benchmark_runs``).
+Buy and hold, buy and hold reset at the horizon, and 1/N run on the strategy's own times and
+costs (``harness.benchmark_runs``). From decision rule version 7 (#1903), the primary benchmark
+is the harder of the first two (``twin_benchmark.primary``).
 From decision rule version 5 (#961), a strategy may name ``cash`` or a tradable ticker id as
 its benchmark. The harness also reports excess over its market's main competitor
 (:data:`COMPETITORS`) as a non-gating warning. The stress report's inverse-volatility benchmark
@@ -26,7 +28,7 @@ from open_familyoffice.dividend_tax import net_dividends
 from open_familyoffice.evaluation import WARNING, Check, Estimate
 from open_familyoffice.fetchers import backfill
 from open_familyoffice.quotes import quoted
-from open_familyoffice.schedule import DAILY, bar_horizon
+from open_familyoffice.schedule import DAILY
 from open_familyoffice.spreads import lagged, monthly
 
 if TYPE_CHECKING:
@@ -361,34 +363,6 @@ def aligned_market(registry: Registry, records: Records, ticker: str, m: Market,
     return fee_venues.venued(fxcarry.carried(priced, registry, records), registry)  # (#1347)
 
 
-def _single_run(registry: Registry, records: Records, name: str, m: Market, at: datetime,
-                settings: Settings, horizon: str = DAILY) -> Run | None:  # fmt: skip
-    """Simulate cash or buy-and-hold of one ticker on ``m.times``, or None if unavailable.
-
-    Args:
-        registry: The registry.
-        records: Each series' stored lines.
-        name: :data:`CASH` or a registered ticker id.
-        m: The strategy's market.
-        at: When the evaluation is made.
-        settings: The venue, capital and tax regime.
-        horizon: The strategy's horizon: when a pair is resized, and the bars to read.
-
-    Returns:
-        The benchmark run, or None when the ticker has fewer than 2 overlapping closes.
-    """
-    from open_familyoffice.harness import simulate  # a cycle
-
-    if name == CASH:
-        return simulate(m, hold_cash(), settings.venue, settings.capital)
-    bars = bar_horizon(horizon)  # the bars of the ticker's series (#1229)
-    bm = m if name in m.closes else aligned_market(registry, records, name, m, at, settings, bars)
-    if bm is None:
-        return None
-    held = fxcarry.resized(buy_and_hold([name]), bm.carry, horizon)  # a pair keeps its share
-    return simulate(bm, held, settings.venue, settings.capital)
-
-
 def named_runs(
     registry: Registry,
     records: Records,
@@ -399,7 +373,7 @@ def named_runs(
 ) -> list[Run]:
     """The gating benchmark runs for ``strategy`` on ``m.times`` (#961).
 
-    Defaults to buy-and-hold (plus 1/N for 2+ tickers) when ``strategy.benchmark`` is None.
+    Defaults to buy and hold of the strategy's tickers when ``strategy.benchmark`` is None.
 
     Args:
         registry: The registry.
@@ -410,22 +384,25 @@ def named_runs(
         settings: The venue, capital and tax regime.
 
     Returns:
-        The benchmark run(s); the first is passed to StepM.
+        The cash run alone, or buy and hold, then buy and hold reset at the horizon, then
+        1/N for 2+ default tickers. ``twin_benchmark.primary`` gives the run that StepM
+        reads (#1903).
 
     Raises:
         ValueError: A named ticker benchmark has fewer than 2 overlapping closes.
     """
     from open_familyoffice.harness import benchmark_runs  # a cycle
+    from open_familyoffice.twin_benchmark import ticker_runs  # it imports this module
 
     if strategy.benchmark is None:
         return benchmark_runs(m, list(strategy.tickers), settings.venue, settings.capital,
                               strategy.horizon)  # fmt: skip
-    run = _single_run(registry, records, strategy.benchmark, m, at, settings, strategy.horizon)
-    if run is None:
+    runs = ticker_runs(registry, records, strategy.benchmark, m, at, settings, strategy.horizon)
+    if not runs:
         raise ValueError(
             f"benchmark {strategy.benchmark!r} has fewer than 2 closes on the run's times"
         )
-    return [run]
+    return runs
 
 
 def competitor_report(
@@ -445,7 +422,8 @@ def competitor_report(
         records: Each series' stored lines.
         strategy: The strategy.
         run: The strategy's run.
-        held: The primary benchmark run already simulated for the verdict.
+        held: The primary benchmark run already simulated for the verdict
+            (``twin_benchmark.primary``).
         m: The strategy's market.
         at: When the evaluation is made.
         settings: The venue, capital and tax regime.
@@ -455,6 +433,7 @@ def competitor_report(
         or its prices are absent from ``records``.
     """
     from open_familyoffice.harness_checks import _excess  # a cycle
+    from open_familyoffice.twin_benchmark import primary, ticker_runs  # it imports this module
 
     comp = competitor(registry, strategy)
     if comp is None:
@@ -462,10 +441,11 @@ def competitor_report(
     # Reuse the already-simulated benchmark run when it matches the competitor.
     same = comp == strategy.benchmark or (strategy.benchmark is None
                                           and strategy.tickers == (comp,))  # fmt: skip
-    comp_run = held if same else _single_run(registry, records, comp, m, at, settings,
-                                             strategy.horizon)  # fmt: skip
-    if comp_run is None:
+    comp_runs = [held] if same else ticker_runs(registry, records, comp, m, at, settings,
+                                                strategy.horizon)  # fmt: skip
+    if not comp_runs:
         return {}, ()
+    comp_run = primary(comp_runs)
     gap = _excess(run, comp_run, settings)
     check = Check(
         "competitor",
@@ -478,7 +458,10 @@ def competitor_report(
 def side_reports(registry: Registry, records: Records, strategy: Strategy, run: Run,
                  runs: Sequence[Run], m: Market, at: datetime,
                  settings: Settings) -> tuple[dict[str, Estimate], tuple[Check, ...]]:  # fmt: skip
-    """The reports beside the verdict: the main competitor (#961) and the 1/N run (#1184).
+    """The reports beside the verdict: the competitor, 1/N and which benchmark it reads.
+
+    The reports are the main competitor (#961) and the 1/N run (#1184). The last says which
+    of buy and hold and its reset at the horizon the verdict reads (#1903).
 
     Args:
         registry: The registry.
@@ -494,7 +477,8 @@ def side_reports(registry: Registry, records: Records, strategy: Strategy, run: 
         Both reports' metrics and non-gating checks, together.
     """
     from open_familyoffice.one_over_n import report  # it imports this module
+    from open_familyoffice.twin_benchmark import primary, reset_check  # so does this one
 
-    cm, cc = competitor_report(registry, records, strategy, run, runs[0], m, at, settings)
+    cm, cc = competitor_report(registry, records, strategy, run, primary(runs), m, at, settings)
     nm, nc = report(runs, list(strategy.tickers), m)
-    return cm | nm, cc + nc
+    return cm | nm, cc + nc + reset_check(runs)

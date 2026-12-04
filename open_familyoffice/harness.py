@@ -46,13 +46,13 @@ from open_familyoffice.align import by_day, carry
 from open_familyoffice.benchmarks import (
     CASH,
     Policy,
-    buy_and_hold,
     named_runs,
-    one_over_n,
     side_reports,
 )
 from open_familyoffice.benchmarks import _period as _period
+from open_familyoffice.benchmarks import buy_and_hold as buy_and_hold
 from open_familyoffice.benchmarks import inverse_volatility as inverse_volatility
+from open_familyoffice.benchmarks import one_over_n as one_over_n
 from open_familyoffice.costs import CostModel
 from open_familyoffice.dividend_tax import Dividend
 from open_familyoffice.evaluation import Evaluation
@@ -79,6 +79,8 @@ from open_familyoffice.strategies import (
     checked,
 )
 from open_familyoffice.stress import report
+from open_familyoffice.twin_benchmark import benchmark_runs as benchmark_runs
+from open_familyoffice.twin_benchmark import primary
 from open_familyoffice.units import Registry, Source, Strategy
 from open_familyoffice.verdict import Case, judge, mean_gross
 from open_familyoffice.vintages import releases
@@ -300,29 +302,6 @@ def simulate(m: Market, policy: Policy, model: CostModel, capital: float,  # lon
                cash.gaps(m.cash, m.times[1:]), tuple(drags))  # fmt: skip
 
 
-def benchmark_runs(m: Market, tickers: Sequence[str], model: CostModel, capital: float,
-                   horizon: str | None = None) -> list[Run]:  # fmt: skip
-    """The benchmarks' runs on the market's times: buy-and-hold, then 1/N for 2+ tickers.
-
-    Args:
-        m: The market.
-        tickers: The strategy's universe.
-        model: The venue's cost model.
-        capital: The starting capital, in currency.
-        horizon: How often buy and hold sets a currency pair back to its starting share
-            (:func:`fxcarry.resized`, #1459), at most once a day. None is once a day. 1/N sets
-            its weights at each time.
-
-    Returns:
-        The runs.
-    """
-    held = fxcarry.resized(buy_and_hold(tickers, m), m.carry, horizon)
-    runs = [simulate(m, held, model, capital)]
-    if len(tickers) > 1:
-        runs.append(simulate(m, one_over_n(tickers, m), model, capital))
-    return runs
-
-
 def strategy_policy(registry: Registry, strategy: Strategy, records: Records,
                     targets: Targets, feed: Feed = basis,
                     *, events: Feed | None = None) -> Policy:  # fmt: skip
@@ -463,8 +442,9 @@ def evaluate(  # long-function: one run, then its benchmarks, its oracle and its
     given = family(run.times, run.returns, run.bills) if callable(family) else family
     family = given or ((found[0], found[1]) if found else None)  # #956, #435
     pm, pc = (found[2], found[3]) if found else ({}, ())
-    # The benchmarks, on the same times and costs. StepM takes the primary benchmark (#961).
-    held = (runs := named_runs(registry, records, strategy, m, at, settings))[0]
+    # The benchmarks, on the same times and costs. StepM takes the primary benchmark (#961),
+    # the harder of buy and hold and its reset at the horizon (#1903).
+    held = primary(runs := named_runs(registry, records, strategy, m, at, settings))
     stages.next(f"{strategy.id}: {STAGES[2]}")
     oracle = Oracle(tickers[0])
     probe = strategy_policy(registry, strategy, records, oracle, settings.feed)

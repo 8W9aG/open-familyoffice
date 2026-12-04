@@ -9,10 +9,10 @@ from datetime import UTC, date, datetime, timedelta
 
 import pytest
 
-from open_familyoffice import benchmarks, cash, paydates, units
+from open_familyoffice import benchmarks, cash, paydates, twin_benchmark, units
 from open_familyoffice.actions import DIVIDEND
 from open_familyoffice.costs import CostModel
-from open_familyoffice.harness import Settings, evaluate, market
+from open_familyoffice.harness import Market, Settings, evaluate, market
 from open_familyoffice.quotes import Spread
 from open_familyoffice.strategies import reads
 
@@ -413,3 +413,63 @@ def test_aligned_market_carries_hourly_closes_onto_daily_times_by_time_not_date(
     assert found is not None
     # At 05:00 a day's own closes are still to come, so it holds the day before's last close.
     assert [found.closes["SPY"].get(t) for t in m.times] == [None, 20.0, 21.0, 22.0]
+
+
+# The harder of buy and hold and its reset at the horizon (#1903)
+
+
+def _paying(days: int = 30) -> Market:
+    """One ticker that rises 0.1% a day and pays about 1% each fifth day, two days after ex."""
+    lines = [_line(d, 100.0 * 1.001**d, dividend=1.0 if d and d % 5 == 0 else 0.0)
+             for d in range(days)]  # fmt: skip
+    m = market({"A": lines}, AT)
+    paid = {t.date(): 2.0 for t in m.dividends["A"]}  # each pay date is known
+    return replace(m, pay_lags={"A": paid})
+
+
+def test_a_fully_invested_strategy_has_no_excess_over_the_reset_benchmark():
+    from open_familyoffice.harness import benchmark_runs, simulate
+
+    m = _paying()
+    hold, again = benchmark_runs(m, ["A"], FREE, 1000.0, "daily")
+    run = simulate(m, lambda _now, _w: {"A": 1.0}, FREE, 1000.0, "daily")  # a weight of 1
+    # Buy and hold leaves each dividend in cash, so a weight of 1 reset each day beats it.
+    assert sum(r - b for r, b in zip(run.returns, hold.returns, strict=True)) > 0.001
+    assert twin_benchmark.primary([hold, again]) is again  # the reset reinvests, so it is harder
+    excess = [r - b for r, b in zip(run.returns, again.returns, strict=True)]
+    assert sum(excess) / len(excess) == pytest.approx(0.0, abs=1e-12)
+
+
+def test_buy_and_hold_is_the_primary_when_it_returns_more():
+    from open_familyoffice.harness import benchmark_runs
+
+    up = [_line(d, 100.0 * 1.02**d) for d in range(20)]
+    down = [_line(d, 100.0 * 0.98**d) for d in range(20)]
+    m = market({"A": up, "B": down}, AT)
+    hold, again, _even = runs = benchmark_runs(m, ["A", "B"], FREE, 1000.0, "daily")
+    # Resetting sells the winner each day, so buy and hold, which lets it grow, returns more.
+    assert math.prod(1 + r for r in hold.returns) > math.prod(1 + r for r in again.returns)
+    assert twin_benchmark.primary(runs) is hold
+    (check,) = twin_benchmark.reset_check(runs)
+    assert check.name == "benchmark" and check.passed
+    assert "(#1903): the verdict reads buy and hold, the harder benchmark" in check.reason
+    assert twin_benchmark.primary(runs[:1]) is hold and twin_benchmark.reset_check(runs[:1]) == ()
+
+
+def test_the_check_names_the_reset_when_it_is_the_primary():
+    from open_familyoffice.harness import benchmark_runs
+
+    runs = benchmark_runs(_paying(), ["A"], FREE, 1000.0, "daily")
+    (check,) = twin_benchmark.reset_check(runs)
+    total = [math.prod(1 + r for r in run.returns) - 1 for run in runs]
+    assert check.reason.endswith(
+        "the verdict reads buy and hold reset at the horizon, the harder benchmark. Buy and "
+        f"hold returns {total[0]:.2%} in total, and reset at the horizon {total[1]:.2%}"
+    )
+
+
+def test_the_reset_keeps_the_start_s_weights_whatever_drifted():
+    m = _paying()
+    policy = twin_benchmark.reset(["A", "B"])  # no market: every ticker
+    assert policy(m.times[0], {}) == {"A": 0.5, "B": 0.5}
+    assert policy(m.times[1], {"A": 0.9}) == {"A": 0.5, "B": 0.5}

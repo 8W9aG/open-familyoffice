@@ -52,6 +52,7 @@ from open_familyoffice.schedule import finest
 from open_familyoffice.store import Bar
 from open_familyoffice.strategies import Targets, _ticker_delays
 from open_familyoffice.stress import report
+from open_familyoffice.twin_benchmark import primary
 from open_familyoffice.units import SHARED_POOL, Holding, Portfolio, Registry
 from open_familyoffice.verdict import Case, judge, mean_gross
 
@@ -298,9 +299,10 @@ def evaluate_portfolio(  # long-function: one run, then its members, benchmarks 
     oracle = Oracle(held[0].tickers[0])
     simulate(m, strategy_policy(registry, held[0], records, oracle, feed), model, capital)
     excess = min(_excess(run, b, settings) for b in benchmarks)
+    hold = primary(benchmarks)  # the harder of buy and hold and its reset (#1903)
     case = Case("portfolios", portfolio.id, at.isoformat(), run.times[0], run.times[-1],
                 # One trial, whose DSR is its PSR, so the trials' variance isn't used.
-                [list(run.returns)], 0, 0.0, benchmarks[0].returns, excess,  # pragma: no mutate
+                [list(run.returns)], 0, 0.0, hold.returns, excess,  # pragma: no mutate
                 not oracle.saw_future, seed=settings.seed, lags=min(5, len(run.returns) - 1),
                 block=min(5, len(run.returns)), exposure=mean_gross(run.held),
                 bills=run.bills)  # the PSR over the bills (#1562)  # fmt: skip
@@ -314,10 +316,10 @@ def evaluate_portfolio(  # long-function: one run, then its members, benchmarks 
     pool = (use.pool_report(path, in_force(asked, m.times[:-1], ids), portfolio.cap)
             if portfolio.weighting == SHARED_POOL else {})  # fmt: skip
     extra = {**report(run, m, records, at, settings), **shares, **pool,
-             **betas.report(run, benchmarks[0], m.times, records, at),
+             **betas.report(run, hold, m.times, records, at),
              **factors.report(run, m.times, records, at),
              **use.report(alone, means, seed=settings.seed), **frag}  # fmt: skip
-    series = tuple(zip(run.times, run.returns, benchmarks[0].returns,
+    series = tuple(zip(run.times, run.returns, hold.returns,
                        strict=True))  # pragma: no mutate, equivalent: one length  # fmt: skip
     members = {sid: tuple(r.returns) for sid, r in alone.items()}  # on the same m.times
     e = _report(replace(judge(case), series=series, bills=run.bills, members=members,

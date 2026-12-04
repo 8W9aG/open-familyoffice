@@ -308,11 +308,10 @@ def benchmark(unit: Any) -> tuple[str, str]:
     named = getattr(unit, "benchmark", None)
     if named == "cash":
         return CASH, "Cash is the benchmark: three-month Treasury bills."
+    twin = " Reset at each period of the horizon instead, when that returns more (#1903)."
     if named:
-        return str(named), f"{named}, bought and held, is the benchmark."
-    return HOLD, (
-        f"{HOLD} is the benchmark: the strategy's tickers, bought in equal shares and held."
-    )
+        return str(named), f"{named}, bought and held, is the benchmark.{twin}"
+    return HOLD, f"{HOLD} is the benchmark: the strategy's tickers, in equal shares, held.{twin}"
 
 
 def tiles(

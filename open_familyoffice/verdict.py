@@ -35,8 +35,11 @@ two or more assets. Both are charged costs on the strategy's own times (#261). F
 (#961), a strategy may name its benchmark instead: ``cash`` (the bill rate) or a tradable
 ticker id. StepM tests excess over ``cash`` directly, and regresses out β̂ for any risky
 benchmark. From version 6, it regresses the trial's excess over the bills on the benchmark's.
-:attr:`Case.excess_after_tax` must beat every benchmark. The harness also reports excess over
-the market's main competitor as a non-gating warning.
+From version 7 (#1903), buy and hold has a twin, for the universe and for a named ticker.
+The twin sets its starting weights again at each period of the horizon. Buy and hold leaves each
+dividend in cash, and the twin reinvests it. StepM reads the one of the two with the higher
+compounded return. :attr:`Case.excess_after_tax` must beat every benchmark. The harness also
+reports excess over the market's main competitor as a non-gating warning.
 """
 
 from __future__ import annotations
@@ -51,7 +54,7 @@ from open_familyoffice.metrics import dsr, psr, sharpe
 from open_familyoffice.overfitting import pbo
 from open_familyoffice.selection import stepm
 
-PROTOCOL_VERSION = 6  # the decision rule's version: a change to the rule bumps it
+PROTOCOL_VERSION = 7  # the decision rule's version: a change to the rule bumps it
 DSR_LEVEL = 0.95  # the least deflated Sharpe ratio for "candidate"
 FWER = 0.10  # StepM's family-wise error rate across the ledger's trials
 MIN_EXPOSURE = 0.01  # the least mean gross exposure, Σ|w|, of a run that is judged (#861)
@@ -76,9 +79,10 @@ class Case:
         selected: The row of the trial being judged.
         variance: The variance of the trials' Sharpe ratios, over the excess over ``bills``
             when the run has bills (#1562).
-        benchmark: The buy-and-hold benchmark's returns on the same times, after costs.
+        benchmark: The primary benchmark's returns on the same times, after costs: the harder
+            of buy and hold and its reset at the horizon (``benchmarks.primary``, #1903).
         excess_after_tax: The mean excess return over the benchmark per period, after costs
-            and tax. With two benchmarks, the smaller of the two excesses.
+            and tax. With two or more benchmarks, the smallest of the excesses.
         oracle_caught: Whether the harness caught its planted look-ahead oracle on this run.
         uses_model: Whether the strategy calls a language model.
         block: StepM's circular bootstrap block length.

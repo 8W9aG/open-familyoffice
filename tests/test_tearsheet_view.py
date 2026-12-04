@@ -335,7 +335,8 @@ def test_the_benchmark_is_named_on_the_tiles_and_under_them():
     )
     assert v.benchmark(SimpleNamespace(benchmark="SPY")) == (
         "SPY",
-        "SPY, bought and held, is the benchmark.",
+        "SPY, bought and held, is the benchmark. Reset at each period of the horizon instead, "
+        "when that returns more (#1903).",
     )
     tiles = v.tiles(None, _kept(), "Cash")
     assert tiles[0].note == "Cash: +20.0%"
