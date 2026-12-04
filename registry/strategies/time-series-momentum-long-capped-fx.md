@@ -2,6 +2,12 @@
 
 Draw `draw-1204023810`: a revise draw for `time-series-momentum-long-capped` (monthly), in the `time-series-momentum` family, with the market FX. Every earlier unit stays published unchanged. This thesis was written before any test.
 
+## In brief
+
+- **Claim:** Trend timing of four currencies against the dollar, long only and capped at a third each, earns above dollar bills.
+- **Rule:** Each month, hold each of EURUSD, GBPUSD, AUDUSD and NZDUSD long if its 252-day return is positive, weighted by inverse volatility, capped at a third, else bills.
+- **Result:** Sharpe -0.22 against 1/N's -0.06 from 2005 to 2026, with a drawdown of 23% against 44%; rejected.
+
 ## What failed in `time-series-momentum-long-capped`
 
 It holds those of SPY, TLT, GLD, USO, EURUSD and BTC-USD whose 252-weekday-bar return is positive, weighted inverse to their volatility and scaled to a gross of 1, with each share capped at a third and the rest in bills. Under decision rule version 6 (#1562) it is rejected:
@@ -37,3 +43,36 @@ Against it: Menkhoff, Sarno, Schmeling and Schrimpf find currency momentum mostl
 Expected: a net Sharpe ratio above 0 on the excess over bills, a maximum drawdown no deeper than 1/N's, and a verdict of rejected, because the majors' trend was weak in `fx-majors-tsmom` and the family now counts many trials.
 
 Refuted if the mean excess over bills after costs is 0 or less, or the drawdown is deeper than 1/N's. The verdict passes only if the DSR, over the family's trials, is at the harness's level.
+
+## The result
+
+The test: `scripts/backtest.py time-series-momentum-long-capped-fx`, on Yahoo's FX closes from 2005-01-04 to 2026-12-03 (5,703 periods), with idle cash at the three-month bill rate, each held pair's short-rate gap (#1081), costs and UK tax.
+
+**Two runs, both trials.** The first spec copied `time-series-momentum-long-capped`'s rule as it is, with no `when`. Its time in market was 1.0 and its return was within 0.02% a year of buy and hold (+0.8% a year, Sharpe −0.07, drawdown −31.1%). That showed that `side: long` holds every ticker whatever its score's sign (`interpreter._sides`), so the parent unit holds all six assets every month, not only those in an uptrend. The spec now has `when: return > $zero`, as `time-series-momentum-long-nofut` has, so that it tests the rule this thesis states. The numbers below are from that second run. The parent units' gap is #1870.
+
+**Verdict label: rejected.** The deflated Sharpe ratio is 0.003 against the level 0.95, over the family's 12 trials. StepM doesn't reject a zero alpha. The mean excess over 1/N after costs and tax is −0.000025 a period, and the mean excess over cash is −0.000048 a period.
+
+| Metric | This unit, net | 1/N of the four, from each listing | Buy and hold (EURUSD, GBPUSD, NZDUSD, #1184) | Bills |
+| --- | --- | --- | --- | --- |
+| A year | +0.4% | −0.9% | +0.8% | +1.8% |
+| Volatility | 5.7% | | 9.0% | |
+| Sharpe ratio | −0.22 | −0.06 | −0.07 | |
+| Max drawdown | −23.4% | −44.1% | −31.1% | |
+
+Mean gross exposure was 54.5%, and the book held some currency in 72% of periods. Costs came to 9.6% of capital and took 43% of the Sharpe ratio before costs, over Carver's limit of a third.
+
+**After the source (2009-12-31).** Before the split (1,296 periods), the mean excess over 1/N was −0.000095 a period. After it (4,407 periods), it was −0.000004. The edge was not there on either side.
+
+**The thesis was refuted.** It named a mean excess over bills after costs of 0 or less as a refutation, and the book earned +0.4% a year against bills' +1.8%. Only the drawdown part held: −23.4% against 1/N's −44.1%, because the book sat in bills for much of the dollar's rise. As Menkhoff, Sarno, Schmeling and Schrimpf predict, the majors' 12-month trend gave nothing to time, and the monthly turnover made the result worse. This agrees with `fx-majors-tsmom` and its revisions.
+
+**The family's trial count rose to 12.** The reruns changed no verdict: every member was rejected before and stays rejected.
+
+## What it did without
+
+- **The pairs quoted the other way.** USDJPY, USDCAD and USDCHF are left out, because with `side: long` holding them would hold the dollar. The grammar can't invert a quote, so the yen, the Canadian dollar and the Swiss franc are not in the book.
+- **Minor and emerging currencies,** where Menkhoff et al. find most currency momentum. No free daily source with their short rates is registered.
+- **Clean early EURUSD data.** Yahoo's EURUSD has moves of up to 17% a day in 2008, which the bad-tick check marks.
+
+## Literature issues opened
+
+None. Both sources are reviewed already: `docs/literature/time-series-momentum.md` and `docs/literature/currency-momentum.md`.
