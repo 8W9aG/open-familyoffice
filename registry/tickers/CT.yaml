@@ -1,0 +1,14 @@
+name: Cotton No. 2 futures
+market: futures
+venue: ICE Futures U.S.
+regulated: true
+currency: USD
+sources:
+  - dataset: yahoo-finance
+    symbol: "CT=F"
+contract:
+  multiplier: 500
+  months: [H, K, N, V, Z]
+  roll: "Yahoo's continuous front-month series. Yahoo moves it to the next contract near expiry and doesn't state the day (#464)"
+  trigger: provider
+  adjustment: none

@@ -1,0 +1,14 @@
+name: Cocoa futures
+market: futures
+venue: ICE Futures U.S.
+regulated: true
+currency: USD
+sources:
+  - dataset: yahoo-finance
+    symbol: "CC=F"
+contract:
+  multiplier: 10
+  months: [H, K, N, U, Z]
+  roll: "Yahoo's continuous front-month series. Yahoo moves it to the next contract near expiry and doesn't state the day (#464)"
+  trigger: provider
+  adjustment: none

@@ -1,0 +1,14 @@
+name: Henry Hub natural gas futures
+market: futures
+venue: NYMEX (CME Group)
+regulated: true
+currency: USD
+sources:
+  - dataset: yahoo-finance
+    symbol: "NG=F"
+contract:
+  multiplier: 10000
+  months: [F, G, H, J, K, M, N, Q, U, V, X, Z]
+  roll: "Yahoo's continuous front-month series. Yahoo moves it to the next contract near expiry and doesn't state the day (#464)"
+  trigger: provider
+  adjustment: none

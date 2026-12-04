@@ -1,0 +1,14 @@
+name: Platinum futures
+market: futures
+venue: NYMEX (CME Group)
+regulated: true
+currency: USD
+sources:
+  - dataset: yahoo-finance
+    symbol: "PL=F"
+contract:
+  multiplier: 50
+  months: [F, J, N, V]
+  roll: "Yahoo's continuous front-month series. Yahoo moves it to the next contract near expiry and doesn't state the day (#464)"
+  trigger: provider
+  adjustment: none
