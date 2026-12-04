@@ -196,10 +196,16 @@ def bootstrap(excess: dict[str, np.ndarray]) -> dict:
         which the rule's Sharpe ratio is not the larger.
     """
     n = len(excess["rule"])
+    # Both series take the same rows, so each replicate keeps the days paired.
     rows = circular_batch(n, BLOCK, REPLICATES, random.Random(SEED))
     scale = math.sqrt(PERIODS_A_YEAR)
 
     def ratios(values: np.ndarray) -> np.ndarray:
+        """The annual Sharpe ratio of each replicate.
+
+        Args:
+            values: The daily returns over bills.
+        """
         sample = values[rows]
         return sample.mean(axis=1) / sample.std(axis=1, ddof=1) * scale
 
@@ -239,11 +245,17 @@ def timing(
         draws' histogram as the lower edge of each bin of width ``BIN`` with its count.
     """
     names = [quarter_of(d) for d in days]
+    # Each draw shuffles whole quarters, so a day takes the flag of its quarter.
     index = {r["quarter"]: k for k, r in enumerate(rows)}
     of_day = np.array([index[n] for n in names])
     gap = hyg - bills
 
     def ratio(held: np.ndarray) -> float:
+        """The annual Sharpe ratio over bills of one path of quarters, before costs.
+
+        Args:
+            held: 1 for each quarter in HYG and 0 for each in bills.
+        """
         excess = gap * held[of_day]
         return float(excess.mean() / excess.std(ddof=1) * math.sqrt(PERIODS_A_YEAR))
 
@@ -319,6 +331,7 @@ def record_line(record: dict, days: list[date]) -> dict:
         The ``record`` line.
     """
     metrics = record["metrics"]
+    # The paper quotes these from the record, so the study copies them, not recomputes them.
     return {
         "kind": "record",
         "run": record["run"],
@@ -441,6 +454,7 @@ def timing_lines(series: dict[str, np.ndarray], bills: np.ndarray, days: list[da
 def study() -> list[dict]:
     """Every result of the paper, in the order of ``results.jsonl``."""
     record = load(RECORD)
+    # The record is the only input: the study runs no backtest, so it adds no trial.
     days = [date.fromisoformat(row[0][:10]) for row in record["series"]]
     rule = np.array([row[1] for row in record["series"]])
     hyg = np.array([row[2] for row in record["series"]])

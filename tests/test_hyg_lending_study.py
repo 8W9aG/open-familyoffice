@@ -22,8 +22,8 @@ def test_the_recorded_results_are_what_the_study_writes_from_the_record():
 
 
 def test_worst_falls_gives_the_largest_falls_that_do_not_overlap_in_time_order():
-    # Wealth: 1.0, 0.5 (fall of 50%), back to a new peak, 0.9 of it (10%), then 0.7 of a
-    # higher peak (30%) that never recovers.
+    # Wealth falls 50%, then reaches a new peak. It falls 10%, reaches a higher peak, and
+    # falls 30% to the end.
     values = np.array([-0.5, 1.5, -0.1, 0.2, -0.3])
     assert study.worst_falls(values, 2) == [(0, 0), (4, 4)]
     assert study.worst_falls(values, 3) == [(0, 0), (2, 2), (4, 4)]
