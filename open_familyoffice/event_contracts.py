@@ -7,6 +7,11 @@ strategy on them (#1496).
 
 A Polymarket market has two outcomes, such as Up and Down. Here its first outcome is
 :data:`YES` and its second is :data:`NO`, and its payout is the first outcome's (#1752).
+
+A contract strategy can also read signals. A signal is a ticker of another market that sets
+``tradable: false``, such as an economic series. The strategy trades none of it. At each
+decision, the replay gives ``step`` each signal's bars as they were known at that time, in
+``params[SIGNALS]`` (:func:`signals_of`, :func:`with_signals`).
 """
 
 from __future__ import annotations
@@ -20,7 +25,9 @@ from datetime import UTC, datetime, timedelta
 from typing import Any
 
 from open_familyoffice import kalshi, polymarket
+from open_familyoffice.fetchers import BACKFILL
 from open_familyoffice.prediction_series import PAYOUT
+from open_familyoffice.records import known_lines
 from open_familyoffice.store import Bar, Store
 from open_familyoffice.units import PREDICTION, Registry, Source, Strategy
 
@@ -29,6 +36,7 @@ FEE_VENUE = "kalshi"  # the costs.VENUES key of a series whose ticker names no f
 DATASETS = (kalshi.DATASET, polymarket.DATASET)  # the venues that the replay reads
 # The share of each matched trade that reverts on-chain, by dataset (#1752). None at Kalshi.
 HAIRCUTS = {polymarket.DATASET: polymarket.REVERT_HAIRCUT}
+SIGNALS = "signals"  # the key of the signals' bars in the params that step gets
 
 
 @dataclass(frozen=True)
@@ -190,6 +198,20 @@ def daily_closes(contract: Contract, at: datetime, count: int) -> list[float]:
     return closes[::-1]
 
 
+def _is_signal(registry: Registry, ticker: str) -> bool:
+    """Whether a ticker is a contract strategy's signal: not a contract, and not tradable.
+
+    Args:
+        registry: The registry.
+        ticker: The ticker's id.
+
+    Returns:
+        True when the ticker is outside the prediction markets market and is not tradable.
+    """
+    t = registry.tickers[ticker]
+    return t.market != PREDICTION and not t.tradable
+
+
 def is_contracts(registry: Registry, strategy: Strategy) -> bool:
     """Whether a strategy trades prediction-market contracts, not price bars.
 
@@ -198,32 +220,90 @@ def is_contracts(registry: Registry, strategy: Strategy) -> bool:
         strategy: The strategy.
 
     Returns:
-        True when each of its tickers is in the prediction markets market.
+        True when one or more of its tickers is in the prediction markets market, and each
+        of the others is a signal.
     """
-    return bool(strategy.tickers) and all(
-        registry.tickers[t].market == PREDICTION for t in strategy.tickers
-    )
+    traded = [t for t in strategy.tickers if registry.tickers[t].market == PREDICTION]
+    return bool(traded) and all(t in traded or _is_signal(registry, t) for t in strategy.tickers)
 
 
 def series_of(registry: Registry, strategy: Strategy) -> list[Source]:
-    """The series that a contract strategy trades: each ticker's first source.
+    """The series that a contract strategy trades: each contract ticker's first source.
 
     Args:
         registry: The registry.
         strategy: The strategy.
 
     Returns:
-        The series.
+        The series. A signal is not one of them (:func:`signals_of`).
 
     Raises:
         ValueError: A series isn't Kalshi's or Polymarket's, which the replay doesn't model.
     """
-    found = [registry.tickers[t].sources[0] for t in strategy.tickers]
+    found = [registry.tickers[t].sources[0] for t in strategy.tickers
+             if registry.tickers[t].market == PREDICTION]  # fmt: skip
     for s in found:
         if s.dataset not in DATASETS:
             raise ValueError(f"{s.dataset}/{s.symbol}: the contract replay reads only "
                              f"{' and '.join(DATASETS)}")  # fmt: skip
     return found
+
+
+def signals_of(registry: Registry, strategy: Strategy) -> dict[str, Source]:
+    """The signals that a contract strategy reads: each signal ticker's first source.
+
+    Args:
+        registry: The registry.
+        strategy: The strategy.
+
+    Returns:
+        Each signal's ticker id and its series.
+    """
+    return {t: registry.tickers[t].sources[0] for t in strategy.tickers
+            if _is_signal(registry, t)}  # fmt: skip
+
+
+Signals = Mapping[str, tuple[str, Sequence[dict[str, Any]]]]  # ticker: (dataset, stored lines)
+
+
+def signal_records(
+    store: Store, signals: Mapping[str, Source]
+) -> dict[str, tuple[str, list[dict[str, Any]]]]:
+    """Each signal's dataset and stored lines, for :func:`with_signals`.
+
+    Args:
+        store: The store with each signal's series.
+        signals: Each signal's ticker id and series, from :func:`signals_of`.
+
+    Returns:
+        Each signal's ticker id, with its series' dataset and lines.
+    """
+    return {t: (s.dataset, store.records(s)) for t, s in signals.items()}
+
+
+def with_signals(params: Mapping[str, Any], records: Signals, at: datetime) -> Mapping[str, Any]:
+    """The params that ``step`` gets at ``at``: the spec's, with each signal as known at ``at``.
+
+    A line is known from its ``known`` time, such as a FRED vintage's. A line with none is
+    known from its ``seen_at``. A back-filled line can be known earlier: at its own time plus
+    its dataset's delay (``fetchers.BACKFILL``). This is :func:`records.known_lines`' rule.
+
+    Args:
+        params: The spec's parameters.
+        records: Each signal's dataset and lines, from :func:`signal_records`.
+        at: The time of the decision.
+
+    Returns:
+        ``params`` itself when there is no signal. Else a copy with :data:`SIGNALS`: each
+        signal's ticker id and its bars known at ``at``, in time order.
+    """
+    if not records:
+        return params
+    found = {}
+    for ticker, (dataset, lines) in records.items():
+        known = known_lines(list(lines), at, BACKFILL.get(dataset))
+        found[ticker] = [Bar(t, known[t]["values"]) for t in sorted(known)]
+    return {**params, SIGNALS: found}
 
 
 def venues_of(registry: Registry, strategies: Sequence[Strategy]) -> dict[Source, str]:
