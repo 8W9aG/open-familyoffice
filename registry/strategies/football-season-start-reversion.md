@@ -2,6 +2,12 @@
 
 Draw `draw-1204005042`: an explore draw for a monthly strategy in the sports betting market. Its suggestions put first the divisions that no strategy uses much yet: F2, D2, E3, SP2 and I2. This thesis was written before any test. The rule acts only in the first month of each season, which is the monthly horizon. A betting strategy is replayed match by match, on match dates.
 
+## In brief
+
+- **Claim:** In a season's first month, the odds rest too much on last season's table, so last season's weaker team is too long.
+- **Rule:** Bet one unit at the best pre-match price on the team with 0.5 or more fewer points per match last season, in the first 31 days of each season of twelve divisions.
+- **Result:** Sharpe -0.47 and -8.6% a year, against bills' +1.9% a year, from 2000 to 2026, with a drawdown of 92.8%; rejected.
+
 ## The claim
 
 At the start of a season, the odds still rest much on the table of the season before. But a team's strength regresses to the mean over the summer: players leave strong teams, weak teams buy, and luck in last season's points does not repeat. So in the first month of a season, when two teams' points per match last season differ by 0.5 or more, the team with fewer points last season wins more often than its odds say. Back that team, one unit, at the best pre-match price among the individual bookmakers. On the twelve registered divisions (E0 to E3, D1, D2, I1, I2, SP1, SP2, F2 and G1), the return per unit staked is above 0.
@@ -36,3 +42,31 @@ No paper or post found by this unit tests this rule in association football. A w
 Expected: the return per unit staked is above 0 across the twelve divisions, and above the return of a random bet on the same matches.
 
 Refuted: the return per unit staked is 0 or less, or the verdict is rejected. A small positive return that the harness cannot tell from luck also does not support the claim.
+
+## The result
+
+Rejected. Run on 2000-08-11 to 2026-05-31, 6,312 match dates, with 1,906 bets.
+
+| Measure | Value | Reference |
+| --- | --- | --- |
+| Return per unit staked | -12.3% | Random bets: -7.3%; the favourite at the average price: -4.9% |
+| Mean closing line value | -2.3% | 40.2% of the 1,175 bets with closing odds beat the closing line |
+| Bankroll Sharpe ratio | -0.47 | -8.6% a year, against bills' +1.9% a year |
+| Max drawdown | -92.8% | — |
+| Deflated Sharpe ratio | 0.01 | Level 0.95 |
+| Mean gross exposure | 0.3% | — |
+
+The claim is refuted. The bets lost 12.3% per unit staked, more than random bets on the same matches (-7.3%) and more than the bookmakers' mean margin of 6.2%. The closing line value is -2.3%, so before kick-off the odds moved away from last season's weaker team, not toward it. The odds of a season's first month do not lean too much on last season's table. If they are wrong, the money that comes in before kick-off makes the weaker team longer still. The rule mostly backs longer prices, so the favourite-longshot bias adds to the loss.
+
+**After the source.** The spec has no `source`, so the harness makes no split.
+
+**What the unit did without.**
+
+- A source. No paper or post with a readable rule and dates tests this in association football, so the rule and its parameters are this unit's own, chosen before the test.
+- Summer transfers and coaching changes. The rule sees only last season's points, and the odds also see who joined and who left. That is the likely reason that the odds were right.
+- Promoted and relegated teams. They have no record in the same division, so their matches are not bet. They are the teams whose strength changes most over a summer.
+- The bet count. The window holds about four or five rounds of each season, so the rule made only 1,906 bets in 26 years.
+
+**Datasets that would make it better** are under `wanted` in the spec: each squad's market value at the start of each season, so the rule measures the summer's change in strength and not only last season's points.
+
+**Literature issues opened:** none. The unit cites no source.
