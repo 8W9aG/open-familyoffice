@@ -1,0 +1,28 @@
+name: Buy no on mid-priced strikes of Polymarket's monthly Bitcoin hit-price markets
+description: "Bartlett and O'Hara (2026) find that takers in Kalshi's broad-based markets, mostly crypto price markets, buy yes more often than yes settles. Polymarket's monthly markets on the price that Bitcoin hits sell that bet to crypto traders. Each day, for each such market that closes within 31 days, it reads the last traded yes price. From 30c to 70c it buys no, with 2% of the bankroll, as a taker who pays Polymarket's fee. It holds each contract to its resolution. The benchmark is cash. It is prelive: it trades nothing until promoted."
+horizon: monthly
+status: prelive
+tickers: [POLYMARKET-BTC-MONTHLY]
+benchmark: cash
+parameters:
+  days_to_close: 31
+  low: 0.30
+  high: 0.70
+  stake: 0.02
+source:
+  cite: Bartlett and O'Hara (2026)
+  sample_end: 2026-03-11
+  published: 2026-04-16
+wanted:
+  - dataset: historical order book
+    provider: a third-party archive of Polymarket's order book
+    access: paid
+    adds: "The best bid and ask with their sizes at each decision, in place of the last trade, so a no order fills at the quoted ask."
+    expected: "Fills on the days with no later taker trade on the no side (1,066 of 1,290 orders found none), and a no price read from the quote, not from a stale trade."
+    impact: high
+  - dataset: each market's question text and strike
+    provider: Polymarket's Gamma API
+    access: free
+    adds: "Each market's strike and whether it is an upside or a downside barrier."
+    expected: "A test of the rule on the upside strikes alone, where crypto traders' optimism should be largest, in place of a test that mixes both directions."
+    impact: medium
