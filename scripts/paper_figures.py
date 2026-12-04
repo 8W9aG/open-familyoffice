@@ -26,6 +26,7 @@ import fomc_overlay_figures  # noqa: E402
 import hyg_lending_figures as hyg  # noqa: E402
 import inference_figures as inference  # noqa: E402
 import lending_figures  # noqa: E402
+import mayer_multiple_figures as mayer  # noqa: E402
 import purge_figures  # noqa: E402
 import sortino_figures  # noqa: E402
 import taker_flow_fade_figures as taker  # noqa: E402
@@ -378,6 +379,10 @@ FIGURES: dict[Path, Callable[[list[dict]], str]] = {
     taker.PAPER / "media" / "positions.svg": taker.positions,
     taker.PAPER / "media" / "nulls.svg": taker.nulls,
     taker.PAPER / "media" / "grid.svg": taker.grid,
+    mayer.PAPER / "media" / "multiples.svg": mayer.multiples,
+    mayer.PAPER / "media" / "growth.svg": mayer.growth,
+    mayer.PAPER / "media" / "attribution.svg": mayer.attribution,
+    mayer.PAPER / "media" / "grid.svg": mayer.grid,
 }
 
 
