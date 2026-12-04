@@ -1,8 +1,8 @@
 {
   "strategy": "kalshi-gdp-nowcast",
-  "fingerprint": "d6acd98a6db4006066f4066a493cf6174b28410a599e5f593e1313e8241c406b",
+  "fingerprint": "3cddbcbd52d338e640128588edb4706c94b6373cba1167cf30936f1eaef93c76",
   "context": "1894afa31a1fb9daf02ee13342ef9a3825ac66c0f8f6a6751b111175cd298af0",
-  "run": "2026-12-04T12:21:37.784242+00:00",
+  "run": "2026-12-04T12:41:42.141930+00:00",
   "start": "2021-07-02T00:00:00+00:00",
   "end": "2026-12-04T00:00:00+00:00",
   "periods": 1982,
