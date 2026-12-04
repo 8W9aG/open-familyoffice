@@ -11,7 +11,6 @@ no bar, not a zero. A day's bar is known at the start of the next UTC day.
 
 from __future__ import annotations
 
-import bisect
 import statistics
 from collections.abc import Iterable, Sequence
 from datetime import UTC, datetime, timedelta
@@ -40,6 +39,43 @@ WINDOW = 60  # the days with a mention that a jump is measured against (docs/emo
 CLASSES = ("c1", "c2", "c3", "c4", "c5", "c6", "c7")  # each emotion's colour, in EMOTIONS' order
 
 
+def add(days: dict[datetime, dict[str, float]], bar: Bar) -> None:
+    """Add one 15-minute ``gdelt`` bar's counts to its UTC day's sums.
+
+    Args:
+        days: Each day's sums, by the day's start, which this adds to.
+        bar: The bar.
+    """
+    when = datetime.fromisoformat(bar.time).astimezone(UTC)
+    cell = days.setdefault(datetime(when.year, when.month, when.day, tzinfo=UTC), {})
+    for name, value in bar.values.items():
+        if name != KNOWN:
+            cell[name] = cell.get(name, 0.0) + value
+
+
+def scored(day: datetime, cell: dict[str, float]) -> Bar | None:
+    """One day's bar of scores, from its sums (:func:`add`).
+
+    Args:
+        day: The day's start, in UTC.
+        cell: The day's sums.
+
+    Returns:
+        The bar at the day's start, with ``mentions``, ``words`` and each emotion's words per
+        :data:`PER` words, known at the next day's start. An emotion's score is left out on a
+        day with no words. None for a day with no mention.
+    """
+    if not cell.get("mentions"):
+        return None  # no mention: no score
+    values = {"mentions": cell["mentions"], "words": cell.get("words", 0.0),
+              KNOWN: (day + timedelta(days=1)).timestamp()}  # fmt: skip
+    if values["words"] > 0:
+        for emotion, dimensions in EMOTIONS.items():
+            total = sum(cell.get(d, 0.0) for d in dimensions)
+            values[emotion] = PER * total / values["words"]
+    return Bar(day.isoformat(), values)
+
+
 def daily(bars: Iterable[Bar]) -> list[Bar]:
     """A ticker's emotion scores by UTC day, from its 15-minute ``gdelt`` bars.
 
@@ -48,30 +84,26 @@ def daily(bars: Iterable[Bar]) -> list[Bar]:
             each dimension.
 
     Returns:
-        One bar per day with a mention, at 00:00 UTC, in time order. It holds ``mentions``,
-        ``words``, and each emotion's words per :data:`PER` words, known at the next day's
-        start. An emotion's score is left out on a day with no words.
+        One bar per day with a mention (:func:`scored`), at 00:00 UTC, in time order.
     """
     days: dict[datetime, dict[str, float]] = {}
     for bar in bars:
-        when = datetime.fromisoformat(bar.time).astimezone(UTC)
-        day = datetime(when.year, when.month, when.day, tzinfo=UTC)
-        cell = days.setdefault(day, {})
-        for name, value in bar.values.items():
-            if name != KNOWN:
-                cell[name] = cell.get(name, 0.0) + value
-    out = []
-    for day, cell in sorted(days.items()):
-        if not cell.get("mentions"):
-            continue  # no mention: no score
-        values = {"mentions": cell["mentions"], "words": cell.get("words", 0.0),
-                  KNOWN: (day + timedelta(days=1)).timestamp()}  # fmt: skip
-        if values["words"] > 0:
-            for emotion, dimensions in EMOTIONS.items():
-                total = sum(cell.get(d, 0.0) for d in dimensions)
-                values[emotion] = PER * total / values["words"]
-        out.append(Bar(day.isoformat(), values))
-    return out
+        add(days, bar)
+    return [b for day, cell in sorted(days.items()) if (b := scored(day, cell)) is not None]
+
+
+def jump(past: Sequence[float], score: float) -> float | None:
+    """How many standard deviations ``score`` sits above the mean of ``past`` (#1986).
+
+    Args:
+        past: The scores of the days before it.
+        score: The day's score.
+
+    Returns:
+        The value, or None when the past scores are all equal.
+    """
+    spread = statistics.stdev(past)
+    return None if spread == 0.0 else (score - statistics.fmean(past)) / spread
 
 
 def jumps(days: Sequence[Bar], emotion: str, window: int = WINDOW) -> list[Bar]:
@@ -92,42 +124,13 @@ def jumps(days: Sequence[Bar], emotion: str, window: int = WINDOW) -> list[Bar]:
         standard deviations above the mean) and the day's :data:`store.KNOWN`. A day is left
         out when its window's scores are all equal.
     """
-    scored = [d for d in days if emotion in d.values]
+    kept = [d for d in days if emotion in d.values]
     out = []
-    for at in range(window, len(scored)):
-        past = [d.values[emotion] for d in scored[at - window : at]]
-        spread = statistics.stdev(past)
-        if spread == 0.0:
-            continue
-        day = scored[at]
-        value = (day.values[emotion] - statistics.fmean(past)) / spread
-        out.append(Bar(day.time, {"value": value, KNOWN: day.values[KNOWN]}))
-    return out
-
-
-def on_bars(ctx: Any, name: str) -> list[float]:
-    """The jumps in one emotion in a ticker's news, on its bars with a close (#1986).
-
-    At each bar, the value is the largest jump (``Data.emotion``) made public after the bar
-    before and by this bar. It is 0 when no jump was. The newest bar reads at the time of
-    the reading, as a ``series`` does. So a jump counts once, at the first bar that can see it.
-
-    Args:
-        ctx: The reading (``interpreter_context.Context``), for its ticker, bars and data.
-        name: The emotion.
-
-    Returns:
-        One value per bar, oldest first.
-    """
-    stamps = list(ctx.priced_stamps())
-    out = [0.0] * len(stamps)
-    if not out:
-        return out
-    stamps[-1] = max(stamps[-1], ctx.cutoff(0))
-    for jump in ctx.data.emotion(ctx.ticker, name):
-        at = bisect.bisect_left(stamps, jump.values[KNOWN])
-        if at < len(out):
-            out[at] = max(out[at], jump.values["value"])
+    for at in range(window, len(kept)):
+        day = kept[at]
+        value = jump([d.values[emotion] for d in kept[at - window : at]], day.values[emotion])
+        if value is not None:
+            out.append(Bar(day.time, {"value": value, KNOWN: day.values[KNOWN]}))
     return out
 
 
