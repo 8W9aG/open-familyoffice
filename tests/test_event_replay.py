@@ -178,6 +178,9 @@ def test_replay_gives_step_the_signals_known_at_each_decision(tmp_path: Path):
     seen.clear()
     event_replay.replay(markets, step, {}, _at(12), fee=_free)
     assert set(seen.values()) == {None}  # with no signals, step gets the spec's params
+    seen.clear()
+    event_replay.evaluate(_strategy(), markets, step, _at(12), signals=records)
+    assert [b.values["value"] for b in seen[_at(10)]["GDPNOW"]] == [3.0]
 
 
 def _record(store: Store) -> None:
@@ -370,9 +373,11 @@ def test_evaluate_judges_against_cash_with_the_replays_reports():
 
     def family(times, returns, bills):
         seen.append(len(times))
+        seen.append(len(bills))
 
     event_replay.evaluate(_strategy(), markets, _buy_all(), NOW, family=family)
     assert seen and seen[0] > 0
+    assert seen[1] == 0  # and its bills: none were given
     # A run that buys nothing reports no return on stake.
     idle = event_replay.evaluate(_strategy(), markets, _buy_all(stake=0.0), NOW)
     assert "return on stake" not in idle.metrics

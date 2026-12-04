@@ -166,8 +166,17 @@ def test_act_gives_step_the_signals_known_at_the_decision(tmp_path: Path):
         seen.append(params[event_replay.SIGNALS])
         return [], state
 
-    assert contract_paper.act(reg, store, s, _at(2) + TICK, lambda _s: step) == "acted"
+    assert contract_paper.act(reg, store, s, _at(2) + TICK,
+                              lambda got: step if got is s else None) == "acted"  # fmt: skip
     assert [b.values["value"] for b in seen[0]["GDPNOW"]] == [2.0]  # day 5's isn't known yet
+
+
+def test_act_sees_a_contract_that_opens_at_the_decision(tmp_path: Path):
+    store, s = Store(tmp_path), _strategy()
+    _record(store)
+    step = _buy()
+    assert contract_paper.act(_registry(s), store, s, _at(0) + TICK, lambda _s: step) == "acted"
+    assert step.calls[0][0] == _at(0) and [c.market for c in step.calls[0][1]] == ["A"]
 
 
 def test_act_without_code_or_with_a_failing_step_records_nothing(tmp_path: Path):
