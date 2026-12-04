@@ -3,7 +3,7 @@
   "fingerprint": "c9e1621ef9fc9bd2f30ceb17edf850412147f7dee05c985d77833e4f7560b696",
   "family": "time-series-momentum",
   "context": "748a61340f33ad337b0ac77da4287e46059f3d81f1e55b0d9806c9fb858ab9b1",
-  "run": "2026-12-03T18:39:43.011987+00:00",
+  "run": "2026-12-04T00:19:54.534561+00:00",
   "start": "2001-09-05T04:00:00+00:00",
   "end": "2026-12-03T05:00:00+00:00",
   "periods": 6382,
@@ -17,7 +17,7 @@
     {
       "name": "deflated Sharpe ratio",
       "passed": false,
-      "reason": "DSR 0.562 against the level 0.95, over 10 trial(s)"
+      "reason": "DSR 0.541 against the level 0.95, over 11 trial(s)"
     },
     {
       "name": "StepM",
@@ -27,7 +27,7 @@
     {
       "name": "excess after costs and tax",
       "passed": true,
-      "reason": "its mean excess over the benchmark is 0.000051 a period"
+      "reason": "its mean excess over the benchmark is 0.000052 a period"
     },
     {
       "name": "position",
@@ -77,42 +77,42 @@
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): ES, 6618 bars: gaps not counted, 0 runs of 5 or more equal closes, 3 suspect moves, first 2007-02-27T05:00:00+00:00, 2 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): ES, 6618 bars: gaps not counted, 0 runs of 5 or more equal closes, 3 suspect moves, first 2007-02-27T05:00:00+00:00, 3 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): NQ, 6617 bars: gaps not counted, 0 runs of 5 or more equal closes, 0 suspect moves, 1 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): NQ, 6618 bars: gaps not counted, 0 runs of 5 or more equal closes, 0 suspect moves, 2 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): ZN, 6580 bars: gaps not counted, 0 runs of 5 or more equal closes, 1 suspect moves, first 2013-06-20T04:00:00+00:00, 2 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): ZN, 6580 bars: gaps not counted, 0 runs of 5 or more equal closes, 1 suspect moves, first 2013-06-20T04:00:00+00:00, 3 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): ZB, 6585 bars: gaps not counted, 0 runs of 5 or more equal closes, 1 suspect moves, first 2015-03-23T04:00:00+00:00, 2 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): ZB, 6586 bars: gaps not counted, 0 runs of 5 or more equal closes, 1 suspect moves, first 2015-03-23T04:00:00+00:00, 2 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): 6E, 6620 bars: gaps not counted, 0 runs of 5 or more equal closes, 0 suspect moves, 1 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): 6E, 6620 bars: gaps not counted, 0 runs of 5 or more equal closes, 0 suspect moves, 2 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): GC, 6590 bars: gaps not counted, 0 runs of 5 or more equal closes, 2 suspect moves, first 2001-09-14T04:00:00+00:00, 1 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): GC, 6591 bars: gaps not counted, 0 runs of 5 or more equal closes, 2 suspect moves, first 2001-09-14T04:00:00+00:00, 2 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): HG, 6595 bars: gaps not counted, 0 runs of 5 or more equal closes, 1 suspect moves, first 2025-07-31T04:00:00+00:00, 2 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): HG, 6595 bars: gaps not counted, 0 runs of 5 or more equal closes, 1 suspect moves, first 2025-07-31T04:00:00+00:00, 3 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): ZC, 6602 bars: gaps not counted, 0 runs of 5 or more equal closes, 1 suspect moves, first 2013-07-15T04:00:00+00:00, 2 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): ZC, 6602 bars: gaps not counted, 0 runs of 5 or more equal closes, 1 suspect moves, first 2013-07-15T04:00:00+00:00, 3 times revised"
     },
     {
       "name": "bad tick",
@@ -1136,11 +1136,11 @@
     }
   ],
   "strategy, net": {
-    "total": 1.4095032365114624,
-    "a year": 0.035452178207980634,
-    "volatility": 0.0751391659403647,
-    "sharpe": 0.26560782304152086,
-    "sortino": 0.3628731647763552,
+    "total": 1.4180263688988886,
+    "a year": 0.03559703019613214,
+    "volatility": 0.07516228017585329,
+    "sharpe": 0.26741111280770075,
+    "sortino": 0.36544882995462685,
     "max drawdown": -0.1541379414434586
   },
   "buy and hold": {
@@ -1152,15 +1152,15 @@
     "max drawdown": -4.7222175925121235e-06
   },
   "metrics": {
-    "costs": 0.7929874262758564,
-    "turnover": 0.01225902844028142,
-    "mean gross exposure": 0.8436897786028111,
+    "costs": 0.7900460252194315,
+    "turnover": 0.012228548087152907,
+    "mean gross exposure": 0.8437202497065317,
     "time in market": 0.9963961140708242,
-    "capital efficiency": 0.02364871630735938,
-    "dsr": 0.5620794417625622,
-    "sharpe": 0.03152495532615986,
-    "sharpe, excess": 0.0167031654513703,
-    "beta, benchmark": -7.140749071913169e-22
+    "capital efficiency": 0.023815714199075685,
+    "dsr": 0.5409561339785421,
+    "sharpe": 0.03163375149256361,
+    "sharpe, excess": 0.016816568162842986,
+    "beta, benchmark": -7.191433940667897e-22
   },
   "out of sample": {
     "cite": "Moskowitz, Ooi and Pedersen (2012)",
@@ -1175,9 +1175,9 @@
     },
     "after": {
       "periods": 4257,
-      "sharpe": 0.37901188047916123,
+      "sharpe": 0.38163863493103284,
       "benchmark sharpe": 10.327034428060218,
-      "mean excess": 5.2595066948555315e-05
+      "mean excess": 5.3434860230209064e-05
     },
     "too short": false
   },
@@ -7563,7 +7563,7 @@
     ["2026-11-27T05:00:00+00:00", 0.0189747, 0.0002322],
     ["2026-11-30T05:00:00+00:00", -0.0001002, 0.0003483],
     ["2026-12-01T05:00:00+00:00", 0.0098107, 0.0001156],
-    ["2026-12-02T05:00:00+00:00", 0.0042317, 0.0001158],
-    ["2026-12-03T05:00:00+00:00", 0.0088696, 0.0001169]
+    ["2026-12-02T05:00:00+00:00", 0.0035271, 0.0001158],
+    ["2026-12-03T05:00:00+00:00", 0.0131492, 0.0001169]
   ]
 }
