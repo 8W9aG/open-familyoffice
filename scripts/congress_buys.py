@@ -37,8 +37,8 @@ ORDER = 10_000.0  # an order's size in US dollars, for the commission
 SPREAD = 0.0005  # half the bid-ask spread, paid on each side of a round trip
 SEED = 976
 DRAWS = 1000  # random-ticker draws in the null
-ALPHA = 0.05  # Holm's family-wise level across TRIALS
-FLOOR = 0.01  # an adjusted close at or below this, in US dollars, is a bad bar (#1386)
+ALPHA = 0.05  # Holm's family-wise level across TRIALS.
+FLOOR = 0.01  # an adjusted close at or below this, in US dollars, is a bad bar (#1386).
 PATH_DAYS = 120  # the longest day of the cumulative path in the figure
 
 
