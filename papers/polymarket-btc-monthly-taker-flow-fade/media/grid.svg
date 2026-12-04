@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 451" width="760" height="451" role="img">
+<title>Three lines over the edges 0.5 to 0.9, for lookbacks of 3, 7, 14 days. Each is above zero at every edge. at 0.5, +14% from 74 positions; at 0.6, +29% from 42 positions; at 0.7, +36% from 28 positions; at 0.8, +30% from 13 positions; at 0.9, +39% from 9 positions, for the lookback of 7 days. The lines of 7 and 14 days coincide from 0.6 on.</title>
+<style>:root{--surface:#fcfcfb;--ink:#0b0b0b;--ink2:#52514e;--muted:#6b6a66;--neutral:#8a8985;--wash:#d9d8d2;--grid:#e8e7e2;--axis:#bdbcb5;--c1:#2a78d6;--c2:#eb6834;--c3:#1baf7a}@media (prefers-color-scheme: dark){:root{--surface:#1a1a19;--ink:#f0efec;--ink2:#c3c2b7;--muted:#a3a299;--neutral:#8f8e86;--wash:#3f3f3b;--grid:#2c2c2a;--axis:#55554f;--c1:#3987e5;--c2:#d95926;--c3:#199e70}}
+.bg{fill:var(--surface)}
+text{font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;fill:var(--ink2);font-size:12px}
+.title{fill:var(--ink);font-size:17px;font-weight:600}
+.sub{font-size:13px}
+.head{fill:var(--ink);font-size:13px;font-weight:600}
+.ink{fill:var(--ink)}
+.small{fill:var(--muted);font-size:11px}
+.grid{stroke:var(--grid);stroke-width:1}
+.axis{stroke:var(--axis);stroke-width:1}
+.dip{stroke:var(--neutral);stroke-width:1}
+.curve{fill:none;stroke:var(--ink);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.line{fill:none;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.range{stroke-width:2;stroke-linecap:round}
+.ring{stroke:var(--surface);stroke-width:2}
+.open{fill:var(--surface);stroke-width:2}
+.soft{opacity:.25}
+.ridge path{vector-effect:non-scaling-stroke}
+@media (prefers-reduced-motion: reduce){*{animation:none!important}}
+.bg2{fill:var(--surface)}
+.mesh{fill:none;stroke:var(--surface);stroke-width:.7;stroke-opacity:.8}
+.contour{stroke:var(--ink);stroke-width:2;stroke-linecap:round}
+.dipfloor{stroke:var(--ink);stroke-width:1.4;stroke-opacity:.75}
+.fc1{fill:var(--c1)}.fc2{fill:var(--c2)}.fc3{fill:var(--c3)}
+.fneutral{fill:var(--neutral)}.fwash{fill:var(--wash)}
+.sc1{stroke:var(--c1)}.sc2{stroke:var(--c2)}.sc3{stroke:var(--c3)}
+.sneutral{stroke:var(--neutral)}.swash{stroke:var(--wash)}
+</style>
+<rect class="bg" width="760" height="451" rx="10"/>
+<text x="20.0" y="30.0" class="title">Every edge earned on each dollar staked, from +14% at 0.5 to +36%</text>
+<text x="20.0" y="53.0" class="title">at the spec&#x27;s 0.7; a looser edge buys more markets for less on each one</text>
+<text x="20.0" y="73.0" class="sub">The return on each dollar staked over the imbalance edge, one line for each lookback;</text>
+<text x="20.0" y="91.0" class="sub">the 14-day line lies under the 7-day line from 0.6; read to describe, not as trials</text>
+<path class="grid" d="M68.0 343.0L658.0 343.0"/>
+<text x="61.0" y="347.0" class="small" text-anchor="end">0.0</text>
+<path class="grid" d="M68.0 303.0L658.0 303.0"/>
+<text x="61.0" y="307.0" class="small" text-anchor="end">0.1</text>
+<path class="grid" d="M68.0 263.0L658.0 263.0"/>
+<text x="61.0" y="267.0" class="small" text-anchor="end">0.2</text>
+<path class="grid" d="M68.0 223.0L658.0 223.0"/>
+<text x="61.0" y="227.0" class="small" text-anchor="end">0.3</text>
+<path class="grid" d="M68.0 183.0L658.0 183.0"/>
+<text x="61.0" y="187.0" class="small" text-anchor="end">0.4</text>
+<path class="grid" d="M68.0 143.0L658.0 143.0"/>
+<text x="61.0" y="147.0" class="small" text-anchor="end">0.5</text>
+<path class="grid" d="M127.0 143.0L127.0 343.0"/>
+<text x="127.0" y="358.0" class="small" text-anchor="middle">0.5</text>
+<path class="grid" d="M245.0 143.0L245.0 343.0"/>
+<text x="245.0" y="358.0" class="small" text-anchor="middle">0.6</text>
+<path class="grid" d="M363.0 143.0L363.0 343.0"/>
+<text x="363.0" y="358.0" class="small" text-anchor="middle">0.7</text>
+<path class="grid" d="M481.0 143.0L481.0 343.0"/>
+<text x="481.0" y="358.0" class="small" text-anchor="middle">0.8</text>
+<path class="grid" d="M599.0 143.0L599.0 343.0"/>
+<text x="599.0" y="358.0" class="small" text-anchor="middle">0.9</text>
+<text x="68.0" y="135.0" class="head">Return on each dollar staked</text>
+<path class="line sc2" d="M127.0 299.0L245.0 256.0L363.0 261.9L481.0 221.5L599.0 185.3"/>
+<path class="line sc3" d="M127.0 277.1L245.0 226.8L363.0 199.7L481.0 221.5L599.0 185.3"/>
+<path class="line sc1" d="M127.0 288.1L245.0 226.8L363.0 199.7L481.0 221.5L599.0 185.3"/>
+<text x="127.0" y="279.1" class="small" text-anchor="middle">74</text>
+<text x="245.0" y="217.8" class="small" text-anchor="middle">42</text>
+<text x="363.0" y="190.7" class="small" text-anchor="middle">28</text>
+<text x="481.0" y="212.5" class="small" text-anchor="middle">13</text>
+<text x="599.0" y="176.3" class="small" text-anchor="middle">9</text>
+<circle class="fc1 ring" cx="363.0" cy="199.7" r="5"/>
+<text x="363.0" y="374.0" class="small" text-anchor="middle">Imbalance edge; the numbers are the settled positions at 7 days</text>
+<circle class="fc2" cx="25.0" cy="391.0" r="5"/>
+<text x="35.0" y="395.0">3 days</text>
+<circle class="fc1" cx="90.6" cy="391.0" r="5"/>
+<text x="100.6" y="395.0">7 days (the spec)</text>
+<circle class="fc3" cx="228.8" cy="391.0" r="5"/>
+<text x="238.8" y="395.0">14 days</text>
+</svg>
