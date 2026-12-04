@@ -1,0 +1,84 @@
+name: Equity premium timing on a combination of four forecasts
+description: "A revision of equity-premium-timing after Rapach, Strauss and Zhou's (2010) combination forecasts. At the start of each quarter it fits four regressions of SPY's next-quarter return, each on one predictor known a quarter before, on the last 10 years of quarterly samples: the term spread (FRED's DGS10 less DTB3), the bill rate (DTB3), the long yield (DGS10) and inflation (CPIAUCSL's change over 12 months, as known then). It holds SPY when the mean of the four forecasts is above the quarter's bill return, and bills otherwise. The benchmark is SPY bought and held. It is prelive: it trades nothing until promoted."
+horizon: quarterly
+status: prelive
+family: equity-premium-timing
+tickers: [SPY]
+datasets:
+  - {dataset: fred, symbol: DGS10}
+  - {dataset: fred, symbol: DTB3}
+  - {dataset: fred, symbol: CPIAUCSL}
+parameters:
+  window: 40
+  ahead: 63
+  step: 63
+  months: 12
+  quarter_percent: 400
+rule:
+  score:
+    price: {}
+  when:
+    gt:
+      a:
+        forecast:
+          y: {return: {of: {price: {}}, window: ahead}}
+          x:
+            - difference:
+                a: {series: {dataset: fred, symbol: DGS10}}
+                b: {series: {dataset: fred, symbol: DTB3}}
+          window: window
+          ahead: ahead
+          step: step
+      b:
+        difference:
+          a: {ratio: {a: {series: {dataset: fred, symbol: DTB3}}, b: {value: {name: quarter_percent}}}}
+          b:
+            difference:
+              a:
+                forecast:
+                  y: {return: {of: {price: {}}, window: ahead}}
+                  x: [{series: {dataset: fred, symbol: DTB3}}]
+                  window: window
+                  ahead: ahead
+                  step: step
+              b:
+                difference:
+                  a: {ratio: {a: {series: {dataset: fred, symbol: DTB3}}, b: {value: {name: quarter_percent}}}}
+                  b:
+                    difference:
+                      a:
+                        forecast:
+                          y: {return: {of: {price: {}}, window: ahead}}
+                          x: [{series: {dataset: fred, symbol: DGS10}}]
+                          window: window
+                          ahead: ahead
+                          step: step
+                      b:
+                        difference:
+                          a: {ratio: {a: {series: {dataset: fred, symbol: DTB3}}, b: {value: {name: quarter_percent}}}}
+                          b:
+                            difference:
+                              a:
+                                forecast:
+                                  y: {return: {of: {price: {}}, window: ahead}}
+                                  x: [{return: {of: {series: {dataset: fred, symbol: CPIAUCSL}}, window: months}}]
+                                  window: window
+                                  ahead: ahead
+                                  step: step
+                              b: {ratio: {a: {series: {dataset: fred, symbol: DTB3}}, b: {value: {name: quarter_percent}}}}
+  sizing:
+    weights: equal
+    side: long
+wanted:
+  - dataset: Goyal's monthly predictor data (d/p, e/p, b/m, ntis, dfy)
+    provider: Amit Goyal's website
+    access: free
+    adds: the valuation, issuing and default-spread predictors of Welch and Goyal, which the combination lacks
+    expected: a combination over the full set of predictors, as Rapach, Strauss and Zhou use, with a longer history than SPY's
+    impact: medium
+  - dataset: FRED BAA and AAA
+    provider: Federal Reserve Bank of St. Louis
+    access: key
+    adds: the default yield spread, dfy, with vintages
+    expected: a fifth predictor in the combination
+    impact: low
