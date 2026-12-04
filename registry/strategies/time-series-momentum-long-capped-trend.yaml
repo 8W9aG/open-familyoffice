@@ -1,0 +1,32 @@
+name: Time-series momentum, long only and capped at a third, with a trend filter
+description: "A new trial of the rule that time-series-momentum-long-capped describes but doesn't run (#1870): that spec has no trend filter, so its backtest holds all six assets every month. At the start of each month this one holds those of SPY, TLT, GLD, USO, EURUSD and BTC-USD whose return over the last 252 weekday bars is above zero, weighted inverse to their volatility over the last 252 bars and scaled to a gross of 1, each capped at a third. The rest stays in bills. The benchmark is 1/N of the same six. It is prelive: it trades nothing until promoted."
+horizon: monthly
+status: prelive
+family: time-series-momentum
+tickers: [SPY, TLT, GLD, USO, EURUSD, BTC-USD]
+parameters:
+  lookback: 252
+  vol_window: 252
+  third: 0.3333
+  zero: 0
+rule:
+  score:
+    return:
+      of: {price: {days: weekdays}}
+      window: lookback
+  when:
+    gt:
+      a:
+        return:
+          of: {price: {days: weekdays}}
+          window: lookback
+      b: {value: {name: zero}}
+  sizing:
+    weights: inverse_volatility
+    side: long
+    window: vol_window
+    cap: third
+source:
+  cite: Moskowitz, Ooi and Pedersen (2012)
+  sample_end: 2009
+  published: 2012

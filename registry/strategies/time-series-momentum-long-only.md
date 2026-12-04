@@ -5,7 +5,7 @@ Draw `draw-1202050727`: a revise draw for `time-series-momentum` (monthly, a str
 ## In brief
 
 - **Claim:** The short leg of time-series momentum loses money, so a long-only book does better.
-- **Rule:** Each month, hold each of SPY, TLT, GLD, USO, EURUSD and BTC-USD long if its 252-day return is positive, weighted by 252-day inverse volatility, else bills.
+- **Rule:** Each month, hold all of SPY, TLT, GLD, USO, EURUSD and BTC-USD long, weighted by 252-day inverse volatility: the spec lacks the trend filter described (#1870).
 - **Result:** Sharpe +0.44 against 1/N's +0.47 from 1994 to 2026, with a drawdown of 48% against 49%, under decision rule version 6 (#1562); rejected.
 
 ## What failed so far
@@ -41,6 +41,8 @@ Expected: a higher net Sharpe ratio than `time-series-momentum-slow-weights`'s 0
 Refuted if the net Sharpe ratio is at or below 0.48, or the deflated Sharpe ratio is below the harness's level.
 
 ## The result
+
+**Note, 2026-12-04 (#1870): this backtest didn't test the rule that this write-up describes.** The spec has `side: long` with no `top` and no `when`, and `weights: inverse_volatility` doesn't read the score. So the backtest held all six assets every month, weighted inverse to their volatility over the last 252 bars, whatever the sign of their 252-day return: time in market 1.0, mean gross exposure 99.98% (`backtests/time-series-momentum-long-only.json`). The rule as described, with the trend filter, is the new trial `time-series-momentum-long-trend`. This spec and its record stay unchanged.
 
 The test: `scripts/backtest.py time-series-momentum-long-only`, on Yahoo's prices from 1993-02-01 to 2026-12-02 (10,007 periods), with idle cash at the three-month bill rate, FX carry and UK tax.
 

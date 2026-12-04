@@ -1,0 +1,5 @@
+credit: Bollen, Mao & Zeng, 2011; Lachanski & Pav, 2017
+section: 'Evaluation: Sharpe inference and overfitting'
+status: planned
+why: 'Calm from 2008 tweets Granger-predicts DJIA changes at lags 2 to 6 (p 0.013 to 0.065, 49 uncorrected tests, a centred z-score window) and a neural net calls 13 of 15 test days. Lachanski and Pav find no effect outside that window or out of sample. #812 uses trailing windows and a 14-test family; #1910 would flag a Sharpe ratio too high to be credible.'
+title: Twitter mood predicts the stock market (Bollen et al.)
