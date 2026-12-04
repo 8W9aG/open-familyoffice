@@ -2,6 +2,12 @@
 
 Draw `draw-1204151410`: a revise draw for a monthly strategy in the futures market, of `commodity-futures-same-month`. This unit is the third trial in that unit's family (`family: commodity-futures-same-month`). The earlier units' results stay published. This thesis was written before any test.
 
+## In brief
+
+- **Claim:** The commodity seasonal edge shows more clearly in a cross-section of sixteen futures than of eight.
+- **Rule:** Each month, hold long the four of sixteen commodity futures with the highest five-year return over the next three months, and short the four lowest.
+- **Result:** Return +0.7% a year against bills' +1.8% from 2005 to 2026, Sharpe −0.01, with a drawdown of 40%; rejected.
+
 ## What failed in the earlier units
 
 - `commodity-futures-same-month` ranked eight CME commodity futures each month by the sum of their returns in the same calendar month over the past five years, and held the two highest long and the two lowest short. It was rejected: −5.6% a year against bills' +1.8%, Sharpe −0.42. Costs took 260% of its Sharpe ratio before costs. The ranking of one month had little to do with the ranking of the next, so the book replaced most of its legs each month.
@@ -46,3 +52,46 @@ There are reasons to expect less:
 
 - **Expected:** a volatility well below the earlier units' 15% a year, about 10% or less. A mean return above bills after costs, with a Sharpe ratio between 0 and 0.3.
 - **Refuted:** a mean excess return over bills at or below 0 after costs, or a mean excess after the source's sample end, July 2011, that isn't above 0 (the harness's `after the source` check). If the volatility doesn't fall below the earlier units', the mechanism for the revision is refuted too, whatever the return.
+
+## The test
+
+`uv run python scripts/backtest.py commodity-futures-same-season-broad --family`, on Yahoo Finance's daily continuous front-month series for the sixteen contracts. The record runs from 2005-02-02 to 2026-12-04 (5,502 days). Idle cash earns FRED's three-month bill rate (`DTB3`). Fills pay half a spread estimated from each bar's range (#1175), and shorts pay the default borrow fee. The tax rules don't cover shorts, so the result is before tax. The benchmark is cash. It is the third trial in the family, so `--family` ran all three members again, and each record now counts three trials. The earlier units' verdicts did not change: `commodity-futures-same-month` is rejected at −5.6% a year, Sharpe −0.43, and `commodity-futures-same-season` at −0.8% a year, Sharpe −0.10. Each figure moved by a day of new data at most.
+
+## The result
+
+**Rejected.** The record is `backtests/commodity-futures-same-season-broad.json`.
+
+| | This unit, net | `commodity-futures-same-season`, net | `commodity-futures-same-month`, net | Bills |
+|---|---|---|---|---|
+| Return a year | +0.7% | −0.8% | −5.6% | +1.8% |
+| Sharpe ratio | −0.01 | −0.10 | −0.43 | — |
+| Volatility a year | 13.5% | 15.0% | 15.0% | — |
+| Max drawdown | −40.4% | −62.6% | −78.3% | — |
+| Turnover (the record's `turnover`) | 0.045 | 0.047 | 0.071 | — |
+| Costs' share of the Sharpe ratio before costs | 85% | 97% | 260% | — |
+
+- The deflated Sharpe ratio is 0.175 over 3 trials, against the level 0.95. StepM doesn't reject a zero alpha. The mean excess over bills is −0.0007% a day: zero, to the precision of the test.
+- **The wider book was better, but not enough.** It is the best of the three members on each line of the table: it lost less, its drawdown was about half of the first unit's, and costs took a smaller share of its edge. But its return is still below bills after costs.
+- **The volatility did not fall as expected.** It is 13.5% a year against 15.0%, not 10% or less. So the sixteen contracts did not diversify each other as much as the thesis said. Commodities that share a sector, such as crude oil and heating oil, or gold, silver and platinum, move together. And a season can move a whole sector together, so the four contracts in a leg can come from one sector. This test did not count how often they did. So the mechanism for the revision is refuted too.
+- **After the source.** The harness split the backtest at the source's sample end, 2011-07-31. Before it (1,641 days), the book had a Sharpe ratio of +0.70 and a mean excess over bills of +0.027% a day. After it (3,861 days), it had a Sharpe ratio of −0.10 and a mean excess of −0.012% a day. So, as in the second unit, the edge was there in the source's own period, and it did not hold after it.
+- **The thesis did not hold.** The mean excess after costs is not above 0, the mean excess after the source's sample end is below 0, and the volatility did not fall to 10%.
+
+Across the family, the result is now clear: the seasonal signal in commodity futures earned money up to about 2011–2014, in the years that the source studied, and nothing after. A wider cross-section and a slower signal each cut the loss, but neither brought the edge back. A fourth trial in this family would need a different kind of change, such as a source of prices with a stated roll, not one more change to the rule.
+
+## What it had to do without
+
+- **A stated roll.** Yahoo's continuous series rolls on its own day and is unadjusted (#464). Most contracts roll in the same months each year, so a roll gap can look like a seasonal return, in the signal and in the result. The harness's `futures roll` check warns for all sixteen.
+- **The source's cross-section.** Sixteen contracts, against the source's 24. Yahoo has more continuous commodity series, such as RBOB gasoline, palladium, soybean oil and meal, and Kansas City wheat, but each is close to a contract that the book already holds.
+- **The source's rule.** The source ranks on one calendar month over all past years. This unit keeps the family's three-month window over five years, so that it changes one thing at a time.
+- **Bars as a calendar.** The lag of 252·k − 63 bars stands for "the same three months k years ago". Holidays and the count of trading days in a year move it by a few days over five years.
+
+## Datasets that would make it better
+
+`wanted` in the YAML lists Norgate Futures: back-adjusted continuous contracts with a stated roll and the deferred months, so that the signal reads returns with no roll gap.
+
+## Literature issues
+
+No new source. The working paper was read for this unit, and its sources are open already:
+
+- #1651: Keloharju, Linnainmaa and Nyberg (2016), *Return seasonalities*.
+- #1652: Heston and Sadka (2008), *Seasonality in the cross-section of stock returns*.
