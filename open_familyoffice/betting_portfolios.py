@@ -366,8 +366,6 @@ def contract_replays(registry: Registry, portfolio: Portfolio,
         bill_records: DTB3's stored lines, for idle cash.
         signals: Each held strategy's signals, by its id, from
             :func:`event_replay.signal_records`. A strategy with none reads none.
-        signals: Each held strategy's signals, by its id, from
-            :func:`event_replay.signal_records`. A strategy with none reads none.
 
     Returns:
         Each held strategy's replay, by its id.
@@ -447,7 +445,7 @@ def contract_runs(registry: Registry, portfolio: Portfolio, store: Store, at: da
     venues = event_replay.venues_of(registry, held)
     # Each series is loaded once, for all the strategies that trade it.
     loaded = {src: event_replay.load(store, [src], at, venues) for src in sources}
-    signals = {s.id: event_replay.signal_records(store, event_replay.signals_of(registry, s))
+    signals = {s.id: event_replay.signal_records(store, s)
                for s in held}  # fmt: skip
     return contract_replays(registry, portfolio, loaded.__getitem__, steps, at, bills,  # type: ignore[arg-type]
                             signals)  # fmt: skip

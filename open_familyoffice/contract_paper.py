@@ -190,7 +190,7 @@ def act(registry: Registry, store: Store, s: Strategy, now: datetime,
         sources = event_replay.series_of(registry, s)
         contracts = event_replay.load(store, sources, at, event_replay.venues_of(registry, [s]))
         visible = [c.known(at) for c in contracts if c.opened <= at < c.closes]
-        signals = event_replay.signal_records(store, event_replay.signals_of(registry, s))
+        signals = event_replay.signal_records(store, s)
         chosen, _ = step(at, visible, with_signals(s.parameters, signals, at), None)
         ledger = store.ledger(KIND, s.id)
         done = periods(ledger, contracts, s, at, store.records(RISK_FREE, DAILY))

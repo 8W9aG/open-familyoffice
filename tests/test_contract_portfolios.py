@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from collections.abc import Mapping, Sequence
+from dataclasses import replace
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any
@@ -48,8 +49,6 @@ def _registry(*strategies: Strategy, portfolio: Portfolio | None = None) -> Regi
         "E0": Ticker("E0", "E0", "sports betting", "f", True, "GBP",
                      (Source("football-data", "E0"),)),
         "SPY": Ticker("SPY", "SPY", "equities", "y", True, "USD", (Source("prices", "SPY"),)),
-        "NOW": Ticker("NOW", "Nowcast", "economic", "f", True, "USD", (Source("prices", "NOW"),),
-                      tradable=False),
     }  # fmt: skip
     folios = {portfolio.id: portfolio} if portfolio else {}
     return Registry(sets, tickers, {s.id: s for s in strategies}, folios)
@@ -107,13 +106,13 @@ def test_contract_replays_runs_each_strategy_on_its_own_series_at_its_step(monke
     bills = [{"time": "t"}]
     runs = betting_portfolios.contract_replays(reg, _folio("a", "b"), own.__getitem__,
                                                {"a": "step a", "b": "step b"}, NOW, bills,  # type: ignore[arg-type]
-                                               {"b": {"S": ("fred", [])}})  # fmt: skip
+                                               {"b": {Source("fred", "S"): []}})  # fmt: skip
     assert runs == {"a": 1, "b": 2}
     day = event_replay.DAY
     assert asked[0] == (["cpi1", "cpi2"], "step a", {"stake": 0.2}, NOW, bills, day, None)
     # b reads its series in its tickers' order, and an hourly strategy decides each hour.
     assert asked[1] == (["fed", "cpi1", "cpi2"], "step b", {}, NOW, bills, timedelta(hours=1),
-                        {"S": ("fred", [])})  # fmt: skip
+                        {Source("fred", "S"): []})  # fmt: skip
     asked.clear()
     betting_portfolios.contract_replays(reg, _folio("a"), own.__getitem__, {"a": "step a"},  # type: ignore[arg-type]
                                         NOW, bills)  # fmt: skip
@@ -124,13 +123,14 @@ def test_evaluate_contracts_gives_each_sleeve_its_own_signals(tmp_path: Path, mo
     store = Store(tmp_path)
     _fill(store)
     store.record(Source("prices", "NOW"), [Bar(_at(0).isoformat(), {"value": 2.0})], _at(0))
-    a, b = _strategy("a", ("KXCPI", "NOW")), _strategy("b", ("KXFED",))
+    a = replace(_strategy("a", ("KXCPI",)), datasets=(Source("prices", "NOW"),))
+    b = _strategy("b", ("KXFED",))
     seen: dict[str, set[Any]] = {"a": set(), "b": set()}
 
     def step(sid: str):
         def run(at: datetime, open_: Sequence[Contract], params: Mapping[str, Any], state: Any):
             signals = params.get(event_replay.SIGNALS)
-            seen[sid].add(None if signals is None else len(signals["NOW"]))
+            seen[sid].add(None if signals is None else len(signals[Source("prices", "NOW")]))
             return [], state
 
         return run

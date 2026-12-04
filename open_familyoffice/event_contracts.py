@@ -8,10 +8,10 @@ strategy on them (#1496).
 A Polymarket market has two outcomes, such as Up and Down. Here its first outcome is
 :data:`YES` and its second is :data:`NO`, and its payout is the first outcome's (#1752).
 
-A contract strategy can also read signals. A signal is a ticker of another market that sets
-``tradable: false``, such as an economic series. The strategy trades none of it. At each
-decision, the replay gives ``step`` each signal's bars as they were known at that time, in
-``params[SIGNALS]`` (:func:`signals_of`, :func:`with_signals`).
+A contract strategy can also read signals: the series that its spec's ``datasets`` names,
+such as FRED's GDPNow nowcast. At each decision, ``step`` gets each signal's bars as they
+were known then. They are in ``params[SIGNALS]``, by each signal's :class:`Source`
+(:func:`signal_records`, :func:`with_signals`).
 """
 
 from __future__ import annotations
@@ -198,20 +198,6 @@ def daily_closes(contract: Contract, at: datetime, count: int) -> list[float]:
     return closes[::-1]
 
 
-def _is_signal(registry: Registry, ticker: str) -> bool:
-    """Whether a ticker is a contract strategy's signal: not a contract, and not tradable.
-
-    Args:
-        registry: The registry.
-        ticker: The ticker's id.
-
-    Returns:
-        True when the ticker is outside the prediction markets market and is not tradable.
-    """
-    t = registry.tickers[ticker]
-    return t.market != PREDICTION and not t.tradable
-
-
 def is_contracts(registry: Registry, strategy: Strategy) -> bool:
     """Whether a strategy trades prediction-market contracts, not price bars.
 
@@ -220,28 +206,27 @@ def is_contracts(registry: Registry, strategy: Strategy) -> bool:
         strategy: The strategy.
 
     Returns:
-        True when one or more of its tickers is in the prediction markets market, and each
-        of the others is a signal.
+        True when each of its tickers is in the prediction markets market.
     """
-    traded = [t for t in strategy.tickers if registry.tickers[t].market == PREDICTION]
-    return bool(traded) and all(t in traded or _is_signal(registry, t) for t in strategy.tickers)
+    return bool(strategy.tickers) and all(
+        registry.tickers[t].market == PREDICTION for t in strategy.tickers
+    )
 
 
 def series_of(registry: Registry, strategy: Strategy) -> list[Source]:
-    """The series that a contract strategy trades: each contract ticker's first source.
+    """The series that a contract strategy trades: each ticker's first source.
 
     Args:
         registry: The registry.
         strategy: The strategy.
 
     Returns:
-        The series. A signal is not one of them (:func:`signals_of`).
+        The series.
 
     Raises:
         ValueError: A series isn't Kalshi's or Polymarket's, which the replay doesn't model.
     """
-    found = [registry.tickers[t].sources[0] for t in strategy.tickers
-             if registry.tickers[t].market == PREDICTION]  # fmt: skip
+    found = [registry.tickers[t].sources[0] for t in strategy.tickers]
     for s in found:
         if s.dataset not in DATASETS:
             raise ValueError(f"{s.dataset}/{s.symbol}: the contract replay reads only "
@@ -249,36 +234,20 @@ def series_of(registry: Registry, strategy: Strategy) -> list[Source]:
     return found
 
 
-def signals_of(registry: Registry, strategy: Strategy) -> dict[str, Source]:
-    """The signals that a contract strategy reads: each signal ticker's first source.
-
-    Args:
-        registry: The registry.
-        strategy: The strategy.
-
-    Returns:
-        Each signal's ticker id and its series.
-    """
-    return {t: registry.tickers[t].sources[0] for t in strategy.tickers
-            if _is_signal(registry, t)}  # fmt: skip
+Signals = Mapping[Source, Sequence[dict[str, Any]]]  # each signal's stored lines
 
 
-Signals = Mapping[str, tuple[str, Sequence[dict[str, Any]]]]  # ticker: (dataset, stored lines)
-
-
-def signal_records(
-    store: Store, signals: Mapping[str, Source]
-) -> dict[str, tuple[str, list[dict[str, Any]]]]:
-    """Each signal's dataset and stored lines, for :func:`with_signals`.
+def signal_records(store: Store, strategy: Strategy) -> dict[Source, list[dict[str, Any]]]:
+    """Each signal's stored lines, for :func:`with_signals`.
 
     Args:
         store: The store with each signal's series.
-        signals: Each signal's ticker id and series, from :func:`signals_of`.
+        strategy: The strategy. Its signals are the series that its ``datasets`` names.
 
     Returns:
-        Each signal's ticker id, with its series' dataset and lines.
+        Each signal's series and lines.
     """
-    return {t: (s.dataset, store.records(s)) for t, s in signals.items()}
+    return {s: store.records(s) for s in strategy.datasets}
 
 
 def with_signals(params: Mapping[str, Any], records: Signals, at: datetime) -> Mapping[str, Any]:
@@ -290,19 +259,19 @@ def with_signals(params: Mapping[str, Any], records: Signals, at: datetime) -> M
 
     Args:
         params: The spec's parameters.
-        records: Each signal's dataset and lines, from :func:`signal_records`.
+        records: Each signal's lines, from :func:`signal_records`.
         at: The time of the decision.
 
     Returns:
         ``params`` itself when there is no signal. Else a copy with :data:`SIGNALS`: each
-        signal's ticker id and its bars known at ``at``, in time order.
+        signal's series and its bars known at ``at``, in time order.
     """
     if not records:
         return params
     found = {}
-    for ticker, (dataset, lines) in records.items():
-        known = known_lines(list(lines), at, BACKFILL.get(dataset))
-        found[ticker] = [Bar(t, known[t]["values"]) for t in sorted(known)]
+    for source, lines in records.items():
+        known = known_lines(list(lines), at, BACKFILL.get(source.dataset))
+        found[source] = [Bar(t, known[t]["values"]) for t in sorted(known)]
     return {**params, SIGNALS: found}
 
 

@@ -155,11 +155,8 @@ def test_act_gives_step_the_signals_known_at_the_decision(tmp_path: Path):
     store.record(signal, [Bar("2024-01-01", {"value": 2.0, "known": _at(1).timestamp()}),
                           Bar("2024-04-01", {"value": 1.0, "known": _at(5).timestamp()})],
                  _at(6))  # fmt: skip
-    s = replace(_strategy(), tickers=("KXCPI", "GDPNOW"))
+    s = replace(_strategy(), datasets=(signal,))
     reg = _registry(s)
-    nowcast = Ticker("GDPNOW", "GDPNow", "economic", "FRED", True, "USD", (signal,),
-                     tradable=False)  # fmt: skip
-    reg = Registry(reg.datasets, {**reg.tickers, "GDPNOW": nowcast}, reg.strategies, {})
     seen = []
 
     def step(at: datetime, open_: Sequence[Contract], params: Mapping[str, Any], state: Any):
@@ -168,7 +165,7 @@ def test_act_gives_step_the_signals_known_at_the_decision(tmp_path: Path):
 
     assert contract_paper.act(reg, store, s, _at(2) + TICK,
                               lambda got: step if got is s else None) == "acted"  # fmt: skip
-    assert [b.values["value"] for b in seen[0]["GDPNOW"]] == [2.0]  # day 5's isn't known yet
+    assert [b.values["value"] for b in seen[0][signal]] == [2.0]  # day 5's isn't known yet
 
 
 def test_act_sees_a_contract_that_opens_at_the_decision(tmp_path: Path):

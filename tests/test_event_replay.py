@@ -106,25 +106,17 @@ def test_is_contracts_and_series_of():
 SIGNAL = Source("fred", "GDPNOW")
 
 
-def _with_signal(strat: Strategy, tradable: bool = False) -> Registry:
-    reg = _registry(Strategy(strat.id, "T", "d", "monthly", "prelive", ("KXCPI",), (), {}))
-    signal = Ticker("GDPNOW", "GDPNow", "economic", "FRED", True, "USD", (SIGNAL,),
-                    tradable=tradable)  # fmt: skip
-    return Registry(reg.datasets, {**reg.tickers, "GDPNOW": signal}, {strat.id: strat}, {})
+def _reading() -> Strategy:
+    return replace(_strategy(), datasets=(SIGNAL,))
 
 
-def test_a_signal_ticker_is_read_beside_the_contracts_and_not_traded():
-    strat = _strategy(tickers=("KXCPI", "GDPNOW"))
-    reg = _with_signal(strat)
-    assert event_replay.is_contracts(reg, strat) is True
-    assert event_replay.series_of(reg, strat) == [Source("kalshi", "KXCPI")]
-    assert event_replay.signals_of(reg, strat) == {"GDPNOW": SIGNAL}
-    # A tradable ticker of another market is not a signal, so the strategy isn't a contract one.
-    assert event_replay.is_contracts(_with_signal(strat, tradable=True), strat) is False
-    alone = _strategy(tickers=("GDPNOW",))
-    assert event_replay.is_contracts(_with_signal(alone), alone) is False
-    plain = _strategy()
-    assert event_replay.signals_of(_registry(plain), plain) == {}
+def test_a_strategys_datasets_are_its_signals_and_are_not_traded(tmp_path: Path):
+    strat = _reading()
+    assert event_replay.is_contracts(_registry(strat), strat) is True
+    assert event_replay.series_of(_registry(strat), strat) == [Source("kalshi", "KXCPI")]
+    store = Store(tmp_path)
+    assert event_replay.signal_records(store, strat) == {SIGNAL: []}
+    assert event_replay.signal_records(store, _strategy()) == {}
 
 
 def _nowcasts(store: Store) -> None:
@@ -138,16 +130,15 @@ def _nowcasts(store: Store) -> None:
 def test_with_signals_gives_each_signal_as_known_at_the_decision(tmp_path: Path):
     store = Store(tmp_path)
     _nowcasts(store)
-    records = event_replay.signal_records(store, {"GDPNOW": SIGNAL})
-    assert [line["values"]["value"] for line in records["GDPNOW"][1]] == [2.0, 3.0]
-    assert records["GDPNOW"][0] == "fred"
+    records = event_replay.signal_records(store, _reading())
+    assert [line["values"]["value"] for line in records[SIGNAL]] == [2.0, 3.0]
     params = {"margin": 1.0}
     assert event_replay.with_signals(params, {}, _at(6)) is params
     early = event_replay.with_signals(params, records, _at(4))
-    assert early == {"margin": 1.0, SIGNALS: {"GDPNOW": []}}
-    first = event_replay.with_signals(params, records, _at(5))[SIGNALS]["GDPNOW"]
+    assert early == {"margin": 1.0, SIGNALS: {SIGNAL: []}}
+    first = event_replay.with_signals(params, records, _at(5))[SIGNALS][SIGNAL]
     assert [(b.time, b.values["value"]) for b in first] == [("2024-01-01", 2.0)]
-    later = event_replay.with_signals(params, records, _at(9))[SIGNALS]["GDPNOW"]
+    later = event_replay.with_signals(params, records, _at(9))[SIGNALS][SIGNAL]
     assert [b.values["value"] for b in later] == [3.0]
     assert params == {"margin": 1.0}  # the spec's own params are not changed
 
@@ -155,15 +146,16 @@ def test_with_signals_gives_each_signal_as_known_at_the_decision(tmp_path: Path)
 def test_with_signals_applies_the_datasets_back_fill_delay():
     line = {"time": T0.isoformat(), "values": {"value": 1.0}, "seen_at": _at(100).isoformat()}
     # Yahoo's bars are public a day after their time; FRED's need a known time or seen_at.
-    delayed = event_replay.with_signals({}, {"X": ("yahoo-finance", [line])}, _at(2))
-    assert [b.values for b in delayed[SIGNALS]["X"]] == [{"value": 1.0}]
-    assert event_replay.with_signals({}, {"X": ("fred", [line])}, _at(2))[SIGNALS]["X"] == []
+    yahoo, fred = Source("yahoo-finance", "X"), Source("fred", "X")
+    delayed = event_replay.with_signals({}, {yahoo: [line]}, _at(2))
+    assert [b.values for b in delayed[SIGNALS][yahoo]] == [{"value": 1.0}]
+    assert event_replay.with_signals({}, {fred: [line]}, _at(2))[SIGNALS][fred] == []
 
 
 def test_replay_gives_step_the_signals_known_at_each_decision(tmp_path: Path):
     store = Store(tmp_path)
     _nowcasts(store)
-    records = event_replay.signal_records(store, {"GDPNOW": SIGNAL})
+    records = event_replay.signal_records(store, _reading())
     seen: dict[datetime, Any] = {}
 
     def step(at: datetime, open_: Sequence[Contract], params: Mapping[str, Any], state: Any):
@@ -172,15 +164,15 @@ def test_replay_gives_step_the_signals_known_at_each_decision(tmp_path: Path):
 
     markets = [_contract(closes=20.0, settled=21.0)]
     event_replay.replay(markets, step, {}, _at(12), fee=_free, signals=records)
-    assert seen[_at(4)] == {"GDPNOW": []}
-    assert [b.values["value"] for b in seen[_at(6)]["GDPNOW"]] == [2.0]
-    assert [b.values["value"] for b in seen[_at(10)]["GDPNOW"]] == [3.0]
+    assert seen[_at(4)] == {SIGNAL: []}
+    assert [b.values["value"] for b in seen[_at(6)][SIGNAL]] == [2.0]
+    assert [b.values["value"] for b in seen[_at(10)][SIGNAL]] == [3.0]
     seen.clear()
     event_replay.replay(markets, step, {}, _at(12), fee=_free)
     assert set(seen.values()) == {None}  # with no signals, step gets the spec's params
     seen.clear()
     event_replay.evaluate(_strategy(), markets, step, _at(12), signals=records)
-    assert [b.values["value"] for b in seen[_at(10)]["GDPNOW"]] == [3.0]
+    assert [b.values["value"] for b in seen[_at(10)][SIGNAL]] == [3.0]
 
 
 def _record(store: Store) -> None:
@@ -409,8 +401,8 @@ def test_autoeval_finds_missing_series_and_evaluates(tmp_path: Path, monkeypatch
 
 
 def test_autoeval_reads_a_contract_strategys_signals(tmp_path: Path, monkeypatch):
-    strat = _strategy(tickers=("KXCPI", "GDPNOW"))
-    reg = _with_signal(strat)
+    strat = _reading()
+    reg = _registry(strat)
     store = Store(tmp_path)
     _record(store)
     store.record(RISK_FREE, [Bar(_at(-1).isoformat(), {"value": 4.0})], _at(0))
@@ -427,7 +419,7 @@ def test_autoeval_reads_a_contract_strategys_signals(tmp_path: Path, monkeypatch
 
     monkeypatch.setattr(event_replay, "evaluate", spy)
     autoeval.evaluate_one(reg, store, strat, NOW)
-    assert seen["signals"] == event_replay.signal_records(store, {"GDPNOW": SIGNAL})
+    assert seen["signals"] == event_replay.signal_records(store, strat)
 
 
 def test_step_for_finds_a_modules_step_or_none():
