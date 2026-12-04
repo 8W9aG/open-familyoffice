@@ -189,6 +189,8 @@ def test_the_inputs_read_the_close_and_a_series_field():
 def test_the_windowed_operators():
     prices = {"A": [10.0, 12.0, 9.0, 15.0]}
     assert read({"return": {"of": PRICE, "window": "w"}}, prices) == pytest.approx(15 / 12 - 1)
+    back_one = read({"return": {"of": PRICE, "window": "one"}}, prices, back=1)
+    assert back_one == pytest.approx(9 / 12 - 1)  # a bar back, both ends move back
     assert read({"mean": {"of": PRICE, "window": "w"}}, prices) == 12.0
     assert read({"median": {"of": PRICE, "window": "k"}}, prices) == 12.0
     z = (15 - statistics.fmean([15, 9, 12])) / statistics.stdev([15, 9, 12])

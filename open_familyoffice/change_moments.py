@@ -34,10 +34,11 @@ def moment(op: str, levels: Sequence[float]) -> float:
         Short: There are fewer changes than :data:`LEAST` gives, a level before the last is 0,
             or a skewness's changes are all the same.
     """
-    arr = np.asarray(levels, dtype=float)
+    arr = np.asarray(levels)
     if len(arr) - 1 < LEAST[op] or bool(np.any(arr[:-1] == 0.0)):
         raise Short
-    changes = arr[1:] / arr[:-1] - 1.0
+    # Each change less 1 is the ratio of the levels. A shift by 1 moves neither moment.
+    changes = arr[1:] / arr[:-1]
     if op == "volatility":
         return float(np.std(changes, ddof=1))
     if float(np.ptp(changes)) == 0.0:  # no spread, so no skewness

@@ -239,7 +239,7 @@ def _windowed(op: str, child: Node, window: int, ctx: Context, back: int) -> flo
         return statistics.median(xs)
     if window <= 1:
         raise Short
-    arr = np.asarray(xs, dtype=float)
+    arr = np.asarray(xs)
     spread = float(np.std(arr, ddof=1))
     if spread == 0.0:
         raise Short
