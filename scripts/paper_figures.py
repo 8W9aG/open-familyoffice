@@ -21,6 +21,7 @@ import bab_figures  # noqa: E402
 import clv_figures  # noqa: E402
 import clv_nfl_figures  # noqa: E402
 import congress_figures  # noqa: E402
+import cryptovol_figures  # noqa: E402
 import hyg_lending_figures as hyg  # noqa: E402
 import inference_figures as inference  # noqa: E402
 import purge_figures  # noqa: E402
@@ -357,6 +358,10 @@ FIGURES: dict[Path, Callable[[list[dict]], str]] = {
     tsmom_figures.TSMOM / "media" / "waterfall.svg": tsmom_figures.waterfall,
     tsmom_figures.TSMOM / "media" / "pool-crises.svg": tsmom_figures.pool_crises,
     tsmom_figures.TSMOM / "media" / "aqr-assets.svg": tsmom_figures.aqr_assets,
+    cryptovol_figures.CRYPTOVOL / "media" / "wealth.svg": cryptovol_figures.wealth,
+    cryptovol_figures.CRYPTOVOL / "media" / "compare.svg": cryptovol_figures.compare,
+    cryptovol_figures.CRYPTOVOL / "media" / "quarters.svg": cryptovol_figures.quarters,
+    cryptovol_figures.CRYPTOVOL / "media" / "grid.svg": cryptovol_figures.grid,
     hyg.PAPER / "media" / "growth.svg": hyg.growth,
     hyg.PAPER / "media" / "selloffs.svg": hyg.selloffs,
     hyg.PAPER / "media" / "timing.svg": hyg.timing,
