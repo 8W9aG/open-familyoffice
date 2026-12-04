@@ -56,7 +56,30 @@ def test_a_name_is_cleaned_as_news_gives_it():
     assert g.clean("Eli Lilly and Company") == "eli lilly"
     assert g.clean("Mondelēz International") == "mondelez international"
     assert g.clean("The Coca-Cola Company") == g.clean("coca-cola") == "coca cola"
-    assert g.clean("Johnson & Johnson") == "johnson & johnson"
+    assert g.clean("Merck & Co.") == "merck" and g.clean("S&P Global") == "s p global"
+
+
+def test_a_name_drops_and_and_a_possessive_as_gdelt_does():  # #2007
+    assert g.clean("Johnson & Johnson") == g.clean("johnson johnson") == "johnson johnson"
+    assert g.clean("Procter & Gamble") == "procter gamble"
+    assert g.clean("McDonald's") == g.clean("McDonald\N{RIGHT SINGLE QUOTATION MARK}s") == "mcdonald"
+    assert g.clean("The Campbell's Company") == g.clean("campbell company") == "campbell"
+    assert g.clean("lowe's companies") == "lowe companies"
+    assert g.clean("Lowe's") == "lowe" and g.clean("AT&T") == "at t"
+    assert g.clean("m company") == g.clean("m co") == "m"  # 3M, with GDELT's digit dropped
+    assert g.clean("Moody's Corporation") == "moody" and g.clean("its") == "its"
+
+
+def test_gdelt_s_spellings_of_the_companies_with_an_and_or_a_possessive():  # #2007
+    from open_familyoffice import units
+
+    found = [_row("johnson johnson;procter gamble", "wc:10"), _row("mcdonald", "wc:10"),
+             _row("mcdonalds;lowe companies", "wc:10"), _row("campbell company", "wc:10"),
+             _row("campbell soup", "wc:10"), _row("m co", "wc:10"),
+             _row("m india ltd", "wc:10")]  # fmt: skip
+    tickers, _ = g.bars(found, g.names(units.load()), AT)
+    mentions = {t: bar.values["mentions"] for t, bar in tickers.items()}
+    assert mentions == {"JNJ": 1, "PG": 1, "MCD": 2, "LOW": 1, "CPB": 2, "MMM": 1}
 
 
 def test_names_cover_tradable_equities_and_an_alias_wins():
@@ -146,8 +169,9 @@ def test_fetch_reads_a_url_with_the_project_s_agent(monkeypatch):
 class FakeGdelt:
     """GDELT's latest list and its batches, with some batches missing or broken."""
 
-    def __init__(self, newest, missing=(), broken=()):
+    def __init__(self, newest, missing=(), broken=(), found=None):
         self.newest, self.missing, self.broken, self.asked = newest, missing, broken, []
+        self.found = found or [_row("nvidia", "wc:10,c15.15:1"), _row("white house", "wc:5")]
 
     def __call__(self, url):
         self.asked.append(url)
@@ -157,7 +181,7 @@ class FakeGdelt:
         if stamp in self.missing or stamp in self.broken:
             code = 404 if stamp in self.missing else 500
             raise urllib.error.HTTPError(url, code, "x", {}, None)
-        return _zip([_row("nvidia", "wc:10,c15.15:1"), _row("white house", "wc:5")])
+        return _zip(self.found)
 
 
 def test_the_pull_records_each_batch_and_catches_up_on_missed_ones(tmp_path):
@@ -241,6 +265,22 @@ def test_the_back_fill_reads_each_batch_once_and_resumes_after_a_stop(tmp_path, 
     assert last.asked == [g.BATCH.format(stamp=_stamp(times[1]))]  # only the missing one again
 
 
+def test_a_back_fill_of_some_tickers_reads_every_batch_and_leaves_all(tmp_path):  # #2007
+    store, start = Store(tmp_path), AT - 2 * g.STEP
+    g.backfill(store, REGISTRY, FakeGdelt(AT), start, AT, AT)
+    every = Source(g.DATASET, g.ALL)
+    before = store.records(every, HOURLY)
+    both = FakeGdelt(AT, found=[_row("nvidia;google", "wc:10"), _row("google", "wc:4")])
+    found = g.backfill(store, REGISTRY, both, start, AT, AT + g.STEP, only={"GOOGL"})
+    assert found == {"batches": 2, "missing": 0, "bars": 2}
+    assert len(both.asked) == 2  # batches that _all holds are read again
+    assert store.records(every, HOURLY) == before  # _all is untouched
+    googl = store.bars(Source(g.DATASET, "GOOGL"), HOURLY)
+    assert [b.values["mentions"] for b in googl] == [2, 2]
+    nvda = store.bars(Source(g.DATASET, "NVDA"), HOURLY)
+    assert [b.values["mentions"] for b in nvda] == [1, 1]  # the first run's bars only
+
+
 def test_the_back_fill_says_how_far_it_is(tmp_path, monkeypatch):
     made = []
 
@@ -268,6 +308,11 @@ def test_the_back_fill_command(tmp_path, monkeypatch):
     assert [b.time for b in every] == [(AT - 2 * g.STEP).isoformat(), (AT - g.STEP).isoformat()]
     bad = CliRunner().invoke(cli.main, [*args[:-1], "5"])
     assert bad.exit_code != 0  # at most four downloads at once
+    some = CliRunner().invoke(cli.main, [*args, "--ticker", "NVDA", "--ticker", "KO"])
+    assert some.exit_code == 0, some.output
+    assert some.output.splitlines() == ["bars: 2", "batches: 2", "missing: 0"]
+    unknown = CliRunner().invoke(cli.main, [*args, "--ticker", "NVDA", "--ticker", "SPY"])
+    assert unknown.exit_code == 2 and "no GDELT names for SPY" in unknown.output
 
 
 def test_a_ticker_file_s_aliases_load():
