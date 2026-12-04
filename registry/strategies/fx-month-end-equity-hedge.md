@@ -1,0 +1,42 @@
+# The dollar at the month-end fix, from equity hedgers
+
+Draw `draw-1204013933`: an explore draw for a daily strategy in the fx market. The draw suggested `GBPUSD`, `USDCHF`, `USDCAD`, `NZDUSD` and `USDJPY` on `yahoo-finance`. No unit in the registry tests a month-end effect in currencies. This thesis was written before any test.
+
+## The claim
+
+When US equities beat foreign equities over a month, the US dollar falls against the euro, the pound, the Australian dollar and the New Zealand dollar on the month's last weekday. So hold EURUSD, GBPUSD, AUDUSD and NZDUSD long over the last weekday of each month when the S&P 500 beat foreign developed equities over the last 20 trading days, and short when it lagged them. Hold bills on all other days.
+
+## The mechanism
+
+Fund managers who hold foreign equities hedge some of their currency exposure, and most of them adjust the hedge once a month, at the London 4pm fix on the month's last trading day. Their benchmarks (such as MSCI's indices) are valued at that fix, so they ask their banks to fill at the fix.
+
+- A UK fund that holds US equities and hedges half of them is short dollars forward. When its US equities rise 5% over the month, it must sell 5% more dollars at the month-end fix to stay half hedged.
+- A US fund that hedges its European equities must sell more euros when those equities rise.
+
+So the month's relative equity return gives the direction of the hedgers' net order at the fix. When US equities outperform, the net order sells dollars, and the dollar falls into the fix. The hedgers lose to the rule: they trade at a known time, in a known direction, and pay for the market impact. The liquidity providers that take the other side earn that premium, and this rule tries to take a small part of it.
+
+There are two reasons to expect less here than the source finds:
+
+- **The move reverses.** The source finds that 72% of the move in the hour before the fix is reversed by noon the next day. Yahoo's daily close is the price at 00:00 UTC, eight hours after the fix. So part of the reversal falls inside the day that this rule holds.
+- **The move is small.** The source's coefficient is 14 basis points of currency move for a 10% equity outperformance. A typical month's gap between US and foreign equities is a few percent, so the expected move is a few basis points, against a spread of about 1 basis point each way.
+
+## The sources
+
+- Melvin, M. and Prins, J. (2015). Equity hedging and exchange rates at the London 4 p.m. fix. *Journal of Financial Markets* 22: 50–72. <https://doi.org/10.1016/j.finmar.2014.11.001>. This is the main source. Its November 2013 draft (presented at the ECB's Third FX Workshop) was read. It says "Equity market appreciation over the month predicts currency depreciation before the end-of-month fix". It regresses the currency return from 15:00 to 16:00 London time on the last day of the month on the equity return "from the first to the second last day of the month", each relative to the cross-section of ten countries. Its intraday data run from 28 April 2004 to 31 December 2012. Its panel coefficient is −0.0142: "a 10% equity appreciation leads to 14 basis points of currency depreciation". On end-of-month days, "72% of the price movement in the hour leading up to the fix has been reversed before noon of the next day". The journal published it in volume 22, 2015.
+- Evans, M. D. D. (2014). Forex trading and the WMR fix. Second draft, November 2014. <https://pages.stern.nyu.edu/~jh4/SternMicroMtg/Old/SternMicroMtg2015/Papers/4ExEvans.pdf>. This draft was read. It finds that rates move about ±15 basis points between 15:45 and 16:00 on month-end days, and that these moves reverse after the fix, in 21 currency pairs from 2004 to 2013. It cites Melvin and Prins for the hedging channel.
+
+## The exact rule
+
+- Tickers: `EURUSD`, `GBPUSD`, `AUDUSD` and `NZDUSD`, Yahoo Finance daily closes. Each is quoted in dollars, so a weaker dollar is a rise in each. The three pairs quoted the other way (`USDJPY`, `USDCHF`, `USDCAD`) need the opposite side, and the rule's one score can't give them that. So they are left out.
+- The signal: `return(SPY, 20) − return(EFA, 20)`, the S&P 500 fund's return over its last 20 closes less the MSCI EAFE fund's return over its last 20 closes, both from Yahoo Finance. 20 trading days is about a month. Above 0, the rule expects a weaker dollar and holds the four pairs long. Below 0, it holds them short.
+- The window: `month_end(weekdays) == 3` (as `ge` and `le` on 3). Under the harness's daily timing (`registry/README.md`, *When a rule acts*), the rule then reads the bars closed by the start of the second last weekday, fills at that day's close (00:00 UTC on the last weekday), and holds the return of the last weekday, to 00:00 UTC on the next day. So it holds the fix of the last weekday. The equity returns end at the close of the third last weekday, one day before the source's.
+- Sizing: `side: sign`, equal weights, a quarter of the book in each pair. Bills (DTB3) on all other days.
+- Parameters: `window: 20`, `days: 3`, `zero: 0`. One trial.
+- Benchmark: `cash`, since the rule holds a pair on about one day in 21, long or short.
+
+The proxies differ from the source's data. The source uses each country's total-market index in its own currency, and demeans across ten countries. This rule uses one signal for the dollar: the S&P 500 fund against EAFE, a fund of Europe's, Japan's and Australasia's equities, priced in dollars. EAFE's dollar return includes the currencies' own move over the month.
+
+## The result expected, and what refutes it
+
+- **Expected:** a small positive mean return on the days held, and a Sharpe ratio a little above bills', since the move is a few basis points and the rule is in the market on about 5% of days. It most probably doesn't clear the deflated Sharpe ratio, because the source's effect is small and partly reverses before the daily close.
+- **Refuted:** a mean return on the days held at or below 0 after costs, so a Sharpe ratio at or below bills', or a mean excess after the source's sample end (2012-12-31) that isn't above 0 (the harness's `after the source` check).
