@@ -161,15 +161,19 @@ def chamber(p: cb.Panel, evs: Sequence[cb.Event]) -> list[dict]:
         evs: Every event.
 
     Returns:
-        One row per hold, with each chamber's side and their difference, equally weighted.
+        One row per hold. Each chamber's side and their difference are equally weighted. The
+        "member" entry gives each chamber's side again with the member weight, so that a few
+        members with many trades can't carry a chamber's mean.
     """
     rows = []
     for hold in cb.HOLDS:
         returns = cb.Returns(p, hold)
-        house, senate = (cb.side(returns, [e for e in evs if e.side == "buy" and e.chamber == c],
-                                 "equal") for c in ("house", "senate"))  # fmt: skip
+        buys = {c: [e for e in evs if e.side == "buy" and e.chamber == c]
+                for c in ("house", "senate")}  # fmt: skip
+        house, senate = (cb.side(returns, buys[c], "equal") for c in ("house", "senate"))
+        member = {c: cb.side(returns, b, "member") for c, b in buys.items()}
         rows.append({"kind": "chamber", "hold": hold, "house": house, "senate": senate,
-                     "difference": cb.difference(house, senate)})  # fmt: skip
+                     "difference": cb.difference(house, senate), "member": member})  # fmt: skip
     return rows
 
 

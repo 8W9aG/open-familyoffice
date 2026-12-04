@@ -56,6 +56,14 @@ def test_events_keep_stock_buys_and_sells_filed_from_the_first_day():
     assert cb.symbol("rds/a") == "RDS-A"
 
 
+def test_the_panel_drops_closes_at_or_below_the_floor():
+    days = _days(3)
+    series = {"SPY": dict.fromkeys(days, 100.0),
+              "AAA": dict(zip(days, (-7e-24, cb.FLOOR, cb.FLOOR * 2), strict=True))}  # fmt: skip
+    p = cb.panel(series)
+    assert np.isnan(p.prices[:2, 0]).all() and p.prices[2, 0] == cb.FLOOR * 2
+
+
 def test_entry_is_the_first_trading_day_after_the_filing():
     p = _panel()
     assert p.days[p.entry("2020-01-05")] == "2020-01-06"
@@ -168,6 +176,7 @@ def test_the_run_writes_every_row_and_records_nine_trials(tmp_path, monkeypatch)
     assert rows[0]["chambers"] == {"house": 45, "senate": 15}
     split = rows[14]
     assert split["hold"] == 20 and split["house"]["n"] and split["senate"]["n"]
+    assert split["member"]["senate"]["n"] == split["senate"]["n"]
     assert split["difference"]["mean"] == pytest.approx(split["house"]["mean"]
                                                         - split["senate"]["mean"])  # fmt: skip
     assert rows[0]["events"] == 60 and rows[0]["priced"] == 3

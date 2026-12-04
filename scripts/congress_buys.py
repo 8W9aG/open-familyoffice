@@ -38,6 +38,7 @@ SPREAD = 0.0005  # half the bid-ask spread, paid on each side of a round trip
 SEED = 976
 DRAWS = 1000  # random-ticker draws in the null
 ALPHA = 0.05  # Holm's family-wise level across TRIALS
+FLOOR = 0.01  # an adjusted close at or below this, in US dollars, is a bad bar (#1386)
 PATH_DAYS = 120  # the longest day of the cumulative path in the figure
 
 
@@ -159,13 +160,16 @@ def panel(series: dict[str, dict[str, float]], benchmark: str = BENCHMARK) -> Pa
         benchmark: The symbol whose days are the calendar.
 
     Returns:
-        The panel, with every other symbol as a column.
+        The panel, with every other symbol as a column. A close at or below :data:`FLOOR`
+        is NaN: Yahoo gives some foreign and over-the-counter symbols adjusted closes near
+        zero or below it, which would make returns of thousands of percent.
     """
     days = sorted(series[benchmark])
     tickers = sorted(s for s in series if s != benchmark)
     prices = np.full((len(days), len(tickers)), np.nan)
     for j, s in enumerate(tickers):
         prices[:, j] = [series[s].get(d, np.nan) for d in days]
+    prices[prices <= FLOOR] = np.nan
     return Panel(days, tickers, prices, np.array([series[benchmark][d] for d in days]))
 
 
