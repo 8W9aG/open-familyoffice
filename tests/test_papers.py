@@ -58,8 +58,9 @@ def test_each_reference_is_cited(paper):
 
 # APA 7, as the write-paper skill sets it. List every author, or the first 19, an
 # ellipsis and the last. Put a comma before the final "&". Then "(Year).", and the title
-# in italics.
-AUTHOR = r"[^,()]+, (?:[A-Z]\.(?:[ -][A-Z]\.)*|[A-Z][\w.]*\.?)"
+# in italics. An initial may be a capital outside ASCII, such as the Ø of Øyvind.
+CAPITAL = "[A-ZÀ-ÖØ-Þ]"
+AUTHOR = rf"[^,()]+, (?:{CAPITAL}\.(?:[ -]{CAPITAL}\.)*|{CAPITAL}[\w.]*\.?)"
 APA = re.compile(
     rf"^- {AUTHOR}(?:, {AUTHOR})*(?:,? (?:& |\. \. \. ){AUTHOR})? \((?:19|20)\d{{2}}\)\. \*[^*]+\*"
 )

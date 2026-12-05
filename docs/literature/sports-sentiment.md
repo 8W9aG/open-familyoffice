@@ -18,7 +18,7 @@
 - **Test.** Model (2) regresses the residuals on win and loss dummies, by game type, with panel-corrected standard errors. These allow heteroskedasticity and correlation across countries on the same day. The null is that match results don't move markets. The alternative, set in advance from the psychology literature, is a positive win effect and a negative loss effect.
 - **Checks.** Date portfolios against the clustering of games on a few dates (Table IV, Panel A). 10% trimmed means against outliers (Table IV, Panel B). Top Seven soccer nations against the rest (Table III). Elo win probabilities against an economic explanation (Table VI). Small against large and growth against value indices (Table VII). Abnormal volume against a liquidity explanation (Table VIII).
 
-**Findings, as the source reports them.** Coefficients are in percent a day (0.212 is 21.2 bp). The t-statistics are in brackets.
+**Findings, as the source reports them.** Coefficients on raw returns are in percent a day (0.212 is 21.2 bp). Panel B of Table II, Table IV and Table VII use the abnormal normalized returns. A GARCH model scales these to unit variance for each country, so their coefficients are in standard deviations. The text calls Table IV A's −0.149 "−14.9 basis points" (p. 1981), but the caption of Table IV describes normalized returns. The t-statistics are in brackets.
 
 | Setting | Measure | Reported value |
 | --- | --- | --- |

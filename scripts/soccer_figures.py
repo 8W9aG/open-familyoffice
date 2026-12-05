@@ -22,9 +22,10 @@ CYCLE = "12s"  # the animated figure's loop
 HOLD = 85.0  # the share of the loop, in percent, when the last year shows
 Z = 1.96  # a 95% interval's half width, in standard errors
 BP = 1e4  # basis points in one unit of return
-# Edmans, García and Norli (2007), Table IV A: the loss effect over date portfolios of all
-# games, 1973 to 2004, in basis points. It is the paper's only value on date portfolios.
-SOURCE = -14.9
+# Edmans, García and Norli (2007), Table II A: the loss effect on raw abnormal returns, 1973
+# to 2004, in basis points. Their date portfolios (Table IV A) use returns scaled to unit
+# variance, so those are not in basis points.
+SOURCE = {"all": -21.2, "elimination": -38.4}
 GROUPS = ("all", "elimination", "group", "world cup", "continental")
 NAMES = {"all": "All games", "elimination": "Elimination", "group": "Group",
          "world cup": "World Cup", "continental": "Continental cups"}  # fmt: skip
@@ -61,13 +62,15 @@ def effects(lines: list[dict[str, Any]]) -> str:
     fig = Figure(
         [f"From 2005, a loss moves the loser's fund by {fund['mean'] * BP:+.1f} bp the next day, "
          f"against",
-         f"the paper's {SOURCE:.1f} bp from 1973 to 2004; no subgroup's interval excludes 0"],
+         f"the paper's {SOURCE['all']:.1f} bp from 1973 to 2004; no subgroup's interval "
+         f"excludes 0"],
         ["The mean abnormal return on the first trading day after a loss, over date portfolios,",
-         "with its 95% interval; the open ring is the paper's value over date portfolios"],
+         "with its 95% interval; an open ring is the paper's raw estimate, where it gives one"],
         f"Ten rows of a dot and a whisker, two for each of five subgroups of games: the fund "
         f"and the local index. The fund's mean over all games is {fund['mean'] * BP:+.1f} basis "
-        f"points. Each whisker crosses zero. An open ring at {SOURCE:.1f} basis points marks "
-        f"the paper's value for all games, left of the fund's whisker.",
+        f"points. Each whisker crosses zero. Open rings at {SOURCE['all']:.1f} and "
+        f"{SOURCE['elimination']:.1f} basis points mark the paper's estimates for all games "
+        f"and for elimination games, left of the funds' whiskers.",
     )  # fmt: skip
     low, high = -60.0, 60.0
     rows = len(GROUPS) * len(KINDS)
@@ -85,8 +88,8 @@ def effects(lines: list[dict[str, Any]]) -> str:
             fig.line(panel.x(max(low, mean - half)), y, panel.x(min(high, mean + half)), y,
                      f"line s{cls}")  # fmt: skip
             fig.dot(panel.x(mean), y, 4.5, f"f{cls}")
-            if games == "all" and kind == "fund":
-                fig.dot(panel.x(SOURCE), y + 13, 5, "open sneutral")
+            if games in SOURCE and kind == "fund":
+                fig.dot(panel.x(SOURCE[games]), y + 13, 5, "open sneutral")
             row += 1
     entries = [(f"f{cls}", name) for _, cls, name in KINDS]
     fig.legend(panel.top + panel.height + 30, [*entries, ("open sneutral", "The paper, 1973-2004")])
@@ -176,25 +179,25 @@ def buildup(lines: list[dict[str, Any]]) -> str:
     years = sorted({d[:4] for d, _, _ in every[FIRST - 1 :]})
     end = every[-1]
     since = next(d for k, (d, _, _) in enumerate(every)
-                 if all((m - Z * s) * BP > SOURCE for _, m, s in every[k:]))  # fmt: skip
+                 if all((m - Z * s) * BP > SOURCE["all"] for _, m, s in every[k:]))  # fmt: skip
     month = date.fromisoformat(since).strftime("%B %Y")
     fig = Figure(
         [f"Over {len(every)} days with a loss, the funds' mean effect settles at "
          f"{end[1] * BP:+.1f} bp;",
-         f"from {month} on, its interval excludes the paper's {SOURCE:.1f} bp"],
+         f"from {month} on, its interval excludes the paper's {SOURCE['all']:.1f} bp"],
         ["The running mean abnormal return of the losers' funds over date portfolios, in order",
          f"of date, with its 95% interval, from the {FIRST}th day, one year with a cup at a time"],
         f"A line of the running mean starts in {years[0]} and ends in {years[-1]} at "
         f"{end[1] * BP:+.1f} basis points, inside a band that narrows around zero. A grey "
-        f"line marks the paper's {SOURCE:.1f} basis points, below the band from "
+        f"line marks the paper's {SOURCE['all']:.1f} basis points, below the band from "
         f"{month} on. The figure adds one year with a cup at a time.",
     )  # fmt: skip
     panel = Panel(fig, (68, fig.body_top + 28, 590, 220), (FIRST - 1, len(every) - 1),
                   (-100.0, 60.0))  # fmt: skip
     panel.grid_y([-80, -40, 0, 40], 0)
     panel.head("Running mean, bp")
-    panel.horizontal(SOURCE, "line sneutral")
-    fig.text(panel.left + panel.width - 4, panel.y(SOURCE) + 14, "The paper", "small",
+    panel.horizontal(SOURCE["all"], "line sneutral")
+    fig.text(panel.left + panel.width - 4, panel.y(SOURCE["all"]) + 14, "The paper", "small",
              "end")  # fmt: skip
     starts = [HOLD * i / len(years) for i in range(len(years))]
     styles = _years(fig, panel, every, years, starts)

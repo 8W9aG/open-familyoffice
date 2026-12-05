@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 489" width="760" height="489" role="img">
-<title>Ten rows of a dot and a whisker, two for each of five subgroups of games: the fund and the local index. The fund&#x27;s mean over all games is +1.7 basis points. Each whisker crosses zero. An open ring at -14.9 basis points marks the paper&#x27;s value for all games, left of the fund&#x27;s whisker.</title>
+<title>Ten rows of a dot and a whisker, two for each of five subgroups of games: the fund and the local index. The fund&#x27;s mean over all games is +1.7 basis points. Each whisker crosses zero. Open rings at -21.2 and -38.4 basis points mark the paper&#x27;s estimates for all games and for elimination games, left of the funds&#x27; whiskers.</title>
 <style>:root{--surface:#fcfcfb;--ink:#0b0b0b;--ink2:#52514e;--muted:#6b6a66;--neutral:#8a8985;--wash:#d9d8d2;--grid:#e8e7e2;--axis:#bdbcb5;--c1:#2a78d6;--c2:#eb6834;--c3:#1baf7a}@media (prefers-color-scheme: dark){:root{--surface:#1a1a19;--ink:#f0efec;--ink2:#c3c2b7;--muted:#a3a299;--neutral:#8f8e86;--wash:#3f3f3b;--grid:#2c2c2a;--axis:#55554f;--c1:#3987e5;--c2:#d95926;--c3:#199e70}}
 .bg{fill:var(--surface)}
 text{font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;fill:var(--ink2);font-size:12px}
@@ -30,9 +30,9 @@ text{font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetic
 </style>
 <rect class="bg" width="760" height="489" rx="10"/>
 <text x="20.0" y="30.0" class="title">From 2005, a loss moves the loser&#x27;s fund by +1.7 bp the next day, against</text>
-<text x="20.0" y="53.0" class="title">the paper&#x27;s -14.9 bp from 1973 to 2004; no subgroup&#x27;s interval excludes 0</text>
+<text x="20.0" y="53.0" class="title">the paper&#x27;s -21.2 bp from 1973 to 2004; no subgroup&#x27;s interval excludes 0</text>
 <text x="20.0" y="73.0" class="sub">The mean abnormal return on the first trading day after a loss, over date portfolios,</text>
-<text x="20.0" y="91.0" class="sub">with its 95% interval; the open ring is the paper&#x27;s value over date portfolios</text>
+<text x="20.0" y="91.0" class="sub">with its 95% interval; an open ring is the paper&#x27;s raw estimate, where it gives one</text>
 <path class="grid" d="M150.0 143.0L150.0 403.0"/>
 <text x="150.0" y="418.0" class="small" text-anchor="middle">−60</text>
 <path class="grid" d="M233.3 143.0L233.3 403.0"/>
@@ -52,12 +52,13 @@ text{font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetic
 <text x="140.0" y="173.0" class="head" text-anchor="end">All games</text>
 <path class="line sc1" d="M352.2 156.0L462.2 156.0"/>
 <circle class="fc1" cx="407.2" cy="156.0" r="4.5"/>
-<circle class="open sneutral" cx="337.9" cy="169.0" r="5"/>
+<circle class="open sneutral" cx="311.7" cy="169.0" r="5"/>
 <path class="line sc2" d="M350.3 182.0L465.7 182.0"/>
 <circle class="fc2" cx="408.0" cy="182.0" r="4.5"/>
 <text x="140.0" y="225.0" class="head" text-anchor="end">Elimination</text>
 <path class="line sc1" d="M308.4 208.0L460.9 208.0"/>
 <circle class="fc1" cx="384.7" cy="208.0" r="4.5"/>
+<circle class="open sneutral" cx="240.0" cy="221.0" r="5"/>
 <path class="line sc2" d="M283.0 234.0L443.2 234.0"/>
 <circle class="fc2" cx="363.1" cy="234.0" r="4.5"/>
 <text x="140.0" y="277.0" class="head" text-anchor="end">Group</text>

@@ -1,11 +1,11 @@
 """The event study of the soccer loss effect, out of sample (#1912).
 
 Edmans, García and Norli (2007) regress a country's daily return on its own lag, three world
-returns and day dummies. The world returns are at t − 1, t and t + 1. They call it model 1. The residual on the
-first trading day after a match is the match's abnormal return. #1912 registered the same
-test from 2005, with one change. The fit uses the days before each event only, never later
-days. This module holds the pure steps. ``scripts/soccer_study.py`` reads the prices and runs
-them.
+returns and day dummies. The world returns are at t − 1, t and t + 1. They call it model 1.
+The residual on the first trading day after a match is the match's abnormal return. #1912
+registered the same test from 2005, with one change. The fit uses the days before each event
+only, never later days. This module holds the pure steps. ``scripts/soccer_study.py`` reads
+the prices and runs them.
 
 - :func:`events`: each win or loss of a team in a cup, from :mod:`open_familyoffice.cups`.
 - :func:`series`: an instrument's log returns on its trading days, with the world's.
@@ -134,7 +134,7 @@ def series(closes: Mapping[date, float], world: Mapping[date, float]) -> Series:
         i = bisect.bisect_right(world_days, day)
         return world[world_days[i - 1]] if i else None
 
-    days = sorted(closes)
+    days = sorted(closes)  # a return needs the world's close on or before both of its days
     out_days, out_r, out_w = [], [], []
     for before, day in zip(days, days[1:], strict=False):
         a, b = at(before), at(day)
@@ -316,7 +316,7 @@ def trades(closes: Mapping[date, float], sides: Iterable[cups.Side],
     """
     from open_familyoffice.cup_reads import next_weekday  # the rule's own calendar
 
-    days = sorted(closes)
+    days = sorted(closes)  # a return needs the world's close on or before both of its days
     stamps = [opens(d) for d in days]
     out: dict[str, list[tuple[date, float]]] = {"both": [], "loss": []}
 
