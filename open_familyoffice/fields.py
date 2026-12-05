@@ -95,6 +95,24 @@ def title(path: Path, value: Any) -> str:
     return value.strip().replace(" ", "_")
 
 
+def team(path: Path, value: Any) -> str:
+    """A ticker's ``team``: its country's national team, as ``cups`` names it (#1912).
+
+    Args:
+        path: The ticker's file, for the error.
+        value: The field's value.
+
+    Returns:
+        The team's name, such as "South Korea".
+
+    Raises:
+        RegistryError: It isn't a string with a character other than a space.
+    """
+    if not isinstance(value, str) or not value.strip():
+        raise RegistryError(f"{path}: team {value!r} must be a national team's name")
+    return value.strip()
+
+
 def flag(path: Path, name: str, value: Any) -> bool:
     """``value`` as a yes or no: YAML's true or false, and nothing else.
 
