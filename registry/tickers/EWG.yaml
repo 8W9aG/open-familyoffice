@@ -1,0 +1,9 @@
+name: iShares MSCI Germany ETF
+market: equities
+venue: NYSE Arca
+regulated: true
+currency: USD
+sources:
+  - dataset: yahoo-finance
+    symbol: EWG
+team: Germany

@@ -1,0 +1,9 @@
+name: iShares MSCI South Africa ETF
+market: equities
+venue: NYSE Arca
+regulated: true
+currency: USD
+sources:
+  - dataset: yahoo-finance
+    symbol: EZA
+team: South Africa

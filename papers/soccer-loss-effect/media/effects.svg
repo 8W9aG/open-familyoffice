@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 489" width="760" height="489" role="img">
+<title>Ten rows of a dot and a whisker, two for each of five subgroups of games: the fund and the local index. The fund&#x27;s mean over all games is +1.7 basis points. Each whisker crosses zero. An open ring at -14.9 basis points marks the paper&#x27;s value for all games, left of the fund&#x27;s whisker.</title>
+<style>:root{--surface:#fcfcfb;--ink:#0b0b0b;--ink2:#52514e;--muted:#6b6a66;--neutral:#8a8985;--wash:#d9d8d2;--grid:#e8e7e2;--axis:#bdbcb5;--c1:#2a78d6;--c2:#eb6834;--c3:#1baf7a}@media (prefers-color-scheme: dark){:root{--surface:#1a1a19;--ink:#f0efec;--ink2:#c3c2b7;--muted:#a3a299;--neutral:#8f8e86;--wash:#3f3f3b;--grid:#2c2c2a;--axis:#55554f;--c1:#3987e5;--c2:#d95926;--c3:#199e70}}
+.bg{fill:var(--surface)}
+text{font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;fill:var(--ink2);font-size:12px}
+.title{fill:var(--ink);font-size:17px;font-weight:600}
+.sub{font-size:13px}
+.head{fill:var(--ink);font-size:13px;font-weight:600}
+.ink{fill:var(--ink)}
+.small{fill:var(--muted);font-size:11px}
+.grid{stroke:var(--grid);stroke-width:1}
+.axis{stroke:var(--axis);stroke-width:1}
+.dip{stroke:var(--neutral);stroke-width:1}
+.curve{fill:none;stroke:var(--ink);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.line{fill:none;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.range{stroke-width:2;stroke-linecap:round}
+.ring{stroke:var(--surface);stroke-width:2}
+.open{fill:var(--surface);stroke-width:2}
+.soft{opacity:.25}
+.ridge path{vector-effect:non-scaling-stroke}
+@media (prefers-reduced-motion: reduce){*{animation:none!important}}
+.bg2{fill:var(--surface)}
+.mesh{fill:none;stroke:var(--surface);stroke-width:.7;stroke-opacity:.8}
+.contour{stroke:var(--ink);stroke-width:2;stroke-linecap:round}
+.dipfloor{stroke:var(--ink);stroke-width:1.4;stroke-opacity:.75}
+.fc1{fill:var(--c1)}.fc2{fill:var(--c2)}.fc3{fill:var(--c3)}
+.fneutral{fill:var(--neutral)}.fwash{fill:var(--wash)}
+.sc1{stroke:var(--c1)}.sc2{stroke:var(--c2)}.sc3{stroke:var(--c3)}
+.sneutral{stroke:var(--neutral)}.swash{stroke:var(--wash)}
+</style>
+<rect class="bg" width="760" height="489" rx="10"/>
+<text x="20.0" y="30.0" class="title">From 2005, a loss moves the loser&#x27;s fund by +1.7 bp the next day, against</text>
+<text x="20.0" y="53.0" class="title">the paper&#x27;s -14.9 bp from 1973 to 2004; no subgroup&#x27;s interval excludes 0</text>
+<text x="20.0" y="73.0" class="sub">The mean abnormal return on the first trading day after a loss, over date portfolios,</text>
+<text x="20.0" y="91.0" class="sub">with its 95% interval; the open ring is the paper&#x27;s value over date portfolios</text>
+<path class="grid" d="M150.0 143.0L150.0 403.0"/>
+<text x="150.0" y="418.0" class="small" text-anchor="middle">−60</text>
+<path class="grid" d="M233.3 143.0L233.3 403.0"/>
+<text x="233.3" y="418.0" class="small" text-anchor="middle">−40</text>
+<path class="grid" d="M316.7 143.0L316.7 403.0"/>
+<text x="316.7" y="418.0" class="small" text-anchor="middle">−20</text>
+<path class="grid" d="M400.0 143.0L400.0 403.0"/>
+<text x="400.0" y="418.0" class="small" text-anchor="middle">0</text>
+<path class="grid" d="M483.3 143.0L483.3 403.0"/>
+<text x="483.3" y="418.0" class="small" text-anchor="middle">20</text>
+<path class="grid" d="M566.7 143.0L566.7 403.0"/>
+<text x="566.7" y="418.0" class="small" text-anchor="middle">40</text>
+<path class="grid" d="M650.0 143.0L650.0 403.0"/>
+<text x="650.0" y="418.0" class="small" text-anchor="middle">60</text>
+<path class="line sneutral" d="M400.0 143.0L400.0 403.0"/>
+<text x="150.0" y="135.0" class="head">Abnormal return, bp</text>
+<text x="140.0" y="173.0" class="head" text-anchor="end">All games</text>
+<path class="line sc1" d="M352.2 156.0L462.2 156.0"/>
+<circle class="fc1" cx="407.2" cy="156.0" r="4.5"/>
+<circle class="open sneutral" cx="337.9" cy="169.0" r="5"/>
+<path class="line sc2" d="M350.3 182.0L465.7 182.0"/>
+<circle class="fc2" cx="408.0" cy="182.0" r="4.5"/>
+<text x="140.0" y="225.0" class="head" text-anchor="end">Elimination</text>
+<path class="line sc1" d="M308.4 208.0L460.9 208.0"/>
+<circle class="fc1" cx="384.7" cy="208.0" r="4.5"/>
+<path class="line sc2" d="M283.0 234.0L443.2 234.0"/>
+<circle class="fc2" cx="363.1" cy="234.0" r="4.5"/>
+<text x="140.0" y="277.0" class="head" text-anchor="end">Group</text>
+<path class="line sc1" d="M345.6 260.0L497.9 260.0"/>
+<circle class="fc1" cx="421.7" cy="260.0" r="4.5"/>
+<path class="line sc2" d="M366.9 286.0L528.0 286.0"/>
+<circle class="fc2" cx="447.5" cy="286.0" r="4.5"/>
+<text x="140.0" y="329.0" class="head" text-anchor="end">World Cup</text>
+<path class="line sc1" d="M323.8 312.0L484.7 312.0"/>
+<circle class="fc1" cx="404.3" cy="312.0" r="4.5"/>
+<path class="line sc2" d="M338.7 338.0L536.9 338.0"/>
+<circle class="fc2" cx="437.8" cy="338.0" r="4.5"/>
+<text x="140.0" y="381.0" class="head" text-anchor="end">Continental cups</text>
+<path class="line sc1" d="M334.5 364.0L483.9 364.0"/>
+<circle class="fc1" cx="409.2" cy="364.0" r="4.5"/>
+<path class="line sc2" d="M317.2 390.0L455.1 390.0"/>
+<circle class="fc2" cx="386.2" cy="390.0" r="4.5"/>
+<circle class="fc1" cx="25.0" cy="429.0" r="5"/>
+<text x="35.0" y="433.0">US-listed fund</text>
+<circle class="fc2" cx="143.4" cy="429.0" r="5"/>
+<text x="153.4" y="433.0">Local index</text>
+<circle class="open sneutral" cx="242.0" cy="429.0" r="5"/>
+<text x="252.0" y="433.0">The paper, 1973-2004</text>
+</svg>

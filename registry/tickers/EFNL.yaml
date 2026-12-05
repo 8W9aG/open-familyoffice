@@ -1,0 +1,9 @@
+name: iShares MSCI Finland ETF
+market: equities
+venue: Cboe BZX
+regulated: true
+currency: USD
+sources:
+  - dataset: yahoo-finance
+    symbol: EFNL
+team: Finland

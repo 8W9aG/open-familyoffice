@@ -1,0 +1,9 @@
+name: iShares MSCI China ETF
+market: equities
+venue: Nasdaq
+regulated: true
+currency: USD
+sources:
+  - dataset: yahoo-finance
+    symbol: MCHI
+team: China
