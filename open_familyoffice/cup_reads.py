@@ -80,7 +80,7 @@ def _plays(stamp: float, day: date, fixtures: list[tuple[date, float]]) -> float
         1.0 or 0.0.
     """
     end = next_weekday(day)
-    at = bisect.bisect_left(fixtures, (day, -float("inf")))
+    at = bisect.bisect_left(fixtures, (day,))  # (day,) sorts before each (day, time)
     while at < len(fixtures) and fixtures[at][0] < end:
         if fixtures[at][1] <= stamp:
             return 1.0

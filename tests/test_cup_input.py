@@ -5,11 +5,22 @@ from pathlib import Path
 
 import pytest
 
-from open_familyoffice import cup_reads, cups, expr, fields, spec, strategies
+from open_familyoffice import (
+    cup_reads,
+    cups,
+    emotions,
+    expr,
+    fields,
+    gdelt,
+    spec,
+    strategies,
+    units,
+)
 from open_familyoffice.interpreter import Context, interpret, value
 from open_familyoffice.store import KNOWN, Bar
 from open_familyoffice.strategies import own
 from open_familyoffice.units import Dataset, Registry, RegistryError, Source, Strategy, Ticker
+from tests.test_units import root  # noqa: F401  (root is a fixture)
 
 DAY = timedelta(days=1)
 PX = {t: Source("prices", t) for t in ("EWG", "EWY", "SPY")}
@@ -177,3 +188,35 @@ def test_a_ticker_s_team_is_a_name():
     for bad in ("  ", 3, None):
         with pytest.raises(RegistryError, match="team .* must be a national team's name"):
             fields.team(path, bad)
+
+
+def test_a_reading_before_the_newest_bar_s_time_reads_that_bar_at_its_own_time():
+    lines = [_line(date(2024, 6, 18), MONDAY + DAY + timedelta(hours=1))]
+    # The newest bar is 18 June's, and its fixture is public an hour after the bar starts.
+    early = _ctx({PX["EWG"]: _closes(2), GERMANY: lines}, MONDAY + DAY - timedelta(hours=1))
+    assert cup_reads.on_bars(early, "plays") == [0.0, 0.0]
+    exact = [_line(date(2024, 6, 18), MONDAY + DAY)]
+    on_time = _ctx({PX["EWG"]: _closes(2), GERMANY: exact}, MONDAY + DAY - timedelta(hours=1))
+    assert cup_reads.on_bars(on_time, "plays") == [0.0, 1.0]
+    assert cup_reads.on_bars(_ctx({PX["EWG"]: _closes(1), GERMANY: exact}, MONDAY), "plays") == [
+        0.0
+    ]
+
+
+def test_a_rule_that_reads_views_and_emotion_and_cup_pulls_each_series():
+    rule = {"score": {"views": {}}, "when": {"gt": {"a": {"emotion": {"name": "fear"}},
+                                                    "b": PLAYS}},
+            "sizing": {"weights": "equal", "side": "long"}}  # fmt: skip
+    strategy = Strategy("s", "S", "d", "daily", "prelive", ("EWG",), (), {}, rule=rule)
+    registry = _registry({"s": strategy})
+    registry.tickers["EWG"].wikipedia = "IShares"
+    assert own.filed(registry, strategy) == [Source("wikipedia-pageviews", "IShares"),
+                                             Source(gdelt.DATASET, "EWG"), GERMANY]  # fmt: skip
+
+
+def test_a_ticker_file_names_its_team(root):  # noqa: F811
+    path = root / "tickers" / "AAA.yaml"
+    path.write_text(path.read_text() + "team: South Korea\n")
+    registry = units.load(root)
+    assert registry.tickers["AAA"].team == "South Korea"
+    assert registry.tickers["BBB"].team is None
