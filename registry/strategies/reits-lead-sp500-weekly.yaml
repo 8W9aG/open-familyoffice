@@ -1,0 +1,20 @@
+name: The S&P 500 after REITs beat it, weekly
+description: "Hong, Torous and Valkanov (2007) find that commercial real estate (a REIT index) leads the US market by one month, with a positive sign, from 1972 to 2001. At the start of each week this rule holds IVV (the S&P 500) when VNQ (US REITs) returned more than IVV over the last 21 daily bars, and bills otherwise. VNQ is read as a series of Yahoo closes and is not held. Both returns are price returns, without dividends. The window is the paper's one month, not tuned. The benchmark is IVV bought and held. It is prelive: it trades nothing until promoted."
+horizon: weekly
+status: prelive
+tickers: [IVV]
+datasets:
+  - {dataset: yahoo-finance, symbol: VNQ}
+parameters:
+  window: 21
+rule:
+  score: price
+  when:
+    gt:
+      a: {return: {of: {series: {dataset: yahoo-finance, symbol: VNQ, field: Close}}, window: window}}
+      b: {return: {of: {price: {}}, window: window}}
+  sizing: {weights: equal, side: long}
+source:
+  cite: Hong, Torous and Valkanov (2007)
+  sample_end: 2001-12-31
+  published: 2007
