@@ -2,6 +2,12 @@
 
 Draw `draw-1205002353`: an explore draw for an hourly strategy in the commodities market. This thesis was written before any test.
 
+## In brief
+
+- **Claim:** GLD, SLV and USO give back part of a large hourly move over the next session.
+- **Rule:** After an hourly return beyond two standard deviations of the last 140 bars, hold the ETF against the move for 7 bars, at most a third of the book each, else bills.
+- **Result:** Sharpe -1.74 and -18.4% a year, against bills' +1.8% a year, from 2004 to 2026, with a drawdown of 99%; rejected.
+
 ## The claim
 
 After an hour in which a commodity ETF moves far more than usual, the ETF gives back part of the move over the next session. So, for each of GLD, SLV and USO, hold the ETF against the direction of a large hourly move for the next 7 hourly bars (one regular session), and hold bills when no ETF had such a move. This rule earns more than bills a unit of risk, after costs.
@@ -37,3 +43,39 @@ Expected: a positive mean return after costs in the hours that the rule holds an
 Refuted if the mean excess return over bills after costs is at or below 0, or if the deflated Sharpe ratio is below the harness's level. A gross return that is positive but smaller than the cost of the trades refutes the rule as a strategy, not the reversal.
 
 The main risk is cost. The rule trades in the most volatile hours, and USO has no quoted spread, so it pays the range estimate, which grows with the bar's volatility. Another risk is that the first bar of each session holds the overnight gap, so many shocks are gaps at the open. The intraday momentum units find that the open's move continues to the close, which is the opposite of this claim.
+
+## The result
+
+The test: `scripts/backtest.py commodity-etf-hourly-shock-reversal`, on Alpha Vantage's hourly bars of GLD, SLV and USO from 2004-12-20 to 2026-12-03 (38,652 bars), with idle cash at FRED's three-month bill rate. The rule holds short positions, which the tax rules here don't cover, so the result is before tax.
+
+**Verdict label: rejected.** The deflated Sharpe ratio is 0.000 against the level 0.95, over 1 trial. StepM doesn't reject a zero alpha at a family-wise error of 10%, and the mean excess over bills is −0.000122 a bar.
+
+| Metric | Strategy, net | Bills |
+| --- | --- | --- |
+| Total | −98.9% | +49.3% |
+| A year | −18.4% | +1.8% |
+| Volatility | 12.3% | 0.2% |
+| Sharpe ratio | −1.74 | — |
+| Max drawdown | −99.0% | 0.0% |
+
+The mean gross exposure is 35%, and the book holds at least one ETF in 63% of bars. That is far more than the thesis expected. About 6% of each ETF's bars are shocks, not the 5% of a normal law, and the 7-bar hold spreads each shock over a session.
+
+**After the source.** The harness splits the record at the source's sample end, 2020-06-03. Before it, the Sharpe ratio is −1.36 over 27,214 bars. After it, the Sharpe ratio is −2.11 over 11,438 bars, and the mean excess over bills is −0.000175 a bar. The edge did not hold after the source's date, and it was not there before it either.
+
+**The thesis did not hold.** A check outside the harness, on the same bars, reads each ETF's return in the bars that the rule holds it, before costs. GLD made −0.47 bp a held bar, SLV −1.44 bp and USO +0.01 bp. So there is no reversal to pay the spreads, and the loss of about 18% a year is mostly costs. The harness agrees: its costs take 6115% of the Sharpe ratio before costs, which is close to zero.
+
+The same check shows why. Of each ETF's shocks, 81% (GLD), 81% (SLV) and 68% (USO) are on the first bar of the session. Its return runs from the close before, so it holds the overnight gap, and the volatility of the 140 bars mixes gaps with intraday bars. After a gap up in GLD or SLV, the next 7 bars rose on average (+6.7 bp and +11.8 bp), so the rule's short lost. That is the continuation that the intraday momentum units find, not a reversal. Shocks within the session were fewer, and their signs disagreed: GLD's reversed, SLV's continued, and USO's falls within the session reversed (+24.5 bp over the next 7 bars, on 421 shocks).
+
+## What the unit had to do without
+
+- The source's own thresholds and holding period. Only a summary of its rule was read, so the threshold of 2 and the 7-bar hold are this unit's own. The source exits at the next turning point, which a rule on closed bars can't see.
+- Futures. The source trades futures, which trade almost all day, so its shocks are not overnight gaps. The ETFs trade only in the US session, so most of this unit's shocks are gaps at the open. A rule that left out the first bar would test the source's claim more closely. That is a new trial for a later draw, not a change to this one.
+- USO's quoted spread. No page states it, so USO pays the range estimate, which is widest in the volatile bars that the rule trades.
+
+## Wanted
+
+- Hourly bars of the CME futures that the source studies (GC, SI, CL), from Databento, so that a shock is an hour of trading and not an overnight gap. See `wanted` in the spec.
+
+## Literature
+
+- Issue #2061: a review of Borgards, Czudaj and Hoang (2021).
