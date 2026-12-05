@@ -1,0 +1,21 @@
+name: Intermediate Treasuries while speculators in 10-year note futures are longer than usual
+description: "Hedging pressure (de Roon, Nijman and Veld 2000) as a gate on IEF (7-10 year Treasury ETF). At the start of each week it holds IEF, with dividends reinvested, when the speculators' (non-commercial) net position in 10-year Treasury note futures over their open interest, from the latest released CFTC legacy Commitments of Traders report, is above its mean of the last 52 reports (a z-score above 0), and three-month Treasury bills otherwise. When hedgers sell more futures than usual, speculators must hold more, and they are paid a premium for it. The benchmark is IEF bought and held. It is prelive: it trades nothing until promoted."
+horizon: weekly
+status: prelive
+tickers: [IEF]
+benchmark: IEF
+datasets:
+  - {dataset: cftc-cot, symbol: legacy.ZN}
+parameters:
+  year: 52
+  zero: 0
+rule:
+  score:
+    price: {dividends: reinvested}
+  when: zscore(ratio(series(cftc-cot.legacy.ZN, noncomm_net), series(cftc-cot.legacy.ZN, open_interest)), year) > $zero
+  sizing:
+    weights: equal
+    side: long
+source:
+  cite: de Roon, Nijman and Veld (2000)
+  published: 2000
