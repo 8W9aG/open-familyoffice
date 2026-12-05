@@ -1,0 +1,9 @@
+name: iShares MSCI Mexico ETF
+market: equities
+venue: NYSE Arca
+regulated: true
+currency: USD
+sources:
+  - dataset: yahoo-finance
+    symbol: EWW
+team: Mexico

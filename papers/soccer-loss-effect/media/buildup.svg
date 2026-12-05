@@ -1,0 +1,153 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 471" width="760" height="471" role="img">
+<title>A line of the running mean starts in 2008 and ends in 2026 at +1.7 basis points, inside a band that narrows around zero. A grey line marks the paper&#x27;s -21.2 basis points, below the band from June 2018 on. The figure adds one year with a cup at a time.</title>
+<style>:root{--surface:#fcfcfb;--ink:#0b0b0b;--ink2:#52514e;--muted:#6b6a66;--neutral:#8a8985;--wash:#d9d8d2;--grid:#e8e7e2;--axis:#bdbcb5;--c1:#2a78d6;--c2:#eb6834;--c3:#1baf7a}@media (prefers-color-scheme: dark){:root{--surface:#1a1a19;--ink:#f0efec;--ink2:#c3c2b7;--muted:#a3a299;--neutral:#8f8e86;--wash:#3f3f3b;--grid:#2c2c2a;--axis:#55554f;--c1:#3987e5;--c2:#d95926;--c3:#199e70}}
+.bg{fill:var(--surface)}
+text{font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;fill:var(--ink2);font-size:12px}
+.title{fill:var(--ink);font-size:17px;font-weight:600}
+.sub{font-size:13px}
+.head{fill:var(--ink);font-size:13px;font-weight:600}
+.ink{fill:var(--ink)}
+.small{fill:var(--muted);font-size:11px}
+.grid{stroke:var(--grid);stroke-width:1}
+.axis{stroke:var(--axis);stroke-width:1}
+.dip{stroke:var(--neutral);stroke-width:1}
+.curve{fill:none;stroke:var(--ink);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.line{fill:none;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.range{stroke-width:2;stroke-linecap:round}
+.ring{stroke:var(--surface);stroke-width:2}
+.open{fill:var(--surface);stroke-width:2}
+.soft{opacity:.25}
+.ridge path{vector-effect:non-scaling-stroke}
+@media (prefers-reduced-motion: reduce){*{animation:none!important}}
+.bg2{fill:var(--surface)}
+.mesh{fill:none;stroke:var(--surface);stroke-width:.7;stroke-opacity:.8}
+.contour{stroke:var(--ink);stroke-width:2;stroke-linecap:round}
+.dipfloor{stroke:var(--ink);stroke-width:1.4;stroke-opacity:.75}
+.fc1{fill:var(--c1)}.fc2{fill:var(--c2)}.fc3{fill:var(--c3)}
+.fneutral{fill:var(--neutral)}.fwash{fill:var(--wash)}
+.sc1{stroke:var(--c1)}.sc2{stroke:var(--c2)}.sc3{stroke:var(--c3)}
+.sneutral{stroke:var(--neutral)}.swash{stroke:var(--wash)}
+@keyframes y0{0%{opacity:0}0.0%{opacity:1}100%{opacity:1}}.y0{animation:y0 12s step-end infinite;opacity:1}@keyframes y1{0%{opacity:0}6.5%{opacity:1}100%{opacity:1}}.y1{animation:y1 12s step-end infinite;opacity:1}@keyframes y2{0%{opacity:0}13.1%{opacity:1}100%{opacity:1}}.y2{animation:y2 12s step-end infinite;opacity:1}@keyframes y3{0%{opacity:0}19.6%{opacity:1}100%{opacity:1}}.y3{animation:y3 12s step-end infinite;opacity:1}@keyframes y4{0%{opacity:0}26.2%{opacity:1}100%{opacity:1}}.y4{animation:y4 12s step-end infinite;opacity:1}@keyframes y5{0%{opacity:0}32.7%{opacity:1}100%{opacity:1}}.y5{animation:y5 12s step-end infinite;opacity:1}@keyframes y6{0%{opacity:0}39.2%{opacity:1}100%{opacity:1}}.y6{animation:y6 12s step-end infinite;opacity:1}@keyframes y7{0%{opacity:0}45.8%{opacity:1}100%{opacity:1}}.y7{animation:y7 12s step-end infinite;opacity:1}@keyframes y8{0%{opacity:0}52.3%{opacity:1}100%{opacity:1}}.y8{animation:y8 12s step-end infinite;opacity:1}@keyframes y9{0%{opacity:0}58.8%{opacity:1}100%{opacity:1}}.y9{animation:y9 12s step-end infinite;opacity:1}@keyframes y10{0%{opacity:0}65.4%{opacity:1}100%{opacity:1}}.y10{animation:y10 12s step-end infinite;opacity:1}@keyframes y11{0%{opacity:0}71.9%{opacity:1}100%{opacity:1}}.y11{animation:y11 12s step-end infinite;opacity:1}@keyframes y12{0%{opacity:0}78.5%{opacity:1}100%{opacity:1}}.y12{animation:y12 12s step-end infinite;opacity:1}@keyframes n0{0%{opacity:0}0.0%{opacity:1}6.5%{opacity:0}100%{opacity:0}}.n0{animation:n0 12s step-end infinite;opacity:0}@keyframes n1{0%{opacity:0}6.5%{opacity:1}13.1%{opacity:0}100%{opacity:0}}.n1{animation:n1 12s step-end infinite;opacity:0}@keyframes n2{0%{opacity:0}13.1%{opacity:1}19.6%{opacity:0}100%{opacity:0}}.n2{animation:n2 12s step-end infinite;opacity:0}@keyframes n3{0%{opacity:0}19.6%{opacity:1}26.2%{opacity:0}100%{opacity:0}}.n3{animation:n3 12s step-end infinite;opacity:0}@keyframes n4{0%{opacity:0}26.2%{opacity:1}32.7%{opacity:0}100%{opacity:0}}.n4{animation:n4 12s step-end infinite;opacity:0}@keyframes n5{0%{opacity:0}32.7%{opacity:1}39.2%{opacity:0}100%{opacity:0}}.n5{animation:n5 12s step-end infinite;opacity:0}@keyframes n6{0%{opacity:0}39.2%{opacity:1}45.8%{opacity:0}100%{opacity:0}}.n6{animation:n6 12s step-end infinite;opacity:0}@keyframes n7{0%{opacity:0}45.8%{opacity:1}52.3%{opacity:0}100%{opacity:0}}.n7{animation:n7 12s step-end infinite;opacity:0}@keyframes n8{0%{opacity:0}52.3%{opacity:1}58.8%{opacity:0}100%{opacity:0}}.n8{animation:n8 12s step-end infinite;opacity:0}@keyframes n9{0%{opacity:0}58.8%{opacity:1}65.4%{opacity:0}100%{opacity:0}}.n9{animation:n9 12s step-end infinite;opacity:0}@keyframes n10{0%{opacity:0}65.4%{opacity:1}71.9%{opacity:0}100%{opacity:0}}.n10{animation:n10 12s step-end infinite;opacity:0}@keyframes n11{0%{opacity:0}71.9%{opacity:1}78.5%{opacity:0}100%{opacity:0}}.n11{animation:n11 12s step-end infinite;opacity:0}@keyframes n12{0%{opacity:0}78.5%{opacity:1}100%{opacity:1}}.n12{animation:n12 12s step-end infinite;opacity:1}</style>
+<rect class="bg" width="760" height="471" rx="10"/>
+<text x="20.0" y="30.0" class="title">Over 198 days with a loss, the funds&#x27; mean effect settles at +1.7 bp;</text>
+<text x="20.0" y="53.0" class="title">from June 2018 on, its interval excludes the paper&#x27;s -21.2 bp</text>
+<text x="20.0" y="73.0" class="sub">The running mean abnormal return of the losers&#x27; funds over date portfolios, in order</text>
+<text x="20.0" y="91.0" class="sub">of date, with its 95% interval, from the 20th day, one year with a cup at a time</text>
+<path class="grid" d="M68.0 335.5L658.0 335.5"/>
+<text x="61.0" y="339.5" class="small" text-anchor="end">−80</text>
+<path class="grid" d="M68.0 280.5L658.0 280.5"/>
+<text x="61.0" y="284.5" class="small" text-anchor="end">−40</text>
+<path class="grid" d="M68.0 225.5L658.0 225.5"/>
+<text x="61.0" y="229.5" class="small" text-anchor="end">0</text>
+<path class="grid" d="M68.0 170.5L658.0 170.5"/>
+<text x="61.0" y="174.5" class="small" text-anchor="end">40</text>
+<text x="68.0" y="135.0" class="head">Running mean, bp</text>
+<path class="line sneutral" d="M68.0 254.7L658.0 254.7"/>
+<text x="654.0" y="268.6" class="small" text-anchor="end">The paper</text>
+<g class="y0">
+<path class="fc1" fill-opacity="0.15" d="M68.0 195.6L71.3 200.7L74.6 200.2L77.9 196.5L81.3 190.1L84.6 193.5L87.9 192.5L91.2 196.8L94.5 199.8L94.5 308.1L91.2 309.0L87.9 308.8L84.6 313.9L81.3 315.6L77.9 324.0L74.6 331.6L71.3 337.8L68.0 339.5Z"/>
+<path class="line sc1" d="M68.0 267.6L71.3 269.2L74.6 265.9L77.9 260.3L81.3 252.8L84.6 253.7L87.9 250.7L91.2 252.9L94.5 254.0"/>
+<text x="81.3" y="379.0" class="small" text-anchor="middle">2008</text>
+</g>
+<g class="y1">
+<path class="fc1" fill-opacity="0.15" d="M94.5 199.8L97.8 202.9L101.1 201.7L104.5 199.9L107.8 197.9L111.1 196.8L114.4 191.7L117.7 187.7L121.0 184.6L124.3 179.3L127.7 180.3L131.0 185.4L134.3 187.9L137.6 191.1L137.6 276.2L134.3 274.6L131.0 274.2L127.7 269.1L124.3 270.5L121.0 275.9L117.7 280.4L114.4 285.4L111.1 290.9L107.8 294.5L104.5 298.9L101.1 303.2L97.8 307.4L94.5 308.1Z"/>
+<path class="line sc1" d="M94.5 254.0L97.8 255.2L101.1 252.5L104.5 249.4L107.8 246.2L111.1 243.9L114.4 238.6L117.7 234.1L121.0 230.2L124.3 224.9L127.7 224.7L131.0 229.8L134.3 231.2L137.6 233.7"/>
+</g>
+<g class="y2">
+<path class="fc1" fill-opacity="0.15" d="M137.6 191.1L140.9 188.4L144.2 189.1L147.6 191.7L150.9 190.4L154.2 189.6L157.5 189.5L160.8 191.8L160.8 266.3L157.5 265.5L154.2 267.1L150.9 269.4L147.6 272.1L144.2 271.2L140.9 272.4L137.6 276.2Z"/>
+<path class="line sc1" d="M137.6 233.7L140.9 230.4L144.2 230.2L147.6 231.9L150.9 229.9L154.2 228.3L157.5 227.5L160.8 229.0"/>
+<text x="150.9" y="379.0" class="small" text-anchor="middle">2011</text>
+</g>
+<g class="y3">
+<path class="fc1" fill-opacity="0.15" d="M160.8 191.8L164.1 194.3L167.4 190.0L170.8 189.5L174.1 191.2L177.4 194.5L180.7 197.5L184.0 194.5L187.3 196.8L190.6 190.6L194.0 189.3L194.0 259.5L190.6 261.8L187.3 266.1L184.0 264.7L180.7 267.9L177.4 265.4L174.1 262.4L170.8 261.9L167.4 263.8L164.1 267.7L160.8 266.3Z"/>
+<path class="line sc1" d="M160.8 229.0L164.1 231.0L167.4 226.9L170.8 225.7L174.1 226.8L177.4 229.9L180.7 232.7L184.0 229.6L187.3 231.4L190.6 226.2L194.0 224.4"/>
+</g>
+<g class="y4">
+<path class="fc1" fill-opacity="0.15" d="M194.0 189.3L197.3 189.8L200.6 190.0L203.9 190.5L207.2 191.1L210.5 191.4L213.8 191.5L217.2 192.1L220.5 193.0L223.8 194.0L227.1 195.2L230.4 193.0L233.7 195.8L237.0 197.3L237.0 256.8L233.7 255.8L230.4 252.8L227.1 255.3L223.8 254.9L220.5 254.7L217.2 254.7L213.8 255.1L210.5 256.0L207.2 256.8L203.9 257.3L200.6 257.9L197.3 258.9L194.0 259.5Z"/>
+<path class="line sc1" d="M194.0 224.4L197.3 224.3L200.6 224.0L203.9 223.9L207.2 223.9L210.5 223.7L213.8 223.3L217.2 223.4L220.5 223.8L223.8 224.5L227.1 225.3L230.4 222.9L233.7 225.8L237.0 227.0"/>
+<text x="217.2" y="379.0" class="small" text-anchor="middle">2014</text>
+</g>
+<g class="y5">
+<path class="fc1" fill-opacity="0.15" d="M237.0 197.3L240.4 200.4L243.7 201.0L247.0 199.1L250.3 199.8L253.6 200.5L256.9 199.7L260.2 200.9L263.6 198.7L266.9 200.0L270.2 200.9L270.2 255.9L266.9 255.7L263.6 254.9L260.2 257.1L256.9 256.6L253.6 258.0L250.3 258.0L247.0 258.1L243.7 260.3L240.4 260.5L237.0 256.8Z"/>
+<path class="line sc1" d="M237.0 227.0L240.4 230.5L243.7 230.6L247.0 228.6L250.3 228.9L253.6 229.2L256.9 228.2L260.2 229.0L263.6 226.8L266.9 227.9L270.2 228.4"/>
+</g>
+<g class="y6">
+<path class="fc1" fill-opacity="0.15" d="M270.2 200.9L273.5 200.8L276.8 199.5L280.1 201.8L283.4 201.5L286.8 201.0L290.1 201.9L293.4 194.9L296.7 197.7L300.0 196.5L303.3 198.5L306.7 201.6L310.0 201.1L313.3 200.1L313.3 256.9L310.0 258.3L306.7 259.4L303.3 254.7L300.0 252.9L296.7 254.5L293.4 250.9L290.1 254.5L286.8 254.1L283.4 255.2L280.1 256.1L276.8 253.5L273.5 255.2L270.2 255.9Z"/>
+<path class="line sc1" d="M270.2 228.4L273.5 228.0L276.8 226.5L280.1 229.0L283.4 228.4L286.8 227.5L290.1 228.2L293.4 222.9L296.7 226.1L300.0 224.7L303.3 226.6L306.7 230.5L310.0 229.7L313.3 228.5"/>
+<text x="293.4" y="379.0" class="small" text-anchor="middle">2016</text>
+</g>
+<g class="y7">
+<path class="fc1" fill-opacity="0.15" d="M313.3 200.1L316.6 202.3L319.9 202.2L323.2 204.4L326.5 203.5L329.9 201.1L333.2 201.0L336.5 199.1L339.8 199.6L343.1 198.9L346.4 199.1L349.7 199.6L353.1 198.6L356.4 198.3L359.7 198.5L363.0 199.3L366.3 199.5L369.6 200.4L369.6 251.5L366.3 251.0L363.0 251.2L359.7 250.8L356.4 251.1L353.1 251.9L349.7 253.2L346.4 253.2L343.1 253.5L339.8 254.7L336.5 254.7L333.2 256.6L329.9 257.3L326.5 259.5L323.2 260.8L319.9 258.5L316.6 259.2L313.3 256.9Z"/>
+<path class="line sc1" d="M313.3 228.5L316.6 230.8L319.9 230.3L323.2 232.6L326.5 231.5L329.9 229.2L333.2 228.8L336.5 226.9L339.8 227.1L343.1 226.2L346.4 226.1L349.7 226.4L353.1 225.2L356.4 224.7L359.7 224.6L363.0 225.3L366.3 225.3L369.6 226.0"/>
+<text x="343.1" y="379.0" class="small" text-anchor="middle">2018</text>
+</g>
+<g class="y8">
+<path class="fc1" fill-opacity="0.15" d="M369.6 200.4L372.9 200.4L376.3 201.9L379.6 201.3L382.9 202.2L386.2 201.3L389.5 201.5L392.8 201.6L396.1 201.3L399.5 200.8L402.8 199.8L406.1 199.5L409.4 200.8L412.7 201.3L416.0 200.9L419.3 201.3L422.7 200.7L426.0 200.2L429.3 199.9L432.6 200.5L435.9 200.3L439.2 200.1L439.2 244.5L435.9 245.0L432.6 245.6L429.3 245.3L426.0 245.9L422.7 246.7L419.3 247.6L416.0 247.6L412.7 248.2L409.4 248.1L406.1 246.9L402.8 247.6L399.5 248.8L396.1 249.6L392.8 250.3L389.5 250.6L386.2 250.8L382.9 252.0L379.6 251.4L376.3 252.4L372.9 251.0L369.6 251.5Z"/>
+<path class="line sc1" d="M369.6 226.0L372.9 225.7L376.3 227.1L379.6 226.4L382.9 227.1L386.2 226.0L389.5 226.1L392.8 226.0L396.1 225.5L399.5 224.8L402.8 223.7L406.1 223.2L409.4 224.5L412.7 224.8L416.0 224.3L419.3 224.5L422.7 223.7L426.0 223.1L429.3 222.6L432.6 223.0L435.9 222.6L439.2 222.3"/>
+<text x="406.1" y="379.0" class="small" text-anchor="middle">2019</text>
+</g>
+<g class="y9">
+<path class="fc1" fill-opacity="0.15" d="M439.2 200.1L442.6 201.0L445.9 201.5L449.2 202.4L452.5 203.4L455.8 204.2L459.1 206.0L462.4 206.2L465.8 204.4L469.1 206.1L472.4 206.8L475.7 207.4L479.0 208.0L482.3 209.5L485.6 210.0L489.0 209.8L492.3 209.7L492.3 252.0L489.0 252.4L485.6 252.9L482.3 252.7L479.0 251.0L475.7 250.6L472.4 250.4L469.1 249.9L465.8 247.9L462.4 249.5L459.1 249.6L455.8 247.5L452.5 246.9L449.2 246.1L445.9 245.4L442.6 245.2L439.2 244.5Z"/>
+<path class="line sc1" d="M439.2 222.3L442.6 223.1L445.9 223.4L449.2 224.2L452.5 225.1L455.8 225.8L459.1 227.8L462.4 227.8L465.8 226.2L469.1 228.0L472.4 228.6L475.7 229.0L479.0 229.5L482.3 231.1L485.6 231.5L489.0 231.1L492.3 230.9"/>
+<text x="467.4" y="379.0" class="small" text-anchor="middle">2021</text>
+</g>
+<g class="y10">
+<path class="fc1" fill-opacity="0.15" d="M492.3 209.7L495.6 211.2L498.9 210.6L502.2 209.9L505.5 209.9L508.8 209.5L512.2 210.1L515.5 210.0L518.8 209.9L522.1 210.3L525.4 210.5L528.7 210.6L532.0 211.9L535.4 211.4L535.4 251.5L532.0 252.2L528.7 250.7L525.4 250.9L522.1 250.9L518.8 250.8L515.5 251.1L512.2 251.5L508.8 251.1L505.5 251.7L502.2 252.0L498.9 252.9L495.6 253.7L492.3 252.0Z"/>
+<path class="line sc1" d="M492.3 230.9L495.6 232.4L498.9 231.8L502.2 231.0L505.5 230.8L508.8 230.3L512.2 230.8L515.5 230.6L518.8 230.3L522.1 230.6L525.4 230.7L528.7 230.6L532.0 232.0L535.4 231.5"/>
+<text x="515.5" y="379.0" class="small" text-anchor="middle">2022</text>
+</g>
+<g class="y11">
+<path class="fc1" fill-opacity="0.15" d="M535.4 211.4L538.7 211.9L542.0 211.9L545.3 212.4L548.6 208.7L551.9 207.5L555.2 208.2L558.6 208.2L561.9 209.0L565.2 209.6L568.5 208.9L571.8 206.8L575.1 206.9L578.4 207.3L581.8 206.5L585.1 206.8L588.4 207.1L591.7 206.6L595.0 206.6L598.3 206.4L601.7 206.5L605.0 206.8L608.3 207.0L611.6 207.7L611.6 245.9L608.3 245.3L605.0 245.3L601.7 245.2L598.3 245.3L595.0 245.7L591.7 245.9L588.4 246.5L585.1 246.5L581.8 246.4L578.4 247.3L575.1 247.1L571.8 247.2L568.5 248.9L565.2 249.7L561.9 249.4L558.6 248.7L555.2 249.0L551.9 248.4L548.6 249.5L545.3 251.8L542.0 251.5L538.7 251.7L535.4 251.5Z"/>
+<path class="line sc1" d="M535.4 231.5L538.7 231.8L542.0 231.7L545.3 232.1L548.6 229.1L551.9 227.9L555.2 228.6L558.6 228.4L561.9 229.2L565.2 229.6L568.5 228.9L571.8 227.0L575.1 227.0L578.4 227.3L581.8 226.4L585.1 226.7L588.4 226.8L591.7 226.2L595.0 226.2L598.3 225.8L601.7 225.9L605.0 226.0L608.3 226.2L611.6 226.8"/>
+<text x="575.1" y="379.0" class="small" text-anchor="middle">2024</text>
+</g>
+<g class="y12">
+<path class="fc1" fill-opacity="0.15" d="M611.6 207.7L614.9 207.8L618.2 206.8L621.5 206.8L624.9 207.0L628.2 205.9L631.5 206.6L634.8 207.0L638.1 206.7L641.4 207.0L644.7 206.5L648.1 206.4L651.4 206.0L654.7 205.1L658.0 205.0L658.0 241.3L654.7 241.6L651.4 242.5L648.1 243.0L644.7 243.3L641.4 243.9L638.1 243.8L634.8 244.2L631.5 244.0L628.2 243.5L624.9 244.5L621.5 244.6L618.2 244.7L614.9 245.8L611.6 245.9Z"/>
+<path class="line sc1" d="M611.6 226.8L614.9 226.8L618.2 225.8L621.5 225.7L624.9 225.8L628.2 224.7L631.5 225.3L634.8 225.6L638.1 225.2L641.4 225.5L644.7 224.9L648.1 224.7L651.4 224.3L654.7 223.4L658.0 223.1"/>
+<text x="636.5" y="379.0" class="small" text-anchor="middle">2026</text>
+</g>
+<g class="n0">
+<text x="76.0" y="157.0" class="head">Through 2008</text>
+</g>
+<g class="n1">
+<text x="76.0" y="157.0" class="head">Through 2010</text>
+</g>
+<g class="n2">
+<text x="76.0" y="157.0" class="head">Through 2011</text>
+</g>
+<g class="n3">
+<text x="76.0" y="157.0" class="head">Through 2012</text>
+</g>
+<g class="n4">
+<text x="76.0" y="157.0" class="head">Through 2014</text>
+</g>
+<g class="n5">
+<text x="76.0" y="157.0" class="head">Through 2015</text>
+</g>
+<g class="n6">
+<text x="76.0" y="157.0" class="head">Through 2016</text>
+</g>
+<g class="n7">
+<text x="76.0" y="157.0" class="head">Through 2018</text>
+</g>
+<g class="n8">
+<text x="76.0" y="157.0" class="head">Through 2019</text>
+</g>
+<g class="n9">
+<text x="76.0" y="157.0" class="head">Through 2021</text>
+</g>
+<g class="n10">
+<text x="76.0" y="157.0" class="head">Through 2022</text>
+</g>
+<g class="n11">
+<text x="76.0" y="157.0" class="head">Through 2024</text>
+</g>
+<g class="n12">
+<text x="76.0" y="157.0" class="head">Through 2026</text>
+</g>
+<text x="363.0" y="394.0" class="small" text-anchor="middle">Days with a loss, in order of date</text>
+<circle class="fc1" cx="25.0" cy="411.0" r="5"/>
+<text x="35.0" y="415.0">Running mean and its 95% interval</text>
+<circle class="fneutral" cx="268.8" cy="411.0" r="5"/>
+<text x="278.8" y="415.0">The paper, 1973-2004</text>
+</svg>

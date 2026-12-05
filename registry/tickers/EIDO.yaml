@@ -1,0 +1,9 @@
+name: iShares MSCI Indonesia ETF
+market: equities
+venue: NYSE Arca
+regulated: true
+currency: USD
+sources:
+  - dataset: yahoo-finance
+    symbol: EIDO
+team: Indonesia

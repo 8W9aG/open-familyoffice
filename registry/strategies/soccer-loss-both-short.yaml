@@ -1,0 +1,18 @@
+name: Short both countries' funds over the session after a cup match
+description: "The trade that Edmans, García and Norli (2007) suggest in their conclusion, tested out of sample from 2005 (#1912). A country's index falls on the day after its national team loses a match of the World Cup or a continental cup. The rule shorts the US-listed fund of each team that plays, from the last US close before the session after the match to that session's close. For a Wednesday evening match in Europe, that is Wednesday's close to Thursday's. For a weekend match, it is Friday's close to Monday's. The fixture is known in advance, so the trade needs no result. The loser's fund should fall, and the winner's should not move. The dates come from cup(plays) on each fund's team (international-results). It holds cash on the other days. The benchmark is cash. It is prelive: it trades nothing until promoted."
+horizon: daily
+status: prelive
+tickers: [ARGT, ECH, EDEN, EFNL, EIDO, EIRL, ENOR, ENZL, EPHE, EPOL, EPU, EWA, EWD, EWG, EWH, EWI, EWJ, EWK, EWL, EWM, EWN, EWO, EWP, EWQ, EWU, EWW, EWY, EWZ, EZA, GREK, INDA, KSA, KWT, MCHI, QAT, THD, TUR, UAE, VNM]
+parameters:
+  zero: 0
+rule:
+  score: difference($zero, price)
+  when: cup(plays) > $zero
+  sizing:
+    weights: equal
+    side: sign
+benchmark: cash
+source:
+  cite: Edmans, García and Norli (2007)
+  sample_end: 2004-12-31
+  published: 2007

@@ -1,0 +1,9 @@
+name: iShares MSCI Thailand ETF
+market: equities
+venue: NYSE Arca
+regulated: true
+currency: USD
+sources:
+  - dataset: yahoo-finance
+    symbol: THD
+team: Thailand

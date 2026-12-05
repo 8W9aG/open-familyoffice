@@ -1,0 +1,9 @@
+name: iShares MSCI Denmark ETF
+market: equities
+venue: Cboe BZX
+regulated: true
+currency: USD
+sources:
+  - dataset: yahoo-finance
+    symbol: EDEN
+team: Denmark
