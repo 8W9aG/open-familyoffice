@@ -6,7 +6,7 @@ A revision of `pre-fomc-drift` (draw-1203213305), in its family. It is the famil
 
 - **Claim:** Holding a second unit of the S&P 500 on each FOMC eve adds the pre-FOMC drift to SPY's return, not in place of it.
 - **Rule:** Hold SPY always, and add IVV at one more unit of capital from the close before each scheduled FOMC statement to the close on its day.
-- **Result:** Sharpe +0.52 against SPY's +0.48 from 1994 to 2026, with a drawdown of 52% against 49%; paper trade.
+- **Result:** Sharpe +0.52 against SPY's +0.48 from 1994 to 2026, with a drawdown of 52% against 49%; candidate.
 
 ## What failed so far
 
@@ -89,3 +89,7 @@ The second correction changed the verdict. A 1 bp spread is a quoted median. A t
 ## Literature issues opened
 
 None. Lucca and Moench (2015) is reviewed already (`docs/literature/pre-fomc-drift.md`).
+
+## Note, 2026-12-04: the family has a fifth trial
+
+`pre-fomc-drift-hourly` (draw `draw-1204232817`) is a fifth trial in the `pre-fomc-drift` family. When the family was rerun with five trials, this unit's DSR fell from 0.988 to 0.955. StepM no longer rejects a zero alpha at a family-wise error of 10%. So the verdict is now candidate, not paper trade. Its numbers did not change: Sharpe +0.52 against SPY's +0.48, and a mean excess of +0.0073% a period. Its paper, `papers/pre-fomc-drift-overlay/`, was written while the verdict was paper trade.
