@@ -1,0 +1,9 @@
+name: Global X MSCI Greece ETF
+market: equities
+venue: NYSE Arca
+regulated: true
+currency: USD
+sources:
+  - dataset: yahoo-finance
+    symbol: GREK
+team: Greece
