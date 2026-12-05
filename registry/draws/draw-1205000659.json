@@ -1,0 +1,17 @@
+{
+  "id": "draw-1205000659",
+  "drawn_at": "2026-12-05T00:06:59.011025+00:00",
+  "seed": 11025,
+  "kind": "strategies",
+  "mode": "revise",
+  "market": "fx",
+  "horizon": "daily",
+  "unit": "aud-calm-filter",
+  "notes": [],
+  "redraws": [
+    "market futures options: no registered dataset prices it",
+    "market options: no registered dataset prices it"
+  ],
+  "suggestions": {},
+  "branch": "experiment/draw-1205000659"
+}
