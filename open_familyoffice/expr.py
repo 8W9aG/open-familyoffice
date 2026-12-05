@@ -406,6 +406,7 @@ def _choices() -> dict[tuple[str, str], list[str]]:
         ("insider", "field"): list(INSIDER_FIELDS),
         ("text", "field"): list(TEXT_FIELDS),
         ("emotion", "name"): list(EMOTIONS),
+        ("cup", "field"): list(spec.CUP_FIELDS),
         ("earnings", "field"): list(EARNINGS_FIELDS),
         ("member", "index"): list(ARTICLES),
         ("since", "event"): list(spec.EVENTS),

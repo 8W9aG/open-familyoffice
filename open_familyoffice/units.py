@@ -125,6 +125,7 @@ class Ticker:
     fees: str | None = None  # the costs.VENUES key whose fee each fill pays, if not the run's
     # The series of its hourly bars, when not its first source: a longer history (#1360)
     hourly: Source | None = None
+    team: str | None = None  # its country's national team, as cups names it (#1912)
     strategies: list[str] = field(default_factory=list)  # the strategies that trade it
     portfolios: list[str] = field(default_factory=list)  # the portfolios that hold them
 
@@ -275,7 +276,7 @@ def _ticker(path: Path, data: Any) -> Ticker:
     """
     required = {"name", "market", "venue", "regulated", "currency", "sources"}
     optional = {"contract", "chain", "tradable", "spread", "wikipedia", "aliases", "rates", "fees",
-                "hourly"}  # fmt: skip
+                "hourly", "team"}  # fmt: skip
     f = read_fields(path, data, required, optional)
     market = choice(path, "market", f["market"], MARKETS)
     tradable = flag(path, "tradable", f["tradable"]) if "tradable" in f else True
@@ -308,7 +309,8 @@ def _ticker(path: Path, data: Any) -> Ticker:
                   aliases=fields.aliases(path, f.get("aliases", [])),
                   rates=rates(path, f.get("rates"), market == FX and tradable),
                   fees=str(f["fees"]) if "fees" in f else None,
-                  hourly=hourly)  # fmt: skip
+                  hourly=hourly,
+                  team=fields.team(path, f["team"]) if "team" in f else None)  # fmt: skip
 
 
 def _strategy(path: Path, data: Any) -> Strategy:

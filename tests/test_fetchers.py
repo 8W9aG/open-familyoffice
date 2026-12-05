@@ -19,6 +19,7 @@ from open_familyoffice import (
     aqr,
     coinbase,
     cot,
+    cups,
     fetchers,
     filings,
     french_library,
@@ -367,7 +368,7 @@ def test_each_dataset_of_the_registry_has_a_fetcher():
             "spinco-prices-av": None, "coinbase-exchange": coinbase.fetch,
             "alpha-vantage-prices": fetchers.alpha_vantage_prices,
             "cftc-cot": cot.pull, "alpha-vantage-intraday": alpha_vantage_intraday.fetch,
-            "gdelt": gdelt.kept,
+            "gdelt": gdelt.kept, "international-results": cups.fetch,
             } == FETCHERS | {
                 "sec-insiders": None, "sec-13f": None, "spinco-prices": None,
                 "sec-text": None, "spinco-prices-av": None}  # fmt: skip

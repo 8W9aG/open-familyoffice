@@ -36,7 +36,8 @@ A ticker with no article has no value. ``emotion`` reads a jump in one emotion i
 about the ticker, from its ``gdelt`` series (#1986). At each bar it is the largest jump made
 public since the bar before (``emotions.jumps``), and 0 when there is none. It has no value
 before the ticker's 60 days with a score are public. So
-``sum(gt(emotion(fear), $z), n)`` counts the jumps over the last ``n`` bars. ``carry`` is a
+``sum(gt(emotion(fear), $z), n)`` counts the jumps over the last ``n`` bars. ``cup`` reads the
+cup matches of the ticker's national team (:mod:`cup_reads`, #1912). ``carry`` is a
 currency pair's base short rate less its quote short rate, in percent a year (#1415). The
 ticker's ``rates`` names the two series.
 Each rate is read as a ``series`` is: at each bar, the last value visible then. A ticker with
@@ -86,6 +87,7 @@ GRAMMAR: dict[str, dict[str, str]] = {
     "text": {"field": "text"},  # a measure of the ticker's own 10-K and 10-Q text (#1255)
     "views": {},  # the ticker's own Wikipedia article's daily views (#1334)
     "emotion": {"name": "text"},  # a jump in one emotion in the ticker's news (#1986)
+    "cup": {"field": "text"},  # the ticker's national team's cup matches (#1912)
     "carry": {},  # a currency pair's base short rate less its quote short rate (#1415)
     "earnings": {"field": "text"},
     "member": {"index": "text"},
@@ -114,6 +116,7 @@ DAYS = ("all", "weekdays")
 # What price does with a dividend: leave it out, or reinvest it on its ex-date (#1251).
 DIVIDENDS = ("excluded", "reinvested")
 EVENTS = ("distribution",)  # the spin-off events that ``since`` measures days from (#829)
+CUP_FIELDS = ("plays", "loss")  # what cup reads of a team's matches (cup_reads, #1912)
 WEIGHTS = ("equal", "score", "inverse_volatility")
 SIDES = ("long", "long_short", "sign")
 MAX_LEVERAGE = 10.0  # upper bound on a strategy's declared gross exposure cap (#962)
@@ -182,8 +185,9 @@ def _check_choice(op: str, args: Mapping[str, Any], where: str) -> None:
         raise SpecError(f"{where}.{op}.days: one of {', '.join(DAYS)}")
     if op == "price" and args.get("dividends", "excluded") not in DIVIDENDS:
         raise SpecError(f"{where}.price.dividends: one of {', '.join(DIVIDENDS)}")
-    if op == "filed" and args["field"] not in NAMES:
-        raise SpecError(f"{where}.filed.field: one of {', '.join(NAMES)}")
+    for name, allowed in (("filed", NAMES), ("cup", CUP_FIELDS)):  # a fixed list of fields
+        if op == name and args["field"] not in allowed:
+            raise SpecError(f"{where}.{name}.field: one of {', '.join(allowed)}")
     if op == "text":
         from open_familyoffice.filings import FIELDS as TEXT_FIELDS  # filings reads the store
 
