@@ -12,7 +12,8 @@ line also keeps when the result was public (:data:`store.KNOWN`).
   that is Wednesday's close to Thursday's. For a match at the weekend, it is Friday's close
   to Monday's.
 - ``cup(loss)`` is 1 at the first bar that can see a loss of the team. So a loss counts once,
-  as a jump does for ``emotion``.
+  as a jump does for ``emotion``. A loss public before the ticker's first bar counts at no
+  bar, so a fund's first bar doesn't act on old losses.
 
 The bar's date is its date in UTC, as for ``month_end``. A US fund's daily bar starts at
 00:00 New York time, so its date in UTC is its trading day. A ticker with no ``team`` is 0 at
@@ -93,7 +94,8 @@ def _lost(stamp: float, before: float, losses: list[float]) -> float:
 
     Args:
         stamp: The bar's time, or the reading's for the newest bar, in POSIX seconds.
-        before: The time of the bar before, or minus infinity for the first bar.
+        before: The time of the bar before. For the first bar, its own time: a loss public
+            before the ticker's first bar counts at no bar.
         losses: When each loss was public, in order.
 
     Returns:
@@ -140,7 +142,7 @@ def on_bars(ctx: Any, name: str) -> list[float]:
         """
         if name == PLAYS:
             return _plays(stamp, datetime.fromtimestamp(stamps[i], UTC).date(), fixtures)
-        return _lost(stamp, stamps[i - 1] if i else -float("inf"), losses)
+        return _lost(stamp, stamps[i - 1] if i else stamps[0], losses)
 
     for i in range(len(kept.values), len(stamps) - 1):
         kept.values.append(value(i, stamps[i]))

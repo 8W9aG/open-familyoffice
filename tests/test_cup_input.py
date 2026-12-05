@@ -8,7 +8,6 @@ import pytest
 from open_familyoffice import (
     cup_reads,
     cups,
-    emotions,
     expr,
     fields,
     gdelt,
@@ -108,6 +107,16 @@ def test_loss_counts_once_at_the_first_bar_that_can_see_it():
     # 24 June's loss is public after the newest bar's time. A reading after it sees it there.
     later = _ctx(series, MONDAY + 7 * DAY + timedelta(hours=2))
     assert cup_reads.on_bars(later, "loss") == [0.0, 0.0, 0.0, 1.0, 0.0, 1.0]
+    # A loss public before the first bar counts at no bar, also when the first bar is the
+    # newest and reads later.
+    old = [_line(date(2024, 6, 1), early, MONDAY - 9 * DAY, cups.LOSS)]
+    assert cup_reads.on_bars(_ctx({PX["EWG"]: _closes(3), GERMANY: old}, MONDAY + 3 * DAY),
+                             "loss") == [0.0, 0.0, 0.0]  # fmt: skip
+    assert cup_reads.on_bars(_ctx({PX["EWG"]: _closes(1), GERMANY: old}, MONDAY + DAY),
+                             "loss") == [0.0]  # fmt: skip
+    after = [_line(date(2024, 6, 16), early, MONDAY + timedelta(hours=2), cups.LOSS)]
+    assert cup_reads.on_bars(_ctx({PX["EWG"]: _closes(1), GERMANY: after}, MONDAY + DAY),
+                             "loss") == [1.0]  # fmt: skip
     # A loss public exactly at a bar's time shows at that bar, not the next.
     exact = [_line(date(2024, 6, 17), early, MONDAY + DAY, cups.LOSS)]
     assert cup_reads.on_bars(_ctx({PX["EWG"]: _closes(3), GERMANY: exact}, MONDAY + 3 * DAY),
