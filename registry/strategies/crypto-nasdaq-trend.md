@@ -1,3 +1,13 @@
+# BTC and ETH while the Nasdaq-100 is above its 200-day mean, checked monthly
+
+Draw `draw-1205005731`: an explore draw for a monthly strategy in the crypto market. This thesis was written before any test.
+
+## In brief
+
+- **Claim:** Crypto falls with stocks since 2020, so holding it only while the Nasdaq-100 trends up beats holding it always.
+- **Rule:** At the start of each month, hold BTC-USD and ETH-USD while QQQ closes above its 200-day mean, else bills.
+- **Result:** Sharpe +1.02 against 1/N's +0.97 from 2015 to 2026, with a drawdown of 75% against 89%; candidate.
+
 ## The claim
 
 Since 2020, bitcoin and ether move with technology stocks. So their worst months come while the stock market's own trend is down. At the start of each month, hold BTC-USD and ETH-USD in equal shares while the Nasdaq-100 ETF (QQQ) closes above its mean of the last 200 trading days, and hold three-month bills while it closes below. Out of the market in equity downtrends, the rule avoids the coins' longest falls, such as 2022, so its Sharpe ratio is higher and its drawdown smaller than holding both coins.
@@ -26,3 +36,44 @@ Crypto's marginal buyers since 2020 are funds and leveraged traders that also ho
 Expected: a total return near or below 1/N's, but a higher Sharpe ratio and a much smaller maximum drawdown. The rule should be out of the market in most of 2022, and in the falls of late 2018 and early 2020 after their first weeks.
 
 Refuted if the Sharpe ratio is at or below 1/N's, or if the maximum drawdown isn't smaller than 1/N's, or if the mean excess over 1/N after the source's date (11 January 2022) isn't above 0. A deflated Sharpe ratio below the harness's level also refutes it as a candidate.
+
+## The result
+
+The test: `scripts/backtest.py crypto-nasdaq-trend`, on Yahoo's daily prices from 2015-08-02 to 2026-12-04 (4,143 periods), with idle cash at the three-month bill rate and UK tax.
+
+**Verdict label: candidate.** The deflated Sharpe ratio is 1.000 against the level 0.95, over 1 trial. StepM rejects zero alpha at a family-wise error of 10%. The mean excess over the benchmark after costs and tax is −0.000078 a period, so it isn't a paper trade.
+
+| Metric | Strategy, net | Buy and hold (BTC-USD) | 1/N of the two |
+| --- | --- | --- | --- |
+| A year | +60.5% | +56.4% | +54.6% |
+| Sharpe ratio | 1.02 | 0.97 | 0.97 |
+| Maximum drawdown | −74.9% | −83.8% | −88.7% |
+
+The gate was open 80% of the time, and its beta to the benchmark is 0.80. Costs take 5% of the Sharpe ratio before costs, well within Carver's limit of a third: the gate seldom switches.
+
+**The thesis failed on its own test.** Two of its three conditions held: the Sharpe ratio, 1.02, is above 1/N's 0.97, and the maximum drawdown, −74.9%, is smaller than 1/N's −88.7%. The third did not: after the source's date, the mean excess over 1/N is below 0.
+
+**After the source.** Iyer's note was published on 11 January 2022, and 1,788 periods come after it. There the Sharpe ratio is 0.20 against the benchmark's 0.28, and the mean excess is −0.015% a period. Before it, the Sharpe ratio is 1.47 against 1.41. So the whole edge comes from before the note, when the crypto-equity link was weakest by the note's own account. That is the reverse of what the mechanism predicts.
+
+What the daily record shows:
+
+- The gate was shut for most of 2022: the book held the coins on 9% of that year's days. So it did avoid the 2022 fall, as expected.
+- The worst drawdown, −74.9%, runs from 13 January 2018 to 4 March 2019. QQQ stayed above its 200-day mean through most of crypto's 2018 bust, so the gate held the coins while they fell. An equity trend doesn't catch a crash that starts in crypto.
+- The lost return after 2022 is likely the coins' rebounds that began while QQQ was still below its mean, such as early 2023, but this write-up doesn't measure each one.
+
+So the trend of stocks protects crypto from falls that start in stocks, and not from its own. After 2022, the months it missed cost more than the falls it avoided.
+
+## What it did without
+
+- The note tests no trading rule. The trend gate is this unit's own reading of its spillover result, and the 200-day window is Faber's, set before the test and not searched.
+- Both coins are survivors, with Yahoo's prices and a spread estimated from daily ranges. Buy and hold holds BTC-USD alone until ETH-USD lists, and 1/N holds each from its listing.
+- QQQ's close is read on the coins' bars, so at weekends the gate reads Friday's close. It acts only on the first bar of each month, so this matters only when a month starts at a weekend.
+- The sample has about 11 years, and a single long equity downtrend (2022). One spell decides most of the result.
+
+The `wanted` entry in the spec asks for quoted exchange spreads. Costs are small here, so they would change the result little.
+
+## Literature issues
+
+- Iyer (2022): #1593, already open.
+- Faber (2007, 2013): #1185, already open.
+- Liu and Tsyvinski (2021): covered by `docs/literature/crypto-risk-factors.md`.
