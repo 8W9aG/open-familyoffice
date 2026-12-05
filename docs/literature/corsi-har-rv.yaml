@@ -1,0 +1,5 @@
+title: HAR-RV approximate long-memory volatility model (Corsi)
+credit: Corsi, 2009
+section: Forecasts, calibration and scoring
+status: used
+why: Defines the 1-, 5- and 22-day HAR model on tick-by-tick realised volatility (standard deviation, not variance or logs) and beats AR(1), AR(3) and ARFIMA at 1 day across FX, S&P 500 and T-Bond futures, with no GARCH or range-proxy test. Used as the baseline in scripts/gdelt_volume_model.py and papers/news-count-volatility.
