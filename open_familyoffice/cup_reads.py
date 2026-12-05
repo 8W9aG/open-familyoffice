@@ -1,25 +1,27 @@
 """The ``cup`` input on a ticker's bars: its national team's cup matches (#1912).
 
-A ticker's ``team`` names its country's national team. Its series in ``international-results``
-has a fixture line and a result line for each match of the World Cup or a continental cup
-(:mod:`cups`). Each line keeps when the fixture was public (:data:`cups.ANNOUNCED`), and a
-result line when the result was public (:data:`store.KNOWN`).
+A ticker's ``team`` names its country's national team. The team's series in
+``international-results`` has two lines for each match of the World Cup or a continental cup
+(:mod:`cups`). Each line keeps when the fixture was public (:data:`cups.ANNOUNCED`). A result
+line also keeps when the result was public (:data:`store.KNOWN`).
 
-- ``cup(plays)`` is 1 at a bar when the team plays a match from the bar's date to the day
-  before the next weekday, and the fixture is public by the bar's time. A rule acts at a bar
-  and holds to the close of the next bar. So on a US fund's daily bars, a rule that reads
-  ``cup(plays)`` holds the session after each match: Wednesday's close to Thursday's for a
-  match on Wednesday, and Friday's close to Monday's for a match at the weekend.
-- ``cup(loss)`` is 1 at the first bar that can see a loss of the team, as ``emotion`` counts
-  a jump once.
+- ``cup(plays)`` is 1 at a bar when two things hold. The team plays a match from the bar's
+  date to the day before the next weekday. The fixture is public by the bar's time. A rule
+  acts at a bar and holds to the close of the next bar. So on a US fund's daily bars, a rule
+  that reads ``cup(plays)`` holds the session after each match. For a match on Wednesday,
+  that is Wednesday's close to Thursday's. For a match at the weekend, it is Friday's close
+  to Monday's.
+- ``cup(loss)`` is 1 at the first bar that can see a loss of the team. So a loss counts once,
+  as a jump does for ``emotion``.
 
 The bar's date is its date in UTC, as for ``month_end``. A US fund's daily bar starts at
 00:00 New York time, so its date in UTC is its trading day. A ticker with no ``team`` is 0 at
 each bar.
 
-A bar's value depends only on its own time and on the times stored on the lines. A line that
-the feed shows only later was public only later, so it can't change an earlier bar. So a
-reading keeps the values of the bars before the newest, and works out only the new bars.
+A bar's value depends only on its own time and on the times stored on the lines. The feed
+shows a line only from the time that the line was public. So a line that the feed shows
+later can't change an earlier bar. So a reading keeps the values of the bars before the
+newest, and works out only the new bars.
 """
 
 from __future__ import annotations

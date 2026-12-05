@@ -1,39 +1,44 @@
 """National teams' matches in the World Cup and the continental cups, one series per team (#1912).
 
-Edmans, García and Norli (2007) find that a country's stock index falls on the day after its
-national team loses a match of the World Cup or a continental cup
-(``docs/literature/sports-sentiment.md``). Their events are the matches of the finals of the
-FIFA World Cup, the UEFA Euro, the Copa América and the AFC Asian Cup (:data:`CUPS`). This
-module reads those matches from Mart Jürisoo's international results (:data:`RESULTS`, CC0).
+Edmans, García and Norli (2007) find that a country's index falls after its national team
+loses (``docs/literature/sports-sentiment.md``). Their events are the matches of four finals
+(:data:`CUPS`). These are the FIFA World Cup, the UEFA Euro, the Copa América and the AFC
+Asian Cup. This module reads those matches from Mart Jürisoo's international results
+(:data:`RESULTS`, CC0).
 
-**The data.** ``results.csv`` gives each match's date, its teams, the score after extra time,
-the tournament, the city and the country of the venue. ``shootouts.csv`` gives the winner of
-each shoot-out. The data gives no kick-off time and no stage.
+**The data.** ``results.csv`` gives each match's date, its teams and the score after extra
+time. It also gives the tournament, the city and the country of the venue. ``shootouts.csv``
+gives the winner of each shoot-out. The data gives no kick-off time and no stage.
 
-**The stage.** An edition is one cup's matches with no gap over :data:`GAP` between two of
-them. Its group stage is each team's first ``g`` matches, where ``g`` is the fewest matches
-that any team plays in the edition (3, or 4 in the Copa América of 2021, which had groups of
-five). A match is an elimination game when each team has played ``g`` matches of the edition
-before it. The third-place match is one too. A shoot-out decides a drawn elimination game, as
-in the paper: "no ties are allowed".
+**The stage.** An edition is the matches of one cup with no gap over :data:`GAP`. Let ``g``
+be the fewest matches that a team plays in the edition. This is 3, or 4 in the Copa América
+of 2021, which had groups of five. The group stage is each team's first ``g`` matches. A
+match is an elimination game when each team has played ``g`` matches before it. The
+third-place match is one too. A shoot-out decides a drawn elimination game. The paper says
+that "no ties are allowed".
 
 **When a result is public.** At 03:00 on the day after the match, in the host country's
 westernmost mainland time zone (:data:`ZONES`). The latest kick-offs end at about midnight
 local time, after extra time. So a Euro evening match is public before the next US daily bar
-(05:00 UTC). A late match in the Americas is public only after that bar, so the result is
-never read too early. A host with no zone here takes :data:`WESTMOST`, the latest of all.
+(05:00 UTC). A late match in the Americas is public only after that bar. So no rule reads a
+result too early. A host with no zone here takes :data:`WESTMOST`, the latest of all.
 
-**When a fixture is public.** A team's first match of an edition: :data:`DRAW` before the
-edition's first match, as the draw is months before. A later group match: when the team's
-match before it is public. The team's first elimination game: when the edition's last group
-match is public, as then the bracket is set, its best third places too. A later elimination
-game: when the team's match before it is public, as the bracket sets its date.
+**When a fixture is public.** These are the rules:
+
+- A team's first match of an edition: :data:`DRAW` before the edition's first match. The draw
+  is months before.
+- A later group match: when the team's match before it is public.
+- The team's first elimination game: when the edition's last group match is public. Then the
+  bracket is set, with its best third places.
+- A later elimination game: when the team's match before it is public. The bracket sets its
+  date.
 
 **The series.** A team's series has two lines for each match, at 12:00 UTC on the match's date
-(:data:`NOON`): the fixture, whose :data:`store.KNOWN` is when the fixture was public, and
-the result, whose :data:`store.KNOWN` is when the result was public. A store keeps both as
-vintages of one time, and the feed shows the fixture before the match (``feed.SCHEDULED``).
-A row with no score yet, a match the data lists before it is played, gives only its fixture.
+(:data:`NOON`). The first is the fixture. Its :data:`store.KNOWN` is when the fixture was
+public. The second is the result. Its :data:`store.KNOWN` is when the result was public. A
+store keeps both as vintages of one time. The feed shows the fixture before the match
+(``feed.SCHEDULED``). A row with no score yet gives only its fixture. The data lists some
+matches before they are played.
 """
 
 from __future__ import annotations
