@@ -25,6 +25,7 @@ from open_familyoffice import (
     central_banks,
     coinbase,
     cot,
+    cups,
     earnings,
     eia,
     filings,
@@ -68,15 +69,14 @@ EDGAR_FORMS = ("25", "25-NSE", "15-12B", "15-12G", "15-15D")  # delisting, dereg
 EDGAR_ITEMS = ("2.01", "2.02", "3.01", "5.01")  # acquisition, earnings, delisting notice, control
 NAME_CHANGE = "name change"  # the field of a former name's end
 EARNINGS_CLOSE = "8-K 2.02 close"  # the first close after an earnings release (#567)
-# Back-fill publication delays (#302): Yahoo daily close is out that evening.
-# FRED and EDGAR carry release times; French comes monthly (~56d, so 70d margin).
+# Back-fill delays (#302): Yahoo's daily close is out that evening, French's ~56d on (70d margin).
 ALPHA_VANTAGE_URL = "https://www.alphavantage.co/query"
 DIVIDEND, PAY_LAG = "Dividend", "Pay lag"  # an Alpha Vantage dividend's fields (#274)
 BACKFILL = {"yahoo-finance": timedelta(days=1), "spinco-prices": timedelta(days=1),
             "spinco-prices-av": timedelta(days=1), "alpha-vantage-prices": timedelta(days=1),
             filings.DATASET: timedelta(0),  # accepted (#928)
             "french-library": timedelta(days=70), "aqr-data-library": timedelta(days=70),
-            "sec-edgar": timedelta(0), "macro-calendar": timedelta(0),
+            "sec-edgar": timedelta(0), "macro-calendar": timedelta(0),  # with release times
             cot.DATASET: timedelta(0),  # each bar stores its release (#1398)
             # A day's page views come out some hours after the day ends (#964).
             wikipedia.DATASET: timedelta(days=1),
@@ -495,6 +495,6 @@ FETCHERS: dict[str, Fetcher] = {
     spincos.DELISTED: functools.partial(spincos.fetch, get=_sec_paced,
                                         history=alpha_vantage_prices),  # fmt: skip
     coinbase.DATASET: coinbase.fetch, cot.DATASET: cot.pull, gdelt.DATASET: gdelt.kept,
-    alpha_vantage_intraday.DATASET: alpha_vantage_intraday.fetch,
+    alpha_vantage_intraday.DATASET: alpha_vantage_intraday.fetch, cups.DATASET: cups.fetch,
     filings.DATASET: functools.partial(filings.fetch, get=spinoffs.retried(_sec_paced)),
 }  # fmt: skip

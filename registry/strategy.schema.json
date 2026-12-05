@@ -661,6 +661,31 @@
         {
           "type": "object",
           "properties": {
+            "cup": {
+              "type": "object",
+              "properties": {
+                "field": {
+                  "type": "string",
+                  "enum": [
+                    "plays",
+                    "loss"
+                  ]
+                }
+              },
+              "additionalProperties": false,
+              "required": [
+                "field"
+              ]
+            }
+          },
+          "required": [
+            "cup"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
             "carry": {
               "anyOf": [
                 {

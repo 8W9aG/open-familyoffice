@@ -1,0 +1,8 @@
+name: International football results
+description: "Mart Jürisoo's results of men's international football matches from 1872, on GitHub (martj42/international_results), under CC0 1.0 (#1912). Each match has its date, its teams, the score after extra time, the tournament, the city and the country of the venue. A second file gives the winner of each shoot-out. There is no kick-off time and no stage. open_familyoffice/cups.py keeps the matches of the finals of the FIFA World Cup, the UEFA Euro, the Copa América and the AFC Asian Cup from 1973, the events of Edmans, García and Norli (2007). Each national team is a series, with a fixture line and a result line for each match. Each line stores when it was public: a result at 03:00 on the next day in the host's westernmost time zone, and a fixture from the draw or from the match before it. The stage comes from the count of each team's matches in the edition. The review is docs/literature/sports-sentiment.md."
+provider: Mart Jürisoo (GitHub)
+url: https://github.com/martj42/international_results
+access: free
+survivorship: free
+publish: raw
+frequencies: [daily]
