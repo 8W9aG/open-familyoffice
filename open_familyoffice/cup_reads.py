@@ -142,7 +142,7 @@ def on_bars(ctx: Any, name: str) -> list[float]:
         """
         if name == PLAYS:
             return _plays(stamp, datetime.fromtimestamp(stamps[i], UTC).date(), fixtures)
-        return _lost(stamp, stamps[i - 1] if i else stamps[0], losses)
+        return _lost(stamp, stamps[max(i - 1, 0)], losses)
 
     for i in range(len(kept.values), len(stamps) - 1):
         kept.values.append(value(i, stamps[i]))

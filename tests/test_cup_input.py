@@ -1,5 +1,6 @@
 """The ``cup`` input: a national team's cup matches on a ticker's bars (#1912)."""
 
+import re
 from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
 
@@ -229,3 +230,6 @@ def test_a_ticker_file_names_its_team(root):  # noqa: F811
     registry = units.load(root)
     assert registry.tickers["AAA"].team == "South Korea"
     assert registry.tickers["BBB"].team is None
+    path.write_text(path.read_text().replace("team: South Korea", "team: 3"))
+    with pytest.raises(RegistryError, match=re.escape(f"{path}: team 3 must be")):
+        units.load(root)

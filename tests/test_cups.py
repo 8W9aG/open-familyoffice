@@ -39,6 +39,7 @@ def _edition():
 def test_parse_keeps_the_cups_from_1973_with_each_shootout_s_winner():
     text = _csv(
         "1972-06-10,Germany,Spain,1,0,UEFA Euro,Munich,Germany,FALSE",
+        "1973-01-01,Germany,Spain,2,0,UEFA Euro,Munich,Germany,FALSE",
         "2024-06-01,Germany,Spain,1,0,Friendly,Munich,Germany,FALSE",
         "2024-07-05,Spain,Germany,1,1,UEFA Euro,Stuttgart,Germany,TRUE",
         "2024-06-14,Germany,Scotland,5,1,UEFA Euro,Munich,Germany,FALSE",
@@ -47,8 +48,10 @@ def test_parse_keeps_the_cups_from_1973_with_each_shootout_s_winner():
     )
     found = cups.parse(text, SHOOTOUTS)
     assert [(m.day.isoformat(), m.home, m.away) for m in found] == [
-        ("2024-06-14", "Germany", "Scotland"), ("2024-07-05", "Spain", "Germany"),
+        ("1973-01-01", "Germany", "Spain"), ("2024-06-14", "Germany", "Scotland"),
+        ("2024-07-05", "Spain", "Germany"),
         ("2026-06-14", "Germany", "Curaçao"), ("2026-06-20", "Germany", "Ivory Coast")]  # fmt: skip
+    found = found[1:]
     assert found[0] == cups.Match(date(2024, 6, 14), "Germany", "Scotland", "UEFA Euro",
                                   "Germany", 5, 1, None)  # fmt: skip
     assert found[1].shootout == "Germany"
