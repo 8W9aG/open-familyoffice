@@ -2,13 +2,19 @@
 
 Draw `draw-1205000659`: a revise draw for a daily strategy in the fx market, of `aud-calm-filter`. This thesis was written before any test.
 
+## In brief
+
+- **Claim:** Hold AUDUSD only while copper's price is rising, and it beats holding AUDUSD, as the Australian dollar follows the metals that Australia exports.
+- **Rule:** Each day, hold AUDUSD long while copper's front-month close rose over the last 63 days, else bills.
+- **Result:** Sharpe -0.16 against AUDUSD's +0.08 from 2006 to 2026, with a drawdown of 52% against 39%; rejected.
+
 ## The claim
 
 The Australian dollar follows the prices of the metals that Australia exports. Commodity prices trend. So hold AUDUSD long while copper's price rose over the last 63 daily bars, and bills while it fell. This rule has a higher Sharpe ratio than AUDUSD bought and held.
 
 ## What failed in `aud-calm-filter`
 
-`aud-calm-filter` held AUDUSD while the VIX was low. It was rejected: Sharpe ratio +0.01 net against AUDUSD's +0.32. The rule held AUDUSD from 2012 to 2015 and in 2021, when the VIX was low but the Australian dollar fell. Its write-up said that the large moves of the Australian dollar come from rates and commodity prices, which the VIX does not measure. This revision replaces the VIX with a commodity price. It keeps the rest: one pair, long or bills, a daily check.
+`aud-calm-filter` held AUDUSD while the VIX was low. It was rejected: Sharpe ratio -0.22 against AUDUSD's +0.08, over bills. The rule held AUDUSD from 2012 to 2015 and in 2021, when the VIX was low but the Australian dollar fell. Its write-up said that the large moves of the Australian dollar come from rates and commodity prices, which the VIX does not measure. This revision replaces the VIX with a commodity price. It keeps the rest: one pair, long or bills, a daily check.
 
 ## The mechanism
 
@@ -36,3 +42,31 @@ Copper is a proxy. Iron ore is Australia's largest export, and no registered dat
 Expected: a net Sharpe ratio above AUDUSD's, with a smaller drawdown, since copper fell in 2008, from 2011 to 2015 and in 2022.
 
 Refuted if the net Sharpe ratio is at or below AUDUSD's, or the deflated Sharpe ratio is below the harness's level.
+
+## The result
+
+Rejected. Run on 2006-05-17 to 2026-12-04, 5,346 daily periods, with IBKR's FX commission (#1189) and each pair's carry (#1081). The Sharpe ratios are of the return over bills.
+
+| Metric | Strategy, net | AUDUSD bought and held |
+| --- | --- | --- |
+| A year | +0.1% | +2.0% |
+| Volatility | 7.9% | 12.4% |
+| Sharpe ratio | -0.16 | +0.08 |
+| Max drawdown | -51.9% | -39.4% |
+
+- The deflated Sharpe ratio is 0.20 over the family's 2 trials, against the level of 0.95. StepM does not reject it, and its mean excess over AUDUSD held is negative.
+- It held AUDUSD 55% of the days. Its costs take 89% of its Sharpe ratio before costs, over Carver's limit of a third. The signal switches often around a 63-day return of zero, and each switch pays the spread and IBKR's minimum commission.
+- The filter did what it should in 2008: +9.1% against AUDUSD's -15.1%. In 2009 it gained 42.5% against 30.5%.
+- After 2010 it failed. It trailed AUDUSD in 11 of the 16 years from 2011 to 2026, and trailed it most in 2011 (-12.2% against +4.3%), 2016, 2017 and 2021. Its worst drawdown, -51.9%, ran from March 2011 to April 2025. A likely reason is that copper's quarter trend came after the Australian dollar's move, not before it. The years were measured; the lag was not.
+- The family's first trial, `aud-calm-filter`, was rerun so that its record counts two trials. Its verdict stays rejected.
+
+Refuted: the net Sharpe ratio is below AUDUSD's, and the drawdown is larger, not smaller. The result fits Chen, Rogoff and Rossi (2010) (#1587): the commodity currency leads the commodity price, so copper's past trend is too late a signal for the Australian dollar. The two trials of the family both fail. Neither the VIX nor a commodity trend timed the Australian dollar here.
+
+## What it had to do without
+
+- Iron ore, Australia's largest export, has no registered daily price, so copper stands in for it. The spec lists it under `wanted`.
+- Copper is Yahoo's continuous front month (`HG=F`), with roll jumps that a 63-day return reads as price moves (#464).
+
+## Literature
+
+Chen and Rogoff (2003) is not in `docs/literature/` and no open issue covers it, so this PR opens #2059. Chen, Rogoff and Rossi (2010) already has #1587, and Moskowitz, Ooi and Pedersen (2012) has `docs/literature/time-series-momentum.md`.
