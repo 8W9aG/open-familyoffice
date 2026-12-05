@@ -27,6 +27,7 @@ import hyg_lending_figures as hyg  # noqa: E402
 import inference_figures as inference  # noqa: E402
 import lending_figures  # noqa: E402
 import mayer_multiple_figures as mayer  # noqa: E402
+import news_count_figures as news  # noqa: E402
 import purge_figures  # noqa: E402
 import soccer_figures as soccer  # noqa: E402
 import sortino_figures  # noqa: E402
@@ -386,6 +387,9 @@ FIGURES: dict[Path, Callable[[list[dict]], str]] = {
     mayer.PAPER / "media" / "grid.svg": mayer.grid,
     soccer.PAPER / "media" / "effects.svg": soccer.effects,
     soccer.PAPER / "media" / "buildup.svg": soccer.buildup,
+    news.PAPER / "media" / "trials.svg": news.trials,
+    news.PAPER / "media" / "buildup.svg": news.buildup,
+    news.PAPER / "media" / "coefficients.svg": news.coefficients,
 }
 
 
