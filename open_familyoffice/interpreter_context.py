@@ -19,7 +19,7 @@ from typing import Any
 
 import numpy as np
 
-from open_familyoffice import cup_reads, emotion_reads, fxcarry, pair_reads, wikipedia
+from open_familyoffice import cup_reads, emotion_reads, fxcarry, greenwald, pair_reads, wikipedia
 from open_familyoffice.actions import DIVIDEND, total_index
 from open_familyoffice.bartime import acting, event_stamps, hours, in_window, month_days, weekend
 from open_familyoffice.feed import Readings as Feed
@@ -31,7 +31,7 @@ from open_familyoffice.tracks import _Track as _Track
 
 CLOSE, VALUE = "Close", "value"  # the fields that price and series read by default
 INPUTS = ("price", "series", "clock", *MONTH_DAYS, "filed", "text", "insider", "views", "carry",
-          "earnings", "member", "since", "ticker", "emotion", "cup")  # fmt: skip
+          "earnings", "greenwald", "member", "since", "ticker", "emotion", "cup")  # fmt: skip
 # The inputs that read one value at each of the ticker's bars with a close (#1074, #1188).
 BAR_INPUTS = ("price", "clock", *MONTH_DAYS, "insider", "views", "carry", "since",
               *EVENT_WINDOWS, "ticker", "emotion", "cup")  # fmt: skip
@@ -311,9 +311,10 @@ class Context:
         """
         if op == "ticker":  # another ticker's close, on this ticker's bars (#1188)
             return pair_reads.aligned(self, args["id"])
-        if op in ("views", "carry", "emotion", "cup"):  # on its bars (#1334, #1415, #1986, #1912)
+        if op in ("views", "carry", "emotion", "cup", "greenwald"):
             xs = (self.views() if op == "views" else fxcarry.on_bars(self) if op == "carry"
                   else cup_reads.on_bars(self, args["field"]) if op == "cup"
+                  else greenwald.read(self, args) if op == "greenwald"
                   else emotion_reads.on_bars(self, args["name"]))  # fmt: skip
             return xs, len(xs)
         if op == "series" and self.on_bars:

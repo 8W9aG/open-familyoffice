@@ -6,7 +6,7 @@ Moved from ``strategies`` (#1255), which re-exports each name, so ``strategies.f
 
 from __future__ import annotations
 
-from open_familyoffice import cups, filings, fxcarry, gdelt, wikipedia
+from open_familyoffice import cups, filings, fxcarry, gdelt, greenwald, wikipedia
 from open_familyoffice import earnings as pead
 from open_familyoffice.spec import (
     earnings_fields,
@@ -60,7 +60,10 @@ def filed(registry: Registry, strategy: Strategy) -> list[Source]:
     Returns:
         The series, by ticker and then field.
     """
-    fields = sorted(filed_fields(strategy.rule))  # a strategy with no rule has none
+    fields = sorted(
+        filed_fields(strategy.rule)
+        | (set(greenwald.XBRL_FIELDS) if uses(strategy.rule, "greenwald") else set())
+    )  # a strategy with no rule has none
     ciks = [c for t in strategy.tickers if (c := _own(registry, t, XBRL))]
     found = [Source(XBRL, f"{cik}.{field}") for cik in ciks for field in fields]
     named = sorted(indexes(strategy.rule))
