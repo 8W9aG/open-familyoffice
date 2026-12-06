@@ -3,7 +3,7 @@
   "fingerprint": "9715f27539143cc60703a985c8cc6e4212d956feb955d8f37e3621365974bca9",
   "family": "football-flb-calibration",
   "context": "35bff637f20b470a237389eb9650d81816b62b16bfc82ea7bd00108f16876bf7",
-  "run": "2026-12-04T22:11:06.434044+00:00",
+  "run": "2026-12-06T19:51:53.677159+00:00",
   "start": "2002-03-12T00:00:00+00:00",
   "end": "2026-05-24T00:00:00+00:00",
   "periods": 4425,
@@ -42,7 +42,7 @@
     {
       "name": "betting benchmarks",
       "passed": true,
-      "reason": "strategy ROI +0.00% vs random-bet null -6.35% (mean margin 5.72%) and favourite -4.87%"
+      "reason": "strategy ROI +0.00% vs random-bet null -7.89% (mean margin 7.03%) and favourite -5.68%"
     },
     {
       "name": "crisis windows",
@@ -81,9 +81,9 @@
     "closing log score": 1.0219661769567756,
     "brier score": 0.6158100821147643,
     "closing brier score": 0.6129370902193801,
-    "random null roi": -0.06348226308500281,
-    "mean margin": 0.0571662459868619,
-    "favourite roi": -0.04872421736805298
+    "random null roi": -0.07887597871844447,
+    "mean margin": 0.07034111054401913,
+    "favourite roi": -0.056807951787403846
   },
   "out of sample": {
     "cite": "Angelini and De Angelis (2019)",
