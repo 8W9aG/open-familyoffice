@@ -99,6 +99,7 @@ OPERATOR_CASES = [
     ("zscore(price, w)", {"zscore": {"of": {"price": {}}, "window": "w"}}),
     ("volatility(price, w)", {"volatility": {"of": {"price": {}}, "window": "w"}}),
     ("skewness(price, w)", {"skewness": {"of": {"price": {}}, "window": "w"}}),
+    ("efficiency(price, w)", {"efficiency": {"of": {"price": {}}, "window": "w"}}),
     ("ratio(price, $calm)", {"ratio": {"a": {"price": {}}, "b": {"value": {"name": "calm"}}}}),
     (
         "difference(insider(buys), insider(sells))",

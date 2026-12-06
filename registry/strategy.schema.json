@@ -1299,6 +1299,32 @@
         {
           "type": "object",
           "properties": {
+            "efficiency": {
+              "type": "object",
+              "properties": {
+                "of": {
+                  "$ref": "#/$defs/node"
+                },
+                "window": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "additionalProperties": false,
+              "required": [
+                "of",
+                "window"
+              ]
+            }
+          },
+          "required": [
+            "efficiency"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
             "ratio": {
               "type": "object",
               "properties": {
