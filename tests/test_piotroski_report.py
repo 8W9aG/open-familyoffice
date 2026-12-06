@@ -197,7 +197,11 @@ def test_historical_report_net_of_spreads_and_borrow_by_size_tercile(tmp_path):
             "NYSE",
             True,
             "USD",
-            (Source("yahoo-finance", tid), Source("sec-xbrl", cik), Source("index-history", tid)),
+            (
+                Source("yahoo-finance", tid),
+                Source("sec-xbrl", cik),
+                Source("index-history", f"IDX_{tid}"),
+            ),
         )
         for tid, cik, *_ in specs
     }
@@ -214,7 +218,7 @@ def test_historical_report_net_of_spreads_and_borrow_by_size_tercile(tmp_path):
         )
         if tid != "NO_MEM":
             store.record(
-                Source("index-history", f"sp100.{tid}"),
+                Source("index-history", f"sp100.IDX_{tid}"),
                 [
                     Bar(
                         "2010-01-01T00:00:00+00:00",
@@ -227,7 +231,7 @@ def test_historical_report_net_of_spreads_and_borrow_by_size_tercile(tmp_path):
     start = datetime(2013, 4, 1, tzinfo=UTC)
     end = datetime(2014, 10, 1, tzinfo=UTC)
     stats = piotroski_report.historical_report(
-        store, reg, [*tickers, "UNKNOWN"], start=start, end=end, bm_quantile=0.2
+        store, reg, ["UNKNOWN", *tickers], start=start, end=end, bm_quantile=0.2
     )
     by_key = {(s.tercile, s.portfolio): s for s in stats}
     assert len(stats) == len(piotroski_report.BUCKETS) * len(piotroski_report.PORTFOLIOS)
@@ -235,9 +239,11 @@ def test_historical_report_net_of_spreads_and_borrow_by_size_tercile(tmp_path):
     assert by_key[("all", "high_8_9")].active_periods == 6
     assert by_key[("all", "high_8_9")].mean_holdings == pytest.approx(2.0)
     assert by_key[("all", "low_0_1")].active_periods == 6
+    assert by_key[("all", "high_8_9")].annual_return == pytest.approx(0.2411795, rel=1e-4)
     assert by_key[("all", "high_8_9")].annual_return > by_key[("all", "low_0_1")].annual_return
-    assert by_key[("all", "long_short")].annual_return > 0.0
-    assert by_key[("all", "long_short")].total_cost > 0.0
+    assert by_key[("all", "high_8_9")].total_cost > 0.0
+    assert 0.0 < by_key[("all", "long_short")].annual_return < 0.5
+    assert 0.0 < by_key[("all", "long_short")].total_cost < 0.2
 
     text = piotroski_report.format_historical_report(stats, start=start, end=end)
     assert "Comparison (all cheap):" in text
@@ -246,6 +252,19 @@ def test_historical_report_net_of_spreads_and_borrow_by_size_tercile(tmp_path):
     assert "0.20%/yr short borrow" in text
     assert "Piotroski's (2000) publication (post-publication-decay.md).\n" in text
     assert "Survivorship warning:" in text
+
+    # Exactly two quarter starts runs one holding period (16 bucket x portfolio rows).
+    one_qtr = piotroski_report.historical_report(
+        store,
+        reg,
+        list(tickers),
+        start=datetime(2013, 4, 1, tzinfo=UTC),
+        end=datetime(2013, 7, 1, tzinfo=UTC),
+        bm_quantile=0.2,
+    )
+    assert len(one_qtr) == len(stats)
+    one_qtr_by_key = {(s.tercile, s.portfolio): s for s in one_qtr}
+    assert one_qtr_by_key[("all", "all_cheap")].annual_return > -0.5
 
     # Running with index=None disables index-history gating and includes cheap NO_MEM.
     no_idx = piotroski_report.historical_report(

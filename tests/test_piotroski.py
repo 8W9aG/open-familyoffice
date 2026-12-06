@@ -432,6 +432,69 @@ def test_screen_and_format_report_and_cli(tmp_path, monkeypatch):
         store.record(Source("sec-xbrl", f"300.{fld}"), list(bars), datetime(2025, 3, 1, tzinfo=UTC))
     rows2, _ = piotroski_reads.screen(store, reg2, ["CHEAP", "NOEQ"], at, bm_quantile=0.5)
     assert {r.ticker: r.cheap for r in rows2}["NOEQ"] is None
+    # Single-stock screen using shares_diluted fallback where current BM equals cutoff.
+    eq_bm = _perfect_fields()
+    eq_bm["equity"] = [_bar("2023-12-31", 500.0), _bar("2024-12-31", 500.0)]
+    del eq_bm["shares_outstanding"]
+    eq_bm["shares_diluted"] = [_bar("2023-12-31", 100.0), _bar("2024-12-31", 100.0)]
+    eq_t = Ticker(
+        "EQBM",
+        "EqBm",
+        "us_equities",
+        "NYSE",
+        True,
+        "USD",
+        (Source("yahoo-finance", "EQBM"), Source("sec-xbrl", "400")),
+    )
+    reg3 = Registry(registry.datasets, {**registry.tickers, "EQBM": eq_t}, {}, {})
+    for fld, bars in eq_bm.items():
+        store.record(Source("sec-xbrl", f"400.{fld}"), list(bars), datetime(2025, 3, 1, tzinfo=UTC))
+    store.record(
+        Source("yahoo-finance", "EQBM"),
+        [
+            Bar("2024-02-28T00:00:00+00:00", {CLOSE: 5.0}),
+            Bar("2025-02-28T00:00:00+00:00", {CLOSE: 5.0}),
+        ],
+        datetime(2025, 3, 1, tzinfo=UTC),
+    )
+    rows3, cut3 = piotroski_reads.screen(store, reg3, ["EQBM"], at, bm_quantile=0.8)
+    assert cut3 == pytest.approx(1.0)
+    assert rows3[0].cheap is True
+
+    # bars_as_of applies BACKFILL delays, caches timed records, and takes newer vintages.
+    src = Source("yahoo-finance", "BF")
+    store.record(
+        src,
+        [Bar("2020-01-02T00:00:00+00:00", {CLOSE: 10.0})],
+        datetime(2026, 1, 1, tzinfo=UTC),
+    )
+    store.record(
+        src,
+        [Bar("2020-01-02T00:00:00+00:00", {CLOSE: 11.0})],
+        datetime(2020, 6, 1, tzinfo=UTC),
+    )
+    store.record(
+        src,
+        [Bar("2020-01-02T00:00:00+00:00", {CLOSE: 11.5})],
+        datetime(2020, 6, 1, tzinfo=UTC),
+    )
+    store.record(
+        src,
+        [
+            Bar(
+                "2020-01-02T00:00:00+00:00",
+                {CLOSE: 9.0, KNOWN: datetime(2020, 2, 1, tzinfo=UTC).timestamp()},
+            )
+        ],
+        datetime(2020, 8, 1, tzinfo=UTC),
+    )
+    cache: piotroski_reads.RecordCache = {}
+    early_bars = piotroski_reads.bars_as_of(store, src, datetime(2020, 1, 5, tzinfo=UTC), cache)
+    assert [b.values[CLOSE] for b in early_bars] == [pytest.approx(10.0)]
+    exact_bars = piotroski_reads.bars_as_of(store, src, datetime(2020, 6, 1, tzinfo=UTC), cache)
+    assert [b.values[CLOSE] for b in exact_bars] == [pytest.approx(11.5)]
+    later_bars = piotroski_reads.bars_as_of(store, src, datetime(2020, 9, 1, tzinfo=UTC), cache)
+    assert [b.values[CLOSE] for b in later_bars] == [pytest.approx(11.5)]
 
     # CLI execution and error handling.
     monkeypatch.setattr("open_familyoffice.units.load", lambda: registry)

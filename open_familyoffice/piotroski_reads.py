@@ -9,9 +9,11 @@ from datetime import UTC, datetime, timedelta
 from typing import TYPE_CHECKING, Any
 
 from open_familyoffice import piotroski
+from open_familyoffice.fetchers import BACKFILL
+from open_familyoffice.records import known_times
 from open_familyoffice.spec import PIOTROSKI_FIELDS as FIELDS
 from open_familyoffice.spec import Parameters, SpecError
-from open_familyoffice.store import Store
+from open_familyoffice.store import Bar, Store
 from open_familyoffice.units import Registry, Source
 
 if TYPE_CHECKING:
@@ -136,6 +138,42 @@ def read(ctx: Context, args: Mapping[str, Any]) -> list[float]:
     return [] if val is None else [val]
 
 
+RecordCache = dict[Source, list[tuple[float, dict[str, Any]]]]
+
+
+def bars_as_of(
+    store: Store,
+    source: Source,
+    at: datetime,
+    cache: RecordCache | None = None,
+) -> list[Bar]:
+    """Read ``source`` as known at ``at``, applying ``fetchers.BACKFILL`` delays.
+
+    Args:
+        store: Local observation store.
+        source: Dataset and symbol to read.
+        at: Point-in-time cutoff (timezone-aware).
+        cache: Optional cache of precomputed ``known_times`` keyed by :class:`Source`.
+
+    Returns:
+        Sorted list of :class:`Bar` objects visible at ``at``.
+    """
+    if cache is not None and source in cache:  # pragma: no mutate, equivalent: cache hit
+        timed = cache[source]
+    else:
+        timed = known_times(store.records(source), BACKFILL.get(source.dataset))
+        if cache is not None:
+            cache[source] = timed
+    cutoff = at.timestamp()
+    latest: dict[str, tuple[float, dict[str, float]]] = {}
+    for seen_ts, line in timed:
+        if seen_ts <= cutoff:
+            t = line["time"]
+            if t not in latest or seen_ts >= latest[t][0]:
+                latest[t] = (seen_ts, line["values"])
+    return [Bar(t, latest[t][1]) for t in sorted(latest)]
+
+
 def screen(
     store: Store,
     registry: Registry,
@@ -143,6 +181,7 @@ def screen(
     at: datetime,
     *,
     bm_quantile: float = piotroski.DEFAULT_BM_QUANTILE,
+    cache: RecordCache | None = None,
 ) -> tuple[list[piotroski.Score], float | None]:
     """Run Piotroski's F-score screen across ``tickers`` using only data known at ``at``.
 
@@ -152,6 +191,7 @@ def screen(
         tickers: Ticker ids to evaluate.
         at: Point-in-time cutoff (timezone-aware).
         bm_quantile: Prior-year book-to-market quantile defining the cheap universe (0.80).
+        cache: Optional raw-record cache shared across historical rebalance dates.
 
     Returns:
         ``(rows, prior_bm_cutoff)`` sorted by ticker with ``cheap`` and ``size_tercile`` set.
@@ -159,6 +199,7 @@ def screen(
     prior = at - timedelta(days=piotroski.PRIOR_YEAR_DAYS)
     prior_bms: list[float] = []
     rows: list[piotroski.Score] = []
+    # Read each ticker's filings and prices with backfill delays for historical cutoffs.
     for ticker in sorted(tickers):
         if ticker not in registry.tickers:
             continue
@@ -167,17 +208,15 @@ def screen(
         if cik is None:
             continue
         by_field = {
-            fld: store.as_of(Source("sec-xbrl", f"{cik}.{fld}"), at)
-            for fld in piotroski.XBRL_FIELDS
-        }
-        price_bars = store.as_of(info.sources[0], at) if info.sources else []
+            f: bars_as_of(store, Source("sec-xbrl", f"{cik}.{f}"), at, cache)  # pragma: no mutate
+            for f in piotroski.XBRL_FIELDS
+        }  # fmt: skip
+        p_src = info.sources[0] if info.sources else None
+        price_bars = bars_as_of(store, p_src, at, cache) if p_src else []  # pragma: no mutate
         bm_prev = piotroski.book_to_market_as_of(
-            by_field["equity"],
-            by_field["shares_outstanding"],
-            by_field["shares_diluted"],
-            price_bars,
-            prior,
-        )
+            by_field["equity"], by_field["shares_outstanding"],
+            by_field["shares_diluted"], price_bars, prior,
+        )  # fmt: skip
         if bm_prev is not None:
             prior_bms.append(bm_prev)
         result = piotroski.evaluate(by_field, ticker=ticker, price_bars=price_bars)
