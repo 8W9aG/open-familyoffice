@@ -327,6 +327,7 @@ def evaluate(
     eq_offer = _eq_offer(by_field, price_bars)
     if bal is None or rev_t <= 0.0 or rev_prev <= 0.0 or eq_offer is None:
         return None
+    # Score all nine Piotroski (2000) binary signals strictly from point-in-time filings.
     a_t, a_1, a_2, debt_t, debt_prev, ca_t, ca_prev, cl_t, cl_prev = bal
     roa_t, roa_prev = flows["net_income"][d_t] / a_1, flows["net_income"][d_prev] / a_2
     cfo_t = flows["operating_cash_flow"][d_t] / a_1
@@ -423,6 +424,7 @@ def book_to_market_as_of(
             px = float(bar.values[CLOSE])
     if px is None or latest_day is None:
         return None
+    # Align historical filed shares to the current price share basis using observed splits only.
     adjusted_shares = sh[1] * _split_factor(price_bars, sh[0], latest_day)
     return eq[1] / (px * adjusted_shares)
 

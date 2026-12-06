@@ -105,6 +105,7 @@ def command(
         history: Whether to append the historical size-tercile net-of-costs report.
         start_str: Start timestamp for the historical report.
     """
+    # Defer heavy module imports until invocation so CLI startup stays fast.
     from open_familyoffice import piotroski_reads, piotroski_report, units
     from open_familyoffice.store import Store
 
@@ -123,6 +124,7 @@ def command(
             low_score=low_score,
         )
     )
+    # Run the optional quarterly net-of-costs report by size tercile when requested.
     if history:
         start = _parse_time(start_str, datetime(2012, 1, 1, tzinfo=UTC))
         stats = piotroski_report.historical_report(

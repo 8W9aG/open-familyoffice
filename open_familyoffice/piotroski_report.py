@@ -286,6 +286,7 @@ def historical_report(
     state: dict[tuple[str, str], tuple[dict[str, float], list[float], list[int], float]] = {
         (b, p): ({}, [], [], 0.0) for b in BUCKETS for p in PORTFOLIOS
     }
+    # Step through each quarterly holding period using only point-in-time filings and prices.
     for t_start, t_end in pairwise(dates):
         active = [
             t
@@ -381,6 +382,7 @@ def format_historical_report(
             f"{s.mean_holdings:.1f} | {s.annual_return:+.2%} | {s.monthly_return:+.2%} | "
             f"{s.t_stat:+.2f} | {s.total_cost:.2%} |"
         )
+    # Append benchmarks comparing against Piotroski (2000) and trading-costs-anomalies.md.
     if ("all", "high_8_9") in by_key and ("all", "all_cheap") in by_key:
         diff = (
             by_key[("all", "high_8_9")].annual_return - by_key[("all", "all_cheap")].annual_return
@@ -436,6 +438,7 @@ def format_screen_report(
         "| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: "
         "| ---: | ---: | --- | --- |",
     ]
+    # Render one Markdown row per scored stock with all nine signals and valuation ratios.
     for r in rows:
         bm = "-" if r.book_to_market is None else f"{r.book_to_market:.3f}"
         mcap = "-" if r.market_cap is None else f"{r.market_cap / 1e9:,.1f}"
