@@ -13,8 +13,12 @@ import pytest
 from open_familyoffice import fetchers, spinoffs
 from open_familyoffice.spinoffs import (
     AMENDMENT,
+    DEBT_TO_ASSETS,
+    DEBT_TO_EQUITY,
     DISTRIBUTED,
     DISTRIBUTION,
+    INCENTIVE_SHARE,
+    PRO_FORMA_DEBT,
     RATIO,
     RECORD,
     REGISTRATION,
@@ -500,8 +504,29 @@ def test_text_strips_uuencode_caps_document_bytes_and_runs_in_linear_time(monkey
     cleaned = spinoffs.text(b"<" * 50_000 + b"<p>done</p>")
     assert cleaned.endswith(" done ") and time.perf_counter() - t0 < 0.5
 
-    # document() enforces MAX_DOC_BYTES when reading a filing.
+    # document() enforces MAX_DOC_BYTES, and the default covers large EX-99.1 filings.
+    assert spinoffs.MAX_DOC_BYTES == 10 * 1024 * 1024
     sec = FakeSec()
     monkeypatch.setattr(spinoffs, "MAX_DOC_BYTES", 20)
     short = spinoffs.document(2023554, "0001193125-25-013282", sec)
     assert short == " The spin-off will"
+
+
+def test_bars_include_incentive_share_and_pro_forma_debt_at_each_filings_acceptance_time():
+    from tests.test_spinoff_sections import SANDISK_FINAL, SANDISK_INITIAL
+
+    sec = FakeSec()
+    sec.files["/2023554/000119312524264578/dex991.htm"] = (
+        f"<p>{SANDISK.replace('February 12, 2025', '[•]')} {SANDISK_INITIAL}</p>"
+    )
+    sec.files["/2023554/000119312525013282/dex991.htm"] = f"<p>{SANDISK} {SANDISK_FINAL}</p>"
+    bars = spinoffs.bars(sec, date(2024, 11, 1), date(2025, 1, 31))
+    first, last = (b.values for b in bars)
+    assert INCENTIVE_SHARE not in first
+    assert first[PRO_FORMA_DEBT] == pytest.approx(1_963_000_000.0)
+    assert first[DEBT_TO_EQUITY] == pytest.approx(1963.0 / 11085.0)
+    assert first[DEBT_TO_ASSETS] == pytest.approx(1963.0 / 14832.0)
+    assert last[INCENTIVE_SHARE] == pytest.approx(0.12)
+    assert last[PRO_FORMA_DEBT] == pytest.approx(1_943_000_000.0)
+    assert last[DEBT_TO_EQUITY] == pytest.approx(1943.0 / 11444.0)
+    assert last[DEBT_TO_ASSETS] == pytest.approx(1943.0 / 15171.0)

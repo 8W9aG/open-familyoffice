@@ -143,23 +143,24 @@ def clean(raw: bytes) -> str:
     return text(_strip_numeric_tables(words).encode()).strip()
 
 
-def section(words: str, start: str, end: str) -> str | None:
+def section(words: str, start: str, end: str, min_words: int = MIN_WORDS) -> str | None:
     """The longest span from a heading to the next section's heading.
 
     Args:
         words: The filing's text.
         start: The pattern of the section's heading.
         end: The pattern of the next section's heading.
+        min_words: Fewest words a span needs so a contents entry is skipped.
 
     Returns:
-        The section, or None when no span has :data:`MIN_WORDS` words.
+        The section, or None when no span has ``min_words`` words.
     """
-    best = ""  # pragma: no mutate, equivalent: any short start is under MIN_WORDS
+    best = ""  # pragma: no mutate, equivalent: any short start is under min_words
     for head in re.finditer(start, words, re.I):
         stop = re.compile(end, re.I).search(words, head.end())
         span = words[head.start() : stop.start() if stop else len(words)]
         best = max(best, span, key=len)
-    return best.strip() if len(best.split()) >= MIN_WORDS else None
+    return best.strip() if len(best.split()) >= min_words else None
 
 
 def split(words: str, form: str) -> dict[str, str]:
