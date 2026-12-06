@@ -411,7 +411,7 @@ The maintainer set the verdict's rule on 2026-11-28 (#12), and moved it to versi
 - **Candidate:** DSR ≥ 0.95, and the harness caught its planted look-ahead oracle.
 - **A position:** the run's mean gross exposure, Σ|w|, is at least 1% (#861). Idle cash earns the bill rate. So a run that held nothing has a steady return, and the DSR passed it as skill. A strategy that is rarely in the market, such as `pre-fomc-drift`, still has some of that lift, because the DSR and StepM read total returns.
 - **PBO:** reported with its spread, not gated on, until #5 calibrates a level.
-- **The benchmark:** buy-and-hold of the universe, plus 1/N with two or more assets, both charged costs on the same times (#261). A strategy may name `cash` (the bill rate) or a tradable ticker instead (#961). The harness also reports excess over the market's main competitor (`SPY`, `BTC-USD`, `GLD`, `AGG` or `cash`) as a non-gating warning.
+- **The benchmark:** buy-and-hold of the universe, plus 1/N with two or more assets, both charged costs on the same times (#261). A strategy may name `cash` (the bill rate) or a tradable ticker instead (#961). The harness also reports excess over the market's main competitor (`SPY`, `BTC-USD`, `GLD`, `AGG` or `cash`) as a non-gating warning. It also reports excess over buy-and-hold at the run's average gross exposure, with the rest at the bill rate (#837). That number does not gate the verdict.
 - **A backtest's Sharpe ratio:** not halved. DSR and a paper trade stand in for it.
 - **Betting and prediction markets:** judged on returns, like the others.
 - **Strategies that call a language model:** they may be backtested. The verdict says that the backtest has a large amount of leakage, and that the paper test should run longer.

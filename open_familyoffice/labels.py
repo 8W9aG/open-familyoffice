@@ -27,6 +27,10 @@ METRICS = {
     "sharpe": ("Sharpe ratio, a period", "ratio"),
     "sharpe, excess": ("Sharpe ratio over the bill rate, a period", "ratio"),
     "excess after tax": ("Mean excess over buy and hold after tax, a period", "small percent"),
+    "excess over exposure-matched buy and hold": (
+        "Mean excess over exposure-matched buy and hold, a period",
+        "small percent",
+    ),
     "mean return": ("Mean return, a period", "small percent"),
     "growth rate": ("Growth rate, the mean log return a period", "small percent"),
     "costs": ("Costs, as a share of capital", "percent"),
