@@ -1,6 +1,6 @@
 """Parent CIK lookup and parent 8-K events for SEC EDGAR spin-offs (#880).
 
-A spinco's Form 10 names its parent, often via an alias in the summary.
+A spinco's Form 10 names its parent, often through an alias in the summary.
 Looking up that name in EDGAR's historical index (:data:`CIK_LOOKUP_URL`) finds renamed and
 delisted parents back to 1993.
 

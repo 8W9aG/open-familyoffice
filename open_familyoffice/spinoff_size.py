@@ -247,8 +247,8 @@ def size_from_prices(
 ) -> float | None:
     """Spinco market cap against parent market cap from prices and distribution terms (#880).
 
-    In a pro rata spin-off, ``N_spinco = (ratio / distributed) * N_parent``, so share counts
-    cancel out: ``M_spinco / M_parent = (ratio / distributed) * (P_spinco / P_parent)``.
+    In a pro rata spin-off, ``N_spinco = (ratio / distributed) * N_parent``.
+    Share counts cancel out, leaving ``(ratio / distributed) * (P_spinco / P_parent)``.
 
     >>> b_s = [Bar("2025-02-24T00:00:00+00:00", {"Close": 50.0})]
     >>> b_p = [Bar("2025-02-24T00:00:00+00:00", {"Close": 100.0})]
@@ -263,9 +263,8 @@ def size_from_prices(
         distributed: Fraction of spinco shares distributed (defaults to ``1.0``).
 
     Returns:
-        Relative market value on the first shared trading day on or after ``distribution``
-        within :data:`PRICE_WINDOW_DAYS`, or None when no matching day exists or inputs are
-        non-positive.
+        Relative market value on the first shared day within :data:`PRICE_WINDOW_DAYS`.
+        Returns None when no matching day exists or inputs are non-positive.
     """
     if ratio <= 0 or distributed <= 0:
         return None

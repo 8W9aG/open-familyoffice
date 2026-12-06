@@ -274,8 +274,8 @@ def test_pro_forma_assets_parent_xbrl_and_relative_size():
     ) == (120e6, None)
 
     # XBRL point-in-time parent assets: strictly filed <= as_of, 10-K/10-Q only, positive val.
-    # Latest `end` wins even if an older `end` was restated later with a larger value;
-    # among equal `end` dates, latest `filed` wins even if its value is smaller.
+    # Latest `end` wins even when an older period was restated later with a larger value.
+    # Among equal `end` dates, latest `filed` wins even when its value is smaller.
     facts = _facts(
         [
             {"form": "10-Q", "end": "2024-06-28", "filed": "2024-08-01", "val": 24_000e6},
