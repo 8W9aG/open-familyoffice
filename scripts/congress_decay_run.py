@@ -222,8 +222,8 @@ def intermediate_points(p: cb.Panel, buys: Sequence[cd.DatedEvent]) -> list[dict
 def delay_regressions(p: cb.Panel, buys: Sequence[cd.DatedEvent]) -> list[dict]:
     """Regress post-filing net abnormal returns on calendar delay and log(1 + delay).
 
-    Runs on both the full plausible sample (0..400 days) and the on-time STOCK Act subset
-    (0..45 days), with filing-week-clustered standard errors.
+    Fits the full plausible sample (0 to 400 days) and on-time filings (0 to 45 days).
+    Standard errors cluster by filing week.
 
     Args:
         p: The price panel.
