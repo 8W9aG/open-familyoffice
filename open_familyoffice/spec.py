@@ -17,9 +17,10 @@ A node is a mapping with one key, its operator. ``price`` is the ticker's close 
 (:func:`interpreter.clock_of`, #1074). ``clock`` gives the bar hour (#821), ``month_start``
 and ``month_end`` count calendar days (#1203), and ``forecast`` fits past OLS (#824).
 Ticker inputs read ``filed`` (#828), ``text`` (#1255), ``insider`` (#908), ``views`` (#1334),
-``emotion`` (#1986), ``cup`` (#1912), ``carry`` (#1415), ``earnings`` (#915), ``greenwald``
-(#806), ``piotroski`` (#811) and ``member`` (#865). Each other node reads children at offset
-``back``. :func:`interpreter.interpret` reads only ``data`` up to ``now``, so no rule looks ahead.
+``emotion`` (#1986) and ``cup`` (#1912). They also read ``carry`` (#1415), ``earnings`` (#915),
+``greenwald`` (#806), ``piotroski`` (#811) and ``member`` (#865). Each other node reads children
+at offset ``back``. :func:`interpreter.interpret` reads only ``data`` up to ``now``, so no rule
+looks ahead.
 
 :func:`family` and :func:`trial` name a rule for the ledger. Two rules that differ only in a
 parameter's value are two trials of one family.
