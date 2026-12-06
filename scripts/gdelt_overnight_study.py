@@ -176,6 +176,7 @@ def _summary(
         Sample metadata dict.
     """
     missing = [days[i + 1].isoformat() for i, c in enumerate(covered) if c is None]
+    # Keep #1987's sample fields so downstream checks read both runs the same way.
     return {
         "kind": "overnight_sample",
         "universe": gvs.UNIVERSE,
