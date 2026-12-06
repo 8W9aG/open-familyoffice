@@ -6,13 +6,15 @@ holds the pure steps, fixed on #1987's plan before any count was read against a 
 ``scripts/gdelt_volume_study.py`` reads the data and runs them.
 
 - :func:`windows`: each trading day's news window, from the close before to its own close.
+- :func:`overnight_windows`: each overnight news window, from the close of t to the open of t+1.
 - :func:`daily_counts`: a ticker's mentions in each window, per 96 served batches, or None
   when GDELT served too few of the window's batches.
 - :func:`abnormal`: the log of the count over its own trailing mean.
 - :func:`parkinson`: the range estimator of a day's variance.
 - :func:`har`: the HAR features of a series at each day: the day, the week and the month.
 - :func:`walk_forward`: refit a pooled OLS model each block, on the rows before the block.
-- :func:`qlike`, :func:`daily_means`, :func:`one_sided`, :func:`holm`: the scoring.
+- :func:`qlike`, :func:`daily_means`, :func:`one_sided`, :func:`holm`, :func:`clark_west_adjusted`:
+  the scoring.
 - :func:`terciles`: the exploratory split by each day's terciles of the trailing count.
 """
 
@@ -28,6 +30,7 @@ from zoneinfo import ZoneInfo
 import numpy as np
 
 NEW_YORK = ZoneInfo("America/New_York")
+OPEN = time(9, 30)  # an overnight news window ends at this time in New York on the next day
 CLOSE = time(16)  # a news window ends at this time in New York on its trading day
 BATCH = timedelta(minutes=15)  # GDELT's time between batches
 PER_DAY = 96  # GDELT's batches in 24 hours: a count is per this many served batches
@@ -55,6 +58,26 @@ def windows(days: Sequence[date]) -> list[tuple[datetime, datetime]]:
     """
     closes = [datetime.combine(d, CLOSE, NEW_YORK) for d in days]
     return list(zip(closes, closes[1:], strict=False))
+
+
+def overnight_windows(days: Sequence[date]) -> list[tuple[datetime, datetime]]:
+    """Each overnight news window, from the close of day t to the open of day t+1 (#2076).
+
+    The close is 16:00 and the open is 09:30 in New York. Weekends and holidays fall in the
+    overnight window before the next trading day. The last day has no day after it, so there
+    is one window per consecutive pair of trading days.
+
+    Args:
+        days: The trading days, oldest first.
+
+    Returns:
+        One (start, end) pair for each consecutive pair of days, as timezone-aware times.
+        Element ``i`` runs from ``days[i]`` at 16:00 to ``days[i + 1]`` at 09:30, and is
+        known before ``days[i + 1]`` opens.
+    """
+    closes = [datetime.combine(d, CLOSE, NEW_YORK) for d in days[:-1]]
+    opens = [datetime.combine(d, OPEN, NEW_YORK) for d in days[1:]]
+    return list(zip(closes, opens, strict=True))
 
 
 def daily_counts(
@@ -310,3 +333,27 @@ def holm(p_values: Mapping[str, float], alpha: float = ALPHA) -> dict[str, bool]
             break
         out[name] = True
     return out
+
+
+def clark_west_adjusted(
+    target: np.ndarray, base_forecast: np.ndarray, aug_forecast: np.ndarray
+) -> np.ndarray:
+    """Clark and West's (2007) adjusted MSE loss difference for nested models.
+
+    Returns ``(y - aug)^2 - (y - base)^2 - (base - aug)^2`` (the negated Eq. 2.1 series), so
+    that negative values favour the augmented model, matching :func:`scoring.compare` and
+    :func:`one_sided`. Only valid for squared-error losses (Clark & West, 2007, Footnote 2).
+
+    Args:
+        target: The realised outcomes.
+        base_forecast: The parsimonious baseline's forecasts.
+        aug_forecast: The nested augmented model's forecasts.
+
+    Returns:
+        Each row's adjusted loss difference (augmented minus baseline, less the noise term).
+    """
+    return (
+        (target - aug_forecast) ** 2
+        - (target - base_forecast) ** 2
+        - (base_forecast - aug_forecast) ** 2
+    )

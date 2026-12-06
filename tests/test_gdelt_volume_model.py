@@ -10,7 +10,9 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 
+import gdelt_overnight_study as gos  # noqa: E402
 import gdelt_volume_model as gm  # noqa: E402
+import gdelt_volume_study as gvs  # noqa: E402
 
 
 def test_windows_run_from_each_close_to_the_next_in_new_york_time():
@@ -21,6 +23,34 @@ def test_windows_run_from_each_close_to_the_next_in_new_york_time():
     assert spans[0][1].astimezone(UTC) == datetime(2024, 3, 11, 20, tzinfo=UTC)
     assert spans[1][1] - spans[1][0] == timedelta(hours=24)
     assert gm.windows(days[:1]) == []
+
+
+def test_overnight_windows_run_from_close_of_t_to_open_of_next_day_in_new_york_time():
+    days = [date(2024, 3, 8), date(2024, 3, 11), date(2024, 3, 12)]  # weekend + spring DST
+    spans = gm.overnight_windows(days)
+    assert len(spans) == 2
+    # Fri 16:00 EST (21:00 UTC) -> Mon 09:30 EDT (13:30 UTC): 64.5h across DST spring-forward
+    assert spans[0][0].astimezone(UTC) == datetime(2024, 3, 8, 21, 0, tzinfo=UTC)
+    assert spans[0][1].astimezone(UTC) == datetime(2024, 3, 11, 13, 30, tzinfo=UTC)
+    # Mon 16:00 EDT (20:00 UTC) -> Tue 09:30 EDT (13:30 UTC): 17.5h = 70 batches
+    assert spans[1][0].astimezone(UTC) == datetime(2024, 3, 11, 20, 0, tzinfo=UTC)
+    assert spans[1][1].astimezone(UTC) == datetime(2024, 3, 12, 13, 30, tzinfo=UTC)
+    assert spans[1][1] - spans[1][0] == timedelta(hours=17, minutes=30)
+    assert gm.overnight_windows(days[:1]) == []
+    assert gm.overnight_windows([]) == []
+
+
+def test_overnight_counts_scale_to_per_day_and_drop_thin_overnight_windows():
+    days = [date(2024, 1, 2), date(2024, 1, 3)]
+    start, end = gm.overnight_windows(days)[0]
+    every = [(start + gm.BATCH * k).timestamp() for k in range(1, 71)]  # all 70 overnight batches
+    mentions = [(start.timestamp(), 99.0), (every[0], 7.0), (end.timestamp(), 7.0),
+                (end.timestamp() + 900, 50.0)]  # fmt: skip
+    # Start boundary (16:00) is excluded, end boundary (09:30) is included; 14 over 70 -> 19.2/day.
+    assert gm.daily_counts([(start, end)], every, mentions) == [pytest.approx(14 * 96 / 70)]
+    # 63 of 70 batches is exactly 90%: passes; 62 of 70 is 88.6%: missing.
+    assert gm.daily_counts([(start, end)], every[:63], mentions) == [pytest.approx(14 * 96 / 63)]
+    assert gm.daily_counts([(start, end)], every[:62], mentions) == [None]
 
 
 def _day_window():
@@ -142,3 +172,110 @@ def test_terciles_rank_each_day_by_its_own_trailing_counts():
     assert out["low"] == {"rows": 2, "base": 3.5, "augmented": 3.0}  # rows 1 and 4
     assert out["middle"] == {"rows": 2, "base": 4.5, "augmented": 4.0}  # rows 2 and 5
     assert out["high"] == {"rows": 2, "base": 2.5, "augmented": 2.0}  # rows 0 and 3
+
+
+def test_clark_west_adjusted_subtracts_forecast_noise_from_mse_difference():
+    y = np.array([1.0, 2.0, 0.0])
+    base = np.array([0.0, 1.0, 0.0])
+    aug = np.array([0.5, 1.5, 0.5])
+    # Row 0: (0.5)^2 - (1)^2 - (0.5)^2 = -1.0; Row 1: -1.0; Row 2: 0.25 - 0 - 0.25 = 0.0.
+    np.testing.assert_allclose(gm.clark_west_adjusted(y, base, aug), [-1.0, -1.0, 0.0])
+
+
+def test_score_overnight_adds_clark_west_only_when_mse_transform_is_given():
+    rng = np.random.default_rng(7)
+    n_days = 100
+    days = [date(2024, 1, 1) + timedelta(days=i) for i in range(n_days + 1)]
+    row_days = list(np.repeat(np.arange(n_days), 4))
+    tickers = ["AAA", "BBB", "CCC", "DDD"] * n_days
+    base = rng.normal(size=(len(row_days), 3))
+    extra = rng.normal(size=(len(row_days), 1))
+    target = 0.5 + 0.3 * base[:, 0] + 0.4 * extra[:, 0] + rng.normal(scale=0.3, size=len(row_days))
+    p = gvs.Panel(row_days, tickers, base, extra, target, np.full(len(row_days), 5.0))
+    qlike_recs = gos.score_overnight(
+        "overnight-volatility-qlike",
+        p,
+        days,
+        first=40,
+        loss=gvs.variance_qlike,
+        names=["overnight count"],
+    )
+    assert "cw_statistic" not in qlike_recs[0]
+    mse_recs = gos.score_overnight(
+        "overnight-volume-mse",
+        p,
+        days,
+        first=40,
+        loss=gvs.squared,
+        names=["overnight count"],
+        mse_transform=(lambda y: y, gos._identity_pred),
+    )
+    assert mse_recs[0]["cw_statistic"] > -mse_recs[0]["statistic"]
+    assert 0.0 <= mse_recs[0]["cw_p_one_sided"] < 0.01
+    var_mse_recs = gos.score_overnight(
+        "overnight-volatility-mse",
+        p,
+        days,
+        first=40,
+        loss=gvs.variance_mse,
+        names=["overnight count"],
+        mse_transform=(np.exp, gos._variance_pred),
+    )
+    assert var_mse_recs[0]["cw_statistic"] > 0
+
+
+def test_merge_results_preserves_original_records_and_replaces_overnight_records():
+    existing = [
+        {"kind": "sample", "last_day": "2026-12-03"},
+        {"kind": "test", "trial": "volatility-qlike", "gain": 0.0011},
+        {"kind": "overnight_sample", "last_day": "old"},
+        {"kind": "test", "trial": "overnight-volatility-qlike", "gain": 0.0},
+    ]
+    fresh = [
+        {"kind": "overnight_sample", "last_day": "2026-12-04"},
+        {"kind": "test", "trial": "overnight-volatility-qlike", "gain": 0.005},
+    ]
+    merged = gos.merge_results(existing, fresh)
+    assert merged == [existing[0], existing[1], fresh[0], fresh[1]]
+    assert gos.merge_results([], fresh) == fresh
+
+
+def test_overnight_helpers_summary_ticker_counts_and_score_all():
+    days = [date(2024, 1, 1) + timedelta(days=i) for i in range(60)]
+    summary = gos._summary(["AAA", "BBB", "CCC"], ["AAA", "BBB"], days[:3], [1.0, None])
+    assert summary["kind"] == "overnight_sample"
+    assert summary["absent"] == ["CCC"]
+    assert summary["missing_windows"] == 1
+    assert summary["missing_days"] == ["2024-01-03"]
+    assert summary["window_hours"] == "16:00 NY to 09:30 NY"
+
+    rng = np.random.default_rng(11)
+    tickers = []
+    for name in ("AAA", "BBB", "CCC", "DDD"):
+        cnt: list[float | None] = [float(x) for x in rng.uniform(5.0, 20.0, size=59)] + [None]
+        abn: list[float | None] = [float(x) for x in rng.normal(size=59)] + [None]
+        trl: list[float | None] = [10.0] * 59 + [None]
+        var: list[float | None] = [
+            float(math.exp(-7.0 + 0.5 * (abn[i - 1] or 0.0) + rng.normal(scale=0.1)))
+            for i in range(60)
+        ]
+        vol: list[float | None] = [
+            float(15.0 + 0.4 * (abn[i - 1] or 0.0) + rng.normal(scale=0.1)) for i in range(60)
+        ]
+        tickers.append(gvs.Ticker(name, cnt, abn, trl, var, vol))
+    empty_t = gvs.Ticker("ZZZ", [None] * 60, [None] * 60, [None] * 60, [None] * 60, [None] * 60)
+    assert gos._overnight_added(tickers[0], 0) == (tickers[0].abnormal[0],)
+    assert gos._overnight_added(empty_t, 0) is None
+    counts_rec = gos._ticker_counts([tickers[0], empty_t])
+    assert counts_rec["kind"] == "overnight_counts"
+    assert counts_rec["tickers"][0]["mean"] > 0.0
+    assert counts_rec["tickers"][1] == {"ticker": "ZZZ", "mean": 0.0}
+
+    records = gos._score_all(tickers, days, first=35)
+    tests = {r["trial"]: r for r in records if r["kind"] == "test"}
+    assert set(tests) == set(gos.FORWARD)
+    verdict = next(r for r in records if r["kind"] == "overnight_verdict")
+    assert set(verdict["holm"]) == set(gos.FORWARD)
+    assert "cw_statistic" in tests["overnight-volatility-mse"]
+    assert "cw_statistic" in tests["overnight-volume-mse"]
+    assert "cw_statistic" not in tests["overnight-volatility-qlike"]

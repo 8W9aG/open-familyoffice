@@ -1,4 +1,4 @@
-"""The figures of the paper on GDELT news counts, volatility and volume (#1987).
+"""The figures of the paper on GDELT news counts, volatility and volume (#1987, #2076).
 
 ``scripts/paper_figures.py`` registers each figure, so ``tests/test_paper_figures.py`` checks
 that every SVG matches ``papers/news-count-volatility/results.jsonl``.
@@ -20,15 +20,21 @@ CYCLE = "9s"  # the animated figure's loop
 HOLD = 80.0  # the share of the loop, in percent, when the last year shows
 Z = 1.96  # a 95% interval's half width, in standard errors
 TRIALS = (
-    ("volatility-qlike", "Count to volatility (QLIKE)", "c1"),
-    ("volatility-mse", "Count to volatility (MSE)", "c1"),
-    ("volume-mse", "Count to volume (MSE)", "c1"),
-    ("reverse-mse", "Trading to count (MSE)", "c2"),
+    ("volatility-qlike", "Close to volatility (QLIKE)", "c1"),
+    ("volatility-mse", "Close to volatility (MSE)", "c1"),
+    ("volume-mse", "Close to volume (MSE)", "c1"),
+    ("overnight-volatility-qlike", "Overnight to volatility (QLIKE)", "c3"),
+    ("overnight-volatility-mse", "Overnight to volatility (MSE)", "c3"),
+    ("overnight-volume-mse", "Overnight to volume (MSE)", "c3"),
+    ("reverse-mse", "Trading to close count (MSE)", "c2"),
 )  # fmt: skip
-LOW, HIGH = -0.5, 2.5  # the animated figure's range of the running gain, in percent
+LOW, HIGH = -0.5, 3.0  # the animated figure's range of the running gain, in percent
 FIRST = 20  # the first test day that the animated figure draws: before it, few days
-LINES = (("volatility-qlike", "c1", "Count to volatility (QLIKE)"),
-         ("reverse-mse", "c2", "Trading to count (MSE)"))  # fmt: skip
+LINES = (
+    ("volatility-qlike", "c1", "Close count to volatility (QLIKE)"),
+    ("overnight-volatility-qlike", "c3", "Overnight count to volatility (QLIKE)"),
+    ("reverse-mse", "c2", "Trading to close count (MSE)"),
+)
 
 
 def _test(lines: list[dict[str, Any]], trial: str) -> dict[str, Any]:
@@ -66,22 +72,23 @@ def trials(lines: list[dict[str, Any]]) -> str:
         The SVG.
     """
     got = {t: gain(_test(lines, t)) for t, _, _ in TRIALS}
-    forward = [got[t][0] for t, _, _ in TRIALS[:3]]
+    close_f = [got[t][0] for t, _, _ in TRIALS[:3]]
+    over_f = [got[t][0] for t, _, _ in TRIALS[3:6]]
     rev = got["reverse-mse"][0]
     fig = Figure(
-        [f"The news count cuts next-day forecast losses by only {min(forward):.2f}% to "
-         f"{max(forward):.2f}%;",
-         f"past volatility and volume cut the next day's count's loss by {rev:.2f}%"],
+        [f"Overnight news cuts forecast losses by {min(over_f):.2f}% to {max(over_f):.2f}%",
+         f"against {min(close_f):.2f}% to {max(close_f):.2f}% at the close and {rev:.2f}% "
+         "in reverse"],
         ["The mean daily loss of the baseline less that of the model with the added "
          "features, in percent",
          "of the baseline's loss, out of sample from 2024 to 2026, with its 95% interval"],
-        f"Four rows of a dot and a whisker. The three forward trials, from the count to "
-        f"volatility and volume, sit between {min(forward):.2f}% and {max(forward):.2f}%, "
-        f"and each whisker nearly touches zero. The reverse trial, from volatility and volume "
-        f"to the count, sits at {rev:.2f}%, far from zero.",
+        f"Seven rows of a dot and a whisker. The three close-to-close forward trials sit "
+        f"between {min(close_f):.2f}% and {max(close_f):.2f}%, with whiskers near zero. "
+        f"The three overnight forward trials sit between {min(over_f):.2f}% and "
+        f"{max(over_f):.2f}%, all well above zero. The reverse trial sits at {rev:.2f}%.",
     )  # fmt: skip
-    low, high = -0.4, 1.6
-    panel = Panel(fig, (220, fig.body_top + 28, 470, 34 * len(TRIALS)), (low, high),
+    low, high = -0.4, 1.8
+    panel = Panel(fig, (245, fig.body_top + 28, 465, 32 * len(TRIALS)), (low, high),
                   (len(TRIALS), 0))  # fmt: skip
     panel.grid_x([-0.4, 0.0, 0.4, 0.8, 1.2, 1.6], 1)
     panel.vertical(0.0, "line sneutral")
@@ -93,8 +100,14 @@ def trials(lines: list[dict[str, Any]]) -> str:
         fig.line(panel.x(max(low, mean - half)), y, panel.x(min(high, mean + half)), y,
                  f"line s{cls}")  # fmt: skip
         fig.dot(panel.x(mean), y, 4.5, f"f{cls}")
-    fig.legend(panel.top + panel.height + 30, [("fc1", "Forward: the count added"),
-                                               ("fc2", "Reverse: trading added")])  # fmt: skip
+    fig.legend(
+        panel.top + panel.height + 30,
+        [
+            ("fc1", "Close-to-close count"),
+            ("fc3", "Overnight count"),
+            ("fc2", "Reverse: trading added"),
+        ],
+    )
     fig.bottom = panel.top + panel.height + 38
     return fig.render()
 
@@ -154,7 +167,7 @@ def _year(fig: Figure, panel: Panel, paths: dict[str, list[tuple[str, float]]],
 
 
 def buildup(lines: list[dict[str, Any]]) -> str:
-    """Figure 2, animated: the running gain of the primary trial and the reverse, by year.
+    """Figure 2, animated: the running gain of close, overnight and reverse trials, by year.
 
     Args:
         lines: The paper's results.
@@ -167,20 +180,22 @@ def buildup(lines: list[dict[str, Any]]) -> str:
     years = sorted({d[:4] for d in days})
     end = {t: p[-1][1] for t, p in paths.items()}
     fig = Figure(
-        [f"Day after day, past trading predicts the news count ({end['reverse-mse']:.2f}% "
-         f"gain) better",
-         f"than the count predicts volatility ({end['volatility-qlike']:.2f}% gain)"],
+        [f"Overnight news holds a {end['overnight-volatility-qlike']:.2f}% volatility gain "
+         "over three years,",
+         f"above the reverse link ({end['reverse-mse']:.2f}%) and close count "
+         f"({end['volatility-qlike']:.2f}%)"],
         ["The running gain of each model with the added features: the loss it saved so far, "
          "in percent",
          f"of the baseline's loss so far, out of sample from the {FIRST}th test day, one year "
          "at a time"],
-        f"Two lines over {len(days)} trading days from {days[0][:4]} to {days[-1][:4]}. The "
-        f"reverse line, from trading to the count, ends at {end['reverse-mse']:.2f}%. The "
-        f"forward line, from the count to volatility, stays near zero and ends at "
+        f"Three lines over {len(days)} trading days from {days[0][:4]} to {days[-1][:4]}. "
+        f"The overnight count to volatility stays highest and ends at "
+        f"{end['overnight-volatility-qlike']:.2f}%. The reverse line ends at "
+        f"{end['reverse-mse']:.2f}%. The close-to-close line stays near zero and ends at "
         f"{end['volatility-qlike']:.2f}%. The figure adds one year at a time.",
     )  # fmt: skip
     panel = Panel(fig, (68, fig.body_top + 28, 590, 220), (0, len(days) - 1), (LOW, HIGH))
-    panel.grid_y([-0.5, 0.0, 0.5, 1.0, 1.5, 2.0, 2.5], 1)
+    panel.grid_y([-0.5, 0.0, 0.5, 1.0, 1.5, 2.0, 2.5, 3.0], 1)
     panel.horizontal(0.0, "line sneutral")
     panel.head("Running gain, %")
     starts = [HOLD * i / len(years) for i in range(len(years))]
@@ -197,8 +212,37 @@ def buildup(lines: list[dict[str, Any]]) -> str:
     return fig.render()
 
 
+def _coef_panel(
+    fig: Figure, left: float, title: str, close_vals: list[float], over_vals: list[float]
+) -> float:
+    """Draw one coefficient-stability panel comparing close-to-close and overnight refits.
+
+    Args:
+        fig: Target figure.
+        left: Left x-coordinate of the panel.
+        title: Panel heading.
+        close_vals: Close-to-close coefficients across refits.
+        over_vals: Overnight coefficients across refits.
+
+    Returns:
+        Bottom y-coordinate of the panel.
+    """
+    n = len(close_vals)
+    ks = list(range(1, n + 1))
+    panel = Panel(fig, (left, fig.body_top + 28, 275, 200), (1, n), (0.0, 0.10))
+    panel.grid_y([0.0, 0.02, 0.04, 0.06, 0.08, 0.10], 2)
+    panel.grid_x([1, 10, 20, 30, n], 0)
+    panel.head(title)
+    for values, cls in ((close_vals, "c1"), (over_vals, "c3")):
+        panel.curve(ks, values, f"line s{cls}")
+        for k, v in zip(ks, values, strict=True):
+            fig.dot(panel.x(k), panel.y(v), 2.5, f"f{cls}")
+    panel.x_title("Refit")
+    return panel.top + panel.height
+
+
 def coefficients(lines: list[dict[str, Any]]) -> str:
-    """Figure 3: the count's coefficient at each refit, in the volatility and volume models.
+    """Figure 3: close-to-close vs overnight count coefficients across the 35 refits.
 
     Args:
         lines: The paper's results.
@@ -206,34 +250,36 @@ def coefficients(lines: list[dict[str, Any]]) -> str:
     Returns:
         The SVG.
     """
-    series = {}
-    for trial in ("volatility-qlike", "volume-mse"):
-        fits = next(x for x in lines if x["kind"] == "fits" and x["trial"] == trial)
-        series[trial] = [c[-1] for c in fits["coefficients"]]  # the count is the last feature
+    want = ("volatility-qlike", "overnight-volatility-qlike", "volume-mse", "overnight-volume-mse")
+    series = {
+        trial: [
+            c[-1]
+            for c in next(x for x in lines if x["kind"] == "fits" and x["trial"] == trial)[
+                "coefficients"
+            ]
+        ]
+        for trial in want
+    }
     n = len(series["volatility-qlike"])
-    vol, volume = series["volatility-qlike"], series["volume-mse"]
+    c_vol, o_vol = series["volatility-qlike"], series["overnight-volatility-qlike"]
+    c_vlm, o_vlm = series["volume-mse"], series["overnight-volume-mse"]
     fig = Figure(
-        [f"The count's coefficient is positive at every one of the {n} refits, but small:",
-         f"{min(vol):.3f} to {max(vol):.3f} for ln variance, {min(volume):.4f} to "
-         f"{max(volume):.3f} for ln volume"],
+        [f"The overnight count's coefficient is more than twice the close count's at all {n} "
+         f"refits:",
+         f"{min(o_vol):.3f} to {max(o_vol):.3f} for ln variance, {min(o_vlm):.3f} to "
+         f"{max(o_vlm):.3f} for ln volume"],
         ["The coefficient of the abnormal count in each augmented model, at each refit of "
          "the walk-forward,",
          "every 21 trading days from January 2024; each fit reads all the rows before it"],
-        f"Two lines over {n} refits. The volatility model's coefficient rises from "
-        f"{vol[0]:.3f} to {vol[-1]:.3f}. The volume model's rises from {volume[0]:.4f} to "
-        f"{volume[-1]:.3f}. Both stay above zero.",
+        f"Two side-by-side panels over {n} refits. Left panel (ln variance): the overnight "
+        f"coefficient stays between {min(o_vol):.3f} and {max(o_vol):.3f}, above the close "
+        f"count's {min(c_vol):.3f} to {max(c_vol):.3f}. Right panel (ln volume): the overnight "
+        f"coefficient stays between {min(o_vlm):.3f} and {max(o_vlm):.3f}, above the close "
+        f"count's {min(c_vlm):.4f} to {max(c_vlm):.3f}.",
     )  # fmt: skip
-    panel = Panel(fig, (68, fig.body_top + 28, 590, 200), (1, n), (0.0, 0.05))
-    panel.grid_y([0.0, 0.01, 0.02, 0.03, 0.04, 0.05], 2)
-    panel.grid_x([1, 10, 20, 30, n], 0)
-    panel.head("Coefficient of the abnormal count")
-    ks = list(range(1, n + 1))
-    for values, cls in ((vol, "c1"), (volume, "c3")):
-        panel.curve(ks, values, f"line s{cls}")
-        for k, v in zip(ks, values, strict=True):
-            fig.dot(panel.x(k), panel.y(v), 2.5, f"f{cls}")
-    panel.x_title("Refit")
-    fig.legend(panel.top + panel.height + 52, [("fc1", "ln variance model"),
-                                               ("fc3", "ln volume model")])  # fmt: skip
-    fig.bottom = panel.top + panel.height + 60
+    bottom = _coef_panel(fig, 68, "ln variance model", c_vol, o_vol)
+    bottom = _coef_panel(fig, 405, "ln volume model", c_vlm, o_vlm)
+    fig.legend(bottom + 52, [("fc1", "Close-to-close count (16:00 to 16:00)"),
+                             ("fc3", "Overnight count (16:00 to 09:30)")])  # fmt: skip
+    fig.bottom = bottom + 60
     return fig.render()
