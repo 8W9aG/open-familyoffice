@@ -1,0 +1,5 @@
+title: Approximately normal tests for equal predictive accuracy in nested models (Clark & West)
+credit: Clark & West, 2007
+section: Forecasts, calibration and scoring
+status: used
+why: Derives the MSPE-adjusted nested-model test (subtracting the mean squared forecast difference) and shows via Clark-McCracken quantiles and simulations that one-sided normal critical values are modestly conservative at 1-step (median 0.080 vs 0.008 unadjusted at 10%) while strictly limited to squared error and prone to small-P multistep oversizing. Used in open_familyoffice/premium_forecasts.py and papers/news-count-volatility.
