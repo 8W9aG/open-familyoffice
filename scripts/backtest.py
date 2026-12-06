@@ -165,7 +165,7 @@ def missing_tickers(registry: Any, unit: Any, data: Mapping[Any, Sequence[Any]])
     from open_familyoffice.schedule import bar_horizon
     from open_familyoffice.strategies import benchmark_tickers
 
-    tickers = dict.fromkeys([*unit.tickers, *benchmark_tickers(registry, unit)])
+    tickers = dict.fromkeys([*unit.tickers, *unit.reads, *benchmark_tickers(registry, unit)])
     bars = bar_horizon(unit.horizon)  # an hourly strategy reads a ticker's hourly source (#1360)
     return [t for t in tickers if not data.get(registry.tickers[t].price(bars))]
 

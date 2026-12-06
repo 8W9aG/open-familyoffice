@@ -272,28 +272,28 @@ def node(value: Any, parameters: Parameters, where: str) -> None:
     _check_op(op, mapping, parameters, where)
 
 
-def check(rule: Any, parameters: Parameters,
-          tickers: Sequence[str] | None = None) -> dict[str, Any]:  # fmt: skip
+def check(rule: Any, parameters: Parameters, tickers: Sequence[str] | None = None,
+          reads: Sequence[str] = ()) -> dict[str, Any]:  # fmt: skip
     """Check a rule against the grammar.
 
     Args:
         rule: The parsed YAML of the rule.
         parameters: The strategy's parameters.
-        tickers: The strategy's tickers, which a ``ticker`` node may name, or None to leave
-            the names unchecked.
+        tickers: Traded tickers a ``ticker`` node may name, or None to leave names unchecked.
+        reads: Read-only tickers that ``ticker`` nodes may also name (#1411).
 
     Returns:
         The rule.
 
     Raises:
-        SpecError: The rule breaks the grammar, its sizing names an unknown choice, or a
-            ``ticker`` node names a ticker the strategy doesn't hold.
+        SpecError: The rule breaks the grammar, or names a ticker outside ``tickers`` and ``reads``.
     """
     _fields(rule, RULE, parameters, "rule")
-    # A ticker that a rule reads must be one the harness pulls: one of the strategy's own.
-    foreign = sorted(set(named_tickers(rule)) - set(tickers)) if tickers is not None else []
+    # A ticker that a rule reads must be one the harness pulls: traded or in reads (#1411).
+    allowed = (set(tickers) | set(reads)) if tickers is not None else None
+    foreign = sorted(set(named_tickers(rule)) - allowed) if allowed is not None else []
     if foreign:
-        raise SpecError(f"rule: ticker({foreign[0]}) isn't one of the strategy's tickers")
+        raise SpecError(f"rule: ticker({foreign[0]}) isn't one of the strategy's tickers or reads")
     sizing = rule["sizing"]
     if sizing["weights"] not in WEIGHTS:
         raise SpecError(f"rule.sizing.weights: one of {', '.join(WEIGHTS)}")

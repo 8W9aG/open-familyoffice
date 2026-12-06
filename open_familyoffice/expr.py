@@ -481,7 +481,7 @@ def schema() -> dict[str, Any]:
             "tickers": {"type": "array", "minItems": 1, "items": text},
             "datasets": {"type": "array", "items": source},
             "parameters": {"type": "object", "additionalProperties": scalar},
-            "rule": {"$ref": "#/$defs/rule"},
+            "reads": {"type": "array", "items": text}, "rule": {"$ref": "#/$defs/rule"},
             "edges": {"type": "array", "items": {"type": "object"}},
             "search": {"type": "object",
                        "additionalProperties": {"type": "array", "minItems": 2, "items": scalar}},

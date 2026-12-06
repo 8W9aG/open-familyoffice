@@ -85,6 +85,8 @@ def fingerprint(unit: Any, code: Path = STRATEGIES) -> str:
         "parameters": dict(unit.parameters),
         "rule": unit.rule,
     }
+    if unit.reads:
+        what["reads"] = list(unit.reads)
     if unit.benchmark is not None:
         what["benchmark"] = unit.benchmark
     if unit.leverage != 1.0:
@@ -135,7 +137,19 @@ def context_fingerprint(registry: Any, unit: Any, protocol: int | None = None) -
         # then is it hashed, so the other records keep their hash (#1360).
         if unit.horizon == HOURLY and ticker.hourly is not None:
             tickers[name]["hourly"] = f"{ticker.hourly.dataset}/{ticker.hourly.symbol}"
-    what = {"protocol": PROTOCOL_VERSION if protocol is None else protocol, "tickers": tickers}
+    what: dict[str, Any] = {
+        "protocol": PROTOCOL_VERSION if protocol is None else protocol,
+        "tickers": tickers,
+    }
+    # Read-only tickers are never costed, so only an hourly source affects the run (#1411).
+    if unit.horizon == HOURLY and unit.reads:
+        read_hourly = {
+            name: f"{tk.hourly.dataset}/{tk.hourly.symbol}"
+            for name in unit.reads
+            if (tk := registry.tickers[name]).hourly is not None
+        }
+        if read_hourly:
+            what["reads"] = read_hourly
     text = json.dumps(what, sort_keys=True, separators=(",", ":"))
     return hashlib.sha256(text.encode()).hexdigest()
 
