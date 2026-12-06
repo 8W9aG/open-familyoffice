@@ -217,9 +217,8 @@ def _ticker_counts(tickers: Sequence[gvs.Ticker]) -> dict[str, Any]:
 def load(now: datetime) -> tuple[list[date], list[gvs.Ticker], dict[str, Any]]:  # pragma: no cover
     """Every ticker's overnight series and Yahoo prices, and the coverage of overnight windows.
 
-    Element ``i`` of ``count``, ``abnormal`` and ``trailing`` holds the window
-    ``(days[i] 16:00 NY, days[i + 1] 09:30 NY]``, known before ``days[i + 1]`` opens. That
-    aligns with row ``i`` of :func:`gvs.panel`, whose target is ``days[i + 1]``.
+    Index ``i`` holds the overnight window before ``days[i + 1]`` opens. That aligns with
+    row ``i`` of :func:`gvs.panel`, whose target is ``days[i + 1]``.
 
     Args:
         now: The time of the price pulls.
