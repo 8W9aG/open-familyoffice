@@ -355,6 +355,7 @@ FIGURES: dict[Path, Callable[[list[dict]], str]] = {
     clv_nfl_figures.NFL / "media" / "bettors.svg": clv_nfl_figures.bettors,
     congress_figures.PAPER / "media" / "path.svg": congress_figures.path,
     congress_figures.PAPER / "media" / "trials.svg": congress_figures.trials,
+    congress_figures.PAPER / "media" / "decay.svg": congress_figures.decay,
     bab_figures.BAB / "media" / "waterfall.svg": bab_figures.waterfall,
     bab_figures.BAB / "media" / "trials.svg": bab_figures.trials,
     bab_figures.BAB / "media" / "regimes.svg": bab_figures.regimes,

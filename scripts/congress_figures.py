@@ -110,3 +110,67 @@ def trials(lines: list[dict]) -> str:
                [("fc1", "purchases, 95% interval"), ("fc3", "random tickers, ± 2 sd")])  # fmt: skip
     fig.bottom += 30
     return fig.render()
+
+
+def _whisker(fig: Figure, panel, x: float, mean: float, se: float, colour: str) -> None:
+    """Draw a point estimate and its 95% normal confidence interval.
+
+    Args:
+        fig: The figure being drawn.
+        panel: The panel holding the coordinates.
+        x: Horizontal position in panel coordinates.
+        mean: Point estimate as a decimal return.
+        se: Standard error of ``mean``.
+        colour: Colour class stem (e.g., ``"c1"``).
+    """
+    lo, hi = 100 * (mean - 1.96 * se), 100 * (mean + 1.96 * se)
+    fig.line(panel.x(x), panel.y(lo), panel.x(x), panel.y(hi), f"line s{colour}")
+    fig.dot(panel.x(x), panel.y(100 * mean), 3.5, f"f{colour}")
+
+
+def decay(lines: list[dict]) -> str:
+    """Figure 3: 60-day purchase returns from trade to filing, and across filing-delay buckets.
+
+    Args:
+        lines: The paper's results (including ``decay-*`` rows).
+
+    Returns:
+        The SVG.
+    """
+    fracs = sorted((r for r in lines if r["kind"] == "decay-fraction" and r["hold"] == 60),
+                   key=lambda r: r["fraction"])  # fmt: skip
+    buckets = next(r["buckets"] for r in lines
+                   if r["kind"] == "decay-buckets" and r["hold"] == 60)  # fmt: skip
+    late = next(b for b in buckets if b["label"] == "46-400")
+    t0_eq = 100 * fracs[0]["weights"]["equal"]["mean"]
+    fig = Figure(
+        [f"No edge at the trade date ({t0_eq:+.2f}% equal); late filings trail SPY "
+         f"({100 * late['mean']:+.2f}%)"],
+        ["Left: 60-day net return over SPY from trade date (not tradable) through filing entry.",
+         "Right: equal-weighted 60-day post-filing return by calendar-day filing delay; 95% CIs"],
+        "Two-panel chart for 60-day net returns over SPY. Left shows equal- and amount-weighted "
+        "purchase means from trade date to filing entry. Right shows post-filing means across "
+        "five delay buckets, dropping sharply past 45 days.",
+    )  # fmt: skip
+    left, right = columns(fig, 2, 68, fig.body_top + 28, 240, (-0.5, 4.5), (-2.6, 2.6))
+    for i, panel in enumerate((left, right)):
+        panel.grid_y([-2, -1, 0, 1, 2], 0, labels=i == 0)
+        panel.horizontal(0, "dip")
+    left.head("trade to filing (% over SPY)")
+    right.head("by filing delay (% over SPY)")
+    frac_labels = ["trade", "25%", "50%", "75%", "filing"]
+    for i, (r, label) in enumerate(zip(fracs, frac_labels, strict=True)):
+        fig.text(left.x(i), left.top + left.height + 15, label, "small", "middle")
+        _whisker(fig, left, i - 0.12, r["weights"]["equal"]["mean"],
+                 r["weights"]["equal"]["se"], "c1")  # fmt: skip
+        _whisker(fig, left, i + 0.12, r["weights"]["amount"]["mean"],
+                 r["weights"]["amount"]["se"], "c2")  # fmt: skip
+    for i, b in enumerate(buckets):
+        fig.text(right.x(i), right.top + right.height + 15, b["label"], "small", "middle")
+        _whisker(fig, right, i, b["mean"], b["se"], "c1")
+    left.x_title("entry point (trade = not tradable)")
+    right.x_title("filing delay (calendar days)")
+    fig.legend(left.top + left.height + 54,
+               [("fc1", "equal weight, 95% CI"), ("fc2", "amount weight, 95% CI")])  # fmt: skip
+    fig.bottom += 40
+    return fig.render()

@@ -1,8 +1,8 @@
 # Does Buying What Members of Congress Bought Beat the Market After the Filing?
 
-Members of Congress must disclose their stock trades within 45 days, and anyone can follow those trades once the reports appear. We ask whether following them can work for an investor who only sees the public filing. We take 28,641 disclosed stock purchases and 29,433 sales filed by 359 members of both chambers from January 2014 to November 2026. We enter each at the close of the first trading day after its filing, and measure its return over SPY after costs. Nine trials, fixed before any price was read, cross three holds (20, 60 and 120 trading days) with three weights (equal, by amount and by member). No trial rejects the null under Holm's correction: the purchases' means range from −0.80% to −0.08%, and the smallest one-sided p-value is 0.58. Purchases do no better than the same members' sales, and no better than random tickers drawn on the same filing days. The purchases' best outcomes are also smaller than random tickers' at the 95th and 99th percentiles. Against random tickers of the same size, book-to-market and momentum, the purchases still show no edge, and their 99th percentile stays below the null's at 60 and 120 days. In an exploratory split, Senate purchases beat House purchases at 20 and 120 days, but the edge rests on a few senators with many trades, and it goes when each senator counts once. The result fits Belmont et al. (2022), who find no edge for purchases after the STOCK Act even at the trade date.
+Members of Congress must disclose their stock trades within 45 days, and anyone can follow those trades once the reports appear. We ask whether following them can work for an investor who only sees the public filing. We take 28,641 disclosed stock purchases and 29,433 sales filed by 359 members of both chambers from January 2014 to November 2026. We enter each at the close of the first trading day after its filing, and measure its return over SPY after costs. Nine trials, fixed before any price was read, cross three holds (20, 60 and 120 trading days) with three weights (equal, by amount and by member). No trial rejects the null under Holm's correction: the purchases' means range from −0.80% to −0.08%, and the smallest one-sided p-value is 0.58. Purchases do no better than the same members' sales, and no better than random tickers drawn on the same filing days. The purchases' best outcomes are also smaller than random tickers' at the 95th and 99th percentiles. Against random tickers of the same size, book-to-market and momentum, the purchases still show no edge, and their 99th percentile stays below the null's at 60 and 120 days. In an exploratory split, Senate purchases beat House purchases at 20 and 120 days, but the edge rests on a few senators with many trades, and it goes when each senator counts once. Measuring from the trade date itself (not tradable, an upper bound) also rejects zero of nine trials. Equal- and member-weighted purchases trail SPY before filing (−0.25% and −1.02%) and at every hold, while amount-weighted purchases show only a noisy pre-filing gain (+0.54%, p = 0.024) that fades before disclosure. Post-filing returns fall with filing delay at 60 and 120 days, but that slope comes from late filings trailing SPY rather than prompt filings beating it. The result fits Belmont et al. (2022), who find no edge for purchases after the STOCK Act even at the trade date.
 
-**Status:** Preprint. Work left: #1766 (returns from the trade date to the filing date, which would tell the paper's first two explanations apart).
+**Status:** Preprint. Work left: #1765 (factor-model alphas and an error for purchases minus sales that allows for their overlap), #1807 (state where the matched null differs from Daniel et al. (1997), and add a value-weighted match).
 
 ## Introduction
 
@@ -10,13 +10,14 @@ Since the STOCK Act of 2012, each member of Congress files a Periodic Transactio
 
 Earlier studies answer a different question. They measure returns from the trade date, which no outside investor could use, and most of them use data from before the STOCK Act. Their results also disagree, as the related work below shows. A test from the filing date, on recent data, with the design fixed in advance, is what an investor would need, and earlier work leaves it open.
 
-This paper makes four contributions:
+This paper makes six contributions:
 
 - a test of disclosed purchases from the day after their filing, net of costs, on 2014 to 2026 data from both chambers.
 - nine trials of hold and weight, fixed in code before any price was read, with Holm's correction across them.
 - two comparisons beyond the market: the same members' sales, and random tickers drawn on the same filing days.
 - a comparison of the tails with random tickers, as Belmont et al. (2022) did from the trade date.
 - an exploratory split of the House and the Senate.
+- a trade-date and filing-delay decay diagnostic (not tradable, an upper bound) that separates no edge from an edge spent before disclosure.
 
 The question is part of #814 in [`docs/research-questions.md`](../../docs/research-questions.md).
 
@@ -150,13 +151,59 @@ With the equal weight, Senate purchases beat House purchases at 20 days, by 0.67
 
 The member weight shows where the Senate's gap comes from. About 4,400 Senate purchases come from 38 senators, and one of them filed 22% of them. When each senator counts once, the Senate's mean falls to +0.31% at 20 days and to −0.55% at 120 days, and neither is far from zero. So the equal-weight gap rests on a few senators who trade often, not on senators as a group. A split that was chosen after the data, with three holds, a p-value near 0.015 and a mean carried by a few members, suggests where to look next. It does not show that following the Senate's filings would beat the market.
 
+## Do returns decay from the trade date to the filing date?
+
+A null after the filing date leaves two explanations open: members have no edge at all, or any edge is spent during the median 27-day wait before disclosure. To separate them, this section measures returns from the trade date and from intermediate points before the filing, and fits post-filing returns against the filing delay. Every trade-date and intermediate-entry result below is **not tradable, an upper bound**, because no outside investor observes the trade before its report appears. This diagnostic was added after the filing-date results were known (#1766), so it is post-hoc rather than pre-registered.
+
+**The dated sample.** Keeping stock purchases and sales filed from 2014-01-03 to 2026-11-29 with a plausible delay of 0 to 400 calendar days leaves 54,838 events: 26,893 purchases and 27,945 sales across 2,845 priced tickers. The filter drops 57 negative-delay date errors and 3,179 delays above 400 days. Of the kept purchases, 84.0% were filed within the STOCK Act's 45-day limit. The median delay is 27 days (quartiles 16 and 37, mean 46.2). Trade-date entry uses the close of the trade date itself (or the next trading day when the trade date falls on a weekend or holiday), and standard errors are clustered by trade week.
+
+**Table 6.** Trade-date abnormal returns over SPY (not tradable, an upper bound), in percent, with trade-week-clustered standard errors in brackets. Net returns deduct the same round-trip cost as Table 1. Gross returns are before costs for comparison with Belmont et al. (2022) and Ziobrowski et al. (2004, 2011). Purchase p-values are one-sided above zero, and differences from sales are two-sided.
+
+| Hold (days) | Weight | Net buys, % | p | Gross buys, % | p | Net sells, % | Net diff, % | p |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 20 | equal | −0.30 (0.12) | 0.99 | −0.16 (0.12) | 0.91 | +0.05 (0.15) | −0.35 | 0.07 |
+| 20 | amount | +0.35 (0.24) | 0.08 | +0.48 (0.24) | 0.024 | −0.27 (0.32) | +0.61 | 0.13 |
+| 20 | member | −0.84 (0.39) | 0.98 | −0.69 (0.39) | 0.96 | −0.18 (0.35) | −0.66 | 0.21 |
+| 60 | equal | −0.02 (0.22) | 0.53 | +0.12 (0.22) | 0.29 | +0.17 (0.37) | −0.18 | 0.67 |
+| 60 | amount | +0.89 (0.63) | 0.08 | +1.03 (0.63) | 0.051 | −0.41 (0.52) | +1.30 | 0.11 |
+| 60 | member | −0.81 (0.62) | 0.90 | −0.66 (0.62) | 0.86 | +0.19 (0.60) | −0.99 | 0.25 |
+| 120 | equal | −0.42 (0.28) | 0.93 | −0.29 (0.28) | 0.84 | −0.26 (0.40) | −0.16 | 0.74 |
+| 120 | amount | +0.23 (0.93) | 0.40 | +0.37 (0.93) | 0.35 | +0.27 (1.00) | −0.04 | 0.98 |
+| 120 | member | −1.35 (0.76) | 0.96 | −1.21 (0.76) | 0.94 | −0.15 (0.99) | −1.20 | 0.33 |
+
+Table 6 shows that moving entry back to the trade date does not rescue the average purchase. Zero of the nine net trade-date trials reject the null under Holm's correction. Under both the equal weight and the member weight, purchases earn negative net abnormal returns at every hold (−0.02% to −1.35%) and trail the same members' sales in every hold. Even before costs, equal-weighted purchases trail SPY at 20 days (−0.16%) and 120 days (−0.29%) and sit near zero at 60 days (+0.12%, p = 0.29). Measuring the pre-filing window directly confirms this: between the trade date and the filing entry, equal-weighted purchases trail SPY by −0.25% (standard error 0.11) before costs, and member-weighted purchases trail by −1.02% (0.44), whereas sales earn +0.14% (0.19) equal-weighted.
+
+Only the amount weight hints at positive pre-filing movement. Large-bracket purchases gain +0.54% (standard error 0.27, one-sided p = 0.024) before costs between the trade date and the filing entry, lifting their gross trade-date means to +0.48% at 20 days and +1.03% at 60 days. Yet the amount weight puts heavy weight on a small number of large trades, so its standard errors are wide. After costs, none of the three amount-weighted trade-date means reaches the 5% level (p = 0.077 at 20 and 60 days, p = 0.40 at 120 days), and none rejects under Holm's correction. Splitting the trade-date results by chamber tests the trade-date timing of Ziobrowski et al. (2004, 2011) under our 20- to 120-day event-study design over SPY. Unlike their 255-day trade-weighted calendar-time portfolios, neither chamber beats SPY significantly here. Equal-weighted House purchases earn −0.25%, −0.07% and −0.57% net (−0.11%, +0.07% and −0.43% gross) at 20, 60 and 120 days, and Senate purchases earn −0.54%, +0.23% and +0.23% net (−0.40%, +0.37% and +0.37% gross). Weighted by member, both chambers are negative at every hold (House −0.82% to −1.40%, Senate −0.23% to −1.07%).
+
+**Intermediate entry points.** Stepping entry across fractions of each trade's delay (0%, 25%, 50%, 75% and 100% of the trading days from trade to filing) gives the left panel of Figure 3. Equal-weighted 60-day net returns stay flat near zero throughout (−0.02%, +0.03%, +0.03%, −0.01% and −0.18%). Fixed calendar lags of 0 to 45 days after the trade show the same pattern (ranging from −0.13% to +0.03% at 60 days, and from −0.30% at lag 0 to +0.14% at lag 45 for 20 days). By contrast, amount-weighted 60-day returns fade from +0.89% (0.63) at the trade date to +0.49% (0.59) at a quarter of the delay, +0.03% (0.60) at halfway, and −0.36% (0.62) at filing, though every 95% confidence interval crosses zero. So there is no average edge decaying before disclosure, and at most an imprecise hint of pre-filing drift in large-dollar trades.
+
+**Figure 3.** Sixty-day net abnormal returns over SPY for purchases. Left: moving entry from the trade date (not tradable) through intermediate fractions to the filing date, equal- and amount-weighted. Right: equal-weighted post-filing returns split by calendar-day filing delay. Bars show 95% clustered confidence intervals.
+
+![Two-panel chart for 60-day net returns over SPY. Left shows equal- and amount-weighted purchase means from trade date to filing entry. Right shows post-filing means across five delay buckets, dropping sharply past 45 days.](media/decay.svg)
+
+**Do trades filed sooner do better?** Table 7 splits post-filing equal-weighted purchase returns into five delay buckets, and the right panel of Figure 3 plots the 60-day buckets. Regressing post-filing returns on calendar delay with filing-week-clustered standard errors yields negative slopes at 60 days (−0.22% per 30 days, standard error 0.07, two-sided p = 0.0025) and at 120 days (−0.23% per 30 days, p = 0.056). The same regressions on $\ln(1 + d)$ give −0.62% (p = 0.0003) at 60 days and −0.97% (p = 0.0011) at 120 days, while the 20-day slope is near zero (−0.05% per 30 days, p = 0.19). Restricting the regression to on-time filings within 45 days keeps a negative slope at 120 days (−2.08% per 30 days, p = 0.0097) and a smaller, non-significant one at 60 days (−0.59% per 30 days, p = 0.17). In indicator tests that account for shared filing weeks, purchases filed within the 27-day median outperform slower filings by +1.05 percentage points at 60 days (p = 0.0026) and +1.56 points at 120 days (p = 0.0032). On-time filings (0–45 days) also outperform late filings (>45 days) by +1.74 points at 60 days (p = $1.6 \times 10^{-5}$) and +1.68 points at 120 days (p = 0.044).
+
+**Table 7.** Equal-weighted post-filing net abnormal returns over SPY by calendar-day filing delay, in percent, with filing-week-clustered standard errors in brackets. The last two rows compare prompt with slower filings at the sample median (27 days) and the STOCK Act limit (45 days), using filing-week-clustered OLS on indicators.
+
+| Delay bucket (days) | 20d, n | 20d, % | 60d, n | 60d, % | 120d, n | 120d, % |
+| --- | --- | --- | --- | --- | --- | --- |
+| 0–7 | 2,046 | −0.28 (0.26) | 2,041 | +0.24 (0.49) | 1,997 | +1.95 (1.25) |
+| 8–15 | 3,445 | +0.13 (0.26) | 3,410 | +0.36 (0.40) | 3,373 | −0.11 (0.53) |
+| 16–30 | 8,487 | +0.05 (0.18) | 8,398 | +0.21 (0.32) | 8,298 | −0.13 (0.44) |
+| 31–45 | 5,260 | −0.02 (0.24) | 5,220 | −0.29 (0.32) | 5,159 | −1.42 (0.53) |
+| 46–400 (late) | 3,690 | −0.40 (0.25) | 3,690 | −1.64 (0.36) | 3,290 | −1.94 (0.78) |
+| $\le 27$ minus $> 27$ | 22,928 | +0.26 (0.19) | 22,759 | +1.05 (0.35) | 22,117 | +1.56 (0.53) |
+| $\le 45$ minus $> 45$ | 22,928 | +0.41 (0.28) | 22,759 | +1.74 (0.40) | 22,117 | +1.68 (0.84) |
+
+Crucially, however, Table 7 shows that this negative relationship does not mean prompt filings beat the market. Purchases filed within 27 days earn +0.07% at 20 days, +0.33% (0.29, one-sided p = 0.12) at 60 days, and +0.24% (0.42, p = 0.29) at 120 days. On-time filings within 45 days earn +0.01%, +0.10% and −0.26%. Even the fastest 0–7 day bucket earns −0.28% at 20 days, +0.24% at 60 days, and a noisy +1.95% (1.25, one-sided p = 0.059) at 120 days. The slope comes instead from the right tail of reporting delays. Purchases disclosed past 30 days, and especially late filings past the 45-day deadline, trail SPY sharply (−1.64% at 60 days, two-sided p = $4.1 \times 10^{-6}$, and −1.94% at 120 days, p = 0.013). Thus, faster disclosures avoid the drag of late filings, yet still provide no statistically significant edge over SPY after costs.
+
 ## Discussion
 
 The nine trials, the two comparisons and the tails agree: an investor who bought what members of Congress disclosed, on the day after each filing, would not have beaten SPY from 2014 to 2026. The purchases did no better than the same members' sales, or than random tickers on the same days. The first version of this paper, on reports from 2018 on, nearly all from the House, found the same. Its one hint, positive means with the amount weight, did not survive the longer sample, where all nine means are negative.
 
-Three explanations fit a null at the filing date. The first is that members have no edge, as Belmont et al. (2022) find from the trade date, and Eggers and Hainmueller (2013) find in members' whole portfolios. The second is that any edge is spent by the time the report is filed, a median of 28 days later. This paper cannot tell these two apart, because it does not measure returns from the trade date. The third is that an edge exists in a part of the sample that the averages hide, such as one chamber, a few members or a committee's industries. The owner split found nothing. The chamber split found Senate purchases ahead of House purchases, but the member weight places that gap on a few senators, which fits the third explanation for a few members, not for a chamber. The committee split waits for a dataset of committees.
+Three explanations fit a null at the filing date. The first is that members have no edge, as Belmont et al. (2022) find from the trade date, and Eggers and Hainmueller (2013) find in members' whole portfolios. The second is that any edge is spent by the time the report is filed, a median of 27 days later. The trade-date and decay tests in Table 6 and Figure 3 separate these two: equal-weighted and member-weighted purchases trail SPY before filing and across all holds from the trade date itself, which favours the first explanation over the second. Only amount-weighted purchases show a positive, noisy pre-filing gain (+0.54%, fading toward zero by halfway to filing), and none of the nine trade-date trials rejects under Holm's correction. Likewise, although post-filing returns decline with reporting delay in Table 7, the slope reflects underperformance of late filings rather than positive alpha in prompt ones. The third explanation is that an edge exists in a part of the sample that the averages hide, such as one chamber, a few members or a committee's industries. The owner split found nothing. The chamber split found Senate purchases ahead of House purchases after filing, but the member weight places that gap on a few senators, and neither chamber beats SPY from the trade date. The committee split waits for a dataset of committees.
 
-The result also bears on the products that sell copies of members' trades. A back-test that dates each trade at its execution measures returns that no outside investor could capture. This paper trades on the filing date instead, and counts every member's trades. Under that design, the copy did not beat the index from 2014 to 2026. This does not test the trade-date design of Ziobrowski et al. (2004, 2011), so it neither confirms nor refutes their earlier results.
+The result also bears on the products that sell copies of members' trades. A back-test that dates each trade at its execution measures returns that no outside investor could capture. This paper tests both dates on 2014 to 2026 data over 20 to 120 trading days: neither the tradable filing-date copy nor untradable trade-date entry beats SPY significantly in either chamber. Eggers and Hainmueller (2013) already found that Ziobrowski et al.'s (2004, 2011) trade-date edge had vanished in 2004–2008 before the STOCK Act, and our 2014–2026 trade-date results align with Belmont et al. (2022) after it.
 
 ## Limitations
 
@@ -171,7 +218,7 @@ The result also bears on the products that sell copies of members' trades. A bac
 
 ## Conclusion
 
-Buying the stocks that members of Congress disclosed, on the day after each filing, did not beat SPY from 2014 to 2026, after costs. None of nine trials, fixed in advance, rejects the null under Holm's correction, and all nine means are negative. The purchases did no better than the same members' sales, or than random tickers on the same days, and their best outcomes were smaller than random picks'. Against random tickers of the same size, book-to-market and momentum, the means still show no edge. Senate purchases did better than House purchases in an exploratory split, but only when a few senators with many trades carry the mean. The result fits Belmont et al. (2022), who found no edge from the trade date. For both chambers from 2014 to 2026, the public filings gave an outside investor no edge to trade on.
+Buying the stocks that members of Congress disclosed, on the day after each filing, did not beat SPY from 2014 to 2026, after costs. None of nine trials, fixed in advance, rejects the null under Holm's correction, and all nine means are negative. The purchases did no better than the same members' sales, or than random tickers on the same days, and their best outcomes were smaller than random picks'. Against random tickers of the same size, book-to-market and momentum, the means still show no edge. Senate purchases did better than House purchases in an exploratory split, but only when a few senators with many trades carry the mean. Moving entry back to the trade date (not tradable) still rejects zero of nine trials. Pooled equal- and member-weighted purchases trail SPY before filing and across every hold, and neither chamber beats SPY significantly from the trade date. Faster filings outperform late ones past 45 days, yet even prompt filings do not beat SPY. The result fits Belmont et al. (2022), who found no edge for purchases from the trade date. For both chambers from 2014 to 2026, the public filings gave an outside investor no edge to trade on.
 
 ## References
 
@@ -199,8 +246,15 @@ The matched null (#1764) has its own run. It pulls each company's share count an
 uv run python scripts/congress_matched_run.py --staging <staging>
 ```
 
+The trade-date and filing-delay decay study (#1766) merges its `decay-*` rows into `results.jsonl`, keeping the main study's rows intact, and feeds Figure 3 (`media/decay.svg`). Pass `--no-pull` to read the existing cached Yahoo prices without pulling again:
+
+```bash
+uv run python scripts/congress_decay_run.py --staging <staging> --no-pull
+uv run python scripts/paper_figures.py
+```
+
 The run pulls each ticker's prices into the local pull cache (`~/.cache/open-familyoffice/backtests/shared`), records the nine trials in a ledger beside it, and writes `results.jsonl`. The null's draws use the seed 976. Prices that Yahoo revises later can move the results slightly. The results here are from prices pulled on 2026-12-04.
 
 ### The models' part
 
-An agent built on Claude Opus 5.5 proposed the design from the issue's plan and the four reviews, wrote the code and ran it, and wrote this paper. Another agent built on the same model ran it again on the full sample from 2014, found the bad prices and added the floor and the chamber split. The maintainer chose to run the first pull of the data, and to pull it locally rather than on Modal.
+An agent built on Claude Opus 5.5 proposed the design from the issue's plan and the four reviews, wrote the code and ran it, and wrote this paper. Another agent built on the same model ran it again on the full sample from 2014, found the bad prices and added the floor and the chamber split. An agent built on Gemini 4 Neon added the trade-date and filing-delay decay study (#1766), Figure 3, and the corresponding text. The maintainer chose to run the first pull of the data, and to pull it locally rather than on Modal.
