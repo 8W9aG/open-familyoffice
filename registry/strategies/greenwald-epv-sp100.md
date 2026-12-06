@@ -1,0 +1,51 @@
+# Greenwald's earnings power value against asset value on the S&P 100
+
+A pre-registered single trial for `#806`, from `docs/literature/value-investing-graham-buffett.md`. All parameters were fixed before running the backtest.
+
+## In brief
+
+- **Claim:** Holding S&P 100 stocks priced well below the smaller of their earnings power value (EPV) and book value beats the universe.
+- **Rule:** Each quarter, hold in equal shares every S&P 100 member whose price is at most 75% of `min(EPV, book value)` per share.
+- **Result:** Sharpe +0.61 against 1/N's +0.73 and buy-and-hold's +0.82 from 2011 to 2026, with a −47.8% drawdown; verdict `candidate` (DSR 0.992, 1 trial), but fails `StepM` and `excess after costs and tax`.
+
+## The rule and pre-registered trial choices
+
+- **Universe:** the 157 S&P 100 tickers of `graham-defensive`, gated by point-in-time `member(sp100) > 0`.
+- **Asset value:** stockholders' equity (`equity`) and Graham's net current asset value (`current_assets - liabilities - preferred_stock`), each per share from `sec-xbrl` as filed. Reproduction cost beyond the balance sheet needs judgement and is left out.
+- **Earnings power value (EPV):** 5-year mean of `operating_income * (1 - tax_rate) + depreciation - capex`, divided by `cost_of_capital` (`0.08`), bridged to equity via cash and short-term investments less debt, preferred stock and minority interest. Effective tax rate is `1 - net_income / pretax_income` bounded to `[0, 0.5]`, falling back to `0.25` when pretax income is non-positive or missing.
+- **Signal:** hold long in equal shares every member with positive `floor = min(epv, book)` and `price / floor <= 0.75`, scored by discount `1 - price / floor`. Idle cash earns three-month Treasury bills (`DTB3`).
+- **Trial choices (#7):** `cost_of_capital = 0.08` (the book shows 6%, 8% and 12%), `years = 5` (for EPV averaging and the 5-year franchise ROC check), `max_price_to_floor = 0.75`, and `near = 0.15` for the three-case report. Testing other rates or adding a franchise filter requires new recorded trials in the same family.
+
+## Backtest result
+
+`uv run python scripts/backtest.py greenwald-epv-sp100 --verbose`, from 2011-04-04 to 2026-12-04 (3,942 periods, 1 trial): **`candidate`**.
+
+| Metric | Strategy, net | Buy and hold | 1/N |
+| --- | ---: | ---: | ---: |
+| Total | +913.2% | +1,149.1% | — |
+| A year | +15.9% | +17.5% | +12.0% |
+| Volatility | 28.0% | 20.2% | — |
+| Sharpe ratio | +0.61 | +0.82 | +0.73 |
+| Sortino ratio | +0.88 | +1.15 | — |
+| Max drawdown | −47.8% | −33.1% | −38.2% |
+
+- **Key metrics:** costs 49.8% of capital (4% of gross Sharpe), turnover 0.8% a rebalance, mean gross exposure 76.0%, time in market 76.0%, capital efficiency +22.4%, DSR 0.992 (over 1 trial against 0.95), beta 0.82 to the market (0.83 down, 0.80 up), excess over SPY +0.000126 a period.
+- **Checks:** passed `look-ahead oracle`, `deflated Sharpe ratio`, `position`, `risk-free rate`, `tax`, `regulated venues`, `crisis windows`, `trading speed`, `competitor`, and `after the source` (all 3,942 periods follow the 2001 publication). Failed `StepM` (does not reject zero alpha at 10% FWER) and `excess after costs and tax` (−0.000088 a period vs 1/N).
+- **Warnings:** `survivorship` fired (on 2011-04-04 only 93 of the S&P 100's about 100 members have prices here, so at least 7 are missing) and `tail exponent` fired (lower tail exponent 2.32 ± 0.17).
+- **Reading:** The `candidate` verdict reflects positive risk-adjusted absolute returns over one trial, not skill over the benchmark. The screen trailed both buy-and-hold and 1/N in Sharpe ratio with a deeper drawdown (−47.8% vs −38.2%). Asset-value screens also pick distressed firms, so missing delistings flatter this backtest.
+
+## S&P 100 `sec-xbrl` screen snapshot
+
+Running `open-familyoffice greenwald` on the 157-ticker S&P 100 store at `R = 8%`, 5-year window, and ±15% near band scores **112** stocks (45 unscored are mainly financials lacking standard operating income or capex lines, or firms with fewer than five annual XBRL filings):
+
+- **All 112 scored:** `below` = 35, `near` = 10, `above` = 67; 5-year franchise (`ROC > 8%` all 5 years) = 62.
+- **Current 72 scored S&P 100 members:** `below` = 19, `near` = 7, `above` = 46; franchise = 40.
+- **Net current asset value (NCAV):** 14 stocks have positive NCAV, and 0 trade below NCAV.
+- **Current S&P 100 stocks at `P/Floor <= 0.75`:** 1 stock (`CMCSA`: price $24.45, book $44.85, EPV $113.82, case `above`, franchise `yes`, `P/Floor = 0.55x`).
+
+## Limits and caveats
+
+- **Survivorship bias:** Yahoo Finance omits delisted stocks, and asset-value screens concentrate in distressed names (#830).
+- **Short XBRL history:** SEC XBRL filings start around 2009, leaving no pre-2011 history for a 5-year window.
+- **Share-basis caveats:** Backfilled Yahoo closes are split-adjusted to the pull date while historical XBRL share counts are as-filed (`actions.py`). Dual-class cover-page share counts and post-merger wholly-owned subsidiary filings (e.g. `DD.OLD`, `HNZ`) can distort per-share figures on departed tickers.
+- **No reproduction cost:** Capitalizing intangible assets beyond book equity requires analyst judgement and is omitted.
