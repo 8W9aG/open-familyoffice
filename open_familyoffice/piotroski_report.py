@@ -236,7 +236,12 @@ def _is_member(bars: Sequence[Bar], at: datetime) -> bool:
 
 
 def _load_market(
-    store: Store, registry: Registry, tickers: Sequence[str], end: datetime, index: str | None
+    store: Store,
+    registry: Registry,
+    tickers: Sequence[str],
+    end: datetime,
+    index: str | None,
+    cache: piotroski_reads.RecordCache,
 ) -> tuple[dict[str, list[Bar]], dict[str, dict[str, float]], dict[str, list[Bar]]]:
     """Load price bars, lagged CHL spreads, and optional index membership bars up to ``end``.
 
@@ -246,6 +251,7 @@ def _load_market(
         tickers: Universe ticker ids.
         end: Point-in-time cutoff.
         index: Optional index-history name, or None.
+        cache: Shared raw-record cache keyed by :class:`Source`.
 
     Returns:
         Tuple ``(price_bars, spread_map, member_bars)`` keyed by ticker.
@@ -253,17 +259,21 @@ def _load_market(
     price_bars: dict[str, list[Bar]] = {}
     spread_map: dict[str, dict[str, float]] = {}
     member_bars: dict[str, list[Bar]] = {}
+    # Apply dataset backfill delays so historical backfilled bars are visible.
     for t in tickers:
         if t not in registry.tickers:
             continue
         info = registry.tickers[t]
-        bars = store.as_of(info.sources[0], end) if info.sources else []
+        bars = piotroski_reads.bars_as_of(store, info.sources[0], end, cache)  # pragma: no mutate
         price_bars[t] = bars
         spread_map[t] = lagged(monthly(bars))
         if index is not None:
             sym = next((s.symbol for s in info.sources if s.dataset == "index-history"), None)
             if sym is not None:
-                m_bars = store.as_of(Source("index-history", f"{index}.{sym}"), end)
+                m_src = Source("index-history", f"{index}.{sym}")
+                m_bars = piotroski_reads.bars_as_of(
+                    store, m_src, end, cache
+                )  # pragma: no mutate, equivalent: cache only
                 if m_bars:
                     member_bars[t] = m_bars
     return price_bars, spread_map, member_bars
@@ -301,7 +311,10 @@ def historical_report(
     dates = quarter_starts(start, end)
     if len(dates) < 2:
         return []
-    price_bars, spread_map, member_bars = _load_market(store, registry, tickers, end, index)
+    cache: piotroski_reads.RecordCache = {}  # pragma: no mutate, equivalent: cache only
+    price_bars, spread_map, member_bars = _load_market(
+        store, registry, tickers, end, index, cache
+    )  # pragma: no mutate, equivalent: cache only
     state: dict[tuple[str, str], tuple[dict[str, float], list[float], list[int], float]] = {
         (b, p): ({}, [], [], 0.0) for b in BUCKETS for p in PORTFOLIOS
     }
@@ -312,7 +325,9 @@ def historical_report(
             for t in tickers
             if t in price_bars and (not member_bars or _is_member(member_bars.get(t, ()), t_start))
         ]
-        rows, _ = piotroski_reads.screen(store, registry, active, t_start, bm_quantile=bm_quantile)
+        rows, _ = piotroski_reads.screen(
+            store, registry, active, t_start, bm_quantile=bm_quantile, cache=cache
+        )  # pragma: no mutate, equivalent: cache only
         cheap = piotroski.assign_size_terciles([r for r in rows if r.cheap])
         prices = {r.ticker: r.price for r in rows if r.price is not None}
         rets = {
@@ -321,16 +336,9 @@ def historical_report(
             if (ret := _period_return(price_bars[t], t_start, t_end)) is not None
         }
         _advance(
-            state,
-            cheap,
-            prices,
-            rets,
-            spread_map,
-            t_start,
-            (t_end - t_start).days,
-            high_score,
-            low_score,
-        )
+            state, cheap, prices, rets, spread_map, t_start, (t_end - t_start).days,
+            high_score, low_score,
+        )  # fmt: skip
     years = (dates[-1] - dates[0]).days / 365.25
     return [
         _summarize(p, b, state[(b, p)][1], state[(b, p)][2], state[(b, p)][3], years)

@@ -1,0 +1,35 @@
+name: Piotroski F-score long-short (8-9 vs 0-1) among cheap S&P 100 stocks
+description: "Piotroski's (2000) long-short F-score screen on the S&P 100 (#811). Each quarter it scores every point-in-time S&P 100 member on all nine binary financial statement signals from sec-xbrl as filed, cuts the cheap universe on the prior year's top book-to-market quintile (80th percentile, zero look-ahead), and holds high scores (8-9) long (+50% equal weight) against low scores (0-1) short (-50% equal weight), sitting in three-month Treasury bills whenever either leg is empty. The universe is graham-defensive's 157 current and surviving or Alpha Vantage former S&P 100 members (#1352), so survivorship bias remains and removes the delisted low-score firms that drive much of the short leg's return. Benchmark is cash (DTB3). XBRL history starts around 2009 so scores begin around 2012, after Piotroski's 2000 publication. It is prelive: it trades nothing until promoted."
+horizon: quarterly
+status: prelive
+benchmark: cash
+family: piotroski-f-score-sp100
+source:
+  cite: Piotroski (2000)
+  sample_end: 1996
+  published: 2000
+tickers: [AAPL, ABBV, ABT, ACN, ADBE, AMAT, AMD, AMGN, AMT, AMZN, ANET, AVGO, AXP, BA, BAC, BKNG, BLK, BMY, BNY, BRK-B, C, CAT, CMCSA, COF, COP, COST, CRM, CSCO, CVS, CVX, DE, DELL, DHR, DIS, DUK, EMR, FDX, GD, GE, GEV, GILD, GM, GOOG, GOOGL, GS, HD, IBM, INTC, INTU, ISRG, JNJ, JPM, KO, LIN, LLY, LMT, LOW, LRCX, MA, MCD, MDLZ, MDT, META, MMM, MO, MRK, MS, MSFT, MU, NEE, NFLX, NOW, NVDA, ORCL, PANW, PEP, PFE, PG, PLTR, PM, QCOM, RTX, SBUX, SCHW, SNDK, SO, T, TMO, TMUS, TSLA, TXN, UBER, UNH, UNP, UPS, USB, V, VZ, WFC, WMT, XOM, AEP, AES, AIG, ALL, APA, BAX, BIIB, CHTR, CI, CL.N, CPB, CTSH, DVN, EBAY, ETR, EXC, F, FCX, HAL, HIG, HON, HPQ, IP, KHC, KMI, MET, NKE, NOV, NSC, OXY, PYPL, RF, SLB, SPG, TGT, TJX, WMB, WY, XRX, AGN, AVP, BHI, CELG, COV, DD.OLD, DWDP, DD, HNZ, HSH, MER, RTN, TWX, WAG, WBA, AA.OLD, DOW]
+wanted:
+  - dataset: delisted S&P 100 members' prices
+    provider: CRSP or Norgate Data
+    access: paid
+    adds: "Prices and delisting returns of past members that were delisted or whose symbol now names another company (#830)."
+    expected: "Restores the low-score distressed delistings that survivorship bias removes from the short leg."
+    impact: high
+  - dataset: stock-level short borrow fee history
+    provider: Interactive Brokers SLB or Markit Securities Finance
+    access: paid
+    adds: "Historical daily borrow fees per stock instead of the 0.20%/yr general-collateral default."
+    expected: "Prices hard-to-borrow distressed low-score shorts accurately."
+    impact: high
+parameters:
+  bm_quantile: 0.8
+  high_score: 8
+  low_score: 1
+  zero: 0
+rule:
+  score: "difference(piotroski(score) >= $high_score, piotroski(score) <= $low_score)"
+  when: "member(sp100) > $zero and piotroski(cheap, bm_quantile) > $zero and (piotroski(score) >= $high_score or piotroski(score) <= $low_score)"
+  sizing:
+    weights: equal
+    side: long_short

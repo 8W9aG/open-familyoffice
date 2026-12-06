@@ -1,0 +1,32 @@
+name: Piotroski F-score high (8-9) among cheap S&P 100 stocks
+description: "Piotroski's (2000) long-only high F-score screen on the S&P 100 (#811). Each quarter it scores every point-in-time S&P 100 member on all nine binary financial statement signals from sec-xbrl as filed (ROA, CFO, delta ROA, accrual, delta leverage, delta liquidity, split-adjusted equity offer, delta gross margin, and delta asset turnover) summed with unit weights from 0 to 9. It cuts the cheap universe on the prior year's cross-sectional top book-to-market quintile (80th percentile, zero look-ahead) and holds in equal shares every cheap member with F-score 8 or 9, holding three-month Treasury bills when none qualify. The universe is graham-defensive's 157 current and surviving or Alpha Vantage former S&P 100 members (#1352), so survivorship bias remains. XBRL history begins around 2009 and delta ROA needs three annual balance sheets, so scores start around 2012, entirely after Piotroski's 2000 publication. It is prelive: it trades nothing until promoted."
+horizon: quarterly
+status: prelive
+source:
+  cite: Piotroski (2000)
+  sample_end: 1996
+  published: 2000
+tickers: [AAPL, ABBV, ABT, ACN, ADBE, AMAT, AMD, AMGN, AMT, AMZN, ANET, AVGO, AXP, BA, BAC, BKNG, BLK, BMY, BNY, BRK-B, C, CAT, CMCSA, COF, COP, COST, CRM, CSCO, CVS, CVX, DE, DELL, DHR, DIS, DUK, EMR, FDX, GD, GE, GEV, GILD, GM, GOOG, GOOGL, GS, HD, IBM, INTC, INTU, ISRG, JNJ, JPM, KO, LIN, LLY, LMT, LOW, LRCX, MA, MCD, MDLZ, MDT, META, MMM, MO, MRK, MS, MSFT, MU, NEE, NFLX, NOW, NVDA, ORCL, PANW, PEP, PFE, PG, PLTR, PM, QCOM, RTX, SBUX, SCHW, SNDK, SO, T, TMO, TMUS, TSLA, TXN, UBER, UNH, UNP, UPS, USB, V, VZ, WFC, WMT, XOM, AEP, AES, AIG, ALL, APA, BAX, BIIB, CHTR, CI, CL.N, CPB, CTSH, DVN, EBAY, ETR, EXC, F, FCX, HAL, HIG, HON, HPQ, IP, KHC, KMI, MET, NKE, NOV, NSC, OXY, PYPL, RF, SLB, SPG, TGT, TJX, WMB, WY, XRX, AGN, AVP, BHI, CELG, COV, DD.OLD, DWDP, DD, HNZ, HSH, MER, RTN, TWX, WAG, WBA, AA.OLD, DOW]
+wanted:
+  - dataset: delisted S&P 100 members' prices
+    provider: CRSP or Norgate Data
+    access: paid
+    adds: "Prices and delisting returns of past members that were delisted or whose symbol now names another company (#830)."
+    expected: "Removes survivorship bias, which flatters long-only value screens that pick distressed stocks."
+    impact: high
+  - dataset: US small- and mid-cap sec-xbrl and survivor-free prices
+    provider: SEC EDGAR and CRSP or Norgate Data
+    access: paid
+    adds: "Small and thinly followed US equities beyond the S&P 100, with full delisting history."
+    expected: "Tests Piotroski's primary domain, where 59% of cheap firms are small and analyst coverage is sparse."
+    impact: high
+parameters:
+  bm_quantile: 0.8
+  high_score: 8
+  zero: 0
+rule:
+  score: "piotroski(score)"
+  when: "member(sp100) > $zero and piotroski(cheap, bm_quantile) > $zero and piotroski(score) >= $high_score"
+  sizing:
+    weights: equal
+    side: long
