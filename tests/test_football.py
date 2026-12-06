@@ -61,9 +61,36 @@ def test_an_odds_column_names_its_bookmaker_stage_and_outcome(column, parts):
     assert football.ODDS.match(column).groups() == parts
 
 
-@pytest.mark.parametrize("column", ["B365>2.5", "FTHG", "HTR", "PSX", "AHh", "B365H2"])
+@pytest.mark.parametrize(
+    "column",
+    ["B365>2.5", "FTHG", "HTR", "PSX", "AHh", "B365H2", "BbAvCH", "BbMxCA", "BbAv>2.5", "Bb1X2"],
+)
 def test_other_columns_are_not_odds(column):
     assert football.ODDS.match(column) is None
+    assert football.BETBRAIN.match(column) is None
+
+
+def test_betbrain_average_and_maximum_columns_are_read_as_pre_closing_avg_and_max():
+    # 2005/06–2018/19 header form: Betbrain BbAv/BbMx columns, plus non-1X2 and closing variants.
+    old_betbrain = (
+        "Div,Date,HomeTeam,AwayTeam,FTHG,FTAG,FTR,B365H,B365D,B365A,"
+        "Bb1X2,BbMxH,BbAvH,BbMxD,BbAvD,BbMxA,BbAvA,BbAv>2.5,BbAvCH,BbMxCA\n"
+        "E0,13/08/05,Aston Villa,Bolton,2,2,D,2.30,3.25,3.00,"
+        "40,2.45,2.28,3.40,3.21,3.20,2.95,1.85,2.50,3.50\n"
+        "E0,14/08/05,Arsenal,Newcastle,2,0,H,1.40,4.20,8.00,"
+        "40,1.0,x,,3.90,9.50,8.10,1.70,1.50,9.00\n"
+    )
+    first, second = football.rows(old_betbrain, "E0", "0506")
+    assert first["odds"] == {
+        "B365.pre.H": 2.3, "B365.pre.D": 3.25, "B365.pre.A": 3.0,
+        "Max.pre.H": 2.45, "Avg.pre.H": 2.28,
+        "Max.pre.D": 3.4, "Avg.pre.D": 3.21,
+        "Max.pre.A": 3.2, "Avg.pre.A": 2.95,
+    }  # fmt: skip
+    assert second["odds"] == {
+        "B365.pre.H": 1.4, "B365.pre.D": 4.2, "B365.pre.A": 8.0,
+        "Avg.pre.D": 3.9, "Max.pre.A": 9.5, "Avg.pre.A": 8.1,
+    }  # fmt: skip
 
 
 def test_a_file_without_a_needed_column_is_refused():
@@ -185,8 +212,17 @@ def test_the_command_line_pulls_each_season_into_the_store(monkeypatch, tmp_path
 def test_a_short_row_missing_its_home_team_or_its_date_is_skipped():
     teams_last = "Date,AwayTeam,HomeTeam\n11/08/2023,B\n12/08/2023,B,A\n"
     assert [r["home"] for r in football.rows(teams_last, "E0", "2324")] == ["A"]
+    away_last = "Date,HomeTeam,AwayTeam\n11/08/2023,A\n12/08/2023,A,B\n"
+    assert [r["away"] for r in football.rows(away_last, "E0", "2324")] == ["B"]
     date_last = "HomeTeam,AwayTeam,Date\nA,B\nC,D,12/08/2023\n"
     assert [r["home"] for r in football.rows(date_last, "E0", "2324")] == ["C"]
+
+
+def test_a_row_with_only_one_goal_column_keeps_the_other_as_none():
+    text = "Date,HomeTeam,AwayTeam,FTHG,FTAG\n11/08/2023,A,B,2,\n12/08/2023,C,D,,1\n"
+    first, second = football.rows(text, "E0", "2324")
+    assert (first["home_goals"], first["away_goals"]) == (2, None)
+    assert (second["home_goals"], second["away_goals"]) == (None, 1)
 
 
 def test_save_makes_the_store_s_folders_and_writes_sorted_json(tmp_path):

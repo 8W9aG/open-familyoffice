@@ -10,7 +10,7 @@ This revision changes one thing again: the weighting. It keeps the same three me
 
 - **Claim:** Inverse-volatility weights give three football betting rules a higher Sharpe ratio over cash than equal weights gave the same rules.
 - **Rule:** Hold `football-promoted-away-start`, `football-odds-dispersion` and `football-relegation-sensitive-games`, weighted in inverse proportion to their volatility over 500 dates, with weekly rebalancing.
-- **Result:** Sharpe +0.12 and +2.2% a year, against bills' +1.9% a year, from 2000 to 2026, with a drawdown of 5%; rejected.
+- **Result:** Sharpe -0.07 and +1.6% a year, against bills' +1.9% a year, from 2000 to 2026, with a drawdown of 9%; rejected.
 
 ## The claim
 
@@ -94,3 +94,5 @@ Three weightings of these three rules have now been tried: HRP (+0.13), 1/N (+0.
 ## Literature issues opened
 
 None. Maillard, Roncalli and Teïletche (2010) are reviewed in `docs/literature/equal-risk-contribution.md`.
+
+**2026-12-06 (#1443):** Rerun after `BbAv`/`BbMx` (2005/06–2018/19) gave `football-odds-dispersion` 598 bets from 2005 onward. Across 5,322 match dates (`2000-08-11` to `2026-05-24`) and 1,312 bets in all, return falls to +51.9% (+1.63%/yr vs cash +60.8% / +1.86%/yr), volatility 2.60%, max drawdown −8.6%, Sharpe −0.07, DSR 0.356, mean excess −0.000009/period, mean exposure 0.04%. Verdict remains `rejected`.

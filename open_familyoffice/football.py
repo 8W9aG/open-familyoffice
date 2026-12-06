@@ -13,7 +13,10 @@ B365 is Bet365, and the outcome is the home team (H), the draw (D) or the away t
 notes say the earlier odds are taken "after market opening". That is Friday afternoon for a
 weekend match and Tuesday afternoon for a midweek one, without the minute. Closing odds
 exist for every bookmaker from 2019/20. Pinnacle's home, draw and away closing odds go back
-to 2012/13 (``docs/literature/football-data.md``).
+to 2012/13 (``docs/literature/football-data.md``). Seasons from 2005/06 to 2018/19 give
+Betbrain's market average and maximum as ``BbAv`` and ``BbMx``. Those are pre-closing only,
+with no closing form in the site's notes. :func:`rows` stores them as ``Avg`` and ``Max``
+(#1443).
 
 **The time.** Each file gives the date as dd/mm/yy or dd/mm/yyyy. From 2019/20 it also gives
 the kickoff as HH:MM in UK time, which :func:`rows` turns into UTC. Before 2019/20 a row has
@@ -41,6 +44,10 @@ PRE, CLOSING = "pre", "closing"  # an odds column's stage
 # A bookmaker's odds column: its code, an optional C for the closing odds, and the outcome.
 # The codes are those of the site's notes, longest first, so that BFE is not read as BF.
 ODDS = re.compile(r"^(BFE|B365|1XB|Avg|Max|BF|BS|BW|GB|IW|LB|PS|SB|SJ|SO|SY|VC|WH)(C?)([HDA])$")
+# Earlier seasons (2005/06 to 2018/19) give Betbrain's average and maximum as BbAv and BbMx.
+# They have no closing form in the site's notes (#1443).
+BETBRAIN = re.compile(r"^(BbAv|BbMx)([HDA])$")
+BETBRAIN_AS = {"BbAv": "Avg", "BbMx": "Max"}
 SEASON = re.compile(r"^\d{4}$")  # such as 2324 for 2023/24, the site's form
 NEEDED = ("Date", "HomeTeam", "AwayTeam")  # the columns a match row can't do without
 MATCHES = "matches"  # the store's folder of each division's match rows
@@ -107,6 +114,24 @@ def _number(text: str | None) -> float | None:
         return None
 
 
+def _odds_key(column: str) -> str | None:
+    """One column's ``<bookmaker>.<stage>.<outcome>`` key, or None if not 1X2 odds (#1443).
+
+    Args:
+        column: A CSV header column name.
+
+    Returns:
+        The normalised odds key, or None.
+    """
+    if m := ODDS.match(column):
+        book, closing, outcome = m.groups()
+        return f"{book}.{CLOSING if closing else PRE}.{outcome}"
+    if m := BETBRAIN.match(column):
+        book, outcome = m.groups()
+        return f"{BETBRAIN_AS[book]}.{PRE}.{outcome}"
+    return None
+
+
 def rows(text: str, division: str, season: str) -> list[dict[str, Any]]:
     """One season file's matches, as match rows.
 
@@ -129,7 +154,7 @@ def rows(text: str, division: str, season: str) -> list[dict[str, Any]]:
     missing = [c for c in NEEDED if c not in columns]
     if missing:
         raise ValueError(f"{division} {season}: no column {', '.join(missing)}")
-    odds = {c: m.groups() for c in columns if (m := ODDS.match(c))}
+    odds = {c: key for c in columns if (key := _odds_key(c))}
     out = []
     for line in reader:
         home, away = (line.get("HomeTeam") or "").strip(), (line.get("AwayTeam") or "").strip()
@@ -142,10 +167,10 @@ def rows(text: str, division: str, season: str) -> list[dict[str, Any]]:
             local = datetime.strptime(f"{day.isoformat()} {clock}", "%Y-%m-%d %H:%M")
             kickoff = local.replace(tzinfo=UK).astimezone(UTC).isoformat()
         prices = {}
-        for column, (book, closing, outcome) in odds.items():
+        for column, key in odds.items():
             price = _number(line.get(column))
             if price is not None and price > 1:  # a decimal price is above 1, else a gap
-                prices[f"{book}.{CLOSING if closing else PRE}.{outcome}"] = price
+                prices[key] = price
         goals = [_number(line.get(c)) for c in ("FTHG", "FTAG")]
         out.append({
             "division": division, "season": season, "date": day.isoformat(),

@@ -3,7 +3,7 @@
   "fingerprint": "a519b942f2653d508e564e3fc80abce1d45e49204054cee1fa869ecd7f9f8730",
   "family": "football-flb-calibration",
   "context": "880fbb74a300f448eaf01a7a500165b3c4111003dccfc0dee93763eda3fe8201",
-  "run": "2026-12-04T22:10:56.739081+00:00",
+  "run": "2026-12-06T19:52:01.862562+00:00",
   "start": "2003-03-09T00:00:00+00:00",
   "end": "2026-05-24T00:00:00+00:00",
   "periods": 3173,
@@ -17,7 +17,7 @@
     {
       "name": "deflated Sharpe ratio",
       "passed": false,
-      "reason": "DSR 0.471 against the level 0.95, over 5 trial(s)"
+      "reason": "DSR 0.453 against the level 0.95, over 5 trial(s)"
     },
     {
       "name": "StepM",
@@ -62,7 +62,7 @@
     {
       "name": "betting benchmarks",
       "passed": true,
-      "reason": "strategy ROI +0.84% vs random-bet null -7.80% (mean margin 5.09%) and favourite -2.48%"
+      "reason": "strategy ROI +0.84% vs random-bet null -9.58% (mean margin 6.44%) and favourite -3.30%"
     },
     {
       "name": "crisis windows",
@@ -100,7 +100,7 @@
     "costs": 2.5861501101487763,
     "mean gross exposure": 0.01524739993696817,
     "time in market": 0.5275764260951781,
-    "dsr": 0.47057715850628123,
+    "dsr": 0.453270041336112,
     "sharpe": 0.02594076692051703,
     "sharpe, excess": 0.013096129335072914,
     "bets": 4838.0,
@@ -111,9 +111,9 @@
     "closing brier score": 0.5609773975341189,
     "clv": -0.0005049780173166879,
     "clv beat rate": 0.49772890270141046,
-    "random null roi": -0.07795231030752588,
-    "mean margin": 0.050907042543980326,
-    "favourite roi": -0.024787528975428838
+    "random null roi": -0.0958445350885325,
+    "mean margin": 0.06444599478019668,
+    "favourite roi": -0.03303017521090201
   },
   "out of sample": {
     "cite": "Angelini and De Angelis (2019)",
