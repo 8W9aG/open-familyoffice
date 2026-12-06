@@ -2,7 +2,7 @@
 
 Greenblatt's spin-off rule (``docs/literature/stock-market-genius.md``) checks the Form 10
 first for insiders' incentive plans and debt moved onto the spinco. This module uses
-:func:`open_familyoffice.filings.section` (#568) to isolate those sections and extract:
+:func:`open_familyoffice.filings.section` (#568) to isolate those sections.
 
 - :data:`INCENTIVE_SHARE`: equity share reserved for the spinco's incentive plan. It reads
   a direct percentage of outstanding shares, or divides authorized shares by expected shares.
@@ -18,12 +18,12 @@ import re
 
 from open_familyoffice import filings
 
-INCENTIVE_SHARE = "incentive share"  # fraction of spinco equity reserved for incentive plans
-PRO_FORMA_DEBT = "pro forma debt"  # pro forma total debt moved to the spinco, in USD
-DEBT_TO_EQUITY = "debt to equity"  # pro forma debt divided by pro forma total equity
-DEBT_TO_ASSETS = "debt to assets"  # pro forma debt divided by pro forma total assets
+INCENTIVE_SHARE = "incentive share"  # Equity share reserved for incentive plans.
+PRO_FORMA_DEBT = "pro forma debt"  # Pro forma total debt moved to the spinco, in USD.
+DEBT_TO_EQUITY = "debt to equity"  # Pro forma debt divided by pro forma total equity.
+DEBT_TO_ASSETS = "debt to assets"  # Pro forma debt divided by pro forma total assets.
 
-MIN_SECTION_WORDS = 40  # skips TOC entries while keeping compact Capitalization tables
+MIN_SECTION_WORDS = 40  # Skips TOC entries while keeping compact Capitalization tables.
 _NO_OPEN = r"(?<!“)(?<!“ )(?<!\")(?<!\" )"
 _NO_CLOSE = r"(?!\s*[”\"])"
 
