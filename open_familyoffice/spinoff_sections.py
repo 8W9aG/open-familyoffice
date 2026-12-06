@@ -1,15 +1,11 @@
 """Form 10 section parsing for spin-off incentive plans and pro forma debt (#881).
 
-Greenblatt's spin-off rule (``docs/literature/stock-market-genius.md``) checks the Form 10
-first for insiders' incentive plans and debt moved onto the spinco. This module uses
-:func:`open_familyoffice.filings.section` (#568) to isolate those sections.
+Greenblatt checks the Form 10 first for incentive plans and spinco debt (#759).
+This module isolates those sections with :func:`open_familyoffice.filings.section` (#568).
 
-- :data:`INCENTIVE_SHARE`: equity share reserved for the spinco's incentive plan. It reads
-  a direct percentage of outstanding shares, or divides authorized shares by expected shares.
-- :data:`PRO_FORMA_DEBT`: pro forma total debt in USD from the Capitalization or Pro Forma
-  Balance Sheet tables. It falls back to Description of Material or Certain Indebtedness.
-- :data:`DEBT_TO_EQUITY` and :data:`DEBT_TO_ASSETS`: pro forma debt over pro forma total
-  equity and total assets. Each field is emitted only when its denominator is positive.
+- :data:`INCENTIVE_SHARE`: equity share reserved for the spinco's incentive plan.
+- :data:`PRO_FORMA_DEBT`: pro forma total debt moved to the spinco, in USD.
+- :data:`DEBT_TO_EQUITY` and :data:`DEBT_TO_ASSETS`: pro forma debt over equity and assets.
 """
 
 from __future__ import annotations
