@@ -1,5 +1,5 @@
 credit: Greenwald, Kahn, Sonkin & van Biema, 2001
 section: 'Evaluation: Sharpe inference and overfitting'
-status: planned
+status: used
 why: 'Three layers of value: assets at reproduction cost, earnings power value, and growth, which counts
-  only behind a barrier to entry. #806 would screen the first two on `sec-xbrl`.'
+  only behind a barrier to entry. #806 implemented the balance-sheet and EPV screen on `sec-xbrl` as `greenwald-epv-sp100`.'

@@ -2,7 +2,7 @@
 
 **Citation.** Bruce C. N. Greenwald, Judd Kahn, Paul D. Sonkin and Michael van Biema (Columbia Business School). *Value Investing: From Graham to Buffett and Beyond*. John Wiley & Sons, 2001, first edition. The second edition (2020) has other co-authors, and this page doesn't review it. The e-book PDF has no copyright page, so the publisher and year come from the issue, and this page gives no ISBN.
 
-**Status.** **Planned.** #425 builds the first strategies, and #751 asks reviews to say how a qualitative method could be tested. The book's first two layers of value are formulas on the balance sheet and the income statement. #589 would add most of the fields they need to `sec-xbrl`. #806 would build the screen.
+**Status.** **Used.** #806 built the point-in-time Greenwald screen (`open_familyoffice/greenwald.py`, `open-familyoffice greenwald`, and the `greenwald` rule input) and backtested `greenwald-epv-sp100` on `sec-xbrl`. The screen covers book value, net current assets, EPV, the three cases, and the five-year franchise ROC check. Reproduction cost beyond the balance sheet remains omitted.
 
 **Read.** Read on 2026-11-29 from the e-book PDF that the maintainer attached to the issue, 331 pages, with a text layer. I read the three elements of value in Chapter 3 in full. I also read the WD-40 valuation in Chapter 6, from its earnings power value to its franchise value. I searched Chapters 1, 2, 5, 7 and 8 for their rules, sentence by sentence. I didn't read Part III's eight profiles of investors, the appendices or the references. Each quote below is from the book's text.
 
