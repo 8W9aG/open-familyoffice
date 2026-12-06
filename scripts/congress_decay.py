@@ -314,6 +314,10 @@ def clustered_ols(y: np.ndarray, x: np.ndarray, groups: Sequence[str]) -> dict[s
     n = len(y)
     if n < 3 or float(np.std(x)) == 0.0:
         return _nan_ols(n, len(set(groups)))
+    ss_tot = float(np.sum((y - y.mean()) ** 2))
+    # Constant outcome has zero slope and no variance, avoiding BLAS roundoff in se_beta.
+    if ss_tot == 0.0:
+        return _nan_ols(n, len(set(groups)), float(y.mean()), 0.0, 0.0)
     design = np.column_stack([np.ones(n), x])
     xtx_inv = np.linalg.inv(design.T @ design)
     coef = xtx_inv @ (design.T @ y)
@@ -322,8 +326,7 @@ def clustered_ols(y: np.ndarray, x: np.ndarray, groups: Sequence[str]) -> dict[s
     for g, row, u in zip(groups, design, resid, strict=True):
         scores[g] += row * float(u)
     g_count = len(scores)
-    ss_tot = float(np.sum((y - y.mean()) ** 2))
-    r2 = 0.0 if ss_tot == 0.0 else float(1.0 - np.sum(resid**2) / ss_tot)
+    r2 = float(1.0 - np.sum(resid**2) / ss_tot)
     if g_count < 2:
         return _nan_ols(n, g_count, float(coef[0]), float(coef[1]), r2)
     meat = sum(np.outer(s, s) for s in scores.values())
