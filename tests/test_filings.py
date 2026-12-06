@@ -286,8 +286,182 @@ def test_the_tick_s_fetcher_gives_the_bars_that_pull_records(tmp_path):
     filings.pull(other, 1, _edgar()[0], datetime(2026, 6, 1, tzinfo=UTC))
     assert other.bars(Source("sec-text", "1")) == bars
     asked.clear()
-    assert filings.fetch("1", "daily", bars[-1].time, get=get, root=tmp_path) == bars
-    assert len(asked) == 2  # a later pull reads the submissions pages, not the kept text
+    # With ``last`` set and no newer measurable filing, fetch returns nothing and reads only index.
+    assert filings.fetch("1", "daily", bars[-1].time, get=get, root=tmp_path) == []
+    assert len(asked) == 2
+    # Even on a fresh store with no kept filings/ text (as after volume_seed), zero docs are read.
+    asked.clear()
+    fresh = tmp_path / "seeded_only"
+    assert filings.fetch("1", "daily", bars[-1].time, get=get, root=fresh) == []
+    assert len(asked) == 2 and not (fresh / "filings").exists()
+
+
+def test_incremental_fetch_reads_only_new_measured_filings_and_their_priors(tmp_path):
+    # Add a new 2027 10-K (paired with 2026 10-K) and a post-cutoff 10-K/A (ignored).
+    page_2027 = {
+        "form": ["10-K/A", "10-K", *PAGE["form"]],
+        "acceptanceDateTime": [
+            "2027-03-01T20:00:00.000Z",
+            "2027-02-01T20:00:00.000Z",
+            *PAGE["acceptanceDateTime"],
+        ],
+        "accessionNumber": [
+            "0000000001-27-000002",
+            "0000000001-27-000001",
+            *PAGE["accessionNumber"],
+        ],
+        "primaryDocument": ["ka27.htm", "k27.htm", *PAGE["primaryDocument"]],
+    }
+    docs = {
+        "k25.htm": _ten_k(_words("risk"), _words("sales")),
+        "k26.htm": _ten_k(_words("risk"), _words("costs")),
+        "k27.htm": _ten_k(_words("debt"), _words("costs")),
+        "ka.htm": b"<p>Amendment</p>",
+        "ka27.htm": b"<p>Amendment 2027</p>",
+        "q.htm": b"<p>A quarter</p>",
+        "s1.htm": f"Risk Factors {_words('new')} Use of Proceeds".encode(),
+    }
+    asked: list[str] = []
+
+    def get(url):
+        asked.append(url)
+        if url.endswith("CIK0000000001.json"):
+            return json.dumps(
+                {"filings": {"recent": page_2027, "files": [{"name": "older.json"}]}}
+            ).encode()
+        if url.endswith("older.json"):
+            return json.dumps(OLDER).encode()
+        return docs[url.rsplit("/", 1)[1]]
+
+    # Full pull baseline on one store.
+    full_store = Store(tmp_path / "full")
+    filings.pull(full_store, 1, get, datetime(2027, 6, 1, tzinfo=UTC))
+    expected = full_store.bars(Source("sec-text", "1"))
+    assert [b.time for b in expected] == ["2026-02-01T20:00:00+00:00", "2027-02-01T20:00:00+00:00"]
+
+    # Incremental fetch on a brand-new root with NO filings/ directory reads only k26 + k27.
+    asked.clear()
+    seeded_root = tmp_path / "seeded"
+    got = filings.fetch("1", "daily", "2026-02-01T20:00:00+00:00", get=get, root=seeded_root)
+    assert got == [expected[1]]
+    fetched_docs = [u.rsplit("/", 1)[1] for u in asked if u.endswith(".htm")]
+    assert fetched_docs == ["k26.htm", "k27.htm"]
+
+
+def test_incremental_fetch_with_tone_reads_unpaired_new_filing_and_skips_prior_bar(
+    tmp_path, monkeypatch
+):
+    from open_familyoffice import tone
+
+    words = tone.Dictionary("test", {"negative": frozenset({"risk", "debt"})})
+    tone.save_dictionary(tmp_path, words)
+    # No new measured filing after 2026-05-01: skips corpus_documents and reads zero docs.
+    get, asked = _edgar()
+    monkeypatch.setattr(
+        tone, "corpus_documents", lambda _r: (_ for _ in ()).throw(AssertionError("should skip"))
+    )
+    assert filings.bars(tmp_path, 1, get, since="2026-05-01T20:00:00+00:00") == []
+    assert len(asked) == 2
+
+    # With dictionary cached, the unpaired 2026-05-01 10-Q after 2026-02-01 is read and scored.
+    monkeypatch.undo()
+    asked.clear()
+    got = filings.bars(tmp_path, 1, get, since="2026-02-01T20:00:00+00:00")
+    assert [b.time for b in got] == ["2026-05-01T20:00:00+00:00"]
+    assert [u.rsplit("/", 1)[1] for u in asked if u.endswith(".htm")] == ["q.htm"]
+    assert "tone_negative_share_full" in got[0].values
+
+    # A new 10-K pulling in its prior at == cutoff with a dictionary must not emit the prior.
+    page_2027 = {
+        "form": ["10-K", "10-K"],
+        "acceptanceDateTime": ["2027-02-01T20:00:00.000Z", "2026-02-01T20:00:00.000Z"],
+        "accessionNumber": ["0000000001-27-000001", "0000000001-26-000001"],
+        "primaryDocument": ["k27.htm", "k26.htm"],
+    }
+    docs = {
+        "k26.htm": _ten_k(_words("risk"), _words("costs")),
+        "k27.htm": _ten_k(_words("debt"), _words("costs")),
+    }
+
+    def get_2027(url):
+        if url.endswith("CIK0000000001.json"):
+            return json.dumps({"filings": {"recent": page_2027}}).encode()
+        return docs[url.rsplit("/", 1)[1]]
+
+    tone_root = tmp_path / "tone_pair"
+    tone.save_dictionary(tone_root, words)
+    paired = filings.bars(tone_root, 1, get_2027, since="2026-02-01T20:00:00+00:00")
+    assert [b.time for b in paired] == ["2027-02-01T20:00:00+00:00"]
+    assert "cosine_risk" in paired[0].values and "tone_negative_share_full" in paired[0].values
+
+
+def test_incremental_submissions_skip_archive_pages_older_than_cutoff_minus_year(tmp_path):
+    # cutoff = 2026-02-01T20:00:00+00:00 -> earliest = 2026-02-01 - 431d = 2024-11-27.
+    files = [
+        {"name": "too_old.json", "filingTo": "2024-11-26"},  # skipped when since is set
+        {"name": "at_edge.json", "filingTo": "2024-11-27"},  # kept at the exact boundary
+        {"name": "no_date.json"},  # kept when filingTo is absent
+    ]
+    empty = {"form": [], "acceptanceDateTime": [], "accessionNumber": [], "primaryDocument": []}
+    asked: list[str] = []
+
+    def get(url):
+        asked.append(url.rsplit("/", 1)[1])
+        if url.endswith("CIK0000000001.json"):
+            return json.dumps({"filings": {"recent": empty, "files": files}}).encode()
+        return json.dumps(empty).encode()
+
+    assert filings.bars(tmp_path, 1, get, since="2026-02-01T20:00:00+00:00") == []
+    assert asked == ["CIK0000000001.json", "at_edge.json", "no_date.json"]
+
+    # Without since, every archive page is read regardless of filingTo.
+    asked.clear()
+    assert filings.bars(tmp_path, 1, get) == []
+    assert asked == ["CIK0000000001.json", "too_old.json", "at_edge.json", "no_date.json"]
+
+    # A malformed archive name is still refused even when its filingTo is old.
+    bad_files = [{"name": "../bad.json", "filingTo": "1999-01-01"}]
+    bad_payload = json.dumps({"filings": {"recent": empty, "files": bad_files}}).encode()
+    with pytest.raises(ValueError, match="is not a submissions file"):
+        filings.bars(tmp_path, 1, lambda _u: bad_payload, since="2026-02-01T20:00:00+00:00")
+
+
+def test_volume_seeded_backtest_does_not_reread_seeded_filings_from_edgar(tmp_path):
+    import functools
+
+    from open_familyoffice import pullcache, volume_seed
+
+    # Machine 1 ("Volume"): full pull records observations/sec-text/1.jsonl and filings/1/.
+    volume_store = Store(tmp_path / "volume")
+    get_v1, _ = _edgar()
+    filings.pull(volume_store, 1, get_v1, datetime(2026, 6, 1, tzinfo=UTC))
+    expected = volume_store.bars(Source("sec-text", "1"))
+
+    class FakeVolume:
+        def read_file(self, path):
+            return [(volume_store.root / path).read_bytes()]
+
+    # Machine 2: volume_seed copies only observations/sec-text/1.jsonl (not filings/1/).
+    shared = Store(tmp_path / "shared")
+    run_store = Store(tmp_path / "run")
+    source = Source("sec-text", "1")
+    assert volume_seed.seed(FakeVolume(), shared, [(source, "daily")]) == {"sec-text/1": "seeded"}
+    assert not (shared.root / "filings").exists()
+
+    # pull_through runs tick.pull -> filings.fetch with last = seeded bar's time: zero docs read.
+    get_m2, asked = _edgar()
+    fetchers_map = {"sec-text": functools.partial(filings.fetch, get=get_m2)}
+    statuses = pullcache.pull_through(
+        run_store,
+        shared,
+        fetchers_map,
+        {(source, "daily"): "daily"},
+        datetime(2026, 6, 2, tzinfo=UTC),
+    )
+    assert statuses == {"sec-text/1": "ok"}
+    assert run_store.bars(source) == expected
+    assert [u for u in asked if u.endswith(".htm")] == []
+    assert not (shared.root / "filings").exists()
 
 
 def test_the_fetcher_needs_the_store_s_root():

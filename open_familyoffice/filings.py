@@ -218,6 +218,21 @@ def measures(now: dict[str, str], before: dict[str, str]) -> dict[str, float]:
     return out
 
 
+def _priors(filings: list[Filing], filing: Filing) -> list[Filing]:
+    """Earlier filings of the same form accepted within :data:`YEAR` before ``filing``.
+
+    Args:
+        filings: The company's filings, in time order.
+        filing: The filing to compare.
+
+    Returns:
+        Matching earlier filings, in the order of ``filings``.
+    """
+    when = datetime.fromisoformat(filing.accepted)
+    return [f for f in filings if f.form == filing.form
+            and YEAR[0] <= when - datetime.fromisoformat(f.accepted) <= YEAR[1]]  # fmt: skip
+
+
 def year_before(filings: list[Filing], filing: Filing) -> Filing | None:
     """The latest filing of the same form, not an amendment, accepted about a year before.
 
@@ -228,9 +243,7 @@ def year_before(filings: list[Filing], filing: Filing) -> Filing | None:
     Returns:
         The earlier filing, or None.
     """
-    when = datetime.fromisoformat(filing.accepted)
-    found = [f for f in filings if f.form == filing.form
-             and YEAR[0] <= when - datetime.fromisoformat(f.accepted) <= YEAR[1]]  # fmt: skip
+    found = _priors(filings, filing)
     return found[-1] if found else None
 
 
@@ -311,41 +324,100 @@ def readable(root: Path, cik: int, filings: list[Filing], get: Get) -> dict[str,
     return out
 
 
-def bars(root: Path, cik: int, get: Get, dictionary: tone.Dictionary | None = None) -> list[Bar]:
-    """Keep each filing's text under ``root``, and give each 10-K's and 10-Q's measures.
+def _submissions(cik: int, get: Get, cutoff: datetime | None) -> list[dict[str, list[str]]]:
+    """EDGAR's submissions pages for ``cik``, skipping archive pages too old for ``cutoff``.
 
-    A filing already kept is read from ``root`` (:func:`read`), so a later call reads only the
-    submissions index and the new filings. When ``dictionary`` is given or cached
-    (:func:`tone.cached_dictionary`), each 10-K and 10-Q bar also carries point-in-time tone
-    (#927).
+    With ``cutoff``, any needed prior lies at most ``YEAR[1]`` earlier. One extra day covers
+    the UTC/Eastern date boundary.
 
     Args:
-        root: The store's root, which holds the filings' folder.
         cik: The company's CIK.
         get: Reads one URL of the SEC's, with its contact.
-        dictionary: Optional Loughran–McDonald word lists. Defaults to the Volume cache if any.
+        cutoff: Acceptance time of the latest stored bar, or None to read every page.
 
     Returns:
-        One bar at each measured filing's acceptance time.
+        The recent page followed by each needed archive page.
 
     Raises:
         ValueError: A submissions file's name is not sound.
     """
     main = json.loads(get(SUBMISSIONS_URL.format(name=f"CIK{cik:010d}.json")))
     pages = [main["filings"]["recent"]]
+    earliest = (cutoff - YEAR[1] - timedelta(days=1)).date().isoformat() if cutoff else None
     for entry in main["filings"].get("files", []):
         name = entry["name"]
         if not SUBMISSION.fullmatch(name):
             raise ValueError(f"{name!r} is not a submissions file")
+        filing_to = entry.get("filingTo")
+        if earliest is not None and filing_to and filing_to < earliest:
+            continue
         pages.append(json.loads(get(SUBMISSIONS_URL.format(name=name))))
-    parts = readable(root, cik, listed(pages), get)
-    filings = [f for f in listed(pages) if f.accession in parts]  # those with a document
-    # Score point-in-time tone across all cached 10-Ks and 10-Qs when a dictionary is available.
+    return pages
+
+
+def _needed(all_filings: list[Filing], cutoff: datetime, with_tone: bool) -> list[Filing]:
+    """Filings whose text is needed to measure filings accepted after ``cutoff`` (#1478).
+
+    Args:
+        all_filings: Every listed filing in time order (:func:`listed`).
+        cutoff: Acceptance time of the latest bar already in the store.
+        with_tone: True when a tone dictionary is available, so a new measured filing without
+            a year-before counterpart still produces a bar.
+
+    Returns:
+        The subset of ``all_filings`` to read, in time order.
+    """
+    wanted: set[str] = set()
+    for filing in all_filings:
+        if filing.form not in MEASURED or datetime.fromisoformat(filing.accepted) <= cutoff:
+            continue
+        priors = _priors(all_filings, filing)
+        if priors or with_tone:
+            wanted.add(filing.accession)
+            wanted.update(f.accession for f in priors)
+    return [f for f in all_filings if f.accession in wanted]
+
+
+def bars(
+    root: Path,
+    cik: int,
+    get: Get,
+    dictionary: tone.Dictionary | None = None,
+    since: str | None = None,
+) -> list[Bar]:
+    """Keep each filing's text under ``root``, and give each 10-K's and 10-Q's measures.
+
+    A filing already kept is read from ``root`` (:func:`read`), so a later call reads only the
+    submissions index and the new filings. With ``since``, it reads only filings needed for
+    10-Ks and 10-Qs accepted after ``since``. It returns only those new bars (#1478). When
+    ``dictionary`` is given or cached (:func:`tone.cached_dictionary`), each 10-K and 10-Q bar
+    also carries point-in-time tone (#927).
+
+    Args:
+        root: The store's root, which holds the filings' folder.
+        cik: The company's CIK.
+        get: Reads one URL of the SEC's, with its contact.
+        dictionary: Optional Loughran–McDonald word lists. Defaults to the Volume cache if any.
+        since: Acceptance time of the latest stored bar, or None to measure every filing.
+
+    Returns:
+        One bar at each measured filing's acceptance time.
+    """
+    cutoff = datetime.fromisoformat(since) if since is not None else None
+    all_filings = listed(_submissions(cik, get, cutoff))
     words = dictionary or tone.cached_dictionary(root)
+    to_read = all_filings if cutoff is None else _needed(all_filings, cutoff, words is not None)
+    if not to_read:
+        return []
+    parts = readable(root, cik, to_read, get)
+    filings = [f for f in to_read if f.accession in parts]  # those with a document
+    # Score point-in-time tone across all cached 10-Ks and 10-Qs when a dictionary is available.
     tones = tone.score_filings(tone.corpus_documents(root), words) if words is not None else {}
     found_bars = []
     for filing in filings:
         if filing.form not in MEASURED:
+            continue
+        if cutoff is not None and datetime.fromisoformat(filing.accepted) <= cutoff:
             continue
         found: dict[str, float] = {}
         before = year_before(filings, filing)
@@ -382,16 +454,17 @@ def pull(
 
 def fetch(symbol: str, horizon: str, last: str | None, get: Get,
           root: Path | None = None) -> list[Bar]:  # fmt: skip
-    """The tick's fetcher of a company's filing measures (#1254).
+    """The tick's fetcher of a company's filing measures (#1254, #1478).
 
-    Each pull gives every measured filing's bar, and the store records the new ones. A
-    filing's text is kept under the store's root, so the tick passes it
-    (``fetchers.ROOTED``).
+    When ``last`` is None, every measured filing's bar is returned. With ``last``, it reads
+    only filings needed for 10-Ks and 10-Qs accepted after ``last``. A Volume-seeded cache then
+    skips historical filings on EDGAR. A filing's text is kept under the store's root, so the
+    tick passes it (``fetchers.ROOTED``).
 
     Args:
         symbol: The company's CIK, such as "320193".
         horizon: Unused: a filing has no horizon.
-        last: Unused: a pull after the first reads only the new filings' documents.
+        last: Acceptance time of the latest stored bar, or None for all filings.
         get: Reads one URL of the SEC's, with its contact.
         root: The store's root, or None when the caller has no store.
 
@@ -401,7 +474,7 @@ def fetch(symbol: str, horizon: str, last: str | None, get: Get,
     Raises:
         ValueError: No root was given, so the filings' text has nowhere to go.
     """
-    del horizon, last  # a filing has no horizon, and kept filings aren't read again
+    del horizon  # a filing has no horizon
     if root is None:
         raise ValueError("no store root: sec-text keeps each filing's text in the store")
-    return bars(root, int(symbol), get)
+    return bars(root, int(symbol), get, since=last)
