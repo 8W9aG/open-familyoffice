@@ -218,7 +218,15 @@ def _summarize(
 
 
 def _is_member(bars: Sequence[Bar], at: datetime) -> bool:
-    """Whether an ``index-history`` series shows membership at ``at``."""
+    """Whether an ``index-history`` series shows membership at ``at``.
+
+    Args:
+        bars: Stored membership bars in time order.
+        at: Point-in-time cutoff.
+
+    Returns:
+        True when the latest membership bar at or before ``at`` is positive.
+    """
     cutoff = at.timestamp()
     active = False
     for bar in bars:
@@ -230,7 +238,18 @@ def _is_member(bars: Sequence[Bar], at: datetime) -> bool:
 def _load_market(
     store: Store, registry: Registry, tickers: Sequence[str], end: datetime, index: str | None
 ) -> tuple[dict[str, list[Bar]], dict[str, dict[str, float]], dict[str, list[Bar]]]:
-    """Load price bars, lagged CHL spreads, and optional index membership bars up to ``end``."""
+    """Load price bars, lagged CHL spreads, and optional index membership bars up to ``end``.
+
+    Args:
+        store: Local observation store.
+        registry: Loaded registry.
+        tickers: Universe ticker ids.
+        end: Point-in-time cutoff.
+        index: Optional index-history name, or None.
+
+    Returns:
+        Tuple ``(price_bars, spread_map, member_bars)`` keyed by ticker.
+    """
     price_bars: dict[str, list[Bar]] = {}
     spread_map: dict[str, dict[str, float]] = {}
     member_bars: dict[str, list[Bar]] = {}
@@ -331,7 +350,19 @@ def _advance(
     high_score: int,
     low_score: int,
 ) -> None:
-    """Update portfolio state for one quarterly holding period."""
+    """Update portfolio state for one quarterly holding period.
+
+    Args:
+        state: Mutable per-(bucket, portfolio) tracking map.
+        cheap: Scored cheap stocks with size terciles assigned.
+        prices: Latest known share prices at ``t_start``.
+        rets: Realised total returns over the holding period by ticker.
+        spread_map: Lagged monthly proportional spreads by ticker.
+        t_start: Formation timestamp.
+        days: Calendar days in the holding period.
+        high_score: Minimum F-score for the long leg.
+        low_score: Maximum F-score for the short leg.
+    """
     month_key = t_start.strftime("%Y-%m")
     for bucket in BUCKETS:
         sub = cheap if bucket == "all" else [r for r in cheap if r.size_tercile == bucket]
