@@ -48,6 +48,8 @@ def test_a_short_section_or_one_with_no_end_counts_as_found_only_when_long():
     four = "Item 1A. Risk Factors "  # four words of the 200
     assert filings.section(four + _words("x", 195), "item 1a", "item 2") is None
     assert filings.section(four + _words("x", 196), "item 1a", "item 2")
+    assert filings.section(four + _words("x", 5), "item 1a", "item 2", min_words=10) is None
+    assert filings.section(four + _words("x", 6), "item 1a", "item 2", min_words=10)
     s1 = filings.split(f"Risk Factors {_words('risk')} Use of Proceeds we will", "S-1")
     assert s1["risk"].endswith("risk") and "Proceeds" not in s1["risk"]
 
