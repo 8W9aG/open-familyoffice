@@ -5,8 +5,8 @@ the reading ticker, the value is the other ticker's last close at or before that
 The reading ticker's own ``price`` follows the same rule. The feed shows each ticker's
 bars only up to ``now``, so no later close can be read.
 
-The named ticker must be one of the strategy's own tickers (``spec.check``), so the harness and
-the tick already pull its bars.
+The named ticker must be in the strategy's ``tickers`` or ``reads`` (``spec.check``, #1411),
+so the harness and the tick already pull its bars.
 """
 
 from __future__ import annotations

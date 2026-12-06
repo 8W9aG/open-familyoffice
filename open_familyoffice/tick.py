@@ -109,7 +109,9 @@ def _active_needs(registry: Registry) -> dict[Series, list[str]]:
             for x in group
             if x.dataset not in (code.XBRL, code.INDEX, "football-data")
         ]
-        for source in [*tickers, *s.datasets, *code.filed(registry, s)]:
+        # Read-only tickers pull only their price series at the strategy's bars (#1411).
+        read_prices = [registry.tickers[t].price(bar_horizon(s.horizon)) for t in s.reads]
+        for source in [*tickers, *read_prices, *s.datasets, *code.filed(registry, s)]:
             if source.dataset in code.HOURLY_ONLY:
                 continue  # pull-gdelt pulls every ticker's news at once, not one per series
             # Form 4 sums and page views have daily bars only, pulled once a day (#908, #1334).
