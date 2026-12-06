@@ -739,6 +739,45 @@
         {
           "type": "object",
           "properties": {
+            "greenwald": {
+              "type": "object",
+              "properties": {
+                "field": {
+                  "type": "string",
+                  "enum": [
+                    "epv",
+                    "book",
+                    "ncav",
+                    "floor",
+                    "epv_to_book",
+                    "franchise"
+                  ]
+                },
+                "cost_of_capital": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "years": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "additionalProperties": false,
+              "required": [
+                "field",
+                "cost_of_capital",
+                "years"
+              ]
+            }
+          },
+          "required": [
+            "greenwald"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
             "member": {
               "type": "object",
               "properties": {

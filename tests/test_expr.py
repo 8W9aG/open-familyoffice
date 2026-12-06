@@ -17,6 +17,7 @@ PARAMS = {
     "step": 21,
     "win": 10,
     "days": 3,
+    "cost": 0.08,
 }
 
 # Every operator in spec.GRAMMAR tested in both expression form and canonical tree form.
@@ -60,6 +61,10 @@ OPERATOR_CASES = [
     ("carry", {"carry": {}}),
     ("mean(carry(), w)", {"mean": {"of": {"carry": {}}, "window": "w"}}),
     ("earnings(sue)", {"earnings": {"field": "sue"}}),
+    (
+        "greenwald(epv, cost, n)",
+        {"greenwald": {"field": "epv", "cost_of_capital": "cost", "years": "n"}},
+    ),
     ("member(sp100)", {"member": {"index": "sp100"}}),
     ("since(distribution)", {"since": {"event": "distribution"}}),
     ("$calm", {"value": {"name": "calm"}}),
