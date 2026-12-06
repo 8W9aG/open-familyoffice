@@ -243,8 +243,8 @@ def test_evaluate_and_portfolio_report_exposure_matched_excess_without_changing_
     reg, strat = _registry(["AAA"], horizon="daily")
     prices = [100.0 * (1.004**i) for i in range(45)]
     recs = {Source("prices", "AAA"): _daily_bars(prices), cash.RISK_FREE: _bill_bars(45, 2.0)}
-    # Holding 50% of AAA trails 100% buy-and-hold, so excess after tax is negative,
-    # while excess over exposure-matched buy-and-hold is 0 and the verdict is unchanged.
+    # Holding 50% of AAA trails 100% buy-and-hold, so excess after tax is negative.
+    # Excess over exposure-matched buy-and-hold is 0, and the verdict does not change.
     e = evaluate(reg, recs, strat, lambda _d, _n: {"AAA": 0.5}, AT, Settings(FREE, seed=1))
     assert PROTOCOL_VERSION == 6
     assert e.metrics["excess after tax"].value < 0
