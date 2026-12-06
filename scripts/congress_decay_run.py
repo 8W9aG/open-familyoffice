@@ -109,6 +109,7 @@ def trade_trials(p: cb.Panel, evs: Sequence[cd.DatedEvent]) -> list[dict]:
     sells = [e for e in evs if e.side == "sell"]
     start = partial(_start_trade, p)
     rows = []
+    # Compute both net (comparable to Table 1) and gross (comparable to Belmont et al.).
     for hold, weight in cb.TRIALS:
         net_ret = cb.Returns(p, hold, net=True)
         gross_ret = cb.Returns(p, hold, net=False)
@@ -295,6 +296,7 @@ def build_rows(p: cb.Panel, evs: Sequence[cd.DatedEvent], dropped: Counter[str])
     buy_delays = np.array([e.delay for e in buys], dtype=float)
     q1, med, q3 = np.percentile(buy_delays, [25, 50, 75])
     stages = Stages(6)
+    # Record the filtered sample metadata before running the six analysis stages.
     rows: list[dict] = [
         {
             "kind": "decay-sample",
