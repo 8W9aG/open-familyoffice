@@ -53,6 +53,7 @@ KEPT = (
     "beta, market down",
     "beta, market up",
     "excess over competitor",
+    "excess over exposure-matched buy and hold",
     "bets",
     "roi",
     "log score",

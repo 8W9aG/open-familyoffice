@@ -481,7 +481,7 @@ def evaluate(  # long-function: one run, then its benchmarks, its oracle and its
     stages.next(f"{strategy.id}: {STAGES[3]}")
     cm, cc = side_reports(registry, records, strategy, run, runs, m, at, settings)  # #961, #1184
     extra = (
-        report(run, m, records, at, settings)
+        report(run, m, records, at, settings, strategy.horizon)
         | betas.report(run, held, m.times, records, at)
         | factors.report(run, m.times, records, at)  # #1842
         | cm
