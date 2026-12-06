@@ -18,8 +18,8 @@ A node is a mapping with one key, its operator. ``price`` is the ticker's close 
 and ``month_end`` count calendar days (#1203), and ``forecast`` fits past OLS (#824).
 Ticker inputs read ``filed`` (#828), ``text`` (#1255), ``insider`` (#908), ``views`` (#1334),
 ``emotion`` (#1986), ``cup`` (#1912), ``carry`` (#1415), ``earnings`` (#915), ``greenwald``
-(#806) and ``member`` (#865). Each other node reads children at offset ``back``.
-:func:`interpreter.interpret` reads only ``data`` up to ``now``, so no rule looks ahead.
+(#806), ``piotroski`` (#811) and ``member`` (#865). Each other node reads children at offset
+``back``. :func:`interpreter.interpret` reads only ``data`` up to ``now``, so no rule looks ahead.
 
 :func:`family` and :func:`trial` name a rule for the ledger. Two rules that differ only in a
 parameter's value are two trials of one family.
@@ -62,6 +62,7 @@ GRAMMAR: dict[str, dict[str, str]] = {
     "carry": {},  # a currency pair's base short rate less its quote short rate (#1415)
     "earnings": {"field": "text"},
     "greenwald": {"field": "text", "cost_of_capital": "param", "years": "param"},
+    "piotroski": {"field": "text", "bm_quantile?": "param"},
     "member": {"index": "text"},
     "since": {"event": "text"},
     **{
@@ -90,6 +91,13 @@ DIVIDENDS = ("excluded", "reinvested")
 EVENTS = ("distribution",)  # the spin-off events that ``since`` measures days from (#829)
 CUP_FIELDS = ("plays", "loss")  # what cup reads of a team's matches (cup_reads, #1912)
 GREENWALD_FIELDS = ("epv", "book", "ncav", "floor", "epv_to_book", "franchise")  # #806
+PIOTROSKI_FIELDS = ("score", "bm", "bm_cutoff", "cheap", "market_cap")  # #811
+_FIELD_CHOICES = (
+    ("filed", NAMES),
+    ("cup", CUP_FIELDS),
+    ("greenwald", GREENWALD_FIELDS),
+    ("piotroski", PIOTROSKI_FIELDS),
+)
 WEIGHTS = ("equal", "score", "inverse_volatility")
 SIDES = ("long", "long_short", "sign")
 MAX_LEVERAGE = 10.0  # upper bound on a strategy's declared gross exposure cap (#962)
@@ -158,7 +166,7 @@ def _check_choice(op: str, args: Mapping[str, Any], where: str) -> None:
         raise SpecError(f"{where}.{op}.days: one of {', '.join(DAYS)}")
     if op == "price" and args.get("dividends", "excluded") not in DIVIDENDS:
         raise SpecError(f"{where}.price.dividends: one of {', '.join(DIVIDENDS)}")
-    for name, allowed in (("filed", NAMES), ("cup", CUP_FIELDS), ("greenwald", GREENWALD_FIELDS)):
+    for name, allowed in _FIELD_CHOICES:
         if op == name and args["field"] not in allowed:
             raise SpecError(f"{where}.{name}.field: one of {', '.join(allowed)}")
     if op == "text":
@@ -227,6 +235,10 @@ def _check_op(op: str, args: Mapping[str, Any], parameters: Parameters, where: s
         from open_familyoffice.greenwald import check_params
 
         check_params(args, parameters, where)
+    if op == "piotroski":
+        from open_familyoffice.piotroski_reads import check_params as check_piotroski
+
+        check_piotroski(args, parameters, where)
 
 
 def node(value: Any, parameters: Parameters, where: str) -> None:

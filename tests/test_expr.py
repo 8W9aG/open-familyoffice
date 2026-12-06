@@ -18,6 +18,7 @@ PARAMS = {
     "win": 10,
     "days": 3,
     "cost": 0.08,
+    "bm_q": 0.8,
 }
 
 # Every operator in spec.GRAMMAR tested in both expression form and canonical tree form.
@@ -64,6 +65,11 @@ OPERATOR_CASES = [
     (
         "greenwald(epv, cost, n)",
         {"greenwald": {"field": "epv", "cost_of_capital": "cost", "years": "n"}},
+    ),
+    ("piotroski(score)", {"piotroski": {"field": "score"}}),
+    (
+        "piotroski(cheap, bm_q)",
+        {"piotroski": {"field": "cheap", "bm_quantile": "bm_q"}},
     ),
     ("member(sp100)", {"member": {"index": "sp100"}}),
     ("since(distribution)", {"since": {"event": "distribution"}}),

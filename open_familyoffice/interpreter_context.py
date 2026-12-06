@@ -30,8 +30,9 @@ from open_familyoffice.tracks import _extend_track as _extend_track
 from open_familyoffice.tracks import _Track as _Track
 
 CLOSE, VALUE = "Close", "value"  # the fields that price and series read by default
-INPUTS = ("price", "series", "clock", *MONTH_DAYS, "filed", "text", "insider", "views", "carry",
-          "earnings", "greenwald", "member", "since", "ticker", "emotion", "cup")  # fmt: skip
+INPUTS = ("price", "series", "clock", *MONTH_DAYS, "filed", "text", "insider", "views",
+          "carry", "earnings", "greenwald", "piotroski", "member", "since", "ticker", "emotion",
+          "cup")  # fmt: skip
 # The inputs that read one value at each of the ticker's bars with a close (#1074, #1188).
 BAR_INPUTS = ("price", "clock", *MONTH_DAYS, "insider", "views", "carry", "since",
               *EVENT_WINDOWS, "ticker", "emotion", "cup")  # fmt: skip
@@ -301,20 +302,20 @@ class Context:
             args: The input's fields.
 
         Returns:
-            The values, oldest first, and the count from the start that are visible. On the
-            ticker's bars, a ``series`` is :meth:`aligned`. At an earlier bar's time
-            (``asof``), only the values visible then count. A ``ticker`` is
-            :func:`pair_reads.aligned`. ``views`` is the ticker's article's views, aligned
-            as a ``series`` is (:meth:`views`). ``carry`` is :func:`fxcarry.on_bars`,
-            ``emotion`` is :func:`emotion_reads.on_bars`, and ``cup`` is
-            :func:`cup_reads.on_bars`. Any other input counts all.
+            The values, oldest first, and the visible count. On the ticker's bars, ``series`` is
+            :meth:`aligned`; at ``asof``, only values visible then count. ``ticker`` uses
+            ``pair_reads``, ``views`` uses :meth:`views`, and ``carry``/``emotion``/``cup``/
+            ``greenwald``/``piotroski`` delegate to their read helpers.
         """
         if op == "ticker":  # another ticker's close, on this ticker's bars (#1188)
             return pair_reads.aligned(self, args["id"])
-        if op in ("views", "carry", "emotion", "cup", "greenwald"):
+        if op in ("views", "carry", "emotion", "cup", "greenwald", "piotroski"):
+            from open_familyoffice import piotroski_reads
+
             xs = (self.views() if op == "views" else fxcarry.on_bars(self) if op == "carry"
                   else cup_reads.on_bars(self, args["field"]) if op == "cup"
                   else greenwald.read(self, args) if op == "greenwald"
+                  else piotroski_reads.read(self, args) if op == "piotroski"
                   else emotion_reads.on_bars(self, args["name"]))  # fmt: skip
             return xs, len(xs)
         if op == "series" and self.on_bars:

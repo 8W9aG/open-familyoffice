@@ -778,6 +778,38 @@
         {
           "type": "object",
           "properties": {
+            "piotroski": {
+              "type": "object",
+              "properties": {
+                "field": {
+                  "type": "string",
+                  "enum": [
+                    "score",
+                    "bm",
+                    "bm_cutoff",
+                    "cheap",
+                    "market_cap"
+                  ]
+                },
+                "bm_quantile": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "additionalProperties": false,
+              "required": [
+                "field"
+              ]
+            }
+          },
+          "required": [
+            "piotroski"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
             "member": {
               "type": "object",
               "properties": {
