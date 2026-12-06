@@ -463,6 +463,7 @@ def parent_events(
         if distribution is not None
         else last_f10
     )
+    # Span the announcement lookback before the first Form 10 and completion after distribution.
     start = first_f10 - timedelta(days=LOOKBACK_DAYS)
     end = anchor_end + timedelta(days=LOOKAHEAD_DAYS)
     pages = _parent_pages(parent_cik, start, end, get)
@@ -476,6 +477,7 @@ def parent_events(
         kind = _classify_8k(words, items)
         if kind is None:
             continue
+        # Track whether the 8-K names this spinco so multi-spin parents pick the right match.
         low = words.lower()
         named = bool(tokens) and any(tok in low for tok in tokens)
         classified.append((accepted, kind, named, terms(words)))

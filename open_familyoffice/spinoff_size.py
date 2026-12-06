@@ -339,6 +339,7 @@ def add_spinco_events(
         kind = amd_key if n or form.endswith("/A") else reg_key
         stated = terms(words)
         latest_dist = stated.get(DISTRIBUTION, latest_dist)
+        # Resolve the parent only from filings accepted by this time to avoid look-ahead.
         if parent_cik is None:
             parent_cik = resolve_parent(words, cik, names, tickers)
         values: dict[str, float] = {spinco_key: float(cik), kind: 1.0, **stated}
@@ -352,6 +353,7 @@ def add_spinco_events(
         _record_event(events, when, start, values)
     if parent_cik is None:
         return
+    # Emit the parent's announcement and completion 8-Ks alongside the spinco's Form 10s.
     try:
         p_events = parent_events(parent_cik, name, [w for w, _, _ in docs], latest_dist, get)
     except (urllib.error.HTTPError, ValueError):
