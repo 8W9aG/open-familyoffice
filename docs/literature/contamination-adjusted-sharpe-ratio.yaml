@@ -1,0 +1,4 @@
+credit: Bhatti, 2026
+section: 'Evaluation: Sharpe inference and overfitting'
+status: planned
+why: Defines the Contamination-Adjusted Sharpe Ratio (CASR) and break-even contamination rate c* by removing the best c-fraction of returns. #2149 adds non-gating per-period CASR_emp and c* diagnostics to metrics.py beside DSR and #1910, without changing O10 or verdict.py.
