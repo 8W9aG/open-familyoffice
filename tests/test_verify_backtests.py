@@ -346,3 +346,40 @@ def test_parallel_verify_all_collects_errors_and_results_in_order(tmp_path, monk
         )
         == 2
     )
+
+
+def test_large_blobs_run_in_process_and_reuse_parsed_inputs_by_digest(tmp_path, monkeypatch):
+    monkeypatch.setattr(verify, "covered", lambda *_: True)
+    monkeypatch.setattr(verify, "LARGE_BLOB", 1)
+    volume = Volume()
+    blob_a = inputs.dump(ROWS, "v", "r")
+    blob_b = inputs.dump(ROWS, "v", "s")
+    dig_a, dig_b = inputs.digest(blob_a), inputs.digest(blob_b)
+    for name, blob, dig in (("a1", blob_a, dig_a), ("a2", blob_a, dig_a), ("b1", blob_b, dig_b)):
+        (tmp_path / f"{name}.json").write_text(json.dumps({"strategy": name, inputs.INPUTS: dig}))
+        volume.files[str(inputs.path(name, dig))] = blob
+    loads = 0
+    orig_load = verify.load
+
+    def counted_load(b):
+        nonlocal loads
+        loads += 1
+        return orig_load(b)
+
+    monkeypatch.setattr(verify, "load", counted_load)
+    monkeypatch.setattr(verify, "rerun", lambda _, kept, *__: dict(kept))
+
+    def fail_pool(*_, **__):
+        raise AssertionError("ProcessPoolExecutor should not start for large blobs")
+
+    monkeypatch.setattr(verify, "ProcessPoolExecutor", fail_pool)
+    got = verify.verify_all(
+        ["a1", "a2", "b1"],
+        Registry(["a1", "a2", "b1"]),
+        volume,
+        tmp_path,
+        again=verify.rerun,
+        jobs=2,
+    )
+    assert got == []
+    assert loads == 2  # a1 and a2 share dig_a; b1 loads dig_b
