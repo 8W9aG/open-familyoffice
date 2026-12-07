@@ -241,7 +241,7 @@ def test_a_record_s_series_and_the_part_it_draws():
     assert backtests.Recorded({}, True).series == []  # a record from before #878
     part = tearsheet.recorded(kept)
     assert part is not None and (part.start, part.end) == (rows[0][0], rows[-1][0])
-    assert "<title>The backtest in the repo, net of costs. It ends" in str(part.equity)
+    assert "<title>In 2026: The backtest in the repo, net of costs. It ends" in str(part.equity)
     assert tearsheet.recorded(None) is None
     assert tearsheet.recorded(backtests.Recorded({backtests.SERIES: rows[:2]}, True)) is None
 
