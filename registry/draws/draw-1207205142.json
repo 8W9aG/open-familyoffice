@@ -1,0 +1,35 @@
+{
+  "id": "draw-1207205142",
+  "drawn_at": "2026-12-07T20:51:42.239411+00:00",
+  "seed": 239411,
+  "kind": "strategies",
+  "mode": "explore",
+  "market": "futures",
+  "horizon": "quarterly",
+  "unit": null,
+  "notes": [],
+  "redraws": [
+    "market options: no registered dataset prices it",
+    "market futures options: no registered dataset prices it"
+  ],
+  "suggestions": {
+    "tickers": [
+      "MGC",
+      "HE",
+      "NG",
+      "PL",
+      "HO"
+    ],
+    "datasets": [
+      "yahoo-finance"
+    ],
+    "signals": [
+      "congress-trades",
+      "polymarket-prices",
+      "kalshi",
+      "sec-text",
+      "orats"
+    ]
+  },
+  "branch": "experiment/draw-1207205142"
+}
