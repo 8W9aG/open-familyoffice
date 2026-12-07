@@ -1,5 +1,9 @@
 """Form 10 section parsing for spin-off incentive plans and pro forma debt (#881), offline."""
 
+import subprocess
+import sys
+from pathlib import Path
+
 import pytest
 
 from open_familyoffice import spinoff_sections
@@ -445,3 +449,39 @@ def test_incentive_share_variants_and_bounds():
     assert spinoff_sections.extract("") == {}
     assert spinoff_sections.incentive_share("", "No share reserve stated.") is None
     assert spinoff_sections.debt_metrics({}) == {}
+
+
+@pytest.mark.parametrize(
+    "snippet",
+    [
+        "from open_familyoffice import units; assert units.load().strategies",
+        "from open_familyoffice import spinoffs; assert spinoffs.PRO_FORMA_DEBT",
+        "from open_familyoffice import filings; assert filings.section",
+        "from open_familyoffice import spinoff_sections as s; assert s.sections('') == {}",
+    ],
+)
+def test_fresh_interpreter_imports_without_cycle(snippet: str) -> None:
+    result = subprocess.run([sys.executable, "-c", snippet], capture_output=True, text=True)
+    assert result.returncode == 0, result.stderr
+
+
+def test_gdelt_backfill_cli_loads_registry_in_fresh_interpreter(tmp_path: Path) -> None:
+    cli = Path(sys.executable).parent / "open-familyoffice"
+    result = subprocess.run(
+        [
+            str(cli),
+            "gdelt-backfill",
+            "--store",
+            str(tmp_path),
+            "--start",
+            "2026-12-01",
+            "--end",
+            "2026-12-01",
+            "--ticker",
+            "NOT_A_REAL_TICKER",
+        ],
+        capture_output=True,
+        text=True,
+    )
+    assert result.returncode == 2, result.stderr
+    assert "no GDELT names for NOT_A_REAL_TICKER" in result.stderr
