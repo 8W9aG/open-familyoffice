@@ -1,0 +1,28 @@
+name: Crypto 60-day smoothed Donchian channel breakout, half the book a coin
+description: "A revision of crypto-range-breakout (draw-1207075009, trial 2 in family crypto-range-breakout) replacing Brock, Lakonishok and LeBaron's (1992) fixed 10-day post-high hold with Carver's (2023) smoothed Donchian channel breakout over the same 60-day window and capping each coin at an independent half-book sleeve. Each day it holds each of BTC-USD and ETH-USD at 50% while the 15-day mean (N/4) of its normalized 60-day Donchian channel position is above zero, and three-month Treasury bills (DTB3) otherwise. Both coins trade on regulated Coinbase Exchange, with range-estimated spreads (#1175) and Coinbase Advanced US Intro fees. The benchmark is 1/N of the two coins held long. It is prelive: it trades nothing until promoted."
+horizon: daily
+status: prelive
+family: crypto-range-breakout
+tickers: [BTC-USD, ETH-USD]
+parameters:
+  channel: 60
+  smooth: 15
+  zero: 0
+  half: 0.5
+rule:
+  score: price
+  when: mean(ratio(difference(difference(price, min(price, channel)), difference(difference($zero, min(difference($zero, price), channel)), price)), difference(difference($zero, min(difference($zero, price), channel)), min(price, channel))), smooth) > $zero
+  sizing:
+    weights: equal
+    side: long
+    cap: half
+source:
+  cite: Carver (2023)
+  published: 2023-04-18
+wanted:
+  - dataset: crypto-quoted-spreads
+    provider: "Kaiko / Coinbase Advanced"
+    access: paid
+    adds: "Historical quoted bid-ask spreads for BTC-USD and ETH-USD on regulated venues, day by day."
+    expected: "Replaces the range-based spread estimate, which dominates daily Coinbase rebalancing costs and may overstate spread drag on breakout entries and exits."
+    impact: high
