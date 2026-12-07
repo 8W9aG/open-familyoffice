@@ -1,0 +1,38 @@
+name: Buy the side of Kalshi's GDP markets that a month's move in high-yield credit spreads favours
+description: "Gilchrist and Zakrajšek (2012) show that corporate credit spreads forecast quarterly US real GDP growth: widening spreads signal tighter credit supply and slower growth, while tightening spreads signal firmer activity. High-yield credit spreads update daily in deep institutional markets, whereas Kalshi's quarterly GDP contracts are thinly traded up to a quarter before release. Each day, it reads the ICE BofA US High Yield Index option-adjusted spread (FRED's BAMLH0A0HYM2) as known then and its 28-day change. After a widening of 0.50 percentage points or more it buys no, and after a tightening of 0.50 percentage points or more it buys yes, in each open Kalshi GDP threshold contract closing within 90 days whose chosen side last traded from 15c to 85c. Each order spends 3% of the bankroll as a taker paying Kalshi's fee and holds to settlement. The benchmark is cash. It is prelive: it trades nothing until promoted."
+horizon: quarterly
+status: prelive
+tickers: [KALSHI-GDP]
+datasets:
+  - {dataset: fred, symbol: BAMLH0A0HYM2}
+benchmark: cash
+parameters:
+  days_to_close: 90
+  lookback: 28
+  move: 0.50
+  low: 0.15
+  high: 0.85
+  stake: 0.03
+source:
+  cite: Gilchrist and Zakrajšek (2012)
+  sample_end: 2009-12-31
+  published: 2012
+wanted:
+  - dataset: historical order book
+    provider: Kalshi
+    access: paid
+    adds: "The best bid and ask with their sizes on each GDP contract each day, in place of same-day taker trades alone."
+    expected: "Fills on thin quarterly GDP contracts that do not print a same-day taker trade on the chosen side, raising exposure above the 1% position floor."
+    impact: high
+  - dataset: Gilchrist-Zakrajšek excess bond premium (EBP)
+    provider: Federal Reserve Board
+    access: free
+    adds: "The monthly excess bond premium component stripped of expected default risk, as in Gilchrist and Zakrajšek (2012)."
+    expected: "Separates intermediary risk-bearing capacity shocks from pure default-rate drift in raw high-yield OAS."
+    impact: medium
+  - dataset: consensus quarterly US GDP forecasts
+    provider: Federal Reserve Bank of Philadelphia (Survey of Professional Forecasters)
+    access: free
+    adds: "Quarterly median real GDP growth forecasts, to filter Kalshi thresholds relative to consensus rather than trading every mid-priced strike."
+    expected: "Targets only contracts whose strike sits near consensus where a credit-spread shock shifts payout odds most."
+    impact: low
