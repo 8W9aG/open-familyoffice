@@ -65,6 +65,7 @@ GRAMMAR: dict[str, dict[str, str]] = {
     "carry": {},  # a currency pair's base short rate less its quote short rate (#1415)
     "earnings": {"field": "text"},
     "greenwald": {"field": "text", "cost_of_capital": "param", "years": "param"},
+    "narrative": {"field": "text", "terminal_growth": "param", "forecast_years": "param"},
     "piotroski": {"field": "text", "bm_quantile?": "param"},
     "member": {"index": "text"},
     "since": {"event": "text"},
@@ -94,11 +95,13 @@ DIVIDENDS = ("excluded", "reinvested")
 EVENTS = ("distribution",)  # the spin-off events that ``since`` measures days from (#829)
 CUP_FIELDS = ("plays", "loss")  # what cup reads of a team's matches (cup_reads, #1912)
 GREENWALD_FIELDS = ("epv", "book", "ncav", "floor", "epv_to_book", "franchise")  # #806
+NARRATIVE_FIELDS = ("value", "base_value", "upside", "failure_prob", "p_bull", "p_bear")  # #800
 PIOTROSKI_FIELDS = ("score", "bm", "bm_cutoff", "cheap", "market_cap")  # #811
 _FIELD_CHOICES = (
     ("filed", NAMES),
     ("cup", CUP_FIELDS),
     ("greenwald", GREENWALD_FIELDS),
+    ("narrative", NARRATIVE_FIELDS),
     ("piotroski", PIOTROSKI_FIELDS),
 )
 WEIGHTS = ("equal", "score", "inverse_volatility")
@@ -238,6 +241,10 @@ def _check_op(op: str, args: Mapping[str, Any], parameters: Parameters, where: s
         from open_familyoffice.greenwald import check_params
 
         check_params(args, parameters, where)
+    if op == "narrative":
+        from open_familyoffice.dcf_reads import check_params as check_narrative
+
+        check_narrative(args, parameters, where)
     if op == "piotroski":
         from open_familyoffice.piotroski_reads import check_params as check_piotroski
 

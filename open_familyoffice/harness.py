@@ -474,8 +474,8 @@ def evaluate(  # long-function: one run, then its benchmarks, its oracle and its
     others, variance = family if family else ([], 0.0)  # pragma: no mutate, equivalent
     case = Case("strategies", strategy.id, at.isoformat(), run.times[0], run.times[-1],
                 [*others, list(run.returns)], len(others), variance, held.returns, excess,
-                not oracle.saw_future, seed=settings.seed, lags=min(5, len(run.returns) - 1),
-                block=min(5, len(run.returns)), exposure=mean_gross(run.held),
+                not oracle.saw_future, strategy.model is not None, min(5, len(run.returns)),
+                min(5, len(run.returns) - 1), settings.seed, exposure=mean_gross(run.held),
                 cash_benchmark=strategy.benchmark == CASH, bills=run.bills)  # fmt: skip
     series = tuple((run.times[i], run.returns[i], held.returns[i]) for i in range(len(run.times)))
     stages.next(f"{strategy.id}: {STAGES[3]}")
