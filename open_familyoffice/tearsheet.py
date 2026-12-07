@@ -22,6 +22,7 @@ from markupsafe import Markup
 from open_familyoffice import cash
 from open_familyoffice.benchmarks import Policy, buy_and_hold
 from open_familyoffice.bootstrap import alternative_paths
+from open_familyoffice.charts.time_axis import draw_time_axis, span_prefix
 from open_familyoffice.costs import CostModel
 from open_familyoffice.evaluation import Estimate, Evaluation
 from open_familyoffice.harness import CAPITAL, Market, simulate
@@ -167,7 +168,8 @@ def _wealth(returns: Sequence[float]) -> list[float]:
 
 
 def equity_chart(title: str, returns: Sequence[float], benchmark: Sequence[float],
-                 members: Mapping[str, Sequence[float]] | None = None) -> Markup:  # fmt: skip
+                 members: Mapping[str, Sequence[float]] | None = None,
+                 times: Sequence[str] = ()) -> Markup:  # fmt: skip
     """The growth of 1 against the benchmark, on a log scale, as SVG.
 
     Args:
@@ -177,6 +179,7 @@ def equity_chart(title: str, returns: Sequence[float], benchmark: Sequence[float
         members: A portfolio's strategies' returns alone, on the same periods, by id, in
             the portfolio's order, or none (#1351). Each is a thinner line in its own colour
             (:func:`colours`), and the alt text names the best and the worst.
+        times: Each period's end time, as ISO 8601, or empty for no x-axis labels (#1349).
 
     Returns:
         The SVG document.
@@ -187,7 +190,8 @@ def equity_chart(title: str, returns: Sequence[float], benchmark: Sequence[float
             if w > 0]  # fmt: skip
     low, high = min(logs), max(logs)
     span = high - low or 0.01  # pragma: no mutate, equivalent: a flat line sits mid-panel
-    alt = f"{title}. It ends at {ours[-1]:.2f}, and buy-and-hold at {theirs[-1]:.2f}."
+    alt = (f"{span_prefix(times)}{title}. It ends at {ours[-1]:.2f}, and buy-and-hold "
+           f"at {theirs[-1]:.2f}.")  # fmt: skip
     ends = {sid: g[-1] for sid, g in grown.items()}
     if ends:
         best, worst = max(ends, key=ends.__getitem__), min(ends, key=ends.__getitem__)
@@ -202,6 +206,7 @@ def equity_chart(title: str, returns: Sequence[float], benchmark: Sequence[float
     panel = Panel(fig, (60, fig.body_top + 24 + room, 660, 220), (0, len(ours) - 1),
                   (low - span * 0.05, high + span * 0.05))  # fmt: skip
     panel.grid_y([low, high], places=2)
+    draw_time_axis(panel, times)
     xs = list(range(len(ours)))
     panel.curve(xs, [math.log10(max(w, 1e-12)) for w in theirs], "line sneutral")
     # Grey members first, so that the coloured ones and the portfolio draw over them.
@@ -219,11 +224,12 @@ def equity_chart(title: str, returns: Sequence[float], benchmark: Sequence[float
     return Markup(fig.render())  # noqa: S704 (Figure escapes every text it draws)
 
 
-def underwater_chart(returns: Sequence[float]) -> Markup:
+def underwater_chart(returns: Sequence[float], times: Sequence[str] = ()) -> Markup:
     """The fall of wealth from its last peak, as SVG.
 
     Args:
         returns: The period returns.
+        times: Each period's end time, as ISO 8601, or empty for no x-axis labels (#1349).
 
     Returns:
         The SVG document.
@@ -234,11 +240,12 @@ def underwater_chart(returns: Sequence[float]) -> Markup:
         peak = max(peak, w)
         falls.append(w / peak - 1)
     deepest = min(falls)
-    alt = f"Drawdown over time. The deepest fall from a peak is {-deepest:.1%}."
+    alt = f"{span_prefix(times)}Drawdown over time. The deepest fall from a peak is {-deepest:.1%}."
     fig = Figure(["Drawdown"], [f"Deepest fall from a peak: {-deepest:.1%}"], alt)
     panel = Panel(fig, (60, fig.body_top + 10, 660, 120), (0, len(falls) - 1),
                   (min(deepest, -0.01) * 1.05, 0.0))  # fmt: skip
     panel.grid_y([deepest, 0.0], places=2)
+    draw_time_axis(panel, times)
     panel.curve(list(range(len(falls))), falls, "line sc2")
     return Markup(fig.render())  # noqa: S704 (Figure escapes every text it draws)
 
@@ -301,7 +308,8 @@ def part(title: str, series: Sequence[tuple[str, float, float]],
     per_year = periods_a_year(len(times), times[0], times[-1])
     found = table(times, returns, bills, members, weights or {}, means, shares) if members else None
     return Part(times[0], times[-1], (*extra, *numbers(returns, per_year, bills)),
-                equity_chart(title, returns, benchmark, members), underwater_chart(returns),
+                equity_chart(title, returns, benchmark, members, times),
+                underwater_chart(returns, times),
                 tuple(years(times, returns)), found)  # fmt: skip
 
 
