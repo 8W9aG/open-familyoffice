@@ -104,6 +104,7 @@ lint:
 	uv run ruff check .
 	uv run ruff format --check .
 	uv run python scripts/check_line_limit.py
+	uv run python scripts/check_folder_files.py
 	uv run python scripts/check_step_comments.py
 	uv run python scripts/check_body_comments.py
 	uv run python scripts/check_docstring_args.py
