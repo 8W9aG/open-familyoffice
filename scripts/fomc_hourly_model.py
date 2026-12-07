@@ -1,7 +1,7 @@
-"""Pure measures for the paper on the strategy ``pre-fomc-drift-hourly`` (#2054).
+"""Pure measures for the paper on ``pre-fomc-drift-hourly`` (#2054).
 
-``scripts/fomc_hourly_experiments.py`` runs the harness on hourly SPY bars and passes plain
-lists to these functions, so unit tests can check every measure on small synthetic series.
+``scripts/fomc_hourly_experiments.py`` runs the harness and passes plain lists here.
+Unit tests can check each measure on small synthetic series.
 """
 
 from __future__ import annotations

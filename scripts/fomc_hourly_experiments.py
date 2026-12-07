@@ -1,8 +1,8 @@
 """Run the experiments of the paper on ``pre-fomc-drift-hourly`` (#2054).
 
-Reads the hourly SPY bars and macro calendar from the local backtest store, replicates
-``backtests/pre-fomc-drift-hourly.json`` on all 47,348 bars, and writes every measured
-result to ``papers/pre-fomc-drift-hourly/results.jsonl``:
+Reads hourly SPY bars and FOMC dates from the local store.
+Replicates ``backtests/pre-fomc-drift-hourly.json`` across all 47,348 bars.
+Writes every result to ``papers/pre-fomc-drift-hourly/results.jsonl``:
 
     uv run python scripts/backtest.py pre-fomc-drift-hourly
     uv run python scripts/fomc_hourly_experiments.py
