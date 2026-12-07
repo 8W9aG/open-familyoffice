@@ -51,9 +51,14 @@ The maintainer decided on 2026-12-02 that these PRs merge like any other, when e
    ```
    Never poll `gh pr checks` every two minutes in a loop. Use the same single blocking `--watch` call after merging `main` or pushing a fix. Merge with `gh pr merge <number> --squash --match-head-commit <sha>`. Never pass `--admin`.
    - A PR that adds only files under `registry/` (the spec, its thesis and any new ticker) may merge when every check passes.
+   - A PR for a research draw (`kind: "research"`, #1706) that adds `registry/draws/<id>.json` and adds or updates `docs/tickers/<TICKER>.md` may merge when every check passes.
    - So may a PR that adds an operator to the interpreter, with its tests. The maintainer decided this on 2026-11-28.
    - So may a PR that extends the grammar or fixes the harness so that a thesis can be tested, with tests of each new path. The maintainer decided this on 2026-12-01.
 7. **End with one line:**
    ```text
    RESULT: <draw id> <unit id> <verdict label> <PR number> <merged or why not>
+   ```
+   For a research draw, name the ticker in place of the unit id and write `research` for the verdict label:
+   ```text
+   RESULT: <draw id> <TICKER> research <PR number> <merged or why not>
    ```

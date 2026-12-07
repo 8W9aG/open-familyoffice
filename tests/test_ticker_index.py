@@ -65,6 +65,10 @@ def test_a_ticker_called_as_a_page_clashes_whatever_its_case():
 
 
 def test_facts_date_each_ticker_from_the_tickers_folder(tmp_path, monkeypatch):
+    from datetime import UTC, datetime
+
+    from open_familyoffice.research.reports import Report
+
     seen = []
     monkeypatch.setattr(ti, "added", lambda _folder, kind: seen.append(kind) or {"A": "2026-12-01"})
     a, b = SimpleNamespace(id="A"), SimpleNamespace(id="B")
@@ -72,6 +76,12 @@ def test_facts_date_each_ticker_from_the_tickers_folder(tmp_path, monkeypatch):
     assert seen == ["tickers"]
     assert found == {"A": {"row": ti.TickerRow(a, "2026-12-01")},
                      "B": {"row": ti.TickerRow(b, None)}}  # fmt: skip
+    # Explicit `now` in an earlier quarter distinguishes fresh from wall-clock stale
+    rep = Report("A", datetime(2024, 5, 1, tzinfo=UTC), "2024Q2", "2024-04-30", None, ("s",), "b\n")
+    as_of_2024 = ti.facts([a, b], tmp_path, {"A": rep}, datetime(2024, 6, 15, tzinfo=UTC))
+    assert as_of_2024["A"]["row"].report_state == "fresh"
+    assert as_of_2024["A"]["row"].report_quarter == "2024Q2"
+    assert ti.facts([a], tmp_path, {"A": rep})["A"]["row"].report_state == "stale"
 
 
 def test_the_tickers_index_and_a_market_page_are_built(root, tmp_path):  # noqa: F811
@@ -114,3 +124,73 @@ def test_the_section_renders_each_page_by_its_exact_path_and_template(root):  # 
     assert seen["datasets/wanted/index.html"] == "_wanted.html"
     assert seen["tickers/index.html"] == seen["tickers/equities.html"] == "_tickers.html"
     assert seen["strategies/top.html"] == "_strategies.html"
+
+
+def test_tickers_index_and_ticker_pages_show_reports_badges_coverage_and_profile(root, tmp_path):  # noqa: F811
+    from datetime import UTC, datetime
+
+    from open_familyoffice.schedule import DAILY
+    from open_familyoffice.store import Bar, Store
+    from open_familyoffice.units import Source
+
+    now = datetime(2025, 12, 7, 12, 0, tzinfo=UTC)
+    reports = tmp_path / "reports"
+    reports.mkdir()
+    (reports / "AAA.md").write_text(
+        "---\nticker: AAA\nwritten: 2025-11-01T10:00:00Z\nquarter: 2025Q4\n"
+        "data_through: 2025-10-30\ndriver: agy/gemini-4\nsources: [https://example.com]\n---\n\n"
+        "## 1. What it is\n\nFresh alpha report.\n",
+        encoding="utf-8",
+    )
+    (reports / "BBB.md").write_text(
+        "---\nticker: BBB\nwritten: 2025-08-15T10:00:00Z\nquarter: 2025Q3\n"
+        "data_through: 2025-08-14\nsources: [https://example.com]\n---\n\n"
+        "## 1. What it is\n\nStale beta report.\n",
+        encoding="utf-8",
+    )
+    store = tmp_path / "store"
+    s = Store(store)
+    s.record(
+        Source("prices", "AAA"),
+        [
+            Bar("2025-10-01T21:00:00+00:00", {"Close": 100.0}),
+            Bar("2025-10-02T21:00:00+00:00", {"Close": 102.0}),
+            Bar("2025-10-05T21:00:00+00:00", {"Close": 101.0}),
+        ],
+        now,
+        DAILY,
+    )
+    out = tmp_path / "dist"
+    site_build.build(
+        out,
+        templates=TEMPLATES,
+        sections=(site.units_section(root, store=store, now=now, reports=reports),),
+    )
+    index = (out / "tickers" / "index.html").read_text()
+    assert ">Report</th>" in index
+    assert "Research reports: 1 fresh, 1 stale, 1 missing." in index
+    assert (
+        "2025Q4" in index
+        and "2025Q3" in index
+        and ">stale</span>" in index
+        and ">none</span>" in index
+    )
+    equities = (out / "tickers" / "equities.html").read_text()
+    assert "Research reports: 1 fresh, 1 stale, 0 missing." in equities
+
+    aaa = (out / "tickers" / "AAA.html").read_text()
+    assert "Research report" in aaa and "Fresh alpha report." in aaa
+    assert "2025-11-01" in aaa and "2025Q4" in aaa and "2025-10-30" in aaa and "agy/gemini-4" in aaa
+    assert "stale: written in" not in aaa
+    assert (
+        "Quantitative profile" in aaa
+        and "Profile numbers:" in aaa
+        and "No data in this build." not in aaa
+    )
+
+    bbb = (out / "tickers" / "BBB.html").read_text()
+    assert "Stale beta report." in bbb and "stale: written in 2025Q3" in bbb
+    assert "No data in this build." in bbb
+
+    dgs = (out / "tickers" / "DGS10.html").read_text()
+    assert "No research report yet." in dgs and "No data in this build." in dgs

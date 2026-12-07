@@ -8,11 +8,15 @@ dates, the order and the number shown are the strategies' index's (:mod:`unit_in
 
 from __future__ import annotations
 
+from collections.abc import Mapping
 from dataclasses import dataclass
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
 from open_familyoffice.pairs import FX
+from open_familyoffice.research import reports as ticker_reports
+from open_familyoffice.research.reports import FRESH, MISSING, STALE, Coverage, Report
 from open_familyoffice.unit_index import INDEX, SHOWN, added, newest, shown
 from open_familyoffice.units import ECONOMIC, FUTURES, FUTURES_OPTIONS, OPTIONS
 
@@ -43,15 +47,19 @@ MARKET_PAGES = {
 
 @dataclass(frozen=True)
 class TickerRow:
-    """One ticker's line in the tickers' index (#1364).
+    """One ticker's line in the tickers' index (#1364, #1706).
 
     Attributes:
         unit: The ticker.
         added: The time its YAML first landed, ISO 8601, or None.
+        report_quarter: Quarter of the ticker's research report (such as ``2026Q4``), or None.
+        report_state: ``"fresh"``, ``"stale"`` or ``"missing"``.
     """
 
     unit: Any
     added: str | None
+    report_quarter: str | None = None
+    report_state: str = MISSING
 
 
 @dataclass(frozen=True)
@@ -87,19 +95,41 @@ class Market:
         """Whether the market has more tickers than the index shows."""
         return len(self.rows) > SHOWN
 
+    @property
+    def coverage(self) -> Coverage:
+        """Counts of fresh, stale and missing research reports in this market."""
+        states = [r.report_state for r in self.rows]
+        return Coverage(states.count(FRESH), states.count(STALE), states.count(MISSING))
 
-def facts(units: list[Any], root: Path) -> dict[str, dict[str, Any]]:
-    """Each ticker's index row, with the time its YAML first landed in git.
+
+def facts(
+    units: list[Any],
+    root: Path,
+    reports: Mapping[str, Report] | None = None,
+    now: datetime | None = None,
+) -> dict[str, dict[str, Any]]:
+    """Each ticker's index row, with its git addition date and research report status.
 
     Args:
         units: The tickers.
         root: The registry's folder, whose git history dates each ticker.
+        reports: Optional loaded research reports by ticker id.
+        now: Reference timestamp for staleness; defaults to current UTC time.
 
     Returns:
         For each ticker's id: ``row``, its :class:`TickerRow`.
     """
     dates = added(root, KIND)
-    return {unit.id: {"row": TickerRow(unit, dates.get(unit.id))} for unit in units}
+    when = now if now is not None else datetime.now(UTC)
+    found_reports = reports or {}
+    out: dict[str, dict[str, Any]] = {}
+    for unit in units:
+        rep = found_reports.get(unit.id)
+        st = ticker_reports.state(unit.id, found_reports, when)
+        out[unit.id] = {
+            "row": TickerRow(unit, dates.get(unit.id), rep.quarter if rep else None, st)
+        }
+    return out
 
 
 def pages(units: list[Any], found: dict[str, dict[str, Any]]) -> dict[str, dict[str, Any]]:
@@ -130,7 +160,9 @@ def pages(units: list[Any], found: dict[str, dict[str, Any]]) -> dict[str, dict[
                       tuple(newest([r for r in rows if r.unit.market == market])))
                for market, (slug, heading, about) in MARKET_PAGES.items()]  # fmt: skip
     markets = [m for m in markets if m.rows]
-    common = {"markets": markets, "shown": shown}
+    states = [r.report_state for r in rows]
+    report_coverage = Coverage(states.count(FRESH), states.count(STALE), states.count(MISSING))
+    common = {"markets": markets, "shown": shown, "report_coverage": report_coverage}
     out = {f"{INDEX}.html": {"view": INDEX, "market": None, **common}}
     for m in markets:
         out[f"{m.slug}.html"] = {"view": m.slug, "market": m, **common}

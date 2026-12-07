@@ -1,11 +1,11 @@
 ---
 name: choose-next-experiment
-description: Draw the next strategy or portfolio to build with `open-familyoffice draw`, accept the draw, and claim it at once. Then read the related units, write the thesis before any test, test the unit as a spec, and write up the result whatever it is. Use when the user asks for the next experiment, or under `land-experiment`. Not for issues, which `work-an-issue` covers.
+description: Draw the next strategy, portfolio, or ticker to research with `open-familyoffice draw`, accept the draw, and claim it at once. For a research draw, follow `research-ticker`. Otherwise read the related units, write the thesis before any test, test the unit as a spec, and write up the result whatever it is. Use when the user asks for the next experiment, or under `land-experiment`. Not for issues, which `work-an-issue` covers.
 ---
 
 # Choose the next experiment
 
-`open-familyoffice draw` chooses the next strategy or portfolio to build, so that no person chooses each one (#610). The draw is seeded, and it is recorded in its own file, `registry/draws/<id>.json`. No two draws touch one file, so two claims never conflict (#1076). Its four stages are the kind, the mode, the market and the horizon (`open_familyoffice/draw.py`).
+`open-familyoffice draw` chooses the next strategy, portfolio, or ticker to research, so that no person chooses each one (#610, #1706). The draw is seeded, and it is recorded in its own file, `registry/draws/<id>.json`. No two draws touch one file, so two claims never conflict (#1076). Its stages are the kind, the mode, the market and the horizon (`open_familyoffice/draw.py`).
 
 ## Rules
 
@@ -15,6 +15,8 @@ description: Draw the next strategy or portfolio to build with `open-familyoffic
 - **Post the result, whatever it is.** A rejected unit merges like any other. Merging records the experiment. It doesn't endorse it (#598).
 - **A revision is a new trial in the same family,** never a replacement of the old unit, whose result stays published. It is a new unit with a new id. Its spec names the family with `family: <id>`: the revised unit's own `family`, or the revised unit's id when it has none. So the DSR counts every trial of the family, not only the revision (#1217). `tests/test_backtests.py` fails for a write-up that revises a unit and a spec that doesn't name the family. A new revision also makes each earlier member's record count too few trials. So rerun the family with `uv run python scripts/backtest.py <id> --family`, which prints one summary line per member, and commit their records with the revision. If a member's verdict changes, add a dated note to its write-up. `tests/test_backtests.py` fails while a record counts fewer trials than its family has (#1256).
 - **A crypto strategy holds only coins from a regulated venue,** such as BTC-USD and ETH-USD from `coinbase-exchange`, or a regulated fund such as BITO. `units.py` refuses a tradable crypto ticker with `regulated: false`. If the draw needs another coin, add it from Coinbase with the `add-dataset` skill first (#1701).
+- **A research draw follows `research-ticker`.** When `open-familyoffice draw` returns `kind: "research"`, follow `.claude/skills/research-ticker/SKILL.md` to write or renew `docs/tickers/<TICKER>.md`, then land the PR with `land-experiment` (#1706).
+- **An idea from a ticker research report carries hindsight.** A report reads the full history up to its `data_through`. Treat an idea from `docs/tickers/<TICKER>.md` like a split found after a test, and count it as a trial in its family. Its thesis must cite the report and `data_through`, and its spec sets `source` with `sample_end: <data_through>` for the after-source check (#1342).
 
 ## Procedure
 

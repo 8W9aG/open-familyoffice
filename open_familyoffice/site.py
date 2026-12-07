@@ -41,6 +41,8 @@ from open_familyoffice.graph import FDR, Edge
 from open_familyoffice.graph_versions import Builds, merged
 from open_familyoffice.graphs import MACRO, NAME, Graph, graph
 from open_familyoffice.portfolios import weight
+from open_familyoffice.research import profile, profile_format
+from open_familyoffice.research import reports as ticker_reports
 from open_familyoffice.store import Store
 from open_familyoffice.tearsheet import backtest
 from open_familyoffice.tearsheet import recorded as from_repo
@@ -71,6 +73,7 @@ def units_section(  # long-function: one pass over the facts writes the units an
     backtests: Path | None = None,
     now: datetime | None = None,
     papers: Path = unit_papers.PAPERS,
+    reports: Path | None = None,
 ) -> Callable[[Any], None]:
     """The section that writes every kind's index page, each unit's page, and the home page.
 
@@ -89,21 +92,30 @@ def units_section(  # long-function: one pass over the facts writes the units an
         now: The time to judge the promotion rule at when the store has no copy time, or
             None for the clock.
         papers: The papers' folder, where a unit's paper is ``<id>/`` (#1846).
+        reports: The ticker research reports folder, or None for ``docs/tickers/`` beside
+            ``root`` (#1706).
 
     Returns:
         The section, which takes labinacan's renderer.
     """
 
-    def section(render: Any) -> None:
+    def section(render: Any) -> None:  # long-function: renders every kind's index, unit and home
         """Write the units' pages.
 
         Args:
             render: labinacan's renderer.
         """
         registry = load(root)
+        as_of = _as_of(store, now)
         found = site_graph.nodes(registry, graph(registry))
-        edges = merged(_builds(store, NAME))[1]
+        edges = merged(_builds(store, NAME, now))[1]
         links = site_graph.by_ticker(found, site_graph.usable(edges, found))
+        loaded_reports = ticker_reports.load(reports or root.parent / ticker_reports.REPORTS)
+        prof_ctx = (
+            profile.context(registry, Store(store), as_of, links)  # pragma: no mutate, equivalent
+            if store
+            else None
+        )
         folder = backtests if backtests is not None else recorded.BACKTESTS
         rows: dict[str, list[unit_index.Row]] = {}
         # Each strategy's and portfolio's published paper (#1846), by its id.
@@ -116,7 +128,8 @@ def units_section(  # long-function: one pass over the facts writes the units an
             facts = unit_index.facts(kind, items, store, folder, registry, root)
             rows[kind] = [facts[u.id]["row"] for u in items if u.id in facts]
             views = (unit_index.pages(items, facts) if kind in unit_index.KINDS
-                     else ticker_index.pages(items, ticker_index.facts(items, root))
+                     else ticker_index.pages(items, ticker_index.facts(items, root,
+                                                                       loaded_reports, as_of))
                      if kind == ticker_index.KIND else {"index.html": {}})  # fmt: skip
             for page, view in views.items():
                 render(f"{kind}/{page}", f"_{kind}.html", units=items, **view,
@@ -126,15 +139,16 @@ def units_section(  # long-function: one pass over the facts writes the units an
                        rows=wanted.rank(registry), **context)  # fmt: skip
             for unit in units.values():
                 parts = _tearsheet(kind, unit, store, folder, registry)
+                extra = profile_format.ticker_extras(kind, unit, loaded_reports, prof_ctx, as_of)
                 render(f"{kind}/{unit.id}.html", UNIT_TEMPLATE[kind], unit=unit, **parts,
                        unit_paper=linked.get(unit.id),  # a strategy's or a portfolio's
                        climb=_climb(kind, unit.id, store),
                        **writeup.render(root, kind, unit.id),
                        links=links.get(unit.id),  # only a ticker's page reads it
                        news=emotions.news(kind, unit, store),  # an equity's emotions (#965)
-                       **context)  # fmt: skip
+                       **extra, **context)  # fmt: skip
         render("index.html", "index.html", papers=linked,
-               **home.page(registry, rows, root, store, folder, _as_of(store, now),
+               **home.page(registry, rows, root, store, folder, as_of,
                            _tearsheet))  # fmt: skip
 
     return section
