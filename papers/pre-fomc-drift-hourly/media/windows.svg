@@ -1,0 +1,219 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 461" width="760" height="461" role="img">
+<title>A rising step line over 2000 to 2026, built up one year at a time. It climbs steeply before 31 March 2011, marked by a vertical line, then rises at roughly a third of its earlier slope and ends at 46.7%.</title>
+<style>:root{--surface:#fcfcfb;--ink:#0b0b0b;--ink2:#52514e;--muted:#6b6a66;--neutral:#8a8985;--wash:#d9d8d2;--grid:#e8e7e2;--axis:#bdbcb5;--c1:#2a78d6;--c2:#eb6834;--c3:#1baf7a}@media (prefers-color-scheme: dark){:root{--surface:#1a1a19;--ink:#f0efec;--ink2:#c3c2b7;--muted:#a3a299;--neutral:#8f8e86;--wash:#3f3f3b;--grid:#2c2c2a;--axis:#55554f;--c1:#3987e5;--c2:#d95926;--c3:#199e70}}
+.bg{fill:var(--surface)}
+text{font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;fill:var(--ink2);font-size:12px}
+.title{fill:var(--ink);font-size:17px;font-weight:600}
+.sub{font-size:13px}
+.head{fill:var(--ink);font-size:13px;font-weight:600}
+.ink{fill:var(--ink)}
+.small{fill:var(--muted);font-size:11px}
+.grid{stroke:var(--grid);stroke-width:1}
+.axis{stroke:var(--axis);stroke-width:1}
+.dip{stroke:var(--neutral);stroke-width:1}
+.curve{fill:none;stroke:var(--ink);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.line{fill:none;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.range{stroke-width:2;stroke-linecap:round}
+.ring{stroke:var(--surface);stroke-width:2}
+.open{fill:var(--surface);stroke-width:2}
+.soft{opacity:.25}
+.ridge path{vector-effect:non-scaling-stroke}
+@media (prefers-reduced-motion: reduce){*{animation:none!important}}
+.bg2{fill:var(--surface)}
+.mesh{fill:none;stroke:var(--surface);stroke-width:.7;stroke-opacity:.8}
+.contour{stroke:var(--ink);stroke-width:2;stroke-linecap:round}
+.dipfloor{stroke:var(--ink);stroke-width:1.4;stroke-opacity:.75}
+.fc1{fill:var(--c1)}.fc2{fill:var(--c2)}.fc3{fill:var(--c3)}
+.fneutral{fill:var(--neutral)}.fwash{fill:var(--wash)}
+.sc1{stroke:var(--c1)}.sc2{stroke:var(--c2)}.sc3{stroke:var(--c3)}
+.sneutral{stroke:var(--neutral)}.swash{stroke:var(--wash)}
+@keyframes y0{0%{opacity:0}0.0%{opacity:1}100%{opacity:1}}.y0{animation:y0 12s step-end infinite;opacity:1}@keyframes y1{0%{opacity:0}3.1%{opacity:1}100%{opacity:1}}.y1{animation:y1 12s step-end infinite;opacity:1}@keyframes y2{0%{opacity:0}6.3%{opacity:1}100%{opacity:1}}.y2{animation:y2 12s step-end infinite;opacity:1}@keyframes y3{0%{opacity:0}9.4%{opacity:1}100%{opacity:1}}.y3{animation:y3 12s step-end infinite;opacity:1}@keyframes y4{0%{opacity:0}12.6%{opacity:1}100%{opacity:1}}.y4{animation:y4 12s step-end infinite;opacity:1}@keyframes y5{0%{opacity:0}15.7%{opacity:1}100%{opacity:1}}.y5{animation:y5 12s step-end infinite;opacity:1}@keyframes y6{0%{opacity:0}18.9%{opacity:1}100%{opacity:1}}.y6{animation:y6 12s step-end infinite;opacity:1}@keyframes y7{0%{opacity:0}22.0%{opacity:1}100%{opacity:1}}.y7{animation:y7 12s step-end infinite;opacity:1}@keyframes y8{0%{opacity:0}25.2%{opacity:1}100%{opacity:1}}.y8{animation:y8 12s step-end infinite;opacity:1}@keyframes y9{0%{opacity:0}28.3%{opacity:1}100%{opacity:1}}.y9{animation:y9 12s step-end infinite;opacity:1}@keyframes y10{0%{opacity:0}31.5%{opacity:1}100%{opacity:1}}.y10{animation:y10 12s step-end infinite;opacity:1}@keyframes y11{0%{opacity:0}34.6%{opacity:1}100%{opacity:1}}.y11{animation:y11 12s step-end infinite;opacity:1}@keyframes y12{0%{opacity:0}37.8%{opacity:1}100%{opacity:1}}.y12{animation:y12 12s step-end infinite;opacity:1}@keyframes y13{0%{opacity:0}40.9%{opacity:1}100%{opacity:1}}.y13{animation:y13 12s step-end infinite;opacity:1}@keyframes y14{0%{opacity:0}44.1%{opacity:1}100%{opacity:1}}.y14{animation:y14 12s step-end infinite;opacity:1}@keyframes y15{0%{opacity:0}47.2%{opacity:1}100%{opacity:1}}.y15{animation:y15 12s step-end infinite;opacity:1}@keyframes y16{0%{opacity:0}50.4%{opacity:1}100%{opacity:1}}.y16{animation:y16 12s step-end infinite;opacity:1}@keyframes y17{0%{opacity:0}53.5%{opacity:1}100%{opacity:1}}.y17{animation:y17 12s step-end infinite;opacity:1}@keyframes y18{0%{opacity:0}56.7%{opacity:1}100%{opacity:1}}.y18{animation:y18 12s step-end infinite;opacity:1}@keyframes y19{0%{opacity:0}59.8%{opacity:1}100%{opacity:1}}.y19{animation:y19 12s step-end infinite;opacity:1}@keyframes y20{0%{opacity:0}63.0%{opacity:1}100%{opacity:1}}.y20{animation:y20 12s step-end infinite;opacity:1}@keyframes y21{0%{opacity:0}66.1%{opacity:1}100%{opacity:1}}.y21{animation:y21 12s step-end infinite;opacity:1}@keyframes y22{0%{opacity:0}69.3%{opacity:1}100%{opacity:1}}.y22{animation:y22 12s step-end infinite;opacity:1}@keyframes y23{0%{opacity:0}72.4%{opacity:1}100%{opacity:1}}.y23{animation:y23 12s step-end infinite;opacity:1}@keyframes y24{0%{opacity:0}75.6%{opacity:1}100%{opacity:1}}.y24{animation:y24 12s step-end infinite;opacity:1}@keyframes y25{0%{opacity:0}78.7%{opacity:1}100%{opacity:1}}.y25{animation:y25 12s step-end infinite;opacity:1}@keyframes y26{0%{opacity:0}81.9%{opacity:1}100%{opacity:1}}.y26{animation:y26 12s step-end infinite;opacity:1}@keyframes n0{0%{opacity:0}0.0%{opacity:1}3.1%{opacity:0}100%{opacity:0}}.n0{animation:n0 12s step-end infinite;opacity:0}@keyframes n1{0%{opacity:0}3.1%{opacity:1}6.3%{opacity:0}100%{opacity:0}}.n1{animation:n1 12s step-end infinite;opacity:0}@keyframes n2{0%{opacity:0}6.3%{opacity:1}9.4%{opacity:0}100%{opacity:0}}.n2{animation:n2 12s step-end infinite;opacity:0}@keyframes n3{0%{opacity:0}9.4%{opacity:1}12.6%{opacity:0}100%{opacity:0}}.n3{animation:n3 12s step-end infinite;opacity:0}@keyframes n4{0%{opacity:0}12.6%{opacity:1}15.7%{opacity:0}100%{opacity:0}}.n4{animation:n4 12s step-end infinite;opacity:0}@keyframes n5{0%{opacity:0}15.7%{opacity:1}18.9%{opacity:0}100%{opacity:0}}.n5{animation:n5 12s step-end infinite;opacity:0}@keyframes n6{0%{opacity:0}18.9%{opacity:1}22.0%{opacity:0}100%{opacity:0}}.n6{animation:n6 12s step-end infinite;opacity:0}@keyframes n7{0%{opacity:0}22.0%{opacity:1}25.2%{opacity:0}100%{opacity:0}}.n7{animation:n7 12s step-end infinite;opacity:0}@keyframes n8{0%{opacity:0}25.2%{opacity:1}28.3%{opacity:0}100%{opacity:0}}.n8{animation:n8 12s step-end infinite;opacity:0}@keyframes n9{0%{opacity:0}28.3%{opacity:1}31.5%{opacity:0}100%{opacity:0}}.n9{animation:n9 12s step-end infinite;opacity:0}@keyframes n10{0%{opacity:0}31.5%{opacity:1}34.6%{opacity:0}100%{opacity:0}}.n10{animation:n10 12s step-end infinite;opacity:0}@keyframes n11{0%{opacity:0}34.6%{opacity:1}37.8%{opacity:0}100%{opacity:0}}.n11{animation:n11 12s step-end infinite;opacity:0}@keyframes n12{0%{opacity:0}37.8%{opacity:1}40.9%{opacity:0}100%{opacity:0}}.n12{animation:n12 12s step-end infinite;opacity:0}@keyframes n13{0%{opacity:0}40.9%{opacity:1}44.1%{opacity:0}100%{opacity:0}}.n13{animation:n13 12s step-end infinite;opacity:0}@keyframes n14{0%{opacity:0}44.1%{opacity:1}47.2%{opacity:0}100%{opacity:0}}.n14{animation:n14 12s step-end infinite;opacity:0}@keyframes n15{0%{opacity:0}47.2%{opacity:1}50.4%{opacity:0}100%{opacity:0}}.n15{animation:n15 12s step-end infinite;opacity:0}@keyframes n16{0%{opacity:0}50.4%{opacity:1}53.5%{opacity:0}100%{opacity:0}}.n16{animation:n16 12s step-end infinite;opacity:0}@keyframes n17{0%{opacity:0}53.5%{opacity:1}56.7%{opacity:0}100%{opacity:0}}.n17{animation:n17 12s step-end infinite;opacity:0}@keyframes n18{0%{opacity:0}56.7%{opacity:1}59.8%{opacity:0}100%{opacity:0}}.n18{animation:n18 12s step-end infinite;opacity:0}@keyframes n19{0%{opacity:0}59.8%{opacity:1}63.0%{opacity:0}100%{opacity:0}}.n19{animation:n19 12s step-end infinite;opacity:0}@keyframes n20{0%{opacity:0}63.0%{opacity:1}66.1%{opacity:0}100%{opacity:0}}.n20{animation:n20 12s step-end infinite;opacity:0}@keyframes n21{0%{opacity:0}66.1%{opacity:1}69.3%{opacity:0}100%{opacity:0}}.n21{animation:n21 12s step-end infinite;opacity:0}@keyframes n22{0%{opacity:0}69.3%{opacity:1}72.4%{opacity:0}100%{opacity:0}}.n22{animation:n22 12s step-end infinite;opacity:0}@keyframes n23{0%{opacity:0}72.4%{opacity:1}75.6%{opacity:0}100%{opacity:0}}.n23{animation:n23 12s step-end infinite;opacity:0}@keyframes n24{0%{opacity:0}75.6%{opacity:1}78.7%{opacity:0}100%{opacity:0}}.n24{animation:n24 12s step-end infinite;opacity:0}@keyframes n25{0%{opacity:0}78.7%{opacity:1}81.9%{opacity:0}100%{opacity:0}}.n25{animation:n25 12s step-end infinite;opacity:0}@keyframes n26{0%{opacity:0}81.9%{opacity:1}100%{opacity:1}}.n26{animation:n26 12s step-end infinite;opacity:1}</style>
+<rect class="bg" width="760" height="461" rx="10"/>
+<text x="20.0" y="30.0" class="title">The pre-statement window earned 35 bp a meeting to March 2011,</text>
+<text x="20.0" y="53.0" class="title">and 12 bp after (9 bp since 2021)</text>
+<text x="20.0" y="73.0" class="sub">Summed net excess return over bills across all 215 FOMC windows, %, 2000 to 2026;</text>
+<text x="20.0" y="91.0" class="sub">one step per meeting, built up one year at a time</text>
+<path class="grid" d="M68.0 383.0L658.0 383.0"/>
+<text x="61.0" y="387.0" class="small" text-anchor="end">0</text>
+<path class="grid" d="M68.0 335.0L658.0 335.0"/>
+<text x="61.0" y="339.0" class="small" text-anchor="end">10</text>
+<path class="grid" d="M68.0 287.0L658.0 287.0"/>
+<text x="61.0" y="291.0" class="small" text-anchor="end">20</text>
+<path class="grid" d="M68.0 239.0L658.0 239.0"/>
+<text x="61.0" y="243.0" class="small" text-anchor="end">30</text>
+<path class="grid" d="M68.0 191.0L658.0 191.0"/>
+<text x="61.0" y="195.0" class="small" text-anchor="end">40</text>
+<path class="grid" d="M68.0 143.0L658.0 143.0"/>
+<text x="61.0" y="147.0" class="small" text-anchor="end">50</text>
+<text x="68.0" y="135.0" class="head">Summed net excess return over bills, %</text>
+<path class="line sneutral" d="M313.8 143.0L313.8 383.0"/>
+<text x="317.8" y="171.0" class="small">Source&#x27;s sample ends</text>
+<text x="68.0" y="399.0" class="small" text-anchor="middle">2000</text>
+<text x="177.3" y="399.0" class="small" text-anchor="middle">2005</text>
+<text x="286.5" y="399.0" class="small" text-anchor="middle">2010</text>
+<text x="395.8" y="399.0" class="small" text-anchor="middle">2015</text>
+<text x="505.0" y="399.0" class="small" text-anchor="middle">2020</text>
+<text x="614.3" y="399.0" class="small" text-anchor="middle">2025</text>
+<g class="y0">
+<path class="line sc1" d="M69.9 383.0L69.9 383.0L69.9 381.8L72.8 381.8L72.8 378.2L76.2 378.2L76.2 372.0L78.7 372.0L78.7 372.9L82.0 372.9L82.0 370.4L84.5 370.4L84.5 366.2L87.0 366.2L87.0 365.0L89.1 365.0L89.1 357.4"/>
+</g>
+<g class="y1">
+<path class="line sc1" d="M89.1 357.4L91.6 357.4L91.6 356.7L94.6 356.7L94.6 355.7L98.0 355.7L98.0 354.3L100.5 354.3L100.5 354.8L103.8 354.8L103.8 351.2L106.3 351.2L106.3 348.2L108.3 348.2L108.3 350.7L110.5 350.7L110.5 349.4"/>
+</g>
+<g class="y2">
+<path class="line sc1" d="M110.5 349.4L113.4 349.4L113.4 353.0L116.4 353.0L116.4 350.6L119.3 350.6L119.3 351.5L122.3 351.5L122.3 359.9L125.2 359.9L125.2 359.6L127.6 359.6L127.6 361.8L130.2 361.8L130.2 361.2L132.2 361.2L132.2 359.2"/>
+</g>
+<g class="y3">
+<path class="line sc1" d="M132.2 359.2L135.2 359.2L135.2 358.7L138.2 358.7L138.2 356.7L141.1 356.7L141.1 351.0L144.1 351.0L144.1 349.9L146.9 349.9L146.9 348.6L148.9 348.6L148.9 349.7L149.0 349.7L149.0 347.2L151.5 347.2L151.5 344.6L154.0 344.6L154.0 345.4"/>
+</g>
+<g class="y4">
+<path class="line sc1" d="M154.0 345.4L157.0 345.4L157.0 344.7L159.9 344.7L159.9 343.4L162.9 343.4L162.9 342.7L166.2 342.7L166.2 343.6L168.7 343.6L168.7 341.5L171.2 341.5L171.2 340.6L174.1 340.6L174.1 340.7L176.2 340.7L176.2 339.5"/>
+</g>
+<g class="y5">
+<path class="line sc1" d="M176.2 339.5L179.1 339.5L179.1 337.9L182.2 337.9L182.2 337.4L184.7 337.4L184.7 337.1L188.1 337.1L188.1 337.0L190.5 337.0L190.5 334.7L192.9 334.7L192.9 333.0L195.4 333.0L195.4 336.2L198.0 336.2L198.0 335.7"/>
+</g>
+<g class="y6">
+<path class="line sc1" d="M198.0 335.7L200.9 335.7L200.9 337.7L204.4 337.7L204.4 336.8L206.9 336.8L206.9 337.0L209.9 337.0L209.9 333.4L212.3 333.4L212.3 332.4L214.8 332.4L214.8 329.3L216.9 329.3L216.9 328.4L219.8 328.4L219.8 330.4"/>
+</g>
+<g class="y7">
+<path class="line sc1" d="M219.8 330.4L222.8 330.4L222.8 329.8L225.8 329.8L225.8 328.6L228.7 328.6L228.7 328.2L231.7 328.2L231.7 325.8L234.1 325.8L234.1 320.8L236.5 320.8L236.5 318.1L239.1 318.1L239.1 315.7L241.6 315.7L241.6 314.4"/>
+</g>
+<g class="y8">
+<path class="line sc1" d="M241.6 314.4L244.5 314.4L244.5 315.8L247.5 315.8L247.5 302.8L250.0 302.8L250.0 301.1L253.3 301.1L253.3 297.3L255.8 297.3L255.8 289.5L258.3 289.5L258.3 292.0L260.9 292.0L260.9 272.8L263.7 272.8L263.7 259.8"/>
+</g>
+<g class="y9">
+<path class="line sc1" d="M263.7 259.8L266.3 259.8L266.3 247.0L269.3 247.0L269.3 242.6L271.8 242.6L271.8 231.8L275.1 231.8L275.1 225.5L278.1 225.5L278.1 220.1L280.5 220.1L280.5 220.0L283.0 220.0L283.0 214.2L285.6 214.2L285.6 211.4"/>
+</g>
+<g class="y10">
+<path class="line sc1" d="M285.6 211.4L288.1 211.4L288.1 216.1L291.1 216.1L291.1 213.5L293.6 213.5L293.6 214.3L296.9 214.3L296.9 216.9L299.8 216.9L299.8 222.8L302.3 222.8L302.3 224.5L304.8 224.5L304.8 226.2L307.3 226.2L307.3 225.5"/>
+</g>
+<g class="y11">
+<path class="line sc1" d="M307.3 225.5L309.9 225.5L309.9 222.1L312.8 222.1L312.8 229.2L315.4 229.2L315.4 228.6L318.7 228.6L318.7 228.0L321.6 228.0L321.6 225.8L324.1 225.8L324.1 229.6L326.6 229.6L326.6 227.4L329.1 227.4L329.1 224.1"/>
+</g>
+<g class="y12">
+<path class="line sc1" d="M329.1 224.1L331.7 224.1L331.7 221.9L334.6 221.9L334.6 217.5L337.1 217.5L337.1 211.1L340.5 211.1L340.5 211.8L343.0 211.8L343.0 211.9L345.5 211.9L345.5 206.1L348.0 206.1L348.0 206.3L350.9 206.3L350.9 202.6"/>
+</g>
+<g class="y13">
+<path class="line sc1" d="M350.9 202.6L353.8 202.6L353.8 202.8L356.8 202.8L356.8 199.3L359.3 199.3L359.3 201.3L362.2 201.3L362.2 202.6L364.8 202.6L364.8 202.3L367.6 202.3L367.6 202.7L370.2 202.7L370.2 203.4L373.1 203.4L373.1 205.6"/>
+</g>
+<g class="y14">
+<path class="line sc1" d="M373.1 205.6L375.6 205.6L375.6 208.9L378.6 208.9L378.6 208.5L381.1 208.5L381.1 208.3L384.0 208.3L384.0 208.4L386.6 208.4L386.6 210.6L389.4 210.6L389.4 211.2L392.0 211.2L392.0 211.2L394.9 211.2L394.9 209.2"/>
+</g>
+<g class="y15">
+<path class="line sc1" d="M394.9 209.2L397.4 209.2L397.4 209.5L400.4 209.5L400.4 212.6L402.9 212.6L402.9 215.7L405.8 215.7L405.8 217.1L408.4 217.1L408.4 214.6L411.3 214.6L411.3 213.1L413.8 213.1L413.8 210.0L416.7 210.0L416.7 208.5"/>
+</g>
+<g class="y16">
+<path class="line sc1" d="M416.7 208.5L419.2 208.5L419.2 206.1L422.2 206.1L422.2 207.0L424.6 207.0L424.6 207.4L427.6 207.4L427.6 206.0L430.1 206.0L430.1 207.3L433.4 207.3L433.4 208.1L435.9 208.1L435.9 210.0L438.4 210.0L438.4 210.4"/>
+</g>
+<g class="y17">
+<path class="line sc1" d="M438.4 210.4L441.3 210.4L441.3 210.0L444.0 210.0L444.0 208.4L446.9 208.4L446.9 209.4L449.4 209.4L449.4 209.9L451.9 209.9L451.9 210.1L455.2 210.1L455.2 210.5L457.7 210.5L457.7 210.5L460.2 210.5L460.2 210.7"/>
+</g>
+<g class="y18">
+<path class="line sc1" d="M460.2 210.7L463.1 210.7L463.1 210.0L466.2 210.0L466.2 209.0L468.7 209.0L468.7 207.5L471.1 207.5L471.1 207.1L474.1 207.1L474.1 208.4L477.4 208.4L477.4 207.5L479.9 207.5L479.9 208.4L482.4 208.4L482.4 202.9"/>
+</g>
+<g class="y19">
+<path class="line sc1" d="M482.4 202.9L484.9 202.9L484.9 199.0L488.0 199.0L488.0 201.2L490.5 201.2L490.5 200.5L493.4 200.5L493.4 201.3L495.9 201.3L495.9 200.6L498.8 200.6L498.8 201.9L501.3 201.9L501.3 202.5L503.8 202.5L503.8 202.3"/>
+</g>
+<g class="y20">
+<path class="line sc1" d="M503.8 202.3L506.7 202.3L506.7 201.7L512.2 201.7L512.2 190.9L514.7 190.9L514.7 194.1L517.6 194.1L517.6 191.0L520.5 191.0L520.5 189.9L523.5 189.9L523.5 180.2L525.9 180.2L525.9 179.1"/>
+</g>
+<g class="y21">
+<path class="line sc1" d="M525.9 179.1L528.4 179.1L528.4 187.2L531.5 187.2L531.5 189.6L534.0 189.6L534.0 189.8L536.9 189.8L536.9 191.3L539.4 191.3L539.4 191.2L542.7 191.2L542.7 188.5L545.2 188.5L545.2 189.1L547.7 189.1L547.7 190.9"/>
+</g>
+<g class="y22">
+<path class="line sc1" d="M547.7 190.9L550.2 190.9L550.2 185.1L553.3 185.1L553.3 179.7L556.2 179.7L556.2 179.0L558.7 179.0L558.7 172.6L561.2 172.6L561.2 166.0L564.5 166.0L564.5 163.8L567.0 163.8L567.0 167.2L569.5 167.2L569.5 164.5"/>
+</g>
+<g class="y23">
+<path class="line sc1" d="M569.5 164.5L572.4 164.5L572.4 163.6L575.5 163.6L575.5 163.7L578.0 163.7L578.0 162.6L580.5 162.6L580.5 161.7L583.0 161.7L583.0 163.6L586.3 163.6L586.3 162.5L588.8 162.5L588.8 160.8L591.3 160.8L591.3 160.8"/>
+</g>
+<g class="y24">
+<path class="line sc1" d="M591.3 160.8L594.2 160.8L594.2 165.0L597.2 165.0L597.2 164.3L599.7 164.3L599.7 168.3L602.2 168.3L602.2 162.1L605.2 162.1L605.2 154.5L608.0 154.5L608.0 153.3L611.0 153.3L611.0 150.4L613.5 150.4L613.5 148.8"/>
+</g>
+<g class="y25">
+<path class="line sc1" d="M613.5 148.8L616.0 148.8L616.0 151.1L619.0 151.1L619.0 149.3L621.9 149.3L621.9 149.1L624.4 149.1L624.4 148.7L626.9 148.7L626.9 147.9L629.8 147.9L629.8 149.1L632.3 149.1L632.3 149.7L634.8 149.7L634.8 150.1"/>
+</g>
+<g class="y26">
+<path class="line sc1" d="M634.8 150.1L637.8 150.1L637.8 150.8L640.8 150.8L640.8 154.6L643.3 154.6L643.3 155.9L646.2 155.9L646.2 157.0L648.7 157.0L648.7 160.9L651.6 160.9L651.6 159.2L654.1 159.2L654.1 158.8"/>
+</g>
+<g class="n0">
+<text x="76.0" y="157.0" class="head">to the end of 2000</text>
+</g>
+<g class="n1">
+<text x="76.0" y="157.0" class="head">to the end of 2001</text>
+</g>
+<g class="n2">
+<text x="76.0" y="157.0" class="head">to the end of 2002</text>
+</g>
+<g class="n3">
+<text x="76.0" y="157.0" class="head">to the end of 2003</text>
+</g>
+<g class="n4">
+<text x="76.0" y="157.0" class="head">to the end of 2004</text>
+</g>
+<g class="n5">
+<text x="76.0" y="157.0" class="head">to the end of 2005</text>
+</g>
+<g class="n6">
+<text x="76.0" y="157.0" class="head">to the end of 2006</text>
+</g>
+<g class="n7">
+<text x="76.0" y="157.0" class="head">to the end of 2007</text>
+</g>
+<g class="n8">
+<text x="76.0" y="157.0" class="head">to the end of 2008</text>
+</g>
+<g class="n9">
+<text x="76.0" y="157.0" class="head">to the end of 2009</text>
+</g>
+<g class="n10">
+<text x="76.0" y="157.0" class="head">to the end of 2010</text>
+</g>
+<g class="n11">
+<text x="76.0" y="157.0" class="head">to the end of 2011</text>
+</g>
+<g class="n12">
+<text x="76.0" y="157.0" class="head">to the end of 2012</text>
+</g>
+<g class="n13">
+<text x="76.0" y="157.0" class="head">to the end of 2013</text>
+</g>
+<g class="n14">
+<text x="76.0" y="157.0" class="head">to the end of 2014</text>
+</g>
+<g class="n15">
+<text x="76.0" y="157.0" class="head">to the end of 2015</text>
+</g>
+<g class="n16">
+<text x="76.0" y="157.0" class="head">to the end of 2016</text>
+</g>
+<g class="n17">
+<text x="76.0" y="157.0" class="head">to the end of 2017</text>
+</g>
+<g class="n18">
+<text x="76.0" y="157.0" class="head">to the end of 2018</text>
+</g>
+<g class="n19">
+<text x="76.0" y="157.0" class="head">to the end of 2019</text>
+</g>
+<g class="n20">
+<text x="76.0" y="157.0" class="head">to the end of 2020</text>
+</g>
+<g class="n21">
+<text x="76.0" y="157.0" class="head">to the end of 2021</text>
+</g>
+<g class="n22">
+<text x="76.0" y="157.0" class="head">to the end of 2022</text>
+</g>
+<g class="n23">
+<text x="76.0" y="157.0" class="head">to the end of 2023</text>
+</g>
+<g class="n24">
+<text x="76.0" y="157.0" class="head">to the end of 2024</text>
+</g>
+<g class="n25">
+<text x="76.0" y="157.0" class="head">to the end of 2025</text>
+</g>
+<g class="n26">
+<text x="76.0" y="157.0" class="head">to the end of 2026</text>
+</g>
+</svg>
