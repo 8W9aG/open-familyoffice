@@ -410,6 +410,7 @@ def _choices() -> dict[tuple[str, str], list[str]]:
         ("cup", "field"): list(spec.CUP_FIELDS),
         ("earnings", "field"): list(EARNINGS_FIELDS),
         ("greenwald", "field"): list(spec.GREENWALD_FIELDS),
+        ("narrative", "field"): list(spec.NARRATIVE_FIELDS),
         ("piotroski", "field"): list(spec.PIOTROSKI_FIELDS),
         ("member", "index"): list(ARTICLES),
         ("since", "event"): list(spec.EVENTS),
@@ -455,7 +456,7 @@ def schema() -> dict[str, Any]:
     Returns:
         The JSON Schema mapping written to ``registry/strategy.schema.json``.
     """
-    from open_familyoffice import source_dates
+    from open_familyoffice import model_spec, source_dates
     from open_familyoffice.units import HORIZONS, STATUSES
     from open_familyoffice.wanted import ACCESS, IMPACTS
 
@@ -490,7 +491,7 @@ def schema() -> dict[str, Any]:
                        "additionalProperties": {"type": "array", "minItems": 2, "items": scalar}},
             "leverage": {"type": "number", "minimum": 1, "maximum": spec.MAX_LEVERAGE},
             "wanted": {"type": "array", "items": wanted},
-            "source": source_dates.schema(text),
+            "source": source_dates.schema(text), "model": model_spec.schema(text),
         },
         "$defs": _rule_defs(),
     }  # fmt: skip

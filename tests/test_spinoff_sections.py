@@ -461,7 +461,15 @@ def test_incentive_share_variants_and_bounds():
     ],
 )
 def test_fresh_interpreter_imports_without_cycle(snippet: str) -> None:
-    result = subprocess.run([sys.executable, "-c", snippet], capture_output=True, text=True)
+    # mutmut's trampolines triple call depth in expr._Parser on deeply nested rules (#1986).
+    prefix = (
+        "import sys; sys.setrecursionlimit(4000); "
+        if Path(__file__).parents[1].name == "mutants"
+        else ""
+    )
+    result = subprocess.run(
+        [sys.executable, "-c", prefix + snippet], capture_output=True, text=True
+    )
     assert result.returncode == 0, result.stderr
 
 

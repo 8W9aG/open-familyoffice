@@ -33,6 +33,7 @@ from open_familyoffice import (
     insiders,
     market_events,
     membership,
+    narrative,
     releases,
     spincos,
     spinoffs,
@@ -47,9 +48,7 @@ from open_familyoffice import holdings as sec13f
 from open_familyoffice import kalshi as kalshi
 from open_familyoffice import polymarket as polymarket
 from open_familyoffice import polymarket_prices as polymarket_prices
-from open_familyoffice.alpha_vantage_prices import (
-    alpha_vantage_prices as alpha_vantage_prices,  # re-exported: FETCHERS and the CLI read it here
-)
+from open_familyoffice.alpha_vantage_prices import alpha_vantage_prices as alpha_vantage_prices
 from open_familyoffice.bartime import HOUR
 from open_familyoffice.french_library import french
 from open_familyoffice.schedule import DAILY, HOURLY
@@ -75,6 +74,7 @@ DIVIDEND, PAY_LAG = "Dividend", "Pay lag"  # an Alpha Vantage dividend's fields 
 BACKFILL = {"yahoo-finance": timedelta(days=1), "spinco-prices": timedelta(days=1),
             "spinco-prices-av": timedelta(days=1), "alpha-vantage-prices": timedelta(days=1),
             filings.DATASET: timedelta(0),  # accepted (#928)
+            narrative.DATASET: timedelta(0),  # stamped at filing acceptance time (#800)
             "french-library": timedelta(days=70), "aqr-data-library": timedelta(days=70),
             "sec-edgar": timedelta(0), "macro-calendar": timedelta(0),  # with release times
             cot.DATASET: timedelta(0),  # each bar stores its release (#1398)
@@ -479,10 +479,9 @@ def macro_calendar(symbol: str, horizon: str, last: str | None) -> list[Bar]:
 
 _sec_paced = spinoffs.paced(_sec)  # shared SEC rate limiter for Form 4 and Form 13F (#566, #909)
 Fetcher = Callable[[str, str, str | None], list[Bar]]
-# The datasets whose fetcher keeps files beside its series. The tick passes each one the
-# store's root as ``root``. sec-text keeps each filing's text under filings/<CIK>/ (#1254). A
-# Kalshi or Polymarket series records each of its markets as a series of its own (#1495, #1656).
-ROOTED = frozenset({filings.DATASET, kalshi.DATASET, polymarket.DATASET, polymarket_prices.DATASET})
+# Datasets keeping side files beside their series; the tick passes store.root as ``root``.
+ROOTED = frozenset({filings.DATASET, narrative.DATASET, kalshi.DATASET, polymarket.DATASET,
+                    polymarket_prices.DATASET})  # fmt: skip
 FETCHERS: dict[str, Fetcher] = {
     "yahoo-finance": yahoo, "fred": fred, "sec-edgar": sec_edgar, "sec-xbrl": sec_xbrl,
     "sec-insiders": functools.partial(insiders.fetch, get=_sec_paced),
@@ -497,4 +496,5 @@ FETCHERS: dict[str, Fetcher] = {
     coinbase.DATASET: coinbase.fetch, cot.DATASET: cot.pull, gdelt.DATASET: gdelt.kept,
     alpha_vantage_intraday.DATASET: alpha_vantage_intraday.fetch, cups.DATASET: cups.fetch,
     filings.DATASET: functools.partial(filings.fetch, get=spinoffs.retried(_sec_paced)),
+    narrative.DATASET: functools.partial(narrative.fetch, get=spinoffs.retried(_sec_paced)),
 }  # fmt: skip

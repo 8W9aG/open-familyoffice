@@ -1,5 +1,5 @@
 credit: Damodaran, 2017
 section: 'Evaluation: Sharpe inference and overfitting'
-status: planned
-why: 'Reviewed from the author''s two open slide decks, not the book. A story about a company becomes
-  the inputs of a DCF. A model could do this from a dated 10-K, which #800 would build.'
+status: used
+why: 'Reviewed from the author''s two open slide decks, not the book. Implemented in #800 as
+  narrative-dcf-sp100: Muse Spark reads dated 10-Ks and 8-K earnings releases to feed a fixed DCF.'

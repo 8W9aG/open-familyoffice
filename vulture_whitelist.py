@@ -168,3 +168,7 @@ _.noun  # unused property (open_familyoffice/ticker_index.py): templates/_ticker
 _.daily_closes  # unused function (open_familyoffice/event_contracts.py)
 # The FOMC overlay model's shift of the eves, which tests/test_fomc_overlay.py checks (#1856).
 _.rotate  # unused function (scripts/fomc_overlay_model.py)
+# Multi-story Damodaran DCF valuation and proper scoring public API (#800).
+_.scenario_values  # unused variable (open_familyoffice/dcf.py)
+_.revenue_bucket  # unused function (open_familyoffice/dcf.py)
+_.score_stories  # unused function (open_familyoffice/dcf.py)

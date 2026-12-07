@@ -1,0 +1,8 @@
+name: SEC EDGAR narrative DCF readings
+description: "Dated Damodaran narrative-to-numbers DCF inputs read from companies' SEC 10-K sections (Item 1A risk factors and Item 7 MD&A, #568) and point-in-time sec-xbrl base-year fundamentals (#589) by a pinned language model (#800). Each symbol is <CIK>.<model_id>.<prompt_version>. Readings revise only on a new 10-K filing or an 8-K Item 2.02 earnings announcement (#567). Each immutable reading artifact (prompt text, prompt hash, model version, filing hash, base-year snapshot, and three probability-weighted stories for bear, base and bull scenarios) is cached on the Modal Volume under narratives/<model_id>/<prompt_version>/<CIK>/<accession>.json. Only numeric DCF drivers and scenario probabilities are recorded in the store, stamped at each filing's SEC acceptance time. Backtests and CI verification read those stored bars deterministically with zero API calls. Under docs/soundness.md O10, backtest readings before the model's release date leak; clean evidence begins with the live paper trade after release. Needs SEC_USER_AGENT and MUSE_API_KEY."
+provider: Meta Model API / SEC EDGAR
+url: https://www.sec.gov/search-filings
+access: key
+survivorship: free
+publish: derived
+frequencies: [quarterly]
