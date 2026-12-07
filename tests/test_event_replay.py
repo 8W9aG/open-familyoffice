@@ -464,7 +464,11 @@ def test_evaluate_records_the_bills_start_and_its_own_reports():
     assert ev.start == ev.series[0][0]
     assert ev.series[0][2] == pytest.approx(0.036 / 360)  # the benchmark is the bills
     assert 0 < ev.metrics["time in market"].value < 1
+    assert ev.metrics["mean gross exposure"].value > 0
     assert "sharpe, excess" in ev.metrics
+    assert "capital efficiency" in ev.metrics
+    assert "in-market periods" in ev.metrics and ev.metrics["in-market periods"].value > 0
+    assert "in-market return" in ev.metrics and ev.metrics["in-market return"].se is not None
     fills = next(c for c in ev.checks if c.name == "contract fills")
     assert fills.reason.startswith("25 of ")
 

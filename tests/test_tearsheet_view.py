@@ -457,3 +457,134 @@ def test_an_evaluation_with_a_cash_benchmark_is_over_its_column():
         "Sharpe ratio", f"{want['sharpe']:+.2f}", "Buy and hold: —"
     )
     assert {t.label: t for t in raw["tiles"]}["Sharpe ratio"].note.endswith(f" ({v.RAW})")
+
+
+def test_in_market_serialization_view_and_site_rendering():
+    from pathlib import Path
+
+    from jinja2 import Environment, FileSystemLoader
+
+    from open_familyoffice import exposure_benchmark as eb
+    from open_familyoffice import tearsheet_members as tm
+
+    assert tm.in_market_recorded({}) == {}
+    assert tm.in_market_kept({}) == {}
+    assert tm.in_market_of(None, None) == {}
+    assert tm.in_market_view({}) is None
+    assert tm.in_market_view({"periods": 0}) is None
+    assert tm._fmt_pair(None, "{:.2f}") == "—"
+    assert tm._fmt_pair([0.5, None], "{:.2f}") == "0.50"
+
+    metrics = {
+        eb.IN_PERIODS: Estimate(40.0),
+        eb.IN_RETURN: Estimate(0.0045, 0.0012),
+        eb.IN_BENCH_RETURN: Estimate(0.0005, 0.0010),
+        eb.IN_EXCESS: Estimate(0.0040, 0.0009),
+        eb.IN_SHARPE: Estimate(0.32, 0.16),
+        eb.IN_BENCH_SHARPE: Estimate(0.05, 0.16),
+        eb.IN_SHARPE_DIFF: Estimate(0.27, 0.14),
+        eb.IN_PSR: Estimate(0.975),
+        eb.NULL_PCT: Estimate(0.992),
+        eb.NULL_P: Estimate(0.009),
+    }
+    pool_ok = Check(eb.POOL_CHECK, True, "qualifies for the shared pool (40 in-market periods)")
+    ev = Evaluation(
+        "strategies", "s", RECORD.at, RECORD.start, RECORD.end, 1, metrics, (pool_ok,), "rejected"
+    )
+    # Volume Evaluation and JSON dict forms serialize identically.
+    rec_ev = tm.in_market_of(ev, None)
+    rec_dict = tm.in_market_kept(ev.to_dict()["metrics"], ev.to_dict()["checks"])
+    assert rec_dict == {eb.SECTION: rec_ev}
+    saved = Recorded(rec_dict, True)
+    assert tm.in_market_of(None, saved) == rec_ev
+
+    shown = tm.in_market_view(rec_ev, "Buy and hold")
+    assert shown is not None
+    assert shown["periods"] == "40"
+    assert shown["rows"][0]["strategy"] == "+0.450% ± 0.120%"
+    assert shown["rows"][0]["benchmark"] == "+0.050% ± 0.100%"
+    assert shown["rows"][0]["diff"] == "+0.400% ± 0.090%"
+    assert shown["rows"][1]["label"] == "Sharpe ratio over bills (n = 40)"
+    assert shown["rows"][1]["strategy"] == "+0.32 ± 0.16"
+    assert shown["rows"][1]["benchmark"] == "+0.05 ± 0.16"
+    assert shown["rows"][1]["diff"] == "+0.27 ± 0.14"
+    assert shown["null"] == {"percentile": "99.2%", "p_value": "0.009"}
+    assert shown["psr"] == "0.975"
+    assert shown["line"] == (
+        "In the market on 40 period(s). Exposure-matched null: 99.2% percentile (p = 0.009). "
+        "Pool candidate."
+    )
+
+    # site._tearsheet passes the unit's benchmark name ("Cash") to in_market_view.
+    from open_familyoffice import site
+
+    cash_unit = SimpleNamespace(
+        id="s", benchmark="cash", tickers=(), datasets=(), reads=(), horizon="daily",
+        parameters={}, rule={}, leverage=1.0, model=None,
+    )  # fmt: skip
+    page_parts = site._tearsheet("strategies", cash_unit, None, Path("/nonexistent"), None)
+    assert page_parts["in_market"] is None
+    import json
+    import tempfile
+
+    with tempfile.TemporaryDirectory() as tmp:
+        rec_file = Path(tmp) / "s.json"
+        rec_file.write_text(
+            json.dumps(
+                {
+                    "run": "2026-12-07T00:00:00+00:00",
+                    "start": "2024-01-01T00:00:00+00:00",
+                    "end": "2025-01-01T00:00:00+00:00",
+                    "periods": 40,
+                    "verdict": "rejected",
+                    "checks": [],
+                    NET: SIDE,
+                    BENCHMARK: HOLD,
+                    "metrics": {},
+                    eb.SECTION: rec_ev,
+                }
+            )
+        )
+        got_parts = site._tearsheet("strategies", cash_unit, None, Path(tmp), None)
+        assert got_parts["in_market"] is not None
+        assert got_parts["in_market"]["against"] == "Cash"
+
+    # Non-qualifying run formats "Not a pool candidate." and renders without the badge.
+    not_pool = tm.in_market_view(
+        rec_ev | {"pool_candidate": {"passed": False, "reason": "does not qualify"}}, "Cash"
+    )
+    assert not_pool is not None and "Not a pool candidate." in not_pool["line"]
+    # Minimal in-market data without null or pool-candidate fields omits both cleanly.
+    minimal = tm.in_market_view({"periods": 5, "return": [0.01, 0.002]}, "Cash")
+    assert minimal is not None
+    assert minimal["null"] is None and minimal["pool_candidate"] is None
+    assert minimal["line"] == "In the market on 5 period(s)."
+
+    # Render the tearsheet template to verify the secondary badge and in-market section.
+    env = Environment(
+        loader=FileSystemLoader(Path(__file__).parents[1] / "templates"), autoescape=True
+    )
+    tmpl = env.from_string(
+        '{% from "_tearsheet.html" import verdict_badge, stat_tiles with context %}'
+        "{{ verdict_badge() }}{{ stat_tiles() }}"
+    )
+    base_ctx = {
+        "badge": v.Badge("rejected", v.VOLUME, "7 Dec 2026, 00:00 UTC"),
+        "recorded": None,
+        "unit_paper": None,
+        "failure": None,
+        "tiles": [],
+        "benchmark_note": "",
+        "over_bills": True,
+        "factors": None,
+        "root": "../",
+    }
+    html_pass = tmpl.render(**base_ctx, in_market=shown)
+    assert "Pool candidate</span>" in html_pass
+    assert "In the market" in html_pass
+    assert "Sharpe ratio over bills (n = 40)" in html_pass
+    assert "+0.32 ± 0.16" in html_pass
+    assert "99.2% percentile (p = 0.009)" in html_pass
+    html_fail = tmpl.render(**base_ctx, in_market=not_pool)
+    assert "Pool candidate</span>" not in html_fail
+    assert "Not a pool candidate." in html_fail

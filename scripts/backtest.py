@@ -40,6 +40,7 @@ from open_familyoffice.backtests import (
 )
 from open_familyoffice.factors import kept as factor_fits
 from open_familyoffice.labels import summary
+from open_familyoffice.tearsheet_members import in_market_kept
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from backtest_format import (  # noqa: E402
@@ -209,6 +210,7 @@ def record(
         SERIES: compact(series),  # the page's charts are drawn from it (#878)
         **({BILLS: [round(b, DIGITS) for b in bills]} if bills else {}),  # #1348
         **factor_fits(result["metrics"]),  # the factor fits (#1842)
+        **in_market_kept(result["metrics"], result.get("checks", ())),  # in-market figures (#1535)
     }
     return with_split(kept, unit)  # the split at the source's date, when it names one (#1342)
 

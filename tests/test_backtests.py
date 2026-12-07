@@ -140,6 +140,14 @@ def test_a_record_keeps_the_verdict_the_metrics_and_its_return_series():
                              for c in ("Mkt-RF", "SMB", "HML", "Mom")}}  # fmt: skip
     fits = backtest.record(unit, result, when)["factors"]
     assert fits["Carhart"]["alpha"] == [0.01, 0.02] and fits["Carhart"]["r2"] == 0.5
+    assert "in_market" not in kept  # no in-market figures: no key (#1535)
+    result["metrics"] |= {
+        "in-market periods": {"value": 10.0, "se": None},
+        "in-market return": {"value": 0.01, "se": 0.002},
+        "in-market sharpe": {"value": 0.5, "se": 0.3},
+    }
+    in_mkt = backtest.record(unit, result, when)["in_market"]
+    assert in_mkt["periods"] == 10 and in_mkt["sharpe"] == [0.5, 0.3]
 
 
 def test_a_record_keeps_its_bills_and_its_ratios_are_over_them():

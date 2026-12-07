@@ -12,10 +12,25 @@ import math
 import statistics
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
+from typing import Any
 
 from markupsafe import Markup
 
 from open_familyoffice import cash
+from open_familyoffice.exposure_benchmark import (
+    IN_BENCH_RETURN,
+    IN_BENCH_SHARPE,
+    IN_EXCESS,
+    IN_PERIODS,
+    IN_PSR,
+    IN_RETURN,
+    IN_SHARPE,
+    IN_SHARPE_DIFF,
+    NULL_P,
+    NULL_PCT,
+    POOL_CHECK,
+    SECTION,
+)
 from open_familyoffice.labels import periods_a_year
 from open_familyoffice.metrics import max_drawdown
 
@@ -227,3 +242,155 @@ def table(times: Sequence[str], returns: Sequence[float], bills: Sequence[float]
     rows.append(_member(None, "sc1", 1.0, returns, bills, per_year, (),
                         statistics.fmean(returns) * per_year))  # fmt: skip
     return Members(tuple(rows), mean=any(weights[sid] is None for sid in members))
+
+
+def _pair(metrics: Mapping[str, Any], name: str) -> list[float | None] | None:
+    """Read one metric as ``[value, se]`` rounded to 6 significant figures, or None if absent.
+
+    Args:
+        metrics: Mapping of metric names to ``Estimate`` objects or ``{"value", "se"}`` dicts.
+        name: Metric name to read.
+
+    Returns:
+        ``[value, se]`` or None when ``name`` is absent.
+    """
+    if name not in metrics:
+        return None
+    found = metrics[name]
+    val, se = (
+        (found["value"], found.get("se")) if isinstance(found, Mapping) else (found.value, found.se)
+    )
+    return [float(f"{float(val):.6g}"), None if se is None else float(f"{float(se):.6g}")]
+
+
+def in_market_recorded(metrics: Mapping[str, Any], checks: Sequence[Any] = ()) -> dict[str, Any]:
+    """In-market figures, null stats, and pool-candidate verdict for backtest JSON (#1535).
+
+    Args:
+        metrics: Evaluation metrics mapping.
+        checks: Evaluation checks (``Check`` objects or dicts).
+
+    Returns:
+        Compact dict preserving standard errors, or empty when no in-market data exist.
+    """
+    periods_pair = _pair(metrics, IN_PERIODS)
+    if periods_pair is None:
+        return {}
+    # Extract paired in-market estimates with their standard errors and the pool-candidate check.
+    out: dict[str, Any] = {"periods": int(periods_pair[0] or 0)}
+    for key, name in (
+        ("return", IN_RETURN),
+        ("benchmark_return", IN_BENCH_RETURN),
+        ("excess", IN_EXCESS),
+        ("sharpe", IN_SHARPE),
+        ("benchmark_sharpe", IN_BENCH_SHARPE),
+        ("sharpe_diff", IN_SHARPE_DIFF),
+    ):
+        if (val := _pair(metrics, name)) is not None:
+            out[key] = val
+    for key, name in (("psr", IN_PSR), ("null_percentile", NULL_PCT), ("null_p_value", NULL_P)):
+        if (val := _pair(metrics, name)) is not None:
+            out[key] = val[0]
+    for c in checks:
+        cname = c["name"] if isinstance(c, Mapping) else c.name
+        if cname == POOL_CHECK:
+            passed = bool(c["passed"] if isinstance(c, Mapping) else c.passed)
+            reason = str(c["reason"] if isinstance(c, Mapping) else c.reason)
+            out["pool_candidate"] = {"passed": passed, "reason": reason}
+            break
+    return out
+
+
+def in_market_kept(metrics: Mapping[str, Any], checks: Sequence[Any] = ()) -> dict[str, Any]:
+    """The in-market section under :data:`SECTION`, or empty when absent (#1535).
+
+    Args:
+        metrics: Evaluation metrics as dicts or ``Estimate`` objects.
+        checks: Evaluation checks.
+
+    Returns:
+        ``{"in_market": ...}`` or empty dict.
+    """
+    data = in_market_recorded(metrics, checks)
+    return {SECTION: data} if data else {}
+
+
+def in_market_of(record: Any, saved: Any) -> dict[str, Any]:
+    """Read the in-market summary from the record that counts (#1535).
+
+    Args:
+        record: The store's latest ``Evaluation``, or None.
+        saved: The repo's ``Recorded`` backtest, or None.
+
+    Returns:
+        In-market summary dict, or empty dict when neither record carries it.
+    """
+    if record is not None:
+        return in_market_recorded(record.metrics, record.checks)
+    return dict(saved.record.get(SECTION, {})) if saved is not None else {}
+
+
+def _fmt_pair(pair: Sequence[float | None] | None, form: str) -> str:
+    """Format a ``[value, se]`` pair, or an em dash when absent.
+
+    Args:
+        pair: ``[value, se]`` sequence, or None.
+        form: Python format specifier for the value.
+
+    Returns:
+        Formatted string such as ``"+0.25% ± 0.08%"`` or ``"—"``.
+    """
+    if pair is None or pair[0] is None:
+        return "—"
+    shown = form.format(pair[0])
+    if pair[1] is None:
+        return shown
+    return f"{shown} ± {form.replace(':+', ':').format(pair[1])}"
+
+
+def in_market_view(data: Mapping[str, Any], against: str = "Buy and hold") -> dict[str, Any] | None:
+    """Format the in-market section for a strategy's or portfolio's page (#1535).
+
+    Always pairs the in-market Sharpe ratio with its standard error and the number of
+    in-market periods so low-sample estimates are not overstated.
+
+    Args:
+        data: In-market summary dict from :func:`in_market_of` or :func:`in_market_recorded`.
+        against: Display name of the benchmark.
+
+    Returns:
+        Template context dict with ``periods``, ``against``, ``rows``, ``null``, ``psr``,
+        ``pool_candidate``, and ``line``. Returns None when ``data`` is empty.
+    """
+    if not data or not data.get("periods"):
+        return None
+    n = int(data["periods"])
+    # Always pair in-market figures with standard errors and period counts.
+    rows = [
+        {"label": "Return over bills (a period)",
+         "strategy": _fmt_pair(data.get("return"), "{:+.3%}"),
+         "benchmark": _fmt_pair(data.get("benchmark_return"), "{:+.3%}"),
+         "diff": _fmt_pair(data.get("excess"), "{:+.3%}")},
+        {"label": f"Sharpe ratio over bills (n = {n:,})",
+         "strategy": _fmt_pair(data.get("sharpe"), "{:+.2f}"),
+         "benchmark": _fmt_pair(data.get("benchmark_sharpe"), "{:+.2f}"),
+         "diff": _fmt_pair(data.get("sharpe_diff"), "{:+.2f}")},
+    ]  # fmt: skip
+    null_info = (
+        {"percentile": f"{float(data['null_percentile']):.1%}",
+         "p_value": f"{float(data['null_p_value']):.3f}"}
+        if "null_percentile" in data and "null_p_value" in data else None
+    )  # fmt: skip
+    parts = [f"In the market on {n:,} period(s)."]
+    if null_info is not None:
+        parts.append(f"Exposure-matched null: {null_info['percentile']} percentile "
+                     f"(p = {null_info['p_value']}).")  # fmt: skip
+    pool = data.get("pool_candidate")
+    if isinstance(pool, Mapping):
+        parts.append("Pool candidate." if pool.get("passed") else "Not a pool candidate.")
+    return {
+        "periods": f"{n:,}", "against": against, "rows": rows, "null": null_info,
+        "psr": f"{float(data['psr']):.3f}" if "psr" in data else None,
+        "pool_candidate": dict(pool) if isinstance(pool, Mapping) else None,
+        "line": " ".join(parts),
+    }  # fmt: skip

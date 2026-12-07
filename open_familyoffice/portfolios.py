@@ -313,7 +313,7 @@ def evaluate_portfolio(  # long-function: one run, then its members, benchmarks 
     shares = contributions({sid: r.returns for sid, r in alone.items()}, path, run.returns)
     pool = (use.pool_report(path, in_force(asked, m.times[:-1], ids), portfolio.cap)
             if portfolio.weighting == SHARED_POOL else {})  # fmt: skip
-    extra = {**report(run, m, records, at, settings, horizon), **shares, **pool,
+    extra = {**report(run, m, records, at, settings, horizon, benchmarks[0]), **shares, **pool,
              **betas.report(run, benchmarks[0], m.times, records, at),
              **factors.report(run, m.times, records, at),
              **use.report(alone, means, seed=settings.seed), **frag}  # fmt: skip

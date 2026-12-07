@@ -44,6 +44,7 @@ from open_familyoffice.portfolios import weight
 from open_familyoffice.store import Store
 from open_familyoffice.tearsheet import backtest
 from open_familyoffice.tearsheet import recorded as from_repo
+from open_familyoffice.tearsheet_members import in_market_of, in_market_view
 from open_familyoffice.units import KINDS, REGISTRY, load
 
 STORE_ENV = "OPENFAMILYOFFICE_STORE"  # the store folder whose records the tearsheets show
@@ -203,7 +204,9 @@ def _tearsheet(
     used = used_by(unit, kept.record["metrics"] if kept else {})  # a shared pool's (#1427)
     parts = {"backtest": ran, "paper": traded, "read_at": read_at, "recorded": kept,
              "failure": failure, "capital_used": used,
-             "factors": factors.view(factors.fits_of(record, kept))}  # #1842  # fmt: skip
+             "factors": factors.view(factors.fits_of(record, kept)),  # #1842
+             "in_market": in_market_view(in_market_of(record, kept),
+                                         tearsheet_view.benchmark(unit)[0])}  # #1535  # fmt: skip
     return parts | tearsheet_view.view(record, kept, ran, traded, unit)
 
 
