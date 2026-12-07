@@ -1,0 +1,5 @@
+title: Extreme value variance estimator from high-low range (Parkinson)
+credit: Parkinson, 1980
+section: Forecasts, calibration and scoring
+status: used
+why: Derives the (ln H - ln L)^2 / (4 ln 2) variance estimator under continuous driftless Brownian motion with ~5x lower variance than close-to-close squared returns, omitting overnight closure, discrete-trading downward bias, and any empirical stock test. Used in scripts/gdelt_volume_model.py, papers/news-count-volatility, and #2092.
