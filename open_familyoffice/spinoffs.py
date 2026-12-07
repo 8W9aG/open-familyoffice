@@ -25,7 +25,19 @@ from typing import Any
 
 from labinacan.progress import Progress
 
-from open_familyoffice import web
+from open_familyoffice import spinoff_sections, web
+from open_familyoffice.spinoff_sections import (
+    DEBT_TO_ASSETS as DEBT_TO_ASSETS,
+)
+from open_familyoffice.spinoff_sections import (
+    DEBT_TO_EQUITY as DEBT_TO_EQUITY,
+)
+from open_familyoffice.spinoff_sections import (
+    INCENTIVE_SHARE as INCENTIVE_SHARE,
+)
+from open_familyoffice.spinoff_sections import (
+    PRO_FORMA_DEBT as PRO_FORMA_DEBT,
+)
 from open_familyoffice.spinoff_terms import (
     DISTRIBUTED as DISTRIBUTED,
 )
@@ -67,7 +79,7 @@ EFTS_ERRORS = (urllib.error.HTTPError, urllib.error.URLError, TimeoutError, Valu
 INDEX_URL = "https://www.sec.gov/Archives/edgar/full-index/{year}/QTR{quarter}/form.gz"
 SUBMISSIONS_URL = "https://data.sec.gov/submissions/{name}"  # a filer's filings, in pages
 FILING_URL = "https://www.sec.gov/Archives/edgar/data/{cik}/{folder}/{name}"
-MAX_DOC_BYTES = 3 * 1024 * 1024  # cap Form 10 reads to summary prefix (#996)
+MAX_DOC_BYTES = 10 * 1024 * 1024  # cap Form 10 reads while covering later sections (#881, #996)
 ACCESSION = re.compile(r"\d{10}-\d{2}-\d{6}")  # an SEC accession number
 DOCUMENT = re.compile(r"[A-Za-z0-9_-][A-Za-z0-9._-]*(?:/[A-Za-z0-9_-][A-Za-z0-9._-]*)*")
 SUBMISSION = re.compile(r"[A-Za-z0-9_-]+\.json")  # an older submissions page's file name
@@ -435,7 +447,10 @@ def spinco(cik: int, get: Get) -> list[tuple[str, str, dict[str, float]]]:
              for when, form, accession, _ in filings(pages)]  # fmt: skip
     if not any(is_spin_off(words) for _, _, words in found):
         return []
-    return [(when, form, terms(words)) for when, form, words in found]
+    return [
+        (when, form, {**terms(words), **spinoff_sections.extract(words)})
+        for when, form, words in found
+    ]
 
 
 def bars(get: Get, start: date, end: date) -> list[Bar]:

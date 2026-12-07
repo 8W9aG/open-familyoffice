@@ -2,7 +2,7 @@
 
 **Citation.** Alex Edmans (Wharton School, University of Pennsylvania). Diego García (Kenan-Flagler Business School, University of North Carolina at Chapel Hill). Øyvind Norli (Norwegian School of Management). "Sports Sentiment and Stock Returns." *The Journal of Finance* 62(4), August 2007, pp. 1967–1998. [doi.org/10.1111/j.1540-6261.2007.01262.x](https://doi.org/10.1111/j.1540-6261.2007.01262.x). Open copy of the published article on [Edmans's site](https://alexedmans.com/wp-content/uploads/2024/06/Soccer.pdf). The paper is chapter 2 of Edmans's MIT Sloan thesis. It joins two earlier papers, "Football and Stock Returns" (García and Norli) and "Soccer, Sentiment, and Stocks" (Edmans). The paper names no funding. Soccer results come from www.rdasilva.demon.co.uk, ratings from www.eloratings.net, and index returns and volume from Datastream. The paper links no code or data. The citation in #812 was correct.
 
-**Status.** **Planned.** #1912 tests the loss effect out of sample, from 2005, on country ETFs, after costs. No code or strategy depends on the paper yet.
+**Status.** **Used.** #1912 tested the loss effect out of sample, from 2005, on 38 country funds and 28 local indices. The paper is [Does the Soccer Loss Effect Survive Out of Sample, on Country Funds, After Costs?](../../papers/soccer-loss-effect/README.md). The loss effect was +1.7 bp over 198 date portfolios (one-sided p = 0.60), and the harness rejects both registered strategies (`soccer-loss-both-short`, `soccer-loss-short`). #2063 holds the close qualifiers and the Elo test.
 
 **Read.** Read on 2026-12-04 from the 32-page published PDF, through its text layer. I read all five sections, the Appendix, Tables I–VIII and Table AI verbatim. I read the Appendix's country selection for soccer and cricket, but not the rest of its sport-by-sport notes. The reference list I did not read. The paper has no figures. A web-fetch subagent found the PDF but could not read it, so I extracted the text myself.
 
@@ -18,7 +18,7 @@
 - **Test.** Model (2) regresses the residuals on win and loss dummies, by game type, with panel-corrected standard errors. These allow heteroskedasticity and correlation across countries on the same day. The null is that match results don't move markets. The alternative, set in advance from the psychology literature, is a positive win effect and a negative loss effect.
 - **Checks.** Date portfolios against the clustering of games on a few dates (Table IV, Panel A). 10% trimmed means against outliers (Table IV, Panel B). Top Seven soccer nations against the rest (Table III). Elo win probabilities against an economic explanation (Table VI). Small against large and growth against value indices (Table VII). Abnormal volume against a liquidity explanation (Table VIII).
 
-**Findings, as the source reports them.** Coefficients are in percent a day (0.212 is 21.2 bp). The t-statistics are in brackets.
+**Findings, as the source reports them.** Coefficients on raw returns are in percent a day (0.212 is 21.2 bp). Panel B of Table II, Table IV and Table VII use the abnormal normalized returns. A GARCH model scales these to unit variance for each country, so their coefficients are in standard deviations. The text calls Table IV A's −0.149 "−14.9 basis points" (p. 1981), but the caption of Table IV describes normalized returns. The t-statistics are in brackets.
 
 | Setting | Measure | Reported value |
 | --- | --- | --- |

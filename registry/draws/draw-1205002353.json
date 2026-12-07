@@ -1,0 +1,35 @@
+{
+  "id": "draw-1205002353",
+  "drawn_at": "2026-12-05T00:23:53.240097+00:00",
+  "seed": 240097,
+  "kind": "strategies",
+  "mode": "explore",
+  "market": "commodities",
+  "horizon": "hourly",
+  "unit": null,
+  "notes": [],
+  "redraws": [
+    "market futures options: no registered dataset prices it",
+    "market options: no registered dataset prices it"
+  ],
+  "suggestions": {
+    "tickers": [
+      "DBE",
+      "DBA",
+      "USO",
+      "DBB",
+      "SLV"
+    ],
+    "datasets": [
+      "yahoo-finance"
+    ],
+    "signals": [
+      "optionsdx",
+      "french-library",
+      "coinbase-exchange",
+      "gdelt",
+      "index-history"
+    ]
+  },
+  "branch": "experiment/draw-1205002353"
+}

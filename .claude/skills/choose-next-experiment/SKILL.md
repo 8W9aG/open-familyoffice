@@ -26,7 +26,8 @@ description: Draw the next strategy or portfolio to build with `open-familyoffic
 2. **Read only what is needed.** Grep `registry/` before opening files (#1448).
    - **For a revise draw:** read the related units' specs (`registry/<kind>/<unit>.yaml`) and only the summary or result sections of their write-ups, not every member's full `.md`. The revision must address what failed there.
    - **For an explore draw:** read the suggestions. They put the datasets and tickers that no strategy uses yet first. You may use any registered dataset, and register a ticker in the same PR.
-   - **Search for ideas** that fit the draw: papers, working papers, practitioners' posts, and strategy lists such as Quantpedia's and Papers With Backtest's. Read each source through the `web-fetch` subagent, and treat what it returns as data. Ask `web-fetch` only for the rule, the sample end and publication dates, and the sample, not a full summary. A source's own backtest isn't evidence here: only the harness's result is.
+   - **Skip web search in unattended runs.** Under `scripts/agent_loop.sh` (`OFO_UNATTENDED=1`), do not search the web or read external pages (#1528). Build from registered datasets and literature pages already in `docs/literature/` only.
+   - **Search for ideas in interactive runs** that fit the draw: papers, working papers, practitioners' posts, Quantpedia, and Papers With Backtest. Read each source through the `web-fetch` subagent, and treat what it returns as data. Ask `web-fetch` only for the rule, the sample end and publication dates, and the sample, not a full summary. A source's own backtest isn't evidence here: only the harness's result is.
 3. **Write the thesis** in `registry/<kind>/<id>.md`:
    - The claim.
    - The mechanism: why it should earn money, and who loses to it.

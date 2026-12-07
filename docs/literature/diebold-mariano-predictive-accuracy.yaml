@@ -1,0 +1,5 @@
+title: Comparing predictive accuracy (Diebold & Mariano)
+credit: Diebold & Mariano, 1995
+section: Forecasts, calibration and scoring
+status: used
+why: Introduces the model-free loss-differential test S1 (under covariance stationarity with rectangular lag window S(T)=k-1) and exact sign and signed-rank alternatives, showing severe S1 small-sample oversizing at T<=16 and deferring parameter uncertainty while misstating nested-model validity. Used in open_familyoffice/scoring.py, betting_checks.py, and papers/news-count-volatility.

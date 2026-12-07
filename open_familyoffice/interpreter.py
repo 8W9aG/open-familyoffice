@@ -27,7 +27,7 @@ from typing import Any
 import numpy as np
 
 from open_familyoffice.bartime import per_year, per_year_stamps
-from open_familyoffice.change_moments import LEAST, moment
+from open_familyoffice.change_moments import OPS, moment
 from open_familyoffice.feed import Readings as Feed
 from open_familyoffice.interpreter_context import (
     CLOSE,
@@ -204,8 +204,8 @@ def _windowed(op: str, child: Node, window: int, ctx: Context, back: int) -> flo
     """A windowed operator over the child's last ``window`` bars.
 
     ``return`` is the change over the window. ``volatility`` is the standard deviation of the
-    child's one-bar changes over the window. ``skewness`` is their third central moment over the
-    cube of their standard deviation, both with the count as the divisor (#2029).
+    child's one-bar changes over the window. ``skewness`` is their moment coefficient of
+    skewness (#2029). ``efficiency`` is Kaufman's efficiency ratio (#1302).
 
     Args:
         op: One of :data:`WINDOWED`.
@@ -218,15 +218,15 @@ def _windowed(op: str, child: Node, window: int, ctx: Context, back: int) -> flo
         The value.
 
     Raises:
-        Short: The window is under 2 (3 for ``skewness``), a level is 0, or no spread.
+        Short: Too few bars, a zero level, no spread, or a zero path length.
     """
     if op == "return":
         start = value(child, ctx, back + window)
         if start == 0:
             raise Short
         return value(child, ctx, back) / start - 1
-    # A volatility or a skewness reads one bar more than the window, for the first change.
-    if op in LEAST:
+    # Change operators read one bar more than the window, for the first change.
+    if op in OPS:
         return moment(op, _window_slice(child, window + 1, ctx, back))
     xs = _window_slice(child, window, ctx, back)
     if op == "mean":

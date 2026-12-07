@@ -1,0 +1,44 @@
+name: The pre-FOMC drift on SPY, in the paper's own window on hourly bars
+description: "Lucca and Moench's pre-FOMC announcement drift, in the paper's window before the statement, on hourly SPY bars. It holds SPY from about 24 hours before each scheduled FOMC statement to the close of the 12:30 New York bar on its day, before the statement, and three-month Treasury bills otherwise. The dates come from the macro calendar's fomc.statement, known from 1 January of each year. A new trial in the pre-fomc-drift family, whose daily members also take the reaction to the statement. The hourly bars come from Alpha Vantage. The benchmark is cash. It is prelive: it trades nothing until promoted."
+horizon: hourly
+status: prelive
+family: pre-fomc-drift
+benchmark: cash
+tickers: [SPY]
+datasets:
+  - {dataset: macro-calendar, symbol: fomc.statement}
+parameters:
+  lead_hours: 24
+  cutoff_hours: 2
+rule:
+  score:
+    price: {}
+  when:
+    and:
+      of:
+        - before:
+            dataset: macro-calendar
+            symbol: fomc.statement
+            hours: lead_hours
+            field: scheduled
+        - not:
+            of:
+              before:
+                dataset: macro-calendar
+                symbol: fomc.statement
+                hours: cutoff_hours
+                field: scheduled
+  sizing:
+    weights: equal
+    side: long
+source:
+  cite: Lucca and Moench (2015)
+  sample_end: 2011-03-31
+  published: 2015
+wanted:
+  - dataset: SPY or E-mini S&P 500 futures minute bars, 1994 to now
+    provider: Databento or Kibot
+    access: paid
+    adds: "Prices at 14:00 on the day before and at 13:45 on the day, the paper's own window, and the statements from 1994 to 1999 that the hourly bars miss."
+    expected: "The paper's window in place of 15:30 to 13:30, and 45 more statements. The drift after 2011 is about 12 bp a window, so the change in the result is likely small."
+    impact: low

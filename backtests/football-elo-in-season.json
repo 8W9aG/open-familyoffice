@@ -3,7 +3,7 @@
   "fingerprint": "d5e3da74466eedc1cd98fc3c66c398cf66d9e149c9b1e3edb2109614737f48a9",
   "family": "football-elo-disagreement",
   "context": "2b243b096cb3ed46474f22646a530c0694a392372cc88988afb5b162602ffec3",
-  "run": "2026-12-04T14:53:53.685812+00:00",
+  "run": "2026-12-06T19:50:39.015147+00:00",
   "start": "2000-08-11T00:00:00+00:00",
   "end": "2026-05-31T00:00:00+00:00",
   "periods": 5053,
@@ -62,7 +62,7 @@
     {
       "name": "betting benchmarks",
       "passed": true,
-      "reason": "strategy ROI -3.61% vs random-bet null -7.50% (mean margin 6.30%) and favourite -4.84%"
+      "reason": "strategy ROI -3.61% vs random-bet null -9.13% (mean margin 7.63%) and favourite -5.72%"
     },
     {
       "name": "crisis windows",
@@ -111,9 +111,9 @@
     "closing brier score": 0.5992877562954885,
     "clv": -0.01809430050614661,
     "clv beat rate": 0.3846693562532889,
-    "random null roi": -0.07495091948391311,
-    "mean margin": 0.06299416890332694,
-    "favourite roi": -0.048419029887310144
+    "random null roi": -0.09132060300851083,
+    "mean margin": 0.07634192835292912,
+    "favourite roi": -0.05723672917523955
   },
   "out of sample": {
     "cite": "Hvattum and Arntzen (2010)",

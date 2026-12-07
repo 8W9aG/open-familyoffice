@@ -1,0 +1,26 @@
+name: Bid for a Kalshi Fed, CPI or payrolls side at its five-day low, and sell it five days later
+description: "A revision of kalshi-hourly-dip-buy, which bought the dip as a taker and held it to the payout. This is Dujava's (2026) rule as the source says it should trade. Each hour, for each Kalshi Fed, CPI and payrolls market that closes within 30 days and traded in the last hour, it compares the last traded price with the market's earlier trades of the last 5 days. When a side is at its 5-day low, at a price from 15c to 85c, it rests a maker's bid for that side at that price for an hour, with 2% of the bankroll. A fill pays Kalshi's maker fee. Five days after the last fill it sells the position as a taker, or holds it to the payout when the market closes first. The benchmark is cash. It is prelive: it trades nothing until promoted."
+horizon: hourly
+status: prelive
+tickers: [KALSHI-FED, KALSHI-CPI, KALSHI-PAYROLLS]
+benchmark: cash
+family: kalshi-hourly-dip-buy
+parameters:
+  days_to_close: 30
+  lookback: 5
+  fresh: 1
+  low: 0.15
+  high: 0.85
+  stake: 0.02
+  hold: 5
+source:
+  cite: Dujava (2026)
+  sample_end: 2026-01-01
+  published: 2026-04-17
+wanted:
+  - dataset: historical order book
+    provider: Kalshi
+    access: paid
+    adds: "The best bid and ask with their sizes, and the queue at each price, over each market's life."
+    expected: "Fills for a bid at the low when the queue ahead of it clears, not only when a seller trades through it. Here 357 of 11,168 bids filled, and only at trades below their limit, which may be the worst of the fills a maker would get."
+    impact: high

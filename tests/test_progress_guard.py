@@ -19,6 +19,7 @@ QUICK = {
     "open_familyoffice.cot": "one query of the CFTC's API for a series, and the schedule "
                              "page once an hour",
     "open_familyoffice.alpha_vantage_prices": "one request of Alpha Vantage's for a series",
+    "open_familyoffice.cups": "two files of a few MB, read once an hour for every team",
     "open_familyoffice.aqr": "one of the AQR library's files for a series",
     "open_familyoffice.french_library": "one of the French library's files for a series",
     "open_familyoffice.kalshi": "one market's rules and its pages of trades. A series "

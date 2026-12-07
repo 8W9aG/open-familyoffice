@@ -17,13 +17,15 @@ from collections.abc import Callable, Iterator, Mapping, Sequence
 from datetime import datetime, timedelta
 from typing import Any, Protocol
 
+from open_familyoffice import cups
 from open_familyoffice.actions import SPLIT, Known, basis, scaled
 from open_familyoffice.store import KNOWN, Bar, known_lines, known_times
 
 # What a strategy may see of a series at a time, given the dataset's back-fill delay.
 Feed = Callable[[Sequence[dict[str, Any]], datetime, timedelta | None], list[Bar]]
-# Datasets whose bars may carry KNOWN before their own time, such as scheduled FOMC dates (#644).
-SCHEDULED = frozenset({"macro-calendar"})
+# Datasets whose bars may carry KNOWN before their own time. Examples are scheduled FOMC dates
+# (#644) and a national team's next match in a cup (#1912).
+SCHEDULED = frozenset({"macro-calendar", cups.DATASET})
 
 
 class Basis:

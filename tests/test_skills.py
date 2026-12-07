@@ -40,3 +40,7 @@ def test_loop_skills_use_fresh_context_blocking_ci_and_one_line_results():
     assert "--family" in choose
     assert "Grep `registry/`" in choose
     assert "web-fetch" in choose
+    assert "OFO_UNATTENDED=1" in choose
+    assert "docs/literature/" in choose
+    land = (SKILLS / "land-experiment" / "SKILL.md").read_text(encoding="utf-8")
+    assert "OFO_UNATTENDED=1" in land

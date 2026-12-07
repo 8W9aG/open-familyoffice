@@ -27,7 +27,9 @@ import hyg_lending_figures as hyg  # noqa: E402
 import inference_figures as inference  # noqa: E402
 import lending_figures  # noqa: E402
 import mayer_multiple_figures as mayer  # noqa: E402
+import news_count_figures as news  # noqa: E402
 import purge_figures  # noqa: E402
+import soccer_figures as soccer  # noqa: E402
 import sortino_figures  # noqa: E402
 import taker_flow_fade_figures as taker  # noqa: E402
 import tax_figures  # noqa: E402
@@ -353,6 +355,7 @@ FIGURES: dict[Path, Callable[[list[dict]], str]] = {
     clv_nfl_figures.NFL / "media" / "bettors.svg": clv_nfl_figures.bettors,
     congress_figures.PAPER / "media" / "path.svg": congress_figures.path,
     congress_figures.PAPER / "media" / "trials.svg": congress_figures.trials,
+    congress_figures.PAPER / "media" / "decay.svg": congress_figures.decay,
     bab_figures.BAB / "media" / "waterfall.svg": bab_figures.waterfall,
     bab_figures.BAB / "media" / "trials.svg": bab_figures.trials,
     bab_figures.BAB / "media" / "regimes.svg": bab_figures.regimes,
@@ -383,6 +386,11 @@ FIGURES: dict[Path, Callable[[list[dict]], str]] = {
     mayer.PAPER / "media" / "growth.svg": mayer.growth,
     mayer.PAPER / "media" / "attribution.svg": mayer.attribution,
     mayer.PAPER / "media" / "grid.svg": mayer.grid,
+    soccer.PAPER / "media" / "effects.svg": soccer.effects,
+    soccer.PAPER / "media" / "buildup.svg": soccer.buildup,
+    news.PAPER / "media" / "trials.svg": news.trials,
+    news.PAPER / "media" / "buildup.svg": news.buildup,
+    news.PAPER / "media" / "coefficients.svg": news.coefficients,
 }
 
 

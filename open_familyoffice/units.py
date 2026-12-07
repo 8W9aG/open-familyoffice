@@ -125,6 +125,7 @@ class Ticker:
     fees: str | None = None  # the costs.VENUES key whose fee each fill pays, if not the run's
     # The series of its hourly bars, when not its first source: a longer history (#1360)
     hourly: Source | None = None
+    team: str | None = None  # its country's national team, as cups names it (#1912)
     strategies: list[str] = field(default_factory=list)  # the strategies that trade it
     portfolios: list[str] = field(default_factory=list)  # the portfolios that hold them
 
@@ -175,6 +176,7 @@ class Strategy:
     family: str | None = None  # the root unit whose trials its DSR counts with, or None (#1217)
     wanted: tuple[wanted.Wanted, ...] = ()  # datasets that would improve this strategy (#1039)
     source: source_dates.Source | None = None  # its paper and that paper's dates (#1342)
+    reads: tuple[str, ...] = ()  # tickers the rule reads with ticker() but never trades (#1411)
 
 
 @dataclass(frozen=True)
@@ -275,7 +277,7 @@ def _ticker(path: Path, data: Any) -> Ticker:
     """
     required = {"name", "market", "venue", "regulated", "currency", "sources"}
     optional = {"contract", "chain", "tradable", "spread", "wikipedia", "aliases", "rates", "fees",
-                "hourly"}  # fmt: skip
+                "hourly", "team"}  # fmt: skip
     f = read_fields(path, data, required, optional)
     market = choice(path, "market", f["market"], MARKETS)
     tradable = flag(path, "tradable", f["tradable"]) if "tradable" in f else True
@@ -308,7 +310,8 @@ def _ticker(path: Path, data: Any) -> Ticker:
                   aliases=fields.aliases(path, f.get("aliases", [])),
                   rates=rates(path, f.get("rates"), market == FX and tradable),
                   fees=str(f["fees"]) if "fees" in f else None,
-                  hourly=hourly)  # fmt: skip
+                  hourly=hourly,
+                  team=fields.team(path, f["team"]) if "team" in f else None)  # fmt: skip
 
 
 def _strategy(path: Path, data: Any) -> Strategy:
@@ -325,17 +328,26 @@ def _strategy(path: Path, data: Any) -> Strategy:
         RegistryError: The strategy names no ticker, or its rule breaks the grammar.
     """
     f = read_fields(path, data, {"name", "description", "horizon", "status", "tickers"},
-                {"datasets", "parameters", "rule", "edges", "search", "benchmark",
+                {"reads", "datasets", "parameters", "rule", "edges", "search", "benchmark",
                  "leverage", "family", "wanted", "source"})  # fmt: skip
     tickers = ids(path, "tickers", f["tickers"])
     if not tickers:
         raise RegistryError(f"{path}: tickers names no ticker")
+    reads = ids(path, "reads", f["reads"]) if "reads" in f else ()
+    if overlap := [t for t in reads if t in tickers]:
+        raise RegistryError(
+            f"{path}: reads repeats ticker(s) already in tickers: {', '.join(overlap)}"
+        )
     benchmark = f.get("benchmark")
     if benchmark is not None and (not isinstance(benchmark, str) or not benchmark):
         raise RegistryError(f"{path}: benchmark must be a ticker id or 'cash'")
     named = parameters(path, f.get("parameters", {}))
     try:
-        rule = spec.check(expr.compile_rule(f["rule"]), named, tickers) if "rule" in f else None
+        rule = (
+            spec.check(expr.compile_rule(f["rule"]), named, tickers, reads=reads)
+            if "rule" in f
+            else None
+        )
         leverage = spec.leverage(f.get("leverage", 1.0), rule, named)
     except spec.SpecError as error:
         raise RegistryError(f"{path}: {error}") from error
@@ -348,7 +360,8 @@ def _strategy(path: Path, data: Any) -> Strategy:
                     benchmark=benchmark, leverage=leverage,
                     family=families.parse(path, f.get("family")),
                     wanted=wanted.parse(path, f.get("wanted", [])),
-                    source=source_dates.parse(path, f.get("source")))  # fmt: skip
+                    source=source_dates.parse(path, f.get("source")),
+                    reads=reads)  # fmt: skip
 
 
 def _portfolio(path: Path, data: Any) -> Portfolio:
@@ -440,6 +453,7 @@ def load(root: Path = REGISTRY) -> Registry:
     registered = {src for t in reg.tickers.values() for src in t.sources}
     for s in reg.strategies.values():
         check_ids("strategies", s.id, "ticker", s.tickers, reg.tickers)
+        check_ids("strategies", s.id, "read ticker", s.reads, reg.tickers)
         check_ids("strategies", s.id, "dataset", [d.dataset for d in s.datasets], reg.datasets)
         # Each series it reads is a ticker too, so the registry describes it (#851).
         if loose := [f"{d.dataset} {d.symbol}" for d in s.datasets if d not in registered]:

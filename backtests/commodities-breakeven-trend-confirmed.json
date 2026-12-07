@@ -3,7 +3,7 @@
   "fingerprint": "194eafb0a0036a21b2f44d63a82524728ba6abeadf96222918da4a02b0ba2760",
   "family": "commodities-breakeven-trend",
   "context": "0e7de13f50cf6efd79227bdfe69b92e03789653f4f696b6c9d2d7b617f1ddc26",
-  "run": "2026-12-04T17:56:16.652621+00:00",
+  "run": "2026-12-04T21:19:20.593732+00:00",
   "start": "2005-12-02T05:00:00+00:00",
   "end": "2026-12-03T05:00:00+00:00",
   "periods": 5283,
@@ -17,7 +17,7 @@
     {
       "name": "deflated Sharpe ratio",
       "passed": false,
-      "reason": "DSR 0.568 against the level 0.95, over 2 trial(s)"
+      "reason": "DSR 0.500 against the level 0.95, over 3 trial(s)"
     },
     {
       "name": "StepM",
@@ -638,7 +638,7 @@
   },
   "1/N": {
     "a year": 0.0490005563520286,
-    "sharpe": 0.2595573453076154,
+    "sharpe": 0.35980019000292734,
     "max drawdown": -0.5901034405083596
   },
   "metrics": {
@@ -647,7 +647,7 @@
     "mean gross exposure": 0.2999083425055546,
     "time in market": 0.4749195532841189,
     "capital efficiency": 0.02383827609923203,
-    "dsr": 0.5681803598749139,
+    "dsr": 0.4996884648641575,
     "sharpe": 0.017800755376039538,
     "sharpe, excess": 0.005125162741929339,
     "beta, benchmark": 0.21540651074170272,

@@ -1,0 +1,9 @@
+name: iShares MSCI UAE ETF
+market: equities
+venue: Nasdaq
+regulated: true
+currency: USD
+sources:
+  - dataset: yahoo-finance
+    symbol: UAE
+team: United Arab Emirates

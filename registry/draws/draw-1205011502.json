@@ -1,0 +1,35 @@
+{
+  "id": "draw-1205011502",
+  "drawn_at": "2026-12-05T01:15:02.354638+00:00",
+  "seed": 354638,
+  "kind": "strategies",
+  "mode": "explore",
+  "market": "bonds",
+  "horizon": "weekly",
+  "unit": null,
+  "notes": [],
+  "redraws": [
+    "market futures options: no registered dataset prices it",
+    "market options: no registered dataset prices it"
+  ],
+  "suggestions": {
+    "tickers": [
+      "VWEHX",
+      "AGG",
+      "IEF",
+      "HYG",
+      "TLT"
+    ],
+    "datasets": [
+      "yahoo-finance"
+    ],
+    "signals": [
+      "polymarket-prices",
+      "congress-trades",
+      "sec-insiders",
+      "football-data",
+      "kalshi"
+    ]
+  },
+  "branch": "experiment/draw-1205011502"
+}

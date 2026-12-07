@@ -47,7 +47,7 @@ def visible_records(
     """
     named = {
         *strategy.datasets,
-        *(s for t in strategy.tickers for s in registry.tickers[t].sources),
+        *(s for t in (*strategy.tickers, *strategy.reads) for s in registry.tickers[t].sources),
         *filed(registry, strategy),
     }
     hidden = set(harness_series(registry, strategy)) - named

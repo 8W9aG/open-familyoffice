@@ -1,0 +1,39 @@
+{
+  "id": "draw-1204235025",
+  "drawn_at": "2026-12-04T23:50:25.609919+00:00",
+  "seed": 609919,
+  "kind": "strategies",
+  "mode": "explore",
+  "market": "equities",
+  "horizon": "weekly",
+  "unit": null,
+  "notes": [],
+  "redraws": [
+    "market options: no registered dataset prices it",
+    "market futures options: no registered dataset prices it"
+  ],
+  "suggestions": {
+    "tickers": [
+      "EFA",
+      "IVV",
+      "SPYD",
+      "SMH",
+      "SPINCO-1760965"
+    ],
+    "datasets": [
+      "spinco-prices-av",
+      "spinco-prices",
+      "sec-insiders",
+      "alpha-vantage-prices",
+      "alpha-vantage"
+    ],
+    "signals": [
+      "congress-trades",
+      "optionsdx",
+      "kalshi",
+      "databento-cme",
+      "sec-xbrl"
+    ]
+  },
+  "branch": "experiment/draw-1204235025"
+}

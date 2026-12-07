@@ -6,7 +6,7 @@ Draw `draw-1202145747`: an explore draw for a daily strategy in the sports betti
 
 - **Claim:** The average of many bookmakers' odds is a well-calibrated forecast, so a price far above it returns more than its cost.
 - **Rule:** Bet one unit on an outcome when the best odds are above 1 over the consensus probability, less a margin of 0.05.
-- **Result:** Sharpe +0.50 and +4.5% a year, against bills' +2.8% a year, from 2019 to 2026, with a drawdown of 2%; rejected.
+- **Result:** Sharpe -0.06 and +1.0% a year, against bills' +1.7% a year, from 2005 to 2026, with a drawdown of 28%; rejected.
 
 ## The claim
 
@@ -58,3 +58,5 @@ Rejected, on too few bets to judge the claim. Run on 2019-08-02 to 2026-05-24, 1
 - No bet falls in the paper's 2005–2015 sample, so all of this is out of sample.
 
 Not confirmed, not refuted. The return is positive, as the paper found, but on 35 bets, with 14 of them in nine days. A test on the 2005–2019 seasons, once the parser reads their `BbAv` and `BbMx` odds (#1443), would have many more bets. Whether a live account could get the `Max` price is a separate question that the data can't answer: the paper's authors had their accounts limited.
+
+**2026-12-06 (#1443):** Rerun after `open_familyoffice/football.py` mapped Betbrain's `BbAv`/`BbMx` columns (2005/06–2018/19) to `Avg`/`Max` pre-closing odds and the match files were re-pulled. Coverage in `E0`–`E3` grew from 13,982 to 42,484 matches (`2005-08-06` to `2026-05-24`, 3,859 match dates), placing **598 bets**. The claim is now refuted: return per unit staked falls to **−1.60%** (random-bet null −7.55%, favourite −5.02%), bankroll return is +23.1% (+1.0%/yr) vs bills' +43.4% (+1.7%/yr), Sharpe −0.06, max drawdown −28.3%, DSR 0.385, StepM fails, excess −0.000025/period, mean gross exposure 0.15%, and mean CLV +9.16% across 64 bets with closing odds (92.2% beat closing line). Inside Kaunitz, Zhong and Kreiner's own sample (to `2015-12-31`, 1,849 periods), net Sharpe is −0.10 (mean excess −0.012%/period); after it (2,010 periods), Sharpe is +1.15 (mean excess +0.007%/period). Verdict remains `rejected`.

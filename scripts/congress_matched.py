@@ -1,11 +1,12 @@
-"""The matched null for the Congress purchases test (#1764).
+"""The matched null for the Congress purchases test (#1764, #1807).
 
 The test's null (``congress_buys.null``) draws each purchase's stand-in from every ticker
 priced on its entry day. This one draws it from the purchase's own cell on that day. A cell
 holds the tickers in the same size, book-to-market and momentum quintiles. The sorts run in
 sequence, as Daniel, Grinblatt, Titman and Wermers (1997) do, and as Belmont et al. (2022)
-use. It was added after the test's results
-were known, so it is a robustness check, not one of the pre-registered trials.
+use. Stand-ins can be drawn with equal chance or in proportion to market value (#1807). It was
+added after the test's results were known, so it is a robustness check, not one of the
+pre-registered trials.
 """
 
 from __future__ import annotations
@@ -140,8 +141,12 @@ def cells(size: np.ndarray, value: np.ndarray, past: np.ndarray, n: int = SORTS)
 
 
 def matched(returns: cb.Returns, kept: Sequence[cb.Event], cell: Callable[[int], np.ndarray],
-            rng: np.random.Generator, draws: int = cb.DRAWS) -> np.ndarray:  # fmt: skip
+            rng: np.random.Generator, draws: int = cb.DRAWS,
+            weights: Callable[[int], np.ndarray] | None = None) -> np.ndarray:  # fmt: skip
     """As ``congress_buys.null``, but drawn from the event's own cell on its entry day.
+
+    When ``weights`` is given, each cell ticker is drawn in proportion to its weight (#1807).
+    Otherwise every ticker in the cell has the same chance.
 
     Args:
         returns: The returns at the trial's hold.
@@ -150,9 +155,13 @@ def matched(returns: cb.Returns, kept: Sequence[cb.Event], cell: Callable[[int],
         cell: Each ticker's cell on a day's index (:func:`cells`).
         rng: The generator, seeded with :data:`congress_buys.SEED`.
         draws: How many draws.
+        weights: Optional per-ticker positive weights on a day's index.
 
     Returns:
         The drawn returns, draws by events, in the order of ``kept``.
+
+    Raises:
+        ValueError: A cell ticker has a missing or non-positive weight.
     """
     out = np.empty((draws, len(kept)))
     by_cell: dict[tuple[int, int], list[int]] = defaultdict(list)
@@ -160,9 +169,16 @@ def matched(returns: cb.Returns, kept: Sequence[cb.Event], cell: Callable[[int],
         start = returns.p.entry(e.filed)
         by_cell[start, int(cell(start)[returns.column[e.ticker]])].append(i)
     for (start, c), index in sorted(by_cell.items()):
-        pool = returns.row(start)
-        pool = pool[np.isfinite(pool) & (cell(start) == c)]
-        out[:, index] = pool[rng.integers(0, len(pool), (draws, len(index)))]
+        row = returns.row(start)
+        mask = np.isfinite(row) & (cell(start) == c)
+        pool = row[mask]
+        if weights is None:
+            out[:, index] = pool[rng.integers(0, len(pool), (draws, len(index)))]
+        else:
+            w = np.asarray(weights(start)[mask], dtype=float)
+            if not np.all(np.isfinite(w)) or np.any(w <= 0):
+                raise ValueError(f"cell {c} on day {start} has non-positive or missing weight")
+            out[:, index] = rng.choice(pool, size=(draws, len(index)), p=w / w.sum())
     return out
 
 

@@ -61,16 +61,13 @@ scripts/agent_loop.sh land-experiment --cli agy --model gemini-4-neon-high
 
 | `--permission-mode` | `agy` flag | What it does |
 | --- | --- | --- |
-| `bypass` (the default for `agy`) | `--dangerously-skip-permissions` | `agy` runs every tool call with no review. |
-| `auto` | `--mode auto` | Some accounts don't have this mode. Then `agy` warns and asks for review of some tool calls, which a run with no person can't give. |
+| `auto` (the default for `agy`) | `--mode auto` | `agy`'s automatic review mode. Some accounts lack it and ask for reviews that an unattended run can't answer. |
 | `default` | none | `agy`'s own review mode. |
 | any other, such as `plan` | `--mode <mode>` | |
 
-The maintainer chose `bypass` as the default on 2026-12-02, because this account has no `--mode auto`.
+Both `next-issue` and `land-experiment` keep permission checks on under either CLI (#1528). The loop defaults both Claude Code and `agy` to `auto`. It refuses `bypass`, `bypassPermissions`, `--dangerously-skip-permissions`, `--allow-dangerously-skip-permissions`, and their one-token `--mode=` and `--permission-mode=` forms.
 
-`next-issue` reads issues, and anyone can open an issue. So with Claude Code the loop refuses `bypass` and `bypassPermissions` for `next-issue`, also when given after `--` as `--dangerously-skip-permissions` (#1528).
-
-With `agy`, `next-issue` also runs with `bypass` by default. The maintainer decided this on 2026-12-03. Without `--mode auto`, `agy`'s sandbox can't read the worktree's `.git` (it is in the main checkout) or reach the network, so `git`, `gh`, Linear and the tests run outside it. `agy` denies each such command when no person is there, and the run ends with its work half done and uncommitted, which stops the loop. The cost: text in an issue can lead `agy` to run commands that no one reviews, with the maintainer's `gh` session and the keys in `AGENT_KEYS`.
+Under `scripts/agent_loop.sh`, `land-experiment` sets `OFO_UNATTENDED=1` and skips web search (#1528). It builds from registered datasets and `docs/literature/` only. Under Claude Code, it also disables `WebSearch` and `WebFetch` with `--disallowedTools`.
 
 ## The keys a run gets
 

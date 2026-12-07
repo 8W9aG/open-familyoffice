@@ -1,0 +1,39 @@
+name: Commodity futures in the same three-month season as past years, the whole cross-section at equal risk
+description: "A revision of commodity-futures-same-season-broad, whose equal shares let the most volatile contracts decide the result. It scores each of sixteen CME and ICE commodity futures (CL, NG, HO, GC, SI, HG, PL, ZC, ZW, ZS, LE, HE, KC, SB, CT, CC) by the sum of its 63-bar returns over the next three months in each of the past five years (lags of 252k - 63 weekday bars). Each month it holds every contract above the cross-section's mean long and every one below it short, weighted by the inverse of its 63-bar volatility. Yahoo's continuous front-month series roll on an unstated rule (#464). The benchmark is cash (DTB3)."
+horizon: monthly
+status: prelive
+benchmark: cash
+family: commodity-futures-same-month
+tickers: [CL, NG, HO, GC, SI, HG, PL, ZC, ZW, ZS, LE, HE, KC, SB, CT, CC]
+parameters:
+  season: 63
+  lag1: 189
+  lag2: 441
+  lag3: 693
+  lag4: 945
+  lag5: 1197
+  vol_window: 63
+  zero: 0
+rule:
+  score: >-
+    difference(lag(return(price(weekdays), season), lag1),
+      difference(difference(difference(difference(value(zero),
+        lag(return(price(weekdays), season), lag2)),
+        lag(return(price(weekdays), season), lag3)),
+        lag(return(price(weekdays), season), lag4)),
+        lag(return(price(weekdays), season), lag5)))
+  sizing:
+    weights: inverse_volatility
+    window: vol_window
+    side: long_short
+source:
+  cite: Keloharju, Linnainmaa and Nyberg (2014)
+  sample_end: 2011-07-31
+  published: 2014
+wanted:
+  - dataset: norgate-futures
+    provider: Norgate Data
+    access: paid
+    adds: back-adjusted continuous commodity futures with a stated roll, and the deferred contract months
+    expected: seasonal returns with no roll gap in the signal or the result
+    impact: medium

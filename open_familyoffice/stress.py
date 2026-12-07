@@ -26,7 +26,7 @@ from datetime import datetime
 from itertools import combinations, pairwise
 from typing import TYPE_CHECKING
 
-from open_familyoffice import bootstrap, conditions, futures
+from open_familyoffice import bootstrap, conditions, exposure_benchmark, futures
 from open_familyoffice.actions import basis
 from open_familyoffice.evaluation import WARNING, Check, Estimate
 from open_familyoffice.fetchers import BACKFILL
@@ -390,7 +390,7 @@ def market_conditions(run: Run, m: Market, records: Records, at: datetime,
 
 
 def report(run: Run, m: Market, records: Records, at: datetime,
-           settings: Settings) -> dict[str, Estimate]:  # fmt: skip
+           settings: Settings, horizon: str | None = None) -> dict[str, Estimate]:  # fmt: skip
     """The stress and liquidity report on the run (#219), as metrics with no error.
 
     Args:
@@ -399,12 +399,13 @@ def report(run: Run, m: Market, records: Records, at: datetime,
         records: Each series' stored lines, the stress series' among them.
         at: When the evaluation is made.
         settings: The capital, the stress series and the factor series.
+        horizon: Optional rebalance cadence for the exposure-matched benchmark (#837).
 
     Returns:
         Exposure, size against volume, the crisis windows and, with a stress series, the
         share of the variance it explains. With factor series, the run in each market
-        condition. With 2 or more tickers, the excess over the inverse-volatility benchmark
-        too.
+        condition. Excess over exposure-matched buy and hold (#837) and, with 2 or more
+        tickers, excess over the inverse-volatility benchmark too.
     """
     out = {**leverage(run), **liquidity(run, m, settings.capital), **crises(run, m)}
     if settings.factor is not None:
@@ -414,7 +415,12 @@ def report(run: Run, m: Market, records: Records, at: datetime,
         )
     if settings.conditions:
         out |= market_conditions(run, m, records, at, settings.conditions)
-    return out | _inverse_volatility(run, m, settings) | _alternative_paths(run, settings.seed)
+    return (
+        out
+        | _inverse_volatility(run, m, settings)
+        | exposure_benchmark.report(run, m, settings, horizon)
+        | _alternative_paths(run, settings.seed)
+    )
 
 
 def _alternative_paths(run: Run, seed: int) -> dict[str, Estimate]:

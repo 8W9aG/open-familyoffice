@@ -381,10 +381,11 @@ def reads(registry: Registry, strategy: Strategy) -> list[Source]:
     Returns:
         The series, in that order, then the dividends.
     """
-    tickers = [*strategy.tickers, *benchmark_tickers(registry, strategy)]
+    traded = [*strategy.tickers, *benchmark_tickers(registry, strategy)]
     bars = bar_horizon(strategy.horizon)  # an hourly strategy reads a ticker's hourly source
-    firsts = [registry.tickers[t].price(bars) for t in tickers]
-    pays = [s for t in tickers for s in registry.tickers[t].sources[1:]
+    priced = list(dict.fromkeys([*strategy.tickers, *strategy.reads, *traded]))
+    firsts = [registry.tickers[t].price(bars) for t in priced]
+    pays = [s for t in traded for s in registry.tickers[t].sources[1:]
             if s.dataset == PAY_DATASET]  # fmt: skip
     return [*firsts, *strategy.datasets, *filed(registry, strategy), *pays]
 
@@ -461,7 +462,7 @@ def records(registry: Registry, store: Store,
     bars = {source: DAILY for s in held for source in harness_series(registry, s)}
     priced: dict[str, str] = {}  # each ticker with an hourly source, by the bars read (#1360)
     for s in held:
-        for t in s.tickers:
+        for t in (*s.tickers, *s.reads):
             if registry.tickers[t].hourly is not None and priced.setdefault(
                 t, bar_horizon(s.horizon)
             ) != bar_horizon(s.horizon):

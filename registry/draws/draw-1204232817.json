@@ -1,0 +1,35 @@
+{
+  "id": "draw-1204232817",
+  "drawn_at": "2026-12-04T23:28:17.894917+00:00",
+  "seed": 894917,
+  "kind": "strategies",
+  "mode": "explore",
+  "market": "equities",
+  "horizon": "hourly",
+  "unit": null,
+  "notes": [],
+  "redraws": [
+    "market futures options: no registered dataset prices it",
+    "market options: no registered dataset prices it"
+  ],
+  "suggestions": {
+    "tickers": [
+      "SMH",
+      "SPYD",
+      "EFA",
+      "IVV",
+      "VNQ"
+    ],
+    "datasets": [
+      "yahoo-finance"
+    ],
+    "signals": [
+      "orats",
+      "alpha-vantage",
+      "alpha-vantage-intraday",
+      "spinco-prices",
+      "coinbase-exchange"
+    ]
+  },
+  "branch": "experiment/draw-1204232817"
+}

@@ -84,6 +84,13 @@
         ]
       }
     },
+    "reads": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
     "rule": {
       "$ref": "#/$defs/rule"
     },
@@ -661,6 +668,31 @@
         {
           "type": "object",
           "properties": {
+            "cup": {
+              "type": "object",
+              "properties": {
+                "field": {
+                  "type": "string",
+                  "enum": [
+                    "plays",
+                    "loss"
+                  ]
+                }
+              },
+              "additionalProperties": false,
+              "required": [
+                "field"
+              ]
+            }
+          },
+          "required": [
+            "cup"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
             "carry": {
               "anyOf": [
                 {
@@ -701,6 +733,77 @@
           },
           "required": [
             "earnings"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "greenwald": {
+              "type": "object",
+              "properties": {
+                "field": {
+                  "type": "string",
+                  "enum": [
+                    "epv",
+                    "book",
+                    "ncav",
+                    "floor",
+                    "epv_to_book",
+                    "franchise"
+                  ]
+                },
+                "cost_of_capital": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "years": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "additionalProperties": false,
+              "required": [
+                "field",
+                "cost_of_capital",
+                "years"
+              ]
+            }
+          },
+          "required": [
+            "greenwald"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "piotroski": {
+              "type": "object",
+              "properties": {
+                "field": {
+                  "type": "string",
+                  "enum": [
+                    "score",
+                    "bm",
+                    "bm_cutoff",
+                    "cheap",
+                    "market_cap"
+                  ]
+                },
+                "bm_quantile": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "additionalProperties": false,
+              "required": [
+                "field"
+              ]
+            }
+          },
+          "required": [
+            "piotroski"
           ],
           "additionalProperties": false
         },
@@ -1190,6 +1293,32 @@
           },
           "required": [
             "skewness"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "efficiency": {
+              "type": "object",
+              "properties": {
+                "of": {
+                  "$ref": "#/$defs/node"
+                },
+                "window": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "additionalProperties": false,
+              "required": [
+                "of",
+                "window"
+              ]
+            }
+          },
+          "required": [
+            "efficiency"
           ],
           "additionalProperties": false
         },

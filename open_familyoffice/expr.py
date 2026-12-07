@@ -400,13 +400,17 @@ def _choices() -> dict[tuple[str, str], list[str]]:
     from open_familyoffice.membership import ARTICLES
     from open_familyoffice.xbrl import NAMES as XBRL_NAMES
 
+    # Defer dataset imports above to avoid cycles, then map each enum field.
     return {
         **{(op, "days"): list(spec.DAYS) for op in ("price", *spec.MONTH_DAYS)},
         ("filed", "field"): list(XBRL_NAMES),
         ("insider", "field"): list(INSIDER_FIELDS),
         ("text", "field"): list(TEXT_FIELDS),
         ("emotion", "name"): list(EMOTIONS),
+        ("cup", "field"): list(spec.CUP_FIELDS),
         ("earnings", "field"): list(EARNINGS_FIELDS),
+        ("greenwald", "field"): list(spec.GREENWALD_FIELDS),
+        ("piotroski", "field"): list(spec.PIOTROSKI_FIELDS),
         ("member", "index"): list(ARTICLES),
         ("since", "event"): list(spec.EVENTS),
     }
@@ -480,7 +484,7 @@ def schema() -> dict[str, Any]:
             "tickers": {"type": "array", "minItems": 1, "items": text},
             "datasets": {"type": "array", "items": source},
             "parameters": {"type": "object", "additionalProperties": scalar},
-            "rule": {"$ref": "#/$defs/rule"},
+            "reads": {"type": "array", "items": text}, "rule": {"$ref": "#/$defs/rule"},
             "edges": {"type": "array", "items": {"type": "object"}},
             "search": {"type": "object",
                        "additionalProperties": {"type": "array", "minItems": 2, "items": scalar}},

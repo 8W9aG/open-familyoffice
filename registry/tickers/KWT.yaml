@@ -1,0 +1,9 @@
+name: iShares MSCI Kuwait ETF
+market: equities
+venue: Cboe BZX
+regulated: true
+currency: USD
+sources:
+  - dataset: yahoo-finance
+    symbol: KWT
+team: Kuwait

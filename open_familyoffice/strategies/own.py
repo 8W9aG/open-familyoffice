@@ -6,8 +6,8 @@ Moved from ``strategies`` (#1255), which re-exports each name, so ``strategies.f
 
 from __future__ import annotations
 
+from open_familyoffice import cups, filings, fxcarry, gdelt, greenwald, piotroski, wikipedia
 from open_familyoffice import earnings as pead
-from open_familyoffice import filings, fxcarry, gdelt, wikipedia
 from open_familyoffice.spec import (
     earnings_fields,
     filed_fields,
@@ -49,8 +49,9 @@ def filed(registry: Registry, strategy: Strategy) -> list[Source]:
     These are each ``sec-xbrl`` field of each ticker (#828), each index membership (#865),
     and each ticker's ``sec-insiders`` series (#908). With ``views``, they are also the page
     views of each ticker's Wikipedia article (#1334). With ``emotion``, they are also each
-    ticker's ``gdelt`` series (#1986). With ``carry``, they are also the two
-    short rates of each currency pair (:func:`fxcarry.sources`, #1415).
+    ticker's ``gdelt`` series (#1986). With ``cup``, they are also the
+    ``international-results`` series of each ticker's team (#1912). With ``carry``, they are
+    also the two short rates of each currency pair (:func:`fxcarry.sources`, #1415).
 
     Args:
         registry: The registry.
@@ -59,7 +60,11 @@ def filed(registry: Registry, strategy: Strategy) -> list[Source]:
     Returns:
         The series, by ticker and then field.
     """
-    fields = sorted(filed_fields(strategy.rule))  # a strategy with no rule has none
+    fields = sorted(
+        filed_fields(strategy.rule)
+        | (set(greenwald.XBRL_FIELDS) if uses(strategy.rule, "greenwald") else set())
+        | (set(piotroski.XBRL_FIELDS) if uses(strategy.rule, "piotroski") else set())
+    )  # a strategy with no rule has none
     ciks = [c for t in strategy.tickers if (c := _own(registry, t, XBRL))]
     found = [Source(XBRL, f"{cik}.{field}") for cik in ciks for field in fields]
     named = sorted(indexes(strategy.rule))
@@ -77,6 +82,9 @@ def filed(registry: Registry, strategy: Strategy) -> list[Source]:
         found += [Source(wikipedia.DATASET, title) for title in titles]
     if uses(strategy.rule, "emotion"):  # each ticker's news emotion counts (#1986)
         found += [Source(gdelt.DATASET, t) for t in strategy.tickers]
+    if uses(strategy.rule, "cup"):  # each ticker's national team's cup matches (#1912)
+        teams = [n for t in strategy.tickers if (n := registry.tickers[t].team)]
+        found += [Source(cups.DATASET, cups.slug(n)) for n in teams]
     if uses(strategy.rule, "carry"):
         found += fxcarry.sources(registry, strategy.tickers)
     if earnings_fields(strategy.rule):

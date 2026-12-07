@@ -1,0 +1,31 @@
+name: Commodity ETFs held against a large hourly move for the next session
+description: "Borgards, Czudaj and Hoang's intraday overreaction in commodity futures, on hourly GLD, SLV and USO. Each hour, for each ETF, it reads the bar's return over the standard deviation of the last 140 one-bar returns (20 sessions of 7 bars on Alpha Vantage's grid). A bar above 2 is an up shock and a bar below -2 a down shock. It holds the ETF long for the 7 bars after a down shock and short for the 7 bars after an up shock, so for one session, each ETF capped at a third of the book, and bills otherwise. The first bar of each session holds the overnight gap. The thresholds are this unit's own: the source's were not read from its text. USO has no quoted spread, so it pays the range estimate, which is widest in the hours that the rule trades. The hourly bars come from Alpha Vantage back to 2006 (#1360). The benchmark is cash (DTB3). It is prelive: it trades nothing until promoted."
+horizon: hourly
+status: prelive
+benchmark: cash
+tickers: [GLD, SLV, USO]
+parameters:
+  one: 1
+  window: 140
+  high: 2
+  low: -2
+  hold: 7
+  cap: 0.3333
+rule:
+  score: difference(sum(lt(ratio(return(price, one), volatility(price, window)), $low), hold), sum(gt(ratio(return(price, one), volatility(price, window)), $high), hold))
+  sizing:
+    weights: equal
+    side: sign
+    cap: cap
+source:
+  cite: Borgards, Czudaj and Hoang (2021)
+  sample_end: 2020-06-03
+  published: 2021-01-15
+wanted:
+  - dataset: GC, SI and CL hourly bars
+    provider: Databento (CME Globex, GLBX.MDP3)
+    access: paid
+    cost: "about USD 199 a month for CME Standard"
+    adds: "Hourly bars of the futures that the source studies, which trade almost all day, so that a shock is an hour of trading and not the ETFs' overnight gap at the open."
+    expected: "A test of the source's claim on its own instruments. Most of this unit's shocks were gaps, which continued, so a futures test could differ, but the cost of each flip stays."
+    impact: medium
