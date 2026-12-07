@@ -1,0 +1,4 @@
+credit: Bixhili, 2026
+section: Forecasts, calibration and scoring
+status: planned
+why: On 244 resolved Kalshi contracts (21 events), contrarian and momentum rules lose gross and net of fees, market prices score 0.0717 binary Brier at two-thirds of life, and none of 13 canonical metrics or 18 pre-registered transition tests predicts efficiency out-of-sample. Supplies a Brier reference for #1753 and motivates event-clustered contract evaluation in #2144.
