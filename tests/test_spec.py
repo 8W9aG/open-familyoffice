@@ -638,6 +638,16 @@ def test_filed_reads_the_ticker_s_own_field_and_min_the_lowest_of_a_window():
         read({"filed": {"field": "eps_diluted"}}, {"A": [1.0], "B": [1.0]}, ticker="B", series=eps)
 
 
+def test_max_reads_the_highest_of_a_window():
+    highest = {"max": {"of": PRICE, "window": "k"}}
+    spec.node(highest, P, "rule.score")
+    assert read(highest, {"A": [10.0, 4.0, 8.0, 6.0]}) == 8.0  # the last 3: 4, 8, 6
+    assert read(highest, {"A": [10.0, 4.0, 8.0, 6.0]}, parameters={**P, "k": 2}) == 8.0
+    assert read(highest, {"A": [10.0, 4.0, 5.0, 6.0]}, parameters={**P, "k": 2}) == 6.0
+    with pytest.raises(Short):
+        read(highest, {"A": [1.0, 2.0]})
+
+
 def test_filed_must_name_an_xbrl_field():
     with pytest.raises(spec.SpecError, match=r"^rule.score.filed.field: one of revenue, "):
         spec.node({"filed": {"field": "ebitda"}}, P, "rule.score")
