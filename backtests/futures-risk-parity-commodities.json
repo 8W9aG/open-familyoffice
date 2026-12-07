@@ -3,7 +3,7 @@
   "fingerprint": "c183d077b0c0211470d013fb745f1de991477a4a17906334d440785dad203007",
   "family": "futures-risk-parity-vol-target",
   "context": "19a5c29c4e52dd94a9d9f18e1ad7a313b2cbe3e69a53878f2399cbe5a92b8ad7",
-  "run": "2026-12-04T20:34:28.619361+00:00",
+  "run": "2026-12-04T21:12:51.130965+00:00",
   "start": "2001-09-05T04:00:00+00:00",
   "end": "2026-12-03T05:00:00+00:00",
   "periods": 6381,
@@ -918,11 +918,11 @@
   },
   "1/N": {
     "a year": 0.047867428720993255,
-    "sharpe": 0.5139308743194478,
+    "sharpe": 0.3383902010067702,
     "max drawdown": -0.3103222512988971
   },
   "metrics": {
-    "costs": 0.7057533312042593,
+    "costs": 0.7057533312042592,
     "turnover": 0.0033592874881320416,
     "mean gross exposure": 1.0,
     "time in market": 1.0,
@@ -930,10 +930,11 @@
     "dsr": 0.7541349923144416,
     "sharpe": 0.03409583277255971,
     "sharpe, excess": 0.017778843139456435,
-    "beta, benchmark": 0.394969233483197,
-    "beta, market": 0.1836110450032989,
-    "beta, market down": 0.1867341703747459,
-    "beta, market up": 0.18027527746894825
+    "beta, benchmark": 0.39496923348319696,
+    "beta, market": 0.18361104500329886,
+    "beta, market down": 0.1867341703747457,
+    "beta, market up": 0.18027527746894823,
+    "excess over exposure-matched buy and hold": -0.000157909041368932
   },
   "factors": {
     "FF5 + momentum": {

@@ -25,8 +25,9 @@ jobs:
     name: Backtests rerun on other hardware
     if: ${{ !github.event.pull_request.draft }}
     runs-on: ubuntu-latest
-    # A daily strategy reruns in seconds and an hourly one in minutes. A family of 14 fits.
-    timeout-minutes: 60
+    # A daily strategy reruns in seconds and an hourly one in minutes. A change to the harness
+    # can rerun about 100 records: 64 of them took an hour (#2015). So the limit is 4 hours.
+    timeout-minutes: 240
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
@@ -56,4 +57,8 @@ jobs:
           MODAL_TOKEN_ID: ${{ secrets.MODAL_TOKEN_ID }}
           MODAL_TOKEN_SECRET: ${{ secrets.MODAL_TOKEN_SECRET }}
           BASE_REF: ${{ github.base_ref || 'main' }}
-        run: .venv/bin/python scripts/verify_backtests.py --base "origin/$BASE_REF"
+          OMP_NUM_THREADS: '1'
+          MKL_NUM_THREADS: '1'
+          OPENBLAS_NUM_THREADS: '1'
+        # Two spawned workers double throughput while staying well within 16 GB RAM.
+        run: .venv/bin/python scripts/verify_backtests.py --base "origin/$BASE_REF" --jobs 2

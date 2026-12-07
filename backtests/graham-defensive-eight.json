@@ -3,7 +3,7 @@
   "fingerprint": "6bfd5e75b4d0881b53597b18325b920d9b16c2bb03b8f89868960b40af386740",
   "family": "graham-defensive",
   "context": "6525f8c5fd0e2ad1655827be35ccdc02eeb0dae8076676270b3bfd1798a8c673",
-  "run": "2026-12-04T18:22:05.060214+00:00",
+  "run": "2026-12-04T20:07:37.033539+00:00",
   "start": "2016-04-04T04:00:00+00:00",
   "end": "2026-12-03T05:00:00+00:00",
   "periods": 2684,
@@ -41313,11 +41313,11 @@
   },
   "1/N": {
     "a year": 0.12437504984034708,
-    "sharpe": 0.7370833617064932,
+    "sharpe": 0.6054166344371258,
     "max drawdown": -0.38258538966941935
   },
   "metrics": {
-    "costs": 0.20992389932949684,
+    "costs": 0.20992389932949682,
     "turnover": 0.007590909062851497,
     "mean gross exposure": 0.9977858959911091,
     "time in market": 0.9996274217585693,
@@ -41326,10 +41326,11 @@
     "sharpe": 0.05019873923171616,
     "sharpe, excess": 0.04271067546059653,
     "beta, benchmark": 0.6839153721822249,
-    "beta, market": 0.8984666546623681,
-    "beta, market down": 0.8648369063405833,
-    "beta, market up": 0.9355842418540281,
-    "excess over competitor": -1.168783015068528e-05
+    "beta, market": 0.8984666546623685,
+    "beta, market down": 0.8648369063405837,
+    "beta, market up": 0.9355842418540261,
+    "excess over competitor": -1.168783015068528e-05,
+    "excess over exposure-matched buy and hold": -0.00022829576606672738
   },
   "factors": {
     "FF5 + momentum": {

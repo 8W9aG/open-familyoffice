@@ -4,6 +4,10 @@ authors:
 - name: Will Sackfield
 - name: Open Family Office
 date-released: '2026-12-04'
-version: preprint
+version: '1.0'
 url: https://open-familyoffice.com/research/crypto-mayer-multiple/index.html
 repository-code: https://github.com/8W9aG/open-familyoffice
+identifiers:
+- type: other
+  value: sha256:f56d16cefc4762393b72435a5c5a550e3a5be279f9c23aed0e91e1ef81148cc7
+  description: SHA-256 of the published text above its addenda, and of its results files
