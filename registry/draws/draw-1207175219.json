@@ -1,0 +1,35 @@
+{
+  "id": "draw-1207175219",
+  "drawn_at": "2026-12-07T17:52:19.917594+00:00",
+  "seed": 917594,
+  "kind": "strategies",
+  "mode": "explore",
+  "market": "futures",
+  "horizon": "daily",
+  "unit": null,
+  "notes": [],
+  "redraws": [
+    "market futures options: no registered dataset prices it",
+    "market options: no registered dataset prices it"
+  ],
+  "suggestions": {
+    "tickers": [
+      "MGC",
+      "NG",
+      "KC",
+      "CT",
+      "HO"
+    ],
+    "datasets": [
+      "yahoo-finance"
+    ],
+    "signals": [
+      "coinbase-exchange",
+      "norgate-futures",
+      "international-results",
+      "optionsdx",
+      "sec-narrative"
+    ]
+  },
+  "branch": "experiment/draw-1207175219"
+}
