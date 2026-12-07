@@ -18,6 +18,7 @@ PARAMS = {
     "win": 10,
     "days": 3,
     "cost": 0.08,
+    "tg": 0.025,
     "bm_q": 0.8,
 }
 
@@ -158,6 +159,10 @@ OPERATOR_CASES = [
                 "step": "step",
             }
         },
+    ),
+    (
+        "narrative(value, tg, win)",
+        {"narrative": {"field": "value", "terminal_growth": "tg", "forecast_years": "win"}},
     ),
 ]
 

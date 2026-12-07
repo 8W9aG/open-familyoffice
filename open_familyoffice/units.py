@@ -24,7 +24,17 @@ from typing import Any
 
 import yaml
 
-from open_familyoffice import expr, families, fields, reliance, search, source_dates, spec, wanted
+from open_familyoffice import (
+    expr,
+    families,
+    fields,
+    model_spec,
+    reliance,
+    search,
+    source_dates,
+    spec,
+    wanted,
+)
 from open_familyoffice.contracts import MONTH_CODES, STYLES, Chain, Contract, chain, contract
 from open_familyoffice.fields import (
     RegistryError,
@@ -177,6 +187,7 @@ class Strategy:
     wanted: tuple[wanted.Wanted, ...] = ()  # datasets that would improve this strategy (#1039)
     source: source_dates.Source | None = None  # its paper and that paper's dates (#1342)
     reads: tuple[str, ...] = ()  # tickers the rule reads with ticker() but never trades (#1411)
+    model: model_spec.ModelSpec | None = None  # language model provenance and O10 date (#800)
 
 
 @dataclass(frozen=True)
@@ -329,7 +340,7 @@ def _strategy(path: Path, data: Any) -> Strategy:
     """
     f = read_fields(path, data, {"name", "description", "horizon", "status", "tickers"},
                 {"reads", "datasets", "parameters", "rule", "edges", "search", "benchmark",
-                 "leverage", "family", "wanted", "source"})  # fmt: skip
+                 "leverage", "family", "wanted", "source", "model"})  # fmt: skip
     tickers = ids(path, "tickers", f["tickers"])
     if not tickers:
         raise RegistryError(f"{path}: tickers names no ticker")
@@ -361,7 +372,8 @@ def _strategy(path: Path, data: Any) -> Strategy:
                     family=families.parse(path, f.get("family")),
                     wanted=wanted.parse(path, f.get("wanted", [])),
                     source=source_dates.parse(path, f.get("source")),
-                    reads=reads)  # fmt: skip
+                    reads=reads,
+                    model=model_spec.parse(path, f.get("model")))  # fmt: skip
 
 
 def _portfolio(path: Path, data: Any) -> Portfolio:

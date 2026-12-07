@@ -92,6 +92,9 @@ def fingerprint(unit: Any, code: Path = STRATEGIES) -> str:
         what["benchmark"] = unit.benchmark
     if unit.leverage != 1.0:
         what["leverage"] = unit.leverage
+    if unit.model is not None:
+        # Include pinned model and prompt version so changes start a new trial (#800).
+        what["model"] = unit.model.to_dict()
     if unit.rule is None:
         module = code / f"{unit.id.replace('-', '_')}.py"
         what["code"] = module.read_text() if module.exists() else None

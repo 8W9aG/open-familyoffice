@@ -5,7 +5,7 @@
 - "Numbers and Narrative: Modeling, Story Telling and Investing", 57 slides, created 2 June 2016: [narrative&numberslong2016.pdf](https://pages.stern.nyu.edu/~adamodar/pdfiles/country/narrative&numberslong2016.pdf).
 - The short deck of March 2025, 42 slides: [narrative&numbersrealshort2025.pdf](https://pages.stern.nyu.edu/~adamodar/pdfiles/country/narrative&numbersrealshort2025.pdf).
 
-**Status.** **Planned.** #425 builds the first strategies, and some are qualitative. #751 asks reviews to say how a qualitative method could be tested. This page does that for the step from a story to the inputs of a valuation. #800 holds the follow-up.
+**Status.** **Used.** #800 builds the narrative-to-numbers DCF rule (`open_familyoffice/dcf.py`, `open_familyoffice/narrative.py`) and registers `narrative-dcf-sp100` in live paper trading.
 
 **Read.** Read on 2026-11-29, from the two PDFs, through their text layers. I read every slide's text in both decks. Slides that are only images, such as "The Steps" and the Uber and Alibaba valuation pictures, have no text, and I didn't see them. Slides hold the method and the worked examples, but less of the argument than a book. So this page can't say what the book adds to the decks, such as its chapters on managers and the corporate life cycle.
 
