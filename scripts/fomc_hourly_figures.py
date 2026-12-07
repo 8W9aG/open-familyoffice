@@ -31,7 +31,16 @@ PARTS = (
 
 
 def _line(lines: list[dict[str, Any]], experiment: str, **match: str) -> dict[str, Any]:
-    """Return the first result line matching ``experiment`` and keyword fields."""
+    """Return the first result line matching ``experiment`` and keyword fields.
+
+    Args:
+        lines: Recorded result rows.
+        experiment: Experiment name to match.
+        **match: Extra field values required on the line.
+
+    Returns:
+        The first matching result dict.
+    """
     return next(
         x
         for x in lines
@@ -56,7 +65,13 @@ def summed(rows: list[list[Any]]) -> list[tuple[str, float]]:
 
 
 def _build_up(fig: Figure, panel: Panel, pts: list[tuple[str, float]]) -> None:
-    """Draw the step curve grouped by year, revealed one year at a time."""
+    """Draw the step curve grouped by year, revealed one year at a time.
+
+    Args:
+        fig: Target figure.
+        panel: Plot panel.
+        pts: Cumulative ``(date, percent)`` points from :func:`summed`.
+    """
     years = list(range(int(pts[0][0][:4]), int(pts[-1][0][:4]) + 1))
     starts = [HOLD * i / len(years) for i in range(len(years))]
     styles = [reveal(f"y{i}", at, CYCLE) for i, at in enumerate(starts)]
@@ -104,6 +119,7 @@ def windows(lines: list[dict[str, Any]]) -> str:
         f"before 31 March 2011, marked by a vertical line, then rises at roughly a third of its "
         f"earlier slope and ends at {pts[-1][1]:.1f}%.",
     )
+    # Round y-axis bounds to multiples of 10% so the step curve stays clear of the grid edges.
     top = math.ceil(max(p[1] for p in pts) / 10) * 10
     low = math.floor(min(0.0, *(p[1] for p in pts)) / 10) * 10
     panel = Panel(fig, (68, fig.body_top + 28, 590, 240), (2000.0, 2027.0), (low, top))
@@ -147,6 +163,7 @@ def parts(lines: list[dict[str, Any]]) -> str:
     panel.grid_y([-10, -5, 0, 5, 10, 15, 20, 25], 0)
     panel.horizontal(0.0, "line sneutral")
     panel.head("Mean gross excess over bills, bp")
+    # Separate the held legs on the left from the unheld post-statement group on the right.
     sep_x = panel.x(2.5)
     fig.line(sep_x, panel.top, sep_x, panel.top + panel.height, "line sneutral")
     fig.text(sep_x - 6, panel.top + 12, "Held by rule", "small", "end")
@@ -157,19 +174,26 @@ def parts(lines: list[dict[str, Any]]) -> str:
             left, y_val = panel.x(x) - 34 + 36 * n, panel.y(val)
             top_y, h = (y_val, y0 - y_val) if val >= 0 else (y0, y_val - y0)
             fig.bar(left, top_y, 32, h, cls)
-            txt_y = top_y - 4 if val >= 0 else top_y + h + 11
-            fig.text(left + 16, txt_y, f"{val:+.1f}", "small", "middle")
+            fig.text(left + 16, top_y - 4 if val >= 0 else top_y + h + 11, f"{val:+.1f}",
+                     "small", "middle")  # fmt: skip
         fig.text(panel.x(x), panel.top + panel.height + 16, label, "small", "middle")
-    fig.legend(
-        panel.top + panel.height + 40,
-        [("fc1", "2000 to March 2011 (n = 90)"), ("fc2", "April 2011 to 2026 (n = 124)")],
-    )
+    keys = [("fc1", "2000 to March 2011 (n = 90)"), ("fc2", "April 2011 to 2026 (n = 124)")]
+    fig.legend(panel.top + panel.height + 40, keys)
     fig.bottom = panel.top + panel.height + 52
     return fig.render()
 
 
 def _hist_counts(values: list[float], x_min: float, x_max: float) -> list[int]:
-    """Bin placebo values in basis points across ``[x_min, x_max)``."""
+    """Bin placebo values in basis points across ``[x_min, x_max)``.
+
+    Args:
+        values: Random placebo means in basis points.
+        x_min: Lower axis limit in basis points.
+        x_max: Upper axis limit in basis points.
+
+    Returns:
+        Bar counts per bin.
+    """
     bins = int(math.ceil((x_max - x_min) / BIN_BP))
     counts = [0] * bins
     for v in values:
@@ -188,7 +212,17 @@ def _draw_placebo_panel(
     top: int,
     head: str,
 ) -> None:
-    """Draw one placebo histogram panel with FOMC and neighbour reference lines."""
+    """Draw one placebo histogram panel with FOMC and neighbour reference lines.
+
+    Args:
+        fig: Target figure.
+        panel: Histogram panel.
+        counts: Binned counts from :func:`_hist_counts`.
+        row: Placebo result line.
+        x_bounds: ``(x_min, x_max)`` axis limits in basis points.
+        top: Upper y-axis count limit.
+        head: Panel heading text.
+    """
     x_min, x_max = x_bounds
     step = 400 if top >= 1200 else 200
     panel.grid_y(list(range(0, top + 1, step)), 0)
@@ -203,6 +237,7 @@ def _draw_placebo_panel(
     prev_d, next_d = row["neighbours"]["-1"] * 1e4, row["neighbours"]["1"] * 1e4
     p_val = row["random"]["p_value"]
     p_txt = f"p = {p_val:.4f}" if p_val < 0.01 else f"p = {p_val:.3f}"
+    # Flip labels left when a vertical line sits near the right edge or close to the FOMC line.
     marks = (
         (obs, "sc1", f"FOMC {obs:+.1f} bp ({p_txt})", obs > x_max - 11.0),
         (prev_d, "sc2", f"Day before ({prev_d:+.1f})", abs(obs - prev_d) < 12.0),
@@ -215,7 +250,15 @@ def _draw_placebo_panel(
 
 
 def _panel_head(label: str, row: dict[str, Any]) -> str:
-    """Header string for one placebo panel."""
+    """Header string for one placebo panel.
+
+    Args:
+        label: Span label.
+        row: Placebo result line.
+
+    Returns:
+        Formatted panel heading string.
+    """
     n_f, n_o = row["fomc_count"], row["other_count"]
     return f"{label} ({n_f} FOMC vs {n_o:,} others; null {row['other_mean'] * 1e4:+.1f} bp)"
 
@@ -231,6 +274,7 @@ def placebo(lines: list[dict[str, Any]]) -> str:
     """
     full = _line(lines, "placebo", window="2000-2026")
     post = _line(lines, "placebo", window="2011-2026")
+    # Share one horizontal scale across both stacked panels so pre- and post-2011 compare directly.
     x_min, x_max = -24.0, 30.0
     c_full = _hist_counts(full["values"], x_min, x_max)
     c_post = _hist_counts(post["values"], x_min, x_max)

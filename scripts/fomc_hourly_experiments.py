@@ -167,6 +167,7 @@ def all_runs(
     ):
         print(f"running {name}", file=sys.stderr, flush=True)
         runs[name] = lab_.run(pol, gross=gross, horizon=horizon)
+    # Match both the 7-decimal recorded series and raw SPY close+dividend returns on interior bars.
     net = runs["rule-net"]
     worst = max(abs(a - b[1]) for a, b in zip(net.returns, recorded["series"], strict=True))
     if worst > TOLERANCE:
@@ -271,7 +272,17 @@ def window_lines(runs: dict[str, Run], ny_times: Sequence[datetime]) -> list[dic
 def _post_bars(
     spy_r: Sequence[float], bills: Sequence[float], ny_times: Sequence[datetime], b: int
 ) -> dict[str, float]:
-    """Post-statement bar excess returns (13:30, 14:30, 15:30) on statement day."""
+    """Post-statement bar excess returns (13:30, 14:30, 15:30) on statement day.
+
+    Args:
+        spy_r: Raw hourly SPY total returns.
+        bills: Hourly bill returns.
+        ny_times: New York timestamps aligned with ``spy_r``.
+        b: First bar index after the held window.
+
+    Returns:
+        Combined ``post`` excess and individual ``bar_HHMM`` excesses on statement day.
+    """
     day = ny_times[b - 1].date()
     idxs = [k for k in range(b, min(b + 3, len(spy_r))) if ny_times[k].date() == day]
     out: dict[str, float] = {}
@@ -297,6 +308,7 @@ def part_lines(
     """
     net = runs["rule-net"]
     bills = list(net.bills)
+    # Keep only complete 5-bar windows so eve, overnight+open, and morning align across meetings.
     wins = [
         (a, b)
         for a, b in hm.windows_from_mask([h.get("SPY", 0.0) > 0 for h in net.held])
@@ -306,27 +318,27 @@ def part_lines(
     for label, start, end in PART_SPANS:
         cut = [(a, b) for a, b in wins if start <= ny_times[b - 1].strftime("%Y-%m-%d") <= end]
         post = [_post_bars(spy_r, bills, ny_times, b) for _, b in cut]
-        out.append(
-            {
-                "experiment": "parts",
-                "window": label,
-                "count": len(cut),
-                "eve": hm.series_stats([spy_r[a] - bills[a] for a, _ in cut]),
-                "night": hm.series_stats([spy_r[a + 1] - bills[a + 1] for a, _ in cut]),
-                "morning": hm.series_stats(
-                    [hm.window_excess(spy_r, bills, a + 2, b, include_exit=False) for a, b in cut]
-                ),
-                **{
-                    k: hm.series_stats([p[k] for p in post if k in p])
-                    for k in ("post", "bar_1330", "bar_1430", "bar_1530")
-                },
-            }
-        )
+        morn = [hm.window_excess(spy_r, bills, a + 2, b, include_exit=False) for a, b in cut]
+        out.append({"experiment": "parts", "window": label, "count": len(cut),
+                    "eve": hm.series_stats([spy_r[a] - bills[a] for a, _ in cut]),
+                    "night": hm.series_stats([spy_r[a + 1] - bills[a + 1] for a, _ in cut]),
+                    "morning": hm.series_stats(morn),
+                    **{k: hm.series_stats([p[k] for p in post if k in p])
+                       for k in ("post", "bar_1330", "bar_1430", "bar_1530")}})  # fmt: skip
     return out
 
 
 def _one_placebo(label: str, sub: list[dict[str, Any]], fomc_dates: set[str]) -> dict[str, Any]:
-    """Build one span's random, shifted-calendar, and neighbour placebo summary."""
+    """Build one span's random, shifted-calendar, and neighbour placebo summary.
+
+    Args:
+        label: Span name.
+        sub: Complete 5-bar candidate windows inside the span.
+        fomc_dates: Scheduled FOMC statement dates.
+
+    Returns:
+        One ``placebo`` result dict for the span.
+    """
     print(f"running placebo for {label}", file=sys.stderr, flush=True)
     fomc_idx = [i for i, c in enumerate(sub) if c["date"] in fomc_dates]
     fomc_set = set(fomc_idx)
@@ -335,27 +347,20 @@ def _one_placebo(label: str, sub: list[dict[str, Any]], fomc_dates: set[str]) ->
     other_vals = [c["excess"] for c in other]
     obs = statistics.fmean(fomc_vals)
     drawn = hm.random_placebo(other_vals, len(fomc_vals), reps=REPS, seed=SEED)
+    # Shift circularly excluding +/-1 trading day so adjacent days are reported separately.
     shifts = [k for k in range(1, len(sub)) if k not in (1, len(sub) - 1)]
     all_ex = [c["excess"] for c in sub]
     shifted = hm.shift_placebo(all_ex, fomc_idx, shifts=shifts)
-    near = {
-        str(k): hm.shift_placebo(all_ex, fomc_idx, shifts=[k % len(sub)])[0] for k in NEIGHBOURS
-    }
+    near = {str(k): hm.shift_placebo(all_ex, fomc_idx, shifts=[k % len(sub)])[0]
+            for k in NEIGHBOURS}  # fmt: skip
+    parts_mean = {p: statistics.fmean(c[p] for c in other) for p in ("eve", "night", "morning")}
     line: dict[str, Any] = {
-        "experiment": "placebo",
-        "window": label,
-        "fomc_count": len(fomc_vals),
-        "other_count": len(other_vals),
-        "fomc_mean": obs,
-        "other_mean": statistics.fmean(other_vals),
-        "other_parts": {
-            p: statistics.fmean(c[p] for c in other) for p in ("eve", "night", "morning")
-        },
-        "random": hm.null_summary(obs, drawn),
-        "shift": hm.null_summary(obs, shifted),
-        "neighbours": near,
-        "seed": SEED,
-    }
+        "experiment": "placebo", "window": label, "fomc_count": len(fomc_vals),
+        "other_count": len(other_vals), "fomc_mean": obs,
+        "other_mean": statistics.fmean(other_vals), "other_parts": parts_mean,
+        "random": hm.null_summary(obs, drawn), "shift": hm.null_summary(obs, shifted),
+        "neighbours": near, "seed": SEED,
+    }  # fmt: skip
     if label in ("2000-2026", "2011-2026"):
         line["values"] = [round(x * 1e4, 2) for x in drawn]
     return line
@@ -379,32 +384,30 @@ def placebo_lines(
     wins = hm.windows_from_mask([h.get("SPY", 0.0) > 0 for h in net.held])
     fomc_dates = {ny_times[b - 1].strftime("%Y-%m-%d") for _, b in wins}
     cands = hm.candidate_windows(ny_times, spy_r, list(net.bills))
-    out = [
-        _one_placebo(label, [c for c in cands if start <= c["date"] <= end], fomc_dates)
-        for label, start, end in PLACEBO_SPANS
-    ]
+    out = [_one_placebo(lbl, [c for c in cands if s <= c["date"] <= e], fomc_dates)
+           for lbl, s, e in PLACEBO_SPANS]  # fmt: skip
+    # Test the overnight+open bar alone after March 2011 to separate it from eve and morning drag.
     post = [c for c in cands if c["date"] > SPLIT]
     fomc_n = [c["night"] for c in post if c["date"] in fomc_dates]
     other_n = [c["night"] for c in post if c["date"] not in fomc_dates]
     obs_n = statistics.fmean(fomc_n)
     drawn_n = hm.random_placebo(other_n, len(fomc_n), reps=REPS, seed=SEED)
-    out.append(
-        {
-            "experiment": "placebo_night",
-            "window": "2011-2026",
-            "fomc_count": len(fomc_n),
-            "other_count": len(other_n),
-            "fomc_mean": obs_n,
-            "other_mean": statistics.fmean(other_n),
-            "random": hm.null_summary(obs_n, drawn_n),
-            "seed": SEED,
-        }
-    )
+    out.append({"experiment": "placebo_night", "window": "2011-2026", "fomc_count": len(fomc_n),
+                "other_count": len(other_n), "fomc_mean": obs_n,
+                "other_mean": statistics.fmean(other_n),
+                "random": hm.null_summary(obs_n, drawn_n), "seed": SEED})  # fmt: skip
     return out
 
 
 def _mean(xs: Sequence[float]) -> float:
-    """Mean of ``xs``, or 0.0 when empty."""
+    """Mean of ``xs``, or 0.0 when empty.
+
+    Args:
+        xs: Numeric values to average.
+
+    Returns:
+        Arithmetic mean of ``xs``, or 0.0 if empty.
+    """
     return statistics.fmean(xs) if xs else 0.0
 
 
