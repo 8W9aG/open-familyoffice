@@ -292,6 +292,7 @@ def score_stories(
     """
     if not forecasts:
         raise ValueError("forecasts must not be empty")
+    # Score every event against a uniform baseline using Brier and log losses (#109).
     uniform = (1.0 / 3.0, 1.0 / 3.0, 1.0 / 3.0)
     briers = [scoring.brier(probs, outcome) for probs, outcome in forecasts]
     logs = [scoring.log_score(probs, outcome) for probs, outcome in forecasts]

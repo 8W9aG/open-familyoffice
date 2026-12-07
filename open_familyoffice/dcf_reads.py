@@ -74,6 +74,7 @@ def base_year_from_xbrl(by_field: Mapping[str, Sequence[Bar]]) -> dcf.BaseYear |
         return None
     if shares is None or shares <= 0.0:
         return None
+    # Sum cash, investments and debt components; missing optional lines default to zero.
     pretax = _latest(by_field.get("pretax_income", ()))
     net = _latest(by_field.get("net_income", ()))
     cash = (_latest(by_field.get("cash", ())) or 0.0) + (

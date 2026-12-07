@@ -120,6 +120,7 @@ def validate_stories(payload: Mapping[str, Any]) -> tuple[dcf.StoryInputs, ...]:
     raw = payload.get("stories")
     if not isinstance(raw, list):
         raise ValueError("LLM payload missing 'stories' list")
+    # Index bear, base and bull scenarios uniquely before checking probabilities and bounds.
     by_name: dict[str, dict[str, Any]] = {}
     for item in raw:
         if not isinstance(item, Mapping):
