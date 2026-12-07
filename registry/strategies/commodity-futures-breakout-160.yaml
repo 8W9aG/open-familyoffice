@@ -1,0 +1,32 @@
+name: Daily 160-day smoothed Donchian channel breakout across fifteen commodity futures
+description: "Tests Robert Carver's (2023) daily 160-day smoothed Donchian channel breakout (breakout160, N = 160, smoothing N/4 = 40) across fifteen regulated commodity futures spanning energy (NG, HO), metals (GC, SI, HG, PL), grains (ZC, ZW, ZS), livestock (LE, HE), and softs (KC, SB, CT, CC; Szakmary, Shen & Sharma 2010; Marshall, Cahan & Cahan 2008). Each day it scores each contract by the 40-day mean of its normalized position relative to the midpoint of its trailing 160-day high-low range, holding positive scores long and negative scores short in equal notional shares. CL is excluded because of its negative 2020-04-20 close (#1069), and MGC is omitted to avoid duplicating GC over a shorter history. Yahoo Finance continuous front-month series carry unadjusted roll jumps (#464) and range-estimated spreads (#1175). The benchmark is cash (DTB3). It is prelive: it trades nothing until promoted."
+horizon: daily
+status: prelive
+benchmark: cash
+tickers: [NG, HO, GC, SI, HG, PL, ZC, ZW, ZS, LE, HE, KC, SB, CT, CC]
+parameters:
+  channel: 160
+  smooth: 40
+rule:
+  score: mean(ratio(difference(difference(price, min(price, channel)), difference(max(price, channel), price)), difference(max(price, channel), min(price, channel))), smooth)
+  sizing:
+    weights: equal
+    side: sign
+source:
+  cite: Carver (2023)
+  published: 2023-04-18
+wanted:
+  - dataset: norgate-futures
+    provider: Norgate Data
+    access: paid
+    cost: "about USD 270 a year"
+    adds: "Back-adjusted continuous commodity futures with stated roll schedules and expired contracts across energy, metals, grains, livestock, and softs, including crude oil without Yahoo's unadjusted gaps."
+    expected: "Removes artificial roll jumps from both the 160-day Donchian channel and realised daily returns, isolating genuine trend returns."
+    impact: high
+  - dataset: databento-cme
+    provider: Databento
+    access: paid
+    cost: "about USD 199 a month (CME Standard)"
+    adds: "Historical top-of-book quoted bid-ask spreads and individual contract bars for CME, CBOT, NYMEX, and COMEX commodity futures."
+    expected: "Replaces daily high-low range-estimated spreads, which are inflated by intraday volatility on contracts such as NG, HE, and HG."
+    impact: high
