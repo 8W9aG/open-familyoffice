@@ -215,11 +215,14 @@ def _claims(monkeypatch, won=True, eligible=True):
     keys, states = [], []
     monkeypatch.setenv("LINEAR_API_KEY", "key")
 
-    def claim(key):
-        keys.append(key)
+    def claim(key, replace_sha=None):
+        keys.append((key, replace_sha) if replace_sha else key)
         return (True, f"claim/{key}") if won else (False, "Claim by agent-other")
 
     monkeypatch.setattr(issue_state, "claim", claim)
+    monkeypatch.setattr(issue_state, "claim_ref", lambda key: None)
+    monkeypatch.setattr(issue_state, "issue_claims", lambda n: [])
+    monkeypatch.setattr(issue_state, "comments_of", lambda n: [])
     monkeypatch.setattr(issue_state, "eligibility", lambda n: (eligible, "why"))
     monkeypatch.setattr(issue_state, "agent_id", lambda cwd=None: "agent-me")
     monkeypatch.setattr(issue_state, "set_state", lambda n, s: states.append((n, s)) or s)
@@ -278,3 +281,131 @@ def test_a_claim_with_no_linear_key_holds_and_sets_no_state(monkeypatch, capsys)
     monkeypatch.delenv("LINEAR_API_KEY")
     assert issue_state.claim_issue("7") == 0 and keys == ["issue-7"] and states == []
     assert "no LINEAR_API_KEY" in capsys.readouterr().out
+
+
+def test_atomic_takeover_with_force_with_lease_has_one_winner(agents):
+    """Taking over a relinquished claim uses --force-with-lease, so only one agent wins (#2125)."""
+    a, b = agents
+    assert claims.claim("issue-9", cwd=a) == (True, "claim/issue-9")
+    old_sha, old_msg = claims.claim_ref("issue-9", cwd=b)
+    assert old_msg.startswith(f"Claim issue-9 by {claims.agent_id(a)} at ")
+    # Agent b atomically replaces old_sha; a competing takeover against old_sha fails.
+    assert claims.claim("issue-9", cwd=b, replace_sha=old_sha) == (True, "claim/issue-9")
+    won, holder = claims.claim("issue-9", cwd=a, replace_sha=old_sha)
+    assert not won and holder.startswith(f"Claim issue-9 by {claims.agent_id(b)} at ")
+    assert claims.claim_ref("issue-99", cwd=a) is None
+
+
+def test_issue_claims_and_active_claim_find_the_newest_branch(agents):
+    a, b = agents
+    assert claims.issue_claims("12", cwd=a) == []
+    assert claims.active_claim("12", cwd=a) is None
+    assert claims.claim("issue-12", cwd=a)[0]
+    assert claims.claim("issue-120", cwd=a)[0]  # another issue, ignored by issue_claims("12")
+    reply = claims.reply_key("12", "20261207T100000Z")
+    assert claims.claim(reply, cwd=b)[0]
+    found = claims.issue_claims("12", cwd=a)
+    assert {k for k, _, _ in found} == {"issue-12", reply}
+    active = claims.active_claim("12", cwd=a)
+    assert active is not None and active[0] == reply
+    assert active[2].startswith(f"Claim {reply} by {claims.agent_id(b)} at ")
+
+
+def test_claim_order_and_latest_claim_handle_timestamps_and_missing_values():
+    assert claims.latest_claim([]) is None
+    assert claims.claim_order("no timestamp here") == ("", -1)
+    assert claims.claim_order("Claim x by a at 2026-12-07T00:00:00Z") == (
+        "2026-12-07T00:00:00Z",
+        -1,
+    )
+    earlier = ("issue-1", "sha1", "Claim issue-1 by a at 2026-12-07T00:00:00Z (10)")
+    later = ("issue-1-reply-1", "sha2", "Claim issue-1-reply-1 by b at 2026-12-07T00:00:00Z (20)")
+    assert claims.latest_claim([earlier, later]) == later
+
+
+def test_comments_of_parses_gh_issue_view(monkeypatch):
+    class Result:
+        stdout = '{"comments": [{"author": {"login": "8W9aG"}, "body": "hi"}]}'
+
+    monkeypatch.setattr(issue_state.subprocess, "run", lambda *a, **k: Result())
+    assert issue_state.comments_of("7") == [{"author": {"login": "8W9aG"}, "body": "hi"}]
+
+
+def test_claim_issue_takes_over_relinquished_claim_and_handles_race(monkeypatch, capsys):
+    stale = "Claim issue-7 by agent-old at 2026-12-01T00:00:00Z (1)"
+    fresh = "Claim issue-7 by agent-new at 2099-01-01T00:00:00Z (2)"
+    states = []
+    calls = []
+    monkeypatch.setenv("LINEAR_API_KEY", "key")
+    monkeypatch.setattr(issue_state, "eligibility", lambda n: (True, "ok"))
+    monkeypatch.setattr(issue_state, "agent_id", lambda cwd=None: "agent-me")
+    monkeypatch.setattr(issue_state, "set_state", lambda n, s: states.append((n, s)) or s)
+    monkeypatch.setattr(issue_state, "issue_claims", lambda n: [("issue-7", "oldsha", stale)])
+    monkeypatch.setattr(issue_state, "comments_of", lambda n: [])
+
+    def win_takeover(key, replace_sha=None):
+        calls.append((key, replace_sha))
+        return (True, f"claim/{key}") if replace_sha == "oldsha" else (False, stale)
+
+    monkeypatch.setattr(issue_state, "claim", win_takeover)
+    assert issue_state.claim_issue("7") == 0
+    assert calls == [("issue-7", None), ("issue-7", "oldsha")]
+    assert states == [("7", "In Progress")]
+    assert "took over relinquished claim from agent-old" in capsys.readouterr().out
+
+    # Losing a takeover race exits 3 and does not set In Progress.
+    states.clear()
+
+    def lose_takeover(key, replace_sha=None):
+        return (False, fresh) if replace_sha else (False, stale)
+
+    monkeypatch.setattr(issue_state, "claim", lose_takeover)
+    assert issue_state.claim_issue("7") == 3
+    assert states == [] and "agent-new" in capsys.readouterr().out
+
+
+def test_claim_issue_preserves_question_and_fresh_claims(monkeypatch):
+    stale = "Claim issue-7 by agent-old at 2026-12-01T00:00:00Z (1)"
+    fresh = "Claim issue-7 by agent-old at 2099-01-01T00:00:00Z (1)"
+    monkeypatch.setenv("LINEAR_API_KEY", "key")
+    monkeypatch.setattr(issue_state, "eligibility", lambda n: (True, "ok"))
+    monkeypatch.setattr(issue_state, "claim", lambda key, replace_sha=None: (False, stale))
+    monkeypatch.setattr(issue_state, "issue_claims", lambda n: [("issue-7", "oldsha", stale)])
+    question = [
+        {"author": {"login": M}, "body": "**Question** which?", "createdAt": "2026-12-01T01:00:00Z"}
+    ]
+    monkeypatch.setattr(issue_state, "comments_of", lambda n: question)
+    assert issue_state.claim_issue("7") == 3
+    monkeypatch.setattr(issue_state, "comments_of", lambda n: [])
+    monkeypatch.setattr(issue_state, "issue_claims", lambda n: [("issue-7", "sha", fresh)])
+    assert issue_state.claim_issue("7") == 3
+
+
+def test_claim_issue_takes_over_relinquished_reply_claim(monkeypatch, capsys):
+    stale = "Claim issue-7-reply-20261201T000000Z by agent-old at 2026-12-01T01:00:00Z (1)"
+    fresh = "Claim issue-7-reply-20261201T000000Z by agent-old at 2099-01-01T01:00:00Z (1)"
+    calls, states = [], []
+    monkeypatch.setenv("LINEAR_API_KEY", "key")
+    monkeypatch.setattr(issue_state, "eligibility", lambda n: (True, "ok"))
+    monkeypatch.setattr(issue_state, "agent_id", lambda cwd=None: "agent-me")
+    monkeypatch.setattr(issue_state, "set_state", lambda n, s: states.append((n, s)) or s)
+    monkeypatch.setattr(issue_state, "comments_of", lambda n: [])
+
+    def fake_claim(key, replace_sha=None):
+        calls.append((key, replace_sha))
+        return (True, f"claim/{key}") if replace_sha == "rsha" else (False, stale)
+
+    monkeypatch.setattr(issue_state, "claim", fake_claim)
+    monkeypatch.setattr(issue_state, "claim_ref", lambda key: ("rsha", fresh))
+    assert issue_state.claim_issue("7", "20261201T000000Z") == 3
+    assert states == []
+
+    calls.clear()
+    monkeypatch.setattr(issue_state, "claim_ref", lambda key: ("rsha", stale))
+    assert issue_state.claim_issue("7", "20261201T000000Z") == 0
+    assert calls == [
+        ("issue-7-reply-20261201T000000Z", None),
+        ("issue-7-reply-20261201T000000Z", "rsha"),
+    ]
+    assert states == [("7", "In Progress")]
+    assert "took over relinquished claim from agent-old" in capsys.readouterr().out
