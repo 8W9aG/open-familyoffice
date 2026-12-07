@@ -1,0 +1,34 @@
+name: Damodaran narrative-to-numbers DCF on 20 S&P 100 stocks
+description: "Damodaran's (2017) narrative-to-numbers valuation turned into a testable rule (#800). On each company's dated 10-K sections (Item 1A risk factors and Item 7 MD&A, #568) and point-in-time sec-xbrl base-year fundamentals (#589), muse-spark-1.3-contributor (released 2026-09-02, prompt v1) writes three probability-weighted stories (bear, base and bull) and gives five DCF drivers for each: revenue growth, target operating margin, sales-to-capital ratio, cost of capital and probability of failure. Inputs revise only on a new 10-K filing or an 8-K Item 2.02 earnings announcement (#567). A fixed 10-year two-stage FCFF DCF (2.5% terminal growth) turns those inputs into probability-weighted intrinsic equity value per share. Each week the rule ranks 20 non-financial S&P 100 stocks across six sectors by upside (1 - price / value) and holds up to the top 5 with at least a 15% margin of safety in equal shares, parking idle cash in three-month Treasury bills. Under docs/soundness.md O10, backtest readings before 2026-09-02 leak through the model's training data, and the 20-stock Yahoo Finance universe is survivor-biased; the live paper trade after release is the clean test."
+horizon: weekly
+status: live
+source:
+  cite: Damodaran (2017)
+  published: 2017-02-23
+model:
+  provider: muse
+  id: muse-spark-1.3-contributor
+  released: 2026-09-02
+  prompt_version: v1
+tickers: [AAPL, MSFT, AMZN, GOOGL, META, NVDA, ORCL, CRM, JNJ, LLY, UNH, PG, KO, PEP, WMT, COST, HD, CAT, CVX, NKE]
+wanted:
+  - dataset: delisted US stock prices
+    provider: CRSP or Norgate Data
+    access: paid
+    adds: "Prices of delisted large-cap companies so value screens do not suffer survivorship bias."
+    expected: "Removes survivor selection bias, which is acute for screens buying stocks far below estimated value."
+    impact: high
+parameters:
+  terminal_growth: 0.025
+  forecast_years: 10
+  min_upside: 0.15
+  top_holdings: 5
+  zero: 0
+  one: 1
+rule:
+  score: "difference($one, ratio(price, narrative(value, terminal_growth, forecast_years)))"
+  when: "narrative(value, terminal_growth, forecast_years) > $zero and difference($one, ratio(price, narrative(value, terminal_growth, forecast_years))) >= $min_upside"
+  sizing:
+    weights: equal
+    side: long
+    top: top_holdings

@@ -364,14 +364,14 @@ def test_each_dataset_of_the_registry_has_a_fetcher():
             "aqr-data-library": aqr.fetch, "index-history": membership.fetch,
             "kalshi": kalshi.fetch, "wikipedia-pageviews": wikipedia.fetch,
             "polymarket": polymarket.fetch, "polymarket-prices": polymarket_prices.fetch,
-            "spinco-prices": None, "sec-text": None,
+            "spinco-prices": None, "sec-text": None, "sec-narrative": None,
             "spinco-prices-av": None, "coinbase-exchange": coinbase.fetch,
             "alpha-vantage-prices": fetchers.alpha_vantage_prices,
             "cftc-cot": cot.pull, "alpha-vantage-intraday": alpha_vantage_intraday.fetch,
             "gdelt": gdelt.kept, "international-results": cups.fetch,
             } == FETCHERS | {
                 "sec-insiders": None, "sec-13f": None, "spinco-prices": None,
-                "sec-text": None, "spinco-prices-av": None}  # fmt: skip
+                "sec-text": None, "sec-narrative": None, "spinco-prices-av": None}  # fmt: skip
     assert "sec-insiders" in FETCHERS  # a partial of insiders.fetch (tests/test_insiders.py)
     assert "sec-13f" in FETCHERS  # a partial of holdings.fetch (tests/test_holdings.py)
     spinco = FETCHERS["spinco-prices"]
@@ -383,6 +383,8 @@ def test_each_dataset_of_the_registry_has_a_fetcher():
                                  "history": fetchers.alpha_vantage_prices}  # fmt: skip
     text = FETCHERS["sec-text"]  # paced and retried, as the sec-text command's reader is
     assert text.func is filings.fetch and set(text.keywords) == {"get"}
+    narr = FETCHERS["sec-narrative"]
+    assert narr.func.__module__ == "open_familyoffice.narrative" and set(narr.keywords) == {"get"}
 
 
 # A French daily file, cut short: notes, the header, three days, then the copyright (#330).

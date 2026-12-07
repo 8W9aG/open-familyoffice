@@ -6,7 +6,17 @@ Moved from ``strategies`` (#1255), which re-exports each name, so ``strategies.f
 
 from __future__ import annotations
 
-from open_familyoffice import cups, filings, fxcarry, gdelt, greenwald, piotroski, wikipedia
+from open_familyoffice import (
+    cups,
+    dcf,
+    filings,
+    fxcarry,
+    gdelt,
+    greenwald,
+    narrative,
+    piotroski,
+    wikipedia,
+)
 from open_familyoffice import earnings as pead
 from open_familyoffice.spec import (
     earnings_fields,
@@ -23,7 +33,8 @@ EDGAR = "sec-edgar"  # a ticker's source here has its CIK, for 8-K Item 2.02 rel
 INDEX = "index-history"  # a ticker's source here is its index symbol, read by index (#865)
 INSIDERS = "sec-insiders"  # a ticker's source here has its CIK, daily Form 4 sums (#908)
 TEXT = filings.DATASET  # a ticker's source here, or else its sec-xbrl one, has its CIK (#1255)
-DAILY_ONLY = (INSIDERS, wikipedia.DATASET, TEXT)  # daily bars only, read daily at any horizon
+NARRATIVE = narrative.DATASET  # a ticker's dated 10-K/8-K DCF inputs (#800)
+DAILY_ONLY = (INSIDERS, wikipedia.DATASET, TEXT, NARRATIVE)  # daily bars only at any horizon
 # 15-minute bars kept as hourly, read so at any horizon. pull-gdelt pulls them, not the tick.
 HOURLY_ONLY = (gdelt.DATASET,)
 
@@ -41,6 +52,25 @@ def _own(registry: Registry, ticker: str, dataset: str) -> str | None:
     """
     return next((s.symbol for s in registry.tickers[ticker].sources if s.dataset == dataset),
                 None)  # fmt: skip
+
+
+def _narrative_sources(strategy: Strategy, ciks: list[str]) -> list[Source]:
+    """Build ``sec-narrative`` series sources for each CIK when ``narrative`` is used (#800).
+
+    Args:
+        strategy: The strategy.
+        ciks: Each ticker's ``sec-xbrl`` CIK.
+
+    Returns:
+        Narrative series sources, or empty when the rule does not use ``narrative``.
+    """
+    if not uses(strategy.rule, "narrative"):
+        return []
+    model_id = strategy.model.id if strategy.model is not None else narrative.DEFAULT_MODEL
+    prompt_ver = (
+        strategy.model.prompt_version if strategy.model is not None else narrative.DEFAULT_PROMPT
+    )
+    return [Source(NARRATIVE, narrative.symbol_for(cik, model_id, prompt_ver)) for cik in ciks]
 
 
 def filed(registry: Registry, strategy: Strategy) -> list[Source]:
@@ -63,6 +93,7 @@ def filed(registry: Registry, strategy: Strategy) -> list[Source]:
     fields = sorted(
         filed_fields(strategy.rule)
         | (set(greenwald.XBRL_FIELDS) if uses(strategy.rule, "greenwald") else set())
+        | (set(dcf.XBRL_FIELDS) if uses(strategy.rule, "narrative") else set())
         | (set(piotroski.XBRL_FIELDS) if uses(strategy.rule, "piotroski") else set())
     )  # a strategy with no rule has none
     ciks = [c for t in strategy.tickers if (c := _own(registry, t, XBRL))]
@@ -87,6 +118,7 @@ def filed(registry: Registry, strategy: Strategy) -> list[Source]:
         found += [Source(cups.DATASET, cups.slug(n)) for n in teams]
     if uses(strategy.rule, "carry"):
         found += fxcarry.sources(registry, strategy.tickers)
+    found += _narrative_sources(strategy, ciks)
     if earnings_fields(strategy.rule):
         eciks = [c for t in strategy.tickers if (c := _own(registry, t, EDGAR))]
         found += [Source(EDGAR, cik) for cik in eciks]

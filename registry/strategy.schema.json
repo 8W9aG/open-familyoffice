@@ -217,6 +217,34 @@
           ]
         }
       }
+    },
+    "model": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "provider",
+        "id",
+        "released",
+        "prompt_version"
+      ],
+      "properties": {
+        "provider": {
+          "type": "string",
+          "minLength": 1
+        },
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "released": {
+          "type": "string",
+          "format": "date"
+        },
+        "prompt_version": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$"
+        }
+      }
     }
   },
   "$defs": {
@@ -772,6 +800,45 @@
           },
           "required": [
             "greenwald"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "narrative": {
+              "type": "object",
+              "properties": {
+                "field": {
+                  "type": "string",
+                  "enum": [
+                    "value",
+                    "base_value",
+                    "upside",
+                    "failure_prob",
+                    "p_bull",
+                    "p_bear"
+                  ]
+                },
+                "terminal_growth": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "forecast_years": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "additionalProperties": false,
+              "required": [
+                "field",
+                "terminal_growth",
+                "forecast_years"
+              ]
+            }
+          },
+          "required": [
+            "narrative"
           ],
           "additionalProperties": false
         },
