@@ -2,6 +2,12 @@
 
 Draw `draw-1207161600`: an explore draw for a quarterly strategy in the prediction markets market. The draw's first suggestion, `POLYMARKET-US-ELECTIONS`, reads `polymarket-prices`, a price history with no size or side that `event_replay` cannot fill (`event_contracts.DATASETS` reads only `kalshi` and `polymarket`). So this unit uses `KALSHI-GDP` (`KXGDP`), the draw's quarterly contract series, paired with a daily financial-market leading indicator that no prediction-market strategy reads yet: the ICE BofA US High Yield Index Option-Adjusted Spread (FRED's `BAMLH0A0HYM2`). This thesis is committed before any code is written or any backtest is run.
 
+## In brief
+
+- **Claim:** Four-week moves of 50 bps in US high-yield credit spreads predict Kalshi quarterly GDP payouts faster than the contracts reprice.
+- **Rule:** After a 28-day 50 bp move in BAMLH0A0HYM2, buy NO on widening or YES on tightening at 15c to 85c in GDP markets within 90 days.
+- **Result:** +5.1% a year against bills' +3.7% a year (Sharpe +0.57) from 2021 to 2026, with a 2.5% drawdown and 0.67% exposure; rejected.
+
 ## The claim
 
 When US high-yield corporate credit spreads (`BAMLH0A0HYM2`) widen by 50 basis points or more over four weeks, financial conditions have tightened and quarterly US real GDP growth is more likely to fall short of Kalshi's thresholds than Kalshi's thinly traded GDP contracts price in; conversely, when high-yield spreads tighten by 50 basis points or more over four weeks, real activity is firmer and GDP is more likely to beat Kalshi's thresholds. Buying `NO` after a 50 bp widening and `YES` after a 50 bp tightening on open Kalshi GDP threshold contracts closing within 90 days, at 15c to 85c as a taker and holding to settlement, earns a positive excess return over three-month Treasury bills (`DTB3`) after Kalshi's fees.
@@ -42,3 +48,65 @@ Each day at `00:00 UTC`, read FRED's `BAMLH0A0HYM2` (ICE BofA US High Yield Inde
 
 - **Expected:** A net annualized return above three-month Treasury bills (`DTB3`) after Kalshi's taker fees, positive net Sharpe ratio, positive mean excess return over cash across the post-2009 out-of-sample span (2021–2026), and a verdict of `candidate` or better.
 - **Refuted if:** Net annualized return is at or below `DTB3`, net Sharpe ratio is at or below 0, mean excess return over cash after fees is at or below 0, mean gross exposure falls below the 1% position floor due to thin fills, or the harness verdict is `rejected`.
+
+## The test
+
+`uv run python scripts/backtest.py kalshi-gdp-credit-spread`, 1 trial, on Kalshi's quarterly GDP markets (`KXGDP` and earlier `GDP` series) with FRED's `BAMLH0A0HYM2` read point-in-time from `2021-07-02` to `2026-12-07` (1,985 daily periods). The rule is `open_familyoffice/strategies/kalshi_gdp_credit_spread.py`, with unit tests in `tests/test_kalshi_gdp_credit_spread.py` (100% branch coverage; 87/87 mutants killed).
+
+**Verdict label: rejected.** Despite beating three-month Treasury bills (`DTB3`) by `+1.4` percentage points a year after Kalshi's taker fees and passing both StepM (10% FWER) and mean excess return (`+0.000038`/period), the strategy failed two core checks: mean gross exposure was `0.67%` (below the `1.00%` position floor, with `13.5%` time in market), and the deflated Sharpe ratio was `0.934` against the `0.95` threshold over 1 trial. The look-ahead oracle passed, and `32` of `472` orders filled at later same-day taker trades (`$15,952` staked, `$458` in taker fees, `0.46%` of starting capital).
+
+| Metric | Strategy, net | Treasury bills (`DTB3`) |
+| --- | --- | --- |
+| Total return | +31.3% | +22.0% |
+| Return a year | +5.1% | +3.7% |
+| Volatility | 2.4% | 0.1% |
+| Sharpe ratio | +0.57 | — |
+| Sortino ratio | +1.08 | — |
+| Max drawdown | −2.5% | 0.0% |
+| Mean gross exposure | 0.67% | — |
+
+**The `after the source` check.** Split at Gilchrist and Zakrajšek (2012)'s sample end (`2009-12-31`), all `1,985` daily periods (`2021-07-02` to `2026-12-07`) are out of sample. The check **passed**: total Sharpe ratio `+2.09` against bills' `+40.67`, with positive mean excess return of `+0.004%` a period (`+0.000038`).
+
+**The thesis partially held on direction, but was refuted on deployment and statistical threshold.** The direction and fee-adjusted return beat `DTB3`, yet two stated refutation conditions triggered: mean gross exposure (`0.67%`) fell below the `1%` position floor, and the verdict is `rejected` (`DSR 0.934 < 0.95`).
+
+### Decomposition of the 32 filled contracts
+
+Of the 32 filled contracts, 29 settled by `2026-12-07` and 3 remain open (`KXGDP-27JAN28`, `NO` side). Both directions won at nearly identical rates before fees:
+
+| Side (settled) | Contracts | Wins | Dollars staked | Gross P&L | Gross ROI / dollar |
+| --- | --- | --- | --- | --- | --- |
+| `NO` (after ≥ +50 bp widening) | 11 | 8 / 11 (73%) | $4,717 | +$2,176 | +46.1% |
+| `YES` (after ≤ −50 bp tightening) | 18 | 13 / 18 (72%) | $9,542 | +$6,141 | +64.4% |
+
+Breaking down the 29 settled fills by quarterly GDP release shows how concentrated the sample remains:
+
+| GDP release | Contracts | Wins | Dollars staked | Gross P&L | Gross ROI / dollar |
+| --- | --- | --- | --- | --- | --- |
+| `GDP-24OCT30` | 4 | 4 / 4 (100%) | $3,191 | +$1,726 | +54.1% |
+| `KXGDP-25APR30` | 6 | 5 / 6 (83%) | $1,040 | +$547 | +52.6% |
+| `KXGDP-25JUL30` | 11 | 9 / 11 (82%) | $7,706 | +$7,415 | +96.2% |
+| `KXGDP-26APR30` | 4 | 1 / 4 (25%) | $1,645 | −$1,419 | −86.3% |
+| `KXGDP-26OCT30` | 4 | 2 / 4 (50%) | $677 | +$48 | +7.0% |
+
+Two structural limits explain why the run missed `candidate`:
+
+1. **Same-day taker fill starvation (`440` of `472` orders unfilled).** Early 2021–2023 GDP markets produced zero fills because thin quarterly contracts rarely printed a same-day taker trade on the chosen side within the 24-hour decision step. That kept mean gross exposure at `0.67%` (failing the `1%` floor).
+2. **Concentration in five quarterly releases.** Over half of settled capital (`$7,706` of `$14,259`) and nearly 90% of gross profit (`+$7,415` of `+$8,317`) came from a single episode — the May 2025 post-tariff-shock spread tightening (`KXGDP-25JUL30`) — while `KXGDP-26APR30` lost `−86.3%` (`1/4` wins). Five independent macro quarters are not yet enough to push DSR past `0.95`.
+
+A natural future revision is to let orders rest across multiple days (`until`) or test the same credit-spread lead across a broader set of Kalshi macro series (`KALSHI-GDP`, `KALSHI-PAYROLLS`, `KALSHI-FED`) to resolve fill starvation and increase independent macro events.
+
+## What it did without
+
+- **No US election fills.** The draw's first suggestion, `POLYMARKET-US-ELECTIONS`, reads `polymarket-prices` (prices without size or side), which `event_replay` cannot fill.
+- **Historical Kalshi order book (`high` impact).** Quotes with size would fill a much larger share of the 440 unfilled GDP orders and directly test whether the signal clears the 1% exposure floor.
+- **Gilchrist–Zakrajšek excess bond premium (`medium` impact).** Isolating the intermediary risk-bearing component from expected default risk in `BAMLH0A0HYM2` could reduce false triggers like April 2026.
+- **Consensus quarterly GDP forecasts (`low` impact).** Filtering strikes relative to consensus would focus bets where credit-spread shocks move payout probabilities most.
+
+These datasets are recorded under `wanted` in `registry/strategies/kalshi-gdp-credit-spread.yaml`.
+
+## Literature
+
+- Gilchrist and Zakrajšek (2012), "Credit Spreads and Business Cycle Fluctuations", is tracked in open literature issue #1896.
+- Wolfers and Zitzewitz (2004), "Prediction Markets", is reviewed in `docs/literature/prediction-markets-survey.md`.
+- Page and Clemen (2013), "Do Prediction Markets Produce Well-Calibrated Probability Forecasts?", is reviewed in `docs/literature/prediction-market-calibration.md`.
+- No new literature issues were needed because all three cited sources are already covered.
