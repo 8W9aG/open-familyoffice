@@ -1,0 +1,82 @@
+# Crypto 60-day smoothed Donchian channel breakout, half the book a coin
+
+Draw `draw-1207075009`: a revise draw for `crypto-range-breakout` (daily, crypto). This unit is trial 2 in `family: crypto-range-breakout`; `crypto-range-breakout` stays published unchanged and will be rerun with the family so both records count 2 trials. This thesis was written and committed before any test.
+
+## What failed in `crypto-range-breakout`
+
+`crypto-range-breakout` implements Brock, Lakonishok and LeBaron's (1992) fixed-hold trading range breakout on Coinbase Exchange daily bars for `BTC-USD` and `ETH-USD`, holding a coin for up to 10 days after a close above its 50-day high (`hold: 10`, `channel: 60`) in uncapped equal shares (`weights: equal`, `side: long`), and three-month Treasury bills (`DTB3`) otherwise. On Coinbase Exchange (2015-09-19 to 2026-12-02, 4,093 days), it earned a `candidate` verdict (`DSR 1.000`, `StepM` passed on alpha) and cut max drawdown from `−88.7%` (`1/N`) to `−63.5%`, yet it failed its own thesis and two harness checks:
+
+- **Costs and trading speed.** Daily turnover was `4.86%` (~17.7x a year), and the `trading speed` check warned that costs took `97%` of its Sharpe ratio before costs (far above Carver's ceiling of one-third).
+- **Net Sharpe and excess return.** Net Sharpe was `+0.98` against `1/N`'s `+1.02` and `BTC-USD`'s `+1.04`, with `excess after costs and tax` failing at `−0.000688` a day.
+
+Two structural defects in `crypto-range-breakout`'s rule drive that churn and low market exposure (`38.3%` of days):
+
+1. **A fixed 10-day post-high timer forces exits inside sustained bull trends.** Whenever a coin pauses for 11 days without printing a new 60-day high, the rule sells the full position into bills (paying Coinbase Advanced US Intro's `0.9%` taker fee plus half the daily range-estimated spread) and then pays again to re-enter on the next breakout.
+2. **Uncapped equal weights force cross-coin rebalancing.** Without `cap: 0.5`, holding only one coin puts 100% into it; as soon as the second coin enters or exits, the rule trades 50% of the *unchanged* coin just to rebalance between 100% and 50%, paying two-way Coinbase fees and spread even when that coin's own signal did not change.
+
+## The claim
+
+Replacing Brock, Lakonishok and LeBaron's 10-day post-high timer with Carver's (2023) smoothed Donchian channel breakout over the same 60-day window (`channel: 60`, smoothed over `N / 4 = 15` days) and capping each coin at an independent half-book sleeve (`cap: 0.5`) keeps each coin invested through normal bull-market consolidations while still exiting into bills during sustained downtrends, eliminates cross-coin entry/exit rebalancing, cuts turnover sharply, and raises net Sharpe above both `crypto-range-breakout` (`+0.98`) and the `1/N` benchmark (`+1.02`).
+
+## The mechanism
+
+In an asset class without cash-flow anchors, price breakouts into the upper half of a multi-month range reflect sustained capital inflows, retail attention, and institutional trend following, whereas declines into the lower half of the range mark regime shifts into deleveraging bear markets (Hong and Stein 1999; Liu and Tsyvinski 2021). Measuring a coin's normalized position inside its 60-day Donchian channel,
+
+$$b_t = \frac{(P_t - L_{60,t}) - (H_{60,t} - P_t)}{H_{60,t} - L_{60,t}} = 2 \cdot \frac{P_t - (H_{60,t} + L_{60,t})/2}{H_{60,t} - L_{60,t}} \in [-1, +1],$$
+
+captures whether price remains in the upper half of its 60-day range ($b_t > 0$) without requiring a new 60-day high every 10 days. Smoothing $b_t$ over Carver's preset $N / 4 = 15$ daily bars filters single-day boundary whipsaws around the channel midpoint without introducing a tuned parameter. Capping each coin at 50% (`cap: 0.5`) isolates BTC and ETH into independent sleeves so one coin's entry or exit never forces trades in the other.
+
+Who loses to it: buy-and-hold crypto investors who endure 80%+ bear-market drawdowns, and counter-trend sellers who fade new-range strength too early.
+
+There are two clear risks that could defeat the thesis:
+
+- **Smoothing lag in choppy post-2022 markets.** As seen in `crypto-momentum-90d-smoothed`, a 15-day mean delays exits after sudden crypto crashes and delays re-entries after V-shaped rebounds, which can surrender gross return faster than it saves costs.
+- **Daily drift rebalancing and Coinbase fee drag.** Even with `cap: 0.5`, rebalancing daily when both coins are held still trims daily relative drift between BTC and ETH at Coinbase Advanced US Intro's `0.9%` taker fee plus range-estimated spread, and the grammar has no stateful no-trade band (#1429, #1640).
+
+## The sources
+
+- **Main source:** Robert Carver (2023), *Advanced Futures Trading Strategies: 30 fully tested strategies for multiple trading styles and time frames*, Harriman House, published `2023-04-18` (reviewed in `docs/literature/advanced-futures-trading-strategies.md`), together with Carver's open-source breakout methodology (*Systematic Trading*, 2015, `docs/literature/systematic-trading-carver.md`, and his blog post *"A simple breakout trading rule (pysystemtrade)"*), which defines the midpoint-centered Donchian channel breakout forecast, the preset `N / 4` smoothing horizon, and the one-third trading-speed cost ceiling. The book's exact dataset end date is not stated in the review, so the spec records `published: 2023-04-18` and no `sample_end`. The entire period after `2023-04-18` is out of sample.
+- **Parent family source:** William Brock, Josef Lakonishok and Blake LeBaron (1992), *Simple technical trading rules and the stochastic properties of stock returns*, *Journal of Finance* 47(5), 1731–1764 (literature issue #1269), from which `crypto-range-breakout` took the trading range breakout family and the 60-day lookback channel.
+- **Related crypto breakout study:** Carlo Zarattini, Alberto Pagani and Andrea Barbon (2025), *Catching Crypto Trends: A Tactical Approach for Bitcoin and Altcoins* (SSRN, April 2025; sample to mid-March 2025), which examines Donchian channel trend-following across Bitcoin and altcoins. Only its title, authors, and dates were verified via search; its text was not read, so no parameters are taken from it and a literature issue will be opened.
+
+## The exact rule
+
+- **Tickers:** `BTC-USD` and `ETH-USD`, daily bars from `coinbase-exchange` (regulated spot venue, `coinbase-advanced-us` Intro fees).
+- **Horizon:** `daily`, matching the draw and `crypto-range-breakout`.
+- **Family:** `family: crypto-range-breakout` (trial 2 of 2).
+- **Parameters (none tuned):**
+  - `channel: 60` (unchanged from `crypto-range-breakout`)
+  - `smooth: 15` (Carver's preset $N / 4 = 60 / 4$)
+  - `zero: 0` (neutral channel midpoint)
+  - `half: 0.5` (independent half-book cap per coin)
+- **High and low over `channel` bars:** Because the grammar has `min` and `difference` but no `max`, $L_{60} = \min(\text{price}, \text{channel})$ and $H_{60} = \text{difference}(\$zero, \min(\text{difference}(\$zero, \text{price}), \text{channel}))$.
+- **Condition (`when`):** Hold each coin long when the 15-day mean of its normalized 60-day Donchian channel position is strictly positive:
+  ```text
+  mean(
+    ratio(
+      difference(
+        difference(price, min(price, channel)),
+        difference(difference($zero, min(difference($zero, price), channel)), price)
+      ),
+      difference(
+        difference($zero, min(difference($zero, price), channel)),
+        min(price, channel)
+      )
+    ),
+    smooth
+  ) > $zero
+  ```
+- **Score:** `price` (unused under `weights: equal`, matching `crypto-range-breakout`).
+- **Sizing:** `weights: equal`, `side: long`, `cap: half`. Both coins qualifying -> 50% BTC, 50% ETH; one coin qualifying -> 50% in that coin, 50% in `DTB3` bills; neither qualifying -> 100% `DTB3` bills.
+- **Benchmark:** Default `1/N` of `BTC-USD` and `ETH-USD` held long (competitor `BTC-USD`).
+
+## The result expected, and what refutes it
+
+- **Expected:**
+  - Daily turnover falls sharply below `crypto-range-breakout`'s `4.86%` a day (target below `1.5%` a day), substantially reducing transaction-cost drag toward or below Carver's one-third trading-speed limit.
+  - Time in market rises from `38.3%` into roughly `50%–65%`, recovering trend capture during multi-week bull consolidations.
+  - Net Sharpe ratio exceeds both `crypto-range-breakout` (`+0.98`) and the `1/N` benchmark (`+1.02`), with max drawdown remaining materially better than `1/N`'s `−88.7%`, and positive risk-adjusted performance holding after `2023-04-18`.
+- **Refuted if:**
+  - Net Sharpe ratio is at or below `crypto-range-breakout`'s `+0.98` or fails to exceed `1/N`'s `+1.02`, or
+  - Daily turnover fails to fall below `crypto-range-breakout`'s `4.86%`, or
+  - Deflated Sharpe ratio over the 2-trial family falls below `0.95`.
