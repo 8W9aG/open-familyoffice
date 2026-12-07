@@ -1,9 +1,12 @@
-"""The draw: a seeded choice of the next strategy or portfolio to build, by no person (#610).
+"""The draw: a seeded choice of the next unit to build or ticker to research (#610, #1706).
 
 A draw has four stages, in the order the maintainer set on 2026-11-29:
 
-1. **Kind:** a strategy or a portfolio, 10 to 1 (:data:`KIND_ODDS`). With fewer than two
-   strategies a portfolio can't be built, so the draw becomes a strategy, with a note.
+1. **Kind:** a strategy, a portfolio or a research report, 10 to 1 to 2 (:data:`KIND_ODDS`,
+   the maintainer's odds of 2026-12-03, #1706). With fewer than two strategies a portfolio
+   can't be built, so the draw becomes a strategy, with a note. A research draw chooses one
+   ticker (:func:`research.draws.choose`) and has no other stage. With no ticker missing or
+   stale, it becomes a strategy, with a note.
 2. **Mode:** explore a new idea, or revise a unit already built. Revise grows more likely as
    units of the kind grow, up to :data:`REVISE_CAP`. With nothing to revise in the drawn
    market and horizon, the draw explores, with a note.
@@ -23,12 +26,15 @@ from __future__ import annotations
 import json
 import random
 from collections import Counter
-from collections.abc import Iterable, Sequence
+from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import asdict, dataclass, field
 from datetime import datetime, timedelta
 from pathlib import Path
 from typing import Any
 
+from open_familyoffice.research import draws as research_draws
+from open_familyoffice.research.draws import RESEARCH as RESEARCH
+from open_familyoffice.research.reports import Report
 from open_familyoffice.units import (
     ECONOMIC,
     HORIZONS,
@@ -43,7 +49,7 @@ from open_familyoffice.units import (
 )
 
 LEDGER = Path("registry/draws")  # one file per draw, <id>.json, so no two draws touch one file
-KIND_ODDS = (("strategies", 10), ("portfolios", 1))  # the maintainer's 10 to 1
+KIND_ODDS = (("strategies", 10), ("portfolios", 1), (RESEARCH, 2))  # 10:1:2 (#1706)
 REVISE_HALF = 20  # the units of a kind at which revise has half its cap
 REVISE_CAP = 0.5  # the most likely revise ever is, so the search keeps exploring
 CLAIM_DAYS = 7  # how long a draw holds its market and horizon
@@ -64,11 +70,11 @@ class Draw:
         id: The draw's id, ``draw-<MMDDHHMMSS>``.
         drawn_at: When it was drawn, ISO 8601.
         seed: The seed that reproduces it.
-        kind: "strategies" or "portfolios".
-        mode: "explore" or "revise".
-        market: The market drawn.
-        horizon: The horizon drawn.
-        unit: The unit to revise, for a revise draw.
+        kind: "strategies", "portfolios" or "research".
+        mode: "explore" or "revise". Research draws explore missing reports and revise stale ones.
+        market: The market drawn, or the researched ticker's.
+        horizon: The horizon drawn, or empty for a research draw.
+        unit: The unit to revise, or the ticker to research.
         notes: Each stage that changed, and why.
         redraws: Each stage drawn again, and why.
         suggestions: What an explore draw may use: datasets and tickers, or strategies and a
@@ -256,7 +262,8 @@ def _horizon(rng: random.Random, registry: Registry, d: Draw, built: Sequence[An
         options.remove(horizon)
 
 
-def _suggest(rng: random.Random, registry: Registry, d: Draw, built: Sequence[Any]) -> None:
+def _suggest(rng: random.Random, registry: Registry, d: Draw, built: Sequence[Any],
+             reports: Mapping[str, Report] | None = None) -> None:  # fmt: skip
     """What the draw may build on: the unit to revise, or what to explore with.
 
     Args:
@@ -264,6 +271,7 @@ def _suggest(rng: random.Random, registry: Registry, d: Draw, built: Sequence[An
         registry: The registry.
         d: The draw so far, which this sets.
         built: The units of the kind, with their markets and horizons.
+        reports: Ticker research reports, whose section 7 ideas feed explore suggestions.
     """
     fits = sorted(u for u, markets, horizons in built
                   if d.market in markets and d.horizon in horizons)  # fmt: skip
@@ -275,20 +283,22 @@ def _suggest(rng: random.Random, registry: Registry, d: Draw, built: Sequence[An
     elif d.kind == "portfolios":
         d.suggestions = _portfolio(rng, registry, d)
     else:
-        d.suggestions = _ingredients(rng, registry, d)
+        d.suggestions = _ingredients(rng, registry, d, reports or {})
 
 
-def _ingredients(rng: random.Random, registry: Registry, d: Draw) -> dict[str, list[str]]:
+def _ingredients(rng: random.Random, registry: Registry, d: Draw,
+                 reports: Mapping[str, Report] | None = None) -> dict[str, list[str]]:  # fmt: skip
     """An explore strategy's datasets and tickers, the least used first.
 
     Args:
         rng: The draw's random generator, which breaks ties.
         registry: The registry.
         d: The draw, with its market and horizon.
+        reports: Ticker research reports, whose ideas on ``d.market`` are added if present.
 
     Returns:
-        The tickers and datasets that price the market at the horizon, and the other datasets
-        a strategy may read as signals, :data:`SUGGESTIONS` of each.
+        The tickers and datasets that price the market at the horizon, plus signal datasets
+        (:data:`SUGGESTIONS` of each). Adds ``ideas`` when any report on the market lists them.
     """
     level = HORIZONS.index(d.horizon)
     usage = Counter(t for s in registry.strategies.values() for t in s.tickers)
@@ -304,8 +314,12 @@ def _ingredients(rng: random.Random, registry: Registry, d: Draw) -> dict[str, l
             datasets.update(fine)
     read = Counter({ds.id: len(ds.strategies) for ds in registry.datasets.values()})
     signals = set(registry.datasets) - datasets
-    return {"tickers": _least(rng, tickers, usage), "datasets": _least(rng, datasets, read),
-            "signals": _least(rng, signals, read)}  # fmt: skip
+    out = {"tickers": _least(rng, tickers, usage), "datasets": _least(rng, datasets, read),
+           "signals": _least(rng, signals, read)}  # fmt: skip
+    found_ideas = research_draws.market_ideas(registry, d.market, reports or {}, SUGGESTIONS)
+    if found_ideas:
+        out["ideas"] = found_ideas
+    return out
 
 
 def _least(rng: random.Random, ids: Iterable[str], used: Counter[str]) -> list[str]:
@@ -379,11 +393,27 @@ def held(drawn: Iterable[dict[str, Any]], now: datetime) -> set[tuple[str, str]]
     """
     since = now - timedelta(days=CLAIM_DAYS)
     return {(e["market"], e["horizon"]) for e in drawn
-            if datetime.fromisoformat(e["drawn_at"]) >= since}  # fmt: skip
+            if datetime.fromisoformat(e["drawn_at"]) >= since
+            and e["kind"] != RESEARCH}  # fmt: skip
+
+
+def held_tickers(drawn: Iterable[dict[str, Any]], now: datetime) -> set[str]:
+    """The tickers that research draws of the last :data:`CLAIM_DAYS` hold (#1706).
+
+    Args:
+        drawn: The ledger's entries.
+        now: The time of the new draw.
+
+    Returns:
+        Each recent research draw's ticker.
+    """
+    return research_draws.held_tickers(drawn, now, CLAIM_DAYS)
 
 
 def draw(registry: Registry, seed: int, now: datetime,
-         recent: set[tuple[str, str]] | None = None) -> Draw:  # fmt: skip
+         recent: set[tuple[str, str]] | None = None,
+         reports: Mapping[str, Report] | None = None,
+         taken: set[str] | None = None) -> Draw:  # fmt: skip
     """One draw, in its four stages, and what it suggests.
 
     Args:
@@ -391,6 +421,8 @@ def draw(registry: Registry, seed: int, now: datetime,
         seed: The seed, which reproduces the draw.
         now: When it is drawn.
         recent: The markets and horizons that recent draws hold (:func:`held`).
+        reports: The tickers' research reports (:func:`research.reports.load`).
+        taken: The tickers that recent research draws hold (:func:`held_tickers`).
 
     Returns:
         The draw.
@@ -398,11 +430,20 @@ def draw(registry: Registry, seed: int, now: datetime,
     rng = random.Random(seed)
     d = Draw(f"draw-{now:%m%d%H%M%S}", now.isoformat(), seed, "strategies")
     _kind(rng, registry, d)
+    if d.kind == RESEARCH:
+        picked = research_draws.choose(rng, registry, now, reports or {}, taken or set(),
+                                       CLAIMED_WEIGHT)  # fmt: skip
+        if picked is not None:
+            d.unit, d.mode, d.market = picked
+            return d
+        d.kind = "strategies"
+        d.notes.append("kind: every ticker has a research report of this quarter, so this "
+                       "is a strategy")  # fmt: skip
     built = _built(registry, d.kind)
     _mode(rng, built, d)
     _market(rng, registry, d, built, recent or set())
     _horizon(rng, registry, d, built, recent or set())
-    _suggest(rng, registry, d, built)
+    _suggest(rng, registry, d, built, reports)
     return d
 
 
@@ -440,24 +481,6 @@ def record(folder: Path, d: Draw, driver: str | None = None) -> Path:
     return path
 
 
-def _family_step(d: Draw) -> str:
-    """What a revised strategy's spec adds, so that its DSR counts its family (#1217).
-
-    Args:
-        d: The draw.
-
-    Returns:
-        The words to add to the spec's step. They are empty for an explore draw, and for a
-        portfolio, which has no ``family``.
-    """
-    if d.unit is None or d.kind != "strategies":
-        return ""
-    return (
-        f" with `family:` naming the root of {d.unit}'s family: {d.unit}'s own `family`, "
-        f"or {d.unit} when it has none"
-    )
-
-
 def steps(d: Draw) -> list[str]:
     """The draw's steps, each an exact command or file, with its id and branch filled in.
 
@@ -467,23 +490,7 @@ def steps(d: Draw) -> list[str]:
     Returns:
         The steps, in order.
     """
-    # A revision is a new unit, so the old unit's result stays published (#1217).
-    unit = "<id>"
-    run = (f"uv run python scripts/backtest.py {unit}" if d.kind == "strategies" else
-           f"uv run open-familyoffice evaluate-portfolio {unit} --store <folder>")  # fmt: skip
-    read = (f"registry/{d.kind}/{d.unit}.yaml and registry/{d.kind}/{d.unit}.md: address "
-            "what failed there, as a new trial in the same family" if d.unit else
-            f"the suggestions: {json.dumps(d.suggestions)}")  # fmt: skip
-    return [
-        f"git fetch origin && git switch -c {d.branch} origin/main",
-        f"read {read}",
-        f"write the thesis in registry/{d.kind}/{unit}.md before any test: the claim, the "
-        "mechanism, its sources, the exact rule, the result expected and what refutes it",
-        f"git add {path_of(LEDGER, d)} registry/{d.kind}/{unit}.md && "
-        f"git commit -m 'Claim {d.id}' && git push -u origin {d.branch} && "
-        f"gh pr create --draft --title '{d.id}: <thesis>'",
-        f"write registry/{d.kind}/{unit}.yaml as a spec{_family_step(d)}, then run: {run}",
-        f"write up the result in registry/{d.kind}/{unit}.md, whatever it is, and open a "
-        "literature issue for each new source",
-        "land it with the land-experiment skill",
-    ]
+    ledger_file = path_of(LEDGER, d)
+    if d.kind == RESEARCH:
+        return research_draws.steps(d.id, d.branch, ledger_file, d.mode, d.unit or "")
+    return research_draws.unit_steps(d.id, d.branch, ledger_file, d.kind, d.unit, d.suggestions)

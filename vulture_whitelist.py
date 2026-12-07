@@ -172,3 +172,6 @@ _.rotate  # unused function (scripts/fomc_overlay_model.py)
 _.scenario_values  # unused variable (open_familyoffice/dcf.py)
 _.revenue_bucket  # unused function (open_familyoffice/dcf.py)
 _.score_stories  # unused function (open_familyoffice/dcf.py)
+# Research report fields read only by the ticker page and index templates (#1706).
+_.written_date  # unused variable (open_familyoffice/research/reports.py): templates/_ticker.html
+_.report_quarter  # unused variable (open_familyoffice/ticker_index.py): templates/_tickers.html
