@@ -1,0 +1,57 @@
+name: Post-FOMC directional drift in metal futures
+description: "A revision of metals-fomc-statement (draw-1207145119), the seventh trial in the family metals-macro-announcement. Instead of holding unconditionally long across scheduled FOMC statements, it waits until 16:00 ET — after the 14:00 ET statement and 14:30-15:30 ET press conference close — and holds equal shares of COMEX gold (GC), silver (SI) and copper (HG) for 48 hours (after(50) and not after(2)) in the direction of CBOT 10-year Treasury note futures' (ZN) trailing 48-bar return (long when ZN rose / yields fell, short when ZN fell / yields rose). Brooks, Katz and Lustig (2018) attribute post-FOMC bond drift to slow-moving bond-fund flows; this tests whether that yield drift transmits directionally to metals. Bills (DTB3) otherwise. Yahoo keeps about 730 days of hourly continuous futures bars with unadjusted rolls and range-estimated spreads. The benchmark is cash (DTB3). It is prelive: it trades nothing until promoted."
+horizon: hourly
+status: prelive
+family: metals-macro-announcement
+tickers: [GC, SI, HG]
+reads: [ZN]
+benchmark: cash
+datasets:
+  - {dataset: macro-calendar, symbol: fomc.statement}
+parameters:
+  entry_hours: 2
+  exit_hours: 50
+  lookback: 48
+rule:
+  score:
+    return:
+      of:
+        ticker:
+          id: ZN
+      window: lookback
+  when:
+    and:
+      of:
+        - after:
+            dataset: macro-calendar
+            symbol: fomc.statement
+            hours: exit_hours
+            field: scheduled
+        - not:
+            of:
+              after:
+                dataset: macro-calendar
+                symbol: fomc.statement
+                hours: entry_hours
+                field: scheduled
+  sizing:
+    weights: equal
+    side: sign
+source:
+  cite: Brooks, Katz and Lustig (2018)
+  sample_end: 2008-10-29
+  published: 2018
+wanted:
+  - dataset: databento-cme-globex
+    provider: Databento
+    access: paid
+    cost: "$179/month"
+    adds: "Multi-year hourly COMEX gold, silver and copper (GC, SI, HG) and CBOT 10-year Treasury note (ZN) bars and top-of-book quotes, for roll-adjusted continuous series and quoted spreads (#464, #1175)."
+    expected: "About 100 or more FOMC meetings in place of 19, enough statistical power to separate post-FOMC directional drift in metals from noise, with real spreads instead of range estimates."
+    impact: high
+  - dataset: us-monetary-policy-event-study-database
+    provider: Federal Reserve Bank of San Francisco (Bauer and Swanson)
+    access: free
+    adds: "High-frequency 30-minute monetary policy surprise series around each scheduled FOMC statement and press conference, separating target and path surprises from pre-meeting rate noise."
+    expected: "A cleaner monetary policy surprise signal than a rolling 48-bar 10-year Treasury return, isolating the FOMC shock itself."
+    impact: medium
