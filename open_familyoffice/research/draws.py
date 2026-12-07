@@ -41,7 +41,7 @@ def choose(
 ) -> tuple[str, str, str] | None:
     """Choose a research draw's ticker, mode and market, in tiers (#1706).
 
-    The tiers come in this order: no report; then a stale report, the oldest quarter
+    The tiers come in this order: no report, then a stale report with the oldest quarter
     first. Inside each, a ticker that a strategy or portfolio uses (:func:`used`) comes
     before others. Inside the first tier with a ticker the choice is random, and a ticker
     that a recent research draw holds weighs ``claimed_weight``.

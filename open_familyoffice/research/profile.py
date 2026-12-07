@@ -48,7 +48,7 @@ def _factor_labels(
         step: Periods between expanding-window refits.
 
     Returns:
-        ``(times, labels)`` where each time has all factor levels known; empty if too short.
+        ``(times, labels)`` where each time has all factor levels known, or empty if too short.
     """
     series = []
     for src in CONDITION_FACTORS:
@@ -57,6 +57,7 @@ def _factor_labels(
         if not pts:
             return (), ()
         series.append(pts)
+    # Forward-fill each factor from known bars only, keeping rows where all factors exist.
     stamps = sorted({t for pts in series for t, _ in pts})
     idx = [0] * len(series)
     latest: list[float | None] = [None] * len(series)
@@ -232,7 +233,7 @@ def _extract_series(
         at: Point-in-time read timestamp.
 
     Returns:
-        ``(bar_times, obs_times, values, levels, series_kind)``; empty lists if no usable bars.
+        ``(bar_times, obs_times, values, levels, series_kind)``, or empty lists if no usable bars.
     """
     delay = BACKFILL.get(ticker.price(DAILY).dataset)
     if ticker.tradable:

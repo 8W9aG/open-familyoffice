@@ -103,6 +103,7 @@ def _overview_lines(p: Profile) -> list[str]:
         f"- **History:** {p.start} to {p.end} ({p.bars} bars, {p.periods} {p.series_kind}; "
         f"{gap_note}).",
     ]
+    # Returns format as percentages with DTB3 Sharpe. Untradable series report raw level changes.
     if is_ret:
         bill_note = "over DTB3" if p.used_bills else "raw (DTB3 absent)"
         lines.append(

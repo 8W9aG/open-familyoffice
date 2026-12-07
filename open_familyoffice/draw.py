@@ -5,7 +5,7 @@ A draw has four stages, in the order the maintainer set on 2026-11-29:
 1. **Kind:** a strategy, a portfolio or a research report, 10 to 1 to 2 (:data:`KIND_ODDS`,
    the maintainer's odds of 2026-12-03, #1706). With fewer than two strategies a portfolio
    can't be built, so the draw becomes a strategy, with a note. A research draw chooses one
-   ticker (:func:`research.draws.choose`) and has no other stage; with no ticker missing or
+   ticker (:func:`research.draws.choose`) and has no other stage. With no ticker missing or
    stale, it becomes a strategy, with a note.
 2. **Mode:** explore a new idea, or revise a unit already built. Revise grows more likely as
    units of the kind grow, up to :data:`REVISE_CAP`. With nothing to revise in the drawn

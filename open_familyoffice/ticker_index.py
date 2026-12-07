@@ -114,7 +114,7 @@ def facts(
         units: The tickers.
         root: The registry's folder, whose git history dates each ticker.
         reports: Optional loaded research reports by ticker id.
-        now: Reference timestamp for staleness; defaults to current UTC time.
+        now: Reference timestamp for staleness. Defaults to current UTC time.
 
     Returns:
         For each ticker's id: ``row``, its :class:`TickerRow`.

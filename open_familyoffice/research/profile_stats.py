@@ -96,6 +96,7 @@ def drawdown_levels(bar_times: Sequence[datetime], levels: Sequence[float]) -> D
     peak = levels[0]
     peak_time = worst_peak = worst_trough = bar_times[0]
     worst_drop, worst_peak_val, worst_idx = 0.0, peak, 0
+    # Track the running high watermark and largest fall in raw level units.
     for i, (t, v) in enumerate(zip(bar_times, levels, strict=True)):
         if v > peak:
             peak, peak_time = v, t
