@@ -22,7 +22,9 @@ replied since. Agents and the maintainer comment from one account. So an agent's
 is one that starts with an agent's marker (``issue_comments.AGENT_MARKS``), and any other
 comment is the maintainer's. An issue is answered when its newest comment is the
 maintainer's and an agent's comment comes before it. An answered issue whose reply another
-agent has claimed is skipped: that agent resumes it (#1905).
+agent has claimed is skipped (#1905). After 24 consecutive hours without a ``**Progress**``
+update from its holder, that claim is relinquished (#2125). An ``In Progress`` issue whose
+active claim is relinquished becomes a candidate again.
 
     python3 scripts/next_issue.py            # print the pick and the runners-up
     python3 scripts/next_issue.py --pull     # also add a pulled issue to the milestone
@@ -43,8 +45,9 @@ from datetime import UTC, datetime
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
+import issue_comments  # noqa: E402
 import issue_state  # noqa: E402
-from claims import claim_holder, reply_key  # noqa: E402
+from claims import active_claim, claim_holder, reply_key  # noqa: E402
 from issue_comments import asked, claimant, reply_time, waiting_answer  # noqa: E402
 
 PRIORITIES = {"urgent": 1, "high": 2, "medium": 3, "low": 4}  # Linear's numbering
@@ -171,7 +174,7 @@ def answered(states: dict, resumed: dict | None = None) -> list[dict]:
             continue
         at = reply_time(comments)
         holder = claim_holder(reply_key(number, at))
-        if holder is not None:
+        if holder is not None and not issue_comments.is_relinquished(holder, comments):
             if resumed is not None:
                 resumed[number] = claimant(holder)
             continue
@@ -208,15 +211,26 @@ def for_muse(issue: dict) -> bool:
     return issue_state.MUSE in labels(issue)
 
 
+def _relinquished(number: str) -> bool:
+    """Whether an In Progress issue's active claim is relinquished (#2125).
+
+    Args:
+        number: The issue's number.
+    """
+    active = active_claim(number)
+    return active is not None and issue_comments.claim_relinquished(active[2], comments_of(number))
+
+
 def unstarted(issues: list[dict], states: dict) -> list[dict]:
-    """Issues whose Linear state isn't In Progress or In Review, not held back, not Muse's."""
-    return [
-        i
-        for i in issues
-        if states.get(str(i["number"]), {}).get("state") not in STARTED
-        and issue_state.PROPOSED not in labels(i)
-        and not for_muse(i)
-    ]
+    """Issues ready for pickup: unstarted, or In Progress with a relinquished claim."""
+    out = []
+    for issue in issues:
+        if issue_state.PROPOSED in labels(issue) or for_muse(issue):
+            continue
+        state = states.get(str(issue["number"]), {}).get("state")
+        if state not in STARTED or (state == "In Progress" and _relinquished(str(issue["number"]))):
+            out.append(issue)
+    return out
 
 
 LINKS = """query($n: Int!, $owner: String!, $name: String!) {
@@ -280,18 +294,10 @@ def choose() -> dict:
     states = linear_states()
     in_release = open_issues(milestone) if milestone else []
     released = gh_json(
-        "issue",
-        "list",
-        "--repo",
-        issue_state.REPO,
-        "--state",
-        "all",
-        "--limit",
-        "1000",
-        "--json",
-        "labels",
+        "issue", "list", "--repo", issue_state.REPO, "--state", "all",
+        "--limit", "1000", "--json", "labels",
         *(["--milestone", milestone] if milestone else []),
-    )
+    )  # fmt: skip
     served, blocked, merged, resumed = Counter(area(i) for i in released), {}, {}, {}
     links = {"blocked": blocked, "merged": merged, "resumed": resumed}
     replied, rest = pick(rank(answered(states, resumed), states, served), blocked, merged)
@@ -378,22 +384,9 @@ def describe(issue: dict) -> str:
 def pull_into(milestone: str, issue: dict) -> None:
     """Add ``issue`` to ``milestone`` and give it the release label."""
     version = milestone.lstrip("v")
-    subprocess.run(
-        [
-            "gh",
-            "issue",
-            "edit",
-            str(issue["number"]),
-            "--repo",
-            issue_state.REPO,
-            "--milestone",
-            milestone,
-            "--add-label",
-            f"release: {version}",
-        ],
-        check=True,
-        capture_output=True,
-    )
+    args = ["gh", "issue", "edit", str(issue["number"]), "--repo", issue_state.REPO,
+            "--milestone", milestone, "--add-label", f"release: {version}"]  # fmt: skip
+    subprocess.run(args, check=True, capture_output=True)
 
 
 def release_due(hours: float = 24.0, now: datetime | None = None) -> str | None:

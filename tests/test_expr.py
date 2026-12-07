@@ -96,6 +96,7 @@ OPERATOR_CASES = [
     ("mean(price, w)", {"mean": {"of": {"price": {}}, "window": "w"}}),
     ("median(price, w)", {"median": {"of": {"price": {}}, "window": "w"}}),
     ("min(price, w)", {"min": {"of": {"price": {}}, "window": "w"}}),
+    ("max(price, w)", {"max": {"of": {"price": {}}, "window": "w"}}),
     ("sum(insider(buys), w)", {"sum": {"of": {"insider": {"field": "buys"}}, "window": "w"}}),
     ("zscore(price, w)", {"zscore": {"of": {"price": {}}, "window": "w"}}),
     ("volatility(price, w)", {"volatility": {"of": {"price": {}}, "window": "w"}}),

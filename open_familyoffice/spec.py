@@ -44,9 +44,8 @@ Parameters = Mapping[str, str | int | float | bool]
 
 # Each operator's fields, by kind: a child node, a list of nodes, a parameter's name or a
 # text. A field whose name ends in "?" is optional.
-WINDOWED = (
-    "return", "mean", "median", "min", "sum", "zscore", "volatility", "skewness", "efficiency",
-)  # fmt: skip
+WINDOWED = ("return", "mean", "median", "min", "max", "sum", "zscore", "volatility",
+            "skewness", "efficiency")  # fmt: skip
 PAIRS = ("ratio", "difference", "gt", "lt", "ge", "le", "crosses_above", "crosses_below")
 EVENT_WINDOWS = ("before", "after")
 MONTH_DAYS = ("month_start", "month_end")  # a bar's place in its calendar month (#1203)

@@ -233,6 +233,8 @@ def _windowed(op: str, child: Node, window: int, ctx: Context, back: int) -> flo
         return statistics.fmean(xs)
     if op == "min":
         return min(xs)
+    if op == "max":
+        return max(xs)
     if op == "sum":
         return sum(xs)
     if op == "median":
