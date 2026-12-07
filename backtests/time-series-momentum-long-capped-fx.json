@@ -443,7 +443,7 @@
   },
   "1/N": {
     "a year": -0.009394066602058215,
-    "sharpe": -0.055121863097295415,
+    "sharpe": -0.2512755905552589,
     "max drawdown": -0.4408675951821345
   },
   "metrics": {
@@ -459,7 +459,8 @@
     "beta, market": 0.04794900311600188,
     "beta, market down": 0.05783352735425005,
     "beta, market up": 0.037111680087612585,
-    "excess over competitor": -4.759125532828284e-05
+    "excess over competitor": -4.759125532828284e-05,
+    "excess over exposure-matched buy and hold": -3.257699341238585e-05
   },
   "factors": {
     "FF5 + momentum": {

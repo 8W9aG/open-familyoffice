@@ -57,4 +57,7 @@ jobs:
           MODAL_TOKEN_ID: ${{ secrets.MODAL_TOKEN_ID }}
           MODAL_TOKEN_SECRET: ${{ secrets.MODAL_TOKEN_SECRET }}
           BASE_REF: ${{ github.base_ref || 'main' }}
+          OMP_NUM_THREADS: '1'
+          MKL_NUM_THREADS: '1'
+          OPENBLAS_NUM_THREADS: '1'
         run: .venv/bin/python scripts/verify_backtests.py --base "origin/$BASE_REF"

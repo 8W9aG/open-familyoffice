@@ -10844,11 +10844,12 @@
     "dsr": 0.0,
     "sharpe": -0.2525057848579942,
     "sharpe, excess": -0.2533110386767898,
-    "beta, benchmark": 0.002692833946803907,
-    "beta, market": -0.0037083032670967918,
-    "beta, market down": 0.001885464686721225,
-    "beta, market up": -0.00986435059737236,
-    "excess over competitor": -0.0008429886896016244
+    "beta, benchmark": 0.00269283394680392,
+    "beta, market": -0.0037083032670967506,
+    "beta, market down": 0.0018854646867210159,
+    "beta, market up": -0.00986435059737175,
+    "excess over competitor": -0.0008429886896016244,
+    "excess over exposure-matched buy and hold": -0.0007695302065222003
   },
   "factors": {
     "FF5 + momentum": {

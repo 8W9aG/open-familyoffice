@@ -638,7 +638,7 @@
   },
   "1/N": {
     "a year": 0.055436786541796845,
-    "sharpe": 0.3964780945693871,
+    "sharpe": 0.2924014986644569,
     "max drawdown": -0.5868862857002488
   },
   "metrics": {
@@ -650,11 +650,12 @@
     "dsr": 0.8068117875142754,
     "sharpe": 0.026071480740736303,
     "sharpe, excess": 0.01707722667852651,
-    "beta, benchmark": 0.424036338968582,
-    "beta, market": 0.14989400489790985,
-    "beta, market down": 0.16393797946657965,
-    "beta, market up": 0.1345791472587946,
-    "excess over competitor": -0.0002592042331603275
+    "beta, benchmark": 0.42403633896858217,
+    "beta, market": 0.14989400489790977,
+    "beta, market down": 0.16393797946657995,
+    "beta, market up": 0.13457914725879452,
+    "excess over competitor": -0.0002592042331603275,
+    "excess over exposure-matched buy and hold": -0.00012272122225468366
   },
   "factors": {
     "FF5 + momentum": {

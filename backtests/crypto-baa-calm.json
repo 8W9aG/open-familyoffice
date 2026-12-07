@@ -461,12 +461,12 @@
     }
   ],
   "strategy, net": {
-    "total": 84.03987780996735,
-    "a year": 0.47908757637505595,
+    "total": 84.03987780996697,
+    "a year": 0.4790875763750553,
     "volatility": 0.5451902142745046,
-    "sharpe": 0.9488561797741057,
-    "sortino": 1.435671835728767,
-    "max drawdown": -0.7484216254189767
+    "sharpe": 0.9488561797741055,
+    "sortino": 1.4356718357287663,
+    "max drawdown": -0.748421625418977
   },
   "buy and hold": {
     "total": 176.68925403623354,
@@ -488,13 +488,14 @@
     "time in market": 0.5866891728960695,
     "capital efficiency": 0.8866428897992183,
     "dsr": 0.9695011700858955,
-    "sharpe": 0.051803834732289576,
-    "sharpe, excess": 0.0496364302670521,
-    "beta, benchmark": 0.5383910244156281,
-    "beta, market": 0.44395768373847344,
-    "beta, market down": 0.4763191625845986,
-    "beta, market up": 0.40828420403032945,
-    "excess over competitor": -0.0005280104465040824
+    "sharpe": 0.05180383473228957,
+    "sharpe, excess": 0.04963643026705209,
+    "beta, benchmark": 0.5383910244156284,
+    "beta, market": 0.44395768373847355,
+    "beta, market down": 0.4763191625845984,
+    "beta, market up": 0.40828420403032895,
+    "excess over competitor": -0.0005280104465040825,
+    "excess over exposure-matched buy and hold": 0.0003390736695299935
   },
   "factors": {
     "FF5 + momentum": {

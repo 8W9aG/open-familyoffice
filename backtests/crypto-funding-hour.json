@@ -10819,7 +10819,7 @@
     "a year": -0.9999999998225301,
     "volatility": 0.6269923881370968,
     "sharpe": -35.503252235085526,
-    "sortino": -39.10038182670763,
+    "sortino": -39.10038182670764,
     "max drawdown": -1.0
   },
   "buy and hold": {
@@ -10844,11 +10844,12 @@
     "dsr": 0.0,
     "sharpe": -0.37880338740654,
     "sharpe, excess": -0.37917017257691266,
-    "beta, benchmark": 0.2132079579407529,
-    "beta, market": 0.06203525745406122,
-    "beta, market down": 0.023397550350159,
-    "beta, market up": 0.1045543698571187,
-    "excess over competitor": -0.0026148222959978245
+    "beta, benchmark": 0.21320795794075423,
+    "beta, market": 0.062035257454061174,
+    "beta, market down": 0.023397550350158558,
+    "beta, market up": 0.10455436985711893,
+    "excess over competitor": -0.0026148222959978245,
+    "excess over exposure-matched buy and hold": -0.0025457472810268525
   },
   "factors": {
     "FF5 + momentum": {

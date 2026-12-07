@@ -241,14 +241,15 @@
     "mean gross exposure": 0.8633246244284781,
     "time in market": 0.8633246244284781,
     "capital efficiency": 0.025995847426259554,
-    "dsr": 0.8841721612740038,
+    "dsr": 0.8841721612740039,
     "sharpe": 0.027327791486783406,
     "sharpe, excess": 0.015286527920171903,
-    "beta, benchmark": 0.7823735937466425,
-    "beta, market": -0.15108891265671132,
-    "beta, market down": -0.16640975364183977,
-    "beta, market up": -0.13467928182940392,
-    "excess over competitor": 5.567674976046286e-05
+    "beta, benchmark": 0.7823735937466432,
+    "beta, market": -0.1510889126567114,
+    "beta, market down": -0.1664097536418398,
+    "beta, market up": -0.1346792818294039,
+    "excess over competitor": 5.567674976046286e-05,
+    "excess over exposure-matched buy and hold": 2.8072868585652938e-05
   },
   "factors": {
     "FF5 + momentum": {

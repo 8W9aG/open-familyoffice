@@ -269,3 +269,76 @@ def test_the_report_says_what_was_checked_and_each_problem():
     assert verify.report(["a: /x: 1, rerun 2"], ["a", "b"]) == (
         "Reran 2 backtest record(s) on other hardware (#2003). 1 problem(s):\n\n- a: /x: 1, rerun 2"
     )
+
+
+def test_worker_count_and_sequential_verify_all_keep_order(tmp_path, monkeypatch):
+    monkeypatch.setattr(verify, "covered", lambda *_: True)
+    monkeypatch.setattr(verify.os, "cpu_count", lambda: 4)
+    assert verify._worker_count(0, 0) == 1
+    assert verify._worker_count(0, 1) == 1
+    assert verify._worker_count(0, 2) == 2
+    assert verify._worker_count(0, 10) == 4
+    assert verify._worker_count(2, 10) == 2
+
+    volume = Volume()
+    blob = inputs.dump(ROWS, "v", "r")
+    found = inputs.digest(blob)
+    for name in ("a", "b"):
+        (tmp_path / f"{name}.json").write_text(json.dumps({"strategy": name, inputs.INPUTS: found}))
+        volume.files[str(inputs.path(name, found))] = blob
+    # Custom rerun callable runs sequentially and preserves strategy order.
+    got = verify.verify_all(
+        ["b", "a"],
+        Registry(["a", "b"]),
+        volume,
+        tmp_path,
+        again=lambda _, kept, *__: {"strategy": kept["strategy"], "diff": 1, inputs.INPUTS: found},
+        jobs=2,
+    )
+    assert [line.split(":", 1)[0] for line in got] == ["b", "a"]
+
+
+def test_parallel_verify_all_collects_errors_and_results_in_order(tmp_path, monkeypatch):
+    monkeypatch.setattr(verify, "covered", lambda *_: True)
+    volume = Volume()
+    blob = inputs.dump(ROWS, "v", "r")
+    found = inputs.digest(blob)
+    for name in ("a", "b"):
+        (tmp_path / f"{name}.json").write_text(json.dumps({"strategy": name, inputs.INPUTS: found}))
+        volume.files[str(inputs.path(name, found))] = blob
+
+    class FakePool:
+        def __init__(self, max_workers, initializer):
+            self.max_workers = max_workers
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *_):
+            return False
+
+        def submit(self, fn, strategy, kept, blob_bytes):
+            res = (strategy, [f"{strategy}: mismatch"] if strategy == "a" else [])
+            return type("F", (), {"result": staticmethod(lambda r=res: r)})()
+
+    monkeypatch.setattr(verify, "ProcessPoolExecutor", FakePool)
+    monkeypatch.setattr(verify, "as_completed", lambda futs: list(reversed(list(futs))))
+    (tmp_path / "missing.json").write_text(json.dumps({"strategy": "missing"}))
+    ordered = verify.verify_all(
+        ["missing", "b", "a"], Registry(["a", "b", "missing"]), volume, tmp_path, jobs=2
+    )
+    assert ordered == [
+        "missing: the record has no inputs. Run scripts/backtest.py with Modal credentials,"
+        " so that it saves them on the Volume",
+        "a: mismatch",
+    ]
+    # All-invalid input skips spinning up a process pool.
+    (tmp_path / "missing2.json").write_text(json.dumps({"strategy": "missing2"}))
+    assert (
+        len(
+            verify.verify_all(
+                ["missing", "missing2"], Registry(["missing", "missing2"]), volume, tmp_path, jobs=2
+            )
+        )
+        == 2
+    )

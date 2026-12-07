@@ -20,6 +20,7 @@ import os
 import subprocess
 import sys
 from collections.abc import Callable, Mapping, Sequence
+from concurrent.futures import ProcessPoolExecutor, as_completed
 from datetime import datetime
 from pathlib import Path
 from typing import Any
@@ -32,6 +33,7 @@ from open_familyoffice.backtests import BACKTESTS, dumps  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 Rerun = Callable[[Any, Mapping[str, Any], Mapping[Any, Any], str, str], dict[str, Any]]
+_WORKER_REGISTRY: Any = None
 
 
 def changed(base: str, cwd: Path = ROOT) -> list[str]:
@@ -104,20 +106,19 @@ def rerun(
     return dict(json.loads(dumps({**found, INPUTS: kept[INPUTS]})))
 
 
-def verify(strategy: str, registry: Any, volume: Any, folder: Path = BACKTESTS,
-           again: Rerun = rerun) -> list[str]:  # fmt: skip
-    """The problems of one record: each way that its rerun disagrees, or why it can't run.
+def _prepare(
+    strategy: str, registry: Any, volume: Any, folder: Path = BACKTESTS
+) -> tuple[dict[str, Any], bytes] | list[str]:
+    """Validate a strategy's record and read its saved inputs from the Volume.
 
     Args:
         strategy: The strategy's id.
         registry: The registry (``units.Registry``).
         volume: The Volume, which holds the inputs.
         folder: The folder of the records.
-        again: The function that reruns a record (:func:`rerun`).
 
     Returns:
-        One line for each problem. Empty when the rerun agrees, or when the rerun doesn't
-        cover the strategy (:func:`covered`).
+        ``(kept, blob)`` when ready to rerun, else problem lines (empty if uncovered).
     """
     kept = json.loads((folder / f"{strategy}.json").read_text(encoding="utf-8"))
     unit = registry.strategies.get(strategy)
@@ -135,9 +136,122 @@ def verify(strategy: str, registry: Any, volume: Any, folder: Path = BACKTESTS,
         return [f"{strategy}: no inputs on the Volume at {inputs_path(strategy, found)}"]
     if digest(blob) != found:
         return [f"{strategy}: the inputs on the Volume don't have the digest {found}"]
+    return kept, blob
+
+
+def verify(strategy: str, registry: Any, volume: Any, folder: Path = BACKTESTS,
+           again: Rerun = rerun) -> list[str]:  # fmt: skip
+    """The problems of one record: each way that its rerun disagrees, or why it can't run.
+
+    Args:
+        strategy: The strategy's id.
+        registry: The registry (``units.Registry``).
+        volume: The Volume, which holds the inputs.
+        folder: The folder of the records.
+        again: The function that reruns a record (:func:`rerun`).
+
+    Returns:
+        One line for each problem. Empty when the rerun agrees, or when the rerun doesn't
+        cover the strategy (:func:`covered`).
+    """
+    ready = _prepare(strategy, registry, volume, folder)
+    if isinstance(ready, list):
+        return ready
+    kept, blob = ready
     data, venue, regime = load(blob)
     new = again(registry, kept, data, venue, regime)
     return [f"{strategy}: {d}" for d in differences(kept, new)]
+
+
+def _worker_count(jobs: int, total: int) -> int:
+    """How many worker processes to use for ``total`` records.
+
+    Args:
+        jobs: Requested worker count, or 0 for automatic (one per CPU).
+        total: Number of records to verify.
+
+    Returns:
+        Worker count, at least 1 and at most ``total`` (or 1 when ``total <= 1``).
+    """
+    if total <= 1:
+        return 1
+    wanted = jobs if jobs > 0 else (os.cpu_count() or 1)
+    return max(1, min(wanted, total))
+
+
+def _init_worker() -> None:  # pragma: no cover (worker process setup)
+    """Load the registry once per worker process and cap BLAS threads."""
+    global _WORKER_REGISTRY
+    for var in ("OMP_NUM_THREADS", "MKL_NUM_THREADS", "OPENBLAS_NUM_THREADS"):
+        os.environ.setdefault(var, "1")
+    from open_familyoffice import units
+
+    _WORKER_REGISTRY = units.load()
+
+
+def _rerun_blob(
+    strategy: str, kept: Mapping[str, Any], blob: bytes
+) -> tuple[str, list[str]]:  # pragma: no cover (worker process body)
+    """Rerun one prepared strategy in a worker process and return its problems.
+
+    Args:
+        strategy: The strategy's id.
+        kept: The committed record.
+        blob: The gzipped inputs bytes from the Volume.
+
+    Returns:
+        ``(strategy, problems)`` for the parent to collect in order.
+    """
+    data, venue, regime = load(blob)
+    new = rerun(_WORKER_REGISTRY, kept, data, venue, regime)
+    return strategy, [f"{strategy}: {d}" for d in differences(kept, new)]
+
+
+def verify_all(
+    strategies: Sequence[str],
+    registry: Any,
+    volume: Any,
+    folder: Path = BACKTESTS,
+    again: Rerun = rerun,
+    jobs: int = 0,
+) -> list[str]:
+    """Verify every strategy in ``strategies``, using worker processes when ``jobs != 1``.
+
+    Args:
+        strategies: Strategy ids to verify.
+        registry: The registry (``units.Registry``).
+        volume: The Volume holding the saved inputs.
+        folder: The folder of the records.
+        again: The rerun callable (custom callables run in-process).
+        jobs: Worker count (0 = automatic, 1 = sequential).
+
+    Returns:
+        All problem lines, ordered by ``strategies``.
+    """
+    workers = _worker_count(jobs, len(strategies))
+    if workers == 1 or again is not rerun:
+        return [p for s in strategies for p in verify(s, registry, volume, folder, again)]
+    # Read blobs on the main thread because Modal's client is not thread-safe.
+    # Schedule largest inputs first so slow strategies start right away.
+    found: dict[str, list[str]] = {}
+    ready_items: list[tuple[str, dict[str, Any], bytes]] = []
+    for strategy in strategies:
+        item = _prepare(strategy, registry, volume, folder)
+        if isinstance(item, list):
+            found[strategy] = item
+        else:
+            ready_items.append((strategy, item[0], item[1]))
+    ready_items.sort(key=lambda item: len(item[2]), reverse=True)
+    if not ready_items:
+        return [p for s in strategies for p in found.get(s, ())]
+    with ProcessPoolExecutor(max_workers=workers, initializer=_init_worker) as pool:
+        futures = {pool.submit(_rerun_blob, s, k, b): s for s, k, b in ready_items}
+        for done, future in enumerate(as_completed(futures), 1):
+            strategy, issues = future.result()
+            found[strategy] = issues
+            status = "ok" if not issues else f"{len(issues)} problem(s)"
+            print(f"[{done}/{len(futures)}] {strategy}: {status}", flush=True)
+    return [p for s in strategies for p in found.get(s, ())]
 
 
 def _read(volume: Any, where: str) -> bytes | None:
@@ -188,16 +302,20 @@ def main(argv: Sequence[str] | None = None) -> int:  # pragma: no cover (Modal a
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("strategies", nargs="*", help="these records, not the changed ones")
     parser.add_argument("--base", default="origin/main", help="the branch to diff against")
+    parser.add_argument(
+        "-j", "--jobs", type=int, default=0, help="worker processes (0 = one per CPU)"
+    )
     args = parser.parse_args(argv)
     from open_familyoffice import units, volume_seed
 
     checked = args.strategies or changed(args.base)
+    # Only touch Modal when at least one record needs verification.
     volume = volume_seed.from_env() if checked else None
     if checked and volume is None:
         print("no Modal credentials: the inputs on the Volume can't be read", file=sys.stderr)
         return 1
     registry = units.load()
-    problems = [p for s in checked for p in verify(s, registry, volume)]
+    problems = verify_all(checked, registry, volume, jobs=args.jobs)
     text = report(problems, checked)
     print(text)
     if summary := os.environ.get("GITHUB_STEP_SUMMARY"):

@@ -641,9 +641,10 @@
     "sharpe": 0.02072049388328968,
     "sharpe, excess": 0.0041380333182311465,
     "beta, benchmark": 0.360462217664928,
-    "beta, market": 0.19307930407668641,
-    "beta, market down": 0.18911764044884946,
-    "beta, market up": 0.19728915099941932
+    "beta, market": 0.19307930407668647,
+    "beta, market down": 0.1891176404488495,
+    "beta, market up": 0.19728915099941927,
+    "excess over exposure-matched buy and hold": -0.00023138110400716054
   },
   "factors": {
     "FF5 + momentum": {

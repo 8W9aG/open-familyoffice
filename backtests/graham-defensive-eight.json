@@ -41317,7 +41317,7 @@
     "max drawdown": -0.38258538966941935
   },
   "metrics": {
-    "costs": 0.20992389932949684,
+    "costs": 0.20992389932949682,
     "turnover": 0.007590909062851497,
     "mean gross exposure": 0.9977858959911091,
     "time in market": 0.9996274217585693,
@@ -41326,10 +41326,11 @@
     "sharpe": 0.05019873923171616,
     "sharpe, excess": 0.04271067546059653,
     "beta, benchmark": 0.6839153721822249,
-    "beta, market": 0.8984666546623681,
-    "beta, market down": 0.8648369063405833,
-    "beta, market up": 0.9355842418540281,
-    "excess over competitor": -1.168783015068528e-05
+    "beta, market": 0.8984666546623685,
+    "beta, market down": 0.8648369063405837,
+    "beta, market up": 0.9355842418540261,
+    "excess over competitor": -1.168783015068528e-05,
+    "excess over exposure-matched buy and hold": -0.00022829576606672738
   },
   "factors": {
     "FF5 + momentum": {
