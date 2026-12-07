@@ -36,13 +36,13 @@ _ALIGNED = "aligned"  # pragma: no mutate, equivalent: any distinct key tag work
 class _Aligned:
     """Incrementally aligned closes of one ``other`` ticker on a reading ticker's bars (#1722)."""
 
-    a_stamps: list[float]  # reading ticker's priced timestamps, grown in place by _extend_track
-    b_stamps: list[float]  # other ticker's priced timestamps, grown in place by _extend_track
-    b_closes: list[float]  # other ticker's closes, grown in place by _extend_track
-    seen_a: int = 0  # reading bars already aligned
-    seen_b: int = 0  # other bars present when seen_a bars were aligned
-    skip: int = 0  # leading reading bars before b_stamps[0]
-    values: list[float] = field(default_factory=list)  # aligned closes for a_stamps[skip:seen_a]
+    a_stamps: list[float]  # reading ticker's priced timestamps.
+    b_stamps: list[float]  # other ticker's priced timestamps.
+    b_closes: list[float]  # other ticker's closes.
+    seen_a: int = 0  # reading bars already aligned.
+    seen_b: int = 0  # other bars present when seen_a bars were aligned.
+    skip: int = 0  # leading reading bars before b_stamps[0].
+    values: list[float] = field(default_factory=list)  # aligned closes for a_stamps[skip:seen_a].
 
 
 def _other_series(ctx: Context, other: str) -> tuple[list[float], list[float]]:
