@@ -1,0 +1,9 @@
+name: iShares MSCI Ireland ETF
+market: equities
+venue: NYSE Arca
+regulated: true
+currency: USD
+sources:
+  - dataset: yahoo-finance
+    symbol: EIRL
+team: Republic of Ireland

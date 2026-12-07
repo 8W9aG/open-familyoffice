@@ -11,15 +11,14 @@ from __future__ import annotations
 import hashlib
 import json
 import statistics
-from bisect import bisect_left
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
-from datetime import datetime
 from pathlib import Path
 from typing import Any
 
 from open_familyoffice.benchmarks import benchmark_tickers
-from open_familyoffice.families import members
+from open_familyoffice.capital import SCALED_DOWN
+from open_familyoffice.families import aligned, members, spanned
 from open_familyoffice.labels import SUMMARY, periods_a_year, yearly
 from open_familyoffice.metrics import sharpe_ratio
 from open_familyoffice.out_of_sample import NAME, SECTION, check, heading, split, table
@@ -45,6 +44,7 @@ KEPT = (
     "mean gross exposure",
     "time in market",
     "capital efficiency",
+    SCALED_DOWN,  # a shared pool's (#1427)
     "dsr",
     "sharpe",
     "sharpe, excess",
@@ -53,6 +53,7 @@ KEPT = (
     "beta, market down",
     "beta, market up",
     "excess over competitor",
+    "excess over exposure-matched buy and hold",
     "bets",
     "roi",
     "log score",
@@ -85,10 +86,15 @@ def fingerprint(unit: Any, code: Path = STRATEGIES) -> str:
         "parameters": dict(unit.parameters),
         "rule": unit.rule,
     }
+    if unit.reads:
+        what["reads"] = list(unit.reads)
     if unit.benchmark is not None:
         what["benchmark"] = unit.benchmark
     if unit.leverage != 1.0:
         what["leverage"] = unit.leverage
+    if unit.model is not None:
+        # Include pinned model and prompt version so changes start a new trial (#800).
+        what["model"] = unit.model.to_dict()
     if unit.rule is None:
         module = code / f"{unit.id.replace('-', '_')}.py"
         what["code"] = module.read_text() if module.exists() else None
@@ -135,7 +141,19 @@ def context_fingerprint(registry: Any, unit: Any, protocol: int | None = None) -
         # then is it hashed, so the other records keep their hash (#1360).
         if unit.horizon == HOURLY and ticker.hourly is not None:
             tickers[name]["hourly"] = f"{ticker.hourly.dataset}/{ticker.hourly.symbol}"
-    what = {"protocol": PROTOCOL_VERSION if protocol is None else protocol, "tickers": tickers}
+    what: dict[str, Any] = {
+        "protocol": PROTOCOL_VERSION if protocol is None else protocol,
+        "tickers": tickers,
+    }
+    # Read-only tickers are never costed, so only an hourly source affects the run (#1411).
+    if unit.horizon == HOURLY and unit.reads:
+        read_hourly = {
+            name: f"{tk.hourly.dataset}/{tk.hourly.symbol}"
+            for name in unit.reads
+            if (tk := registry.tickers[name]).hourly is not None
+        }
+        if read_hourly:
+            what["reads"] = read_hourly
     text = json.dumps(what, sort_keys=True, separators=(",", ":"))
     return hashlib.sha256(text.encode()).hexdigest()
 
@@ -277,31 +295,6 @@ def returns_current(kept: Recorded, registry: Any, unit: Any) -> bool:
                for v in range(1, PROTOCOL_VERSION + 1))  # fmt: skip
 
 
-def aligned(times: Sequence[str], series: Sequence[tuple[str, float]]) -> list[float]:
-    """A recorded return series compounded onto a run's period ends (#1217).
-
-    A return at a time in ``(times[i - 1], times[i]]`` goes into period ``i``. Two members of
-    a family can close their bars at another hour, or act on another horizon, so the times
-    seldom match one to one. A return before ``times[0]`` or after ``times[-1]`` is left out.
-    A period with no return is flat.
-
-    Args:
-        times: The run's period ends, ISO 8601, oldest first.
-        series: The other trial's (time, return) pairs, oldest first.
-
-    Returns:
-        One return for each of ``times``.
-    """
-    ends = [datetime.fromisoformat(t) for t in times]
-    growth = [1.0] * len(ends)
-    for time, value in series:
-        when = datetime.fromisoformat(time)
-        i = bisect_left(ends, when)
-        if i < len(ends) and (i > 0 or when == ends[0]):
-            growth[i] *= 1.0 + value
-    return [g - 1.0 for g in growth]
-
-
 def recorded_family(
     registry: Any, unit: Any, folder: Path = BACKTESTS
 ) -> (
@@ -354,11 +347,16 @@ def recorded_family(
         Returns:
             One row for each member, in id order, and the variance. The ratios are taken on
             the run's periods, so a daily and a monthly member are on one scale. They are
-            over the excess over the run's bills, as the verdict's DSR is (#1562).
+            over the excess over the run's bills, as the verdict's DSR is (#1562). A
+            member's ratio uses only the periods that its record spans (:func:`spanned`,
+            #1891).
         """
         rows = [aligned(times, s) for s in series]
+        spans = [*(spanned(times, s) for s in series), slice(None)]
         excess = [over_bills(row, bills) for row in [*rows, list(returns)]]
-        ratios = [r for r in map(sharpe_ratio, excess) if r is not None]
+        # The rows and the spans are made from one list, so a mutant of strict is equivalent.
+        pairs = zip(excess, spans, strict=True)  # pragma: no mutate
+        ratios = [r for r in (sharpe_ratio(e[s]) for e, s in pairs) if r is not None]
         return rows, statistics.variance(ratios) if len(ratios) > 1 else 0.0
 
     return family_on
@@ -373,7 +371,7 @@ def portfolio_fingerprint(registry: Any, portfolio: Any, code: Path = STRATEGIES
         code: Folder of coded strategy modules.
 
     Returns:
-        Hex SHA-256 digest covering holdings, weights, weighting, window and strategy hashes.
+        Hex SHA-256 digest covering holdings, weights, weighting, window, cap and strategy hashes.
     """
     what: dict[str, Any] = {
         "holdings": [
@@ -386,6 +384,8 @@ def portfolio_fingerprint(registry: Any, portfolio: Any, code: Path = STRATEGIES
         ],
         "weighting": portfolio.weighting,
         "window": portfolio.window,
+        # Only a shared pool has a cap, so the other portfolios keep their fingerprints.
+        **({"cap": portfolio.cap} if portfolio.cap is not None else {}),
     }
     text = json.dumps(what, sort_keys=True, separators=(",", ":"))
     return hashlib.sha256(text.encode()).hexdigest()

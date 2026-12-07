@@ -3,7 +3,7 @@
   "fingerprint": "5b24c7b290896c391224743a2e4f8f6f000db59863b3b770630348155bdd9772",
   "family": "football-midweek-away",
   "context": "cdd596c6363e5d9251b3ccc913b4aa021daba89e828675237cdef7989c98e1cb",
-  "run": "2026-12-03T08:05:30.970072+00:00",
+  "run": "2026-12-06T19:52:32.810205+00:00",
   "start": "2000-08-11T00:00:00+00:00",
   "end": "2026-05-24T00:00:00+00:00",
   "periods": 3589,
@@ -62,7 +62,7 @@
     {
       "name": "betting benchmarks",
       "passed": true,
-      "reason": "strategy ROI -3.86% vs random-bet null -7.35% (mean margin 5.59%) and favourite -2.98%"
+      "reason": "strategy ROI -3.86% vs random-bet null -8.81% (mean margin 6.68%) and favourite -3.63%"
     },
     {
       "name": "crisis windows",
@@ -100,7 +100,7 @@
     "costs": 1.977045370808898,
     "mean gross exposure": 0.0067344664251880754,
     "time in market": 0.1521315129562552,
-    "dsr": 0.0644656817451762,
+    "dsr": 0.06444849681530518,
     "sharpe": -0.007322844514243595,
     "sharpe, excess": -0.014880777267723687,
     "bets": 2417.0,
@@ -111,9 +111,9 @@
     "closing brier score": 0.5696421761136654,
     "clv": -0.028731273729817663,
     "clv beat rate": 0.3911826452064381,
-    "random null roi": -0.07346010215802723,
-    "mean margin": 0.05593387068241733,
-    "favourite roi": -0.029816152210572624
+    "random null roi": -0.08814618082285518,
+    "mean margin": 0.06681581054973834,
+    "favourite roi": -0.03634370761391547
   },
   "out of sample": {
     "cite": "Krumer and Lechner (2018)",

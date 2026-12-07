@@ -1,0 +1,19 @@
+{
+  "id": "draw-1204213705",
+  "drawn_at": "2026-12-04T21:37:05.343147+00:00",
+  "seed": 343147,
+  "kind": "strategies",
+  "mode": "revise",
+  "market": "prediction markets",
+  "horizon": "hourly",
+  "unit": "kalshi-hourly-dip-buy",
+  "notes": [
+    "horizon hourly: no ticker in prediction markets has a long hourly source, so a backtest reads about 730 days of Yahoo's hourly bars, too few to judge (#1360)"
+  ],
+  "redraws": [
+    "market options: no registered dataset prices it",
+    "market futures options: no registered dataset prices it"
+  ],
+  "suggestions": {},
+  "branch": "experiment/draw-1204213705"
+}

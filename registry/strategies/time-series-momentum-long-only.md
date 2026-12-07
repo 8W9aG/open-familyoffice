@@ -5,7 +5,7 @@ Draw `draw-1202050727`: a revise draw for `time-series-momentum` (monthly, a str
 ## In brief
 
 - **Claim:** The short leg of time-series momentum loses money, so a long-only book does better.
-- **Rule:** Each month, hold each of SPY, TLT, GLD, USO, EURUSD and BTC-USD long if its 252-day return is positive, weighted by 252-day inverse volatility, else bills.
+- **Rule:** Each month, hold all of SPY, TLT, GLD, USO, EURUSD and BTC-USD long, weighted by 252-day inverse volatility: the spec lacks the trend filter described (#1870).
 - **Result:** Sharpe +0.44 against 1/N's +0.47 from 1994 to 2026, with a drawdown of 48% against 49%, under decision rule version 6 (#1562); rejected.
 
 ## What failed so far
@@ -42,6 +42,8 @@ Refuted if the net Sharpe ratio is at or below 0.48, or the deflated Sharpe rati
 
 ## The result
 
+**Note, 2026-12-04 (#1870): this backtest didn't test the rule that this write-up describes.** The spec has `side: long` with no `top` and no `when`, and `weights: inverse_volatility` doesn't read the score. So the backtest held all six assets every month, weighted inverse to their volatility over the last 252 bars, whatever the sign of their 252-day return: time in market 1.0, mean gross exposure 99.98% (`backtests/time-series-momentum-long-only.json`). The rule as described, with the trend filter, is the new trial `time-series-momentum-long-trend`. This spec and its record stay unchanged.
+
 The test: `scripts/backtest.py time-series-momentum-long-only`, on Yahoo's prices from 1993-02-01 to 2026-12-02 (10,007 periods), with idle cash at the three-month bill rate, FX carry and UK tax.
 
 **Note, 2026-12-03 (#1562): the verdict is now rejected, not candidate.** Decision rule version 6 takes the PSR, the DSR and the trials' Sharpe variance over the excess over the bills, not over the raw returns. The bill rate alone no longer counts as skill. The rerun (`backtests/time-series-momentum-long-only.json`) has a DSR of 0.850, against 0.990 before. The failed gating checks are: deflated Sharpe ratio, StepM, excess after costs and tax. The text below is from the run before the change.
@@ -71,3 +73,5 @@ Mean gross exposure was 97.4%. Costs came to 21.5% of capital, 7% of the Sharpe 
 None. Its sources are reviewed already.
 
 Also corrected in this PR: `time-series-momentum-etf.md` labelled the same buy-and-hold column "1/N of this revision's six" (#1184).
+
+**2026-12-03 (#1701):** BTC-USD now takes their prices from Coinbase Exchange, a regulated venue, not from Yahoo Finance's composite of crypto exchanges. The Sharpe ratio went from +0.44 to +0.42. The verdict doesn't change: rejected.

@@ -14,6 +14,7 @@ Usage::
 from __future__ import annotations
 
 import argparse
+import faulthandler
 import json
 import sys
 from collections.abc import Mapping, Sequence
@@ -37,6 +38,7 @@ from open_familyoffice.backtests import (
     recorded_family,
     with_split,
 )
+from open_familyoffice.factors import kept as factor_fits
 from open_familyoffice.labels import summary
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -51,11 +53,13 @@ from backtest_format import (  # noqa: E402
     summary_line,
     table,
 )
+from backtest_inputs import saved_inputs  # noqa: E402
 
 __all__ = [
-    "BACKTESTS", "KEPT", "SPLIT", "check_fetchers", "context_fingerprint", "failed_reads",
-    "family_members", "fingerprint", "missing_tickers", "pull_strategy", "record", "short",
-    "split", "split_only", "split_report", "split_table", "summary", "summary_line", "table",
+    "BACKTESTS", "KEPT", "SPLIT", "check_fetchers", "context_fingerprint", "factor_fits",
+    "failed_reads", "family_members", "fingerprint", "missing_tickers", "pull_strategy",
+    "record", "short", "split", "split_only", "split_report", "split_table", "summary",
+    "summary_line", "table",
 ]  # fmt: skip
 
 
@@ -138,11 +142,13 @@ def seed_cache(shared: Any, plan: Any, volume: Any = None) -> None:
     """
     from open_familyoffice import volume_seed
 
-    volume = volume if volume is not None else volume_seed.from_env()
-    if volume is None:
+    if volume is not None:  # a Volume the caller holds, such as a test's
+        print(volume_seed.report(volume_seed.seed(volume, shared, plan)), file=sys.stderr)
+        return
+    if volume_seed.from_env() is None:  # no remote call, so no Modal thread starts here
         print("no Modal credentials: every series comes from its provider", file=sys.stderr)
         return
-    print(volume_seed.report(volume_seed.seed(volume, shared, plan)), file=sys.stderr)
+    print(volume_seed.report(volume_seed.seed_apart(shared, plan)), file=sys.stderr)
 
 
 def missing_tickers(registry: Any, unit: Any, data: Mapping[Any, Sequence[Any]]) -> list[str]:
@@ -159,7 +165,7 @@ def missing_tickers(registry: Any, unit: Any, data: Mapping[Any, Sequence[Any]])
     from open_familyoffice.schedule import bar_horizon
     from open_familyoffice.strategies import benchmark_tickers
 
-    tickers = dict.fromkeys([*unit.tickers, *benchmark_tickers(registry, unit)])
+    tickers = dict.fromkeys([*unit.tickers, *unit.reads, *benchmark_tickers(registry, unit)])
     bars = bar_horizon(unit.horizon)  # an hourly strategy reads a ticker's hourly source (#1360)
     return [t for t in tickers if not data.get(registry.tickers[t].price(bars))]
 
@@ -202,6 +208,7 @@ def record(
         "metrics": {k: result["metrics"][k]["value"] for k in KEPT if k in result["metrics"]},
         SERIES: compact(series),  # the page's charts are drawn from it (#878)
         **({BILLS: [round(b, DIGITS) for b in bills]} if bills else {}),  # #1348
+        **factor_fits(result["metrics"]),  # the factor fits (#1842)
     }
     return with_split(kept, unit)  # the split at the source's date, when it names one (#1342)
 
@@ -304,59 +311,6 @@ def _run_betting(
     return unit, result
 
 
-def _run_contracts(
-    registry: Any, unit: Any, root: Path, now: datetime
-) -> tuple[Any, Any]:  # pragma: no cover (network and contract replay)
-    """Pull bill rates, then replay a prediction-market strategy on its contracts (#1496).
-
-    The series' markets come from the first store that holds every series. The stores are the
-    strategy's store, the root store, and the staging folder of ``scripts/pull_series.py``.
-
-    Args:
-        registry: The loaded registry.
-        unit: The prediction-market strategy.
-        root: Local store root containing ``<strategy>`` and ``shared``.
-        now: Evaluation timestamp, UTC.
-
-    Returns:
-        The strategy unit and its :class:`Evaluation`.
-
-    Raises:
-        SystemExit: No contract ``step`` function, or no store holds the series.
-    """
-    from open_familyoffice import event_replay as contracts
-    from open_familyoffice.cash import RISK_FREE
-    from open_familyoffice.fetchers import FETCHERS
-    from open_familyoffice.pullcache import SHARED, pull_through
-    from open_familyoffice.schedule import DAILY
-    from open_familyoffice.store import Store
-
-    step = contracts.step_for(unit)
-    if step is None:
-        raise SystemExit(f"{unit.id} has no contract step() in strategies/")
-    store = Store(root / unit.id)
-    plan = {(RISK_FREE, DAILY): DAILY}
-    seed_cache(Store(root / SHARED), plan)
-    pull_through(store, Store(root / SHARED), FETCHERS, plan, now)
-    sources = contracts.series_of(registry, unit)
-    staging = Path.home() / ".cache/open-familyoffice/volume-staging/prediction-markets"
-    found = next((Store(c) for c in (store.root, root, staging)
-                  if all(Store(c).bars(s) for s in sources)), None)  # fmt: skip
-    if found is None:
-        raise SystemExit(f"{unit.id}: no store holds {', '.join(s.symbol for s in sources)}")
-    print(f"running the contract replay on {unit.id}", file=sys.stderr, flush=True)
-    result = contracts.evaluate(
-        unit,
-        contracts.load(found, sources, now),
-        step,
-        now,
-        bill_records=store.records(RISK_FREE, DAILY),
-        family=recorded_family(registry, unit),
-    )
-    store.evaluate(result)
-    return unit, result
-
-
 def run(
     strategy: str,
     root: Path,
@@ -366,7 +320,8 @@ def run(
     verbose: bool = False,
     registry: Any = None,
     lone: bool = False,
-) -> tuple[Any, Any]:  # pragma: no cover (network and harness)
+    at: datetime | None = None,
+) -> tuple[Any, Any, Any]:  # pragma: no cover (network and harness)
     """Pull a strategy's series into its own store, and run the harness on them.
 
     Args:
@@ -378,9 +333,12 @@ def run(
         registry: Optional pre-loaded registry to avoid repeated loads.
         lone: Run with no family statistics. The returns are the same, so a family whose
             members all changed can record each member's returns first (#1352).
+        at: When the evaluation is made, or None for now. The record keeps it as its
+            ``run``, and the rerun on other hardware evaluates at it (#2003).
 
     Returns:
-        The strategy (``units.Strategy``) and its evaluation.
+        The strategy (``units.Strategy``), its evaluation, and the rows that the harness
+        read. The rows are None for a sports-betting or a contract strategy.
 
     Raises:
         SystemExit: The strategy has neither a rule nor code.
@@ -394,15 +352,18 @@ def run(
 
     registry = registry if registry is not None else units.load()
     unit = registry.strategies[strategy]
+    now = at if at is not None else datetime.now(UTC)
     if betting.is_betting(registry, unit):
-        return _run_betting(registry, unit, root, datetime.now(UTC))
+        return (*_run_betting(registry, unit, root, now), None)
     if event_replay.is_contracts(registry, unit):
-        return _run_contracts(registry, unit, root, datetime.now(UTC))
+        from backtest_contracts import run_contracts
+
+        return (*run_contracts(registry, unit, root, now), None)
     code = targets_for(unit)
     if code is None:
         raise SystemExit(f"{strategy} has no rule, and no code in strategies/")
     store = Store(root / strategy)
-    statuses = pull_strategy(registry, unit, root, FETCHERS, datetime.now(UTC))
+    statuses = pull_strategy(registry, unit, root, FETCHERS, now)
     if verbose:
         print(statuses)
     failed = failed_reads(statuses, [*unit.datasets, *filed(registry, unit)])
@@ -414,11 +375,10 @@ def run(
         raise SystemExit(f"{strategy}: no bars pulled for {', '.join(missing)}; rerun to retry")
     print(f"running the harness on {strategy}", file=sys.stderr, flush=True)  # (#1120)
     # A revision's DSR counts every trial of its family (#1217).
-    result = evaluate(registry, data, unit, code, datetime.now(UTC),
-                      Settings(VENUES[venue], regime),
+    result = evaluate(registry, data, unit, code, now, Settings(VENUES[venue], regime),
                       family=None if lone else recorded_family(registry, unit))  # fmt: skip
     store.evaluate(result)
-    return unit, result
+    return unit, result, data
 
 
 def _returns_first(targets: list[str], root: Path, venue: str, regime: str,
@@ -436,13 +396,14 @@ def _returns_first(targets: list[str], root: Path, venue: str, regime: str,
         registry: The registry (``units.Registry``).
     """
     for strategy in targets:
-        unit, result = run(strategy, root, venue, regime, registry=registry, lone=True)
+        unit, result, _ = run(strategy, root, venue, regime, registry=registry, lone=True)
         path = BACKTESTS / f"{strategy}.json"
         path.write_text(dumps(record(unit, result.to_dict(), datetime.now(UTC), registry)))
 
 
 def main() -> None:  # pragma: no cover  # long-function: its CLI options, then one loop
     """Run one or more backtests, record them in ``backtests/``, and print summaries."""
+    faulthandler.enable()  # a crash prints every thread's Python stack (#1771)
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("strategies", nargs="+", help="one or more strategy ids")
     parser.add_argument("--store", type=Path, default=None,
@@ -461,7 +422,7 @@ def main() -> None:  # pragma: no cover  # long-function: its CLI options, then 
         for strategy in args.strategies:
             print(split_report(strategy))
         return
-    from open_familyoffice import units
+    from open_familyoffice import units, volume_seed
     from open_familyoffice.pullcache import CACHE, clear
 
     root = args.store or CACHE
@@ -473,11 +434,15 @@ def main() -> None:  # pragma: no cover  # long-function: its CLI options, then 
     if args.family:  # record each member's returns first (#1352)
         _returns_first(targets, root, args.venue, args.regime, registry)
     # Record each strategy and print one line by default (or the full report with --verbose).
+    volume = volume_seed.from_env()  # the inputs go to the Volume, for the rerun (#2003)
     for strategy in targets:
-        unit, result = run(strategy, root, args.venue, args.regime, verbose=args.verbose,
-                           registry=registry)  # fmt: skip
+        at = datetime.now(UTC)
+        unit, result, data = run(strategy, root, args.venue, args.regime, verbose=args.verbose,
+                                 registry=registry, at=at)  # fmt: skip
         done = result.to_dict()
-        kept = record(unit, done, datetime.now(UTC), registry)
+        kept = record(unit, done, at, registry)
+        if data is not None:
+            kept = saved_inputs(kept, data, args.venue, args.regime, volume)
         path = BACKTESTS / f"{strategy}.json"
         path.write_text(dumps(kept))
         if args.verbose:

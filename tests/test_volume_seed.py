@@ -161,3 +161,76 @@ def test_a_backtest_seeds_its_cache_or_says_it_pulls_from_the_providers(tmp_path
     backtest.seed_cache(Store(tmp_path / "other"), {(SPY, "daily"): "daily"})  # no Volume
     assert "no Modal credentials" in capsys.readouterr().err
     assert not (tmp_path / "other").exists()
+
+
+def test_a_cache_that_holds_every_series_never_reads_the_volume(tmp_path):
+    volume, _ = _volume(tmp_path)
+    shared = Store(tmp_path / "shared")
+    volume_seed.seed(volume, shared, [(SPY, "daily")])
+    volume.reads.clear()
+    # A remote call starts Modal's threads, which then run beside the harness (#1771).
+    assert volume_seed.seed(volume, shared, [(SPY, "daily")]) == {"yahoo-finance/SPY": "local"}
+    assert volume.reads == []
+
+
+def test_the_seed_apart_starts_no_child_when_every_series_is_local(tmp_path, monkeypatch):
+    shared = Store(tmp_path / "shared")
+    shared.record(SPY, [Bar("2026-11-30T05:00:00+00:00", {"Close": 610.0})], SEEN, "hourly")
+    monkeypatch.setattr(volume_seed, "ProcessPoolExecutor", None)  # a child would fail here
+    plan = {(SPY, "hourly"): "hourly"}  # the backtest's plan: its keys are the series
+    assert volume_seed.seed_apart(shared, plan) == {"yahoo-finance/SPY@hourly": "local"}
+
+
+def test_the_seed_apart_seeds_in_a_child_process(tmp_path, monkeypatch):
+    monkeypatch.setenv("HOME", str(tmp_path))  # the child's Path.home(), with no .modal.toml
+    monkeypatch.delenv("MODAL_TOKEN_ID", raising=False)
+    monkeypatch.delenv("MODAL_TOKEN_SECRET", raising=False)
+    shared = Store(tmp_path / "shared")
+    shared.record(SPY, [Bar("2026-11-30T05:00:00+00:00", {"Close": 610.0})], SEEN, "hourly")
+    pools, real = [], volume_seed.ProcessPoolExecutor
+    context = volume_seed.multiprocessing.get_context
+
+    def pool(**kwargs):
+        pools.append((kwargs["max_workers"], kwargs["mp_context"].get_start_method()))
+        return real(**kwargs)
+
+    def asked(method):  # macOS spawns by default and Linux forks, so record the method asked for
+        pools.append(method)
+        return context(method)
+
+    monkeypatch.setattr(volume_seed, "ProcessPoolExecutor", pool)
+    monkeypatch.setattr(volume_seed.multiprocessing, "get_context", asked)
+    # The spawned child doesn't see conftest's patch, so it reads the real credentials: none.
+    found = volume_seed.seed_apart(shared, [(SPY, "hourly"), (VIX, "daily")])
+    assert found == {"yahoo-finance/SPY@hourly": "local", "fred/VIXCLS": "not on the Volume"}
+    assert pools == ["spawn", (1, "spawn")]  # one child, with none of this process's threads
+
+
+def test_the_child_seeds_from_the_credentials_volume(tmp_path, monkeypatch):
+    volume, _ = _volume(tmp_path)
+    shared = tmp_path / "shared"
+    needed = [(SPY, "hourly"), (VIX, "daily")]
+    gone = "not on the Volume"
+    assert volume_seed.seed_from_env(shared, needed) == {  # conftest: no credentials
+        "yahoo-finance/SPY@hourly": gone, "fred/VIXCLS": gone}  # fmt: skip
+    monkeypatch.setattr(volume_seed, "from_env", lambda: volume)
+    assert volume_seed.seed_from_env(shared, needed) == {
+        "yahoo-finance/SPY@hourly": "seeded", "fred/VIXCLS": "seeded"}  # fmt: skip
+    monkeypatch.setattr(volume_seed, "from_env", lambda: None)
+    assert volume_seed.seed_from_env(shared, needed) == {  # now local
+        "yahoo-finance/SPY@hourly": "local", "fred/VIXCLS": "local"}  # fmt: skip
+
+
+def test_a_backtest_with_credentials_seeds_apart_from_its_harness(tmp_path, capsys, monkeypatch):
+    import importlib
+    import sys
+
+    sys.path.insert(0, str(Path(__file__).parents[1] / "scripts"))
+    backtest = importlib.import_module("backtest")
+    asked = []
+    monkeypatch.setattr(volume_seed, "from_env", lambda: "volume")  # credentials, no call made
+    monkeypatch.setattr(volume_seed, "seed_apart",
+                        lambda shared, plan: asked.append(plan) or {"a": "seeded"})  # fmt: skip
+    backtest.seed_cache(Store(tmp_path / "shared"), {(SPY, "daily"): "daily"})
+    assert asked == [{(SPY, "daily"): "daily"}]
+    assert "seeded 1 series from the Volume" in capsys.readouterr().err

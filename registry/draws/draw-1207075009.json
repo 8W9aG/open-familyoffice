@@ -1,0 +1,17 @@
+{
+  "id": "draw-1207075009",
+  "drawn_at": "2026-12-07T07:50:09.232037+00:00",
+  "seed": 232037,
+  "kind": "strategies",
+  "mode": "revise",
+  "market": "crypto",
+  "horizon": "daily",
+  "unit": "crypto-range-breakout",
+  "notes": [],
+  "redraws": [
+    "market futures options: no registered dataset prices it",
+    "market options: no registered dataset prices it"
+  ],
+  "suggestions": {},
+  "branch": "experiment/draw-1207075009"
+}

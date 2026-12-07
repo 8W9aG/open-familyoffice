@@ -1,0 +1,13 @@
+name: Bid for the favourite side of Kalshi's Fed decision markets in the week before the decision, as a maker
+description: "A revision of kalshi-fed-final-week-favourites, whose taker orders rarely filled and held 0.17% of the bankroll. The FOMC leads traders to its decision before its blackout, and Bürgi, Deng and Whelan (2025) find that cheap contracts on Kalshi win too rarely and that makers earn more than takers. Each day, for each Kalshi Fed decision market that closes within 7 days, it reads the last traded yes price. From 80c to 97c it bids for yes, and from 3c to 20c it bids for no, at that last price, with 10% of the bankroll. The bid fills as a maker, at Kalshi's maker fee, only when a taker of the other side trades through it. It holds each contract to its payout. The benchmark is cash. It is prelive: it trades nothing until promoted."
+horizon: weekly
+status: prelive
+tickers: [KALSHI-FED]
+benchmark: cash
+family: kalshi-fed-final-week-favourites
+parameters:
+  min_days_to_close: 0
+  days_to_close: 7
+  low: 0.80
+  high: 0.97
+  stake: 0.10

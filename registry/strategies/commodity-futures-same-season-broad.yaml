@@ -1,0 +1,36 @@
+name: Commodity futures in the same three-month season as past years, across sixteen contracts
+description: "A revision of commodity-futures-same-season, whose edge was too small and too noisy in a cross-section of eight contracts. It adds eight contracts (NG, HO, PL, HE, KC, SB, CT, CC) to the eight before (CL, GC, SI, HG, ZC, ZW, ZS, LE), so that the book spans energy, metals, grains, livestock and softs. It scores each contract by the sum of its 63-bar returns over the next three months in each of the past five years (lags of 252k - 63 weekday bars). Each month it holds the four highest long and the four lowest short in equal shares: the same quarters of the cross-section as before. Yahoo's continuous front-month series roll on an unstated rule (#464). The benchmark is cash (DTB3)."
+horizon: monthly
+status: prelive
+benchmark: cash
+family: commodity-futures-same-month
+tickers: [CL, NG, HO, GC, SI, HG, PL, ZC, ZW, ZS, LE, HE, KC, SB, CT, CC]
+parameters:
+  season: 63
+  lag1: 189
+  lag2: 441
+  lag3: 693
+  lag4: 945
+  lag5: 1197
+  holdings: 4
+  zero: 0
+rule:
+  score: >-
+    difference(lag(return(price(weekdays), season), lag1),
+      difference(difference(difference(difference(value(zero),
+        lag(return(price(weekdays), season), lag2)),
+        lag(return(price(weekdays), season), lag3)),
+        lag(return(price(weekdays), season), lag4)),
+        lag(return(price(weekdays), season), lag5)))
+  sizing: {weights: equal, side: long_short, top: holdings}
+source:
+  cite: Keloharju, Linnainmaa and Nyberg (2014)
+  sample_end: 2011-07-31
+  published: 2014
+wanted:
+  - dataset: norgate-futures
+    provider: Norgate Data
+    access: paid
+    adds: back-adjusted continuous commodity futures with a stated roll, and the deferred contract months
+    expected: seasonal returns with no roll gap in the signal or the result
+    impact: medium

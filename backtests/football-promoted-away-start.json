@@ -2,7 +2,7 @@
   "strategy": "football-promoted-away-start",
   "fingerprint": "4eff5a90caa2de374237b3e742ac3c2905d1a4b5e3890f48bbaebc4f1797a021",
   "context": "e6785d41ff68cd4e3e3ec4b27d972061d0d2efbb35f8447b0c1f86873039598e",
-  "run": "2026-12-03T04:54:11.254958+00:00",
+  "run": "2026-12-06T20:00:31.943622+00:00",
   "start": "2000-08-11T00:00:00+00:00",
   "end": "2026-05-24T00:00:00+00:00",
   "periods": 3124,
@@ -61,7 +61,7 @@
     {
       "name": "betting benchmarks",
       "passed": true,
-      "reason": "strategy ROI -2.13% vs random-bet null -7.33% (mean margin 5.60%) and favourite -3.18%"
+      "reason": "strategy ROI -2.13% vs random-bet null -8.77% (mean margin 6.70%) and favourite -3.85%"
     },
     {
       "name": "crisis windows",
@@ -110,9 +110,9 @@
     "closing brier score": 0.572115439298693,
     "clv": -0.007182957738084927,
     "clv beat rate": 0.4139072847682119,
-    "random null roi": -0.07332234160094486,
-    "mean margin": 0.05599043420232813,
-    "favourite roi": -0.03178248942736313
+    "random null roi": -0.08772306988970799,
+    "mean margin": 0.06696473922813524,
+    "favourite roi": -0.03854305960340591
   },
   "out of sample": {
     "cite": "Deutscher, Frick and \u00d6tting (2018)",

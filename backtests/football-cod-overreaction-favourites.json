@@ -3,7 +3,7 @@
   "fingerprint": "8587a855106fbbbd07f4e46b9e630f1394c9f026b42847f04095874f5d1a3c33",
   "family": "football-cod-overreaction",
   "context": "865474c882395c5aab76869722d1cf5a6baf5ab4ceff3dc66e21fde14599f7d8",
-  "run": "2026-12-03T12:35:33.722023+00:00",
+  "run": "2026-12-06T19:49:33.475392+00:00",
   "start": "2000-08-11T00:00:00+00:00",
   "end": "2026-05-31T00:00:00+00:00",
   "periods": 6312,
@@ -17,7 +17,7 @@
     {
       "name": "deflated Sharpe ratio",
       "passed": false,
-      "reason": "DSR 0.200 against the level 0.95, over 5 trial(s)"
+      "reason": "DSR 0.184 against the level 0.95, over 6 trial(s)"
     },
     {
       "name": "StepM",
@@ -62,7 +62,7 @@
     {
       "name": "betting benchmarks",
       "passed": true,
-      "reason": "strategy ROI +0.96% vs random-bet null -7.32% (mean margin 6.21%) and favourite -4.89%"
+      "reason": "strategy ROI +0.96% vs random-bet null -8.86% (mean margin 7.49%) and favourite -5.69%"
     },
     {
       "name": "crisis windows",
@@ -100,7 +100,7 @@
     "costs": 1.9510105034283192,
     "mean gross exposure": 0.0063466413181242085,
     "time in market": 0.35186945500633715,
-    "dsr": 0.1995037434530229,
+    "dsr": 0.1835923320605199,
     "sharpe": 0.019818610015242103,
     "sharpe, excess": 0.008820725259317187,
     "bets": 4006.0,
@@ -111,9 +111,9 @@
     "closing brier score": 0.6046629439717298,
     "clv": -0.010282683239204867,
     "clv beat rate": 0.44652908067542213,
-    "random null roi": -0.07322424828958157,
-    "mean margin": 0.0621209062680222,
-    "favourite roi": -0.04889127787410783
+    "random null roi": -0.08857373136254042,
+    "mean margin": 0.07494674070924229,
+    "favourite roi": -0.05694553708945175
   },
   "out of sample": {
     "cite": "Wheatcroft (2020)",

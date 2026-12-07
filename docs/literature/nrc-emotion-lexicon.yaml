@@ -1,0 +1,5 @@
+credit: Mohammad & Turney, 2013
+section: Data sources and point-in-time data
+status: used
+why: 'EmoLex: 8,883 terms annotated by Mechanical Turk for Plutchik''s eight emotions, with fair agreement (Fleiss κ 0.29) and slight agreement for anticipation (0.14) and surprise (0.18). docs/emotions.md (#965) takes its eight emotions from it but measures them with GCAM''s WordNet Affect and LIWC counts, and #966 tests seven of them.'
+title: NRC word–emotion association lexicon (EmoLex)

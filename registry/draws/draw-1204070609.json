@@ -1,0 +1,14 @@
+{
+  "id": "draw-1204070609",
+  "drawn_at": "2026-12-04T07:06:09.277489+00:00",
+  "seed": 277489,
+  "kind": "strategies",
+  "mode": "revise",
+  "market": "commodities",
+  "horizon": "daily",
+  "unit": "gold-vix-safe-haven",
+  "notes": [],
+  "redraws": [],
+  "suggestions": {},
+  "branch": "experiment/draw-1204070609"
+}

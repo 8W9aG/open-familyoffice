@@ -25,12 +25,15 @@ from open_familyoffice import (
     central_banks,
     coinbase,
     cot,
+    cups,
     earnings,
     eia,
     filings,
+    gdelt,
     insiders,
     market_events,
     membership,
+    narrative,
     releases,
     spincos,
     spinoffs,
@@ -44,9 +47,8 @@ from open_familyoffice import fred as api
 from open_familyoffice import holdings as sec13f
 from open_familyoffice import kalshi as kalshi
 from open_familyoffice import polymarket as polymarket
-from open_familyoffice.alpha_vantage_prices import (
-    alpha_vantage_prices as alpha_vantage_prices,  # re-exported: FETCHERS and the CLI read it here
-)
+from open_familyoffice import polymarket_prices as polymarket_prices
+from open_familyoffice.alpha_vantage_prices import alpha_vantage_prices as alpha_vantage_prices
 from open_familyoffice.bartime import HOUR
 from open_familyoffice.french_library import french
 from open_familyoffice.schedule import DAILY, HOURLY
@@ -66,15 +68,15 @@ EDGAR_FORMS = ("25", "25-NSE", "15-12B", "15-12G", "15-15D")  # delisting, dereg
 EDGAR_ITEMS = ("2.01", "2.02", "3.01", "5.01")  # acquisition, earnings, delisting notice, control
 NAME_CHANGE = "name change"  # the field of a former name's end
 EARNINGS_CLOSE = "8-K 2.02 close"  # the first close after an earnings release (#567)
-# Back-fill publication delays (#302): Yahoo daily close is out that evening.
-# FRED and EDGAR carry release times; French comes monthly (~56d, so 70d margin).
+# Back-fill delays (#302): Yahoo's daily close is out that evening, French's ~56d on (70d margin).
 ALPHA_VANTAGE_URL = "https://www.alphavantage.co/query"
 DIVIDEND, PAY_LAG = "Dividend", "Pay lag"  # an Alpha Vantage dividend's fields (#274)
 BACKFILL = {"yahoo-finance": timedelta(days=1), "spinco-prices": timedelta(days=1),
             "spinco-prices-av": timedelta(days=1), "alpha-vantage-prices": timedelta(days=1),
             filings.DATASET: timedelta(0),  # accepted (#928)
+            narrative.DATASET: timedelta(0),  # stamped at filing acceptance time (#800)
             "french-library": timedelta(days=70), "aqr-data-library": timedelta(days=70),
-            "sec-edgar": timedelta(0), "macro-calendar": timedelta(0),
+            "sec-edgar": timedelta(0), "macro-calendar": timedelta(0),  # with release times
             cot.DATASET: timedelta(0),  # each bar stores its release (#1398)
             # A day's page views come out some hours after the day ends (#964).
             wikipedia.DATASET: timedelta(days=1),
@@ -477,22 +479,22 @@ def macro_calendar(symbol: str, horizon: str, last: str | None) -> list[Bar]:
 
 _sec_paced = spinoffs.paced(_sec)  # shared SEC rate limiter for Form 4 and Form 13F (#566, #909)
 Fetcher = Callable[[str, str, str | None], list[Bar]]
-# The datasets whose fetcher keeps files beside its series. The tick passes each one the
-# store's root as ``root``. sec-text keeps each filing's text under filings/<CIK>/ (#1254). A
-# Kalshi or Polymarket series records each of its markets as a series of its own (#1495).
-ROOTED = frozenset({filings.DATASET, kalshi.DATASET, polymarket.DATASET})
+# Datasets keeping side files beside their series; the tick passes store.root as ``root``.
+ROOTED = frozenset({filings.DATASET, narrative.DATASET, kalshi.DATASET, polymarket.DATASET,
+                    polymarket_prices.DATASET})  # fmt: skip
 FETCHERS: dict[str, Fetcher] = {
     "yahoo-finance": yahoo, "fred": fred, "sec-edgar": sec_edgar, "sec-xbrl": sec_xbrl,
     "sec-insiders": functools.partial(insiders.fetch, get=_sec_paced),
     "sec-13f": functools.partial(sec13f.fetch, get=_sec_paced), kalshi.DATASET: kalshi.fetch,
-    polymarket.DATASET: polymarket.fetch, "macro-calendar": macro_calendar,
-    "index-history": membership.fetch, "french-library": french, "aqr-data-library": aqr.fetch,
+    polymarket.DATASET: polymarket.fetch, polymarket_prices.DATASET: polymarket_prices.fetch,
+    "macro-calendar": macro_calendar, "index-history": membership.fetch, "french-library": french,
     "alpha-vantage": alpha_vantage, "alpha-vantage-prices": alpha_vantage_prices,
-    wikipedia.DATASET: wikipedia.fetch,
+    wikipedia.DATASET: wikipedia.fetch, "aqr-data-library": aqr.fetch,
     spincos.DATASET: functools.partial(spincos.fetch, get=_sec_paced, history=yahoo),
     spincos.DELISTED: functools.partial(spincos.fetch, get=_sec_paced,
                                         history=alpha_vantage_prices),  # fmt: skip
-    coinbase.DATASET: coinbase.fetch, cot.DATASET: cot.pull,
-    alpha_vantage_intraday.DATASET: alpha_vantage_intraday.fetch,
+    coinbase.DATASET: coinbase.fetch, cot.DATASET: cot.pull, gdelt.DATASET: gdelt.kept,
+    alpha_vantage_intraday.DATASET: alpha_vantage_intraday.fetch, cups.DATASET: cups.fetch,
     filings.DATASET: functools.partial(filings.fetch, get=spinoffs.retried(_sec_paced)),
+    narrative.DATASET: functools.partial(narrative.fetch, get=spinoffs.retried(_sec_paced)),
 }  # fmt: skip

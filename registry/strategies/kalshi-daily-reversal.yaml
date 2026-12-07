@@ -1,0 +1,29 @@
+name: Fade a day's large price move in Kalshi's Fed, CPI and payrolls markets
+description: "Sung et al. (2019) find that prediction-market traders overreact to price moves. Each day, for each Kalshi Fed, CPI and payrolls market that closes within 30 days, it compares the last traded yes price with the last one a day earlier. After a rise of 10c or more it buys no, and after a fall of 10c or more it buys yes, when the yes price is from 15c to 85c, with 2% of the bankroll, as a taker who pays Kalshi's fee. It holds each contract to its payout. The benchmark is cash. It is prelive: it trades nothing until promoted."
+horizon: daily
+status: prelive
+tickers: [KALSHI-FED, KALSHI-CPI, KALSHI-PAYROLLS]
+benchmark: cash
+parameters:
+  days_to_close: 30
+  lookback: 1
+  fresh: 1
+  move: 0.10
+  cap: 0.85
+  stake: 0.02
+source:
+  cite: Sung et al. (2019)
+  published: 2019
+wanted:
+  - dataset: historical order book
+    provider: Kalshi
+    access: paid
+    adds: "The best bid and ask with their sizes over each market's life, in place of trades alone."
+    expected: "A day's move read from the quotes, not from one small trade, and fills on the 433 of 707 orders that found no later taker trade on their side."
+    impact: high
+  - dataset: news events
+    provider: GDELT
+    access: free
+    adds: "A count of news on the Fed, CPI or payrolls on each day, known by the decision."
+    expected: "A move faded only on a day with no news, which separates the order pressure that the mechanism says reverses from news, which may hold, as kalshi-momentum's CPI moves did."
+    impact: medium

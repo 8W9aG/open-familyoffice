@@ -17,6 +17,9 @@ PARAMS = {
     "step": 21,
     "win": 10,
     "days": 3,
+    "cost": 0.08,
+    "tg": 0.025,
+    "bm_q": 0.8,
 }
 
 # Every operator in spec.GRAMMAR tested in both expression form and canonical tree form.
@@ -53,11 +56,22 @@ OPERATOR_CASES = [
     ("filed(revenue)", {"filed": {"field": "revenue"}}),
     ("insider(buys)", {"insider": {"field": "buys"}}),
     ("text(jaccard_full)", {"text": {"field": "jaccard_full"}}),
+    ("emotion(fear)", {"emotion": {"name": "fear"}}),
+    ("cup(plays)", {"cup": {"field": "plays"}}),
     ("views", {"views": {}}),
     ("mean(views(), w)", {"mean": {"of": {"views": {}}, "window": "w"}}),
     ("carry", {"carry": {}}),
     ("mean(carry(), w)", {"mean": {"of": {"carry": {}}, "window": "w"}}),
     ("earnings(sue)", {"earnings": {"field": "sue"}}),
+    (
+        "greenwald(epv, cost, n)",
+        {"greenwald": {"field": "epv", "cost_of_capital": "cost", "years": "n"}},
+    ),
+    ("piotroski(score)", {"piotroski": {"field": "score"}}),
+    (
+        "piotroski(cheap, bm_q)",
+        {"piotroski": {"field": "cheap", "bm_quantile": "bm_q"}},
+    ),
     ("member(sp100)", {"member": {"index": "sp100"}}),
     ("since(distribution)", {"since": {"event": "distribution"}}),
     ("$calm", {"value": {"name": "calm"}}),
@@ -82,9 +96,12 @@ OPERATOR_CASES = [
     ("mean(price, w)", {"mean": {"of": {"price": {}}, "window": "w"}}),
     ("median(price, w)", {"median": {"of": {"price": {}}, "window": "w"}}),
     ("min(price, w)", {"min": {"of": {"price": {}}, "window": "w"}}),
+    ("max(price, w)", {"max": {"of": {"price": {}}, "window": "w"}}),
     ("sum(insider(buys), w)", {"sum": {"of": {"insider": {"field": "buys"}}, "window": "w"}}),
     ("zscore(price, w)", {"zscore": {"of": {"price": {}}, "window": "w"}}),
     ("volatility(price, w)", {"volatility": {"of": {"price": {}}, "window": "w"}}),
+    ("skewness(price, w)", {"skewness": {"of": {"price": {}}, "window": "w"}}),
+    ("efficiency(price, w)", {"efficiency": {"of": {"price": {}}, "window": "w"}}),
     ("ratio(price, $calm)", {"ratio": {"a": {"price": {}}, "b": {"value": {"name": "calm"}}}}),
     (
         "difference(insider(buys), insider(sells))",
@@ -143,6 +160,10 @@ OPERATOR_CASES = [
                 "step": "step",
             }
         },
+    ),
+    (
+        "narrative(value, tg, win)",
+        {"narrative": {"field": "value", "terminal_growth": "tg", "forecast_years": "win"}},
     ),
 ]
 

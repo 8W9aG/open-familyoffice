@@ -42,13 +42,13 @@
 #                             AGY_MODELS (names separated by spaces), else its PREFERRED,
 #                             then agy's own list. With no quota left, the loop stops.
 #   --permission-mode MODE    Pass --permission-mode MODE to claude (default: auto). For
-#                             agy, the default is "bypass", which passes
-#                             --dangerously-skip-permissions: agy's auto mode isn't on every
-#                             account, and a run with no person can't answer its reviews.
-#                             "auto" passes --mode auto, "default" passes nothing, and any
-#                             other mode passes --mode MODE. next-issue reads issues that
-#                             anyone can open, so it refuses bypass with either CLI, and agy's
-#                             default for it is auto (#1528).
+#                             agy, the default is also "auto", which passes --mode auto.
+#                             "default" passes nothing, and any other mode passes
+#                             --mode MODE. Both skills refuse bypass, bypassPermissions,
+#                             --dangerously-skip-permissions,
+#                             --allow-dangerously-skip-permissions, and their one-token
+#                             forms with either CLI (#1528). Unattended land-experiment
+#                             runs skip web search and use docs/literature/ only (#1528).
 #   --max-budget-usd AMOUNT   Cap per-run spend via claude --max-budget-usd.
 #   --provider NAME           Drive each run with another provider's model: deepseek, muse
 #                             or zai (scripts/providers.toml, scripts/provider.py).
@@ -127,6 +127,10 @@ while [ "$#" -gt 0 ]; do
       permission_mode="$2"
       shift 2
       ;;
+    --permission-mode=*)
+      permission_mode="${1#--permission-mode=}"
+      shift
+      ;;
     --max-budget-usd)
       [ "$#" -ge 2 ] || usage
       max_budget="$2"
@@ -193,17 +197,16 @@ case "$cli" in
     ;;
 esac
 
-# next-issue reads text that anyone can write, so each of its tool calls gets a review (#1528).
-if [ "$skill" = next-issue ]; then
-  for arg in "$permission_mode" "${extra_args[@]+"${extra_args[@]}"}"; do
-    case "$arg" in
-      bypass|bypassPermissions|--dangerously-skip-permissions)
-        echo "next-issue refuses ${arg}: it reads issues that anyone can open" >&2
-        exit 2
-        ;;
-    esac
-  done
-fi
+# Both unattended skills keep permission checks on under either CLI (#1528).
+# Match one-token forms too, both via --permission-mode and after --.
+for arg in "$permission_mode" "${extra_args[@]+"${extra_args[@]}"}"; do
+  case "$arg" in
+    bypass|bypassPermissions|--dangerously-skip-permissions|--dangerously-skip-permissions=*|--allow-dangerously-skip-permissions|--allow-dangerously-skip-permissions=*|--permission-mode=bypass|--permission-mode=bypassPermissions|--mode=bypass|--mode=bypassPermissions)
+      echo "${skill} refuses ${arg}: unattended runs keep permission checks on" >&2
+      exit 2
+      ;;
+  esac
+done
 
 case "$max_runs" in
   ''|*[!0-9]*)
@@ -257,21 +260,18 @@ source "$scripts/agent_loop_worktree.sh"
 # "context: fork" would run it in a forked subagent, and claude -p streams almost nothing of
 # a forked subagent's work. Each run here already starts from an empty context.
 prompt="Run the ${skill} skill. Read .claude/skills/${skill}/SKILL.md and follow it here, in this session. Don't start it with the Skill tool or as a subagent: this process is already a fresh context, and its output streams to the terminal."
+if [ "$skill" = land-experiment ]; then
+  prompt="${prompt} This is an unattended run: do not search the web or fetch web pages. Build from registered datasets and literature pages already in docs/literature/ only."
+fi
 driver="anthropic"
 if [ "$cli" = agy ]; then
   # agy is the Antigravity CLI. Its installer puts it in ~/.gemini/bin, which may not be on
   # PATH. AGY names another binary.
   agy=${AGY:-$(command -v agy || printf '%s' "$HOME/.gemini/bin/agy")}
-  # The maintainer chose "bypass" as agy's default on 2026-12-02: with --mode auto missing
-  # from the account, agy asks for reviews that an unattended run can't give. next-issue
-  # reads issue text, so its default is auto, and the check above refuses bypass (#1528).
-  agy_default=bypass
-  if [ "$skill" = next-issue ]; then
-    agy_default=auto
-  fi
+  # Both skills default agy to auto so unattended runs keep permission checks on (#1528).
+  agy_default=auto
   case "${permission_mode:-$agy_default}" in
     auto) permission=(--mode auto) ;;
-    bypass|bypassPermissions) permission=(--dangerously-skip-permissions) ;;
     default) permission=() ;;
     *) permission=(--mode "$permission_mode") ;;
   esac
@@ -309,6 +309,9 @@ else
     --no-session-persistence
     --permission-mode "${permission_mode:-auto}"
   )
+  if [ "$skill" = land-experiment ]; then
+    cmd+=(--disallowedTools "WebSearch,WebFetch")
+  fi
   if [ -n "$max_budget" ]; then
     cmd+=(--max-budget-usd "$max_budget")
   fi
@@ -343,6 +346,8 @@ if [ "$here" != true ]; then
   set_paths
 fi
 cd "$place"
+# Mark unattended runs so skills skip web search and use local sources only (#1528).
+export OFO_UNATTENDED=1
 # The keys from .env that the skills' scripts read: Linear, and the data sources' fetchers.
 # A run gets no other key from .env, so it can't send one out (#1528). scripts/provider.py
 # reads a provider's key from .env itself.
@@ -374,9 +379,13 @@ fi
 # only this script, and the trap below decides what to do with it.
 set -m
 stopping=false
+announced=false
 woke=false
 job=""
 
+# The trap only sets flags. Bash 5.1 drops a SIGINT that comes while this trap runs. So the
+# main loop, not the trap, prints the message of the first Ctrl-C: when a person sees it,
+# the trap is done, and a second Ctrl-C runs the trap again (#1879).
 on_interrupt() {
   woke=true
   if [ "$stopping" = true ]; then
@@ -387,9 +396,16 @@ on_interrupt() {
     exit 130
   fi
   stopping=true
-  echo "stopping after run ${run} finishes (press Ctrl-C again to stop now)" >&2
 }
 trap on_interrupt INT
+
+# Print the message of the first Ctrl-C once, outside the trap.
+announce_stop() {
+  if [ "$stopping" = true ] && [ "$announced" != true ]; then
+    announced=true
+    echo "stopping after run ${run} finishes (press Ctrl-C again to stop now)" >&2
+  fi
+}
 
 run=0
 status=0
@@ -410,8 +426,16 @@ while :; do
   # The run reads no input: a job in the background that reads the terminal stops.
   ( "${cmd[@]}" < /dev/null | "${filter[@]}" --driver "$driver" --run "$run" ) &
   job=$!
-  # A trapped signal interrupts "wait" and sets "woke". Then wait again: bash keeps the
-  # run's status, so a second wait also gives it when the run ended at the same time.
+  # Wait in steps of at most 1 second while the run is alive. After each step, the loop
+  # prints the message of a first Ctrl-C. A trapped signal that comes just before "wait"
+  # starts can wait until that "wait" ends, so the step also limits that delay (#1879).
+  while kill -0 "$job" 2>/dev/null; do
+    announce_stop
+    sleep 1 &
+    wait "$!" || true
+  done
+  # The run has ended. A trapped signal interrupts "wait" and sets "woke". Then wait again:
+  # bash keeps the run's status, so a second wait also gives it.
   while :; do
     woke=false
     if wait "$job"; then
@@ -424,6 +448,7 @@ while :; do
     fi
   done
   job=""
+  announce_stop
 
   if [ "$status" -ne 0 ] && [ "$keep_going" != true ]; then
     exit "$status"

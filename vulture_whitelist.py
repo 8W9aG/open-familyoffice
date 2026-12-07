@@ -164,3 +164,14 @@ _.clark_west  # unused function (open_familyoffice/premium_forecasts.py)
 _.swatch  # unused property (open_familyoffice/tearsheet_members.py): templates/_tearsheet.html
 _.varies  # unused property (open_familyoffice/tearsheet_members.py): templates/_tearsheet.html
 _.noun  # unused property (open_familyoffice/ticker_index.py): templates/_tickers.html (#1364)
+# A contract strategy's daily closes, tested now, read first by #1663's rule (#1496).
+_.daily_closes  # unused function (open_familyoffice/event_contracts.py)
+# The FOMC overlay model's shift of the eves, which tests/test_fomc_overlay.py checks (#1856).
+_.rotate  # unused function (scripts/fomc_overlay_model.py)
+# Multi-story Damodaran DCF valuation and proper scoring public API (#800).
+_.scenario_values  # unused variable (open_familyoffice/dcf.py)
+_.revenue_bucket  # unused function (open_familyoffice/dcf.py)
+_.score_stories  # unused function (open_familyoffice/dcf.py)
+# Research report fields read only by the ticker page and index templates (#1706).
+_.written_date  # unused variable (open_familyoffice/research/reports.py): templates/_ticker.html
+_.report_quarter  # unused variable (open_familyoffice/ticker_index.py): templates/_tickers.html

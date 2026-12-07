@@ -1,0 +1,9 @@
+name: iShares MSCI Brazil ETF
+market: equities
+venue: NYSE Arca
+regulated: true
+currency: USD
+sources:
+  - dataset: yahoo-finance
+    symbol: EWZ
+team: Brazil

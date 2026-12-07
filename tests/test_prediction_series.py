@@ -14,7 +14,16 @@ from pathlib import Path
 
 import pytest
 
-from open_familyoffice import costs, fetchers, kalshi, polymarket, prediction_series, tick, web
+from open_familyoffice import (
+    costs,
+    fetchers,
+    kalshi,
+    polymarket,
+    polymarket_prices,
+    prediction_series,
+    tick,
+    web,
+)
 from open_familyoffice.prediction_series import Listed, Member, members, membership, patient
 from open_familyoffice.schedule import DAILY, HOURLY
 from open_familyoffice.store import Bar, Store
@@ -365,6 +374,16 @@ def test_a_polymarket_series_lists_closed_then_open_events_by_page():
     assert asked[1].endswith("&after_cursor=k1") and "closed=false" in asked[2]
 
 
+def test_a_polymarket_series_leaves_out_a_market_with_no_condition_id():
+    first = POLY["events"]["events"][0]
+    blank = first["markets"][0] | {"conditionId": ""}
+    unset = {k: v for k, v in first["markets"][0].items() if k != "conditionId"}
+    event = first | {"markets": [blank, *first["markets"], unset]}
+    pages = {"closed": [{"events": [event]}], "open": [{"events": []}]}
+    read, _ = _poly_reader(pages)
+    assert list(polymarket.series_markets("series_id", "41", read)) == [UP15]
+
+
 def test_a_polymarket_series_listing_stops_after_the_most_pages(monkeypatch):
     monkeypatch.setattr(web, "MAX_PAGES", 2)
     with pytest.raises(RuntimeError, match="^Polymarket tag_slug=x events: no short page"):
@@ -390,6 +409,21 @@ def test_a_polymarket_series_records_each_market_and_returns_its_membership(tmp_
     polymarket.fetch("series:btc-up-or-down-daily", DAILY, None, read, root=tmp_path)
     assert not any(UP15 in url for url in asked)  # settled: not read again
     assert any(f"condition={UP16}" in url for url in asked)
+
+
+def test_a_polymarket_series_reads_an_open_market_from_its_last_bar(tmp_path, monkeypatch):
+    seen = {}
+
+    def market_bars(condition, market, last, read):
+        seen[condition] = last
+        return []
+
+    monkeypatch.setattr(polymarket, "_market_bars", market_bars)
+    store, when = Store(tmp_path), datetime(2025, 3, 14, tzinfo=UTC)
+    store.record(Source("polymarket", UP16), [Bar(when.isoformat(), {"price": 0.5})], when)
+    read, _ = _poly_reader()
+    polymarket.fetch("series:btc-up-or-down-daily", DAILY, None, read, root=tmp_path)
+    assert seen == {UP15: None, UP16: when.isoformat()}
 
 
 def test_a_polymarket_market_with_no_dates_is_left_out(tmp_path):
@@ -427,17 +461,21 @@ def test_each_registered_prediction_series_is_a_series_with_its_venue_fees():
             assert kalshi.is_series(source.symbol) and t.regulated, t.id
             assert t.fees == "kalshi"
         else:
-            assert source.dataset == polymarket.DATASET, t.id
+            assert source.dataset in (polymarket.DATASET, polymarket_prices.DATASET), t.id
             assert source.symbol.partition(":")[0] in polymarket.SERIES, t.id
             assert not t.regulated and t.currency == "USDC", t.id
 
 
-def test_the_tick_pulls_each_prediction_series_daily():
+def test_the_tick_pulls_each_prediction_series_daily_unless_an_hourly_strategy_reads_it():
     registry = load()
     needed = tick.needs(registry, graphs=[])
+    hourly = {x for s in registry.strategies.values()
+              if s.status in tick.ACTIVE and s.horizon == HOURLY
+              for t in s.tickers for x in registry.tickers[t].sources}  # fmt: skip
     for t in registry.tickers.values():
         if t.market == PREDICTION:
-            assert needed[(t.sources[0], DAILY)] == DAILY, t.id
+            want = HOURLY if t.sources[0] in hourly else DAILY
+            assert needed[(t.sources[0], DAILY)] == want, t.id
     assert (Source(kalshi.DATASET, "KXFED"), HOURLY) not in needed
 
 
@@ -453,18 +491,21 @@ def test_the_tick_gives_a_series_the_root(tmp_path):
     assert statuses == {"kalshi/KXFED": "ok"} and seen == {"KXFED": tmp_path}
 
 
-def test_an_hourly_strategy_pulls_its_prediction_series_daily():
+def test_an_hourly_strategy_pulls_its_prediction_series_each_hour_with_daily_bars():
     import dataclasses
 
     registry = load()
+    base = next(iter(registry.strategies.values()))
     hourly = dataclasses.replace(
-        next(iter(registry.strategies.values())),
-        id="hourly-contracts", horizon=HOURLY, status="prelive",
+        base, id="hourly-contracts", horizon=HOURLY, status="prelive",
         tickers=("KALSHI-FED", "SPY"), datasets=(),
     )  # fmt: skip
-    registry = dataclasses.replace(registry, strategies={hourly.id: hourly})
+    daily = dataclasses.replace(hourly, id="daily-contracts", horizon=DAILY,
+                                tickers=("KALSHI-CPI",))  # fmt: skip
+    registry = dataclasses.replace(registry, strategies={hourly.id: hourly, daily.id: daily})
     needed = tick.needs(registry, graphs=[])
     fed = registry.tickers["KALSHI-FED"].sources[0]
-    assert needed[(fed, DAILY)] == DAILY
+    assert needed[(fed, DAILY)] == HOURLY  # its bars stay daily, but it is due each hour (#1812)
     assert (fed, HOURLY) not in needed
+    assert needed[(registry.tickers["KALSHI-CPI"].sources[0], DAILY)] == DAILY
     assert needed[(registry.tickers["SPY"].sources[0], HOURLY)] == HOURLY

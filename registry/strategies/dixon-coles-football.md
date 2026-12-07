@@ -4,7 +4,7 @@
 
 - **Claim:** A Dixon-Coles score model of English football finds bets that beat the bookmakers' pre-match odds.
 - **Rule:** Bet 1% of the bankroll on any outcome whose model probability is over 1.10 times the bookmaker's implied probability.
-- **Result:** Sharpe -1.31 and -57.3% a year, against bills' +1.9% a year, from 2000 to 2026, with a drawdown of 100%; rejected.
+- **Result:** Sharpe -1.63 and -60.6% a year, against bills' +1.9% a year, from 2000 to 2026, with a drawdown of 100%; rejected.
 
 ## Hypothesis
 
@@ -32,3 +32,5 @@ Dixon & Coles (1997) model association football scores as a bivariate Poisson pr
 | Mean closing line value (CLV, n = 16,340) | −5.30% | 27.2% of bets beat the Shin closing line |
 
 **Interpretation:** Tested causally over 26 modern seasons, the score-only Dixon–Coles model loses decisively to Shin de-margined closing odds on both proper scoring rules (Diebold–Mariano z > +17) and suffers adverse selection: betting when `p_model * o_pre > 1.10` tilts toward fixtures where bookmakers price non-score information (lineups, injuries, rotation, underlying shot quality) that past final scores miss, producing −7.74% ROI versus −6.74% for random betting and −5.21% for backing the favourite.
+
+**2026-12-06 (#1443):** Rerun after `BbAv`/`BbMx` (2005/06–2018/19) were mapped to `Avg`/`Max`. Because this rule prefers `Avg` odds, 2005/06–2018/19 matches now bet at `Avg` (wider bookmaker margin) rather than falling back to `PS`/`B365`, giving 20,510 bets, −10.30% ROI (random-bet null −8.16%, favourite −5.95%), −8.44% mean CLV (16.2% beat closing line), and bankroll Sharpe −1.63 (−60.6%/yr, drawdown −100%). Verdict remains `rejected`.

@@ -1,0 +1,32 @@
+name: Buy a Kalshi Fed, CPI or payrolls side at its five-day low, only between releases
+description: "A revision of kalshi-hourly-dip-buy, whose dips in a market's last month were often news. Each hour, for each Kalshi Fed, CPI and payrolls market that closes from 7 to 30 days later and traded in the last hour, it compares the last traded price with the market's earlier trades of the last 5 days. When the yes side is at its 5-day low it buys yes, and when the no side is at its low it buys no, at a price from 15c to 85c, with 2% of the bankroll, as a taker who pays Kalshi's fee within the hour. It doesn't buy in a market's last week, when the news on its release arrives. It holds each contract to its payout. The benchmark is cash. It is prelive: it trades nothing until promoted."
+horizon: hourly
+status: prelive
+tickers: [KALSHI-FED, KALSHI-CPI, KALSHI-PAYROLLS]
+benchmark: cash
+family: kalshi-hourly-dip-buy
+parameters:
+  days_to_close: 30
+  min_days: 7
+  lookback: 5
+  fresh: 1
+  low: 0.15
+  high: 0.85
+  stake: 0.02
+source:
+  cite: Dujava (2026)
+  sample_end: 2026-01-01
+  published: 2026-04-17
+wanted:
+  - dataset: economic release calendar
+    provider: FRED (releases/dates)
+    access: key
+    adds: "The date of each CPI, payrolls and FOMC release, and of the indicators that come before it, such as ADP's payrolls."
+    expected: "A quiet span read from the real calendar, not from a fixed 7 days before a market closes, so that a dip after an earlier indicator is not taken as order pressure."
+    impact: medium
+  - dataset: historical order book
+    provider: Kalshi
+    access: paid
+    adds: "The best bid and ask with their sizes over each market's life, in place of trades alone."
+    expected: "Fills on the 6,834 of 7,179 orders that found no later taker trade on their side within the hour, which would lift the mean exposure of 0.75% over the harness's least of 1%."
+    impact: high

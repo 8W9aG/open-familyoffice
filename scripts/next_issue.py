@@ -1,11 +1,10 @@
 """Pick the next issue to work: from the next release, or pulled into it when it has none.
 
-The next release is the oldest open milestone. Its open issues are candidates when
-nobody has started them (Linear state Todo or Backlog) and an agent may work on them
-(``issue_state.py --check``). When there are none, every open issue without a milestone
-is a candidate instead. The exception is `area: models`: no new model until every
-configured model reaches its coverage target. Candidates rank by priority, then by the workstream
-that the release has served least, then oldest first.
+The next release is the oldest open milestone. Its open issues are candidates when nobody has
+started them (Linear: Todo or Backlog) and an agent may work on them (``issue_state.py --check``).
+When there are none, every open issue without a milestone is a candidate instead. The exception is
+`area: models`: no new model until every configured model reaches its coverage target. Candidates
+rank by priority, then by the workstream that the release has served least, then the oldest.
 
 An issue labelled ``muse`` is for Muse (``docs/muse.md``), not for this loop. It is never a
 candidate, never answered, and never listed as unprioritised.
@@ -20,9 +19,12 @@ stays open until the *Close merged issues* workflow runs, and its claim is alrea
 An answered issue comes before all of them. That is a started issue (In Progress or In
 Review) where an agent asked the maintainer something and stopped, and the maintainer has
 replied since. Agents and the maintainer comment from one account. So an agent's comment
-is one that starts with an agent's marker (:data:`AGENT_MARKS`), and any other comment is
-the maintainer's. An issue is answered when its newest comment is the maintainer's and an
-agent's comment comes before it.
+is one that starts with an agent's marker (``issue_comments.AGENT_MARKS``), and any other
+comment is the maintainer's. An issue is answered when its newest comment is the
+maintainer's and an agent's comment comes before it. An answered issue whose reply another
+agent has claimed is skipped (#1905). After 24 consecutive hours without a ``**Progress**``
+update from its holder, that claim is relinquished (#2125). An ``In Progress`` issue whose
+active claim is relinquished becomes a candidate again.
 
     python3 scripts/next_issue.py            # print the pick and the runners-up
     python3 scripts/next_issue.py --pull     # also add a pulled issue to the milestone
@@ -36,7 +38,6 @@ Needs `gh` and LINEAR_API_KEY. The `work-an-issue` skill takes over from the pic
 from __future__ import annotations
 
 import json
-import re
 import subprocess
 import sys
 from collections import Counter
@@ -44,7 +45,10 @@ from datetime import UTC, datetime
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
+import issue_comments  # noqa: E402
 import issue_state  # noqa: E402
+from claims import active_claim, claim_holder, reply_key  # noqa: E402
+from issue_comments import asked, claimant, reply_time, waiting_answer  # noqa: E402
 
 PRIORITIES = {"urgent": 1, "high": 2, "medium": 3, "low": 4}  # Linear's numbering
 NO_PRIORITY = 5
@@ -52,11 +56,6 @@ UNREAD_PRIORITY = "medium"  # anyone can open an issue: no agent reads an inelig
 STARTED = ("In Progress", "In Review")
 HELD_AREAS = ("area: models",)  # not pulled into a release (see the docstring)
 RUNNERS_UP = 4
-# How every agent comment starts. Most start with a bold marker, such as **Plan** or
-# **Question**. The others are the merge line of the next-issue skill, the fallback line of
-# issue_state.py, and the line that the Linear sync posts.
-QUESTION = "**Question**"  # how an agent's question to the maintainer starts
-AGENT_MARKS = ("**", "Merged in #", "Working on this.", "<!-- linear-linkback")
 
 
 def gh_json(*args: str):
@@ -150,48 +149,19 @@ def rank(candidates: list[dict], states: dict, served: Counter) -> list[dict]:
     return ordered
 
 
-def is_agent(body: str) -> bool:
-    """Whether a comment is an agent's: it starts with one of :data:`AGENT_MARKS`."""
-    return body.lstrip().startswith(AGENT_MARKS)
-
-
-def own(comments: list[dict]) -> list[dict]:
-    """The comments the maintainer's login wrote, agents' and the maintainer's own.
-
-    Anyone can comment on a public issue, so no one else's comment can answer a question
-    or hold an issue back. Agents post as the maintainer's login, so both kinds stay.
-    """
-    return [c for c in comments if (c.get("author") or {}).get("login") == issue_state.MAINTAINER]
-
-
-def waiting_answer(comments: list[dict]) -> str | None:
-    """The maintainer's reply that an agent hasn't acted on yet, else ``None``.
-
-    Only the maintainer's login's comments count (:func:`own`). The reply is the newest of
-    them, when it isn't an agent's and an agent's comment is before it.
-    """
-    comments = own(comments)
-    if not comments or is_agent(comments[-1]["body"]):
-        return None
-    if not any(is_agent(c["body"]) for c in comments[:-1]):
-        return None
-    return comments[-1]["body"]
-
-
-def asked(comments: list[dict]) -> bool:
-    """Whether the newest of the maintainer's login's comments is a ``**Question**``."""
-    comments = own(comments)
-    return bool(comments) and comments[-1]["body"].lstrip().startswith(QUESTION)
-
-
 def comments_of(number: str) -> list[dict]:
     """The issue's comments, oldest first."""
     view = gh_json("issue", "view", number, "--repo", issue_state.REPO, "--json", "comments")
     return view["comments"]
 
 
-def answered(states: dict) -> list[dict]:
-    """Started open issues with a reply that no agent has acted on, each with ``answer``."""
+def answered(states: dict, resumed: dict | None = None) -> list[dict]:
+    """Started open issues with a reply that no agent has acted on, each with ``answer``.
+
+    An issue whose reply already has a claim is left out, because another agent resumes it
+    (#1905). It stays answered until that agent posts its ``**Deviation**``. ``resumed`` gets
+    its number and the agent that holds the claim.
+    """
     out = []
     for number, linear in sorted(states.items()):
         if linear.get("state") not in STARTED:
@@ -200,24 +170,16 @@ def answered(states: dict) -> list[dict]:
                         "number,title,labels,createdAt,milestone,state,comments")  # fmt: skip
         comments = issue.pop("comments")
         reply = waiting_answer(comments) if issue["state"] == "OPEN" else None
-        if reply is not None and not for_muse(issue):
-            out.append(issue | {"answer": reply, "reply_at": reply_time(comments)})
+        if reply is None or for_muse(issue):
+            continue
+        at = reply_time(comments)
+        holder = claim_holder(reply_key(number, at))
+        if holder is not None and not issue_comments.is_relinquished(holder, comments):
+            if resumed is not None:
+                resumed[number] = claimant(holder)
+            continue
+        out.append(issue | {"answer": reply, "reply_at": at})
     return out
-
-
-def reply_time(comments: list[dict]) -> str:
-    """The time of the newest of the maintainer's login's comments.
-
-    The resume of an answered issue claims a branch named with this time (#6725). So each
-    reply is resumed by one agent, and a later reply can be resumed again.
-
-    Args:
-        comments: The issue's comments, oldest first, with an answer as the newest.
-
-    Returns:
-        The time, for example ``20261124T194025Z``.
-    """
-    return re.sub(r"[-:]", "", own(comments)[-1]["createdAt"])
 
 
 def claim_command(issue: dict) -> str:
@@ -249,15 +211,26 @@ def for_muse(issue: dict) -> bool:
     return issue_state.MUSE in labels(issue)
 
 
+def _relinquished(number: str) -> bool:
+    """Whether an In Progress issue's active claim is relinquished (#2125).
+
+    Args:
+        number: The issue's number.
+    """
+    active = active_claim(number)
+    return active is not None and issue_comments.claim_relinquished(active[2], comments_of(number))
+
+
 def unstarted(issues: list[dict], states: dict) -> list[dict]:
-    """Issues whose Linear state isn't In Progress or In Review, not held back, not Muse's."""
-    return [
-        i
-        for i in issues
-        if states.get(str(i["number"]), {}).get("state") not in STARTED
-        and issue_state.PROPOSED not in labels(i)
-        and not for_muse(i)
-    ]
+    """Issues ready for pickup: unstarted, or In Progress with a relinquished claim."""
+    out = []
+    for issue in issues:
+        if issue_state.PROPOSED in labels(issue) or for_muse(issue):
+            continue
+        state = states.get(str(issue["number"]), {}).get("state")
+        if state not in STARTED or (state == "In Progress" and _relinquished(str(issue["number"]))):
+            out.append(issue)
+    return out
 
 
 LINKS = """query($n: Int!, $owner: String!, $name: String!) {
@@ -321,33 +294,47 @@ def choose() -> dict:
     states = linear_states()
     in_release = open_issues(milestone) if milestone else []
     released = gh_json(
-        "issue",
-        "list",
-        "--repo",
-        issue_state.REPO,
-        "--state",
-        "all",
-        "--limit",
-        "1000",
-        "--json",
-        "labels",
+        "issue", "list", "--repo", issue_state.REPO, "--state", "all",
+        "--limit", "1000", "--json", "labels",
         *(["--milestone", milestone] if milestone else []),
-    )
-    served, blocked, merged = Counter(area(i) for i in released), {}, {}
-    replied, rest = pick(rank(answered(states), states, served), blocked, merged)
+    )  # fmt: skip
+    served, blocked, merged, resumed = Counter(area(i) for i in released), {}, {}, {}
+    links = {"blocked": blocked, "merged": merged, "resumed": resumed}
+    replied, rest = pick(rank(answered(states, resumed), states, served), blocked, merged)
+    best, others, pulled = unstarted_pick(in_release, states, served, blocked, merged)
     if replied is not None:
-        _, normal = pick(rank(unstarted(in_release, states), states, served), blocked, merged)
-        others = (rest + normal)[:RUNNERS_UP]
+        normal = ([best] if best is not None else []) + others
         return {"milestone": milestone, "pulled": False, "resume": True, "pick": replied,
-                "runners_up": others, "blocked": blocked, "merged": merged}  # fmt: skip
-    best, others = pick(rank(unstarted(in_release, states), states, served), blocked, merged)
-    pulled = False
-    if best is None:
-        backlog = [i for i in open_issues(None) if area(i) not in HELD_AREAS]
-        best, others = pick(rank(unstarted(backlog, states), states, served), blocked, merged)
-        pulled = best is not None
+                "runners_up": (rest + normal)[:RUNNERS_UP]} | links  # fmt: skip
     return {"milestone": milestone, "pulled": pulled, "resume": False, "pick": best,
-            "runners_up": others, "blocked": blocked, "merged": merged}  # fmt: skip
+            "runners_up": others} | links  # fmt: skip
+
+
+def unstarted_pick(
+    in_release: list[dict], states: dict, served: Counter, blocked: dict, merged: dict
+) -> tuple[dict | None, list[dict], bool]:
+    """The pick from the release, else from the backlog, its runners-up, and if it was pulled.
+
+    An answered pick uses this for its runners-up too, so they come from the backlog when the
+    release has no candidate (#1905).
+
+    Args:
+        in_release: The open issues of the next release.
+        states: The Linear state of each issue, by number.
+        served: How many issues of each area the release has.
+        blocked: Gets each skipped issue's open blockers, as :func:`pick` says.
+        merged: Gets each skipped issue's merged closing PRs, as :func:`pick` says.
+
+    Returns:
+        The pick or ``None``, up to :data:`RUNNERS_UP` runners-up, and whether the pick came
+        from the backlog.
+    """
+    best, others = pick(rank(unstarted(in_release, states), states, served), blocked, merged)
+    if best is not None:
+        return best, others, False
+    backlog = [i for i in open_issues(None) if area(i) not in HELD_AREAS]
+    best, others = pick(rank(unstarted(backlog, states), states, served), blocked, merged)
+    return best, others, best is not None
 
 
 def unprioritised(issues: list[dict], states: dict) -> list[dict]:
@@ -397,22 +384,9 @@ def describe(issue: dict) -> str:
 def pull_into(milestone: str, issue: dict) -> None:
     """Add ``issue`` to ``milestone`` and give it the release label."""
     version = milestone.lstrip("v")
-    subprocess.run(
-        [
-            "gh",
-            "issue",
-            "edit",
-            str(issue["number"]),
-            "--repo",
-            issue_state.REPO,
-            "--milestone",
-            milestone,
-            "--add-label",
-            f"release: {version}",
-        ],
-        check=True,
-        capture_output=True,
-    )
+    args = ["gh", "issue", "edit", str(issue["number"]), "--repo", issue_state.REPO,
+            "--milestone", milestone, "--add-label", f"release: {version}"]  # fmt: skip
+    subprocess.run(args, check=True, capture_output=True)
 
 
 def release_due(hours: float = 24.0, now: datetime | None = None) -> str | None:
@@ -447,11 +421,29 @@ def unprioritised_lines(issues: list[dict], states: dict) -> list[str]:
 
 
 def preflight() -> list[str]:
-    """Return only actionable lines for release age and unprioritised issues (#1448)."""
+    """Return only actionable lines: release age, unprioritised issues, missing papers (#1448)."""
+    from open_familyoffice import unit_papers  # the package: only the preflight needs it
+
     lines = [due] if (due := release_due()) else []
-    return lines + [
-        f"unprioritised: {line}" for line in unprioritised_lines(open_issues_all(), linear_states())
-    ]
+    waiting = unprioritised_lines(issues := open_issues_all(), linear_states())
+    return lines + [f"unprioritised: {line}" for line in waiting] + unit_papers.unissued(issues)
+
+
+def skipped_lines(result: dict) -> list[str]:
+    """One line for each issue that :func:`choose` skipped: blocked, merged or resumed.
+
+    Args:
+        result: What :func:`choose` returns.
+    """
+    lines = []
+    for kind, found in (("blocked", "blocked by"), ("merged", "merged in")):
+        for number, numbers in result.get(kind, {}).items():
+            done = ", not closed yet" if kind == "merged" else ""
+            listed = ", ".join(f"#{n}" for n in numbers)
+            lines.append(f"  skipped #{number}: {found} {listed}{done}")
+    for number, agent in result.get("resumed", {}).items():
+        lines.append(f"  skipped #{number}: answered, and resumed by {agent}")
+    return lines
 
 
 def main() -> None:
@@ -485,10 +477,8 @@ def main() -> None:
     for issue in result["runners_up"]:
         print(f"  then: {describe(issue)}")
         print(f"    {claim_command(issue)}")
-    for number, by in result.get("blocked", {}).items():
-        print(f"  skipped #{number}: blocked by {', '.join(f'#{b}' for b in by)}")
-    for number, prs in result.get("merged", {}).items():
-        print(f"  skipped #{number}: merged in {', '.join(f'#{p}' for p in prs)}, not closed yet")
+    for line in skipped_lines(result):
+        print(line)
     if result["pulled"] and "--pull" in sys.argv and result["milestone"]:
         pull_into(result["milestone"], result["pick"])
         print(f"Added #{result['pick']['number']} to {result['milestone']}.")

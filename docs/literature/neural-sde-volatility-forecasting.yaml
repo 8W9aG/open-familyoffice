@@ -1,0 +1,5 @@
+title: Mean-Reverting Neural Controlled SDEs for Volatility
+credit: Dhan, Bhambu & Natarajan, 2026
+section: Forecasts, calibration and scoring
+status: not applicable
+why: Beats ten neural models on a 21-day rolling volatility of six series, with no HAR, GARCH or EWMA baseline and no trading test. In SPY a better variance forecast moved the net Sharpe ratio by 0.01.

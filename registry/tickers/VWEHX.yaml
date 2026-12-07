@@ -1,0 +1,8 @@
+name: Vanguard High-Yield Corporate Fund, Investor Shares
+market: bonds
+venue: Vanguard (open-end mutual fund, priced once a day at its net asset value)
+regulated: true
+currency: USD
+sources:
+  - dataset: yahoo-finance
+    symbol: VWEHX

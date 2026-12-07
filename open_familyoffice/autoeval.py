@@ -169,9 +169,12 @@ def _contracts(registry: Registry, store: Store, unit: Strategy, now: datetime,
     if step is None:
         raise ValueError(f"{unit.id} has no contract step() in strategies/")
     sources = event_replay.series_of(registry, unit)
-    return event_replay.evaluate(unit, event_replay.load(store, sources, now), step, now,
-                                 bill_records=store.records(RISK_FREE, DAILY),
-                                 family=family)  # fmt: skip
+    contracts = event_replay.load(store, sources, now, event_replay.venues_of(registry, [unit]))
+    # DAILY is the default of records(), so a mutant that drops it is equivalent.
+    bills = store.records(RISK_FREE, DAILY)  # pragma: no mutate
+    signals = event_replay.signal_records(store, unit)
+    return event_replay.evaluate(unit, contracts, step, now, bill_records=bills, family=family,
+                                 signals=signals)  # fmt: skip
 
 
 def trials_before(ledger: Ledger, family: str) -> FamilyOf:
@@ -232,8 +235,8 @@ def missing(registry: Registry, store: Store, unit: Strategy) -> list[str]:
             if not football.has(store.root, sym := registry.tickers[t].sources[0].symbol)
         ]
     if event_replay.is_contracts(registry, unit):
-        return [f"{s.dataset}/{s.symbol}" for s in event_replay.series_of(registry, unit)
-                if not store.bars(s)]  # fmt: skip
+        read = [*event_replay.series_of(registry, unit), *unit.datasets]
+        return [f"{s.dataset}/{s.symbol}" for s in read if not store.bars(s)]
     found, optional = records(registry, store, [unit]), harness_series(registry, unit)
     return [f"{s.dataset}/{s.symbol}" for s, lines in found.items()
             if s not in optional and not lines]  # fmt: skip

@@ -6,3 +6,5 @@ currency: USD
 sources:
   - dataset: spinco-prices
     symbol: "1803599"
+  - dataset: sec-xbrl
+    symbol: "1803599"

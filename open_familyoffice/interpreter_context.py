@@ -19,7 +19,8 @@ from typing import Any
 
 import numpy as np
 
-from open_familyoffice import fxcarry, pair_reads, wikipedia
+from open_familyoffice import cup_reads, dcf_reads, emotion_reads, fxcarry, greenwald, pair_reads
+from open_familyoffice import wikipedia as wikipedia
 from open_familyoffice.actions import DIVIDEND, total_index
 from open_familyoffice.bartime import acting, event_stamps, hours, in_window, month_days, weekend
 from open_familyoffice.feed import Readings as Feed
@@ -30,23 +31,19 @@ from open_familyoffice.tracks import _extend_track as _extend_track
 from open_familyoffice.tracks import _Track as _Track
 
 CLOSE, VALUE = "Close", "value"  # the fields that price and series read by default
-INPUTS = ("price", "series", "clock", *MONTH_DAYS, "filed", "text", "insider", "views", "carry",
-          "earnings", "member", "since", "ticker")  # fmt: skip
+INPUTS = ("price", "series", "clock", *MONTH_DAYS, "filed", "text", "insider", "views",
+          "carry", "earnings", "greenwald", "narrative", "piotroski", "member", "since",
+          "ticker", "emotion", "cup")  # fmt: skip
 # The inputs that read one value at each of the ticker's bars with a close (#1074, #1188).
 BAR_INPUTS = ("price", "clock", *MONTH_DAYS, "insider", "views", "carry", "since",
-              *EVENT_WINDOWS, "ticker")  # fmt: skip
+              *EVENT_WINDOWS, "ticker", "emotion", "cup")  # fmt: skip
 # Seconds after its time, the day's end, that a views bar with no known release is public.
 VIEWS_LATE = BACKFILL[wikipedia.DATASET].total_seconds()
 BARS, OWN = "bars", "series"  # the clocks of a node (clock_of). "" is a node with no input.
 Node = Mapping[str, Any]
-_EXTRA_FIELDS = {
-    "filed": ("field", VALUE),
-    "insider": ("field", VALUE),
-    "text": ("field", VALUE),
-    "earnings": ("field", VALUE),
-    "member": ("index", "member"),
-    "since": ("event", "days"),
-}
+_EXTRA_FIELDS = {"filed": ("field", VALUE), "insider": ("field", VALUE), "text": ("field", VALUE),
+                 "earnings": ("field", VALUE), "member": ("index", "member"),
+                 "since": ("event", "days")}  # fmt: skip
 
 
 class Short(Exception):  # noqa: N818 (not an error: a value can't be read yet)
@@ -306,17 +303,22 @@ class Context:
             args: The input's fields.
 
         Returns:
-            The values, oldest first, and the count from the start that are visible. On the
-            ticker's bars, a ``series`` is :meth:`aligned`. At an earlier bar's time
-            (``asof``), only the values visible then count. A ``ticker`` is
-            :func:`pair_reads.aligned`. ``views`` is the ticker's article's views, aligned
-            as a ``series`` is (:meth:`views`). ``carry`` is :func:`fxcarry.on_bars`. Any other
-            input counts all.
+            The values, oldest first, and the visible count. On the ticker's bars, ``series`` is
+            :meth:`aligned`; at ``asof``, only values visible then count. ``ticker`` uses
+            ``pair_reads``, ``views`` uses :meth:`views`, and ``carry``/``emotion``/``cup``/
+            ``greenwald``/``piotroski`` delegate to their read helpers.
         """
         if op == "ticker":  # another ticker's close, on this ticker's bars (#1188)
             return pair_reads.aligned(self, args["id"])
-        if op in ("views", "carry"):
-            xs = self.views() if op == "views" else fxcarry.on_bars(self)
+        if op in ("views", "carry", "emotion", "cup", "greenwald", "narrative", "piotroski"):
+            from open_familyoffice import piotroski_reads
+
+            xs = (self.views() if op == "views" else fxcarry.on_bars(self) if op == "carry"
+                  else cup_reads.on_bars(self, args["field"]) if op == "cup"
+                  else greenwald.read(self, args) if op == "greenwald"
+                  else dcf_reads.read(self, args) if op == "narrative"
+                  else piotroski_reads.read(self, args) if op == "piotroski"
+                  else emotion_reads.on_bars(self, args["name"]))  # fmt: skip
             return xs, len(xs)
         if op == "series" and self.on_bars:
             xs = self.aligned(args)
@@ -361,18 +363,10 @@ class Context:
             weekdays = key[2] == "True"
             return (
                 self.data.ticker(self.ticker),
-                (
-                    (
-                        lambda bs: [
-                            float(b.values[CLOSE])
-                            for b in bs
-                            if CLOSE in b.values and not weekend(b.time)
-                        ]
-                    )
-                    if weekdays
-                    else (lambda bs: [float(b.values[CLOSE]) for b in bs if CLOSE in b.values])
-                ),
-            )
+                (lambda bs: [float(b.values[CLOSE]) for b in bs
+                             if CLOSE in b.values and not weekend(b.time)]) if weekdays
+                else (lambda bs: [float(b.values[CLOSE]) for b in bs if CLOSE in b.values]),
+            )  # fmt: skip
         fld = key[2]
         return (
             self._series_bars(key[0], key[1]),

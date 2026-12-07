@@ -1,12 +1,10 @@
 name: Ether in US dollars
 market: crypto
-venue: Yahoo Finance's composite of crypto exchanges
-regulated: false
+venue: Coinbase Exchange
+regulated: true
 currency: USD
 fees: coinbase-advanced-us
 sources:
-  - dataset: yahoo-finance
+  - dataset: coinbase-exchange
     symbol: ETH-USD
-hourly:
-  dataset: coinbase-exchange
-  symbol: ETH-USD
+wikipedia: "Ethereum"

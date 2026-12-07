@@ -1,0 +1,112 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 455" width="760" height="455" role="img">
+<title>A histogram of 10,000 Sharpe ratios from 0.26 to 0.52, centred near 0.39. A line marks the rule&#x27;s 0.46, in the right tail. Lines also mark SPY at 1 alone, 0.40, and the extra unit on the day before each eve, 0.40, and on the day after, 0.34.</title>
+<style>:root{--surface:#fcfcfb;--ink:#0b0b0b;--ink2:#52514e;--muted:#6b6a66;--neutral:#8a8985;--wash:#d9d8d2;--grid:#e8e7e2;--axis:#bdbcb5;--c1:#2a78d6;--c2:#eb6834;--c3:#1baf7a}@media (prefers-color-scheme: dark){:root{--surface:#1a1a19;--ink:#f0efec;--ink2:#c3c2b7;--muted:#a3a299;--neutral:#8f8e86;--wash:#3f3f3b;--grid:#2c2c2a;--axis:#55554f;--c1:#3987e5;--c2:#d95926;--c3:#199e70}}
+.bg{fill:var(--surface)}
+text{font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;fill:var(--ink2);font-size:12px}
+.title{fill:var(--ink);font-size:17px;font-weight:600}
+.sub{font-size:13px}
+.head{fill:var(--ink);font-size:13px;font-weight:600}
+.ink{fill:var(--ink)}
+.small{fill:var(--muted);font-size:11px}
+.grid{stroke:var(--grid);stroke-width:1}
+.axis{stroke:var(--axis);stroke-width:1}
+.dip{stroke:var(--neutral);stroke-width:1}
+.curve{fill:none;stroke:var(--ink);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.line{fill:none;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.range{stroke-width:2;stroke-linecap:round}
+.ring{stroke:var(--surface);stroke-width:2}
+.open{fill:var(--surface);stroke-width:2}
+.soft{opacity:.25}
+.ridge path{vector-effect:non-scaling-stroke}
+@media (prefers-reduced-motion: reduce){*{animation:none!important}}
+.bg2{fill:var(--surface)}
+.mesh{fill:none;stroke:var(--surface);stroke-width:.7;stroke-opacity:.8}
+.contour{stroke:var(--ink);stroke-width:2;stroke-linecap:round}
+.dipfloor{stroke:var(--ink);stroke-width:1.4;stroke-opacity:.75}
+.fc1{fill:var(--c1)}.fc2{fill:var(--c2)}.fc3{fill:var(--c3)}
+.fneutral{fill:var(--neutral)}.fwash{fill:var(--wash)}
+.sc1{stroke:var(--c1)}.sc2{stroke:var(--c2)}.sc3{stroke:var(--c3)}
+.sneutral{stroke:var(--neutral)}.swash{stroke:var(--wash)}
+</style>
+<rect class="bg" width="760" height="455" rx="10"/>
+<text x="20.0" y="30.0" class="title">Only 1.5% of 10,000 sets of random days, and 1.9% of shifted</text>
+<text x="20.0" y="53.0" class="title">eves, give the extra unit a Sharpe ratio as high as the eves&#x27; 0.46</text>
+<text x="20.0" y="73.0" class="sub">The Sharpe ratio over bills, before costs, of SPY at 1 with the extra unit on 211</text>
+<text x="20.0" y="91.0" class="sub">random days that are not eves, from 2000 to 2026; lines mark the eves and neighbours</text>
+<path class="grid" d="M68.0 363.0L658.0 363.0"/>
+<text x="61.0" y="367.0" class="small" text-anchor="end">0</text>
+<path class="grid" d="M68.0 349.2L658.0 349.2"/>
+<text x="61.0" y="353.2" class="small" text-anchor="end">100</text>
+<path class="grid" d="M68.0 335.5L658.0 335.5"/>
+<text x="61.0" y="339.5" class="small" text-anchor="end">200</text>
+<path class="grid" d="M68.0 321.8L658.0 321.8"/>
+<text x="61.0" y="325.8" class="small" text-anchor="end">300</text>
+<path class="grid" d="M68.0 308.0L658.0 308.0"/>
+<text x="61.0" y="312.0" class="small" text-anchor="end">400</text>
+<path class="grid" d="M68.0 294.2L658.0 294.2"/>
+<text x="61.0" y="298.2" class="small" text-anchor="end">500</text>
+<path class="grid" d="M68.0 280.5L658.0 280.5"/>
+<text x="61.0" y="284.5" class="small" text-anchor="end">600</text>
+<path class="grid" d="M68.0 266.8L658.0 266.8"/>
+<text x="61.0" y="270.8" class="small" text-anchor="end">700</text>
+<path class="grid" d="M68.0 253.0L658.0 253.0"/>
+<text x="61.0" y="257.0" class="small" text-anchor="end">800</text>
+<path class="grid" d="M68.0 239.2L658.0 239.2"/>
+<text x="61.0" y="243.2" class="small" text-anchor="end">900</text>
+<path class="grid" d="M68.0 225.5L658.0 225.5"/>
+<text x="61.0" y="229.5" class="small" text-anchor="end">1000</text>
+<path class="grid" d="M68.0 211.8L658.0 211.8"/>
+<text x="61.0" y="215.8" class="small" text-anchor="end">1100</text>
+<path class="grid" d="M68.0 198.0L658.0 198.0"/>
+<text x="61.0" y="202.0" class="small" text-anchor="end">1200</text>
+<path class="grid" d="M68.0 184.2L658.0 184.2"/>
+<text x="61.0" y="188.2" class="small" text-anchor="end">1300</text>
+<path class="grid" d="M68.0 170.5L658.0 170.5"/>
+<text x="61.0" y="174.5" class="small" text-anchor="end">1400</text>
+<path class="grid" d="M68.0 156.8L658.0 156.8"/>
+<text x="61.0" y="160.8" class="small" text-anchor="end">1500</text>
+<path class="grid" d="M68.0 143.0L658.0 143.0"/>
+<text x="61.0" y="147.0" class="small" text-anchor="end">1600</text>
+<text x="68.0" y="135.0" class="head">Random placebo days, count</text>
+<rect class="fneutral" x="69.0" y="362.9" width="19.9" height="0.1" rx="1.5"/>
+<rect class="fneutral" x="90.9" y="362.3" width="19.9" height="0.7" rx="1.5"/>
+<rect class="fneutral" x="112.7" y="361.8" width="19.9" height="1.2" rx="1.5"/>
+<rect class="fneutral" x="134.6" y="359.3" width="19.9" height="3.7" rx="1.5"/>
+<rect class="fneutral" x="156.4" y="356.8" width="19.9" height="6.2" rx="1.5"/>
+<rect class="fneutral" x="178.3" y="352.4" width="19.9" height="10.6" rx="1.5"/>
+<rect class="fneutral" x="200.1" y="337.8" width="19.9" height="25.2" rx="1.5"/>
+<rect class="fneutral" x="222.0" y="322.6" width="19.9" height="40.4" rx="1.5"/>
+<rect class="fneutral" x="243.8" y="297.4" width="19.9" height="65.6" rx="1.5"/>
+<rect class="fneutral" x="265.7" y="264.6" width="19.9" height="98.4" rx="1.5"/>
+<rect class="fneutral" x="287.5" y="242.4" width="19.9" height="120.6" rx="1.5"/>
+<rect class="fneutral" x="309.4" y="221.7" width="19.9" height="141.3" rx="1.5"/>
+<rect class="fneutral" x="331.2" y="201.7" width="19.9" height="161.3" rx="1.5"/>
+<rect class="fneutral" x="353.1" y="189.5" width="19.9" height="173.5" rx="1.5"/>
+<rect class="fneutral" x="374.9" y="209.6" width="19.9" height="153.4" rx="1.5"/>
+<rect class="fneutral" x="396.8" y="235.8" width="19.9" height="127.2" rx="1.5"/>
+<rect class="fneutral" x="418.6" y="267.9" width="19.9" height="95.1" rx="1.5"/>
+<rect class="fneutral" x="440.5" y="294.5" width="19.9" height="68.5" rx="1.5"/>
+<rect class="fneutral" x="462.3" y="323.7" width="19.9" height="39.3" rx="1.5"/>
+<rect class="fneutral" x="484.2" y="339.8" width="19.9" height="23.2" rx="1.5"/>
+<rect class="fneutral" x="506.0" y="350.9" width="19.9" height="12.1" rx="1.5"/>
+<rect class="fneutral" x="527.9" y="358.6" width="19.9" height="4.4" rx="1.5"/>
+<rect class="fneutral" x="549.7" y="360.9" width="19.9" height="2.1" rx="1.5"/>
+<rect class="fneutral" x="571.6" y="362.4" width="19.9" height="0.6" rx="1.5"/>
+<rect class="fneutral" x="593.4" y="363.0" width="19.9" height="0.0" rx="1.5"/>
+<rect class="fneutral" x="615.3" y="362.9" width="19.9" height="0.1" rx="1.5"/>
+<rect class="fneutral" x="637.1" y="363.0" width="19.9" height="0.0" rx="1.5"/>
+<path class="line sc1" d="M502.2 143.0L502.2 363.0"/>
+<text x="506.2" y="157.0" class="small">Eves 0.46</text>
+<path class="line sneutral" d="M373.4 143.0L373.4 363.0"/>
+<text x="369.4" y="170.0" class="small" text-anchor="end">SPY at 1</text>
+<path class="line sc2" d="M378.2 143.0L378.2 363.0"/>
+<text x="382.2" y="183.0" class="small">Day before</text>
+<path class="line sc3" d="M245.3 143.0L245.3 363.0"/>
+<text x="249.3" y="196.0" class="small">Day after</text>
+<text x="155.4" y="379.0" class="small" text-anchor="middle">0.30</text>
+<text x="264.7" y="379.0" class="small" text-anchor="middle">0.35</text>
+<text x="373.9" y="379.0" class="small" text-anchor="middle">0.40</text>
+<text x="483.2" y="379.0" class="small" text-anchor="middle">0.45</text>
+<text x="592.4" y="379.0" class="small" text-anchor="middle">0.50</text>
+<text x="363.0" y="394.0" class="small" text-anchor="middle">Sharpe ratio over bills, before costs</text>
+</svg>

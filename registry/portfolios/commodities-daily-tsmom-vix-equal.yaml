@@ -1,0 +1,7 @@
+name: Monthly commodity trend and gold on VIX spikes, equal weights
+description: "A revision of commodities-daily-trend-vix-equal (draw-1205005133) that changes one thing: its trend sleeve. The daily Faber filter, whose costs took 40% of its Sharpe ratio before costs, gives way to time-series-momentum-long-commodities, a long-only trend rule on the same five ETFs (DBA, DBB, DBE, GLD, SLV) that acts once a month, for about the same Sharpe ratio over cash. The other half stays in gold-vix-safe-haven, long GLD while the VIX z-score is above 1. Fixed equal weights read no variance, so the sleeve in bills can't take the capital. Orders on GLD net out before IBKR costs. The harness rebalances every sleeve at the portfolio's daily horizon, so the monthly sleeve trades each day here (#2068)."
+status: prelive
+weighting: equal
+strategies:
+  - strategy: time-series-momentum-long-commodities
+  - strategy: gold-vix-safe-haven

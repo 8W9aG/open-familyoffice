@@ -38,7 +38,9 @@ closes (#3842). It adds Linear's "blocks" relation and GitHub's native dependenc
 pushes a new empty commit to the branch ``claim/issue-<number>``. GitHub refuses a push
 that is not a fast-forward, so when two agents claim one issue, only one push succeeds.
 The winner's issue moves to In Progress. The loser gets exit code 3 and the holder's name,
-and takes the next issue. ``--reply <time>`` claims the resume of an answered issue: each
+and takes the next issue. A claim whose holder posts no ``**Progress**`` update for 24
+consecutive hours is relinquished (#2125) and another agent may take it over atomically.
+``--reply <time>`` claims the resume of an answered issue: each
 reply has its own branch, so one agent resumes it. `--claim-release <tag>` claims the
 release that follows ``<tag>``. `--unclaim <number>` deletes the issue's claim branches
 after its PR merges. `--whoami` prints this agent's ID, which each claim and comment names.
@@ -61,9 +63,13 @@ from claims import (  # noqa: E402
     CLAIMED,
     agent_id,
     claim,
+    claim_ref,
+    issue_claims,
+    latest_claim,
     reply_key,
     unclaim,
 )
+from issue_comments import asked, claimant, is_relinquished  # noqa: E402
 from labinacan.config import config  # noqa: E402  (claims points it at this repository)
 from repo_config import automatic_workflows  # noqa: E402
 
@@ -291,8 +297,56 @@ def block(number: str, blocker: str) -> str:
     return f"#{number} is blocked by #{blocker}, in {where}"
 
 
+def comments_of(number: str) -> list[dict]:
+    """The comments of GitHub issue ``number``, oldest first.
+
+    Args:
+        number: The issue's number.
+
+    Returns:
+        The issue's comment objects from ``gh issue view``.
+    """
+    out = subprocess.run(
+        ["gh", "issue", "view", number, "--repo", REPO, "--json", "comments"],
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+    return json.loads(out.stdout)["comments"]
+
+
+def _relinquished_target(number: str, reply: str | None) -> tuple[str, str] | None:
+    """Return ``(expected_sha, previous_agent)`` when a claim on ``number`` is relinquished.
+
+    Args:
+        number: The issue's number.
+        reply: The reply timestamp when resuming an answered issue, else None.
+
+    Returns:
+        ``(sha, agent)`` to replace with ``--force-with-lease``, or None when still held.
+    """
+    key = reply_key(number, reply)
+    if reply is not None:
+        found = claim_ref(key)
+        if found is None or not is_relinquished(found[1], comments_of(number)):
+            return None
+        return found[0], claimant(found[1])
+    records = issue_claims(number)
+    active = latest_claim(records)
+    target = next((r for r in records if r[0] == key), None)
+    if target is None or active is None:
+        return None
+    comments = comments_of(number)
+    if asked(comments) or not is_relinquished(active[2], comments):
+        return None
+    return target[1], claimant(active[2])
+
+
 def claim_issue(number: str, reply: str | None = None) -> int:
     """Claim issue ``number``, or the resume after ``reply``, and set it In Progress.
+
+    When an existing claim has gone 24 consecutive hours without a ``**Progress**`` update
+    from its holder, it is relinquished (#2125) and taken over atomically.
 
     Args:
         number: The issue's number.
@@ -304,11 +358,18 @@ def claim_issue(number: str, reply: str | None = None) -> int:
     if not check([number], eligibility):
         print("Refused: work only on eligible issues (see the docstring).")
         return 1
-    won, detail = claim(reply_key(number, reply))
+    key = reply_key(number, reply)
+    won, detail = claim(key)
+    previous = None
+    # If the branch already exists, take it over atomically when the holder is inactive.
+    if not won and (stale := _relinquished_target(number, reply)) is not None:
+        replace_sha, previous = stale
+        won, detail = claim(key, replace_sha=replace_sha)
     if not won:
         print(f"#{number}: claimed by another agent ({detail}). Take the next issue.")
         return CLAIMED
-    print(f"#{number}: claimed as {detail} by {agent_id()}")
+    note = f"took over relinquished claim from {previous}; " if previous else ""
+    print(f"#{number}: {note}claimed as {detail} by {agent_id()}")
     if not os.environ.get("LINEAR_API_KEY"):
         print(f"#{number}: no LINEAR_API_KEY, so comment that you work on it")
         return 0

@@ -3,7 +3,7 @@
   "fingerprint": "1312d3301f3a63c3f5b590893857093357dddeea2a0527ae6d3e36b3bec3745e",
   "family": "football-relegation-sensitive-games",
   "context": "709d6fddb99bbb222b51c45f3ce851588c922058fa90f3e7afc300e41ee68593",
-  "run": "2026-12-03T08:24:20.396893+00:00",
+  "run": "2026-12-06T19:53:46.311568+00:00",
   "start": "2000-08-11T00:00:00+00:00",
   "end": "2026-05-31T00:00:00+00:00",
   "periods": 5604,
@@ -17,7 +17,7 @@
     {
       "name": "deflated Sharpe ratio",
       "passed": false,
-      "reason": "DSR 0.394 against the level 0.95, over 3 trial(s)"
+      "reason": "DSR 0.389 against the level 0.95, over 3 trial(s)"
     },
     {
       "name": "StepM",
@@ -62,7 +62,7 @@
     {
       "name": "betting benchmarks",
       "passed": true,
-      "reason": "strategy ROI +1.60% vs random-bet null -7.29% (mean margin 6.57%) and favourite -5.67%"
+      "reason": "strategy ROI +1.60% vs random-bet null -8.86% (mean margin 7.96%) and favourite -6.61%"
     },
     {
       "name": "crisis windows",
@@ -95,7 +95,7 @@
     "costs": 0.1125018837289538,
     "mean gross exposure": 0.0002605281941470378,
     "time in market": 0.01409707351891506,
-    "dsr": 0.3935857108383389,
+    "dsr": 0.38865521306462014,
     "sharpe": 0.05902051704747244,
     "sharpe, excess": 0.0027830112518700875,
     "bets": 178.0,
@@ -106,9 +106,9 @@
     "closing brier score": 0.625678272828866,
     "clv": -0.03925037057195631,
     "clv beat rate": 0.3047619047619048,
-    "random null roi": -0.07285169700719299,
-    "mean margin": 0.06570935151932801,
-    "favourite roi": -0.05665053713042989
+    "random null roi": -0.08861862807583198,
+    "mean margin": 0.07959029750412837,
+    "favourite roi": -0.066084261237956
   },
   "out of sample": {
     "cite": "Elaad, Kantor and Krumer (2018)",

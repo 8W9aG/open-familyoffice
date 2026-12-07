@@ -2,7 +2,7 @@
   "strategy": "football-relegated-clubs",
   "fingerprint": "ba63a4ce2b671c3986945080be49ace448279094e20d65dd88cb2de71e2cc42e",
   "context": "0c8bc3173d6f0744ef767ef091c5f04247f5a5981fb4e72a93ba9e57134f6a6a",
-  "run": "2026-12-03T13:28:38.182892+00:00",
+  "run": "2026-12-06T20:00:35.649176+00:00",
   "start": "2000-08-11T00:00:00+00:00",
   "end": "2026-05-31T00:00:00+00:00",
   "periods": 5879,
@@ -61,7 +61,7 @@
     {
       "name": "betting benchmarks",
       "passed": true,
-      "reason": "strategy ROI -4.14% vs random-bet null -7.23% (mean margin 6.57%) and favourite -5.89%"
+      "reason": "strategy ROI -4.14% vs random-bet null -8.79% (mean margin 7.94%) and favourite -6.78%"
     },
     {
       "name": "crisis windows",
@@ -105,9 +105,9 @@
     "closing brier score": 0.6257431779055397,
     "clv": -0.023354013037228973,
     "clv beat rate": 0.3800034958923265,
-    "random null roi": -0.07232586348992283,
-    "mean margin": 0.0656940362536358,
-    "favourite roi": -0.058921420543942456
+    "random null roi": -0.08793747144002217,
+    "mean margin": 0.07938338382095175,
+    "favourite roi": -0.06775921972267793
   },
   "out of sample": {
     "cite": "Forrest and Simmons (2008)",

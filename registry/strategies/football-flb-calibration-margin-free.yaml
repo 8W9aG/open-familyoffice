@@ -1,0 +1,23 @@
+name: Football favourite–longshot calibration in Italy, Spain and Greece, with the margin removed
+description: "A revision of football-flb-calibration-southern-europe, whose curve was fitted on 1 / best odds, so its intercept held the best price's margin, which fell as the files added bookmakers. This unit removes each match's margin first. For each of Serie A (I1), La Liga (SP1) and the Greek Super League (G1), it divides each side's 1 / best odds by the sum over the home, draw and away best prices, and fits the Angelini and De Angelis (2019) weighted least-squares regression of outcome minus that probability on it, with standard errors clustered by match, on every earlier match. It refits every 90 days once a league has 1,000 matches. It bets one unit, 1% of the bankroll, on the home or the away team at its best price when the 95% lower edge of the curve's probability of the side is above 1 / best odds. Draws aren't bet. The benchmark is cash. It is prelive: it trades nothing until promoted."
+family: football-flb-calibration
+horizon: quarterly
+status: prelive
+tickers: [I1, SP1, G1]
+benchmark: cash
+parameters:
+  z_score: 1.96
+  unit_stake: 0.01
+  min_matches: 1000
+  refit_days: 90
+source:
+  cite: Angelini and De Angelis (2019)
+  sample_end: 2017
+  published: 2019
+wanted:
+  - dataset: exchange-executable-odds
+    provider: Betfair Exchange
+    access: paid
+    adds: Timestamped executable exchange quotes, depth and commission-adjusted fill prices for Serie A, La Liga and the Greek Super League
+    expected: Tests whether bets on best prices with a booksum below 1, which are likely stale bookmaker quotes, could be filled at all
+    impact: high

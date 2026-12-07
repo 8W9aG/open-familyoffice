@@ -2,7 +2,7 @@
   "strategy": "football-away-favourites",
   "fingerprint": "6bff5d58a015eca739893530d70bf7058019258ff527b12e26e1c3a843258c93",
   "context": "dd031dbbe0fcb18d30a9ce428bee171aab46c880111010a4c20de15010a050c0",
-  "run": "2026-12-03T07:18:26.278254+00:00",
+  "run": "2026-12-06T19:58:42.258013+00:00",
   "start": "2000-08-11T00:00:00+00:00",
   "end": "2026-05-31T00:00:00+00:00",
   "periods": 4676,
@@ -61,7 +61,7 @@
     {
       "name": "betting benchmarks",
       "passed": true,
-      "reason": "strategy ROI -3.77% vs random-bet null -7.77% (mean margin 6.34%) and favourite -5.23%"
+      "reason": "strategy ROI -3.77% vs random-bet null -9.42% (mean margin 7.68%) and favourite -6.02%"
     },
     {
       "name": "crisis windows",
@@ -99,7 +99,7 @@
     "costs": 1.6563911528255895,
     "mean gross exposure": 0.020444824636441403,
     "time in market": 0.6702309666381523,
-    "dsr": 0.00040460519697782527,
+    "dsr": 0.00040460519697776975,
     "sharpe": -0.042711764215029355,
     "sharpe, excess": -0.04921031977788417,
     "bets": 9560.0,
@@ -110,9 +110,9 @@
     "closing brier score": 0.5949955639503082,
     "clv": -0.02173826810408943,
     "clv beat rate": 0.4043220059386341,
-    "random null roi": -0.0776577845817063,
-    "mean margin": 0.06340015912626916,
-    "favourite roi": -0.05227471600993966
+    "random null roi": -0.09417817404869105,
+    "mean margin": 0.07678438607729084,
+    "favourite roi": -0.06023765165125202
   },
   "out of sample": {
     "cite": "Vlastakis, Dotsis and Markellos (2009)",

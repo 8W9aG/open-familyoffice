@@ -1,0 +1,32 @@
+name: Buy the side of Kalshi's far Fed markets that a month's move in Treasury bill yields favours
+description: "Bill yields reprice the policy path within minutes of the news, while a Kalshi Fed market that closes months later may trade only every few days. Each day, it reads the 3-month Treasury bill yield (FRED's DTB3) as known then, and its change over 28 days. After a rise of 0.15 points or more it buys yes, and after a fall of 0.15 points or more it buys no, in each Kalshi Fed decision market that closes from 30 to 100 days later, if that side's last traded price is from 15c to 85c. Each order is 2% of the bankroll, as a taker who pays Kalshi's fee, and it holds each contract to the decision. The benchmark is cash. It is prelive: it trades nothing until promoted."
+horizon: quarterly
+status: prelive
+tickers: [KALSHI-FED]
+datasets:
+  - {dataset: fred, symbol: DTB3}
+benchmark: cash
+parameters:
+  min_days_to_close: 30
+  days_to_close: 100
+  lookback: 28
+  move: 0.15
+  low: 0.15
+  high: 0.85
+  stake: 0.02
+source:
+  cite: Diercks, Katz and Wright (2026)
+  published: 2026-02-12
+wanted:
+  - dataset: 30-day fed funds futures (ZQ)
+    provider: CME, through Databento
+    access: paid
+    adds: "The futures-implied probability of each FOMC decision, each day, in place of the 3-month bill yield, which prices only the mean rate over three months."
+    expected: "A side bought only where Kalshi's price is far from the futures' probability for the same meeting, which tests the lag directly."
+    impact: high
+  - dataset: historical order book
+    provider: Kalshi
+    access: paid
+    adds: "The best bid and ask with their sizes over each Fed market's life, in place of trades alone."
+    expected: "Fills on the 1,227 of 1,292 orders that found no later taker trade on their side, so that the exposure passes the harness's least of 1%."
+    impact: high

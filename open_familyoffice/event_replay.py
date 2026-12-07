@@ -1,4 +1,4 @@
-"""A causal replay of a strategy on Kalshi's event contracts (part of #1496).
+"""A causal replay of a strategy on Kalshi's and Polymarket's event contracts (#1496, #1752).
 
 A prediction market isn't one series that keeps trading. It is a stream of short-lived
 contracts. Each one opens, trades, closes and then settles at a payout of 0, 1 or a fraction.
@@ -7,7 +7,8 @@ bet on. This module replays such a strategy day by day:
 
 - **Choose.** At 00:00 UTC each day, the strategy's ``step`` gets each open contract. It gets
   only the trades up to that time, and never a payout. An hourly strategy's ``step`` also runs
-  at each hour between, as :data:`STEPS` says.
+  at each hour between, as :data:`STEPS` says. A strategy with signals gets each one's bars
+  as they were known then, in ``params[SIGNALS]`` (:mod:`event_contracts`).
 - **Enter.** An order with no limit fills as a taker. It fills only at the prices of later
   trades in which a taker bought the same side. So it pays a price that someone asked. An
   order with a limit rests on the book as a maker, and it fills at its limit. It fills only
@@ -15,23 +16,30 @@ bet on. This module replays such a strategy day by day:
   must be strictly below the limit. Such a trade went through the limit, so it would have
   filled the order first. A trade at the limit doesn't fill it, because the queue ahead of
   it is unknown. Each fill takes at most that trade's size. Fills stop one step after the
-  decision: a day, or an hour for an hourly strategy. There is no historical order book,
-  so the trades are the only evidence of a price. Each fill pays the venue's taker or maker
-  fee (``costs.VENUES``).
+  decision: a day, or an hour for an hourly strategy. An order with ``until`` keeps the part
+  that is not filled on the book, step by step, until that time or the close. There is no
+  historical order book, so the trades are the only evidence of a price. Each fill pays the
+  taker or maker fee of its contract's venue (``costs.VENUES``), from its ticker's ``fees``.
+  At Polymarket, a share of each matched trade reverts on-chain (#1490), so a haircut cuts
+  the size that each trade can fill (``polymarket.REVERT_HAIRCUT``).
 - **Hold.** A position is marked at its side's last traded price each day, so the returns
-  are daily at every horizon. The strategy can't sell before settlement yet.
+  are daily at every horizon.
+- **Exit.** A :class:`Sell` order, or an order's ``hold`` days after its last fill, starts a
+  sale. The sale is a taker's. It sells only at the prices of later trades in which a taker
+  sold the same side, that is, bought the other side. So it gets a price that someone bid.
+  The exit stays in force each step until the position is sold, or it settles.
 - **Settle.** A yes contract pays the payout, and a no contract pays 1 less the payout. It
   pays at the first 00:00 UTC at or after the contract's payout bar. The money is tied up
-  until then.
+  until then. Polymarket's payout bar is at UMA's resolution, which can be 4 to 6 days after
+  the close when the result is disputed.
 
 Idle cash earns the bill rate (:mod:`cash`). So the verdict, the deflated Sharpe ratio and the
-tearsheet apply as for any strategy, against a cash benchmark. Only Kalshi is replayed:
-Polymarket's fills can revert on-chain (#1490), and its trades record a side differently.
+tearsheet apply as for any strategy, against a cash benchmark. A Polymarket market's first
+outcome, such as Up, is :data:`YES`, and its second is :data:`NO` (:mod:`event_contracts`).
 """
 
 from __future__ import annotations
 
-import math
 import statistics
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, replace
@@ -39,43 +47,37 @@ from datetime import UTC, datetime, timedelta
 from typing import Any
 
 from open_familyoffice import cash, stress, tails
+from open_familyoffice.contract_fills import FILL_WINDOW as FILL_WINDOW
+from open_familyoffice.contract_fills import Fill as Fill
+from open_familyoffice.contract_fills import Sale as Sale
+from open_familyoffice.contract_fills import fill, sell
 from open_familyoffice.costs import VENUES, Fee
 from open_familyoffice.evaluation import Check, Estimate, Evaluation
+from open_familyoffice.event_contracts import FEE_VENUE as FEE_VENUE
 from open_familyoffice.event_contracts import NO as NO
+from open_familyoffice.event_contracts import SIGNALS as SIGNALS
 from open_familyoffice.event_contracts import YES as YES
 from open_familyoffice.event_contracts import Contract as Contract
 from open_familyoffice.event_contracts import Order as Order
+from open_familyoffice.event_contracts import Sell as Sell
+from open_familyoffice.event_contracts import Signals, with_signals
 from open_familyoffice.event_contracts import StepFn as StepFn
 from open_familyoffice.event_contracts import Trade as Trade
 from open_familyoffice.event_contracts import is_contracts as is_contracts
 from open_familyoffice.event_contracts import load as load
 from open_familyoffice.event_contracts import series_of as series_of
+from open_familyoffice.event_contracts import signal_records as signal_records
 from open_familyoffice.event_contracts import step_for as step_for
+from open_familyoffice.event_contracts import venues_of as venues_of
 from open_familyoffice.harness import CAPITAL, Family, FamilyOf
 from open_familyoffice.harness_checks import averages
 from open_familyoffice.schedule import HOURLY
 from open_familyoffice.units import Strategy
 from open_familyoffice.verdict import Case, judge
 
-FEE_VENUE = "kalshi"  # the key of Kalshi's fees in costs.VENUES
-FILL_WINDOW = timedelta(days=1)  # how long after a daily decision an order can still fill
 DAY = timedelta(days=1)  # the replay's period: its returns are daily
+TICK = timedelta(microseconds=1)  # the resolution of datetime
 STEPS = {HOURLY: timedelta(hours=1)}  # a horizon's time between decisions, where under a day
-
-
-@dataclass(frozen=True)
-class Fill:
-    """What an order bought.
-
-    Attributes:
-        quantity: The contracts bought.
-        cost: The money paid, with the fees.
-        fees: The fees in it.
-    """
-
-    quantity: float
-    cost: float
-    fees: float
 
 
 @dataclass(frozen=True)
@@ -92,9 +94,11 @@ class Replay:
         orders: The orders that the strategy gave.
         filled: The orders that bought at least one contract.
         staked: The money paid for contracts, with fees.
-        position_returns: Each settled position's return on its cost.
+        position_returns: Each settled position's return on its cost, and each sale's return
+            on the cost of the contracts that it sold.
         oracle_caught: True when no contract given to the strategy held a later trade or a
             payout.
+        sales: The sales that sold at least one contract.
     """
 
     times: tuple[str, ...]
@@ -108,61 +112,7 @@ class Replay:
     staked: float
     position_returns: tuple[float, ...]
     oracle_caught: bool
-
-
-def fill(
-    contract: Contract,
-    side: str,
-    after: datetime,
-    budget: float,
-    fee: Fee,
-    limit: float | None = None,
-    window: timedelta = FILL_WINDOW,
-) -> Fill:
-    """Buy one side of a contract as a taker or as a maker, at the trades after a decision.
-
-    Only trades after ``after``, within ``window`` and before the close, can fill.
-    With no ``limit``, the order is a taker's. Each trade in which a taker bought the same side
-    fills at its price, up to its size, and pays the taker fee. With a ``limit``, the order is
-    a maker's. Each trade in which a taker bought the other side can fill it. The trade's
-    price for this side must be strictly below the limit. It fills at the limit, up to the
-    trade's size, and pays the maker fee. The fills stop when the budget can't buy one more
-    contract. Each fill pays the fee as one order.
-
-    Args:
-        contract: The contract, with its trades.
-        side: :data:`YES` or :data:`NO`.
-        after: The time of the decision.
-        budget: The money to spend before fees.
-        fee: The venue's fee.
-        limit: None for a taker, or the maker's price of one contract of ``side``.
-        window: How long after ``after`` a trade can still fill the order.
-
-    Returns:
-        What it bought. Nothing is bought when no trade fits.
-    """
-    maker = limit is not None
-    quantity = cost = fees = 0.0
-    end = min(after + window, contract.closes)
-    for t in contract.trades:
-        # A taker order matches a taker of the same side; a maker order, of the other side.
-        if t.time <= after or t.yes_taker == ((side == YES) == maker):
-            continue
-        if t.time >= end:
-            break
-        price = t.side_price(side)
-        if limit is not None:
-            if price >= limit:
-                continue
-            price = limit
-        if price <= 0:
-            continue
-        take = min(t.size, math.floor((budget - (cost - fees)) / price))
-        if take <= 0:
-            break
-        charge = fee(price, take, maker)
-        quantity, cost, fees = quantity + take, cost + price * take + charge, fees + charge
-    return Fill(quantity, cost, fees)
+    sales: int
 
 
 def _leaks(visible: Sequence[Contract], at: datetime) -> bool:
@@ -181,12 +131,21 @@ def _leaks(visible: Sequence[Contract], at: datetime) -> bool:
 
 @dataclass
 class _Position:
-    """An open position: the contract, the side, the contracts held and their cost."""
+    """An open position.
+
+    Attributes:
+        contract: The contract.
+        side: The side held.
+        quantity: The contracts held.
+        cost: Their cost, with the fees.
+        exit: None while it is held to settlement. Else the time from which it is sold.
+    """
 
     contract: Contract
     side: str
     quantity: float
     cost: float
+    exit: datetime | None = None
 
     def mark(self, at: datetime) -> float:
         """The position's value at its side's last traded price, or its cost with no trade.
@@ -208,6 +167,52 @@ class _Position:
         """
         payout = self.contract.payout or 0.0
         return self.quantity * (payout if self.side == YES else 1.0 - payout)
+
+
+@dataclass
+class _Pending:
+    """An order with ``until`` whose part that is not filled stays on the book.
+
+    Attributes:
+        order: The order.
+        contract: Its contract.
+        until: The order's ``until``.
+        left: The budget that is left to spend, before fees.
+        since: None before its first step. Else the end of its last step, from which it
+            fills next.
+    """
+
+    order: Order
+    contract: Contract
+    until: datetime
+    left: float
+    since: datetime | None = None
+
+
+def _add(held: dict[str, _Position], order: Order, contract: Contract, got: Fill,
+         when: datetime) -> None:  # fmt: skip
+    """Add a fill to the position of the order's market, or open the position.
+
+    With ``hold``, the exit moves to ``hold`` days after the newest fill. An exit that has
+    started by ``when``, such as from a :class:`Sell`, stays.
+
+    Args:
+        held: The open positions by market. Changed in place.
+        order: The order that filled.
+        contract: Its contract.
+        got: The fill, with at least one contract.
+        when: The time of the step.
+    """
+    exit_ = None
+    if order.hold is not None and got.last is not None:
+        exit_ = got.last + timedelta(days=order.hold)
+    p = held.get(order.market)
+    if p is None:
+        held[order.market] = _Position(contract, order.side, got.quantity, got.cost, exit_)
+        return
+    p.quantity, p.cost = p.quantity + got.quantity, p.cost + got.cost
+    if exit_ is not None and (p.exit is None or p.exit > when):
+        p.exit = exit_
 
 
 def _days(contracts: Sequence[Contract], at: datetime) -> list[datetime]:
@@ -270,15 +275,20 @@ def replay(  # long-function: one causal day loop that settles, marks, decides a
     bill_records: Sequence[dict[str, Any]] = (),
     capital: float = CAPITAL,
     *,
-    fee: Fee = VENUES[FEE_VENUE].fee,
+    fee: Fee | None = None,
     feed: Callable[[Contract, datetime], Contract] = Contract.known,
     every: timedelta = DAY,
+    signals: Signals | None = None,
 ) -> Replay:
     """Replay a contract strategy day by day into the bankroll's daily returns.
 
     Each day, the strategy decides at 00:00 UTC and at each ``every`` after it. Each order can
-    fill for ``every`` after its decision. A payout made during a day is paid at the next
-    00:00 UTC, so an hourly order can't spend it before then.
+    fill for ``every`` after its decision. An order with ``until`` stays on the book until
+    ``until`` or the close. At each decision time, it fills for ``every`` with the budget that
+    is left, and at most the cash on hand. Its budget is fixed at its decision. A later order for
+    a market is dropped while such an order is on the book, or once the market has a fill.
+    A payout made during a day is paid at the next 00:00 UTC, so an hourly order can't spend
+    it before then.
 
     Args:
         contracts: The contracts, from :func:`load`.
@@ -287,10 +297,11 @@ def replay(  # long-function: one causal day loop that settles, marks, decides a
         at: The end of the run.
         bill_records: The bill rate's stored lines, for idle cash, or none.
         capital: The starting bankroll.
-        fee: The venue's fee on each fill.
+        fee: The fee on each fill, or None for the fee of each contract's venue.
         feed: What the strategy is given of a contract at a time. The tests plant an oracle
             through it.
         every: The time between decisions: :data:`DAY`, or less for an hourly strategy.
+        signals: Each signal's lines (:func:`signal_records`), given to ``step`` as known.
 
     Returns:
         The :class:`Replay`.
@@ -308,10 +319,11 @@ def replay(  # long-function: one causal day loop that settles, marks, decides a
     state: Any = None
     money, equity, caught = capital, capital, True
     held: dict[str, _Position] = {}
+    pending: dict[str, _Pending] = {}
     bought: set[str] = set()
     times, returns, bills, exposures, settled_returns = [], [], [], [], []
     fees = staked = 0.0
-    orders = filled = 0
+    orders = filled = sales = 0
     for i, t in enumerate(days):
         if i:
             bill = bill_by.get(t, 0.0)
@@ -331,24 +343,65 @@ def replay(  # long-function: one causal day loop that settles, marks, decides a
         for when in _times(t, every, at):
             visible = [feed(c, when) for c in contracts if c.opened <= when < c.closes]
             caught = caught and not _leaks(visible, when)
-            chosen, state = step(when, visible, params, state)
+            chosen, state = step(when, visible, with_signals(params, signals or {}, when), state)
             for order in chosen:
+                if isinstance(order, Sell):
+                    # An earlier exit has sold from then on, so the exit can start now.
+                    if order.market in held:
+                        held[order.market].exit = when
+                    continue
                 orders += 1
                 contract = by_id.get(order.market)
-                if contract is None or order.market in bought or order.side not in (YES, NO):
+                if (contract is None or order.market in bought or order.market in pending
+                        or order.side not in (YES, NO)):  # fmt: skip
                     continue
                 budget = min(order.stake * equity, money)
-                got = fill(contract, order.side, when, budget, fee, order.limit, every)
+                if order.until is not None:
+                    pending[order.market] = _Pending(order, contract, order.until, budget)
+                    continue
+                got = fill(contract, order.side, when, budget, fee or VENUES[contract.venue].fee,
+                           order.limit, every)  # fmt: skip
                 if got.quantity <= 0:
                     continue
                 bought.add(order.market)
-                held[order.market] = _Position(contract, order.side, got.quantity, got.cost)
+                _add(held, order, contract, got, when)
                 money -= got.cost
                 fees, staked, filled = fees + got.fees, staked + got.cost, filled + 1
+            for market, rest in list(pending.items()):
+                # A continuation starts a TICK before its step, so that a trade on the step's
+                # boundary can fill it: fill's start is exclusive.
+                after = when if rest.since is None else rest.since - TICK
+                end = min(rest.until, when + every)
+                got = fill(rest.contract, rest.order.side, after, min(rest.left, money),
+                           fee or VENUES[rest.contract.venue].fee, rest.order.limit,
+                           end - after)  # fmt: skip
+                rest.since = end
+                if end >= min(rest.until, rest.contract.closes):
+                    pending.pop(market)
+                if got.quantity <= 0:
+                    continue
+                filled += market not in bought
+                bought.add(market)
+                _add(held, rest.order, rest.contract, got, when)
+                rest.left -= got.cost - got.fees
+                money -= got.cost
+                fees, staked = fees + got.fees, staked + got.cost
+            for market, p, start in [(m, p, p.exit) for m, p in held.items()
+                                     if p.exit is not None]:  # fmt: skip
+                sale = sell(p.contract, p.side, p.quantity, max(start, when), when + every,
+                            fee or VENUES[p.contract.venue].fee)  # fmt: skip
+                if sale.quantity <= 0:
+                    continue
+                part = p.cost * sale.quantity / p.quantity
+                settled_returns.append(sale.proceeds / part - 1.0)
+                money, fees, sales = money + sale.proceeds, fees + sale.fees, sales + 1
+                p.quantity, p.cost = p.quantity - sale.quantity, p.cost - part
+                if p.quantity <= 0:
+                    held.pop(market)
     return Replay(
         tuple(times), tuple(returns), tuple(bills) if bill_by else (),
         cash.gaps(bill_by, days[1:]), tuple(exposures), fees, orders, filled, staked,
-        tuple(settled_returns), caught,
+        tuple(settled_returns), caught, sales,
     )  # fmt: skip
 
 
@@ -376,8 +429,8 @@ def _reports(rep: Replay, capital: float) -> tuple[dict[str, Estimate], tuple[Ch
     fills = Check(
         "contract fills",
         True,
-        f"{rep.filled} of {rep.orders} orders filled at later taker trades; fees "
-        f"{rep.fees / capital:.2%} of starting capital",
+        f"{rep.filled} of {rep.orders} orders filled at later trades; {rep.sales} sales "
+        f"before settlement; fees {rep.fees / capital:.2%} of starting capital",
     )
     checks = (cash.check(rep.bills, rep.bill_gaps), fills, stress.coverage(rep.times), *tail_c)
     return {**metrics, **tail_m}, checks
@@ -394,6 +447,7 @@ def evaluate(
     seed: int = 0,
     family: Family | FamilyOf | None = None,
     feed: Callable[[Contract, datetime], Contract] = Contract.known,
+    signals: Signals | None = None,
 ) -> Evaluation:
     """Replay a contract strategy and judge it against cash.
 
@@ -407,6 +461,7 @@ def evaluate(
         seed: StepM's random seed.
         family: The family's other trials, or a function that gives them.
         feed: What the strategy is given of a contract at a time.
+        signals: Each signal's lines, from :func:`signal_records`.
 
     Returns:
         The :class:`Evaluation`, with its verdict, checks and daily series.
@@ -420,6 +475,7 @@ def evaluate(
         capital,
         feed=feed,
         every=step_of(strategy.horizon),
+        signals=signals,
     )
     bench = rep.bills if rep.bills else (0.0,) * len(rep.returns)
     # bench has one row per return, so a mutant of strict is equivalent.

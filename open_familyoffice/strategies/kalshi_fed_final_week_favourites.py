@@ -1,0 +1,15 @@
+"""Buy the favourite side of Kalshi's Fed decision markets in their last week.
+
+The FOMC leads traders to its decision before its blackout. Bürgi, Deng and Whelan (2025)
+find that cheap contracts on Kalshi win too rarely. So in each Fed market's last
+``days_to_close`` days, the rule buys yes when the last traded yes price is from ``low`` to
+``high``. It buys no when that price is from 1 − ``high`` to 1 − ``low``. This is the rule of
+:mod:`open_familyoffice.strategies.kalshi_macro_favourites` on another series. So this
+module uses the ``step`` of that module, with the spec's own parameters.
+"""
+
+from __future__ import annotations
+
+from open_familyoffice.strategies.kalshi_macro_favourites import step
+
+__all__ = ["step"]

@@ -27,6 +27,10 @@ METRICS = {
     "sharpe": ("Sharpe ratio, a period", "ratio"),
     "sharpe, excess": ("Sharpe ratio over the bill rate, a period", "ratio"),
     "excess after tax": ("Mean excess over buy and hold after tax, a period", "small percent"),
+    "excess over exposure-matched buy and hold": (
+        "Mean excess over exposure-matched buy and hold, a period",
+        "small percent",
+    ),
     "mean return": ("Mean return, a period", "small percent"),
     "growth rate": ("Growth rate, the mean log return a period", "small percent"),
     "costs": ("Costs, as a share of capital", "percent"),
@@ -35,6 +39,7 @@ METRICS = {
     "mean gross exposure": ("Mean gross exposure", "percent"),
     "time in market": ("Time in market", "percent"),
     "capital efficiency": ("Capital efficiency", "signed percent"),
+    "pool scaled down": ("Periods the shared pool scaled down", "percent"),
     "pbo": ("Probability of backtest overfitting", "ratio"),
     "placebo max sharpe": ("Placebo max Sharpe ratio, a period", "ratio"),
     "dsr expected max": ("DSR expected max Sharpe ratio, a period", "ratio"),
@@ -67,7 +72,8 @@ METRICS = {
 # The kind of value of a metric whose name varies, such as a stress scenario's, by its ending.
 ENDINGS = {": return": "percent", ": mean return": "small percent", ": drawdown": "percent",
            ": fragility": "signed percent", ": share": "percent", ": Sortino": "ratio",
-           ": a year": "signed percent", ": Sharpe": "ratio"}  # fmt: skip
+           ": a year": "signed percent", ": Sharpe": "ratio", ": loading": "ratio",
+           ": R²": "percent", ": periods": "count", ": left out": "count"}  # fmt: skip
 
 # Each number of a side's summary (:func:`summary`): its label and its format.
 # The spread of a period's excess return at or below which no ratio divides by it (#1348). It is

@@ -1,0 +1,5 @@
+title: AutoAlphaBench
+credit: Deng et al., 2026
+section: 'Evaluation: Sharpe inference and overfitting'
+status: planned
+why: Compares LLM agents across supplied, undirected, guided, and cascaded factor discovery, showing rank reversals under autonomous selection and a quality-diversity trade-off without costs, intervals, or cutoff controls. Bears on draw.py, pool_score.py, #1840, #1208, #877, and #2089.

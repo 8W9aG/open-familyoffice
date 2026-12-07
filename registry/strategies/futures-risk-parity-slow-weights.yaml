@@ -1,0 +1,27 @@
+name: Futures risk parity, unlevered, with slow weights
+description: "A revision of futures-risk-parity-unlevered (draw-1203231654): each week it holds ES, NQ, ZN and ZB futures long, weighted inverse to their 252-day volatility, at a gross of 1, with no volatility target. The old rule's 60-day weights and weekly target scaling traded 137% of the book a year at range-estimated futures spreads. Slower weights should trade less with the same risk-parity mix. The benchmark is 1/N buy-and-hold of the four contracts. It is prelive: it trades nothing until promoted."
+family: futures-risk-parity-vol-target
+horizon: weekly
+status: prelive
+tickers: [ES, NQ, ZN, ZB]
+parameters:
+  vol_window: 252
+rule:
+  score:
+    price: {}
+  sizing:
+    weights: inverse_volatility
+    side: long
+    window: vol_window
+source:
+  cite: Asness, Frazzini and Pedersen (2012)
+  sample_end: 2010
+  published: 2012
+wanted:
+  - dataset: databento-cme-globex
+    provider: Databento
+    access: paid
+    cost: "$179/month"
+    adds: "Quoted top-of-book spreads for ES, NQ, ZN and ZB, in place of the range estimate of 14 to 53 bp that each roll pays twice (#1659)."
+    expected: "Cuts the roll costs, about 1.6% a year here, to a few basis points, so the risk-parity mix shows its return before the spread estimate."
+    impact: high

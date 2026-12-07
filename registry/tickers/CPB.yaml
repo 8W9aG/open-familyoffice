@@ -15,3 +15,4 @@ sources:
   - dataset: sec-insiders
     symbol: "16732"
 wikipedia: "Campbell's"
+aliases: ["campbell soup"]  # its name to 2024-11-19, for the back-fill (#2007)

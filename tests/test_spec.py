@@ -189,6 +189,8 @@ def test_the_inputs_read_the_close_and_a_series_field():
 def test_the_windowed_operators():
     prices = {"A": [10.0, 12.0, 9.0, 15.0]}
     assert read({"return": {"of": PRICE, "window": "w"}}, prices) == pytest.approx(15 / 12 - 1)
+    back_one = read({"return": {"of": PRICE, "window": "one"}}, prices, back=1)
+    assert back_one == pytest.approx(9 / 12 - 1)  # a bar back, both ends move back
     assert read({"mean": {"of": PRICE, "window": "w"}}, prices) == 12.0
     assert read({"median": {"of": PRICE, "window": "k"}}, prices) == 12.0
     z = (15 - statistics.fmean([15, 9, 12])) / statistics.stdev([15, 9, 12])
@@ -196,7 +198,48 @@ def test_the_windowed_operators():
     changes = [15 / 9 - 1, 9 / 12 - 1, 12 / 10 - 1]
     vol = read({"volatility": {"of": PRICE, "window": "k"}}, prices)
     assert vol == pytest.approx(statistics.stdev(changes))
+    mu = statistics.fmean(changes)
+    m2 = statistics.fmean([(c - mu) ** 2 for c in changes])
+    m3 = statistics.fmean([(c - mu) ** 3 for c in changes])
+    skew = read({"skewness": {"of": PRICE, "window": "k"}}, prices)
+    assert skew == pytest.approx(m3 / m2**1.5)
+    assert skew > 0  # the one rise of 67% is further from the mean than the fall of 25%
+    assert read({"efficiency": {"of": PRICE, "window": "k"}}, prices) == pytest.approx(5 / 11)
+    assert read({"efficiency": {"of": PRICE, "window": "w"}}, prices, back=1) == pytest.approx(
+        1 / 5
+    )
     assert read({"lag": {"of": PRICE, "bars": "n"}}, prices) == 9.0
+
+
+def test_efficiency_ratio_matches_kaufman_and_edge_cases():
+    # Kaufman (2019), Chapter 1, Table 1.1: net 35 over path 595 (~0.06) and 310 over 554 (~0.56).
+    noisy = read({"efficiency": {"of": PRICE, "window": "k"}}, {"A": [440.0, 720.0, 440.0, 475.0]})
+    assert noisy == pytest.approx(35 / 595)
+    assert round(noisy, 2) == 0.06
+    trend = read({"efficiency": {"of": PRICE, "window": "k"}}, {"A": [440.0, 562.0, 440.0, 750.0]})
+    assert trend == pytest.approx(310 / 554)
+    assert round(trend, 2) == 0.56
+    # Monotonic moves (up or down) have efficiency 1; a round-trip has efficiency 0.
+    assert (
+        read({"efficiency": {"of": PRICE, "window": "k"}}, {"A": [10.0, 12.0, 15.0, 20.0]}) == 1.0
+    )
+    assert (
+        read({"efficiency": {"of": PRICE, "window": "k"}}, {"A": [20.0, 15.0, 12.0, 10.0]}) == 1.0
+    )
+    assert read({"efficiency": {"of": PRICE, "window": "w"}}, {"A": [10.0, 15.0, 10.0]}) == 0.0
+    # Window of 1 with a unit move (path = 1.0) is 1.0; zero and negative levels are allowed.
+    assert read({"efficiency": {"of": PRICE, "window": "one"}}, {"A": [10.0, 11.0]}) == 1.0
+    assert read(
+        {"efficiency": {"of": PRICE, "window": "w"}}, {"A": [0.0, 2.0, 1.0]}
+    ) == pytest.approx(1 / 3)
+    assert read(
+        {"efficiency": {"of": PRICE, "window": "w"}}, {"A": [-2.0, 1.0, 0.0]}
+    ) == pytest.approx(2 / 4)
+    # A non-input child reads through _window_slice's recursive path.
+    shifted = {"difference": {"a": PRICE, "b": {"value": {"name": "two"}}}}
+    assert read(
+        {"efficiency": {"of": shifted, "window": "w"}}, {"A": [10.0, 13.0, 11.0]}
+    ) == pytest.approx(1 / 5)
 
 
 @pytest.mark.parametrize(
@@ -207,6 +250,13 @@ def test_the_windowed_operators():
         ({"zscore": {"of": PRICE, "window": "one"}}, [3.0]),  # one bar has no spread
         ({"volatility": {"of": PRICE, "window": "one"}}, [1.0, 2.0]),  # a window under 2
         ({"volatility": {"of": PRICE, "window": "w"}}, [1.0, 0.0, 2.0]),  # a level of 0
+        ({"skewness": {"of": PRICE, "window": "w"}}, [1.0, 2.0, 3.0]),  # a window under 3
+        ({"skewness": {"of": PRICE, "window": "k"}}, [1.0, 0.0, 2.0, 3.0]),  # a level of 0
+        ({"skewness": {"of": PRICE, "window": "k"}}, [1.0, 2.0, 4.0, 8.0]),  # no spread
+        ({"skewness": {"of": PRICE, "window": "k"}}, [1.0, 2.0, 4.0]),  # too few bars
+        ({"efficiency": {"of": PRICE, "window": "w"}}, [3.0, 3.0, 3.0]),  # path sum is 0
+        ({"efficiency": {"of": PRICE, "window": "w"}}, [1.0, 2.0]),  # too few bars
+        ({"efficiency": {"of": PRICE, "window": "zero"}}, [1.0, 2.0]),  # window of 0
         ({"ratio": {"a": PRICE, "b": {"value": {"name": "zero"}}}}, [1.0]),
         ({"return": {"of": PRICE, "window": "k"}}, [1.0, 2.0]),  # too few bars
     ],
@@ -586,6 +636,16 @@ def test_filed_reads_the_ticker_s_own_field_and_min_the_lowest_of_a_window():
     assert read(lowest, {"A": [1.0]}, series=eps, parameters={**P, "k": 2}) == 2.0
     with pytest.raises(Short):  # B files nothing
         read({"filed": {"field": "eps_diluted"}}, {"A": [1.0], "B": [1.0]}, ticker="B", series=eps)
+
+
+def test_max_reads_the_highest_of_a_window():
+    highest = {"max": {"of": PRICE, "window": "k"}}
+    spec.node(highest, P, "rule.score")
+    assert read(highest, {"A": [10.0, 4.0, 8.0, 6.0]}) == 8.0  # the last 3: 4, 8, 6
+    assert read(highest, {"A": [10.0, 4.0, 8.0, 6.0]}, parameters={**P, "k": 2}) == 8.0
+    assert read(highest, {"A": [10.0, 4.0, 5.0, 6.0]}, parameters={**P, "k": 2}) == 6.0
+    with pytest.raises(Short):
+        read(highest, {"A": [1.0, 2.0]})
 
 
 def test_filed_must_name_an_xbrl_field():

@@ -131,6 +131,15 @@ def test_a_record_keeps_the_verdict_the_metrics_and_its_return_series():
     result["metrics"]["1/N: a year"] = {"value": 0.05, "se": None}
     assert backtest.record(unit, result, when)["1/N"] == {"a year": 0.05}
     assert "bills" not in kept  # a result with no bills: none kept (#1348)
+    assert "factors" not in kept  # no fit: no key (#1842)
+    result["metrics"] |= {"Carhart: R²": {"value": 0.5, "se": None},
+                          "Carhart: periods": {"value": 2, "se": None},
+                          "Carhart: left out": {"value": 0, "se": None},
+                          "Carhart alpha: a year": {"value": 0.01, "se": 0.02},
+                          **{f"Carhart {c}: loading": {"value": 1.0, "se": 0.1}
+                             for c in ("Mkt-RF", "SMB", "HML", "Mom")}}  # fmt: skip
+    fits = backtest.record(unit, result, when)["factors"]
+    assert fits["Carhart"]["alpha"] == [0.01, 0.02] and fits["Carhart"]["r2"] == 0.5
 
 
 def test_a_record_keeps_its_bills_and_its_ratios_are_over_them():
@@ -249,6 +258,7 @@ def test_pull_strategy_pulls_spinco_prices_and_fails_loudly_on_missing_fetcher(t
         spincos.DATASET: functools.partial(spincos.fetch, get=sec, history=lambda _t, _h, _l: near),
         "sec-edgar": lambda _s, _h, _l: [Bar("2025-02-01T00:00:00+00:00", {"spinco": 1164863.0})],
         "fred": lambda _s, _h, _l: [Bar("2025-02-01T00:00:00+00:00", {"value": 4.0})],
+        "french-library": lambda _s, _h, _l: [],  # the factors (#1842)
         "yahoo-finance": lambda _s, _h, _l: near,
         "alpha-vantage": lambda _s, _h, _l: [],
     }
@@ -269,7 +279,8 @@ def test_pull_strategy_pulls_an_hourly_rule_s_page_views_as_daily_bars(tmp_path)
     bar = [Bar("2026-11-30T15:00:00+00:00", {"Close": 1.0, "value": 4.0})]
     fetchers = {"yahoo-finance": lambda *_: bar, "alpha-vantage": lambda *_: [],
                 "alpha-vantage-intraday": lambda *_: bar,  # the benchmark SPY's hourly bars
-                "fred": lambda *_: bar, wikipedia.DATASET: lambda *_: views}  # fmt: skip
+                "fred": lambda *_: bar, wikipedia.DATASET: lambda *_: views,
+                "french-library": lambda *_: []}  # the factors (#1842)  # fmt: skip
     now = datetime(2026, 12, 1, tzinfo=UTC)
     statuses = backtest.pull_strategy(REGISTRY, unit, tmp_path, fetchers, now)
     article = Source(wikipedia.DATASET, "Apple_Inc.")
@@ -388,8 +399,8 @@ def test_aligned_compounds_each_return_into_the_run_s_period():
         ("2026-01-04T05:00:00+00:00", 0.1),
         ("2026-01-07T05:00:00+00:00", 9.0),  # after the run: left out
     ]
-    assert backtests.aligned(times, series) == pytest.approx([0.01, 1.1 * 1.1 - 1, 0.0])
-    assert backtests.aligned(times, []) == [0.0, 0.0, 0.0]
+    assert families.aligned(times, series) == pytest.approx([0.01, 1.1 * 1.1 - 1, 0.0])
+    assert families.aligned(times, []) == [0.0, 0.0, 0.0]
 
 
 def test_recorded_family_reads_the_members_records_onto_the_run(tmp_path):
@@ -407,6 +418,33 @@ def test_recorded_family_reads_the_members_records_onto_the_run(tmp_path):
     single = replace(registry, strategies={u.id: u for u in (root, two)})
     flat = backtests.recorded_family(single, two, tmp_path)
     assert flat(times, [0.01, 0.01, 0.01, 0.01])[1] == 0.0  # one ratio: no spread
+
+
+def test_spanned_is_the_run_s_periods_from_a_series_first_return_to_its_last():
+    times = [f"2026-01-0{d}T05:00:00+00:00" for d in range(1, 7)]
+    inside = [("2026-01-02T12:00:00+00:00", 0.1), ("2026-01-04T05:00:00+00:00", 0.1)]
+    assert families.spanned(times, inside) == slice(2, 4)  # the periods ending 3 and 4 Jan
+    around = [("2025-12-01T05:00:00+00:00", 0.1), ("2026-02-01T05:00:00+00:00", 0.1)]
+    assert families.spanned(times, around) == slice(0, 6)  # it spans every period
+    on_first = [("2026-01-01T05:00:00+00:00", 0.1)]
+    assert families.spanned(times, on_first) == slice(0, 1)  # in the first period
+    before = [("2025-12-01T05:00:00+00:00", 0.1), ("2026-01-01T04:00:00+00:00", 0.1)]
+    after = [("2026-01-06T06:00:00+00:00", 0.1), ("2026-02-01T05:00:00+00:00", 0.1)]
+    assert families.spanned(times, before) == slice(0, 0) == families.spanned(times, [])
+    assert times[families.spanned(times, after)] == []
+    assert families.spanned([], inside) == slice(0, 0)
+
+
+def test_recorded_family_takes_a_member_s_ratio_only_over_its_span(tmp_path):
+    registry, (root, one, two, _), _ = _family_world(tmp_path)
+    late = [f"2025-12-{d}T05:00:00+00:00" for d in range(28, 32)]  # 4 days before r's record
+    times = [*late, *(f"2026-01-0{d}T05:00:00+00:00" for d in range(1, 5))]
+    run, bills = [0.01, -0.01] * 4, [0.001] * 8
+    rows, variance = backtests.recorded_family(registry, two, tmp_path)(times, run, bills)
+    over = [[r - b for r, b in zip(row, bills, strict=True)] for row in [*rows, run]]
+    ratios = [sharpe_ratio(over[0][4:]), sharpe_ratio(over[1][4:]), sharpe_ratio(over[2])]
+    assert variance == pytest.approx(statistics.variance(ratios))
+    assert rows[0][:4] == [0.0] * 4  # the rows stay flat before the record (r-one)
 
 
 def test_recorded_family_takes_the_ratios_over_the_run_s_bills(tmp_path):

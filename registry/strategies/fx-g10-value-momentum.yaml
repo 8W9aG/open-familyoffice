@@ -1,0 +1,58 @@
+name: G10 currency value and 12-1 momentum combined by rank, quarterly
+description: "Asness, Moskowitz and Pedersen (2013)'s rank-weighted 50/50 value and momentum combination applied to seven G10 US-dollar pairs (AUDUSD, EURUSD, GBPUSD, NZDUSD, USDCAD, USDCHF, USDJPY) at quarterly rebalance. At the start of each quarter, each pair is ranked cross-sectionally by percentile on five-year nominal value (minus its trailing 1,260-day spot return) and on 12-1 momentum (its trailing 231-day spot return lagged 21 trading days), and scored on the sum of the two percentiles. Pairs above the cross-sectional mean score are held long and pairs below are held short, weighted in proportion to each pair's distance from the mean (50% gross long, 50% gross short). Each pair earns or pays its point-in-time FRED OECD three-month base-minus-quote carry and pays its quoted spread and IBKR FX commission. The benchmark is three-month US Treasury bills (cash). It is prelive: it trades nothing until promoted."
+horizon: quarterly
+status: prelive
+benchmark: cash
+tickers: [AUDUSD, EURUSD, GBPUSD, NZDUSD, USDCAD, USDCHF, USDJPY]
+parameters:
+  value_window: 1260
+  mom_window: 231
+  skip: 21
+  zero: 0
+rule:
+  score:
+    difference:
+      a:
+        percentile:
+          of:
+            return:
+              of:
+                lag:
+                  of: {price: {}}
+                  bars: skip
+              window: mom_window
+      b:
+        difference:
+          a: {value: {name: zero}}
+          b:
+            percentile:
+              of:
+                difference:
+                  a: {value: {name: zero}}
+                  b: {return: {of: {price: {}}, window: value_window}}
+  sizing:
+    weights: score
+    side: long_short
+source:
+  cite: Asness, Moskowitz and Pedersen (2013)
+  sample_end: 2011-07-31
+  published: 2013
+wanted:
+  - dataset: oecd-g10-cpi
+    provider: "OECD / FRED"
+    access: free
+    adds: "Point-in-time monthly CPI series bound per currency for all seven G10 pairs (#1188)."
+    expected: "Replaces nominal five-year spot changes with CPI-deflated five-year real exchange-rate changes as in Asness, Moskowitz and Pedersen (2013), correcting bias on low-inflation currencies such as JPY and CHF."
+    impact: high
+  - dataset: daily 1-month FX forward points and spot rates for G10 currencies from 1979
+    provider: "LSEG or Bloomberg"
+    access: paid
+    adds: "Market-implied CIP forward discounts and spot rates back to 1979 across all 10 developed currencies, including SEK, NOK, and DKK."
+    expected: "Matches the paper's 10-currency cross-section, 1979-2011 in-sample span, and daily forward carry rather than monthly OECD interbank rates from the 2000s."
+    impact: medium
+  - dataset: daily spot rates for USDSEK, USDNOK, and USDDKK
+    provider: yahoo-finance
+    access: free
+    adds: "The three Scandinavian developed currencies with registered OECD short rates on FRED, widening the cross-section from seven to ten pairs."
+    expected: "Richer cross-sectional dispersion in value and momentum ranks without changing the free-data stack."
+    impact: low

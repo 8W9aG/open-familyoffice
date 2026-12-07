@@ -1,0 +1,179 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 451" width="760" height="451" role="img">
+<title>Two scatter plots against the trailing 90-day volatility at each quarter&#x27;s start. Left: the quarter&#x27;s realised volatility, which rises with it. Right: the quarter&#x27;s return, which shows no trend.</title>
+<style>:root{--surface:#fcfcfb;--ink:#0b0b0b;--ink2:#52514e;--muted:#6b6a66;--neutral:#8a8985;--wash:#d9d8d2;--grid:#e8e7e2;--axis:#bdbcb5;--c1:#2a78d6;--c2:#eb6834;--c3:#1baf7a}@media (prefers-color-scheme: dark){:root{--surface:#1a1a19;--ink:#f0efec;--ink2:#c3c2b7;--muted:#a3a299;--neutral:#8f8e86;--wash:#3f3f3b;--grid:#2c2c2a;--axis:#55554f;--c1:#3987e5;--c2:#d95926;--c3:#199e70}}
+.bg{fill:var(--surface)}
+text{font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;fill:var(--ink2);font-size:12px}
+.title{fill:var(--ink);font-size:17px;font-weight:600}
+.sub{font-size:13px}
+.head{fill:var(--ink);font-size:13px;font-weight:600}
+.ink{fill:var(--ink)}
+.small{fill:var(--muted);font-size:11px}
+.grid{stroke:var(--grid);stroke-width:1}
+.axis{stroke:var(--axis);stroke-width:1}
+.dip{stroke:var(--neutral);stroke-width:1}
+.curve{fill:none;stroke:var(--ink);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.line{fill:none;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.range{stroke-width:2;stroke-linecap:round}
+.ring{stroke:var(--surface);stroke-width:2}
+.open{fill:var(--surface);stroke-width:2}
+.soft{opacity:.25}
+.ridge path{vector-effect:non-scaling-stroke}
+@media (prefers-reduced-motion: reduce){*{animation:none!important}}
+.bg2{fill:var(--surface)}
+.mesh{fill:none;stroke:var(--surface);stroke-width:.7;stroke-opacity:.8}
+.contour{stroke:var(--ink);stroke-width:2;stroke-linecap:round}
+.dipfloor{stroke:var(--ink);stroke-width:1.4;stroke-opacity:.75}
+.fc1{fill:var(--c1)}.fc2{fill:var(--c2)}.fc3{fill:var(--c3)}
+.fneutral{fill:var(--neutral)}.fwash{fill:var(--wash)}
+.sc1{stroke:var(--c1)}.sc2{stroke:var(--c2)}.sc3{stroke:var(--c3)}
+.sneutral{stroke:var(--neutral)}.swash{stroke:var(--wash)}
+</style>
+<rect class="bg" width="760" height="451" rx="10"/>
+<text x="20.0" y="30.0" class="title">A quarter&#x27;s trailing volatility predicts its volatility (rank correlation 0.61),</text>
+<text x="20.0" y="53.0" class="title">but not its return (-0.04)</text>
+<text x="20.0" y="73.0" class="sub">Each dot is one of 43 quarters of the inverse-volatility book before the target,</text>
+<text x="20.0" y="91.0" class="sub">gross; the large blue dots are the means of each third of the quarters, by trailing volatility</text>
+<path class="grid" d="M68.0 363.0L393.0 363.0"/>
+<text x="61.0" y="367.0" class="small" text-anchor="end">0.2</text>
+<path class="grid" d="M68.0 323.0L393.0 323.0"/>
+<text x="61.0" y="327.0" class="small" text-anchor="end">0.4</text>
+<path class="grid" d="M68.0 283.0L393.0 283.0"/>
+<text x="61.0" y="287.0" class="small" text-anchor="end">0.6</text>
+<path class="grid" d="M68.0 243.0L393.0 243.0"/>
+<text x="61.0" y="247.0" class="small" text-anchor="end">0.8</text>
+<path class="grid" d="M68.0 203.0L393.0 203.0"/>
+<text x="61.0" y="207.0" class="small" text-anchor="end">1.0</text>
+<path class="grid" d="M68.0 163.0L393.0 163.0"/>
+<text x="61.0" y="167.0" class="small" text-anchor="end">1.2</text>
+<path class="grid" d="M68.0 143.0L68.0 363.0"/>
+<text x="68.0" y="378.0" class="small" text-anchor="middle">0.2</text>
+<path class="grid" d="M186.2 143.0L186.2 363.0"/>
+<text x="186.2" y="378.0" class="small" text-anchor="middle">0.6</text>
+<path class="grid" d="M304.4 143.0L304.4 363.0"/>
+<text x="304.4" y="378.0" class="small" text-anchor="middle">1.0</text>
+<text x="68.0" y="135.0" class="head">Next quarter&#x27;s volatility</text>
+<text x="230.5" y="394.0" class="small" text-anchor="middle">trailing 90-day volatility</text>
+<path class="grid" d="M411.0 363.0L736.0 363.0"/>
+<text x="404.0" y="367.0" class="small" text-anchor="end">−1.0</text>
+<path class="grid" d="M411.0 335.5L736.0 335.5"/>
+<text x="404.0" y="339.5" class="small" text-anchor="end">−0.5</text>
+<path class="grid" d="M411.0 308.0L736.0 308.0"/>
+<text x="404.0" y="312.0" class="small" text-anchor="end">0.0</text>
+<path class="grid" d="M411.0 280.5L736.0 280.5"/>
+<text x="404.0" y="284.5" class="small" text-anchor="end">0.5</text>
+<path class="grid" d="M411.0 253.0L736.0 253.0"/>
+<text x="404.0" y="257.0" class="small" text-anchor="end">1.0</text>
+<path class="grid" d="M411.0 225.5L736.0 225.5"/>
+<text x="404.0" y="229.5" class="small" text-anchor="end">1.5</text>
+<path class="grid" d="M411.0 198.0L736.0 198.0"/>
+<text x="404.0" y="202.0" class="small" text-anchor="end">2.0</text>
+<path class="grid" d="M411.0 170.5L736.0 170.5"/>
+<text x="404.0" y="174.5" class="small" text-anchor="end">2.5</text>
+<path class="grid" d="M411.0 143.0L736.0 143.0"/>
+<text x="404.0" y="147.0" class="small" text-anchor="end">3.0</text>
+<path class="grid" d="M411.0 143.0L411.0 363.0"/>
+<text x="411.0" y="378.0" class="small" text-anchor="middle">0.2</text>
+<path class="grid" d="M529.2 143.0L529.2 363.0"/>
+<text x="529.2" y="378.0" class="small" text-anchor="middle">0.6</text>
+<path class="grid" d="M647.4 143.0L647.4 363.0"/>
+<text x="647.4" y="378.0" class="small" text-anchor="middle">1.0</text>
+<path class="dip" d="M411.0 308.0L736.0 308.0"/>
+<text x="411.0" y="135.0" class="head">Next quarter&#x27;s return</text>
+<text x="573.5" y="394.0" class="small" text-anchor="middle">trailing 90-day volatility</text>
+<circle class="fneutral" cx="181.5" cy="284.9" r="3.0"/>
+<circle class="fneutral" cx="524.5" cy="274.0" r="3.0"/>
+<circle class="fneutral" cx="184.4" cy="322.3" r="3.0"/>
+<circle class="fneutral" cx="527.4" cy="313.3" r="3.0"/>
+<circle class="fneutral" cx="126.8" cy="339.6" r="3.0"/>
+<circle class="fneutral" cx="469.8" cy="289.7" r="3.0"/>
+<circle class="fneutral" cx="103.4" cy="191.0" r="3.0"/>
+<circle class="fneutral" cx="446.4" cy="204.2" r="3.0"/>
+<circle class="fneutral" cx="322.1" cy="233.5" r="3.0"/>
+<circle class="fneutral" cx="665.1" cy="175.0" r="3.0"/>
+<circle class="fneutral" cx="260.7" cy="179.4" r="3.0"/>
+<circle class="fneutral" cx="603.7" cy="279.4" r="3.0"/>
+<circle class="fneutral" cx="340.6" cy="227.1" r="3.0"/>
+<circle class="fneutral" cx="683.6" cy="204.9" r="3.0"/>
+<circle class="fneutral" cx="271.3" cy="173.3" r="3.0"/>
+<circle class="fneutral" cx="614.3" cy="334.8" r="3.0"/>
+<circle class="fneutral" cx="348.3" cy="229.3" r="3.0"/>
+<circle class="fneutral" cx="691.3" cy="306.3" r="3.0"/>
+<circle class="fneutral" cx="266.3" cy="277.8" r="3.0"/>
+<circle class="fneutral" cx="609.3" cy="318.1" r="3.0"/>
+<circle class="fneutral" cx="193.6" cy="227.5" r="3.0"/>
+<circle class="fneutral" cx="536.6" cy="332.2" r="3.0"/>
+<circle class="fneutral" cx="271.0" cy="283.7" r="3.0"/>
+<circle class="fneutral" cx="614.0" cy="302.7" r="3.0"/>
+<circle class="fneutral" cx="185.1" cy="228.8" r="3.0"/>
+<circle class="fneutral" cx="528.1" cy="229.6" r="3.0"/>
+<circle class="fneutral" cx="267.6" cy="252.3" r="3.0"/>
+<circle class="fneutral" cx="610.6" cy="324.7" r="3.0"/>
+<circle class="fneutral" cx="233.8" cy="281.6" r="3.0"/>
+<circle class="fneutral" cx="576.8" cy="319.6" r="3.0"/>
+<circle class="fneutral" cx="189.8" cy="151.0" r="3.0"/>
+<circle class="fneutral" cx="532.8" cy="310.0" r="3.0"/>
+<circle class="fneutral" cx="383.3" cy="259.3" r="3.0"/>
+<circle class="fneutral" cx="726.3" cy="278.1" r="3.0"/>
+<circle class="fneutral" cx="221.9" cy="278.0" r="3.0"/>
+<circle class="fneutral" cx="564.9" cy="288.2" r="3.0"/>
+<circle class="fneutral" cx="195.0" cy="284.1" r="3.0"/>
+<circle class="fneutral" cx="538.0" cy="228.1" r="3.0"/>
+<circle class="fneutral" cx="185.3" cy="206.5" r="3.0"/>
+<circle class="fneutral" cx="528.3" cy="236.8" r="3.0"/>
+<circle class="fneutral" cx="299.1" cy="173.0" r="3.0"/>
+<circle class="fneutral" cx="642.1" cy="316.1" r="3.0"/>
+<circle class="fneutral" cx="350.4" cy="255.9" r="3.0"/>
+<circle class="fneutral" cx="693.4" cy="293.1" r="3.0"/>
+<circle class="fneutral" cx="225.0" cy="271.9" r="3.0"/>
+<circle class="fneutral" cx="568.0" cy="301.0" r="3.0"/>
+<circle class="fneutral" cx="195.5" cy="261.5" r="3.0"/>
+<circle class="fneutral" cx="538.5" cy="311.2" r="3.0"/>
+<circle class="fneutral" cx="218.0" cy="242.1" r="3.0"/>
+<circle class="fneutral" cx="561.0" cy="341.7" r="3.0"/>
+<circle class="fneutral" cx="246.6" cy="255.6" r="3.0"/>
+<circle class="fneutral" cx="589.6" cy="303.2" r="3.0"/>
+<circle class="fneutral" cx="228.4" cy="279.2" r="3.0"/>
+<circle class="fneutral" cx="571.4" cy="315.2" r="3.0"/>
+<circle class="fneutral" cx="193.4" cy="293.4" r="3.0"/>
+<circle class="fneutral" cx="536.4" cy="272.6" r="3.0"/>
+<circle class="fneutral" cx="170.9" cy="320.8" r="3.0"/>
+<circle class="fneutral" cx="513.9" cy="304.4" r="3.0"/>
+<circle class="fneutral" cx="131.0" cy="342.0" r="3.0"/>
+<circle class="fneutral" cx="474.0" cy="314.9" r="3.0"/>
+<circle class="fneutral" cx="100.0" cy="316.2" r="3.0"/>
+<circle class="fneutral" cx="443.0" cy="282.2" r="3.0"/>
+<circle class="fneutral" cx="135.4" cy="285.8" r="3.0"/>
+<circle class="fneutral" cx="478.4" cy="272.5" r="3.0"/>
+<circle class="fneutral" cx="181.9" cy="298.0" r="3.0"/>
+<circle class="fneutral" cx="524.9" cy="312.9" r="3.0"/>
+<circle class="fneutral" cx="164.0" cy="289.2" r="3.0"/>
+<circle class="fneutral" cx="507.0" cy="313.4" r="3.0"/>
+<circle class="fneutral" cx="178.8" cy="297.2" r="3.0"/>
+<circle class="fneutral" cx="521.8" cy="286.6" r="3.0"/>
+<circle class="fneutral" cx="163.5" cy="285.7" r="3.0"/>
+<circle class="fneutral" cx="506.5" cy="322.3" r="3.0"/>
+<circle class="fneutral" cx="182.3" cy="291.0" r="3.0"/>
+<circle class="fneutral" cx="525.3" cy="290.2" r="3.0"/>
+<circle class="fneutral" cx="174.1" cy="317.1" r="3.0"/>
+<circle class="fneutral" cx="517.1" cy="293.5" r="3.0"/>
+<circle class="fneutral" cx="134.2" cy="307.1" r="3.0"/>
+<circle class="fneutral" cx="477.2" cy="321.6" r="3.0"/>
+<circle class="fneutral" cx="148.6" cy="273.3" r="3.0"/>
+<circle class="fneutral" cx="491.6" cy="321.6" r="3.0"/>
+<circle class="fneutral" cx="200.5" cy="320.0" r="3.0"/>
+<circle class="fneutral" cx="543.5" cy="318.5" r="3.0"/>
+<circle class="fneutral" cx="132.1" cy="313.6" r="3.0"/>
+<circle class="fneutral" cx="475.1" cy="277.9" r="3.0"/>
+<circle class="fneutral" cx="140.4" cy="318.2" r="3.0"/>
+<circle class="fneutral" cx="483.4" cy="326.4" r="3.0"/>
+<circle class="fc1" cx="145.6" cy="298.8" r="6.5"/>
+<circle class="fc1" cx="488.6" cy="293.7" r="6.5"/>
+<circle class="fc1" cx="196.5" cy="262.6" r="6.5"/>
+<circle class="fc1" cx="539.5" cy="291.9" r="6.5"/>
+<circle class="fc1" cx="292.1" cy="240.1" r="6.5"/>
+<circle class="fc1" cx="635.1" cy="290.8" r="6.5"/>
+<circle class="fneutral" cx="25.0" cy="405.0" r="5"/>
+<text x="35.0" y="409.0">one quarter</text>
+<circle class="fc1" cx="123.6" cy="405.0" r="5"/>
+<text x="133.6" y="409.0">mean of a third</text>
+</svg>

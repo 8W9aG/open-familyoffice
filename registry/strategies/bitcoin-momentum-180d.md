@@ -6,7 +6,7 @@ Draw `draw-1202082149`: a revise draw for `crypto-momentum-180d` (weekly, crypto
 
 - **Claim:** Bitcoin's 180-day trend continues, and holding BTC-USD alone costs less to trade than holding BTC-USD and ETH-USD.
 - **Rule:** Each week, hold BTC-USD while its return over the last 180 daily bars is above zero, else bills.
-- **Result:** Sharpe +0.96 against BTC-USD's +1.00 from 2015 to 2026, with a drawdown of 71% against 83%; candidate.
+- **Result:** Sharpe +0.98 against BTC-USD's +0.99 from 2016 to 2026 on Coinbase's prices, with a drawdown of 72% against 84%; rejected.
 
 ## What failed in `crypto-momentum-180d`
 
@@ -65,3 +65,5 @@ Mean gross exposure was 62.0%. Costs came to 8.8 times the starting capital over
 ## Literature issues opened
 
 None new. #1158 holds the review of Liu and Tsyvinski (2021).
+
+**2026-12-03 (#1701):** BTC-USD now takes their prices from Coinbase Exchange, a regulated venue, not from Yahoo Finance's composite of crypto exchanges. So the rerun starts on 2016-01-19, not 2015-03-24. The Sharpe ratio went from +0.96 to +0.98. The verdict changed from candidate to rejected: the deflated Sharpe ratio went from 0.964 to 0.946, against the level of 0.95.

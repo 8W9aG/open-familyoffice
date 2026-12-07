@@ -1,0 +1,28 @@
+name: Time-series momentum in bond ETFs, on total return in excess of bills
+description: "A revision of time-series-momentum-etf (draw-1204001427) in bonds alone, with Moskowitz, Ooi and Pedersen's excess-return signal. Its TLT leg read TLT's price, which leaves out the coupons. At the start of each month, each of TLT, IEF, AGG and HYG is long if its total return over the last 252 bars, with dividends reinvested, less the mean of the three-month bill rate (DTB3) over its last 252 values, is above zero, and short if below. Weights are inverse to each one's volatility over the last 63 bars, scaled to a gross of 1. The benchmark is 1/N of the four. It is prelive: it trades nothing until promoted."
+horizon: monthly
+status: prelive
+family: time-series-momentum
+tickers: [TLT, IEF, AGG, HYG]
+datasets:
+  - {dataset: fred, symbol: DTB3}
+parameters:
+  lookback: 252
+  vol_window: 63
+  percent: 100
+rule:
+  score:
+    difference:
+      a: {return: {of: {price: {dividends: reinvested}}, window: lookback}}
+      b:
+        ratio:
+          a: {mean: {of: {series: {dataset: fred, symbol: DTB3}}, window: lookback}}
+          b: {value: {name: percent}}
+  sizing:
+    weights: inverse_volatility
+    side: sign
+    window: vol_window
+source:
+  cite: Moskowitz, Ooi and Pedersen (2012)
+  sample_end: 2009-12-31
+  published: 2012

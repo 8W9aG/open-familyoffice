@@ -67,3 +67,5 @@ There is a reason to expect little. A breakout rule is a close cousin of the mov
 
 - Brock, Lakonishok and LeBaron (1992) is already open as #1269.
 - Gerritsen, Bouri, Ramezanifar and Roubaud (2020): #1696.
+
+**2026-12-03 (#1701):** BTC-USD and ETH-USD now take their prices from Coinbase Exchange, a regulated venue, not from Yahoo Finance's composite of crypto exchanges. So the rerun starts on 2015-09-19, not 2014-11-17. The Sharpe ratio went from +0.76 to +0.98. The verdict doesn't change: candidate.

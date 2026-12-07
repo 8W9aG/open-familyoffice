@@ -126,7 +126,7 @@ def with_checks(e: Evaluation, run: Run, registry: Registry, tickers: Sequence[s
     )  # fmt: skip
     checks += _warnings(run, registry, tickers, settings, gross_cap)
     checks += (stress.coverage(run.times),)  # the crisis windows the run covers (#557)
-    pace, warning = speed(run, settings.capital)
+    pace, warning = speed(run)
     tail_metrics, tail_warning = tails.report(run.returns)
     return replace(
         e, metrics=metrics | pace | tail_metrics, checks=e.checks + checks + warning + tail_warning
@@ -156,18 +156,20 @@ def averages(returns: Sequence[float]) -> dict[str, Estimate]:
 SPEED_LIMIT = 1 / 3  # Carver's "trading speed limit": the costs' share of the Sharpe ratio
 
 
-def speed(run: Run, capital: float) -> tuple[dict[str, Estimate], tuple[Check, ...]]:
+def speed(run: Run) -> tuple[dict[str, Estimate], tuple[Check, ...]]:
     """The run's yearly costs as a share of its Sharpe ratio before costs (#391).
 
     Carver counts costs in Sharpe-ratio units: the yearly cost over the yearly volatility.
-    The volatility and the years divide both terms. So the share is the run's total cost over
-    its total return before costs. A strategy whose costs take more than :data:`SPEED_LIMIT`
+    The volatility and the years divide both terms. So the share is the summed costs a
+    period over the summed returns before costs. Each cost is in return units
+    (``Run.drags``). Each period's cost is a share of that period's capital, as each return is. The
+    total cost in currency is not used, because it grows with the wealth and the summed
+    returns don't (#1873). A strategy whose costs take more than :data:`SPEED_LIMIT`
     of its Sharpe ratio before costs trades too fast
     (``docs/literature/advanced-futures-trading-strategies.md``).
 
     Args:
         run: The run.
-        capital: Its starting capital.
 
     Returns:
         The share as a metric, and a warning that doesn't change the verdict. Neither when
@@ -175,7 +177,7 @@ def speed(run: Run, capital: float) -> tuple[dict[str, Estimate], tuple[Check, .
     """
     if len(set(run.returns)) < 2:
         return {}, ()
-    cost = run.costs / capital
+    cost = math.fsum(run.drags)
     before = math.fsum(run.returns) + cost  # the total return before costs, as a sum
     if before <= 0:  # nothing before costs for the costs to take a share of
         return {}, (Check("trading speed", False, f"{WARNING} "

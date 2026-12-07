@@ -2,7 +2,7 @@
   "strategy": "football-ghost-games-away",
   "fingerprint": "c40e203c84d2c6022924a6bba0486b4b07fdda879986d294e533805997227ed6",
   "context": "3a8e8187b9c35965369a55bd4782d426098cf2b0a0e69be06e64063061e45d43",
-  "run": "2026-12-03T04:53:42.658729+00:00",
+  "run": "2026-12-06T19:58:57.322812+00:00",
   "start": "2000-08-11T00:00:00+00:00",
   "end": "2026-05-31T00:00:00+00:00",
   "periods": 6024,
@@ -61,7 +61,7 @@
     {
       "name": "betting benchmarks",
       "passed": true,
-      "reason": "strategy ROI +1.22% vs random-bet null -7.33% (mean margin 6.15%) and favourite -4.89%"
+      "reason": "strategy ROI +1.22% vs random-bet null -8.85% (mean margin 7.41%) and favourite -5.66%"
     },
     {
       "name": "crisis windows",
@@ -105,9 +105,9 @@
     "closing brier score": 0.6008707178713784,
     "clv": -0.016654806633054464,
     "clv beat rate": 0.41742104204385433,
-    "random null roi": -0.07333749607508479,
-    "mean margin": 0.061492953799479305,
-    "favourite roi": -0.04888835209520523
+    "random null roi": -0.08854213253510139,
+    "mean margin": 0.07410847401107487,
+    "favourite roi": -0.05655824948478603
   },
   "out of sample": {
     "cite": "Winkelmann, Deutscher and \u00d6tting (2021)",

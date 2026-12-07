@@ -1,0 +1,19 @@
+name: Micro gold futures
+market: futures
+venue: COMEX (CME Group)
+regulated: true
+currency: USD
+sources:
+  - dataset: yahoo-finance
+    symbol: "MGC=F"
+contract:
+  multiplier: 10
+  months: [G, J, M, Q, V, Z]
+  roll: "Yahoo's continuous front-month series. Yahoo moves it to the next contract near expiry and doesn't state the day (#464)"
+  trigger: provider
+  adjustment: none
+spread:
+  bps: 1
+  since: 2024-01-01
+  source: https://www.cmegroup.com/education/courses/understanding-micro-futures-contracts-at-cme-group/micro-gold-and-silver-futures/micro-gold-and-micro-silver-futures-product-overview.html
+  checked: 2026-12-04

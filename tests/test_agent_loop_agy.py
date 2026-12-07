@@ -107,12 +107,12 @@ def test_agent_loop_builds_the_agy_command():
     assert done.stdout.startswith(f"env {draw.DRIVER}=agy/claude-sonnet-5-5-low ")
     assert "driver_bin" not in done.stdout  # PRs land as usual
     assert ".claude/skills/land-experiment/SKILL.md" in done.stdout
-    # agy's default is --dangerously-skip-permissions: its auto mode isn't on every account.
-    default = "--output-format stream-json --dangerously-skip-permissions --model claude-sonnet"
+    # Both skills default agy to --mode auto so unattended runs keep permission checks on (#1528).
+    default = "--output-format stream-json --mode auto --model claude-sonnet"
     assert default in done.stdout
+    assert "--dangerously-skip-permissions" not in done.stdout
     assert "--mode auto" in _dry("--permission-mode", "auto").stdout
-    assert "--dangerously-skip-permissions" in _dry("--permission-mode", "bypass").stdout
-    assert "--dangerously-skip-permissions" in _dry("--permission-mode", "bypassPermissions").stdout
+    assert "--mode auto" in _dry("--permission-mode=auto").stdout
     assert "--mode plan" in _dry("--permission-mode", "plan").stdout
     plain = _dry("--permission-mode", "default").stdout
     assert " --mode " not in plain and "--dangerously" not in plain
@@ -120,21 +120,46 @@ def test_agent_loop_builds_the_agy_command():
     assert "--model \\<chosen\\ by\\ quota\\ before\\ each\\ run\\>" in plain
 
 
-def test_next_issue_reviews_every_tool_call():
-    """next-issue reads issues that anyone can open, so it never skips the reviews (#1528)."""
-    done = _dry("--model", "claude-sonnet-5-5-low", skill="next-issue")
-    assert done.returncode == 0, done.stderr
-    assert ".claude/skills/next-issue/SKILL.md" in done.stdout
-    assert "--mode auto" in done.stdout and "--dangerously" not in done.stdout
-    refused = [
-        _dry("--permission-mode", "bypass", skill="next-issue"),
-        _dry("--permission-mode", "bypassPermissions", skill="next-issue", cli="claude"),
-        _dry("--", "--dangerously-skip-permissions", skill="next-issue"),
-    ]
-    for run in refused:
-        assert run.returncode == 2 and "next-issue refuses" in run.stderr
-        assert run.stdout == ""
-    assert "--permission-mode auto" in _dry(skill="next-issue", cli="claude").stdout
+def test_agent_loop_refuses_bypass_for_every_skill_and_cli():
+    """Both skills refuse every bypass form under both CLIs and default to auto (#1528)."""
+    forms = (
+        ("--permission-mode", "bypass"),
+        ("--permission-mode", "bypassPermissions"),
+        ("--permission-mode=bypass",),
+        ("--permission-mode=bypassPermissions",),
+        ("--", "--dangerously-skip-permissions"),
+        ("--", "--dangerously-skip-permissions=true"),
+        ("--", "--allow-dangerously-skip-permissions"),
+        ("--", "--permission-mode=bypass"),
+        ("--", "--permission-mode=bypassPermissions"),
+        ("--", "--mode=bypass"),
+        ("--", "--mode=bypassPermissions"),
+        ("--", "--mode", "bypass"),
+        ("--", "--permission-mode", "bypassPermissions"),
+    )
+    for skill in ("next-issue", "land-experiment"):
+        for cli in ("claude", "agy"):
+            for args in forms:
+                run = _dry(*args, skill=skill, cli=cli)
+                assert run.returncode == 2, (skill, cli, args, run.stdout, run.stderr)
+                assert f"{skill} refuses" in run.stderr
+                assert run.stdout == ""
+        assert "--permission-mode auto" in _dry(skill=skill, cli="claude").stdout
+        agy_out = _dry(skill=skill, cli="agy").stdout
+        assert "--mode auto" in agy_out and "--dangerously-skip-permissions" not in agy_out
+
+
+def test_unattended_land_experiment_disables_web_search():
+    """Unattended land-experiment runs skip web search and use local sources only (#1528)."""
+    for cli in ("claude", "agy"):
+        exp = _dry(skill="land-experiment", cli=cli).stdout
+        assert "do\\ not\\ search\\ the\\ web" in exp
+        assert "docs/literature/" in exp
+        issue = _dry(skill="next-issue", cli=cli).stdout
+        assert "do\\ not\\ search\\ the\\ web" not in issue
+    claude_exp = _dry(skill="land-experiment", cli="claude").stdout
+    assert "--disallowedTools WebSearch\\,WebFetch" in claude_exp
+    assert "--disallowedTools" not in _dry(skill="next-issue", cli="claude").stdout
 
 
 def test_agent_loop_refuses_what_agy_cant_do():
@@ -174,7 +199,7 @@ def _fake_agy(tmp_path: Path, gemini: int = 0, claude: int = 100) -> Path:
         f'case "$1" in\n'
         f"  usage) printf '%s' '{usage}' ;;\n"
         f"  models) printf '%s' '{MODELS}' ;;\n"
-        f'  *) echo "${draw.DRIVER} $(command -v gh) $*" > "{tmp_path / "seen"}"\n'
+        f'  *) echo "${draw.DRIVER} $OFO_UNATTENDED $(command -v gh) $*" > "{tmp_path / "seen"}"\n'
         f"     cat <<'END'\n{events}\nEND\n"
         f"     ;;\n"
         f"esac\n",
@@ -199,10 +224,11 @@ def test_agent_loop_runs_agy_with_the_model_that_has_quota(tmp_path):
     assert "run 1: agy model claude-opus-5-5-high, chosen by quota" in done.stderr
     assert "[run 1] run_command: make test" in done.stdout
     assert "driver=agy/claude-opus-5-5-high | cost=unpriced | RESULT: draw ok" in done.stdout
-    driver, gh, args = (tmp_path / "seen").read_text().split(" ", 2)
+    driver, unattended, gh, args = (tmp_path / "seen").read_text().split(" ", 3)
     assert driver == "agy/claude-opus-5-5-high"
+    assert unattended == "1"
     assert "driver_bin" not in gh  # the real gh: the PR lands as usual
-    wanted = "stream-json --mode auto --model claude-opus-5-5-high"  # next-issue: auto (#1528)
+    wanted = "stream-json --mode auto --model claude-opus-5-5-high"
     assert wanted in args
 
     # A model given with --model is used as it is, with no look at the quota.

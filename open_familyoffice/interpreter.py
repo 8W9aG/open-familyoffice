@@ -27,6 +27,7 @@ from typing import Any
 import numpy as np
 
 from open_familyoffice.bartime import per_year, per_year_stamps
+from open_familyoffice.change_moments import OPS, moment
 from open_familyoffice.feed import Readings as Feed
 from open_familyoffice.interpreter_context import (
     CLOSE,
@@ -203,7 +204,8 @@ def _windowed(op: str, child: Node, window: int, ctx: Context, back: int) -> flo
     """A windowed operator over the child's last ``window`` bars.
 
     ``return`` is the change over the window. ``volatility`` is the standard deviation of the
-    child's one-bar changes over the window.
+    child's one-bar changes over the window. ``skewness`` is their moment coefficient of
+    skewness (#2029). ``efficiency`` is Kaufman's efficiency ratio (#1302).
 
     Args:
         op: One of :data:`WINDOWED`.
@@ -216,32 +218,30 @@ def _windowed(op: str, child: Node, window: int, ctx: Context, back: int) -> flo
         The value.
 
     Raises:
-        Short: The window is under 2 where it needs 2, or a level is 0.
+        Short: Too few bars, a zero level, no spread, or a zero path length.
     """
     if op == "return":
         start = value(child, ctx, back + window)
         if start == 0:
             raise Short
         return value(child, ctx, back) / start - 1
-    # A volatility reads one bar more than the window, for the first one-bar change.
-    if op == "volatility":
-        xs = _window_slice(child, window + 1, ctx, back)
-        arr = np.asarray(xs, dtype=float)
-        if window < 2 or bool(np.any(arr[:-1] == 0.0)):
-            raise Short
-        return float(np.std(arr[1:] / arr[:-1] - 1.0, ddof=1))
+    # Change operators read one bar more than the window, for the first change.
+    if op in OPS:
+        return moment(op, _window_slice(child, window + 1, ctx, back))
     xs = _window_slice(child, window, ctx, back)
     if op == "mean":
         return statistics.fmean(xs)
     if op == "min":
         return min(xs)
+    if op == "max":
+        return max(xs)
     if op == "sum":
         return sum(xs)
     if op == "median":
         return statistics.median(xs)
     if window <= 1:
         raise Short
-    arr = np.asarray(xs, dtype=float)
+    arr = np.asarray(xs)
     spread = float(np.std(arr, ddof=1))
     if spread == 0.0:
         raise Short

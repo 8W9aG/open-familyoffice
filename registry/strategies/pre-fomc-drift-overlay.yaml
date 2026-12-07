@@ -1,0 +1,49 @@
+name: Pre-FOMC drift as an overlay on SPY
+description: "A revision of pre-fomc-drift (draw-1203213305) that keeps SPY's premium on every day: it holds SPY always, and adds IVV, a second S&P 500 fund, at one more unit of capital from the close on the eve of each scheduled FOMC statement to the close on its day. The borrowed unit pays the bill rate plus the margin spread. The eve comes from the macro calendar's fomc.ahead, with no look-ahead. The rule tells SPY from IVV by the ratio of the ticker's close to SPY's: on SPY it is exactly 1 on every bar, so its volatility over 20 bars is exactly 0. The benchmark is SPY bought and held. It is prelive: it trades nothing until promoted."
+horizon: daily
+status: prelive
+family: pre-fomc-drift
+tickers: [SPY, IVV]
+benchmark: SPY
+leverage: 2
+datasets:
+  - {dataset: macro-calendar, symbol: fomc.ahead}
+parameters:
+  lead: 1
+  zero: 0
+  span: 20
+  scale: 2
+  limit: 1
+rule:
+  score:
+    price: {}
+  when:
+    or:
+      of:
+        - le:
+            a: {volatility: {of: {ratio: {a: {price: {}}, b: {ticker: {id: SPY}}}}, window: span}}
+            b: {value: {name: zero}}
+        - and:
+            of:
+              - ge:
+                  a: {series: {dataset: macro-calendar, symbol: fomc.ahead, field: days}}
+                  b: {value: {name: lead}}
+              - le:
+                  a: {series: {dataset: macro-calendar, symbol: fomc.ahead, field: days}}
+                  b: {value: {name: lead}}
+  sizing:
+    weights: equal
+    side: long
+    gross: scale
+    cap: limit
+wanted:
+  - dataset: sp500-futures-intraday
+    provider: CME Group DataMine
+    access: paid
+    adds: "Intraday E-mini S&P 500 futures prices from 1997, so the extra unit can be held from 14:00 on the eve to 14:00 on the statement day, the paper's window, with no reaction to the statement."
+    expected: "A test of the drift without the statement's own move, which adds variance to each held day and isn't part of the claim."
+    impact: medium
+source:
+  cite: Lucca and Moench (2015)
+  sample_end: 2011-03-31
+  published: 2015

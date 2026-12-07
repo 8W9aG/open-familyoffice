@@ -1,7 +1,7 @@
 {
   "portfolio": "football-weekly-rules-minvar",
   "fingerprint": "d02956dab00003946b42a056994d7ef5d7e1513e60ad47f6578ada989252888f",
-  "run": "2026-12-03T07:06:41.336767+00:00",
+  "run": "2026-12-06T20:04:05.184282+00:00",
   "start": "2000-08-12T00:00:00+00:00",
   "end": "2026-05-31T00:00:00+00:00",
   "periods": 5908,
@@ -33,17 +33,77 @@
       "reason": "its mean gross exposure is 0.07%, under the least of 1%: it held almost nothing, so its returns are mostly the bill rate (#861)"
     },
     {
+      "name": "log score vs closing football-midweek-away",
+      "passed": false,
+      "reason": "model 1.0253 vs closing 1.0220 (diff +0.0033, DM z=+7.86, p=0.000, n=28229)"
+    },
+    {
+      "name": "brier score vs closing football-midweek-away",
+      "passed": false,
+      "reason": "model 0.6152 vs closing 0.6129 (diff +0.0022, DM z=+7.75, p=0.000, n=28229)"
+    },
+    {
+      "name": "closing line value football-midweek-away",
+      "passed": false,
+      "reason": "mean CLV -2.43% across 6327 bets (37.0% beat closing line)"
+    },
+    {
+      "name": "betting benchmarks football-midweek-away",
+      "passed": true,
+      "reason": "strategy ROI -4.66% vs random-bet null -8.16% (mean margin 7.32%) and favourite -5.97%"
+    },
+    {
+      "name": "log score vs closing football-relegation-sensitive-games",
+      "passed": false,
+      "reason": "model 1.0027 vs closing 0.9990 (diff +0.0038, DM z=+8.31, p=0.000, n=25937)"
+    },
+    {
+      "name": "brier score vs closing football-relegation-sensitive-games",
+      "passed": false,
+      "reason": "model 0.5997 vs closing 0.5972 (diff +0.0025, DM z=+8.02, p=0.000, n=25937)"
+    },
+    {
+      "name": "closing line value football-relegation-sensitive-games",
+      "passed": false,
+      "reason": "mean CLV -6.86% across 60 bets (20.0% beat closing line)"
+    },
+    {
+      "name": "betting benchmarks football-relegation-sensitive-games",
+      "passed": true,
+      "reason": "strategy ROI -5.96% vs random-bet null -8.75% (mean margin 7.14%) and favourite -4.66%"
+    },
+    {
+      "name": "log score vs closing football-relegation-sensitive-games-second-divisions",
+      "passed": false,
+      "reason": "model 1.0432 vs closing 1.0384 (diff +0.0048, DM z=+6.08, p=0.000, n=12177)"
+    },
+    {
+      "name": "brier score vs closing football-relegation-sensitive-games-second-divisions",
+      "passed": false,
+      "reason": "model 0.6286 vs closing 0.6255 (diff +0.0031, DM z=+5.77, p=0.000, n=12177)"
+    },
+    {
+      "name": "closing line value football-relegation-sensitive-games-second-divisions",
+      "passed": false,
+      "reason": "mean CLV -8.37% across 19 bets (10.5% beat closing line)"
+    },
+    {
+      "name": "betting benchmarks football-relegation-sensitive-games-second-divisions",
+      "passed": true,
+      "reason": "strategy ROI +9.98% vs random-bet null -9.57% (mean margin 8.40%) and favourite -7.08%"
+    },
+    {
       "name": "risk-free rate",
       "passed": true,
       "reason": "a warning that doesn't change the verdict (#461): idle cash earns FRED's three-month bill rate (DTB3), from its first known rate: the first 1 period(s) earn nothing"
     }
   ],
   "strategy, net": {
-    "total": -0.07190149667842516,
+    "total": -0.07190149667842649,
     "a year": -0.002888107007098184,
-    "volatility": 0.03819603340352219,
-    "sharpe": -0.5398090165761013,
-    "sortino": -0.659609223404207,
+    "volatility": 0.038196033403522206,
+    "sharpe": -0.5398090165761016,
+    "sortino": -0.6596092234042072,
     "max drawdown": -0.3739720629158563
   },
   "buy and hold": {
@@ -55,8 +115,8 @@
     "max drawdown": -6.666650000153318e-06
   },
   "metrics": {
+    "sharpe": -0.0037295633838006323,
     "dsr": 0.001766726333982116,
-    "sharpe": -0.003729563383800597,
     "bets": 11266.0
   },
   "weights": {
@@ -4615,7 +4675,7 @@
     ["2020-12-23T00:00:00+00:00", 5e-07, 2.2e-06],
     ["2020-12-26T00:00:00+00:00", 1.8e-06, 7.5e-06],
     ["2020-12-27T00:00:00+00:00", 8.5e-06, 2.5e-06],
-    ["2020-12-28T00:00:00+00:00", 0.0, 2.5e-06],
+    ["2020-12-28T00:00:00+00:00", -0.0, 2.5e-06],
     ["2020-12-29T00:00:00+00:00", 1.8e-06, 2.5e-06],
     ["2020-12-30T00:00:00+00:00", 6.3e-06, 2.5e-06],
     ["2020-12-31T00:00:00+00:00", 7e-07, 3.1e-06],

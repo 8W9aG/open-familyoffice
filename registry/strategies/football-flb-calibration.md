@@ -6,7 +6,7 @@ Draw `draw-1202144651`: an explore draw for a quarterly strategy in the sports b
 
 - **Claim:** The favourite-longshot bias in the best odds of English football shows in the past forecast errors, so a bet on the biased odds returns more than its cost.
 - **Rule:** Each quarter, fit the forecast error on past matches, and bet on Home or Away when the lower edge of the 95% efficiency band is above zero; else hold bills.
-- **Result:** Sharpe is undefined from 2019 to 2026, as the rule placed no bet; rejected.
+- **Result:** Sharpe is undefined from 2005 to 2026, as the rule placed no bet; rejected.
 
 ## The claim
 
@@ -101,3 +101,5 @@ Checking the five implied-probability bins across all 27,964 Home and Away `Max`
 None new. Angelini & De Angelis (2019) is reviewed in `docs/literature/football-betting-efficiency.md`, and Shin (1991, 1993) is reviewed in `docs/literature/shin-betting-odds.md`.
 
 **2026-12-03:** `football-flb-calibration-by-division` is a second trial in this family. It fits one curve for each division at the best individual bookmaker's price from 2002, and it also placed no bets. With two trials counted, this unit's verdict doesn't change.
+
+**2026-12-06 (#1443):** Rerun after `BbAv`/`BbMx` (2005/06–2018/19) were mapped to `Avg`/`Max`. The evaluation span widened from `2019-12-30` to `2005-12-28..2026-05-24` (3,765 match dates). The rule still placed **0 bets** across all 21 seasons (bankroll +41.3% / +1.7%/yr matching `DTB3` cash, random-bet null −2.72%, favourite −1.43%, log loss 1.0253 vs Shin closing 1.0220 across 28,229 matches). Verdict remains `rejected`.

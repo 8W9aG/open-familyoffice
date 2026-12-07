@@ -1,0 +1,37 @@
+{
+  "id": "draw-1203222935",
+  "drawn_at": "2026-12-03T22:29:35.322132+00:00",
+  "seed": 322132,
+  "kind": "strategies",
+  "mode": "explore",
+  "market": "futures",
+  "horizon": "hourly",
+  "unit": null,
+  "notes": [
+    "horizon hourly: no ticker in futures has a long hourly source, so a backtest reads about 730 days of Yahoo's hourly bars, too few to judge (#1360)"
+  ],
+  "redraws": [
+    "market futures options: no registered dataset prices it",
+    "market options: no registered dataset prices it"
+  ],
+  "suggestions": {
+    "tickers": [
+      "6E",
+      "ZN",
+      "LE",
+      "ZB",
+      "NQ"
+    ],
+    "datasets": [
+      "yahoo-finance"
+    ],
+    "signals": [
+      "french-library",
+      "alpha-vantage",
+      "spinco-prices-av",
+      "spinco-prices",
+      "sec-text"
+    ]
+  },
+  "branch": "experiment/draw-1203222935"
+}

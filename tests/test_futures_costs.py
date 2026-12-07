@@ -1,5 +1,6 @@
 """A futures venue, roll costs, and costs against the Sharpe ratio (#391)."""
 
+import math
 import re
 from dataclasses import replace
 from datetime import UTC, date, datetime, timedelta
@@ -8,7 +9,7 @@ import pytest
 
 from open_familyoffice import futures
 from open_familyoffice.contracts import Contract
-from open_familyoffice.costs import VENUES
+from open_familyoffice.costs import VENUES, percent
 from open_familyoffice.futures import Maturity, Roll, continuous
 from open_familyoffice.harness import Market, Run, simulate
 from open_familyoffice.harness_checks import SPEED_LIMIT, speed
@@ -74,16 +75,17 @@ def test_a_run_holding_a_future_pays_its_fill_and_its_roll():
     assert rolled.costs == pytest.approx(0.85 + 2 * 0.85 * (199_999.15 / 200_000.0))
 
 
-def _run(returns, costs):
+def _run(returns, drag):
+    """A run whose costs take ``drag`` of its capital in each period."""
     start = datetime(2025, 1, 1, tzinfo=UTC)
     times = tuple((start + timedelta(days=i)).isoformat() for i in range(len(returns)))
-    return Run(times, tuple(returns), 0.0, costs, (), False)
+    return Run(times, tuple(returns), 0.0, 0.0, (), False, drags=(drag,) * len(returns))
 
 
 def test_speed_is_the_costs_share_of_the_return_before_costs():
-    run = _run([0.001, 0.002, 0.0, 0.003] * 63, costs=500.0)
-    pace, (check,) = speed(run, 100_000.0)
-    cost = 500.0 / 100_000.0
+    run = _run([0.001, 0.002, 0.0, 0.003] * 63, drag=0.00002)
+    pace, (check,) = speed(run)
+    cost = 0.00002 * 252
     assert pace["costs' share of the sharpe ratio"].value == pytest.approx(
         cost / (sum(run.returns) + cost)
     )
@@ -91,22 +93,54 @@ def test_speed_is_the_costs_share_of_the_return_before_costs():
         "a warning that doesn't change the verdict (#391): its costs take 1% of its Sharpe "
         "ratio before costs, within Carver's limit of a third"
     )
-    _, (slow,) = speed(_run([0.001, 0.002, 0.0, 0.003] * 63, costs=200_000.0), 100_000.0)
+    _, (slow,) = speed(_run([0.001, 0.002, 0.0, 0.003] * 63, drag=0.01))
     assert not slow.passed and "over Carver's limit of a third" in slow.reason
     assert pytest.approx(1 / 3) == SPEED_LIMIT
     # A third exactly is within the limit: 0.25 over 0.5 + 0.25.
-    _, (edge,) = speed(_run([0.125, 0.375], costs=0.25), 1.0)
+    _, (edge,) = speed(_run([0.125, 0.375], drag=0.125))
     assert edge.passed and "within Carver's limit" in edge.reason
 
 
+def _trader(n=101, step=2**0.1):
+    """A run that rebalances between 100% and 50% of a ticker that rises ``step`` a period."""
+    times = [T0 + timedelta(days=i) for i in range(n)]
+    m = Market(times, {"X": {t: step**i for i, t in enumerate(times)}}, {"X": {}}, {"X": {}})
+    flip = {t: 1.0 - 0.5 * (i % 2) for i, t in enumerate(times)}
+    return m, (lambda now, _w: {"X": flip[now]})
+
+
+def test_speed_does_not_grow_with_the_wealth():
+    # The same fee rate each period: the capital grows over 100 times, or stays flat (#1873).
+    venue, free = replace(IBKR, fee=percent(0.001, 0.001)), replace(IBKR, fee=percent(0.0, 0.0))
+    for step, low, high in ((2**0.1, 100, 1000), (1.0001, 0.5, 2)):
+        m, policy = _trader(step=step)
+        run, before = simulate(m, policy, venue, 1.0), simulate(m, policy, free, 1.0)
+        assert low < math.prod(1 + r for r in run.returns) < high
+        gross = math.fsum(before.returns)  # the summed returns before costs
+        share = speed(run)[0]["costs' share of the sharpe ratio"].value
+        assert share == pytest.approx((gross - math.fsum(run.returns)) / gross)
+        assert speed(replace(run, costs=run.costs * 1000)) == speed(run)  # not the currency total
+
+
 def test_speed_says_so_when_nothing_is_earned_before_costs_and_skips_a_flat_run():
-    pace, (check,) = speed(_run([-0.002, -0.001] * 50, costs=10.0), 100_000.0)
+    pace, (check,) = speed(_run([-0.002, -0.001] * 50, drag=0.0001))
     assert pace == {} and not check.passed
     assert check.reason == ("a warning that doesn't change the verdict (#391): its return "
                             "before costs isn't positive, so its costs take all of its Sharpe "
                             "ratio")  # fmt: skip
-    assert speed(_run([0.01], 1.0), 100_000.0) == ({}, ())
-    assert speed(_run([0.01, 0.01, 0.01], 1.0), 100_000.0) == ({}, ())
+    assert speed(_run([0.01], 1.0)) == ({}, ())
+    assert speed(_run([0.01, 0.01, 0.01], 1.0)) == ({}, ())
+
+
+def test_simulate_records_the_return_the_costs_took_each_period():
+    def hold(_now, _weights):
+        return {"GC": 1.0}
+
+    run = simulate(_market(rolls=False), hold, IBKR, 200_000.0)
+    free = simulate(_market(rolls=False), hold, replace(IBKR, fee=percent(0.0, 0.0)), 200_000.0)
+    assert run.drags[0] > 0 and all(d == 0 for d in run.drags[1:])  # one fill, at the start
+    before = [r + d for r, d in zip(run.returns, run.drags, strict=True)]
+    assert before == pytest.approx(free.returns)
 
 
 def test_priced_sets_the_multipliers_and_rolls_of_futures_only():

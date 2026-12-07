@@ -228,6 +228,16 @@ def test_a_strategy_in_cash_earns_the_bill_rate_and_its_excess_sharpe_is_reporte
     assert all(RISK_FREE in s for s in seen)
 
 
+def test_the_verdict_counts_the_periods_before_the_first_bill_rate():
+    registry, strategy = _registry(["AAA"])
+    rates = [_rate(d - 1, 5.0, datetime(2020, 1, 1, tzinfo=UTC) + timedelta(days=d))
+             for d in range(150, 300)]  # the rate's series starts after the run  # fmt: skip
+    records = {Source("prices", "AAA"): _walk(300, 1), RISK_FREE: rates}
+    e = evaluate(registry, records, strategy, _half([]), AT, Settings(FREE))
+    flag = next(c for c in e.checks if c.name == "risk-free rate")
+    assert flag.passed and "from its first known rate: the first" in flag.reason
+
+
 def test_the_tick_pulls_the_bill_rate_daily_while_a_strategy_is_active_and_fred_is_registered():
     fred = Dataset("fred", "FRED", "D", "p", "https://example.org/", "key", ("daily",), "free",
                    "raw")  # fmt: skip

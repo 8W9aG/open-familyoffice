@@ -1,0 +1,18 @@
+name: Back a team in a bad month whose season had met its odds
+description: "Wheatcroft (2020) on six divisions outside England: D1, I1, I2, SP1, SP2 and G1. Before each match, the COD statistic of each team is the quantile of its points over its last five league matches of the season, in the exact distribution of points that the normalised best prices of those matches imply. With the paper's cutoffs, it bets the home team whose COD is below 0.3 and the away team whose COD is below 0.2, but only when the same statistic over the team's earlier matches of the season, at least five of them, is 0.5 or more: the bad month follows a season that met its odds. One unit, 1% of the bankroll, at the best pre-match price among the individual bookmakers in football-data's files (not the Avg or Max summaries, and not the Betfair exchange). Draws aren't bet. A revision of football-cod-overreaction-deciles, which also bet teams in a real decline and lost. The benchmark is cash. It is prelive: it trades nothing until promoted."
+family: football-cod-overreaction
+horizon: monthly
+status: prelive
+tickers: [D1, I1, I2, SP1, SP2, G1]
+benchmark: cash
+parameters:
+  window: 5
+  alpha_home: 0.3
+  alpha_away: 0.2
+  season_min: 0.5
+  min_prior: 5
+  unit_stake: 0.01
+source:
+  cite: Wheatcroft (2020)
+  sample_end: 2018
+  published: "2020-05-04"

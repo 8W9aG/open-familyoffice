@@ -1,0 +1,5 @@
+title: Volatility forecast comparison with imperfect proxies (Patton)
+credit: Patton, 2011
+section: Forecasts, calibration and scoring
+status: used
+why: Proves necessary and sufficient conditions for proxy-noise-invariant variance losses and derives the homogeneous family nesting MSE (b=0) and QLIKE (b=-2), noting that Parkinson's 4 ln 2 range scaling depends on a Brownian DGP and citing Patton & Sheppard (2009) for higher QLIKE Diebold-Mariano power. Used in scripts/gdelt_volume_model.py and papers/news-count-volatility.

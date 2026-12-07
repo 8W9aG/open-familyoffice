@@ -1,0 +1,35 @@
+{
+  "id": "draw-1204013933",
+  "drawn_at": "2026-12-04T01:39:33.040294+00:00",
+  "seed": 40294,
+  "kind": "strategies",
+  "mode": "explore",
+  "market": "fx",
+  "horizon": "daily",
+  "unit": null,
+  "notes": [],
+  "redraws": [
+    "market options: no registered dataset prices it",
+    "market futures options: no registered dataset prices it"
+  ],
+  "suggestions": {
+    "tickers": [
+      "GBPUSD",
+      "USDCHF",
+      "USDCAD",
+      "NZDUSD",
+      "USDJPY"
+    ],
+    "datasets": [
+      "yahoo-finance"
+    ],
+    "signals": [
+      "spinco-prices",
+      "index-history",
+      "optionsdx",
+      "polymarket",
+      "gdelt"
+    ]
+  },
+  "branch": "experiment/draw-1204013933"
+}

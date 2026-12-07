@@ -7,6 +7,7 @@ Logs every run to ``trials.Ledger``, computes #591 metrics, runs the #596 climb,
 from __future__ import annotations
 
 import argparse
+import faulthandler
 import json
 import math
 import statistics
@@ -23,7 +24,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import backtest as bt  # noqa: E402
 
 from open_familyoffice import backtests, cash, climb, crash, metrics, pool_score, units  # noqa: E402
-from open_familyoffice.betting_portfolios import PRICES, held_kind  # noqa: E402
+from open_familyoffice.betting_portfolios import PRICES, held_kind, kind_of  # noqa: E402
+from open_familyoffice.capital import CAPITAL_USED  # noqa: E402
 from open_familyoffice.costs import VENUES  # noqa: E402
 from open_familyoffice.harness import Settings  # noqa: E402
 from open_familyoffice.portfolios import evaluate_portfolio  # noqa: E402
@@ -38,7 +40,7 @@ CLIMB_RISK_ANN = 0.10  # 10%/yr risk target for the #596 pool-score greedy climb
 CLIMB_CAP = 1.0  # unlevered capital cap L = 1.0
 
 
-def _portfolio_record(
+def _portfolio_record(  # long-function: one record, key by key
     registry: units.Registry,
     unit: Portfolio,
     result: Any,
@@ -73,9 +75,14 @@ def _portfolio_record(
         "checks": done["checks"],
         backtests.NET: bt.summary([float(r[1]) for r in series], years, bills),
         backtests.BENCHMARK: bt.summary([float(r[2]) for r in series], years, bills),
-        "metrics": {k: done["metrics"][k]["value"] for k in backtests.KEPT if k in done["metrics"]},
+        "metrics": {
+            k: v["value"]
+            for k, v in done["metrics"].items()
+            if k in backtests.KEPT or k.startswith(CAPITAL_USED)
+        },  # (#1427)
         backtests.SERIES: backtests.compact(series),  # the page's charts are drawn from it (#1040)
         **({backtests.BILLS: [round(b, backtests.DIGITS) for b in bills]} if bills else {}),
+        **bt.factor_fits(done["metrics"]),  # the factor fits (#1842)
         # Each strategy alone on the portfolio's times, which the page draws beside it (#1351).
         backtests.MEMBERS: {
             sid: [round(float(r), backtests.DIGITS) for r in rs]
@@ -371,31 +378,42 @@ def run_all(store_root: Path, venue: str = "ibkr-us-stocks", regime: str = "uk",
     }
 
 
-def run_betting(store_root: Path, pid: str) -> Any:  # pragma: no cover (it reads the store)
-    """Evaluate one betting or contract portfolio, record its trial, and save its backtest.
+def run_betting(
+    store_root: Path, pid: str, venue: str = "ibkr-us-stocks", regime: str = "uk"
+) -> Any:  # pragma: no cover (it reads the store)
+    """Evaluate one betting, contract or mixed portfolio, record its trial, and save its backtest.
 
     A betting portfolio (#1529) reads match tables. A contract portfolio reads Kalshi's
-    contracts, as :func:`betting_portfolios.evaluate_contracts` does.
+    contracts, as :func:`betting_portfolios.evaluate_contracts` does. A mixed portfolio reads
+    each kind's data, and its price sleeves read their series (#1709).
 
     Args:
-        store_root: The local store, with ``matches/<division>.jsonl`` or the contracts' series,
-            and DTB3's bill rates.
+        store_root: The local store, with ``matches/<division>.jsonl``, the contracts' series
+            or the price series, and DTB3's bill rates.
         pid: The portfolio's id.
+        venue: The cost model's venue of the price sleeves.
+        regime: The tax regime's code of the price sleeves.
 
     Returns:
         The evaluation.
 
     Raises:
-        SystemExit: A strategy has no ``step`` function, a division has no match file, the
-            store has no matches, or the store has no bars of a contract series.
+        SystemExit: A strategy has no ``step`` function or no code, a division has no match
+            file, the store has no matches, or the store has no bars of a series.
     """
     from open_familyoffice import betting_portfolios as bp
+    from open_familyoffice.mixed_portfolios import evaluate_mixed
 
     reg, at = units.load(), datetime.now(UTC)
     unit = reg.portfolios[pid]
-    run = bp.evaluate_contracts if held_kind(reg, unit) == bp.CONTRACTS else bp.evaluate_bets
+    kind = held_kind(reg, unit)
+    settings = Settings(VENUES[venue], regime, seed=0)
     try:
-        ev = run(reg, unit, Store(store_root), at)
+        if kind == bp.MIXED:  # sleeves of each kind (#1709)
+            ev = evaluate_mixed(reg, unit, Store(store_root), at, settings)
+        else:
+            run = bp.evaluate_contracts if kind == bp.CONTRACTS else bp.evaluate_bets
+            ev = run(reg, unit, Store(store_root), at)
     except ValueError as e:
         raise SystemExit(f"{pid}: {e}") from e
     Ledger(store_root).add(pid, [(t, r) for t, r, _b in ev.series], at, family=f"portfolio-{pid}",
@@ -408,13 +426,14 @@ def run_betting(store_root: Path, pid: str) -> Any:  # pragma: no cover (it read
     return ev
 
 
-def pull_held(store_root: Path) -> None:  # pragma: no cover (it pulls from the network)
+def pull_held(store_root: Path, extra: Sequence[str] = ()) -> None:  # pragma: no cover (network)
     """Fill the store with every series that the portfolios' strategies read (#1040).
 
     It pulls through the shared cache of ``pullcache``, so a series is fetched once (#1093).
 
     Args:
         store_root: The local store.
+        extra: More strategies to pull for, by id, such as a study's own portfolio (#1427).
     """
     from open_familyoffice.fetchers import FETCHERS
     from open_familyoffice.pullcache import CACHE, SHARED, pull_through
@@ -423,7 +442,7 @@ def pull_held(store_root: Path) -> None:  # pragma: no cover (it pulls from the 
 
     reg = units.load()
     held = {h.strategy for p in reg.portfolios.values() for h in p.holdings
-            if held_kind(reg, p) == PRICES}  # fmt: skip
+            if kind_of(reg, reg.strategies[h.strategy]) == PRICES} | set(extra)  # fmt: skip
     plan = {}
     for unit in (reg.strategies[s] for s in sorted(held)):
         bars = bar_horizon(unit.horizon)
@@ -436,6 +455,7 @@ def pull_held(store_root: Path) -> None:  # pragma: no cover (it pulls from the 
 
 def main() -> None:  # pragma: no cover
     """CLI entry point to evaluate portfolios and print a full #591 summary."""
+    faulthandler.enable()  # a crash prints every thread's Python stack (#1771)
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--store", type=Path, default=None,
                         help="the store; CACHE/portfolios by default (#1093)")  # fmt: skip
@@ -446,7 +466,8 @@ def main() -> None:  # pragma: no cover
     parser.add_argument("--only", action="append", default=[], metavar="ID",
                         help="evaluate only this portfolio; once for each (#1352)")  # fmt: skip
     parser.add_argument("--betting", default=None, metavar="ID",
-                        help="record only this betting or contract portfolio (#1529)")  # fmt: skip
+                        help="record only this betting, contract or mixed portfolio "
+                             "(#1529, #1709)")  # fmt: skip
     args = parser.parse_args()
     from open_familyoffice.pullcache import CACHE
 

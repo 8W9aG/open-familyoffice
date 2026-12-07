@@ -15,6 +15,7 @@
   <h2 class="text-lg font-semibold">About it</h2>
   <dl class="mt-3 grid gap-x-8 text-sm sm:grid-cols-2">
     <div class="border-b border-slate-200 py-2 dark:border-slate-800"><dt class="text-slate-600 dark:text-slate-400">Tickers</dt><dd class="mt-0.5">{{ unit_links(root, "tickers", unit.tickers) }}</dd></div>
+    {% if unit.reads %}<div class="border-b border-slate-200 py-2 dark:border-slate-800"><dt class="text-slate-600 dark:text-slate-400">Read-only tickers</dt><dd class="mt-0.5">{{ unit_links(root, "tickers", unit.reads) }}</dd></div>{% endif %}
     <div class="border-b border-slate-200 py-2 dark:border-slate-800"><dt class="text-slate-600 dark:text-slate-400">Other series</dt><dd class="mt-0.5">{% for d in unit.datasets %}{{ unit_link(root, "datasets", d.dataset) }} as <span class="font-mono">{{ d.symbol }}</span>{% if not loop.last %}, {% endif %}{% else %}<span class="text-slate-500">—</span>{% endfor %}</dd></div>
     {% if unit.parameters %}<div class="border-b border-slate-200 py-2 dark:border-slate-800"><dt class="text-slate-600 dark:text-slate-400">Parameters</dt><dd class="mt-0.5">{% for name, value in unit.parameters.items() %}<span class="font-mono">{{ name }} = {{ value }}</span>{% if not loop.last %}, {% endif %}{% endfor %}</dd></div>{% endif %}
     <div class="border-b border-slate-200 py-2 dark:border-slate-800"><dt class="text-slate-600 dark:text-slate-400">Portfolios that hold it</dt><dd class="mt-0.5">{{ unit_links(root, "portfolios", unit.portfolios) }}</dd></div>

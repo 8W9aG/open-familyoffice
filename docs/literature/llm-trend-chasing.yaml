@@ -1,0 +1,4 @@
+credit: Liu, 2026
+section: Forecasts, calibration and scoring
+status: planned
+why: Five LLMs forecast the Nasdaq-100 daily for 310 days after their release. They extrapolate the last return, their 80% intervals cover 57% to 67%, and none beats no change or buy-and-hold. #1970 adds its scramble test.

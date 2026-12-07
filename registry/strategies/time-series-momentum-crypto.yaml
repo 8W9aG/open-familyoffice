@@ -1,0 +1,31 @@
+name: Time-series momentum in BTC and ETH, long or short, at a 40% volatility target
+description: "Moskowitz, Ooi and Pedersen's 12-month time-series momentum on the two coins only, a revision of time-series-momentum's six-asset book. At the start of each month, each of BTC-USD and ETH-USD is long if its return over the last 365 daily bars is above zero, and short if below. Weights are inverse to each coin's volatility over the last 90 bars, and the book is scaled down to 40% a year on the same bars, never up, as the paper scales each asset to 40%. The rest is in bills. A short is a spot short that pays the venue's default borrow fee, not a perpetual future that pays or earns funding. Both coins are survivors priced by Yahoo, with range-estimated spreads. It is prelive: it trades nothing until promoted."
+horizon: monthly
+status: prelive
+family: time-series-momentum
+tickers: [BTC-USD, ETH-USD]
+parameters:
+  lookback: 365
+  vol_window: 90
+  target_vol: 0.40
+rule:
+  score:
+    return:
+      of: {price: {}}
+      window: lookback
+  sizing:
+    weights: inverse_volatility
+    side: sign
+    window: vol_window
+    target_volatility: target_vol
+source:
+  cite: Moskowitz, Ooi and Pedersen (2012)
+  sample_end: 2009
+  published: 2012
+wanted:
+  - dataset: crypto-perpetual-funding
+    provider: "Binance, Bybit or Coinbase International"
+    access: free
+    adds: "The funding rate paid or earned each eight hours by BTC and ETH perpetual futures, from 2019, the way a book shorts crypto."
+    expected: "Replaces the default borrow fee on the short leg with the funding it would earn or pay, which is mostly earned by shorts in bull markets and paid in bear markets."
+    impact: medium

@@ -12,37 +12,15 @@ A rule has three parts:
 - ``when``: a condition, optional. A ticker is held only where it is true.
 - ``sizing``: how the scores become shares (:func:`interpreter.size`).
 
-A node is a mapping with one key, its operator. An input reads a series. ``price`` is the
-ticker's close, and ``series`` is one of the strategy's datasets. ``clock`` is the time each of
-the ticker's bars starts, in hours of a named zone (14:30 is 14.5). With ``clock``, a rule can
-act on one bar of the day (#821). ``month_end`` counts the days left in the month of each of
-the ticker's bars, with the bar's own day. It is 1 on the month's last day. ``month_start``
-counts the days of the month up to the bar's day, with the bar's own day. It is 1 on the
-month's first day. With ``days: weekdays`` they count Monday to Friday, and
-with ``days: all`` every day. They read only the calendar, never which bars come later
-(#1203). ``price`` with ``days: weekdays`` reads only the bars of
-Monday to Friday, in UTC. Then a window of bars spans the same time for a coin that trades
-every day as for a stock (#823). ``forecast`` fits a regression on past samples only, and
-forecasts with today's inputs (#824). ``filed`` is a field of the ticker's own filings in
-``sec-xbrl``, such as its annual revenue, as filed by then (#828). ``text`` is a measure of
-the ticker's own 10-K and 10-Q text in ``sec-text``, such as ``jaccard_full``. It too is as
-filed by then (#1255). ``insider`` reads a field
-of the ticker's Form 4 filings in ``sec-insiders``, summed onto each trading day (#908). A
-rule can use it for net open-market purchases over a window (Lakonishok & Lee, 2001, #910;
-Cohen, Malloy & Pomorski, 2012, #911). ``views`` reads the daily views of the ticker's own
-English Wikipedia article in ``wikipedia-pageviews``, on the ticker's bars (#1334). At each
-bar it is the last day's views visible then, and a day counts as known a day after it ends.
-A ticker with no article has no value. ``carry`` is a currency pair's base short rate less
-its quote short rate, in percent a year (#1415). The ticker's ``rates`` names the two series.
-Each rate is read as a ``series`` is: at each bar, the last value visible then. A ticker with
-no ``rates``, or a bar with either rate unknown, has no value. ``member`` is 1 while the
-ticker is a member of an index, as known then, else 0 (#865). Each other node reads its
-children at an offset of ``back`` bars, so ``lag`` and the crossings need no state. Beside the
-ticker's bars, a ``series`` is read on those bars, at each its last value visible then (#1074,
-:func:`interpreter.clock_of`).
-:func:`interpreter.interpret` gives the ``targets(data, now)`` function that the harness and
-the tick call. It reads only ``data``, which holds the bars up to ``now``, so no rule can look
-ahead.
+A node is a mapping with one key, its operator. ``price`` is the ticker's close (with
+``days: weekdays`` for Mon–Fri in UTC, #823). ``series`` reads a dataset aligned on bars
+(:func:`interpreter.clock_of`, #1074). ``clock`` gives the bar hour (#821), ``month_start``
+and ``month_end`` count calendar days (#1203), and ``forecast`` fits past OLS (#824).
+Ticker inputs read ``filed`` (#828), ``text`` (#1255), ``insider`` (#908), ``views`` (#1334),
+``emotion`` (#1986) and ``cup`` (#1912). They also read ``carry`` (#1415), ``earnings`` (#915),
+``greenwald`` (#806), ``piotroski`` (#811) and ``member`` (#865). Each other node reads children
+at offset ``back``. :func:`interpreter.interpret` reads only ``data`` up to ``now``, so no rule
+looks ahead.
 
 :func:`family` and :func:`trial` name a rule for the ledger. Two rules that differ only in a
 parameter's value are two trials of one family.
@@ -66,7 +44,8 @@ Parameters = Mapping[str, str | int | float | bool]
 
 # Each operator's fields, by kind: a child node, a list of nodes, a parameter's name or a
 # text. A field whose name ends in "?" is optional.
-WINDOWED = ("return", "mean", "median", "min", "sum", "zscore", "volatility")
+WINDOWED = ("return", "mean", "median", "min", "max", "sum", "zscore", "volatility",
+            "skewness", "efficiency")  # fmt: skip
 PAIRS = ("ratio", "difference", "gt", "lt", "ge", "le", "crosses_above", "crosses_below")
 EVENT_WINDOWS = ("before", "after")
 MONTH_DAYS = ("month_start", "month_end")  # a bar's place in its calendar month (#1203)
@@ -80,14 +59,19 @@ GRAMMAR: dict[str, dict[str, str]] = {
     "insider": {"field": "text"},
     "text": {"field": "text"},  # a measure of the ticker's own 10-K and 10-Q text (#1255)
     "views": {},  # the ticker's own Wikipedia article's daily views (#1334)
+    "emotion": {"name": "text"},  # a jump in one emotion in the ticker's news (#1986)
+    "cup": {"field": "text"},  # the ticker's national team's cup matches (#1912)
     "carry": {},  # a currency pair's base short rate less its quote short rate (#1415)
     "earnings": {"field": "text"},
+    "greenwald": {"field": "text", "cost_of_capital": "param", "years": "param"},
+    "narrative": {"field": "text", "terminal_growth": "param", "forecast_years": "param"},
+    "piotroski": {"field": "text", "bm_quantile?": "param"},
     "member": {"index": "text"},
     "since": {"event": "text"},
     **{
         op: {"dataset": "text", "symbol": "text", "hours": "param", "field?": "text"}
         for op in EVENT_WINDOWS
-    },
+    },  # fmt: skip
     "value": {"name": "param"},
     "lag": {"of": "node", "bars": "param"},
     "not": {"of": "node"},
@@ -108,6 +92,17 @@ DAYS = ("all", "weekdays")
 # What price does with a dividend: leave it out, or reinvest it on its ex-date (#1251).
 DIVIDENDS = ("excluded", "reinvested")
 EVENTS = ("distribution",)  # the spin-off events that ``since`` measures days from (#829)
+CUP_FIELDS = ("plays", "loss")  # what cup reads of a team's matches (cup_reads, #1912)
+GREENWALD_FIELDS = ("epv", "book", "ncav", "floor", "epv_to_book", "franchise")  # #806
+NARRATIVE_FIELDS = ("value", "base_value", "upside", "failure_prob", "p_bull", "p_bear")  # #800
+PIOTROSKI_FIELDS = ("score", "bm", "bm_cutoff", "cheap", "market_cap")  # #811
+_FIELD_CHOICES = (
+    ("filed", NAMES),
+    ("cup", CUP_FIELDS),
+    ("greenwald", GREENWALD_FIELDS),
+    ("narrative", NARRATIVE_FIELDS),
+    ("piotroski", PIOTROSKI_FIELDS),
+)
 WEIGHTS = ("equal", "score", "inverse_volatility")
 SIDES = ("long", "long_short", "sign")
 MAX_LEVERAGE = 10.0  # upper bound on a strategy's declared gross exposure cap (#962)
@@ -176,13 +171,19 @@ def _check_choice(op: str, args: Mapping[str, Any], where: str) -> None:
         raise SpecError(f"{where}.{op}.days: one of {', '.join(DAYS)}")
     if op == "price" and args.get("dividends", "excluded") not in DIVIDENDS:
         raise SpecError(f"{where}.price.dividends: one of {', '.join(DIVIDENDS)}")
-    if op == "filed" and args["field"] not in NAMES:
-        raise SpecError(f"{where}.filed.field: one of {', '.join(NAMES)}")
+    for name, allowed in _FIELD_CHOICES:
+        if op == name and args["field"] not in allowed:
+            raise SpecError(f"{where}.{name}.field: one of {', '.join(allowed)}")
     if op == "text":
         from open_familyoffice.filings import FIELDS as TEXT_FIELDS  # filings reads the store
 
         if args["field"] not in TEXT_FIELDS:
             raise SpecError(f"{where}.text.field: one of {', '.join(TEXT_FIELDS)}")
+    if op == "emotion":
+        from open_familyoffice.emotions import EMOTIONS  # a cycle: emotions reads the store
+
+        if args["name"] not in EMOTIONS:
+            raise SpecError(f"{where}.emotion.name: one of {', '.join(EMOTIONS)}")
     if op == "insider":
         from open_familyoffice.insiders import FIELDS as INSIDER_FIELDS  # store reads units/spec
 
@@ -219,6 +220,7 @@ def _check_op(op: str, args: Mapping[str, Any], parameters: Parameters, where: s
         SpecError: A field's text or parameter value breaks the operator's constraint.
     """
     _check_choice(op, args, where)
+    # Check parameter-value bounds that field kinds alone cannot express.
     if op == "forecast":
         window, ahead, step = (float(parameters[args[k]]) for k in ("window", "ahead", "step"))
         if not all(n.is_integer() and n >= 1 for n in (ahead, step)):
@@ -234,6 +236,18 @@ def _check_op(op: str, args: Mapping[str, Any], parameters: Parameters, where: s
         span = float(parameters[args["hours"]])
         if not math.isfinite(span) or span <= 0:
             raise SpecError(f"{where}.{op}.hours: {args['hours']} must be positive")
+    if op == "greenwald":
+        from open_familyoffice.greenwald import check_params
+
+        check_params(args, parameters, where)
+    if op == "narrative":
+        from open_familyoffice.dcf_reads import check_params as check_narrative
+
+        check_narrative(args, parameters, where)
+    if op == "piotroski":
+        from open_familyoffice.piotroski_reads import check_params as check_piotroski
+
+        check_piotroski(args, parameters, where)
 
 
 def node(value: Any, parameters: Parameters, where: str) -> None:
@@ -257,28 +271,28 @@ def node(value: Any, parameters: Parameters, where: str) -> None:
     _check_op(op, mapping, parameters, where)
 
 
-def check(rule: Any, parameters: Parameters,
-          tickers: Sequence[str] | None = None) -> dict[str, Any]:  # fmt: skip
+def check(rule: Any, parameters: Parameters, tickers: Sequence[str] | None = None,
+          reads: Sequence[str] = ()) -> dict[str, Any]:  # fmt: skip
     """Check a rule against the grammar.
 
     Args:
         rule: The parsed YAML of the rule.
         parameters: The strategy's parameters.
-        tickers: The strategy's tickers, which a ``ticker`` node may name, or None to leave
-            the names unchecked.
+        tickers: Traded tickers a ``ticker`` node may name, or None to leave names unchecked.
+        reads: Read-only tickers that ``ticker`` nodes may also name (#1411).
 
     Returns:
         The rule.
 
     Raises:
-        SpecError: The rule breaks the grammar, its sizing names an unknown choice, or a
-            ``ticker`` node names a ticker the strategy doesn't hold.
+        SpecError: The rule breaks the grammar, or names a ticker outside ``tickers`` and ``reads``.
     """
     _fields(rule, RULE, parameters, "rule")
-    # A ticker that a rule reads must be one the harness pulls: one of the strategy's own.
-    foreign = sorted(set(named_tickers(rule)) - set(tickers)) if tickers is not None else []
+    # A ticker that a rule reads must be one the harness pulls: traded or in reads (#1411).
+    allowed = (set(tickers) | set(reads)) if tickers is not None else None
+    foreign = sorted(set(named_tickers(rule)) - allowed) if allowed is not None else []
     if foreign:
-        raise SpecError(f"rule: ticker({foreign[0]}) isn't one of the strategy's tickers")
+        raise SpecError(f"rule: ticker({foreign[0]}) isn't one of the strategy's tickers or reads")
     sizing = rule["sizing"]
     if sizing["weights"] not in WEIGHTS:
         raise SpecError(f"rule.sizing.weights: one of {', '.join(WEIGHTS)}")

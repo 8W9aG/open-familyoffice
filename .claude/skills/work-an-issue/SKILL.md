@@ -14,7 +14,7 @@ Open work is in GitHub issues, and Linear mirrors them (`docs/development.md`, *
    gh api "repos/$(gh repo view --json nameWithOwner -q .nameWithOwner)/milestones" --jq 'sort_by(.title) | .[0].title'
    gh issue list --milestone <that milestone> --state open
    ```
-   Work only on issues in it, unless the user names another issue. Prefer higher priority (`priority:` label). Skip an issue that is In Progress already, because someone else has it.
+   Work only on issues in it, unless the user names another issue. Prefer higher priority (`priority:` label). Skip an issue that is In Progress already, because someone else has it. An In Progress claim with no `**Progress**` update for 24 consecutive hours is relinquished (#2125), and another agent may claim it.
    Then check that you may work on it:
    ```bash
    python3 scripts/issue_state.py --check <number>
@@ -24,7 +24,7 @@ Open work is in GitHub issues, and Linear mirrors them (`docs/development.md`, *
    ```bash
    python3 scripts/issue_state.py --claim <number>
    ```
-   Exit 0 means the issue is yours, and the script set it In Progress. Exit 3 means another agent has it: choose another issue, and don't comment on this one. Setting the state needs `LINEAR_API_KEY`. Without it, the claim still holds. Comment `**Plan** (agent <id>) to follow.` on the issue, with the ID from `--whoami`, and the maintainer sets the state.
+   Exit 0 means the issue is yours, and the script set it In Progress. If the existing holder has posted no `**Progress**` comment for 24 consecutive hours, `--claim` takes over the relinquished claim atomically (#2125). Exit 3 means another agent has it: choose another issue, and don't comment on this one. Setting the state needs `LINEAR_API_KEY`. Without it, the claim still holds. Comment `**Plan** (agent <id>) to follow.` on the issue, with the ID from `--whoami`, and the maintainer sets the state.
 3. **Read, then post the plan on the issue, before you change any file.** Read the issue, the code it names and the related docs first. Then post one comment that starts with `**Plan**`:
    ```bash
    gh issue comment <number> --body-file plan.md
@@ -45,7 +45,7 @@ Open work is in GitHub issues, and Linear mirrors them (`docs/development.md`, *
    ```bash
    uv run python scripts/backtest.py <strategy>
    ```
-   By default this prints one summary line and writes the full derived record to `backtests/<strategy>.json` (#1448). Pass `--verbose` for the full Markdown table, or `--family` to rerun every member of the strategy's family with one line per member. The script pulls the strategy's series into a local store, as daily bars or hourly for an hourly strategy, and runs the harness. By default the store is under `~/.cache/open-familyoffice/backtests`, so a rerun pulls only what is new, and a series that several strategies read is pulled once (#1093). Pass `--fresh` to pull every series from scratch. The store stays on this machine: never commit it or publish its data. The script also writes `backtests/<strategy>.json`, with the verdict, the checks, the metrics and the strategy's fingerprint. Commit that file with the strategy. `tests/test_backtests.py` fails CI for a strategy with no such file. It also fails when the rule, the parameters, the tickers, the datasets or the horizon changed since the run. Put these in the PR's body and on the issue:
+   By default this prints one summary line and writes the full derived record to `backtests/<strategy>.json` (#1448). Pass `--verbose` for the full Markdown table, or `--family` to rerun every member of the strategy's family with one line per member. The script pulls the strategy's series into a local store, as daily bars or hourly for an hourly strategy, and runs the harness. By default the store is under `~/.cache/open-familyoffice/backtests`, so a rerun pulls only what is new, and a series that several strategies read is pulled once (#1093). Pass `--fresh` to pull every series from scratch. The store stays on this machine: never commit it or publish its data. The script also writes `backtests/<strategy>.json`, with the verdict, the checks, the metrics and the strategy's fingerprint. Commit that file with the strategy. Run it with Modal credentials, so that it saves the run's inputs on the Volume. CI's *Backtest rerun* job reruns each changed record on a GitHub runner from those inputs. It fails the PR when the two disagree or the record has no `inputs` (`docs/backtest-rerun.md`, #2003). `tests/test_backtests.py` fails CI for a strategy with no such file. It also fails when the rule, the parameters, the tickers, the datasets or the horizon changed since the run. Put these in the PR's body and on the issue:
    - **The verdict and each check**, as the script prints them.
    - **The metrics table**, which the script prints. It sets the strategy, net of costs, beside buy and hold of its tickers. Its rows are total return, the return a year, volatility, the Sharpe ratio and the maximum drawdown, with the span and the number of periods.
    - **The costs, turnover, mean gross exposure, time in market, capital efficiency, and deflated Sharpe ratio** (DSR).
@@ -53,13 +53,23 @@ Open work is in GitHub issues, and Linear mirrors them (`docs/development.md`, *
    - **What the result means**, in a few sentences. Say whether it agrees with the source's claim, and what would change it, such as a longer history or better data.
 
    A rejected strategy is a result, and it ships with the same table. Every run is a trial (#7), so report the number of runs, and don't rerun with new parameters until something passes.
-4. **Ask with a `**Question**` comment.** When the work needs the maintainer's decision, post one comment that starts with `**Question**`, with numbered options when there are any. Then stop, and leave the issue in its state. `scripts/next_issue.py` offers the issue again once the maintainer replies (`next-issue`, *Resume an answered issue*). Start every comment you post with a bold marker such as `**Plan**`, `**Deviation**`, `**Question**` or `**Shipped**`, because the script reads any other comment as the maintainer's. Put your agent ID after the marker, for example `**Plan** (agent agent-3f9a1c2b)`. `python3 scripts/issue_state.py --whoami` prints it. Agents and the maintainer share one account, so the ID is how a reader tells the agents apart.
+4. **Ask with a `**Question**` comment.** When the work needs the maintainer's decision, post one comment that starts with `**Question**`, with numbered options when there are any. Then stop, and leave the issue in its state. `scripts/next_issue.py` offers the issue again once the maintainer replies (`next-issue`, *Resume an answered issue*). Start every comment you post with a bold marker such as `**Plan**`, `**Progress**`, `**Deviation**`, `**Question**` or `**Shipped**`, because the script reads any other comment as the maintainer's. Put your agent ID after the marker, for example `**Plan** (agent agent-3f9a1c2b)`. `python3 scripts/issue_state.py --whoami` prints it. Agents and the maintainer share one account, so the ID is how a reader tells the agents apart.
 5. **Post every deviation when it happens.** A deviation is any change to the plan's steps, files, scope or definition of done. A bug you find, a result that changes the approach, a step that can't run here, a unit dropped from a sample: each counts. Post one comment that starts with `**Deviation**`. It says what changed, why, and what it means for the result. Don't save deviations for the end, and don't edit the plan comment.
 6. **Open the PR.** If the change touches Python code, run the `test-new-paths` skill first (#3166). Run `make lint > logs/lint.log 2>&1 || tail -50 logs/lint.log` and `make test`. If `git diff --name-only origin/main | grep -q '^open_familyoffice/'` succeeds, run `make mutation BASE=origin/main` before you push. Kill or record each surviving mutant, and run it again until it prints `No mutant survived.` (#5856). Put the line `**Mutation testing:** No mutant survived (<n> files).` in the PR's body. CI skips its mutation job on the maintainer's PRs, agents included, so this local run is their only one. CI fails such a PR whose body lacks the line (#5857). The PR's body starts with `Closes #<number>`. Its changelog entry is a fragment, `changelog.d/<number>.<type>.md` (`changelog.d/README.md`), never an edit to `CHANGELOG.md`. If a paper's status line names this issue as work left (`grep -n "#<number>" papers/*/README.md`), update the line in this PR. When no work on the paper is left, publish it instead (`write-paper`, *Status*). CI fails a PR that closes an issue that a status line still names (#5395). Then:
    ```bash
    python3 scripts/issue_state.py <number> "In Review"
    ```
 7. **Post what shipped.** One comment starting `**Shipped**`, with the PR link, how the result compares with the plan's definition of done, and what is left. Each item that is left gets a new issue in the same Linear project, linked here. For an open-ended issue, such as a research question, the PR still says `Closes #<number>`, and a new follow-up issue carries the question on. The maintainer decided this on 2026-11-14.
+
+## Hourly progress updates
+
+While you hold a claim on an issue, post a progress comment on that issue at least once every hour (#2125). Start the comment with `**Progress** (agent <id>)`, using the ID from `python3 scripts/issue_state.py --whoami`. Each progress comment says three things:
+
+- What has changed since the claim or the last progress update.
+- What comes next.
+- Whether anything is blocking progress.
+
+If 24 consecutive hours pass without a `**Progress**` comment from the claiming agent, its claim is relinquished and another agent may claim the issue. The interval starts from the claiming agent's newest `**Progress**` comment since the claim, or from the claim time if none exists. An issue waiting on the maintainer's reply to a `**Question**` comment is not relinquished.
 
 ## Long runs report their progress
 

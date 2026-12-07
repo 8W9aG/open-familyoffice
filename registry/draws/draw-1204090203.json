@@ -1,0 +1,17 @@
+{
+  "id": "draw-1204090203",
+  "drawn_at": "2026-12-04T09:02:03.377278+00:00",
+  "seed": 377278,
+  "kind": "strategies",
+  "mode": "revise",
+  "market": "futures",
+  "horizon": "weekly",
+  "unit": "copper-gold-treasuries",
+  "notes": [],
+  "redraws": [
+    "market futures options: no registered dataset prices it",
+    "market options: no registered dataset prices it"
+  ],
+  "suggestions": {},
+  "branch": "experiment/draw-1204090203"
+}

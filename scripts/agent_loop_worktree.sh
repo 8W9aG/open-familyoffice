@@ -5,7 +5,28 @@
 # shellcheck disable=SC2154  # main, common and named are set in agent_loop.sh
 
 MAX_WORKTREES=9  # ../<repo>-<skill> and -2 to -9
+FETCH_TRIES=5  # fetches of origin/main before the loop gives up
+FETCH_WAIT=${AGENT_LOOP_FETCH_WAIT:-3}  # seconds before the first retry; each wait is longer
 lock=""  # the lock this loop holds, removed when it exits
+
+# Fetch origin's main into the checkout $1, and try again when it fails.
+# Every worktree shares refs/remotes/origin/main. So when two loops fetch at once, git can
+# refuse to lock the ref ("cannot lock ref ... but expected ..."), and the fetch fails.
+# The next try sees the ref that the other loop wrote.
+fetch_main() {
+  local n
+  for n in $(seq 1 "$FETCH_TRIES"); do
+    if git -C "$1" fetch -q origin main; then
+      return 0
+    fi
+    if [ "$n" -lt "$FETCH_TRIES" ]; then
+      echo "fetch of origin/main failed (try $n of $FETCH_TRIES): trying again" >&2
+      sleep $((FETCH_WAIT * n))
+    fi
+  done
+  echo "fetch of origin/main failed $FETCH_TRIES times: stopping" >&2
+  return 1
+}
 
 # Make the worktree $1 when it doesn't exist, check it, and lock it for this loop.
 # Returns 0 when this loop holds it, 1 when another live loop holds it, 2 when it can't be
@@ -13,7 +34,7 @@ lock=""  # the lock this loop holds, removed when it exits
 claim_worktree() {
   local path=$1 found holder
   if [ ! -e "$path" ]; then
-    git -C "$main" fetch -q origin main
+    fetch_main "$main" || exit 2
     # Two loops can try at once: the one whose "worktree add" fails tries the next path.
     if ! git -C "$main" worktree add -q --detach "$path" origin/main 2>/dev/null; then
       return 1
@@ -98,6 +119,6 @@ fresh_worktree() {
     git -C "$worktree" status --short >&2
     exit 2
   fi
-  git -C "$worktree" fetch -q origin main
+  fetch_main "$worktree" || exit 2
   git -C "$worktree" switch -q --detach origin/main
 }

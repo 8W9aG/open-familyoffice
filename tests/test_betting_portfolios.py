@@ -32,8 +32,8 @@ def _day(n: int) -> str:
 def _rep(times, returns, bills=(), exposures=None, oracle=True, bets=0) -> betting.Replay:
     return betting.Replay(
         tuple(times), tuple(returns), tuple(bills), (0, 0),
-        tuple(exposures or [0.0] * len(times)), 0.0, bets, float(bets), (), (), (), (), (), (),
-        (), (), (), oracle,
+        tuple(exposures or [0.0] * len(times)), 0.0, bets, float(bets), (0.0,) * bets, (), (),
+        (), (), (), (), (), (), oracle,
     )  # fmt: skip
 
 
@@ -215,7 +215,7 @@ def test_a_contribution_counts_a_sleeve_s_bill_return_while_it_holds_cash():
     assert sum(shares) == pytest.approx(statistics.fmean(r for _t, r, _b in ev.series))
 
 
-def test_held_kind_tells_betting_from_price_portfolios_and_refuses_a_mix():
+def test_held_kind_tells_betting_from_price_portfolios_and_calls_both_mixed():
     bet, price = _strategy("a", ("E0",)), _strategy("b", ("SPY",))
     both = Portfolio("p", "P", "D", "prelive", (Holding("a", None), Holding("b", None)))
     only = Portfolio("q", "Q", "D", "prelive", (Holding("a", None),))
@@ -223,9 +223,7 @@ def test_held_kind_tells_betting_from_price_portfolios_and_refuses_a_mix():
     reg = _registry(bet, price)
     assert betting_portfolios.held_kind(reg, only) == betting_portfolios.BETS
     assert betting_portfolios.held_kind(reg, none) == betting_portfolios.PRICES
-    why = "p holds betting and price strategies: the harness can't mix them in one portfolio yet"
-    with pytest.raises(ValueError, match=why):
-        betting_portfolios.held_kind(reg, both)
+    assert betting_portfolios.held_kind(reg, both) == betting_portfolios.MIXED
 
 
 def _matches() -> list[betting.Match]:
@@ -303,11 +301,11 @@ def test_the_command_evaluates_a_betting_portfolio_and_records_it(tmp_path, monk
     assert abs(when - datetime.now(UTC)) < timedelta(minutes=5)
 
 
-def test_the_command_refuses_a_mix_a_strategy_with_no_step_or_no_matches(tmp_path, monkeypatch):
+def test_the_command_refuses_a_strategy_with_no_step_or_no_matches(tmp_path, monkeypatch):
     a, price = _strategy("a", ("E0",)), _strategy("b", ("SPY",))
     mixed = Portfolio("p", "P", "D", "prelive", (Holding("a", None), Holding("b", None)))
     out = _command(monkeypatch, tmp_path, _registry(a, price, portfolio=mixed), {}, _matches())
-    assert out.exit_code != 0 and "holds betting and price strategies" in out.output
+    assert out.exit_code != 0 and "no betting step() in strategies/ for a" in out.output
     folio = Portfolio("p", "P", "D", "prelive", (Holding("a", None),))
     out = _command(monkeypatch, tmp_path, _registry(a, portfolio=folio), {}, _matches())
     assert out.exit_code != 0 and "no betting step() in strategies/ for a" in out.output

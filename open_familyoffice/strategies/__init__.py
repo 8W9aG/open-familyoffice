@@ -29,18 +29,20 @@ from datetime import datetime, timedelta
 from typing import Any, cast
 
 from open_familyoffice import earnings as pead
-from open_familyoffice import fxcarry, spincos, spinoffs
+from open_familyoffice import factors, fxcarry, gdelt, spincos, spinoffs
 from open_familyoffice.benchmarks import benchmark_tickers
+from open_familyoffice.betas import MARKET
 from open_familyoffice.cash import RISK_FREE
 from open_familyoffice.fetchers import backfill
 from open_familyoffice.interpreter import interpret
 from open_familyoffice.paydates import DATASET as PAY_DATASET
-from open_familyoffice.schedule import DAILY, bar_horizon
+from open_familyoffice.schedule import DAILY, HOURLY, bar_horizon
 from open_familyoffice.spincos import DATASET as SPINCOS
 from open_familyoffice.spincos import DELISTED
 from open_familyoffice.store import Bar, Store
 from open_familyoffice.strategies.own import DAILY_ONLY as DAILY_ONLY
 from open_familyoffice.strategies.own import EDGAR as EDGAR
+from open_familyoffice.strategies.own import HOURLY_ONLY as HOURLY_ONLY
 from open_familyoffice.strategies.own import INDEX as INDEX
 from open_familyoffice.strategies.own import INSIDERS as INSIDERS
 from open_familyoffice.strategies.own import TEXT as TEXT
@@ -129,6 +131,22 @@ class Data:
         cik = _own(self.registry, ticker, TEXT) or _own(self.registry, ticker, XBRL)
         found = self.series.get(Source(TEXT, cik), []) if cik else []
         return [Bar(b.time, {"value": b.values[field]}) for b in found if field in b.values]
+
+    def emotion(self, ticker: str, name: str) -> list[Bar]:
+        """The jumps in one emotion in the news about a ticker (``emotions.jumps``, #1986).
+
+        Args:
+            ticker: The ticker's id.
+            name: The emotion, one of ``emotions.EMOTIONS``.
+
+        Returns:
+            The jumps, each with ``value`` and its ``store.KNOWN``, in time order. None when
+            the ticker has no ``gdelt`` series.
+        """
+        from open_familyoffice import emotions  # emotions draws charts, which a rule never needs
+
+        found = self.series.get(Source(gdelt.DATASET, ticker), [])
+        return emotions.jumps(emotions.daily(found), name)
 
     def insider(self, ticker: str, field: str) -> list[Bar]:
         """One ``sec-insiders`` field of a ticker, summed onto each trading day (#908).
@@ -363,31 +381,37 @@ def reads(registry: Registry, strategy: Strategy) -> list[Source]:
     Returns:
         The series, in that order, then the dividends.
     """
-    tickers = [*strategy.tickers, *benchmark_tickers(registry, strategy)]
+    traded = [*strategy.tickers, *benchmark_tickers(registry, strategy)]
     bars = bar_horizon(strategy.horizon)  # an hourly strategy reads a ticker's hourly source
-    firsts = [registry.tickers[t].price(bars) for t in tickers]
-    pays = [s for t in tickers for s in registry.tickers[t].sources[1:]
+    priced = list(dict.fromkeys([*strategy.tickers, *strategy.reads, *traded]))
+    firsts = [registry.tickers[t].price(bars) for t in priced]
+    pays = [s for t in traded for s in registry.tickers[t].sources[1:]
             if s.dataset == PAY_DATASET]  # fmt: skip
     return [*firsts, *strategy.datasets, *filed(registry, strategy), *pays]
 
 
 def bars_of(source: Source, horizon: str) -> str:
-    """The bars at which a strategy of ``horizon`` reads ``source`` (#840, #908, #1334).
+    """The bars at which a strategy of ``horizon`` reads ``source`` (#840, #908, #1334, #1986).
 
     Args:
         source: The series.
         horizon: The strategy's horizon.
 
     Returns:
-        :data:`schedule.DAILY` for a series of :data:`DAILY_ONLY`, at any horizon. Else the
-        strategy's bars (:func:`schedule.bar_horizon`).
+        :data:`schedule.DAILY` for a series of :data:`DAILY_ONLY`, and :data:`schedule.HOURLY`
+        for one of :data:`HOURLY_ONLY`, at any horizon. Else the strategy's bars
+        (:func:`schedule.bar_horizon`).
 
     Examples:
         >>> bars_of(Source("wikipedia-pageviews", "Apple_Inc."), "hourly")
         'daily'
+        >>> bars_of(Source("gdelt", "AAPL"), "daily")
+        'hourly'
         >>> bars_of(Source("yahoo-finance", "SPY"), "hourly")
         'hourly'
     """
+    if source.dataset in HOURLY_ONLY:
+        return HOURLY
     return DAILY if source.dataset in DAILY_ONLY else bar_horizon(horizon)
 
 
@@ -395,19 +419,22 @@ def harness_series(registry: Registry, strategy: Strategy) -> list[Source]:
     """The series that the harness reads for a strategy's cash, beside what :func:`reads` lists.
 
     They are the bill rate that idle cash earns (#461). They are also the two short rates of
-    each currency pair that it or its benchmark holds (:mod:`fxcarry`, #1081). Each is
-    optional: a run without one earns nothing from it and warns. A strategy sees one only when
-    it names it.
+    each currency pair that it or its benchmark holds (:mod:`fxcarry`, #1081). Last are the
+    French library's factors, for the market beta and the factor fits (:mod:`betas`,
+    :mod:`factors`, #1842). Each is optional: a run without a rate earns nothing from it and
+    warns, and a run without a factor has no fit on it. A strategy sees one only when it
+    names it.
 
     Args:
         registry: The registry.
         strategy: The strategy.
 
     Returns:
-        The bill rate, then the pairs' rates.
+        The bill rate, the pairs' rates, then the factors.
     """
     tickers = [*strategy.tickers, *benchmark_tickers(registry, strategy)]
-    return list(dict.fromkeys([RISK_FREE, *fxcarry.sources(registry, tickers)]))
+    return list(dict.fromkeys([RISK_FREE, *fxcarry.sources(registry, tickers), MARKET,
+                               *factors.SOURCES]))  # fmt: skip
 
 
 def records(registry: Registry, store: Store,
@@ -435,7 +462,7 @@ def records(registry: Registry, store: Store,
     bars = {source: DAILY for s in held for source in harness_series(registry, s)}
     priced: dict[str, str] = {}  # each ticker with an hourly source, by the bars read (#1360)
     for s in held:
-        for t in s.tickers:
+        for t in (*s.tickers, *s.reads):
             if registry.tickers[t].hourly is not None and priced.setdefault(
                 t, bar_horizon(s.horizon)
             ) != bar_horizon(s.horizon):

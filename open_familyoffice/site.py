@@ -16,32 +16,35 @@ from pathlib import Path
 from typing import Any
 
 from labinacan.site import build
-from labinacan.site.maths import enable_maths
-from labinacan.site.pii import redact_text
-from markdown_it import MarkdownIt
-from markupsafe import Markup
 
 from open_familyoffice import (
     autoeval,
+    contract_paper,
     emotions,
+    factors,
+    home,
     literature,
     paper_index,
     site_graph,
     tearsheet_view,
     ticker_index,
     unit_index,
+    unit_papers,
     wanted,
     writeup,
 )
 from open_familyoffice import backtests as recorded
-from open_familyoffice.cash import RISK_FREE
+from open_familyoffice.capital import used_by
 from open_familyoffice.climb import Climb, Climbs
 from open_familyoffice.costs import VENUES
 from open_familyoffice.graph import FDR, Edge
+from open_familyoffice.graph_versions import Builds, merged
 from open_familyoffice.graphs import MACRO, NAME, Graph, graph
 from open_familyoffice.portfolios import weight
+from open_familyoffice.research import profile, profile_format
+from open_familyoffice.research import reports as ticker_reports
 from open_familyoffice.store import Store
-from open_familyoffice.tearsheet import backtest, paper
+from open_familyoffice.tearsheet import backtest
 from open_familyoffice.tearsheet import recorded as from_repo
 from open_familyoffice.units import KINDS, REGISTRY, load
 
@@ -64,10 +67,18 @@ LABEL = 12  # the gap from a member's dot to its label
 HEAD = 9  # the length of an arrow's head
 
 
-def units_section(
-    root: Path = REGISTRY, store: Path | None = None, backtests: Path | None = None
+def units_section(  # long-function: one pass over the facts writes the units and the home page
+    root: Path = REGISTRY,
+    store: Path | None = None,
+    backtests: Path | None = None,
+    now: datetime | None = None,
+    papers: Path = unit_papers.PAPERS,
+    reports: Path | None = None,
 ) -> Callable[[Any], None]:
-    """The section that writes every kind's index page and each unit's page.
+    """The section that writes every kind's index page, each unit's page, and the home page.
+
+    labinacan writes ``index.html`` first, with no context. This section writes it again with
+    the newest strategies and portfolios and the portfolio we paper trade (:func:`home.page`).
 
     The registry is read when the section runs, so a bad unit stops the build. So does a
     malformed evaluation record or ledger in the store.
@@ -78,28 +89,47 @@ def units_section(
             none. Each tearsheet then says that it has no data yet.
         backtests: The folder of the strategies' recorded backtests (#874), or None for
             the repo's (:data:`backtests.BACKTESTS`).
+        now: The time to judge the promotion rule at when the store has no copy time, or
+            None for the clock.
+        papers: The papers' folder, where a unit's paper is ``<id>/`` (#1846).
+        reports: The ticker research reports folder, or None for ``docs/tickers/`` beside
+            ``root`` (#1706).
 
     Returns:
         The section, which takes labinacan's renderer.
     """
 
-    def section(render: Any) -> None:
+    def section(render: Any) -> None:  # long-function: renders every kind's index, unit and home
         """Write the units' pages.
 
         Args:
             render: labinacan's renderer.
         """
         registry = load(root)
+        as_of = _as_of(store, now)
         found = site_graph.nodes(registry, graph(registry))
-        links = site_graph.by_ticker(found, site_graph.usable(_version(store, NAME)[1], found))
+        edges = merged(_builds(store, NAME, now))[1]
+        links = site_graph.by_ticker(found, site_graph.usable(edges, found))
+        loaded_reports = ticker_reports.load(reports or root.parent / ticker_reports.REPORTS)
+        prof_ctx = (
+            profile.context(registry, Store(store), as_of, links)  # pragma: no mutate, equivalent
+            if store
+            else None
+        )
         folder = backtests if backtests is not None else recorded.BACKTESTS
+        rows: dict[str, list[unit_index.Row]] = {}
+        # Each strategy's and portfolio's published paper (#1846), by its id.
+        ids = [u for kind in unit_index.KINDS for u in getattr(registry, kind)]
+        linked = unit_papers.links(ids, papers)
         for kind in KINDS:
             units = getattr(registry, kind)
             context = {"registry": registry, "kind": kind, "title": TITLES[kind]}
             items = list(units.values())
             facts = unit_index.facts(kind, items, store, folder, registry, root)
+            rows[kind] = [facts[u.id]["row"] for u in items if u.id in facts]
             views = (unit_index.pages(items, facts) if kind in unit_index.KINDS
-                     else ticker_index.pages(items, ticker_index.facts(items, root))
+                     else ticker_index.pages(items, ticker_index.facts(items, root,
+                                                                       loaded_reports, as_of))
                      if kind == ticker_index.KIND else {"index.html": {}})  # fmt: skip
             for page, view in views.items():
                 render(f"{kind}/{page}", f"_{kind}.html", units=items, **view,
@@ -109,59 +139,19 @@ def units_section(
                        rows=wanted.rank(registry), **context)  # fmt: skip
             for unit in units.values():
                 parts = _tearsheet(kind, unit, store, folder, registry)
+                extra = profile_format.ticker_extras(kind, unit, loaded_reports, prof_ctx, as_of)
                 render(f"{kind}/{unit.id}.html", UNIT_TEMPLATE[kind], unit=unit, **parts,
+                       unit_paper=linked.get(unit.id),  # a strategy's or a portfolio's
                        climb=_climb(kind, unit.id, store),
-                       **_writeup(root, kind, unit.id),
+                       **writeup.render(root, kind, unit.id),
                        links=links.get(unit.id),  # only a ticker's page reads it
                        news=emotions.news(kind, unit, store),  # an equity's emotions (#965)
-                       **context)  # fmt: skip
+                       **extra, **context)  # fmt: skip
+        render("index.html", "index.html", papers=linked,
+               **home.page(registry, rows, root, store, folder, as_of,
+                           _tearsheet))  # fmt: skip
 
     return section
-
-
-def _writeup(root: Path, kind: str, unit_id: str) -> dict[str, Any]:
-    """Render an optional companion Markdown write-up ``registry/<kind>/<id>.md`` to HTML.
-
-    The write-up's summary (:mod:`writeup`, #1354) is taken out and rendered apart. The
-    page shows it as "In brief", and the rest behind "Read the full write-up".
-
-    Args:
-        root: The registry folder.
-        kind: Unit kind.
-        unit_id: Unit slug.
-
-    Returns:
-        ``writeup``, the write-up's HTML without its summary, or None when no companion
-        Markdown file exists. ``brief``, the summary's lines as (label, inline HTML)
-        pairs, or None when the write-up has no summary. The HTML is
-        :class:`~markupsafe.Markup`: the renderer escapes the Markdown's raw HTML.
-    """
-    path = root / kind / f"{unit_id}.md"
-    if not path.is_file():
-        return {"writeup": None, "brief": None}
-    md = MarkdownIt("commonmark", {"html": False}).enable("table")
-    enable_maths(md)
-    # UTF-8 is explicit for non-UTF-8 locales, which is equivalent on UTF-8 hosts.
-    text = redact_text(path.read_text(encoding="utf-8"))  # pragma: no mutate
-    brief, rest = writeup.split(text)
-    lines = None
-    if brief is not None:
-        lines = [(label, _escaped(md.renderInline(getattr(brief, label.lower()))))
-                 for label in writeup.LABELS]  # fmt: skip
-    return {"writeup": _escaped(md.render(rest)), "brief": lines}
-
-
-def _escaped(html: str) -> Markup:
-    """HTML from the write-up's renderer, marked safe for the templates.
-
-    Args:
-        html: The renderer's output. The renderer runs with ``html`` off, so it escapes
-            any raw HTML in the Markdown.
-
-    Returns:
-        The same HTML, as Markup.
-    """
-    return Markup(html)  # noqa: S704 (the renderer escapes the Markdown's raw HTML)
 
 
 def _climb(kind: str, unit: str, store: Path | None) -> Climb | None:
@@ -198,7 +188,7 @@ def _tearsheet(
         each None when missing, and :func:`tearsheet_view.view`'s parts. ``read_at`` is
         when the store was copied from the Volume, from its :data:`STORE_READ_AT` file.
         ``recorded`` is the unit's backtest in the repo (#874), which shows with no store
-        too.
+        too. ``capital_used`` is ``capital.used_by``.
     """
     if kind not in ("strategies", "portfolios"):
         return {}
@@ -221,11 +211,13 @@ def _tearsheet(
         stamp = _read_at(store)
         read_at = tearsheet_view.when(stamp) if stamp else None
         ran = backtest(record, weights)
-        traded = paper(s.ledger(kind, unit.id), VENUES[PAPER_VENUE], s.records(RISK_FREE))
+        traded = contract_paper.paper(registry, kind, unit, s, VENUES[PAPER_VENUE])
         failure = _failure(kind, unit, store, record)
     ran = ran or from_repo(kept, weights)  # the series in the repo, when the Volume has none
+    used = used_by(unit, kept.record["metrics"] if kept else {})  # a shared pool's (#1427)
     parts = {"backtest": ran, "paper": traded, "read_at": read_at, "recorded": kept,
-             "failure": failure}  # fmt: skip
+             "failure": failure, "capital_used": used,
+             "factors": factors.view(factors.fits_of(record, kept))}  # #1842  # fmt: skip
     return parts | tearsheet_view.view(record, kept, ran, traded, unit)
 
 
@@ -407,9 +399,8 @@ def _read_at(store: Path) -> str | None:
     return text.strip() if text is not None else None
 
 
-def _version(store: Path | None, name: str,
-             now: datetime | None = None) -> tuple[datetime | None, list[Edge]]:  # fmt: skip
-    """A graph's latest version as of the store's copy (:data:`STORE_READ_AT`), or as of now.
+def _builds(store: Path | None, name: str, now: datetime | None = None) -> Builds:
+    """Each method's latest build of a graph, as of the store's copy or now (#1510).
 
     Args:
         store: The store folder, or None when the build has none.
@@ -417,13 +408,23 @@ def _version(store: Path | None, name: str,
         now: The time to read as of when the store has no copy time, or None for the clock.
 
     Returns:
-        The version's time and its edges, or (None, []) when there is no version.
+        Each method's build time and edges (:meth:`Store.builds`), or none without a store.
     """
-    if store is None:
-        return None, []
-    stamp = _read_at(store)
-    return Store(store).graph(name, datetime.fromisoformat(stamp) if stamp else
-                              (now or datetime.now(UTC)))  # fmt: skip
+    return {} if store is None else Store(store).builds(name, _as_of(store, now))
+
+
+def _as_of(store: Path | None, now: datetime | None) -> datetime:
+    """The time a build reads as of: the store's copy time, else ``now``, else the clock.
+
+    Args:
+        store: The store folder, or None.
+        now: The time to use when the store has no copy time, or None for the clock.
+
+    Returns:
+        The time.
+    """
+    stamp = _read_at(store) if store is not None else None
+    return datetime.fromisoformat(stamp) if stamp else (now or datetime.now(UTC))
 
 
 def graphs_section(store: Path | None = None, now: datetime | None = None) -> Callable[[Any], None]:
@@ -431,8 +432,8 @@ def graphs_section(store: Path | None = None, now: datetime | None = None) -> Ca
 
     It writes the page of the graph over every ticker, ``graph/index.html`` (#572,
     :mod:`site_graph`). It also writes ``graphs/macro.html``, the page of the first graph,
-    which the paper reports. Each page shows the latest version of its graph as of the store's copy
-    (:data:`STORE_READ_AT`). When the copy has no time, it shows the version as of ``now``.
+    which the paper reports. Each page shows each method's latest build of its graph as of the
+    store's copy (:data:`STORE_READ_AT`). When the copy has no time, it reads as of ``now``.
 
     Args:
         store: The store folder, or None when the build has none. Each page then says that
@@ -450,12 +451,12 @@ def graphs_section(store: Path | None = None, now: datetime | None = None) -> Ca
             render: labinacan's renderer.
         """
         stamp = _read_at(store) if store is not None else None
-        view = graph_view(MACRO, *_version(store, MACRO.name, now))
+        view = graph_view(MACRO, *merged(_builds(store, MACRO.name, now)))
         render(f"graphs/{view.name}.html", "_graph.html", view=view, title=GRAPHS_TITLE,
                size=SIZE, node=NODE, fdr=FDR, read_at=stamp)  # fmt: skip
         registry = load()
         site_graph.write(render, site_graph.nodes(registry, graph(registry)),
-                         _version(store, NAME, now), stamp)  # fmt: skip
+                         _builds(store, NAME, now), stamp)  # fmt: skip
 
     return section
 

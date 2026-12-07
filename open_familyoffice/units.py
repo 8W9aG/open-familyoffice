@@ -24,7 +24,17 @@ from typing import Any
 
 import yaml
 
-from open_familyoffice import expr, families, fields, reliance, search, source_dates, spec, wanted
+from open_familyoffice import (
+    expr,
+    families,
+    fields,
+    model_spec,
+    reliance,
+    search,
+    source_dates,
+    spec,
+    wanted,
+)
 from open_familyoffice.contracts import MONTH_CODES, STYLES, Chain, Contract, chain, contract
 from open_familyoffice.fields import (
     RegistryError,
@@ -38,8 +48,16 @@ from open_familyoffice.fields import (
 from open_familyoffice.pairs import FX, Rates, rates
 from open_familyoffice.quotes import Spread, spread
 from open_familyoffice.spec import MAX_LEVERAGE
+from open_familyoffice.weightings import (
+    SHARED_POOL,
+    WEIGHTINGS,
+    WINDOWED_WEIGHTINGS,
+    read_cap,
+    read_weighting,
+)
 
-__all__ = ["MAX_LEVERAGE", "MONTH_CODES", "STYLES", "Chain", "Contract"]  # kept importable
+__all__ = ["MAX_LEVERAGE", "MONTH_CODES", "STYLES", "Chain", "Contract",
+           "SHARED_POOL", "WEIGHTINGS", "WINDOWED_WEIGHTINGS"]  # kept importable  # fmt: skip
 
 REGISTRY = Path(__file__).resolve().parents[1] / "registry"
 KINDS = ("datasets", "tickers", "strategies", "portfolios")
@@ -49,8 +67,10 @@ FUTURES, OPTIONS, FUTURES_OPTIONS = "futures", "options", "futures options"
 # A series that describes the economy, such as CPI or GDP. It doesn't trade (#560).
 ECONOMIC = "economic"
 PREDICTION = "prediction markets"  # a series of event contracts, such as Kalshi's Fed markets
+CRYPTO = "crypto"  # a coin; a tradable one must trade on a regulated venue (#1701)
+SPORTS_BETTING = "sports betting"  # odds on matches, which a betting strategy replays
 MARKETS = (
-    "equities", "bonds", FX, "commodities", "crypto", "sports betting", PREDICTION,
+    "equities", "bonds", FX, "commodities", CRYPTO, SPORTS_BETTING, PREDICTION,
     FUTURES, OPTIONS, FUTURES_OPTIONS, ECONOMIC)  # fmt: skip
 DAILY = "daily"  # the bars of every series, except an hourly unit's
 HOURLY = "hourly"  # the bars of an hourly unit's series, which the store keeps apart (#840)
@@ -64,9 +84,6 @@ PUBLISH = ("raw", "derived", "none")
 # The lifecycle of a strategy or a portfolio: worked on, paper traded, or stopped.
 PRELIVE, LIVE, RETIRED = "prelive", "live", "retired"
 STATUSES = (PRELIVE, LIVE, RETIRED)
-# How a portfolio weighs its strategies when no holding has a fixed weight (#612, #614).
-WINDOWED_WEIGHTINGS = ("inverse_volatility", "hrp", "shrunk_min_variance")
-WEIGHTINGS = ("equal", *WINDOWED_WEIGHTINGS)
 ID = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]*")  # also the page's file name
 
 
@@ -118,6 +135,7 @@ class Ticker:
     fees: str | None = None  # the costs.VENUES key whose fee each fill pays, if not the run's
     # The series of its hourly bars, when not its first source: a longer history (#1360)
     hourly: Source | None = None
+    team: str | None = None  # its country's national team, as cups names it (#1912)
     strategies: list[str] = field(default_factory=list)  # the strategies that trade it
     portfolios: list[str] = field(default_factory=list)  # the portfolios that hold them
 
@@ -168,6 +186,8 @@ class Strategy:
     family: str | None = None  # the root unit whose trials its DSR counts with, or None (#1217)
     wanted: tuple[wanted.Wanted, ...] = ()  # datasets that would improve this strategy (#1039)
     source: source_dates.Source | None = None  # its paper and that paper's dates (#1342)
+    reads: tuple[str, ...] = ()  # tickers the rule reads with ticker() but never trades (#1411)
+    model: model_spec.ModelSpec | None = None  # language model provenance and O10 date (#800)
 
 
 @dataclass(frozen=True)
@@ -190,6 +210,7 @@ class Portfolio:
     tickers: list[str] = field(default_factory=list)  # every ticker of its strategies
     weighting: str | None = None  # one of WEIGHTINGS, or None for fixed or equal weights
     window: int | None = None  # the bars that inverse_volatility reads (#612)
+    cap: float | None = None  # a shared_pool strategy's most capital, as a share (#1427)
     wanted: tuple[wanted.Wanted, ...] = ()  # datasets that would improve this portfolio (#1039)
 
 
@@ -262,16 +283,25 @@ def _ticker(path: Path, data: Any) -> Ticker:
 
     Raises:
         RegistryError: A future has no contract, an option no chain, or a ticker has the
-            block of another market. Or a ticker in the economic market is tradable.
+            block of another market. Or a ticker in the economic market is tradable. Or a
+            tradable ticker in the crypto market trades on a venue that is not regulated.
     """
     required = {"name", "market", "venue", "regulated", "currency", "sources"}
     optional = {"contract", "chain", "tradable", "spread", "wikipedia", "aliases", "rates", "fees",
-                "hourly"}  # fmt: skip
+                "hourly", "team"}  # fmt: skip
     f = read_fields(path, data, required, optional)
     market = choice(path, "market", f["market"], MARKETS)
     tradable = flag(path, "tradable", f["tradable"]) if "tradable" in f else True
     if market == ECONOMIC and tradable:
         raise RegistryError(f"{path}: a ticker in {ECONOMIC} doesn't trade: set tradable: false")
+    regulated = flag(path, "regulated", f["regulated"])
+    # Unregulated venues' prices include wash trades, so a coin that a strategy holds must
+    # trade on a regulated venue. A coin that is only a signal says tradable: false (#1701).
+    if market == CRYPTO and tradable and not regulated:
+        raise RegistryError(
+            f"{path}: a tradable crypto ticker needs a regulated venue: take "
+            "its prices from coinbase-exchange, or set tradable: false"
+        )
     # Only a future has a contract block, and only an option or a futures option a chain.
     wants = {FUTURES: "contract", OPTIONS: "chain", FUTURES_OPTIONS: "chain"}.get(market)
     for block in ("contract", "chain"):
@@ -279,8 +309,10 @@ def _ticker(path: Path, data: Any) -> Ticker:
             raise RegistryError(f"{path}: a ticker in {market} needs a {block} block")
         if block != wants and block in f:
             raise RegistryError(f"{path}: a ticker in {market} has no {block} block")
-    return Ticker(path.stem, f["name"], market, f["venue"],
-                  flag(path, "regulated", f["regulated"]), f["currency"],
+    hourly = None
+    if "hourly" in f:  # one source, so _sources never names the field in an error
+        hourly = _sources(path, "hourly", [f["hourly"]], 1)[0]  # pragma: no mutate, equivalent
+    return Ticker(path.stem, f["name"], market, f["venue"], regulated, f["currency"],
                   _sources(path, "sources", f["sources"], 1),
                   contract(path, f["contract"]) if "contract" in f else None,
                   chain(path, f["chain"]) if "chain" in f else None, tradable,
@@ -289,8 +321,8 @@ def _ticker(path: Path, data: Any) -> Ticker:
                   aliases=fields.aliases(path, f.get("aliases", [])),
                   rates=rates(path, f.get("rates"), market == FX and tradable),
                   fees=str(f["fees"]) if "fees" in f else None,
-                  hourly=_sources(path, "hourly", [f["hourly"]], 1)[0]
-                  if "hourly" in f else None)  # fmt: skip
+                  hourly=hourly,
+                  team=fields.team(path, f["team"]) if "team" in f else None)  # fmt: skip
 
 
 def _strategy(path: Path, data: Any) -> Strategy:
@@ -307,17 +339,26 @@ def _strategy(path: Path, data: Any) -> Strategy:
         RegistryError: The strategy names no ticker, or its rule breaks the grammar.
     """
     f = read_fields(path, data, {"name", "description", "horizon", "status", "tickers"},
-                {"datasets", "parameters", "rule", "edges", "search", "benchmark",
-                 "leverage", "family", "wanted", "source"})  # fmt: skip
+                {"reads", "datasets", "parameters", "rule", "edges", "search", "benchmark",
+                 "leverage", "family", "wanted", "source", "model"})  # fmt: skip
     tickers = ids(path, "tickers", f["tickers"])
     if not tickers:
         raise RegistryError(f"{path}: tickers names no ticker")
+    reads = ids(path, "reads", f["reads"]) if "reads" in f else ()
+    if overlap := [t for t in reads if t in tickers]:
+        raise RegistryError(
+            f"{path}: reads repeats ticker(s) already in tickers: {', '.join(overlap)}"
+        )
     benchmark = f.get("benchmark")
     if benchmark is not None and (not isinstance(benchmark, str) or not benchmark):
         raise RegistryError(f"{path}: benchmark must be a ticker id or 'cash'")
     named = parameters(path, f.get("parameters", {}))
     try:
-        rule = spec.check(expr.compile_rule(f["rule"]), named, tickers) if "rule" in f else None
+        rule = (
+            spec.check(expr.compile_rule(f["rule"]), named, tickers, reads=reads)
+            if "rule" in f
+            else None
+        )
         leverage = spec.leverage(f.get("leverage", 1.0), rule, named)
     except spec.SpecError as error:
         raise RegistryError(f"{path}: {error}") from error
@@ -330,7 +371,9 @@ def _strategy(path: Path, data: Any) -> Strategy:
                     benchmark=benchmark, leverage=leverage,
                     family=families.parse(path, f.get("family")),
                     wanted=wanted.parse(path, f.get("wanted", [])),
-                    source=source_dates.parse(path, f.get("source")))  # fmt: skip
+                    source=source_dates.parse(path, f.get("source")),
+                    reads=reads,
+                    model=model_spec.parse(path, f.get("model")))  # fmt: skip
 
 
 def _portfolio(path: Path, data: Any) -> Portfolio:
@@ -349,7 +392,7 @@ def _portfolio(path: Path, data: Any) -> Portfolio:
         RegistryError: It holds no strategy, holds one twice, or its weights are wrong.
     """
     f = read_fields(path, data, {"name", "description", "status", "strategies"},
-                    {"weighting", "window", "wanted"})  # fmt: skip
+                    {"weighting", "window", "cap", "wanted"})  # fmt: skip
     if not isinstance(f["strategies"], list) or not f["strategies"]:
         raise RegistryError(f"{path}: strategies is not a list with at least one strategy")
     holdings = []
@@ -367,40 +410,10 @@ def _portfolio(path: Path, data: Any) -> Portfolio:
     if None not in weights and not math.isclose(sum(given), 1.0):
         raise RegistryError(f"{path}: the weights sum to {sum(given):g}, not 1")
     status = choice(path, "status", f["status"], STATUSES)
-    weighting, window = _weighting(path, f, given)
+    weighting, window = read_weighting(path, f, given)
     return Portfolio(path.stem, f["name"], f["description"], status, tuple(holdings),
-                     weighting=weighting, window=window,
+                     weighting=weighting, window=window, cap=read_cap(path, f, weighting),
                      wanted=wanted.parse(path, f.get("wanted", [])))  # fmt: skip
-
-
-def _weighting(path: Path, f: dict[str, Any], given: list[float]) -> tuple[str | None, int | None]:
-    """A portfolio's weighting rule and its window, and a check that they fit its weights.
-
-    Args:
-        path: The portfolio's file.
-        f: Its fields.
-        given: The holdings' fixed weights.
-
-    Returns:
-        The weighting, or None, and the window, or None.
-
-    Raises:
-        RegistryError: A rule is given with fixed weights, a window without a windowed
-            weighting, or a windowed weighting without a window of 2 or more bars.
-    """
-    weighting = choice(path, "weighting", f["weighting"], WEIGHTINGS) if "weighting" in f else None
-    window = f.get("window")
-    if weighting is not None and given:
-        raise RegistryError(f"{path}: give fixed weights or a weighting, not both")
-    if (weighting in WINDOWED_WEIGHTINGS) != (window is not None):
-        raise RegistryError(
-            f"{path}: a window goes with a windowed weighting "
-            f"({', '.join(WINDOWED_WEIGHTINGS)}), and only with it"
-        )
-    if window is not None and (isinstance(window, bool) or not isinstance(window, int)
-                               or window < 2):  # fmt: skip
-        raise RegistryError(f"{path}: the window is {window!r}: give 2 bars or more")
-    return weighting, window
 
 
 READERS = {"datasets": _dataset, "tickers": _ticker, "strategies": _strategy,
@@ -452,6 +465,7 @@ def load(root: Path = REGISTRY) -> Registry:
     registered = {src for t in reg.tickers.values() for src in t.sources}
     for s in reg.strategies.values():
         check_ids("strategies", s.id, "ticker", s.tickers, reg.tickers)
+        check_ids("strategies", s.id, "read ticker", s.reads, reg.tickers)
         check_ids("strategies", s.id, "dataset", [d.dataset for d in s.datasets], reg.datasets)
         # Each series it reads is a ticker too, so the registry describes it (#851).
         if loose := [f"{d.dataset} {d.symbol}" for d in s.datasets if d not in registered]:

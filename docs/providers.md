@@ -61,14 +61,13 @@ scripts/agent_loop.sh land-experiment --cli agy --model gemini-4-neon-high
 
 | `--permission-mode` | `agy` flag | What it does |
 | --- | --- | --- |
-| `bypass` (the default for `agy` with `land-experiment`) | `--dangerously-skip-permissions` | `agy` runs every tool call with no review. |
-| `auto` (the default for `agy` with `next-issue`) | `--mode auto` | Some accounts don't have this mode. Then `agy` warns and asks for review of some tool calls, which a run with no person can't give. |
+| `auto` (the default for `agy`) | `--mode auto` | `agy`'s automatic review mode. Some accounts lack it and ask for reviews that an unattended run can't answer. |
 | `default` | none | `agy`'s own review mode. |
 | any other, such as `plan` | `--mode <mode>` | |
 
-The maintainer chose `bypass` as the default on 2026-12-02, because this account has no `--mode auto`.
+Both `next-issue` and `land-experiment` keep permission checks on under either CLI (#1528). The loop defaults both Claude Code and `agy` to `auto`. It refuses `bypass`, `bypassPermissions`, `--dangerously-skip-permissions`, `--allow-dangerously-skip-permissions`, and their one-token `--mode=` and `--permission-mode=` forms.
 
-`next-issue` reads issues, and anyone can open an issue. So the loop refuses `bypass` and `bypassPermissions` for `next-issue`, with either CLI, also when given after `--` as `--dangerously-skip-permissions` (#1528). The maintainer decided this on 2026-12-03. On an account with no `--mode auto`, `agy` then asks for reviews that an unattended run can't give, so run `next-issue` with Claude Code there.
+Under `scripts/agent_loop.sh`, `land-experiment` sets `OFO_UNATTENDED=1` and skips web search (#1528). It builds from registered datasets and `docs/literature/` only. Under Claude Code, it also disables `WebSearch` and `WebFetch` with `--disallowedTools`.
 
 ## The keys a run gets
 

@@ -1,0 +1,37 @@
+name: IEF when the 10-year yield less inflation is high
+description: "Revision of ief-real-yield-value, trial 2 in its family. Asness, Moskowitz and Pedersen (2013) measure a bond's real yield as its nominal yield less an inflation forecast. At the start of each quarter this holds IEF if FRED's 10-year Treasury yield (DGS10) less the CPI inflation of the last 12 months (CPIAUCSL) is above that real yield's mean of the last five years, and bills otherwise. The nominal yield has no TIPS liquidity premium, and the two series give a signal from IEF's start in 2002. The five-year windows are the parent's and were not tuned. The benchmark is IEF bought and held. It is prelive: it trades nothing until promoted."
+horizon: quarterly
+status: prelive
+family: ief-real-yield-value
+tickers: [IEF]
+datasets:
+  - {dataset: fred, symbol: DGS10}
+  - {dataset: fred, symbol: CPIAUCSL}
+parameters:
+  window: 1260
+  months: 60
+  year: 12
+  hundredth: 0.01
+rule:
+  score: price
+  when: difference(series(fred.DGS10), mean(series(fred.DGS10), window)) > ratio(difference(return(series(fred.CPIAUCSL), year), mean(return(series(fred.CPIAUCSL), year), months)), $hundredth)
+  sizing:
+    weights: equal
+    side: long
+source:
+  cite: Asness, Moskowitz and Pedersen (2013)
+  sample_end: 2011-07-31
+  published: 2013
+wanted:
+  - dataset: philadelphia-fed-spf
+    provider: Federal Reserve Bank of Philadelphia (Survey of Professional Forecasters)
+    access: free
+    adds: "The survey's 10-year CPI inflation forecast, each quarter as published, from 1991."
+    expected: "Gives the paper's own real yield, the 10-year yield less a survey inflation forecast, in place of trailing 12-month CPI inflation, which moves after the event."
+    impact: medium
+  - dataset: oecd-long-term-yields
+    provider: OECD (on FRED as IRLTLT01..M156N), with a source of each country's government bond returns
+    access: free
+    adds: "Monthly 10-year government bond yields and CPI for the paper's ten countries."
+    expected: "Lets a later trial rank countries by their real yield, as the paper does, in place of timing one US bond."
+    impact: high

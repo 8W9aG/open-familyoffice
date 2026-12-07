@@ -11,7 +11,7 @@ This skill turns one draw into a merged PR (#610). Each run starts in a fresh co
 ## Fresh context
 
 - **Interactive loop:** Run `/loop /land-experiment`. The `context: fork` frontmatter starts each firing in an isolated subagent, so the parent keeps only the final `RESULT:` line. If a runner ignores `context: fork`, call the Agent tool once per firing and return only the `RESULT:` line.
-- **Unattended headless loop:** Run `scripts/agent_loop.sh land-experiment` (pass `--runs N` to cap iterations). The loop works in its own worktree, `../<repo>-land-experiment`, and makes it when it doesn't exist. It locks that worktree while it runs. When another loop holds it, the next loop takes `../<repo>-land-experiment-2`, then `-3`, and so on. Before each run, it moves that worktree to the newest `origin/main`. It refuses uncommitted changes there. Each run starts a fresh `claude -p` process and shows each tool call as it happens. The run follows this file in its own session, not in a forked subagent: `claude -p` streams almost nothing of a fork's work. `--quiet` shows only the summary line. The script keeps the result in `logs/land-experiment.jsonl` and every event in `logs/land-experiment.events.jsonl`, and prints one token summary line. To stop after the current run, press Ctrl-C once or `touch ../<repo>-land-experiment/logs/land-experiment.stop`. Press Ctrl-C twice to stop at once.
+- **Unattended headless loop:** Run `scripts/agent_loop.sh land-experiment` (pass `--runs N` to cap iterations). The loop works in its own worktree, `../<repo>-land-experiment`, and makes it when it doesn't exist. It locks that worktree while it runs. When another loop holds it, the next loop takes `../<repo>-land-experiment-2`, then `-3`, and so on. Before each run, it moves that worktree to the newest `origin/main`. It refuses uncommitted changes there. Each run starts a fresh `claude -p` process and shows each tool call as it happens. The run follows this file in its own session, not in a forked subagent: `claude -p` streams almost nothing of a fork's work. Unattended runs set `OFO_UNATTENDED=1` and skip web search, building from registered datasets and `docs/literature/` only (#1528). `--quiet` shows only the summary line. The script keeps the result in `logs/land-experiment.jsonl` and every event in `logs/land-experiment.events.jsonl`, and prints one token summary line. To stop after the current run, press Ctrl-C once or `touch ../<repo>-land-experiment/logs/land-experiment.stop`. Press Ctrl-C twice to stop at once.
 - **Another provider's model:** Run `scripts/agent_loop.sh land-experiment --provider deepseek` (or `muse` or `zai`). See `docs/providers.md`.
 - **The Antigravity CLI (`agy`):** Run `scripts/agent_loop.sh land-experiment --cli agy`. With no `--model`, the loop chooses before each run a model that has quota left. `agy models` lists the models. See `docs/providers.md`.
 
@@ -51,9 +51,14 @@ The maintainer decided on 2026-12-02 that these PRs merge like any other, when e
    ```
    Never poll `gh pr checks` every two minutes in a loop. Use the same single blocking `--watch` call after merging `main` or pushing a fix. Merge with `gh pr merge <number> --squash --match-head-commit <sha>`. Never pass `--admin`.
    - A PR that adds only files under `registry/` (the spec, its thesis and any new ticker) may merge when every check passes.
+   - A PR for a research draw (`kind: "research"`, #1706) that adds `registry/draws/<id>.json` and adds or updates `docs/tickers/<TICKER>.md` may merge when every check passes.
    - So may a PR that adds an operator to the interpreter, with its tests. The maintainer decided this on 2026-11-28.
    - So may a PR that extends the grammar or fixes the harness so that a thesis can be tested, with tests of each new path. The maintainer decided this on 2026-12-01.
 7. **End with one line:**
    ```text
    RESULT: <draw id> <unit id> <verdict label> <PR number> <merged or why not>
+   ```
+   For a research draw, name the ticker in place of the unit id and write `research` for the verdict label:
+   ```text
+   RESULT: <draw id> <TICKER> research <PR number> <merged or why not>
    ```

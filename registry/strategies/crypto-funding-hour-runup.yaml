@@ -1,0 +1,32 @@
+name: Bitcoin and ether in the hour after each funding time, after a run-up
+description: "Holds BTC-USD or ETH-USD long, each in half the book, in the hour after each perpetual-futures funding time (00:00 to 01:00, 08:00 to 09:00 and 16:00 to 17:00 UTC), only when that coin rose more than 5% over the 72 hours before. Bills otherwise. A revision of crypto-funding-hour: the run-up stands in for a high funding rate, when longs gain the most from selling before a settlement and buying back after it. The coins' spreads are range-estimated (#1175). The benchmark is 1/N of the two held long. It is prelive: it trades nothing until promoted."
+horizon: hourly
+status: prelive
+family: crypto-funding-hour
+tickers: [BTC-USD, ETH-USD]
+parameters:
+  midnight: 23
+  midnight_end: 24
+  morning: 7
+  morning_end: 8
+  afternoon: 15
+  afternoon_end: 16
+  window: 72
+  runup: 0.05
+rule:
+  score: price
+  when: ((clock(UTC) >= $midnight and clock(UTC) < $midnight_end) or (clock(UTC) >= $morning and clock(UTC) < $morning_end) or (clock(UTC) >= $afternoon and clock(UTC) < $afternoon_end)) and return(price, window) > $runup
+  sizing:
+    weights: equal
+    side: long
+source:
+  cite: Hansen, Kim and Kimbrough (2021)
+  sample_end: 2021-05-31
+  published: 2021-09-24
+wanted:
+  - dataset: binance-funding-rates
+    provider: Binance
+    access: free
+    adds: "The eight-hourly funding rate of BTCUSDT and ETHUSDT perpetual futures, from September 2019, in place of the 72-hour run-up that stands in for it."
+    expected: "A direct test of the mechanism: hold the hour after a settlement only when the funding rate paid at it was high."
+    impact: low

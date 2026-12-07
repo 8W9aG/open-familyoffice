@@ -67,7 +67,7 @@ Over the **9.1-year post-`ETH` overlap (`2017-11-10` to `2026-12-02`)** where bo
 
 - **Higher Sharpe ratio and shallower drawdowns than passive buy-and-hold:** Net Sharpe rose from +0.94 (`1/N` gross) and +0.95 (`BTC-USD` gross) to **+1.03** (+0.79 vs +0.70/+0.69 post-2017), volatility fell by 14–18 percentage points (65.8%–69.7% → 51.9%), and maximum drawdown shrank by **15.7–20.2 percentage points** (−83.4%/−87.9% → −67.7%).
 - **Strong 10.9-year out-of-sample confirmation (`#1342`):** After Moreira and Muir's (2017) 2015-12-31 sample end, net Sharpe actually increased from **+0.68** (2014–2015, 470 periods) to **+1.07** (2016–2026, 3,988 periods).
-- **Quarterly cadence solved `bito-vol-managed`'s cost death:** Turnover was only 0.2% per rebalance, keeping cost share at 33% of gross Sharpe (passing `trading speed` even under Yahoo's wide range-estimated crypto spreads, compared to 110% in daily `bito-vol-managed`).
+- **Quarterly cadence solved `bito-vol-managed`'s cost death:** Turnover was only 0.2% per rebalance, keeping cost share at 2% of gross Sharpe, well within the `trading speed` limit even under Yahoo's wide range-estimated crypto spreads. An earlier run reported 33%, and then 63%, because the check divided the costs in currency, which grew with the capital, by summed returns, which don't compound. #1873 fixed the check.
 
 ## Volatility-regime and crypto-cycle decomposition
 
@@ -95,3 +95,5 @@ Sorting all 47 post-warmup quarters by trailing 90-day annualized volatility of 
 ## Literature issues opened
 
 None new. Moreira & Muir (2017) and Harvey et al. (2018) are reviewed in `docs/literature/`, and Liu & Tsyvinski (2021) is tracked in #1158.
+
+**2026-12-03 (#1701):** BTC-USD and ETH-USD now take their prices from Coinbase Exchange, a regulated venue, not from Yahoo Finance's composite of crypto exchanges. So the rerun starts on 2016-01-02, not 2015-01-02. The Sharpe ratio went from +0.99 to +1.11. The verdict doesn't change: paper trade.

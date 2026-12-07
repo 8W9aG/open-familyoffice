@@ -1,0 +1,5 @@
+credit: Mandal, 2026
+section: 'Evaluation: Sharpe inference and overfitting'
+status: planned
+why: VADER headline sentiment, lagged one full session, adds nothing to next-day return forecasts for NVDA and JPM (DM p-values 0.61 to 0.78). A prior null for #812's emotion tests, whose GDELT data have times and so a shorter lag.
+title: Does news sentiment add to return forecasts?

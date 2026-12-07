@@ -21,9 +21,18 @@ import bab_figures  # noqa: E402
 import clv_figures  # noqa: E402
 import clv_nfl_figures  # noqa: E402
 import congress_figures  # noqa: E402
+import cryptovol_figures  # noqa: E402
+import fomc_hourly_figures  # noqa: E402
+import fomc_overlay_figures  # noqa: E402
+import hyg_lending_figures as hyg  # noqa: E402
 import inference_figures as inference  # noqa: E402
+import lending_figures  # noqa: E402
+import mayer_multiple_figures as mayer  # noqa: E402
+import news_count_figures as news  # noqa: E402
 import purge_figures  # noqa: E402
+import soccer_figures as soccer  # noqa: E402
 import sortino_figures  # noqa: E402
+import taker_flow_fade_figures as taker  # noqa: E402
 import tax_figures  # noqa: E402
 import tsmom_figures  # noqa: E402
 import volspy_figures  # noqa: E402
@@ -347,6 +356,7 @@ FIGURES: dict[Path, Callable[[list[dict]], str]] = {
     clv_nfl_figures.NFL / "media" / "bettors.svg": clv_nfl_figures.bettors,
     congress_figures.PAPER / "media" / "path.svg": congress_figures.path,
     congress_figures.PAPER / "media" / "trials.svg": congress_figures.trials,
+    congress_figures.PAPER / "media" / "decay.svg": congress_figures.decay,
     bab_figures.BAB / "media" / "waterfall.svg": bab_figures.waterfall,
     bab_figures.BAB / "media" / "trials.svg": bab_figures.trials,
     bab_figures.BAB / "media" / "regimes.svg": bab_figures.regimes,
@@ -356,6 +366,35 @@ FIGURES: dict[Path, Callable[[list[dict]], str]] = {
     tsmom_figures.TSMOM / "media" / "waterfall.svg": tsmom_figures.waterfall,
     tsmom_figures.TSMOM / "media" / "pool-crises.svg": tsmom_figures.pool_crises,
     tsmom_figures.TSMOM / "media" / "aqr-assets.svg": tsmom_figures.aqr_assets,
+    cryptovol_figures.CRYPTOVOL / "media" / "wealth.svg": cryptovol_figures.wealth,
+    cryptovol_figures.CRYPTOVOL / "media" / "compare.svg": cryptovol_figures.compare,
+    cryptovol_figures.CRYPTOVOL / "media" / "quarters.svg": cryptovol_figures.quarters,
+    cryptovol_figures.CRYPTOVOL / "media" / "grid.svg": cryptovol_figures.grid,
+    lending_figures.LENDING / "media" / "wealth.svg": lending_figures.wealth,
+    lending_figures.LENDING / "media" / "cycles.svg": lending_figures.cycles,
+    lending_figures.LENDING / "media" / "timing.svg": lending_figures.timing,
+    fomc_overlay_figures.OVERLAY / "media" / "eves.svg": fomc_overlay_figures.eves,
+    fomc_overlay_figures.OVERLAY / "media" / "placebo.svg": fomc_overlay_figures.placebo,
+    fomc_overlay_figures.OVERLAY / "media" / "periods.svg": fomc_overlay_figures.periods,
+    fomc_hourly_figures.PAPER / "media" / "windows.svg": fomc_hourly_figures.windows,
+    fomc_hourly_figures.PAPER / "media" / "parts.svg": fomc_hourly_figures.parts,
+    fomc_hourly_figures.PAPER / "media" / "placebo.svg": fomc_hourly_figures.placebo,
+    hyg.PAPER / "media" / "growth.svg": hyg.growth,
+    hyg.PAPER / "media" / "selloffs.svg": hyg.selloffs,
+    hyg.PAPER / "media" / "timing.svg": hyg.timing,
+    taker.PAPER / "media" / "wealth.svg": taker.wealth,
+    taker.PAPER / "media" / "positions.svg": taker.positions,
+    taker.PAPER / "media" / "nulls.svg": taker.nulls,
+    taker.PAPER / "media" / "grid.svg": taker.grid,
+    mayer.PAPER / "media" / "multiples.svg": mayer.multiples,
+    mayer.PAPER / "media" / "growth.svg": mayer.growth,
+    mayer.PAPER / "media" / "attribution.svg": mayer.attribution,
+    mayer.PAPER / "media" / "grid.svg": mayer.grid,
+    soccer.PAPER / "media" / "effects.svg": soccer.effects,
+    soccer.PAPER / "media" / "buildup.svg": soccer.buildup,
+    news.PAPER / "media" / "trials.svg": news.trials,
+    news.PAPER / "media" / "buildup.svg": news.buildup,
+    news.PAPER / "media" / "coefficients.svg": news.coefficients,
 }
 
 

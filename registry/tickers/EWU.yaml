@@ -1,0 +1,9 @@
+name: iShares MSCI United Kingdom ETF
+market: equities
+venue: NYSE Arca
+regulated: true
+currency: USD
+sources:
+  - dataset: yahoo-finance
+    symbol: EWU
+team: England

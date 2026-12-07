@@ -1,0 +1,34 @@
+name: Post-FOMC window on long-term Treasuries
+description: "Revision of fomc-window-tlt that tests only the hours after each scheduled FOMC statement, where Hillenbrand's (2025) mechanism puts the learning from the Fed's communications. It holds TLT on hourly bars from the 14:00 ET statement to 16:00 ET on the next day (26 hours), using the macro calendar's fomc.statement (known from 1 January of each year, no look-ahead), and holds three-month Treasury bills otherwise. The benchmark is cash. Yahoo keeps about 730 calendar days of hourly bars (about 23 scheduled meetings), so statistical power is low. It is prelive: it trades nothing until promoted."
+horizon: hourly
+status: prelive
+family: fomc-window-tlt
+benchmark: cash
+tickers: [TLT]
+datasets:
+  - {dataset: macro-calendar, symbol: fomc.statement}
+parameters:
+  trail_hours: 26
+rule:
+  score:
+    price: {}
+  when:
+    after:
+      dataset: macro-calendar
+      symbol: fomc.statement
+      hours: trail_hours
+      field: scheduled
+  sizing:
+    weights: equal
+    side: long
+source:
+  cite: Hillenbrand (2025)
+  sample_end: 2021
+  published: 2025
+wanted:
+  - dataset: intraday fed funds futures moves around each FOMC statement (the monetary policy surprise)
+    provider: Federal Reserve Bank of San Francisco (Bauer and Swanson surprises)
+    access: free
+    adds: "The sign and size of each statement's policy surprise, so the rule can hold duration only after a dovish surprise."
+    expected: "A directional post-FOMC rule, in place of a long-only one that holds after hawkish and dovish statements alike."
+    impact: medium

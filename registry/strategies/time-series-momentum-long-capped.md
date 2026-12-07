@@ -5,7 +5,7 @@ Draw `draw-1202093335`: a revise draw for `time-series-momentum-long-only` (mont
 ## In brief
 
 - **Claim:** Long-only trend following improves when no asset holds more than a third of the book.
-- **Rule:** Each month, hold each of SPY, TLT, GLD, USO, EURUSD and BTC-USD long if its 252-day return is positive, weighted by inverse volatility, capped at a third, else bills.
+- **Rule:** Each month, hold all six assets long, weighted by inverse volatility and capped at a third: the spec lacks the trend filter described (#1870).
 - **Result:** Sharpe +0.54 against 1/N's +0.47 from 1994 to 2026, with a drawdown of 23% against 49%, under decision rule version 6 (#1562); rejected.
 
 ## What failed in `time-series-momentum-long-only`
@@ -42,6 +42,8 @@ Refuted if the drawdown is deeper than −32.9%, or the net Sharpe ratio is belo
 
 ## The result
 
+**Note, 2026-12-04 (#1870): this backtest didn't test the rule that this write-up describes.** The spec has `side: long` with no `top` and no `when`, and `weights: inverse_volatility` doesn't read the score. So the backtest held all six assets every month, weighted inverse to their volatility over the last 252 bars and capped at a third, whatever the sign of their 252-day return: time in market 1.0, mean gross exposure 80.7% (`backtests/time-series-momentum-long-capped.json`). The rule as described, with the trend filter, is the new trial `time-series-momentum-long-capped-trend`. This spec and its record stay unchanged.
+
 The test: `scripts/backtest.py time-series-momentum-long-capped`, on Yahoo's prices from 1993-02-01 to 2026-12-02 (10,007 periods), with idle cash at the three-month bill rate, FX carry and UK tax.
 
 **Note, 2026-12-03 (#1562): the verdict is now rejected, not candidate.** Decision rule version 6 takes the PSR, the DSR and the trials' Sharpe variance over the excess over the bills, not over the raw returns. The bill rate alone no longer counts as skill. The rerun (`backtests/time-series-momentum-long-capped.json`) has a DSR of 0.948, against 1.000 before. The failed gating checks are: deflated Sharpe ratio, StepM, excess after costs and tax. The text below is from the run before the change.
@@ -69,3 +71,5 @@ Mean gross exposure was 78.8%. Costs came to 14.9% of capital.
 ## Literature issues opened
 
 None. Its sources are reviewed already.
+
+**2026-12-03 (#1701):** BTC-USD now takes their prices from Coinbase Exchange, a regulated venue, not from Yahoo Finance's composite of crypto exchanges. The Sharpe ratio went from +0.54 to +0.52. The verdict doesn't change: rejected.

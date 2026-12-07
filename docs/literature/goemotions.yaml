@@ -1,0 +1,5 @@
+credit: Demszky et al., 2020
+section: Data sources and point-in-time data
+status: not applicable
+why: '58,009 Reddit comments labelled with 27 emotions or Neutral; BERT reaches macro F1 0.46 (0.64 on the Ekman grouping), and raters agree only weakly on most emotions (IRC 0.16 to 0.65). docs/emotions.md (#965) chose the NRC eight instead, GoEmotions has no anticipation or trust, and GDELT gives the repo counts, not text to classify.'
+title: GoEmotions (Demszky et al.)

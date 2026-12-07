@@ -7,6 +7,8 @@ from pathlib import Path
 
 import pytest
 
+from open_familyoffice import unit_papers
+
 SCRIPTS = Path(__file__).parents[1] / "scripts"
 sys.path.insert(0, str(SCRIPTS))
 _SPEC = importlib.util.spec_from_file_location("next_issue", SCRIPTS / "next_issue.py")
@@ -21,6 +23,8 @@ def no_comments(monkeypatch):
     """No test reads GitHub: every issue has no comments, no blockers and no merged PR."""
     monkeypatch.setattr(next_issue, "comments_of", lambda number: [])
     monkeypatch.setattr(next_issue, "issue_links", lambda number: ([], []))
+    monkeypatch.setattr(next_issue, "claim_holder", lambda key: None)
+    monkeypatch.setattr(next_issue, "active_claim", lambda number: None)
 
 
 def _issue(number, area, prio=None, created="2026-11-01", extra=()):
@@ -283,3 +287,246 @@ def test_an_ineligible_unprioritised_issue_shows_its_number_only(monkeypatch):
     next_issue.main()
     assert printed == lines
     assert not any("ignore" in line for line in printed)
+
+
+def test_preflight_lists_a_promoted_unit_with_no_paper_and_no_issue(monkeypatch):
+    """A unit with the verdict "paper trade" and no paper needs an issue for one (#1846)."""
+    missing = [("strategies", "a-b"), ("strategies", "a"), ("portfolios", "p")]
+    monkeypatch.setattr(unit_papers, "missing", lambda: missing)
+    issues = [
+        _issue(1, "papers") | {"title": "A paper on the strategy a-b"},  # covers a-b, not a
+        _issue(2, "site") | {"title": "A paper on p"},  # not a paper's issue: no cover
+    ]
+    assert unit_papers.unissued(issues) == [
+        "paper missing: strategies/a",
+        "paper missing: portfolios/p",
+    ]
+    monkeypatch.setattr(next_issue, "release_due", lambda: None)
+    monkeypatch.setattr(next_issue, "open_issues_all", lambda: [_issue(3, "site", "high")])
+    monkeypatch.setattr(next_issue, "linear_states", dict)
+    assert next_issue.preflight() == [
+        "paper missing: strategies/a-b",
+        "paper missing: strategies/a",
+        "paper missing: portfolios/p",
+    ]
+
+
+def test_an_answered_issue_whose_reply_is_claimed_is_skipped_as_resumed(monkeypatch):
+    """Another agent resumes it, so it is not the pick again (#1905)."""
+    replied = [*_comments("**Question**\n\nWhich?"), {"author": ME, "body": "1",
+               "createdAt": "2026-11-25T08:01:02Z"}]  # fmt: skip
+    views = {n: _issue(int(n), "a") | {"state": "OPEN", "comments": replied} for n in "12"}
+    monkeypatch.setattr(next_issue, "gh_json", lambda *args: dict(views[args[2]]))
+    keys = []
+
+    def holder(key):
+        keys.append(key)
+        held = "issue-1-" in key
+        return "Claim it by agent-3f4d6ebc at 2099-11-25T09:00:00Z (1)" if held else None
+
+    monkeypatch.setattr(next_issue, "claim_holder", holder)
+    states = {"1": {"state": "In Progress"}, "2": {"state": "In Review"}}
+    resumed = {}
+    assert [i["number"] for i in next_issue.answered(states, resumed)] == [2]
+    assert resumed == {"1": "agent-3f4d6ebc"}
+    assert keys == ["issue-1-reply-20261125T080102Z", "issue-2-reply-20261125T080102Z"]
+    assert [i["number"] for i in next_issue.answered(states)] == [2]
+
+
+def test_claimant_falls_back_to_the_whole_message():
+    assert next_issue.claimant("Claim issue-4 by agent-1 at now") == "agent-1"
+    assert next_issue.claimant("an odd message") == "an odd message"
+
+
+def test_an_answered_pick_takes_runners_up_from_the_backlog(monkeypatch):
+    """With nothing in the release, the runners-up come from the backlog (#1905)."""
+    backlog = [_issue(8, "site", "high"), _issue(9, "pipe", "medium")]
+    monkeypatch.setattr(next_issue, "next_milestone", lambda: "v9.9.9")
+    monkeypatch.setattr(next_issue, "linear_states", dict)
+    monkeypatch.setattr(next_issue, "open_issues", lambda m: [] if m else backlog)
+    monkeypatch.setattr(next_issue, "gh_json", lambda *a: [])
+    monkeypatch.setattr(next_issue.issue_state, "eligibility", lambda n: (True, ""))
+    monkeypatch.setattr(
+        next_issue, "answered", lambda states, resumed: [_issue(4, "a", "low") | {"reply_at": "1"}]
+    )
+    result = next_issue.choose()
+    assert result["resume"] and not result["pulled"] and result["pick"]["number"] == 4
+    assert [i["number"] for i in result["runners_up"]] == [8, 9]
+    assert result["resumed"] == {}
+
+
+def test_an_answered_pick_keeps_the_releases_best_as_a_runner_up(monkeypatch):
+    release = [_issue(5, "pipe", "high"), _issue(6, "site", "medium")]
+    monkeypatch.setattr(next_issue, "next_milestone", lambda: "v9.9.9")
+    monkeypatch.setattr(next_issue, "linear_states", dict)
+    monkeypatch.setattr(next_issue, "open_issues", lambda m: release if m else [])
+    monkeypatch.setattr(next_issue, "gh_json", lambda *a: [])
+    monkeypatch.setattr(next_issue.issue_state, "eligibility", lambda n: (True, ""))
+    monkeypatch.setattr(
+        next_issue, "answered", lambda states, resumed: [_issue(4, "a") | {"reply_at": "1"}]
+    )
+    result = next_issue.choose()
+    assert [i["number"] for i in result["runners_up"]] == [5, 6]
+
+
+def test_main_lists_an_answered_issue_that_another_agent_resumed(monkeypatch):
+    result = {"milestone": "v9.9.9", "pulled": False, "resume": False,
+              "pick": _issue(8, "site"), "runners_up": [], "blocked": {"7": [6, 5]},
+              "merged": {"3": [209]}, "resumed": {"1535": "agent-3f4d6ebc"}}  # fmt: skip
+    monkeypatch.setattr(next_issue, "choose", lambda: result)
+    monkeypatch.setattr(sys, "argv", ["next_issue.py"])
+    printed = []
+    monkeypatch.setattr("builtins.print", printed.append)
+    next_issue.main()
+    assert printed[-3:] == [
+        "  skipped #7: blocked by #6, #5",
+        "  skipped #3: merged in #209, not closed yet",
+        "  skipped #1535: answered, and resumed by agent-3f4d6ebc",
+    ]
+
+
+def test_an_answered_pick_with_no_other_candidate_has_no_runners_up(monkeypatch):
+    monkeypatch.setattr(next_issue, "next_milestone", lambda: "v9.9.9")
+    monkeypatch.setattr(next_issue, "linear_states", dict)
+    monkeypatch.setattr(next_issue, "open_issues", lambda m: [])
+    monkeypatch.setattr(next_issue, "gh_json", lambda *a: [])
+    monkeypatch.setattr(next_issue.issue_state, "eligibility", lambda n: (True, ""))
+    monkeypatch.setattr(
+        next_issue, "answered", lambda states, resumed: [_issue(4, "a") | {"reply_at": "1"}]
+    )
+    result = next_issue.choose()
+    assert result["pick"]["number"] == 4 and result["runners_up"] == []
+
+
+def test_progress_agent_and_claim_relinquishment_rules():
+    """24 hours without a **Progress** update from the claimant relinquishes the claim (#2125)."""
+    from datetime import UTC, datetime
+
+    import issue_comments
+
+    assert issue_comments.progress_agent("**Progress** (agent agent-a)\nDid X.") == "agent-a"
+    assert issue_comments.progress_agent("  **Progress** (agent-b) Next Y.") == "agent-b"
+    assert issue_comments.progress_agent("**Plan** (agent agent-a)") is None
+    assert issue_comments.progress_agent("**Progress** without agent") is None
+    assert issue_comments.claim_time("no timestamp") is None
+    assert issue_comments.claim_inactive_hours("no timestamp", []) is None
+    assert not issue_comments.is_relinquished("no timestamp", [])
+
+    claim = "Claim issue-5 by agent-a at 2026-12-06T10:00:00Z (1)"
+    at_23h = datetime(2026, 12, 7, 9, 59, 59, tzinfo=UTC)
+    at_24h = datetime(2026, 12, 7, 10, 0, 0, tzinfo=UTC)
+    # Without a progress update, inactivity runs from the claim time.
+    assert not issue_comments.is_relinquished(claim, [], now=at_23h)
+    assert issue_comments.is_relinquished(claim, [], now=at_24h)
+    assert issue_comments.claim_inactive_hours(claim, [], now=at_24h) == 24.0
+
+    # Plans, other agents, outsiders, and pre-claim progress updates do not extend the claim.
+    ignored = [
+        {"author": ME, "body": "**Plan** (agent agent-a)", "createdAt": "2026-12-06T20:00:00Z"},
+        {"author": ME, "body": "**Progress** (agent agent-b)", "createdAt": "2026-12-06T20:00:00Z"},
+        {
+            "author": {"login": "outsider"},
+            "body": "**Progress** (agent agent-a)",
+            "createdAt": "2026-12-06T20:00:00Z",
+        },
+        {"author": ME, "body": "**Progress** (agent agent-a)", "createdAt": "2026-12-06T09:00:00Z"},
+    ]
+    assert issue_comments.is_relinquished(claim, ignored, now=at_24h)
+
+    # A progress update from the claiming agent resets the 24-hour clock.
+    updated = [
+        *ignored,
+        {
+            "author": ME,
+            "body": "**Progress** (agent agent-a)\nChanged X.",
+            "createdAt": "2026-12-06T12:00:00Z",
+        },
+    ]
+    assert not issue_comments.is_relinquished(
+        claim, updated, now=datetime(2026, 12, 7, 11, 59, tzinfo=UTC)
+    )
+    assert issue_comments.is_relinquished(
+        claim, updated, now=datetime(2026, 12, 7, 12, 0, tzinfo=UTC)
+    )
+
+    # claim_relinquished protects open questions and unanswered maintainer replies.
+    assert not issue_comments.claim_relinquished(None, [], now=at_24h)
+    question = [{"author": ME, "body": "**Question** ok?", "createdAt": "2026-12-06T11:00:00Z"}]
+    assert not issue_comments.claim_relinquished(claim, question, now=at_24h)
+    replied = [*question, {"author": ME, "body": "yes", "createdAt": "2026-12-06T12:00:00Z"}]
+    assert not issue_comments.claim_relinquished(claim, replied, now=at_24h)
+    assert issue_comments.claim_relinquished(claim, ignored, now=at_24h)
+
+
+def test_answered_offers_an_issue_whose_reply_claim_is_relinquished(monkeypatch):
+    """A reply claim idle for 24+ hours is relinquished so another agent can resume (#2125)."""
+    replied = [
+        *_comments("**Question**\n\nWhich?"),
+        {"author": ME, "body": "1", "createdAt": "2026-12-01T08:00:00Z"},
+    ]
+    with_progress = [
+        *replied,
+        {
+            "author": ME,
+            "body": "**Progress** (agent agent-keep)\nWorking.",
+            "createdAt": "2099-01-01T00:00:00Z",
+        },
+    ]
+    views = {
+        "1": _issue(1, "a") | {"state": "OPEN", "comments": replied},
+        "2": _issue(2, "a") | {"state": "OPEN", "comments": with_progress},
+    }
+    monkeypatch.setattr(next_issue, "gh_json", lambda *args: dict(views[args[2]]))
+    holders = {
+        "issue-1-reply-20261201T080000Z": "Claim it by agent-stale at 2026-12-01T09:00:00Z (1)",
+        "issue-2-reply-20261201T080000Z": "Claim it by agent-keep at 2026-12-01T09:00:00Z (1)",
+    }
+    monkeypatch.setattr(next_issue, "claim_holder", lambda key: holders.get(key))
+    states = {"1": {"state": "In Progress"}, "2": {"state": "In Progress"}}
+    resumed = {}
+    assert [i["number"] for i in next_issue.answered(states, resumed)] == [1]
+    assert resumed == {}
+    # Notice: #2 had a Progress comment after the reply, so waiting_answer is None (acted on).
+    # A fresh reply claim with no Progress update stays skipped as resumed.
+    fresh_views = {
+        "1": _issue(1, "a") | {"state": "OPEN", "comments": replied},
+        "2": _issue(2, "a") | {"state": "OPEN", "comments": replied},
+    }
+    monkeypatch.setattr(next_issue, "gh_json", lambda *args: dict(fresh_views[args[2]]))
+    fresh_holders = {
+        "issue-1-reply-20261201T080000Z": "Claim it by agent-stale at 2026-12-01T09:00:00Z (1)",
+        "issue-2-reply-20261201T080000Z": "Claim it by agent-live at 2099-01-01T09:00:00Z (1)",
+    }
+    monkeypatch.setattr(next_issue, "claim_holder", lambda key: fresh_holders.get(key))
+    resumed = {}
+    assert [i["number"] for i in next_issue.answered(states, resumed)] == [1]
+    assert resumed == {"2": "agent-live"}
+
+
+def test_unstarted_includes_relinquished_in_progress_issues_only(monkeypatch):
+    """Relinquished In Progress claims rejoin unstarted; fresh, asked, and In Review stay out."""
+    stale = ("issue-1", "sha1", "Claim issue-1 by agent-a at 2026-12-01T00:00:00Z (1)")
+    fresh = ("issue-2", "sha2", "Claim issue-2 by agent-b at 2099-01-01T00:00:00Z (1)")
+    asked_claim = ("issue-3", "sha3", "Claim issue-3 by agent-c at 2026-12-01T00:00:00Z (1)")
+    review_claim = ("issue-4", "sha4", "Claim issue-4 by agent-d at 2026-12-01T00:00:00Z (1)")
+    replied_claim = ("issue-5", "sha5", "Claim issue-5 by agent-e at 2026-12-01T00:00:00Z (1)")
+    active = {"1": stale, "2": fresh, "3": asked_claim, "4": review_claim, "5": replied_claim}
+    comments = {
+        "3": [{"author": ME, "body": "**Question** ?", "createdAt": "2026-12-01T01:00:00Z"}],
+        "5": [
+            {"author": ME, "body": "**Question** ?", "createdAt": "2026-12-01T01:00:00Z"},
+            {"author": ME, "body": "1", "createdAt": "2026-12-01T02:00:00Z"},
+        ],
+    }
+    monkeypatch.setattr(next_issue, "active_claim", lambda n: active.get(n))
+    monkeypatch.setattr(next_issue, "comments_of", lambda n: comments.get(n, []))
+    issues = [_issue(n, "a") for n in range(1, 7)]
+    states = {
+        "1": {"state": "In Progress"},
+        "2": {"state": "In Progress"},
+        "3": {"state": "In Progress"},
+        "4": {"state": "In Review"},
+        "5": {"state": "In Progress"},
+        "6": {"state": "Todo"},
+    }
+    assert [i["number"] for i in next_issue.unstarted(issues, states)] == [1, 6]

@@ -13,7 +13,7 @@ This revision changes one thing: the weighting. It keeps the same three members,
 
 - **Claim:** Equal weights give three football betting rules a higher Sharpe ratio over cash than hierarchical risk parity gave the same rules.
 - **Rule:** Hold `football-promoted-away-start`, `football-odds-dispersion` and `football-relegation-sensitive-games` at a third of the bankroll each, with weekly rebalancing.
-- **Result:** Sharpe +0.02 and +1.9% a year, against bills' +1.9% a year, from 2000 to 2026, with a drawdown of 8%; rejected.
+- **Result:** Sharpe -0.08 and +1.4% a year, against bills' +1.9% a year, from 2000 to 2026, with a drawdown of 15%; rejected.
 
 ## The claim
 
@@ -83,3 +83,5 @@ There was no `source` with a sample end, so there is no `after the source` check
 ## Literature issues opened
 
 None. DeMiguel, Garlappi and Uppal (2009) are reviewed in `docs/literature/optimal-versus-naive-diversification.md`, and Kritzman, Page and Turkington (2010) in `docs/literature/fallacy-of-1-over-n.md`. #1554, not literature: let a portfolio revision name its family.
+
+**2026-12-06 (#1443):** Rerun after `BbAv`/`BbMx` (2005/06–2018/19) gave `football-odds-dispersion` 598 bets from 2005 onward. Across 5,322 match dates (`2000-08-11` to `2026-05-24`) and 1,312 bets in all, return falls to +42.3% (+1.38%/yr vs cash +60.8% / +1.86%/yr), volatility 4.47%, max drawdown −15.3%, Sharpe −0.08, DSR 0.337, mean excess −0.000018/period, mean exposure 0.08%. Verdict remains `rejected`.

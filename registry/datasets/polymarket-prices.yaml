@@ -1,0 +1,8 @@
+name: Polymarket price history
+description: "Polymarket's markets as a price history, from the CLOB's public /prices-history with no key (#1656). It is for markets with too many trades to read, such as the 2024 presidential market with more than 500,000. It takes the polymarket dataset's symbols: a market's condition id, series:<slug> or tag:<slug>, and a series records each of its markets as a series of its own, with its membership as its own bars. A market's bars are the first outcome's price (usually Yes) at each point, at the point's own time: a point a day for daily bars and a point an hour for hourly bars. The rules are a bar at the market's start, holding a hash of its description, and the resolution is a bar at its resolution time with the first outcome's payout and whether it was disputed. A point has a price only, with no size and no side, so it can mark a position but not fill one. The CLOB gives at most about 15 days in one request, so the fetcher reads 14 days at a time. A market listed before the CLOB opened has no price before about December 2022: two 2024 nomination markets listed in January 2022 start on 2022-12-16 and 2023-01-10."
+provider: Polymarket
+url: https://docs.polymarket.com/
+access: free
+survivorship: free
+publish: derived
+frequencies: [daily, hourly]

@@ -387,27 +387,43 @@ def _operator_schema(op: str, fields: Mapping[str, str],
     }
 
 
+def _choices() -> dict[tuple[str, str], list[str]]:
+    """The allowed values of each text field that has a fixed list, by operator and field.
+
+    Returns:
+        The values, by ``(operator, field)``.
+    """
+    from open_familyoffice.earnings import FIELDS as EARNINGS_FIELDS
+    from open_familyoffice.emotions import EMOTIONS
+    from open_familyoffice.filings import FIELDS as TEXT_FIELDS
+    from open_familyoffice.insiders import FIELDS as INSIDER_FIELDS
+    from open_familyoffice.membership import ARTICLES
+    from open_familyoffice.xbrl import NAMES as XBRL_NAMES
+
+    # Defer dataset imports above to avoid cycles, then map each enum field.
+    return {
+        **{(op, "days"): list(spec.DAYS) for op in ("price", *spec.MONTH_DAYS)},
+        ("filed", "field"): list(XBRL_NAMES),
+        ("insider", "field"): list(INSIDER_FIELDS),
+        ("text", "field"): list(TEXT_FIELDS),
+        ("emotion", "name"): list(EMOTIONS),
+        ("cup", "field"): list(spec.CUP_FIELDS),
+        ("earnings", "field"): list(EARNINGS_FIELDS),
+        ("greenwald", "field"): list(spec.GREENWALD_FIELDS),
+        ("narrative", "field"): list(spec.NARRATIVE_FIELDS),
+        ("piotroski", "field"): list(spec.PIOTROSKI_FIELDS),
+        ("member", "index"): list(ARTICLES),
+        ("since", "event"): list(spec.EVENTS),
+    }
+
+
 def _rule_defs() -> dict[str, Any]:
     """Build ``$defs`` for ``rule`` and ``node`` directly from :data:`spec.GRAMMAR`.
 
     Returns:
         The ``$defs`` mapping for :func:`schema`.
     """
-    from open_familyoffice.earnings import FIELDS as EARNINGS_FIELDS
-    from open_familyoffice.filings import FIELDS as TEXT_FIELDS
-    from open_familyoffice.insiders import FIELDS as INSIDER_FIELDS
-    from open_familyoffice.membership import ARTICLES
-    from open_familyoffice.xbrl import NAMES as XBRL_NAMES
-
-    choices = {
-        **{(op, "days"): list(spec.DAYS) for op in ("price", *spec.MONTH_DAYS)},
-        ("filed", "field"): list(XBRL_NAMES),
-        ("insider", "field"): list(INSIDER_FIELDS),
-        ("text", "field"): list(TEXT_FIELDS),
-        ("earnings", "field"): list(EARNINGS_FIELDS),
-        ("member", "index"): list(ARTICLES),
-        ("since", "event"): list(spec.EVENTS),
-    }
+    choices = _choices()
     # Derive sizing and every node operator directly from spec so schema and grammar stay in sync.
     sizing_props: dict[str, Any] = {
         "weights": {"type": "string", "enum": list(spec.WEIGHTS)},
@@ -440,7 +456,7 @@ def schema() -> dict[str, Any]:
     Returns:
         The JSON Schema mapping written to ``registry/strategy.schema.json``.
     """
-    from open_familyoffice import source_dates
+    from open_familyoffice import model_spec, source_dates
     from open_familyoffice.units import HORIZONS, STATUSES
     from open_familyoffice.wanted import ACCESS, IMPACTS
 
@@ -469,13 +485,13 @@ def schema() -> dict[str, Any]:
             "tickers": {"type": "array", "minItems": 1, "items": text},
             "datasets": {"type": "array", "items": source},
             "parameters": {"type": "object", "additionalProperties": scalar},
-            "rule": {"$ref": "#/$defs/rule"},
+            "reads": {"type": "array", "items": text}, "rule": {"$ref": "#/$defs/rule"},
             "edges": {"type": "array", "items": {"type": "object"}},
             "search": {"type": "object",
                        "additionalProperties": {"type": "array", "minItems": 2, "items": scalar}},
             "leverage": {"type": "number", "minimum": 1, "maximum": spec.MAX_LEVERAGE},
             "wanted": {"type": "array", "items": wanted},
-            "source": source_dates.schema(text),
+            "source": source_dates.schema(text), "model": model_spec.schema(text),
         },
         "$defs": _rule_defs(),
     }  # fmt: skip

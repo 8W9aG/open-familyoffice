@@ -31,13 +31,14 @@ from open_familyoffice.congress import Trade
 HOLDS = (20, 60, 120)  # trading days held
 WEIGHTS = ("equal", "amount", "member")  # how the events in a trial are weighted
 TRIALS = tuple((hold, weight) for hold in HOLDS for weight in WEIGHTS)  # the nine, in order
-FIRST = "2018-04-18"  # the first filing date with parsed trades (#1167 holds the earlier ones)
+FIRST = "2014-01-01"  # the first year with parsed trades in either chamber (#1167, #1386)
 BENCHMARK = "SPY"
 ORDER = 10_000.0  # an order's size in US dollars, for the commission
 SPREAD = 0.0005  # half the bid-ask spread, paid on each side of a round trip
 SEED = 976
 DRAWS = 1000  # random-ticker draws in the null
-ALPHA = 0.05  # Holm's family-wise level across TRIALS
+ALPHA = 0.05  # Holm's family-wise level across TRIALS.
+FLOOR = 0.01  # an adjusted close at or below this, in US dollars, is a bad bar (#1386).
 PATH_DAYS = 120  # the longest day of the cumulative path in the figure
 
 
@@ -52,6 +53,7 @@ class Event:
         owner: "self", "spouse", "joint", "child" or the Senate's own word.
         side: "buy" or "sell".
         amount: The amount bracket's midpoint, in US dollars.
+        chamber: "house" or "senate", the chamber whose site filed the report.
     """
 
     ticker: str
@@ -60,6 +62,7 @@ class Event:
     owner: str
     side: str
     amount: float
+    chamber: str
 
 
 def symbol(ticker: str) -> str:
@@ -96,7 +99,7 @@ def events(trades: Iterable[Trade], first: str = FIRST) -> tuple[list[Event], Co
             dropped["no ticker"] += 1
         else:
             out.append(Event(symbol(t.ticker), t.report.filed, t.report.member, t.owner,
-                             t.side, (t.low + t.high) / 2))  # fmt: skip
+                             t.side, (t.low + t.high) / 2, t.report.chamber))  # fmt: skip
     return sorted(out, key=lambda e: (e.filed, e.ticker)), dropped
 
 
@@ -157,13 +160,16 @@ def panel(series: dict[str, dict[str, float]], benchmark: str = BENCHMARK) -> Pa
         benchmark: The symbol whose days are the calendar.
 
     Returns:
-        The panel, with every other symbol as a column.
+        The panel, with every other symbol as a column. A close at or below :data:`FLOOR`
+        is NaN: Yahoo gives some foreign and over-the-counter symbols adjusted closes near
+        zero or below it, which would make returns of thousands of percent.
     """
     days = sorted(series[benchmark])
     tickers = sorted(s for s in series if s != benchmark)
     prices = np.full((len(days), len(tickers)), np.nan)
     for j, s in enumerate(tickers):
         prices[:, j] = [series[s].get(d, np.nan) for d in days]
+    prices[prices <= FLOOR] = np.nan
     return Panel(days, tickers, prices, np.array([series[benchmark][d] for d in days]))
 
 

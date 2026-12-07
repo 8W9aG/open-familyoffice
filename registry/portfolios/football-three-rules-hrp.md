@@ -8,7 +8,7 @@ The draw suggested `crypto-m2-liquidity-3m`, `football-promoted-away-start` and 
 
 - **Claim:** Three football betting rules that bet on different matches give a higher Sharpe ratio over cash than the best member alone.
 - **Rule:** Hold `football-promoted-away-start`, `football-odds-dispersion` and `football-relegation-sensitive-games`, weighted by hierarchical risk parity over 500 dates, with weekly rebalancing.
-- **Result:** Sharpe +0.05 and +2.0% a year, against bills' +1.9% a year, from 2000 to 2026, with a drawdown of 5%; rejected.
+- **Result:** Sharpe -0.08 and +1.6% a year, against bills' +1.9% a year, from 2000 to 2026, with a drawdown of 6%; rejected.
 
 ## The claim
 
@@ -80,3 +80,5 @@ There was no `source` with a sample end, so there is no `after the source` check
 ## Literature issues opened
 
 None. López de Prado (2016) is reviewed in `docs/literature/hierarchical-risk-parity.md`, and Hubáček, Šourek and Železný (2019) in `docs/literature/decorrelated-sports-betting.md`. PR #1533, not literature: the harness for a portfolio of betting strategies.
+
+**2026-12-06 (#1443):** Rerun after `BbAv`/`BbMx` (2005/06–2018/19) gave `football-odds-dispersion` 598 bets from 2005 onward. Across 5,322 match dates (`2000-08-11` to `2026-05-24`) and 1,312 bets in all, return falls to +52.2% (+1.64%/yr vs cash +60.8% / +1.86%/yr), volatility 2.39%, max drawdown −6.1%, Sharpe −0.08, DSR 0.344, mean excess −0.000009/period, mean exposure 0.03%. Verdict remains `rejected`.

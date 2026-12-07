@@ -1,0 +1,13 @@
+name: iShares MSCI EAFE ETF
+market: equities
+venue: NYSE Arca
+regulated: true
+currency: USD
+sources:
+  - dataset: yahoo-finance
+    symbol: EFA
+spread:
+  bps: 1
+  since: 2024-01-01
+  source: https://www.ishares.com/us/products/239623/ishares-msci-eafe-etf
+  checked: 2026-12-04

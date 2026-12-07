@@ -1,0 +1,24 @@
+{
+  "id": "draw-1203211747",
+  "drawn_at": "2026-12-03T21:17:47.292107+00:00",
+  "seed": 292107,
+  "kind": "portfolios",
+  "mode": "explore",
+  "market": "prediction markets",
+  "horizon": "weekly",
+  "unit": null,
+  "notes": [],
+  "redraws": [],
+  "suggestions": {
+    "strategies": [
+      "football-favourites-pinnacle-value",
+      "g10-fx-momentum-3m",
+      "kalshi-gdp-favourites",
+      "kalshi-hourly-dip-buy"
+    ],
+    "weighting": [
+      "equal"
+    ]
+  },
+  "branch": "experiment/draw-1203211747"
+}

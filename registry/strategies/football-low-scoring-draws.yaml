@@ -1,0 +1,17 @@
+name: Back the draw between two low-scoring teams
+description: "On Ligue 2 (F2), the 2. Bundesliga (D2), the Greek Super League (G1), League One (E2) and Serie B (I2). A team's recent matches are its last 10 league matches in the same division before the match date, from this season or earlier ones. When both teams have 10 such matches and both averaged 2.0 goals or fewer a match, scored plus conceded, it bets one unit, 1% of the bankroll, on the draw, at the best pre-match price among the individual bookmakers in football-data's files (not the Avg or Max summaries, and not the Betfair exchange). Home and away wins aren't bet. The rule is this unit's own, after Dixon and Coles's (1997) excess of low-scoring draws. The benchmark is cash. It is prelive: it trades nothing until promoted."
+horizon: daily
+status: prelive
+tickers: [F2, D2, G1, E2, I2]
+benchmark: cash
+parameters:
+  window: 10
+  max_goals: 2.0
+  unit_stake: 0.01
+wanted:
+  - dataset: football-data-totals
+    provider: football-data.co.uk, the over and under 2.5 goals columns of the same files
+    access: free
+    adds: Each match's pre-match and closing odds on over and under 2.5 goals, from each bookmaker
+    expected: Lets the rule measure each match's expected goals from the market, not from ten past matches, and test whether the draw price follows the totals price
+    impact: medium

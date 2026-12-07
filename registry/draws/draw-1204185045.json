@@ -1,0 +1,17 @@
+{
+  "id": "draw-1204185045",
+  "drawn_at": "2026-12-04T18:50:45.313702+00:00",
+  "seed": 313702,
+  "kind": "strategies",
+  "mode": "revise",
+  "market": "equities",
+  "horizon": "hourly",
+  "unit": "spy-intraday-momentum-confirm-timed",
+  "notes": [],
+  "redraws": [
+    "market options: no registered dataset prices it",
+    "market futures options: no registered dataset prices it"
+  ],
+  "suggestions": {},
+  "branch": "experiment/draw-1204185045"
+}

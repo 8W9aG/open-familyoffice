@@ -1,0 +1,16 @@
+{
+  "id": "draw-1204154038",
+  "drawn_at": "2026-12-04T15:40:38.926784+00:00",
+  "seed": 926784,
+  "kind": "strategies",
+  "mode": "revise",
+  "market": "commodities",
+  "horizon": "daily",
+  "unit": "gold-vix-safe-haven-hold15",
+  "notes": [],
+  "redraws": [
+    "market futures options: no registered dataset prices it"
+  ],
+  "suggestions": {},
+  "branch": "experiment/draw-1204154038"
+}

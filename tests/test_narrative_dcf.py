@@ -1,0 +1,852 @@
+"""Tests for Damodaran narrative-to-numbers DCF, LLM filing reader and O10 leakage (#800)."""
+
+from __future__ import annotations
+
+import io
+import json
+import urllib.error
+from datetime import UTC, date, datetime, timedelta
+from pathlib import Path
+from types import SimpleNamespace
+
+import pytest
+
+from open_familyoffice import (
+    backtests,
+    dcf,
+    dcf_reads,
+    fetchers,
+    filings,
+    harness,
+    model_spec,
+    narrative,
+    spec,
+    strategies,
+    units,
+    verdict,
+)
+from open_familyoffice.fields import RegistryError
+from open_familyoffice.store import Bar
+from open_familyoffice.units import Source
+from tests.test_harness import FREE
+
+
+def _sample_payload(
+    *,
+    probs: tuple[float, float, float] = (0.2, 0.5, 0.3),
+    wacc: float = 0.09,
+    fail: float = 0.05,
+) -> dict[str, object]:
+    return {
+        "stories": [
+            {
+                "name": "bear",
+                "probability": probs[0],
+                "narrative": "Demand slows and margins compress.",
+                "revenue_growth": -0.02,
+                "operating_margin": 0.14,
+                "sales_to_capital": 1.5,
+                "cost_of_capital": wacc + 0.01,
+                "failure_prob": fail + 0.05,
+            },
+            {
+                "name": "base",
+                "probability": probs[1],
+                "narrative": "Steady growth with stable reinvestment.",
+                "revenue_growth": 0.06,
+                "operating_margin": 0.22,
+                "sales_to_capital": 2.0,
+                "cost_of_capital": wacc,
+                "failure_prob": fail,
+            },
+            {
+                "name": "bull",
+                "probability": probs[2],
+                "narrative": "New products expand share and margins.",
+                "revenue_growth": 0.14,
+                "operating_margin": 0.28,
+                "sales_to_capital": 2.5,
+                "cost_of_capital": wacc - 0.005,
+                "failure_prob": max(0.0, fail - 0.03),
+            },
+        ]
+    }
+
+
+def _sample_base() -> dcf.BaseYear:
+    return dcf.BaseYear(
+        revenue=1000.0,
+        operating_income=200.0,
+        tax_rate=0.20,
+        cash=150.0,
+        debt=100.0,
+        preferred=10.0,
+        minority=5.0,
+        shares=100.0,
+    )
+
+
+def _xbrl_bars(
+    *,
+    revenue: float = 1000.0,
+    ebit: float = 200.0,
+    pretax: float = 190.0,
+    net: float = 152.0,
+    cash: float = 100.0,
+    st_inv: float = 50.0,
+    lt_debt: float = 80.0,
+    st_debt: float = 20.0,
+    pref: float = 10.0,
+    minority: float = 5.0,
+    shares_diluted: float | None = 100.0,
+    shares_out: float | None = 98.0,
+) -> dict[str, list[Bar]]:
+    t = "2025-12-31T00:00:00+00:00"
+    raw = {
+        "revenue": revenue,
+        "operating_income": ebit,
+        "pretax_income": pretax,
+        "net_income": net,
+        "cash": cash,
+        "short_term_investments": st_inv,
+        "long_term_debt": lt_debt,
+        "short_term_debt": st_debt,
+        "preferred_stock": pref,
+        "minority_interest": minority,
+        "shares_diluted": shares_diluted,
+        "shares_outstanding": shares_out,
+    }
+    return {k: ([Bar(t, {"value": v})] if v is not None else []) for k, v in raw.items()}
+
+
+# --- model_spec ---
+
+
+def test_model_spec_parse_validate_and_schema():
+    p = Path("s.yaml")
+    assert model_spec.parse(p, None) is None
+    parsed = model_spec.parse(
+        p,
+        {
+            "provider": "muse",
+            "id": "muse-spark-1.3-contributor",
+            "released": "2026-09-02",
+            "prompt_version": "v1",
+        },
+    )
+    assert parsed == model_spec.ModelSpec(
+        "muse", "muse-spark-1.3-contributor", date(2026, 9, 2), "v1"
+    )
+    assert parsed.to_dict() == {
+        "provider": "muse",
+        "id": "muse-spark-1.3-contributor",
+        "released": "2026-09-02",
+        "prompt_version": "v1",
+    }
+    # YAML date objects are accepted directly, while datetime is rejected.
+    with_date = model_spec.parse(
+        p, {"provider": "muse", "id": "m1", "released": date(2026, 9, 2), "prompt_version": "v1"}
+    )
+    assert with_date is not None and with_date.released == date(2026, 9, 2)
+    with pytest.raises(RegistryError, match="not an ISO date"):
+        model_spec.parse(
+            p,
+            {
+                "provider": "muse",
+                "id": "m1",
+                "released": datetime(2026, 9, 2, tzinfo=UTC),
+                "prompt_version": "v1",
+            },
+        )
+    for bad in ("not-a-date", 2026):
+        with pytest.raises(RegistryError, match="not an ISO date"):
+            model_spec.parse(
+                p, {"provider": "muse", "id": "m1", "released": bad, "prompt_version": "v1"}
+            )
+    with pytest.raises(RegistryError, match="non-empty string"):
+        model_spec.parse(
+            p, {"provider": " ", "id": "m1", "released": "2026-09-02", "prompt_version": "v1"}
+        )
+    with pytest.raises(RegistryError, match="non-empty string"):
+        model_spec.parse(
+            p, {"provider": "muse", "id": 123, "released": "2026-09-02", "prompt_version": "v1"}
+        )
+    with pytest.raises(RegistryError, match="prompt_version"):
+        model_spec.parse(
+            p, {"provider": "muse", "id": "m1", "released": "2026-09-02", "prompt_version": "v1.0"}
+        )
+    sch = model_spec.schema({"type": "string", "minLength": 1})
+    assert set(sch["properties"]) == {"provider", "id", "released", "prompt_version"}
+    assert sch["additionalProperties"] is False
+
+
+# --- dcf ---
+
+
+def test_dcf_tax_rate_and_check_params():
+    assert dcf.tax_rate(None, 50.0) == dcf.DEFAULT_TAX_RATE
+    assert dcf.tax_rate(0.0, 50.0) == dcf.DEFAULT_TAX_RATE
+    assert dcf.tax_rate(-10.0, 50.0) == dcf.DEFAULT_TAX_RATE
+    assert dcf.tax_rate(100.0, None) == dcf.DEFAULT_TAX_RATE
+    assert dcf.tax_rate(100.0, 120.0) == 0.0
+    assert dcf.tax_rate(100.0, 20.0) == dcf.MAX_TAX_RATE
+    assert dcf.tax_rate(100.0, 75.0) == pytest.approx(0.25)
+
+    args = {"field": "value", "terminal_growth": "tg", "forecast_years": "yrs"}
+    dcf_reads.check_params(args, {"tg": 0.025, "yrs": 10}, "rule.score")
+    dcf_reads.check_params(args, {"tg": 0.0, "yrs": 2}, "rule.score")
+    for bad_tg in (-0.01, dcf.MAX_TERMINAL_GROWTH, float("nan"), float("inf")):
+        with pytest.raises(spec.SpecError, match="terminal_growth"):
+            dcf_reads.check_params(args, {"tg": bad_tg, "yrs": 10}, "rule.score")
+    for bad_yrs in (1, 2.5, 0):
+        with pytest.raises(spec.SpecError, match="forecast_years"):
+            dcf_reads.check_params(args, {"tg": 0.025, "yrs": bad_yrs}, "rule.score")
+
+
+def test_dcf_value_per_share_math_and_guards():
+    base = _sample_base()
+    story = dcf.StoryInputs("base", 1.0, 0.08, 0.22, 2.0, 0.09, 0.0)
+    v10 = dcf.value_per_share(base, story, 10, 0.025)
+    # Manual two-stage check: positive value, lower with higher failure_prob or WACC.
+    assert v10 > 0.0
+    v_fail = dcf.value_per_share(
+        base, dcf.StoryInputs("base", 1.0, 0.08, 0.22, 2.0, 0.09, 0.25), 10, 0.025
+    )
+    assert v_fail == pytest.approx(0.75 * v10)
+    v_high_wacc = dcf.value_per_share(
+        base, dcf.StoryInputs("base", 1.0, 0.08, 0.22, 2.0, 0.11, 0.0), 10, 0.025
+    )
+    assert v_high_wacc < v10
+    # Short horizon (<= 5 years) exercises fade_years == 0 branch; negative EBIT avoids tax shield.
+    loss_base = dcf.BaseYear(1000.0, -50.0, 0.25, 0.0, 5000.0, 0.0, 0.0, 100.0)
+    loss_story = dcf.StoryInputs("bear", 1.0, -0.05, -0.10, 2.0, 0.10, 0.1)
+    assert dcf.value_per_share(loss_base, loss_story, 3, 0.02) == 0.0
+
+    # Exact closed-form check when margin, growth, and tax are stationary (2-year horizon).
+    flat_base = dcf.BaseYear(100.0, 10.0, 0.20, 20.0, 10.0, 0.0, 0.0, 10.0)
+    flat_story = dcf.StoryInputs("base", 1.0, 0.0, 0.10, 2.0, 0.10, 0.0)
+    # Each year FCFF = 100 * 0.10 * 0.80 = 8.0 forever -> PV = 8 / 0.10 = 80; equity = 80 + 10 = 90.
+    assert dcf.value_per_share(flat_base, flat_story, 2, 0.0) == pytest.approx(9.0)
+
+    # Validation guards.
+    with pytest.raises(ValueError, match="positive"):
+        dcf.value_per_share(dcf.BaseYear(0.0, 10.0, 0.2, 0.0, 0.0, 0.0, 0.0, 10.0), story, 10, 0.02)
+    with pytest.raises(ValueError, match="positive"):
+        dcf.value_per_share(dcf.BaseYear(10.0, 1.0, 0.2, 0.0, 0.0, 0.0, 0.0, 0.0), story, 10, 0.02)
+    with pytest.raises(ValueError, match="at least 2"):
+        dcf.value_per_share(base, story, 1, 0.02)
+    with pytest.raises(ValueError, match="sales_to_capital"):
+        dcf.value_per_share(base, dcf.StoryInputs("base", 1.0, 0.05, 0.2, 0.0, 0.09, 0.0), 10, 0.02)
+    with pytest.raises(ValueError, match="cost_of_capital"):
+        dcf.value_per_share(
+            base, dcf.StoryInputs("base", 1.0, 0.05, 0.2, 2.0, 0.025, 0.0), 10, 0.025
+        )
+    with pytest.raises(ValueError, match="failure_prob"):
+        dcf.value_per_share(base, dcf.StoryInputs("base", 1.0, 0.05, 0.2, 2.0, 0.09, 1.0), 10, 0.02)
+    with pytest.raises(ValueError, match="failure_prob"):
+        dcf.value_per_share(
+            base, dcf.StoryInputs("base", 1.0, 0.05, 0.2, 2.0, 0.09, -0.1), 10, 0.02
+        )
+
+
+def test_dcf_expected_value_base_year_bar_decoding_and_fields():
+    base = _sample_base()
+    stories = narrative.validate_stories(_sample_payload())
+    val = dcf.expected_value(base, stories, 10, 0.025)
+    assert val is not None
+    assert val.scenario_values["bear"] < val.base_value < val.scenario_values["bull"]
+    assert val.expected_value == pytest.approx(
+        sum(s.probability * val.scenario_values[s.name] for s in stories)
+    )
+    assert dcf.expected_value(base, stories, 10, 0.09) is None  # bull WACC 0.085 <= 0.09
+    no_base = [s for s in stories if s.name != "base"]
+    assert dcf.expected_value(base, no_base, 10, 0.025) is None
+
+    # field_value
+    assert dcf_reads.field_value(val, "value") == val.expected_value
+    assert dcf_reads.field_value(val, "base_value") == val.base_value
+    assert dcf_reads.field_value(val, "failure_prob") == val.failure_prob
+    assert dcf_reads.field_value(val, "p_bull") == pytest.approx(0.3)
+    assert dcf_reads.field_value(val, "p_bear") == pytest.approx(0.2)
+    assert dcf_reads.field_value(val, "upside", val.expected_value * 0.8) == pytest.approx(0.2)
+    assert dcf_reads.field_value(val, "upside", None) is None
+    assert dcf_reads.field_value(val, "upside", 0.0) is None
+    zero_val = dcf.DCFValuation(0.0, 0.0, {"base": 0.0}, 0.0, 0.0, 0.0)
+    assert dcf_reads.field_value(zero_val, "upside", 10.0) is None
+    with pytest.raises(ValueError, match="unknown narrative field"):
+        dcf_reads.field_value(val, "nope")
+
+    # base_year_from_xbrl
+    parsed_base = dcf_reads.base_year_from_xbrl(_xbrl_bars())
+    assert parsed_base == dcf.BaseYear(
+        1000.0, 200.0, pytest.approx(0.2), 150.0, 100.0, 10.0, 5.0, 100.0
+    )
+    # Missing optional balance-sheet fields default strictly to 0.0.
+    minimal = {k: _xbrl_bars()[k] for k in ("revenue", "operating_income", "shares_diluted")}
+    min_base = dcf_reads.base_year_from_xbrl(minimal)
+    assert min_base == dcf.BaseYear(1000.0, 200.0, dcf.DEFAULT_TAX_RATE, 0.0, 0.0, 0.0, 0.0, 100.0)
+    # Fallback to shares_outstanding when shares_diluted absent, and ignore bars without "value".
+    bars_fallback = _xbrl_bars(shares_diluted=None, shares_out=95.0)
+    bars_fallback["revenue"].append(Bar("2026-01-01T00:00:00+00:00", {"other": 1.0}))
+    assert dcf_reads.base_year_from_xbrl(bars_fallback).shares == 95.0
+    assert dcf_reads.base_year_from_xbrl(_xbrl_bars(revenue=0.0)) is None
+    assert dcf_reads.base_year_from_xbrl(_xbrl_bars(shares_diluted=None, shares_out=None)) is None
+    no_ebit = _xbrl_bars()
+    no_ebit["operating_income"] = []
+    assert dcf_reads.base_year_from_xbrl(no_ebit) is None
+
+    # stories_from_bar round-trip and invalid rejection
+    flat = narrative.bar_values(stories, is_8k=True)
+    assert flat["is_8k"] == 1.0
+    decoded = dcf_reads.stories_from_bar(flat)
+    assert decoded == stories
+    assert dcf_reads.stories_from_bar({"Close": 100.0}) is None
+    bad_prob = dict(flat, p_bear=0.9)
+    assert dcf_reads.stories_from_bar(bad_prob) is None
+    bad_stc = dict(flat, bear_stc=0.0)
+    assert dcf_reads.stories_from_bar(bad_stc) is None
+    bad_nan = dict(flat, bear_growth=float("nan"))
+    assert dcf_reads.stories_from_bar(bad_nan) is None
+
+
+def test_dcf_revenue_bucket_and_score_stories():
+    assert dcf.revenue_bucket(-0.001) == 0
+    assert dcf.revenue_bucket(0.0) == 1
+    assert dcf.revenue_bucket(0.10) == 1
+    assert dcf.revenue_bucket(0.101) == 2
+
+    res = dcf.score_stories([((0.1, 0.7, 0.2), 1), ((0.8, 0.1, 0.1), 0), ((0.2, 0.2, 0.6), 2)])
+    assert res["count"] == 3.0
+    assert res["brier"] < res["baseline_brier"]
+    assert res["log_score"] < res["baseline_log"]
+    assert res["brier_diff"] < 0.0
+    assert res["brier_t"] < 0.0
+    # Single-event or constant-diff forecasts still report mean scores with NaN t-stat.
+    one = dcf.score_stories([((0.1, 0.7, 0.2), 1)])
+    assert one["count"] == 1.0 and one["brier_t"] != one["brier_t"]
+    with pytest.raises(ValueError, match="not be empty"):
+        dcf.score_stories([])
+
+
+# --- narrative module ---
+
+
+def test_narrative_symbol_artifact_and_validation(tmp_path):
+    sym = narrative.symbol_for(320193, "muse-spark-1.3-contributor", "v1")
+    assert sym == "320193.muse-spark-1.3-contributor.v1"
+    assert narrative.parse_symbol(sym) == (320193, "muse-spark-1.3-contributor", "v1")
+    for bad in ("abc.model.v1", "320193.model.unknown", "320193", "320193..v1"):
+        with pytest.raises(ValueError, match="known prompt version"):
+            narrative.parse_symbol(bad)
+
+    path = narrative.artifact_path(tmp_path, "muse-spark-1.3", "v1", 320193, "0000320193-25-000079")
+    assert (
+        path
+        == tmp_path
+        / "narratives"
+        / "muse-spark-1.3"
+        / "v1"
+        / "320193"
+        / "0000320193-25-000079.json"
+    )
+    with pytest.raises(ValueError, match="accession"):
+        narrative.artifact_path(tmp_path, "muse-spark-1.3", "v1", 320193, "../evil")
+    with pytest.raises(ValueError, match="invalid model/prompt"):
+        narrative.artifact_path(tmp_path, "../bad", "v1", 320193, "0000320193-25-000079")
+
+    # validate_stories normalises tiny sum drift, accepts exact bounds, and rejects invalid inputs.
+    stories = narrative.validate_stories(_sample_payload(probs=(0.205, 0.5, 0.3)))
+    assert sum(s.probability for s in stories) == pytest.approx(1.0)
+    boundary = _sample_payload()
+    boundary["stories"][0].update(
+        {
+            "revenue_growth": -0.50,
+            "operating_margin": -1.00,
+            "sales_to_capital": 0.10,
+            "cost_of_capital": 0.03,
+            "failure_prob": 0.0,
+        }
+    )
+    boundary["stories"][2].update(
+        {
+            "revenue_growth": 1.00,
+            "operating_margin": 0.90,
+            "sales_to_capital": 25.0,
+            "cost_of_capital": 0.35,
+        }
+    )
+    assert len(narrative.validate_stories(boundary)) == 3
+    with pytest.raises(ValueError, match="missing 'stories'"):
+        narrative.validate_stories({})
+    with pytest.raises(ValueError, match="mapping"):
+        narrative.validate_stories({"stories": ["bad"]})
+    with pytest.raises(ValueError, match="duplicate"):
+        narrative.validate_stories({"stories": [{"name": "other"}]})
+    with pytest.raises(ValueError, match="bear, base, bull"):
+        narrative.validate_stories({"stories": _sample_payload()["stories"][:2]})
+    with pytest.raises(ValueError, match="invalid story probabilities"):
+        narrative.validate_stories(_sample_payload(probs=(-0.1, 0.6, 0.5)))
+    with pytest.raises(ValueError, match="not 1.0"):
+        narrative.validate_stories(_sample_payload(probs=(0.5, 0.5, 0.5)))
+
+    bad_finite = _sample_payload()
+    bad_finite["stories"][0]["revenue_growth"] = float("nan")
+    with pytest.raises(ValueError, match="non-finite"):
+        narrative.validate_stories(bad_finite)
+
+    bad_growth = _sample_payload()
+    bad_growth["stories"][0]["revenue_growth"] = 2.0
+    with pytest.raises(ValueError, match="growth/margin"):
+        narrative.validate_stories(bad_growth)
+
+    bad_wacc = _sample_payload()
+    bad_wacc["stories"][0]["cost_of_capital"] = 0.01
+    with pytest.raises(ValueError, match="sales_to_capital/WACC"):
+        narrative.validate_stories(bad_wacc)
+
+    bad_fail = _sample_payload()
+    bad_fail["stories"][0]["failure_prob"] = 0.995
+    with pytest.raises(ValueError, match="failure_prob"):
+        narrative.validate_stories(bad_fail)
+
+
+def test_narrative_call_llm_and_missing_key(monkeypatch):
+    monkeypatch.delenv("MUSE_API_KEY", raising=False)
+    with pytest.raises(fetchers.FetchSkipped, match="MUSE_API_KEY"):
+        narrative.call_llm("sys", "user", "muse-spark-1.3-contributor")
+
+    seen: dict[str, object] = {}
+
+    class FakeResp:
+        def __init__(self, body: bytes) -> None:
+            self._buf = io.BytesIO(body)
+
+        def read(self, n: int = -1) -> bytes:
+            return self._buf.read(n)
+
+        def __enter__(self) -> FakeResp:
+            return self
+
+        def __exit__(self, *args: object) -> None:
+            pass
+
+    def fake_urlopen(req, timeout=0):
+        seen["url"] = req.full_url
+        seen["timeout"] = timeout
+        seen["auth"] = req.headers.get("Authorization")
+        seen["body"] = json.loads(req.data.decode("utf-8"))
+        payload = json.dumps(_sample_payload())
+        reply = {
+            "model": "muse-spark-1.3-contributor",
+            "choices": [{"message": {"content": payload}}],
+        }
+        return FakeResp(json.dumps(reply).encode("utf-8"))
+
+    monkeypatch.setattr("urllib.request.urlopen", fake_urlopen)
+    parsed, returned = narrative.call_llm("sys", "user", "muse-spark-1.3-contributor", api_key="k")
+    assert returned == "muse-spark-1.3-contributor"
+    assert len(parsed["stories"]) == 3
+    assert seen["url"] == narrative.API_URL
+    assert seen["timeout"] == narrative.TIMEOUT_SECONDS
+    assert seen["auth"] == "Bearer k"
+    assert seen["body"]["messages"] == [
+        {"role": "system", "content": "sys"},
+        {"role": "user", "content": "user"},
+    ]
+    assert seen["body"]["response_format"]["json_schema"]["strict"] is True
+
+    # Empty completion raises ValueError.
+    monkeypatch.setattr(
+        "urllib.request.urlopen",
+        lambda req, timeout=0: FakeResp(
+            json.dumps({"choices": [{"message": {"content": ""}}]}).encode()
+        ),
+    )
+    with pytest.raises(ValueError, match="empty LLM"):
+        narrative.call_llm("sys", "user", "muse-spark-1.3-contributor", api_key="k")
+
+
+def test_narrative_select_filings_format_cache_and_fetch(tmp_path):
+    subs = {
+        "filings": {
+            "recent": {
+                "form": ["10-K", "10-Q", "8-K", "8-K", "8-K", "10-K", "10-K"],
+                "items": ["", "", "2.02,9.01", "8.01", "2.02", "", ""],
+                "acceptanceDateTime": [
+                    "2025-11-01T21:00:00.000Z",
+                    "2026-02-01T21:00:00.000Z",
+                    "2026-05-01T20:30:00.000Z",
+                    "2026-06-01T20:30:00.000Z",
+                    "2025-05-01T20:30:00.000Z",
+                    "2019-11-01T21:00:00.000Z",
+                    "2024-11-01T21:00:00.000Z",
+                ],
+                "accessionNumber": [
+                    "0000320193-25-000079",
+                    "0000320193-26-000010",
+                    "0000320193-26-000020",
+                    "0000320193-26-000025",
+                    "0000320193-25-000020",
+                    "0000320193-19-000050",
+                    "0000320193-24-000079",
+                ],
+                "primaryDocument": [
+                    "a25.htm",
+                    "q26.htm",
+                    "e26.htm",
+                    "o26.htm",
+                    "e25.htm",
+                    "a19.htm",
+                    "",
+                ],
+            },
+            "files": [
+                {"name": "CIK0000320193-submissions-001.json", "filingTo": "2018-12-31"},
+                {"name": "CIK0000320193-submissions-002.json", "filingTo": "2023-12-31"},
+            ],
+        }
+    }
+    archive = {
+        "form": ["10-K"],
+        "items": [""],
+        "acceptanceDateTime": ["2023-11-01T21:00:00.000Z"],
+        "accessionNumber": ["0000320193-23-000079"],
+        "primaryDocument": ["a23.htm"],
+    }
+    facts = {
+        "facts": {
+            "us-gaap": {
+                "Revenues": {
+                    "units": {
+                        "USD": [
+                            {
+                                "start": "2024-10-01",
+                                "end": "2025-09-27",
+                                "filed": "2025-10-31",
+                                "val": 1000.0,
+                            },
+                            {
+                                "start": "2022-10-01",
+                                "end": "2023-09-30",
+                                "filed": "2023-10-31",
+                                "val": 900.0,
+                            },
+                        ]
+                    }
+                }
+            }
+        }
+    }
+    # 2023 10-K returns 404 (skipped); 2025 10-K and 2026 8-K 2.02 succeed.
+    mdna = "Item 7. Management's Discussion " + "growth " * 250 + " Item 8. Financial Statements"
+    risk = "Item 1A. Risk Factors " + "risk " * 250 + " Item 2. Properties"
+    ten_k_html = f"<html><body>{risk} {mdna}</body></html>".encode()
+    eight_k_html = b"<html><body>Earnings release revenue up 12 percent.</body></html>"
+
+    def fake_get(url: str) -> bytes:
+        if "CIK0000320193.json" in url and "companyfacts" not in url:
+            return json.dumps(subs).encode()
+        if "submissions-002.json" in url:
+            return json.dumps(archive).encode()
+        if "companyfacts" in url:
+            return json.dumps(facts).encode()
+        if url.endswith("a23.htm"):
+            raise urllib.error.HTTPError(url, 404, "Not Found", {}, None)
+        if url.endswith("a25.htm"):
+            return ten_k_html
+        if url.endswith("e26.htm"):
+            return eight_k_html
+        raise AssertionError(f"unexpected url: {url}")
+
+    calls: list[str] = []
+
+    def fake_caller(sys_prompt: str, user_text: str, model_id: str):
+        calls.append(user_text)
+        return _sample_payload(), model_id
+
+    sym = narrative.symbol_for(320193, "muse-spark-1.3-contributor", "v1")
+    with pytest.raises(ValueError, match="no store root"):
+        narrative.fetch(sym, "quarterly", None, fake_get, root=None, caller=fake_caller)
+
+    bars = narrative.fetch(sym, "quarterly", None, fake_get, root=tmp_path, caller=fake_caller)
+    assert len(bars) == 2
+    assert len(calls) == 2
+    assert bars[0].values["is_8k"] == 0.0
+    assert bars[1].values["is_8k"] == 1.0
+    assert "CIK: 320193\n" in calls[0]
+    assert "Item 7: MD&A" in calls[0] and "Item 1A: Risk Factors" in calls[0]
+    assert "Filing Excerpt" in calls[1]
+    assert "Earnings release revenue up 12 percent." in calls[1]
+
+    # format_input matches exact headers and omits Filing Excerpt when either mdna or risk exists.
+    sample_f = filings.Filing(
+        "2025-11-01T21:00:00+00:00", "10-K", "0000320193-25-000079", "a25.htm"
+    )
+    exact_both = narrative.format_input(
+        320193, sample_f, {"mdna": "M", "risk": "R"}, {"revenue": 1000.0}
+    )
+    assert exact_both == "\n".join(
+        [
+            "CIK: 320193",
+            "Form: 10-K",
+            "Accepted (UTC): 2025-11-01T21:00:00+00:00",
+            "",
+            "Base-year XBRL financials known as of filing date (USD / shares):",
+            "- revenue: 1,000",
+            "",
+            "=== Item 7: MD&A ===",
+            "M",
+            "",
+            "=== Item 1A: Risk Factors ===",
+            "R",
+        ]
+    )
+    only_mdna = narrative.format_input(
+        320193, sample_f, {"mdna": "MDNA body", "full": "FULL body"}, {"revenue": 1000.0}
+    )
+    assert "=== Item 7: MD&A ===" in only_mdna and "=== Filing Excerpt ===" not in only_mdna
+    only_risk = narrative.format_input(
+        320193, sample_f, {"risk": "RISK body", "full": "FULL body"}, {"revenue": 1000.0}
+    )
+    assert (
+        "=== Item 1A: Risk Factors ===" in only_risk and "=== Filing Excerpt ===" not in only_risk
+    )
+
+    # select_filings handles pages with 8-K 2.02 but zero 10-Ks cleanly.
+    only_8k_page = {
+        "form": ["8-K"],
+        "items": ["2.02"],
+        "acceptanceDateTime": ["2026-05-01T20:30:00.000Z"],
+        "accessionNumber": ["0000320193-26-000020"],
+        "primaryDocument": ["e26.htm"],
+    }
+    assert narrative.select_filings([only_8k_page], None) == []
+
+    # Persisted artifact is sorted JSON containing exact provenance fields.
+    raw_art = narrative.artifact_path(
+        tmp_path, "muse-spark-1.3-contributor", "v1", 320193, "0000320193-25-000079"
+    ).read_text(encoding="utf-8")
+    art = json.loads(raw_art)
+    assert raw_art == json.dumps(art, indent=2, sort_keys=True)
+    assert art["model_returned"] == "muse-spark-1.3-contributor"
+    assert art["base_year"]["revenue"] == 1000.0
+    assert art["prompt_version"] == "v1" and len(art["prompt_hash"]) == 64
+
+    # Second call uses cached artifacts with zero LLM calls; incremental `last` returns empty.
+    bars_cached = narrative.fetch(
+        sym, "quarterly", None, fake_get, root=tmp_path, caller=fake_caller
+    )
+    assert len(bars_cached) == 2
+    assert len(calls) == 2
+    assert (
+        narrative.fetch(
+            sym, "quarterly", bars[-1].time, fake_get, root=tmp_path, caller=fake_caller
+        )
+        == []
+    )
+
+    # Extra case: _submissions also handles archive entry with no filingTo.
+    no_to = {
+        "filings": {
+            "recent": subs["filings"]["recent"],
+            "files": [{"name": "CIK0000320193-submissions-002.json"}],
+        }
+    }
+    assert (
+        len(
+            narrative._submissions(
+                320193, lambda u: json.dumps(archive if "002" in u else no_to).encode()
+            )
+        )
+        == 2
+    )
+
+    # Non-404 HTTP error propagates, bad archive filename raises, bad 8-K document raises.
+    def boom_get(url: str) -> bytes:
+        if url.endswith("a23.htm"):
+            raise urllib.error.HTTPError(url, 500, "Server Error", {}, None)
+        return fake_get(url)
+
+    with pytest.raises(urllib.error.HTTPError):
+        narrative.fetch(sym, "quarterly", None, boom_get, root=tmp_path / "err", caller=fake_caller)
+
+    bad_subs = {
+        "filings": {
+            "recent": subs["filings"]["recent"],
+            "files": [{"name": "../escape.json", "filingTo": "2025-01-01"}],
+        }
+    }
+    with pytest.raises(ValueError, match="submissions file"):
+        narrative._submissions(320193, lambda _: json.dumps(bad_subs).encode())
+
+    bad_8k = filings.Filing("2026-05-01T00:00:00+00:00", "8-K", "0000320193-26-000020", "../x.htm")
+    with pytest.raises(ValueError, match="filing document"):
+        narrative._filing_parts(tmp_path, 320193, bad_8k, fake_get)
+
+
+# --- End-to-end strategy rule, own.py, fingerprint, and O10 leakage warning ---
+
+
+def test_narrative_rule_own_fingerprint_and_harness_leakage_warning():
+    base_reg = units.load()
+    strat_data = {
+        "name": "Narrative DCF test",
+        "description": "Test strategy.",
+        "horizon": "weekly",
+        "status": "prelive",
+        "tickers": ["AAPL"],
+        "model": {
+            "provider": "muse",
+            "id": "muse-spark-1.3-contributor",
+            "released": "2026-09-02",
+            "prompt_version": "v1",
+        },
+        "parameters": {
+            "terminal_growth": 0.025,
+            "forecast_years": 10,
+            "min_upside": 0.10,
+            "zero": 0,
+        },
+        "rule": {
+            "score": "narrative(upside, terminal_growth, forecast_years)",
+            "when": (
+                "narrative(value, terminal_growth, forecast_years) > $zero "
+                "and narrative(upside, terminal_growth, forecast_years) >= $min_upside"
+            ),
+            "sizing": {"weights": "equal", "side": "long"},
+        },
+    }
+    strat = units._strategy(Path("narrative-test.yaml"), strat_data)
+    assert strat.model is not None and strat.model.released == date(2026, 9, 2)
+
+    # Changing model id or prompt version changes backtests.fingerprint.
+    fp1 = backtests.fingerprint(strat)
+    strat_v2 = units._strategy(
+        Path("narrative-test.yaml"),
+        {**strat_data, "model": {**strat_data["model"], "prompt_version": "v2"}},
+    )
+    assert backtests.fingerprint(strat_v2) != fp1
+
+    # strategies.filed automatically includes sec-narrative and all DCF XBRL fields.
+    needed = strategies.filed(base_reg, strat)
+    assert Source("sec-narrative", "320193.muse-spark-1.3-contributor.v1") in needed
+    for fld in dcf.XBRL_FIELDS:
+        assert Source("sec-xbrl", f"320193.{fld}") in needed
+
+    # Verify fetchers registration and BACKFILL.
+    assert narrative.DATASET in fetchers.FETCHERS
+    assert narrative.DATASET in fetchers.ROOTED
+    assert fetchers.BACKFILL[narrative.DATASET] == timedelta(0)
+
+    # Build a synthetic mini-registry and run harness.evaluate to check O10 leakage warning.
+    mini_reg = units.Registry(
+        datasets={
+            "prices": base_reg.datasets["yahoo-finance"],
+            "sec-xbrl": base_reg.datasets["sec-xbrl"],
+            "sec-narrative": base_reg.datasets["sec-narrative"],
+        },
+        tickers={
+            "AAPL": units.Ticker(
+                "AAPL",
+                "Apple",
+                "equities",
+                "NASDAQ",
+                True,
+                "USD",
+                (Source("prices", "AAPL"), Source("sec-xbrl", "320193")),
+            )
+        },
+        strategies={"narrative-test": strat},
+        portfolios={},
+    )
+    # 60 weekdays of steadily rising prices well below intrinsic DCF value (~$20+).
+    start = datetime(2025, 1, 2, tzinfo=UTC)
+    price_lines = []
+    day = start
+    px = 5.0
+    for i in range(80):
+        while day.weekday() >= 5:
+            day += timedelta(days=1)
+        px = 5.0 + 0.05 * i + (0.03 if i % 2 else -0.01)
+        price_lines.append(
+            {
+                "time": day.isoformat(),
+                "seen_at": (day + timedelta(days=1)).isoformat(),
+                "values": {"Close": px},
+            }
+        )
+        day += timedelta(days=1)
+
+    stories = narrative.validate_stories(_sample_payload())
+    narr_line = {
+        "time": "2024-12-01T21:00:00+00:00",
+        "seen_at": "2024-12-01T21:00:00+00:00",
+        "values": narrative.bar_values(stories),
+    }
+    xbrl_records = {}
+    for fld, bars in _xbrl_bars().items():
+        xbrl_records[Source("sec-xbrl", f"320193.{fld}")] = [
+            {
+                "time": "2024-09-30T00:00:00+00:00",
+                "seen_at": "2024-11-01T00:00:00+00:00",
+                "values": dict(bars[0].values),
+            }
+        ]
+    records = {
+        Source("prices", "AAPL"): price_lines,
+        Source("sec-narrative", "320193.muse-spark-1.3-contributor.v1"): [narr_line],
+        **xbrl_records,
+    }
+    targets = strategies.targets_for(strat)
+    assert targets is not None
+    ev = harness.evaluate(
+        mini_reg,
+        records,
+        strat,
+        targets,
+        datetime(2025, 6, 1, tzinfo=UTC),
+        harness.Settings(venue=FREE),
+    )
+    lm_checks = [c for c in ev.checks if c.name == "language model"]
+    assert len(lm_checks) == 1
+    assert lm_checks[0].reason == verdict.LEAKAGE
+
+    # Edge cases in dcf.read: unknown ticker, ticker without narrative, and upside with no price.
+    no_cik_reg = units.Registry({}, {}, {}, {})
+    fake_ctx = SimpleNamespace(
+        data=SimpleNamespace(
+            registry=no_cik_reg, series={}, filed=lambda t, f: [], ticker=lambda t: []
+        ),
+        ticker="NONE",
+        parameters={"terminal_growth": 0.025, "forecast_years": 10},
+        arrays={},
+        number=lambda k: {"terminal_growth": 0.025, "forecast_years": 10}[k],
+    )
+    node_args = {
+        "field": "value",
+        "terminal_growth": "terminal_growth",
+        "forecast_years": "forecast_years",
+    }
+    assert dcf_reads.read(fake_ctx, node_args) == []
+    # Ticker present in registry with XBRL + narrative, but no price bars -> upside returns [].
+    narr_src = Source("sec-narrative", "320193.muse-spark-1.3-contributor.v1")
+    xbrl_map = _xbrl_bars()
+    ctx_no_px = SimpleNamespace(
+        data=SimpleNamespace(
+            registry=mini_reg,
+            series={
+                Source("prices", "AAPL"): [],
+                narr_src: [Bar("2024-12-01T21:00:00+00:00", narrative.bar_values(stories))],
+            },
+            filed=lambda t, f: xbrl_map[f],
+            ticker=lambda t: [],
+        ),
+        ticker="AAPL",
+        parameters={"terminal_growth": 0.025, "forecast_years": 10},
+        arrays={},
+        number=lambda k: {"terminal_growth": 0.025, "forecast_years": 10}[k],
+    )
+    assert len(dcf_reads.read(ctx_no_px, node_args)) == 1
+    assert dcf_reads.read(ctx_no_px, {**node_args, "field": "upside"}) == []
+    # Second lookup hits cached narrative_index in ctx_no_px.arrays.
+    assert len(dcf_reads._narrative_bars(ctx_no_px, "320193")) == 1

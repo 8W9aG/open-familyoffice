@@ -1,0 +1,29 @@
+name: Back Italy and Greece favourites when the best bookmaker beats Shin consensus odds
+description: "A revision of football-favourites-southern-europe (family football-favourites-best-price). It drops Spain, whose best-odds slope in Angelini and De Angelis (2019) was not significant (p = 0.14) and whose range up to 3.12 drove most of the parent's losses. It keeps Serie A (I1, odds 1.67 or less) and the Greek Super League (G1, odds 2.08 or less). For each fixture with market average pre-closing odds (Avg, booksum at least 1), it computes Shin-de-margined fair probabilities (Strumbelj 2014). It backs a home or away favourite for one unit (1% of bankroll) at the best eligible individual bookmaker's price when that price falls in its league's range and exceeds the Shin consensus fair odds (min_edge 0). Pinnacle (PS) is excluded from execution from 23 July 2025 onward because football-data reports its odds became out of date. Draws aren't bet. The benchmark is cash. It is prelive: it trades nothing until promoted."
+family: football-favourites-best-price
+horizon: daily
+status: prelive
+tickers: [I1, G1]
+benchmark: cash
+parameters:
+  I1_max_odds: 1.67
+  G1_max_odds: 2.08
+  min_edge: 0.0
+  unit_stake: 0.01
+source:
+  cite: Angelini and De Angelis (2019)
+  sample_end: 2017
+  published: 2019
+wanted:
+  - dataset: historical pre-match odds from 40+ individual bookmakers with timestamps
+    provider: OddsPortal or a commercial odds archive
+    access: paid
+    adds: "Individual bookmaker quotes across the full 40-book market rather than football-data's 7 to 14 books, with exact collection timestamps."
+    expected: "More qualifying favourites beating the Shin consensus and tighter standard errors on yield per unit staked."
+    impact: medium
+  - dataset: betfair-exchange-historical-odds
+    provider: Betfair Historical Data
+    access: paid
+    adds: "Executable exchange prices, matched volume, and commission on Serie A and Greek Super League matches."
+    expected: "Tests whether the edge survives realistic liquidity and avoids soft-bookmaker stake limits and account closures."
+    impact: high

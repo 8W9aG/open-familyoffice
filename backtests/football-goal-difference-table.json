@@ -2,7 +2,7 @@
   "strategy": "football-goal-difference-table",
   "fingerprint": "0d5a11d03b1661773951ee8672429b6ff7348cd9c1d22f8ba421399141e85edb",
   "context": "7bfd496e7b9bd0176c94052144f6acfbf2d34bd40cee3f9f4185926612309611",
-  "run": "2026-12-03T07:19:45.650586+00:00",
+  "run": "2026-12-06T19:59:16.851159+00:00",
   "start": "2000-08-11T00:00:00+00:00",
   "end": "2026-05-31T00:00:00+00:00",
   "periods": 4820,
@@ -61,7 +61,7 @@
     {
       "name": "betting benchmarks",
       "passed": true,
-      "reason": "strategy ROI +1.26% vs random-bet null -7.90% (mean margin 6.20%) and favourite -4.57%"
+      "reason": "strategy ROI +1.26% vs random-bet null -9.52% (mean margin 7.50%) and favourite -5.36%"
     },
     {
       "name": "crisis windows",
@@ -105,9 +105,9 @@
     "closing brier score": 0.5896826204822588,
     "clv": -0.011808741074693206,
     "clv beat rate": 0.42524916943521596,
-    "random null roi": -0.0790445445170581,
-    "mean margin": 0.06199431283695619,
-    "favourite roi": -0.04570346165815439
+    "random null roi": -0.09518561694392084,
+    "mean margin": 0.07502996157780871,
+    "favourite roi": -0.053564171074062555
   },
   "out of sample": {
     "cite": "Heuer and Rubner (2009)",

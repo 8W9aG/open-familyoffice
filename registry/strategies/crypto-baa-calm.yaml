@@ -1,0 +1,16 @@
+name: BTC and ETH while the Baa credit spread isn't widening, checked weekly
+description: "Revision of crypto-credit-calm (trial 2 of its family). At the start of each ISO week it holds BTC-USD and ETH-USD in equal shares while Moody's Baa corporate bond yield less the 10-year Treasury yield (FRED BAA10Y, as known then through ALFRED) is at or below its level 20 daily observations earlier, and three-month bills otherwise. The parent read the ICE BofA high-yield spread, of which FRED now serves only three years, so its test started in 2024 and covered no crypto fall in a credit widening (#1895). Both coins are survivors, and their spreads are range-estimated (#1175). The benchmark is 1/N of the two coins. It is prelive: it trades nothing until promoted."
+horizon: weekly
+status: prelive
+family: crypto-credit-calm
+tickers: [BTC-USD, ETH-USD]
+datasets:
+  - {dataset: fred, symbol: BAA10Y}
+parameters:
+  month: 20
+rule:
+  score: price
+  when: series(fred.BAA10Y) <= lag(series(fred.BAA10Y), month)
+  sizing:
+    weights: equal
+    side: long

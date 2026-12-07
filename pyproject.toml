@@ -7,7 +7,7 @@ license = "GPL-3.0-or-later"
 license-files = ["LICENSE"]
 authors = [{ name = "Will Sackfield" }]
 maintainers = [{ name = "Open Family Office", email = "will.sackfield@gmail.com" }]
-requires-python = ">=3.11"
+requires-python = ">=3.11.5"
 classifiers = [
     "Private :: Do Not Upload",  # a local project: PyPI refuses an upload
     "Programming Language :: Python :: 3",
@@ -23,7 +23,7 @@ dependencies = [
     "tigramite>=5.2.10",
     "joblib>=1.2",  # tigramite imports it, but lists it only in its extras
     # The House's transaction reports are PDFs (open_familyoffice/congress.py, #814).
-    "pypdf==7.1.0",
+    "pypdf==7.2.0",
     # NYSE's holidays, ad hoc closures and early closes (open_familyoffice/market_calendar.py, #1394).
     "exchange-calendars==4.13.4",
 ]

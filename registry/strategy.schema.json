@@ -84,6 +84,13 @@
         ]
       }
     },
+    "reads": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
     "rule": {
       "$ref": "#/$defs/rule"
     },
@@ -208,6 +215,34 @@
               "format": "date"
             }
           ]
+        }
+      }
+    },
+    "model": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "provider",
+        "id",
+        "released",
+        "prompt_version"
+      ],
+      "properties": {
+        "provider": {
+          "type": "string",
+          "minLength": 1
+        },
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "released": {
+          "type": "string",
+          "format": "date"
+        },
+        "prompt_version": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$"
         }
       }
     }
@@ -631,6 +666,61 @@
         {
           "type": "object",
           "properties": {
+            "emotion": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "enum": [
+                    "anger",
+                    "anticipation",
+                    "disgust",
+                    "fear",
+                    "joy",
+                    "sadness",
+                    "surprise"
+                  ]
+                }
+              },
+              "additionalProperties": false,
+              "required": [
+                "name"
+              ]
+            }
+          },
+          "required": [
+            "emotion"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "cup": {
+              "type": "object",
+              "properties": {
+                "field": {
+                  "type": "string",
+                  "enum": [
+                    "plays",
+                    "loss"
+                  ]
+                }
+              },
+              "additionalProperties": false,
+              "required": [
+                "field"
+              ]
+            }
+          },
+          "required": [
+            "cup"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
             "carry": {
               "anyOf": [
                 {
@@ -671,6 +761,116 @@
           },
           "required": [
             "earnings"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "greenwald": {
+              "type": "object",
+              "properties": {
+                "field": {
+                  "type": "string",
+                  "enum": [
+                    "epv",
+                    "book",
+                    "ncav",
+                    "floor",
+                    "epv_to_book",
+                    "franchise"
+                  ]
+                },
+                "cost_of_capital": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "years": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "additionalProperties": false,
+              "required": [
+                "field",
+                "cost_of_capital",
+                "years"
+              ]
+            }
+          },
+          "required": [
+            "greenwald"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "narrative": {
+              "type": "object",
+              "properties": {
+                "field": {
+                  "type": "string",
+                  "enum": [
+                    "value",
+                    "base_value",
+                    "upside",
+                    "failure_prob",
+                    "p_bull",
+                    "p_bear"
+                  ]
+                },
+                "terminal_growth": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "forecast_years": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "additionalProperties": false,
+              "required": [
+                "field",
+                "terminal_growth",
+                "forecast_years"
+              ]
+            }
+          },
+          "required": [
+            "narrative"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "piotroski": {
+              "type": "object",
+              "properties": {
+                "field": {
+                  "type": "string",
+                  "enum": [
+                    "score",
+                    "bm",
+                    "bm_cutoff",
+                    "cheap",
+                    "market_cap"
+                  ]
+                },
+                "bm_quantile": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "additionalProperties": false,
+              "required": [
+                "field"
+              ]
+            }
+          },
+          "required": [
+            "piotroski"
           ],
           "additionalProperties": false
         },
@@ -1062,6 +1262,32 @@
         {
           "type": "object",
           "properties": {
+            "max": {
+              "type": "object",
+              "properties": {
+                "of": {
+                  "$ref": "#/$defs/node"
+                },
+                "window": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "additionalProperties": false,
+              "required": [
+                "of",
+                "window"
+              ]
+            }
+          },
+          "required": [
+            "max"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
             "sum": {
               "type": "object",
               "properties": {
@@ -1134,6 +1360,58 @@
           },
           "required": [
             "volatility"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "skewness": {
+              "type": "object",
+              "properties": {
+                "of": {
+                  "$ref": "#/$defs/node"
+                },
+                "window": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "additionalProperties": false,
+              "required": [
+                "of",
+                "window"
+              ]
+            }
+          },
+          "required": [
+            "skewness"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "efficiency": {
+              "type": "object",
+              "properties": {
+                "of": {
+                  "$ref": "#/$defs/node"
+                },
+                "window": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "additionalProperties": false,
+              "required": [
+                "of",
+                "window"
+              ]
+            }
+          },
+          "required": [
+            "efficiency"
           ],
           "additionalProperties": false
         },

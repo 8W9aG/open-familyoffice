@@ -1,11 +1,103 @@
-{# The home page: labinacan's, with the units first. #}
+{# The home page: labinacan's, with the units first. labinacan writes it with no context, then site.units_section writes it again with "home" and the parts that site._home gives (#1708). #}
 {% extends "base.html" %}
 {% set link = "text-brand-700 underline dark:text-brand-400" %}
+{% from "_unit_index.html" import verdict, number with context %}
+
+{# One list of the newest units of a kind: each one's name, description, date added, verdict and net Sharpe ratio. #}
+{% macro newest_list(kind, rows, heading, everything) %}
+<section class="mt-10">
+  <h2 class="text-lg font-semibold">{{ heading }}</h2>
+  {% if rows %}
+  <ul class="mt-3 divide-y divide-slate-200 rounded-lg border border-slate-200 dark:divide-slate-800 dark:border-slate-800">
+    {% for r in rows %}
+    <li class="px-3 py-2">
+      <div class="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+        <a class="font-medium underline-offset-2 hover:underline" href="{{ root }}{{ kind }}/{{ r.unit.id }}.html">{{ r.unit.name }}</a>
+        {{ verdict(r) }}
+        <span class="text-sm tabular-nums text-slate-600 dark:text-slate-400">Sharpe {{ number(r.sharpe, "{:+.2f}") }}</span>
+        <span class="text-sm tabular-nums text-slate-500">Added {{ shown(r.added) }}</span>
+      </div>
+      <p class="mt-1 text-sm text-slate-600 dark:text-slate-400">{{ r.unit.description | truncate(described) }}</p>
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <p class="mt-2 text-sm text-slate-500">None yet.</p>
+  {% endif %}
+  <p class="mt-2 text-sm"><a class="{{ link }}" href="{{ root }}{{ kind }}/index.html">{{ everything }}</a></p>
+</section>
+{% endmacro %}
+
+{# A portfolio's headline tiles and its growth chart, from its tearsheet's parts. With `paper`, its paper record too. #}
+{% macro portfolio_view(r, paper) %}
+{% set p = parts[r.unit.id] %}
+<h3 class="mt-4 font-semibold"><a class="underline-offset-2 hover:underline" href="{{ root }}portfolios/{{ r.unit.id }}.html">{{ r.unit.name }}</a> {{ verdict(r) }}</h3>
+<p class="mt-1 text-sm text-slate-600 dark:text-slate-400">{{ r.unit.description | truncate(described) }}{% if papers.get(r.unit.id) %} <a class="{{ link }}" href="{{ root }}{{ papers.get(r.unit.id) }}">Read the paper on it</a>.{% endif %}</p>
+{% if p.tiles %}
+<dl class="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+  {% for t in p.tiles %}
+  <div class="rounded-lg border border-slate-200 p-3 dark:border-slate-800">
+    <dt class="text-xs text-slate-600 dark:text-slate-400">{{ t.label }}</dt>
+    <dd class="mt-1 text-xl font-semibold tabular-nums">{{ t.value }}</dd>
+    <dd class="mt-0.5 text-xs tabular-nums text-slate-600 dark:text-slate-400">{{ t.note }}</dd>
+  </div>
+  {% endfor %}
+</dl>
+{% endif %}
+{% if p.backtest %}
+<p class="mt-3 text-sm text-slate-600 dark:text-slate-400">The backtest, from {{ p.backtest.start[:10] }} to {{ p.backtest.end[:10] }}, net of costs.</p>
+<figure class="mt-2 overflow-x-auto">{{ p.backtest.equity }}</figure>
+{% else %}
+<p class="mt-3 text-sm text-slate-500">No backtest with its returns yet.</p>
+{% endif %}
+{% if paper %}
+<h3 class="mt-6 font-semibold">Paper trading</h3>
+{% if p.paper %}
+<p class="mt-1 text-sm text-slate-600 dark:text-slate-400">From {{ p.paper.start[:10] }} to {{ p.paper.end[:10] }}, net of costs, with no real money.</p>
+<dl class="mt-3 grid gap-x-8 sm:grid-cols-2">
+  {% for name, value in p.paper.numbers %}
+  <div class="flex justify-between gap-4 border-b border-slate-200 py-2 text-sm dark:border-slate-800"><dt class="text-slate-600 dark:text-slate-400">{{ name }}</dt><dd class="tabular-nums">{{ value }}</dd></div>
+  {% endfor %}
+</dl>
+<figure class="mt-4 overflow-x-auto">{{ p.paper.equity }}</figure>
+{% else %}
+<p class="mt-1 text-sm text-slate-500">No paper record yet: it needs at least four actions of the hourly tick.</p>
+{% endif %}
+{% endif %}
+{% endmacro %}
+
 {% block content %}
 <section>
   <h1 class="text-3xl font-semibold tracking-tight">{{ site_title }}</h1>
   <p class="mt-3 text-lg text-slate-600 dark:text-slate-400">{{ description[0] | upper }}{{ description[1:] }}</p>
-  <ul class="mt-6 space-y-2">
+</section>
+{% if home is defined %}
+{{ newest_list("strategies", newest.strategies, "New strategies", "All strategies") }}
+{{ newest_list("portfolios", newest.portfolios, "New portfolios", "All portfolios") }}
+<section class="mt-10">
+  <h2 class="text-lg font-semibold">The portfolio we paper trade</h2>
+  {% set best, live = trade.best, trade.live %}
+  {% set rule %}A portfolio is promoted when its verdict is "paper trade" and it has led the <a class="{{ link }}" href="{{ root }}portfolios/top.html">ranking</a> for {{ lead }} weeks. It then replaces the one we paper trade, whose record stays on its page.{% endset %}
+  {% set lead_note %}{% if trade.since %}It has led the ranking since {{ shown(trade.since) }}{% if trade.due %}, and is due to be promoted{% elif best.verdict == "paper trade" %}: {{ lead }} weeks on {{ shown(trade.until) }}{% else %}, but its verdict is not "paper trade"{% endif %}.{% endif %}{% endset %}
+  {% if live %}
+  <p class="mt-1 max-w-prose text-sm text-slate-600 dark:text-slate-400">{% if not trade.same %}The best backtest is <a class="{{ link }}" href="{{ root }}portfolios/{{ best.unit.id }}.html">{{ best.unit.name }}</a>. {% endif %}We paper trade {{ live.unit.name }}{% if trade.live_since %}, live since {{ shown(trade.live_since) }}{% endif %}. {{ rule }}</p>
+  {{ portfolio_view(live, true) }}
+  {% if not trade.same %}
+  <h3 class="mt-8 text-sm font-semibold uppercase tracking-wide text-slate-500">The best backtest</h3>
+  {{ portfolio_view(best, false) }}
+  <p class="mt-2 max-w-prose text-sm text-slate-600 dark:text-slate-400">{{ lead_note }}</p>
+  {% endif %}
+  {% elif best %}
+  <p class="mt-1 max-w-prose text-sm text-slate-600 dark:text-slate-400"><span class="font-semibold">Not paper traded yet.</span> No portfolio is live. This is the best backtest. {{ rule }}</p>
+  {{ portfolio_view(best, false) }}
+  <p class="mt-2 max-w-prose text-sm text-slate-600 dark:text-slate-400">{{ lead_note }}</p>
+  {% else %}
+  <p class="mt-1 text-sm text-slate-500">No portfolio yet.</p>
+  {% endif %}
+</section>
+{% endif %}
+<section class="mt-10">
+  <ul class="space-y-2">
     <li><a class="{{ link }}" href="{{ root }}datasets/index.html">Datasets</a>: the sources of prices, odds and economic series.</li>
     <li><a class="{{ link }}" href="{{ root }}tickers/index.html">Tickers</a>: the units with a price or a value, such as SPY, AAPL or CPI.</li>
     <li><a class="{{ link }}" href="{{ root }}strategies/index.html">Strategies</a>: the rules that turn data into actions on tickers.</li>

@@ -92,7 +92,9 @@ def test_a_part_needs_three_returns_and_draws_two_charts():
     assert part("T", _series([0.01, 0.02])) is None
     p = part("The backtest", _series([0.01, -0.02, 0.03], [0.0, 0.01, 0.0]))
     assert p.start == T0.isoformat() and p.end == (T0 + timedelta(days=2)).isoformat()
-    assert p.equity.startswith("<svg") and "<title>The backtest. It ends at 1.02" in p.equity
+    assert p.equity.startswith("<svg")
+    assert "<title>In 2026: The backtest. It ends at 1.02" in p.equity
+    assert "<title>In 2026: Drawdown over time." in p.underwater
     assert "Deepest fall from a peak: 2.0%" in p.underwater
     flat = part("Flat", _series([0.0, 0.0, 0.0]))
     assert "ends at 1.00" in flat.equity
@@ -108,7 +110,7 @@ def test_the_backtest_part_has_only_the_numbers_of_its_returns():
     p = backtest(_record(_series([0.01, -0.02, 0.03, 0.01])))
     assert p.numbers[0][0] == "Sharpe ratio, a year"
     assert not any("Record" in name for name, _ in p.numbers)
-    assert "<title>The backtest, net of costs." in p.equity
+    assert "<title>In 2026: The backtest, net of costs." in p.equity
 
 
 def test_the_paper_part_replays_the_ledger_through_the_harness():
@@ -278,7 +280,7 @@ def test_the_charts_match_their_reviewed_drawings(name, draw):
 
 def test_the_paper_part_is_titled_as_paper():
     p = paper(_ledger([100.0, 110.0, 99.0, 108.9]), FREE)
-    assert "<title>The paper record, net of costs." in p.equity
+    assert "<title>In 2026: The paper record, net of costs." in p.equity
 
 
 def test_a_chart_s_title_is_escaped_and_the_svg_is_markup():
@@ -370,12 +372,19 @@ def test_too_many_members_draw_grey_but_the_best_and_the_worst():
 
 
 def test_a_portfolio_of_one_strategy_draws_one_member_line():
-    svg = equity_chart("One", [0.1, -0.05, 0.02], [0.0, 0.01, 0.0], {"only": [0.2, -0.1, 0.0]})
+    svg = equity_chart("One", [0.1, -0.05, 0.02], [0.0, -0.5, 0.0], {"only": [0.2, -0.1, 0.1]})
     assert svg.count('class="line member') == 1 and "sm0" in svg
-    assert "Its best strategy alone, only, ends at 1.08, and its worst, only, at 1.08." in svg
+    assert '<circle class="fm0"' in svg
+    assert "Its best strategy alone, only, ends at 1.19, and its worst, only, at 1.19." in svg
     assert "--m0:#f47230" in svg and "--m0:#e76624" in svg  # its light and dark colours
+    # Benchmark below 1.0 moves downward on screen (not clamped at wealth=1).
+    bench_path = re.search(r'<path class="line sneutral" d="([^"]+)"', svg).group(1)
+    bench_ys = [float(p.split()[1]) for p in bench_path.lstrip("M").split("L")]
+    assert bench_ys[2] > bench_ys[0]
     plain = equity_chart("None", [0.1, -0.05, 0.02], [0.0, 0.01, 0.0])
     assert "member" not in plain and "strong" not in plain and "--m0" not in plain
+    ruined = equity_chart("Ruined", [-1.0, 0.0], [0.0, 0.0])
+    assert "It ends at 0.00, and buy-and-hold at 1.00." in ruined
 
 
 def test_a_long_legend_wraps_onto_more_rows():
@@ -393,6 +402,8 @@ def test_a_long_legend_wraps_onto_more_rows():
         equity_chart("T", [0.0] * 3, [0.0] * 3, names),
     )
     assert _height(two) - _height(one) == 18  # one more legend row, and the panel moves down
+    row_ys = sorted({float(y) for y in re.findall(r'<circle [^>]*cy="([0-9.]+)"', two)})
+    assert row_ys == [82.0, 100.0]
 
 
 def _height(svg):
@@ -507,3 +518,164 @@ def test_the_backtest_part_reads_the_record_s_weights_and_contributions():
                                backtests.CONTRIBUTIONS: {"a": 0.004}}, True)  # fmt: skip
     shown = recorded(kept, {"a": None}).members.rows[0]
     assert (shown.weight, shown.contribution) == ("80.0%", f"{0.004 * per_year:.1%}")
+
+
+def _daily_times(start: datetime, days: int) -> list[str]:
+    return [(start + timedelta(days=i)).isoformat() for i in range(days)]
+
+
+def _monthly_times(start_year: int, start_month: int, count: int) -> list[str]:
+    out = []
+    y, m = start_year, start_month
+    for _ in range(count):
+        out.append(datetime(y, m, 15, tzinfo=UTC).isoformat())
+        m += 1
+        if m > 12:
+            y, m = y + 1, 1
+    return out
+
+
+def test_time_ticks_handles_empty_and_short_month_spans():
+    from open_familyoffice.charts.time_axis import span_prefix, time_ticks
+
+    assert time_ticks([]) == []
+    assert span_prefix([]) == ""
+    # Single month: one tick at x=1.
+    one_month = _daily_times(datetime(2026, 11, 2, tzinfo=UTC), 20)
+    assert time_ticks(one_month) == [(1, "Nov 2026")]
+    assert span_prefix(one_month) == "In 2026: "
+    # 6 months: every month (step 1), up to 8 labels.
+    eight_m = _monthly_times(2026, 1, 8)
+    assert [label for _, label in time_ticks(eight_m)] == [
+        "Jan 2026",
+        "Feb 2026",
+        "Mar 2026",
+        "Apr 2026",
+        "May 2026",
+        "Jun 2026",
+        "Jul 2026",
+        "Aug 2026",
+    ]
+    # 10 months: step 2 (odd calendar months).
+    ten_m = _monthly_times(2026, 1, 10)
+    assert [label for _, label in time_ticks(ten_m)] == [
+        "Jan 2026",
+        "Mar 2026",
+        "May 2026",
+        "Jul 2026",
+        "Sep 2026",
+    ]
+    # 21 months (under 2 years): step 3 (quarters).
+    twenty_one_m = _monthly_times(2025, 3, 21)
+    assert [label for _, label in time_ticks(twenty_one_m)] == [
+        "Apr 2025",
+        "Jul 2025",
+        "Oct 2025",
+        "Jan 2026",
+        "Apr 2026",
+        "Jul 2026",
+        "Oct 2026",
+    ]
+    assert span_prefix(twenty_one_m) == "From 2025 to 2026: "
+    # 729 days spanning Jan 2024..Jan 2026 (25 months): step 6 (Jan/Jul).
+    just_under_two_years = _daily_times(datetime(2024, 1, 31, tzinfo=UTC), 730)
+    assert [label for _, label in time_ticks(just_under_two_years)] == [
+        "Jan 2024",
+        "Jul 2024",
+        "Jan 2025",
+        "Jul 2025",
+        "Jan 2026",
+    ]
+
+
+def test_time_ticks_switches_at_two_years_and_thins_long_spans():
+    from open_familyoffice.charts.time_axis import time_ticks
+
+    # Exact 730-day span switches from months to years.
+    two_years = _daily_times(datetime(2024, 1, 1, tzinfo=UTC), 731)
+    assert time_ticks(two_years) == [(1, "2024"), (367, "2025")]
+    # 12 years: every year (step 1).
+    twelve_y = _monthly_times(2015, 1, 12 * 12)
+    assert [label for _, label in time_ticks(twelve_y)] == [str(y) for y in range(2015, 2027)]
+    # 13 years: step 2 (even years).
+    thirteen_y = _monthly_times(2014, 1, 13 * 12)
+    assert [label for _, label in time_ticks(thirteen_y)] == [str(y) for y in range(2014, 2027, 2)]
+    # 33 years (1994..2026, like pre-fomc-drift): step 5.
+    thirty_three_y = _monthly_times(1994, 2, 33 * 12 - 1)
+    ticks_33 = time_ticks(thirty_three_y)
+    assert [label for _, label in ticks_33] == [
+        "1995",
+        "2000",
+        "2005",
+        "2010",
+        "2015",
+        "2020",
+        "2025",
+    ]
+    assert ticks_33[0] == (12, "1995")  # 11 months of 1994 -> 1995 starts at index 11 -> x=12
+    # 65 years (1962..2026): step 10.
+    sixty_five_y = _monthly_times(1962, 1, 65 * 12)
+    assert [label for _, label in time_ticks(sixty_five_y)] == [
+        "1970",
+        "1980",
+        "1990",
+        "2000",
+        "2010",
+        "2020",
+    ]
+
+
+def test_time_ticks_mid_year_and_late_year_starts_and_crowding():
+    from open_familyoffice.charts.time_axis import _drop_crowded, time_ticks
+
+    # Mid-year start with room: keeps opening year at x=1 and next year at its first period.
+    mid_year = _daily_times(datetime(2021, 7, 2, tzinfo=UTC), 1981)
+    mid_ticks = time_ticks(mid_year)
+    assert [label for _, label in mid_ticks] == ["2021", "2022", "2023", "2024", "2025", "2026"]
+    assert mid_ticks[0] == (1, "2021") and mid_ticks[1] == (184, "2022")
+    # Late-year start (Nov 22): opening 2021 stub collides with Jan 2022, so 2021 is dropped.
+    late_year = _daily_times(datetime(2021, 11, 22, tzinfo=UTC), 1838)
+    late_ticks = time_ticks(late_year)
+    assert [label for _, label in late_ticks] == ["2022", "2023", "2024", "2025", "2026"]
+    assert late_ticks[0] == (41, "2022")
+    # Opening partial month stub in a short span: dropped in favour of the next month boundary.
+    late_month = _daily_times(datetime(2026, 2, 27, tzinfo=UTC), 63)
+    assert [label for _, label in time_ticks(late_month)] == ["Mar 2026", "Apr 2026"]
+    # Exact boundary cases on _drop_crowded:
+    # - x=1 kept when gap == min_dx, dropped when gap < min_dx (even with only two ticks).
+    assert _drop_crowded([(1, "A"), (11, "B"), (21, "C")], 10.0) == [(1, "A"), (11, "B"), (21, "C")]
+    assert _drop_crowded([(1, "A"), (10, "B"), (20, "C")], 10.0) == [(10, "B"), (20, "C")]
+    assert _drop_crowded([(1, "A"), (5, "B")], 10.0) == [(5, "B")]
+    # - Interior tick (x != 1) kept when followed by a crowded tick; crowded later tick dropped.
+    assert _drop_crowded([(5, "A"), (10, "B"), (15, "C")], 10.0) == [(5, "A"), (15, "C")]
+    # - Narrow panel_width increases min_dx and thins ticks further.
+    assert len(time_ticks(mid_year, panel_width=200.0)) < len(mid_ticks)
+
+
+def test_equity_and_underwater_charts_share_aligned_x_axis_and_alt_span():
+    times = _monthly_times(1994, 2, 33 * 12 - 1)
+    returns = [0.01 if i % 2 == 0 else -0.005 for i in range(len(times))]
+    bench = [0.004] * len(times)
+    eq = equity_chart("Growth", returns, bench, times=times)
+    uw = underwater_chart(returns, times=times)
+    assert "<title>From 1994 to 2026: Growth. It ends at " in eq
+    assert "<title>From 1994 to 2026: Drawdown over time. The deepest fall from a peak is " in uw
+
+    label_re = re.compile(
+        r'<text x="([0-9.]+)" y="([0-9.]+)" class="small" text-anchor="middle">([^<]+)</text>'
+    )
+    eq_labels = label_re.findall(eq)
+    uw_labels = label_re.findall(uw)
+    expected_years = ["1995", "2000", "2005", "2010", "2015", "2020", "2025"]
+    assert [label for _, _, label in eq_labels] == expected_years
+    assert [label for _, _, label in uw_labels] == expected_years
+    # Identical x pixel coordinates in both charts, sitting 15px below each panel.
+    assert [x for x, _, _ in eq_labels] == [x for x, _, _ in uw_labels]
+    assert {y for _, y, _ in eq_labels} == {"333.0"}  # equity panel bottom 318 + 15
+    assert {y for _, y, _ in uw_labels} == {"219.0"}  # underwater panel bottom 204 + 15
+    # Vertical grid hairlines exist at those exact x positions and draw behind the curves.
+    for x, _, _ in eq_labels:
+        assert f'<path class="grid" d="M{x} 98.0L{x} 318.0"/>' in eq
+        assert eq.index(f'd="M{x} 98.0L{x} 318.0"') < eq.index('<path class="line ')
+        assert f'<path class="grid" d="M{x} 84.0L{x} 204.0"/>' in uw
+        assert uw.index(f'd="M{x} 84.0L{x} 204.0"') < uw.index('<path class="line ')

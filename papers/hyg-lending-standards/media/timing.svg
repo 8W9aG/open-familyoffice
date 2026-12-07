@@ -1,0 +1,112 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 447" width="760" height="447" role="img">
+<title>Two histograms of the random draws&#x27; Sharpe ratios. Over 2007 to 2026 the rule&#x27;s line is far in the right tail. Over 2010 to 2026 it is near the middle.</title>
+<style>:root{--surface:#fcfcfb;--ink:#0b0b0b;--ink2:#52514e;--muted:#6b6a66;--neutral:#8a8985;--wash:#d9d8d2;--grid:#e8e7e2;--axis:#bdbcb5;--c1:#2a78d6;--c2:#eb6834;--c3:#1baf7a}@media (prefers-color-scheme: dark){:root{--surface:#1a1a19;--ink:#f0efec;--ink2:#c3c2b7;--muted:#a3a299;--neutral:#8f8e86;--wash:#3f3f3b;--grid:#2c2c2a;--axis:#55554f;--c1:#3987e5;--c2:#d95926;--c3:#199e70}}
+.bg{fill:var(--surface)}
+text{font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;fill:var(--ink2);font-size:12px}
+.title{fill:var(--ink);font-size:17px;font-weight:600}
+.sub{font-size:13px}
+.head{fill:var(--ink);font-size:13px;font-weight:600}
+.ink{fill:var(--ink)}
+.small{fill:var(--muted);font-size:11px}
+.grid{stroke:var(--grid);stroke-width:1}
+.axis{stroke:var(--axis);stroke-width:1}
+.dip{stroke:var(--neutral);stroke-width:1}
+.curve{fill:none;stroke:var(--ink);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.line{fill:none;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.range{stroke-width:2;stroke-linecap:round}
+.ring{stroke:var(--surface);stroke-width:2}
+.open{fill:var(--surface);stroke-width:2}
+.soft{opacity:.25}
+.ridge path{vector-effect:non-scaling-stroke}
+@media (prefers-reduced-motion: reduce){*{animation:none!important}}
+.bg2{fill:var(--surface)}
+.mesh{fill:none;stroke:var(--surface);stroke-width:.7;stroke-opacity:.8}
+.contour{stroke:var(--ink);stroke-width:2;stroke-linecap:round}
+.dipfloor{stroke:var(--ink);stroke-width:1.4;stroke-opacity:.75}
+.fc1{fill:var(--c1)}.fc2{fill:var(--c2)}.fc3{fill:var(--c3)}
+.fneutral{fill:var(--neutral)}.fwash{fill:var(--wash)}
+.sc1{stroke:var(--c1)}.sc2{stroke:var(--c2)}.sc3{stroke:var(--c3)}
+.sneutral{stroke:var(--neutral)}.swash{stroke:var(--wash)}
+</style>
+<rect class="bg" width="760" height="447" rx="10"/>
+<text x="20.0" y="30.0" class="title">Random quarters match the rule&#x27;s timing in 1.1% of draws over 2007–2026,</text>
+<text x="20.0" y="53.0" class="title">but in 32% of draws from 2010</text>
+<text x="20.0" y="73.0" class="sub">Sharpe ratios over bills, before costs, of 10,000 draws that each hold HYG in as many quarters as the rule,</text>
+<text x="20.0" y="91.0" class="sub">chosen at random, and bills in the rest. The line is the rule&#x27;s own quarters, before costs</text>
+<path class="grid" d="M50.0 139.0L50.0 359.0"/>
+<text x="50.0" y="374.0" class="small" text-anchor="middle">−0.4</text>
+<path class="grid" d="M145.4 139.0L145.4 359.0"/>
+<text x="145.4" y="374.0" class="small" text-anchor="middle">0.0</text>
+<path class="grid" d="M240.9 139.0L240.9 359.0"/>
+<text x="240.9" y="374.0" class="small" text-anchor="middle">0.4</text>
+<path class="grid" d="M336.3 139.0L336.3 359.0"/>
+<text x="336.3" y="374.0" class="small" text-anchor="middle">0.8</text>
+<text x="50.0" y="131.0" class="head">2007–2026: 39 of 78 quarters in HYG</text>
+<rect class="fneutral" x="73.9" y="358.7" width="10.9" height="0.3" rx="1.5"/>
+<rect class="fneutral" x="85.8" y="357.0" width="10.9" height="2.0" rx="1.5"/>
+<rect class="fneutral" x="97.7" y="352.7" width="10.9" height="6.3" rx="1.5"/>
+<rect class="fneutral" x="109.6" y="338.0" width="10.9" height="21.0" rx="1.5"/>
+<rect class="fneutral" x="121.6" y="319.9" width="10.9" height="39.1" rx="1.5"/>
+<rect class="fneutral" x="133.5" y="290.9" width="10.9" height="68.1" rx="1.5"/>
+<rect class="fneutral" x="145.4" y="235.6" width="10.9" height="123.4" rx="1.5"/>
+<rect class="fneutral" x="157.4" y="182.9" width="10.9" height="176.1" rx="1.5"/>
+<rect class="fneutral" x="169.3" y="163.3" width="10.9" height="195.7" rx="1.5"/>
+<rect class="fneutral" x="181.2" y="159.0" width="10.9" height="200.0" rx="1.5"/>
+<rect class="fneutral" x="193.1" y="167.8" width="10.9" height="191.2" rx="1.5"/>
+<rect class="fneutral" x="205.1" y="196.5" width="10.9" height="162.5" rx="1.5"/>
+<rect class="fneutral" x="217.0" y="243.0" width="10.9" height="116.0" rx="1.5"/>
+<rect class="fneutral" x="228.9" y="264.5" width="10.9" height="94.5" rx="1.5"/>
+<rect class="fneutral" x="240.9" y="300.0" width="10.9" height="59.0" rx="1.5"/>
+<rect class="fneutral" x="252.8" y="319.9" width="10.9" height="39.1" rx="1.5"/>
+<rect class="fneutral" x="264.7" y="334.4" width="10.9" height="24.6" rx="1.5"/>
+<rect class="fneutral" x="276.6" y="345.7" width="10.9" height="13.3" rx="1.5"/>
+<rect class="fneutral" x="288.6" y="353.3" width="10.9" height="5.7" rx="1.5"/>
+<rect class="fneutral" x="300.5" y="355.1" width="10.9" height="3.9" rx="1.5"/>
+<rect class="fneutral" x="312.4" y="357.6" width="10.9" height="1.4" rx="1.5"/>
+<rect class="fneutral" x="324.4" y="358.4" width="10.9" height="0.6" rx="1.5"/>
+<rect class="fneutral" x="336.3" y="358.7" width="10.9" height="0.3" rx="1.5"/>
+<rect class="fneutral" x="348.2" y="358.7" width="10.9" height="0.3" rx="1.5"/>
+<rect class="fneutral" x="360.1" y="358.8" width="10.9" height="0.2" rx="1.5"/>
+<path class="line sc1" d="M281.8 139.0L281.8 359.0"/>
+<text x="285.8" y="151.0" class="small">the rule 0.57</text>
+<text x="217.0" y="390.0" class="small" text-anchor="middle">Sharpe ratio over bills, a year</text>
+<path class="grid" d="M402.0 139.0L402.0 359.0"/>
+<text x="402.0" y="374.0" class="small" text-anchor="middle">−0.4</text>
+<path class="grid" d="M497.4 139.0L497.4 359.0"/>
+<text x="497.4" y="374.0" class="small" text-anchor="middle">0.0</text>
+<path class="grid" d="M592.9 139.0L592.9 359.0"/>
+<text x="592.9" y="374.0" class="small" text-anchor="middle">0.4</text>
+<path class="grid" d="M688.3 139.0L688.3 359.0"/>
+<text x="688.3" y="374.0" class="small" text-anchor="middle">0.8</text>
+<text x="402.0" y="131.0" class="head">2010–2026: 35 of 68 quarters in HYG</text>
+<rect class="fneutral" x="413.9" y="358.8" width="10.9" height="0.2" rx="1.5"/>
+<rect class="fneutral" x="437.8" y="356.7" width="10.9" height="2.3" rx="1.5"/>
+<rect class="fneutral" x="449.7" y="355.3" width="10.9" height="3.7" rx="1.5"/>
+<rect class="fneutral" x="461.6" y="351.3" width="10.9" height="7.7" rx="1.5"/>
+<rect class="fneutral" x="473.6" y="335.4" width="10.9" height="23.6" rx="1.5"/>
+<rect class="fneutral" x="485.5" y="312.1" width="10.9" height="46.9" rx="1.5"/>
+<rect class="fneutral" x="497.4" y="281.2" width="10.9" height="77.8" rx="1.5"/>
+<rect class="fneutral" x="509.4" y="251.8" width="10.9" height="107.2" rx="1.5"/>
+<rect class="fneutral" x="521.3" y="210.9" width="10.9" height="148.1" rx="1.5"/>
+<rect class="fneutral" x="533.2" y="194.2" width="10.9" height="164.8" rx="1.5"/>
+<rect class="fneutral" x="545.1" y="173.1" width="10.9" height="185.9" rx="1.5"/>
+<rect class="fneutral" x="557.1" y="180.9" width="10.9" height="178.1" rx="1.5"/>
+<rect class="fneutral" x="569.0" y="205.0" width="10.9" height="154.0" rx="1.5"/>
+<rect class="fneutral" x="580.9" y="226.2" width="10.9" height="132.8" rx="1.5"/>
+<rect class="fneutral" x="592.9" y="252.3" width="10.9" height="106.7" rx="1.5"/>
+<rect class="fneutral" x="604.8" y="279.5" width="10.9" height="79.5" rx="1.5"/>
+<rect class="fneutral" x="616.7" y="304.9" width="10.9" height="54.1" rx="1.5"/>
+<rect class="fneutral" x="628.6" y="327.2" width="10.9" height="31.8" rx="1.5"/>
+<rect class="fneutral" x="640.6" y="338.5" width="10.9" height="20.5" rx="1.5"/>
+<rect class="fneutral" x="652.5" y="347.3" width="10.9" height="11.7" rx="1.5"/>
+<rect class="fneutral" x="664.4" y="354.4" width="10.9" height="4.6" rx="1.5"/>
+<rect class="fneutral" x="676.4" y="357.5" width="10.9" height="1.5" rx="1.5"/>
+<rect class="fneutral" x="688.3" y="358.4" width="10.9" height="0.6" rx="1.5"/>
+<path class="line sc1" d="M577.1 139.0L577.1 359.0"/>
+<text x="581.1" y="151.0" class="small">the rule 0.33</text>
+<text x="569.0" y="390.0" class="small" text-anchor="middle">Sharpe ratio over bills, a year</text>
+<circle class="fneutral" cx="25.0" cy="411.0" r="5"/>
+<text x="35.0" y="415.0">random quarters</text>
+<circle class="fc1" cx="150.0" cy="411.0" r="5"/>
+<text x="160.0" y="415.0">the rule&#x27;s quarters</text>
+</svg>

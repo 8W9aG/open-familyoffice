@@ -1,0 +1,15 @@
+name: Kalshi favourites on three event calendars, with equal weights
+description: "The three Kalshi favourite-longshot rules, one for each event calendar, as sleeves of one bankroll: kalshi-fed-final-week-favourites (the favourite in each Fed decision market's last week), kalshi-macro-favourites (the favourite in each CPI and payrolls market's last week) and kalshi-gdp-favourites (the favourite in each GDP market's last 21 days). Each sleeve has a third of the bankroll, set again each week, the finest of the members' horizons. The claim, after Bürgi, Deng and Whelan (2025) and DeMiguel, Garlappi and Uppal (2009), is that the rare losses of the three rules fall on different dates, so 1/N gives a Sharpe ratio over cash above that of the best member alone. The benchmark is cash."
+status: prelive
+weighting: equal
+strategies:
+  - strategy: kalshi-fed-final-week-favourites
+  - strategy: kalshi-gdp-favourites
+  - strategy: kalshi-macro-favourites
+wanted:
+  - dataset: historical order book
+    provider: Kalshi
+    access: paid
+    adds: "The best bid and ask with their sizes in each Fed, CPI, payrolls and GDP market, at each time, in place of trades alone."
+    expected: "Each member's favourite bought at the ask that a taker could pay, not at a stale last trade. The CPI and payrolls sleeve, which gives most of the risk, could lose more or less, so the portfolio's excess over cash could change sign either way."
+    impact: high
