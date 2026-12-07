@@ -34,7 +34,17 @@ def _thin(
     limit: int,
     match: Callable[[T, int], bool],
 ) -> list[T]:
-    """Keep calendar-aligned keys using the smallest step in ``steps`` within ``limit``."""
+    """Keep calendar-aligned keys using the smallest step in ``steps`` within ``limit``.
+
+    Args:
+        keys: Ordered calendar keys present in the series.
+        steps: Candidate step sizes in ascending order.
+        limit: Maximum number of labels to keep before trying a larger step.
+        match: Predicate returning True when a key aligns with a given step.
+
+    Returns:
+        The thinned list of calendar keys.
+    """
     for step in steps[:-1]:
         chosen = [k for k in keys if match(k, step)]
         if len(chosen) <= limit:
@@ -43,7 +53,15 @@ def _thin(
 
 
 def _drop_crowded(ticks: list[tuple[int, str]], min_dx: float) -> list[tuple[int, str]]:
-    """Drop ticks closer than ``min_dx``, preferring calendar boundaries over a partial start."""
+    """Drop ticks closer than ``min_dx``, preferring calendar boundaries over a partial start.
+
+    Args:
+        ticks: Candidate ``(x_index, label)`` pairs in ascending order.
+        min_dx: Minimum spacing between adjacent tick indices.
+
+    Returns:
+        Filtered ticks separated by at least ``min_dx``.
+    """
     if len(ticks) >= 2 and ticks[0][0] == 1 and ticks[1][0] - ticks[0][0] < min_dx:
         ticks = ticks[1:]
     kept: list[tuple[int, str]] = []
@@ -70,6 +88,7 @@ def time_ticks(times: Sequence[str], panel_width: float = PANEL_WIDTH) -> list[t
     parsed = [datetime.fromisoformat(t) for t in times]
     span_days = (parsed[-1] - parsed[0]).total_seconds() / 86400
     if span_days < SHORT_SPAN_DAYS:
+        # Spans under two years label months so short records still read cleanly.
         months: dict[tuple[int, int], int] = {}
         for i, t in enumerate(parsed):
             months.setdefault((t.year, t.month), i + 1)

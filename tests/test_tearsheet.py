@@ -372,10 +372,10 @@ def test_too_many_members_draw_grey_but_the_best_and_the_worst():
 
 
 def test_a_portfolio_of_one_strategy_draws_one_member_line():
-    svg = equity_chart("One", [0.1, -0.05, 0.02], [0.0, -0.5, 0.0], {"only": [0.2, -0.1, 0.0]})
+    svg = equity_chart("One", [0.1, -0.05, 0.02], [0.0, -0.5, 0.0], {"only": [0.2, -0.1, 0.1]})
     assert svg.count('class="line member') == 1 and "sm0" in svg
     assert '<circle class="fm0"' in svg
-    assert "Its best strategy alone, only, ends at 1.08, and its worst, only, at 1.08." in svg
+    assert "Its best strategy alone, only, ends at 1.19, and its worst, only, at 1.19." in svg
     assert "--m0:#f47230" in svg and "--m0:#e76624" in svg  # its light and dark colours
     # Benchmark below 1.0 moves downward on screen (not clamped at wealth=1).
     bench_path = re.search(r'<path class="line sneutral" d="([^"]+)"', svg).group(1)
@@ -383,6 +383,8 @@ def test_a_portfolio_of_one_strategy_draws_one_member_line():
     assert bench_ys[2] > bench_ys[0]
     plain = equity_chart("None", [0.1, -0.05, 0.02], [0.0, 0.01, 0.0])
     assert "member" not in plain and "strong" not in plain and "--m0" not in plain
+    ruined = equity_chart("Ruined", [-1.0, 0.0], [0.0, 0.0])
+    assert "It ends at 0.00, and buy-and-hold at 1.00." in ruined
 
 
 def test_a_long_legend_wraps_onto_more_rows():
@@ -534,7 +536,7 @@ def _monthly_times(start_year: int, start_month: int, count: int) -> list[str]:
 
 
 def test_time_ticks_handles_empty_and_short_month_spans():
-    from open_familyoffice.tearsheet_axis import span_prefix, time_ticks
+    from open_familyoffice.charts.time_axis import span_prefix, time_ticks
 
     assert time_ticks([]) == []
     assert span_prefix([]) == ""
@@ -587,7 +589,7 @@ def test_time_ticks_handles_empty_and_short_month_spans():
 
 
 def test_time_ticks_switches_at_two_years_and_thins_long_spans():
-    from open_familyoffice.tearsheet_axis import time_ticks
+    from open_familyoffice.charts.time_axis import time_ticks
 
     # Exact 730-day span switches from months to years.
     two_years = _daily_times(datetime(2024, 1, 1, tzinfo=UTC), 731)
@@ -624,7 +626,7 @@ def test_time_ticks_switches_at_two_years_and_thins_long_spans():
 
 
 def test_time_ticks_mid_year_and_late_year_starts_and_crowding():
-    from open_familyoffice.tearsheet_axis import _drop_crowded, time_ticks
+    from open_familyoffice.charts.time_axis import _drop_crowded, time_ticks
 
     # Mid-year start with room: keeps opening year at x=1 and next year at its first period.
     mid_year = _daily_times(datetime(2021, 7, 2, tzinfo=UTC), 1981)

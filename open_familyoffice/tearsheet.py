@@ -22,6 +22,7 @@ from markupsafe import Markup
 from open_familyoffice import cash
 from open_familyoffice.benchmarks import Policy, buy_and_hold
 from open_familyoffice.bootstrap import alternative_paths
+from open_familyoffice.charts.time_axis import draw_time_axis, span_prefix
 from open_familyoffice.costs import CostModel
 from open_familyoffice.evaluation import Estimate, Evaluation
 from open_familyoffice.harness import CAPITAL, Market, simulate
@@ -35,7 +36,6 @@ from open_familyoffice.metrics import (
     sharpe,
     sortino,
 )
-from open_familyoffice.tearsheet_axis import draw_time_axis, span_prefix
 from open_familyoffice.tearsheet_members import (
     GREY,
     MEMBER_CSS,
