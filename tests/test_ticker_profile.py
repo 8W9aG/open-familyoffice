@@ -465,7 +465,7 @@ def test_profile_edge_cases_staggered_factors_two_bars_and_sparse_benchmarks(tmp
     assert prof.annual_return is not None and prof.annual_volatility is None
     assert prof.sharpe_over_bills is None
 
-    # Losing series spaced > 1 year apart: wealth < 1 and 0 < ppy < 1 -> negative ann_ret and valid Sharpe
+    # Losing series spaced > 1 year apart: wealth < 1 and 0 < ppy < 1 -> negative ann_ret & Sharpe
     wide = [
         datetime(2020, 1, 2, 21, 0, tzinfo=UTC),
         datetime(2022, 1, 2, 21, 0, tzinfo=UTC),
@@ -606,7 +606,8 @@ def test_profile_format_exact_markdown_for_returns_and_changes():
                 "median spacing 30.0d, 0 gap(s) > 90d (longest 31d, 2025-01-01 to 2025-02-01)).",
                 "- **Changes:** mean change 0.1234, period std 0.4567 (untradable series).",
                 "- **Largest loss:** 1.2345 (2025-02-01 to 2025-05-01, unrecovered).",
-                "- **Distribution:** skew —, kurtosis — (normal = 3), Hill tail α lower —, upper —.",
+                "- **Distribution:** skew —, kurtosis — (normal = 3), "
+                "Hill tail α lower —, upper —.",
                 "",
                 "#### Day of week",
                 "",
