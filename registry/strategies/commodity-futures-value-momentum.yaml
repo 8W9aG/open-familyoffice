@@ -1,0 +1,61 @@
+name: Commodity futures value and 12-1 momentum combined by rank, quarterly
+description: "Asness, Moskowitz and Pedersen (2013)'s rank-weighted 50/50 value and momentum combination across all sixteen registered commodity futures (CL, NG, HO, GC, SI, HG, PL, ZC, ZW, ZS, LE, HE, KC, SB, CT, CC), rebalanced quarterly. At the start of each quarter, each contract is ranked cross-sectionally by percentile on five-year commodity value (the mean front-month price from 5.5 to 4.5 years ago over today's price) and on 12-1 momentum (its trailing 231-day return lagged 21 trading days), and scored on the sum of the two percentiles. Contracts above the cross-sectional mean score are held long and contracts below are held short, weighted in proportion to each contract's distance from the mean (50% gross long, 50% gross short). Yahoo's continuous front months carry unadjusted roll jumps (#464). The benchmark is three-month US Treasury bills (cash). It is prelive: it trades nothing until promoted."
+horizon: quarterly
+status: prelive
+benchmark: cash
+tickers: [CL, NG, HO, GC, SI, HG, PL, ZC, ZW, ZS, LE, HE, KC, SB, CT, CC]
+parameters:
+  value_near: 1134
+  value_window: 252
+  mom_window: 231
+  skip: 21
+  zero: 0
+rule:
+  score:
+    difference:
+      a:
+        percentile:
+          of:
+            return:
+              of:
+                lag:
+                  of: {price: {}}
+                  bars: skip
+              window: mom_window
+      b:
+        difference:
+          a: {value: {name: zero}}
+          b:
+            percentile:
+              of:
+                ratio:
+                  a:
+                    mean:
+                      of:
+                        lag:
+                          of: {price: {}}
+                          bars: value_near
+                      window: value_window
+                  b: {price: {}}
+  sizing:
+    weights: score
+    side: long_short
+source:
+  cite: Asness, Moskowitz and Pedersen (2013)
+  sample_end: 2011-07-31
+  published: 2013
+wanted:
+  - dataset: norgate-futures
+    provider: Norgate Data
+    access: paid
+    cost: "about USD 270 a year"
+    adds: "Back-adjusted continuous commodity futures with stated roll schedules across 27+ contracts from 1972 onward, replacing Yahoo's unadjusted front-month splices (#464)."
+    expected: "Removes roll-gap contamination from both the 12-1 momentum signal and realized holding returns, and expands the cross-section and pre-2011 sample to match Asness, Moskowitz and Pedersen (2013)."
+    impact: high
+  - dataset: databento-cme-globex
+    provider: Databento
+    access: paid
+    cost: "$179/month"
+    adds: "Quoted top-of-book bid-ask spreads for CME/NYMEX/CBOT/COMEX futures in place of range-based spread estimates (#1659)."
+    expected: "Measures quarterly rebalance and roll execution costs accurately without overstating spreads on liquid commodity futures."
+    impact: medium
