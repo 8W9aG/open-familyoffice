@@ -1,0 +1,44 @@
+name: Euro–dollar carry gated by five-year real value
+description: "Revision of eurusd-carry (draw-1207193941, trial 3 in family eurusd-carry; Jordà and Taylor 2012; Asness, Moskowitz and Pedersen 2013). At the start of each month it scores EURUSD on its carry (euro-area 3-month interbank rate less the US rate, read as known at the bar) and computes the euro's trailing five-year real undervaluation from FRED's H.10 daily EURUSD spot rate (DEXUSEU over 1,260 daily observations) and real-time CPI vintages (CP0000EZ19M086NEST less CPIAUCSL over 60 months). It holds EURUSD long when both carry and five-year real value are positive, short when both are negative, and three-month Treasury bills (DTB3) when they disagree. Held positions earn or pay FRED EUR–USD short-rate carry (#1081). The benchmark is cash (DTB3). It is prelive: it trades nothing until promoted."
+horizon: monthly
+status: prelive
+family: eurusd-carry
+benchmark: cash
+tickers: [EURUSD]
+datasets:
+  - {dataset: fred, symbol: DEXUSEU}
+  - {dataset: fred, symbol: CP0000EZ19M086NEST}
+  - {dataset: fred, symbol: CPIAUCSL}
+parameters:
+  spot_window: 1260
+  cpi_months: 60
+  zero: 0
+rule:
+  score: carry
+  when: (carry > $zero and difference(difference($zero, return(series(fred.DEXUSEU), spot_window)), difference(return(series(fred.CP0000EZ19M086NEST), cpi_months), return(series(fred.CPIAUCSL), cpi_months))) > $zero) or (carry < $zero and difference(difference($zero, return(series(fred.DEXUSEU), spot_window)), difference(return(series(fred.CP0000EZ19M086NEST), cpi_months), return(series(fred.CPIAUCSL), cpi_months))) < $zero)
+  sizing:
+    weights: equal
+    side: sign
+source:
+  cite: Jordà and Taylor (2012)
+  sample_end: 2008-12-31
+  published: 2012
+wanted:
+  - dataset: oecd-g10-cpi
+    provider: OECD / FRED
+    access: free
+    adds: point-in-time monthly CPI series bound per currency for all seven G10 pairs
+    expected: lets real-value-gated carry run across a diversified G10 cross-section instead of one pair
+    impact: high
+  - dataset: daily G10 FX spot and 1-month forward rates back to 1986
+    provider: LSEG or Bloomberg
+    access: paid
+    adds: clean institutional spot prices, forward-implied carry without OECD publication lag, and pre-1999 Deutsche Mark history
+    expected: removes Yahoo's 2008 bad ticks, restores Jordà and Taylor's full 1986 to 2008 pre-crisis span, and aligns carry with executable forward points
+    impact: medium
+  - dataset: oecd-ppp-feer
+    provider: OECD / IMF
+    access: free
+    adds: point-in-time purchasing-power-parity and current-account equilibrium exchange-rate estimates
+    expected: tests Jordà and Taylor's actual FEER misalignment signal directly rather than a five-year rolling real exchange-rate proxy
+    impact: medium
