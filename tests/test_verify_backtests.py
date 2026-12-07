@@ -308,8 +308,9 @@ def test_parallel_verify_all_collects_errors_and_results_in_order(tmp_path, monk
         volume.files[str(inputs.path(name, found))] = blob
 
     class FakePool:
-        def __init__(self, max_workers, initializer):
+        def __init__(self, max_workers, mp_context, initializer):
             self.max_workers = max_workers
+            self.mp_context = mp_context
 
         def __enter__(self):
             return self
@@ -322,7 +323,7 @@ def test_parallel_verify_all_collects_errors_and_results_in_order(tmp_path, monk
             return type("F", (), {"result": staticmethod(lambda r=res: r)})()
 
     monkeypatch.setattr(verify, "ProcessPoolExecutor", FakePool)
-    monkeypatch.setattr(verify, "as_completed", lambda futs: list(reversed(list(futs))))
+    monkeypatch.setattr(verify, "as_completed", lambda futs: reversed(list(futs)))
     (tmp_path / "missing.json").write_text(json.dumps({"strategy": "missing"}))
     ordered = verify.verify_all(
         ["missing", "b", "a"], Registry(["a", "b", "missing"]), volume, tmp_path, jobs=2

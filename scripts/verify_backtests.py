@@ -15,7 +15,9 @@ Usage::
 from __future__ import annotations
 
 import argparse
+import gc
 import json
+import multiprocessing
 import os
 import subprocess
 import sys
@@ -204,7 +206,32 @@ def _rerun_blob(
     """
     data, venue, regime = load(blob)
     new = rerun(_WORKER_REGISTRY, kept, data, venue, regime)
-    return strategy, [f"{strategy}: {d}" for d in differences(kept, new)]
+    issues = [f"{strategy}: {d}" for d in differences(kept, new)]
+    del data, new
+    gc.collect()
+    return strategy, issues
+
+
+def _drain_one(pending: dict[Any, str], found: dict[str, list[str]], done: int, total: int) -> int:
+    """Wait for one finished future, record its issues, and print progress.
+
+    Args:
+        pending: In-flight futures mapped to strategy ids (mutated in place).
+        found: Collected issues mapped by strategy id (mutated in place).
+        done: Count of strategies already completed.
+        total: Total strategies scheduled for verification.
+
+    Returns:
+        Updated count of completed strategies.
+    """
+    finished = next(as_completed(pending))
+    pending.pop(finished)
+    strategy, issues = finished.result()
+    found[strategy] = issues
+    done += 1
+    status = "ok" if not issues else f"{len(issues)} problem(s)"
+    print(f"[{done}/{total}] {strategy}: {status}", flush=True)
+    return done
 
 
 def verify_all(
@@ -231,26 +258,22 @@ def verify_all(
     workers = _worker_count(jobs, len(strategies))
     if workers == 1 or again is not rerun:
         return [p for s in strategies for p in verify(s, registry, volume, folder, again)]
-    # Read blobs on the main thread because Modal's client is not thread-safe.
-    # Schedule largest inputs first so slow strategies start right away.
+    # Read blobs on the main thread and bound in-flight futures to keep RAM low.
     found: dict[str, list[str]] = {}
-    ready_items: list[tuple[str, dict[str, Any], bytes]] = []
-    for strategy in strategies:
-        item = _prepare(strategy, registry, volume, folder)
-        if isinstance(item, list):
-            found[strategy] = item
-        else:
-            ready_items.append((strategy, item[0], item[1]))
-    ready_items.sort(key=lambda item: len(item[2]), reverse=True)
-    if not ready_items:
-        return [p for s in strategies for p in found.get(s, ())]
-    with ProcessPoolExecutor(max_workers=workers, initializer=_init_worker) as pool:
-        futures = {pool.submit(_rerun_blob, s, k, b): s for s, k, b in ready_items}
-        for done, future in enumerate(as_completed(futures), 1):
-            strategy, issues = future.result()
-            found[strategy] = issues
-            status = "ok" if not issues else f"{len(issues)} problem(s)"
-            print(f"[{done}/{len(futures)}] {strategy}: {status}", flush=True)
+    ctx = multiprocessing.get_context("spawn")
+    with ProcessPoolExecutor(max_workers=workers, mp_context=ctx, initializer=_init_worker) as pool:
+        pending: dict[Any, str] = {}
+        done, total = 0, len(strategies)
+        for strategy in strategies:
+            item = _prepare(strategy, registry, volume, folder)
+            if isinstance(item, list):
+                found[strategy] = item
+                continue
+            pending[pool.submit(_rerun_blob, strategy, item[0], item[1])] = strategy
+            if len(pending) >= workers:
+                done = _drain_one(pending, found, done, total)
+        while pending:
+            done = _drain_one(pending, found, done, total)
     return [p for s in strategies for p in found.get(s, ())]
 
 

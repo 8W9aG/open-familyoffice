@@ -60,4 +60,5 @@ jobs:
           OMP_NUM_THREADS: '1'
           MKL_NUM_THREADS: '1'
           OPENBLAS_NUM_THREADS: '1'
-        run: .venv/bin/python scripts/verify_backtests.py --base "origin/$BASE_REF"
+        # Two spawned workers double throughput while staying well within 16 GB RAM.
+        run: .venv/bin/python scripts/verify_backtests.py --base "origin/$BASE_REF" --jobs 2
