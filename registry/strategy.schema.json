@@ -1262,6 +1262,32 @@
         {
           "type": "object",
           "properties": {
+            "max": {
+              "type": "object",
+              "properties": {
+                "of": {
+                  "$ref": "#/$defs/node"
+                },
+                "window": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "additionalProperties": false,
+              "required": [
+                "of",
+                "window"
+              ]
+            }
+          },
+          "required": [
+            "max"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
             "sum": {
               "type": "object",
               "properties": {
