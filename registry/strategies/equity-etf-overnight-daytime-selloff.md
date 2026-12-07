@@ -2,6 +2,12 @@
 
 Draw `draw-1207212328`: a revise draw (`strategies`, `equities`, `hourly`) of `equity-etf-overnight`. This unit is trial 3 of `family: equity-etf-overnight`. Earlier family trials stay published unchanged. This thesis is committed before any test.
 
+## In brief
+
+- **Claim:** Holding IWM and EEM overnight only after a large daytime selloff earns a rebound above bills after costs and tax.
+- **Rule:** Hold each ETF at 50% from 16:00 to 10:30 New York time when its 10:30–15:30 return falls below minus one 20-day hourly volatility, else bills.
+- **Result:** Sharpe −0.08 and +1.0% a year, against bills' +1.9% a year, from 2000 to 2026, with a drawdown of 31%; rejected.
+
 ## What failed, and what this changes
 
 Both earlier members of `family: equity-etf-overnight` have now been tested on Alpha Vantage's 26-year hourly history (`2000-05-26` to `2026-12-02`, 46,595 bars):
@@ -53,3 +59,51 @@ Refuted if any of the following holds:
 - Trading costs consume more than one third of the pre-cost Sharpe ratio (`trading speed` failure).
 
 The unit is not accepted unless the family's deflated Sharpe ratio exceeds 0.95 over three trials and StepM rejects zero alpha at 10% family-wise error.
+
+## The result
+
+The test: `scripts/backtest.py equity-etf-overnight-daytime-selloff --family`, on Alpha Vantage's hourly `IWM` and `EEM` bars from 2000-06-28 to 2026-12-04 (46,469 hourly periods, 26.4 years after the 140-bar warm-up), with idle cash at FRED's three-month bill rate (`DTB3`), quoted spreads (1 bp `IWM`, 2 bps `EEM`), IBKR US-stock commissions, and UK tax. All three members of `family: equity-etf-overnight` were rerun so each counts three trials. Both earlier members stayed rejected (`equity-etf-overnight` DSR 0.000, `equity-etf-overnight-turn-of-month` DSR 0.347).
+
+**Verdict label: rejected.** The deflated Sharpe ratio is 0.037 against the level 0.95 over 3 trials. StepM does not reject zero alpha at 10% family-wise error. Mean excess return over bills after costs and tax is −0.000003 a period (−0.000004 over exposure-matched buy and hold), so the excess-return gate fails as well.
+
+| Metric | Strategy, net | Bills (the benchmark) |
+| --- | --- | --- |
+| Total | +31.5% | +65.9% |
+| A year | +1.0% | +1.9% |
+| Volatility | 7.7% | 0.2% |
+| Sharpe ratio | −0.08 | — |
+| Sortino ratio | −0.10 | — |
+| Max drawdown | −31.4% | 0.0% |
+
+Comparison across `family: equity-etf-overnight` over 2000 to 2026 (three trials):
+
+| Unit | Return / yr | Sharpe | Max drawdown | Costs | Post-2013 Sharpe | DSR (3 trials) |
+| --- | --- | --- | --- | --- | --- | --- |
+| `equity-etf-overnight` | −6.5% | −0.44 | −86.0% | 103.9% | −0.19 | 0.000 |
+| `equity-etf-overnight-turn-of-month` | +3.1% | +0.20 | −16.2% | 71.7% | +0.07 | 0.347 |
+| `equity-etf-overnight-daytime-selloff` | +1.0% | −0.08 | −31.4% | 46.7% | +0.31 | 0.037 |
+
+- **Exposure and cost reduction matched the pre-test estimate, yet costs still dominated.** Mean gross exposure was 3.05% (`time in market` 4.32%, passing the 1% minimum), cutting turnover by 78% versus trial 1 (0.061 against 0.281 a period) and cutting total costs from 103.9% to 46.7% of starting capital. Even so, costs took 59% of the pre-cost Sharpe ratio, failing `trading speed` (above Carver's 33% limit).
+- **The selloff signal split sharply between `EEM` and `IWM`.** Measuring the 16:00-to-10:30 total return (including dividends on the morning bar) across all sessions after warm-up:
+
+  | Ticker | Selloff nights | Other nights |
+  | --- | --- | --- |
+  | `IWM` (2000–2026) | +1.3 bps (1,701 nights, t = +0.49) | +3.1 bps (4,921 nights, t = +2.23) |
+  | `EEM` (2003–2026) | +6.1 bps (1,149 nights, t = +1.44) | +1.1 bps (4,743 nights, t = +0.59) |
+
+  `EEM` matched the thesis directionally in both halves (+8.8 against +1.8 bps pre-2014; +3.3 against +0.5 bps post-2013), consistent with US daytime selling partially reverting when Asian and European home markets reopen, though t = +1.44 is insignificant and barely covers round-trip costs. `IWM` went the wrong way overall (especially pre-2014, −1.5 against +2.1 bps), indicating US small-cap daytime selloffs carried momentum into the next morning's 09:30–10:30 hour rather than reverting.
+- **Crisis-window tail risk.** The max drawdown of −31.4% ran from 2011-07-15 to 2020-09-24, with the worst years in crisis selloffs: 2008 (−14.0% against bills' +1.5%), 2020 (−10.2% against +0.4%), and 2001 (−8.8% against +3.6%). Best years were rebound regimes: 2026 (+35.5%), 2009 (+23.2%), and 2007 (+12.2%). Lower tail exponent was 0.49 ± 0.01 (below 4).
+- **Factors and competitor.** In FF5 + momentum over 6,603 daily periods, alpha was −2.3% ± 1.4% a year with market beta +0.144 ± 0.014 (`R² = 0.144`) and Carhart `Mom` +0.022 ± 0.010. `SPY` bought and held beat the rule by 0.000036 a period.
+- **After the source (passed).** Split at Lou, Polk and Skouras's sample end (2013-12-31), pre-2014 (23,715 periods) returned +1.8% against bills' +28.4% (Sharpe +0.06, mean excess −0.000008 a period). Post-2013 (22,754 periods, 13 years) returned +29.2% against bills' +29.3% (Sharpe +0.31, mean excess +0.0000015 a period), passing `after the source` and beating both earlier family trials post-2013, though cumulative net wealth still tied bills.
+- **The thesis is refuted.** All three pre-registered refutation checks failed: net excess over bills was negative (−0.000003 a period), `IWM` selloff nights earned less than non-selloff nights, and costs took 59% of pre-cost Sharpe. While state-based filtering cut trial 1's 86% drawdown to 31% and lifted Sharpe from −0.44 to −0.08, the overnight-plus-first-hour rebound after daytime drops is too weak to overcome continuous spread and commission costs.
+
+## What it had to do without
+
+- **Official 09:30 opening prints.** Alpha Vantage's hourly grid closes its first bar at 10:30 New York time, so the hold still includes the 09:30 to 10:30 trading hour, where institutional daytime order flow already pushes against the open.
+- **Auction execution and live selloff spreads.** The harness charges static half-spreads (1 bp `IWM`, 2 bps `EEM`) plus IBKR commissions. MOC and MOO auctions could remove half-spread crossing, whereas continuous spreads after steep daytime selloffs may be wider than static quotes.
+
+## Literature issues
+
+- #2178: Nagel (2012), *Evaporating liquidity*.
+- #2179: Bogousslavsky (2021), *The cross-section of intraday and overnight returns*.
+- Lou, Polk and Skouras (2019) is already reviewed in `docs/literature/overnight-intraday-tug-of-war.md`.
