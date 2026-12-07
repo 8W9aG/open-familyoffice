@@ -12,8 +12,6 @@ from __future__ import annotations
 
 import re
 
-from open_familyoffice import filings
-
 INCENTIVE_SHARE = "incentive share"  # Equity share reserved for incentive plans.
 PRO_FORMA_DEBT = "pro forma debt"  # Pro forma total debt moved to the spinco, in USD.
 DEBT_TO_EQUITY = "debt to equity"  # Pro forma debt divided by pro forma total equity.
@@ -268,6 +266,8 @@ def sections(words: str) -> dict[str, str]:
         Found sections keyed by name (``capitalization``, ``pro_forma``, ``indebtedness``,
         ``incentive_plan``).
     """
+    from open_familyoffice import filings  # cycle: spinoffs -> spinoff_sections -> filings
+
     parts: dict[str, str] = {}
     for name, (start, end) in FORM10_SECTIONS.items():
         found = filings.section(words, start, end, min_words=MIN_SECTION_WORDS)
