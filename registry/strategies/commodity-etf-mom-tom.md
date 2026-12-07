@@ -2,6 +2,12 @@
 
 Draw `draw-1207082311`: an explore draw for a daily strategy in the commodities market. The draw suggested `DBE`, `DBA`, `DBB`, `USO`, and `SLV` on `yahoo-finance`. The registry tests commodity ETF momentum, trend filters, 52-week highs, currency leads, skewness, and low volatility, as well as equity and bond turn-of-the-month effects, but no unit tests the interaction of time-series momentum and the turn-of-the-month window (the MOM-TOM effect) in commodities. This thesis was written and committed before any test.
 
+## In brief
+
+- **Claim:** Commodity time-series momentum concentrates in the three-day turn-of-the-month window (`t = −2, −1, +1`) due to CTA month-end flows, earning positive net excess return over bills.
+- **Rule:** Hold DBA, DBB, DBE, USO, and SLV long or short by 252-day return sign, inverse-volatility weighted, during `t = −2, −1, +1`, else bills.
+- **Result:** Return −6.8% a year against bills' +1.6% from 2007 to 2026 (Sharpe −1.31, drawdown 76%); rejected.
+
 ## The claim
 
 Commodity time-series momentum returns concentrate disproportionately in the three-day turn-of-the-month (TOM) window spanning the last two trading days of each month and the first trading day of the next month ($t = -2, -1, +1$; Van Hemert 2014). Holding each of the five suggested commodity ETFs (`DBA`, `DBB`, `DBE`, `USO`, `SLV`) long when its trailing 252-day return is positive and short when negative, weighted inversely by 252-day volatility, exclusively during that three-day window (and three-month US Treasury bills `DTB3` on all other trading days) captures positive excess return over cash (`DTB3`) after costs and tax, with far lower exposure (~14% of trading days) and smaller drawdowns than continuous trend following.
@@ -48,3 +54,56 @@ There are three clear reasons why this test could fail:
   - Mean excess return over `cash` (`DTB3`) after costs and UK tax is at or below zero, or DSR falls below `0.95`, or
   - Costs exceed Carver's one-third trading-speed limit and wipe out any gross TOM advantage, or
   - Even before costs, 252-day time-series momentum earns no more (or less) per day inside $t = -2, -1, +1$ than on the rest of the month, especially out of sample after `2014-03-31`.
+
+## The test
+
+`uv run python scripts/backtest.py commodity-etf-mom-tom`, on Yahoo Finance daily closes for `DBA`, `DBB`, `DBE`, `USO`, and `SLV` from 2007-04-16 to 2026-12-04 (4,943 trading days, 19.6 years; starting once `USO` and `SLV` had 252 bars, with `DBA`, `DBB`, and `DBE` entering once their 252-bar windows filled in 2008). Idle cash earns FRED's three-month Treasury bill rate (`DTB3`), which is also the `cash` benchmark; `GLD` is checked as the market competitor. Fills pay IBKR US stock commissions, default `0.20%/yr` short borrow fees (#554), and half the spread (2 bps quoted on `SLV` from 2024-01-01, range-estimated earlier and on `DBA`, `DBB`, `DBE`, `USO`; #1175). Because the rule holds short positions, the harness reports returns before tax. The record was verified on other hardware with `scripts/verify_backtests.py`.
+
+## The result
+
+**Rejected**, and the thesis is decisively refuted both after costs and before costs. The record is `backtests/commodity-etf-mom-tom.json`.
+
+| Metric | Strategy, net (before tax) | Cash benchmark (`DTB3`) |
+| --- | --- | --- |
+| Total return | −74.8% | +35.8% |
+| Return a year | −6.8% | +1.6% |
+| Volatility | 6.4% | 0.1% |
+| Sharpe ratio | −1.31 | — |
+| Sortino ratio | −1.65 | — |
+| Max drawdown | −76.2% | −0.0% |
+| Turnover a day | 10.1% | — |
+| Mean gross exposure | 13.9% | — |
+| Time in market | 13.9% | — |
+| DSR (1 trial) | 0.000 | — |
+
+- **Checks:** Look-ahead oracle, position (`13.87%` mean gross exposure), risk-free rate (`DTB3`), survivorship (not applicable for fixed tickers), regulated venues, and crisis windows passed. Every performance gating check failed: **DSR `0.000`** (against `0.95` over 1 trial), **StepM** failed to reject zero alpha at 10% FWER, and **excess after costs** was `−0.000332` a day against `DTB3` (and `−0.000667` a day against `GLD`). **Trading speed** failed dramatically: costs (`81.8%` of starting capital) consumed `1,165%` of gross Sharpe. FF5 + momentum annualised alpha was `−8.3% ± 1.6%` (`R² = 0.014`).
+- **After the source (Van Hemert 2014, `sample_end: 2014-03-31`):** The strategy failed on both sides of the cutoff. Before `2014-03-31` (1,753 days), net Sharpe was `−0.90` (mean excess `−0.032%`/day); after `2014-03-31` (3,190 days), net Sharpe deteriorated further to `−1.27` (mean excess `−0.034%`/day).
+
+### Pre-cost MOM-TOM vs. rest-of-month decomposition
+
+Evaluating each ETF's gross daily 252-day directional return ($\operatorname{sign}(r_{252, d-1}) \cdot r_{d+1}$) inside the 3-day TOM window ($2 \le \text{month\_end} \le 4$) versus all other trading days separates spread drag from the underlying signal:
+
+| ETF | Full TOM-MOM (`n`, `t`) | Full non-TOM MOM (`n`, `t`) | Pre-2014-03-31 TOM-MOM (`t`) | Post-2014-03-31 TOM-MOM (`t`) | Post-2014-03-31 non-TOM MOM (`t`) |
+| --- | --- | --- | --- | --- | --- |
+| `DBA` | `−11.69 bps/d` (`660`, `−2.81`) | `+2.27 bps/d` (`4,098`, `+1.42`) | `−15.10 bps/d` (`−1.60`) | `−10.04 bps/d` (`−2.40`) | `+2.58 bps/d` (`+1.68`) |
+| `DBB` | `+1.46 bps/d` (`660`, `+0.26`) | `+1.94 bps/d` (`4,098`, `+0.89`) | `+11.95 bps/d` (`+0.90`) | `−3.64 bps/d` (`−0.67`) | `+1.81 bps/d` (`+0.82`) |
+| `DBE` | `−2.34 bps/d` (`660`, `−0.31`) | `+2.18 bps/d` (`4,098`, `+0.78`) | `+7.77 bps/d` (`+0.56`) | `−7.26 bps/d` (`−0.80`) | `+4.16 bps/d` (`+1.20`) |
+| `USO` | `−13.27 bps/d` (`686`, `−1.45`) | `+3.36 bps/d` (`4,258`, `+0.92`) | `−7.02 bps/d` (`−0.44`) | `−16.68 bps/d` (`−1.49`) | `+6.19 bps/d` (`+1.30`) |
+| `SLV` | `+13.51 bps/d` (`683`, `+1.51`) | `+0.73 bps/d` (`4,248`, `+0.23`) | `+15.68 bps/d` (`+1.05`) | `+12.34 bps/d` (`+1.11`) | `−0.14 bps/d` (`−0.04`) |
+
+Two findings explain the failure completely:
+
+1. **The MOM-TOM effect did not hold even before costs — and inverted after 2014.** While `SLV`, `DBB`, and `DBE` showed positive gross MOM-TOM spreads during Van Hemert's pre-2014 sample, `DBA` and `USO` were already negative. After `2014-03-31`, **four of the five commodity ETFs (`DBA`, `DBB`, `DBE`, `USO`) delivered negative gross momentum returns during the 3-day TOM window while all four delivered positive momentum returns on non-TOM trading days** (`DBA` TOM `−10.04 bps/d`, `t = −2.40` vs non-TOM `+2.58 bps/d`, `t = +1.68`; `USO` TOM `−16.68 bps/d` vs non-TOM `+6.19 bps/d`). Only `SLV` kept a positive TOM-MOM return (`+12.34 bps/d`). Rather than concentrating momentum gains at month-end, commodity ETFs systematically mean-reverted trailing 12-month trends at the turn of the month after 2014 — consistent with month-end institutional rebalancing (selling winners, buying losers) and post-publication crowding decay (McLean and Pontiff 2016).
+2. **Monthly round-trip turnover overwhelmed gross returns under range-estimated ETF spreads.** Entering and exiting 12 times a year across five ETFs generated `10.1%` daily turnover (~25.5x a year) and `81.8%` cumulative transaction costs (`1,165%` of gross Sharpe). Even if quoted ETF spreads were a fraction of Yahoo's range-based estimate, a negative post-2014 gross spread on four of five funds cannot overcome positive trading friction.
+
+## What it had to do without
+
+- **Quoted ETF bid-ask spreads (`wanted: commodity-etf-quoted-spreads`).** Yahoo Finance range-estimated spreads (#1175) overstate execution costs on `DBA`, `DBB`, `DBE`, `USO`, and pre-2024 `SLV`, though the pre-cost table proves the rejection is not merely a spread artifact.
+- **A broad 50-market back-adjusted commodity futures universe (`wanted: norgate-commodity-futures-backadjusted`, #464).** Five sector ETFs aggregate multiple underlying contracts and carry expense ratios and ETF roll drags that institutional CTA futures books avoid.
+- **US exchange-holiday calendar (#1203).** `month_end(weekdays)` counts Monday–Friday weekdays without market holidays, shifting the effective TOM window by one trading day in holiday months.
+- **Tax on short positions.** The harness does not model UK tax on short ETF legs, so net results are reported before tax.
+
+## Literature
+
+- Opened #2137: Otto Van Hemert (2014), *The MOM-TOM Effect: Detecting the Market Impact of CTA Trading* (SSRN #2515900, October 2014).
+- Already covered: Moskowitz, Ooi and Pedersen (2012) in `docs/literature/time-series-momentum.md`; McLean and Pontiff (2016) in `docs/literature/post-publication-decay.md`; Carver (2023) in `docs/literature/advanced-futures-trading-strategies.md`.
