@@ -88,6 +88,9 @@ def test_floats_agree_within_the_tolerance_only():
     assert inputs.differences({"a": 1.0}, {"a": 1.0 + 2e-9}) == [f"/a: 1.0, rerun {1.0 + 2e-9!r}"]
     assert inputs.differences({"a": 0.0}, {"a": 1e-300}) == ["/a: 0.0, rerun 1e-300"]
     assert inputs.differences(2.0, 2.0 + 1e-9, tolerance=1e-3) == []
+    # Cross-platform 1-ULP libm step (~5.55e-17) on tiny non-zero DSR values agrees.
+    assert inputs.differences({"dsr": 1.003974681168529e-12}, {"dsr": 1.0040301923197603e-12}) == []
+    assert inputs.differences({"dsr": 1e-12}, {"dsr": 2e-12}) == ["/dsr: 1e-12, rerun 2e-12"]
 
 
 def test_two_nans_agree_and_a_nan_against_a_number_does_not():

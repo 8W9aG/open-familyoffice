@@ -31,6 +31,10 @@ FOLDER = PurePosixPath("backtest-inputs")  # the folder of the inputs' files on 
 # (backtests.DIGITS). So a difference below this can't change a stored digit. A bit flip
 # below it can't change one either.
 TOLERANCE = 1e-9
+# NormalDist().cdf computes 0.5 * (1 + erf(x)), whose 1-ULP step near 0 is 5.55e-17.
+# Two libm builds (ARM64 vs x86_64) can differ by that step on tiny DSR values.
+# Allow this tiny absolute floor only when both values are non-zero.
+ABS_TOLERANCE = 1e-15
 
 
 def dump(records: Mapping[Source, Sequence[Mapping[str, Any]]], venue: str, regime: str) -> bytes:
@@ -118,8 +122,10 @@ def differences(old: Any, new: Any, where: str = "", tolerance: float = TOLERANC
             return [f"{where or '/'}: {len(old)} items, rerun {len(new)}"]
         return [d for i, (o, n) in enumerate(zip(old, new, strict=True))
                 for d in differences(o, n, f"{where}/{i}", tolerance)]  # fmt: skip
-    if _floats(old, new) and math.isclose(old, new, rel_tol=tolerance, abs_tol=0.0):
-        return []
+    if _floats(old, new):
+        abs_tol = ABS_TOLERANCE if (old != 0 and new != 0) else 0.0
+        if math.isclose(old, new, rel_tol=tolerance, abs_tol=abs_tol):
+            return []
     # NaN never equals NaN, so two NaNs need their own test (#2026).
     if _floats(old, new) and math.isnan(old) and math.isnan(new):
         return []
