@@ -2,6 +2,12 @@
 
 Draw `draw-1207165643`: a revise draw for a daily strategy in the sports betting market, of `football-favourites-southern-europe`. This thesis was written before any test. It is a new trial in that unit's family (`family: football-favourites-best-price`).
 
+## In brief
+
+- **Claim:** In Italy and Greece, a favourite priced above Shin-de-margined consensus odds earns more than its cost.
+- **Rule:** Bet 1% on a favourite in I1 or G1 when the best eligible bookmaker beats Shin-adjusted market average odds.
+- **Result:** Sharpe +0.43 and +3.2% a year, against bills' +1.7% a year, from 2005 to 2026, with a drawdown of 10.9%; rejected.
+
 ## What failed before
 
 The family has three earlier trials, all rejected:
@@ -52,3 +58,51 @@ The ones who lose are slow or promotional individual bookmakers posting stale fa
 Expected: a substantially larger bet count in Italy and Greece than `football-favourites-pinnacle-value`'s 337 bets (because `Avg` spans 2005/06 through 2026 rather than 2012/13 to July 2025), positive closing line value, and a small positive return per unit staked (roughly `+1%` to `+3%`) that is cleaner than `football-favourites-southern-europe`'s `-1.2%`. However, because this is the fourth trial in the family and market margins compressed after 2017, the deflated Sharpe ratio and StepM test against bills may still fail to clear the candidate bar.
 
 The claim is refuted if the return per unit staked is at or below zero, if the return after 2017 is at or below zero, if mean closing line value is at or below zero, or if the deflated Sharpe ratio (counting all four trials in the family) or StepM fails the harness gate.
+
+## The result
+
+The test: `uv run python scripts/backtest.py football-favourites-shin-consensus --family` on `I1` and `G1` (`football-data`, synced from the Modal Volume so `BbAv` and `Avg` span 2005/06 through 2025/26). The run covered 2005-08-27 to 2026-05-24 (2,460 match dates, 8,666 fixtures with closing odds, 461 bets) and refreshed all three earlier trials in `family: football-favourites-best-price`. None of their verdicts changed; all four trials in the family are rejected.
+
+**Verdict label: rejected.** This revision is the first trial in the family to beat bills (`+3.2%` a year against `DTB3`'s `+1.7%` a year; `+90.5%` total vs `+43.1%`), to earn a positive return per unit staked (`+6.45%`, SE `3.32%`, `t = +1.94`), and to pass both the `closing line value` check (`+1.65%`, `61.7%` beating close) and the `after the source` check (`Sharpe +1.13` after 2017). It is rejected because it failed three gating checks: the deflated Sharpe ratio (`0.709` against `0.95` over 4 trials), StepM at 10% FWER, and the `position` gate (`0.19%` mean gross exposure against the `1%` floor, holding cash on 84.2% of match dates).
+
+| Measure | Value | Reference |
+| --- | --- | --- |
+| Bets | 461 | Parent `football-favourites-southern-europe`: 17,618; `pinnacle-value`: 1,152 |
+| Return per unit staked | +6.45% (SE 3.32%, t +1.94) | Random null: -10.69%; favourite at average price: -3.67%; mean margin: 6.71% |
+| Mean closing line value | +1.65% | 61.7% of 334 bets beat closing odds (parent: -1.18%, 43.2%) |
+| Bankroll return, a year | +3.2% (+90.5% total) | Bills (`DTB3`): +1.7% (+43.1% total) |
+| Bankroll excess Sharpe ratio | +0.43 | Parent: -0.36; `pinnacle-value`: -0.06; `best-price`: -0.44 |
+| Max drawdown | -10.9% | Parent: -92.4%; `pinnacle-value`: -41.2% |
+| Mean gross exposure | 0.19% | Gate floor: 1.00%; time in market: 15.8% |
+| Deflated Sharpe ratio | 0.709 | Level 0.95, over 4 family trials |
+| Log score | 0.9479 | Shin closing: 0.9415 (DM `z = +6.71`, `p = 0.000`, `n = 8,666`) |
+| Brier score | 0.5625 | Shin closing: 0.5585 (DM `z = +6.49`, `p = 0.000`, `n = 8,666`) |
+| After 2017 (`after the source`) | Sharpe +1.13, excess +0.003%/period | Bills Sharpe +3.24 across 1,172 periods; passed |
+
+### Decomposition by league, era, and bookmaker
+
+A replay of the exact same rule on the same matches reproduces the harness's 461 bets and `+6.45%` ROI (`70.3%` hit rate; mean pre-match edge over Shin fair odds `+1.46%`).
+
+| League | Bets | Hit rate | To 2017 | After 2017 | All | Mean CLV (beat %) |
+| --- | --- | --- | --- | --- | --- | --- |
+| `I1` (<= 1.67) | 256 | 71.1% | +2.59% (`n = 163`, `t = +0.48`) | +7.70% (`n = 93`, `t = +1.14`) | +4.45% (`t = +1.05`) | +1.88% (63.0%, `n = 219`) |
+| `G1` (<= 2.08) | 205 | 69.3% | +12.47% (`n = 172`, `t = +2.15`) | -9.33% (`n = 33`, `t = -0.75`) | +8.96% (`t = +1.70`) | +1.23% (59.1%, `n = 115`) |
+| All | 461 | 70.3% | +7.66% (`n = 335`, `t = +1.92`) | +3.24% (`n = 126`, `t = +0.54`) | +6.45% (`t = +1.94`) | +1.65% (61.7%, `n = 334`) |
+
+- **Dropping Spain and applying Shin de-margining worked directionally.** Removing `SP1` eliminated the family's chronic negative drag (`-2.1%` in the parent, `-2.6%` in `pinnacle-value`), and Shin de-margining on `Avg` opened up 461 qualifying favourite bets versus just 80 under basic proportional normalisation on `Avg` (where the `6.71%` mean overround is charged equally to favourites and longshots). Home (`338` bets, `+5.79%`, CLV `+1.52%`) and away (`123` bets, `+8.28%`, CLV `+2.07%`) favourites both contributed.
+- **The edge decayed sharply after 2021.** Split by era, bets returned `+14.38%` in 2005–2011 (`n = 103`, `t = +1.92`), `+4.68%` in 2012–2017 (`n = 232`, `t = +1.00`, CLV `+1.93%`), and `+11.28%` in 2018–2021 (`n = 69`, `t = +1.54`, CLV `+2.25%`), before falling to `-6.49%` in 2022–2026 (`n = 57`, `t = -0.67`, CLV `-0.05%`, `42.1%` beat close). After 2017, Greece flipped negative (`-9.33%` over 33 bets, CLV `-0.18%`) while Italy stayed positive (`+7.70%` over 93 bets, CLV `+1.70%`), consistent with the post-2017 Greek slope shrinkage noted in `football-flb-calibration-southern-europe`.
+- **Execution concentrates in soft European bookmakers.** Interwetten (`IW`, `202` bets, `+9.06%`, `t = +1.88`, CLV `+1.29%`), William Hill (`WH`, `73` bets, `+11.26%`, CLV `+2.46%`), Bet&Win (`BW`, `41` bets, `+13.12%`, CLV `+3.56%`), Ladbrokes (`LB`, `24` bets, `+16.75%`), and Bet365 (`B365`, `21` bets, `+13.86%`) drove the entire profit. Sharper or late-era books lost: `1XB` (`36` bets, `-12.58%`), `PS` (`27` bets, `-3.89%`, CLV `-0.97%`), and `VC` (`14` bets, `-33.50%`).
+- **Pre-closing consensus cannot beat kickoff closing odds on proper scores.** Log score (`0.9479` vs `0.9415`) and Brier score (`0.5625` vs `0.5585`) lose to Shin closing odds, as expected when comparing Friday/Tuesday afternoon quotes to kickoff prices.
+
+**Did the thesis hold?** Partially, but refuted on its formal gates. The economic claim held directionally — removing Spain and screening best bookmaker odds against Shin-de-margined consensus turned the family from negative ROI and negative CLV into `+6.45%` ROI, `+1.65%` CLV, and `+3.2%`/yr against bills' `+1.7%`/yr, staying positive after 2017 (`+3.24%` ROI). Yet the rule fires on only 15.8% of match dates (`0.19%` mean gross exposure, below the 1% gate), fails DSR (`0.709` over 4 trials) and StepM, relies heavily on slow recreational bookmakers (`IW` alone is 44% of bets), and lost both ROI (`-6.49%`) and CLV (`-0.05%`) in 2022–2026.
+
+## What it did without
+
+- **Full 40-bookmaker individual quotes.** `Avg` aggregates roughly 30–40 bookmakers (Betbrain then OddsPortal), whereas execution is restricted to the 7–14 individual bookmakers recorded in `football-data.co.uk`. Access to the full set of individual quotes (recorded under `wanted`) would generate more bets and narrower standard errors.
+- **Executable exchange prices and account limits.** Nearly all profits came from soft European bookmakers (`IW`, `WH`, `BW`, `LB`, `B365`), which routinely restrict or close accounts that consistently beat the closing line (`docs/literature/beating-the-bookies.md`). Betfair historical exchange data with matched volume and commission is recorded under `wanted`.
+- **Consistent consensus provider.** `Avg` switches from Betbrain (`BbAv`) through 2018/19 to OddsPortal (`Avg`) from 2019/20, and drops Pinnacle from July 2025.
+- **Pre-closing timestamps.** Quotes lack exact timestamps, so simultaneous availability of the consensus average and the best individual bookmaker's price is assumed rather than verified.
+
+## Literature issues
+
+None opened. All cited sources are already covered in `docs/literature/`: Angelini and De Angelis (2019) in `docs/literature/football-betting-efficiency.md`, Štrumbelj (2014) and Shin (1991, 1993) in `docs/literature/shin-betting-odds.md`, Kaunitz, Zhong and Kreiner (2017) in `docs/literature/beating-the-bookies.md`, Snowberg and Wolfers (2010) in `docs/literature/favourite-longshot-bias.md`, and `football-data.co.uk` in `docs/literature/football-data.md`.
