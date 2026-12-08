@@ -34,8 +34,8 @@ from open_familyoffice.tracks import _Track as _Track
 
 CLOSE, VALUE = "Close", "value"  # the fields that price and series read by default
 # The inputs that read one value at each of the ticker's bars with a close (#1074, #1188).
-BAR_INPUTS = ("price", "clock", *MONTH_DAYS, "insider", "views", "carry", "since",
-              *EVENT_WINDOWS, "ticker", "emotion", "cup", "regime", "calm", *nights.INPUTS)  # fmt: skip
+BAR_INPUTS = ("price", "clock", *MONTH_DAYS, "insider", "views", "carry", "since", "ticker",
+              *EVENT_WINDOWS, "emotion", "cup", "regime", "calm", *nights.INPUTS)  # fmt: skip
 INPUTS = ("series", "filed", "text", "cot", "earnings", "greenwald", "narrative", "piotroski",
           "member", *(op for op in BAR_INPUTS if op not in EVENT_WINDOWS))  # fmt: skip
 # Seconds after its time, the day's end, that a views bar with no known release is public.

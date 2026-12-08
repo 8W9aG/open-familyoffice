@@ -28,9 +28,18 @@ OPERATOR_CASES = [
     ("exp(log_range)", {"exp": {"of": {"log_range": {}}}}),
     ("log_range", {"log_range": {}}),
     ("overnight_news", {"overnight_news": {}}),
-    ("panel_forecast(log_range, [overnight_news], day, n, step)", {"panel_forecast": {
-        "y": {"log_range": {}}, "x": [{"overnight_news": {}}], "from": "day", "least": "n",
-        "step": "step"}}),
+    (
+        "panel_forecast(log_range, [overnight_news], day, n, step)",
+        {
+            "panel_forecast": {
+                "y": {"log_range": {}},
+                "x": [{"overnight_news": {}}],
+                "from": "day",
+                "least": "n",
+                "step": "step",
+            }
+        },
+    ),
     ("price", {"price": {}}),
     ("price()", {"price": {}}),
     ("price(weekdays)", {"price": {"days": "weekdays"}}),

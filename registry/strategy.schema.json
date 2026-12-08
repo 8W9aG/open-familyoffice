@@ -114,13 +114,6 @@
         }
       }
     },
-    "fill": {
-      "type": "string",
-      "enum": [
-        "close",
-        "open"
-      ]
-    },
     "leverage": {
       "type": "number",
       "minimum": 1,
@@ -177,6 +170,12 @@
           "expected"
         ]
       }
+    },
+    "fill": {
+      "enum": [
+        "close",
+        "open"
+      ]
     },
     "source": {
       "type": "object",

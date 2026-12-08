@@ -73,7 +73,7 @@ def _lines(days, rows, seen="2025-06-01T00:00:00+00:00"):
             for d, v in zip(days, rows, strict=True)]  # fmt: skip
 
 
-# fill: open
+# The fill at the open
 
 
 def test_the_open_is_half_past_nine_in_new_york_on_the_bar_s_date():
@@ -142,8 +142,10 @@ def test_only_a_fill_at_the_open_changes_a_fingerprint():
 
 def test_a_run_at_the_open_earns_open_to_open_and_so_does_its_benchmark():
     days = _weekdays(date(2024, 3, 6), 5)  # over a weekend and the change to summer time
-    rows = [{"Open": o, "High": 30.0, "Low": 5.0, "Close": c, "Volume": 1e9}
-            for o, c in ((10.0, 20.0), (11.0, 7.0), (12.1, 25.0), (12.1, 6.0), (13.31, 9.0))]
+    rows = [
+        {"Open": o, "High": 30.0, "Low": 5.0, "Close": c, "Volume": 1e9}
+        for o, c in ((10.0, 20.0), (11.0, 7.0), (12.1, 25.0), (12.1, 6.0), (13.31, 9.0))
+    ]
     rows[2]["Dividends"] = 0.5
     registry, records = _registry(), {PX[t]: _lines(days, rows) for t in NAMES}
     end = datetime(2025, 6, 2, tzinfo=UTC)
@@ -346,8 +348,13 @@ NODE = {"panel_forecast": {"y": {"log_range": {}}, "x": [{"log_range": {}}], "fr
 
 def _ranges(days, logs):
     """Bars whose range gives each log variance."""
-    return [Bar(_midnight(d).isoformat(), {"Close": 1.0, "Low": 1.0, "High": math.exp(
-        math.sqrt(math.exp(x) * 4 * math.log(2)))}) for d, x in zip(days, logs, strict=True)]
+    return [
+        Bar(
+            _midnight(d).isoformat(),
+            {"Close": 1.0, "Low": 1.0, "High": math.exp(math.sqrt(math.exp(x) * 4 * math.log(2)))},
+        )
+        for d, x in zip(days, logs, strict=True)
+    ]
 
 
 def _panel(seed=0, count=80):
@@ -360,8 +367,7 @@ def _panel(seed=0, count=80):
 
 def _at(days, logs, n, history=None, node=NODE, ticker="A"):
     """The forecast after ``n`` days."""
-    series = {PX["A"]: _ranges(days[:n], logs["A"][:n]), PX["B"]: _ranges(days[20:n],
-                                                                         logs["B"][20:n])}  # fmt: skip
+    series = {PX[t]: _ranges(days[s:n], logs[t][s:n]) for t, s in (("A", 0), ("B", 20))}
     data = strategies.Data(_registry(), series)
     now = opens.opening(_midnight(days[n - 1] + DAY))
     ctx = Context(data, ("A", "B"), PARAMETERS, ticker, now,
@@ -433,8 +439,12 @@ def test_a_sample_with_no_value_is_left_out_and_a_forecast_with_none_is_short():
     with pytest.raises(Short):
         _at(days, gap, 35)
     # A mean over 25 days needs the bars before the first day: they are read, not fitted.
-    node = {"panel_forecast": {**NODE["panel_forecast"],
-                               "x": [{"mean": {"of": {"log_range": {}}, "window": "least"}}]}}
+    node = {
+        "panel_forecast": {
+            **NODE["panel_forecast"],
+            "x": [{"mean": {"of": {"log_range": {}}, "window": "least"}}],
+        }
+    }
     with pytest.raises(Short):  # 5 samples of A at most have 30 bars, and B has none
         _at(days, logs, 31, node=node)
     assert math.isfinite(_at(days, logs, 45, node=node))

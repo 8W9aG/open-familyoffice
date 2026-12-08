@@ -424,7 +424,8 @@ def strategy_market(registry: Registry, records: Records, strategy: Strategy, at
     """
     firsts = {t: registry.tickers[t].price_in(records) for t in strategy.tickers}
     m = market({t: records[s] for t, s in firsts.items()}, at, _ticker_delays(registry, [strategy]),
-               {t: registry.tickers[t].spread for t in strategy.tickers}, strategy.fill)  # fmt: skip
+               {t: registry.tickers[t].spread for t in strategy.tickers},
+               strategy.fill)  # fmt: skip
     return prepared(m, registry, records, strategy, at, settings.regime, settings.feed)
 
 

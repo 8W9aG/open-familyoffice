@@ -16,7 +16,13 @@ from typing import Any
 from open_familyoffice import gdelt
 from open_familyoffice.actions import CLOSE
 from open_familyoffice.align import trading_date
-from open_familyoffice.overnight.counts import WINDOW, mean_before, parkinson, surprise, window_count
+from open_familyoffice.overnight.counts import (
+    WINDOW,
+    mean_before,
+    parkinson,
+    surprise,
+    window_count,
+)
 from open_familyoffice.overnight.opens import NEW_YORK, opening
 from open_familyoffice.tracks import _extend_track
 
@@ -96,7 +102,7 @@ def on_bars(ctx: Any) -> list[float]:
         return []
     prices, news = ctx.data.ticker(ctx.ticker), ctx._series_bars(gdelt.DATASET, ctx.ticker)
     key = ("nights", ctx.ticker)
-    state = ctx.history.get(key)
+    state: Nights | None = ctx.history.get(key)
     if state is None or state.bars is not prices:
         # The first batch can come in the night after a bar, up to a day after the bar's stamp.
         state = ctx.history[key] = Nights(prices, bisect.bisect_left(stamps, served[0] - DAY))

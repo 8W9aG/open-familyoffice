@@ -107,8 +107,13 @@ GRAMMAR: dict[str, dict[str, str]] = {
     "exp": {"of": "node"},
     "log_range": {},  # the log of the variance that the bar's high and low give (#2092)
     "overnight_news": {},  # the night's news about the ticker, against its normal nights (#2092)
-    "panel_forecast": {"y": "node", "x": "nodes", "from": "param", "least": "param",
-                       "step": "param"},  # one regression over all the tickers (#2092)
+    "panel_forecast": {
+        "y": "node",
+        "x": "nodes",
+        "from": "param",
+        "least": "param",
+        "step": "param",
+    },  # one regression over all the tickers (#2092)
     "forecast": {"y": "node", "x": "nodes", "window": "param", "ahead": "param", "step": "param"},
 }
 RULE = {"score": "node", "when?": "node", "sizing": "sizing", "scale?": "node"}
