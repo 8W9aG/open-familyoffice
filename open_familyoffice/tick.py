@@ -46,6 +46,7 @@ from open_familyoffice.fetchers import FETCHERS, ROOTED, Fetcher, FetchSkipped, 
 from open_familyoffice.graphs import HORIZON, Graph, graph
 from open_familyoffice.portfolios import weights as holding_weights
 from open_familyoffice.schedule import DAILY, bar_horizon, due, finest
+from open_familyoffice.sizing.weights import apply_buffer, buffer_of
 from open_familyoffice.store import Store, series_key
 from open_familyoffice.tick_reads import (
     data_at,
@@ -290,6 +291,9 @@ def act_strategy(registry: Registry, store: Store, s: Strategy, now: datetime,
         return "no code"
     try:
         targets = code.checked(s, targets_of(data_at(registry, store, s, at), at))
+        if (buf := buffer_of(s)) is not None:
+            prev = targets_at(store.ledger("strategies", s.id), at) or {}
+            targets = code.checked(s, apply_buffer(targets, prev, buf, s.leverage))
     except Exception as error:  # noqa: BLE001 (one strategy mustn't stop the tick)
         return f"error: {type(error).__name__}: {error}"[:300]
     prices = fills(registry, store, s.tickers, at, bar_horizon(s.horizon), now=now)

@@ -71,7 +71,7 @@ The checklist has six parts. The items in parts 1 to 3 hold in every market. Par
 **M8. Path risk and sizing.**
 
 - *Measures:* whether the stake rule can ruin the strategy.
-- *Compute:* report the ruin rate, the lowest point of wealth and the chance of doubling before halving, beside the final wealth. State the staking rule. Size at a stated fraction of Kelly, never above full Kelly at the strategy's own estimated edge.
+- *Compute:* report the ruin rate, the lowest point of wealth and the chance of doubling before halving, beside the final wealth. State the staking rule. Size at a stated fraction of Kelly, never above full Kelly at the strategy's own estimated edge. In `rule.sizing` (#1429), optional `leverage` lets volatility targeting scale up within venue margin caps. Optional `weights: forecast` scales positions by Carver's signal strength, and `buffer` skips small rebalances. Optional `kelly` applies Baker and McHale's shrunk fractional Kelly only for strategies that already pass the verdict.
 - *Error:* the shrinkage factor k* = s*²/(s*² + ((b + 1)/b)²σ²) uses the error σ of the estimated probability.
 - *Warning:* full Kelly with estimated probabilities ruined every run in one study. At twice Kelly, growth falls to the risk-free rate. Test each stake formula on hand-worked bets: one paper's "Kelly" was not Kelly.
 - *Reviews:* [Kelly criterion](literature/kelly-criterion.md), [Baker & McHale](literature/kelly-parameter-uncertainty.md), [Uhrín et al.](literature/sports-betting-strategies.md), [Walsh & Joshi](literature/calibration-sports-betting.md).

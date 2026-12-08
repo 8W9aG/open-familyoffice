@@ -41,6 +41,22 @@ from collections.abc import Mapping, Sequence
 from typing import Any
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
+from open_familyoffice.sizing.rules import (
+    MAX_LEVERAGE as MAX_LEVERAGE,
+)
+from open_familyoffice.sizing.rules import (
+    SIDES as SIDES,
+)
+from open_familyoffice.sizing.rules import (
+    SIZING as SIZING,
+)
+from open_familyoffice.sizing.rules import (
+    WEIGHTS as WEIGHTS,
+)
+from open_familyoffice.sizing.rules import (
+    check_leverage,
+    check_sizing,
+)
 from open_familyoffice.xbrl import NAMES
 
 Parameters = Mapping[str, str | int | float | bool]
@@ -90,9 +106,6 @@ GRAMMAR: dict[str, dict[str, str]] = {
     "forecast": {"y": "node", "x": "nodes", "window": "param", "ahead": "param", "step": "param"},
 }
 RULE = {"score": "node", "when?": "node", "sizing": "sizing", "scale?": "node"}
-SIZING = {"weights": "text", "side": "text", "window?": "param", "top?": "param",
-          "cap?": "param", "gross?": "param", "target_volatility?": "param",
-          "target_variance?": "param"}  # fmt: skip
 # The bars that price reads, and the days that the month inputs count: all, or Monday to Friday.
 DAYS = ("all", "weekdays")
 # What price does with a dividend: leave it out, or reinvest it on its ex-date (#1251).
@@ -104,9 +117,6 @@ NARRATIVE_FIELDS = ("value", "base_value", "upside", "failure_prob", "p_bull", "
 PIOTROSKI_FIELDS = ("score", "bm", "bm_cutoff", "cheap", "market_cap")  # #811
 _FIELD_CHOICES = (("filed", NAMES), ("cup", CUP_FIELDS), ("greenwald", GREENWALD_FIELDS),
                   ("narrative", NARRATIVE_FIELDS), ("piotroski", PIOTROSKI_FIELDS))  # fmt: skip
-WEIGHTS = ("equal", "score", "inverse_volatility")
-SIDES = ("long", "long_short", "sign")
-MAX_LEVERAGE = 10.0  # upper bound on a strategy's declared gross exposure cap (#962)
 
 
 # Fields whose values a module lists that reads the store, so read at check time (#1255, #1532).
@@ -294,30 +304,12 @@ def check(rule: Any, parameters: Parameters, tickers: Sequence[str] | None = Non
     foreign = sorted(set(named_tickers(rule)) - allowed) if allowed is not None else []
     if foreign:
         raise SpecError(f"rule: ticker({foreign[0]}) isn't one of the strategy's tickers or reads")
-    sizing = rule["sizing"]
-    if sizing["weights"] not in WEIGHTS:
-        raise SpecError(f"rule.sizing.weights: one of {', '.join(WEIGHTS)}")
-    if sizing["side"] not in SIDES:
-        raise SpecError(f"rule.sizing.side: one of {', '.join(SIDES)}")
-    if "gross" in sizing and not 0 < float(parameters[sizing["gross"]]) <= MAX_LEVERAGE:
-        raise SpecError(f"rule.sizing.gross: {sizing['gross']} must be in (0, {MAX_LEVERAGE:g}]")
-    if "cap" in sizing and not 0 < float(parameters[sizing["cap"]]) <= 1:
-        raise SpecError(f"rule.sizing.cap: {sizing['cap']} must be in (0, 1]")
-    top = 1.0  # pragma: no mutate, equivalent: with no top, any whole default of at least 1 passes
-    if "top" in sizing:
-        top = float(parameters[sizing["top"]])
-    if not (top.is_integer() and top >= 1):
-        raise SpecError(f"rule.sizing.top: {sizing['top']} must be a whole number, at least 1")
-    targets = [name for name in ("target_volatility", "target_variance") if name in sizing]
-    if len(targets) > 1:
-        raise SpecError("rule.sizing: target_volatility and target_variance can't both be set")
-    if (sizing["weights"] == "inverse_volatility" or targets) and "window" not in sizing:
-        raise SpecError("rule.sizing: inverse_volatility and a target need a window")
+    check_sizing(rule["sizing"], parameters, SpecError)
     return dict(rule)
 
 
 def leverage(raw: Any, rule: Mapping[str, Any] | None, parameters: Parameters) -> float:
-    """Validate a strategy's declared gross cap and check its rule's ``gross`` against it (#962).
+    """Validate a strategy's declared gross cap and check its rule's sizing against it (#962).
 
     Args:
         raw: The strategy YAML's gross cap value (default 1.0).
@@ -325,26 +317,10 @@ def leverage(raw: Any, rule: Mapping[str, Any] | None, parameters: Parameters) -
         parameters: The strategy's parameters.
 
     Returns:
-        The validated gross cap as a float.
-
-    Raises:
-        SpecError: ``raw`` is not a number in ``[1, MAX_LEVERAGE]``, or ``rule.sizing.gross``
-            exceeds it.
+        The validated gross cap as a float. :func:`sizing.rules.check_leverage` raises
+        :class:`SpecError` when ``raw`` is out of ``[1, MAX_LEVERAGE]`` or a sizing cap exceeds it.
     """
-    if (
-        isinstance(raw, bool)
-        or not isinstance(raw, int | float)
-        or not (1 <= float(raw) <= MAX_LEVERAGE)
-    ):
-        raise SpecError(f"leverage must be a number in [1, {MAX_LEVERAGE:g}]")
-    cap = float(raw)
-    if (
-        rule is not None
-        and "gross" in rule["sizing"]
-        and float(parameters[rule["sizing"]["gross"]]) > cap
-    ):
-        raise SpecError(f"rule.sizing.gross exceeds leverage {cap:g}")
-    return cap
+    return check_leverage(raw, rule, parameters, SpecError)
 
 
 def _found(rule: Any, op: str, key: str) -> set[str]:

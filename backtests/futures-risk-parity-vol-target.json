@@ -2,7 +2,7 @@
   "strategy": "futures-risk-parity-vol-target",
   "fingerprint": "3fcd6c5632094cedd8bd46cc61a97054982774906b0827df3cb3ab7a6bcffb57",
   "context": "9b05860f1e476381e94f2822bc41e740ffd81eef20562ec68eea74069ef91881",
-  "run": "2026-12-08T07:26:33.666168+00:00",
+  "run": "2026-12-08T20:04:05.631404+00:00",
   "start": "2000-12-19T05:00:00+00:00",
   "end": "2026-12-08T05:00:00+00:00",
   "periods": 6560,
@@ -16,7 +16,7 @@
     {
       "name": "deflated Sharpe ratio",
       "passed": false,
-      "reason": "DSR 0.802 against the level 0.95, over 5 trial(s)"
+      "reason": "DSR 0.749 against the level 0.95, over 6 trial(s)"
     },
     {
       "name": "StepM",
@@ -646,7 +646,7 @@
     "mean gross exposure": 1.6482833421453664,
     "time in market": 1.0,
     "capital efficiency": 0.018048121449246536,
-    "dsr": 0.8018755176992447,
+    "dsr": 0.7490744711102604,
     "sharpe": 0.03019758798799696,
     "sharpe, excess": 0.018661290237711493,
     "beta, benchmark": 0.759751336165981,

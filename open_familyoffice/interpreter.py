@@ -26,7 +26,7 @@ from typing import Any
 
 import numpy as np
 
-from open_familyoffice.bartime import per_year, per_year_stamps
+from open_familyoffice.bartime import per_year
 from open_familyoffice.change_moments import OPS, moment
 from open_familyoffice.feed import Readings as Feed
 from open_familyoffice.interpreter_context import (
@@ -43,6 +43,7 @@ from open_familyoffice.interpreter_context import (
     event_window,
 )
 from open_familyoffice.regimes.scale import scaled
+from open_familyoffice.sizing.weights import size as size
 from open_familyoffice.spec import EVENT_WINDOWS, PAIRS, WINDOWED, Parameters
 
 __all__ = [
@@ -309,154 +310,6 @@ def _cross_section(op: str, child: Node, ctx: Context, back: int) -> float:
     return rank if op == "rank" else rank / len(others)
 
 
-# Sizing
-
-
-def _volatility(ctx: Context, shares: Mapping[str, float], window: int) -> float:
-    """The annual volatility of a book of ``shares`` over the last ``window`` bars.
-
-    Args:
-        ctx: The reading.
-        shares: Each ticker's share.
-        window: The window, in bars, at least 2.
-
-    Returns:
-        The volatility.
-
-    Raises:
-        Short: Any held ticker lacks ``window + 1`` nonzero prices.
-    """
-    book = np.zeros(window, dtype=float)
-    # Accumulate each ticker's trailing one-bar returns in NumPy using cached prices.
-    for ticker, w in shares.items():
-        prices = np.asarray(
-            _window_slice({"price": {}}, window + 1, replace(ctx, ticker=ticker), 0), dtype=float
-        )
-        if bool(np.any(prices[:-1] == 0.0)):
-            raise Short
-        book += w * (prices[1:] / prices[:-1] - 1.0)
-    stamps = ctx.bar_stamps(next(iter(shares)))
-    return float(np.std(book, ddof=1)) * math.sqrt(per_year_stamps(stamps))
-
-
-def size(scores: Mapping[str, float], ctx: Context, sizing: Mapping[str, Any]) -> dict[str, float]:
-    """Turn the held tickers' scores into shares, by the rule's sizing.
-
-    - ``long``: the top ``top`` scores, or every ticker, long.
-    - ``long_short``: the top ``top`` long and the bottom ``top`` short, or every ticker
-      above the scores' mean long and every one below it short. Each side gets half the
-      gross.
-    - ``sign``: every ticker with a score above 0 long and every one below 0 short, or the
-      ``top`` highest and the ``top`` lowest of them. Each side's share of the gross is its
-      share of the tickers held, so equal weights give each ticker the same share. Unlike
-      ``long_short``, it can hold one ticker, whose score is its own mean (#821).
-    - ``weights``: ``equal``, ``score`` or ``inverse_volatility``. ``score`` is the distance
-      of the score from 0 (long and sign) or from the mean (long-short). A long ticker's score must
-      be above 0. ``inverse_volatility`` is 1/σ of the ticker's one-bar changes over
-      ``window``.
-    - ``cap`` caps each share, and the rest stays in cash. ``target_volatility`` scales the
-      book down to that annual volatility on its last ``window`` bars, never up.
-      ``target_variance`` scales it by c/σ² instead, with σ² the annual variance on the same
-      bars, as Moreira and Muir do (#822), never up.
-
-    Args:
-        scores: Each held ticker's score.
-        ctx: The reading.
-        sizing: The rule's sizing.
-
-    Returns:
-        Each ticker's share. The shares' absolute values sum to at most ``gross``.
-    """
-    top = int(ctx.number(sizing["top"])) if "top" in sizing else None
-    gross = ctx.number(sizing["gross"]) if "gross" in sizing else 1.0
-    sides, centre = _sides(scores, sizing["side"], top, gross)
-    out: dict[str, float] = {}
-    # Within a side, each ticker's share is its weight over the side's total weight.
-    for chosen, budget in sides:
-        basis = {}
-        for t in chosen:
-            try:
-                basis[t] = _basis(t, scores[t], centre, ctx, sizing)
-            except Short:
-                continue
-        basis = {t: b for t, b in basis.items() if b > 0}
-        total = sum(basis.values())
-        for t, b in basis.items():
-            out[t] = budget * b / total
-    # The cap and the volatility target only shrink shares, so the gross can't grow.
-    if "cap" in sizing:
-        cap = ctx.number(sizing["cap"])
-        out = {t: math.copysign(min(abs(w), cap), w) for t, w in out.items()}
-    for name, power in (("target_volatility", 1), ("target_variance", 2)):
-        if name not in sizing or not out:
-            continue
-        try:
-            vol = _volatility(ctx, out, int(ctx.number(sizing["window"])))
-        except Short:
-            return {}
-        if vol > 0:
-            scale = min(1.0, ctx.number(sizing[name]) / vol**power)
-            out = {t: w * scale for t, w in out.items()}
-    return out
-
-
-def _sides(scores: Mapping[str, float], side: str, top: int | None,
-           gross: float) -> tuple[list[tuple[list[str], float]], float]:  # fmt: skip
-    """The tickers on each side of the book, each side's signed budget, and the centre.
-
-    Args:
-        scores: Each held ticker's score.
-        side: "long", "long_short" or "sign".
-        top: How many to hold on each side, or None for all.
-        gross: The gross exposure.
-
-    Returns:
-        Each side as its tickers and its budget, and the score that weighs 0: 0 for long and
-        sign, the scores' mean for long-short.
-    """
-    order = sorted(scores, key=lambda t: (-scores[t], t))
-    if side == "long":
-        return [(order[:top], gross)], 0.0
-    if side == "sign":
-        longs = [t for t in order if scores[t] > 0][:top]
-        shorts = [t for t in order if scores[t] < 0][::-1][:top]
-        held = len(longs) + len(shorts)
-        if not held:
-            return [], 0.0
-        return [(longs, gross * len(longs) / held), (shorts, -gross * len(shorts) / held)], 0.0
-    centre = statistics.fmean(scores.values()) if scores else 0.0
-    if top is None:
-        longs = [t for t in order if scores[t] > centre]
-        shorts = [t for t in order if scores[t] < centre]
-    else:
-        n = min(top, len(order) // 2)
-        longs, shorts = order[:n], order[len(order) - n :]
-    return [(longs, gross / 2), (shorts, -gross / 2)], centre
-
-
-def _basis(ticker: str, score: float, centre: float, ctx: Context,
-           sizing: Mapping[str, Any]) -> float:  # fmt: skip
-    """A ticker's weight before its side's shares are scaled to the side's budget.
-
-    Args:
-        ticker: The ticker.
-        score: Its score.
-        centre: The score that weighs 0: 0 for long and sign, the mean for long-short.
-        ctx: The reading.
-        sizing: The rule's sizing.
-
-    Returns:
-        The weight. A weight of 0 or below leaves the ticker out.
-    """
-    if sizing["weights"] == "equal":
-        return 1.0
-    if sizing["weights"] == "score":
-        return score - centre if sizing["side"] == "long" else abs(score - centre)
-    vol = _windowed("volatility", {"price": {}}, int(ctx.number(sizing["window"])),
-                    replace(ctx, ticker=ticker), 0)  # fmt: skip
-    return 1 / vol if vol > 0 else 0.0
-
-
 def interpret(rule: Mapping[str, Any], tickers: Sequence[str],
               parameters: Parameters) -> Callable[[Feed, datetime], dict[str, float]]:  # fmt: skip
     """The ``targets(data, now)`` function of a checked rule.
@@ -494,6 +347,7 @@ def interpret(rule: Mapping[str, Any], tickers: Sequence[str],
                 continue
             if math.isfinite(score):
                 scores[ticker] = score
-        return scaled(rule.get("scale"), size(scores, ctx, rule["sizing"]), ctx, value)
+        out = size(scores, ctx, rule["sizing"], score_node=rule["score"], eval_node=value)
+        return scaled(rule.get("scale"), out, ctx, value)
 
     return targets

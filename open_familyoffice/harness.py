@@ -68,6 +68,7 @@ from open_familyoffice.ready import visible_records
 from open_familyoffice.runs import Run as Run
 from open_familyoffice.schedule import bar_horizon, due
 from open_familyoffice.searched import searched
+from open_familyoffice.sizing.weights import apply_buffer, buffer_of
 from open_familyoffice.spreads import lagged, monthly
 from open_familyoffice.strategies import (
     Data,
@@ -344,12 +345,12 @@ def strategy_policy(registry: Registry, strategy: Strategy, records: Records,
     first = releases(delays := backfill(bar_horizon(strategy.horizon)))  # once, #1074, #1229
     earnings_cache: EarningsCache = {}
 
-    def policy(now: datetime, _drifted: dict[str, float]) -> dict[str, float]:
-        """The strategy's checked targets at ``now``.
+    def policy(now: datetime, drifted: dict[str, float]) -> dict[str, float]:
+        """The strategy's checked targets at ``now``, buffered when configured (#1429).
 
         Args:
             now: The time.
-            _drifted: Unused: a strategy sets its weights itself.
+            drifted: Weights drifted to ``now``, read only when a trading buffer is set.
 
         Returns:
             The targets.
@@ -357,7 +358,10 @@ def strategy_policy(registry: Registry, strategy: Strategy, records: Records,
         lazy = Lazy(shown, now, read, delays, events=ev)
         data = Data(registry, lazy, lambda src: first(wanted[src], src.dataset), earnings_cache,
                     now)  # fmt: skip
-        return checked(strategy, targets(data, now))
+        out = checked(strategy, targets(data, now))
+        if (buf := buffer_of(strategy)) is not None:
+            return checked(strategy, apply_buffer(out, drifted, buf, strategy.leverage))
+        return out
 
     return policy
 
