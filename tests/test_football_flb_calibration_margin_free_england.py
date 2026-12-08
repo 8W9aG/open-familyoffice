@@ -1,4 +1,4 @@
-"""Tests for open_familyoffice.strategies.football_flb_calibration_margin_free_england."""
+"""Tests for open_familyoffice.strategies.football.football_flb_calibration_margin_free_england."""
 
 from __future__ import annotations
 
