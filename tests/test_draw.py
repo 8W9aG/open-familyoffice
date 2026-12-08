@@ -10,7 +10,7 @@ import pytest
 from click.testing import CliRunner
 
 from open_familyoffice import draw as d
-from open_familyoffice.draw_markets import markets_of, priced, strategy_horizons
+from open_familyoffice.research.markets import markets_of, priced, strategy_horizons
 from open_familyoffice.units import (
     PREDICTION,
     SHARED_POOL,
