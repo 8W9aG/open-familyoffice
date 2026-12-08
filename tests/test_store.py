@@ -306,6 +306,123 @@ def test_state_is_written_into_a_store_whose_folders_don_t_exist_yet(tmp_path):
     assert (tmp_path / "a" / "b" / "state.json").exists()
 
 
+def _journal(root):
+    return [json.loads(line) for line in (root / "state.jsonl").read_text().splitlines()]
+
+
+def _swaps(monkeypatch):
+    """Count each swap of a new ``state.json``."""
+    swaps, real = [], store_module.os.replace
+    monkeypatch.setattr(store_module.os, "replace", lambda a, b: (swaps.append(b), real(a, b)))
+    return swaps
+
+
+def test_a_batch_writes_the_state_once_however_many_series_it_pulls(tmp_path, monkeypatch):
+    # Counts, not seconds: the cost of one pull must not grow with the series before it (#2229).
+    swaps, store, sizes = _swaps(monkeypatch), Store(tmp_path), [0]
+    sources = [Source("prices", f"S{i:04}") for i in range(500)]
+    with store.batch():
+        for source in sources:
+            store.pulled(source, NOW)
+            sizes.append((tmp_path / "state.jsonl").stat().st_size)
+            assert store.last_pull(source) == NOW
+        assert swaps == [] and not (tmp_path / "state.json").exists()
+    assert len({b - a for a, b in zip(sizes, sizes[1:], strict=False)}) == 1  # the same each time
+    assert swaps == [tmp_path / "state.json"]
+    assert not (tmp_path / "state.jsonl").exists()
+    state = json.loads((tmp_path / "state.json").read_text())
+    assert state == {"pulls": {f"prices/{s.symbol}": NOW.isoformat() for s in sources},
+                     "actions": {}}  # fmt: skip
+
+
+def test_a_batch_reads_the_state_from_memory(tmp_path, monkeypatch):
+    store = Store(tmp_path)
+    store.pulled(SPY, NOW)
+    with store.batch(), monkeypatch.context() as patch:
+        patch.setattr(store, "_state", lambda: pytest.fail("read the disk"))
+        assert store.last_pull(SPY) == NOW
+        store.acted("strategies", "hold", LATER)
+        assert store.last_action("strategies", "hold") == LATER
+
+
+def test_a_cut_off_batch_keeps_its_finished_pulls(tmp_path, monkeypatch):
+    store, other = Store(tmp_path), Source("fred", "DGS10")
+    store.pulled(SPY, NOW)
+    batch = store.batch()
+    batch.__enter__()  # never left, as when the process is stopped
+    store.pulled(SPY, LATER)
+    store.acted("strategies", "hold", LATER)
+    assert _journal(tmp_path) == [
+        {"section": "pulls", "name": "yahoo-finance/SPY", "at": LATER.isoformat()},
+        {"section": "actions", "name": "strategies/hold", "at": LATER.isoformat()},
+    ]
+    with (tmp_path / "state.jsonl").open("a") as f:
+        f.write('{"at": "2026-')  # the write that was cut off
+    reopened = Store(tmp_path)
+    assert reopened.last_pull(SPY) == LATER
+    assert reopened.last_action("strategies", "hold") == LATER
+    with reopened.batch():  # folds the old journal in first, so no line joins the cut one
+        assert not (tmp_path / "state.jsonl").exists()
+        assert reopened.last_pull(SPY) == LATER
+        reopened.pulled(other, LATER)
+        assert len(_journal(tmp_path)) == 1
+    assert Store(tmp_path).last_pull(SPY) == Store(tmp_path).last_pull(other) == LATER
+
+
+def test_a_write_outside_a_batch_folds_a_left_journal_and_wins_over_it(tmp_path):
+    cut = Store(tmp_path)
+    batch = cut.batch()
+    batch.__enter__()
+    cut.pulled(SPY, NOW)
+    cut.acted("strategies", "hold", NOW)
+    Store(tmp_path).pulled(SPY, LATER)
+    assert not (tmp_path / "state.jsonl").exists()
+    assert Store(tmp_path).last_pull(SPY) == LATER
+    assert Store(tmp_path).last_action("strategies", "hold") == NOW
+
+
+def test_an_error_in_a_batch_still_writes_what_was_done(tmp_path):
+    store = Store(tmp_path)
+    with pytest.raises(RuntimeError, match="stopped"), store.batch():
+        store.pulled(SPY, NOW)
+        raise RuntimeError("stopped")
+    assert "yahoo-finance/SPY" in (tmp_path / "state.json").read_text()
+    assert not (tmp_path / "state.jsonl").exists()
+    store.pulled(SPY, LATER)  # the batch is over, so this writes at once
+    assert LATER.isoformat() in (tmp_path / "state.json").read_text()
+
+
+def test_a_batch_in_a_batch_is_part_of_the_outer_one(tmp_path, monkeypatch):
+    swaps, store = _swaps(monkeypatch), Store(tmp_path)
+    with store.batch():
+        with store.batch():
+            store.pulled(SPY, NOW)
+        assert swaps == [] and store.last_pull(SPY) == NOW
+        store.acted("strategies", "hold", NOW)
+    assert len(swaps) == 1
+    assert Store(tmp_path).last_action("strategies", "hold") == NOW
+
+
+def test_a_batch_with_no_update_writes_nothing(tmp_path):
+    with Store(tmp_path / "new").batch():
+        pass
+    assert not (tmp_path / "new").exists()
+
+
+def test_two_batches_on_one_root_keep_each_other_s_updates(tmp_path):
+    # Two backtests can share the local cache. The first to end removes the journal of both.
+    one, two, other = Store(tmp_path), Store(tmp_path), Source("fred", "DGS10")
+    with one.batch():
+        one.pulled(SPY, NOW)
+        with two.batch():
+            two.pulled(other, NOW)
+            (tmp_path / "state.jsonl").unlink()  # even when the other's fold missed the line
+            one.acted("strategies", "hold", NOW)
+    end = Store(tmp_path)
+    assert end.last_pull(SPY) == end.last_pull(other) == NOW
+    assert end.last_action("strategies", "hold") == NOW
+
+
 def test_hourly_bars_are_a_series_of_their_own(tmp_path):
     store = Store(tmp_path)
     store.record(SPY, [Bar("2026-01-02T05:00:00+00:00", {"Close": 1.0})], NOW)
