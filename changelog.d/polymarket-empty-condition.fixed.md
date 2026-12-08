@@ -1,1 +1,0 @@
-- Fixed `open_familyoffice/polymarket.py::series_markets` keeping a market that Gamma lists with no condition id. A series pull then asked the Data API for `condition=` and stopped on HTTP 400.

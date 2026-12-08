@@ -1,1 +1,0 @@
-- Cache `earnings.release_bars` in `strategies.Data.earnings` across unchanged filing lists during harness evaluation so multi-stock daily PEAD strategies run in seconds instead of hours.
