@@ -552,7 +552,6 @@ def test_ticker_runs_passes_bar_horizon_to_aligned_market(monkeypatch):
 
     def spy_align(r, recs, ticker, mkt, at, settings, bars="daily"):
         seen.append(bars)
-        return None
 
     monkeypatch.setattr(benchmarks, "aligned_market", spy_align)
     assert benchmarks._ticker_runs(reg, {}, "SPY", m, AT, Settings(FREE), "hourly") is None
