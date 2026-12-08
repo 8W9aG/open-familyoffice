@@ -400,6 +400,15 @@ def test_table_parsing_scales_blanks_negative_equity_and_pro_forma_fallback():
     assert spinoff_sections.extract(at_end) == {PRO_FORMA_DEBT: 25_000_000.0}
 
 
+def test_a_long_run_of_digits_is_read_once():
+    # A read from each digit would take minutes, over the test's time limit.
+    for run in ("1" * 200_000, "1," * 100_000, "1,," * 70_000):
+        assert spinoff_sections.incentive_share("", run) is None
+    plan = "1,250,000 shares of our common stock are reserved for issuance"
+    words = "We will have outstanding 10,000,000 shares of common stock"
+    assert spinoff_sections.incentive_share(words, plan) == 0.125
+
+
 def test_incentive_share_variants_and_bounds():
     filler = " ".join(["plan"] * 45)
     # Pattern 3: "<N> shares of common stock reserved for issuance" + "will have outstanding".

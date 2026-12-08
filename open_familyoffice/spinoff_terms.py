@@ -136,7 +136,8 @@ def _number(words: str) -> float | None:
     words = words.strip().lower()
     fraction = re.search(r"\((\d+)\s*/\s*(\d+)\)", words)
     if fraction:
-        return int(fraction.group(1)) / int(fraction.group(2))
+        below = int(fraction.group(2))
+        return int(fraction.group(1)) / below if below else None
     if not words:
         return 1.0
     if re.fullmatch(r"\d+(?:\.\d+)?", words):
@@ -147,16 +148,19 @@ def _number(words: str) -> float | None:
     return float(WORDS[words]) if words in WORDS else None
 
 
-def _seconds(day: str) -> float:
+def _seconds(day: str) -> float | None:
     """A date such as "February 12, 2025", at 00:00 UTC, in seconds since 1970.
 
     Args:
         day: The date, with the month's full name.
 
     Returns:
-        The time.
+        The time, or None when the calendar has no such day, such as "February 30, 2025".
     """
-    return datetime.strptime(day, "%B %d, %Y").replace(tzinfo=UTC).timestamp()
+    try:
+        return datetime.strptime(day, "%B %d, %Y").replace(tzinfo=UTC).timestamp()
+    except ValueError:
+        return None
 
 
 def terms(words: str) -> dict[str, float]:
@@ -181,8 +185,9 @@ def terms(words: str) -> dict[str, float]:
             break
     for name, patterns in ((RECORD, RECORD_TEXT), (DISTRIBUTION, DISTRIBUTION_TEXT)):
         stated = [m for m in (p.search(words) for p in patterns) if m]
-        if stated:
-            found[name] = _seconds(min(stated, key=lambda m: m.start()).group(1))
+        when = _seconds(min(stated, key=lambda m: m.start()).group(1)) if stated else None
+        if when is not None:
+            found[name] = when
     percent = PERCENT_TEXT.search(words)
     if percent:
         found[DISTRIBUTED] = float(percent.group(1)) / 100
