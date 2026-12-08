@@ -20,7 +20,8 @@ and ``month_end`` count calendar days (#1203), and ``forecast`` fits past OLS (#
 Ticker inputs read ``filed`` (#828), ``text`` (#1255), ``insider`` (#908), ``views`` (#1334),
 ``emotion`` (#1986) and ``cup`` (#1912). They also read ``carry`` (#1415), ``earnings`` (#915),
 ``greenwald`` (#806), ``piotroski`` (#811) and ``member`` (#865). ``regime`` and ``calm`` read
-the market's condition from :mod:`conditions` (#1532). Each other node reads children
+the market's condition from :mod:`conditions` (#1532). ``log_range``, ``overnight_news`` and
+``panel_forecast`` are in :mod:`overnight` (#2092). Each other node reads children
 at offset ``back``. :func:`interpreter.interpret` reads only ``data`` up to ``now``, so no rule
 looks ahead.
 
@@ -103,6 +104,11 @@ GRAMMAR: dict[str, dict[str, str]] = {
     "percentile": {"of": "node"},
     **{op: {"of": "node", "window": "param"} for op in WINDOWED},
     **{op: {"a": "node", "b": "node"} for op in PAIRS},
+    "exp": {"of": "node"},
+    "log_range": {},  # the log of the variance that the bar's high and low give (#2092)
+    "overnight_news": {},  # the night's news about the ticker, against its normal nights (#2092)
+    "panel_forecast": {"y": "node", "x": "nodes", "from": "param", "least": "param",
+                       "step": "param"},  # one regression over all the tickers (#2092)
     "forecast": {"y": "node", "x": "nodes", "window": "param", "ahead": "param", "step": "param"},
 }
 RULE = {"score": "node", "when?": "node", "sizing": "sizing", "scale?": "node"}
@@ -254,6 +260,10 @@ def _check_op(op: str, args: Mapping[str, Any], parameters: Parameters, where: s
         from open_familyoffice.piotroski_reads import check_params as check_piotroski
 
         check_piotroski(args, parameters, where)
+    if op == "panel_forecast":
+        from open_familyoffice.overnight.panel import check_params as check_panel
+
+        check_panel(args, parameters, where)
     if op == "cot":
         from open_familyoffice.cot import field_error  # cot imports units.Source
 

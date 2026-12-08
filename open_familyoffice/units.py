@@ -45,6 +45,7 @@ from open_familyoffice.fields import (
     parameters,
     read_fields,
 )
+from open_familyoffice.overnight import opens
 from open_familyoffice.pairs import FX, Rates, rates
 from open_familyoffice.quotes import Spread, spread
 from open_familyoffice.spec import MAX_LEVERAGE
@@ -188,6 +189,7 @@ class Strategy:
     source: source_dates.Source | None = None  # its paper and that paper's dates (#1342)
     reads: tuple[str, ...] = ()  # tickers the rule reads with ticker() but never trades (#1411)
     model: model_spec.ModelSpec | None = None  # language model provenance and O10 date (#800)
+    fill: str = opens.AT_CLOSE  # the price of the day's bar that its orders fill at (#2092)
 
 
 @dataclass(frozen=True)
@@ -340,7 +342,7 @@ def _strategy(path: Path, data: Any) -> Strategy:
     """
     f = read_fields(path, data, {"name", "description", "horizon", "status", "tickers"},
                 {"reads", "datasets", "parameters", "rule", "edges", "search", "benchmark",
-                 "leverage", "family", "wanted", "source", "model"})  # fmt: skip
+                 "leverage", "family", "wanted", "source", "model", "fill"})  # fmt: skip
     tickers = ids(path, "tickers", f["tickers"])
     if not tickers:
         raise RegistryError(f"{path}: tickers names no ticker")
@@ -368,12 +370,11 @@ def _strategy(path: Path, data: Any) -> Strategy:
                     _sources(path, "datasets", f.get("datasets", []), 0), named, rule=rule,
                     edges=reliance.parse(path, f.get("edges", [])),
                     search=search.parse(path, f.get("search", {}), named),
-                    benchmark=benchmark, leverage=leverage,
+                    benchmark=benchmark, leverage=leverage, fill=opens.parse(path, f, rule),
                     family=families.parse(path, f.get("family")),
                     wanted=wanted.parse(path, f.get("wanted", [])),
                     source=source_dates.parse(path, f.get("source")),
-                    reads=reads,
-                    model=model_spec.parse(path, f.get("model")))  # fmt: skip
+                    reads=reads, model=model_spec.parse(path, f.get("model")))  # fmt: skip
 
 
 def _portfolio(path: Path, data: Any) -> Portfolio:
@@ -480,6 +481,7 @@ def load(root: Path = REGISTRY) -> Registry:
                 raise RegistryError(f"strategies/{s.id}: benchmark {s.benchmark} can't be traded")
         families.check(reg.strategies, s)
         check_margin(s, reg.tickers)
+        opens.check(reg, s)
         for ticker in s.tickers:
             reg.tickers[ticker].strategies.append(s.id)
         for dataset in dict.fromkeys(d.dataset for d in s.datasets):

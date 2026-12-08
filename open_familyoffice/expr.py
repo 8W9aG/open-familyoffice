@@ -452,6 +452,7 @@ def schema() -> dict[str, Any]:
         The JSON Schema mapping written to ``registry/strategy.schema.json``.
     """
     from open_familyoffice import model_spec, source_dates
+    from open_familyoffice.overnight.opens import FILLS
     from open_familyoffice.units import HORIZONS, STATUSES
     from open_familyoffice.wanted import ACCESS, IMPACTS
 
@@ -484,6 +485,7 @@ def schema() -> dict[str, Any]:
             "edges": {"type": "array", "items": {"type": "object"}},
             "search": {"type": "object",
                        "additionalProperties": {"type": "array", "minItems": 2, "items": scalar}},
+            "fill": {"type": "string", "enum": list(FILLS)},
             "leverage": {"type": "number", "minimum": 1, "maximum": spec.MAX_LEVERAGE},
             "wanted": {"type": "array", "items": wanted},
             "source": source_dates.schema(text), "model": model_spec.schema(text),

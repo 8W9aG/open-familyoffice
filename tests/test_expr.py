@@ -24,6 +24,12 @@ PARAMS = {
 
 # Every operator in spec.GRAMMAR tested in both expression form and canonical tree form.
 OPERATOR_CASES = [
+    ("exp(log_range)", {"exp": {"of": {"log_range": {}}}}),
+    ("log_range", {"log_range": {}}),
+    ("overnight_news", {"overnight_news": {}}),
+    ("panel_forecast(log_range, [overnight_news], day, n, k)", {"panel_forecast": {
+        "y": {"log_range": {}}, "x": [{"overnight_news": {}}], "from": "day", "least": "n",
+        "step": "k"}}),
     ("price", {"price": {}}),
     ("price()", {"price": {}}),
     ("price(weekdays)", {"price": {"days": "weekdays"}}),

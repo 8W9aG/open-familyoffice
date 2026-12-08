@@ -26,6 +26,7 @@ from open_familyoffice.bartime import acting, event_stamps, hours, in_window, mo
 from open_familyoffice.cot import DATASET as COT_DATASET
 from open_familyoffice.feed import Readings as Feed
 from open_familyoffice.fetchers import BACKFILL
+from open_familyoffice.overnight import reads as nights
 from open_familyoffice.spec import EVENT_WINDOWS, GRAMMAR, MONTH_DAYS, Parameters
 from open_familyoffice.store import KNOWN
 from open_familyoffice.tracks import _extend_track as _extend_track
@@ -34,7 +35,7 @@ from open_familyoffice.tracks import _Track as _Track
 CLOSE, VALUE = "Close", "value"  # the fields that price and series read by default
 # The inputs that read one value at each of the ticker's bars with a close (#1074, #1188).
 BAR_INPUTS = ("price", "clock", *MONTH_DAYS, "insider", "views", "carry", "since",
-              *EVENT_WINDOWS, "ticker", "emotion", "cup", "regime", "calm")  # fmt: skip
+              *EVENT_WINDOWS, "ticker", "emotion", "cup", "regime", "calm", *nights.INPUTS)  # fmt: skip
 INPUTS = ("series", "filed", "text", "cot", "earnings", "greenwald", "narrative", "piotroski",
           "member", *(op for op in BAR_INPUTS if op not in EVENT_WINDOWS))  # fmt: skip
 # Seconds after its time, the day's end, that a views bar with no known release is public.
@@ -303,10 +304,8 @@ class Context:
             args: The input's fields.
 
         Returns:
-            The values, oldest first, and the visible count. On the ticker's bars, ``series`` is
-            :meth:`aligned`; at ``asof``, only values visible then count. ``ticker`` uses
-            ``pair_reads``, ``views`` uses :meth:`views`, and ``carry``/``emotion``/``cup``/
-            ``greenwald``/``piotroski`` delegate to their read helpers.
+            The values, oldest first, and the visible count. On the ticker's bars, ``series``
+            is :meth:`aligned`. At ``asof``, only the values visible then count.
         """
         if op == "ticker":  # another ticker's close, on this ticker's bars (#1188)
             return pair_reads.aligned(self, args["id"])
@@ -315,7 +314,7 @@ class Context:
                     "field": args["field"]}  # fmt: skip
             op = "series"
         if op in ("views", "carry", "emotion", "cup", "greenwald", "narrative", "piotroski",
-                  "regime", "calm"):  # fmt: skip
+                  "regime", "calm", *nights.INPUTS):  # fmt: skip
             from open_familyoffice import piotroski_reads, regimes
 
             xs = (self.views() if op == "views" else fxcarry.on_bars(self) if op == "carry"
@@ -324,6 +323,7 @@ class Context:
                   else dcf_reads.read(self, args) if op == "narrative"
                   else piotroski_reads.read(self, args) if op == "piotroski"
                   else emotion_reads.on_bars(self, args["name"]) if op == "emotion"
+                  else nights.read(self, op) if op in nights.INPUTS
                   else regimes.reads.on_bars(self, op, args["model"]))  # fmt: skip
             return xs, len(xs)
         if op == "series" and self.on_bars:
