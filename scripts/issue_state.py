@@ -11,6 +11,7 @@ integration links each issue, and this script finds the Linear issue from that l
     python3 scripts/issue_state.py --blocked-by 3372 3371
     python3 scripts/issue_state.py --claim 3371 [--reply 20261124T194025Z]
     python3 scripts/issue_state.py --claim-release v0.5.0
+    python3 scripts/issue_state.py --release-ticket v0.5.0 "In Review" --version v0.6.0 --link <PR>
     python3 scripts/issue_state.py --unclaim 3371
     python3 scripts/issue_state.py --whoami
 
@@ -44,7 +45,12 @@ consecutive hours is relinquished (#2125) and another agent may take it over ato
 reply has its own branch, so one agent resumes it. `--claim-release <tag>` claims the
 release that follows ``<tag>``. A release claim has no issue for progress updates. It is
 relinquished 24 hours after it was made, when no release PR is open and ``<tag>`` is still
-the latest published release (#2166). `--unclaim <number>` deletes the issue's claim branches
+the latest published release (#2166). A won release claim opens the release's Linear
+ticket, ``Release after <tag>``, In Progress, or reuses it when it exists (#2131).
+`--release-ticket <tag> <state>` moves that ticket to ``<state>``. ``--version`` adds the
+new version to its title, and each ``--link`` adds a URL to its description once. Without
+LINEAR_API_KEY or a Linear team, both print a notice and the release goes on.
+`--unclaim <number>` deletes the issue's claim branches
 after its PR merges. `--whoami` prints this agent's ID, which each claim and comment names.
 Setting a state needs LINEAR_API_KEY. The check needs the GitHub CLI (`gh`). The
 `work-an-issue` skill says when to call this script.
@@ -73,7 +79,6 @@ from claims import (  # noqa: E402
 )
 from issue_comments import asked, claimant, is_relinquished  # noqa: E402
 from labinacan.config import config  # noqa: E402  (claims points it at this repository)
-from release_claims import claim_release  # noqa: E402
 from repo_config import automatic_workflows  # noqa: E402
 
 REPO = config().repo
@@ -448,8 +453,11 @@ def main() -> None:
         return
     if args[:1] == ["--claim"] and len(args) in (2, 4) and args[2:3] in ([], ["--reply"]):
         sys.exit(claim_issue(args[1], args[3] if len(args) == 4 else None))
-    if args[:1] == ["--claim-release"] and len(args) == 2:
-        sys.exit(claim_release(args[1]))
+    if args[:1] in (["--claim-release"], ["--release-ticket"]):
+        # Imported here: release_ticket imports this module for its Linear calls.
+        from release_ticket import release_command  # noqa: PLC0415
+
+        sys.exit(release_command(sys.argv[1:]))
     if args[:1] == ["--unclaim"] and len(args) == 2:
         print("\n".join(unclaim(args[1])) or f"#{args[1]}: no claim branch")
         return
@@ -462,7 +470,7 @@ def main() -> None:
             " | --muse-check <number>..."
             " | --release <tag> [--dry-run] | --blocked-by <issue> <blocker>"
             " | --claim <number> [--reply <time>] | --claim-release <tag> | --unclaim <number>"
-            " | --whoami"
+            " | --release-ticket <tag> <state> [--version <v>] [--link <url>]... | --whoami"
         )
     if state == "In Progress" and not check(numbers):
         sys.exit("Refused: work only on eligible issues (see the docstring).")

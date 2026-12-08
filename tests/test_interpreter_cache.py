@@ -5,7 +5,7 @@ from datetime import datetime, timedelta
 import numpy as np
 import pytest
 
-from open_familyoffice import bartime, feed, interpreter, portfolio_weights, portfolios
+from open_familyoffice import bartime, feed, interpreter, portfolio_weights, portfolios, tracks
 from open_familyoffice.actions import basis
 from open_familyoffice.store import Bar
 from open_familyoffice.units import Source
@@ -27,39 +27,39 @@ def test_extend_track_appends_in_place_and_resets_on_replace_or_mutation():
     b2 = Bar("2024-01-03T00:00:00+00:00", {"Close": 12.0})
     bars: list[Bar] = []
     # Start empty (seen == 0), then append in place without rescanning the prefix.
-    assert interpreter._extend_track(history, ("k",), bars, extract) == []
+    assert tracks._extend_track(history, ("k",), bars, extract) == []
     bars.append(b0)
-    assert interpreter._extend_track(history, ("k",), bars, extract) == [10.0]
+    assert tracks._extend_track(history, ("k",), bars, extract) == [10.0]
     bars.extend([b1, b2])
-    assert interpreter._extend_track(history, ("k",), bars, extract) == [10.0, 11.0, 12.0]
+    assert tracks._extend_track(history, ("k",), bars, extract) == [10.0, 11.0, 12.0]
     # Re-reading at unchanged length does zero extraction work.
-    assert interpreter._extend_track(history, ("k",), bars, extract) == [10.0, 11.0, 12.0]
+    assert tracks._extend_track(history, ("k",), bars, extract) == [10.0, 11.0, 12.0]
     assert calls == [0, 1, 2]
     # Replacing the list (as Basis does on a split/revision) triggers a full extract.
-    assert interpreter._extend_track(history, ("k",), [b0, b1], extract) == [10.0, 11.0]
+    assert tracks._extend_track(history, ("k",), [b0, b1], extract) == [10.0, 11.0]
     assert calls == [0, 1, 2, 2]
     # Starting non-empty caches bars[0] as first so an in-place append only extracts the new tail.
     calls3: list[int] = []
     bars3 = [b0, b1]
-    assert interpreter._extend_track(
+    assert tracks._extend_track(
         history, ("k3",), bars3, lambda bs: calls3.append(len(bs)) or [1.0] * len(bs)
     ) == [1.0, 1.0]
     bars3.append(b2)
-    assert interpreter._extend_track(
+    assert tracks._extend_track(
         history, ("k3",), bars3, lambda bs: calls3.append(len(bs)) or [1.0] * len(bs)
     ) == [1.0, 1.0, 1.0]
     assert calls3 == [2, 1]
     # Mutating the tail object in place forces a full extract rather than trusting the prefix.
     bars2 = [b0, b1]
-    interpreter._extend_track(history, ("k2",), bars2, extract)
+    tracks._extend_track(history, ("k2",), bars2, extract)
     bars2[1] = Bar("2024-01-02T00:00:00+00:00", {"Close": 99.0})
-    assert interpreter._extend_track(history, ("k2",), bars2, extract) == [10.0, 99.0]
+    assert tracks._extend_track(history, ("k2",), bars2, extract) == [10.0, 99.0]
     # Mutating the head object in place also forces a full extract.
     bars2[0] = Bar("2024-01-01T00:00:00+00:00", {"Close": 5.0})
-    assert interpreter._extend_track(history, ("k2",), bars2, extract) == [5.0, 99.0]
+    assert tracks._extend_track(history, ("k2",), bars2, extract) == [5.0, 99.0]
     # Shrinking the list in place also resets cleanly.
     bars2.pop()
-    assert interpreter._extend_track(history, ("k2",), bars2, extract) == [5.0]
+    assert tracks._extend_track(history, ("k2",), bars2, extract) == [5.0]
 
 
 def test_interpret_reuses_incremental_history_across_forward_bars():
@@ -291,6 +291,6 @@ def test_a_track_built_from_no_bars_extends_in_place_when_bars_arrive():
     def extract(bs):
         return [b.values["Close"] for b in bs]
 
-    first = interpreter._extend_track(history, ("k",), bars, extract)
+    first = tracks._extend_track(history, ("k",), bars, extract)
     bars.append(Bar("2024-01-05T00:00:00+00:00", {"Close": 10.0}))
-    assert interpreter._extend_track(history, ("k",), bars, extract) is first == [10.0]
+    assert tracks._extend_track(history, ("k",), bars, extract) is first == [10.0]

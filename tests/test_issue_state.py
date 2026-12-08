@@ -257,8 +257,10 @@ def test_an_ineligible_issue_is_never_claimed(monkeypatch):
 
 
 def test_claim_release_exits_with_the_claims_code(monkeypatch):
+    import release_ticket  # noqa: PLC0415  (from scripts/, which issue_state puts on the path)
+
     tags = []
-    monkeypatch.setattr(issue_state, "claim_release", lambda tag: tags.append(tag) or 3)
+    monkeypatch.setattr(release_ticket, "claim_release", lambda tag: tags.append(tag) or 3)
     monkeypatch.setattr("sys.argv", ["issue_state.py", "--claim-release", "v0.5.0"])
     with pytest.raises(SystemExit) as exit_:
         issue_state.main()
