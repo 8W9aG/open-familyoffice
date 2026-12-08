@@ -59,9 +59,13 @@ deploy-prepare:
 # The whole output goes to logs/test-last.log too, so a hang's stack dump (pytest-timeout)
 # is kept even when only the exit code was read (#4376). pipefail keeps pytest's exit code.
 TEST_WORKERS ?= auto
+# The next run overwrites that log. So a failed run also keeps a copy with its UTC time in the
+# name, and prints the name (#2221). A flaky test's traceback then survives a rerun that passes.
+keep_failed = { kept=logs/$(1)-failed-$$(date -u +%Y%m%dT%H%M%SZ).log; \
+	cp logs/$(1)-last.log "$$kept"; echo "The failed run's output is in $$kept"; exit 1; }
 test:
 	@mkdir -p logs
-	bash -o pipefail -c 'OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 uv run $(TEST_WRAPPER) pytest -n $(TEST_WORKERS) 2>&1 | tee logs/test-last.log'
+	bash -o pipefail -c 'OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 uv run $(TEST_WRAPPER) pytest -n $(TEST_WORKERS) 2>&1 | tee logs/test-last.log' || $(call keep_failed,test)
 
 # The suite with branch coverage (#3166) of PACKAGES: it fails below fail_under in .coveragerc.
 # Then diff-cover requires fail_under in .diff-cover.toml of the lines this branch changes
@@ -69,7 +73,7 @@ test:
 COVERAGE_BASE ?= origin/main
 coverage:
 	@mkdir -p logs
-	bash -o pipefail -c 'OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 uv run $(TEST_WRAPPER) pytest -n $(TEST_WORKERS) $(addprefix --cov=,$(PACKAGES)) --cov-report=xml --cov-report=term 2>&1 | tee logs/coverage-last.log'
+	bash -o pipefail -c 'OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 uv run $(TEST_WRAPPER) pytest -n $(TEST_WORKERS) $(addprefix --cov=,$(PACKAGES)) --cov-report=xml --cov-report=term 2>&1 | tee logs/coverage-last.log' || $(call keep_failed,coverage)
 	uv run diff-cover coverage.xml -c .diff-cover.toml --compare-branch=$(COVERAGE_BASE)
 
 # Mutation testing (scripts/mutation.py). With BASE, for example BASE=origin/main, it mutates
