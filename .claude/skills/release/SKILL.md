@@ -30,7 +30,9 @@ If 24 hours have passed, claim the release before anything else, so that only on
 python3 scripts/issue_state.py --claim-release <the last tag>
 ```
 
-Exit 3 means another agent has claimed it: stop, and work issues. The claim branch is `claim/release-after-<the last tag>`, so the next release has a new one. If a claim is over a day old and no release PR is open, the agent that held it has stopped. Ask the maintainer: don't remove another agent's claim.
+Exit 3 means another agent has claimed it: stop, and work issues. The claim branch is `claim/release-after-<the last tag>`, so the next release has a new one. A claim is relinquished 24 hours after it was made, when no release PR is open and no newer release is published (#2166). The same command then takes the claim over and says from whom. Never delete another agent's claim branch by hand.
+
+After a takeover, look for what the last agent left, and go on from there: a `release/<version>` branch, a merged release PR with no tag, or an open `Security sweep for v<version>` issue. If that agent asked the maintainer a question about a security finding, the release still waits for the answer.
 
 If less than 24 hours have passed, stop and say when the next release may go out. Until then, keep working issues from the open milestone (`work-an-issue`). Don't skip or postpone an issue because the release might come due while you work on it. If the 24 hours pass during an issue, finish that issue and merge its PR first, then release. When the milestone has no eligible issue left, add more. Choose eligible issues from Linear by priority, across the project's workstreams. Give each one the milestone and the `release: <version>` label.
 
