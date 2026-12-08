@@ -571,6 +571,9 @@ def test_alpha_vantage_is_skipped_when_the_reply_has_no_data(av):
     with pytest.raises(FetchSkipped, match="^no data: We have detected") as caught:
         alpha_vantage("IBM", "daily", None)
     assert len(str(caught.value)) == len("no data: ") + 200
+    av["reply"] = {"Note": "slow down", "Information": "try later"}
+    with pytest.raises(FetchSkipped, match="^no data: slow down try later$"):
+        alpha_vantage("IBM", "daily", None)
 
 
 @pytest.mark.parametrize("key", [None, ""])
