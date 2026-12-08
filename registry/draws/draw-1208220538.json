@@ -1,0 +1,14 @@
+{
+  "id": "draw-1208220538",
+  "drawn_at": "2026-12-08T22:05:38.448510+00:00",
+  "seed": 448510,
+  "kind": "strategies",
+  "mode": "revise",
+  "market": "commodities",
+  "horizon": "weekly",
+  "unit": "gold-dollar-trend-dxy",
+  "notes": [],
+  "redraws": [],
+  "suggestions": {},
+  "branch": "experiment/draw-1208220538"
+}
