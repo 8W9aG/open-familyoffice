@@ -139,6 +139,7 @@ def _from_dict(data: dict[str, Any]) -> MonteCarlo:
         The deserialised :class:`MonteCarlo` dataclass.
     """
     return MonteCarlo(
+        # Convert JSON lists back to immutable tuples matching MonteCarlo's field types.
         xs=tuple(int(v) for v in data["xs"]),
         p05=tuple(float(v) for v in data["p05"]),
         p25=tuple(float(v) for v in data["p25"]),
