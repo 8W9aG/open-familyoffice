@@ -22,7 +22,7 @@ def test_a_late_listing_is_named_and_1n_is_reported():
     runs = benchmark_runs(m, ["EARLY", "LATE"], FREE, CAPITAL)
     metrics, (check,) = one_over_n.report(runs, ["EARLY", "LATE"], m)
     years = (m.times[-1] - m.times[0]).days / one_over_n.YEAR
-    found = summary(runs[1].returns, years, runs[1].bills)
+    found = summary(runs[2].returns, years, runs[2].bills)
     assert metrics["1/N: a year"].value == pytest.approx(found["a year"])
     assert metrics["1/N: Sharpe"].value == pytest.approx(found["sharpe"])
     assert metrics["1/N: drawdown"].value == pytest.approx(found["max drawdown"])
@@ -62,12 +62,12 @@ def test_the_1n_sharpe_ratio_is_over_the_bills():
     m = Market(times, closes, {"A": {}, "B": {}}, {"A": {}, "B": {}},
                cash=dict.fromkeys(times, 0.002))  # fmt: skip
     runs = benchmark_runs(m, ["A", "B"], FREE, CAPITAL)
-    assert runs[1].bills and all(b == 0.002 for b in runs[1].bills)
+    assert runs[2].bills and all(b == 0.002 for b in runs[2].bills)
     metrics, _ = one_over_n.report(runs, ["A", "B"], m)
     years = (m.times[-1] - m.times[0]).days / one_over_n.YEAR
-    over_bills = summary(runs[1].returns, years, runs[1].bills)["sharpe"]
+    over_bills = summary(runs[2].returns, years, runs[2].bills)["sharpe"]
     assert metrics["1/N: Sharpe"].value == pytest.approx(over_bills)
-    assert over_bills < summary(runs[1].returns, years)["sharpe"]  # the bills lower it
+    assert over_bills < summary(runs[2].returns, years)["sharpe"]  # the bills lower it
 
 
 def test_a_flat_1n_has_no_sharpe_ratio():

@@ -1,8 +1,8 @@
 {
   "strategy": "football-line-move-momentum",
   "fingerprint": "3d8a05791ec2423a35dd0ea370a6ab9d0b8fbf8210e2b74ede9887f884094cee",
-  "context": "865474c882395c5aab76869722d1cf5a6baf5ab4ceff3dc66e21fde14599f7d8",
-  "run": "2026-12-06T19:59:34.984252+00:00",
+  "context": "7cf9892242ca3f7bdd9c9d5456dd1baa303569e1a8b0d7912572db0d68af6a78",
+  "run": "2026-12-08T01:17:20.136892+00:00",
   "start": "2000-08-11T00:00:00+00:00",
   "end": "2026-05-31T00:00:00+00:00",
   "periods": 6312,

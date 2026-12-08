@@ -2,8 +2,8 @@
   "strategy": "precious-metals-overnight-gc",
   "fingerprint": "64ac8a189b8e5ee311117dc40eb2c0db5916b86b336a68e51166b10bfae1b884",
   "family": "precious-metals-overnight",
-  "context": "9d3eeacf9db06cb9fd5d1b738551f4575ae75e3cbaa4a4250812d06a44bb3b14",
-  "run": "2026-12-04T13:59:49.427971+00:00",
+  "context": "20fd2059edc59215b3efa593722615ff7818c827fd430951a9ca249b98dc0f24",
+  "run": "2026-12-08T01:21:40.172047+00:00",
   "start": "2024-07-11T06:00:00+00:00",
   "end": "2026-12-04T12:00:00+00:00",
   "periods": 13734,
@@ -688,7 +688,8 @@
     "beta, benchmark": 4.54530571584851e-23,
     "beta, market": 0.009044680206342606,
     "beta, market down": -0.0012404849408800566,
-    "beta, market up": 0.01890304936196129
+    "beta, market up": 0.01890304936196129,
+    "excess over exposure-matched buy and hold": -2.6973587234280582e-05
   },
   "factors": {
     "FF5 + momentum": {

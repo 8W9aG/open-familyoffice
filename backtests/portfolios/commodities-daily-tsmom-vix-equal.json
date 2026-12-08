@@ -1,7 +1,7 @@
 {
   "portfolio": "commodities-daily-tsmom-vix-equal",
   "fingerprint": "ebe4e42c86aa312f018afa46c0ca151c549efc59888433b59f1b36dbe119d92e",
-  "run": "2026-12-05T01:08:06.961232+00:00",
+  "run": "2026-12-08T02:25:23.158135+00:00",
   "start": "2004-11-19T05:00:00+00:00",
   "end": "2026-12-04T05:00:00+00:00",
   "periods": 5545,
@@ -66,6 +66,11 @@
       "name": "tail exponent",
       "passed": false,
       "reason": "a warning that doesn't change the verdict (#455): lower tail exponent 1.84 \u00b1 0.11 is more than 2 SE below 4, so kurtosis-based errors may not hold"
+    },
+    {
+      "name": "benchmark",
+      "passed": true,
+      "reason": "a warning that doesn't change the verdict (#1903): the verdict read buy and hold (buy and hold +681.6%, reset daily +681.6%)"
     }
   ],
   "strategy, net": {
@@ -92,6 +97,7 @@
     "mean gross exposure": 0.345735713506015,
     "time in market": 0.8681695220919747,
     "capital efficiency": 0.015113860997403954,
+    "excess over exposure-matched buy and hold": -9.521657253003963e-05,
     "beta, benchmark": 0.3369229300125089,
     "beta, market": 0.0693489110500327,
     "beta, market down": 0.07541508924378247,

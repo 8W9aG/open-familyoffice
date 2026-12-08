@@ -2,7 +2,7 @@
 
 - **Claim:** Shrunk minimum-variance weights give the lowest volatility and drawdown of the portfolios and beat `1/N` on Sharpe ratio.
 - **Rule:** Hold six multi-asset strategies, with long-only Ledoit-Wolf shrunk minimum-variance weights over 120 daily bars, rebalanced weekly.
-- **Result:** Sharpe +0.36 against the 7-ticker buy and hold's +0.49 from 1993 to 2026, with a drawdown of 19% against 55%; candidate.
+- **Result:** Sharpe +0.25 against the 7-ticker buy and hold's +0.48 from 1993 to 2026, with a drawdown of 21% against 55%, under decision rule version 7 (#1903); rejected.
 
 ## Why this portfolio was chosen
 
@@ -56,3 +56,5 @@ The pool holds the exact same six `#425` strategies as `inverse-volatility` and 
 
 - **#1036** (`priority: high`, `area: evaluation`): Memoize `interpreter.values` and avoid full-history rescans in forecast rules (>10x speedup).
 - **#1037** (`priority: low`, `area: literature`): Review Raffinot (2018), *The Hierarchical Equal Risk Contribution Portfolio* (HERC).
+
+**Note, 2026-12-08 (#1903): the verdict is now rejected, not candidate.** The rerun under decision rule version 7 (`backtests/portfolios/shrunk-min-variance.json`) uses Coinbase BTC-USD bars from 2015-07-20 in place of the earlier 2014-09-18 Yahoo series (9,923 periods against 10,009). That lowers the DSR from 0.980 to 0.924, below the 0.95 level. The primary benchmark stays buy and hold (+2640.9% against reset weekly +2640.9%). The failed gating checks are: deflated Sharpe ratio, StepM, excess after costs and tax. The text above is from the run before the change.

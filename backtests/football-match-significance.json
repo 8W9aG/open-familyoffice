@@ -1,8 +1,8 @@
 {
   "strategy": "football-match-significance",
   "fingerprint": "2ba52b0b056a87e679b8e5be25dc9e9fed253366015d8d0d68602861a48ec9fb",
-  "context": "35bff637f20b470a237389eb9650d81816b62b16bfc82ea7bd00108f16876bf7",
-  "run": "2026-12-06T20:00:09.261228+00:00",
+  "context": "3aaa6ce143119ad40567b3e16b8dc3240eae2de0be9a574b563186a20cd2d704",
+  "run": "2026-12-08T01:17:23.705641+00:00",
   "start": "2000-08-12T00:00:00+00:00",
   "end": "2026-05-24T00:00:00+00:00",
   "periods": 4760,

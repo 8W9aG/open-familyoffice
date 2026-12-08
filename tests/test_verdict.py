@@ -47,10 +47,10 @@ def case(rows, bench, selected, **kw):
     return v.Case(**(base | kw))
 
 
-def test_the_rule_is_version_6_with_the_maintainers_levels():
+def test_the_rule_is_version_7_with_the_maintainers_levels():
     # StepM on alpha (#324), flat runs (#882), no-position runs (#861), named benchmarks (#961),
-    # statistics over the bills (#1562)
-    assert v.PROTOCOL_VERSION == 6
+    # statistics over the bills (#1562), harder of buy-and-hold and reset benchmark (#1903)
+    assert v.PROTOCOL_VERSION == 7
     assert (v.DSR_LEVEL, v.FWER, v.MIN_EXPOSURE) == (0.95, 0.10, 0.01)
     default = v.Case("strategies", "x", "a", "b", "c", [[0.0]], 0, 0.0, [0.0], 0.0, True)
     assert (default.uses_model, default.block, default.lags, default.seed) == (False, 5, 5, 0)

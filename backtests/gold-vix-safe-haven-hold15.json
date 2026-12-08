@@ -2,8 +2,8 @@
   "strategy": "gold-vix-safe-haven-hold15",
   "fingerprint": "d4a265e3052676694794c6e5f188d4975f9d5840676ed6222cb1faec1ecdddf5",
   "family": "gold-vix-safe-haven",
-  "context": "2e9dd65eff92c63ef87b4cc9da2e0f739346a6d38e31ff4a82d38d70a62ee0e2",
-  "run": "2026-12-04T15:49:43.952135+00:00",
+  "context": "701d3fd1d130f34a7f4f0941da5c021714eee7fa93a860c1f66f868d2ee6a984",
+  "run": "2026-12-08T01:19:06.533735+00:00",
   "start": "2004-11-22T05:00:00+00:00",
   "end": "2026-12-03T05:00:00+00:00",
   "periods": 5543,
@@ -68,6 +68,11 @@
       "name": "tail exponent",
       "passed": false,
       "reason": "a warning that doesn't change the verdict (#455): lower tail exponent 1.66 \u00b1 0.10 is more than 2 SE below 4, so kurtosis-based errors may not hold"
+    },
+    {
+      "name": "benchmark",
+      "passed": true,
+      "reason": "a warning that doesn't change the verdict (#1903): the verdict read buy and hold (buy and hold +665.5%, reset daily +665.5%)"
     },
     {
       "name": "competitor",
@@ -254,7 +259,8 @@
     "beta, market": 0.02693502964162582,
     "beta, market down": 0.0038489060003808234,
     "beta, market up": 0.05210716547189219,
-    "excess over competitor": -0.00031776164995865196
+    "excess over competitor": -0.00031776164995865196,
+    "excess over exposure-matched buy and hold": -6.564685279857946e-05
   },
   "factors": {
     "FF5 + momentum": {

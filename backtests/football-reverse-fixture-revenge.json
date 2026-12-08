@@ -1,8 +1,8 @@
 {
   "strategy": "football-reverse-fixture-revenge",
   "fingerprint": "0084107b5a2e37c674299fe4b8aedbe6b5176a51198143762e4f28cf8fa33caa",
-  "context": "c7d0d96874aa02f75e7cc4410470b914d7f1e285ee95ccd855f5c30b72613301",
-  "run": "2026-12-06T20:01:08.240384+00:00",
+  "context": "d0ad3b714b2a381379c54152b15acaa0a414b739f4b32835fedd4e8db4688419",
+  "run": "2026-12-08T01:17:54.925490+00:00",
   "start": "2000-08-11T00:00:00+00:00",
   "end": "2026-05-24T00:00:00+00:00",
   "periods": 5345,
