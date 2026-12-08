@@ -1,0 +1,16 @@
+{
+  "id": "draw-1208212942",
+  "drawn_at": "2026-12-08T21:29:42.090257+00:00",
+  "seed": 90257,
+  "kind": "portfolios",
+  "mode": "revise",
+  "market": "prediction markets",
+  "horizon": "hourly",
+  "unit": "kalshi-hourly-three-rules-hrp",
+  "notes": [
+    "horizon hourly: no ticker in prediction markets has a long hourly source, so a backtest reads about 730 days of Yahoo's hourly bars, too few to judge (#1360)"
+  ],
+  "redraws": [],
+  "suggestions": {},
+  "branch": "experiment/draw-1208212942"
+}
