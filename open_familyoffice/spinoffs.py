@@ -14,7 +14,6 @@ them blank, and a later one fills them, so a strategy sees only what was filed b
 from __future__ import annotations
 
 import json
-import math
 import re
 import sys
 import time
@@ -31,6 +30,7 @@ from open_familyoffice.spinoff.parent import ANNOUNCEMENT, COMPLETED, PARENT, lo
 from open_familyoffice.spinoff.size import (
     RELATIVE_SIZE,
     add_spinco_events,
+    check_finite,
     record_event,
     size_from_prices,
 )
@@ -446,19 +446,6 @@ def spinco(cik: int, get: Get) -> list[tuple[str, str, dict[str, float]]]:
     ]
 
 
-def _check_finite(events: Mapping[datetime, Mapping[str, float]]) -> None:
-    """Refuse a filer's events when one has a value that the store can't keep.
-
-    Args:
-        events: The filer's values by time.
-
-    Raises:
-        ValueError: A value is infinite or not a number, such as one with 400 digits.
-    """
-    if not all(math.isfinite(v) for values in events.values() for v in values.values()):
-        raise ValueError("a value is not finite")
-
-
 def bars(get: Get, start: date, end: date) -> list[Bar]:
     """The spin-offs' Form 10 and parent 8-K filings from ``start``, as bars at acceptance time.
 
@@ -491,9 +478,10 @@ def bars(get: Get, start: date, end: date) -> list[Bar]:
         mine: dict[datetime, dict[str, float]] = {}
         try:
             add_spinco_events(cik, name, docs, start, get, lookup, facts_cache, mine, fields)
-            _check_finite(mine)
+            check_finite(mine)
         except (ValueError, ArithmeticError) as err:
-            print(f"spin-offs: skipped the filer {cik} ({err})", file=sys.stderr, flush=True)
+            msg = f"spin-offs: skipped the filer {cik} ({err})"
+            print(msg, file=sys.stderr, flush=True)  # pragma: no mutate, equivalent: the flush
             continue
         for moment in sorted(mine):
             record_event(events, moment.isoformat(), start, mine[moment])

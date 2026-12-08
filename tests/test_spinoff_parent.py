@@ -556,16 +556,29 @@ def test_bars_emits_parent_cik_8ks_and_relative_size_end_to_end():
 
 
 def test_a_distribution_date_past_the_calendar_keeps_the_form_10s(monkeypatch):
-    def overflow(*args):
+    asked = []
+
+    def resolve(*args):
+        asked.append(args)
+        return 858339
+
+    def overflow(parent, name, times, distribution, get):
+        asked.append(distribution)
         raise OverflowError("date value out of range")
 
+    monkeypatch.setattr(spinoff_size, "resolve_parent", resolve)
     monkeypatch.setattr(spinoff_size, "parent_events", overflow)
-    lookup = (spinoff_parent.parse_cik_lookup(_lookup_text()), {})
+    lookup = ({"promus": {858339}}, {"PRI": 858339})
+    far = "The distribution date is December 31, 9999."
     events: dict = {}
-    docs = [("1995-05-03T04:00:00+00:00", "10-12B", PROMUS_F10)]
+    docs = [("1995-05-03T04:00:00+00:00", "10-12B", far),
+            ("1995-05-04T04:00:00+00:00", "10-12B/A", "No date.")]  # fmt: skip
     spinoff_size.add_spinco_events(944647, "PROMUS", docs, date(1995, 4, 1), lambda u: b"{}",
                                    lookup, {858339: None}, events, ("s", "r", "a"))  # fmt: skip
-    assert [v[PARENT] for v in events.values()] == [858339.0]
+    assert [v[PARENT] for v in events.values()] == [858339.0] * 2
+    # The second filing states no date, so the first one's still counts.
+    last_day = datetime(9999, 12, 31, tzinfo=UTC).timestamp()
+    assert asked == [(far, 944647, *lookup), last_day]
 
 
 def test_only_the_first_rows_of_total_assets_are_read():

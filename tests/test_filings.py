@@ -57,6 +57,10 @@ def test_a_short_section_or_one_with_no_end_counts_as_found_only_when_long():
 def test_the_section_is_the_first_of_the_longest_spans_between_two_headings():
     found = filings.section("in a1 b out in c2 d out in e out", r"\bin\b", r"\bout\b", min_words=3)
     assert found == "in a1 b"
+    # A later span wins by its own length, wherever the longest one so far starts.
+    later = filings.section("w w w w w in a out in b c d out", r"\bin\b", r"\bout\b", min_words=1)
+    assert later == "in b c d"
+    assert filings.section("i a b", "i", "z", min_words=1) == "i a b"  # a heading of one letter
     # Two headings before one end: the first one's span is the longer.
     assert filings.section("x in a in b c out", r"\bin\b", r"\bout\b", min_words=1) == "in a in b c"
     # An end heading right after the start heading ends it.

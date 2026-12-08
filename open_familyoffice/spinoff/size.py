@@ -13,6 +13,7 @@ computes ``(ratio / distributed) * (P_spinco / P_parent)`` without share counts.
 from __future__ import annotations
 
 import json
+import math
 import re
 import urllib.error
 from collections.abc import Callable, Iterable, Mapping
@@ -45,6 +46,7 @@ SCALES = {"thousands": 1e3, "millions": 1e6, "billions": 1e9}
 SCALE_RE = re.compile(r"\(?(?:\$\s*)?in\s+(billions|millions|thousands)\b", re.I)
 SHARE_UNIT = re.compile(r"\bshares?\s*\(?$", re.I)
 PF_SHEET_RE = re.compile(r"pro forma[^.]{0,60}balance sheet", re.I)
+LIABILITIES = re.compile(r"\bliabilities\b", re.I)
 ASSETS_ROW = re.compile(r"\btotal assets\b", re.I)
 NUM_TOKEN = re.compile(r"\$?\s*(\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+(?:\.\d+)?)")
 NEXT_ROW = re.compile(
@@ -116,8 +118,9 @@ def pro_forma_assets(words: str) -> tuple[float | None, float | None]:
             continue
         before = words[max(0, match.start() - SCALE_WINDOW) : match.start()]
         scale = _scale_before(before)
+        after = words[match.end() : match.end() + LIAB_WINDOW]
         is_pf_sheet = bool(PF_SHEET_RE.search(before[-PF_SHEET_WINDOW:])) and bool(
-            re.search(r"\bliabilities\b", words[match.end() : match.end() + LIAB_WINDOW], re.I)
+            LIABILITIES.search(after)
         )
         is_pf = is_pf_sheet or bool(re.search(r"pro forma", before[-PF_WINDOW:], re.I))
         if is_pf:
@@ -306,6 +309,19 @@ def record_event(
     while moment in events:
         moment = moment.replace(microsecond=moment.microsecond + 1)
     events[moment] = values
+
+
+def check_finite(events: Mapping[datetime, Mapping[str, float]]) -> None:
+    """Refuse a filer's events when one has a value that the store can't keep.
+
+    Args:
+        events: The filer's values by time.
+
+    Raises:
+        ValueError: A value is infinite or not a number, such as one with 400 digits.
+    """
+    if not all(math.isfinite(v) for values in events.values() for v in values.values()):
+        raise ValueError("a value is not finite")
 
 
 def add_spinco_events(
