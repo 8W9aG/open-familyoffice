@@ -6,6 +6,12 @@ Draw `draw-1208232948`: a revise draw for a monthly strategy in the prediction m
 
 This choice comes after five results on the same markets and years. CPI was chosen because its positions earned the most in `kalshi-momentum`. So this run is not a fresh sample, and the family's deflated Sharpe ratio counts it as one more trial.
 
+## In brief
+
+- **Claim:** A week's 15c move in Kalshi's CPI prices continues while the price is still below the chance that the Cleveland Fed's nowcast gives.
+- **Rule:** In a market's last 30 days, after a 15c move in a week, buy the side it favours at up to 85c with 4% of the bankroll if the nowcast's chance is 5c or more above its price, and hold it.
+- **Result:** Sharpe +0.16 and +4.4% a year, against bills' +3.7% a year, from 2021 to 2026, with a drawdown of 8.6%; rejected.
+
 ## The claim
 
 In Kalshi's CPI markets, a week's large move continues when the price, after the move, is still below the chance that the Cleveland Fed's nowcast gives to the side that the move favours. So buy that side only then, and hold it to settlement. The return on the money staked, after Kalshi's taker fee, is above the bill rate.
@@ -47,3 +53,46 @@ No other value of `error`, `gap` or `stake` will be tried.
 Expected: fewer positions than the 153 with no filter, and a higher return on each dollar staked than the gasoline filter's +27.4%.
 
 The claim is refuted if the mean excess return over bills is at or below 0, or if the harness rejects it. The gap filter is refuted if the positions that it keeps earn no more on each dollar than the +24.9% of the CPI positions with no filter, or no more than the positions that it drops.
+
+## The test
+
+`scripts/backtest.py kalshi-cpi-nowcast-gap --family` ran the rule through the contract replay (`open_familyoffice/event_replay.py`) on Kalshi's `CPI` and `KXCPI` markets, from July 2021 to 8 December 2026. These are the stored markets that the family's other CPI rules read. The rule is `open_familyoffice/strategies/kalshi/kalshi_cpi_nowcast_gap.py`, with its tests in `tests/test_kalshi_cpi_nowcast_gap.py`. It ran with the parameters above and with no others. The family's other five trials ran again, so that each record counts six trials. No verdict changed. The gasoline filter's deflated Sharpe ratio falls from 0.924 to 0.918.
+
+## The result
+
+**Rejected.** The bankroll earned +4.4% a year, against bills' +3.7% a year. Its Sharpe ratio was +0.16 and its drawdown 8.6% (`backtests/kalshi-cpi-nowcast-gap.json`). Three checks reject it:
+
+- The deflated Sharpe ratio is 0.187 against the level of 0.95, over the family's six trials.
+- StepM doesn't reject a mean excess of zero at a family-wise error of 10%.
+- The mean gross exposure is 0.49%, under the harness's least of 1%. The larger stake did not prevent this, because an order fills only up to the size of later trades.
+
+Of 287 orders, 82 filled at later taker trades. Fees were 1.23% of the starting capital. The whole span is after the source's publication in 2015, so the `after the source` check reads the same run: the mean excess is above 0, at +0.002% a day, but it is too small to tell from zero.
+
+The thesis did not hold. The mean excess return is above 0, but the harness rejects the rule, and the gap filter is refuted by both tests that the thesis set. A separate replay of the same markets gives the table. As in the family's other write-ups, idle cash earns nothing in it. Returns are on the dollars staked, with fees. The second and third rows split the fourth by whether this rule also bought the market.
+
+| Positions | Stake | Settled | Won | Return on each dollar | Yes side | No side |
+| --- | --- | --- | --- | --- | --- | --- |
+| This rule | 4% | 82 | 72.0% | +7.8% | −36.2% | +31.3% |
+| No filter, markets that this rule also bought | 2% | 82 | 68.3% | +12.6% | −22.8% | +36.9% |
+| No filter, markets that this rule did not buy | 2% | 71 | 67.6% | +33.7% | +23.2% | +48.3% |
+| No filter (CPI only) | 2% | 153 | 68.0% | +24.9% | +7.9% | +42.6% |
+
+- **The filter kept the worse positions.** The markets that it dropped earned +33.7% on each dollar, and the ones that it kept +12.6%. The stake is not the cause. With no filter and a stake of 4%, the same split is +33.2% against +5.4%. That replay was run only for this comparison.
+- **The nowcast's chance was too high where it disagreed with the price.** At the decision, the mean chance of the 82 sides was 81.2%. They won 72.0%, at a mean cost of 63.3c with the fee. So the truth was about midway between the price and the nowcast. A rule that buys the largest disagreements also picks the nowcast's largest errors.
+- **A few months decide the result.** The 82 positions come from 38 months, and 28 of the months made money. The largest loss was $4,481, on yes at a threshold of 0.2% for November 2025, the first CPI report after the government shutdown. The nowcast was 0.32%, and the market paid nothing. Without that month, the profit of $3,914 would be $8,395, or +18.3% on each dollar. That is still below the +24.9% with no filter. The next largest losses were for November and October 2022, when the nowcast was well above each threshold bought and yes paid nothing.
+
+So three filters that read CPI news have now been tried on one price rule. The gasoline filter earned a little more on each dollar than no filter. The two nowcast filters earned less. The results don't support the idea that these moves continue because the price lags the public nowcast. The no side again earned more than the yes side, in each row of the table. A rule on falls alone would be fitted to these results.
+
+## What it had to do without
+
+- The forecasters' consensus. The nowcast is one model. A market that disagrees with it may follow the economists' consensus, which is out in the days before the release.
+- The order book. Only trades are stored, so an order can fill only up to the size of later trades. The exposure was half of the least that the harness accepts.
+- A changing error. The 0.14 points come from the calmer years before June 2021. If the nowcast's error was larger in the test, the chances were too far from one half. This run did not measure that.
+- A long sample. It has no crisis, and 82 positions in 38 months.
+
+## Literature
+
+The thesis cites no new source.
+
+- Issue #1682: a review of Ottaviani and Sørensen (2015).
+- Issue #1991: a review of Knotek and Zaman (2014).
