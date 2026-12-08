@@ -19,3 +19,16 @@ parameters:
 source:
   cite: Ottaviani and Sørensen (2015)
   published: 2015
+wanted:
+  - dataset: the Cleveland Fed nowcast's error, by the days to the CPI release
+    provider: Federal Reserve Bank of Cleveland
+    access: free
+    adds: "The usual error of the month-on-month CPI nowcast at each number of days before the release."
+    expected: "A side bought only where the nowcast is far from the threshold in units of its error. The direction of the nowcast's change alone lowered the return on each dollar from +24.9% to +22.3%."
+    impact: medium
+  - dataset: historical order book
+    provider: Kalshi
+    access: paid
+    adds: "The best bid and ask with their sizes over each market's life, in place of trades alone."
+    expected: "Fills on more of the 407 orders, of which 102 filled, so that the exposure passes the harness's least of 1%."
+    impact: medium

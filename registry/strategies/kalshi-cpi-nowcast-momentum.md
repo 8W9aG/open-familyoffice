@@ -6,6 +6,12 @@ Draw `draw-1208223629`: a revise draw for a monthly strategy in the prediction m
 
 This choice comes after the earlier results on the same markets and the same years. CPI was chosen because its positions earned the most in `kalshi-momentum`. So this run is not a fresh sample, and the family's deflated Sharpe ratio counts it as one more trial.
 
+## In brief
+
+- **Claim:** A week's 15c move in Kalshi's CPI prices continues when the Cleveland Fed's nowcast of that month's CPI moved the same way.
+- **Rule:** In a market's last 30 days, after a 15c move in a week, buy the side it favours at up to 85c with 2% of the bankroll if the nowcast moved that way, and hold it.
+- **Result:** Sharpe +0.82 and +6.8% a year, against bills' +3.7% a year, from 2021 to 2026, with a drawdown of 3.8%; rejected.
+
 ## The claim
 
 In Kalshi's CPI markets, a week's large move in the yes price continues when the Cleveland Fed's nowcast of the same month's CPI change moved the same way in the same week. So buy the side that the move favours only then, and hold it to settlement. The return on the money staked, after Kalshi's taker fee, is above the bill rate.
@@ -46,3 +52,49 @@ Every parameter except `news` is the parent's. No other value of `news` will be 
 Expected: fewer positions than the gasoline filter's 119, and a higher return on each dollar staked than its +27.4%.
 
 The claim is refuted if the mean excess return over bills is at or below 0, or if the harness rejects it. The nowcast filter is refuted if the positions that it keeps earn no more on each dollar than the +27.4% of the gasoline filter, or than the +24.9% of the CPI positions with no filter.
+
+## The test
+
+`scripts/backtest.py kalshi-cpi-nowcast-momentum --family` ran the rule through the contract replay (`open_familyoffice/event_replay.py`) on Kalshi's `CPI` and `KXCPI` markets, from July 2021 to 8 December 2026. The markets are the stored ones that `kalshi-cpi-gasoline-momentum` read. Their last trade is on 3 December 2026, and the last settlement is on 10 November 2026. The rule ran once, with the parameters above.
+
+The nowcast is a new dataset, `cleveland-fed-nowcast`, read by `open_familyoffice/data/macro/cleveland_nowcast.py`. It has 3,337 days from 20 August 2013. The rule is `open_familyoffice/strategies/kalshi/kalshi_cpi_nowcast_momentum.py`. The family's other four trials ran again, so that each record counts five trials. No verdict changed.
+
+## The result
+
+**Rejected.** The bankroll earned +6.8% a year, against bills' +3.7% a year. Its Sharpe ratio was +0.82 and its drawdown 3.8% (`backtests/kalshi-cpi-nowcast-momentum.json`). Two checks reject it:
+
+- The deflated Sharpe ratio is 0.744 against the level of 0.95, over the family's five trials.
+- The mean gross exposure is 0.97%, under the harness's least of 1%.
+
+StepM rejects a mean excess of zero at a family-wise error of 10%. Of 407 orders, 102 filled at later taker trades. Fees were 2.07% of the starting capital. The whole span is after the source's publication in 2015, so the `after the source` check reads the same run: mean excess +0.008% a day.
+
+The thesis did not hold. The mean excess return is above 0, but the harness rejects the rule, and the nowcast filter is refuted by the test that the thesis set. The same replay ran the three filters on the same markets. As in the parent's write-up, idle cash earns nothing in this table. Returns are on the dollars staked, with fees:
+
+| Rule | Positions settled | Won | Return on each dollar | Yes side | No side |
+| --- | --- | --- | --- | --- | --- |
+| With the nowcast filter | 98 | 70.4% | +22.3% | +1.4% | +44.8% |
+| With the gasoline filter | 119 | 71.4% | +27.4% | +10.0% | +48.1% |
+| No filter (CPI only) | 153 | 68.0% | +24.9% | +7.9% | +42.6% |
+
+The nowcast filter kept fewer positions, as expected. But they earned less on each dollar than the gasoline filter's, and less than the positions with no filter. The two filters agree on 93 positions. The 26 positions that only the gasoline filter kept earned +37.1%. The 5 that only the nowcast filter kept lost 45.2%, on very little money.
+
+So the better measure of the news did not make a better filter. These results can't tell why. Two explanations fit them:
+
+- The differences are noise. They rest on 31 positions, and markets of the same month settle on one number, so there are fewer independent results than positions. The 98 positions come from 37 months.
+- The price may already hold the nowcast's news, because the nowcast is free and public. Then what continues in these markets is something else. This run did not test that.
+
+The results by side repeat the family's earlier ones. Buying no after a fall earned +44.8% on each dollar, and buying yes after a rise earned +1.4%. The filter is not the whole cause of that gap: the no side also earned 35 points more than the yes side with no filter. A rule on falls alone would be fitted to these results.
+
+The gasoline filter's Sharpe ratio of +1.10 is now deflated over five trials, and its deflated Sharpe ratio falls from 0.935 to 0.924. This run gives no support to the idea that its small gain came from news about the CPI.
+
+## What it had to do without
+
+- The order book. Only trades are stored, and 305 of 407 orders found no new fill: no later taker trade on their side within a day, or a market already bought.
+- The nowcast's error. The rule reads only the direction of the nowcast's change, not its distance from the market's threshold in units of its usual error.
+- A long sample. It has no crisis, and 98 positions in 37 months.
+
+## Literature
+
+- Issue #1682: a review of Ottaviani and Sørensen (2015).
+- Issue #1991: a review of Knotek and Zaman (2014).
+- Issue #2296: a review of Knotek and Zaman (2023).
