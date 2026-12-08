@@ -199,8 +199,8 @@ def pair_runs(
         tickers: The universe.
         model: The venue's cost model.
         capital: The starting capital, in currency.
-        horizon: How often ``reset`` resets every ticker (and ``fxcarry.resized`` resizes a
-            pair); None is daily.
+        horizon: How often ``reset`` resets every ticker (and ``fxcarry.resized`` resizes an
+            unfunded pair or future); None is daily.
 
     Returns:
         :class:`BenchmarkRuns`: the higher-returning of buy-and-hold and reset first (ties keep
@@ -209,7 +209,10 @@ def pair_runs(
     from open_familyoffice import harness  # a cycle
 
     hold = harness.simulate(
-        m, fxcarry.resized(buy_and_hold(tickers, m), m.carry, horizon), model, capital
+        m,
+        fxcarry.resized(buy_and_hold(tickers, m), m.carry | m.multipliers, horizon),
+        model,
+        capital,
     )
     rebalanced = harness.simulate(m, reset(tickers, m, horizon), model, capital)
     ordered = (
