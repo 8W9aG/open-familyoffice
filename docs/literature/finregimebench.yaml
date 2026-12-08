@@ -1,0 +1,5 @@
+title: 'FinRegimeBench: evaluation protocols and regime conclusions'
+credit: Han & Qu, 2026
+section: 'Evaluation: Sharpe inference and overfitting'
+status: planned
+why: 'Small gains of learned regime encoders appear only after boundary windows are removed, and do not hold across periods. Its protocol points go into the regime study of #1532.'
