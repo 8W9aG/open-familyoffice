@@ -7,6 +7,9 @@ from pathlib import Path
 
 import modal
 import pytest
+import yaml
+
+from tests.conftest import API_KEYS
 
 SCRIPT = Path(__file__).resolve().parents[1] / "scripts" / "modal_app.py"
 TASK_SCRIPT = Path(__file__).resolve().parents[1] / "scripts" / "modal_task.py"
@@ -241,3 +244,21 @@ def test_one_off_modal_task_runner_has_no_schedule_and_calls_deployed_function(m
 
     with pytest.raises(SystemExit):
         modal_task.main(["bogus"])
+
+
+def test_the_deploy_writes_every_key_that_the_package_reads():
+    """Each deploy replaces the Modal secret, so a key that modal.yml lacks is lost (#2239)."""
+    package = "\n".join(
+        path.read_text(encoding="utf-8") for path in (ROOT / "open_familyoffice").rglob("*.py")
+    )
+    read = set(re.findall(r'"([A-Z_]+_(?:API_KEY|USER_AGENT))"', package))
+    assert read == set(API_KEYS)
+
+    workflow = yaml.safe_load((ROOT / ".github/workflows/modal.yml").read_text(encoding="utf-8"))
+    (step,) = [
+        s for s in workflow["jobs"]["deploy"]["steps"] if "secret create" in s.get("run", "")
+    ]
+    assert set(re.findall(r'"([A-Z_]+)=\$\1"', step["run"])) == read
+    assert {k: v for k, v in step["env"].items() if not k.startswith("MODAL_")} == {
+        key: f"${{{{ secrets.{key} }}}}" for key in read
+    }

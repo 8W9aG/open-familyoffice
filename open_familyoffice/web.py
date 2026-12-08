@@ -16,8 +16,9 @@ import zipfile
 from collections.abc import Iterator
 from typing import Any
 
-# The environment variables whose values go in a provider's query string, never in a status.
-KEYS = ("FRED_API_KEY", "ALPHA_VANTAGE_API_KEY")
+# The environment variables that hold a provider's key, which never goes in a status. FRED and
+# Alpha Vantage take theirs in the query string, and Muse takes its own in a header.
+KEYS = ("FRED_API_KEY", "ALPHA_VANTAGE_API_KEY", "MUSE_API_KEY")
 # The most bytes that one reply may have. SEC's company facts for the largest filers are the
 # biggest replies the fetchers get, at tens of megabytes.
 MAX_BYTES = 128 * 1024 * 1024

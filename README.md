@@ -36,7 +36,7 @@ The deploy copies `evaluations/` and `ledgers/` from the Volume before it builds
 
 A strategy's code is `open_familyoffice/strategies/<id>.py`, with each `-` of its id as `_`. It has one function, `targets(data, now)`, that returns the share of the strategy's capital in each of its tickers. `open_familyoffice/strategies/__init__.py` describes the rules.
 
-The `modal` workflow deploys the app when `main` changes the package, the registry or the dependencies. It writes the data sources' keys into the Modal secret `open-familyoffice` from the repository's secrets, such as `FRED_API_KEY`, and EDGAR's contact, `SEC_USER_AGENT`. To run one tick by hand: `gh workflow run modal.yml -f run_now=true`.
+The `modal` workflow deploys the app when `main` changes the package, the registry or the dependencies. It writes the data sources' keys into the Modal secret `open-familyoffice` from the repository's secrets, such as `FRED_API_KEY`, and EDGAR's contact, `SEC_USER_AGENT`. The narrative readings of new filings need `MUSE_API_KEY`. To run one tick by hand: `gh workflow run modal.yml -f run_now=true`.
 
 ## Develop
 
