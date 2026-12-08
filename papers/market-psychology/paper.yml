@@ -1,0 +1,13 @@
+type: article
+title: Which Emotions Does Each Stock Bring Out in the News, and Do They Predict Returns?
+authors:
+- name: Will Sackfield
+- name: Open Family Office
+date-released: '2026-12-08'
+version: '1.0'
+url: https://open-familyoffice.com/research/market-psychology/index.html
+repository-code: https://github.com/8W9aG/open-familyoffice
+identifiers:
+- type: other
+  value: sha256:0db51b57beb0e1d94d07f19af490233eeee5d4cecb929b578e589237b7f34cc2
+  description: SHA-256 of the published text above its addenda, and of its results files

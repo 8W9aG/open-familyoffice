@@ -23,6 +23,7 @@ from open_familyoffice import cup_reads, dcf_reads, emotion_reads, fxcarry, gree
 from open_familyoffice import wikipedia as wikipedia
 from open_familyoffice.actions import DIVIDEND, total_index
 from open_familyoffice.bartime import acting, event_stamps, hours, in_window, month_days, weekend
+from open_familyoffice.cot import DATASET as COT_DATASET
 from open_familyoffice.feed import Readings as Feed
 from open_familyoffice.fetchers import BACKFILL
 from open_familyoffice.spec import EVENT_WINDOWS, GRAMMAR, MONTH_DAYS, Parameters
@@ -32,7 +33,7 @@ from open_familyoffice.tracks import _Track as _Track
 
 CLOSE, VALUE = "Close", "value"  # the fields that price and series read by default
 INPUTS = ("price", "series", "clock", *MONTH_DAYS, "filed", "text", "insider", "views",
-          "carry", "earnings", "greenwald", "narrative", "piotroski", "member", "since",
+          "carry", "cot", "earnings", "greenwald", "narrative", "piotroski", "member", "since",
           "ticker", "emotion", "cup")  # fmt: skip
 # The inputs that read one value at each of the ticker's bars with a close (#1074, #1188).
 BAR_INPUTS = ("price", "clock", *MONTH_DAYS, "insider", "views", "carry", "since",
@@ -81,7 +82,7 @@ def clock_of(n: Node, seen: dict[int, tuple[Node, str]]) -> str:
     args = args or {}
     if op in BAR_INPUTS:
         out = BARS
-    elif op == "series":
+    elif op in ("series", "cot"):
         out = OWN
     else:
         # Any other node takes its clock from its children, in the fields that hold nodes.
@@ -310,6 +311,10 @@ class Context:
         """
         if op == "ticker":  # another ticker's close, on this ticker's bars (#1188)
             return pair_reads.aligned(self, args["id"])
+        if op == "cot":  # the ticker's own CFTC COT report, read as a series
+            args = {"dataset": COT_DATASET, "symbol": f"{args['report']}.{self.ticker}",
+                    "field": args["field"]}  # fmt: skip
+            op = "series"
         if op in ("views", "carry", "emotion", "cup", "greenwald", "narrative", "piotroski"):
             from open_familyoffice import piotroski_reads
 
@@ -489,6 +494,6 @@ def _clocked(n: Node, op: str, ctx: Context, back: int) -> tuple[Context, int]:
     clock = clock_of(n, ctx.clocks)
     if not ctx.on_bars:
         return (replace(ctx, on_bars=True), back) if clock == BARS else (ctx, back)
-    if clock == OWN and op != "series":
+    if clock == OWN and op not in ("series", "cot"):  # pragma: no mutate, equivalent: shortcut
         return replace(ctx, on_bars=False, asof=ctx.cutoff(back) if back else None), 0
     return ctx, back

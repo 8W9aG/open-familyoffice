@@ -7,6 +7,7 @@ Moved from ``strategies`` (#1255), which re-exports each name, so ``strategies.f
 from __future__ import annotations
 
 from open_familyoffice import (
+    cot,
     cups,
     dcf,
     filings,
@@ -34,7 +35,7 @@ INDEX = "index-history"  # a ticker's source here is its index symbol, read by i
 INSIDERS = "sec-insiders"  # a ticker's source here has its CIK, daily Form 4 sums (#908)
 TEXT = filings.DATASET  # a ticker's source here, or else its sec-xbrl one, has its CIK (#1255)
 NARRATIVE = narrative.DATASET  # a ticker's dated 10-K/8-K DCF inputs (#800)
-DAILY_ONLY = (INSIDERS, wikipedia.DATASET, TEXT, NARRATIVE)  # daily bars only at any horizon
+DAILY_ONLY = (INSIDERS, wikipedia.DATASET, TEXT, NARRATIVE, cot.DATASET)  # daily bars only
 # 15-minute bars kept as hourly, read so at any horizon. pull-gdelt pulls them, not the tick.
 HOURLY_ONLY = (gdelt.DATASET,)
 
@@ -73,6 +74,35 @@ def _narrative_sources(strategy: Strategy, ciks: list[str]) -> list[Source]:
     return [Source(NARRATIVE, narrative.symbol_for(cik, model_id, prompt_ver)) for cik in ciks]
 
 
+def _ticker_series(registry: Registry, strategy: Strategy) -> list[Source]:
+    """Per-ticker non-filing series read by ``views``, ``emotion``, ``cup``, ``carry`` and ``cot``.
+
+    Args:
+        registry: The registry.
+        strategy: The strategy.
+
+    Returns:
+        The series, in operator order.
+    """
+    found: list[Source] = []
+    if uses(strategy.rule, "views"):
+        found = [
+            Source(wikipedia.DATASET, title)
+            for t in strategy.tickers
+            if (title := registry.tickers[t].wikipedia)
+        ]
+    if uses(strategy.rule, "emotion"):  # each ticker's news emotion counts (#1986)
+        found += [Source(gdelt.DATASET, t) for t in strategy.tickers]
+    if uses(strategy.rule, "cup"):  # each ticker's national team's cup matches (#1912)
+        teams = [n for t in strategy.tickers if (n := registry.tickers[t].team)]
+        found += [Source(cups.DATASET, cups.slug(n)) for n in teams]
+    if uses(strategy.rule, "carry"):
+        found += fxcarry.sources(registry, strategy.tickers)
+    if reports := sorted(cot.reports_in(strategy.rule)):
+        found += cot.sources(strategy.tickers, reports)
+    return found
+
+
 def filed(registry: Registry, strategy: Strategy) -> list[Source]:
     """The series that a rule reads from its tickers' own sources: filings and memberships.
 
@@ -81,7 +111,8 @@ def filed(registry: Registry, strategy: Strategy) -> list[Source]:
     views of each ticker's Wikipedia article (#1334). With ``emotion``, they are also each
     ticker's ``gdelt`` series (#1986). With ``cup``, they are also the
     ``international-results`` series of each ticker's team (#1912). With ``carry``, they are
-    also the two short rates of each currency pair (:func:`fxcarry.sources`, #1415).
+    also the two short rates of each currency pair (:func:`fxcarry.sources`, #1415). With
+    ``cot``, they are each ticker's CFTC Commitments of Traders reports (:func:`cot.sources`).
 
     Args:
         registry: The registry.
@@ -108,16 +139,7 @@ def filed(registry: Registry, strategy: Strategy) -> list[Source]:
     if insider_fields(strategy.rule):
         iciks = [c for t in strategy.tickers if (c := _own(registry, t, INSIDERS))]
         found += [Source(INSIDERS, cik) for cik in iciks]
-    if uses(strategy.rule, "views"):
-        titles = [a for t in strategy.tickers if (a := registry.tickers[t].wikipedia)]
-        found += [Source(wikipedia.DATASET, title) for title in titles]
-    if uses(strategy.rule, "emotion"):  # each ticker's news emotion counts (#1986)
-        found += [Source(gdelt.DATASET, t) for t in strategy.tickers]
-    if uses(strategy.rule, "cup"):  # each ticker's national team's cup matches (#1912)
-        teams = [n for t in strategy.tickers if (n := registry.tickers[t].team)]
-        found += [Source(cups.DATASET, cups.slug(n)) for n in teams]
-    if uses(strategy.rule, "carry"):
-        found += fxcarry.sources(registry, strategy.tickers)
+    found += _ticker_series(registry, strategy)
     found += _narrative_sources(strategy, ciks)
     if earnings_fields(strategy.rule):
         eciks = [c for t in strategy.tickers if (c := _own(registry, t, EDGAR))]

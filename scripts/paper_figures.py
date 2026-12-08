@@ -27,6 +27,7 @@ import fomc_overlay_figures  # noqa: E402
 import hyg_lending_figures as hyg  # noqa: E402
 import inference_figures as inference  # noqa: E402
 import lending_figures  # noqa: E402
+import market_psychology_figures as market_psych  # noqa: E402
 import mayer_multiple_figures as mayer  # noqa: E402
 import news_count_figures as news  # noqa: E402
 import purge_figures  # noqa: E402
@@ -395,6 +396,10 @@ FIGURES: dict[Path, Callable[[list[dict]], str]] = {
     news.PAPER / "media" / "trials.svg": news.trials,
     news.PAPER / "media" / "buildup.svg": news.buildup,
     news.PAPER / "media" / "coefficients.svg": news.coefficients,
+    market_psych.PAPER / "media" / "profiles.svg": market_psych.profiles,
+    market_psych.PAPER / "media" / "trials.svg": market_psych.trials,
+    market_psych.PAPER / "media" / "buildup.svg": market_psych.buildup,
+    market_psych.PAPER / "media" / "mechanisms.svg": market_psych.mechanisms,
 }
 
 

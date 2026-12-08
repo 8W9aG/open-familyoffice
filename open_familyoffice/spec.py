@@ -62,6 +62,7 @@ GRAMMAR: dict[str, dict[str, str]] = {
     "emotion": {"name": "text"},  # a jump in one emotion in the ticker's news (#1986)
     "cup": {"field": "text"},  # the ticker's national team's cup matches (#1912)
     "carry": {},  # a currency pair's base short rate less its quote short rate (#1415)
+    "cot": {"report": "text", "field": "text"},  # the ticker's own CFTC COT report
     "earnings": {"field": "text"},
     "greenwald": {"field": "text", "cost_of_capital": "param", "years": "param"},
     "narrative": {"field": "text", "terminal_growth": "param", "forecast_years": "param"},
@@ -96,13 +97,8 @@ CUP_FIELDS = ("plays", "loss")  # what cup reads of a team's matches (cup_reads,
 GREENWALD_FIELDS = ("epv", "book", "ncav", "floor", "epv_to_book", "franchise")  # #806
 NARRATIVE_FIELDS = ("value", "base_value", "upside", "failure_prob", "p_bull", "p_bear")  # #800
 PIOTROSKI_FIELDS = ("score", "bm", "bm_cutoff", "cheap", "market_cap")  # #811
-_FIELD_CHOICES = (
-    ("filed", NAMES),
-    ("cup", CUP_FIELDS),
-    ("greenwald", GREENWALD_FIELDS),
-    ("narrative", NARRATIVE_FIELDS),
-    ("piotroski", PIOTROSKI_FIELDS),
-)
+_FIELD_CHOICES = (("filed", NAMES), ("cup", CUP_FIELDS), ("greenwald", GREENWALD_FIELDS),
+                  ("narrative", NARRATIVE_FIELDS), ("piotroski", PIOTROSKI_FIELDS))  # fmt: skip
 WEIGHTS = ("equal", "score", "inverse_volatility")
 SIDES = ("long", "long_short", "sign")
 MAX_LEVERAGE = 10.0  # upper bound on a strategy's declared gross exposure cap (#962)
@@ -248,6 +244,11 @@ def _check_op(op: str, args: Mapping[str, Any], parameters: Parameters, where: s
         from open_familyoffice.piotroski_reads import check_params as check_piotroski
 
         check_piotroski(args, parameters, where)
+    if op == "cot":
+        from open_familyoffice.cot import field_error  # cot imports units.Source
+
+        if err := field_error(args["report"], args["field"], where):
+            raise SpecError(err)
 
 
 def node(value: Any, parameters: Parameters, where: str) -> None:

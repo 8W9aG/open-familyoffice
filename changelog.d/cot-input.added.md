@@ -1,0 +1,1 @@
+- Add the `cot(report, field)` rule input so multi-ticker strategies can read each future's own point-in-time CFTC Commitments of Traders report.
