@@ -37,6 +37,7 @@ FACTS_URL = "https://data.sec.gov/api/xbrl/companyfacts/CIK{cik:010d}.json"
 MAX_RELATIVE_SIZE = 1.5  # Guard against unit mismatches, such as thousands vs millions.
 PRICE_WINDOW_DAYS = 45  # Max days after distribution to match spinco and parent prices.
 MAX_ASSET_ROWS = 500  # the most Total assets rows to read: a real filing has far fewer
+ROW_WINDOW = 200  # Lookahead chars after Total assets for the row's numbers.
 SCALE_WINDOW = 3500  # Lookback chars before Total assets for table unit headers.
 PF_SHEET_WINDOW = 2500  # Lookback chars for a pro forma balance sheet heading.
 PF_WINDOW = 1800  # Lookback chars for a summary pro forma mention.
@@ -113,7 +114,8 @@ def pro_forma_assets(words: str) -> tuple[float | None, float | None]:
     pf_summary: float | None = None
     pre_pf_hist: float | None = None
     for match in islice(ASSETS_ROW.finditer(words), MAX_ASSET_ROWS):
-        nums = _row_numbers(words[match.end() : match.end() + 200])
+        row = words[match.end() : match.end() + ROW_WINDOW]
+        nums = _row_numbers(row)
         if not nums:
             continue
         before = words[max(0, match.start() - SCALE_WINDOW) : match.start()]
