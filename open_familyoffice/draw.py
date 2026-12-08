@@ -33,6 +33,7 @@ from datetime import datetime, timedelta
 from pathlib import Path
 from typing import Any
 
+from open_familyoffice.draw_markets import markets_of, priced, strategy_horizons
 from open_familyoffice.research import draws as research_draws
 from open_familyoffice.research.draws import RESEARCH as RESEARCH
 from open_familyoffice.research.reports import Report
@@ -46,7 +47,6 @@ from open_familyoffice.units import (
     SPORTS_BETTING,
     WEIGHTINGS,
     Registry,
-    Strategy,
 )
 
 LEDGER = Path("registry/draws")  # one file per draw, <id>.json, so no two draws touch one file
@@ -102,41 +102,6 @@ class Draw:
             ``experiment/<id>``.
         """
         return f"experiment/{self.id}"
-
-
-def priced(registry: Registry) -> dict[str, set[str]]:
-    """The horizons at which each market can be priced by a registered dataset.
-
-    A dataset prices a horizon when it has that frequency or a finer one: daily bars make
-    weekly, monthly and quarterly ones.
-
-    Args:
-        registry: The registry.
-
-    Returns:
-        Each market's horizons, for the tickers that trade.
-    """
-    out: dict[str, set[str]] = {}
-    for ticker in registry.tickers.values():
-        if not ticker.tradable or ticker.market == ECONOMIC:
-            continue
-        for source in ticker.sources:
-            finest = max(HORIZONS.index(f) for f in registry.datasets[source.dataset].frequencies)
-            out.setdefault(ticker.market, set()).update(HORIZONS[: finest + 1])
-    return out
-
-
-def markets_of(registry: Registry, strategy: Strategy) -> set[str]:
-    """The markets a strategy trades.
-
-    Args:
-        registry: The registry.
-        strategy: The strategy.
-
-    Returns:
-        Its tickers' markets.
-    """
-    return {registry.tickers[t].market for t in strategy.tickers}
 
 
 def _built(registry: Registry, kind: str) -> list[tuple[str, set[str], set[str]]]:
@@ -250,8 +215,7 @@ def _horizon(rng: random.Random, registry: Registry, d: Draw, built: Sequence[An
         held: The markets and horizons that recent draws hold.
     """
     if d.kind == "portfolios":
-        can = {s.horizon for s in registry.strategies.values()
-               if d.market in markets_of(registry, s)}  # fmt: skip
+        can = strategy_horizons(registry, d.market)
         why = f"a portfolio needs a strategy in {d.market} at it"
     else:
         can = priced(registry)[d.market]
