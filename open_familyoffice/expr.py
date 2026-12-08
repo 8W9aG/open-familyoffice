@@ -18,6 +18,7 @@ from collections.abc import Mapping
 from typing import Any
 
 from open_familyoffice import spec
+from open_familyoffice.overnight import opens
 
 Token = tuple[str, str]
 RULE_NODES = tuple(name.rstrip("?") for name, kind in spec.RULE.items() if kind == "node")
@@ -485,7 +486,7 @@ def schema() -> dict[str, Any]:
             "search": {"type": "object",
                        "additionalProperties": {"type": "array", "minItems": 2, "items": scalar}},
             "leverage": {"type": "number", "minimum": 1, "maximum": spec.MAX_LEVERAGE},
-            "wanted": {"type": "array", "items": wanted},
+            "wanted": {"type": "array", "items": wanted}, "fill": {"enum": list(opens.FILLS)},
             "source": source_dates.schema(text), "model": model_spec.schema(text),
         },
         "$defs": _rule_defs(),
