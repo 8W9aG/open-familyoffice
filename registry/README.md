@@ -107,7 +107,7 @@ The universe stays survivor-biased until those are in: the stocks that failed or
 
 **Every strategy has a backtest.** `backtests/<id>.json` holds its verdict, its checks and its metrics, from `scripts/backtest.py`. A test fails while a strategy has none, or when the strategy changed since its run (the `work-an-issue` skill). The maintainer decided this on 2026-11-29.
 
-The hourly tick pulls the data of a `prelive` or `live` strategy, and lets a `live` one act. A strategy goes `live` as a member of the pool that the climb finds (`docs/soundness.md` §6, S7), whatever its verdict label. The label alone isn't the ground, and a person still sets the status here.
+The hourly tick pulls the data of a `prelive` or `live` strategy, and lets a `live` one act. A strategy goes `live` as a member of the pool that the climb finds (`docs/soundness.md` §6, S7), whatever its verdict label. The label alone isn't the ground. A person sets the status here, or the promotion of its portfolio does (*Portfolios*, below).
 
 ### The rule
 
@@ -211,11 +211,13 @@ The interpreter reads only the bars up to now. A ticker whose score or condition
 | --- | --- |
 | `name` | its name as people read it |
 | `description` | what it combines, and why |
-| `status` | `prelive`, `live` or `retired`, as for a strategy |
+| `status` | `prelive`, `live` or `retired`, as for a strategy. `scripts/promote.py` opens the PR that changes it by rule (below) |
 | `strategies` | at least one `strategy` (an id), each with an optional `weight` |
 | `weighting` | optional: `equal`, `inverse_volatility`, `hrp`, or `shrunk_min_variance`, when no strategy has a fixed weight (#612, #614) |
 | `window` | the bars that a windowed weighting (`inverse_volatility`, `hrp`, `shrunk_min_variance`) reads, at least 2, and only with it |
 | `wanted` | optional: datasets that would make the portfolio better, ranked on `/datasets/wanted/` (#1039). Same fields as a strategy's `wanted` |
+
+**The best portfolio goes live by rule** (#1708, #1835). It replaces the live one when its verdict is "paper trade" and it has led the ranking for 4 weeks (`home.LEAD`). The `next-issue` preflight checks this, and `scripts/promote.py --open` opens one PR. The PR sets the portfolio and each of its strategies to `live`, and the old live portfolio to `retired`. A strategy of the old portfolio stays `live` while another live portfolio holds it. It goes back to `prelive` when a prelive portfolio holds it, and else it is `retired`.
 
 Give every strategy a weight, or none. Weights are positive and sum to 1. With no weights and no `weighting`, each strategy has an equal share.
 
