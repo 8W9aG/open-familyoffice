@@ -1,0 +1,19 @@
+{
+  "id": "draw-1208185118",
+  "drawn_at": "2026-12-08T18:51:18.095681+00:00",
+  "seed": 95681,
+  "kind": "strategies",
+  "mode": "revise",
+  "market": "prediction markets",
+  "horizon": "hourly",
+  "unit": "kalshi-hourly-jump-fade",
+  "notes": [
+    "horizon hourly: no ticker in prediction markets has a long hourly source, so a backtest reads about 730 days of Yahoo's hourly bars, too few to judge (#1360)"
+  ],
+  "redraws": [
+    "market options: no registered dataset prices it",
+    "market futures options: no registered dataset prices it"
+  ],
+  "suggestions": {},
+  "branch": "experiment/draw-1208185118"
+}
