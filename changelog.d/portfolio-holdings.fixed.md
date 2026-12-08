@@ -1,1 +1,0 @@
-- **`scripts/backtest_portfolios.py` reads every portfolio's strategies.** It took the strategy list from the first portfolio only, so a portfolio holding other strategies got no data for them. It now takes every portfolio's holdings (`scripts/backtest_portfolios.py`).
