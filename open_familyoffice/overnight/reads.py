@@ -21,6 +21,7 @@ from open_familyoffice.overnight.opens import NEW_YORK, opening
 from open_familyoffice.tracks import _extend_track
 
 INPUTS = ("log_range", "overnight_news")  # the inputs that :func:`read` gives
+DAY = 86_400.0  # seconds
 CLOSING = time(16)  # a night starts at this time in New York (#2076)
 
 
@@ -97,7 +98,8 @@ def on_bars(ctx: Any) -> list[float]:
     key = ("nights", ctx.ticker)
     state = ctx.history.get(key)
     if state is None or state.bars is not prices:
-        state = ctx.history[key] = Nights(prices, bisect.bisect_left(stamps, served[0]))
+        # The first batch can come in the night after a bar, up to a day after the bar's stamp.
+        state = ctx.history[key] = Nights(prices, bisect.bisect_left(stamps, served[0] - DAY))
     if state.ends and _end(stamps, state.start + len(state.ends) - 1, today) != state.ends[-1]:
         # The ticker had no bar since, so its newest night runs on to today.
         state.ends.pop()
