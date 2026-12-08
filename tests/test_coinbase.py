@@ -212,12 +212,12 @@ def _closes(bars):
 
 @pytest.mark.parametrize("spike", [50.18, 5.0])  # up, more than twice; down, under half
 def test_a_bad_print_between_two_closes_that_agree_is_dropped_and_logged(spike, caplog):
-    bars = _bars(15.0, 15.86, spike, 15.86, 16.0)
+    bars = _bars(15.0, 15.86, spike, 15.9, 16.0)
     with caplog.at_level("WARNING", logger="open_familyoffice.coinbase"):
         kept = coinbase.bad_prints("ETH-USD", bars)
-    assert _closes(kept) == [15.0, 15.86, 15.86, 16.0]
+    assert _closes(kept) == [15.0, 15.86, 15.9, 16.0]
     assert caplog.messages == [f"coinbase ETH-USD: dropped the bad print at {bars[2].time}, "
-                               f"close {spike} between 15.86 and 15.86"]  # fmt: skip
+                               f"close {spike} between 15.86 and 15.9"]  # fmt: skip
 
 
 def test_the_spike_must_pass_both_neighbours_not_only_the_nearer():
@@ -250,11 +250,22 @@ def test_the_first_and_last_bars_and_two_bad_prints_in_a_row_stay():
         assert _closes(coinbase.bad_prints("X", _bars(*closes))) == closes
 
 
-def test_a_pull_drops_a_bad_print():
+def test_a_pull_drops_a_bad_print(caplog):
     first = (NOW - timedelta(hours=6)).replace(minute=0)
     start = int(first.timestamp())
     closes = [15.86, 15.86, 50.18, 15.86, 16.0]
     candles = [[start + i * 3600, c, c, c, c, 1.0] for i, c in enumerate(closes)]
-    bars = coinbase.fetch("BTC-USD", HOURLY, None, read=Fake({"BTC-USD": candles}, PRODUCTS),
-                          now=NOW)  # fmt: skip
+    with caplog.at_level("WARNING", logger="open_familyoffice.coinbase"):
+        bars = coinbase.fetch("BTC-USD", HOURLY, None, read=Fake({"BTC-USD": candles}, PRODUCTS),
+                              now=NOW)  # fmt: skip
     assert _closes(bars) == [15.86, 15.86, 15.86, 16.0]
+    assert len(caplog.messages) == 1 and caplog.messages[0].startswith("coinbase BTC-USD: dropped")
+
+
+def test_fetch_uses_utc_clock_when_now_is_none_and_empty_run_one(monkeypatch):
+    last = (datetime.now(UTC) - timedelta(days=1)).isoformat()
+    assert coinbase.fetch("BTC-USD", DAILY, last, read=Fake({}, PRODUCTS)) == []
+    monkeypatch.setattr(coinbase, "EMPTY_RUN", 1)
+    old = _daily(NOW.replace(hour=0) - timedelta(days=15), 2)
+    bars = coinbase.fetch("BTC-USD", DAILY, None, read=Fake({"BTC-USD": old}, PRODUCTS), now=NOW)
+    assert len(bars) == 2

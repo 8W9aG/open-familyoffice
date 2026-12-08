@@ -9,8 +9,8 @@ of no volume at the last price. On 2026-12-02, ANT-USD had 1,061 such days after
 trade on 2024-01-05. So a delisted product's last candle with volume is its last trade.
 
 The API also serves a few bad prints, and :func:`bad_prints` drops them (#1698). One is
-ETH-USD's hourly candle at 2017-03-01 00:00 UTC: it closes at 50.18 between two closes of
-15.86, with 9,198,280 ETH of volume, against about 4,000 ETH in the next hour.
+ETH-USD's hourly candle at 2017-03-01 00:00 UTC. It closes at 50.18 between two closes of
+15.86, with 9,198,280 ETH of volume against about 4,000 ETH the next hour.
 """
 
 from __future__ import annotations
@@ -173,9 +173,9 @@ def traded(bars: list[Bar]) -> list[Bar]:
 def bad_prints(symbol: str, bars: list[Bar]) -> list[Bar]:
     """The bars without the bad prints, with a warning in the log for each bar dropped.
 
-    A bar is a bad print when the closes of the bars on each side agree within
-    :data:`AGREE`, and its own close is more than :data:`SPIKE` times both of them, or less
-    than ``1 / SPIKE`` of both. A real move that big seldom goes back in the next period. The
+    A bar is a bad print when its neighbours' closes agree within :data:`AGREE`, and its close
+    passes :data:`SPIKE`. That means more than :data:`SPIKE` times both closes, or under
+    ``1 / SPIKE`` of both. A real move that big seldom goes back in the next period. The
     first and the last bar have one neighbour only, so this rule never drops them. The rule
     reads the original neighbours, so two bad prints next to each other both stay.
 
@@ -187,7 +187,8 @@ def bad_prints(symbol: str, bars: list[Bar]) -> list[Bar]:
         The bars that are not bad prints, oldest first.
     """
     kept = bars[:1]
-    for before, this, after in zip(bars, bars[1:], bars[2:], strict=False):
+    for i in range(1, len(bars) - 1):
+        before, this, after = bars[i - 1], bars[i], bars[i + 1]
         sides_of = (before.values["Close"], after.values["Close"])
         sides = sorted(sides_of)
         close = this.values["Close"]
