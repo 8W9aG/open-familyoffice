@@ -155,11 +155,26 @@ def methods(builds: Builds) -> list[tuple[str, datetime | None]]:
     return [(LABELS[m], builds[m][0] if m in builds else None) for m in BUILDERS]
 
 
+def pcmci_members(builds: Builds) -> int | None:
+    """How many members the latest PCMCI build tested, or None with no PCMCI build (#1511).
+
+    Args:
+        builds: Each method's latest build.
+
+    Returns:
+        The count of distinct members in the latest PCMCI edges, or None.
+    """
+    if "pcmci" not in builds:
+        return None
+    return len({k for e in builds["pcmci"][1] for k in (e.source, e.target)})
+
+
 def write(render: Any, found: dict[str, Node], builds: Builds, read_at: str | None) -> None:
     """Write the page, its data file and the library it draws with.
 
     The page shows the edges of each method's latest build. It says each build's date, or that
-    a method has no build yet, so one method's build shows when another failed (#1510).
+    a method has no build yet, so one method's build shows when another failed (#1510). It also
+    states PCMCI's Granger screen and how many members the latest PCMCI build tested (#1511).
 
     Args:
         render: labinacan's renderer, with the site's folder as ``output_dir``.
@@ -179,4 +194,4 @@ def write(render: Any, found: dict[str, Node], builds: Builds, read_at: str | No
         (folder / DATA).write_text(text, encoding="utf-8")  # pragma: no mutate, equivalent
     render(f"{FOLDER}/index.html", "_graph_all.html", title=TITLE, as_of=as_of, nodes=found,
            edges=kept, tested=len(edges), fdr=FDR, shown=SHOWN, read_at=read_at,
-           data_file=DATA, methods=methods(builds))  # fmt: skip
+           data_file=DATA, methods=methods(builds), pcmci_tested=pcmci_members(builds))  # fmt: skip
