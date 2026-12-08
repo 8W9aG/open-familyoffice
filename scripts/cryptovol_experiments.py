@@ -259,19 +259,20 @@ class Lab:  # pragma: no cover (harness and local store)
         return simulate(market, pol, model, self.settings.capital, horizon)
 
 
-def lab(recorded: dict[str, Any]) -> Lab:  # pragma: no cover (harness and local store)
-    """Load the unit and its market, as of its recorded run.
+def lab(recorded: dict[str, Any], name: str = UNIT) -> Lab:  # pragma: no cover (local store)
+    """Load a unit and its market, as of its recorded run.
 
     Args:
         recorded: The recorded backtest.
+        name: The unit's id, which is also the name of its local store.
 
     Returns:
         The lab.
     """
     registry = units.load()
-    unit = registry.strategies[UNIT]
+    unit = registry.strategies[name]
     settings = Settings(VENUES["ibkr-us-stocks"], "uk")
-    data = records(registry, Store(CACHE / UNIT), [unit])
+    data = records(registry, Store(CACHE / name), [unit])
     at = datetime.fromisoformat(recorded["run"])
     return Lab(registry, unit, data, settings, strategy_market(registry, data, unit, at, settings))
 
