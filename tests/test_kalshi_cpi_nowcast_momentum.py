@@ -61,9 +61,7 @@ def test_step_follows_a_move_only_when_the_nowcast_moved_the_same_way():
     orders, state = k.step(AT, [UP, DOWN], _params(_nowcasts(0.05)), "kept")
     assert orders == [Order(UP.market, YES, k.STAKE)]
     assert state == "kept"
-    assert k.step(AT, [UP, DOWN], _params(_nowcasts(-0.05)))[0] == [
-        Order(DOWN.market, NO, k.STAKE)
-    ]
+    assert k.step(AT, [UP, DOWN], _params(_nowcasts(-0.05)))[0] == [Order(DOWN.market, NO, k.STAKE)]
 
 
 def test_step_buys_nothing_when_the_nowcast_hardly_moved_or_is_missing():
