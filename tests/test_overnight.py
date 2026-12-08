@@ -23,6 +23,7 @@ from open_familyoffice.units import (
     Source,
     Strategy,
     Ticker,
+    load,
 )
 
 NY = ZoneInfo("America/New_York")
@@ -113,6 +114,27 @@ def test_a_strategy_fills_at_the_close_unless_it_says_open():
     assert opens.parse(PATH, data, None) == "close"
     assert opens.parse(PATH, {**data, "status": "live", "horizon": "weekly"}, None) == "close"
     assert opens.parse(PATH, {**data, "fill": "open"}, {"score": {"overnight_news": {}}}) == "open"
+
+
+def test_the_registry_reads_fill_and_checks_it(tmp_path):
+    source = "sources:\n  - {dataset: p, symbol: A}\n"
+    files = {
+        "datasets/p": "name: N\ndescription: D\nprovider: P\nurl: https://example.com\n"
+        "access: free\nfrequencies: [daily]\nsurvivorship: free\npublish: raw\n",
+        "tickers/A": "name: A\nmarket: equities\nvenue: NYSE\nregulated: true\n"
+        "currency: USD\n" + source,
+        "strategies/s": "name: S\ndescription: D\nhorizon: daily\nstatus: prelive\n"
+        "tickers: [A]\nfill: open\n",
+    }
+    for name, text in files.items():
+        path = tmp_path / f"{name}.yaml"
+        path.parent.mkdir(exist_ok=True)
+        path.write_text(text)
+    assert load(tmp_path).strategies["s"].fill == "open"
+    ticker = tmp_path / "tickers/A.yaml"
+    ticker.write_text(files["tickers/A"].replace("USD", "GBP"))
+    with pytest.raises(RegistryError, match="strategies/s: fill: open needs"):
+        load(tmp_path)
 
 
 def test_fill_open_needs_new_york_tickers_and_no_portfolio():
@@ -398,6 +420,25 @@ def test_a_panel_forecast_reads_no_later_day():
     days, logs = _panel()
     changed = {t: np.concatenate([x[:40], x[40:] + 3]) for t, x in logs.items()}
     assert _at(days, logs, 40) == _at(days, changed, 40)
+
+
+def test_two_panel_forecasts_in_one_rule_keep_their_own_fits():
+    days, logs = _panel()
+    lagged = {
+        "panel_forecast": {
+            **NODE["panel_forecast"],
+            "x": [{"lag": {"of": {"log_range": {}}, "bars": "one"}}],
+        }
+    }
+    both = {"difference": {"a": NODE, "b": lagged}}
+    apart = _at(days, logs, 50) - _at(days, logs, 50, node=lagged)
+    assert apart != 0 and _at(days, logs, 50, node=both) == pytest.approx(apart)
+    later = {"panel_forecast": {**NODE["panel_forecast"], "least": "more"}}
+    with pytest.MonkeyPatch.context() as mp:  # the same inputs, but a later first fit
+        mp.setitem(PARAMETERS, "more", 33)
+        apart = _at(days, logs, 41) - _at(days, logs, 41, node=later)
+        both = {"difference": {"a": NODE, "b": later}}
+        assert apart != 0 and _at(days, logs, 41, node=both) == pytest.approx(apart)
 
 
 def test_a_growing_feed_gives_the_same_forecasts_as_a_fresh_one():

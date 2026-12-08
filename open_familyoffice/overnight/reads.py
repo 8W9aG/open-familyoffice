@@ -23,11 +23,12 @@ from open_familyoffice.overnight.counts import (
     surprise,
     window_count,
 )
-from open_familyoffice.overnight.opens import NEW_YORK, opening
+from open_familyoffice.overnight.opens import NEW_YORK, OPENING, opening
 from open_familyoffice.tracks import _extend_track
 
 INPUTS = ("log_range", "overnight_news")  # the inputs that :func:`read` gives
 DAY = 86_400.0  # seconds
+NIGHTS, TIMES, MENTIONS = "nights", "times", "mentions"  # the names of what a reading keeps
 CLOSING = time(16)  # a night starts at this time in New York (#2076)
 
 
@@ -93,15 +94,15 @@ def on_bars(ctx: Any) -> list[float]:
         is before its day's open.
     """
     stamps = ctx.priced_stamps()
-    served = _extend_track(ctx.history, ("nights", gdelt.ALL), ctx._series_bars(
-        gdelt.DATASET, gdelt.ALL), _times)  # fmt: skip
+    key = (NIGHTS, ctx.ticker)
+    batches = ctx._series_bars(gdelt.DATASET, gdelt.ALL)
+    served = _extend_track(ctx.history, (NIGHTS, gdelt.ALL), batches, _times)
     if not stamps or not served or ctx.now is None:
         return []
-    today = opening(datetime.combine(ctx.now.astimezone(NEW_YORK).date(), time(0), NEW_YORK))
+    today = datetime.combine(ctx.now.astimezone(NEW_YORK).date(), OPENING, NEW_YORK)
     if not stamps[-1] < today.timestamp() <= ctx.now.timestamp():
         return []
     prices, news = ctx.data.ticker(ctx.ticker), ctx._series_bars(gdelt.DATASET, ctx.ticker)
-    key = ("nights", ctx.ticker)
     state: Nights | None = ctx.history.get(key)
     if state is None or state.bars is not prices:
         # The first batch can come in the night after a bar, up to a day after the bar's stamp.
@@ -111,8 +112,8 @@ def on_bars(ctx: Any) -> list[float]:
         state.ends.pop()
         state.counts.pop()
         del state.values[-1:]
-    times = _extend_track(ctx.history, ("nights", ctx.ticker, "times"), news, _times)
-    mentions = _extend_track(ctx.history, ("nights", ctx.ticker, "mentions"), news, _mentions)
+    times = _extend_track(ctx.history, (*key, TIMES), news, _times)
+    mentions = _extend_track(ctx.history, (*key, MENTIONS), news, _mentions)
     for i in range(state.start + len(state.ends), len(stamps)):
         day = trading_date(datetime.fromtimestamp(stamps[i], UTC))
         begin, end = datetime.combine(day, CLOSING, NEW_YORK).timestamp(), _end(stamps, i, today)
@@ -172,4 +173,4 @@ def _mentions(bars: Sequence[Any]) -> list[float]:
     Returns:
         The mentions, 0 for a bar with none.
     """
-    return [float(b.values.get("mentions", 0.0)) for b in bars]
+    return [float(b.values.get(MENTIONS, 0.0)) for b in bars]
