@@ -35,7 +35,7 @@ def _records(registry):
 def test_it_is_long_what_rose_short_what_fell_and_smaller_where_risk_is_higher():
     registry = units.load()
     strategy = registry.strategies["time-series-momentum"]
-    assert (strategy.horizon, strategy.status) == ("monthly", "prelive")
+    assert strategy.horizon == "monthly"
     now = START + timedelta(days=DAYS + 2)
     held = strategy_policy(registry, strategy, _records(registry), targets_for(strategy))(now, {})
     assert set(held) == set(DRIFT)

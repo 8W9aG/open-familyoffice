@@ -9,7 +9,7 @@ import pytest
 from labinacan.site import build as site_build
 from markupsafe import Markup
 
-from open_familyoffice import home, site
+from open_familyoffice import home, site, units
 from open_familyoffice import unit_index as si
 from open_familyoffice.backtests import BENCHMARK, NET
 from open_familyoffice.store import Store
@@ -390,3 +390,14 @@ def test_the_tickers_index_dates_each_ticker_from_the_registrys_git_history(root
         si.shown("2026-10-01T00:00:00+00:00")
         in (tmp_path / "dist" / "tickers" / "index.html").read_text()
     )
+
+
+def test_the_page_s_tearsheet_parts_come_from_the_same_store_as_the_decision(root, tmp_path):  # noqa: F811
+    store, folder = _paper_trade_store(root, tmp_path), tmp_path / "backtests"
+    registry = units.load(root)
+    rows = {kind: [f["row"] for f in si.facts(kind, list(getattr(registry, kind).values()), store,
+                                              folder, registry, root).values()]
+            for kind in si.KINDS}  # fmt: skip
+    context = home.page(registry, rows, root, store, folder, NOW, lambda *args: {"args": args})
+    asked = ("portfolios", registry.portfolios["mix"], store, folder, registry)
+    assert context["trade"].due and context["parts"] == {"mix": {"args": asked}}
