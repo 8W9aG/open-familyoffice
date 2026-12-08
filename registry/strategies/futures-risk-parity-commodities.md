@@ -6,7 +6,7 @@ Draw `draw-1204064410`: a revise draw for `futures-risk-parity-vol-target` (week
 
 - **Claim:** Adding gold and copper as a third asset class raises the Sharpe ratio of unlevered risk parity in equity and Treasury futures.
 - **Rule:** Each week, hold ES, NQ, ZN, ZB, GC and HG long, weighted inverse to their 252-day volatility, at a gross of 1, with no volatility target.
-- **Result:** Sharpe +0.28 against 1/N's +0.51 from 2001 to 2026, with a drawdown of 22% against 31%; rejected.
+- **Result:** Sharpe +0.55 against 1/N's +0.52 from 2001 to 2026, with a drawdown of 21% against 30%; candidate.
 
 ## What failed in the family
 
@@ -70,6 +70,8 @@ The after-the-source check gives Sharpe ratios on its own basis, not over bills.
 **But the gain came from the class, not from risk parity.** 1/N of the same six contracts did better again, at +0.51, and its Sharpe ratio rose from 1/N of four's +0.42 too. So most of the rise is what gold and copper added to any mix over these 25 years, and gold rose more than tenfold in them. Equal risk in place of equal notional added nothing after 2010. Risk parity held its edge only in the source's own sample, where it beat 1/N, +0.72 against +0.65.
 
 **What stays in the way.** The roll costs at the range-estimated spread (#1659), and the bill rate that a future's notional doesn't earn here (#1129), still take most of the book's return. The second costs a low-volatility book more Sharpe ratio than a high-volatility one, so it is a bias against risk parity in particular. A further revision of this family should wait for one of them to be fixed.
+
+**Update (#1129).** After the harness stopped funding futures from cash, the 2001-09-05 to 2026-12-08 rerun moved this revision to **candidate** (DSR 0.984 over 4 trials): +5.4% a year, Sharpe +0.55 and −20.6% max drawdown against 1/N's +6.7% a year, Sharpe +0.52 and −30.5% max drawdown.
 
 ## What it did without
 

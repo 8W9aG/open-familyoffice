@@ -10,7 +10,8 @@ The same loop runs the benchmarks (#261) on exactly the strategy's times. They a
 buy-and-hold of its universe in equal shares, and 1/N rebalanced each period when it holds
 two or more tickers. Capital not held in any ticker earns the bill rate (:mod:`cash`,
 #461). A currency pair earns its two short rates' gap, and takes no capital (:mod:`fxcarry`,
-#1081). A planted look-ahead oracle runs through the loop too. The verdict
+#1081). A future also takes no capital (:mod:`futures`, #1129). A planted look-ahead oracle
+runs through the loop too. The verdict
 (:mod:`verdict`, #12) then judges the run, with the tax of each year under a named regime
 (:mod:`tax`).
 """
@@ -172,7 +173,9 @@ def simulate(m: Market, policy: Policy, model: CostModel, capital: float,  # lon
 
     The share 1 − Σw earns the period's bill rate (``m.cash``). Over 100% invested, the
     share is negative, and the borrowing pays it. A currency pair (``m.carry``) is a forward:
-    its weight is not in Σw, and it earns w times its carry (#1081). Each fill of a pair pays
+    its weight is not in Σw, and it earns w times its carry (#1081). A future
+    (``m.multipliers``) also posts no capital: its weight is not in Σw, and it pays no margin
+    spread or borrow fee (#1129). Each fill of a pair pays
     the fee of the venue ``costs.FX_VENUE`` (#1189). A ticker in ``m.fees`` pays its own
     venue's fee (#1347), and each other fill pays ``model``'s fee.
     With a ``horizon``, the policy acts at the first time of each of its periods only, as the
@@ -261,8 +264,8 @@ def simulate(m: Market, policy: Policy, model: CostModel, capital: float,  # lon
                  / m.closes[t][start] - 1 for t in target}  # hold; the weights drift  # fmt: skip
         later = {t: paydates.deferred(bar_divs[t], m.pay_lags.get(t, {}), start, end)
                  for t in target if t in bar_divs}  # cash comes on their pay date  # fmt: skip
-        # A pair posts no capital, so only the other holdings take cash from the bill (#1081).
-        funded = {t: w for t, w in target.items() if t not in m.carry}
+        # Pairs and futures post no capital, so only funded holdings use cash (#1081, #1129).
+        funded = {t: w for t, w in target.items() if t not in m.carry and t not in m.multipliers}
         idle = 1 - sum(funded.values()) - sum(share for _, share in owed)  # a receivable earns 0
         owed += [(pay, target[t] * d / m.closes[t][start]) for t, ds in later.items()
                  for pay, d in ds]  # fmt: skip
@@ -306,8 +309,8 @@ def benchmark_runs(m: Market, tickers: Sequence[str], model: CostModel, capital:
         tickers: The strategy's universe.
         model: The venue's cost model.
         capital: The starting capital, in currency.
-        horizon: How often ``reset`` resets every ticker (and ``fxcarry.resized`` resizes a
-            pair); None is daily. 1/N sets its weights at each time.
+        horizon: How often ``reset`` resets every ticker (and ``fxcarry.resized`` resizes an
+            unfunded pair or future); None is daily. 1/N sets its weights at each time.
 
     Returns:
         The ordered runs, carrying the non-gating ``benchmark`` check.
