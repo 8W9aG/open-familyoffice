@@ -1,0 +1,326 @@
+"""Run the experiments of the open-sized news and volatility paper (#2092).
+
+The two strategies are registered, and each has one recorded backtest. This script replays
+both at the time of the record, and changes only what a fill costs or the starting capital.
+So no row here is a new trial. It reads the local stores that ``scripts/backtest.py`` fills,
+and writes derived rows to ``papers/news-managed-volatility/results.jsonl``.
+
+Usage::
+
+    uv run python scripts/newsvol_experiments.py
+"""
+
+from __future__ import annotations
+
+import json
+import math
+import random
+import statistics
+from collections.abc import Callable, Mapping, Sequence
+from dataclasses import replace
+from datetime import datetime
+from pathlib import Path
+from typing import Any
+
+import numpy as np
+
+from open_familyoffice import cash, metrics, sharpe_test
+from open_familyoffice.bootstrap import circular_batch
+from open_familyoffice.runs import Run
+from open_familyoffice.scoring import default_lags
+
+ROOT = Path(__file__).resolve().parents[1]
+OUT = ROOT / "papers" / "news-managed-volatility" / "results.jsonl"
+BASELINE, NEWS = "har-vol-managed-open", "har-news-vol-managed-open"
+YEAR = 252  # trading days
+BLOCK, REPS, SEED = 22, 10_000, 2092
+TEST_REPS = 999  # the Sharpe ratio test's own samples, which are slower
+STAGES = ("free", "spread", "commission", "net")  # each one adds a cost to the one before
+CAPITALS = (100_000.0, 1_000_000.0, 10_000_000.0)
+FLATS = (0, 1, 2, 5, 10, 20, 30, 40)  # basis points of the value traded, for each fill
+
+
+def measures(returns: Sequence[float], bills: Sequence[float]) -> dict[str, float]:
+    """The yearly return, volatility, ratios and the drawdown of one run.
+
+    Args:
+        returns: The daily returns.
+        bills: The daily bill returns on the same days.
+
+    Returns:
+        The measures. The Sharpe and Sortino ratios are over the bills.
+    """
+    over = [r - b for r, b in zip(returns, bills, strict=True)]
+    root = math.sqrt(YEAR)
+    return {
+        "total": math.prod(1 + r for r in returns) - 1,
+        "a year": math.prod(1 + r for r in returns) ** (YEAR / len(returns)) - 1,
+        "volatility": statistics.stdev(returns) * root,
+        "sharpe": cash.excess_sharpe(returns, bills).value * root,
+        "sortino": metrics.sortino(over).value * root,
+        "max drawdown": -metrics.max_drawdown(returns),
+    }
+
+
+def paired(a: Sequence[float], b: Sequence[float], bills: Sequence[float],
+           reps: int = REPS, test_reps: int = TEST_REPS) -> dict[str, Any]:  # fmt: skip
+    """The difference of run ``b`` from run ``a`` on the same days, with its error.
+
+    The mean's standard error is Newey and West's. The p-value of the Sharpe ratios is from
+    Ledoit and Wolf's studentized bootstrap (:func:`sharpe_test.bootstrap_test`). The
+    intervals of the Sharpe ratio and the drawdown are from a circular block bootstrap that
+    draws the same days for both runs.
+
+    Args:
+        a: The baseline's daily returns.
+        b: The other run's daily returns.
+        bills: The daily bill returns.
+        reps: The bootstrap samples of the intervals.
+        test_reps: The bootstrap samples of the Sharpe ratio test.
+
+    Returns:
+        The mean difference and its error in basis points a day, t, and each interval.
+    """
+    xs, ys, rf = np.array(a), np.array(b), np.array(bills)
+    diff = ys - xs
+    n = len(diff)
+    lags = default_lags(n)
+    se = math.sqrt(metrics.long_run_variance(diff.tolist(), lags) / n)
+    index = circular_batch(n, BLOCK, reps, random.Random(SEED))
+    sharpes = _sharpes((ys - rf)[index]) - _sharpes((xs - rf)[index])
+    falls = _falls(ys[index]) - _falls(xs[index])
+    test = sharpe_test.bootstrap_test((ys - rf).tolist(), (xs - rf).tolist(), BLOCK,
+                                      reps=test_reps, seed=SEED)  # fmt: skip
+    return {
+        "mean bp": float(diff.mean()) * 1e4,
+        "se bp": se * 1e4,
+        "t": float(diff.mean()) / se,
+        "lags": lags,
+        "correlation": float(np.corrcoef(xs, ys)[0, 1]),
+        "sharpe": float((_sharpes((ys - rf)[None]) - _sharpes((xs - rf)[None]))[0]),
+        "sharpe p": test.p_value,
+        "sharpe interval": np.percentile(sharpes, [2.5, 97.5]).tolist(),
+        "max drawdown": float((_falls(ys[None]) - _falls(xs[None]))[0]),
+        "max drawdown interval": np.percentile(falls, [2.5, 97.5]).tolist(),
+    }
+
+
+def _sharpes(rows: np.ndarray) -> np.ndarray:
+    """The yearly Sharpe ratio of each row of excess returns.
+
+    Args:
+        rows: One sample a row.
+
+    Returns:
+        The ratios.
+    """
+    out: np.ndarray = rows.mean(axis=1) / rows.std(axis=1, ddof=1) * math.sqrt(YEAR)
+    return out
+
+
+def _falls(rows: np.ndarray) -> np.ndarray:
+    """The maximum drawdown of each row of returns, as a number of 0 or less.
+
+    Args:
+        rows: One sample a row.
+
+    Returns:
+        The drawdowns.
+    """
+    wealth = np.cumprod(1 + rows, axis=1)
+    peak = np.maximum(np.maximum.accumulate(wealth, axis=1), 1.0)
+    out: np.ndarray = (wealth / peak - 1).min(axis=1)
+    return out
+
+
+def book_gap(a: Run, b: Run) -> dict[str, float]:
+    """How far apart the two books are, from the weights held each day.
+
+    Args:
+        a: The baseline's run.
+        b: The other run.
+
+    Returns:
+        The mean summed absolute difference of the weights, each mean gross, and the
+        correlation of the two gross exposures.
+    """
+    gaps = [sum(abs(x.get(t, 0.0) - y.get(t, 0.0)) for t in set(x) | set(y))
+            for x, y in zip(a.held, b.held, strict=True)]  # fmt: skip
+    gross = [[sum(abs(w) for w in h.values()) for h in r.held] for r in (a, b)]
+    return {
+        "mean gap": statistics.fmean(gaps),
+        "gross, baseline": statistics.fmean(gross[0]),
+        "gross, news": statistics.fmean(gross[1]),
+        "gross correlation": statistics.correlation(*gross),
+    }
+
+
+def monthly(times: Sequence[str], a: Sequence[float], b: Sequence[float]) -> list[list[Any]]:
+    """The running sum of the daily differences at the end of each month, in basis points.
+
+    Args:
+        times: The end time of each period, as ISO 8601 times.
+        a: The baseline's daily returns.
+        b: The other run's daily returns.
+
+    Returns:
+        Each month, as YYYY-MM, with its sum so far.
+    """
+    total, out = 0.0, dict[str, float]()
+    for time, x, y in zip(times, a, b, strict=True):
+        total += (y - x) * 1e4
+        out[time[:7]] = total
+    return [[month, value] for month, value in out.items()]
+
+
+def yearly(times: Sequence[str], a: Sequence[float], b: Sequence[float]) -> list[list[Any]]:
+    """The mean daily difference in each calendar year, in basis points.
+
+    Args:
+        times: The end time of each period, as ISO 8601 times.
+        a: The baseline's daily returns.
+        b: The other run's daily returns.
+
+    Returns:
+        Each year, its days and its mean difference.
+    """
+    days: dict[str, list[float]] = {}
+    for time, x, y in zip(times, a, b, strict=True):
+        days.setdefault(time[:4], []).append((y - x) * 1e4)
+    return [[year, len(ds), statistics.fmean(ds)] for year, ds in days.items()]
+
+
+def remembered(targets: Callable[[Any, datetime], dict[str, float]]) -> Callable[..., Any]:
+    """The same rule, which computes each time's shares once, because the costs don't change them.
+
+    Args:
+        targets: The strategy's ``targets(data, now)``.
+
+    Returns:
+        The function.
+    """
+    kept: dict[datetime, dict[str, float]] = {}
+
+    def read(data: Any, now: datetime) -> dict[str, float]:
+        """The rule's shares at ``now``, from the first time that it was asked.
+
+        Args:
+            data: The bars visible at ``now``.
+            now: The decision's time.
+
+        Returns:
+            Each ticker's share.
+        """
+        if now not in kept:
+            kept[now] = targets(data, now)
+        return dict(kept[now])
+
+    return read
+
+
+def setup(stage: str, market: Any, venue: Any) -> tuple[Any, Any]:
+    """The market and the venue of one cost stage.
+
+    Args:
+        stage: One of :data:`STAGES`, or "flat " and a number of basis points. A flat stage
+            charges that share of each fill's value, with no spread, commission or margin.
+        market: The strategy's market.
+        venue: The venue's whole cost model.
+
+    Returns:
+        The market, with no spreads when the stage is "free" or flat, and the venue, with the
+        fees and the margin spread that the stage charges.
+    """
+    share = float(stage.removeprefix("flat ")) / 1e4 if stage.startswith("flat ") else 0.0
+    if stage == "free" or stage.startswith("flat "):
+        market = replace(market, spreads={t: {} for t in market.spreads})
+    if stage not in ("commission", "net"):
+        venue = replace(venue, fee=lambda price, quantity, _maker: share * price * quantity)
+    if stage != "net":
+        venue = replace(venue, margin_spread=0.0)
+    return market, venue
+
+
+def row(name: str, stage: str, capital: float, run: Run) -> dict[str, Any]:
+    """One run's row.
+
+    Args:
+        name: The strategy's id, or a comparison's name.
+        stage: The cost stage.
+        capital: The starting capital.
+        run: The run.
+
+    Returns:
+        The row.
+    """
+    traded = sum(abs(t.quantity) * t.price for t in run.trades)
+    return {"experiment": "run", "name": name, "stage": stage, "capital": capital,
+            "periods": len(run.returns), "start": run.times[0][:10], "end": run.times[-1][:10],
+            "costs": run.costs / capital, "financing": run.financing / capital,
+            "turnover": run.turnover, "fills": len(run.trades),
+            "mean fill": traded / len(run.trades),
+            "cost bp of value traded": run.costs / traded * 1e4,
+            "mean gross": statistics.fmean(sum(h.values()) for h in run.held),
+            **measures(run.returns, run.bills)}  # fmt: skip
+
+
+def compare(runs: Mapping[tuple[str, str, float], Run]) -> list[dict[str, Any]]:
+    """The rows that compare the two strategies, at each stage and each capital.
+
+    Args:
+        runs: Each run, by its name, stage and capital.
+
+    Returns:
+        The rows.
+    """
+    out: list[dict[str, Any]] = []
+    for (name, stage, capital), a in runs.items():
+        if name != BASELINE:
+            continue
+        b = runs[(NEWS, stage, capital)]
+        key = {"stage": stage, "capital": capital}
+        out += [
+            {"experiment": "paired", **key, **paired(a.returns, b.returns, a.bills)},
+            {"experiment": "books", **key, **book_gap(a, b)},
+            {"experiment": "monthly", **key, "sums": monthly(a.times, a.returns, b.returns)},
+            {"experiment": "yearly", **key, "means": yearly(a.times, a.returns, b.returns)},
+        ]
+    return out
+
+
+def main() -> None:  # pragma: no cover (the local stores and the harness)
+    """Replay both strategies at every stage and capital, and write the rows."""
+    from open_familyoffice import units
+    from open_familyoffice.costs import VENUES
+    from open_familyoffice.harness import Settings, simulate, strategy_market, strategy_policy
+    from open_familyoffice.pullcache import CACHE
+    from open_familyoffice.store import Store
+    from open_familyoffice.strategies import records, targets_for
+
+    registry, venue = units.load(), VENUES["ibkr-us-stocks"]
+    runs: dict[tuple[str, str, float], Run] = {}
+    for name in (BASELINE, NEWS):
+        saved = json.loads((ROOT / "backtests" / f"{name}.json").read_text())
+        unit, at = registry.strategies[name], datetime.fromisoformat(saved["run"])
+        settings = Settings(venue)
+        data = records(registry, Store(CACHE / name), [unit])
+        whole = strategy_market(registry, data, unit, at, settings)
+        policy = strategy_policy(registry, unit, data, remembered(targets_for(unit)), settings.feed)
+        plan = [(s, CAPITALS[0]) for s in STAGES] + [("net", c) for c in CAPITALS[1:]]
+        plan += [(f"flat {bp}", CAPITALS[0]) for bp in FLATS]
+        for stage, capital in plan:
+            market, model = setup(stage, whole, venue)
+            print(name, stage, capital, flush=True)
+            runs[(name, stage, capital)] = simulate(market, policy, model, capital, unit.horizon)
+        # The replay must give the record's own returns, or the rows describe another run.
+        net = runs[(name, "net", CAPITALS[0])].returns
+        worst = max(abs(x - r[1]) for x, r in zip(net, saved["series"], strict=True))
+        if worst > 1e-6:
+            raise SystemExit(f"{name}: the replay differs from its record by {worst}")
+    rows = [row(*key, run) for key, run in runs.items()] + compare(runs)
+    OUT.parent.mkdir(parents=True, exist_ok=True)
+    OUT.write_text("".join(json.dumps(r) + "\n" for r in rows))
+
+
+if __name__ == "__main__":  # pragma: no cover
+    main()

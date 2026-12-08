@@ -32,6 +32,7 @@ import lending_figures  # noqa: E402
 import market_psychology_figures as market_psych  # noqa: E402
 import mayer_multiple_figures as mayer  # noqa: E402
 import news_count_figures as news  # noqa: E402
+import newsvol_figures as newsvol  # noqa: E402
 import purge_figures  # noqa: E402
 import soccer_figures as soccer  # noqa: E402
 import sortino_figures  # noqa: E402
@@ -403,6 +404,9 @@ FIGURES: dict[Path, Callable[[list[dict]], str]] = {
     news.PAPER / "media" / "trials.svg": news.trials,
     news.PAPER / "media" / "buildup.svg": news.buildup,
     news.PAPER / "media" / "coefficients.svg": news.coefficients,
+    newsvol.PAPER / "media" / "stages.svg": newsvol.stages,
+    newsvol.PAPER / "media" / "breakeven.svg": newsvol.breakeven,
+    newsvol.PAPER / "media" / "running.svg": newsvol.running,
     market_psych.PAPER / "media" / "profiles.svg": market_psych.profiles,
     market_psych.PAPER / "media" / "trials.svg": market_psych.trials,
     market_psych.PAPER / "media" / "buildup.svg": market_psych.buildup,

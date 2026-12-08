@@ -1,0 +1,64 @@
+# Volatility-managed S&P 100 at the open, HAR forecast and overnight news (#2092)
+
+One of a family of two pre-registered trials. It is `har-vol-managed-open` with one more input. Both were committed before any backtest of them ran.
+
+## In brief
+
+- **Claim:** The overnight count of news about a stock improves its variance forecast enough to raise the net Sharpe ratio.
+- **Rule:** At each open, hold each S&P 100 member at 1.5/N times min(1, 0.0000825 over its forecast variance).
+- **Result:** Net Sharpe −0.148 against SPY's 0.781 (2024-01-03 to 2026-12-07), drawdown −13.16% against −19.80%; rejected.
+
+## The claim
+
+Issue #2076 found that the count of GDELT articles from 16:00 to 09:30 cuts the QLIKE loss of a HAR variance forecast by 1.21%. If that gain has a value, this strategy beats its baseline after costs.
+
+## The mechanism
+
+Volatility clusters, so past ranges predict the next day's range. Moreira and Muir (2017) hold less when the variance is high, and report a higher Sharpe ratio. News that arrives at night is not in the last day's range, so its count adds to the forecast.
+
+## The sources
+
+- Moreira and Muir (2017), *Volatility-managed portfolios* (`docs/literature/volatility-managed-portfolios.md`).
+- Corsi (2009), the HAR model (`docs/literature/corsi-har-rv.md`).
+- The project's paper on overnight news and volatility (`papers/news-count-volatility/`, #2076).
+
+## The exact rule
+
+- **Universe:** 132 current and former S&P 100 stocks with GDELT news since 2023. A stock must be a member on the day.
+- **Timing:** It decides at 09:30 New York time and fills at that day's open (`fill: open`).
+- **Forecast:** One regression over all the tickers of the log of Parkinson's daily variance, on its last day, its 5-day mean, its 22-day mean and the abnormal overnight news count. It uses every day since 2023-01-03 and is refit every 21 days.
+- **Sizing:** The gross is at most 1.5. A position is kept while its target is within 25% of it.
+- **Benchmark:** `SPY`, which also fills at the open.
+- **Family:** `har-vol-managed-open`, with 2 trials.
+
+## The result expected, and what refutes it
+
+Expected: a higher net Sharpe ratio or a smaller drawdown than `har-vol-managed-open`. Refuted if neither holds, or if it fails the verdict's tests against SPY.
+
+## The result
+
+The test has 735 daily periods, with IBKR costs, estimated spreads, margin interest and UK tax.
+
+**Verdict: rejected.** It fails the deflated Sharpe ratio (DSR 0.391 against 0.95), StepM on alpha, and the excess over SPY after costs and tax.
+
+| Metric | Strategy (net) | SPY |
+| --- | --- | --- |
+| Total return | +7.2% | +57.7% |
+| Return a year | +2.40% | +16.85% |
+| Volatility | 9.97% | 16.02% |
+| Sharpe ratio | −0.148 | 0.781 |
+| Sortino ratio | −0.199 | 1.117 |
+| Maximum drawdown | −13.16% | −19.80% |
+
+- **Costs:** 34.2% of the starting capital, with a turnover of 6.94% a rebalance. Costs take 79% of its Sharpe ratio before costs.
+- **Financing:** 0.25% of the starting capital. The mean gross exposure was 91.5%.
+- **Before costs:** the return was 14.28% a year, with a Sharpe ratio of 0.950. That return is still below SPY's.
+
+**What the result means.** Against its baseline, the count added 0.159 bp a day before costs (t = 2.33). After all costs it lost 0.156 bp a day (t = −2.17), because turnover rose by 7.5%. The gain ends when a trade costs about 33 bp. The paper *Does a Better Volatility Forecast Make a Better Portfolio?* (`papers/news-managed-volatility/`) compares the two strategies.
+
+## What it did without
+
+- **Quoted spreads.** The harness estimates each stock's spread from daily ranges, which is probably too high for large stocks (#2302).
+- **Delisted stocks.** On the first day, at least 7 members of the S&P 100 have no prices here.
+- **A crisis.** The period has none of the harness's crisis windows.
+- **Matching factor returns.** The factor regressions compare close-to-close factors with open-to-open returns, so their loadings are not reliable.
