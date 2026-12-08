@@ -1,0 +1,35 @@
+{
+  "id": "draw-1208172640",
+  "drawn_at": "2026-12-08T17:26:40.783298+00:00",
+  "seed": 783298,
+  "kind": "strategies",
+  "mode": "explore",
+  "market": "futures",
+  "horizon": "monthly",
+  "unit": null,
+  "notes": [],
+  "redraws": [
+    "market options: no registered dataset prices it",
+    "market futures options: no registered dataset prices it"
+  ],
+  "suggestions": {
+    "tickers": [
+      "MGC",
+      "PL",
+      "KC",
+      "NG",
+      "HO"
+    ],
+    "datasets": [
+      "yahoo-finance"
+    ],
+    "signals": [
+      "sec-narrative",
+      "index-history",
+      "spinco-prices",
+      "international-results",
+      "alpha-vantage-intraday"
+    ]
+  },
+  "branch": "experiment/draw-1208172640"
+}
