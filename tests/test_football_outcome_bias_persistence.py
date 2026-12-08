@@ -48,6 +48,12 @@ def test_ratios_bets_and_forecast() -> None:
     assert fc.bets == (betting.Bet(1, 1.0, "B365", 4.0),)
 
 
+def test_the_forecast_is_scaled_to_one() -> None:
+    (fc,), _ = fob.step(_history("HDDA"), [_match(5, prices=(4.0, 2.0, 4.0))], PARAMS)
+    # ratio * q is 0.125, 1 and 0.25, a total of 1.375.
+    assert fc.probs == pytest.approx((1 / 11, 8 / 11, 2 / 11))
+
+
 def test_a_margin_above_the_ratio_stops_the_bet() -> None:
     (fc,), _ = fob.step(_history("HDDA"), [_match(5, prices=(1.0 / 0.9, 2.0, 1.4))], PARAMS)
     assert fc.bets == ()  # the booksum is 2.11, above the draw's ratio of 2
