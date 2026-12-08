@@ -561,8 +561,8 @@ def test_ticker_runs_passes_bar_horizon_to_aligned_market(monkeypatch):
 def test_rolling_volatility_forces_exact_zero_on_a_flat_window_among_varying_windows():
     from open_familyoffice.harness import Market
 
-    # Three identical returns (168/100 - 1: np.std is ~1.36e-16 without the axis=1 ptp==0 guard),
-    # followed by a 0% return so the full 2D window matrix has non-zero ptp.
+    # Three identical returns give std ~1.36e-16 without the axis=1 guard.
+    # A trailing 0% return gives the full 2D window matrix non-zero ptp.
     times = [datetime(2024, 1, 1 + i, tzinfo=UTC) for i in range(5)]
     closes = {"A": dict.fromkeys(times, 100.0)}
     divs = {"A": {times[1]: 68.0, times[2]: 68.0, times[3]: 68.0}}
