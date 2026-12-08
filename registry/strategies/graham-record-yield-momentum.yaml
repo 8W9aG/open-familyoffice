@@ -1,0 +1,40 @@
+name: Graham's record with dividend yield and momentum, top 20 of the S&P 100
+description: "A revision of graham-defensive (draw-1208232331), the fourth trial of its family. Each quarter it takes the S&P 100 members, as known then, with diluted EPS above 0 and dividends per share above 0 in each of the last 10 values as filed by then. It ranks them by the sum of two percentiles: the trailing 252-bar dividend yield (the return with dividends reinvested less the price return) and the 12-month momentum with the last month skipped. It holds the 20 highest in equal shares. Unlike the family's other units, it never divides a split-adjusted price by a per-share value from a filing, so a later split can't change its choice. The universe is graham-defensive's, with 17 departed members on Alpha Vantage's prices (#1352), so a little survivorship bias remains. The benchmark is 1/N of the universe. It is prelive: it trades nothing until promoted."
+horizon: quarterly
+status: prelive
+family: graham-defensive
+source:
+  cite: Asness, Moskowitz and Pedersen (2013)
+  sample_end: 2011-07-31
+  published: 2013
+tickers: [AAPL, ABBV, ABT, ACN, ADBE, AMAT, AMD, AMGN, AMT, AMZN, ANET, AVGO, AXP, BA, BAC, BKNG, BLK, BMY, BNY, BRK-B, C, CAT, CMCSA, COF, COP, COST, CRM, CSCO, CVS, CVX, DE, DELL, DHR, DIS, DUK, EMR, FDX, GD, GE, GEV, GILD, GM, GOOG, GOOGL, GS, HD, IBM, INTC, INTU, ISRG, JNJ, JPM, KO, LIN, LLY, LMT, LOW, LRCX, MA, MCD, MDLZ, MDT, META, MMM, MO, MRK, MS, MSFT, MU, NEE, NFLX, NOW, NVDA, ORCL, PANW, PEP, PFE, PG, PLTR, PM, QCOM, RTX, SBUX, SCHW, SNDK, SO, T, TMO, TMUS, TSLA, TXN, UBER, UNH, UNP, UPS, USB, V, VZ, WFC, WMT, XOM, AEP, AES, AIG, ALL, APA, BAX, BIIB, CHTR, CI, CL.N, CPB, CTSH, DVN, EBAY, ETR, EXC, F, FCX, HAL, HIG, HON, HPQ, IP, KHC, KMI, MET, NKE, NOV, NSC, OXY, PYPL, RF, SLB, SPG, TGT, TJX, WMB, WY, XRX, AGN, AVP, BHI, CELG, COV, DD.OLD, DWDP, DD, HNZ, HSH, MER, RTN, TWX, WAG, WBA, AA.OLD, DOW]
+parameters:
+  years: 10
+  year: 252
+  lookback: 231
+  skip: 21
+  zero: 0
+  holdings: 20
+rule:
+  score:
+    difference:
+      a:
+        percentile:
+          of:
+            difference:
+              a: {return: {of: {price: {dividends: reinvested}}, window: year}}
+              b: {return: {of: {price: {}}, window: year}}
+      b:
+        difference:
+          a: {value: {name: zero}}
+          b: {percentile: {of: {return: {of: {lag: {of: {price: {}}, bars: skip}}, window: lookback}}}}
+  when:
+    and:
+      of:
+        - gt: {a: {member: {index: sp100}}, b: {value: {name: zero}}}
+        - gt: {a: {min: {of: {filed: {field: eps_diluted}}, window: years}}, b: {value: {name: zero}}}
+        - gt: {a: {min: {of: {filed: {field: dividends_per_share}}, window: years}}, b: {value: {name: zero}}}
+  sizing:
+    weights: equal
+    side: long
+    top: holdings
