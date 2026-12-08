@@ -46,6 +46,12 @@ def ticket_title(tag: str) -> str:
 
     The title names the previous tag because the release is claimed before its version is
     chosen. ``update_release_ticket`` adds ``: <version>`` to it when the version is known.
+
+    Args:
+        tag: The last release's tag, for example ``v0.5.0``.
+
+    Returns:
+        The title, for example ``Release after v0.5.0``.
     """
     return f"Release after {tag}"
 
@@ -82,7 +88,12 @@ def release_ticket(tag: str) -> dict | None:
 
 
 def set_ticket(ticket: dict, fields: dict) -> None:
-    """Change the ``fields`` of the Linear ``ticket``."""
+    """Change the ``fields`` of the Linear ``ticket``.
+
+    Args:
+        ticket: The ticket, as ``release_ticket`` returns it. Only its ``id`` is read.
+        fields: The ``IssueUpdateInput`` fields to set, such as ``stateId`` and ``title``.
+    """
     issue_state.linear(UPDATE_TICKET, {"id": ticket["id"], "i": fields})
 
 
