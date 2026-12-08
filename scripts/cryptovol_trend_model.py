@@ -10,7 +10,8 @@ from __future__ import annotations
 import math
 import random
 import statistics
-from collections.abc import Mapping, Sequence
+from collections.abc import Callable, Mapping, Sequence
+from datetime import datetime
 from typing import Any
 
 import numpy as np
@@ -19,6 +20,7 @@ from cryptovol_model import ANN, quarters, rank_correlation
 from open_familyoffice.independence import sharpe_variance
 from open_familyoffice.metrics import dsr
 
+Policy = Callable[[datetime, dict[str, float]], dict[str, float]]
 State = tuple[str, ...]  # the coins that the gate leaves open at a quarter's start
 TINY = 1e-9  # a log gap under this is rounding, when the rule and its parent hold the same
 
@@ -28,8 +30,8 @@ def coin_rows(times: Sequence[str], closes: Mapping[str, Sequence[float | None]]
     """One row for each coin and quarter: its trailing return and volatility, then its return.
 
     The trailing figures read the closes up to the quarter's first time, as the rule does. The
-    next return runs from that close to the close at the next quarter's first time, or to the
-    last close for the last quarter.
+    next return runs from that close to the close at the next quarter's first time. For the
+    last quarter, it runs to the last close.
 
     Args:
         times: The market's times, in order.
@@ -59,24 +61,28 @@ def by_sign(rows: Sequence[Mapping[str, Any]]) -> dict[str, Any]:
     """The coin-quarters after a rise and after a fall, and how the past predicts the next.
 
     Args:
-        rows: The coin-quarters (:func:`coin_rows`), with at least one on each side.
+        rows: The coin-quarters (:func:`coin_rows`), with at least two on each side.
 
     Returns:
         For ``open`` (a trailing return above 0) and ``closed``: the number, the mean, the
-        median and the mean log of the next return, the share that rose, and the mean trailing
-        volatility. Then the rank correlation of the trailing return with the next return and
-        with the trailing volatility.
+        median and the mean log of the next return, and the share that rose. Also the largest
+        next return, the two means without it, and the mean trailing volatility. Then the rank
+        correlation of the trailing return with the next return and with that volatility.
     """
     out: dict[str, Any] = {}
     for side, above in (("open", True), ("closed", False)):
         group = [r for r in rows if (r["prior_return"] > 0) is above]
         nxt = [r["next_return"] for r in group]
+        rest = sorted(nxt)[:-1]  # without the largest, which can carry the mean
         out[side] = {
             "n": len(group),
             "mean": statistics.fmean(nxt),
             "median": statistics.median(nxt),
             "mean_log": statistics.fmean(math.log1p(x) for x in nxt),
             "rose": sum(x > 0 for x in nxt) / len(nxt),
+            "largest": max(nxt),
+            "trimmed_mean": statistics.fmean(rest),
+            "trimmed_mean_log": statistics.fmean(math.log1p(x) for x in rest),
             "prior_vol": statistics.fmean(r["prior_vol"] for r in group),
         }
     prior = [r["prior_return"] for r in rows]
@@ -89,8 +95,8 @@ def asymmetry(closes: Sequence[float], past: int, ahead: int) -> dict[str, float
     """Whether a coin's volatility rises more after a daily gain than after a daily loss.
 
     The regression is log σ(next) = a + b·log σ(past) + u·max(z, 0) + d·max(−z, 0). Here z is
-    the day's return over the daily volatility of the ``past`` days before it, and σ(next) is
-    the volatility of the ``ahead`` days after it. Equities have d above u.
+    the day's return over the daily volatility of the ``past`` days before it. σ(next) is the
+    volatility of the ``ahead`` days after it. Equities have d above u.
 
     Args:
         closes: The coin's daily closes.
@@ -180,6 +186,78 @@ def shuffled(states: Sequence[State], fixed: int, rng: random.Random) -> list[St
     rest = list(states[fixed:])
     rng.shuffle(rest)
     return [*states[:fixed], *rest]
+
+
+def quarter_of(when: datetime) -> str:
+    """The calendar quarter of a time.
+
+    Args:
+        when: The time.
+
+    Returns:
+        "YYYYQn", the label that ``cryptovol_model.quarters`` gives.
+    """
+    return quarters([when.isoformat()])[0][0]
+
+
+def gated(weights: Mapping[str, Mapping[State, dict[str, float]]],
+          states: Mapping[str, State]) -> Policy:  # fmt: skip
+    """The parent's weights for the coins that a given gate leaves open in each quarter.
+
+    Args:
+        weights: The targets at each quarter's start, for each set of open coins.
+        states: The open coins in each quarter.
+
+    Returns:
+        The policy, for a quarterly horizon.
+    """
+
+    def policy(now: datetime, _drifted: dict[str, float]) -> dict[str, float]:
+        """The targets of the quarter's state.
+
+        Args:
+            now: The quarter's first time.
+            _drifted: Unused: the weights are set afresh.
+
+        Returns:
+            The targets.
+        """
+        label = quarter_of(now)
+        return dict(weights[label][states[label]])
+
+    return policy
+
+
+def staggered(policy: Policy, month: int) -> Policy:
+    """The policy on another quarterly calendar, for a monthly horizon.
+
+    Args:
+        policy: The policy.
+        month: 0 to act in January, April, July and October, as the rule does, 1 for a month
+            later, and 2 for two months later.
+
+    Returns:
+        A policy that also acts at its first time, and keeps its drifted weights otherwise.
+    """
+    started = False
+
+    def shifted(now: datetime, drifted: dict[str, float]) -> dict[str, float]:
+        """The policy's targets in its own months, else the drifted weights.
+
+        Args:
+            now: The month's first time.
+            drifted: The weights drifted to now.
+
+        Returns:
+            The targets.
+        """
+        nonlocal started
+        if started and (now.month - 1) % 3 != month:
+            return drifted
+        started = True
+        return policy(now, drifted)
+
+    return shifted
 
 
 def family_dsr(returns: Sequence[float], parent: Sequence[float], bills: Sequence[float]) -> float:

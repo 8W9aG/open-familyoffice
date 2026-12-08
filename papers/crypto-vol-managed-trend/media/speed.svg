@@ -29,8 +29,8 @@ text{font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetic
 .sneutral{stroke:var(--neutral)}.swash{stroke:var(--wash)}
 </style>
 <rect class="bg" width="760" height="483" rx="10"/>
-<text x="20.0" y="30.0" class="title">The condition beats its parent in 3 of 20 settings, and moving the quarter&#x27;s start</text>
-<text x="20.0" y="53.0" class="title">by one or two months moves the rule&#x27;s Sharpe ratio from 0.81 to 1.12</text>
+<text x="20.0" y="30.0" class="title">After costs the condition beats its parent in 3 of 20 settings, and before costs in 13.</text>
+<text x="20.0" y="53.0" class="title">Moving the quarter&#x27;s start moves the rule&#x27;s Sharpe ratio from 0.81 to 1.12</text>
 <text x="20.0" y="73.0" class="sub">Net Sharpe ratio over bills. Left: the condition at five lookbacks (dots, with days), and the parent (bar).</text>
 <text x="20.0" y="91.0" class="sub">Right: the registered rule and its parent on three quarterly calendars. A diagnostic, not trials</text>
 <path class="grid" d="M50.0 383.0L400.0 383.0"/>

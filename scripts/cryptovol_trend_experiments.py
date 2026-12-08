@@ -18,9 +18,8 @@ import json
 import math
 import random
 import sys
-from collections.abc import Callable, Mapping, Sequence
+from collections.abc import Mapping, Sequence
 from dataclasses import replace
-from datetime import datetime
 from pathlib import Path
 from typing import Any
 
@@ -44,13 +43,13 @@ SPLIT = "2017-12-31"  # the end of Harvey et al.'s samples, which the unit's sou
 LOOKBACKS = (30, 60, 90, 180, 365)  # the diagnostic grid's lookbacks, in days
 HORIZONS = ("quarterly", "monthly", "weekly", "daily")  # how often the diagnostic grid acts
 AHEAD = 30  # the days ahead whose volatility the asymmetry regression reads
+EARLY = "2026-12-02"  # the last day of the parent's paper, before the fall of 3 to 5 December
 DRAWS = 5000  # the random gates
 SEED = 0  # their seed
 # The spanning regressions: the run, then the run it is regressed on.
 SPANS = (("rule-net", "parent-net"), ("rule-net", "equal-net"), ("rule-net", "btc-hold"))
 NULLS = ("parent-net", "parent-matched", "equal-net", "equal-matched", "btc-hold")
 CURVES = ("rule-net", "parent-net", "btc-hold")
-Policy = Callable[[datetime, dict[str, float]], dict[str, float]]
 
 
 def recorded(name: str) -> dict[str, Any]:
@@ -63,78 +62,6 @@ def recorded(name: str) -> dict[str, Any]:
         The record.
     """
     return json.loads((ce.ROOT / "backtests" / f"{name}.json").read_text())
-
-
-def quarter_of(when: datetime) -> str:
-    """The calendar quarter of a time.
-
-    Args:
-        when: The time.
-
-    Returns:
-        "YYYYQn", the label that ``cryptovol_model.quarters`` gives.
-    """
-    return cm.quarters([when.isoformat()])[0][0]
-
-
-def gated(weights: Mapping[str, Mapping[tm.State, dict[str, float]]],
-          states: Mapping[str, tm.State]) -> Policy:  # fmt: skip
-    """The parent's weights for the coins that a given gate leaves open in each quarter.
-
-    Args:
-        weights: The targets at each quarter's start, for each set of open coins.
-        states: The open coins in each quarter.
-
-    Returns:
-        The policy, for a quarterly horizon.
-    """
-
-    def policy(now: datetime, _drifted: dict[str, float]) -> dict[str, float]:
-        """The targets of the quarter's state.
-
-        Args:
-            now: The quarter's first time.
-            _drifted: Unused: the weights are set afresh.
-
-        Returns:
-            The targets.
-        """
-        label = quarter_of(now)
-        return dict(weights[label][states[label]])
-
-    return policy
-
-
-def staggered(policy: Policy, month: int) -> Policy:
-    """The policy on another quarterly calendar, for a monthly horizon.
-
-    Args:
-        policy: The policy.
-        month: 0 to act in January, April, July and October, as the rule does, 1 for a month
-            later, and 2 for two months later.
-
-    Returns:
-        A policy that also acts at its first time, and keeps its drifted weights otherwise.
-    """
-    started = False
-
-    def shifted(now: datetime, drifted: dict[str, float]) -> dict[str, float]:
-        """The policy's targets in its own months, else the drifted weights.
-
-        Args:
-            now: The month's first time.
-            drifted: The weights drifted to now.
-
-        Returns:
-            The targets.
-        """
-        nonlocal started
-        if started and (now.month - 1) % 3 != month:
-            return drifted
-        started = True
-        return policy(now, drifted)
-
-    return shifted
 
 
 def check_record(run: Run, record: Mapping[str, Any], name: str) -> float:
@@ -362,7 +289,7 @@ def placebo_lines(lab: ce.Lab, runs: Mapping[str, Run], states: Mapping[str, tm.
     """
     m, venue, horizon = lab.m, lab.settings.venue, lab.unit.horizon
     rule, parent = runs["rule-net"], runs["parent-net"]
-    again = lab.policy(gated(weights, states), m, venue, horizon)
+    again = lab.policy(tm.gated(weights, states), m, venue, horizon)
     if max(abs(a - b) for a, b in zip(again.returns, rule.returns, strict=True)) > 1e-12:
         raise SystemExit("the gated parent doesn't reproduce the rule")
     labels = list(states)
@@ -373,7 +300,7 @@ def placebo_lines(lab: ce.Lab, runs: Mapping[str, Run], states: Mapping[str, tm.
     bar = Progress("random gates", DRAWS)
     for _ in range(DRAWS):
         gate = dict(zip(labels, tm.shuffled(order, fixed, rng), strict=True))
-        run = lab.policy(gated(weights, gate), m, venue, horizon)
+        run = lab.policy(tm.gated(weights, gate), m, venue, horizon)
         got = cm.risk(run.returns, run.bills, dd_se=False)
         draws.append({"excess_sharpe": got["excess_sharpe"], "max_dd": got["max_dd"],
                       "dsr": tm.family_dsr(run.returns, parent.returns, run.bills)})  # fmt: skip
@@ -383,7 +310,8 @@ def placebo_lines(lab: ce.Lab, runs: Mapping[str, Run], states: Mapping[str, tm.
              "rule_dsr": tm.family_dsr(rule.returns, parent.returns, rule.bills),
              **tm.placebo(mine, draws, theirs, DSR_LEVEL),
              "sharpes": [round(d["excess_sharpe"], 4) for d in draws],
-             "drawdowns": [round(d["max_dd"], 4) for d in draws]}]  # fmt: skip
+             "drawdowns": [round(d["max_dd"], 4) for d in draws],
+             "dsrs": [round(d["dsr"], 4) for d in draws]}]  # fmt: skip
 
 
 def small(run: Run) -> dict[str, float]:
@@ -416,17 +344,20 @@ def lag_lines(lab: ce.Lab, parent: units.Strategy,
         "running the lookbacks, frequencies and calendars", file=sys.stderr, flush=True
     )  # (#1120)
     m, venue, unit, out = lab.m, lab.settings.venue, lab.unit, []
+    bare, nofee = ce.own_fees_off(ce.unspread(m)), ce.free(venue)  # no spread and no fee
     for horizon in HORIZONS:
         for lookback in (None, *LOOKBACKS):
             version = parent if lookback is None else replace(
                 unit, parameters={**unit.parameters, "lookback": lookback})  # fmt: skip
             run = lab.rule(replace(version, horizon=horizon), m, venue)
+            gross = small(lab.rule(replace(version, horizon=horizon), bare, nofee))
             mine = horizon == unit.horizon and lookback == unit.parameters["lookback"]
             out.append({"experiment": "grid", "horizon": horizon, "lookback": lookback,
-                        "registered": mine, **small(run)})  # fmt: skip
+                        "registered": mine, "gross_sharpe": gross["excess_sharpe"],
+                        **small(run)})  # fmt: skip
     for month in range(3):
         for name, version in (("rule", unit), ("parent", parent)):
-            run = lab.policy(staggered(lab.policy_of(version), month), m, venue, "monthly")
+            run = lab.policy(tm.staggered(lab.policy_of(version), month), m, venue, "monthly")
             out.append({"experiment": "calendar", "month": month, "name": name, **small(run)})
     return out
 
@@ -457,6 +388,23 @@ def window_lines(runs: Mapping[str, Run]) -> list[dict[str, Any]]:
                     row[name] |= {k: got[k] for k in ("excess_sharpe", "excess_sharpe_se")}
             row["bills"] = cm.window_return(times, runs["rule-net"].bills, start, end)
             out.append(row)
+    return out
+
+
+def early_line(runs: Mapping[str, Run]) -> dict[str, Any]:
+    """The Sharpe ratio and the drawdown of the rule and its parents up to :data:`EARLY`.
+
+    Args:
+        runs: The runs (:func:`all_runs`).
+
+    Returns:
+        The line.
+    """
+    out: dict[str, Any] = {"experiment": "early", "end": EARLY}
+    stop = sum(t[:10] <= EARLY for t in runs["rule-net"].times)
+    for name in ("rule-net", "parent-net", "parent-matched"):
+        got = cm.risk(runs[name].returns[:stop], runs[name].bills[:stop], dd_se=False)
+        out[name] = {k: got[k] for k in ("excess_sharpe", "a_year", "max_dd")}
     return out
 
 
@@ -508,8 +456,9 @@ def main() -> None:  # pragma: no cover (harness and local store)
                 check_record(runs["parent-net"], recorded(PARENT), PARENT))  # fmt: skip
     states, held, weights = gate_states(lab, parent)
     lines = [*run_lines(runs), {**record_line(record), "replication_error": worst},
-             {"experiment": "costs",
-              **cm.cost_share(runs["rule-gross"].returns, runs["rule-net"].returns)},
+             {"experiment": "costs",  # over the bills, as each Sharpe ratio in the paper is
+              **cm.cost_share(excess(runs["rule-gross"]), excess(runs["rule-net"]))},
+             early_line(runs),
              *mechanism_lines(lab.m, lab.unit.tickers, int(lab.unit.parameters["lookback"])),
              *gap_lines(runs, states, held),
              *placebo_lines(lab, runs, states, held, weights), *lag_lines(lab, parent),

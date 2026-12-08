@@ -71,13 +71,16 @@ def test_by_sign_splits_at_zero_and_ranks_the_past_against_the_next():
     assert got["open"]["median"] == pytest.approx(0.15)
     assert got["open"]["mean_log"] == pytest.approx((math.log(1.5) + math.log(0.8)) / 2)
     assert got["open"]["rose"] == 0.5
+    assert got["open"]["largest"] == 0.5
+    assert got["open"]["trimmed_mean"] == pytest.approx(-0.2)
+    assert got["open"]["trimmed_mean_log"] == pytest.approx(math.log(0.8))
     assert got["closed"]["prior_vol"] == pytest.approx(0.9)
     assert got["rank_prior_vol"] == pytest.approx(-1.0)
     assert got["rank_next_return"] == pytest.approx(0.8)
 
 
 def _garch(up, down, n=6000):
-    """Closes whose variance responds to the last gain by ``up`` and to the last loss by ``down``."""
+    """Closes whose variance responds by ``up`` to a gain and by ``down`` to a loss."""
     rng = np.random.default_rng(5)
     base = 1e-4
     var, closes = 1e-3, [100.0]
@@ -109,8 +112,8 @@ def test_quarter_gaps_add_up_to_the_log_of_the_wealth_ratio():
 
 
 def test_gap_split_counts_no_rounding_as_a_gain_or_a_loss():
-    rows = [{"log_gap": g, "state": s} for g, s in
-            [(0.5, "none"), (-0.2, "some"), (1e-15, "all"), (-1e-15, "all"), (-0.4, "none")]]  # fmt: skip
+    pairs = [(0.5, "none"), (-0.2, "some"), (1e-15, "all"), (-1e-15, "all"), (-0.4, "none")]
+    rows = [{"log_gap": g, "state": s} for g, s in pairs]
     got = tm.gap_split(rows)
     assert (got["avoided_n"], got["missed_n"]) == (1, 2)
     assert got["avoided"] == pytest.approx(0.5) and got["missed"] == pytest.approx(-0.6)
@@ -148,7 +151,7 @@ def test_placebo_counts_the_rule_as_one_draw():
 
 def test_gated_gives_the_weights_of_the_quarters_state():
     weights = {"2016Q1": {(): {}, ("A",): {"A": 0.4}}, "2016Q2": {(): {}, ("A",): {"A": 0.7}}}
-    policy = te.gated(weights, {"2016Q1": (), "2016Q2": ("A",)})
+    policy = tm.gated(weights, {"2016Q1": (), "2016Q2": ("A",)})
     assert policy(datetime(2016, 1, 1, tzinfo=UTC), {"A": 0.9}) == {}
     got = policy(datetime(2016, 4, 1, tzinfo=UTC), {})
     assert got == {"A": 0.7}
@@ -157,7 +160,7 @@ def test_gated_gives_the_weights_of_the_quarters_state():
 
 
 def test_staggered_acts_at_the_start_and_then_in_its_own_months():
-    policy = te.staggered(lambda now, _d: {"A": now.month / 100}, 1)
+    policy = tm.staggered(lambda now, _d: {"A": now.month / 100}, 1)
     got = [policy(datetime(2016, m, 1, tzinfo=UTC), {"A": 0.9})["A"] for m in range(1, 7)]
     assert got == [0.01, 0.02, 0.9, 0.9, 0.05, 0.9]
 
@@ -255,6 +258,15 @@ def test_window_lines_give_sharpe_ratios_for_the_split_only():
     inside = runs["rule-net"].returns[730:]
     want = cm.risk(inside, [0.0001] * 3270, dd_se=False)["excess_sharpe"]
     assert after["rule-net"]["excess_sharpe"] == pytest.approx(want)
+
+
+def test_early_line_stops_at_the_last_day_of_the_parents_paper(monkeypatch):
+    runs = _runs(400)
+    monkeypatch.setattr(te, "EARLY", runs["rule-net"].times[299][:10])
+    got = te.early_line(runs)
+    want = cm.risk(runs["parent-net"].returns[:300], [0.0001] * 300, dd_se=False)
+    assert got["parent-net"] == {k: want[k] for k in ("excess_sharpe", "a_year", "max_dd")}
+    assert set(got) == {"experiment", "end", "rule-net", "parent-net", "parent-matched"}
 
 
 def test_paper_trade_line_scales_the_error_of_the_gap():

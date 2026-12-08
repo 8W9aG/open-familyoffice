@@ -115,7 +115,7 @@ def gap(lines: list[dict[str, Any]]) -> str:
     return fig.render()
 
 
-def placebo(lines: list[dict[str, Any]]) -> str:
+def placebo(lines: list[dict[str, Any]]) -> str:  # long-function: one figure, its text first
     """Figure 2: the rule's Sharpe ratio among random gates that close as often.
 
     Args:
@@ -212,7 +212,7 @@ def coins(lines: list[dict[str, Any]]) -> str:
     return fig.render()
 
 
-def speed(lines: list[dict[str, Any]]) -> str:
+def speed(lines: list[dict[str, Any]]) -> str:  # long-function: one figure, two panels
     """Figure 4: the Sharpe ratio by how often the rule acts, its lookback and its calendar.
 
     Args:
@@ -225,12 +225,14 @@ def speed(lines: list[dict[str, Any]]) -> str:
     gates = [c for c in cells if c["lookback"] is not None]
     bare = {c["horizon"]: c["excess_sharpe"] for c in cells if c["lookback"] is None}
     wins = sum(c["excess_sharpe"] > bare[c["horizon"]] for c in gates)
+    free = {c["horizon"]: c["gross_sharpe"] for c in cells if c["lookback"] is None}
+    early = sum(c["gross_sharpe"] > free[c["horizon"]] for c in gates)
     shifts = [x for x in lines if x["experiment"] == "calendar"]
     mine = [x["excess_sharpe"] for x in shifts if x["name"] == "rule"]
     fig = Figure(
-        [f"The condition beats its parent in {wins} of {len(gates)} settings, and moving the "
-         "quarter's start",
-         f"by one or two months moves the rule's Sharpe ratio from {min(mine):.2f} to "
+        [f"After costs the condition beats its parent in {wins} of {len(gates)} settings, and "
+         f"before costs in {early}.",
+         f"Moving the quarter's start moves the rule's Sharpe ratio from {min(mine):.2f} to "
          f"{max(mine):.2f}"],
         ["Net Sharpe ratio over bills. Left: the condition at five lookbacks (dots, with days), "
          "and the parent (bar).",
