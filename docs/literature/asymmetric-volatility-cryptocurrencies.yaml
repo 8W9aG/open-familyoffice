@@ -1,0 +1,6 @@
+credit: Baur & Dimpfl, 2018
+section: 'Evaluation: Sharpe inference and overfitting'
+status: used
+why: Gains raise volatility by more than losses in 18 of 20 coins, 2013–2018, but only 2 are significant at
+  5%. Bitcoin and Ether are exceptions with no clear asymmetry, so a volatility target on them controls risk
+  and adds no momentum.
