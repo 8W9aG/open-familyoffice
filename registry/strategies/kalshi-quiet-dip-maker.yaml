@@ -1,0 +1,33 @@
+name: Bid as a maker for a favourite Kalshi Fed, CPI or payrolls side at its five-day low, between releases
+description: "A revision of kalshi-quiet-dip-buy, whose taker fees, longshot entries (15c to 49c) and one-hour order expiry left it with a loss per dollar staked and 0.75% mean gross exposure. Each hour, for each Kalshi Fed, CPI and payrolls market closing more than 7 and at most 30 days later that traded in the last hour, it checks whether a side is at its 5-day low and priced from 50c to 85c. For each qualifying favourite dip, it rests a maker bid at that low for 5% of the bankroll for up to 24 hours (never past 7 days before close), paying Kalshi's maker fee, and holds each filled contract to settlement. The benchmark is cash. It is prelive: it trades nothing until promoted."
+horizon: hourly
+status: prelive
+tickers: [KALSHI-FED, KALSHI-CPI, KALSHI-PAYROLLS]
+benchmark: cash
+family: kalshi-hourly-dip-buy
+parameters:
+  days_to_close: 30
+  min_days: 7
+  lookback: 5
+  fresh: 1
+  low: 0.50
+  high: 0.85
+  stake: 0.05
+  rest: 24
+source:
+  cite: Dujava (2026)
+  sample_end: 2026-01-01
+  published: 2026-04-17
+wanted:
+  - dataset: historical order book
+    provider: Kalshi
+    access: paid
+    adds: "The best bid and ask with their sizes, and the queue at each price, over each market's life."
+    expected: "Queue-aware maker fills at the five-day low rather than filling only when a later taker trades strictly through the bid, which concentrates adverse selection."
+    impact: high
+  - dataset: economic release calendar
+    provider: FRED (releases/dates)
+    access: key
+    adds: "The date of each CPI, payrolls and FOMC release, and of the earlier indicators that move those markets, such as ADP payrolls and jobless claims."
+    expected: "A quiet window defined by real scheduled release dates rather than a fixed seven-day cutoff before each market closes."
+    impact: medium
