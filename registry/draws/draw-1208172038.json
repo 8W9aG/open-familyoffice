@@ -1,0 +1,35 @@
+{
+  "id": "draw-1208172038",
+  "drawn_at": "2026-12-08T17:20:38.208747+00:00",
+  "seed": 208747,
+  "kind": "strategies",
+  "mode": "explore",
+  "market": "crypto",
+  "horizon": "quarterly",
+  "unit": null,
+  "notes": [],
+  "redraws": [
+    "market futures options: no registered dataset prices it",
+    "market options: no registered dataset prices it"
+  ],
+  "suggestions": {
+    "tickers": [
+      "FIL-USD",
+      "BITO",
+      "ETH-USD",
+      "BTC-USD"
+    ],
+    "datasets": [
+      "coinbase-exchange",
+      "yahoo-finance"
+    ],
+    "signals": [
+      "kalshi",
+      "alpha-vantage-prices",
+      "databento-cme",
+      "polymarket",
+      "spinco-prices"
+    ]
+  },
+  "branch": "experiment/draw-1208172038"
+}
