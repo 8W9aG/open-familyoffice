@@ -57,8 +57,8 @@ def test_a_page_with_no_store_shows_its_backtest_in_the_repo(root, tmp_path):  #
     costs, turnover = "Costs, as a share of capital", "Turnover, a rebalance"
     assert page.index(costs) < page.index(turnover)  # the KEPT order
     assert "12.3%" in page and "keeps its numbers but not its returns" not in page
-    # The record's series draws the equity and underwater charts and the monthly table (#1059).
-    assert page.count("<svg") == 2 and ">Returns by month</h2>" in page
+    # The record's series draws equity, underwater, and Monte Carlo charts (#1059, #1350).
+    assert page.count("<svg") == 4 and ">Returns by month</h2>" in page
     assert "Out of date" not in page and "No evaluation yet" not in page
     assert "Evaluation on the Volume" not in page and "The two records" not in page
     assert ">Rejected</span> <span" in index and "(backtest)" in index

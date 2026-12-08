@@ -106,10 +106,11 @@ _.saw_future  # unused attribute (open_familyoffice/harness.py)
 # The calibration paper (#5): fields that asdict() writes and the SVG renderer reads.
 _.experiment  # unused variable (scripts/calibrate_evaluator.py): written to results.jsonl
 _.motion  # unused attribute (scripts/paper_figures.py): Figure.render reads it
-# The tearsheet (#236): the templates read these.
+# The tearsheet (#236, #1350): the templates read these.
 _.series  # unused variable (open_familyoffice/evaluation.py)
 _.underwater  # unused variable (open_familyoffice/tearsheet.py)
 _.equity  # unused variable (open_familyoffice/tearsheet.py)
+_.fan  # unused variable (open_familyoffice/charts/monte_carlo.py): templates/_tearsheet.html
 # The haircut (#94): the harness (#87) and the verdict (#12) will call them.
 _.haircut  # unused function (open_familyoffice/haircut.py)
 _.hurdle  # unused function (open_familyoffice/haircut.py)
