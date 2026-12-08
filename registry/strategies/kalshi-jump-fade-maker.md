@@ -10,6 +10,12 @@ Draw `draw-1208185118`: a revise draw for an hourly strategy in the prediction m
 
 The signal doesn't change: the same series, window, move and price band. The revision doesn't use the split by series and side that the first trial found after its test, where CPI and payrolls yes earned.
 
+## In brief
+
+- **Claim:** After a Kalshi macro price jumps 10c in an hour, a maker's bid for the side that fell beats bills.
+- **Rule:** Each hour, in a market's last 30 days, bid for the side that fell 10c or more, at 15c to 85c, for 24 hours with 5% of the bankroll, and hold it.
+- **Result:** Sharpe -0.39 and -0.1% a year, against bills' +3.7% a year, from 2021 to 2026, with a drawdown of 19.6%; rejected.
+
 ## The claim
 
 After the yes price of a Kalshi Fed, CPI or payrolls market moves by 10c or more within one hour, a maker's bid for the side that fell, at its price after the fall, left on the book for up to 24 hours and held to settlement, earns more than the bill rate on the bankroll after Kalshi's maker fee.
@@ -43,3 +49,53 @@ The main risk is adverse selection. A bid fills only when the price goes on fall
 Expected: more than the first trial's 16% of orders fill, the mean gross exposure is above 1%, and the side bought wins more often than its cost says, so the bankroll earns a little more than bills.
 
 The claim is refuted if the mean excess return over bills is at or below 0, or if the harness rejects the unit over the family's two trials. A loss on each dollar staked would say that a seller who trades through the price after a jump has news, and that adverse selection is larger than the overreaction.
+
+## The test
+
+`scripts/backtest.py kalshi-jump-fade-maker --family` ran the rule through the contract replay (`open_familyoffice/event_replay.py`) on Kalshi's `KXCPI`, `KXPAYROLLS` and `KXFED` markets, from 2 July 2021 to 8 December 2026, deciding each hour. Positions are marked and settled at 00:00 UTC, so the returns are daily (1,986 periods). The data are the stored pull that the earlier Kalshi units read. The rule is `open_familyoffice/strategies/kalshi/trading/kalshi_jump_fade_maker.py`: it takes the first trial's orders and gives each one a maker's limit and an end time. Its tests are in `tests/test_kalshi_jump_fade_maker.py`. The family now has two trials. The record of `kalshi-hourly-jump-fade` was rerun to count both: its deflated Sharpe ratio is now 0.38, and its verdict didn't change.
+
+The count of bids and the split by series and side below came from a script outside the repo. It wrapped the replay's `fill`, and it ran after the test on the same data and run time.
+
+## The result
+
+**Rejected, and the claim is refuted.** The bankroll lost 0.1% a year, against bills' +3.7% a year. Its Sharpe ratio was -0.39, its volatility 8.8% and its drawdown 19.6% (`backtests/kalshi-jump-fade-maker.json`). The deflated Sharpe ratio is 0.12 against the level of 0.95 over 2 trials, and StepM doesn't reject. The mean excess over bills is -0.0093% a day. The mean gross exposure was 0.96%, still just under the harness's least of 1%. Fees were 1.2% of the starting capital. The whole span is after the source's publication in 2019, so the `after the source` check reads the same run: the edge did not hold.
+
+Against the first trial:
+
+| | `kalshi-hourly-jump-fade` | this unit |
+| --- | ---: | ---: |
+| Orders given | 1,074 | 1,074 |
+| Markets bought | 177 | 175 |
+| Mean gross exposure | 0.47% | 0.96% |
+| Return a year | +3.7% | -0.1% |
+| Sharpe ratio | +0.02 | -0.39 |
+| Drawdown | 6.2% | 19.6% |
+| Return on each dollar staked | +1.3% | -14.5% |
+
+**The change of execution did not bring more fills.** The thesis expected more than 16% of orders to fill, and 16% did. That measure was also a poor one. The replay counts each order that the rule gives, and it drops an order for a market that is already bought or already has a bid. So the first trial's 897 orders without a fill, which the thesis took as missed trades, include orders that were dropped. Here the rule placed 443 bids in 317 markets, and 175 of them filled (40%). The exposure doubled because the stake was 2.5 times larger, not because more markets were bought.
+
+**The larger fills were the wrong ones.** Of the 175 positions, 170 settled. They won 48.2% of the time at a mean cost of 48.4c a contract with the fee, so the side that fell was priced about right. The mean position earned +2.1%, but each dollar staked lost 14.5%. A bid fills in full when many sellers trade through it, and those jumps went on to be right. This is the adverse selection that the thesis named as its main risk. `kalshi-quiet-dip-maker` had the opposite pattern, with large fills better than small ones, so fill size is not a signal to build on.
+
+By series and side (wins are positions that paid anything; the return is on the dollars staked, after fees):
+
+| Series | Side | Settled | Mean cost with fee | Won | Return on each dollar |
+| --- | --- | ---: | ---: | ---: | ---: |
+| CPI | yes | 36 | 50.4c | 38.9% | -79.1% |
+| CPI | no | 57 | 49.2c | 40.4% | -36.5% |
+| Payrolls | yes | 32 | 49.5c | 65.6% | +102.2% |
+| Payrolls | no | 30 | 43.5c | 60.0% | -29.9% |
+| Fed | yes | 5 | 50.5c | 20.0% | -49.8% |
+| Fed | no | 10 | 46.7c | 50.0% | +7.7% |
+
+CPI lost 57.3% a dollar over 93 positions. In the first trial, CPI earned on both sides. The same signal on the same markets changed sign when only the execution and the stake changed, which says that the first trial's CPI gain was noise or came from which trades filled it. Payrolls yes earned in both trials, and payrolls also earned in `kalshi-daily-vwap-reversal` and `kalshi-quiet-dip-maker`. All four read the same markets over the same years, so they are not four pieces of evidence. A payrolls rule chosen from this table would be fitted to it. New payrolls releases after December 2026 could test it.
+
+## What it had to do without
+
+- The order book. A bid fills only at a later trade below its limit, because the queue at the limit is unknown. So the replay gives a maker the fills with the most adverse selection, and it misses the jumps that reverse from the limit.
+- A way to tell news from order flow. The rule fades a jump on a data release and a jump on one trader's order alike.
+- A cancel. A bid stays for its 24 hours, also when news arrives after it is placed.
+- A crisis in the sample, and more than 15 settled Fed positions.
+
+## Literature
+
+- Sung et al. (2019) is already issue #1743. Bürgi, Deng and Whelan (2025) and Bixhili (2026) are reviewed in `docs/literature/`. No new source was cited, so no new issue was opened.

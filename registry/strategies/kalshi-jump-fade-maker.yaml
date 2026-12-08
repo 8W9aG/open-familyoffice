@@ -1,0 +1,32 @@
+name: Bid as a maker for a day for the Kalshi Fed, CPI or payrolls side that fell 10c or more in an hour
+description: "A revision of kalshi-hourly-jump-fade, whose taker orders found few fills in the hour after a jump. Each hour, for each Kalshi Fed, CPI and payrolls market that closes within 30 days and traded in the last hour, it compares the last traded price with the price of the last trade before that hour, from the last 24 hours. When yes fell by 10c or more it bids for yes, and when yes rose by 10c or more it bids for no, at the side's last price, from 15c to 85c, with 5% of the bankroll. The bid rests as a maker's for up to 24 hours and pays Kalshi's maker fee. It holds each contract to its payout. The benchmark is cash. It is prelive: it trades nothing until promoted."
+horizon: hourly
+status: prelive
+tickers: [KALSHI-FED, KALSHI-CPI, KALSHI-PAYROLLS]
+benchmark: cash
+family: kalshi-hourly-jump-fade
+parameters:
+  days_to_close: 30
+  fresh: 1
+  base: 24
+  move: 0.10
+  low: 0.15
+  high: 0.85
+  stake: 0.05
+  rest: 24
+source:
+  cite: Sung et al. (2019)
+  published: 2019
+wanted:
+  - dataset: historical order book
+    provider: Kalshi
+    access: paid
+    adds: "The best bid and ask with their sizes, and the queue at each price, over each market's life."
+    expected: "Fills for a bid when the queue ahead of it clears, not only when a seller trades through it. Here 175 of 443 bids filled, and each dollar staked lost 14.5%."
+    impact: high
+  - dataset: news events
+    provider: GDELT
+    access: free
+    adds: "A count of news on the Fed, CPI or payrolls in each hour, known by the decision."
+    expected: "A jump faded only in an hour with no news, which separates order pressure from news. Here CPI jumps, faded, lost 57.3% a dollar."
+    impact: medium
