@@ -94,24 +94,25 @@ def seed(volume: Volume, shared: Store, needed: Iterable[tuple[Source, str]]) ->
     """
     pulls: dict[str, str] | None = None  # the Volume's last pulls, read at the first missing series
     out = {}
-    for source, horizon in needed:
-        key = series_key(source, horizon)
-        target = shared.root / shared.file(source, horizon)
-        if target.is_file():
-            out[key] = LOCAL
-            continue
-        if pulls is None:
-            raw = _read(volume, PurePosixPath(STATE))
-            pulls = json.loads(raw).get("pulls", {}) if raw is not None else {}
-        found = _read(volume, PurePosixPath(*shared.file(source, horizon).parts))
-        if found is None:
-            out[key] = MISSING
-            continue
-        target.parent.mkdir(parents=True, exist_ok=True)
-        target.write_bytes(found)
-        if key in pulls:  # so a series the tick pulled within its horizon is "not due"
-            shared.pulled(source, datetime.fromisoformat(pulls[key]), horizon)
-        out[key] = SEEDED
+    with shared.batch():  # one write of the state, not one for each series (#2229)
+        for source, horizon in needed:
+            key = series_key(source, horizon)
+            target = shared.root / shared.file(source, horizon)
+            if target.is_file():
+                out[key] = LOCAL
+                continue
+            if pulls is None:
+                raw = _read(volume, PurePosixPath(STATE))
+                pulls = json.loads(raw).get("pulls", {}) if raw is not None else {}
+            found = _read(volume, PurePosixPath(*shared.file(source, horizon).parts))
+            if found is None:
+                out[key] = MISSING
+                continue
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_bytes(found)
+            if key in pulls:  # so a series the tick pulled within its horizon is "not due"
+                shared.pulled(source, datetime.fromisoformat(pulls[key]), horizon)
+            out[key] = SEEDED
     return out
 
 

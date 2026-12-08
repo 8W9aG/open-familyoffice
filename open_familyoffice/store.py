@@ -1,6 +1,6 @@
 """The record of what the hourly tick pulls and does, kept on the Modal Volume.
 
-Every file is append-only JSON lines, except ``state.json``. Under the store's root:
+Every file is append-only JSON lines, except the state's two files. Under the store's root:
 
 - ``observations/<dataset>/<symbol>.jsonl``: each value of a series, the first time the tick
   saw it, and again each time it changed. A line is ``{"time", "values", "seen_at"}``.
@@ -17,6 +17,9 @@ Every file is append-only JSON lines, except ``state.json``. Under the store's r
 - ``graphs/<name>.jsonl``: each version of a dependency graph, one line per edge with its
   ``as_of`` (:class:`open_familyoffice.graph.Edge`, #187).
 - ``state.json``: the time of each series' last pull, and each unit's last action.
+- ``state.jsonl``: the updates of ``state.json`` that a running batch has not folded in yet
+  (:meth:`storage.state.TickState.batch`, #2229). It stays only when a run is
+  cut off, and the next write to the state folds it in.
 """
 
 from __future__ import annotations
@@ -28,7 +31,7 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import datetime
 from pathlib import Path
-from typing import Any, cast
+from typing import Any
 from urllib.parse import quote
 
 from open_familyoffice.evaluation import KINDS, Evaluation
@@ -51,6 +54,8 @@ from open_familyoffice.records import (
     public as public,
 )
 from open_familyoffice.schedule import BAR_HORIZONS, DAILY
+from open_familyoffice.storage.state import STATE as STATE
+from open_familyoffice.storage.state import TickState
 from open_familyoffice.units import ID, Source
 
 OBSERVATIONS = "observations"  # the folder of each series' values
@@ -58,7 +63,6 @@ PULLS = "pulls.jsonl"  # the log of each pull
 LEDGERS = "ledgers"  # the folder of each unit's paper-trading actions
 EVALUATIONS = "evaluations"  # the folder of each unit's evaluations
 VOLUME = "open-familyoffice-data"  # the Modal Volume that holds the store (scripts/modal_app.py)
-STATE = "state.json"  # each series' last pull and each unit's last action
 
 
 @dataclass(frozen=True)
@@ -99,7 +103,7 @@ def series_key(source: Source, horizon: str = DAILY) -> str:
     return f"{source.dataset}/{source.symbol}{_suffix(horizon)}"
 
 
-class Store(GraphVersions):
+class Store(GraphVersions, TickState):
     """The files under one root: the Volume's mount in Modal, a folder in a test."""
 
     def __init__(self, root: Path) -> None:
@@ -109,6 +113,7 @@ class Store(GraphVersions):
             root: The store's folder.
         """
         self.root = root
+        TickState.__init__(self)
 
     def _append(self, path: Path, *records: dict[str, Any]) -> None:
         """Append one or more records to a JSON-lines file in a single write.
@@ -367,50 +372,6 @@ class Store(GraphVersions):
         if kind not in KINDS:
             raise ValueError(f"no ledgers of kind {kind!r}: one of {', '.join(KINDS)}")
         return self._lines(Path(LEDGERS) / kind / f"{unit}.jsonl")
-
-    def _state(self) -> dict[str, dict[str, str]]:
-        """The contents of ``state.json``, or an empty state.
-
-        Returns:
-            ``{"pulls": {series: time}, "actions": {kind/unit: time}}``.
-        """
-        path = self.root / STATE
-        if not path.is_file():
-            return {"pulls": {}, "actions": {}}
-        text = path.read_text(encoding="utf-8")
-        return cast(
-            dict[str, dict[str, str]], json.loads(text)
-        )  # pragma: no mutate, equivalent: cast only types
-
-    def _set(self, section: str, key: str, now: datetime) -> None:
-        """Set one time in ``state.json``.
-
-        Args:
-            section: "pulls" or "actions".
-            key: The series' or the unit's key.
-            now: The time.
-        """
-        state = self._state()
-        state[section][key] = now.isoformat()
-        self.root.mkdir(parents=True, exist_ok=True)
-        # Write a whole new file, then swap it in, so a tick cut off mid-write leaves the old one.
-        part = self.root / f"{STATE}.part"
-        text = json.dumps(state, indent=1, sort_keys=True) + "\n"  # ASCII: json escapes the rest
-        part.write_text(text, encoding="utf-8")  # pragma: no mutate, equivalent: the text is ASCII
-        os.replace(part, self.root / STATE)
-
-    def _get(self, section: str, key: str) -> datetime | None:
-        """One time from ``state.json``, or None.
-
-        Args:
-            section: "pulls" or "actions".
-            key: The series' or the unit's key.
-
-        Returns:
-            The time, or None if it was never set.
-        """
-        value = self._state()[section].get(key)
-        return None if value is None else datetime.fromisoformat(value)
 
     def last_pull(self, source: Source, horizon: str = DAILY) -> datetime | None:
         """When the series was last pulled, or None.

@@ -502,3 +502,32 @@ def test_a_portfolio_reads_only_the_bars_closed_by_the_tick(root, tmp_path):  # 
     # The only bar starts after the tick, so it hasn't closed: nothing acts yet.
     report = tick.run(load(root), Store(tmp_path), T0, Fetchers("2026-01-05T11:00:00+00:00"))
     assert report.actions["portfolios/mix"] == "no new bar"
+
+
+def test_a_tick_and_a_pull_write_the_state_once(root, tmp_path, monkeypatch):  # noqa: F811
+    _status(root, "pair", "live")
+    registry, folds, real = load(root), [], Store._fold
+    monkeypatch.setattr(
+        Store, "_fold", lambda self, updates: (folds.append(len(updates)), real(self, updates))
+    )
+    fetchers = dict.fromkeys(registry.datasets, lambda *_: [Bar(T0.isoformat(), {"Close": 1.0})])
+    tick.pull(Store(tmp_path / "pull"), fetchers, tick.needs(registry), T0)
+    pulled = len(tick.needs(registry))
+    assert pulled > 1 and folds == [pulled]
+    folds.clear()
+    tick.run(registry, Store(tmp_path / "run"), T0, fetchers, lambda _: None)
+    assert folds == [pulled]
+
+
+def test_an_hourly_series_is_not_due_again_in_the_hour_of_its_last_pull(tmp_path):
+    store, needed = Store(tmp_path), {(Source("prices", "AAA"), "hourly"): "hourly"}
+    assert tick.pull(store, Fetchers(), needed, T0) == {"prices/AAA@hourly": "ok"}
+    assert tick.pull(store, Fetchers(), needed, T0) == {"prices/AAA@hourly": "not due"}
+
+
+def test_a_tick_doesn_t_act_on_a_bar_that_has_not_closed_at_its_time(root, tmp_path):  # noqa: F811
+    _status(root, "pair", "live")
+    store, fetchers = Store(tmp_path), Fetchers(bar_time=T2.isoformat())
+    report = tick.run(load(root), store, T0, fetchers, code({"pair": {"AAA": 0.5}}))
+    assert report.actions["strategies/pair"] == "no new bar"
+    assert store.ledger("strategies", "pair") == []

@@ -30,6 +30,7 @@ No real money moves. What the tick records stays on the Modal Volume `open-famil
 - `pulls.jsonl`: each pull, with its status and how many values were new or revised.
 - `ledgers/strategies/<id>.jsonl` and `ledgers/portfolios/<id>.jsonl`: each paper-trading action. A line is `{"at", "targets", "prices"}`, or `{"at", "orders", "returns"}` for a prediction-market strategy.
 - `state.json`: each series' last pull and each unit's last action.
+- `state.jsonl`: the updates of `state.json` from a tick that still runs, or that was cut off. The end of the tick, or the next tick, folds them into `state.json`.
 
 The deploy copies `evaluations/` and `ledgers/` from the Volume before it builds the site, and only reads them (`scripts/store_from_volume.py`). A daily run starts the deploy, so the site's paper parts are at most a day old. Each tearsheet says when its data were read.
 
