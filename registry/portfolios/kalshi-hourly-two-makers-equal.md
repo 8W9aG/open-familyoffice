@@ -2,6 +2,12 @@
 
 Draw `draw-1208212942`: a revise draw for `kalshi-hourly-three-rules-hrp`, an hourly portfolio in prediction markets. This thesis was written before any test of the portfolio.
 
+## In brief
+
+- **Claim:** Equal shares of Kalshi's two hourly maker rules give a Sharpe ratio over cash above that of the better member alone, with a mean exposure above 1%.
+- **Rule:** Hold the quiet dip maker and the jump-fade maker as sleeves of one bankroll, half each, set again each day.
+- **Result:** Sharpe −0.16 and +2.4% a year, against bills' +3.7% a year, from 2021 to 2026, with a drawdown of 10.7%; rejected.
+
 ## What failed in the revised unit
 
 `kalshi-hourly-three-rules-hrp` held `kalshi-hourly-dip-buy`, `kalshi-quiet-dip-buy` and `kalshi-hourly-jump-fade` under hierarchical risk parity (HRP) over 250 days. It was rejected, with a Sharpe ratio over cash of +0.28. Its write-up found three faults:
@@ -57,3 +63,51 @@ A portfolio spec has no `source` field, so there is no check after a source's da
 Expected: rejected. The members' excess returns over bills are about +1.1% and −3.8% a year, so half of each gives about −1.3% a year over bills. The Sharpe ratio over cash should be between the members', near −0.2. The mean gross exposure should be about 1.7%, the mean of the members', so the position check should pass. If so, the two faults that the revision can repair, the exposure and the clock, are repaired, and what is left is that the members have no edge.
 
 The claim is refuted if the portfolio's Sharpe ratio over cash is at or below that of its better member on the same dates, or if its mean gross exposure is under 1%. The portfolio is not a candidate unless its deflated Sharpe ratio is at or above the harness's level and its excess over cash is above 0.
+
+## The result
+
+The test: `scripts/backtest_portfolios.py --betting kalshi-hourly-two-makers-equal --store <folder>`, one run, through the contract-portfolio harness (`betting_portfolios.evaluate_contracts`). The store held the stored Kalshi pull that the members read and FRED's three-month bill rate (`DTB3`). The run has 1,986 daily periods, from 2 July 2021 to 8 December 2026, and 493 filled orders.
+
+| (net, 2021-07-02 to 2026-12-08) | Sharpe over cash | A year | Volatility | Max drawdown | Share of the portfolio's risk |
+| --- | --- | --- | --- | --- | --- |
+| **The portfolio** | **−0.16** | **+2.4%** | **6.5%** | **−10.7%** | |
+| `kalshi-quiet-dip-maker` | +0.18 | +4.8% | 7.5% | −12.1% | 44% |
+| `kalshi-jump-fade-maker` | −0.39 | −0.1% | 8.8% | −19.6% | 56% |
+| Bills | | +3.7% | | | |
+
+Its verdict is **rejected** (`backtests/portfolios/kalshi-hourly-two-makers-equal.json`):
+
+- The look-ahead oracle was caught.
+- The deflated Sharpe ratio is 0.36, below the level of 0.95, over 1 trial.
+- StepM does not reject a zero alpha at a family-wise error of 10%.
+- The mean excess over cash after costs and tax is below 0, at −0.000028 a day.
+- The position check passes: the mean gross exposure is 1.66%, above the least of 1%.
+
+**The claim is refuted.** The portfolio's Sharpe ratio over cash, −0.16, is below the better member's +0.18. The second part of the claim held: the exposure is 1.66%, against 0.62% in the revised unit. The result is the one that the thesis expected, about 1.3% a year below bills.
+
+**The three faults, after the revision:**
+
+- **Exposure:** repaired. The larger stakes of the maker rules are the main cause, as `kalshi-jump-fade-maker`'s write-up found for its own exposure.
+- **The clock:** removed. Each sleeve has half of the bankroll at each date, so no gain or loss comes from the time at which the weights move. The revised unit's +0.28 came from that movement, and its own members at equal weights had −0.31. So −0.16 is a fairer figure to compare with −0.31 than with +0.28. The members differ too, so the comparison does not show what the weighting alone did.
+- **One bet held twice:** reduced. The two sleeves' daily excess returns have a correlation of 0.29, against 0.91 for the old pair. The portfolio's volatility is 6.5%, below each member's. But diversification lowers the risk and not the loss, and the mean of the two members' excess returns is below 0.
+
+**The years do not agree.** The sum of the daily excess returns over bills was:
+
+| | 2021 (from July) | 2022 | 2023 | 2024 | 2025 | 2026 (to 8 December) |
+| --- | --- | --- | --- | --- | --- | --- |
+| The portfolio | −0.9% | −9.0% | +4.4% | −5.9% | +14.6% | −8.9% |
+| `kalshi-quiet-dip-maker` | −1.7% | −7.9% | +5.3% | −8.0% | +17.7% | +1.8% |
+| `kalshi-jump-fade-maker` | −0.1% | −10.1% | +3.6% | −3.8% | +11.4% | −19.6% |
+
+The two sleeves had the same sign in each year but 2026. So they are less different than a daily correlation of 0.29 suggests: both buy what others just sold in the same markets, and both lose when the sellers are right for a year.
+
+## What it had to do without
+
+- **Its family's trials.** A portfolio spec has no `family` field, so the deflated Sharpe ratio counts 1 trial, and not the revised unit's or the members' own (#1554). With more trials it would be lower, so the verdict would not change.
+- **The order book.** A bid fills only at a later trade below its limit, because the queue at the limit is unknown. So both sleeves get the fills with the most adverse selection. See `wanted` in the spec.
+- **One shared bankroll's fills.** Each sleeve's orders were filled in its own run, at 5% of its own bankroll. The harness scales those returns by a half. The two sleeves can bid in the same market at the same time, and no run checked that one market's trades could fill both.
+- **A crisis in the sample.** The data starts in July 2021.
+
+## Literature issues
+
+None opened. DeMiguel, Garlappi and Uppal (2009), Bürgi, Deng and Whelan (2025) and Dujava (2026) are reviewed in `docs/literature/`, and Sung et al. (2019) is issue #1743.
