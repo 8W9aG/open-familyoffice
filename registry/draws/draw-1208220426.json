@@ -1,0 +1,14 @@
+{
+  "id": "draw-1208220426",
+  "drawn_at": "2026-12-08T22:04:26.966804+00:00",
+  "seed": 966804,
+  "kind": "strategies",
+  "mode": "revise",
+  "market": "crypto",
+  "horizon": "weekly",
+  "unit": "crypto-momentum-180d",
+  "notes": [],
+  "redraws": [],
+  "suggestions": {},
+  "branch": "experiment/draw-1208220426"
+}
