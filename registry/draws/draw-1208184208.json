@@ -1,0 +1,17 @@
+{
+  "id": "draw-1208184208",
+  "drawn_at": "2026-12-08T18:42:08.076158+00:00",
+  "seed": 76158,
+  "kind": "portfolios",
+  "mode": "revise",
+  "market": "fx",
+  "horizon": "quarterly",
+  "unit": "hierarchical-risk-parity",
+  "notes": [],
+  "redraws": [
+    "market futures options: no registered dataset prices it",
+    "market options: no registered dataset prices it"
+  ],
+  "suggestions": {},
+  "branch": "experiment/draw-1208184208"
+}
