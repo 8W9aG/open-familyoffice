@@ -8,7 +8,7 @@ import pytest
 
 from open_familyoffice.event_contracts import NO, SIGNALS, YES, Contract, Order, Trade
 from open_familyoffice.store import Bar
-from open_familyoffice.strategies import kalshi_payrolls_claims as k
+from open_familyoffice.strategies.kalshi import kalshi_payrolls_claims as k
 
 AT = datetime(2025, 3, 21, tzinfo=UTC)
 WEEK = "2025-03-15"  # the Saturday of the week with 12 March 2025

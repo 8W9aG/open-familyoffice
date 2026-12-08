@@ -16,3 +16,16 @@ parameters:
 source:
   cite: Kliesen and Wheelock (2012)
   published: 2012-03-09
+wanted:
+  - dataset: economic consensus forecasts
+    provider: a survey such as Bloomberg's or Trading Economics'
+    access: paid
+    adds: "The economists' median forecast of each payrolls release, known before it."
+    expected: "A trade only where claims and the consensus disagree with the price. Claims give a direction and no level, so the rule bought every mid-priced threshold of a report at once."
+    impact: high
+  - dataset: historical order book
+    provider: Kalshi
+    access: paid
+    adds: "The best bid and ask with their sizes on each payrolls market each day, in place of trades alone."
+    expected: "Equal stakes in each report. Fills were limited to later trades, so the money in one report ranged from $16 to $12,543."
+    impact: medium
