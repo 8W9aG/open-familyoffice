@@ -45,7 +45,11 @@ class UploadBatch(Protocol):
         ...
 
     def __exit__(self, *exc: object) -> object:
-        """Commit the queued uploads on exit."""
+        """Commit the queued uploads on exit.
+
+        Args:
+            *exc: Exception info tuple if the block raised.
+        """
         ...
 
 
@@ -192,8 +196,10 @@ def upload(volume: Volume, local_store: Path) -> tuple[int, int]:
         raise UploadError(f"missing local trial ledger: {local_trials}")
     added_graph = [line for line in local_graph.read_text(encoding="utf-8").splitlines() if line]
     added_trials = [line for line in local_trials.read_text(encoding="utf-8").splitlines() if line]
+    # Merge against the Volume's current files so earlier builds and strategy ledgers stay intact.
     merged_graph = _merge_graph_lines(_read_lines(volume, GRAPH_REMOTE), added_graph)
     merged_trials = _merge_trial_lines(_read_lines(volume, TRIALS_REMOTE), added_trials)
+    # Upload only these two files in one batch. Never touch strategy files under trials/.
     with tempfile.TemporaryDirectory(prefix="ofo-graph-upload-") as tmp:
         stage = Path(tmp)
         graph_out = stage / "all.jsonl"
