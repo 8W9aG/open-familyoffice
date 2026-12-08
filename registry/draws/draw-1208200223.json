@@ -1,0 +1,35 @@
+{
+  "id": "draw-1208200223",
+  "drawn_at": "2026-12-08T20:02:23.269002+00:00",
+  "seed": 269002,
+  "kind": "strategies",
+  "mode": "explore",
+  "market": "fx",
+  "horizon": "monthly",
+  "unit": null,
+  "notes": [],
+  "redraws": [
+    "market futures options: no registered dataset prices it",
+    "market options: no registered dataset prices it"
+  ],
+  "suggestions": {
+    "tickers": [
+      "USDCAD",
+      "USDCHF",
+      "GBPUSD",
+      "USDJPY",
+      "NZDUSD"
+    ],
+    "datasets": [
+      "yahoo-finance"
+    ],
+    "signals": [
+      "databento-cme",
+      "football-data",
+      "sec-13f",
+      "polymarket-prices",
+      "alpha-vantage"
+    ]
+  },
+  "branch": "experiment/draw-1208200223"
+}
