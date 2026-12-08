@@ -1,0 +1,18 @@
+name: Buy the side of Kalshi's payrolls markets that weekly jobless claims favour
+description: "Kliesen and Wheelock (2012) report that initial claims for unemployment insurance may help to forecast employment growth. The claims that cover a month's payroll survey are public about two weeks before the payrolls report. Each day, for each Kalshi payrolls market that closes within 30 days, it waits until the claims of the survey week (the week with the 12th) are known. It then compares the mean of the four weeks up to that week with the mean of the four weeks before them (FRED's ICSA, as known then). After a fall of 2% or more it buys yes, and after a rise of 2% or more it buys no, when that side last traded from 15c to 85c. Each order is 5% of the bankroll, as a taker who pays Kalshi's fee. It holds each contract to its payout. The benchmark is cash. It is prelive: it trades nothing until promoted."
+horizon: weekly
+status: prelive
+tickers: [KALSHI-PAYROLLS]
+datasets:
+  - {dataset: fred, symbol: ICSA}
+benchmark: cash
+parameters:
+  days_to_close: 30
+  weeks: 4
+  move: 0.02
+  low: 0.15
+  high: 0.85
+  stake: 0.05
+source:
+  cite: Kliesen and Wheelock (2012)
+  published: 2012-03-09
