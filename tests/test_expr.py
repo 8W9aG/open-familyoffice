@@ -10,6 +10,7 @@ from open_familyoffice import backtests, expr, spec, units
 from open_familyoffice.fields import RegistryError
 
 PARAMS = {
+    "day": 20230103,
     "w": 20,
     "n": 1,
     "calm": 20,
@@ -24,6 +25,21 @@ PARAMS = {
 
 # Every operator in spec.GRAMMAR tested in both expression form and canonical tree form.
 OPERATOR_CASES = [
+    ("exp(log_range)", {"exp": {"of": {"log_range": {}}}}),
+    ("log_range", {"log_range": {}}),
+    ("overnight_news", {"overnight_news": {}}),
+    (
+        "panel_forecast(log_range, [overnight_news], day, n, step)",
+        {
+            "panel_forecast": {
+                "y": {"log_range": {}},
+                "x": [{"overnight_news": {}}],
+                "from": "day",
+                "least": "n",
+                "step": "step",
+            }
+        },
+    ),
     ("price", {"price": {}}),
     ("price()", {"price": {}}),
     ("price(weekdays)", {"price": {"days": "weekdays"}}),

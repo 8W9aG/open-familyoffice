@@ -34,6 +34,7 @@ from open_familyoffice.one_over_n import (
     report,
     reset,
 )
+from open_familyoffice.overnight import opens
 from open_familyoffice.quotes import quoted
 from open_familyoffice.schedule import DAILY, bar_horizon
 from open_familyoffice.spreads import lagged, monthly
@@ -277,7 +278,7 @@ def aligned_market(registry: Registry, records: Records, ticker: str, m: Market,
     if (tk := registry.tickers.get(ticker)) is None or (src := tk.price_in(records)) not in records:
         return None
     shown = basis(records[src], at, backfill(bars).get(src.dataset))
-    parsed = [(datetime.fromisoformat(b.time), b.values) for b in shown]
+    parsed = opens.priced([(datetime.fromisoformat(b.time), b.values) for b in shown], m.fill)
     raw_closes = {t: c for t, v in parsed if (c := v.get(CLOSE)) is not None and c > 0}
     if not raw_closes:
         return None
