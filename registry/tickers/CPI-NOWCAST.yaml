@@ -1,0 +1,9 @@
+name: Cleveland Fed nowcast of the month's US CPI change (daily)
+market: economic
+venue: Federal Reserve Bank of Cleveland
+regulated: false
+currency: USD
+tradable: false
+sources:
+  - dataset: cleveland-fed-nowcast
+    symbol: CPI

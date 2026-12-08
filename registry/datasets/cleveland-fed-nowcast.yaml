@@ -1,0 +1,8 @@
+name: Cleveland Fed inflation nowcasts
+description: "The Federal Reserve Bank of Cleveland's daily nowcasts of the month-on-month change of the US CPI, core CPI, PCE and core PCE price indexes, in percent, from 20 August 2013 (draw-1208223629). The model of Knotek and Zaman (2014) reads daily oil prices, weekly retail gasoline prices, and the monthly CPI and PCE readings. Knotek and Zaman (2023) say that the nowcasts from the third quarter of 2013 on are those published in real time. They are out each business day at about 10:00 New York time, so a back-filled day counts as known from 00:00 UTC on the next day. Each bar has `value`, the nowcast of the day's own calendar month, and `prior`, the nowcast of the month before, until that month's number is out. A month that is still forecast two months later, as October 2025's CPI was after the government shutdown, is left out from then. The page states no terms of use for the data."
+provider: Federal Reserve Bank of Cleveland
+url: https://www.clevelandfed.org/indicators-and-data/inflation-nowcasting
+access: free
+survivorship: free
+publish: derived
+frequencies: [daily]
