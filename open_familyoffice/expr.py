@@ -393,6 +393,7 @@ def _choices() -> dict[tuple[str, str], list[str]]:
     Returns:
         The values, by ``(operator, field)``.
     """
+    from open_familyoffice import cot
     from open_familyoffice.earnings import FIELDS as EARNINGS_FIELDS
     from open_familyoffice.emotions import EMOTIONS
     from open_familyoffice.filings import FIELDS as TEXT_FIELDS
@@ -408,6 +409,8 @@ def _choices() -> dict[tuple[str, str], list[str]]:
         ("text", "field"): list(TEXT_FIELDS),
         ("emotion", "name"): list(EMOTIONS),
         ("cup", "field"): list(spec.CUP_FIELDS),
+        ("cot", "report"): list(cot.REPORTS),
+        ("cot", "field"): cot.all_fields(),
         ("earnings", "field"): list(EARNINGS_FIELDS),
         ("greenwald", "field"): list(spec.GREENWALD_FIELDS),
         ("narrative", "field"): list(spec.NARRATIVE_FIELDS),

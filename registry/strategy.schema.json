@@ -742,6 +742,75 @@
         {
           "type": "object",
           "properties": {
+            "cot": {
+              "type": "object",
+              "properties": {
+                "report": {
+                  "type": "string",
+                  "enum": [
+                    "legacy",
+                    "disagg",
+                    "tff"
+                  ]
+                },
+                "field": {
+                  "type": "string",
+                  "enum": [
+                    "asset_long",
+                    "asset_net",
+                    "asset_short",
+                    "asset_spread",
+                    "comm_long",
+                    "comm_net",
+                    "comm_short",
+                    "dealer_long",
+                    "dealer_net",
+                    "dealer_short",
+                    "dealer_spread",
+                    "lev_long",
+                    "lev_net",
+                    "lev_short",
+                    "lev_spread",
+                    "mm_long",
+                    "mm_net",
+                    "mm_short",
+                    "mm_spread",
+                    "noncomm_long",
+                    "noncomm_net",
+                    "noncomm_short",
+                    "noncomm_spread",
+                    "nonrept_long",
+                    "nonrept_short",
+                    "open_interest",
+                    "other_long",
+                    "other_net",
+                    "other_short",
+                    "other_spread",
+                    "prod_long",
+                    "prod_net",
+                    "prod_short",
+                    "swap_long",
+                    "swap_net",
+                    "swap_short",
+                    "swap_spread"
+                  ]
+                }
+              },
+              "additionalProperties": false,
+              "required": [
+                "report",
+                "field"
+              ]
+            }
+          },
+          "required": [
+            "cot"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
             "earnings": {
               "type": "object",
               "properties": {
