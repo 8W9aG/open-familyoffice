@@ -76,8 +76,8 @@ def test_a_portfolio_is_judged_with_each_holdings_contribution():
     assert (e.kind, e.unit, e.trials) == ("portfolios", "p", 1)
     assert e.checks[0].passed  # the oracle saw no future through a sound feed
     names = [c.name for c in e.checks]
-    assert names[-5:-1] == ["tax", "survivorship", "regulated venues", "crisis windows"]
-    assert names[-1] == "trading speed"
+    assert names[-6:-2] == ["tax", "survivorship", "regulated venues", "crisis windows"]
+    assert names[-2:] == ["trading speed", "benchmark"]
     portfolio_mean = statistics.fmean(r for _t, r, _b in e.series)
     returns = e.metrics["contribution a return"].value + e.metrics["contribution b return"].value
     assert returns == pytest.approx(portfolio_mean, rel=0.05)
@@ -426,6 +426,17 @@ def test_a_portfolio_acts_when_its_most_frequent_strategy_is_due():
     reg.strategies["b"] = replace(reg.strategies["b"], horizon="daily")
     mixed = evaluate_portfolio(reg, records, p, swing, AT, Settings(FREE))
     assert mixed.metrics["turnover"].value == pytest.approx(daily.metrics["turnover"].value)
+
+
+def test_shared_pool_evaluate_portfolio_passes_cap_to_pool_report():
+    from open_familyoffice.units import SHARED_POOL
+
+    reg, p, records = _world()
+    capped = replace(p, weighting=SHARED_POOL, cap=0.5)
+    targets = {"a": lambda _d, _n: {"AAA": 0.8}, "b": lambda _d, _n: {"BBB": 0.4}}
+    e = evaluate_portfolio(reg, records, capped, targets, AT, Settings(FREE))
+    # Cap of 0.5 limits 'a' to 0.5, so 0.5 + 0.4 = 0.9 <= 1.0 (never scales down).
+    assert e.metrics["pool scaled down"].value == 0.0
 
 
 def test_the_command_refuses_a_portfolio_that_reads_one_series_at_two_bars(tmp_path, monkeypatch):

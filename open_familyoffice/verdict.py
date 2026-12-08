@@ -2,8 +2,9 @@
 
 The maintainer set the rule on 2026-11-28 (#12), and its version 2 the same day (#324).
 Version 3 came on 2026-11-30 (#882) and version 4 the same day (#861). Version 5 came on
-2026-12-01 (#961), and version 6 on 2026-12-03 (#1562). It is :data:`PROTOCOL_VERSION`.
-Any change to it bumps that number, which ``scripts/changelog.py`` counts as breaking.
+2026-12-01 (#961), version 6 on 2026-12-03 (#1562), and version 7 on 2026-12-04 (#1903). It
+is :data:`PROTOCOL_VERSION`. Any change to it bumps that number, which ``scripts/changelog.py``
+counts as breaking.
 
 - **Rejected** when the deflated Sharpe ratio is under :data:`DSR_LEVEL`, or when the
   harness's planted look-ahead oracle was not caught. Statistics can't see leakage, so
@@ -30,13 +31,14 @@ Other parts of the rule:
 - A strategy that calls a language model may be backtested. Its verdict says that the
   backtest has a large amount of leakage, and that its paper test should run longer.
 
-By default, the benchmark is buy-and-hold of the strategy's universe, and 1/N when it holds
-two or more assets. Both are charged costs on the strategy's own times (#261). From version 5
-(#961), a strategy may name its benchmark instead: ``cash`` (the bill rate) or a tradable
-ticker id. StepM tests excess over ``cash`` directly, and regresses out β̂ for any risky
-benchmark. From version 6, it regresses the trial's excess over the bills on the benchmark's.
-:attr:`Case.excess_after_tax` must beat every benchmark. The harness also reports excess over
-the market's main competitor as a non-gating warning.
+By default, the benchmark runs buy-and-hold and a horizon-reset version of the universe (#261,
+#1903). Two or more assets add 1/N. From version 7 (#1903), the primary benchmark is the
+harder of buy-and-hold and reset by compounded return. StepM, betas and the recorded series
+read it, so dividends left in cash give no free excess. A named ticker benchmark (#961) uses
+the same pair, while ``cash`` stays a single run. StepM tests excess over ``cash`` directly,
+and regresses out β̂ for any risky benchmark. From version 6, it regresses the trial's excess
+over the bills on the benchmark's. :attr:`Case.excess_after_tax` must beat every benchmark.
+The harness also reports excess over the market's main competitor as a non-gating warning.
 """
 
 from __future__ import annotations
@@ -51,7 +53,7 @@ from open_familyoffice.metrics import dsr, psr, sharpe
 from open_familyoffice.overfitting import pbo
 from open_familyoffice.selection import stepm
 
-PROTOCOL_VERSION = 6  # the decision rule's version: a change to the rule bumps it
+PROTOCOL_VERSION = 7  # the decision rule's version: a change to the rule bumps it
 DSR_LEVEL = 0.95  # the least deflated Sharpe ratio for "candidate"
 FWER = 0.10  # StepM's family-wise error rate across the ledger's trials
 MIN_EXPOSURE = 0.01  # the least mean gross exposure, Σ|w|, of a run that is judged (#861)

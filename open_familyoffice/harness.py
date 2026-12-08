@@ -43,16 +43,12 @@ from open_familyoffice import (
 )
 from open_familyoffice.actions import CLOSE, DIVIDEND, basis
 from open_familyoffice.align import by_day, carry
-from open_familyoffice.benchmarks import (
-    CASH,
-    Policy,
-    buy_and_hold,
-    named_runs,
-    one_over_n,
-    side_reports,
-)
+from open_familyoffice.benchmarks import CASH, Policy, named_runs, side_reports
 from open_familyoffice.benchmarks import _period as _period
+from open_familyoffice.benchmarks import buy_and_hold as buy_and_hold
 from open_familyoffice.benchmarks import inverse_volatility as inverse_volatility
+from open_familyoffice.benchmarks import one_over_n as one_over_n
+from open_familyoffice.benchmarks import reset as reset
 from open_familyoffice.costs import CostModel
 from open_familyoffice.dividend_tax import Dividend
 from open_familyoffice.evaluation import Evaluation
@@ -63,6 +59,7 @@ from open_familyoffice.harness_checks import _excess as _excess
 from open_familyoffice.harness_checks import with_checks as _report
 from open_familyoffice.market_setup import prepared
 from open_familyoffice.matching import Trade, reinvested
+from open_familyoffice.one_over_n import BenchmarkRuns, pair_runs
 from open_familyoffice.oracle import Oracle
 from open_familyoffice.pointintime import Feature
 from open_familyoffice.quotes import Spread, quoted
@@ -301,26 +298,21 @@ def simulate(m: Market, policy: Policy, model: CostModel, capital: float,  # lon
 
 
 def benchmark_runs(m: Market, tickers: Sequence[str], model: CostModel, capital: float,
-                   horizon: str | None = None) -> list[Run]:  # fmt: skip
-    """The benchmarks' runs on the market's times: buy-and-hold, then 1/N for 2+ tickers.
+                   horizon: str | None = None) -> BenchmarkRuns:  # fmt: skip
+    """Buy-and-hold and horizon-reset runs (harder first), plus 1/N for 2+ tickers (#1903).
 
     Args:
         m: The market.
         tickers: The strategy's universe.
         model: The venue's cost model.
         capital: The starting capital, in currency.
-        horizon: How often buy and hold sets a currency pair back to its starting share
-            (:func:`fxcarry.resized`, #1459), at most once a day. None is once a day. 1/N sets
-            its weights at each time.
+        horizon: How often ``reset`` resets every ticker (and ``fxcarry.resized`` resizes a
+            pair); None is daily. 1/N sets its weights at each time.
 
     Returns:
-        The runs.
+        The ordered runs, carrying the non-gating ``benchmark`` check.
     """
-    held = fxcarry.resized(buy_and_hold(tickers, m), m.carry, horizon)
-    runs = [simulate(m, held, model, capital)]
-    if len(tickers) > 1:
-        runs.append(simulate(m, one_over_n(tickers, m), model, capital))
-    return runs
+    return pair_runs(m, tickers, model, capital, horizon)
 
 
 def strategy_policy(registry: Registry, strategy: Strategy, records: Records,

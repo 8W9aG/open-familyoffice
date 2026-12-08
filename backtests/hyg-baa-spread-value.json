@@ -2,8 +2,8 @@
   "strategy": "hyg-baa-spread-value",
   "fingerprint": "3719263b41392d4f22e5ea64419b64f3fbb9e795863cbb4e7a99d385b91d1170",
   "family": "hyg-credit-spread-value",
-  "context": "1922bccd3a0291a4557a31a3f470583ce48e25c06818bebbf0261b3c0f6bef9f",
-  "run": "2026-12-04T13:16:43.275587+00:00",
+  "context": "0161c8d47f842f396e5bd4af06ed9be469456d9cb66f2f6c3fa4d29af79a67b3",
+  "run": "2026-12-08T01:19:09.304938+00:00",
   "start": "2007-07-03T04:00:00+00:00",
   "end": "2026-12-03T05:00:00+00:00",
   "periods": 4887,
@@ -70,6 +70,11 @@
       "reason": "a warning that doesn't change the verdict (#455): lower tail exponent 1.38 \u00b1 0.09 is more than 2 SE below 4, so kurtosis-based errors may not hold"
     },
     {
+      "name": "benchmark",
+      "passed": true,
+      "reason": "a warning that doesn't change the verdict (#1903): the verdict read buy and hold (buy and hold +107.7%, reset quarterly +107.7%)"
+    },
+    {
       "name": "competitor",
       "passed": true,
       "reason": "a warning that doesn't change the verdict (#961): its mean excess over AGG is 0.000085 a period"
@@ -77,7 +82,7 @@
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): HYG, 4945 bars: gaps not counted, 0 runs of 5 or more equal closes, 2 suspect moves, first 2008-09-17T04:00:00+00:00, 0 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): HYG, 4945 bars: gaps not counted, 0 runs of 5 or more equal closes, 2 suspect moves, first 2008-09-17T04:00:00+00:00, 1 times revised"
     },
     {
       "name": "bad tick",
@@ -295,11 +300,12 @@
     "dsr": 0.7367640628000864,
     "sharpe": 0.03435637556545055,
     "sharpe, excess": 0.023456631122202205,
-    "beta, benchmark": 0.6630719664056315,
+    "beta, benchmark": 0.6630719664056317,
     "beta, market": 0.1982476982551354,
-    "beta, market down": 0.18428567768301635,
-    "beta, market up": 0.21350689948876453,
-    "excess over competitor": 8.51039508593234e-05
+    "beta, market down": 0.18428567768301654,
+    "beta, market up": 0.21350689948876436,
+    "excess over competitor": 8.51039508593234e-05,
+    "excess over exposure-matched buy and hold": 8.310400923533889e-05
   },
   "factors": {
     "FF5 + momentum": {
