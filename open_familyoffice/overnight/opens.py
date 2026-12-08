@@ -3,8 +3,8 @@
 By default, a daily rule acts at the start of day t, reads the bars to t-1, and fills at t's
 close. With ``fill: open`` it acts at 09:30 in New York on day t and fills at t's ``Open``. So
 it reads the same daily bars, and also what the night brought, such as ``gdelt`` batches up to
-09:30. Yahoo's daily bar is public a day after its own time (``fetchers.BACKFILL``), so at
-09:30 the bar of day t is not visible, and neither is the open that the order fills at.
+09:30. Yahoo's daily bar is public a day after its own time (``fetchers.BACKFILL``). So at
+09:30 the rule can't see the bar of day t, or the open that its order fills at.
 
 :func:`at_open` moves each bar to 09:30 and puts its open in place of its close. The harness's
 market and its benchmark's market both call it, so a period runs from one open to the next for
