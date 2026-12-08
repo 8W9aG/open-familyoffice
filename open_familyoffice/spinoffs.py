@@ -27,7 +27,13 @@ from labinacan.progress import Progress
 
 from open_familyoffice import spinoff_sections, web
 from open_familyoffice.spinoff.parent import ANNOUNCEMENT, COMPLETED, PARENT, load_lookup
-from open_familyoffice.spinoff.size import RELATIVE_SIZE, add_spinco_events, size_from_prices
+from open_familyoffice.spinoff.size import (
+    RELATIVE_SIZE,
+    add_spinco_events,
+    check_finite,
+    record_event,
+    size_from_prices,
+)
 from open_familyoffice.spinoff_sections import (
     DEBT_TO_ASSETS,
     DEBT_TO_EQUITY,
@@ -468,5 +474,15 @@ def bars(get: Get, start: date, end: date) -> list[Bar]:
             continue
         if lookup is None:
             lookup = load_lookup(get)
-        add_spinco_events(cik, name, docs, start, get, lookup, facts_cache, events, fields)
+        # One filer's bad text must not lose the other filers' events.
+        mine: dict[datetime, dict[str, float]] = {}
+        try:
+            add_spinco_events(cik, name, docs, start, get, lookup, facts_cache, mine, fields)
+            check_finite(mine)
+        except (ValueError, ArithmeticError) as err:
+            msg = f"spin-offs: skipped the filer {cik} ({err})"
+            print(msg, file=sys.stderr, flush=True)  # pragma: no mutate, equivalent: the flush
+            continue
+        for moment in sorted(mine):
+            record_event(events, moment.isoformat(), start, mine[moment])
     return [Bar(m.isoformat(), events[m]) for m in sorted(events)]

@@ -205,7 +205,11 @@ def _links(blocked_by, closers):
 def test_issue_links_keeps_open_blockers_and_merged_prs(monkeypatch):
     """An open PR that will close the issue doesn't hold it back: the claim does that."""
     blockers = [{"number": 9, "state": "OPEN"}, {"number": 8, "state": "CLOSED"}]
-    closers = [{"number": 209, "merged": True}, {"number": 210, "merged": False}]
+    ours = {"nameWithOwner": next_issue.issue_state.REPO}
+    theirs = {"nameWithOwner": "someone/else"}
+    closers = [{"number": 209, "merged": True, "repository": ours},
+               {"number": 210, "merged": False, "repository": ours},
+               {"number": 211, "merged": True, "repository": theirs}]  # fmt: skip
     monkeypatch.setattr(next_issue, "gh_json", lambda *a: _links(blockers, closers))
     assert ISSUE_LINKS("1") == ([9], [209])
 

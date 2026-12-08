@@ -63,7 +63,7 @@ LEGAL_SUFFIX = (
     r"(?:Corporation|Corp\.?|Incorporated|Inc\.?|Company|Companies|Co\.?|"
     r"Limited|Ltd\.?|PLC|plc|LLC|L\.P\.)"
 )
-LEGAL_WORD = r"[A-Z][A-Za-z0-9&'’.\-]*"
+LEGAL_WORD = r"[A-Z][A-Za-z0-9&'’.\-]{0,40}"  # bounded, so a long run costs linear time
 LEGAL_NAME = (
     r"(?:The\s+)?"
     + LEGAL_WORD

@@ -155,11 +155,17 @@ def section(words: str, start: str, end: str, min_words: int = MIN_WORDS) -> str
     Returns:
         The section, or None when no span has ``min_words`` words.
     """
-    best = ""  # pragma: no mutate, equivalent: any short start is under min_words
+    ends = re.compile(end, re.I)
+    first = last = 0  # the longest span so far
+    stop = -1  # where the next section starts, for every heading before it
     for head in re.finditer(start, words, re.I):
-        stop = re.compile(end, re.I).search(words, head.end())
-        span = words[head.start() : stop.start() if stop else len(words)]
-        best = max(best, span, key=len)
+        # Search again only past the last stop, so the text is searched once in all.
+        if stop < head.end():
+            found = ends.search(words, head.end())
+            stop = found.start() if found else len(words)
+        if stop - head.start() > last - first:
+            first, last = head.start(), stop
+    best = words[first:last]
     return best.strip() if len(best.split()) >= min_words else None
 
 

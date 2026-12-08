@@ -13,10 +13,12 @@ computes ``(ratio / distributed) * (P_spinco / P_parent)`` without share counts.
 from __future__ import annotations
 
 import json
+import math
 import re
 import urllib.error
 from collections.abc import Callable, Iterable, Mapping
 from datetime import UTC, date, datetime, timedelta
+from itertools import islice
 from typing import Any
 
 from open_familyoffice import spinoff_sections
@@ -34,6 +36,8 @@ RELATIVE_SIZE = "relative size"  # Spinco size divided by parent size.
 FACTS_URL = "https://data.sec.gov/api/xbrl/companyfacts/CIK{cik:010d}.json"
 MAX_RELATIVE_SIZE = 1.5  # Guard against unit mismatches, such as thousands vs millions.
 PRICE_WINDOW_DAYS = 45  # Max days after distribution to match spinco and parent prices.
+MAX_ASSET_ROWS = 500  # the most Total assets rows to read: a real filing has far fewer
+ROW_WINDOW = 200  # Lookahead chars after Total assets for the row's numbers.
 SCALE_WINDOW = 3500  # Lookback chars before Total assets for table unit headers.
 PF_SHEET_WINDOW = 2500  # Lookback chars for a pro forma balance sheet heading.
 PF_WINDOW = 1800  # Lookback chars for a summary pro forma mention.
@@ -43,6 +47,7 @@ SCALES = {"thousands": 1e3, "millions": 1e6, "billions": 1e9}
 SCALE_RE = re.compile(r"\(?(?:\$\s*)?in\s+(billions|millions|thousands)\b", re.I)
 SHARE_UNIT = re.compile(r"\bshares?\s*\(?$", re.I)
 PF_SHEET_RE = re.compile(r"pro forma[^.]{0,60}balance sheet", re.I)
+LIABILITIES = re.compile(r"\bliabilities\b", re.I)
 ASSETS_ROW = re.compile(r"\btotal assets\b", re.I)
 NUM_TOKEN = re.compile(r"\$?\s*(\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+(?:\.\d+)?)")
 NEXT_ROW = re.compile(
@@ -108,14 +113,16 @@ def pro_forma_assets(words: str) -> tuple[float | None, float | None]:
     pf_sheet: float | None = None
     pf_summary: float | None = None
     pre_pf_hist: float | None = None
-    for match in ASSETS_ROW.finditer(words):
-        nums = _row_numbers(words[match.end() : match.end() + 200])
+    for match in islice(ASSETS_ROW.finditer(words), MAX_ASSET_ROWS):
+        row = words[match.end() : match.end() + ROW_WINDOW]
+        nums = _row_numbers(row)
         if not nums:
             continue
         before = words[max(0, match.start() - SCALE_WINDOW) : match.start()]
         scale = _scale_before(before)
+        after = words[match.end() : match.end() + LIAB_WINDOW]
         is_pf_sheet = bool(PF_SHEET_RE.search(before[-PF_SHEET_WINDOW:])) and bool(
-            re.search(r"\bliabilities\b", words[match.end() : match.end() + LIAB_WINDOW], re.I)
+            LIABILITIES.search(after)
         )
         is_pf = is_pf_sheet or bool(re.search(r"pro forma", before[-PF_WINDOW:], re.I))
         if is_pf:
@@ -284,7 +291,7 @@ def size_from_prices(
     return None
 
 
-def _record_event(
+def record_event(
     events: dict[datetime, dict[str, float]],
     when: str,
     start: date,
@@ -304,6 +311,19 @@ def _record_event(
     while moment in events:
         moment = moment.replace(microsecond=moment.microsecond + 1)
     events[moment] = values
+
+
+def check_finite(events: Mapping[datetime, Mapping[str, float]]) -> None:
+    """Refuse a filer's events when one has a value that the store can't keep.
+
+    Args:
+        events: The filer's values by time.
+
+    Raises:
+        ValueError: A value is infinite or not a number, such as one with 400 digits.
+    """
+    if not all(math.isfinite(v) for values in events.values() for v in values.values()):
+        raise ValueError("a value is not finite")
 
 
 def add_spinco_events(
@@ -354,16 +374,16 @@ def add_spinco_events(
         )
         if size is not None:
             values[RELATIVE_SIZE] = size
-        _record_event(events, when, start, values)
+        record_event(events, when, start, values)
     if parent_cik is None:
         return
     # Emit the parent's announcement and completion 8-Ks alongside the spinco's Form 10s.
     try:
         p_events = parent_events(parent_cik, name, [w for w, _, _ in docs], latest_dist, get)
-    except (urllib.error.HTTPError, ValueError):
+    except (urllib.error.HTTPError, ValueError, OverflowError):
         return
     for when, kind, ev_terms in p_events:
-        _record_event(
+        record_event(
             events,
             when,
             start,
