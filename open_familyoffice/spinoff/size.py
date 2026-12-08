@@ -108,7 +108,6 @@ def pro_forma_assets(words: str) -> tuple[float | None, float | None]:
     pf_sheet: float | None = None
     pf_summary: float | None = None
     pre_pf_hist: float | None = None
-    saw_pf = False
     for match in ASSETS_ROW.finditer(words):
         nums = _row_numbers(words[match.end() : match.end() + 200])
         if not nums:
@@ -120,13 +119,12 @@ def pro_forma_assets(words: str) -> tuple[float | None, float | None]:
         )
         is_pf = is_pf_sheet or bool(re.search(r"pro forma", before[-PF_WINDOW:], re.I))
         if is_pf:
-            saw_pf = True
             if is_pf_sheet and len(nums) >= 2 and pf_sheet is None:
                 # Horizontal pro forma balance sheet: Historical | Adjustments | Pro Forma.
                 pf_sheet = nums[-1] * scale
             elif pf_summary is None:
                 pf_summary = nums[0] * scale
-        elif not saw_pf and pre_pf_hist is None:
+        elif pf_sheet is None and pf_summary is None and pre_pf_hist is None:
             pre_pf_hist = nums[0] * scale
     spinco_usd = pf_sheet if pf_sheet is not None else pf_summary
     parent_usd = (
@@ -180,7 +178,7 @@ def parent_assets_as_of(facts: Mapping[str, Any], as_of: date) -> float | None:
     )
     cutoff = as_of.isoformat()
     known = [
-        (str(e.get("end", "")), str(e.get("filed", "")), float(e["val"]))
+        (str(e.get("end", "")), str(e["filed"]), float(e["val"]))
         for e in entries
         if e.get("form") in ("10-K", "10-Q")
         and e.get("filed")
@@ -204,7 +202,7 @@ def relative_size(spinco_usd: float | None, parent_usd: float | None) -> float |
     Returns:
         ``spinco_usd / parent_usd`` when in ``(0, MAX_RELATIVE_SIZE]``, else None.
     """
-    if not spinco_usd or not parent_usd or spinco_usd <= 0 or parent_usd <= 0:
+    if spinco_usd is None or parent_usd is None or spinco_usd <= 0 or parent_usd <= 0:
         return None
     ratio = spinco_usd / parent_usd
     return ratio if ratio <= MAX_RELATIVE_SIZE else None

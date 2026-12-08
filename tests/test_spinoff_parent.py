@@ -275,6 +275,11 @@ def test_pro_forma_assets_parent_xbrl_and_relative_size():
         "Pro Forma Balance Sheet (in millions) Total assets $ 100 $ 120 Liabilities $ 999"
     ) == (120e6, None)
 
+    # Multi-column pro forma summary (not a balance sheet) takes the first column, not the last.
+    assert spinoff_size.pro_forma_assets(
+        "Pro Forma Summary (in millions) Total assets 400 350 Total debt 10"
+    ) == (400e6, None)
+
     # XBRL point-in-time parent assets: strictly filed <= as_of, 10-K/10-Q only, positive val.
     # Latest `end` wins even when an older period was restated later with a larger value.
     # Among equal `end` dates, latest `filed` wins even when its value is smaller.
@@ -302,7 +307,10 @@ def test_pro_forma_assets_parent_xbrl_and_relative_size():
     assert spinoff_size.relative_size(None, 100.0) is None
     assert spinoff_size.relative_size(100.0, None) is None
     assert spinoff_size.relative_size(0.0, 100.0) is None
+    assert spinoff_size.relative_size(-1.0, 100.0) is None
+    assert spinoff_size.relative_size(100.0, 0.0) is None
     assert spinoff_size.relative_size(100.0, -10.0) is None
+    assert spinoff_size.relative_size(0.5, 1.0) == pytest.approx(0.5)
     assert spinoff_size.relative_size(200.0, 100.0) is None  # > MAX_RELATIVE_SIZE (1.5)
     assert spinoff_size.relative_size(150.0, 100.0) == pytest.approx(1.5)
 
@@ -331,6 +339,11 @@ def test_size_from_prices_uses_ratio_distributed_and_window():
     # Default distributed=1.0 and unsorted inputs.
     got_default = spinoffs.size_from_prices(reversed(spinco_bars), parent_bars, dist, 0.5)
     assert got_default == pytest.approx(0.5 * 48.0 / 50.0)
+
+    # Sub-dollar spinco close and exact PRICE_WINDOW_DAYS boundary both match.
+    penny_s = [Bar("2025-04-07T00:00:00+00:00", {"Close": 0.5})]
+    penny_p = [Bar("2025-04-07T00:00:00+00:00", {"Close": 10.0})]
+    assert spinoffs.size_from_prices(penny_s, penny_p, dist, 1.0) == pytest.approx(0.05)
 
     # Beyond PRICE_WINDOW_DAYS or invalid ratio/distributed returns None.
     late_s = [Bar("2025-05-01T00:00:00+00:00", {"Close": 48.0})]
@@ -583,4 +596,6 @@ def test_bars_degrades_gracefully_when_lookup_facts_or_parent_8k_fail():
     assert name == "PROMUS HOTEL CORP" and len(docs) == 1
     direct = spinoffs.spinco(944647, get_missing_parent)
     assert len(direct) == 1 and direct[0][1] == "10-12B/A"
+    empty_page = json.dumps({"name": "PLAIN CORP", "filings": {"recent": _page()}}).encode()
+    assert spinoffs._spinco_docs(1, lambda _u: empty_page) == ("", [])
     assert direct[0][2][RATIO] == pytest.approx(0.5)
