@@ -54,8 +54,14 @@ class VolumeError(Exception):
     """The Volume can't be read. Its message says why."""
 
 
-def copy(volume: Volume, dest: Path, now: datetime) -> list[str]:
-    """Copy each folder of :data:`FOLDERS` from the Volume into ``dest``, then stamp the time.
+def copy(
+    volume: Volume,
+    dest: Path,
+    now: datetime,
+    folders: Sequence[str] = FOLDERS,
+    kind: str | None = None,
+) -> list[str]:
+    """Copy each of the store's ``folders`` from the Volume into ``dest``, then stamp the time.
 
     Each folder in ``dest`` is replaced, so a file deleted from the Volume is gone from the
     copy too.
@@ -64,6 +70,9 @@ def copy(volume: Volume, dest: Path, now: datetime) -> list[str]:
         volume: The Volume.
         dest: The folder to copy into. It is created if it doesn't exist.
         now: The time of the copy, written to ``dest``'s :data:`STORE_READ_AT` file.
+        folders: The folders to copy, by default all that the site build reads.
+        kind: Copy only this folder inside each one, such as "portfolios" (#1835). None
+            copies everything.
 
     Returns:
         One note per folder: how many files it copied, or that the Volume has no such folder.
@@ -76,23 +85,27 @@ def copy(volume: Volume, dest: Path, now: datetime) -> list[str]:
     except Exception as error:  # noqa: BLE001 (any failure to read must stop the build)
         raise VolumeError(f"can't read the Volume {VOLUME}: {error}") from error
     notes = []
-    for folder in FOLDERS:
+    for folder in folders:
         shutil.rmtree(dest / folder, ignore_errors=True)
         (dest / folder).mkdir(parents=True)
         if folder not in top:
             notes.append(f"{folder}/ isn't on the Volume yet, so the copy is empty")
             continue
         files = [e for e in volume.listdir(folder, recursive=True) if int(e.type) == FILE]
+        copied = 0
         for entry in files:
             parts = PurePosixPath(entry.path.lstrip("/")).parts
             if ".." in parts or parts[0] != folder:
                 raise VolumeError(f"{entry.path} is not inside {folder}/")
+            if kind is not None and parts[1] != kind:
+                continue
+            copied += 1
             target = dest.joinpath(*parts)
             target.parent.mkdir(parents=True, exist_ok=True)
             with target.open("wb") as out:
                 for chunk in volume.read_file(entry.path):
                     out.write(chunk)
-        notes.append(f"{folder}/: {len(files)} file(s)")
+        notes.append(f"{folder}/: {copied} file(s)")
     (dest / STORE_READ_AT).write_text(now.isoformat() + "\n", encoding="utf-8")
     return notes
 

@@ -10,6 +10,7 @@ import pytest
 from click.testing import CliRunner
 
 from open_familyoffice import draw as d
+from open_familyoffice.research.markets import markets_of, priced, strategy_horizons
 from open_familyoffice.units import (
     PREDICTION,
     SHARED_POOL,
@@ -59,18 +60,25 @@ def _registry(strategies=("s1", "s2"), portfolios=()):
 
 
 def test_a_dataset_prices_its_frequency_and_every_coarser_one():
-    found = d.priced(_registry())
+    found = priced(_registry())
     assert found == {"equities": {"quarterly", "monthly", "weekly", "daily"},
                      "commodities": {"quarterly", "monthly"}}  # fmt: skip
 
 
 def test_a_unit_s_markets_and_horizons():
     reg = _registry(portfolios=("p",))
-    assert d.markets_of(reg, reg.strategies["s1"]) == {"equities"}
+    assert markets_of(reg, reg.strategies["s1"]) == {"equities"}
     assert d._built(reg, "strategies") == [("s1", {"equities"}, {"daily"}),
                                            ("s2", {"commodities"}, {"monthly"})]  # fmt: skip
     assert d._built(reg, "portfolios") == [("p", {"equities", "commodities"},
                                             {"daily", "monthly"})]  # fmt: skip
+
+
+def test_a_market_s_strategy_horizons():
+    reg = _registry()
+    assert strategy_horizons(reg, "equities") == {"daily"}
+    assert strategy_horizons(reg, "commodities") == {"monthly"}
+    assert strategy_horizons(reg, "bonds") == set()
 
 
 # The stages
@@ -116,7 +124,7 @@ def test_a_market_or_horizon_with_no_dataset_is_drawn_again_and_recorded():
     seen = [d.draw(reg, seed, NOW) for seed in range(60)]
     units_only = [x for x in seen if x.kind != d.RESEARCH]
     assert {x.market for x in units_only} <= {"equities", "commodities"}
-    assert all(x.horizon in d.priced(reg)[x.market] for x in units_only)
+    assert all(x.horizon in priced(reg)[x.market] for x in units_only)
     reasons = {r for x in seen for r in x.redraws}
     assert "market bonds: no registered dataset prices it" in reasons
     assert "horizon hourly: no registered dataset prices equities at it" in reasons
@@ -129,6 +137,38 @@ def test_a_portfolio_s_market_needs_a_strategy_in_it():
         d._market(random.Random(seed), reg, stub, [], set())
         assert stub.market in {"equities", "commodities"}
     assert any("bonds: a portfolio needs a strategy in it" in r for r in stub.redraws)
+
+
+@pytest.mark.parametrize(("market", "horizon"), [("equities", "daily"), ("commodities", "monthly")])
+def test_a_portfolio_s_horizon_needs_a_strategy_in_its_market_at_it(market, horizon):
+    reg = _registry()  # one daily strategy in equities, one monthly in commodities
+    redraws = set()
+    for seed in range(60):
+        stub = d.Draw("x", "t", 0, "portfolios", market=market)
+        d._horizon(random.Random(seed), reg, stub, [], set())
+        assert stub.horizon == horizon
+        redraws.update(stub.redraws)
+    assert redraws == {f"horizon {h}: a portfolio needs a strategy in {market} at it"
+                       for h in d.HORIZONS if h != horizon}  # fmt: skip
+
+
+def test_a_strategy_s_horizon_needs_no_strategy_at_it():
+    reg = _registry()
+    seen = set()
+    for seed in range(60):
+        stub = d.Draw("x", "t", 0, "strategies", market="equities")
+        d._horizon(random.Random(seed), reg, stub, [], set())
+        seen.add(stub.horizon)
+    assert seen == priced(reg)["equities"]
+
+
+def test_a_portfolio_takes_its_strategy_s_horizon_where_no_dataset_prices_the_market_at_it():
+    reg = _registry()  # GLD has monthly prices only
+    both = _strategy("s2", ["AAA", "GLD"])  # daily, in equities and commodities
+    reg = replace(reg, strategies={**reg.strategies, "s2": both})
+    stub = d.Draw("x", "t", 0, "portfolios", market="commodities")
+    d._horizon(random.Random(0), reg, stub, [], set())
+    assert stub.horizon == "daily"
 
 
 def test_no_market_at_all_is_an_error():

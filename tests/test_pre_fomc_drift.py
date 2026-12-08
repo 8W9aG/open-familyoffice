@@ -31,7 +31,7 @@ def _held(registry, strategy, records, day):
 def test_the_registered_rule_holds_spy_on_the_eve_only():
     registry = units.load()
     strategy = registry.strategies["pre-fomc-drift"]
-    assert strategy.status == "prelive" and strategy.horizon == "daily"
+    assert strategy.horizon == "daily"
     assert strategy.datasets == (AHEAD,) and strategy.parameters == {"lead": 1}
     records = _records(date(2024, 3, 22))
     held = {d: _held(registry, strategy, records, d)

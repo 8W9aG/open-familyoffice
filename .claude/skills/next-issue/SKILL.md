@@ -30,11 +30,15 @@ The maintainer decided on 2026-12-02 that these PRs merge like any other, when e
    ```bash
    python3 scripts/next_issue.py --preflight
    ```
-   Empty output means four things. No release is due. Every open issue has a priority. Every unit with the verdict "paper trade" has a paper or an issue for one. The dependency graph record is up to date. Then skip straight to step 2.
+   Empty output means five things. No release is due. Every open issue has a priority. Every unit with the verdict "paper trade" has a paper or an issue for one. The dependency graph record is up to date. No portfolio is due to go live. Then skip straight to step 2.
 
    For each `paper missing: <kind>/<id>` line, open one issue for the unit's paper before step 1 (#1846). Its title is `A paper on the <strategy|portfolio> <id>, whose verdict is "paper trade"`. Give it the labels `area: papers` and `priority: high`. Its body lists what `write-paper` (*A paper on a unit with the verdict "paper trade"*) says the paper covers. Then run `--prioritise <number> high`. The open issue stops the line.
 
-   For a `graph due: Rebuild the dependency graph (<YYYY-MM>) ...` line, open one issue before step 1 (#1512) if no open issue already has that title. Its title is `Rebuild the dependency graph (<YYYY-MM>)`. Give it the labels `area: code quality and tooling` and `priority: high`. Its body points to the `rebuild-graph` skill (`.claude/skills/rebuild-graph/SKILL.md`). Then run `--prioritise <number> high`. That issue is worked like any other issue so only one agent claims it. Once 24 hours have passed since the last release was published, a release takes the place of the next issue. The maintainer decided this on 2026-11-14:
+   For a `graph due: Rebuild the dependency graph (<YYYY-MM>) ...` line, open one issue before step 1 (#1512) if no open issue already has that title. Its title is `Rebuild the dependency graph (<YYYY-MM>)`. Give it the labels `area: code quality and tooling` and `priority: high`. Its body points to the `rebuild-graph` skill (`.claude/skills/rebuild-graph/SKILL.md`). Then run `--prioritise <number> high`. That issue is worked like any other issue so only one agent claims it.
+
+   For a `promotion due: <id> ...` line, run `uv run python scripts/promote.py --open` before step 1 (#1835). It opens the PR that sets the best portfolio and its strategies to `live`, and retires the old one. The maintainer chose this rule on #1708. Auto-merge lands that PR when CI passes, so go on without waiting for it. Name the PR in the `RESULT:` line. If its CI fails, the PR stays open: comment on it with the cause. Never promote a portfolio by hand because of this line. A `promotion not checked: ...` line means that the Modal Volume or GitHub could not be read. Report it in the `RESULT:` line, and go on.
+
+   Once 24 hours have passed since the last release was published, a release takes the place of the next issue. The maintainer decided this on 2026-11-14:
    ```bash
    gh release view --json tagName,publishedAt --jq '"\(.tagName) \(.publishedAt)"'
    date -u +%Y-%m-%dT%H:%M:%SZ

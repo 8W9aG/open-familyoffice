@@ -421,14 +421,18 @@ def unprioritised_lines(issues: list[dict], states: dict) -> list[str]:
 
 
 def preflight() -> list[str]:
-    """Return actionable lines: release age, unprioritised, missing papers, stale graph (#1512)."""
-    from open_familyoffice import graph_versions, unit_papers  # only the preflight needs them
+    """Return actionable lines: release age, unprioritised, papers, graph and promotion (#1835)."""
+    import promote  # only the preflight needs it and the package
+
+    from open_familyoffice import graph_versions, unit_papers
 
     lines = [due] if (due := release_due()) else []
     waiting = unprioritised_lines(issues := open_issues_all(), linear_states())
     graph = [stale] if (stale := graph_versions.rebuild_due(issues)) else []
     unissued = unit_papers.unissued(issues)
-    return lines + [f"unprioritised: {line}" for line in waiting] + unissued + graph
+    promotion = [found] if (found := promote.line()) else []
+    unprioritised = [f"unprioritised: {line}" for line in waiting]
+    return lines + unprioritised + unissued + graph + promotion
 
 
 def skipped_lines(result: dict) -> list[str]:
