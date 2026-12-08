@@ -105,6 +105,32 @@ def paired(a: Sequence[float], b: Sequence[float], bills: Sequence[float],
     }
 
 
+def breakeven(free: Sequence[float], charged: Sequence[float], cost: float,
+              reps: int = REPS) -> dict[str, Any]:  # fmt: skip
+    """The flat cost at which the mean daily difference is 0, with its interval.
+
+    The mean difference falls in a straight line with the cost, so two costs give the line.
+    Each bootstrap sample draws the same days for both. A sample whose difference does not
+    fall with the cost has no such cost, and it counts as infinite.
+
+    Args:
+        free: The daily differences of the two books with no costs.
+        charged: The daily differences at the flat cost ``cost``.
+        cost: That cost, in basis points of the value traded.
+        reps: The bootstrap samples.
+
+    Returns:
+        The cost, in basis points, and its 95% interval.
+    """
+    zero, some = np.array(free), np.array(charged)
+    index = circular_batch(len(zero), BLOCK, reps, random.Random(SEED))
+    tops, falls = zero[index].mean(axis=1), (zero - some)[index].mean(axis=1)
+    costs = np.full(reps, math.inf)
+    np.divide(cost * tops, falls, out=costs, where=falls > 0)
+    low, high = np.percentile(costs, [2.5, 97.5], method="nearest").tolist()
+    return {"cost bp": float(cost * zero.mean() / (zero - some).mean()), "interval": [low, high]}
+
+
 def _sharpes(rows: np.ndarray) -> np.ndarray:
     """The yearly Sharpe ratio of each row of excess returns.
 
@@ -318,6 +344,10 @@ def main() -> None:  # pragma: no cover (the local stores and the harness)
         if worst > 1e-6:
             raise SystemExit(f"{name}: the replay differs from its record by {worst}")
     rows = [row(*key, run) for key, run in runs.items()] + compare(runs)
+    gaps = [[y - x for x, y in zip(runs[(BASELINE, stage, CAPITALS[0])].returns,
+                                   runs[(NEWS, stage, CAPITALS[0])].returns, strict=True)]
+            for stage in ("free", f"flat {FLATS[-1]}")]  # fmt: skip
+    rows.append({"experiment": "breakeven", **breakeven(gaps[0], gaps[1], FLATS[-1])})
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text("".join(json.dumps(r) + "\n" for r in rows))
 

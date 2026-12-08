@@ -52,13 +52,14 @@ The test has 735 daily periods, with IBKR costs, estimated spreads, margin inter
 
 - **Costs:** 34.2% of the starting capital, with a turnover of 6.94% a rebalance. Costs take 79% of its Sharpe ratio before costs.
 - **Financing:** 0.25% of the starting capital. The mean gross exposure was 91.5%.
-- **Before costs:** the return was 14.28% a year, with a Sharpe ratio of 0.950. That return is still below SPY's.
+- **Before costs:** the return was 14.28% a year, with a Sharpe ratio of 0.950. That return is below SPY's, but the Sharpe ratio is above SPY's.
 
-**What the result means.** Against its baseline, the count added 0.159 bp a day before costs (t = 2.33). After all costs it lost 0.156 bp a day (t = −2.17), because turnover rose by 7.5%. The gain ends when a trade costs about 33 bp. The paper *Does a Better Volatility Forecast Make a Better Portfolio?* (`papers/news-managed-volatility/`) compares the two strategies.
+**What the result means.** Against its baseline, the count added 0.159 bp a day before costs (t = 2.33). After all costs it lost 0.156 bp a day (t = −2.17), because turnover rose by 7.5%. The gain ends when a trade costs about 33 bp (95% interval 4 to 64). The paper *Does a Better Volatility Forecast Make a Better Portfolio?* (`papers/news-managed-volatility/`) compares the two strategies.
 
 ## What it did without
 
 - **Quoted spreads.** The harness estimates each stock's spread from daily ranges, which is probably too high for large stocks (#2302).
-- **Delisted stocks.** On the first day, at least 7 members of the S&P 100 have no prices here.
+- **Some members.** On the first day, it has 93 S&P 100 members. Most of the others, such as JNJ and PG, had no full news history.
+- **Delisted stocks.** The universe has only stocks that still trade.
 - **A crisis.** The period has none of the harness's crisis windows.
 - **Matching factor returns.** The factor regressions compare close-to-close factors with open-to-open returns, so their loadings are not reliable.

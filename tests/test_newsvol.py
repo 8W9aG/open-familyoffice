@@ -66,6 +66,18 @@ def test_paired_finds_a_constant_gain() -> None:
     assert back["sharpe"] == pytest.approx(-got["sharpe"])
 
 
+def test_breakeven_is_where_the_line_reaches_zero() -> None:
+    """A mean gain of 2 bp that falls by 1 bp at a cost of 10 bp ends at 20 bp."""
+    rng = random.Random(3)
+    free = [2e-4 + rng.gauss(0, 1e-4) for _ in range(300)]
+    mean = sum(free) / 300
+    got = nx.breakeven(free, [x - mean / 2 for x in free], 10, reps=200)
+    assert got["cost bp"] == pytest.approx(20)
+    assert got["interval"][0] < 20 < got["interval"][1] < 25
+    # With no extra trades, the difference never falls, so no cost ends the gain.
+    assert nx.breakeven(free, [x + 1e-5 for x in free], 10, reps=50)["interval"][1] == math.inf
+
+
 def test_falls_counts_a_loss_on_the_first_day() -> None:
     """The peak starts at the wealth of 1, so a first loss is a drawdown."""
     assert nx._falls(nx.np.array([[-0.1, 0.05]]))[0] == pytest.approx(-0.1)
