@@ -14,11 +14,12 @@ A draw has four stages, in the order the maintainer set on 2026-11-29:
 4. **Horizon:** weighted the same way.
 
 When no registered dataset can price the drawn market at the drawn horizon, that stage alone is
-drawn again, and the draw records why. A market and horizon that a recent draw holds weigh
-less, so agents spread out. The agent must accept the draw: drawing again for a better one is
-cherry-picking. Each draw is a file of its own in the draw ledger (:data:`LEDGER`). The claim
-commits it, so a draw that comes to nothing still counts. A shared file would make two claims
-conflict (#1076).
+drawn again, and the draw records why. A portfolio's market must also have a strategy in it. Its
+horizon must be one that a strategy in the market has (#1725). A market and horizon that a recent
+draw holds weigh less, so agents spread out. The agent must accept the draw: drawing again for a
+better one is cherry-picking. Each draw is a file of its own in the draw ledger (:data:`LEDGER`).
+The claim commits it, so a draw that comes to nothing still counts. A shared file would make two
+claims conflict (#1076).
 """
 
 from __future__ import annotations
@@ -232,7 +233,11 @@ def _market(rng: random.Random, registry: Registry, d: Draw, built: Sequence[Any
 
 def _horizon(rng: random.Random, registry: Registry, d: Draw, built: Sequence[Any],
              held: set[tuple[str, str]]) -> None:  # fmt: skip
-    """Stage 4: the horizon, drawn again while no dataset prices the market at it.
+    """Stage 4: the horizon, drawn again while no unit of the kind can have it in the market.
+
+    A strategy needs a dataset that prices the market at the horizon. A portfolio has no horizon
+    of its own, only its members' (``schedule.finest``), so it needs a strategy in the market at
+    the horizon (#1725).
 
     Some markets have no ticker with an hourly source (``Ticker.hourly``). An hourly draw in one
     gets a note: its backtest has only about two years of Yahoo's hourly bars (#1360).
@@ -244,10 +249,16 @@ def _horizon(rng: random.Random, registry: Registry, d: Draw, built: Sequence[An
         built: The units of the kind, with their horizons.
         held: The markets and horizons that recent draws hold.
     """
-    can = priced(registry)[d.market]
+    if d.kind == "portfolios":
+        can = {s.horizon for s in registry.strategies.values()
+               if d.market in markets_of(registry, s)}  # fmt: skip
+        why = f"a portfolio needs a strategy in {d.market} at it"
+    else:
+        can = priced(registry)[d.market]
+        why = f"no registered dataset prices {d.market} at it"
     counts = Counter(h for _, _, horizons in built for h in horizons)
     options = list(HORIZONS)
-    while True:  # the market has a priced horizon, so this ends
+    while True:  # the market stage leaves at least one horizon in can, so this ends
         mine = {h for m, h in held if m == d.market}
         horizon = rng.choices(options, _weights(options, counts, mine))[0]
         if horizon in can:
@@ -258,7 +269,7 @@ def _horizon(rng: random.Random, registry: Registry, d: Draw, built: Sequence[An
                                "source, so a backtest reads about 730 days of Yahoo's "
                                "hourly bars, too few to judge (#1360)")  # fmt: skip
             return
-        d.redraws.append(f"horizon {horizon}: no registered dataset prices {d.market} at it")
+        d.redraws.append(f"horizon {horizon}: {why}")
         options.remove(horizon)
 
 

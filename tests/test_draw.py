@@ -131,6 +131,38 @@ def test_a_portfolio_s_market_needs_a_strategy_in_it():
     assert any("bonds: a portfolio needs a strategy in it" in r for r in stub.redraws)
 
 
+@pytest.mark.parametrize(("market", "horizon"), [("equities", "daily"), ("commodities", "monthly")])
+def test_a_portfolio_s_horizon_needs_a_strategy_in_its_market_at_it(market, horizon):
+    reg = _registry()  # one daily strategy in equities, one monthly in commodities
+    redraws = set()
+    for seed in range(60):
+        stub = d.Draw("x", "t", 0, "portfolios", market=market)
+        d._horizon(random.Random(seed), reg, stub, [], set())
+        assert stub.horizon == horizon
+        redraws.update(stub.redraws)
+    assert redraws == {f"horizon {h}: a portfolio needs a strategy in {market} at it"
+                       for h in d.HORIZONS if h != horizon}  # fmt: skip
+
+
+def test_a_strategy_s_horizon_needs_no_strategy_at_it():
+    reg = _registry()
+    seen = set()
+    for seed in range(60):
+        stub = d.Draw("x", "t", 0, "strategies", market="equities")
+        d._horizon(random.Random(seed), reg, stub, [], set())
+        seen.add(stub.horizon)
+    assert seen == d.priced(reg)["equities"]
+
+
+def test_a_portfolio_takes_its_strategy_s_horizon_where_no_dataset_prices_the_market_at_it():
+    reg = _registry()  # GLD has monthly prices only
+    both = _strategy("s2", ["AAA", "GLD"])  # daily, in equities and commodities
+    reg = replace(reg, strategies={**reg.strategies, "s2": both})
+    stub = d.Draw("x", "t", 0, "portfolios", market="commodities")
+    d._horizon(random.Random(0), reg, stub, [], set())
+    assert stub.horizon == "daily"
+
+
 def test_no_market_at_all_is_an_error():
     reg = Registry({"monthly": _dataset("monthly", ("monthly",))}, {}, {}, {})
     with pytest.raises(
