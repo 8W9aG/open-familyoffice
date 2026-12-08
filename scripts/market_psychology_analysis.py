@@ -435,6 +435,18 @@ def run_subgroups(
     return out, vix_med
 
 
+def _q_label(d: str) -> str:
+    """Return the calendar quarter label ``YYYY-QN`` for an ISO date string.
+
+    Args:
+        d: ISO date string ``YYYY-MM-DD``.
+
+    Returns:
+        Quarter label such as ``"2023-Q2"``.
+    """
+    return f"{d[:4]}-Q{(int(d[5:7]) - 1) // 3 + 1}"
+
+
 def build_quarterly_wealth(
     mkt: MarketData,
     gross_daily: dict[str, dict[str, float]],
@@ -453,10 +465,6 @@ def build_quarterly_wealth(
     long5 = [f"emotion-{e}-jump-5d" for e in LONG_EMOTIONS]
     long21 = [f"emotion-{e}-jump-21d" for e in LONG_EMOTIONS]
     common = sorted(set.intersection(*(set(gross_daily[s]) for s in [*long5, *long21])))
-
-    def q_label(d: str) -> str:
-        return f"{d[:4]}-Q{(int(d[5:7]) - 1) // 3 + 1}"
-
     eq_g5 = eq_n5 = eq_g21 = eq_n21 = eq_ew = eq_spy = 1.0
     rows: list[dict[str, Any]] = []
     # Record compounded wealth at the close of every calendar quarter for the animated figure.
@@ -467,10 +475,10 @@ def build_quarterly_wealth(
         eq_n21 *= 1.0 + statistics.fmean(net_daily[s][d] for s in long21)
         eq_ew *= 1.0 + mkt.ew_ret[d]
         eq_spy *= 1.0 + mkt.bt_spy_by_date[d]
-        if i == len(common) - 1 or q_label(common[i + 1]) != q_label(d):
+        if i == len(common) - 1 or _q_label(common[i + 1]) != _q_label(d):
             rows.append(
                 {
-                    "quarter": q_label(d),
+                    "quarter": _q_label(d),
                     "date": d,
                     "days": i + 1,
                     "gross_5d": eq_g5 - 1.0,
