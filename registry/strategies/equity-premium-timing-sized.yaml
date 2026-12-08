@@ -1,0 +1,69 @@
+name: Equity premium timing on the term spread, forecast-sized with buffer
+description: "Revision of equity-premium-timing (#1429) on SPY using the same 40-quarter rolling OLS forecast from the term spread (DGS10 minus DTB3). Replaces on/off 100%-or-0% SPY weights with Carver forecast-scaled sizing on the excess-return forecast, a 12% annualised volatility target that can scale up to 1.5x gross (paying IBKR margin spread above 1x), a 2x forecast cap and a 10% trading buffer. The benchmark is SPY bought and held. It is prelive: it trades nothing until promoted."
+horizon: quarterly
+status: prelive
+family: equity-premium-timing
+tickers: [SPY]
+leverage: 1.5
+datasets:
+  - {dataset: fred, symbol: DGS10}
+  - {dataset: fred, symbol: DTB3}
+parameters:
+  window: 40
+  ahead: 63
+  step: 63
+  quarter_percent: 400
+  zero: 0.0
+  sizing_window: 63
+  target_vol: 0.12
+  max_leverage: 1.5
+  forecast_cap: 2.0
+  buffer: 0.10
+rule:
+  score:
+    difference:
+      a:
+        forecast:
+          y: {return: {of: {price: {}}, window: ahead}}
+          x:
+            - difference:
+                a: {series: {dataset: fred, symbol: DGS10}}
+                b: {series: {dataset: fred, symbol: DTB3}}
+          window: window
+          ahead: ahead
+          step: step
+      b:
+        ratio:
+          a: {series: {dataset: fred, symbol: DTB3}}
+          b: {value: {name: quarter_percent}}
+  when:
+    gt:
+      a:
+        difference:
+          a:
+            forecast:
+              y: {return: {of: {price: {}}, window: ahead}}
+              x:
+                - difference:
+                    a: {series: {dataset: fred, symbol: DGS10}}
+                    b: {series: {dataset: fred, symbol: DTB3}}
+              window: window
+              ahead: ahead
+              step: step
+          b:
+            ratio:
+              a: {series: {dataset: fred, symbol: DTB3}}
+              b: {value: {name: quarter_percent}}
+      b: {value: {name: zero}}
+  sizing:
+    weights: forecast
+    side: long
+    window: sizing_window
+    target_volatility: target_vol
+    leverage: max_leverage
+    forecast_cap: forecast_cap
+    buffer: buffer
+source:
+  cite: Welch and Goyal (2008)
+  sample_end: 2005
+  published: 2008

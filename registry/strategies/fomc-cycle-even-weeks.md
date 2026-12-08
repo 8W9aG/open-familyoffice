@@ -6,7 +6,7 @@ Draw `draw-1202095527`: a revise draw for `pre-fomc-drift` (daily, equities), in
 
 - **Claim:** The US equity premium is earned in the even weeks of the FOMC cycle, so holding SPY then beats holding it always.
 - **Rule:** Hold SPY in weeks 0, 2, 4 and 6 from the day before each scheduled FOMC meeting, else bills.
-- **Result:** Sharpe +0.53 against SPY's +0.48 from 1994 to 2026, with a drawdown of 32% against 49%; candidate.
+- **Result:** Sharpe +0.53 against SPY's +0.48 from 1994 to 2026, with a drawdown of 32% against 49% (DSR 0.949 over 6 family trials); rejected.
 
 ## What failed so far
 
