@@ -1,0 +1,14 @@
+name: Kalshi's two hourly maker rules with equal weights
+description: "A revision of kalshi-hourly-three-rules-hrp, whose taker sleeves held under 1% and whose HRP weights moved most of the bankroll to an idle sleeve. It holds the newest revision in each family of Kalshi rules that decide each hour, as sleeves of one bankroll: kalshi-quiet-dip-maker (bid for a Fed, CPI or payrolls favourite at its five-day low, 30 to 7 days before its market closes) and kalshi-jump-fade-maker (bid for the side that fell 10c or more in one hour). Each sleeve has half of the bankroll at each date. The claim is that the Sharpe ratio over cash is above the better member's. The benchmark is cash."
+status: prelive
+weighting: equal
+strategies:
+  - strategy: kalshi-jump-fade-maker
+  - strategy: kalshi-quiet-dip-maker
+wanted:
+  - dataset: historical order book
+    provider: Kalshi
+    access: paid
+    adds: "The best bid and ask with their sizes, and the queue at each price, in each Fed, CPI and payrolls market."
+    expected: "Fills for a resting bid when the queue ahead of it clears, not only when a later trade goes below its limit. Both sleeves are makers, so both get only the fills with the most adverse selection now, and the excess over cash could change sign."
+    impact: high

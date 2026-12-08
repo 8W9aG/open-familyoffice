@@ -96,6 +96,8 @@ The last row says that the condition's timing did not pay: the book earned less 
 
 The test doesn't measure whether crypto's volatility rises more after gains than after losses. So it doesn't refute Baur and Dimpfl (2018). It shows only that a 90-bar trend condition, read four times a year, is not a good replacement for the momentum that the leverage effect gives in equities. There are only 44 quarters, and a few of them decide the result.
 
+**Added on 2026-12-08, after the full text was read (#2224).** Baur and Dimpfl's abstract covers the 20 largest coins, but their text exempts Bitcoin and Ether. Neither has a significant asymmetry in their sample, from 2013 to August 2018. So the paper supports the premise that these two coins lack the leverage effect. It doesn't support the stronger statement above, that a volatility scale cuts the position after rallies and not after falls. The thesis and the result stay as written. `docs/literature/asymmetric-volatility-cryptocurrencies.md` is the review.
+
 ## What it did without
 
 Nothing that a new dataset would fix. The lag comes from the rule's horizon, not from its data. I did not try another lookback after the result: each one would be a new trial in the family.
