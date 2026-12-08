@@ -17,16 +17,25 @@ Two models, each with one diagonal Gaussian per condition, fitted by EM:
 A fit has no seed. The first fit's EM starts from the periods split into quantiles of a
 turbulence score, and each refit starts from the last fit. After each fit, the conditions
 are sorted by their variance relative to the data's, so condition 0 is always the calmest.
+
+:class:`Expanding` does the refits one period at a time, so a backtest can extend it as its
+feed grows. :func:`labels` and the rule's ``regime`` and ``calm`` inputs (#1532) both use it.
 """
 
 from __future__ import annotations
 
 from collections.abc import Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import cast
 
 import numpy as np
 
+from open_familyoffice.units import Source
+
+# The factors that the rule's regime inputs and the ticker profiles read (#1532, #1706).
+FACTORS = (Source("fred", "VIXCLS"), Source("fred", "T10Y2Y"))
+# The models by the name that a rule gives, and whether each has memory (a Markov chain).
+MODELS = {"mixture": False, "markov": True}
 STATES = 4  # Botte and Bao's number of conditions, fixed before any run
 REFIT = 63  # the periods between refits: a quarter of trading days
 FIRST = 252  # the periods a first fit needs: a year of trading days
@@ -261,6 +270,104 @@ def fit(rows: Sequence[Sequence[float]], k: int, memory: bool, start: Fit | None
     return _sort(model, scale)
 
 
+@dataclass
+class Expanding:
+    """The filtered probabilities of each period, from models fitted on earlier periods only.
+
+    :meth:`add` takes the periods one at a time. At period ``first``, and every ``step``
+    periods after, the model is fitted again on the periods before. Each period's
+    probabilities come from the last fit and the factors up to that period. So a period's
+    probabilities never change when later periods are added.
+
+    Attributes:
+        memory: True for the hidden Markov model, False for the mixture.
+        k: The number of conditions.
+        first: The first period with probabilities. The first fit sees the periods before it.
+        step: The periods between refits.
+        rows: The factors added so far.
+        probabilities: Each period's probabilities, or None before ``first``.
+        model: The last fit, or None before ``first``.
+        prior: The Markov model's probabilities for the next period, before its factors.
+    """
+
+    memory: bool
+    k: int = STATES
+    first: int = FIRST
+    step: int = REFIT
+    rows: list[Sequence[float]] = field(default_factory=list)
+    probabilities: list[np.ndarray | None] = field(default_factory=list)
+    model: Fit | None = None
+    prior: np.ndarray | None = None
+
+    def __post_init__(self) -> None:
+        """Check the refit schedule.
+
+        Raises:
+            ValueError: ``step`` is below 1, or ``first`` is below k.
+        """
+        if self.step < 1:
+            raise ValueError(f"step {self.step}: need at least 1")
+        if self.first < self.k:
+            raise ValueError(f"first {self.first}: a fit of {self.k} conditions needs at least "
+                             f"{self.k} periods")  # fmt: skip
+
+    def _refit(self) -> None:
+        """Fit the model on the rows so far, and run its filter up to the last of them."""
+        self.model = fit(self.rows, self.k, self.memory, self.model)
+        if self.model.transitions is not None:
+            alpha = filtered(self.model, self.rows)
+            self.prior = alpha[-1] @ self.model.transitions
+
+    def add(self, row: Sequence[float]) -> np.ndarray | None:
+        """Add the next period, and give its probabilities.
+
+        Args:
+            row: The period's factors.
+
+        Returns:
+            One probability per condition, condition 0 the calmest, or None before ``first``.
+        """
+        t = len(self.rows)
+        if t >= self.first and (t - self.first) % self.step == 0:
+            self._refit()
+        self.rows.append(row)
+        model = self.model
+        if model is None:
+            self.probabilities.append(None)
+            return None
+        b, _ = _scaled(model, np.asarray([row], dtype=float))
+        if model.transitions is None:
+            a = model.weights * b[0]
+        else:
+            a = cast("np.ndarray", self.prior) * b[0]  # set by the refit before any row
+        p: np.ndarray = a / a.sum()
+        if model.transitions is not None:
+            self.prior = p @ model.transitions
+        self.probabilities.append(p)
+        return p
+
+
+def probabilities(rows: Sequence[Sequence[float]], memory: bool, k: int = STATES,
+                  first: int = FIRST, step: int = REFIT) -> list[np.ndarray | None]:  # fmt: skip
+    """Each period's filtered probabilities, from a model fitted on earlier periods only.
+
+    Args:
+        rows: The factors, one row per period, in time order.
+        memory: True for the hidden Markov model, False for the mixture.
+        k: The number of conditions.
+        first: The first period with probabilities. The first fit sees the periods before it.
+        step: The periods between refits, at least 1.
+
+    Returns:
+        One row of k probabilities per period, or None before ``first`` (:class:`Expanding`).
+        :class:`Expanding` raises ValueError when ``step`` is below 1 or ``first`` below k.
+    """
+    run = Expanding(memory, k, first, step)
+    for row in rows:
+        run.add(row)
+    return run.probabilities
+
+
 def labels(rows: Sequence[Sequence[float]], memory: bool, k: int = STATES,
            first: int = FIRST, step: int = REFIT) -> list[int | None]:  # fmt: skip
     """Each period's most likely condition, from a model fitted on earlier periods only.
@@ -279,20 +386,7 @@ def labels(rows: Sequence[Sequence[float]], memory: bool, k: int = STATES,
 
     Returns:
         One label per period, from 0 (the calmest) to k − 1, or None before ``first``.
-
-    Raises:
-        ValueError: ``step`` is below 1, or ``first`` is below k.
+        :class:`Expanding` raises ValueError when ``step`` is below 1 or ``first`` below k.
     """
-    if step < 1:
-        raise ValueError(f"step {step}: need at least 1")
-    if first < k:
-        raise ValueError(f"first {first}: a fit of {k} conditions needs at least {k} periods")
-    out: list[int | None] = [None] * len(rows)
-    model = None
-    for r in range(first, len(rows), step):
-        model = fit(rows[:r], k, memory, model)
-        end = min(r + step, len(rows))
-        p = filtered(model, rows[:end])
-        for t in range(r, end):
-            out[t] = int(np.argmax(p[t]))
-    return out
+    return [None if p is None else int(np.argmax(p))
+            for p in probabilities(rows, memory, k, first, step)]  # fmt: skip

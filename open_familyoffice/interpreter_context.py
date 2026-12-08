@@ -32,12 +32,11 @@ from open_familyoffice.tracks import _extend_track as _extend_track
 from open_familyoffice.tracks import _Track as _Track
 
 CLOSE, VALUE = "Close", "value"  # the fields that price and series read by default
-INPUTS = ("price", "series", "clock", *MONTH_DAYS, "filed", "text", "insider", "views",
-          "carry", "cot", "earnings", "greenwald", "narrative", "piotroski", "member", "since",
-          "ticker", "emotion", "cup")  # fmt: skip
 # The inputs that read one value at each of the ticker's bars with a close (#1074, #1188).
 BAR_INPUTS = ("price", "clock", *MONTH_DAYS, "insider", "views", "carry", "since",
-              *EVENT_WINDOWS, "ticker", "emotion", "cup")  # fmt: skip
+              *EVENT_WINDOWS, "ticker", "emotion", "cup", "regime", "calm")  # fmt: skip
+INPUTS = ("series", "filed", "text", "cot", "earnings", "greenwald", "narrative", "piotroski",
+          "member", *(op for op in BAR_INPUTS if op not in EVENT_WINDOWS))  # fmt: skip
 # Seconds after its time, the day's end, that a views bar with no known release is public.
 VIEWS_LATE = BACKFILL[wikipedia.DATASET].total_seconds()
 BARS, OWN = "bars", "series"  # the clocks of a node (clock_of). "" is a node with no input.
@@ -315,15 +314,17 @@ class Context:
             args = {"dataset": COT_DATASET, "symbol": f"{args['report']}.{self.ticker}",
                     "field": args["field"]}  # fmt: skip
             op = "series"
-        if op in ("views", "carry", "emotion", "cup", "greenwald", "narrative", "piotroski"):
-            from open_familyoffice import piotroski_reads
+        if op in ("views", "carry", "emotion", "cup", "greenwald", "narrative", "piotroski",
+                  "regime", "calm"):  # fmt: skip
+            from open_familyoffice import piotroski_reads, regimes
 
             xs = (self.views() if op == "views" else fxcarry.on_bars(self) if op == "carry"
                   else cup_reads.on_bars(self, args["field"]) if op == "cup"
                   else greenwald.read(self, args) if op == "greenwald"
                   else dcf_reads.read(self, args) if op == "narrative"
                   else piotroski_reads.read(self, args) if op == "piotroski"
-                  else emotion_reads.on_bars(self, args["name"]))  # fmt: skip
+                  else emotion_reads.on_bars(self, args["name"]) if op == "emotion"
+                  else regimes.reads.on_bars(self, op, args["model"]))  # fmt: skip
             return xs, len(xs)
         if op == "series" and self.on_bars:
             xs = self.aligned(args)

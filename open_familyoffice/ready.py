@@ -96,7 +96,9 @@ def evaluable(
     vol_node: Node | None = (
         {"volatility": {"of": {"price": {}}, "window": sizing["window"]}} if needs_vol else None
     )
-    ctx = Context(data, tickers, parameters, now=now, history=history, clocks=clocks)
+    ctx = Context(  # pragma: no mutate, equivalent: history is only a cache
+        data, tickers, parameters, now=now, history=history, clocks=clocks
+    )
     ready = 0
     # Check each tradable ticker without short-circuiting on when == 0 (cash is a valid decision).
     for ticker in tickers:
@@ -105,8 +107,9 @@ def evaluable(
             continue
         mine = replace(ctx, ticker=ticker)
         try:
-            if "when" in rule:
-                value(rule["when"], mine)
+            for part in ("when", "scale"):  # a scale with no value holds nothing (#1532)
+                if part in rule:
+                    value(rule[part], mine)
             score = value(rule["score"], mine)
             if not math.isfinite(score):
                 continue

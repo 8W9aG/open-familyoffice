@@ -19,7 +19,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
-from open_familyoffice import cash, units
+from open_familyoffice import cash, conditions, units
 from open_familyoffice.fetchers import FETCHERS
 from open_familyoffice.pullcache import CACHE, SHARED, clear, pull_through
 from open_familyoffice.research import profile, profile_format
@@ -39,7 +39,7 @@ def plan_for(registry: units.Registry, ticker: units.Ticker) -> dict[Series, str
         Mapping ``(source, DAILY) -> DAILY`` for the ticker, bills, condition factors and
         registered benchmarks.
     """
-    sources = [ticker.price(DAILY), cash.RISK_FREE, *profile.CONDITION_FACTORS]
+    sources = [ticker.price(DAILY), cash.RISK_FREE, *conditions.FACTORS]
     for name in profile.BENCHMARKS:
         unit = registry.tickers.get(name)
         if unit is not None:

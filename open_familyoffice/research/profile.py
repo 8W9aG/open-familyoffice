@@ -32,14 +32,13 @@ from open_familyoffice.units import Registry, Source, Ticker
 
 YEAR_DAYS = 365.25  # calendar days per year for annualisation
 BENCHMARKS = ("SPY", "AGG", "GLD", "BTC-USD")  # cross-asset references (#1706)
-CONDITION_FACTORS = (Source("fred", "VIXCLS"), Source("fred", "T10Y2Y"))  # regime factors
 MIN_BETA_PAIRS = 4  # minimum overlapping observations for correlation and beta
 
 
 def _factor_labels(
     store: Store, at: datetime, first: int = conditions.FIRST, step: int = conditions.REFIT
 ) -> tuple[tuple[datetime, ...], tuple[int | None, ...]]:
-    """Fit expanding-window market condition labels once on :data:`CONDITION_FACTORS`.
+    """Fit expanding-window market condition labels once on :data:`conditions.FACTORS`.
 
     Args:
         store: Store containing factor observations.
@@ -51,7 +50,7 @@ def _factor_labels(
         ``(times, labels)`` where each time has all factor levels known, or empty if too short.
     """
     series = []
-    for src in CONDITION_FACTORS:
+    for src in conditions.FACTORS:
         bars = actions.known_at(store.records(src, DAILY), at, BACKFILL.get(src.dataset))
         pts = [(b.time, b.values["value"]) for b in bars if "value" in b.values]
         if not pts:
