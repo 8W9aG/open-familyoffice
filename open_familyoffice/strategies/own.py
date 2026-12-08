@@ -7,6 +7,7 @@ Moved from ``strategies`` (#1255), which re-exports each name, so ``strategies.f
 from __future__ import annotations
 
 from open_familyoffice import (
+    conditions,
     cot,
     cups,
     dcf,
@@ -75,7 +76,7 @@ def _narrative_sources(strategy: Strategy, ciks: list[str]) -> list[Source]:
 
 
 def _ticker_series(registry: Registry, strategy: Strategy) -> list[Source]:
-    """Per-ticker non-filing series read by ``views``, ``emotion``, ``cup``, ``carry`` and ``cot``.
+    """Non-filing series read by ``views``, ``emotion``, ``cup``, ``carry``, ``cot`` and regimes.
 
     Args:
         registry: The registry.
@@ -100,6 +101,8 @@ def _ticker_series(registry: Registry, strategy: Strategy) -> list[Source]:
         found += fxcarry.sources(registry, strategy.tickers)
     if reports := sorted(cot.reports_in(strategy.rule)):
         found += cot.sources(strategy.tickers, reports)
+    if uses(strategy.rule, "regime") or uses(strategy.rule, "calm"):  # the factors (#1532)
+        found += [s for s in conditions.FACTORS if s not in strategy.datasets]
     return found
 
 
@@ -113,6 +116,8 @@ def filed(registry: Registry, strategy: Strategy) -> list[Source]:
     ``international-results`` series of each ticker's team (#1912). With ``carry``, they are
     also the two short rates of each currency pair (:func:`fxcarry.sources`, #1415). With
     ``cot``, they are each ticker's CFTC Commitments of Traders reports (:func:`cot.sources`).
+    With ``regime`` or ``calm``, they are also :data:`conditions.FACTORS` that the strategy
+    doesn't list in its datasets (#1532).
 
     Args:
         registry: The registry.
