@@ -216,6 +216,7 @@ Changes waiting for the next release are files in [changelog.d/](changelog.d/REA
 
 ### Fixed
 
+- **The tick's state writes no longer grow with the square of the number of series.** Each pull rewrote all of `state.json`, so `test_the_real_registry_passes` could pass its 180 s limit in CI and crash its worker. `Store.batch` now appends each update to `state.jsonl` and writes `state.json` once at the end. A tick that is cut off keeps the pulls that it finished ([open_familyoffice/storage/state.py, open_familyoffice/store.py, open_familyoffice/tick.py, open_familyoffice/volume_seed.py], #2229).
 - Register a per-CIK `spinco-prices` fetcher in `fetchers.FETCHERS` and fail loudly in `tick.run` and `scripts/backtest.py` when a strategy reads a dataset with no fetcher (#1121).
 - Local backtests copy every vintage of a series with `known` from the shared cache into each strategy's store (#1128). Revised FRED values now keep their first-release date instead of their last revision.
 - Treat futures positions as unfunded in `harness.simulate` (#1129). Idle cash now earns the bill rate on futures notional, and futures pay no margin spread or borrow fee.
