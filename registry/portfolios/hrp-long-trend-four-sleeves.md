@@ -2,6 +2,12 @@
 
 Draw `draw-1208184208`: a revise draw for a quarterly portfolio in the fx market. It revises `hierarchical-risk-parity`, as a new trial in the same family. This thesis was written before any test of the portfolio.
 
+## In brief
+
+- **Claim:** Hierarchical risk parity needs sleeves that differ and earn, so four long-only sleeves beat the six of `hierarchical-risk-parity`.
+- **Rule:** Each month, hold `time-series-momentum-long-nofut`, `volatility-managed-spy`, `hyg-lending-standards` and `crypto-vol-managed`, weighted by hierarchical risk parity over 120 daily bars.
+- **Result:** Sharpe +0.57 against buy and hold's +0.48 from 1993 to 2026, with a drawdown of 18% against 55%; candidate.
+
 ## What failed in `hierarchical-risk-parity`
 
 `hierarchical-risk-parity` weights six strategies by hierarchical risk parity (HRP) over 120 daily bars. Its record of 2026-12-08 covers 1993-02-01 to 2026-12-07. It has a Sharpe ratio of +0.32 over bills (+5.0% a year, a drawdown of 22%), against buy and hold's +0.48. Its verdict is `candidate`. Four faults stand out:
@@ -58,3 +64,72 @@ The thesis is refuted if any of these is true:
 - The drawdown is no smaller than that of `1/N` of the same four sleeves. HRP's claim is less risk out of sample, so it must show that at least.
 
 I also report the Sharpe ratio against `1/N`. If `1/N` is higher, HRP adds no return for its risk, and the write-up says so.
+
+## The test
+
+I ran `scripts/backtest_portfolios.py --only hrp-long-trend-four-sleeves` once, on 2026-12-08. The run also evaluates `1/N` of the same four sleeves. It covers 1993-02-01 to 2026-12-07 (9,989 periods), after costs and UK tax, with bills (`DTB3`) on idle cash.
+
+## The result
+
+**Verdict: `candidate`.** It passes the look-ahead oracle, the deflated Sharpe ratio (0.999, over 1 trial), StepM on alpha and the position check (a mean gross exposure of 73%). It fails one check that decides the verdict: its mean return is 0.0179% a period below buy and hold's. Buy and hold is far riskier, but against buy and hold at the same exposure the portfolio still trails, by 0.0090% a period.
+
+| Portfolio | Return a year | Volatility | Sharpe over bills | Drawdown | Market beta | Mean gross |
+| --- | --- | --- | --- | --- | --- | --- |
+| **`hrp-long-trend-four-sleeves`** | +6.8% | 7.7% | +0.57 | 18% | +0.30 | 73% |
+| `1/N` of the same four sleeves | +9.7% | 9.9% | +0.73 | 26% | +0.29 | 54% |
+| `hierarchical-risk-parity` (its record) | +5.0% | 8.7% | +0.32 | 22% | +0.28 | 81% |
+| Buy and hold | +10.3% | 18.5% | +0.48 | 55% | | 100% |
+
+The standard error of each of the first two Sharpe ratios is 0.17. So the gap to the parent is about 1.5 of one ratio's standard errors, and the gap to `1/N` is about 1. I ran no paired test of either gap.
+
+Each sleeve's mean weight, and its part of the mean return a period:
+
+| Sleeve | Mean weight | Return a period |
+| --- | --- | --- |
+| `time-series-momentum-long-nofut` | 56.7% | +0.0130% |
+| `volatility-managed-spy` | 23.8% | +0.0074% |
+| `hyg-lending-standards` | 18.2% | +0.0019% |
+| `crypto-vol-managed` | 1.3% | +0.0018% |
+
+The same spans for the parent show where the gain comes from:
+
+| Span | This portfolio: return, Sharpe, drawdown | Parent: return, Sharpe, drawdown |
+| --- | --- | --- |
+| 1993 to June 2007, before `HYG` | +8.0%, +0.54, 16% | +8.6%, +0.47, 14% |
+| July 2007 to 2015 | +5.7%, +0.65, 11% | +4.3%, +0.63, 13% |
+| 2016 to 2026, with crypto | +6.1%, +0.53, 18% | +1.0%, −0.13, 22% |
+
+### Did the thesis hold?
+
+**Yes, on all four conditions set before the test.**
+
+1. The Sharpe ratio is +0.57, above the parent's +0.32, and close to the +0.55 expected.
+2. StepM on alpha at 10% rejects zero. The parent's didn't.
+3. The drawdown is 18%, less than the parent's 22%. It ran from 2020-02-19 to 2020-03-23, the Covid crash.
+4. The drawdown is less than the 26% of `1/N`.
+
+Three limits apply:
+
+- **The gain over the parent is mostly from 2016.** Before that, the two Sharpe ratios are close. The parent did badly in those last years, and I chose the new sleeves after I saw their records over the same years.
+- **HRP adds no return for its risk over `1/N`.** `1/N` has the higher Sharpe ratio, +0.73 against +0.57. Crypto carries 63% of the risk of `1/N`, so that lead rests mostly on one asset's good decade. HRP gives crypto 1.3% of the capital, so it avoids that bet and most of its gain.
+- **The factor model finds no clear alpha.** The alpha on the five factors and momentum is +0.6% a year, with a standard error of 0.8%. StepM tests another alpha, so its pass isn't proof against these factors.
+
+Costs take 5% of the Sharpe ratio before costs, and turnover is 0.010 a period against the parent's 0.027.
+
+## What it did without
+
+- **A family in the spec (#1554).** The deflated Sharpe ratio counts 1 trial. The family has 2, and the choice of the sleeves isn't counted at all.
+- **All four sleeves before 2016.** `hyg-lending-standards` starts in 2007 and `crypto-vol-managed` in 2016, so the tree has two sleeves until 2007.
+- **A horizon for each sleeve.** The portfolio reads its two quarterly rules each month.
+- **A regulated venue for the currency pairs.** EURUSD and USDJPY are interbank quotes. USDJPY also earns no carry in 659 of its 4,457 held periods, because a rate wasn't known yet.
+
+## Datasets that would make it better
+
+Both are under `wanted` in the spec:
+
+- **ICE BofA US High Yield total return (paid):** the credit sleeve from 1986, not 2007.
+- **A Japanese short rate for the 1990s (free):** the carry that USDJPY lacks in its early years.
+
+## Literature issues opened
+
+None. `docs/literature/` covers the first three sources, and #1628 tracks Lown and Morgan (2006).
