@@ -213,8 +213,7 @@ def judge(
 ) -> PaperTrade:
     """The live portfolio, the best one, and whether the best replaces it now (#1835).
 
-    The home page and ``scripts/promote.py`` both use it, so the page never says that a
-    promotion is due when the script finds that it isn't.
+    The home page and ``scripts/promote.py`` both use it, so one function makes the decision.
 
     Args:
         registry: The registry.

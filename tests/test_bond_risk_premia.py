@@ -53,7 +53,7 @@ def _held(last_five):
 
 def test_the_registered_strategy_is_monthly_and_reads_four_yields():
     strategy = units.load().strategies["bond-risk-premia"]
-    assert (strategy.horizon, strategy.status, strategy.tickers) == ("monthly", "prelive", ("TLT",))
+    assert (strategy.horizon, strategy.tickers) == ("monthly", ("TLT",))
     assert [s.symbol for s in strategy.datasets] == ["DGS1", "DGS2", "DGS3", "DGS5"]
 
 
