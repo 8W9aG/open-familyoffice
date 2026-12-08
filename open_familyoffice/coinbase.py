@@ -7,11 +7,16 @@ every product with its ``status``. A product that Coinbase stopped has the statu
 ``delisted``. It still serves the product's candles, and pads them to today with candles
 of no volume at the last price. On 2026-12-02, ANT-USD had 1,061 such days after its last
 trade on 2024-01-05. So a delisted product's last candle with volume is its last trade.
+
+The API also serves a few bad prints, and :func:`bad_prints` drops them (#1698). One is
+ETH-USD's hourly candle at 2017-03-01 00:00 UTC. It closes at 50.18 between two closes of
+15.86. Its volume is 9,198,280 ETH, against about 4,000 ETH the next hour.
 """
 
 from __future__ import annotations
 
 import json
+import logging
 import math
 import time
 import urllib.request
@@ -36,7 +41,10 @@ GAP = 0.2  # the pause before each request, under the public limit of 10 a secon
 DELISTED = "Delisted"  # the field on a delisted product's last bar, with the value 1.0
 STAMP = "%Y-%m-%dT%H:%M:%SZ"  # a time in a URL: a "+" would read as a space
 FIELDS = ("Low", "High", "Open", "Close", "Volume")  # a candle's values, in its order
+SPIKE = 2.0  # A close over SPIKE times or under 1/SPIKE of both neighbours is bad.
+AGREE = 1.1  # Maximum ratio of the larger neighbour close to the smaller.
 _statuses: dict[str, str] = {}  # each product's status, read once a process
+log = logging.getLogger(__name__)
 
 Get = Callable[[str], Any]  # reads one URL as JSON
 
@@ -103,8 +111,9 @@ def fetch(symbol: str, horizon: str, last: str | None, read: Get = get,
 
     A delisted product's candles can end years ago, so the walk counts empty windows only
     after it finds a candle. It stops after :data:`EMPTY_RUN` of them in a row. It also stops
-    at :data:`START`, or, for a later pull, at :data:`OVERLAP` before the last bar. A delisted
-    product keeps its bars up to its last trade (:func:`traded`). The candle still open now
+    at :data:`START`, or, for a later pull, at :data:`OVERLAP` before the last bar. Bad prints
+    are dropped (:func:`bad_prints`). A delisted product keeps its bars up to its last trade
+    (:func:`traded`). The candle still open now
     is left out, so the tick reads only closed candles.
 
     Args:
@@ -139,7 +148,7 @@ def fetch(symbol: str, horizon: str, last: str | None, read: Get = get,
             if datetime.fromisoformat(kept.time) + step <= now:  # closed by now
                 found[kept.time] = kept
         end = start
-    bars = [found[t] for t in sorted(found)]
+    bars = bad_prints(symbol, [found[t] for t in sorted(found)])
     if bars and statuses(read).get(symbol) == "delisted":
         bars = traded(bars)
     return bars
@@ -159,3 +168,33 @@ def traded(bars: list[Bar]) -> list[Bar]:
     if last is None:
         return []
     return [*bars[:last], Bar(bars[last].time, {**bars[last].values, DELISTED: 1.0})]
+
+
+def bad_prints(symbol: str, bars: list[Bar]) -> list[Bar]:
+    """The bars without the bad prints, with a warning in the log for each bar dropped.
+
+    A bar is a bad print when its neighbours' closes agree within :data:`AGREE`, and its close
+    passes :data:`SPIKE`. That means more than :data:`SPIKE` times both closes, or under
+    ``1 / SPIKE`` of both. A real move that big seldom goes back in the next period. The
+    first and the last bar have one neighbour only, so this rule never drops them. The rule
+    reads the original neighbours, so two bad prints next to each other both stay.
+
+    Args:
+        symbol: The product id, for the log.
+        bars: The bars, oldest first.
+
+    Returns:
+        The bars that are not bad prints, oldest first.
+    """
+    kept = bars[:1]
+    for i in range(1, len(bars) - 1):
+        before, this, after = bars[i - 1], bars[i], bars[i + 1]
+        sides_of = (before.values["Close"], after.values["Close"])
+        sides = sorted(sides_of)
+        close = this.values["Close"]
+        if sides[1] <= sides[0] * AGREE and not sides[0] / SPIKE <= close <= sides[1] * SPIKE:
+            text = "coinbase %s: dropped the bad print at %s, close %s between %s and %s"
+            log.warning(text, symbol, this.time, close, sides_of[0], sides_of[1])
+            continue
+        kept.append(this)
+    return kept + bars[1:][-1:]  # the last bar, unless it is also the first
