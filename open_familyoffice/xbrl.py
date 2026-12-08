@@ -29,7 +29,11 @@ FIELDS: dict[str, tuple[tuple[str, ...], bool]] = {
     "long_term_debt": (("LongTermDebtNoncurrent", "LongTermDebt"), False),
     "equity": (("StockholdersEquity",), False),
     "eps_diluted": (("EarningsPerShareDiluted",), True),
-    "dividends_per_share": (("CommonStockDividendsPerShareDeclared",), True),
+    # Many payers, such as Coca-Cola, tag only the dividends paid for the year, not those declared.
+    "dividends_per_share": (
+        ("CommonStockDividendsPerShareDeclared", "CommonStockDividendsPerShareCashPaid"),
+        True,
+    ),  # fmt: skip
     # The quality score's inputs (#589), and the magic formula's net fixed assets (#518).
     "assets": (("Assets",), False),
     "cogs": (("CostOfGoodsAndServicesSold", "CostOfRevenue", "CostOfGoodsSold"), True),
