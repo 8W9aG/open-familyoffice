@@ -22,6 +22,7 @@ import importlib
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, replace
 from datetime import UTC, datetime, timedelta
+from pathlib import Path
 from typing import Any
 
 from open_familyoffice import kalshi, polymarket
@@ -37,6 +38,7 @@ DATASETS = (kalshi.DATASET, polymarket.DATASET)  # the venues that the replay re
 # The share of each matched trade that reverts on-chain, by dataset (#1752). None at Kalshi.
 HAIRCUTS = {polymarket.DATASET: polymarket.REVERT_HAIRCUT}
 SIGNALS = "signals"  # the key of the signals' bars in the params that step gets
+_STRATEGIES = Path(__file__).parent / "strategies"  # root folder of strategy modules
 
 
 @dataclass(frozen=True)
@@ -362,6 +364,9 @@ def load(store: Store, sources: Sequence[Source], at: datetime,
 def step_for(strategy: Strategy) -> StepFn | None:
     """The ``step`` function of a contract strategy's module in ``strategies/``.
 
+    Searches ``open_familyoffice/strategies/`` and its subpackages so contract
+    strategies can live in topic subpackages (#1518, #2163).
+
     Args:
         strategy: The strategy.
 
@@ -369,9 +374,10 @@ def step_for(strategy: Strategy) -> StepFn | None:
         Its ``step``, or None when it has no module.
     """
     name = strategy.id.replace("-", "_")
-    try:
-        module: Any = importlib.import_module(f"open_familyoffice.strategies.{name}")
-    except ModuleNotFoundError:
+    found = next(_STRATEGIES.rglob(f"{name}.py"), None)
+    if found is None:
         return None
+    rel = ".".join(found.relative_to(_STRATEGIES).with_suffix("").parts)
+    module: Any = importlib.import_module(f"open_familyoffice.strategies.{rel}")
     fn: StepFn | None = getattr(module, "step", None)
     return fn

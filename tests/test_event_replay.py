@@ -424,8 +424,11 @@ def test_autoeval_reads_a_contract_strategys_signals(tmp_path: Path, monkeypatch
 
 def test_step_for_finds_a_modules_step_or_none():
     from open_familyoffice.strategies import football_away_favourites as module
+    from open_familyoffice.strategies.kalshi.trading import kalshi_quiet_dip_maker as sub
 
     assert event_replay.step_for(_strategy("football-away-favourites")) is module.step
+    assert event_replay.step_for(_strategy("kalshi-quiet-dip-maker")) is sub.step
+    assert event_replay.step_for(_strategy("own")) is None
     assert event_replay.step_for(_strategy("no-such-contract-module")) is None
 
 
