@@ -1,0 +1,35 @@
+{
+  "id": "draw-1208044710",
+  "drawn_at": "2026-12-08T04:47:10.120942+00:00",
+  "seed": 120942,
+  "kind": "strategies",
+  "mode": "explore",
+  "market": "sports betting",
+  "horizon": "weekly",
+  "unit": null,
+  "notes": [],
+  "redraws": [
+    "market futures options: no registered dataset prices it",
+    "market options: no registered dataset prices it"
+  ],
+  "suggestions": {
+    "tickers": [
+      "F2",
+      "D2",
+      "E3",
+      "E0",
+      "E1"
+    ],
+    "datasets": [
+      "football-data"
+    ],
+    "signals": [
+      "databento-cme",
+      "sec-13f",
+      "sec-narrative",
+      "international-results",
+      "orats"
+    ]
+  },
+  "branch": "experiment/draw-1208044710"
+}

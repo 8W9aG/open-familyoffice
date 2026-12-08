@@ -1,0 +1,33 @@
+name: Back outcomes where Constantinou and Fenton pi-ratings beat pre-match odds
+description: "Constantinou and Fenton (2013) pi-ratings on the English Premier League (E0), Championship (E1), League Two (E3), German 2. Bundesliga (D2) and French Ligue 2 (F2). Each division maintains separate home and away pi-ratings per team, initialized at 0, updated after each completed match from goal-difference prediction errors with base 10, scale 3, learning rate 0.035 and cross-venue spillover 0.7. Once a division has 300 completed matches where both teams had at least 20 prior rated matches, a causal ordered logistic regression maps each match's pi-rating difference to 1X2 probabilities, refit once every 7 calendar days. For each fixture where both teams have 20 prior rated matches, it takes the best eligible pre-match price among individual bookmakers (excluding Pinnacle from 23 July 2025 onward, and excluding Avg, Max and Betfair) and bets one unit (1% of bankroll) on the single outcome whose model probability exceeds the bookmaker's implied probability by at least 0.05. The benchmark is cash. It is prelive: it trades nothing until promoted."
+horizon: weekly
+status: prelive
+tickers: [E0, E1, E3, D2, F2]
+benchmark: cash
+parameters:
+  lambda_rate: 0.035
+  gamma_rate: 0.7
+  base: 10
+  scale: 3
+  min_matches: 20
+  min_fit: 300
+  refit_days: 7
+  threshold: 0.05
+  unit_stake: 0.01
+source:
+  cite: Constantinou and Fenton (2013)
+  sample_end: 2012
+  published: 2013
+wanted:
+  - dataset: football-team-news-injuries
+    provider: Opta / StatsPerform
+    access: paid
+    adds: Point-in-time starting line-ups, injuries, suspensions and transfers for each fixture
+    expected: Separates genuine pre-match bookmaker mispricing from team-news shocks that results-only pi-ratings cannot observe
+    impact: high
+  - dataset: football-expected-goals
+    provider: Understat / StatsBomb / Opta
+    access: paid
+    adds: Match-level expected goals (xG) across English, German and French divisions
+    expected: Replaces noisy match goal differences in pi-rating updates with lower-variance shot-quality discrepancies
+    impact: medium
