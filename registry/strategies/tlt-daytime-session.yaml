@@ -1,0 +1,33 @@
+name: Long-term Treasuries held during US daytime hours only
+description: "Hendershott, Livdan and Rösch's (2020) daytime-versus-overnight Treasury return pattern on TLT (iShares 20+ Year Treasury Bond ETF). Each trading day it holds TLT from the 09:30 bar's close (10:30 New York time) to the 15:30 bar's close (16:00 New York time), and holds three-month Treasury bills (DTB3) from 16:00 to 10:30 New York time. Alpha Vantage's first hourly bar closes at 10:30, so the overnight cash window also includes the 09:30 to 10:30 opening hour; on early-close sessions with no 15:30 bar it stays in TLT until the next regular session's close. Its hourly bars of TLT come from Alpha Vantage starting in July 2002. The benchmark is TLT bought and held. It is prelive: it trades nothing until promoted."
+horizon: hourly
+status: prelive
+tickers: [TLT]
+benchmark: TLT
+parameters:
+  open_hour: 9.5
+  close_hour: 15.5
+rule:
+  score: price
+  when: clock(America/New_York) >= $open_hour and clock(America/New_York) < $close_hour
+  sizing:
+    weights: equal
+    side: long
+source:
+  cite: Hendershott, Livdan and Rösch (2020)
+  sample_end: 2016
+  published: 2020
+wanted:
+  - dataset: polygon-us-etf-intraday
+    provider: Polygon.io
+    access: paid
+    cost: "$29/month"
+    adds: "Minute and official opening-bar prices for TLT back to 2002, in place of Alpha Vantage's hourly bars that close first at 10:30 ET."
+    expected: "Lets the rule enter at the 09:30 ET open rather than 10:30 ET, capturing the opening hour inside the daytime window instead of leaving it in cash."
+    impact: high
+  - dataset: databento-cme
+    provider: Databento
+    access: paid
+    adds: "Hourly and minute bars of 5-year, 10-year and 30-year CME US Treasury futures (ZF, ZN, ZB) back to 2010."
+    expected: "Replicates Hendershott, Livdan and Rösch's (2020) exact Treasury futures instruments with exact 08:20/09:30 to 15:00/16:00 ET sessions and lower proportional transaction costs."
+    impact: high
