@@ -4,8 +4,8 @@ A revision of :mod:`open_familyoffice.strategies.kalshi_cpi_gasoline_momentum`
 (draw-1208223629). That rule took the sign of gasoline's newest weekly change as the week's
 news. This rule reads the Cleveland Fed's daily nowcast of the number that the market settles
 on (:mod:`open_familyoffice.data.macro.cleveland_nowcast`). It follows a market's move only
-when the nowcast of the market's reference month moved the same way over the same ``lookback``
-days, by ``news`` percentage points or more. The move, the side, the cap and the stake are
+when the nowcast of the market's month moved the same way over the same ``lookback`` days. The
+nowcast must have moved by ``news`` percentage points or more. The move, the side, the cap and the stake are
 those of :mod:`open_familyoffice.strategies.kalshi_momentum`.
 """
 
