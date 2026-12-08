@@ -18,6 +18,7 @@ from datetime import UTC, datetime
 from typing import Any
 
 from open_familyoffice.backtests import BENCHMARK, NET, Recorded
+from open_familyoffice.charts.monte_carlo import section as monte_carlo
 from open_familyoffice.evaluation import WARNING, Evaluation
 from open_familyoffice.heat_table import heat
 from open_familyoffice.labels import SUMMARY, label, periods_a_year, summary, text, yearly
@@ -484,9 +485,8 @@ def view(record: Evaluation | None, kept: Recorded | None, backtest: Part | None
         unit: The strategy or portfolio, for its benchmark's name, or None for buy and hold.
 
     Returns:
-        ``badge``, ``tiles``, ``benchmark_note`` (what the benchmark is), ``over_bills``
-        (whether the tiles' ratios are over the bills, #1534), ``rows`` (the comparison),
-        ``verdict_checks``, ``warnings``, ``metrics``, ``backtest_heat`` and ``paper_heat``.
+        ``badge``, ``tiles``, ``benchmark_note``, ``over_bills`` (#1534), ``rows``, ``metrics``,
+        ``verdict_checks``, ``warnings``, ``backtest_heat``, ``paper_heat``, ``monte_carlo``.
     """
     against, note = benchmark(unit)
     cash = getattr(unit, "benchmark", None) == "cash"
@@ -497,4 +497,4 @@ def view(record: Evaluation | None, kept: Recorded | None, backtest: Part | None
             "benchmark_note": note, "over_bills": sides is not None and sides[2],
             "rows": compare(record, kept), "verdict_checks": verdict, "warnings": warnings,
             "metrics": metrics(record, kept, backtest), "backtest_heat": heat(backtest),
-            "paper_heat": heat(paper)}  # fmt: skip
+            "paper_heat": heat(paper), "monte_carlo": monte_carlo(record, kept)}  # fmt: skip
