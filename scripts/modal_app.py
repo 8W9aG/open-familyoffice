@@ -4,16 +4,16 @@ Modal runs :func:`tick` at minute 7 of each hour, UTC. Under ``task="scheduled"`
 data and lets live units act in paper trading (``open_familyoffice.tick``). A backtest acts at
 each bar's start. So an hourly strategy records the backtest's decision for the newest closed
 bar (#1235). It then evaluates
-new or changed strategies (``open_familyoffice.autoeval``, #876). On the 1st of each month at
-03:00 UTC it rebuilds the dependency graph (#427, #572). What it records stays on the Modal
-Volume ``open-familyoffice-data``, mounted at ``/data``.
+new or changed strategies (``open_familyoffice.autoeval``, #876). The dependency graph is
+rebuilt locally from the ``next-issue`` loop when a month old (#1512), not on Modal. What it
+records stays on the Modal Volume ``open-familyoffice-data``, mounted at ``/data``.
 
 Manual tasks run on the deployed function through ``scripts/modal_task.py`` (#1156).
 Never use ``modal run``, which creates a temporary app carrying the hourly cron.
 For a new dataset's first pull, pull locally and upload with ``modal volume put``:
 
     uv run --frozen --only-group modal python scripts/modal_task.py evaluate --arg pre-fomc-drift
-    uv run --frozen --only-group modal python scripts/modal_task.py build-graph --detach
+    uv run --frozen --only-group modal python scripts/modal_task.py evaluate-new --detach
 
 The image installs ``scripts/modal-requirements.txt``: the runtime dependencies exported
 from ``uv.lock``, each pinned with its hashes, so pip checks every file. Regenerate it after
@@ -43,7 +43,6 @@ TASKS = (
     "scheduled",
     "tick-only",
     "evaluate-new",
-    "build-graph",
     "import-optionsdx",
     "pull-spinco-prices",
     "pull-gdelt",
@@ -88,23 +87,6 @@ def _evaluate_new() -> None:
     volume.reload()  # the tick's pulls, committed since this container started
     report = autoeval.run(units.load(), autoeval.Evaluations(Path(DATA)), datetime.now(UTC))
     print(json.dumps(report, sort_keys=True))
-    volume.commit()
-
-
-def _build_graph() -> None:
-    """Build the dependency graph over every ticker, keep it, then commit (#427, #572)."""
-    import logging
-
-    from open_familyoffice import units
-    from open_familyoffice.graphs import LOG_FORMAT, NAME, graph, save
-    from open_familyoffice.store import Store
-
-    logging.basicConfig(level=logging.INFO, format=LOG_FORMAT)  # the build's progress
-    built = save(Store(Path(DATA)), graph(units.load()), datetime.now(UTC))
-    usable = sum(e.usable for e in built.edges)
-    print(f"{NAME}: {len(built.edges)} edges, {usable} usable, {len(built.skipped)} skipped")
-    for line in built.skipped:
-        print(f"  skipped {line}")
     volume.commit()
 
 
@@ -239,17 +221,10 @@ def _evaluate(strategy: str, venue: str, regime: str) -> None:
     volume.commit()
 
 
-def _scheduled(now: datetime | None = None) -> None:
-    """Run the scheduled work: hourly tick, auto-evaluation, monthly graph build, and GDELT.
-
-    Args:
-        now: The current UTC time. None reads the clock.
-    """
-    when = datetime.now(UTC) if now is None else now
+def _scheduled() -> None:
+    """Run the scheduled work: hourly tick, auto-evaluation, and GDELT (#1512)."""
     _run_tick()
     _evaluate_new()
-    if when.day == 1 and when.hour == 3:
-        _build_graph()
     _pull_gdelt()  # last, so GDELT being down can't stop the rest; it reads 4 batches an hour
 
 
@@ -273,8 +248,8 @@ def tick(
     """The project's single Modal entrypoint: runs the hourly schedule or a named task (#994).
 
     Args:
-        task: ``scheduled`` (default), ``tick-only``, ``evaluate-new``, ``build-graph``,
-            ``evaluate``, ``split-hourly``, ``restamp-fx``, ``import-optionsdx``, ``pull-matches``,
+        task: ``scheduled`` (default), ``tick-only``, ``evaluate-new``, ``evaluate``,
+            ``split-hourly``, ``restamp-fx``, ``import-optionsdx``, ``pull-matches``,
             ``pull-filings``, ``pull-congress``, ``pull-spinco-prices`` or ``pull-gdelt``.
         arg: Task argument (strategy id, CIKs, year, or ``division:seasons``).
         venue: Cost model venue for ``evaluate``.
@@ -291,7 +266,6 @@ def tick(
         "scheduled": _scheduled,
         "tick-only": _run_tick,
         "evaluate-new": _evaluate_new,
-        "build-graph": _build_graph,
         "import-optionsdx": _import_optionsdx,
         "pull-spinco-prices": _pull_spinco_prices,
         "pull-gdelt": _pull_gdelt,

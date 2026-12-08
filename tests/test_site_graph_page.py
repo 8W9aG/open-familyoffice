@@ -180,3 +180,27 @@ def test_the_page_states_the_pcmci_screen_and_tested_count(tmp_path, monkeypatch
     assert f"{rule} The latest PCMCI build tested 2 of the 3 members." in page_two
     assert site_graph.pcmci_members({}) is None
     assert site_graph.pcmci_members({"pcmci": (JUNE, [edge(A, B, method="pcmci")])}) == 2
+
+
+def test_site_graph_reads_last_build_from_repo_record_without_a_store(tmp_path):
+    """Without a Volume copy, the page shows the date from registry/graphs/all.json (#1512)."""
+    from open_familyoffice import graph_versions
+
+    record = tmp_path / "all.json"
+    found = site_graph.nodes(REGISTRY, EVERY)
+
+    def render_section(rec):
+        out = tmp_path / f"dist-{rec.stem}"
+        site_build.build(
+            out,
+            templates=TEMPLATES,
+            sections=(lambda render: site_graph.write(render, found, {}, None, record=rec),),
+        )
+        return (out / "graph" / "index.html").read_text()
+
+    without = render_section(tmp_path / "missing.json")
+    assert "The last recorded build was on" not in without
+
+    graph_versions.write_record(record, JUNE, [A, B, R], {})
+    with_record = render_section(record)
+    assert "The last recorded build was on 2026-06-30." in with_record

@@ -196,8 +196,9 @@ class Ledger(Store):
                           choices=dict(chosen), agent=agent)  # fmt: skip
             path = folder / f"{i}.json"
             path.write_text("[]", encoding="utf-8")  # pragma: no mutate, equivalent: it is ASCII
-            self._append(Path(TRIALS) / f"{family}.jsonl", trial.__dict__)
             out.append(trial)
+        if out:
+            self._append(Path(TRIALS) / f"{family}.jsonl", *(t.__dict__ for t in out))
         return out
 
     def trials(self, family: str) -> list[Trial]:

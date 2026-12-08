@@ -23,6 +23,7 @@ from collections.abc import Callable, Sequence
 from dataclasses import dataclass, replace
 from datetime import UTC, date, datetime, timedelta
 from itertools import combinations
+from pathlib import Path
 
 from open_familyoffice import granger_pool, pcmci_parallel
 from open_familyoffice.actions import basis
@@ -30,6 +31,7 @@ from open_familyoffice.fetchers import BACKFILL
 from open_familyoffice.granger_pool import Moved
 from open_familyoffice.graph import FDR, Edge, NoSpread, pcmci_edges
 from open_familyoffice.graph import compare as compare  # re-exported: it lives in graph
+from open_familyoffice.graph_versions import MethodBuild, record_method
 from open_familyoffice.haircut import bh
 from open_familyoffice.panel import FRED as FRED
 from open_familyoffice.panel import FREQUENCIES, Member
@@ -453,30 +455,33 @@ BUILDERS: dict[str, Callable[..., tuple[list[Edge], list[str]]]] = {
 }  # how build tests a graph, by method
 
 
-def save(store: Store, graph: Graph, as_of: datetime, agent: str = "") -> Built:
+def save(store: Store, graph: Graph, as_of: datetime, agent: str = "",
+         record: Path | None = None) -> Built:  # fmt: skip
     """Build a graph with each method, and keep each method's build as soon as it ends.
 
     Each method's edges have q over that method's own search (#428). When a method ends, its
     edges are counted in the trial ledger and kept as that method's build, before the next
     method starts (#1510). Granger runs first and its edges screen PCMCI's members (#1511).
     Each edge is one trial (#7): one method, ordered pair and lag, in the family
-    "graph-<name>".
+    "graph-<name>". When ``record`` is given, it writes the repo summary after each method.
 
     Args:
         store: The store.
         graph: The graph.
         as_of: The time of the build, with a time zone.
         agent: Who built it.
+        record: Optional JSON path to record the build summary (#1512).
 
     Returns:
         The built graph: each method's edges, in the order of :data:`BUILDERS`, and each
         skipped pair after its method's name, such as "pcmci: a -> b: why".
     """
-    edges, skipped = list[Edge](), list[str]()
-    granger: list[Edge] | None = None
+    edges, skipped, summaries = list[Edge](), list[str](), dict[str, MethodBuild]()
+    granger: list[Edge] | None = None  # pragma: no mutate, equivalent: granger runs first
     for method in BUILDERS:
-        run = (build(store, graph, as_of, method, granger) if method == "pcmci"
-               else build(store, graph, as_of, method))  # fmt: skip
+        started = _clock()
+        run = build(store, graph, as_of, method, granger)
+        elapsed = round(_clock() - started, 1)
         if method == "granger":
             granger = run.edges
         choices: list[dict[str, Value]] = [
@@ -484,6 +489,9 @@ def save(store: Store, graph: Graph, as_of: datetime, agent: str = "") -> Built:
              "frequency": e.frequency} for e in run.edges]  # fmt: skip
         Ledger(store.root).add_all(f"graph-{graph.name}", choices, as_of, agent=agent)
         store.save_graph(graph.name, as_of, run.edges)
+        if record is not None:
+            record_method(record, as_of, [m.key for m in graph.members], summaries, method,
+                          run.edges, elapsed)  # fmt: skip
         log.info("%s: kept %d edges as of %s", method, len(run.edges), as_of.isoformat())
         edges += run.edges
         skipped += [f"{method}: {s}" for s in run.skipped]
