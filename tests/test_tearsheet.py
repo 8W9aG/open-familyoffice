@@ -192,7 +192,7 @@ def test_a_unit_with_both_parts(root, tmp_path):  # noqa: F811
                   line["prices"])  # fmt: skip
     page = _build(root, tmp_path / "store", tmp_path)
     assert ">Candidate</span>" in page and "Evaluation on the Volume, 1 Mar 2026, 00:00 UTC" in page
-    assert page.count("<svg") == 4 and ">Deflated Sharpe ratio</th>" in page
+    assert page.count("<svg") == 6 and ">Deflated Sharpe ratio</th>" in page
     assert '<span aria-hidden="true">✓</span> Passed' in page
     assert "No paper record yet" not in page and "No backtest" not in page
 
@@ -201,7 +201,7 @@ def test_a_unit_with_only_a_backtest_or_only_paper(root, tmp_path):  # noqa: F81
     store = Store(tmp_path / "store")
     store.evaluate(_record(_series([0.01, -0.02, 0.03, 0.01])))
     page = _build(root, tmp_path / "store", tmp_path)
-    assert page.count("<svg") == 2 and "No paper record yet" in page
+    assert page.count("<svg") == 4 and "No paper record yet" in page
     other = Store(tmp_path / "other")
     for line in _ledger([100.0, 110.0, 99.0, 108.9]):
         other.act("strategies", "pair", datetime.fromisoformat(line["at"]), line["targets"],

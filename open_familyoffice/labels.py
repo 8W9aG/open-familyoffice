@@ -14,6 +14,7 @@ from collections.abc import Sequence
 # How each kind of value is written.
 FORMATS = {
     "ratio": "{:.2f}",
+    "multiple": "{:.2f}×",
     "percent": "{:.1%}",
     "signed percent": "{:+.1%}",
     "small percent": "{:.3%}",
@@ -68,6 +69,11 @@ METRICS = {
     "random null roi": ("Random-betting null ROI", "signed percent"),
     "mean margin": ("Mean pre-match bookmaker margin", "percent"),
     "favourite roi": ("Backing-the-favourite ROI", "signed percent"),
+    "mc final wealth": ("Median final wealth", "multiple"),
+    "mc below start": ("End below start", "percent"),
+    "mc below benchmark": ("End below benchmark", "percent"),
+    "mc max drawdown": ("Median max drawdown", "percent"),
+    "mc ruin": ("Ruin (>50% drawdown)", "percent"),
 }
 # The kind of value of a metric whose name varies, such as a stress scenario's, by its ending.
 ENDINGS = {": return": "percent", ": mean return": "small percent", ": drawdown": "percent",
