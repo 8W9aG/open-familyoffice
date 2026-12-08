@@ -22,6 +22,7 @@ import clv_figures  # noqa: E402
 import clv_nfl_figures  # noqa: E402
 import congress_figures  # noqa: E402
 import cryptovol_figures  # noqa: E402
+import fil_overnight_figures as fil_overnight  # noqa: E402
 import fomc_hourly_figures  # noqa: E402
 import fomc_overlay_figures  # noqa: E402
 import hyg_lending_figures as hyg  # noqa: E402
@@ -401,6 +402,10 @@ FIGURES: dict[Path, Callable[[list[dict]], str]] = {
     market_psych.PAPER / "media" / "trials.svg": market_psych.trials,
     market_psych.PAPER / "media" / "buildup.svg": market_psych.buildup,
     market_psych.PAPER / "media" / "mechanisms.svg": market_psych.mechanisms,
+    fil_overnight.PAPER / "media" / "buildup.svg": fil_overnight.buildup,
+    fil_overnight.PAPER / "media" / "subsamples.svg": fil_overnight.subsamples,
+    fil_overnight.PAPER / "media" / "deciles.svg": fil_overnight.deciles,
+    fil_overnight.PAPER / "media" / "family.svg": fil_overnight.family,
 }
 
 

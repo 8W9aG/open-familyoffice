@@ -1,0 +1,112 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 448" width="760" height="448" role="img">
+<title>Animated line chart over 317 gated FIL nights from 2020 to 2026. The close-to-close sum rises to +101.8% (t = +4.92); the tradable open-to-close sum falls to -13.2% (t = -0.97).</title>
+<style>:root{--surface:#fcfcfb;--ink:#0b0b0b;--ink2:#52514e;--muted:#6b6a66;--neutral:#8a8985;--wash:#d9d8d2;--grid:#e8e7e2;--axis:#bdbcb5;--c1:#2a78d6;--c2:#eb6834;--c3:#1baf7a}@media (prefers-color-scheme: dark){:root{--surface:#1a1a19;--ink:#f0efec;--ink2:#c3c2b7;--muted:#a3a299;--neutral:#8f8e86;--wash:#3f3f3b;--grid:#2c2c2a;--axis:#55554f;--c1:#3987e5;--c2:#d95926;--c3:#199e70}}
+.bg{fill:var(--surface)}
+text{font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;fill:var(--ink2);font-size:12px}
+.title{fill:var(--ink);font-size:17px;font-weight:600}
+.sub{font-size:13px}
+.head{fill:var(--ink);font-size:13px;font-weight:600}
+.ink{fill:var(--ink)}
+.small{fill:var(--muted);font-size:11px}
+.grid{stroke:var(--grid);stroke-width:1}
+.axis{stroke:var(--axis);stroke-width:1}
+.dip{stroke:var(--neutral);stroke-width:1}
+.curve{fill:none;stroke:var(--ink);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.line{fill:none;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.range{stroke-width:2;stroke-linecap:round}
+.ring{stroke:var(--surface);stroke-width:2}
+.open{fill:var(--surface);stroke-width:2}
+.soft{opacity:.25}
+.ridge path{vector-effect:non-scaling-stroke}
+@media (prefers-reduced-motion: reduce){*{animation:none!important}}
+.bg2{fill:var(--surface)}
+.mesh{fill:none;stroke:var(--surface);stroke-width:.7;stroke-opacity:.8}
+.contour{stroke:var(--ink);stroke-width:2;stroke-linecap:round}
+.dipfloor{stroke:var(--ink);stroke-width:1.4;stroke-opacity:.75}
+.fc1{fill:var(--c1)}.fc2{fill:var(--c2)}.fc3{fill:var(--c3)}
+.fneutral{fill:var(--neutral)}.fwash{fill:var(--wash)}
+.sc1{stroke:var(--c1)}.sc2{stroke:var(--c2)}.sc3{stroke:var(--c3)}
+.sneutral{stroke:var(--neutral)}.swash{stroke:var(--wash)}
+@keyframes y0{0%{opacity:0}0.0%{opacity:1}100%{opacity:1}}.y0{animation:y0 8s step-end infinite;opacity:1}@keyframes y1{0%{opacity:0}11.7%{opacity:1}100%{opacity:1}}.y1{animation:y1 8s step-end infinite;opacity:1}@keyframes y2{0%{opacity:0}23.4%{opacity:1}100%{opacity:1}}.y2{animation:y2 8s step-end infinite;opacity:1}@keyframes y3{0%{opacity:0}35.1%{opacity:1}100%{opacity:1}}.y3{animation:y3 8s step-end infinite;opacity:1}@keyframes y4{0%{opacity:0}46.9%{opacity:1}100%{opacity:1}}.y4{animation:y4 8s step-end infinite;opacity:1}@keyframes y5{0%{opacity:0}58.6%{opacity:1}100%{opacity:1}}.y5{animation:y5 8s step-end infinite;opacity:1}@keyframes y6{0%{opacity:0}70.3%{opacity:1}100%{opacity:1}}.y6{animation:y6 8s step-end infinite;opacity:1}@keyframes n0{0%{opacity:0}0.0%{opacity:1}11.7%{opacity:0}100%{opacity:0}}.n0{animation:n0 8s step-end infinite;opacity:0}@keyframes n1{0%{opacity:0}11.7%{opacity:1}23.4%{opacity:0}100%{opacity:0}}.n1{animation:n1 8s step-end infinite;opacity:0}@keyframes n2{0%{opacity:0}23.4%{opacity:1}35.1%{opacity:0}100%{opacity:0}}.n2{animation:n2 8s step-end infinite;opacity:0}@keyframes n3{0%{opacity:0}35.1%{opacity:1}46.9%{opacity:0}100%{opacity:0}}.n3{animation:n3 8s step-end infinite;opacity:0}@keyframes n4{0%{opacity:0}46.9%{opacity:1}58.6%{opacity:0}100%{opacity:0}}.n4{animation:n4 8s step-end infinite;opacity:0}@keyframes n5{0%{opacity:0}58.6%{opacity:1}70.3%{opacity:0}100%{opacity:0}}.n5{animation:n5 8s step-end infinite;opacity:0}@keyframes n6{0%{opacity:0}70.3%{opacity:1}100%{opacity:1}}.n6{animation:n6 8s step-end infinite;opacity:1}</style>
+<rect class="bg" width="760" height="448" rx="10"/>
+<text x="20.0" y="30.0" class="title">FIL&#x27;s 5% nights gain +102% close-to-close, but lose 13% from open to close</text>
+<text x="20.0" y="50.0" class="sub">Cumulative signed SPY return over 317 nights with |FIL overnight| &gt;= 5% (2020–2026),</text>
+<text x="20.0" y="68.0" class="sub">revealed year by year. Close-to-close includes the overnight gap; open-to-close starts at 09:30</text>
+<path class="grid" d="M68.0 335.2L563.0 335.2"/>
+<text x="61.0" y="339.2" class="small" text-anchor="end">−25</text>
+<path class="grid" d="M68.0 298.1L563.0 298.1"/>
+<text x="61.0" y="302.1" class="small" text-anchor="end">0</text>
+<path class="grid" d="M68.0 261.0L563.0 261.0"/>
+<text x="61.0" y="265.0" class="small" text-anchor="end">25</text>
+<path class="grid" d="M68.0 223.9L563.0 223.9"/>
+<text x="61.0" y="227.9" class="small" text-anchor="end">50</text>
+<path class="grid" d="M68.0 186.8L563.0 186.8"/>
+<text x="61.0" y="190.8" class="small" text-anchor="end">75</text>
+<path class="grid" d="M68.0 149.7L563.0 149.7"/>
+<text x="61.0" y="153.7" class="small" text-anchor="end">100</text>
+<path class="line sneutral" d="M68.0 298.1L563.0 298.1"/>
+<text x="68.0" y="112.0" class="head">Cumulative signed SPY return (%)</text>
+<g class="y0">
+<path class="line sc1" d="M68.0 298.1L68.0 297.5L70.1 297.3"/>
+<path class="line sc2" d="M68.0 298.1L68.0 299.2L70.1 299.4"/>
+</g>
+<g class="y1">
+<path class="line sc1" d="M70.1 297.3L71.2 295.3L74.6 294.1L79.3 294.2L79.7 294.0L79.9 293.3L82.5 293.4L82.7 291.8L84.4 288.2L84.8 290.2L87.6 289.3L88.0 288.8L88.3 290.9L88.5 291.2L89.6 292.0L90.1 289.6L90.8 289.7L91.2 289.1L91.3 287.5L92.2 289.6L92.7 289.8L93.2 288.7L94.3 289.2L94.8 288.7L95.4 288.0L96.4 289.6L97.0 289.3L98.0 290.2L100.3 288.8L101.0 290.5L101.3 288.3L101.9 287.9L102.4 287.5L102.6 285.9L103.8 285.6L104.0 285.3L105.7 285.8L106.8 285.9L109.8 288.0L110.0 288.8L110.3 289.0L110.7 289.5L111.4 289.2L111.6 289.1L116.5 291.2L116.8 290.0L117.9 289.7L119.4 290.0L120.3 289.7L121.0 289.9L121.4 289.5L121.6 289.9L122.6 289.6L123.0 288.0L124.2 286.7L127.5 287.2L129.3 285.9L130.4 283.5L131.3 283.7L132.3 280.7L132.7 282.5L133.0 280.8L134.6 281.0L135.3 280.0L135.5 279.6L136.0 277.1L136.2 278.2L136.9 278.7L139.0 278.0L140.0 277.8L143.4 278.4L143.9 278.9L145.7 282.2L148.1 283.9L149.0 282.5L149.7 281.2L153.1 281.1"/>
+<path class="line sc2" d="M70.1 299.4L71.2 296.8L74.6 296.7L79.3 296.4L79.7 296.6L79.9 295.6L82.5 296.7L82.7 294.6L84.4 293.0L84.8 294.7L87.6 293.9L88.0 292.9L88.3 294.0L88.5 294.2L89.6 295.5L90.1 293.6L90.8 293.1L91.2 292.7L91.3 291.9L92.2 293.0L92.7 293.2L93.2 292.1L94.3 292.6L94.8 292.6L95.4 292.2L96.4 293.6L97.0 293.5L98.0 293.6L100.3 292.0L101.0 293.2L101.3 292.0L101.9 292.0L102.4 293.5L102.6 292.2L103.8 291.5L104.0 291.4L105.7 291.1L106.8 290.8L109.8 292.2L110.0 293.0L110.3 293.2L110.7 293.5L111.4 293.4L111.6 293.4L116.5 295.3L116.8 294.6L117.9 294.0L119.4 294.9L120.3 294.8L121.0 294.9L121.4 294.9L121.6 295.4L122.6 294.6L123.0 293.3L124.2 292.6L127.5 293.0L129.3 291.9L130.4 291.7L131.3 292.5L132.3 290.5L132.7 292.8L133.0 291.7L134.6 292.2L135.3 291.4L135.5 290.7L136.0 289.5L136.2 289.9L136.9 291.0L139.0 290.2L140.0 290.3L143.4 290.9L143.9 291.1L145.7 292.2L148.1 293.0L149.0 292.6L149.7 291.4L153.1 291.2"/>
+</g>
+<g class="y2">
+<path class="line sc1" d="M153.1 281.1L154.4 280.2L154.7 280.3L155.1 280.1L155.4 279.6L156.0 279.4L156.5 279.0L157.9 276.3L158.6 273.4L159.2 274.1L159.7 274.4L162.3 274.9L163.9 274.4L164.1 272.0L165.7 270.4L166.2 272.7L167.1 273.0L174.1 272.0L175.8 273.9L177.1 271.3L177.4 271.9L180.3 272.7L182.0 273.6L183.6 268.9L184.1 266.5L184.3 266.4L184.5 262.8L185.2 262.2L185.4 259.2L186.8 256.4L187.5 259.4L188.6 260.2L189.9 259.7L191.5 254.1L193.3 250.4L193.5 250.1L198.0 248.4L199.6 249.6L200.3 251.1L202.6 251.6L202.9 250.6L204.2 250.8L204.5 250.2L204.7 247.1L204.9 247.1L205.8 247.7L206.8 245.7L207.4 242.6L210.7 243.2L211.4 240.9L212.3 234.4L213.7 235.5L215.5 235.9L219.3 239.8L223.9 241.4L224.9 242.8L225.1 243.6L225.5 235.4L230.7 235.6L233.9 233.9L234.6 232.6L234.8 232.4L236.4 233.0"/>
+<path class="line sc2" d="M153.1 291.2L154.4 290.7L154.7 291.2L155.1 291.3L155.4 290.7L156.0 291.6L156.5 291.7L157.9 290.7L158.6 288.2L159.2 290.9L159.7 293.3L162.3 294.1L163.9 293.8L164.1 293.0L165.7 292.2L166.2 298.4L167.1 296.8L174.1 295.6L175.8 296.9L177.1 295.5L177.4 297.1L180.3 298.8L182.0 299.7L183.6 297.2L184.1 295.2L184.3 296.3L184.5 294.4L185.2 294.5L185.4 293.8L186.8 292.3L187.5 294.8L188.6 295.0L189.9 296.0L191.5 294.2L193.3 292.9L193.5 294.4L198.0 293.8L199.6 296.2L200.3 298.0L202.6 297.4L202.9 297.0L204.2 297.8L204.5 297.5L204.7 297.1L204.9 298.1L205.8 299.5L206.8 298.6L207.4 297.2L210.7 298.1L211.4 296.7L212.3 293.5L213.7 295.9L215.5 297.8L219.3 304.9L223.9 305.1L224.9 306.0L225.1 306.3L225.5 303.8L230.7 302.1L233.9 301.3L234.6 300.0L234.8 299.5L236.4 300.0"/>
+</g>
+<g class="y3">
+<path class="line sc1" d="M236.4 233.0L237.9 233.6L238.2 232.5L239.3 232.5L241.2 232.8L242.5 231.0L245.6 230.1L248.1 230.5L251.4 231.1L251.9 233.4L254.1 233.7L254.6 232.7L256.4 232.3L262.5 232.3L264.1 232.9L266.9 233.0L271.9 232.9L273.2 232.6L274.8 234.0L279.7 233.8L290.0 233.9L305.1 234.1L306.7 232.4L308.1 232.0L309.7 232.2L310.2 231.8L316.2 232.4"/>
+<path class="line sc2" d="M236.4 300.0L237.9 301.4L238.2 301.2L239.3 302.1L241.2 302.4L242.5 300.9L245.6 300.9L248.1 300.5L251.4 300.8L251.9 302.4L254.1 301.0L254.6 302.3L256.4 303.1L262.5 303.8L264.1 304.6L266.9 304.5L271.9 305.2L273.2 304.8L274.8 305.8L279.7 305.5L290.0 306.5L305.1 306.2L306.7 305.5L308.1 305.4L309.7 305.1L310.2 305.3L316.2 306.0"/>
+</g>
+<g class="y4">
+<path class="line sc1" d="M316.2 232.4L321.2 233.3L321.5 232.0L321.9 232.2L322.6 234.4L323.3 234.4L324.4 233.9L326.0 234.3L332.3 235.1L332.5 235.3L332.7 232.2L334.4 231.7L335.6 231.8L336.0 231.1L338.1 230.1L339.5 229.6L342.1 228.6L343.4 228.5L346.7 227.2L353.1 227.3L357.1 227.5L358.0 227.9L359.6 228.3L360.1 228.7L363.2 229.3L363.6 230.2L364.3 230.0L365.9 229.6L368.4 227.9L370.6 223.6L370.8 222.2L371.3 218.8L374.7 217.2L375.4 216.9L378.4 215.2L380.0 215.4L380.7 212.9L383.2 213.5L391.6 209.8L392.8 209.7L395.1 208.9L396.0 208.4L396.2 209.2L397.7 208.9L398.1 208.0L399.3 207.2L399.7 206.1L401.3 201.6L401.8 203.4L403.2 203.4"/>
+<path class="line sc2" d="M316.2 306.0L321.2 305.8L321.5 305.3L321.9 305.5L322.6 307.4L323.3 307.8L324.4 307.7L326.0 308.0L332.3 308.2L332.5 308.8L332.7 307.8L334.4 307.8L335.6 307.7L336.0 307.9L338.1 307.8L339.5 308.1L342.1 308.3L343.4 308.4L346.7 307.9L353.1 308.0L357.1 307.9L358.0 308.7L359.6 309.1L360.1 309.7L363.2 310.5L363.6 311.2L364.3 311.3L365.9 311.4L368.4 310.8L370.6 312.5L370.8 311.7L371.3 309.8L374.7 309.1L375.4 308.4L378.4 308.0L380.0 308.2L380.7 308.3L383.2 309.1L391.6 308.7L392.8 308.9L395.1 308.8L396.0 309.3L396.2 309.8L397.7 309.6L398.1 309.1L399.3 308.4L399.7 308.0L401.3 303.6L401.8 306.0L403.2 306.5"/>
+</g>
+<g class="y5">
+<path class="line sc1" d="M403.2 203.4L404.7 203.8L405.6 202.9L407.2 203.2L407.5 203.0L409.1 204.3L410.4 202.2L411.9 201.2L413.5 200.2L415.3 200.6L415.8 201.3L416.9 200.5L420.5 196.6L421.4 193.5L422.3 191.9L423.7 189.2L424.6 186.3L425.8 178.9L426.7 178.7L429.9 182.2L433.2 181.4L433.9 180.3L434.1 180.5L434.8 175.6L436.4 175.8L441.3 174.9L442.0 173.3L442.7 171.9L442.9 170.6L444.3 172.1L444.5 170.4L445.9 169.7L450.1 169.8L450.8 169.5L452.4 169.6L456.1 169.6L458.6 168.9L461.0 169.4L463.3 170.2L464.9 170.9L469.1 174.9L469.8 177.1L470.0 177.0L471.4 175.4L471.9 174.7L473.7 173.0L473.9 172.5L475.4 172.4L476.1 174.7L476.3 175.0L477.9 173.8L478.6 175.3L481.0 174.6L483.2 174.9L485.1 173.6L486.2 174.1L487.4 174.6"/>
+<path class="line sc2" d="M403.2 306.5L404.7 307.7L405.6 307.9L407.2 309.4L407.5 309.9L409.1 310.5L410.4 311.6L411.9 312.9L413.5 312.7L415.3 312.9L415.8 313.1L416.9 312.4L420.5 310.6L421.4 308.8L422.3 307.8L423.7 307.0L424.6 304.4L425.8 302.1L426.7 306.7L429.9 308.8L433.2 309.0L433.9 309.1L434.1 309.6L434.8 309.2L436.4 310.9L441.3 310.2L442.0 309.8L442.7 309.3L442.9 308.6L444.3 309.9L444.5 309.3L445.9 309.2L450.1 309.6L450.8 309.6L452.4 309.7L456.1 310.2L458.6 309.9L461.0 310.8L463.3 311.1L464.9 312.1L469.1 316.4L469.8 316.9L470.0 318.0L471.4 317.2L471.9 316.2L473.7 315.3L473.9 316.0L475.4 315.3L476.1 316.2L476.3 316.9L477.9 316.4L478.6 317.3L481.0 317.7L483.2 318.5L485.1 317.7L486.2 318.2L487.4 318.1"/>
+</g>
+<g class="y6">
+<path class="line sc1" d="M487.4 174.6L488.2 174.4L492.4 171.4L495.2 172.1L495.9 170.2L496.8 171.0L500.0 169.4L500.4 168.2L500.7 167.4L505.3 165.9L510.0 165.2L511.6 166.6L512.3 166.2L513.2 165.9L517.0 163.9L518.1 164.2L519.7 164.1L521.8 164.1L522.0 165.0L522.8 165.4L523.2 166.4L523.4 167.0L523.7 163.1L524.4 162.8L526.0 160.2L529.9 160.4L534.1 160.1L540.5 159.1L541.2 158.5L544.3 158.0L545.2 158.8L546.6 159.4L546.8 158.8L547.5 158.6L548.2 156.3L551.5 155.3L551.9 154.9L553.1 155.0L553.5 153.4L553.8 153.8L554.7 154.4L555.4 152.7L556.3 153.7L559.3 157.3L560.9 154.4L562.5 147.4L563.0 147.0"/>
+<path class="line sc2" d="M487.4 318.1L488.2 318.7L492.4 317.8L495.2 319.1L495.9 318.3L496.8 319.3L500.0 318.1L500.4 317.5L500.7 316.7L505.3 316.5L510.0 315.8L511.6 317.7L512.3 317.6L513.2 317.6L517.0 316.4L518.1 317.0L519.7 316.8L521.8 316.8L522.0 317.7L522.8 318.3L523.2 319.1L523.4 320.1L523.7 317.2L524.4 318.0L526.0 317.4L529.9 317.9L534.1 316.9L540.5 316.7L541.2 316.8L544.3 316.4L545.2 317.0L546.6 316.6L546.8 316.1L547.5 316.0L548.2 314.6L551.5 313.6L551.9 313.9L553.1 314.1L553.5 313.0L553.8 314.1L554.7 314.0L555.4 313.5L556.3 314.1L559.3 316.3L560.9 314.3L562.5 314.7L563.0 317.6"/>
+</g>
+<g class="n0">
+<text x="76.0" y="136.0" class="head">Through 2020</text>
+</g>
+<g class="n1">
+<text x="76.0" y="136.0" class="head">Through 2021</text>
+</g>
+<g class="n2">
+<text x="76.0" y="136.0" class="head">Through 2022</text>
+</g>
+<g class="n3">
+<text x="76.0" y="136.0" class="head">Through 2023</text>
+</g>
+<g class="n4">
+<text x="76.0" y="136.0" class="head">Through 2024</text>
+</g>
+<g class="n5">
+<text x="76.0" y="136.0" class="head">Through 2025</text>
+</g>
+<g class="n6">
+<text x="76.0" y="136.0" class="head">Through 2026</text>
+</g>
+<text x="70.5" y="366.0" class="small" text-anchor="middle">2021</text>
+<text x="154.0" y="366.0" class="small" text-anchor="middle">2022</text>
+<text x="237.5" y="366.0" class="small" text-anchor="middle">2023</text>
+<text x="321.0" y="366.0" class="small" text-anchor="middle">2024</text>
+<text x="404.5" y="366.0" class="small" text-anchor="middle">2025</text>
+<text x="488.0" y="366.0" class="small" text-anchor="middle">2026</text>
+<g class="y6">
+<text x="569.0" y="151.0" class="small">Close-close +101.8% (t=+4.92)</text>
+<text x="569.0" y="321.6" class="small">Open-close -13.2% (t=-0.97)</text>
+</g>
+<circle class="fc1" cx="25.0" cy="384.0" r="5"/>
+<text x="35.0" y="388.0">Close-to-close (includes gap)</text>
+<circle class="fc2" cx="242.4" cy="384.0" r="5"/>
+<text x="252.4" y="388.0">Open-to-close (tradable at 09:30)</text>
+</svg>
