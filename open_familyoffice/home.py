@@ -9,6 +9,7 @@ which the maintainer chose on #1708. By that rule, the best portfolio's verdict 
 trade", and it has led the ranking for :data:`LEAD`. :func:`led_since` finds when the best
 began to lead, and :func:`due` applies the rule. This module only reads. A promotion is a
 change to the registry, in a PR that sets the portfolio and its strategies to ``live``.
+``scripts/promote.py`` opens that PR when :func:`judge` says that it is due (#1835).
 """
 
 from __future__ import annotations
@@ -202,6 +203,49 @@ def paper_trade(
                       due(top, live_id, since, now))  # fmt: skip
 
 
+def judge(
+    registry: Any,
+    found: list[unit_index.Row],
+    root: Path,
+    store: Path | None,
+    folder: Path,
+    now: datetime,
+) -> PaperTrade:
+    """The live portfolio, the best one, and whether the best replaces it now (#1835).
+
+    The home page and ``scripts/promote.py`` both use it, so the page never says that a
+    promotion is due when the script finds that it isn't.
+
+    Args:
+        registry: The registry.
+        found: Every portfolio's index row (:func:`unit_index.facts`).
+        root: The registry's folder, whose git history dates when a portfolio went live.
+        store: The store folder, or None.
+        folder: The folder of the recorded backtests.
+        now: The time to judge the promotion rule at.
+
+    Returns:
+        The decision and what it rests on.
+    """
+    portfolios = list(registry.portfolios.values())
+    ranked = unit_index.best(found)
+    since = None  # pragma: no mutate, equivalent: with no portfolio, the page never reads it
+    if ranked:
+        history = Store(store) if store is not None else None
+        # A mutant of the kind is equivalent: kept reads a strategy's file only for "strategies".
+        saved = {u.id: unit_index.kept("portfolios", u, folder, registry)  # pragma: no mutate
+                 for u in portfolios}  # fmt: skip
+        since = led_since(
+            portfolios,
+            {r.unit.id: r.added for r in found},
+            {u.id: history.evaluations("portfolios", u.id) for u in portfolios} if history else {},
+            saved,
+            ranked[0].unit.id,
+        )
+    live = {u.id: went_live(root, u.id) for u in portfolios if u.status == LIVE}
+    return paper_trade(found, live, since, now)
+
+
 def page(
     registry: Any,
     rows: Mapping[str, list[unit_index.Row]],
@@ -228,24 +272,7 @@ def page(
         and its best portfolio, by the id. ``lead``: :data:`LEAD` in weeks. ``described``:
         :data:`DESCRIBED`. ``shown``: :func:`unit_index.shown`, which formats a date.
     """
-    portfolios = list(registry.portfolios.values())
-    found = rows["portfolios"]
-    ranked = unit_index.best(found)
-    since = None  # pragma: no mutate, equivalent: with no portfolio, the page never reads it
-    if ranked:
-        history = Store(store) if store is not None else None
-        # A mutant of the kind is equivalent: kept reads a strategy's file only for "strategies".
-        saved = {u.id: unit_index.kept("portfolios", u, folder, registry)  # pragma: no mutate
-                 for u in portfolios}  # fmt: skip
-        since = led_since(
-            portfolios,
-            {r.unit.id: r.added for r in found},
-            {u.id: history.evaluations("portfolios", u.id) for u in portfolios} if history else {},
-            saved,
-            ranked[0].unit.id,
-        )
-    live = {u.id: went_live(root, u.id) for u in portfolios if u.status == LIVE}
-    trade = paper_trade(found, live, since, now)
+    trade = judge(registry, rows["portfolios"], root, store, folder, now)
     ids = sorted({r.unit.id for r in (trade.live, trade.best) if r is not None})
     parts = {i: tearsheet("portfolios", registry.portfolios[i], store, folder, registry)
              for i in ids}  # fmt: skip
