@@ -1,0 +1,14 @@
+{
+  "id": "draw-1208070146",
+  "drawn_at": "2026-12-08T07:01:46.768698+00:00",
+  "seed": 768698,
+  "kind": "portfolios",
+  "mode": "revise",
+  "market": "bonds",
+  "horizon": "weekly",
+  "unit": "inverse-volatility",
+  "notes": [],
+  "redraws": [],
+  "suggestions": {},
+  "branch": "experiment/draw-1208070146"
+}
