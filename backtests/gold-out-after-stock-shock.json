@@ -2,8 +2,8 @@
   "strategy": "gold-out-after-stock-shock",
   "fingerprint": "cb8134465a859087d49a8b1c769e0af50e97e3e5545d5e8230d0d4acd113d029",
   "family": "gold-vix-safe-haven",
-  "context": "6c766c08490bdeddc91f1e43186c3fed25dfcc7fb9c375634680db0497c916ab",
-  "run": "2026-12-04T15:49:17.588696+00:00",
+  "context": "ffe407670a71ef1a71a5b345882cb0ffe8094522cded435ca6893813d1880a48",
+  "run": "2026-12-08T01:19:01.274065+00:00",
   "start": "2004-11-22T05:00:00+00:00",
   "end": "2026-12-03T05:00:00+00:00",
   "periods": 5543,
@@ -68,6 +68,11 @@
       "name": "tail exponent",
       "passed": false,
       "reason": "a warning that doesn't change the verdict (#455): lower tail exponent 2.31 \u00b1 0.14 is more than 2 SE below 4, so kurtosis-based errors may not hold"
+    },
+    {
+      "name": "benchmark",
+      "passed": true,
+      "reason": "a warning that doesn't change the verdict (#1903): the verdict read buy and hold (buy and hold +665.5%, reset daily +665.5%)"
     },
     {
       "name": "data quality",
@@ -433,7 +438,8 @@
     "beta, benchmark": 0.45042176172872234,
     "beta, market": 0.042693864704905805,
     "beta, market down": 0.05045001872940726,
-    "beta, market up": 0.034236881381971215
+    "beta, market up": 0.034236881381971215,
+    "excess over exposure-matched buy and hold": -0.00010450078445353893
   },
   "factors": {
     "FF5 + momentum": {

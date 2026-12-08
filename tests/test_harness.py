@@ -205,8 +205,8 @@ def test_holding_a_random_walk_is_no_better_than_buying_and_holding_it():
         "a warning that doesn't change the verdict (#231): every ticker trades on a regulated venue"
     )
     names = [c.name for c in e.checks]
-    assert names[-6:] == ["tax", "survivorship", "regulated venues", "crisis windows",
-                          "trading speed", "data quality"]  # fmt: skip
+    assert names[-7:] == ["tax", "survivorship", "regulated venues", "crisis windows",
+                          "trading speed", "benchmark", "data quality"]  # fmt: skip
     assert e.trials == 1 and e.kind == "strategies" and e.unit == "s"
 
 
@@ -533,12 +533,15 @@ def test_a_flip_from_long_to_short_trades_both_legs_in_one_sale():
 
 
 def test_the_benchmarks_are_buy_and_hold_then_one_over_n_for_two_or_more():
+    from open_familyoffice.benchmarks import reset
+
     m = _two()
-    one, two = benchmark_runs(m, ["A", "B"], FLAT, 1000.0)
+    one, two, three = benchmark_runs(m, ["A", "B"], FLAT, 1000.0)
     assert one == simulate(m, buy_and_hold(["A", "B"]), FLAT, 1000.0)
-    assert two == simulate(m, one_over_n(["A", "B"]), FLAT, 1000.0)
+    assert two == simulate(m, reset(["A", "B"]), FLAT, 1000.0)
+    assert three == simulate(m, one_over_n(["A", "B"]), FLAT, 1000.0)
     single = market({"A": [_line(d, {"Close": 100.0 + d}) for d in range(3)]}, AT)
-    assert len(benchmark_runs(single, ["A"], FLAT, 1000.0)) == 1
+    assert len(benchmark_runs(single, ["A"], FLAT, 1000.0)) == 2
 
 
 def test_the_evaluation_charges_costs_on_its_own_capital():
@@ -986,7 +989,7 @@ def _carry_market(days=4):
 
 def test_buy_and_hold_of_a_pair_keeps_its_full_weight_and_earns_carry_on_the_whole_book():
     m = _carry_market()
-    (run,) = benchmark_runs(m, ["USDJPY"], FREE, CAPITAL)
+    run, _other = benchmark_runs(m, ["USDJPY"], FREE, CAPITAL)
     # Each period the pair is all of the book, and the book earns the carry and the bills. Each
     # fill, the first buy and each resize, pays the FX venue's minimum of USD 2 (#1189).
     assert [h["USDJPY"] for h in run.held] == pytest.approx([1.0] * 3)
@@ -1002,11 +1005,11 @@ def test_buy_and_hold_resizes_a_pair_once_each_period_of_the_horizon():
     assert [h["USDJPY"] for h in run.held] == pytest.approx([1.0, drifted, 1.0])
     assert len(run.trades) == 2  # the first buy, then a resize at the start of February
     # The default benchmark and a named one resize at the strategy's horizon too.
-    assert benchmark_runs(m, ["USDJPY"], FREE, CAPITAL, "monthly") == [run]
+    assert benchmark_runs(m, ["USDJPY"], FREE, CAPITAL, "monthly") == [run, run]
     named = benchmarks._single_run(None, {}, "USDJPY", m, AT, Settings(FREE), "monthly")
     assert named == run
     s = Strategy("s", "S", "D", "monthly", "prelive", ("USDJPY",), ())
-    assert benchmarks.named_runs(None, {}, s, m, AT, Settings(FREE)) == [run]
+    assert benchmarks.named_runs(None, {}, s, m, AT, Settings(FREE)) == [run, run]
 
 
 @pytest.mark.parametrize("horizon", ["hourly", None])
@@ -1015,7 +1018,7 @@ def test_buy_and_hold_resizes_a_pair_at_most_once_a_day(horizon):
     m = replace(_carry_market(), times=hours, closes={"USDJPY": dict.fromkeys(hours, 150.0)},
                 cash=dict.fromkeys(hours[1:], 0.0005),
                 carry={"USDJPY": dict.fromkeys(hours[1:], 0.001)})  # fmt: skip
-    (run,) = benchmark_runs(m, ["USDJPY"], FREE, CAPITAL, horizon)
+    run, _other = benchmark_runs(m, ["USDJPY"], FREE, CAPITAL, horizon)
     # A forward rolls once a day: the first buy at 20:00, then one resize at midnight.
     assert [t.day for t in run.trades] == [date(2024, 1, 1), date(2024, 1, 2)]
     drift = [1.0015**-k for k in range(4)]  # each hour the book grows by the carry and the bills
@@ -1028,7 +1031,7 @@ def test_the_competitor_reuses_the_benchmark_run_when_it_is_the_same_ticker(monk
     s = Strategy("s", "S", "D", "monthly", "prelive", ("USDJPY",), (), benchmark="USDJPY")
     monkeypatch.setitem(benchmarks.COMPETITORS, "fx", "USDJPY")
     monkeypatch.setattr(benchmarks, "_single_run", lambda *_a: pytest.fail("not reused"))
-    (held,) = benchmark_runs(m, ["USDJPY"], FREE, CAPITAL)
+    held = benchmark_runs(m, ["USDJPY"], FREE, CAPITAL)[0]
     metrics, _ = benchmarks.competitor_report(reg, {}, s, held, held, m, AT, Settings(FREE))
     assert metrics["excess over competitor"].value == 0.0
 
@@ -1103,7 +1106,7 @@ def test_the_benchmarks_share_among_the_tickers_listed_then():
     late = m.times[0] - timedelta(days=1)  # before any ticker lists: every ticker
     assert listed(["EARLY", "LATE"], m, late) == ["EARLY", "LATE"]
     runs = benchmark_runs(m, ["EARLY", "LATE"], FREE, CAPITAL)
-    assert runs[1].held[0] == {"EARLY": 1.0} and runs[1].held[2] == {"EARLY": 0.5, "LATE": 0.5}
+    assert runs[2].held[0] == {"EARLY": 1.0} and runs[2].held[2] == {"EARLY": 0.5, "LATE": 0.5}
     assert runs[0].held[0] == {"EARLY": 1.0}  # buy and hold shares the start among the listed
 
 

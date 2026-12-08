@@ -1,8 +1,8 @@
 {
   "strategy": "btc-monday",
   "fingerprint": "c18fe5a133b540efda410e19435074528983c092a185835e9b433926864061aa",
-  "context": "293a17c7b6398319f5da5b19977a94efa06ac2aec55cb49af61af653b2571b80",
-  "run": "2026-12-04T11:39:04.204226+00:00",
+  "context": "bd339a29aa8084a2c85b680c2076cc768c67b82e190d6183157479366395153a",
+  "run": "2026-12-08T00:59:30.949410+00:00",
   "start": "2015-07-22T00:00:00+00:00",
   "end": "2026-12-03T00:00:00+00:00",
   "periods": 4153,
@@ -67,6 +67,11 @@
       "name": "tail exponent",
       "passed": false,
       "reason": "a warning that doesn't change the verdict (#455): lower tail exponent 1.74 \u00b1 0.12 is more than 2 SE below 4, so kurtosis-based errors may not hold"
+    },
+    {
+      "name": "benchmark",
+      "passed": true,
+      "reason": "a warning that doesn't change the verdict (#1903): the verdict read buy and hold (buy and hold +18751.1%, reset daily +18751.1%)"
     },
     {
       "name": "competitor",
@@ -348,7 +353,8 @@
     "beta, market": 0.1389927619595532,
     "beta, market down": 0.2096757354506972,
     "beta, market up": 0.061076004101857484,
-    "excess over competitor": -0.003915000598713958
+    "excess over competitor": -0.003915000598713958,
+    "excess over exposure-matched buy and hold": -0.0022166814898409207
   },
   "factors": {
     "FF5 + momentum": {
