@@ -55,7 +55,7 @@ The claim is refuted if the mean excess return over bills is at or below 0, or i
 
 ## The test
 
-`scripts/backtest.py kalshi-cpi-nowcast-momentum --family` ran the rule through the contract replay (`open_familyoffice/event_replay.py`) on Kalshi's `CPI` and `KXCPI` markets, from July 2021 to 8 December 2026. The markets are the stored ones that `kalshi-cpi-gasoline-momentum` read. Their last trade is on 3 December 2026, and the last settlement is on 10 November 2026. The rule ran once, with the parameters above.
+`scripts/backtest.py kalshi-cpi-nowcast-momentum --family` ran the rule through the contract replay (`open_familyoffice/event_replay.py`) on Kalshi's `CPI` and `KXCPI` markets, from July 2021 to 8 December 2026. The markets are the stored ones that `kalshi-cpi-gasoline-momentum` read. Their last trade is on 3 December 2026, and the last settlement is on 10 November 2026. The rule ran with the parameters above and with no others. It ran again after edits to its docstring, with the same result.
 
 The nowcast is a new dataset, `cleveland-fed-nowcast`, read by `open_familyoffice/data/macro/cleveland_nowcast.py`. It has 3,337 days from 20 August 2013. The rule is `open_familyoffice/strategies/kalshi/kalshi_cpi_nowcast_momentum.py`. The family's other four trials ran again, so that each record counts five trials. No verdict changed.
 
