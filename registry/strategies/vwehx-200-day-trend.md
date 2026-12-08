@@ -2,6 +2,12 @@
 
 Draw `draw-1208213751`: an explore draw for a weekly strategy in the bond market. This thesis was written before any test.
 
+## In brief
+
+- **Claim:** High-yield bond funds trend over months, so a slow trend rule should miss most of each credit crisis.
+- **Rule:** Each week, hold VWEHX while its total return is above its 200-day average, else bills.
+- **Result:** Sharpe +0.47 against VWEHX's +0.43 from 1980 to 2026, with a drawdown of 15% against 31%; candidate.
+
 ## The claim
 
 High-yield bond funds trend over months. VWEHX, the Vanguard High-Yield Corporate Fund, held only while its total-return level is above its own 200-day average and swapped for three-month bills otherwise, earns a higher Sharpe ratio than VWEHX bought and held, with a smaller drawdown.
@@ -43,3 +49,60 @@ Expected: a net Sharpe ratio above VWEHX's, a maximum drawdown well below VWEHX'
 Refuted if the net Sharpe ratio is at or below VWEHX's, or if the harness's checks reject it. An edge that only the years before the source's publication give would also count against it.
 
 I know in advance that high-yield bonds fell for months in 2008, and that a slow trend rule leaves such a fall. The test can't remove that hindsight.
+
+## The result
+
+**Candidate.** `scripts/backtest.py vwehx-200-day-trend` ran the spec on 1980-10-21 to 2026-12-04, 11,624 daily periods, net of costs and UK tax. It is the second trial of the family `hyg-total-return-trend`.
+
+| Metric | Strategy, net | VWEHX bought and held |
+| --- | --- | --- |
+| A year | +5.9% | +6.3% |
+| Volatility | 3.9% | 5.3% |
+| Sharpe ratio | +0.47 | +0.43 |
+| Max drawdown | -14.6% | -31.4% |
+
+- The deflated Sharpe ratio is 0.988 over 2 trials, above the level of 0.95.
+- Two checks fail, so the verdict isn't "paper trade". StepM doesn't reject zero alpha, and the mean excess over VWEHX is -0.000006 a period.
+- It holds VWEHX 81% of the time. Costs take 3% of its Sharpe ratio before costs, so the slow average did cure the costs that sank `hyg-total-return-trend`.
+
+**After the source.** The edge did not hold after 2017-08-23. In the 2,333 periods after it, the record gives a Sharpe ratio of +0.51 against VWEHX's +0.65, with a mean excess of -0.006% a period. Before it, the record gives +1.73 against +1.32. These split figures don't subtract the bill rate, so they are higher than those in the table. Over bills, the Sharpe ratio after the source is -0.21 against +0.15.
+
+## Where the edge comes from
+
+I computed these figures from the recorded returns after the test. They chose nothing in the rule. Each Sharpe ratio is over bills.
+
+| Span | Strategy | VWEHX |
+| --- | --- | --- |
+| 1980 to 1986 | +0.34 | +0.39 |
+| 1987 to 1992 | +0.61 | +0.05 |
+| 1993 to 1999 | +0.93 | +0.82 |
+| 2000 to 2006 | -0.18 | +0.28 |
+| 2007 to 2009 | +1.77 | +0.10 |
+| 2010 to 2019 | +1.21 | +1.42 |
+| 2020 | -1.09 | +0.43 |
+| 2021 and 2022 | -0.39 | -0.81 |
+| 2023 to 2026 | -0.10 | +0.29 |
+| All but 2008-06-24 to 2009-04-21 | +0.48 | +0.52 |
+
+- **One spell carries the edge.** From 2008-06-24 to 2009-04-21 the rule was out of the fund, which lost 14.0%. Without that one spell, the rule's Sharpe ratio is below the fund's.
+- **It was right in slow falls.** It also gained in 1989 to 1991 and in 2022, when the fund lost 7.2% while the rule was out.
+- **It was wrong in fast ones.** In 2020 it left on 17 March, after most of the fall, and came back on 9 June. The fund rose 9.9% in between. In 2001 it left after September and missed a rise of 4.4%.
+- **Most exits lost.** It left the fund 53 times, and did better than the fund in 15 of them.
+
+## Did the thesis hold?
+
+Only in part. The Sharpe ratio is above VWEHX's, and the drawdown is less than half, as expected. But the margin of 0.03 is small, and one spell gives it. The thesis also said that an edge found only before the source's publication would count against it, and that is what the split shows. So I read this as a rule that cuts drawdown at the price of return, not as evidence of a premium. The verdict label is the harness's, and this reading doesn't change it.
+
+## What it had to do without
+
+- **Daily prices before 1985.** From 1980 to 1984, the fund's return is 0 on 92% to 95% of days each year, so Yahoo's close changes about once a month. The rule's fills in those years are at stale prices. From 1985 on, the Sharpe ratio is +0.63 against +0.55, and without the 2008 spell it is +0.64 against +0.67. So the early years don't change the reading.
+- **A fund's trading rules.** `vwehx-stale-nav-equity-lead` describes Vanguard's policy: no purchase within 30 days of a redemption. Of the 53 spells out of the fund, 29 lasted 30 calendar days or less, so the policy would have blocked the return. The rule can't be traded in this fund as tested.
+- **A fund's cost model.** The harness charges VWEHX as a US stock, with a fee a share and an estimated spread. A no-load fund has no spread.
+
+I know of no dataset that would change this result, so the spec has no `wanted` entry. A longer sample of credit crises would help most, and VWEHX's is already 46 years.
+
+## Literature issues opened
+
+- Issue #2285: Bektić and Regele (2018), on moving-average timing in corporate bonds.
+- Issue #2286: Counterpoint Mutual Funds (2017), on trend following in high yield.
+- Issue #1623, already open, covers Choi, Kronlund and Oh (2022).
