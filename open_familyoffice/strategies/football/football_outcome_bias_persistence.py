@@ -1,10 +1,11 @@
 """Back the outcome that a division's odds have underrated over a trailing window.
 
-For each division and each outcome (home, draw, away), the ratio is the number of times that the
-outcome came, divided by the sum of its margin-free probabilities ``q``, over the matches of the
-last ``window_days`` days. ``q`` is ``1 / best odds`` divided by the booksum ``S``, the sum over
-the three outcomes. The ratios are measured again every ``refit_days`` days. An outcome is bet
-when its ratio is above the match's ``S``, so when ``ratio * q * odds`` is above 1.
+The rule keeps one ratio for each division and each outcome (home, draw, away). It reads the
+matches of the last ``window_days`` days. The ratio is the number of times that the outcome came,
+divided by the sum of its margin-free probabilities ``q``. ``S`` is the booksum, the sum of
+``1 / best odds`` over the three outcomes, and ``q`` is ``1 / best odds / S``. The ratios are
+measured again every ``refit_days`` days. An outcome is bet when its ratio is above the match's
+``S``. That is the same as ``ratio * q * odds > 1``.
 """
 
 from __future__ import annotations
