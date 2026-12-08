@@ -5,8 +5,8 @@ A revision of :mod:`open_familyoffice.strategies.kalshi_cpi_gasoline_momentum`
 news. This rule reads the Cleveland Fed's daily nowcast of the number that the market settles
 on (:mod:`open_familyoffice.data.macro.cleveland_nowcast`). It follows a market's move only
 when the nowcast of the market's month moved the same way over the same ``lookback`` days. The
-nowcast must have moved by ``news`` percentage points or more. The move, the side, the cap and the stake are
-those of :mod:`open_familyoffice.strategies.kalshi_momentum`.
+nowcast must have moved by ``news`` percentage points or more. The move, the side, the cap
+and the stake are those of :mod:`open_familyoffice.strategies.kalshi_momentum`.
 """
 
 from __future__ import annotations

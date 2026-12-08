@@ -54,6 +54,11 @@ def test_bars_leave_out_a_month_forecast_two_months_later_and_a_day_with_no_valu
     assert n.bars(charts, "CPI Inflation") == [Bar("2025-12-01T00:00:00+00:00", {"value": 0.3})]
 
 
+def test_bars_go_on_after_a_day_with_no_value():
+    chart = _chart("2025-3", ["03/03", "03/04"], CPI=["", "0.1"])
+    assert n.bars([chart], "CPI Inflation") == [Bar("2025-03-04T00:00:00+00:00", {"value": 0.1})]
+
+
 def test_bars_refuse_a_chart_that_does_not_line_up_or_a_value_that_is_not_finite():
     with pytest.raises(ValueError, match="zip"):
         n.bars([_chart("2025-3", ["03/03", "03/04"], CPI=["0.1"])], "CPI Inflation")
