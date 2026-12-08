@@ -3,11 +3,11 @@
   "fingerprint": "5c7934d194ed33104930727842499fafbb781f580e6c84192b7e5326d48f4bfc",
   "family": "pre-fomc-drift",
   "context": "2562c5d86bd7181dbec028f86637e8606cd5ad8f086e4f9059e0de5d2969167a",
-  "run": "2026-12-08T00:52:50.134328+00:00",
+  "run": "2026-12-08T20:07:32.184896+00:00",
   "start": "1994-02-07T05:00:00+00:00",
   "end": "2026-12-07T05:00:00+00:00",
   "periods": 8263,
-  "verdict": "candidate",
+  "verdict": "rejected",
   "checks": [
     {
       "name": "look-ahead oracle",
@@ -16,8 +16,8 @@
     },
     {
       "name": "deflated Sharpe ratio",
-      "passed": true,
-      "reason": "DSR 0.953 against the level 0.95, over 5 trial(s)"
+      "passed": false,
+      "reason": "DSR 0.940 against the level 0.95, over 6 trial(s)"
     },
     {
       "name": "StepM",
@@ -92,7 +92,7 @@
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): IVV, 6677 bars: 250 expected days missing in 245 runs, the longest 4, 0 runs of 5 or more equal closes, 1 suspect moves, first 2007-02-27T05:00:00+00:00, 0 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): IVV, 6677 bars: 250 expected days missing in 245 runs, the longest 4, 0 runs of 5 or more equal closes, 1 suspect moves, first 2007-02-27T05:00:00+00:00, 1 times revised"
     },
     {
       "name": "bad tick",
@@ -472,13 +472,13 @@
     "mean gross exposure": 1.0255355197870022,
     "time in market": 1.0,
     "capital efficiency": 0.09849673761283292,
-    "dsr": 0.953088527990835,
+    "dsr": 0.9403868781426337,
     "sharpe": 0.04076683872012665,
     "sharpe, excess": 0.032622553007050116,
-    "beta, benchmark": 1.02733254046139,
-    "beta, market": 1.0103621666380995,
-    "beta, market down": 0.9867761637180252,
-    "beta, market up": 1.0354795579809357,
+    "beta, benchmark": 1.0273325404613896,
+    "beta, market": 1.010362166638099,
+    "beta, market down": 0.9867761637180258,
+    "beta, market up": 1.035479557980933,
     "excess over competitor": 2.5964985336580466e-05,
     "excess over exposure-matched buy and hold": 2.0111799148031777e-05
   },
