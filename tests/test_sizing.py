@@ -556,3 +556,41 @@ def test_tick_prices_an_unclosed_bar_at_its_previous_close(tmp_path):
     assert status == "acted"
     # BBB's bar at t1 closes a day later, so the tick prices BBB at its close of t0.
     assert store.ledger("strategies", "s")[-1]["prices"]["BBB"] == 50.0
+
+
+def test_kelly_shrinks_an_uncapped_bet_and_forecast_reads_gross_and_needs_its_nodes():
+    # Noisy returns: mu / var is small, so the Kelly scale stays below the cap of 2.
+    rets = [0.05, -0.04, 0.06, -0.03, 0.04, -0.02, 0.05, -0.04, 0.03, 0.01]
+    prices = [100.0]
+    for r in rets:
+        prices.append(prices[-1] * (1 + r))
+    mu, var = float(np.mean(rets)), float(np.var(rets, ddof=1))
+    shrink = (mu * mu) / (mu * mu + var / len(rets))
+    expected = 0.5 * shrink * (mu / var)
+    assert expected < 2.0
+    params = {"w": 10, "k": 0.5, "lev": 2.0, "g": 0.5}
+    rule = spec.check(
+        _rule({"weights": "equal", "side": "long", "window": "w", "kelly": "k", "leverage": "lev"}),
+        params,
+    )
+    out = interpret(rule, ["AAA"], params)(_Feed({"AAA": _bars(prices)}), T0 + timedelta(days=10))
+    assert out["AAA"] == pytest.approx(expected)
+    # A zero price inside the window, not only the first, leaves the volatility unknown.
+    vol_rule = spec.check(
+        _rule({"weights": "equal", "side": "long", "window": "w", "target_volatility": "g"}),
+        params,
+    )
+    gap = [*prices[:5], 0.0, *prices[6:]]
+    held = interpret(vol_rule, ["AAA"], params)
+    assert held(_Feed({"AAA": _bars(gap)}), T0 + timedelta(days=10)) == {}
+    # Forecast weights read the gross: one ticker at a forecast above the cap holds the gross.
+    rising = _bars([100.0 * 1.01**i for i in range(12)])
+    f_rule = spec.check(
+        _rule({"weights": "forecast", "side": "long", "window": "w", "gross": "g"}),
+        params,
+    )
+    shares = interpret(f_rule, ["AAA"], params)(_Feed({"AAA": rising}), T0 + timedelta(days=11))
+    assert sum(abs(w) for w in shares.values()) == pytest.approx(0.5)
+    # size() refuses forecast weights with no score node to scale by.
+    with pytest.raises(ValueError, match="^weights: forecast requires score_node and eval_node$"):
+        sizing_weights.size({"AAA": 1.0}, None, {"weights": "forecast", "side": "long"})
