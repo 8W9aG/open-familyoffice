@@ -7,7 +7,7 @@ from pathlib import Path
 
 import pytest
 
-from open_familyoffice import unit_papers
+from open_familyoffice import graph_versions, unit_papers
 
 SCRIPTS = Path(__file__).parents[1] / "scripts"
 sys.path.insert(0, str(SCRIPTS))
@@ -16,6 +16,7 @@ next_issue = importlib.util.module_from_spec(_SPEC)
 _SPEC.loader.exec_module(next_issue)
 ME = {"login": next_issue.issue_state.MAINTAINER}
 ISSUE_LINKS = next_issue.issue_links  # the real one, before the fixture replaces it
+REBUILD_DUE = graph_versions.rebuild_due  # the real one, before the fixture replaces it
 
 
 @pytest.fixture(autouse=True)
@@ -25,6 +26,7 @@ def no_comments(monkeypatch):
     monkeypatch.setattr(next_issue, "issue_links", lambda number: ([], []))
     monkeypatch.setattr(next_issue, "claim_holder", lambda key: None)
     monkeypatch.setattr(next_issue, "active_claim", lambda number: None)
+    monkeypatch.setattr(graph_versions, "rebuild_due", lambda issues: None)
 
 
 def _issue(number, area, prio=None, created="2026-11-01", extra=()):
@@ -530,3 +532,58 @@ def test_unstarted_includes_relinquished_in_progress_issues_only(monkeypatch):
         "6": {"state": "Todo"},
     }
     assert [i["number"] for i in next_issue.unstarted(issues, states)] == [1, 6]
+
+
+def test_preflight_reports_missing_and_stale_graph_records_and_skips_fresh(tmp_path, monkeypatch):
+    """Preflight flags a missing or >30-day graph record and skips fresh or open issues (#1512)."""
+    from datetime import UTC, datetime
+
+    now = datetime(2026, 12, 8, 12, 0, tzinfo=UTC)
+    record = tmp_path / "all.json"
+
+    # Missing record triggers a due line (both with explicit now and default clock).
+    assert graph_versions.stale_reason(record, now=now) == (
+        "graph due: Rebuild the dependency graph (2026-12) (no record)"
+    )
+    assert graph_versions.stale_reason(record) is not None
+
+    # 31 days old is stale; exact 30 days and 5 days old are fresh.
+    graph_versions.write_record(
+        record, datetime(2026, 11, 7, 12, 0, tzinfo=UTC), ["fred/DGS10"], {}
+    )
+    assert graph_versions.stale_reason(record, now=now) == (
+        "graph due: Rebuild the dependency graph (2026-12) (last build 2026-11-07, 31d old)"
+    )
+    graph_versions.write_record(
+        record, datetime(2026, 11, 8, 12, 0, tzinfo=UTC), ["fred/DGS10"], {}
+    )
+    assert graph_versions.stale_reason(record, now=now) is None
+    graph_versions.write_record(
+        record, datetime(2026, 12, 3, 12, 0, tzinfo=UTC), ["fred/DGS10"], {}
+    )
+    assert graph_versions.stale_reason(record, now=now) is None
+
+    # Open issue suppresses only when both title and area label match.
+    stale_path = tmp_path / "stale.json"
+    graph_versions.write_record(
+        stale_path, datetime(2026, 11, 1, 0, 0, tzinfo=UTC), ["fred/DGS10"], {}
+    )
+    wrong_area = _issue(10, "site", "high") | {"title": "Rebuild the dependency graph (2026-12)"}
+    wrong_month = _issue(11, "code quality and tooling", "high") | {
+        "title": "Rebuild the dependency graph (2026-11)"
+    }
+    matching = _issue(12, "code quality and tooling", "high") | {
+        "title": "Rebuild the dependency graph (2026-12)"
+    }
+    assert REBUILD_DUE([wrong_area, wrong_month], stale_path, now=now) is not None
+    assert REBUILD_DUE([wrong_area, matching], stale_path, now=now) is None
+    assert REBUILD_DUE([], record, now=now) is None
+    assert REBUILD_DUE([], tmp_path / "absent.json") is not None
+
+    # Preflight appends the graph due line when rebuild_due returns one.
+    due_line = "graph due: Rebuild the dependency graph (2026-12) (no record)"
+    monkeypatch.setattr(next_issue, "release_due", lambda: None)
+    monkeypatch.setattr(next_issue, "open_issues_all", lambda: [_issue(1, "site", "high")])
+    monkeypatch.setattr(next_issue, "linear_states", dict)
+    monkeypatch.setattr(graph_versions, "rebuild_due", lambda issues: due_line)
+    assert next_issue.preflight() == [due_line]

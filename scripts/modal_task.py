@@ -9,7 +9,7 @@ It defines no Modal app or schedule and keeps deployment at one function (#994).
 Usage::
 
     uv run --frozen --only-group modal python scripts/modal_task.py evaluate --arg pre-fomc-drift
-    uv run --frozen --only-group modal python scripts/modal_task.py build-graph --detach
+    uv run --frozen --only-group modal python scripts/modal_task.py evaluate-new --detach
 """
 
 from __future__ import annotations
@@ -25,7 +25,6 @@ TASKS = (
     "scheduled",
     "tick-only",
     "evaluate-new",
-    "build-graph",
     "import-optionsdx",
     "pull-spinco-prices",
     "pull-gdelt",

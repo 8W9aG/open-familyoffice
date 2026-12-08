@@ -10,7 +10,7 @@
 <p class="mt-2 text-sm text-slate-600 dark:text-slate-400">Which tickers' changes help to predict which others' at a lag, over every ticker in the registry. An edge from one ticker to another says that the first ticker's past changes help to predict the second's, given the second's own past. The <a class="underline" href="{{ root }}research/dependency-graph/index.html">paper on the dependency graph</a> gives the method, and its limits.</p>
 <p class="mt-2 text-sm text-slate-600 dark:text-slate-400">An edge holds in economic time: each value is dated by the period it describes, not by when it was published. So an edge doesn't say that a trade could have used it before the data came out. The paper's section on dating rules shows how the dating can make an edge.</p>
 {% if as_of %}
-<p class="mt-2 text-sm text-slate-600 dark:text-slate-400">Each method's latest build{% if read_at %} when the store was read on {{ read_at[:10] }}{% endif %}: {% for name, at in methods %}{{ name }}{% if at %} of {{ at.date().isoformat() }}{% else %}: no build yet{% endif %}{{ "; " if not loop.last }}{% endfor %}. The page shows the edges of each build, over {{ nodes | length }} members. They tested {{ "{:,}".format(tested) }} edges, and {{ "{:,}".format(edges | length) }} are usable: each is a discovery at a false discovery rate of {{ "%g" | format(fdr * 100) }}%, and its sign held in separate periods and out of sample. The graph is built again on the 1st of each month.</p>
+<p class="mt-2 text-sm text-slate-600 dark:text-slate-400">Each method's latest build{% if read_at %} when the store was read on {{ read_at[:10] }}{% endif %}: {% for name, at in methods %}{{ name }}{% if at %} of {{ at.date().isoformat() }}{% else %}: no build yet{% endif %}{{ "; " if not loop.last }}{% endfor %}. The page shows the edges of each build, over {{ nodes | length }} members. They tested {{ "{:,}".format(tested) }} edges, and {{ "{:,}".format(edges | length) }} are usable: each is a discovery at a false discovery rate of {{ "%g" | format(fdr * 100) }}%, and its sign held in separate periods and out of sample. The graph is rebuilt each month.</p>
 <p class="mt-2 text-sm text-slate-600 dark:text-slate-400">PCMCI tests only the members with a Granger discovery (q ≤ {{ fdr }}) at the run's frequency.{% if pcmci_tested is not none %} The latest PCMCI build tested {{ "{:,}".format(pcmci_tested) }} of the {{ nodes | length }} members.{% endif %}</p>
 <div id="graph-draw" class="mt-6" hidden>
   <form id="graph-filters" class="flex flex-wrap items-end gap-4 text-sm">
@@ -41,7 +41,7 @@
   </table>
 </div>
 {% else %}
-<p class="mt-2 text-sm text-slate-600 dark:text-slate-400">No data yet: no build of the graph was saved as of {% if read_at %}{{ read_at[:10] }}, when the store was read{% else %}this build, which has no copy of the store{% endif %}.</p>
+<p class="mt-2 text-sm text-slate-600 dark:text-slate-400">No data yet: no build of the graph was saved as of {% if read_at %}{{ read_at[:10] }}, when the store was read{% else %}this build, which has no copy of the store{% endif %}.{% if last_build %} The last recorded build was on {{ last_build[:10] }}.{% endif %}</p>
 {% endif %}
 <p class="mt-6 text-xs text-slate-500">The drawing uses <a class="underline" href="https://js.cytoscape.org/">Cytoscape.js</a> 3.35.0, which this site serves itself, under the <a class="underline" href="LICENSE">MIT licence</a>.</p>
 {% endblock %}

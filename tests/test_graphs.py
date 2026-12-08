@@ -709,3 +709,125 @@ def test_save_passes_granger_edges_to_pcmci_as_screen(tmp_path):
     why = "yahoo-finance/C has no Granger edge with q ≤ 0.1 at daily"
     assert built.skipped == [f"pcmci: yahoo-finance/A -> yahoo-finance/C: {why}",
                              f"pcmci: yahoo-finance/B -> yahoo-finance/C: {why}"]  # fmt: skip
+
+
+def test_graph_record_read_write_and_save_updates_per_method(tmp_path, monkeypatch):
+    """The repo record keeps as_of, members, and each method's counts and time (#1512)."""
+    from datetime import timezone
+
+    from click.testing import CliRunner
+
+    from open_familyoffice import graph_versions
+    from open_familyoffice.cli import main
+
+    record = tmp_path / "graphs" / "all.json"
+    assert graph_versions.read_record(record) is None
+    with pytest.raises(ValueError, match="^as_of needs a time zone$"):
+        graph_versions.write_record(record, datetime(2026, 1, 1), ["fred/X"], {})
+
+    # Non-UTC timestamp is normalized to UTC and formatted with sorted keys.
+    plus2 = timezone(timedelta(hours=2))
+    graph_versions.write_record(
+        record,
+        datetime(2026, 1, 1, 2, 0, tzinfo=plus2),
+        ["fred/X"],
+        {
+            "pcmci": graph_versions.MethodBuild("2026-01-01T00:00:00+00:00", 4, 1, 0.4),
+            "granger": graph_versions.MethodBuild("2026-01-01T00:00:00+00:00", 10, 2, 1.5),
+        },
+    )
+    loaded = graph_versions.read_record(record)
+    assert loaded == {
+        "as_of": "2026-01-01T00:00:00+00:00",
+        "members": ["fred/X"],
+        "methods": {
+            "granger": {
+                "as_of": "2026-01-01T00:00:00+00:00",
+                "edges": 10,
+                "usable": 2,
+                "seconds": 1.5,
+            },
+            "pcmci": {
+                "as_of": "2026-01-01T00:00:00+00:00",
+                "edges": 4,
+                "usable": 1,
+                "seconds": 0.4,
+            },
+        },
+    }
+    raw = record.read_text(encoding="utf-8")
+    assert raw.endswith("\n") and '\n  "as_of":' in raw
+    assert raw.index('"granger"') < raw.index('"pcmci"')
+
+    # save(..., record=...) writes both methods with rounded elapsed seconds.
+    store = Store(tmp_path / "store")
+    s = _walks(store)
+    g = Graph("g", (Member(s["A"], "daily"), Member(s["B"], "daily")))
+    real_build = graphs.build
+    clock_now = [0.0]
+
+    def timed_build(st, gr, at, method="granger", screen=None):
+        res = real_build(st, gr, at, method, screen)
+        clock_now[0] += 1.24 if method == "granger" else 3.46
+        return res
+
+    monkeypatch.setattr(graphs, "_clock", lambda: clock_now[0])
+    monkeypatch.setattr(graphs, "build", timed_build)
+    built_record = tmp_path / "built.json"
+    built = save(store, g, AS_OF, record=built_record)
+    data = graph_versions.read_record(built_record)
+    assert data is not None
+    assert data["as_of"] == AS_OF.isoformat()
+    assert data["members"] == ["yahoo-finance/A", "yahoo-finance/B"]
+    assert set(data["methods"]) == {"granger", "pcmci"}
+    granger_edges = [e for e in built.edges if e.method == "granger"]
+    pcmci_edges = [e for e in built.edges if e.method == "pcmci"]
+    assert data["methods"]["granger"]["edges"] == len(granger_edges)
+    assert data["methods"]["granger"]["usable"] == sum(e.usable for e in granger_edges)
+    assert data["methods"]["granger"]["as_of"] == AS_OF.isoformat()
+    assert data["methods"]["pcmci"]["edges"] == len(pcmci_edges)
+    assert data["methods"]["pcmci"]["usable"] == sum(e.usable for e in pcmci_edges)
+    assert data["methods"]["granger"]["seconds"] == 1.2
+    assert data["methods"]["pcmci"]["seconds"] == 3.5
+
+    # save_graph error messages for naive timestamp and duplicate version.
+    import re
+
+    with pytest.raises(ValueError, match="^as_of needs a time zone$"):
+        store.save_graph("g", datetime(2026, 1, 1), granger_edges)
+    with pytest.raises(
+        ValueError,
+        match=f"^g has a granger version as of {re.escape(AS_OF.isoformat())} already$",
+    ):
+        store.save_graph("g", AS_OF, granger_edges)
+
+    # Empty add_all and empty save_graph keep nothing and leave no files.
+    empty_store = Store(tmp_path / "empty")
+    empty_store.save_graph("g", AS_OF, [])
+    assert not (tmp_path / "empty" / "graphs" / "g.jsonl").exists()
+    assert Ledger(tmp_path / "empty").add_all("graph-g", [], AS_OF) == []
+    assert not (tmp_path / "empty" / "trials" / "graph-g.jsonl").exists()
+
+    # CLI --record writes the repo record.
+    cli_store = Store(tmp_path / "cli-store")
+    s2 = _walks(cli_store)
+    g2 = Graph("g", (Member(s2["A"], "daily"), Member(s2["B"], "daily")))
+    monkeypatch.setattr(graphs, "graph", lambda _registry: g2)
+    monkeypatch.setattr(graphs, "NAME", "g")
+    cli_record = tmp_path / "cli.json"
+    res = CliRunner().invoke(
+        main,
+        [
+            "graph",
+            "--store",
+            str(cli_store.root),
+            "--as-of",
+            AS_OF.isoformat(),
+            "--record",
+            str(cli_record),
+        ],
+    )
+    assert res.exit_code == 0, res.output
+    cli_data = graph_versions.read_record(cli_record)
+    assert cli_data is not None and cli_data["as_of"] == AS_OF.isoformat()
+    assert set(cli_data["methods"]) == {"granger", "pcmci"}
