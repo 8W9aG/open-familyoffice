@@ -2,6 +2,12 @@
 
 Draw `draw-1208044710`: an explore draw for a weekly strategy in the sports betting market. Its suggestions put first F2, D2, E3, E0 and E1 from `football-data`. This thesis was written before any test. A betting strategy is replayed match by match on match dates. The weekly horizon is the calibration clock: each division refits its ordered-logit mapping from pi-rating differences to match probabilities once every seven days, matching football's weekly round cadence.
 
+## In brief
+
+- **Claim:** Constantinou and Fenton pi-ratings, mapped weekly to 1X2 probabilities, beat the best pre-match bookmaker odds when their probability exceeds the implied price by 0.05.
+- **Rule:** Bet one unit at the best eligible bookmaker price on that outcome across E0, E1, E3, D2 and F2 once warmed up.
+- **Result:** Sharpe -0.45 and -21.5% a year, against bills' +1.9% a year, from 2000 to 2026, with a drawdown of 99.8%; rejected.
+
 ## The claim
 
 Dynamic pi-ratings (Constantinou and Fenton 2013) maintain separate home and away strength ratings per team and update from goal-difference prediction errors with logarithmic dampening. Mapped causally to 1X2 outcome probabilities via per-division weekly ordered logistic regression, pi-ratings produce calibrated probabilities whose large positive discrepancies against the best pre-match bookmaker odds earn a positive return per unit staked across E0, E1, E3, D2 and F2.
@@ -54,3 +60,55 @@ The counter-claim is strong. Earlier rating and goal models in this repository �
 Expected: a return per unit staked above 0%, positive mean closing line value (pre-match odds moving toward pi-rating probabilities before kick-off), and a bankroll Sharpe ratio and deflated Sharpe ratio passing the harness checks, holding after the 2012 source sample end.
 
 The claim is refuted if the return per unit staked is at or below 0%, if mean closing line value is negative, if the pi-rating probabilities lose to closing odds on log score and Brier score, or if the deflated Sharpe ratio fails the harness threshold.
+
+## The result
+
+Rejected. Run via `scripts/backtest.py football-pi-ratings` on `E0`, `E1`, `E3`, `D2` and `F2` (`football-data`), with `open_familyoffice/strategies/football/pricing/football_pi_ratings.py`, from `2000-08-11` to `2026-05-24` (5,421 match dates, 52,898 forecasts, 17,347 bets across 70,330 loaded matches).
+
+| Measure | Value | Reference |
+| --- | --- | --- |
+| Return per unit staked (ROI) | -2.68% | Random-bet null: -8.16% (mean margin 7.36%); favourite: -6.01% |
+| Mean closing line value (CLV) | -2.36% | 36.5% of 11,533 bets beat the closing line |
+| Log score vs closing odds | 1.0486 | Closing: 1.0272 (+0.0214 worse; DM z = +17.62, p = 0.000, n = 28,890) |
+| Brier score vs closing odds | 0.6313 | Closing: 0.6166 (+0.0147 worse; DM z = +17.56, p = 0.000, n = 28,890) |
+| Bankroll return | -21.5% a year | Treasury bills: +1.9% a year |
+| Bankroll Sharpe ratio | -0.45 | Excess Sharpe -0.031 per match date; mean excess -0.086% per date |
+| Max drawdown | -99.8% | — |
+| Deflated Sharpe ratio (DSR) | 0.012 | Level 0.95 over 1 trial; StepM does not reject |
+| Mean gross exposure | 3.20% | Time in market: 77.6%; Shin margin paid: 247.01% of capital |
+| Lower tail exponent | 2.74 ± 0.17 | Warning: more than 2 SE below 4 |
+
+The claim is refuted on every criterion. Pi-rating probabilities lose decisively to closing odds on both log score and Brier score (`DM z > +17.5`, `p = 0.000` across 28,890 matches), bets suffer `-2.36%` mean closing line value (only 36.5% beat the close), and the strategy loses `-2.68%` per unit staked (`-21.5%` a year on the bankroll, `-99.8%` max drawdown). As with `football-elo-disagreement` and `dixon-coles-football`, when a results-only rating model disagrees with pre-match bookmaker odds by at least 5 percentage points, the odds are far more often right than the rating.
+
+**By division and outcome.** Every division and every outcome lost money and had negative closing line value:
+
+| Slice | Bets | ROI | Mean CLV |
+| --- | ---: | ---: | ---: |
+| `E0` (English Premier League) | 3,290 | -0.36% | -2.17% (n = 1,993) |
+| `E1` (English Championship) | 4,357 | -3.61% | -2.75% (n = 2,889) |
+| `E3` (English League Two) | 4,545 | -2.69% | -1.83% (n = 3,121) |
+| `D2` (German 2. Bundesliga) | 2,452 | -0.48% | -2.15% (n = 1,609) |
+| `F2` (French Ligue 2) | 2,703 | -5.96% | -3.00% (n = 1,921) |
+| Home bets | 13,137 | -1.71% | -2.26% (n = 8,429) |
+| Away bets | 3,764 | -4.07% | -2.11% (n = 2,694) |
+| Draw bets | 446 | -19.30% | -6.09% (n = 410) |
+
+Even on the paper's own five-season English Premier League window (`E0`, 2007/08 through 2011/12), this causal ordered-logit implementation placed 675 bets for `-4.91%` ROI. Draws suffered the steepest miscalibration (`-19.30%` ROI, `-6.09%` CLV), because a single scalar rating difference cannot distinguish low-scoring even matches from high-scoring even matches.
+
+**After the source.** The spec sets `sample_end: 2012` for Constantinou and Fenton (2013), so the harness splits at `2012-12-31`. Over the 2,770 match dates after 2012, the strategy failed with a Sharpe ratio of `-0.37` against Treasury bills' `+3.63` (mean excess `-0.091%` a period), `-2.25%` ROI across 11,166 bets, and `-2.39%` mean CLV (versus `-3.44%` ROI and `-1.42%` CLV through 2012).
+
+**What the unit did without.**
+
+- **Team news and squad turnover.** Pi-ratings see only past league scores. They cannot observe injuries, suspensions, transfers, managerial changes, or rotation for cup competitions, all of which pre-closing bookmaker odds already reflect.
+- **Expected goals (xG).** Goal difference is noisy over short runs; match-level expected goals could lower rating variance, though odds already incorporate underlying shot quality.
+- **Exact paper probability mapping.** Because the journal version of Constantinou and Fenton (2013) is paywalled, this test paired their exact pi-rating equations and constants (`lambda = 0.035`, `gamma = 0.7`, `b = 10`, `c = 3`) with a standard causal ordered logistic regression rather than any bespoke mapping inside the paywalled text.
+- **Cross-division promotion links.** Each division was rated independently from `0.0` (matching the single-league pi-rating definition), with a 20-match per-team warmup before betting, rather than linking adjacent tiers (`E0`–`E1`).
+
+**Wanted datasets** (recorded in `registry/strategies/football-pi-ratings.yaml`):
+
+- `football-team-news-injuries` (Opta / StatsPerform, paid, high impact): point-in-time starting line-ups, injuries, suspensions and transfers.
+- `football-expected-goals` (Understat / StatsBomb / Opta, paid, medium impact): match-level expected goals across English, German and French divisions.
+
+**Literature issues opened.**
+
+- #2202: Constantinou and Fenton (2013), "Determining the level of ability of football teams by dynamic ratings based on the relative discrepancies in scores between adversaries", *Journal of Quantitative Analysis in Sports* 9(1), 37–50 (prioritised `medium`).

@@ -182,11 +182,11 @@ def step_for(strategy: Strategy) -> StepFn | None:
     Returns:
         Its ``step`` callable, or None when no module exists.
     """
-    name = strategy.id.replace("-", "_")
-    try:
-        module: Any = importlib.import_module(f"open_familyoffice.strategies.{name}")
-    except ModuleNotFoundError:
+    root = Path(__file__).parent / "strategies"
+    if (found := next(root.rglob(f"{strategy.id.replace('-', '_')}.py"), None)) is None:
         return None
+    rel = ".".join(found.relative_to(root).with_suffix("").parts)
+    module: Any = importlib.import_module(f"open_familyoffice.strategies.{rel}")
     fn: StepFn | None = getattr(module, "step", None)
     return fn
 
