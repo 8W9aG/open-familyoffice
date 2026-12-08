@@ -6,6 +6,12 @@ import html
 import re
 from datetime import UTC, datetime
 
+SUBMISSIONS_URL = "https://data.sec.gov/submissions/{name}"
+FILING_URL = "https://www.sec.gov/Archives/edgar/data/{cik}/{folder}/{name}"
+ACCESSION = re.compile(r"\d{10}-\d{2}-\d{6}")
+DOCUMENT = re.compile(r"[A-Za-z0-9_-][A-Za-z0-9._-]*(?:/[A-Za-z0-9_-][A-Za-z0-9._-]*)*")
+SUBMISSION = re.compile(r"[A-Za-z0-9_-]+\.json")
+
 RATIO = "ratio"  # spinco shares for each parent share
 RECORD = "record date"  # the distribution's record date, in seconds since 1970 (UTC)
 DISTRIBUTION = "distribution date"  # the distribution's date, in seconds since 1970 (UTC)
@@ -23,23 +29,76 @@ WORDS = {"a": 1, "an": 1, "one": 1, "two": 2, "three": 3, "four": 4, "five": 5, 
 PARTS = {"half": 2, "halves": 2, "third": 3, "thirds": 3, "quarter": 4, "quarters": 4,
          "fourth": 4, "fourths": 4, "fifth": 5, "fifths": 5, "sixth": 6, "sixths": 6,
          "seventh": 7, "eighth": 8, "ninth": 9, "tenth": 10, "tenths": 10}  # fmt: skip
-SHARES = r"[^.]{0,80}?common stock for (?:each|every) (?P<b>[\w.-]{0,12}?)\s*shares? of"
-RATIO_TEXT = re.compile(r"receive (?P<a>[\w\s().,/-]{0,40}?)\s*shares? of " + SHARES, re.I)
-RECORD_TEXT = (re.compile(DATE + r",? (?:\(the “record date”\)|the record date)", re.I),
-               re.compile(r"record date (?:for the distribution )?(?:is|will be|of) "
-                          r"(?:approximately |on )?" + DATE, re.I))  # fmt: skip
+SHARES = (
+    r"(?:[^.]|\.\d){0,120}?common stock(?:[^.]|\.\d){0,100}?for (?:each|every) "
+    r"(?P<b>[\w.-]{0,12}?)\s*shares? of"
+)
+RATIO_TEXT = (
+    re.compile(
+        r"(?:received?|dividend of) (?P<a>[\w\s().,/-]{0,40}?)\s*shares? of " + SHARES,
+        re.I,
+    ),
+    re.compile(r"of (?P<a>[\w\s().,/-]{0,40}?)\s*shares? of " + SHARES, re.I),
+)
+RECORD_TEXT = (
+    re.compile(DATE + r",? (?:\(the [\"“]record date[\"”]\)|the record date)", re.I),
+    re.compile(
+        r"record date (?:for the distribution )?(?:is|will be|of) (?:approximately |on )?" + DATE,
+        re.I,
+    ),
+)
 DISTRIBUTION_TEXT = (
-    re.compile(r"on (?:or about )?" + DATE + r",? the distribution date", re.I),
-    re.compile(r"distribution (?:of our common stock )?(?:is expected to|will) (?:occur|take "
-               r"place|be made|be effected) on (?:or about )?" + DATE, re.I),
+    re.compile(
+        r"on (?:or about )?"
+        + DATE
+        + r",? (?:\(the [\"“]distribution date[\"”]\)|the distribution date)",
+        re.I,
+    ),
+    re.compile(
+        r"distribution (?:of our common stock )?(?:is expected to|will) (?:occur|take "
+        r"place|be made|be effected) on (?:or about )?" + DATE,
+        re.I,
+    ),
     re.compile(r"distribution date (?:is|will be) (?:on or about )?" + DATE, re.I),
     re.compile(r"distributed by [^.]{1,60}? to you on (?:or about )?" + DATE, re.I),
-)  # fmt: skip
-PERCENT_TEXT = re.compile(r"distribution of (?:approximately )?(\d+(?:\.\d+)?)% of the "
-                          r"(?:issued and )?(?:outstanding )?(?:shares|common)", re.I)  # fmt: skip
-ALL_TEXT = re.compile(r"distribute (?:all|100%) of the (?:issued and )?(?:outstanding )?shares",
-                      re.I)  # fmt: skip
+    re.compile(
+        r"\bon " + DATE + r", (?:[^.]|\b(?:Inc|Co|Corp|Ltd)\.){1,160}?\b"
+        r"(?:distributed to (?:the )?holders"
+        r"|completed the (?:previously announced )?(?:spin[- ]?off|separation|distribution))\b",
+        re.I,
+    ),
+)
+PERCENT_TEXT = re.compile(
+    r"distribution of (?:approximately )?(\d+(?:\.\d+)?)% of the "
+    r"(?:issued and )?(?:outstanding )?(?:shares|common)",
+    re.I,
+)
+ALL_TEXT = re.compile(
+    r"(?:distribute(?:d)? [^.]{0,160}?all|distribute 100%) of the "
+    r"(?:issued and )?(?:outstanding )?(?:shares|common stock)"
+    r"|distribution of (?:all of )?the (?:issued and )?outstanding (?:shares|common stock)",
+    re.I,
+)
 SPIN_OFF = re.compile(r"spin[- ]?off", re.I)
+
+
+def check_name(value: str, pattern: re.Pattern[str], what: str) -> str:
+    """Validate an SEC file or accession identifier before using it in a URL.
+
+    Args:
+        value: The identifier from SEC metadata.
+        pattern: The allowed full-match regular expression.
+        what: A label for error messages.
+
+    Returns:
+        The validated identifier.
+
+    Raises:
+        ValueError: ``value`` does not match ``pattern``.
+    """
+    if not pattern.fullmatch(value):
+        raise ValueError(f"unexpected SEC {what}: {value!r}")
+    return value
 
 
 def text(raw: bytes, max_bytes: int | None = None) -> str:
@@ -114,10 +173,12 @@ def terms(words: str) -> dict[str, float]:
         the terms the text gives.
     """
     found: dict[str, float] = {}
-    ratio = RATIO_TEXT.search(words)
-    mine, theirs = (_number(ratio["a"]), _number(ratio["b"])) if ratio else (None, None)
-    if mine and theirs:
-        found[RATIO] = mine / theirs
+    for pattern in RATIO_TEXT:
+        ratio = pattern.search(words)
+        mine, theirs = (_number(ratio["a"]), _number(ratio["b"])) if ratio else (None, None)
+        if mine and theirs:
+            found[RATIO] = mine / theirs
+            break
     for name, patterns in ((RECORD, RECORD_TEXT), (DISTRIBUTION, DISTRIBUTION_TEXT)):
         stated = [m for m in (p.search(words) for p in patterns) if m]
         if stated:

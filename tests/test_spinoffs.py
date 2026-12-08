@@ -161,6 +161,8 @@ class FakeSec:
         self.files = {"/full-index/2024/QTR4/form.gz": gzip.compress(INDEX.encode()),
                       "/full-index/2025/QTR1/form.gz": INDEX.splitlines()[2].replace(
                           "10-12B  ", "10-12B/A").encode(),
+                      "/cik-lookup-data.txt": "",
+                      "/company_tickers.json": "{}",
                       "/CIK0002023554.json": json.dumps({"filings": {"recent": SANDISK_PAGE}}),
                       "/CIK0000000077.json": json.dumps({"filings": {"recent": _page(), "files":
                                                          [{"name": "CIK0000000077-1.json"}]}}),

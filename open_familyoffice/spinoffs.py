@@ -19,50 +19,47 @@ import sys
 import time
 import urllib.error
 import urllib.parse
-from collections.abc import Callable
+from collections.abc import Callable, Mapping
 from datetime import UTC, date, datetime, timedelta
 from typing import Any
 
 from labinacan.progress import Progress
 
 from open_familyoffice import spinoff_sections, web
+from open_familyoffice.spinoff.parent import ANNOUNCEMENT, COMPLETED, PARENT, load_lookup
+from open_familyoffice.spinoff.size import RELATIVE_SIZE, add_spinco_events, size_from_prices
 from open_familyoffice.spinoff_sections import (
-    DEBT_TO_ASSETS as DEBT_TO_ASSETS,
-)
-from open_familyoffice.spinoff_sections import (
-    DEBT_TO_EQUITY as DEBT_TO_EQUITY,
-)
-from open_familyoffice.spinoff_sections import (
-    INCENTIVE_SHARE as INCENTIVE_SHARE,
-)
-from open_familyoffice.spinoff_sections import (
-    PRO_FORMA_DEBT as PRO_FORMA_DEBT,
+    DEBT_TO_ASSETS,
+    DEBT_TO_EQUITY,
+    INCENTIVE_SHARE,
+    PRO_FORMA_DEBT,
 )
 from open_familyoffice.spinoff_terms import (
-    DISTRIBUTED as DISTRIBUTED,
-)
-from open_familyoffice.spinoff_terms import (
-    DISTRIBUTION as DISTRIBUTION,
-)
-from open_familyoffice.spinoff_terms import (
-    RATIO as RATIO,
-)
-from open_familyoffice.spinoff_terms import (
-    RECORD as RECORD,
-)
-from open_familyoffice.spinoff_terms import (
-    _number as _number,
-)
-from open_familyoffice.spinoff_terms import (
-    is_spin_off as is_spin_off,
-)
-from open_familyoffice.spinoff_terms import (
-    terms as terms,
-)
-from open_familyoffice.spinoff_terms import (
-    text as text,
+    ACCESSION,
+    DISTRIBUTED,
+    DISTRIBUTION,
+    DOCUMENT,
+    FILING_URL,
+    RATIO,
+    RECORD,
+    SUBMISSION,
+    SUBMISSIONS_URL,
+    _number,
+    check_name,
+    is_spin_off,
+    terms,
+    text,
 )
 from open_familyoffice.store import Bar
+
+__all__ = [
+    "ACCESSION", "AMENDMENT", "ANNOUNCEMENT", "COMPLETED", "DEBT_TO_ASSETS", "DEBT_TO_EQUITY",
+    "DISTRIBUTED", "DISTRIBUTION", "DOCUMENT", "FILING_URL", "INCENTIVE_SHARE", "PARENT",
+    "PRO_FORMA_DEBT", "RATIO", "RECORD", "REGISTRATION", "RELATIVE_SIZE", "SPINCO", "SUBMISSION",
+    "SUBMISSIONS_URL", "SYMBOL", "_number", "bars", "check_name", "discover", "document",
+    "efts_filers", "filers", "filings", "index_filers", "is_spin_off", "paced", "quarters",
+    "retried", "size_from_prices", "spinco", "terms", "text",
+]  # fmt: skip
 
 SYMBOL = "spin-offs"  # the series of ``sec-edgar`` that this module reads
 GAP = 0.12  # seconds between requests, under the SEC's limit of 10 a second
@@ -77,12 +74,7 @@ EFTS_RETRIES = 3  # retries on EFTS 5xx or timeout before falling back (#1154)
 EFTS_BACKOFF = 0.5  # base pause in seconds before retrying a failed EFTS page (#1154)
 EFTS_ERRORS = (urllib.error.HTTPError, urllib.error.URLError, TimeoutError, ValueError, KeyError)
 INDEX_URL = "https://www.sec.gov/Archives/edgar/full-index/{year}/QTR{quarter}/form.gz"
-SUBMISSIONS_URL = "https://data.sec.gov/submissions/{name}"  # a filer's filings, in pages
-FILING_URL = "https://www.sec.gov/Archives/edgar/data/{cik}/{folder}/{name}"
 MAX_DOC_BYTES = 10 * 1024 * 1024  # cap Form 10 reads while covering later sections (#881, #996)
-ACCESSION = re.compile(r"\d{10}-\d{2}-\d{6}")  # an SEC accession number
-DOCUMENT = re.compile(r"[A-Za-z0-9_-][A-Za-z0-9._-]*(?:/[A-Za-z0-9_-][A-Za-z0-9._-]*)*")
-SUBMISSION = re.compile(r"[A-Za-z0-9_-]+\.json")  # an older submissions page's file name
 FORMS = ("10-12B", "10-12G")  # a Form 10's types; an amendment adds "/A"
 FIRST = date(1993, 1, 1)  # the first quarter of EDGAR's index
 SPINCO = "spinco"  # the field of the spinco's CIK
@@ -214,25 +206,6 @@ def filings(pages: list[dict[str, Any]]) -> list[tuple[str, str, str, str]]:
                 found.append((when.isoformat(), form, page["accessionNumber"][n],
                               page["primaryDocument"][n]))  # fmt: skip
     return sorted(found)
-
-
-def check_name(value: str, pattern: re.Pattern[str], what: str) -> str:
-    """Validate an SEC file or accession identifier before using it in a URL.
-
-    Args:
-        value: The identifier from SEC metadata.
-        pattern: The allowed full-match regular expression.
-        what: A label for error messages.
-
-    Returns:
-        The validated identifier.
-
-    Raises:
-        ValueError: ``value`` does not match ``pattern``.
-    """
-    if not pattern.fullmatch(value):
-        raise ValueError(f"unexpected SEC {what}: {value!r}")
-    return value
 
 
 def _efts_get(get: Get, url: str) -> bytes:
@@ -424,16 +397,15 @@ def document(cik: int, accession: str, get: Get) -> str:
     return text(get(FILING_URL.format(cik=cik, folder=folder, name=exhibit)), MAX_DOC_BYTES)
 
 
-def spinco(cik: int, get: Get) -> list[tuple[str, str, dict[str, float]]]:
-    """A filer's Form 10 filings with their terms, or none when it isn't a spin-off.
+def _spinco_docs(cik: int, get: Get) -> tuple[str, list[tuple[str, str, str]]]:
+    """A filer's company name and Form 10 texts, or empty when it isn't a spin-off.
 
     Args:
         cik: The filer's CIK.
         get: Reads one URL.
 
     Returns:
-        Each filing's acceptance time, form and terms, in time order. Empty when no filing's
-        text describes a spin-off (:func:`is_spin_off`).
+        ``(company_name, [(when, form, words), ...])`` in time order, or ``("", [])``.
     """
     main = json.loads(get(SUBMISSIONS_URL.format(name=f"CIK{cik:010d}.json")))
     pages = [main["filings"]["recent"]]
@@ -446,15 +418,30 @@ def spinco(cik: int, get: Get) -> list[tuple[str, str, dict[str, float]]]:
     found = [(when, form, document(cik, accession, get))
              for when, form, accession, _ in filings(pages)]  # fmt: skip
     if not any(is_spin_off(words) for _, _, words in found):
-        return []
+        return "", []
+    return str(main.get("name", "")), found
+
+
+def spinco(cik: int, get: Get) -> list[tuple[str, str, dict[str, float]]]:
+    """A filer's Form 10 filings with their terms, or none when it isn't a spin-off.
+
+    Args:
+        cik: The filer's CIK.
+        get: Reads one URL.
+
+    Returns:
+        Each filing's acceptance time, form and terms, in time order. Empty when no filing's
+        text describes a spin-off (:func:`is_spin_off`).
+    """
+    _, docs = _spinco_docs(cik, get)
     return [
         (when, form, {**terms(words), **spinoff_sections.extract(words)})
-        for when, form, words in found
+        for when, form, words in docs
     ]
 
 
 def bars(get: Get, start: date, end: date) -> list[Bar]:
-    """The spin-offs' Form 10 filings from ``start``, as bars at their acceptance times.
+    """The spin-offs' Form 10 and parent 8-K filings from ``start``, as bars at acceptance time.
 
     Args:
         get: Reads one URL of the SEC's.
@@ -467,18 +454,19 @@ def bars(get: Get, start: date, end: date) -> list[Bar]:
     """
     ciks = discover(get, start, end)
     events: dict[datetime, dict[str, float]] = {}
+    lookup: tuple[dict[str, set[int]], dict[str, int]] | None = None
+    facts_cache: dict[int, Mapping[str, Any] | None] = {}
+    fields = (SPINCO, REGISTRATION, AMENDMENT)
     progress = Progress("candidate spin-off filers read", len(ciks))  # hours at the SEC's pace
     for cik in sorted(ciks):
         progress.step()
         try:
-            rows = spinco(cik, get)
+            name, docs = _spinco_docs(cik, get)
         except (urllib.error.HTTPError, ValueError):
             continue
-        for n, (when, form, stated) in enumerate(rows):
-            kind = AMENDMENT if n or form.endswith("/A") else REGISTRATION
-            moment = datetime.fromisoformat(when)
-            while moment in events:
-                moment = moment.replace(microsecond=moment.microsecond + 1)
-            if moment.date() >= start:
-                events[moment] = {SPINCO: float(cik), kind: 1.0, **stated}
+        if not docs:
+            continue
+        if lookup is None:
+            lookup = load_lookup(get)
+        add_spinco_events(cik, name, docs, start, get, lookup, facts_cache, events, fields)
     return [Bar(m.isoformat(), events[m]) for m in sorted(events)]
