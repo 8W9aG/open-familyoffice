@@ -278,6 +278,17 @@
             }
           ]
         },
+        "scale": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/node"
+            },
+            {
+              "type": "string",
+              "minLength": 1
+            }
+          ]
+        },
         "sizing": {
           "type": "object",
           "required": [
@@ -715,6 +726,56 @@
           },
           "required": [
             "cup"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "regime": {
+              "type": "object",
+              "properties": {
+                "model": {
+                  "type": "string",
+                  "enum": [
+                    "mixture",
+                    "markov"
+                  ]
+                }
+              },
+              "additionalProperties": false,
+              "required": [
+                "model"
+              ]
+            }
+          },
+          "required": [
+            "regime"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "calm": {
+              "type": "object",
+              "properties": {
+                "model": {
+                  "type": "string",
+                  "enum": [
+                    "mixture",
+                    "markov"
+                  ]
+                }
+              },
+              "additionalProperties": false,
+              "required": [
+                "model"
+              ]
+            }
+          },
+          "required": [
+            "calm"
           ],
           "additionalProperties": false
         },

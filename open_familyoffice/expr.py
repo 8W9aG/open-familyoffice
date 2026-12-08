@@ -20,6 +20,7 @@ from typing import Any
 from open_familyoffice import spec
 
 Token = tuple[str, str]
+RULE_NODES = tuple(name.rstrip("?") for name, kind in spec.RULE.items() if kind == "node")
 COMPARISONS = {"<": "lt", "<=": "le", ">": "gt", ">=": "ge"}
 _TOKEN = re.compile(
     r"\s*(?:(?P<CMP><=|>=|<|>)|(?P<PUNCT>[()\[\],])|"
@@ -318,7 +319,7 @@ def parse(text: str) -> dict[str, Any]:
 
 
 def compile_rule(rule: Any) -> Any:
-    """Turn expression strings in a rule's ``score`` and ``when`` fields into canonical trees.
+    """Turn expression strings in a rule's ``score``, ``when`` and ``scale`` into canonical trees.
 
     Tree values and non-mapping rules pass through unchanged for :func:`spec.check`.
 
@@ -326,12 +327,12 @@ def compile_rule(rule: Any) -> Any:
         rule: The parsed YAML of a strategy's ``rule``.
 
     Returns:
-        A copy of ``rule`` with any string ``score`` or ``when`` compiled to a tree.
+        A copy of ``rule`` with any string ``score``, ``when`` or ``scale`` compiled to a tree.
     """
     if not isinstance(rule, Mapping):
         return rule
     out = dict(rule)
-    for key in ("score", "when"):
+    for key in RULE_NODES:
         if isinstance(out.get(key), str):
             out[key] = parse(out[key])
     return out
@@ -394,28 +395,19 @@ def _choices() -> dict[tuple[str, str], list[str]]:
         The values, by ``(operator, field)``.
     """
     from open_familyoffice import cot
-    from open_familyoffice.earnings import FIELDS as EARNINGS_FIELDS
-    from open_familyoffice.emotions import EMOTIONS
-    from open_familyoffice.filings import FIELDS as TEXT_FIELDS
-    from open_familyoffice.insiders import FIELDS as INSIDER_FIELDS
-    from open_familyoffice.membership import ARTICLES
     from open_familyoffice.xbrl import NAMES as XBRL_NAMES
 
     # Defer dataset imports above to avoid cycles, then map each enum field.
     return {
         **{(op, "days"): list(spec.DAYS) for op in ("price", *spec.MONTH_DAYS)},
+        **spec.choices_from(),
         ("filed", "field"): list(XBRL_NAMES),
-        ("insider", "field"): list(INSIDER_FIELDS),
-        ("text", "field"): list(TEXT_FIELDS),
-        ("emotion", "name"): list(EMOTIONS),
         ("cup", "field"): list(spec.CUP_FIELDS),
         ("cot", "report"): list(cot.REPORTS),
         ("cot", "field"): cot.all_fields(),
-        ("earnings", "field"): list(EARNINGS_FIELDS),
         ("greenwald", "field"): list(spec.GREENWALD_FIELDS),
         ("narrative", "field"): list(spec.NARRATIVE_FIELDS),
         ("piotroski", "field"): list(spec.PIOTROSKI_FIELDS),
-        ("member", "index"): list(ARTICLES),
         ("since", "event"): list(spec.EVENTS),
     }
 
@@ -445,7 +437,7 @@ def _rule_defs() -> dict[str, Any]:
             "type": "object",
             "required": ["score", "sizing"],
             "additionalProperties": False,
-            "properties": {"score": node_or_expr, "when": node_or_expr, "sizing": sizing},
+            "properties": {**dict.fromkeys(RULE_NODES, node_or_expr), "sizing": sizing},
         },  # fmt: skip
         "node": {
             "oneOf": [_operator_schema(op, fields, choices) for op, fields in spec.GRAMMAR.items()]
