@@ -630,3 +630,82 @@ def test_every_registered_fred_ticker_has_a_frequency_and_every_ticker_joins():
     assert all("graphs.FRED" not in s for s in skipped)
     assert len(found) + len(skipped) == len(registry.tickers)
     assert {m.source for m in MACRO.members} <= {m.source for m in found}  # the first graph's too
+
+
+# Granger screen in front of PCMCI (#1511)
+
+
+def test_pcmci_screen_leaves_out_members_without_a_granger_discovery_and_logs(tmp_path, caplog):
+    store = Store(tmp_path)
+    s = _walks(store)
+    g = Graph("g", tuple(Member(s[k], "daily") for k in "ABC"))
+    granger = build(store, g, AS_OF, "granger")
+    assert build(store, g, AS_OF, "granger", screen=granger.edges) == granger
+    caplog.set_level(logging.INFO, logger=graphs.log.name)
+    pcmci = build(store, g, AS_OF, "pcmci", screen=granger.edges)
+    assert {(e.source, e.target) for e in pcmci.edges} == {
+        ("yahoo-finance/A", "yahoo-finance/B"),
+        ("yahoo-finance/B", "yahoo-finance/A"),
+    }
+    why = "yahoo-finance/C has no Granger edge with q ≤ 0.1 at daily"
+    assert pcmci.skipped == [f"yahoo-finance/A -> yahoo-finance/C: {why}",
+                             f"yahoo-finance/B -> yahoo-finance/C: {why}"]  # fmt: skip
+    lines = [r.getMessage() for r in caplog.records if r.name == graphs.log.name]
+    assert "pcmci daily: screen kept 2 of 3 members" in lines
+    assert not any("screen kept" in line and "daily" not in line for line in lines)
+
+
+def test_pcmci_screen_checks_fdr_boundary_per_frequency_and_empty_screen(tmp_path):
+    from open_familyoffice.graph import FDR, Edge
+
+    store = Store(tmp_path)
+    s = _walks(store, n=5900, start=date(2003, 6, 2))
+    monthly = _monthly(store, 2003)
+    g = Graph("g", (Member(s["A"], "daily"), Member(s["B"], "daily"), Member(s["C"], "daily"),
+                    Member(monthly, "monthly")))  # fmt: skip
+
+    def fake(source, target, frequency, q):
+        return Edge(source, target, "granger", 1, 1, 0.5, 0.1, 0.01, q, frequency,
+                    "2003-06-30", "2023-01-01", True, True)  # fmt: skip
+
+    # Exact q == FDR keeps A and B daily. A monthly discovery for C keeps C monthly only.
+    screen = [
+        fake("yahoo-finance/A", "yahoo-finance/B", "daily", FDR),
+        fake("yahoo-finance/C", "yahoo-finance/A", "daily", FDR + 0.01),
+        fake("yahoo-finance/C", "fred/M", "monthly", 0.01),
+    ]
+    pcmci = build(store, g, AS_OF, "pcmci", screen=screen)
+    daily_pairs = {(e.source, e.target) for e in pcmci.edges if e.frequency == "daily"}
+    monthly_pairs = {(e.source, e.target) for e in pcmci.edges if e.frequency == "monthly"}
+    assert daily_pairs == {("yahoo-finance/A", "yahoo-finance/B"),
+                           ("yahoo-finance/B", "yahoo-finance/A")}  # fmt: skip
+    assert monthly_pairs == {("yahoo-finance/C", "fred/M"), ("fred/M", "yahoo-finance/C")}
+    assert (
+        "yahoo-finance/A -> yahoo-finance/C: yahoo-finance/C has no Granger edge with q ≤ 0.1"
+        " at daily"
+    ) in pcmci.skipped
+    assert (
+        "yahoo-finance/A -> fred/M: yahoo-finance/A has no Granger edge with q ≤ 0.1 at monthly"
+    ) in pcmci.skipped
+
+    empty = build(store, g, AS_OF, "pcmci", screen=[])
+    assert empty.edges == []
+    assert len(empty.skipped) == 6
+    assert all("has no Granger edge with q ≤ 0.1 at " in line for line in empty.skipped)
+
+
+def test_save_passes_granger_edges_to_pcmci_as_screen(tmp_path):
+    store = Store(tmp_path)
+    s = _walks(store)
+    g = Graph("g", tuple(Member(s[k], "daily") for k in "ABC"))
+    built = save(store, g, AS_OF)
+    granger_edges = [e for e in built.edges if e.method == "granger"]
+    pcmci_edges = [e for e in built.edges if e.method == "pcmci"]
+    assert len(granger_edges) == 30
+    assert {(e.source, e.target) for e in pcmci_edges} == {
+        ("yahoo-finance/A", "yahoo-finance/B"),
+        ("yahoo-finance/B", "yahoo-finance/A"),
+    }
+    why = "yahoo-finance/C has no Granger edge with q ≤ 0.1 at daily"
+    assert built.skipped == [f"pcmci: yahoo-finance/A -> yahoo-finance/C: {why}",
+                             f"pcmci: yahoo-finance/B -> yahoo-finance/C: {why}"]  # fmt: skip
