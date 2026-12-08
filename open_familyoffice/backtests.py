@@ -96,8 +96,8 @@ def fingerprint(unit: Any, code: Path = STRATEGIES) -> str:
         # Include pinned model and prompt version so changes start a new trial (#800).
         what["model"] = unit.model.to_dict()
     if unit.rule is None:
-        module = code / f"{unit.id.replace('-', '_')}.py"
-        what["code"] = module.read_text() if module.exists() else None
+        module = next(code.rglob(f"{unit.id.replace('-', '_')}.py"), None)
+        what["code"] = module.read_text() if module is not None else None
     text = json.dumps(what, sort_keys=True, separators=(",", ":"))
     return hashlib.sha256(text.encode()).hexdigest()
 
