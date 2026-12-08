@@ -19,7 +19,8 @@ from collections.abc import Callable, Iterable, Mapping
 from datetime import UTC, date, datetime, timedelta
 from typing import Any
 
-from open_familyoffice.spinoff_parent import (
+from open_familyoffice import spinoff_sections
+from open_familyoffice.spinoff.parent import (
     PARENT,
     parent_events,
     resolve_parent,
@@ -250,11 +251,6 @@ def size_from_prices(
     In a pro rata spin-off, ``N_spinco = (ratio / distributed) * N_parent``.
     Share counts cancel out, leaving ``(ratio / distributed) * (P_spinco / P_parent)``.
 
-    >>> b_s = [Bar("2025-02-24T00:00:00+00:00", {"Close": 50.0})]
-    >>> b_p = [Bar("2025-02-24T00:00:00+00:00", {"Close": 100.0})]
-    >>> round(size_from_prices(b_s, b_p, 1740096000.0, 0.5), 4)
-    0.25
-
     Args:
         spinco_prices: Spinco daily price bars (with ``Close``).
         parent_prices: Parent daily price bars (with ``Close``).
@@ -265,6 +261,12 @@ def size_from_prices(
     Returns:
         Relative market value on the first shared day within :data:`PRICE_WINDOW_DAYS`.
         Returns None when no matching day exists or inputs are non-positive.
+
+    Examples:
+        >>> s = [Bar("2025-02-24", {"Close": 50.0})]
+        >>> p = [Bar("2025-02-24", {"Close": 100.0})]
+        >>> size_from_prices(s, p, 1740096000.0, 0.5)
+        0.25
     """
     if ratio <= 0 or distributed <= 0:
         return None
@@ -325,7 +327,7 @@ def add_spinco_events(
         docs: Time-ordered ``(when, form, words)`` Form 10 filings.
         start: Earliest date to keep.
         get: Reads one SEC URL.
-        lookup: ``(names, tickers)`` from ``spinoff_parent.load_lookup``.
+        lookup: ``(names, tickers)`` from ``spinoff.parent.load_lookup``.
         facts_cache: Per-pull parent XBRL facts cache.
         events: Mutable timestamp -> values map updated in place.
         fields: ``(spinco_field, registration_field, amendment_field)`` names.
@@ -341,7 +343,12 @@ def add_spinco_events(
         # Resolve the parent only from filings accepted by this time to avoid look-ahead.
         if parent_cik is None:
             parent_cik = resolve_parent(words, cik, names, tickers)
-        values: dict[str, float] = {spinco_key: float(cik), kind: 1.0, **stated}
+        values: dict[str, float] = {
+            spinco_key: float(cik),
+            kind: 1.0,
+            **stated,
+            **spinoff_sections.extract(words),
+        }
         if parent_cik is not None:
             values[PARENT] = float(parent_cik)
         size = form10_relative_size(

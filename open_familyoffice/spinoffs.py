@@ -26,14 +26,14 @@ from typing import Any
 from labinacan.progress import Progress
 
 from open_familyoffice import spinoff_sections, web
-from open_familyoffice.spinoff_parent import ANNOUNCEMENT, COMPLETED, PARENT, load_lookup
+from open_familyoffice.spinoff.parent import ANNOUNCEMENT, COMPLETED, PARENT, load_lookup
+from open_familyoffice.spinoff.size import RELATIVE_SIZE, add_spinco_events, size_from_prices
 from open_familyoffice.spinoff_sections import (
     DEBT_TO_ASSETS,
     DEBT_TO_EQUITY,
     INCENTIVE_SHARE,
     PRO_FORMA_DEBT,
 )
-from open_familyoffice.spinoff_size import RELATIVE_SIZE, add_spinco_events, size_from_prices
 from open_familyoffice.spinoff_terms import (
     ACCESSION,
     DISTRIBUTED,
@@ -53,45 +53,13 @@ from open_familyoffice.spinoff_terms import (
 from open_familyoffice.store import Bar
 
 __all__ = [
-    "ACCESSION",
-    "AMENDMENT",
-    "ANNOUNCEMENT",
-    "COMPLETED",
-    "DEBT_TO_ASSETS",
-    "DEBT_TO_EQUITY",
-    "DISTRIBUTED",
-    "DISTRIBUTION",
-    "DOCUMENT",
-    "FILING_URL",
-    "INCENTIVE_SHARE",
-    "PARENT",
-    "PRO_FORMA_DEBT",
-    "RATIO",
-    "RECORD",
-    "REGISTRATION",
-    "RELATIVE_SIZE",
-    "SPINCO",
-    "SUBMISSION",
-    "SUBMISSIONS_URL",
-    "SYMBOL",
-    "_number",
-    "bars",
-    "check_name",
-    "discover",
-    "document",
-    "efts_filers",
-    "filers",
-    "filings",
-    "index_filers",
-    "is_spin_off",
-    "paced",
-    "quarters",
-    "retried",
-    "size_from_prices",
-    "spinco",
-    "terms",
-    "text",
-]
+    "ACCESSION", "AMENDMENT", "ANNOUNCEMENT", "COMPLETED", "DEBT_TO_ASSETS", "DEBT_TO_EQUITY",
+    "DISTRIBUTED", "DISTRIBUTION", "DOCUMENT", "FILING_URL", "INCENTIVE_SHARE", "PARENT",
+    "PRO_FORMA_DEBT", "RATIO", "RECORD", "REGISTRATION", "RELATIVE_SIZE", "SPINCO", "SUBMISSION",
+    "SUBMISSIONS_URL", "SYMBOL", "_number", "bars", "check_name", "discover", "document",
+    "efts_filers", "filers", "filings", "index_filers", "is_spin_off", "paced", "quarters",
+    "retried", "size_from_prices", "spinco", "terms", "text",
+]  # fmt: skip
 
 SYMBOL = "spin-offs"  # the series of ``sec-edgar`` that this module reads
 GAP = 0.12  # seconds between requests, under the SEC's limit of 10 a second

@@ -6,7 +6,9 @@ from datetime import UTC, date, datetime
 
 import pytest
 
-from open_familyoffice import spinoff_parent, spinoff_size, spinoffs
+from open_familyoffice import spinoffs
+from open_familyoffice.spinoff import parent as spinoff_parent
+from open_familyoffice.spinoff import size as spinoff_size
 from open_familyoffice.spinoffs import (
     AMENDMENT,
     ANNOUNCEMENT,
