@@ -1,1 +1,0 @@
-- **Greenwald EPV strategy and backtest:** add `greenwald-epv-sp100` on the S&P 100 universe with its point-in-time backtest and screen summary (#806).

@@ -1,1 +1,0 @@
-- Fixed `open_familyoffice/tearsheet.py::numbers` crashing site builds on varying non-negative return series where `metrics.sortino` has no downside return.

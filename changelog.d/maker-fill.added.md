@@ -1,1 +1,0 @@
-- The Kalshi contract replay can fill an order as a maker (`open_familyoffice/event_replay.py`). An `Order` with a `limit` rests on the book and fills at its limit, at the maker fee. It fills only when a taker of the other side trades through the limit.

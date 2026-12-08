@@ -1,1 +1,0 @@
-- Add `piotroski-f-score-sp100` and `piotroski-f-score-long-short-sp100` strategies, backtests, and net-of-costs size-tercile report, and fix backfill-delay reads in `piotroski_reads.bars_as_of` (#811).
