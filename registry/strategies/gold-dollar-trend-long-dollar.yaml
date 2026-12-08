@@ -1,0 +1,30 @@
+name: Gold, or the dollar when gold falls and the dollar rises
+description: "Revision of gold-dollar-trend-dxy, whose bills leg earned less than the gold it replaced. Each week it holds GLD, unless the ICE US Dollar Index (DX-Y.NYB) is at or above its 126-bar mean and GLD is at or below its own. Then it is short EURUSD, a long dollar position, while the cash earns the bill rate. The window is the parent's. The benchmark is GLD bought and held. It is prelive: it trades nothing until promoted."
+horizon: weekly
+status: prelive
+family: gold-dollar-trend
+tickers: [GLD, EURUSD]
+benchmark: GLD
+datasets:
+  - {dataset: yahoo-finance, symbol: DX-Y.NYB}
+parameters:
+  window: 126
+  one: 1
+  half: 0.5
+rule:
+  score: difference(ratio(price, ticker(GLD)) >= $one and ratio(price, ticker(GLD)) <= $one, $half)
+  when: (ratio(price, ticker(GLD)) >= $one and ratio(price, ticker(GLD)) <= $one and (series(yahoo-finance.DX-Y.NYB, Close) < mean(series(yahoo-finance.DX-Y.NYB, Close), window) or price > mean(price, window))) or (ratio(price, ticker(EURUSD)) >= $one and ratio(price, ticker(EURUSD)) <= $one and series(yahoo-finance.DX-Y.NYB, Close) >= mean(series(yahoo-finance.DX-Y.NYB, Close), window) and ticker(GLD) <= mean(ticker(GLD), window))
+  sizing:
+    weights: equal
+    side: sign
+source:
+  cite: Moskowitz, Ooi and Pedersen (2012)
+  sample_end: 2009
+  published: 2012
+wanted:
+  - dataset: ICE US Dollar Index futures (DX)
+    provider: Norgate Data
+    access: paid
+    adds: "Tradable prices of the dollar index that the rule reads, with stated rolls, in place of EURUSD."
+    expected: "Removes the gap between the signal and the position, and the false closes in Yahoo's EURUSD of 2008. It is unlikely to change the conclusion, because the dollar leg only matched gold before costs."
+    impact: low
