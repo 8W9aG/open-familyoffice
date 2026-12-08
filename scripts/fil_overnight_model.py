@@ -1,8 +1,8 @@
 """The measures of the paper on Filecoin's overnight move and the next US session (#1542).
 
 A night runs from the NYSE close on one session to 09:00 New York time on the next. A coin's
-overnight return is its move over that night, from Coinbase hourly bars, which start on the
-hour: the bar that starts an hour before a moment closes at that moment. The outcome is SPY's
+overnight return uses Coinbase hourly bars, which start on the hour. The bar starting an hour
+before a moment closes at that moment. The outcome is SPY's
 next session, from its open to its close. :mod:`fil_overnight_experiments` reads the bars and
 writes the results; this module holds only the measures, so that the tests can reach them.
 """

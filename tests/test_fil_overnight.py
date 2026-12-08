@@ -273,10 +273,14 @@ def test_experiments_find_a_planted_effect(tmp_path):
     lines = [json.loads(line) for line in out.read_text().splitlines()]
     kinds = {line["kind"] for line in lines}
     assert {"holdout", "counts", "regression", "gate", "close-close", "deciles", "big-days",
-            "thresholds", "vol-gate", "futures", "family"} <= kinds  # fmt: skip
+            "thresholds", "vol-gate", "cumulative", "futures", "family"} <= kinds  # fmt: skip
     main = next(x for x in lines if x["kind"] == "gate" and x["coin"] == "FIL-USD"
                 and x["sample"] == "main")  # fmt: skip
     assert main["signed"]["mean"] == pytest.approx(0.01, abs=0.001) and main["signed"]["t"] > 10
+    cum = next(x for x in lines if x["kind"] == "cumulative" and x["coin"] == "FIL-USD")
+    assert len(cum["points"]) == main["signed"]["n"]
+    assert cum["points"][-1][1] == pytest.approx(main["signed"]["n"] * main["signed"]["mean"],
+                                                 abs=1e-4)  # fmt: skip
     family = next(x for x in lines if x["kind"] == "family")
     assert family["fil_rank"] == 1 and family["coins"] == 3
     fil = next(r for r in family["rows"] if r["coin"] == "FIL-USD")

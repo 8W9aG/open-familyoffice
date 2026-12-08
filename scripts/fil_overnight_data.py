@@ -1,14 +1,14 @@
 """Pull the bars of the Filecoin overnight study into a staging store (#1542).
 
 The study asks if a coin's move from the NYSE close to 09:00 New York time predicts SPY's
-next session. It reads Coinbase hourly bars of FIL-USD and of each coin in its family, SPY's
-daily bars, and Yahoo's hourly ``ES=F`` and ``NQ=F``. The first pull runs on this machine,
-as the ``add-dataset`` skill says, into a folder whose layout is the Volume's:
+next session. It reads Coinbase hourly bars of FIL-USD and its family, SPY's daily bars, and
+Yahoo's hourly ``ES=F`` and ``NQ=F``. The first pull runs locally, per ``add-dataset``, into a
+folder with the Volume's layout:
 
     uv run python scripts/fil_overnight_data.py [--root DIR]
 
 The family is every Coinbase ``*-USD`` product, delisted ones too, with a daily candle in
-the screen's window, less the stablecoins and the wrapped or staked coins (:data:`EXCLUDED`).
+the screen's window. Stablecoins and wrapped or staked coins (:data:`EXCLUDED`) are left out.
 The screen reads one window of daily candles that ends on :data:`LISTED_BY`, so a coin that
 first traded later has no candle in it. ``family.json`` in the root records the list.
 """
@@ -36,8 +36,8 @@ FAMILY = "family.json"  # the screened family, in the root
 LISTED_BY = datetime(2021, 12, 31, tzinfo=UTC)  # a coin of the family traded by this day
 SCREEN = timedelta(days=coinbase.PAGE - 1)  # the screen's window: one request of daily candles
 QUOTE = "USD"
-# Coins whose price is pegged to a currency, to gold, or to another coin, so they carry no
-# risk of their own: stablecoins, and wrapped or staked coins. Decided before any result.
+# Coins pegged to a currency, gold, or another coin carry no risk of their own.
+# Exclude stablecoins, wrapped coins, and staked coins before reading any result.
 EXCLUDED = frozenset({
     "BUSD", "DAI", "EURC", "GUSD", "GYEN", "MUSD", "PAX", "PAXG", "PYUSD", "RAI", "USDC",
     "USDT", "UST", "WBTC", "CBETH", "LSETH", "MSOL", "JITOSOL",

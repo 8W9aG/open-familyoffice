@@ -1,7 +1,7 @@
 """Run the experiments of the paper on Filecoin's overnight move and the next US session (#1542).
 
-It reads the bars that ``scripts/fil_overnight_data.py`` pulled into its staging store, and
-writes one JSON line for each result to ``papers/filecoin-overnight/results.jsonl``:
+It reads the bars that ``scripts/fil_overnight_data.py`` pulled into its staging store. It
+writes one JSON line per result to ``papers/filecoin-overnight/results.jsonl``:
 
     uv run python scripts/fil_overnight_data.py
     uv run python scripts/fil_overnight_experiments.py [--root DIR]
@@ -178,6 +178,32 @@ def family_line(moves: Mapping[str, Mapping[date, float]], y: Mapping[date, floa
             "seed": SEED, "fil_rank": fm.rank(by_t, COIN), "rows": rows}  # fmt: skip
 
 
+def cumulative_line(coin: str, x: Mapping[date, float], oc: Mapping[date, float],
+                    cc: Mapping[date, float], found: Sequence[date]) -> dict[str, Any]:  # fmt: skip
+    """Cumulative signed SPY return on gated nights: open-to-close beside close-to-close.
+
+    Args:
+        coin: The coin's product id.
+        x: Its overnight returns, by day.
+        oc: SPY's open-to-close returns, by day.
+        cc: SPY's close-to-close returns, by day.
+        found: The main sample's days.
+
+    Returns:
+        Points ``[day, oc_sum, cc_sum]`` over the gated nights, oldest first.
+    """
+    oc_sum = 0.0
+    cc_sum = 0.0
+    points = []
+    for d in found:
+        if d in x and d in oc and d in cc and abs(x[d]) >= fm.GATE:
+            s = fm.sign(x[d])
+            oc_sum += s * oc[d]
+            cc_sum += s * cc[d]
+            points.append([d.isoformat(), round(oc_sum, 6), round(cc_sum, 6)])
+    return {"kind": "cumulative", "coin": coin, "gate": fm.GATE, "points": points}
+
+
 def futures_line(x: Mapping[date, float], es: Mapping[date, float], nq: Mapping[date, float],
                  y: Mapping[date, float], found: Sequence[date]) -> dict[str, Any]:  # fmt: skip
     """FIL's move against ES's and NQ's over the same nights, on the span Yahoo keeps.
@@ -239,6 +265,8 @@ def main(argv: list[str] | None = None) -> int:
         lines += coin_lines(coin, moves[coin], spy, main_days, weekend)
         days, xs, ys = aligned(moves[coin], spy["open_close"], main_days)
         lines.append({"kind": "vol-gate", "coin": coin, **fm.vol_gated(xs, ys, k)})
+        lines.append(cumulative_line(coin, moves[coin], spy["open_close"], spy["close_close"],
+                                     main_days))  # fmt: skip
     futures = {f: fm.overnight(fm.closes(store.bars(Source(fd.YAHOO, f), HOURLY)), all_nights)
                for f in fd.FUTURES}  # fmt: skip
     lines.append(futures_line(moves[COIN], futures["ES=F"], futures["NQ=F"],
