@@ -1,0 +1,35 @@
+{
+  "id": "draw-1207235628",
+  "drawn_at": "2026-12-07T23:56:28.919418+00:00",
+  "seed": 919418,
+  "kind": "strategies",
+  "mode": "explore",
+  "market": "bonds",
+  "horizon": "hourly",
+  "unit": null,
+  "notes": [],
+  "redraws": [
+    "market options: no registered dataset prices it",
+    "market futures options: no registered dataset prices it"
+  ],
+  "suggestions": {
+    "tickers": [
+      "VWEHX",
+      "AGG",
+      "HYG",
+      "IEF",
+      "TLT"
+    ],
+    "datasets": [
+      "yahoo-finance"
+    ],
+    "signals": [
+      "international-results",
+      "alpha-vantage-intraday",
+      "alpha-vantage-prices",
+      "optionsdx",
+      "sec-text"
+    ]
+  },
+  "branch": "experiment/draw-1207235628"
+}
