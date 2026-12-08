@@ -54,6 +54,23 @@ def test_a_short_section_or_one_with_no_end_counts_as_found_only_when_long():
     assert s1["risk"].endswith("risk") and "Proceeds" not in s1["risk"]
 
 
+def test_the_section_is_the_first_of_the_longest_spans_between_two_headings():
+    found = filings.section("in a1 b out in c2 d out in e out", r"\bin\b", r"\bout\b", min_words=3)
+    assert found == "in a1 b"
+    # Two headings before one end: the first one's span is the longer.
+    assert filings.section("x in a in b c out", r"\bin\b", r"\bout\b", min_words=1) == "in a in b c"
+    # An end heading right after the start heading ends it.
+    assert filings.section("in" + "out in b", "in", "out", min_words=1) == "in b"
+    # After the last end heading, the section runs to the end of the text.
+    assert filings.section("in a out in b c d", r"\bin\b", r"\bout\b", min_words=1) == "in b c d"
+
+
+def test_many_headings_with_no_end_are_searched_once():
+    # One search of the rest for each heading would take minutes, over the test's time limit.
+    words = "Description of Indebtedness " * 100_000
+    assert filings.section(words, "description of", "security ownership") == words.strip()
+
+
 def test_similarity_by_counts_and_by_sets():
     assert filings.similarity("a b b", "a b b") == pytest.approx((1.0, 1.0))
     cosine, jaccard = filings.similarity("apple pear", "apple plum")

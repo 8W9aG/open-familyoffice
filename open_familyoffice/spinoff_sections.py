@@ -111,7 +111,8 @@ _TOTAL_EQUITY_ROW = re.compile(
 _TOTAL_CAP_ROW = re.compile(r"\bTotal\s+capitalization\b" + _LABEL_SUFFIX, re.I)
 _TOTAL_ASSETS_ROW = re.compile(r"\bTotal\s+assets\b" + _LABEL_SUFFIX, re.I)
 
-_AMOUNT = r"(?P<num>\d[\d,]*(?:\.\d+)?)\s*(?P<unit>billion|million|thousand)?"
+# A number starts at its first digit, so a long run of digits and commas is read once.
+_AMOUNT = r"(?<![\d,])(?P<num>\d[\d,]*(?:\.\d+)?)\s*(?P<unit>billion|million|thousand)?"
 _MONEY = r"\$\s*" + _AMOUNT
 
 # Indebtedness section fallback patterns: total stated debt first, then funded debt facilities.

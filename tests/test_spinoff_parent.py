@@ -555,6 +555,32 @@ def test_bars_emits_parent_cik_8ks_and_relative_size_end_to_end():
     assert sum("companyfacts" in u for u in asked) == 1
 
 
+def test_a_distribution_date_past_the_calendar_keeps_the_form_10s(monkeypatch):
+    def overflow(*args):
+        raise OverflowError("date value out of range")
+
+    monkeypatch.setattr(spinoff_size, "parent_events", overflow)
+    lookup = (spinoff_parent.parse_cik_lookup(_lookup_text()), {})
+    events: dict = {}
+    docs = [("1995-05-03T04:00:00+00:00", "10-12B", PROMUS_F10)]
+    spinoff_size.add_spinco_events(944647, "PROMUS", docs, date(1995, 4, 1), lambda u: b"{}",
+                                   lookup, {858339: None}, events, ("s", "r", "a"))  # fmt: skip
+    assert [v[PARENT] for v in events.values()] == [858339.0]
+
+
+def test_only_the_first_rows_of_total_assets_are_read():
+    row = "Pro Forma Total assets 500 "
+    skipped = "Total assets are "  # a row with no number still counts
+    assert spinoff_size.pro_forma_assets(skipped * 499 + row) == (500.0, None)
+    assert spinoff_size.pro_forma_assets(skipped * 500 + row) == (None, None)
+
+
+def test_a_legal_name_has_words_of_at_most_41_characters():
+    name = "A" + "b" * 40
+    assert spinoff_parent._aliases(f"{name} Corp. (“AB”)") == {"AB": f"{name} Corp."}
+    assert spinoff_parent._aliases(f"{name}b Corp. (“AB”)") == {}
+
+
 def test_bars_degrades_gracefully_when_lookup_facts_or_parent_8k_fail():
     promus_page = _page(
         ("10-12B/A", "1995-05-03T04:00:00.000Z", "0000950112-95-001229", "", ""),

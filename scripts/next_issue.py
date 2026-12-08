@@ -236,7 +236,8 @@ def unstarted(issues: list[dict], states: dict) -> list[dict]:
 LINKS = """query($n: Int!, $owner: String!, $name: String!) {
   repository(owner: $owner, name: $name) { issue(number: $n) {
   blockedBy(first: 50) { nodes { number state } }
-  closedByPullRequestsReferences(first: 20, includeClosedPrs: true) { nodes { number merged } }
+  closedByPullRequestsReferences(first: 20, includeClosedPrs: true) {
+    nodes { number merged repository { nameWithOwner } } }
   } } }"""
 
 
@@ -259,7 +260,9 @@ def issue_links(number: str) -> tuple[list[int], list[int]]:
     issue = data["data"]["repository"]["issue"]
     blockers = [n["number"] for n in issue["blockedBy"]["nodes"] if n["state"] == "OPEN"]
     closers = issue["closedByPullRequestsReferences"]["nodes"]
-    return blockers, [n["number"] for n in closers if n["merged"]]
+    # A PR of another repository can name any issue, so only this repository's PRs count.
+    ours = [n for n in closers if n["repository"]["nameWithOwner"] == issue_state.REPO]
+    return blockers, [n["number"] for n in ours if n["merged"]]
 
 
 def pick(

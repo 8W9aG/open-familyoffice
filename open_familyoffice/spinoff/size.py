@@ -17,6 +17,7 @@ import re
 import urllib.error
 from collections.abc import Callable, Iterable, Mapping
 from datetime import UTC, date, datetime, timedelta
+from itertools import islice
 from typing import Any
 
 from open_familyoffice import spinoff_sections
@@ -34,6 +35,7 @@ RELATIVE_SIZE = "relative size"  # Spinco size divided by parent size.
 FACTS_URL = "https://data.sec.gov/api/xbrl/companyfacts/CIK{cik:010d}.json"
 MAX_RELATIVE_SIZE = 1.5  # Guard against unit mismatches, such as thousands vs millions.
 PRICE_WINDOW_DAYS = 45  # Max days after distribution to match spinco and parent prices.
+MAX_ASSET_ROWS = 500  # the most Total assets rows to read: a real filing has far fewer
 SCALE_WINDOW = 3500  # Lookback chars before Total assets for table unit headers.
 PF_SHEET_WINDOW = 2500  # Lookback chars for a pro forma balance sheet heading.
 PF_WINDOW = 1800  # Lookback chars for a summary pro forma mention.
@@ -108,7 +110,7 @@ def pro_forma_assets(words: str) -> tuple[float | None, float | None]:
     pf_sheet: float | None = None
     pf_summary: float | None = None
     pre_pf_hist: float | None = None
-    for match in ASSETS_ROW.finditer(words):
+    for match in islice(ASSETS_ROW.finditer(words), MAX_ASSET_ROWS):
         nums = _row_numbers(words[match.end() : match.end() + 200])
         if not nums:
             continue
@@ -284,7 +286,7 @@ def size_from_prices(
     return None
 
 
-def _record_event(
+def record_event(
     events: dict[datetime, dict[str, float]],
     when: str,
     start: date,
@@ -354,16 +356,16 @@ def add_spinco_events(
         )
         if size is not None:
             values[RELATIVE_SIZE] = size
-        _record_event(events, when, start, values)
+        record_event(events, when, start, values)
     if parent_cik is None:
         return
     # Emit the parent's announcement and completion 8-Ks alongside the spinco's Form 10s.
     try:
         p_events = parent_events(parent_cik, name, [w for w, _, _ in docs], latest_dist, get)
-    except (urllib.error.HTTPError, ValueError):
+    except (urllib.error.HTTPError, ValueError, OverflowError):
         return
     for when, kind, ev_terms in p_events:
-        _record_event(
+        record_event(
             events,
             when,
             start,
