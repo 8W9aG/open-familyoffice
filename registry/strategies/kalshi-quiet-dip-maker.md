@@ -10,6 +10,12 @@ Draw `draw-1208034031`: a revise draw for an hourly strategy in the prediction m
 
 This revision keeps `kalshi-quiet-dip-buy`'s quiet window (7 to 30 days before close), its five-day low signal, its three macro series and its hold-to-settlement exit, and changes those three points: it restricts entries to the favourite side (50c to 85c), rests a maker bid at the dip price for up to 24 hours (never past seven days before close) and stakes 5% of the bankroll per market. It does not use the post-hoc CPI-yes split noted in `kalshi-quiet-dip-buy`'s write-up.
 
+## In brief
+
+- **Claim:** Resting a maker bid on a favourite Kalshi Fed, CPI or payrolls side at its five-day low between releases beats bills.
+- **Rule:** Each hour, from 30 to 7 days before close, bid at a 50c to 85c side's five-day low for 24 hours with 5% of capital, held to payout.
+- **Result:** Sharpe +0.18 and +4.8% a year, against bills' +3.7% a year, from 2021 to 2026, with a drawdown of 12.1%; rejected.
+
 ## The claim
 
 When the favourite side (50c to 85c) of a Kalshi Fed, CPI or payrolls market trades at its lowest price of the last five days, from 30 to 7 days before the market closes, resting a maker bid at that low for up to 24 hours and holding any fill to settlement earns more than the bill rate on the bankroll after Kalshi's maker fee.
@@ -47,3 +53,41 @@ The losers are the sellers who dump a favourite into a thin book between release
 Expected: filtering out longshots below 50c, switching from taker to resting maker fills (cutting the fee to one-quarter) and letting bids rest for 24 hours with a 5% stake lifts mean gross exposure above the harness's 1% floor and turns the parent's −3.2% return on stake positive, earning more than bills on the bankroll.
 
 The claim is refuted if the mean excess return over bills is at or below 0, if mean gross exposure remains below 1%, or if the harness rejects the strategy over the four-trial family. A negative return on stake even for 50c to 85c maker bids between releases would show that adverse selection—filling only when sellers trade through the five-day low—outweighs both the maker fee advantage and the favourite–longshot bias, consistent with `kalshi-dip-bounce` and Bixhili (2026).
+
+## The test
+
+`scripts/backtest.py kalshi-quiet-dip-maker --family` ran the rule through the contract replay (`open_familyoffice/event_replay.py`) on Kalshi's `KXCPI`, `KXPAYROLLS` and `KXFED` markets from 2 July 2021 to 8 December 2026, deciding each hour. Positions are marked and settled at 00:00 UTC, giving 1,986 daily periods. The rule is `open_familyoffice/strategies/kalshi_quiet_dip_maker.py`, which filters open markets to those closing strictly more than `min_days` days away, invokes `kalshi_hourly_dip_buy.step` with `low = 0.50` and `stake = 0.05`, and attaches a maker `limit` at the side's last traded price rounded to the cent and an `until` deadline at `min(at + rest, closes - min_days)`. Its unit tests are in `tests/test_kalshi_quiet_dip_maker.py`. The family now has four trials, and the records of `kalshi-hourly-dip-buy`, `kalshi-quiet-dip-buy` and `kalshi-dip-bounce` were rerun to count all four; none of their verdicts changed.
+
+The position-level breakdown by series and side below came from replaying the same stored data and run timestamp after the test with a wrapper around `event_replay.fill`.
+
+## The result
+
+**Rejected.** The bankroll earned +4.8% a year (+29.2% total), against Treasury bills' +3.7% a year (+22.0% total), with an excess Sharpe ratio of +0.18, volatility of 7.5% and a maximum drawdown of 12.1% (`backtests/kalshi-quiet-dip-maker.json`). Every structural change moved in the direction the mechanism predicted:
+
+- **Exposure and fills cleared the harness floor.** Of 3,137 resting maker bids, 318 filled (10.1%, against 4.8% in `kalshi-quiet-dip-buy`), lifting mean gross exposure from 0.75% to 2.35% (above the 1% floor) with 88.5% time in market.
+- **Fees fell despite 2.5× larger stakes.** Maker fees totalled 1.27% of starting capital, down from 1.80% in `kalshi-quiet-dip-buy` and 2.25% in `kalshi-dip-bounce`.
+- **Excess return over bills turned positive.** Mean daily excess over bills was +0.0036% (+1.1% a year), passing the `excess after costs and tax` check—the first trial in the four-trial family to beat bills.
+
+The edge is far too small and noisy to survive testing, so the harness rejected it: the deflated Sharpe ratio is 0.225 against the 0.95 threshold over 4 trials, and StepM does not reject alpha against zero at 10% family-wise error. The lower tail exponent is 1.22 ± 0.12 (more than two standard errors below 4), reflecting skewed binary payouts where 5% stakes on 50c to 85c favourites earn modest gains when right and suffer full-stake losses when macro releases surprise.
+
+After the sample end of Dujava (2026), 1 January 2026, the `after the source` check reads 341 periods with a Sharpe ratio of +0.68 and mean excess of +0.007% a period, compared with +0.003% a period over the 1,645 periods on or before that date. Eleven months of noisy data do not change the full-sample rejection.
+
+Of the 318 filled positions, 312 settled by the run date. They won 64.7% of the time at a mean cost of 69.3c per contract including fees. Equal-weighted across settled positions, the mean return was −5.8%, showing that a typical maker fill at a five-day low still suffers adverse selection—filling only when sellers trade through the bid—that exceeds the fee reduction. Dollar-weighted across total money staked, the return was +4.5%, because larger fills (where heavier selling filled more of the 5% budget) won more often than thin partial fills. By series (dollar-weighted return on dollars staked, after maker fees):
+
+| Series | Settled | Mean cost with fee | Won | Return per dollar |
+| --- | --- | --- | --- | --- |
+| CPI | 148 | 68.4c | 63.5% | −8.7% |
+| Payrolls | 145 | 67.4c | 62.8% | +13.8% |
+| Fed | 19 | 74.5c | 89.5% | +29.4% |
+
+By side, yes favourites returned +8.9% per dollar (154 settled, 68.2% won at 67.8c) and no favourites returned −1.8% (158 settled, 61.4% won at 71.5c). Notably, the post-hoc CPI-yes gain observed in `kalshi-quiet-dip-buy` did not persist here: CPI lost on both sides (yes −5.1%, no −13.4%), while Payrolls yes (+25.5%) and the small Fed sample (+29.4% across 19 positions) drove the dollar-weighted gain. Across four trials—taker held to settlement, quiet-window taker, maker bounce, and quiet-window favourite maker—buying Kalshi macro five-day lows fails to produce a statistically reliable edge.
+
+## What it had to do without
+
+- **Historical order book.** Without bid–ask quotes and queue depth, the replay fills a resting maker bid only when a later taker trades strictly below the limit price, which drops 90% of bids and concentrates adverse selection.
+- **Real economic release calendar.** The rule approximates the quiet span with a fixed seven-day cutoff before each market's close rather than actual CPI, payrolls, FOMC and leading-indicator (ADP, jobless claims) release dates.
+- **Crisis coverage and Fed depth.** The 2021–2026 sample contains no financial crisis window and only 19 settled Fed positions.
+
+## Literature
+
+- Dujava (2026) is reviewed in `docs/literature/polymarket-mean-reversion.md`, Bürgi, Deng and Whelan (2025) in `docs/literature/kalshi-makers-takers.md`, Page and Clemen (2013) in `docs/literature/prediction-market-calibration.md`, and Bixhili (2026) in `docs/literature/kalshi-contract-efficiency.md`, so no new literature issue was opened.
