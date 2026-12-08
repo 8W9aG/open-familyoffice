@@ -305,9 +305,12 @@ def test_step_warmup_weekly_refit_and_replay() -> None:
     assert state[1]["E0"].last_fit == d1
     assert state[1]["E0"].theta == theta1
 
-    # 7 days after d1 (== refit_days): refits!
+    # 7 days after d1 (== refit_days): refits, and skips fixtures lacking eligible odds.
     d3 = d1 + timedelta(days=7)
-    up3 = [_match(d3, "T1", "T4", None, None, _odds("B365", 2.50, 3.30, 3.50))]
+    up3 = [
+        _match(d3, "T1", "T4", None, None, _odds("B365", 2.50, 3.30, 3.50)),
+        _match(d3, "T2", "T3", None, None, _odds("Avg", 2.50, 3.30, 3.50)),
+    ]
     fcs3, state = pi.step([*history, extra], up3, params, state)
     assert len(fcs3) == 1
     assert state[1]["E0"].last_fit == d3
