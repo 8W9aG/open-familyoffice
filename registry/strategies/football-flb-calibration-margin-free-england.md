@@ -2,6 +2,12 @@
 
 Draw `draw-1208200016`: a revise draw for a quarterly strategy in the sports betting market, of `football-flb-calibration-by-division`. This thesis was written before any test. It is a new trial in that unit's family (`family: football-flb-calibration`).
 
+## In brief
+
+- **Claim:** With each match's margin removed before the fit, the favourite–longshot curve of each English division finds best prices that earn more than zero.
+- **Rule:** Bet 1% on a home or away team when the 95% lower edge of its margin-free curve is above 1 / best odds.
+- **Result:** Sharpe +0.26 and +3.2% a year, against bills' +1.7% a year, from 2002 to 2026, with a drawdown of 32%; rejected.
+
 ## What failed before
 
 `football-flb-calibration-by-division` fitted one efficiency curve for each of `E0`, `E1`, `E2` and `E3`, on p = 1 / best odds. It placed no bets from 2002 to 2026. Its write-up found that before 2019 the best of a few bookmakers kept a margin of several points. The fit used every earlier match. So the curve's intercept held the average margin of all the earlier years, and a match in 2024 was judged with the margin of 2005. A thin best-price margin on the day could not bring a bet, because the rule never looked at it.
@@ -41,3 +47,55 @@ Bookmakers set wider margins on longshots, to guard against insiders and to prof
 Expected: the unit places bets, unlike the two earlier English trials. Most come after about 2012, when more bookmakers make the best-price margin thin, and most are on favourites in `E0` and `E2`. My prior that they earn more than zero is weak. England's slopes on p are smaller than Italy's and Greece's, and the same rule earned only +0.84% per unit staked there (t = +0.72). A booksum near or below 1 is often a stale quote, which this rule will bet.
 
 Refuted if the return per unit staked is at or below zero, if the deflated Sharpe ratio is below 0.95, if StepM doesn't reject against `cash`, if the closing line value is negative, or if the return after 2017 is at or below zero. No bets, or too few to meet the 1% exposure gate, also refutes it.
+
+## The result
+
+The test: `scripts/backtest.py football-flb-calibration-margin-free-england --family`, on `E0`, `E1`, `E2` and `E3` (`football-data`). Its module gives the unit's id the `step` of `football_flb_calibration_margin_free`, with no change. The unit forecast 28,229 matches with closing prices, from March 2002 to May 2026. The run also refreshed the records of the family's five earlier trials, so each record counts six trials. Their verdicts didn't change.
+
+**Verdict label: rejected.** It placed 1,438 bets, where the two earlier English trials placed none. It failed the deflated Sharpe ratio (0.176 over 6 trials), StepM, the position check (0.32% mean gross exposure, against a least of 1%), and the log and Brier scores against Shin's closing odds. It passed the closing line value, the first trial of the family with bets to do so.
+
+| Measure | Value | `football-flb-calibration-by-division` |
+| --- | --- | --- |
+| Bets | 1,438 | 0 |
+| Return per unit staked | +2.67% | — |
+| Random bets; the favourite | −7.89%; −5.68% | the same |
+| Mean closing line value | +1.49% (62.4% of 1,023 bets beat it) | — |
+| Bankroll, a year | +3.2% | +1.7% |
+| Bills (`DTB3`), a year | +1.7% | +1.7% |
+| Bankroll Sharpe ratio | +0.26 | undefined |
+| Max drawdown | −32.4% | 0.0% |
+| Mean gross exposure | 0.32% | 0.00% |
+| Log score | 1.0251, against closing 1.0220 (DM `z = +7.47`) | 1.0266 |
+| Brier score | 0.6150, against closing 0.6129 (DM `z = +7.24`) | 0.6158 |
+| Sharpe ratio to 2017 and after it | +0.45 and +0.85 (bills +2.50 and +3.84) | the same as bills |
+
+The return per unit staked by division, from a replay of the same rule on the same matches, with the t-statistic of the mean. The replay gives the harness's 1,438 bets and +2.67%. The split is the harness's, at the end of 2017.
+
+| Division | Bets | Odds | To 2017 | After 2017 | All |
+| --- | --- | --- | --- | --- | --- |
+| `E0` | 1,385 | 1.07 to 3.20 | +2.2% (t +0.96) | +5.7% (t +1.20) | +2.8% (t +1.35) |
+| `E1` | 13 | 2.10 to 3.82 | +28.8% (4 bets) | −35.0% (9 bets) | −15.4% (t −0.42) |
+| `E2` | 24 | 1.43 to 3.50 | +14.3% (18 bets) | +44.8% (6 bets) | +22.0% (t +0.91) |
+| `E3` | 16 | 2.05 to 5.80 | +4.0% (10 bets) | −60.8% (6 bets) | −20.3% (t −0.66) |
+| All | 1,438 | 1.07 to 5.80 | +2.5% (t +1.08) | +3.6% (t +0.74) | +2.7% (t +1.29) |
+
+- **The margin was why the earlier English trial never bet.** The divisions, prices and refits are the same. With the margin removed before the fit, and the match's own price used at the bet, the rule found 1,438 bets.
+- **It is a Premier League rule.** `E0` placed 96% of the bets. I expected `E2` to bet too. Its slope is as steep as `E0`'s, but it placed only 24 bets. The three lower divisions together placed 53 bets, too few to say anything.
+- **The bias is in `E0` and `E2` only.** On all its matches, the margin-free slope is +0.048 in `E0` (t = +2.44), +0.061 in `E2` (t = +2.33), +0.008 in `E1` (t = +0.32) and −0.020 in `E3` (t = −0.68). These fits use all the data, so they aren't a test.
+- **The return came with thin booksums.** The 526 bets with a booksum below 1 returned +6.4% (t = +1.61). The 775 bets from 1 to 1.02 returned +1.9% (t = +0.74), and the 137 bets at 1.02 or more returned −7.2% (t = −1.31). A booksum below 1 is likely a stale quote at one bookmaker. Interwetten (`IW`) alone gave the best price for 589 of the bets. I looked at these splits after the test, so they are not a rule to bet.
+- **The bets stopped after 2019.** The rule placed 80 to 179 bets a year from 2008 to 2018, 66 in 2019, and 4 to 18 a year from 2020 to 2025. So the 255 bets after 2017 are mostly from 2018 and 2019, and the rule now holds almost only bills.
+- **The closing line value is positive, and it agrees with stale quotes.** The bets had better prices than the closing odds by 1.49% on average. A quote that is slow to move has this property. It doesn't show that a bettor could take the price.
+- **After the source.** The return per unit staked was +2.5% to 2017 and +3.6% after it. The mean excess over bills stayed positive, at +0.011% and +0.006% a period. The edge didn't reverse after the source's date, but neither part is distinct from zero.
+
+The thesis held in part. The margin-free curve does find bets in England, and they returned more than zero and beat the closing line. But the return (t = +1.29) is not distinct from zero, and the deflated Sharpe ratio, StepM and the exposure gate each meet the thesis's refutation clause. So the claim is refuted on its own terms.
+
+With six trials, all rejected, the family shows a small favourite–longshot bias in the Premier League as in Italy and Greece. At the best individual bookmaker's price, it is too small to separate from luck.
+
+## What it did without
+
+- **Executable prices.** The best of up to 14 bookmakers' quotes assumes accounts at each of them and no stake limits. Most of the return came from prices with a booksum below 1, which a bookmaker would correct or refuse. The `exchange-executable-odds` entry in `wanted` covers this.
+- **The time of each quote.** The files give one pre-match price for each bookmaker, with no time. So the best price can join quotes from different hours, and the booksum can be below 1 when no bettor saw it so.
+
+## Literature issues opened
+
+None. The thesis cites only Angelini and De Angelis (2019) and Shin (1991, 1993), which `docs/literature/football-betting-efficiency.md` and `docs/literature/shin-betting-odds.md` already review.
