@@ -10,7 +10,7 @@ trade on 2024-01-05. So a delisted product's last candle with volume is its last
 
 The API also serves a few bad prints, and :func:`bad_prints` drops them (#1698). One is
 ETH-USD's hourly candle at 2017-03-01 00:00 UTC. It closes at 50.18 between two closes of
-15.86, with 9,198,280 ETH of volume against about 4,000 ETH the next hour.
+15.86. Its volume is 9,198,280 ETH, against about 4,000 ETH the next hour.
 """
 
 from __future__ import annotations
@@ -41,8 +41,8 @@ GAP = 0.2  # the pause before each request, under the public limit of 10 a secon
 DELISTED = "Delisted"  # the field on a delisted product's last bar, with the value 1.0
 STAMP = "%Y-%m-%dT%H:%M:%SZ"  # a time in a URL: a "+" would read as a space
 FIELDS = ("Low", "High", "Open", "Close", "Volume")  # a candle's values, in its order
-SPIKE = 2.0  # a close this many times both neighbours' closes, or 1/SPIKE of them, is bad
-AGREE = 1.1  # the most that the larger neighbour close can be, as a multiple of the smaller
+SPIKE = 2.0  # A close over SPIKE times or under 1/SPIKE of both neighbours is bad.
+AGREE = 1.1  # Maximum ratio of the larger neighbour close to the smaller.
 _statuses: dict[str, str] = {}  # each product's status, read once a process
 log = logging.getLogger(__name__)
 
