@@ -1,0 +1,31 @@
+name: The dollar on financial commercial paper, four majors, quarterly
+description: "Adrian, Etula and Shin's funding-liquidity signal for the dollar (2015). At the start of each quarter, it holds EURUSD, GBPUSD, AUDUSD and NZDUSD all short when US financial commercial paper outstanding (FRED's FINCP, weekly, seasonally adjusted) is above its mean over the last 156 weekly values, and all long when it is below, in equal shares. The series is read as known at the bar. The trailing mean stands in for the paper's linear time trend. Each pair earns its own carry and pays its quoted spread and IBKR's FX commission. The benchmark is the four pairs bought and held. It is prelive: it trades nothing until promoted."
+horizon: quarterly
+status: prelive
+tickers: [EURUSD, GBPUSD, AUDUSD, NZDUSD]
+datasets:
+  - {dataset: fred, symbol: FINCP}
+parameters:
+  trend: 156
+rule:
+  score: difference(mean(series(fred.FINCP), trend), series(fred.FINCP))
+  sizing:
+    weights: equal
+    side: sign
+source:
+  cite: Adrian, Etula and Shin (2015)
+  sample_end: 2014-12-31
+  published: 2015
+wanted:
+  - dataset: financial commercial paper outstanding, as first published each week before 2010
+    provider: Federal Reserve Board
+    access: free
+    adds: the values that a trader saw from 2001 to January 2010, before ALFRED's first vintage of FINCP
+    expected: a test of the years before 2010 with no revised values in the signal
+    impact: medium
+  - dataset: financial commercial paper outstanding from 1993 to 2000
+    provider: Federal Reserve Board
+    access: free
+    adds: the eight years of the paper's sample that FRED's FINCP does not have
+    expected: the paper's own trend, estimated from 1993, in place of a three-year mean
+    impact: low

@@ -38,11 +38,11 @@ from open_familyoffice.interpreter_context import (
     Node,
     Short,
     _clocked,
-    _extend_track,
     _Track,
     clock_of,
     event_window,
 )
+from open_familyoffice.regimes.scale import scaled
 from open_familyoffice.sizing.weights import size as size
 from open_familyoffice.spec import EVENT_WINDOWS, PAIRS, WINDOWED, Parameters
 
@@ -59,7 +59,6 @@ __all__ = [
     "size",
     "value",
 ]
-_ = (_extend_track, _Track)  # re-exported for tests
 
 
 def value(n: Node, ctx: Context, back: int = 0) -> float:
@@ -348,6 +347,7 @@ def interpret(rule: Mapping[str, Any], tickers: Sequence[str],
                 continue
             if math.isfinite(score):
                 scores[ticker] = score
-        return size(scores, ctx, rule["sizing"], score_node=rule["score"], eval_node=value)
+        out = size(scores, ctx, rule["sizing"], score_node=rule["score"], eval_node=value)
+        return scaled(rule.get("scale"), out, ctx, value)
 
     return targets
