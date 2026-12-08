@@ -9,6 +9,7 @@ import time
 
 import pytest
 
+from open_familyoffice import web
 from open_familyoffice.fetchers import clear_xbrl
 
 # mutmut wraps each function of a mutated file in a trampoline, which doubles the call depth.
@@ -35,7 +36,7 @@ def _no_modal_volume(monkeypatch):
     monkeypatch.setattr(volume_seed, "from_env", lambda *_a, **_k: None)
 
 
-API_KEYS = ("ALPHA_VANTAGE_API_KEY", "FRED_API_KEY", "SEC_USER_AGENT")  # the keys fetchers read
+API_KEYS = (*web.KEYS, "SEC_USER_AGENT")  # the keys fetchers read, and EDGAR's contact
 
 
 @pytest.fixture(autouse=True)

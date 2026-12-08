@@ -653,7 +653,9 @@ def test_redact_hides_each_set_key(monkeypatch):
     monkeypatch.delenv("FRED_API_KEY")
     monkeypatch.setenv("ALPHA_VANTAGE_API_KEY", "zz9")
     assert web.redact("apikey=zz9") == "apikey=***"
-    assert web.KEYS == ("FRED_API_KEY", "ALPHA_VANTAGE_API_KEY")
+    monkeypatch.setenv("MUSE_API_KEY", "mm7")
+    assert web.redact("Bearer mm7") == "Bearer ***"
+    assert web.KEYS == ("FRED_API_KEY", "ALPHA_VANTAGE_API_KEY", "MUSE_API_KEY")
 
 
 def test_a_code_that_isn_t_a_redirect_keeps_its_response_in_the_error():
