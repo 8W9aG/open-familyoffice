@@ -1,1 +1,0 @@
-- **Removed the per-PR Backtest rerun CI workflow and input-snapshot verifier.** Deleted `.github/workflows/backtest-rerun.yml`, `scripts/verify_backtests.py`, `scripts/backtest_inputs.py`, `tests/test_verify_backtests.py`, and `docs/backtest-rerun.md`. `scripts/backtest.py` no longer uploads input snapshots to the Modal Volume.

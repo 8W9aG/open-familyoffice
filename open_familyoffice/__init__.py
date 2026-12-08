@@ -8,4 +8,4 @@ installs from PyPI. ``brand/`` holds the mark, the logo and the social image, wh
 ``[tool.labinacan.brand]`` in ``pyproject.toml`` draws.
 """
 
-__version__ = "0.4.0"
+__version__ = "0.5.0"

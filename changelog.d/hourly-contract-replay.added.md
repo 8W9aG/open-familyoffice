@@ -1,1 +1,0 @@
-- The contract replay decides each hour for an hourly strategy (`open_familyoffice/event_replay.py`). An order fills within that hour, and the returns stay daily.
