@@ -2,6 +2,12 @@
 
 Draw `draw-1208220426`: a revise draw for `crypto-momentum-180d` (weekly, crypto). It is a new trial in the family of `crypto-momentum`, whose members stay published. This thesis was written before any test of the rule.
 
+## In brief
+
+- **Claim:** Halving a coin's share while its last month is down cuts the drawdown of the 180-day trend rule and raises its Sharpe ratio.
+- **Rule:** Each week, hold BTC-USD and ETH-USD in equal shares while their 180-day return is above zero, at half size if the 30-day return is below zero, else bills.
+- **Result:** Sharpe +1.14 against BTC-USD's +0.96 from 2016 to 2026, with a drawdown of 76% against 84%; candidate.
+
 ## What failed in `crypto-momentum-180d`
 
 It holds BTC-USD and ETH-USD each week where the coin's 180-day return is above zero, in equal shares, and bills otherwise. It is a candidate, with a Sharpe ratio of +1.06 against +0.98 for its benchmark, BTC-USD held. But:
@@ -45,3 +51,46 @@ The benchmark is the same as `crypto-momentum-180d`'s.
 Expected: a drawdown under 75%, a Sharpe ratio after costs above `crypto-momentum-180d`'s on the same data, and a lower return a year. Turnover rises.
 
 Refuted if the Sharpe ratio after costs isn't above `crypto-momentum-180d`'s on the same data, or if the drawdown is 75% or more. The deflated Sharpe ratio now counts 8 trials, and the family's candidates pass it by less than 0.01, so a label of rejected is possible even if the thesis holds.
+
+## The result
+
+The test: `scripts/backtest.py crypto-momentum-180d-correction --family`, on Coinbase Exchange's daily BTC-USD and ETH-USD from 2016-01-19 to 2026-12-07 (3,976 periods). Idle cash earns the three-month bill rate, and the run pays the harness's costs and UK tax. The rule was run once, with the values that the thesis gives.
+
+**Verdict label: candidate.** The deflated Sharpe ratio is 0.977 against the level of 0.95, over the family's 8 trials, and StepM rejects a zero alpha. One gating check fails: the mean excess over the benchmark after costs and tax is −0.0272% a period.
+
+| Metric | This rule | `crypto-momentum-180d` | BTC-USD held |
+| --- | --- | --- | --- |
+| A year | +62.3% | +63.0% | +55.4% |
+| Volatility | 52.2% | 62.8% | 66.7% |
+| Sharpe ratio | +1.14 | +1.06 | +0.96 |
+| Max drawdown | −75.6% | −86.0% | −83.8% |
+| Deflated Sharpe ratio | 0.977 | 0.956 | |
+| Mean gross exposure | 59.4% | 72.5% | 100% |
+| Turnover a period | 2.21% | 1.65% | |
+
+Both rules' numbers are from runs on the same data. The benchmark is BTC-USD alone, because ETH-USD lists later.
+
+**The thesis is refuted by its own test, by a small margin.** It set two conditions, and one failed:
+
+- **The Sharpe ratio rose,** from +1.06 to +1.14, as expected. The volatility fell by a sixth, and the return a year fell by less than one point. Costs take 17% of the Sharpe ratio before costs, within the limit of a third.
+- **The drawdown was 75.6%, not under 75%.** It is 10 points less than `crypto-momentum-180d`'s, but it is still a loss of three quarters of the book. It has the same dates, 2018-01-13 to 2020-04-21.
+
+**Where the gain came from.** The rule lost less in the two quarters that the thesis names: 30% against 48% in the first quarter of 2018, and 32% against 53% in the first quarter of 2020. Those quarters were known when the rule was chosen. From May 2020, after that fall, the Sharpe ratio is +0.98 against +0.93. So the gain has the same sign there, but it is smaller. Whether either difference is more than chance wasn't tested.
+
+**After the source.** The edge over the benchmark didn't hold after the paper's sample. From 2019, the Sharpe ratio is +0.70 against BTC-USD's +0.83, with a mean excess of −0.051% a period. To the end of 2018, it was +2.22 against +1.36. `crypto-momentum-180d` had +0.61 from 2019, so the revision improved the rule, but not enough to beat the coin held.
+
+**What is left to fix.** The rule still puts the whole book in one coin when only that coin's slow trend is up. The thesis left that unchanged. In `crypto-momentum-90d-capped`, a cap of half the book a coin came with a drawdown of 67% against 87%. The cap and the halving weren't tested together.
+
+## Its family's trials
+
+This trial makes 8 in the family of `crypto-momentum`, so the 7 earlier members were rerun, on data to 2026-12-07. No verdict changes. The deflated Sharpe ratios of the three earlier candidates are now close to the level of 0.95: 0.956 for `crypto-momentum-180d` (0.959 before), 0.956 for `bitcoin-momentum-180d-vol-target` (0.959 before) and 0.952 for `crypto-momentum-90d-capped` (0.956 before). One more trial could move the last one below it.
+
+## What it did without
+
+- **A crypto sample in the source.** The paper's states are for stock markets, where a month is a smaller part of a cycle.
+- **Quoted crypto spreads.** The harness estimates these coins' spreads from daily ranges (#1175). This rule trades a third more than `crypto-momentum-180d`, so it depends more on that estimate.
+- **A cross-section with dead coins.** Both coins are survivors (#663), and they were chosen with that known.
+
+## Literature issues opened
+
+Issue #2291 asks for a review of Goulding, Harvey and Mazzoleni (2023). #1158 holds the review of Liu and Tsyvinski (2021).
