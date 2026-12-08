@@ -459,6 +459,7 @@ def load(root: Path = REGISTRY) -> Registry:
             is no ticker's source.
     """
     from open_familyoffice import unit_links  # it reads this module's types
+    from open_familyoffice.sizing.rules import check_margin
 
     reg = Registry(*(_read(root, kind) for kind in KINDS))
     unit_links.tickers(reg)
@@ -478,6 +479,7 @@ def load(root: Path = REGISTRY) -> Registry:
             if not reg.tickers[s.benchmark].tradable:
                 raise RegistryError(f"strategies/{s.id}: benchmark {s.benchmark} can't be traded")
         families.check(reg.strategies, s)
+        check_margin(s, reg.tickers)
         for ticker in s.tickers:
             reg.tickers[ticker].strategies.append(s.id)
         for dataset in dict.fromkeys(d.dataset for d in s.datasets):

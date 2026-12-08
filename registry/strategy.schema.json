@@ -291,7 +291,8 @@
               "enum": [
                 "equal",
                 "score",
-                "inverse_volatility"
+                "inverse_volatility",
+                "forecast"
               ]
             },
             "side": {
@@ -318,11 +319,27 @@
               "type": "string",
               "minLength": 1
             },
+            "leverage": {
+              "type": "string",
+              "minLength": 1
+            },
             "target_volatility": {
               "type": "string",
               "minLength": 1
             },
             "target_variance": {
+              "type": "string",
+              "minLength": 1
+            },
+            "forecast_cap": {
+              "type": "string",
+              "minLength": 1
+            },
+            "buffer": {
+              "type": "string",
+              "minLength": 1
+            },
+            "kelly": {
               "type": "string",
               "minLength": 1
             }
