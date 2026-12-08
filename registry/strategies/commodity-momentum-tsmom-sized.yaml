@@ -1,0 +1,39 @@
+name: Volatility-managed commodity futures momentum, forecast-sized with scale-up and buffer
+description: "Revision of commodity-momentum-tsmom (#1429) across the same seven CME/CBOT/COMEX commodity futures (GC, SI, HG, ZC, ZW, ZS, LE). Replaces scale-down-only inverse-volatility targeting with Carver forecast-scaled sizing on the 252-day return, a 10% annualised volatility target that scales up to 2x gross (unfunded futures per #1129), a 2x forecast cap and a 10% trading buffer. The benchmark is cash (DTB3). It is prelive: it trades nothing until promoted."
+family: commodity-momentum
+horizon: quarterly
+status: prelive
+benchmark: cash
+tickers: [GC, SI, HG, ZC, ZW, ZS, LE]
+leverage: 2.0
+parameters:
+  lookback: 252
+  vol_window: 252
+  cap: 0.50
+  target_vol: 0.10
+  max_leverage: 2.0
+  forecast_cap: 2.0
+  buffer: 0.10
+  zero: 0.0
+rule:
+  score:
+    return:
+      of: {price: {}}
+      window: lookback
+  when:
+    gt:
+      a: {return: {of: {price: {}}, window: lookback}}
+      b: {value: {name: zero}}
+  sizing:
+    weights: forecast
+    side: long
+    window: vol_window
+    cap: cap
+    target_volatility: target_vol
+    leverage: max_leverage
+    forecast_cap: forecast_cap
+    buffer: buffer
+source:
+  cite: Moskowitz, Ooi and Pedersen (2012)
+  sample_end: 2009
+  published: 2012
