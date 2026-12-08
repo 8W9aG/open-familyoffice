@@ -1,0 +1,35 @@
+{
+  "id": "draw-1208192916",
+  "drawn_at": "2026-12-08T19:29:16.042721+00:00",
+  "seed": 42721,
+  "kind": "strategies",
+  "mode": "explore",
+  "market": "crypto",
+  "horizon": "weekly",
+  "unit": null,
+  "notes": [],
+  "redraws": [
+    "market options: no registered dataset prices it",
+    "market futures options: no registered dataset prices it"
+  ],
+  "suggestions": {
+    "tickers": [
+      "FIL-USD",
+      "BITO",
+      "ETH-USD",
+      "BTC-USD"
+    ],
+    "datasets": [
+      "coinbase-exchange",
+      "yahoo-finance"
+    ],
+    "signals": [
+      "alpha-vantage-prices",
+      "congress-trades",
+      "spinco-prices",
+      "sec-insiders",
+      "databento-cme"
+    ]
+  },
+  "branch": "experiment/draw-1208192916"
+}
