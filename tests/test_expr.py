@@ -165,6 +165,7 @@ OPERATOR_CASES = [
         "narrative(value, tg, win)",
         {"narrative": {"field": "value", "terminal_growth": "tg", "forecast_years": "win"}},
     ),
+    ("cot(legacy, comm_short)", {"cot": {"report": "legacy", "field": "comm_short"}}),
 ]
 
 

@@ -60,6 +60,7 @@ from open_familyoffice.cot_calendar import (
 )
 from open_familyoffice.fomc import ET
 from open_familyoffice.store import KNOWN, Bar
+from open_familyoffice.units import Source
 
 DATASET = "cftc-cot"
 RELEASE = "release"  # the symbol of the release days
@@ -392,6 +393,87 @@ def pull_symbol(symbol: str, last: str | None, get: Get, now: datetime) -> list[
     start = max(since, market.start.isoformat())
     url = query(report.resource, f"{CODE} = '{market.code}' AND {DATE} >= '{start}'")
     return bars(json.loads(get(url)), report, days, now, last)
+
+
+def fields_of(report: str) -> tuple[str, ...]:
+    """Every numeric field that one CFTC report keeps: its columns and net positions.
+
+    Args:
+        report: One of :data:`REPORTS`.
+
+    Returns:
+        The field names, in order.
+    """
+    spec = REPORTS[report]
+    return (*spec.columns, *spec.nets)
+
+
+def all_fields() -> list[str]:
+    """Every numeric field kept by any CFTC report, sorted for the JSON Schema.
+
+    Returns:
+        Sorted unique field names across :data:`REPORTS`.
+    """
+    return sorted({f for r in REPORTS for f in fields_of(r)})
+
+
+def field_error(report: str, fld: str, where: str) -> str | None:
+    """Validate a ``cot(report, field)`` node's report and field names.
+
+    Args:
+        report: The requested CFTC report name.
+        fld: The requested position field name.
+        where: The node's location in the rule, for error messages.
+
+    Returns:
+        An error message when invalid, or None when valid.
+    """
+    if report not in REPORTS:
+        return f"{where}.cot.report: one of {', '.join(REPORTS)}"
+    if fld not in (allowed := fields_of(report)):
+        return f"{where}.cot.field: one of {', '.join(allowed)}"
+    return None
+
+
+def reports_in(rule: object) -> set[str]:
+    """The CFTC report names that a rule's ``cot`` inputs read.
+
+    Args:
+        rule: A checked rule, or any part of one.
+
+    Returns:
+        The report names, such as ``{"legacy"}``.
+    """
+    if isinstance(rule, list):
+        return set().union(*(reports_in(x) for x in rule))
+    if not isinstance(rule, Mapping):
+        return set()
+    found = {rule["cot"]["report"]} if isinstance(rule.get("cot"), Mapping) else set()
+    return found.union(*(reports_in(v) for v in rule.values()))
+
+
+def sources(tickers: Iterable[str], reports: Iterable[str]) -> list[Source]:
+    """Each ticker's ``cftc-cot`` series for the reports a rule reads.
+
+    Tickers outside :data:`MARKETS`, or without a report (such as ``disagg`` on a financial
+    future), are left out.
+
+    Args:
+        tickers: The strategy's tickers, in order.
+        reports: The report names, such as ``("legacy",)``.
+
+    Returns:
+        The series, by ticker and then report.
+    """
+    found: list[Source] = []
+    for ticker in tickers:
+        market = MARKETS.get(ticker)
+        if market is None:
+            continue
+        for report in reports:
+            if report == LEGACY or report in market.reports:
+                found.append(Source(DATASET, f"{report}.{ticker}"))
+    return found
 
 
 def pull(symbol: str, horizon: str, last: str | None) -> list[Bar]:
