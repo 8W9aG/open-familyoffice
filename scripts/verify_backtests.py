@@ -15,6 +15,7 @@ Usage::
 from __future__ import annotations
 
 import argparse
+import contextlib
 import gc
 import json
 import multiprocessing
@@ -36,6 +37,9 @@ from open_familyoffice.backtests import BACKTESTS, dumps  # noqa: E402
 ROOT = Path(__file__).resolve().parents[1]
 Rerun = Callable[[Any, Mapping[str, Any], Mapping[Any, Any], str, str], dict[str, Any]]
 _WORKER_REGISTRY: Any = None
+# Large gzipped blobs expand to hundreds of MB of JSON and risk OOM across parallel workers.
+# Verify them in-process instead, reusing parsed inputs across strategies with the same digest.
+LARGE_BLOB = 32 * 1024 * 1024
 
 
 def changed(base: str, cwd: Path = ROOT) -> list[str]:
@@ -234,6 +238,47 @@ def _drain_one(pending: dict[Any, str], found: dict[str, list[str]], done: int, 
     return done
 
 
+def _verify_in_process(
+    strategy: str,
+    kept: Mapping[str, Any],
+    blob: bytes,
+    registry: Any,
+    again: Rerun,
+    cache: list[Any],
+    done: int,
+    total: int,
+) -> tuple[list[str], int]:
+    """Verify one large-blob strategy in-process, reusing parsed inputs across matching digests.
+
+    Args:
+        strategy: Strategy id.
+        kept: Committed backtest record.
+        blob: Gzipped inputs bytes from the Volume.
+        registry: Loaded registry.
+        again: Rerun callable.
+        cache: Single-entry mutable cache ``[digest, data, venue, regime]`` or empty list.
+        done: Completed strategy count so far.
+        total: Total strategies scheduled.
+
+    Returns:
+        ``(issues, updated_done)``.
+    """
+    digest_id = kept[INPUTS]
+    if not cache or cache[0] != digest_id:
+        cache.clear()
+        gc.collect()
+        data, venue, regime = load(blob)
+        cache[:] = [digest_id, data, venue, regime]
+    new = again(registry, kept, cache[1], cache[2], cache[3])
+    issues = [f"{strategy}: {d}" for d in differences(kept, new)]
+    del new
+    gc.collect()
+    done += 1
+    status = "ok" if not issues else f"{len(issues)} problem(s)"
+    print(f"[{done}/{total}] {strategy}: {status}", flush=True)
+    return issues, done
+
+
 def verify_all(
     strategies: Sequence[str],
     registry: Any,
@@ -258,10 +303,12 @@ def verify_all(
     workers = _worker_count(jobs, len(strategies))
     if workers == 1 or again is not rerun:
         return [p for s in strategies for p in verify(s, registry, volume, folder, again)]
-    # Read blobs on the main thread and bound in-flight futures to keep RAM low.
+    # Read blobs on the main thread; run large blobs in-process to avoid worker OOM and reuse JSON.
     found: dict[str, list[str]] = {}
+    cache: list[Any] = []
     ctx = multiprocessing.get_context("spawn")
-    with ProcessPoolExecutor(max_workers=workers, mp_context=ctx, initializer=_init_worker) as pool:
+    with contextlib.ExitStack() as stack:
+        pool: ProcessPoolExecutor | None = None
         pending: dict[Any, str] = {}
         done, total = 0, len(strategies)
         for strategy in strategies:
@@ -269,7 +316,21 @@ def verify_all(
             if isinstance(item, list):
                 found[strategy] = item
                 continue
-            pending[pool.submit(_rerun_blob, strategy, item[0], item[1])] = strategy
+            kept, blob = item
+            if len(blob) >= LARGE_BLOB:
+                while pending:
+                    done = _drain_one(pending, found, done, total)
+                found[strategy], done = _verify_in_process(
+                    strategy, kept, blob, registry, again, cache, done, total
+                )
+                continue
+            if pool is None:
+                pool = stack.enter_context(
+                    ProcessPoolExecutor(
+                        max_workers=workers, mp_context=ctx, initializer=_init_worker
+                    )
+                )
+            pending[pool.submit(_rerun_blob, strategy, kept, blob)] = strategy
             if len(pending) >= workers:
                 done = _drain_one(pending, found, done, total)
         while pending:
