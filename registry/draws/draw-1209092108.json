@@ -1,0 +1,17 @@
+{
+  "id": "draw-1209092108",
+  "drawn_at": "2026-12-09T09:21:08.506784+00:00",
+  "seed": 506784,
+  "kind": "strategies",
+  "mode": "revise",
+  "market": "sports betting",
+  "horizon": "monthly",
+  "unit": "football-season-start-reversion",
+  "notes": [],
+  "redraws": [
+    "market options: no registered dataset prices it",
+    "market futures options: no registered dataset prices it"
+  ],
+  "suggestions": {},
+  "branch": "experiment/draw-1209092108"
+}
