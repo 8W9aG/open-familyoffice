@@ -325,3 +325,11 @@ def test_record_line_and_paper_trade_line_read_the_record_and_the_results():
     assert trade["years_gap"] == pytest.approx(
         he.cm.paper_trade_years(0.3 / (0.15 * math.sqrt(10)))
     )
+
+
+def test_week_rows_skip_a_week_of_one_hour():
+    times = _hours(24 * 7 * 2 + 1, datetime(2016, 1, 4, 0, tzinfo=UTC))  # ends on a Monday's 00:00
+    book = [0.001 * ((i * 3) % 7 - 3) for i in range(len(times))]
+    rows = hm.week_rows(times, book, [1.0] * len(times), hours=24)
+    assert times[-1] == "2016-01-18T00:00:00+00:00"
+    assert [r["week"] for r in rows] == ["2016-01-11"]  # the week of 2016-01-18 has one hour
