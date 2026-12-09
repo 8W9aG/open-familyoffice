@@ -6,7 +6,7 @@ Draw `draw-1209075517`: a revise draw for a daily strategy in the equities marke
 
 - **Claim:** A positive earnings surprise predicts a gain in the days through the next quarterly release.
 - **Rule:** Hold the top 10 S&P 100 members by positive SUE from 80 to 100 days after their last release, else bills.
-- **Result:** Sharpe −0.52 against 1/N's +0.73 from 2011 to 2026, with a drawdown of 88% against 38%; rejected.
+- **Result:** Sharpe +0.09 against buy-and-hold's +0.88 from 2011 to 2026, with a drawdown of 55% against 34%; rejected.
 
 ## The claim
 
@@ -51,6 +51,8 @@ Expected: a positive mean excess return over 1/N after costs and UK tax, with ex
 Refuted if the mean excess return after costs and tax is at or below zero, if the in-market Sharpe is at or below 1/N's, if DSR fails 0.95 over the family's trials, or if costs take more than a third of the gross Sharpe. A result that holds before costs only would mean the window is real but not tradable at these costs.
 
 ## The result
+
+**Note, 2026-12-09 (#2302): rerun with quoted spreads, still rejected.** From 2013 on, each stock pays its quoted spread, about 2.5 bp for the median stock, and no longer an estimate from daily ranges (`registry/README.md`, *Universes*). Over the whole test, the costs are 24.5% of the starting capital, against 122.4% before. The Sharpe ratio is +0.09, against −0.52, and the return a year is 1.0%, against −12.6%. Buy-and-hold has a Sharpe ratio of +0.88. The DSR is 0.325 over 2 trials, against 0.000. The test now ends on 2026-12-08. The numbers below are from the earlier runs.
 
 The test: `uv run python scripts/backtest.py pead-sp100-next-announcement --family`, after `since(earnings)` was added to the grammar in #2356. It ran on Yahoo Finance and Alpha Vantage daily bars, Wikipedia's `sp100` index history, SEC EDGAR 8-K Item 2.02 releases and real-time `sec-xbrl` `eps_diluted_q` filings, from 2011-11-29 to 2026-12-08 (3,778 trading days). Idle cash earns FRED's three-month bill rate, and fills pay IBKR costs and the harness's estimated spreads, then UK tax.
 
