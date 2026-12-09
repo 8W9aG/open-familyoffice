@@ -87,3 +87,15 @@ def test_step_reads_its_parameters():
     assert _orders([_contract(0.55)], _bars(0.03, count=4), **params) == []
     assert _orders([_contract(0.62)], _bars(0.01, count=4), **params) == []
     assert _orders([_contract(0.62)], _bars(0.03, count=4)) == []  # lookback 7 needs 8 closes
+
+
+def test_step_reads_the_high_of_the_band():
+    assert _orders([_contract(0.68)], _bars(0.06)) == [Order("M", YES, m.STAKE)]
+    assert _orders([_contract(0.68)], _bars(0.06), high=0.65) == []
+
+
+def test_step_reads_the_last_trade():
+    old = _contract(0.5)
+    c = Contract("M", old.series, old.opened, old.closes,
+                 (*old.trades, Trade(AT - DAY / 4, 0.9, 5, True)), None, None)  # fmt: skip
+    assert _orders([c], _bars(0.06)) == []  # the last trade, at 90c, is above the band
