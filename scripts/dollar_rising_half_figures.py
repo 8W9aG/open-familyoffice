@@ -97,7 +97,7 @@ def quarters(lines: list[dict]) -> str:  # long-function: one animated figure, i
     sp = _first(lines, "split", span="all")
     fig = Figure(
         [f"In the {sp['n_fell']} quarters after the dollar fell, the coins returned "
-         f"{_pct(sp['mean_fell'])} on average; in the {sp['n_rose']}",
+         f"{_pct(sp['mean_fell'])} on average. In the {sp['n_rose']}",
          f"after it rose, {_pct(sp['mean_rose'])}. The medians are "
          f"{_pct(sp['median_fell'])} and {_pct(sp['median_rose'])}"],
         ["Each quarter's return on the rule's book of BTC and ETH at full size, net of costs, "
@@ -276,7 +276,7 @@ def sizes(lines: list[dict]) -> str:
          "and of the same book at its mean size each quarter, with no gate. A size of 0 is the "
          "parent; 0.5 is the rule. Not trials"],
         "Two lines over the size after a rise, from 0 to 1. The gated line falls from about "
-        "1.36 at 0 and 1.39 at 0.25 to 1.10 at 1. The flat line stays near 1.10 to 1.17. The "
+        "1.35 at 0 and 1.39 at 0.25 to 1.10 at 1. The flat line stays near 1.10 to 1.17. The "
         "two meet at a size of 1, where there is no gate.",
     )  # fmt: skip
     (panel,) = columns(fig, 1, 60, fig.body_top + 24, 240, (-0.05, 1.05), (1.0, 1.45),

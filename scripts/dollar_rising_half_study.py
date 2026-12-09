@@ -149,6 +149,7 @@ def lab(recorded: dict[str, Any]) -> Lab:  # pragma: no cover (harness and local
     Raises:
         SystemExit: The rule's net run differs from the record.
     """
+    # The recorded run's venue, tax regime and time, so the market is the record's.
     registry = units.load()
     unit = registry.strategies[UNIT]
     settings = Settings(VENUES["ibkr-us-stocks"], "uk")
@@ -156,6 +157,7 @@ def lab(recorded: dict[str, Any]) -> Lab:  # pragma: no cover (harness and local
     at = datetime.fromisoformat(recorded["run"])
     m = strategy_market(registry, data, unit, at, settings)
     policy = strategy_policy(registry, unit, data, targets_for(unit), settings.feed)
+    # The spy keeps each quarter's targets, which the other runs resize (dm.plan_of).
     seen: dict[str, dict[str, float]] = {}
 
     def spy(now: datetime, drifted: dict[str, float]) -> dict[str, float]:
@@ -173,6 +175,7 @@ def lab(recorded: dict[str, Any]) -> Lab:  # pragma: no cover (harness and local
         return targets
 
     rule = simulate(m, spy, settings.venue, settings.capital, unit.horizon)
+    # The study stops when its run is not the recorded backtest.
     worst = max(abs(a - b[1]) for a, b in zip(rule.returns, recorded["series"], strict=True))
     if worst > TOLERANCE:
         raise SystemExit(f"the rule's run differs from the recorded backtest by {worst:.2e}")
@@ -341,9 +344,14 @@ def gap_lines(runs: dict[str, Run], bills: list[float]) -> list[dict[str, Any]]:
         The ``attribution`` line, then one ``bootstrap`` line for each comparison.
     """
     returns = {k: list(v.returns) for k, v in runs.items()}
-    out: list[dict[str, Any]] = [{"experiment": "attribution", "chain": list(CHAIN),
-                                  "steps": mm.attribution(returns, CHAIN),
-                                  "total_log_gap": mm.log_gap(returns["rule"], returns["btc"])}]
+    out: list[dict[str, Any]] = [
+        {
+            "experiment": "attribution",
+            "chain": list(CHAIN),
+            "steps": mm.attribution(returns, CHAIN),
+            "total_log_gap": mm.log_gap(returns["rule"], returns["btc"]),
+        }
+    ]
     excess = {k: [r - b for r, b in zip(v, bills, strict=True)] for k, v in returns.items()}
     for other in ("control", "full", "parent", "inverted", "equal-daily", "btc"):
         got = mm.sharpe_gap(excess["rule"], excess[other], block=BLOCK, replicates=REPLICATES,
@@ -381,11 +389,18 @@ def placebo_line(lab_: Lab, runs: dict[str, Run], bills: list[float]) -> dict[st
     for order in dm.rolled(lab_.rose):
         run = lab_.sized(dm.gate_sizes(order, HALF))
         shifted.append(cm.risk(list(run.returns), bills, dd_se=False)["excess_sharpe"])
-    return {"experiment": "placebo", "draws": DRAWS, "seed": SEED + 1, "sharpe": rule_sr,
-            "log_gap": rule_gap, "sharpes": dm.rank_share(rule_sr, sharpes),
-            "gaps": dm.rank_share(rule_gap, gaps), "shifted": dm.rank_share(rule_sr, shifted),
-            "shifted_values": [round(s, 5) for s in shifted],
-            "values": [[round(s, 5), round(g, 5)] for s, g in zip(sharpes, gaps, strict=True)]}
+    return {
+        "experiment": "placebo",
+        "draws": DRAWS,
+        "seed": SEED + 1,
+        "sharpe": rule_sr,
+        "log_gap": rule_gap,
+        "sharpes": dm.rank_share(rule_sr, sharpes),
+        "gaps": dm.rank_share(rule_gap, gaps),
+        "shifted": dm.rank_share(rule_sr, shifted),
+        "shifted_values": [round(s, 5) for s in shifted],
+        "values": [[round(s, 5), round(g, 5)] for s, g in zip(sharpes, gaps, strict=True)],
+    }
 
 
 def size_lines(lab_: Lab, bills: list[float]) -> list[dict[str, Any]]:  # pragma: no cover
@@ -437,8 +452,14 @@ def summary_lines(runs: dict[str, Run], bills: list[float]) -> list[dict[str, An
     rule = cm.risk(list(runs["rule"].returns), bills, dd_se=False)["excess_sharpe"]
     control = cm.risk(list(runs["control"].returns), bills, dd_se=False)["excess_sharpe"]
     for span, sharpe in (("rule", rule), ("rule over control", rule - control)):
-        out.append({"experiment": "paper_trade", "span": span, "sharpe": sharpe,
-                    "years": cm.paper_trade_years(sharpe) if sharpe > 0 else None})
+        out.append(
+            {
+                "experiment": "paper_trade",
+                "span": span,
+                "sharpe": sharpe,
+                "years": cm.paper_trade_years(sharpe) if sharpe > 0 else None,
+            }
+        )
     return out
 
 
