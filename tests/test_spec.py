@@ -709,7 +709,9 @@ def test_since_reads_days_from_a_spinco_event_causally():
     ages = {Source("since", "distribution.A"): [10.0, 45.0]}
     assert read({"since": {"event": "distribution"}}, {"A": [1.0]}, series=ages) == 45.0
     assert read({"since": {"event": "distribution"}}, {"A": [1.0]}, series=ages, back=1) == 10.0
-    with pytest.raises(spec.SpecError, match=r"^rule.score.since.event: one of distribution$"):
+    with pytest.raises(
+        spec.SpecError, match=r"^rule.score.since.event: one of distribution, earnings$"
+    ):
         spec.node({"since": {"event": "merger"}}, P, "rule.score")
 
     d0 = datetime(2025, 1, 10, tzinfo=UTC).timestamp()
@@ -760,6 +762,54 @@ def test_since_reads_days_from_a_spinco_event_causally():
                         portfolios={})  # fmt: skip
     found = Data(delisted, {av: price_bars, ev: event_bars})
     assert found.since("SPINCO-42", "distribution") == got
+
+
+def test_since_earnings_counts_days_from_the_latest_release(monkeypatch):
+    from open_familyoffice import strategies
+    from open_familyoffice.strategies import Data
+    from open_familyoffice.units import Dataset, Registry, Strategy, Ticker
+
+    ds = {
+        k: Dataset(k, k, "D", "p", "https://example.org/", "free", ("daily",), "free", "raw")
+        for k in ("prices", "sec-edgar", "sec-xbrl")
+    }
+    own = (Source("prices", "A"), Source("sec-edgar", "1"), Source("sec-xbrl", "1"))
+    reg = Registry(ds, {"A": Ticker("A", "A", "equities", "X", True, "USD", own)}, {}, {})
+    price_bars = [
+        Bar("2025-01-05T21:00:00+00:00", {"Close": 10.0}),  # before any release
+        Bar("2025-01-10T21:00:00+00:00", {"Close": 10.5}),  # the first release's close
+        Bar("2025-01-12T21:00:00+00:00", {"Volume": 5.0}),  # no Close: skipped
+        Bar("2025-01-15T21:00:00+00:00", {"Close": 11.0}),  # 5 days after it
+        Bar("2025-04-14T21:00:00+00:00", {"Close": 12.0}),  # 4 days after the second
+    ]
+    releases = [
+        Bar("2025-01-10T21:00:00+00:00", {"value": 0.2}),
+        Bar("2025-04-10T21:00:00+00:00", {"value": -0.1}),
+    ]
+    data = Data(reg, {Source("prices", "A"): price_bars})
+    asked = []
+    monkeypatch.setattr(Data, "earnings", lambda _, t, f: asked.append((t, f)) or releases)
+    got = data.since("A", "earnings")
+    assert asked == [("A", "change")]  # each release with a seasonal change, not only SUE
+    assert [(b.time, b.values["days"]) for b in got] == [
+        ("2025-01-10T21:00:00+00:00", pytest.approx(0.0)),
+        ("2025-01-15T21:00:00+00:00", pytest.approx(5.0)),
+        ("2025-04-14T21:00:00+00:00", pytest.approx(4.0)),
+    ]
+    monkeypatch.setattr(Data, "earnings", lambda *_: [])
+    assert data.since("A", "earnings") == []
+
+    # A rule that reads only since(earnings) still pulls the releases and the EPS filings.
+    rule = spec.check({"score": {"since": {"event": "earnings"}},
+                       "sizing": {"weights": "equal", "side": "long"}}, P)  # fmt: skip
+    assert spec.events(rule) == {"earnings"} and spec.earnings_fields(rule) == set()
+    s = Strategy("s", "S", "D", "daily", "live", ("A",), (), P, rule=rule)
+    needed = strategies.filed(reg, s)
+    assert Source("sec-edgar", "1") in needed and Source("sec-xbrl", "1.eps_diluted_q") in needed
+    plain = Strategy("p", "P", "D", "daily", "live", ("A",), (), P,
+                     rule=spec.check({"score": PRICE, "sizing": {"weights": "equal",
+                                                             "side": "long"}}, P))  # fmt: skip
+    assert Source("sec-edgar", "1") not in strategies.filed(reg, plain)
 
 
 # Insider trades and windowed sum (#908; Lakonishok & Lee 2001 #910; Cohen et al. 2012 #911)

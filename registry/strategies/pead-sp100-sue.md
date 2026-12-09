@@ -6,7 +6,7 @@ Draw `draw-1202041143`: an explore draw for a daily strategy in the equities mar
 
 - **Claim:** Stock prices drift in the direction of an earnings surprise.
 - **Rule:** Each day, hold in equal shares the top 10 S&P 100 members by positive standardised unexpected earnings.
-- **Result:** Sharpe +0.53 against 1/N's +0.81 from 2016 to 2026, with a drawdown of 27% against 35%; candidate.
+- **Result:** Sharpe +0.53 against 1/N's +0.74 from 2011 to 2026, with a drawdown of 31% against 38%; rejected.
 
 ## The claim
 
@@ -83,6 +83,8 @@ Turnover was 0.8% a trading day, mean gross exposure was 22.1%, and costs summed
 **The thesis did not hold.** Every refutation condition triggered: mean excess return over `1/N` was negative both full-sample (−0.000294/period) and during the active 2011–2026 era (−5.67%/yr), net Sharpe trailed `1/N` (+0.33 vs +0.79 active; +0.57 vs +0.76 full), daily rebalancing costs took 73% of gross Sharpe, and even before costs the top SUE decile slightly lagged the average S&P 100 earnings release (−0.22% over 60 days, `t = −0.24`). This aligns directly with McLean & Pontiff (2016) post-publication decay and Bernard & Thomas's own finding that PEAD was weakest in large, liquid firms.
 
 **Update after #1353:** Trimming pre-SUE years starts the backtest on 2016-08-19 (2,629 periods, 97.9% time in market on the current Volume's Item 2.02 and `eps_diluted_q` data). The verdict stays **`candidate`** (net CAGR +16.5%/yr, net Sharpe +1.12 vs buy-and-hold +1.48 and 1/N +1.56, DSR 1.000, StepM does not clear excess after costs and tax).
+
+**Update on 2026-12-09 (draw `draw-1209075517`):** `pead-sp100-next-announcement` revises this unit, so the family has 2 trials. The rerun gives the same returns from 2011-11-28 to 2026-12-08 (net Sharpe +0.53 against 1/N's +0.74, drawdown 31% against 38%). The deflated Sharpe ratio falls from 0.981 over 1 trial to **0.709 over 2 trials**, below 0.95. So the verdict changes from `candidate` to **`rejected`**. StepM and the excess after costs and tax failed before and still fail.
 
 ## What it did without
 

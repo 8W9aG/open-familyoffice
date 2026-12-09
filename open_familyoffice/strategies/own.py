@@ -21,7 +21,9 @@ from open_familyoffice import (
 )
 from open_familyoffice import earnings as pead
 from open_familyoffice.spec import (
+    EARNINGS,
     earnings_fields,
+    events,
     filed_fields,
     indexes,
     insider_fields,
@@ -150,7 +152,7 @@ def filed(registry: Registry, strategy: Strategy) -> list[Source]:
         found += [Source(INSIDERS, cik) for cik in iciks]
     found += _ticker_series(registry, strategy)
     found += _narrative_sources(strategy, ciks)
-    if earnings_fields(strategy.rule):
+    if earnings_fields(strategy.rule) or EARNINGS in events(strategy.rule):
         eciks = [c for t in strategy.tickers if (c := _own(registry, t, EDGAR))]
         found += [Source(EDGAR, cik) for cik in eciks]
         seen = set(found)
