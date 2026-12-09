@@ -6,7 +6,7 @@ A pre-registered single trial for `#800`, from `docs/literature/narrative-and-nu
 
 - **Claim:** Translating dated 10-Ks into Damodaran's DCF drivers with a language model beats buying and holding the same stocks.
 - **Rule:** Each week hold up to 5 of 20 S&P 100 stocks with at least 15% upside to a fixed DCF, revising inputs only on 10-Ks and 8-K earnings dates.
-- **Result:** Sharpe +0.62 against buy-and-hold's +0.85 from 2020 to 2026, with a −51.5% drawdown and live paper trade started; rejected.
+- **Result:** Sharpe +0.70 against buy-and-hold's +0.85 from 2020 to 2026, with a drawdown of 51% against 27%; candidate.
 
 ## The rule and pre-registered trial choices
 
@@ -19,6 +19,8 @@ A pre-registered single trial for `#800`, from `docs/literature/narrative-and-nu
 - **Trial choices (`#7`):** Every DCF parameter and `model.prompt_version` is hashed in the strategy fingerprint. Any prompt revision or parameter change is a new recorded trial.
 
 ## Backtest result
+
+**Note, 2026-12-09 (#2302): rerun with quoted spreads, now a candidate, not rejected.** From 2013 on, each stock pays its quoted spread, about 2.5 bp for the median stock, and no longer an estimate from daily ranges (`registry/README.md`, *Universes*). Over the whole test, the costs are 3.3% of the starting capital, against 56.7% before. The Sharpe ratio is +0.70, against +0.63, and the return a year is 24.8%, against 21.8%. Buy-and-hold has a Sharpe ratio of +0.85. The DSR is 0.964 over 1 trial, against 0.949. The test now ends on 2026-12-08. The numbers below are from the earlier runs.
 
 `uv run python scripts/backtest.py narrative-dcf-sp100 --verbose`, from 2020-02-04 to 2026-12-07 (1,720 trading days, 1 trial): **`rejected`**.
 

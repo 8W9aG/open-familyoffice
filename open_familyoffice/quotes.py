@@ -4,10 +4,10 @@ The harness estimates each month's spread from daily ranges (``spreads.py``). A 
 estimate is mostly volatility when the true spread is tiny. It puts SPY at 25 to 45 basis
 points, where its quoted spread is under one. On hourly bars, it puts GLD at about 10 basis
 points and EURUSD at about 3, where the quoted spread is 1 (#1175). So the ticker of a
-liquid fund or of a currency pair can give its quoted spread in the registry. It names the
-page that states the spread and the day it was read. The spread holds from ``since``. Before
-decimalisation, a spread was a sixteenth or an eighth of a dollar, so the estimate stays for
-the months before ``since``.
+liquid fund, a large stock (#2302) or a currency pair can give its quoted spread in the
+registry. It names the page that states the spread and the day it was read. The spread holds
+from ``since``. Before decimalisation, a spread was a sixteenth or an eighth of a dollar, so
+the estimate stays for the months before ``since``.
 """
 
 from __future__ import annotations

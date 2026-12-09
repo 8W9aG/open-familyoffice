@@ -6,7 +6,7 @@ Draw `draw-1203101829`: an explore draw for a quarterly strategy in the equities
 
 - **Claim:** S&P 100 stocks whose total assets grew least over the past year beat the whole universe.
 - **Rule:** Each quarter, hold in equal shares the ten S&P 100 members with the lowest year-on-year growth in total assets, as filed by then.
-- **Result:** Sharpe +0.68 against buy-and-hold's +0.85 from 2010 to 2026, with a drawdown of 35% against 32%; candidate.
+- **Result:** Sharpe +0.64 against buy-and-hold's +0.83 from 2010 to 2026, with a drawdown of 39% against 31%; candidate.
 
 ## The claim
 
@@ -37,6 +37,8 @@ Expected: a fully invested book with a Sharpe ratio above 1/N's and a verdict be
 Refuted: a Sharpe ratio at or below 1/N's, or a verdict of `rejected`. The asset-growth effect is known to be weaker among large companies than among small ones, and the period from 2016 favoured fast-growing large companies, so the ten slowest growers may lag 1/N. That would refute the claim.
 
 ## The result
+
+**Note, 2026-12-09 (#2302): rerun with quoted spreads, still a candidate.** From 2013 on, each stock pays its quoted spread, about 2.5 bp for the median stock, and no longer an estimate from daily ranges (`registry/README.md`, *Universes*). Over the whole test, the costs are 8.8% of the starting capital, against 61.5% before. The Sharpe ratio is +0.64, against +0.60, and the return a year is 13.1%, against 12.1%. Buy-and-hold has a Sharpe ratio of +0.83. The DSR is 0.996 over 1 trial, against 0.993. The test now ends on 2026-12-08. The numbers below are from the earlier runs.
 
 `uv run python scripts/backtest.py asset-growth-sp100`, from 2010-01-05 to 2026-12-02 (4,254 periods): **`candidate`**. The deflated Sharpe ratio is 0.997 over 1 trial, against the level of 0.95.
 

@@ -6,7 +6,7 @@ One of a family of two pre-registered trials. It is `har-vol-managed-open` with 
 
 - **Claim:** The overnight count of news about a stock improves its variance forecast enough to raise the net Sharpe ratio.
 - **Rule:** At each open, hold each S&P 100 member at 1.5/N times min(1, 0.0000825 over its forecast variance).
-- **Result:** Net Sharpe −0.148 against SPY's 0.781 (2024-01-03 to 2026-12-07), drawdown −13.16% against −19.80%; rejected.
+- **Result:** Sharpe +0.41 against buy-and-hold's +0.77 from 2024 to 2026, with a drawdown of 12% against 20%; rejected.
 
 ## The claim
 
@@ -37,6 +37,8 @@ Expected: a higher net Sharpe ratio or a smaller drawdown than `har-vol-managed-
 
 ## The result
 
+**Note, 2026-12-09 (#2302): rerun with quoted spreads, still rejected.** From 2013 on, each stock pays its quoted spread, about 2.5 bp for the median stock, and no longer an estimate from daily ranges (`registry/README.md`, *Universes*). Over the whole test, the costs are 17.5% of the starting capital, against 34.2% before. The Sharpe ratio is +0.41, against −0.15, and the return a year is 8.2%, against 2.4%. Buy-and-hold has a Sharpe ratio of +0.77. The DSR is 0.754 over 2 trials, against 0.391. The test now ends on 2026-12-08. The numbers below are from the earlier runs.
+
 The test has 735 daily periods, with IBKR costs, estimated spreads, margin interest and UK tax.
 
 **Verdict: rejected.** It fails the deflated Sharpe ratio (DSR 0.391 against 0.95), StepM on alpha, and the excess over SPY after costs and tax.
@@ -58,7 +60,7 @@ The test has 735 daily periods, with IBKR costs, estimated spreads, margin inter
 
 ## What it did without
 
-- **Quoted spreads.** The harness estimates each stock's spread from daily ranges, which is probably too high for large stocks (#2302).
+- **Current quoted spreads.** The harness uses one quoted spread from 2013 for each stock (#2302).
 - **Some members.** On the first day, it has 93 S&P 100 members. Most of the others, such as JNJ and PG, had no full news history.
 - **Delisted stocks.** The universe has only stocks that still trade.
 - **A crisis.** The period has none of the harness's crisis windows.

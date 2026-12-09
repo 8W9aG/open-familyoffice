@@ -6,7 +6,7 @@ Draw `draw-1208232331`: a revise draw for a quarterly strategy in the equities m
 
 - **Claim:** S&P 100 stocks with Graham's 10-year earnings and dividend record beat the universe when ranked by dividend yield and momentum.
 - **Rule:** Each quarter, hold in equal shares the 20 members with the record that have the highest sum of yield and momentum percentiles.
-- **Result:** Sharpe +0.50 against 1/N's +0.61 from 2016 to 2026, with a drawdown of 37% against 38%; rejected.
+- **Result:** Sharpe +0.55 against buy-and-hold's +0.82 from 2016 to 2026, with a drawdown of 37% against 34%; rejected.
 
 ## What failed before
 
@@ -57,6 +57,8 @@ Refuted: a Sharpe ratio at or below 1/N's, a mean excess over the benchmark at o
 The first run finished on an incomplete dividend series. `sec-xbrl` read only the tag for dividends declared. KO, JNJ, IBM, HD, HON, EMR, NEE and SO tag only the dividends paid for a year, so they had no series and could not pass the record. I saw this in the log of the pulls, and deleted the run's record without reading its result. #2306 added the second tag and merged first. The rule and its parameters didn't change. The result below is the first one I read.
 
 ## The result
+
+**Note, 2026-12-09 (#2302): rerun with quoted spreads, still rejected.** From 2013 on, each stock pays its quoted spread, about 2.5 bp for the median stock, and no longer an estimate from daily ranges (`registry/README.md`, *Universes*). Over the whole test, the costs are 1.5% of the starting capital, against 13.1% before. The Sharpe ratio is +0.55, against +0.50, and the return a year is 11.0%, against 10.2%. Buy-and-hold has a Sharpe ratio of +0.82. The DSR is 0.872 over 4 trials, against 0.849. The test now ends on 2026-12-08. The numbers below are from the earlier runs.
 
 `scripts/backtest.py graham-record-yield-momentum --family`, from 2016-04-04 to 2026-12-07 (2,686 periods): **`rejected`**. The deflated Sharpe ratio is 0.849 over the family's 4 trials, against the level of 0.95. StepM and the excess after costs and tax failed too.
 

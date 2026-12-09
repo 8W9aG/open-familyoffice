@@ -49,28 +49,10 @@ SYMBOLS_2013 = {
     "WBA": "WAG",
 }
 # No row in the file, or a row of another company: DD, DELL, DOW and SNDK.
-STAND_INS = frozenset(
-    [
-        "ACN",
-        "AMT",
-        "ANET",
-        "AVGO",
-        "COV",
-        "DD",
-        "DELL",
-        "DOW",
-        "DWDP",
-        "GEV",
-        "KHC",
-        "PLTR",
-        "PYPL",
-        "SLB",
-        "SNDK",
-        "SPG",
-        "UBER",
-        "WY",
-    ]
-)
+STAND_INS = frozenset({
+    "ACN", "AMT", "ANET", "AVGO", "COV", "DD", "DELL", "DOW", "DWDP", "GEV", "KHC", "PLTR",
+    "PYPL", "SLB", "SNDK", "SPG", "UBER", "WY",
+})  # fmt: skip
 ENDED = frozenset({"HSH", "MER"})  # their prices end before SINCE, so they need no quote
 
 

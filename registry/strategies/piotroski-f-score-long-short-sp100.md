@@ -17,6 +17,8 @@ A pre-registered trial for `#811`, from `docs/literature/piotroski-f-score.md`, 
 
 ## Backtest result
 
+**Note, 2026-12-09 (#2302): rerun with quoted spreads, still rejected.** From 2013 on, each stock pays its quoted spread, about 2.5 bp for the median stock, and no longer an estimate from daily ranges (`registry/README.md`, *Universes*). The strategy never trades, so its returns did not change.
+
 `uv run python scripts/backtest.py piotroski-f-score-sp100 --family --verbose`, from 2010-10-04 to 2026-12-04 (4,068 periods, 2 trials in family): **`rejected`**.
 
 | Metric | Strategy, net | Buy and hold (cash) |

@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 471" width="760" height="471" role="img">
-<title>Three lines over 36 months. The line before costs ends at 117 bp, the line after the spread at −5 bp, and the line after all costs at −115 bp.</title>
+<title>Three lines over 36 months. The line before costs ends at 118 bp, the line after the spread at 111 bp, and the line after all costs at 17 bp.</title>
 <style>:root{--surface:#fcfcfb;--ink:#0b0b0b;--ink2:#52514e;--muted:#6b6a66;--neutral:#8a8985;--wash:#d9d8d2;--grid:#e8e7e2;--axis:#bdbcb5;--c1:#2a78d6;--c2:#eb6834;--c3:#1baf7a}@media (prefers-color-scheme: dark){:root{--surface:#1a1a19;--ink:#f0efec;--ink2:#c3c2b7;--muted:#a3a299;--neutral:#8f8e86;--wash:#3f3f3b;--grid:#2c2c2a;--axis:#55554f;--c1:#3987e5;--c2:#d95926;--c3:#199e70}}
 .bg{fill:var(--surface)}
 text{font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;fill:var(--ink2);font-size:12px}
@@ -29,35 +29,31 @@ text{font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetic
 .sneutral{stroke:var(--neutral)}.swash{stroke:var(--wash)}
 </style>
 <rect class="bg" width="760" height="471" rx="10"/>
-<text x="20.0" y="30.0" class="title">Before costs the news count earned 117 bp in three years,</text>
-<text x="20.0" y="53.0" class="title">and after all costs it lost 115 bp</text>
+<text x="20.0" y="30.0" class="title">Before costs the news count earned 118 bp in three years,</text>
+<text x="20.0" y="53.0" class="title">and after all costs it lost 17 bp</text>
 <text x="20.0" y="73.0" class="sub">The sum so far of the daily returns of the book with the news count less those of the</text>
 <text x="20.0" y="91.0" class="sub">book without it, at the end of each month</text>
 <path class="grid" d="M78.0 373.0L598.0 373.0"/>
-<text x="71.0" y="377.0" class="small" text-anchor="end">−150</text>
-<path class="grid" d="M78.0 334.7L598.0 334.7"/>
-<text x="71.0" y="338.7" class="small" text-anchor="end">−100</text>
-<path class="grid" d="M78.0 296.3L598.0 296.3"/>
-<text x="71.0" y="300.3" class="small" text-anchor="end">−50</text>
+<text x="71.0" y="377.0" class="small" text-anchor="end">−50</text>
+<path class="grid" d="M78.0 315.5L598.0 315.5"/>
+<text x="71.0" y="319.5" class="small" text-anchor="end">0</text>
 <path class="grid" d="M78.0 258.0L598.0 258.0"/>
-<text x="71.0" y="262.0" class="small" text-anchor="end">0</text>
-<path class="grid" d="M78.0 219.7L598.0 219.7"/>
-<text x="71.0" y="223.7" class="small" text-anchor="end">50</text>
-<path class="grid" d="M78.0 181.3L598.0 181.3"/>
-<text x="71.0" y="185.3" class="small" text-anchor="end">100</text>
+<text x="71.0" y="262.0" class="small" text-anchor="end">50</text>
+<path class="grid" d="M78.0 200.5L598.0 200.5"/>
+<text x="71.0" y="204.5" class="small" text-anchor="end">100</text>
 <path class="grid" d="M78.0 143.0L598.0 143.0"/>
 <text x="71.0" y="147.0" class="small" text-anchor="end">150</text>
-<path class="line sneutral" d="M78.0 258.0L598.0 258.0"/>
+<path class="line sneutral" d="M78.0 315.5L598.0 315.5"/>
 <text x="78.0" y="135.0" class="head">Sum of the daily differences, bp</text>
-<path class="line sc3" d="M78.0 261.7L92.9 266.4L107.7 264.4L122.6 258.1L137.4 256.4L152.3 254.7L167.1 241.1L182.0 243.1L196.9 236.4L211.7 247.8L226.6 251.3L241.4 251.8L256.3 263.4L271.1 262.0L286.0 253.3L300.9 244.9L315.7 238.0L330.6 233.1L345.4 230.2L360.3 222.5L375.1 217.1L390.0 214.7L404.9 216.3L419.7 210.0L434.6 188.4L449.4 185.3L464.3 187.3L479.1 175.7L494.0 177.0L508.9 178.5L523.7 160.4L538.6 166.0L553.4 173.7L568.3 170.8L583.1 167.3L598.0 168.6"/>
-<circle class="fc3" cx="598.0" cy="168.6" r="4"/>
-<text x="606.0" y="172.6" class="small">Before costs: 117</text>
-<path class="line sc1" d="M78.0 264.1L92.9 271.7L107.7 271.4L122.6 268.3L137.4 270.4L152.3 270.8L167.1 260.3L182.0 264.7L196.9 262.0L211.7 278.0L226.6 284.9L241.4 287.5L256.3 301.8L271.1 301.1L286.0 295.8L300.9 289.1L315.7 285.5L330.6 280.5L345.4 282.8L360.3 274.3L375.1 269.5L390.0 269.1L404.9 271.5L419.7 270.1L434.6 250.1L449.4 248.6L464.3 255.7L479.1 247.9L494.0 250.8L508.9 254.1L523.7 239.5L538.6 246.3L553.4 258.1L568.3 258.8L583.1 259.5L598.0 261.8"/>
-<circle class="fc1" cx="598.0" cy="261.8" r="4"/>
-<text x="606.0" y="265.8" class="small">After the spread: −5</text>
-<path class="line sc2" d="M78.0 265.5L92.9 275.3L107.7 275.6L122.6 274.3L137.4 278.9L152.3 281.7L167.1 274.7L182.0 281.2L196.9 282.2L211.7 301.4L226.6 311.0L241.4 315.8L256.3 331.7L271.1 331.7L286.0 330.4L300.9 326.3L315.7 325.1L330.6 320.7L345.4 328.0L360.3 318.6L375.1 314.8L390.0 315.9L404.9 318.7L419.7 320.5L434.6 302.5L449.4 303.6L464.3 315.5L479.1 310.8L494.0 315.1L508.9 320.4L523.7 309.9L538.6 317.4L553.4 333.5L568.3 337.5L583.1 343.0L598.0 346.0"/>
-<circle class="fc2" cx="598.0" cy="346.0" r="4"/>
-<text x="606.0" y="350.0" class="small">After all costs: −115</text>
+<path class="line sc3" d="M78.0 321.1L92.9 328.0L107.7 325.1L122.6 315.6L137.4 313.1L152.3 310.5L167.1 290.1L182.0 293.2L196.9 283.1L211.7 300.2L226.6 305.4L241.4 306.1L256.3 323.7L271.1 321.5L286.0 308.5L300.9 295.8L315.7 285.5L330.6 278.2L345.4 273.8L360.3 262.2L375.1 254.1L390.0 250.5L404.9 252.9L419.7 243.5L434.6 211.1L449.4 206.5L464.3 209.4L479.1 192.1L494.0 194.1L508.9 196.2L523.7 169.1L538.6 177.6L553.4 189.0L568.3 184.6L583.1 179.4L598.0 180.0"/>
+<circle class="fc3" cx="598.0" cy="180.0" r="4"/>
+<text x="606.0" y="184.0" class="small">Before costs: 118</text>
+<path class="line sc1" d="M78.0 321.3L92.9 328.5L107.7 325.7L122.6 316.5L137.4 314.4L152.3 312.0L167.1 291.9L182.0 295.3L196.9 285.6L211.7 302.9L226.6 308.5L241.4 309.4L256.3 327.2L271.1 325.1L286.0 312.4L300.9 299.9L315.7 289.7L330.6 282.3L345.4 278.6L360.3 266.9L375.1 258.8L390.0 255.4L404.9 257.7L419.7 248.7L434.6 216.5L449.4 212.0L464.3 215.4L479.1 198.3L494.0 200.2L508.9 202.4L523.7 175.5L538.6 184.0L553.4 195.9L568.3 191.8L583.1 186.9L598.0 187.5"/>
+<circle class="fc1" cx="598.0" cy="187.5" r="4"/>
+<text x="606.0" y="191.5" class="small">After the spread: 111</text>
+<path class="line sc2" d="M78.0 323.4L92.9 333.8L107.7 331.8L122.6 325.4L137.4 326.8L152.3 328.1L167.1 312.8L182.0 319.2L196.9 314.8L211.7 336.7L226.6 346.1L241.4 349.9L256.3 369.8L271.1 368.6L286.0 361.3L300.9 352.1L315.7 345.0L330.6 338.2L345.4 341.1L360.3 327.8L375.1 320.8L390.0 319.2L404.9 321.7L419.7 316.6L434.6 286.8L449.4 285.4L464.3 294.7L479.1 281.4L494.0 284.9L508.9 289.4L523.7 267.5L538.6 276.6L553.4 293.6L568.3 293.2L583.1 294.0L598.0 295.7"/>
+<circle class="fc2" cx="598.0" cy="295.7" r="4"/>
+<text x="606.0" y="299.7" class="small">After all costs: 17</text>
 <text x="78.0" y="389.0" class="small" text-anchor="middle">2024</text>
 <text x="256.3" y="389.0" class="small" text-anchor="middle">2025</text>
 <text x="434.6" y="389.0" class="small" text-anchor="middle">2026</text>

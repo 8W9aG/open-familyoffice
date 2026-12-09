@@ -6,7 +6,7 @@ A pre-registered single trial for `#806`, from `docs/literature/value-investing-
 
 - **Claim:** Holding S&P 100 stocks priced well below the smaller of their earnings power value (EPV) and book value beats the universe.
 - **Rule:** Each quarter, hold in equal shares every S&P 100 member whose price is at most 75% of `min(EPV, book value)` per share.
-- **Result:** Sharpe +0.61 against 1/N's +0.73 and buy-and-hold's +0.82 from 2011 to 2026, with a −47.8% drawdown; candidate.
+- **Result:** Sharpe +0.66 against buy-and-hold's +0.81 from 2011 to 2026, with a drawdown of 48% against 33%; candidate.
 
 ## The rule and pre-registered trial choices
 
@@ -17,6 +17,8 @@ A pre-registered single trial for `#806`, from `docs/literature/value-investing-
 - **Trial choices (#7):** `cost_of_capital = 0.08` (the book shows 6%, 8% and 12%), `years = 5` (for EPV averaging and the 5-year franchise ROC check), `max_price_to_floor = 0.75`, and `near = 0.15` for the three-case report. Testing other rates or adding a franchise filter requires new recorded trials in the same family.
 
 ## Backtest result
+
+**Note, 2026-12-09 (#2302): rerun with quoted spreads, still a candidate.** From 2013 on, each stock pays its quoted spread, about 2.5 bp for the median stock, and no longer an estimate from daily ranges (`registry/README.md`, *Universes*). Over the whole test, the costs are 5.3% of the starting capital, against 49.8% before. The Sharpe ratio is +0.66, against +0.61, and the return a year is 17.5%, against 15.9%. Buy-and-hold has a Sharpe ratio of +0.81. The DSR is 0.995 over 1 trial, against 0.992. The test now ends on 2026-12-08. The numbers below are from the earlier runs.
 
 `uv run python scripts/backtest.py greenwald-epv-sp100 --verbose`, from 2011-04-04 to 2026-12-04 (3,942 periods, 1 trial): **`candidate`**.
 
