@@ -1,0 +1,30 @@
+name: Commodity ETFs after the broad dollar falls, held a quarter
+description: "After Akram (2008), who finds that a decline in the dollar leads to a surge in commodity prices. At the start of each quarter it holds DBA, DBB, DBE, USO and SLV, a fifth each, if FRED's nominal broad dollar index (DTWEXBGS, as known then) fell over its last 63 daily values, and holds bills if it rose. The one-quarter lead and the five ETFs are this test's choices, not the paper's. The benchmark is 1/N of the five held long. It is prelive: it trades nothing until promoted."
+horizon: quarterly
+status: prelive
+tickers: [DBA, DBB, DBE, USO, SLV]
+datasets:
+  - {dataset: fred, symbol: DTWEXBGS}
+parameters:
+  lookback: 63
+  zero: 0
+  fifth: 0.2
+rule:
+  score: price
+  when: return(series(fred.DTWEXBGS), lookback) < $zero
+  sizing:
+    weights: equal
+    side: long
+    cap: fifth
+source:
+  cite: Akram (2008)
+  sample_end: 2007-12-31
+  published: 2008-08-21
+wanted:
+  - dataset: continuous commodity futures with stated rolls
+    provider: Norgate Data
+    access: paid
+    cost: about USD 270 a year
+    adds: "Back-adjusted futures for energy, metals and grains from the 1980s, in place of ETFs from 2007, so the rule sees the dollar's falls of 1985 to 1988 and 2002 to 2007."
+    expected: "Several times as many quarterly signals, and a test over the paper's own years, 1990 to 2007, as well as after them."
+    impact: medium
