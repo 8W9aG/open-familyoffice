@@ -51,7 +51,8 @@ def chance(bars: Sequence[Bar], at: datetime, start: datetime, end: datetime,
         return None
     logs = [math.log(b.values["Close"]) for b in kept]
     by_hour = [0.0] * HOURS
-    for t, (a, b) in zip(times[1:], pairwise(logs), strict=True):
+    # The returns are one fewer than the closes, so a mutant of strict is equivalent.
+    for t, (a, b) in zip(times[1:], pairwise(logs), strict=True):  # pragma: no mutate
         by_hour[t.hour] += (b - a) ** 2 / days
     left = (end - at) // HOUR
     variance = sum(by_hour[(at + k * HOUR).hour] for k in range(left))
