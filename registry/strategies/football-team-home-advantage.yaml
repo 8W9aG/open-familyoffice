@@ -1,0 +1,17 @@
+name: Back the home team whose own home advantage is large
+description: "On the twelve registered divisions: E0 to E3, D1, D2, I1, I2, SP1, SP2, F2 and G1. A team's home advantage is its points per home match minus its points per away match over its last 19 home and 19 away league matches, in any of these divisions and seasons; a team with fewer has none. When the home team's home advantage is at least 1.0 points per match, it bets one unit, 1% of the bankroll, on the home team to win, at the best pre-match price among the individual bookmakers in football-data's files (not the Avg or Max summaries, and not the Betfair exchange). Draws, the away team and other matches aren't bet. The benchmark is cash. It is prelive: it trades nothing until promoted."
+horizon: weekly
+status: prelive
+tickers: [E0, E1, E2, E3, D1, D2, I1, I2, SP1, SP2, F2, G1]
+benchmark: cash
+parameters:
+  window: 19
+  min_advantage: 1.0
+  unit_stake: 0.01
+wanted:
+  - dataset: club-grounds
+    provider: Wikidata (the coordinates of each club's ground)
+    access: free
+    adds: The latitude and longitude of each club's home ground in E0 to E3, D1, D2, I1, I2, SP1, SP2, F2 and G1, so the distance that the away team travels to each match can be computed
+    expected: Measures a lasting cause of the home advantage in place of a noisy gap in points, so the rule backs home teams whose visitors travel far
+    impact: low
