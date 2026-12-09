@@ -66,4 +66,4 @@ The verdict is **rejected**. The rule held the five ETFs in 50% of the periods, 
 
 ## Literature issues opened
 
-- #2373: Akram (2008), commodity prices, interest rates and the dollar.
+- Issue #2373: Akram (2008), commodity prices, interest rates and the dollar.
