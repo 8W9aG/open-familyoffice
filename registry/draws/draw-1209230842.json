@@ -1,0 +1,37 @@
+{
+  "id": "draw-1209230842",
+  "drawn_at": "2026-12-09T23:08:42.147363+00:00",
+  "seed": 147363,
+  "kind": "strategies",
+  "mode": "explore",
+  "market": "prediction markets",
+  "horizon": "weekly",
+  "unit": null,
+  "notes": [],
+  "redraws": [
+    "market futures options: no registered dataset prices it",
+    "market options: no registered dataset prices it"
+  ],
+  "suggestions": {
+    "tickers": [
+      "POLYMARKET-US-ELECTIONS",
+      "POLYMARKET-BTC-DAILY",
+      "POLYMARKET-BTC-MONTHLY",
+      "KALSHI-GDP",
+      "KALSHI-PAYROLLS"
+    ],
+    "datasets": [
+      "polymarket",
+      "polymarket-prices",
+      "kalshi"
+    ],
+    "signals": [
+      "football-data",
+      "sec-insiders",
+      "sec-xbrl",
+      "databento-cme",
+      "french-library"
+    ]
+  },
+  "branch": "experiment/draw-1209230842"
+}
