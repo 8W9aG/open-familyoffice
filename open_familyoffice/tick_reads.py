@@ -14,7 +14,7 @@ from collections.abc import Iterable, Sequence
 from datetime import UTC, datetime, timedelta
 from typing import Any
 
-from open_familyoffice import feed, fetchers, vintages
+from open_familyoffice import actions, feed, fetchers, vintages
 from open_familyoffice import strategies as code
 from open_familyoffice.actions import basis
 from open_familyoffice.align import trading_date
@@ -345,5 +345,17 @@ def data_at(registry: Registry, store: Store, s: Strategy, at: datetime) -> code
         records = store.records(src) if timed else store.records(src, code.bars_of(src, s.horizon))
         return vintages.released(records, delay, timed, src.dataset in vintages.ESTIMATED)
 
+    def splits(src: Source) -> actions.Splits:
+        """The splits that ``src``'s bars carry at ``at`` (#2311).
+
+        Args:
+            src: The series.
+
+        Returns:
+            The splits, in ex-date order.
+        """
+        records = store.records(src, code.bars_of(src, s.horizon))
+        return actions.Carried(records, delays.get(src.dataset)).at(at)
+
     return code.Data(registry, {src: read(src) for src in code.reads(registry, s)}, first,
-                     now=at)  # fmt: skip
+                     now=at, splits=splits)  # fmt: skip

@@ -25,11 +25,11 @@ import importlib
 import math
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, field
-from datetime import datetime, timedelta
+from datetime import UTC, datetime, timedelta
 from typing import Any, cast
 
 from open_familyoffice import earnings as pead
-from open_familyoffice import factors, fxcarry, gdelt, spec, spincos, spinoffs
+from open_familyoffice import factors, fxcarry, gdelt, spec, spincos, spinoffs, xbrl
 from open_familyoffice.benchmarks import benchmark_tickers
 from open_familyoffice.betas import MARKET
 from open_familyoffice.cash import RISK_FREE
@@ -39,7 +39,7 @@ from open_familyoffice.paydates import DATASET as PAY_DATASET
 from open_familyoffice.schedule import DAILY, HOURLY, bar_horizon
 from open_familyoffice.spincos import DATASET as SPINCOS
 from open_familyoffice.spincos import DELISTED
-from open_familyoffice.store import Bar, Store
+from open_familyoffice.store import KNOWN, Bar, Store
 from open_familyoffice.strategies.own import DAILY_ONLY as DAILY_ONLY
 from open_familyoffice.strategies.own import EDGAR as EDGAR
 from open_familyoffice.strategies.own import HOURLY_ONLY as HOURLY_ONLY
@@ -77,6 +77,10 @@ class Data:
     _earnings: EarningsCache = field(default_factory=dict, repr=False, compare=False)
     # The time the rule reads at. A ticker whose prices have ended by then has no bars (#1393).
     now: datetime | None = None
+    # The splits that a price series' bars carry now (actions.Carried, #2311), or None.
+    splits: Callable[[Source], Sequence[tuple[datetime, float]]] | None = field(
+        default=None, repr=False, compare=False
+    )
     _spinoffs: dict[int, list[tuple[str, float]]] = field(
         default_factory=dict, init=False, repr=False, compare=False
     )
@@ -103,6 +107,11 @@ class Data:
     def filed(self, ticker: str, field: str) -> list[Bar]:
         """The bars of one field of a ticker's filings in ``sec-xbrl`` (#828).
 
+        A per-share value or a share count (``xbrl.PER_SHARE``, ``xbrl.SHARE_COUNTS``) is put
+        on the share basis of the ticker's closes (#2311). Each split that the closes carry
+        (:attr:`splits`) and that went ex after the value's filing divides a per-share value
+        and multiplies a share count. Then a price over a filed EPS reads no later split.
+
         Args:
             ticker: The ticker's id.
             field: The field, one of ``xbrl.NAMES``.
@@ -111,7 +120,14 @@ class Data:
             The bars, in time order, or none when the ticker has no such source.
         """
         cik = _own(self.registry, ticker, XBRL)  # None reads no series
-        return self.series.get(Source(XBRL, f"{cik}.{field}"), [])
+        bars = self.series.get(Source(XBRL, f"{cik}.{field}"), [])
+        per_share = field in xbrl.PER_SHARE
+        if not bars or self.splits is None or not (per_share or field in xbrl.SHARE_COUNTS):
+            return bars
+        splits = self.splits(self.registry.tickers[ticker].price_in(self.series))
+        if not splits:
+            return bars
+        return [_on_basis(bar, splits, per_share) for bar in bars]
 
     def text(self, ticker: str, field: str) -> list[Bar]:
         """One measure of a ticker's own 10-K and 10-Q text, at each filing (#1255).
@@ -498,3 +514,29 @@ def _ticker_delays(registry: Registry,
         for t in s.tickers:
             out[t] = delays.get(registry.tickers[t].price(bar_horizon(s.horizon)).dataset)
     return out
+
+
+def _on_basis(bar: Bar, splits: Sequence[tuple[datetime, float]], per_share: bool) -> Bar:
+    """A filed bar on the share basis of the closes that carry ``splits`` (#2311).
+
+    The value was filed the day before its :data:`store.KNOWN` (``fetchers.sec_xbrl``). A
+    split that went ex on a later day is not in it. A bar with no :data:`store.KNOWN` counts
+    as filed at its own time.
+
+    Args:
+        bar: The filed bar, with ``value`` and :data:`store.KNOWN`.
+        splits: The splits that the closes carry, each with its ex-date.
+        per_share: True for a per-share value, which the factor divides. False for a share
+            count, which it multiplies.
+
+    Returns:
+        The bar, with ``value`` on the closes' basis.
+    """
+    known = bar.values.get(KNOWN)
+    filed = (datetime.fromisoformat(bar.time) if known is None
+             else datetime.fromtimestamp(known, UTC) - timedelta(days=1)).date()  # fmt: skip
+    factor = math.prod(r for ex, r in splits if ex.date() > filed)
+    if factor == 1.0:
+        return bar
+    value = bar.values["value"] / factor if per_share else bar.values["value"] * factor
+    return Bar(bar.time, {**bar.values, "value": value})

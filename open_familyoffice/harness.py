@@ -22,6 +22,7 @@ import statistics
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, field, replace
 from datetime import date, datetime, timedelta
+from functools import partial
 from itertools import pairwise
 from typing import Any
 
@@ -52,7 +53,7 @@ from open_familyoffice.benchmarks import reset as reset
 from open_familyoffice.costs import CostModel
 from open_familyoffice.dividend_tax import Dividend
 from open_familyoffice.evaluation import Evaluation
-from open_familyoffice.feed import Feed, Lazy, incremental, incremental_scheduled
+from open_familyoffice.feed import Feed, Lazy, carried, incremental, incremental_scheduled
 from open_familyoffice.fetchers import backfill
 from open_familyoffice.fragility import for_strategy as _fragility
 from open_familyoffice.harness_checks import _excess as _excess
@@ -344,6 +345,7 @@ def strategy_policy(registry: Registry, strategy: Strategy, records: Records,
     # The same bars as basis, kept up to date as the run moves on, not rebuilt (#839).
     read, ev = (incremental(), incremental_scheduled()) if feed is basis else (feed, events)
     first = releases(delays := backfill(bar_horizon(strategy.horizon)))  # once, #1074, #1229
+    carry = carried(shown, delays)  # each price series' splits, indexed once (#2311)
     earnings_cache: EarningsCache = {}
 
     def policy(now: datetime, drifted: dict[str, float]) -> dict[str, float]:
@@ -358,7 +360,7 @@ def strategy_policy(registry: Registry, strategy: Strategy, records: Records,
         """
         lazy = Lazy(shown, now, read, delays, events=ev)
         data = Data(registry, lazy, lambda src: first(wanted[src], src.dataset), earnings_cache,
-                    now)  # fmt: skip
+                    now, partial(carry, now))  # fmt: skip
         out = checked(strategy, targets(data, now))
         if (buf := buffer_of(strategy)) is not None:
             return checked(strategy, apply_buffer(out, drifted, buf, strategy.leverage))

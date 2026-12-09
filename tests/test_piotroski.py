@@ -129,9 +129,10 @@ def test_evaluate_balance_match_within_tolerance_and_split_adjusted_eq_offer():
     fields = _perfect_fields()
     # Balance date off by 3 days from flow period end still matches.
     fields["long_term_debt"] = [_bar("2023-12-28", 300.0), _bar("2024-12-29", 200.0)]
-    # 2-for-1 split in mid-2024 doubles share count without equity issuance.
+    # A 2-for-1 split in mid-2024 doubles the filed count from 100 to 200. Data.filed puts the
+    # 2024 count on the closes' basis, 200, so no equity was issued (#2311).
     fields["shares_outstanding"] = [
-        _bar("2024-01-31", 100.0, "2024-02-15"),
+        _bar("2024-01-31", 200.0, "2024-02-15"),
         _bar("2025-01-31", 200.0, "2025-02-15"),
     ]
     prices = [
@@ -144,10 +145,11 @@ def test_evaluate_balance_match_within_tolerance_and_split_adjusted_eq_offer():
     assert res.eq_offer == 1
     assert res.price == pytest.approx(12.0)
 
-    # Without the split bar, 200 > 100 counts as equity issuance (eq_offer = 0).
-    res_no_split = piotroski.evaluate(fields, price=12.0)
-    assert res_no_split is not None
-    assert res_no_split.eq_offer == 0
+    # The split bar no longer changes the counts: 201 > 200 is an issuance (eq_offer = 0).
+    fields["shares_outstanding"][1] = _bar("2025-01-31", 201.0, "2025-02-15")
+    res_issued = piotroski.evaluate(fields, price_bars=prices)
+    assert res_issued is not None
+    assert res_issued.eq_offer == 0
 
 
 def test_evaluate_falls_back_to_shares_diluted_and_handles_missing_or_bad_inputs():
@@ -245,8 +247,9 @@ def test_evaluate_falls_back_to_shares_diluted_and_handles_missing_or_bad_inputs
 def test_book_to_market_as_of_respects_known_timestamps_and_splits():
     cutoff = datetime(2024, 3, 1, tzinfo=UTC)
     equity = [_bar("2023-12-31", 500.0, "2024-02-15"), _bar("2024-12-31", 9999.0, "2025-02-15")]
-    shares = [_bar("2024-01-31", 50.0, "2024-02-15"), _bar("2025-01-31", 100.0, "2025-02-15")]
     # 2-for-1 split in June 2024: backfilled close at Feb 2024 is halved (5.0 instead of 10.0).
+    # Data.filed has put the filed 50 shares on that basis already: 100 (#2311).
+    shares = [_bar("2024-01-31", 100.0, "2024-02-15"), _bar("2025-01-31", 100.0, "2025-02-15")]
     equity_unordered = [
         Bar("2023-01-01T00:00:00+00:00", {}),
         *equity,
@@ -259,7 +262,7 @@ def test_book_to_market_as_of_respects_known_timestamps_and_splits():
         _price("2025-02-28", 7.0),
     ]
     bm = piotroski.book_to_market_as_of(equity_unordered, shares, [], prices, cutoff)
-    # equity=500 (newest period_end 2023-12-31 wins over older 2022-12-31), price=5, shares=50*2
+    # equity=500 (newest period_end 2023-12-31 wins over older 2022-12-31), price=5, shares=100
     assert bm == pytest.approx(1.0)
 
     # Before equity is known, returns None.
