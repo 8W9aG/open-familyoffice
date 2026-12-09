@@ -1,0 +1,26 @@
+name: Intraday momentum in NYMEX energy futures into the settlement
+description: "Baltussen, Da, Lammers and Martens's hedging-demand intraday momentum (2021), on NYMEX WTI crude (CL), heating oil (HO) and natural gas (NG) futures. At 13:00 New York time it takes the sign of each future's return over the last 21 hourly bars, from the 15:00 close after the last 14:30 settlement to 13:00. It holds that position, long or short, in equal shares from 14:00 to 15:00, the hour that holds the 14:30 settlement, and bills otherwise. The benchmark is 1/N of the three held long. It is prelive: it trades nothing until promoted. Its hourly bars come from Yahoo, which keeps about 730 days of them, with unadjusted rolls, and the futures' spreads are range-estimated. No free source has long hourly bars of CME futures, so it waits for a paid one, such as Databento's CME data (#1360, #464, #1175)."
+horizon: hourly
+status: prelive
+tickers: [CL, HO, NG]
+parameters:
+  rest_of_day: 21
+  entry_start: 13
+  entry_end: 14
+rule:
+  score: return(price, rest_of_day)
+  when: clock(America/New_York) >= $entry_start and clock(America/New_York) < $entry_end
+  sizing:
+    weights: equal
+    side: sign
+source:
+  cite: Baltussen, Da, Lammers and Martens (2021)
+  published: 2021
+wanted:
+  - dataset: databento-cme
+    provider: Databento
+    access: paid
+    cost: "about USD 199 a month (CME Standard)"
+    adds: "Minute bars and top-of-book quotes of NYMEX CL, HO and NG futures back to 2010, in place of Yahoo's 730 days of unadjusted hourly bars and a range-estimated spread."
+    expected: "A test with the power to see an edge of a few basis points a day, in the paper's own window: the half hour to the 14:30 settlement, not the hour around it."
+    impact: medium
