@@ -6,7 +6,7 @@ Draw `draw-1204163809`: a revision of `crypto-baa-calm`, for a weekly strategy i
 
 - **Claim:** A slow credit-regime gate keeps crypto out of credit stress and loses less return than a noisy monthly-change gate.
 - **Rule:** At the start of each week, hold BTC-USD and ETH-USD while the Baa spread's 20-day mean is at or below its 250-day mean, else bills.
-- **Result:** Sharpe +0.92 against 1/N's +0.98 from 2015 to 2026, with a drawdown of 76% against 89%; candidate.
+- **Result:** Sharpe +0.92 against 1/N's +0.98 from 2015 to 2026, with a drawdown of 76% against 89%; rejected.
 
 ## What failed in `crypto-baa-calm`
 
@@ -46,6 +46,8 @@ Expected: a total return near 1/N's, a Sharpe ratio above 1/N's, and a smaller m
 Refuted if the Sharpe ratio is at or below 1/N's, or if the maximum drawdown isn't smaller than 1/N's. A deflated Sharpe ratio below the harness's level over the family's three trials also refutes it as a candidate. Costs that take more than a third of the Sharpe ratio before costs (Carver's limit) would mean that the gate trades too often for its edge.
 
 ## The result
+
+**Note, 2026-12-09 (#2297): the verdict is now rejected, not candidate.** The rule's own returns did not change. It reads `BAA10Y`, whose known times were right. But its DSR also reads the returns of its family's other trials. One of them, `crypto-credit-calm`, read FRED's high-yield spread before FRED posted it. With the right times, that trial's Sharpe ratio falls from +0.13 to −0.19. The family's Sharpe ratios are then further apart, so the best of three trials is more likely to be luck. The DSR is 0.882, against 0.957 on the same data with the early times. The level is 0.95. The thesis was refuted before, and still is. The text below is from the run before the change.
 
 The test: `scripts/backtest.py crypto-baa-regime`, on daily prices from 2015-07-28 to 2026-12-03 (4,147 periods), with idle cash at the three-month bill rate and UK tax. ETH-USD joins when it lists. The family was rerun with `--family`. The verdicts of `crypto-baa-calm` (candidate) and `crypto-credit-calm` (rejected) did not change.
 

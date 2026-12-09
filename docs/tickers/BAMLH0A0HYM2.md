@@ -128,6 +128,8 @@ Why each one failed:
 
 The last two decide at 00:00 UTC, so the early known time of section 2 may have helped them. Both are rejected anyway.
 
+**Note, 2026-12-09 (#2297):** it did help them. With the right times, the Sharpe ratio of `crypto-credit-calm` is −0.19, and that of `kalshi-gdp-credit-spread` is −0.84. The table and the list above are from before the change. Below, `crypto-baa-calm` and `crypto-baa-regime` are now **rejected** too, because their DSR reads the returns of `crypto-credit-calm`.
+
 **The same ideas on `BAA10Y`,** which the maintainer chose as the replacement in #1895:
 
 - `hyg-baa-spread-value`: **rejected**. Its Sharpe ratio was +0.37 against HYG's +0.26, but it held HYG through 2008 and lost 34.7%.
