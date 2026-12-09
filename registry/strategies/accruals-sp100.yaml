@@ -1,0 +1,34 @@
+name: Lowest accruals, top 10 of the S&P 100
+description: "Sloan's accruals anomaly (1996) on the S&P 100. Each quarter it scores each member by its annual cash from operations less its annual net income, over total assets, from XBRL filings as filed by then. A high score is low accruals. It holds the 10 highest scores in equal shares, long only. The universe is graham-defensive's, with 17 departed members on Alpha Vantage's prices (#1352), so a little survivorship bias remains. The benchmark is buy-and-hold and 1/N of the universe. It is prelive: it trades nothing until promoted."
+horizon: quarterly
+status: prelive
+source:
+  cite: Sloan (1996)
+  published: 1996-07-01
+tickers: [AAPL, ABBV, ABT, ACN, ADBE, AMAT, AMD, AMGN, AMT, AMZN, ANET, AVGO, AXP, BA, BAC, BKNG, BLK, BMY, BNY, BRK-B, C, CAT, CMCSA, COF, COP, COST, CRM, CSCO, CVS, CVX, DE, DELL, DHR, DIS, DUK, EMR, FDX, GD, GE, GEV, GILD, GM, GOOG, GOOGL, GS, HD, IBM, INTC, INTU, ISRG, JNJ, JPM, KO, LIN, LLY, LMT, LOW, LRCX, MA, MCD, MDLZ, MDT, META, MMM, MO, MRK, MS, MSFT, MU, NEE, NFLX, NOW, NVDA, ORCL, PANW, PEP, PFE, PG, PLTR, PM, QCOM, RTX, SBUX, SCHW, SNDK, SO, T, TMO, TMUS, TSLA, TXN, UBER, UNH, UNP, UPS, USB, V, VZ, WFC, WMT, XOM, AEP, AES, AIG, ALL, APA, BAX, BIIB, CHTR, CI, CL.N, CPB, CTSH, DVN, EBAY, ETR, EXC, F, FCX, HAL, HIG, HON, HPQ, IP, KHC, KMI, MET, NKE, NOV, NSC, OXY, PYPL, RF, SLB, SPG, TGT, TJX, WMB, WY, XRX, AGN, AVP, BHI, CELG, COV, DD.OLD, DWDP, DD, HNZ, HSH, MER, RTN, TWX, WAG, WBA, AA.OLD, DOW]
+wanted:
+  - dataset: delisted S&P 100 members' prices
+    provider: CRSP or Norgate Data
+    access: paid
+    adds: "Prices of the past members that were delisted or whose symbol now names another company (#830)."
+    expected: "Removes the survivorship bias in the universe, which flatters both this unit and its 1/N benchmark."
+    impact: high
+parameters:
+  zero: 0
+  holdings: 10
+rule:
+  score:
+    ratio:
+      a:
+        difference:
+          a: {filed: {field: operating_cash_flow}}
+          b: {filed: {field: net_income}}
+      b: {filed: {field: assets}}
+  when:
+    gt:
+      a: {member: {index: sp100}}
+      b: {value: {name: zero}}
+  sizing:
+    weights: equal
+    side: long
+    top: holdings
