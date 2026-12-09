@@ -1,0 +1,22 @@
+name: SPY at a 12% volatility target, measured on a week of hourly bars
+description: "Harvey et al.'s volatility targeting (2018) on SPY, with the volatility measured on hourly bars. Each hour it holds SPY at the share that gives a 12% volatility a year on its last 35 hourly bars (five sessions), never above 1, and holds three-month Treasury bills with the rest. It keeps a held position while its target is within 25% of it. Equity volatility rises after losses while the expected return does not, and the hourly window sees a selloff within a day or two. The hourly bars come from Alpha Vantage (#1360). The benchmark is SPY bought and held. It is prelive: it trades nothing until promoted."
+horizon: hourly
+status: prelive
+tickers: [SPY]
+benchmark: SPY
+parameters:
+  window: 35
+  target: 0.12
+  buffer: 0.25
+rule:
+  score: price
+  sizing:
+    weights: equal
+    side: long
+    window: window
+    target_volatility: target
+    buffer: buffer
+source:
+  cite: Harvey et al. (2018)
+  sample_end: 2017
+  published: 2018
