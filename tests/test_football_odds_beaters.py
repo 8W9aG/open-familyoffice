@@ -37,8 +37,8 @@ def test_expected_points_come_from_the_best_prices_scaled_to_one() -> None:
     assert fob.expected_points(_match("A", "B", books={"Max": (9.0, 9.0, 9.0)})) is None
 
 
-# With a window of 2 and even odds, each match gives 3 - 4/3 = 5/3 for a win, 1 - 4/3 = -1/3
-# for a draw and -4/3 for a loss. Up wins its last two: 5/3. Flat draws and loses: -5/6.
+# The window is 2 and the odds are even. So a win gives 3 - 4/3 = 5/3, a draw gives
+# 1 - 4/3 = -1/3 and a loss gives -4/3. Up wins its last two: 5/3. Flat draws and loses: -5/6.
 # Bare's last match had no prices. Once has one match only. A fixture with no result is skipped.
 HISTORY = [
     _match("Up", "Flat", (0, 2), books=EVEN),
