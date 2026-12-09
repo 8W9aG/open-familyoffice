@@ -1,0 +1,35 @@
+{
+  "id": "draw-1209023246",
+  "drawn_at": "2026-12-09T02:32:46.947365+00:00",
+  "seed": 947365,
+  "kind": "strategies",
+  "mode": "explore",
+  "market": "fx",
+  "horizon": "quarterly",
+  "unit": null,
+  "notes": [],
+  "redraws": [
+    "market options: no registered dataset prices it",
+    "market futures options: no registered dataset prices it"
+  ],
+  "suggestions": {
+    "tickers": [
+      "USDCAD",
+      "USDCHF",
+      "GBPUSD",
+      "NZDUSD",
+      "USDJPY"
+    ],
+    "datasets": [
+      "yahoo-finance"
+    ],
+    "signals": [
+      "alpha-vantage",
+      "kalshi",
+      "optionsdx",
+      "gdelt",
+      "norgate-futures"
+    ]
+  },
+  "branch": "experiment/draw-1209023246"
+}
