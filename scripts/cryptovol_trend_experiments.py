@@ -1,19 +1,22 @@
-"""Run the experiments of the paper on the strategy ``crypto-vol-managed-trend`` (#2228).
+"""Run the experiments of the paper on a gated member of ``crypto-vol-managed`` (#2228, #2446).
 
-Each run uses the harness's own market, policy and simulation. It reads the bars that
-``scripts/backtest.py crypto-vol-managed-trend --family`` pulled into its local store. The net
-runs of the rule and of its parent, ``crypto-vol-managed``, must match their recorded backtests
-on each day, or the script stops. No run is recorded, so the script adds no trial to the
-family. The results go to ``papers/crypto-vol-managed-trend/results.jsonl``:
+The members are ``crypto-vol-managed-trend`` (the default) and its 12-month revision,
+``crypto-vol-managed-trend-12m``. Each run uses the harness's own market, policy and
+simulation. It reads the bars that ``scripts/backtest.py <unit> --family`` pulled into the
+unit's local store. The net runs of the rule and of its parent, ``crypto-vol-managed``, must
+match their recorded backtests on each day that they share. If not, the script stops. No run is
+recorded, so the script adds no trial to the family. The results go to
+``papers/<unit>/results.jsonl``:
 
-    uv run python scripts/backtest.py crypto-vol-managed-trend --family
-    uv run python scripts/cryptovol_trend_experiments.py
+    uv run python scripts/backtest.py <unit> --family
+    uv run python scripts/cryptovol_trend_experiments.py [<unit>]
 
 Then draw the figures with ``scripts/paper_figures.py``.
 """
 
 from __future__ import annotations
 
+import argparse
 import json
 import math
 import random
@@ -36,9 +39,9 @@ from open_familyoffice.harness import Market, Run  # noqa: E402
 from open_familyoffice.sharpe_test import hac_test  # noqa: E402
 from open_familyoffice.verdict import DSR_LEVEL  # noqa: E402
 
-UNIT = "crypto-vol-managed-trend"
+UNIT = "crypto-vol-managed-trend"  # the default unit; the 12-month revision has a paper too
+UNITS = (UNIT, "crypto-vol-managed-trend-12m")  # the gated members, each with its paper (#2446)
 PARENT = ce.UNIT
-OUT = ce.ROOT / "papers" / UNIT / "results.jsonl"
 SPLIT = "2017-12-31"  # the end of Harvey et al.'s samples, which the unit's source names
 LOOKBACKS = (30, 60, 90, 180, 365)  # the diagnostic grid's lookbacks, in days
 HORIZONS = ("quarterly", "monthly", "weekly", "daily")  # how often the diagnostic grid acts
@@ -67,20 +70,27 @@ def recorded(name: str) -> dict[str, Any]:
 def check_record(run: Run, record: Mapping[str, Any], name: str) -> float:
     """Stop unless a run matches its recorded backtest on each day.
 
+    The run can start later than the record, when the rule that sets the market's span reads a
+    longer window (#2446). Its days must then be the record's last days. Its first day is not
+    compared, because on that day it buys its book from cash and the recorded run rebalances.
+
     Args:
         run: The net run.
         record: The recorded backtest.
         name: The unit's id, for the message.
 
     Returns:
-        The largest difference on a day.
+        The largest difference on a day that is compared.
 
     Raises:
         SystemExit: The run differs from the record.
     """
-    if list(run.times) != [row[0] for row in record["series"]]:
+    days = [row[0] for row in record["series"]]
+    skip = len(days) - len(run.times)  # the record's days before the run starts
+    if skip < 0 or list(run.times) != days[skip:]:
         raise SystemExit(f"{name} runs on other days than its recorded backtest")
-    worst = max(abs(a - b[1]) for a, b in zip(run.returns, record["series"], strict=True))
+    pairs = list(zip(run.returns, record["series"][skip:], strict=True))[1 if skip else 0 :]
+    worst = max(abs(a - b[1]) for a, b in pairs)
     if worst > ce.TOLERANCE:
         raise SystemExit(f"{name} differs from its recorded backtest by {worst:.2e}")
     return worst
@@ -293,8 +303,14 @@ def placebo_lines(lab: ce.Lab, runs: Mapping[str, Run], states: Mapping[str, tm.
     if max(abs(a - b) for a, b in zip(again.returns, rule.returns, strict=True)) > 1e-12:
         raise SystemExit("the gated parent doesn't reproduce the rule")
     labels = list(states)
-    # The quarters before every coin has a window keep their own state.
-    fixed = next(i for i, q in enumerate(labels) if len(held[q]) == len(lab.unit.tickers))
+    # The quarters before every coin has its windows keep their own state. The windows are
+    # the parent's volatility window and the rule's lookback, which can be longer (#2446).
+    times = [t.isoformat() for t in m.times]
+    starts = [times[a] for _q, a, _b in cm.quarters(times)]
+    days = {t: [d.isoformat() for d in m.closes[t]] for t in lab.unit.tickers}
+    lookback = int(lab.unit.parameters["lookback"])
+    fixed = max(next(i for i, q in enumerate(labels) if len(held[q]) == len(lab.unit.tickers)),
+                tm.first_full(starts, days, lookback))  # fmt: skip
     rng, draws = random.Random(SEED), []
     order = [states[q] for q in labels]
     bar = Progress("random gates", DRAWS)
@@ -445,14 +461,21 @@ def curve_line(runs: Mapping[str, Run]) -> dict[str, Any]:
     return {"experiment": "curves", **{k: cm.weekly(times, runs[k].returns) for k in CURVES}}
 
 
-def main() -> None:  # pragma: no cover (harness and local store)
-    """Run every experiment and write the results."""
-    record = recorded(UNIT)
-    lab = ce.lab(record, UNIT)
+def main(argv: Sequence[str] | None = None) -> None:  # pragma: no cover (harness, local store)
+    """Run every experiment on one gated unit and write the results to its paper.
+
+    Args:
+        argv: The arguments: the unit, one of :data:`UNITS` (default :data:`UNIT`).
+    """
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("unit", nargs="?", default=UNIT, choices=UNITS)
+    name = parser.parse_args(argv).unit
+    record = recorded(name)
+    lab = ce.lab(record, name)
     parent = lab.registry.strategies[PARENT]
     print("running the rule, its parent and the nulls", file=sys.stderr, flush=True)  # (#1120)
     runs = all_runs(lab, parent)
-    worst = max(check_record(runs["rule-net"], record, UNIT),
+    worst = max(check_record(runs["rule-net"], record, name),
                 check_record(runs["parent-net"], recorded(PARENT), PARENT))  # fmt: skip
     states, held, weights = gate_states(lab, parent)
     lines = [*run_lines(runs), {**record_line(record), "replication_error": worst},
@@ -464,9 +487,10 @@ def main() -> None:  # pragma: no cover (harness and local store)
              *placebo_lines(lab, runs, states, held, weights), *lag_lines(lab, parent),
              *window_lines(runs)]  # fmt: skip
     lines += [paper_trade_line(lines), curve_line(runs)]
-    OUT.parent.mkdir(parents=True, exist_ok=True)
-    OUT.write_text("".join(json.dumps(x, sort_keys=True) + "\n" for x in lines))
-    print(f"wrote {len(lines)} lines to {OUT.relative_to(ce.ROOT)}", file=sys.stderr)
+    out = ce.ROOT / "papers" / name / "results.jsonl"  # the paper's folder is the unit's id
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text("".join(json.dumps(x, sort_keys=True) + "\n" for x in lines))
+    print(f"wrote {len(lines)} lines to {out.relative_to(ce.ROOT)}", file=sys.stderr)
 
 
 if __name__ == "__main__":  # pragma: no cover (the script, which needs the local store)

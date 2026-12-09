@@ -57,6 +57,23 @@ def coin_rows(times: Sequence[str], closes: Mapping[str, Sequence[float | None]]
     return out
 
 
+def first_full(starts: Sequence[str], days: Mapping[str, Sequence[str]], window: int) -> int:
+    """The first quarter in which every coin has a full trailing window, as :func:`coin_rows` asks.
+
+    Args:
+        starts: Each quarter's first time, in order.
+        days: Each coin's days with a close.
+        window: The trailing window, in daily bars.
+
+    Returns:
+        The quarter's index, or the number of quarters if no quarter has every window.
+    """
+    for i, start in enumerate(starts):
+        if all(sum(d <= start for d in series) > window for series in days.values()):
+            return i
+    return len(starts)
+
+
 def by_sign(rows: Sequence[Mapping[str, Any]]) -> dict[str, Any]:
     """The coin-quarters after a rise and after a fall, and how the past predicts the next.
 
