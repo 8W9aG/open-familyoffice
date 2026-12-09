@@ -1,0 +1,20 @@
+name: Gold against silver from a stretch of their ratio to its return to the mean, hourly
+description: "A revision of gold-silver-ratio-hourly, which opened and closed at the same line and lost 20 years of small gains to costs. Each hour it reads the gold-to-silver ratio's z-score over the last 140 hourly bars (about four weeks). When the z-score is more than 2 from 0, it holds the cheap metal long and the dear one short, in equal halves. It keeps the pair until the z-score is back at 0, as in Gatev, Goetzmann and Rouwenhorst's pairs rule (2006), or until 140 bars pass with no new stretch. Otherwise bills. One expression gives the two legs opposite signs: on GLD it reads 1 - GLD/SLV, and on SLV, GLD/SLV - 1. The benchmark is the two held long. It is prelive: it trades nothing until promoted."
+horizon: hourly
+status: prelive
+family: gold-silver-ratio-hourly
+tickers: [GLD, SLV]
+parameters:
+  window: 140
+  open: 2
+  close: 0
+  hold: 140
+rule:
+  score: band(zscore(difference(ratio(ticker(GLD), price), ratio(price, ticker(SLV))), window), open, close, hold)
+  sizing:
+    weights: equal
+    side: sign
+source:
+  cite: Gatev, Goetzmann and Rouwenhorst (2006)
+  sample_end: 1997
+  published: 2006
