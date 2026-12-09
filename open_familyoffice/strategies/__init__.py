@@ -29,7 +29,7 @@ from datetime import datetime, timedelta
 from typing import Any, cast
 
 from open_familyoffice import earnings as pead
-from open_familyoffice import factors, fxcarry, gdelt, spincos, spinoffs
+from open_familyoffice import factors, fxcarry, gdelt, spec, spincos, spinoffs
 from open_familyoffice.benchmarks import benchmark_tickers
 from open_familyoffice.betas import MARKET
 from open_familyoffice.cash import RISK_FREE
@@ -245,20 +245,21 @@ class Data:
         return self.series.get(Source(INDEX, f"{index}.{symbol}"), [])
 
     def since(self, ticker: str, event: str) -> list[Bar]:
-        """Calendar days from a ticker's spin-off event date to each of its price bars (#829).
+        """Calendar days from a ticker's latest event to each of its price bars (#829, #2354).
 
-        Uses only ``sec-edgar/spin-offs`` filings accepted by each bar's time, so later
-        amendments never leak back.
+        ``distribution`` is a spinco's distribution date, as filed by each bar's time.
+        ``earnings`` is the latest release that :meth:`earnings` gives a seasonal EPS change.
 
         Args:
             ticker: The ticker's id.
             event: The event, one of ``spec.EVENTS``.
 
         Returns:
-            The bars, each with ``days``, in time order, or none when the ticker is not a
-            spinco or has no filed event date yet.
+            The bars, each with ``days``, in time order. None before the ticker's first event.
         """
-        del event  # only "distribution" is in spec.EVENTS
+        if event == spec.EARNINGS:
+            releases = pead.stamped(self.earnings(ticker, "change"))
+            return spincos.days_since(self.ticker(ticker), releases)
         cik = _own(self.registry, ticker, SPINCOS) or _own(self.registry, ticker, DELISTED)
         if cik is None:
             return []
