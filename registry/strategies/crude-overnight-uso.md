@@ -2,6 +2,12 @@
 
 Draw `draw-1209091107`: an explore draw (`strategies`, `commodities`, `hourly`). This thesis is committed before any test.
 
+## In brief
+
+- **Claim:** Crude oil earns its return outside US trading hours, so USO held from the close to the next open beats bills.
+- **Rule:** Hold USO from the 16:00 ET close to the 10:30 ET close of the next day, else bills.
+- **Result:** Sharpe -12.50 and -98.6% a year, against bills' +1.7% a year, from 2006 to 2026, with a drawdown of 100%; rejected.
+
 ## The claim
 
 Crude oil earns its return outside US trading hours. So a holder of USO from the US close to the next morning beats bills after costs and tax, and USO's US daytime session earns nothing.
@@ -37,3 +43,48 @@ USO also pays the contango roll of front-month WTI, which was large from 2009 to
 Expected: the overnight bar earns more than the US daytime bars, and the rule beats bills after costs and tax, with a drawdown well below USO's (more than 90% since 2008).
 
 Refuted if the return after costs and tax is at or below bills, or if the deflated Sharpe ratio is below 0.95. USO pays a range-estimated spread, as it has no quoted spread, so costs at the open may be large. If the overnight bar's gross mean is not above the daytime bars' mean, the mechanism is refuted too, whatever the costs.
+
+## The result
+
+The test: `scripts/backtest.py crude-overnight-uso`, on Alpha Vantage's hourly USO bars from 2006-04-10 to 2026-12-08 (36,365 bars). Idle cash earns FRED's three-month bill rate (`DTB3`). Fills pay IBKR's US-stock commission and half of USO's range-estimated spread. UK tax applies. The benchmark is cash.
+
+**Verdict label: rejected.** The thesis did not hold, before costs or after them.
+
+| | `crude-overnight-uso` (net) | Bills (`DTB3`) | USO buy and hold |
+| --- | --- | --- | --- |
+| A year | -98.6% | +1.7% | -6.4% |
+| Sharpe ratio | -12.50 | | |
+| Max drawdown | -100% | 0% | -98% |
+
+- **Checks failed:** deflated Sharpe ratio (0.000 over 1 trial), StepM, excess after costs and tax (-0.0024 a period), the pool candidate, and the warnings for trading speed, tail exponent, competitor and data quality (25 suspect moves).
+- **After the source:** the split is at the source's publication, 2023-12-31. The rule's Sharpe was -12.24 before it and -13.80 after it, so it lost in both spans.
+- **Time in market:** 14.3% of the hours, one bar a day.
+
+### The return of each hour, before costs
+
+The mean log return of USO in each New York bar, from the close of the bar before, from 2006 to 2026. The 09:30 bar holds the night: it runs from the 16:00 close to the 10:30 close. The rule holds only that bar.
+
+| Bar start (ET) | Bars | Mean (bps) | `t` | Sum of logs | Mean high-low range (bps) |
+| --- | --- | --- | --- | --- | --- |
+| 09:30 (held: night and first hour) | 5,198 | -3.64 | -1.46 | -1.894 | 111 |
+| 10:30 | 5,199 | -3.79 | -3.31 | -1.968 | 115 |
+| 11:30 | 5,199 | +1.68 | +1.83 | +0.872 | 90 |
+| 12:30 | 5,199 | +0.52 | +0.62 | +0.273 | 80 |
+| 13:30 | 5,192 | +2.38 | +2.27 | +1.237 | 97 |
+| 14:30 | 5,189 | -0.04 | -0.06 | -0.021 | 49 |
+| 15:30 | 5,190 | +0.24 | +0.70 | +0.124 | 31 |
+
+USO's whole loss over twenty years came in the held bar and the hour after it. The US hours from 11:30 to 16:00 gained. So the mechanism is refuted for USO: crude's night did not earn a premium, as gold's did in `precious-metals-overnight-gld`. The held bar gained in only 9 of the 21 calendar years, and it lost most in 2008 (-0.59 in logs), 2015 (-0.64) and 2020 (-1.01), the years of crude's crashes and of the deepest contango. The night took the news of the supply shocks, and it may take the larger part of USO's roll too.
+
+Costs then took the rest. The range estimate charges half of a spread that scales with the bar's high-low range, which is widest in the open's bars (about 111 bps). So each daily round trip cost about 0.8%, against a gross loss of 0.04% a day.
+
+## What it did without
+
+- **USO's real spread.** USO has no quoted spread here, so it pays the range estimate, which is surely too high for one of the most traded commodity ETFs. A quoted spread would cut the costs a great deal, but not make the gross loss positive. It is recorded under `wanted`.
+- **The night apart from the first hour.** Alpha Vantage's grid joins the close-to-open move to the 09:30-10:30 hour, and the 10:30 bar alone lost 3.8 bps a day (`t` -3.31). So the open's first hours may carry the loss, and not the night. CL's hourly Globex bars would split them, and they hold no fund roll. They are recorded under `wanted`.
+- **The source's own market.** Boyarchenko, Larsen and Whelan study equity index futures. This unit carries their mechanism to crude, which they may not test.
+
+## Literature issues opened
+
+- #2360: Boyarchenko, Larsen and Whelan (2023), The overnight drift.
+- Blose, Gondhalekar and Kort (2018) is already open as #1165, and Lou, Polk and Skouras (2019) is reviewed in `docs/literature/overnight-intraday-tug-of-war.md`.
