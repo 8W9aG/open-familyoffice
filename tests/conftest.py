@@ -52,28 +52,71 @@ def _no_api_keys(monkeypatch):
 FIRST_CTRL_C_HANDLED = "stopping after run"
 
 
-def _ctrl_c_twice(proc: subprocess.Popen, seconds: float = 30) -> str:
-    """Send SIGINT to ``proc``, wait until the loop handles it, then send the second SIGINT.
+# macOS's /bin/bash 3.2 sometimes loses a SIGINT: its trap never runs (#2333). A person then
+# presses Ctrl-C again, so the helpers below press again too, after these many seconds. The
+# first press waits longer, because a loop that handled it but is slow to say so would take a
+# second press as "stop now".
+FIRST_PRESS_AGAIN = 5.0
+SECOND_PRESS_AGAIN = 2.0
 
-    Linux does not queue standard signals. Two SIGINTs that are both pending before the loop
-    runs become one, and then the loop does not stop at once (#1879). So the second SIGINT
-    goes only after the loop writes ``FIRST_CTRL_C_HANDLED`` to stderr. ``proc`` must have
-    ``stderr=subprocess.PIPE``. Returns the stderr read here: ``communicate`` gives only the
-    rest. Raises ``AssertionError`` if the line does not come within ``seconds``.
+
+def _ctrl_c_once(proc: subprocess.Popen, seconds: float = 30) -> str:
+    """Press Ctrl-C on the loop ``proc`` until it writes ``FIRST_CTRL_C_HANDLED`` to stderr.
+
+    The press is sent again each ``FIRST_PRESS_AGAIN`` seconds with no line, because bash 3.2
+    can lose one (#2333). ``proc`` must have ``stderr=subprocess.PIPE``. Returns the stderr
+    read here: ``communicate`` gives only the rest. Raises ``AssertionError`` if the loop
+    closes stderr first, or if the line does not come within ``seconds``.
     """
-    proc.send_signal(signal.SIGINT)
     fd = proc.stderr.fileno()
     read = b""
     deadline = time.monotonic() + seconds
     while FIRST_CTRL_C_HANDLED.encode() not in read:
         left = deadline - time.monotonic()
-        ready, _, _ = select.select([fd], [], [], max(left, 0))
-        chunk = os.read(fd, 4096) if ready else b""
-        if not chunk:
+        if left <= 0:
             raise AssertionError(f"the loop never handled the first Ctrl-C: {read.decode()!r}")
-        read += chunk
-    proc.send_signal(signal.SIGINT)
+        proc.send_signal(signal.SIGINT)
+        press_end = time.monotonic() + min(FIRST_PRESS_AGAIN, left)
+        while FIRST_CTRL_C_HANDLED.encode() not in read:
+            ready, _, _ = select.select([fd], [], [], max(press_end - time.monotonic(), 0))
+            if not ready:
+                break  # no line yet: press again
+            chunk = os.read(fd, 4096)
+            if not chunk:
+                raise AssertionError(f"the loop ended before it handled Ctrl-C: {read.decode()!r}")
+            read += chunk
     return read.decode()
+
+
+def _ctrl_c_twice(proc: subprocess.Popen, seconds: float = 30, stop: float = 10) -> str:
+    """Press Ctrl-C on the loop ``proc``, and once it handles that, press until ``proc`` ends.
+
+    Linux does not queue standard signals. Two SIGINTs that are both pending before the loop
+    runs become one, and then the loop does not stop at once (#1879). So the second press
+    goes only after the loop writes ``FIRST_CTRL_C_HANDLED`` (``_ctrl_c_once``). It is sent
+    again each ``SECOND_PRESS_AGAIN`` seconds while ``proc`` runs, because bash 3.2 can lose
+    one (#2333). Returns the stderr read here: ``communicate`` gives only the rest. Raises
+    ``AssertionError`` if the first press is not handled within ``seconds``, or if ``proc``
+    does not end within ``stop`` seconds of the second press.
+    """
+    read = _ctrl_c_once(proc, seconds)
+    deadline = time.monotonic() + stop
+    while True:
+        left = deadline - time.monotonic()
+        if left <= 0:
+            raise AssertionError(f"the loop did not stop after Ctrl-C twice: {read!r}")
+        proc.send_signal(signal.SIGINT)
+        try:
+            proc.wait(timeout=min(SECOND_PRESS_AGAIN, left))
+        except subprocess.TimeoutExpired:
+            continue  # still running: press again
+        return read
+
+
+@pytest.fixture
+def ctrl_c_once():
+    """Press Ctrl-C on an agent loop until it says it will stop after the current run."""
+    return _ctrl_c_once
 
 
 @pytest.fixture

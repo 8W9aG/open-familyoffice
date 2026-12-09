@@ -20,7 +20,8 @@
 #
 # To stop after the current run, press Ctrl-C once, or create the stop file
 # (default logs/<skill>.stop in the worktree) from another terminal. Press Ctrl-C twice to
-# stop at once.
+# stop at once. macOS's /bin/bash 3.2 sometimes loses a Ctrl-C (#2333): if the loop doesn't
+# say "stopping after run N" or "stopping now", press Ctrl-C again.
 #
 # Usage:
 #   scripts/agent_loop.sh <land-experiment|next-issue> [options] [-- <extra claude args>]
@@ -389,6 +390,8 @@ job=""
 on_interrupt() {
   woke=true
   if [ "$stopping" = true ]; then
+    # Ignore further presses, so that one can't break into release_lock on the way out.
+    trap '' INT
     echo "stopping now" >&2
     if [ -n "$job" ]; then
       kill -TERM -- "-$job" 2>/dev/null || true

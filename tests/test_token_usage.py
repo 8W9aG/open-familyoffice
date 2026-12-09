@@ -6,7 +6,7 @@ import importlib.util
 import io
 import json
 import os
-import signal
+import re
 import stat
 import subprocess
 import time
@@ -402,17 +402,24 @@ def test_agent_loop_stops_after_the_run_when_the_stop_file_exists(tmp_path):
     assert not (tmp_path / "stop").exists()
 
 
-def test_agent_loop_one_ctrl_c_finishes_the_run_and_two_stop_at_once(tmp_path, ctrl_c_twice):
+def test_agent_loop_one_ctrl_c_finishes_the_run_and_two_stop_at_once(
+    tmp_path, ctrl_c_once, ctrl_c_twice
+):
     env = _fake_claude(tmp_path, 1.0)
     proc = _loop(tmp_path, env)
     _wait_for_start(tmp_path)
-    proc.send_signal(signal.SIGINT)
+    first = ctrl_c_once(proc)
     out, err = proc.communicate(timeout=30)
+    err = first + err
     assert proc.returncode == 0
-    assert "stopping after run 1 finishes" in err
-    assert "stopped after run 1" in err
-    assert "[run 1] Bash: make test" in out  # the run finished, so its progress was shown
-    assert "run 1: ok" in out
+    # A lost press is pressed again (#2333), maybe after run 1 ended: the loop names the run.
+    found = re.search(r"stopping after run (\d+) finishes", err)
+    assert found, err
+    run = int(found.group(1))
+    assert f"stopped after run {run}\n" in err
+    assert f"[run {run}] Bash: make test" in out  # the run finished, so its progress was shown
+    assert f"run {run}: ok" in out
+    assert f"[run {run + 1}]" not in out  # and no run started after it
 
     # A second Ctrl-C ends a long run at once.
     slow = tmp_path / "slow"
