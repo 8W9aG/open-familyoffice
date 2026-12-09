@@ -152,6 +152,78 @@ def test_with_signals_applies_the_datasets_back_fill_delay():
     assert event_replay.with_signals({}, {fred: [line]}, _at(2))[SIGNALS][fred] == []
 
 
+BTC = Source("coinbase-exchange", "BTC-USD")
+
+
+def _hourly_reading() -> Strategy:
+    return replace(_strategy(), horizon="hourly", datasets=(BTC,))
+
+
+def _btc(store: Store, hours: int) -> None:
+    """Hourly closes 0, 1, ... from day 0, and one daily close of -1, all pulled on day 100."""
+    bars = [Bar(_at(h / 24).isoformat(), {"close": float(h)}) for h in range(hours)]
+    store.record(BTC, bars, _at(100), "hourly")
+    store.record(BTC, [Bar(_at(0).isoformat(), {"close": -1.0})], _at(100))
+
+
+def test_an_hourly_strategys_signals_are_hourly_bars_known_at_each_hours_end(tmp_path: Path):
+    store = Store(tmp_path)
+    _btc(store, 60)
+    records = event_replay.signal_records(store, _hourly_reading())
+    assert len(records[BTC]) == 60
+    daily = event_replay.signal_records(store, replace(_hourly_reading(), horizon="daily"))
+    assert [line["values"]["close"] for line in daily[BTC]] == [-1.0]
+    seen: dict[datetime, list[float]] = {}
+
+    def step(at: datetime, open_: Sequence[Contract], params: Mapping[str, Any], state: Any):
+        seen[at] = [b.values["close"] for b in params[SIGNALS][BTC]]
+        params[SIGNALS][BTC].clear()  # a step that changes its list can't change a later one
+        return [], state
+
+    hour = timedelta(hours=1)
+    markets = [_contract(closes=20.0, settled=21.0)]
+    event_replay.replay(markets, step, {}, _at(4), fee=_free, every=hour, signals=records)
+    assert seen[_at(1)] == [float(h) for h in range(24)]  # the bar that starts now isn't known
+    assert seen[_at(1) + hour] == [float(h) for h in range(25)]
+    seen.clear()
+    # A decision each day reads daily bars, which are known a day after their start.
+    event_replay.replay(markets, step, {}, _at(4), fee=_free, signals=daily)
+    assert seen[_at(1)] == seen[_at(3)] == [-1.0]
+    event_replay.replay(markets, step, {}, _at(4), fee=_free, signals=records)
+    assert seen[_at(2)] == [float(h) for h in range(25)]
+
+
+def test_a_signal_feed_puts_late_lines_in_time_order_and_replaces_revisions():
+    def line(time: str, value: float, known: float) -> dict[str, Any]:
+        return {"time": time, "values": {"value": value, KNOWN: _at(known).timestamp()},
+                "seen_at": _at(50).isoformat()}  # fmt: skip
+
+    lines = [line("2024-03", 3.0, 1), line("2024-01", 1.0, 2), line("2024-02", 2.0, 3),
+             line("2024-01", 1.5, 4), line("2024-01", 1.6, 4)]  # fmt: skip
+    feed = event_replay.SignalFeed({SIGNAL: lines})
+
+    def at(day: float) -> list[tuple[str, float]]:
+        return [(b.time, b.values["value"]) for b in feed.params({}, _at(day))[SIGNALS][SIGNAL]]
+
+    assert at(0.5) == []
+    assert at(1) == [("2024-03", 3.0)]
+    assert at(3) == [("2024-01", 1.0), ("2024-02", 2.0), ("2024-03", 3.0)]
+    # Two lines of one time became known together: the one written last wins.
+    assert at(4) == [("2024-01", 1.6), ("2024-02", 2.0), ("2024-03", 3.0)]
+
+
+def test_autoeval_waits_for_an_hourly_contract_strategys_hourly_signal(tmp_path: Path):
+    strat = _hourly_reading()
+    store = Store(tmp_path)
+    assert autoeval.missing(_registry(strat), store, strat) == [
+        "kalshi/KXCPI", "coinbase-exchange/BTC-USD"]  # fmt: skip
+    _record(store)
+    store.record(BTC, [Bar(_at(0).isoformat(), {"close": 1.0})], _at(1))
+    assert autoeval.missing(_registry(strat), store, strat) == ["coinbase-exchange/BTC-USD"]
+    _btc(store, 2)
+    assert autoeval.missing(_registry(strat), store, strat) == []
+
+
 def test_replay_gives_step_the_signals_known_at_each_decision(tmp_path: Path):
     store = Store(tmp_path)
     _nowcasts(store)

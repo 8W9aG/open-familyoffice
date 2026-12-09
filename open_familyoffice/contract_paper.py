@@ -35,7 +35,7 @@ from open_familyoffice import event_replay, tearsheet
 from open_familyoffice.cash import RISK_FREE
 from open_familyoffice.costs import CostModel
 from open_familyoffice.event_contracts import Contract, Order, Sell, StepFn, with_signals
-from open_familyoffice.schedule import DAILY
+from open_familyoffice.schedule import DAILY, bar_horizon
 from open_familyoffice.store import Store
 from open_familyoffice.tearsheet import PAPER_TITLE, Part, part
 from open_familyoffice.units import Registry, Strategy
@@ -191,7 +191,8 @@ def act(registry: Registry, store: Store, s: Strategy, now: datetime,
         contracts = event_replay.load(store, sources, at, event_replay.venues_of(registry, [s]))
         visible = [c.known(at) for c in contracts if c.opened <= at < c.closes]
         signals = event_replay.signal_records(store, s)
-        chosen, _ = step(at, visible, with_signals(s.parameters, signals, at), None)
+        params = with_signals(s.parameters, signals, at, bar_horizon(s.horizon))
+        chosen, _ = step(at, visible, params, None)
         ledger = store.ledger(KIND, s.id)
         # DAILY is the default of records(), so a mutant that drops it is equivalent.
         bills = store.records(RISK_FREE, DAILY)  # pragma: no mutate
