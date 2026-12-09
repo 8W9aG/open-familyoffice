@@ -17,11 +17,13 @@ first moved to the start of its London day.
 from __future__ import annotations
 
 from collections.abc import Iterable, Mapping
+from dataclasses import replace
 from datetime import UTC, datetime, timedelta
-from typing import Any
+from typing import TYPE_CHECKING, Any
 from zoneinfo import ZoneInfo
 
-from open_familyoffice.store import Bar
+if TYPE_CHECKING:  # the store reads this module through false_bars, so it can't import the store
+    from open_familyoffice.store import Bar
 
 SUFFIX = "=X"  # Yahoo's suffix for a currency pair's symbol, such as EURUSD=X
 LATER = ("High", "Low")  # the fields from day D, after the close: dropped
@@ -56,8 +58,9 @@ def restamp(bars: Iterable[Bar]) -> list[Bar]:
     Returns:
         The bars, each at :func:`day_of` its time, without :data:`LATER`'s fields.
     """
-    return [Bar(day_of(b.time).isoformat(),
-                {k: v for k, v in b.values.items() if k not in LATER}) for b in bars]  # fmt: skip
+    return [replace(b, time=day_of(b.time).isoformat(),
+                    values={k: v for k, v in b.values.items() if k not in LATER})
+            for b in bars]  # fmt: skip
 
 
 def is_old(line: Mapping[str, Any]) -> bool:
