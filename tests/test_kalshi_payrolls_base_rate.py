@@ -25,8 +25,9 @@ def _bars(changes: list[float]) -> list[Bar]:
 def _contract(
     price: float | None, market: str = MARKET, closes_in: float = 14, age: float = 1
 ) -> Contract:
-    # An older trade at another price, so a rule that reads the wrong trade fails.
+    # Two older trades at another price, so a rule that reads the wrong trade fails.
     trades = () if price is None else (
+        Trade(AT - timedelta(days=age + 2), 0.5, 5, True),
         Trade(AT - timedelta(days=age + 1), 0.5, 5, True),
         Trade(AT - timedelta(days=age), price, 5, True),
     )  # fmt: skip
