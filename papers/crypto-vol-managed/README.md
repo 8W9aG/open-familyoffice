@@ -2,7 +2,7 @@
 
 Volatility-managed portfolios hold less of an asset when its recent volatility is high, because volatility persists while expected returns do not rise to match it. We test one such rule on spot Bitcoin and Ether from 2016 to 2026. At each quarter's start, it weights the two coins by inverse 90-day volatility and scales the book down to a 40% volatility target, with the rest in Treasury bills. Net of Coinbase fees and spreads, it earns 59.9% a year with a Sharpe ratio over bills of 1.11 $\pm$ 0.30 and a 69.0% maximum drawdown. The repository's harness gives it the verdict "paper trade": its deflated Sharpe ratio is 1.000 over one trial, and every period falls after its source's sample. Against simple nulls, however, the gain is a smaller drawdown, not a higher Sharpe ratio. Quarterly equal weights in the two coins earn a Sharpe ratio of 1.07 with an 88.0% drawdown. The same equal weights held at the rule's mean exposure of 77% earn 1.10 with a 77.7% drawdown. The timing alpha over the rule's own unscaled book is 4.5% a year with a t-statistic of 1.19. Trailing volatility predicts the next quarter's volatility (rank correlation 0.61) but not its return ($-0.04$). Costs take 2.3% of the Sharpe ratio, not the 63% that the harness's speed check reports. A paper trade at the measured Sharpe ratio needs 5.0 years to check the edge, and 20 years if the live Sharpe ratio is half as large.
 
-**Status:** Preprint. Work left: #1532 (a past-only regime model), #1919 (crypto factors).
+**Status:** Preprint. Work left: #1919 (crypto factors).
 
 ## Introduction
 
@@ -212,7 +212,8 @@ The rule does what volatility management does in the equity literature, and no m
 - **One short sample.** Eleven years hold four cycles, and the first half's Sharpe ratio is more than three times the second's. Every standard error in this paper assumes that the sample is typical of the future, which it may not be.
 - **Fat tails.** The lower tail exponent is 2.66, so the Sharpe ratio's standard error from Lo (2002), which assumes normal and independent returns, is likely too small.
 - **Estimated spreads.** The spreads are range estimates from daily bars, which likely overstate Bitcoin's cost. The fees are those of Coinbase's lowest tier. A larger account would pay less.
-- **US equity factors only, and no regimes.** The factor fit uses US stock factors (#1842). Crypto factors, such as a market and a momentum factor of the coins, are open (#1919). A past-only regime model is open too (#1532).
+- **US equity factors only.** The factor fit uses US stock factors (#1842). Crypto factors, such as a market and a momentum factor of the coins, are open (#1919).
+- **A past-only regime model doesn't help.** In [the regime study](../../docs/analyses/regimes-for-strategies.md) (#1532), a gate on the two calmest market conditions cuts the Sharpe ratio from 1.07 to 0.52 over 2016–2026. Sizing by the probability of the calmest condition cuts it to 0.12. A 10% volatility target leaves it at 1.07. Neither regime variant passes the study's paired test against that target, so the strategy stays as it is.
 - **No crisis before 2016.** The sample has the Covid crash, but neither the 2008 financial crisis nor earlier ones. Crypto did not trade on a regulated venue then.
 
 ## Conclusion

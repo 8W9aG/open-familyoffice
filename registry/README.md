@@ -149,7 +149,7 @@ The rule has four parts:
 - `score`: a node, read for each ticker.
 - `when`: an optional condition.
 - `sizing`: how the scores become shares.
-- `scale`: an optional node. After the sizing, each held ticker's share is multiplied by its value at that ticker, clipped to [0, 1], so a scale can only shrink the book (#1532). A ticker whose scale has no value isn't held. So `scale: calm(markov)` holds less as the market's calmest condition grows less likely.
+- `scale`: an optional node. After the sizing, each held ticker's share is multiplied by its value at that ticker, clipped to at most 1, so a scale can only shrink the book (#1532). A ticker whose scale has no value, or a value below one millionth (`regimes.scale.HELD`), isn't held: `calm` is often below 1e-100, and so small a position can't be traded. So `scale: calm(markov)` holds less as the market's calmest condition grows less likely.
 
 A node is a mapping with one operator:
 
