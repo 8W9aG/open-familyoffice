@@ -4,8 +4,8 @@ Draw `draw-1209115242`: an explore draw for a daily strategy in the prediction m
 
 ## In brief
 
-- **Claim:** After Bitcoin moves 5% or more in a week, the side of the next daily Polymarket Bitcoin market in that direction wins more often than its price says.
-- **Rule:** Each day at 00:00 UTC, after a week's move of 5% or more, buy that side of the market that closes that day when it costs 30c to 70c, with 5% of the bankroll, as a taker.
+- **Claim:** After Bitcoin moves 5% or more in a week, the next daily Polymarket market's side in that direction is too cheap.
+- **Rule:** At 00:00 UTC, after a week's move of 5% or more, buy that side of the day's market at 30c to 70c, with 5% of the bankroll.
 - **Result:** Sharpe −0.40 and −21.3% a year, against bills' +4.0% a year, from 2025 to 2026, with a drawdown of 39.1%; rejected.
 
 ## The claim

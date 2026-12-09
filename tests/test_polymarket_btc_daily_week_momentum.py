@@ -23,7 +23,8 @@ def _bars(change: float, at: datetime = AT, count: int = 8) -> list[Bar]:
 
 
 def _contract(price: float | None, closes: datetime = CLOSES, market: str = "M") -> Contract:
-    trades = () if price is None else (Trade(AT - DAY, 0.5, 5, True), Trade(AT - DAY / 2, price, 5, True))
+    trades = () if price is None else (Trade(AT - DAY, 0.5, 5, True),
+                                       Trade(AT - DAY / 2, price, 5, True))  # fmt: skip
     return Contract(market, "btc-up-or-down-daily", CLOSES - DAY, closes, trades, None, None)
 
 

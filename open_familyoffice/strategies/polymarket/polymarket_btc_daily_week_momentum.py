@@ -5,8 +5,8 @@ at noon the day before. Its first outcome, yes, is "Up". Each day at 00:00 UTC, 
 Coinbase's daily closes of Bitcoin, as known then (``params["signals"]``, from the spec's
 ``datasets``). It takes the log return of the last ``lookback`` days. After a rise of ``move``
 or more it buys Up, and after a fall of ``move`` or more it buys Down. It buys only in the
-market that closes on the same UTC day as the decision, and only when the side's last traded
-price is from ``low`` to ``high``. Each order spends ``stake`` of the bankroll.
+market that closes on the same UTC day as the decision. The side's last traded price must be
+from ``low`` to ``high``. Each order spends ``stake`` of the bankroll.
 :mod:`open_familyoffice.event_replay` fills it as a taker and holds it to its payout. The
 replay buys a market at most once.
 """

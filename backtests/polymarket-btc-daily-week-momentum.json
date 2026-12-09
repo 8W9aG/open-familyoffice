@@ -1,8 +1,8 @@
 {
   "strategy": "polymarket-btc-daily-week-momentum",
-  "fingerprint": "347a604971a0bc0c976c9cb86566819ad1c73293e0687e48735e5ed528ceb582",
+  "fingerprint": "b0475ae7f52aed0b2331e114a605395766cac2ab20fa512400b08e4d15a1b497",
   "context": "60040ad2ed430675b18d85b454051352b74c2519b06fa4180bb321e3a9b3057a",
-  "run": "2026-12-09T11:55:31.470060+00:00",
+  "run": "2026-12-09T12:08:13.435084+00:00",
   "start": "2025-03-16T00:00:00+00:00",
   "end": "2026-12-05T00:00:00+00:00",
   "periods": 630,
