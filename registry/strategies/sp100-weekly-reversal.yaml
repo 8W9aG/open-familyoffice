@@ -1,0 +1,31 @@
+name: Weekly reversal across S&P 100 stocks
+description: "Lehmann's weekly reversal (1990) on the S&P 100. Each week it holds every S&P 100 member (as known then), long or short. Each weight is minus the stock's total return over the last 5 daily bars less the members' mean, so the book is long last week's losers and short last week's winners, half long and half short. It reads the bars to Friday's close and fills at Monday's close, so the signal skips a day, as Lehmann's four-day signal does. The universe is graham-defensive's: today's members, the 39 former members still trading and 17 delisted ones from Alpha Vantage, so a little survivorship bias remains. The benchmark is bills, because the book has no net exposure. It is prelive: it trades nothing until promoted."
+horizon: weekly
+status: prelive
+tickers: [AAPL, ABBV, ABT, ACN, ADBE, AMAT, AMD, AMGN, AMT, AMZN, ANET, AVGO, AXP, BA, BAC, BKNG, BLK, BMY, BNY, BRK-B, C, CAT, CMCSA, COF, COP, COST, CRM, CSCO, CVS, CVX, DE, DELL, DHR, DIS, DUK, EMR, FDX, GD, GE, GEV, GILD, GM, GOOG, GOOGL, GS, HD, IBM, INTC, INTU, ISRG, JNJ, JPM, KO, LIN, LLY, LMT, LOW, LRCX, MA, MCD, MDLZ, MDT, META, MMM, MO, MRK, MS, MSFT, MU, NEE, NFLX, NOW, NVDA, ORCL, PANW, PEP, PFE, PG, PLTR, PM, QCOM, RTX, SBUX, SCHW, SNDK, SO, T, TMO, TMUS, TSLA, TXN, UBER, UNH, UNP, UPS, USB, V, VZ, WFC, WMT, XOM, AEP, AES, AIG, ALL, APA, BAX, BIIB, CHTR, CI, CL.N, CPB, CTSH, DVN, EBAY, ETR, EXC, F, FCX, HAL, HIG, HON, HPQ, IP, KHC, KMI, MET, NKE, NOV, NSC, OXY, PYPL, RF, SLB, SPG, TGT, TJX, WMB, WY, XRX, AGN, AVP, BHI, CELG, COV, DD.OLD, DWDP, DD, HNZ, HSH, MER, RTN, TWX, WAG, WBA, AA.OLD, DOW]
+parameters:
+  lookback: 5
+  zero: 0
+rule:
+  score:
+    difference:
+      a: {value: {name: zero}}
+      b: {return: {of: {price: {dividends: reinvested}}, window: lookback}}
+  when:
+    gt:
+      a: {member: {index: sp100}}
+      b: {value: {name: zero}}
+  sizing:
+    weights: score
+    side: long_short
+benchmark: cash
+source:
+  cite: Lehmann (1990)
+  sample_end: 1986-12-31
+wanted:
+  - dataset: CRSP daily stock file
+    provider: Center for Research in Security Prices
+    access: paid
+    adds: the delisting returns of S&P 100 members that left by a merger or a failure
+    expected: a lower and fairer result, because a reversal book buys the losers that later delist
+    impact: medium
