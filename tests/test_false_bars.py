@@ -41,7 +41,9 @@ def test_the_list_is_17_dated_bars_each_with_its_evidence():
     first, last = false_bars.FALSE_BARS["EURUSD=X"][0], false_bars.FALSE_BARS["EURUSD=X"][-1]
     assert first == false_bars.FalseBar(
         date(2008, 1, 8), 1.4717, "the bar of 2008-08-01, when FRED had 1.5567")  # fmt: skip
-    assert last.day == date(2008, 12, 8) and "2008-08-12" in last.why
+    assert last == false_bars._swapped(12, 1.2942, 1.4905)
+    assert last == false_bars.FalseBar(
+        date(2008, 12, 8), 1.2942, "the bar of 2008-08-12, when FRED had 1.4905")  # fmt: skip
     real = date(2008, 9, 8)  # false in EURUSD, and real in USDJPY
     assert real in {b.day for b in false_bars.FALSE_BARS["EURUSD=X"]}
     assert real not in {b.day for b in false_bars.FALSE_BARS["USDJPY=X"]}
