@@ -2,6 +2,12 @@
 
 Draw `draw-1209064830`: an explore draw for a quarterly strategy in the prediction markets market. The draw's first suggestion, `POLYMARKET-US-ELECTIONS`, reads `polymarket-prices`, a price history with no size or side, which the contract replay can't fill (`polymarket_prices.py`). So this unit trades `KALSHI-GDP`, the draw's quarterly contract series. Its signal is the Federal Reserve's Senior Loan Officer Opinion Survey (FRED's `DRTSCILM`), a registered series that no prediction-market strategy reads yet. The survey comes out once a quarter, as the GDP markets do. This thesis is committed before any code is written and before any backtest is run.
 
+## In brief
+
+- **Claim:** A quarter-on-quarter change of 10 points in the loan officer survey's net tightening predicts Kalshi's GDP payouts better than their prices do.
+- **Rule:** After the survey's net tightening rises 10 points buy no, and after it falls 10 points buy yes, at 15c to 85c in GDP markets within 90 days, with 3% each.
+- **Result:** +3.1% a year against bills' +3.7% a year (Sharpe -0.63) from 2021 to 2026, with a drawdown of 1.8% and 0.36% exposure; rejected.
+
 ## The claim
 
 When the newest loan officer survey shows a rise of 10 points or more in the net percentage of banks that tightened their standards for business loans, the quarter's real GDP growth is more likely to fall short of Kalshi's thresholds than the GDP markets price. When the survey shows a fall of 10 points or more, growth is more likely to beat them. So buying no after a rise and yes after a fall, in each Kalshi GDP market that closes within 90 days, at 15c to 85c as a taker, and holding to the payout, earns more than Treasury bills after Kalshi's fees.
@@ -35,3 +41,29 @@ Each day at the replay's decision time, read `DRTSCILM` as known then (`params["
 
 - **Expected:** a mean excess over bills above 0 after fees, from fewer orders than the daily signals give, as the survey changes only four times a year.
 - **Refuted by:** a return a year at or below bills', a `rejected` verdict, or a Sharpe ratio over bills at or below 0. As for the other Kalshi GDP units, few fills would also leave the test without power: an exposure below the harness's least would say that the replay can't judge the claim, not that the claim is false.
+
+## The test
+
+`uv run python scripts/backtest.py kalshi-gdp-lending-standards`, on 2026-12-09. The contract replay ran on daily decisions from 2021-07-02 to 2026-12-09 (1,987 days), as the first trial of a new family. The spec, the thesis's parameters and the signal were all fixed before the run, and the run was the only one.
+
+The survey changed by 10 points or more eight times in the sample, as known on the day it came out. It gave yes after the falls of August 2021, November 2023 and February 2024. It gave no after the rises of November 2021, May 2022, August 2022, November 2022 and May 2025. Each side held until the next survey.
+
+## The result
+
+- **Verdict:** `rejected`. A return of +3.1% a year against bills' +3.7% a year, a Sharpe ratio of -0.63, and a drawdown of 1.8% (`backtests/kalshi-gdp-lending-standards.json`).
+- **Checks failed:** the deflated Sharpe ratio (0.054 against the level 0.95, over 1 trial), StepM, the excess after costs (a mean excess of -0.0018% a day), and the position check: the mean gross exposure was 0.36%, under the least of 1%.
+- **Fills:** 65 of 2,485 orders filled at a later taker trade. The fees were 0.36% of the starting capital.
+- **By year,** the excess over bills (my own sum of the record's daily series, not a harness check): +0.30% in 2022, when the no side after the rises of 2022 paid, -0.48% in 2024, and -3.39% in 2025. In 2025, the survey's rise in May came with the tariffs, and the rule bought no. The advance estimates for the second and third quarters were strong, so the no contracts lost. Every other year was within 0.02% of 0.
+- **After the source:** all 1,987 days are after Lown and Morgan's publication, 2006-12-31, so the split says nothing more than the full result: the mean excess after the date is -0.002% a day, below 0.
+
+**Did the thesis hold?** No. Each of its tests of refutation is met: the return a year is below bills', the Sharpe ratio over bills is below 0, and the verdict is `rejected`. But, as the thesis said it might, the test has little power. Only 65 orders filled, and the loss comes mostly from one survey, the rise of May 2025. So the result says that this rule lost money in the trades that the replay could fill. It doesn't say much about whether the survey leads the GDP markets.
+
+## What the unit had to do without
+
+- **Fills.** Kalshi's GDP markets trade little, and the replay fills an order only at a later taker trade on its side. 2,420 of 2,485 orders found none. The historical order book, in `wanted`, would fill at the quotes.
+- **The paper's full text.** It is behind a paywall, so only its abstract was read, and its sample end is not known. The paper is about output over quarters in a VAR, not about a threshold on one advance estimate. The step from the paper to the GDP markets is this thesis's own.
+- **A long sample.** Kalshi's GDP markets start in 2021, so the sample holds one tightening cycle (2022 to 2023) and eight signals.
+
+## Literature
+
+Lown and Morgan (2006) is covered by the open literature issue #1628, so no new issue was opened.
