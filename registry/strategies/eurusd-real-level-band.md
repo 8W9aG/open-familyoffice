@@ -2,6 +2,12 @@
 
 Draw `draw-1209080927`: a revise draw for `eurusd-real-value-band` (`strategies`, `fx`, `quarterly`). It is a new trial in the `fx-five-year-value` family. This thesis is committed before any test.
 
+## In brief
+
+- **Claim:** The euro reverts to its real equilibrium, so holding it only when its real level is 10% from its five-year mean beats bills.
+- **Rule:** Each quarter, hold EURUSD long if its real rate is over 10% below its five-year mean, short if over 10% above, else bills.
+- **Result:** Sharpe +0.10 and +1.8% a year, against bills' +1.5% a year, from 2009 to 2026, with a drawdown of 10%; rejected.
+
 ## The claim
 
 At the start of each quarter, compare the euro's real exchange rate against the US dollar with its mean over the last five years. Hold `EURUSD` long when the real rate is more than **10%** below that mean (the euro is cheap), hold `EURUSD` short when it is more than **10%** above that mean (the euro is rich), and hold three-month US Treasury bills inside the band.
@@ -44,3 +50,40 @@ The parameters are the same round values as `eurusd-real-value-band`. None was t
 Expected: a net Sharpe ratio above `eurusd-real-value-band`'s +0.28, a positive mean excess return over `cash` after costs and carry, and a DSR at or above 0.95 over the family.
 
 Refuted if the mean excess return over `cash` after costs is at or below 0, or if the net Sharpe ratio is not above +0.28. A DSR below 0.95 with a positive excess fails the test of the thesis but would still show the level anchor did better than the change.
+
+## The result
+
+The test: `scripts/backtest.py eurusd-real-level-band`, on Yahoo Finance daily `EURUSD=X` bars and the FRED CPI series as known at each bar, from 2009-01-02 to 2026-12-08 (4,669 periods). Idle cash earns the three-month bill rate (`DTB3`), `EURUSD` positions earn the FRED EUR–USD short-rate carry (#1081), and fills pay IBKR costs. The benchmark is `cash`.
+
+**Verdict label: rejected.** The look-ahead oracle, position, excess after costs and tax (+0.000015 a period over `cash`), competitor, trading speed, FX carry and the after-the-source check passed. The **deflated Sharpe ratio** (DSR 0.345 against 0.95, over the family's 7 trials) and **StepM** failed. The pool-candidate check also failed (717 in-market periods, exposure-null p = 0.143, in-market PSR 0.671).
+
+| Metric | Strategy, net (before tax) | Bills (`DTB3`) | `eurusd-real-value-band` (rerun) |
+| --- | --- | --- | --- |
+| Total | +37.3% | +30.0% | +30.8% |
+| A year | +1.8% | +1.5% | +1.5% |
+| Volatility | 3.9% | 0.1% | 6.3% |
+| Sharpe ratio | +0.10 | — | +0.04 |
+| Max drawdown | −10.3% | 0.0% | −18.8% |
+
+The figures for `eurusd-real-value-band` are from its record as rerun with this family today. They are lower than the figures in its own write-up (Sharpe +0.28), because the harness changed after that run.
+
+**When it held EURUSD.** The level of the real rate was more than 10% from its five-year mean in only two spans, and in both the euro was cheap, so the rule was long:
+
+| Span | Strategy | Bills |
+| --- | --- | --- |
+| 2015-04-02 to 2017-07-03 | +5.4% | +0.7% |
+| 2022-07-04 to 2023-01-03 | +2.7% | +1.7% |
+
+It held `EURUSD` 15% of the time and was never short. All of its excess over bills comes from these two long spans.
+
+**Did the thesis hold?** In part. The mean excess over `cash` after costs and carry is positive, which the earlier trials of this family on `EURUSD` did not achieve. The Sharpe ratio (+0.10) is above the rerun record of `eurusd-real-value-band` (+0.04), and the drawdown is about half as large. But the thesis named +0.28, the figure in that unit's write-up, as the bar, and +0.10 is below it. So the thesis is refuted by its own test. The DSR of 0.345 is far below 0.95. Two episodes in 18 years are too few to tell a real edge from luck.
+
+## What it did without
+
+- **A longer sample.** The anchor needs 1,260 bars of `EURUSD`, which Yahoo gives from December 2003, so the test starts in 2009. FRED's `DEXUSEU` starts in 1999, but the grammar can't yet combine a daily series and a monthly series in a node that reads only series, so it can't stand in for the price here.
+- **A measured equilibrium.** A five-year mean is a moving anchor: after a long trend, the mean follows the rate, and a misalignment shrinks without any reversion. Published purchasing-power-parity rates (such as the OECD's) would give a fixed anchor. They are listed under `wanted`.
+- **A cross-section.** One pair gives two episodes. The G10 trials of this family (`fx-g10-value-band`, `fx-g10-value-carry-agree`) use the five-year change, not the level.
+
+## Literature issues opened
+
+None. Taylor, Peel and Sarno (2001) is already open as #1241, and Asness, Moskowitz and Pedersen (2013) is reviewed in `docs/literature/value-momentum-everywhere.md`.
