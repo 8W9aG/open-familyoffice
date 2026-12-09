@@ -28,7 +28,7 @@ The decision for each strategy is in the last columns of [Each strategy](#each-s
 
 - **The sample favours A.** It holds only the strategies whose verdict was already `candidate` or `paper trade`, so A passed a search that the variants did not. The result says that a regime model doesn't improve these strategies. It doesn't say that a strategy built around a regime model can't pass.
 - **One model and one setting.** The Markov model, 4 conditions, `FIRST` 252 and `REFIT` 63, set before the run. The mixture model, other factors and other thresholds weren't tried. Each would be another trial. The condition order of the mixture model is in question (#2230), and so is label stability (#2232).
-- **Left out of the sample:** `pre-fomc-drift-hourly` (hourly, too slow to run six times here), strategies with code and no rule, such as `polymarket-btc-monthly-taker-flow-fade`, and rejected strategies, such as `pre-fomc-drift-overlay`. These are #2345.
+- **Left out of the sample (#2345):** `pre-fomc-drift-hourly` is hourly, and too slow to run six times here. `polymarket-btc-monthly-taker-flow-fade` has code and no rule. `pre-fomc-drift-overlay` is rejected.
 - **Not done:** the stress table by condition for each variant, the correlation of `calm` with D's volatility forecast, and an exposure-matched random gate. The records keep returns, not each period's weights. D stands in for the random gate.
 - **The paired test is slightly liberal.** On simulated pairs with the same Sharpe ratio, p < 0.0167 in about 2% of pairs, not 1.7%. Because no variant comes close to the threshold, this doesn't change any decision.
 - **A fix during the run.** A `scale` below one millionth gave positions too small to trade, and 10 of the 267 runs (all C or E) failed in the stress tests. Such a scale now holds nothing (`regimes.scale.HELD`). The 10 runs were rerun after the fix, and the other C and E runs were not. A rerun of `crypto-vix-calm` C with the fix gives the same Sharpe ratio (0.4252), the same largest loss and the same verdict. Its returns differ in 19 of 4,147 periods, by at most 2e-7.
@@ -42,7 +42,7 @@ Run by `scripts/regime_study.py`, net of costs and UK tax, on the backtest's own
 
 The variants, fixed on #1532 before the run: A as it is. B held where `regime(markov) <= 1`. C scaled by `calm(markov)`. D with a volatility target of 10% over 63 bars, up to a gross of 2 where the margin allows. E is D scaled by `calm(markov)`. G puts the regime gate in place of a gate on an outside series.
 
-A variant beats D when its Sharpe difference from D is above 0, a moving-block bootstrap of the paired periods gives p < 0.0167 (0.05 over the 3 variants), and the difference is above 0 in more than half the decades. The point rule counts any difference above 0. The 90% intervals across strategies resample strategies.
+A variant beats D when three things are true. Its Sharpe difference from D is above 0. A moving-block bootstrap of the paired periods gives p < 0.0167 (0.05 over the 3 variants). The difference is above 0 in more than half the decades. The point rule counts any difference above 0. The 90% intervals across strategies resample strategies.
 
 ## Across strategies
 

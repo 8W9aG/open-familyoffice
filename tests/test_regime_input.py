@@ -262,6 +262,17 @@ def test_scale_multiplies_each_share_by_calm():
     assert interpret(_scaled_rule("$nan"), ("A",), parameters)(data, _at(3)) == {}
 
 
+def test_a_scale_with_no_value_passes_over_its_ticker_and_not_the_next():
+    def read(node, ctx):
+        if ctx.ticker == "B":
+            raise Short
+        return 0.5
+
+    ctx = Context(_data(5), ("B", "A"), {}, None, _at(4))
+    assert scale.scaled({"x": {}}, {"B": 1.0, "A": 0.4}, ctx, read) == {"A": 0.2}
+    assert scale.scaled(None, {"B": 1.0}, ctx, read) == {"B": 1.0}
+
+
 def test_a_run_is_ready_only_where_its_scale_has_a_value():
     levels = _levels(30)
     rule = _scaled_rule("calm(markov)")

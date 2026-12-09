@@ -63,10 +63,11 @@ def _method() -> list[str]:
         f"of {TARGET:.0%} over {WINDOW} bars, up to a gross of {MOST_LEVERAGE:g} where the "
         f"margin allows. E is D scaled by `calm(markov)`. G puts the regime gate in place of a "
         f"gate on an outside series.", "",
-        f"A variant beats D when its Sharpe difference from D is above 0, a moving-block "
-        f"bootstrap of the paired periods gives p < {ALPHA:.4f} (0.05 over the 3 variants), "
-        f"and the difference is above 0 in more than half the decades. The point rule counts "
-        f"any difference above 0. The 90% intervals across strategies resample strategies.",
+        f"A variant beats D when three things are true. Its Sharpe difference from D is above "
+        f"0. A moving-block bootstrap of the paired periods gives p < {ALPHA:.4f} (0.05 over "
+        f"the 3 variants). The difference is above 0 in more than half the decades. The point "
+        f"rule counts any difference above 0. The 90% intervals across strategies resample "
+        f"strategies.",
         "",
     ]  # fmt: skip
 
