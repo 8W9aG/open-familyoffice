@@ -18,7 +18,8 @@ from datetime import datetime, timedelta
 from typing import Any, Protocol
 
 from open_familyoffice import cups
-from open_familyoffice.actions import SPLIT, Carried, Known, Splits, basis, scaled
+from open_familyoffice.actions import SPLIT, Known, basis, scaled
+from open_familyoffice.storage.split_basis import carried as carried
 from open_familyoffice.store import KNOWN, Bar, known_lines, known_times
 
 # What a strategy may see of a series at a time, given the dataset's back-fill delay.
@@ -350,41 +351,6 @@ class Lazy(Mapping[Any, list[Bar]]):
             The number of sources.
         """
         return len(self._records)
-
-
-def carried(records: Mapping[Any, Sequence[dict[str, Any]]],
-            delays: Mapping[str, timedelta]) -> Callable[[datetime, Any], Splits]:  # fmt: skip
-    """A reader of the splits that each series' bars carry at a time (#2311).
-
-    It indexes each series once (:class:`actions.Carried`), on its first read.
-
-    Args:
-        records: Each source's stored lines.
-        delays: Each dataset's back-fill delay.
-
-    Returns:
-        A function of a time and a source. It gives the splits, each with its ex-date, or none
-        for a source with no lines.
-    """
-    kept: dict[Any, Carried] = {}
-
-    def at(t: datetime, src: Any) -> Splits:
-        """The splits that ``src``'s bars carry at ``t``.
-
-        Args:
-            t: The time of the read.
-            src: The source key.
-
-        Returns:
-            The splits, in ex-date order.
-        """
-        if src not in records:
-            return ()
-        if src not in kept:
-            kept[src] = Carried(records[src], delays.get(src.dataset))
-        return kept[src].at(t)
-
-    return at
 
 
 class Readings(Protocol):

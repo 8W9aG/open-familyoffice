@@ -13,7 +13,6 @@ import math
 from collections.abc import Mapping, Sequence
 from dataclasses import replace
 from datetime import datetime
-from functools import partial
 from typing import Any
 
 from open_familyoffice.actions import basis
@@ -155,7 +154,7 @@ def first_ready(
     wanted, shown = visible_records(registry, strategy, records)
     read, ev = (incremental(), incremental_scheduled()) if feed is basis else (feed, events)
     first = releases(delays := backfill(bar_horizon(strategy.horizon)))
-    carry = carried(shown, delays)  # each price series' splits, indexed once (#2311)
+    splits_at = carried(shown, delays)  # each price series' splits, indexed once (#2311)
     earnings_cache: EarningsCache = {}
     history: dict[tuple[str, ...], _Track] = {}
     clocks: dict[int, tuple[Node, str]] = {}
@@ -166,7 +165,7 @@ def first_ready(
         last = now
         lazy = Lazy(shown, now, read, delays, events=ev)
         data = Data(registry, lazy, lambda src: first(wanted[src], src.dataset), earnings_cache,
-                    now, partial(carry, now))  # fmt: skip
+                    now, splits_at(now))  # fmt: skip
         if evaluable(strategy.rule, strategy.tickers, strategy.parameters, data, now, closes,
                      history, clocks):  # fmt: skip
             return idx if 0 < idx <= len(times) - 3 else None

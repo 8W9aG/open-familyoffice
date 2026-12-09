@@ -12,8 +12,7 @@ from datetime import UTC, datetime, timedelta
 import pytest
 
 from open_familyoffice import expr, tick_reads
-from open_familyoffice.actions import Carried
-from open_familyoffice.feed import carried
+from open_familyoffice.storage.split_basis import Carried, carried
 from open_familyoffice.store import KNOWN, Bar, Store
 from open_familyoffice.strategies import Data
 from open_familyoffice.units import Dataset, Registry, Source, Strategy, Ticker
@@ -86,9 +85,9 @@ def test_the_last_bar_known_by_then_sets_the_basis():
 
 def test_carried_indexes_each_series_once():
     reader = carried({PRICES: BACKFILLED}, {"yahoo-finance": DAY})
-    assert reader(_t("2021-04-06"), PRICES) == SPLITS
-    assert reader(_t("2021-04-06"), Source("yahoo-finance", "AMD")) == ()
-    assert reader(_t("2024-06-29"), PRICES) == SPLITS
+    assert reader(_t("2021-04-06"))(PRICES) == SPLITS
+    assert reader(_t("2021-04-06"))(Source("yahoo-finance", "AMD")) == ()
+    assert reader(_t("2024-06-29"))(PRICES) == SPLITS
 
 
 def _registry() -> Registry:

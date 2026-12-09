@@ -14,12 +14,13 @@ from collections.abc import Iterable, Sequence
 from datetime import UTC, datetime, timedelta
 from typing import Any
 
-from open_familyoffice import actions, feed, fetchers, vintages
+from open_familyoffice import feed, fetchers, vintages
 from open_familyoffice import strategies as code
 from open_familyoffice.actions import basis
 from open_familyoffice.align import trading_date
 from open_familyoffice.portfolios import close_values
 from open_familyoffice.schedule import DAILY, HOURLY, bar_horizon, due, finest
+from open_familyoffice.storage.split_basis import carried
 from open_familyoffice.store import Bar, Store
 from open_familyoffice.units import Portfolio, Registry, Source, Strategy, Ticker
 
@@ -316,6 +317,10 @@ def data_at(registry: Registry, store: Store, s: Strategy, at: datetime) -> code
     bars = bar_horizon(s.horizon)
     # The delays of the strategy's bars, as the harness reads them (#1229).
     delays = fetchers.backfill(bars)
+    # Each series' lines, which the rule reads and which give the closes' splits (#2311).
+    stored = {
+        src: store.records(src, code.bars_of(src, s.horizon)) for src in code.reads(registry, s)
+    }
 
     def read(src: Source) -> list[Bar]:
         """A series' bars as the rule reads them at ``at``.
@@ -326,10 +331,10 @@ def data_at(registry: Registry, store: Store, s: Strategy, at: datetime) -> code
         Returns:
             The bars.
         """
-        delay, horizon = delays.get(src.dataset), code.bars_of(src, s.horizon)
+        delay = delays.get(src.dataset)
         if src.dataset in feed.SCHEDULED:
             return feed.scheduled(store.records(src), at, delay)
-        return basis(store.records(src, horizon), at, delay)
+        return basis(stored[src], at, delay)
 
     def first(src: Source) -> dict[float, float]:
         """When each bar of ``src`` first became visible (#1074).
@@ -345,17 +350,5 @@ def data_at(registry: Registry, store: Store, s: Strategy, at: datetime) -> code
         records = store.records(src) if timed else store.records(src, code.bars_of(src, s.horizon))
         return vintages.released(records, delay, timed, src.dataset in vintages.ESTIMATED)
 
-    def splits(src: Source) -> actions.Splits:
-        """The splits that ``src``'s bars carry at ``at`` (#2311).
-
-        Args:
-            src: The series.
-
-        Returns:
-            The splits, in ex-date order.
-        """
-        records = store.records(src, code.bars_of(src, s.horizon))
-        return actions.Carried(records, delays.get(src.dataset)).at(at)
-
     return code.Data(registry, {src: read(src) for src in code.reads(registry, s)}, first,
-                     now=at, splits=splits)  # fmt: skip
+                     now=at, splits=carried(stored, delays)(at))  # fmt: skip

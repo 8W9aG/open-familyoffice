@@ -23,7 +23,6 @@ delistings (``registry/datasets/yahoo-finance.yaml``).
 
 from __future__ import annotations
 
-import bisect
 import math
 from collections.abc import Sequence
 from dataclasses import dataclass
@@ -31,7 +30,7 @@ from datetime import datetime, timedelta
 from itertools import pairwise
 from typing import Any
 
-from open_familyoffice.store import Bar, known_lines, known_times
+from open_familyoffice.store import Bar, known_lines
 
 SPLIT, DIVIDEND, CLOSE = "Stock Splits", "Dividends", "Close"  # Yahoo's field names
 PER_SHARE = ("Open", "High", "Low", "Close", "Adj Close", DIVIDEND)  # divided by a split
@@ -182,65 +181,6 @@ def scaled(bar: Known, factor: float) -> Bar:
     if "Volume" in values:
         values["Volume"] = bar.values["Volume"] * factor
     return Bar(bar.time.isoformat(), values)
-
-
-Splits = tuple[tuple[datetime, float], ...]  # splits, each with its ex-date, in that order
-
-
-class Carried:
-    """The splits that a price series' closes carry when a rule reads them (#2311).
-
-    At a time t, :func:`basis` divides each close by the splits seen by t. A back-filled close
-    was seen at its pull, after t, and Yahoo had divided it by each split up to that pull. So
-    the close also carries the later splits, which no bar up to t shows. A per-share value from
-    a filing carries only the splits before its filing. The two are on one basis only when the
-    value is divided by every split that the close carries and that went ex after the filing.
-
-    The index reads the lines once. Each read then costs a bisect.
-    """
-
-    def __init__(self, records: Sequence[dict[str, Any]], delay: timedelta | None) -> None:
-        """Index each bar's lines by when they became public, and every split of the series.
-
-        Args:
-            records: A series' lines, in the order written (``Store.records``).
-            delay: The dataset's back-fill delay (``fetchers.BACKFILL``), or None.
-        """
-        lines: dict[datetime, list[tuple[float, int, datetime]]] = {}
-        splits: dict[datetime, float] = {}
-        for order, (at, line) in enumerate(known_times(list(records), delay)):
-            time = datetime.fromisoformat(line["time"])
-            lines.setdefault(time, []).append((at, order, datetime.fromisoformat(line["seen_at"])))
-            if line["values"].get(SPLIT, 0.0) > 0.0:
-                splits[time] = float(line["values"][SPLIT])
-        self.times = sorted(lines)
-        # Each bar's lines in the order that store.known_lines takes them: the last one wins.
-        self.lines = [sorted(lines[time]) for time in self.times]
-        self.first = min((found[0][0] for found in self.lines), default=math.inf)
-        self.splits = sorted(splits.items())
-
-    def at(self, t: datetime) -> Splits:
-        """The splits that the closes known at ``t`` carry, each with its ex-date.
-
-        The last bar known at ``t`` has the basis of its own time or of when it was seen,
-        whichever is later. Every split that went ex by then is on that basis. In a live tick, a
-        bar is seen by ``t``, so these are the splits seen by ``t``.
-
-        Args:
-            t: The time of the read, with a time zone.
-
-        Returns:
-            The splits, in ex-date order. None when no bar is known at ``t``.
-        """
-        cutoff = t.timestamp()
-        if cutoff < self.first:
-            return ()
-        for i in range(bisect.bisect_right(self.times, t) - 1, -1, -1):
-            public = [seen for at, _, seen in self.lines[i] if at <= cutoff]
-            if public:
-                end = bisect.bisect_right(self.splits, (max(self.times[i], public[-1]), math.inf))
-                return tuple(self.splits[:end])
-        return ()
 
 
 def total_returns(
