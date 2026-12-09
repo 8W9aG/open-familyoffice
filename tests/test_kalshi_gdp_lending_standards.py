@@ -6,7 +6,7 @@ from datetime import UTC, datetime, timedelta
 
 from open_familyoffice.event_contracts import NO, SIGNALS, YES, Contract, Order, Trade
 from open_familyoffice.store import Bar
-from open_familyoffice.strategies import kalshi_gdp_lending_standards as m
+from open_familyoffice.strategies.kalshi import kalshi_gdp_lending_standards as m
 
 AT = datetime(2025, 7, 1, tzinfo=UTC)
 CLOSES = AT + timedelta(days=45)  # inside the default 90-day window
