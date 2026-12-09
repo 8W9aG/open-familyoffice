@@ -30,7 +30,8 @@ def _match(
 
 # With a window of 2, the first of Fort's 3 home matches drops out. Fort wins the other 2
 # and draws and loses away, so 3.0 - 0.5 = 2.5. Even draws one and wins one at home and
-# away, so 0.0. Thin has one away match only. A fixture with no result is skipped.
+# away, so 0.0. Thin has one away match only, and C has no away match. A fixture with no
+# result is skipped, and the matches after it are read.
 HISTORY = [
     _match("Fort", "A", (0, 1)),
     _match("Fort", "B", (2, 0)),
@@ -41,10 +42,10 @@ HISTORY = [
     _match("Even", "B", (1, 0)),
     _match("C", "Even", (0, 1)),
     _match("D", "Even", (2, 2)),
+    _match("Fort", "Even", None),
     _match("Thin", "A", (1, 0)),
     _match("Thin", "B", (1, 0)),
     _match("C", "Thin", (2, 0)),
-    _match("Fort", "Even", None),
 ]
 
 
@@ -61,7 +62,9 @@ def test_the_record_keeps_the_last_window_of_points_home_and_away() -> None:
     assert list(records.away["A"]) == [1, 0]  # the win at Fort drops out
     assert records.advantage("Fort") == 2.5
     assert records.advantage("Even") == 0.0
+    assert list(records.away["Thin"]) == [0]
     assert records.advantage("Thin") is None
+    assert records.advantage("C") is None
     assert records.advantage("Nobody") is None
     assert records.seen == len(HISTORY)
 
