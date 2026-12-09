@@ -1,0 +1,24 @@
+name: Fourteen index commodities, held against the sign of their basket's last daily return
+description: "Da, Tang, Tao and Yang (2023)'s daily reversal of index commodities, a day late. Each day it sums the last one-day returns of the fourteen registered futures that are in both the S&P GSCI and the Bloomberg Commodity Index (CL, HO, NG, ZC, ZS, ZW, LE, HE, GC, HG, SI, CT, KC, SB). It holds all fourteen short in equal shares after the sum was above 0, and long after it was below 0. A daily rule fills at the close after the one that it reads, so it earns the return two days after the signal's day, not the next day as the paper's does. Yahoo's continuous front-month series roll on an unstated day (#464). The benchmark is cash (DTB3). It is prelive: it trades nothing until promoted."
+horizon: daily
+status: prelive
+benchmark: cash
+tickers: [CL, HO, NG, ZC, ZS, ZW, LE, HE, GC, HG, SI, CT, KC, SB]
+parameters:
+  zero: 0
+  day: 1
+rule:
+  score: >-
+    difference(difference(difference(difference(difference(difference(difference(difference(difference(difference(difference(difference(difference(difference(value(zero), return(ticker(CL), day)), return(ticker(HO), day)), return(ticker(NG), day)), return(ticker(ZC), day)), return(ticker(ZS), day)), return(ticker(ZW), day)), return(ticker(LE), day)), return(ticker(HE), day)), return(ticker(GC), day)), return(ticker(HG), day)), return(ticker(SI), day)), return(ticker(CT), day)), return(ticker(KC), day)), return(ticker(SB), day))
+  sizing: {weights: equal, side: sign}
+source:
+  cite: Da, Tang, Tao and Yang (2023)
+  sample_end: 2018-11-06
+  published: 2023-05-18
+wanted:
+  - dataset: norgate-futures
+    provider: Norgate Data
+    access: paid
+    adds: back-adjusted continuous futures with a stated roll, and the gasoline contract (RB)
+    expected: a daily return with no roll gap in the signal, and the paper's full set of fifteen index commodities
+    impact: medium
