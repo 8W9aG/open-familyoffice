@@ -6,7 +6,7 @@ Draw `draw-1204085628`: a revise draw for `bitcoin-momentum-180d` (weekly, crypt
 
 - **Claim:** Scaling Bitcoin's 180-day trend position down when its volatility is high lifts the Sharpe ratio above holding the coin.
 - **Rule:** Each week, hold BTC-USD while its 180-day return is above zero, scaled down to a 40% volatility on 90 days, else bills.
-- **Result:** Sharpe +1.05 against BTC-USD's +0.98 from 2016 to 2026 on Coinbase's prices, with a drawdown of 58% against 84%; candidate.
+- **Result:** Sharpe +1.05 against BTC-USD's +0.98 from 2016 to 2026 on Coinbase's prices, with a drawdown of 58% against 84%; rejected.
 
 ## What failed in `bitcoin-momentum-180d`
 
@@ -76,3 +76,5 @@ The family's rerun moved no other member's verdict. Each member's deflated Sharp
 ## Literature issues opened
 
 None new. `docs/literature/impact-of-volatility-targeting.md` and `docs/literature/volatility-managed-portfolios.md` review the volatility sources, and #1158 holds the review of Liu and Tsyvinski (2021).
+
+**2026-12-09 (draw-1209162107):** `crypto-momentum-cross-section-3w` makes 10 trials in the family. Over 10 trials the deflated Sharpe ratio falls from 0.954 to 0.892, under the level of 0.95, so the verdict changed from candidate to rejected. The new trial's Sharpe ratio, +0.10, is far below the others, so it widens the spread of the family's Sharpe ratios, and the DSR's bar rises with that spread. The rule, the data and the Sharpe ratio, +1.05, are unchanged.
