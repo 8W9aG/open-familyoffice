@@ -1,0 +1,35 @@
+{
+  "id": "draw-1209112753",
+  "drawn_at": "2026-12-09T11:27:53.462369+00:00",
+  "seed": 462369,
+  "kind": "strategies",
+  "mode": "explore",
+  "market": "commodities",
+  "horizon": "weekly",
+  "unit": null,
+  "notes": [],
+  "redraws": [
+    "market futures options: no registered dataset prices it",
+    "market options: no registered dataset prices it"
+  ],
+  "suggestions": {
+    "tickers": [
+      "DBE",
+      "DBA",
+      "DBB",
+      "USO",
+      "SLV"
+    ],
+    "datasets": [
+      "yahoo-finance"
+    ],
+    "signals": [
+      "polymarket",
+      "sec-text",
+      "international-results",
+      "sec-insiders",
+      "kalshi"
+    ]
+  },
+  "branch": "experiment/draw-1209112753"
+}

@@ -1,0 +1,34 @@
+name: Commodity futures the hedgers bought most last week, against those they sold most
+description: "A revision of silver-hedgers-weekly-trades (trial 2 of its family), Kang, Rouwenhorst and Tang's (2020) short-term liquidity premium as a cross-sectional sort across the eight physical commodity futures with CFTC Commitments of Traders coverage (CL, GC, HG, LE, SI, ZC, ZS, ZW). Each week it scores each future by the change in the commercial hedgers' net long position in its own legacy COT report, read only from its release, over the open interest of the report before. It holds the two with the largest score long and the two with the smallest short, in equal weights. Yahoo's continuous front months carry roll jumps (#464). The benchmark is cash (DTB3). It is prelive: it trades nothing until promoted."
+horizon: weekly
+status: prelive
+benchmark: cash
+family: silver-hedgers-weekly-trades
+tickers: [CL, GC, HG, LE, SI, ZC, ZS, ZW]
+parameters:
+  week: 1
+  legs: 2
+rule:
+  score: ratio(difference(cot(legacy, comm_net), lag(cot(legacy, comm_net), week)), lag(cot(legacy, open_interest), week))
+  sizing:
+    weights: equal
+    side: long_short
+    top: legs
+source:
+  cite: Kang, Rouwenhorst and Tang (2020)
+  sample_end: 2014-11-01
+  published: 2020
+wanted:
+  - dataset: norgate-futures
+    provider: Norgate Data
+    access: paid
+    cost: about USD 270 a year
+    adds: back-adjusted continuous futures for the eight contracts, with a stated roll rule
+    expected: removes the roll jumps of Yahoo's front months, such as CL below zero in April 2020, which move this book's gross return more than its signal
+    impact: high
+  - dataset: cftc-cot
+    provider: Commodity Futures Trading Commission
+    access: free
+    adds: legacy COT reports for more physical commodities (natural gas, heating oil, gasoline, lean hogs, coffee, sugar, cotton, cocoa, platinum, palladium, soybean oil and soybean meal), with their futures prices
+    expected: widens the sort from eight markets toward the paper's 26, so that legs are quintiles, not two markets
+    impact: medium
