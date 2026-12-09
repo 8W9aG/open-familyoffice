@@ -540,8 +540,9 @@ def test_betting_evaluate_reports_in_market_capital_efficiency_and_pool_candidat
     from open_familyoffice import exposure_benchmark
 
     start = date(2025, 1, 1)
-    # 150 match days: 120 losing home days, 30 winning home days; strategy bets only 10 winning
-    # days at tiny stake so mean gross exposure < 1% (rejected standalone) yet beats null.
+    # 150 match days: 120 losing home days and 30 winning home days. The strategy bets on 10
+    # winning days at a tiny stake. Its mean gross exposure is < 1% (rejected standalone), but
+    # it beats the null.
     win_days = set(range(10, 150, 14))
     matches = [
         _match(

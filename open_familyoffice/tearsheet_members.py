@@ -394,3 +394,17 @@ def in_market_view(data: Mapping[str, Any], against: str = "Buy and hold") -> di
         "pool_candidate": dict(pool) if isinstance(pool, Mapping) else None,
         "line": " ".join(parts),
     }  # fmt: skip
+
+
+def in_market(record: Any, saved: Any, against: str) -> dict[str, Any] | None:
+    """Give the in-market section of a strategy's or portfolio's page (#1535).
+
+    Args:
+        record: The store's latest ``Evaluation``, or None.
+        saved: The repo's ``Recorded`` backtest, or None.
+        against: The display name of the benchmark.
+
+    Returns:
+        :func:`in_market_view` of :func:`in_market_of`, or None when no record has the section.
+    """
+    return in_market_view(in_market_of(record, saved), against)

@@ -13,6 +13,7 @@ from open_familyoffice import labels
 from open_familyoffice import tearsheet_view as v
 from open_familyoffice.backtests import BENCHMARK, NET, Recorded
 from open_familyoffice.evaluation import WARNING, Check, Estimate, Evaluation
+from open_familyoffice.overnight.opens import AT_CLOSE
 from open_familyoffice.tearsheet import CVAR, SORTINO, part
 from tests.test_tearsheet import _record, _series
 
@@ -500,6 +501,8 @@ def test_in_market_serialization_view_and_site_rendering():
 
     shown = tm.in_market_view(rec_ev, "Buy and hold")
     assert shown is not None
+    assert tm.in_market(ev, None, "Buy and hold") == shown
+    assert tm.in_market(None, None, "Buy and hold") is None
     assert shown["periods"] == "40"
     assert shown["rows"][0]["strategy"] == "+0.450% ± 0.120%"
     assert shown["rows"][0]["benchmark"] == "+0.050% ± 0.100%"
@@ -515,12 +518,12 @@ def test_in_market_serialization_view_and_site_rendering():
         "Pool candidate."
     )
 
-    # site._tearsheet passes the unit's benchmark name ("Cash") to in_market_view.
+    # site._tearsheet passes the unit's benchmark name ("Cash") to in_market.
     from open_familyoffice import site
 
     cash_unit = SimpleNamespace(
         id="s", benchmark="cash", tickers=(), datasets=(), reads=(), horizon="daily",
-        parameters={}, rule={}, leverage=1.0, model=None,
+        parameters={}, rule={}, leverage=1.0, model=None, fill=AT_CLOSE,
     )  # fmt: skip
     page_parts = site._tearsheet("strategies", cash_unit, None, Path("/nonexistent"), None)
     assert page_parts["in_market"] is None
