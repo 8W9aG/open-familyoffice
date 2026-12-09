@@ -1,0 +1,17 @@
+name: Buy the side of Polymarket's daily Bitcoin market that Bitcoin's last week moved toward
+description: "Liu and Tsyvinski (2021) find a strong time-series momentum effect in cryptocurrency returns. Polymarket's daily markets ask whether Bitcoin's price at noon New York time is above its price at noon the day before. At 00:00 UTC each day, it reads Coinbase's daily closes of Bitcoin and their log return over the last 7 days. After a rise of 5% or more it buys Up, and after a fall of 5% or more it buys Down, in the market that closes that day, when that side last traded from 30c to 70c. Each order is 5% of the bankroll, as a taker who pays Polymarket's fee. It holds the contract to its resolution. The benchmark is cash. It is prelive: it trades nothing until promoted."
+horizon: daily
+status: prelive
+tickers: [POLYMARKET-BTC-DAILY]
+datasets:
+  - {dataset: coinbase-exchange, symbol: BTC-USD}
+benchmark: cash
+parameters:
+  lookback: 7
+  move: 0.05
+  low: 0.30
+  high: 0.70
+  stake: 0.05
+source:
+  cite: Liu and Tsyvinski (2021)
+  published: 2018

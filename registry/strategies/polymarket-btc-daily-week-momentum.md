@@ -2,6 +2,12 @@
 
 Draw `draw-1209115242`: an explore draw for a daily strategy in the prediction markets market. Its first suggestion, `POLYMARKET-US-ELECTIONS`, comes from the `polymarket-prices` dataset. That dataset has prices but no trades, so the contract replay can't fill an order on it (`event_contracts.DATASETS` holds only `kalshi` and `polymarket`). `draw-1209052249` skipped it for the same reason. So this unit takes `POLYMARKET-BTC-DAILY`, whose markets last a day and fit the daily horizon. It reads Bitcoin's own daily closes from Coinbase as its signal. The `wanted` list of `polymarket-btc-weekly-momentum` asks for this signal: "Bitcoin's own return over the week at each decision". This thesis was written before any test. I didn't read the markets' prices or outcomes before I wrote it.
 
+## In brief
+
+- **Claim:** After Bitcoin moves 5% or more in a week, the side of the next daily Polymarket Bitcoin market in that direction wins more often than its price says.
+- **Rule:** Each day at 00:00 UTC, after a week's move of 5% or more, buy that side of the market that closes that day when it costs 30c to 70c, with 5% of the bankroll, as a taker.
+- **Result:** Sharpe −0.40 and −21.3% a year, against bills' +4.0% a year, from 2025 to 2026, with a drawdown of 39.1%; rejected.
+
 ## The claim
 
 After Bitcoin rises 5% or more over a week, the Up side of the next daily Polymarket market wins more often than its price says. After a fall of 5% or more, the Down side does. So buy the side that the week's move favours, as a taker who pays Polymarket's fee, and hold it to resolution. The return on the money staked, after fees, is above 0, and the bankroll earns more than bills.
@@ -35,3 +41,42 @@ After Bitcoin rises 5% or more over a week, the Up side of the next daily Polyma
 
 - **Expected:** the side bought wins more often than its mean fill price, by more than the fee. Then the return on the money staked is above 0, and the Sharpe is above bills'.
 - **Refuted:** the side bought wins no more often than its fill price says, or the return on the money staked is 0 or less after fees. Then the verdict label is not `candidate`. A side that wins less often than its price would also show that the crowd overreacts to a week's trend, or that the trend reversed in this sample.
+
+## The test
+
+`uv run python scripts/backtest.py polymarket-btc-daily-week-momentum` replayed the rule on the 630 days from 2025-03-16 to 2026-12-05, with one trial. It placed 131 orders, and 130 of them filled at later trades. The fees were 2.47% of the starting capital.
+
+## The result
+
+The verdict is **rejected**. The bankroll lost 21.3% a year, against bills' 4.0% a year, with a Sharpe of −0.40, a Sortino of −0.59 and a drawdown of 39.1%. The deflated Sharpe ratio (0.30), StepM, the excess after costs and tax, the crisis windows and the after-the-source check all failed. The position check also failed, for the reason that `polymarket-btc-daily-favourites` gives: each position opens after 00:00 UTC and settles at noon New York time on the same day, so the daily marks almost never see it.
+
+The sides bought won as often as their price said, and no more. From the replay's own orders, at the last price before each decision:
+
+| | Bets | Mean price | Won |
+|---|---|---|---|
+| All | 130 | 51.3c | 50.8% |
+| Up, after a rise | 61 | 52.9c | 45.9% |
+| Down, after a fall | 69 | 49.9c | 55.1% |
+
+At the fills, after the fee, the 130 positions lost 5.0% a dollar staked on the mean, and 66 of them won. The standard deviation was 103% a dollar, so the t-statistic is −0.56.
+
+After a week's move of 10% or more, 38 bets at a mean price of 53.9c won 63.2% of the time. After a move from 5% to 10%, 92 bets at 50.3c won 45.7%. I found that split after the test, so it isn't evidence. A rule on the larger moves would be a new trial in this family, and 38 bets in 21 months are too few to test it.
+
+**The thesis is refuted.** The side that the week's move favoured won no more often than its price, and the return on the money staked was below 0 after the fee.
+
+**After the source.** The spec gives Liu and Tsyvinski's NBER year, 2018, as the publication, so all of the backtest is after the source. Over these 21 months, a week's move in Bitcoin did not tilt the next day's sign by more than Polymarket's price already did.
+
+## What it did without
+
+- **The source's own horizons.** nber.org returned errors, so the rule's 7-day lookback and 5% threshold are my choices, not the paper's.
+- **No order book.** The rule reads the last trade before 00:00 UTC, which can be some hours old overnight. It fills at later trades in which a taker bought the same side, not at the ask at the decision.
+- **Coinbase in place of Binance.** The markets resolve on Binance's BTC/USDT. Over a week, the two venues' returns differ by much less than the 5% threshold, so this matters little for the signal.
+- **A short sample.** The series has 21 months of markets, so 130 bets.
+
+## Wanted
+
+None. The order book that the other units of this series want would not change a result whose sides won only as often as their price.
+
+## Literature issues
+
+None opened. Liu and Tsyvinski (2021) is open as #1158, and Bürgi, Deng and Whelan (2025) is reviewed in `docs/literature/kalshi-makers-takers.md`.
