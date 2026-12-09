@@ -6,7 +6,8 @@ one series: gaps, runs of the same value, suspect moves and revisions. It reads 
 was known at the time of the read, as ``Store.as_of`` does, so the report has no look-ahead.
 
 It never removes or fills a value. A flagged value stays, because an extreme return may be
-the crash that matters most (#151). The harness shows the report as a check that doesn't
+the crash that matters most (#151). One rule is stricter, and the harness skips the bars it
+finds: a close far from two neighbours that agree (``prints``, #2414). The harness shows the report as a check that doesn't
 change the verdict, beside the survivorship check (#231).
 """
 

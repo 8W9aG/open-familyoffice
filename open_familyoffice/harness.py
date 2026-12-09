@@ -38,6 +38,7 @@ from open_familyoffice import (
     out_of_sample,
     paydates,
     pointintime,
+    prints,
     quality,
     survivorship,
 )
@@ -129,6 +130,7 @@ class Market:
     carry: dict[str, dict[datetime, float]] = field(default_factory=dict)
     fees: dict[str, str] = field(default_factory=dict)
     fill: str = opens.AT_CLOSE
+    dropped: dict[str, list[datetime]] = field(default_factory=dict)
 
 
 def market(tickers: Mapping[str, Sequence[dict[str, Any]]], end: datetime,
@@ -153,10 +155,17 @@ def market(tickers: Mapping[str, Sequence[dict[str, Any]]], end: datetime,
     if not tickers:
         raise ValueError("a run needs at least one ticker")
     closes, dividends, spreads, volumes, highs, lows = {}, {}, {}, {}, {}, {}
+    dropped: dict[str, list[datetime]] = {}
     for ticker, records in tickers.items():
         shown = basis(records, end, (delays or {}).get(ticker))
         parsed = opens.priced([(datetime.fromisoformat(b.time), b.values) for b in shown], fill)
         closes[ticker] = {t: c for t, v in parsed if (c := v.get(CLOSE)) is not None and c > 0}
+        # A bad print is skipped, so a store that still holds one gives the same run (#2414).
+        if bad := set(prints.skipped(closes[ticker])):
+            dropped[ticker] = sorted(bad)
+            shown = [b for b in shown if datetime.fromisoformat(b.time) not in bad]
+            parsed = [(t, v) for t, v in parsed if t not in bad]
+            closes[ticker] = {t: c for t, c in closes[ticker].items() if t not in bad}
         dividends[ticker] = {t: d for t, v in parsed if (d := v.get(DIVIDEND))}
         months = {b.time[:7] for b in shown}  # "YYYY-MM", as simulate looks a spread up
         spreads[ticker] = quoted(lagged(monthly(shown)), (quotes or {}).get(ticker), months)
@@ -168,7 +177,7 @@ def market(tickers: Mapping[str, Sequence[dict[str, Any]]], end: datetime,
     if len(times) < 2:
         raise ValueError(f"{len(times)} time(s): a run needs at least 2")
     return Market(times, closes, dividends, spreads, volumes, highs=by_day(highs),
-                  lows=by_day(lows), fill=fill)  # fmt: skip
+                  lows=by_day(lows), fill=fill, dropped=dropped)  # fmt: skip
 
 
 def simulate(m: Market, policy: Policy, model: CostModel, capital: float,  # long-function: one loop
@@ -490,7 +499,8 @@ def evaluate(  # long-function: one run, then its benchmarks, its oracle and its
     e = _report(replace(judge(case), series=series, bills=run.bills), run, registry, tickers,
                 settings, extra, survivor, strategy.leverage)  # fmt: skip
     extra_c = (cc + pc + quality.checks(registry, records, firsts, at, strategy.horizon,
-               settings.bad_tick_sigmas) + pointintime.checks(settings.features, m)
+               settings.bad_tick_sigmas) + prints.checks(m.dropped)
+               + pointintime.checks(settings.features, m)
                + fxcarry.check(m, run))  # fmt: skip
     if strategy.source is not None:  # only a strategy that names its paper is split (#1342)
         extra_c += (out_of_sample.check(out_of_sample.split(strategy.source, series)),)
