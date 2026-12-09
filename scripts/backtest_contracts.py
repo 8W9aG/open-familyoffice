@@ -37,12 +37,14 @@ def run_contracts(
     from open_familyoffice.pullcache import SHARED, pull_through
     from open_familyoffice.schedule import DAILY
     from open_familyoffice.store import Store
+    from open_familyoffice.strategies import bars_of
 
     step = contracts.step_for(unit)
     if step is None:
         raise SystemExit(f"{unit.id} has no contract step() in strategies/")
     store = Store(root / unit.id)
-    plan = {(RISK_FREE, DAILY): DAILY, **{(s, DAILY): DAILY for s in unit.datasets}}
+    signals = {s: bars_of(s, unit.horizon) for s in unit.datasets}
+    plan = {(RISK_FREE, DAILY): DAILY, **{(s, bars): bars for s, bars in signals.items()}}
     seed_cache(Store(root / SHARED), plan)
     pull_through(store, Store(root / SHARED), FETCHERS, plan, now)
     sources = contracts.series_of(registry, unit)

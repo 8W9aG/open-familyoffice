@@ -40,6 +40,7 @@ open-familyoffice = "open_familyoffice.cli:main"
 dev = [
     "diff-cover>=9.2",
     "interrogate>=1.7.0",
+    "lightgbm==4.7.0",  # scripts/metalabel_model.py (#1430); the hourly tick never fits a model
     "mcp>=2.0",
     "modal==1.6.4",  # tests/test_modal_app.py imports the app; the same pin as the modal group
     "mypy>=1.13",

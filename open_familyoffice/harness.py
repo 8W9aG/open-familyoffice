@@ -6,12 +6,11 @@ that moment's share basis (:func:`actions.basis`). It holds its target weights t
 time. The venue's cost model charges each rebalance, with the spread estimated from daily
 prices (:mod:`open_familyoffice.spreads`).
 
-The same loop runs the benchmarks (#261) on exactly the strategy's times. They are
-buy-and-hold of its universe in equal shares, and 1/N rebalanced each period when it holds
-two or more tickers. Capital not held in any ticker earns the bill rate (:mod:`cash`,
-#461). A currency pair earns its two short rates' gap, and takes no capital (:mod:`fxcarry`,
-#1081). A future also takes no capital (:mod:`futures`, #1129). A planted look-ahead oracle
-runs through the loop too. The verdict
+The same loop runs the benchmarks (#261) on exactly the strategy's times. They are buy-and-hold of
+its universe in equal shares, and 1/N rebalanced each period when it holds two or more tickers.
+Capital not held in any ticker earns the bill rate (:mod:`cash`, #461). A currency pair earns its
+two short rates' gap, and takes no capital (:mod:`fxcarry`, #1081). A future also takes no capital
+(:mod:`futures`, #1129). A planted look-ahead oracle runs through the loop too. The verdict
 (:mod:`verdict`, #12) then judges the run, with the tax of each year under a named regime
 (:mod:`tax`).
 """
@@ -62,6 +61,7 @@ from open_familyoffice.market_setup import prepared
 from open_familyoffice.matching import Trade, reinvested
 from open_familyoffice.one_over_n import BenchmarkRuns, pair_runs
 from open_familyoffice.oracle import Oracle
+from open_familyoffice.overnight import opens
 from open_familyoffice.pointintime import Feature
 from open_familyoffice.quotes import Spread, quoted
 from open_familyoffice.ready import visible_records
@@ -110,6 +110,7 @@ class Market:
         carry: Each currency pair's carry a period, long, by the period's end, where both its
             rates were known (#1081). Every pair has an entry, and none takes capital.
         fees: Each ticker that pays its own venue's fees, with that venue (#1347).
+        fill: One of ``opens.FILLS``: with ``open``, each "close" is the day's open (#2092).
     """
 
     times: list[datetime]
@@ -127,11 +128,13 @@ class Market:
     lows: dict[str, dict[datetime, float]] = field(default_factory=dict)
     carry: dict[str, dict[datetime, float]] = field(default_factory=dict)
     fees: dict[str, str] = field(default_factory=dict)
+    fill: str = opens.AT_CLOSE
 
 
 def market(tickers: Mapping[str, Sequence[dict[str, Any]]], end: datetime,
            delays: Mapping[str, timedelta | None] | None = None,
-           quotes: Mapping[str, Spread | None] | None = None) -> Market:  # fmt: skip
+           quotes: Mapping[str, Spread | None] | None = None,
+           fill: str = opens.AT_CLOSE) -> Market:  # fmt: skip
     """The tickers' closes, dividends and lagged spreads, as known at ``end``.
 
     Args:
@@ -139,6 +142,7 @@ def market(tickers: Mapping[str, Sequence[dict[str, Any]]], end: datetime,
         end: The time of the run's end.
         delays: Each ticker's back-fill delay (``fetchers.BACKFILL``), where it has one.
         quotes: Each ticker's quoted spread from the registry, where it has one (#841).
+        fill: The price that the orders fill at, one of ``opens.FILLS`` (#2092).
 
     Returns:
         The market.
@@ -151,7 +155,7 @@ def market(tickers: Mapping[str, Sequence[dict[str, Any]]], end: datetime,
     closes, dividends, spreads, volumes, highs, lows = {}, {}, {}, {}, {}, {}
     for ticker, records in tickers.items():
         shown = basis(records, end, (delays or {}).get(ticker))
-        parsed = [(datetime.fromisoformat(b.time), b.values) for b in shown]
+        parsed = opens.priced([(datetime.fromisoformat(b.time), b.values) for b in shown], fill)
         closes[ticker] = {t: c for t, v in parsed if (c := v.get(CLOSE)) is not None and c > 0}
         dividends[ticker] = {t: d for t, v in parsed if (d := v.get(DIVIDEND))}
         months = {b.time[:7] for b in shown}  # "YYYY-MM", as simulate looks a spread up
@@ -163,29 +167,26 @@ def market(tickers: Mapping[str, Sequence[dict[str, Any]]], end: datetime,
     times, closes = carry(by_day(closes))
     if len(times) < 2:
         raise ValueError(f"{len(times)} time(s): a run needs at least 2")
-    return Market(
-        times, closes, dividends, spreads, volumes, highs=by_day(highs), lows=by_day(lows)
-    )
+    return Market(times, closes, dividends, spreads, volumes, highs=by_day(highs),
+                  lows=by_day(lows), fill=fill)  # fmt: skip
 
 
 def simulate(m: Market, policy: Policy, model: CostModel, capital: float,  # long-function: one loop
              horizon: str | None = None, *, maker: bool = False) -> Run:  # fmt: skip
     """Hold the policy's weights from each shared time to the next, net of costs.
 
-    The share 1 − Σw earns the period's bill rate (``m.cash``). Over 100% invested, the
-    share is negative, and the borrowing pays it. A currency pair (``m.carry``) is a forward:
-    its weight is not in Σw, and it earns w times its carry (#1081). A future
-    (``m.multipliers``) also posts no capital: its weight is not in Σw, and it pays no margin
-    spread or borrow fee (#1129). Each fill of a pair pays
-    the fee of the venue ``costs.FX_VENUE`` (#1189). A ticker in ``m.fees`` pays its own
-    venue's fee (#1347), and each other fill pays ``model``'s fee.
-    With a ``horizon``, the policy acts at the first time of each of its periods only, as the
-    tick does (``schedule.due``, #835). With ``maker`` true, each rebalance rests at the bar's
-    close and fills only when the next bar trades strictly through that limit (#439). The rest
-    of a fill that the volume cap cut trades at the next bar, until the policy sets a new weight
-    for the ticker. A policy that returns the drifted weight, as buy and hold does, keeps it
-    (#1414). A period that leaves no capital ruins the run: its return is −100%, and the run
-    holds nothing after it (#1069).
+    The share 1 − Σw earns the period's bill rate (``m.cash``). Over 100% invested, the share is
+    negative, and the borrowing pays it. A currency pair (``m.carry``) is a forward: its weight is
+    not in Σw, and it earns w times its carry (#1081). A future (``m.multipliers``) also posts no
+    capital: its weight is not in Σw, and it pays no margin spread or borrow fee (#1129). Each fill
+    of a pair pays the fee of the venue ``costs.FX_VENUE`` (#1189). A ticker in ``m.fees`` pays its
+    own venue's fee (#1347), and each other fill pays ``model``'s fee. With a ``horizon``, the
+    policy acts at the first time of each of its periods only, as the tick does (``schedule.due``,
+    #835). With ``maker`` true, each rebalance rests at the bar's close and fills only when the
+    next bar trades strictly through that limit (#439). The rest of a fill that the volume cap cut
+    trades at the next bar, until the policy sets a new weight for the ticker. A policy that
+    returns the drifted weight, as buy and hold does, keeps it (#1414). A period that leaves no
+    capital ruins the run: its return is −100%, and the run holds nothing after it (#1069).
 
     Args:
         m: The market.
@@ -423,7 +424,8 @@ def strategy_market(registry: Registry, records: Records, strategy: Strategy, at
     """
     firsts = {t: registry.tickers[t].price_in(records) for t in strategy.tickers}
     m = market({t: records[s] for t, s in firsts.items()}, at, _ticker_delays(registry, [strategy]),
-               {t: registry.tickers[t].spread for t in strategy.tickers})  # fmt: skip
+               {t: registry.tickers[t].spread for t in strategy.tickers},
+               strategy.fill)  # fmt: skip
     return prepared(m, registry, records, strategy, at, settings.regime, settings.feed)
 
 
@@ -443,9 +445,8 @@ def evaluate(  # long-function: one run, then its benchmarks, its oracle and its
         settings: The venue, the tax regime, the capital and StepM's seed.
         family: The other trials of its ledger family, as returns on this run's times, and
             the variance of the family's Sharpe ratios. The run's own returns join them as
-            the last row. Or a function of the run's times, returns and bills that gives
-            them, such as one that reads the trial ledger (#956). The variance is over the
-            excess over the bills (#1562). None for a single trial.
+            the last row. Or a function of the run's times, returns and bills that gives them
+            (#956). The variance is over the excess over the bills (#1562). None for one trial.
 
     Returns:
         The evaluation record, with the verdict and the harness's own checks.

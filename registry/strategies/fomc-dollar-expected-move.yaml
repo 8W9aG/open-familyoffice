@@ -1,0 +1,56 @@
+name: The dollar before the FOMC, in the direction of the expected rate change
+description: "Revision of fomc-eurusd-dollar-short. Karnaukh (2018) finds that the dollar rises in the two days before an FOMC rate rise that the rates market expects, and falls before an expected cut. This rule reads FRED's 3-month Treasury yield less the federal funds rate (T3MFF) as known at each hour. From 48 hours before each scheduled statement to the statement, it holds EURUSD and GBPUSD long when that spread is -0.125 points or less, and short when it is +0.125 or more, in equal shares. Otherwise it holds three-month bills. The window and the threshold are the paper's, and the Treasury spread stands in for its fed funds future. The benchmark is three-month Treasury bills (cash). It is prelive: it trades nothing until promoted. Yahoo keeps only about 730 days of hourly bars for currency pairs, so the sample is short (#1360)."
+horizon: hourly
+status: prelive
+family: fomc-eurusd-dollar-short
+benchmark: cash
+tickers: [EURUSD, GBPUSD]
+datasets:
+  - {dataset: macro-calendar, symbol: fomc.statement}
+  - {dataset: fred, symbol: T3MFF}
+parameters:
+  enter_hours: 49
+  exit_hours: 1
+  rise: 0.125
+  cut: -0.125
+  zero: 0
+rule:
+  score:
+    difference:
+      a: {value: {name: zero}}
+      b: {series: {dataset: fred, symbol: T3MFF}}
+  when:
+    and:
+      of:
+        - before: {dataset: macro-calendar, symbol: fomc.statement, hours: enter_hours, field: scheduled}
+        - not:
+            of:
+              before: {dataset: macro-calendar, symbol: fomc.statement, hours: exit_hours, field: scheduled}
+        - or:
+            of:
+              - le:
+                  a: {series: {dataset: fred, symbol: T3MFF}}
+                  b: {value: {name: cut}}
+              - ge:
+                  a: {series: {dataset: fred, symbol: T3MFF}}
+                  b: {value: {name: rise}}
+  sizing:
+    weights: equal
+    side: sign
+source:
+  cite: Karnaukh (2018)
+  sample_end: 2015-12-31
+  published: 2018-07-26
+wanted:
+  - dataset: 30-day fed funds futures (ZQ)
+    provider: CME, through Databento
+    access: paid
+    adds: "The next-month fed funds future each day, which is the paper's own signal, in place of the 3-month Treasury yield, which also prices later meetings."
+    expected: "Fewer false signals of a rise: the Treasury spread gave seven in 22 meetings."
+    impact: high
+  - dataset: historical hourly FX bars
+    provider: Dukascopy
+    access: free
+    adds: "Hourly EURUSD and GBPUSD bars from 2003, in place of Yahoo Finance's hourly history, which starts in 2024."
+    expected: "About 180 scheduled meetings in place of 22, across several cycles of rises and cuts, so a mean of 25 bp a trade could be told from 0."
+    impact: high

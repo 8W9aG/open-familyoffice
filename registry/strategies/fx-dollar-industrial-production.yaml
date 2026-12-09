@@ -1,0 +1,26 @@
+name: The dollar on US industrial production growth, four majors, quarterly
+description: "Lustig, Roussanov and Verdelhan's business-cycle signal for the dollar (2014). At the start of each quarter, it holds EURUSD, GBPUSD, AUDUSD and NZDUSD all long when the 12-month growth of US industrial production (FRED's INDPRO, monthly, seasonally adjusted) is below its mean over the last 120 monthly values, and all short when it is above, in equal shares. The series is read as known at the bar. The trailing mean stands in for the intercept of the paper's regression. Each pair earns its own carry and pays its quoted spread and IBKR's FX commission. The benchmark is the four pairs bought and held. It is prelive: it trades nothing until promoted."
+horizon: quarterly
+status: prelive
+tickers: [EURUSD, GBPUSD, AUDUSD, NZDUSD]
+datasets:
+  - {dataset: fred, symbol: INDPRO}
+parameters:
+  year: 12
+  cycle: 120
+rule:
+  score: difference(mean(return(series(fred.INDPRO), year), cycle), return(series(fred.INDPRO), year))
+  sizing:
+    weights: equal
+    side: sign
+source:
+  cite: Lustig, Roussanov and Verdelhan (2014)
+  sample_end: 2010-06-30
+  published: 2014
+wanted:
+  - dataset: monthly industrial production indices of the other developed countries, as first published
+    provider: OECD
+    access: free
+    adds: the part of US output growth that other countries do not share, which the paper finds holds most of the forecast
+    expected: a signal on the US cycle alone, in place of one that also moves with the world's
+    impact: medium

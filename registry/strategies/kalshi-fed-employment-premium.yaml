@@ -1,0 +1,32 @@
+name: Buy no on Kalshi's far Fed markets while employment growth is weak
+description: "Piazzesi and Swanson (2008) find that fed funds futures priced the policy rate too high on average from 1988 to 2005, and by more when employment growth was low. Each day, it reads nonfarm payroll employment (FRED's PAYEMS) as known then, and its log change over 12 months. While that is below 1.35%, the paper's sample mean, it buys no in each Kalshi Fed decision market that closes from 60 to 180 days later, when no last traded from 15c to 85c. Each order is 3% of the bankroll, as a taker who pays Kalshi's fee. It holds each contract to its payout. The benchmark is cash. It is prelive: it trades nothing until promoted."
+horizon: quarterly
+status: prelive
+tickers: [KALSHI-FED]
+datasets:
+  - {dataset: fred, symbol: PAYEMS}
+benchmark: cash
+parameters:
+  min_days_to_close: 60
+  days_to_close: 180
+  growth: 0.0135
+  low: 0.15
+  high: 0.85
+  stake: 0.03
+source:
+  cite: Piazzesi and Swanson (2008)
+  sample_end: 2005-12-31
+  published: 2008-05-02
+wanted:
+  - dataset: 30-day fed funds futures (ZQ)
+    provider: CME, through Databento
+    access: paid
+    adds: "The futures-implied rate after each FOMC meeting, each day, with a history from before Kalshi's markets."
+    expected: "A test of the premium over more than one slowdown, and of whether Kalshi's far Fed prices hold it. Employment growth was below the rule's level only from February 2025."
+    impact: high
+  - dataset: historical order book
+    provider: Kalshi
+    access: paid
+    adds: "The best bid and ask with their sizes on each Fed market each day, in place of trades alone."
+    expected: "Fills near the full stake. Only 78 of 4,984 orders filled, and a fill spent 3% of its order's budget on average."
+    impact: high

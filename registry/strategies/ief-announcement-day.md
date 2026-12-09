@@ -6,7 +6,7 @@ Draw `draw-1203043949`: an explore draw for a daily strategy in the bond market.
 
 - **Claim:** Treasuries earn their premium on the days of the payroll and PPI releases.
 - **Rule:** Hold IEF from the close before each payroll or PPI release to the close of the release day, else bills.
-- **Result:** Sharpe -1.45 and -1.9% a year, against bills' +1.8% a year, from 2002 to 2026, with a drawdown of 42%; rejected.
+- **Result:** Sharpe -1.44 and -1.9% a year, against bills' +1.8% a year, from 2002 to 2026, with a drawdown of 42%; rejected.
 
 ## The claim
 
@@ -56,6 +56,8 @@ The benchmark is cash, which earned 1.8% a year. The rule held IEF on 597 releas
 **The thesis did not hold, before costs or after them.** From IEF's closes (dividends included) and the bill rate in the record, IEF's mean excess return over bills was 0.016% on the 597 release days (t = 0.76), against 0.006% on the other 5,528 days (t = 1.13). That is a sixth of the 0.098% that the paper found for the 10-year bond, and it is not different from 0. By halves, the release-day mean of IEF's own return was 0.022% in 2002–2012, against 0.028% on other days, and 0.019% in 2013–2026, against 0.003%. So any release-day premium after 2012 is small and noisy, and it was absent before. After costs, the days held lost 0.065% each on average against bills. The harness estimates IEF's spread from each day's high, low and close, and a news day has a wide range, so each round trip cost about 13 bp. IEF's quoted spread is about 1 bp, so this estimate overstates the cost. But with a gross premium of 1.6 bp a day, even a 1 bp spread on each side leaves almost nothing.
 
 **After the source.** The source's sample ends in December 1993 and IEF starts in 2002, so all 6,124 periods are after it. The mean excess over the benchmark after the date is -0.015% a period. The edge did not survive out of sample. The paper's own footnote said that it depends on the sample period.
+
+**Rerun on 2026-12-09.** `tlt-payroll-week-trend` is the family's third trial, so this record was rerun to count three. The run now ends on 2026-12-08. The Sharpe ratio is -1.44 and the return is -1.9% a year. The verdict is still rejected.
 
 ## What it had to do without
 

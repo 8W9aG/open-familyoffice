@@ -1,0 +1,7 @@
+name: Commodity trend filter and gold held 15 days after VIX spikes, equal weights
+description: "A revision of commodities-daily-tsmom-vix-equal, in which the harness rebalanced a monthly trend sleeve each day and the VIX sleeve earned less than bills. Both sleeves here have a daily horizon of their own, and each has half of the capital at all times: commodity-etf-trend-filter (Faber's 210-day trend filter on DBA, DBB, DBE, GLD and SLV) and gold-vix-safe-haven-hold15 (long GLD for 15 days after the VIX z-score is above 1), which trades about a third as much as the VIX sleeve that it replaces. Fixed weights read no variance, so the sleeve in bills can't take the capital. Orders on GLD net out before IBKR costs."
+status: prelive
+weighting: equal
+strategies:
+  - strategy: commodity-etf-trend-filter
+  - strategy: gold-vix-safe-haven-hold15

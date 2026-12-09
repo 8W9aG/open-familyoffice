@@ -94,6 +94,9 @@ def _ticker_series(registry: Registry, strategy: Strategy) -> list[Source]:
         ]
     if uses(strategy.rule, "emotion"):  # each ticker's news emotion counts (#1986)
         found += [Source(gdelt.DATASET, t) for t in strategy.tickers]
+    if uses(strategy.rule, "overnight_news"):  # the news counts, and the batches served (#2092)
+        found += [Source(gdelt.DATASET, t) for t in (*strategy.tickers, gdelt.ALL)
+                  if Source(gdelt.DATASET, t) not in found]  # fmt: skip
     if uses(strategy.rule, "cup"):  # each ticker's national team's cup matches (#1912)
         teams = [n for t in strategy.tickers if (n := registry.tickers[t].team)]
         found += [Source(cups.DATASET, cups.slug(n)) for n in teams]
@@ -112,7 +115,8 @@ def filed(registry: Registry, strategy: Strategy) -> list[Source]:
     These are each ``sec-xbrl`` field of each ticker (#828), each index membership (#865),
     and each ticker's ``sec-insiders`` series (#908). With ``views``, they are also the page
     views of each ticker's Wikipedia article (#1334). With ``emotion``, they are also each
-    ticker's ``gdelt`` series (#1986). With ``cup``, they are also the
+    ticker's ``gdelt`` series (#1986), as with ``overnight_news``, which also reads the batches
+    that GDELT served (#2092). With ``cup``, they are also the
     ``international-results`` series of each ticker's team (#1912). With ``carry``, they are
     also the two short rates of each currency pair (:func:`fxcarry.sources`, #1415). With
     ``cot``, they are each ticker's CFTC Commitments of Traders reports (:func:`cot.sources`).

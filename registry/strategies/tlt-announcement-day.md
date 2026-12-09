@@ -6,7 +6,7 @@ Draw `draw-1203152249`: a revise draw for a daily strategy in the bond market, o
 
 - **Claim:** Long Treasuries earn a larger premium than intermediate ones on payroll and PPI release days.
 - **Rule:** Hold TLT from the close before each payroll or PPI release to the close of the release day, else bills.
-- **Result:** Sharpe -0.01 and +1.6% a year, against bills' +1.8% a year, from 2002 to 2026, with a drawdown of 17%; rejected.
+- **Result:** Sharpe -0.00 and +1.7% a year, against bills' +1.8% a year, from 2002 to 2026, with a drawdown of 17%; rejected.
 
 ## The claim
 
@@ -62,6 +62,8 @@ The benchmark is cash, which earned 1.8% a year. The rule held TLT on the same 5
 The revision did fix one thing. The cost was no longer most of the result: the trading-speed check passes, and the net loss to bills is 0.2% a year, not the parent's 3.7%. But a premium of 2 bp a day is too small and too noisy to pass the deflated Sharpe ratio. Neither the instrument nor the cost was the failure. The premium is the failure.
 
 **After the source.** The source's sample ends in December 1993 and TLT starts in 2002, so all 6,124 periods are after it. The mean excess over the benchmark after the date is -0.0002% a period. The edge did not survive out of sample, in either the intermediate or the long bond.
+
+**Rerun on 2026-12-09.** `tlt-payroll-week-trend` is the family's third trial, so this record was rerun to count three. The run now ends on 2026-12-08. The Sharpe ratio is -0.00 and the return is +1.7% a year. The verdict is still rejected.
 
 ## What it had to do without
 

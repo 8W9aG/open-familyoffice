@@ -22,6 +22,7 @@ import clv_figures  # noqa: E402
 import clv_nfl_figures  # noqa: E402
 import congress_figures  # noqa: E402
 import cryptovol_figures  # noqa: E402
+import cryptovol_trend_figures as trend  # noqa: E402
 import fil_overnight_figures as fil_overnight  # noqa: E402
 import fomc_hourly_figures  # noqa: E402
 import fomc_overlay_figures  # noqa: E402
@@ -31,6 +32,7 @@ import lending_figures  # noqa: E402
 import market_psychology_figures as market_psych  # noqa: E402
 import mayer_multiple_figures as mayer  # noqa: E402
 import news_count_figures as news  # noqa: E402
+import newsvol_figures as newsvol  # noqa: E402
 import purge_figures  # noqa: E402
 import soccer_figures as soccer  # noqa: E402
 import sortino_figures  # noqa: E402
@@ -373,6 +375,10 @@ FIGURES: dict[Path, Callable[[list[dict]], str]] = {
     cryptovol_figures.CRYPTOVOL / "media" / "compare.svg": cryptovol_figures.compare,
     cryptovol_figures.CRYPTOVOL / "media" / "quarters.svg": cryptovol_figures.quarters,
     cryptovol_figures.CRYPTOVOL / "media" / "grid.svg": cryptovol_figures.grid,
+    trend.PAPER / "media" / "gap.svg": trend.gap,
+    trend.PAPER / "media" / "placebo.svg": trend.placebo,
+    trend.PAPER / "media" / "coins.svg": trend.coins,
+    trend.PAPER / "media" / "speed.svg": trend.speed,
     lending_figures.LENDING / "media" / "wealth.svg": lending_figures.wealth,
     lending_figures.LENDING / "media" / "cycles.svg": lending_figures.cycles,
     lending_figures.LENDING / "media" / "timing.svg": lending_figures.timing,
@@ -398,6 +404,9 @@ FIGURES: dict[Path, Callable[[list[dict]], str]] = {
     news.PAPER / "media" / "trials.svg": news.trials,
     news.PAPER / "media" / "buildup.svg": news.buildup,
     news.PAPER / "media" / "coefficients.svg": news.coefficients,
+    newsvol.PAPER / "media" / "stages.svg": newsvol.stages,
+    newsvol.PAPER / "media" / "breakeven.svg": newsvol.breakeven,
+    newsvol.PAPER / "media" / "running.svg": newsvol.running,
     market_psych.PAPER / "media" / "profiles.svg": market_psych.profiles,
     market_psych.PAPER / "media" / "trials.svg": market_psych.trials,
     market_psych.PAPER / "media" / "buildup.svg": market_psych.buildup,

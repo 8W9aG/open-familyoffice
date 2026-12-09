@@ -6,7 +6,7 @@ Issue #1895: a revision of `crypto-credit-calm`, for a weekly strategy in the cr
 
 - **Claim:** Crypto falls when credit spreads widen, so holding it only while they don't beats holding it always.
 - **Rule:** At the start of each week, hold BTC-USD and ETH-USD while the Baa spread is at or below its level 20 observations earlier, else bills.
-- **Result:** Sharpe +0.95 against 1/N's +0.98 from 2015 to 2026, with a drawdown of 75% against 89%; candidate.
+- **Result:** Sharpe +0.95 against 1/N's +0.98 from 2015 to 2026, with a drawdown of 75% against 89%; rejected.
 
 ## What failed in `crypto-credit-calm`
 
@@ -48,6 +48,8 @@ Expected: a total return a little below 1/N's, but a higher Sharpe ratio and a s
 Refuted if the Sharpe ratio is at or below 1/N's, or if the maximum drawdown isn't smaller than 1/N's. The deflated Sharpe ratio below the harness's level also refutes it as a candidate. Costs that take more than a third of the Sharpe ratio before costs (Carver's limit) would mean that the weekly check trades too often for its edge.
 
 ## The result
+
+**Note, 2026-12-09 (#2297): the verdict is now rejected, not candidate.** The rule's own returns did not change. It reads `BAA10Y`, whose known times were right. But its DSR also reads the returns of its family's other trials. One of them, `crypto-credit-calm`, read FRED's high-yield spread before FRED posted it. With the right times, that trial's Sharpe ratio falls from +0.13 to −0.19. The family's Sharpe ratios are then further apart, so the best of three trials is more likely to be luck. The DSR is 0.909, against 0.970 on the same data with the early times. The level is 0.95. The thesis was refuted before, and still is. The text below is from the run before the change.
 
 The test: `scripts/backtest.py crypto-baa-calm`, on daily prices from 2015-07-28 to 2026-12-03 (4,147 periods), with idle cash at the three-month bill rate and UK tax. ETH-USD joins when it lists. With `BAA10Y`, the spread's history starts long before the coins', so the test covers the crypto falls of 2018, March 2020 and 2022.
 

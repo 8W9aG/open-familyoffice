@@ -1,0 +1,41 @@
+name: Long Treasuries with their trend in payroll week
+description: "A revision of tlt-announcement-day. Ilmanen and Byrne (2003) found that Treasury yields carry on with their two-month trend in the week up to the US payroll release more often than in other weeks. It holds TLT (iShares 20+ year Treasury bond ETF) from the close of the Friday before each month's first Friday, the usual payroll day, to that Friday's close. It is long when TLT's price is above the mean of its last 41 closes and short when it is below, and holds three-month Treasury bills otherwise. It finds the week from the weekdays to the monthly option expiry (macro-calendar market.ahead), which are known in advance. The benchmark is cash (DTB3). It is prelive: it trades nothing until promoted."
+horizon: daily
+status: prelive
+family: ief-announcement-day
+tickers: [TLT]
+benchmark: cash
+datasets:
+  - {dataset: macro-calendar, symbol: market.ahead}
+parameters:
+  trend: 41
+  near: 11
+  far: 15
+rule:
+  score:
+    difference:
+      a: {price: {}}
+      b: {mean: {of: {price: {}}, window: trend}}
+  when:
+    and:
+      of:
+        - ge:
+            a: {series: {dataset: macro-calendar, symbol: market.ahead, field: expiry}}
+            b: {value: {name: near}}
+        - le:
+            a: {series: {dataset: macro-calendar, symbol: market.ahead, field: expiry}}
+            b: {value: {name: far}}
+  sizing:
+    weights: equal
+    side: sign
+source:
+  cite: Ilmanen and Byrne (2003)
+  sample_end: 2002-09-30
+  published: 2003-03-31
+wanted:
+  - dataset: bls-release-schedule-vintages
+    provider: "US Bureau of Labor Statistics"
+    access: free
+    adds: "The Employment Situation's scheduled days as BLS published them a year ahead, with the day that each was announced."
+    expected: "Lets the rule count down to the real release day, which is the second Friday in about one month in eight, in place of the first Friday."
+    impact: medium

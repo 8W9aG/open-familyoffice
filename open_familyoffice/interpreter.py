@@ -42,7 +42,9 @@ from open_familyoffice.interpreter_context import (
     clock_of,
     event_window,
 )
+from open_familyoffice.overnight import panel
 from open_familyoffice.regimes.scale import scaled
+from open_familyoffice.sizing import band
 from open_familyoffice.sizing.weights import size as size
 from open_familyoffice.spec import EVENT_WINDOWS, PAIRS, WINDOWED, Parameters
 
@@ -97,6 +99,12 @@ def value(n: Node, ctx: Context, back: int = 0) -> float:
         return event_window(op, args, ctx, back)
     if op == "forecast":
         return _forecast(args, ctx, back)
+    if op == "panel_forecast":
+        return panel.forecast(args, ctx, back, value)
+    if op == "band":
+        return band.state(args, ctx, back, value)
+    if op == "exp":
+        return math.exp(value(args["of"], ctx, back))
     # A condition is 1.0 or 0.0, so and, or and not read any nonzero value as true.
     if op in ("and", "or"):
         found = [value(child, ctx, back) != 0 for child in args["of"]]

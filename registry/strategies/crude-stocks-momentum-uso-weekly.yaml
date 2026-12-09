@@ -1,0 +1,42 @@
+name: Crude oil while US stocks are low and its 12-month return is positive
+description: "Holds USO, which holds front-month WTI futures, while two things are true: US commercial crude stocks in EIA's Weekly Petroleum Status Report are below their level 52 reports before, and USO's return over the last 252 trading days is above zero. Otherwise it holds three-month Treasury bills. Gorton, Hayashi and Rouwenhorst (2012) find that futures pay more when inventories are low, that the inventory level is a noisy measure of scarcity, and that the return over the prior 12 months is another measure of it. It revises crude-stocks-yoy-uso-weekly, which read the stocks alone and held USO into the fall of late 2014. The report's archive starts on 3 August 2011, so the stocks signal has a value only from about August 2012. The benchmark is USO bought and held. It is prelive: it trades nothing until promoted."
+horizon: weekly
+status: prelive
+family: crude-draw-uso-weekly
+tickers: [USO]
+datasets:
+  - {dataset: macro-calendar, symbol: wpsr.crude}
+parameters:
+  year: 52
+  lookback: 252
+  zero: 0
+rule:
+  score:
+    price: {}
+  when:
+    and:
+      of:
+        - lt:
+            a: {series: {dataset: macro-calendar, symbol: wpsr.crude, field: stocks}}
+            b:
+              lag:
+                of: {series: {dataset: macro-calendar, symbol: wpsr.crude, field: stocks}}
+                bars: year
+        - gt:
+            a: {return: {of: {price: {}}, window: lookback}}
+            b: {value: {name: zero}}
+  sizing:
+    weights: equal
+    side: long
+benchmark: USO
+source:
+  cite: Gorton, Hayashi and Rouwenhorst (2012)
+  sample_end: 2011-01-31
+  published: 2012
+wanted:
+  - dataset: world crude oil stocks by country, monthly, with release dates
+    provider: Joint Organisations Data Initiative (JODI-Oil)
+    access: free
+    adds: "Crude stocks outside the United States, so that a fall in US stocks from higher exports isn't read as scarcity."
+    expected: "A better measure of the state of inventories that the paper's theory names. The data are monthly, late and revised, and this family found no premium from US stocks, so the gain may be small."
+    impact: low

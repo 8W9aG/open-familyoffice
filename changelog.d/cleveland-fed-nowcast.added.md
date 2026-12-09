@@ -1,0 +1,1 @@
+- **The Cleveland Fed's daily inflation nowcasts are a dataset, `cleveland-fed-nowcast`.** It has the nowcasts of the month-on-month CPI, core CPI, PCE and core PCE changes from August 2013, as published each business day. The strategy `kalshi-cpi-nowcast-momentum` reads the CPI series (`open_familyoffice/data/macro/cleveland_nowcast.py`, draw-1208223629).
