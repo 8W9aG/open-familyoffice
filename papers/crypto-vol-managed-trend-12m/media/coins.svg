@@ -1,0 +1,286 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 479" width="760" height="479" role="img">
+<title>Two scatter plots against a coin&#x27;s log return over the last 365 days. Left: its log return over the next quarter. Right: its yearly volatility over the same 365 days. Neither cloud has a slope.</title>
+<style>:root{--surface:#fcfcfb;--ink:#0b0b0b;--ink2:#52514e;--muted:#6b6a66;--neutral:#8a8985;--wash:#d9d8d2;--grid:#e8e7e2;--axis:#bdbcb5;--c1:#2a78d6;--c2:#eb6834;--c3:#1baf7a}@media (prefers-color-scheme: dark){:root{--surface:#1a1a19;--ink:#f0efec;--ink2:#c3c2b7;--muted:#a3a299;--neutral:#8f8e86;--wash:#3f3f3b;--grid:#2c2c2a;--axis:#55554f;--c1:#3987e5;--c2:#d95926;--c3:#199e70}}
+.bg{fill:var(--surface)}
+text{font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;fill:var(--ink2);font-size:12px}
+.title{fill:var(--ink);font-size:17px;font-weight:600}
+.sub{font-size:13px}
+.head{fill:var(--ink);font-size:13px;font-weight:600}
+.ink{fill:var(--ink)}
+.small{fill:var(--muted);font-size:11px}
+.grid{stroke:var(--grid);stroke-width:1}
+.axis{stroke:var(--axis);stroke-width:1}
+.dip{stroke:var(--neutral);stroke-width:1}
+.curve{fill:none;stroke:var(--ink);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.line{fill:none;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.range{stroke-width:2;stroke-linecap:round}
+.ring{stroke:var(--surface);stroke-width:2}
+.open{fill:var(--surface);stroke-width:2}
+.soft{opacity:.25}
+.ridge path{vector-effect:non-scaling-stroke}
+@media (prefers-reduced-motion: reduce){*{animation:none!important}}
+.bg2{fill:var(--surface)}
+.mesh{fill:none;stroke:var(--surface);stroke-width:.7;stroke-opacity:.8}
+.contour{stroke:var(--ink);stroke-width:2;stroke-linecap:round}
+.dipfloor{stroke:var(--ink);stroke-width:1.4;stroke-opacity:.75}
+.fc1{fill:var(--c1)}.fc2{fill:var(--c2)}.fc3{fill:var(--c3)}
+.fneutral{fill:var(--neutral)}.fwash{fill:var(--wash)}
+.sc1{stroke:var(--c1)}.sc2{stroke:var(--c2)}.sc3{stroke:var(--c3)}
+.sneutral{stroke:var(--neutral)}.swash{stroke:var(--wash)}
+</style>
+<rect class="bg" width="760" height="479" rx="10"/>
+<text x="20.0" y="30.0" class="title">A coin&#x27;s last 365 days do not predict its next quarter (rank correlation +0.05),</text>
+<text x="20.0" y="53.0" class="title">and are not tied to its volatility over the same days (+0.15)</text>
+<text x="20.0" y="73.0" class="sub">Each mark is one coin at one quarter&#x27;s start, 79 in all, before costs. The condition holds the</text>
+<text x="20.0" y="91.0" class="sub">coins right of the line at 0. Returns are log returns</text>
+<path class="grid" d="M56.0 373.0L374.0 373.0"/>
+<text x="49.0" y="377.0" class="small" text-anchor="end">−1.5</text>
+<path class="grid" d="M56.0 334.7L374.0 334.7"/>
+<text x="49.0" y="338.7" class="small" text-anchor="end">−1.0</text>
+<path class="grid" d="M56.0 296.3L374.0 296.3"/>
+<text x="49.0" y="300.3" class="small" text-anchor="end">−0.5</text>
+<path class="grid" d="M56.0 258.0L374.0 258.0"/>
+<text x="49.0" y="262.0" class="small" text-anchor="end">0.0</text>
+<path class="grid" d="M56.0 219.7L374.0 219.7"/>
+<text x="49.0" y="223.7" class="small" text-anchor="end">0.5</text>
+<path class="grid" d="M56.0 181.3L374.0 181.3"/>
+<text x="49.0" y="185.3" class="small" text-anchor="end">1.0</text>
+<path class="grid" d="M56.0 143.0L374.0 143.0"/>
+<text x="49.0" y="147.0" class="small" text-anchor="end">1.5</text>
+<path class="grid" d="M418.0 373.0L736.0 373.0"/>
+<text x="411.0" y="377.0" class="small" text-anchor="end">0.0</text>
+<path class="grid" d="M418.0 296.3L736.0 296.3"/>
+<text x="411.0" y="300.3" class="small" text-anchor="end">0.5</text>
+<path class="grid" d="M418.0 219.7L736.0 219.7"/>
+<text x="411.0" y="223.7" class="small" text-anchor="end">1.0</text>
+<path class="grid" d="M418.0 143.0L736.0 143.0"/>
+<text x="411.0" y="147.0" class="small" text-anchor="end">1.5</text>
+<text x="56.0" y="135.0" class="head">Log return, next quarter</text>
+<text x="418.0" y="135.0" class="head">Yearly volatility, last 365 days</text>
+<path class="grid" d="M56.0 143.0L56.0 373.0"/>
+<text x="56.0" y="388.0" class="small" text-anchor="middle">−2.0</text>
+<path class="grid" d="M78.7 143.0L78.7 373.0"/>
+<text x="78.7" y="388.0" class="small" text-anchor="middle">−1.5</text>
+<path class="grid" d="M101.4 143.0L101.4 373.0"/>
+<text x="101.4" y="388.0" class="small" text-anchor="middle">−1.0</text>
+<path class="grid" d="M124.1 143.0L124.1 373.0"/>
+<text x="124.1" y="388.0" class="small" text-anchor="middle">−0.5</text>
+<path class="grid" d="M146.9 143.0L146.9 373.0"/>
+<text x="146.9" y="388.0" class="small" text-anchor="middle">0.0</text>
+<path class="grid" d="M169.6 143.0L169.6 373.0"/>
+<text x="169.6" y="388.0" class="small" text-anchor="middle">0.5</text>
+<path class="grid" d="M192.3 143.0L192.3 373.0"/>
+<text x="192.3" y="388.0" class="small" text-anchor="middle">1.0</text>
+<path class="grid" d="M215.0 143.0L215.0 373.0"/>
+<text x="215.0" y="388.0" class="small" text-anchor="middle">1.5</text>
+<path class="grid" d="M237.7 143.0L237.7 373.0"/>
+<text x="237.7" y="388.0" class="small" text-anchor="middle">2.0</text>
+<path class="grid" d="M260.4 143.0L260.4 373.0"/>
+<text x="260.4" y="388.0" class="small" text-anchor="middle">2.5</text>
+<path class="grid" d="M283.1 143.0L283.1 373.0"/>
+<text x="283.1" y="388.0" class="small" text-anchor="middle">3.0</text>
+<path class="grid" d="M305.9 143.0L305.9 373.0"/>
+<text x="305.9" y="388.0" class="small" text-anchor="middle">3.5</text>
+<path class="grid" d="M328.6 143.0L328.6 373.0"/>
+<text x="328.6" y="388.0" class="small" text-anchor="middle">4.0</text>
+<path class="grid" d="M351.3 143.0L351.3 373.0"/>
+<text x="351.3" y="388.0" class="small" text-anchor="middle">4.5</text>
+<path class="grid" d="M374.0 143.0L374.0 373.0"/>
+<text x="374.0" y="388.0" class="small" text-anchor="middle">5.0</text>
+<text x="215.0" y="404.0" class="small" text-anchor="middle">log return, last 365 days</text>
+<path class="dip" d="M146.9 143.0L146.9 373.0"/>
+<circle class="fc1" cx="190.0" cy="221.4" r="3.6"/>
+<circle class="fc1" cx="184.3" cy="250.7" r="3.6"/>
+<circle class="fc1" cx="190.5" cy="196.9" r="3.6"/>
+<circle class="fc1" cx="204.7" cy="212.4" r="3.6"/>
+<circle class="fc2" cx="285.9" cy="247.1" r="3.6"/>
+<circle class="fc1" cx="236.1" cy="172.1" r="3.6"/>
+<circle class="fc2" cx="289.2" cy="187.7" r="3.6"/>
+<circle class="fc1" cx="265.3" cy="310.3" r="3.6"/>
+<circle class="fc2" cx="352.7" cy="311.4" r="3.6"/>
+<circle class="fc1" cx="230.0" cy="263.4" r="3.6"/>
+<circle class="fc2" cx="238.1" cy="244.4" r="3.6"/>
+<circle class="fc1" cx="190.6" cy="255.3" r="3.6"/>
+<circle class="fc2" cx="171.4" cy="309.6" r="3.6"/>
+<circle class="fc1" cx="165.1" cy="299.5" r="3.6"/>
+<circle class="fc2" cx="134.4" cy="296.3" r="3.6"/>
+<circle class="fc1" cx="89.6" cy="252.0" r="3.6"/>
+<circle class="fc2" cx="70.0" cy="257.3" r="3.6"/>
+<circle class="fc1" cx="124.2" cy="186.0" r="3.6"/>
+<circle class="fc2" cx="102.0" cy="201.7" r="3.6"/>
+<circle class="fc1" cx="170.0" cy="276.4" r="3.6"/>
+<circle class="fc2" cx="127.3" cy="297.2" r="3.6"/>
+<circle class="fc1" cx="157.6" cy="269.4" r="3.6"/>
+<circle class="fc2" cx="134.7" cy="281.2" r="3.6"/>
+<circle class="fc1" cx="175.4" cy="263.6" r="3.6"/>
+<circle class="fc2" cx="143.6" cy="254.6" r="3.6"/>
+<circle class="fc1" cx="160.8" cy="233.0" r="3.6"/>
+<circle class="fc2" cx="138.2" cy="217.5" r="3.6"/>
+<circle class="fc1" cx="139.6" cy="247.3" r="3.6"/>
+<circle class="fc2" cx="136.3" cy="225.5" r="3.6"/>
+<circle class="fc1" cx="157.6" cy="179.9" r="3.6"/>
+<circle class="fc2" cx="177.2" cy="202.2" r="3.6"/>
+<circle class="fc1" cx="212.4" cy="205.0" r="3.6"/>
+<circle class="fc2" cx="226.4" cy="182.1" r="3.6"/>
+<circle class="fc1" cx="245.7" cy="301.0" r="3.6"/>
+<circle class="fc2" cx="268.2" cy="252.8" r="3.6"/>
+<circle class="fc1" cx="205.4" cy="230.2" r="3.6"/>
+<circle class="fc2" cx="247.3" cy="223.3" r="3.6"/>
+<circle class="fc1" cx="215.6" cy="258.7" r="3.6"/>
+<circle class="fc2" cx="248.6" cy="248.1" r="3.6"/>
+<circle class="fc1" cx="168.9" cy="260.3" r="3.6"/>
+<circle class="fc2" cx="221.3" cy="264.6" r="3.6"/>
+<circle class="fc1" cx="136.1" cy="325.3" r="3.6"/>
+<circle class="fc2" cx="172.4" cy="348.8" r="3.6"/>
+<circle class="fc1" cx="121.7" cy="257.8" r="3.6"/>
+<circle class="fc2" cx="115.5" cy="241.5" r="3.6"/>
+<circle class="fc1" cx="105.3" cy="269.6" r="3.6"/>
+<circle class="fc2" cx="104.8" cy="264.8" r="3.6"/>
+<circle class="fc1" cx="98.9" cy="216.7" r="3.6"/>
+<circle class="fc2" cx="94.9" cy="226.0" r="3.6"/>
+<circle class="fc1" cx="124.8" cy="252.5" r="3.6"/>
+<circle class="fc2" cx="117.8" cy="253.8" r="3.6"/>
+<circle class="fc1" cx="167.9" cy="264.8" r="3.6"/>
+<circle class="fc2" cx="174.0" cy="266.0" r="3.6"/>
+<circle class="fc1" cx="163.7" cy="223.0" r="3.6"/>
+<circle class="fc2" cx="159.5" cy="234.6" r="3.6"/>
+<circle class="fc1" cx="191.3" cy="223.1" r="3.6"/>
+<circle class="fc2" cx="177.4" cy="227.4" r="3.6"/>
+<circle class="fc1" cx="188.0" cy="265.9" r="3.6"/>
+<circle class="fc2" cx="177.3" cy="259.5" r="3.6"/>
+<circle class="fc1" cx="179.5" cy="260.5" r="3.6"/>
+<circle class="fc2" cx="172.9" cy="284.1" r="3.6"/>
+<circle class="fc1" cx="182.9" cy="224.3" r="3.6"/>
+<circle class="fc2" cx="164.4" cy="233.9" r="3.6"/>
+<circle class="fc1" cx="180.5" cy="265.9" r="3.6"/>
+<circle class="fc2" cx="162.9" cy="301.3" r="3.6"/>
+<circle class="fc1" cx="156.0" cy="241.4" r="3.6"/>
+<circle class="fc2" cx="119.2" cy="240.1" r="3.6"/>
+<circle class="fc1" cx="170.5" cy="249.1" r="3.6"/>
+<circle class="fc2" cx="130.6" cy="212.6" r="3.6"/>
+<circle class="fc1" cx="177.2" cy="280.3" r="3.6"/>
+<circle class="fc2" cx="173.0" cy="286.5" r="3.6"/>
+<circle class="fc1" cx="144.1" cy="278.3" r="3.6"/>
+<circle class="fc2" cx="141.8" cy="283.9" r="3.6"/>
+<circle class="fc1" cx="136.7" cy="267.8" r="3.6"/>
+<circle class="fc2" cx="152.1" cy="279.9" r="3.6"/>
+<circle class="fc1" cx="121.1" cy="231.4" r="3.6"/>
+<circle class="fc2" cx="128.6" cy="218.1" r="3.6"/>
+<circle class="fc1" cx="131.6" cy="302.8" r="3.6"/>
+<circle class="fc2" cx="125.3" cy="307.0" r="3.6"/>
+<path class="grid" d="M418.0 143.0L418.0 373.0"/>
+<text x="418.0" y="388.0" class="small" text-anchor="middle">−2.0</text>
+<path class="grid" d="M440.7 143.0L440.7 373.0"/>
+<text x="440.7" y="388.0" class="small" text-anchor="middle">−1.5</text>
+<path class="grid" d="M463.4 143.0L463.4 373.0"/>
+<text x="463.4" y="388.0" class="small" text-anchor="middle">−1.0</text>
+<path class="grid" d="M486.1 143.0L486.1 373.0"/>
+<text x="486.1" y="388.0" class="small" text-anchor="middle">−0.5</text>
+<path class="grid" d="M508.9 143.0L508.9 373.0"/>
+<text x="508.9" y="388.0" class="small" text-anchor="middle">0.0</text>
+<path class="grid" d="M531.6 143.0L531.6 373.0"/>
+<text x="531.6" y="388.0" class="small" text-anchor="middle">0.5</text>
+<path class="grid" d="M554.3 143.0L554.3 373.0"/>
+<text x="554.3" y="388.0" class="small" text-anchor="middle">1.0</text>
+<path class="grid" d="M577.0 143.0L577.0 373.0"/>
+<text x="577.0" y="388.0" class="small" text-anchor="middle">1.5</text>
+<path class="grid" d="M599.7 143.0L599.7 373.0"/>
+<text x="599.7" y="388.0" class="small" text-anchor="middle">2.0</text>
+<path class="grid" d="M622.4 143.0L622.4 373.0"/>
+<text x="622.4" y="388.0" class="small" text-anchor="middle">2.5</text>
+<path class="grid" d="M645.1 143.0L645.1 373.0"/>
+<text x="645.1" y="388.0" class="small" text-anchor="middle">3.0</text>
+<path class="grid" d="M667.9 143.0L667.9 373.0"/>
+<text x="667.9" y="388.0" class="small" text-anchor="middle">3.5</text>
+<path class="grid" d="M690.6 143.0L690.6 373.0"/>
+<text x="690.6" y="388.0" class="small" text-anchor="middle">4.0</text>
+<path class="grid" d="M713.3 143.0L713.3 373.0"/>
+<text x="713.3" y="388.0" class="small" text-anchor="middle">4.5</text>
+<path class="grid" d="M736.0 143.0L736.0 373.0"/>
+<text x="736.0" y="388.0" class="small" text-anchor="middle">5.0</text>
+<text x="577.0" y="404.0" class="small" text-anchor="middle">log return, last 365 days</text>
+<path class="dip" d="M508.9 143.0L508.9 373.0"/>
+<circle class="fc1" cx="552.0" cy="285.7" r="3.6"/>
+<circle class="fc1" cx="546.3" cy="296.8" r="3.6"/>
+<circle class="fc1" cx="552.5" cy="286.8" r="3.6"/>
+<circle class="fc1" cx="566.7" cy="281.4" r="3.6"/>
+<circle class="fc2" cx="647.9" cy="182.7" r="3.6"/>
+<circle class="fc1" cx="598.1" cy="252.6" r="3.6"/>
+<circle class="fc2" cx="651.2" cy="170.0" r="3.6"/>
+<circle class="fc1" cx="627.3" cy="227.6" r="3.6"/>
+<circle class="fc2" cx="714.7" cy="161.9" r="3.6"/>
+<circle class="fc1" cx="592.0" cy="213.6" r="3.6"/>
+<circle class="fc2" cx="600.1" cy="169.5" r="3.6"/>
+<circle class="fc1" cx="552.6" cy="213.1" r="3.6"/>
+<circle class="fc2" cx="533.4" cy="188.8" r="3.6"/>
+<circle class="fc1" cx="527.1" cy="230.9" r="3.6"/>
+<circle class="fc2" cx="496.4" cy="206.0" r="3.6"/>
+<circle class="fc1" cx="451.6" cy="245.8" r="3.6"/>
+<circle class="fc2" cx="432.0" cy="204.5" r="3.6"/>
+<circle class="fc1" cx="486.2" cy="274.4" r="3.6"/>
+<circle class="fc2" cx="464.0" cy="220.6" r="3.6"/>
+<circle class="fc1" cx="532.0" cy="265.2" r="3.6"/>
+<circle class="fc2" cx="489.3" cy="223.2" r="3.6"/>
+<circle class="fc1" cx="519.6" cy="257.8" r="3.6"/>
+<circle class="fc2" cx="496.7" cy="228.0" r="3.6"/>
+<circle class="fc1" cx="537.4" cy="264.6" r="3.6"/>
+<circle class="fc2" cx="505.6" cy="247.3" r="3.6"/>
+<circle class="fc1" cx="522.8" cy="241.7" r="3.6"/>
+<circle class="fc2" cx="500.2" cy="222.9" r="3.6"/>
+<circle class="fc1" cx="501.6" cy="248.2" r="3.6"/>
+<circle class="fc2" cx="498.3" cy="223.7" r="3.6"/>
+<circle class="fc1" cx="519.6" cy="256.5" r="3.6"/>
+<circle class="fc2" cx="539.2" cy="223.8" r="3.6"/>
+<circle class="fc1" cx="574.4" cy="256.8" r="3.6"/>
+<circle class="fc2" cx="588.4" cy="221.2" r="3.6"/>
+<circle class="fc1" cx="607.7" cy="267.6" r="3.6"/>
+<circle class="fc2" cx="630.2" cy="231.5" r="3.6"/>
+<circle class="fc1" cx="567.4" cy="254.3" r="3.6"/>
+<circle class="fc2" cx="609.3" cy="207.8" r="3.6"/>
+<circle class="fc1" cx="577.6" cy="248.8" r="3.6"/>
+<circle class="fc2" cx="610.6" cy="205.9" r="3.6"/>
+<circle class="fc1" cx="530.9" cy="248.4" r="3.6"/>
+<circle class="fc2" cx="583.3" cy="206.7" r="3.6"/>
+<circle class="fc1" cx="498.1" cy="259.0" r="3.6"/>
+<circle class="fc2" cx="534.4" cy="221.9" r="3.6"/>
+<circle class="fc1" cx="483.7" cy="268.1" r="3.6"/>
+<circle class="fc2" cx="477.5" cy="243.2" r="3.6"/>
+<circle class="fc1" cx="467.3" cy="271.5" r="3.6"/>
+<circle class="fc2" cx="466.8" cy="242.0" r="3.6"/>
+<circle class="fc1" cx="460.9" cy="275.2" r="3.6"/>
+<circle class="fc2" cx="456.9" cy="239.7" r="3.6"/>
+<circle class="fc1" cx="486.8" cy="278.7" r="3.6"/>
+<circle class="fc2" cx="479.8" cy="246.3" r="3.6"/>
+<circle class="fc1" cx="529.9" cy="292.1" r="3.6"/>
+<circle class="fc2" cx="536.0" cy="264.1" r="3.6"/>
+<circle class="fc1" cx="525.7" cy="302.0" r="3.6"/>
+<circle class="fc2" cx="521.5" cy="287.5" r="3.6"/>
+<circle class="fc1" cx="553.3" cy="305.1" r="3.6"/>
+<circle class="fc2" cx="539.4" cy="300.9" r="3.6"/>
+<circle class="fc1" cx="550.0" cy="302.9" r="3.6"/>
+<circle class="fc2" cx="539.3" cy="297.6" r="3.6"/>
+<circle class="fc1" cx="541.5" cy="300.2" r="3.6"/>
+<circle class="fc2" cx="534.9" cy="290.5" r="3.6"/>
+<circle class="fc1" cx="544.9" cy="292.8" r="3.6"/>
+<circle class="fc2" cx="526.4" cy="278.9" r="3.6"/>
+<circle class="fc1" cx="542.5" cy="291.2" r="3.6"/>
+<circle class="fc2" cx="524.9" cy="273.2" r="3.6"/>
+<circle class="fc1" cx="518.0" cy="294.9" r="3.6"/>
+<circle class="fc2" cx="481.2" cy="267.6" r="3.6"/>
+<circle class="fc1" cx="532.5" cy="297.0" r="3.6"/>
+<circle class="fc2" cx="492.6" cy="258.9" r="3.6"/>
+<circle class="fc1" cx="539.2" cy="305.5" r="3.6"/>
+<circle class="fc2" cx="535.0" cy="258.3" r="3.6"/>
+<circle class="fc1" cx="506.1" cy="308.7" r="3.6"/>
+<circle class="fc2" cx="503.8" cy="257.8" r="3.6"/>
+<circle class="fc1" cx="498.7" cy="305.3" r="3.6"/>
+<circle class="fc2" cx="514.1" cy="257.7" r="3.6"/>
+<circle class="fc1" cx="483.1" cy="307.0" r="3.6"/>
+<circle class="fc2" cx="490.6" cy="270.0" r="3.6"/>
+<circle class="fc1" cx="493.6" cy="304.1" r="3.6"/>
+<circle class="fc2" cx="487.3" cy="275.3" r="3.6"/>
+<circle class="fc1" cx="25.0" cy="417.0" r="5"/>
+<text x="35.0" y="421.0">bitcoin</text>
+<circle class="fc2" cx="97.2" cy="417.0" r="5"/>
+<text x="107.2" y="421.0">ether</text>
+</svg>
