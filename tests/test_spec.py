@@ -407,7 +407,8 @@ def test_a_volatility_target_scales_the_book_down_never_up():
     assert high == {"A": 1.0}
     low = sized({"A": 1.0}, {"A": swing}, params, target_volatility="low", window="days")
     changes = [swing[-1 - k] / swing[-2 - k] - 1 for k in range(20)]
-    want = 0.01 / (statistics.stdev(changes) * math.sqrt(252))
+    # The stub's daily bars fall on every day, Saturdays too, so a year is 365 bars (#2401).
+    want = 0.01 / (statistics.stdev(changes) * math.sqrt(365))
     assert low == pytest.approx({"A": want})
     assert (
         sized({"A": 1.0}, {"A": swing[:5]}, params, target_volatility="low", window="days") == {}
@@ -419,10 +420,11 @@ def test_a_volatility_target_scales_the_book_down_never_up():
 @pytest.mark.parametrize(
     ("step", "want"),
     [(timedelta(hours=1), 1764), (timedelta(hours=3), 1764), (timedelta(days=1), 252),
-     (timedelta(days=5), 252), (timedelta(days=7), 52), (timedelta(days=10), 52),
+     (timedelta(days=5), 365), (timedelta(days=7), 52), (timedelta(days=10), 52),
      (timedelta(days=30), 12), (timedelta(days=45), 12), (timedelta(days=91), 4)],
 )  # fmt: skip
 def test_the_bars_a_year_follow_the_median_gap(step, want):
+    """Bars five days apart from a Monday include a Saturday, so they trade every day (#2401)."""
     times = [(T0 + i * step).isoformat() for i in range(5)]
     assert per_year(times) == want
 
@@ -561,7 +563,7 @@ def test_a_variance_target_scales_by_c_over_the_variance_never_up():
     }
     low = sized({"A": 1.0}, {"A": swing}, params, target_variance="low", window="days")
     changes = [swing[-1 - k] / swing[-2 - k] - 1 for k in range(20)]
-    want = 0.0001 / (statistics.stdev(changes) * math.sqrt(252)) ** 2
+    want = 0.0001 / (statistics.stdev(changes) * math.sqrt(365)) ** 2  # every day (#2401)
     assert low == pytest.approx({"A": want})
     short = sized({"A": 1.0}, {"A": swing[:5]}, params, target_variance="low", window="days")
     assert short == {}

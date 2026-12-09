@@ -294,3 +294,42 @@ def test_a_track_built_from_no_bars_extends_in_place_when_bars_arrive():
     first = tracks._extend_track(history, ("k",), bars, extract)
     bars.append(Bar("2024-01-05T00:00:00+00:00", {"Close": 10.0}))
     assert tracks._extend_track(history, ("k",), bars, extract) is first == [10.0]
+
+
+def test_per_year_stamps_counts_every_day_for_a_series_with_saturday_bars():
+    """A 24/7 series counts 365 days a year: 8,760 hourly bars or 365 daily bars (#2401)."""
+    hourly = [(T0 + timedelta(hours=i)).timestamp() for i in range(24 * 14)]
+    daily = [(T0 + timedelta(days=i)).timestamp() for i in range(28)]
+    assert bartime.per_year_stamps(hourly) == 365 * 24
+    assert bartime.per_year_stamps(daily) == 365
+    weekly = [(T0 + timedelta(days=7 * i + 5)).timestamp() for i in range(8)]  # all Saturdays
+    assert bartime.per_year_stamps(weekly) == 52
+
+
+def test_per_year_stamps_keeps_the_session_count_for_a_weekday_series():
+    """Weekday bars and an FX pair's Sunday open keep the session counts of PER_YEAR (#2401)."""
+    weekdays = [(T0 + timedelta(days=i)).timestamp() for i in range(28) if i % 7 < 5]
+    assert bartime.per_year_stamps(weekdays) == 252
+    # An FX pair's hourly bars: Sunday 21:00 UTC to Friday 21:00 UTC, no Saturday bar.
+    sunday = T0 - timedelta(days=1)  # 2023-12-31 21:00 UTC, a Sunday
+    fx = [(sunday + timedelta(hours=i)).timestamp() for i in range(24 * 5)]
+    assert bartime.per_year_stamps(fx) == 252 * 7
+
+
+def test_per_year_stamps_at_the_saturday_share_and_the_gaps_bounds():
+    """The share of 1/14 counts as every day, one stray Saturday doesn't, and gaps are bounds."""
+    monday = T0 - timedelta(hours=21)  # 2024-01-01 00:00 UTC, a Monday
+    days = [monday + timedelta(days=i) for i in range(28)]
+    weekdays = [d for d in days if d.weekday() < 5]
+    saturday = monday + timedelta(days=5)
+    exact = sorted([*weekdays[:13], saturday])  # 1 Saturday in 14 bars
+    assert bartime.per_year_stamps([d.timestamp() for d in exact]) == 365
+    stray = sorted([*weekdays, saturday])  # 1 Saturday in 21 bars: a bad print
+    assert bartime.per_year_stamps([d.timestamp() for d in stray]) == 252
+    # A week from Sunday to Thursday at 00:00 UTC has no Saturday bar.
+    sun_thu = [d for d in days if d.weekday() in (6, 0, 1, 2, 3)]
+    assert bartime.per_year_stamps([d.timestamp() for d in sun_thu]) == 252
+    three_hours = [(saturday + timedelta(hours=3 * i)).timestamp() for i in range(56)]
+    assert bartime.per_year_stamps(three_hours) == 365 * 24  # a gap of 3 hours is hourly
+    quarters = [(monday + timedelta(days=91 * i)).timestamp() for i in range(8)]
+    assert bartime.per_year_stamps(quarters) == bartime.QUARTERS
