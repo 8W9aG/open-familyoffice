@@ -171,6 +171,12 @@
         ]
       }
     },
+    "fill": {
+      "enum": [
+        "close",
+        "open"
+      ]
+    },
     "source": {
       "type": "object",
       "additionalProperties": false,
@@ -1759,6 +1765,113 @@
           },
           "required": [
             "crosses_below"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "exp": {
+              "type": "object",
+              "properties": {
+                "of": {
+                  "$ref": "#/$defs/node"
+                }
+              },
+              "additionalProperties": false,
+              "required": [
+                "of"
+              ]
+            }
+          },
+          "required": [
+            "exp"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "log_range": {
+              "anyOf": [
+                {
+                  "type": "object",
+                  "properties": {},
+                  "additionalProperties": false
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "log_range"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "overnight_news": {
+              "anyOf": [
+                {
+                  "type": "object",
+                  "properties": {},
+                  "additionalProperties": false
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "overnight_news"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "panel_forecast": {
+              "type": "object",
+              "properties": {
+                "y": {
+                  "$ref": "#/$defs/node"
+                },
+                "x": {
+                  "type": "array",
+                  "minItems": 1,
+                  "items": {
+                    "$ref": "#/$defs/node"
+                  }
+                },
+                "from": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "least": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "step": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "additionalProperties": false,
+              "required": [
+                "y",
+                "x",
+                "from",
+                "least",
+                "step"
+              ]
+            }
+          },
+          "required": [
+            "panel_forecast"
           ],
           "additionalProperties": false
         },
