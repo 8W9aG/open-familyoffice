@@ -20,7 +20,8 @@
 #
 # To stop after the current run, press Ctrl-C once, or create the stop file
 # (default logs/<skill>.stop in the worktree) from another terminal. Press Ctrl-C twice to
-# stop at once.
+# stop at once. macOS's /bin/bash 3.2 sometimes loses a Ctrl-C (#2333): if the loop doesn't
+# say "stopping after run N" or "stopping now", press Ctrl-C again.
 #
 # Usage:
 #   scripts/agent_loop.sh <land-experiment|next-issue> [options] [-- <extra claude args>]
@@ -389,15 +390,34 @@ job=""
 on_interrupt() {
   woke=true
   if [ "$stopping" = true ]; then
+    # Ignore further presses, so that one can't break into release_lock on the way out.
+    trap '' INT
     echo "stopping now" >&2
     if [ -n "$job" ]; then
-      kill -TERM -- "-$job" 2>/dev/null || true
+      end_run
     fi
     exit 130
   fi
   stopping=true
 }
 trap on_interrupt INT
+
+# Stop the run's process group, and wait until no process of it is left. On macOS, a process
+# that the run forks while a kill goes out can miss it and keep running (#2333). So send the
+# signal again each 0.1 s: TERM for about 5 s, then KILL. Give up after about 10 s.
+end_run() {
+  local tries=0 signal=TERM
+  kill -TERM -- "-$job" 2>/dev/null || true
+  wait "$job" 2>/dev/null || true  # reap the run, so that the group can become empty
+  while [ "$tries" -lt 100 ] && kill -0 -- "-$job" 2>/dev/null; do
+    tries=$((tries + 1))
+    if [ "$tries" -gt 50 ]; then
+      signal=KILL
+    fi
+    kill -"$signal" -- "-$job" 2>/dev/null || true
+    sleep 0.1
+  done
+}
 
 # Print the message of the first Ctrl-C once, outside the trap.
 announce_stop() {

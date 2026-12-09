@@ -6,7 +6,7 @@ import importlib.util
 import io
 import json
 import os
-import signal
+import re
 import stat
 import subprocess
 import time
@@ -402,17 +402,24 @@ def test_agent_loop_stops_after_the_run_when_the_stop_file_exists(tmp_path):
     assert not (tmp_path / "stop").exists()
 
 
-def test_agent_loop_one_ctrl_c_finishes_the_run_and_two_stop_at_once(tmp_path, ctrl_c_twice):
+def test_agent_loop_one_ctrl_c_finishes_the_run_and_two_stop_at_once(
+    tmp_path, ctrl_c_once, ctrl_c_twice
+):
     env = _fake_claude(tmp_path, 1.0)
     proc = _loop(tmp_path, env)
     _wait_for_start(tmp_path)
-    proc.send_signal(signal.SIGINT)
+    first = ctrl_c_once(proc)
     out, err = proc.communicate(timeout=30)
+    err = first + err
     assert proc.returncode == 0
-    assert "stopping after run 1 finishes" in err
-    assert "stopped after run 1" in err
-    assert "[run 1] Bash: make test" in out  # the run finished, so its progress was shown
-    assert "run 1: ok" in out
+    # A lost press is pressed again (#2333), maybe after run 1 ended: the loop names the run.
+    found = re.search(r"stopping after run (\d+) finishes", err)
+    assert found, err
+    run = int(found.group(1))
+    assert f"stopped after run {run}\n" in err
+    assert f"[run {run}] Bash: make test" in out  # the run finished, so its progress was shown
+    assert f"run {run}: ok" in out
+    assert f"[run {run + 1}]" not in out  # and no run started after it
 
     # A second Ctrl-C ends a long run at once.
     slow = tmp_path / "slow"
@@ -425,6 +432,61 @@ def test_agent_loop_one_ctrl_c_finishes_the_run_and_two_stop_at_once(tmp_path, c
     assert proc.returncode == 130
     assert "stopping now" in err
     assert "run 1: ok" not in out
+
+
+def _fake_run(tmp_path: Path, setup: str, body: str) -> dict[str, str]:
+    """Put a fake ``claude`` on PATH that runs ``setup``, records its start, then runs ``body``.
+
+    The test presses Ctrl-C only after the start, so the setup is done by then.
+    """
+    bin_dir = tmp_path / "bin"
+    bin_dir.mkdir()
+    fake = bin_dir / "claude"
+    fake.write_text(
+        f'#!/usr/bin/env bash\n{setup}\necho started >> "{tmp_path}/starts"\n{body}\n',
+        encoding="utf-8",
+    )
+    fake.chmod(fake.stat().st_mode | stat.S_IEXEC)
+    return {**os.environ, "PATH": f"{bin_dir}:{os.environ['PATH']}"}
+
+
+def _gone(pid: int, seconds: float = 5) -> bool:
+    """Whether process ``pid`` has ended within ``seconds``."""
+    deadline = time.monotonic() + seconds
+    while time.monotonic() < deadline:
+        try:
+            os.kill(pid, 0)
+        except ProcessLookupError:
+            return True
+        time.sleep(0.05)
+    return False
+
+
+def test_two_ctrl_cs_also_stop_a_process_that_the_run_starts_as_it_is_killed(
+    tmp_path, ctrl_c_twice
+):
+    # A process forked while the kill goes out can miss it (#2333). This run starts a new one
+    # in its group when TERM comes, which the first kill can't reach.
+    late = tmp_path / "late"
+    setup = f"trap 'sleep 30 & echo $! > \"{late}\"; exit 0' TERM\nsleep 30 &"
+    proc = _loop(tmp_path, _fake_run(tmp_path, setup, "wait $!"))
+    _wait_for_start(tmp_path)
+    first = ctrl_c_twice(proc)
+    _, err = proc.communicate(timeout=10)  # no process is left to hold the pipes open
+    assert proc.returncode == 130
+    assert "stopping now" in first + err
+    assert _gone(int(late.read_text()))
+
+
+def test_two_ctrl_cs_kill_a_run_that_ignores_term(tmp_path, ctrl_c_twice):
+    pid_file = tmp_path / "pid"
+    setup = f'trap "" TERM\nsleep 30 &\necho $! > "{pid_file}"'
+    proc = _loop(tmp_path, _fake_run(tmp_path, setup, "wait $!"))
+    _wait_for_start(tmp_path)
+    ctrl_c_twice(proc, stop=20)  # TERM for about 5 s, then KILL
+    proc.communicate(timeout=10)
+    assert proc.returncode == 130
+    assert _gone(int(pid_file.read_text()))
 
 
 def test_the_summary_line_names_another_provider_and_gives_no_cost(tmp_path, capsys):
