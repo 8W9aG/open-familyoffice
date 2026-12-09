@@ -535,3 +535,16 @@ def test_screen_and_format_report_and_cli(tmp_path, monkeypatch):
     )
     assert naive.exit_code != 0
     assert "time must include a time zone" in naive.output
+
+
+def test_a_market_value_or_share_count_below_one_still_gives_book_to_market():
+    # Data.filed can scale a count by a split, so a positive value under 1 is still a value.
+    res = piotroski.evaluate(_perfect_fields(), price=0.001)
+    assert res is not None
+    assert res.market_cap is not None and 0.0 < res.market_cap < 1.0
+    assert res.book_to_market == pytest.approx(600.0 / res.market_cap)
+    cutoff = datetime(2024, 3, 1, tzinfo=UTC)
+    equity = [_bar("2023-12-31", 5.0, "2024-02-15")]
+    shares = [_bar("2024-01-31", 0.5, "2024-02-15")]
+    bm = piotroski.book_to_market_as_of(equity, shares, [], [_price("2024-02-28", 2.0)], cutoff)
+    assert bm == pytest.approx(5.0)

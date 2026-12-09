@@ -7,6 +7,7 @@ split early. These tests rebuild the issue's NVDA case and its parts.
 
 from __future__ import annotations
 
+from dataclasses import replace
 from datetime import UTC, datetime, timedelta
 
 import pytest
@@ -157,3 +158,20 @@ def test_data_at_reads_the_issues_nvda_pe_without_the_later_splits(tmp_path):
     assert close == pytest.approx(13.81)
     # The close and the EPS are both on the basis after the 40-for-1: the ratio is the true one.
     assert close / latest == pytest.approx(13.81 * 40 / 1.73)
+
+
+def test_a_bar_after_the_read_known_early_gives_no_basis():
+    # Its line is public before t, through its known time, but its bar comes after t.
+    line = _line("2021-04-09", "2024-07-01", 13.9, split=4.0)
+    line["values"][KNOWN] = _t("2021-04-01").timestamp()
+    assert Carried([line], None).at(_t("2021-04-05")) == ()
+
+
+def test_filed_reads_the_splits_of_the_hourly_series_that_the_run_read():
+    hourly = Source("av-hourly", "NVDA")
+    registry = _registry()
+    registry.tickers["NVDA"] = replace(registry.tickers["NVDA"], hourly=hourly)
+    series = {PRICES: [], hourly: [], Source("sec-xbrl", "1045810.eps_diluted"): EPS}
+    data = Data(registry, series, now=_t("2021-04-06"),
+                splits=lambda src: SPLITS if src == hourly else ())  # fmt: skip
+    assert data.filed("NVDA", "eps_diluted")[0].values["value"] == pytest.approx(1.67 / 40)

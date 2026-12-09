@@ -149,7 +149,7 @@ def first_ready(
         (coded strategy with no rule, already ready at bar 0, never ready, or fewer than
         two return periods would remain).
     """
-    if strategy.rule is None or len(times) < 3:
+    if strategy.rule is None or len(times) < 3:  # pragma: no mutate, 3 times never trim (idx <= 0)
         return None
     wanted, shown = visible_records(registry, strategy, records)
     read, ev = (incremental(), incremental_scheduled()) if feed is basis else (feed, events)
