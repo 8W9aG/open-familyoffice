@@ -1,0 +1,20 @@
+name: High-yield corporate bonds when the Baa spread is wide and no longer widening
+description: "Revision of hyg-credit-spread-value (trial 3 of its family; Fama and French 1989; Greenwood and Hanson 2013). At the start of each quarter it holds HYG when Moody's Baa corporate bond yield less the 10-year Treasury yield (FRED BAA10Y, as known then through ALFRED) is above its trailing 1,260-observation (~5-year) mean and at or below its level 63 observations (one quarter) earlier, and holds three-month Treasury bills otherwise. Trial 2 held HYG through the 2008 fall because the spread was already wide while it still widened; the change filter waits for the spread to stop widening. The benchmark is HYG bought and held. It is prelive: it trades nothing until promoted."
+horizon: quarterly
+status: prelive
+family: hyg-credit-spread-value
+tickers: [HYG]
+datasets:
+  - {dataset: fred, symbol: BAA10Y}
+parameters:
+  spread_window: 1260
+  quarter: 63
+rule:
+  score: price
+  when: series(fred.BAA10Y) > mean(series(fred.BAA10Y), spread_window) and series(fred.BAA10Y) <= lag(series(fred.BAA10Y), quarter)
+  sizing:
+    weights: equal
+    side: long
+source:
+  cite: Greenwood and Hanson (2013)
+  published: 2013
