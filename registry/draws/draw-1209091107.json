@@ -1,0 +1,35 @@
+{
+  "id": "draw-1209091107",
+  "drawn_at": "2026-12-09T09:11:07.962541+00:00",
+  "seed": 962541,
+  "kind": "strategies",
+  "mode": "explore",
+  "market": "commodities",
+  "horizon": "hourly",
+  "unit": null,
+  "notes": [],
+  "redraws": [
+    "market futures options: no registered dataset prices it",
+    "market options: no registered dataset prices it"
+  ],
+  "suggestions": {
+    "tickers": [
+      "DBE",
+      "DBA",
+      "DBB",
+      "USO",
+      "SLV"
+    ],
+    "datasets": [
+      "yahoo-finance"
+    ],
+    "signals": [
+      "databento-cme",
+      "kalshi",
+      "football-data",
+      "gdelt",
+      "polymarket"
+    ]
+  },
+  "branch": "experiment/draw-1209091107"
+}
