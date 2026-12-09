@@ -1,0 +1,17 @@
+{
+  "id": "draw-1209115604",
+  "drawn_at": "2026-12-09T11:56:04.538231+00:00",
+  "seed": 538231,
+  "kind": "strategies",
+  "mode": "revise",
+  "market": "bonds",
+  "horizon": "weekly",
+  "unit": "tlt-fed-purchase-flow",
+  "notes": [],
+  "redraws": [
+    "market futures options: no registered dataset prices it",
+    "market options: no registered dataset prices it"
+  ],
+  "suggestions": {},
+  "branch": "experiment/draw-1209115604"
+}
