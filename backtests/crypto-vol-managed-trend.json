@@ -3,7 +3,7 @@
   "fingerprint": "50a16071353c5594eaa672dbaa2f7404b81f0853518c585b517a098d13096af3",
   "family": "crypto-vol-managed",
   "context": "4c9a134790c74027796e82c8115bb41e897b2d38c92696241bcf544e38c0563f",
-  "run": "2026-12-09T16:41:04.895667+00:00",
+  "run": "2026-12-09T22:11:01.388535+00:00",
   "start": "2016-01-02T00:00:00+00:00",
   "end": "2026-12-08T00:00:00+00:00",
   "periods": 3994,
@@ -17,7 +17,7 @@
     {
       "name": "deflated Sharpe ratio",
       "passed": true,
-      "reason": "DSR 0.981 against the level 0.95, over 3 trial(s)"
+      "reason": "DSR 0.977 against the level 0.95, over 4 trial(s)"
     },
     {
       "name": "StepM",
@@ -497,7 +497,7 @@
     "mean gross exposure": 0.4209646482269813,
     "time in market": 0.657486229344016,
     "capital efficiency": 0.6957002684396874,
-    "dsr": 0.9805038870662987,
+    "dsr": 0.9766345596150254,
     "sharpe": 0.04453004021360464,
     "sharpe, excess": 0.04122714408060677,
     "beta, benchmark": -7.087670095698583e-22,
