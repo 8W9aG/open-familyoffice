@@ -6,7 +6,7 @@ Draw `draw-1204165111`: a revise draw for a weekly strategy in the equities mark
 
 - **Claim:** Stocks whose insiders bought on the open market beat their peers, whatever the insiders sold.
 - **Rule:** Each week, hold in equal shares the S&P 100 members with any insider purchase over 126 days, else bills.
-- **Result:** Sharpe +0.58 against the equal-weight book's +0.88 from 2008 to 2026, with a drawdown of 40% against 36%; candidate.
+- **Result:** Sharpe +0.63 against buy-and-hold's +0.87 from 2008 to 2026, with a drawdown of 40% against 36%; candidate.
 
 ## The claim
 
@@ -42,6 +42,8 @@ Expected: a small positive excess over 1/N. The book holds more names than the n
 Refuted if the mean excess over 1/N after costs and tax is at or below zero, or the deflated Sharpe ratio is below the harness's level. If the Sharpe ratio isn't above `insider-net-buyers`'s +0.34, dropping the sales didn't help.
 
 ## The result
+
+**Note, 2026-12-09 (#2302): rerun with quoted spreads, still a candidate.** From 2013 on, each stock pays its quoted spread, about 2.5 bp for the median stock, and no longer an estimate from daily ranges (`registry/README.md`, *Universes*). Over the whole test, the costs are 39.7% of the starting capital, against 126.1% before. The Sharpe ratio is +0.63, against +0.57, and the return a year is 12.8%, against 11.4%. Buy-and-hold has a Sharpe ratio of +0.87. The DSR is 0.990 over 2 trials, against 0.980. The test now ends on 2026-12-08. The numbers below are from the earlier runs.
 
 The test: `scripts/backtest.py insider-open-market-buyers`, on Yahoo's daily prices and the SEC's Form 4 data sets, with idle cash at the three-month bill rate and UK tax. The span is 2008-12-09 to 2026-12-03 (4,524 periods).
 
