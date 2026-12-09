@@ -77,7 +77,7 @@ def stamp(day: date, values: Mapping[str, float]) -> tuple[str, dict[str, float]
     """
     if day == CUTOVER:
         return None
-    if day < CUTOVER:  # the close is struck at the end of the day itself
+    if day < CUTOVER:  # pragma: no mutate, equivalent: CUTOVER itself returned above
         return datetime(day.year, day.month, day.day, tzinfo=UTC).isoformat(), dict(values)
     close = datetime(day.year, day.month, day.day, tzinfo=UTC) - timedelta(days=1)
     return close.isoformat(), {k: v for k, v in values.items() if k not in LATER}
