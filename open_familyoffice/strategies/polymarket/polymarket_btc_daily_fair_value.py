@@ -3,8 +3,8 @@
 Each market of the series asks whether Bitcoin's price at noon New York time is above its price
 at noon the day before. Its first outcome, yes, is "Up". Each hour, the rule reads Coinbase's
 hourly closes of Bitcoin, as known then (``params["signals"]``, from the spec's ``datasets``).
-The move since the first noon, the volatility of the last ``lookback`` hours and the hours left
-give a chance of Up, from a normal distribution with no drift. The rule compares it with the
+It takes the move since the first noon, the volatility of the last ``lookback`` hours and the
+hours left. They give a chance of Up, from a normal distribution with no drift. The rule compares it with the
 last traded price, which must be at most ``fresh`` hours old. It buys the side whose chance is
 above its price by ``gap`` or more, when that price is from ``low`` to ``high``. Each order
 spends ``stake`` of the bankroll. :mod:`open_familyoffice.event_replay` fills it as a taker
@@ -27,8 +27,9 @@ from open_familyoffice.units import Source
 
 SIGNAL = Source("coinbase-exchange", "BTC-USD")  # as the spec's datasets names it
 NEW_YORK = ZoneInfo("America/New_York")  # the zone of the noon at which a market resolves
-NOON = 12  # the hour in New York at which each market starts and ends, and in UTC the earliest
-# recorded close whose date is the market's own
+# The hour in New York at which each market starts and ends. In UTC, it is also the earliest
+# recorded close whose date is the market's own.
+NOON = 12
 HOUR = timedelta(hours=1)
 LOOKBACK = 168  # the hourly returns in the volatility
 FRESH = 1  # the oldest last trade, in hours, that is read as the price now
@@ -115,6 +116,7 @@ def step(
         up = chance(bars, at, *noons, lookback)
         if up is None:
             continue
+        # The two gaps have opposite signs, so at most one side is bought.
         for side, fair in ((YES, up), (NO, 1.0 - up)):
             price = c.trades[-1].side_price(side)
             if fair - price >= gap and low <= price <= high:
