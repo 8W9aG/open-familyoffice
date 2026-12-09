@@ -47,6 +47,64 @@ def test_the_usual_lag_is_the_median_of_the_later_first_releases():
     assert got[june.timestamp()] == (june + LAG).timestamp()
 
 
+FIRST_DAILY = datetime(2005, 6, 29, tzinfo=UTC)  # a Wednesday, as DGS10's first vintage
+
+
+def business_days(start, n):
+    """``n`` weekdays from ``start`` on, as the times of a daily FRED series."""
+    days = (start + timedelta(days=i) for i in range(n * 2))
+    return [d for d in days if d.weekday() < 5][:n]
+
+
+def daily(later_weeks=vintages.MIN_LAGS, old_weeks=4, friday=timedelta(days=4)):
+    """A daily series: posted two days after a weekday's value, and ``friday`` after Friday's."""
+    old = business_days(FIRST_DAILY - timedelta(weeks=old_weeks), old_weeks * 5)
+    lines = [line(t, FIRST_DAILY) for t in old]
+    later = business_days(FIRST_DAILY, later_weeks * 5)
+    lines += [line(t, t + (friday if t.weekday() == 4 else timedelta(days=2))) for t in later]
+    return lines, old
+
+
+def test_a_daily_series_has_a_usual_lag_for_each_weekday():
+    lines, old = daily()
+    got = vintages.released(lines, None, estimated=True)
+    for t in old:
+        lag = timedelta(days=4 if t.weekday() == 4 else 2)
+        # A Friday value is known from Tuesday, after FRED posts it on Monday: not on Sunday.
+        # The last days before the first vintage are known at it.
+        assert got[t.timestamp()] == min(t + lag, FIRST_DAILY).timestamp(), t
+
+
+def test_a_weekday_with_too_few_lags_takes_the_series_usual_lag():
+    lines, old = daily(later_weeks=vintages.MIN_LAGS - 1)
+    got = vintages.released(lines, None, estimated=True)
+    friday = next(t for t in old if t.weekday() == 4)
+    # 11 Fridays measure no lag of their own: 55 lags give the median of all, 2 days.
+    assert got[friday.timestamp()] == (friday + timedelta(days=2)).timestamp()
+
+
+def test_a_weekday_lag_is_never_below_0():
+    lines, old = daily(friday=-timedelta(days=1))
+    friday = next(t for t in old if t.weekday() == 4)
+    assert vintages.released(lines, None, estimated=True)[friday.timestamp()] == friday.timestamp()
+
+
+def test_usual_lags_of_a_daily_series_and_of_a_series_with_longer_gaps():
+    day = timedelta(days=1).total_seconds()
+    monday = datetime(2026, 11, 30, tzinfo=UTC).timestamp()
+    # Two weeks of weekdays: the gaps are one day, and three days over the weekend.
+    weekdays = {t.timestamp(): float(t.weekday()) for t in business_days(
+        datetime.fromtimestamp(monday, UTC), vintages.MIN_LAGS * 5)}  # fmt: skip
+    lag, by_day = vintages.usual_lags(weekdays)
+    assert lag == 2.0
+    assert by_day == {0: 0.0, 1: 1.0, 2: 2.0, 3: 3.0, 4: 4.0}
+    # A gap just over one day makes the series not daily.
+    sparse = {monday + i * (day + 1): float(i % 7) for i in range(vintages.MIN_LAGS * 7)}
+    assert vintages.usual_lags(sparse)[1] == {}
+    exact = {monday + i * day: float(i % 7) for i in range(vintages.MIN_LAGS * 7)}
+    assert len(vintages.usual_lags(exact)[1]) == 7
+
+
 def test_an_estimate_is_never_after_the_first_vintage_nor_before_the_observation():
     late = datetime(2001, 12, 25, tzinfo=UTC)  # its time plus the lag is after FIRST
     lines = series(old=[datetime(2001, 1, 1, tzinfo=UTC), late])
