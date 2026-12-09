@@ -56,7 +56,7 @@ The claim is refuted if the mean excess return over bills is at or below 0. It i
 
 ## The test
 
-`scripts/backtest.py kalshi-fed-employment-premium` ran the rule once through the contract replay (`open_familyoffice/event_replay.py`), from 4 July 2021 to 9 December 2026. The rule is `open_familyoffice/strategies/kalshi/kalshi_fed_employment_premium.py`, and its tests are in `tests/test_kalshi_fed_employment_premium.py`. It is one trial. `PAYEMS` was pulled with all its vintages, 13,697 lines, so growth is read as it was known on each day. The stored Kalshi trades end on 3 December 2026.
+`scripts/backtest.py kalshi-fed-employment-premium` ran the rule through the contract replay (`open_familyoffice/event_replay.py`), from 4 July 2021 to 9 December 2026. The rule is `open_familyoffice/strategies/kalshi/kalshi_fed_employment_premium.py`, and its tests are in `tests/test_kalshi_fed_employment_premium.py`. It is one trial. A second run, after a change to the code that left the rule as it was, gave the same result. `PAYEMS` was pulled with all its vintages, 13,697 lines, so growth is read as it was known on each day. The stored Kalshi trades end on 3 December 2026.
 
 The breakdown below comes from the same rule on the same data, with each fill recorded. It gives the same 78 fills and the same fees as the run, and it isn't a second trial.
 
