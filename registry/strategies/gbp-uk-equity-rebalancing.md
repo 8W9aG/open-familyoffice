@@ -2,6 +2,12 @@
 
 Draw `draw-1209234156`: an explore draw (`strategies`, `fx`, `monthly`). This thesis is committed before any test.
 
+## In brief
+
+- **Claim:** The pound rises after UK stocks in pounds trail US stocks, and falls after they beat them, as investors rebalance.
+- **Rule:** At the start of each month, hold GBPUSD long when SPY's 21-day return beat EWU's in pounds, and short when it trailed.
+- **Result:** -3.9% a year against bills' +1.8% from 2004 to 2026, with a Sharpe of -0.57 and a drawdown of 65%; rejected.
+
 ## The claim
 
 At the start of each month, hold `GBPUSD` long (the pound against the dollar) when UK stocks, in pounds, trailed US stocks over the last 21 trading days, and short when they beat US stocks. The claim is that the pound then moves against the side whose stocks did better, by enough to beat bills after costs and tax.
@@ -19,7 +25,7 @@ The losers are the investors who must rebalance at once, such as pension funds a
 ## The sources
 
 - Hau, H. and Rey, H. (2006). Exchange Rates, Equity Prices, and Capital Flows. *Review of Financial Studies* 19(1). This is the main source. I did not read its sample end, so the spec gives only `published: 2006`. Its test is about monthly correlations and flows, not a trading rule with this exact window: the rule is this unit's own.
-- Cenedese, G., Payne, R., Sarno, L. and Valente, G. (2016). What Do Stock Markets Tell Us about Exchange Rates? *Review of Finance* 20(3), online 31 July 2015. Its abstract says that, over 42 countries, "exchange rate movements are in fact unrelated to differentials in country-level equity returns". That is a reason to expect this rule to fail. Its full text is paywalled and was not read.
+- Cenedese, G., Payne, R., Sarno, L. and Valente, G. (2016). What Do Stock Markets Tell Us about Exchange Rates? *Review of Finance* 20(3), online 31 July 2015. A summary of its abstract, not its verbatim text, says that over 42 countries currency moves are unrelated to the gaps between countries' equity returns. That is a reason to expect this rule to fail. Its full text is paywalled and was not read.
 
 ## The rule
 
@@ -37,3 +43,27 @@ The ETFs close at 16:00 New York time, and Yahoo stamps the pair's daily close a
 Expected: a small positive excess over bills, and a Sharpe ratio above 0.3 after costs. Each month's position is the whole book in one pair, so the volatility is near the pound's, about 9% a year.
 
 Refuted: a mean excess over bills at or below 0, or a verdict of `rejected`. Cenedese et al. lead me to expect this.
+
+## The test
+
+`uv run python scripts/backtest.py gbp-uk-equity-rebalancing`, one trial, with no sweep. The run is from 2 January 2004 to 8 December 2026, 5,962 daily periods, with the pair always held long or short at the whole book.
+
+## The result
+
+The verdict is `rejected`. The rule lost 3.9% a year, against bills' +1.8% a year, with a volatility of 9.4%, a Sharpe ratio of -0.57 and a maximum drawdown of 65%. It lost 60% in total. The record's cost metric is 0.11 over the run, from a position that turned from long to short in many months. That is far less than the 60% loss, so costs did not make the loss. Its alpha against the Carhart and FF5-plus-momentum factors was -5.5% a year, with almost no loading on any factor.
+
+The thesis did not hold. The pound did not move against the market whose stocks did better over the month before. This agrees with the abstract of Cenedese et al. (2016), which finds currency moves unrelated to equity return gaps.
+
+**After the source.** The harness split the run at 31 December 2006, Hau and Rey's year of publication. Before it, 779 periods, the Sharpe ratio was +0.01. After it, 5,183 periods, it was -0.43, and the mean excess over bills was below 0. So there was no edge after the source.
+
+I did not test the opposite sign. It is a different thesis, fitted after this test, and it would be a new trial in this family.
+
+## What the unit had to do without
+
+- UK stocks in pounds are a proxy: `EWU`'s dollar return less the pound's. The ETF's dollar close and the pair's 00:00 UTC close are a few hours apart, so the proxy has noise from the pound's moves in those hours.
+- Hau and Rey measure the rebalancing flow itself. This unit reads only the returns that cause it, not the flows.
+- One pair. The grammar's `ticker()` reads one fixed ticker for every pair, so a rule that reads each pair's own country fund needs a new operator.
+
+## Literature issues
+
+- Hau and Rey (2006) and Cenedese, Payne, Sarno and Valente (2016): #2460.
