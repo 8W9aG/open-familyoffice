@@ -1,0 +1,31 @@
+name: Country fund momentum, 12 months less the last, rebalanced monthly
+description: "Monthly cross-sectional momentum across the 39 registered single-country equity funds, from Asness, Moskowitz and Pedersen (2013). At the start of each month it ranks the funds on their return from 252 to 21 bars before and holds the top 13, a third of the universe, in equal weights. The benchmark is 1/N of the same 39 funds bought and held. It is prelive: it trades nothing until promoted."
+horizon: monthly
+status: prelive
+tickers: [ARGT, ECH, EDEN, EFNL, EIDO, EIRL, ENOR, ENZL, EPHE, EPOL, EPU, EWA, EWD, EWG, EWH, EWI, EWJ, EWK, EWL, EWM, EWN, EWO, EWP, EWQ, EWU, EWW, EWY, EWZ, EZA, GREK, INDA, KSA, KWT, MCHI, QAT, THD, TUR, UAE, VNM]
+parameters:
+  lookback: 231
+  skip: 21
+  holdings: 13
+rule:
+  score:
+    return:
+      of:
+        lag:
+          of: {price: {}}
+          bars: skip
+      window: lookback
+  sizing:
+    weights: equal
+    side: long
+    top: holdings
+source:
+  cite: Asness, Moskowitz and Pedersen (2013), via docs/tickers/EIDO.md
+  sample_end: 2026-12-07
+wanted:
+  - dataset: MSCI country index total returns
+    provider: MSCI
+    access: paid
+    adds: monthly country index returns from 1978, before the first iShares country funds of 1996
+    expected: a test over the paper's own sample and a longer span with all 18 developed markets
+    impact: medium
