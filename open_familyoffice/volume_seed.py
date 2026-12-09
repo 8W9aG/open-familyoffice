@@ -9,9 +9,12 @@ tick really fetched it, and each revision since is a line of its own. A fresh do
 history with the ``BACKFILL`` delays instead. Seeding also avoids providers' limits, such as the
 SEC's.
 
-The seed reads the Volume only, with ``read_file``. A series that the local cache already holds is
-left alone, so a newer local copy is never replaced. The copy is private data in the cache folder,
-outside the repo, and is never committed.
+The seed reads the Volume only, with ``read_file``. It also refreshes a local series that is due
+for a pull (``schedule.due``). It does this only if the Volume pulled the series later than the
+local cache did (#2426). Without this, a copy that is days old stays, and the top-up asks the
+provider for days that the Volume already holds. A local copy whose last pull is at or after the
+Volume's is never replaced. A local series that isn't due is left alone, and the Volume isn't read
+for it. The copy is private data in the cache folder, outside the repo, and is never committed.
 """
 
 from __future__ import annotations
@@ -21,14 +24,16 @@ import multiprocessing
 import os
 from collections.abc import Iterable
 from concurrent.futures import ProcessPoolExecutor
-from datetime import datetime
+from datetime import UTC, datetime
 from pathlib import Path, PurePosixPath
 from typing import Any, Protocol
 
+from open_familyoffice.schedule import due
 from open_familyoffice.store import STATE, VOLUME, Store, series_key
 from open_familyoffice.units import Source
 
 SEEDED, LOCAL, MISSING = "seeded", "local", "not on the Volume"  # each series' status
+REFRESHED = "refreshed"  # the status of a local series that the Volume's newer copy replaced
 TOKENS = ("MODAL_TOKEN_ID", "MODAL_TOKEN_SECRET")  # the environment's Modal credentials
 
 
@@ -80,72 +85,120 @@ def _read(volume: Volume, path: PurePosixPath) -> bytes | None:
         return None
 
 
-def seed(volume: Volume, shared: Store, needed: Iterable[tuple[Source, str]]) -> dict[str, str]:
-    """Copy each needed series that the local cache lacks from the Volume, with its last pull.
+def _settled(shared: Store, source: Source, horizon: str, now: datetime) -> bool:
+    """Whether the local cache holds the series and its last pull makes it not due at ``now``.
+
+    The top-up (``tick.pull``) asks the provider only for a due series, so the seed needn't read
+    the Volume for a settled one.
+
+    Args:
+        shared: The local shared cache.
+        source: The series.
+        horizon: Its bars' horizon.
+        now: The time of the run.
+
+    Returns:
+        True when the series is local and not due.
+    """
+    local = (shared.root / shared.file(source, horizon)).is_file()
+    return local and not due(shared.last_pull(source, horizon), horizon, now)
+
+
+def _newer(pulls: dict[str, str], key: str, local: datetime | None) -> bool:
+    """Whether the Volume's last pull of a series is later than the local cache's.
+
+    Args:
+        pulls: The Volume's last pulls, by series key.
+        key: The series' key.
+        local: The local cache's last pull of the series, or None.
+
+    Returns:
+        True when the Volume has a pull time, and the local cache has none or an earlier one.
+    """
+    if key not in pulls:  # the Volume can't show that its copy is newer: keep the local one
+        return False
+    return local is None or datetime.fromisoformat(pulls[key]) > local
+
+
+def seed(volume: Volume, shared: Store, needed: Iterable[tuple[Source, str]],
+         now: datetime | None = None) -> dict[str, str]:  # fmt: skip
+    """Copy each needed series from the Volume when the local cache lacks it or holds an older copy.
+
+    A local series is replaced only when it is due at ``now``. The Volume's last pull of it must
+    also be later than the local one (#2426). The copy takes the Volume's last pull with it.
 
     Args:
         volume: The Volume.
         shared: The local shared cache (``pullcache.SHARED``).
         needed: Each series, with its bars' horizon.
+        now: The time of the run, or None for the current time.
 
     Returns:
         Each series' status by its key (:func:`store.series_key`): :data:`SEEDED`,
-        :data:`LOCAL` or :data:`MISSING`.
+        :data:`REFRESHED`, :data:`LOCAL` or :data:`MISSING`.
     """
-    pulls: dict[str, str] | None = None  # the Volume's last pulls, read at the first missing series
+    now = datetime.now(UTC) if now is None else now
+    pulls: dict[str, str] | None = None  # the Volume's last pulls, read at the first read
     out = {}
     with shared.batch():  # one write of the state, not one for each series (#2229)
         for source, horizon in needed:
             key = series_key(source, horizon)
             target = shared.root / shared.file(source, horizon)
-            if target.is_file():
+            local = target.is_file()
+            if _settled(shared, source, horizon, now):
                 out[key] = LOCAL
                 continue
             if pulls is None:
                 raw = _read(volume, PurePosixPath(STATE))
                 pulls = json.loads(raw).get("pulls", {}) if raw is not None else {}
+            if local and not _newer(pulls, key, shared.last_pull(source, horizon)):
+                out[key] = LOCAL
+                continue
             found = _read(volume, PurePosixPath(*shared.file(source, horizon).parts))
             if found is None:
-                out[key] = MISSING
+                out[key] = LOCAL if local else MISSING
                 continue
             target.parent.mkdir(parents=True, exist_ok=True)
             target.write_bytes(found)
             if key in pulls:  # so a series the tick pulled within its horizon is "not due"
                 shared.pulled(source, datetime.fromisoformat(pulls[key]), horizon)
-            out[key] = SEEDED
+            out[key] = REFRESHED if local else SEEDED
     return out
 
 
-def seed_apart(shared: Store, needed: Iterable[tuple[Source, str]]) -> dict[str, str]:
+def seed_apart(shared: Store, needed: Iterable[tuple[Source, str]],
+               now: datetime | None = None) -> dict[str, str]:  # fmt: skip
     """:func:`seed` from the credentials' Volume, in a child process, so no Modal thread stays here.
 
     Modal's client starts two threads at its first remote call: its event loop and an executor.
     They then run for the life of the process, beside the harness's numpy and pandas work. An
     hourly crypto backtest died now and then with a segfault in the interpreter while they ran
     (#1771). So the seed runs in a child process, and its threads end with the child. When every
-    series is already local, no child starts and the Volume isn't read.
+    series is already local and not due, no child starts and the Volume isn't read.
 
     Args:
         shared: The local shared cache (``pullcache.SHARED``).
         needed: Each series, with its bars' horizon.
+        now: The time of the run, or None for the current time.
 
     Returns:
         Each series' status by its key, as :func:`seed` gives it.
     """
-    needed = list(needed)
-    if all((shared.root / shared.file(s, h)).is_file() for s, h in needed):
+    needed, now = list(needed), datetime.now(UTC) if now is None else now
+    if all(_settled(shared, s, h, now) for s, h in needed):
         return {series_key(s, h): LOCAL for s, h in needed}
     spawn = multiprocessing.get_context("spawn")  # a fork would copy this process's state
     with ProcessPoolExecutor(max_workers=1, mp_context=spawn) as child:
-        return child.submit(seed_from_env, shared.root, needed).result()
+        return child.submit(seed_from_env, shared.root, needed, now).result()
 
 
-def seed_from_env(root: Path, needed: list[tuple[Source, str]]) -> dict[str, str]:
+def seed_from_env(root: Path, needed: list[tuple[Source, str]], now: datetime) -> dict[str, str]:
     """:func:`seed` from the credentials' Volume into the store at ``root``: the child's work.
 
     Args:
         root: The local shared cache's folder.
         needed: Each series, with its bars' horizon.
+        now: The time of the run.
 
     Returns:
         Each series' status by its key. With no credentials, each series that isn't local is
@@ -156,7 +209,7 @@ def seed_from_env(root: Path, needed: list[tuple[Source, str]]) -> dict[str, str
     if volume is None:
         return {series_key(s, h): LOCAL if (root / shared.file(s, h)).is_file() else MISSING
                 for s, h in needed}  # fmt: skip
-    return seed(volume, shared, needed)
+    return seed(volume, shared, needed, now)
 
 
 def report(statuses: dict[str, str]) -> str:
@@ -166,8 +219,10 @@ def report(statuses: dict[str, str]) -> str:
         statuses: Each series' status (:func:`seed`).
 
     Returns:
-        Such as "seeded 3 series from the Volume; 1 local; 2 not on the Volume".
+        Such as "seeded 3 series from the Volume, 2 refreshed from it, 1 already local, 2 not
+        on the Volume".
     """
-    counts = {s: sum(v == s for v in statuses.values()) for s in (SEEDED, LOCAL, MISSING)}
-    return (f"seeded {counts[SEEDED]} series from the Volume, {counts[LOCAL]} already local, "
-            f"{counts[MISSING]} not on the Volume")  # fmt: skip
+    counts = {s: sum(v == s for v in statuses.values())
+              for s in (SEEDED, REFRESHED, LOCAL, MISSING)}  # fmt: skip
+    return (f"seeded {counts[SEEDED]} series from the Volume, {counts[REFRESHED]} refreshed from "
+            f"it, {counts[LOCAL]} already local, {counts[MISSING]} not on the Volume")  # fmt: skip
