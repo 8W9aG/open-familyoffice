@@ -6,7 +6,7 @@ Draw `draw-1202100642`: an explore draw for an hourly strategy in the commoditie
 
 - **Claim:** A gold-to-silver ratio that stretches within hours partly reverses.
 - **Rule:** When the ratio is more than two standard deviations from its recent mean, hold the cheap metal long and the dear one short in equal halves.
-- **Result:** Sharpe +0.59 against buy and hold's +0.64 from 2024 to 2026, with a drawdown of 5% against 57%, under decision rule version 6 (#1562); rejected.
+- **Result:** Sharpe −1.44 against buy and hold's +0.35 from 2006 to 2026, with a drawdown of 74% against 58%; rejected.
 
 ## The claim
 
@@ -38,6 +38,8 @@ Expected: a positive mean return before costs on the held hours, and a positive 
 Refuted if the mean return after costs is at or below zero, or the deflated Sharpe ratio is below the harness's level.
 
 ## The result
+
+**Note, 2026-12-09 (draw-1209034053):** the record now reads the hourly bars from 2006 to 2026 (#1360), not 2024 to 2026. On that history, the unit loses 5.2% a year, with a Sharpe ratio of −1.44 and a drawdown of 74%. It turns over 4.3% of capital an hour, and costs take 71% of capital. The family now has 2 trials. The revision `gold-silver-ratio-hourly-close-at-mean` holds the pair from the stretch to the mean. It trades less, but it is also rejected, because it loses before costs. The text below is from the earlier runs.
 
 The test: `scripts/backtest.py gold-silver-ratio-hourly`, on Yahoo's hourly GLD and SLV from 2024-01-04 to 2026-12-01 (5,071 periods), on the fixed hourly feed and clock (#1229, #1235), with the two ETFs' quoted spreads, idle cash at the three-month bill rate and UK tax.
 
