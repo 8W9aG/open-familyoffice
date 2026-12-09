@@ -10,6 +10,12 @@ The draw suggested `crude-overnight-uso`, `crypto-faber-10m`, `index-futures-vix
 
 The two earlier hourly commodities portfolios, `commodities-hourly-minvar` and `commodities-hourly-pair-overnight-equal`, hold only gold and silver rules. On the long history (2004 to 2026) the second lost 13% a year. This portfolio is the first hourly commodities portfolio with sleeves in other markets.
 
+## In brief
+
+- **Claim:** Gold after a stock shock, and stocks and Treasuries before the Fed, held by the hour under HRP, beat the best of the three alone.
+- **Rule:** Hold `gld-flight-after-spy-shock-hourly`, `pre-fomc-drift-hourly` and `fomc-window-tlt`, weighted by hierarchical risk parity over 140 hourly bars.
+- **Result:** Sharpe -0.16 against buy and hold's +0.40 from 2000 to 2026, with a drawdown of 38% against 56%; rejected.
+
 ## The claim
 
 Three hourly rules that each hold one asset around one kind of event, gold after a large hourly fall in stocks, stocks before each FOMC statement and long-term Treasuries around it, give one book whose Sharpe ratio over bills is higher than the best member's alone.
@@ -53,3 +59,46 @@ Who loses: the counterparties of each member's edge, if it has one. Lucca and Mo
 Expected: a Sharpe ratio over bills below that of `pre-fomc-drift-hourly` (+0.76). The gold sleeve holds about 18% of the hours and loses after costs, and the clock puts the whole book on it in those hours. The two FOMC sleeves hold together for only about 6% of the hours. So the book's risk comes mostly from the gold sleeve, and its gain mostly from the FOMC sleeves. Most likely, the portfolio is rejected.
 
 Refuted if the portfolio's Sharpe ratio over bills is at or below the best member's Sharpe ratio over bills on the same bars. The portfolio is not a candidate unless its deflated Sharpe ratio is at or above the harness's level and its excess over the benchmark after costs is above 0.
+
+## The result
+
+The test: `scripts/backtest_portfolios.py --only gold-shock-fomc-hourly-hrp`, which runs `portfolios.evaluate_portfolio` once, on Alpha Vantage's hourly bars for GLD, SPY and TLT, the macro calendar's FOMC statement dates, and FRED's `DTB3` for idle cash. The run has 47,350 hourly bars from 2000-01-03 to 2026-12-03, about 27 years. Fills pay Interactive Brokers' US stock commission and half of each ETF's spread. UK tax applies. The benchmark is 1/N of GLD, SPY and TLT, bought and held.
+
+The first run stopped in the inverse-volatility stress report, because the local portfolio store had no hourly TLT bars ("'TLT' has no closes in the market"). I copied `fomc-window-tlt`'s cached TLT and AGG hourly files into the store, and ran it again. The record is from the second run.
+
+**Verdict label: rejected.** The thesis did not hold: the book's Sharpe ratio over bills is below each FOMC member's, as expected.
+
+| | Portfolio (net) | Buy and hold (1/N) | Bills (`DTB3`) |
+| --- | --- | --- | --- |
+| A year | +0.4% | +7.8% | +2.0% |
+| Sharpe ratio | −0.16 | +0.40 | |
+| Max drawdown | −38% | −56% | 0% |
+
+The members alone, on the same 47,350 bars (`members` in the record), after costs:
+
+| Member | A year | Sharpe ratio over bills | Max drawdown |
+| --- | --- | --- | --- |
+| `gld-flight-after-spy-shock-hourly` | −0.8% | −0.33 | −48% |
+| `pre-fomc-drift-hourly` | +3.8% | +0.76 | −5% |
+| `fomc-window-tlt` | +3.1% | +0.30 | −15% |
+
+- **Checks failed:** deflated Sharpe ratio (DSR 0.209 against 0.95, over 1 trial), StepM, excess after costs and tax (−0.000045 a period), and the pool candidate (in-market PSR 0.54). Warnings: trading speed (costs take 81% of the Sharpe ratio before costs) and tail exponent (1.07 ± 0.02).
+- **Passed:** the look-ahead oracle, position (20.0% mean gross exposure), regulated venues, and the crisis windows of 2008 and 2020.
+- **Weights:** the mean weights over all bars were 0.41 on the gold sleeve, 0.28 on `pre-fomc-drift-hourly` and 0.31 on `fomc-window-tlt`. In the about 80% of the bars when no sleeve holds, each weight is 1/3 and the book holds bills. So the gold sleeve's mean above 1/3 comes from its own hours. The gold sleeve is in the market about 18% of the hours, and the two FOMC sleeves about 2% and 6%. So in most of the book's hours in the market, the clock gave the whole book to the gold sleeve.
+- **Contributions a period:** −0.0000045 from the gold sleeve, +0.0000070 from `pre-fomc-drift-hourly` and +0.0000084 from `fomc-window-tlt`.
+- **Correlations of the members' hourly excess returns:** +0.016 between gold and the SPY sleeve, +0.014 between gold and the TLT sleeve, and −0.062 between the SPY and TLT sleeves. The sleeves are almost uncorrelated, as the thesis said. That did not help, because they seldom hold at the same time: diversification between sleeves needs them to share the book, and the clock gives the book to one sleeve at a time.
+
+### Whether the thesis held
+
+No. The claim was that the book's Sharpe ratio over bills is above the best member's. It is −0.16 against +0.76 for `pre-fomc-drift-hourly`. The reason is the one that the thesis gave for its expected result. The weighting can't tell a sleeve with an edge from one without, because HRP reads only variance. The gold sleeve holds most often, so it took most of the book's exposure, and it lost after costs. The two FOMC sleeves earned, but in too few hours to carry the book. A windowed weighting that reads each sleeve's holdings now acts as a clock, as `commodities-hourly-minvar` and `futures-hourly-clock-hrp` found. Here too, the clock multiplies the losses of the sleeve that holds most.
+
+The book is not out of sample for its members. I read their recorded runs before I chose them, and two of the three members' sources were published within the run's span.
+
+### What it had to do without
+
+- **Quoted spreads before 2024 for GLD.** GLD's quoted spread starts on 2024-01-01, so earlier fills pay the range estimate. Costs took 81% of the Sharpe ratio before costs, so a real spread history would change the level of the result. It would not change the order of the members.
+- **A weighting that reads the sleeves' returns, not only their variance.** No registered weighting does. The registry decided not to estimate mean returns for weights (`commodities-hourly-minvar`), so this is a design limit, not a missing operator.
+
+### Literature
+
+No new literature issue. López de Prado (2016) is in `docs/literature/hierarchical-risk-parity.md`, and Lucca and Moench (2015) in `docs/literature/pre-fomc-drift.md`. Hillenbrand (2025) is #1084, and Baur and Kuck (2020) is #2370.
