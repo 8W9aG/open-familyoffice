@@ -5,6 +5,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 
 from open_familyoffice import volume_seed
+from open_familyoffice.pullcache import pull_through
 from open_familyoffice.store import Bar, Store
 from open_familyoffice.tick import pull
 from open_familyoffice.units import Source
@@ -57,15 +58,78 @@ def test_only_the_wanted_series_are_copied_byte_for_byte_with_their_last_pull(tm
     assert volume.reads[0] == "state.json" and "observations/fred/VIXCLS.jsonl" not in volume.reads
 
 
-def test_a_local_series_is_left_alone_and_never_read_from_the_volume(tmp_path):
+LATER = datetime(2026, 12, 9, 9, 7, tzinfo=UTC)  # a run a week after the Volume's last pull
+
+
+def test_a_newer_local_series_is_left_alone_and_never_read_from_the_volume(tmp_path):
     volume, _ = _volume(tmp_path)
     shared = Store(tmp_path / "shared")
     shared.record(SPY, [Bar("2026-11-30T05:00:00+00:00", {"Close": 610.0})], SEEN)
+    shared.pulled(SPY, datetime(2026, 12, 2, tzinfo=UTC))  # after the Volume's, and due at LATER
     before = (shared.root / shared.file(SPY)).read_bytes()
-    found = volume_seed.seed(volume, shared, [(SPY, "daily"), (VIX, "daily")])
+    found = volume_seed.seed(volume, shared, [(SPY, "daily"), (VIX, "daily")], LATER)
     assert found == {"yahoo-finance/SPY": "local", "fred/VIXCLS": "seeded"}  # the next one too
     assert (shared.root / shared.file(SPY)).read_bytes() == before
     assert volume.reads == ["state.json", "observations/fred/VIXCLS.jsonl"]
+
+
+def test_a_local_series_pulled_at_the_same_time_as_the_volume_s_is_kept(tmp_path):
+    volume, _ = _volume(tmp_path)
+    shared = Store(tmp_path / "shared")
+    shared.record(SPY, [Bar("2026-11-30T05:00:00+00:00", {"Close": 610.0})], SEEN)
+    shared.pulled(SPY, SEEN)  # the same pull time: not newer, so not replaced
+    assert volume_seed.seed(volume, shared, [(SPY, "daily")], LATER) == {
+        "yahoo-finance/SPY": "local"}  # fmt: skip
+    assert shared.bars(SPY)[-1].values["Close"] == 610.0
+
+
+def test_an_older_local_series_takes_the_volume_s_copy_and_asks_no_provider(tmp_path):
+    volume, held = _volume(tmp_path)
+    shared = Store(tmp_path / "shared")
+    stale = datetime(2026, 11, 20, tzinfo=UTC)  # a local pull days before the Volume's
+    shared.record(SPY, [Bar("2026-11-19T05:00:00+00:00", {"Close": 590.0})], stale)
+    shared.pulled(SPY, stale)
+    found = volume_seed.seed(volume, shared, [(SPY, "daily")], SEEN)
+    assert found == {"yahoo-finance/SPY": "refreshed"}
+    copied = (shared.root / shared.file(SPY)).read_bytes()
+    assert copied == (held.root / held.file(SPY)).read_bytes()
+    assert shared.last_pull(SPY) == SEEN
+    asked = []
+
+    def fetch(symbol, horizon, last):
+        asked.append(symbol)
+        return []
+
+    same_day = datetime(2026, 12, 1, 12, tzinfo=UTC)
+    run = Store(tmp_path / "run")
+    assert pull_through(run, shared, {"yahoo-finance": fetch}, {(SPY, "daily"): "daily"},
+                        same_day) == {"yahoo-finance/SPY": "not due"}  # fmt: skip
+    assert asked == [] and run.bars(SPY)[-1].values["Close"] == 601.0  # the Volume's bars
+
+
+def test_a_local_series_with_no_pull_time_takes_the_volume_s_copy(tmp_path):
+    volume, _ = _volume(tmp_path)
+    shared = Store(tmp_path / "shared")
+    shared.record(SPY, [Bar("2026-11-19T05:00:00+00:00", {"Close": 590.0})], SEEN)
+    assert volume_seed.seed(volume, shared, [(SPY, "daily")], LATER) == {
+        "yahoo-finance/SPY": "refreshed"}  # fmt: skip
+    assert shared.last_pull(SPY) == SEEN
+
+
+def test_a_due_local_series_stays_when_the_volume_can_t_show_a_newer_copy(tmp_path):
+    volume, held = _volume(tmp_path)
+    shared = Store(tmp_path / "shared")
+    shared.record(VIX, [Bar("2026-11-19T00:00:00+00:00", {"value": 20.0})], SEEN)
+    # The Volume holds VIX but has no pull time for it.
+    found = volume_seed.seed(volume, shared, [(VIX, "daily"), (SPY, "daily")], LATER)
+    assert found == {"fred/VIXCLS": "local", "yahoo-finance/SPY": "seeded"}  # the next one too
+    assert volume.reads == ["state.json", "observations/yahoo-finance/SPY.jsonl"]
+    # A pull time on the Volume, but its file is gone: the local copy stays.
+    held.pulled(VIX, LATER)
+    (held.root / held.file(VIX)).unlink()
+    found = volume_seed.seed(volume, shared, [(VIX, "daily"), (GONE, "daily")], LATER)
+    assert found == {"fred/VIXCLS": "local", "fred/NOPE": "not on the Volume"}
+    assert shared.bars(VIX)[0].values["value"] == 20.0 and shared.last_pull(VIX) is None
 
 
 def test_a_state_with_no_pulls_seeds_with_no_last_pull(tmp_path):
@@ -141,9 +205,10 @@ def test_a_volume_needs_credentials(tmp_path, monkeypatch):
 
 
 def test_the_report_counts_each_status():
-    statuses = {"a": "seeded", "b": "seeded", "c": "local", "d": "not on the Volume"}
+    statuses = {"a": "seeded", "b": "seeded", "c": "local", "d": "not on the Volume",
+                "e": "refreshed"}  # fmt: skip
     assert volume_seed.report(statuses) == (
-        "seeded 2 series from the Volume, 1 already local, 1 not on the Volume"
+        "seeded 2 series from the Volume, 1 refreshed from it, 1 already local, 1 not on the Volume"
     )
 
 
@@ -163,21 +228,30 @@ def test_a_backtest_seeds_its_cache_or_says_it_pulls_from_the_providers(tmp_path
     assert not (tmp_path / "other").exists()
 
 
-def test_a_cache_that_holds_every_series_never_reads_the_volume(tmp_path):
+def test_a_cache_that_holds_every_series_not_due_never_reads_the_volume(tmp_path):
     volume, _ = _volume(tmp_path)
     shared = Store(tmp_path / "shared")
     volume_seed.seed(volume, shared, [(SPY, "daily")])
     volume.reads.clear()
     # A remote call starts Modal's threads, which then run beside the harness (#1771).
-    assert volume_seed.seed(volume, shared, [(SPY, "daily")]) == {"yahoo-finance/SPY": "local"}
+    same_day = datetime(2026, 12, 1, 12, tzinfo=UTC)  # the Volume's pull: not due
+    assert volume_seed.seed(volume, shared, [(SPY, "daily")], same_day) == {
+        "yahoo-finance/SPY": "local"}  # fmt: skip
     assert volume.reads == []
+    found = volume_seed.seed(volume, shared, [(SPY, "daily"), (VIX, "daily")], same_day)
+    assert found == {"yahoo-finance/SPY": "local", "fred/VIXCLS": "seeded"}  # the next one too
 
 
-def test_the_seed_apart_starts_no_child_when_every_series_is_local(tmp_path, monkeypatch):
+def test_the_seed_apart_starts_no_child_when_every_series_is_local_and_not_due(
+    tmp_path, monkeypatch
+):
     shared = Store(tmp_path / "shared")
     shared.record(SPY, [Bar("2026-11-30T05:00:00+00:00", {"Close": 610.0})], SEEN, "hourly")
+    shared.pulled(SPY, SEEN, "hourly")
     monkeypatch.setattr(volume_seed, "ProcessPoolExecutor", None)  # a child would fail here
     plan = {(SPY, "hourly"): "hourly"}  # the backtest's plan: its keys are the series
+    assert volume_seed.seed_apart(shared, plan, SEEN) == {"yahoo-finance/SPY@hourly": "local"}
+    shared.pulled(SPY, datetime.now(UTC), "hourly")  # with no time given, the run is now
     assert volume_seed.seed_apart(shared, plan) == {"yahoo-finance/SPY@hourly": "local"}
 
 
@@ -201,9 +275,14 @@ def test_the_seed_apart_seeds_in_a_child_process(tmp_path, monkeypatch):
     monkeypatch.setattr(volume_seed, "ProcessPoolExecutor", pool)
     monkeypatch.setattr(volume_seed.multiprocessing, "get_context", asked)
     # The spawned child doesn't see conftest's patch, so it reads the real credentials: none.
-    found = volume_seed.seed_apart(shared, [(SPY, "hourly"), (VIX, "daily")])
+    shared.pulled(SPY, SEEN, "hourly")  # not due, but VIX is missing, so a child starts
+    found = volume_seed.seed_apart(shared, [(SPY, "hourly"), (VIX, "daily")], SEEN)
     assert found == {"yahoo-finance/SPY@hourly": "local", "fred/VIXCLS": "not on the Volume"}
     assert pools == ["spawn", (1, "spawn")]  # one child, with none of this process's threads
+    pools.clear()  # a local series that is due starts a child too
+    assert volume_seed.seed_apart(shared, [(SPY, "hourly")], LATER) == {
+        "yahoo-finance/SPY@hourly": "local"}  # fmt: skip
+    assert pools == ["spawn", (1, "spawn")]
 
 
 def test_the_child_seeds_from_the_credentials_volume(tmp_path, monkeypatch):
@@ -211,13 +290,17 @@ def test_the_child_seeds_from_the_credentials_volume(tmp_path, monkeypatch):
     shared = tmp_path / "shared"
     needed = [(SPY, "hourly"), (VIX, "daily")]
     gone = "not on the Volume"
-    assert volume_seed.seed_from_env(shared, needed) == {  # conftest: no credentials
+    assert volume_seed.seed_from_env(shared, needed, SEEN) == {  # conftest: no credentials
         "yahoo-finance/SPY@hourly": gone, "fred/VIXCLS": gone}  # fmt: skip
     monkeypatch.setattr(volume_seed, "from_env", lambda: volume)
-    assert volume_seed.seed_from_env(shared, needed) == {
+    assert volume_seed.seed_from_env(shared, needed, SEEN) == {
         "yahoo-finance/SPY@hourly": "seeded", "fred/VIXCLS": "seeded"}  # fmt: skip
+    volume.reads.clear()  # SPY was pulled at SEEN, so it is not due at SEEN: no read
+    assert volume_seed.seed_from_env(shared, [(SPY, "hourly")], SEEN) == {
+        "yahoo-finance/SPY@hourly": "local"}  # fmt: skip
+    assert volume.reads == []
     monkeypatch.setattr(volume_seed, "from_env", lambda: None)
-    assert volume_seed.seed_from_env(shared, needed) == {  # now local
+    assert volume_seed.seed_from_env(shared, needed, SEEN) == {  # now local
         "yahoo-finance/SPY@hourly": "local", "fred/VIXCLS": "local"}  # fmt: skip
 
 
@@ -234,3 +317,23 @@ def test_a_backtest_with_credentials_seeds_apart_from_its_harness(tmp_path, caps
     backtest.seed_cache(Store(tmp_path / "shared"), {(SPY, "daily"): "daily"})
     assert asked == [{(SPY, "daily"): "daily"}]
     assert "seeded 1 series from the Volume" in capsys.readouterr().err
+
+
+def test_with_no_time_given_the_seed_runs_at_the_current_utc_time(tmp_path, monkeypatch):
+    volume, _ = _volume(tmp_path)
+    shared = Store(tmp_path / "shared")
+    shared.record(SPY, [Bar("2026-11-30T05:00:00+00:00", {"Close": 610.0})], SEEN)
+    shared.pulled(SPY, LATER)
+    zones = []
+
+    class Clock(datetime):
+        @classmethod
+        def now(cls, tz=None):
+            zones.append(tz)
+            return LATER
+
+    monkeypatch.setattr(volume_seed, "datetime", Clock)
+    monkeypatch.setattr(volume_seed, "ProcessPoolExecutor", None)  # a child would fail here
+    assert volume_seed.seed(volume, shared, [(SPY, "daily")]) == {"yahoo-finance/SPY": "local"}
+    assert volume_seed.seed_apart(shared, [(SPY, "daily")]) == {"yahoo-finance/SPY": "local"}
+    assert zones == [UTC, UTC] and volume.reads == []  # not due at LATER: the Volume isn't read

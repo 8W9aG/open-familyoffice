@@ -1,12 +1,14 @@
 """Daily page views of each ticker's Wikipedia article (#964)."""
 
 import io
+import tomllib
 import urllib.error
 from datetime import UTC, date, datetime, timedelta
+from pathlib import Path
 
 import pytest
 
-from open_familyoffice import tick, units, wikipedia
+from open_familyoffice import __version__, tick, units, web, wikipedia
 from open_familyoffice.fetchers import BACKFILL, FETCHERS
 from open_familyoffice.fields import RegistryError, title
 from open_familyoffice.store import Bar
@@ -107,7 +109,7 @@ def test_the_tick_pulls_each_named_article_once_a_day(root):  # noqa: F811
     ]
 
 
-def test_a_read_pauses_first_sends_the_generic_agent_and_parses_the_json(monkeypatch):
+def test_a_read_pauses_first_sends_the_agent_with_its_contact_and_parses_the_json(monkeypatch):
     slept, sent = [], []
 
     def urlopen(request, timeout):
@@ -118,7 +120,13 @@ def test_a_read_pauses_first_sends_the_generic_agent_and_parses_the_json(monkeyp
     monkeypatch.setattr(wikipedia.urllib.request, "urlopen", urlopen)
     assert wikipedia.get("https://wikimedia.org/x") == {"items": []}
     assert slept == [1.0] and wikipedia.GAP == 1.0
-    assert sent == [("https://wikimedia.org/x", "open-familyoffice", 60)]
+    agent = f"open-familyoffice/{__version__} (https://github.com/8W9aG/open-familyoffice)"
+    assert sent == [("https://wikimedia.org/x", agent, 60)]  # a contact, as Wikimedia asks (#2426)
+
+
+def test_the_contact_is_the_repository_url_in_pyproject():
+    project = tomllib.loads((Path(__file__).parents[1] / "pyproject.toml").read_text())
+    assert project["project"]["urls"]["Repository"] == web.REPOSITORY
 
 
 def test_a_429_stops_every_pull_for_a_while_then_they_ask_again():
