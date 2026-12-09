@@ -19,6 +19,7 @@ from typing import Any, Protocol
 
 from open_familyoffice import cups
 from open_familyoffice.actions import SPLIT, Known, basis, scaled
+from open_familyoffice.storage.split_basis import carried as carried
 from open_familyoffice.store import KNOWN, Bar, known_lines, known_times
 
 # What a strategy may see of a series at a time, given the dataset's back-fill delay.

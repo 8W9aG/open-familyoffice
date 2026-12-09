@@ -12,7 +12,7 @@ from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, replace
 from datetime import date, datetime
 
-from open_familyoffice.actions import CLOSE, SPLIT
+from open_familyoffice.actions import CLOSE
 from open_familyoffice.store import KNOWN, Bar
 
 # Annual flows and balances read from sec-xbrl (#589, #811).
@@ -147,34 +147,11 @@ def _prior_year_date(dates: Sequence[date], current: date) -> date | None:
     return max(valid) if valid else None
 
 
-def _split_factor(price_bars: Sequence[Bar], after_day: date, up_to_day: date) -> float:
-    """Cumulative stock-split factor on bars with ``after_day < bar_date <= up_to_day``.
-
-    Args:
-        price_bars: Price bars visible at evaluation (strictly no future bars).
-        after_day: Exclusive start date.
-        up_to_day: Inclusive end date.
-
-    Returns:
-        Product of positive ``Stock Splits`` ratios in the interval, or ``1.0``.
-    """
-    factor = 1.0
-    for bar in price_bars:
-        ratio = bar.values.get(SPLIT, 0.0)
-        if ratio <= 0.0:
-            continue
-        day = date.fromisoformat(bar.time[:10])
-        if after_day < day <= up_to_day:
-            factor *= float(ratio)
-    return factor
-
-
-def _eq_offer(by_field: Mapping[str, Sequence[Bar]], price_bars: Sequence[Bar]) -> int | None:
+def _eq_offer(by_field: Mapping[str, Sequence[Bar]]) -> int | None:
     """Compute ``EQ_OFFER`` (1 if no new equity issued year-over-year, else 0).
 
     Args:
         by_field: Point-in-time ``sec-xbrl`` bars keyed by field name.
-        price_bars: Price bars known at evaluation, used for split adjustment.
 
     Returns:
         1 if shares did not increase, 0 if shares increased, or None when unavailable.
@@ -195,8 +172,8 @@ def _eq_offer(by_field: Mapping[str, Sequence[Bar]], price_bars: Sequence[Bar]) 
         if not candidates:
             continue
         prev_day = min(candidates)[1]
-        adjusted_prev = series[prev_day] * _split_factor(price_bars, prev_day, curr_day)
-        return int(series[curr_day] <= adjusted_prev)
+        # Data.filed has put both counts on the closes' share basis (#2311).
+        return int(series[curr_day] <= series[prev_day])
     return None
 
 
@@ -324,7 +301,7 @@ def evaluate(
     d_t, d_prev, flows = pair
     bal = _balances_for(by_field, d_t, d_prev)
     rev_t, rev_prev = flows["revenue"][d_t], flows["revenue"][d_prev]
-    eq_offer = _eq_offer(by_field, price_bars)
+    eq_offer = _eq_offer(by_field)
     if bal is None or rev_t <= 0.0 or rev_prev <= 0.0 or eq_offer is None:
         return None
     # Score all nine Piotroski (2000) binary signals strictly from point-in-time filings.
@@ -403,7 +380,8 @@ def book_to_market_as_of(
         cutoff: Point-in-time timestamp (typically one year before evaluation).
 
     Returns:
-        Positive ``equity / (close * split_adjusted_shares)``, or None when unavailable.
+        Positive ``equity / (close * shares)``, or None when unavailable. The shares are on
+        the closes' share basis (``strategies.Data.filed``, #2311).
     """
     cutoff_ts = cutoff.timestamp()
     eq = _xbrl_as_of(equity_bars, cutoff_ts)
@@ -415,18 +393,13 @@ def book_to_market_as_of(
     if sh is None or sh[1] <= 0.0:
         return None
     px: float | None = None
-    latest_day: date | None = None
     for bar in price_bars:
-        if CLOSE not in bar.values or bar.values[CLOSE] <= 0.0:
-            continue
-        latest_day = date.fromisoformat(bar.time[:10])
-        if bar_ts(bar) <= cutoff_ts:
+        if CLOSE in bar.values and bar.values[CLOSE] > 0.0 and bar_ts(bar) <= cutoff_ts:
             px = float(bar.values[CLOSE])
-    if px is None or latest_day is None:
+    if px is None:
         return None
-    # Align historical filed shares to the current price share basis using observed splits only.
-    adjusted_shares = sh[1] * _split_factor(price_bars, sh[0], latest_day)
-    return eq[1] / (px * adjusted_shares)
+    # Data.filed has put the share count on the closes' share basis (#2311).
+    return eq[1] / (px * sh[1])
 
 
 def quantile(values: Sequence[float], q: float) -> float | None:

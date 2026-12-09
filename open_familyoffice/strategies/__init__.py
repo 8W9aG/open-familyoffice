@@ -23,7 +23,7 @@ from __future__ import annotations
 import bisect
 import importlib
 import math
-from collections.abc import Callable, Mapping, Sequence
+from collections.abc import Callable, Mapping
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta
 from typing import Any, cast
@@ -33,12 +33,13 @@ from open_familyoffice import factors, fxcarry, gdelt, spec, spincos, spinoffs
 from open_familyoffice.benchmarks import benchmark_tickers
 from open_familyoffice.betas import MARKET
 from open_familyoffice.cash import RISK_FREE
-from open_familyoffice.fetchers import backfill
+from open_familyoffice.fetchers import backfill as backfill
 from open_familyoffice.interpreter import interpret
 from open_familyoffice.paydates import DATASET as PAY_DATASET
 from open_familyoffice.schedule import DAILY, HOURLY, bar_horizon
 from open_familyoffice.spincos import DATASET as SPINCOS
 from open_familyoffice.spincos import DELISTED
+from open_familyoffice.storage.split_basis import SPLIT_FIELDS, Splits, on_basis
 from open_familyoffice.store import Bar, Store
 from open_familyoffice.strategies.own import DAILY_ONLY as DAILY_ONLY
 from open_familyoffice.strategies.own import EDGAR as EDGAR
@@ -48,6 +49,7 @@ from open_familyoffice.strategies.own import INSIDERS as INSIDERS
 from open_familyoffice.strategies.own import TEXT as TEXT
 from open_familyoffice.strategies.own import XBRL as XBRL
 from open_familyoffice.strategies.own import _own as _own
+from open_familyoffice.strategies.own import _ticker_delays as _ticker_delays
 from open_familyoffice.strategies.own import filed as filed
 from open_familyoffice.units import Registry, Source, Strategy
 
@@ -77,6 +79,8 @@ class Data:
     _earnings: EarningsCache = field(default_factory=dict, repr=False, compare=False)
     # The time the rule reads at. A ticker whose prices have ended by then has no bars (#1393).
     now: datetime | None = None
+    # The splits that a price series' bars carry now (storage.split_basis, #2311), or None.
+    splits: Callable[[Source], Splits] | None = field(default=None, repr=False, compare=False)
     _spinoffs: dict[int, list[tuple[str, float]]] = field(
         default_factory=dict, init=False, repr=False, compare=False
     )
@@ -103,6 +107,9 @@ class Data:
     def filed(self, ticker: str, field: str) -> list[Bar]:
         """The bars of one field of a ticker's filings in ``sec-xbrl`` (#828).
 
+        A per-share value or a share count is on the share basis of the ticker's closes. So a
+        price over it reads no later split (:func:`storage.split_basis.on_basis`, #2311).
+
         Args:
             ticker: The ticker's id.
             field: The field, one of ``xbrl.NAMES``.
@@ -111,7 +118,12 @@ class Data:
             The bars, in time order, or none when the ticker has no such source.
         """
         cik = _own(self.registry, ticker, XBRL)  # None reads no series
-        return self.series.get(Source(XBRL, f"{cik}.{field}"), [])
+        bars = self.series.get(Source(XBRL, f"{cik}.{field}"), [])
+        if not bars or self.splits is None or field not in SPLIT_FIELDS:
+            return bars
+        return on_basis(
+            bars, field, self.splits(self.registry.tickers[ticker].price_in(self.series))
+        )
 
     def text(self, ticker: str, field: str) -> list[Bar]:
         """One measure of a ticker's own 10-K and 10-Q text, at each filing (#1255).
@@ -476,25 +488,3 @@ def records(registry: Registry, store: Store,
                 raise ValueError(f"{source.dataset}/{source.symbol} is read as hourly and as"
                                  " daily bars, which one run can't mix yet (#840)")  # fmt: skip
     return {source: store.records(source, b) for source, b in bars.items()}
-
-
-def _ticker_delays(registry: Registry,
-                  held: Sequence[Strategy]) -> dict[str, timedelta | None]:  # fmt: skip
-    """Each held ticker's back-fill delay, at the bars that its strategy reads it (#1229).
-
-    An hourly strategy reads hourly bars (``schedule.bar_horizon``), and an hourly Yahoo bar
-    is public at its close (``fetchers.backfill``). The other strategies read daily bars.
-
-    Args:
-        registry: The registry.
-        held: The strategies.
-
-    Returns:
-        The delay of each ticker's first source, by ticker. None where its dataset has none.
-    """
-    out = {}
-    for s in held:
-        delays = backfill(bar_horizon(s.horizon))
-        for t in s.tickers:
-            out[t] = delays.get(registry.tickers[t].price(bar_horizon(s.horizon)).dataset)
-    return out

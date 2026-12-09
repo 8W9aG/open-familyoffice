@@ -52,7 +52,7 @@ from open_familyoffice.benchmarks import reset as reset
 from open_familyoffice.costs import CostModel
 from open_familyoffice.dividend_tax import Dividend
 from open_familyoffice.evaluation import Evaluation
-from open_familyoffice.feed import Feed, Lazy, incremental, incremental_scheduled
+from open_familyoffice.feed import Feed, Lazy, carried, incremental, incremental_scheduled
 from open_familyoffice.fetchers import backfill
 from open_familyoffice.fragility import for_strategy as _fragility
 from open_familyoffice.harness_checks import _excess as _excess
@@ -344,6 +344,7 @@ def strategy_policy(registry: Registry, strategy: Strategy, records: Records,
     # The same bars as basis, kept up to date as the run moves on, not rebuilt (#839).
     read, ev = (incremental(), incremental_scheduled()) if feed is basis else (feed, events)
     first = releases(delays := backfill(bar_horizon(strategy.horizon)))  # once, #1074, #1229
+    splits_at = carried(shown, delays)  # each price series' splits, indexed once (#2311)
     earnings_cache: EarningsCache = {}
 
     def policy(now: datetime, drifted: dict[str, float]) -> dict[str, float]:
@@ -358,7 +359,7 @@ def strategy_policy(registry: Registry, strategy: Strategy, records: Records,
         """
         lazy = Lazy(shown, now, read, delays, events=ev)
         data = Data(registry, lazy, lambda src: first(wanted[src], src.dataset), earnings_cache,
-                    now)  # fmt: skip
+                    now, splits_at(now))  # fmt: skip
         out = checked(strategy, targets(data, now))
         if (buf := buffer_of(strategy)) is not None:
             return checked(strategy, apply_buffer(out, drifted, buf, strategy.leverage))
@@ -480,14 +481,10 @@ def evaluate(  # long-function: one run, then its benchmarks, its oracle and its
     series = tuple((run.times[i], run.returns[i], held.returns[i]) for i in range(len(run.times)))
     stages.next(f"{strategy.id}: {STAGES[3]}")
     cm, cc = side_reports(registry, records, strategy, run, runs, m, at, settings)  # #961, #1184
-    extra = (
-        report(run, m, records, at, settings, strategy.horizon, held)
-        | betas.report(run, held, m.times, records, at)
-        | factors.report(run, m.times, records, at)  # #1842
-        | cm
-        | pm
-        | _fragility(run, m, records, registry, strategy, targets, settings)
-    )
+    extra = (report(run, m, records, at, settings, strategy.horizon, held)
+             | betas.report(run, held, m.times, records, at)
+             | factors.report(run, m.times, records, at) | cm | pm  # factors: #1842
+             | _fragility(run, m, records, registry, strategy, targets, settings))  # fmt: skip
     stages.next(f"{strategy.id}: {STAGES[4]}")
     survivor = survivorship.of(registry, records, tickers, [strategy.rule], run.times, at)
     e = _report(replace(judge(case), series=series, bills=run.bills), run, registry, tickers,

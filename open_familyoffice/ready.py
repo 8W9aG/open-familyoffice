@@ -16,7 +16,7 @@ from datetime import datetime
 from typing import Any
 
 from open_familyoffice.actions import basis
-from open_familyoffice.feed import Feed, Lazy, incremental, incremental_scheduled
+from open_familyoffice.feed import Feed, Lazy, carried, incremental, incremental_scheduled
 from open_familyoffice.fetchers import backfill
 from open_familyoffice.interpreter import Context, Short, value
 from open_familyoffice.interpreter_context import Node, _Track
@@ -149,11 +149,12 @@ def first_ready(
         (coded strategy with no rule, already ready at bar 0, never ready, or fewer than
         two return periods would remain).
     """
-    if strategy.rule is None or len(times) < 3:
+    if strategy.rule is None or len(times) < 3:  # pragma: no mutate, 3 times never trim (idx <= 0)
         return None
     wanted, shown = visible_records(registry, strategy, records)
     read, ev = (incremental(), incremental_scheduled()) if feed is basis else (feed, events)
     first = releases(delays := backfill(bar_horizon(strategy.horizon)))
+    splits_at = carried(shown, delays)  # each price series' splits, indexed once (#2311)
     earnings_cache: EarningsCache = {}
     history: dict[tuple[str, ...], _Track] = {}
     clocks: dict[int, tuple[Node, str]] = {}
@@ -164,7 +165,7 @@ def first_ready(
         last = now
         lazy = Lazy(shown, now, read, delays, events=ev)
         data = Data(registry, lazy, lambda src: first(wanted[src], src.dataset), earnings_cache,
-                    now)  # fmt: skip
+                    now, splits_at(now))  # fmt: skip
         if evaluable(strategy.rule, strategy.tickers, strategy.parameters, data, now, closes,
                      history, clocks):  # fmt: skip
             return idx if 0 < idx <= len(times) - 3 else None

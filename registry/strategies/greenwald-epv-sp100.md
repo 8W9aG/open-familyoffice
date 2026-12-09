@@ -49,5 +49,7 @@ Running `open-familyoffice greenwald` on the 157-ticker S&P 100 store at `R = 8%
 
 - **Survivorship bias:** Yahoo Finance omits delisted stocks, and asset-value screens concentrate in distressed names (#830).
 - **Short XBRL history:** SEC XBRL filings start around 2009, leaving no pre-2011 history for a 5-year window.
-- **Share-basis caveats:** Backfilled Yahoo closes are split-adjusted to the pull date while historical XBRL share counts are as-filed (`actions.py`). Dual-class cover-page share counts and post-merger wholly-owned subsidiary filings (e.g. `DD.OLD`, `HNZ`) can distort per-share figures on departed tickers.
+- **Share-basis caveats:** Since #2311, `Data.filed` puts each filed share count on the basis of the close, so the earnings power per share reads no later split. Dual-class cover-page share counts and post-merger wholly-owned subsidiary filings (e.g. `DD.OLD`, `HNZ`) can distort per-share figures on departed tickers.
 - **No reproduction cost:** Capitalizing intangible assets beyond book equity requires analyst judgement and is omitted.
+
+**Note, 2026-12-09 (#2311): rerun with no split look-ahead, still a candidate.** Before the fix, a back-filled close carried later splits, but the filed share count did not. So the rule divided a total earnings power by too few shares, and a stock that split later looked cheap against its floor. The rerun gives +8.7% a year, a Sharpe ratio of +0.46 against 1/N's +0.69, and a DSR of 0.967. The run before the fix gave +17.5%, +0.66 and 0.995. The time in the market fell from 76% to 18%. So much of the earlier result came from the look-ahead. The verdict stays candidate, because the deflated Sharpe ratio passes. StepM, the excess after costs and tax, and the competitor still fail.

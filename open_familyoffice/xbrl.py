@@ -90,6 +90,10 @@ QUARTERLY = {"revenue_q": "revenue", "eps_diluted_q": "eps_diluted",
 # The quarterly fields that add across quarters, so a quarter may be a difference of two
 # periods. Diluted EPS doesn't: its share count changes, so it has direct quarters only.
 ADDITIVE = ("revenue_q", "dividends_per_share_q")
+# The fields that a stock split changes (#2311). A split of r divides a per-share value by r
+# and multiplies a share count by r. A filed value has only the splits before its filing.
+PER_SHARE = ("eps_diluted", "dividends_per_share", "eps_diluted_q", "dividends_per_share_q")
+SHARE_COUNTS = ("shares_outstanding", "shares_diluted")
 NAMES = (*FIELDS, *QUARTERLY)  # every field that a symbol may name
 # Each longer period with the shorter one, of the same start, that a quarter is the rest of.
 STEPS = ((HALF, QUARTER), (NINE, HALF), (YEAR, NINE))
