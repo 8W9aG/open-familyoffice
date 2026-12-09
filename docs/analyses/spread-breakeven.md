@@ -4,7 +4,7 @@
 
 ## Decisions
 
-**No verdict depends on a spread within the range of the evidence.** Six of the eight passing strategies still pass at 32 times their 2013 quotes, the largest multiple tried. `sp100-attention` passes up to 5.5 times and `pead-sp100-sue` up to 4.5 times. Each of the 27 rejected strategies is still rejected with no spread on these stocks at all. So no write-up changes its verdict. Each of the two that change below 32 times states its multiple. A measured spread for each month waits for a dataset of quotes (#2403).
+**No verdict depends on a spread within the range of the evidence.** Six of the eight passing strategies still pass at 32 times their 2013 quotes, the largest multiple tried. `sp100-attention` passes up to 5.5 times and `pead-sp100-sue` up to 4.5 times. Each of the 28 rejected strategies is still rejected with no spread on these stocks at all. So no write-up changes its verdict. Each of the two that change below 32 times states its multiple. A measured spread for each month waits for a dataset of quotes (#2403).
 
 ## The method
 
@@ -51,6 +51,7 @@ The runs are in [spread-breakeven.jsonl](spread-breakeven.jsonl), one line a str
 | `lazy-prices-sp100` | rejected | 2.76 bp | never: rejected at 0× | -0.32, 0.084 at 0× |
 | `narrative-dcf-sp100` | rejected | 2.21 bp | never: rejected at 0× | +0.31, 0.791 at 0× |
 | `pead-sp100-next-announcement` | rejected | 2.77 bp | never: rejected at 0× | +0.12, 0.380 at 0× |
+| `piotroski-f-score-5-vs-4-long-short-sp100` | rejected | 2.77 bp | never: rejected at 0× | -0.33, 0.000 at 0× |
 | `piotroski-f-score-long-short-sp100` | rejected | 2.77 bp | never: rejected at 0× | n/a, n/a at 0× |
 | `piotroski-f-score-sp100` | rejected | 2.77 bp | never: rejected at 0× | +0.21, 0.208 at 0× |
 | `sp100-weekly-reversal` | rejected | 2.77 bp | never: rejected at 0× | -3.88, 0.000 at 0× |
