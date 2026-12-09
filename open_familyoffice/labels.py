@@ -14,6 +14,7 @@ from collections.abc import Sequence
 # How each kind of value is written.
 FORMATS = {
     "ratio": "{:.2f}",
+    "p-value": "{:.3f}",
     "multiple": "{:.2f}×",
     "percent": "{:.1%}",
     "signed percent": "{:+.1%}",
@@ -32,6 +33,28 @@ METRICS = {
         "Mean excess over exposure-matched buy and hold, a period",
         "small percent",
     ),
+    "exposure null percentile": ("Exposure-matched null percentile", "percent"),
+    "exposure null p-value": ("Exposure-matched null p-value", "p-value"),
+    "in-market periods": ("Periods in market", "count"),
+    "in-market return": ("In-market return over bills, a period", "small percent"),
+    "in-market benchmark return": (
+        "Benchmark return on in-market periods, a period",
+        "small percent",
+    ),
+    "in-market excess over benchmark": (
+        "In-market excess over benchmark, a period",
+        "small percent",
+    ),
+    "in-market sharpe": ("In-market Sharpe ratio over bills, a period", "ratio"),
+    "in-market benchmark sharpe": (
+        "Benchmark Sharpe ratio on in-market periods, a period",
+        "ratio",
+    ),
+    "in-market sharpe diff": (
+        "In-market Sharpe difference vs benchmark, a period",
+        "ratio",
+    ),
+    "in-market psr": ("In-market probabilistic Sharpe ratio, against 0", "ratio"),
     "mean return": ("Mean return, a period", "small percent"),
     "growth rate": ("Growth rate, the mean log return a period", "small percent"),
     "costs": ("Costs, as a share of capital", "percent"),

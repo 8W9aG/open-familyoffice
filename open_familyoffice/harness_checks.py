@@ -19,7 +19,16 @@ from dataclasses import replace
 from datetime import datetime
 from typing import TYPE_CHECKING
 
-from open_familyoffice import betas, cash, dividend_tax, fills, growth, stress, tails
+from open_familyoffice import (
+    betas,
+    cash,
+    dividend_tax,
+    exposure_benchmark,
+    fills,
+    growth,
+    stress,
+    tails,
+)
 from open_familyoffice.evaluation import WARNING, Check, Estimate, Evaluation
 from open_familyoffice.metrics import min_track_record, moments, sharpe_ratio
 from open_familyoffice.tax import REGIMES
@@ -114,7 +123,9 @@ def with_checks(e: Evaluation, run: Run, registry: Registry, tickers: Sequence[s
     metrics["sharpe, excess"] = cash.excess_sharpe(run.returns, run.bills)
     metrics |= averages(run.returns)
     loose = sorted(t for t in tickers if not registry.tickers[t].regulated)
+    oracle_ok = all(c.passed for c in e.checks if c.name == "look-ahead oracle")
     checks: tuple[Check, ...] = (
+        exposure_benchmark.pool_candidate(oracle_ok, metrics),
         cash.check(run.bills, run.bill_gaps),
         Check("tax", not run.short, f"after tax under {settings.regime}, with open positions "
               "not sold at the end" if not run.short else
