@@ -23,6 +23,7 @@ import clv_nfl_figures  # noqa: E402
 import congress_figures  # noqa: E402
 import cryptovol_figures  # noqa: E402
 import cryptovol_trend_figures as trend  # noqa: E402
+import dollar_rising_half_figures as dollar_half  # noqa: E402
 import fil_overnight_figures as fil_overnight  # noqa: E402
 import fomc_hourly_figures  # noqa: E402
 import fomc_overlay_figures  # noqa: E402
@@ -399,6 +400,10 @@ FIGURES: dict[Path, Callable[[list[dict]], str]] = {
     mayer.PAPER / "media" / "growth.svg": mayer.growth,
     mayer.PAPER / "media" / "attribution.svg": mayer.attribution,
     mayer.PAPER / "media" / "grid.svg": mayer.grid,
+    dollar_half.PAPER / "media" / "quarters.svg": dollar_half.quarters,
+    dollar_half.PAPER / "media" / "growth.svg": dollar_half.growth,
+    dollar_half.PAPER / "media" / "placebo.svg": dollar_half.placebo,
+    dollar_half.PAPER / "media" / "sizes.svg": dollar_half.sizes,
     soccer.PAPER / "media" / "effects.svg": soccer.effects,
     soccer.PAPER / "media" / "buildup.svg": soccer.buildup,
     news.PAPER / "media" / "trials.svg": news.trials,

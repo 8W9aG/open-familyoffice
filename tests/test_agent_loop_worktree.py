@@ -9,10 +9,16 @@ import subprocess
 import time
 from pathlib import Path
 
+import pytest
+
+from tests.conftest import LOOP_SECONDS, run_loop
+
 ROOT = Path(__file__).resolve().parents[1]
 LOOP = ROOT / "scripts" / "agent_loop.sh"
 RESULT = {"type": "result", "is_error": False, "num_turns": 1, "result": "RESULT: ok",
           "usage": {"input_tokens": 1, "output_tokens": 1}}  # fmt: skip
+# A test here runs the loop up to three times, each for up to LOOP_SECONDS under load (#2367).
+pytestmark = pytest.mark.timeout(4 * LOOP_SECONDS)
 
 
 def _git(cwd: Path, *args: str) -> str:
@@ -51,10 +57,7 @@ def _env(tmp_path: Path, script: str) -> dict[str, str]:
 
 
 def _loop(cwd: Path, env: dict[str, str], *args: str) -> subprocess.CompletedProcess[str]:
-    return subprocess.run(
-        [str(LOOP), "next-issue", "--quiet", *args],
-        cwd=cwd, env=env, capture_output=True, text=True, check=False, timeout=60,
-    )  # fmt: skip
+    return run_loop([str(LOOP), "next-issue", "--quiet", *args], cwd=cwd, env=env)
 
 
 def test_the_loop_makes_its_worktree_and_runs_each_time_from_origin_main(tmp_path):
@@ -252,3 +255,13 @@ def test_the_loop_stops_when_every_fetch_fails(tmp_path):
     assert done.returncode == 2
     assert "fetch of origin/main failed 5 times: stopping" in done.stderr
     assert "try 5 of 5" not in done.stderr
+
+
+def test_a_loop_that_runs_too_long_fails_with_its_stderr_so_far(monkeypatch):
+    from tests import conftest
+
+    monkeypatch.setattr(conftest, "LOOP_SECONDS", 1)
+    with pytest.raises(pytest.fail.Exception) as failed:
+        conftest.run_loop(["bash", "-c", "echo 'fetching origin/main' >&2; exec sleep 30"])
+    assert "the loop ran for more than 1 s" in str(failed.value)
+    assert "fetching origin/main" in str(failed.value)  # where the loop was (#2367)
