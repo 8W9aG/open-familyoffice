@@ -1,3 +1,5 @@
+# Five dollar pairs follow their morning move into the hour before the US close
+
 ## In brief
 
 - **Claim:** A currency pair's move from the 17:00 New York close to 10:00 predicts its move from 15:00 to 16:00 New York time, in the same direction.
