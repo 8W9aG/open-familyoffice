@@ -11,12 +11,11 @@ vintages are the first record of those values. They are not when the values beca
 for a dataset in :data:`ESTIMATED`, :func:`estimate` estimates the first release of each
 observation from before the series' first vintage. The estimate is its own time plus the
 series' usual lag: the median lag of the observations from the first vintage on. A daily series
-has a usual lag for each weekday of the observation (#2321), because FRED posts on business
-days: a Friday value comes out on Monday, not on Sunday. This is a model of the past, not a
-record. The estimate is never before the observation's own time, and
-never after the first vintage that holds it. A series with fewer than :data:`MIN_LAGS`
-observations from its first vintage on keeps the strict reading: no value before its first
-vintages.
+has a usual lag for each weekday of the observation (#2321). FRED posts on business days, so a
+Friday value comes out on Monday, not on Sunday. This is a model of the past, not a record.
+The estimate is never before the observation's own time, and never after the first vintage
+that holds it. A series with fewer than :data:`MIN_LAGS` observations from its first vintage on
+keeps the strict reading: no value before its first vintages.
 
 The one estimate decides two things (#1133). :func:`released` gives the history on the bars
 from it. The harness also gives the strategy's feed the estimated lines. So at a time ``now``,
@@ -46,8 +45,8 @@ ESTIMATED = frozenset({"fred"})
 # The fewest observations from the first vintage on that measure a series' usual lag: a year of
 # a monthly series.
 MIN_LAGS = 12
-# The largest median gap between the observations of a daily series: the gaps of a series of
-# business days are mostly one day, and three days over each weekend.
+# The largest median gap between the observations of a daily series. A series of business days
+# has gaps of one day, and of three days over each weekend.
 DAILY = timedelta(days=1).total_seconds()
 
 
