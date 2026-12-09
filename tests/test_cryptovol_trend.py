@@ -175,6 +175,31 @@ def test_check_record_stops_on_other_days_or_other_returns():
         te.check_record(run, {"series": [series[0], [run.times[1], -0.01, 0.0]]}, "u")
 
 
+def test_check_record_skips_the_entry_day_of_a_run_that_starts_later():
+    run = _run([0.01, -0.02])
+    earlier = [["2015-12-31T00:00:00+00:00", 0.5, 0.0]]
+    # The first day of the run buys from cash, so its return differs and is not compared.
+    series = [*earlier, [run.times[0], 0.9, 0.0], [run.times[1], -0.02, 0.0]]
+    assert te.check_record(run, {"series": series}, "u") == 0.0
+    with pytest.raises(SystemExit, match="u differs from its recorded backtest by 1.00e-02"):
+        te.check_record(run, {"series": [*series[:2], [run.times[1], -0.01, 0.0]]}, "u")
+    with pytest.raises(SystemExit, match="u runs on other days"):
+        te.check_record(run, {"series": [*earlier, *series[:0:-1]]}, "u")
+
+
+def test_each_unit_has_a_record_in_the_family():
+    for unit in te.UNITS:
+        assert te.recorded(unit)["family"] == te.PARENT
+
+
+def test_first_full_is_the_first_quarter_with_every_window():
+    starts = ["2016-01-01", "2016-04-01", "2016-07-01"]
+    days = {"A": ["2015-12-30", "2015-12-31", "2016-01-01"], "B": ["2016-03-31", "2016-04-01"]}
+    assert tm.first_full(starts, days, 1) == 1  # B has no close before 2016-04-01
+    assert tm.first_full(starts, days, 2) == len(starts)  # B never has three closes
+    assert tm.first_full(starts, {"A": days["A"]}, 2) == 0
+
+
 def test_recorded_reads_the_units_backtest():
     got = te.recorded(te.UNIT)
     assert got["strategy"] == te.UNIT and got["family"] == te.PARENT

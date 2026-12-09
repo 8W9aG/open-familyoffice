@@ -168,7 +168,10 @@ def placebo(lines: list[dict[str, Any]]) -> str:  # long-function: one figure, i
 
 
 def coins(lines: list[dict[str, Any]]) -> str:
-    """Figure 3: a coin's last 90 days say nothing about its next quarter, or its volatility.
+    """Figure 3: a coin's trailing return says nothing about its next quarter, or its volatility.
+
+    The window is the rule's lookback, from the results: 90 days, or 365 for the 12-month
+    revision (#2446).
 
     Args:
         lines: The paper's results.
@@ -177,16 +180,16 @@ def coins(lines: list[dict[str, Any]]) -> str:
         The SVG.
     """
     got = _one(lines, "coins")
-    rows = got["rows"]
+    rows, days = got["rows"], _one(lines, "asymmetry")["past"]
     fig = Figure(
-        ["A coin's last 90 days do not predict its next quarter (rank correlation "
+        [f"A coin's last {days} days do not predict its next quarter (rank correlation "
          f"{got['rank_next_return']:+.2f}),",
          f"and are not tied to its volatility over the same days ({got['rank_prior_vol']:+.2f})"],
         [f"Each mark is one coin at one quarter's start, {len(rows)} in all, before costs. The "
          "condition holds the",
          "coins right of the line at 0. Returns are log returns"],
-        "Two scatter plots against a coin's log return over the last 90 days. Left: its log "
-        "return over the next quarter. Right: its yearly volatility over the same 90 days. "
+        f"Two scatter plots against a coin's log return over the last {days} days. Left: its log "
+        f"return over the next quarter. Right: its yearly volatility over the same {days} days. "
         "Neither cloud has a slope.",
     )  # fmt: skip
     past = [math.log1p(r["prior_return"]) for r in rows]
@@ -200,10 +203,10 @@ def coins(lines: list[dict[str, Any]]) -> str:
     left.grid_y([k / 2 for k in range(int(y_next[0] * 2), int(y_next[1] * 2) + 1)], 1)
     vols.grid_y([k / 2 for k in range(math.ceil(max(vol) * 2) + 1)], 1)
     left.head("Log return, next quarter")
-    vols.head("Yearly volatility, last 90 days")
+    vols.head(f"Yearly volatility, last {days} days")
     for panel, ys in ((left, ahead), (vols, vol)):
         panel.grid_x([k / 2 for k in range(int(span[0] * 2), int(span[1] * 2) + 1)], 1)
-        panel.x_title("log return, last 90 days")
+        panel.x_title(f"log return, last {days} days")
         panel.vertical(0.0, "dip")
         for r, x, y in zip(rows, past, ys, strict=True):
             fig.dot(panel.x(x), panel.y(y), 3.6, "fc1" if r["coin"] == "BTC-USD" else "fc2")
