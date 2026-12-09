@@ -235,6 +235,8 @@ def fred_known(realtime_start: str) -> float:
 
     FRED dates its periods but gives no time of day. A value released on a day is safe to
     use from the start of the next one.
+    Some series are posted after the date that ALFRED gives them. The store corrects those
+    when it reads them (:mod:`storage.late_posts`, #2297).
 
     Args:
         realtime_start: The vintage's real-time start, as YYYY-MM-DD.
