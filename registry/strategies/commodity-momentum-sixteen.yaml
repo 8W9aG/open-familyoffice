@@ -1,0 +1,27 @@
+name: Commodity momentum across sixteen futures, held a quarter
+description: "Revision of commodity-momentum (draw-1209211713, trial 6 of the family commodity-momentum). Miffre and Rallis's commodity momentum (2007) on all sixteen commodity futures in the registry, in energy, metals, grains, softs and livestock. At the start of each quarter it ranks them on their return over the last 252 daily bars (about 12 months), and holds the top four long and the bottom four short in equal weights. The paper ranks 31 futures into quintiles. The series are Yahoo's continuous front months, which jump at each roll (#464). The benchmark is cash (the three-month bill rate). It is prelive: it trades nothing until promoted."
+horizon: quarterly
+status: prelive
+family: commodity-momentum
+benchmark: cash
+tickers: [CL, NG, HO, GC, SI, HG, PL, ZC, ZW, ZS, KC, SB, CT, CC, LE, HE]
+parameters:
+  lookback: 252
+  holdings: 4
+rule:
+  score: return(price, lookback)
+  sizing:
+    weights: equal
+    side: long_short
+    top: holdings
+wanted:
+  - dataset: databento-cme-globex
+    provider: Databento
+    access: paid
+    cost: "$179/month"
+    adds: "Contract-level CME/CBOT/COMEX/NYMEX/ICE-equivalent daily bars for every expired contract, to build back-adjusted series with no roll gaps (#464, #898)."
+    expected: "Removes the untradable roll jumps from both the 252-day score and the quarterly P&L, which matter most for NG, HE, LE and the grains."
+    impact: high
+source:
+  cite: Miffre and Rallis (2007)
+  published: 2007
