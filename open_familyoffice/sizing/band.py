@@ -56,7 +56,7 @@ def state(
         when no bar of the last ``window`` is past the opening line.
     """
     start, end = ctx.number(args["open"]), ctx.number(args["close"])
-    side = 0.0
+    side = 0.0  # pragma: no mutate, equivalent: any false value is replaced at the first bar
     for k in range(int(ctx.number(args["window"]))):
         signal = read(args["of"], ctx, back + k)
         side = side or math.copysign(1.0, signal)  # the newest value's sign, kept from then on
