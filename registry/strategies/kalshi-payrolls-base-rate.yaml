@@ -17,3 +17,16 @@ parameters:
 source:
   cite: Wolfers and Zitzewitz (2004)
   published: 2004
+wanted:
+  - dataset: historical order book
+    provider: Kalshi
+    access: paid
+    adds: "The best bid and ask with their sizes on each payrolls market each day, in place of trades alone."
+    expected: "Equal stakes in each report, and an exposure above the harness's least of 1%. Fills were limited to later trades, so the money in one report ranged from $2 to $8,668."
+    impact: high
+  - dataset: economic consensus forecasts
+    provider: a survey such as Bloomberg's or Trading Economics'
+    access: paid
+    adds: "The economists' median forecast of each payrolls release, known before it."
+    expected: "A base rate that follows a turn in hiring. The mean of 12 months lagged in 2025, when the yes side lost $9,275."
+    impact: high

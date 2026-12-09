@@ -84,9 +84,11 @@ def step(
         level = threshold(c.market)
         if not c.trades or level is None or c.closes - at > window:
             continue
+        # An old price can trail news that the base rate already holds, so its gap isn't real.
         last = c.trades[-1]
         if at - last.time > fresh:
             continue
+        # The two gaps have opposite signs, so at most one side is bought.
         yes = 1.0 - changes.cdf(level)
         for side, chance in ((YES, yes), (NO, 1.0 - yes)):
             price = last.side_price(side)
