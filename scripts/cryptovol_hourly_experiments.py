@@ -153,24 +153,28 @@ def all_runs(lab: ce.Lab) -> dict[str, Run]:  # pragma: no cover (harness)
     return runs
 
 
-def grid_line(name: str, run: Run) -> dict[str, Any]:
-    """The measures of one version, from its returns compounded into days.
+def grid_line(name: str, run: Run, days: Sequence[str], bills: Sequence[float]) -> dict[str, Any]:
+    """The measures of one version on the shared days, from its returns compounded into days.
 
     Args:
         name: The version's name.
         run: The run.
+        days: The days that the rule and its parent share.
+        bills: The daily bill returns on those days.
 
     Returns:
         The line.
     """
-    days, rs = hm.to_days(run.times, run.returns)
-    _, bills = hm.to_days(run.times, run.bills)
-    got = cm.risk(rs, bills, dd_se=False)
+    own = dict(zip(*hm.to_days(run.times, run.returns), strict=True))
+    got = cm.risk([own.get(d, 0.0) for d in days], bills, dd_se=False)
+    keep = set(days)
+    held = [sum(abs(w) for w in h.values()) for t, h in zip(run.times, run.held, strict=True)
+            if t[:10] in keep]  # fmt: skip
     return {
         "experiment": "version",
         "name": name,
         "turnover": run.turnover,
-        "mean_gross": te.mean_gross(run),
+        "mean_gross": math.fsum(held) / len(held),
         "start": days[0],
         "end": days[-1],
         **{k: got[k] for k in ("excess_sharpe", "a_year", "volatility", "max_dd")},
@@ -385,8 +389,8 @@ def main() -> None:  # pragma: no cover (harness and local store)
     lines = [record_line(record, worst), *compare_lines(days, daily, bills),
              *split_lines(days, daily, bills), cost_line(runs, days, daily, bills),
              *week_lines(runs, int(lab.unit.parameters["vol_window"])), *forecast_lines(lab),
-             grid_line("rule-net", runs["rule-net"]),
-             *(grid_line(k, v) for k, v in sorted(runs.items())
+             grid_line("rule-net", runs["rule-net"], days, bills),
+             *(grid_line(k, v, days, bills) for k, v in sorted(runs.items())
                if k.startswith(("grid-", "buffer-", "before-")))]  # fmt: skip
     lines.append(paper_trade_line(lines))
     lines.append({"experiment": "curves",

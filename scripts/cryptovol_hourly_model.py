@@ -11,7 +11,7 @@ from __future__ import annotations
 import math
 import statistics
 from collections.abc import Mapping, Sequence
-from datetime import datetime, timedelta
+from datetime import datetime
 from typing import Any
 
 import numpy as np
@@ -23,39 +23,24 @@ QUARTER_HOURS = 2160  # 90 days of hourly bars, the horizon of the quarterly for
 FLOOR = 1e-12  # a variance under this is a run of equal closes, which no loss can score
 
 
-def day_end(time: str) -> str:
-    """The UTC midnight that ends the day of a period that ends at ``time``.
-
-    The harness stamps each period with its end. So a daily bar stamped at midnight holds the
-    day before, and an hour that ends at midnight is that day's last hour.
-
-    Args:
-        time: The period's end, an ISO 8601 time in UTC.
-
-    Returns:
-        The midnight's date, as "YYYY-MM-DD".
-    """
-    end = datetime.fromisoformat(time)
-    if (end.hour, end.minute, end.second, end.microsecond) != (0, 0, 0, 0):
-        end += timedelta(days=1)
-    return end.date().isoformat()
-
-
 def to_days(times: Sequence[str], returns: Sequence[float]) -> tuple[list[str], list[float]]:
-    """Compound hourly returns into the returns of UTC days, stamped as the harness does.
+    """Compound hourly returns into the returns of UTC days, as the daily bars give them.
+
+    The harness stamps each bar at its start, and a bar's return runs to its close. So a
+    day's daily bar closes with its hourly bar stamped 23:00. Its return is the product of
+    the returns of the 24 hourly bars stamped on that day.
 
     Args:
-        times: The hours' end times, ISO 8601 in UTC and in order.
+        times: The hourly bars' times, ISO 8601 in UTC and in order.
         returns: The hourly returns.
 
     Returns:
-        Each day, as the "YYYY-MM-DD" of the midnight that ends it (:func:`day_end`), and its
-        compound return.
+        Each day, as "YYYY-MM-DD", and its compound return.
     """
     days: list[str] = []
     growth: list[float] = []
     for t, r in zip(times, returns, strict=True):
-        day = day_end(t)
+        day = t[:10]
         if days and days[-1] == day:
             growth[-1] *= 1 + r
         else:
@@ -65,10 +50,10 @@ def to_days(times: Sequence[str], returns: Sequence[float]) -> tuple[list[str], 
 
 
 def day_closes(times: Sequence[str], closes: Sequence[float | None]) -> dict[str, float]:
-    """The last close of each UTC day, stamped as the harness stamps a daily bar.
+    """The last close of each UTC day, which is the close of the day's daily bar.
 
     Args:
-        times: The hours' end times, ISO 8601 in UTC and in order.
+        times: The hourly bars' times, ISO 8601 in UTC and in order.
         closes: The close at each hour, or None where the coin has no bar.
 
     Returns:
@@ -77,7 +62,7 @@ def day_closes(times: Sequence[str], closes: Sequence[float | None]) -> dict[str
     out: dict[str, float] = {}
     for t, c in zip(times, closes, strict=True):
         if c is not None:
-            out[day_end(t)] = c
+            out[t[:10]] = c
     return out
 
 
@@ -101,9 +86,9 @@ def forecast_rows(times: Sequence[str], closes: Sequence[float | None], *, hours
     At every ``step``-th hour, the hourly forecast is the yearly variance of the last
     ``hours`` hourly returns, as the hourly rule reads it. The daily forecast is the yearly
     variance of the last ``days`` daily returns, from the closes of the days before. That is
-    what the quarterly rule reads. The proxies of the true variance are the sums of squared
-    hourly returns over the next 168 hours and the next :data:`QUARTER_HOURS` hours, made
-    yearly (Patton, 2011).
+    what the quarterly rule reads. The proxies of the true variance are sums of squared
+    hourly returns, made yearly (Patton, 2011). One sum is over the next 168 hours, and one
+    is over the next :data:`QUARTER_HOURS` hours.
 
     Args:
         times: The hours' ISO 8601 times, in UTC and in order.
@@ -127,9 +112,9 @@ def forecast_rows(times: Sequence[str], closes: Sequence[float | None], *, hours
     rows = []
     # hourly[i - 1] is the return into hour i, so the rule at hour i reads hourly[i - hours:i].
     for i in range(hours, len(hourly) - 168 + 1, step):
-        # The last day that is complete at hour i: the day that ends at hour i, or the day
-        # before the one that hour i is in.
-        done = index[day_end(stamps[i])] - (0 if stamps[i][11:19] == "00:00:00" else 1)
+        # The last day that is complete at hour i: its own day when hour i is the day's last
+        # bar, else the day before.
+        done = index[stamps[i][:10]] - (0 if stamps[i][11:19] == "23:00:00" else 1)
         if done < days:  # the forecast needs ``days`` returns into the complete days
             continue
         week = hourly[i : i + 168]
@@ -246,8 +231,8 @@ def week_rows(times: Sequence[str], book: Sequence[float], exposure: Sequence[fl
               hours: int) -> list[dict[str, Any]]:  # fmt: skip
     """One row for each ISO week: the book's trailing volatility, then its next week.
 
-    The book is the rule's weights before the volatility target scales them, so its trailing
-    volatility is what the target reads at the week's first hour.
+    The book is the rule's weights before the volatility target scales them. So its
+    trailing volatility is what the target reads at the week's first hour.
 
     Args:
         times: The hours' ISO 8601 times, in UTC and in order.

@@ -31,24 +31,18 @@ def _run(times, returns, gross=0.5):
                bills=tuple([0.00001] * n))  # fmt: skip
 
 
-def test_day_end_puts_an_hour_that_ends_at_midnight_in_the_day_before():
-    assert hm.day_end("2016-01-02T00:00:00+00:00") == "2016-01-02"
-    assert hm.day_end("2016-01-02T01:00:00+00:00") == "2016-01-03"
-    assert hm.day_end("2016-01-02T23:00:00+00:00") == "2016-01-03"
-
-
-def test_to_days_compounds_the_hours_of_each_day_under_the_midnight_that_ends_it():
+def test_to_days_compounds_the_24_bars_stamped_on_each_day():
     times = ["2016-01-01T23:00:00+00:00", "2016-01-02T00:00:00+00:00",
              "2016-01-02T01:00:00+00:00", "2016-01-02T02:00:00+00:00"]  # fmt: skip
     days, rs = hm.to_days(times, [0.1, 0.1, -0.5, 0.2])
-    assert days == ["2016-01-02", "2016-01-03"]
-    assert rs == pytest.approx([1.1 * 1.1 - 1, 0.5 * 1.2 - 1])
+    assert days == ["2016-01-01", "2016-01-02"]
+    assert rs == pytest.approx([0.1, 1.1 * 0.5 * 1.2 - 1])
 
 
 def test_day_closes_keep_the_last_close_of_each_day_and_skip_missing_bars():
     times = ["2016-01-01T22:00:00+00:00", "2016-01-01T23:00:00+00:00",
              "2016-01-02T00:00:00+00:00", "2016-01-02T01:00:00+00:00"]  # fmt: skip
-    assert hm.day_closes(times, [1.0, 2.0, None, 4.0]) == {"2016-01-02": 2.0, "2016-01-03": 4.0}
+    assert hm.day_closes(times, [1.0, 2.0, None, 4.0]) == {"2016-01-01": 2.0, "2016-01-02": 4.0}
 
 
 def test_qlike_is_zero_for_a_perfect_forecast_and_punishes_a_low_one_more():
@@ -73,8 +67,8 @@ def test_forecast_rows_read_only_the_past_and_score_the_next_week():
     assert first["week"] == pytest.approx(sum(r * r for r in hourly[i : i + 168]) * 8760 / 168)
     # The daily forecast reads only days that are over by the forecast's hour.
     days = hm.day_closes(times[: i + 1], closes[: i + 1])
-    done = [d for d in sorted(days) if d <= hm.day_end(first["time"])]
-    if first["time"][11:19] != "00:00:00":
+    done = [d for d in sorted(days) if d <= first["time"][:10]]
+    if first["time"][11:19] != "23:00:00":
         done = done[:-1]
     level = [days[d] for d in done][-31:]
     daily = [b / a - 1 for a, b in zip(level[:-1], level[1:], strict=True)]
@@ -214,12 +208,19 @@ def test_specs_cover_the_grid_once_without_the_registered_cell():
     assert dict((n, g) for n, _, g in got)["rule-gross"] is True
 
 
-def test_grid_line_measures_the_run_by_day():
+def test_grid_line_measures_the_run_on_the_shared_days_only():
     times = _hours(24 * 10, datetime(2016, 1, 1, 1, tzinfo=UTC))
     rs = [float(x) for x in np.random.default_rng(4).normal(0.0001, 0.003, len(times))]
-    got = he.grid_line("x", _run(times, rs))
-    assert got["name"] == "x" and got["mean_gross"] == pytest.approx(0.5)
-    assert got["start"] == "2016-01-02" and got["end"] == "2016-01-11"
+    run = _run(times, rs)
+    run = Run(**{**run.__dict__, "held": tuple({"A": 0.5 if t < "2016-01-05" else 0.9}
+                                                for t in times)})  # fmt: skip
+    days = ["2016-01-03", "2016-01-04", "2016-01-05", "2016-01-06"]
+    got = he.grid_line("x", run, days, [0.0001] * 4)
+    whole = dict(zip(*hm.to_days(times, rs), strict=True))
+    want = he.cm.risk([whole[d] for d in days], [0.0001] * 4, dd_se=False)
+    assert got["name"] == "x" and got["excess_sharpe"] == pytest.approx(want["excess_sharpe"])
+    assert got["mean_gross"] == pytest.approx(0.7)  # two days at 0.5 and two at 0.9
+    assert got["start"] == "2016-01-03" and got["end"] == "2016-01-06"
 
 
 def _parent(days, returns):
@@ -240,7 +241,7 @@ def test_daily_runs_keep_the_shared_whole_days():
     pdays = [f"2015-12-{d:02d}" for d in range(28, 32)] + [f"2016-01-{d:02d}" for d in range(1, 41)
                                                            if d <= 31]  # fmt: skip
     days, daily, bills = he.daily_runs(runs, _parent(pdays, [0.01] * len(pdays)))
-    assert days[0] == "2016-01-03" and days[-1] == "2016-01-31"  # not the part days
+    assert days[0] == "2016-01-02" and days[-1] == "2016-01-30"  # not the part days
     assert daily["parent-net"] == [0.01] * len(days)
     whole = dict(zip(*hm.to_days(times, runs["rule-net"].returns), strict=True))
     assert daily["rule-net"] == [whole[d] for d in days]

@@ -4,7 +4,7 @@
 
 - **Claim:** Measured on a week of hourly bars, a volatility target keeps a Bitcoin and Ether book nearer to 40% and beats the quarterly rule.
 - **Rule:** Each hour, hold BTC-USD and ETH-USD by inverse 168-hour volatility, scaled down to 40% volatility, keeping a position within 25% of its target, else bills.
-- **Result:** Sharpe +0.78 and +33.8% a year, against bills' +2.2% a year, from 2015 to 2026, with a drawdown of 73%; paper trade.
+- **Result:** Sharpe +0.78 and +30.2% a year, against bills' +2.2% a year, from 2015 to 2026, with a drawdown of 73%; paper trade.
 
 ## The claim
 
@@ -94,6 +94,10 @@ The test: `scripts/backtest.py crypto-vol-managed-hourly --family`, on Coinbase 
 Outside 2017, the hourly book held its volatility in a narrower band, 37.6% to 44.4%, than the quarterly book, 33.7% to 54.7%. So the first half of the mechanism held: the hourly estimate controls risk more tightly. 2017 is the exception, at 93.6%. Its hourly bars are thin and jumpy: the data-quality check finds 171 suspect moves in BTC-USD's hourly bars, and a week of hourly bars does not see a jump before it happens. The volatility of the hourly book's daily returns is 45.4%, so part of the 48.8% is noise between hours.
 
 The second half failed: tighter risk did not pay. The hourly book earned less in nine of the eleven years that both cover, 2016 to 2026. It lost most against the quarterly book in 2019, 2021 and 2024, three rising years. A cut after each volatility spike sold part of those rallies, which the quarterly book held through. Its net excess over buy and hold at the same exposure is below zero: after costs, the timing of its exposure lost money. Its costs are about three times the quarterly book's, and they take 18% of its Sharpe ratio before costs (the trading-speed check). The 25% buffer kept the cost within Carver's limit, but did not make it small.
+
+## The record, renewed (2026-12-09)
+
+The paper's rerun (#2404) renewed the record from another copy of the hourly bars. Two hours changed. In the first record, BTC-USD's bars of 2017-03-01 at 00:00 and 01:00 returned +79.4% and −17.0%, a bad tick that the rule sold into. In the rerun they return −4.2% and +4.4%. The verdict and the Sharpe ratio, +0.78, don't change. The yearly return falls from +33.8% to +30.2%, the volatility from 48.8% to 42.8%, and the deflated Sharpe ratio from 0.991 to 0.984. The 93.6% volatility of 2017 in the table above came from the tick: on the rerun it is 45.0%. #2414 holds the cause. The paper, [`papers/crypto-vol-managed-hourly`](../../papers/crypto-vol-managed-hourly/README.md), compares the rule with its parent on the days that both cover.
 
 ## What it had to do without
 
