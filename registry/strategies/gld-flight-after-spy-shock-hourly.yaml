@@ -1,0 +1,30 @@
+name: Gold for a session after an hour of falling stocks
+description: "Baur and Kuck's flight to gold, on hourly GLD and SPY. Each hour, it reads SPY's return over the last bar over the standard deviation of its last 140 one-bar returns (20 sessions of 7 bars on Alpha Vantage's grid). A bar below -2 is a shock. It holds GLD for the 7 bars after each shock, one session, and three-month Treasury bills otherwise. The source finds gold still rising after US stock hours on days of extreme stock falls. The threshold is this unit's own: the source's was not read from its text. SPY is listed as a ticker only so that the rule can read it: a when-clause true only on GLD (its price over GLD's is exactly 1) keeps it out of the book (#1411). The hourly bars come from Alpha Vantage back to 2006 (#1360). The benchmark is cash (DTB3). It is prelive: it trades nothing until promoted."
+horizon: hourly
+status: prelive
+benchmark: cash
+tickers: [GLD, SPY]
+parameters:
+  one: 1
+  zero: 0
+  window: 140
+  low: -2
+  hold: 7
+rule:
+  score: price
+  when: sum(lt(ratio(return(ticker(SPY), one), volatility(ticker(SPY), window)), $low), hold) > $zero and ratio(price, ticker(GLD)) >= $one and ratio(price, ticker(GLD)) <= $one
+  sizing:
+    weights: equal
+    side: long
+source:
+  cite: Baur and Kuck (2020)
+  sample_end: 2018
+  published: 2020
+wanted:
+  - dataset: GC and ES hourly bars
+    provider: Databento (CME Globex, GLBX.MDP3)
+    access: paid
+    cost: "about USD 199 a month for CME Standard"
+    adds: "Hourly bars of gold and S&P 500 futures, which trade almost all day, so that the rule can read a fall in stocks and hold gold in the hours after US stock trading, where Baur and Kuck (2020) find gold still rising."
+    expected: "A test of the flight to gold after the hour of the shock, on the source's own instruments. On GLD the flight was not there, and gold fell in the hour of the shock."
+    impact: low
