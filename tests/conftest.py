@@ -49,6 +49,32 @@ def _no_api_keys(monkeypatch):
         monkeypatch.delenv(key, raising=False)
 
 
+# The longest that one run of scripts/agent_loop.sh may take in a test. A loop with a fake run
+# takes about 2 s. Under load, each of its 25 or so process starts can take about 1 s. With 60
+# loops at once and a load of 600, the slowest took 68 s. In a full `make test`, one took more
+# than 60 s (#2367). A test that runs the loop more than once sets its pytest timeout from this.
+LOOP_SECONDS = 120
+
+
+def run_loop(args: list[str], **kwargs) -> subprocess.CompletedProcess[str]:
+    """Run scripts/agent_loop.sh with ``args``, and return its result with text output.
+
+    ``kwargs`` go to :func:`subprocess.run`. A loop that runs for more than
+    :data:`LOOP_SECONDS` fails the test. The failure gives the stderr that the loop wrote
+    until then, so it shows where the loop was (#2367).
+    """
+    try:
+        return subprocess.run(
+            args, capture_output=True, text=True, check=False, timeout=LOOP_SECONDS, **kwargs
+        )
+    except subprocess.TimeoutExpired as late:
+        # On a timeout, subprocess gives the output read so far as bytes, even with text=True.
+        err = late.stderr
+        if isinstance(err, bytes):
+            err = err.decode(errors="replace")
+        pytest.fail(f"the loop ran for more than {LOOP_SECONDS} s. Its stderr: {err!r}")
+
+
 # The line that scripts/agent_loop.sh writes to stderr when its trap handles the first Ctrl-C.
 FIRST_CTRL_C_HANDLED = "stopping after run"
 
