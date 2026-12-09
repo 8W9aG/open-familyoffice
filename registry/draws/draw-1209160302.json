@@ -1,0 +1,37 @@
+{
+  "id": "draw-1209160302",
+  "drawn_at": "2026-12-09T16:03:02.038676+00:00",
+  "seed": 38676,
+  "kind": "strategies",
+  "mode": "explore",
+  "market": "crypto",
+  "horizon": "hourly",
+  "unit": null,
+  "notes": [
+    "horizon hourly: no ticker in crypto has a long hourly source, so a backtest reads about 730 days of Yahoo's hourly bars, too few to judge (#1360)"
+  ],
+  "redraws": [
+    "market options: no registered dataset prices it",
+    "market futures options: no registered dataset prices it"
+  ],
+  "suggestions": {
+    "tickers": [
+      "FIL-USD",
+      "BITO",
+      "ETH-USD",
+      "BTC-USD"
+    ],
+    "datasets": [
+      "coinbase-exchange",
+      "yahoo-finance"
+    ],
+    "signals": [
+      "optionsdx",
+      "polymarket-prices",
+      "index-history",
+      "spinco-prices-av",
+      "spinco-prices"
+    ]
+  },
+  "branch": "experiment/draw-1209160302"
+}

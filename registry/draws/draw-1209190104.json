@@ -1,0 +1,35 @@
+{
+  "id": "draw-1209190104",
+  "drawn_at": "2026-12-09T19:01:04.820377+00:00",
+  "seed": 820377,
+  "kind": "strategies",
+  "mode": "explore",
+  "market": "sports betting",
+  "horizon": "monthly",
+  "unit": null,
+  "notes": [],
+  "redraws": [
+    "market options: no registered dataset prices it",
+    "market futures options: no registered dataset prices it"
+  ],
+  "suggestions": {
+    "tickers": [
+      "F2",
+      "D2",
+      "E0",
+      "E3",
+      "E2"
+    ],
+    "datasets": [
+      "football-data"
+    ],
+    "signals": [
+      "spinco-prices-av",
+      "sec-text",
+      "polymarket",
+      "orats",
+      "sec-13f"
+    ]
+  },
+  "branch": "experiment/draw-1209190104"
+}

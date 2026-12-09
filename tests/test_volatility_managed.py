@@ -42,6 +42,6 @@ def test_the_registered_strategy_is_monthly_with_a_fixed_target():
 def test_it_holds_less_after_a_volatile_month_and_never_more_than_all():
     calm, wild = _share(0.003), _share(0.04)
     assert calm == 1.0  # about 5% a year: under the target, so not scaled up past 1
-    annual = 0.04 * math.sqrt(252)
+    annual = 0.04 * math.sqrt(365)  # the records have a bar each day, Saturdays too (#2401)
     assert wild == pytest.approx(0.0256 / annual**2, rel=0.35)  # about 0.1
     assert wild < 0.2

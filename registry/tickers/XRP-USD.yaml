@@ -1,0 +1,9 @@
+name: XRP in US dollars
+market: crypto
+venue: Coinbase Exchange
+regulated: true
+currency: USD
+fees: coinbase-advanced-us
+sources:
+  - dataset: coinbase-exchange
+    symbol: XRP-USD

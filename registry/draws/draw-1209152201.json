@@ -1,0 +1,17 @@
+{
+  "id": "draw-1209152201",
+  "drawn_at": "2026-12-09T15:22:01.595533+00:00",
+  "seed": 595533,
+  "kind": "strategies",
+  "mode": "revise",
+  "market": "equities",
+  "horizon": "quarterly",
+  "unit": "piotroski-f-score-long-short-sp100",
+  "notes": [],
+  "redraws": [
+    "market options: no registered dataset prices it",
+    "market futures options: no registered dataset prices it"
+  ],
+  "suggestions": {},
+  "branch": "experiment/draw-1209152201"
+}
