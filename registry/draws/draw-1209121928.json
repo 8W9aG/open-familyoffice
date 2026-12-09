@@ -1,0 +1,26 @@
+{
+  "id": "draw-1209121928",
+  "drawn_at": "2026-12-09T12:19:28.676742+00:00",
+  "seed": 676742,
+  "kind": "portfolios",
+  "mode": "explore",
+  "market": "commodities",
+  "horizon": "hourly",
+  "unit": null,
+  "notes": [],
+  "redraws": [],
+  "suggestions": {
+    "strategies": [
+      "crude-overnight-uso",
+      "crypto-faber-10m",
+      "index-futures-vix-spike",
+      "pead-sp100-next-announcement",
+      "spy-intraday-momentum-confirm",
+      "usdjpy-gotobi-tokyo-fix"
+    ],
+    "weighting": [
+      "hrp"
+    ]
+  },
+  "branch": "experiment/draw-1209121928"
+}
