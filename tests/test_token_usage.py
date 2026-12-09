@@ -434,6 +434,57 @@ def test_agent_loop_one_ctrl_c_finishes_the_run_and_two_stop_at_once(
     assert "run 1: ok" not in out
 
 
+def _fake_run(tmp_path: Path, script: str) -> dict[str, str]:
+    """Put a fake ``claude`` on PATH that runs ``script`` after it records its start."""
+    bin_dir = tmp_path / "bin"
+    bin_dir.mkdir()
+    fake = bin_dir / "claude"
+    fake.write_text(
+        f'#!/usr/bin/env bash\necho started >> "{tmp_path}/starts"\n{script}\n', encoding="utf-8"
+    )
+    fake.chmod(fake.stat().st_mode | stat.S_IEXEC)
+    return {**os.environ, "PATH": f"{bin_dir}:{os.environ['PATH']}"}
+
+
+def _gone(pid: int, seconds: float = 5) -> bool:
+    """Whether process ``pid`` has ended within ``seconds``."""
+    deadline = time.monotonic() + seconds
+    while time.monotonic() < deadline:
+        try:
+            os.kill(pid, 0)
+        except ProcessLookupError:
+            return True
+        time.sleep(0.05)
+    return False
+
+
+def test_two_ctrl_cs_also_stop_a_process_that_the_run_starts_as_it_is_killed(
+    tmp_path, ctrl_c_twice
+):
+    # A process forked while the kill goes out can miss it (#2333). This run starts a new one
+    # in its group when TERM comes, which the first kill can't reach.
+    late = tmp_path / "late"
+    script = f"trap 'sleep 30 & echo $! > \"{late}\"; exit 0' TERM\nsleep 30 &\nwait $!"
+    proc = _loop(tmp_path, _fake_run(tmp_path, script))
+    _wait_for_start(tmp_path)
+    first = ctrl_c_twice(proc)
+    _, err = proc.communicate(timeout=10)  # no process is left to hold the pipes open
+    assert proc.returncode == 130
+    assert "stopping now" in first + err
+    assert _gone(int(late.read_text()))
+
+
+def test_two_ctrl_cs_kill_a_run_that_ignores_term(tmp_path, ctrl_c_twice):
+    pid_file = tmp_path / "pid"
+    script = f'trap "" TERM\nsleep 30 &\necho $! > "{pid_file}"\nwait $!'
+    proc = _loop(tmp_path, _fake_run(tmp_path, script))
+    _wait_for_start(tmp_path)
+    ctrl_c_twice(proc, stop=20)  # TERM for 5 s, then KILL
+    proc.communicate(timeout=10)
+    assert proc.returncode == 130
+    assert _gone(int(pid_file.read_text()))
+
+
 def test_the_summary_line_names_another_provider_and_gives_no_cost(tmp_path, capsys):
     line = token_usage.format_run_line(1, RESULT_EVENT, "deepseek/deepseek-flash")
     assert "| driver=deepseek/deepseek-flash | cost=unpriced |" in line

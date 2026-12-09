@@ -394,13 +394,31 @@ on_interrupt() {
     trap '' INT
     echo "stopping now" >&2
     if [ -n "$job" ]; then
-      kill -TERM -- "-$job" 2>/dev/null || true
+      end_run
     fi
     exit 130
   fi
   stopping=true
 }
 trap on_interrupt INT
+
+# Stop the run's process group, and wait until no process of it is left. On macOS, a process
+# that the run forks while the kill goes out can miss it and keep running (#2333). So send
+# TERM again each 0.1 s, and after 5 s send KILL.
+end_run() {
+  local tries=0
+  kill -TERM -- "-$job" 2>/dev/null || true
+  wait "$job" 2>/dev/null || true  # reap the run, so that the group can become empty
+  while kill -0 -- "-$job" 2>/dev/null; do
+    tries=$((tries + 1))
+    if [ "$tries" -gt 50 ]; then
+      kill -KILL -- "-$job" 2>/dev/null || true
+      break
+    fi
+    kill -TERM -- "-$job" 2>/dev/null || true
+    sleep 0.1
+  done
+}
 
 # Print the message of the first Ctrl-C once, outside the trap.
 announce_stop() {

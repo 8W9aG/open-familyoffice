@@ -11,8 +11,8 @@ import pytest
 # A fake agent loop. It drops its first LOST presses, as bash 3.2 sometimes does. Then it
 # says that it will stop after the run, drops LOST_AGAIN more, and exits 130 on the next. While
 # it exits it ignores presses, as agent_loop.sh does. With NEVER it handles no press. With QUIT
-# it ends at the first press without a word. It writes with os.write: a press that comes while
-# the handler is inside sys.stderr.write calls the handler again, and the buffered writer fails.
+# it ends at the first press without a word. It writes with os.write, not sys.stderr.write. A
+# press during sys.stderr.write calls the handler again, and the buffered writer then fails.
 FAKE_LOOP = textwrap.dedent(
     """
     import os, signal, sys, time
