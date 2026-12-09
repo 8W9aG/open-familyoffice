@@ -1,0 +1,24 @@
+name: Long-only futures trend on a vote of 1-, 3- and 12-month returns, in fixed slots
+description: "Revision of time-series-momentum-futures-long (draw-1209193445, family time-series-momentum). Across the same eight regulated CME Group futures (ES, NQ, ZN, ZB, 6E, GC, HG, ZC), at the start of each month it holds long each contract when at least two of its 21-, 63- and 252-weekday returns are positive, the long-only form of the 1-, 3- and 12-month mix of Hurst, Ooi and Pedersen (2017). Each contract has a fixed slot of one eighth of capital, so a flip trades only that slot and an empty slot earns three-month Treasury bills (DTB3). The revised unit's 12-month signal timed no better than random exposure. The benchmark is cash (DTB3). It is prelive: it trades nothing until promoted."
+family: time-series-momentum
+horizon: monthly
+status: prelive
+benchmark: cash
+tickers: [ES, NQ, ZN, ZB, 6E, GC, HG, ZC]
+parameters:
+  fast: 21
+  medium: 63
+  slow: 252
+  zero: 0
+  max_weight: 0.125
+rule:
+  score: return(price(weekdays), slow)
+  when: "(return(price(weekdays), fast) > $zero and return(price(weekdays), medium) > $zero) or (return(price(weekdays), fast) > $zero and return(price(weekdays), slow) > $zero) or (return(price(weekdays), medium) > $zero and return(price(weekdays), slow) > $zero)"
+  sizing:
+    weights: equal
+    side: long
+    cap: max_weight
+source:
+  cite: Hurst, Ooi and Pedersen (2017)
+  sample_end: 2016
+  published: 2017

@@ -25,6 +25,9 @@ MAX_BYTES = 128 * 1024 * 1024
 MAX_PAGES = 1_000  # the most pages that one paged pull may request
 CHUNK = 65_536  # chunk size for bounded archive reads
 ZIP_CODECS = (zipfile.ZIP_STORED, zipfile.ZIP_DEFLATED)  # codecs that honor chunked reads
+# The project's public repository: the contact that a provider's User-Agent policy asks for.
+# It is the Repository URL in pyproject.toml, which tests/test_wikipedia.py checks.
+REPOSITORY = "https://github.com/8W9aG/open-familyoffice"
 
 
 def read(response: Any, what: str, cap: int | None = None) -> bytes:

@@ -22,18 +22,20 @@ from datetime import UTC, date, datetime, timedelta
 from datetime import time as clock
 from typing import Any
 
-from open_familyoffice import web
+from open_familyoffice import __version__, web
 from open_familyoffice.store import Bar
 
 URL = ("https://wikimedia.org/api/rest_v1/metrics/pageviews/per-article/en.wikipedia/"
        "all-access/user")  # fmt: skip
-AGENT = "open-familyoffice"  # a generic client name, with no personal details
+# The User-Agent: the client, its version and the public repository as a contact, which
+# Wikimedia's policy asks for (#2426). It holds no personal detail.
+AGENT = f"open-familyoffice/{__version__} ({web.REPOSITORY})"
 START = date(2015, 7, 1)  # the first day of the pageviews API
 OVERLAP = timedelta(days=7)  # how far before the last bar a later pull starts, for revisions
 DATASET = "wikipedia-pageviews"  # the dataset's id in the registry
 VIEWS = "views"  # a bar's field: the day's views
-# The pause before each request. The API throttles a client with no contact in its User-Agent.
-# It answered 429 after about 40 requests, even at one a second, so a tick pulls the rest later.
+# The pause before each request. With no contact in its User-Agent, the API answered 429 after
+# about 40 requests, even at one a second. Then a tick pulls the rest later.
 GAP = 1.0
 REST = timedelta(minutes=30)  # how long the fetcher stops asking once the API answers 429
 _resting: dict[str, datetime] = {}  # until when the fetcher stops asking, as "until"
