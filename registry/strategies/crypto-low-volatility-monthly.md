@@ -1,5 +1,11 @@
 # The four calmest of the coins Coinbase listed by 2019, monthly
 
+## In brief
+
+- **Claim:** Among the coins Coinbase listed by 2019, the calmest coins earn more for their risk than the average coin (Kaya and Mostowfi).
+- **Rule:** At the start of each month, hold in equal shares the four of 14 coins with the lowest 180-day volatility, long only.
+- **Result:** Sharpe +1.15 against BTC-USD's +0.97 from 2016 to 2026, with a drawdown of 91% against 84%; paper trade.
+
 ## The claim
 
 Among the coins that Coinbase listed against the US dollar by the end of 2019, the coins whose daily returns moved least over the last six months earn a better return for their risk over the next month than the average coin. So a book that holds the four calmest coins, and changes them once a month, has a higher Sharpe ratio than 1/N of the listed coins.
@@ -29,3 +35,35 @@ A calm coin is also, in this universe, a large one: BTC, ETH and LTC have the de
 
 - **Expected:** a Sharpe ratio above 1/N's after costs over the whole run, and a mean excess over the benchmark above 0 after 2021-06-30, the source's sample end. A drawdown smaller than 1/N's.
 - **Refuted:** a Sharpe ratio at or below 1/N's, or an edge only up to 2021-06-30 and gone after. A book that only matches BTC-USD bought and held would also say that the rule is a size tilt and adds nothing of its own.
+
+## The result
+
+The test: `scripts/backtest.py crypto-low-volatility-monthly`, on Coinbase Exchange's daily bars of the 14 coins from 2016-02-02 to 2026-12-08 (3,963 periods). Each coin is ranked once it has 181 bars. Idle cash earns the three-month bill rate (`DTB3`). Fills pay the harness's costs and UK tax. This is the family's first trial.
+
+| | The strategy, net | BTC-USD bought and held | 1/N of the listed coins |
+| --- | --- | --- | --- |
+| A year | +85.9% | +56.1% | +19.5% |
+| Sharpe ratio | +1.15 | +0.97 | +0.60 |
+| Largest drawdown | 91% | 84% | 93% |
+
+**The verdict is paper trade.** The deflated Sharpe ratio is 1.000 over 1 trial, against the level of 0.95. The mean excess over the benchmark after costs and tax is +0.055% a period, and StepM rejects a zero alpha at a family-wise error of 10%. The verdict reads buy and hold, which holds BTC-USD alone, as the other coins list later. The Carhart alpha is 0.79 a year (standard error 0.24) with a market loading of 1.04, but the factors explain only 7% of the variance.
+
+**The thesis held in part.** The Sharpe ratio is above both 1/N's and BTC-USD's, but the drawdown is larger than BTC-USD's, not smaller.
+
+- **After the source.** After 2021-06-30, the paper's sample end, the Sharpe ratio was +0.62 against the benchmark's +0.37 (1,987 periods), with a mean excess of +0.050% a period. Up to that date it was +1.59 against +1.47 (1,976 periods). So the edge held out of sample, and it was larger in relative terms after the source than before.
+- **Where the return came from.** The book held BTC-USD in each of its 131 months, ETH-USD in 96 and LTC-USD in 76 (a replay of the ranking from the cached closes, not the harness's own record). Until 2019 fewer than five coins could be ranked, so the book held BTC, ETH and LTC in equal shares, and its +6,494% in 2017 came from ether and litecoin's rise. From 2019, when the ranking chose four of up to 14 coins, its Sharpe ratio was about +0.97 against BTC-USD's +0.83, both from daily returns without bills. So the edge after 2019 is smaller than the whole run's, but still there.
+- **A size tilt.** The calmest coins are the largest ones, so this rule is close to "hold bitcoin, ether and two of the next-largest coins". It can't tell a low-volatility effect from a size effect without market values, which it lists under `wanted`. Its loading on SMB is +0.37 in the Carhart model, but stock factors say little about coins.
+- **Costs.** The book turns over about 1% of itself a day. Costs take 7% of its Sharpe ratio before costs, within Carver's limit of a third.
+- **Warnings.** The lower tail exponent is 2.77, so the kurtosis-based errors may not hold. The run covers the Covid crash but no earlier crisis.
+
+## What it had to do without
+
+- **The paper's full text.** The host timed out, so the rule takes only the abstract's six-month look-back. The paper's count of coins, its weights and its stop-loss are not known here. The rule has no stop-loss.
+- **A one-month holding period,** where the paper holds six to twelve months. The draw is monthly.
+- **Market values.** No registered dataset gives a coin's market value, so the rule can't rank within size groups (`wanted`).
+- **Spreads.** Each coin's spread is the harness's estimate from daily ranges.
+
+## Literature issues opened
+
+- #2420, Kaya and Mostowfi (2022), the main source.
+- #2421, Burggraf and Rudolf (2021), the source against the claim.
