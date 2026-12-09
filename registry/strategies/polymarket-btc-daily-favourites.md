@@ -28,7 +28,7 @@ Each market asks whether Bitcoin's price at noon New York time is above its pric
 
 ## The exact rule
 
-- Series: Polymarket's `btc-up-or-down-daily`, each market "Bitcoin up or down on <day>?", resolved from Binance's BTC/USDT at noon New York time. The first outcome is Up.
+- Series: Polymarket's `btc-up-or-down-daily`, each market "Bitcoin up or down on December 1?", resolved from Binance's BTC/USDT at noon New York time. The first outcome is Up.
 - Decision: once a day at 00:00 UTC, for each open market that closes within `days_to_close` = 1 day. That is the market that closes on the same day, about 17 hours later. Each market is bought at most once.
 - Favourite: the last traded Up price before the decision. From `low` = 0.70 to `high` = 0.95, buy Up. If the Down price, rounded to the cent, is from 0.70 to 0.95, buy Down. Else buy nothing. The band is fixed here and not tuned. 0.95 keeps out the prices whose payout can't pay the fee and the spread. 0.70 is where a side is clearly the favourite.
 - Stake: `stake` = 5% of the bankroll per market, at the time of the decision. There is one market a day, so at most 5% is at risk at one time.
@@ -36,7 +36,7 @@ Each market asks whether Bitcoin's price at noon New York time is above its pric
 - Exit: none. Each contract is held to its resolution.
 - Idle cash earns the bill rate. Positions are marked at their last traded price each day.
 - Benchmark: cash.
-- Code: `open_familyoffice/strategies/polymarket_btc_daily_favourites.py` uses the `step` of `kalshi_macro_favourites`, with this spec's parameters.
+- Code: `open_familyoffice/strategies/polymarket/polymarket_btc_daily_favourites.py` uses the `step` of `kalshi_macro_favourites`, with this spec's parameters.
 
 ## The result expected, and what refutes it
 
