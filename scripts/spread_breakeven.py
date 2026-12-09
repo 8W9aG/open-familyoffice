@@ -88,10 +88,19 @@ def search(passes: Callable[[float], bool], candidate: bool, top: float = TOP,
     tried: list[tuple[float, bool]] = []
 
     def at(k: float) -> bool:
+        """Whether the strategy passes at a multiple, kept in ``tried``.
+
+        Args:
+            k: The multiple.
+
+        Returns:
+            Whether the strategy is a candidate or a paper trade at k.
+        """
         tried.append((k, outcome := passes(k)))
         return outcome
 
     if candidate:
+        # The record passes at k = 1. Double k to find a multiple at which it is rejected.
         holds, k = 1.0, 2.0
         while at(k):
             holds, k = k, k * 2
@@ -99,9 +108,11 @@ def search(passes: Callable[[float], bool], candidate: bool, top: float = TOP,
                 return Search(holds, None, tuple(tried))
         changes = k
     else:
+        # A rejected record that is still rejected with no spread doesn't depend on the spread.
         if not at(0.0):
             return Search(None, None, tuple(tried))
         changes, holds = 0.0, 1.0
+    # The verdict holds at one end and changes at the other. Halve the gap between them.
     while abs(holds - changes) > tolerance * max(holds, changes):
         mid = (holds + changes) / 2
         if at(mid) == candidate:
