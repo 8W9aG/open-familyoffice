@@ -12,6 +12,7 @@ import pytest
 from click.testing import CliRunner
 
 from open_familyoffice import betas, cli, fetchers, metrics, verdict
+from open_familyoffice import exposure_benchmark as eb
 from open_familyoffice.actions import known_at
 from open_familyoffice.cash import RISK_FREE
 from open_familyoffice.harness import Settings, benchmark_runs, market, simulate
@@ -86,6 +87,15 @@ def test_a_portfolio_is_judged_with_each_holdings_contribution():
     assert risks == pytest.approx(1.0, rel=0.05)
     assert e.metrics["max gross exposure"].value == pytest.approx(1.0)  # the stress report
     assert e.metrics["turnover"].value > 0 and e.metrics["costs"].value > 0  # the spread
+
+
+def test_a_portfolios_in_market_figures_pair_it_with_its_first_benchmark():
+    reg, p, records = _world()
+    e = evaluate_portfolio(reg, records, p, TARGETS, AT, Settings(FREE))
+    returns, base = [r for _t, r, _b in e.series], [b for _t, _r, b in e.series]
+    assert e.metrics[eb.IN_PERIODS].value == len(returns)  # always held, so every period
+    want = eb.in_market(returns, base, [1.0] * len(returns), e.bills)
+    assert e.metrics[eb.IN_BENCH_RETURN].value == pytest.approx(want[eb.IN_BENCH_RETURN].value)
 
 
 def test_a_portfolio_skips_a_bad_print_as_its_strategies_do():
