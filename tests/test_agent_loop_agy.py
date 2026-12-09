@@ -9,7 +9,10 @@ import stat
 import subprocess
 from pathlib import Path
 
+import pytest
+
 from open_familyoffice import draw
+from tests.conftest import LOOP_SECONDS, run_loop
 
 ROOT = Path(__file__).resolve().parents[1]
 LOOP = ROOT / "scripts" / "agent_loop.sh"
@@ -17,6 +20,8 @@ SCRIPT = ROOT / "scripts" / "token_usage.py"
 _spec = importlib.util.spec_from_file_location("token_usage_agy", SCRIPT)
 token_usage = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(token_usage)
+# A test here runs the loop up to twice, each for up to LOOP_SECONDS under load (#2367).
+pytestmark = pytest.mark.timeout(3 * LOOP_SECONDS)
 
 ID = "c1"
 # The shape of the events of a real `agy -p ... --output-format stream-json` run.
@@ -210,11 +215,10 @@ def _fake_agy(tmp_path: Path, gemini: int = 0, claude: int = 100) -> Path:
 
 
 def _run_agy(tmp_path: Path, fake: Path, *args: str) -> subprocess.CompletedProcess[str]:
-    return subprocess.run(
+    return run_loop(
         [str(LOOP), "next-issue", "--here", "--cli", "agy", "--runs", "1",
          "--log", str(tmp_path / "n.jsonl"), "--stop-file", str(tmp_path / "stop"), *args],
         cwd=ROOT, env={**os.environ, "AGY": str(fake)},
-        capture_output=True, text=True, check=False, timeout=60,
     )  # fmt: skip
 
 
