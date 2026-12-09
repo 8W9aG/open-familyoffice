@@ -23,6 +23,7 @@ from open_familyoffice.portfolios import (
     weight,
 )
 from open_familyoffice.quotes import Spread
+from open_familyoffice.storage import bad_prints as prints
 from open_familyoffice.store import Bar, Store
 from open_familyoffice.units import Dataset, Holding, Portfolio, Registry, Source, Strategy, Ticker
 from tests.test_cash import _rate
@@ -85,6 +86,20 @@ def test_a_portfolio_is_judged_with_each_holdings_contribution():
     assert risks == pytest.approx(1.0, rel=0.05)
     assert e.metrics["max gross exposure"].value == pytest.approx(1.0)  # the stress report
     assert e.metrics["turnover"].value > 0 and e.metrics["costs"].value > 0  # the spread
+
+
+def test_a_portfolio_skips_a_bad_print_as_its_strategies_do():
+    reg, p, records = _world()
+    lines = records[Source("prices", "AAA")]
+    bad = {
+        **lines[60],
+        "values": {**lines[60]["values"], "Close": lines[59]["values"]["Close"] * 3},
+    }
+    spiked = {**records, Source("prices", "AAA"): [*lines[:60], bad, *lines[61:]]}
+    e = evaluate_portfolio(reg, spiked, p, TARGETS, AT, Settings(FREE))
+    (check,) = [c for c in e.checks if c.name == "bad print"]
+    assert check.reason == prints.checks({"AAA": [datetime.fromisoformat(bad["time"])]})[0].reason
+    assert max(r for _t, r, _b in e.series) < 0.5  # no +200% day
 
 
 @pytest.mark.parametrize("member", [False, True])

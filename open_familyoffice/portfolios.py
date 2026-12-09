@@ -49,6 +49,7 @@ from open_familyoffice.harness import (
 from open_familyoffice.harness_checks import with_checks as _report
 from open_familyoffice.oracle import Oracle
 from open_familyoffice.schedule import finest
+from open_familyoffice.storage import bad_prints
 from open_familyoffice.store import Bar
 from open_familyoffice.strategies import Targets, _ticker_delays
 from open_familyoffice.stress import report
@@ -275,6 +276,7 @@ def evaluate_portfolio(  # long-function: one run, then its members, benchmarks 
     held = [registry.strategies[h.strategy] for h in portfolio.holdings]
     tickers = sorted({t for s in held for t in s.tickers})
     firsts = {t: registry.tickers[t].price_in(records) for t in tickers}
+    records, dropped = bad_prints.cleaned(records, firsts)  # as a strategy's run does (#2414)
     m = market({t: records[src] for t, src in firsts.items()}, at, _ticker_delays(registry, held),
                {t: registry.tickers[t].spread for t in tickers})  # fmt: skip
     money = {t: registry.tickers[t].currency for t in tickers}
@@ -326,4 +328,5 @@ def evaluate_portfolio(  # long-function: one run, then its members, benchmarks 
                 registry, tickers, settings, extra,
                 survivorship.of(registry, records, tickers, [s.rule for s in held], run.times,
                                 at))  # fmt: skip
-    return replace(e, checks=e.checks + (benchmarks.check,) + fxcarry.check(m, run))
+    return replace(e, checks=e.checks + (benchmarks.check,) + fxcarry.check(m, run)
+                   + bad_prints.checks(dropped))  # fmt: skip

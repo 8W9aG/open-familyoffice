@@ -26,7 +26,8 @@ from typing import Any
 
 from labinacan.progress import Progress
 
-from open_familyoffice import prints, web
+from open_familyoffice import web
+from open_familyoffice.storage.bad_prints import flagged
 from open_familyoffice.store import Bar
 
 DATASET = "coinbase-exchange"  # the dataset's id in the registry
@@ -171,7 +172,7 @@ def traded(bars: list[Bar]) -> list[Bar]:
 def bad_prints(symbol: str, bars: list[Bar]) -> list[Bar]:
     """The bars without the bad prints, with a warning in the log for each bar dropped.
 
-    :func:`prints.flagged` finds the bad prints: a close far from two neighbours that agree.
+    :func:`storage.bad_prints.flagged` finds them: a close far from two neighbours that agree.
 
     Args:
         symbol: The product id, for the log.
@@ -180,7 +181,7 @@ def bad_prints(symbol: str, bars: list[Bar]) -> list[Bar]:
     Returns:
         The bars that are not bad prints, oldest first.
     """
-    bad = set(prints.flagged([b.values["Close"] for b in bars]))
+    bad = set(flagged([b.values["Close"] for b in bars]))
     text = "coinbase %s: dropped the bad print at %s, close %s between %s and %s"
     for i in sorted(bad):
         log.warning(text, symbol, bars[i].time, bars[i].values["Close"],
