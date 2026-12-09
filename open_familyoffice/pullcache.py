@@ -62,7 +62,7 @@ def _cached(shared: Store, source: Source, horizon: str) -> list[Bar]:
         Every stored line as a :class:`Bar` when any line has :data:`KNOWN`, else each
         time's latest bar.
     """
-    lines = shared.records(source, horizon)
+    lines = shared.raw_records(source, horizon)  # the run's own store corrects them, once
     if any(KNOWN in line["values"] for line in lines):
         return [Bar(line["time"], line["values"]) for line in lines]
     latest = {line["time"]: line["values"] for line in lines}
@@ -106,7 +106,7 @@ def _follow(store: Store, shared: Store, source: Source, horizon: str) -> None:
         source: The series.
         horizon: Its bars' horizon.
     """
-    held = {(line["time"], _key(line["values"])) for line in shared.records(source, horizon)}
+    held = {(line["time"], _key(line["values"])) for line in shared.raw_records(source, horizon)}
     store.retain(source, lambda line: (line["time"], _key(line["values"])) in held, horizon)
 
 
