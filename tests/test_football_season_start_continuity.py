@@ -7,8 +7,8 @@ from datetime import date, timedelta
 import pytest
 
 from open_familyoffice import betting
-from open_familyoffice.strategies import football_season_start_continuity as fsc
 from open_familyoffice.strategies import football_season_start_reversion as fss
+from open_familyoffice.strategies.football import football_season_start_continuity as fsc
 
 Prices = tuple[float, float, float]
 BOOKS = {"B365": (2.0, 3.4, 3.6), "WH": (2.1, 3.3, 3.8)}
