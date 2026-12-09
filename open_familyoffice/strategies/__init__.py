@@ -107,7 +107,7 @@ class Data:
     def filed(self, ticker: str, field: str) -> list[Bar]:
         """The bars of one field of a ticker's filings in ``sec-xbrl`` (#828).
 
-        A per-share value or a share count is on the share basis of the ticker's closes, so a
+        A per-share value or a share count is on the share basis of the ticker's closes. So a
         price over it reads no later split (:func:`storage.split_basis.on_basis`, #2311).
 
         Args:

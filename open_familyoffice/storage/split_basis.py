@@ -36,7 +36,7 @@ class Carried:
     was seen at its pull, after t, and Yahoo had divided it by each split up to that pull. So
     the close also carries the later splits, which no bar up to t shows. A per-share value from
     a filing carries only the splits before its filing. The two are on one basis only when the
-    value is divided by every split that the close carries and that went ex after the filing.
+    value is divided by each split that the close carries. Only a split after the filing counts.
 
     The index reads the lines once. Each read then costs a bisect.
     """
@@ -126,7 +126,7 @@ def carried(records: Mapping[Any, Sequence[dict[str, Any]]],
 def on_basis(bars: Sequence[Bar], field: str, splits: Splits) -> list[Bar]:
     """Filed bars of a per-share field or a share count on the closes' share basis.
 
-    Each value was filed the day before its :data:`store.KNOWN` (``fetchers.sec_xbrl``), so a
+    Each value was filed the day before its :data:`store.KNOWN` (``fetchers.sec_xbrl``). A
     split that went ex on a later day is not in it. Each such split that the closes carry
     divides a per-share value and multiplies a share count. A bar with no
     :data:`store.KNOWN` counts as filed at its own time.
