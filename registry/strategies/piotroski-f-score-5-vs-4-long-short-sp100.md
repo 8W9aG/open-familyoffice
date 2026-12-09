@@ -2,6 +2,12 @@
 
 A revision of `piotroski-f-score-long-short-sp100`, for draw `draw-1209152201`, in the `piotroski-f-score-sp100` family (3 trials with this one). The thesis was written before any test of this rule.
 
+## In brief
+
+- **Claim:** Among cheap S&P 100 stocks, those with an F-score of 5–9 beat those with 0–4.
+- **Rule:** Each quarter, hold +50% long in cheap S&P 100 members with F-score 5–9 and −50% short in 0–4, else Treasury bills.
+- **Result:** Sharpe −0.33 and −4.9% a year, against bills' +1.6% a year, from 2010 to 2026, with a drawdown of 76%; rejected.
+
 ## Thesis
 
 ### What failed before
@@ -38,3 +44,60 @@ The paper fixes this split itself. Beside 8–9 against 0–1, it reports a scor
 The 5-vs-4 split has two legs that both have members, so the book trades in most quarters. But I expect little edge. The paper finds the gain mostly in small firms, and its high-minus-low return among large firms (0.152) isn't significant. The test starts in about 2012, after publication, and published predictors lose about half their edge after publication (`post-publication-decay.md`). The survivor-biased universe removes the delisted weak firms that would make the short leg earn. And a 5-vs-4 split mixes middle scores into both legs, which makes the spread smaller than 8–9 against 0–1.
 
 So I expect a Sharpe ratio between −0.3 and +0.3 against cash, and the verdict `rejected`. The thesis holds if the book is in the market most of the time and its return beats bills with a Sharpe ratio above about +0.3 after costs. The thesis is refuted if the book's return is at or below bills' return.
+
+## Backtest result
+
+`uv run python scripts/backtest.py piotroski-f-score-5-vs-4-long-short-sp100 --family`, from 2010-10-04 to 2026-12-08 (4,070 periods, 3 trials in the family): **`rejected`**.
+
+| Metric | Strategy, net | Bills (benchmark) |
+| --- | ---: | ---: |
+| Total | −55.4% | +29.6% |
+| A year | −4.9% | +1.6% |
+| Volatility | 16.0% | 0.2% |
+| Sharpe ratio | −0.33 | — |
+| Sortino ratio | −0.44 | — |
+| Max drawdown | −75.6% | −0.0% |
+
+- **Key metrics:** costs 0.6% of the starting capital, time in market 26.2% (1,065 of 4,070 days), mean gross exposure 27.9%. The in-market return is −0.08% a day, with an in-market PSR of 0.09. The DSR is 0.000 over 3 trials.
+- **Factors:** on Fama–French five factors and momentum, the alpha is −4.7% a year (standard error 3.6%), so it isn't significant. The book loads on profitability (RMW +0.12, standard error 0.05) and investment (CMA +0.09), as a quality screen should, and against value (HML −0.13, standard error 0.05). The market beta is −0.09.
+- **Checks:** passed `look-ahead oracle`, `position`, `risk-free rate`, `regulated venues` and `crisis windows`. Failed `deflated Sharpe ratio`, `StepM`, `excess after costs and tax` and `pool candidate`. Warnings: `survivorship`, `borrow fee` (a default 0.20% a year for each short), `tax` (shorts are reported before tax), `trading speed`, `tail exponent` and `competitor`.
+- **After the source:** all 4,070 periods follow Piotroski's 1996 sample end, and the Sharpe ratio there is −0.23. So the paper's 0.097 a year for 5–9 against 0–4 isn't found here.
+
+### By year
+
+The book is in the market only when both legs have a member. The table gives the year's return, bills included.
+
+| Year | Days in the market | Return |
+| --- | ---: | ---: |
+| 2010–2012 | 0 of 565 | +0.2% |
+| 2013 | 61 of 252 | +8.2% |
+| 2014 | 63 of 252 | +7.2% |
+| 2015 | 252 of 252 | +9.7% |
+| 2016 | 63 of 252 | −30.1% |
+| 2017–2019 | 0 of 754 | +5.1% |
+| 2020 | 190 of 253 | −18.2% |
+| 2021 | 63 of 252 | −10.5% |
+| 2022 | 0 of 251 | +2.0% |
+| 2023 | 126 of 250 | −17.9% |
+| 2024 | 0 of 252 | +5.2% |
+| 2025 | 189 of 250 | −24.0% |
+| 2026 | 63 of 235 | −3.1% |
+
+The book earned in 2013 to 2015, and then lost in each year that it traded.
+
+### Did the thesis hold?
+
+No. The revision fixed what failed before: the short leg now has members, and the book traded 26% of the time, against 0%. But when it traded, it lost. Its return is below bills, which the thesis named as the refutation. The result is worse than the expected Sharpe ratio between −0.3 and +0.3.
+
+## Limits and caveats
+
+- **A small, concentrated book.** `open-familyoffice piotroski --high-score 5 --low-score 4 --as-of <date>` finds 2 to 11 cheap stocks on each of ten dates from 2013 to 2025. The short leg had 0 to 4 of them. That screen reads today's tickers and not the point-in-time membership that the backtest applies, so the backtest's legs can be smaller still. With one to four shorts, one stock's move sets the quarter's return. This explains the large drawdown of a book that is dollar-neutral.
+- **Often out of the market.** For most quarters, one leg was empty, so the book held bills for 74% of the days. A rule that holds the long leg alone in those quarters is the family's first member, `piotroski-f-score-sp100`.
+- **Survivorship bias.** Yahoo Finance omits delisted stocks. Low-score firms are more than five times as likely to delist (Piotroski, 2000), so the universe removes the weak firms whose losses the short leg needs (#830).
+- **Large firms only.** The paper finds its gain mostly in small firms. Its high-minus-low return among large firms is 0.152 and isn't significant. The S&P 100 is the largest of the large.
+- **Borrow fees.** Each short pays a default 0.20% a year, not its own fee.
+- **No parameter search.** The split of 5 or more against 4 or less is the paper's. The trial adds one to the family's count, which the DSR uses.
+
+## Literature
+
+The source is reviewed in `docs/literature/piotroski-f-score.md`, so no literature issue was opened.
