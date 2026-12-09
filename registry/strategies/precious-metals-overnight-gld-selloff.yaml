@@ -1,0 +1,29 @@
+name: GLD held overnight only after a US daytime selloff
+description: "Revision of precious-metals-overnight (draw-1209184623, trial 5 of family precious-metals-overnight). Trials 1 and 2 held GLD every night and lost all capital on Alpha Vantage's hourly bars from 2004, and trial 4 (MGC) beat bills only on 2.4 years of a gold bull market. This trial holds SPDR Gold Shares (GLD) from the 16:00 close to the 10:30 close New York time only when its return from 10:30 to 15:30 is below minus one standard deviation of its last 140 hourly returns (20 sessions). The cause tested is that US-hours paper selling reverses when physical demand trades outside US hours (Blose, Gondhalekar and Kort 2018; Lou, Polk and Skouras 2019). The filter's parameters come unchanged from equity-etf-overnight-daytime-selloff. Out of the window, the capital earns three-month bills (DTB3), which are also the benchmark. It is prelive: it trades nothing until promoted."
+family: precious-metals-overnight
+horizon: hourly
+status: prelive
+benchmark: cash
+tickers: [GLD]
+parameters:
+  close_hour: 15.5
+  day_bars: 5
+  vol_window: 140
+  threshold: -1
+rule:
+  score: price
+  when: clock(America/New_York) >= $close_hour and ratio(return(price, day_bars), volatility(price, vol_window)) < $threshold
+  sizing:
+    weights: equal
+    side: long
+source:
+  cite: Blose, Gondhalekar and Kort (2018)
+  published: 2018
+wanted:
+  - dataset: polygon-us-etf-quotes
+    provider: Polygon.io
+    access: paid
+    cost: "$79/month"
+    adds: "Historical NBBO quotes for GLD from 2004, in place of the range estimate of the spread before the quoted 1 bp holds (2024)."
+    expected: "Charges the real spread at the 16:00 close and the 10:30 exit over the whole sample, so the long span tests the night return and not the cost model."
+    impact: high
