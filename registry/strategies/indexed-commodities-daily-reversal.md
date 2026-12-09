@@ -71,4 +71,4 @@ Recorded under `wanted` in the YAML: back-adjusted continuous futures with a sta
 
 ## Literature issues opened
 
-- #2394: Da, Tang, Tao and Yang (2023), the main source.
+- Da, Tang, Tao and Yang (2023), the main source: #2394.
