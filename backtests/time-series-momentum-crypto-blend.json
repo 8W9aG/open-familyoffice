@@ -3,7 +3,7 @@
   "fingerprint": "ba1dfa8a86f95cf1bef8d11fc894e3e6ecf42ff3d82f266e4a382b03db84ca01",
   "family": "time-series-momentum",
   "context": "4c9a134790c74027796e82c8115bb41e897b2d38c92696241bcf544e38c0563f",
-  "run": "2026-12-09T18:12:06.122759+00:00",
+  "run": "2026-12-09T19:59:14.630651+00:00",
   "start": "2016-08-02T00:00:00+00:00",
   "end": "2026-12-08T00:00:00+00:00",
   "periods": 3781,
@@ -17,7 +17,7 @@
     {
       "name": "deflated Sharpe ratio",
       "passed": false,
-      "reason": "DSR 0.408 against the level 0.95, over 19 trial(s)"
+      "reason": "DSR 0.414 against the level 0.95, over 20 trial(s)"
     },
     {
       "name": "StepM",
@@ -517,13 +517,13 @@
     "mean gross exposure": 0.7200781284246348,
     "time in market": 1.0,
     "capital efficiency": 0.32335115031393663,
-    "dsr": 0.4081799142614584,
+    "dsr": 0.4138251288836463,
     "sharpe": 0.03135959773458197,
     "sharpe, excess": 0.02836155003738261,
-    "beta, benchmark": 0.166373934408752,
-    "beta, market": 0.08016548910662274,
-    "beta, market down": 0.15199990502420335,
-    "beta, market up": 0.0009136113728578617,
+    "beta, benchmark": 0.16637393440875234,
+    "beta, market": 0.08016548910662273,
+    "beta, market down": 0.1519999050242036,
+    "beta, market up": 0.000913611372857958,
     "excess over competitor": -0.0010703347122512398,
     "excess over exposure-matched buy and hold": -0.0008243276583175383,
     "exposure null percentile": 0.0,
