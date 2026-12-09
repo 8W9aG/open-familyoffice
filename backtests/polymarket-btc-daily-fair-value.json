@@ -1,8 +1,8 @@
 {
   "strategy": "polymarket-btc-daily-fair-value",
-  "fingerprint": "eaf0cf612fedbb983d21e1b62c08e2bbb281aa391675122be538c29bc87b373a",
+  "fingerprint": "ab0f9041041644e600645e8837ade67f7e01540e30098c9cae8ae626cd26ea4f",
   "context": "60040ad2ed430675b18d85b454051352b74c2519b06fa4180bb321e3a9b3057a",
-  "run": "2026-12-09T03:45:17.464013+00:00",
+  "run": "2026-12-09T20:40:30.767166+00:00",
   "start": "2025-03-16T00:00:00+00:00",
   "end": "2026-12-05T00:00:00+00:00",
   "periods": 630,
@@ -16,7 +16,7 @@
     {
       "name": "deflated Sharpe ratio",
       "passed": false,
-      "reason": "DSR 0.046 against the level 0.95, over 1 trial(s)"
+      "reason": "DSR 0.011 against the level 0.95, over 2 trial(s)"
     },
     {
       "name": "StepM",
@@ -74,9 +74,35 @@
     "costs": 0.031016022599999984,
     "mean gross exposure": 0.012872000369138726,
     "time in market": 0.44761904761904764,
-    "dsr": 0.045852322035792537,
+    "capital efficiency": -63.58331581822449,
+    "dsr": 0.010620641436441869,
     "sharpe": -0.06595106435852495,
-    "sharpe, excess": -0.06928927162333291
+    "sharpe, excess": -0.06928927162333291,
+    "in-market periods": 282.0,
+    "in-market return": -0.0015927618933578023,
+    "in-market excess over benchmark": -0.0015927618933578023,
+    "in-market sharpe": -0.04580997836827854,
+    "in-market psr": 0.22496697984146585
+  },
+  "in_market": {
+    "periods": 282,
+    "return": [
+      -0.00159276,
+      0.0019645
+    ],
+    "benchmark_return": [
+      0.0,
+      0.0
+    ],
+    "excess": [
+      -0.00159276,
+      0.0019645
+    ],
+    "sharpe": [
+      -0.04581,
+      0.0595804
+    ],
+    "psr": 0.224967
   },
   "out of sample": {
     "cite": "Portnaya (2026)",
