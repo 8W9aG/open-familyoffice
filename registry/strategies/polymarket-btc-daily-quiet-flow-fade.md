@@ -2,6 +2,12 @@
 
 Draw `draw-1209224351`: an explore draw for an hourly strategy in the prediction markets market. This thesis was written before any test. It is a new unit, not a revision.
 
+## In brief
+
+- **Claim:** One-sided taker buying in Polymarket's daily Bitcoin markets, while Bitcoin is quiet, leaves the other side cheap.
+- **Rule:** Each hour, when Bitcoin barely moved in 3 hours and 85% of the takers' contracts bought one side, buy the other side with 5% of the bankroll.
+- **Result:** Sharpe +1.00 and +17.3% a year, against bills' +4.0% a year, from 2025 to 2026, with a drawdown of 8.0%; rejected.
+
 ## The claim
 
 In Polymarket's daily Bitcoin up-or-down markets, a burst of one-sided taker buying in hours when Bitcoin's own price barely moved is noise, not news. So the side that takers crowded into in those hours is too dear, and the other side, bought as a taker and held to resolution, earns more than the bill rate after Polymarket's fee.
@@ -47,3 +53,45 @@ This unattended run searched no web. It rests on the pages above only.
 Expected: a Sharpe ratio above bills, with the side bought winning more often than its price says, net of the fee.
 
 Refuted: a return a year at or below bills', or a hit rate at or below the average price paid plus the fee. A result that only holds without the quiet filter would also refute the mechanism, but that is not tested here, because it would be a second trial.
+
+## The test
+
+`uv run python scripts/backtest.py polymarket-btc-daily-quiet-flow-fade`, once, with the parameters above. It is the unit's only trial. The contract replay decides each hour, fills each order as a taker at later trades within the hour, charges Polymarket's fee, and holds each position to its payout. Idle cash earns the three-month bill rate.
+
+## The result
+
+**Rejected**, from 2025-03-16 to 2026-12-05 (630 days), in `backtests/polymarket-btc-daily-quiet-flow-fade.json`:
+
+| Measure | Value |
+| --- | --- |
+| Return a year, net | +17.3%, against bills' +4.0% |
+| Sharpe ratio | +1.00 |
+| Sortino ratio | +1.83 |
+| Maximum drawdown | 8.0% |
+| Deflated Sharpe ratio (1 trial) | 0.921, against the level 0.95 |
+| Orders, and orders that filled | 182 and 108 |
+| Positions that won | 65 of 108 (60%) |
+| Mean return of a position on its cost, after the fee | +16.6% (median +33.5%) |
+| Fees | 0.55% of the starting capital |
+| Mean gross exposure at each day's mark | 0.06% |
+
+Two checks fail:
+
+- **The deflated Sharpe ratio** is 0.921, under 0.95. 630 days and 108 positions aren't enough to tell a Sharpe ratio of 1 from luck with that confidence, given the fat lower tail (a tail exponent of 0.71).
+- **The position check:** the mean exposure at each day's 00:00 UTC mark is 0.06%, under the 1% floor. A position here lives for less than a day, from an hour in the US day to the next noon in New York, and the replay marks it once a day. So the mark rarely sees one. The check reads this as "it held almost nothing". That is true of the capital in use: 108 positions of about 5% for some hours each is a small part of the bankroll's time.
+
+StepM rejects a zero alpha at a family-wise error of 10%, and the mean excess over bills after costs is positive.
+
+**Did the thesis hold?** In part. Its refutation was a return at or below bills', or a hit rate at or below the price paid plus the fee. Neither happened: the side bought won 60% of the time, and each position earned 16.6% on its cost after the fee. So the side against quiet-hour flow was cheap in this sample. But the evidence is too thin for the harness's bar, and the test didn't separate quiet-hour flow from all flow. That comparison would be a second trial, and the thesis said it wouldn't be run here. No `source` is set, so there is no after-the-source check.
+
+## What it did without
+
+- **No order book.** A side is bought at later taker trades within the hour, and 74 of 182 orders found none. Those are the orders that went against the flow, which takers weren't buying.
+- **Coinbase, not the resolution source.** The quiet filter reads Coinbase's BTC-USD, and the markets resolve on Binance's BTC/USDT. In an hour their moves are nearly the same.
+- **A short sample.** The daily series starts in March 2025, so the test has 630 days and no crisis window.
+
+The `wanted` entries in the spec list the data that would help.
+
+## Literature
+
+Both sources are already reviewed in `docs/literature/` (`kalshi-makers-takers.md`, `kalshi-contract-efficiency.md`). This unattended run read no new source, so it opened no literature issue.

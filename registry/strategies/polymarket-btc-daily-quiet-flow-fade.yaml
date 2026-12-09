@@ -1,0 +1,30 @@
+name: Fade one-sided taker buying in Polymarket's daily Bitcoin markets, in hours when Bitcoin didn't move
+description: "Bürgi, Deng and Whelan (2025) find that takers on Kalshi lose much more than makers. Flow with no news behind it should be the takers' noise. Polymarket's daily markets ask whether Bitcoin's price at noon New York time is above its price at noon the day before. Each hour, for each market, the rule adds the contracts that takers bought on each side in the last 3 hours. It reads Coinbase's hourly closes of Bitcoin. When Bitcoin's move over those 3 hours is at most half a standard deviation, from the last 168 hourly returns, and at least 1,000 contracts traded with 85% or more on one side, it buys the other side with 5% of the bankroll, as a taker who pays Polymarket's fee, but only at a yes price from 15c to 85c. It holds the contract to its resolution. The benchmark is cash. It is prelive: it trades nothing until promoted."
+horizon: hourly
+status: prelive
+tickers: [POLYMARKET-BTC-DAILY]
+datasets:
+  - {dataset: coinbase-exchange, symbol: BTC-USD}
+benchmark: cash
+parameters:
+  days: 7
+  lookback: 3
+  quiet: 0.5
+  min_volume: 1000
+  imbalance: 0.7
+  low: 0.15
+  high: 0.85
+  stake: 0.05
+wanted:
+  - dataset: historical order book
+    provider: a third-party archive of Polymarket's order book
+    access: paid
+    adds: "The best bid and ask with their sizes at each hour, in place of later taker trades as the only fills."
+    expected: "Fills for the 74 of 182 orders that found no later taker trade on their side, which is the side the flow was not buying, and a test as a maker who pays no taker's fee."
+    impact: high
+  - dataset: Bitcoin's minute bars from Binance, the markets' resolution source
+    provider: Binance
+    access: free
+    adds: "Bitcoin's move from the venue that resolves the markets, read to the minute, in place of Coinbase's hourly closes."
+    expected: "A quiet filter that also sees a move inside the last hour, which may drop flow that is news after all."
+    impact: low
