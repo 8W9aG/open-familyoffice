@@ -1,5 +1,11 @@
 # Cocoa, sugar and platinum on a daily 16/64-day trend, forecast-sized
 
+## In brief
+
+- **Claim:** Cocoa, sugar and platinum futures trend, so a daily 16/64-day crossover beats bills after costs.
+- **Rule:** Each day, hold CC, SB and PL long or short by their 16-day over 64-day mean, sized as Carver forecasts at a 20% volatility target.
+- **Result:** -5.5% a year against bills' +2.1% from 1998 to 2026, with a Sharpe of -0.43 and a drawdown of 92%; rejected.
+
 ## The claim
 
 Cocoa (`CC`), sugar (`SB`) and platinum (`PL`) futures trend: a position that follows the sign and strength of the gap between the 16-day and 64-day mean prices, sized each day by Carver's forecast method, earns more than bills after costs.
@@ -28,3 +34,33 @@ None of the three is held by any trend strategy in the registry yet. The registr
 
 - **Expected:** a net Sharpe ratio between 0.2 and 0.5, near what single trend rules earn on single commodities, with a smaller largest loss than any of the three held alone.
 - **Refuted** if the net Sharpe ratio is not above zero, or if the harness's deflated Sharpe ratio rejects it. The unadjusted roll jumps of all three series add noise that a real trader would not pay or earn, and platinum's Yahoo series has holes from 2006 to 2009.
+
+## The result
+
+`scripts/backtest.py softs-platinum-trend-daily` ran on daily bars from 1998-10-30 to 2026-12-09: 7,058 periods, all in the market.
+
+| | Net |
+| --- | ---: |
+| Return a year | −5.5% (bills +2.1%) |
+| Volatility a year | 15.4% |
+| Sharpe ratio | −0.43 |
+| Largest loss | −91.5% |
+| Mean gross exposure | 0.66 |
+| Turnover | 4.0% of the book a day |
+| Costs, summed over the run | 99% of the book |
+| Deflated Sharpe ratio | 0.011 (1 trial), against 0.95 |
+
+**Verdict: rejected.** It failed the deflated Sharpe ratio, StepM and the excess after costs. Its in-market return was −0.026% a period, below every draw of the exposure null (p = 1.00). The harness warns that costs take 1,799% of the Sharpe ratio before costs, so the Sharpe ratio before costs was only about +0.03: the trend earned almost nothing, and costs of about 3.5% a year made the loss.
+
+**After the source.** The split is at Carver's publication, the end of 2023. Before it, the Sharpe ratio was −0.37 over 6,317 periods. After it, it was +0.28 over 741 periods. Three years are too short to show that the edge came back.
+
+**Did the thesis hold?** No. The expected Sharpe ratio of 0.2 to 0.5 was not near: before costs it was close to zero. Slow supply did not leave a daily trend that a 16/64-day crossover could take on these three series over 28 years.
+
+## What it had to do without
+
+- **Back-adjusted series.** All three are Yahoo's continuous front months with unadjusted rolls. The harness's roll warning applies: each roll is a price jump that no one could trade, and a trend rule reads part of it as trend. Sugar's large moves on the first trading day of March, July and October in many years are likely such rolls.
+- **Clean platinum data.** `PL` misses 974 expected days, with a gap of 55, and has moves of +37% and −43% on 25–26 April 2000 and of +23% and −39% in 2008 that the bad-tick check flags. These are data errors that the rule traded.
+- **Quoted spreads.** None of the three has a quoted spread in the registry, so each fill pays the spread that Abdi and Ranaldo's estimator gives from the daily range, which overstates the cost of a liquid future. With a Sharpe ratio before costs near zero, a smaller cost would not change the verdict.
+- **Exponential means.** The grammar has only simple means, so this is not Carver's exact EWMAC.
+
+The wanted datasets are in the spec. No new literature issue: both sources already have pages in `docs/literature/`.

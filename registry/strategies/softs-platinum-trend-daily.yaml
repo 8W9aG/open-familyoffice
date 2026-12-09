@@ -1,0 +1,42 @@
+name: Cocoa, sugar and platinum on a daily 16/64-day trend, forecast-sized
+description: "Holds CC (cocoa), SB (sugar No. 11) and PL (platinum) futures long or short by the sign and strength of the 16-day simple mean of the close over its 64-day mean, less 1. Each day the score is divided by its mean absolute value over the past 250 days and capped at ±2, as in Carver's forecast sizing. Each ticker's unit is a 20% yearly volatility target over its own 250-day volatility, split over the three slots, with gross capped at 2 and a 10% trading buffer. Supply of all three responds slowly to price, so a shock should move the price over weeks. Carver's book uses exponential means; this is the simple-mean version. All three are Yahoo's continuous front months with unadjusted rolls. The benchmark is bills. It is prelive: it trades nothing until promoted."
+horizon: daily
+status: prelive
+leverage: 2
+tickers: [CC, SB, PL]
+parameters:
+  fast: 16
+  slow: 64
+  one: 1.0
+  window: 250
+  target_vol: 0.20
+  forecast_cap: 2.0
+  leverage: 2.0
+  buffer: 0.10
+rule:
+  score:
+    difference:
+      a:
+        ratio:
+          a: {mean: {of: {price: {}}, window: fast}}
+          b: {mean: {of: {price: {}}, window: slow}}
+      b: {value: {name: one}}
+  sizing:
+    weights: forecast
+    side: sign
+    window: window
+    target_volatility: target_vol
+    forecast_cap: forecast_cap
+    leverage: leverage
+    buffer: buffer
+benchmark: cash
+source:
+  cite: Carver (2023)
+  published: 2023
+wanted:
+  - dataset: CC, SB and PL futures curves, each listed contract's daily settle
+    provider: Norgate Futures or Databento
+    access: paid
+    adds: "Back-adjusted series with a stated roll, so that the trend reads no untradable roll jumps, and no data holes in platinum."
+    expected: "A cleaner test. The Sharpe ratio before costs was near zero here, so a clean series would most likely confirm the rejection."
+    impact: low
