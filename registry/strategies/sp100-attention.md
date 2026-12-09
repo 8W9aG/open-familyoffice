@@ -6,7 +6,7 @@ Draw `draw-1202114320`: an explore draw for a weekly strategy in the equities ma
 
 - **Claim:** A stock with abnormally many Wikipedia views this week rises over the next two weeks, so it beats the universe.
 - **Rule:** Each week, hold in equal shares the ten S&P 100 members with the highest ratio of 5-day mean views to 252-day mean views.
-- **Result:** Sharpe +0.03 against 1/N's +0.83 from 2016 to 2026, with a drawdown of 50% against 35%; rejected.
+- **Result:** Sharpe +0.72 against buy-and-hold's +0.81 from 2016 to 2026, with a drawdown of 36% against 35%; candidate.
 
 ## The claim
 
@@ -37,6 +37,8 @@ Expected: a small positive excess over 1/N at most. The S&P 100 holds the larges
 Refuted if the mean excess over 1/N after costs and tax is at or below zero, or the deflated Sharpe ratio is below the harness's level. The views start in July 2015, so the sample is about ten years.
 
 ## The result
+
+**Note, 2026-12-09 (#2302): rerun with quoted spreads, now a candidate, not rejected.** From 2013 on, each stock pays its quoted spread, about 2.5 bp for the median stock, and no longer an estimate from daily ranges (`registry/README.md`, *Universes*). Over the whole test, the costs are 28.6% of the starting capital, against 158.3% before. The Sharpe ratio is +0.72, against +0.02, and the return a year is 16.0%, against 0.9%. Buy-and-hold has a Sharpe ratio of +0.81. The DSR is 0.989 over 1 trial, against 0.530. The test now ends on 2026-12-08. Each week the rule buys the ten stocks whose attention jumped most, which are often the stocks with the most volatile days. The estimate from daily ranges is mostly volatility, so it charged these trades about 1.6% of their value: the returns differ by 14.6% a year, on about 9.4 times the capital traded a year. A quoted spread from 2013 is probably too low for these weeks, because spreads widen on news and in a crisis. So the verdict now depends on a spread that this run does not measure, and the candidate needs a test with spreads that vary over time (#2363). The numbers below are from the earlier runs.
 
 The test: `scripts/backtest.py sp100-attention`, on Yahoo's daily prices for the 140 tickers and Wikipedia's daily page views, with idle cash at the three-month bill rate and UK tax. The prices start in 1962 and the views in 2015, so the first trade is on 2016-07-06.
 
