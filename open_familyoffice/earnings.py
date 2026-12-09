@@ -139,6 +139,22 @@ def at_release(
     return surprise(bars, window)
 
 
+def stamped(bars: Sequence[Bar]) -> list[tuple[str, float]]:
+    """Each surprise bar's time, as text and in seconds since 1970 (#2354).
+
+    Args:
+        bars: Surprise bars from :func:`release_bars`, in time order.
+
+    Returns:
+        ``(time, seconds)`` for each bar, in the same order, as ``spincos.days_since`` reads.
+
+    Examples:
+        >>> stamped([Bar("1970-01-02T00:00:00+00:00", {"change": 1.0})])
+        [('1970-01-02T00:00:00+00:00', 86400.0)]
+    """
+    return [(b.time, datetime.fromisoformat(b.time).timestamp()) for b in bars]
+
+
 def release_bars(
     edgar_bars: Sequence[Bar], eps_bars: Sequence[Bar], window: int = SUE_WINDOW
 ) -> list[Bar]:
