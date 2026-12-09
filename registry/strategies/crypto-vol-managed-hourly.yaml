@@ -1,0 +1,31 @@
+name: Volatility-managed spot crypto (BTC and ETH), measured and rebalanced hourly
+description: "A revision of crypto-vol-managed (Moreira and Muir, 2017) on Coinbase Exchange's hourly bars. Each hour it weights BTC-USD and ETH-USD by the inverse of the volatility of their hourly returns over the last 168 bars (one week), and scales the book down to 40% a year on the same bars, never up. The rest is in three-month US Treasury bills. It keeps a held position while its target is within 25% of it, so it trades only when the volatility moves by more than that. Both coins are regulated Coinbase pairs with coinbase-advanced-us fees and range-estimated spreads. The benchmark is cash, as for crypto-vol-managed. It is prelive: it trades nothing until promoted."
+horizon: hourly
+status: prelive
+benchmark: cash
+family: crypto-vol-managed
+tickers: [BTC-USD, ETH-USD]
+parameters:
+  vol_window: 168
+  target_vol: 0.40
+  buffer: 0.25
+rule:
+  score:
+    price: {}
+  sizing:
+    weights: inverse_volatility
+    side: long
+    window: vol_window
+    target_volatility: target_vol
+    buffer: buffer
+source:
+  cite: Moreira and Muir (2017)
+  sample_end: 2015
+  published: 2017
+wanted:
+  - dataset: crypto-quoted-spreads
+    provider: "Kaiko / Coinbase Advanced"
+    access: paid
+    adds: "Historical hourly quoted bid-ask spreads for BTC-USD and ETH-USD on Coinbase Exchange, in place of the range-based estimate (#1175)."
+    expected: "A smaller and truer cost for each hourly resize. It would narrow the gap to crypto-vol-managed, which it trails by 0.32 in Sharpe ratio net."
+    impact: low
