@@ -6,7 +6,7 @@ Draw `draw-1202050025`: a revise draw for `crypto-momentum-90d` (weekly, crypto)
 
 - **Claim:** A coin that rose over the last 180 days keeps rising, so a slower momentum rule beats `crypto-momentum-90d`.
 - **Rule:** At the start of each ISO week, hold each of BTC-USD and ETH-USD in equal shares while its 180-day return is above zero, else bills.
-- **Result:** Sharpe +1.06 against 1/N's +0.99 from 2016 to 2026 on Coinbase's prices, with a drawdown of 86% against 84%, under decision rule version 6 (#1562); candidate.
+- **Result:** Sharpe +1.06 against 1/N's +0.99 from 2016 to 2026 on Coinbase's prices, with a drawdown of 86% against 84%, under decision rule version 6 (#1562); rejected.
 
 ## What failed in `crypto-momentum-90d`
 
@@ -75,3 +75,5 @@ Mean gross exposure was 67.8%.
 None new. #1158 holds the review of Liu and Tsyvinski (2021).
 
 **2026-12-03 (#1701):** BTC-USD and ETH-USD now take their prices from Coinbase Exchange, a regulated venue, not from Yahoo Finance's composite of crypto exchanges. So the rerun starts on 2016-01-19, not 2015-03-24. The Sharpe ratio went from +0.88 to +1.06. The verdict changed from rejected to candidate: the deflated Sharpe ratio went from 0.936 to 0.965, against the level of 0.95.
+
+**2026-12-09 (draw-1209162107):** `crypto-momentum-cross-section-3w` makes 10 trials in the family. Over 10 trials the deflated Sharpe ratio falls from 0.954 to 0.894, under the level of 0.95, so the verdict changed from candidate to rejected. The new trial's Sharpe ratio, +0.10, is far below the others, so it widens the spread of the family's Sharpe ratios, and the DSR's bar rises with that spread. The rule, the data and the Sharpe ratio, +1.06, are unchanged.

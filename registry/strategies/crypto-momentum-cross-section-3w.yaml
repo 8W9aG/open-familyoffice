@@ -1,0 +1,32 @@
+name: Three-week momentum, the top four of the 14 coins Coinbase listed by 2019
+description: "A revision of crypto-momentum (draw-1209162107) in the same family, which runs Liu, Tsyvinski and Wu's cross-sectional momentum in place of a time-series sign on two coins. The universe is each Coinbase Exchange coin quoted in US dollars that traded in the 300 days to 2019-12-31, delisted ones too, less stablecoins and XRP, whose 2021-2023 suspension left 904 days of frozen prices. At the start of each ISO week it holds, in equal shares and long only, the four coins with the highest return over the last 21 daily bars. Four is the paper's top 30% of 14. Until more than four coins trade, in October 2018, it holds every listed coin. The paper's sample ends in 2018 and it tried four lookbacks. The benchmark is 1/N of the listed coins. It is prelive: it trades nothing until promoted."
+horizon: weekly
+status: prelive
+family: crypto-momentum
+tickers: [BTC-USD, ETH-USD, LTC-USD, BCH-USD, ETC-USD, ZRX-USD, XLM-USD, EOS-USD, REP-USD, LINK-USD, XTZ-USD, ALGO-USD, DASH-USD, OXT-USD]
+parameters:
+  lookback: 21
+  top: 4
+rule:
+  score: return(price, lookback)
+  sizing:
+    weights: equal
+    side: long
+    top: top
+source:
+  cite: Liu, Tsyvinski and Wu (2022)
+  sample_end: 2018
+  published: 2019
+wanted:
+  - dataset: crypto-market-values
+    provider: CoinGecko
+    access: key
+    adds: "Each coin's daily market value, as known each day, for the coins Coinbase lists."
+    expected: "Lets the rule rank only the coins above the median market value, where the paper finds the momentum, and weight by market value as the paper does."
+    impact: high
+  - dataset: crypto-quoted-spreads
+    provider: "Kaiko / Coinbase Advanced"
+    access: paid
+    adds: "Historical quoted bid-ask spreads for each Coinbase coin, day by day."
+    expected: "Replaces the range-based spread estimate, which sets the cost of the weekly turnover among small coins."
+    impact: medium

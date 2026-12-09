@@ -6,7 +6,7 @@ Draw `draw-1208220426`: a revise draw for `crypto-momentum-180d` (weekly, crypto
 
 - **Claim:** Halving a coin's share while its last month is down cuts the drawdown of the 180-day trend rule and raises its Sharpe ratio.
 - **Rule:** Each week, hold BTC-USD and ETH-USD in equal shares while their 180-day return is above zero, at half size if the 30-day return is below zero, else bills.
-- **Result:** Sharpe +1.14 against BTC-USD's +0.96 from 2016 to 2026, with a drawdown of 76% against 84%; candidate.
+- **Result:** Sharpe +1.14 against BTC-USD's +0.96 from 2016 to 2026, with a drawdown of 76% against 84%; rejected.
 
 ## What failed in `crypto-momentum-180d`
 
@@ -94,3 +94,5 @@ This trial makes 8 in the family of `crypto-momentum`, so the 7 earlier members 
 ## Literature issues opened
 
 Issue #2291 asks for a review of Goulding, Harvey and Mazzoleni (2023). #1158 holds the review of Liu and Tsyvinski (2021).
+
+**2026-12-09 (draw-1209162107):** `crypto-momentum-cross-section-3w` makes 10 trials in the family. Over 10 trials the deflated Sharpe ratio falls from 0.976 to 0.938, under the level of 0.95, so the verdict changed from candidate to rejected. The new trial's Sharpe ratio, +0.10, is far below the others, so it widens the spread of the family's Sharpe ratios, and the DSR's bar rises with that spread. The rule, the data and the Sharpe ratio, +1.14, are unchanged.
