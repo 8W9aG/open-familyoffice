@@ -6,7 +6,7 @@ Issue #928. This thesis is committed before any test.
 
 - **Claim:** Firms that change their filings the most underperform over the next months.
 - **Rule:** Each month, hold the 20 S&P 100 members with the most similar new filing long and the 20 least similar short.
-- **Result:** Sharpe -0.59 against 1/N's +0.87 from 2009 to 2026, with a drawdown of 34% against 35%; rejected.
+- **Result:** Sharpe −0.35 against buy-and-hold's +0.86 from 2009 to 2026, with a drawdown of 30% against 35%; rejected.
 
 ## The claim
 
@@ -44,6 +44,8 @@ A stock's score is its newest filing's, held until its next 10-K or 10-Q. So a s
 **Refuted** if the net return over cash is at or below zero, if the net Sharpe ratio is below 1/N's, if the deflated Sharpe ratio fails 0.95, or if the most similar fifth does not beat the least similar fifth before costs.
 
 ## The result
+
+**Note, 2026-12-09 (#2302): rerun with quoted spreads, still rejected.** From 2013 on, each stock pays its quoted spread, about 2.5 bp for the median stock, and no longer an estimate from daily ranges (`registry/README.md`, *Universes*). Over the whole test, the costs are 17.8% of the starting capital, against 35.1% before. The Sharpe ratio is −0.35, against −0.60, and the return a year is −0.4%, against −1.6%. Buy-and-hold has a Sharpe ratio of +0.86. The DSR is 0.069 over 1 trial, against 0.005. The test now ends on 2026-12-08. The numbers below are from the earlier runs.
 
 **Refuted.** The test is one run of `scripts/backtest.py lazy-prices-sp100`, on 2026-12-03. It used Yahoo Finance daily bars as #1566 repaired them, Wikipedia `sp100` membership, and `sec-text` filings public from their acceptance time. It ran from 2009-01-05 to 2026-12-02 (4,506 trading days). Idle cash earns FRED's three-month bill rate (`DTB3`), and fills pay IBKR costs and the 0.20% a year borrow fee.
 

@@ -1,8 +1,8 @@
 # Does a Better Volatility Forecast Make a Better Portfolio? Overnight News and a Volatility-Managed S&P 100 Book
 
-A volatility forecast can improve in a statistical test and still earn nothing for the investor who sizes positions with it. An earlier study found that the number of news articles published about a company overnight lowers the out-of-sample loss of a standard volatility forecast by 1.21%. This paper asks whether that gain survives when the forecast sizes a portfolio. We register two long-only strategies on members of the S&P 100 that trade at the open, and that hold each stock in inverse proportion to its forecast variance. The two use the same rule, and only one forecast reads the overnight news count. From January 2024 to December 2026 (735 daily returns), both are rejected by the project's evaluation protocol after costs. The net Sharpe ratio is −0.109 without the count and −0.148 with it, against 0.781 for the index fund SPY, and the count does not reduce the maximum drawdown (−13.0% without it, −13.2% with it). Before costs, the count raises the Sharpe ratio from 0.912 to 0.950, a paired gain of 0.16 basis points a day ($t = 2.3$). The count also raises turnover by 7.5%, so the gain is gone once a trade costs about 33 basis points of its value (95% interval 4 to 64). The harness charges about 32 basis points for half of the spread, from an estimator that overstates the spread of liquid assets. Before costs, both portfolios have a higher Sharpe ratio than SPY but a lower return. The better forecast therefore has a small value before costs, and whether any of it remains depends on a cost that this study cannot measure well.
+A volatility forecast can improve in a statistical test and still earn nothing for the investor who sizes positions with it. An earlier study found that the number of news articles published about a company overnight lowers the out-of-sample loss of a standard volatility forecast by 1.21%. This paper asks whether that gain survives when the forecast sizes a portfolio. We register two long-only strategies on members of the S&P 100 that trade at the open, and that hold each stock in inverse proportion to its forecast variance. The two use the same rule, and only one forecast reads the overnight news count. From January 2024 to December 2026 (736 daily returns), both are rejected by the project's evaluation protocol after costs. The net Sharpe ratio is 0.401 without the count and 0.406 with it, against 0.774 for the index fund SPY, and the count does not reduce the maximum drawdown (−11.5% without it, −11.6% with it). Before costs, the count raises the Sharpe ratio from 0.888 to 0.926, a paired gain of 0.16 basis points a day ($t = 2.4$). The count also raises turnover by 7.5%, so the gain is gone once a trade costs about 33 basis points of its value (95% interval 4 to 64). With USD 100,000, a trade costs about 29 basis points. Nearly all of that is the minimum commission of USD 1, and half of the quoted spread is only 1.8. The net gain is then 0.02 basis points a day, which cannot be told from zero. With USD 1 million, a trade costs about 4 basis points, and 0.14 of the gain remains ($t = 2.0$). The better forecast therefore has a small value, and the size of the account decides how much of it remains.
 
-**Status:** Preprint. Work left: #2302 (quoted spreads for S&P 100 stocks).
+**Status:** Published 2026-12-09. Changes since are in the addenda at the end.
 
 ## Introduction
 
@@ -14,7 +14,7 @@ Our contributions are:
 
 - Two pre-registered strategies with the same rule, of which one reads the news count, so that their paired difference measures the value of the count to an investor.
 - A separation of that value into the part before costs and the part that each cost takes: the spread, the commission and the margin interest.
-- The break-even cost of the news count, with its interval, which does not depend on the harness's own estimate of the spread.
+- The break-even cost of the news count, with its interval, which does not depend on the spread that the harness charges.
 
 The paper bears on research question 8 in [`docs/research-questions.md`](../../docs/research-questions.md), and closes issue #2092.
 
@@ -62,7 +62,7 @@ The gross exposure is therefore at most 1.5. The constant $c$ is the median vari
 
 **Trials.** Both strategies, with every parameter above, were committed before any backtest of them ran. They are the only two trials of their family. No parameter was changed after a result.
 
-**Costs.** The evaluation harness charges the fixed pricing plan of Interactive Brokers: USD 0.005 a share, with a minimum of USD 1 an order and a maximum of 1% of its value. Borrowed cash pays the bill rate plus 1.5% a year, and idle cash earns the bill rate. Each trade also pays half of the bid-ask spread. The stocks have no quoted spread in the project's data, so the harness estimates it for each month from daily closes, highs and lows (Abdi & Ranaldo, 2017), and uses the estimate of the month before. The starting capital is USD 100,000. The verdict also applies UK tax.
+**Costs.** The evaluation harness charges the fixed pricing plan of Interactive Brokers: USD 0.005 a share, with a minimum of USD 1 an order and a maximum of 1% of its value. Borrowed cash pays the bill rate plus 1.5% a year, and idle cash earns the bill rate. Each trade also pays half of the bid-ask spread. A stock's spread is its median daily quoted spread in 2013, from the file that the US Securities and Exchange Commission publishes for [each security and trading day of that year](https://www.sec.gov/data-research/sec-markets-data/spreads-depth-individual-security). A stock with no row of its own in that file pays 9.13 bp, the 95th percentile for S&P 500 stocks in a week of December 2015 (Hagströmer, 2019, Table 1). The first version of this paper estimated the spread from daily closes, highs and lows (Abdi & Ranaldo, 2017), which gave about 65 bp. We changed it after we had seen the results with the estimate. The starting capital is USD 100,000. The verdict also applies UK tax.
 
 **The verdict.** The project's protocol rejects a strategy that fails its tests. Three matter here. The first is a deflated Sharpe ratio of at least 0.95. That ratio is the probability that the true Sharpe ratio is above what the best of the trials would reach by luck (Bailey & López de Prado, 2014, [review](../../docs/literature/deflated-sharpe-ratio.md)). The second is a stepwise test of the alpha, which controls the chance of any false discovery in the family (Romano & Wolf, 2005, [review](../../docs/literature/stepwise-multiple-testing.md)). The third is a positive mean excess return over the benchmark after costs and tax.
 
@@ -72,45 +72,45 @@ The gross exposure is therefore at most 1.5. The constant $c$ is the median vari
 
 ## Do the two strategies beat the index?
 
-Neither strategy does, and the news count makes the result slightly worse. Table 1 gives the recorded backtests. Both portfolios earn less than a fifth of the index fund's yearly return, and both have a negative Sharpe ratio, because their return is below that of Treasury bills. Their volatility and maximum drawdown are lower than those of SPY, but a portfolio of SPY and bills with the same volatility would also have lower values.
+Neither strategy does, and the news count hardly changes the result. Table 1 gives the recorded backtests. Both portfolios earn about half of the index fund's yearly return, and their Sharpe ratios are about half of its ratio. Their volatility and maximum drawdown are lower than those of SPY, but a portfolio of SPY and bills with the same volatility would also have lower values.
 
-**Table 1.** The two recorded backtests and the benchmark, from 3 January 2024 to 7 December 2026 (735 daily returns), after all trading costs and margin interest, with USD 100,000. The deflated Sharpe ratio counts two trials.
+**Table 1.** The two recorded backtests and the benchmark, from 3 January 2024 to 8 December 2026 (736 daily returns), after all trading costs and margin interest, with USD 100,000. The deflated Sharpe ratio counts two trials.
 
 | Measure | HAR forecast | HAR and news | SPY |
 | --- | --- | --- | --- |
-| Return a year | 2.81% | 2.40% | 16.85% |
-| Volatility | 9.94% | 9.97% | 16.02% |
-| Sharpe ratio | −0.109 | −0.148 | 0.781 |
-| Sortino ratio | −0.146 | −0.199 | 1.117 |
-| Maximum drawdown | −12.95% | −13.16% | −19.80% |
+| Return a year | 8.15% | 8.21% | 16.72% |
+| Volatility | 9.95% | 9.97% | 16.01% |
+| Sharpe ratio | 0.401 | 0.406 | 0.774 |
+| Sortino ratio | 0.550 | 0.559 | 1.107 |
+| Maximum drawdown | −11.52% | −11.61% | −19.80% |
 | Turnover at each rebalance | 6.46% | 6.94% | |
-| Trading costs, share of the starting capital | 32.0% | 34.2% | |
-| Mean gross exposure | 91.2% | 91.5% | |
-| Deflated Sharpe ratio | 0.417 | 0.391 | |
+| Trading costs, share of the starting capital | 16.4% | 17.5% | |
+| Mean gross exposure | 91.1% | 91.5% | |
+| Deflated Sharpe ratio | 0.751 | 0.754 | |
 | Verdict | rejected | rejected | |
 
-Both strategies fail the same three tests: the deflated Sharpe ratio, the stepwise test of the alpha, and the excess return over SPY. The last failure does not depend on the costs. Before any cost, the two portfolios earn 13.83% and 14.28% a year (Table 2), which is still less than the 16.85% of SPY. On the Sharpe ratio, the order does depend on them. Before costs the two ratios are 0.912 and 0.950, above the 0.781 of SPY, and at a flat cost of 10 bp a trade they are 0.749 and 0.775, just below it. We did not test these gaps, or recompute the other two tests at lower costs. Their gross exposure was near 91%, and they gave smaller weights to volatile stocks, which may explain part of the gap.
+Both strategies fail the same three tests: the deflated Sharpe ratio, the stepwise test of the alpha, and the excess return over SPY. The last failure does not depend on the costs. Before any cost, the two portfolios earn 13.55% and 14.01% a year (Table 2), which is still less than the 16.72% of SPY. On the Sharpe ratio, the order does depend on them. Before costs the two ratios are 0.888 and 0.926, above the 0.774 of SPY, and at a flat cost of 10 bp a trade they are 0.725 and 0.751, just below it. We did not test these gaps, or recompute the other two tests at lower costs. Their gross exposure was near 91%, and they gave smaller weights to volatile stocks, which may explain part of the gap.
 
 ## What does the news count add before costs, and what do the costs take?
 
-Before costs, the better forecast makes a slightly better portfolio. The count adds 0.159 bp a day, with a standard error of 0.068 bp ($t = 2.33$). It raises the Sharpe ratio by 0.038, from 0.912 to 0.950, with a 95% interval from 0.003 to 0.072 and $p = 0.028$ (Table 2). This gain is about 0.45 percentage points a year. It does not come from a smaller loss in the worst period, because the maximum drawdown is the same to within 0.02 percentage points.
+Before costs, the better forecast makes a slightly better portfolio. The count adds 0.160 bp a day, with a standard error of 0.068 bp ($t = 2.36$). It raises the Sharpe ratio by 0.039, from 0.888 to 0.926, with a 95% interval from 0.003 to 0.073 and $p = 0.032$ (Table 2). This gain is about 0.46 percentage points a year. It does not come from a smaller loss in the worst period, because the maximum drawdown is the same to within 0.02 percentage points.
 
-**Table 2.** The two portfolios as each cost is added, with USD 100,000. The difference is the portfolio with the news count less the one without it. The standard error is that of Newey and West with 6 lags, and the interval is from the paired block bootstrap. The yearly returns here count 252 days a year, so they can differ from Table 1 by 0.01 percentage points.
+**Table 2.** The two portfolios as each cost is added, with USD 100,000. The difference is the portfolio with the news count less the one without it. The standard error is that of Newey and West with 6 lags, and the interval is from the paired block bootstrap. The yearly returns here count 252 days a year, so they can differ from Table 1 by 0.03 percentage points.
 
 | Costs charged | Return a year: HAR | Return a year: with news | Sharpe: HAR | Sharpe: with news | Difference, bp a day (SE) | Difference in Sharpe [95% interval] | $p$ |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| None | 13.83% | 14.28% | 0.912 | 0.950 | 0.159 (0.068) | 0.038 [0.003, 0.072] | 0.028 |
-| Spread | 7.99% | 7.97% | 0.384 | 0.382 | −0.007 (0.069) | −0.003 [−0.040, 0.032] | 0.882 |
-| Spread and commission | 2.91% | 2.50% | −0.100 | −0.139 | −0.155 (0.072) | −0.039 [−0.078, −0.002] | 0.055 |
-| All, with margin interest | 2.82% | 2.41% | −0.109 | −0.148 | −0.156 (0.072) | −0.039 [−0.079, −0.002] | 0.055 |
+| None | 13.55% | 14.01% | 0.888 | 0.926 | 0.160 (0.068) | 0.039 [0.003, 0.073] | 0.032 |
+| Spread | 13.23% | 13.66% | 0.859 | 0.895 | 0.151 (0.068) | 0.036 [0.001, 0.071] | 0.038 |
+| Spread and commission | 8.27% | 8.33% | 0.410 | 0.415 | 0.024 (0.068) | 0.005 [−0.031, 0.040] | 0.790 |
+| All, with margin interest | 8.17% | 8.23% | 0.401 | 0.406 | 0.023 (0.068) | 0.005 [−0.031, 0.040] | 0.801 |
 
 ![The difference in the Sharpe ratio at each cost stage](media/stages.svg)
 
 **Figure 1.** The yearly Sharpe ratio of the portfolio with the news count less that of the portfolio without it, as each cost is added, with 95% block bootstrap intervals. The animation adds one cost at a time.
 
-The costs reverse the gain because the count makes the portfolio trade more. The overnight count changes every night, so it moves the target weights of stocks whose slow HAR terms have not changed. Turnover rises from 6.46% to 6.94% at each rebalance, or by 7.5%, whereas the two portfolios differ on average by only 6.3% of the capital. The spread removes the whole gain (Figure 1). The commission then makes the difference negative, because the mean trade is only about USD 310, and the minimum of USD 1 is about 32 bp of that. The margin interest is nearly the same for both. The evidence for a net loss is borderline. The bootstrap interval of the Sharpe difference excludes zero, but the test of Ledoit and Wolf does not reject equality at 5% ($p = 0.055$).
+The costs remove most of the gain because the count makes the portfolio trade more. The overnight count changes every night, so it moves the target weights of stocks whose slow HAR terms have not changed. Turnover rises from 6.46% to 6.94% at each rebalance, or by 7.5%, whereas the two portfolios differ on average by only 6.3% of the capital. The spread takes only 0.009 bp a day of the gain (Figure 1). The commission takes 0.127 bp, because the mean trade is only about USD 340, and the minimum of USD 1 is about 30 bp of that. The margin interest is nearly the same for both. After all costs, the two portfolios cannot be told apart ($p = 0.801$).
 
-The time path agrees with this reading. Figure 2 sums the daily differences. The gain before costs is close to zero in 2024 (0.03 bp a day) and positive in 2025 and 2026 (0.22 and 0.23 bp a day), so it rests on two of the three years. After all costs, the mean difference is negative in each of the three years.
+The time path agrees with this reading. Figure 2 sums the daily differences. The gain before costs is close to zero in 2024 (0.03 bp a day) and positive in 2025 and 2026 (0.22 and 0.23 bp a day), so it rests on two of the three years. After all costs, the mean difference is negative in 2024 (−0.12 bp a day) and positive in 2025 and 2026 (0.12 and 0.08 bp a day).
 
 ![The running sum of the daily differences before and after costs](media/running.svg)
 
@@ -118,30 +118,31 @@ The time path agrees with this reading. Figure 2 sums the daily differences. The
 
 ## At what cost of trading does the count stop paying?
 
-The answer to this question does not need an estimate of the spread. When each trade pays a flat share of its value and nothing else, the gain from the count falls in a straight line with that share (Figure 3). It is 0.15 bp a day at 1 and at 2 bp, 0.11 bp a day at 10 bp, and 0.01 bp a day at 30 bp. It reaches zero near 33 bp, but the interval of that cost is wide, from 4 to 64 bp (paired block bootstrap, 95%). The gain is more than two standard errors above zero only while a trade costs 2 bp or less, among the costs that we tested.
+The answer to this question does not need the spread. When each trade pays a flat share of its value and nothing else, the gain from the count falls in a straight line with that share (Figure 3). It is 0.16 bp a day at 1 bp, 0.15 bp a day at 2 bp, 0.11 bp a day at 10 bp, and 0.01 bp a day at 30 bp. It reaches zero near 33 bp, but the interval of that cost is wide, from 4 to 64 bp (paired block bootstrap, 95%). The gain is more than two standard errors above zero only while a trade costs 2 bp or less, among the costs that we tested.
 
 ![The daily gain from the news count against a flat cost of each trade](media/breakeven.svg)
 
 **Figure 3.** The mean daily return of the portfolio with the news count less that of the portfolio without it, when each trade pays one flat cost. The thin vertical line marks the mean spread cost that the harness charges.
 
-The harness charges about 32 bp of the value traded for half of the spread, a full spread of about 65 bp. That half is close to the break-even cost, but the interval is so wide that the closeness has no meaning. The charge is probably much too high for these stocks. The estimator cannot find a spread that is small next to the daily volatility, and the project has measured its error on funds. It puts the spread of SPY at 25 to 45 bp, where the quoted spread is about 1 bp (issue #841). A similar error for the largest US stocks is likely, although we have no quotes with which to measure it. Issue #2302 records this problem, which affects the project's other strategies on the same stocks.
+The harness charges about 1.8 bp of the value traded for half of the spread, far below the break-even cost. The first version of this paper charged about 32 bp, from an estimator that cannot find a spread that is small next to the daily volatility. That charge was close to the break-even cost, and it made the count look harmful after costs (issue #2302). The quoted spreads are from 2013, but they agree with a later study, in which the mean quoted spread of S&P 500 stocks was 3.55 bp in a week of December 2015 (Hagströmer, 2019, Table 1).
 
-The size of the account matters too, through the minimum commission. With USD 1 million and the same estimated spread, the cost of a trade falls from 62 to 35 bp, and the difference between the two portfolios is −0.02 bp a day (standard error 0.07). With USD 10 million it is −0.01 bp a day. In neither case can the two portfolios be told apart.
+The size of the account matters most, through the minimum commission. With USD 1 million, the cost of a trade falls from 29 to 4.4 bp, and the count adds 0.139 bp a day (standard error 0.068, $t = 2.05$). With USD 10 million, the cost is 2.3 bp, and the count adds 0.148 bp a day ($t = 2.18$). The test of the Sharpe ratios gives $p = 0.055$ and $p = 0.043$. So most of the gain remains for a larger account, but the evidence for it is borderline.
 
 ## Discussion
 
-The forecast gain is real in a statistical sense, and it is small in an economic one. An improvement of 1.21% in the QLIKE loss, with a test statistic of −5.90 in the earlier paper, became about 0.45 percentage points of return a year before costs, with a $t$-statistic of 2.33. The two tests ask different things. The loss averages over 82,393 stock-days and rewards each small improvement of a forecast. The portfolio uses the forecast only through a weight that is capped, that moves only when its target is 25% away, and that is spread over about a hundred stocks. The cap, the band and the averaging over stocks may each weaken the improvement before any cost, and we did not measure their shares. The gap between the session that the forecast covers and the day that the position lasts may weaken it too.
+The forecast gain is real in a statistical sense, and it is small in an economic one. An improvement of 1.21% in the QLIKE loss, with a test statistic of −5.90 in the earlier paper, became about 0.46 percentage points of return a year before costs, with a $t$-statistic of 2.36. The two tests ask different things. The loss averages over 82,393 stock-days and rewards each small improvement of a forecast. The portfolio uses the forecast only through a weight that is capped, that moves only when its target is 25% away, and that is spread over about a hundred stocks. The cap, the band and the averaging over stocks may each weaken the improvement before any cost, and we did not measure their shares. The gap between the session that the forecast covers and the day that the position lasts may weaken it too.
 
 The result also agrees with the idea that the value of a signal depends on how long it lasts. In the model of Gârleanu and Pedersen (2009), an investor who pays to trade gives less weight to a return signal that decays fast. Our sizing rule has a band against small trades, but it does not discount the count, because it treats a rise of the forecast from one busy night as it treats a rise from a month of wide ranges. A rule that discounts the count would trade less. We did not test one, because it would be a new trial designed after the result.
 
-Two other explanations for the gain before costs deserve weight. First, the replay before costs was not a registered test. It is one of several replays that we chose after the first results, and its $p$-value of 0.028 has no correction for that choice. Second, the gain is near zero in the first of the three years. Either could mean that the true gain is smaller than the estimate. On the other side, the sign agrees with the earlier forecast test, which was registered.
+Two other explanations for the gain before costs deserve weight. First, the replay before costs was not a registered test. It is one of several replays that we chose after the first results, and its $p$-value of 0.032 has no correction for that choice. Second, the gain is near zero in the first of the three years. Either could mean that the true gain is smaller than the estimate. On the other side, the sign agrees with the earlier forecast test, which was registered.
 
-For the project, the rejection stands at any cost, because the protocol also requires a higher mean return than SPY, and both portfolios earn less than SPY even with no costs. The comparison on the Sharpe ratio is different, because it depends on the spread. With trades that cost 5 bp or less, both portfolios had a higher Sharpe ratio than SPY in this sample. That is not evidence of skill, because the sample is short, the universe is selected, and no test of the gap was run. It is a reason to measure the spread before the next study of these stocks.
+For the project, the rejection stands at any cost, because the protocol also requires a higher mean return than SPY, and both portfolios earn less than SPY even with no costs. The comparison on the Sharpe ratio is different, because it depends on the cost of a trade, and so on the size of the account. With USD 100,000, both portfolios have a lower Sharpe ratio than SPY. With USD 1 million, the ratios are 0.808 and 0.841, above the 0.774 of SPY. That is not evidence of skill, because the sample is short, the universe is selected, and no test of the gap was run.
 
 ## Limitations
 
-- **The spread is estimated, and probably too high.** The net results in Tables 1 and 2 depend on it, and so does the order of the Sharpe ratios of the portfolios and SPY. The break-even cost and the results before costs do not.
-- **The opening auction.** The harness fills each trade at the official opening price, with half of a monthly spread. It has no model of the price impact in the auction, and the spread at the open may be wider than the monthly mean.
+- **The spread is a quote from 2013.** Each stock pays one value in every month. It misses days on which the spread is wider, and changes in a stock's price since 2013. Some stocks pay a stand-in, which is probably too high. The spread is a small part of the cost of a trade here, so the net results depend on it little.
+- **The change of spread came after the results.** The rule and its parameters did not change, and both versions reject both strategies. But the sign of the net difference changed, from −0.16 to 0.02 bp a day.
+- **The opening auction.** The harness fills each trade at the official opening price, with half of the quoted spread. It has no model of the price impact in the auction, and the spread at the open may be wider than the mean of the day.
 - **Three years and no crisis.** The test runs from January 2024 to December 2026. It has none of the crisis windows that the protocol checks, so the drawdowns come from a sample with no crisis of that size.
 - **Missing members.** On the first day, the universe has 93 members of the S&P 100. Most of the missing ones, such as JNJ, PG, MCD, LOW, MMM and T, had no full news history when we fixed the universe. Several are stocks with low volatility, which an inverse-variance rule would weight most. This affects the two portfolios alike, and so it matters less for their difference than for their results against SPY.
 - **Survivorship bias.** The universe has only stocks that still trade, so a member that left the market is not in it.
@@ -154,7 +155,7 @@ For the project, the rejection stands at any cost, because the protocol also req
 
 ## Conclusion
 
-A better volatility forecast made a slightly better portfolio before costs, and not after them. The overnight news count lowered the loss of the forecast by 1.21% in an earlier test. In a volatility-managed portfolio of S&P 100 stocks, it raised the Sharpe ratio before costs from 0.912 to 0.950, and it did not reduce the maximum drawdown. It also raised turnover by 7.5%, so its gain ends when a trade costs about 33 bp of its value, with an interval from 4 to 64 bp. Under the project's cost model, the count lowered the net Sharpe ratio from −0.109 to −0.148, and both strategies were rejected. The cost model probably overstates the spread, so the sign of the net effect for a low-cost investor is open. The rejection is not open, because the protocol requires a higher return than SPY, and both portfolios earned less than SPY before any cost. Their Sharpe ratios before costs were higher than that of SPY, so a comparison on risk-adjusted return needs a better measure of the spread.
+A better volatility forecast made a slightly better portfolio before costs. After the costs of a USD 100,000 account, it made almost no difference. The overnight news count lowered the loss of the forecast by 1.21% in an earlier test. In a volatility-managed portfolio of S&P 100 stocks, it raised the Sharpe ratio before costs from 0.888 to 0.926, and it did not reduce the maximum drawdown. It also raised turnover by 7.5%, so its gain ends when a trade costs about 33 bp of its value, with an interval from 4 to 64 bp. With USD 100,000, a trade cost about 29 bp, nearly all of it the minimum commission. The net Sharpe ratio was 0.401 without the count and 0.406 with it, and both strategies were rejected. With USD 1 million or more, most of the gain remained. The rejection does not depend on the costs, because the protocol requires a higher return than SPY, and both portfolios earned less than SPY before any cost.
 
 ## References
 
@@ -163,6 +164,7 @@ A better volatility forecast made a slightly better portfolio before costs, and 
 - Cederburg, S., O'Doherty, M. S., Wang, F., & Yan, X. (2020). *On the performance of volatility-managed portfolios*. Journal of Financial Economics, 138(1), 95–117. [doi.org/10.1016/j.jfineco.2020.04.015](https://doi.org/10.1016/j.jfineco.2020.04.015).
 - Corsi, F. (2009). *A simple approximate long-memory model of realized volatility*. Journal of Financial Econometrics, 7(2), 174–196. [doi.org/10.1093/jjfinec/nbp001](https://doi.org/10.1093/jjfinec/nbp001).
 - Gârleanu, N., & Pedersen, L. H. (2009). *Dynamic trading with predictable returns and transaction costs*. NBER Working Paper 15205. [nber.org/papers/w15205](https://www.nber.org/papers/w15205).
+- Hagströmer, B. (2019). *Bias in the effective bid-ask spread*. Working paper, version of 25 September 2019. [hec.edu](https://www.hec.edu/sites/default/files/documents/overestEspr-v12.pdf).
 - Ledoit, O., & Wolf, M. (2008). *Robust performance hypothesis testing with the Sharpe ratio*. Journal of Empirical Finance, 15(5), 850–859. [doi.org/10.1016/j.jempfin.2008.03.002](https://doi.org/10.1016/j.jempfin.2008.03.002).
 - Moreira, A., & Muir, T. (2017). *Volatility-managed portfolios*. Journal of Finance, 72(4), 1611–1644. [doi.org/10.1111/jofi.12513](https://doi.org/10.1111/jofi.12513).
 - Newey, W. K., & West, K. D. (1987). *A simple, positive semi-definite, heteroskedasticity and autocorrelation consistent covariance matrix*. Econometrica, 55(3), 703–708. [doi.org/10.2307/1913610](https://doi.org/10.2307/1913610).
@@ -189,4 +191,4 @@ The strategies are [`har-vol-managed-open`](../../registry/strategies/har-vol-ma
 
 ### Appendix B: The factor regressions
 
-The recorded backtests include a regression on the five factors of Kenneth French's library and momentum. We do not interpret them here. The factors run from close to close, whereas the strategies' returns run from open to open, so the two cover different hours. The reported market loading, 0.17 for the baseline, is therefore probably too low. The beta of the same portfolio to SPY, with both measured from open to open, is 0.46.
+The recorded backtests include a regression on the five factors of Kenneth French's library and momentum. We do not interpret them here. The factors run from close to close, whereas the strategies' returns run from open to open, so the two cover different hours. The reported market loading, 0.16 for the baseline, is therefore probably too low. The beta of the same portfolio to SPY, with both measured from open to open, is 0.46.

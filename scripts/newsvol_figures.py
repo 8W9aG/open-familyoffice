@@ -19,6 +19,7 @@ from figure_svg import Figure, Panel, number  # noqa: E402
 PAPER = Path(__file__).resolve().parents[1] / "papers" / "news-managed-volatility"
 CYCLE = "8s"  # the animated figure's loop
 CAPITAL = 100_000.0
+LABEL_GAP = 15  # pixels between the labels at the lines' ends
 STAGES = (("free", "Before costs"), ("spread", "After the spread"),
           ("commission", "After commissions"), ("net", "After margin interest"))  # fmt: skip
 LINES = (("free", "c3", "Before costs"), ("spread", "c1", "After the spread"),
@@ -85,8 +86,8 @@ def stages(lines: list[dict[str, Any]]) -> str:
     rows = [found(lines, "paired", stage) for stage, _ in STAGES]
     first, last = rows[0]["sharpe"], rows[-1]["sharpe"]
     fig = Figure(
-        [f"The news count adds {number(first, 3)} to the Sharpe ratio before costs",
-         f"and takes {number(abs(last), 3)} from it after them"],
+        [f"The news count changes the Sharpe ratio by {number(first, 3)} before costs",
+         f"and by {number(last, 3)} after them"],
         ["The yearly Sharpe ratio of the book sized with the overnight news count, less that "
          "of the book",
          "sized without it, as each cost is added, with a 95% block bootstrap interval"],
@@ -172,8 +173,8 @@ def running(lines: list[dict[str, Any]]) -> str:
     months = [m for m, _ in paths["free"]]
     end = {stage: path[-1][1] for stage, path in paths.items()}
     fig = Figure(
-        [f"Before costs the news count earned {end['free']:.0f} bp in three years,",
-         f"and after all costs it lost {abs(end['net']):.0f} bp"],
+        [f"The daily gains from the news count sum to {number(end['free'], 0)} bp before costs",
+         f"and to {number(end['net'], 0)} bp after all costs, in three years"],
         ["The sum so far of the daily returns of the book with the news count less those of the",
          "book without it, at the end of each month"],
         f"Three lines over {len(months)} months. The line before costs ends at "
@@ -186,11 +187,12 @@ def running(lines: list[dict[str, Any]]) -> str:
     panel.grid_y([low + 50 * k for k in range(int((high - low) / 50) + 1)], 0)
     panel.horizontal(0.0, "line sneutral")
     panel.head("Sum of the daily differences, bp")
-    for stage, cls, name in LINES:
+    label = panel.top - LABEL_GAP  # the last label's height, so that no two overlap
+    for stage, cls, name in sorted(LINES, key=lambda line: -end[line[0]]):
         panel.curve(range(len(months)), [v for _, v in paths[stage]], f"line s{cls}")
         fig.dot(panel.x(len(months) - 1), panel.y(end[stage]), 4, f"f{cls}")
-        fig.text(panel.x(len(months) - 1) + 8, panel.y(end[stage]) + 4,
-                 f"{name}: {number(end[stage], 0)}", "small")  # fmt: skip
+        label = max(panel.y(end[stage]) + 4, label + LABEL_GAP)
+        fig.text(panel.x(len(months) - 1) + 8, label, f"{name}: {number(end[stage], 0)}", "small")
     for k, month in enumerate(months):
         if month.endswith("-01"):
             fig.text(panel.x(k), panel.top + panel.height + 16, month[:4], "small", "middle")

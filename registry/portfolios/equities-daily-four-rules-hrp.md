@@ -15,7 +15,7 @@ As in `equities-hourly-clock-hrp`, the `pre-fomc-drift` member is the family's l
 
 - **Claim:** Four daily equity rules give one book a higher Sharpe ratio over cash than its best member.
 - **Rule:** Hold `equity-turn-of-month`, `fomc-cycle-even-weeks`, `pead-sp100-sue` and `vnq-real-yield`, weighted by hierarchical risk parity over 63 daily bars.
-- **Result:** Sharpe +0.08 against buy and hold's +0.50 from 1962 to 2026, with a drawdown of 58% against 56%; rejected.
+- **Result:** Sharpe +0.20 against buy-and-hold's +0.50 from 1962 to 2026, with a drawdown of 58% against 56%; rejected.
 
 ## The claim
 
@@ -59,6 +59,8 @@ The risk is the clock. On a day when only `vnq-real-yield` holds, the whole book
 Refuted if the portfolio's Sharpe ratio over cash is not higher than that of each member alone in the same run.
 
 ## The result
+
+**Note, 2026-12-09 (#2302): rerun with quoted spreads, still rejected.** From 2013 on, each stock that its S&P 100 strategies trade pays its quoted spread, about 2.5 bp for the median stock, and no longer an estimate from daily ranges (`registry/README.md`, *Universes*). The Sharpe ratio is +0.20, against +0.06, and the return a year is 6.5%, against 4.5%. Buy-and-hold has a Sharpe ratio of +0.50. The DSR is 0.948 over 1 trial, against 0.685. The test now ends on 2026-12-08. The numbers below are from the earlier runs.
 
 The test: `scripts/backtest_portfolios.py`'s steps for this one portfolio (`portfolios.evaluate_portfolio`, then the record in `backtests/portfolios/equities-daily-four-rules-hrp.json`), as in `futures-monthly-trend-sides-equal`. The data is Yahoo Finance daily bars of SPY, VNQ and the S&P 100 members, SEC XBRL quarterly earnings, FRED `DFII10` and `DTB3`. The run goes from 1962-01-03 to 2026-12-02 (16,338 daily periods), because the oldest S&P 100 member's prices start in 1962. Every sleeve holds only bills until SPY starts on 1993-01-29. `vnq-real-yield` starts in 2004, and `pead-sp100-sue` holds no stock before 2016. Idle cash earns `DTB3`. Fills pay the harness's default costs (`ibkr-us-stocks`) and the estimated spreads, under the UK tax regime. The harness's benchmark is buy-and-hold of the tickers.
 

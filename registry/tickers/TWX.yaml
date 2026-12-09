@@ -14,3 +14,8 @@ sources:
     symbol: "TWX"
   - dataset: sec-insiders
     symbol: "1105705"
+spread:
+  bps: 1.99
+  since: 2013-01-01
+  source: https://www.sec.gov/data-research/sec-markets-data/spreads-depth-individual-security
+  checked: 2026-12-08

@@ -6,7 +6,7 @@ Draw `draw-1202085054`: an explore draw for a quarterly portfolio in the equitie
 
 - **Claim:** Inverse-volatility weights over a macro timing rule and a value selector beat equal weights and the equity market.
 - **Rule:** Hold `equity-premium-timing` and `graham-defensive`, weighted in inverse proportion to their volatility over 63 daily bars, with quarterly rebalancing.
-- **Result:** Sharpe +0.33 against buy and hold's +0.50 from 1962 to 2026, with a drawdown of 40% against 56%; candidate.
+- **Result:** Sharpe +0.35 against buy-and-hold's +0.52 from 1962 to 2026, with a drawdown of 40% against 53%; candidate.
 
 ## The claim
 
@@ -51,6 +51,8 @@ Expected: `equities-quarterly-invvol` should beat the equal-weight `1/N` baselin
 Refuted if `equities-quarterly-invvol` fails to beat `1/N` of the same two strategies on net annualized return or excess Sharpe ratio, if quarterly costs exceed Carver's one-third limit, if DSR or StepM fails, or if combining `graham-defensive` with `equity-premium-timing` in the active overlap era (`2019–2026`) degrades risk-adjusted return relative to holding `equity-premium-timing` alone.
 
 ## The result
+
+**Note, 2026-12-09 (#2302): rerun with quoted spreads, still a candidate.** From 2013 on, each stock that its S&P 100 strategies trade pays its quoted spread, about 2.5 bp for the median stock, and no longer an estimate from daily ranges (`registry/README.md`, *Universes*). The Sharpe ratio is +0.35, against +0.32, and the return a year is 7.7%, against 7.3%. Buy-and-hold has a Sharpe ratio of +0.52. The DSR is 0.997 over 1 trial, against 0.995. The test now ends on 2026-12-08. The numbers below are from the earlier runs.
 
 The test: `portfolios.evaluate_portfolio` on `equities-quarterly-invvol` (`weighting: inverse_volatility`, `window: 63`, quarterly rebalancing across `equity-premium-timing` and `graham-defensive`), using Yahoo Finance daily bars, FRED `DGS10` and `DTB3`, `sec-xbrl` filings, and `index-history/sp100` from 1962-01-03 to 2026-12-01 (16,337 daily periods, 64.9 years). Idle cash earns FRED's three-month bill rate (`DTB3`), fills pay IBKR US stock costs and UK tax, and the harness's default benchmark is passive buy-and-hold across the union of 141 equity tickers (`SPY` plus 140 S&P 100 stocks).
 

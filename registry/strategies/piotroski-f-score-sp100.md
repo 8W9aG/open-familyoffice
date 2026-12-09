@@ -6,7 +6,7 @@ A pre-registered trial for `#811`, from `docs/literature/piotroski-f-score.md`. 
 
 - **Claim:** Among stocks in the top prior-year book-to-market quintile, holding high F-score (8–9) firms beats all cheap firms and the universe.
 - **Rule:** Each quarter, hold in equal shares every point-in-time S&P 100 member in the prior year's top book-to-market quintile whose F-score is 8 or 9.
-- **Result:** Sharpe −0.02 against 1/N's +0.81 and buy-and-hold's +0.88 from 2010 to 2026, with a −65.4% drawdown; rejected.
+- **Result:** Sharpe −0.01 against buy-and-hold's +0.87 from 2010 to 2026, with a drawdown of 65% against 34%; rejected.
 
 ## The rule and pre-registered trial choices
 
@@ -16,6 +16,8 @@ A pre-registered trial for `#811`, from `docs/literature/piotroski-f-score.md`. 
 - **Portfolio:** equal-weight long on cheap members with `F_SCORE >= 8`, holding three-month Treasury bills (`DTB3`) when none qualify. Paired in one family (`piotroski-f-score-sp100`, 2 trials) with `piotroski-f-score-long-short-sp100`.
 
 ## Backtest result
+
+**Note, 2026-12-09 (#2302): rerun with quoted spreads, still rejected.** From 2013 on, each stock pays its quoted spread, about 2.5 bp for the median stock, and no longer an estimate from daily ranges (`registry/README.md`, *Universes*). Over the whole test, the costs are 0.6% of the starting capital, against 3.7% before. The Sharpe ratio is −0.01, against −0.02, and the return a year is −0.2%, against −0.4%. Buy-and-hold has a Sharpe ratio of +0.87. The DSR is 0.021 over 2 trials, against 0.017. The test now ends on 2026-12-08. The numbers below are from the earlier runs.
 
 `uv run python scripts/backtest.py piotroski-f-score-sp100 --family --verbose`, from 2010-07-02 to 2026-12-04 (4,132 periods, 2 trials in family): **`rejected`**.
 

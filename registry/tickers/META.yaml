@@ -16,3 +16,8 @@ sources:
     symbol: "1326801"
 wikipedia: "Meta_Platforms"
 aliases: ["facebook", "meta"]  # news names it so (#963)
+spread:
+  bps: 3.33
+  since: 2013-01-01
+  source: https://www.sec.gov/data-research/sec-markets-data/spreads-depth-individual-security
+  checked: 2026-12-08

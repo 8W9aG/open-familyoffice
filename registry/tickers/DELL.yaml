@@ -15,3 +15,8 @@ sources:
   - dataset: sec-insiders
     symbol: "1571996"
 wikipedia: "Dell_Technologies"
+spread:
+  bps: 9.13
+  since: 2013-01-01
+  source: https://www.hec.edu/sites/default/files/documents/overestEspr-v12.pdf
+  checked: 2026-12-08

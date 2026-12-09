@@ -6,7 +6,7 @@ Draw `draw-1202001208`: an explore draw for a weekly strategy in the equities ma
 
 - **Claim:** Stocks that insiders net bought beat their peers over the next months.
 - **Rule:** Each week, hold in equal shares the S&P 100 members with net insider buying over 126 days, else bills.
-- **Result:** Sharpe +0.34 against the equal-weight book's +0.88 from 2008 to 2026, with a drawdown of 44% against 36%, under decision rule version 6 (#1562); rejected.
+- **Result:** Sharpe +0.42 against buy-and-hold's +0.87 from 2008 to 2026, with a drawdown of 44% against 36%; rejected.
 
 ## The claim
 
@@ -37,6 +37,8 @@ Expected: a small positive excess over 1/N, with a Sharpe ratio a little above i
 Refuted if the mean excess over 1/N after costs and tax is at or below zero, or the deflated Sharpe ratio is below the harness's level. Insiders of large companies rarely buy, so the book may hold few stocks, or none, for long spells. That too would count against the rule as a strategy.
 
 ## The result
+
+**Note, 2026-12-09 (#2302): rerun with quoted spreads, still rejected.** From 2013 on, each stock pays its quoted spread, about 2.5 bp for the median stock, and no longer an estimate from daily ranges (`registry/README.md`, *Universes*). Over the whole test, the costs are 35.9% of the starting capital, against 131.3% before. The Sharpe ratio is +0.42, against +0.34, and the return a year is 9.2%, against 7.1%. Buy-and-hold has a Sharpe ratio of +0.87. The DSR is 0.926 over 2 trials, against 0.861. The test now ends on 2026-12-08. The numbers below are from the earlier runs.
 
 The test: `scripts/backtest.py insider-net-buyers`, on Yahoo's daily prices and the SEC's Form 4 data sets, with idle cash at the three-month bill rate and UK tax. The span is 1962-01-03 to 2026-12-01 (16,337 periods), because the prices start then. Form 4 data start in 2006, so the rule holds nothing before 2006, and it is in bills there.
 

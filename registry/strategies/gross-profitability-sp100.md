@@ -6,7 +6,7 @@ Draw `draw-1204040255`: an explore draw for a quarterly strategy in the equities
 
 - **Claim:** S&P 100 stocks with the highest gross profits over total assets beat the whole universe.
 - **Rule:** Each quarter, hold in equal shares the ten S&P 100 members with the highest annual revenue less cost of goods sold, over total assets, as filed by then.
-- **Result:** Sharpe +0.75 against buy-and-hold's +0.84 from 2010 to 2026, with a drawdown of 31% against 31%; candidate.
+- **Result:** Sharpe +0.76 against buy-and-hold's +0.83 from 2010 to 2026, with a drawdown of 31% against 31%; candidate.
 
 ## The claim
 
@@ -37,6 +37,8 @@ Expected: a fully invested book with a Sharpe ratio above 1/N's and a verdict be
 Refuted: a Sharpe ratio at or below 1/N's, or a verdict of `rejected`. Among the largest companies, the high gross-profit firms are often large technology and consumer brands. Their run since 2010 may give the book a lead that comes from the sector, not from profitability. The write-up will say which names it held most.
 
 ## The result
+
+**Note, 2026-12-09 (#2302): rerun with quoted spreads, still a candidate.** From 2013 on, each stock pays its quoted spread, about 2.5 bp for the median stock, and no longer an estimate from daily ranges (`registry/README.md`, *Universes*). Over the whole test, the costs are 3.8% of the starting capital, against 31.4% before. The Sharpe ratio is +0.76, against +0.75, and the return a year is 14.0%, against 13.8%. Buy-and-hold has a Sharpe ratio of +0.83. The DSR is 0.999 over 1 trial, against 0.999. The test now ends on 2026-12-08. The numbers below are from the earlier runs.
 
 `uv run python scripts/backtest.py gross-profitability-sp100`, from 2010-01-05 to 2026-12-03 (4,255 periods): **`candidate`**. The deflated Sharpe ratio is 0.999 over 1 trial, against the level of 0.95.
 

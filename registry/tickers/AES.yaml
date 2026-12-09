@@ -15,3 +15,8 @@ sources:
   - dataset: sec-insiders
     symbol: "874761"
 wikipedia: "AES_Corporation"
+spread:
+  bps: 7.83
+  since: 2013-01-01
+  source: https://www.sec.gov/data-research/sec-markets-data/spreads-depth-individual-security
+  checked: 2026-12-08

@@ -15,3 +15,8 @@ sources:
   - dataset: sec-insiders
     symbol: "51434"
 wikipedia: "International_Paper"
+spread:
+  bps: 2.53
+  since: 2013-01-01
+  source: https://www.sec.gov/data-research/sec-markets-data/spreads-depth-individual-security
+  checked: 2026-12-08

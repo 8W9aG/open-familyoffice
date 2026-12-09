@@ -6,7 +6,7 @@ Pre-registered trial of the `#966` / `#1986` market-psychology family (`emotion-
 
 - **Claim:** A 2 SD jump in a stock's GDELT joy score predicts a short return over 21 trading days.
 - **Rule:** Each day, sell short equal weights in stocks with a joy jump above 2 SD in the past 21 trading days.
-- **Result:** Net Sharpe -2.22 against SPY's +0.86 (2023-04-03 to 2026-12-07), drawdown -64.9% against -18.4%; rejected.
+- **Result:** Sharpe −1.77 against buy-and-hold's +0.86 from 2023 to 2026, with a drawdown of 57% against 19%; rejected.
 
 ## The claim
 
@@ -38,6 +38,8 @@ Refuted if the strategy fails StepM on alpha at 10% family-wise error across the
 
 ## The result
 
+**Note, 2026-12-09 (#2302): rerun with quoted spreads, still rejected.** From 2013 on, each stock pays its quoted spread, about 2.5 bp for the median stock, and no longer an estimate from daily ranges (`registry/README.md`, *Universes*). Over the whole test, the costs are 22.9% of the starting capital, against 35.5% before. The Sharpe ratio is −1.77, against −2.24, and the return a year is −19.1%, against −24.3%. Buy-and-hold has a Sharpe ratio of +0.86. The DSR is 0.000 over 14 trials, against 0.000. The test now ends on 2026-12-08. The numbers below are from the earlier runs.
+
 The test ran on Yahoo Finance daily prices and GDELT 15-minute emotion counts from 2023-04-03 to 2026-12-07 (924 daily periods), with IBKR US stock costs, range-estimated spreads, idle cash at `DTB3`, and before tax, because UK tax rules here do not cover short positions, with a default 0.20% yearly borrow fee.
 
 **Verdict: rejected.** The look-ahead oracle passed. DSR 0.000 against the level 0.95, over 14 trial(s). StepM on alpha at a family-wise error of 10% does not reject it against zero. Mean excess over SPY was -17.51 bp per day (t = -2.99).
@@ -60,4 +62,4 @@ The test ran on Yahoo Finance daily prices and GDELT 15-minute emotion counts fr
 
 - The seven `#2007` tickers (`JNJ, PG, MCD, LOW, T, CPB, MMM`) whose historical GDELT back-fill is tracked separately.
 - Smaller, less liquid stocks where behavioural literature finds stronger attention and sentiment effects.
-- Exact quoted bid-ask spreads; the harness estimates spreads from daily high-low ranges.
+- Quoted bid-ask spreads of each month. The harness uses one quoted spread from 2013 for each stock (#2302).

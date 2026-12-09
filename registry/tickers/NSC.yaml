@@ -15,3 +15,8 @@ sources:
   - dataset: sec-insiders
     symbol: "702165"
 wikipedia: "Norfolk_Southern_Corporation"
+spread:
+  bps: 2.49
+  since: 2013-01-01
+  source: https://www.sec.gov/data-research/sec-markets-data/spreads-depth-individual-security
+  checked: 2026-12-08

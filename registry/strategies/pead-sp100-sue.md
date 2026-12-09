@@ -6,7 +6,7 @@ Draw `draw-1202041143`: an explore draw for a daily strategy in the equities mar
 
 - **Claim:** Stock prices drift in the direction of an earnings surprise.
 - **Rule:** Each day, hold in equal shares the top 10 S&P 100 members by positive standardised unexpected earnings.
-- **Result:** Sharpe +0.53 against 1/N's +0.74 from 2011 to 2026, with a drawdown of 31% against 38%; rejected.
+- **Result:** Sharpe +0.65 against buy-and-hold's +0.89 from 2011 to 2026, with a drawdown of 28% against 34%; candidate.
 
 ## The claim
 
@@ -50,6 +50,8 @@ Expected: if post-earnings announcement drift persists in modern post-2009 US me
 Refuted if mean excess return over `1/N` after costs and tax is at or below zero, if net Sharpe trails `1/N`, if `DSR` fails 0.95, if daily rebalancing turnover pushes costs above Carver's one-third limit, or if top-decile SUE stocks fail to outperform the rest of the S&P 100 universe even before trading costs and tax (confirming post-publication decay of PEAD in mega-cap US equities).
 
 ## The result
+
+**Note, 2026-12-09 (#2302): rerun with quoted spreads, now a candidate, not rejected.** From 2013 on, each stock pays its quoted spread, about 2.5 bp for the median stock, and no longer an estimate from daily ranges (`registry/README.md`, *Universes*). Over the whole test, the costs are 32.0% of the starting capital, against 142.5% before. The Sharpe ratio is +0.65, against +0.53, and the return a year is 13.1%, against 10.5%. Buy-and-hold has a Sharpe ratio of +0.89. The DSR is 0.956 over 2 trials, against 0.709. The test now ends on 2026-12-08. The numbers below are from the earlier runs.
 
 The test: `scripts/backtest.py pead-sp100-sue`, on Yahoo Finance daily bars, Wikipedia `sp100` index history, SEC EDGAR Form 8-K Item 2.02 releases, and real-time `sec-xbrl` `eps_diluted_q` filings across the 140 S&P 100 current and surviving former members from 1962-01-03 to 2026-12-01 (16,337 periods). Idle cash earns FRED's three-month bill rate (`DTB3`), and fills pay IBKR costs and UK tax.
 

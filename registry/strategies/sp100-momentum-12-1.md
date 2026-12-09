@@ -6,7 +6,7 @@ Draw `draw-1202054007`: an explore draw for a monthly strategy in the equities m
 
 - **Claim:** S&P 100 stocks that won over the past year, skipping the last month, keep winning, so they beat the whole universe.
 - **Rule:** At the start of each month, hold in equal shares the ten S&P 100 members with the highest return from 12 months ago to 1 month ago.
-- **Result:** Sharpe +0.56 against 1/N's +0.87 from 2009 to 2026, with a drawdown of 45% against 35%; candidate.
+- **Result:** Sharpe +0.60 against buy-and-hold's +0.85 from 2009 to 2026, with a drawdown of 45% against 34%; candidate.
 
 ## The claim
 
@@ -50,6 +50,8 @@ Expected: over the active point-in-time S&P 100 sample, the top-10 12-1 momentum
 Refuted if mean excess return over `1/N` buy-and-hold after costs and tax is at or below zero, if net Sharpe trails `1/N` over the active S&P 100 period, if `DSR` fails 0.95, if monthly top-10 turnover pushes costs above Carver's one-third limit, or if top-decile S&P 100 momentum stocks fail to outperform the equal-weighted S&P 100 universe even before costs and tax (indicating that mega-cap momentum has decayed or disappeared).
 
 ## The result
+
+**Note, 2026-12-09 (#2302): rerun with quoted spreads, still a candidate.** From 2013 on, each stock pays its quoted spread, about 2.5 bp for the median stock, and no longer an estimate from daily ranges (`registry/README.md`, *Universes*). Over the whole test, the costs are 25.8% of the starting capital, against 148.5% before. The Sharpe ratio is +0.60, against +0.53, and the return a year is 13.7%, against 11.9%. Buy-and-hold has a Sharpe ratio of +0.85. The DSR is 0.994 over 1 trial, against 0.987. The test now ends on 2026-12-08. The numbers below are from the earlier runs.
 
 The test: `scripts/backtest.py sp100-momentum-12-1`, on Yahoo Finance daily bars and Wikipedia `sp100` point-in-time index history across the 140 S&P 100 current and surviving former members from 1962-01-03 to 2026-12-01 (16,337 periods). Idle cash earns FRED's three-month bill rate (`DTB3`), and fills pay IBKR costs and UK tax.
 

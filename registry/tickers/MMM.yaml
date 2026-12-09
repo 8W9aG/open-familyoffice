@@ -16,3 +16,8 @@ sources:
     symbol: "66740"
 wikipedia: "3M"
 aliases: ["m company"]  # GDELT drops digits: 3M is "m co" or "m company" (#2007)
+spread:
+  bps: 1.59
+  since: 2013-01-01
+  source: https://www.sec.gov/data-research/sec-markets-data/spreads-depth-individual-security
+  checked: 2026-12-08

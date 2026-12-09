@@ -16,3 +16,8 @@ sources:
     symbol: "16732"
 wikipedia: "Campbell's"
 aliases: ["campbell soup"]  # its name to 2024-11-19, for the back-fill (#2007)
+spread:
+  bps: 2.96
+  since: 2013-01-01
+  source: https://www.sec.gov/data-research/sec-markets-data/spreads-depth-individual-security
+  checked: 2026-12-08
