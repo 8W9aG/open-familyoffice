@@ -81,6 +81,7 @@ def test_step_buys_the_side_that_is_below_its_chance_by_the_gap():
     # The chance of each side is a half.
     assert _orders(_contract(0.40)) == [Order("M", YES, 0.05)]
     assert _orders(_contract(0.60)) == [Order("M", NO, 0.05)]
+    assert _orders(_contract(0.25), gap=0.25) == [Order("M", YES, 0.05)]  # exactly the gap
     assert _orders(_contract(0.46)) == []
     assert _orders(_contract(0.54)) == []
 

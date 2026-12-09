@@ -116,7 +116,8 @@ def step(
             continue
         up = chance(bars, at, *noons, lookback)
         if up is None:
-            continue
+            # Every market reads the same bars, so an unknown chance is unknown for all of them.
+            continue  # pragma: no mutate, equivalent: a break skips only markets with no chance
         # The two gaps have opposite signs, so at most one side is bought.
         for side, fair in ((YES, up), (NO, 1.0 - up)):
             price = c.trades[-1].side_price(side)

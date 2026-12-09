@@ -1,8 +1,8 @@
 {
   "strategy": "polymarket-btc-daily-fair-value",
-  "fingerprint": "c24cfa93478335180457a77bf6e65ecf3723e2d446c4aa33e22615b9f01c43ff",
+  "fingerprint": "eaf0cf612fedbb983d21e1b62c08e2bbb281aa391675122be538c29bc87b373a",
   "context": "60040ad2ed430675b18d85b454051352b74c2519b06fa4180bb321e3a9b3057a",
-  "run": "2026-12-09T03:36:07.924063+00:00",
+  "run": "2026-12-09T03:45:17.464013+00:00",
   "start": "2025-03-16T00:00:00+00:00",
   "end": "2026-12-05T00:00:00+00:00",
   "periods": 630,
