@@ -168,7 +168,12 @@ def annual_sharpe(values: Sequence[float] | np.ndarray, ann: float = ANN) -> flo
 
 
 def sharpe_gap(
-    a: Sequence[float], b: Sequence[float], *, block: int, replicates: int, seed: int,
+    a: Sequence[float],
+    b: Sequence[float],
+    *,
+    block: int,
+    replicates: int,
+    seed: int,
     ann: float = ANN,
 ) -> dict[str, float]:
     """A circular-block-bootstrap interval on the Sharpe ratio of ``a`` less that of ``b``.
