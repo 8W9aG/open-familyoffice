@@ -1,0 +1,35 @@
+{
+  "id": "draw-1209071833",
+  "drawn_at": "2026-12-09T07:18:33.136895+00:00",
+  "seed": 136895,
+  "kind": "strategies",
+  "mode": "explore",
+  "market": "crypto",
+  "horizon": "quarterly",
+  "unit": null,
+  "notes": [],
+  "redraws": [
+    "market options: no registered dataset prices it",
+    "market futures options: no registered dataset prices it"
+  ],
+  "suggestions": {
+    "tickers": [
+      "FIL-USD",
+      "BITO",
+      "ETH-USD",
+      "BTC-USD"
+    ],
+    "datasets": [
+      "coinbase-exchange",
+      "yahoo-finance"
+    ],
+    "signals": [
+      "football-data",
+      "polymarket-prices",
+      "databento-cme",
+      "sec-narrative",
+      "polymarket"
+    ]
+  },
+  "branch": "experiment/draw-1209071833"
+}
