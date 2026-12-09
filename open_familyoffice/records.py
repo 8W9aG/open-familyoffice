@@ -24,7 +24,11 @@ def public(line: dict[str, Any]) -> float:
     Returns:
         The time, in seconds since 1970.
     """
-    return float(line["values"].get(KNOWN, datetime.fromisoformat(line["seen_at"]).timestamp()))
+    # Avoid parsing seen_at when KNOWN is already present on high-volume series.
+    known = line["values"].get(KNOWN)
+    if known is not None:
+        return float(known)
+    return float(datetime.fromisoformat(line["seen_at"]).timestamp())
 
 
 def known_times(records: list[dict[str, Any]],
@@ -44,11 +48,13 @@ def known_times(records: list[dict[str, Any]],
     Returns:
         Each line, in the order written, with the POSIX time when it became public.
     """
+    if delay is None:
+        return [(public(line), line) for line in records]
     first, out = set(), []
     for line in records:
         time = line["time"]
         at = public(line)
-        if delay is not None and time not in first and KNOWN not in line["values"]:
+        if time not in first and KNOWN not in line["values"]:
             at = min(at, (datetime.fromisoformat(time) + delay).timestamp())
         first.add(time)
         out.append((at, line))

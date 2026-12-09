@@ -1,36 +1,239 @@
-"""The 1/N benchmark beside buy and hold, and which tickers buy and hold starts with (#1184).
+"""The passive benchmark policies, harder-of-two selection (#1903) and 1/N report (#1184).
 
 Buy and hold shares the start among the tickers listed then, and never adds one that lists
-later. So for a universe whose tickers list at different times, its numbers are those of the
-first few tickers only. The harness also runs 1/N for the excess check, and this reports it.
+later. Reset sets those same starting weights back at each period of the strategy's horizon
+(#1903). Both run through the harness; the one with the higher compounded return is the primary
+benchmark. For two or more tickers, 1/N joins as the third benchmark, and :func:`report`
+reports it alongside which tickers buy and hold starts with.
 """
 
 from __future__ import annotations
 
 import math
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
+from datetime import datetime
 from typing import TYPE_CHECKING
 
-from open_familyoffice.benchmarks import listed
+from open_familyoffice import fxcarry
 from open_familyoffice.evaluation import WARNING, Check, Estimate
 from open_familyoffice.labels import summary
+from open_familyoffice.schedule import DAILY, due
 
 if TYPE_CHECKING:  # the harness imports this module, so its types come in only for checks
+    from open_familyoffice.costs import CostModel
     from open_familyoffice.harness import Market, Run
 
+Policy = Callable[[datetime, dict[str, float]], dict[str, float]]  # (now, drifted) to targets
 YEAR = 365.25  # days a year, for the 1/N run's yearly numbers
 
 
+def listed(tickers: Sequence[str], m: Market | None, now: datetime) -> list[str]:
+    """The tickers that have a close at ``now``: those that are listed then (#862).
+
+    Args:
+        tickers: The universe.
+        m: The market, or None to take every ticker.
+        now: The time.
+
+    Returns:
+        The tickers, or all of them when none has a close.
+    """
+    found = [t for t in tickers if m is None or now in m.closes[t]]
+    return found or list(tickers)
+
+
+def buy_and_hold(tickers: Sequence[str], m: Market | None = None) -> Policy:
+    """Equal shares of every listed ticker at the start, then no trade: the weights drift.
+
+    Args:
+        tickers: The universe.
+        m: The market, to share the start among the tickers listed then, or None.
+
+    Returns:
+        The policy.
+    """
+
+    def policy(now: datetime, drifted: dict[str, float]) -> dict[str, float]:
+        """The equal shares at the start, then the drifted weights.
+
+        Args:
+            now: The time.
+            drifted: The weights drifted to now.
+
+        Returns:
+            The targets.
+        """
+        held = listed(tickers, m, now)
+        return drifted or dict.fromkeys(held, 1 / len(held))
+
+    return policy
+
+
+def one_over_n(tickers: Sequence[str], m: Market | None = None) -> Policy:
+    """Equal shares of every listed ticker, rebalanced at each time.
+
+    Args:
+        tickers: The universe.
+        m: The market, to share each time among the tickers listed then, or None.
+
+    Returns:
+        The policy.
+    """
+
+    def policy(now: datetime, _drifted: dict[str, float]) -> dict[str, float]:
+        """Equal shares of the tickers listed at ``now``.
+
+        Args:
+            now: The time.
+            _drifted: Unused: the weights are set afresh.
+
+        Returns:
+            The targets.
+        """
+        held = listed(tickers, m, now)
+        return dict.fromkeys(held, 1 / len(held))
+
+    return policy
+
+
+def reset(tickers: Sequence[str], m: Market | None = None, horizon: str | None = None) -> Policy:
+    """Buy and hold's starting shares, reset at the first time of each horizon period (#1903).
+
+    Dividends paid into cash reinvest at the next reset. Each reset is charged as a trade, as
+    :func:`fxcarry.resized` charges a currency pair's resize.
+
+    Args:
+        tickers: The universe.
+        m: The market, to share the start among the tickers listed then, or None.
+        horizon: How often the weights reset: one of ``schedule.HORIZONS``. None resets daily.
+
+    Returns:
+        The policy.
+    """
+    every = DAILY if horizon is None else horizon
+    base = buy_and_hold(tickers, m)
+    start: dict[str, float] = {}  # pragma: no mutate, equivalent: the first call sets it
+    last: datetime | None = None  # when the weights were last reset
+
+    def policy(now: datetime, drifted: dict[str, float]) -> dict[str, float]:
+        """The starting weights at the start and when ``every`` is due, else drifted weights.
+
+        Args:
+            now: The time.
+            drifted: The weights drifted to now.
+
+        Returns:
+            The targets.
+        """
+        nonlocal start, last
+        targets = base(now, drifted)
+        if not drifted:  # the start, or a time when no ticker was priced yet (#1414)
+            start, last = dict(targets), now
+        elif due(last, every, now):
+            last = now
+            return targets | {t: start[t] for t in targets.keys() & start.keys()}
+        return targets
+
+    return policy
+
+
+class BenchmarkRuns(list["Run"]):
+    """Benchmark runs, carrying the non-gating ``benchmark`` check for the pair (#1903)."""
+
+    def __init__(self, runs: Sequence[Run], check: Check) -> None:
+        """Store the ordered benchmark runs and the check naming the primary benchmark.
+
+        Args:
+            runs: Simulated benchmark runs, primary first.
+            check: Non-gating ``benchmark`` check recording both total returns.
+        """
+        super().__init__(runs)
+        self.check = check
+
+
+def total_return(run: Run) -> float:
+    """A run's compounded total return over all of its periods (#1903).
+
+    Args:
+        run: The simulated run.
+
+    Returns:
+        The compounded return, ``prod(1 + r) - 1``.
+    """
+    return math.prod(1 + r for r in run.returns) - 1
+
+
+def benchmark_check(hold: Run, rebalanced: Run, horizon: str | None) -> Check:
+    """Non-gating check stating which of buy-and-hold and reset the verdict read (#1903).
+
+    Args:
+        hold: The buy-and-hold run.
+        rebalanced: The horizon-reset run.
+        horizon: The reset horizon, or None for daily.
+
+    Returns:
+        A passed ``benchmark`` check naming the chosen benchmark and both total returns.
+    """
+    held_total, reset_total = total_return(hold), total_return(rebalanced)
+    every = DAILY if horizon is None else horizon
+    picked = f"reset ({every})" if reset_total > held_total else "buy and hold"
+    return Check(
+        "benchmark",
+        True,
+        f"{WARNING} (#1903): the verdict read {picked} "
+        f"(buy and hold {held_total:+.1%}, reset {every} {reset_total:+.1%})",
+    )
+
+
+def pair_runs(
+    m: Market,
+    tickers: Sequence[str],
+    model: CostModel,
+    capital: float,
+    horizon: str | None = None,
+) -> BenchmarkRuns:
+    """Simulate buy-and-hold and reset benchmarks, harder first, plus 1/N for 2+ (#1903).
+
+    Args:
+        m: The market.
+        tickers: The universe.
+        model: The venue's cost model.
+        capital: The starting capital, in currency.
+        horizon: How often ``reset`` resets every ticker (and ``fxcarry.resized`` resizes an
+            unfunded pair or future); None is daily.
+
+    Returns:
+        :class:`BenchmarkRuns`: the higher-returning of buy-and-hold and reset first (ties keep
+        buy-and-hold first), the other second, and 1/N third when ``len(tickers) > 1``.
+    """
+    from open_familyoffice import harness  # a cycle
+
+    hold = harness.simulate(
+        m,
+        fxcarry.resized(buy_and_hold(tickers, m), m.carry | m.multipliers, horizon),
+        model,
+        capital,
+    )
+    rebalanced = harness.simulate(m, reset(tickers, m, horizon), model, capital)
+    ordered = (
+        [rebalanced, hold] if total_return(rebalanced) > total_return(hold) else [hold, rebalanced]
+    )
+    if len(tickers) > 1:
+        ordered.append(harness.simulate(m, one_over_n(tickers, m), model, capital))
+    return BenchmarkRuns(ordered, benchmark_check(hold, rebalanced, horizon))
+
+
 def report(runs: Sequence[Run], tickers: Sequence[str],
-                      m: Market) -> tuple[dict[str, Estimate], tuple[Check, ...]]:  # fmt: skip
+           m: Market) -> tuple[dict[str, Estimate], tuple[Check, ...]]:  # fmt: skip
     """The 1/N run's numbers, and which tickers buy and hold starts with (#1184).
 
     Buy and hold shares the start among the tickers listed then, and never adds one that lists
     later. 1/N holds each one from its listing. The verdict's excess check takes the worse of
-    the two, so a reader needs both.
+    all benchmark runs, so a reader needs 1/N beside the primary benchmark.
 
     Args:
-        runs: The benchmark runs (``benchmarks.named_runs``): buy and hold, then 1/N if any.
+        runs: The benchmark runs (``benchmarks.named_runs``): the primary and other of the
+            buy-and-hold/reset pair, then 1/N at index 2 for 2+ tickers.
         tickers: The strategy's tickers.
         m: The market.
 
@@ -40,10 +243,10 @@ def report(runs: Sequence[Run], tickers: Sequence[str],
         ratio is over the 1/N run's bills, as the strategy's is (#1348, #2015). A market with
         no bill rate gives a ratio over 0.
     """
-    if len(runs) < 2:
+    if len(runs) < 3:
         return {}, ()
     years = (m.times[-1] - m.times[0]).days / YEAR
-    found = summary(runs[1].returns, years, runs[1].bills)  # over the bills, as ours (#2015)
+    found = summary(runs[2].returns, years, runs[2].bills)  # over the bills, as ours (#2015)
     metrics = {f"1/N: {name}": Estimate(found[key]) for name, key in
                (("a year", "a year"), ("Sharpe", "sharpe"), ("drawdown", "max drawdown"))
                if not math.isnan(found[key])}  # fmt: skip

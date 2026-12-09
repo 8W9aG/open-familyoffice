@@ -44,3 +44,47 @@ def test_loop_skills_use_fresh_context_blocking_ci_and_one_line_results():
     assert "docs/literature/" in choose
     land = (SKILLS / "land-experiment" / "SKILL.md").read_text(encoding="utf-8")
     assert "OFO_UNATTENDED=1" in land
+
+
+def test_research_ticker_skill_exists_and_is_linked_from_experiment_skills():
+    skill = SKILLS / "research-ticker" / "SKILL.md"
+    assert skill.is_file(), "missing .claude/skills/research-ticker/SKILL.md"
+    body = skill.read_text(encoding="utf-8")
+    assert "name: research-ticker" in body
+    for required in (
+        "scripts/ticker_profile.py",
+        "## 1. What it is",
+        "## 2. The data",
+        "## 3. How it behaves",
+        "## 4. What drives it",
+        "## 5. What the project knows",
+        "## 6. This quarter",
+        "## 7. Ideas",
+        "data_through",
+        "untradable",
+        "hindsight",
+        "Checklist",
+    ):
+        assert required in body, f"research-ticker skill missing {required!r}"
+    choose = (SKILLS / "choose-next-experiment" / "SKILL.md").read_text(encoding="utf-8")
+    assert "research-ticker" in choose and "data_through" in choose
+    land = (SKILLS / "land-experiment" / "SKILL.md").read_text(encoding="utf-8")
+    assert 'kind: "research"' in land and "docs/tickers/<TICKER>.md" in land
+
+
+def test_rebuild_graph_skill_exists_and_is_linked_from_next_issue():
+    skill = SKILLS / "rebuild-graph" / "SKILL.md"
+    assert skill.is_file(), "missing .claude/skills/rebuild-graph/SKILL.md"
+    body = skill.read_text(encoding="utf-8")
+    assert "name: rebuild-graph" in body
+    for required in (
+        "modal volume get",
+        "open-familyoffice graph",
+        "registry/graphs/all.json",
+        "scripts/upload_graph.py",
+        "graphs/all.jsonl",
+        "trials/graph-all.jsonl",
+    ):
+        assert required in body, f"rebuild-graph skill missing {required!r}"
+    next_skill = (SKILLS / "next-issue" / "SKILL.md").read_text(encoding="utf-8")
+    assert "rebuild-graph" in next_skill and "graph due:" in next_skill

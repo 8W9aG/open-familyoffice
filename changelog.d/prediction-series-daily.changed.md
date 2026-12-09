@@ -1,1 +1,0 @@
-- The tick pulls an hourly strategy's prediction-market series once a day, with daily bars, as it pulls every other prediction-market series (`open_familyoffice/tick.py`).

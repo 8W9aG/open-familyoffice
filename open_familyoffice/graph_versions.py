@@ -8,17 +8,177 @@ ends, before PCMCI starts, so a PCMCI run that fails doesn't lose it (#1510).
 
 from __future__ import annotations
 
-from collections.abc import Callable
-from datetime import datetime
+import json
+import os
+from collections.abc import Callable, Mapping, Sequence
+from dataclasses import asdict, dataclass
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 from urllib.parse import quote
 
 from open_familyoffice.graph import Edge
+from open_familyoffice.panel import NAME
+from open_familyoffice.units import REGISTRY
 
 GRAPHS = "graphs"  # the folder of each dependency graph's versions (#187)
+RECORDS = REGISTRY / GRAPHS  # the folder of each graph's latest build record (#1512)
+RECORD = RECORDS / f"{NAME}.json"  # the repo record of the "all" graph's last build (#1512)
+STALE_DAYS = 30  # days after which the graph is due for a rebuild (#1512)
+REBUILD_PREFIX = "Rebuild the dependency graph"  # title prefix of a monthly rebuild issue
+REBUILD_AREA = "area: code quality and tooling"  # label on a rebuild issue (#1512)
 
 Builds = dict[str, tuple[datetime, list[Edge]]]  # each method's latest build: its time, edges
+
+
+@dataclass(frozen=True)
+class MethodBuild:
+    """Summary of one method's graph build in the repo record (#1512).
+
+    Attributes:
+        as_of: When the method's build ran, ISO 8601 in UTC.
+        edges: Total edges tested by this method.
+        usable: Count of usable edges from this method.
+        seconds: Elapsed seconds for this method's build.
+    """
+
+    as_of: str
+    edges: int
+    usable: int
+    seconds: float
+
+
+def write_record(
+    path: Path,
+    as_of: datetime,
+    members: Sequence[str],
+    methods: Mapping[str, MethodBuild],
+) -> None:
+    """Write the graph's last build summary to ``path`` atomically (#1512).
+
+    Args:
+        path: Destination JSON file, such as ``registry/graphs/all.json``.
+        as_of: Build timestamp, with a time zone.
+        members: Member keys in the graph, in order.
+        methods: Each completed method's summary, keyed by method name.
+
+    Raises:
+        ValueError: ``as_of`` has no time zone.
+    """
+    if as_of.tzinfo is None:
+        raise ValueError("as_of needs a time zone")
+    payload = {
+        "as_of": as_of.astimezone(UTC).isoformat(),
+        "members": list(members),
+        "methods": {name: asdict(info) for name, info in methods.items()},
+    }
+    path.parent.mkdir(parents=True, exist_ok=True)
+    part = path.with_name(f"{path.name}.part")
+    text = json.dumps(payload, indent=2, sort_keys=True) + "\n"
+    part.write_text(text, encoding="utf-8")  # pragma: no mutate, equivalent: JSON is ASCII
+    os.replace(part, path)
+
+
+def record_method(
+    path: Path,
+    as_of: datetime,
+    members: Sequence[str],
+    summaries: dict[str, MethodBuild],
+    method: str,
+    edges: Sequence[Edge],
+    elapsed: float,
+) -> None:
+    """Record one finished method in ``summaries`` and write ``path`` atomically (#1512).
+
+    Args:
+        path: Destination JSON file, such as ``registry/graphs/all.json``.
+        as_of: Build timestamp, with a time zone.
+        members: Member keys in the graph, in order.
+        summaries: Running map of finished methods, updated in place.
+        method: Completed method name.
+        edges: Edges produced by ``method``.
+        elapsed: Elapsed seconds for ``method``.
+    """
+    summaries[method] = MethodBuild(
+        as_of.astimezone(UTC).isoformat(), len(edges), sum(e.usable for e in edges), elapsed
+    )
+    write_record(path, as_of, members, summaries)
+
+
+def read_record(path: Path = RECORD) -> dict[str, Any] | None:
+    """Read a graph's repo record from ``path``, or return None when missing (#1512).
+
+    Args:
+        path: JSON record path.
+
+    Returns:
+        The parsed record dictionary, or None when the file does not exist.
+    """
+    if not path.is_file():
+        return None
+    text = path.read_text(encoding="utf-8")  # pragma: no mutate, equivalent: JSON is ASCII
+    data: dict[str, Any] = json.loads(text)
+    return data
+
+
+def stale_reason(
+    path: Path = RECORD,
+    now: datetime | None = None,
+    max_days: float = STALE_DAYS,
+) -> str | None:
+    """Return a preflight line when the graph record is missing or older than ``max_days``.
+
+    Args:
+        path: Path to ``registry/graphs/all.json``.
+        now: Current UTC timestamp. None reads the clock.
+        max_days: Maximum allowed record age in days before a rebuild is due.
+
+    Returns:
+        A ``graph due: ...`` line when missing or stale, or None when fresh.
+    """
+    current = datetime.now(UTC) if now is None else now
+    month = current.strftime("%Y-%m")
+    record = read_record(path)
+    if record is None:
+        return f"graph due: {REBUILD_PREFIX} ({month}) (no record)"
+    built_at = datetime.fromisoformat(str(record["as_of"]))
+    age_days = (current - built_at).total_seconds() / 86400.0
+    if age_days <= max_days:
+        return None
+    built_day = built_at.date().isoformat()
+    return f"graph due: {REBUILD_PREFIX} ({month}) (last build {built_day}, {int(age_days)}d old)"
+
+
+def rebuild_due(
+    issues: Sequence[Mapping[str, Any]],
+    path: Path = RECORD,
+    now: datetime | None = None,
+    max_days: float = STALE_DAYS,
+) -> str | None:
+    """Return a preflight line when a rebuild is due and no labelled issue is open (#1512).
+
+    An open issue suppresses the line only when it carries :data:`REBUILD_AREA` and has the
+    current month's rebuild title. Only the maintainer and agents can set labels.
+
+    Args:
+        issues: Open GitHub issues, each with ``title`` and ``labels``.
+        path: Path to ``registry/graphs/all.json``.
+        now: Current UTC timestamp. None reads the clock.
+        max_days: Maximum allowed record age in days before a rebuild is due.
+
+    Returns:
+        The ``graph due: ...`` line when a new issue should be opened, else None.
+    """
+    current = datetime.now(UTC) if now is None else now
+    line = stale_reason(path, current, max_days)
+    if line is None:
+        return None
+    expected = f"{REBUILD_PREFIX} ({current.strftime('%Y-%m')})"
+    for issue in issues:
+        issue_labels = {lab["name"] for lab in issue["labels"]}
+        if issue["title"] == expected and REBUILD_AREA in issue_labels:
+            return None
+    return line
 
 
 def merged(builds: Builds) -> tuple[datetime | None, list[Edge]]:
@@ -66,8 +226,10 @@ class GraphVersions:
         if kept and max(kept)[0] >= as_of:
             at, method = max(kept)
             raise ValueError(f"{name} has a {method} version as of {at.isoformat()} already")
-        for edge in edges:
-            self._append(self._graph(name), {"as_of": as_of.isoformat(), **edge.to_dict()})
+        if edges:
+            stamp = as_of.isoformat()
+            rows = ({"as_of": stamp, **edge.to_dict()} for edge in edges)
+            self._append(self._graph(name), *rows)
 
     def builds(self, name: str, when: datetime) -> Builds:
         """The latest build of each method of a dependency graph as of ``when`` (#1510).

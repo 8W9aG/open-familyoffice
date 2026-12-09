@@ -1,0 +1,29 @@
+name: Commodity futures while the bill yield rises
+description: "A faster reading of the monetary environment for commodities, after Jensen, Johnson and Mercer (2000). At the start of each quarter it holds eight CME Group commodity futures (CL, ZC, ZW, ZS, LE, GC, SI, HG) in equal shares while FRED's three-month Treasury bill yield (DTB3, as known then) is more than 0.125 percentage points above its value 63 daily values earlier (about one quarter), and bills otherwise. It revises commodity-futures-restrictive-policy, whose twelve-month change in the monthly funds rate was late at each turn. Yahoo's continuous front months carry roll jumps (#464). The benchmark is 1/N of the eight futures. It is prelive: it trades nothing until promoted."
+horizon: quarterly
+status: prelive
+family: commodity-futures-restrictive-policy
+tickers: [CL, ZC, ZW, ZS, LE, GC, SI, HG]
+datasets:
+  - {dataset: fred, symbol: DTB3}
+parameters:
+  quarter: 63
+  step: 0.125
+rule:
+  score: price
+  when: difference(series(fred.DTB3), lag(series(fred.DTB3), quarter)) > $step
+  sizing:
+    weights: equal
+    side: long
+source:
+  cite: Jensen, Johnson and Mercer (2000)
+  sample_end: 1997
+  published: 2000
+wanted:
+  - dataset: norgate-futures
+    provider: Norgate Data
+    access: paid
+    cost: about USD 270 a year
+    adds: back-adjusted continuous series with a stated roll for the eight commodity futures, and history before 2000
+    expected: removes the roll jumps of Yahoo's front months, and adds the tightening cycles of 1994 and 1999 to 2000 to a sample that has only four
+    impact: medium

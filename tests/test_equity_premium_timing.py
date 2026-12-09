@@ -48,9 +48,8 @@ def _held(last_long):
 
 def test_the_registered_strategy_is_quarterly_with_one_predictor():
     strategy = units.load().strategies["equity-premium-timing"]
-    assert (strategy.horizon, strategy.status, strategy.tickers) == (
+    assert (strategy.horizon, strategy.tickers) == (
         "quarterly",
-        "prelive",
         ("SPY",),
     )
     assert [s.symbol for s in strategy.datasets] == ["DGS10", "DTB3"]

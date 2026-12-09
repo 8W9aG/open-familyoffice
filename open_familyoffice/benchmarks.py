@@ -25,6 +25,16 @@ from open_familyoffice.align import daily, trading_date
 from open_familyoffice.dividend_tax import net_dividends
 from open_familyoffice.evaluation import WARNING, Check, Estimate
 from open_familyoffice.fetchers import backfill
+from open_familyoffice.one_over_n import (
+    BenchmarkRuns,
+    Policy,
+    buy_and_hold,
+    listed,
+    one_over_n,
+    report,
+    reset,
+)
+from open_familyoffice.overnight import opens
 from open_familyoffice.quotes import quoted
 from open_familyoffice.schedule import DAILY, bar_horizon
 from open_familyoffice.spreads import lagged, monthly
@@ -33,7 +43,11 @@ if TYPE_CHECKING:
     from open_familyoffice.harness import Market, Records, Run, Settings
     from open_familyoffice.units import Registry, Strategy
 
-Policy = Callable[[datetime, dict[str, float]], dict[str, float]]  # (now, drifted) to targets
+__all__ = [
+    "CASH", "COMPETITORS", "Policy", "aligned_market", "benchmark_tickers", "buy_and_hold",
+    "competitor", "competitor_report", "hold_cash", "inverse_volatility", "listed",
+    "named_runs", "one_over_n", "reset", "side_reports",
+]  # fmt: skip
 CASH = "cash"  # the bill-rate benchmark and main competitor for cash-based markets (#961)
 # Automatic main competitor by market, reported beside the named benchmark (#961).
 COMPETITORS: dict[str, str] = {
@@ -61,75 +75,6 @@ def _period(m: Market, ticker: str, start: datetime, end: datetime) -> float:
     """
     paid = sum(d for t, d in m.dividends[ticker].items() if start < t <= end)
     return (m.closes[ticker][end] + paid) / m.closes[ticker][start] - 1
-
-
-def listed(tickers: Sequence[str], m: Market | None, now: datetime) -> list[str]:
-    """The tickers that have a close at ``now``: those that are listed then (#862).
-
-    Args:
-        tickers: The universe.
-        m: The market, or None to take every ticker.
-        now: The time.
-
-    Returns:
-        The tickers, or all of them when none has a close.
-    """
-    found = [t for t in tickers if m is None or now in m.closes[t]]
-    return found or list(tickers)
-
-
-def buy_and_hold(tickers: Sequence[str], m: Market | None = None) -> Policy:
-    """Equal shares of every listed ticker at the start, then no trade: the weights drift.
-
-    Args:
-        tickers: The universe.
-        m: The market, to share the start among the tickers listed then, or None.
-
-    Returns:
-        The policy.
-    """
-
-    def policy(now: datetime, drifted: dict[str, float]) -> dict[str, float]:
-        """The equal shares at the start, then the drifted weights.
-
-        Args:
-            now: The time.
-            drifted: The weights drifted to now.
-
-        Returns:
-            The targets.
-        """
-        held = listed(tickers, m, now)
-        return drifted or dict.fromkeys(held, 1 / len(held))
-
-    return policy
-
-
-def one_over_n(tickers: Sequence[str], m: Market | None = None) -> Policy:
-    """Equal shares of every listed ticker, rebalanced at each time.
-
-    Args:
-        tickers: The universe.
-        m: The market, to share each time among the tickers listed then, or None.
-
-    Returns:
-        The policy.
-    """
-
-    def policy(now: datetime, _drifted: dict[str, float]) -> dict[str, float]:
-        """Equal shares of the tickers listed at ``now``.
-
-        Args:
-            now: The time.
-            _drifted: Unused: the weights are set afresh.
-
-        Returns:
-            The targets.
-        """
-        held = listed(tickers, m, now)
-        return dict.fromkeys(held, 1 / len(held))
-
-    return policy
 
 
 def _rolling_volatility(
@@ -333,7 +278,7 @@ def aligned_market(registry: Registry, records: Records, ticker: str, m: Market,
     if (tk := registry.tickers.get(ticker)) is None or (src := tk.price_in(records)) not in records:
         return None
     shown = basis(records[src], at, backfill(bars).get(src.dataset))
-    parsed = [(datetime.fromisoformat(b.time), b.values) for b in shown]
+    parsed = opens.priced([(datetime.fromisoformat(b.time), b.values) for b in shown], m.fill)
     raw_closes = {t: c for t, v in parsed if (c := v.get(CLOSE)) is not None and c > 0}
     if not raw_closes:
         return None
@@ -361,9 +306,34 @@ def aligned_market(registry: Registry, records: Records, ticker: str, m: Market,
     return fee_venues.venued(fxcarry.carried(priced, registry, records), registry)  # (#1347)
 
 
+def _ticker_runs(registry: Registry, records: Records, name: str, m: Market, at: datetime,
+                 settings: Settings, horizon: str = DAILY) -> BenchmarkRuns | None:  # fmt: skip
+    """Simulate buy-and-hold and horizon-reset of one ticker on ``m.times``, or None (#1903).
+
+    Args:
+        registry: The registry.
+        records: Each series' stored lines.
+        name: A registered ticker id.
+        m: The strategy's market.
+        at: When the evaluation is made.
+        settings: The venue, capital and tax regime.
+        horizon: The strategy's horizon: when the reset benchmark resets, and the bars to read.
+
+    Returns:
+        The ordered benchmark pair, or None when the ticker has fewer than 2 overlapping closes.
+    """
+    from open_familyoffice.harness import benchmark_runs  # a cycle
+
+    bars = bar_horizon(horizon)  # the bars of the ticker's series (#1229)
+    bm = m if name in m.closes else aligned_market(registry, records, name, m, at, settings, bars)
+    if bm is None:
+        return None
+    return benchmark_runs(bm, [name], settings.venue, settings.capital, horizon)
+
+
 def _single_run(registry: Registry, records: Records, name: str, m: Market, at: datetime,
                 settings: Settings, horizon: str = DAILY) -> Run | None:  # fmt: skip
-    """Simulate cash or buy-and-hold of one ticker on ``m.times``, or None if unavailable.
+    """Simulate cash or the primary benchmark of one ticker on ``m.times``, or None.
 
     Args:
         registry: The registry.
@@ -372,21 +342,17 @@ def _single_run(registry: Registry, records: Records, name: str, m: Market, at: 
         m: The strategy's market.
         at: When the evaluation is made.
         settings: The venue, capital and tax regime.
-        horizon: The strategy's horizon: when a pair is resized, and the bars to read.
+        horizon: The strategy's horizon: when the benchmark resets, and the bars to read.
 
     Returns:
-        The benchmark run, or None when the ticker has fewer than 2 overlapping closes.
+        The primary benchmark run, or None when the ticker has fewer than 2 overlapping closes.
     """
     from open_familyoffice.harness import simulate  # a cycle
 
     if name == CASH:
         return simulate(m, hold_cash(), settings.venue, settings.capital)
-    bars = bar_horizon(horizon)  # the bars of the ticker's series (#1229)
-    bm = m if name in m.closes else aligned_market(registry, records, name, m, at, settings, bars)
-    if bm is None:
-        return None
-    held = fxcarry.resized(buy_and_hold([name]), bm.carry, horizon)  # a pair keeps its share
-    return simulate(bm, held, settings.venue, settings.capital)
+    found = _ticker_runs(registry, records, name, m, at, settings, horizon)
+    return None if found is None else found[0]
 
 
 def named_runs(
@@ -397,9 +363,11 @@ def named_runs(
     at: datetime,
     settings: Settings,
 ) -> list[Run]:
-    """The gating benchmark runs for ``strategy`` on ``m.times`` (#961).
+    """The gating benchmark runs for ``strategy`` on ``m.times`` (#961, #1903).
 
-    Defaults to buy-and-hold (plus 1/N for 2+ tickers) when ``strategy.benchmark`` is None.
+    Defaults to the harder-of-two buy-and-hold/reset pair (plus 1/N for 2+ tickers) when
+    ``strategy.benchmark`` is None. A named ticker benchmark gets the same pair; ``cash``
+    returns a single bill-rate run.
 
     Args:
         registry: The registry.
@@ -415,17 +383,19 @@ def named_runs(
     Raises:
         ValueError: A named ticker benchmark has fewer than 2 overlapping closes.
     """
-    from open_familyoffice.harness import benchmark_runs  # a cycle
+    from open_familyoffice.harness import benchmark_runs, simulate  # a cycle
 
     if strategy.benchmark is None:
         return benchmark_runs(m, list(strategy.tickers), settings.venue, settings.capital,
                               strategy.horizon)  # fmt: skip
-    run = _single_run(registry, records, strategy.benchmark, m, at, settings, strategy.horizon)
-    if run is None:
+    if strategy.benchmark == CASH:
+        return [simulate(m, hold_cash(), settings.venue, settings.capital)]
+    found = _ticker_runs(registry, records, strategy.benchmark, m, at, settings, strategy.horizon)
+    if found is None:
         raise ValueError(
             f"benchmark {strategy.benchmark!r} has fewer than 2 closes on the run's times"
         )
-    return [run]
+    return found
 
 
 def competitor_report(
@@ -478,7 +448,7 @@ def competitor_report(
 def side_reports(registry: Registry, records: Records, strategy: Strategy, run: Run,
                  runs: Sequence[Run], m: Market, at: datetime,
                  settings: Settings) -> tuple[dict[str, Estimate], tuple[Check, ...]]:  # fmt: skip
-    """The reports beside the verdict: the main competitor (#961) and the 1/N run (#1184).
+    """The reports beside the verdict: chosen benchmark (#1903), competitor (#961) and 1/N (#1184).
 
     Args:
         registry: The registry.
@@ -491,10 +461,9 @@ def side_reports(registry: Registry, records: Records, strategy: Strategy, run: 
         settings: The venue, capital and tax regime.
 
     Returns:
-        Both reports' metrics and non-gating checks, together.
+        All side reports' metrics and non-gating checks, together.
     """
-    from open_familyoffice.one_over_n import report  # it imports this module
-
     cm, cc = competitor_report(registry, records, strategy, run, runs[0], m, at, settings)
     nm, nc = report(runs, list(strategy.tickers), m)
-    return cm | nm, cc + nc
+    chosen = (runs.check,) if isinstance(runs, BenchmarkRuns) else ()
+    return cm | nm, chosen + cc + nc

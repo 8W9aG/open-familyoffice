@@ -7,6 +7,7 @@ import pytest
 
 from open_familyoffice import bartime, expr, feed, fomc, harness, interpreter, spec, tick
 from open_familyoffice.actions import basis
+from open_familyoffice.sizing import weights as sizing_weights
 from open_familyoffice.store import KNOWN, Bar, Store
 from open_familyoffice.strategies import Data, targets_for
 from open_familyoffice.units import Dataset, Registry, Source, Strategy, Ticker
@@ -226,8 +227,8 @@ def test_spec_validation_expr_parsing_and_interpreter_lag_and_missing_series():
     empty = interpreter.Context(Data(reg, {spy_src: px}), ["SPY"], {"lead": 24}, ticker="SPY",
                                 now=T_FOMC - timedelta(hours=12))  # fmt: skip
     assert interpreter.value(before_node, empty) == 0.0
-    assert interpreter._basis("SPY", 5.0, 2.0, ctx, {"weights": "equal", "side": "long"}) == 1.0
-    assert interpreter._basis("SPY", 5.0, 2.0, ctx, {"weights": "score", "side": "long"}) == 3.0
+    assert sizing_weights._basis("SPY", 5.0, 2.0, ctx, {"weights": "equal", "side": "long"}) == 1.0
+    assert sizing_weights._basis("SPY", 5.0, 2.0, ctx, {"weights": "score", "side": "long"}) == 3.0
 
 
 def test_harness_and_tick_act_on_scheduled_fomc_statement_without_lookahead(tmp_path):

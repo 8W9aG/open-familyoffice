@@ -84,7 +84,7 @@ def test_a_form_10_that_isnt_a_spin_off_has_no_terms():
     ("words", "number"),
     [("", 1.0), ("one", 1.0), ("two", 2.0), ("0.25", 0.25), ("3", 3.0), ("one-third (1/3) of one",
      1 / 3), ("one-half of one", 0.5), ("two-thirds of one", 2 / 3), ("a", 1.0), ("many", None),
-     ("one-dozen", None)],
+     ("one-dozen", None), ("one (1/0) of one", None)],
 )  # fmt: skip
 def test_a_count_of_shares_as_a_filing_writes_it(words, number):
     assert spinoffs._number(words) == (pytest.approx(number) if number else None)
@@ -161,6 +161,8 @@ class FakeSec:
         self.files = {"/full-index/2024/QTR4/form.gz": gzip.compress(INDEX.encode()),
                       "/full-index/2025/QTR1/form.gz": INDEX.splitlines()[2].replace(
                           "10-12B  ", "10-12B/A").encode(),
+                      "/cik-lookup-data.txt": "",
+                      "/company_tickers.json": "{}",
                       "/CIK0002023554.json": json.dumps({"filings": {"recent": SANDISK_PAGE}}),
                       "/CIK0000000077.json": json.dumps({"filings": {"recent": _page(), "files":
                                                          [{"name": "CIK0000000077-1.json"}]}}),
@@ -215,6 +217,36 @@ def test_two_filings_at_the_same_time_are_both_kept():
     assert [b.time for b in bars][:2] == ["2024-11-23T02:25:04+00:00",
                                           "2024-11-23T02:25:04.000001+00:00"]  # fmt: skip
     assert [b.values[SPINCO] for b in bars][:2] == [77, 2023554]
+
+
+def test_a_day_that_the_calendar_lacks_counts_as_not_stated():
+    words = "The record date is February 30, 2025. The distribution date is March 3, 2025."
+    assert spinoffs.terms(words) == {DISTRIBUTION: _day("2025-03-03")}
+
+
+@pytest.mark.parametrize(
+    "error", [ValueError("bad text"), OverflowError("too large"), float("inf")]
+)
+def test_one_filers_bad_text_skips_only_that_filer(monkeypatch, capsys, error):
+    real = spinoffs.add_spinco_events
+
+    def add(cik, name, docs, start, get, lookup, cache, events, fields):
+        if cik == 77:
+            real(cik, name, docs, start, get, lookup, cache, events, fields)
+            assert events
+            if isinstance(error, Exception):
+                raise error
+            next(iter(events.values()))[RATIO] = error
+            return
+        real(cik, name, docs, start, get, lookup, cache, events, fields)
+
+    sec = FakeSec()
+    sec.files["/77/000000007724000001/0000000077-24-000001.txt"] = f"<p>{HPE}</p>"
+    monkeypatch.setattr(spinoffs, "add_spinco_events", add)
+    bars = spinoffs.bars(sec, date(2024, 11, 1), date(2025, 1, 31))
+    assert [b.values[SPINCO] for b in bars] == [2023554, 2023554]
+    reason = error if isinstance(error, Exception) else "a value is not finite"
+    assert f"spin-offs: skipped the filer 77 ({reason})\n" in capsys.readouterr().err
 
 
 def test_the_text_drops_markup_and_entities():

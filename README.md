@@ -30,12 +30,13 @@ No real money moves. What the tick records stays on the Modal Volume `open-famil
 - `pulls.jsonl`: each pull, with its status and how many values were new or revised.
 - `ledgers/strategies/<id>.jsonl` and `ledgers/portfolios/<id>.jsonl`: each paper-trading action. A line is `{"at", "targets", "prices"}`, or `{"at", "orders", "returns"}` for a prediction-market strategy.
 - `state.json`: each series' last pull and each unit's last action.
+- `state.jsonl`: the updates of `state.json` from a tick that still runs, or that was cut off. The end of the tick, or the next tick, folds them into `state.json`.
 
 The deploy copies `evaluations/` and `ledgers/` from the Volume before it builds the site, and only reads them (`scripts/store_from_volume.py`). A daily run starts the deploy, so the site's paper parts are at most a day old. Each tearsheet says when its data were read.
 
 A strategy's code is `open_familyoffice/strategies/<id>.py`, with each `-` of its id as `_`. It has one function, `targets(data, now)`, that returns the share of the strategy's capital in each of its tickers. `open_familyoffice/strategies/__init__.py` describes the rules.
 
-The `modal` workflow deploys the app when `main` changes the package, the registry or the dependencies. It writes the data sources' keys into the Modal secret `open-familyoffice` from the repository's secrets, such as `FRED_API_KEY`, and EDGAR's contact, `SEC_USER_AGENT`. To run one tick by hand: `gh workflow run modal.yml -f run_now=true`.
+The `modal` workflow deploys the app when `main` changes the package, the registry or the dependencies. It writes the data sources' keys into the Modal secret `open-familyoffice` from the repository's secrets, such as `FRED_API_KEY`, and EDGAR's contact, `SEC_USER_AGENT`. The narrative readings of new filings need `MUSE_API_KEY`. To run one tick by hand: `gh workflow run modal.yml -f run_now=true`.
 
 ## Develop
 

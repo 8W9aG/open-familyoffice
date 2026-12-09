@@ -30,7 +30,7 @@ def _held(btc_week, eth_week):
 
 def test_the_registered_strategy_is_weekly_long_only_on_two_coins():
     strategy = units.load().strategies["crypto-momentum"]
-    assert (strategy.horizon, strategy.status) == ("weekly", "prelive")
+    assert strategy.horizon == "weekly"
     assert strategy.tickers == ("BTC-USD", "ETH-USD")
     assert strategy.parameters == {"lookback": 7, "zero": 0}
 

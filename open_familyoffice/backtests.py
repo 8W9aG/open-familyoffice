@@ -22,6 +22,7 @@ from open_familyoffice.families import aligned, members, spanned
 from open_familyoffice.labels import SUMMARY, periods_a_year, yearly
 from open_familyoffice.metrics import sharpe_ratio
 from open_familyoffice.out_of_sample import NAME, SECTION, check, heading, split, table
+from open_familyoffice.overnight.opens import AT_CLOSE
 from open_familyoffice.units import HOURLY, REGISTRY
 from open_familyoffice.verdict import PROTOCOL_VERSION, over_bills
 
@@ -99,12 +100,14 @@ def fingerprint(unit: Any, code: Path = STRATEGIES) -> str:
         what["benchmark"] = unit.benchmark
     if unit.leverage != 1.0:
         what["leverage"] = unit.leverage
+    if unit.fill != AT_CLOSE:  # the default isn't hashed, so the other records keep their hash
+        what["fill"] = unit.fill
     if unit.model is not None:
         # Include pinned model and prompt version so changes start a new trial (#800).
         what["model"] = unit.model.to_dict()
     if unit.rule is None:
-        module = code / f"{unit.id.replace('-', '_')}.py"
-        what["code"] = module.read_text() if module.exists() else None
+        module = next(code.rglob(f"{unit.id.replace('-', '_')}.py"), None)
+        what["code"] = module.read_text() if module is not None else None
     text = json.dumps(what, sort_keys=True, separators=(",", ":"))
     return hashlib.sha256(text.encode()).hexdigest()
 

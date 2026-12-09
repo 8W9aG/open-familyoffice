@@ -1,0 +1,39 @@
+name: Small-cap and emerging-market ETFs held overnight after a daytime selloff
+description: "A revision of equity-etf-overnight (draw-1207212328, trial 3 of family equity-etf-overnight) testing intraday-to-overnight reversal and overnight liquidity provision (Lou, Polk and Skouras 2019; Nagel 2012; Bogousslavsky 2021). At the 15:30 New York decision bar, it buys the iShares Russell 2000 ETF (IWM) and the iShares MSCI Emerging Markets ETF (EEM), each capped at 50% of capital, only when that ETF's five-hour daytime return from 10:30 to 15:30 is below minus one standard deviation of its last 140 one-hour returns (20 sessions). Qualifying positions fill at the 16:00 close and hold across the night and the 09:30 to 10:30 bar; idle slots and all other hours earn three-month Treasury bills (DTB3). The benchmark is cash (DTB3). It is prelive: it trades nothing until promoted."
+horizon: hourly
+status: prelive
+benchmark: cash
+family: equity-etf-overnight
+tickers: [IWM, EEM]
+parameters:
+  close_hour: 15.5
+  day_bars: 5
+  vol_window: 140
+  threshold: -1
+  max_weight: 0.50
+rule:
+  score: price
+  when: clock(America/New_York) >= $close_hour and ratio(return(price, day_bars), volatility(price, vol_window)) < $threshold
+  sizing:
+    weights: equal
+    side: long
+    cap: max_weight
+source:
+  cite: Lou, Polk and Skouras (2019)
+  sample_end: 2013
+  published: 2019
+wanted:
+  - dataset: polygon-us-etf-intraday
+    provider: Polygon.io
+    access: paid
+    cost: "$29/month"
+    adds: "Official 09:30 opening prints and sub-hourly bars for IWM and EEM, in place of Alpha Vantage's hourly grid whose first bar ends at 10:30."
+    expected: "Tests pure close-to-open reversal after a daytime selloff without holding through the 09:30 to 10:30 trading hour."
+    impact: high
+  - dataset: polygon-us-etf-quotes
+    provider: Polygon.io
+    access: paid
+    cost: "$79/month"
+    adds: "Historical intraday NBBO quotes and closing/opening auction prints for IWM and EEM."
+    expected: "Replaces static half-spreads with actual spread width after daytime selloffs and tests zero-spread MOC/MOO auction execution."
+    impact: medium

@@ -12,7 +12,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from figure_motion import counter, reveal  # noqa: E402
-from figure_svg import Figure, columns  # noqa: E402
+from figure_svg import Figure, Panel, columns  # noqa: E402
 
 PAPER = Path(__file__).resolve().parents[1] / "papers" / "congress-trades"
 CYCLE = "8s"  # the animated figure's loop
@@ -173,4 +173,94 @@ def decay(lines: list[dict]) -> str:
     fig.legend(left.top + left.height + 54,
                [("fc1", "equal weight, 95% CI"), ("fc2", "amount weight, 95% CI")])  # fmt: skip
     fig.bottom += 40
+    return fig.render()
+
+
+def _hwhisker(fig: Figure, panel: Panel, y: float, val: float, se: float, colour: str) -> None:
+    """Draw a horizontal point estimate and its 95% normal confidence interval.
+
+    Args:
+        fig: The figure being drawn.
+        panel: The panel holding the coordinates.
+        y: Vertical position in panel coordinates.
+        val: Point estimate in panel x-units.
+        se: Standard error in panel x-units.
+        colour: Colour class stem (e.g., ``"c1"``).
+    """
+    lo, hi = val - 1.96 * se, val + 1.96 * se
+    fig.line(panel.x(lo), panel.y(y), panel.x(hi), panel.y(y), f"line s{colour}")
+    fig.dot(panel.x(val), panel.y(y), 3.3, f"f{colour}")
+
+
+def _draw_factor_panels(fig: Figure, rows: list[dict], eq60: dict, amt60: dict) -> float:
+    """Populate the alpha and style-loading panels of Figure 4 and return their bottom y.
+
+    Args:
+        fig: Target figure.
+        rows: Ordered ``factor-trial`` rows.
+        eq60: Style loadings for 60-day equal-weighted purchases.
+        amt60: Style loadings for 60-day amount-weighted purchases.
+
+    Returns:
+        Bottom pixel coordinate of the panels.
+    """
+    style = ("SMB", "HML", "RMW", "CMA", "Mom")
+    top = fig.body_top + 28
+    left = Panel(fig, (88, top, 285, 250), (-8.5, 10.5), (-0.6, len(rows) - 0.4))
+    right = Panel(fig, (445, top, 285, 250), (-0.25, 0.35), (-0.6, len(style) - 0.4))
+    left.grid_x([-6, -3, 0, 3, 6, 9], 0)
+    right.grid_x([-0.2, -0.1, 0.0, 0.1, 0.2, 0.3], 1)
+    fig.line(left.x(0), left.top, left.x(0), left.top + left.height, "dip")
+    fig.line(right.x(0), right.top, right.x(0), right.top + right.height, "dip")
+    left.head("annualised net alpha (% a year)")
+    right.head("60-day purchase loadings")
+    # Plot trials top to bottom so row order matches Table 8.
+    for idx, r in enumerate(rows):
+        y = len(rows) - 1 - idx
+        fig.text(left.left - 8, left.y(y) + 4, f"{r['hold']}d {r['weight']}", "small", "end")
+        ba, da = r["buys"]["alpha_annual"], r["difference"]["alpha_annual"]
+        _hwhisker(fig, left, y + 0.16, 100 * ba["value"], 100 * ba["se"], "c1")
+        _hwhisker(fig, left, y - 0.16, 100 * da["value"], 100 * da["se"], "c3")
+    for idx, name in enumerate(style):
+        y = len(style) - 1 - idx
+        fig.text(right.left - 8, right.y(y) + 4, name, "small", "end")
+        _hwhisker(fig, right, y + 0.14, eq60[name]["value"], eq60[name]["se"], "c1")
+        _hwhisker(fig, right, y - 0.14, amt60[name]["value"], amt60[name]["se"], "c2")
+    left.x_title("annualised alpha (%, Newey–West 95% CI)")
+    right.x_title("factor loading (Newey–West 95% CI)")
+    return left.top + left.height
+
+
+def factors(lines: list[dict]) -> str:
+    """Figure 4: FF5 + momentum annualised alphas and style factor loadings (#1765).
+
+    Args:
+        lines: The paper's results (including ``factor-trial`` rows).
+
+    Returns:
+        The SVG.
+    """
+    rows = [r for r in lines if r["kind"] == "factor-trial"]
+    rejected = sum(r["holm"] for r in rows)
+    eq60 = next(r["buys"]["loadings"] for r in rows if r["hold"] == 60 and r["weight"] == "equal")
+    amt60 = next(r["buys"]["loadings"] for r in rows if r["hold"] == 60 and r["weight"] == "amount")
+    top_r2 = max(r["buys"]["r2"] for r in rows)
+    fig = Figure(
+        [f"No trial earns FF5 + momentum alpha: {rejected} of {len(rows)} rejected "
+         f"(R² up to {100 * top_r2:.0f}%)"],
+        ["Left: annualised net FF5 + momentum alpha for purchases and purchases minus sales.",
+         "Right: style loadings of 60-day purchases "
+         "(Mkt-RF is 0.96 equal, 1.02 amount); 95% HAC CIs"],
+        "Two-panel horizontal interval chart. Left shows annualised net FF5 plus momentum alphas "
+        "for purchases and purchases minus sales across nine trials, all crossing zero. Right "
+        "shows SMB, HML, RMW, CMA and Mom loadings for 60-day equal- and amount-weighted "
+        "purchases.",
+    )  # fmt: skip
+    below = _draw_factor_panels(fig, rows, eq60, amt60)
+    fig.legend(
+        below + 54,
+        [("fc1", "purchases / 60d equal"), ("fc3", "purchases minus sales"),
+         ("fc2", "60d amount")],
+    )  # fmt: skip
+    fig.bottom += 42
     return fig.render()

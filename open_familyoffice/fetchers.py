@@ -50,6 +50,7 @@ from open_familyoffice import polymarket as polymarket
 from open_familyoffice import polymarket_prices as polymarket_prices
 from open_familyoffice.alpha_vantage_prices import alpha_vantage_prices as alpha_vantage_prices
 from open_familyoffice.bartime import HOUR
+from open_familyoffice.data.macro import cleveland_nowcast
 from open_familyoffice.french_library import french
 from open_familyoffice.schedule import DAILY, HOURLY
 from open_familyoffice.store import KNOWN, Bar
@@ -80,6 +81,7 @@ BACKFILL = {"yahoo-finance": timedelta(days=1), "spinco-prices": timedelta(days=
             cot.DATASET: timedelta(0),  # each bar stores its release (#1398)
             # A day's page views come out some hours after the day ends (#964).
             wikipedia.DATASET: timedelta(days=1),
+            cleveland_nowcast.DATASET: cleveland_nowcast.DELAY,
             # A daily candle starts at 00:00 UTC and closes a day later (#935).
             coinbase.DATASET: timedelta(days=1)}  # fmt: skip
 # An hourly bar is public at its close, not a day after its start (#1229). Yahoo's last US bar
@@ -208,8 +210,7 @@ def fred(symbol: str, horizon: str, last: str | None) -> list[Bar]:
         FetchSkipped: FRED_API_KEY isn't set.
     """
     del horizon, last  # FRED sets the frequency, and every pull asks for all vintages
-    key = os.environ.get("FRED_API_KEY")
-    if not key:
+    if not (key := os.environ.get("FRED_API_KEY")):
         raise FetchSkipped("no key: set FRED_API_KEY")
     rows: list[dict[str, str]] = []
     for start, end in api.windows(api.vintages(symbol, key)):
@@ -232,8 +233,8 @@ def fred(symbol: str, horizon: str, last: str | None) -> list[Bar]:
 def fred_known(realtime_start: str) -> float:
     """When a FRED vintage became public: 00:00 UTC on the day after its period starts.
 
-    FRED dates its periods but gives no time of day. A value released on a day is safe to
-    use from the start of the next one.
+    FRED gives no time of day, so a release counts from the next day. The store corrects the
+    series that FRED posts later than that (:mod:`storage.late_posts`, #2297).
 
     Args:
         realtime_start: The vintage's real-time start, as YYYY-MM-DD.
@@ -385,8 +386,7 @@ def alpha_vantage(symbol: str, horizon: str, last: str | None) -> list[Bar]:
             when the day's limit of requests is used up. The message gives the reply's note.
     """
     del horizon  # a dividend has no horizon
-    key = os.environ.get("ALPHA_VANTAGE_API_KEY")
-    if not key:
+    if not (key := os.environ.get("ALPHA_VANTAGE_API_KEY")):
         raise FetchSkipped("no key: set ALPHA_VANTAGE_API_KEY")
     query = {"function": "DIVIDENDS", "symbol": symbol, "apikey": key}
     url = f"{ALPHA_VANTAGE_URL}?{urllib.parse.urlencode(query)}"
@@ -467,8 +467,7 @@ def macro_calendar(symbol: str, horizon: str, last: str | None) -> list[Bar]:
         pull = auctions.pull if source in (auctions.EVENT, auctions.RESULT) else eia.pull
         return pull(source, series)
     if source == "release" and series.isdigit() and int(series) in releases.RELEASES:
-        key = os.environ.get("FRED_API_KEY")
-        if not key:
+        if not (key := os.environ.get("FRED_API_KEY")):
             raise FetchSkipped("no key: set FRED_API_KEY")
         return releases.bars(releases.dates(int(series), key), int(series))
     if source != "fomc" or series not in calendar.SERIES:
@@ -497,4 +496,5 @@ FETCHERS: dict[str, Fetcher] = {
     alpha_vantage_intraday.DATASET: alpha_vantage_intraday.fetch, cups.DATASET: cups.fetch,
     filings.DATASET: functools.partial(filings.fetch, get=spinoffs.retried(_sec_paced)),
     narrative.DATASET: functools.partial(narrative.fetch, get=spinoffs.retried(_sec_paced)),
+    cleveland_nowcast.DATASET: cleveland_nowcast.fetch,
 }  # fmt: skip

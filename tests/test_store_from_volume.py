@@ -81,6 +81,16 @@ def test_a_second_copy_drops_what_the_volume_no_longer_has(tmp_path):
     assert [p.name for p in (tmp_path / "evaluations" / "strategies").iterdir()] == ["new.jsonl"]
 
 
+def test_one_kind_of_one_folder_can_be_copied_alone(tmp_path):
+    files = {f"{f}/{k}/x.jsonl": b"{}\n" for f in ("evaluations", "ledgers")
+             for k in ("strategies", "portfolios")}  # fmt: skip
+    volume = FakeVolume(files)
+    notes = sfv.copy(volume, tmp_path, NOW, ("evaluations",), "portfolios")
+    assert notes == ["evaluations/: 1 file(s)"]
+    assert volume.reads == ["evaluations/portfolios/x.jsonl"]
+    assert not (tmp_path / "ledgers").exists()
+
+
 @pytest.mark.parametrize("path", ["evaluations/../state.json", "ledgers/x.jsonl"])
 def test_an_entry_outside_its_folder_is_refused(tmp_path, path):
     class Odd(FakeVolume):

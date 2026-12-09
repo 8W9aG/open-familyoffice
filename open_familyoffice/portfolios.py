@@ -317,12 +317,13 @@ def evaluate_portfolio(  # long-function: one run, then its members, benchmarks 
              **betas.report(run, benchmarks[0], m.times, records, at),
              **factors.report(run, m.times, records, at),
              **use.report(alone, means, seed=settings.seed), **frag}  # fmt: skip
-    series = tuple(zip(run.times, run.returns, benchmarks[0].returns,
-                       strict=True))  # pragma: no mutate, equivalent: one length  # fmt: skip
+    base = benchmarks[0].returns
+    # One market gives equal lengths, so strict=True is equivalent.
+    series = tuple(zip(run.times, run.returns, base, strict=True))  # pragma: no mutate
     members = {sid: tuple(r.returns) for sid, r in alone.items()}  # on the same m.times
     e = _report(replace(judge(case), series=series, bills=run.bills, members=members,
                         weights=means), run,
                 registry, tickers, settings, extra,
                 survivorship.of(registry, records, tickers, [s.rule for s in held], run.times,
                                 at))  # fmt: skip
-    return replace(e, checks=e.checks + fxcarry.check(m, run))
+    return replace(e, checks=e.checks + (benchmarks.check,) + fxcarry.check(m, run))

@@ -238,3 +238,28 @@ modal volume get open-familyoffice-data graphs/all.jsonl <folder>/
 ```
 
 The commands in Appendix A still read the `macro` builds that this paper reports.
+
+### 2026-12-08
+
+**Granger screen for PCMCI (#1511).** As the `all` graph grew past 200 members (282 members, including 258 daily, on 2026-12-08), running PCMCI over every member became too slow. The maintainer chose a Granger screen in front of PCMCI. In each build, Granger runs first and its edges pass to PCMCI. At each frequency, PCMCI keeps only the members that appear as source or target of at least one Granger edge at that frequency with $q \le 0.10$ (`graph.FDR`). Screening runs before the shared-window check, so excluded members do not shrink the joint sample. The build lists every pair with a screened-out member as skipped with the reason. Screening is per frequency: a member with only monthly Granger discoveries does not enter the daily PCMCI run. The graph page now states this rule and reports how many members the latest PCMCI build tested.
+
+**Bisection tests and the limiting factor.** To find why PCMCI slows down so sharply with member count, we timed the full `graph.pcmci_edges` pipeline on a 10-core macOS arm64 machine (64 GiB RAM, NumPy 2.4.6 / Apple Accelerate) with 2,600 daily dates, 5 lags and `pc_alpha = 0.05` on independent standard-normal series.
+
+| Members $N$ | Mean parents (max) | PC1 | MCI (fit) | 4 stretches | Total |
+| --- | --- | --- | --- | --- | --- |
+| 20 | 4.45 (8) | 1.71 s | 1.09 s | 2.54 s | 6.00 s |
+| 40 | 8.35 (15) | 2.94 s | 7.39 s | 11.73 s | 22.36 s |
+| 50 | 10.38 (17) | 4.58 s | 13.51 s | 19.53 s | 37.92 s |
+| 60 | 11.25 (19) | 4.76 s | 23.03 s | 28.89 s | 56.96 s |
+| 70 | 13.20 (21) | 6.40 s | 34.87 s | 46.26 s | 87.80 s |
+| 80 | 14.38 (24) | 8.27 s | 54.76 s | 66.12 s | 129.42 s |
+| 100 | 17.13 (26) | 14.99 s | 120.12 s | 174.80 s | 310.23 s |
+
+Varying one factor at a time ruled out the other candidates:
+
+- **Worker pool.** At $N = 40$, 10 workers cut runtime 4.3× against one worker (96.80 s to 22.36 s).
+- **BLAS threads.** Setting `VECLIB_MAXIMUM_THREADS`, `OMP_NUM_THREADS` and `OPENBLAS_NUM_THREADS` to 1 changed total time by −12% at $N = 80$ (113.78 s vs 129.42 s) and +20% at $N = 100$ (370.91 s vs 310.23 s). Thread oversubscription is not the cause of the super-cubic growth.
+- **Series length.** Halving the sample to 1,300 dates at $N = 80$ halved total time (63.38 s vs 129.42 s).
+- **Conditioning set size.** Setting all parent sets to empty at $N = 80$ cut total time 5.4 times, from 113.78 s to 20.99 s, and MCI fit dropped 5.8 times, from 39.29 s to 6.80 s. On correlated 3-factor plus AR(1) data at $N = 80$, PC1 pruned to 4.54 mean parents and finished in 48.64 s (2.7 times faster than white noise).
+
+The limiting factor is **MCI conditioning in Tigramite's `ParCorr`**, not PC1 (which takes only 5–8% of runtime). Because PC1 tests $5N$ candidate lags at an unadjusted `pc_alpha = 0.05`, it retains about $0.18N$ parents per member even on noise. Each of the $5N(N - 1)$ directed links then runs two `np.linalg.lstsq` (SVD) regressions of width $k = |P(X)| + |P(Y)| \approx 0.36N$, costing $O(T k^2)$ each. The pipeline repeats MCI five times: once for the fit and four times for the three stability periods and the hold-out stretch (those four stretches take 51–56% of total time). Total work therefore scales as $O(T N^2 k^2) \approx O(T N^{3.5\text{–}4})$, rising 13.9× from 40 to 100 members and projecting over 2 hours at 258 daily members. With the Granger screen, daily PCMCI runs up to 100–150 screened members finish in 5–25 minutes on a 10-core machine, well under the one-hour target.

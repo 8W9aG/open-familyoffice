@@ -1,0 +1,23 @@
+name: Long-only trend, equity, credit and crypto sleeves under hierarchical risk parity
+description: "A revision of hierarchical-risk-parity (draw-1208184208) in the same family. It drops the three rejected sleeves (time-series-momentum, bond-risk-premia, crypto-momentum) and two of the three SPY-only sleeves (equity-premium-timing, macro-cues). It weights four long-only strategies by hierarchical risk parity (López de Prado, 2016) over 120 trailing daily bars: time-series-momentum-long-nofut (nine ETFs and currency pairs, monthly), volatility-managed-spy (SPY, monthly), hyg-lending-standards (HYG, quarterly) and crypto-vol-managed (BTC-USD and ETH-USD, quarterly). It acts monthly. Orders are netted across sleeves before costs."
+status: prelive
+weighting: hrp
+window: 120
+strategies:
+  - strategy: time-series-momentum-long-nofut
+  - strategy: volatility-managed-spy
+  - strategy: hyg-lending-standards
+  - strategy: crypto-vol-managed
+wanted:
+  - dataset: ice-bofa-us-high-yield-total-return
+    provider: "ICE Data Indices"
+    access: paid
+    adds: "Daily US high-yield corporate bond total returns from 1986, before HYG's start in 2007."
+    expected: "The credit sleeve could take part in the 2000-2002 downturn, so the tree has three sleeves and not two for the first fourteen years."
+    impact: high
+  - dataset: japan-call-rate
+    provider: "Bank of Japan"
+    access: free
+    adds: "A Japanese short rate for the 1990s, before the registered 3-month rate is known."
+    expected: "USDJPY would earn its carry in the 659 held periods that have none now, so the trend sleeve's early return would be measured in full."
+    impact: low

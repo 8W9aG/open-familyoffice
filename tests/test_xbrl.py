@@ -286,6 +286,22 @@ def test_a_fractional_quarter_keeps_its_cents():
     assert xbrl.quarters(doc, "dividends_per_share_q")[-1] == ("2023-06-30", "2023-08-01", 0.25)
 
 
+def test_dividends_paid_fill_in_where_a_filing_tags_none_declared():
+    declared = [_fact("2022-12-31", "2023-02-15", 1.00, "2022-01-01")]
+    paid = [
+        _fact("2022-12-31", "2023-02-15", 0.95, "2022-01-01"),  # declared wins the same filing
+        _fact("2023-12-31", "2024-02-15", 1.10, "2023-01-01"),  # the only value for 2023
+    ]
+    concepts = {
+        "CommonStockDividendsPerShareCashPaid": {"units": {"USD/shares": paid}},
+        "CommonStockDividendsPerShareDeclared": {"units": {"USD/shares": declared}},
+    }
+    assert xbrl.facts({"facts": {"us-gaap": concepts}}, "dividends_per_share") == [
+        ("2022-12-31", "2023-02-15", 1.00),
+        ("2023-12-31", "2024-02-15", 1.10),
+    ]
+
+
 # The quality score's fields (#589)
 
 QUALITY = {

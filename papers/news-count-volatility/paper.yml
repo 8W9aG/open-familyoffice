@@ -4,6 +4,10 @@ authors:
 - name: Will Sackfield
 - name: Open Family Office
 date-released: '2026-12-05'
-version: preprint
+version: '1.0'
 url: https://open-familyoffice.com/research/news-count-volatility/index.html
 repository-code: https://github.com/8W9aG/open-familyoffice
+identifiers:
+- type: other
+  value: sha256:4d0fc6e2fb6240b16f8204866c86f8ad2635146885eac7e5b441850852f15461
+  description: SHA-256 of the published text above its addenda, and of its results files

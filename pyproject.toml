@@ -40,6 +40,7 @@ open-familyoffice = "open_familyoffice.cli:main"
 dev = [
     "diff-cover>=9.2",
     "interrogate>=1.7.0",
+    "lightgbm==4.7.0",  # scripts/metalabel_model.py (#1430); the hourly tick never fits a model
     "mcp>=2.0",
     "modal==1.6.4",  # tests/test_modal_app.py imports the app; the same pin as the modal group
     "mypy>=1.13",
@@ -85,7 +86,7 @@ linear_team = "OFO"
 maintainer = "8W9aG"
 hf_dataset = ""
 paper_meta = "paper.yml"  # each paper's metadata, with no citation file (no Zenodo)
-generated = ["registry/strategy.schema.json"]
+generated = ["registry/strategy.schema.json", "registry/graphs/*.json"]
 roadmap_project = 3  # the maintainer's GitHub project "Open Family Office Roadmap"
 # The units' pages that the accessibility check opens: each index, and a unit's page.
 a11y_pages = ["datasets/index.html", "datasets/*.html", "tickers/index.html", "tickers/*.html", "graph/index.html",

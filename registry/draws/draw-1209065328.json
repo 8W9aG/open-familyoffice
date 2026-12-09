@@ -1,0 +1,34 @@
+{
+  "id": "draw-1209065328",
+  "drawn_at": "2026-12-09T06:53:28.745911+00:00",
+  "seed": 745911,
+  "kind": "strategies",
+  "mode": "explore",
+  "market": "crypto",
+  "horizon": "daily",
+  "unit": null,
+  "notes": [],
+  "redraws": [
+    "market futures options: no registered dataset prices it"
+  ],
+  "suggestions": {
+    "tickers": [
+      "FIL-USD",
+      "BITO",
+      "ETH-USD",
+      "BTC-USD"
+    ],
+    "datasets": [
+      "coinbase-exchange",
+      "yahoo-finance"
+    ],
+    "signals": [
+      "sec-narrative",
+      "kalshi",
+      "norgate-futures",
+      "sec-text",
+      "databento-cme"
+    ]
+  },
+  "branch": "experiment/draw-1209065328"
+}

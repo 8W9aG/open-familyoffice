@@ -179,9 +179,9 @@ def resized(policy: Policy, carry: Mapping[str, Any], horizon: str | None) -> Po
 
     Args:
         policy: Buy and hold's policy, which returns the drifted weights after the start.
-        carry: The pairs: the market's carry (``Market.carry``), by ticker.
-        horizon: How often a pair is resized: one of ``schedule.HORIZONS``. None or an hourly
-            horizon resizes it once a day.
+        carry: The unfunded tickers: pairs (``Market.carry``) and futures (``Market.multipliers``).
+        horizon: How often an unfunded ticker is resized: one of ``schedule.HORIZONS``. None or
+            an hourly horizon resizes it once a day.
 
     Returns:
         The policy.

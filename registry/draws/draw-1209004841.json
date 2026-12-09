@@ -1,0 +1,17 @@
+{
+  "id": "draw-1209004841",
+  "drawn_at": "2026-12-09T00:48:41.478031+00:00",
+  "seed": 478031,
+  "kind": "portfolios",
+  "mode": "revise",
+  "market": "commodities",
+  "horizon": "daily",
+  "unit": "commodities-daily-tsmom-vix-equal",
+  "notes": [],
+  "redraws": [
+    "market futures options: no registered dataset prices it",
+    "market options: no registered dataset prices it"
+  ],
+  "suggestions": {},
+  "branch": "experiment/draw-1209004841"
+}

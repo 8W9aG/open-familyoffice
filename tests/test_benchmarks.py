@@ -413,3 +413,160 @@ def test_aligned_market_carries_hourly_closes_onto_daily_times_by_time_not_date(
     assert found is not None
     # At 05:00 a day's own closes are still to come, so it holds the day before's last close.
     assert [found.closes["SPY"].get(t) for t in m.times] == [None, 20.0, 21.0, 22.0]
+
+
+def _dividend_spy_records(
+    days: int = 120, growth: float = 0.002
+) -> tuple[units.Registry, units.Strategy, dict]:
+    """Synthetic SPY with dividends and a 10-day pay lag, so buy-and-hold drifts (#1903)."""
+    reg, strat = _reg({"SPY": "equities"}, traded=("SPY",))
+    pay_src = units.Source(paydates.DATASET, "SPY")
+    spy = replace(reg.tickers["SPY"], sources=(*reg.tickers["SPY"].sources, pay_src))
+    av = replace(reg.datasets["prices"], id=paydates.DATASET)
+    reg = replace(reg, datasets={**reg.datasets, paydates.DATASET: av},
+                  tickers={**reg.tickers, "SPY": spy})  # fmt: skip
+    bars, lags = [], []
+    price = 100.0
+    for d in range(days):
+        div = 0.0
+        if d > 0 and d % 20 == 0:
+            div = price * 0.03  # 3% dividend paid 10 days later into cash
+            t = (datetime(2024, 1, 1, tzinfo=UTC) + timedelta(days=d)).isoformat()
+            lags.append({"time": t, "seen_at": t, "values": {paydates.PAY_LAG: 10.0}})
+        bars.append(_line(d, price, dividend=div))
+        price *= 1 + growth
+    return reg, strat, {units.Source("prices", "SPY"): bars, pay_src: lags}
+
+
+def test_constant_weight_one_spy_has_zero_excess_over_new_primary_benchmark():
+    from open_familyoffice.harness import CAPITAL, benchmark_runs, simulate, strategy_market
+    from open_familyoffice.one_over_n import total_return
+
+    reg, strat, recs = _dividend_spy_records(days=120, growth=0.002)
+    m = strategy_market(reg, recs, strat, AT, Settings(FREE))
+    hold = simulate(m, benchmarks.buy_and_hold(["SPY"], m), FREE, CAPITAL)
+    rebalanced = simulate(m, benchmarks.reset(["SPY"], m, "daily"), FREE, CAPITAL)
+    # Buy-and-hold leaves paid dividends in cash so its weight falls below 1 and it trails reset.
+    assert hold.held[-1]["SPY"] < 0.90
+    expected_hold = math.prod(1 + r for r in hold.returns) - 1
+    assert total_return(hold) == pytest.approx(expected_hold)
+    assert total_return(rebalanced) > total_return(hold)
+    runs = benchmark_runs(m, ["SPY"], FREE, CAPITAL, "daily")
+    assert runs == [rebalanced, hold]
+    assert runs.check.name == "benchmark" and runs.check.passed is True
+    assert "reset (daily)" in runs.check.reason
+    assert f"buy and hold {total_return(hold):+.1%}" in runs.check.reason
+    assert f"reset daily {total_return(rebalanced):+.1%}" in runs.check.reason
+    # SPY at constant weight 1 reset daily earns ~0 mean excess before costs over primary benchmark.
+    res = evaluate(reg, recs, strat, lambda _d, _n: {"SPY": 1.0}, AT, Settings(FREE, seed=1))
+    assert res.verdict != "paper trade"
+    assert res.metrics["excess after tax"].value == pytest.approx(0.0, abs=1e-12)
+    check = next(c for c in res.checks if c.name == "benchmark")
+    assert check == runs.check
+
+
+def test_harder_of_two_picks_buy_and_hold_when_it_beats_reset_or_ties():
+    from open_familyoffice import one_over_n
+    from open_familyoffice.harness import CAPITAL, benchmark_runs, simulate, strategy_market
+    from open_familyoffice.one_over_n import total_return
+
+    # Falling dividend payer: keeping dividends in cash beats reinvesting them.
+    reg, strat, recs = _dividend_spy_records(days=120, growth=-0.003)
+    m = strategy_market(reg, recs, strat, AT, Settings(FREE))
+    hold = simulate(m, benchmarks.buy_and_hold(["SPY"], m), FREE, CAPITAL)
+    rebalanced = simulate(m, benchmarks.reset(["SPY"], m, "daily"), FREE, CAPITAL)
+    assert total_return(hold) > total_return(rebalanced)
+    runs = benchmark_runs(m, ["SPY"], FREE, CAPITAL, "daily")
+    assert runs == [hold, rebalanced]
+    assert "the verdict read buy and hold (" in runs.check.reason
+
+    # Exact tie (no dividends, 1 ticker): buy and hold stays primary.
+    flat_m = market({"A": [_line(d, 100.0 + d) for d in range(5)]}, AT)
+    tied = one_over_n.pair_runs(flat_m, ["A"], FREE, CAPITAL)
+    assert tied == benchmark_runs(flat_m, ["A"], FREE, CAPITAL)
+    assert "the verdict read buy and hold (" in tied.check.reason
+    assert "reset daily" in tied.check.reason
+
+
+def test_reset_policy_respects_horizon_charges_costs_and_ignores_late_listings():
+    from open_familyoffice.harness import CAPITAL, Market, simulate
+
+    # 30 and 31 Jan, then 1 and 2 Feb: monthly reset acts on 1 Feb only.
+    times = [
+        datetime(2024, 1, 30, tzinfo=UTC),
+        datetime(2024, 1, 31, tzinfo=UTC),
+        datetime(2024, 2, 1, tzinfo=UTC),
+        datetime(2024, 2, 2, tzinfo=UTC),
+    ]
+    closes = {
+        "A": {t: 100.0 * (1.2**i) for i, t in enumerate(times)},
+        "B": dict.fromkeys(times, 100.0),
+        "LATE": {t: 50.0 for t in times[2:]},  # lists in Feb: never added by reset
+    }
+    m = Market(times, closes, {k: {} for k in closes}, {k: {} for k in closes})
+    fee = CostModel("flat", lambda *_a: 5.0, "https://example.org/", "2026-01-01", "direct")
+    monthly = simulate(m, benchmarks.reset(["A", "B", "LATE"], m, "monthly"), fee, CAPITAL)
+    # Day 0 buys A and B (2 fills); Day 1 drifts (no reset); Day 2 (1 Feb) resets A and B (2 fills).
+    assert monthly.held[0] == pytest.approx({"A": 0.5, "B": 0.5})
+    assert monthly.held[1]["A"] > 0.5 and monthly.held[1]["B"] < 0.5
+    assert monthly.held[2] == pytest.approx({"A": 0.5, "B": 0.5})
+    assert all("LATE" not in h for h in monthly.held)
+    assert len(monthly.trades) == 4 and monthly.costs == pytest.approx(20.0)
+    # Without a market argument, reset shares equally among all passed tickers.
+    assert benchmarks.reset(["A", "B"])(times[0], {}) == {"A": 0.5, "B": 0.5}
+
+
+def test_named_ticker_benchmark_gets_pair_and_check_while_cash_stays_single():
+    reg, strat, recs = _dividend_spy_records(days=60, growth=0.002)
+    aaa = units.Ticker("AAA", "AAA", "equities", "X", True, "USD", (units.Source("prices", "AAA"),))
+    reg = replace(reg, tickers={**reg.tickers, "AAA": aaa})
+    recs[units.Source("prices", "AAA")] = _series([100.0 * (1.001**d) for d in range(60)])
+
+    named = replace(strat, tickers=("AAA",), benchmark="SPY")
+    res_named = evaluate(reg, recs, named, lambda _d, _n: {"AAA": 1.0}, AT, Settings(FREE, seed=1))
+    check = next(c for c in res_named.checks if c.name == "benchmark")
+    assert check.passed is True and "reset (daily)" in check.reason
+    assert "1/N: a year" not in res_named.metrics
+    assert not any(c.name == "benchmark tickers" for c in res_named.checks)
+    # Competitor (SPY) matches the named benchmark (SPY), so excess matches primary benchmark.
+    assert res_named.metrics["excess over competitor"].value == pytest.approx(
+        res_named.metrics["excess after tax"].value
+    )
+
+    cash_strat = replace(strat, tickers=("AAA",), benchmark="cash")
+    res_cash = evaluate(
+        reg, recs, cash_strat, lambda _d, _n: {"AAA": 1.0}, AT, Settings(FREE, seed=1)
+    )
+    assert not any(c.name == "benchmark" for c in res_cash.checks)
+    # Competitor is still SPY, simulated through _single_run (harder of buy-and-hold and reset).
+    assert res_cash.metrics["excess over competitor"].value == pytest.approx(
+        res_named.metrics["excess over competitor"].value
+    )
+
+
+def test_ticker_runs_passes_bar_horizon_to_aligned_market(monkeypatch):
+    reg, strat = _reg({"AAA": "equities", "SPY": "equities"}, benchmark="SPY", traded=("AAA",))
+    strat = replace(strat, horizon="hourly")
+    m = market({"AAA": _series([100.0, 101.0, 102.0])}, AT)
+    seen: list[str] = []
+
+    def spy_align(r, recs, ticker, mkt, at, settings, bars="daily"):
+        seen.append(bars)
+
+    monkeypatch.setattr(benchmarks, "aligned_market", spy_align)
+    assert benchmarks._ticker_runs(reg, {}, "SPY", m, AT, Settings(FREE), "hourly") is None
+    assert seen == ["hourly"]
+
+
+def test_rolling_volatility_forces_exact_zero_on_a_flat_window_among_varying_windows():
+    from open_familyoffice.harness import Market
+
+    # Three identical returns give std ~1.36e-16 without the axis=1 guard.
+    # A trailing 0% return gives the full 2D window matrix non-zero ptp.
+    times = [datetime(2024, 1, 1 + i, tzinfo=UTC) for i in range(5)]
+    closes = {"A": dict.fromkeys(times, 100.0)}
+    divs = {"A": {times[1]: 68.0, times[2]: 68.0, times[3]: 68.0}}
+    m = Market(times, closes, divs, {"A": {}})
+    _steps, full_stds = benchmarks._rolling_volatility(["A"], m, 3)
+    assert full_stds["A"][0] == 0.0
+    assert full_stds["A"][1] > 0.0

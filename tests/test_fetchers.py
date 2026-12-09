@@ -34,6 +34,7 @@ from open_familyoffice import (
 )
 from open_familyoffice import alpha_vantage_prices as alpha_vantage_prices_module
 from open_familyoffice import fred as fredapi
+from open_familyoffice.data.macro import cleveland_nowcast
 from open_familyoffice.fetchers import (
     FETCHERS,
     FetchSkipped,
@@ -369,6 +370,7 @@ def test_each_dataset_of_the_registry_has_a_fetcher():
             "alpha-vantage-prices": fetchers.alpha_vantage_prices,
             "cftc-cot": cot.pull, "alpha-vantage-intraday": alpha_vantage_intraday.fetch,
             "gdelt": gdelt.kept, "international-results": cups.fetch,
+            "cleveland-fed-nowcast": cleveland_nowcast.fetch,
             } == FETCHERS | {
                 "sec-insiders": None, "sec-13f": None, "spinco-prices": None,
                 "sec-text": None, "sec-narrative": None, "spinco-prices-av": None}  # fmt: skip
@@ -569,6 +571,9 @@ def test_alpha_vantage_is_skipped_when_the_reply_has_no_data(av):
     with pytest.raises(FetchSkipped, match="^no data: We have detected") as caught:
         alpha_vantage("IBM", "daily", None)
     assert len(str(caught.value)) == len("no data: ") + 200
+    av["reply"] = {"Note": "slow down", "Information": "try later"}
+    with pytest.raises(FetchSkipped, match="^no data: slow down try later$"):
+        alpha_vantage("IBM", "daily", None)
 
 
 @pytest.mark.parametrize("key", [None, ""])
@@ -653,7 +658,9 @@ def test_redact_hides_each_set_key(monkeypatch):
     monkeypatch.delenv("FRED_API_KEY")
     monkeypatch.setenv("ALPHA_VANTAGE_API_KEY", "zz9")
     assert web.redact("apikey=zz9") == "apikey=***"
-    assert web.KEYS == ("FRED_API_KEY", "ALPHA_VANTAGE_API_KEY")
+    monkeypatch.setenv("MUSE_API_KEY", "mm7")
+    assert web.redact("Bearer mm7") == "Bearer ***"
+    assert web.KEYS == ("FRED_API_KEY", "ALPHA_VANTAGE_API_KEY", "MUSE_API_KEY")
 
 
 def test_a_code_that_isn_t_a_redirect_keeps_its_response_in_the_error():

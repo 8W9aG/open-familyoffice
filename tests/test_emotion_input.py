@@ -235,3 +235,42 @@ def test_a_reader_keeps_the_gdelt_bars_that_the_store_holds():
     # pull-gdelt writes every ticker's series at once, so one series' fetch adds nothing.
     assert FETCHERS[gdelt.DATASET] is gdelt.kept
     assert gdelt.kept("AAPL", "hourly", "2026-12-01T00:00:00+00:00") == []
+
+
+def test_on_bars_window_boundaries():
+    start = datetime(2025, 1, 1, tzinfo=UTC)
+    data = strategies.Data(_registry(), {PX["A"]: _closes(start, 3)})
+    # Window fills exactly at cutoff and a jump lands at cutoff: keeps the last bar.
+    cutoff = start + 3 * DAY
+    at_cutoff = cutoff.timestamp()
+    before_full = (start + timedelta(hours=12)).timestamp()
+    kept = emotion_reads.News(
+        [],
+        jumps={"fear": [(before_full, 3.0), (at_cutoff, 5.0)]},
+        full={"fear": at_cutoff},
+    )
+    with pytest.MonkeyPatch.context() as mp:
+        mp.setattr(emotion_reads, "news", lambda ctx: kept)
+        ctx = Context(data, ("A",), {}, "A", cutoff)
+        assert emotion_reads.on_bars(ctx, "fear") == [5.0]
+        # Window fills strictly after cutoff: no bar is eligible yet.
+        kept.full["fear"] = (start + 4 * DAY).timestamp()
+        assert emotion_reads.on_bars(ctx, "fear") == []
+
+
+def test_records_public_and_known_times_rules():
+    from open_familyoffice import records as rec
+
+    # KNOWN short-circuits seen_at parsing and is never pulled earlier by backfill delay.
+    t0 = "2025-01-01T00:00:00+00:00"
+    t0_ts = datetime.fromisoformat(t0).timestamp()
+    later = (datetime(2025, 1, 10, tzinfo=UTC)).timestamp()
+    with_known = {"time": t0, "seen_at": "not-a-timestamp", "values": {KNOWN: later}}
+    assert rec.public(with_known) == later
+    assert rec.known_times([with_known], delay=None) == [(later, with_known)]
+    assert rec.known_times([with_known], delay=DAY) == [(later, with_known)]
+    # Only the first un-stamped line for a time uses the backfill delay; a revision uses seen_at.
+    first = {"time": t0, "seen_at": "2025-01-10T00:00:00+00:00", "values": {"v": 1.0}}
+    rev = {"time": t0, "seen_at": "2025-01-11T00:00:00+00:00", "values": {"v": 2.0}}
+    rev_ts = datetime(2025, 1, 11, tzinfo=UTC).timestamp()
+    assert rec.known_times([first, rev], delay=DAY) == [(t0_ts + 86400.0, first), (rev_ts, rev)]

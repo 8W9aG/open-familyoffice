@@ -11,7 +11,8 @@ A Polymarket market has two outcomes, such as Up and Down. Here its first outcom
 A contract strategy can also read signals: the series that its spec's ``datasets`` names,
 such as FRED's GDPNow nowcast. At each decision, ``step`` gets each signal's bars as they
 were known then. They are in ``params[SIGNALS]``, by each signal's :class:`Source`
-(:func:`signal_records`, :func:`with_signals`).
+(:func:`signal_records`, :class:`SignalFeed`). An hourly strategy gets a signal's hourly bars,
+such as Bitcoin's from Coinbase, each from the end of its hour.
 """
 
 from __future__ import annotations
@@ -22,13 +23,16 @@ import importlib
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, replace
 from datetime import UTC, datetime, timedelta
+from pathlib import Path
 from typing import Any
 
 from open_familyoffice import kalshi, polymarket
-from open_familyoffice.fetchers import BACKFILL
+from open_familyoffice.fetchers import backfill
 from open_familyoffice.prediction_series import PAYOUT
-from open_familyoffice.records import known_lines
+from open_familyoffice.records import known_times
+from open_familyoffice.schedule import DAILY
 from open_familyoffice.store import Bar, Store
+from open_familyoffice.strategies import bars_of
 from open_familyoffice.units import PREDICTION, Registry, Source, Strategy
 
 YES, NO = "yes", "no"  # the two sides of a contract
@@ -37,6 +41,7 @@ DATASETS = (kalshi.DATASET, polymarket.DATASET)  # the venues that the replay re
 # The share of each matched trade that reverts on-chain, by dataset (#1752). None at Kalshi.
 HAIRCUTS = {polymarket.DATASET: polymarket.REVERT_HAIRCUT}
 SIGNALS = "signals"  # the key of the signals' bars in the params that step gets
+_STRATEGIES = Path(__file__).parent / "strategies"  # root folder of strategy modules
 
 
 @dataclass(frozen=True)
@@ -238,41 +243,93 @@ Signals = Mapping[Source, Sequence[dict[str, Any]]]  # each signal's stored line
 
 
 def signal_records(store: Store, strategy: Strategy) -> dict[Source, list[dict[str, Any]]]:
-    """Each signal's stored lines, for :func:`with_signals`.
+    """Each signal's stored lines, for :class:`SignalFeed`.
 
     Args:
         store: The store with each signal's series.
-        strategy: The strategy. Its signals are the series that its ``datasets`` names.
+        strategy: The strategy. Its signals are the series that its ``datasets`` names, at the
+            bars that its horizon reads (:func:`strategies.bars_of`).
 
     Returns:
         Each signal's series and lines.
     """
-    return {s: store.records(s) for s in strategy.datasets}
+    return {s: store.records(s, bars_of(s, strategy.horizon)) for s in strategy.datasets}
 
 
-def with_signals(params: Mapping[str, Any], records: Signals, at: datetime) -> Mapping[str, Any]:
-    """The params that ``step`` gets at ``at``: the spec's, with each signal as known at ``at``.
+class SignalFeed:
+    """The signals' bars as they were known at each decision, for decisions in time order.
 
     A line is known from its ``known`` time, such as a FRED vintage's. A line with none is
     known from its ``seen_at``. A back-filled line can be known earlier: at its own time plus
-    its dataset's delay (``fetchers.BACKFILL``). This is :func:`records.known_lines`' rule.
+    its dataset's delay (``fetchers.backfill``). This is :func:`records.known_times`' rule. For
+    each time, the line that became known last wins.
+
+    A replay decides at thousands of hours, and an hourly series has about 100,000 lines. So
+    the feed sorts the lines once, by when they became known. Each decision then adds only the
+    lines that are new since the last one.
+    """
+
+    def __init__(self, records: Signals, bars: str = DAILY) -> None:
+        """Sort each signal's lines by when they became known.
+
+        Args:
+            records: Each signal's lines, from :func:`signal_records`.
+            bars: The bars of the strategy's horizon (``schedule.bar_horizon``). They choose
+                each dataset's delay: an hourly Coinbase bar is known an hour after its start,
+                and a daily one a day after it.
+        """
+        delays = backfill(bars)
+        self._waiting = {  # the newest first, so that pop() gives the next line
+            source: sorted(known_times(list(lines), delays.get(source.dataset)),
+                           key=lambda pair: pair[0])[::-1]
+            for source, lines in records.items()
+        }  # fmt: skip
+        self._times: dict[Source, list[str]] = {s: [] for s in records}
+        self._bars: dict[Source, list[Bar]] = {s: [] for s in records}
+
+    def params(self, params: Mapping[str, Any], at: datetime) -> Mapping[str, Any]:
+        """The params that ``step`` gets at ``at``: the spec's, with each signal as known then.
+
+        Args:
+            params: The spec's parameters.
+            at: The time of the decision. It can't be before the last call's.
+
+        Returns:
+            ``params`` itself when there is no signal. Else a copy with :data:`SIGNALS`: each
+            signal's series and its bars known at ``at``, in time order.
+        """
+        if not self._waiting:
+            return params
+        cutoff = at.timestamp()
+        for source, waiting in self._waiting.items():
+            times, bars = self._times[source], self._bars[source]
+            while waiting and waiting[-1][0] <= cutoff:
+                line = waiting.pop()[1]
+                bar = Bar(line["time"], line["values"])
+                k = bisect.bisect_left(times, bar.time)
+                if k < len(times) and times[k] == bar.time:
+                    bars[k] = bar  # a revision
+                else:
+                    times.insert(k, bar.time)
+                    bars.insert(k, bar)
+        # A copy of each list, so that a step that changes one can't change a later decision.
+        return {**params, SIGNALS: {s: list(bars) for s, bars in self._bars.items()}}
+
+
+def with_signals(params: Mapping[str, Any], records: Signals, at: datetime,
+                 bars: str = DAILY) -> Mapping[str, Any]:  # fmt: skip
+    """The params that ``step`` gets at one decision, from a new :class:`SignalFeed`.
 
     Args:
         params: The spec's parameters.
         records: Each signal's lines, from :func:`signal_records`.
         at: The time of the decision.
+        bars: The bars of the strategy's horizon, as :class:`SignalFeed` takes them.
 
     Returns:
-        ``params`` itself when there is no signal. Else a copy with :data:`SIGNALS`: each
-        signal's series and its bars known at ``at``, in time order.
+        The params, from :meth:`SignalFeed.params`.
     """
-    if not records:
-        return params
-    found = {}
-    for source, lines in records.items():
-        known = known_lines(list(lines), at, BACKFILL.get(source.dataset))
-        found[source] = [Bar(t, known[t]["values"]) for t in sorted(known)]
-    return {**params, SIGNALS: found}
+    return SignalFeed(records, bars).params(params, at)
 
 
 def venues_of(registry: Registry, strategies: Sequence[Strategy]) -> dict[Source, str]:
@@ -362,6 +419,9 @@ def load(store: Store, sources: Sequence[Source], at: datetime,
 def step_for(strategy: Strategy) -> StepFn | None:
     """The ``step`` function of a contract strategy's module in ``strategies/``.
 
+    Searches ``open_familyoffice/strategies/`` and its subpackages so contract
+    strategies can live in topic subpackages (#1518, #2163).
+
     Args:
         strategy: The strategy.
 
@@ -369,9 +429,10 @@ def step_for(strategy: Strategy) -> StepFn | None:
         Its ``step``, or None when it has no module.
     """
     name = strategy.id.replace("-", "_")
-    try:
-        module: Any = importlib.import_module(f"open_familyoffice.strategies.{name}")
-    except ModuleNotFoundError:
+    found = next(_STRATEGIES.rglob(f"{name}.py"), None)
+    if found is None:
         return None
+    rel = ".".join(found.relative_to(_STRATEGIES).with_suffix("").parts)
+    module: Any = importlib.import_module(f"open_familyoffice.strategies.{rel}")
     fn: StepFn | None = getattr(module, "step", None)
     return fn

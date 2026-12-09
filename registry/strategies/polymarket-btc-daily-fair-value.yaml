@@ -1,0 +1,37 @@
+name: Buy the side of Polymarket's daily Bitcoin markets that Bitcoin's own price says is too cheap
+description: "Portnaya (2026) finds that Polymarket's Bitcoin markets stay some cents away from the value that Bitcoin's options imply, for hours. Polymarket's daily markets ask whether Bitcoin's price at noon New York time is above its price at noon the day before. Each hour, from Coinbase's hourly closes, the rule takes Bitcoin's move since the first noon, its volatility over the last 168 hours and the hours left. They give a chance of Up. When a side last traded 5c or more below its chance, in the last hour and at 10c to 90c, it buys that side with 5% of the bankroll, as a taker who pays Polymarket's fee. It holds the contract to its resolution. The benchmark is cash. It is prelive: it trades nothing until promoted."
+horizon: hourly
+status: prelive
+tickers: [POLYMARKET-BTC-DAILY]
+datasets:
+  - {dataset: coinbase-exchange, symbol: BTC-USD}
+benchmark: cash
+parameters:
+  lookback: 168
+  fresh: 1
+  gap: 0.05
+  low: 0.10
+  high: 0.90
+  stake: 0.05
+source:
+  cite: Portnaya (2026)
+  published: 2026-06-17
+wanted:
+  - dataset: Bitcoin option prices by strike and expiry
+    provider: Deribit
+    access: paid
+    adds: "The volatility that Bitcoin's options imply to each noon, in place of the last week's realised volatility."
+    expected: "A chance that knows of quiet weekends and coming releases. Here the last price had a better Brier score (0.178) than the chance (0.182), and the side bought won 7.6 points less often than its chance."
+    impact: high
+  - dataset: historical order book
+    provider: a third-party archive of Polymarket's order book
+    access: paid
+    adds: "The best bid and ask with their sizes at each hour, in place of a last trade up to an hour old."
+    expected: "A gap read from a price that can be traded. Here the fills cost about 2c more than the last trade, of a mean gap of 6.8c."
+    impact: high
+  - dataset: Bitcoin's minute bars from Binance, the markets' resolution source
+    provider: Binance
+    access: free
+    adds: "The BTC/USDT price at each noon and at each decision, from the venue that resolves the markets."
+    expected: "The right price to beat. Coinbase's direction differs from the payout in 15 of 626 markets."
+    impact: low

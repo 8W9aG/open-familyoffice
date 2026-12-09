@@ -106,10 +106,11 @@ _.saw_future  # unused attribute (open_familyoffice/harness.py)
 # The calibration paper (#5): fields that asdict() writes and the SVG renderer reads.
 _.experiment  # unused variable (scripts/calibrate_evaluator.py): written to results.jsonl
 _.motion  # unused attribute (scripts/paper_figures.py): Figure.render reads it
-# The tearsheet (#236): the templates read these.
+# The tearsheet (#236, #1350): the templates read these.
 _.series  # unused variable (open_familyoffice/evaluation.py)
 _.underwater  # unused variable (open_familyoffice/tearsheet.py)
 _.equity  # unused variable (open_familyoffice/tearsheet.py)
+_.fan  # unused variable (open_familyoffice/charts/monte_carlo.py): templates/_tearsheet.html
 # The haircut (#94): the harness (#87) and the verdict (#12) will call them.
 _.haircut  # unused function (open_familyoffice/haircut.py)
 _.hurdle  # unused function (open_familyoffice/haircut.py)
@@ -133,6 +134,8 @@ _.normality  # unused variable (open_familyoffice/econometrics.py)
 
 # The part of modal.Volume that the deploy's copy of the store uses (#300).
 recursive  # unused variable (scripts/store_from_volume.py): Volume.listdir's keyword, in a Protocol
+local_file  # unused variable (scripts/upload_graph.py): UploadBatch.put_file's arg, in a Protocol
+force  # unused variable (scripts/upload_graph.py): Volume.batch_upload's keyword, in a Protocol
 
 # The dependency graph (#187): the first graph's build and the strategies' edges will call them.
 _.usable  # unused property (open_familyoffice/graph.py)
@@ -172,3 +175,8 @@ _.rotate  # unused function (scripts/fomc_overlay_model.py)
 _.scenario_values  # unused variable (open_familyoffice/dcf.py)
 _.revenue_bucket  # unused function (open_familyoffice/dcf.py)
 _.score_stories  # unused function (open_familyoffice/dcf.py)
+# Research report fields read only by the ticker page and index templates (#1706).
+_.written_date  # unused variable (open_familyoffice/research/reports.py): templates/_ticker.html
+_.report_quarter  # unused variable (open_familyoffice/ticker_index.py): templates/_tickers.html
+# Public Form 10 reader kept alongside _spinco_docs (#803, #880).
+_.spinco  # unused function (open_familyoffice/spinoffs.py)

@@ -1,0 +1,18 @@
+name: Back the outcome that a division's odds have underrated for two years
+description: "On the Bundesliga (D1), the 2. Bundesliga (D2), Ligue 2 (F2), Serie B (I2) and the Segunda Division (SP2). For each division and each outcome (home win, draw, away win), it divides the number of times the outcome came by the sum of its margin-free probabilities, over the division's matches of the last 730 days. The probabilities are 1 / best pre-match odds among the individual bookmakers in football-data's files (not the Avg or Max summaries, and not the Betfair exchange), divided by their sum over the three outcomes. It measures the ratios again every 90 days, once the window has 500 matches. It bets one unit, 1% of the bankroll, at the best price on each outcome whose ratio is above the match's sum of 1 / best odds. The rule is this unit's own, after the finding that odds followed the fall of the home advantage in 2020 late. The benchmark is cash. It is prelive: it trades nothing until promoted."
+horizon: quarterly
+status: prelive
+tickers: [D1, D2, F2, I2, SP2]
+benchmark: cash
+parameters:
+  window_days: 730
+  refit_days: 90
+  min_matches: 500
+  unit_stake: 0.01
+wanted:
+  - dataset: football-match-attendance
+    provider: transfermarkt.com or worldfootball.net match reports
+    access: free
+    adds: The attendance and stadium capacity of each match in the five divisions
+    expected: Shows a cause of a change in home advantage when it happens, not two years of results later, so the rule doesn't bet the noise of a division's outcome counts
+    impact: low

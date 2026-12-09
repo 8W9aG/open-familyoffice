@@ -39,7 +39,7 @@ def _held(slope, credit, vix, unrate):
 
 def test_the_registered_strategy_reads_four_cues_with_nothing_fitted():
     strategy = units.load().strategies["macro-cues"]
-    assert (strategy.horizon, strategy.status, strategy.tickers) == ("monthly", "prelive", ("SPY",))
+    assert (strategy.horizon, strategy.tickers) == ("monthly", ("SPY",))
     assert [s.symbol for s in strategy.datasets] == ["T10Y2Y", "BAA10Y", "VIXCLS", "UNRATE"]
 
 

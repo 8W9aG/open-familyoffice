@@ -239,3 +239,33 @@ def test_labels_refuse_a_bad_step_or_first():
 
 def test_the_defaults_are_fixed_before_any_run():
     assert (conditions.STATES, conditions.REFIT, conditions.FIRST) == (4, 63, 252)
+
+
+@pytest.mark.parametrize("memory", [False, True])
+def test_each_period_s_probabilities_are_its_last_refit_s_filter_up_to_it(memory):
+    rows, _ = _two_regimes(150)
+    found = conditions.probabilities(rows, memory, k=2, first=50, step=30)
+    assert found[:50] == [None] * 50
+    model = None
+    for r in range(50, 150, 30):
+        model = fit(rows[:r], 2, memory, model)
+        end = min(r + 30, 150)
+        batch = filtered(model, rows[:end])  # the filter from the first period, never smoothed
+        for t in range(r, end):
+            assert found[t] == pytest.approx(batch[t], abs=1e-12)
+    assert labels(rows, memory, k=2, first=50, step=30)[50:] == [
+        int(np.argmax(p)) for p in found[50:]
+    ]
+
+
+def test_an_expanding_run_adds_one_period_at_a_time():
+    rows, _ = _two_regimes(80)
+    run = conditions.Expanding(True, k=2, first=40, step=20)
+    assert run.add(rows[0]) is None and run.model is None
+    for row in rows[1:40]:
+        run.add(row)
+    p = run.add(rows[40])
+    assert p is not None and p.sum() == pytest.approx(1.0)
+    assert run.rows == rows[:41] and run.probabilities[-1] is p
+    assert conditions.MODELS == {"mixture": False, "markov": True}
+    assert [s.symbol for s in conditions.FACTORS] == ["VIXCLS", "T10Y2Y"]

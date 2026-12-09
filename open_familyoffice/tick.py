@@ -46,6 +46,7 @@ from open_familyoffice.fetchers import FETCHERS, ROOTED, Fetcher, FetchSkipped, 
 from open_familyoffice.graphs import HORIZON, Graph, graph
 from open_familyoffice.portfolios import weights as holding_weights
 from open_familyoffice.schedule import DAILY, bar_horizon, due, finest
+from open_familyoffice.sizing.weights import apply_buffer, buffer_of
 from open_familyoffice.store import Store, series_key
 from open_familyoffice.tick_reads import (
     data_at,
@@ -191,17 +192,18 @@ def pull(
     insiders.clear()
     holdings.clear()
     statuses = {}
-    wanted = {(s, b) for (s, b), h in needed.items() if due(store.last_pull(s, b), h, now)}
-    stages = Stages(len(wanted))
-    for (source, bars), _horizon in needed.items():
-        key = series_key(source, bars)
-        if (source, bars) not in wanted:
-            statuses[key] = "not due"
-            continue
-        stages.next(f"pulling {key}")
-        started = _clock()
-        statuses[key] = _pull_one(store, fetchers, source, bars, now)
-        _say(f"{key}: {statuses[key]} in {_clock() - started:.0f}s")
+    with store.batch():  # one write of the state, not one for each series (#2229)
+        wanted = {(s, b) for (s, b), h in needed.items() if due(store.last_pull(s, b), h, now)}
+        stages = Stages(len(wanted))
+        for (source, bars), _horizon in needed.items():
+            key = series_key(source, bars)
+            if (source, bars) not in wanted:
+                statuses[key] = "not due"
+                continue
+            stages.next(f"pulling {key}")
+            started = _clock()
+            statuses[key] = _pull_one(store, fetchers, source, bars, now)
+            _say(f"{key}: {statuses[key]} in {_clock() - started:.0f}s")
     return statuses
 
 
@@ -289,6 +291,9 @@ def act_strategy(registry: Registry, store: Store, s: Strategy, now: datetime,
         return "no code"
     try:
         targets = code.checked(s, targets_of(data_at(registry, store, s, at), at))
+        if (buf := buffer_of(s)) is not None:
+            prev = targets_at(store.ledger("strategies", s.id), at) or {}
+            targets = code.checked(s, apply_buffer(targets, prev, buf, s.leverage))
     except Exception as error:  # noqa: BLE001 (one strategy mustn't stop the tick)
         return f"error: {type(error).__name__}: {error}"[:300]
     prices = fills(registry, store, s.tickers, at, bar_horizon(s.horizon), now=now)
@@ -364,18 +369,19 @@ def run(
     missing = missing_fetchers(_active_needs(registry), fetchers)
     if missing:
         raise ValueError(f"no fetcher for dataset(s): {', '.join(missing)}")
-    report = Report(pulls=pull(store, fetchers, needs(registry), now))
-    for s in registry.strategies.values():
-        if s.status != LIVE:
-            continue
-        if event_replay.is_contracts(registry, s):  # a list of orders, not targets (#1755)
-            report.actions[f"strategies/{s.id}"] = contract_paper.act(registry, store, s, now)
-        else:
-            report.actions[f"strategies/{s.id}"] = act_strategy(registry, store, s, now,
-                                                                implementation)  # fmt: skip
-    for p in registry.portfolios.values():
-        if p.status == LIVE:
-            report.actions[f"portfolios/{p.id}"] = act_portfolio(registry, store, p.id, now)
+    with store.batch():  # one write of the state, not one for each series (#2229)
+        report = Report(pulls=pull(store, fetchers, needs(registry), now))
+        for s in registry.strategies.values():
+            if s.status != LIVE:
+                continue
+            if event_replay.is_contracts(registry, s):  # a list of orders, not targets (#1755)
+                report.actions[f"strategies/{s.id}"] = contract_paper.act(registry, store, s, now)
+            else:
+                report.actions[f"strategies/{s.id}"] = act_strategy(registry, store, s, now,
+                                                                    implementation)  # fmt: skip
+        for p in registry.portfolios.values():
+            if p.status == LIVE:
+                report.actions[f"portfolios/{p.id}"] = act_portfolio(registry, store, p.id, now)
     return report
 
 

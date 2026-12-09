@@ -165,3 +165,42 @@ def test_with_no_copy_time_the_page_shows_the_build_as_of_the_time_given(tmp_pat
     assert pages["graph/index.html"]["as_of"] is None
     site.graphs_section(store=store, now=datetime(2026, 9, 1, tzinfo=UTC))(Render())
     assert pages["graph/index.html"]["as_of"] == datetime(2026, 8, 1, tzinfo=UTC)
+
+
+def test_the_page_states_the_pcmci_screen_and_tested_count(tmp_path, monkeypatch, root):  # noqa: F811
+    no_pcmci = _build(tmp_path / "one", monkeypatch, root, [edge(A, B, q=0.004)])
+    page_one = (no_pcmci / "graph" / "index.html").read_text()
+    rule = "PCMCI tests only the members with a Granger discovery (q ≤ 0.1) at the run's frequency."
+    assert rule in page_one
+    assert "The latest PCMCI build tested" not in page_one
+
+    edges = [edge(A, B, q=0.004), edge(A, B, q=0.02, method="pcmci")]
+    with_pcmci = _build(tmp_path / "two", monkeypatch, root, edges)
+    page_two = (with_pcmci / "graph" / "index.html").read_text()
+    assert f"{rule} The latest PCMCI build tested 2 of the 3 members." in page_two
+    assert site_graph.pcmci_members({}) is None
+    assert site_graph.pcmci_members({"pcmci": (JUNE, [edge(A, B, method="pcmci")])}) == 2
+
+
+def test_site_graph_reads_last_build_from_repo_record_without_a_store(tmp_path):
+    """Without a Volume copy, the page shows the date from registry/graphs/all.json (#1512)."""
+    from open_familyoffice import graph_versions
+
+    record = tmp_path / "all.json"
+    found = site_graph.nodes(REGISTRY, EVERY)
+
+    def render_section(rec):
+        out = tmp_path / f"dist-{rec.stem}"
+        site_build.build(
+            out,
+            templates=TEMPLATES,
+            sections=(lambda render: site_graph.write(render, found, {}, None, record=rec),),
+        )
+        return (out / "graph" / "index.html").read_text()
+
+    without = render_section(tmp_path / "missing.json")
+    assert "The last recorded build was on" not in without
+
+    graph_versions.write_record(record, JUNE, [A, B, R], {})
+    with_record = render_section(record)
+    assert "The last recorded build was on 2026-06-30." in with_record

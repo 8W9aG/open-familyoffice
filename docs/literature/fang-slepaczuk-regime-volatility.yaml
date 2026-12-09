@@ -1,0 +1,5 @@
+title: Volatility and returns under market regimes (Fang and Ślepaczuk)
+credit: Fang & Ślepaczuk, 2026
+section: Forecasts, calibration and scoring
+status: planned
+why: A filtered Markov-switching probability cuts one-day QLIKE about 5% against HARQ on the CSI 300, mostly on volatile days. The gated strategy's Sharpe of 0.255 is not significant and fails at other refit frequencies. #1532 uses it to set its regime-versus-volatility-target study.

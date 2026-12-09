@@ -54,7 +54,6 @@ from backtest_format import (  # noqa: E402
     summary_line,
     table,
 )
-from backtest_inputs import saved_inputs  # noqa: E402
 
 __all__ = [
     "BACKTESTS", "KEPT", "SPLIT", "check_fetchers", "context_fingerprint", "factor_fits",
@@ -424,7 +423,7 @@ def main() -> None:  # pragma: no cover  # long-function: its CLI options, then 
         for strategy in args.strategies:
             print(split_report(strategy))
         return
-    from open_familyoffice import units, volume_seed
+    from open_familyoffice import units
     from open_familyoffice.pullcache import CACHE, clear
 
     root = args.store or CACHE
@@ -436,15 +435,12 @@ def main() -> None:  # pragma: no cover  # long-function: its CLI options, then 
     if args.family:  # record each member's returns first (#1352)
         _returns_first(targets, root, args.venue, args.regime, registry)
     # Record each strategy and print one line by default (or the full report with --verbose).
-    volume = volume_seed.from_env()  # the inputs go to the Volume, for the rerun (#2003)
     for strategy in targets:
         at = datetime.now(UTC)
-        unit, result, data = run(strategy, root, args.venue, args.regime, verbose=args.verbose,
-                                 registry=registry, at=at)  # fmt: skip
+        unit, result, _ = run(strategy, root, args.venue, args.regime, verbose=args.verbose,
+                              registry=registry, at=at)  # fmt: skip
         done = result.to_dict()
         kept = record(unit, done, at, registry)
-        if data is not None:
-            kept = saved_inputs(kept, data, args.venue, args.regime, volume)
         path = BACKTESTS / f"{strategy}.json"
         path.write_text(dumps(kept))
         if args.verbose:

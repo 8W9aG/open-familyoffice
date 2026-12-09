@@ -106,6 +106,12 @@ def test_the_fingerprint_changes_with_what_decides_the_result(tmp_path):
     with_module = backtest.fingerprint(coded, tmp_path)
     (tmp_path / "by_hand.py").write_text("def targets(data, now):\n    return {'SPY': 1.0}\n")
     assert len({no_module, with_module, backtest.fingerprint(coded, tmp_path)}) == 3
+    sub_coded = replace(unit, id="in-subpkg", rule=None)
+    sub_missing = backtest.fingerprint(sub_coded, tmp_path)
+    sub_dir = tmp_path / "kalshi" / "trading"
+    sub_dir.mkdir(parents=True)
+    (sub_dir / "in_subpkg.py").write_text("def step(*a):\n    return [], None\n")
+    assert backtest.fingerprint(sub_coded, tmp_path) != sub_missing
 
 
 def test_a_record_keeps_the_verdict_the_metrics_and_its_return_series():

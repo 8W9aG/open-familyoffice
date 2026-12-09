@@ -95,10 +95,12 @@ jobs:
           FRED_API_KEY: ${{ secrets.FRED_API_KEY }}
           SEC_USER_AGENT: ${{ secrets.SEC_USER_AGENT }}
           ALPHA_VANTAGE_API_KEY: ${{ secrets.ALPHA_VANTAGE_API_KEY }}
+          MUSE_API_KEY: ${{ secrets.MUSE_API_KEY }}
         run: |
           uv run --frozen --no-sync modal secret create open-familyoffice \
             "FRED_API_KEY=$FRED_API_KEY" "SEC_USER_AGENT=$SEC_USER_AGENT" \
-            "ALPHA_VANTAGE_API_KEY=$ALPHA_VANTAGE_API_KEY" --force > /dev/null
+            "ALPHA_VANTAGE_API_KEY=$ALPHA_VANTAGE_API_KEY" "MUSE_API_KEY=$MUSE_API_KEY" \
+            --force > /dev/null
       - name: Deploy
         if: steps.check.outputs.deploy == 'true'
         env:

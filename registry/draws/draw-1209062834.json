@@ -1,0 +1,46 @@
+{
+  "id": "draw-1209062834",
+  "drawn_at": "2026-12-09T06:28:34.908647+00:00",
+  "seed": 908647,
+  "kind": "strategies",
+  "mode": "explore",
+  "market": "equities",
+  "horizon": "monthly",
+  "unit": null,
+  "notes": [],
+  "redraws": [
+    "market futures options: no registered dataset prices it",
+    "market options: no registered dataset prices it"
+  ],
+  "suggestions": {
+    "tickers": [
+      "TUR",
+      "INDA",
+      "VNM",
+      "MCHI",
+      "EWI"
+    ],
+    "datasets": [
+      "alpha-vantage",
+      "index-history",
+      "spinco-prices",
+      "spinco-prices-av",
+      "alpha-vantage-prices"
+    ],
+    "signals": [
+      "sec-narrative",
+      "gdelt",
+      "sec-text",
+      "football-data",
+      "polymarket-prices"
+    ],
+    "ideas": [
+      "EIDO (data_through 2026-12-07): **Buy a downgraded country's fund after the effective date.** Hold the US-listed fund for one year after MSCI moves its country to a less-tracked index. Use every reclassification since 2000 with a listed fund, not Indonesia alone. Source: Burnham, Gakidis and Wurgler (2018, #2225). It needs a dated list of MSCI events. Refuted if the mean excess return over EEM across events after the paper's sample is not positive after costs. `data_through: 2026-12-07`.",
+      "EIDO (data_through 2026-12-07): **Fade the US session in funds of closed markets.** Use the registered Asian country funds, and compare each return with its usual beta to SPY. Short the funds that rose most beyond it, and buy those that fell most, for one day. Source: Levy and Lieberman (2013, #2226). Refuted if the net Sharpe ratio is not above zero after the spread and commissions, or if it fails the deflated Sharpe ratio. The soccer strategies show how hard that cost test is. `data_through: 2026-12-07`.",
+      "EIDO (data_through 2026-12-07): **Monthly momentum across country funds.** Rank the registered country funds by their return from 12 months to 1 month before, and hold the top third. Monthly trades cost far less than daily ones. Source: Asness, Moskowitz and Pedersen (2013, `docs/literature/value-momentum-everywhere.md`). Refuted if it does not beat equal weights in the same funds after costs and tax, or if it fails StepM. `data_through: 2026-12-07`.",
+      "FDX (data_through 2026-12-08): **Follow a carrier's results into its rival.** Take the session after FedEx or UPS releases results. If the reporting stock beats SPY by more than 5%, hold the other carrier long for the next 21 sessions. If it trails SPY by more than 5%, hold the other carrier short. Otherwise hold bills. A carrier's results carry news about the parcel market that its rival may take weeks to price. Source: Cohen and Frazzini (2008, #2320), and the 2022-09-16 fall in section 3. Their links run from customers to suppliers, and this rule uses rivals, so it is an extension and not a replication. It needs results dates before 2026, which our `sec-edgar` copy lacks for FedEx (section 2). Refuted if the rival's mean excess return over SPY in the 21 sessions is not positive after costs. Also refuted if it has the other sign for the two carriers. `data_through: 2026-12-08`.",
+      "FDX (data_through 2026-12-08): **Hold parents for a year after a spin-off.** Buy each S&P 100 member at the first close after its 8-K Item 2.01 for a spin-off. Hold it for 252 sessions in equal shares. Funds that do not want the parent's new shape may sell it, and the parent's own business is now simpler to value. Source: [Restructuring through Spinoffs](../literature/spinoff-returns.md), and Desai and Jain (1999, #2197). `FDX` (2026), `HPQ` (2015) and others give the events. Refuted if the mean excess return over SPY is not positive after costs. The parents are survivors, which biases the result upward. So the test must say how many members it lost. `data_through: 2026-12-08`."
+    ]
+  },
+  "branch": "experiment/draw-1209062834"
+}

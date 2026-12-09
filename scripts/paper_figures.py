@@ -22,12 +22,17 @@ import clv_figures  # noqa: E402
 import clv_nfl_figures  # noqa: E402
 import congress_figures  # noqa: E402
 import cryptovol_figures  # noqa: E402
+import cryptovol_trend_figures as trend  # noqa: E402
+import fil_overnight_figures as fil_overnight  # noqa: E402
+import fomc_hourly_figures  # noqa: E402
 import fomc_overlay_figures  # noqa: E402
 import hyg_lending_figures as hyg  # noqa: E402
 import inference_figures as inference  # noqa: E402
 import lending_figures  # noqa: E402
+import market_psychology_figures as market_psych  # noqa: E402
 import mayer_multiple_figures as mayer  # noqa: E402
 import news_count_figures as news  # noqa: E402
+import newsvol_figures as newsvol  # noqa: E402
 import purge_figures  # noqa: E402
 import soccer_figures as soccer  # noqa: E402
 import sortino_figures  # noqa: E402
@@ -356,6 +361,7 @@ FIGURES: dict[Path, Callable[[list[dict]], str]] = {
     congress_figures.PAPER / "media" / "path.svg": congress_figures.path,
     congress_figures.PAPER / "media" / "trials.svg": congress_figures.trials,
     congress_figures.PAPER / "media" / "decay.svg": congress_figures.decay,
+    congress_figures.PAPER / "media" / "factors.svg": congress_figures.factors,
     bab_figures.BAB / "media" / "waterfall.svg": bab_figures.waterfall,
     bab_figures.BAB / "media" / "trials.svg": bab_figures.trials,
     bab_figures.BAB / "media" / "regimes.svg": bab_figures.regimes,
@@ -369,12 +375,19 @@ FIGURES: dict[Path, Callable[[list[dict]], str]] = {
     cryptovol_figures.CRYPTOVOL / "media" / "compare.svg": cryptovol_figures.compare,
     cryptovol_figures.CRYPTOVOL / "media" / "quarters.svg": cryptovol_figures.quarters,
     cryptovol_figures.CRYPTOVOL / "media" / "grid.svg": cryptovol_figures.grid,
+    trend.PAPER / "media" / "gap.svg": trend.gap,
+    trend.PAPER / "media" / "placebo.svg": trend.placebo,
+    trend.PAPER / "media" / "coins.svg": trend.coins,
+    trend.PAPER / "media" / "speed.svg": trend.speed,
     lending_figures.LENDING / "media" / "wealth.svg": lending_figures.wealth,
     lending_figures.LENDING / "media" / "cycles.svg": lending_figures.cycles,
     lending_figures.LENDING / "media" / "timing.svg": lending_figures.timing,
     fomc_overlay_figures.OVERLAY / "media" / "eves.svg": fomc_overlay_figures.eves,
     fomc_overlay_figures.OVERLAY / "media" / "placebo.svg": fomc_overlay_figures.placebo,
     fomc_overlay_figures.OVERLAY / "media" / "periods.svg": fomc_overlay_figures.periods,
+    fomc_hourly_figures.PAPER / "media" / "windows.svg": fomc_hourly_figures.windows,
+    fomc_hourly_figures.PAPER / "media" / "parts.svg": fomc_hourly_figures.parts,
+    fomc_hourly_figures.PAPER / "media" / "placebo.svg": fomc_hourly_figures.placebo,
     hyg.PAPER / "media" / "growth.svg": hyg.growth,
     hyg.PAPER / "media" / "selloffs.svg": hyg.selloffs,
     hyg.PAPER / "media" / "timing.svg": hyg.timing,
@@ -391,6 +404,17 @@ FIGURES: dict[Path, Callable[[list[dict]], str]] = {
     news.PAPER / "media" / "trials.svg": news.trials,
     news.PAPER / "media" / "buildup.svg": news.buildup,
     news.PAPER / "media" / "coefficients.svg": news.coefficients,
+    newsvol.PAPER / "media" / "stages.svg": newsvol.stages,
+    newsvol.PAPER / "media" / "breakeven.svg": newsvol.breakeven,
+    newsvol.PAPER / "media" / "running.svg": newsvol.running,
+    market_psych.PAPER / "media" / "profiles.svg": market_psych.profiles,
+    market_psych.PAPER / "media" / "trials.svg": market_psych.trials,
+    market_psych.PAPER / "media" / "buildup.svg": market_psych.buildup,
+    market_psych.PAPER / "media" / "mechanisms.svg": market_psych.mechanisms,
+    fil_overnight.PAPER / "media" / "buildup.svg": fil_overnight.buildup,
+    fil_overnight.PAPER / "media" / "subsamples.svg": fil_overnight.subsamples,
+    fil_overnight.PAPER / "media" / "deciles.svg": fil_overnight.deciles,
+    fil_overnight.PAPER / "media" / "family.svg": fil_overnight.family,
 }
 
 

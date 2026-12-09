@@ -23,20 +23,21 @@ from open_familyoffice import cup_reads, dcf_reads, emotion_reads, fxcarry, gree
 from open_familyoffice import wikipedia as wikipedia
 from open_familyoffice.actions import DIVIDEND, total_index
 from open_familyoffice.bartime import acting, event_stamps, hours, in_window, month_days, weekend
+from open_familyoffice.cot import DATASET as COT_DATASET
 from open_familyoffice.feed import Readings as Feed
 from open_familyoffice.fetchers import BACKFILL
+from open_familyoffice.overnight import reads as nights
 from open_familyoffice.spec import EVENT_WINDOWS, GRAMMAR, MONTH_DAYS, Parameters
 from open_familyoffice.store import KNOWN
 from open_familyoffice.tracks import _extend_track as _extend_track
 from open_familyoffice.tracks import _Track as _Track
 
 CLOSE, VALUE = "Close", "value"  # the fields that price and series read by default
-INPUTS = ("price", "series", "clock", *MONTH_DAYS, "filed", "text", "insider", "views",
-          "carry", "earnings", "greenwald", "narrative", "piotroski", "member", "since",
-          "ticker", "emotion", "cup")  # fmt: skip
 # The inputs that read one value at each of the ticker's bars with a close (#1074, #1188).
-BAR_INPUTS = ("price", "clock", *MONTH_DAYS, "insider", "views", "carry", "since",
-              *EVENT_WINDOWS, "ticker", "emotion", "cup")  # fmt: skip
+BAR_INPUTS = ("price", "clock", *MONTH_DAYS, "insider", "views", "carry", "since", "ticker",
+              *EVENT_WINDOWS, "emotion", "cup", "regime", "calm", *nights.INPUTS)  # fmt: skip
+INPUTS = ("series", "filed", "text", "cot", "earnings", "greenwald", "narrative", "piotroski",
+          "member", *(op for op in BAR_INPUTS if op not in EVENT_WINDOWS))  # fmt: skip
 # Seconds after its time, the day's end, that a views bar with no known release is public.
 VIEWS_LATE = BACKFILL[wikipedia.DATASET].total_seconds()
 BARS, OWN = "bars", "series"  # the clocks of a node (clock_of). "" is a node with no input.
@@ -81,7 +82,7 @@ def clock_of(n: Node, seen: dict[int, tuple[Node, str]]) -> str:
     args = args or {}
     if op in BAR_INPUTS:
         out = BARS
-    elif op == "series":
+    elif op in ("series", "cot"):
         out = OWN
     else:
         # Any other node takes its clock from its children, in the fields that hold nodes.
@@ -303,22 +304,27 @@ class Context:
             args: The input's fields.
 
         Returns:
-            The values, oldest first, and the visible count. On the ticker's bars, ``series`` is
-            :meth:`aligned`; at ``asof``, only values visible then count. ``ticker`` uses
-            ``pair_reads``, ``views`` uses :meth:`views`, and ``carry``/``emotion``/``cup``/
-            ``greenwald``/``piotroski`` delegate to their read helpers.
+            The values, oldest first, and the visible count. On the ticker's bars, ``series``
+            is :meth:`aligned`. At ``asof``, only the values visible then count.
         """
         if op == "ticker":  # another ticker's close, on this ticker's bars (#1188)
             return pair_reads.aligned(self, args["id"])
-        if op in ("views", "carry", "emotion", "cup", "greenwald", "narrative", "piotroski"):
-            from open_familyoffice import piotroski_reads
+        if op == "cot":  # the ticker's own CFTC COT report, read as a series
+            args = {"dataset": COT_DATASET, "symbol": f"{args['report']}.{self.ticker}",
+                    "field": args["field"]}  # fmt: skip
+            op = "series"
+        if op in ("views", "carry", "emotion", "cup", "greenwald", "narrative", "piotroski",
+                  "regime", "calm", *nights.INPUTS):  # fmt: skip
+            from open_familyoffice import piotroski_reads, regimes
 
             xs = (self.views() if op == "views" else fxcarry.on_bars(self) if op == "carry"
                   else cup_reads.on_bars(self, args["field"]) if op == "cup"
                   else greenwald.read(self, args) if op == "greenwald"
                   else dcf_reads.read(self, args) if op == "narrative"
                   else piotroski_reads.read(self, args) if op == "piotroski"
-                  else emotion_reads.on_bars(self, args["name"]))  # fmt: skip
+                  else emotion_reads.on_bars(self, args["name"]) if op == "emotion"
+                  else nights.read(self, op) if op in nights.INPUTS
+                  else regimes.reads.on_bars(self, op, args["model"]))  # fmt: skip
             return xs, len(xs)
         if op == "series" and self.on_bars:
             xs = self.aligned(args)
@@ -489,6 +495,6 @@ def _clocked(n: Node, op: str, ctx: Context, back: int) -> tuple[Context, int]:
     clock = clock_of(n, ctx.clocks)
     if not ctx.on_bars:
         return (replace(ctx, on_bars=True), back) if clock == BARS else (ctx, back)
-    if clock == OWN and op != "series":
+    if clock == OWN and op not in ("series", "cot"):  # pragma: no mutate, equivalent: shortcut
         return replace(ctx, on_bars=False, asof=ctx.cutoff(back) if back else None), 0
     return ctx, back

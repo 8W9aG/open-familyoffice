@@ -93,16 +93,24 @@ def on_bars(ctx: Any, name: str) -> list[float]:
         One value per bar from the first bar that can see the full window, oldest first. None
         when no bar can.
     """
-    stamps = list(ctx.priced_stamps())
-    out = [0.0] * len(stamps)
-    if not out:
-        return out
-    stamps[-1] = max(stamps[-1], ctx.cutoff(0))
     state = news(ctx)
     if name not in state.full:
         return []
+    stamps = ctx.priced_stamps()
+    if not stamps:
+        return []
+    n = len(stamps)
+    now = ctx.cutoff(0)
+    # Locate the window-filled cutoff without copying the full price history.
+    full = state.full[name]
+    start = bisect.bisect_left(stamps, full)
+    if start == n and full <= now:
+        start = n - 1
+    out = [0.0] * (n - start)
     for known, value in state.jumps.get(name, []):
         at = bisect.bisect_left(stamps, known)
-        if at < len(out):
-            out[at] = max(out[at], value)
-    return out[bisect.bisect_left(stamps, state.full[name]) :]
+        if at == n and known <= now:
+            at = n - 1
+        if start <= at < n:
+            out[at - start] = max(out[at - start], value)
+    return out

@@ -6,11 +6,12 @@ string, and no import. An unknown operator or field is a :class:`SpecError`. Eve
 a rule is the name of one of the strategy's parameters. So the ledger (#7) and the
 sensitivity tests (#11) see each number.
 
-A rule has three parts:
+A rule has four parts:
 
 - ``score``: a node, read for each of the strategy's tickers.
 - ``when``: a condition, optional. A ticker is held only where it is true.
 - ``sizing``: how the scores become shares (:func:`interpreter.size`).
+- ``scale``: a node, optional, that shrinks each share (:func:`regimes.scale.scaled`, #1532).
 
 A node is a mapping with one key, its operator. ``price`` is the ticker's close (with
 ``days: weekdays`` for Mon–Fri in UTC, #823). ``series`` reads a dataset aligned on bars
@@ -18,7 +19,9 @@ A node is a mapping with one key, its operator. ``price`` is the ticker's close 
 and ``month_end`` count calendar days (#1203), and ``forecast`` fits past OLS (#824).
 Ticker inputs read ``filed`` (#828), ``text`` (#1255), ``insider`` (#908), ``views`` (#1334),
 ``emotion`` (#1986) and ``cup`` (#1912). They also read ``carry`` (#1415), ``earnings`` (#915),
-``greenwald`` (#806), ``piotroski`` (#811) and ``member`` (#865). Each other node reads children
+``greenwald`` (#806), ``piotroski`` (#811) and ``member`` (#865). ``regime`` and ``calm`` read
+the market's condition from :mod:`conditions` (#1532). ``log_range``, ``overnight_news`` and
+``panel_forecast`` are in :mod:`overnight` (#2092). Each other node reads children
 at offset ``back``. :func:`interpreter.interpret` reads only ``data`` up to ``now``, so no rule
 looks ahead.
 
@@ -32,12 +35,29 @@ for one strategy (``strategies/__init__.py`` gives the one exception).
 from __future__ import annotations
 
 import hashlib
+import importlib
 import json
 import math
 from collections.abc import Mapping, Sequence
 from typing import Any
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
+from open_familyoffice.sizing.rules import (
+    MAX_LEVERAGE as MAX_LEVERAGE,
+)
+from open_familyoffice.sizing.rules import (
+    SIDES as SIDES,
+)
+from open_familyoffice.sizing.rules import (
+    SIZING as SIZING,
+)
+from open_familyoffice.sizing.rules import (
+    WEIGHTS as WEIGHTS,
+)
+from open_familyoffice.sizing.rules import (
+    check_leverage,
+    check_sizing,
+)
 from open_familyoffice.xbrl import NAMES
 
 Parameters = Mapping[str, str | int | float | bool]
@@ -61,7 +81,10 @@ GRAMMAR: dict[str, dict[str, str]] = {
     "views": {},  # the ticker's own Wikipedia article's daily views (#1334)
     "emotion": {"name": "text"},  # a jump in one emotion in the ticker's news (#1986)
     "cup": {"field": "text"},  # the ticker's national team's cup matches (#1912)
+    "regime": {"model": "text"},  # the market's condition, 0 the calmest (#1532)
+    "calm": {"model": "text"},  # the filtered probability of the calmest condition (#1532)
     "carry": {},  # a currency pair's base short rate less its quote short rate (#1415)
+    "cot": {"report": "text", "field": "text"},  # the ticker's own CFTC COT report
     "earnings": {"field": "text"},
     "greenwald": {"field": "text", "cost_of_capital": "param", "years": "param"},
     "narrative": {"field": "text", "terminal_growth": "param", "forecast_years": "param"},
@@ -81,12 +104,21 @@ GRAMMAR: dict[str, dict[str, str]] = {
     "percentile": {"of": "node"},
     **{op: {"of": "node", "window": "param"} for op in WINDOWED},
     **{op: {"a": "node", "b": "node"} for op in PAIRS},
+    "exp": {"of": "node"},
+    # A side that opens at one line and closes at another (sizing/band.py).
+    "band": {"of": "node", "open": "param", "close": "param", "window": "param"},
+    "log_range": {},  # the log of the variance that the bar's high and low give (#2092)
+    "overnight_news": {},  # the night's news about the ticker, against its normal nights (#2092)
+    "panel_forecast": {
+        "y": "node",
+        "x": "nodes",
+        "from": "param",
+        "least": "param",
+        "step": "param",
+    },  # one regression over all the tickers (#2092)
     "forecast": {"y": "node", "x": "nodes", "window": "param", "ahead": "param", "step": "param"},
 }
-RULE = {"score": "node", "when?": "node", "sizing": "sizing"}
-SIZING = {"weights": "text", "side": "text", "window?": "param", "top?": "param",
-          "cap?": "param", "gross?": "param", "target_volatility?": "param",
-          "target_variance?": "param"}  # fmt: skip
+RULE = {"score": "node", "when?": "node", "sizing": "sizing", "scale?": "node"}
 # The bars that price reads, and the days that the month inputs count: all, or Monday to Friday.
 DAYS = ("all", "weekdays")
 # What price does with a dividend: leave it out, or reinvest it on its ex-date (#1251).
@@ -96,16 +128,34 @@ CUP_FIELDS = ("plays", "loss")  # what cup reads of a team's matches (cup_reads,
 GREENWALD_FIELDS = ("epv", "book", "ncav", "floor", "epv_to_book", "franchise")  # #806
 NARRATIVE_FIELDS = ("value", "base_value", "upside", "failure_prob", "p_bull", "p_bear")  # #800
 PIOTROSKI_FIELDS = ("score", "bm", "bm_cutoff", "cheap", "market_cap")  # #811
-_FIELD_CHOICES = (
-    ("filed", NAMES),
-    ("cup", CUP_FIELDS),
-    ("greenwald", GREENWALD_FIELDS),
-    ("narrative", NARRATIVE_FIELDS),
-    ("piotroski", PIOTROSKI_FIELDS),
-)
-WEIGHTS = ("equal", "score", "inverse_volatility")
-SIDES = ("long", "long_short", "sign")
-MAX_LEVERAGE = 10.0  # upper bound on a strategy's declared gross exposure cap (#962)
+_FIELD_CHOICES = (("filed", NAMES), ("cup", CUP_FIELDS), ("greenwald", GREENWALD_FIELDS),
+                  ("narrative", NARRATIVE_FIELDS), ("piotroski", PIOTROSKI_FIELDS))  # fmt: skip
+
+
+# Fields whose values a module lists that reads the store, so read at check time (#1255, #1532).
+CHOICES_FROM = (
+    ("text", "field", "filings", "FIELDS"), ("emotion", "name", "emotions", "EMOTIONS"),
+    ("insider", "field", "insiders", "FIELDS"), ("earnings", "field", "earnings", "FIELDS"),
+    ("member", "index", "membership", "ARTICLES"), ("regime", "model", "conditions", "MODELS"),
+    ("calm", "model", "conditions", "MODELS"),
+)  # fmt: skip
+
+# Operators whose module checks its own numbers with check_params. Each module imports this one,
+# directly or not, so it is imported at check time.
+CHECKS_FROM = {
+    "greenwald": "greenwald", "narrative": "dcf_reads", "piotroski": "piotroski_reads",
+    "panel_forecast": "overnight.panel", "band": "sizing.band",
+}  # fmt: skip
+
+
+def choices_from() -> dict[tuple[str, str], list[str]]:
+    """The allowed values of each field in :data:`CHOICES_FROM`, read from its module.
+
+    Returns:
+        The values, by ``(operator, field)``.
+    """
+    return {(op, key): list(getattr(importlib.import_module(f"open_familyoffice.{module}"), name))
+            for op, key, module, name in CHOICES_FROM}  # fmt: skip
 
 
 class SpecError(ValueError):
@@ -174,33 +224,9 @@ def _check_choice(op: str, args: Mapping[str, Any], where: str) -> None:
     for name, allowed in _FIELD_CHOICES:
         if op == name and args["field"] not in allowed:
             raise SpecError(f"{where}.{name}.field: one of {', '.join(allowed)}")
-    if op == "text":
-        from open_familyoffice.filings import FIELDS as TEXT_FIELDS  # filings reads the store
-
-        if args["field"] not in TEXT_FIELDS:
-            raise SpecError(f"{where}.text.field: one of {', '.join(TEXT_FIELDS)}")
-    if op == "emotion":
-        from open_familyoffice.emotions import EMOTIONS  # a cycle: emotions reads the store
-
-        if args["name"] not in EMOTIONS:
-            raise SpecError(f"{where}.emotion.name: one of {', '.join(EMOTIONS)}")
-    if op == "insider":
-        from open_familyoffice.insiders import FIELDS as INSIDER_FIELDS  # store reads units/spec
-
-        if args["field"] not in INSIDER_FIELDS:
-            raise SpecError(f"{where}.insider.field: one of {', '.join(INSIDER_FIELDS)}")
-    if op == "earnings":
-        from open_familyoffice.earnings import FIELDS as EARNINGS_FIELDS  # store reads units/spec
-
-        if args["field"] not in EARNINGS_FIELDS:
-            raise SpecError(f"{where}.earnings.field: one of {', '.join(EARNINGS_FIELDS)}")
-    if op == "member":
-        from open_familyoffice.membership import ARTICLES  # a cycle: store reads units and spec
-
-        if args["index"] not in ARTICLES:
-            # One index so far, so the join's separator never shows.
-            names = ", ".join(ARTICLES)  # pragma: no mutate
-            raise SpecError(f"{where}.member.index: one of {names}")
+    for (name, key), choices in choices_from().items():
+        if op == name and args[key] not in choices:
+            raise SpecError(f"{where}.{name}.{key}: one of {', '.join(choices)}")
     if op == "since" and args["event"] not in EVENTS:
         # One event so far, so the join's separator never shows.
         names = ", ".join(EVENTS)  # pragma: no mutate
@@ -236,18 +262,14 @@ def _check_op(op: str, args: Mapping[str, Any], parameters: Parameters, where: s
         span = float(parameters[args["hours"]])
         if not math.isfinite(span) or span <= 0:
             raise SpecError(f"{where}.{op}.hours: {args['hours']} must be positive")
-    if op == "greenwald":
-        from open_familyoffice.greenwald import check_params
+    if op in CHECKS_FROM:
+        module = importlib.import_module(f"open_familyoffice.{CHECKS_FROM[op]}")
+        module.check_params(args, parameters, where)
+    if op == "cot":
+        from open_familyoffice.cot import field_error  # cot imports units.Source
 
-        check_params(args, parameters, where)
-    if op == "narrative":
-        from open_familyoffice.dcf_reads import check_params as check_narrative
-
-        check_narrative(args, parameters, where)
-    if op == "piotroski":
-        from open_familyoffice.piotroski_reads import check_params as check_piotroski
-
-        check_piotroski(args, parameters, where)
+        if err := field_error(args["report"], args["field"], where):
+            raise SpecError(err)
 
 
 def node(value: Any, parameters: Parameters, where: str) -> None:
@@ -293,30 +315,12 @@ def check(rule: Any, parameters: Parameters, tickers: Sequence[str] | None = Non
     foreign = sorted(set(named_tickers(rule)) - allowed) if allowed is not None else []
     if foreign:
         raise SpecError(f"rule: ticker({foreign[0]}) isn't one of the strategy's tickers or reads")
-    sizing = rule["sizing"]
-    if sizing["weights"] not in WEIGHTS:
-        raise SpecError(f"rule.sizing.weights: one of {', '.join(WEIGHTS)}")
-    if sizing["side"] not in SIDES:
-        raise SpecError(f"rule.sizing.side: one of {', '.join(SIDES)}")
-    if "gross" in sizing and not 0 < float(parameters[sizing["gross"]]) <= MAX_LEVERAGE:
-        raise SpecError(f"rule.sizing.gross: {sizing['gross']} must be in (0, {MAX_LEVERAGE:g}]")
-    if "cap" in sizing and not 0 < float(parameters[sizing["cap"]]) <= 1:
-        raise SpecError(f"rule.sizing.cap: {sizing['cap']} must be in (0, 1]")
-    top = 1.0  # pragma: no mutate, equivalent: with no top, any whole default of at least 1 passes
-    if "top" in sizing:
-        top = float(parameters[sizing["top"]])
-    if not (top.is_integer() and top >= 1):
-        raise SpecError(f"rule.sizing.top: {sizing['top']} must be a whole number, at least 1")
-    targets = [name for name in ("target_volatility", "target_variance") if name in sizing]
-    if len(targets) > 1:
-        raise SpecError("rule.sizing: target_volatility and target_variance can't both be set")
-    if (sizing["weights"] == "inverse_volatility" or targets) and "window" not in sizing:
-        raise SpecError("rule.sizing: inverse_volatility and a target need a window")
+    check_sizing(rule["sizing"], parameters, SpecError)
     return dict(rule)
 
 
 def leverage(raw: Any, rule: Mapping[str, Any] | None, parameters: Parameters) -> float:
-    """Validate a strategy's declared gross cap and check its rule's ``gross`` against it (#962).
+    """Validate a strategy's declared gross cap and check its rule's sizing against it (#962).
 
     Args:
         raw: The strategy YAML's gross cap value (default 1.0).
@@ -324,26 +328,10 @@ def leverage(raw: Any, rule: Mapping[str, Any] | None, parameters: Parameters) -
         parameters: The strategy's parameters.
 
     Returns:
-        The validated gross cap as a float.
-
-    Raises:
-        SpecError: ``raw`` is not a number in ``[1, MAX_LEVERAGE]``, or ``rule.sizing.gross``
-            exceeds it.
+        The validated gross cap as a float. :func:`sizing.rules.check_leverage` raises
+        :class:`SpecError` when ``raw`` is out of ``[1, MAX_LEVERAGE]`` or a sizing cap exceeds it.
     """
-    if (
-        isinstance(raw, bool)
-        or not isinstance(raw, int | float)
-        or not (1 <= float(raw) <= MAX_LEVERAGE)
-    ):
-        raise SpecError(f"leverage must be a number in [1, {MAX_LEVERAGE:g}]")
-    cap = float(raw)
-    if (
-        rule is not None
-        and "gross" in rule["sizing"]
-        and float(parameters[rule["sizing"]["gross"]]) > cap
-    ):
-        raise SpecError(f"rule.sizing.gross exceeds leverage {cap:g}")
-    return cap
+    return check_leverage(raw, rule, parameters, SpecError)
 
 
 def _found(rule: Any, op: str, key: str) -> set[str]:

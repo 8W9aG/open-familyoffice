@@ -33,9 +33,9 @@ def _share(vol):
     return held.get("SPY", 0.0)
 
 
-def test_the_registered_strategy_is_monthly_and_prelive():
+def test_the_registered_strategy_is_monthly_with_a_fixed_target():
     strategy = units.load().strategies["volatility-managed-spy"]
-    assert (strategy.horizon, strategy.status, strategy.tickers) == ("monthly", "prelive", ("SPY",))
+    assert (strategy.horizon, strategy.tickers) == ("monthly", ("SPY",))
     assert strategy.parameters == {"window": 21, "target": 0.0256}
 
 

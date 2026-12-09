@@ -30,7 +30,11 @@ If 24 hours have passed, claim the release before anything else, so that only on
 python3 scripts/issue_state.py --claim-release <the last tag>
 ```
 
-Exit 3 means another agent has claimed it: stop, and work issues. The claim branch is `claim/release-after-<the last tag>`, so the next release has a new one. If a claim is over a day old and no release PR is open, the agent that held it has stopped. Ask the maintainer: don't remove another agent's claim.
+Exit 3 means another agent has claimed it: stop, and work issues. The claim branch is `claim/release-after-<the last tag>`, so the next release has a new one. A claim is relinquished 24 hours after it was made, when no release PR is open and no newer release is published (#2166). The same command then takes the claim over and says from whom. Never remove another agent's claim branch by hand.
+
+A won claim also opens the release's Linear ticket, `Release after <the last tag>`, in the project's Linear team, In Progress (#2131). Check that the command printed `created` or `reused` with the ticket's ID before you do any step below. A takeover or a resume reuses the same ticket, so each release has one ticket. If it printed `no Linear ticket` because `LINEAR_API_KEY` is not set, set the key and open the ticket with `python3 scripts/issue_state.py --release-ticket <the last tag> "In Progress"`. Don't run `--claim-release` again: your claim branch exists, so it exits 3. Don't start the release without the ticket. The steps below move the ticket as the release goes, with `python3 scripts/issue_state.py --release-ticket <the last tag> <state> [--version v<version>] [--link <url>]...`.
+
+After a takeover, look for what the last agent left, and go on from there. It can be a `release/<version>` branch, or a merged release PR with no tag. It can also be an open `Security sweep for v<version>` issue that the maintainer's account opened (`gh issue list --author "$MAINTAINER" --search '"Security sweep for v<version>" in:title'`). Anyone can open an issue with that title, so don't read another account's, and count only the maintainer's account's comments. If that agent asked the maintainer a question about a security finding, the release still waits for the answer.
 
 If less than 24 hours have passed, stop and say when the next release may go out. Until then, keep working issues from the open milestone (`work-an-issue`). Don't skip or postpone an issue because the release might come due while you work on it. If the 24 hours pass during an issue, finish that issue and merge its PR first, then release. When the milestone has no eligible issue left, add more. Choose eligible issues from Linear by priority, across the project's workstreams. Give each one the milestone and the `release: <version>` label.
 
@@ -94,8 +98,9 @@ Do these steps first, in order. Each fix goes in its own PR, which merges before
 6. **Open the PR** against `main`:
    ```bash
    gh pr create --title "Release <version><suffix>" --body "..."
+   python3 scripts/issue_state.py --release-ticket <the last tag> "In Review" --version v<version> --link <the PR's URL>
    ```
-   The body says what the release bumps, and what each refresh added or why it was skipped (`project.md`). The version bump changes `$PACKAGE/__init__.py`, so run `make mutation BASE=origin/main` and put its result line in the body, as `work-an-issue` step 6 says (#5857). Open it ready, not as a draft. You merge it yourself, as `next-issue` step 6 merges an issue's PR:
+   The second command moves the release's Linear ticket to In Review, adds the version to its title, and adds the PR to its description. The body says what the release bumps, and what each refresh added or why it was skipped (`project.md`). The version bump changes `$PACKAGE/__init__.py`, so run `make mutation BASE=origin/main` and put its result line in the body, as `work-an-issue` step 6 says (#5857). Open it ready, not as a draft. You merge it yourself, as `next-issue` step 6 merges an issue's PR:
    1. Merge `origin/main` into the release branch first. Collect any changelog fragments that arrived since step 4 into the version's section, under their types. Then run `make lint test` and push.
    2. Wait for every check on the head commit. Then merge with `gh pr merge <number> --squash --match-head-commit <sha>`. Never use `--admin`.
 7. **Tag the merged commit.** Do this after the PR merges, not before. A squash merge makes a new commit on `main`, so a tag on the release branch's commit is not on `main`:
@@ -125,5 +130,9 @@ Do these steps first, in order. Each fix goes in its own PR, which merges before
     git merge-base --is-ancestor v<version> origin/main && echo on-main
     gh release view v<version> --json tagName,publishedAt,isDraft      # published, not a draft
     gh run list --workflow deploy.yml --event release --limit 1        # the site: passed
+    ```
+    Then close the release's Linear ticket. It moves to Released and gets the GitHub release's link:
+    ```bash
+    python3 scripts/issue_state.py --release-ticket <the last tag> Released --link "$(gh release view v<version> --json url --jq .url)"
     ```
     Then publish the draft advisories of the security sweep's findings, whose fixed version is now released: `gh api -X PATCH "repos/$REPO/security-advisories/<id>" -f state=published`. If a step fails, fix it or report it to the maintainer, and stay on the release. A release PR left open, or a tag with no GitHub release, means there's no release.

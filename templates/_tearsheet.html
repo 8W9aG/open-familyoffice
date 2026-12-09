@@ -220,6 +220,24 @@
 {% else %}
 <p class="mt-8 text-sm text-slate-500">No backtest with its returns yet.</p>
 {% endif %}
+{% if monte_carlo %}
+<section class="mt-10">
+  <h2 class="text-lg font-semibold">Monte Carlo</h2>
+  <p class="mt-1 max-w-prose text-sm text-slate-600 dark:text-slate-400">Circular-block-bootstrapped paths from the backtest's returns ({{ "{:,}".format(monte_carlo.reps) }} paths, block length {{ monte_carlo.block }} by Politis &amp; White's rule, seed {{ monte_carlo.seed }}).</p>
+  <figure class="mt-4 overflow-x-auto">{{ monte_carlo.fan }}</figure>
+  <figure class="mt-4 overflow-x-auto">{{ monte_carlo.histogram }}</figure>
+  <dl class="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+    {% for t in monte_carlo.tiles %}
+    <div class="rounded-lg border border-slate-200 p-3 dark:border-slate-800">
+      <dt class="text-xs text-slate-600 dark:text-slate-400">{{ t.label }}</dt>
+      <dd class="mt-1 text-xl font-semibold tabular-nums">{{ t.value }}</dd>
+      <dd class="mt-0.5 text-xs text-slate-600 dark:text-slate-400 tabular-nums">{{ t.note }}</dd>
+    </div>
+    {% endfor %}
+  </dl>
+  <p class="mt-3 max-w-prose text-xs text-slate-600 dark:text-slate-400">Resampling the past keeps its regimes and loses any trend in them. It is not a forecast, and it doesn't fix a backtest that is overfit. The deflated Sharpe ratio (DSR) is still the test of that.</p>
+</section>
+{% endif %}
 {% if recorded and recorded.out_of_sample %}{% set split = recorded.out_of_sample %}
 <section class="mt-10">
   <h2 class="text-lg font-semibold">After the source's date</h2>

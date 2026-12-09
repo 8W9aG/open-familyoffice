@@ -408,6 +408,8 @@ def test_betting_loads_matches_autoeval_and_skips_tick_pulls(tmp_path: Path):
     reg = _registry(strat)
     assert betting.is_betting(reg, strat) is True
     assert betting.step_for(strat) is dcf.step
+    assert betting.step_for(_strategy("football-pi-ratings")) is not None
+    assert betting.step_for(_strategy("own")) is None
     assert betting.step_for(_strategy("no-such-betting-module")) is None
     # Tick does not try to pull football-data match tables as bar series.
     needs = tick._active_needs(reg)

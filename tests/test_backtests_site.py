@@ -57,8 +57,8 @@ def test_a_page_with_no_store_shows_its_backtest_in_the_repo(root, tmp_path):  #
     costs, turnover = "Costs, as a share of capital", "Turnover, a rebalance"
     assert page.index(costs) < page.index(turnover)  # the KEPT order
     assert "12.3%" in page and "keeps its numbers but not its returns" not in page
-    # The record's series draws the equity and underwater charts and the monthly table (#1059).
-    assert page.count("<svg") == 2 and ">Returns by month</h2>" in page
+    # The record's series draws equity, underwater, and Monte Carlo charts (#1059, #1350).
+    assert page.count("<svg") == 4 and ">Returns by month</h2>" in page
     assert "Out of date" not in page and "No evaluation yet" not in page
     assert "Evaluation on the Volume" not in page and "The two records" not in page
     assert ">Rejected</span> <span" in index and "(backtest)" in index
@@ -241,7 +241,7 @@ def test_a_record_s_series_and_the_part_it_draws():
     assert backtests.Recorded({}, True).series == []  # a record from before #878
     part = tearsheet.recorded(kept)
     assert part is not None and (part.start, part.end) == (rows[0][0], rows[-1][0])
-    assert "<title>The backtest in the repo, net of costs. It ends" in str(part.equity)
+    assert "<title>In 2026: The backtest in the repo, net of costs. It ends" in str(part.equity)
     assert tearsheet.recorded(None) is None
     assert tearsheet.recorded(backtests.Recorded({backtests.SERIES: rows[:2]}, True)) is None
 

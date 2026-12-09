@@ -6,7 +6,7 @@ Draw `draw-1203194242`: an explore draw for a daily strategy in the futures mark
 
 - **Claim:** E-mini S&P futures scaled each day to a constant volatility earn a higher Sharpe ratio than ES held.
 - **Rule:** Each day, hold ES at the share that gives 12% volatility on 60 days, at most 1, else bills.
-- **Result:** Sharpe +0.26 against ES's +0.25 from 2000 to 2026, with a drawdown of 32% against 59%; rejected.
+- **Result:** Sharpe +0.38 against ES's +0.35 from 2000 to 2026, with a drawdown of 30% against 58%; candidate.
 
 ## The claim
 
@@ -61,6 +61,8 @@ Its mean share of ES was 79%, and its beta to ES 0.57. Costs take 31% of its Sha
 **The thesis held only in part.** The scale cut the tail as Harvey et al. found: the drawdown fell from 59% to 32%. In the falls of 2007 to 2009 it lost 28.7% against ES's 58.9%, in 2020 20.4% against 34.7%, and in 2022 17.3% against 26.2%. But the Sharpe ratio rose by only 0.002, not the 0.1 that the source found, and that is within noise. The scale gave back in the rebounds what it saved in the falls. In 2020 it lost 0.9% where ES gained 12.8%: the share was smallest after the crash in March, when ES rose fastest. In 2009 it gained 12.8% against 20.4%.
 
 **After the source.** The source's sample ends in 2017. Up to 2017 the rule's Sharpe ratio was +0.32 against ES's +0.22, close to the gain that the source found. From 2018 it was +0.56 against ES's +0.60, and its mean excess over ES was below 0. So the gain did not hold after the source, as Cederburg et al. found for the monthly rule in real time.
+
+**Update (#1129).** After the harness stopped funding futures from cash, the 2000-12-14 to 2026-12-08 rerun moved the rule to **candidate** (DSR 0.973): +5.9% a year, Sharpe +0.38 and −30.3% max drawdown against ES's +6.9% a year, Sharpe +0.35 and −58.0% max drawdown.
 
 ## What it did without
 

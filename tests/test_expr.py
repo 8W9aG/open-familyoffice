@@ -10,6 +10,7 @@ from open_familyoffice import backtests, expr, spec, units
 from open_familyoffice.fields import RegistryError
 
 PARAMS = {
+    "day": 20230103,
     "w": 20,
     "n": 1,
     "calm": 20,
@@ -24,6 +25,21 @@ PARAMS = {
 
 # Every operator in spec.GRAMMAR tested in both expression form and canonical tree form.
 OPERATOR_CASES = [
+    ("exp(log_range)", {"exp": {"of": {"log_range": {}}}}),
+    ("log_range", {"log_range": {}}),
+    ("overnight_news", {"overnight_news": {}}),
+    (
+        "panel_forecast(log_range, [overnight_news], day, n, step)",
+        {
+            "panel_forecast": {
+                "y": {"log_range": {}},
+                "x": [{"overnight_news": {}}],
+                "from": "day",
+                "least": "n",
+                "step": "step",
+            }
+        },
+    ),
     ("price", {"price": {}}),
     ("price()", {"price": {}}),
     ("price(weekdays)", {"price": {"days": "weekdays"}}),
@@ -57,6 +73,8 @@ OPERATOR_CASES = [
     ("insider(buys)", {"insider": {"field": "buys"}}),
     ("text(jaccard_full)", {"text": {"field": "jaccard_full"}}),
     ("emotion(fear)", {"emotion": {"name": "fear"}}),
+    ("regime(markov)", {"regime": {"model": "markov"}}),
+    ("calm(mixture)", {"calm": {"model": "mixture"}}),
     ("cup(plays)", {"cup": {"field": "plays"}}),
     ("views", {"views": {}}),
     ("mean(views(), w)", {"mean": {"of": {"views": {}}, "window": "w"}}),
@@ -76,6 +94,10 @@ OPERATOR_CASES = [
     ("since(distribution)", {"since": {"event": "distribution"}}),
     ("$calm", {"value": {"name": "calm"}}),
     ("value(calm)", {"value": {"name": "calm"}}),
+    (
+        "band(price, calm, n, w)",
+        {"band": {"of": {"price": {}}, "open": "calm", "close": "n", "window": "w"}},
+    ),
     ("lag(price, n)", {"lag": {"of": {"price": {}}, "bars": "n"}}),
     ("not price", {"not": {"of": {"price": {}}}}),
     ("not(price)", {"not": {"of": {"price": {}}}}),
@@ -165,6 +187,7 @@ OPERATOR_CASES = [
         "narrative(value, tg, win)",
         {"narrative": {"field": "value", "terminal_growth": "tg", "forecast_years": "win"}},
     ),
+    ("cot(legacy, comm_short)", {"cot": {"report": "legacy", "field": "comm_short"}}),
 ]
 
 

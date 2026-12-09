@@ -1,0 +1,17 @@
+{
+  "id": "draw-1208193600",
+  "drawn_at": "2026-12-08T19:36:00.587921+00:00",
+  "seed": 587921,
+  "kind": "strategies",
+  "mode": "revise",
+  "market": "futures",
+  "horizon": "quarterly",
+  "unit": "commodity-futures-restrictive-policy",
+  "notes": [],
+  "redraws": [
+    "market options: no registered dataset prices it",
+    "market futures options: no registered dataset prices it"
+  ],
+  "suggestions": {},
+  "branch": "experiment/draw-1208193600"
+}

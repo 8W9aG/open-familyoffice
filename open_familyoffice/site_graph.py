@@ -18,7 +18,7 @@ from pathlib import Path
 from typing import Any
 
 from open_familyoffice.graph import FDR, Edge
-from open_familyoffice.graph_versions import Builds, merged
+from open_familyoffice.graph_versions import RECORD, Builds, merged, read_record
 from open_familyoffice.graphs import BUILDERS, Graph
 
 FOLDER = "graph"  # the page's folder in the site
@@ -155,17 +155,40 @@ def methods(builds: Builds) -> list[tuple[str, datetime | None]]:
     return [(LABELS[m], builds[m][0] if m in builds else None) for m in BUILDERS]
 
 
-def write(render: Any, found: dict[str, Node], builds: Builds, read_at: str | None) -> None:
+def pcmci_members(builds: Builds) -> int | None:
+    """How many members the latest PCMCI build tested, or None with no PCMCI build (#1511).
+
+    Args:
+        builds: Each method's latest build.
+
+    Returns:
+        The count of distinct members in the latest PCMCI edges, or None.
+    """
+    if "pcmci" not in builds:
+        return None
+    return len({k for e in builds["pcmci"][1] for k in (e.source, e.target)})
+
+
+def write(
+    render: Any,
+    found: dict[str, Node],
+    builds: Builds,
+    read_at: str | None,
+    record: Path = RECORD,
+) -> None:
     """Write the page, its data file and the library it draws with.
 
     The page shows the edges of each method's latest build. It says each build's date, or that
-    a method has no build yet, so one method's build shows when another failed (#1510).
+    a method has no build yet, so one method's build shows when another failed (#1510). It also
+    states PCMCI's Granger screen and how many members the latest PCMCI build tested (#1511).
+    Without a store build, it reads the last recorded build date from ``record`` (#1512).
 
     Args:
         render: labinacan's renderer, with the site's folder as ``output_dir``.
         found: The graph's nodes.
         builds: Each method's latest build (:meth:`Store.builds`), none when there is none.
         read_at: When the store was copied from the Volume, or None.
+        record: Repo record path for the last build date without the Volume.
     """
     as_of, edges = merged(builds)
     folder = Path(render.output_dir) / FOLDER
@@ -177,6 +200,9 @@ def write(render: Any, found: dict[str, Node], builds: Builds, read_at: str | No
         text = json.dumps(data(as_of, found, kept), separators=(",", ":"))
         # json.dumps writes ASCII, so every encoding writes the same bytes.
         (folder / DATA).write_text(text, encoding="utf-8")  # pragma: no mutate, equivalent
+    meta = read_record(record)
+    last_build = str(meta["as_of"]) if meta and "as_of" in meta else None
     render(f"{FOLDER}/index.html", "_graph_all.html", title=TITLE, as_of=as_of, nodes=found,
            edges=kept, tested=len(edges), fdr=FDR, shown=SHOWN, read_at=read_at,
-           data_file=DATA, methods=methods(builds))  # fmt: skip
+           data_file=DATA, methods=methods(builds), pcmci_tested=pcmci_members(builds),
+           last_build=last_build)  # fmt: skip

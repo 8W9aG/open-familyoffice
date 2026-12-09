@@ -14,6 +14,8 @@ coverage.xml
 exchange/
 # Data downloaded by hand that may not be published, such as optionsDX's (#240).
 data/
+# The package's data-source modules are code, not data (#2152).
+!open_familyoffice/data/
 .social/
 *.log
 

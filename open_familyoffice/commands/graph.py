@@ -10,12 +10,15 @@ import click
               help="The store's root: the Volume's mount, or a local folder.")  # fmt: skip
 @click.option("--as-of", "as_of", default=None,
               help="The build's time, ISO 8601 with a time zone. By default now.")  # fmt: skip
-def command(root: Path, as_of: str | None) -> None:
+@click.option("--record", "record", default=None, type=click.Path(dir_okay=False, path_type=Path),
+              help="Optional JSON file for the build record.")  # fmt: skip
+def command(root: Path, as_of: str | None, record: Path | None) -> None:
     """Build the dependency graph over every ticker, count its search and keep it (#427, #572).
 
     Args:
         root: The store's root.
         as_of: The build's time, or None for now.
+        record: Optional JSON path to record the build summary (#1512).
 
     Raises:
         click.ClickException: The time has no time zone.
@@ -32,7 +35,7 @@ def command(root: Path, as_of: str | None) -> None:
     when = datetime.fromisoformat(as_of) if as_of else datetime.now(UTC)
     if when.tzinfo is None:
         raise click.ClickException(f"--as-of {as_of} needs a time zone")
-    built = save(Store(root), graph(units.load()), when)
+    built = save(Store(root), graph(units.load()), when, record=record)
     usable = sum(e.usable for e in built.edges)
     click.echo(f"{name} as of {when.isoformat()}: {len(built.edges)} edges tested, "
                f"{usable} usable, {len(built.skipped)} pairs skipped")  # fmt: skip

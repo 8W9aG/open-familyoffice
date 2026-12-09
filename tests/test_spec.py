@@ -108,7 +108,10 @@ def rule(**sizing):
         ("text", "^rule: give its fields as a mapping$"),
         ({"sizing": rule()["sizing"]}, "^rule: missing field score$"),
         ({**rule(), "entry": PRICE}, "^rule: unknown field entry$"),
-        (rule(weights="hrp"), "^rule.sizing.weights: one of equal, score, inverse_volatility$"),
+        (
+            rule(weights="hrp"),
+            "^rule.sizing.weights: one of equal, score, inverse_volatility, forecast$",
+        ),
         (rule(side="short"), "^rule.sizing.side: one of long, long_short, sign$"),
         (rule(gross="eleven"), r"^rule.sizing.gross: eleven must be in \(0, 10\]$"),
         (rule(cap="two"), r"^rule.sizing.cap: two must be in \(0, 1\]$"),

@@ -3,11 +3,13 @@
 import importlib.util
 import re
 import tomllib
-from datetime import UTC, datetime
 from pathlib import Path
 
 import modal
 import pytest
+import yaml
+
+from tests.conftest import API_KEYS
 
 SCRIPT = Path(__file__).resolve().parents[1] / "scripts" / "modal_app.py"
 TASK_SCRIPT = Path(__file__).resolve().parents[1] / "scripts" / "modal_task.py"
@@ -37,17 +39,19 @@ def test_the_modal_app_imports_with_one_function_and_dependencies():
     assert toml in SCRIPT.read_text()
 
 
-def test_scheduled_runs_tick_autoeval_and_monthly_graph(monkeypatch):
+def test_scheduled_runs_tick_autoeval_and_gdelt_without_graph(monkeypatch):
+    """The Modal schedule no longer builds the dependency graph (#1512)."""
     modal_app, calls = _app(), []
     monkeypatch.setattr(modal_app, "_run_tick", lambda: calls.append("tick"))
     monkeypatch.setattr(modal_app, "_evaluate_new", lambda: calls.append("evaluate-new"))
-    monkeypatch.setattr(modal_app, "_build_graph", lambda: calls.append("build-graph"))
     monkeypatch.setattr(modal_app, "_pull_gdelt", lambda: calls.append("gdelt"))
-    modal_app._scheduled(datetime(2026, 2, 15, 10, 7, tzinfo=UTC))
+    modal_app._scheduled()
     assert calls == ["tick", "evaluate-new", "gdelt"]
-    calls.clear()
-    modal_app._scheduled(datetime(2026, 3, 1, 3, 7, tzinfo=UTC))
-    assert calls == ["tick", "evaluate-new", "build-graph", "gdelt"]
+    assert not hasattr(modal_app, "_build_graph")
+    assert "build-graph" not in modal_app.TASKS
+    assert "build-graph" not in _task_runner().TASKS
+    with pytest.raises(ValueError, match="unknown task"):
+        modal_app.tick.local("build-graph")
 
 
 def test_evaluate_task_runs_the_evaluate_command_on_the_volume_then_commits(monkeypatch):
@@ -240,3 +244,21 @@ def test_one_off_modal_task_runner_has_no_schedule_and_calls_deployed_function(m
 
     with pytest.raises(SystemExit):
         modal_task.main(["bogus"])
+
+
+def test_the_deploy_writes_every_key_that_the_package_reads():
+    """Each deploy replaces the Modal secret, so a key that modal.yml lacks is lost (#2239)."""
+    package = "\n".join(
+        path.read_text(encoding="utf-8") for path in (ROOT / "open_familyoffice").rglob("*.py")
+    )
+    read = set(re.findall(r'"([A-Z_]+_(?:API_KEY|USER_AGENT))"', package))
+    assert read == set(API_KEYS)
+
+    workflow = yaml.safe_load((ROOT / ".github/workflows/modal.yml").read_text(encoding="utf-8"))
+    (step,) = [
+        s for s in workflow["jobs"]["deploy"]["steps"] if "secret create" in s.get("run", "")
+    ]
+    assert set(re.findall(r'"([A-Z_]+)=\$\1"', step["run"])) == read
+    assert {k: v for k, v in step["env"].items() if not k.startswith("MODAL_")} == {
+        key: f"${{{{ secrets.{key} }}}}" for key in read
+    }

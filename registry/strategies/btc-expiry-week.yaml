@@ -1,0 +1,42 @@
+name: Bitcoin, out of the week of Deribit's monthly options expiry
+description: "Blasco, Corredor and Satrústegui (2023) find that bitcoin's return, volume and volatility change around the expiry of its futures. This holds BTC-USD on all days except the Sunday to the Friday of Deribit's monthly options expiry (the last Friday of the month, 08:00 UTC), when dealers who sold calls may sell their hedges, and holds bills then. It reads the weekdays to the expiry from the macro calendar, which are known in advance. The six days out are this thesis's own choice, not tuned. The run starts in February 2020, with the calendar of Deribit's expiries. The benchmark is BTC-USD bought and held. It is prelive: it trades nothing until promoted."
+horizon: daily
+status: prelive
+tickers: [BTC-USD]
+datasets:
+  - {dataset: macro-calendar, symbol: market.ahead2}
+  - {dataset: macro-calendar, symbol: market.deribit_expiry}
+parameters:
+  far: 5
+  near: 2
+  zero: 0
+rule:
+  score:
+    price: {}
+  when:
+    and:
+      of:
+        - ge:
+            a: {series: {dataset: macro-calendar, symbol: market.deribit_expiry, field: weekly}}
+            b: {value: {name: zero}}
+        - or:
+            of:
+              - gt:
+                  a: {series: {dataset: macro-calendar, symbol: market.ahead2, field: deribit_monthly}}
+                  b: {value: {name: far}}
+              - lt:
+                  a: {series: {dataset: macro-calendar, symbol: market.ahead2, field: deribit_monthly}}
+                  b: {value: {name: near}}
+  sizing:
+    weights: equal
+    side: long
+source:
+  cite: Blasco, Corredor and Satrústegui (2023)
+  published: 2023
+wanted:
+  - dataset: deribit-options-open-interest
+    provider: "Tardis.dev / Amberdata"
+    access: paid
+    adds: "Historical open interest of Deribit's BTC options by strike and expiry, day by day, from 2020 or earlier."
+    expected: "Lets the rule leave the market only before expiries with large at-the-money open interest, so it makes fewer round trips and tests the hedging mechanism directly."
+    impact: medium

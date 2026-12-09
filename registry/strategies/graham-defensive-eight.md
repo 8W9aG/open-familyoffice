@@ -78,3 +78,5 @@ Refuted: a Sharpe ratio at or below 1/N's, or a verdict of `rejected`. The P/B t
 ## Literature issues
 
 None opened. Both sources are already reviewed: `docs/literature/intelligent-investor.md` (#160) and `docs/literature/piotroski-f-score.md` (#762).
+
+**Note, 2026-12-09 (#2300, #2306, #2311): rerun on a fuller dividend series, still rejected.** `sec-xbrl` now also reads dividends paid per share, so companies such as KO and JNJ have a dividend record. The rerun counts the family's 4 trials. It gives +15.0% a year, a Sharpe ratio of +0.65 against 1/N's +0.61, and a DSR of 0.936. The numbers above are from earlier runs. The P/E test and the tie-break also have a look-ahead: the close is adjusted for later splits, and the EPS as filed isn't. So the result is too good by an unknown amount.

@@ -1,0 +1,23 @@
+name: Four long-only asset-class sleeves under inverse-volatility weights
+description: "A revision of inverse-volatility (draw-1208070146) in the same family. It drops the three rejected sleeves (bond-risk-premia, crypto-momentum, time-series-momentum) and the two redundant SPY sleeves (equity-premium-timing, macro-cues), and weights four long-only, regulated-venue strategies — one per asset class — by 1/sigma over 60 trailing daily bars with weekly rebalancing: hyg-lending-standards (HYG, quarterly), volatility-managed-spy (SPY, monthly), gold-real-yield (GLD, weekly) and crypto-momentum-180d (BTC-USD and ETH-USD, weekly). Trades are netted across sleeves before costs."
+status: prelive
+weighting: inverse_volatility
+window: 60
+strategies:
+  - strategy: hyg-lending-standards
+  - strategy: volatility-managed-spy
+  - strategy: gold-real-yield
+  - strategy: crypto-momentum-180d
+wanted:
+  - dataset: ice-bofa-us-high-yield-total-return
+    provider: "ICE Data Indices"
+    access: paid
+    adds: "Daily US high-yield corporate bond total returns from 1986, extending credit coverage before HYG's 2007 inception."
+    expected: "Lets the bond sleeve diversify volatility-managed-spy across the 1993-2006 span, including the 2000-2002 downturn, instead of running equity-only for the first eleven years."
+    impact: high
+  - dataset: coinbase-quoted-spreads
+    provider: "Coinbase Advanced Trade / Kaiko"
+    access: paid
+    adds: "Historical top-of-book bid-ask spreads for BTC-USD and ETH-USD in place of the Corwin-Schultz range estimator."
+    expected: "Replaces range-estimated crypto transaction costs with actual quoted spreads for weekly inverse-volatility rebalancing."
+    impact: medium
