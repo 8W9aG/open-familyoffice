@@ -6,12 +6,11 @@ the post. For the series in :data:`LATE`, ALFRED mostly gives the observation's 
 posts the value during the next business day.
 
 The evidence is the tick's own log on the Volume, read on 2026-12-09. The tick pulls each series
-at 00:07 UTC each day. From 2026-11-29 to 2026-12-09 it saw 7 new values of the high-yield spread,
-and 7 new values and 4 revisions of the VIX. Each one was missing from a pull that came after its
-``known``. Friday 2026-12-04's values had a ``known`` of Saturday, and the first pull that had them
-was Tuesday's. On the same days ``T10Y2Y`` and ``T10YIE``, which ALFRED also dates on the
-observation's day, were never missing. So this is a list, and not a rule for each series with such
-dates.
+at 00:07 UTC each day. From 2026-11-29 to 2026-12-09 it saw 7 new values of each series. It also
+saw 4 revisions of the VIX. Each one was missing from a pull that came after its ``known``.
+Friday 2026-12-04's values had a ``known`` of Saturday. The first pull that had them was Tuesday's.
+On the same days ``T10Y2Y`` and ``T10YIE`` were never missing, and ALFRED dates those on the
+observation's day too. So this is a list, and not a rule for each series with such dates.
 
 The rule, where a business day is one on which the US federal government is open:
 

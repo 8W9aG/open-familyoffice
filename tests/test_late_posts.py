@@ -28,13 +28,13 @@ def _known(store, source, horizon=DAILY):
 
 @pytest.mark.parametrize("source", [VIX, SPREAD])
 @pytest.mark.parametrize(("day", "vintage", "known"), [
-    ("2026-12-07", "2026-12-07", "2026-12-09"),  # a Monday, posted on Tuesday
-    ("2026-12-04", "2026-12-04", "2026-12-08"),  # a Friday, posted on Monday
-    ("2026-11-25", "2026-11-25", "2026-11-28"),  # the day before Thanksgiving
-    ("2026-05-25", "2026-05-22", "2026-05-27"),  # a holiday's value, dated on the Friday before
-    ("2021-12-30", "2021-12-30", "2022-01-04"),  # New Year's Day on a Saturday closes the Friday
-    ("2011-03-04", "2011-03-07", "2011-03-08"),  # dated on the day of the post: it stays
-    ("2011-03-04", "2011-03-09", "2011-03-10"),  # later than the rule: it stays
+    ("2026-12-07", "2026-12-07", "2026-12-09"),  # a Monday, posted on Tuesday.
+    ("2026-12-04", "2026-12-04", "2026-12-08"),  # a Friday, posted on Monday.
+    ("2026-11-25", "2026-11-25", "2026-11-28"),  # the day before Thanksgiving.
+    ("2026-05-25", "2026-05-22", "2026-05-27"),  # a holiday's value, dated on the Friday before.
+    ("2021-12-30", "2021-12-30", "2022-01-04"),  # New Year's Day on a Saturday closes the Friday.
+    ("2011-03-04", "2011-03-07", "2011-03-08"),  # dated on the day of the post: it stays.
+    ("2011-03-04", "2011-03-09", "2011-03-10"),  # later than the rule: it stays.
 ])  # fmt: skip
 def test_a_value_is_known_at_the_end_of_the_next_business_day(
         tmp_path, source, day, vintage, known):  # fmt: skip
