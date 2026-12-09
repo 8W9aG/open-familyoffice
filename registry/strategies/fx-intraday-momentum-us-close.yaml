@@ -1,0 +1,28 @@
+name: Five dollar pairs follow their morning move into the hour before the US close
+description: "Gao, Han, Li and Zhou's market intraday momentum (2018), extended to currencies. At 14:00 New York time it takes, for each of USDCAD, USDCHF, GBPUSD, NZDUSD and USDJPY, the sign of the pair's return from the previous 17:00 New York close to 10:00, and holds equal shares long or short from 15:00 to 16:00 New York time, the last hour of the US equity session, and bills otherwise. The windows follow the paper's signal and trade, and were not tuned. The benchmark is three-month Treasury bills (cash). It is prelive: it trades nothing until promoted. Its hourly bars come from Yahoo, which keeps about 730 days of them. No free source has long hourly bars of currency pairs, so it waits for a paid one, such as Databento's CME data (#1360, #464, #1175)."
+horizon: hourly
+status: prelive
+benchmark: cash
+tickers: [USDCAD, USDCHF, GBPUSD, NZDUSD, USDJPY]
+parameters:
+  day_bars: 17
+  wait: 4
+  start: 14
+  end: 15
+rule:
+  score: lag(return(price, day_bars), wait)
+  when: clock(America/New_York) >= $start and clock(America/New_York) < $end
+  sizing:
+    weights: equal
+    side: sign
+source:
+  cite: Gao, Han, Li and Zhou (2018)
+  sample_end: 2013-12-31
+  published: 2018
+wanted:
+  - dataset: historical hourly FX bars
+    provider: Dukascopy
+    access: free
+    adds: "Hourly USDCAD, USDCHF, GBPUSD, NZDUSD and USDJPY bars from 2003, built from Dukascopy's tick data, in place of Yahoo Finance's hourly history, which starts in 2024."
+    expected: "About twenty years of trade days, with the 2008 crisis in which the paper finds the pattern strongest, so the test can tell a small edge of under 1 bp a day from noise, and can check it before and after the source's 2013 sample end."
+    impact: high

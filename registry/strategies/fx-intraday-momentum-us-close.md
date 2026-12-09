@@ -1,3 +1,9 @@
+## In brief
+
+- **Claim:** A currency pair's move from the 17:00 New York close to 10:00 predicts its move from 15:00 to 16:00 New York time, in the same direction.
+- **Rule:** Each weekday, hold USDCAD, USDCHF, GBPUSD, NZDUSD and USDJPY long or short from 15:00 to 16:00 New York time by the sign of that morning move, else bills.
+- **Result:** Sharpe -11.76 and -6.3% a year, against bills' +4.4% a year, from 2024 to 2026, with a drawdown of 16.6%; rejected.
+
 ## The claim
 
 A currency pair's move over the FX day's first part, from the 17:00 New York close to 10:00 New York time, predicts its move in the last hour of the US equity session, 15:00 to 16:00 New York time, in the same direction. A rule that holds each of five dollar pairs long or short in that hour by the sign of its earlier move, and bills at other times, earns more than bills.
@@ -32,3 +38,33 @@ The paper's choices were kept, not tuned: its signal ends one window after the o
 Expected: a small positive return before costs. Hourly FX moves in that hour are of the order of 5 bp, and an edge of the paper's size, a hit rate of about 54%, gives under 1 bp a day. The rule makes two fills a day at half of a 1 to 3 bp spread each, so costs take about 2 bp a day. So the net return is likely below bills, and two years of data can't tell a small edge from noise.
 
 Refuted: a return before costs that is not positive, which says the morning's move didn't carry into the hour before the US close over this sample. A positive return before costs that the costs remove refutes the rule as a trade, not the pattern.
+
+## The result
+
+The test: `scripts/backtest.py fx-intraday-momentum-us-close`, on Yahoo's hourly bars of the five pairs from 2024-02-19 to 2026-12-09 (17,461 periods, 732 of them in the market). Idle cash earned the three-month bill rate, a held pair earned or paid its carry (#1081), and costs came from the IBKR FX fee and the tickers' quoted spreads of 1 to 3 bp (#1175).
+
+**Verdict label: rejected.** The deflated Sharpe ratio is 0.000 against the level 0.95, over one trial. StepM doesn't reject a zero alpha, and the mean excess over cash is −0.000017 a period.
+
+| Metric | Strategy, net | Bills |
+| --- | --- | --- |
+| Total | −16.6% | +12.8% |
+| A year | −6.3% | +4.4% |
+| Volatility | 0.9% | 0.2% |
+| Sharpe ratio | −11.76 | n/a |
+| Max drawdown | −16.6% | 0.0% |
+
+The book was in the market 4.2% of the periods, one hour each weekday. Costs came to 26.7% of capital, about 3.6 bp a trade day. That is more than the 2 bp that the thesis expected from the spreads alone. The record doesn't split the costs into fee and spread.
+
+**The thesis is refuted, before costs too.** The sum of the net excess over bills is −30.2% of capital. With the costs added back, it is −3.5%, about −0.5 bp a trade day. That remainder also holds the bills given up in the held hours and the pairs' carry, which are each well under 1% over the sample. So the morning's move didn't carry into the hour before the US close in 2024–2026: the sign of the pattern is wrong or zero, not only too small to pay the costs. The harness's trading-speed check reports that costs take 265% of the Sharpe ratio before costs. That Sharpe ratio is of the raw return, which holds the bills on the idle 96% of the book's time, so it is positive although the trades lost before costs.
+
+**After the source.** The source's sample ends on 2013-12-31, so all 17,461 periods are after it. The harness's out-of-sample report gives a Sharpe ratio of −6.91 after the date, and the mean excess over cash after the date isn't above 0. The edge didn't hold after the source. The paper tests US ETFs, not currencies, so this is a test of the paper's mechanism in a new market, not of its own result.
+
+## What it had to do without
+
+- **A long sample.** Yahoo keeps about 730 days of hourly FX bars, so the test covers 2024–2026 only: 732 trades, with no crisis in them. The paper finds the pattern strongest in the 2007–2009 crisis.
+- **An FX source.** No page in `docs/literature/` tests intraday momentum on currencies. Elaut, Frömmel and Lampaert (2018) do, and #1832 asks for its review. That review should say whether the FX pattern has this rule's sign and window.
+- **The paper's half-hour.** Hourly bars can't hold the last half-hour of the US session alone, so the rule holds the last whole hour. The signal also ends at 10:00, not at the paper's 10:00 after a 09:30 open, because FX has no open in New York.
+
+## Literature
+
+No new literature issue was opened. The thesis cites only Gao, Han, Li and Zhou (2018), which `docs/literature/market-intraday-momentum.md` reviews. The FX source that would bear on it, Elaut, Frömmel and Lampaert (2018), already has an open review issue, #1832, and this unit was added to it.
