@@ -1,0 +1,21 @@
+name: Back the best price when it beats the bookmakers' consensus, in all twelve divisions
+description: "A revision of football-odds-dispersion, which lost 1.6% per unit staked over 598 bets in the English divisions E0 to E3. It keeps Kaunitz, Zhong and Kreiner's (2017) rule unchanged and runs it on all twelve registered divisions: E0 to E3, D1, D2, I1, I2, SP1, SP2, F2 and G1. For each outcome, the consensus probability is 1 over the mean pre-match odds across bookmakers (football-data's Avg, or Betbrain's BbAv before 2019/20), less a margin alpha = 0.05. It bets one unit, 1% of the bankroll, at the best pre-match odds (Max, or BbMx) when they are above 1 over that probability. The benchmark is cash. It is prelive: it trades nothing until promoted."
+family: football-odds-dispersion
+horizon: daily
+status: prelive
+tickers: [E0, E1, E2, E3, D1, D2, I1, I2, SP1, SP2, F2, G1]
+benchmark: cash
+parameters:
+  alpha: 0.05
+  unit_stake: 0.01
+source:
+  cite: Kaunitz, Zhong and Kreiner (2017)
+  sample_end: 2015
+  published: 2017
+wanted:
+  - dataset: historical pre-match odds of each bookmaker, with the bookmaker named
+    provider: OddsPortal or a commercial odds archive such as BetMines
+    access: paid
+    adds: "Which bookmaker set the best price on each outcome, in place of football-data's Avg and Max summaries, which name no bookmaker."
+    expected: "Removes bets at stale quotes, boosted offers and bookmakers that limit winning accounts, so the return per unit staked is that of prices a trader can get. The 2005/06 and 2006/07 losses may be such quotes."
+    impact: medium
