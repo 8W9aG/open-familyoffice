@@ -2,6 +2,12 @@
 
 Draw `draw-1209171919`: an explore draw for a weekly strategy in the sports betting market. This thesis was written before any test. A betting strategy is replayed match by match, so the run is on match dates. The weekly horizon is the rule's clock: a team plays about one home match and one away match each fortnight, and the rule reads how each team's home and away records change from week to week.
 
+## In brief
+
+- **Claim:** A team whose home record beats its away record by much more than usual wins at home more often than its odds say.
+- **Rule:** Bet one unit at the best pre-match price on a home team whose last 19 home matches gave at least 1.0 more points per match than its last 19 away matches.
+- **Result:** Sharpe -0.71 and -19.4% a year, against bills' +1.9% a year, from 2000 to 2026, with a drawdown of 99.7%; rejected.
+
 ## The claim
 
 Some teams gain more from playing at home than others. When a team's points per home match have been at least 1.0 more than its points per away match over its last 19 home and 19 away league matches, it wins at home more often than its odds say. So back that team at home, one unit, at the best pre-match price among individual bookmakers. Over the twelve registered divisions, the return per unit staked is above 0.
@@ -34,3 +40,39 @@ The counter-claim is strong. A team's home and away records over 19 matches each
 Expected: a return per unit staked above 0 on the home team, and a mean closing line value above 0.
 
 The claim is refuted if the return per unit staked is at or below 0, or the deflated Sharpe ratio is below the harness's level. It is weakened, but not refuted, if the bets lose less than other home teams at the best price, which a diagnostic outside the harness will measure.
+
+## The result
+
+Rejected. Run on 2000-08-11 to 2026-05-31, 6,312 match dates, with 15,200 bets.
+
+| Measure | Value | Reference |
+| --- | --- | --- |
+| Return per unit staked | -3.3% | Random bets: -8.9%; the favourite at the average price: -5.7% |
+| Mean closing line value | -1.8% | 39.5% of bets beat the closing line |
+| Bankroll Sharpe ratio | -0.71 | -19.4% a year, against bills' +1.9% a year |
+| Max drawdown | -99.7% | — |
+| Deflated Sharpe ratio | 0.00 | Level 0.95, over 1 trial |
+| Mean gross exposure | 2.4% | — |
+
+The claim is refuted: the return per unit staked is below 0, and the bets lost on the closing line, so the market did not learn of a team's home advantage late. The weak form fails too. A diagnostic outside the harness took every home team with a full record, at its best price, and put it in a bucket by its home advantage. Its count of bets with an advantage of at least 1.0 is the unit's, 15,200, and their return is the unit's.
+
+| The home team's home advantage | Matches | Return per unit staked |
+| --- | --- | --- |
+| Below 0 | 13,001 | -3.4% |
+| 0 to 0.5 | 47,515 | -3.7% |
+| 0.5 to 1.0 | 45,622 | -2.3% |
+| 1.0 or more (the rule) | 15,200 | -3.3% |
+| All | 121,338 | -3.1% |
+
+The return does not rise with the home advantage. The home teams that the rule backs lost a little more than every home team at the best price. So the odds price a team's past home and away records, or the gap between them is mostly luck, as the counter-claim said. The return of the bucket from 0.5 to 1.0 is the highest, but it was not the rule, and choosing it now would fit the rule to the test.
+
+## What the unit did without
+
+- A team's record counts only league matches in the twelve divisions. A team that moves into an unregistered division (such as a National League club, or a club relegated from F2) loses those matches, and its record restarts when it returns.
+- A team is known by its name in the files. A club that football-data renamed starts a new record.
+- The cause of a team's home advantage (the distance that visitors travel, the ground, the crowd) is not measured. The rule reads only the gap in points, which mixes a lasting cause with luck. The `wanted` entry asks for the distance.
+
+## Literature issues
+
+- Issue #2407: Clarke and Norman (1995), the source of the question. Its text could not be read here.
+- Issues #1476 (Fischer and Haucap) and #1565 (Winkelmann, Deutscher and Ötting) were already open.
