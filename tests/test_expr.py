@@ -94,6 +94,10 @@ OPERATOR_CASES = [
     ("since(distribution)", {"since": {"event": "distribution"}}),
     ("$calm", {"value": {"name": "calm"}}),
     ("value(calm)", {"value": {"name": "calm"}}),
+    (
+        "band(price, calm, n, w)",
+        {"band": {"of": {"price": {}}, "open": "calm", "close": "n", "window": "w"}},
+    ),
     ("lag(price, n)", {"lag": {"of": {"price": {}}, "bars": "n"}}),
     ("not price", {"not": {"of": {"price": {}}}}),
     ("not(price)", {"not": {"of": {"price": {}}}}),
