@@ -9,11 +9,13 @@ import textwrap
 import pytest
 
 # A fake agent loop. It drops its first LOST presses, as bash 3.2 sometimes does. Then it
-# says that it will stop after the run, drops LOST_AGAIN more, and exits 130 on the next. With
-# NEVER it handles no press. With QUIT it ends at the first press without a word.
+# says that it will stop after the run, drops LOST_AGAIN more, and exits 130 on the next. While
+# it exits it ignores presses, as agent_loop.sh does. With NEVER it handles no press. With QUIT
+# it ends at the first press without a word. It writes with os.write: a press that comes while
+# the handler is inside sys.stderr.write calls the handler again, and the buffered writer fails.
 FAKE_LOOP = textwrap.dedent(
     """
-    import signal, sys, time
+    import os, signal, sys, time
     lost, lost_again, mode = int(sys.argv[1]), int(sys.argv[2]), sys.argv[3]
     presses = 0
     def on_int(sig, frame):
@@ -22,13 +24,13 @@ FAKE_LOOP = textwrap.dedent(
         if mode == "never" or presses <= lost:
             return
         if mode == "quit":
-            sys.exit(0)
+            os._exit(0)
         if presses == lost + 1:
-            sys.stderr.write("stopping after run 1 finishes\\n")
-            sys.stderr.flush()
+            os.write(2, b"stopping after run 1 finishes\\n")
         elif presses > lost + 1 + lost_again:
-            sys.stderr.write(f"stopping now after {presses} presses\\n")
-            sys.exit(130)
+            signal.signal(signal.SIGINT, signal.SIG_IGN)  # as the loop's trap '' INT
+            os.write(2, f"stopping now after {presses} presses\\n".encode())
+            os._exit(130)
     signal.signal(signal.SIGINT, on_int)
     print("ready", flush=True)
     while True:
