@@ -10,11 +10,12 @@ before them: each DGS observation before 2005, each CPIAUCSL observation before 
 vintages are the first record of those values. They are not when the values became public. So
 for a dataset in :data:`ESTIMATED`, :func:`estimate` estimates the first release of each
 observation from before the series' first vintage. The estimate is its own time plus the
-series' usual lag: the median lag of the observations from the first vintage on. This is a
-model of the past, not a record. The estimate is never before the observation's own time, and
-never after the first vintage that holds it. A series with fewer than :data:`MIN_LAGS`
-observations from its first vintage on keeps the strict reading: no value before its first
-vintages.
+series' usual lag: the median lag of the observations from the first vintage on. A daily series
+has a usual lag for each weekday of the observation (#2321). FRED posts on business days, so a
+Friday value comes out on Monday, not on Sunday. This is a model of the past, not a record.
+The estimate is never before the observation's own time, and never after the first vintage
+that holds it. A series with fewer than :data:`MIN_LAGS` observations from its first vintage on
+keeps the strict reading: no value before its first vintages.
 
 The one estimate decides two things (#1133). :func:`released` gives the history on the bars
 from it. The harness also gives the strategy's feed the estimated lines. So at a time ``now``,
@@ -29,8 +30,10 @@ take their lines from :func:`estimated`.
 
 from __future__ import annotations
 
+from collections import defaultdict
 from collections.abc import Callable, Mapping, Sequence
-from datetime import datetime, timedelta
+from datetime import UTC, datetime, timedelta
+from itertools import pairwise
 from statistics import median
 from typing import Any
 
@@ -42,6 +45,9 @@ ESTIMATED = frozenset({"fred"})
 # The fewest observations from the first vintage on that measure a series' usual lag: a year of
 # a monthly series.
 MIN_LAGS = 12
+# The largest median gap between the observations of a daily series. A series of business days
+# has gaps of one day, and of three days over each weekend.
+DAILY = timedelta(days=1).total_seconds()
 
 
 def released(records: Sequence[dict[str, Any]], delay: timedelta | None,
@@ -86,8 +92,9 @@ def estimate(records: Sequence[dict[str, Any]]) -> list[dict[str, Any]]:
     """A series' lines, with an estimated first release before its first vintage (#1102).
 
     The times from the first vintage on give the lags: each one's first vintage less its own
-    time. Their median is the series' usual lag. Take a time before the first vintage. The line
-    of its first vintage gets :data:`KNOWN` at the time plus that lag, if that is earlier. So
+    time. :func:`usual_lags` gives the series' usual lag from them, and for a daily series the
+    usual lag of the time's weekday. Take a time before the first vintage. The line of its
+    first vintage gets :data:`KNOWN` at the time plus that lag, if that is earlier. So
     the estimate is never after the first vintage that holds the time. It is never before the
     time itself either. The later vintages of the time, its revisions, keep their
     :data:`KNOWN`. This is a model of the past, not a record. The store does not change: each
@@ -120,17 +127,66 @@ def estimate(records: Sequence[dict[str, Any]]) -> list[dict[str, Any]]:
     start = min(vintage.values(), default=0.0)  # pragma: no mutate, equivalent: no lags then
     # Only the times from the first vintage on were published as they came. An older time that
     # a later vintage first holds, such as a DGS day missing from the first, is back-filled too.
-    lags = [at - t for t, at in vintage.items() if t >= start]
+    lags = {t: at - t for t, at in vintage.items() if t >= start}
     out = list(records)
     if len(lags) < MIN_LAGS:
         return out
-    # A median, so that a few late first releases don't move the usual lag.
-    lag = max(median(lags), 0.0)
+    lag, by_day = usual_lags(lags)
     for t, i in first.items():
         if t < start:
             values = out[i]["values"]
-            out[i] = {**out[i], "values": {**values, KNOWN: min(vintage[t], t + lag)}}
+            usual = by_day.get(weekday(t), lag)
+            out[i] = {**out[i], "values": {**values, KNOWN: min(vintage[t], t + usual)}}
     return out
+
+
+def weekday(t: float) -> int:
+    """The weekday of a time in UTC.
+
+    Args:
+        t: The time, in seconds since 1970.
+
+    Returns:
+        0 for Monday to 6 for Sunday.
+
+    Examples:
+        >>> weekday(datetime(2026, 12, 4, tzinfo=UTC).timestamp())  # a Friday
+        4
+    """
+    return datetime.fromtimestamp(t, UTC).weekday()
+
+
+def usual_lags(lags: Mapping[float, float]) -> tuple[float, dict[int, float]]:
+    """A series' usual lag, and for a daily series the usual lag of each weekday (#2321).
+
+    Each usual lag is a median, so that a few late first releases don't move it, and it is never
+    below 0. FRED posts on business days, so a daily series' Friday value has a longer lag than
+    its Monday value: about 4 days against 2. A series is daily when the median gap between its
+    times is at most :data:`DAILY`. A weekly or monthly series has one usual lag only, because
+    the weekday of its time does not decide when FRED posts it.
+
+    Args:
+        lags: Each time from the first vintage on, in seconds since 1970, and its first
+            vintage less the time, in seconds.
+
+    Returns:
+        The usual lag of all the times, and the usual lag of each weekday (:func:`weekday`)
+        that has at least :data:`MIN_LAGS` times. The dict is empty for a series that isn't
+        daily. A time on another weekday takes the usual lag of all the times.
+
+    Examples:
+        >>> week = {86400.0 * d: 1.0 for d in range(0, 7 * 40, 7)}  # weekly: one usual lag
+        >>> usual_lags(week)
+        (1.0, {})
+    """
+    lag = max(median(lags.values()), 0.0)
+    times = sorted(lags)
+    if median(b - a for a, b in pairwise(times)) > DAILY:
+        return lag, {}
+    by_day: defaultdict[int, list[float]] = defaultdict(list)
+    for t, at in lags.items():
+        by_day[weekday(t)].append(at)
+    return lag, {d: max(median(v), 0.0) for d, v in by_day.items() if len(v) >= MIN_LAGS}
 
 
 def estimated(records: Sequence[dict[str, Any]], dataset: str) -> Sequence[dict[str, Any]]:
