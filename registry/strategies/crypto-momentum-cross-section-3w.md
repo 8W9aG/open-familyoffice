@@ -73,4 +73,3 @@ This trial makes 10 in the family of `crypto-momentum`, so the 9 earlier members
 ## Literature issues opened
 
 None. The source has its page, `docs/literature/crypto-risk-factors.md`.
-
