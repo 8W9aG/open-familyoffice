@@ -54,7 +54,7 @@ from open_familyoffice.records import (
     public as public,
 )
 from open_familyoffice.schedule import BAR_HORIZONS, DAILY
-from open_familyoffice.storage import false_bars
+from open_familyoffice.storage import false_bars, late_posts
 from open_familyoffice.storage.state import STATE as STATE
 from open_familyoffice.storage.state import TickState
 from open_familyoffice.units import ID, Source
@@ -208,6 +208,8 @@ class Store(GraphVersions, TickState):
         """Every line of a series, in the order the tick wrote them, with its ``seen_at``.
 
         It leaves out the bars that are known to be false (:mod:`storage.false_bars`, #2292).
+        It also corrects the :data:`KNOWN` of the series that FRED posts later than their
+        vintage's date (:mod:`storage.late_posts`, #2297).
 
         Args:
             source: The series.
@@ -216,11 +218,13 @@ class Store(GraphVersions, TickState):
         Returns:
             The lines: ``{"time", "values", "seen_at"}``. A revision is a later line.
         """
-        lines = self.raw_records(source, horizon)
+        lines = late_posts.corrected(source, self.raw_records(source, horizon))
         return false_bars.without(source, lines) if horizon == DAILY else lines
 
     def raw_records(self, source: Source, horizon: str = DAILY) -> list[dict[str, Any]]:
-        """Every line of a series' file, the false bars included, for code that writes the file.
+        """Every line of a series' file as the fetcher made it, for code that writes a file.
+
+        It has the false bars, and the uncorrected times of the late posts (:meth:`records`).
 
         Args:
             source: The series.

@@ -117,6 +117,7 @@ FRED = {
     "ICSA": ("weekly", "log"),
     "INDPRO": ("monthly", "log"), "M2SL": ("monthly", "log"), "PAYEMS": ("monthly", "log"),
     "T10Y2Y": ("daily", "diff"),
+    "T3MFF": ("daily", "diff"),
     "T10Y3M": ("daily", "diff"),
     "T10YIE": ("daily", "diff"), "TREAST": ("weekly", "log"),
     "TRFVOLUSM227NFWA": ("monthly", "log"),

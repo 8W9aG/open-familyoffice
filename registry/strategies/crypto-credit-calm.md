@@ -6,7 +6,7 @@ Draw `draw-1204045433`: an explore draw for a weekly strategy in the crypto mark
 
 - **Claim:** Crypto falls when credit spreads widen, so holding it only while they don't beats holding it always.
 - **Rule:** At the start of each week, hold BTC-USD and ETH-USD while the high-yield spread is at or below its level 20 observations earlier, else bills.
-- **Result:** Sharpe +0.14 against 1/N's +0.17 from 2024 to 2026, with a drawdown of 51% against 63%; rejected.
+- **Result:** Sharpe −0.19 against 1/N's +0.03 from 2024 to 2026, with a drawdown of 63% against 69%; rejected.
 
 ## The claim
 
@@ -45,6 +45,8 @@ Refuted if the Sharpe ratio is at or below 1/N's, or if the maximum drawdown isn
 ## The result
 
 The test: `scripts/backtest.py crypto-credit-calm`, on Coinbase Exchange's daily prices from 2024-01-02 to 2026-12-03 (1,067 periods), with idle cash at the three-month bill rate and UK tax. The test starts in 2024 because FRED now serves only the last three years of the ICE BofA spread: its first value here is from 2023-11-28 (#1895).
+
+**Note, 2026-12-09 (#2297): the numbers below come from reading the spread too early.** The store marked each value as known one day after its date, and FRED posts it during the next business day. With the right times, the Sharpe ratio is −0.19, against +0.13 with the early ones on the same data. The drawdown is 63%, against 51%. The DSR is 0.278, over 3 trials. The verdict is still rejected.
 
 **Verdict label: rejected.** The deflated Sharpe ratio is 0.591 against the level 0.95, over 1 trial. StepM doesn't reject zero alpha at a family-wise error of 10%. The mean excess over the benchmark after costs and tax is −0.000027 a period.
 
