@@ -41,7 +41,9 @@ def _orders(c: Contract, at: datetime = AT, bars: list[Bar] | None = None, **par
 
 
 def test_window_is_noon_to_noon_in_new_york_also_when_the_clocks_change():
-    assert m.window(END) == (START, END)
+    noons = m.window(END)
+    assert noons == (START, END)
+    assert noons is not None and [t.tzinfo for t in noons] == [UTC, UTC]
     assert m.window(datetime(2025, 7, 2, 12, tzinfo=UTC)) == (START, END)  # an early market's close
     assert m.window(datetime(2025, 7, 2, 11, 59, tzinfo=UTC)) is None
     # The clocks went back on 2 November 2025, so that window has 25 hours.

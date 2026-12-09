@@ -2,6 +2,12 @@
 
 Draw `draw-1209030206`: an explore draw for an hourly strategy in the prediction markets market. This thesis was written before any test.
 
+## In brief
+
+- **Claim:** Polymarket's daily Bitcoin up-or-down markets don't fully price Bitcoin's move since the last noon, so a side below its model chance is too cheap.
+- **Rule:** Each hour, buy a side that last traded 5c or more below the chance from Bitcoin's move, volatility and time left, at 10c to 90c, with 5% of the bankroll, and hold it.
+- **Result:** Sharpe -1.33 and -62.0% a year, against bills' +4.0% a year, from 2025 to 2026, with a drawdown of 82.7%; rejected.
+
 ## The claim
 
 Polymarket's daily Bitcoin up-or-down markets don't always price what Bitcoin has already done since the day's start. Each hour, Bitcoin's move since the last noon in New York, its recent volatility and the hours left give a chance of Up. When a side's last price is 5c or more below its chance, buying that side as a taker and holding it to resolution earns more than the bill rate after Polymarket's fee.
@@ -44,3 +50,38 @@ No other value of these parameters will be tried.
 Expected: a purchase on more than a third of the days, a positive mean return on each dollar staked after fees, and a return a year above bills'.
 
 Refuted: a mean return on each position at or below zero, a return a year at or below bills', or a rejection by the harness. That would say that the gaps at an hourly decision are old prints or errors of the model, and not money left by other traders.
+
+## The test
+
+`uv run python scripts/backtest.py polymarket-btc-daily-fair-value` replayed the rule on the series' markets from 16 March 2025 to 5 December 2026 (630 days), with the parameters above and with no others. The rule is `open_familyoffice/strategies/polymarket/polymarket_btc_daily_fair_value.py`, with its tests in `tests/test_polymarket_btc_daily_fair_value.py`. The contract replay gave only daily signals before, so #2330 first gave an hourly strategy its signals' hourly bars. The backtest ran again after a change to the code's form, with the same rule, and gave the same numbers.
+
+## The result
+
+**Rejected.** The bankroll lost 62.0% a year (81.1% in all), against bills' 4.0% a year (7.0% in all). Its Sharpe ratio is -1.33, its drawdown 82.7%, and its deflated Sharpe ratio 0.05, under the level of 0.95. StepM doesn't reject a zero alpha. Fees were 3.1% of the starting capital, so they don't explain the loss.
+
+**After the source.** The edge didn't hold after the source's publication on 17 June 2026, and it wasn't there before it. The Sharpe ratio is -1.32 over the 459 days before and -1.12 over the 171 days after. The mean excess over bills is -0.233% and -0.198% a day.
+
+**The thesis didn't hold.** The rule bought on most days, as expected: 521 of 3,279 hourly orders filled, each in a different market. But the mean position lost money, which is the refutation that the thesis gave.
+
+Such a large loss can be an error in the rule, so this run checked it. The check is a separate script that reads the same trades and is not a trial. It fills each first order with a fixed budget of 5,000, so its returns are not the replay's.
+
+- **The window is right.** The direction of Coinbase's price from noon to noon agrees with 611 of 626 payouts. In the other 15, Bitcoin moved by 0.18% or less, so the difference between Coinbase and Binance, or of a minute, can decide them.
+- **The chance is not wrong on average, but the price is better.** Over all the hours with a fresh trade, the Brier score is 0.182 for the rule's chance and 0.178 for the last price. A lower score is better. So the market already knows what Bitcoin's move says, and more.
+- **The rule picks the hours in which the model is wrong.** On the 521 purchases, the mean chance was 58.3%, the last price 51.5c and the price paid 53.7c with fees. The side won 50.7% of the time. That is close to the last price and 7.6 points below the chance, with a standard error of about 2.2 points. A gap between the two is mostly the model's error.
+- **The fill costs about 2c.** The next hour's takers paid more than the last trade. That alone takes about a third of the mean gap of 6.8c.
+
+The mean position lost 6.9% of its cost. The loss was largest from 6 to 12 hours before the end (-29.3% on 78 positions) and near zero more than 12 hours before it. The 32 purchases with a gap of 10c to 20c gained 13.3%. These splits were seen after the test, on few positions, and they are not evidence for another rule. A rule built on one is a new trial in this family.
+
+## What it had to do without
+
+- **Implied volatility.** The source reads volatility from Bitcoin's options. This rule uses the last week's, which is the same for a quiet weekend night and for the hour of a US release.
+- **An order book.** The last trade can be at the bid or at the ask, and up to an hour old. A gap read from it can be a gap that nobody can trade at.
+- **The venue that resolves the market.** The markets resolve on Binance's BTC/USDT minute candle at noon. The rule reads Coinbase's hourly BTC-USD close.
+
+## Datasets that would make it better
+
+Listed under `wanted` in the spec: Bitcoin's option prices, for the implied volatility; a historical order book of these markets; and Binance's BTC/USDT minute bars.
+
+## Literature issues opened
+
+- Portnaya (2026), prediction markets against option prices: #2331.

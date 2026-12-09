@@ -16,6 +16,7 @@ from __future__ import annotations
 import math
 from collections.abc import Mapping, Sequence
 from datetime import UTC, datetime, timedelta
+from itertools import pairwise
 from statistics import NormalDist
 from typing import Any
 from zoneinfo import ZoneInfo
@@ -74,7 +75,7 @@ def chance(bars: Sequence[Bar], at: datetime, start: datetime, end: datetime,
     if times != [at - k * HOUR for k in range(lookback + 1, 0, -1)]:
         return None
     logs = [math.log(b.values["Close"]) for b in kept]
-    variance = sum((b - a) ** 2 for a, b in zip(logs, logs[1:], strict=False)) / lookback
+    variance = sum((b - a) ** 2 for a, b in pairwise(logs)) / lookback
     if variance == 0:
         return None
     move = logs[-1] - logs[-1 - (at - start) // HOUR]
