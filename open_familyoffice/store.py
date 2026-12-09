@@ -54,6 +54,7 @@ from open_familyoffice.records import (
     public as public,
 )
 from open_familyoffice.schedule import BAR_HORIZONS, DAILY
+from open_familyoffice.storage import false_bars
 from open_familyoffice.storage.state import STATE as STATE
 from open_familyoffice.storage.state import TickState
 from open_familyoffice.units import ID, Source
@@ -182,7 +183,7 @@ class Store(GraphVersions, TickState):
         Returns:
             The bars. A revised value replaces the one before it.
         """
-        latest = latest_values(self._lines(self._series(source, horizon)))
+        latest = latest_values(self.records(source, horizon))
         return [Bar(t, latest[t]) for t in sorted(latest)]
 
     def as_of(self, source: Source, when: datetime) -> list[Bar]:
@@ -206,12 +207,27 @@ class Store(GraphVersions, TickState):
     def records(self, source: Source, horizon: str = DAILY) -> list[dict[str, Any]]:
         """Every line of a series, in the order the tick wrote them, with its ``seen_at``.
 
+        It leaves out the bars that are known to be false (:mod:`storage.false_bars`, #2292).
+
         Args:
             source: The series.
             horizon: Its bars' horizon.
 
         Returns:
             The lines: ``{"time", "values", "seen_at"}``. A revision is a later line.
+        """
+        lines = self.raw_records(source, horizon)
+        return false_bars.without(source, lines) if horizon == DAILY else lines
+
+    def raw_records(self, source: Source, horizon: str = DAILY) -> list[dict[str, Any]]:
+        """Every line of a series' file, the false bars included, for code that writes the file.
+
+        Args:
+            source: The series.
+            horizon: Its bars' horizon.
+
+        Returns:
+            The lines, as :meth:`records` gives them.
         """
         return self._lines(self._series(source, horizon))
 
@@ -231,7 +247,7 @@ class Store(GraphVersions, TickState):
         Raises:
             ValueError: Any bar holds a non-finite number.
         """
-        existing = self.records(source, horizon)
+        existing = self.raw_records(source, horizon)
         known = latest_values(existing)
         vintages: dict[str, list[dict[str, float]]] = {}
         for line in existing:
@@ -270,7 +286,7 @@ class Store(GraphVersions, TickState):
         Returns:
             How many lines were dropped. With none, the file isn't written.
         """
-        lines = self.records(source, horizon)
+        lines = self.raw_records(source, horizon)
         kept = [line for line in lines if keep(line)]
         if len(kept) == len(lines):
             return 0
