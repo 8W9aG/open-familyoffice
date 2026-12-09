@@ -14,3 +14,8 @@ sources:
     symbol: "BHI"
   - dataset: sec-insiders
     symbol: "808362"
+spread:
+  bps: 2.56
+  since: 2013-01-01
+  source: https://www.sec.gov/data-research/sec-markets-data/spreads-depth-individual-security
+  checked: 2026-12-08

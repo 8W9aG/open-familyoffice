@@ -16,3 +16,8 @@ sources:
     symbol: "19617"
 wikipedia: "JPMorgan_Chase"
 aliases: ["jpmorgan", "jp morgan"]  # news names it so (#963)
+spread:
+  bps: 1.93
+  since: 2013-01-01
+  source: https://www.sec.gov/data-research/sec-markets-data/spreads-depth-individual-security
+  checked: 2026-12-08

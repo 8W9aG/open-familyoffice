@@ -15,3 +15,8 @@ sources:
   - dataset: sec-insiders
     symbol: "310158"
 wikipedia: "Merck_&_Co."
+spread:
+  bps: 2.14
+  since: 2013-01-01
+  source: https://www.sec.gov/data-research/sec-markets-data/spreads-depth-individual-security
+  checked: 2026-12-08

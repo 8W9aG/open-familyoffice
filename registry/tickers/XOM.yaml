@@ -16,3 +16,8 @@ sources:
     symbol: "2115436"
 wikipedia: "ExxonMobil"
 aliases: ["exxon mobil", "exxon"]  # news names it so (#963)
+spread:
+  bps: 1.17
+  since: 2013-01-01
+  source: https://www.sec.gov/data-research/sec-markets-data/spreads-depth-individual-security
+  checked: 2026-12-08

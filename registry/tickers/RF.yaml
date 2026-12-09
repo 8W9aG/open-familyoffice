@@ -15,3 +15,8 @@ sources:
   - dataset: sec-insiders
     symbol: "1281761"
 wikipedia: "Regions_Financial_Corporation"
+spread:
+  bps: 10.78
+  since: 2013-01-01
+  source: https://www.sec.gov/data-research/sec-markets-data/spreads-depth-individual-security
+  checked: 2026-12-08
