@@ -1,0 +1,19 @@
+name: Buy the side of Kalshi's payrolls markets that the last year of payrolls favours
+description: "Wolfers and Zitzewitz (2004) report that a market's forecasts of US payrolls had a correlation of only 0.22 with the outcomes, so a price far from the base rate should be too far. Each day, for each Kalshi payrolls market that closes within 30 days, it fits a normal distribution to the last 12 monthly changes of nonfarm payrolls (FRED's PAYEMS, as known then). That gives the chance that payrolls pass the market's threshold. It buys the side whose chance is 10c or more above its price, when that side last traded from 15c to 85c in the last 3 days. Each order is 5% of the bankroll, as a taker who pays Kalshi's fee. It holds each contract to its payout. The benchmark is cash. It is prelive: it trades nothing until promoted."
+horizon: monthly
+status: prelive
+tickers: [KALSHI-PAYROLLS]
+datasets:
+  - {dataset: fred, symbol: PAYEMS}
+benchmark: cash
+parameters:
+  days_to_close: 30
+  fresh: 3
+  months: 12
+  gap: 0.10
+  low: 0.15
+  high: 0.85
+  stake: 0.05
+source:
+  cite: Wolfers and Zitzewitz (2004)
+  published: 2004
