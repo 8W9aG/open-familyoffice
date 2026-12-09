@@ -90,7 +90,7 @@ The first run finished on an incomplete dividend series. `sec-xbrl` read only th
 
 **The family.** The three earlier units were rerun with `--family`, on the fuller dividend series and with 4 trials each. All stay `rejected`. `graham-defensive` now holds stocks 16% of the time, up from 2%, and its Sharpe ratio is +0.26.
 
-**The look-ahead in the earlier units is real (#2311).** On 2021-04-05, `graham-defensive-eight` reads a P/E of 2.3 for NVDA, because the close is already divided by 40 for splits in 2021 and 2024. The real figure was about 92. This unit has no such ratio, so part of its gap to the two count units may be their look-ahead. I have not measured that part.
+**The look-ahead in the earlier units is real (#2311).** On 2021-04-05, `graham-defensive-eight` reads a P/E of 2.3 for NVDA, because the close is already divided by 40 for splits in 2021 and 2024. The real figure was about 92. This unit has no such ratio, so part of its gap to the two count units may be their look-ahead. I have not measured that part. **Measured, 2026-12-09:** after the fix, the two count units gain a little: `graham-defensive-count` gives a Sharpe ratio of +0.68 and `graham-defensive-eight` +0.73. So the look-ahead was not the cause of their gap to this unit. Its own rerun gives the same returns, and a DSR of 0.711, as its family's trials changed.
 
 ## What it did without
 

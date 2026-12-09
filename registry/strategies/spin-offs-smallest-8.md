@@ -6,7 +6,7 @@ Draw `draw-1204142317`: a revision draw for a monthly strategy in the equities m
 
 - **Claim:** The spin-off premium is largest in the smallest spincos, which institutions must sell.
 - **Rule:** Hold the eight spincos of lowest market value from 30 to 1,095 days after their distribution, in equal shares.
-- **Result:** Sharpe +0.48 against buy-and-hold's +0.75 from 2009 to 2026, with a drawdown of 74% against 43%; candidate.
+- **Result:** Sharpe +0.28 against buy-and-hold's +0.75 from 2009 to 2026, with a drawdown of 79% against 43% after the split fix of #2311, which cut it from +0.48; rejected.
 
 ## The claim
 
@@ -54,7 +54,7 @@ Refuted: if the Sharpe ratio is at or below `spin-offs`'s 0.45, or if the mean e
 
 The test: `scripts/backtest.py spin-offs-smallest-8`, on the 92 spincos' daily closes, `sec-edgar/spin-offs` distribution dates, and each spinco's `shares_outstanding` from `sec-xbrl`, from 2009-06-02 to 2026-12-04 (4,406 periods). The run starts in 2009 because no spinco has an XBRL share count before then. Four spincos have no share count at all (CIKs 1564708, 1784254, 1903382 and 2067876), so this rule never holds them. Idle cash earns FRED's three-month bill rate (`DTB3`). Fills pay IBKR US stock costs.
 
-**Verdict label: candidate.** The look-ahead oracle, the deflated Sharpe ratio (DSR 0.975 against 0.95, over 3 trials), position (mean gross exposure 96%) and trading speed (costs take 12% of the Sharpe ratio before costs) passed. Two checks failed: **StepM** does not reject zero alpha at a 10% family-wise error, and **excess after costs and tax** is −0.000056 a period. The mean excess over SPY is +0.000033 a period.
+**Verdict label: candidate** (rejected since #2311: see the note at the end). The look-ahead oracle, the deflated Sharpe ratio (DSR 0.975 against 0.95, over 3 trials), position (mean gross exposure 96%) and trading speed (costs take 12% of the Sharpe ratio before costs) passed. Two checks failed: **StepM** does not reject zero alpha at a 10% family-wise error, and **excess after costs and tax** is −0.000056 a period. The mean excess over SPY is +0.000033 a period.
 
 | Metric | This rule, net | Buy and hold | 1/N | `spin-offs`, net, the same span |
 | --- | --- | --- | --- | --- |
@@ -80,9 +80,11 @@ The factor fits (Carhart, daily):
 ## What it did without
 
 - **The parent's size.** Greenblatt's signal is a spinco small against its parent, or a parent in the S&P 500 and a spinco not. The rule reads only the spinco's own market value, because no dataset here links a spinco to its parent's size or index membership.
-- **Share counts before 2009, and a split-adjusted count.** XBRL starts in 2009, so the run loses the seven spincos from 2001 to 2008. The share count is as filed, but the close is split-adjusted by later splits, so a spinco that split later has a market value that is wrong by the split ratio before the split. This changes the rank of few spincos.
+- **Share counts before 2009.** XBRL starts in 2009, so the run loses the seven spincos from 2001 to 2008. Since #2311, the filed share count is on the basis of the close, so a later split no longer changes a spinco's market value.
 - **The delisted spincos that neither source keeps (#231).** Four spincos have no prices, and Yahoo and Alpha Vantage may miss others.
 
 ## Literature issues opened
 
 None. Both sources are reviewed in `docs/literature/stock-market-genius.md` and `docs/literature/spinoff-returns.md`.
+
+**Note, 2026-12-09 (#2311): rerun with no split look-ahead, now rejected.** Before the fix, a back-filled close carried later splits, but the filed share count did not. So a spinco that split later had too small a market value before the split, and the rule ranked it among the smallest. The rerun gives +5.7% a year and a Sharpe ratio of +0.28, with a drawdown of 79%. The DSR is 0.790, under 0.95, so the verdict is now rejected. The run before the fix gave +12.1%, +0.48 and a DSR of 0.975. The result line and the verdict above are from that run.

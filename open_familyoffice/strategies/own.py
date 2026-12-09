@@ -6,6 +6,9 @@ Moved from ``strategies`` (#1255), which re-exports each name, so ``strategies.f
 
 from __future__ import annotations
 
+from collections.abc import Sequence
+from datetime import timedelta
+
 from open_familyoffice import (
     conditions,
     cot,
@@ -20,6 +23,8 @@ from open_familyoffice import (
     wikipedia,
 )
 from open_familyoffice import earnings as pead
+from open_familyoffice.fetchers import backfill
+from open_familyoffice.schedule import bar_horizon
 from open_familyoffice.spec import (
     EARNINGS,
     earnings_fields,
@@ -162,3 +167,25 @@ def filed(registry: Registry, strategy: Strategy) -> list[Source]:
                 found.append(src)
                 seen.add(src)
     return found
+
+
+def _ticker_delays(registry: Registry,
+                  held: Sequence[Strategy]) -> dict[str, timedelta | None]:  # fmt: skip
+    """Each held ticker's back-fill delay, at the bars that its strategy reads it (#1229).
+
+    An hourly strategy reads hourly bars (``schedule.bar_horizon``), and an hourly Yahoo bar
+    is public at its close (``fetchers.backfill``). The other strategies read daily bars.
+
+    Args:
+        registry: The registry.
+        held: The strategies.
+
+    Returns:
+        The delay of each ticker's first source, by ticker. None where its dataset has none.
+    """
+    out = {}
+    for s in held:
+        delays = backfill(bar_horizon(s.horizon))
+        for t in s.tickers:
+            out[t] = delays.get(registry.tickers[t].price(bar_horizon(s.horizon)).dataset)
+    return out
