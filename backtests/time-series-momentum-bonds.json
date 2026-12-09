@@ -3,7 +3,7 @@
   "fingerprint": "dda49e0bd9c5339887f1a6e450473f5e2127200e9b28186811c7493a660f07cb",
   "family": "time-series-momentum",
   "context": "e13ed332cb6e4950c915c16855ff37ddd669d2b63d6f00304de167c8598ed85b",
-  "run": "2026-12-09T00:57:20.261530+00:00",
+  "run": "2026-12-09T18:11:30.438106+00:00",
   "start": "2003-08-04T04:00:00+00:00",
   "end": "2026-12-08T05:00:00+00:00",
   "periods": 5875,
@@ -17,7 +17,7 @@
     {
       "name": "deflated Sharpe ratio",
       "passed": false,
-      "reason": "DSR 0.080 against the level 0.95, over 18 trial(s)"
+      "reason": "DSR 0.052 against the level 0.95, over 19 trial(s)"
     },
     {
       "name": "StepM",
@@ -33,6 +33,11 @@
       "name": "position",
       "passed": true,
       "reason": "its mean gross exposure is 99.95%, at least the least of 1%"
+    },
+    {
+      "name": "pool candidate",
+      "passed": false,
+      "reason": "does not qualify for the shared pool (5,875 in-market periods, null p=1.000 vs 0.05, in-market return +0.003%, in-market PSR 0.755 vs 0.95)"
     },
     {
       "name": "risk-free rate",
@@ -102,7 +107,7 @@
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): AGG, 5836 bars: gaps not counted, 0 runs of 5 or more equal closes, 2 suspect moves, first 2008-10-10T04:00:00+00:00, 0 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): AGG, 5836 bars: gaps not counted, 0 runs of 5 or more equal closes, 2 suspect moves, first 2008-10-10T04:00:00+00:00, 1 times revised"
     },
     {
       "name": "data quality",
@@ -537,7 +542,7 @@
     "mean gross exposure": 0.9995068290266995,
     "time in market": 1.0,
     "capital efficiency": 0.008063829830223364,
-    "dsr": 0.07979995420920571,
+    "dsr": 0.05189180589383985,
     "sharpe": 0.029003498191698503,
     "sharpe, excess": 0.009011258638407266,
     "beta, benchmark": 0.11854321844815824,
@@ -545,7 +550,14 @@
     "beta, market down": -0.06112682717385927,
     "beta, market up": -0.07510084935795547,
     "excess over competitor": 1.425842764435491e-06,
-    "excess over exposure-matched buy and hold": -2.9668954853436893e-05
+    "excess over exposure-matched buy and hold": -2.9668954853436893e-05,
+    "exposure null percentile": 0.0,
+    "exposure null p-value": 1.0,
+    "in-market periods": 5875.0,
+    "in-market return": 3.2027822257239534e-05,
+    "in-market excess over benchmark": -3.0812977934987176e-05,
+    "in-market sharpe": 0.009011258638407266,
+    "in-market psr": 0.7548294404574606
   },
   "factors": {
     "FF5 + momentum": {
@@ -609,6 +621,40 @@
       "r2": 0.106406,
       "periods": 5849,
       "left out": 26
+    }
+  },
+  "in_market": {
+    "periods": 5875,
+    "return": [
+      3.20278e-05,
+      4.4301e-05
+    ],
+    "benchmark_return": [
+      6.28408e-05,
+      7.89575e-05
+    ],
+    "excess": [
+      -3.0813e-05,
+      8.17853e-05
+    ],
+    "sharpe": [
+      0.00901126,
+      0.0130468
+    ],
+    "benchmark_sharpe": [
+      0.00965631,
+      0.0130469
+    ],
+    "sharpe_diff": [
+      -0.000645048,
+      0.0163263
+    ],
+    "psr": 0.754829,
+    "null_percentile": 0.0,
+    "null_p_value": 1.0,
+    "pool_candidate": {
+      "passed": false,
+      "reason": "does not qualify for the shared pool (5,875 in-market periods, null p=1.000 vs 0.05, in-market return +0.003%, in-market PSR 0.755 vs 0.95)"
     }
   },
   "out of sample": {
