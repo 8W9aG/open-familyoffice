@@ -2,6 +2,12 @@
 
 Draw `draw-1209065328`: an explore draw for a daily strategy in the crypto market. The draw suggested FIL-USD, which no strategy trades yet. This thesis was written before any test.
 
+## In brief
+
+- **Claim:** Bitcoin's trend reads the crypto market's, so gating an altcoin on it beats holding the altcoin.
+- **Rule:** Each day, hold FIL-USD while BTC-USD closes above its 50-day mean, else bills.
+- **Result:** Sharpe +0.15 against FIL-USD's -0.10 from 2021 to 2026, with a drawdown of 98% against 99.8%; rejected.
+
 ## The claim
 
 Each day, hold FIL-USD while BTC-USD's close is above the mean of its last 50 daily closes. Hold bills otherwise. This rule earns more after costs than holding FIL-USD, because it is out of the coin in most of the long crypto declines.
@@ -32,3 +38,33 @@ Altcoin declines are deeper than bitcoin's: Filecoin fell more than 95% from its
 Expected: a higher Sharpe ratio than buying and holding FIL-USD, and a much smaller drawdown. FIL-USD's own Sharpe ratio is likely below zero over its short history, so the rule's absolute Sharpe ratio may be low too.
 
 Refuted if the rule's Sharpe ratio after costs isn't above FIL-USD's, or if its drawdown isn't clearly smaller.
+
+## The result
+
+`uv run python scripts/backtest.py fil-btc-trend-gate`, from 2021-01-29 to 2026-12-08 (2,140 daily bars), after Coinbase's costs and UK tax. Verdict: **rejected**.
+
+| | The rule | FIL-USD bought and held |
+| --- | --- | --- |
+| Return a year | -15.5% | -49.9% |
+| Volatility a year | 84% | 113% |
+| Sharpe ratio | +0.15 | -0.10 |
+| Largest drawdown | -98.1% | -99.8% |
+
+- It was in FIL-USD on 52% of days. Its mean excess over the benchmark is positive, so the "excess after costs and tax" check passed.
+- It failed the deflated Sharpe ratio (DSR 0.65 against 0.95, over 1 trial) and StepM, which doesn't reject a zero alpha.
+- Costs took 68% of its Sharpe ratio before costs, over Carver's limit of a third, though the 50-day window switched less often than the 20-day `crypto-trend-ma`.
+- Its excess over BTC-USD, the market's competitor, is negative: holding bitcoin did better than this gate on Filecoin.
+- **After the source.** The backtest is split at Detzel et al.'s publication (2021-12-31). Before it, 337 bars in Filecoin's first year, the rule's Sharpe ratio was +2.04 against the coin's +1.02. After it, over 1,803 bars, it was -0.36 against -0.38. So nearly all of the edge came from the year before the source, and the edge didn't hold after it.
+
+**Did the thesis hold?** In part, and not enough. The Sharpe ratio is above the coin's, as expected. But the drawdown is not clearly smaller: the rule lost 98% of its value against the coin's 99.8%. Filecoin fell through many bitcoin rallies after 2021, so a gate on bitcoin's trend kept the book in a coin with its own long decline. The market factor didn't carry this coin's path, and the second test of the refutation is met.
+
+## What it did without
+
+- **One survivor.** Filecoin is one altcoin, picked because the draw suggested it. A test across many altcoins, with the dead ones, would say whether the gate works for the class or failed for this coin. That needs a survivor-free crypto dataset (#663).
+- **A short sample with no crisis window.** Filecoin's Coinbase series starts in 2021, so the sample covers one crypto bear market, from 2021 to 2022, and none of the harness's crisis windows.
+- **The paper.** Detzel et al. (2021) is paywalled (#1064), so its windows and sample end weren't read, and the split is at its publication.
+- **Bad ticks.** The data check flagged moves over 4σ, the largest +59% on 2021-02-09, in the coin's first weeks. They are likely real moves in a new listing, and they fall in the year before the source.
+
+## Literature issues opened
+
+None. Detzel et al. (2021) is #1064, and Liu, Tsyvinski and Wu (2022) has a review in `docs/literature/crypto-risk-factors.md`.
