@@ -28,7 +28,7 @@ As in the parent. A wide credit spread is mostly a time-varying risk and liquidi
 - Asvanunt, A. and Richardson, S. (2017). The credit risk premium. *The Journal of Fixed Income* 26(3).
 - `hyg-baa-spread-value` (trial 2), whose write-up proposes this change filter, and `crypto-baa-calm`, which uses the same change filter on crypto.
 
-#1141, #1142 and #1143 already ask for full reviews of the three papers, so this draw opens no new literature issue.
+Issues #1141, #1142 and #1143 already ask for full reviews of the three papers, so this draw opens no new literature issue.
 
 ## The exact rule
 
