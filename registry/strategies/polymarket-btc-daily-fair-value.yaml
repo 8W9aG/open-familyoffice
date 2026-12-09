@@ -1,0 +1,18 @@
+name: Buy the side of Polymarket's daily Bitcoin markets that Bitcoin's own price says is too cheap
+description: "Portnaya (2026) finds that Polymarket's Bitcoin markets stay some cents away from the value that Bitcoin's options imply, for hours. Polymarket's daily markets ask whether Bitcoin's price at noon New York time is above its price at noon the day before. Each hour, from Coinbase's hourly closes, the rule takes Bitcoin's move since the first noon, its volatility over the last 168 hours and the hours left. They give a chance of Up. When a side last traded 5c or more below its chance, in the last hour and at 10c to 90c, it buys that side with 5% of the bankroll, as a taker who pays Polymarket's fee. It holds the contract to its resolution. The benchmark is cash. It is prelive: it trades nothing until promoted."
+horizon: hourly
+status: prelive
+tickers: [POLYMARKET-BTC-DAILY]
+datasets:
+  - {dataset: coinbase-exchange, symbol: BTC-USD}
+benchmark: cash
+parameters:
+  lookback: 168
+  fresh: 1
+  gap: 0.05
+  low: 0.10
+  high: 0.90
+  stake: 0.05
+source:
+  cite: Portnaya (2026)
+  published: 2026-06-17
