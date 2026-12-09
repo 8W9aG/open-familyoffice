@@ -2,6 +2,12 @@
 
 Draw `draw-1209051627`: an explore draw for a daily portfolio in the fx market, with the weighting `inverse_volatility`. This thesis was written before any test.
 
+## In brief
+
+- **Claim:** A yen carry rule and three cross-asset sleeves earn from separate premia, so an inverse-volatility mix beats its best sleeve.
+- **Rule:** Hold `yen-stress-trend-exit`, `commodity-hedging-pressure`, `crypto-vix-calm` and `equity-premium-timing`, reweighted each day by inverse volatility over 252 daily returns.
+- **Result:** Sharpe +0.05 against buy and hold's +0.48 from 1993 to 2026, with a drawdown of 44% against 55%; rejected.
+
 ## The claim
 
 The yen carry rule `yen-stress-trend-exit` earns a risk premium that the VIX and the yen's own trend switch off. The draw's three other sleeves earn from other sources: the term spread in equities (`equity-premium-timing`), crypto beta in calm markets (`crypto-vix-calm`), and hedgers' pressure in commodity futures (`commodity-hedging-pressure`). Their daily returns are close to uncorrelated. So inverse-volatility weights on the four sleeves give a net Sharpe ratio above the best sleeve's, with a drawdown smaller than each sleeve's alone.
@@ -47,3 +53,38 @@ Refuted if:
 - or the deflated Sharpe ratio is below the harness's level.
 
 A known risk: `fx-daily-risk-regime-invvol` lost all its capital to costs, because a daily inverse-volatility portfolio reweights each day and pays a minimum commission on each small order (#1640). This mix trades eight futures and two coins too, so costs may ruin it in the same way. If they do, the thesis is judged on the sleeves' returns before the reweighting costs, and the run is evidence for #1640.
+
+## The result
+
+The harness says **rejected**. The run covers 1993-02-01 to 2026-12-08, 9,990 daily periods. Before a sleeve's data start, it holds bills. Each order pays its venue's costs, the futures' unadjusted rolls are in the returns, and the shorts pay a default borrow fee.
+
+| Metric | Portfolio, net | Buy and hold |
+| --- | --- | --- |
+| A year | +2.6% | +10.3% |
+| Volatility | 9.8% | 18.5% |
+| Sharpe ratio | +0.05 | +0.48 |
+| Max drawdown | −44.4% | −55.4% |
+
+- The deflated Sharpe ratio is 0.619, below the level of 0.95. StepM does not reject zero alpha. The mean excess over the benchmark is −0.029% a day. Costs take 62% of the Sharpe ratio before costs, over Carver's limit of a third. Turnover is 3.9% a day. This is much less than in `fx-daily-risk-regime-invvol`, and the run kept its capital.
+- **The sleeves are close to uncorrelated, as claimed.** From August 2015, when all four sleeves trade, their pairwise daily correlations are between −0.003 and +0.086. All six are below 0.2.
+- **The mix does not beat its best sleeve, even with no costs.** The Sharpe ratios over bills come from the record's member series. The mixes assume no reweighting and no costs:
+
+  | From | Portfolio, net | Mix, final weights | Equal mix | `commodity-hedging-pressure` | `crypto-vix-calm` | `equity-premium-timing` | `yen-stress-trend-exit` |
+  | --- | --- | --- | --- | --- | --- | --- | --- |
+  | 1993 | +0.05 | +0.15 | +0.56 | −0.36 | +0.63 | +0.42 | +0.13 |
+  | 2015-08 | +0.27 | +0.47 | +0.94 | −0.25 | +0.98 | +0.54 | −0.11 |
+
+  So the claim is refuted. Even the equal mix stays below `crypto-vix-calm` alone. The drawdown claim is refuted too. The portfolio's −44% is deeper than the drawdowns of `yen-stress-trend-exit` (−24%) and `equity-premium-timing` (−40%).
+- **Inverse volatility put the most weight on the losing sleeve.** Its final weights are 41% `commodity-hedging-pressure`, 29% `equity-premium-timing`, 23% `yen-stress-trend-exit` and 6% `crypto-vix-calm`. The commodity sleeve is long-short, so its volatility is low, but it loses 2.8% a year, with a drawdown of 86%. Crypto has the highest Sharpe ratio, but its volatility is about 53%, so it got the smallest share. Inverse volatility equalises risk, not risk-adjusted return. With low correlations, the mix's Sharpe ratio is set by its sleeves' Sharpe ratios at those risk shares. So a sleeve with a negative Sharpe ratio and an equal share of risk drags the mix down. The equal mix does better because it gives crypto, the strongest sleeve, most of the risk.
+- **The thesis needed sleeves that each earn.** The diversification held. Only `crypto-vix-calm` and `equity-premium-timing` earn clearly over bills. The yen rule's Sharpe ratio is +0.13 from 1993 and −0.11 from 2015.
+
+## What it did without
+
+- The draw's two hourly suggestions, `eurusd-us-hours` and `fomc-dollar-expected-move`, are left out, as the thesis says. They would make the portfolio hourly, with two years of data.
+- The portfolio grammar has no no-trade band and no rebalance calendar, so a daily inverse-volatility portfolio trades each day (#1640). The gap from the fixed-weight mix (+0.15) to the net portfolio (+0.05) comes from the daily reweighting and its costs.
+- A portfolio spec has no `source` field, so the run has no split at the sources' sample ends.
+- The commodity sleeve's futures roll unadjusted (#464). The run had no carry rate for USDJPY in 467 of its 3,807 held periods (#1081).
+
+## Literature
+
+No new issue. Maillard, Roncalli and Teïletche (2010) is reviewed in `docs/literature/equal-risk-contribution.md`. The sleeves' own sources are covered by their write-ups.
