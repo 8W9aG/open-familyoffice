@@ -12,6 +12,7 @@ import pytest
 from click.testing import CliRunner
 
 from open_familyoffice import betas, cli, fetchers, metrics, verdict
+from open_familyoffice import exposure_benchmark as eb
 from open_familyoffice.actions import known_at
 from open_familyoffice.cash import RISK_FREE
 from open_familyoffice.harness import Settings, benchmark_runs, market, simulate
@@ -23,6 +24,7 @@ from open_familyoffice.portfolios import (
     weight,
 )
 from open_familyoffice.quotes import Spread
+from open_familyoffice.storage import bad_prints as prints
 from open_familyoffice.store import Bar, Store
 from open_familyoffice.units import Dataset, Holding, Portfolio, Registry, Source, Strategy, Ticker
 from tests.test_cash import _rate
@@ -85,6 +87,29 @@ def test_a_portfolio_is_judged_with_each_holdings_contribution():
     assert risks == pytest.approx(1.0, rel=0.05)
     assert e.metrics["max gross exposure"].value == pytest.approx(1.0)  # the stress report
     assert e.metrics["turnover"].value > 0 and e.metrics["costs"].value > 0  # the spread
+
+
+def test_a_portfolios_in_market_figures_pair_it_with_its_first_benchmark():
+    reg, p, records = _world()
+    e = evaluate_portfolio(reg, records, p, TARGETS, AT, Settings(FREE))
+    returns, base = [r for _t, r, _b in e.series], [b for _t, _r, b in e.series]
+    assert e.metrics[eb.IN_PERIODS].value == len(returns)  # always held, so every period
+    want = eb.in_market(returns, base, [1.0] * len(returns), e.bills)
+    assert e.metrics[eb.IN_BENCH_RETURN].value == pytest.approx(want[eb.IN_BENCH_RETURN].value)
+
+
+def test_a_portfolio_skips_a_bad_print_as_its_strategies_do():
+    reg, p, records = _world()
+    lines = records[Source("prices", "AAA")]
+    bad = {
+        **lines[60],
+        "values": {**lines[60]["values"], "Close": lines[59]["values"]["Close"] * 3},
+    }
+    spiked = {**records, Source("prices", "AAA"): [*lines[:60], bad, *lines[61:]]}
+    e = evaluate_portfolio(reg, spiked, p, TARGETS, AT, Settings(FREE))
+    (check,) = [c for c in e.checks if c.name == "bad print"]
+    assert check.reason == prints.checks({"AAA": [datetime.fromisoformat(bad["time"])]})[0].reason
+    assert max(r for _t, r, _b in e.series) < 0.5  # no +200% day
 
 
 @pytest.mark.parametrize("member", [False, True])

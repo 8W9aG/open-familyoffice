@@ -27,6 +27,7 @@ from typing import Any
 from labinacan.progress import Progress
 
 from open_familyoffice import web
+from open_familyoffice.storage.bad_prints import flagged
 from open_familyoffice.store import Bar
 
 DATASET = "coinbase-exchange"  # the dataset's id in the registry
@@ -41,8 +42,6 @@ GAP = 0.2  # the pause before each request, under the public limit of 10 a secon
 DELISTED = "Delisted"  # the field on a delisted product's last bar, with the value 1.0
 STAMP = "%Y-%m-%dT%H:%M:%SZ"  # a time in a URL: a "+" would read as a space
 FIELDS = ("Low", "High", "Open", "Close", "Volume")  # a candle's values, in its order
-SPIKE = 2.0  # A close over SPIKE times or under 1/SPIKE of both neighbours is bad.
-AGREE = 1.1  # Maximum ratio of the larger neighbour close to the smaller.
 _statuses: dict[str, str] = {}  # each product's status, read once a process
 log = logging.getLogger(__name__)
 
@@ -173,11 +172,7 @@ def traded(bars: list[Bar]) -> list[Bar]:
 def bad_prints(symbol: str, bars: list[Bar]) -> list[Bar]:
     """The bars without the bad prints, with a warning in the log for each bar dropped.
 
-    A bar is a bad print when its neighbours' closes agree within :data:`AGREE`, and its close
-    passes :data:`SPIKE`. That means more than :data:`SPIKE` times both closes, or under
-    ``1 / SPIKE`` of both. A real move that big seldom goes back in the next period. The
-    first and the last bar have one neighbour only, so this rule never drops them. The rule
-    reads the original neighbours, so two bad prints next to each other both stay.
+    :func:`storage.bad_prints.flagged` finds them: a close far from two neighbours that agree.
 
     Args:
         symbol: The product id, for the log.
@@ -186,15 +181,9 @@ def bad_prints(symbol: str, bars: list[Bar]) -> list[Bar]:
     Returns:
         The bars that are not bad prints, oldest first.
     """
-    kept = bars[:1]
-    for i in range(1, len(bars) - 1):
-        before, this, after = bars[i - 1], bars[i], bars[i + 1]
-        sides_of = (before.values["Close"], after.values["Close"])
-        sides = sorted(sides_of)
-        close = this.values["Close"]
-        if sides[1] <= sides[0] * AGREE and not sides[0] / SPIKE <= close <= sides[1] * SPIKE:
-            text = "coinbase %s: dropped the bad print at %s, close %s between %s and %s"
-            log.warning(text, symbol, this.time, close, sides_of[0], sides_of[1])
-            continue
-        kept.append(this)
-    return kept + bars[1:][-1:]  # the last bar, unless it is also the first
+    bad = set(flagged([b.values["Close"] for b in bars]))
+    text = "coinbase %s: dropped the bad print at %s, close %s between %s and %s"
+    for i in sorted(bad):
+        log.warning(text, symbol, bars[i].time, bars[i].values["Close"],
+                    bars[i - 1].values["Close"], bars[i + 1].values["Close"])  # fmt: skip
+    return [b for i, b in enumerate(bars) if i not in bad]

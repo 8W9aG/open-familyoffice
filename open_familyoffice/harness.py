@@ -70,6 +70,7 @@ from open_familyoffice.schedule import bar_horizon, due
 from open_familyoffice.searched import searched
 from open_familyoffice.sizing.weights import apply_buffer, buffer_of
 from open_familyoffice.spreads import lagged, monthly
+from open_familyoffice.storage import bad_prints
 from open_familyoffice.strategies import (
     Data,
     EarningsCache,
@@ -454,6 +455,7 @@ def evaluate(  # long-function: one run, then its benchmarks, its oracle and its
     """
     tickers = list(strategy.tickers)
     firsts = {t: registry.tickers[t].price_in(records) for t in tickers}
+    records, dropped = bad_prints.cleaned(records, firsts)  # for the market and the feed (#2414)
     m = strategy_market(registry, records, strategy, at, settings)
     stages = Stages(len(STAGES))  # an evaluation can take minutes, so it says where it is (#1120)
     stages.next(f"{strategy.id}: {STAGES[0]}")
@@ -490,7 +492,8 @@ def evaluate(  # long-function: one run, then its benchmarks, its oracle and its
     e = _report(replace(judge(case), series=series, bills=run.bills), run, registry, tickers,
                 settings, extra, survivor, strategy.leverage)  # fmt: skip
     extra_c = (cc + pc + quality.checks(registry, records, firsts, at, strategy.horizon,
-               settings.bad_tick_sigmas) + pointintime.checks(settings.features, m)
+               settings.bad_tick_sigmas) + bad_prints.checks(dropped)
+               + pointintime.checks(settings.features, m)
                + fxcarry.check(m, run))  # fmt: skip
     if strategy.source is not None:  # only a strategy that names its paper is split (#1342)
         extra_c += (out_of_sample.check(out_of_sample.split(strategy.source, series)),)
