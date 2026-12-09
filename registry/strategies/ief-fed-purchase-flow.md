@@ -1,5 +1,11 @@
 # Intermediate Treasuries while the Federal Reserve buys them
 
+## In brief
+
+- **Claim:** Intermediate Treasuries beat bills in the weeks when the Federal Reserve buys Treasuries fast.
+- **Rule:** Each week, hold IEF when the Fed's Treasury holdings grew more than 1% over 4 weeks, else bills.
+- **Result:** Sharpe -0.04 against IEF's +0.18 from 2003 to 2026, with a drawdown of 11% against 25%; rejected.
+
 ## The claim
 
 Intermediate Treasuries earn more than bills in the weeks when the Federal Reserve is buying Treasuries fast. So hold IEF, the iShares 7-10 year Treasury ETF, at the start of each week when the Federal Reserve's holdings of Treasury securities (FRED's TREAST, the Wednesday level of the H.4.1 release, as known then) grew by more than 1% over the last 4 weekly values. Otherwise hold three-month bills. The rule earns more per unit of risk than IEF bought and held, after costs.
@@ -33,3 +39,29 @@ When the Federal Reserve buys Treasuries, it takes duration out of the market, a
 Expected: a net Sharpe ratio above IEF's, because the rule holds IEF while the purchases run and is out in 2022-2023, when the holdings fell and rates rose fast.
 
 Refuted if the net Sharpe ratio over IEF's span is at or below IEF's, or the deflated Sharpe ratio, with two trials in the family, is below the harness's level, or the mean excess over IEF after 2009-10-30 isn't above 0. The known risk stays: yields rose in much of QE2 and QE3 while the holdings grew, and the sector change may only make a small loss smaller.
+
+## The result
+
+**Rejected.** Run on 2003-01-22 to 2026-12-08, 6,009 daily periods, from TREAST's first weekly values. Two trials in the family, with `tlt-fed-purchase-flow` rerun beside it; its verdict stays rejected.
+
+| Metric | Strategy, net | IEF bought and held |
+| --- | --- | --- |
+| A year | +1.6% | +2.8% |
+| Volatility | 3.4% | 6.8% |
+| Sharpe ratio | -0.04 | +0.18 |
+| Max drawdown | -10.7% | -24.5% |
+
+The rule held IEF 24% of the time. Its deflated Sharpe ratio is 0.42 over two trials, below the level of 0.95, and StepM does not reject a zero alpha. Its mean excess over IEF after costs and tax is -0.0036% a period, so the thesis did not hold. In the weeks it held IEF, its mean return was about 0, against IEF's mean of about 0.01% a day over the whole span: the weeks of purchases were not better weeks for the 7-10 year sector than the others.
+
+**After the source.** The split is at the sample end, 2009-10-30. Before it (1,708 periods), the mean excess over IEF was -0.013% a period. After it (4,301 periods), it was -0.002% a period, also below 0. So the edge did not hold after the source's date.
+
+Against `tlt-fed-purchase-flow`, the move to the sector bought changed little. The Sharpe ratio is the same, -0.04 against -0.03, and the shorter duration only halved the drawdown. So the failure of the first trial was not the point on the curve. The weekly growth of the holdings does not time Treasury returns at either maturity. The likely reason is the one the mechanism admits: the market prices a programme's purchases when it is announced, and the flow effect of each operation is a few basis points that last a day, not a week.
+
+## What it had to do without
+
+- The rule still reads the total holdings, not the operations. The New York Fed's schedule of operations, with the date, sector and amount of each, would test the flow effect on the day and in the sector, as `wanted` records.
+- TREAST starts in December 2002, so the test has three purchase programmes and two reductions.
+
+## Literature issues
+
+- D'Amico and King (2013): #1767, already open. No new source was used.
