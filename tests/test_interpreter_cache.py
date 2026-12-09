@@ -294,3 +294,23 @@ def test_a_track_built_from_no_bars_extends_in_place_when_bars_arrive():
     first = tracks._extend_track(history, ("k",), bars, extract)
     bars.append(Bar("2024-01-05T00:00:00+00:00", {"Close": 10.0}))
     assert tracks._extend_track(history, ("k",), bars, extract) is first == [10.0]
+
+
+def test_per_year_stamps_counts_every_day_for_a_series_with_saturday_bars():
+    """A 24/7 series counts 365 days a year: 8,760 hourly bars or 365 daily bars (#2400)."""
+    hourly = [(T0 + timedelta(hours=i)).timestamp() for i in range(24 * 14)]
+    daily = [(T0 + timedelta(days=i)).timestamp() for i in range(28)]
+    assert bartime.per_year_stamps(hourly) == 365 * 24
+    assert bartime.per_year_stamps(daily) == 365
+    weekly = [(T0 + timedelta(days=7 * i + 5)).timestamp() for i in range(8)]  # all Saturdays
+    assert bartime.per_year_stamps(weekly) == 52
+
+
+def test_per_year_stamps_keeps_the_session_count_for_a_weekday_series():
+    """Weekday bars and an FX pair's Sunday open keep the session counts of PER_YEAR (#2400)."""
+    weekdays = [(T0 + timedelta(days=i)).timestamp() for i in range(28) if i % 7 < 5]
+    assert bartime.per_year_stamps(weekdays) == 252
+    # An FX pair's hourly bars: Sunday 21:00 UTC to Friday 21:00 UTC, no Saturday bar.
+    sunday = T0 - timedelta(days=1)  # 2023-12-31 21:00 UTC, a Sunday
+    fx = [(sunday + timedelta(hours=i)).timestamp() for i in range(24 * 5)]
+    assert bartime.per_year_stamps(fx) == 252 * 7

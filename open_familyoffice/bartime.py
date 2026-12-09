@@ -18,6 +18,13 @@ import numpy as np
 # and monthly. A longer gap is quarterly.
 PER_YEAR = ((3 * 3600, 252 * 7), (5 * 86400, 252), (10 * 86400, 52), (45 * 86400, 12))
 QUARTERS = 4
+# Bars a year of a market that trades every day, as crypto does, by the same longest gaps
+# (#2400). PER_YEAR counts a weekday session: 252 days, and 7 hourly bars in each.
+EVERY_DAY = ((3 * 3600, 365 * 24), (5 * 86400, 365))
+# A series trades every day when at least this share of its bars falls on a Saturday, in UTC.
+# Every day gives 1/7 of them, a weekday market none. An FX pair opens on Sunday, not Saturday.
+SATURDAYS = 1 / 14
+SATURDAY = 5  # datetime.weekday() of a Saturday
 HOUR = timedelta(hours=1)  # an hourly bar's length: it closes one hour after its start
 
 
@@ -113,14 +120,21 @@ def month_days(time: str, *, weekdays: bool, end: bool) -> float:
 def per_year_stamps(stamps: Sequence[float]) -> int:
     """The bars a year of a series from sorted POSIX timestamps (:data:`PER_YEAR`).
 
+    A series with Saturday bars (:data:`SATURDAYS`) trades every day, so its hourly and daily
+    counts come from :data:`EVERY_DAY` (#2400). Its weekly and monthly counts don't change.
+
     Args:
         stamps: The bars' POSIX timestamps, in seconds since 1970, at least 2.
 
     Returns:
         The count.
     """
-    gap = float(np.median(np.diff(np.asarray(stamps, dtype=float))))
-    return next((count for most, count in PER_YEAR if gap <= most), QUARTERS)
+    times = np.asarray(stamps, dtype=float)
+    gap = float(np.median(np.diff(times)))
+    # 1970-01-01 was a Thursday, weekday 3, so a day count gives the weekday by itself.
+    saturdays = int(np.count_nonzero((np.floor(times / 86400) + 3) % 7 == SATURDAY))
+    table = EVERY_DAY + PER_YEAR[2:] if saturdays >= SATURDAYS * len(times) else PER_YEAR
+    return next((count for most, count in table if gap <= most), QUARTERS)
 
 
 def per_year(times: Sequence[str]) -> int:
