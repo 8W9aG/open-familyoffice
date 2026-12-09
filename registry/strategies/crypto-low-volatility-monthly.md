@@ -65,5 +65,5 @@ The test: `scripts/backtest.py crypto-low-volatility-monthly`, on Coinbase Excha
 
 ## Literature issues opened
 
-- #2420, Kaya and Mostowfi (2022), the main source.
-- #2421, Burggraf and Rudolf (2021), the source against the claim.
+- Issue #2420: Kaya and Mostowfi (2022), the main source.
+- Issue #2421: Burggraf and Rudolf (2021), the source against the claim.
