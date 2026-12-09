@@ -2,6 +2,12 @@
 
 Draw `draw-1209190104`: an explore draw for a monthly strategy in the sports betting market. This thesis was written before any test. A betting strategy is replayed match by match, so the run is on match dates. The monthly horizon is the rule's clock: the list of teams to back is made once, on the first match date of each calendar month, and does not change until the next month.
 
+## In brief
+
+- **Claim:** A team that beat its odds over half a season keeps beating them the next month.
+- **Rule:** Each month, back to win at the best price each team that beat its odds by 0.4 points a match over 19 matches.
+- **Result:** Sharpe -1.28 and -37.2% a year, against bills' +1.9% a year, from 2000 to 2026, with a drawdown of 100%; rejected.
+
 ## The claim
 
 A team that got many more points than its odds said, over its last 19 league matches, keeps beating its odds in the next month. So on the first match date of each month, list the teams whose points over their last 19 league matches beat the points that the odds of those matches implied by at least 0.4 points a match. Through that month, back each listed team to win each of its league matches, one unit, at the best pre-match price among individual bookmakers. Over the twelve registered divisions, the return per unit staked is above 0.
@@ -39,3 +45,34 @@ The counter-claim is strong. Over 19 matches, the standard deviation of a team's
 Expected: a return per unit staked above 0, and a mean closing line value above 0, because a slow market would move toward the listed team before kickoff.
 
 The claim is refuted if the return per unit staked is at or below 0, or the deflated Sharpe ratio is below the harness's level. It is weakened if the return is above 0 but the closing line value is below 0: then the gain is not the market learning, and may be luck.
+
+## The result
+
+Rejected. Run on 2000-08-11 to 2026-05-31, 6,312 days, with 17,081 bets.
+
+| Measure | Value | Reference |
+| --- | --- | --- |
+| Return per unit staked | -6.5% | Price-matched random bets: -8.9%; the favourite: -5.7% |
+| Mean bookmaker margin | 7.5% | — |
+| Mean closing line value | -2.3% | 37.5% of 9,507 bets with a closing price beat it |
+| Log score, mean odds against closing odds | 1.0136 against 1.0095 | Diebold–Mariano z = +13.5 |
+| Bankroll Sharpe ratio | -1.28 | — |
+| Return a year | -37.2% | Bills: +1.9% |
+| Max drawdown | -100.0% | — |
+| Deflated Sharpe ratio | 0.00 | Level 0.95, over 1 trial |
+
+- **The listed teams lose about the margin.** A unit on a listed team at the best price returns -6.5%, a little better than price-matched random bets (-8.9%, p = 0.016) and a little worse than backing the favourite (-5.7%). The listed teams are often the favourites, so most of the gain over random bets is the price range, not the list. Even with the standard deviation of a bet at odds 3.6, about 1.6 units, the standard error of the return over 17,081 bets is about 1.2 points, so -6.5% is far below 0.
+- **The market did not move toward the listed teams.** Only 37.5% of the bets beat the closing price, and the mean closing line value is -2.3%. If the odds learned slowly, the price of a listed team would shorten before kickoff. It did not.
+- **The bankroll is ruined.** Across twelve divisions, the listed teams play often: the mean stake out is 2.7% of the bankroll. At -6.5% a unit, the bankroll falls to zero.
+- The thesis did not hold. The return per unit staked is below 0, the closing line value is below 0, and the deflated Sharpe ratio is 0.00, below 0.95. Half a season of points above the odds is luck that the odds already price, not a change in strength that they miss. With `football-cod-overreaction`, this says the market is about right on a team's form at both one month and half a season.
+
+## What it did without
+
+- **Strength from goals or chances.** Points above the odds is a noisy measure of a change in strength: a gap of 0.4 a match is less than 1.5 standard errors over 19 matches. Expected goals for and against would measure a change in strength with less luck. They are not registered, and `football-goal-difference-table` already records `understat-xg` as wanted.
+- **The news.** A change of manager or of players is the cause that the mechanism names. The files do not record it, so the rule reads only results.
+- **The prices.** The bet is at the Friday pre-closing price. Closing prices exist for every bookmaker only from 2019/20, so the closing line value covers 9,507 of the 17,081 bets.
+- **The exchange.** The Betfair exchange is left out, as in the sibling units, because of its commission.
+
+## Literature
+
+- Wheatcroft (2020) is in open literature issue #1467. No new issue was opened: the two pages in `docs/literature/` that this thesis cites are already reviewed.
