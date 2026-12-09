@@ -168,7 +168,13 @@ def annual_sharpe(values: Sequence[float] | np.ndarray, ann: float = ANN) -> flo
 
 
 def sharpe_gap(
-    a: Sequence[float], b: Sequence[float], *, block: int, replicates: int, seed: int
+    a: Sequence[float],
+    b: Sequence[float],
+    *,
+    block: int,
+    replicates: int,
+    seed: int,
+    ann: float = ANN,
 ) -> dict[str, float]:
     """A circular-block-bootstrap interval on the Sharpe ratio of ``a`` less that of ``b``.
 
@@ -180,6 +186,7 @@ def sharpe_gap(
         block: The block's length, in days.
         replicates: How many replicates to draw.
         seed: The seed of the draws.
+        ann: The periods in a year.
 
     Returns:
         The gap, its 2.5% and 97.5% points, and the share of replicates at or below 0.
@@ -187,7 +194,7 @@ def sharpe_gap(
     xa, xb = np.asarray(a, dtype=float), np.asarray(b, dtype=float)
     # One set of rows serves both series, so each replicate keeps the days paired.
     rows = circular_batch(len(xa), block, replicates, random.Random(seed))
-    scale = math.sqrt(ANN)
+    scale = math.sqrt(ann)
 
     def ratios(values: np.ndarray) -> np.ndarray:
         """The yearly Sharpe ratio of each replicate.
@@ -200,7 +207,7 @@ def sharpe_gap(
 
     diff = ratios(xa) - ratios(xb)
     return {
-        "gap": annual_sharpe(xa) - annual_sharpe(xb),
+        "gap": annual_sharpe(xa, ann) - annual_sharpe(xb, ann),
         "low": float(np.quantile(diff, 0.025)),
         "high": float(np.quantile(diff, 0.975)),
         "at or below zero": float((diff <= 0).mean()),
