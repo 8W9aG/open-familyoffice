@@ -370,15 +370,15 @@ def page(results: Mapping[str, Any], at: str, written: str) -> str:
     Returns:
         The Markdown text.
     """
-    spans = "; ".join(f"`{sid}` from {r['runs'][ON_OFF]['start']} to {r['end']}, "
-                      f"{r['trades']:,} trades in all" for sid, r in results.items())  # fmt: skip
+    spans = [f"- `{sid}`: from {r['runs'][ON_OFF]['start']} to {r['end']}, with {r['trades']:,} "
+             "trades in all" for sid, r in results.items()]  # fmt: skip
     lines = [
         "# Sizing by a calibrated probability of a win (#1430)", "",
         f"Run on {at} by `scripts/metalabel_study.py`, net of costs and before tax, at the IBKR US "
-        "stocks venue. The Sharpe ratio is over the bill rate. Every run of a strategy covers the "
-        f"same window, from its first forecast: {spans}. The method and its settings are in "
-        "`scripts/metalabel_model.py`, and were fixed on the issue before the first run, except "
-        "the second label below.", "",
+        "stocks venue. The Sharpe ratio is over the bill rate. The method and its settings are in "
+        "`scripts/metalabel_model.py`. The issue's plan set them before the first run, except the "
+        "second label below. Every run of a strategy covers the same window, from its first "
+        "forecast:", "", *spans, "",
         f"The DSR counts the {len(results) * len(RUNS)} sized runs as trials. *Turnover* is "
         "the traded value a year over the capital. *Sharpe before costs* adds each period's "
         "trading costs back to its return. *Costs* is the return a year that they took.",

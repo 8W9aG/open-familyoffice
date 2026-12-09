@@ -1,6 +1,11 @@
 # Sizing by a calibrated probability of a win (#1430)
 
-Run on 2026-12-09 by `scripts/metalabel_study.py`, net of costs and before tax, at the IBKR US stocks venue. The Sharpe ratio is over the bill rate. Every run of a strategy covers the same window, from its first forecast: `futures-risk-parity-commodities` from 2002-03-18 to 2026-12-03, 7,895 trades in all; `time-series-momentum-long-nofut` from 2004-03-01 to 2026-12-03, 1,689 trades in all; `commodity-momentum-tsmom` from 2008-10-01 to 2026-12-04, 440 trades in all; `crypto-trend-ma` from 2020-07-22 to 2026-12-03, 404 trades in all. The method and its settings are in `scripts/metalabel_model.py`, and were fixed on the issue before the first run, except the second label below.
+Run on 2026-12-09 by `scripts/metalabel_study.py`, net of costs and before tax, at the IBKR US stocks venue. The Sharpe ratio is over the bill rate. The method and its settings are in `scripts/metalabel_model.py`. The issue's plan set them before the first run, except the second label below. Every run of a strategy covers the same window, from its first forecast:
+
+- `futures-risk-parity-commodities`: from 2002-03-18 to 2026-12-03, with 7,895 trades in all
+- `time-series-momentum-long-nofut`: from 2004-03-01 to 2026-12-03, with 1,689 trades in all
+- `commodity-momentum-tsmom`: from 2008-10-01 to 2026-12-04, with 440 trades in all
+- `crypto-trend-ma`: from 2020-07-22 to 2026-12-03, with 404 trades in all
 
 The DSR counts the 32 sized runs as trials. *Turnover* is the traded value a year over the capital. *Sharpe before costs* adds each period's trading costs back to its return. *Costs* is the return a year that they took.
 
@@ -81,10 +86,10 @@ Reliability: in each group of a fifth of the test trades, the mean calibrated fo
 
 I wrote this section by hand. The tables above come from the script. Except where I say so, the numbers are those of the label with the fee and the spread.
 
-**The result: no sizing helped, so none goes into the rule language.** The plan's rule was a higher Sharpe ratio than both on/off and `filter` in at least 3 of the 4 strategies, with a better log loss than the constant forecast there. `kelly` and `venn-abers` have the higher ratio in 1 of 4, and `epistemic` in 2 of 4. One of those two is crypto, where every run loses money. The log loss is worse than the constant forecast's in all 4. With the planned label, the counts are 2, 1 and 2 of 4, and the log loss is again worse in all 4.
+**The result: no sizing helped, so none goes into the rule language.** The plan's rule was a higher Sharpe ratio than both on/off and `filter` in at least 3 of the 4 strategies. The log loss also had to be better than the constant forecast's there. `kelly` and `venn-abers` have the higher ratio in 1 of 4, and `epistemic` in 2 of 4. One of those two is crypto, where every run loses money. The log loss is worse than the constant forecast's in all 4. With the planned label, the counts are 2, 1 and 2 of 4, and the log loss is again worse in all 4.
 
-- **The model has no skill on these trades.** A constant forecast of the win rate to date beats the calibrated one in every strategy, with p at 0.03 or below in three of them. In futures risk parity, the trades with the highest forecasts won 52.9% of the time, and those with the lowest won 55.8%. The 8 price features don't tell which trades of these rules pay.
-- **Calibration improved the probabilities, but not enough to make money.** The Venn-Abers probability has a lower log loss and Brier loss than the raw score in all 4 strategies. It corrects an overconfident score towards the win rate. It can't add information that the score doesn't have. No run sized by the raw score, so this study doesn't measure what calibration alone did to the returns.
+- **The model has no skill on these trades.** A constant forecast of the win rate to date beats the calibrated one in every strategy. The p-value is 0.03 or below in three of them. In futures risk parity, the trades with the highest forecasts won 52.9% of the time, and those with the lowest won 55.8%. The 8 price features don't tell which trades of these rules pay.
+- **Calibration improved the probabilities, but not enough to make money.** The Venn-Abers probability has a lower log loss and Brier loss than the raw score in all 4 strategies. It moves an overconfident score towards the win rate. It can't add information that the score doesn't have. No run sized by the raw score, so this study doesn't measure what calibration alone did to the returns.
 - **The uncertainty measures gave no clear gain.** `epistemic` has a higher Sharpe ratio than `venn-abers` in crypto only, about the same in commodity momentum, and a lower one in the other two. A penalty on uncertainty shrinks a position whose edge is already wrong.
 - **Smaller positions pay more costs for each unit held.** In futures risk parity, `kelly` holds a mean gross of 0.05 and pays 0.33% a year. On/off holds 1.00 and pays 1.62%. But costs don't explain the result. Before costs, the three continuous sizings are still below on/off in 3 of the 4 strategies.
 - **Commodity momentum is the exception, and it is weak evidence.** The three continuous sizings have Sharpe ratios of 0.36 to 0.39, against 0.09 on/off. The p-values of the differences are 0.13 to 0.17, on 284 test trades, and they hold a mean gross of 0.04 to 0.05. Their return a year is 1.8% to 1.9%, no more than on/off's 1.9%.
@@ -92,7 +97,7 @@ I wrote this section by hand. The tables above come from the script. Except wher
 
 **Against Meyer, Barziy and Joubert (2023).** I didn't read the paper, which is behind a login. A co-author's [post](https://www.linkedin.com/posts/jacquesjoubert_meta-labeling-calibration-and-position-sizing-activity-7039983010598801408-7Y96) gives its abstract. It says that calibration "significantly improved" fixed position sizing methods, and that methods which estimate their functions from the training data gained no significant advantage. This study can't confirm or reject that, because it has no run on the uncalibrated score. It shows an earlier problem: here the second model has no skill to calibrate. The review of the paper is #1434.
 
-**Limits**
+**Limits.** These limits apply to every number above.
 
 - **The second label came after the first results.** The plan's label left out the venue's fee, which is 90 bp a fill for crypto. Both labels are above, and the conclusion is the same with each. For the other three strategies the two labels give almost the same runs.
 - **The DSR says little here.** Its variance is over 32 runs of four different strategies, and crypto's large losses widen it. So the ratio that a run must beat is very high, and each DSR is near 0. The comparison with on/off is the better test.
