@@ -1,0 +1,4 @@
+credit: Abdi & Ranaldo, 2017
+section: Trading costs and tax
+status: used
+why: 'The CHL spread estimate from daily bars correlates best with TAQ, but its mean is 1.39% against TAQ''s 0.82% and it overstates small spreads. spreads.py uses it where a ticker has no quote.'
