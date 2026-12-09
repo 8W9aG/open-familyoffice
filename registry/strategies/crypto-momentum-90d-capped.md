@@ -6,7 +6,7 @@ Draw `draw-1204031326`: a revise draw for `crypto-momentum-90d` (weekly, crypto)
 
 - **Claim:** Capping each coin at half the book cuts the trades of `crypto-momentum-90d`, so its Sharpe ratio after costs rises.
 - **Rule:** At the start of each ISO week, hold each of BTC-USD and ETH-USD at 50% while its 90-day return is above zero, else bills.
-- **Result:** Sharpe +1.01 against 1/N's +1.00 from 2015 to 2026 on Coinbase's prices, with a drawdown of 67% against 89%; candidate.
+- **Result:** Sharpe +1.01 against 1/N's +1.00 from 2015 to 2026 on Coinbase's prices, with a drawdown of 67% against 89%; rejected.
 
 ## What failed in `crypto-momentum-90d`
 
@@ -75,6 +75,8 @@ It doesn't beat 1/N on return: it holds about 55% of the book on average in two 
 ## Its family's trials (2026-12-04, #1256)
 
 This trial makes the family of `crypto-momentum` five trials. The rerun of the four earlier members counts 5 trials, not 4. No verdict changes: `crypto-momentum-180d` stays a candidate (DSR 0.965 to 0.960), and `crypto-momentum`, `crypto-momentum-90d` and `bitcoin-momentum-180d` stay rejected (`bitcoin-momentum-180d`'s DSR went from 0.946 to 0.938).
+
+**2026-12-09 (draw-1209110201):** `crypto-momentum-180d-correction-capped` makes 9 trials in the family. Over 9 trials the deflated Sharpe ratio falls from 0.952 to 0.9496, under the level of 0.95, so the verdict changed from candidate to rejected. The Sharpe ratio stays +1.01.
 
 ## What it did without
 
