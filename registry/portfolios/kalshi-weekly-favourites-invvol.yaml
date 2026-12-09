@@ -1,0 +1,16 @@
+name: Kalshi favourites on three event calendars, with inverse-volatility weights
+description: "A revision of kalshi-weekly-favourites-equal, in its family: the same three Kalshi favourite-longshot rules, one for each event calendar, as sleeves of one bankroll: kalshi-fed-final-week-favourites (the favourite in each Fed decision market's last week), kalshi-macro-favourites (the favourite in each CPI and payrolls market's last week) and kalshi-gdp-favourites (the favourite in each GDP market's last 21 days). Each sleeve's weight is in inverse proportion to the volatility of its last 250 daily returns less the bill rate, set again each week. The equal-weight portfolio gave 64% of its risk to the CPI and payrolls sleeve, the member with the largest loss. The claim is that equal risk in place of equal capital gives a Sharpe ratio over cash above the equal-weight portfolio's. The benchmark is cash."
+status: prelive
+weighting: inverse_volatility
+window: 250
+strategies:
+  - strategy: kalshi-fed-final-week-favourites
+  - strategy: kalshi-gdp-favourites
+  - strategy: kalshi-macro-favourites
+wanted:
+  - dataset: historical order book
+    provider: Kalshi
+    access: paid
+    adds: "The best bid and ask with their sizes in each Fed, CPI, payrolls and GDP market, at each time, in place of trades alone."
+    expected: "Each member's favourite bought at the ask that a taker could pay, not at a stale last trade. The CPI and payrolls sleeve, which gives most of the risk, could lose more or less, so the portfolio's excess over cash could change sign either way."
+    impact: high

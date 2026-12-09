@@ -1,0 +1,16 @@
+{
+  "id": "draw-1209171555",
+  "drawn_at": "2026-12-09T17:15:55.256304+00:00",
+  "seed": 256304,
+  "kind": "portfolios",
+  "mode": "revise",
+  "market": "prediction markets",
+  "horizon": "weekly",
+  "unit": "kalshi-weekly-favourites-equal",
+  "notes": [],
+  "redraws": [
+    "market futures options: no registered dataset prices it"
+  ],
+  "suggestions": {},
+  "branch": "experiment/draw-1209171555"
+}
