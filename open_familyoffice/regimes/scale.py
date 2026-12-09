@@ -2,7 +2,9 @@
 
 The value is clipped to [0, 1], so a scale can only shrink the book, and the gross stays
 within the rule's. So ``scale: calm(markov)`` holds less as the market's calmest condition
-grows less likely (:mod:`open_familyoffice.regimes.reads`).
+grows less likely (:mod:`open_familyoffice.regimes.reads`). A factor below :data:`HELD` holds
+nothing, because the filtered probability is often below 1e-100. Such a position is a number
+too small to trade, and the stress tests' correlations read its returns as constant.
 """
 
 from __future__ import annotations
@@ -13,10 +15,12 @@ from dataclasses import replace
 
 from open_familyoffice.interpreter_context import Context, Node, Short
 
+HELD = 1e-6  # the smallest factor that holds a ticker
+
 
 def scaled(node: Node | None, shares: Mapping[str, float], ctx: Context,
            read: Callable[[Node, Context], float]) -> dict[str, float]:  # fmt: skip
-    """Each share multiplied by ``node`` read at its ticker, clipped to [0, 1].
+    """Each share multiplied by ``node`` read at its ticker, clipped to at most 1.
 
     Args:
         node: The rule's ``scale``, or None when it has none.
@@ -25,8 +29,8 @@ def scaled(node: Node | None, shares: Mapping[str, float], ctx: Context,
         read: The interpreter's ``value``, which reads a node.
 
     Returns:
-        The scaled shares, or ``shares`` with no scale. A ticker whose scale has no value, or
-        isn't finite, isn't held.
+        The scaled shares, or ``shares`` with no scale. A ticker isn't held when its scale has
+        no value, isn't finite, or is below :data:`HELD`.
     """
     if node is None:
         return dict(shares)
@@ -36,6 +40,6 @@ def scaled(node: Node | None, shares: Mapping[str, float], ctx: Context,
             factor = read(node, replace(ctx, ticker=ticker))
         except Short:
             continue
-        if math.isfinite(factor):
-            out[ticker] = share * min(1.0, max(0.0, factor))
+        if math.isfinite(factor) and factor >= HELD:
+            out[ticker] = share * min(1.0, factor)
     return out
