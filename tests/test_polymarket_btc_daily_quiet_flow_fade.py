@@ -99,3 +99,43 @@ def test_step_trades_only_inside_the_markets_window():
 def test_step_skips_a_market_with_no_trades():
     c = Contract("M", "btc-up-or-down-daily", START - HOUR, END, (), None, None)
     assert _orders(c) == []
+
+
+def test_step_reads_its_lookback_and_days():
+    # Over 6 hours, the 10,000 no contracts count, so the flow is on no and the rule buys yes.
+    assert _orders(_contract(900, 100), lookback=6) == [Order("M", YES, m.STAKE)]
+    assert _orders(_contract(900, 100), bars=_bars(count=25)) == []
+    assert _orders(_contract(900, 100), bars=_bars(count=25), days=1) == [Order("M", NO, m.STAKE)]
+
+
+def test_step_buys_nothing_without_bitcoins_bars():
+    c = _contract(900, 100)
+    assert m.step(AT, [c], {}, None) == ([], None)
+    assert m.step(AT, [c], {SIGNALS: {}}, None) == ([], None)
+
+
+def test_a_move_equal_to_the_limit_is_quiet():
+    assert m.quiet(_bars(), AT, 3, 7, 0.0)  # the 3-hour move is 0
+    assert _orders(_contract(900, 100), quiet=0.0) == [Order("M", NO, m.STAKE)]
+
+
+def test_step_reads_the_markets_after_one_it_skips():
+    morning = datetime(2025, 7, 2, 11, tzinfo=UTC)
+    skipped = _contract(900, 100, closes=morning)
+    given = {SIGNALS: {m.SIGNAL: _bars()}}
+    orders, _ = m.step(AT, [skipped, _contract(900, 100)], given)
+    assert orders == [Order("M", NO, m.STAKE)]
+
+
+def test_step_reads_the_last_traded_price():
+    c = _contract(900, 100)
+    first = Trade(c.trades[1].time, 0.9, 900, True)  # out of the band, but not the last
+    c = Contract(c.market, c.series, c.opened, c.closes, (c.trades[0], first, c.trades[2]),
+                 None, None)  # fmt: skip
+    assert _orders(c) == [Order("M", NO, m.STAKE)]
+
+
+def test_step_reads_the_markets_after_one_with_no_trades():
+    empty = Contract("E", "btc-up-or-down-daily", START - HOUR, END, (), None, None)
+    orders, _ = m.step(AT, [empty, _contract(900, 100)], {SIGNALS: {m.SIGNAL: _bars()}})
+    assert orders == [Order("M", NO, m.STAKE)]

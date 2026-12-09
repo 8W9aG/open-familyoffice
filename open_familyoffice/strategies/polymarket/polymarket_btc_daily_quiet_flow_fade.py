@@ -1,16 +1,16 @@
 """Fade one-sided taker buying in Polymarket's daily Bitcoin markets when Bitcoin is quiet.
 
 Each market of the series asks whether Bitcoin's price at noon New York time is above its price
-at noon the day before. Its first outcome, yes, is "Up". Each hour, from ``lookback`` hours after
-the first noon to 1 hour before the second, the rule adds the contracts that takers bought on
-each side in the last ``lookback`` hours. It reads Coinbase's hourly closes of Bitcoin, as known
-then (``params["signals"]``, from the spec's ``datasets``). Bitcoin is quiet when its log move
-over the same hours is at most ``quiet`` times the volatility of those hours. The volatility is
-from the last ``days`` × 24 hourly returns. When Bitcoin is quiet, the flow has no news behind
-it. Then :func:`open_familyoffice.strategies.kalshi_taker_flow_fade.side` chooses the side
-against the flow, with ``min_volume``, ``imbalance``, ``low`` and ``high``. Each order spends
-``stake`` of the bankroll. :mod:`open_familyoffice.event_replay` fills it as a taker within the
-hour and holds it to its payout. The replay buys a market at most once.
+at noon the day before. Its first outcome, yes, is "Up". The rule acts each hour, from
+``lookback`` hours after the first noon to 1 hour before the second. It adds the contracts that
+takers bought on each side in the last ``lookback`` hours. It reads Coinbase's hourly closes of
+Bitcoin, as known then (``params["signals"]``, from the spec's ``datasets``). Bitcoin is quiet
+when its log move over the same hours is at most ``quiet`` times the volatility of those hours.
+The volatility is from the last ``days`` × 24 hourly returns. When Bitcoin is quiet, the flow
+has no news behind it. Then :func:`open_familyoffice.strategies.kalshi_taker_flow_fade.side`
+chooses the side against the flow, with ``min_volume``, ``imbalance``, ``low`` and ``high``.
+Each order spends ``stake`` of the bankroll. :mod:`open_familyoffice.event_replay` fills it as a
+taker within the hour and holds it to its payout. The replay buys a market at most once.
 """
 
 from __future__ import annotations
