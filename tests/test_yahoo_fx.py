@@ -1,10 +1,12 @@
-"""Yahoo's daily bars of a currency pair, stamped on the day of their close (#933)."""
+"""Yahoo's daily bars of a currency pair, stamped on the day of their close (#933, #2314)."""
 
 import json
 import sys
 import types
+from datetime import date
 
 import pandas as pd
+import pytest
 
 from open_familyoffice import fetchers, migrations, units, yahoo_fx
 from open_familyoffice.store import Bar, Store
@@ -50,8 +52,48 @@ def test_restamp_and_the_old_form():
     old = Bar("2026-12-01T00:00:00+00:00", {"Close": 1.1, "High": 1.2, "Low": 1.0})
     (new,) = yahoo_fx.restamp([old])
     assert new == Bar("2026-11-30T00:00:00+00:00", {"Close": 1.1})
-    assert yahoo_fx.is_old({"values": old.values}) and not yahoo_fx.is_old({"values": new.values})
-    assert yahoo_fx.is_old({"values": {"Close": 1.0, "Low": 0.9}})  # either field marks it
+    assert yahoo_fx.is_old({"time": old.time, "values": old.values})
+    assert not yahoo_fx.is_old({"time": new.time, "values": new.values})
+    assert yahoo_fx.is_old({"time": old.time, "values": {"Close": 1.0, "Low": 0.9}})  # either
+
+
+def test_a_bar_before_the_cutover_stays_on_its_own_day_with_its_high_and_low(monkeypatch):
+    # A summer day before the cutover, the cutover itself, and the day after it (#2314).
+    _fake(monkeypatch, ["2008-12-01", "2010-08-03", "2010-08-04", "2010-08-05"], "Europe/London")
+    bars = fetchers.yahoo("EURUSD=X", "daily", None)
+    assert [b.time for b in bars] == ["2008-12-01T00:00:00+00:00", "2010-08-03T00:00:00+00:00",
+                                      "2010-08-04T00:00:00+00:00"]  # fmt: skip
+    assert bars[1].values == {"Open": 1.10, "High": 1.12, "Low": 1.09, "Close": 1.10}
+    assert bars[2].values == {"Open": 1.10, "Close": 1.10}  # 5 August's close, at 00:00 UTC
+
+
+@pytest.mark.parametrize(("time", "values", "after"), [
+    # the yfinance stamp: winter and summer before the cutover, the cutover, and after it
+    ("2008-12-01T00:00:00+00:00", {"Close": 1.0, "High": 1.1}, "2008-12-01"),
+    ("2010-08-02T23:00:00+00:00", {"Close": 1.0, "Low": 0.9}, "2010-08-03"),
+    ("2010-08-03T23:00:00+00:00", {"Close": 1.0, "High": 1.1}, None),
+    ("2010-08-04T23:00:00+00:00", {"Close": 1.0, "High": 1.1}, "2010-08-04"),
+])  # fmt: skip
+def test_each_form_of_a_stored_line_migrates_to_the_fetcher_s_form(time, values, after):
+    line = {"time": time, "seen_at": "2026-12-09T10:07:00+00:00", "values": values}
+    moved = yahoo_fx.migrate(line)
+    same = time == "2008-12-01T00:00:00+00:00"  # a winter day before the cutover: both forms
+    assert yahoo_fx.is_old(line) is not same
+    if after is None:  # the cutover's bar is dropped
+        assert moved is None
+        return
+    assert moved is not None and moved["time"] == f"{after}T00:00:00+00:00"
+    assert moved["seen_at"] == line["seen_at"]
+    kept = date.fromisoformat(after) < yahoo_fx.CUTOVER
+    assert moved["values"] == (values if kept else {"Close": 1.0})
+    assert yahoo_fx.migrate(moved) == moved and not yahoo_fx.is_old(moved)  # a second does nothing
+    assert yahoo_fx.yahoo_date(moved) == yahoo_fx.yahoo_date(line)
+
+
+def test_a_line_without_high_or_low_is_already_restamped():
+    line = {"time": "2008-11-30T00:00:00+00:00", "values": {"Close": 1.0}}
+    assert yahoo_fx.migrate(line) == line and not yahoo_fx.is_old(line)
+    assert yahoo_fx.yahoo_date(line) == date(2008, 12, 1)  # #933's stamp: a day before Yahoo's
 
 
 def _lines(tmp_path):
@@ -77,7 +119,7 @@ def test_the_migration_dry_runs_then_restamps_only_the_old_lines(tmp_path):
     assert found["yahoo-finance/EURUSD=X"] == "2 old and 1 new lines: dry run, none restamped"
     assert path.read_text() == before
     done = migrations.restamp_fx(store, registry, apply=True)
-    assert done["yahoo-finance/EURUSD=X"] == "2 old and 1 new lines: restamped 2"
+    assert done["yahoo-finance/EURUSD=X"] == "2 old and 1 new lines: restamped 2, dropped 0"
     lines = [json.loads(row) for row in path.read_text().splitlines()]
     assert [(r["time"], r["seen_at"]) for r in lines] == [
         ("2026-11-29T00:00:00+00:00", "2026-11-30T10:07:00+00:00"),

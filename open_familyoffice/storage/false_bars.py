@@ -25,7 +25,7 @@ from __future__ import annotations
 
 from collections.abc import Mapping
 from dataclasses import dataclass
-from datetime import date, datetime, timedelta
+from datetime import date
 from typing import TYPE_CHECKING, Any
 
 from open_familyoffice import yahoo_fx
@@ -97,29 +97,6 @@ FALSE_BARS: Mapping[str, tuple[FalseBar, ...]] = {
 _DAYS = {symbol: frozenset(b.day for b in bars) for symbol, bars in FALSE_BARS.items()}
 
 
-def yahoo_day(line: Mapping[str, Any]) -> date:
-    """The date that Yahoo gives a stored daily FX bar, whichever stamp the line has.
-
-    A line stored before #933 has Yahoo's own stamp. A later one has the day before
-    (:func:`yahoo_fx.restamp`).
-
-    Args:
-        line: A line of the series, with its ``time`` and ``values``.
-
-    Returns:
-        Yahoo's date, in London.
-
-    Examples:
-        >>> yahoo_day({"time": "2008-10-07T23:00:00+00:00", "values": {"Close": 1.0, "High": 1.0}})
-        datetime.date(2008, 10, 8)
-        >>> yahoo_day({"time": "2008-10-07T00:00:00+00:00", "values": {"Close": 1.0}})
-        datetime.date(2008, 10, 8)
-    """
-    time = str(line["time"])
-    close = yahoo_fx.day_of(time) if yahoo_fx.is_old(line) else datetime.fromisoformat(time)
-    return close.date() + timedelta(days=1)
-
-
 def without(source: Source, lines: list[dict[str, Any]]) -> list[dict[str, Any]]:
     """The lines of a daily series, with no false bar.
 
@@ -131,4 +108,6 @@ def without(source: Source, lines: list[dict[str, Any]]) -> list[dict[str, Any]]
         The other lines, in the same order. A series with no false bar gives ``lines`` itself.
     """
     days = _DAYS.get(source.symbol) if source.dataset == DATASET else None
-    return lines if days is None else [line for line in lines if yahoo_day(line) not in days]
+    if days is None:
+        return lines
+    return [line for line in lines if yahoo_fx.yahoo_date(line) not in days]
