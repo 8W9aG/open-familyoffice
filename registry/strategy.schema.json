@@ -1792,6 +1792,42 @@
         {
           "type": "object",
           "properties": {
+            "band": {
+              "type": "object",
+              "properties": {
+                "of": {
+                  "$ref": "#/$defs/node"
+                },
+                "open": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "close": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "window": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "additionalProperties": false,
+              "required": [
+                "of",
+                "open",
+                "close",
+                "window"
+              ]
+            }
+          },
+          "required": [
+            "band"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
             "log_range": {
               "anyOf": [
                 {

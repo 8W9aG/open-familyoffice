@@ -1,0 +1,1 @@
+- **A rule can open a position at one line and close it at another, with `band(of, open, close, window)`** (`open_familyoffice/sizing/band.py`, `spec.py`, `interpreter.py`, `registry/README.md`). It gives 1, −1 or 0 from the last `window` bars. So a pairs rule can open at a large stretch and hold to the mean.

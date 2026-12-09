@@ -105,6 +105,8 @@ GRAMMAR: dict[str, dict[str, str]] = {
     **{op: {"of": "node", "window": "param"} for op in WINDOWED},
     **{op: {"a": "node", "b": "node"} for op in PAIRS},
     "exp": {"of": "node"},
+    # A side that opens at one line and closes at another (sizing/band.py).
+    "band": {"of": "node", "open": "param", "close": "param", "window": "param"},
     "log_range": {},  # the log of the variance that the bar's high and low give (#2092)
     "overnight_news": {},  # the night's news about the ticker, against its normal nights (#2092)
     "panel_forecast": {
@@ -137,6 +139,13 @@ CHOICES_FROM = (
     ("member", "index", "membership", "ARTICLES"), ("regime", "model", "conditions", "MODELS"),
     ("calm", "model", "conditions", "MODELS"),
 )  # fmt: skip
+
+# Operators whose module checks its own numbers with check_params. Each module imports this one,
+# directly or not, so it is imported at check time.
+CHECKS_FROM = {
+    "greenwald": "greenwald", "narrative": "dcf_reads", "piotroski": "piotroski_reads",
+    "panel_forecast": "overnight.panel", "band": "sizing.band",
+}  # fmt: skip
 
 
 def choices_from() -> dict[tuple[str, str], list[str]]:
@@ -253,22 +262,9 @@ def _check_op(op: str, args: Mapping[str, Any], parameters: Parameters, where: s
         span = float(parameters[args["hours"]])
         if not math.isfinite(span) or span <= 0:
             raise SpecError(f"{where}.{op}.hours: {args['hours']} must be positive")
-    if op == "greenwald":
-        from open_familyoffice.greenwald import check_params
-
-        check_params(args, parameters, where)
-    if op == "narrative":
-        from open_familyoffice.dcf_reads import check_params as check_narrative
-
-        check_narrative(args, parameters, where)
-    if op == "piotroski":
-        from open_familyoffice.piotroski_reads import check_params as check_piotroski
-
-        check_piotroski(args, parameters, where)
-    if op == "panel_forecast":
-        from open_familyoffice.overnight.panel import check_params as check_panel
-
-        check_panel(args, parameters, where)
+    if op in CHECKS_FROM:
+        module = importlib.import_module(f"open_familyoffice.{CHECKS_FROM[op]}")
+        module.check_params(args, parameters, where)
     if op == "cot":
         from open_familyoffice.cot import field_error  # cot imports units.Source
 
