@@ -8,8 +8,8 @@ depends on the date (#2314's measurement of all seven pairs):
   after that close (#933's measurement, against Yahoo's hourly bars).
 - **Before 2010-08-04.** The ``Close`` is struck at the end of D, and is the next bar's open.
   ``High`` and ``Low`` come from D, before the close. Between 2009-07-22 and 2009-10-22 most
-  bars are in neither form, and some are in the later one. All of them are dated D, because
-  dating a bar one day late only makes it stale, but dating it one day early is a look-ahead.
+  bars are in neither form, and some are in the later one. All of them are dated D. A bar
+  dated one day late is only stale, but a bar dated one day early is a look-ahead.
 
 So :func:`restamp` dates each bar at 00:00 UTC on the day of its close:
 
@@ -100,11 +100,12 @@ def restamp(bars: Iterable[Bar]) -> list[Bar]:
 def yahoo_date(line: Mapping[str, Any]) -> date:
     """Yahoo's London date of a stored line of a daily FX series, in any of its forms.
 
-    A line with ``High`` or ``Low`` has the yfinance stamp, which the tick stored before #933, or
-    is a bar before :data:`CUTOVER` that :func:`restamp` dated on its own day. Either way, its
-    London date is Yahoo's date. A line without them is dated the day before Yahoo's date. That
-    is the form :func:`restamp` gives from :data:`CUTOVER` on. It is also the form that #933's
-    restamp gave every bar, before #2314.
+    A line with ``High`` or ``Low`` can have the yfinance stamp, which the tick stored until
+    #933 merged. It can also be a bar before :data:`CUTOVER` that :func:`restamp` dated on its
+    own day.
+    Either way, its London date is Yahoo's date. A line without them is dated the day before
+    Yahoo's date. That is the form :func:`restamp` gives from :data:`CUTOVER` on. It is also the
+    form that #933's restamp gave every bar, before #2314.
 
     Args:
         line: A line of the series' file, with its ``time`` and ``values``.
@@ -131,7 +132,7 @@ def migrate(line: Mapping[str, Any]) -> dict[str, Any] | None:
     A line without them is already restamped and comes back as it is, so a second migration
     changes nothing. A line that #933's restamp dated a day early before :data:`CUTOVER` also has
     neither field, and stays as it is. Only a fresh pull between #933 and #2314 made such lines,
-    and the Volume has none, so clear a store that has them and pull its pairs again.
+    and the Volume has none. Clear a store that has them, and pull its pairs again.
 
     Args:
         line: A line of the series' file, with its ``time`` and ``values``.

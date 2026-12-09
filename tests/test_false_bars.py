@@ -27,8 +27,8 @@ def _new(day, close=1.0):
 
 def _933(day, close=1.0):
     """The same bar as #933's restamp gave it: a day early, with no High or Low."""
-    return Bar((datetime(day.year, day.month, day.day, tzinfo=UTC) - timedelta(days=1)).isoformat(),
-               {"Close": close})
+    before = datetime(day.year, day.month, day.day, tzinfo=UTC) - timedelta(days=1)
+    return Bar(before.isoformat(), {"Close": close})
 
 
 @pytest.mark.parametrize("stamp", [_old, _new, _933])

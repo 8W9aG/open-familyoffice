@@ -108,4 +108,6 @@ def without(source: Source, lines: list[dict[str, Any]]) -> list[dict[str, Any]]
         The other lines, in the same order. A series with no false bar gives ``lines`` itself.
     """
     days = _DAYS.get(source.symbol) if source.dataset == DATASET else None
-    return lines if days is None else [line for line in lines if yahoo_fx.yahoo_date(line) not in days]
+    if days is None:
+        return lines
+    return [line for line in lines if yahoo_fx.yahoo_date(line) not in days]
