@@ -2,6 +2,12 @@
 
 Draw `draw-1209110050`: an explore draw for a quarterly strategy in the commodities market. This thesis was written before any test.
 
+## In brief
+
+- **Claim:** A fall in the broad US dollar over a quarter is followed by a rise in commodity prices.
+- **Rule:** Each quarter, hold DBA, DBB, DBE, USO and SLV in equal shares if FRED's broad dollar index fell over the last quarter, else bills.
+- **Result:** Sharpe +0.17 against buy and hold's +0.20 from 2006 to 2026, with a drawdown of 68% against 78%; rejected.
+
 ## The claim
 
 A fall in the US dollar is followed by a rise in commodity prices. So, at the start of each quarter, hold five commodity ETFs if the Fed's broad dollar index fell over the last quarter, and hold bills if it rose. This earns more of the commodities' return per unit of risk than holding the five all the time.
@@ -29,3 +35,35 @@ Most commodities are priced in dollars. When the dollar falls, a commodity costs
 
 - Expected: a Sharpe ratio above that of the five held long all the time (the benchmark), with a smaller drawdown, from 2007 to 2026. It should also hold after the source's date, 2008-08-21, because almost the whole sample is after it.
 - Refuted: a Sharpe ratio at or below the benchmark's, or an edge that is only in the 2008 crash, when the dollar rose and commodities fell together.
+
+## The test
+
+`uv run python scripts/backtest.py commodity-etfs-dollar-falling-quarter`, from 2006-07-05 to 2026-12-08 (5,140 daily periods). It was the first and only trial of this rule.
+
+| | The rule | Buy and hold |
+|---|---|---|
+| Return a year | +3.1% | +3.2% |
+| Volatility | 13.4% | 30.6% |
+| Sharpe | +0.17 | +0.20 |
+| Maximum drawdown | −68.4% | −78.0% |
+
+The verdict is **rejected**. The rule held the five ETFs in 50% of the periods, and bills in the rest. It earned about the same return a year as buy and hold, with less than half its volatility. But its Sharpe ratio is lower, and in the periods when it held the ETFs, its mean return was 0.004 percentage points a day below the benchmark's. The checks that failed:
+
+- **Deflated Sharpe ratio:** 0.78 against the level of 0.95.
+- **StepM:** it does not reject a zero alpha.
+- **Excess after costs and tax:** its mean excess over the benchmark is −0.018% a period.
+- **Exposure null:** a random book with the same time in the market does as well 66% of the time (p = 0.66).
+
+**After the source.** The split is at the source's sample end, 2007-12-31. Before it (376 periods), the rule's Sharpe was +0.99 against +0.59. After it (4,764 periods), the Sharpe was +0.24 against +0.24, so the rule added nothing to buy and hold after the paper's data. The 18 months before the split are too few to show an edge, and most of the benchmark then was USO and SLV only.
+
+**Did the thesis hold?** No. A quarter's fall in the broad dollar did not forecast the next quarter's commodity return. The rule's smaller drawdown comes from the time that it spent in bills, not from good timing: its Sharpe ratio is no better than that of buy and hold. The paper's finding, that a decline in the dollar "leads to a surge in commodity prices", may be a move at the same time as the dollar's fall, which a rule that acts one quarter later cannot catch. This agrees with the related daily unit `commodity-currencies-lead-commodities`, which was also rejected.
+
+## What it had to do without
+
+- **The paper's body.** Only the abstract was read, so the paper's lag for a dollar shock is not known. Issue #2373 asks for it.
+- **A long sample.** The DB funds start in 2007, and DTWEXBGS starts in 2006. So the test has about 80 quarterly signals, and only 18 months are before the source's sample end. The benchmark holds only USO and SLV until the DB funds start.
+- **Futures.** The ETFs roll front-month futures, so their returns include the roll cost of contango, which a commodity price index does not.
+
+## Literature issues opened
+
+- #2373: Akram (2008), commodity prices, interest rates and the dollar.
