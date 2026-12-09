@@ -1,0 +1,10 @@
+name: The yen carry rule and three cross-asset sleeves, daily, under inverse volatility
+description: "Inverse-volatility weighting (1/sigma over a trailing 252-bar window) across one daily currency rule and the draw's three cross-asset sleeves: yen-stress-trend-exit (USDJPY long while the VIX is calm and USDJPY is above its level of a year before), commodity-hedging-pressure (long the two commodity futures with the most hedging pressure and short the two with the least), crypto-vix-calm (BTC-USD and ETH-USD while the VIX is below its one-year median) and equity-premium-timing (SPY when a term-spread forecast beats bills). The claim, after Maillard, Roncalli and Teïletche (2010), is that the four sleeves earn from separate premia with low correlation, so the mix's Sharpe ratio is above its best sleeve's. Orders are netted across sleeves before costs."
+status: prelive
+weighting: inverse_volatility
+window: 252
+strategies:
+  - strategy: commodity-hedging-pressure
+  - strategy: crypto-vix-calm
+  - strategy: equity-premium-timing
+  - strategy: yen-stress-trend-exit
