@@ -1,0 +1,36 @@
+{
+  "id": "draw-1209195545",
+  "drawn_at": "2026-12-09T19:55:45.706571+00:00",
+  "seed": 706571,
+  "kind": "strategies",
+  "mode": "explore",
+  "market": "crypto",
+  "horizon": "monthly",
+  "unit": null,
+  "notes": [],
+  "redraws": [
+    "market options: no registered dataset prices it",
+    "market futures options: no registered dataset prices it"
+  ],
+  "suggestions": {
+    "tickers": [
+      "XRP-USD",
+      "XLM-USD",
+      "LTC-USD",
+      "XTZ-USD",
+      "DASH-USD"
+    ],
+    "datasets": [
+      "coinbase-exchange",
+      "yahoo-finance"
+    ],
+    "signals": [
+      "databento-cme",
+      "alpha-vantage-intraday",
+      "spinco-prices",
+      "french-library",
+      "kalshi"
+    ]
+  },
+  "branch": "experiment/draw-1209195545"
+}
