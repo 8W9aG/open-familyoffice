@@ -1,6 +1,6 @@
 name: The Australian dollar in US dollars
 market: fx
-venue: "The interbank market, as Yahoo Finance quotes it. A daily close is the price at the next day's 00:00 UTC, with no high or low (#933)"
+venue: "The interbank market, as Yahoo Finance quotes it. A daily close is the price at the next day's 00:00 UTC. From 2010-08-04 it has no high or low (#933, #2314)"
 regulated: false
 currency: USD
 sources:

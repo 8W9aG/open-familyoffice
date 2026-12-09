@@ -21,11 +21,17 @@ def _old(day, close=1.0):
 
 
 def _new(day, close=1.0):
-    """The same bar as the fetcher restamps it since #933."""
+    """The same bar as the fetcher restamps it since #2314: on its own day, with High and Low."""
     return false_bars.yahoo_fx.restamp([_old(day, close)])[0]
 
 
-@pytest.mark.parametrize("stamp", [_old, _new])
+def _933(day, close=1.0):
+    """The same bar as #933's restamp gave it: a day early, with no High or Low."""
+    return Bar((datetime(day.year, day.month, day.day, tzinfo=UTC) - timedelta(days=1)).isoformat(),
+               {"Close": close})
+
+
+@pytest.mark.parametrize("stamp", [_old, _new, _933])
 @pytest.mark.parametrize(("symbol", "bar"), LISTED)
 def test_a_read_leaves_out_only_the_false_bar(tmp_path, symbol, bar, stamp):
     store, source = Store(tmp_path), Source("yahoo-finance", symbol)
@@ -68,8 +74,9 @@ def test_the_file_keeps_the_false_bar_through_each_write(tmp_path):
     assert len(store.raw_records(EURUSD)) == 2
     assert store.retain(EURUSD, lambda line: True) == 0
     migrations.restamp_fx(store, units.load(), apply=True)
-    assert [line["time"][:10] for line in store.raw_records(EURUSD)] == ["2008-12-07", "2008-12-08"]
-    assert [bar.time[:10] for bar in store.bars(EURUSD)] == ["2008-12-08"]
+    # Before the cutover, each bar stays on its own day (#2314).
+    assert [line["time"][:10] for line in store.raw_records(EURUSD)] == ["2008-12-08", "2008-12-09"]
+    assert [bar.time[:10] for bar in store.bars(EURUSD)] == ["2008-12-09"]
 
 
 def test_retain_drops_a_false_bar_that_the_caller_drops(tmp_path):
