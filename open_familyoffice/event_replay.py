@@ -60,7 +60,7 @@ from open_familyoffice.event_contracts import YES as YES
 from open_familyoffice.event_contracts import Contract as Contract
 from open_familyoffice.event_contracts import Order as Order
 from open_familyoffice.event_contracts import Sell as Sell
-from open_familyoffice.event_contracts import Signals, with_signals
+from open_familyoffice.event_contracts import SignalFeed, Signals
 from open_familyoffice.event_contracts import StepFn as StepFn
 from open_familyoffice.event_contracts import Trade as Trade
 from open_familyoffice.event_contracts import is_contracts as is_contracts
@@ -71,7 +71,7 @@ from open_familyoffice.event_contracts import step_for as step_for
 from open_familyoffice.event_contracts import venues_of as venues_of
 from open_familyoffice.harness import CAPITAL, Family, FamilyOf
 from open_familyoffice.harness_checks import averages
-from open_familyoffice.schedule import HOURLY
+from open_familyoffice.schedule import DAILY, HOURLY
 from open_familyoffice.units import Strategy
 from open_familyoffice.verdict import Case, judge
 
@@ -316,6 +316,7 @@ def replay(  # long-function: one causal day loop that settles, marks, decides a
         raise ValueError(f"{len(days)} day(s): a contract replay needs at least 2 periods")
     by_id = {c.market: c for c in contracts}
     bill_by = cash.bill_returns(bill_records, days)
+    feed_signals = SignalFeed(signals or {}, DAILY if every >= DAY else HOURLY)
     state: Any = None
     money, equity, caught = capital, capital, True
     held: dict[str, _Position] = {}
@@ -343,7 +344,7 @@ def replay(  # long-function: one causal day loop that settles, marks, decides a
         for when in _times(t, every, at):
             visible = [feed(c, when) for c in contracts if c.opened <= when < c.closes]
             caught = caught and not _leaks(visible, when)
-            chosen, state = step(when, visible, with_signals(params, signals or {}, when), state)
+            chosen, state = step(when, visible, feed_signals.params(params, when), state)
             for order in chosen:
                 if isinstance(order, Sell):
                     # An earlier exit has sold from then on, so the exit can start now.
