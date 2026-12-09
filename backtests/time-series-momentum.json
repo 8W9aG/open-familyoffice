@@ -2,7 +2,7 @@
   "strategy": "time-series-momentum",
   "fingerprint": "9327947d42799168702cad2cb6c4d30ffd856484b681e30985adf8e6becb686f",
   "context": "ed008e2100a3c8602c9f810a5f36105e3721853e0e46dc6b9549d5754949f035",
-  "run": "2026-12-09T13:53:12.140844+00:00",
+  "run": "2026-12-09T18:11:11.378462+00:00",
   "start": "1994-02-02T05:00:00+00:00",
   "end": "2026-12-09T05:00:00+00:00",
   "periods": 9923,
@@ -16,7 +16,7 @@
     {
       "name": "deflated Sharpe ratio",
       "passed": false,
-      "reason": "DSR 0.383 against the level 0.95, over 18 trial(s)"
+      "reason": "DSR 0.260 against the level 0.95, over 19 trial(s)"
     },
     {
       "name": "StepM",
@@ -1006,7 +1006,7 @@
     "mean gross exposure": 1.0001808711355422,
     "time in market": 1.0,
     "capital efficiency": 0.03497528173117573,
-    "dsr": 0.38281774370098537,
+    "dsr": 0.26041580148583,
     "sharpe": 0.0295283712405834,
     "sharpe, excess": 0.017166968304984577,
     "beta, benchmark": 0.10941708775792122,
