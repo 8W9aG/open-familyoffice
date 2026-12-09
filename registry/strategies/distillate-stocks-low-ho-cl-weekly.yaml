@@ -1,0 +1,69 @@
+name: Heating oil against crude while US distillate stocks are low
+description: "Holds HO (NY Harbor ULSD futures) long and CL (WTI crude futures) short, in equal dollar halves, in the weeks when US distillate stocks in EIA's Weekly Petroleum Status Report are more than 5% below their five-year same-week mean, and holds three-month Treasury bills otherwise. The mean is of the stocks 52, 104, 156, 208 and 260 reports back, from macro-calendar's wpsr.distillate, the last release visible when the rule acts. Low stocks leave little to absorb a shock, so the refining margin should carry a larger premium then. The idea is the second in docs/tickers/HO.md, which read the history to 2026-12-07. The report's archive starts on 3 August 2011, so the gate has a value only from about August 2016. Both futures are Yahoo's continuous front months with unadjusted rolls. The benchmark is bills. It is prelive: it trades nothing until promoted."
+horizon: weekly
+status: prelive
+tickers: [HO, CL]
+datasets:
+  - {dataset: macro-calendar, symbol: wpsr.distillate}
+parameters:
+  year: 52
+  two_years: 104
+  three_years: 156
+  four_years: 208
+  five_years: 260
+  limit: -0.25
+  top: 1
+rule:
+  score:
+    difference:
+      a: {ticker: {id: CL}}
+      b: {price: {}}
+  when:
+    lt:
+      a:
+        ratio:
+          a:
+            difference:
+              a:
+                difference:
+                  a:
+                    difference:
+                      a:
+                        difference:
+                          a:
+                            difference:
+                              a: {series: {dataset: macro-calendar, symbol: wpsr.distillate, field: stocks}}
+                              b: {lag: {of: {series: {dataset: macro-calendar, symbol: wpsr.distillate, field: stocks}}, bars: year}}
+                          b:
+                            difference:
+                              a: {lag: {of: {series: {dataset: macro-calendar, symbol: wpsr.distillate, field: stocks}}, bars: two_years}}
+                              b: {series: {dataset: macro-calendar, symbol: wpsr.distillate, field: stocks}}
+                      b:
+                        difference:
+                          a: {lag: {of: {series: {dataset: macro-calendar, symbol: wpsr.distillate, field: stocks}}, bars: three_years}}
+                          b: {series: {dataset: macro-calendar, symbol: wpsr.distillate, field: stocks}}
+                  b:
+                    difference:
+                      a: {lag: {of: {series: {dataset: macro-calendar, symbol: wpsr.distillate, field: stocks}}, bars: four_years}}
+                      b: {series: {dataset: macro-calendar, symbol: wpsr.distillate, field: stocks}}
+              b:
+                difference:
+                  a: {lag: {of: {series: {dataset: macro-calendar, symbol: wpsr.distillate, field: stocks}}, bars: five_years}}
+                  b: {series: {dataset: macro-calendar, symbol: wpsr.distillate, field: stocks}}
+          b: {series: {dataset: macro-calendar, symbol: wpsr.distillate, field: stocks}}
+      b: {value: {name: limit}}
+  sizing:
+    weights: equal
+    side: long_short
+    top: top
+benchmark: cash
+source:
+  cite: Gorton, Hayashi and Rouwenhorst (2013), via docs/tickers/HO.md
+  sample_end: 2026-12-07
+wanted:
+  - dataset: HO and CL futures curves, each listed contract's daily settle
+    provider: Norgate Futures or Databento CME Globex
+    access: paid
+    adds: "Back-adjusted series with a stated roll for both legs, so that the pair's returns hold no untradable roll jumps, and the curve's own spread between months, which already prices a low stock."
+    expected: "A cleaner test of the gap between low-stock and other weeks. The gap before costs was not significant here, so a clean series would most likely confirm the rejection."
+    impact: low
