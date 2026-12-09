@@ -1,0 +1,29 @@
+name: Intermediate Treasuries while the Federal Reserve buys them
+description: "At the start of each week it holds IEF (7-10 year Treasury ETF) when the Federal Reserve's holdings of Treasury securities (FRED's TREAST, the Wednesday level of the H.4.1 release, as known then) grew by more than 1% over the last 4 weekly values, and three-month Treasury bills otherwise. It revises tlt-fed-purchase-flow, which held TLT on the same signal: the flow effect of D'Amico and King 2013 is local to the sector bought, and the purchases were weighted to intermediate maturities. The benchmark is IEF bought and held. It is prelive: it trades nothing until promoted."
+horizon: weekly
+status: prelive
+family: tlt-fed-purchase-flow
+tickers: [IEF]
+benchmark: IEF
+datasets:
+  - {dataset: fred, symbol: TREAST}
+parameters:
+  weeks: 4
+  growth: 0.01
+rule:
+  score: price
+  when: return(series(fred.TREAST), weeks) > $growth
+  sizing:
+    weights: equal
+    side: long
+source:
+  cite: D'Amico and King (2013)
+  sample_end: 2009-10-30
+  published: 2010
+wanted:
+  - dataset: nyfed-treasury-operations
+    provider: Federal Reserve Bank of New York
+    access: free
+    adds: "Each Treasury purchase and sale operation since 2008, with its date, its maturity sector and the amount accepted."
+    expected: "Holds the fund of the sector each operation bought, on the day, in place of one fund on the weekly total of the holdings."
+    impact: medium
