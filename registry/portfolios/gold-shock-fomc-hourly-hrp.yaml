@@ -1,0 +1,17 @@
+name: Gold after a stock shock, and stocks and Treasuries before the Fed, under hierarchical risk parity
+description: "Three hourly rules that each hold one ETF around one kind of event, and bills otherwise: gld-flight-after-spy-shock-hourly (GLD for 7 bars after an hourly SPY fall below -2 standard deviations), pre-fomc-drift-hourly (SPY in the day before each scheduled FOMC statement) and fomc-window-tlt (TLT from 24 hours before each statement to 24 hours after it). A sleeve that holds only bills gets weight 0, so hierarchical risk parity over each sleeve's last 140 hourly bars (20 sessions) acts as a clock, and splits the book by variance when two sleeves hold together. The claim is that the book's Sharpe ratio over bills is above its best member's."
+status: prelive
+weighting: hrp
+window: 140
+strategies:
+  - strategy: gld-flight-after-spy-shock-hourly
+  - strategy: pre-fomc-drift-hourly
+  - strategy: fomc-window-tlt
+wanted:
+  - dataset: us-etf-nbbo-history
+    provider: Polygon.io (NBBO quotes)
+    access: paid
+    cost: "about USD 29 a month"
+    adds: "Quoted bid/ask spreads for GLD before 2024, and for SPY and TLT at each hourly fill, in place of the range estimate before each ticker's quoted spread."
+    expected: "Costs took 81% of the book's Sharpe ratio before costs. Real spreads lower its costs, but the clock still gives most of the book to the gold sleeve, so the book likely stays below its best member."
+    impact: low
