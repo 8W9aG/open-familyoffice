@@ -6,7 +6,7 @@ Draw `draw-1208220538`: a revise draw for a weekly strategy in the commodities m
 
 - **Claim:** When the dollar rises and gold falls, a long dollar position earns more than gold.
 - **Rule:** Each week, hold GLD, but short EURUSD when the dollar index is at or above its 126-day mean and GLD is at or below its own.
-- **Result:** Sharpe +0.45 against GLD's +0.53 from 2005 to 2026, with a drawdown of 51% against 46%; rejected.
+- **Result:** Sharpe +0.48 against GLD's +0.52 from 2005 to 2026, with a drawdown of 51% against 46%; candidate.
 
 ## What failed in `gold-dollar-trend-dxy`
 
@@ -64,6 +64,8 @@ The thesis is refuted if any of these is true:
 If the Sharpe ratio is also below the parent's +0.50, then bills were the better exit leg.
 
 ## The result
+
+**Note, 2026-12-09 (#2292): the verdict is now candidate, not rejected.** The harness now leaves out eight false `EURUSD` bars of 2008 (`open_familyoffice/storage/false_bars.py`). They are the five below, and three more from the same fault. Yahoo filed its bars of August 2008 with the day and the month swapped. The rerun (`backtests/gold-dollar-trend-long-dollar.json`) has a DSR of 0.957, against 0.944 on the same data with those bars. Its Sharpe ratio is +0.48, against +0.45. The thesis is still refuted. The Sharpe ratio is below the +0.52 of `GLD` and the +0.50 of the parent, the mean excess over `GLD` is −0.000072 a period, and StepM still doesn't reject zero alpha. The text below is from the run before the change.
 
 The test: `scripts/backtest.py gold-dollar-trend-long-dollar --family`, on Yahoo Finance's daily closes from 2005-05-17 to 2026-12-07 (5,623 periods). Idle cash earns the three-month bill rate, and the short euro position earns its carry.
 

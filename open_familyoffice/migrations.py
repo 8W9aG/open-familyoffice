@@ -63,12 +63,12 @@ def _split(store: Store, source: Source, apply: bool) -> str:
     Returns:
         What it found and did.
     """
-    lines = store.records(source)  # the daily file
+    lines = store.raw_records(source)  # the daily file
     stray = [line for line in lines if not is_daily(line["time"])]
     found = f"{len(lines) - len(stray)} daily and {len(stray)} hourly lines"
     if not apply or not stray:
         return f"{found}: none moved" if apply else f"{found}: dry run, none moved"
-    held = store.records(source, HOURLY)
+    held = store.raw_records(source, HOURLY)
     new = [line for line in stray if line not in held]
     for line in new:  # appended in the order the tick wrote them, each with its seen_at
         store._append(store._series(source, HOURLY), line)
@@ -116,7 +116,7 @@ def _restamp(store: Store, source: Source, apply: bool) -> str:
     Returns:
         What it found and did.
     """
-    lines = store.records(source)
+    lines = store.raw_records(source)
     old = sum(map(yahoo_fx.is_old, lines))
     found = f"{old} old and {len(lines) - old} new lines"
     if not apply or not old:

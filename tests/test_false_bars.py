@@ -1,0 +1,79 @@
+"""The false bars of Yahoo's currency pairs are left out of each read of the store (#2292)."""
+
+from datetime import UTC, date, datetime, timedelta
+
+import pytest
+
+from open_familyoffice import migrations, units
+from open_familyoffice.storage import false_bars
+from open_familyoffice.store import Bar, Store
+from open_familyoffice.units import Source
+
+EURUSD = Source("yahoo-finance", "EURUSD=X")
+NOW = datetime(2026, 12, 9, tzinfo=UTC)
+LISTED = [(symbol, bar) for symbol, bars in false_bars.FALSE_BARS.items() for bar in bars]
+
+
+def _old(day, close=1.0):
+    """A bar as the tick stored it before #933: at London's midnight, with High and Low."""
+    midnight = datetime(day.year, day.month, day.day, tzinfo=false_bars.yahoo_fx.LONDON)
+    return Bar(midnight.astimezone(UTC).isoformat(), {"Close": close, "High": close, "Low": close})
+
+
+def _new(day, close=1.0):
+    """The same bar as the fetcher restamps it since #933."""
+    return false_bars.yahoo_fx.restamp([_old(day, close)])[0]
+
+
+@pytest.mark.parametrize("stamp", [_old, _new])
+@pytest.mark.parametrize(("symbol", "bar"), LISTED)
+def test_a_read_leaves_out_only_the_false_bar(tmp_path, symbol, bar, stamp):
+    store, source = Store(tmp_path), Source("yahoo-finance", symbol)
+    near = [stamp(bar.day + timedelta(days=k)) for k in (-1, 0, 1)]
+    store.record(source, near, NOW)
+    assert store.bars(source) == [near[0], near[2]]
+    assert [line["time"] for line in store.records(source)] == [near[0].time, near[2].time]
+    assert store.as_of(source, NOW) == [near[0], near[2]]
+
+
+def test_the_list_is_17_dated_bars_each_with_its_evidence():
+    assert [len(bars) for bars in false_bars.FALSE_BARS.values()] == [8, 7, 1, 1]
+    first, last = false_bars.FALSE_BARS["EURUSD=X"][0], false_bars.FALSE_BARS["EURUSD=X"][-1]
+    assert first == false_bars.FalseBar(
+        date(2008, 1, 8), 1.4717, "the bar of 2008-08-01, when FRED had 1.5567")  # fmt: skip
+    assert last == false_bars._swapped(12, 1.2942, 1.4905)
+    assert last == false_bars.FalseBar(
+        date(2008, 12, 8), 1.2942, "the bar of 2008-08-12, when FRED had 1.4905")  # fmt: skip
+    real = date(2008, 9, 8)  # false in EURUSD, and real in USDJPY
+    assert real in {b.day for b in false_bars.FALSE_BARS["EURUSD=X"]}
+    assert real not in {b.day for b in false_bars.FALSE_BARS["USDJPY=X"]}
+
+
+@pytest.mark.parametrize(("source", "horizon"), [
+    (Source("yahoo-finance", "AUDUSD=X"), "daily"),  # its own falls of 2008 are real
+    (Source("another", "EURUSD=X"), "daily"),
+    (EURUSD, "hourly"),
+])  # fmt: skip
+def test_another_series_keeps_its_bar_of_the_same_day(tmp_path, source, horizon):
+    store, bar = Store(tmp_path), _old(date(2008, 12, 8))
+    store.record(source, [bar], NOW, horizon)
+    assert store.bars(source, horizon) == [bar]
+    assert len(store.records(source, horizon)) == 1
+
+
+def test_the_file_keeps_the_false_bar_through_each_write(tmp_path):
+    store, bars = Store(tmp_path), [_old(date(2008, 12, 8)), _old(date(2008, 12, 9))]
+    assert store.record(EURUSD, bars, NOW) == (2, 0)
+    assert store.record(EURUSD, bars, NOW) == (0, 0)  # known already, so not written again
+    assert len(store.raw_records(EURUSD)) == 2
+    assert store.retain(EURUSD, lambda line: True) == 0
+    migrations.restamp_fx(store, units.load(), apply=True)
+    assert [line["time"][:10] for line in store.raw_records(EURUSD)] == ["2008-12-07", "2008-12-08"]
+    assert [bar.time[:10] for bar in store.bars(EURUSD)] == ["2008-12-08"]
+
+
+def test_retain_drops_a_false_bar_that_the_caller_drops(tmp_path):
+    store = Store(tmp_path)
+    store.record(EURUSD, [_old(date(2008, 12, 8)), _old(date(2008, 12, 9))], NOW)
+    assert store.retain(EURUSD, lambda line: line["time"] > "2008-12-08T12") == 1
+    assert len(store.raw_records(EURUSD)) == 1
