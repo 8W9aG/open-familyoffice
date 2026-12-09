@@ -31,12 +31,12 @@ LOW, HIGH = 0.15, 0.85  # the band of no's price in which the rule buys it
 STAKE = 0.03  # the share of the bankroll for each market
 
 
-def yearly_growth(bars: Sequence[Bar]) -> float | None:
+def yearly_growth(bars: Sequence[Bar] | None) -> float | None:
     """The log change of a monthly series over the 12 months to its newest value.
 
     Args:
         bars: The series' bars as known at the decision, in time order, each dated on the
-            first day of its month.
+            first day of its month, or None.
 
     Returns:
         The log of the newest value less the log of the value of the same month a year
@@ -69,7 +69,7 @@ def step(
         ``(orders, state)``. There are none when employment growth is unknown, or not below
         ``growth``.
     """
-    grew = yearly_growth(params.get(SIGNALS, {}).get(SIGNAL, ()))
+    grew = yearly_growth(params.get(SIGNALS, {}).get(SIGNAL))
     if grew is None or grew >= float(params.get("growth", GROWTH)):
         return [], state
     nearest = timedelta(days=float(params.get("min_days_to_close", MIN_DAYS_TO_CLOSE)))
@@ -80,6 +80,8 @@ def step(
     for c in open_:
         if not c.trades or threshold(c.market) is None:
             continue
-        if nearest <= c.closes - at <= farthest and low <= c.trades[-1].side_price(NO) <= high:
+        # side_price gives no's price for any side but yes, so a mutant of NO is equivalent.
+        price = c.trades[-1].side_price(NO)  # pragma: no mutate
+        if nearest <= c.closes - at <= farthest and low <= price <= high:
             orders.append(Order(c.market, NO, stake))
     return orders, state

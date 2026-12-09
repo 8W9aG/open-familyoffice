@@ -43,6 +43,7 @@ def test_yearly_growth_reads_the_same_month_a_year_before():
 
 def test_yearly_growth_is_none_with_no_bar_or_no_value_a_year_before():
     assert k.yearly_growth([]) is None
+    assert k.yearly_growth(None) is None
     assert k.yearly_growth([_bar("2024-03", 100.0), _bar("2025-02", 110.0)]) is None
 
 
