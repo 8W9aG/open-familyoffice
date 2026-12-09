@@ -61,7 +61,7 @@ The test: `scripts/backtest.py crypto-momentum-cross-section-3w`, on Coinbase Ex
 
 ## Its family's trials
 
-This trial makes 10 in the family of `crypto-momentum`, so the 9 earlier members were rerun, on data to 2026-12-08. Four verdicts changed, each from candidate to rejected, on the deflated Sharpe ratio alone: `crypto-momentum-180d` (0.954 to 0.893), `crypto-momentum-180d-correction` (0.976 to 0.938), `crypto-momentum-180d-correction-capped` (0.979 to 0.943) and `bitcoin-momentum-180d-vol-target` (0.954 to 0.892). The new trial's Sharpe ratio is far below the others, so it widens the spread of the family's Sharpe ratios, and the DSR's bar rises with that spread. Each write-up has a dated note. The family now has no candidate.
+This trial makes 10 in the family of `crypto-momentum`, so the 9 earlier members were rerun, on data to 2026-12-08. Four verdicts changed, each from candidate to rejected, on the deflated Sharpe ratio alone: `crypto-momentum-180d` (0.954 to 0.894), `crypto-momentum-180d-correction` (0.976 to 0.938), `crypto-momentum-180d-correction-capped` (0.979 to 0.944) and `bitcoin-momentum-180d-vol-target` (0.951 to 0.885). The new trial's Sharpe ratio is far below the others, so it widens the spread of the family's Sharpe ratios, and the DSR's bar rises with that spread. Each write-up has a dated note. The family now has no candidate.
 
 ## What it did without
 
