@@ -15,7 +15,7 @@ once.
 from __future__ import annotations
 
 import math
-from collections.abc import Mapping, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from datetime import UTC, datetime, timedelta
 from itertools import pairwise
 from statistics import NormalDist
@@ -104,6 +104,27 @@ def step(
     """
     bars = params.get(SIGNALS, {}).get(SIGNAL, [])
     lookback = int(params.get("lookback", LOOKBACK))
+    return buys(at, open_, params, lambda s, e: chance(bars, at, s, e, lookback)), state
+
+
+def buys(
+    at: datetime,
+    open_: Sequence[Contract],
+    params: Mapping[str, Any],
+    up: Callable[[datetime, datetime], float | None],
+) -> list[Order]:
+    """The orders for one hour, for a model of the chance of Up.
+
+    Args:
+        at: The time of the decision, on the hour, in UTC.
+        open_: The open contracts, each with its trades up to ``at``.
+        params: ``fresh``, ``gap``, ``low``, ``high`` and ``stake``.
+        up: The chance of Up at ``at`` for a market from its start to its end, or None when
+            it is unknown.
+
+    Returns:
+        The orders. A market has none when its chance is unknown or near its price.
+    """
     fresh = timedelta(hours=float(params.get("fresh", FRESH)))
     gap, stake = float(params.get("gap", GAP)), float(params.get("stake", STAKE))
     low, high = float(params.get("low", LOW)), float(params.get("high", HIGH))
@@ -114,13 +135,13 @@ def step(
             continue
         if not c.trades or at - c.trades[-1].time > fresh:
             continue
-        up = chance(bars, at, *noons, lookback)
-        if up is None:
+        chance_up = up(*noons)
+        if chance_up is None:
             # Every market reads the same bars, so an unknown chance is unknown for all of them.
             continue  # pragma: no mutate, equivalent: a break skips only markets with no chance
         # The two gaps have opposite signs, so at most one side is bought.
-        for side, fair in ((YES, up), (NO, 1.0 - up)):
+        for side, fair in ((YES, chance_up), (NO, 1.0 - chance_up)):
             price = c.trades[-1].side_price(side)
             if fair - price >= gap and low <= price <= high:
                 orders.append(Order(c.market, side, stake))
-    return orders, state
+    return orders
